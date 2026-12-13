@@ -1061,9 +1061,12 @@ def test_local_close_builder_requires_predecessor(tmp_path):
     manifest = _manifest(n=2, size=1, same_task=True)
     ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
     _record(manifest, ledger, "root-0")
-    ledger.close_batch(manifest, 1, reconciliation=_recon())
+    first = ledger.close_batch(manifest, 1, reconciliation=_recon())
     _record(manifest, ledger, "root-1")
     snapshot = ledger.snapshot()
-    snapshot["closes"] = {}
-    with pytest.raises(B.BatchStop, match="requires the validated close for batch 1"):
+    second = B.build_batch_close(manifest, snapshot, 2, reconciliation=_recon())
+    assert second["previous_close_sha256"] == first["close_sha256"]
+    prior = snapshot["closes"][(manifest.stage_digest, "__batch__", "1", 0)]
+    prior["root_ids"] = ["tampered"]
+    with pytest.raises(B.BatchStop, match="invalid close hash"):
         B.build_batch_close(manifest, snapshot, 2, reconciliation=_recon())

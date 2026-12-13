@@ -33,6 +33,7 @@ def local_data(
     empty=False,
     boundaries=("task",),
     paired=False,
+    same_task=False,
 ):
     roots = []
     for i in range(n):
@@ -46,7 +47,7 @@ def local_data(
         roots.append(
             {
                 "root_id": f"root-{i}",
-                "task": f"task-{i // 2}",
+                "task": "task-0" if same_task else f"task-{i // 2}",
                 "seeds": [seed],
                 "arms": ["reference"] if empty else ["full", "static"],
                 "budgets": {
@@ -954,19 +955,21 @@ def test_run_and_job_ids_are_unique_across_batches(tmp_path: Path):
     assert "2" not in ledger.summary()["batch_closes"]
 
 
-def test_local_accounting_cap_blocks_before_dispatch(tmp_path: Path):
-    data = local_data(n=2, size=2)
+def test_local_accounting_cap_stops_before_dispatch(tmp_path: Path):
+    data = local_data(n=3, size=3, same_task=True)
+    data["roots"][2]["budgets"]["worker_runs"] = 5
     data["accounting"]["caps"]["worker_runs"] = 25
     data["stage_digest"] = B.manifest_digest(data)
     local = B.parse_manifest(data)
     monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
     result = monitor.run_once()
     assert adapter.starts == 1
-    assert result.blocked == 1
-    assert ledger.frozen() is None
+    assert result.frozen is not None
+    assert "Local accounting admission STOP" in result.frozen
+    assert all(unit.get("root_id") != "root-2" for unit in ledger.state()["units"].values())
 
 
-@pytest.mark.parametrize("argument", ["analysis", "scoring"])
+@pytest.mark.parametrize("argument", ["analysis", "scoring", "analysishelpers", "scoringpipeline"])
 def test_generator_scans_all_command_arguments(tmp_path: Path, argument):
     local = B.parse_manifest(local_data(n=1, size=1))
     run_root = tmp_path / "run"
@@ -980,6 +983,51 @@ def test_generator_scans_all_command_arguments(tmp_path: Path, argument):
             commands={"root-0": ["python3", str(driver), "--mode", argument]},
             roots_meta={"root-0": {"script_sha256": sha256_file(driver)}},
         )
+
+
+def test_generator_allows_nonprotected_aggregate_control(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    driver = run_root / "driver.py"
+    driver.write_text("print('driver')\n")
+    doc = B.project_compute_manifest(
+        local,
+        host={"kind": "synthetic", "run_root": str(run_root)},
+        commands={"root-0": ["python3", str(driver), "--mode", "aggregate"]},
+        roots_meta={"root-0": {"script_sha256": sha256_file(driver)}},
+    )
+    assert manifest_mod.validate(doc).roots[0].command[-1] == "aggregate"
+
+
+def test_policy_stop_freezes_before_refill(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=3, size=3, same_task=True))
+    monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
+    monitor.run_once()
+    assert adapter.starts == 2
+    unit = next(unit for unit in ledger.state()["units"].values() if unit["root_id"] == "root-0")
+    stop = driver_stop(local, "root-0")
+    stop["status"] = "policy_stop"
+    stop["failure_cause"] = "policy_stop"
+    adapter.advance(unit["remote_name"], "failed", 1, local_receipt=stop)
+    monitor.run_once()
+    assert adapter.starts == 2
+    assert ledger.frozen() is not None
+    assert "Local policy stop" in ledger.frozen()["reason"]
+
+
+def test_tampered_local_projection_is_refused_before_submit(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=2, size=2))
+    projected, run_root = project(tmp_path, local, accounting={"require_independent_charge": False})
+    projected.roots[0].local["budgets"]["worker_runs"] = 5
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monitor = Monitor(projected, adapter, ledger, owner="test", host="host",
+                      local_manifest=local, local_validator=B.validate_receipt)
+    result = monitor.run_once()
+    assert adapter.starts == 0
+    assert result.frozen is not None
+    assert "manifest binding refused" in result.frozen
 
 
 def test_generator_refuses_unicode_command_path(tmp_path: Path):

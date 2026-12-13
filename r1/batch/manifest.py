@@ -56,6 +56,12 @@ FORBIDDEN_ARGUMENT_TOKENS = {
     "d3csmoke", "d3cengineeringsmoke", "armsfreeze", "modelfreeze", "testrelease",
     "blindedscoring", "c1chainrebind", "gateread", "preregisteredgate",
 }
+FORBIDDEN_COMPACT_ARGUMENT_PREFIXES = (
+    "analysis", "scoring", "release", "publication", "sealed", "unblind", "blind",
+    "freeze", "c1", "formalread", "onewrite", "oneread", "d3csmoke",
+    "d3cengineeringsmoke", "armsfreeze", "modelfreeze", "testrelease",
+    "blindedscoring", "c1chainrebind", "gateread", "preregisteredgate",
+)
 INFRA_REASONS = frozenset(
     {
         "infrastructure_ssh",
@@ -185,6 +191,7 @@ def _check_argument(value: str, where: str) -> None:
     compact = re.sub(r"[^a-z0-9]+", "", value.casefold())
     forbidden = sorted(token for token in tokens if token in FORBIDDEN_ARGUMENT_TOKENS)
     forbidden += [token for token in FORBIDDEN_ARGUMENT_TOKENS if token == compact]
+    forbidden += [prefix for prefix in FORBIDDEN_COMPACT_ARGUMENT_PREFIXES if compact.startswith(prefix)]
     if forbidden:
         raise ManifestError(
             f"{where}: command argument names excluded operation {forbidden[0]!r}; batch execution may not reach "

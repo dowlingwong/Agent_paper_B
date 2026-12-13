@@ -322,3 +322,10 @@ manifest allowlist and are validated by Local's validator before use:
 - Compute command validation rejects non-ASCII text and scans every non-path
   argument for excluded operation names; path checks remain literal, resolved and
   basename-aware.
+- Before the first stage event or submission, Compute cross-checks the complete
+  Local manifest against the projection: identity, pins, ordered roots and local
+  payloads, batch policy and retry policy.
+- A Local accounting-cap refusal is a durable STOP, not a skippable blockage; the
+  monitor does not advance to a later root.
+- Local's close builder validates the predecessor close digest and supports both
+  Compute close records and the reference ledger's string batch key.

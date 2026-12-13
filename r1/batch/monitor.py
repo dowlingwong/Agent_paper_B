@@ -100,6 +100,36 @@ class Monitor:
     def run_dir(self, name: str) -> Path:
         return self.run_root / name
 
+    def _local_binding_problem(self) -> str | None:
+        carried = [root for root in self.manifest.roots if root.local is not None]
+        if not carried:
+            return None
+        if self.local_manifest is None:
+            return "Local-carried Compute manifest has no accepted Local manifest"
+        local = self.local_manifest
+        if self.manifest.stage_id != local.data["stage_id"] or self.manifest.stage_digest != local.stage_digest:
+            return "Local/Compute stage identity differs"
+        if self.manifest.pins != local.data["pins"]:
+            return "Local/Compute pins differ"
+        if len(self.manifest.roots) != len(local.roots):
+            return "Local/Compute root counts differ"
+        for compute_root, local_root in zip(self.manifest.roots, local.roots):
+            if compute_root.root_id != local_root["root_id"] or compute_root.task != local_root["task"]:
+                return "Local/Compute root order or task differs"
+            if compute_root.local != local_root:
+                return f"Local/Compute root payload differs for {local_root['root_id']}"
+        if self.manifest.batch_size != local.data["batch"]["size"] or \
+                list(self.manifest.batch_boundaries) != local.data["batch"]["boundaries"] or \
+                self.manifest.concurrency != local.data["batch"]["concurrency"]:
+            return "Local/Compute batch policy differs"
+        policy = local.data["retry"]
+        expected_allowlist = policy["allowlist"] if policy["permission"] == "one_infrastructure_retry" else []
+        if self.manifest.retry.get("max_per_unit") != policy["max_attempts"] - 1 or \
+                self.manifest.retry.get("allowlist") != expected_allowlist or \
+                self.manifest.retry.get("streak_limit") != policy["distinct_root_streak"]:
+            return "Local/Compute retry policy differs"
+        return None
+
     # ------------------------------------------------------------------- tick
     def run_once(self, *, release_after: bool = False) -> TickResult:
         self.ledger.acquire(self.owner, self.host)
@@ -110,6 +140,12 @@ class Monitor:
                 # alone.  Refuse before any submission rather than silently
                 # accepting the process-level receipt as the whole receipt.
                 reason = "Local-carried stage requires Local's independent validator"
+                self.ledger.freeze(reason, by="monitor")
+                result.frozen = reason
+                return result
+            binding_problem = self._local_binding_problem()
+            if binding_problem is not None:
+                reason = f"Local/Compute manifest binding refused: {binding_problem}"
                 self.ledger.freeze(reason, by="monitor")
                 result.frozen = reason
                 return result
@@ -573,6 +609,9 @@ class Monitor:
                         )
                         return
             self.ledger.record_attempt_receipt(key, attempt_receipt)
+            if root.local is not None and local_receipt["status"] == "policy_stop":
+                self.ledger.freeze(f"Local policy stop for {name}", unit=key, by="monitor")
+                return
             if reason is None:
                 # M3: a scientific failure is a retained terminal result, not a
                 # retry and not a whole-stage freeze.
@@ -804,6 +843,11 @@ class Monitor:
                     continue
             verdict = self._admit(root, state, key)
             if not verdict.ok:
+                if any("Local accounting admission refused" in problem for problem in verdict.problems):
+                    reason = f"Local accounting admission STOP for {key}: {'; '.join(verdict.problems)}"
+                    self.ledger.freeze(reason, unit=key, by="monitor")
+                    result.frozen = reason
+                    return
                 self.ledger.record_blocked(
                     "blocked_cap"
                     if any(word in " ".join(verdict.problems) for word in ("cap", "reached", "GPU"))

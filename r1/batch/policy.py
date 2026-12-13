@@ -1325,12 +1325,19 @@ def build_batch_close(manifest: BatchManifest, snapshot: Mapping[str, Any], numb
     closes = snapshot.get("closes") or {}
     prior = closes.get(str(number - 1)) if isinstance(closes, Mapping) else None
     if prior is None and isinstance(closes, Mapping):
-        prior = closes.get((manifest.stage_digest, "__batch__", number - 1, 0))
+        prior = closes.get((manifest.stage_digest, "__batch__", str(number - 1), 0))
     if number > 1:
         if not isinstance(prior, Mapping) or prior.get("batch") != number - 1 or \
                 prior.get("stage_digest") != manifest.stage_digest or \
                 not isinstance(prior.get("close_sha256"), str) or not HEX.fullmatch(prior["close_sha256"]):
             raise BatchStop(f"batch close requires the validated close for batch {number - 1}")
+        if prior.get("schema") == "r1.batch.batch-receipt/v1":
+            prior_payload = {key: value for key, value in prior.items() if key != "close_sha256"}
+            expected_prior_hash = _sha(_canonical(prior_payload))
+        else:
+            expected_prior_hash = _close_digest(prior)
+        if expected_prior_hash != prior["close_sha256"]:
+            raise BatchStop(f"batch close predecessor {number - 1} has an invalid close hash")
     close = {
         "schema": "r1.batch.batch-receipt/v1",
         "stage_digest": manifest.stage_digest,
