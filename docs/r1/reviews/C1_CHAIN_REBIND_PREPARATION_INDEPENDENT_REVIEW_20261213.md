@@ -7,36 +7,30 @@
 ## Candidate and authority read
 
 - Task card: `/Users/wongdowling/.paperb-coordinator/coord13/tasks/local/20261213-03-c1-chain-rebind.md` (the active coordinator copy of `local/20261213-03`).
-- Candidate branch: `review-20261213-03-c1-chain-rebind`.
-- Exact candidate SHA: `aeb5373d60db64974c883a2e0ecd96ccfe2ad493`.
+- Review branch: `review-20261213-03-c1-chain-rebind`.
+- Revised candidate source: `local-20261213-03-c1-chain-rebind`.
+- Exact candidate SHA: `08cec3b168afb93e0e3ceab651cde6465c77f58c`.
 - Base SHA: `9e44891ca0d98675095dc4ad465e47160c8616fe`.
-- Candidate ancestry: `9e44891ca0d98675095dc4ad465e47160c8616fe` -> `63824c96380b4771e7bde3bff45a56aa063539bb` -> `aeb5373d60db64974c883a2e0ecd96ccfe2ad493`.
+- Candidate ancestry: `9e44891ca0d98675095dc4ad465e47160c8616fe` -> `63824c96380b4771e7bde3bff45a56aa063539bb` -> `aeb5373d60db64974c883a2e0ecd96ccfe2ad493` -> `08cec3b168afb93e0e3ceab651cde6465c77f58c`.
+- Prior review: `aeb5373d60db64974c883a2e0ecd96ccfe2ad493`, recorded in review commit `86e6492d1bb9f62171b6ac3835a4732486775183` with `CHANGES REQUIRED`. The revised candidate is a documentation-only descendant of that candidate.
 - Signed chain checkout: `3c5d359779cd903bf1a280ca828fec8743137e49`.
 - The candidate changes ten paths relative to the base: the restored `r1/c3/dataset.py`, restored runner and runner tests, the dependency comparison, three focused-test artifacts, the unsigned draft, the Compute handoff, and the report README. It changes no PLAN row and no `r1/c3/release.py` or `r1/c3/audit.py` bytes.
 
-I read the task card, the complete base-to-candidate diff, `dependency_comparison.json`, the restored `dataset.py`, runner and tests, the unsigned draft, `COMPUTE_HANDOFF.md`, the report README, and the relevant `c1_rates.py` chain-check/replay/coverage paths. I independently recomputed the dependency hashes from Git blobs.
+I read the task card, the complete base-to-candidate diff, `dependency_comparison.json`, the restored `dataset.py`, runner and tests, the unsigned draft, `COMPUTE_HANDOFF.md`, the report README, and the relevant `c1_rates.py` chain-check/replay/coverage paths. I independently recomputed the dependency hashes from Git blobs. The exact revised candidate was checked in a detached worktree at `/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/c1-chain-rebind-recheck-08cec`; `git diff --quiet 63824c96380b4771e7bde3bff45a56aa063539bb..08cec3b168afb93e0e3ceab651cde6465c77f58c -- r1` returned 0, and `aeb5373d60db64974c883a2e0ecd96ccfe2ad493..08cec3b168afb93e0e3ceab651cde6465c77f58c` changes only the draft, handoff, and README.
 
 No SSH, remote compute/data check, live remote-ref query, credential read, full suite, C1 `analyze`, or real label/test/evaluation access was performed during review. The only execution was the focused test command recorded below. The required review-file Git push is separate from those checks.
 
-## Blocking findings
+## Resolved findings from the prior review
 
-### R1 — The handoff's named branch pin is not the actual branch tip or candidate SHA
+### R1 — Execution pin versus documentation tip: RESOLVED
 
-`COMPUTE_HANDOFF.md:6`, `COMPUTE_HANDOFF.md:16`, and `COMPUTE_HANDOFF.md:25` identify `local-20261213-03-c1-chain-rebind` as being at `63824c96380b4771e7bde3bff45a56aa063539bb`. The unsigned draft and README repeat that claim.
+The revised draft (`C1_CHAIN_REBIND_DRAFT_20261213.md:8`), README (`README.md:4`), and handoff (`COMPUTE_HANDOFF.md:6`) now distinguish the branch name from immutable execution commit `63824c96380b4771e7bde3bff45a56aa063539bb`. They explicitly state that later branch commits are documentation-only, are not execution inputs, and that Compute detaches at the code pin. The handoff command tests for exactly `63824c96380b4771e7bde3bff45a56aa063539bb`.
 
-In the reviewed clone, both `refs/heads/local-20261213-03-c1-chain-rebind` and `refs/remotes/origin/local-20261213-03-c1-chain-rebind` resolve to `aeb5373d60db64974c883a2e0ecd96ccfe2ad493`, as does the candidate review branch. `63824c96380b4771e7bde3bff45a56aa063539bb` is the candidate's parent, not the named branch tip.
+This is accurate: the `r1` tree is identical at `63824c9` and `08cec3b1`, and the only changes from prior candidate `aeb5373d` to `08cec3b1` are the three documentation files. The later decision row should continue to bind the immutable execution pin and replacement receipt, not a documentation tip. No provenance blocker remains.
 
-The code trees at `63824c9` and `aeb5373d` are identical; their difference is documentation only. This is therefore not a scientific-code mismatch, but it is an execution-provenance mismatch in a handoff whose stated purpose is an exact pin. As written, precondition 3 cannot be satisfied by fetching the named branch and checking its tip, and the proposed PLAN row would be filled from ambiguous provenance.
+### R2 — Fail-closed exact command: RESOLVED
 
-**Required change:** use the exact reviewed candidate SHA `aeb5373d60db64974c883a2e0ecd96ccfe2ad493` consistently in the draft, README, handoff, command, and later decision row; or explicitly describe `63824c96380b4771e7bde3bff45a56aa063539bb` as an immutable code-only commit and fetch/detach by that SHA rather than asserting it is the branch tip. The former is recommended for this review.
-
-### R2 — The exact command is not fail-closed on failed preconditions
-
-The command block at `COMPUTE_HANDOFF.md:23-33` runs `cd` and three standalone `test` commands without `set -e`, `set -o pipefail`, `&&`, or explicit abort handling. In an ordinary shell, a failed clean-tree, HEAD, or binding-hash test prints a failure but execution continues to the Python chain-check invocation. That contradicts the document's "refuse rather than repair" instruction and the requirement to STOP on any failed precondition.
-
-The Python wrapper does refuse an existing output directory and performs its own input-pin checks, but it does not replace the shell-level clean-tree/HEAD/binding preconditions. A pasted command can therefore reach the runner after a failed precondition.
-
-**Required change:** make the command fail fast before Python is reached (for example, `set -euo pipefail` plus explicit guarded checks), and ensure every stated machine-checkable precondition that must gate execution is included in that fail-closed sequence. Do not rely on the operator noticing failed `test` output.
+The exact command block now begins with `set -euo pipefail` (`COMPUTE_HANDOFF.md:23`). The clean-tree, HEAD, and binding-hash tests therefore abort the script before Python on failure, and `pipefail` prevents a failed `sha256sum` from being masked by `cut`. I extracted the block and ran `bash -n`; syntax check returned 0. The block contains no `analyze` invocation. Coordinator-only preconditions remain procedural as stated, while the machine-checkable execution gates are now fail-closed. No command-safety blocker remains.
 
 ## Verified preparation properties
 
@@ -92,14 +86,14 @@ These are consistent with the unchanged implementation's per-source summaries, p
 
 ### Handoff elements that are correct
 
-Subject to R1 and R2, the handoff uses the correct binding path/hash, invokes only the label-free wrapper, uses a fresh `TMPDIR`, sets one-thread BLAS/OpenMP variables, points at the intended harness root, requests a new `attempt-01` output, and requires values-free `chain_check.json`, `SHA256SUMS`, and `run_record.json` returns. The wrapper itself enforces output-path nonexistence.
+The revised handoff uses the correct binding path/hash, invokes only the label-free wrapper, uses a fresh `TMPDIR`, sets one-thread BLAS/OpenMP variables, points at the intended harness root, requests a new `attempt-01` output, and requires values-free `chain_check.json`, `SHA256SUMS`, and `run_record.json` returns. The wrapper itself enforces output-path nonexistence.
 
 ## Focused independent tests
 
-Environment: gate-prep venv `/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-prep-venv`, fresh `TMPDIR=/tmp/c1-rebind-independent-review.pzdx0Z`, `AR_HARNESS_ROOT=/Users/wongdowling/.paperb-coordinator/harness9b`, one-thread BLAS/OpenMP, bytecode disabled, and pytest cacheprovider disabled.
+Environment: exact candidate `08cec3b168afb93e0e3ceab651cde6465c77f58c` in the detached re-review worktree, gate-prep venv `/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-prep-venv`, fresh `TMPDIR=/tmp/c1-rebind-independent-r2.AoWg8v`, `AR_HARNESS_ROOT=/Users/wongdowling/.paperb-coordinator/harness9b`, one-thread BLAS/OpenMP, bytecode disabled, and pytest cacheprovider disabled.
 
 ```bash
-env TMPDIR=/tmp/c1-rebind-independent-review.pzdx0Z PYTHONDONTWRITEBYTECODE=1 \
+env TMPDIR=/tmp/c1-rebind-independent-r2.AoWg8v PYTHONDONTWRITEBYTECODE=1 \
   OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
   VECLIB_MAXIMUM_THREADS=1 BLIS_NUM_THREADS=1 \
   AR_HARNESS_ROOT=/Users/wongdowling/.paperb-coordinator/harness9b \
@@ -108,7 +102,7 @@ env TMPDIR=/tmp/c1-rebind-independent-review.pzdx0Z PYTHONDONTWRITEBYTECODE=1 \
   r1/tests/test_c3_c1_rates.py r1/tests/test_c1_chain_check_run.py r1/tests/test_c3_dataset.py
 ```
 
-Result: **84 passed in 11.78s**, exit code 0. Log: `/tmp/c1-rebind-independent-review.pzdx0Z/focused.log`; exit record: `/tmp/c1-rebind-independent-review.pzdx0Z/focused.exit`.
+Result: **84 passed in 8.50s**, exit code 0. Log: `/tmp/c1-rebind-independent-r2.AoWg8v/focused.log`; exit record: `/tmp/c1-rebind-independent-r2.AoWg8v/focused.exit`.
 
 The C1 rate tests declare all fixtures synthetic. The dataset tests exercise committed pilot-ledger/E1 fixtures only; no real label, test, evaluation, release partition, or C1 analysis input was opened. No full suite was started.
 
@@ -122,8 +116,8 @@ The 576-campaign replacement chain check was **not** run. The values 576/576 cam
 
 ## Assessment
 
-The dependency comparison, builder restore, current release/audit choices, runner provenance, label-free design, and denominator/coverage plan are sound. Preparation cannot be accepted as handed off because the named branch pin is inconsistent with the actual candidate/branch tip and the exact command does not abort on failed preconditions. Correct those documentation/handoff issues and re-review; no scientific code change is requested by this review.
+The revised candidate resolves both prior findings: the immutable execution pin is now unambiguous, and the exact command aborts on failed machine-checkable preconditions. The dependency comparison, builder restore, current release/audit choices, runner provenance, label-free design, and denominator/coverage plan remain sound, and the focused tests pass on the exact revised candidate. There are no remaining preparation blockers.
 
-This verdict is explicitly scoped to preparation only and does not authorize or reject a future C1 rate analysis.
+This verdict is explicitly scoped to preparation only and does not authorize or reject a future C1 rate analysis. The 576-campaign replacement receipt remains pending and is not accepted by this review.
 
-FINAL VERDICT: CHANGES REQUIRED
+FINAL VERDICT: ACCEPTED
