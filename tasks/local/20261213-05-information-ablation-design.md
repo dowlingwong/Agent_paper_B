@@ -18,3 +18,5 @@ Budget-pacing alternative: tabular A5−A2 +1.163 coincides with A2−A0 −0.65
 pre-declared check that separates edit information from budget pacing (e.g. arms matched on call/run pacing; report cap-stop counts per arm and
 task). Also specify, as a descriptive exploratory computation on released D.3 campaign outputs (no new collection, labelled post hoc), the paired
 A5−LADDER interval per task and pooled, with start-level resampling.
+
+## REASSIGNED 13 Dec 07:10 (coordinator) → Writer in the Design role (`writer/20261213-10`). Local: do not start this card.

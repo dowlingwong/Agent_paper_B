@@ -120,7 +120,7 @@ Workers move or delete nothing until "migration closed".
 2. `local/20261213-02` batch manifest/ledger/validator + synthetic crash tests (pairs with compute/20261213-02)
 3. `local/20261213-03` C1 dependency comparison + rebind draft (label-free)
 4. `local/20261213-04` threshold proposition: proof/implementation check + known-truth validation
-5. `local/20261213-05` matched information ablation: inventory + frozen dev spec
+5. (reassigned → writer/20261213-10)
 6–7. (reassigned to Writer as Design role: writer/20261213-05 budget scaling, writer/20261213-06 Paper C Q2)
 8. `local/20261210-05` D.3c — S2 driver waits for the combined coordinator review (no more worker re-review loops)
 
@@ -129,6 +129,7 @@ Workers move or delete nothing until "migration closed".
 0. `writer/20261213-02` D.3c draft X2 + M4–M7 (small, first)
 2. `writer/20261213-05` Design: budget scaling W=5/10/20/40
 3. `writer/20261213-06` Design: Paper C Q2 revision + precision simulation
+3b. `writer/20261213-10` Design: matched information ablation (from local -05) — NEXT
 4. DONE `writer/20261213-09` (24dea8d2; coordinator check: 65 GPU-h all-in, n>560 → defer) — budget sheet in AUTHOR item 5
 5. DONE `writer/20261213-08` Paper C Q2 v2 21f2f1cb — re-check 86963992 ACCEPTED for option A (dev export + desk freeze) only; AUTHOR item 6
 1a. DONE: ICML rewrite merged → manuscript main 31a0483b (8a8cc77b → ab203ef6 → a60f96ee; review 05560607 + re-check 4d36ad5d); research pin 9e44891c
