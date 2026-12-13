@@ -1,0 +1,28 @@
+HOST TASL-2 START 2026-12-13T20:04:58Z
+PY 3.12.16 2.6.0+cu124 2.5.4
+GPU_ENV unset
+ALLOC_BEFORE
+GPU-4d623e76-7587-ee15-a633-46f60d220d94, 394 MiB, 24564 MiB
+APPS_BEFORE
+=== RUN seed=0 START 2026-12-13T20:04:59Z ===
+RUN seed=0 rc=0 max_nvidia_smi_used_mib=990 END 2026-12-13T20:05:07Z
+{"event": "start", "seed": 0, "split_seed": 0, "budget": 9380, "n_train": 54000, "n_val": 6000, "node": "/home/dowling/r1_tracks/d3c_smoke_20261213a/node/mlgym_fmnist", "time": "2026-12-13T20:04:59Z"}
+AR_MEM_PEAK pid=1160915 allocated_bytes=96890368 reserved_bytes=111149056
+AR_WORKER exit=0
+{"event": "done", "seed": 0, "budget": 9380, "train_seconds": 7.562, "total_seconds": 7.876}
+=== RUN seed=1 START 2026-12-13T20:05:07Z ===
+RUN seed=1 rc=0 max_nvidia_smi_used_mib=990 END 2026-12-13T20:05:15Z
+{"event": "start", "seed": 1, "split_seed": 0, "budget": 9380, "n_train": 54000, "n_val": 6000, "node": "/home/dowling/r1_tracks/d3c_smoke_20261213a/node/mlgym_fmnist", "time": "2026-12-13T20:05:07Z"}
+AR_MEM_PEAK pid=1161035 allocated_bytes=96890368 reserved_bytes=111149056
+AR_WORKER exit=0
+{"event": "done", "seed": 1, "budget": 9380, "train_seconds": 7.564, "total_seconds": 7.878}
+=== RUN seed=2 START 2026-12-13T20:05:15Z ===
+RUN seed=2 rc=0 max_nvidia_smi_used_mib=990 END 2026-12-13T20:05:23Z
+{"event": "start", "seed": 2, "split_seed": 0, "budget": 9380, "n_train": 54000, "n_val": 6000, "node": "/home/dowling/r1_tracks/d3c_smoke_20261213a/node/mlgym_fmnist", "time": "2026-12-13T20:05:15Z"}
+AR_MEM_PEAK pid=1161143 allocated_bytes=96890368 reserved_bytes=111149056
+AR_WORKER exit=0
+{"event": "done", "seed": 2, "budget": 9380, "train_seconds": 7.521, "total_seconds": 7.835}
+APPS_AFTER
+ALLOC_AFTER
+402 MiB, 24564 MiB
+DONE 2026-12-13T20:05:23Z
