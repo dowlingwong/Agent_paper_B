@@ -179,6 +179,13 @@ holds test/sealed reads and releases, signed-file changes, claims/scope, evidenc
 rebuilt on the new main: coord-20261213-d3c-launch-r2 e277cf48 (delta vs 5060e41b = those 4 docs files) → reviewer verdict pending.
 Writer -18: coordinator signature block in new declarations.
 
+**~12:30:** AUTHOR delegated also protected reads/releases and changes to signed files/preregistrations/frozen analyses ("读取或释放测试、
+评估、封存数据. 改已签字的文件、预注册或冻结分析. 这两项不再需要我签字") → R1-COORDINATOR-PROTECTED-AUTHORITY prepared as commit 05649459
+in ~/.paperb-coordinator/pub13b (PLAN 13 Dec (g) + canon/coordinator.md/SOUL; D8 + authority PASS) — IN FORCE NOW; pushed to main right
+after the D.3c launch fast-forward (main must not move during the e277cf48 acceptance). Safeguards: single-read rules, no in-place edits of
+signed files (superseding versions), post-hoc label for changes after outcomes, daily report. Author keeps claims/scope, evidence-validity
+STOPs, deletion, credentials.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
