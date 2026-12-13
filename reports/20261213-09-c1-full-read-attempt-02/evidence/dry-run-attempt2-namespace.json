@@ -1,0 +1,44 @@
+{
+ "binding_sha256": "dc8d4bd925dd1975e458d673d180656fb08cf4c46c50079557086d3d45c50efd",
+ "cwd": "/work/dwong/s2_audit_20261122/paper",
+ "evaluation_values_read": false,
+ "head": "3e150177b71dda084e9ab6b7d1d80fff1bb07a1a",
+ "label_values_read": false,
+ "no_partition_opened": true,
+ "partition_dir": {
+  "sweep1/test": {
+   "path": "/work/dwong/c1_full_20261213/release-root/sweep1/test",
+   "resolved": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test"
+  },
+  "sweep1/traindev": {
+   "path": "/work/dwong/c1_full_20261213/release-root/sweep1/traindev",
+   "resolved": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev"
+  },
+  "sweep2/test": {
+   "path": "/work/dwong/c1_full_20261213/release-root/sweep2/test",
+   "resolved": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test"
+  },
+  "sweep2/traindev": {
+   "path": "/work/dwong/c1_full_20261213/release-root/sweep2/traindev",
+   "resolved": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev"
+  }
+ },
+ "rows": {
+  "sweep1": {
+   "chain_path": "docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json",
+   "chain_status": "committed",
+   "decision_sha256": "fe032aa1b25202e9e82c8c06bf839efa15ad3f9a3d2ec1dc486609ef3da7c91b",
+   "receipt_head": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+   "release_commit": "7afb2cfcb23f02f4d3f231df99e2b016446acc03",
+   "row_id": "R1-S2-LABELS-TEST-RELEASE"
+  },
+  "sweep2": {
+   "chain_path": "docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json",
+   "chain_status": "committed",
+   "decision_sha256": "fe032aa1b25202e9e82c8c06bf839efa15ad3f9a3d2ec1dc486609ef3da7c91b",
+   "receipt_head": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+   "release_commit": "7afb2cfcb23f02f4d3f231df99e2b016446acc03",
+   "row_id": "R1-S2-LABELS-TEST-RELEASE"
+  }
+ }
+}
