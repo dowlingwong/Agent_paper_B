@@ -15,8 +15,12 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    Outcomes" if the intervention cannot isolate edit information; today it cannot (0/5 Holm; the information ablation is still in design).
    Recommendation: keep "When Does Better Prediction Improve Automated Research?" as the working title and decide when the §4A ablation
    result exists. Proposed reply (NOT yet given by the author): `标题暂用 When Does Better Prediction Improve Automated Research?，信息消融结果出来后再定`
-5. **Coming (not yet ready): budget-scaling stage (W = 5/10/20/40).** v1.0 proposed 6,720 campaigns (≈6× all of D.3); the fresh review
-   recommends a staged design (external pilot 224 campaigns, ≤50 GPU-h, then a pilot-sized stage 1). v1.1 + one decision sheet next.
+5. **Budget-scaling design (W = 5/10/20/40) — pilot costing only (not urgent).** v1.1 (8ad82a02) passed the fresh review with minors
+   (77d052a4): staged plan — external pilot 56 roots (F and S at W = 5/40, 224 campaigns) → stage 1 sized by the pilot (≤ 560 roots), M
+   secondary and only with donor support, 20% call-cap flag, defer if the pilot says n > 560 (≈ 38% of central pilots). Central power at
+   560 roots: 0.65 at effect 0.20, 0.94 at 0.30 (0.30 is not supported by released data). Pilot ceiling must be 65 GPU-h all-in (worst
+   case ≈ 60 h; expected 15–20 h); writer/20261213-09 aligns the text. This reserves nothing and authorizes no collection.
+   Proposed reply (NOT yet given by the author): `预算扩展设计 v1.1 七项按建议，仅用于试点成本核算，第 7 项试点上限 65 GPU 小时（含全部开销）；不预留资源，不授权采集、受保护读取、重试、发布或改动 D.3`
 6. **Paper C Q2 — development export and desk freeze (not urgent; Level 2 to be safe).** Review b9da45a3: the revised Q2 design is not
    ready for any fresh stage (the ≥8-changed gate is passed by a trivial always-keep rule; the planned interval under-covers) — "defer
    collection" stands; desk fixes carded (writer/20261213-08). The next real step needs the per-root summaries of the 24 existing

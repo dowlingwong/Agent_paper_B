@@ -108,7 +108,7 @@ Workers move or delete nothing until "migration closed".
 0. `writer/20261213-02` D.3c draft X2 + M4–M7 (small, first)
 2. `writer/20261213-05` Design: budget scaling W=5/10/20/40
 3. `writer/20261213-06` Design: Paper C Q2 revision + precision simulation
-4. `writer/20261213-07` budget design v1.1 (review a7433f12: CHANGES REQUIRED, text-only; staged pilot)
+4. `writer/20261213-09` budget v1.1 minors R1 (65 GPU-h) / R2 — v1.1 8ad82a02 ACCEPTED WITH MINORS (77d052a4)
 5. `writer/20261213-08` Paper C Q2 v2 (review b9da45a3: REVISE; B1 always-keep gate, B2 interval, B3 sequence sizing)
 1a. DONE: ICML rewrite merged → manuscript main 31a0483b (8a8cc77b → ab203ef6 → a60f96ee; review 05560607 + re-check 4d36ad5d); research pin 9e44891c
 1. `writer/20261213-01` ICML rewrite (delivered 8a8cc77b; review CHANGES REQUIRED → -03): reconcile 68858d76 + pending writer branches; eight-page argument; four figures; discussion;
