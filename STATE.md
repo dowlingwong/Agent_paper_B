@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 28fdef104 (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 40f1ad9fd · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -117,6 +117,11 @@ worker review ACCEPTED; pinned files unchanged) → gate tier-E re-check routed 
 (8ec46e23) → compute/20261213-07 attempt 2 cleared. Compute -12 integration half final (suite 0 new) — tier-E after Local's half. Writer -12
 ablation minors delivered (16a157fb). Migration 156 items; free 278 GiB.
 
+**~10:00:** Gate minors re-check ACCEPTED (4f3c79cd) → merged to main 40f1ad9fd (wrapper bb4998f1; 50/50 focused; D8 + authority PASS).
+Gate execution card issued: compute/20261213-08 (deepthought; $PY arms_t0 venv; transfer branches gate-20261213-*; main freeze from the
+step-5 push; coordinator fast-forwards after hash-only checks; statistical STOP on primary → publish and stop). Coordinator watches the
+transfer branches each round (and between rounds when a push is reported).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -129,6 +134,7 @@ Workers move or delete nothing until "migration closed".
 ## Queues (13 Dec)
 
 ### Compute — DeepSeek Flash via DSH (`paperb-compute`)
+000. **`compute/20261213-08` THE ONE-TIME GATE READ — FIRST** (preflight → step 5 → primary → dup_secondary → wdbc → utility; one step per round with publication waits)
 0. `compute/20261213-90` storage inventory (report only) — FIRST
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
