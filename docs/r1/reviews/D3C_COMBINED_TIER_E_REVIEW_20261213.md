@@ -436,3 +436,73 @@ The `analysis`, `a2_constants`, `a5_model` and `arms_frozen_record` pins equal t
 - **Fixture.** `fixture_e1_record` path and hash (`f9948ba0…`).
 - **File-pin maps.** `paper_file_pins` must include `d3c_smoke`, `d3c_control` and `d3c_runner`. `harness_file_pins` must include `campaign_v2_diff`.
 - **Placement figures.** `required_worker_mib` = 8192 is a conservative bound taken from the cgroup, not a measured GPU peak. `required_sidecar_mib` = 9360 is the measured peak from Ada in D.3b. Both are acceptable for the engineering smoke if disclosed. The TASL-2 peak is recorded at first admission.
+
+---
+
+## P-1 A5 sidecar launcher (2026-12-13, late)
+
+**Verdict: ACCEPT** `local-20261213-23-sidecar-launcher` @ `1aa56d377973e7e456f94a04ec83e626c36cbb06`. File: `tools/d3c_sidecar_launcher.py`, SHA-256 `ac192057befe2d2ebf10f6af03e02ab121bc35cdcb901f18b1fc248de0106857` (recomputed). Worker review: `e2b6cf986` (ACCEPTED).
+
+**Tests.** Harness `100dd560`: `test_d3c_sidecar_launcher.py`, `test_d3c_sidecar.py` and `test_d3c_placement.py` give **64 passed**.
+
+### What the launcher checks before it serves
+
+**Interpreter flags.** It requires `-I -B`. Its own `sys.orig_argv` must equal `runtime.sidecar_command` exactly.
+
+**Launch spec, runtime and its own file.**
+- The launch spec must be `d3c_smoke` at `e277cf48`, with harness `100dd560`.
+- The runtime must hash to `spec.notes.smoke_runtime_sha256`.
+- `sidecar_runtime_path` must be the launcher's own file, and its bytes must equal `pins.sidecar`. These are the same pins the driver checks at `e277cf48`.
+
+**Deployment pins.**
+- `DEPLOYMENT_PINS` must hash to `8f507a54`.
+- All five code pins in it must match the paper checkout, `serve.py` `70062c60…` included.
+- The arms-frozen record and the host configuration `bb0c7251` must match.
+- `pins.a5_model` = composite digest = `placement.deployment_digest`.
+- `bind_d3c_a5` must yield the pinned digest. That covers the base model `1001bb4d`, the frozen checkpoint and the temperature.
+
+**Checkouts.** The paper and harness checkouts must be clean and at their exact commits.
+
+**Placement (Q6(a)).**
+- `CUDA_VISIBLE_DEVICES` = the TASL-2 UUID.
+- `host` = `socket.gethostname()`. This also enforces P-3.
+- `max_foreign_processes` = 0, and the card has no compute process at all.
+- Free memory ≥ worker + sidecar + headroom.
+- The parent driver holds the exclusive flock on `gpu0.lock`; this is checked in the parent's fdinfo.
+
+**Ownership and record.**
+- A fresh 64-hex owner token.
+- A free loopback port equal to `sidecar_url`.
+- An exclusive intent record (`d3c_sidecar_intent/v1`) holding PID, parent, GPU, the command and the admission figures.
+
+**Service lifecycle.** It runs `d3c_sidecar.serve` and then checks `/health`. If the parent or the listener is lost, it exits with an error. SIGINT stops it cleanly with exit code 0, which is what `ProcessSidecar.stop` requires. The CUDA context belongs to the launcher's own PID, which is the PID the driver's `LocalHostProbe` looks for.
+
+### Values Compute binds
+
+| Field | Value |
+|---|---|
+| `pins.sidecar` | `ac192057befe2d2ebf10f6af03e02ab121bc35cdcb901f18b1fc248de0106857` |
+| `sidecar_runtime_path` | `/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/d3c_sidecar_launcher.py`: a byte copy of the file at `1aa56d377`, rehashed on the host |
+| `sidecar_command` | the Local argument vector (trackp-gpu `python3 -I -B <launcher> --launch --runtime --paper --record --owner --port`) |
+| `sidecar_env` | `{"CUDA_VISIBLE_DEVICES": "GPU-4d623e76-7587-ee15-a633-46f60d220d94"}` |
+| `sidecar_url` | `http://127.0.0.1:<port>` |
+
+### Post-load admission risk: confirmed, and a launch blocker under the current pin map
+
+**Why it fails.**
+- After `sidecar.start()`, and again before and after each campaign, the driver calls `_admissions` with the sidecar resident (`d3c_smoke.py` around lines 1986–1991, and `_run_campaigns`).
+- C8 `_evaluate` still requires `memory_free_mib ≥ worker + sidecar + headroom`. It does not credit the sidecar's own resident memory.
+- With Compute's `8192 + 9360 + 2048 = 19,600` and the sidecar resident at about 9,360 MiB, free memory is about `24,564 − 394 − 9,360 ≈ 14,810` MiB. The first post-load admission fails every time, and the attempt stops before any campaign.
+
+**What Compute must do before staging.**
+
+1. **Use a measured worker reserve.** Replace `required_worker_mib = 8192` with the *measured* FMNIST worker GPU peak on TASL-2. The signed note §3 asks for "the measured worker reserve", so a cgroup bound does not qualify. Take it from existing G.1b or census TASL-2 records if they logged GPU memory. Otherwise it needs a separately authorized non-evidence measurement.
+2. **Check feasibility on paper.** Confirm that `24,564 − idle_used − sidecar_resident ≥ worker + sidecar_peak + headroom`. With a sidecar of 9,360 MiB and headroom of 2,048 MiB, this means the worker must need at most about 3,400 MiB. Record the arithmetic in the launch card.
+3. **If it does not fit, do not launch under Q6(a).** There are two compliant routes:
+   - the note's Q6(d) addendum (fixed alternate A5 card, its free-memory receipt and revised GPU-hour figures; coordinator publishes it after tier-E); or
+   - a ruling to credit the sidecar's own resident memory in the post-load admission.
+
+   The second route is a C8/driver code change and needs a new launch commit. It also touches the signed placement rule, so it goes to the author.
+4. **Do not shrink the margins to fit.** Do not lower `headroom_mib` or `required_sidecar_mib` to make the numbers work.
+
+Launching only to watch it fail is allowed: the note says to seal a failed co-resident fit. It would, however, spend a staging session for nothing.
