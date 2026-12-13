@@ -41,6 +41,10 @@ class InteropContradiction(InteropError):
     """The driver declaration contradicts adapter-observed process truth."""
 
 
+class InteropReceiptAbsent(InteropError):
+    """The driver wrote no sidecar at all (distinct from a present bad one)."""
+
+
 def _sha(value: Any) -> str:
     return sha256_bytes(canonical_json(value))
 
@@ -288,9 +292,14 @@ def local_receipt_for_unit(
     if not root.local:
         return None
     driver = getattr(status, "local_receipt", None)
+    if driver is None:
+        raise InteropReceiptAbsent(
+            f"unit {unit.get('key')!r} has Local metadata but its driver wrote no local_receipt.json"
+        )
     if not isinstance(driver, dict):
         raise InteropError(
-            f"unit {unit.get('key')!r} has Local metadata but its driver wrote no local_receipt.json"
+            f"unit {unit.get('key')!r} has a present local_receipt sidecar that is not a JSON object "
+            f"({type(driver).__name__})"
         )
     local_root = root.local
     children = local_root.get("children")

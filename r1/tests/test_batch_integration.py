@@ -1090,3 +1090,52 @@ def test_local_close_refusal_is_durably_frozen(tmp_path: Path):
     assert ledger.frozen() is not None
     assert "close refused" in ledger.frozen()["reason"]
     assert not ledger.summary()["batch_closes"]
+
+
+# ---------------------------------------------------------------- N14 sidecar
+def test_present_but_unprojectable_sidecar_freezes_and_preserves_evidence(tmp_path: Path):
+    """N14: a present bad sidecar freezes; it is never replaced by a zero stop."""
+    local = B.parse_manifest(local_data(n=1, size=1))
+    monitor, adapter, ledger, run_root = build(tmp_path, local, accounting={"require_independent_charge": True})
+    monitor.run_once()
+    key = next(iter(ledger.state()["units"]))
+    name = ledger.state()["units"][key]["remote_name"]
+
+    sidecar = run_root / name / "local_receipt.json"
+    sidecar.parent.mkdir(parents=True, exist_ok=True)
+    sidecar.write_text("{not json")
+    evidence = sidecar.read_text()
+    corrupt = {"parse_error": "JSONDecodeError: Expecting property name"}
+    adapter.advance(name, "failed", 1, infrastructure_reason="infrastructure_node", local_receipt=corrupt)
+
+    monitor.run_once()
+
+    frozen = ledger.frozen()
+    assert frozen is not None
+    assert "present but cannot be projected" in frozen["reason"]
+    # The bad sidecar is evidence, not something to overwrite with a stop.
+    assert sidecar.read_text() == evidence
+    record = json.loads(adapter._path(name).read_text())
+    assert record["local_receipt"] == corrupt
+    assert not (ledger.state()["units"][key].get("attempt_receipts") or [])
+
+
+def test_absent_sidecar_still_synthesizes_an_infrastructure_stop(tmp_path: Path):
+    """N14: genuine adapter-verified absence still gets the synthesized stop."""
+    local = B.parse_manifest(local_data(n=1, size=1))
+    monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": True})
+    monitor.run_once()
+    key = next(iter(ledger.state()["units"]))
+    name = ledger.state()["units"][key]["remote_name"]
+    adapter.advance(name, "failed", 1, infrastructure_reason="infrastructure_node")
+    monitor.run_once()
+
+    unit = ledger.state()["units"][key]
+    receipts = unit.get("attempt_receipts") or []
+    assert [item["attempt"] for item in receipts] == [1]
+    stop = receipts[0]["local_receipt"]
+    assert stop["status"] == "infrastructure_stop"
+    assert stop["children"] == []
+    assert all(row["code"] == "resolved" for row in stop["missingness"])
+    assert unit["attempt"] == 2 and unit["state"] in ("submitted", "running")
+    assert ledger.frozen() is None

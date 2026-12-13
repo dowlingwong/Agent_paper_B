@@ -72,6 +72,8 @@ class RemoteStatus:
     local_receipt: dict | None = None
     pid: int | None = None
     child_pid: int | None = None
+    child_sid: int | None = None
+    child_pgid: int | None = None
 
 
 class Adapter(Protocol):
@@ -746,4 +748,6 @@ def _status_from_record(record: dict, name: str) -> RemoteStatus:
         local_receipt=record.get("local_receipt"),
         pid=record.get("pid"),
         child_pid=record.get("child_pid"),
+        child_sid=record.get("child_sid"),
+        child_pgid=record.get("child_pgid"),
     )
