@@ -47,6 +47,10 @@ own local suite for compute/20261213-02; no remote job; suite PID 47611 still ru
 → research pin papers/manuscript 0e910ea0 → 31a0483b on main 9e44891c (D8 OK). Migration phase 1 running (6 items done at 03:37).
 Note: internal free space 248 → 240 GiB during the round (worker test runs; migration writes only to the drive).
 
+**04:08 inspection:** holder OK; panes alive (Compute running since restart). Local delivered local/20261213-08 X1+M1–M3 (31d57463; worker
+review ACCEPTED; d3c tests 202/3) → final coordinator diff check of X1 + Writer X2 (ca52f5b1) with the combined-review agent; then the D.3c
+smoke signature goes to the author. Migration phase 1: verifying a4-proc-evidence-20261211 (7.9 GiB; perl shasum slow) — working, not stuck.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
