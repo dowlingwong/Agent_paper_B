@@ -2,6 +2,7 @@ Command: Python extraction of all bash fenced blocks from COMPUTE_HANDOFF.md, ea
 Result: bash blocks 1–4 rc=0; Python blocks 1–2 parse; no bash block invokes r1.c3.c1_rates analyze.
 Semantic regression for review B1: OLD/NEW/OUT exported before the quoted unshare heredoc; a child bash -euo pipefail sees all three values (PASS). Without export the child fails with an unbound variable.
 Input/acceptance regression for review B2: full table/config/proposal hashes, both train/dev receipts, per-source counts, original/pin PLAN hashes, harness pin, expected release/audit code-binding changes, and the normalized ledger Git-binding commit comparison are explicit; the values-free comparison Python block parses.
+Authority regression for re-review B1: PLAN is explicitly recorded as consumed by sweep-1 replay. The original and pin/current `R1-SWEEP1-CLASSIFY` rows compare byte-identical; the sweep-1 authorization hash is unchanged; `dataset.evidence_classification` was run locally against live origin/main and passed for both modes; sweep-2 collection-count and authorization hashes match their pinned constants. The inventory now names the authorization, both classified trees/manifests/root records, and the published collection-count file.
 Synthetic acceptance rehearsal: a copy of attempt-06 with only the expected release/audit hashes and ledger Git-binding HEAD changed passes the embedded comparison (576 campaigns, 10,011 proposals, 963 kept).
 No-write hardening: preserved-tree status commands use git --no-optional-locks.
 Diff check: clean.

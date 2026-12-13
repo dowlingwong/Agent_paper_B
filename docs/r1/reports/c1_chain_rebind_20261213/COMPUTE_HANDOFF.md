@@ -23,14 +23,20 @@ The revision uses a new clean detached checkout and reads the old tree only as a
 | Binding | `/work/dwong/s2_audit_20261122/paper/docs/r1/reports/c1_chain_check_20261210/binding-r9.json` | `d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f` | tracked at pin |
 | Amendment | `docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md` | `ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51` | tracked at pin |
 | Chain runner | `r1/scripts/c1_chain_check_run.py` | `5351b9413c960baa95a5014c7403912c463ad5c3a3d3bdf49fcdb9bb3e43d33d` | tracked at pin |
+| Published PLAN consumed by sweep-1 replay | `docs/r1/PLAN.md` | attempt-06 `4548bd06fd6a870612695b0f20b71f758f7c7271149e2c0f9aa47816b439f0ca`; pin/current `99341e1b7452f4c892d303b18bebb2ed60093c60954206e6b793605c3373e945`; consumed `R1-SWEEP1-CLASSIFY` row identical | tracked at pin; verified against live `origin/main` |
+| Sweep-1 authorization | `docs/r1/authorizations/c3_sweep1_20261027.md` | `563374f6b0a8369cadc7739878725362a89ec28e3774bf1b69859cc0076797cd` | tracked at pin; consumed by `evidence_classification` |
 | Sweep-1 table | `/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table` | build `c14a68aec5ce8e408923930b63ba057503f14bd82b6e1f077879c3deb03a48ee`; configs `b585b72758668a17c65b842c204e3c08253ee6c7af92c34c9a8bc8b4a53882df`; proposals `b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4` | external, read-only |
 | Sweep-2 table | `/work/dwong/s2_audit_20261122/table` | build `bbb2a95cef1edfb1e3767eb66b841c54626235b1e3b719529e4b53f37d3dda92`; configs `de6d63b5e06e541d97dcb2455f75c27649c6b3698e2a7ab4d7193868f1ab0f4d`; proposals `379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9` | external, read-only |
 | Sweep-1 train/dev receipt | `/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json` | `f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1` | external, read-only |
 | Sweep-2 train/dev receipt | `/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json` | `de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c` | external, read-only |
 | Sweep-1 index | `results/r1/pilot/C3_sweep_index_20261028T033315Z.json` | `812468e26c0901a6cb5b3241f44a46fd4d1d2e498d172b76d63b1e91f6d835ab` | tracked data; copy byte-for-byte |
 | Sweep-1 classification | `results/r1/evidence/C3_sweep_classification_20261028.json` | `bb6d891c499f0fc187726ed7c8c1e1bce107a029b9106ccb95115989c0c0f1dc` | tracked data; copy byte-for-byte |
+| Sweep-1 append-only classified tree | `results/r1/evidence/C3_sweep_append_only_summary_20261027T154834Z/` | manifest `f18f8a8b47ba17dc1da9e875d500831d6d0d03c69aa7d12b216444aeff1af98f`; 144 root records + 144 root ledgers; every file checked against original commit `224c2483b09d5e8798b36075785446ac06a87cf6` | tracked at pin; consumed by sweep-1 replay |
+| Sweep-1 none classified tree | `results/r1/evidence/C3_sweep_none_20261027T224356Z/` | manifest `5053067331676e1aaefb0c757cac47ec82200ad124ff81f3d2ae074cf197d440`; 144 root records + 144 root ledgers; every file checked against original commit `259722cfe4d12b7025f9818299d70c45634e0586` | tracked at pin; consumed by sweep-1 replay |
 | Noise summary | `results/r1/noise/D28_REPAIR_20261027/summary.json` | `3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310` | tracked data; copy byte-for-byte |
-| Sweep-2 batch/index | `results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/` | index `b4697c496ca00659b8768afad238ae1bd20e1335597dd6a69cfdc1a23b7460b4`; `EXTRACT.json` and chunk manifests verified by `sweep2_batch.verify` | **inside dirty tree's untracked evidence dir**; copy read-only |
+| Sweep-2 authorization binding | `docs/r1/authorizations/c3_sweep2_20261119.md` | `349e502b40b75a02b372cf495e78980145ede7c883f7868cc6228e9daa27e86a` | tracked at pin; bound by the sweep-2 index |
+| Sweep-2 collection counts | `docs/r1/reports/sweep2_20261116/sweep2_report_20261121/collection_counts.json` | `3e29382b4d31cef54b92d0cf77a0819b5dedda92aedd528b708f5030b88b6ec7` | tracked at pin; consumed by `sweep2_batch.verify` |
+| Sweep-2 batch/index | `results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/` | index `b4697c496ca00659b8768afad238ae1bd20e1335597dd6a69cfdc1a23b7460b4`; `EXTRACT.json`, 16 chunk manifests, two derived mode manifests and all listed files verified by `sweep2_batch.verify` | **inside dirty tree's untracked evidence dir**; copy read-only |
 | Root ledgers | exact paths named by the two indexes after sweep-1 classification remap | 288 sweep-1 + 288 sweep-2 = **576**; every SHA-256 must equal attempt-06 `input_bindings.<source>.ledgers` | copy only the exact files; any under untracked evidence dirs are read from there without writing |
 | Original receipt | `docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json` | `c96994c633c6fec6b4f4cfe101bf3b294215614b46cc5006ed19765b41789e02` | tracked comparison record |
 | Original run record | `docs/r1/reports/c1_chain_check_20261210/attempt-06/run_record.json` | `f0d059917281e364d8e79784e8d6ffa32311a84e3544d04c1b58fb39d76a29cd` | tracked comparison record |
@@ -39,19 +45,29 @@ The revision uses a new clean detached checkout and reads the old tree only as a
 Attempt-06 counted 288 campaigns / 4,999 proposals / 407 kept in sweep 1 and 288 campaigns / 5,012
 proposals / 556 kept in sweep 2 (576 / 10,011 / 963 total). The three `C3_audit_EVIDENCE_*` directories and
 three `.pid` files are **not** copied wholesale. The modified old `docs/r1/PLAN.md` is not copied; the new
-checkout supplies the published PLAN bytes. The staging script below copies only the named metadata,
-sweep-2 batch and exact ledger set.
+checkout supplies the published PLAN bytes. The sweep-1 classified trees, root records, manifests and
+ledgers are tracked at the pin and are verified there against their original sweep commits. The staging
+script below copies only the named metadata, the untracked sweep-2 batch and the exact ledger set.
 
-### Authority drift and expected receipt differences
+### Consumed authority drift and expected receipt differences
 
 The 10 Dec attempt-06 recorded data-root HEAD `3522e59bf52e738c92981a1ffde67527059f071b`, its
 `origin/main` `136976010589d2005829c740a9dbfc9149bbd21e`, published PLAN SHA-256
 `4548bd06fd6a870612695b0f20b71f758f7c7271149e2c0f9aa47816b439f0ca`, and harness
 `a3fedbbd44309b3fdf99d853ad841b9ec2c299e2`. The replacement pin and current published main
 (`28fdef104daaacc4d9dbd919e8ead3bf230672d2`) have PLAN SHA-256
-`99341e1b7452f4c892d303b18bebb2ed60093c60954206e6b793605c3373e945`. This authority drift is recorded,
-not hidden. The label-free `chain-check` path does not read PLAN; only the separately authorized `analyze`
-path reads the published PLAN. The harness commit must still match attempt-06 exactly.
+`99341e1b7452f4c892d303b18bebb2ed60093c60954206e6b793605c3373e945`.
+
+**PLAN is a consumed input, not merely context.** The sweep-1 compatibility replay runs the pinned
+`ab79b4ce0e427d09e5d5b718e98882c8fbcb6e74` builder, whose `evidence_classification` reads
+`docs/r1/PLAN.md` and verifies it against live `origin/main`. The full PLAN diff from attempt-06 to the
+pin/current main is additive-only (115 additions, 0 deletions); the single consumed
+`| R1-SWEEP1-CLASSIFY ...` row is byte-identical, and the referenced authorization hash remains
+`563374f6b0a8369cadc7739878725362a89ec28e3774bf1b69859cc0076797cd`. The staging check below compares
+that row directly and then runs `evidence_classification`, which verifies the published PLAN,
+authorization, index, sidecar, both classified manifests and every classified-tree blob. A changed
+consumed row, stale `origin/main`, missing original blob or any other classification failure is a STOP.
+The harness commit must still match attempt-06 exactly.
 
 Two receipt differences are expected and must be checked explicitly rather than described as "only
 `code_bindings` differs":
@@ -92,7 +108,8 @@ test "$(git -C "$HARNESS" rev-parse HEAD)" = "a3fedbbd44309b3fdf99d853ad841b9ec2
 test -z "$(git --no-optional-locks -C "$HARNESS" status --porcelain --untracked-files=no)"
 ```
 
-Record the actual `new-origin-main.txt`; it is authority context, not an execution input. A different harness
+Record the actual `new-origin-main.txt`; it is compared with live `origin/main` by
+`evidence_classification` because PLAN is a consumed sweep-1 replay authority input. A different harness
 commit or tracked-dirty harness is a STOP, not a substitution.
 
 ## 4. Copy and verify only the exact label-free inputs
@@ -103,9 +120,10 @@ Run from the new checkout. This reads the old tree and writes only `$NEW`; it do
 set -euo pipefail
 cd /work/dwong/c1_chain_rebind_20261213/paper-attempt-02
 PYTHONPATH="$PWD" /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -B - <<'PY'
-import hashlib, json, os, shutil
+import hashlib, json, os, shutil, subprocess
 from pathlib import Path
 from r1.c3 import c1_rates as C
+from r1.c3 import dataset as D
 
 old = Path("/work/dwong/s2_audit_20261122/paper")
 new = Path.cwd()
@@ -114,6 +132,24 @@ receipt = json.loads((new / "docs/r1/reports/c1_chain_check_20261210/attempt-06/
 
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+def classification_row(text):
+    rows = [line for line in text.splitlines() if line.startswith("| R1-SWEEP1-CLASSIFY ")]
+    assert len(rows) == 1
+    return rows[0]
+
+old_plan = subprocess.check_output(
+    ["git", "-C", str(new), "show", "136976010589d2005829c740a9dbfc9149bbd21e:docs/r1/PLAN.md"],
+    text=True,
+)
+assert classification_row(old_plan) == classification_row((new / "docs/r1/PLAN.md").read_text())
+D.evidence_classification(
+    new / "results/r1/pilot/C3_sweep_index_20261028T033315Z.json",
+    new,
+    new / "results/r1/evidence/C3_sweep_classification_20261028.json",
+)
+assert sha(new / C.sweep2_batch.COLLECTION_COUNTS_PUBLISHED) == C.sweep2_batch.COLLECTION_COUNTS_SHA256
+assert sha(new / C.sweep2_batch.AUTHORIZATION["path"]) == C.sweep2_batch.AUTHORIZATION["sha256"]
 
 def copy_rel(relative):
     src, dst = old / relative, new / relative
@@ -178,7 +214,9 @@ for spec, expected in (
     (binding.receipts["sweep2"]["traindev"], "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c"),
 ):
     assert sha(spec["path"]) == expected
-print(json.dumps({"ledgers": 576, "label_values_read": False, "evaluation_values_read": False}))
+print(json.dumps({"ledgers": 576, "sweep1_classification_verified": True,
+                  "consumed_plan_row_identical": True, "sweep2_counts_verified": True,
+                  "label_values_read": False, "evaluation_values_read": False}))
 PY
 test -z "$(git diff --name-only)"
 test -z "$(git diff --cached --name-only)"
@@ -234,6 +272,9 @@ HEADs, `new-origin-main.txt`, the pin/current PLAN hashes, harness HEAD/status a
   `blob_sha1` and ledger `sha256` remains identical;
 - `code_bindings` differ only in the exact `release.py` and `audit.py` hashes listed in §2;
 - the harness is exactly `a3fedbbd44309b3fdf99d853ad841b9ec2c299e2` and tracked-clean;
+- the consumed `R1-SWEEP1-CLASSIFY` PLAN row is byte-identical to attempt-06, `evidence_classification`
+  passes against live `origin/main`, the sweep-1 authorization hash is unchanged, and the sweep-2
+  collection-count and authorization hashes match;
 - the PLAN authority drift is recorded, and no `analyze` command was invoked;
 - `label_values_read=false` and `evaluation_values_read=false`;
 - the old dirty tree's before/after status files compare equal.
