@@ -363,6 +363,10 @@ Writer idle → writer -28 C1 manuscript section. Local -18 matched suite 0 new 
 models3 65.78 etc.), deepthought 2/4; held: repo-exp1 (4 untracked Paper B files), relaunch_repo (linked worktree) — correct holds. Writer -28 C1
 manuscript → C1 first reader; -29 threshold fixes → threshold reviewer.
 
+**~21:20:** Threshold manuscript fixes ACCEPTED (bc3735f2; manuscript cbe40fb2; D1–D6 applied; §4C DESIGN rev 2 09a4a9a3; default build 8 main /
+47 total). Optional: drop "with t=0 by convention" at appendix.tex:68. R1-PROOF-POLICY next: AI proof check on cbe40fb2 appendix.tex 58–65,
+67–85, 239–245 + theory.tex 6–24, then coordinator re-derivation + edge case. Merge to manuscript main after the C1 numbers check.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
