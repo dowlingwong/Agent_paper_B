@@ -42,7 +42,9 @@ def build_manifest(root: Path, units: int, concurrency: int, sleep_s: float) -> 
         )
     return {
         "schema": "r1.batch.stage/v1",
-        "stage_id": f"batch-adapter-demo-{int(time.time())}",
+        # Stable for a given run root: a restart must bind the same stage as
+        # the ledger, not mint a new id from the current clock.
+        "stage_id": f"batch-adapter-demo-{root.name}",
         "stage_digest": "d" * 64,
         "authorization": {"authorized": True, "scope": "engineering"},
         "host": {"kind": "local", "run_root": str(root / "run")},

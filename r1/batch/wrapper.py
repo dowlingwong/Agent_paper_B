@@ -122,6 +122,8 @@ def main(argv: list[str] | None = None) -> int:
     def _stop(signum: int, _frame: Any) -> None:
         nonlocal terminated
         terminated = True
+        # A signal may arrive after the running status is written but before
+        # Popen returns; main() re-checks ``terminated`` right after Popen.
         if child is not None and child.poll() is None:
             child.terminate()
 
@@ -136,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
         child = subprocess.Popen(command, cwd=str(run_dir), stdin=subprocess.DEVNULL, stdout=console, stderr=subprocess.STDOUT)
         base["child_pid"] = child.pid
         atomic_write_json(status_path, {**base, "utc": iso()})
+        if terminated and child.poll() is None:
+            child.terminate()
         exit_code = child.wait()
     except FileNotFoundError as exc:
         console.write(f"wrapper: command not found: {exc}\n".encode())

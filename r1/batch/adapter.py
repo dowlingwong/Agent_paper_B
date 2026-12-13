@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import os
 import shlex
+import signal
 import shutil
 import subprocess
 import sys
@@ -171,6 +172,10 @@ class SyntheticAdapter:
     def disk_free(self, path: Path) -> int:
         return shutil.disk_usage(path).free
 
+    def scheduler_charge(self, name: str, run_dir: Path) -> dict | None:
+        """Independent scheduler/accounting report; none exists for the fake backend."""
+        return None
+
 
 class SubprocessAdapter:
     """Start ``r1.batch.wrapper`` as a detached local process."""
@@ -237,14 +242,26 @@ class SubprocessAdapter:
         pid = record.get("pid")
         if not isinstance(pid, int):
             return False
+        # The wrapper is a session leader (start_new_session=True), so the unit
+        # wrapper and its child share this process group.  Signal the group; the
+        # wrapper writes the terminal status.
         try:
-            os.kill(pid, 15)
+            os.killpg(pid, signal.SIGTERM)
         except ProcessLookupError:
             return False
+        except PermissionError:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                return False
         return True
 
     def disk_free(self, path: Path) -> int:
         return shutil.disk_usage(path).free
+
+    def scheduler_charge(self, name: str, run_dir: Path) -> dict | None:
+        """The local wrapper reports rusage, not an independent scheduler charge."""
+        return None
 
 
 class TmuxAdapter:
@@ -328,6 +345,10 @@ class TmuxAdapter:
             raise AdapterError(f"df failed: {result.stderr}")
         lines = [line for line in result.stdout.splitlines() if line.strip()]
         return int(lines[-1].strip())
+
+    def scheduler_charge(self, name: str, run_dir: Path) -> dict | None:
+        """A remote scheduler report is a future backend; do not fabricate one."""
+        return None
 
 
 def _status_from_record(record: dict, name: str) -> RemoteStatus:

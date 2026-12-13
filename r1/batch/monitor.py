@@ -95,8 +95,7 @@ class Monitor:
         result = TickResult()
         try:
             state = self.ledger.state()
-            if state.get("stage_digest") is None:
-                self.ledger.init_stage(self.manifest.stage_id, self.manifest.stage_digest)
+            self.ledger.init_stage(self.manifest.stage_id, self.manifest.stage_digest)
             orphans = self.scan_orphans()
             if orphans:
                 self.ledger.freeze(f"orphan remote(s) present: {', '.join(orphans)}", unit=None, by="monitor")
@@ -185,13 +184,21 @@ class Monitor:
             self._maybe_retry(key, unit, "infrastructure_lost_ack")
 
     def _collect(self, key: str, unit: dict, status: adapters.RemoteStatus, name: str) -> None:
-        charge = self.charge_probe(unit, status) if self.charge_probe else status.charge
-        if charge is not None:
-            verdict = receipts.reconcile_charge(charge, status.charge)
-            self.ledger.record_charge(key, charge, verdict.ok, "; ".join(verdict.problems) or None)
+        if self.charge_probe is not None:
+            reported = self.charge_probe(unit, status)
+        else:
+            probe = getattr(self.adapter, "scheduler_charge", None)
+            reported = probe(name, self.run_dir(name)) if probe is not None else None
+        if reported is not None:
+            verdict = receipts.reconcile_charge(reported, status.charge)
+            self.ledger.record_charge(key, reported, verdict.ok, "; ".join(verdict.problems) or None)
             if not verdict.ok:
                 self.ledger.freeze(f"charge mismatch on {name}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
                 return
+        elif status.charge is not None:
+            # No independent scheduler report: accrue the unit estimate but
+            # record it as unverified, never as a reconciled charge.
+            self.ledger.record_charge(key, status.charge, None, "no independent scheduler charge report; unit estimate")
         if status.state != "done":
             self._maybe_retry(key, unit, status.infrastructure_reason or ("infrastructure_node" if status.exit is None else None))
             return
@@ -242,15 +249,10 @@ class Monitor:
             self.ledger.freeze(f"retry refused for {key}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
 
     def _infra_streak(self) -> list[str]:
-        state = self.ledger.state()
-        ordered = sorted(state["units"].values(), key=lambda u: u.get("terminal_utc") or "")
-        streak: list[str] = []
-        for unit in ordered:
-            if unit["state"] not in ("failed", "stopped"):
-                continue
-            reason = (unit.get("terminal_evidence") or {}).get("infrastructure_reason")
-            streak = receipts.update_infra_streak(streak, unit.get("root_id", ""), infrastructure=reason is not None)
-        return streak
+        # Durable across retries and successes: a successful retry does not
+        # erase the host-level streak.  The ledger records the root of every
+        # attempt that ended with an infrastructure reason.
+        return list(self.ledger.state().get("infra_roots", []))
 
     # ----------------------------------------------------------------- refill
     def _refill(self, result: TickResult) -> None:
@@ -276,7 +278,15 @@ class Monitor:
                 continue
             attempt = int(unit.get("attempt", 0)) + 1 if unit else 1
             name = self.remote_name(key, attempt)
-            self.ledger.begin_attempt(key, root.root_id, list(root.command), spec={"arm": root.arm, "repeat": root.repeat, "seed": root.seed})
+            self.ledger.begin_attempt(
+                key,
+                root.root_id,
+                list(root.command),
+                spec={"arm": root.arm, "repeat": root.repeat, "seed": root.seed},
+                gpu_hours=root.gpu_hours,
+                cpu_hours=root.cpu_hours,
+                money_cny=root.money_cny,
+            )
             token = self._token_for(key, attempt)
             run_dir = self.run_dir(name)
             try:
@@ -304,6 +314,14 @@ class Monitor:
 
     def _admit(self, root: manifest_mod.Root, state: dict, key: str) -> receipts.Verdict:
         used = state["charges"]
+        pending_gpu = pending_cpu = pending_money = 0.0
+        for other_key, unit in state["units"].items():
+            if other_key == key or unit["state"] not in ("reserved", "submitted", "running", "unknown", "retry_pending"):
+                continue
+            reserved = unit.get("reserved_charge") or {}
+            pending_gpu += float(reserved.get("gpu_hours", 0.0))
+            pending_cpu += float(reserved.get("cpu_hours", 0.0))
+            pending_money += float(reserved.get("money_cny", 0.0))
         cap = self.manifest.caps
         verdict = receipts.cap_admission(
             counters_units=sum(
@@ -313,13 +331,13 @@ class Monitor:
             ),
             max_units=int(cap["max_units"]),
             unit_gpu_hours=root.gpu_hours,
-            used_gpu_hours=float(used.get("gpu_hours", 0.0)),
+            used_gpu_hours=float(used.get("gpu_hours", 0.0)) + pending_gpu,
             cap_gpu_hours=float(cap["gpu_hours"]),
             unit_cpu_hours=root.cpu_hours,
-            used_cpu_hours=float(used.get("cpu_hours", 0.0)),
+            used_cpu_hours=float(used.get("cpu_hours", 0.0)) + pending_cpu,
             cap_cpu_hours=float(cap["cpu_hours"]),
             unit_money=root.money_cny,
-            used_money=float(used.get("money_cny", 0.0)),
+            used_money=float(used.get("money_cny", 0.0)) + pending_money,
             cap_money=float(cap["money_cny"]),
         )
         if not verdict.ok:

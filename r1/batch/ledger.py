@@ -205,6 +205,7 @@ class Ledger:
             "units": {},
             "counters": {"submitted": 0, "verified": 0, "failed": 0, "retried": 0, "orphans": 0},
             "charges": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
+            "infra_roots": [],
             "last_event": None,
         }
 
@@ -268,6 +269,11 @@ class Ledger:
             unit["intent_utc"] = event["utc"]
             unit["command"] = event.get("command")
             unit["spec_digest"] = event.get("spec_digest")
+            unit["reserved_charge"] = {
+                "gpu_hours": float(event.get("gpu_hours", 0.0)),
+                "cpu_hours": float(event.get("cpu_hours", 0.0)),
+                "money_cny": float(event.get("money_cny", 0.0)),
+            }
             unit.setdefault("attempts", []).append(
                 {"attempt": unit["attempt"], "utc": event["utc"], "result": "reserved"}
             )
@@ -305,6 +311,12 @@ class Ledger:
             )
             if unit["state"] == "failed":
                 state["counters"]["failed"] += 1
+            evidence = event.get("evidence") or {}
+            if evidence.get("infrastructure_reason") is not None:
+                infra = state.setdefault("infra_roots", [])
+                root_id = unit.get("root_id")
+                if root_id and root_id not in infra:
+                    infra.append(root_id)
         elif kind == "receipt":
             unit = state["units"][event["unit"]]
             unit["receipt_ok"] = bool(event.get("ok"))
@@ -317,8 +329,8 @@ class Ledger:
         elif kind == "charge":
             unit = state["units"][event["unit"]]
             unit["charge"] = event.get("charge")
-            unit["charge_ok"] = bool(event.get("ok"))
-            if event.get("ok"):
+            unit["charge_ok"] = event.get("ok")
+            if event.get("ok") is not False:
                 charge = event.get("charge") or {}
                 state["charges"]["gpu_hours"] += float(charge.get("gpu_hours", 0.0))
                 state["charges"]["cpu_hours"] += float(charge.get("cpu_hours", 0.0))
@@ -349,7 +361,18 @@ class Ledger:
             raise LedgerCorrupt(f"unknown ledger event kind {kind!r} at seq {event.get('seq')}")
 
     # ----------------------------------------------------------- unit writes
-    def begin_attempt(self, key: str, root_id: str, command: list[str], spec: dict | None = None, **fields: Any) -> dict:
+    def begin_attempt(
+        self,
+        key: str,
+        root_id: str,
+        command: list[str],
+        spec: dict | None = None,
+        *,
+        gpu_hours: float = 0.0,
+        cpu_hours: float = 0.0,
+        money_cny: float = 0.0,
+        **fields: Any,
+    ) -> dict:
         """Reserve one attempt for a unit. Idempotent only while an attempt is live."""
         state = self.state()
         unit = state["units"].get(key)
@@ -365,6 +388,9 @@ class Ledger:
             attempt=attempt,
             command=command,
             spec_digest=digest,
+            gpu_hours=float(gpu_hours),
+            cpu_hours=float(cpu_hours),
+            money_cny=float(money_cny),
             **fields,
         )
         atomic_write_json(
@@ -376,6 +402,11 @@ class Ledger:
                 "attempt": attempt,
                 "command": command,
                 "spec_digest": digest,
+                "reserved_charge": {
+                    "gpu_hours": float(gpu_hours),
+                    "cpu_hours": float(cpu_hours),
+                    "money_cny": float(money_cny),
+                },
                 "utc": event["utc"],
                 "stage_id": state.get("stage_id"),
                 "stage_digest": state.get("stage_digest"),
@@ -415,7 +446,7 @@ class Ledger:
         if receipt is not None:
             atomic_write_json(self.unit_dir(key) / "receipt.json", receipt)
 
-    def record_charge(self, key: str, charge: dict, ok: bool, detail: str | None = None) -> None:
+    def record_charge(self, key: str, charge: dict, ok: bool | None, detail: str | None = None) -> None:
         self.append("charge", unit=key, charge=charge, ok=ok, detail=detail)
 
     def record_retry(self, key: str, reason: str, detail: dict | None = None) -> None:
@@ -457,13 +488,15 @@ class Ledger:
 
     def init_stage(self, stage_id: str, stage_digest: str) -> None:
         state = self.state()
-        if state.get("stage_digest") in (None, stage_digest):
-            if state.get("stage_digest") is None:
-                self.append("stage_init", stage_id=stage_id, stage_digest=stage_digest)
+        current_digest = state.get("stage_digest")
+        if current_digest is None:
+            self.append("stage_init", stage_id=stage_id, stage_digest=stage_digest)
             return
-        raise LedgerError(
-            f"ledger is bound to stage {state.get('stage_id')} ({state.get('stage_digest')}), not {stage_id} ({stage_digest})"
-        )
+        current_id = state.get("stage_id")
+        if current_digest != stage_digest or current_id != stage_id:
+            raise LedgerError(
+                f"ledger is bound to stage {current_id} ({current_digest}), not {stage_id} ({stage_digest})"
+            )
 
     def summary(self) -> dict:
         state = self.state()

@@ -28,14 +28,22 @@ SCHEMA = "r1.batch.stage/v1"
 # refused before a ledger event is written.
 FORBIDDEN_TOKENS = (
     "r1.c3.release",
+    "r1.c3",
+    "r1/c3",
     "release.py",
+    "release",
     "c1_rates",
+    "r1.c1",
+    "r1/c1",
     "gate_read",
+    "r1.gate",
+    "r1/gate",
     "score_public",
     "score_private",
+    "r1.scoring",
+    "r1/scoring",
     "a4_preselect",
-    "sealed/",
-    "sealed_test",
+    "sealed",
     "unblind",
 )
 INFRA_REASONS = frozenset(
@@ -172,6 +180,13 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         raise ManifestError("host.alias is required for tmux-ssh")
     if not host.get("run_root"):
         raise ManifestError("host.run_root is required")
+    run_root = str(host["run_root"]).lower()
+    for token in FORBIDDEN_TOKENS:
+        if token in run_root:
+            raise ManifestError(
+                f"host.run_root names the excluded path {token!r}; batch execution may not write into "
+                "release, gate, C1, scoring, unblinding or sealed data"
+            )
 
     roots_raw = _need(obj, "roots", list, "manifest")
     if not roots_raw:
