@@ -2,6 +2,8 @@
 
 **Verdict: CHANGES REQUIRED before any production use. Safe to merge to main only as inert code.**
 
+> **Update, §7 Re-check 13 Dec:** the Compute fixes at `95722c4fc` close B1–B6, and the Local validator at `e927870f8` is accepted with minors. Both are safe to merge as inert code. Production still waits on the integration items in §7.4.
+
 | Item | Value |
 |---|---|
 | Branch under review | `compute-20261213-02-batch-host-adapter` @ `21a47d9e57a950e120a118b487a4549dbbe65db3` (code tip `46c974775`) |
@@ -308,3 +310,219 @@ REQUIRED: B1–B6".
    also show the §2.2 isolation items that are still non-claims: the A/A pre-action restore, two
    live GPU lanes with occupancy checked after spawn, and distinct ports, caches and service
    contexts. The Coordinator then records accepted pins and the stage manifest (§5 Coordinator row).
+
+## 7. Re-check 13 Dec
+
+### What was re-checked
+
+| Half | Ref | Report |
+|---|---|---|
+| Compute fixes | `compute-20261213-04-batch-adapter-fixes` @ `95722c4fc9ddcdf4b76463e9503f3bba04db3375` | `origin/coord/compute` `b2922eab1`, `dac232cd6` |
+| Local validator | `local-20261213-02-batch-manifest-validator` code tip `e927870f856e3e6cc455b6b511109d3ccc32a671` (branch tip `71e72a22c`, which adds evidence only) | `origin/coord/local` `4bd437d81` |
+
+I used detached worktrees. I ran no remote host and read no sealed, test or label data.
+
+### 7.1 Verdicts
+
+- **Compute fixes: ACCEPTED WITH MINORS.** B1–B6 and M1/M3 are closed.
+- **Local `r1/c3/batch.py`: ACCEPTED WITH MINORS**, as a validator and reference ledger.
+- **Production: still not ready.** The two halves are separate implementations, and the
+  integration in §7.4 is a precondition for any engineering block.
+
+### 7.2 Compute: the original probes and whether the regression tests are real
+
+The tip now requires a Coordinator-supplied `script_sha256` (and `executable_sha256` for a
+path-valued executable). Run unchanged, the original 21 probes give **18 failed, 3 passed**. Every
+one of the 18 fails because the unsafe behaviour is gone or the new pin is missing. The 3 that pass
+are the property probes that should still hold.
+
+I rewrote the 21 probes with valid pins so that each asserts the *safe* outcome, and added two more:
+an intermediate-symlink root, and a pin that is wrong or missing. The file is
+`BATCH_ADAPTER_TIER_E_RECHECK_PROBES_20261213.py.txt`. Result: **23 passed** at `95722c4fc`.
+
+| Original finding | Behaviour at `95722c4fc` |
+|---|---|
+| B5 symlinked `code_root` into `r1/c3` | Refused for `gate`, `arms_freeze`, `d3_analysis`, `gate_input_builder`, `labels` and `a4_run`. An intermediate symlink is refused too. |
+| B5 `code_root="/"` | Refused. |
+| B5 unpinned or wrong pin | Refused. |
+| B5 unit child sees the checkout on `sys.path` | It no longer does, with or without `PYTHONPATH` in the monitor's environment (`[]`). |
+| §1 lexical probes (`-c`, `-m`, `-W`, `-X`, `bash -c`/`-lc`, `env`, relative paths, `..`, `release.py`) | Still refused. Arguments after the script are still accepted as data. |
+| M1 conflicting receipt | Freezes the stage. |
+| Replaying a tick after verification | No change; one start. |
+| B4 late attempt 1 after a retry | Detected. The freeze reads "duplicate attempt … a01 is running while attempt 2 is current". |
+| B4 stale writer takes over during submit | `Fenced` is raised. At most one start. |
+| Two writers | `WriterBusy`. Three processes appending concurrently give a gap-free sequence. |
+| B1 A/B/C streak | B's retry is held while A is still running. After A's late success, C's first-attempt infrastructure failure freezes with "two consecutive distinct roots". C is not retried. |
+| B2 retry without a reconciled charge | No retry; freeze. |
+| Lost ack with the charge required | No retry; freeze. |
+| M3 scientific failure | Kept as `scientific`. No retry and no freeze. |
+| B3 tmux ssh rc 255 | Reported as `unreachable`, which freezes. Never more than one `new-session`. |
+| B3 subprocess launch evidence without a status file | Reported as `unknown`, which freezes. No second attempt. |
+| B6 forged `status.json` PID | Cancellation is refused. |
+| B6 forged `.adapter` launch record (same uid) | Also refused, because the token does not appear in the target's command line. The foreign process survived. |
+| GPU, two roots on one UUID | One start per tick. |
+| Disk margin and failed disk probe | Unchanged and still correct. |
+
+**Mutation check.** I removed each fix in turn on a scratch copy and ran the 121 non-demo batch
+tests. These fixes each have a test that fails when the fix is removed:
+
+- B1 roster adjacency and B1 gap hold;
+- B2 charge guard;
+- B3 tmux `unreachable` and B3 subprocess launch evidence;
+- B5 `PYTHONPATH` drop and B5 script-pin comparison;
+- B6 launch record (two tests fail);
+- M1 conflict.
+
+Three single-layer mutations survive only because a second layer still catches the same case:
+
+- B4 earlier-attempt poll, backed up by `scan_duplicates`;
+- B4 monitor fence, backed up by the adapter's `fence_check`;
+- B5 symlinked or resolved root, backed up by the script's resolved-path scan.
+
+Removing both layers of each B4 pair fails the matching B4 test, so those tests are real. **Two
+manifest checks have no test of their own:**
+
+- the checkout or ancestor root refusal (`manifest.py:188`);
+- the symlink and resolved-root checks for a root whose script is outside `r1/c3`.
+
+**Remaining Compute minors (none blocks merging as inert code):**
+
+- **m1, roots inside a checkout.** `manifest.py:188` refuses only the monitor's *own* checkout and
+  its ancestors. Another checkout of the research repo (`~/Documents/agent_paper_B`) is accepted
+  as `code_root`. So is a subdirectory of the own checkout such as `<checkout>/r1`. A pinned script
+  there can still add the repo to `sys.path` and import `r1.c3`, so the only thing in the way is the
+  Coordinator's review of the pinned content. Fix: refuse any root that contains `.git` or
+  `r1/c3`, or that lies inside any git work tree, and add a test.
+- **m2, inherited GPU selection.** When a unit has no `gpu_uuid`, `wrapper.py:249-250` leaves an
+  inherited `CUDA_VISIBLE_DEVICES` in place. The author already discloses this.
+- **m3, GPU probes.**
+  - The post-spawn GPU check runs only when a `gpu_probe` is injected. The CLI `main` injects none,
+    so a CLI run checks the card before spawn but never after.
+  - `gpu.default_probe` (`gpu.py:229`) still queries the monitor host, not the tmux target.
+- **m4, still open as the author reports.** Per-arm, worker, token, device and USD caps; accounting
+  freshness; a liveness timeout for running units. The matched full suite at `95722c4fc` was not
+  finished in the author's report. See §7.5 for my combined run.
+
+### 7.3 Local `r1/c3/batch.py`
+
+The 140 Local tests pass. I wrote 10 adversarial probes (`BATCH_ADAPTER_TIER_E_LOCAL_PROBES_20261213.py.txt`),
+and all 10 pass.
+
+**These hold:**
+
+- **Short final batch.** 18 roots at size 8 give 8/8/2, and 12 at size 4 give 4/4/4. Batches split
+  at every task boundary.
+- **Streak in roster order.** Roots B and C both have first-attempt infrastructure failures while A
+  is still open. The ledger halts, and A's late success cannot clear the halt.
+- **Replay.** Replaying an identical receipt returns `False` and appends nothing.
+- **Conflicting receipt.** Raises `BatchConflict` and halts the ledger.
+- **Empty receipts.** An empty receipt is valid only for an empty-enabled `c_q2_digits_e2` Paper C
+  root that has exactly one reference child.
+- **Unknown billing.** Halts the ledger and blocks a retry.
+- **Batch close.** Close records form a hash chain. A close is refused while any job, lease,
+  billing item, artifact or intent is unresolved. Batch *n*+1 cannot reserve until batch *n* is
+  closed.
+
+**Minors and integration hazards:**
+
+- **L1, a premature retry halts the ledger.** Asking to retry while an earlier roster root has no
+  first-attempt receipt raises at `r1/c3/batch.py:1122`, and `reserve` then halts the whole ledger
+  (`:708`). The reference implementation and Compute both *hold* in this case. A two-lane monitor
+  that asks too early would halt a normal stage. Fix: return "not yet" instead (the hold the
+  reference uses), or have Compute ask only after its own gap check.
+- **L2, a halt affects every stage in the file.** Halt records are written with
+  `stage_digest "*"` (`:609`), so a halt in one stage blocks every other stage that shares the
+  ledger file. Use one ledger per stage, or scope halts to a stage.
+- **L3, owner must be stable.** If a reservation is replayed with a different `owner`, for example
+  after a restart from another checkout, the conflict check at `:673` halts the ledger. Compute must
+  pass one owner identity per stage, not one per process.
+- **L4, the empty Q2 reference run cannot be charged.** An `empty` receipt must have zero resources
+  and zero actual charge (`:1001`). If the reference child actually runs inside the root, there is
+  nowhere to record its cost. Design and Local must decide where the reference run is accounted
+  (§5 Design row).
+- **L5, the exclusions cover labels only.** The Local manifest has no command and no paths, so the
+  symlink and import bypasses do not apply to it, and it cannot restrict what actually runs. A
+  homoglyph stage ID (`gаte-read`, with a Cyrillic а) is accepted. The real launch boundary is
+  Compute's pinned command plus the Coordinator's review of the pinned scripts, with an OS boundary
+  before any evidence stage.
+- **L6, location.** The module sits inside `r1/c3`, the package that holds `release.py`, `gate.py`
+  and the freeze code. The scheduler should never need to import `r1.c3`, and Compute's validator
+  refuses `r1/c3` paths. Move the module to `r1/batch/policy.py`, or similar, during integration.
+
+### 7.4 What must be integrated before any engineering block
+
+1. **Unit granularity, which is the most serious gap.** The handshake projects "one execution
+   command per child" into separate Compute roots. But Compute's concurrency, retry, streak and
+   `first_attempt_outcomes` all count *Compute roots*. With that projection, a retry would rerun
+   one arm of a paired root, and children of a single root would count as "distinct roots" in a
+   streak. That contradicts §1 ("Batch size counts roots, never arms"; indivisible unit). Fix: one
+   Compute unit per Local root, with a pinned root driver that runs the ordered children. If that
+   is not possible, Compute must group children by Local `root_id` for every count and decision.
+2. **One canonical ledger.** Use Compute's event log: it carries the submit-side fence, epoch,
+   attempts and orphan/duplicate state. Local's `BatchLedger` then serves only as a reference and
+   for tests, and nobody writes both. Local's policy functions (`validate_receipt`,
+   `_retry_allowed`, `_halt_after_receipt`, `batches()`, close and hash chain) run over a snapshot
+   built from Compute's ledger, and must be tested against it.
+3. **Manifest projection.** A deterministic, tested tool derives the Compute manifest from the
+   accepted Local manifest:
+   - root order and seeds are kept;
+   - Local `stage_digest` is bound into Compute's manifest;
+   - script and executable pins and host roots are supplied by the Coordinator;
+   - CNY only, unless a reviewed currency adapter exists.
+   Neither manifest is written by hand.
+4. **Receipt production and who validates what.**
+   - *Compute* checks the process level: exit status, token, unit key, artifact hashes, pins,
+     independent charge, duplicates and orphans.
+   - *The unit driver* must emit the scientific fields Local requires: children, order, seed sets,
+     A/A pairs, start and restore hashes, per-child checksums, `worker_runs`, `manager_calls`,
+     `device_seconds`, `cpu_seconds`, `tokens`, and missingness. None of these is produced today.
+   - *Local's `validate_receipt`* must pass against the canonical snapshot before a unit counts as
+     verified. A `BatchStop` must freeze the stage.
+5. **One retry and streak decision point.** Compute holds a retry on a gap, then asks Local's
+   `_retry_allowed`, and both must agree. Fix L1 so that asking early holds instead of halting.
+6. **Batch boundaries.** Compute's refill must stop at Local `batches()` boundaries and wait for a
+   hash-linked close. The close's `jobs`, `leases`, `billing` and `artifacts` lists come from
+   Compute's reconciliation: orphans, unknown jobs and unverified charges.
+7. **Status taxonomy.**
+
+   | Compute | Local |
+   |---|---|
+   | `scientific` | `scientific_failure` |
+   | infrastructure failure | `infrastructure_stop`, with `failure_cause` set to the reason |
+   | freeze | `policy_stop` |
+
+   Compute also needs a way for a unit to declare an empty Q2 root, which it does not have today.
+   L4 must be resolved at the same time.
+8. **Identity and scope.** One stable owner per stage (L3), one ledger per stage (L2), and the move
+   out of `r1/c3` (L6).
+9. **Accounting.** An independent charge source per backend (scheduler or GPU accounting). The
+   alternative is an explicit, signed `require_independent_charge: false` for the engineering block
+   only. Without either, every unit freezes. Any remaining m4 caps go here too.
+10. **First engineering block (D.3c smoke).** Run it under its own signed note, after items 1–9,
+    on the tmux path with real ssh. It must show two live GPU lanes with post-spawn occupancy, the
+    A/A restore, and a kill and restart from a second checkout. A fresh tier-E review of the
+    *integrated* code follows.
+
+### 7.5 Tests and merge recommendation
+
+| Run | Result |
+|---|---|
+| Compute batch tests at `95722c4fc` | **122 passed** |
+| Local batch tests at `e927870f8` | **140 passed** |
+| Both merged into `origin/main` (local merge `e0e8f3a59`, whose main parent is `bc28e7230`): `r1/tests/test_batch_*.py` | **262 passed**, no collection clash |
+| Full `r1/tests` at the combined merge `e0e8f3a59` (same harness, the same two `--ignore`s, fresh `TMPDIR`) | `147 failed, 5862 passed, 183 skipped, 25 errors` in 1759.6 s. Compared with my §5 base IDs at `9e44891ca`, there is one new ID: `test_d3_gate_output.py::test_release_record_accepts_real_t0_v1_t1_v2_rows`. Main moved to `bc28e7230` (the gate-wrapper merge) while I worked, and that merge added this test. It also fails on `bc28e7230` alone, with `GateStop: NumPy 1.24.3 is not the pinned NumPy 2.4.4`; `test_d3_gate_output.py` shows the same 9 failures on main and on the merge. **None of the failures is attributable to the batch code.** The one missing ID is the §5 flake. |
+
+Static checks:
+
+- Both branches add only new files. Neither modifies an existing file.
+- `git merge-tree` against `origin/main` is clean for each branch and for the two together.
+- Nothing outside the batch tests imports `r1.batch` or `r1.c3.batch`.
+
+**Merge recommendation.** Merge both to main now as **inert** code. Mark them as not enabled,
+pending the integration card (§7.4), in the merge message or README.
+
+- Compute: merge `95722c4fc`.
+- Local: merge `e927870f8`, or `71e72a22c`, which adds evidence only. The move out of `r1/c3` (L6)
+  can be done in the integration card.
+
+Neither branch authorizes or enables a stage.

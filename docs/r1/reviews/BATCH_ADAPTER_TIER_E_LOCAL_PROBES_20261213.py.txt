@@ -1,0 +1,111 @@
+"""Tier-E probes against Local r1/c3/batch.py (scratch)."""
+import copy
+import importlib.util
+import os
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import batch as B
+
+_spec = importlib.util.spec_from_file_location("lt", Path(os.environ["REVIEW_REPO"]) / "r1/tests/test_batch_execution.py")
+lt = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(lt)
+M, R, REC, RECON = lt._manifest, lt._receipt, lt._record, lt._recon
+
+
+def test_short_final_batches():
+    m = M(n=18, size=8, same_task=True)
+    assert [len(b) for b in m.batches()] == [8, 8, 2]
+    m = M(n=12, size=4, same_task=True)
+    assert [len(b) for b in m.batches()] == [4, 4, 4]
+
+
+def test_streak_roster_order_late_success_cannot_erase(tmp_path):
+    m = M(n=3, size=3, same_task=True)
+    L = B.BatchLedger(tmp_path / "l.jsonl")
+    L.reserve(m, "root-0"); L.reserve(m, "root-1")
+    L.record_receipt(m, R(m, "root-1", status="infrastructure_stop"))
+    assert not L.snapshot()["halts"]
+    L.reserve(m, "root-2")                      # root-0 still open; slot freed by root-1 receipt
+    L.record_receipt(m, R(m, "root-2", status="infrastructure_stop"))
+    assert L.snapshot()["halts"], "B,C consecutive infra in roster order must halt"
+    with pytest.raises(B.BatchStop):
+        L.record_receipt(m, R(m, "root-0"))     # late success cannot un-halt
+
+
+def test_FINDING_gap_retry_attempt_halts_ledger(tmp_path):
+    """Requesting a retry while an earlier root is unresolved halts the whole ledger (reference holds)."""
+    m = M(n=3, size=3, same_task=True)
+    L = B.BatchLedger(tmp_path / "l.jsonl")
+    L.reserve(m, "root-0"); L.reserve(m, "root-1")
+    L.record_receipt(m, R(m, "root-1", status="infrastructure_stop"))
+    with pytest.raises(B.BatchStop, match="gap"):
+        B.retry_allowed(m, L, "root-1")
+    with pytest.raises(B.BatchStop):
+        L.reserve(m, "root-1", attempt=2)
+    assert L.snapshot()["halts"]
+
+
+def test_replay_and_conflict(tmp_path):
+    m = M(n=2, size=2, same_task=True)
+    L = B.BatchLedger(tmp_path / "l.jsonl")
+    r = REC(m, L, "root-0")
+    assert L.record_receipt(m, copy.deepcopy(r)) is False
+    n = len(L.snapshot()["records"])
+    assert L.record_receipt(m, copy.deepcopy(r)) is False and len(L.snapshot()["records"]) == n
+    bad = copy.deepcopy(r); bad["run_ids"] = ["x-0", "x-1"]
+    with pytest.raises(B.BatchConflict):
+        L.record_receipt(m, bad)
+    assert L.snapshot()["halts"]
+
+
+def test_FINDING_owner_change_on_restart_halts(tmp_path):
+    m = M(n=2, size=2, same_task=True)
+    L = B.BatchLedger(tmp_path / "l.jsonl")
+    L.reserve(m, "root-0", owner="monitor@checkout-a")
+    with pytest.raises(B.BatchConflict):
+        L.reserve(m, "root-0", owner="monitor@checkout-b")
+    assert L.snapshot()["halts"]
+
+
+def test_FINDING_halt_is_global_across_stages_sharing_a_ledger(tmp_path):
+    m1 = M(n=2, size=2, same_task=True)
+    d = lt._manifest_data(n=2, size=2, same_task=True); d["stage_id"] = "other-stage"; d["stage_digest"] = B.manifest_digest(d)
+    m2 = B.parse_manifest(d)
+    L = B.BatchLedger(tmp_path / "l.jsonl")
+    with pytest.raises(B.BatchStop):
+        L.reserve(m1, "root-1")   # out-of-order -> halt
+    with pytest.raises(B.BatchStop, match="halted"):
+        L.reserve(m2, "root-0")
+
+
+def test_FINDING_exclusions_are_labels_only():
+    # A homoglyph label is not refused; and nothing in the manifest names what runs.
+    d = lt._manifest_data(stage_type="b_t0_live_ablation"); d["stage_id"] = "gаte-read"
+    d["stage_digest"] = B.manifest_digest(d)
+    B.parse_manifest(d)
+    assert "command" not in str(sorted(d["roots"][0]))
+
+
+def test_FINDING_empty_q2_reference_run_cannot_be_charged(tmp_path):
+    m = M(n=2, size=2, stage_type="c_q2_digits_e2", empty=True, paper="C")
+    r = R(m, "root-0", status="empty")
+    r["resources"]["device_seconds"] = 3.0; r["charges"]["actual"] = 0.5
+    with pytest.raises(B.BatchStop, match="zero"):
+        B.validate_receipt(m, r)
+
+
+def test_empty_only_for_q2(tmp_path):
+    m = M(n=2, size=2, empty=True)
+    with pytest.raises(B.BatchStop, match="empty"):
+        B.validate_receipt(m, R(m, "root-0", status="empty"))
+
+
+def test_unknown_billing_halts_and_blocks_retry(tmp_path):
+    m = M(n=2, size=2, same_task=True)
+    L = B.BatchLedger(tmp_path / "l.jsonl")
+    L.reserve(m, "root-0")
+    r = R(m, "root-0", status="infrastructure_stop", charges_reconciled=False)
+    r["missingness"].append({"code": "unknown_billing", "child": None, "detail": "x"})
+    L.record_receipt(m, r)
+    assert L.snapshot()["halts"]
