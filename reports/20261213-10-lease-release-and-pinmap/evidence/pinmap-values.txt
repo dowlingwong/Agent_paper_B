@@ -1,0 +1,13 @@
+a3_model a5ca8500122144a5ec96534a87f16333caee4f196b52c618854a9dcf7bc0f523
+start_code f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef
+timeout_basis_path /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/sweep2/t1_tasl/g1b_tasl_spec.json
+timeout_basis_sha256 7ff3c95b963a2f1690461ca58dc98bec7ad79e31ccbbe159c57004716a8cc5f7
+worker_runtime {"base_prefix": "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu", "package_list_sha256": "12cc1b3be046141a7cf18887ac7a05b67eadfeb02dcbb276e482e2e778a46f90", "python_version": "3.12.16", "schema": "d3c_worker_runtime/v1", "worker_prefix": "/home/dowling/r1_trackp/venvs/trackp-gpu", "worker_python": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3", "worker_versions": {"numpy": "2.4.4", "pandas": "3.0.3", "scikit-learn": "1.8.0", "scipy": "1.17.1"}}
+worker_runtime_sha256_if_pretty 1d1ac3ec50f4fb28574e4b1008c87bf7ecfae68929075c1a011be28b94c922ef
+dataset_path /home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist/data_manifest.json
+dataset_sha256 24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32
+a5_model a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+sidecar_sha256 70062c60e2d987d7b2368e12965d48ff9f08819e64e20840150d1ce30ba73a5e
+analysis_sha256 da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca
+arms_frozen_sha256 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
+a2_constants_sha256 6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c

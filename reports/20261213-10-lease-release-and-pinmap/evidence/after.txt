@@ -1,0 +1,15 @@
+=== AFTER 2026-12-13T18:41:16Z
+--- pid 3279975
+    PID COMMAND
+--- endpoint 8095
+port_8095_closed
+--- tmux
+no server running on /tmp/tmux-1011/default
+--- lock
+lock_free
+--- gpu
+GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 48 MiB, 24564 MiB, 0 %
+--- lease json
+{"ended_utc": "2026-12-13T18:41:05Z", "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "held_seconds": 2226.229329, "host": "TASL-7", "lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3279975, "proposer_pid": 3279975, "schema": "d3c_gpu_lease/v1", "started_utc": "2026-12-13T18:03:59Z"}
+--- attestation exists
+-rw-rw-r-- 1 dowling dowling 518 Dec 13 10:05 /home/dowling/r1_tracks/d3c_proposer_20261213a/proposer/proposer-attestation.json

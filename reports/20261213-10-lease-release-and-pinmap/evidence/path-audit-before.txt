@@ -1,0 +1,18 @@
+record_sha256 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
+A3.checkpoint rel=arms_t1_20261206/a3/A3/model.txt exists=True is_dir=False expected=0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3 actual=0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3 match=True
+A3.calibration rel=arms_t1_20261206/a3/A3/calibration.json exists=True is_dir=False expected=dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8 actual=dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8 match=True
+A5.p4_arm_pin rel=docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json exists=False is_dir=False expected=5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee actual=None match=False
+A5.calibration rel=out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json exists=True is_dir=False expected=51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551 actual=51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551 match=True
+A5.checkpoint rel=out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best exists=True is_dir=True expected=868413fab4b89da4670ec7f8fd34905324cb811997cf983cb94f58cb4564a4ed actual=None match=False
+--- root file list
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/arms_t1_20261206/a3/A3/arm_entry.json
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/arms_t1_20261206/a3/A3/calibration.json
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/arms_t1_20261206/a3/A3/model.txt
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/arms_t1_20261206/a3/A3/predictions.json
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/arms_t1_20261206/a3/A3/selection.json
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_config.json
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_model.safetensors
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/README.md
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/heads.safetensors
+/home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/manifest.json

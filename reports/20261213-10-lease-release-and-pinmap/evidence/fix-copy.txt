@@ -1,0 +1,21 @@
+=== copy 2026-12-13T18:42:50Z
+src_sha256 5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee
+copied
+dest_sha256 5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee
+--- tree hash (P.4 arm_pin algorithm)
+tree_sha256 868413fab4b89da4670ec7f8fd34905324cb811997cf983cb94f58cb4564a4ed
+--- file count
+12
+--- manifest
+cdf89047e56379ff864fc98819e2e3c9f9277451c93c73749e4181a7a9a37907  ./arms_t1_20261206/a3/A3/arm_entry.json
+dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8  ./arms_t1_20261206/a3/A3/calibration.json
+0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3  ./arms_t1_20261206/a3/A3/model.txt
+ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b  ./arms_t1_20261206/a3/A3/predictions.json
+9e98825eb0cb96497e0b5111ad18f348e4a926a0184e32217dbea0185d9655bc  ./arms_t1_20261206/a3/A3/selection.json
+5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee  ./docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json
+51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551  ./out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json
+b3f719d970f735987567d17bebf172a21df6146b40a9be1673a869945373dc51  ./out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_config.json
+6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8  ./out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_model.safetensors
+f829cad3d0ec27a2e5cd1d2fd60dcab0f7e2c897357e2c20dd49df48b9072739  ./out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/README.md
+df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f  ./out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/heads.safetensors
+395c313d0b8198ddd203b93ffb9b20be872b465b13f6de308742ffc98931e779  ./out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/manifest.json
