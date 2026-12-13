@@ -22,7 +22,8 @@ L_ROOT=$ROOT/launch
 L="<L>"                     # launch commit sha bound in the addendum
 mkdir -p "$L_ROOT"
 git clone --no-hardlinks "$ROOT/paper" "$L_ROOT/paper"
-git -C "$L_ROOT/paper" fetch --no-tags origin "<L-ref>"
+PUB=$(git -C "$ROOT/paper" remote get-url origin)   # published GitHub remote
+git -C "$L_ROOT/paper" fetch --no-tags "$PUB" "<L-ref>"
 git -C "$L_ROOT/paper" checkout --detach "$L"
 git clone --no-hardlinks "$ROOT/harness" "$L_ROOT/harness"
 git -C "$L_ROOT/harness" checkout --detach 100dd560a3819853aebe2d366eca581e0bd3014a

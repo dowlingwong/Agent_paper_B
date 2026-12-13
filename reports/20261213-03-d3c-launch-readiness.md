@@ -14,8 +14,10 @@ already merged into `main` (`66cd5088`), so the published and planning copies
 of the plans, runbook and `BATCH_EXECUTION.md` agree byte for byte.
 
 **Delivery branch.** `compute-20261213-03-d3c-readiness`, from
-`origin/coord/compute` `3ffd580c`. The evidence commit is the parent of the
-commit that adds this report; `git log -1` on the branch gives the exact tip.
+`origin/coord/compute` `3ffd580c`. The evidence and first report are in
+`a6907119b`; the later commits are report/evidence-only (final-draft bind,
+independent-review minors, and the N1–N3 fixes). `git log -1` on the branch
+gives the exact tip.
 
 ## Result (five lines)
 
@@ -30,24 +32,24 @@ commit that adds this report; `git log -1` on the branch gives the exact tip.
   GGUF. No lease was taken.
 - **Placement is therefore unchanged:** TASL-2 worker + Q6(a) A5 sidecar
   (card empty, 23,654 MiB free, all five leases free), TASL-7 proposer once
-  its card fits. Ada has no card with zero foreign processes, so it is not a
-  Q6(a) substitute.
+  its card fits. At the capture, Ada had no card with zero foreign processes,
+  so it was not a Q6(a) substitute.
 - **M8 and M9 are written as executable procedures** (`evidence/m8_gpu_hours.md`,
   `evidence/m9_prelaunch.md`), and a coordinator launch-card draft is in
   `LAUNCH_CARD_DRAFT.md`. No smoke, campaign, lease, server, model call,
   scheduler job or tmux session was started; the Compute journal gained no
   event.
 - **Tests.** Static fixture lane on TASL-2 against harness `0af0a49c`:
-  **`5 passed in 6.83s`** on the rerun at `05:24:45Z` (the first rehearsal
-  took `0.35s`); retained log `evidence/static_fixture.log`. Harness/import
-  smoke on the staged tree: PASS, retained log `evidence/import_smoke.log`
-  (an earlier attempt with only `PYTHONPATH` set failed for the missing
-  `AR_HARNESS_ROOT`; preserved as
+  **`5 passed in 7.36s`** on the latest rerun (earlier reruns `6.83s` and
+  `0.35s`); retained logs `evidence/static_fixture.log` +
+  `evidence/static_fixture.log.exit`. Harness/import smoke on the staged tree:
+  PASS, retained log `evidence/import_smoke.log` (an earlier attempt with only
+  `PYTHONPATH` set failed for the missing `AR_HARNESS_ROOT`; preserved as
   `evidence/import_smoke_attempt1_env_only.log`). The full `r1/tests` suite
   was not run (readiness has no code change); M9 specifies the exact base/tip
   run. Independent review: `ACCEPTED WITH MINORS`, see
-  `reports/20261213-03-d3c-launch-readiness/REVIEW.md` and
-  `## Independent review` below.
+  `reports/20261213-03-d3c-launch-readiness/REVIEW.md`,
+  `REVIEW_DELTA.md` and `## Independent review` below.
 
 ## Host and card readiness (inventory vs observed)
 
@@ -165,7 +167,7 @@ without a separate decision. Copy source:
 
 | Check | Command / environment | Result |
 |---|---|---|
-| Static fixture lane | `pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_fixed_smoke_fixture.py`, `AR_HARNESS_ROOT=harness_static@0af0a49c`, torch312 | **5 passed in 6.83s** (rerun `05:24:45Z`, exit 0, repo clean); log `evidence/static_fixture.log` |
+| Static fixture lane | `pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_fixed_smoke_fixture.py`, `AR_HARNESS_ROOT=harness_static@0af0a49c`, torch312 | **5 passed in 7.36s** (latest rerun, exit 0, repo clean); log `evidence/static_fixture.log`, exit `evidence/static_fixture.log.exit` |
 | Harness import smoke | `autoresearch.trackg.{campaign_v2_diff,manager_v2_diff,node_template,runner}` from `harness@100dd560` + base `d3c_runner`, `d3c_placement`, `d3c_sidecar`; `AR_HARNESS_ROOT=harness` | PASS, Python 3.12.16, exit 0; log `evidence/import_smoke.log` |
 | Full `r1/tests` base/tip | not run here; exact procedure is M9 §0/§B | deferred to launch |
 
@@ -210,7 +212,18 @@ sealed table; took no lease, started no server and submitted nothing.
   three; the review section exists; the static-fixture and import-smoke logs
   are retained; M8 supplies the exact proposer `flock` holder and separates
   the holder pid from the proposer-attestation pid; snapshot drift is dated
-  in the report. The delta is re-checked in `REVIEW_DELTA.md`.
+  in the report.
+- **Delta re-check.** `REVIEW_DELTA.md`
+  (sha256 `8ad924d3a9f65b3de9d35e0830082d3294a61bf339469e19ee83bd58dd21db04`)
+  re-checked `b308e0dc3..da4c31dcb`: all 11 findings CLOSED, 13/13 evidence
+  hashes OK, no new blocking issue, verdict **ACCEPTED WITH MINORS**. Its three
+  residual non-blocking notes were then closed mechanically: **N1** the M9 §0
+  fetch now uses the published remote URL (`PUB=$(git -C "$ROOT/paper"
+  remote get-url origin)`) instead of the local clone; **N2** the M8 holder
+  uses `RC=0; wait "$SERVER" || RC=$?` so `set -e` cannot skip the finalizer;
+  **N3** `static_fixture.log` now ends in the lane's `5 passed in 7.36s` line,
+  with the exit code in the separate `static_fixture.log.exit`. Their diff is
+  the final commit on the delivery branch.
 - **Not verified by the reviewer (and not claimed as verified here).** The
   actual `L` tree, final-fixture/matched-suite receipts and live sidecar
   binding cannot exist before the coordinator builds `L` and the author signs;

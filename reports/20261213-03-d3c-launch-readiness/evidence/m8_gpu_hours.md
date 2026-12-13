@@ -63,7 +63,8 @@ check or an outcome.
    r["proposer_pid"] = pid
    json.dump(r, open(path, "w"), sort_keys=True)
    PY
-   wait "$SERVER"; RC=$?
+   RC=0
+   wait "$SERVER" || RC=$?
    python3 - "$OUT/gpu-lease.json" <<'PY'
    import datetime as dt, json, sys
    path = sys.argv[1]; r = json.load(open(path))
