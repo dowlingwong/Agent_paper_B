@@ -108,8 +108,10 @@ def checkout(monkeypatch, tmp_path):
     prediction_files = {}
     for arm in ("A3", "A5"):
         path = tmp_path / f"{arm}-predictions.json"
-        path.write_text(json.dumps({"schema": "r1_c3_arm_predictions/v1", "arm": arm,
-                                    "predictions": {}}) + "\n", encoding="utf-8")
+        payload = {"schema": "r1_c3_arm_predictions/v1", "predictions": {}}
+        if arm == "A3":
+            payload["arm"] = arm
+        path.write_text(json.dumps(payload) + "\n", encoding="utf-8")
         prediction_files[arm] = str(path)
     monkeypatch.setattr(output, "PREDICTION_PINS", {
         arm: output._sha(Path(path).read_bytes()) for arm, path in prediction_files.items()
@@ -151,8 +153,10 @@ def write_prediction_files(root: Path, predictions: dict) -> dict:
     files = {}
     for arm in ("A3", "A5"):
         path = root / f"{arm}-predictions.json"
-        path.write_text(json.dumps({"schema": "r1_c3_arm_predictions/v1", "arm": arm,
-                                    "predictions": predictions[arm]}) + "\n", encoding="utf-8")
+        payload = {"schema": "r1_c3_arm_predictions/v1", "predictions": predictions[arm]}
+        if arm == "A3":
+            payload["arm"] = arm
+        path.write_text(json.dumps(payload) + "\n", encoding="utf-8")
         files[arm] = str(path)
         output.PREDICTION_PINS[arm] = output._sha(path.read_bytes())
     return files
@@ -314,6 +318,13 @@ def test_stage_refuses_host_receipt_outside_declared_root(checkout, monkeypatch)
         output.stage_inputs([], {}, receipt_pins=receipts, prediction_files=prediction_files,
                             release_roots=release_roots)
     assert not (checkout / output.STAGING_ROOT).exists()
+
+
+def test_prediction_files_accept_documented_a5_predict_only_shape(checkout):
+    _receipts, prediction_files, _release_roots = supplied_pins(checkout)
+    predictions, hashes = output._prediction_files(prediction_files)
+    assert predictions == {"A3": {}, "A5": {}}
+    assert hashes == output.PREDICTION_PINS
 
 
 def test_stage_refuses_prediction_schema_even_with_matching_hash(checkout, monkeypatch):

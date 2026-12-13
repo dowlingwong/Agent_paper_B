@@ -133,9 +133,10 @@ def _prediction_files(prediction_files: dict) -> tuple[dict, dict]:
         if _sha(raw) != expected:
             raise ValueError(f"{arm}: prediction file differs from the frozen pin")
         obj = _json(raw)
-        if not isinstance(obj, dict) or set(obj) != {"schema", "arm", "predictions"} or \
-                obj["schema"] != "r1_c3_arm_predictions/v1" or obj["arm"] != arm or \
-                not isinstance(obj["predictions"], dict):
+        expected_fields = {"schema", "predictions"} if arm == "A5" else {"schema", "arm", "predictions"}
+        if not isinstance(obj, dict) or set(obj) != expected_fields or \
+                obj["schema"] != "r1_c3_arm_predictions/v1" or \
+                (arm == "A3" and obj["arm"] != arm) or not isinstance(obj["predictions"], dict):
             raise ValueError(f"{arm}: prediction file has the wrong schema or arm")
         predictions[arm] = obj["predictions"]
         hashes[arm] = expected
