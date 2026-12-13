@@ -2204,6 +2204,14 @@ The author approved the remote protocol (13 Dec 2026, in the coordinator session
 | R1-GATE-DUP-DRIVER-DEVIATION | **dup_secondary driver error (coordinator).** The first dup_secondary attempt exited in Compute's capture driver (`RUN_OUTPUT: unbound variable`) at 14:31:16Z before invoking the wrapper; no gate command ran and no output existed; the single-read path was unconsumed; the capture ran once after the driver fix. Disclosed with the gate record. |
 | R1-ABLATION-INVENTORY-SCOPE | **§4A inventory scope deviation (coordinator, classification (a)).** Review `docs/r1/reviews/ABLATION_INVENTORY_SCOPE_REVIEW_20261213.md`: the 12:18 inventory decoded all rows of the two proposal feature tables (test rows included; search-time fields only) before filtering and loaded the A5 test prediction file (`662991fa…`) for key counts; no label, evaluation, C1 or gate output was opened; the design freeze `750bb50a` predates it and it preceded the C1 and gate reads. Remedy: Compute addendum, the A5 row struck, train/dev counts and hashes usable, future counting split-restricted; the reduced-X fallback `7da6b322` is adopted as pre-declared; the disclosure text in `tasks/writer/20261213-25` is adopted for the appendix. |
 
+### 13 December 2026 (m) — Paper C oracle worlds study (coordinator)
+
+Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `review-20261213-paperc-q2-claude` @ `5de039e38` ("Launch acceptance 13 Dec"); design ORACLE.md and PREDICTION v3 (`6f5709704`); the row cell is used verbatim as the launch code requires.
+
+| ID | Decision |
+|---|---|
+| R1-PAPERC-Q2-ORACLE-V3 | Approved (coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY). One Mac CPU synthetic controls, lock and score sequence for manifest 763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b. No retry, real data or downstream stage. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
