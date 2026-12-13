@@ -1,0 +1,22 @@
+HOST	tasl2
+UTC	2026-12-13T12:14:14Z
+USER	dowling
+=== DF ===
+文件系统        大小  已用  可用 已用% 挂载点
+/dev/nvme0n1p2  1.9T  1.5T  274G   85% /
+=== QUOTA ===
+no-quota
+=== ROOTS ===
+ROOT	/home/dowling	663966994852	2026-12-12 17:07:25.967204563 -0800
+DIR	/home/dowling/Agent_paper_B	149210904	2026-10-25 18:19:04.780690433 -0700
+DIR	/home/dowling/autoresearch_harness	26858796	2026-10-26 02:03:21.041050602 -0700
+DIR	/home/dowling/batch_adapter_20261213	12912666	2026-12-12 18:01:19.064362429 -0800
+DIR	/home/dowling/exam-x	452058391427	2026-10-31 04:08:08.017509926 -0700
+DIR	/home/dowling/r1_engineering	2796561366	2026-11-28 06:12:53.467676167 -0800
+DIR	/home/dowling/r1_inputs	468868	2026-11-21 01:52:12.866381217 -0800
+DIR	/home/dowling/r1_locks	16237	2026-11-26 14:53:27.230763754 -0800
+DIR	/home/dowling/r1_trackg	12288	2026-11-17 15:19:10.111870341 -0800
+DIR	/home/dowling/r1_trackg_20261125	952469750	2026-11-25 04:39:11.163745391 -0800
+DIR	/home/dowling/r1_trackp	155614822569	2026-11-20 17:52:37.129976152 -0800
+DIR	/home/dowling/r1_tracks	48471765201	2026-12-12 20:51:55.320862247 -0800
+DIR	/home/dowling/snap	150631	2026-09-02 01:57:10.687385080 -0700

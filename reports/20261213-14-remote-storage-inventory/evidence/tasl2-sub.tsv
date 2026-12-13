@@ -1,0 +1,27 @@
+ROOT /home/dowling/r1_trackp
+DIR	/home/dowling/r1_trackp/Agent_paper_B	127078198	2026-10-26 02:19:42.952098547 -0700
+DIR	/home/dowling/r1_trackp/autoresearch_harness	30019700	2026-10-25 18:26:52.528713273 -0700
+DIR	/home/dowling/r1_trackp/backups	656281062	2026-11-17 15:20:15.820873550 -0800
+DIR	/home/dowling/r1_trackp/data	1009020833	2026-11-20 17:52:37.147976153 -0800
+DIR	/home/dowling/r1_trackp/ext	1508862388	2026-10-25 21:37:52.503272842 -0700
+DIR	/home/dowling/r1_trackp/harness_cond7a_20261121	10400440	2026-11-20 17:18:11.823875307 -0800
+DIR	/home/dowling/r1_trackp/hf_cache	95236487	2026-10-25 18:46:35.911771055 -0700
+DIR	/home/dowling/r1_trackp/models	27869553066	2026-10-25 21:12:55.445199743 -0700
+DIR	/home/dowling/r1_trackp/runs	109574964686	2026-11-18 16:34:38.724310215 -0800
+DIR	/home/dowling/r1_trackp/venvs	14721910704	2026-11-20 17:51:47.642973736 -0800
+DIR	/home/dowling/r1_trackp/wt	11347801	2026-11-25 03:21:14.404517034 -0800
+ROOT /home/dowling/r1_tracks
+DIR	/home/dowling/r1_tracks/bin	27415	2026-11-11 16:04:41.430191243 -0800
+DIR	/home/dowling/r1_tracks/d3c_smoke_20261213a	3428199226	2026-12-13 03:35:57.618045952 -0800
+DIR	/home/dowling/r1_tracks/launch	45137	2026-11-12 11:55:40.784680469 -0800
+DIR	/home/dowling/r1_tracks/logs	1572543977	2026-11-12 11:56:02.022681506 -0800
+DIR	/home/dowling/r1_tracks/models	4683077632	2026-10-29 18:05:50.533526651 -0700
+DIR	/home/dowling/r1_tracks/opt	1218030709	2026-10-29 18:04:13.944521935 -0700
+DIR	/home/dowling/r1_tracks/out	3144404	2026-10-30 03:13:57.183132444 -0700
+DIR	/home/dowling/r1_tracks/remotes	64521433	2026-10-29 17:54:23.222493091 -0700
+DIR	/home/dowling/r1_tracks/scratch	14694379	2026-10-29 18:17:13.179559983 -0700
+DIR	/home/dowling/r1_tracks/t1_tasl	29036211305	2026-12-12 03:53:07.881329212 -0800
+DIR	/home/dowling/r1_tracks/t1_tasl_x	1317387715	2026-11-28 06:12:53.425676165 -0800
+DIR	/home/dowling/r1_tracks/venv	389555261	2026-10-29 17:57:21.117501777 -0700
+DIR	/home/dowling/r1_tracks/venv_audit	389514301	2026-11-27 07:03:30.924605731 -0800
+DIR	/home/dowling/r1_tracks/work	6513138230	2026-12-01 07:38:22.635582864 -0800

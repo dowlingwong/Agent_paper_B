@@ -1,0 +1,297 @@
+host	path	bytes	mtime	class	citation
+Ada	/data1/zli538/paperb_p4_20261127/jobs	173658131202	2026-11-28 14:47:27.637495797 -0800	EVIDENCE	P.4 phase-1 jobs; R1-P4-*
+Ada	/data1/zli538/paperb_p4_phase2_20261206/out	168773329120	2026-12-06 15:10:50.248796205 -0800	EVIDENCE	P.4 phase-2 outputs; R1-P4-PHASE2-*
+Ada	/data1/zli538/paperb_qwen4_20261206/models3	65784733056	2026-12-06 06:01:12.527686775 -0800	SCRATCH	quantized model weights
+Ada	/data1/zli538/paperb_d3a_20261129	21806325839	2026-12-08 02:49:01.233112147 -0800	EVIDENCE	D.3a; R1-D3-*
+Ada	/data1/zli538/paperb_p4_20261129/runs	18059987168	2026-11-29 05:53:56.883325550 -0800	EVIDENCE	P.4 phase-1 retry runs
+Ada	/data1/zli538/paperb_p4_phase2_20261206/assets	11430858857	2026-12-06 14:57:22.008769015 -0800	SCRATCH	model assets, reproducible
+Ada	/data1/zli538/paperc_eint_20261129	7553593451	2026-11-29 16:17:46.564584752 -0800	EVIDENCE	E-INT census; R1-PAPERC-CORE
+Ada	/data1/zli538/paperb_p4_20261127/uvcache	7433639800	2026-11-26 17:46:32.732043976 -0800	SCRATCH	uv cache
+Ada	/data1/zli538/paperb_qwen4_20261206/exp2	7376110977	2026-12-06 06:09:16.587703060 -0800	EVIDENCE	Qwen4 development experiment
+Ada	/data1/zli538/paperb_p4_20261127/venv	6164763917	2026-11-26 17:41:03.600032903 -0800	SCRATCH	venv (P.4), rebuildable
+Ada	/data1/zli538/paperb_qwen4_20261206/models	4545699264	2026-12-06 04:45:56.619534852 -0800	SCRATCH	model weights
+Ada	/data1/zli538/paperb_gemma_context_20261207	4322401349	2026-12-07 15:38:10.443758037 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_step5_20261209	3609153278	2026-12-08 23:24:25.887605835 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_phase2_20261206/captures	3219234329	2026-12-07 10:28:46.883133525 -0800	EVIDENCE	P.4 phase-2 captures
+Ada	/data1/zli538/paperb_p4_20261127/p5_20261127_b	2875325723	2026-11-27 13:14:37.798401765 -0800	EVIDENCE	P.5 probe
+Ada	/data1/zli538/paperb_d3b_dev_replay_20261208	2205264752	2026-12-08 05:56:36.517490795 -0800	EVIDENCE	D.3b
+Ada	/data1/zli538/paperb_qwen4_20261206/models2	1987005888	2026-12-06 05:09:07.987581660 -0800	SCRATCH	model weights
+Ada	/data1/zli538/paperb_d3b_smoke_20261208	1969207275	2026-12-08 10:20:37.090023700 -0800	EVIDENCE	D.3b smoke
+Ada	/data1/zli538/paperb_qwen4_20261206/exp3	1851830175	2026-12-06 08:21:14.787969442 -0800	EVIDENCE	Qwen4 development experiment
+Ada	/data1/zli538/paperb_arms_frozen_20261208	1421166067	2026-12-08 08:05:06.429750170 -0800	EVIDENCE	A3/A5 freeze artefacts; R1-ARMS-FROZEN-CONFIRM
+Ada	/data1/zli538/paperb_p4_20261127/p5_timing_20261128	1418067308	2026-11-28 06:03:29.480438160 -0800	EVIDENCE	P.5 timing
+Ada	/data1/zli538/a4-predict-20261211a	1122743553	2026-12-11 16:35:02.635499440 -0800	EVIDENCE	A4 predict; R1-A4-PREDICT-ONLY
+Ada	/data1/zli538/a4_predict_dryrun_20261211c	1107941296	2026-12-11 12:59:13.243063799 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/a4_predict_dryrun_20261211b	1107937344	2026-12-11 12:58:10.175061678 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/a4_build_inputs_20261211l	1106265708	2026-12-11 07:29:05.930397445 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/paperb_qwen4_20261206/exp3-r2	928424478	2026-12-06 09:50:44.916150103 -0800	EVIDENCE	Qwen4 development experiment
+Ada	/data1/zli538/paperb_d3b_a5_b_prelaunch_20261208	741039766	2026-12-08 04:19:07.869294036 -0800	EVIDENCE	D.3b
+Ada	/data1/zli538/paperb_d3b_audit_20261210	684991662	2026-12-09 13:35:19.053323356 -0800	EVIDENCE	D.3b audit
+Ada	/data1/zli538/paperb_d3b_prod_20261208	684901340	2026-12-09 05:06:05.752295487 -0800	EVIDENCE	D.3b; R1-D3B-LAUNCH
+Ada	/data1/zli538/a4_predict_dryrun_20261211a	572754922	2026-12-11 12:53:16.291051791 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/paperb_p4_phase2_20261206/smoke-gridfix-20261207	570748987	2026-12-06 16:52:17.657000997 -0800	SCRATCH	engineering smoke
+Ada	/data1/zli538/a4_build_inputs_20261211k	527499066	2026-12-11 05:00:34.518097649 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/a4_preflight_20261211i	509323243	2026-12-11 04:11:26.693998479 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/a4_build_inputs_20261211j	509288436	2026-12-11 04:16:45.558009206 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/a4_review_20261212a	505036536	2026-12-11 16:45:26.463520427 -0800	EVIDENCE	A4 review bundle
+Ada	/data1/zli538/a4_record_20261212a	503638263	2026-12-11 16:42:43.995514961 -0800	EVIDENCE	A4 record
+Ada	/data1/zli538/a4_preflight_20261211f	492751669	2026-12-11 01:55:23.997723871 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/paperb_d3b_stageb_20261208	490861260	2026-12-07 20:20:06.116327111 -0800	EVIDENCE	D.3b
+Ada	/data1/zli538/a4_preflight_20261211h	474306383	2026-12-11 02:11:50.625757063 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/a4_preflight_20261211g	474303010	2026-12-11 02:07:33.553748415 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/a4_preflight_20261211e	474189074	2026-12-10 22:58:27.689366719 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/a4_preflight_20261211c	472523215	2026-12-10 22:16:07.057281248 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/paperb_qwen4_20261206/repo-exp1	459052837	2026-12-06 05:24:19.151612313 -0800	SCRATCH	checkout copy
+Ada	/data1/zli538/a4_preflight_20261211	452467279	2026-12-10 15:33:06.532467771 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/paperb_p4_20261127/p5_e0_fresh_20261128_ada	448945016	2026-11-28 03:40:02.396148602 -0800	EVIDENCE	P.5 E0
+Ada	/data1/zli538/d3b_admission_20261209	436474621	2026-12-09 12:25:10.093181759 -0800	EVIDENCE	D.3b
+Ada	/data1/zli538/paperb_d3b_admission_20261209	436324099	2026-12-09 13:06:26.733265077 -0800	EVIDENCE	D.3b
+Ada	/data1/zli538/paperb_p4_20261129/fixed	403558694	2026-11-28 16:40:30.881723998 -0800	SCRATCH	checkout copy
+Ada	/data1/zli538/paperb_d3a_20261201	383434524	2026-11-30 21:04:27.936070090 -0800	EVIDENCE	D.3a
+Ada	/data1/zli538/paperb_d3b_env_receipt_20261208	370553708	2026-12-08 04:13:41.581283059 -0800	EVIDENCE	D.3b env receipt
+Ada	/data1/zli538/paperb_p4_phase2_20261206/paper	360197497	2026-12-06 10:00:47.696170382 -0800	SCRATCH	checkout copy
+Ada	/data1/zli538/paperb_p4_20261127/paper	357104741	2026-11-26 17:36:31.084023735 -0800	SCRATCH	checkout copy
+Ada	/data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3	337304095	2026-12-06 14:57:15.388768792 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_20261129/relaunch_repo	322628527	2026-11-28 18:00:40.145885790 -0800	SCRATCH	checkout copy
+Ada	/data1/zli538/paperb_qwen4_20261206/opt	238934321	2026-12-06 04:43:00.691528933 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_20261127/p5_e0_rep_20261128_ada	224058464	2026-11-27 18:11:51.123001710 -0800	EVIDENCE	P.5 E0
+Ada	/data1/zli538/paperb_p4_20261127/causal_src	114248145	2026-11-26 17:43:22.924037590 -0800	SCRATCH	source copy
+Ada	/data1/zli538/paperb_p4_20261127/uvpython	77794701	2026-11-26 17:37:02.700024799 -0800	SCRATCH	uv python
+Ada	/data1/zli538/a4_preflight_20261211d	70832885	2026-12-10 22:55:00.877359762 -0800	SCRATCH	superseded A4 staging/dry-run attempt
+Ada	/data1/zli538/paperb_p4_20261127/stages	63946753	2026-11-27 03:49:54.357261864 -0800	EVIDENCE	P.4 stage receipts
+Ada	/data1/zli538/paperb_p4_20261129/stage	50006316	2026-11-29 01:43:42.802820449 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_20261127/causal_wheel	29996373	2026-11-26 17:46:28.688043840 -0800	SCRATCH	wheel build
+Ada	/data1/zli538/paperb_p4_20261127/harness	26972431	2026-11-26 22:34:13.460624658 -0800	SCRATCH	harness copy
+Ada	/data1/zli538/paperb_p4_20261127/stage_20261128	25000023	2026-11-28 14:56:08.489513319 -0800	EVIDENCE	P.4 stage
+Ada	/data1/zli538/paperb_p4_phase2_20261206/inputs	20542039	2026-12-06 15:05:52.624786193 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/a4-predict-20261211a-precheck-stop-20261211T2100Z	18398706	2026-12-11 13:01:14.415067876 -0800	UNKNOWN	not classified
+Ada	/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-predict-20261208-b	18008319	2026-12-08 05:36:45.033450711 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_qwen4_20261206/code	17806985	2026-12-06 05:17:16.215598085 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_20261127/stages_r2	15997586	2026-11-27 03:50:28.557263015 -0800	EVIDENCE	P.4 stage receipts
+Ada	/data1/zli538/paperb_p4_phase2_20261206/diag-out	8891126	2026-12-06 16:07:40.808910943 -0800	SCRATCH	diagnostic output
+Ada	/data1/zli538/paperb_p4_phase2_20261206/diag-out2	8890289	2026-12-06 16:10:07.680915884 -0800	SCRATCH	diagnostic output
+Ada	/data1/zli538/paperb_d3b_stage_20261209	7969256	2026-12-09 12:43:46.581219319 -0800	EVIDENCE	D.3b
+Ada	/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-dev-replay-20261208	5005626	2026-12-07 17:52:13.268028612 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_phase2_20261206/seal-20261207	4760875	2026-12-07 11:19:10.095235232 -0800	EVIDENCE	P.4 phase-2 seal
+Ada	/data1/zli538/paperb_p4_phase2_20261206/learning-readout-20261207	3094057	2026-12-07 13:01:35.691441981 -0800	EVIDENCE	P.4 learning readout
+Ada	/data1/zli538/paperb_qwen4_20261206/roster-20261206	2163516	2026-12-06 06:05:06.247694638 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_d3b_attempt04_prep_20261209	1398250	2026-12-09 01:13:27.439825904 -0800	EVIDENCE	D.3b
+Ada	/data1/zli538/paperb_d3b_attempt03_conditions_20261209	874921	2026-12-08 15:45:11.194678845 -0800	EVIDENCE	D.3b
+Ada	/data1/zli538/paperb_p4_phase2_20261206/run	660455	2026-12-07 10:40:22.951156942 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_phase2_20261206/seal-learning-20261207	619883	2026-12-07 13:02:33.319443919 -0800	EVIDENCE	P.4 phase-2 learning seal
+Ada	/data1/zli538/paperb_p4_phase2_20261206/seal-learning-20261207-final2	584971	2026-12-07 13:04:47.863448446 -0800	EVIDENCE	P.4 learning seal
+Ada	/data1/zli538/paperb_p4_phase2_20261206/seal-learning-20261207-final	581227	2026-12-07 13:03:44.015446298 -0800	EVIDENCE	P.4 learning seal
+Ada	/data1/zli538/paperb_p4_phase2_20261206/exports-20261207	556507	2026-12-07 11:13:57.379224711 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperc_e2_20261201	496301	2026-12-01 11:10:20.697777505 -0800	EVIDENCE	Paper C development
+Ada	/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-dev-diagnostics-20261208	422988	2026-12-07 20:40:18.760367907 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperc_b_binding_20261201	299726	2026-12-01 08:11:02.905415594 -0800	EVIDENCE	Paper C development
+Ada	/data1/zli538/paperb_d3b_attempt05_prep_20261209	243892	2026-12-09 04:26:20.600215246 -0800	EVIDENCE	D.3b
+Ada	/data1/zli538/paperb_d3b_attempt03_prep_20261209	129572	2026-12-08 15:16:10.478620284 -0800	EVIDENCE	D.3b
+Ada	/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-dev-replay-20261208-pinned	124310	2026-12-07 22:05:36.944540092 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_phase2_20261206/run.before-relaunch-20261207	123137	2026-12-06 16:29:51.952955725 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-dev-replay-20261208-kernel-capture	103368	2026-12-07 21:38:53.180486138 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-predict-20261208-a	46204	2026-12-08 02:46:34.261107202 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_qwen4_20261206/logs	43876	2026-12-06 06:06:02.839696541 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_phase2_20261206/final-guard-20261206	36132	2026-12-06 10:09:42.768188382 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_phase2_20261206/prep-20261207	22832	2026-12-06 18:20:49.929179711 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/a4_valuesfree_20261211b	19690	2026-12-10 20:25:40.253058310 -0800	UNKNOWN	A4 auxiliary
+Ada	/data1/zli538/paperb_p4_20261129/logs	18446	2026-11-29 05:53:56.851325549 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/a4_valuesfree_20261211	16965	2026-12-10 20:24:07.109055177 -0800	UNKNOWN	A4 auxiliary
+Ada	/data1/zli538/paperb_p4_20261127/p5_smoke_20261128	12178	2026-11-28 04:15:45.968220716 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperc_b_binding_20261130	12018	2026-11-30 03:14:19.589910005 -0800	EVIDENCE	Paper C development
+Ada	/data1/zli538/paperb_p4_phase2_20261206/run.learning-stop-attempt2-20261207	8907	2026-12-07 10:33:26.203142922 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_phase2_20261206/run.learning-stop-20261207	8777	2026-12-07 10:31:44.491139500 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_20261127/p5_smoke_20261127	6354	2026-11-27 07:47:33.257741560 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/e2_preflight_20261202	5152	2026-12-01 20:10:49.426868467 -0800	EVIDENCE	Paper C development
+Ada	/data1/zli538/r1_locks	4096	2026-12-09 04:25:21.924213272 -0800	UNKNOWN	not classified
+Ada	/data1/zli538/paperb_qwen4_20261206/locks	4096	2026-12-06 06:06:03.259696556 -0800	UNKNOWN	Paper B dir; classify
+Ada	/data1/zli538/paperb_p4_20261129/stage_inputs	102	2026-11-28 16:41:01.721725035 -0800	UNKNOWN	Paper B dir; classify
+TASL-2	/home/dowling/exam-x	452058391427	2026-10-31 04:08:08.017509926 -0700	UNKNOWN	not a Paper B path; classify with owner
+TASL-2	/home/dowling/r1_trackp	155614822569	2026-11-20 17:52:37.129976152 -0800	UNKNOWN	not classified
+TASL-2	/home/dowling/r1_tracks	48471765201	2026-12-12 20:51:55.320862247 -0800	UNKNOWN	not classified
+TASL-2	/home/dowling/r1_engineering	2796561366	2026-11-28 06:12:53.467676167 -0800	UNKNOWN	not classified
+TASL-2	/home/dowling/r1_trackg_20261125	952469750	2026-11-25 04:39:11.163745391 -0800	UNKNOWN	not classified
+TASL-2	/home/dowling/Agent_paper_B	149210904	2026-10-25 18:19:04.780690433 -0700	SCRATCH	old checkout
+TASL-2	/home/dowling/autoresearch_harness	26858796	2026-10-26 02:03:21.041050602 -0700	SCRATCH	old harness
+TASL-2	/home/dowling/batch_adapter_20261213	12912666	2026-12-12 18:01:19.064362429 -0800	ACTIVE	batch adapter engineering; compute/20261213-02
+TASL-2	/home/dowling/r1_inputs	468868	2026-11-21 01:52:12.866381217 -0800	UNKNOWN	not classified
+TASL-2	/home/dowling/snap	150631	2026-09-02 01:57:10.687385080 -0700	UNKNOWN	not classified
+TASL-2	/home/dowling/r1_locks	16237	2026-11-26 14:53:27.230763754 -0800	UNKNOWN	not classified
+TASL-2	/home/dowling/r1_trackg	12288	2026-11-17 15:19:10.111870341 -0800	UNKNOWN	not classified
+TASL-7	/home/dowling/exam-x	347646983869	2026-11-01 03:13:18.510639741 -0800	UNKNOWN	not a Paper B path; classify with owner
+TASL-7	/home/dowling/r1_trackp	48560406940	2026-11-27 16:11:16.452084277 -0800	UNKNOWN	not classified
+TASL-7	/home/dowling/r1_tracks	28774596855	2026-12-12 20:51:35.602329153 -0800	UNKNOWN	not classified
+TASL-7	/home/dowling/r1_engineering	1258357601	2026-11-27 17:34:20.719353966 -0800	UNKNOWN	not classified
+TASL-7	/home/dowling/r1_b1_engineering	1231932766	2026-11-15 08:25:18.532261091 -0800	UNKNOWN	not classified
+TASL-7	/home/dowling/r1_trackg_20261125	929930890	2026-11-25 22:54:15.139273533 -0800	UNKNOWN	not classified
+TASL-7	/home/dowling/autoresearch_harness	26858796	2026-10-26 02:03:21.000000000 -0700	SCRATCH	old harness
+TASL-7	/home/dowling/r1_inputs	468868	2026-11-25 17:29:26.242464574 -0800	UNKNOWN	not classified
+TASL-7	/home/dowling/snap	118495	2026-10-26 14:55:46.818846214 -0700	UNKNOWN	not classified
+TASL-7	/home/dowling/r1_locks	16724	2026-12-03 20:12:48.337263611 -0800	UNKNOWN	not classified
+TASL-7	/home/dowling/work	4096	2026-10-26 15:32:42.161123551 -0700	UNKNOWN	not classified
+deepthought	/ceph/dwong/paper1_dataset	185849801200	2026-07-27 03:32:11.903085324 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/jepa	125547885021	2026-12-06 21:55:16.832821814 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/meg_z	84819768677	2026-10-18 21:26:08.692559807 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/hcp_meg	66025737182	2026-10-19 00:50:56.357476532 +0200	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/trackp_p4	50260916433	2026-11-28 23:46:15.963884389 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/lucid_training_data	42829278966	2026-09-25 08:51:50.862737035 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/offload-20261204	42768591764	2026-12-04 11:33:28.703546536 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/enl_runs	36405850317	2026-10-09 23:22:59.356882352 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/b1	35448331638	2026-10-25 23:04:07.578979090 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/tr09_runs	28799479555	2026-10-08 00:09:40.728528596 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_a03_20261202	20195757812	2026-12-03 14:19:49.484025482 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/hf_cache	19133118938	2026-07-09 19:30:41.941134702 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/transformer	18164911591	2026-06-29 11:35:49.847916805 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/tr09_preparation	14049666541	2026-10-07 22:37:56.316404403 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/cache	12728354649	2026-12-04 11:30:23.277792309 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/_to_delete	12298176455	2026-11-14 00:49:00.967045697 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/d3b_route_20261130	11730978052	2026-11-30 12:20:49.949001802 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/gain_units_20261028	8922376165	2026-10-28 00:20:45.685559115 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p4_kev4b_20261129_b	8667278091	2026-11-29 14:51:31.962188665 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p4_kev4b_20261129	8123339052	2026-11-29 09:40:47.749866936 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/qwen4_20261206	7704180086	2026-12-09 18:52:04.989864831 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/work	7384607811	2026-06-11 03:34:42.627077586 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/htcondor_prep_20261114	6760148284	2026-11-21 20:41:13.299527635 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/envs	6473809851	2026-11-21 02:43:03.153373544 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/delight_conf	5240146270	2025-10-08 14:39:44.815451498 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/enl_preparation	4882901267	2026-10-09 00:13:54.676058001 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/models	4683073537	2026-10-25 01:58:33.044409012 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/t20s_regen_20261021	3069241689	2026-10-21 12:53:41.119116747 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/b2	3051971116	2026-10-25 23:04:43.974144314 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p4_kev08b_20261129	2922770755	2026-11-29 04:43:40.475628046 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paper-a-large	2799869675	2026-12-04 11:43:10.069982761 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/hcp_seal_20261027	2722551219	2026-10-27 14:01:22.320987705 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperb_arms_frozen_20261208	2644253751	2026-12-08 15:58:25.025669434 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/deepthought_tasks_20261025	2630171020	2026-10-25 01:50:31.394457079 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/arXiv-v1-polished-extended-preprint	2618189386	2026-10-19 17:41:13.271701811 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/hcp_runs	2279591638	2026-10-24 23:05:41.263552482 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/home-offload-20261204	2261402849	2026-12-04 11:43:25.783878206 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/r1_batch1_ENGINEERING_ONLY_20261012_E4cC3e	2252975744	2026-10-19 00:44:46.750905571 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/ORACLE	2033298494	2026-09-25 01:09:09.387515814 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/dev_software	1767345394	2025-12-03 16:34:02.102404240 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/r1_prepare_20261025	1232807616	2026-12-06 21:57:15.695278554 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/agent-checkpoint-intervention	997090300	2026-09-23 23:28:05.706345050 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/megz_r1_returns	977442497	2026-10-19 18:29:40.852964963 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/c3_gate_read_20261212	948222943	2026-12-13 10:15:26.268285990 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/opt	936056996	2026-10-25 01:57:20.522115194 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/mlst-successor-runs-20260913	832553435	2026-09-13 23:16:03.113761258 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_measure_a_20261130	782109702	2026-11-30 13:00:29.652248441 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/DELight_mtr	767573306	2026-10-13 13:46:14.312908859 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/noise-weighted-subspace-reconstruction	761545719	2026-10-25 23:40:32.804325850 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/jepa_a10	692386316	2026-10-24 02:23:14.277504611 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_measure_a_20261130T1145Z	589996124	2026-11-30 12:41:14.637763252 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/arms_t0_20261123	571502187	2026-11-23 14:22:31.191852864 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/a4_proc_verify_20261211	496815276	2026-12-11 12:22:32.311089375 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/c1_full_20261213	495832437	2026-12-13 12:21:36.914720330 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/c1_chain_rebind_20261213	495168142	2026-12-13 10:22:02.435664126 +0100	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z	485650406	2026-11-19 01:52:46.833604558 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/r1_e1_20261117	445446002	2026-11-17 01:50:36.974387655 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/d3b_audit_20261208	427001477	2026-12-09 01:04:39.324187967 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_aa_preflight_20261204	418407290	2026-12-04 21:05:54.964657929 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/a3_env_check_20261130	415489312	2026-11-30 03:00:40.232673934 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_fork_preflight_20261205	415099425	2026-12-06 01:13:20.265972757 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/d3b_audit_20261209b	408644969	2026-12-09 20:38:17.789060565 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperb_r1_20261206	399503983	2026-12-06 18:54:50.013190723 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p2_20261109	393729126	2026-12-06 21:54:58.882799152 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/meg_env	390977110	2026-10-13 12:04:03.373325548 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_measure_b_20261201	383055030	2026-12-01 06:01:45.427060181 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p4-hostconfig-check-20261126	364038105	2026-11-26 23:45:50.275138331 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paper1_env	321198747	2026-09-30 14:57:13.975291764 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/hpo_ref_smac_20261210	318963240	2026-12-10 01:56:36.802783369 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_digits_e2_preflight_20261201	318588668	2026-12-01 17:08:20.875176399 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/h4_20261123	308421809	2026-11-23 15:54:25.620354163 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/megz_timing_host	306148621	2026-10-13 15:17:22.169413484 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/megz_host	304422735	2026-10-13 13:50:30.267946043 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_a02_20261202	299352827	2026-12-02 16:02:33.886204119 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p4_check_20261129	298518784	2026-11-29 16:16:27.361166076 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_measure_b_20261130	294042962	2026-11-30 12:17:07.062749672 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/r1_smeas_smoke_20261123	289406087	2026-11-23 17:00:45.446235054 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p2a_review_21a116a	288814013	2026-11-12 00:19:46.249874809 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p2a_review_0b2edde	284334026	2026-11-12 00:59:51.566850225 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p2a_review_6f14af8	284296654	2026-11-12 00:59:15.305087490 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p4_ada_probe_20261127	278782660	2026-11-27 08:55:26.989893055 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/y19_venv	258140419	2026-10-13 12:03:28.046198137 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/zc_venv	258138064	2026-10-13 12:03:27.766197125 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/megz_r1_host_20261014	256679250	2026-10-14 12:05:34.957688481 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/d3_g2_paper_20261127	245517362	2026-11-27 04:34:19.770389890 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/batch_adapter_20261213	245476020	2026-12-13 03:56:54.037937292 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p4-hostconfig-merge-20261126	238739230	2026-11-26 23:49:07.468842605 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p4-hostconfig-main-20261126	238706588	2026-11-26 23:46:54.398298895 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/current-main-20261125	225808507	2026-11-25 12:17:02.413871137 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/d3b_audit_20261209b-a01-quota-failed	190813131	2026-12-09 20:31:48.971993871 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/r1_e1_20261116	182855361	2026-11-16 10:44:44.231187700 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/tr07_runs	156549102	2026-10-07 22:25:05.341344000 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_dt_headroom_20261117_attempt1	150590976	2026-11-17 01:54:57.235372657 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/d3b_audit_20261210	138006611	2026-12-10 00:08:14.066573439 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/agent_paper_B	134530309	2026-10-27 13:56:50.872872779 +0100	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/paperc_digits_e2_fork	100585869	2026-12-06 13:27:08.884999830 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_digits_e2_fork	99435734	2026-12-06 10:19:20.453695538 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/datasets	93384526	2026-10-22 14:28:15.290386522 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/jepa_tmp_20261107	93383131	2026-11-08 20:08:50.356961809 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_aa_20261205	65245432	2026-12-05 18:59:43.160947003 +0100	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/paperc_digits_e2_aa	43003186	2026-12-05 19:59:03.984874549 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_digits_e2_aa	42494382	2026-12-05 19:01:49.903306317 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/cresst_u2_audit_20260930	38015316	2026-09-30 11:02:34.613173561 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/ots_env	26626218	2026-10-13 12:01:58.217873263 +0200	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/paperc_digits_e2	25235811	2026-12-03 17:20:41.063932637 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_digits_e2	25105602	2026-12-03 14:22:58.306504395 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/kdd_evidence_search_20261108	23931131	2026-11-08 22:37:41.909641963 +0100	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/sweep2_audit	22787016	2026-11-22 18:25:03.185026873 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/tr09_receiving	14175931	2026-10-08 01:58:23.177231154 +0200	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/paperc_measure_a	10860847	2026-11-30 13:16:35.374231460 +0100	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/arms_t1_20261206	10541711	2026-12-06 18:58:06.643976246 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/iso_h200_20261121	10403447	2026-11-21 01:37:11.445671248 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/d3-audit-harness-20261128	9535256	2026-11-28 05:53:45.050237473 +0100	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/arms_t0_20261123	7950082	2026-11-23 14:23:55.607548191 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_measure_a	7298932	2026-11-30 13:00:29.652248441 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_fork_launch_20261206	5254133	2026-12-06 10:17:55.423131493 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperb_t1_release_20261206	4275528	2026-12-06 18:53:20.051830827 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/r1_bringup_20261025	4163727	2026-10-25 02:26:32.608288211 +0200	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/paperc_measure_b	3183989	2026-12-01 05:04:35.998011244 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_measure_b	2976551	2026-12-01 05:04:35.997011240 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/e2_preflight_20261202	2753082	2026-12-02 08:58:27.515308824 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/nimh_runs	1867542	2026-10-19 17:41:24.118741698 +0200	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/isolation_h200_20261121T0033Z	911605	2026-11-21 02:22:21.377318347 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p2a_equiv_ext	885624	2026-11-12 04:31:27.856998012 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/y19_zenodo_git	863948	2026-10-12 19:35:15.051105720 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/b3	599725	2026-10-07 20:15:28.317416332 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_digits_e2_dispatch_20261201	581069	2026-12-01 21:20:14.324682111 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/gridka_route_20261130	227508	2026-11-30 06:27:47.485233202 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/y19_zenodo	207697	2026-10-12 19:30:17.837125610 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/ceph_maintenance_20261022	173891	2026-10-22 14:32:11.523957388 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/r1_batch1_ENGINEERING_ONLY_resume_20261012T191238Z	114027	2026-10-12 22:00:59.652836047 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/d3_g2_20261127.csHSYq	109143	2026-11-27 04:32:36.773394493 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/d3_g2_20261127_repeat.HLeZMw	108359	2026-11-27 04:32:50.694069641 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/e12_runtime_20260823_201812	88093	2026-08-24 03:33:01.932273990 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/d3_preflight_20261127	83018	2026-11-27 04:19:41.055780518 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/g1b_prep_20261116	79935	2026-11-16 11:05:20.879708778 +0100	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/trackp-v2-20261118	17085	2026-11-18 01:26:58.455079822 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/zc_logs	16002	2026-10-13 14:56:24.110928911 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/d3_preflight_20261128	15056	2026-11-28 01:17:21.185285276 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/p4_kev4b_fail_20261129_c	14376	2026-11-29 10:42:35.309496873 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/compute_htcondor_cleanup_20261128	13966	2026-11-28 01:12:46.007864137 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_digits_e2_dispatch_20261201T1430Z-a02	11397	2026-12-02 17:36:43.095938823 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/y19_logs	6168	2026-10-13 12:07:01.527967767 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/b3_logs	3092	2026-10-07 20:30:44.258726227 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/p2a_20261112	2513	2026-11-12 02:06:05.060124255 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/paperc_digits_e2_dispatch_20261201T1430Z-a03	2387	2026-12-03 17:20:42.109952760 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/b2_receive	2360	2026-10-07 19:16:38.733726361 +0200	UNKNOWN	not classified
+deepthought	/work/dwong/d3b_route_20261130	498	2026-11-30 03:06:49.422566121 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/hpo_final_verify_20261211a	466	2026-12-11 03:20:48.824791577 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/jepa_archive_20261107	55	2026-12-04 11:08:38.778325859 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/jepa_archive_20261108	55	2026-12-04 11:08:51.502945693 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/hcp_xopt_20261106	51	2026-12-04 11:26:09.509467122 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/hcp_xopt_20261107	51	2026-12-04 11:45:42.354521503 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/jepa_a10_work	47	2026-12-04 11:23:00.656278774 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/arXiv-v1-polished-extended-preprint	47	2026-11-14 00:29:17.744167422 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/megz_r1_host_20261014	33	2026-11-14 00:46:59.173544485 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/hcp_xopt_20261106	29	2026-11-14 00:19:06.701637826 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/hcp_xopt_20261107	29	2026-11-14 00:11:25.117729875 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/megz_timing_host	28	2026-11-14 00:43:55.245788068 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/megz_host	21	2026-11-14 00:45:59.665299728 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/y19_host	20	2026-11-14 00:34:35.673481053 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/zc_host	19	2026-11-14 00:49:01.005045853 +0100	UNKNOWN	not classified
+deepthought	/work/dwong/expb_q1q3_20261122	2	2026-11-22 14:14:03.288444826 +0100	UNKNOWN	not classified
+deepthought	/ceph/dwong/ceph_lwindett	2	2026-05-20 13:38:07.198301244 +0200	UNKNOWN	not classified
+deepthought	/ceph/dwong/d3b_audit_20261209b-a01-partial-quota	0	2026-12-09 20:40:40.870172803 +0100	UNKNOWN	not classified
+deepthought	/ceph/srv/dwong/paperb/images	0	2026-11-14 10:53:35.717063330 +0100	UNKNOWN	not classified

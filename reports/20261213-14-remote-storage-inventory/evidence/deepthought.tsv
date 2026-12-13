@@ -1,0 +1,12 @@
+HOST	deepthought
+UTC	2026-12-13T12:13:35Z
+USER	dwong
+=== DF ===
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  999T  333T  76% /ceph
+/dev/mapper/rhel_deepthought-root                                   442G  320G  123G  73% /
+Filesystem                                                          Size  Used Avail Use% Mounted on
+home:/export/home                                                   100G  202M  100G   1% /home
+work:/work_storage/work                                             1.1T  385G  672G  37% /work
+=== QUOTA ===
+no-quota
+=== ROOTS ===

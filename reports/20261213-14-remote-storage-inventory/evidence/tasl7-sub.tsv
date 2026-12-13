@@ -1,0 +1,26 @@
+ROOT /home/dowling/r1_trackp
+DIR	/home/dowling/r1_trackp/Agent_paper_B	195415347	2026-10-27 05:13:28.684534735 -0700
+DIR	/home/dowling/r1_trackp/autoresearch_harness	26004142	2026-10-26 15:32:55.107360754 -0700
+DIR	/home/dowling/r1_trackp/backups	656281062	2026-11-17 15:18:30.263527773 -0800
+DIR	/home/dowling/r1_trackp/d2_20261119	94591659	2026-11-18 17:14:01.689124547 -0800
+DIR	/home/dowling/r1_trackp/e0_samecode_20261128	276426005	2026-11-27 16:11:17.286078254 -0800
+DIR	/home/dowling/r1_trackp/equiv_8e13e77	90804078	2026-10-26 15:46:59.062255283 -0700
+DIR	/home/dowling/r1_trackp/harness_cond7a_20261121_t7	10077439	2026-11-20 17:55:03.518668614 -0800
+DIR	/home/dowling/r1_trackp/hf_cache	379269	2026-10-26 15:46:43.721160866 -0700
+DIR	/home/dowling/r1_trackp/logs	48068	2026-10-26 16:33:16.397576466 -0700
+DIR	/home/dowling/r1_trackp/models	27872613962	2026-10-26 16:13:56.093128033 -0700
+DIR	/home/dowling/r1_trackp/runs	13047069872	2026-11-28 02:13:08.089886541 -0800
+DIR	/home/dowling/r1_trackp/venvs	6290691941	2026-10-26 15:33:44.521222353 -0700
+ROOT /home/dowling/r1_tracks
+DIR	/home/dowling/r1_tracks/bin	27415	2026-11-14 05:02:31.889750143 -0800
+DIR	/home/dowling/r1_tracks/d3c_smoke_20261213a	1515288181	2026-12-13 03:35:26.816443397 -0800
+DIR	/home/dowling/r1_tracks/launch	50948	2026-11-14 16:08:44.783572245 -0800
+DIR	/home/dowling/r1_tracks/logs	3195313441	2026-11-14 19:10:53.437271156 -0800
+DIR	/home/dowling/r1_tracks/models	4683077632	2026-10-29 18:05:20.983663098 -0700
+DIR	/home/dowling/r1_tracks/opt	1218083748	2026-10-29 17:58:21.205362767 -0700
+DIR	/home/dowling/r1_tracks/out	5357768	2026-11-13 02:49:49.696229131 -0800
+DIR	/home/dowling/r1_tracks/remotes	36310484	2026-10-29 17:53:52.567363151 -0700
+DIR	/home/dowling/r1_tracks/scratch	102368298	2026-11-14 05:03:58.691269451 -0800
+DIR	/home/dowling/r1_tracks/t1_tasl	17283907098	2026-12-03 02:54:45.026622410 -0800
+DIR	/home/dowling/r1_tracks/venv	389559357	2026-10-29 17:56:55.693055677 -0700
+DIR	/home/dowling/r1_tracks/work	387539210	2026-10-31 04:16:53.625838656 -0700

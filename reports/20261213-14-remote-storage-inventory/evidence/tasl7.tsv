@@ -1,0 +1,21 @@
+HOST	tasl7
+UTC	2026-12-13T12:13:35Z
+USER	dowling
+=== DF ===
+/dev/nvme0n1p2  1.9T  1.4T  393G  78% /
+Filesystem      Size  Used Avail Use% Mounted on
+=== QUOTA ===
+no-quota
+=== ROOTS ===
+ROOT	/home/dowling	429621858783	2026-11-25 22:52:23.066972315 -0800
+DIR	/home/dowling/autoresearch_harness	26858796	2026-10-26 02:03:21.000000000 -0700
+DIR	/home/dowling/exam-x	347646983869	2026-11-01 03:13:18.510639741 -0800
+DIR	/home/dowling/r1_b1_engineering	1231932766	2026-11-15 08:25:18.532261091 -0800
+DIR	/home/dowling/r1_engineering	1258357601	2026-11-27 17:34:20.719353966 -0800
+DIR	/home/dowling/r1_inputs	468868	2026-11-25 17:29:26.242464574 -0800
+DIR	/home/dowling/r1_locks	16724	2026-12-03 20:12:48.337263611 -0800
+DIR	/home/dowling/r1_trackg_20261125	929930890	2026-11-25 22:54:15.139273533 -0800
+DIR	/home/dowling/r1_trackp	48560406940	2026-11-27 16:11:16.452084277 -0800
+DIR	/home/dowling/r1_tracks	28774596855	2026-12-12 20:51:35.602329153 -0800
+DIR	/home/dowling/snap	118495	2026-10-26 14:55:46.818846214 -0700
+DIR	/home/dowling/work	4096	2026-10-26 15:32:42.161123551 -0700
