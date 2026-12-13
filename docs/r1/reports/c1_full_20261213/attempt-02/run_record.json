@@ -1,0 +1,45 @@
+{
+ "attempt": "attempt-02",
+ "authority": [
+  "R1-C1-CHAIN-REBIND",
+  "R1-C1-CHECKOUT-PLAN-SYNC",
+  "R1-COORDINATOR-PROTECTED-AUTHORITY",
+  "R1-POSTFREEZE-C1-UNIT5-CONFIRM",
+  "R1-POSTFREEZE-READS-CHOICES",
+  "R1-S2-LABELS-TEST-RELEASE",
+  "R1-TEST-RELEASE-ATTEMPT-2(-DEVIATIONS)"
+ ],
+ "binding_sha256": "dc8d4bd925dd1975e458d673d180656fb08cf4c46c50079557086d3d45c50efd",
+ "c1_rates_json_sha256": "736b67fc338f32ae9838df37263085df7e08a1b3f550fbcfd09c9f0f10619dcd",
+ "checkout": {
+  "code_pin": "63824c96380b4771e7bde3bff45a56aa063539bb",
+  "head": "3e150177b71dda084e9ab6b7d1d80fff1bb07a1a",
+  "origin_main": "db57e6ef38d71f53bdc4d830a48f5b567f057308",
+  "path": "/work/dwong/c1_full_20261213/paper",
+  "plan_sha256": "d1642f07b295b6e2b6307748ade9ed85d99a8fe0dec33912c388d6627438b55e"
+ },
+ "cli_summary_line": "{\"mode\": \"full\", \"output\": \"/work/dwong/c1_full_20261213/attempt-02/c1_rates.json\", \"schema\": \"r1_c3_c1_rates/v1\", \"sha256\": \"736b67fc338f32ae9838df37263085df7e08a1b3f550fbcfd09c9f0f10619dcd\"}",
+ "driver_error_preserved": {
+  "log_sha256": "6634f5f08813dcc5f478433f72b2ffca2ee8b2a0bfb9330121f8ef99cd7637bf",
+  "note": "first attempt-2 driver aborted before invoking analyze: OUT was not exported; no output, value or partition"
+ },
+ "driver_sha256": "4a8c028af87cf9f063c9884d7a03fe8559d7f5f034d8423512bacdc555ec879c",
+ "harness": "a3fedbbd44309b3fdf99d853ad841b9ec2c299e2",
+ "host": "deepthought",
+ "interpreter": {
+  "numpy": "2.4.4",
+  "python": "3.13.15",
+  "scipy": "1.17.1"
+ },
+ "mode": "full",
+ "namespace": "private user+mount namespace; clean checkout bind-mounted read-only at binding.paper_root",
+ "operator": "dwong (Compute, DSH)",
+ "out_dir": "/work/dwong/c1_full_20261213/attempt-02",
+ "retry": false,
+ "run_rc": 0,
+ "schema": "r1_c3_c1_run/v1",
+ "sha256sums_check": "PASS (c1_rates.json: OK)",
+ "sha256sums_sha256": "e716a282776816635979f7560d7087c105f97753c6134ef44b0f88e8a6693e23",
+ "task": "compute/20261213-09 phase B attempt 2",
+ "values_opened_by_compute": false
+}
