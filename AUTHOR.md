@@ -3,12 +3,13 @@
 ## 13 Dec 2026 — open author items at takeover (coordinator b0c505ad)
 
 Genuinely open, in priority order (older 8–9 Dec entries below are kept for the record; most were overtaken by later signed rows):
-1. **Ruling on release attempt 2** (12 Dec entry at the end of this file) — critical path: main stays held, the gate read and the planning
+1. ~~Ruling on release attempt 2~~ — CLOSED 13 Dec (author's words quoted in PLAN §10 13 Dec (a); main bad5a811; hold lifted; planning revision published 66cd5088). Was critical path: main stays held, the gate read and the planning
    publication wait for it. Recommendation unchanged: rule the refused sweep2 call an out-of-scope misinvocation, accept the sweep2/g5
    receipts, record both deviations in PLAN, and pre-authorize hash-only pushes of the gate artifacts. Proposed reply (NOT yet given by the
    author): see that entry.
-2. **D.3c engineering-smoke signature** — not yet ready: one combined coordinator tier-E review (driver 9fa56be7, draft d9adc780,
-   pre-declaration R2 8a1bf8ce, fixture receipt 982a1779) is running; the signature item follows its verdict.
+2. **D.3c engineering-smoke signature** — not yet ready: combined coordinator tier-E review (review-20261213-d3c-combined-claude 90b3197e)
+   CHANGES REQUIRED on two small blockers (X1 driver refuses a note signed as the draft says → Local; X2 two pins changed → Writer).
+   After a diff check of X1/X2 the signature item comes here with the exact pins.
 3. Low priority, unchanged: Gemma context pilot (8 Dec entry) — runbook §8 keeps it behind the D.3c smoke.
 Information: the Local relay labelled `step-5` returned an upstream name `MaaS_GP_6.2_astra_20261117_OFF` in two errors on 11 Dec
 (STATE 08:45/10:45). Local is configured for `step-5` at the author-selected endpoint; the served model identity is the relay's label.
@@ -367,7 +368,7 @@ authorization before retry. Recommendation: authorize attempt 2 on exactly that 
 any further refusal = STOP and report.
 **Proposed reply (NOT yet given by the author):** "批准测试发布第 2 次尝试：sweep1 用已发布执行检出 70ba7fce 作 --paper-root、AR_HARNESS_ROOT 用审计 harness 6adf3859，其余不变；第 1 次 STOP 现场保留；随后按签署顺序跑 sweep2（T0）和 g5（T1），再遇拒绝即停并报告"
 
-## 12 Dec — Ruling on the sweep2 re-run during release attempt 2 (Level 2, author)
+## 12 Dec — Ruling on the sweep2 re-run during release attempt 2 (Level 2, author) — CLOSED 13 Dec: ruled as proposed → R1-TEST-RELEASE-ATTEMPT-2, R1-TEST-RELEASE-ATTEMPT-2-DEVIATIONS, R1-GATE-RECEIPTS-AND-ARTIFACT-PUSH (main bad5a811; record c8d4a6e8 merged in the same push)
 Compute 267: all three test stages wrote receipts and passed integrity (sweep1 5cdc1989…, sweep2 ac08fce0…, g5 18f2fb90…; head = published =
 70ba7fce; release_commit 7afb2cfc). But the FIRST attempt-2 sweep2 invocation (18:39:18Z) was refused — the operator wrongly reused
 sweep1's --paper-root (not "其余不变") → BatchError at integrity, nothing written — and Compute re-ran sweep2 at 18:42 without a new line,

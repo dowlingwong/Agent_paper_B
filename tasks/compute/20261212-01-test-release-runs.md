@@ -37,3 +37,5 @@ in one push after the author's ruling. Main stays at 70ba7fce until then.
 ## 13 Dec (coordinator b0c505ad): attempt 2 COMPLETE — nothing to run
 Three receipts sealed (5cdc1989… / ac08fce0… / 18f2fb90…), record c8d4a6e8. Do not rerun, resubmit or read any partition. This card closes
 when the author rules and the coordinator pushes the record. Your next cards: compute/20261213-01, then compute/20261213-02.
+
+## CLOSED 13 Dec: author ruling → PLAN §10 13 Dec (a) R1-TEST-RELEASE-ATTEMPT-2 (+ -DEVIATIONS, R1-GATE-RECEIPTS-AND-ARTIFACT-PUSH); record merged, main bad5a811.

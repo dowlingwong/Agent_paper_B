@@ -1,4 +1,4 @@
-# State — 13 Dec 2026, 02:00 CET · research `main` 70ba7fcee49eb864c6e2a22463c60bade2f50821 (HELD) · manuscript main 5cc66c5
+# State — 13 Dec 2026 · research `main` 66cd5088c6a48c4cbc97874e597ecd0d9f673671 (hold LIFTED 13 Dec) · manuscript main 5cc66c5
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -34,6 +34,7 @@ No reset, clean, prune or deletion anywhere.
 
 ### Local — Step-5 via DSH (`paperb-local`)
 1. `local/20261213-01` P0 gate-wrapper recovery + fixes 1–4 + matched suite (supersedes the fix list of 20261212-02)
+1b. `local/20261213-08` D.3c X1 driver fix (small; after P0 or while P0's suite runs)
 2. `local/20261213-02` batch manifest/ledger/validator + synthetic crash tests (pairs with compute/20261213-02)
 3. `local/20261213-03` C1 dependency comparison + rebind draft (label-free)
 4. `local/20261213-04` threshold proposition: proof/implementation check + known-truth validation
@@ -43,6 +44,7 @@ No reset, clean, prune or deletion anywhere.
 8. `local/20261210-05` D.3c — S2 driver waits for the combined coordinator review (no more worker re-review loops)
 
 ### Writer — GPT-6.3 Astra, high, Codex CLI (`paperb-writer`)
+0. `writer/20261213-02` D.3c draft X2 + M4–M7 (small, first)
 1. `writer/20261213-01` ICML rewrite: reconcile 68858d76 + pending writer branches; eight-page argument; four figures; discussion;
    three outcome previews from released aggregates only
 
@@ -69,6 +71,14 @@ Launcher (local, untracked) now prefers that CLI for codex roles (backup `~/.pap
 No substitution of models. Planning branch d24a0159: fast-forward of main, PLAN diff additions only (29 lines) — publish after the hold.
 Combined D.3c tier-E review launched (coordinator subagent; output branch review-20261213-d3c-combined-claude).
 Next tick: cron 0ed2432c at 02:08.
+
+**After the first report (13 Dec):** AUTHOR ruled on release attempt 2 (verbatim). One push → main bad5a811: merge c8d4a6e8 (5 record files,
+SHA256SUMS OK) + PLAN §10 13 Dec (a) R1-TEST-RELEASE-ATTEMPT-2, R1-TEST-RELEASE-ATTEMPT-2-DEVIATIONS, R1-GATE-RECEIPTS-AND-ARTIFACT-PUSH
+(PLAN additions only; D8 OK; check_supersession/release_pin_allowed/prereg_frozen/release_row T0+T1 PASS pre- and post-push). **Main hold
+lifted.** Then merged the author-approved planning revision d24a0159 → main 66cd5088 (union of the two appended §10 sections; additions
+only; same checks PASS). Combined D.3c tier-E review (90b3197e): CHANGES REQUIRED, X1 (Local) + X2 (Writer), minors M1–M10; carded
+local/20261213-08 and writer/20261213-02 with no recheck loop. Gate read: needs local/20261213-01 accepted (tier-E) + merge; then one read under
+R1-GATE-RECEIPTS-AND-ARTIFACT-PUSH (Compute card to be issued then; never via batch automation).
 
 ---
 
