@@ -7,9 +7,15 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    publication wait for it. Recommendation unchanged: rule the refused sweep2 call an out-of-scope misinvocation, accept the sweep2/g5
    receipts, record both deviations in PLAN, and pre-authorize hash-only pushes of the gate artifacts. Proposed reply (NOT yet given by the
    author): see that entry.
-2. **D.3c engineering-smoke signature** — not yet ready: combined coordinator tier-E review (review-20261213-d3c-combined-claude 90b3197e)
-   X1 and X2 now closed (diff check e06a6d6f); one new small blocker X3 from the M2 change (driver would STOP at fault injection) → Local
-   local/20261213-09. After its diff check the signature item comes here with the exact pins.
+2. **D.3c engineering-smoke signature — READY (engineering only; no evidence).** Combined coordinator tier-E review 90b3197e with diff checks
+   e06a6d6f (X1, X2) and the X3 acceptance: final draft `docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md` on
+   `coord-20261213-d3c-smoke-draft-final` 3d008a85, sha256 62a9431d22822b35f8d986d7b608dcc025746f45baa2571851920bbe0ce3c657 (coordinator
+   re-hashed). Scope: FashionMNIST, 2 starts × A0/A2/A3/A5 = 8 campaigns, W=20, ≤80 calls each, seeds 79001/79002, verify seeds 79201–79520,
+   counted_in_w / per_call, Q6(a) max_foreign_processes=0, 6.2 GPU-h reporting threshold only; paper_commit 8d7b1a3e, harness 100dd560,
+   driver d3c_smoke.py d44cb10f at 3388f747; final-fixture receipt and matched full suite regenerated at the launch commit before launch.
+   Signing changes only approved/signed_by/signed_utc; the coordinator fills the launch addendum, merges the reviewed driver units with the
+   signed copy and a PLAN row in one push, then issues the Compute launch card. A smoke result is never evidence of an effect.
+   Proposed reply (NOT yet given by the author): `签 D.3c 工程 smoke：按最终草案 D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md（sha256 62a9431d22822b35f8d986d7b608dcc025746f45baa2571851920bbe0ce3c657）批准 8 个工程 campaign，仅改签署三字段；协调者填写启动附录，把审过的驱动单元、签署件与 PLAN 行一次推 main，启动前在启动提交上重生成 fixture 收据并跑匹配全量测试；结果仅作工程验证，不作效应证据`
 3. Low priority, unchanged: Gemma context pilot (8 Dec entry) — runbook §8 keeps it behind the D.3c smoke.
 4. **Paper B title (not urgent; decide before submission).** The plan says to switch to "From Proposal Forecasts to Audited Search
    Outcomes" if the intervention cannot isolate edit information; today it cannot (0/5 Holm; the information ablation is still in design).
