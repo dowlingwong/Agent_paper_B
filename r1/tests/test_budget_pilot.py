@@ -129,7 +129,20 @@ def test_reset_prompt_and_controller(tmp_path, monkeypatch, name):
 
 
 def trial(c, i, status="valid", revisions=0, **kwargs):
+    if kwargs.get("kept"):
+        kwargs.setdefault("kept_sha256", P.digest([c.key, i]))
     return P.Trial(tuple(P.manager_seed(c.stream, i, 0, r) for r in range(revisions+1)), status, **kwargs)
+
+
+def test_last_keep_binds_terminal():
+    c = cell("S5")
+    rows = [trial(c, i, kept=i in (1, 4)) for i in range(1, 6)]
+    assert P.reconcile(c, rows)["terminal"] == rows[3].kept_sha256
+    for i, bad in [(0, None), (3, "bad"), (4, "a"*64)]:
+        altered = rows.copy()
+        altered[i] = replace(rows[i], kept_sha256=bad)
+        with pytest.raises(P.PilotStop, match="keep digest"):
+            P.reconcile(c, altered)
 
 
 def test_charge_revisions_invalid_failures_and_duplicates():
@@ -217,6 +230,15 @@ def test_root_and_fresh_audit(roster):
     for bad in (receipts[:-1], receipts[::-1], [receipts[1]]*4):
         with pytest.raises(P.PilotStop):
             P.check_root(root, bad)
+    forged = P.digest("different endpoint")
+    tampered = dict(receipts[0], terminal=forged,
+                    audit=[dict(r, config=forged) if r["endpoint"] == "terminal" else r
+                           for r in receipts[0]["audit"]])
+    with pytest.raises(P.PilotStop, match="endpoint mismatch"):
+        P.check_root(root, [tampered, *receipts[1:]])
+    with pytest.raises(P.PilotStop, match="charge or cell"):
+        tampered["counts"] = dict(tampered["counts"], terminal=forged)
+        P.check_root(root, [tampered, *receipts[1:]])
     receipts[0]["audit"].pop()
     with pytest.raises(P.PilotStop):
         P.check_root(root, receipts)
