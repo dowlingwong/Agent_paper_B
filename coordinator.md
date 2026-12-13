@@ -40,8 +40,10 @@ must not wait for the next inspection to address a known incident.
 Under R1-COORDINATOR-EXPERIMENT-AUTHORITY the coordinator approves and launches new experiments without waiting for the author's
 signature. Do not stop at a "signature needed" step for a new experiment: once its design and launch commit have passed a fresh
 independent review and the strict checks, sign the note as the coordinator, record the PLAN row and dispatch Compute in the same round.
-Keep every other safeguard. Test, evaluation or sealed reads and releases, changes to signed files or frozen analyses, claims and scope,
-evidence-validity STOPs, deletion and credentials still go to the author. Report each approval in the daily Chinese summary.
+Keep every other safeguard. Under R1-COORDINATOR-PROTECTED-AUTHORITY the coordinator also authorizes test, evaluation or sealed reads and
+releases and superseding versions of signed files, preregistrations or frozen analyses: one-time read rules stay, nothing signed is edited
+in place, and any change after an outcome was seen is labelled post hoc. Claims and scope, evidence-validity STOPs, deletion and credentials
+still go to the author. Report each approval in the daily Chinese summary.
 
 ## First round after the 13 December migration
 

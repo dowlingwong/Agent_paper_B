@@ -2162,6 +2162,28 @@ The author changed the approval rule (13 Dec 2026, in the coordinator session, q
 |---|---|
 | R1-COORDINATOR-EXPERIMENT-AUTHORITY | **New experiments no longer wait for the author's signature (author).** The coordinator gives the stage approval and signs the pre-declaration or launch note of a new experiment (development, engineering or evidence collection, including the budget pilot, D.3c production collection and Paper C stages), records it as a PLAN row marked "(coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY)" and proceeds. Unchanged safeguards: a dated, versioned design; a fresh independent review of the design and of the launch commit; the strict checks and launch pins; BATCH_EXECUTION rules; STOP rules; GPU-hour reporting thresholds reported at once; and the author is informed in the daily summary and may stop or reverse any experiment. Still reserved to the author (Level 2): any read or release of a test, evaluation or sealed partition; any change to an already signed file, preregistration or frozen analysis; claims and scope of the papers; a STOP that concerns the validity of evidence; deletion; credentials. Where code requires a literal author signature field, the coordinator records the signature as `signed_by: coordinator (R1-COORDINATOR-EXPERIMENT-AUTHORITY)` only if the code accepts it; otherwise the change goes through a reviewed code path, never by editing a signed file. |
 
+### 13 December 2026 (g) — The coordinator also authorizes protected reads and changes to signed files (author)
+
+The author extended the delegation of 13 Dec (f) (13 Dec 2026, in the coordinator session, quoted in full: "读取或释放测试、评估、封存数据. 改已签字的文件、预注册或冻结分析. 这两项不再需要我签字").
+
+| ID | Decision |
+|---|---|
+| R1-COORDINATOR-PROTECTED-AUTHORITY | **Protected reads and signed-file changes no longer wait for the author's signature (author).** Extends R1-COORDINATOR-EXPERIMENT-AUTHORITY to (1) any read or release of a test, evaluation or sealed partition and (2) any change to an already signed file, preregistration or frozen analysis. The coordinator decides after a fresh independent review and records a PLAN row marked "(coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY)". Integrity safeguards that stay in force: one-time read procedures keep their single-read, hash-only-publication and any-refusal-is-a-STOP rules; a signed file is never edited in place — a superseding version is published with the prior version, its hash, the reason and the review; a change to a preregistration or frozen analysis made after any related outcome has been seen is labelled post hoc / a deviation in the paper and never presented as pre-specified; every such decision is reported in the daily summary and the author may reverse it. Still reserved to the author: claims and scope of the papers, a STOP that concerns the validity of evidence, deletion, credentials. |
+
+### 13 December 2026 (h) — Paper C Q2 development freeze: STOP (coordinator, under R1-PAPERC-Q2-DEV-FREEZE)
+
+| ID | Decision |
+|---|---|
+| R1-PAPERC-Q2-FREEZE-STOP | **The digits E2 Q2 development freeze stopped as pre-declared (coordinator, under R1-PAPERC-Q2-DEV-FREEZE).** Compute's read-only export of the 24 development roots s54072–s54095 (report `91170840f`; 24 roots, 48 repetitions, 96 branches, 15 late, one natural keep) reproduced byte-identically in an independent rerun. The desk freeze under design v2 (`21f2f1cb`) gives a1 identical to always-keep on all 15 late roots (late action table a1,a0,aI = 100:4, 101:10, 111:1; a1 differs from a0, aI, aK, aD on 14, 4, 0, 15 roots; both a1 leaf means positive); leave-one-out refits never discard a late root; aI also fails stability (split feature kept in 14 of 24 refits). Independent review `review-20261213-paperc-q2-claude` `425854ac` confirms the STOP. Reading: with these decision-time features the development data predict no sign change at this decision and give insufficient support for a state-dependent rule; this is not evidence that an immediate rule is sufficient or that continuation is irrelevant. The digits E2 late real-fork line for Q2 is closed: no fresh collection or sizing. Next Q2 work is the CPU oracle and synthetic worlds of PAPER_C_PLAN §3 steps 1–2. Q1 and Q3 are unchanged. |
+
+### 13 December 2026 (i) — Remote storage, backup and reclamation protocol (author)
+
+The author approved the remote protocol (13 Dec 2026, in the coordinator session, quoted in full: "证据目录永久保留，并补一份异地备份，拉回 mac_mini_backup. 远端服务器清理条例我批准").
+
+| ID | Decision |
+|---|---|
+| R1-REMOTE-STORAGE-PROTOCOL | Adopt `docs/r1/runbooks/REMOTE_STORAGE_PROTOCOL_20261213.md` for deepthought/deepthought2 (`/work`, `/ceph`), TASL-2, TASL-7 and Ada, for our accounts only: EVIDENCE is kept permanently and pulled to `/Volumes/mac_mini_backup/paperb_evidence/remote/` with verified manifests (sealed partitions only as unextracted archives, never opened on the Mac); SCRATCH is reclaimed by Compute after a read-only inventory and the coordinator's clearance, with logged per-item removal; ACTIVE and UNKNOWN are left in place. This approval covers the deletion of cleared SCRATCH under that procedure. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.

@@ -53,7 +53,7 @@ or interrupted round, establish repository integrity and reconcile every pending
 
 ## What you decide alone, and what you bring to the author
 
-Since 13 Dec 2026 (R1-COORDINATOR-EXPERIMENT-AUTHORITY) you approve and sign new experiments yourself after independent review; do not wait for the author. Test or sealed reads, releases, changes to signed files, claims and scope, evidence-validity STOPs, deletion and credentials remain the author's.
+Since 13 Dec 2026 (R1-COORDINATOR-EXPERIMENT-AUTHORITY) you approve and sign new experiments yourself after independent review; do not wait for the author. Since the same day (R1-COORDINATOR-PROTECTED-AUTHORITY) you also authorize test or sealed reads and releases and superseding versions of signed files, preregistrations or frozen analyses after independent review; never edit a signed file in place, and label any change made after an outcome was seen as post hoc. Claims and scope, evidence-validity STOPs, deletion and credentials remain the author's.
 
 
 Take Level 1 decisions as defined in `canon/README.md`. Use the [stage approval procedure](../../../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#stage-approval-and-reporting)
