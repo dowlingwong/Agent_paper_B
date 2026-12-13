@@ -350,6 +350,10 @@ Local -18 integration) — unsignable until then.
 later. A3/A5-on-TASL-2 contradiction and launch-manifest pin map → Compute. Local -18 P1 desk acceptance, STOP before production admission
 (e815dfd7) — expected (waits for Compute -13 readiness).
 
+**20:08 inspection:** Compute stopped the proposer, released the TASL-7 lease, reconciled A3/A5 to /home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts
+and proposed the launch pin map (0e8536d3). Local -22 health adapter delivered (44391840; worker review accepted). Both → D.3c reviewer tier-E.
+Writer flags a missing measured D.3c reserve (71161c36) — covered by the pin-map review (measured_run_seconds / timeout_basis).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
