@@ -409,32 +409,51 @@ def test_live_driver_refuses_macos_before_model_or_lease(tmp_path, monkeypatch):
 
 def test_sidecar_fault_stub_classifies_all_four_replies():
     deployment = SimpleNamespace(digest="a" * 64, version="A5/synthetic")
-    record = S.exercise_sidecar_faults(deployment)
+    fallback = SimpleNamespace(forecast=lambda _row: Forecast(
+        probs=(1.0 / 12,) * 12, version="A1/synthetic", digest="1" * 64, latency_s=0.0))
+    record = S.exercise_sidecar_faults(deployment, fallback_prior=fallback)
     assert set(record) == {"normal", "malformed", "digest_mismatch", "disconnect"}
     assert record["digest_mismatch"]["classification"] == "protocol_stop"
     assert record["disconnect"]["classification"] == "infrastructure_loss"
 
 
-def test_fault_forecaster_uses_the_pinned_a1_prior(tmp_path, monkeypatch):
-    from r1.c3 import d3c_sidecar
-    from r1.c3.d3 import adapter
+def test_fault_forecaster_uses_real_forecast_online_and_pinned_a1(tmp_path, monkeypatch):
+    from r1.c3.d3_sidecar import D3SidecarPrior
+    from r1.c3.train import serialize
+
+    class Whitespace:
+        def __call__(self, text, add_special_tokens=False):
+            return {"input_ids": text.split()}
 
     world = _world(tmp_path)
+    a1 = [0.2] * 5 + [0.0] * 7
+    constants_path = Path(world["runtime"]["constants_path"])
+    constants_path.write_text(json.dumps({"nodes": {N.SMOKE_NODE: {
+        "sigma_node": 0.05, "A1": a1, "A2": [1.0 / 12] * 12,
+    }}}) + "\n")
+    launch = json.loads(world["launch"].read_text())
+    launch["pins"]["a2_constants"] = _sha(constants_path)
+    world["launch"].write_text(json.dumps(launch, indent=1, sort_keys=True) + "\n")
+    monkeypatch.setattr(serialize, "pool_tokenizers", lambda **_kwargs: {"whitespace": Whitespace()})
     spec = R.load_launch(world["launch"])
-    online = object()
-    pinned, supplied = object(), object()
-    seen = {}
-    monkeypatch.setattr(S, "build_constants", lambda *_args: SimpleNamespace())
-    monkeypatch.setattr(S, "_fixed_online_fixture", lambda *_args: online)
-    monkeypatch.setattr(adapter, "build_prior", lambda *_args: pinned)
-    def forecast(_deployment, prior, actual_online):
-        seen["prior"] = prior
-        seen["online"] = actual_online
-        return "synthetic forecast"
-    monkeypatch.setattr(d3c_sidecar, "forecast_online", forecast)
-    forecaster = S._fault_forecaster(spec, world["runtime"], SimpleNamespace())
-    assert forecaster(supplied) == "synthetic forecast"
-    assert seen == {"prior": pinned, "online": online}
+    deployment = SimpleNamespace(digest=spec.pins["a5_model"], version="A5/d3c-smoke")
+
+    forecaster, fallback = S._fault_forecaster(spec, world["runtime"], deployment)
+    assert fallback.version.startswith("A1/")
+    assert fallback.forecast({"node": N.SMOKE_NODE}).probs == tuple(a1)
+    with S.stub_sidecar(deployment, "malformed") as url:
+        prior = D3SidecarPrior(url, fallback, name="A5", expected_digest=deployment.digest)
+        forecast = forecaster(prior)
+        assert forecast.fallback.startswith("prior_unavailable")
+        assert forecast.info["fallback_version"] == fallback.version
+        assert forecast.info["fallback_digest"] == fallback.digest
+
+    record = S.exercise_sidecar_faults(deployment, forecaster, fallback_prior=fallback)
+    assert set(record) == {"normal", "malformed", "digest_mismatch", "disconnect"}
+    assert record["normal"]["pass"] is True
+    assert record["malformed"]["pass"] is True
+    assert record["digest_mismatch"]["classification"] == "protocol_stop"
+    assert record["disconnect"]["classification"] == "infrastructure_loss"
 
 
 def test_signed_note_accepts_addendum_resolved_pins(tmp_path):

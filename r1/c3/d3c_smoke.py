@@ -1393,33 +1393,25 @@ def stub_sidecar(deployment: Any, mode: str = "normal"):
         thread.join()
 
 
-class _FallbackPrior:
-    version = "A1/d3c-smoke-fallback"
-    digest = "1" * 64
-
-    def forecast(self, _row):
-        return Forecast(probs=(1.0 / 12,) * 12, version=self.version, digest=self.digest, latency_s=0.0)
-
-
-def exercise_sidecar_faults(deployment: Any, forecast_callable=None) -> dict[str, Any]:
-    """Exercise normal, malformed, digest-mismatch and disconnect replies."""
+def exercise_sidecar_faults(deployment: Any, forecast_callable=None, *, fallback_prior) -> dict[str, Any]:
+    """Exercise normal, malformed, digest-mismatch and disconnect replies with the pinned A1 fallback."""
     from r1.c3.d3_sidecar import D3SidecarPrior
     row = {"node": N.SMOKE_NODE, "features": {"budget_frac_left": 1.0}}
     records = {}
     with stub_sidecar(deployment, "normal") as url:
-        prior = D3SidecarPrior(url, _FallbackPrior(), name="A5", expected_digest=deployment.digest)
+        prior = D3SidecarPrior(url, fallback_prior, name="A5", expected_digest=deployment.digest)
         forecast = (forecast_callable(prior) if forecast_callable is not None else prior.forecast(row))
         if forecast.fallback is not None or len(forecast.probs) != 12:
             raise SmokeStop("the normal stub sidecar did not return 12 pinned probabilities")
         records["normal"] = {"pass": True, "fallback": None}
     with stub_sidecar(deployment, "malformed") as url:
-        prior = D3SidecarPrior(url, _FallbackPrior(), name="A5", expected_digest=deployment.digest)
+        prior = D3SidecarPrior(url, fallback_prior, name="A5", expected_digest=deployment.digest)
         forecast = (forecast_callable(prior) if forecast_callable is not None else prior.forecast(row))
         if not str(forecast.fallback).startswith("prior_unavailable"):
             raise SmokeStop("the malformed stub reply did not use the A1 fallback")
         records["malformed"] = {"pass": True, "fallback": forecast.fallback}
     with stub_sidecar(deployment, "digest_mismatch") as url:
-        prior = D3SidecarPrior(url, _FallbackPrior(), name="A5", expected_digest=deployment.digest)
+        prior = D3SidecarPrior(url, fallback_prior, name="A5", expected_digest=deployment.digest)
         try:
             (forecast_callable(prior) if forecast_callable is not None else prior.forecast(row))
         except SidecarPinMismatch:
@@ -1427,7 +1419,7 @@ def exercise_sidecar_faults(deployment: Any, forecast_callable=None) -> dict[str
         else:
             raise SmokeStop("the digest-mismatch stub reply was not a protocol STOP")
     with stub_sidecar(deployment, "disconnect") as url:
-        prior = D3SidecarPrior(url, _FallbackPrior(), name="A5", expected_digest=deployment.digest)
+        prior = D3SidecarPrior(url, fallback_prior, name="A5", expected_digest=deployment.digest)
         try:
             (forecast_callable(prior) if forecast_callable is not None else prior.forecast(row))
         except SidecarLost:
@@ -1454,6 +1446,14 @@ def build_constants(path: str | Path, expected_sha256: str):
     noise = {N.SMOKE_NODE: {"sigma_node": sigma, "sigma_local": sigma,
                             "sigma_structural": sigma, "delta_n": 0.0}}
     return adapter.Constants(vectors={N.SMOKE_NODE: vectors}, noise=noise, ladder={})
+
+
+def _prior_constants(constants):
+    """Adapt the smoke's node-keyed constants to the D.3 adapter's arm-keyed contract."""
+    from r1.c3.d3 import adapter
+    return adapter.Constants(
+        vectors={arm: {N.SMOKE_NODE: constants.vectors[N.SMOKE_NODE][arm]} for arm in ("A1", "A2")},
+        noise=constants.noise, ladder=constants.ladder)
 
 
 def _load_harness(runtime: Mapping[str, Any]):
@@ -1530,7 +1530,7 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
         a3, constants = load_deployment(spec, runtime, booster_loader=booster_loader)[1:]
     tokenizers = serialize.pool_tokenizers(local_files_only=True)
     limits = build_resource_limits(spec, runtime, runner_mod)
-    fallback = adapter.build_prior("A1", N.SMOKE_NODE, constants)
+    fallback = adapter.build_prior("A1", N.SMOKE_NODE, _prior_constants(constants))
     a5_prior = d3c_sidecar.make_prior(deployment, sidecar_url, fallback)
     t0 = time.monotonic()
     forecast_intervals: list[dict[str, float]] = []
@@ -1636,7 +1636,7 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
                 controllers, keep_rules = {}, {}
             else:
                 prior = a5_prior if arm == "A5" else a3 if arm == "A3" else \
-                    adapter.build_prior("A2", N.SMOKE_NODE, constants)
+                    adapter.build_prior("A2", N.SMOKE_NODE, _prior_constants(constants))
                 ledger_path = out_root / arm / N.SMOKE_NODE / R.instance_id(spec, N.SMOKE_NODE, seed) / \
                     "runs" / "campaign_ledger.jsonl"
                 forecast = timed_a5_forecast if arm == "A5" else None
@@ -1858,8 +1858,8 @@ def _fault_forecaster(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment
     from r1.c3.d3 import adapter
     constants = build_constants(runtime["constants_path"], spec.pins["a2_constants"])
     online = _fixed_online_fixture(spec, runtime, deployment)
-    fallback = adapter.build_prior("A1", N.SMOKE_NODE, constants)
-    return lambda _prior: d3c_sidecar.forecast_online(deployment, fallback, online)
+    fallback = adapter.build_prior("A1", N.SMOKE_NODE, _prior_constants(constants))
+    return (lambda prior: d3c_sidecar.forecast_online(deployment, prior, online), fallback)
 
 
 def _exercise_real_sidecar_fixture(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: Any,
@@ -1975,8 +1975,10 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
             deployment = SimpleNamespace(digest=spec.pins["a5_model"], version="A5/d3c-smoke")
         sidecar = (sidecar_factory or (lambda _runtime, _deployment: ProcessSidecar(
             _runtime, _deployment, log_path=out / "sidecar.log")))(runtime, deployment)
-        fault_exerciser = fault_exerciser or (lambda dep: exercise_sidecar_faults(
-            dep, _fault_forecaster(spec, runtime, dep)))
+        def exercise_faults(dep):
+            forecaster, fallback = _fault_forecaster(spec, runtime, dep)
+            return exercise_sidecar_faults(dep, forecaster, fallback_prior=fallback)
+        fault_exerciser = fault_exerciser or exercise_faults
         fault_record = fault_exerciser(deployment)
         lease = lease_factory(runtime["lease_paths"])
         lease.acquire()
