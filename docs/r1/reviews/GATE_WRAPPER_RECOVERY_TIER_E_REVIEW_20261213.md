@@ -226,3 +226,70 @@ release. The merge itself needs no author line (`R1-AUTONOMY` (2) level 1, unpin
    states the corresponding procedural rules verbatim.
 
 FINAL VERDICT: ACCEPTED WITH MINORS @ 80a31224eac803a97f918b3f929c6e0e6f115d97
+
+## Re-check 13 Dec — minors M1–M5 (`local-20261213-10-gate-wrapper-minors`)
+
+**Reviewed.** Branch tip `2b85e8d499f77940aeaa30bbe30c1dee1e880758`. The code tip is `62c3ef44` and the suite
+code tip is `27945454`; the later commits are docs and evidence only. Base main is `bc28e7230`. Wrapper
+`d3_gate_output.py` = `bb4998f1323ebfc23016875c2cdcd5c85ee8025ebb0f5b484d5a5a834472ecc6`, tests =
+`337cb298…2550`. The worker review `4bfbbe5c` is ACCEPTED, and report `e5fb27e93` is on `coord/local`.
+
+I built a local, unpushed merge onto `origin/main` `28fdef104` (merge `d783d03e`). Same mode and rules as
+above: synthetic fixtures plus the values-free authority calls only.
+
+**Main delta.** `bc28e7230..28fdef104` adds the inert batch modules (`r1/batch/*`, `r1/c3/batch.py`,
+`r1/tests/test_batch_*`) and docs. The gate path does not import any of them. None of them is one of the 11
+pinned files or one of the ten C1 `_code_bindings` files (`c1_rates.py:160-164` is a fixed list).
+
+### Verification
+
+| Item | Result |
+|---|---|
+| **M1** (`:334-337`) | `capture(run≠primary)` refuses unless `origin/main` holds `d8_gate_step6/primary` after the fetch. Probe A1 (no primary) and probe A2 (primary captured locally but unpublished) both refuse, with no capture dir written. |
+| **M2** (`:127-143`) | `stage_inputs(..., prediction_files=...)` reads the bytes and hashes them against `PREDICTION_PINS` before the builder runs. It applies a strict `_json` parse, which refuses NaN (probe C3); both writers use `allow_nan=False`. Schemas checked: A3 `{schema, arm, predictions}` (written by `arms_freeze.py:474`), A5 `{schema, predictions}` (written by `p4_predict_only.py:378`). The builder receives exactly the file's `predictions` (C1). Tampered bytes are refused before the builder (C2). `build.json.predictions` is now a hash of the file. |
+| **M3** (`:93-124`) | Each host path must be absolute and must resolve to `<release_root>/<source>/test/RECEIPT.json`. It must not resolve inside `REPO`, and it must hash-match both the pin and the committed copy. The committed copy used as the host path is refused (D1). A symlink from the declared root into the repository is refused (D2). A relative root, or a root that does not match the path, is refused (D3). |
+| **M4** (`:209-216`) | `stage_inputs` fetches first, then checks local and then published `STAGING_ROOT`. A published-but-locally-absent step 5 is refused before `_release_record` or the builder (G). A fetch failure is refused with nothing written (F). |
+| **M5** (plan) | The plan now states that any refusal is a STOP (`R1-TEST-RELEASE-ATTEMPT-2-DEVIATIONS`). It gives a commit → push to a transfer branch → coordinator fast-forward → fetch → `HEAD==origin/main` route, with no move and no pull over untracked captures. I confirmed that none of the step-5/step-6/utility paths is git-ignored. It adds the exclusive `open("x")` `ATTEMPT.json`, the hash-only checks for each push, "the coordinator's reviewer first opens `gate_report.json`", and stale text fixed. |
+| Earlier variants | Interruption inside `gate.main` and a partial `stage_inputs` both leave the scene, and the retry is refused (E, E2). A second checkout *before* primary publication still runs (B). This residue is procedural by design and is covered by the one-host/one-checkout and immediate-publication rules. |
+| Adversarial probes | **14/14 behaved as stated** (scratch file, not committed). |
+| Pinned files | All 11 have identical blobs on `9e44891c`, `28fdef104`, `2b85e8d4` and the merge. The diff touches only the wrapper and its tests among non-docs files. |
+| Authority (on the merge) | `_release_record()` PASS (record v2, T0 row v1). `release_row` T0 PASS (`b5967dd7`) and T1 PASS (`4dd46796`). `check_supersession`, `release_pin_allowed` and `prereg_frozen` PASS. |
+| Focused tests (gate-prep venv, NumPy 2.4.4) | `test_d3_gate_output` + `test_gate_c1_read_prep`: **50 passed, 0 skipped**. Parser matrix: **29 passed / 31 deselected**. Earlier 36-test lane: **36 passed**. |
+| Full suite | Not rerun by me. The worker's matched suite `bc28e7230` → `27945454` has identical 122 IDs, 0 new (+6 passes). Minor: the new evidence dir has no `SHA256SUMS`. |
+
+### Command block as the execution card
+
+It is **not yet executable verbatim**. The card must add or replace the following:
+
+1. **G.5 staged root.** Replace `<staged-g5-release-root>` with `/ceph/dwong/paperb_t1_release_20261206/release`.
+   Before staging, run the guarded `tasl2 → deepthought` copy of `g5/test` and the `G5_SOURCE/G5_DEST.sha256`
+   record from Compute report `2a758ef3` §3. Any mismatch, existing destination or extra file is a STOP.
+2. **Interpreter.** Set `PY=/work/dwong/arms_t0_20261123/venv/bin/python` (3.13.15, NumPy 2.4.4). Use `"$PY"` in
+   **every** command: the three `capture` lines, `utility` and the `ATTEMPT.json` snippet. The plan's bare
+   `python` would hit the gate's NumPy STOP or a wrong interpreter. Include the §2 `export` line (fresh `TMPDIR`,
+   BLAS threads 1, `CUDA_VISIBLE_DEVICES=`, `PYTHONDONTWRITEBYTECODE=1`, `unset PYTHONPATH`), and `cd` into the
+   checkout root.
+3. **Checkout pin.** Fill in `<FINAL_MAIN>`, the main that contains this merge.
+   - `git fetch origin && git checkout --detach <FINAL_MAIN>`.
+   - Check `HEAD == origin/main == <FINAL_MAIN>`, `git status --porcelain` empty, the wrapper sha `bb4998f1…2ecc6`,
+     and the 11 pins.
+   - Fetch `origin/c1-chain-checkout-20261210`.
+4. **Main freeze.** No other push to `main` from the checkout until the utility is published. Today's batch merges
+   show main moves. If main moves, the fast-forward and the `HEAD==origin/main` test fail, and that is a STOP.
+5. **Split the publication block.** Run commit and push, then wait for the coordinator's "main = `<sha>`"
+   confirmation, then `git fetch` and the `test`. As written, the `test` runs immediately after the push and fails.
+   Also:
+   - use `git -c user.name=… -c user.email=…` on deepthought;
+   - verify push rights from deepthought beforehand with `git push --dry-run origin HEAD:refs/heads/<BRANCH>`;
+   - name the transfer branch(es).
+6. **Statistical-STOP handling.** On a statistical STOP, `capture` exits 1 with `gate output stopped: …` after
+   writing a complete manifest, and that is a *valid* step-6 capture. The card must say: if exit ≠ 0 and the run
+   dir holds `statistical_stop.txt` plus a `SHA256SUMS` that verifies, publish it by the same route and then STOP
+   and report, with no secondary capture until the coordinator routes. Any other exit ≠ 0 is a STOP without
+   publication.
+7. **Utility.** Its publication uses the same route, with `REL=results/r1/evidence/d3_offline_online_utility`.
+
+**Re-check verdict.** M1–M5 are closed. There are no code blockers, and it is safe to merge
+`local-20261213-10-gate-wrapper-minors` to main. Issue the gate execution card once items 1–7 above are in it.
+
+FINAL VERDICT (re-check): ACCEPTED @ 2b85e8d499f77940aeaa30bbe30c1dee1e880758 (code 62c3ef44)
