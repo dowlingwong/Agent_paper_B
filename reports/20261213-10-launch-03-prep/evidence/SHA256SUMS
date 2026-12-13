@@ -1,0 +1,16 @@
+45bc1ebfad59950a8cba642dee29d0edab934c74c6a135d93550e9eef72d844e  ./logs/gate-a-launch-03.json
+f90b7a54a40abf0a46664750dc10466cc764943153084bb3769feed1ab25855f  ./logs/gate-a-launch-03.txt
+53f06c522c17a286ddd29faaf5fbe8e181e493c505f960d2703dc2f417fc3147  ./logs/prepare-launch-03.txt
+ec605536029e10813d106f4a3335d1bbfe838cad46a43d608de9fbea40cf3972  ./logs/validate-launch-03.txt
+e3b605cf534c6fc1d4acc81e10d9a187f976bda7705df06ff2ba0b704194fe20  ./prepared/ADDENDUM_D3C_20261213D.md
+815c073400928d5573506ab3d9fdcf9c61f085cc9c9110aa67ef457ec6ae0afd  ./prepared/launch-03.json
+fa957de4643d2a1223e8448337cadd4ac97fabdec9a744a57f1954519caa2242  ./prepared/prior-attempts-v3.json
+9b02cf104fe5a507033f16db4214322d7b7a1eabaddb7011b4cf0a399524113b  ./prepared/runtime-03.json
+66ee3b3818536a63d4c62219930a59140d54c6a08835b08919ba8b833d4d7081  ./scripts/gate-a-launch-03.py
+3114c02ae9e20a8dbbf32366a8544bccc0637f906cce863c45975919b47c1322  ./scripts/prepare-launch-03.py
+402a9b3b28d969dd2d80c72e5ced81e29ecf6ca515d1055ab84a6956fc7bec1d  ./scripts/run-launch-03.sh
+07e82d54b2f401ec682323b04ea0f284bc5be833a80635056923f8e717c3f370  ./scripts/validate-launch-03.py
+841b64915e467ade578cd9abd65d5a2132a2b84968640c1b49af48ab85ac5697  ./state/diff-launch-02-03.txt
+f6baa18d13fef84513622f0e8f4611ed8c626ae1cdd9a5334d72a4f37795685d  ./state/diff-prior-v2-v3.txt
+5decf30549a98cad92e49c9807768565d20c9f1dcddcfc9db59b03a992b74e58  ./state/diff-runtime-02-03.txt
+8c41280130d3e19aaae5c868350f76cb55a703008d3bf99214b62f5066bd374f  ./state/prep-state-20261213.txt

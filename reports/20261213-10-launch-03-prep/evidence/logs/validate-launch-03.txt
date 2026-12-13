@@ -1,0 +1,24 @@
+PASS validate_bindings
+PASS validate_runtime_files
+PASS check_preconditions
+PASS note/addendum outside checkout
+PASS attempt-root binding /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-03
+PASS prior_attempts {"attempts": [{"attempt": 1, "gpu_model": "NVIDIA GeForce RTX 4090", "launch_id": "d3c-smoke-20261213b", "root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01", "seal_sha256": "a1f287e18400cc92e4e462640105341b2d37b987724152e510f156be4e382b49", "worker_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94", "worker_host": "TASL-2"}, {"attempt": 2, "gpu_model": "NVIDIA GeForce RTX 4090", "launch_id": "d3c-smoke-20261213b", "root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02", "seal_sha256": "9b26a1f393c96c3ade97f4fb6f82eadfc5155b7c0c27514b5bc88c7c778c336e", "worker_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94", "worker_host": "TASL-2"}], "current_attempt": 3, "schema": "d3c_prior_attempts/v1"}
+PASS launch-03 root absent
+PASS output root outside sealed tree
+PASS live paper checkout
+PASS harness checkout
+PASS live_proposer
+PASS load_deployment {"a3": "a5ca8500122144a5ec96534a87f16333caee4f196b52c618854a9dcf7bc0f523", "a5": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e"}
+PASS ALL
+{
+ "addendum_sha256": "e3b605cf534c6fc1d4acc81e10d9a187f976bda7705df06ff2ba0b704194fe20",
+ "attempt": 3,
+ "attestation_sha256": "2a538b5f2b149b48ce5178a160e09c65f7c3466eaf0eb76fc8c3ea66deeb58e2",
+ "driver_interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+ "launch_id": "d3c-smoke-20261213b",
+ "launch_spec_sha256": "815c073400928d5573506ab3d9fdcf9c61f085cc9c9110aa67ef457ec6ae0afd",
+ "note_sha256": "519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440",
+ "out_root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-03",
+ "runtime_sha256": "9b02cf104fe5a507033f16db4214322d7b7a1eabaddb7011b4cf0a399524113b"
+}

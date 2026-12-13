@@ -1,0 +1,12 @@
+{
+ "attempt": 3,
+ "launch_03": "815c073400928d5573506ab3d9fdcf9c61f085cc9c9110aa67ef457ec6ae0afd",
+ "owner": "8384f8f8a96350a3397c6566398e80da691b485ffdbda7ec390f0a556720f3a0",
+ "prior_attempts_v3": "fa957de4643d2a1223e8448337cadd4ac97fabdec9a744a57f1954519caa2242",
+ "root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-03",
+ "runtime_03": "9b02cf104fe5a507033f16db4214322d7b7a1eabaddb7011b4cf0a399524113b",
+ "sidecar_launch_arg": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-03.json",
+ "sidecar_paper_arg": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper",
+ "sidecar_record_arg": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/intents/d3c-smoke-20261213b-launch-03.json",
+ "sidecar_runtime_arg": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime-03.json"
+}

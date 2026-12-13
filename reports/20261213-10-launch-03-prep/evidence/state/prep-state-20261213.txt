@@ -1,0 +1,45 @@
+captured_utc=2026-12-13T23:25:35Z
+host=TASL-2
+--- gpu ---
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, NVIDIA GeForce RTX 4090, 580.196.11, 24564 MiB, 394 MiB, 23654 MiB
+--- compute apps ---
+--- leases ---
+总计 8
+drwxrwxr-x 2 dowling dowling 4096 11月 17 15:42 bin
+-rw-rw-r-- 1 dowling dowling    0 12月 13 12:04 cpus-0-3.lock
+-rw------- 1 dowling dowling    0 11月 27 18:57 cpus-12-15.lock
+-rw-rw-r-- 1 dowling dowling    0 11月 28 15:49 cpus-16-31.lock
+-rw-rw-r-- 1 dowling dowling    0 12月  3 08:30 cpus-4-7.lock
+-rw-rw-r-- 1 dowling dowling    0 12月 13 12:04 gpu0.lock
+drwx------ 2 dowling dowling 4096 11月 16 01:54 _to_delete
+/home/dowling/r1_locks/cpus-0-3.lock holders: none
+/home/dowling/r1_locks/cpus-12-15.lock holders: none
+/home/dowling/r1_locks/cpus-16-31.lock holders: none
+/home/dowling/r1_locks/cpus-4-7.lock holders: none
+/home/dowling/r1_locks/gpu0.lock holders: none
+--- tmux ---
+d3c-smoke-20261213b: 1 windows (created Sun Dec 13 12:45:37 2026)
+--- d3c procs ---
+1184171 tmux new-session -d -s d3c-smoke-20261213b
+--- launch-03 root ---
+ls: 无法访问 '/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-03': 没有那个文件或目录
+--- intents ---
+总计 8
+drwx------ 2 dowling dowling 4096 12月 13 12:09 .
+drwxrwxr-x 4 dowling dowling 4096 12月 13 15:25 ..
+--- hashes ---
+815c073400928d5573506ab3d9fdcf9c61f085cc9c9110aa67ef457ec6ae0afd  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-03.json
+9b02cf104fe5a507033f16db4214322d7b7a1eabaddb7011b4cf0a399524113b  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime-03.json
+fa957de4643d2a1223e8448337cadd4ac97fabdec9a744a57f1954519caa2242  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts-v3.json
+e3b605cf534c6fc1d4acc81e10d9a187f976bda7705df06ff2ba0b704194fe20  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/ADDENDUM_D3C_20261213D.md
+402a9b3b28d969dd2d80c72e5ced81e29ecf6ca515d1055ab84a6956fc7bec1d  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/run-launch-03.sh
+66ee3b3818536a63d4c62219930a59140d54c6a08835b08919ba8b833d4d7081  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/gate-a-launch-03.py
+07e82d54b2f401ec682323b04ea0f284bc5be833a80635056923f8e717c3f370  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/validate-launch-03.py
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+1a4cecbe333f12397c32b5a8fefd0b264a02e224d7088fc85b7b86cf8d292ff2  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-02.json
+39839dfeb14f392fd789c20c5f4e9b50952949ba1f83b2c3855cafb30dc9e5cb  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime-02.json
+--- seals ---
+a1f287e18400cc92e4e462640105341b2d37b987724152e510f156be4e382b49  /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01/SHA256SUMS
+9b26a1f393c96c3ade97f4fb6f82eadfc5155b7c0c27514b5bc88c7c778c336e  /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02/SHA256SUMS
+--- df ---
+/dev/nvme0n1p2  1.9T  1.5T  259G   86% /

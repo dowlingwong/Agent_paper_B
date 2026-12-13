@@ -1,0 +1,22 @@
+--- /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-02.json	2026-12-13 14:06:36.993893578 -0800
++++ /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-03.json	2026-12-13 15:21:24.060112673 -0800
+@@ -6,7 +6,7 @@
+     "A3",
+     "A5"
+   ],
+-  "attempt": 2,
++  "attempt": 3,
+   "audit_k": 10,
+   "baseline_policy": "counted_in_w",
+   "fixed_verify_call_index": null,
+@@ -35,8 +35,8 @@
+   "notes": {
+     "driver_interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+     "independent_review_commit": "fe1af60f34c5f1990ef1940524570ce9747be56d",
+-    "launch_id_and_fresh_attempt_root": "d3c-smoke-20261213b:/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02",
+-    "smoke_runtime_sha256": "39839dfeb14f392fd789c20c5f4e9b50952949ba1f83b2c3855cafb30dc9e5cb"
++    "launch_id_and_fresh_attempt_root": "d3c-smoke-20261213b:/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-03",
++    "smoke_runtime_sha256": "9b02cf104fe5a507033f16db4214322d7b7a1eabaddb7011b4cf0a399524113b"
+   },
+   "paper_commit": "e277cf48dbfa0ea811329f457e19ee3ff13c19b7",
+   "pins": {

@@ -1,0 +1,24 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "launch_id": "d3c-smoke-20261213b",
+      "root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01",
+      "seal_sha256": "a1f287e18400cc92e4e462640105341b2d37b987724152e510f156be4e382b49",
+      "worker_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+      "worker_host": "TASL-2"
+    },
+    {
+      "attempt": 2,
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "launch_id": "d3c-smoke-20261213b",
+      "root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02",
+      "seal_sha256": "9b26a1f393c96c3ade97f4fb6f82eadfc5155b7c0c27514b5bc88c7c778c336e",
+      "worker_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+      "worker_host": "TASL-2"
+    }
+  ],
+  "current_attempt": 3,
+  "schema": "d3c_prior_attempts/v1"
+}
