@@ -1,0 +1,46 @@
+{
+ "checkout": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/desk17-joint-replay",
+ "closes": {
+  "1": {
+   "prev": "",
+   "roots": [
+    "root-0",
+    "root-1"
+   ],
+   "sha": "a36b9388c868"
+  }
+ },
+ "first_attempt_outcomes": {
+  "root-0": "ok",
+  "root-1": "infra",
+  "root-2": "infra"
+ },
+ "frozen": "retry refused for 2685f75fe65b7be300534fd2e6a39f02: two consecutive distinct roots have an infrastructure first-attempt failure",
+ "run_dirs": [
+  "b86ced034-2685f75fe65b-a01",
+  "b86ced034-4e90ee5bc836-a01",
+  "b86ced034-4e90ee5bc836-a02",
+  "b86ced034-8cea81314687-a01"
+ ],
+ "submitted_events": 4,
+ "takeover": true,
+ "ticks": 8,
+ "units": {
+  "root-0": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "verified"
+  },
+  "root-1": {
+   "attempt": 2,
+   "scientific": null,
+   "state": "verified"
+  },
+  "root-2": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "failed"
+  }
+ },
+ "unknown_events": 0
+}

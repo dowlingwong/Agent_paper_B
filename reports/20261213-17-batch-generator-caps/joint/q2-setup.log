@@ -1,0 +1,1 @@
+{"setup": true, "batches": [["root-0", "root-1"], ["root-2"]], "caps": {"max_units": 3, "cpu_hours": 0.008333333333333333, "max_device_hours": 0.008333333333333333, "gpu_hours": 0.0, "max_tokens": 0.0, "money_cny": 30.0}}

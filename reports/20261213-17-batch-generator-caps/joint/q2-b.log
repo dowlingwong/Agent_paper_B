@@ -1,0 +1,52 @@
+{
+ "checkout": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/desk17-joint-replay",
+ "closes": {
+  "1": {
+   "prev": "",
+   "roots": [
+    "root-0",
+    "root-1"
+   ],
+   "sha": "667c54460b65"
+  },
+  "2": {
+   "prev": "667c54460b65",
+   "roots": [
+    "root-2"
+   ],
+   "sha": "d2f094034fd0"
+  }
+ },
+ "first_attempt_outcomes": {
+  "root-0": "ok",
+  "root-1": "ok",
+  "root-2": "ok"
+ },
+ "frozen": null,
+ "run_dirs": [
+  "b278a4616-1cde892d42fa-a01",
+  "b278a4616-3204debd4451-a01",
+  "b278a4616-acfdd50dfeff-a01"
+ ],
+ "submitted_events": 3,
+ "takeover": true,
+ "ticks": 5,
+ "units": {
+  "root-0": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "verified"
+  },
+  "root-1": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "verified"
+  },
+  "root-2": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "verified"
+  }
+ },
+ "unknown_events": 0
+}
