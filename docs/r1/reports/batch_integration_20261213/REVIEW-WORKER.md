@@ -1,4 +1,192 @@
-# Worker review — `compute/20261213-12` batch integration (joint Local+Compute)
+# Worker review — `compute/20261213-12` batch integration (delta re-review)
+
+**Reviewer:** fresh independent worker (`reviewer-batch-12`), not the author.
+**Delta under review:** `7224e1b7c5eec8c53d9274df169aaf63dbf2908e..0666adb91669e9eca6e379f2bc02b942d4c7f679`
+(branch `compute-20261213-12-batch-integration`, tip `0666adb91669e9eca6e379f2bc02b942d4c7f679`),
+based on `origin/main` `28fdef104daaacc4d9dbd919e8ead3bf230672d2`.
+**Review branch:** `review-20261213-12-batch-integration`. The prior review commit is
+`50372c69a85036f71769a51c34382ea1fcd8f61f`; the branch now merges the delta tip and
+adds this review as a new commit (no force-push).
+**Verdict:** **CHANGES REQUIRED**
+
+The delta closes the round-1 B1-B5 for the synthetic/sidecar paths and closes N3-N8.
+It does not close B4 for a real host-counter source, and its new failed-attempt
+receipt rule creates two blocking gaps: an infrastructure failure with no
+driver sidecar freezes before retry, and a lost-ack retry cannot close because
+attempt 1 has no Local receipt.
+
+## Delta results against the round-1 blockers
+
+| Round-1 | Delta result |
+|---|---|
+| B1 optional Local validator | **Fixed.** `monitor.run_once` freezes a Local-carried manifest before submission when `local_validator is None` (`monitor.py:107-115`); `interop.close_batch` refuses without it (`interop.py:483-484`); the CLI requires `--local-manifest` and loads Local's validator (`monitor.py:973-985`). Probes D1a/D1b/D1c: no submission, close refused, CLI rc 2. |
+| B2 scientific failure frozen at close | **Fixed for sidecar-bearing failures.** Failed attempts build and validate a Local receipt (`monitor.py:409-441`), `record_scientific` stores it, and `close_batch` gathers `attempt_receipts`/`scientific_receipt` and hashes them (`interop.py:513-567`). Probe D2a: `failed/scientific`, `frozen null`, batch 1 closes with one receipt hash; D2b: an invalid failed receipt freezes. |
+| B3 unresolved Local missingness ignored at close | **Fixed.** `close_batch` maps `unknown_billing` to `billing`, `unresolved_job` to `jobs`, and `missing_run` to `artifacts` (`interop.py:541-551`). Probe D3: close refused and stage frozen on `unknown_billing`. |
+| B4 host charge sampled only after exit | **Partially fixed; new blocking B6.** A running sample is recorded and used as the terminal fallback (`monitor.py:238-250, 343-351`). D4a control passes. D4b (partial live sample vs larger terminal charge) and D4c (unit completes before the first running sample) still freeze. |
+| B5 per-arm cap unreachable | **Fixed.** Projected roots carry `arms` (`interop.py:156-168`), `manifest.Root.arms` is validated (`manifest.py:525-531`), and the cap counts every arm (`monitor.py:842-850`). Probe D5: `per_arm={"full":1,"static":1}` admits one root. |
+| N3 naive liveness timestamp | **Fixed** by `parse_utc` (`util.py:29-37`, `monitor.py:250`). Probe D6 freezes a naive 2000 timestamp. |
+| N4 unlinked out-of-order close | **Fixed** in the ledger (`ledger.py:632-644`). Probe D7: batch 2 before batch 1 raises. |
+| N5 close hash list omits retries/non-Local | **Fixed.** `close_batch` appends every attempt receipt and non-Local terminal receipt (`interop.py:513-567`); the retry test asserts two hashes. |
+| N6 conflicting close raises uncaught `LedgerError` | **Fixed** by catching `(InteropError, LedgerError)` (`monitor.py:615`). |
+| N7 unparsed Local manifest / dropped budgets | **Fixed** by the Local digest check (`interop.py:129-134`) and cap derivation (`interop.py:191-209`). Probe/test: a tampered Local digest is refused. |
+| N8 fabricated child job ids | **Fixed**: the driver must supply one job id per receipt child (`interop.py:336-340`). Probe D9 freezes when they are missing. |
+
+## New blocking findings in the delta
+
+### B6. The live host sample is a partial counter and still cannot reconcile a real terminal charge
+
+`monitor.py:343-351` falls back to `unit["charge_sample"]` when the terminal probe
+returns `None`. `charge.py:41-64` takes that sample from `ps -o
+etimes=,times= -p <pid>` while the child is alive, so `cpu_hours` is cumulative
+only up to the last poll. `monitor.py:376-381` then compares that partial value
+against the wrapper's final `status.charge` (the wrapper computes final
+`RUSAGE_CHILDREN` in `wrapper.py:47-63`) with the default `1e-6` hour tolerance
+(`receipts.py:60-74`). Any CPU work between the last poll and exit is a mismatch.
+
+**Probe** (D4b): one running sample `cpu_hours=0.001`; terminal wrapper charge
+`cpu_hours=0.002`; the monitor freezes:
+
+```
+charge mismatch on ...: charge mismatch on cpu_hours: receipt 0.001 != scheduler 0.002
+```
+
+The label is also reversed: `reconcile_charge` is called as
+`reconcile_charge(reported, status.charge)` although its signature is
+`(actual, reported)` (`monitor.py:376-380`), so the sample is labelled "receipt"
+and the wrapper estimate "scheduler". The verdict is symmetric but the message is
+misleading.
+
+**Probe** (D4c): a unit that finishes before the first `running` poll has
+`charge_sample = null`; collection freezes at the Local projection
+("needs reconciled charges or an explicit unknown_billing missingness row") or,
+with that row, at "no independent charge report".
+
+The new test `test_charge_sample_while_alive_is_used_at_collect` and the e2e use
+a probe that returns `status.charge` unchanged, so they test the plumbing, not
+the host-counter source. A sample is also not attempt-scoped: `charge_sample`
+is a unit-level field (`ledger.py:444-448`) and is not cleared by a retry, so a
+short retry can inherit attempt 1's sample.
+
+**Required change:** either use a scheduler/accounting report that is final after
+exit, or treat the live host sample as a *lower bound* and reconcile against the
+wrapper charge with an explicit sampling-interval/uncertainty rule (and scope
+the sample to the attempt). A partial running counter must not be compared to a
+terminal estimate with `1e-6`.
+
+### B7. An infrastructure failure without a driver-written Local sidecar freezes before the retry
+
+The new failed-attempt path calls `local_receipt_for_unit` for every failed
+attempt (`monitor.py:409-426`), and `interop.py:283-286` raises when the driver
+wrote no `local_receipt.json`. The monitor then freezes
+("Local attempt receipt projection failed ... driver wrote no
+local_receipt.json"). A node/card/disk/scheduler/ssh failure normally kills the
+driver before it can write that sidecar; the wrapper only reads the sidecar
+(`wrapper.py:81-98`) and does not synthesize an infrastructure-stop receipt.
+The §4 automatic infrastructure retry therefore freezes instead of retrying.
+
+**Probe** (D8): a failed/exit-1 `infrastructure_node` attempt with no sidecar:
+
+```
+state "failed", attempt 1,
+frozen "Local attempt receipt projection failed ... driver wrote no local_receipt.json"
+```
+
+The e2e retry-streak scenario and the two integration tests pass a synthetic
+`driver_stop` receipt, so they avoid this real failure mode. The lost-ack path
+does not go through this projection, but the other allowlisted infrastructure
+failures do.
+
+**Required change:** synthesize a Local `infrastructure_stop` receipt from the
+adapter's terminal evidence (with declared missingness), or make the retry path
+accept an adapter-verified infrastructure terminal without a driver sidecar.
+
+### B8. A lost-ack retry cannot close a batch: attempt 1 has no Local receipt
+
+When a unit is proven absent, `_reconcile_unit` records a terminal and calls
+`_maybe_retry` directly (`monitor.py:301-317`); it never records an
+`attempt_receipt` for attempt 1. On a successful retry, `close_batch` builds the
+attempt sequence from `attempt_receipts` plus the final receipt and requires
+`sequence == [1, 2, ...]` (`interop.py:532-534`). A retried lost-ack unit has
+only attempt 2, so the close refuses "missing or duplicate attempt" and freezes
+the stage.
+
+**Probe** (D11): lost ack, job positively absent, retry allowed with the
+engineering accounting waiver; attempt 2 completes and verifies `attempt 2`,
+`attempt_receipts []`, then:
+
+```
+batch_closes []
+frozen "batch 1 close refused: batch 1 root 'root-0' has a missing or duplicate attempt"
+```
+
+The e2e lost-ack scenario recovers the *original* job (no retry), so it does not
+exercise this path.
+
+**Required change:** record an attempt receipt for a proven-absent attempt (an
+adapter-verified absent/infrastructure_stop receipt is the natural Local
+equivalent), or let the close treat a positively-absent attempt as reconciled
+without a Local receipt.
+
+## Residual non-blocking conditions
+
+- **N1 remote occupancy** remains a visibility check (`gpu.py:297-305`); local
+  post-spawn still uses the free-check `default_probe` (`monitor.py:1037-1040`).
+  The README now discloses the visibility limit. Before a GPU stage this needs a
+  real post-spawn occupancy/PID-attribution check.
+- **N2 Local retry/halt decision point** is still Compute's own policy; Local's
+  `_retry_allowed`/`_halt_after_receipt` are not called and `snapshot["halts"]`
+  remains empty (`interop.py:442-448`). The README now lists this as a known
+  limit; it remains a joint-card condition.
+- **N9 status consistency.** `_mapped_status` trusts a driver-declared status
+  (`interop.py:256-265`). Probe D10: a failed exit-1 process with a driver
+  receipt saying `complete` is retained as `failed/scientific` yet the batch
+  close hashes a Local receipt with `status: complete` and succeeds. Enforce
+  `complete` only for a done/exit-0 process and `infrastructure_stop` only with
+  an infrastructure reason.
+- **N10 CLI Local-manifest binding.** `monitor.py:973-985` parses
+  `--local-manifest` but does not check that its `stage_digest`/root roster
+  matches the Compute manifest. A mismatched Local manifest can be injected into
+  the validator; add an equality check.
+- **N11 charge label swap.** See B6: `reconcile_charge(reported, status.charge)`
+  reverses the documented `(actual, reported)` arguments.
+- **N12 module location.** The CLI now imports `r1.c3.batch`
+  (`monitor.py:977`), which is the L6 module-move item that remains Local's.
+- **N13 cap derivation scope.** `project_local_manifest` derives token/device
+  caps from Local budgets only when `caps is None` (`interop.py:191-209`); a
+  caller-supplied caps object bypasses the derivation. Acceptable if the
+  Coordinator's reviewed caps are authoritative, but worth documenting.
+
+## Delta test and probe results
+
+Commands run from the delta checkout `/private/tmp/pb-compute-12-code`:
+
+```
+$ PYTHONPATH=. python3.11 -m pytest -q -p no:cacheprovider r1/tests/test_batch_*.py
+285 passed in 6.56s
+
+$ PYTHONPATH=. python3.11 -m pytest -q -p no:cacheprovider r1/tests/test_batch_integration.py
+23 passed in 0.41s
+
+$ PYTHONPATH=. python3.11 docs/r1/reports/batch_integration_20261213/e2e_integration.py       --out /private/tmp/review-12-e2e-delta/summary.json
+{"ok": true, "out": "/private/tmp/review-12-e2e-delta/summary.json"}
+```
+
+All four e2e scenarios are `ok: true`. The e2e now uses
+`require_independent_charge: true`, but its charge probe returns
+`status.charge` unchanged, so it does not exercise the partial-sample failure
+(B6). The delta probes are `REVIEW-WORKER-delta-probes.py` in this directory:
+
+```
+$ REVIEW_REPO=. PYTHONPATH=. python3.11 docs/r1/reports/batch_integration_20261213/REVIEW-WORKER-delta-probes.py
+```
+
+D1a/D1b/D1c, D2a/D2b, D3, D4a, D5, D6, D7, D9 confirm the fixes; D4b/D4c,
+D8 and D11 reproduce B6-B8; D10 reproduces N9.
+
+---
+
+# Round 1 review (7224e1b7c5eec8c53d9274df169aaf63dbf2908e) — historical
+
 
 **Reviewer:** fresh independent worker (`reviewer-batch-12`), not the author.
 **Reviewed deliverable:** branch `compute-20261213-12-batch-integration`, tip
