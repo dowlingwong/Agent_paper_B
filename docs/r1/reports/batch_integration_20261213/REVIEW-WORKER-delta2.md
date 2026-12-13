@@ -107,9 +107,9 @@ No new **blocking** findings.
   calls `reconcile_charge(status.charge, reported)` with the comment naming the
   documented `(actual, reported)` order. No other production call site exists.
 - **N12 module location** — unchanged: the CLI imports `r1.c3.batch`
-  (`monitor.py:1124`), the L6 module-move item that remains Local's.
+  (`monitor.py:1122`), the L6 module-move item that remains Local's.
 - **N13 cap derivation scope** — unchanged: `project_local_manifest` derives
-  token/device caps only when `caps is None` (`interop.py:188-210`); a
+  token/device caps only when `caps is None` (`interop.py:189-209`); a
   caller-supplied caps object bypasses derivation. Acceptable if the
   Coordinator's caps are authoritative; document it.
 - **N14** — see above (new, non-blocking).
