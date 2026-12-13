@@ -9,7 +9,7 @@
 - **B1–B6 are implemented with regression tests derived from the tier-E probes.** 122 batch tests pass at the final tip (`evidence/batch-tests-122.txt`).
 - **The first independent review said CHANGES REQUIRED** on B1's gap semantics, B4's tmux fence and a B5 basename false positive; all three were fixed. The fresh delta reviewer then returned **ACCEPTED WITH CONDITIONS** at `bb4d6e539`; its three test-hardening conditions are closed and the final review is **ACCEPTED** at `95722c4fc` (`evidence/REVIEW-delta-final.md`). The initial findings are preserved in `evidence/REVIEW-initial.md`.
 - **No production stage is enabled and nothing was submitted.** This round wrote no scheduler intent, started no tmux/HTCondor job, took no lease and read no sealed, test, label or score content.
-- **The matched full suite is still running** in detached session `pb-compute-04-suite-20261213` (base `21a47d9e`, then tip `95722c4fc`); the base run was at 75 % at 06:16Z. This report must not be read as a suite PASS. See `evidence/suite-status.md`.
+- **The matched full suite is complete: 0 new and 0 missing failure/error IDs.** Base `21a47d9e` (ended `06:19:24Z`, rc=1) and tip `95722c4fc` (ended `06:49:54Z`, rc=1) each show 89 failed + 25 errors, the same 114 unique node IDs; the tip run has 22 more passes (5752 vs 5730) and the same 183 skips. The 114 failures/errors are pre-existing and environmental, shared with base. Captures: `evidence/suite-base.txt`, `evidence/suite-tip.txt`, `evidence/suite-compare.txt`.
 - **Not claimed:** batch boundaries/receipts, M4 per-arm/worker/token/device/USD caps, accounting freshness, liveness timeout, and a remote GPU probe. These remain open from the prior review and are listed in `## Limits`. Also known and not claimed: a root without a `gpu_uuid` does not clear an inherited `CUDA_VISIBLE_DEVICES` (`wrapper.py:247-250`), and the GPU test does not assert the child environment.
 
 ## Fixes
@@ -31,7 +31,7 @@
 - **Batch set:** `PYTHONPATH=. python3.11 -m pytest -q -p no:cacheprovider r1/tests/test_batch_*.py` → **122 passed** at `95722c4fc` (`evidence/batch-tests-122.txt`). The base `21a47d9e` had 100 batch tests; this branch adds 22 regression tests.
 - **Base comparison of the new tests:** the reviewer copied the new tier-E file and the modified helper onto a base export; 16/17 of the first-round tests failed on base (the one pass was the explicit-waiver complement). The tier-E file now has 22 tests. The delta reviewer mutation-checked the conditions: the B1 C-held assertion fails when the refill hold is removed, the B2 guard test fails when `monitor.py:380-387` is removed, and the B5 test fails when the executable-pin block is removed.
 - **Original tier-E probes:** 18/21 failed against the tip; the 3 passes are the property probes that should still hold, and 13 failures are the now-required manifest pins rather than a behaviour regression. The probe file asserted the old unsafe behaviour by design.
-- **Matched full suite:** base `21a47d9e` then tip `95722c4fc`, detached `tmux` session `pb-compute-04-suite-20261213`, same Python 3.11.5 / pytest 7.4.0 / `AR_HARNESS_ROOT=…/harness-0af0a49c`, two environment-dependent ignores as in the `compute/20261213-02` report. **Still running at report time** (base 75 % at 06:16Z); `evidence/suite-status.md`. The next round must collect `suite-base.txt`, `suite-tip.txt`, compare failure/error IDs and append a delta. The prior matched run at `23075b56f` vs main `70ba7fce` had 0 new/0 missing IDs; `r1/batch` is imported only by the batch tests, so no other test's outcome should change, but that is an argument, not the missing capture.
+- **Matched full suite (collected):** base `21a47d9e` then tip `95722c4fc`, detached `tmux` session `pb-compute-04-suite-20261213`, same Python 3.11.5 / pytest 7.4.0 / `AR_HARNESS_ROOT=…/harness-0af0a49c`, two environment-dependent ignores as in the `compute/20261213-02` report, command `…/.compute-supervisor/run-suite-04.sh`. **Result: 0 new / 0 missing failure-or-error IDs** (114 unique on each side; base `89 failed, 5730 passed, 183 skipped, 2 warnings, 25 errors` in `2028.22s`; tip `89 failed, 5752 passed, 183 skipped, 2 warnings, 25 errors` in `1828.01s`). The `diff -u` of the sorted ID lists is empty. `suite-base.txt` sha256 `8584f920dcaee0e4568f9eeaf9799b02d2f821cd82a7423bd95914cfcef088db`; `suite-tip.txt` sha256 `87c6668619bd9e5ddab53c2e6526878da3321f3119d0f8435321dd251c397707`. See `evidence/suite-compare.txt` and `evidence/suite-status.md`.
 
 ## Independent review
 
@@ -58,11 +58,11 @@ These are the `1fccc1ca1` values and also hold at `95722c4fc` (the deltas touch 
 - No scheduler intent, HTCondor/tmux job, lease, GPU/CPU run or remote process. No sealed/test/label/score read. No production enablement.
 - No change to `main`; the coordinator publishes.
 - No batch-boundary/batch-receipt implementation; no M4 caps, accounting freshness or liveness timeout; no CLI remote GPU probe. These are separate review items, not claimed as closed.
-- The full-suite capture is the one open dependency of this delivery; the independent delta review is closed at `95722c4fc`.
+- The matched full-suite capture is closed (0 new/0 missing IDs); the only remaining limits are the unclaimed batch/caps items above and the GPU `CUDA_VISIBLE_DEVICES` residual. The independent delta review is closed at `95722c4fc`.
 
 ## What the next round should check
 
-1. Collect the detached suite session `pb-compute-04-suite-20261213` (base `21a47d9e` then tip `95722c4fc`), compare failure/error IDs against base, append `evidence/suite-base.txt`, `evidence/suite-tip.txt`, `evidence/suite-compare.txt` and a delta note to this report.
+1. Matched-suite dependency is closed: 0 new/0 missing failure-or-error IDs at `95722c4fc` vs base `21a47d9e` (`evidence/suite-compare.txt`). No further suite run is needed.
 2. Hand the branch to the coordinator for the tier-E re-review and Local schema confirmation (`script_sha256`/`executable_sha256` are now required; `accounting.require_independent_charge: false` is the only retry waiver).
 3. Production enablement remains a separate coordinator step; do not merge this as authorization to run a stage.
 

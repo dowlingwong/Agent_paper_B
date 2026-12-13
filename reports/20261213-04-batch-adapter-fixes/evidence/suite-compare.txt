@@ -1,0 +1,32 @@
+# Matched full suite — final comparison
+
+- Base: 21a47d9e (checkout /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/base-20261213-04-21a47d9e), ended 2026-12-13T06:19:24Z, rc=1
+- Tip:  95722c4fc9ddcdf4b76463e9503f3bba04db3375 (checkout /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-20261213-04), ended 2026-12-13T06:49:54Z, rc=1
+- Command: /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/run-suite-04.sh
+- Python 3.11.5, pytest 7.4.0, AR_HARNESS_ROOT=/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/harness-0af0a49c
+- Two environment-dependent ignores, as in the compute/20261213-02 report: r1/tests/test_trackp_p4_runner.py, r1/tests/test_trackp_sft_select_stop.py
+
+## Summaries
+
+```
+base: 89 failed, 5730 passed, 183 skipped, 2 warnings, 25 errors in 2028.22s (0:33:48)
+tip:  89 failed, 5752 passed, 183 skipped, 2 warnings, 25 errors in 1828.01s (0:30:28)
+```
+
+## Failure/error ID set
+
+FAILED/ERROR lines were reduced to their node IDs (text after ' - ' removed) and sorted uniquely.
+
+- base unique IDs: 114 (89 failed + 25 errors)
+- tip unique IDs: 114 (89 failed + 25 errors)
+- new IDs at tip: 0
+- IDs missing at tip: 0
+- `diff -u` of the two sorted ID lists: empty
+
+The tip run has 22 more passing tests (5752 vs 5730) and both runs have the same 183 skips. The 114 pre-existing failures/errors are shared with base and are not attributable to this branch.
+
+## Captures
+
+- suite-base.txt sha256 8584f920dcaee0e4568f9eeaf9799b02d2f821cd82a7423bd95914cfcef088db
+- suite-tip.txt  sha256 87c6668619bd9e5ddab53c2e6526878da3321f3119d0f8435321dd251c397707
+- ALLDONE 2026-12-13T06:49:54Z; driver.log EXIT 0
