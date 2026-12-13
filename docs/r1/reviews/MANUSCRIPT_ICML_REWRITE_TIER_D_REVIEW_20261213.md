@@ -275,3 +275,48 @@ pages; zero overfull boxes and zero undefined references; clean figure regenerat
 two families reject 0/8 and 0/5; and that no gate outcome is set. Two claims were not confirmed. The PDF hashes were not
 reproduced, which is path-dependent and has no content consequence. "All five interpretation rows match the base
 verbatim" holds against the manuscript base, not against the declared source (m8).
+
+## Re-check 13 Dec
+
+**Branch `writer-20261213-03-icml-review-fixes` @ `ab203ef69097611b841d3f35bbeb6462fe64e91d` (parent `8a8cc77b`). Verdict:
+ACCEPTED WITH MINORS.** Reviewed in a separate detached worktree, which was not modified.
+
+- **B1 resolved.** `results.tex` "Rules" gives FIXR3 −0.268 [−0.474, −0.061] and the sequential gate −0.271 [−0.479, −0.064].
+  It states that both unadjusted intervals exclude zero in the adverse direction and that both Holm p values are 0.085.
+  This is the same treatment as A5 − A2.
+- **B2 resolved.** The new paragraph "What did verification cost?" reports 7.00 and 3.00 calls, means 0.237 and 0.233
+  against 0.505, and all 126 replication campaigns ending at 18 runs. It says neither result survived Holm and that
+  the costly-acceptance regime was not tested. "a cheap baseline to compare against" replaces "useful starting point".
+- **B3 resolved.** The abstract and conclusion each carry a three-way gate conditional, prefixed "Conditional preview
+  (outcome unset)", which I checked in all three PDFs. The introduction names the registered test and gives 0.36 and
+  0.26. The abstract states 0/8, 0/5 and Holm p = 0.129.
+- **M2 resolved.** The `app:theory` status paragraph now says that the use across edits awaits proof review, a spot
+  check, numerical checks and a held-out test. The remark "Dispersion and offset (pending review)" states
+  $E[w]\{\mathrm{Var}_w(t)+(E_w t-c)^2\}$ (algebra checked) and treats zero weight separately. The Figure 2 caption says
+  "illustrative static cutoff" and "pending independent review". The cross-reference now points to `app:offset`.
+- **M3 resolved.** Results states that +0.231 lies below the ≈0.31 first-step minimum detectable effect and gives its
+  assumption.
+- **M4 resolved.** The non-pass PDF has 0 `R1-` IDs and 0 calendar dates. Appendix order is now Design (A), proof status,
+  theory, proofs, results, related work, then deviations, exams, compute and disclosures.
+- **M5 resolved.** 0.367 and 5.494 device-hours were recomputed from
+  `p4_phase2_grid_final_20261207/captures/grid.json` (SHA-256 `b2956727…`): full/pooled/kev-4b, 9 fits, sum 5.493623;
+  lr 1e-4, seed 0, attempt-02 0.366842. The 396-fit total is 116.968017.
+- **Minors m1–m13 resolved.** Results now uses descriptive names only, with no A0–A5 IDs. The readings table matches
+  the source §6 verbatim. Figure 3 axes are labelled. Figure 4 shows (+1, −22) and (+2, −22) without overlap. The m6
+  wording is corrected. Signs are harmonized.
+- **Budget-pacing paragraph.** It is stated as an alternative ("could come from … These observations cannot tell us
+  whether reading the edit helped") and names the matched information ablation as the test. Its counts are correct:
+  +1.163 and −0.652; four of the five call-cap endings on tabular (A2 at w = 20: tabular n 14, climate n 17); 307/196
+  value skips; 775/532 keeps.
+- **Nothing ahead of its evidence was found.** The new related-work paragraphs make no empirical claim.
+- **Numbers.** All 44 traced values are unchanged apart from added "+" signs.
+- **Figures.** Regeneration is clean and the source hashes are unchanged.
+- **Builds** (TeX Live 2024): non-pass, pass and stop all rc 0, with 47/47/43 pages and **8 main pages**. The Conclusion
+  is on page 8 and the impact statement on page 9. 0 overfull boxes, 0 undefined references or citations, 0 BibTeX
+  warnings.
+
+**Remaining.**
+- M1: the title is the author's decision.
+- The introduction's power sentence omits the "headroom ≥ 1 noise unit" condition, which only the Setup section gives.
+- Readings row 3 says "A4 and A5 of §4". That refers to the source proposal's sections, not the paper's. Add a note.
+- Outstanding placeholders: C1, the gate, the disclosure, the 2027 style.
