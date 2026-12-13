@@ -505,7 +505,7 @@ def test_per_arm_cap_blocks_before_submission(tmp_path: Path):
         host={"kind": "synthetic", "run_root": str(run_root)},
         commands={root["root_id"]: ["python3", str(driver)] for root in local.roots},
         roots_meta={root["root_id"]: {"script_sha256": sha256_file(driver)} for root in local.roots},
-        caps={"max_units": 3, "gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0, "per_arm": {"full": 1, "static": 1}},
+        caps={"max_units": 3, "per_arm": {"full": 1, "static": 1}},
         accounting={"require_independent_charge": False},
     )
     manifest = manifest_mod.validate(doc)
@@ -1090,3 +1090,75 @@ def test_local_close_refusal_is_durably_frozen(tmp_path: Path):
     assert ledger.frozen() is not None
     assert "close refused" in ledger.frozen()["reason"]
     assert not ledger.summary()["batch_closes"]
+
+
+def test_default_caps_admit_nonzero_charges_across_batches(tmp_path):
+    data = local_data(n=3, size=2)
+    for i, root in enumerate(data["roots"]):
+        root["budgets"].update(cpu_seconds=30+i, device_seconds=4+i, tokens=50+i, reserved_charge=2+i)
+    data["stage_digest"] = B.manifest_digest(data)
+    local = B.parse_manifest(data)
+    charge = {"gpu_hours": 0.0, "cpu_hours": 1/3600, "money_cny": 1.0}
+    monitor, adapter, ledger, _ = build(
+        tmp_path, local, charge_probe=lambda unit, status: dict(charge, observed_utc=iso()))
+    for expected in (2, 1):
+        assert monitor.run_once().submitted == expected
+        for key, unit in ledger.state()["units"].items():
+            if unit["state"] != "submitted":
+                continue
+            receipt = driver_receipt(local, unit["root_id"])
+            receipt["resources"]["tokens"] = 20
+            adapter.advance(unit["remote_name"], "done", 0, charge=charge, local_receipt=receipt)
+    assert monitor.run_once().verified == 3
+    assert len(ledger.summary()["batch_closes"]) == 2 and ledger.frozen() is None
+    for unit in ledger.state()["units"].values():
+        assert unit["charge"]["money_cny"] == 1
+        assert unit["charge"]["cpu_hours"] == 1/3600
+    m = monitor.manifest
+    assert m.caps["cpu_hours"] == pytest.approx(93/3600)
+    assert m.caps["max_device_hours"] == pytest.approx(15/3600)
+    assert m.caps["max_tokens"] == 153 and m.caps["money_cny"] == 9
+    for i, root in enumerate(m.roots):
+        assert root.cpu_hours == (30+i)/3600 and root.device_hours == (4+i)/3600
+        assert root.tokens == 50+i and root.money_cny == 2+i
+
+
+@pytest.mark.parametrize("cap", ["cpu_hours", "max_device_hours", "max_tokens", "money_cny"])
+def test_explicit_zero_cannot_erase_reservation(tmp_path, cap):
+    data = local_data(n=1)
+    data["roots"][0]["budgets"]["tokens"] = 10
+    data["stage_digest"] = B.manifest_digest(data)
+    with pytest.raises(interop.InteropError, match=cap):
+        project(tmp_path, data, caps={cap: 0})
+
+
+def test_local_stage_cap_is_preserved_in_hours(tmp_path):
+    data = local_data(n=2)
+    data["accounting"]["formulas"]["cpu_seconds"] = "sum(cpu_seconds)"
+    data["accounting"]["caps"]["cpu_seconds"] = 15
+    data["stage_digest"] = B.manifest_digest(data)
+    assert project(tmp_path, data)[0].caps["cpu_hours"] == 15/3600
+    with pytest.raises(interop.InteropError, match="cpu_hours"):
+        project(tmp_path, data, caps={"cpu_hours": 20/3600})
+    data["accounting"]["caps"]["cpu_seconds"] = 0
+    data["stage_digest"] = B.manifest_digest(data)
+    with pytest.raises(interop.InteropError, match="cpu_hours"):
+        project(tmp_path, data)
+
+
+def test_gpu_uses_local_device_time_and_metadata_cannot_override(tmp_path):
+    data = local_data(n=1)
+    driver = tmp_path / "driver.py"
+    driver.write_text("pass\n")
+    meta = {"script_sha256": sha256_file(driver), "gpu_uuid": "GPU-synthetic"}
+    def generate():
+        return interop.project_local_manifest(
+            data, host={"kind": "synthetic", "run_root": str(tmp_path)},
+            commands={"root-0": ["python3", str(driver)]}, roots_meta={"root-0": meta})
+    doc = generate()
+    assert doc["roots"][0]["gpu_hours"] == doc["caps"]["gpu_hours"] == 10/3600
+    for field in ("device_hours", "cpu_hours", "gpu_hours", "money_cny", "tokens"):
+        meta[field] = 100
+        with pytest.raises(interop.InteropError, match=field):
+            generate()
+        del meta[field]

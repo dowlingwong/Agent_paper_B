@@ -21,6 +21,7 @@ stage.
 from __future__ import annotations
 
 import copy
+import math
 from typing import Any, Callable, Mapping
 
 from .manifest import ManifestError, Root, StageManifest, validate
@@ -121,9 +122,9 @@ def project_local_manifest(
     """Derive a Compute manifest from an accepted Local manifest, deterministically.
 
     ``commands`` supplies the Coordinator-reviewed pinned driver command for
-    each Local root.  ``roots_meta`` supplies host resources (bytes, GPU, hours)
-    that the Local manifest intentionally does not carry.  No field is invented:
-    a missing command or resource is an error, not a default.
+    each Local root.  Host metadata supplies placement and storage. Reservation
+    columns are derived from Local budgets. A GPU placement reserves its device
+    time on the named GPU. CPU-only placement reserves no GPU hours.
     """
     if not isinstance(local, Mapping) or local.get("schema") != LOCAL_MANIFEST_SCHEMA:
         raise InteropError(f"local manifest schema must be {LOCAL_MANIFEST_SCHEMA}")
@@ -157,6 +158,20 @@ def project_local_manifest(
         meta = dict(root_meta.get(root_id) or {})
         budgets = _local_budgets(local_root)
         audit = _local_audit(local_root)
+        device = float(budgets["device_seconds"]) / 3600
+        cpu = float(budgets["cpu_seconds"]) / 3600
+        if (budgets["device_seconds"] and not device) or (budgets["cpu_seconds"] and not cpu):
+            raise InteropError(f"{root_id}: positive seconds rounded to zero hours")
+        reservations = {
+            "gpu_hours": device if meta.get("gpu_uuid") else 0.0,
+            "cpu_hours": cpu,
+            "device_hours": device,
+            "tokens": float(budgets["tokens"]),
+            "money_cny": float(budgets["reserved_charge"]),
+        }
+        for field, amount in reservations.items():
+            if field in meta and (type(meta[field]) not in (int, float) or meta[field] != amount):
+                raise InteropError(f"{root_id}: {field} conflicts with Local reservation")
         entry = {
             "root_id": root_id,
             "task": local_root.get("task"),
@@ -170,12 +185,8 @@ def project_local_manifest(
             "reserved_bytes": int(meta.get("reserved_bytes", 0)),
             "peak_bytes": int(meta.get("peak_bytes", 0)),
             "gpu_uuid": meta.get("gpu_uuid"),
-            "gpu_hours": float(meta.get("gpu_hours", 0.0)),
-            "cpu_hours": float(meta.get("cpu_hours", 0.0)),
-            "money_cny": float(meta.get("money_cny", 0.0)),
+            **reservations,
             "worker": meta.get("worker"),
-            "tokens": float(meta.get("tokens", 0.0)),
-            "device_hours": meta.get("device_hours"),
             "money_usd": float(meta.get("money_usd", 0.0)),
             "local": copy.deepcopy(dict(local_root)),
         }
@@ -192,27 +203,24 @@ def project_local_manifest(
     if len({root["root_id"] for root in roots}) != len(roots):
         raise InteropError("local manifest repeats a root_id")
 
-    if caps is None:
-        caps = {
-            "max_units": len(roots),
-            "gpu_hours": sum(float(root["gpu_hours"]) for root in roots),
-            "cpu_hours": sum(float(root["cpu_hours"]) for root in roots),
-            "money_cny": sum(
-                float(root["money_cny"]) or float(_local_budgets(root["local"]).get("reserved_charge", 0.0))
-                for root in roots
-            ),
-        }
-        tokens = sum(float(root["tokens"]) or float(_local_budgets(root["local"]).get("tokens", 0)) for root in roots)
-        device_hours = sum(
-            float(root["device_hours"])
-            if root["device_hours"] is not None
-            else float(_local_budgets(root["local"]).get("device_seconds", 0.0)) / 3600.0
-            for root in roots
-        )
-        if tokens:
-            caps["max_tokens"] = tokens
-        if device_hours:
-            caps["max_device_hours"] = device_hours
+    # Always materialize device_hours, including zero. The monitor otherwise
+    # falls back to GPU + CPU, double-counting CPU against the device budget.
+    caps = dict(caps) if caps is not None else {}
+    caps.setdefault("max_units", len(roots))
+    local_caps = local["accounting"]["caps"]
+    sources = {"cpu_hours": ("cpu_seconds",), "device_hours": ("device_seconds",),
+               "gpu_hours": ("device_seconds",), "tokens": ("tokens",),
+               "money_cny": ("reserved_charge", "actual_charge", "monetary")}
+    for field, names in sources.items():
+        key = f"max_{field}" if field in ("tokens", "device_hours") else field
+        amounts = [root[field] for root in roots]
+        total = sum(amounts)
+        ceiling = min((local_caps[n] / (3600 if n.endswith("_seconds") else 1)
+                       for n in names if n in local_caps), default=math.inf)
+        limit = caps.setdefault(key, min(total, ceiling))
+        if (type(limit) not in (float, int) or not math.isfinite(limit)
+                or not max(amounts) <= limit <= ceiling):
+            raise InteropError(f"{key} must cover the largest root and respect Local caps")
     auth = {
         "authorized": True,
         "scope": scope,
