@@ -1,0 +1,33 @@
+PART_A_START 2026-12-13T13:43:44Z
+HOST deepthought USER dwong
+MAIN 40f1ad9fd09cafe1d0770b0b5506615672780b75
+ORIGIN_MAIN 40f1ad9fd09cafe1d0770b0b5506615672780b75
+
+== realpath / sha256 ==
+OK	/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json	/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json	f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1	2684
+OK	/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test/RECEIPT.json	/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test/RECEIPT.json	5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248	7133
+OK	/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json	/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json	de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c	2720
+OK	/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test/RECEIPT.json	/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test/RECEIPT.json	ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be	7169
+OK	/ceph/dwong/paperb_t1_release_20261206/release/g5/traindev/RECEIPT.json	/ceph/dwong/paperb_t1_release_20261206/release/g5/traindev/RECEIPT.json	aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604	6532
+OK	/ceph/dwong/paperb_t1_release_20261206/release/g5/test/RECEIPT.json	/ceph/dwong/paperb_t1_release_20261206/release/g5/test/RECEIPT.json	18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465	9617
+
+== tables ==
+OK	/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table/proposals.jsonl	/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table/proposals.jsonl	b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4	7467291
+OK	/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table/build.json	/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table/build.json	c14a68aec5ce8e408923930b63ba057503f14bd82b6e1f077879c3deb03a48ee	67009
+OK	/work/dwong/s2_audit_20261122/table/proposals.jsonl	/work/dwong/s2_audit_20261122/table/proposals.jsonl	379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9	7525971
+OK	/work/dwong/s2_audit_20261122/table/build.json	/work/dwong/s2_audit_20261122/table/build.json	bbb2a95cef1edfb1e3767eb66b841c54626235b1e3b719529e4b53f37d3dda92	66752
+OK	/ceph/dwong/paperb_t1_release_20261206/table/proposals.jsonl	/ceph/dwong/paperb_t1_release_20261206/table/proposals.jsonl	e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88	3292343
+OK	/ceph/dwong/paperb_t1_release_20261206/table/build.json	/ceph/dwong/paperb_t1_release_20261206/table/build.json	9ca92436aaaebe45ae896bdd0888428c1cd29cd3d3410b775bfae291902d94f4	23194
+
+== predictions ==
+OK	/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3/predictions.json	/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3/predictions.json	ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b	2266600
+OK	/ceph/dwong/paperb_arms_frozen_20261208/artefacts/a5-predict-only/A5/predictions.json	/ceph/dwong/paperb_arms_frozen_20261208/artefacts/a5-predict-only/A5/predictions.json	662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701	2524315
+
+== planned attempt-02 checkout dir ==
+ABSENT	/work/dwong/c3_gate_read_20261212/checkout-40f1ad9f-a2	parent=/work/dwong/c3_gate_read_20261212	parent_real=/work/dwong/c3_gate_read_20261212
+
+== attempt-1 scene ==
+ATTEMPT1_MISSING
+STEP5_ABSENT
+STEP6_ABSENT
+PART_A_END 2026-12-13T13:43:44Z
