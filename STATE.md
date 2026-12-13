@@ -87,6 +87,13 @@ still running → tier-E re-check when final). Local local/20261213-03 C1 rebind
 84 focused tests; draft R1-C1-CHAIN-REBIND, rec. A) → label-free run carded to Compute (-07). Writer idle-closing (ba65a362). Migration: 78
 items; empty dir t0_loop_identity finished. Free 232 GiB (falling with worker test runs — watch).
 
+**07:38 inspection:** holder OK; panes alive. Compute -06 gate host prep DONE (deepthought checkout /work/dwong/c3_gate_read_20261212/checkout
+@ bc28e723 clean; $PY venv CPython 3.13.15 NumPy 2.4.4; 11 pins match; G.5 staged root /ceph/dwong/paperb_t1_release_20261206/release, g5/test
+absent — copy plan for 3 TASL-2 files (648 K), nothing copied; values-free receipt preflight PASS ×3). Compute -07 C1 label-free check STOP
+before run (dirty data-root, pin objects absent; nothing touched) → local/20261213-11 handoff revision. Compute -04 B1–B6 final 95722c4f (122
+tests) + Local -02 batch validator e927870f (140 tests; suite 0 new; worker review ACCEPTED) → joint tier-E re-check/review routed. Compute -05
+A3/A5 staging in progress (detached session d3c-a3a5-stage-20261213a). Migration 84 items; free 231 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -103,7 +110,7 @@ Workers move or delete nothing until "migration closed".
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
 2b. DONE `compute/20261213-03` D.3c readiness (a0618080): staged on TASL; blockers: A3/A5 root not on TASL-2; TASL-7 card held by a foreign process
-2a. `compute/20261213-06` P0 gate host prep, values-free — FIRST
+2a. DONE `compute/20261213-06` gate host prep (2a758ef3)
 2a2. `compute/20261213-07` C1 label-free 576-campaign check on Local's rebind pin (aeb5373d) — after -06
 2b2. `compute/20261213-05` stage A3/A5 on TASL-2 (hash-verified) + watch TASL-7 — NEXT
 2c. `compute/20261213-04` batch adapter B1–B6 fixes (tier-E 0ca77311: CHANGES REQUIRED; safe only as inert code)
