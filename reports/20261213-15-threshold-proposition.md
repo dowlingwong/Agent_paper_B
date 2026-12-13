@@ -51,9 +51,19 @@ for: coordinator
 
 ## 全套测试与下一步
 
-完整代码与结果已交付，**暂不合并**。两套 `r1/tests` 在隔离的 Mac CPU 检出中并行运行，基线 `99abe5f2c` 与代码及输出提交 `f2bfa9c7f`，此后仅加 README.md 和 DESIGN.md。Writer 负责在本报告补齐匹配结果。请先安排独立审查，等待确认无新增失败再判断合并条件。
+两套完整测试使用独立干净检出，命令为 Anaconda Python 3.11.5 下的 `python -m pytest -q r1/tests --continue-on-collection-errors --tb=no -p no:cacheprovider`。基线 `99abe5f2c` 与代码及输出提交 `f2bfa9c7f`，此后仅加 README.md 和 DESIGN.md。两边均退出 1，4,495 通过、139 失败、200 跳过、188 错误、2 警告。327 个失败与错误编号完全相同。首轮独立克隆未自动找到相邻 harness，80 个文件收集失败。保留首轮日志及全部失败。
 
-- 队列 `1261ccbba517889944c3f9be4545e821a2c5b898`。[Compute 280](https://github.com/dowlingwong/Agent_paper_B/blob/9e6511ab670c2cd4abd0ee7e216a0deb7fc728f3/reports/20261213-280-round-close.md) 确认 390 项意图全部终结，无 Paper B 远端在跑作业。Writer 未提交服务器任务。
-- `gate-20261213-step5` 操作性 STOP 保留现场。等待作者确认裁定末句、Local -13 修复通过协调者 tier-E 复核、发布及新执行卡。一次读取规则继续生效。没有统计结论。
-- `c1-chain-rebind-attempt-02-20261213` 收据 `c980cde06`，复审 `20694d3e` 第 6 节修订行等作者签署。正式执行还需公布签署行、绑定 attempt-02 并先做无值演练。Local -12 批处理集成由 Local 和协调者跟进。
-- D.3c 等作者签字及启动检查。预算、Paper C Q2 开发导出和信息消融待作者决定。协调者负责审查、迁移和 main 发布。
+补测用 `AR_HARNESS_ROOT` 指向 `harness9b`（`9bb416805175149eb87b71f28d77530572aa4bce`），Local 记录的 gate-prep-venv，在独立检出对比基线与最终提交 `18891b41b`。完整收集各 6,181 项，编号一致，另有 3 个文件因 NumPy 兼容性或缺少 torch 无法加载。按首轮所有失败与错误所在文件补测，其中两个 release 文件只补测对应的失败编号。不同轮次有重叠，不能相加。
+
+- 另用本机 hupdate 环境检查两个需要 torch 的文件及规则测试，基线和最终版各 193 通过。NumPy 兼容问题涉及的 test_c3_theory_diagnostics.py 在 Anaconda 环境下基线与代码版各 28 通过。均为本机 CPU 测试。
+- 首轮基线、代码日志 SHA-256 分别为 `ab300e49b1b720d0c0d8342f653d20ed5d287f8805e5645e91061d6a6fde0398`、`4fbd21be721c7b469970b107e6aa701dee7b07467a9aeff8b5bd246298ceb020`。按 FAILED/ERROR 和测试编号排序后共同摘要为 `fbead28c87eb80d6940ddf7bef5db9567c5a9ed3c73ab7d0bfea24924790ea8e`。
+- 补测清单 SHA-256 为 `eaa17247e1fffa87b16d8497cd2babdf3c4f88aebdc5ac05c04ac16cd0588d33`。两边完整收集编号 SHA-256 均为 `2ecd454c2608f64b1d273f4a4d8eb23e143f747c1038ef811bffdcbf986670bc`。
+
+- 补测两边均退出 1，2,250 通过、87 失败、61 跳过、27 错误、2 警告。114 个失败与错误编号完全相同，摘要 `e278e1c11f559c30161e33326485f1000e1ce231b900a53c2af842ccff646d80`。基线和最终版日志 SHA-256 分别为 `3e7d99dd68d1a9afacb1806ad22980edb297448a87f8bf5129e92e6730c40478`、`0e6e1df6bba1fead1f88de234fb598b66663d4d6f1e394d84b118def10790ffe`。两轮均无新增及消失的失败和错误。测试完成，请协调者送审。
+
+## 下一轮
+
+- 队列 `8cc44a1281f8306579cc4db7b58653ce56f49e23`。[Compute 280](https://github.com/dowlingwong/Agent_paper_B/blob/9e6511ab670c2cd4abd0ee7e216a0deb7fc728f3/reports/20261213-280-round-close.md) 当时确认 390 项意图全部终结，无 Paper B 远端在跑作业。Writer 未提交服务器任务。
+- `gate-20261213-step5` 操作性 STOP 保留现场。作者已确认第 2 次尝试条件（main `58d7ad3a5`）。等待 Local -13 修复通过协调者 tier-E 复核及新执行卡。一次读取规则继续生效，再遇拒绝即停。当前没有统计结论。
+- 作者已签署 R1-C1-CHAIN-REBIND（main `473b203c6`）。`compute/20261213-09` 先在 `63824c96` 用 `c1-chain-rebind-attempt-02-20261213` 收据 `c980cde06` 做无值演练。正式执行还需协调者另行放行。Local -12 批处理集成由 Local 和协调者跟进。
+- main 9ba9d52de 已签 D.3c 工程烟测，等待 5060e41b 启动审查、夹具和启动附录。预算仅批成本估算。Q2 开发导出和信息消融清点已批，分派给 Compute -11、-12。Writer 继续 -16、-17。协调者负责审查、迁移和 main 发布。
