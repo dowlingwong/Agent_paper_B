@@ -1,0 +1,62 @@
+{
+  "chain_checkout": "3c5d359779cd903bf1a280ca828fec8743137e49",
+  "current_main": "9e44891ca0d98675095dc4ad465e47160c8616fe",
+  "card_main": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+  "dependencies": {
+    "c1_rates": {
+      "chain": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3",
+      "main": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3",
+      "effect": "unchanged signed C1 unit"
+    },
+    "audit": {
+      "chain": "31feb07a8fdc737ddf1bda354647744450c5c6844594749f510352fca9ee73ac",
+      "main": "efab80b206ad34329d6160f07d2a51df7beb880686e2794cbee2a3d53209e286",
+      "effect": "worker-runtime probe retry only; c1_rates chain-check calls audit._verify_replay, not worker_runtime"
+    },
+    "dataset": {
+      "chain": "30a195e2951ee6b842d54268eec097df625ce00df916e5a3cac162856a0eaff1",
+      "main": "60e8ac92ddde960bf4ceaf84fae8eaa664e44873c46a2aa604de6fba138dd3e3",
+      "effect": "P.4 optional published-plan additions and G.5 row decoding; sweep-1/sweep-2 C1 rows are unchanged, but A§7.4(4) requires the signed builder bytes, so the side branch restores the chain dataset.py"
+    },
+    "features": {
+      "chain": "61309a3b834e8a0902dfcbda904b43cea4ba40790bd0b4dfca69d4e96dc9be33",
+      "main": "61309a3b834e8a0902dfcbda904b43cea4ba40790bd0b4dfca69d4e96dc9be33",
+      "effect": "unchanged signed builder bytes"
+    },
+    "release": {
+      "chain": "5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993",
+      "main": "df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc",
+      "effect": "current T0-v1/T1-v2 row grammar and release safeguards; the old chain parser does not match the signed rows, so the side branch keeps current release.py"
+    },
+    "sweep1_compat": {
+      "chain": "5c122fdf4199d8d34d8bd77b2451ae6565bfc969cd8eecfc43c5cb7752ed1284",
+      "main": "5c122fdf4199d8d34d8bd77b2451ae6565bfc969cd8eecfc43c5cb7752ed1284",
+      "effect": "unchanged"
+    },
+    "sweep2_batch": {
+      "chain": "8a7e47a843ff2e55525a21c4aca13c28f726d0cd3f99a33f69ac3056b06a8eca",
+      "main": "8a7e47a843ff2e55525a21c4aca13c28f726d0cd3f99a33f69ac3056b06a8eca",
+      "effect": "unchanged"
+    },
+    "gate": {
+      "chain": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+      "main": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+      "effect": "unchanged"
+    },
+    "arms": {
+      "chain": "4af42c4330e6c9d2ae727c40afa75e13b94786bfa16811b5a8d2344c3b3c8254",
+      "main": "4af42c4330e6c9d2ae727c40afa75e13b94786bfa16811b5a8d2344c3b3c8254",
+      "effect": "unchanged"
+    },
+    "p3_split": {
+      "chain": "fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207",
+      "main": "fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207",
+      "effect": "unchanged"
+    }
+  },
+  "restored_runner": {
+    "path": "r1/scripts/c1_chain_check_run.py",
+    "sha256": "5351b9413c960baa95a5014c7403912c463ad5c3a3d3bdf49fcdb9bb3e43d33d",
+    "reason": "the accepted chain runner is absent from current main but required for the A§7.1 table/receipt precheck"
+  }
+}
