@@ -56,6 +56,32 @@ def test_review_b1_stage_local_script_is_accepted(tmp_path: Path):
     assert validate(doc).roots[0].command[0] == "python3"
 
 
+# ------------------------------------------------------- round 4 (F1/F5 fixes)
+def test_review_d_f1_relative_symlink_script_is_refused(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    foreign = tmp_path / "foreign.py"
+    foreign.write_text("print('foreign')\n")
+    (run_root / "evil.py").symlink_to(foreign)
+    doc = manifest_doc(run_root, ["r1"])
+    doc["roots"][0]["command"] = ["python3", "evil.py"]
+    with pytest.raises(ManifestError):
+        validate(doc)
+
+
+def test_review_d_f1_foreign_executable_named_python3_is_refused(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('ok')\n")
+    foreign_bin = tmp_path / "python3"
+    foreign_bin.write_text("#!/bin/sh\nexit 0\n")
+    foreign_bin.chmod(0o755)
+    doc = manifest_doc(run_root, ["r1"])
+    doc["roots"][0]["command"] = [str(foreign_bin), "unit.py"]
+    with pytest.raises(ManifestError):
+        validate(doc)
+
+
 # --------------------------------------------------------------------------- B2
 def test_review_b2_disk_admission_counts_in_flight_reservations(tmp_path: Path):
     run_root = tmp_path / "run"
@@ -368,3 +394,22 @@ def test_review_c_f5_gpu_memory_without_a_listed_app_is_foreign_held():
     with pytest.raises(gpu_mod.ProbeError):
         gpu_mod.assert_free(snap(500), "GPU-test")
     gpu_mod.assert_free(snap(20), "GPU-test")
+
+
+def test_review_d_f5_listed_foreign_app_at_low_memory_is_refused():
+    snap = gpu_mod.GpuSnapshot(
+        utc="2026-12-13T00:00:00Z",
+        gpus=(
+            {
+                "index": 0,
+                "uuid": "GPU-test",
+                "name": "NVIDIA",
+                "memory_total_mib": 24564,
+                "memory_used_mib": 20,
+                "utilization_pct": 0,
+            },
+        ),
+        apps=({"gpu_uuid": "GPU-test", "pid": 123, "used_memory_mib": 20},),
+    )
+    with pytest.raises(gpu_mod.ProbeError):
+        gpu_mod.assert_free(snap, "GPU-test")

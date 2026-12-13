@@ -20,4 +20,4 @@ applied to both sides. No other selection, deselect or marker was used.
 suite-base.txt is the live capture of the base run, written while the process ran; its final
 summary is `155 failed, 5564 passed, 183 skipped, 2 warnings, 25 errors in 1990.80s (0:33:10)`.
 
-suite-tip.txt is the capture of the tip run on f34c392ab.
+suite-tip.txt is the capture of the part-A tip run on 23075b56f (all files except test_c3_a4_freeze.py).

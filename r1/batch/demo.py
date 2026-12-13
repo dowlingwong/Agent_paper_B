@@ -47,7 +47,7 @@ def build_manifest(root: Path, units: int, concurrency: int, sleep_s: float) -> 
         roots.append(
             {
                 "root_id": f"demo-{i + 1}",
-                "command": [sys.executable, str(script)],
+                "command": [os.path.basename(sys.executable), str(script)],
                 "reserved_bytes": 0,
                 "peak_bytes": 0,
                 "cpu_hours": 0.01,

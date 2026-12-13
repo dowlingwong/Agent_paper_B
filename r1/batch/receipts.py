@@ -92,6 +92,19 @@ def disk_admission(free_bytes: int, reserved_bytes: int, peak_bytes: int, *, mar
 def cap_admission(*, counters_units: int, max_units: int, unit_gpu_hours: float, used_gpu_hours: float, cap_gpu_hours: float,
                   unit_cpu_hours: float, used_cpu_hours: float, cap_cpu_hours: float,
                   unit_money: float, used_money: float, cap_money: float) -> Verdict:
+    for name, value in (
+        ("unit_gpu_hours", unit_gpu_hours),
+        ("used_gpu_hours", used_gpu_hours),
+        ("cap_gpu_hours", cap_gpu_hours),
+        ("unit_cpu_hours", unit_cpu_hours),
+        ("used_cpu_hours", used_cpu_hours),
+        ("cap_cpu_hours", cap_cpu_hours),
+        ("unit_money", unit_money),
+        ("used_money", used_money),
+        ("cap_money", cap_money),
+    ):
+        if float(value) < 0:
+            return Verdict(False, (f"cap admission refused: {name} is negative ({value})",))
     problems: list[str] = []
     if counters_units + 1 > max_units:
         problems.append(f"unit cap reached ({counters_units}/{max_units})")

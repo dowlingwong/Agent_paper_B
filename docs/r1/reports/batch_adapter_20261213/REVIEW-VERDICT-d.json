@@ -1,0 +1,21 @@
+{
+  "verdict": "CHANGES REQUIRED",
+  "blocking": [
+    "F1 NOT CLOSED: manifest.validate accepts a relative script argument that is a symlink to a foreign script, and the real monitor/SubprocessAdapter executes it (probe_f1_exec.py: ACCEPTED ('python3','evil.py'); SENTINEL EXISTS: True 'foreign script executed through a relative symlink'). manifest.py:181-185 only resolves absolute paths; README.md:58 and SCHEMA.md:61-66 claim symlinks are resolved under run_root/code_root. Separately, the executable allowlist checks only Path(command[0]).name, so an absolute foreign binary named python3 is accepted and executed (probe: ACCEPTED foreign executable basename python3; sentinel True; status done 0).",
+    "F5 residual / false README claim: gpu.assert_free returns at used<=64 before inspecting snap.apps (gpu.py:88), so a card with a listed foreign compute app at used=20 is admitted by default_probe and the monitor starts a unit (probe_f5.py: used=20 foreign app -> True; monitor starts=1), while README.md:249 says a card with a listed foreign compute app is refused. The primary F5 case (used>64 MiB with no listed app) is fixed.",
+    "F6/F8 false or stale evidence/documentation remains: evidence/suite-env.txt:23 says suite-tip.txt is the f34c392ab run, but suite-tip.txt is the 23075b56f part-A run (5605 = 5564-32+73; at f34c392ab the batch set was 60 -> 5592); README.md:320-321 links REVIEW-20261213-c-FINAL.md, which is not tracked in the branch (only a and b reviews are); README.md:210-211's '20-minute invocation limit' split rationale is contradicted by the recorded part-A 28:20 and base 33:10 runs.",
+    "Minor stale README claims in the same F6/F8 area: README.md:10-24 omits test_batch_review_fixes.py and test_batch_demo.py from the file table, and README.md:225 says the final commit adds 13 regression tests while d289cb405 adds 12 (74 at 7f3dd91a -> 86 at tip)."
+  ],
+  "conditions": [
+    "Fix F1 by resolving relative script arguments against the wrapper cwd/run_root with symlink resolution and checking the target, and by confining/validating command[0] (bare trusted name or under the stage roots), not just its basename.",
+    "Relax the over-refusal in manifest._check_command: identify the script as the interpreter's script argument and allow later path-valued data/output arguments; the current rule refuses 'python3 scripts/unit.py --out outputs/result.json' and absolute output paths under run_root.",
+    "Record adapter 'unknown' as an ambiguous ledger state (or correct README.md:62-65 to 'adapter status unknown'); the unit currently stays state=running while frozen.",
+    "Update suite-env.txt:23 to 23075b56f (or the actual capture commit), add REVIEW-20261213-c-FINAL.md to the report directory or remove the 'preserved as' link, and correct/remove the 20-minute split rationale and the 'final commit adds 13'/'four test files' statements.",
+    "Tighten README.md:249 to say a listed foreign compute app is refused above 64 MiB, or move the apps check before the used<=64 early return in gpu.assert_free.",
+    "Add regression tests for: relative symlink escape, foreign executable named python3, the real monitor freeze/no-retry path for the Popen->child_pid window, and a listed foreign GPU app at used<=64.",
+    "Document infra_streak in SCHEMA.md's event-kind list; consider rejecting negative values in receipts.cap_admission and non-int/float reserved_bytes/peak_bytes.",
+    "Record the 4.2 GPU probe as pre-F5 evidence or re-run it on a card the current assert_free admits; the evidence card had 394 MiB used/no app and is now refused."
+  ],
+  "tip": "d289cb405fa8723bc6bd06cedc9381f19382b5d1",
+  "reviewed_utc": "2026-12-13T03:21:00Z"
+}

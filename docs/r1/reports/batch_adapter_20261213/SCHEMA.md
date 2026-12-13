@@ -105,7 +105,7 @@ idempotency key the adapter queries first.
 Event kinds: `writer_acquired`, `writer_takeover`, `stage_init`,
 `stage_body_bind`, `reserve`, `submitted`, `poll`, `unknown`, `proved_absent`,
 `terminal`, `receipt`, `charge`, `retry`, `duplicate_attempt`, `orphan`,
-`blocked_disk`, `blocked_cap`,
+`blocked_disk`, `blocked_cap`, `infra_streak`,
 `freeze`, `unfreeze`. `reserve` carries the worst-case `reserved_charge`;
 `terminal` records an infrastructure reason and appends the root to the durable
 `infra_roots` streak. A reader replays the log when the snapshot is missing or

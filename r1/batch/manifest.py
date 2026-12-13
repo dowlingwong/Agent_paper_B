@@ -161,6 +161,23 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
             f"{where}: executable {exe!r} is not on the stage allowlist; only "
             f"{', '.join(sorted(ALLOWED_EXECUTABLES))} may run a stage-local script"
         )
+    if "/" in command[0]:
+        # A bare name resolves on PATH; any path-valued executable must stay
+        # under a stage root.  Checking only the basename would accept a foreign
+        # binary that merely calls itself ``python3``.
+        if ".." in Path(command[0]).parts:
+            raise ManifestError(f"{where}: command executable path escapes its root: {command[0]!r}")
+        if os.path.isabs(command[0]):
+            ok = bool(allowed_roots) and any(_is_under(command[0], root) for root in allowed_roots)
+        else:
+            ok = bool(allowed_roots) and any(
+                _is_under(os.path.join(root, command[0]), root) for root in allowed_roots
+            )
+        if not ok:
+            raise ManifestError(
+                f"{where}: command executable {command[0]!r} is outside the stage run/code roots; "
+                "batch execution may only run a stage-local executable"
+            )
     shell = exe in SHELL_EXECUTABLES
     interpreter = exe in INLINE_EXECUTABLES or exe.startswith("python")
     script_args: list[str] = []
@@ -180,7 +197,17 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
                 raise ManifestError(f"{where}: command path escapes its root: {arg!r}")
             if not os.path.isabs(arg):
                 # The wrapper runs with cwd=run_dir, so a relative script is
-                # stage-local; an absolute script must resolve under a stage root.
+                # stage-local; resolve it under the candidate roots so a
+                # symlink cannot escape them.
+                if ".." in Path(arg).parts:
+                    raise ManifestError(f"{where}: command path escapes its root: {arg!r}")
+                if not allowed_roots or not any(
+                    _is_under(os.path.join(root, arg), root) for root in allowed_roots
+                ):
+                    raise ManifestError(
+                        f"{where}: command script {arg!r} resolves outside the stage run/code roots; "
+                        "batch execution may only run stage-local scripts"
+                    )
                 script_args.append(arg)
                 continue
             if not allowed_roots or not any(_is_under(arg, root) for root in allowed_roots):

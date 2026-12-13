@@ -23,6 +23,8 @@ card is the C1 rebind — see §8).
 | `r1/tests/test_batch_monitor.py` | serial, two-lane, lost ack, absence, retry streak, orphan (running and completed), charge, disk, interruption in a new process, A/A |
 | `r1/tests/test_batch_isolation.py` | two local lanes, sentinel, token-scoped cancellation, A/A pins, tmux idempotency |
 | `r1/tests/test_batch_admission.py` | manifest/exclusion (including normalised probes), admission, receipt, retry, GPU parse |
+| `r1/tests/test_batch_review_fixes.py` | round-2 and round-3/4 regression cases for every reviewed finding |
+| `r1/tests/test_batch_demo.py` | end-to-end demo manifest validates and runs at the tip |
 
 The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`](SCHEMA.md).
 
@@ -54,8 +56,10 @@ The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`]
 - **No scheduler path to evidence.** The exclusion scan normalises case and punctuation across the
   command, `root_id`, `task`, `arm`, `gpu_uuid`, `host.run_root` and `host.alias`, so `r1.c3` and
   `r1/c3` are refused before any ledger event is written. The executable is allowlisted to
-  `python*`/`bash`/`sh`/`dash`/`zsh`; exactly one non-flag argument must be a stage-local script that
-  resolves (symlinks included) under `host.run_root`/`host.code_root`. Inline-code flags (`-c`,
+  `python*`/`bash`/`sh`/`dash`/`zsh`; exactly one stage-local script argument must resolve
+  (including relative symlinks) under `host.run_root`/`host.code_root`, and a path-valued
+  executable must be stage-local too (a foreign binary that merely calls itself `python3` is
+  refused). Inline-code flags (`-c`,
   `-lc`, `-m`, `-e`, ...) and shell substitution are refused, and indirect executors (`awk`, `ssh`,
   `env`, `xargs`, `perl`, ...) are refused by the allowlist, so `chr()`, base64 and
   `python3 /tmp/x.py` indirection never reaches the scheduler.
@@ -63,9 +67,10 @@ The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`]
   status write and re-checks the flag after `Popen`; the local adapter signals the wrapper's process
   group, so the child cannot inherit a blocked mask and outlive the cancel. If a wrapper is killed
   outright, its dead pid is reported. If the wrapper's child is still alive, or the wrapper died
-  before `child_pid` was written (the child may be alive), the unit is `unknown` and the monitor
-  freezes on the ambiguous state (never a retryable failure); only a recorded child that is gone is
-  a terminal infrastructure failure.
+  before `child_pid` was written (the child may be alive), the adapter reports `unknown` and the
+  monitor freezes on the ambiguous state (never a retryable failure); the unit's ledger state stays
+  `running` until the freeze, and only a recorded child that is gone is a terminal infrastructure
+  failure.
 - **Disk admission reserves in-flight writes.** Admission checks
   `free >= in_flight_reserved_bytes + reserved_bytes + peak_bytes + 5 GiB`, summing every other
   reserved/submitted/running/unknown/retry-pending unit, not only the candidate. All three terms must
@@ -125,7 +130,7 @@ PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cacheprovider \
 | Round-2 m1: orphan event and counter | `...::test_review_m1_orphan_is_recorded_and_counted` | PASS |
 | Demo builds a stage-local manifest that validates and runs at the tip | `test_batch_demo.py::test_demo_builds_a_stage_local_manifest_that_runs_two_units` | PASS |
 
-**86 new tests pass** (`86 passed`), and the cancellation and full 86-test file set were repeated
+**89 new tests pass** (`89 passed`), and the cancellation and full 89-test file set were repeated
 without a failure. The development and matched runs use the harness interpreter (Python 3.11.5,
 pytest 7.4.0). The matched base-versus-tip result is in §5.
 
@@ -207,9 +212,9 @@ AR_HARNESS_ROOT=<harness> PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cachepro
   --ignore=r1/tests/test_trackp_p4_runner.py --ignore=r1/tests/test_trackp_sft_select_stop.py
 ```
 
-The tip capture is split into two raw files because a single process exceeds the compute worker's
-20-minute invocation limit: part A is every file except `test_c3_a4_freeze.py`; part B is that file
-alone. Nothing is dropped from the selection.
+The tip capture is split into two raw files so the slow `test_c3_a4_freeze.py` file can be verified
+on its own; the split is a capture choice, not a reduced selection: part A is every file except
+that one, part B is that file alone, and the union is the whole suite.
 
 | Side | Result | Log |
 |---|---|---|
@@ -222,8 +227,8 @@ Failure-ID comparison: base 155 failed + 25 errors = 180 IDs; tip part A has the
 **0 new and 0 missing**. Part B adds no failure. `evidence/suite-compare.txt` is the side-by-side
 output of `evidence/compare_suite.py`.
 
-The +73 passed at `23075b56f` is the 73 new batch tests (base has none). The final commit adds 13
-more regression tests, so the six-file batch set is 86 tests (all passing); `r1/batch` is imported
+The +73 passed at `23075b56f` is the 73 new batch tests (base has none). The final commit adds 15
+more regression tests, so the six-file batch set is 89 tests (all passing); `r1/batch` is imported
 only by `r1/tests/test_batch_*`, so no other test's outcome can change with those commits. The
 full-suite failure set is therefore unchanged on the final tip.
 
@@ -245,11 +250,18 @@ full-suite failure set is therefore unchanged on the final tip.
   the monitor refuses an unauthorised manifest, but no manifest here authorises a study.
 - **Local schema handshake open.** `SCHEMA.md` is the proposed interchange; the card asked to agree
   it through reports. Local's confirmation or amendment is the remaining pair dependency.
-- **GPU admission is pre-spawn only.** The monitor refuses a missing `gpu_uuid`, a card with a
-  listed foreign compute app, and a card whose used memory is above 64 MiB with **no** listed
-  compute app (a display/container/stale context is treated as foreign-held). It still cannot
+- **GPU admission is pre-spawn only.** The monitor refuses a missing `gpu_uuid`, a card with any
+  listed compute app that is not ours (even at low used memory), and a card whose used memory is
+  above 64 MiB with **no** listed compute app (a display/container/stale context is treated as
+  foreign-held). It still cannot
   attribute a child allocation to a card, so the post-spawn occupancy check (`assert_visible`)
   remains a service-level smoke and is not claimed here.
+- **The command validator is strict by design.** It accepts one stage-local script and refuses
+  additional path-valued data/output arguments; a stage needing them must extend the reviewed
+  validator. This is a current limit, not a general-purpose job launcher.
+- **The 4.2 GPU probe is pre-F5 evidence.** Its card showed 394 MiB used and no listed app, which the
+  tightened `assert_free` now refuses. The probe is retained as a historical non-evidence receipt; no
+  re-run was authorised.
 - **No live request-ID/port/cache/service-context isolation.** The two-lane tests cover distinct
   tokens, keys, run dirs, artifacts and a sentinel; a live service pair with distinct ports and
   caches was not run.
@@ -288,7 +300,7 @@ REQUIRED** with six blocking, two high and two minor findings. This delivery clo
 | 7 completed orphans invisible | `scan_orphans` flags unaccounted `done`/`failed` directories; next-attempt names are not masked; tests added |
 | 8 freeze stopped read-only reconciliation | reconcile loop continues after a freeze; sibling collected and verified; test added |
 | 9 stale-fence check-then-act | `writer.guard` `flock` around acquire/heartbeat/append/release; acquisition-race test added |
-| 10 test/evidence gaps | 86 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
+| 10 test/evidence gaps | 89 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
 
 ## 7b. Round-2 independent review and closure
 
@@ -328,7 +340,25 @@ A third fresh review (`reviewer-batch-c`, preserved as
 | F3 negative reservations defeated the disk margin | `manifest.validate` refuses negative `reserved_bytes`/`peak_bytes` (and negative charge fields/caps); `receipts.disk_admission` refuses a negative reservation itself. Tests. |
 | F4 lost-ack roots never entered the durable streak; absence checks persisted | the absent path writes `infrastructure_lost_ack` into the terminal evidence and an `infra_streak` event; a new attempt clears `absence_checks`. Two distinct lost-ack roots now stop the second retry. Tests. |
 | F5 GPU memory without a listed app was admitted | `gpu.assert_free` refuses a card with more than 64 MiB used and no listed compute app. Test. |
-| F6 false/stale README and evidence claims | `demo-b` provenance corrected (eight `r1/batch` modules changed after `f78af7237`; its `python -c` manifest does not load under the tip validator), its `ledger.jsonl`/`ticks.jsonl` are force-added, the empty driver log is explained, the six-file test command and 86-test count are current, and §5 carries the completed tip captures. |
+| F6 false/stale README and evidence claims | `demo-b` provenance corrected (eight `r1/batch` modules changed after `f78af7237`; its `python -c` manifest does not load under the tip validator), its `ledger.jsonl`/`ticks.jsonl` are force-added, the empty driver log is explained, the six-file test command and 89-test count are current, and §5 carries the completed tip captures. |
+
+## 7d. Round-4 independent review and closure
+
+A fourth fresh review (`reviewer-batch-d`, preserved as
+[`REVIEW-20261213-d-FINAL.md`](REVIEW-20261213-d-FINAL.md) and its
+[`REVIEW-VERDICT-d.json`](REVIEW-VERDICT-d.json)) reviewed `d289cb405` and returned
+**CHANGES REQUIRED**. This revision closes the blocking findings:
+
+| Finding | Closure |
+|---|---|
+| F1 relative symlink and foreign executable named `python3` | a relative script argument is now resolved against the stage roots with symlink resolution, so `evil.py -> /tmp/foreign.py` is refused; a path-valued command executable must also be under a stage root, so a foreign binary merely named `python3` is refused. Two regression tests. |
+| F5 listed foreign app at low used memory was admitted | `gpu.assert_free` now checks `snap.apps` before the `used <= 64 MiB` early return, so any listed foreign compute app is refused even on a nearly idle card; the README claim and a regression test match the code. |
+| F6/F8 stale evidence and documentation | `suite-env.txt` names the real `23075b56f` part-A capture; the round-3 and round-4 reviews are tracked in the report directory; the split is stated as a capture choice (not a 20-minute limit); the file table names all six test files; the final-tip batch count is 89 (74 + 12 + 3); and the "13 more" count is corrected. |
+
+Conditions taken: the adapter `unknown` wording now says the ledger unit stays `running` until the
+freeze; `infra_streak` is in the SCHEMA event list; `cap_admission` refuses negative inputs; the
+4.2 GPU probe is marked pre-F5 evidence (the card it used would now be refused); and the strict
+one-script command rule is documented as a current limit rather than a general-purpose launcher.
 
 ## 8. Card discrepancies and open items
 
