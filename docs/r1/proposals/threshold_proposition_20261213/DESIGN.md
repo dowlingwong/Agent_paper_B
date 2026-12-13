@@ -1,12 +1,17 @@
 # Does a large predicted loss identify decisions worth changing?
 
-**Writer/20261213-15 · §4C.3–4 · proposal for review only · no real-data run**
+**Writer/20261213-29 · revision 2 of -15 · §4C.3–4 · design only**
 
-The [calculation](README.md) says how much a constant cutoff could lose under a known
-model. A large upper bound can accompany a tiny loss. A fitted rule can also make a
-bad change. Predict **before execution** that switching to the fitted threshold buys
-more audited gain on high-score edits than on low-score edits. Then let both rules
-see exactly the same observation and charge both for the same single run.
+Can a prediction made before training identify edits where changing the keep decision
+will help? Both rules pay for one run and see the same result. Both use the same noise
+scale for the edit kind. Only the full forecast varies with the particular proposal.
+We predict that its audited advantage over a task prior will be larger where the fitted
+model predicts a larger gain. The [known-parameter calculation](README.md) shows why
+the upper bound alone can mislead. A fitted rule can even lose on average.
+
+This revision addresses [review §5](https://github.com/dowlingwong/Agent_paper_B/blob/8cf2201389c5ed03c48e2730b925d859cf9ab2e2/docs/r1/reviews/THRESHOLD_PROPOSITION_REVIEW_20261213.md).
+Only a separately authorized prospective sample could support the prediction.
+No inventory, fitting, scoring or collection is authorized here.
 
 ## Available evidence and missing inputs
 
@@ -29,8 +34,19 @@ switch count below. There is no estimate yet of the high-minus-low effect.
   mode, proposal ID, chronological index, incumbent and candidate hashes. Confirm the
   actual observation was the candidate minus incumbent on the search scale. Verify that
   its two endpoints match the independent paired audit and that none of the five label
-  seeds 7001–7005 informed the observation or the proposed action. No gate, C1, test,
-  evaluation block, sealed forecast or new label is eligible.
+  seeds 7001–7005 informed the observation, its endpoints or the search decision.
+  **Stop** on any overlap or failure to prove separation. For prospective roots require
+  a fresh audit seed registry disjoint from search and fitting. No gate, C1, test,
+  evaluation block, sealed forecast or new label is eligible for development.
+- Pin the [G2 constants](../../reports/d3_g2_20261127/d3_constants.json) SHA-256
+  `4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93`
+  and their source `results/r1/noise/D28_REPAIR_20261027/summary.json` SHA-256
+  `3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310`
+  in the manifest. The [27 October binding](../../reports/DT_D28_NOISE_BINDING_20261027.md)
+  traces the eight entries to earlier D21 noise-floor runs (four unchanged, three
+  repaired, one climate). These measurements predate Sweep 2 development labels.
+  Verify both digests and noise provenance before use. Reject any substitution from
+  development labels. Read only the noise fields for this comparison.
 - Target the **logged, executed, audited material edits** on this roster. Require a valid
   incumbent comparison and a single original observation, before any repeat. Exclude
   the first unconditional keep, invalid proposals, detectable no-ops, duplicates under
@@ -38,8 +54,19 @@ switch count below. There is no estimate yet of the high-minus-low effect.
   an audit by design. Keep all eligible ties and harmful changes. Tabulate the waterfall
   in this order by task, mode and root, including empty roots. Count charged failures
   separately. A broken join, missing expected audit, nonfinite value, uncertain chronology,
-  cross-split match or unavailable feature stops scoring for review. Never replace or
-  zero-fill it. This target does not cover unmeasured alternatives or later states.
+  root shared by fitting and scoring, or unavailable feature stops scoring for review.
+  Never replace or zero-fill it. This target does not cover unmeasured alternatives
+  or later states.
+- **Exclude repeated configurations before scoring.** For each fold compare the held-out
+  edit against the fitting rows by task, incumbent hash and canonical candidate hash.
+  Check the edit identity as well, so alternate encodings cannot evade a match. Exclude
+  any matching triple across roots or modes. Compare development edits with the complete training
+  fit. Keep the prior use of development for recipe selection explicit below.
+  Compare fresh edits against both the complete fit and any rows used for selection
+  or calibration.
+  Reject an unverifiable key. Before joining outcomes, publish match fractions (numerators
+  and eligible denominators) by task, fold, kind and mode, plus starts and edits left.
+  Keep within-scoring repeats across roots visible. Never count them as extra starts.
 - **Unknown before inventory** are the eligible counts, pre-action feature fidelity,
   audit independence, duplicate status across modes, kind-specific noise support,
   attainable strata and root variance. The same seeds recur across sweeps. Do not
@@ -58,25 +85,41 @@ switch count below. There is no estimate yet of the high-minus-low effect.
    weights, software, pre-action counts and model hashes. Do not reuse a checkpoint
    chosen on the scoring roots. This tests a proposed A3-style rule, with no inference
    about deployed A5.
-2. **Constant.** Fit [RulesPrior](../../../../r1/c3/arms.py#L102-L130) on the same
-   training rows. For each task use its moments and one fixed noise SD, sigma_node,
-   to obtain c = −μ₂ sigma_node² / τ₂². This is a deliberately static reference.
-   Separately evaluate the training-only A2-style cutoff using sigma_cmp by edit kind
-   on the same observations. In both comparisons use sigma_cmp for the full rule.
-   Neither refit is the registered A2 vector fitted on development. Do not use any
-   dev-fitted policy to assert held-out performance on its own tuning roots.
-   Report operational LADDER separately with its first keep, fitted signed margin,
-   observation and tuning provenance. Any distinct observation, repeated measurement
-   or different state makes it a policy comparison outside this paired test.
-3. **Proxy and timing.** Use the [bin moments](../../../../r1/c3/labels.py#L189-L203),
-   τ floor 0.15 sigma_node and released task scales from G2. Verify the noise source
-   predates the scoring targets. With the full fit, set t = −μ sigma_cmp² / τ²,
-   s² = τ² + sigma_cmp² and
-   P = (1−p) τ² (t−c)² / (2 sqrt(2π) s³ sigma_node).
-   Save P, parameters, feature and model digests, cutoff pair, root, kind and stratum
-   before exposing H to the scoring routine. Keep on strict H > cutoff, discard ties.
-   Freeze both actions and H digest before joining the audit. No screening, pricing
-   choice, verification, later ledger or audit enters P. The run cost cancels.
+2. **Task prior matched on noise.** Fit [RulesPrior](../../../../r1/c3/arms.py#L102-L130)
+   on the same training rows. Write $d=\sigma_{\rm node}$ and
+   $\sigma=\sigma_{\rm cmp}(X)$ for edit kind $X$ known before execution.
+   Use the task prior's moments and set $c(X)=-\mu_2\sigma^2/\tau_2^2$.
+   Use the same $\sigma$ for the full forecast. This holds the treatment of noise
+   fixed when changing the forecast. Five tasks have different local and structural
+   scales. For a secondary, deliberately fixed task cutoff use $c_0=-\mu_2 d^2/\tau_2^2$.
+   Keep the full rule unchanged. These training-only refits differ from the
+   development-fitted A2 policy, which can also verify in live search. Report
+   operational LADDER separately with its first keep, fitted signed margin,
+   observation and tuning provenance. A different observation, repetition or state
+   puts that comparison outside the paired test.
+3. **Primary prediction before the observation.** Use the [bin moments](../../../../r1/c3/labels.py#L189-L203)
+   with the $0.15d$ floor for both prior and full standard deviations. For fitted
+   full moments $\hat\mu,\hat\tau$ and inert mass $\hat\pi$, write
+   $\hat t=-\hat\mu\sigma^2/\hat\tau^2$, $s^2=\hat\tau^2+\sigma^2$ and $c=c(X)$.
+   Rank by the fitted exact Gaussian gap in task noise units, using
+   [gap_exact](../../../../r1/c3/rules.py#L65-L78). Keep the quadratic bound $P$
+   as a diagnostic only.
+
+   $$
+   \widehat L=\frac{1-\hat\pi}{d}
+     [V(\hat t;\hat\mu,\hat\tau,\sigma)-V(c;\hat\mu,\hat\tau,\sigma)],
+   \qquad
+   P=\frac{(1-\hat\pi)\hat\tau^2(\hat t-c)^2}{2\sqrt{2\pi}\,s^3d}.
+   $$
+
+   Small fitted spread can inflate $P$ even if the exact gap is small. Check
+   $0\le\widehat L\le P$ within a frozen numerical tolerance, including zero scores
+   for certain no-ops. Stop on unexplained violations. Report floor hits by kind.
+   Save both scores, parameters, feature and model digests, cutoff pair, root, kind
+   and stratum before exposing $H$ to the scorer. Keep only when $H$ exceeds the rule's cutoff.
+   Discard ties. Freeze both actions and the observation digest before joining
+   the audit. No screening, pricing choice, verification, later ledger or audit
+   enters either score. The run cost cancels.
 4. **Grouped cutpoints.** Sort the six training start IDs per task by numeric seed.
    Assign zero-based rank modulo three to folds. Hold out both modes and the entire
    history of each assigned root together. Refit both rules on the other folds and
@@ -84,13 +127,20 @@ switch count below. There is no estimate yet of the high-minus-low effect.
    otherwise pause for a grouped manifest. Within each task give each nonempty root
    equal mass and its eligible edits equal shares. Take the smallest score where the
    weighted empirical CDF reaches 1/3 and 2/3 respectively. Freeze those two numbers
-   from out-of-fold training scores. Fit both rules on all training roots once for
+   from out-of-fold training $\widehat L$ scores. Fit both rules on all training roots once for
    the 21 dev roots. Apply the fixed cuts to dev and retain these same fits and cuts
    for any separately approved prospective block. Low means ≤ lower cut, high means
    > upper cut. Show the middle and exact boundary masses. Collapsed cuts, missing
    train support in a fold or an empty extreme stratum on any task make the seven-task
    contrast unestimable. No new quantiles, borrowed tasks or outcome-based splits.
-5. **Handoff.** Lock one manifest with the split, eligible IDs, exclusions, fold map,
+5. **Check drift before joining outcomes.** Report low, middle and high shares
+   under the root weights, raw counts and boundary ties for each task. Compare
+   development scores from the full training fit with the nominal one third in
+   each training stratum. Any share outside [0.20, 0.47] in any task makes the
+   seven-task reading descriptive only. Apply this same screen to any fresh block.
+   Preserve stricter unestimable cases above. Do not recut or retune. A failed
+   development screen requires a reviewed revision before prospective inference.
+6. **Handoff.** Lock one manifest with the split, eligible IDs, exclusions, fold map,
    input and model digests, code, environment, task scales, cutpoints and analysis
    before any development outcomes enter scoring. Keep an append-only key chain
    linking each root and observation to the timestamped pre-execution predictions,
@@ -101,7 +151,7 @@ switch count below. There is no estimate yet of the high-minus-low effect.
 ## Primary estimate and interpretation
 
 On each eligible edit report the raw signed payoff
-Z = (1[H > t] − 1[H > c]) × delta_label, where delta_label is the independently measured
+$Z=(\mathbf{1}\{H>\hat t\}-\mathbf{1}\{H>c(X)\})\,\Delta_{\rm label}$, where $\Delta_{\rm label}$ is the independently measured
 candidate-minus-incumbent mean. Normalize by sigma_node for averaging across tasks.
 An agreement earns zero, including when both discard.
 Interpret this as a difference in expected true gains only if the independent audit
@@ -126,15 +176,19 @@ the same rows using [the repository score](../../../../r1/c3/train/metrics.py#L5
 signed forecast bias and residual spread. Neither forecast skill nor switching alone
 answers the question.
 
-**Development.** The grouped check is exploratory even with held-out roots because of
-prior exposure. Show all leave-one-start-out estimates and leave-one-task-out estimates,
-including undefined ones. Give each task's share of the sum of absolute task effects.
-Show all seven tasks even if one dominates. Display the full range after removing a
-single task. No significance claim from three dev starts per task.
+**Development is descriptive only.** Sweep 2 development data informed the choice
+and calibration of the A3 recipe. No result here, of either sign, can support or
+refute the prospective prediction. At the earlier replay's density, 181/21 edits per
+start gives about 26 per task, nine per third and perhaps one or two switches per
+extreme third at 24/158. These are planning illustrations. A switch may pay zero.
+Report each task gradient and the aggregate as descriptive, or unestimable when
+an extreme is absent or the training cuts fail. Show all leave-one-start-out and
+leave-one-task-out estimates, including undefined ones, each task's share of the
+sum of absolute task effects, and the range after removing a single task.
 
 **Prospective proposal.** Require separately approved fresh independent starts from
 the same seven tasks, proposer, logging policy, observation and audit design with disjoint
-seed registries and model hashes fixed in advance. No selection on P or the actions.
+seed registries and model hashes fixed in advance. No selection on $\widehat L$, $P$ or either action.
 For each task form the root influence
 
 $$
@@ -146,13 +200,36 @@ Use all assigned roots in the means of B. Under independent roots within and acr
 tasks estimate variance by the sum of task sample variances of I divided by their
 respective root counts and by 49. Prespecify a two-sided 95% normal interval only
 after calibration. Require independent randomization across tasks, or redesign for
-shared seed blocks before collection. Require at least 20 contributing starts per
-extreme per task and positive estimated variance for inference. If support or precision
-fails, show the available estimates and label the prediction unresolved. With adequate
-support and calibration a wholly positive interval supports the prediction, a wholly
-negative interval **contradicts** it, and overlap with zero leaves it unresolved. A
-positive gradient can occur even if both gains are negative. Report their signs. No
-claim of benefit on unseen tasks, improved screening or terminal gain follows.
+shared seed blocks before collection.
+
+**Support.** In each extreme of each task, a contributing start has at least one
+eligible edit in that stratum ($B(r,k)>0$). Require at least 20 such distinct starts.
+Also report distinct starts with a switch and with at least one nonzero signed payoff,
+even when several payoffs cancel. These diagnostics never remove agreements from
+the estimator. Retain all assigned starts, including empty ones, in support reporting.
+Require positive estimated variance, calibrated intervals, adequate precision and
+the drift screen above. Otherwise report the available estimates descriptively and
+leave the prediction unresolved. With these checks passed, a wholly positive interval
+for $G$ supports the directional prediction, a wholly negative interval contradicts
+it and overlap with zero leaves it unresolved.
+
+**Calibration and net gain.** For every task and stratum and the equal-task average,
+show the means of $Z/d$, $\widehat L$ and $P$ with identical weights. Under correct
+conditional forecasts, noise law and unbiased audits, mean realized payoff should
+track the fitted exact gap in expectation and stay below or at the mean bound.
+Give paired 95% intervals for $Z/d-\widehat L$ and $Z/d-P$ by substituting each
+difference for normalized payoff in $A$. For one stratum use just its term in
+$I_{jr}$. For the overall mean $Z/d$ treat all eligible edits as one stratum.
+Use the same root variance method, support and precision checks. Require 20
+contributing starts per task for each reported prospective interval, including
+the middle stratum. If the denominator vanishes report unestimable. With positive
+denominators but insufficient support show point estimates only. Show all intervals as pointwise diagnostics, with no additional
+primary tests. A residual interval excluding zero signals miscalibration relative
+to the exact gap. An interval wholly above zero against $P$ challenges the fitted
+model or audit assumptions, leaving the mathematical inequality intact. An overall
+interval wholly below zero means the full rule loses on average, even if $G>0$.
+Show the signs of both extreme means. No conclusion extends to unseen tasks,
+screening or terminal gain.
 
 **Precision before collection.** For equal n per task and root influence RMS SD S across
 tasks, approximate half-width is 1.96 S / sqrt(7n). At an illustrative 0.05 task SD
@@ -160,27 +237,31 @@ half-width, S = 0.25, 0.50 or 1 requires at least 14, 55 or 220 starts per task
 before support constraints. These are scenarios. The first cannot meet the support
 floor and none is a power claim. After a separate development decision, estimate the
 influences, support and empty-root rates. Before any fresh block, simulate at least
-10,000 entire seven-task rosters per scenario with both strata clustered within root,
+10,000 entire seven-task rosters per scenario with all three strata clustered within root,
 zero switches, sparse changes, observed heavy tails, adverse switches, doubled variance
-and attrition. Require 94–96% interval coverage and at least 90% of draws meeting both
-the support floor and target width under the agreed planning cases. Defer or revise
+and attrition. Require 94–96% interval coverage and at least 90% of draws meeting
+the support floor, drift screen and target width under the agreed planning cases. Defer or revise
 prospectively if infeasible. Never enlarge a block in response to its measured G.
 
 ## Sensitivities, cost and decision
 
-- Report the two weighted terms in the bound within task. As secondary analyses replace
-  c with the weighted center from out-of-fold training predictions, then with c ± 0.5
-  sigma_node. Recompute the corresponding static decisions. Hold primary strata fixed
-  for these payoff comparisons. For the kind-specific comparison decompose t−c(kind)
-  or condition on kind. Do not label its variation an offset from one task constant.
-- Compare original proxy ranks to ranks after shrinking t halfway to the training
-  weighted center and, separately, perturbing it by independent N(0, 0.25²) noise in task SD
-  units (100 fixed PCG64 seeds 0 through 99, canonical task/start/mode/index order).
-  Keep w fixed to isolate ranking sensitivity. Report Spearman correlation with
-  midranks, high/low migrations at the original cuts, undefined ranks and gradient
-  under reclassification with original actions. Show full pooling to the center as
-  a collapse control. Constant t can still leave different weights. Never select
-  the perturbation giving the strongest result.
+- Decompose the bound within task and kind around the corresponding weighted
+  mean cutoff, then average the within-kind results using the same edit weights.
+  Give dispersion and squared offset separately. Use the zero contribution
+  directly for an all-inert group. For the fixed $c_0$ comparison decompose over
+  the whole task. As secondary references also use the weighted centre from
+  out-of-fold training predictions and $c_0\pm0.5d$. Hold the primary strata
+  fixed when recomputing payoffs against these references.
+- Compare ranks of $\widehat L$ and $P$ within task and kind. Report Spearman
+  correlation with midranks and any undefined ranks. To isolate threshold sensitivity
+  in $P$, shrink $\hat t$ halfway to the training weighted centre within kind,
+  pool it completely, or perturb it with independent Gaussian noise of SD $0.25d$
+  (PCG64 seeds 0 through 99, canonical task/start/mode/index order). Hold weights
+  and actions fixed. Compare each perturbed bound with the original bound by rank
+  and by membership in its top and bottom thirds using the same weighted CDF rule.
+  Set these secondary thresholds once from the original out-of-fold training
+  bounds. Report collapsed cuts, ties and all migrations. No perturbation changes the
+  primary prediction. Real smoothing can change both moments and weights.
 - Recommend **metadata feasibility first**. Local supplies a reviewed allowlist and
   masked-feature test. Compute verifies counts and hashes only with a reviewed reader
   on an authorized CPU host. Proposed ceiling for that stage is one CPU-hour, no GPU,
@@ -191,7 +272,7 @@ prospectively if infeasible. Never enlarge a block in response to its measured G
   histories, worker runs, calls and paired audits. No fresh cap, budget or launch is
   proposed for approval here. Apply [batch rules](../../runbooks/BATCH_EXECUTION.md)
   only to an authorized collection manifest. No automatic scoring, retry or transition.
-- **Draft decision for the author after review.** R1-THRESHOLD-INVENTORY (proposed).
+- **Draft decision for coordinator review.** R1-THRESHOLD-INVENTORY (proposed).
   Approve only a CPU metadata inventory of the allowlisted seven-task Sweep 2 P3
   train/dev roots under the reviewed commit and receipt pins, up to one CPU-hour.
   Return counts, hashes, exclusions and feature timing checks. No target values,
