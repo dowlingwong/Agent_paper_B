@@ -11,6 +11,10 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    CHANGES REQUIRED on two small blockers (X1 driver refuses a note signed as the draft says → Local; X2 two pins changed → Writer).
    After a diff check of X1/X2 the signature item comes here with the exact pins.
 3. Low priority, unchanged: Gemma context pilot (8 Dec entry) — runbook §8 keeps it behind the D.3c smoke.
+4. **Paper B title (not urgent; decide before submission).** The plan says to switch to "From Proposal Forecasts to Audited Search
+   Outcomes" if the intervention cannot isolate edit information; today it cannot (0/5 Holm; the information ablation is still in design).
+   Recommendation: keep "When Does Better Prediction Improve Automated Research?" as the working title and decide when the §4A ablation
+   result exists. Proposed reply (NOT yet given by the author): `标题暂用 When Does Better Prediction Improve Automated Research?，信息消融结果出来后再定`
 Information: the Local relay labelled `step-5` returned an upstream name `MaaS_GP_6.2_astra_20261117_OFF` in two errors on 11 Dec
 (STATE 08:45/10:45). Local is configured for `step-5` at the author-selected endpoint; the served model identity is the relay's label.
 

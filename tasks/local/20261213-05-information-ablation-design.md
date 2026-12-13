@@ -12,3 +12,9 @@ comparator, greedy and fitted LADDER for context.
 3. Precision/power by simulation at the root level, cost, and the outcome that would make the design uninformative.
 4. Outline (no launch) the live donor-substitution intervention of §4A with its donor-bank constraints.
 Design only: no new collection. Report with the spec, a review, and an AUTHOR decision sheet if a Level 2 choice arises.
+
+## Added 13 Dec (coordinator, from the Tier D manuscript review 05560607)
+Budget-pacing alternative: tabular A5−A2 +1.163 coincides with A2−A0 −0.652 and four of A2's five call-cap stops. Include in the spec a
+pre-declared check that separates edit information from budget pacing (e.g. arms matched on call/run pacing; report cap-stop counts per arm and
+task). Also specify, as a descriptive exploratory computation on released D.3 campaign outputs (no new collection, labelled post hoc), the paired
+A5−LADDER interval per task and pooled, with start-level resampling.
