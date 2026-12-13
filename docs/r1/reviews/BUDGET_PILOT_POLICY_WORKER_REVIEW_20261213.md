@@ -48,3 +48,21 @@ a prerequisite. Detect a repeated start independently of the command hash
 to catch a bad projection from that manifest.
 
 No host, campaign, protected file or signed artifact was touched.
+
+## Re-review
+
+**ACCEPTED for the desk predicates** at `be29de33f323c775aa8cb8d728b5ad245db39e97`.
+The original blocking cases are closed. All 49 focused tests passed in
+2.79 seconds. The diff against the original base passes the whitespace check.
+
+I independently repeated the unresolved-first-attempt replay and duplicate
+start probes. Both refused admission. With 55 complete roots the final close
+refused a still running last root, a second device loss, a retry exceeding
+the per-arm cap and a completion missing its audit. A reconciled retry whose
+partial loss and completed work together reached the exact arm limits passed.
+
+The shared replay checks the current authenticated snapshot. The joint
+integration must preserve event-time proof of classifications and reservations
+under the stage lock. A later snapshot alone cannot establish when a status
+resolved. No launch, empirical result, scheduler acceptance or live authority
+is implied. The matched suite and coordinator review remain separate.
