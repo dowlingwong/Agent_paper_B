@@ -161,6 +161,9 @@ PLAN; D8 + authority PASS). C1 dispatch card compute/20261213-09 issued (phase A
 staging root, signed-row dry run; phase B analyze once after the coordinator's go). Gate still waits for the fix (-13), its tier-E review and
 the author's confirmation of the ruling's ending.
 
+**~12:00:** AUTHOR confirmed the gate ruling ending → PLAN §10 13 Dec (d) R1-GATE-STEP5-ATTEMPT-2 on main (D8 + authority PASS). Gate rerun
+path: local/20261213-13 fix → tier-E review → coordinator re-issues the execution card (step-5 attempt 2; main freeze from the step-5 push).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -173,7 +176,7 @@ Workers move or delete nothing until "migration closed".
 ## Queues (13 Dec)
 
 ### Compute — DeepSeek Flash via DSH (`paperb-compute`)
-000. `compute/20261213-08` gate read — **STOP at step 5** (5475a29f): waiting for the author's ruling (AUTHOR 10:20); do NOT touch the scene
+000. `compute/20261213-08` gate read — STOP at step 5 (5475a29f); RULED (R1-GATE-STEP5-ATTEMPT-1-RULING + -ATTEMPT-2): rerun card follows the fix's tier-E; do NOT touch the scene
 0. `compute/20261213-90` storage inventory (report only) — FIRST
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running

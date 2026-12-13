@@ -10,12 +10,12 @@ empty, run Local temporarily on GPT-6.3 Astra (Codex CLI, high) — same cards, 
 Proposed reply (NOT yet given by the author): `Step-5 预算池我已充值，重启 Local`
 Alternative (NOT yet given): `Step-5 额度未恢复前，Local 临时改用 GPT-6.3 Astra（Codex，high）继续同样的卡片，恢复后切回`
 
-## 13 Dec 2026, 11:20 — confirm the end of the gate ruling (small; needed before the gate execution card)
+## 13 Dec 2026, 11:20 — confirm the end of the gate ruling — CLOSED 13 Dec: confirmed → R1-GATE-STEP5-ATTEMPT-2 (PLAN 13 Dec (d))
 Your ruling text ends after "经 tier-E 审阅后，". The fix (local/20261213-13) and its tier-E review proceed now; before the card is issued,
 please confirm the remainder.
 Proposed reply (NOT yet given by the author): `确认：经 tier-E 审阅后，按原单读规则重新执行一次 step 5 及后续捕获；再有任何拒绝即停`
 
-## 13 Dec 2026, 10:20 — primary gate read STOPPED at step 5 — RULED 13 Dec (option A, text ends after "经 tier-E 审阅后，") → R1-GATE-STEP5-ATTEMPT-1-RULING (main 99abe5f2). OPEN: author to confirm the ending before the execution card is issued
+## 13 Dec 2026, 10:20 — primary gate read STOPPED at step 5 — RULED 13 Dec (option A, text ends after "经 tier-E 审阅后，") → R1-GATE-STEP5-ATTEMPT-1-RULING (main 99abe5f2). ending confirmed → R1-GATE-STEP5-ATTEMPT-2
 
 Compute 5475a29f (compute-20261213-08): preflight all PASS (checkout 40f1ad9f, pins, NumPy 2.4.4, receipts 5cdc1989/ac08fce0/18f2fb90,
 guarded G.5 copy, exclusive ATTEMPT.json). Step 5 `stage_inputs` refused: `no positive δ_n for mlab_cifar10`. Cause (procedure defect, not a
