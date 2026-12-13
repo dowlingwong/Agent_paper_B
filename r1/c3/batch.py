@@ -515,10 +515,11 @@ class BatchLedger:
                         type(record.get("batch")) is not int or record["batch"] < 1 or \
                         not isinstance(record.get("stage_digest"), str) or not HEX.fullmatch(record["stage_digest"]):
                     raise BatchStop(f"ledger line {number} has an invalid close structure or receipt hash list")
+                root_order = {root_id: index for index, root_id in enumerate(root_ids)}
                 expected = sorted(
                     (prior for prior in records if prior["type"] == "receipt" and
                      prior["stage_digest"] == record["stage_digest"] and prior["root_id"] in root_ids),
-                    key=lambda prior: (prior["task"], prior["root_id"], prior["attempt"]),
+                    key=lambda prior: (root_order[prior["root_id"]], prior["attempt"]),
                 )
                 if hashes != [prior["receipt_sha256"] for prior in expected]:
                     raise BatchStop(f"ledger line {number} has an inexact close receipt hash list")
@@ -799,10 +800,11 @@ class BatchLedger:
                 if receipt["missingness"] and any(row["code"] != "empty_root" for row in receipt["missingness"]):
                     raise BatchStop(f"batch close refuses missingness for {root_id}")
                 final_receipts.append(receipt)
+            root_order = {root_id: index for index, root_id in enumerate(roots)}
             stage_receipts = sorted(
                 (record for record in snapshot["receipts"].values()
                  if record["stage_digest"] == manifest.stage_digest and record["root_id"] in roots),
-                key=lambda record: (record["task"], record["root_id"], record["attempt"]),
+                key=lambda record: (root_order[record["root_id"]], record["attempt"]),
             )
             seen_run_ids = set()
             for record in stage_receipts:

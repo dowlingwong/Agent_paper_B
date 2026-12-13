@@ -397,6 +397,20 @@ def test_policy_stop_durably_halts_new_work(tmp_path):
         ledger.reserve(manifest, "root-1")
 
 
+def test_close_receipt_hashes_follow_roster_order_not_task_lexical_order(tmp_path):
+    data = _manifest_data(n=2, size=2, boundaries=[])
+    data["roots"][0]["task"] = "z-task"
+    data["roots"][1]["task"] = "a-task"
+    data["stage_digest"] = B.manifest_digest(data)
+    manifest = B.parse_manifest(data)
+    ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
+    first = _record(manifest, ledger, "root-0")
+    second = _record(manifest, ledger, "root-1")
+    close = ledger.close_batch(manifest, 1, reconciliation=_recon())
+    assert close["receipt_sha256"] == [B._sha(B._canonical(first)), B._sha(B._canonical(second))]
+    assert ledger.snapshot()["closes"]
+
+
 def test_close_replay_and_stored_hash_verification(tmp_path):
     manifest = _manifest(n=1, size=1)
     ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
