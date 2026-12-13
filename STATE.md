@@ -134,6 +134,10 @@ Main freeze for the gate stays in force until the author rules.
 **~10:30:** C1 label-free chain check attempt-02 PASS (compute 711b070a; 576/10,011/963; like-for-like vs attempt-06 except release.py and
 audit.py; receipt c980cde0, chain_check 0915d386) → local/20261213-14 finalizes the rebind row → tier-E → author (AUTHOR item 8).
 
+**11:02 inspection:** holder OK. **Local pane dead** 10:59: Step-5 relay 402 "Budget pool quota has been exhausted" ×6 (today 589.82 CNY);
+not restarted; escalated (AUTHOR 11:05). Compute 279 no runnable card (gate scene intact). Writer on -14. Migration 185 items; free 296 GiB.
+Author asked (11:00) for all reports in Chinese.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
