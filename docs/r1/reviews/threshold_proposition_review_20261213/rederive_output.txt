@@ -1,0 +1,23 @@
+1a  V'(t) + f(t) m(t) = 0
+1b  m(t*) = 0 ; m(h) - (tau^2/s^2)(h - t*) = 0
+1c  dG/dc = 0 ; G(t*) = 0 trivially (empty interval)
+1d  int over [t*, t*+d] of |t*-u| du = d**2/2 ; max f = sqrt(2)/(2*sqrt(pi)*sqrt(sigma**2 + tau**2))
+1e  sigma=0: t* = 0 ; dG/dc at sigma=0 = 0
+1f  E[w(t-c)^2] - E[w]{Var_w(t)+(E_w t - c)^2} = 0
+1g  argmin_c of the mean bound = True
+1h  zero weights: direct = 0
+2.0  mu=1 tau=1 sigma=1 p=0 c=1: t*=-1.0 L=0.2430324791 U=0.2820947918 U/L=1.16073
+2.1  mu=0 tau=1 sigma=1 p=0 c=12: t*=0.0 L=0.2820947918 U=10.1554125 U/L=36.0
+2.2  mu=0 tau=1 sigma=1 p=0 c=-12: t*=0.0 L=0.2820947918 U=10.1554125 U/L=36.0
+2.3  mu=1 tau=1 sigma=0 p=0.25 c=1: t*=0.0 L=0.1382798926 U=0.1496033552 U/L=1.08189
+2.4  mu=-1e-08 tau=0.0001 sigma=1 p=0.25 c=0: t*=1.0 L=1.382798902e-9 U=1.496033529e-9 U/L=1.08189
+2.5  mu=0.3 tau=0.15 sigma=1 p=0 c=0: t*=-13.333333 L=0.1065118267 U=0.7716939341 U/L=7.24515
+2.6  mu=-0.3 tau=0.15 sigma=1 p=0 c=0: t*=13.333333 L=0.1065118267 U=0.7716939341 U/L=7.24515
+2.worst ['2.0110611562374174', '0.1709664852041036', '0.06454167705347004', '0.7900429916139562', '-5.409386262748298', '3.911792e-39', '3.9117908e-39']
+2.all 207 cases: max rel |L_direct - manuscript integral| = 1.23e-15; violations of 0<=L<=U: 0; min U/L = 1.001482
+2.z  c=t*: 3.657010719935337882456114660469825292857e-36  p=1: 0.0
+2.t  mu=0.3 sigma=1 c=0 tau=0.15: L=0.106512 U=0.771694
+2.t  mu=0.3 sigma=1 c=0 tau=0.05: L=0.113717 U=7.15412
+2.t  mu=0.3 sigma=1 c=0 tau=0.01: L=0.11459 U=179.497
+3   two types: weighted centre (bound minimiser) c=-1.86765, mean loss 0.170061; loss minimiser c=-0.151791, mean loss 0.035048
+4   sharp t*=['-0.5', '4.999999999999999'] mean bound 1.06667; pooled (fully smoothed) t*=-0.38751345532831 mean bound 1.69165; c=5.0
