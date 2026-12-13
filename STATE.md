@@ -282,6 +282,11 @@ Compute -16 suite addendum 0 new. Local -18 runner completion (suite 0 new) and 
 SHA256SUMS.report verifies + README with table notes + review). Gate attempt 2 GO at FINAL_MAIN d6a30f300 (compute -17 Part B). Queued for after
 the gate: batch joint inert merge (local -20), Paper C outline (309f714d) and other docs.
 
+**~16:45 — PRIMARY GATE RESULT (first reader c1e0f461, integrity VALID; 279 report fields recomputed independently, 0 mismatches): NON-PASS.**
+A5 (Holm rank 1) fails both criteria at 97.5% (IQM gap closed +0.031 se 0.032, lb −∞ by sentinel; PoI 0.509, lb 0.446); A3 not tested
+(IQM −0.032; PoI 0.438, lb 0.385); 9/15 nodes eligible. Manuscript: non-pass paragraph applies → writer -24. dup_secondary: driver error before
+invocation → fix + capture once (coordinator go). Author informed.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
