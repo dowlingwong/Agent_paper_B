@@ -247,7 +247,10 @@ class Ledger:
 
     def _load_state(self) -> dict:
         snap = read_json(self.state_path, None)
-        events = read_jsonl(self.events_path)
+        try:
+            events = read_jsonl(self.events_path)
+        except ValueError as exc:
+            raise LedgerCorrupt(str(exc)) from exc
         if snap is None:
             state = self._empty_state()
             for event in events:
@@ -311,6 +314,8 @@ class Ledger:
                 "gpu_hours": float(event.get("gpu_hours", 0.0)),
                 "cpu_hours": float(event.get("cpu_hours", 0.0)),
                 "money_cny": float(event.get("money_cny", 0.0)),
+                "reserved_bytes": int(event.get("reserved_bytes", 0)),
+                "peak_bytes": int(event.get("peak_bytes", 0)),
             }
             unit.setdefault("attempts", []).append(
                 {"attempt": unit["attempt"], "utc": event["utc"], "result": "reserved"}
@@ -375,6 +380,8 @@ class Ledger:
             state[bucket]["gpu_hours"] += float(charge.get("gpu_hours", 0.0))
             state[bucket]["cpu_hours"] += float(charge.get("cpu_hours", 0.0))
             state[bucket]["money_cny"] += float(charge.get("money_cny", 0.0))
+        elif kind == "infra_streak":
+            state["infra_roots"] = [str(r) for r in event.get("streak", [])][-2:]
         elif kind == "retry":
             unit = state["units"][event["unit"]]
             unit["state"] = "retry_pending"
@@ -413,6 +420,8 @@ class Ledger:
         gpu_hours: float = 0.0,
         cpu_hours: float = 0.0,
         money_cny: float = 0.0,
+        reserved_bytes: int = 0,
+        peak_bytes: int = 0,
         **fields: Any,
     ) -> dict:
         """Reserve one attempt for a unit. Idempotent only while an attempt is live."""
@@ -433,6 +442,8 @@ class Ledger:
             gpu_hours=float(gpu_hours),
             cpu_hours=float(cpu_hours),
             money_cny=float(money_cny),
+            reserved_bytes=int(reserved_bytes),
+            peak_bytes=int(peak_bytes),
             **fields,
         )
         atomic_write_json(
@@ -448,6 +459,8 @@ class Ledger:
                     "gpu_hours": float(gpu_hours),
                     "cpu_hours": float(cpu_hours),
                     "money_cny": float(money_cny),
+                    "reserved_bytes": int(reserved_bytes),
+                    "peak_bytes": int(peak_bytes),
                 },
                 "utc": event["utc"],
                 "stage_id": state.get("stage_id"),
@@ -493,6 +506,9 @@ class Ledger:
 
     def record_retry(self, key: str, reason: str, detail: dict | None = None) -> None:
         self.append("retry", unit=key, reason=reason, detail=detail or {})
+
+    def record_infra_streak(self, streak: list[str], root_id: str | None = None, infrastructure: bool | None = None) -> None:
+        self.append("infra_streak", streak=list(streak)[-2:], root_id=root_id, infrastructure=infrastructure)
 
     def record_duplicate_attempt(self, key: str, remote_name: str) -> None:
         self.append("duplicate_attempt", unit=key, remote_name=remote_name)

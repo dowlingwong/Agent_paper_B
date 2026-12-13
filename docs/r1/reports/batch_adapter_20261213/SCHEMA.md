@@ -58,6 +58,10 @@ Rules enforced by `r1.batch.manifest.validate` before any ledger event:
   the gate read, C1 rates, scoring, unblinding or sealed paths is refused**
   after case/punctuation normalisation, over the command, `root_id`, `task`,
   `arm`, `gpu_uuid`, `host.run_root` and `host.alias` (BATCH_EXECUTION §1).
+  Inline-code flags (`python -c`, `bash -lc`, `perl -e`, ...) and shell
+  substitution are refused, and every script path must resolve under
+  `host.run_root` or `host.code_root`; an obfuscated payload cannot be launched
+  through the scheduler.
 - `batch.concurrency` is 1 or 2 (BATCH_EXECUTION defaults) and not above
   `batch.size`.
 - `caps.max_units` covers the roster; every cap is present.
@@ -155,22 +159,27 @@ is missing.
 
 ## 4. Admission and retry
 
-- **Disk:** `free >= reserved_bytes + peak_bytes + 5 GiB` at admission; a
-  shortfall records `blocked_disk` and leaves the unit pending (no freeze).
+- **Disk:** `free >= in_flight_reserved_bytes + reserved_bytes + peak_bytes +
+  5 GiB` at admission, where in-flight sums every other reserved, submitted,
+  running, unknown and retry-pending unit; a shortfall records `blocked_disk`
+  and leaves the unit pending (no freeze).
 - **Caps:** unit, GPU-hour, CPU-hour and money caps are checked before every
   submission against the live ledger **plus the worst-case reservations of all
   reserved, submitted, running, unknown and retry-pending units**.
-- **GPU:** an optional probe runs before spawning a server and after it starts;
-  the expected UUID must be visible, the memory must rise by at least half the
-  requested allocation, and no sibling GPU may rise.
+- **GPU:** a root that names `gpu_uuid` is admitted only after the expected UUID
+  is visible and free; the monitor uses `r1.batch.gpu.default_probe` when no
+  probe is injected. The allocation/occupancy check (`assert_visible`) remains
+  the unit's own smoke: a generic monitor cannot attribute a child allocation,
+  so post-spawn occupancy is a service-level check, not a monitor claim.
 - **Retry:** one allowlisted infrastructure retry per unit, verified terminal
   state, same unit/command/pins, **new attempt directory and new remote name**,
   old attempt preserved. A second failure on the unit stops. Two distinct roots
   with an infrastructure failure stop before a second-root retry; the streak is
   durable in the ledger and a successful retry does not erase it.
 - **Orphans:** an unaccounted run directory whose remote state is pending,
-  running, done or failed freezes the stage; only attempt names up to the
-  ledger's current attempt belong to a unit recovering a lost acknowledgement.
+  running, done or failed is recorded as an `orphan` event (counter and unit
+  detail) and freezes the stage; only attempt names up to the ledger's current
+  attempt belong to a unit recovering a lost acknowledgement.
 - **Freeze:** new submissions stop, but polling and charge/receipt collection for
   existing jobs continue read-only.
 

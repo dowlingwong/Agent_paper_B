@@ -23,7 +23,7 @@ from typing import Any
 from .util import atomic_write_json, iso, utcnow
 
 SCHEMA = "r1.batch.status/v1"
-_KEEP = {"status.json", "launched.json", "launcher.log"}
+_KEEP = {"status.json", "launched.json", "launcher.log", "claim"}
 
 
 def _artifacts(run_dir: Path) -> dict[str, str]:

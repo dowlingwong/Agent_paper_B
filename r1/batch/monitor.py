@@ -104,14 +104,24 @@ class Monitor:
                 )
             except LedgerError as exc:
                 self.ledger.freeze(f"stage binding refused: {exc}", unit=None, by="monitor")
-                result.frozen = self.ledger.frozen().get("reason") if self.ledger.frozen() else str(exc)
+                frozen = self.ledger.frozen()
+                result.frozen = frozen.get("reason") if frozen else str(exc)
                 return result
             orphans = self.scan_orphans()
+            for orphan_name in orphans:
+                orphan_key = next(
+                    (k for k, u in self.ledger.state()["units"].items()
+                     if u.get("remote_name") == orphan_name
+                     or any(self.remote_name(k, a) == orphan_name for a in range(1, int(u.get("attempt", 0)) + 1))),
+                    f"orphan:{orphan_name}",
+                )
+                self.ledger.record_orphan(orphan_key, orphan_name, {"detected_utc": iso()})
             if orphans:
                 self.ledger.freeze(f"orphan remote(s) present: {', '.join(orphans)}", unit=None, by="monitor")
             result.checked = self._reconcile(result)
-            if self.ledger.frozen():
-                result.frozen = self.ledger.frozen().get("reason")
+            frozen = self.ledger.frozen()
+            if frozen:
+                result.frozen = frozen.get("reason")
             else:
                 self._refill(result)
             active = sum(1 for unit in self.ledger.state()["units"].values() if unit["state"] in ("reserved", "submitted", "running", "unknown"))
@@ -163,6 +173,14 @@ class Monitor:
         if status.state in ("pending", "running"):
             self.ledger.record_poll(key, status.state, started_utc=status.started_utc, job_id=status.job_id)
             return
+        if status.state == "unknown":
+            self.ledger.record_poll(key, "unknown", started_utc=status.started_utc, job_id=status.job_id)
+            self.ledger.freeze(
+                f"ambiguous job state for {name}: {status.detail or 'adapter reports unknown'}",
+                unit=key,
+                by="monitor",
+            )
+            return
         if status.state in ("done", "failed"):
             self.ledger.record_terminal(
                 key,
@@ -176,6 +194,7 @@ class Monitor:
                     "infrastructure_reason": status.infrastructure_reason,
                 },
             )
+            self._update_infra_streak(unit, status)
             self._collect(key, unit, status, name)
             return
         # absent
@@ -193,6 +212,25 @@ class Monitor:
             )
             unit = self.ledger.state()["units"][key]
             self._maybe_retry(key, unit, "infrastructure_lost_ack")
+
+    def _update_infra_streak(self, unit: dict, status: adapters.RemoteStatus) -> None:
+        """Keep a streak of *consecutive* distinct infrastructure-failure roots.
+
+        A success by a different root breaks the streak; a successful retry of
+        a root already in the streak does not erase it (BATCH_EXECUTION §4).
+        """
+        root_id = unit.get("root_id") or ""
+        current = list(self.ledger.state().get("infra_roots", []))
+        infrastructure = status.state != "done" and (
+            status.infrastructure_reason is not None or status.exit is None
+        )
+        if status.state == "done":
+            new = current if root_id in current else []
+        elif infrastructure:
+            new = receipts.update_infra_streak(current, root_id, infrastructure=True)
+        else:
+            new = current if root_id in current else []
+        self.ledger.record_infra_streak(new, root_id, infrastructure)
 
     def _collect(self, key: str, unit: dict, status: adapters.RemoteStatus, name: str) -> None:
         if self.charge_probe is not None:
@@ -313,6 +351,8 @@ class Monitor:
                 gpu_hours=root.gpu_hours,
                 cpu_hours=root.cpu_hours,
                 money_cny=root.money_cny,
+                reserved_bytes=root.reserved_bytes,
+                peak_bytes=root.peak_bytes,
             )
             token = self._token_for(key, attempt)
             run_dir = self.run_dir(name)
@@ -324,8 +364,12 @@ class Monitor:
                 free -= 1
                 continue
             except Exception as exc:  # noqa: BLE001
-                self.ledger.record_terminal(key, None, evidence={"remote_name": name, "state": "submit_error", "error": repr(exc), "infrastructure_reason": "infrastructure_scheduler"})
-                self._maybe_retry(key, self.ledger.state()["units"][key], "infrastructure_scheduler")
+                # The adapter may have created the job before raising.  A
+                # generic exception is therefore an ambiguous state, not a
+                # terminal failure: never retry it.  Reconcile by stable name.
+                self.ledger.record_unknown(key, f"submit raised after launch may have happened: {exc!r}")
+                result.submitted += 1
+                free -= 1
                 continue
             self.ledger.record_submitted(key, submission.remote_name, submission.job_id)
             result.submitted += 1
@@ -343,6 +387,7 @@ class Monitor:
         used = state["charges"]
         unverified = state.get("unverified_charges", {})
         pending_gpu = pending_cpu = pending_money = 0.0
+        pending_bytes = 0
         for other_key, unit in state["units"].items():
             if other_key == key or unit["state"] not in ("reserved", "submitted", "running", "unknown", "retry_pending"):
                 continue
@@ -350,6 +395,7 @@ class Monitor:
             pending_gpu += float(reserved.get("gpu_hours", 0.0))
             pending_cpu += float(reserved.get("cpu_hours", 0.0))
             pending_money += float(reserved.get("money_cny", 0.0))
+            pending_bytes += int(reserved.get("reserved_bytes", 0)) + int(reserved.get("peak_bytes", 0))
         cap = self.manifest.caps
         verdict = receipts.cap_admission(
             counters_units=sum(
@@ -374,12 +420,17 @@ class Monitor:
             free = self.adapter.disk_free(self.run_root)
         except Exception as exc:  # noqa: BLE001
             return receipts.Verdict(False, (f"disk probe failed: {exc!r}",))
-        verdict = receipts.disk_admission(free, root.reserved_bytes, root.peak_bytes)
+        verdict = receipts.disk_admission(free, root.reserved_bytes, root.peak_bytes, pending_bytes=pending_bytes)
         if not verdict.ok:
             return verdict
-        if root.gpu_uuid and self.gpu_probe is not None:
+        if root.gpu_uuid:
+            probe = self.gpu_probe
+            if probe is None:
+                from .gpu import default_probe
+
+                probe = default_probe
             try:
-                if not self.gpu_probe(root.gpu_uuid):
+                if not probe(root.gpu_uuid):
                     return receipts.Verdict(False, (f"GPU {root.gpu_uuid} not visible/free",))
             except Exception as exc:  # noqa: BLE001
                 return receipts.Verdict(False, (f"GPU probe failed: {exc!r}",))

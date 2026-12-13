@@ -41,7 +41,7 @@ def manifest_doc(
         "roots": [
             {
                 "root_id": r,
-                "command": ["python3", "-c", "print('unit')"],
+                "command": ["python3", str(run_root / "unit.py")],
                 "reserved_bytes": 0,
                 "peak_bytes": 0,
                 "gpu_hours": root_gpu_hours,
@@ -59,6 +59,7 @@ def manifest_doc(
 def build(tmp_path: Path, roots, *, adapter=None, concurrency=1, retry_allow=(), manifest_kw=None, **monitor_kw):
     run_root = tmp_path / "run"
     run_root.mkdir(exist_ok=True)
+    (run_root / "unit.py").write_text("print('unit')\n")
     doc = manifest_doc(run_root, roots, concurrency=concurrency, retry_allow=retry_allow, **(manifest_kw or {}))
     m = validate(doc)
     adapter = adapter or SyntheticAdapter(tmp_path / "sched")

@@ -13,7 +13,7 @@ def base_manifest(**over):
         "stage_digest": "a" * 64,
         "authorization": {"authorized": True, "scope": "engineering"},
         "host": {"kind": "synthetic", "run_root": "/tmp/run"},
-        "roots": [{"root_id": "r1", "command": ["python3", "-c", "print(1)"], "peak_bytes": 1, "reserved_bytes": 2}],
+        "roots": [{"root_id": "r1", "command": ["python3", "/tmp/run/unit.py"], "peak_bytes": 1, "reserved_bytes": 2}],
         "batch": {"size": 1, "concurrency": 1},
         "caps": {"max_units": 1, "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0},
         "retry": {"allowlist": [], "max_per_unit": 1, "streak_limit": 2},
@@ -198,7 +198,7 @@ def test_accounting_defaults_to_requiring_an_independent_charge():
 def test_body_digest_binds_the_roster_while_stage_digest_stays_the_same():
     first = manifest.validate(base_manifest())
     doc = base_manifest()
-    doc["roots"].append({"root_id": "r2", "command": ["python3", "-c", "print(2)"]})
+    doc["roots"].append({"root_id": "r2", "command": ["python3", "/tmp/run/unit2.py"]})
     doc["batch"] = {"size": 2, "concurrency": 1}
     doc["caps"] = {"max_units": 2, "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0}
     second = manifest.validate(doc)

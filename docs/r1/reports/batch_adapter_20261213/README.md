@@ -38,8 +38,11 @@ The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`]
   A resubmitted manifest with the same ID and digest but a changed roster, host, caps or retry block is
   refused and freezes the stage; it cannot silently inherit an old ledger.
 - **Never duplicate a live attempt.** The stable remote name is queried first; an existing status
-  returns the existing submission. A lost acknowledgement leaves the unit `unknown` and reconciles in
-  place. A directory for an attempt the ledger has not reached is an orphan.
+  returns the existing submission. The local backend also takes an `O_EXCL` `claim` file before
+  `Popen`, so two simultaneous submits with the same stable name admit exactly one launcher; the loser
+  adopts the winner's status or reports a lost acknowledgement, never a second command. A lost
+  acknowledgement leaves the unit `unknown` and reconciles in place. A directory for an attempt the
+  ledger has not reached is an orphan.
 - **No silent re-dispatch after a vanished acknowledged job.** An acknowledged unit that disappears
   from the adapter freezes the stage.
 - **Freeze preserves read-only reconciliation.** A freeze stops new submissions, not polling or charge
@@ -50,14 +53,21 @@ The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`]
   `accounting.require_independent_charge: true` (the default) freezes when the report is missing.
 - **No scheduler path to evidence.** The exclusion scan normalises case and punctuation across the
   command, `root_id`, `task`, `arm`, `gpu_uuid`, `host.run_root` and `host.alias`, so `r1.c3`,
-  `r1/c3` and a split `'r1.c' + '3'` are refused before any ledger event is written.
+  `r1/c3` and a split `'r1.c' + '3'` are refused before any ledger event is written. Inline-code
+  flags (`python -c`, `bash -lc`, `perl -e`, ...), shell substitution and script paths outside
+  `host.run_root`/`host.code_root` are refused, so `chr()`, base64 and `python3 /tmp/x.py`
+  indirection never reaches the scheduler.
 - **Cancellation is token-scoped and signal-safe.** The wrapper installs its handlers before the first
   status write and re-checks the flag after `Popen`; the local adapter signals the wrapper's process
   group, so the child cannot inherit a blocked mask and outlive the cancel. If a wrapper is killed
-  outright, its dead pid is reported as an infrastructure failure rather than a status that never
-  changes.
-- **Ledger corruption is a stop.** A snapshot ahead of the event log raises `LedgerCorrupt`; a missing
-  acknowledgement is never assumed idle.
+  outright, its dead pid is reported. If the wrapper's child is still alive the unit is `unknown`
+  and the monitor freezes on the ambiguous state (never a retryable failure); if the child is gone
+  too, it is a terminal infrastructure failure.
+- **Disk admission reserves in-flight writes.** Admission checks
+  `free >= in_flight_reserved_bytes + reserved_bytes + peak_bytes + 5 GiB`, summing every other
+  reserved/submitted/running/unknown/retry-pending unit, not only the candidate.
+- **Ledger corruption is a stop.** A snapshot ahead of the event log and a torn/corrupt event line
+  both raise `LedgerCorrupt`; a missing acknowledgement is never assumed idle.
 
 ## 3. Test matrix
 
@@ -99,10 +109,18 @@ PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cacheprovider \
 | Killed wrapper is a terminal infrastructure failure, not a stuck status | `test_killed_wrapper_is_reported_as_an_infrastructure_failure` | PASS |
 | tmux adapter idempotent + status parse | `test_tmux_adapter_is_idempotent_by_stable_name_and_parses_status` | PASS |
 | GPU visibility/occupancy and sibling-spill refusal | `test_gpu_snapshot_parses_and_detects_sibling_spill` | PASS |
+| Round-2 B1: inline code, substitution and foreign scripts refused | `test_batch_review_fixes.py::test_review_b1_exclusion_scan_refuses_inline_code_and_foreign_scripts`, `...::test_review_b1_stage_local_script_is_accepted` | PASS |
+| Round-2 B2: in-flight disk reservations | `test_batch_review_fixes.py::test_review_b2_disk_admission_counts_in_flight_reservations` | PASS |
+| Round-2 H1: post-launch submit exception is unknown, not retried | `...::test_review_h1_post_launch_submit_exception_is_unknown_and_not_retried` | PASS |
+| Round-2 H2: wrapper-only death is ambiguous and not retried | `...::test_review_h2_wrapper_only_death_is_ambiguous_and_never_retried` | PASS |
+| Round-2 H3: same-name double submit admits one launcher | `...::test_review_h3_same_name_double_submit_claims_once` | PASS |
+| Round-2 H4: missing GPU refuses admission | `...::test_review_h4_missing_gpu_refuses_admission` | PASS |
+| Round-2 M4: streak resets after a different root succeeds | `...::test_review_m4_streak_resets_after_a_different_root_succeeds` | PASS |
+| Round-2 m1: orphan event and counter | `...::test_review_m1_orphan_is_recorded_and_counted` | PASS |
 
-**60 new tests pass** (`60 passed`), and the cancellation and full 60-test file set were repeated
-without a failure. Python 3.12.8, pytest 9.2.0 for the development runs; the matched full suite uses
-the harness interpreter below. The matched base-versus-tip result is in §5.
+**73 new tests pass** (`73 passed`), and the cancellation and full 73-test file set were repeated
+without a failure. The development and matched runs use the harness interpreter (Python 3.11.5,
+pytest 7.4.0). The matched base-versus-tip result is in §5.
 
 ## 4. Real non-evidence demonstration
 
@@ -116,7 +134,7 @@ and later commits add documentation/evidence only, not adapter code); run root
    `bdddddddd-3d8c1ad1b4e6-a01` and `bdddddddd-e4c85a2be391-a01`, then exited through `os._exit(9)`
    without releasing the writer lock (simulated crash). The producer journal recorded intent and
    submitted before the session started.
-2. Two seconds later session `batch-adapter-demo-20261213d` started with `--stale-after 1`, appended
+2. About 17.5 s later session `batch-adapter-demo-20261213d` started with `--stale-after 1`, appended
    `writer_takeover`, found both units `running` and did not resubmit them. It polled to `done`,
    verified both receipts, and closed.
 
@@ -139,13 +157,17 @@ binds a stable, root-derived stage ID and the body digest.
 Session `batch-gpu-probe-20261213b` on the RTX 4090
 (`GPU-4d623e76-7587-ee15-a633-46f60d220d94`): before 394 MiB at `2026-12-13T02:01:14Z`, peak
 `2026-12-13T02:01:15Z` with a 458 MiB increase, compute-app PID 142638 at 450 MiB on the **expected**
-UUID, no sibling GPU (single-card host). `verdict.ok = true`, 64 MiB held ~4 s. Raw evidence:
+UUID, no sibling GPU (single-card host). `verdict.ok = true`. The probe command requested a 64 MiB
+allocation held about 4 s; the JSON records the before/peak snapshots, not the requested size or hold
+duration, so the recorded facts are the +458 MiB rise, the expected UUID and PID 142638. Raw evidence:
 `evidence/gpu-probe-b.json`, `evidence/gpu-probe-b.log`; the local copy is byte-identical to
 `tasl2:/home/dowling/batch_adapter_20261213/gpu-probe-b.json` (sha256 `47fa422f…`), re-checked
-read-only this round. The session is gone and the run directory is preserved.
+read-only this round. The session is gone; the remote run directory is preserved (the local evidence
+carries the JSON/log, not the run directory).
 
-Actual use: **0.0011 GPU-h** on TASL-2 and **~0.000023 CPU-h** on deepthought, far below the card's
-2 GPU-h engineering allowance. No evidence input, test seed or signed-note campaign was touched.
+Actual use: an estimated **0.0011 GPU-h** on TASL-2 (derived from the 4 s hold, not a scheduler
+charge) and **~0.000023 CPU-h** on deepthought, far below the card's 2 GPU-h engineering allowance.
+No evidence input, test seed or signed-note campaign was touched.
 
 ## 5. Matched full suite
 
@@ -160,11 +182,13 @@ AR_HARNESS_ROOT=<harness> PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cachepro
 
 | Side | Result | Log |
 |---|---|---|
-| base `70ba7fce` | _filled by the delivery run_ | `docs/r1/reports/batch_adapter_20261213/evidence/suite-base.txt` |
-| branch tip | _filled by the delivery run_ | `…/suite-tip.txt` |
+| base `70ba7fce` | **155 failed, 5564 passed, 183 skipped, 25 errors, 2 warnings** in 1990.80 s | `docs/r1/reports/batch_adapter_20261213/evidence/suite-base.txt` |
+| branch tip `f34c392ab` | _filled by the delivery run_ | `…/suite-tip.txt` |
 
-The branch adds only `r1/batch/`, four new test files and this documentation; no existing module is
-modified. Failure IDs are compared side by side; a failure present on both sides is not new.
+Both checkouts used Python 3.11.5, pytest 7.4.0 and the same `AR_HARNESS_ROOT`
+(`…/.compute-supervisor/harness-0af0a49c`, HEAD `0af0a49c4b`). The branch adds only `r1/batch/`, four
+new test files and this documentation; no existing module is modified. Failure IDs are compared side
+by side; a failure present on both sides is not new.
 
 ## 6. Limits and explicit non-claims
 
@@ -184,6 +208,20 @@ modified. Failure IDs are compared side by side; a failure present on both sides
   the monitor refuses an unauthorised manifest, but no manifest here authorises a study.
 - **Local schema handshake open.** `SCHEMA.md` is the proposed interchange; the card asked to agree
   it through reports. Local's confirmation or amendment is the remaining pair dependency.
+- **GPU admission is pre-spawn only.** The monitor now refuses a missing/foreign-held `gpu_uuid`
+  through `r1.batch.gpu.default_probe`, but it cannot attribute a child allocation to a card. The
+  post-spawn occupancy check (`assert_visible`) remains a service-level smoke; it is not claimed here.
+- **No live request-ID/port/cache/service-context isolation.** The two-lane tests cover distinct
+  tokens, keys, run dirs, artifacts and a sentinel; a live service pair with distinct ports and
+  caches was not run.
+- **Interruption is monitor-crash, same checkout.** The demo kills the monitor and restarts it from
+  the same code copy; it does not kill the adapter/wrapper mid-batch or restart from a different
+  checkout. A killed-wrapper test covers the status path only.
+- **A/A is not a full pre-action restore.** The tests repeat a command and compare artifacts, pins
+  and charge; they do not snapshot/restore the pre-action ledger, RNG, seeds, model version or caches.
+- **Default receipt checks are thin.** Without `required_artifacts`/`expected_pins`, the monitor
+  verifies state/exit/token/unit key and artifact presence, not command/seed/arm against the reserve;
+  Local's validator is the other half of the interchange.
 
 ## 7. Round-1 independent review and closure
 
@@ -202,7 +240,29 @@ REQUIRED** with six blocking, two high and two minor findings. This delivery clo
 | 7 completed orphans invisible | `scan_orphans` flags unaccounted `done`/`failed` directories; next-attempt names are not masked; tests added |
 | 8 freeze stopped read-only reconciliation | reconcile loop continues after a freeze; sibling collected and verified; test added |
 | 9 stale-fence check-then-act | `writer.guard` `flock` around acquire/heartbeat/append/release; acquisition-race test added |
-| 10 test/evidence gaps | 60 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
+| 10 test/evidence gaps | 73 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
+
+## 7b. Round-2 independent review and closure
+
+The second fresh review (`reviewer-batch`, preserved as
+[`REVIEW-20261213-b-CHANGES-REQUIRED.md`](REVIEW-20261213-b-CHANGES-REQUIRED.md)) returned **CHANGES
+REQUIRED** with B1–B2, H1–H4 and M1–M6/m1–m4. This revision closes the blocking and high findings:
+
+| Finding | Closure |
+|---|---|
+| B1 exclusion still bypassable | inline-code flags, shell substitution and script paths outside `host.run_root`/`host.code_root` are refused; `chr()`, base64, `bash -lc` and `/tmp/x.py` probes are tests |
+| B2 disk ignored in-flight reservations | `reserved_charge` carries `reserved_bytes`/`peak_bytes`; `_admit` sums every live unit into `disk_admission`; test with 10 GiB free and two 3 GiB units admits one |
+| H1 post-launch submit exception retried | generic submit exceptions record `unknown`, not terminal/retry; the next tick reconciles by name; test asserts one job and no resubmission |
+| H2 wrapper-only death left the child alive | the adapter reads `child_pid`; a live child reports `unknown` and the monitor freezes on the ambiguous state; test kills only the wrapper |
+| H3 stable-name TOCTOU | an `O_EXCL` `claim` admits exactly one local launcher; the loser adopts or reports lost acknowledgement; two-thread test asserts one start |
+| H4 GPU probe not wired | a root naming `gpu_uuid` is admitted through `default_probe` when no probe is injected; a missing UUID is blocked; test |
+| M4 streak never reset | `_update_infra_streak` keeps a same-root retry success, resets on a different root's success and persists the list via an `infra_streak` event; test |
+| M1 thinner receipts | documented as a limit; the monitor's checks and Local's validator are the two halves |
+| M5 stale demo provenance | corrected: the demo ran `f78af7237`; later commits changed `adapter.py`, `monitor.py` and `wrapper.py`, so the demo is the nominal path only |
+| m1 orphan event missing | `record_orphan` is emitted before the freeze and `counters.orphans` increments; test |
+| m2 unsupported claims | "two seconds" corrected to ~17.5 s; the 64 MiB/4 s size and the 0.0011 GPU-h figure are marked as estimates not recorded in the JSON |
+| m3 duplicate tick id | documented: the restart resets the demo's tick counter; the raw stream is ambiguous but the ledger is authoritative |
+| m4 narrow races | `frozen()` is read once; a torn event line raises `LedgerCorrupt` |
 
 ## 8. Card discrepancies and open items
 

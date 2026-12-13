@@ -74,12 +74,14 @@ def reconcile_charge(actual: dict | None, reported: dict | None, *, tolerance: f
     return Verdict(not problems, tuple(problems))
 
 
-def disk_admission(free_bytes: int, reserved_bytes: int, peak_bytes: int, *, margin: int = DISK_MARGIN_BYTES) -> Verdict:
-    required = int(reserved_bytes) + int(peak_bytes) + int(margin)
+def disk_admission(free_bytes: int, reserved_bytes: int, peak_bytes: int, *, margin: int = DISK_MARGIN_BYTES,
+                   pending_bytes: int = 0) -> Verdict:
+    required = int(pending_bytes) + int(reserved_bytes) + int(peak_bytes) + int(margin)
     if int(free_bytes) < required:
         return Verdict(
             False,
-            (f"disk shortfall: free {free_bytes} < reserved {reserved_bytes} + peak {peak_bytes} + margin {margin}",),
+            (f"disk shortfall: free {free_bytes} < in-flight {pending_bytes} + reserved {reserved_bytes} "
+             f"+ peak {peak_bytes} + margin {margin}",),
         )
     return Verdict(True, ())
 

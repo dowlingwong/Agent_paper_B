@@ -215,6 +215,22 @@ class SubprocessAdapter:
         if existing is not None and existing.get("state") in ("pending", "running", "done", "failed"):
             return Submission(name, existing.get("pid"), str(run_dir), existing.get("utc", iso()))
         run_dir.mkdir(parents=True, exist_ok=True)
+        # Atomic ownership claim.  The status check above is a check-then-act;
+        # two immediate submits with the same stable name could both pass it.
+        # O_EXCL admits exactly one launcher; a loser either adopts the
+        # winner's status or reports an ambiguous lost acknowledgement and is
+        # reconciled by name, never launched again.
+        claim = run_dir / "claim"
+        try:
+            fd = os.open(claim, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            existing = _read_status(run_dir)
+            if existing is not None and existing.get("state") in ("pending", "running", "done", "failed"):
+                return Submission(name, existing.get("pid"), str(run_dir), existing.get("utc", iso()))
+            raise LostAck(f"claim for {name} exists without a status; refusing a second launcher")
+        else:
+            with os.fdopen(fd, "w") as fh:
+                fh.write(f"{name}\n{token}\n{iso()}\n")
         argv = [
             self.python,
             "-m",
@@ -264,8 +280,26 @@ class SubprocessAdapter:
         status = _status_from_record(record, name)
         if status.state in ("pending", "running") and not _pid_alive(record.get("pid")):
             # The wrapper died without writing a terminal status (SIGKILL, a
-            # host reset).  Report the infrastructure failure; never wait
-            # forever on a status file whose writer is gone.
+            # host reset).  If its child is still alive this is an ambiguous
+            # live unit: report unknown and let the monitor freeze/reconcile,
+            # never a retryable failure.  If the child is gone too, the unit is
+            # a genuine infrastructure failure.
+            child_pid = record.get("child_pid")
+            if isinstance(child_pid, int) and child_pid > 0 and _pid_alive(child_pid):
+                return RemoteStatus(
+                    name,
+                    "unknown",
+                    exit=None,
+                    job_id=status.job_id,
+                    token=status.token,
+                    unit_key=status.unit_key,
+                    started_utc=status.started_utc,
+                    ended_utc=status.ended_utc,
+                    charge=status.charge,
+                    artifacts=status.artifacts,
+                    pins=status.pins,
+                    detail="wrapper pid is gone but the child is still alive; ambiguous live unit",
+                )
             return RemoteStatus(
                 name,
                 "failed",
@@ -278,7 +312,7 @@ class SubprocessAdapter:
                 charge=status.charge,
                 artifacts=status.artifacts,
                 pins=status.pins,
-                detail="wrapper pid is gone",
+                detail="wrapper pid and child are gone",
                 infrastructure_reason="infrastructure_node",
             )
         return status

@@ -1,0 +1,23 @@
+Matched full-suite environment for compute/20261213-02
+======================================================
+
+Base checkout  70ba7fcee49eb864c6e2a22463c60bade2f50821
+Tip checkout   the commit carrying this delivery (see the report and the final backtick)
+
+Interpreter    Python 3.11.5 (/Users/wongdowling/anaconda3/bin/python3.11)
+Pytest         7.4.0 (pluggy 1.0.0)
+AR_HARNESS_ROOT /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/harness-0af0a49c
+               HEAD 0af0a49c4bee598231ab6f2193d3e25a93838a9b
+
+Command (both sides, from the respective checkout):
+
+  AR_HARNESS_ROOT=<harness> PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cacheprovider r1/tests \
+    --ignore=r1/tests/test_trackp_p4_runner.py --ignore=r1/tests/test_trackp_sft_select_stop.py
+
+The two ignores are environment-dependent (trackp runner and SFT-select stop fixtures) and were
+applied to both sides. No other selection, deselect or marker was used.
+
+suite-base.txt is the live capture of the base run, written while the process ran; its final
+summary is `155 failed, 5564 passed, 183 skipped, 2 warnings, 25 errors in 1990.80s (0:33:10)`.
+
+suite-tip.txt is the capture of the tip run on f34c392ab.

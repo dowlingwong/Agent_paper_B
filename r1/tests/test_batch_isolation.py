@@ -170,5 +170,5 @@ def test_killed_wrapper_is_reported_as_an_infrastructure_failure(tmp_path: Path)
         time.sleep(0.05)
     assert status.state == "failed"
     assert status.infrastructure_reason == "infrastructure_node"
-    assert status.detail == "wrapper pid is gone"
+    assert status.detail == "wrapper pid and child are gone"
 

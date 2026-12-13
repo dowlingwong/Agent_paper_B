@@ -216,3 +216,19 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def default_probe(uuid: str) -> bool:
+    """Monitor-side admission probe: the expected card exists and is free.
+
+    This is the pre-spawn visibility check.  The allocation/occupancy probe is
+    ``assert_visible`` and is run by the unit's own service smoke; the monitor
+    cannot attribute a child process to a card, so it refuses a card that is
+    missing or already held by a foreign process.
+    """
+    try:
+        snap = snapshot()
+        assert_free(snap, uuid)
+    except ProbeError:
+        return False
+    return True

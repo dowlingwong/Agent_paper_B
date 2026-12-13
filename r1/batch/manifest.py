@@ -14,6 +14,7 @@ whose authorization block is absent.
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -124,12 +125,56 @@ def _check_text(value: str, where: str, what: str) -> None:
         )
 
 
-def _check_command(command: Any, where: str) -> tuple[str, ...]:
+SHELL_EXECUTABLES = frozenset({"sh", "bash", "zsh", "dash", "ksh"})
+INLINE_EXECUTABLES = frozenset({"python", "python3", "python3.11", "perl", "ruby", "node", "nodejs"})
+SCRIPT_SUFFIXES = (".py", ".sh", ".bash", ".zsh", ".pl", ".rb", ".js", ".mjs", ".cjs")
+# A literal denylist cannot see through ``python -c`` / ``bash -lc`` /
+# ``base64`` payloads.  Refuse inline-code flags for interpreters and shells,
+# and confine every script path to the stage's own run/code roots.  The command
+# itself is still scanned by ``_check_text`` so a literal protected name is
+# refused even when it appears in a script path.
+INLINE_FLAGS = frozenset({"-c", "-lc", "-ec", "-xc", "-e", "-E", "-p", "--command", "--eval"})
+
+
+def _is_under(path: str, root: str) -> bool:
+    try:
+        return Path(os.path.abspath(path)).is_relative_to(Path(os.path.abspath(root)))
+    except (OSError, ValueError):
+        return False
+
+
+def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()) -> tuple[str, ...]:
     if not isinstance(command, (list, tuple)) or not command or not all(isinstance(p, str) and p for p in command):
         raise ManifestError(f"{where}: command must be a non-empty list of non-empty strings")
     if any("\x00" in p or "\n" in p for p in command):
         raise ManifestError(f"{where}: command contains a control character")
     _check_text(" ".join(command), where, "command")
+    exe = Path(command[0]).name
+    shell = exe in SHELL_EXECUTABLES
+    interpreter = exe in INLINE_EXECUTABLES
+    for arg in command[1:]:
+        if arg.startswith("-"):
+            if arg in INLINE_FLAGS:
+                raise ManifestError(f"{where}: inline-code flag {arg!r} is refused; use a script under the stage root")
+            if shell and not arg.startswith("--") and "c" in arg[1:]:
+                raise ManifestError(f"{where}: shell flag {arg!r} would evaluate inline code")
+            if interpreter and not arg.startswith("--") and any(flag in arg[1:] for flag in "eEp"):
+                raise ManifestError(f"{where}: interpreter flag {arg!r} would evaluate inline code")
+            continue
+        if "$(" in arg or "`" in arg or "${" in arg:
+            raise ManifestError(f"{where}: command argument contains shell substitution {arg!r}")
+        if "/" in arg or arg.endswith(SCRIPT_SUFFIXES):
+            if ".." in Path(arg).parts:
+                raise ManifestError(f"{where}: command path escapes its root: {arg!r}")
+            if not os.path.isabs(arg):
+                # The wrapper runs with cwd=run_dir, so a relative script is
+                # stage-local; an absolute script must be under a stage root.
+                continue
+            if not allowed_roots or not any(_is_under(arg, root) for root in allowed_roots):
+                raise ManifestError(
+                    f"{where}: command script {arg!r} is outside the stage run/code roots; "
+                    "batch execution may only run stage-local scripts"
+                )
     return tuple(command)
 
 
@@ -194,6 +239,10 @@ def validate(obj: dict[str, Any]) -> StageManifest:
     _check_text(str(host["run_root"]), "host", "run_root")
     if host.get("alias"):
         _check_text(str(host["alias"]), "host", "alias")
+    allowed_roots = [str(host["run_root"])]
+    if host.get("code_root"):
+        _check_text(str(host["code_root"]), "host", "code_root")
+        allowed_roots.append(str(host["code_root"]))
 
     roots_raw = _need(obj, "roots", list, "manifest")
     if not roots_raw:
@@ -220,7 +269,7 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         _check_text(arm, where, "arm")
         if raw.get("gpu_uuid"):
             _check_text(str(raw["gpu_uuid"]), where, "gpu_uuid")
-        command = _check_command(_need(raw, "command", (list, tuple), where), where)
+        command = _check_command(_need(raw, "command", (list, tuple), where), where, tuple(allowed_roots))
         seed = raw.get("seed")
         if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
             raise ManifestError(f"{where}: seed must be an integer or null")
