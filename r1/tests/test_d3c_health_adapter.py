@@ -26,7 +26,8 @@ class Fake(BaseHTTPRequestHandler):
     def do_GET(self):
         data = self.server.health if self.path == "/health" else b'{"data":[{"id":"fixture"}]}'
         self.send_response(self.server.code)
-        self.send_header("Content-Length", str(len(data)))
+        for key, value in getattr(self.server, "framing", [("Content-Length", str(len(data)))]):
+            self.send_header(key, value)
         self.end_headers()
         self.wfile.write(data)
 
@@ -186,4 +187,17 @@ def test_identity_changes_during_probe(site, monkeypatch):
 
 def test_reject_ambiguous_status(site):
     site.server.health = b'{"status":"error","status":"ok"}'
+    assert request(site)[0] == 503
+
+
+@pytest.mark.parametrize("framing", [
+    [("Content-Length", "99")],
+    [("Content-Length", "15"), ("Content-Length", "15")],
+    [("Content-Length", "invalid")],
+    [("Content-Length", "15"), ("Transfer-Encoding", "chunked")],
+    [("Transfer-Encoding", "identity")],
+    [("Transfer-Encoding", "chunked"), ("Transfer-Encoding", "chunked")],
+])
+def test_bad_health_framing(site, framing):
+    site.server.framing = framing
     assert request(site)[0] == 503

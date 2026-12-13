@@ -85,8 +85,15 @@ def health(pid, lease):
         conn.request("GET", "/health")
         response = conn.getresponse()
         require(response.status == 200)
+        sizes = response.headers.get_all("Content-Length", [])
+        enc = response.headers.get_all("Transfer-Encoding", [])
+        require(len(sizes) + len(enc) <= 1)
+        if enc:
+            require(enc[0].lower() == "chunked" and response.chunked)
+        if sizes:
+            require(re.fullmatch("[0-9]+", sizes[0]) and int(sizes[0]) <= 65536)
         body = response.read(65537)
-        require(len(body) <= 65536)
+        require(len(body) <= 65536 and (not sizes or len(body) == int(sizes[0])))
         status = json.loads(body, object_pairs_hook=unique_fields)["status"]
         require(status == "ok" and before == identity(pid, lease))
         return json.dumps(dict(status=status, pid=before[0], gpu_uuid=before[-1],
