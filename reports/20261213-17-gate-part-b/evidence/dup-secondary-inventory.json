@@ -1,0 +1,50 @@
+{
+ "schema": "r1.c3.gate_dup_secondary_evidence/v1",
+ "task": "compute/20261213-17 Part B",
+ "run": "dup_secondary",
+ "host": "deepthought",
+ "user": "dwong",
+ "checkout": "/work/dwong/c3_gate_read_20261212/attempt-02/checkout",
+ "input_main": "5ecbc539ce70ccc266087d45416ae5343d909dd8",
+ "branch": "gate-20261213-a2-dup-secondary",
+ "commit": "a5833620d7b3a91daa15ae14d578cfae031a8cd3",
+ "parent": "5ecbc539ce70ccc266087d45416ae5343d909dd8",
+ "tmux_key": "gate-a2-dup-20261213b",
+ "pane": "%0",
+ "pane_pid": 3537583,
+ "started_utc": "2026-12-13T15:04:45Z",
+ "finished_utc": "2026-12-13T15:04:55Z",
+ "wrapper_rc": 0,
+ "statistical_stop_present": false,
+ "wrapper_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "wrapper_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "files": {
+  "gate_report.json": "89ac11b8db814de9d6ecbe9362bb58c3026301b5cc802857e226e2402efd2671",
+  "input.json": "e555b97c2b619ead8098522fc24deb1063b84a4461eb3c7c07a6d9e86396c641",
+  "SHA256SUMS": "a9b4685e7cf53abe02ef4e08100eb1eb294a6b6b75d4ef8ce6db8fe4e886be51"
+ },
+ "input_equals_step5_dup_secondary": true,
+ "step5_dup_secondary_sha256": "e555b97c2b619ead8098522fc24deb1063b84a4461eb3c7c07a6d9e86396c641",
+ "driver": {
+  "corrected": "/work/dwong/c3_gate_read_20261212/gate-a2-capture2b.sh",
+  "corrected_sha256": "5a4886f9b8df0b2048a5a4be4b85075e1820ab8f9da6ffa98f085e6a644c19f1",
+  "failed": "/work/dwong/c3_gate_read_20261212/gate-a2-capture2.sh",
+  "failed_sha256": "7834f70df1e7079925165547140282c30596a25067d8f82d088e0e8fdb6745a6",
+  "one_line_change": "line 32: echo \"NO_$RUN_OUTPUT\" -> echo \"NO_${RUN}_OUTPUT\"",
+  "bash_n": "PASS",
+  "set_u_stub": "PASS"
+ },
+ "logs": {
+  "success_log": "/work/dwong/c3_gate_read_20261212/gate-a2-dup-b.log",
+  "success_log_sha256": "db37debacc1fe55242228fe490182f78321a6cbe9a78bb33456e8da9e6bb2fd9",
+  "failed_log": "/work/dwong/c3_gate_read_20261212/gate-a2-dup.log",
+  "failed_log_sha256": "4c3d0947a836d679a565d53a8d8f1e992c0cfd422b652bbd6e6f379cce47bb8f"
+ },
+ "attempt_record": {
+  "before_sha256": "c436030228fc003b314250be62e7bd84e0bbdaf372849c067c440ee57875f83f",
+  "after_sha256": "ecbe6062710b64b989fa1a96492e6cca773df3ccd62d8cdcc4ae18064c27db75",
+  "status_after": "dup_secondary_published"
+ },
+ "gate_report_opened_by_compute": false,
+ "note": "gate_report.json hashed only; its values were not read, parsed or printed by Compute."
+}
