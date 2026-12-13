@@ -322,6 +322,10 @@ main c30c2e49) and run by Local (755dc43d) → result review routed. Compute on 
 **~17:25:** Paper C oracle study result VALID (2a80b690; byte-identical rerun; 32 gains recomputed) → merged code + sealed outputs + reviews to
 main a523a4766 (11 oracle/prediction tests pass; D8 OK). Readout → writer -27.
 
+**18:08 inspection:** D.3c M9 /proc race diagnostic (base 17/20, tip 19/20) → M9 attempt 2 accepted with that one ID excluded (coordinator); Compute
+to assemble addendum + runtime JSON and dry-validate. Compute -18 batch GPU conditions C1–C4 delivered (worker review ACCEPT WITH MINORS; suite
+running) → tier-E when the suite lands. Writer -27 Paper C oracle readout delivered → diff check. Local writing a dependency report (-18).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
