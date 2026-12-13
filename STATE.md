@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 48ed5ae63 · manuscript main 5349b60e · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` f30321feb · manuscript main 5349b60e · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -331,6 +331,11 @@ ordering (runtime needs a TASL-7 proposer attestation that requires starting the
 asked the D.3c reviewer for the compliant sequence. Remote storage inventory complete (ecebe186: 150 EVIDENCE, 5 ACTIVE, 62 SCRATCH 221.5 GB,
 79 UNKNOWN; Ada / at 98%) → per-item SCRATCH clearance cross-check routed (coord-20261213-scratch-clearance). Compute -18 C1–C4 suite 0 new →
 tier-E re-check. Writer -27 published (main 76e9d684).
+
+**~19:05:** D.3c launch sequence recorded (PLAN 13 Dec (n) R1-D3C-LAUNCH-SEQUENCE + R1-D3C-M9-RACE-EXCLUSION, main 0366b17b) → Compute go for
+steps 1–3 (pre-lease checks; TASL-7 proposer §3 staging for the attestation; runtime + launch spec). Batch C1–C4 tier-E (a4eaa543 §10): ACCEPT
+for pilot use with P1 (no card-admission override — all eight Ada cards had foreign apps) → merged INERT to main f30321feb (358 batch tests);
+P1 added to compute -13 and writer -21.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
