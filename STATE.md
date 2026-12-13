@@ -58,6 +58,13 @@ reassigned to Writer (Design role) as writer/20261213-05/-06. Local on X3 / P0. 
 interaction 5→40, 560 roots / 6,720 campaigns, sim power 87% at 0.30) → fresh design review routed (review-20261213-budget-design-claude).
 Local finishing P0 matched suite (tip 94F vs base 94F). Compute in a new round on compute/20261213-02. Migration phase 1: 24 items done; free 253 GiB.
 
+**05:37 inspection:** holder OK; panes alive. Compute 275/276: batch adapter delivered (compute-20261213-02-batch-host-adapter 21a47d9e;
+r1/batch only; matched suite 0 new IDs; worker review j ACCEPTED WITH CONDITIONS) → coordinator tier-E review routed
+(review-20261213-batch-adapter-claude); Compute queue empty → carded compute/20261213-03 D.3c launch readiness (no launch). Writer -06
+Paper C Q2 revision (fdd72df7; recommends deferring collection; its precision approximation failed validation) → fresh review routed
+(review-20261213-paperc-q2-claude). Migration: item d3c-c4-evidence-20261211 failed at rm (read-only pytest fixture dir) after verified copy;
+the 2 leftover files hash-match the archive → chmod u+w + rm, logged by hand. 26 items done; free 257 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -72,7 +79,8 @@ Workers move or delete nothing until "migration closed".
 ### Compute — DeepSeek Flash via DSH (`paperb-compute`)
 0. `compute/20261213-90` storage inventory (report only) — FIRST
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
-2. `compute/20261213-02` batch host adapter, monitor, isolation + recovery tests on non-evidence fixtures (≤ 2 GPU-h) — ready after -01
+2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
+2b. `compute/20261213-03` D.3c launch readiness without launch — NEXT
 3. `compute/20261212-01` test releases — attempt 2 COMPLETE; **nothing to run**; waits for the author ruling + coordinator push
 4. `compute/20261210-02` D.3c engineering smoke — blocked: combined coordinator tier-E review (smoke draft + driver + pre-decl R2), then the
    author's smoke signature
