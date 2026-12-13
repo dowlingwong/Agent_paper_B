@@ -57,8 +57,15 @@ def _charge(started: float, *, gpu_seconds: float | None = None, gpu_admitted: b
             gpu_hours = 0.0
             gpu_source = "env_override_invalid"
     elif gpu_seconds is not None:
-        gpu_hours = max(0.0, float(gpu_seconds)) / 3600.0
-        gpu_source = "nvidia_smi_session"
+        if float(gpu_seconds) <= 0.0 and gpu_admitted:
+            # C2: the unit was admitted to a card but the whole-session sample
+            # saw no membership.  A zero here is not a measured zero: the
+            # monitor must freeze rather than book a GPU root as free.
+            gpu_hours = 0.0
+            gpu_source = "no_sample"
+        else:
+            gpu_hours = max(0.0, float(gpu_seconds)) / 3600.0
+            gpu_source = "nvidia_smi_session"
     elif gpu_admitted:
         # The unit was admitted to a card but no card sample could be read.
         # Never present this as a measured zero: the monitor freezes on it.

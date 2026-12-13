@@ -278,6 +278,46 @@ def test_charge_marks_a_failed_probe_as_no_sample():
     assert wrapper._charge(0.0, gpu_seconds=None, gpu_admitted=False)["gpu_hours_source"] == "not_admitted"
 
 
+def test_charge_treats_a_measured_zero_on_an_admitted_card_as_no_sample():
+    """C2: a card unit whose whole-session sample sees no membership is unmeasured."""
+    charge = wrapper._charge(0.0, gpu_seconds=0.0, gpu_admitted=True)
+    assert charge["gpu_hours"] == 0.0
+    assert charge["gpu_hours_source"] == "no_sample"
+
+
+def test_wrapper_measured_zero_is_no_sample_for_a_card_unit(tmp_path: Path, monkeypatch):
+    """C2: the wrapper's measured-zero path must reach the monitor as no_sample."""
+    run_dir = tmp_path / "unit"
+    run_dir.mkdir()
+    script = tmp_path / "sleep.py"
+    script.write_text("import time\ntime.sleep(0.25)\n")
+    monkeypatch.delenv("BATCH_GPU_HOURS", raising=False)
+    monkeypatch.setattr(wrapper, "GPU_SAMPLE_INTERVAL_S", 0.02)
+    monkeypatch.setattr(wrapper, "_compute_app_pids", lambda _uuid: {999})
+    monkeypatch.setattr(wrapper, "_session_member_pids", lambda _sid, _pgid: {4242})
+    rc = wrapper.main(
+        [
+            "--run-dir",
+            str(run_dir),
+            "--name",
+            "b" + "b" * 8 + "-gpu-a01",
+            "--unit-key",
+            "gpu",
+            "--token",
+            "tok",
+            "--gpu-uuid",
+            "GPU-test",
+            "--",
+            sys.executable,
+            str(script),
+        ]
+    )
+    assert rc == 0
+    record = json.loads((run_dir / "status.json").read_text())
+    assert record["charge"]["gpu_hours"] == 0.0
+    assert record["charge"]["gpu_hours_source"] == "no_sample"
+
+
 def test_wait_returns_none_when_no_card_sample_succeeds():
     clock = _FakeClock()
     child = _FakeChild(clock, 2, 5.0)
