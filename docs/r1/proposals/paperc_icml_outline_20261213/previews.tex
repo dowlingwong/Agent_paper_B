@@ -1,5 +1,4 @@
-% Unselected Paper C Q2 copy. Input once. Each preview is conditional.
-% Keep the default until a reviewed, authorized fresh result is released.
+% The digits development study stopped. Fresh comparisons remain unmeasured.
 \newcommand{\PCQTwoPending}{No fresh paired estimate is available.}
 \newcommand{\PCQTwoCount}{\textnormal{[eligible roots pending]}}
 \newcommand{\PCQTwoSwitch}{\textnormal{[switch fraction pending]}}
@@ -45,13 +44,16 @@
 \newcommand{\PCQTwoUnavailable}{%
   \textbf{Conditional preview (unresolved).} \PCQTwoReason{}
   We could not determine the direction of the gain.}
-% Development only. Requires a nonempty eligible late set and a1 = aK throughout.
-\newcommand{\PCQTwoDevCount}{\textnormal{[late development count pending]}}
+% Development freeze e52bb5aa, confirmed in review 425854ac.
+\newcommand{\PCQTwoDevCount}{15}
 \newcommand{\PCQTwoAlwaysKeep}{%
-  \textbf{Conditional preview (development STOP).}
-  The terminal rule kept the candidate at all \PCQTwoDevCount{}
-  eligible late development decisions. A constant keep preference
-  explains every choice there. The rule gave us no way to identify
-  candidates worth discarding. We stopped before testing on fresh
-  searches, so the predicted benefit remains unresolved.}
-\newcommand{\PCQTwoReading}{\PCQTwoPending}
+  \textbf{Development study stopped.}
+  A tree fitted on 24 development searches recommended keeping the
+  candidate at all \PCQTwoDevCount{} eligible late decisions, including
+  when we left each search out in turn. Its predictions had the same
+  sign on both sides of the split. Always keeping made identical choices.
+  The reference discarded ten measurement ties and kept only once.
+  Its threshold may reject ties too readily. We lack support for a
+  state-dependent rule here. Whether later search changes the best
+  action remains open. We did not test a gain on fresh searches.}
+\newcommand{\PCQTwoReading}{\PCQTwoAlwaysKeep}
