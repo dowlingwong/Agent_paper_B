@@ -69,6 +69,11 @@ class RemoteStatus:
     pins: dict | None = None
     detail: str | None = None
     infrastructure_reason: str | None = None
+    local_receipt: dict | None = None
+    pid: int | None = None
+    child_pid: int | None = None
+    child_sid: int | None = None
+    child_pgid: int | None = None
 
 
 class Adapter(Protocol):
@@ -259,7 +264,7 @@ class SyntheticAdapter:
             raise LostAck(f"submitted {name} as {job_id}, acknowledgement lost")
         return Submission(name, job_id, str(run_dir), record["utc"])
 
-    def advance(self, name: str, state: str, exit: int | None = None, *, charge: dict | None = None, infrastructure_reason: str | None = None) -> dict:
+    def advance(self, name: str, state: str, exit: int | None = None, *, charge: dict | None = None, infrastructure_reason: str | None = None, local_receipt: dict | None = None) -> dict:
         if state not in ("pending", "running", "done", "failed"):
             raise AdapterError(f"bad synthetic state {state!r}")
         path = self._path(name)
@@ -272,6 +277,8 @@ class SyntheticAdapter:
         record["infrastructure_reason"] = infrastructure_reason
         if charge is not None:
             record["charge"] = charge
+        if local_receipt is not None:
+            record["local_receipt"] = local_receipt
         atomic_write_json(path, record)
         return record
 
@@ -290,6 +297,7 @@ class SyntheticAdapter:
             ended_utc=record.get("ended_utc"),
             charge=record.get("charge"),
             infrastructure_reason=record.get("infrastructure_reason"),
+            local_receipt=record.get("local_receipt"),
         )
 
     def cancel(self, name: str, run_dir: Path, token: str) -> bool:
@@ -737,4 +745,9 @@ def _status_from_record(record: dict, name: str) -> RemoteStatus:
         pins=record.get("pins"),
         detail=record.get("detail"),
         infrastructure_reason=record.get("infrastructure_reason"),
+        local_receipt=record.get("local_receipt"),
+        pid=record.get("pid"),
+        child_pid=record.get("child_pid"),
+        child_sid=record.get("child_sid"),
+        child_pgid=record.get("child_pgid"),
     )

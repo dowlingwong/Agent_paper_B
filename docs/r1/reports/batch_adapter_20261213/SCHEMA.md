@@ -175,11 +175,17 @@ failure freezes the stage.
 
 Charge is compared field-by-field (`gpu_hours`, `cpu_hours`, `money_cny`)
 against an independent probe or adapter `scheduler_charge` report; a mismatch
-freezes the stage and is not written off as rounding. Without an independent
-report the unit estimate is recorded as `charge_ok: null` and accumulated in
-`unverified_charges`, never labelled reconciled. A manifest with
-`accounting.require_independent_charge: true` (default) freezes when the report
-is missing.
+freezes the stage and is not written off as rounding.  The host-process probe is
+cumulative only to its observation instant, so a sample taken while the child is
+alive is a **lower bound**: the monitor keeps the last sample *for that attempt*,
+and at collect accepts a terminal wrapper charge at or above it (the residual is
+the sampling gap) while a terminal charge below it freezes.  A sample older than
+`accounting.max_charge_age_seconds` at exit also freezes.  A final scheduler or
+accounting report that is queryable after exit remains the preferred source.
+Without an independent report the unit estimate is recorded as `charge_ok: null`
+and accumulated in `unverified_charges`, never labelled reconciled. A manifest
+with `accounting.require_independent_charge: true` (default) freezes when the
+report is missing.
 
 ## 4. Admission and retry
 
@@ -217,14 +223,110 @@ is missing.
 - **Freeze:** new submissions stop, but polling and charge/receipt collection for
   existing jobs continue read-only.
 
-## 5. What Local may replace
+## 5. Integrated Local policy
 
-`manifest.validate` is the only schema hook. The monitor consumes a
-`StageManifest`; a Local validator that returns an equivalent object (or this
-one) is sufficient. **A replacement `StageManifest` must supply
-`Root.script_index`, `Root.script_sha256` and, when `command[0]` is a path, a
-non-empty `Root.executable_sha256`.** The monitor passes them to the adapter,
-which refuses to launch without them. Local's ledger/validator may own the
-durable keyed reservations; Compute's adapter only requires the stable key and
-remote name. Please confirm or amend this schema in your report so the two units
-do not diverge.
+The monitor consumes a `StageManifest`; Local's independent policy lives in
+`r1/batch/policy.py` (moved out of `r1/c3` by `local/20261213-12`). A replacement
+`StageManifest` must supply `Root.script_index`, `Root.script_sha256` and, when
+`command[0]` is a path, a non-empty `Root.executable_sha256`. The monitor passes
+them to the adapter, which refuses to launch without them.
+
+Compute's `ledger.jsonl` is the only durable ledger. Local's reference
+`BatchLedger` remains available for synthetic policy tests, but the integrated
+path never writes it. `r1.batch.policy.project_compute_manifest` is Local's
+tested generator entry point; it parses the accepted Local manifest and delegates
+to the agreed projection. Local identifiers are ASCII-only, so Unicode
+confusables cannot bypass the one-shot exclusions.
+
+## 6. v1.1 integration additions (`compute/20261213-12`)
+
+These are additive; a v1 manifest without them still validates.  The integration
+rule is **one Compute unit = one Local root**, never one unit per child.
+
+| Field | Meaning |
+|---|---|
+| `pins` | The accepted Local `pins` object, carried verbatim into every Local receipt. |
+| `roots[].local` | The accepted Local root verbatim (`root_id`, `task`, `children`, `seeds`, `arms`, `budgets`, `audit_policy`). Its presence makes the root *Local-carried*: the driver must write `local_receipt.json`, and the monitor will not verify the unit without Local's validator. |
+| `roots[].arms` | The accepted Local root's arm labels.  A multi-arm paired root is counted against every arm for `caps.per_arm`; the unit key still uses the single `arm`. |
+| `roots[].worker` | Optional worker identity for `caps.per_worker`. |
+| `roots[].tokens`, `roots[].device_hours`, `roots[].money_usd` | Optional per-root counters for the remaining hard caps. |
+| `batch.boundaries` | `["task"]`; the mandatory Local task boundary.  Compute's refill never crosses an unclosed batch. |
+| `caps.per_arm`, `caps.per_worker` | Object of non-negative integer unit limits. |
+| `caps.max_tokens`, `caps.max_device_hours`, `caps.max_money_usd` | Aggregate hard caps in their own units. |
+| `stop.liveness_timeout_seconds` | Freeze a running unit whose adapter-reported start age exceeds it.  This is an engineering liveness guard, never a scientific outcome. |
+| `accounting.max_charge_age_seconds` | A charge report older than this freezes the unit; a report without `observed_utc` is stale. |
+| `accounting.charge_tolerance` | Numeric tolerance for the independent-charge comparison (default `1e-6`). |
+
+The one canonical ledger is Compute's `ledger.jsonl`.  Local's `validate_receipt`
+is called with a read-only snapshot projected by `r1.batch.interop.snapshot_for_local`;
+there is no second ledger and no Local ledger write.  A Local-carried manifest
+(`roots[].local` present) is refused before submission unless the caller injects
+Local's validator; the CLI requires `--local-manifest`.  A batch close refuses
+any unresolved Local `missingness` code (`unknown_billing`, `unresolved_job`,
+`missing_run`), and it requires the preceding batch close.  `r1.batch.interop.close_batch`
+seals a `r1.batch.batch-receipt/v1` record with `previous_close_sha256` and
+`close_sha256` after a full reconciliation (`jobs`, `leases`, `billing`,
+`artifacts` all empty).
+
+The unit driver writes `local_receipt.json` in its attempt directory with:
+`status` (optional), `start_hash`, `restore_hash`, `run_ids`, `job_ids`,
+`seed_sets`, `checksums`, `resources`, `missingness`, `aa` and
+`failure_cause`.  For a stopped attempt it also supplies the ordered subset
+`children` (empty when nothing started).  `job_ids` and `run_ids` must have one
+entry per receipt child; Compute does not fabricate child identities.  The
+wrapper records the sidecar in `status.json`; the monitor supplies `owner`,
+`pins`, `children`, `order`, `charges` and the process charge verdict.  A
+terminal collect uses the last independent charge sample taken while the child
+was alive, because the wrapper has already reaped the PID.
+
+Two adapter-derived stop receipts close the failure paths where no driver can
+write the sidecar (review B7/B8).  Both cover zero started children, declare
+every unstarted child in `missingness` (code `resolved` when the charge position
+reconciles, `unknown_billing` otherwise), carry a `failure_cause` from the
+manifest allowlist and are validated by Local's validator before use:
+
+- an infrastructure terminal with no `local_receipt.json` gets a synthesized
+  `infrastructure_stop` receipt from the adapter's terminal evidence;
+- a positively absent lost-ack attempt gets the same receipt with
+  `failure_cause: infrastructure_lost_ack`, `positive_absence: true`, zero
+  charge and `charges_reconciled: true`, so a successful retry closes with
+  attempt sequence `[1, 2]`.
+
+## 7. Local integration additions (`local/20261213-12`)
+
+- `r1.batch.policy.retry_decision` is the single retry decision point. It returns
+  `ALLOW`, `HOLD` (an earlier roster root has no first-attempt receipt; no halt),
+  or `DENY` (stop). Compute calls it for every Local-carried root before recording
+  a retry. A known adjacent two-root infrastructure streak is evaluated before the
+  gap result.
+- The reference `BatchLedger` uses one deterministic owner per stage
+  (`local-<stage_digest[:16]>`). Its halt records are stage-scoped; a halt in one
+  stage does not block another stage in the same file.
+- An `empty` Paper C Q2 receipt may carry an additive `reference_run` object:
+  `{run_id, job_id, resources, actual_charge}`. Top-level branch resources and
+  charge remain zero. Local's accounting, duplicate-ID checks and batch-close
+  validation include the reference run.
+- `r1.batch.policy.map_compute_status` owns the Compute→Local status mapping,
+  including driver-declared `empty` and adapter-verified infrastructure stops.
+- `r1.batch.policy.build_batch_close` and `validate_batch_close` own Local's
+  hash-linked close payload. Compute's `interop.close_batch` calls the builder for
+  Local-carried batches and records it in the one Compute ledger.
+- Driver-declared Local statuses must match adapter process truth. `empty` and
+  `complete` require `done/0`; `scientific_failure` and `policy_stop` require a
+  non-infrastructure failure; `infrastructure_stop` requires an adapter-reported
+  infrastructure reason. Contradictions freeze before verification or close.
+- Local run/job-ID uniqueness is stage-wide, includes `reference_run` IDs, and is
+  checked before a receipt is verified or recorded as scientific.
+- Local `accounting.caps` are checked against the canonical snapshot plus the
+  proposed root reservation before every dispatch, including retries.
+- Compute command validation rejects non-ASCII text and scans every non-path
+  argument for excluded operation names; path checks remain literal, resolved and
+  basename-aware.
+- Before the first stage event or submission, Compute cross-checks the complete
+  Local manifest against the projection: identity, pins, authorization
+  note/hash/row, ordered roots and local payloads, arm rosters, batch policy and
+  retry policy.
+- A Local accounting-cap refusal is a durable STOP, not a skippable blockage; the
+  monitor does not advance to a later root.
+- Local's close builder validates the predecessor close digest and supports both
+  Compute close records and the reference ledger's string batch key.

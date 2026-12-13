@@ -22,12 +22,18 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import adapter as adapters
+from . import interop
 from . import manifest as manifest_mod
 from . import receipts
 from .ledger import Fenced, Ledger, LedgerError, unit_key
-from .util import iso
+from .policy import BatchStop, check_accounting
+from .util import iso, parse_utc, utcnow
 
 STATUS_ABSENT_CHECKS = 2
+# A refusal that can clear on its own (a busy GPU lane, a temporarily failed
+# host probe) may block for at most this many consecutive refills; after that
+# the stage freezes instead of looping silently forever (I1).
+TRANSIENT_BLOCK_TICKS = 5
 
 
 @dataclass
@@ -63,9 +69,13 @@ class Monitor:
         host: str | None = None,
         charge_probe: Callable[[dict, adapters.RemoteStatus], dict | None] | None = None,
         gpu_probe: Callable[[str], bool] | None = None,
+        occupancy_probe: Callable[[str], bool] | None = None,
         absence_grace_s: float = 0.0,
         required_artifacts: tuple[str, ...] = (),
         expected_pins: dict | None = None,
+        local_manifest: Any = None,
+        local_validator: Callable[[Any, Any, Any], Any] | None = None,
+        clock: Callable[[], Any] = utcnow,
     ) -> None:
         self.manifest = manifest
         self.adapter = adapter
@@ -74,9 +84,13 @@ class Monitor:
         self.host = host
         self.charge_probe = charge_probe
         self.gpu_probe = gpu_probe
+        self.occupancy_probe = occupancy_probe
         self.absence_grace_s = absence_grace_s
         self.required_artifacts = required_artifacts
         self.expected_pins = expected_pins
+        self.local_manifest = local_manifest
+        self.local_validator = local_validator
+        self.clock = clock
         self.run_root = Path(manifest.host["run_root"])
         self._last_tick_utc = 0.0
 
@@ -90,11 +104,63 @@ class Monitor:
     def run_dir(self, name: str) -> Path:
         return self.run_root / name
 
+    def _local_binding_problem(self) -> str | None:
+        carried = [root for root in self.manifest.roots if root.local is not None]
+        if not carried:
+            return None
+        if self.local_manifest is None:
+            return "Local-carried Compute manifest has no accepted Local manifest"
+        local = self.local_manifest
+        if self.manifest.stage_id != local.data["stage_id"] or self.manifest.stage_digest != local.stage_digest:
+            return "Local/Compute stage identity differs"
+        if self.manifest.pins != local.data["pins"]:
+            return "Local/Compute pins differ"
+        auth = self.manifest.authorization
+        scope = local.data["scope"]
+        if auth.get("note_path") != scope["approved_note_path"] or \
+                auth.get("note_sha256") != scope["approved_note_sha256"] or \
+                auth.get("authorization_row") != scope["authorization_row"]:
+            return "Local/Compute authorization note, hash or row differs"
+        if len(self.manifest.roots) != len(local.roots):
+            return "Local/Compute root counts differ"
+        for compute_root, local_root in zip(self.manifest.roots, local.roots):
+            if compute_root.root_id != local_root["root_id"] or compute_root.task != local_root["task"]:
+                return "Local/Compute root order or task differs"
+            if compute_root.local != local_root:
+                return f"Local/Compute root payload differs for {local_root['root_id']}"
+            if tuple(compute_root.arms) != tuple(local_root["arms"]):
+                return f"Local/Compute arm roster differs for {local_root['root_id']}"
+        if self.manifest.batch_size != local.data["batch"]["size"] or \
+                list(self.manifest.batch_boundaries) != local.data["batch"]["boundaries"] or \
+                self.manifest.concurrency != local.data["batch"]["concurrency"]:
+            return "Local/Compute batch policy differs"
+        policy = local.data["retry"]
+        expected_allowlist = policy["allowlist"] if policy["permission"] == "one_infrastructure_retry" else []
+        if self.manifest.retry.get("max_per_unit") != policy["max_attempts"] - 1 or \
+                self.manifest.retry.get("allowlist") != expected_allowlist or \
+                self.manifest.retry.get("streak_limit") != policy["distinct_root_streak"]:
+            return "Local/Compute retry policy differs"
+        return None
+
     # ------------------------------------------------------------------- tick
     def run_once(self, *, release_after: bool = False) -> TickResult:
         self.ledger.acquire(self.owner, self.host)
         result = TickResult()
         try:
+            if self.local_validator is None and any(root.local is not None for root in self.manifest.roots):
+                # B1: a Local-carried unit must never be verified by Compute
+                # alone.  Refuse before any submission rather than silently
+                # accepting the process-level receipt as the whole receipt.
+                reason = "Local-carried stage requires Local's independent validator"
+                self.ledger.freeze(reason, by="monitor")
+                result.frozen = reason
+                return result
+            binding_problem = self._local_binding_problem()
+            if binding_problem is not None:
+                reason = f"Local/Compute manifest binding refused: {binding_problem}"
+                self.ledger.freeze(reason, by="monitor")
+                result.frozen = reason
+                return result
             state = self.ledger.state()
             try:
                 self.ledger.init_stage(
@@ -133,7 +199,13 @@ class Monitor:
             if frozen:
                 result.frozen = frozen.get("reason")
             else:
-                self._refill(result)
+                # A batch is sealed before the next one is admitted.  The final
+                # short batch closes as-is; a refusal freezes the stage.
+                self._close_ready_batches()
+                if self.ledger.frozen():
+                    result.frozen = self.ledger.frozen().get("reason")
+                else:
+                    self._refill(result)
             active = sum(1 for unit in self.ledger.state()["units"].values() if unit["state"] in ("reserved", "submitted", "running", "unknown"))
             result.active = active
             counts = {}
@@ -215,6 +287,30 @@ class Monitor:
         run_dir = self.run_dir(name)
         status = self.adapter.status(name, run_dir)
         if status.state in ("pending", "running"):
+            # B4: the host counter must be sampled while the child is alive.
+            # The terminal collect can then use the last live sample even
+            # though the wrapper has already reaped the PID.
+            if self.charge_probe is not None:
+                try:
+                    sample = self.charge_probe(unit, status)
+                except Exception:  # noqa: BLE001 - a failed sample is not absence
+                    sample = None
+                if sample is not None:
+                    self.ledger.record_charge_sample(key, sample)
+            liveness = (self.manifest.stop or {}).get("liveness_timeout_seconds")
+            started = status.started_utc or unit.get("started_utc")
+            if liveness and started:
+                try:
+                    age = (self.clock() - parse_utc(started)).total_seconds()
+                except (TypeError, ValueError):
+                    age = None
+                if age is not None and age > float(liveness):
+                    self.ledger.freeze(
+                        f"liveness timeout for {name}: running {age:.0f}s > {liveness}s",
+                        unit=key,
+                        by="monitor",
+                    )
+                    return
             self.ledger.record_poll(key, status.state, started_utc=status.started_utc, job_id=status.job_id)
             return
         if status.state in ("unknown", "unreachable"):
@@ -267,6 +363,58 @@ class Monitor:
             )
             unit = self.ledger.state()["units"][key]
             self._update_infra_streak(unit, lost_ack)
+            # B8: positive absence is a reconciled infrastructure stop even
+            # though no driver can write a receipt.  Record the zero charge and
+            # the adapter-verified Local receipt so a successful retry can
+            # close with attempts [1, 2].
+            self.ledger.record_charge(
+                key,
+                {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
+                True,
+                "positive absence: no process and no charge",
+            )
+            unit = self.ledger.state()["units"][key]
+            if self.manifest.root(unit["root_id"]).local is not None:
+                stop_receipt = interop.adapter_stop_receipt(
+                    self.manifest,
+                    unit,
+                    lost_ack,
+                    reason="infrastructure_lost_ack",
+                    attempt=int(unit.get("attempt", 1)),
+                    charges_reconciled=True,
+                    actual_charge=0.0,
+                    positive_absence=True,
+                )
+                attempt_receipt = {
+                    "schema": "r1.batch.attempt-receipt/v1",
+                    "unit": key,
+                    "attempt": int(unit.get("attempt", 1)),
+                    "remote_name": name,
+                    "state": "absent",
+                    "exit": None,
+                    "started_utc": None,
+                    "ended_utc": None,
+                    "infrastructure_reason": "infrastructure_lost_ack",
+                    "adapter_verified": True,
+                    "positive_absence": True,
+                    "verified_utc": iso(),
+                    "local_receipt": stop_receipt,
+                }
+                if self.local_validator is not None:
+                    snapshot = interop.snapshot_for_local(self.manifest, self.ledger.state())
+                    ok, problem = interop.validate_local_receipt(
+                        self.local_manifest, stop_receipt, snapshot, self.local_validator
+                    )
+                    attempt_receipt["local_validated"] = ok
+                    if not ok:
+                        self.ledger.freeze(
+                            f"Local validator refused absent attempt {name}: {problem}",
+                            unit=key,
+                            by="monitor",
+                        )
+                        return
+                self.ledger.record_attempt_receipt(key, attempt_receipt)
+                unit = self.ledger.state()["units"][key]
             self._maybe_retry(key, unit, "infrastructure_lost_ack")
 
     def _update_infra_streak(self, unit: dict, status: adapters.RemoteStatus) -> None:
@@ -293,16 +441,103 @@ class Monitor:
         self.ledger.record_infra_streak(new, root_id, infrastructure)
 
     def _collect(self, key: str, unit: dict, status: adapters.RemoteStatus, name: str) -> None:
+        sample = unit.get("charge_sample")
+        if (
+            status.charge is not None
+            and unit.get("gpu_uuid")
+            and status.charge.get("gpu_hours_source") == "no_sample"
+        ):
+            self.ledger.freeze(
+                f"GPU-hour measurement for {name} produced no card sample; refusing a measured zero",
+                unit=key,
+                by="monitor",
+            )
+            return
+        sample_for_attempt = (
+            sample
+            if isinstance(sample, dict) and int(sample.get("attempt", 0)) == int(unit.get("attempt", 0))
+            else None
+        )
+        reported = None
+        source = "charge probe"
+        lower_bound = None
         if self.charge_probe is not None:
             reported = self.charge_probe(unit, status)
-            source = "charge probe"
+            if reported is None and sample_for_attempt is not None and status.charge is not None:
+                # B6: the child is gone by collect time.  The last live host
+                # sample is a lower bound, not an equality claim: the wrapper's
+                # final charge may include work after the last poll.
+                lower_bound = sample_for_attempt
         else:
             probe = getattr(self.adapter, "scheduler_charge", None)
             reported = probe(name, self.run_dir(name)) if probe is not None else None
             source = "adapter scheduler report"
-        independent = reported is not None
-        if independent:
-            verdict = receipts.reconcile_charge(reported, status.charge)
+        max_age = (self.manifest.accounting or {}).get("max_charge_age_seconds")
+        tolerance = float((self.manifest.accounting or {}).get("charge_tolerance", 1e-6))
+        independent = False
+        if lower_bound is not None:
+            independent = True
+            observed = lower_bound.get("observed_utc")
+            ended = status.ended_utc
+            try:
+                gap = (parse_utc(ended) - parse_utc(observed)).total_seconds()
+            except (TypeError, ValueError):
+                self.ledger.freeze(
+                    f"host charge sample for {name} has no usable observation time",
+                    unit=key,
+                    by="monitor",
+                )
+                return
+            if gap < -tolerance:
+                self.ledger.freeze(
+                    f"host charge sample for {name} is after the terminal time by {-gap:.0f}s",
+                    unit=key,
+                    by="monitor",
+                )
+                return
+            if max_age and gap > float(max_age):
+                self.ledger.freeze(
+                    f"host charge sample for {name} is stale: last sample {gap:.0f}s before exit > {max_age}s",
+                    unit=key,
+                    by="monitor",
+                )
+                return
+            verdict = receipts.reconcile_charge_lower_bound(status.charge, lower_bound, tolerance=tolerance)
+            detail = (
+                f"last live host sample {lower_bound.get('cpu_hours')} cpu-h / "
+                f"{lower_bound.get('gpu_hours')} gpu-h, {gap:.1f}s before exit; "
+                "terminal charge at or above it (lower-bound reconciliation)"
+            )
+            self.ledger.record_charge(key, status.charge, verdict.ok, detail)
+            if not verdict.ok:
+                self.ledger.freeze(f"charge mismatch on {name}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
+                return
+        elif reported is not None:
+            independent = True
+            if max_age:
+                observed = (reported or {}).get("observed_utc")
+                try:
+                    age = (self.clock() - parse_utc(observed)).total_seconds()
+                except (TypeError, ValueError):
+                    self.ledger.freeze(
+                        f"accounting for {name} has no usable observation time; freshness required",
+                        unit=key,
+                        by="monitor",
+                    )
+                    return
+                if age > float(max_age):
+                    self.ledger.freeze(
+                        f"accounting for {name} is stale: observed {age:.0f}s ago > {max_age}s",
+                        unit=key,
+                        by="monitor",
+                    )
+                    return
+            # N11: the signature is reconcile_charge(actual, reported).
+            verdict = receipts.reconcile_charge(
+                status.charge,
+                reported,
+                tolerance=tolerance,
+            )
             self.ledger.record_charge(key, reported, verdict.ok, "; ".join(verdict.problems) or None)
             if not verdict.ok:
                 self.ledger.freeze(f"charge mismatch on {name}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
@@ -317,6 +552,7 @@ class Monitor:
                 f"no independent {source}; unit estimate is unverified",
             )
         if status.state != "done":
+            unit = self.ledger.state()["units"][key]
             reason = status.infrastructure_reason or ("infrastructure_node" if status.exit is None else None)
             attempt_receipt = {
                 "schema": "r1.batch.attempt-receipt/v1",
@@ -331,7 +567,86 @@ class Monitor:
                 "adapter_verified": True,
                 "verified_utc": iso(),
             }
+            root = self.manifest.root(unit["root_id"])
+            if root.local is not None:
+                # A failed attempt still carries Local's receipt fields: either
+                # a scientific_failure (retained, not retried) or an
+                # infrastructure_stop (retry-pending).  The driver writes the
+                # sidecar for both; Local's validator checks it here.
+                process_receipt = {
+                    "remote_name": name,
+                    "charge_verified": independent,
+                    "verified_utc": iso(),
+                }
+                try:
+                    local_receipt = interop.local_receipt_for_unit(self.manifest, unit, status, process_receipt)
+                except interop.InteropContradiction as exc:
+                    self.ledger.freeze(
+                        f"Local driver status contradicts adapter truth for {name}: {exc}", unit=key, by="monitor"
+                    )
+                    return
+                except interop.InteropReceiptAbsent as exc:
+                    if reason is None:
+                        self.ledger.freeze(
+                            f"Local attempt receipt projection failed for {name}: {exc}", unit=key, by="monitor"
+                        )
+                        return
+                    # B7: a node/card/disk/scheduler/ssh failure normally kills
+                    # the driver before it can write the sidecar.  Only a
+                    # genuinely absent sidecar may be synthesized from the
+                    # adapter's terminal infrastructure evidence; no scientific
+                    # field is invented.
+                    charge_reconciled = unit.get("charge_ok") is True or (
+                        not self.manifest.accounting.get("require_independent_charge", True)
+                        and status.charge is not None
+                    )
+                    local_receipt = interop.adapter_stop_receipt(
+                        self.manifest,
+                        unit,
+                        status,
+                        reason=reason,
+                        attempt=int(unit.get("attempt", 1)),
+                        charges_reconciled=charge_reconciled,
+                        actual_charge=float((status.charge or {}).get("money_cny", 0.0)),
+                    )
+                    if not charge_reconciled:
+                        # An unresolved charge position is a halt, not an
+                        # automatic retry (BATCH_EXECUTION §4).
+                        self.ledger.freeze(
+                            f"infrastructure stop {name} has unresolved charges; retry needs disposition",
+                            unit=key,
+                            by="monitor",
+                        )
+                        return
+                except interop.InteropError as exc:
+                    # N14: the driver sidecar is present (a corrupt or
+                    # contradictory JSON document) but cannot be projected.
+                    # Synthesizing "no child started" here would under-count a
+                    # partly run attempt, so preserve the evidence and freeze.
+                    self.ledger.freeze(
+                        f"Local driver sidecar for {name} is present but cannot be projected: {exc}",
+                        unit=key,
+                        by="monitor",
+                    )
+                    return
+                attempt_receipt["local_receipt"] = local_receipt
+                if self.local_validator is not None:
+                    snapshot = interop.snapshot_for_local(self.manifest, self.ledger.state())
+                    ok, problem = interop.validate_local_receipt(
+                        self.local_manifest, local_receipt, snapshot, self.local_validator
+                    )
+                    attempt_receipt["local_validated"] = ok
+                    if not ok:
+                        self.ledger.freeze(
+                            f"Local validator refused failed attempt {name}: {problem}",
+                            unit=key,
+                            by="monitor",
+                        )
+                        return
             self.ledger.record_attempt_receipt(key, attempt_receipt)
+            if root.local is not None and local_receipt["status"] == "policy_stop":
+                self.ledger.freeze(f"Local policy stop for {name}", unit=key, by="monitor")
+                return
             if reason is None:
                 # M3: a scientific failure is a retained terminal result, not a
                 # retry and not a whole-stage freeze.
@@ -365,6 +680,30 @@ class Monitor:
             "charge_verified": independent,
             "verified_utc": iso(),
         }
+        # The integration receipt: one Compute unit is one Local root, so the
+        # Local scientific receipt is projected from the driver sidecar and the
+        # process facts, then checked by Local's independent validator.
+        root = self.manifest.root(unit["root_id"])
+        if root.local is not None:
+            try:
+                local_receipt = interop.local_receipt_for_unit(self.manifest, unit, status, receipt)
+            except interop.InteropError as exc:
+                self.ledger.freeze(
+                    f"Local receipt projection failed for {name}: {exc}", unit=key, by="monitor"
+                )
+                return
+            receipt["local_receipt"] = local_receipt
+            if self.local_validator is not None:
+                snapshot = interop.snapshot_for_local(self.manifest, self.ledger.state())
+                ok, problem = interop.validate_local_receipt(
+                    self.local_manifest, local_receipt, snapshot, self.local_validator
+                )
+                receipt["local_validated"] = ok
+                if not ok:
+                    self.ledger.freeze(
+                        f"Local validator refused {name}: {problem}", unit=key, by="monitor"
+                    )
+                    return
         self.ledger.record_receipt(key, verdict.ok, list(verdict.problems), receipt)
         if not verdict.ok:
             self.ledger.freeze(f"receipt verification failed for {name}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
@@ -395,10 +734,31 @@ class Monitor:
                 by="monitor",
             )
             return
+        root_id = unit.get("root_id") or ""
+        if self.local_manifest is not None and self.manifest.root(root_id).local is not None:
+            from .policy import BatchStop, RetryDecision, retry_decision
+            snapshot = interop.snapshot_for_local(self.manifest, self.ledger.state())
+            try:
+                decision = retry_decision(self.local_manifest, snapshot, root_id)
+            except BatchStop as exc:
+                self.ledger.freeze(f"Local retry policy refused {key}: {exc}", unit=key, by="monitor")
+                return
+            if decision is RetryDecision.HOLD:
+                return
+            if decision is RetryDecision.DENY:
+                first = self.ledger.state().get("first_attempt_outcomes", {})
+                roster = [root.root_id for root in self.manifest.roots]
+                adjacent = any(first.get(left) == first.get(right) == "infra"
+                               for left, right in zip(roster, roster[1:]))
+                detail = ("two consecutive distinct roots have an infrastructure first-attempt failure"
+                          if adjacent else "Local retry policy denied the attempt")
+                self.ledger.freeze(f"retry refused for {key}: {detail}", unit=key, by="monitor")
+                return
+            self.ledger.record_retry(key, reason or "unknown", {"decision": "allow"})
+            return
         # B1: a retry may not run ahead of an earlier roster root that has no
         # first-attempt outcome yet (out-of-order gap).
         roster = [root.root_id for root in self.manifest.roots]
-        root_id = unit.get("root_id") or ""
         first = self.ledger.state().get("first_attempt_outcomes", {})
         if root_id in roster:
             earlier = roster[: roster.index(root_id)]
@@ -446,17 +806,73 @@ class Monitor:
         return list(self.ledger.state().get("infra_roots", []))
 
     # ----------------------------------------------------------------- refill
+    def _open_batch_number(self) -> int:
+        batches = interop.batches(self.manifest)
+        closed = self.ledger.state().get("batch_closes") or {}
+        for number in range(1, len(batches) + 1):
+            if str(number) not in closed:
+                return number
+        return len(batches) + 1
+
+    def _close_ready_batches(self) -> None:
+        """Seal every complete batch in order before admitting the next one."""
+        for number, root_ids in enumerate(interop.batches(self.manifest), start=1):
+            if str(number) in (self.ledger.state().get("batch_closes") or {}):
+                continue
+            units = {}
+            for key, unit in self.ledger.state()["units"].items():
+                if unit.get("root_id") in root_ids:
+                    current = units.get(unit["root_id"])
+                    if current is None or int(unit.get("attempt", 0)) > int(current.get("attempt", 0)):
+                        units[unit["root_id"]] = unit
+            if any(root_id not in units for root_id in root_ids):
+                return
+            if any(
+                unit.get("state") not in ("verified", "failed", "stopped")
+                or (unit.get("state") == "failed" and not unit.get("scientific"))
+                for unit in units.values()
+            ):
+                return
+            try:
+                interop.close_batch(
+                    self.manifest,
+                    self.ledger,
+                    number,
+                    local_validator=self.local_validator,
+                    local_manifest=self.local_manifest,
+                )
+            except (interop.InteropError, LedgerError, BatchStop) as exc:
+                self.ledger.freeze(f"batch {number} close refused: {exc}", by="monitor")
+                return
+
     def _refill(self, result: TickResult) -> None:
         state = self.ledger.state()
         active = sum(1 for unit in state["units"].values() if unit["state"] in ("reserved", "submitted", "running", "unknown"))
         free = max(0, self.manifest.concurrency - active)
         if free == 0:
+            # No refusal is observed this tick, so no transient streak is
+            # consecutive with the next one.
+            stale = list((state.get("transient_blocks") or {}).keys())
+            if stale:
+                self.ledger.clear_transient_blocks(stale)
             return
+        blocked_this_tick: set[str] = set()
+        open_batch = self._open_batch_number()
         for root in self.manifest.roots:
             if free <= 0:
                 break
             key = self.key_for(root)
             unit = state["units"].get(key)
+            # A retry of an already-closed batch's root is still that batch's
+            # attempt (Local reserves it after the close); only a *new* root
+            # may not cross an unclosed boundary.
+            retrying = unit is not None and (
+                unit.get("state") == "retry_pending" or int(unit.get("attempt", 0)) >= 1
+            )
+            if interop.batch_number(self.manifest, root.root_id) != open_batch and not retrying:
+                # BATCH_EXECUTION §1: never fill through an unclosed batch
+                # boundary; the next batch starts only after the close.
+                continue
             if unit is not None and unit["state"] == "failed" and not unit.get("scientific") and self._retry_blocked_by_gap(root.root_id):
                 # The reference protocol holds later submissions behind an
                 # earlier roster root with no first-attempt outcome.
@@ -468,15 +884,50 @@ class Monitor:
                     continue
             verdict = self._admit(root, state, key)
             if not verdict.ok:
-                self.ledger.record_blocked(
-                    "blocked_cap"
-                    if any(word in " ".join(verdict.problems) for word in ("cap", "reached", "GPU"))
-                    else "blocked_disk",
-                    key,
-                    {"problems": list(verdict.problems)},
-                )
-                result.blocked += 1
-                continue
+                if any("Local accounting admission refused" in problem for problem in verdict.problems):
+                    reason = f"Local accounting admission STOP for {key}: {'; '.join(verdict.problems)}"
+                    self.ledger.freeze(reason, unit=key, by="monitor")
+                    result.frozen = reason
+                    return
+                if verdict.transient:
+                    # Only a refusal that can clear on its own stays a block,
+                    # and only for a bounded number of consecutive refills.
+                    streak = int((state.get("transient_blocks") or {}).get(root.root_id, 0)) + 1
+                    blocked_this_tick.add(root.root_id)
+                    kind = "blocked_disk" if any("disk" in problem for problem in verdict.problems) else "blocked_cap"
+                    detail = {
+                        "root_id": root.root_id,
+                        "problems": list(verdict.problems),
+                        "transient": True,
+                        "consecutive_ticks": streak,
+                        "limit": TRANSIENT_BLOCK_TICKS,
+                        "reservation": self._reservation_for(root),
+                    }
+                    if streak >= TRANSIENT_BLOCK_TICKS:
+                        reason = (
+                            f"transient admission refusal for {key} persisted {streak} consecutive ticks: "
+                            f"{'; '.join(verdict.problems)}"
+                        )
+                        self.ledger.freeze(reason, unit=key, by="monitor", detail=detail)
+                        result.frozen = reason
+                        return
+                    self.ledger.record_blocked(kind, key, detail)
+                    result.blocked += 1
+                    continue
+                # A hard-cap breach or a non-transient disk shortfall cannot
+                # clear on its own (BATCH_EXECUTION §4).  Freeze with the unit,
+                # the concrete reason and the reservation instead of appending
+                # blocked_cap/blocked_disk on every tick (I1).
+                reason = f"admission refused for {key}: {'; '.join(verdict.problems)}"
+                detail = {
+                    "root_id": root.root_id,
+                    "problems": list(verdict.problems),
+                    "transient": False,
+                    "reservation": self._reservation_for(root),
+                }
+                self.ledger.freeze(reason, unit=key, by="monitor", detail=detail)
+                result.frozen = reason
+                return
             attempt = int(unit.get("attempt", 0)) + 1 if unit else 1
             name = self.remote_name(key, attempt)
             self.ledger.begin_attempt(
@@ -536,9 +987,26 @@ class Monitor:
                 free -= 1
                 continue
             self.ledger.record_submitted(key, submission.remote_name, submission.job_id)
-            if root.gpu_uuid and self.gpu_probe is not None:
+            # B6: take one host sample immediately after submit as well.  A
+            # short unit can finish before the first polling tick and then no
+            # later observation exists; this first sample is still a valid
+            # lower bound.  The ledger stamps it with the attempt.
+            if self.charge_probe is not None:
                 try:
-                    if not self.gpu_probe(root.gpu_uuid):
+                    live_status = self.adapter.status(name, run_dir)
+                except Exception:  # noqa: BLE001 - a failed sample is not absence
+                    live_status = None
+                if live_status is not None and live_status.state in ("pending", "running"):
+                    try:
+                        sample = self.charge_probe(self.ledger.state()["units"][key], live_status)
+                    except Exception:  # noqa: BLE001
+                        sample = None
+                    if sample is not None:
+                        self.ledger.record_charge_sample(key, sample)
+            if root.gpu_uuid and (self.occupancy_probe is not None or self.gpu_probe is not None):
+                probe = self.occupancy_probe or self.gpu_probe
+                try:
+                    if not probe(root.gpu_uuid):
                         self.ledger.freeze(
                             f"GPU {root.gpu_uuid} not visible after spawning {name}",
                             unit=key,
@@ -552,6 +1020,26 @@ class Monitor:
                     )
             result.submitted += 1
             free -= 1
+        # A root that is no longer refused this tick ends its transient streak.
+        stale = [
+            root_id
+            for root_id in (self.ledger.state().get("transient_blocks") or {})
+            if root_id not in blocked_this_tick
+        ]
+        if stale:
+            self.ledger.clear_transient_blocks(stale)
+
+    @staticmethod
+    def _reservation_for(root: manifest_mod.Root) -> dict:
+        return {
+            "root_id": root.root_id,
+            "gpu_hours": root.gpu_hours,
+            "cpu_hours": root.cpu_hours,
+            "money_cny": root.money_cny,
+            "reserved_bytes": root.reserved_bytes,
+            "peak_bytes": root.peak_bytes,
+            "gpu_uuid": root.gpu_uuid,
+        }
 
     def _retry_blocked_by_gap(self, root_id: str) -> bool:
         roster = [root.root_id for root in self.manifest.roots]
@@ -569,6 +1057,25 @@ class Monitor:
         return f"{self.manifest.stage_digest[:8]}:{key[:12]}:a{attempt}"
 
     def _admit(self, root: manifest_mod.Root, state: dict, key: str) -> receipts.Verdict:
+        if root.local is not None and self.local_manifest is not None:
+            budgets = root.local["budgets"]
+            audit = root.local["audit_policy"]
+            proposed = {
+                "reservation": {
+                    "worker_runs": budgets["worker_runs"],
+                    "manager_calls": budgets["manager_calls"],
+                    "device_seconds": budgets["device_seconds"],
+                    "cpu_seconds": budgets["cpu_seconds"],
+                    "tokens": budgets["tokens"],
+                    "reserved_charge": budgets["reserved_charge"],
+                    "fresh_audit_seeds": audit["fresh_seeds"],
+                }
+            }
+            snapshot = interop.snapshot_for_local(self.manifest, state)
+            try:
+                check_accounting(self.local_manifest, snapshot, proposed)
+            except BatchStop as exc:
+                return receipts.Verdict(False, (f"Local accounting admission refused: {exc}",))
         used = state["charges"]
         unverified = state.get("unverified_charges", {})
         pending_gpu = pending_cpu = pending_money = 0.0
@@ -581,17 +1088,6 @@ class Monitor:
             pending_cpu += float(reserved.get("cpu_hours", 0.0))
             pending_money += float(reserved.get("money_cny", 0.0))
             pending_bytes += int(reserved.get("reserved_bytes", 0)) + int(reserved.get("peak_bytes", 0))
-        if root.gpu_uuid:
-            # One lane per card per tick: two roots on the same UUID must not
-            # be admitted together, even when each probe sees the card free.
-            for other_key, other in state["units"].items():
-                if other_key == key or other["state"] not in ("reserved", "submitted", "running", "unknown", "retry_pending"):
-                    continue
-                if other.get("gpu_uuid") == root.gpu_uuid:
-                    return receipts.Verdict(
-                        False,
-                        (f"GPU {root.gpu_uuid} already reserved by in-flight unit {other_key}",),
-                    )
         cap = self.manifest.caps
         verdict = receipts.cap_admission(
             counters_units=sum(
@@ -612,14 +1108,31 @@ class Monitor:
         )
         if not verdict.ok:
             return verdict
+        # m4: the remaining hard caps are counted in their own units over the
+        # same durable ledger, including in-flight reservations.
+        extra = self._extra_cap_problems(root, state, key)
+        if extra:
+            return receipts.Verdict(False, tuple(extra))
         try:
             free = self.adapter.disk_free(self.run_root)
         except Exception as exc:  # noqa: BLE001
-            return receipts.Verdict(False, (f"disk probe failed: {exc!r}",))
+            return receipts.Verdict(False, (f"disk probe failed: {exc!r}",), transient=True)
         verdict = receipts.disk_admission(free, root.reserved_bytes, root.peak_bytes, pending_bytes=pending_bytes)
         if not verdict.ok:
             return verdict
         if root.gpu_uuid:
+            # One lane per card per tick.  Evaluate the hard cap and disk
+            # admission first so their exact refusal is the freeze reason,
+            # never a generic busy-lane block that masks a breached cap.
+            for other_key, other in state["units"].items():
+                if other_key == key or other["state"] not in ("reserved", "submitted", "running", "unknown", "retry_pending"):
+                    continue
+                if other.get("gpu_uuid") == root.gpu_uuid:
+                    return receipts.Verdict(
+                        False,
+                        (f"GPU {root.gpu_uuid} already reserved by in-flight unit {other_key}",),
+                        transient=True,
+                    )
             probe = self.gpu_probe
             if probe is None:
                 from .gpu import default_probe
@@ -627,10 +1140,55 @@ class Monitor:
                 probe = default_probe
             try:
                 if not probe(root.gpu_uuid):
-                    return receipts.Verdict(False, (f"GPU {root.gpu_uuid} not visible/free",))
+                    return receipts.Verdict(
+                        False, (f"GPU {root.gpu_uuid} not visible/free",), transient=True
+                    )
             except Exception as exc:  # noqa: BLE001
-                return receipts.Verdict(False, (f"GPU probe failed: {exc!r}",))
+                return receipts.Verdict(False, (f"GPU probe failed: {exc!r}",), transient=True)
         return verdict
+
+    def _extra_cap_problems(self, root: manifest_mod.Root, state: dict, key: str) -> list[str]:
+        """Per-arm, per-worker, token, device-hour and USD hard caps (m4)."""
+        problems: list[str] = []
+        caps = self.manifest.caps
+        per_arm = caps.get("per_arm") or {}
+        per_worker = caps.get("per_worker") or {}
+        counts_arm: dict[str, int] = {}
+        counts_worker: dict[str, int] = {}
+        tokens = 0.0
+        device_hours = 0.0
+        money_usd = 0.0
+        for other_key, unit in state["units"].items():
+            if other_key == key:
+                continue
+            try:
+                other = self.manifest.root(unit["root_id"])
+            except KeyError:
+                continue
+            if unit.get("state") == "pending" and not unit.get("attempt"):
+                continue
+            for arm in other.arms or (other.arm,):
+                counts_arm[arm] = counts_arm.get(arm, 0) + 1
+            if other.worker:
+                counts_worker[other.worker] = counts_worker.get(other.worker, 0) + 1
+            tokens += float(other.tokens)
+            device_hours += float(other.device_hours if other.device_hours is not None else other.gpu_hours + other.cpu_hours)
+            money_usd += float(other.money_usd)
+        for arm in root.arms or (root.arm,):
+            if arm in per_arm and counts_arm.get(arm, 0) + 1 > int(per_arm[arm]):
+                problems.append(f"per-arm cap reached for {arm!r} ({counts_arm.get(arm, 0)}+1 > {per_arm[arm]})")
+        if root.worker and root.worker in per_worker and counts_worker.get(root.worker, 0) + 1 > int(per_worker[root.worker]):
+            problems.append(
+                f"per-worker cap reached for {root.worker!r} ({counts_worker.get(root.worker, 0)}+1 > {per_worker[root.worker]})"
+            )
+        if "max_tokens" in caps and tokens + float(root.tokens) > float(caps["max_tokens"]):
+            problems.append(f"token cap: {tokens}+{root.tokens} > {caps['max_tokens']}")
+        this_device = float(root.device_hours if root.device_hours is not None else root.gpu_hours + root.cpu_hours)
+        if "max_device_hours" in caps and device_hours + this_device > float(caps["max_device_hours"]):
+            problems.append(f"device-hour cap: {device_hours}+{this_device} > {caps['max_device_hours']}")
+        if "max_money_usd" in caps and money_usd + float(root.money_usd) > float(caps["max_money_usd"]):
+            problems.append(f"USD cap: {money_usd}+{root.money_usd} > {caps['max_money_usd']}")
+        return problems
 
     def scan_orphans(self) -> list[str]:
         known = set()
@@ -719,6 +1277,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stale-after", type=float, default=120.0)
     parser.add_argument("--status", action="store_true")
     parser.add_argument("--clear-freeze", default=None)
+    parser.add_argument("--local-manifest", default=None)
     args = parser.parse_args(argv)
     manifest = manifest_mod.load(args.manifest)
     ledger = Ledger(args.ledger, stale_after_s=args.stale_after)
@@ -738,7 +1297,28 @@ def main(argv: list[str] | None = None) -> int:
     if args.once and args.loop:
         parser.error("choose --once or --loop")
     adapter = _make_adapter(manifest)
-    monitor = Monitor(manifest, adapter, ledger, owner=args.owner, host=args.host)
+    gpu_probe, occupancy_probe, charge_probe = _make_probes(manifest)
+    local_manifest = None
+    local_validator = None
+    if any(root.local is not None for root in manifest.roots):
+        if not args.local_manifest:
+            parser.error("a Local-carried manifest requires --local-manifest and Local's validator")
+        from r1.batch import policy as local_policy
+
+        local_manifest = local_policy.parse_manifest(json.loads(Path(args.local_manifest).read_text()))
+        local_validator = local_policy.validate_receipt
+    monitor = Monitor(
+        manifest,
+        adapter,
+        ledger,
+        owner=args.owner,
+        host=args.host,
+        gpu_probe=gpu_probe,
+        occupancy_probe=occupancy_probe,
+        charge_probe=charge_probe,
+        local_manifest=local_manifest,
+        local_validator=local_validator,
+    )
     if args.loop or not args.once:
         ticks = monitor.loop(interval=args.interval, max_ticks=args.max_ticks)
         print(json.dumps({"ticks": ticks, "summary": ledger.summary()}, indent=2, sort_keys=True))
@@ -748,6 +1328,54 @@ def main(argv: list[str] | None = None) -> int:
     return 0 if not ledger.frozen() else 2
 
 
+def _ssh_runner(alias: str):
+    import subprocess
+
+    ssh_opts = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=5"]
+
+    def runner(argv: list[str]):
+        base = ["ssh", *ssh_opts, alias]
+        try:
+            if argv and argv[0] == "cat":
+                return subprocess.run([*base, "cat", argv[1]], text=True, capture_output=True, timeout=30)
+            if argv and argv[0] == "df":
+                return subprocess.run([*base, "df", *argv[1:]], text=True, capture_output=True, timeout=30)
+            return subprocess.run([*base, *argv], text=True, capture_output=True, timeout=30)
+        except subprocess.TimeoutExpired as exc:
+            # A hung ssh is not absence; the adapter maps 124 to
+            # ``unreachable`` and the monitor freezes.
+            return subprocess.CompletedProcess(argv, 124, "", f"ssh timeout: {exc}")
+
+    return runner
+
+
+def _make_probes(manifest: manifest_mod.StageManifest):
+    """Host-side independent probes for the CLI.
+
+    Synthetic tests inject their own; a real backend must not fall back to the
+    monitor's own host for a remote card.
+    """
+    from . import charge as charge_mod
+    from . import gpu as gpu_mod
+
+    kind = manifest.host.get("kind")
+    if kind == "synthetic":
+        return None, None, None
+    if kind == "local":
+        import subprocess
+
+        runner = lambda argv: subprocess.run(argv, text=True, capture_output=True, timeout=30)  # noqa: E731
+        return gpu_mod.default_probe, None, charge_mod.host_charge_probe(runner)
+    if kind == "tmux-ssh":
+        runner = _ssh_runner(manifest.host["alias"])
+        return (
+            lambda uuid: gpu_mod.remote_probe(runner, uuid),
+            lambda uuid: gpu_mod.remote_occupancy(runner, uuid),
+            charge_mod.host_charge_probe(runner),
+        )
+    raise manifest_mod.ManifestError(f"unknown host kind {kind!r}")
+
+
 def _make_adapter(manifest: manifest_mod.StageManifest):
     kind = manifest.host.get("kind")
     if kind == "synthetic":
@@ -755,27 +1383,7 @@ def _make_adapter(manifest: manifest_mod.StageManifest):
     if kind == "local":
         return adapters.SubprocessAdapter()
     if kind == "tmux-ssh":
-        import subprocess
-
-        alias = manifest.host["alias"]
-        ssh_opts = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=5"]
-
-        def runner(argv: list[str]):
-            import subprocess as sp
-
-            base = ["ssh", *ssh_opts, alias]
-            try:
-                if argv and argv[0] == "cat":
-                    return sp.run([*base, "cat", argv[1]], text=True, capture_output=True, timeout=30)
-                if argv and argv[0] == "df":
-                    return sp.run([*base, "df", *argv[1:]], text=True, capture_output=True, timeout=30)
-                return sp.run([*base, *argv], text=True, capture_output=True, timeout=30)
-            except sp.TimeoutExpired as exc:
-                # A hung ssh is not absence; the adapter maps 124 to
-                # ``unreachable`` and the monitor freezes.
-                return sp.CompletedProcess(argv, 124, "", f"ssh timeout: {exc}")
-
-        return adapters.TmuxAdapter(runner)
+        return adapters.TmuxAdapter(_ssh_runner(manifest.host["alias"]))
     raise manifest_mod.ManifestError(f"unknown host kind {kind!r}")
 
 

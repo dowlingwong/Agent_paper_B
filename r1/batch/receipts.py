@@ -18,6 +18,9 @@ CHARGE_TOLERANCE = 1e-6
 class Verdict:
     ok: bool
     problems: tuple[str, ...]
+    # A refusal that may clear on its own (a busy lane, a failed probe) is a
+    # bounded block; everything else is a hard refusal that must freeze.
+    transient: bool = False
 
 
 def verify_unit_terminal(
@@ -71,6 +74,33 @@ def reconcile_charge(actual: dict | None, reported: dict | None, *, tolerance: f
             continue
         if abs(a - r) > tolerance:
             problems.append(f"charge mismatch on {field}: receipt {a} != scheduler {r}")
+    return Verdict(not problems, tuple(problems))
+
+
+def reconcile_charge_lower_bound(actual: dict | None, sample: dict | None, *,
+                                 tolerance: float = CHARGE_TOLERANCE) -> Verdict:
+    """Reconcile a terminal charge against a host sample taken while alive.
+
+    ``host_charge_probe`` reads ``ps``/``nvidia-smi`` for the admitted child, so
+    its last observation is cumulative only up to the last poll.  The final
+    wrapper charge may therefore be larger than the sample; that residual lies
+    inside the unsampled interval and is recorded, not called a mismatch.  A
+    terminal charge *below* the observed sample is a contradiction and freezes.
+    """
+    problems: list[str] = []
+    if actual is None or sample is None:
+        return Verdict(False, ("charge missing on receipt or host sample",))
+    for field in CHARGE_FIELDS:
+        try:
+            a = float(actual.get(field, 0.0))
+            s = float(sample.get(field, 0.0))
+        except (TypeError, ValueError):
+            problems.append(f"charge field {field!r} is not numeric")
+            continue
+        if s - a > tolerance:
+            problems.append(
+                f"terminal charge {field} {a} is below the host-observed lower bound {s}"
+            )
     return Verdict(not problems, tuple(problems))
 
 

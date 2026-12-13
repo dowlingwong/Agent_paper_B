@@ -19,16 +19,16 @@ The coordinator must derive the Compute manifest from the accepted Local manifes
 order, child assignments, seeds, caps, retry permission or stop conditions. The Compute `Root` fields
 `script_index`, `script_sha256` and, for a path-valued executable, `executable_sha256` are mandatory.
 No scheduler path may be generated for a protected stage. Local and Compute both cap concurrency at 2;
-Local additionally refuses `concurrency > batch.size`. The ordered Local roster is split at every task
-boundary before projection because Compute's manifest has no `batch.boundaries` field.
+Local additionally refuses `concurrency > batch.size`. The ordered Local roster keeps its mandatory task
+boundaries in the projected Compute `batch.boundaries` field; Compute's refill stops at each unclosed batch.
 
 | Local field | Compute field / rule |
 |---|---|
 | `stage_id`, `stage_digest` | same identifiers; Compute also binds `body_digest` |
 | `scope.approved_note_path`, `scope.approved_note_sha256`, `scope.authorization_row` | `authorization.note_path`, `authorization.note_sha256`, `authorization.authorized=true`, `authorization.scope` |
 | `pins.paper_commit`, `harness_commit`, `environment_sha256`, `launcher_sha256` | expected pins carried into unit status/receipt; code and environment remain Local-approved |
-| ordered `roots[].children` | ordered Compute roots, one execution command per child; stable key `(stage digest, task, root id, arm, cap, action, repeat, seed)` |
-| `batch.size`, `batch.boundaries`, `batch.concurrency` | `batch.size`, `batch.concurrency`; Local requires `concurrency <= size` and a mandatory `task` boundary. Compute has no boundaries field, so the projection must emit separate ordered task-split batches and must not merge across tasks. |
+| ordered `roots[].children` | one Compute root per Local root, with the full Local root in `roots[].local`; never one command per child |
+| `batch.size`, `batch.boundaries`, `batch.concurrency` | `batch.size`, `batch.boundaries: ["task"]`, `batch.concurrency`; Local requires `concurrency <= size`. Compute refill stops at each unclosed task boundary and the final short batch closes as-is. |
 | `retry.permission`, `max_attempts`, `distinct_root_streak` | `retry.max_per_unit = max_attempts - 1`, `retry.streak_limit = distinct_root_streak`; Local fixes the streak at exactly 2, matching Compute's maximum. |
 | `retry.allowlist`, `stop_conditions` | the same six Compute `infrastructure_*` reason names and the `stop` block; Local refuses arbitrary causes, operator errors and refused invocations. |
 | `budgets`, `accounting.formulas/caps` | host `caps`, per-root device/disk/money reservations and independent charge reconciliation. Local requires one currency per stage; Compute's current `money_cny` projection supports CNY only, so any other currency needs a separately reviewed conversion/adapter and is not silently projected. |
@@ -42,16 +42,14 @@ charge reconciliation, one allowlisted infrastructure retry and the two-distinct
 
 Their current physical schemas are deliberately not interchangeable:
 
-- Local: `r1_batch_manifest/v1`, `r1_batch_ledger/v1`, `r1_batch_receipt/v1` in `r1/c3/batch.py`.
+- Local: `r1_batch_manifest/v1`, `r1_batch_ledger/v1`, `r1_batch_receipt/v1` in `r1/batch/policy.py` (moved from `r1/c3/batch.py` by `local/20261213-12`).
 - Compute: `r1.batch.stage/v1`, `r1.batch.ledger/v1`, `r1.batch.status/v1`, `r1.batch.receipt/v1` in `r1/batch/`.
 
-**Production integration decision still required:** the coordinator must select one canonical durable
-ledger and route the other implementation through it. The recommended canonical ledger is Compute's
-event log because it already records scheduler submission, orphan/lost-ack recovery and writer takeover;
-Local's `validate_receipt` then independently checks the completed unit, while Local's `BatchLedger`
-remains the synthetic reference/test implementation. The two ledger directories must never be used as
-if they were the same file format. This integration is a separate coordinator card and a precondition
-for enabling any production stage.
+**Production integration decision (implemented by `local/20261213-12` + `compute/20261213-12`):**
+Compute's event log is the canonical durable ledger. Local's `validate_receipt`, retry decision and
+batch-close builder run over its projected snapshot; Local's `BatchLedger` remains the synthetic
+reference/test implementation. The two ledger directories are never used as if they were the same file
+format. The integrated branch remains inert and requires coordinator review plus separate stage enablement.
 
 Receipt mapping for that integration:
 
@@ -74,7 +72,6 @@ frozen. A partial Local stop preserves completed children and accounts for every
 
 ## 3. Acceptance boundary
 
-Local accepts this Compute schema as the execution projection and asks the coordinator to preserve the
-mapping above in the integration card. Local does not claim that the two current ledger implementations
-are already interoperable, and it does not authorize a scheduler, host, evidence input or production
-stage.
+Local accepts this Compute schema as the execution projection. The joint integration uses Compute's
+ledger with Local's read-only policy snapshot; it does not authorize a scheduler, host, evidence input or
+production stage.
