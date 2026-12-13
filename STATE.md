@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 99abe5f2c · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 473b203c6 · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -156,6 +156,11 @@ no runnable card (gate scene intact). Migration verifying a large .local-round i
 re-hashed) → AUTHOR item 8 READY TO SIGN. Dispatch-card conditions to remember: check the signed row is on published main; bind attempt-02
 (plan §4.1 still names attempt-06); values-free dry run first; AR_HARNESS_ROOT=harnessa3 for tests; never merge the side branch into main.
 
+**~12:05:** AUTHOR signed R1-C1-CHAIN-REBIND → PLAN §10 13 Dec (c) on main 473b203c6 (row line verbatim, sha256 820cf9fd re-verified in
+PLAN; D8 + authority PASS). C1 dispatch card compute/20261213-09 issued (phase A values-free: checkout 63824c96, attempt-02 receipt, binding,
+staging root, signed-row dry run; phase B analyze once after the coordinator's go). Gate still waits for the fix (-13), its tier-E review and
+the author's confirmation of the ruling's ending.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -174,6 +179,7 @@ Workers move or delete nothing until "migration closed".
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
 2b. DONE `compute/20261213-03` D.3c readiness (a0618080): staged on TASL; blockers: A3/A5 root not on TASL-2; TASL-7 card held by a foreign process
 2a. DONE `compute/20261213-06` gate host prep (2a758ef3)
+2a1. **`compute/20261213-09` ONE-TIME C1 full read — phase A (values-free) NEXT; phase B only after the coordinator's go line**
 2a2. `compute/20261213-07` C1 label-free 576-campaign check on Local's rebind pin (aeb5373d) — after -06
 2b2. `compute/20261213-05` stage A3/A5 on TASL-2 (hash-verified) + watch TASL-7 — NEXT
 2c. `compute/20261213-04` batch adapter B1–B6 fixes (tier-E 0ca77311: CHANGES REQUIRED; safe only as inert code)

@@ -72,7 +72,7 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    equivalence claim; (3) add post-hoc run-matched Y(w), rule-skip, duplicate and calls-per-run counts to the D.3 appendix, pacing attribution
    left open. Recommendation: approve all three.
    Proposed reply (NOT yet given by the author): `信息消融三项按建议：只批准 §1 元数据清点（CPU、≤1 CPU 小时、无 GPU、不打分，计数前冻结匹配规则与上下文模型）；八个 A5−LADDER 区间作为事后、描述性、未校正记录（合并 −0.006 [−0.187, +0.177]），不新增检验族、不作等价结论；D.3 附录加入事后的 run 对齐 Y(w)、跳过、重复和每 run 调用数，节奏归因待 live F 对 M 比较`
-8. **C1 chain rebind — READY TO SIGN (R1-C1-CHAIN-REBIND, option A).** Label-free check PASS at the rebind pin 63824c96 (576/576
+8. **C1 chain rebind — CLOSED 13 Dec: signed → R1-C1-CHAIN-REBIND (main 473b203c6; row sha256 820cf9fd verified after insertion); C1 dispatch card compute/20261213-09 issued.** (was: READY TO SIGN, option A). Label-free check PASS at the rebind pin 63824c96 (576/576
    campaigns, 10,011 proposals, 963 kept; receipt chain_check.json 0915d386…). Tier-E review 20694d3e: evidence sound; only release.py
    (identical to the code that wrote the test partitions, checks added only) and audit.py (off the C1 path) differ; dataset.py restored to the
    signed builder bytes. The final row is review §6 of `review-20261213-c1-rebind-claude` (row text sha256 820cf9fda7b347e88ca3b1f55aa3481ac96bd6001798bc181402fe55cb91e79e,
