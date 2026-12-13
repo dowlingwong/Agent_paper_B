@@ -1,0 +1,15 @@
+ucrtasl
+2026-12-13T22:44:21Z
+--gpu--
+0, 13736 MiB, 49140 MiB
+1, 13737 MiB, 49140 MiB
+2, 12285 MiB, 49140 MiB
+3, 5 MiB, 49140 MiB
+4, 5 MiB, 49140 MiB
+5, 5 MiB, 49140 MiB
+6, 5 MiB, 49140 MiB
+7, 13737 MiB, 49140 MiB
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+talent: 1 windows (created Sun Dec 13 14:39:59 2026)

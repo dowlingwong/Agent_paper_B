@@ -1,0 +1,29 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+2026-12-13T22:44:00Z
+--load--
+ 23:44:00 up 116 days, 17:03,  1 user,  load average: 1.19, 1.06, 1.46
+--mem--
+              total        used        free      shared  buff/cache   available
+Mem:            503          29         327           3         145         466
+--gpu--
+0, 0 MiB, 12288 MiB
+1, 0 MiB, 12288 MiB
+2, 0 MiB, 12288 MiB
+3, 0 MiB, 12288 MiB
+--q--
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+--history--
+ ID          OWNER            SUBMITTED   RUN_TIME   ST   COMPLETED CMD
+760065.0     dwong          11/25 12:56   0+00:00:00 X              versions.sh
+--pool--
+slot1@deepthought2.etp.kit.edu 1 NVIDIA L40S Unclaimed Idle
+slot1@deepthought.etp.kit.edu 2 NVIDIA GeForce GTX TITAN X Unclaimed Idle
+slot1@nemo2_gpu-364741aa33@g3607.nemo.privat 1 NVIDIA L40S Drained Idle
+slot1@nemo2_gpu-95aa50d1a8@g3609.nemo.privat 1 NVIDIA L40S Drained Idle
+slot1@nemo2_gpu-e77ea4a357@g4402.nemo.privat 1 NVIDIA H200 Unclaimed Idle
