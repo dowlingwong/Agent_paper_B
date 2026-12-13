@@ -233,6 +233,9 @@ attempt 1 STOP (2 env-limited new IDs: NumPy pin; live /proc in launcher) → at
 Local -15 budget runner delivered (a4c87793; suite 0 new). Writer -21 declaration rev 3; -22 oracle worlds v2 → reviews. Migration 201;
 free 267 GiB.
 
+**~13:50:** Budget declaration rev 3 a357cdad ACCEPTED (aa02ccfd; 21 inputs open, unsigned). Local -15 runner e4b78927 covers the core;
+missing coordinator-signature validator, whole-root infra re-attempt, rev-3 reconciliation + scheduler integration → local -18.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
