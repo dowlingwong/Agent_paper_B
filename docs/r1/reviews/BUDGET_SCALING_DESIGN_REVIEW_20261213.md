@@ -1,0 +1,346 @@
+# Review: budget-scaling design v1.0 (writer/20261213-05)
+
+**Independent design review · 13 December 2026 · reviewer: Claude (fresh; did not write the design)**
+
+| Item | Pin |
+|---|---|
+| Design under review | `writer-20261213-05-design-budget-scaling` @ `73617474fbb810b1a7310a5397fbf671eed4e137`, `docs/r1/proposals/PAPER_B_BUDGET_SCALING_20261213.md` (SHA-256 `fc0fc1b1…5df5`, matches the report) |
+| Delivery report | `origin/coord/writer` `6d7b9cb31`, `reports/20261213-05-design-budget-scaling.md` |
+| Cards | `origin/coord/coordinator` `tasks/local/20261213-06-budget-scaling-design.md`, `tasks/writer/20261213-05-design-budget-scaling.md` |
+| Governing spec | `origin/main` `9e44891c`: runbook `AUTOML_AS_DAC_NEXT_PHASE_20261126.md` §2 and §4B, `canon/PAPER_B_PLAN.md`, `BATCH_EXECUTION.md` §1, `canon/agents/design/SOUL.md`, signed D.3 rev 7 §§4, 5, 7.5 |
+| Data read | Released aggregates only: `d3b_final_20261210/analysis.json` (SHA-256 `91d50b8c…8989`, matches the report), `d3b_final_20261210/r1_d3_outcome_v2.json` (released D.3b rows, `81be8b5a…3ea5`), `d3a_analysis_20261201/d3_analysis_20261201.json` (`e4218377…62b3`). No sealed, test, gate, evaluation-label or credential file was opened. No server or remote run. |
+
+## Verdict: CHANGES REQUIRED (bounded; a text-level v1.1, no new data)
+
+The existing-data specification is correct and the primary estimand follows §4B. The simulation
+reproduces byte for byte. Four problems need a revision before this goes to the author with a price.
+(M1) The variance anchor does not match the contrast or the randomization. The 560 figure survives, but for
+different reasons than stated. (M2) The matched arm M probably has no donor support at W = 40, and the
+design makes the primary hostage to that secondary arm. (M3) 6,720 campaigns is not proportionate to
+a planning effect that no released data support. A staged design gives the same primary power for
+about half the cost after a cheap pilot. (M4) The saturation flag at 50 % is too lax, and saturation is
+one-sided because S cannot saturate.
+
+## 1. Existing checkpoint curves Y(w) versus a budget intervention
+
+**Pass.** The proposal says plainly that a checkpoint in a 20-run campaign describes progress under that
+cap and does not measure the effect of announcing a smaller cap (§4B). It forbids carry-forward, keeps
+`n`, `missing_w` and the assigned 18, and limits paired comparisons to matched start, incumbent,
+orientation, scale and support. The rule matches rev 7 §7.5(a): "A campaign that ended before w has
+**no** Y(w) (`missing_w`, never imputed)", and `y_raw_w` is null iff `worker_runs < w` (§8). The
+runs-to-match rule matches §7.5(c).
+
+Independent recount from the released `analysis.json` (`secondary[stage].budget_curve`):
+
+| Arm | Reached 5 / 10 / 15 / 20 | `n + missing_w` | Proposal |
+|---|---|---|---|
+| A0, A0R, A1, EGATE, LADDER | 126 / 126 / 126 / 126 | 126 at every w | matches |
+| FIXR3 | 126 / 126 / 126 / **0** | 126 | matches (mean 18.0 worker runs, so 20 is never reached) |
+| A2 | 126 / 126 / 125 / 121 | 126 | matches (`usage.D.3a.A2.ended_on.llm_call_cap = 5`; 20-run misses are tabular 4, climate 1) |
+| A3 | 126 / 126 / 125 / 123 | 126 | matches |
+| A5 | 126 / 126 / 125 / 123 | 126 | matches |
+
+The total is 9 arms × 7 tasks × 4 w = **252 cells**, as stated. Tabular at w = 20: A2 0.870 (n = 14) and A5 1.890
+(n = 17), both as stated. The A5−A2 terminal tabular contrast is +1.163 and A2−A0 is −0.652, as stated. Headline
+numbers check out: A5 0.695, LADDER 0.702 (terminal and w = 20 task-mean), 26.15 and 20.23 calls, and A5−A2
+0.231 with Holm p = 0.129. On the released D.3b rows, all 246 campaigns that reached 20 have `y_raw_w["20"] == y_raw`
+exactly, with zero null-rule violations across 252 × 4 checkpoints. (The D.3a rows are not released on
+main, so the proposal is right to route individual equality through a validation receipt.)
+
+*Minor (m1).* The proposal could add a one-line descriptive number that belongs in this section and bears on
+M3. On equal-weighted task means of the released checkpoints, A5−LADDER is **+0.067 at w = 5, −0.016 at 10,
+−0.054 at 15 and +0.012 at 20**. Within 20-run campaigns the gap does not widen with budget. This is
+unpaired across stages, has different survivors and is not an intervention, so label it descriptive.
+It is the only released signal about the planning effect.
+
+## 2. Is the primary interaction well defined?
+
+| Element | Assessment |
+|---|---|
+| Arms | S = frozen G2 LADDER margin (matches the D.3a LADDER behaviour: duplicates executed, ≈1 call per run). F = frozen A5. M = A5 with a donor-substituted distribution from Local -05. Matches §4B's "task threshold, full forecaster and the matched control from A". |
+| Contrast | D_i = (Y_F,40 − Y_S,40) − (Y_F,5 − Y_S,5) is exactly the §4B example. One two-sided 5 % test, equal task weights, Welch–Satterthwaite df: formula correct. |
+| Paired unit | Root = task × start × instance seed, carrying all 12 cells (3 arms × 4 W) and their audits, with ten common audit seeds. Correct. |
+| Randomization | Cell order and stream assignment are permuted per root with saved keyed draws. Acceptable, but see M1 on common random numbers. |
+| Proposer cap | 80 calls held fixed across W, as §4B requires. |
+| W = 5 verification | Correct. Rev 7 accounting charges `2 r` per verify (line 246), so r = 2 costs 4. After the forced first keep and one candidate, at most 3 credits remain, so KG verification is **structurally infeasible at W = 5**. Masking before action and logging the unfunded request is the right handling. The required four-charge fixture is a good catch. |
+| W = 40 saturation | Diagnostics are well chosen: fraction reaching W, calls at 80, both limits, unused runs, requested, affordable and executed verifies. The threshold is wrong; see M4. |
+| Resource formulas | 4na campaigns, 75na runs (5+10+20+40) and 320na calls (4 × 80) are exact. All table entries recompute: 6,720 / 126,000 / 537,600 / 134,400 / 358,400, and 11,200 / 210,000 / 896,000 / 224,000 / 716,800 with paced arms. The illustrative prices also recompute: 1,493.3 and 99.6 device-hours, 70 and 74.7 CPU-hours, 196.875 GiB. |
+
+*Major (M5, estimand wording).* F at W = 5 is A5 with verification masked. F at W ≥ 10 has verification.
+The primary interaction therefore mixes "more budget" with "the verification channel switches on". This is
+inherent to §4B's {5, 40}, but the frozen primary must say so in its claim sentence. The author should be
+offered **10 vs 40** as an alternative primary in which verification is feasible at both caps (power
+below). Similarly, Kev and the G2 LADDER margins were fitted on W = 20 histories, so F and S at W = 40
+run out of the calibration range on the budget input. That is part of the deployed-policy estimand, but
+it must be stated.
+
+*Minor (m2).* The sentence "Charge every proposal and revision, including invalid calls and skips" does not name
+the counter it charges. Charges go to the 80-call counter, not to W, by rev 7 accounting. Say so explicitly
+next to the worker-run charging sentence.
+
+## 3. Simulation re-run and variance assumptions
+
+**Reproduction.** The embedded script was extracted from the proposal (SHA-256 `fe5943fa…24c3`, matches) and
+run with `python -I` (Python 3.11.5, NumPy 1.24.3, SciPy 1.11.1, the stated versions) in
+`~/.paperb-coordinator/rev-budget-20261213`. Stdout SHA-256 is `e74ae052…ed0ff`, identical to the report. All six table
+rows match. At 560 roots the stress case gives **0.8730 at 0.30 and 0.5452 at 0.20**. The 0.80 − 2·MCSE
+selection rule picks 560, because 448 gives 0.7965 in the stress case. The Monte Carlo machinery is correct:
+the sufficient-statistics draw, the Welch df bounds asserted and null rejection at 0.046–0.054.
+
+**The assumptions are where the problems are.**
+
+*M1 (major): anchor contrast and pairing regime are mismatched.*
+
+1. **Wrong comparator in the anchor.** The SDs are those of A5−A2, two forecaster-family arms with the same rule
+   layer. The primary contrast is A5-type versus the static LADDER. The released D.3a `LADDER − A2`
+   per-task SDs are `.8472, .0715, 1.9940, .3635, .4436, .7731, 2.9761`, with √Σs² = **3.806**. The anchor's
+   A5−A2 gives **3.037**. The ratio is **1.253**. The proposal's "1.25 multiplier" therefore does not stress
+   anything: it equals the comparator correction, and the "stress" rows are close to a central case.
+2. **Common random numbers.** In D.3 every arm shares the instance seed as train and split seed, and the same
+   D26 proposer seed stream ("arms are paired until their first different decision", rev 7 §4.1). The
+   released correlations show how strong this pairing is. Per task, corr(A5, A3) at terminal is 0.42–0.97,
+   and the D.3a A0R−A0 digits SD is 0.03. The proposal instead gives **every cell independent proposer,
+   worker and verification streams**. The anchor was measured under CRN, but the design removes CRN.
+   That inflates the F−S variance at each W by an unknown factor. The released data cannot separate the
+   start effect from CRN.
+3. **Equal SDs at both caps.** The released A5 within-task variance at checkpoint 5 is 0.48× terminal (0.76×
+   at 10). Variance at W = 40 is unmeasured, and it grew 2.1× from 5 to 20.
+
+The reviewer simulation (appendix) uses the same estimator and Monte Carlo design. It re-anchors on LADDER−A2,
+uses s₅² = 0.48 s₂₀², and varies W = 40 growth c and correlation ρ:
+
+| Scenario (per-task SD of D) | √Σsd² | 420 roots: 0.20 / 0.30 | 560 roots: 0.20 / 0.30 / half-width | 840 roots: 0.30 |
+|---|---:|---|---|---:|
+| Proposal stress (1.25·A5−A2, ρ = −.25, equal SDs) | 6.00 | .429 / .768 | .554 / .878 / .189 | .968 |
+| L1 LADDER−A2, c = 1, ρ = 0 | 4.63 | .637 / .935 | .764 / .980 / .146 | .999 |
+| L2 LADDER−A2, c = 1.5, ρ = 0 | 5.35 | .518 / .853 | .640 / .936 / .169 | .990 |
+| L3 LADDER−A2, c = 2, ρ = −.25 | 6.56 | .374 / .694 | .472 / .812 / .206 | .940 |
+| L4 1.25·LADDER−A2 (CRN lost), c = 1.5, ρ = 0 | 6.69 | .369 / .675 | .463 / .798 / .210 | .929 |
+| U independent campaigns, empirical A5 marginals, c = 1.5 (upper bound: start effects not removed) | 6.18 | .408 / .742 | .530 / .861 / .194 | .960 |
+| T1 10-vs-40 primary, LADDER−A2, c = 1.5, ρ = 0 | 5.72 | .471 / .808 | .582 / .903 / .180 | .982 |
+
+A nonparametric check resamples the released empirical A5 shapes at k = 80 per task. It gives null rejection
+**0.053** and power **0.880** at 0.30. Heavy tails in tabular and climate cost little, but the test is slightly
+liberal (0.054 at 840; MCSE ≈ 0.003).
+
+**Conclusion on (3).** Power of 0.80–0.98 at 0.30 with 560 roots holds across defensible released-data
+anchors. Below 0.30 the design is weak: at 0.20 every scenario gives 0.46–0.76. The 560 number is
+acceptable, but the stated rationale needs these changes:
+
+- (a) Re-anchor on LADDER−A2.
+- (b) Either adopt CRN within root × W across arms, which matches the anchor regime and is recommended
+  below, or treat L4 and U as the base case.
+- (c) Model unequal SDs at 5 and 40.
+- (d) Say that **0.30 has no empirical support**. The only released signal (m1) is a descriptive A5−LADDER gap
+  that shrinks from 0.067 to 0.012 between checkpoints 5 and 20. "Price before deciding" is right, but the
+  author should see that the most likely outcome is an interval around zero with a half-width of about
+  0.15–0.21.
+
+**Recommended fix for M1: common random numbers within root × W.** Key the proposer seed on (root, W,
+budget index, revision) and the worker train and split seeds on the root, shared by F, S and M at the same
+W. This is the D.3 rev 7 §4.1 law. Seed allocation is still randomized at the root level, as §4B requires.
+CRN is estimand-neutral, matches the regime that produced every released SD, and on these anchors is
+worth roughly the gap between L1/L2 and L4, about 25–35 % fewer roots for the same power. Prompts differ by
+W, so sharing streams across W buys little. Keep different W independent, or share streams across W for
+simplicity. Independence across cells remains required for mutable state, caches and answers (no carry-over).
+Determinism on the proposer device class must be checked in the pilot. D.3 relied on deterministic H200
+behaviour. The D.3b rows are RTX 6000 Ada.
+
+## 4. Proportionality and a staged alternative
+
+The full proposal is 6,720 campaigns, ≤126,000 runs, ≤537,600 calls and ≤134,400 audit fits. That is about
+**5.9× all of D.3a + D.3b** (9 arms × 126 = 1,134 campaigns), at the illustrative 10 s per call ≤1,493
+device-hours of proposer time (expected maybe a third of that at the D.3 pace of about 1.0–1.3 calls per run). It
+is for a §4B question that the card lists as P2, with a planning effect that no released data support.
+Arms and intermediate budgets do not buy primary power, because Var(D) depends only on roots. **Not
+proportionate as a first commitment.**
+
+**Recommended staged design (reviewer's Option A′):**
+
+| Stage | Roots | Cells per root | Campaigns | Runs ≤ | Calls ≤ | Audit fits ≤ | Device-h ≤ at 10 s/call |
+|---|---:|---|---:|---:|---:|---:|---:|
+| P (external pilot, development namespace, never pooled) | 56 (one batch of 8 per task) | F, S × W ∈ {5, 40} | 224 | 5,040 | 17,920 | 4,480 | 49.8 |
+| 1 (primary) | 560 (or the pilot-sized n) | F, S × {5, 40} | 2,240 | 50,400 | 179,200 | 44,800 | 497.8 |
+| 1s (shape + M subsample, first 24 roots per task) | 168 | F, S × {10, 20}, plus M × {5, 40} if support passes | 672 + 336 | 17,640 | 80,640 | 20,160 | 224.0 |
+| **Stage 1 + 1s total** | 560 | | **3,248 (48 % of 6,720)** | **68,040 (54 %)** | **259,840 (48 %)** | **64,960 (48 %)** | **721.8** |
+
+Primary power is unchanged from §3. At 560 roots it is 0.80–0.98 for 0.30 depending on the anchor. At 420
+roots (1,680 campaigns, ≤37,800 runs, ≤134,400 calls) it is 0.68–0.94. A two-budget **10 vs 40** primary
+costs ≤100 runs per root (56,000 at 560) with the same campaigns and calls. It gives 0.90 at 0.30 on L2
+and 0.81 at 420.
+
+**What the pilot is for.** It is used for variance and feasibility only. Its effect estimate is reported
+descriptively and never pooled. With 8 roots per task the Welch df for the total variance is about 15. The
+10–90 % range of the estimated-to-true SD ratio is 0.76–1.22, so the required n is known within a factor
+of about 0.6–1.5. That is enough for a go/no-go. Size Stage 1 on the pilot's upper 80 % variance bound, with
+an author-set ceiling. The pilot also exercises the four-charge fixture, W = 5 masking, CRN determinism,
+the W = 40 pace and A/A isolation on real campaigns. This is the "real production-path run before launch"
+that past chunks needed.
+
+**Results that make the experiment uninformative.** Pre-declare these and check them at the pilot:
+
+1. F at W = 40 is call-capped before filling W on ≥20 % of pilot roots (see M4). Then the 40-cell contrast is a
+   call-pacing comparison, and a proportional-call design is needed instead.
+2. The pilot total SD exceeds about 1.5× the L2 anchor, so that 80 % power at 0.30 needs more than about 1,100 roots.
+   Stop and report as unaffordable.
+3. In Stage 1, a 95 % interval that contains zero and has a half-width at or above the planning effect. Pre-declare a
+   **bounding readout**: if the upper limit is below 0.30 (or an author-chosen smallest effect of interest),
+   report "no budget amplification of that size". That keeps a null informative. The proposal's "overlap
+   with zero leaves direction open" is correct but incomplete.
+4. Differential missing audits or an invalid paired cell. The proposal already blocks on these.
+
+Already in hand: by released pacing at W = 20, 10 of 126 A5 campaigns used ≥40 calls (9 of them above 2
+calls per run). Six D.3b campaigns hit 80 calls, one of them A3 climate at only 10 runs. Pace usually gets
+worse later in a campaign as duplicates accumulate, so W = 40 saturation of F at 10–25 % is plausible
+before any data. S runs at about 1 call per run and cannot saturate.
+
+## 5. Batch units, stop rules and the donor dependency
+
+**Batches.** Keeping each root intact (all arms, caps and audits), using 8 roots per task per batch (10 × 7 = 70
+batches), allowing up to two proven lanes otherwise serial, with no borrowing, replacement or automatic retry,
+and refusing to automate analysis or stage transitions all conform to `BATCH_EXECUTION.md` §1. The listed
+freeze triggers conform to §§2–3. A 12-campaign root of up to 40 runs is heavy for one indivisible unit.
+Under A′ a root is 4 campaigns, plus 4–6 in the subsample, which is easier to keep intact.
+
+*Missing (m3).* There are no **stage-specific** stop rules. Add a pre-declared worker-failure STOP fraction
+(rev 7 used 18.53 % for D.3), a W = 40 saturation monitor after the first batch per task (STOP-and-route only,
+never resize), and an audit-failure threshold. These may stop the stage but never change n. That keeps
+"no interim sample-size adjustment" intact.
+
+*M2 (major): dependence on Local -05.* Local `20261213-05` has not delivered (coordinator STATE: Local is on X3/P0).
+Its donor bank is drawn from Sweep 1/2 and D.3 development histories, which all ran at **W = 20**. The design
+requires matching on "available budget context" with support at both extremes. At W = 40, states with more
+than 20 remaining credits, or budget indices that W = 20 never reached, have **no donors by construction**. At
+W = 5, states are a narrow subset. The design then says "stop this design for revision". That makes the
+F−S primary, which needs no donor, hostage to a secondary arm. Required changes:
+
+- (a) Decouple. F−S is primary and runs whatever happens with M. M enters only if Local -05's support check passes.
+- (b) Pre-declare the budget-context coarsening, for example fraction of W remaining in bins, **before** the
+  support check, or restrict M to W ∈ {5, 20}.
+- (c) The paced pair (Option B) also depends on donors for M-paced. Keep it out of the first priced stage.
+
+## 6. Level 2 choices for the author
+
+| # | Decision | Options | Recommendation |
+|---|---|---|---|
+| L2-1 | Scope and staging | (A) price the 3-arm, 4-cap, 560-root design (proposal); (A′) external 56-root pilot, then a 2-arm {5, 40} primary at a pilot-sized n ≤ 560, with the shape and M subsample; (C) checkpoint table only | **A′**: same primary power, about 48 % of the campaigns, and a go/no-go before the bulk spend |
+| L2-2 | Primary caps | {5, 40} (§4B example; verification masked at 5) or {10, 40} (verification feasible at both; somewhat smaller expected spread) | Author's call. If 5 is kept, the claim must say "including the switch-on of verification" |
+| L2-3 | Planning effect and readout | 0.30 (560 roots) or 0.20 (more than 1,100 roots at stress), and whether to add a bounding readout | 0.30 **plus** a pre-declared bounding readout at the author's smallest effect of interest |
+| L2-4 | M's role | M in the primary stage, or secondary and contingent on donor support, with a predeclared budget-context coarsening | Secondary and contingent; never blocks F−S |
+| L2-5 | Pilot use | External (never pooled) or internal variance-only re-estimation | External: simpler, and keeps "no interim adjustment" literal |
+| L2-6 | Saturation rule | 50 % (proposal) or 20 % of F roots failing to fill 40 by calls | **20 %**, checked in the pilot; report per task |
+| L2-7 | Resource envelope | Device-hours ceiling for the pilot (≤50 h at 10 s/call) and Stage 1 (≤500–720 h) | Approve the pilot ceiling only; Stage 1 after measured rates |
+
+Common random numbers within root × W (M1) and the stage stop rules (m3) are Level 1 design fixes. They do
+not change the estimand, but the Coordinator should confirm them with the v1.1 revision. The proposed reply
+in the proposal is labelled "Proposed reply for A". Relabel it "Proposed reply (NOT yet given)", per the
+coordinator convention.
+
+## Required for v1.1
+
+1. **M1.** Re-anchor the power analysis on LADDER−A2. Adopt CRN within root × W, or make the no-CRN scenarios
+   the base case. Model unequal SDs at 5 and 40. State that 0.30 is not supported by released data, and add
+   the descriptive checkpoint gap (m1).
+2. **M2.** Decouple M from the primary. Pre-declare the budget-context coarsening for donor matching, or
+   restrict M's caps.
+3. **M3.** Add the staged option A′ (pilot, then a 2-arm {5, 40} primary), the pre-declared uninformative-result
+   rules and the bounding readout. Recommend A′, or explain why not.
+4. **M4.** Lower the saturation threshold, report it per task, and note that saturation is one-sided (S
+   cannot saturate).
+5. **M5, m2, m3.** Claim wording for verification at W = 5 and the W = 40 calibration range, name the counter that
+   call charges go to, and add stage stop rules.
+
+## Appendix: reviewer simulation (released aggregates only)
+
+Run from a scratch directory containing `d3b_rows.json`, produced with
+`git show origin/main:docs/r1/reports/d3b_final_20261210/r1_d3_outcome_v2.json > d3b_rows.json`
+(SHA-256 `81be8b5a…3ea5`). Command: `python -I review_sim.py <dir>`.
+Script SHA-256 is `481ea8e8…decea1b2` and stdout SHA-256 is `65aa2037…a37edaab`.
+The pilot-precision script is `82a27d9f…f3274e9266a` with stdout `60475691…bc2fa929ab28`.
+Run under Python 3.11.5, NumPy 1.24.3 and SciPy 1.11.1. Runtime is under one minute.
+
+~~~python
+"""Reviewer sensitivity simulation for PAPER_B_BUDGET_SCALING_20261213 (review only).
+Inputs: released aggregates only (D.3a analysis per-node SDs, D.3b analysis/rows).
+Same estimator as the proposal: equal task weights, Welch-Satterthwaite df, two-sided 5%."""
+import json, sys
+import numpy as np
+from scipy.stats import t
+
+root = sys.argv[1]
+rows = json.load(open(f"{root}/d3b_rows.json"))
+sig = rows["sigma_node"]
+nodes = ["digits_mlp","openml_breast_w","openml_climate","openml_credit_approval",
+         "openml_ionosphere","openml_sonar","tabular_mlp"]
+# Released per-task SDs (W = 20, common-random-number pairing in D.3)
+sA5A2 = np.array([.8579,.0213,1.6551,.3520,.5772,.7700,2.1670])   # D.3b A5-A2 (proposal anchor)
+sLA2  = np.array([.8472,.0715,1.9940,.3635,.4436,.7731,2.9761])   # D.3a LADDER-A2
+# A5 marginal within-task variance at checkpoints 5, 10 and terminal (released D.3b rows)
+def marg(w):
+    out=[]
+    for n in nodes:
+        v=[(r["y_raw_w"][w] if w!="T" else r["y_raw"])/sig[n] for r in rows["rows"] if r["arm"]=="A5" and r["node"]==n]
+        out.append(np.var(v,ddof=1))
+    return np.array(out)
+v5, v10, vT = marg("5"), marg("10"), marg("T")
+print("A5 marginal var ratio sum(v5)/sum(vT)=%.3f sum(v10)/sum(vT)=%.3f"%(v5.sum()/vT.sum(), v10.sum()/vT.sum()))
+r5, r10 = v5.sum()/vT.sum(), v10.sum()/vT.sum()
+
+def sdD(s20, c, rho, rlow):
+    # Var(D) = c s20^2 + rlow s20^2 - 2 rho sqrt(c rlow) s20^2
+    return s20*np.sqrt(c + rlow - 2*rho*np.sqrt(c*rlow))
+
+scen = {
+ "P-stress (proposal: 1.25*sA5A2, rho=-.25, equal SDs)": 1.25*sA5A2*np.sqrt(2*1.25),
+ "L1  LADDER-A2 anchor, c=1,  rho=0, low cap W=5":   sdD(sLA2,1.0,0.0,r5),
+ "L2  LADDER-A2 anchor, c=1.5,rho=0, W=5":           sdD(sLA2,1.5,0.0,r5),
+ "L3  LADDER-A2 anchor, c=2,  rho=-.25, W=5":        sdD(sLA2,2.0,-.25,r5),
+ "L4  1.25*LADDER-A2 (no CRN), c=1.5, rho=0, W=5":   sdD(1.25*sLA2,1.5,0.0,r5),
+ "U   independent campaigns, empirical A5 marginals, c=1.5, W=5": np.sqrt(2*1.5*vT+2*v5),
+ "T1  10-vs-40, LADDER-A2 anchor, c=1.5, rho=0":     sdD(sLA2,1.5,0.0,r10),
+}
+rng = np.random.default_rng(20261213)
+R = 20000
+print("%-62s %6s %7s %7s %6s %6s %6s"%("scenario","roots","half","null",".20",".30",".40"))
+for name, sd in scen.items():
+    print("# %s  sqrt(sum sd^2)=%.3f"%(name, np.sqrt((sd**2).sum())))
+    for k in [40, 60, 80, 100, 120, 160]:
+        error = (rng.normal(size=(R,7))*sd).mean(axis=1)/np.sqrt(k)
+        v = rng.chisquare(k-1,size=(R,7))*sd**2/((k-1)*k)
+        df = v.sum(axis=1)**2*(k-1)/(v**2).sum(axis=1)
+        h = t.ppf(.975,df)*np.sqrt(v.sum(axis=1))/7
+        rates=[np.mean(np.abs(error+d)>h) for d in (0,.2,.3,.4)]
+        print("%-62s %6d %7.4f %7.4f %6.3f %6.3f %6.3f"%("",7*k,np.median(h),*rates))
+
+# Heavy-tail check: resample whole roots from released empirical shapes.
+# Per task, D = (F40 - S40) - (F5 - S5) with all four drawn independently from A5's
+# released per-task distribution (terminal for 40, checkpoint 5 for 5), deviations about the
+# task mean scaled by sqrt(1.5) at 40. Start effects are NOT removed, so this is an upper bound.
+def emp(w):
+    return {n: np.array([(r["y_raw_w"][w] if w!="T" else r["y_raw"])/sig[n] for r in rows["rows"]
+                         if r["arm"]=="A5" and r["node"]==n]) for n in nodes}
+eT, e5 = emp("T"), emp("5")
+print("# U-np nonparametric independent-campaign bound (c=1.5), 5000 reps")
+for k in [80, 120, 160]:
+    res=[]
+    for d_eff in (0,.3):
+        rej=0
+        for _ in range(5000):
+            means=[]; vs=[]
+            for n in nodes:
+                a=eT[n]-eT[n].mean(); b=e5[n]-e5[n].mean()
+                D=(np.sqrt(1.5)*(rng.choice(a,k)-rng.choice(a,k))) - (rng.choice(b,k)-rng.choice(b,k)) + d_eff
+                means.append(D.mean()); vs.append(D.var(ddof=1)/k)
+            vs=np.array(vs); est=np.mean(means); se=np.sqrt(vs.sum())/7
+            df=vs.sum()**2/((vs**2)/(k-1)).sum()
+            rej+= abs(est) > t.ppf(.975,df)*se
+        res.append(rej/5000)
+    print("  roots %d  null %.4f  power(.30) %.3f"%(7*k,*res))
+~~~
+
+Pilot precision (scenario L2): with 56 roots the Welch df is 15.4, the 10–90 % range of the estimated-to-true
+total SD ratio is 0.76–1.22 and the required-n ratio is 0.59–1.48. With 84 roots the df is 24.2, the SD ratio
+0.81–1.18 and the required-n ratio 0.66–1.38.
+
+Scratch artefacts are kept in `~/.paperb-coordinator/rev-budget-20261213/`: `sim.py`, `sim_stdout.txt`,
+`review_sim/` and the released inputs as copied.
