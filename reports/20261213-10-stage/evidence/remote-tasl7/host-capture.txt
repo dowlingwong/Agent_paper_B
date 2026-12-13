@@ -1,0 +1,51 @@
+captured_utc=2026-12-13T20:50:46Z
+host=TASL-7
+--- tmux ---
+d3c-proposer-attest-20261213b: 1 windows (created Sun Dec 13 12:44:07 2026)
+--- pane ---
+d3c-proposer-attest-20261213b 3323264 bash
+--- gpu ---
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, NVIDIA GeForce RTX 4090, 21570 MiB, 24564 MiB, 580.196.07
+--- apps ---
+3323523, /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 21516 MiB
+--- listeners ---
+LISTEN 0      5                               100.106.74.51:8096       0.0.0.0:*    users:(("python3",pid=3323580,fd=3))      
+LISTEN 0      512                                   0.0.0.0:8095       0.0.0.0:*    users:(("llama-server",pid=3323523,fd=16))
+--- server pid/fd9 ---
+3323523
+/home/dowling/r1_locks/gpu0.lock
+--- adapter health via .51 ---
+{"status": "ok", "pid": 3323523, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock"}
+--- adapter models via .51 ---
+{"models":[{"name":"gemma4_31b","model":"gemma4_31b","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}
+--- attestation ---
+{
+ "base_url": "http://100.106.74.50:8096/v1",
+ "gpu_model": "NVIDIA GeForce RTX 4090",
+ "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1",
+ "host": "TASL-7",
+ "lease_held": true,
+ "lease_path": "/home/dowling/r1_locks/gpu0.lock",
+ "model_file_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "observed_utc": "2026-12-13T20:49:25Z",
+ "pid": 3323523,
+ "schema": "d3c_proposer_attestation/v1",
+ "server_build_sha256": "b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b"
+}
+--- identity ---
+{
+ "base_url": "http://100.106.74.50:8096/v1",
+ "cache_prompt": false,
+ "context_tokens": 32768,
+ "model": "gemma4_31b",
+ "model_file_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "schema": "manager_proposal/v2-diff",
+ "server_build_sha256": "b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b",
+ "thinking": false
+}
+--- leases/hashes/files ---
+2a538b5f2b149b48ce5178a160e09c65f7c3466eaf0eb76fc8c3ea66deeb58e2  /home/dowling/r1_tracks/d3c_proposer_20261213b/proposer/proposer-attestation.json
+73fc6802a6039406326091c0b4d78fb71b44bb426bf7d8082504421b30f24bf6  /home/dowling/r1_tracks/d3c_proposer_20261213b/proposer/proposer-identity.json
+02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d  /home/dowling/r1_tracks/d3c_proposer_20261213b/runtime/d3c_health_adapter.py
+--- lease json ---
+{"ended_utc": null, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "held_seconds": null, "host": "TASL-7", "lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3323264, "proposer_pid": 3323523, "schema": "d3c_gpu_lease/v1", "started_utc": "2026-12-13T20:44:44Z"}

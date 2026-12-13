@@ -1,0 +1,8 @@
+# runtime.json key changes (pre R3-1 -> final)
+- own_pids: ['<STEP3_TMUX_LAUNCH_SHELL_PID>'] -> [1184172]
+- proposer.base_url: 'http://100.106.74.51:8096/v1' -> 'http://100.106.74.50:8096/v1'
+- proposer_attestation_sha256: '<STEP2_ATTESTATION_SHA256>' -> '2a538b5f2b149b48ce5178a160e09c65f7c3466eaf0eb76fc8c3ea66deeb58e2'
+- proposer_identity_sha256: '7caf79a3712187bc4c2c2a777b7a1fabdaf57f8e62863f316210a889f8c9a9d3' -> '73fc6802a6039406326091c0b4d78fb71b44bb426bf7d8082504421b30f24bf6'
+- sidecar_env.CUDA_VISIBLE_DEVICES: None -> 'GPU-4d623e76-7587-ee15-a633-46f60d220d94'
+- worker_cgroup_parent: '<STEP3_DELEGATED_SCOPE_PATH>' -> '/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-d3c-smoke-20261213b.scope'
+- worker_reserve.measured_source: 'docs/r1/reports/trackg_g0_20261117/TRACKG_U4_CENSUS_20261120.md (mlgym_fmnist whole-smoke max RSS)' -> 'reports/20261213-10-workerpeak/summary.json (compute report 85ab1b0a3): TASL-2 three FMNIST baseline runs, whole-process nvidia-smi peak 990 MiB; declared reserve 1024 MiB'

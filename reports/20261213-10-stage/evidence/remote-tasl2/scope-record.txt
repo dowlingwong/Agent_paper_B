@@ -1,0 +1,6 @@
+control_group=/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-d3c-smoke-20261213b.scope
+cgroup_dir=/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-d3c-smoke-20261213b.scope
+memory.max=8589934592
+memory.swap.max=0
+cgroup.procs=1184231 
+captured_utc=2026-12-13T20:45:45Z

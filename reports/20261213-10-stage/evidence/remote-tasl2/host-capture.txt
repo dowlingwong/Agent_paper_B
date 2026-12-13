@@ -1,0 +1,46 @@
+captured_utc=2026-12-13T20:51:14Z
+host=TASL-2
+--- tmux ---
+d3c-smoke-20261213b: 1 windows (created Sun Dec 13 12:45:37 2026)
+--- pane ---
+d3c-smoke-20261213b 1184172 bash
+--- gpu ---
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, NVIDIA GeForce RTX 4090, 402 MiB, 24564 MiB, 580.196.11
+--- apps ---
+--- listeners ---
+none
+--- scope unit ---
+/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-d3c-smoke-20261213b.scope
+8589934592
+0
+active
+--- scope files ---
+memory.max=8589934592
+memory.swap.max=0
+cgroup.procs=1184231
+--- paper checkout ---
+e277cf48dbfa0ea811329f457e19ee3ff13c19b7
+--- harness checkout ---
+100dd560a3819853aebe2d366eca581e0bd3014a
+--- runtime/launch/attestation/identity hashes ---
+4f49be588806eebb80137463a6cd236356fa075c768aad452aead40d4f74b49b  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime.json
+5fc72c88a00aec101f70563b40e829846cff597d9199cc0c4d1b73ece40b3dd1  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch.json
+2a538b5f2b149b48ce5178a160e09c65f7c3466eaf0eb76fc8c3ea66deeb58e2  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_attestation.json
+73fc6802a6039406326091c0b4d78fb71b44bb426bf7d8082504421b30f24bf6  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_identity.json
+--- launch-binding hashes ---
+e0b87f6eb5c64ffc2666eca67011d5da754aeef0c498b4f48b09786932997b66  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/ADDENDUM_D3C_20261213B.md
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/D3C_SMOKE_AUTHORIZATION_20261213.md
+efa3df9ac1897ac7f33ce4774b2feadf635c4291cbd11c47507fa6327e070e69  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/dry-validate-step3.py
+372092d7adcdd173507ad8239b7f5c9fef4387b0ca0866050e495dfbdf210205  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/final-fixture-receipt.json
+17a885080f8a1904e6166930cf69af78172ecaf519b9240a58d3a8e386b1374f  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/matched-suite.json
+ca742cae431f8c6ab541e4ea507d6e75fd412c9c0de43e92ccf26023a363d35b  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts.json
+cf5a3d383edc08243e63a86901a9d65abf1632ec8b75f1bd9a8c55df785f19d9  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/snapshot-policy.json
+--- pins ---
+4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md
+6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/docs/r1/reports/arms_t1_20261206/a1_a2_constants.json
+d44cb10f11953c87c22d85747f6cb5ab3e1015dac29d8cf059fd46c3d046d0f4  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py
+ac192057befe2d2ebf10f6af03e02ab121bc35cdcb901f18b1fc248de0106857  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/d3c_sidecar_launcher.py
+ede7ef63e8e4887eba14357fa00294671606eaca196fcd893dd8c0943484c338  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/worker_runtime_torch312.json
+24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32  /home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist/data_manifest.json
+--- attempt root ---
+ABSENT

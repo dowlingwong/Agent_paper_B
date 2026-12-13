@@ -1,0 +1,2 @@
+shell_pid=1184228
+started_utc=2026-12-13T20:45:42Z
