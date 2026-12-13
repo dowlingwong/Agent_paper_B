@@ -10,7 +10,7 @@ exist.**
 |---|---|
 | Signed smoke note | `<path>` SHA-256 `<signed note sha>`; only `approved`, `signed_by`, `signed_utc` changed by the author |
 | Launch binding addendum | `<path>` SHA-256 `<addendum sha>`; supplies `launch_spec_sha256`, `independent_review_commit`, `launch_id_and_fresh_attempt_root`, final-fixture receipt, matched-suite receipt, prior-attempts receipt, runtime and `paper_commit` |
-| Launch commit `L` | X3 tip `3388f7471a6abf3f32cfa514de693ebc8b2f1a4f` merged onto the allowed additions of `8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4` (include the S3 final-fixture unit `982a1779` and the X2 draft `56ccbbe5`); no other change inside the D.3c import closure |
+| Launch commit `L` | X3 tip `3388f7471a6abf3f32cfa514de693ebc8b2f1a4f` merged onto the allowed additions of `8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4` (include the S3 final-fixture unit `982a1779` and the final draft `62a9431d` on `3d008a85`, which binds the X3 driver pin `d44cb10f`); no other change inside the D.3c import closure |
 | Launch tree `T` | `git rev-parse L^{tree}`; recorded by the final-fixture receipt and the note |
 | Harness | `100dd560a3819853aebe2d366eca581e0bd3014a` (tree `43d9078b2fa514efc3c1a982073d196cffd855aa`), clean |
 | Static-fixture harness | `0af0a49c4bee598231ab6f2193d3e25a93838a9b`, used only for the focused static lane |

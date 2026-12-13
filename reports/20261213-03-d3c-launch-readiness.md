@@ -6,12 +6,12 @@ WITHOUT launch (engineering, read-mostly). Parent card
 `review-20261213-d3c-combined-claude` (`90b3197e`, diff check `e06a6d6f`).
 
 **Base.** `origin/coord/compute` `3ffd580ca25a64aea89df784c8c176f1d5aa77a3`
-(report 276); queue `origin/coord/coordinator`
-`51e294898ffbf1bf1f9a34381d7a3065178b6461` (STATE still lists `-03` as NEXT);
-published `origin/main` `9e44891ca0d98675095dc4ad465e47160c8616fe`. Planning
-revision `d24a0159` is already merged into `main` (`66cd5088`), so the
-published and planning copies of the plans, runbook and `BATCH_EXECUTION.md`
-agree byte for byte.
+(report 276); queue `origin/coord/coordinator` `9fb6e2b039bdda2a215b1eb5c803b62fbc03247a`
+(at delivery; `AUTHOR.md` item 2 now marks the D.3c smoke signature READY,
+but the author has not yet given it); published `origin/main`
+`9e44891ca0d98675095dc4ad465e47160c8616fe`. Planning revision `d24a0159` is
+already merged into `main` (`66cd5088`), so the published and planning copies
+of the plans, runbook and `BATCH_EXECUTION.md` agree byte for byte.
 
 **Delivery branch.** `compute-20261213-03-d3c-readiness`, from
 `origin/coord/compute` `3ffd580c`. The evidence commit is the parent of the
@@ -40,8 +40,8 @@ commit that adds this report; `git log -1` on the branch gives the exact tip.
 - **Tests.** Static fixture lane on TASL-2 against harness `0af0a49c`:
   **`5 passed in 0.35s`**. Harness/import smoke on the staged tree: PASS.
   The full `r1/tests` suite was not run (readiness has no code change); M9
-  specifies the exact base/tip run. Independent review verdict is recorded
-  in the review section below.
+  specifies the exact base/tip run. Independent review verdict is recorded in
+  `## Independent review` below.
 
 ## Host and card readiness (inventory vs observed)
 
@@ -99,8 +99,11 @@ At the staged paper base, these match the PUBLISHED expected values exactly:
 The launch units are not in the base and must come from the X3/S3 merge; their
 reviewed hashes are `d3c_control.py` `9fe873d4…`, `d3c_runner.py`
 `e71b2948…`, fixture `SHA256SUMS` `8b1840a5…`, `d3c_smoke.py` at X3 tip
-`d44cb10f…`, and draft X2 `56ccbbe5…`. The coordinator's launch commit must
-carry exactly those bytes plus the S3 tool and the allowed docs additions.
+`d44cb10f…`, and the final smoke draft `62a9431d…` on
+`coord-20261213-d3c-smoke-draft-final` `3d008a85` (it supersedes X2
+`56ccbbe5…` by filling the driver pin `d44cb10f…` at X3 tip `3388f747…`).
+The coordinator's launch commit must carry exactly those bytes plus the S3
+tool and the allowed docs additions.
 
 ## Model / sidecar digests
 
@@ -155,7 +158,7 @@ partition.
 |---|---|---|
 | A3/A5 frozen artefacts absent on TASL-2 | Compute (launch prep) | copy the minimal non-sealed subset from Ada, rehash 6/6, record paths/hashes in the launch binding; a separate decision is needed before copying any `a5-predict-only/` content |
 | TASL-7 proposer card occupied (11,561 MiB free vs 19.6 GB GGUF) | Compute / host availability | wait for the foreign process to end (R1-NO-TIMEOUT); do not edit the request, do not move the signed placement without a re-issued note |
-| Author smoke signature + coordinator launch binding | Author / Coordinator | sign the X2 draft `56ccbbe5`, build `L` from X3 + S3 + X2, publish the addendum; then issue the launch card |
+| Author smoke signature + coordinator launch binding | Author / Coordinator | sign the final draft `62a9431d` (`3d008a85`), build `L` from X3 + S3 + final draft, publish the addendum; then issue the launch card |
 | X3 diff check / Local delivery | Coordinator / Local | confirm `3388f747` is the reviewed X3 fix and rebound into `L` |
 | TASL-2 NTP not synchronised (+43 s) | Compute | re-check at launch; fix only by an operator action outside the signed run if the skew grows |
 
