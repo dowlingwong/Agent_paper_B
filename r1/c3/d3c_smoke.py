@@ -354,12 +354,16 @@ def load_signed_note(path: str | Path, expected_sha256: str) -> tuple[dict[str, 
     for key in ("paper_commit", "harness_commit"):
         if not COMMIT.fullmatch(fields[key]):
             raise SmokeStop(f"the signed note has an invalid {key}")
+    # The signed draft deliberately leaves launch-bound fields unresolved; the
+    # note-hash-bound addendum fills them after the author signs.
     for key in ("launch_spec_sha256", "independent_review_commit", "launch_id_and_fresh_attempt_root"):
+        if fields[key] == "<pin>":
+            continue
         if not fields[key] or "<" in fields[key] or ">" in fields[key]:
             raise SmokeStop(f"the signed note has an unresolved {key}")
-    if not HEX.fullmatch(fields["launch_spec_sha256"]):
+    if fields["launch_spec_sha256"] != "<pin>" and not HEX.fullmatch(fields["launch_spec_sha256"]):
         raise SmokeStop("the signed note has an invalid launch_spec_sha256")
-    if not COMMIT.fullmatch(fields["independent_review_commit"]):
+    if fields["independent_review_commit"] != "<pin>" and not COMMIT.fullmatch(fields["independent_review_commit"]):
         raise SmokeStop("the signed note has an invalid independent_review_commit")
     if fields["baseline_policy"] != "counted_in_w" or fields["verify_seed_policy"] != "per_call":
         raise SmokeStop("the signed note does not bind the author-selected D.3c policies")
@@ -866,7 +870,7 @@ def validate_bindings(note: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapp
     if binding["launch_spec_sha256"] != launch_spec_sha256:
         raise SmokeStop("the launch-binding addendum does not bind this launch spec")
     for key in ("launch_spec_sha256", "independent_review_commit", "launch_id_and_fresh_attempt_root"):
-        if note[key] != binding[key]:
+        if note[key] != "<pin>" and note[key] != binding[key]:
             raise SmokeStop(f"the signed note and addendum disagree on {key}")
     _git_ancestor(note["paper_commit"], spec.paper_commit)
     _validate_final_fixture_receipt(binding, spec)
@@ -1719,12 +1723,39 @@ def validate_smoke_campaign(target: Path, spec: R.LaunchSpec, arm: str, node: st
                 for row in (entry.get("runs") or []) + ((entry.get("verify") or {}).get("runs") or []))
             for entry in campaign["ledger"]):
         raise SmokeStop(f"{arm}/{node}__s{seed}: infrastructure loss requires a fresh smoke attempt")
-    executed = sum(1 for entry in campaign["ledger"] for row in entry.get("runs") or []
-                   if row.get("executed") is True)
-    executed += sum(1 for entry in campaign["ledger"] for row in (entry.get("verify") or {}).get("runs") or []
-                    if row.get("executed") is True)
+    baseline = [entry for entry in campaign["ledger"] if entry.get("decision") == "baseline"]
+    baseline_runs = [row for row in baseline[0].get("runs") or [] if row.get("executed") is True] \
+        if len(baseline) == 1 else []
+    if len(baseline) != 1 or (baseline[0].get("final_outcome") or {}).get("kind") != "ok" or \
+            not baseline_runs:
+        raise SmokeStop(f"{arm}/{node}__s{seed}: the charged baseline did not complete successfully")
+    baseline_meta = json.loads(_read_file_bytes(
+        target / "snapshots" / "runs" / f"{baseline_runs[0]['run_id']}.json", "baseline run record"))
+    if (baseline_meta.get("outcome") or {}).get("kind") != "ok":
+        raise SmokeStop(f"{arm}/{node}__s{seed}: the charged baseline did not complete successfully")
+    executed_rows = [row for entry in campaign["ledger"] for row in entry.get("runs") or []
+                     if row.get("executed") is True]
+    executed_rows += [row for entry in campaign["ledger"] for row in (entry.get("verify") or {}).get("runs") or []
+                      if row.get("executed") is True]
+    executed = len(executed_rows)
     if executed < 1 or executed != summary["worker_runs"]:
         raise SmokeStop(f"{arm}/{node}__s{seed}: missing or inconsistent worker executions")
+    outcome_counts = dict.fromkeys(("ok", "divergent", "infrastructure_failure"), 0)
+    durations = []
+    for row in executed_rows:
+        meta = json.loads(_read_file_bytes(
+            target / "snapshots" / "runs" / f"{row['run_id']}.json", "smoke run record"))
+        kind = (meta.get("outcome") or {}).get("kind")
+        if kind in outcome_counts:
+            outcome_counts[kind] += 1
+        elapsed = meta.get("elapsed_seconds")
+        if isinstance(elapsed, (int, float)) and math.isfinite(float(elapsed)):
+            durations.append(float(elapsed))
+    campaign["smoke_validation"] = {
+        "baseline_ok": True,
+        "run_outcome_counts": outcome_counts,
+        "shortest_run_seconds": min(durations) if durations else None,
+    }
     if arm != "A0":
         if not any(entry.get("control", {}).get("e1") for entry in campaign["ledger"]) or \
                 not any(entry.get("control", {}).get("keep") for entry in campaign["ledger"]):
@@ -1828,7 +1859,7 @@ def _fault_forecaster(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment
     constants = build_constants(runtime["constants_path"], spec.pins["a2_constants"])
     online = _fixed_online_fixture(spec, runtime, deployment)
     fallback = adapter.build_prior("A1", N.SMOKE_NODE, constants)
-    return lambda prior: d3c_sidecar.forecast_online(deployment, prior, online)
+    return lambda _prior: d3c_sidecar.forecast_online(deployment, fallback, online)
 
 
 def _exercise_real_sidecar_fixture(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: Any,
@@ -1907,6 +1938,11 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
     repo = Path(__file__).resolve().parents[2]
     if Path(note_path).resolve().is_relative_to(repo) or Path(binding_path).resolve().is_relative_to(repo):
         raise SmokeStop("the signed note and addendum must stay outside the launch checkout")
+    out_candidate = Path(out_root).resolve()
+    for label, root in (("paper checkout", repo), ("harness checkout", Path(runtime["harness_root"])),
+                        ("node tree", Path(runtime["node_dir"]))):
+        if out_candidate.is_relative_to(root.resolve()):
+            raise SmokeStop(f"the smoke output root must stay outside the {label}")
     out = _validate_attempt_root_binding(spec, binding, out_root)
     prior_attempts = _validate_prior_attempts(binding, spec, out)
     if out.exists() or out.is_symlink():
@@ -1992,6 +2028,7 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
             stop_reasons.append("a5_forecast_overlapped_worker_run")
         stop = bool(stop_reasons)
         summary = {"schema": SUMMARY_SCHEMA, "verdict": "STOP" if stop else "PASS",
+                   "classification": "ENGINEERING_ONLY", "evidence_authority": False,
                    "note_sha256": note_digest, "launch_binding_sha256": binding_sha256,
                    "launch_spec_sha256": launch_digest, "runtime_sha256": runtime_digest,
                    "final_fixture_receipt_sha256": binding["final_fixture_receipt_sha256"],
@@ -2031,6 +2068,7 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
             done = campaign_stop.get("campaigns_done", done)
             admissions = campaign_stop.get("admissions", admissions)
         payload = {"schema": R.STOP_SCHEMA, "stage": spec.stage, "launch_id": spec.launch_id,
+                   "classification": "ENGINEERING_ONLY", "evidence_authority": False,
                    "attempt": spec.attempt, "paper_commit": spec.paper_commit,
                    "harness_commit": spec.harness_commit, "pins": dict(spec.pins),
                    "note_sha256": note_digest, "launch_binding_sha256": binding_sha256,
