@@ -214,12 +214,22 @@ def project_local_manifest(
     for field, names in sources.items():
         key = f"max_{field}" if field in ("tokens", "device_hours") else field
         amounts = [root[field] for root in roots]
-        total = sum(amounts)
+        # Mirror the monitor's ordered additions even on Python versions
+        # where sum() uses compensated summation.
+        total = 0.0
+        for amount in amounts:
+            total += amount
         ceiling = min((local_caps[n] / (3600 if n.endswith("_seconds") else 1)
                        for n in names if n in local_caps), default=math.inf)
-        limit = caps.setdefault(key, min(total, ceiling))
+        # The monitor counts device/token reservations even after completion.
+        # Local check_accounting separately enforces actual + outstanding in
+        # native units on every admission. Reusing its limit here would count
+        # unused reservations as spent, or round an exact seconds cap down.
+        cumulative = field in ("tokens", "device_hours")
+        default = total if cumulative else min(total, ceiling)
+        limit = caps.setdefault(key, default)
         if (type(limit) not in (float, int) or not math.isfinite(limit)
-                or not max(amounts) <= limit <= ceiling):
+                or min(limit, ceiling) < max(amounts) or (not cumulative and limit > ceiling)):
             raise InteropError(f"{key} must cover the largest root and respect Local caps")
     auth = {
         "authorized": True,
