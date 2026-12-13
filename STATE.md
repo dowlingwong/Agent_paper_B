@@ -385,6 +385,9 @@ binds launch-01; addendum r2). Proposer pid 3323523 still holding TASL-7 (≈0.8
 with two extra gates (static path/hash walk of every bound path incl. argv; D.3c reviewer check of the -03 bindings before addendum D). Proposer
 ≈1.96 GPU-h held. Local -18 and Writer rounds: housekeeping only.
 
+**00:37 inspection:** D.3c launch-03 prep (750b49a0): runtime-03 9b02cf10, launch-03 815c0734, prior-attempts-v3 fa957de4, addendum D e3b605cf;
+Gate A 45/45 PASS (incl. sidecar launcher verify()) → Gate B sent to the D.3c reviewer. No lease. Daily summary sent to the author.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
