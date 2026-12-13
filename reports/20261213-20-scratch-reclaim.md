@@ -81,3 +81,8 @@ kept the directory so `~/.apptainer/cache` still resolves.
 
 `SHA256SUMS` in this directory covers the Ada/deepthought logs, the two drivers, the clearance copy,
 the reclassification tables and the inventory v2.
+
+**Record completion.** The three logs are force-added (`*.log` is gitignored). Each was fetched from
+its host after the first commit, and each matches the hash already recorded in `SHA256SUMS`:
+`ada-reclaim.log` `f886760c…`, `deepthought-reclaim.log` `227de528…`, `deepthought-wrapper.log`
+`86a27b2f…`. `shasum -a 256 -c SHA256SUMS` passes on the committed tree. No re-run occurred.
