@@ -53,7 +53,9 @@ The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`]
   `r1/c3` and a split `'r1.c' + '3'` are refused before any ledger event is written.
 - **Cancellation is token-scoped and signal-safe.** The wrapper installs its handlers before the first
   status write and re-checks the flag after `Popen`; the local adapter signals the wrapper's process
-  group, so the child cannot inherit a blocked mask and outlive the cancel.
+  group, so the child cannot inherit a blocked mask and outlive the cancel. If a wrapper is killed
+  outright, its dead pid is reported as an infrastructure failure rather than a status that never
+  changes.
 - **Ledger corruption is a stop.** A snapshot ahead of the event log raises `LedgerCorrupt`; a missing
   acknowledgement is never assumed idle.
 
@@ -94,10 +96,11 @@ PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cacheprovider \
 | Excluded release/gate/C1/scoring/sealed commands, normalised | `test_manifest_refuses_release_gate_c1_scoring_and_sealed_paths`, `test_manifest_refuses_normalised_exclusion_probes`, `test_manifest_refuses_excluded_task_host_and_alias_fields` | PASS |
 | Local two-lane isolation, sentinel invisible | `test_two_local_lanes_have_distinct_ownership_paths_and_sentinels` | PASS |
 | Cancellation is token-scoped and cannot stop the sibling | `test_cancel_requires_the_ownership_token_and_ends_only_its_own_lane` | PASS |
+| Killed wrapper is a terminal infrastructure failure, not a stuck status | `test_killed_wrapper_is_reported_as_an_infrastructure_failure` | PASS |
 | tmux adapter idempotent + status parse | `test_tmux_adapter_is_idempotent_by_stable_name_and_parses_status` | PASS |
 | GPU visibility/occupancy and sibling-spill refusal | `test_gpu_snapshot_parses_and_detects_sibling_spill` | PASS |
 
-**59 new tests pass** (`59 passed`), and the cancellation and full 59-test file set were repeated
+**60 new tests pass** (`60 passed`), and the cancellation and full 60-test file set were repeated
 without a failure. Python 3.12.8, pytest 9.2.0 for the development runs; the matched full suite uses
 the harness interpreter below. The matched base-versus-tip result is in §5.
 
@@ -199,7 +202,7 @@ REQUIRED** with six blocking, two high and two minor findings. This delivery clo
 | 7 completed orphans invisible | `scan_orphans` flags unaccounted `done`/`failed` directories; next-attempt names are not masked; tests added |
 | 8 freeze stopped read-only reconciliation | reconcile loop continues after a freeze; sibling collected and verified; test added |
 | 9 stale-fence check-then-act | `writer.guard` `flock` around acquire/heartbeat/append/release; acquisition-race test added |
-| 10 test/evidence gaps | 59 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, complete suite logs |
+| 10 test/evidence gaps | 60 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
 
 ## 8. Card discrepancies and open items
 

@@ -7,6 +7,8 @@ session is created either.
 from __future__ import annotations
 
 import json
+import os
+import signal
 import sys
 import time
 from pathlib import Path
@@ -150,3 +152,23 @@ def test_tmux_adapter_refuses_a_failed_new_session(tmp_path: Path):
     adapter = TmuxAdapter(lambda argv: FakeResult(1, "", "no server"))
     with pytest.raises(Exception):
         adapter.submit("bdeadbeef-x-a01", "x", ["true"], tmp_path / "run" / "x", "t")
+
+def test_killed_wrapper_is_reported_as_an_infrastructure_failure(tmp_path: Path):
+    adapter = SubprocessAdapter(python=sys.executable)
+    run_dir = tmp_path / "run" / "killed"
+    adapter.submit("killed", "key-k", [sys.executable, "-c", "import time; time.sleep(30)"], run_dir, "token-k")
+    deadline = time.time() + 10
+    while time.time() < deadline and adapter.status("killed", run_dir).state not in ("pending", "running"):
+        time.sleep(0.05)
+    record = json.loads((run_dir / "status.json").read_text())
+    os.killpg(record["pid"], signal.SIGKILL)
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        status = adapter.status("killed", run_dir)
+        if status.state == "failed":
+            break
+        time.sleep(0.05)
+    assert status.state == "failed"
+    assert status.infrastructure_reason == "infrastructure_node"
+    assert status.detail == "wrapper pid is gone"
+

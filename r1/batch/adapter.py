@@ -84,6 +84,28 @@ def _read_status(run_dir: Path) -> dict | None:
     return read_json(Path(run_dir) / "status.json", None)
 
 
+def _pid_alive(pid: int | None) -> bool:
+    if not isinstance(pid, int) or pid <= 0:
+        return True
+    # Reap our own dead child if it is a zombie: kill(pid, 0) still succeeds
+    # for a zombie, which would hide a wrapper that died without a status.
+    try:
+        reaped, _status = os.waitpid(pid, os.WNOHANG)
+        if reaped == pid:
+            return False
+    except ChildProcessError:
+        pass
+    except OSError:
+        pass
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
 class SyntheticAdapter:
     """Durable fake scheduler.  Tests drive transitions with ``advance``."""
 
@@ -239,7 +261,27 @@ class SubprocessAdapter:
         record = _read_status(run_dir)
         if record is None:
             return RemoteStatus(name, "absent")
-        return _status_from_record(record, name)
+        status = _status_from_record(record, name)
+        if status.state in ("pending", "running") and not _pid_alive(record.get("pid")):
+            # The wrapper died without writing a terminal status (SIGKILL, a
+            # host reset).  Report the infrastructure failure; never wait
+            # forever on a status file whose writer is gone.
+            return RemoteStatus(
+                name,
+                "failed",
+                exit=None,
+                job_id=status.job_id,
+                token=status.token,
+                unit_key=status.unit_key,
+                started_utc=status.started_utc,
+                ended_utc=status.ended_utc,
+                charge=status.charge,
+                artifacts=status.artifacts,
+                pins=status.pins,
+                detail="wrapper pid is gone",
+                infrastructure_reason="infrastructure_node",
+            )
+        return status
 
     def cancel(self, name: str, run_dir: Path, token: str) -> bool:
         record = _read_status(Path(run_dir))
