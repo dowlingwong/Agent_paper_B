@@ -1,17 +1,22 @@
 # Does a larger worker budget change the advantage of a learned search policy?
 
-**Design proposal v1.0 · 13 December 2026 · writer/20261213-05 · unsigned**
+**Design proposal v1.1 · 13 December 2026 · writer/20261213-07 · unsigned**
 
-On the seven T0 tasks, Kev (A5) averaged 0.695 units of audited gain and the fitted task threshold
-(LADDER) averaged 0.702 at a limit of 20 runs. They used 26.15 and 20.23 proposer calls respectively.
-A5 gained 0.231 over A2 on 126 paired starts, with Holm-adjusted p = 0.129. None of the five
-D.3b contrasts passed correction. The two marginal means give no paired interval for A5 versus
-LADDER. A controller that screens more proposals could gain from extra runs or run out of calls first.
+Kev can skip edits that look unpromising and use extra runs to verify a close call. Does that
+policy gain more than a fitted task threshold when both are offered 40 runs instead of five?
+With five runs Kev cannot verify. With 40 it may run out of proposer calls first. The comparison
+therefore includes switching verification on and keeps the call limit at 80.
 
-**Recommendation.** Keep the progress table. Design a new comparison of the two policies at 5 and 40
-announced runs, with 10 and 20 showing the shape. Price 560 fresh starts before deciding whether to
-proceed. Defer collection until the matched control, verification semantics, precision and resources
-pass review. The observed interaction is **pending**. This proposal grants no access or execution.
+With a 20-run cap Kev (A5) averaged 0.695 units of audited gain against 0.702 for the threshold (LADDER).
+They used 26.15 and 20.23 calls respectively. A5 gained 0.231 over A2 on 126 paired starts
+(Holm-adjusted p = 0.129). None of the five D.3b contrasts passed correction. No released data
+support a 0.30 increase in Kev's advantage. The announced-cap interaction remains **unmeasured**.
+
+**Recommendation.** Keep the progress table. First price a separate 56-start development pilot.
+Use its feasibility and spread to decide whether to propose a fresh stage of at most 560 starts.
+At that ceiling our central simulation detects 94% of 0.30 effects but only 65% of 0.20 effects.
+Even a result near zero could rule out a large increase. No permission to collect, read protected
+data or change the signed D.3 design follows from this proposal.
 
 ## What the existing records measure
 
@@ -51,189 +56,341 @@ reached. Compare search and audit changes only with matched start, incumbent, or
 support. Leave unavailable pairs blank. Local -05 owns the post hoc paired A5 versus LADDER intervals.
 No reanalysis of sealed tables or change to either Holm family. All these campaigns anticipated 20 runs.
 
-## A fresh experiment with announced caps
+Subtracting the seven equally weighted task means across stages gives these descriptive differences.
 
-One root is a new task, start configuration and instance seed. Sample 80 independent starts under the
-D.3 start generator on each of digits, breast-w, climate, credit approval, ionosphere, sonar and tabular.
-Lock the ordered roster and disjoint B/C, prior experiment, donor, model development, smoke, worker,
-verification and audit namespaces before use. For each root cross every arm with W in {5, 10, 20, 40}.
-Announce W at reset. Independently permute cell order and assignment of distinct pre-generated
-search random streams by keyed draws per root. Save both permutations. Use common starting state,
-data split and ten fresh paired audit seeds across cells. Give each cell independent proposer, worker
-and verification streams, fresh mutable state and no inherited answers. Audit seeds never reach search.
-Keep the same device class within root, frozen Gemma 4 31B-it with thinking off, prompt and decoding,
-summary memory, edits, time rules and 80-call cap. Only the budget input changes across W for an arm.
+| Charged runs w inside W = 20 | 5 | 10 | 15 | 20 |
+|---|---:|---:|---:|---:|
+| A5 minus LADDER | +0.067 | −0.016 | −0.054 | +0.012 |
 
-| Policy | What it sees and does |
+The gap did not widen from 5 to 20. These are unpaired summaries with changing support.
+A policy told it has five runs can behave differently from its first proposal onward.
+
+## Which campaigns would answer the question?
+
+Use seven fixed tasks in this order — digits, breast-w, climate, credit approval, ionosphere,
+sonar and tabular. A root is one task, fresh start configuration and instance seed sampled under
+the D.3 start generator. Draw independent roots within each task. Freeze a randomized roster.
+
+1. **External pilot P.** Assign eight development roots per task to all four combinations of
+   full Kev (F) and static LADDER (S) with W = 5 and 40. Check costs, determinism, feasibility
+   and spread. Report the pilot effect separately as descriptive. Never pool these roots,
+   select a contrast by their mean or carry their search state into stage 1.
+2. **Stage 1.** After a new decision, repeat those four cells on k fresh roots per task, sized
+   below. Assign the first 24 roots in each task's randomized order to F and S at 10 and 20 as
+   well. Estimate the four-cap shape on these same 168 roots. The remaining roots inform the
+   primary only. No historical 20-run cell substitutes for a new campaign.
+3. **Optional secondary control.** Only on the 168 roots, add matched substitution (M) at 5 and
+   40 if the development bank passes the support check below. Omit both M cells otherwise.
+   Freeze this choice before the roster is signed. F versus S requires no donor or M outcome.
+
+Announce W at reset. Hold constant the Gemma 4 31B-it proposer (thinking off), prompt template,
+decoding, summary memory, edit space, time rules, GPU model within root and 80-call cap. Reset
+the initial state independently for every cell. Kev and the [G2 margins](../reports/d3_g2_20261127/D3_G2_CONSTANTS_FIT_20261127.md)
+were fitted on W = 20 histories. At 40 both operate outside that calibration regime. Freeze them.
+
+| Policy | Decision |
 |---|---|
-| Static S | Frozen per-task LADDER margin from [G2](../reports/d3_g2_20261127/D3_G2_CONSTANTS_FIT_20261127.md). Run each valid proposal once, including duplicates. After the first valid result keep iff observed increment exceeds that margin. No verification. |
-| Full F | Freeze A5's Kev vector, temperature, rule filter, value screen, posterior threshold and knowledge-gradient verification at the D.3b settings, including price 0.1 task noise units per run. |
-| Matched M | Same as F with the whole calibrated distribution replaced before action by a seeded draw from the disjoint frozen development bank of Local -05. Hold proposer, rule, price, temperature and verification access identical. |
+| S | Execute each valid proposal once, including duplicates. Keep the first valid result, then keep iff the observed increment exceeds the frozen task margin. Never verify. |
+| F | Use A5's calibrated Kev distribution, rule filter, value screen, posterior threshold and knowledge-gradient verification at D.3b settings, including a price of 0.1 task noise units per run. |
+| M | Apply F's pipeline with a seeded draw of a whole calibrated distribution from a disjoint frozen development bank before action. Keep the same rule, price, temperature and verification access. |
 
-Pin Local -05's bank hash, eligibility and transform before any assignment. Require pre-outcome
-matching on task, proposer, edit class and available budget context, with donor ID and vector hash
-logged before use. Check support at both extremes, balance, donor concentration and context shift.
-Forbid new or test donors and self-matches. If a legal state lacks support, stop this design for
-revision. A history-only alternative requires a separate choice. The primary comparison captures
-whole policies. F minus M additionally measures sensitivity to substitution, including any lost context.
+**Pairing.** Randomize cell order and assignment of proposer streams to caps independently within
+root. Save permutations and seed digests before launch. Restore common random numbers across arms
+within each root and cap as in rev 7 §4.1. Use the root instance seed for training and splitting
+throughout. Key proposer draws by the root and assigned cap stream, budget index, repetition and
+revision, without an arm key. Key fresh verification pairs by root, cap, budget index and pair index,
+shared across eligible arms. Give all cells the same ten fresh paired audit seeds per root. Keep
+audit seeds invisible to search. Check disjoint namespaces across roots, stages, earlier work,
+donors, smoke, development, B/C test registries and seed purposes except declared pairing.
+Share no mutable state, prompts from previous cells, caches or answers. Verify seed replay and
+identical first responses to identical requests on the actual device class before relying on pairing.
 
-**Charging and feasibility.** Charge every proposal and revision, including invalid calls and skips.
-Charge each worker attempt, even a failed training, and both sides of each verification pair. Preserve
-the first valid forced keep. Follow rev 7 §5.2, where r = 2 pairs cost four runs. Require an explicit
-four-charge fixture against the proposed harness because the D.3b note also uses the words “two runs”.
-At W = 5, one first keep and one subsequent candidate leave at most three credits. Verification after
-a comparison is therefore infeasible. Mask it before action, apply the ordinary posterior keep rule
-to the observed increment, and record the unfunded request separately. Test 3 versus 4 remaining,
-first keep, failures, duplicate skips, exact exhaustion and call 80. Never truncate a verify or borrow.
-At W = 40 a pace below one charge per two calls cannot fill W by call 80. At each cap record the
-fraction reaching W, calls reaching 80, both limits together, unused runs, invalid calls, reason for
-termination and requested, affordable and executed verifies. Keep call-limited outcomes. Any binding
-call cap limits interpretation to this joint regime. If at least half the roots in either primary arm
-fail to fill 40 due to calls, flag severe saturation and defer any claim about worker scaling alone.
-A proportional-call experiment needs a new design.
+**Donor support.** Local -05's proposed bank has W = 20 histories only. It cannot cover absolute
+remaining budgets above 20. Before checking support, match on task, proposer, edit class and
+fraction of W remaining just before action in (0, ¼], (¼, ½], (½, ¾], (¾, 1]. Require at least
+two distinct eligible donor roots in every reachable stratum at both caps. Exclude self-matches,
+test and contemporaneous donors. Freeze bank and transform hashes, draw a donor root uniformly
+then an eligible vector uniformly, and log ID and hash before action. Report balance, absolute
+credit mismatch, context shift and donor concentration. If support is unknown or fails, price F
+and S alone. A later breach of a signed assignment triggers a STOP under the batch rules.
+F minus M describes sensitivity to substitution, including any lost context. It cannot isolate
+edit identity if matching is poor. Defer any history-only replacement to a new design.
 
-**Pacing check.** Show cumulative runs at calls 20, 40, 60 and 80, calls per charged run (undefined
-at zero), distinct configurations, skips and cap stops by task, arm and W. Carry terminal resource
-counts only. Never match or drop starts by realized spending. As a separately priced option add
-F-paced and M-paced. Both execute every admissible nonduplicate once, skip only by the same rule,
-never verify and use the same posterior keep test with aligned or substituted vectors. This fixes
-the spending rule ex ante while permitting later proposal histories to differ. Check the actual pace
-and report remaining gaps. A vanishing F−M gap under this constraint is consistent with screening
-or verification driving the difference. A surviving gap supports a keep-channel effect subject to
-donor balance. Neither contrast isolates edit content if matching fails. For exact common histories
-use Local -05's keep-only replay. No selection on resulting cap stops.
+## What consumes the budget?
 
-## Estimator and decision
+Charge every returned proposal or revision to the 80-call counter, including invalid proposals and
+skips. Charge W for worker attempts, including failed training and both sides of each verification
+pair. Preserve the first valid forced keep. Under rev 7 §5.2 two pairs cost four runs. Require a
+four-charge fixture against the proposed harness because the D.3b note also says “two runs”.
+At W = 5 a first keep and a second candidate leave at most three credits. Mask verification before
+action, apply the ordinary posterior keep rule and log unfunded requests. Test three versus four
+credits, first keep, failure, duplicate skips, exact exhaustion and call 80. Never truncate or borrow.
 
-For each cell take the actual last incumbent, including early stops, and compute rev 7 §7.1 raw gain
-and normalized Y on the paired audits. Report raw units by task. Freeze just one two-sided test at 5%.
-For root i form
+At W = 40 a policy averaging fewer than one run per two calls cannot fill W. Among 126 released A5
+campaigns at W = 20, ten used at least 40 calls and three hit 80. S has no screening path to
+saturation and filled every historical cap. Still count invalid calls and revisions for S. For each
+task, policy and cap show how many filled W, reached 80, reached both, or ran out of calls short of W.
+Report unused credits, stop reasons, cumulative runs at calls 20/40/60/80, calls per run (undefined
+at zero), distinct configurations, skips, invalid calls and requested, affordable and executed verifies.
+Carry only terminal spending counts beyond termination. Keep every call-limited outcome.
+Any binding call cap confines interpretation to this joint regime. A proportional-call test needs
+separate approval.
+
+For a later pacing check, force F and M to run each admissible nonduplicate once under identical
+filtering, disable verification and vary only the distribution in the posterior keep rule.
+A gap that disappears is consistent with screening or verification driving the difference. A gap
+that persists can reflect the keep rule and later history changes. Use Local -05's keep-only replay
+for common histories. Do not select starts by realized spending. Neither paced arm is priced here.
+
+## One primary estimate and two readings of its interval
+
+For every assigned primary campaign use the actual last incumbent, even after early termination.
+Compute oriented final-minus-start gain on the paired audits in raw units by task and divide by
+the fixed task noise scale for Y (rev 7 §7.1). For each stage 1 root i form
 
     D_i = (Y_F,40 − Y_S,40) − (Y_F,5 − Y_S,5).
 
-Average the seven task means equally. With k roots per task and sample variance s²_d of D in task d,
-set v_d = s²_d/k, SE = sqrt(sum v_d)/7 and df = (sum v_d)² / sum[v_d²/(k−1)].
-Use the Welch t interval at 95%. If total variance vanishes, report the point and withhold the test.
-Resample whole starts within task 10,000 times for a descriptive percentile sensitivity interval.
-Show all marginal means, task contrasts and leave-one-task-out sensitivity. Display the adjacent changes
-5→10→20→40 and F−M without further decisions. A positive interval means the learned policy's relative
-gain increases. A negative interval contradicts that prediction. Overlap with zero leaves direction open.
-Even a positive interaction can coexist with a worse level at both caps. No extrapolation to new tasks.
+Average the seven task means equally. With sample variance s²_d of D in task d, set v_d = s²_d/k,
+SE = sqrt(sum v_d)/7 and df = (sum v_d)² / sum[v_d²/(k−1)]. Use one two-sided Welch test at 5%
+and its 95% interval [L, U]. At zero total variance give only the estimate. Resample whole roots
+within task 10,000 times for a descriptive percentile interval. Show task effects, levels, leave-one-task-out
+sensitivity, the paired shape on the subsample and supported F−M estimates without additional tests.
 
-No structural empty roots are expected. Report every assigned root, including zero valid edits (start
-retained), charged failures, cap exhaustion and negative outcomes. An invalid audit or missing cell
-blocks the paired analysis and goes to the coordinator. No deletion, imputation, replacement, interim
-sample-size adjustment or reuse of historical W = 20 as a cell.
+- **Direction.** L > 0 supports an increase in Kev's advantage when the cap rises and verification
+  becomes feasible. U < 0 contradicts that prediction. Otherwise the direction is unresolved.
+  An improvement in the difference can coexist with a worse level at both caps.
+- **Size.** Predeclare 0.30 as the proposed smallest increase worth targeting. If U < 0.30,
+  report that the interval rules out amplification of 0.30 or more in this regime. This can hold
+  even if L > 0. Otherwise that size remains possible. An interval covering zero with half-width
+  ≥0.30 is too wide for a precise directional reading. Report both checks from the same interval.
+  Neither licenses equivalence, a pure worker effect, an edit-information claim or task transfer.
 
-## Sizing the interaction
+An alternative primary replaces 5 with 10 in both stages. Verification is feasible at both
+endpoints, though it may never fire. Put 5 and 20 in the shape sample and match M to 10 and 40.
+Choose **one** contrast before the pilot. Never switch on observed results.
 
-Use 0.30 task noise units as a proposed planning effect and 80% detection as a design target.
-No paired variance for this interaction has been measured. As a sensitivity anchor use only the
-seven published within-task SDs of A5−A2 at W = 20, rounded to four places. Assume the F−S difference
-at each extreme has that SD times a multiplier and within-start correlation rho between extremes.
-The analytic SD of the interaction is then that value times sqrt(2(1−rho)). This proxy can fail
-under saturation, changing noise or a different comparator. Require a disjoint, authorized development
-variance check or explicit author acceptance of scenario risk before sizing a real stage.
+## How large could the study be?
 
-| SD multiplier | rho | Roots | Median 95% half-width | Null rejection | Power 0.20 | 0.30 | 0.40 |
-|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | .50 | 126 | .2041 | .0488 | .4849 | .8240 | .9695 |
-| 1 | 0 | 126 | .2888 | .0494 | .2714 | .5208 | .7686 |
-| 1 | 0 | 280 | .1915 | .0480 | .5332 | .8664 | .9843 |
-| 1.25 | 0 | 448 | .1887 | .0522 | .5490 | .8736 | .9850 |
-| 1.25 | −.25 | 448 | .2109 | .0498 | .4626 | .7965 | .9588 |
-| 1.25 | −.25 | 560 | .1887 | .0491 | .5452 | .8730 | .9858 |
+The released [D.3a LADDER−A2 contrast](../reports/d3a_analysis_20261201/d3_analysis_20261201.json)
+gives within-task SDs 0.8472, 0.0715, 1.9940, 0.3635, 0.4436, 0.7731 and 2.9761.
+Their root sum of squares is 3.806, **1.253 times** the A5−A2 value of 3.037.
+LADDER−A2 better represents the change of policy family. Neither measures F−S at either new cap.
 
-Pick the first tested size whose estimated power less twice its Monte Carlo SE exceeds .80 in
-all four scenarios at .30. That gives **560**. Even there the stress case detects only about
-55% of .20 effects. If smaller effects matter, defer and resize. Power assumes complete audits,
-independent Gaussian root differences within task and fixed task composition. The 20,000 simulations
-per cell bound Monte Carlo SE by .00354. They cannot establish actual precision or affordability.
+Let s_d be that LADDER−A2 SD. Model interaction SD as
+s_d sqrt(c + r − 2ρ sqrt(cr)), with c the variance multiplier at 40, r the low-cap multiplier
+and ρ the correlation between paired differences across caps. The [released A5 rows](../reports/d3b_final_20261210/r1_d3_outcome_v2.json)
+give ratios of summed within-task checkpoint variance to terminal variance of 0.479 at 5 and
+0.760 at 10. Use those marginal ratios as sensitivity proxies for r. Growth at 40 is unknown.
 
-### Reproduce on the Mac
+| Scenario | Aggregate SD | Power at 420 roots, .20 / .30 | Power at 560, .20 / .30 | Median 95% half-width at 560 |
+|---|---:|---:|---:|---:|
+| L1, c = 1, ρ = 0 | 4.6279 | 0.6406 / 0.9360 | 0.7671 / 0.9814 | 0.1456 |
+| L2, c = 1.5, ρ = 0 | 5.3534 | 0.5222 / 0.8557 | 0.6464 / 0.9359 | 0.1683 |
+| L3, c = 2, ρ = −.25 | 6.5565 | 0.3760 / 0.6962 | 0.4807 / 0.8125 | 0.2062 |
+| L4, L2 with 25% larger SDs if pairing weakens | 6.6918 | 0.3644 / 0.6738 | 0.4607 / 0.7979 | 0.2105 |
+| U, independent A5-like marginals for both arms, c = 1.5 | 6.1825 | 0.4155 / 0.7455 | 0.5238 / 0.8583 | 0.1942 |
+| T, L2 with 10 replacing 5 | 5.7208 | 0.4708 / 0.8070 | 0.5876 / 0.9061 | 0.1800 |
 
-Run this self-contained Python script with Python 3.11.5, NumPy 1.24.3 and SciPy 1.11.1.
-It prints multiplier, rho, total roots, median half-width and four rejection rates. It needs no files.
+Each row uses 50,000 Gaussian simulations per size with independent roots and complete audits.
+Null rejection ranged from .0479 to .0524. Monte Carlo SE is at most .00224. These are fixed-size
+sensitivities. The ceiling does not guarantee 80% detection. At 0.20 even L1 falls short.
+The 420-root example is for comparison with the review, outside the proposed batch grid.
+
+**External sizing rule.** From eight pilot D values per task take A = sqrt(sum of seven
+within-task sample variances). Stop for redesign if A exceeds 1.5 times the L2 aggregate SD
+(about 8.03, or 8.58 using T for the alternative). Use the unrounded anchors. For smaller
+spreads, size on an approximate upper 80% limit A × sqrt(ν / χ²₀.₂(ν)), with ν fixed by the
+anchor variance shares, 7(sum s_d²)² / sum s_d⁴ ≈ 15.43. This scales A by 1.203.
+It assumes a common rescaling of the anchor shape. Check the task spreads and tail sensitivity
+before approval. Heavy tails or a very different variance profile can invalidate that approximation.
+
+Take the smallest k in 24, 32, …, 80 whose two-sided noncentral t planning power at 0.30 reaches
+80% using k−1 degrees of freedom and noncentrality 7 sqrt(k) × 0.30 / upper limit.
+This conservative df is for sizing only. With A equal to the L2 anchor the limit is about 6.44,
+requiring k = 80. If the limit exceeds 6.6225 (use the exact computed cutoff), variance vanishes,
+or assumptions fail review, defer and redesign. Never round a larger requirement down to 560.
+In simulated L2 pilots the limit covers the true spread in 80.4% and 62.0% fit the ceiling
+before operational checks. In L4 only 18.1% fit. These frequencies describe uncertainty before
+any pilot has run. No interim resizing, borrowing or replacement in stage 1.
+
+### Reproduce the planning simulation
+
+Run the following with Python 3.11.5, NumPy 1.24.3 and SciPy 1.11.1 from the research root.
+Use the released summaries and published D.3b outcome table only. The scenario rows give
+scenario, roots, aggregate SD, median half-width, null rejection and power at .20 and .30.
 
 ~~~python
+import json
+from pathlib import Path
 import numpy as np
-from scipy.stats import t
+from scipy.stats import chi2, nct, t
 
-# Seven fixed tasks in analysis.json order. Proxy SDs only.
-s = np.array([.8579, .0213, 1.6551, .3520, .5772, .7700, 2.1670])
-rng = np.random.default_rng(2026121305)
-R = 20000
-for scale, rho in [(1, .5), (1, 0), (1.25, 0), (1.25, -.25)]:
-    # Gaussian paired contrasts at 5 and 40. Sample sufficient statistics
-    # directly for their difference, independently across tasks.
-    sd = scale * s * np.sqrt(2 * (1 - rho))
-    for k in [18, 24, 32, 40, 48, 64, 80, 96, 128]:
-        error = (rng.normal(size=(R, 7)) * sd).mean(axis=1) / np.sqrt(k)
-        v = rng.chisquare(k-1, size=(R, 7)) * sd**2 / ((k-1)*k)
-        df = v.sum(axis=1)**2 * (k-1) / (v**2).sum(axis=1)
-        h = t.ppf(.975, df) * np.sqrt(v.sum(axis=1)) / 7
+base = Path("docs/r1/reports")
+a = json.loads((base / "d3a_analysis_20261201/d3_analysis_20261201.json").read_text())
+b = base / "d3b_final_20261210"
+summary = json.loads((b / "analysis.json").read_text())
+data = json.loads((b / "r1_d3_outcome_v2.json").read_text())
+nodes = a["nodes"]
+assert nodes == summary["nodes"] and len(nodes) == 7
+
+def spread(record, stage, label):
+    c, = [c for c in record["families"][stage]["contrasts"] if c["contrast"] == label]
+    return np.array([c["per_node"][d]["sd"] for d in nodes])
+
+s = spread(a, "D.3a", "LADDER - A2")
+old = spread(summary, "D.3b", "A5 - A2")
+norm = np.linalg.norm
+print("anchors", s.round(4), norm(s), norm(old), norm(s)/norm(old))
+for w in ("5", "10", "15", "20"):
+    def level(stage, arm):
+        cells = summary["secondary"][stage]["budget_curve"][arm]
+        return np.mean([cells[d][w]["mean"] for d in nodes])
+    print("checkpoint", w, level("D.3b", "A5") - level("D.3a", "LADDER"))
+
+rows = [x for x in data["rows"] if x["arm"] == "A5"]
+def marginal(w):
+    result = []
+    for d in nodes:
+        values = [(x["y_raw_w"][w] if w else x["y_raw"]) / data["sigma_node"][d]
+                  for x in rows if x["node"] == d]
+        assert len(values) == 18 and np.isfinite(values).all()
+        result.append(np.var(values, ddof=1))
+    return np.array(result)
+
+v5, v10, vt = map(marginal, ("5", "10", None))
+r, q = v5.sum()/vt.sum(), v10.sum()/vt.sum()
+print("ratios", r, q)
+def interaction(c, rho=0, low=r):
+    return s*np.sqrt(c + low - 2*rho*np.sqrt(c*low))
+
+models = dict(L1=interaction(1), L2=interaction(1.5), L3=interaction(2, -.25),
+              L4=1.25*interaction(1.5), U=np.sqrt(3*vt + 2*v5), T=interaction(1.5, low=q))
+rng = np.random.default_rng(2026121307)
+R = 50000
+for name, sd in models.items():
+    for k in (60, 80):
+        err = (rng.normal(size=(R, 7))*sd).mean(axis=1)/np.sqrt(k)
+        v = rng.chisquare(k-1, size=(R, 7))*sd**2/((k-1)*k)
+        df = v.sum(axis=1)**2*(k-1)/(v*v).sum(axis=1)
         assert np.all((df >= k-1) & (df <= 7*(k-1)+1e-8))
-        rates = [np.mean(np.abs(error+d) > h) for d in (0, .2, .3, .4)]
-        print(scale, rho, 7*k, *(round(x, 4) for x in [np.median(h), *rates]))
+        h = t.ppf(.975, df)*np.sqrt(v.sum(axis=1))/7
+        rates = [np.mean(np.abs(err+d) > h) for d in (0, .2, .3)]
+        print(name, 7*k, *("%.4f" % x for x in (norm(sd), np.median(h), *rates)))
+
+# Pilot rule. Find the largest aggregate SD compatible with 80% planned power.
+from scipy.optimize import brentq
+def limit(k, effect=.30):
+    crit = t.ppf(.975, k-1)
+    def gap(z):
+        return nct.sf(crit, k-1, z) + nct.cdf(-crit, k-1, z) - .80
+    return 7*np.sqrt(k)*effect/brentq(gap, 0, 10)
+
+grid = np.arange(24, 81, 8)
+limits = np.array([limit(k) for k in grid])
+print("n", grid*7, "limits", limits.round(4))
+nu = 7*(s@s)**2/(s**4).sum()
+print("pilot df and multiplier", nu, np.sqrt(nu/chi2.ppf(.20, nu)))
+for name, sd in models.items():
+    est = np.sqrt((rng.chisquare(7, size=(R, 7))*sd**2/7).sum(axis=1))
+    upper = est*np.sqrt(nu/chi2.ppf(.20, nu))
+    anchor = norm(models["T" if name == "T" else "L2"])
+    feasible = (est <= 1.5*anchor) & (upper <= limits[-1])
+    print(name, "coverage, fit", np.mean(upper >= norm(sd)), np.mean(feasible))
 ~~~
 
-## Resource sheet and operations
+## Resource envelope
 
-For n total starts and a arms reserve 4na independent campaigns, at most 75na charged search runs
-and 320na calls. Ten paired seeds per terminal comparison cost at most 80na additional endpoint fits,
-or 10n(1+4a) with verified within-root reuse of the common start. Identity checks and cache receipts
-precede any savings. Use the higher bound for admission. These are terminal audits only.
+The full four-cap design for n roots and a arms would require 4na campaigns, ≤75na search
+runs and ≤320na calls. At n = 560 and a = 3 that is 6,720 campaigns. Under staging the primary
+uses 4n campaigns, ≤90n runs and ≤320n calls. The subsample adds work inside existing roots.
+Each campaign allows 20 additional audit fits for ten paired seeds, including both endpoints
+without reuse. Reserve these separately. The last column prices proposer calls at 10 GPU-seconds each.
 
-| Choice at 560 starts | Campaigns | Search runs | Calls | Audit fits before reuse | Forecast requests at most |
-|---|---:|---:|---:|---:|---:|
-| S, F, M | 6,720 | 126,000 | 537,600 | 134,400 | 358,400 |
-| Add both paced arms | 11,200 | 210,000 | 896,000 | 224,000 | 716,800 |
+| Stage or addition | Roots | Campaigns | Runs ≤ | Calls ≤ | Audit fits ≤ | Proposer GPU-h |
+|---|---:|---:|---:|---:|---:|---:|
+| P only | 56 | 224 | 5,040 | 17,920 | 4,480 | 49.8 |
+| Stage 1 primary at cap | 560 | 2,240 | 50,400 | 179,200 | 44,800 | 497.8 |
+| Add F and S at 10 and 20 | 168 | 672 | 10,080 | 53,760 | 13,440 | 149.3 |
+| Add M at 5 and 40 if supported | 168 | 336 | 7,560 | 26,880 | 6,720 | 74.7 |
+| Stage 1 without M | 560 | 2,912 | 60,480 | 232,960 | 58,240 | 647.1 |
+| Stage 1 with M | 560 | 3,248 | 68,040 | 259,840 | 64,960 | 721.8 |
 
-Cost the original-vector sidecar even for substituted arms, at most once per proposal. Keep inference
-and donor lookup separate from proposer and training. For **illustration only**, 10 device-seconds
-per call and one additional device-second per forecast give 1,493.3 and 99.6 device-hours for three
-arms at the maxima. At two CPU-seconds per fit, search and audits cost 70 and 74.7 CPU-hours.
-At 10 MiB per campaign plus 1 MiB per audit fit allow 196.875 GiB before scratch, logs, immutable
-models and backups. These are sensitivity prices, never measured throughput or hard caps.
-Log failed worker charges inside W. Track actual failed infrastructure, warmup, isolation checks,
-donor construction, storage peaks, tokens, sidecar seconds and device overlap separately.
-No retry allowance. No new model training. Compute must replace illustrative prices with measured
-rates, hard reservations, signed per-proposal limits, failure thresholds and reporting levels.
-Notify once at each approved reporting crossing. Never import D.3a's 140-hour figure as permission.
+**Admission constraint.** Propose hard all-in ceilings of 50 GPU-h for P and, for later costing
+only, 722 GPU-h for stage 1. The table alone does **not** show feasibility. At one extra GPU-second
+per forecast, up to 8,960 pilot and 143,360 stage 1 requests (including original vectors for M)
+would add 2.49 and 39.82 GPU-h. At both illustrative rates even the pilot would exceed 50.
+Require measured worst-case reservations covering proposer, sidecar, warmup, isolation checks
+and all other device charges within the ceiling before admission. Otherwise defer and reprice.
+No automatic increase. Reserve no retries or new training. Track tokens, donor construction,
+lookup, occupancy and overlap separately. Charge failed worker attempts within W.
 
-Under [batch §§1–5](../runbooks/BATCH_EXECUTION.md) keep each root intact with all caps, arms
-and audits. Use 10 batches of eight per task, 70 total, up to two independently proven lanes,
-otherwise cleared serial only. Candidate layout is Ada proposer and sidecar, T0 CPU workers,
-deepthought audits (≤16 workers, ≥10 CPUs free), subject to refreshed [capacity](../../../canon/COMPUTE.md),
-cross-host checks, leases and isolation. Reserve peak plus outstanding writes plus 5 GiB per volume.
-No observed vacancy is assumed. Require paired A/A, sibling sentinel, immutable inputs, independent
-services, unique job keys, journal reconciliation and accounting before admission. Freeze on refusal,
-pin drift, ambiguous job, cross-talk, broken assignment, unexpected missing child or resource breach.
-Keep the scene, reconcile read-only and report. No automatic retry. Allow ordinary refill and
-same-stage handoff only under explicit signed permission and reconciled receipts, with 60-second
-monitoring. Never automate analysis, release or movement to a new stage.
+At two CPU-seconds per fit the pilot costs up to 2.8 search and 2.49 audit CPU-h, stage 1 with M
+37.8 and 36.09. At 10 MiB per campaign and 1 MiB per audit fit allow 6.56 and 95.16 GiB,
+plus logs, models, scratch and backups. All prices are illustrative. Compute must refresh
+[capacity](../../../canon/COMPUTE.md), rate bounds and signed resource limits. A candidate is
+Ada for proposer and sidecar, T0 CPU workers and deepthought audits (≤16 workers, ≥10 CPUs free).
+Confirm leases, device class and cross-host checks. Reserve outstanding writes plus candidate
+peak plus 5 GiB per volume. Report each approved notification crossing once.
 
-Local supplies validated manifest, order and seed digests, funding fixtures, donor and pace checks.
-Compute supplies job/attempt and resource receipts, one record per task/start/arm/W with order,
-state and stream hashes, actions, remaining credits, call and token counts, hardware, timing, costs,
-failures and terminal code. Bind ten seed pairs and audit hashes separately. Reconcile all assigned,
-complete, failed, empty, blocked and retried counts by batch. A separately authorized analysis
-produces task means, paired estimates, intervals, support, costs and the complete exception table.
-Writer uses only reviewed releases. Coordinator routes fresh design review, later Tier E declaration
-and launch review, and all author choices.
+## What stops the study?
+
+These are proposed controls for new work. They leave the signed D.3 rules unchanged.
+
+- **Feasibility.** Count F roots that use 80 calls with fewer than 40 runs at W = 40.
+  Filling both limits together does not count. Show denominators and flags by task after its first
+  eight roots (flag ≥2/8). For P, freeze and route for redesign if ≥12/56 across tasks (≥20%).
+  Review the whole pilot before proceeding, including spread, cost, four-charge behavior and
+  device replay. For stage 1, check the first batch of each task as one balanced wave before
+  any second batch, then each additional balanced wave. At ≥20% cumulatively across tasks
+  STOP and route, never resize. Task flags alone prompt reporting. Collect no further roots
+  under a stopped stage. Report incomplete stages descriptively without a primary verdict.
+- **Failures.** At each batch close, STOP if pooled failed worker attempts exceed 18.53% of
+  charged worker attempts so far in that stage, including verification on both sides (rev 7 §10
+  precedent). Record zero denominators separately. Retain all scientific failures. Immediately
+  STOP on the first invalid, failed, missing or nonfinite required audit seed, missing assigned
+  cell, undeclared runtime error, assignment breach or invalid measurement. Show missingness by
+  arm. Never drop a damaged pair to recover a test. No structural empty roots are expected.
+  Retain valid zero-edit starts at zero gain, ties, negative outcomes and all early stops.
+- **Integrity.** Freeze admission on refusal, unresolved intent, receipt or cost mismatch,
+  pin drift, cross-talk, duplicate work, spill or forecast breach of any hard cap. Preserve
+  the scene. Reconcile read-only and alert the coordinator. No automatic retry or resume.
+
+### Handoff
+
+Follow [batch §§1–5](../runbooks/BATCH_EXECUTION.md). One indivisible task/start includes all
+assigned campaigns and audits. P has seven batches of eight. Stage 1 has 7k/8 such batches
+(up to 70), split by task and stage. Lock wave order, cell permutations and paired seeds.
+Use up to two independently proven lanes, otherwise cleared serial only. Require A/A restoration,
+sibling sentinel, service isolation, lease reconciliation, unique persisted intents and job IDs,
+worst-case reservations, 60-second monitoring and independently verified receipts. Permit refill
+and ordinary same-stage handoff only under explicit signed permission after checks. No automated
+analysis, release, STOP handling beyond freezing and reporting, or cross-stage transition.
+
+Local supplies the manifest, validated seed and order maps, charge fixtures and optional support
+receipt. Compute supplies a ledger keyed by stage/task/start/arm/W/attempt with start and seed hashes,
+order, actions, costs, devices, failure classes, pace and terminal codes, plus separate audit hashes.
+Reconcile every assigned, complete, empty, failed, blocked and retried root, child, charge and
+reservation in hash-linked batch receipts. Separately authorized analysis reports task estimates,
+intervals, support, costs and exceptions. Writer uses reviewed releases only. Coordinator routes
+the [v1.0 review](https://github.com/dowlingwong/Agent_paper_B/blob/a7433f126eb2afd965fac87d4ffc77b58a36c040/docs/r1/reviews/BUDGET_SCALING_DESIGN_REVIEW_20261213.md)
+recheck, confirms pairing and STOP rules, then seeks the author's design choices. Any launch
+needs separate stage approval, reviewed Tier E documents, verified pins and signed checks.
 
 ## AUTHOR decision sheet
 
-- **Recommend A.** Retain checkpoint reporting and price the three-arm design. No collection now.
-  This keeps the interaction open while Local checks donor support. The pace table remains descriptive.
-- **B.** Also price the paced pair for a stronger keep-channel check. Adds 4,480 campaigns, 84,000
-  search runs, 358,400 calls and 89,600 audit fits at most. It still cannot guarantee identical histories.
-- **C.** Keep only the original table. Zero new campaigns. The announced-cap question stays unanswered.
+**Proposed reply (NOT yet given by the author)**
 
-Proposed reply for A — “Approve budget design A for feasibility review only.”
+“Adopt the seven recommendations below for design v1.1 and pilot costing only. Reserve no
+resources. Authorize no collection, protected read, retry, release or change to D.3.”
 
-Proposed PLAN row, unsigned — **R1-B-BUDGET-DESIGN-A**. Retain the signed D.3 checkpoint rule.
-Review a prospective seven-task, 560-start design at W = 5, 10, 20, 40 and 80 calls with LADDER,
-aligned Kev and matched substitution. The sole proposed primary is the change in aligned minus LADDER
-audited gain from 5 to 40. Require control support, charge checks, precision and cost review before a
-separate signed stage. No access, collection, retry, analysis of protected records or change to D.3.
+The last column gives the exact proposed PLAN text for each choice. All seven rows are unsigned.
+
+| Decision | Recommendation, alternative and cost | Draft row text |
+|---|---|---|
+| 1. Scope | Choose staging to test feasibility before bulk spend. Checkpoints alone cost zero new campaigns and leave the question open. The full design costs 6,720. | **R1-B-BUDGET-STAGES** — Keep D.3 checkpoints descriptive. Plan a 224-campaign external pilot, then separately consider up to 560 fresh roots including a 168-root shape sample, at most 3,248 stage 1 campaigns. Design only. |
+| 2. Caps | Choose 5 vs 40 for the wider deployment contrast. At 10 vs 40 both can fund verification. That alternative adds 560 pilot runs and 4,760 stage 1 runs at full size with M, at unchanged call ceilings. | **R1-B-BUDGET-CAPS** — Plan one primary change in audited Kev minus LADDER gain from 5 to 40 announced runs at 80 calls, including the switch from unavailable to feasible verification. Use 10 and 20 for shape only. |
+| 3. Effect and bound | Target 0.30 to keep the study within consideration. No observed interaction supports this size. At 0.20 even 560 roots fall short in every scenario. The interval reading costs no extra runs. | **R1-B-BUDGET-SIZE** — Plan for 80% detection at 0.30 task noise units. Use one two-sided 95% interval for direction and report amplification of 0.30 or more excluded only when its upper limit is below 0.30. |
+| 4. Donors | Include M only with support, otherwise omit it. Adds at most 336 campaigns and 7,560 runs. Requiring it would risk blocking the primary. | **R1-B-BUDGET-M** — Keep F versus S independent of M. Include secondary M only at 5 and 40 on the shape sample after predeclared fractional-budget matching and development support checks pass. |
+| 5. Pilot use | Prefer external to pooled sizing. Spend 56 roots outside inference to avoid interim adaptation. These are the same 224 campaigns as item 1. | **R1-B-BUDGET-PILOT** — Use eight development roots per task for feasibility and spread only. Never pool. Size fresh work by the v1.1 upper-limit rule. Redesign above 1.5 times the anchor or if the required size exceeds 560. |
+| 6. Saturation | Use 20% instead of 50% because screening can consume calls before runs. No extra campaigns. A trigger defers scaling and requires redesign. | **R1-B-BUDGET-PACE** — Report F call saturation by task. At 80 calls short of 40 runs on at least 20% of pilot roots or a cumulative stage 1 wave check, STOP and route for redesign without resizing. |
+| 7. Spend | Choose the pilot ceiling only over committing up to 722 GPU-h later. At the example rates the pilot needs repricing. Defer if all charges cannot fit. | **R1-B-BUDGET-COST** — Set a 50 GPU-hour all-in planning ceiling for the pilot only. Require verified cost bounds and separate signed approval before collection. No stage 1 allocation or launch authority. |
