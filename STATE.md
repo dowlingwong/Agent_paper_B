@@ -319,6 +319,9 @@ arm passes", all seven T0 tasks) diff-checked → manuscript main 5349b60e (merg
 0 overfull) → research pin papers/manuscript 5349b60e on main 48ed5ae63. Oracle study approved (PLAN 13 Dec (m) R1-PAPERC-Q2-ORACLE-V3 verbatim,
 main c30c2e49) and run by Local (755dc43d) → result review routed. Compute on -10 (D.3c M9 attempt 2).
 
+**~17:25:** Paper C oracle study result VALID (2a80b690; byte-identical rerun; 32 gains recomputed) → merged code + sealed outputs + reviews to
+main a523a4766 (11 oracle/prediction tests pass; D8 OK). Readout → writer -27.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
