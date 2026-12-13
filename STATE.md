@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` e2dc93b45 · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` db57e6ef3 · **MAIN FROZEN for the C1 read (PLAN sync) until the C1 output is published** · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -226,6 +226,12 @@ scheduler with I1–I3 fixed (a dedicated driver is not cheaper). Signing prereq
 seed map); Compute -13 receipts (Ada deployment, seed collision, repeatability/isolation, four-charge test, cost model ≤ 32 GPU-h expected
 with p99 per root, two-lane guard demo, two cleared cards); scheduler I1–I3 closed (compute -16 / local -17) + non-zero-charge e2e + real-host
 GPU-h reconciliation + tier-E delta; fresh tier-E of the launch commit; then coordinator signature + PLAN row + execution card.
+
+**13:37 inspection:** holder OK; panes alive. Compute: C1 phase B blocked (code needs working-tree PLAN.md == published main; nothing ran) →
+coordinator row R1-C1-CHECKOUT-PLAN-SYNC on main db57e6ef3 + phase-B line with docs-only PLAN sync; MAIN FROZEN until C1 published. D.3c M9
+attempt 1 STOP (2 env-limited new IDs: NumPy pin; live /proc in launcher) → attempt 2 in a fresh root with NumPy 2.4.4 and a normal shell.
+Local -15 budget runner delivered (a4c87793; suite 0 new). Writer -21 declaration rev 3; -22 oracle worlds v2 → reviews. Migration 201;
+free 267 GiB.
 
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
