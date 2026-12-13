@@ -337,15 +337,20 @@ def test_b5_script_and_executable_pins_are_required_and_compared(tmp_path: Path)
     doc["roots"][0]["script_sha256"] = "0" * 64
     with pytest.raises(ManifestError):
         validate(doc)
-    # A path-valued executable must carry its own reviewed digest.
+    # A path-valued executable must carry its own reviewed digest.  Keep the
+    # executable inside the stage root so the check reaches the pin comparison
+    # rather than failing the root confinement first.
+    local_python = run_root / "python3"
+    local_python.write_text("#!/bin/sh\nexec python3 \"$@\"\n")
+    local_python.chmod(0o755)
     doc = manifest_doc(run_root, ["x"])
-    doc["roots"][0]["command"] = [sys.executable, str(run_root / "unit.py")]
+    doc["roots"][0]["command"] = [str(local_python), str(run_root / "unit.py")]
     pin_roots(doc)
     del doc["roots"][0]["executable_sha256"]
     with pytest.raises(ManifestError):
         validate(doc)
     doc = manifest_doc(run_root, ["x"])
-    doc["roots"][0]["command"] = [sys.executable, str(run_root / "unit.py")]
+    doc["roots"][0]["command"] = [str(local_python), str(run_root / "unit.py")]
     pin_roots(doc)
     doc["roots"][0]["executable_sha256"] = "0" * 64
     with pytest.raises(ManifestError):
@@ -406,6 +411,34 @@ def test_b6_cancel_requires_the_launch_record_token(tmp_path: Path):
     adapter.submit("victim", "key", [sys.executable, "-c", "import time; time.sleep(30)"], run_dir, "token-v")
     assert adapter.cancel("victim", run_dir, "wrong-token") is False
     assert adapter.cancel("victim", run_dir, "token-v") is True
+
+
+def test_b4_scan_duplicates_flags_an_unreachable_earlier_attempt(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(tmp_path, ["a"])
+    key, name1 = unit_for(monitor, "a", 1)
+    monitor.run_once()
+    # Force the unit to attempt 2 through the normal retry path.
+    _advance_status(adapter, monitor, "a", "failed", None, infrastructure_reason="infrastructure_node")
+    adapter.submit = lambda *a, **kw: (_ for _ in ()).throw(AssertionError("must not resubmit"))
+    ledger.acquire("test", "host")
+    ledger.record_terminal(key, None, {"state": "absent", "adapter_verified": True})
+    ledger.record_retry(key, "infrastructure_lost_ack")
+    # A retry only advances the attempt after the earlier one is terminal.
+    ledger.begin_attempt(key, "a", ["python3", "-c", "print('unit')"])
+    assert ledger.state()["units"][key]["attempt"] == 2
+    ledger.release()
+
+    class UnreachableEarlier(SyntheticAdapter):
+        def status(self, name, run_dir):
+            if name.endswith("-a01"):
+                return __import__("r1.batch.adapter", fromlist=["RemoteStatus"]).RemoteStatus(
+                    name, "unreachable", detail="ssh down"
+                )
+            return super().status(name, run_dir)
+
+    monitor.adapter = UnreachableEarlier(tmp_path / "sched")
+    found = monitor.scan_duplicates()
+    assert found and found[0][1] == name1 and found[0][2] == "unreachable"
 
 
 # ------------------------------------------------------------------ M1 / M3

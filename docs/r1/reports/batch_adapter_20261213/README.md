@@ -1,9 +1,12 @@
 > **Superseding note — `compute/20261213-04` (13 Dec 2026).** The tier-E
 > blockers B1–B6 from `review-20261213-batch-adapter-claude` are closed in
-> `r1/batch/` with 19 new regression tests (119 batch tests pass).  This README
+> `r1/batch/` with 21 new regression tests (121 batch tests pass).  This README
 > and §5/§6 below describe the `compute/20261213-02` delivery and are kept for
 > its history; read the `compute/20261213-04` report on `coord/compute` for the
-> current state.  Production enablement remains a separate coordinator step.
+> current state.  The tmux `new-session` residual noted below (a takeover that lands during
+> the final ssh call can still start a second session; `scan_duplicates` catches it on the
+> next tick) remains a documented limit.  Production enablement remains a separate
+> coordinator step.
 
 # Batch host adapter, monitor and recovery — `compute/20261213-02`
 
@@ -421,6 +424,11 @@ confirmed the four round-7 probes closed, then returned **CHANGES REQUIRED** for
 The residual check-then-`Popen` race (H5) remains a documented limit: the wrapper recomputes the
 digests immediately before `Popen`, and a same-user process that can replace a file in that narrow
 window could still race it. A production stage keeps its roots writable only to its own units.
+
+The tmux backend has the same class of residual at `new-session`: the fence is re-checked
+immediately before the call, but a takeover that lands during the final ssh round-trip can still
+start both sessions.  `scan_duplicates` freezes the stage on the next tick once the earlier
+session is visible; it does not prevent the overlap.
 
 The six-file batch set is **100 passed** (11 + 19 + 6 + 24 + 39 + 1).
 
