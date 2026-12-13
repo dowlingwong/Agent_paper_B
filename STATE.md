@@ -54,6 +54,10 @@ smoke signature goes to the author. Migration phase 1: verifying a4-proc-evidenc
 **04:37 inspection:** holder OK; panes alive. Writer verified the merged manuscript (8a4b4af7) and had no card → design cards local -06/-07
 reassigned to Writer (Design role) as writer/20261213-05/-06. Local on X3 / P0. Compute on compute/20261213-02. Migration phase 1: 9 items done.
 
+**05:07 inspection:** holder OK; panes alive. Writer delivered writer/20261213-05 budget-scaling design v1.0 (73617474; proposes Kev−LADDER
+interaction 5→40, 560 roots / 6,720 campaigns, sim power 87% at 0.30) → fresh design review routed (review-20261213-budget-design-claude).
+Local finishing P0 matched suite (tip 94F vs base 94F). Compute in a new round on compute/20261213-02. Migration phase 1: 24 items done; free 253 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
