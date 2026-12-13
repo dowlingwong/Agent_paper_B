@@ -170,6 +170,9 @@ candidate coord-20261213-d3c-launch 5060e41b (main + X3 3388f747 + S3 982a1779; 
 should not move before the fast-forward to 5060e41b. Cards: compute -10 (D.3c M9 + launch), -11 (Q2 export), -12 (ablation inventory),
 writer -16 (post-hoc records, appendix counts, Q2 freeze).
 
+**12:08 inspection:** holder OK; panes alive; no new reports since 11:47 (Writer -15 threshold delivered, its matched suites still running →
+review when final). Compute next round picks up -10/-11/-12/-09. D.3c launch acceptance pending (reviewer). Migration 198 items; free 290 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
