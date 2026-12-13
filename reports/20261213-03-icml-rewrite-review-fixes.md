@@ -1,0 +1,45 @@
+# writer/20261213-03 · ICML manuscript review fixes
+
+for: coordinator
+
+- [Manuscript repository](https://github.com/dowlingwong/paper_B_manuscript) · `writer-20261213-03-icml-review-fixes` · [ab203ef69097611b841d3f35bbeb6462fe64e91d](https://github.com/dowlingwong/paper_B_manuscript/commit/ab203ef69097611b841d3f35bbeb6462fe64e91d) from `8a8cc77b2fae944a3b9bdc700d324f1a2b188414`. Remote tip verified.
+- Does reading an edit improve the final model? On 126 paired starts, the learned forecast changed fresh-seed terminal gain by +0.231 task noise units against the task index, with an unadjusted 95% interval of [+0.028, +0.433] and Holm p = 0.129. The two families rejected 0/8 and 0/5. These campaigns leave the value of edit content unresolved.
+- Fixed replication and sequential verification had the two lowest means. Both unadjusted intervals against the default exclude zero in the adverse direction. Both Holm p values are 0.085. Costly false acceptance remains untested. The fitted task margin is a cheap benchmark.
+- All three preview builds pass at eight main pages. Gate outcome unset. No protected read, launch, retry, release or change to research code, declarations, authorities or main. The working title stays pending the author's decision.
+- **Review verdict** — [Tier D review](https://github.com/dowlingwong/Agent_paper_B/blob/055606072d48b83e86488d4f6ad817d297bebddd/docs/r1/reviews/MANUSCRIPT_ICML_REWRITE_TIER_D_REVIEW_20261213.md) CHANGES REQUIRED on the parent. B1–B3, M2–M5 and m1–m13 addressed. Writer checks pass. Coordinator recheck pending under R1-PROCESS-TIERS. No self-acceptance.
+
+[Card](https://github.com/dowlingwong/Agent_paper_B/blob/35f07637fb820cca4a207df317047712a09f984a/tasks/writer/20261213-03-icml-rewrite-review-fixes.md) · [Published research and PLAN](https://github.com/dowlingwong/Agent_paper_B/tree/66cd5088c6a48c4cbc97874e597ecd0d9f673671) including planning revision `d24a0159efe51d4ca382e2299a9fb592050d93fa`. Clean report branch `writer-report-20261213-03` from `373b7490a481c9348dbe5b9f19778273a1034030`. Its tip is the commit adding this report.
+
+## Checks and files
+
+| Conditional draft | latexmk | Main | All pages | Local PDF SHA-256 |
+|---|---:|---:|---:|---|
+| Non-pass | 0 | 8 | 47 | `47dbc5d70183ca92aa660316d51cf3302cdec2678f8ab109044795202e28088c` |
+| Pass | 0 | 8 | 47 | `3bf108473497872d6457775313515ef4739ffb6c8b26698ab52b4e1fc411f2b8` |
+| Statistical STOP | 0 | 8 | 43 | `9af214abed888eeda9e7406dc6d7ae86f9d524c5b405d8263256e59cd9ee276f` |
+
+README latexmk variants with SOURCE_DATE_EPOCH=1797120000 and FORCE_SOURCE_DATE=1. Ghostscript page counts match LaTeX. Conclusion on page 8, impact statement on page 9 in all three. Checked conditional text on pages 1, 6 and 8, including placeholder arms or stop reason. Checked grayscale figures 3 and 4, interpretation table and weighted remark. No overfull boxes, unresolved references, undefined citations, BibTeX warnings or undeclared todo commands. Underfull box notices remain (79/76/77 in table order). PDF hashes identify local builds and can vary by build path. The FinalPaper guard refused the unset outcome as intended (latexmk 12).
+
+Figure regeneration left the staged figures identical. All seven released inputs at the figure pin match research main. Checked 13 contrasts, both Holm families, signs, call-cap denominators, service and fit costs, switched actions, five original readings and the table qualification. Git diff --check passed. Manifest `figures/sources.sha256` hashes to `47807c465d997ff967bd5c434c15c0303112ab60808258896fa82856b192ffd5`. The [supplementary map](https://github.com/dowlingwong/paper_B_manuscript/blob/ab203ef69097611b841d3f35bbeb6462fe64e91d/docs/reproducibility-map.md) hashes to `1c426ab5e479764ac9559b04b6b0935a0c2b402739e6eed854631385c056b211`.
+
+## Review response and evidence
+
+Sources below are relative to research main above, under `docs/r1/reports/` unless specified. [The parent report](20261213-01-icml-rewrite.md) maps the unchanged measurements.
+
+| Change | Released source and check |
+|---|---|
+| B1, B2, M3, m5, m9, m11 | `d3a_analysis_20261201/d3_analysis_20261201.json` families and usage. FIXR3 − A0 −0.268 [−0.474, −0.061], EGATE − A0 −0.271 [−0.479, −0.064]. Means 0.237/0.233 versus 0.505, calls 7/3. All 126 FIXR3 endings lacked budget for another triple, mean 18 runs (rev 7 §5.4). `d3b_final_20261210/{analysis.json,results.json}` gives the learned contrasts and 0.30846 times assumed within-task paired SD for 80% power at the first two-sided Holm step. The 0.31 illustration assumes one noise unit for this SD. |
+| Discussion and m12 | Same reports, per-task contrasts, usage, budget curves and mechanism counts. Tabular had the largest Kev change over the task index (+1.163) and the worst index contrast against the default (−0.652). Four tabular starts and one climate start missed run 20. The index had five early endings, all at the call cap. Value skips 307/196 and keeps 775/532 compare Kev with the index across all tasks. Pacing is an alternative explanation. The matched information ablation in runbook §4A remains prospective. Distinguished the development-fitted index from the training average. |
+| B3, m10 | `M11_D8_PASS_20261116.md` and the frozen sweep-2 analysis preregistration give simulated first-step sensitivity 0.36/0.26 at effect 0.3. No observed verdict. `d3_g2_20261127/d3_constants.json` gives the tabular cutoff −0.8 and 44–73 margin-fit rows per task. The −0.3 example is hypothetical. |
+| M2, m1, m7, m13 | Appendix C.2 states the weighted variance plus squared offset and handles zero total weight separately. Figure 2 identifies the illustrative cutoff. Independent review, spot check, controlled numerical checks and the held-out test remain open under runbook §4C. No proof promotion. The source statuses of the closed form, index and reduction are distinct. |
+| M4, m8 | Restored the five scientific readings verbatim from `docs/r1/proposals/GOAL_METRIC_ALIGNMENT_PROPOSAL_20261126.md` §6 with TeX punctuation. Excluded the planning sentence under rev 7 §7.4(4). Retained the row-5 qualification. Design, proof status and results precede disclosures. Kept deviation content with relative timing and moved decision IDs into the map. Included both release deviations from PLAN §10, 13 Dec (a), with diagnostic execution unknown. Signed `docs/r1/authorizations/d3b_20261208.md` fixes A6 absent. |
+| M5 | `p4_phase2_grid_final_20261207/captures/grid.json` SHA-256 `b29567276a6b8172bdf2c971799923b6326f131af7126afae3b5a966cd21fc9d`. Selected full pooled Kev-4B, learning rate 0.0001, seed 0, attempt 02 held 0.366842 device-hours. The nine full pooled Kev-4B fits held 5.493623 including that fit. GRID_FINAL.md and `p4_phase2_learning_readout_20261207/README.md` give 396 grid fits, 82.693946 step GPU-hours and 116.968017 held device-hours. These overlap. Separate selection, calibration and deployment GPU costs remain unmeasured. D.3b results give 324.79 elapsed service seconds. |
+| m2–m4, m6 | Figure 3 labels noise units. Figure 4 uses `kev_decision_value_20261207/kev-decision-value.json` for added/removed runs (+1/−22) and keeps (+2/−22) with distinct denominators and separated labels. Coverage remains in Table 2. `paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md` and the summary reducer at `c388646f6f5099690dfd634121c6a5acaf0e6a19` confirm the recorded-minus-fresh medians use only post-first keeps (108 and 104 with history). |
+
+## Handoff
+
+Decided alone to isolate both checkouts, keep the map outside the PDF, distinguish occupancy from GPU step time, and expand related work using existing manuscript references. No new analysis of campaign-level data. A post hoc paired Kev minus LADDER interval would require a separately routed Local analysis and review. No such interval was inferred. The author retains the title decision (M1).
+
+The [revised inventory](20261213-90-storage-inventory.md) at `373b7490a` supersedes `84fb192a4`. Keep the two linked stores identified there. New KEEP paths under the assigned manuscript root are `.writer-20261213-03-OOulC8Ju` and `.writer-20261213-03-OOulC8Ju-build` (three PDFs, guard, rendered pages and checks). The research report checkout `.writer-round-20261213-check.OOulC8Ju-report03` stays in place. No migration operations.
+
+Outstanding fields include formal C1 rates, gate, secondary A4, T1 coverage, D.3c, proxy and diagnostic estimates, exam, costs, controls, anonymous artifacts, disclosure and overlap. The style is provisional and references still require a submission check. Coordinator rechecks before publication and submodule pinning. Compute 274 recorded all 85 intents terminal. No active Paper B evidence job ID recorded. HTCondor 760362 is Paper A. No release retry. Check Local -01 at dc1f709a4 for Tier E review, merge and separate single-read dispatch, Local -03 for C1 rebind, -04 for proof checks, -05 for the matched design and -08 for X1 before the combined X2 check and smoke signature. Compute -02 at 32e610234 is engineering only.
