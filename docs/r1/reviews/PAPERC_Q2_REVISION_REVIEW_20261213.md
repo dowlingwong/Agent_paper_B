@@ -764,3 +764,70 @@ any edit would break the launch check:
   that group but do not headline it, because it is seed-sensitive (about 25% in the reviewer's
   simulation).
 - Present the result as a computed demonstration that confirms pre-stated values, not as a discovery.
+
+## Result review 13 Dec
+
+| Item | Value |
+|---|---|
+| Authority | PLAN §10 13 Dec (m) **R1-PAPERC-Q2-ORACLE-V3**. The row on `origin/main` matches the launch code's verbatim check. |
+| Run | `local-20261213-21-oracle-execution` @ `77c47b984a996604268db855a7981b8955e84ede`. Chain: `671ef24ee` (launch) → `966e4d2f4` controls → `d977b5e3d` lock → `77c47b984` score. |
+| Local report | `origin/coord/local` `755dc43d4` (`reports/20261213-21-*`) |
+| Reproduction | Scratch clone `~/.paperb-coordinator/rev-q2-20261213-repro` with local commits only, never pushed. Independent check `.rev4/result_xcheck.py`. |
+
+**Verdict: VALID. No anomaly.**
+
+**Run matches launch and manifest.**
+- Each of the three run commits adds files only under `paperC/docs/reports/oracle_v3/<phase>/`; no code
+  changed.
+- The controls commit is the parent of the lock commit, which is the parent of the score commit.
+- The launch driver enforces that controls pass and are committed before lock or score, and replays every
+  locked prediction before scoring.
+- Output files are `.gitignore`d (`*.jsonl`) and were force-added, as my reproduction also had to do.
+  This is harmless.
+
+**Byte-identical reproduction.** From a clean clone of `671ef24ee`, I ran the three manifest commands
+once each (anaconda Python 3.11.5), committing between phases:
+
+| Phase | Seal | Notes |
+|---|---|---|
+| controls | `7a7ade2f…` | |
+| lock | `52653e5b…` | 272,000 predictions |
+| score | `67e1869f…` | |
+
+All three equal Local's. The output tree has **no diff** against `77c47b984`, and `verdict.json` is
+`dc886910…`.
+
+**Independent recomputation from the committed seeds.** This uses my own SHA-256 cue hashing, float
+ridge and exact 125-cue scoring, not Local's code. The 32 per-seed gains match `verdict.json` in every
+group to ≤ 2.2×10⁻¹⁹.
+
+**Outcome against the frozen predictions.** Intervals are mean ± 2.04·s/√32 over the 32 training
+samples.
+
+| Group | Mean gain over immediate | Interval | Seeds −/0/+ | Verdict | Pre-stated |
+|---|---:|---|---|---|---:|
+| All (37 profiles) | +0.000127520 | [+0.000120479, +0.000134561] | 0/0/32 | improvement | +0.000129 |
+| Single channel | +0.000442088 | [+0.000439179, +0.000444996] | 0/0/32 | improvement | +0.000457 |
+| Opposing channels | −0.000005137 | [−0.000014780, +0.000004506] | 21/0/11 | **no improvement established** | −0.000010 |
+| Null control | −0.000463515 | [−0.000484526, −0.000442504] | 32/0/0 | harm | −0.000478 |
+| **Joint pass** | | | | **false**, as predicted | |
+
+Every frozen expectation held: single-channel improvement, null harm, opposing "no improvement", and
+joint failure. As anticipated, the finite-sample means are slightly smaller in magnitude than the
+population benchmarks. Local's report notes a post-run side check that first used 2601/2500 for 2.04².
+The study itself uses 51/25, the stored results are unaffected, and no phase was reopened.
+
+**Readout wording.** Local's report is acceptable: it calls the study a "computed synthetic
+demonstration", headlines the opposing group as "no improvement established", and reports null harm
+separately. Suggested paragraph for the Paper C outline:
+
+> In exact synthetic worlds where the value of later search is known by construction, a coarse
+> continuation effect can reverse an immediate keep/discard choice. A linear rule fitted to noisy cues in
+> training worlds recovers part of that value in held-out worlds when one mechanism acts: mean gain over
+> the immediate rule is +0.00044 per decision, with replicate interval [0.00044, 0.00045], and all 32
+> training samples are positive. When two mechanisms pull in opposite directions, the same rule gives no
+> established improvement (−0.000005, interval [−0.000015, +0.000005]). When no mechanism acts it loses
+> (−0.00046), because noisy cues trigger harmful switches. These values match calculations stated before
+> the run. The study is a computed demonstration of when cue-based lookahead can help and when competing
+> mechanisms erase it, not an empirical discovery. It says nothing about real search histories, deployed
+> policies (Q1) or learning methods (Q3), and it leaves the digits STOP unchanged.
