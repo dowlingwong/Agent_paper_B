@@ -260,6 +260,10 @@ publication → main unfreeze → merge 0b4d75a9 → FINAL_MAIN.
 Writer -23 prediction rule → re-check. Compute -14 interim storage inventory (2da6b543: df/quota + class totals; 216 UNKNOWN). C1 attempt 2 and
 gate Part A wait for Compute's next round. Migration phase 2: 187 items; free 297 GiB. Main frozen at db57e6ef3 (C1).
 
+**~15:00:** Batch delta tier-E (002da7f9 §9): ACCEPT as inert code (Compute 537f87c6 + Local c1627ddf) — merge to main queued until the C1 freeze
+lifts. I1, I2, N14 closed; I3 partly (tree-wide GPU time measured on TASL-7; full monitor path never ran on GPU). Pilot conditions C1–C4 + evidence-
+stage requirements → compute -18. Writer -23 PREDICTION v3 accepted (32c35150) → local -19 extended (exact oracle + prediction; coordinator-authorized).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
