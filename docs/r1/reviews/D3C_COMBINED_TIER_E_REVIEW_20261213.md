@@ -551,3 +551,73 @@ Disclosures:
 - `notes.independent_review_commit` = `fe1af60f`.
 - `paper_file_pins` includes `d3c_smoke`, `d3c_control` and `d3c_runner`. `harness_file_pins` includes `campaign_v2_diff`.
 - The remaining placeholders are the step-2 and step-3 values only.
+
+---
+
+## Gate B: D.3c attempt 3 (2026-12-14)
+
+**Verdict: ACCEPT** the exact bytes below, **with one mandatory text-only fix to addendum D** (G-1).
+
+| File | SHA-256 |
+|---|---|
+| `runtime-03` | `9b02cf10…` |
+| `launch-03` | `815c0734…` |
+| `prior-attempts-v3` | `fa957de4…` |
+
+Evidence: `21f29016`. I re-hashed every file listed in this section myself.
+
+### (a) Independent diffs and stale paths
+
+I compared the files leaf by leaf with my own script against the launch-02 evidence (`dfa99e54a`: runtime-02 `39839dfe`, launch-02 `1a4cecbe`) and prior-attempts-v2 (`dc6fbf8d4`).
+
+- **runtime-02 → runtime-03:** exactly `sidecar_command[5]` (`--launch` value), `[7]` (`--runtime` value), `[11]` (`--record` value) and `[13]` (`--owner` value).
+- **launch-02 → launch-03:** exactly `attempt` 2→3, `notes.launch_id_and_fresh_attempt_root` (`launch-02`→`launch-03`) and `notes.smoke_runtime_sha256` (→ `9b02cf10`).
+- **prior-attempts v2 → v3:** adds the attempt-2 row (TASL-2, `GPU-4d623e76`, RTX 4090, seal `9b26a1f3`, which equals the sealed launch-02 `SHA256SUMS`) and sets `current_attempt` 3.
+
+**Stale paths.** No string in runtime-03 or launch-03 names `runtime.json`, `runtime-0[12]`, `launch-0[12]` or an old intent. The only references to old attempts are the two `prior_attempts` roots, which is correct.
+
+**Minor (not blocking).** The extra key `runtime-03.proposer_adapter.argv` still records `--bind 100.106.74.51` and `--pid <LLAMA_PID>`. The live endpoint is `proposer.base_url` `http://100.106.74.50:8096/v1`, and the driver's live check of the proposer passed. The driver never reads this record, but it is wrong as provenance.
+- Record the real adapter command line (`/proc/3323580/cmdline`) in the launch-03 report.
+- Correct the key at the next runtime change.
+- Do not rehash now.
+
+### (b) Retry clause
+
+The procedure follows the signed note:
+- Earlier IDs and seals are verified: the driver's `_validate_prior_attempts` passed for both STOPs (0 campaigns, no failed unit, runtime attestation on TASL-2).
+- The `d3c_prior_attempts/v1` receipt is bound by SHA-256.
+- The spec, attempt and fresh root are new.
+- The roster is unchanged, so all eight campaigns rerun.
+- The hardware class is the same.
+- `own_pids` `[1184172]` is unchanged from launch-02 and passed the driver's relative-PID check there. It is the long-lived tmux server, so launch-03 must start from the same tmux server.
+
+Launch-01 (`lightgbm` missing in the wrapper's venv, plus an extra `.cache/` in the A5 base) and launch-02 (stale sidecar `--runtime`) are **binding defects, not infrastructure losses**. The note's retry clause is written for infrastructure losses. The basis for this retry is therefore the coordinator's authority over a pre-campaign STOP with no outcome, using the note's retry procedure. It should be recorded that way (G-1).
+
+### (c) Addendum D (`e3b605cf…`, identical on `2c3b3c9a` and in the evidence)
+
+**The JSON is correct.**
+- It has exactly 16 keys.
+- `launch_spec` = `815c0734`, `prior_attempts` = `fa957de4`, `note` = `519ff57e` and `driver` = `d44cb10f`.
+- `independent_review_commit` = `fe1af60f`, which equals `launch-03.notes`.
+- I recomputed `paper_file_pins_sha256` `20ca7054…` and `harness_file_pins_sha256` `77475347…` from runtime-03.
+
+**G-1, mandatory (Compute or coordinator; prose only).** The prose says "after the attempt-2 **infrastructure** STOP". That is wrong, and it contradicts the next sentence. Fix the prose:
+- call launch-02 a binding-defect STOP;
+- add launch-01's cause (`lightgbm` / A5 base `.cache`);
+- state that the retry basis is the coordinator's authorization;
+- state the held time so far across attempts (TASL-7 staging sessions plus worker-lease seconds; about 2.1 GPU-h is reported), counted under §3.
+
+Only the addendum hash changes, so `ADD_SHA` changes and Gate A must be rerun on the published bytes, as the report already requires.
+
+### (d) Gate A (`gate-a-launch-03.py`, `66ee3b38…`)
+
+The checks are real.
+- Each named file is hashed and compared with an independently bound hash: addendum → launch → runtime → attestation, the paper, harness and A5 code pins, and the 13-file A5 base. A file with no bound hash only produces a warning.
+- The A5 base must contain exactly 13 entries, which catches the launch-01 `.cache` defect.
+- It recomputes the node-spec canonical digest and `start_code` with the real loader functions.
+- The sidecar-argv checks compare each flag's value with the expected launch-03 file. That would have caught launch-02.
+- It calls the real launcher `verify()`. That hashes the file named by `--runtime` against `launch.notes.smoke_runtime_sha256` and also checks the launcher pin, which is exactly the check that stopped launch-02.
+
+The only tautology is that `verify()` receives `runtime.sidecar_command` as the command. That is harmless, because the driver `Popen`s exactly that list.
+
+Gate A does not cover the proposer-adapter record or the `base_url` and attestation endpoint. The separate dry validation covers the latter, through `_validate_live_proposer`.
