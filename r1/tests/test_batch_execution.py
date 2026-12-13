@@ -166,6 +166,8 @@ def test_one_shot_paths_and_identifiers_are_refused(field):
     "release_candidate", "c1_formal_read_extra", "C-1 formal read",
     "gateRead", "preregisteredGate", "releaseCandidate", "scoringPipeline", "analysisHelpers",
     "publicationReady", "sealedInput", "unblindResults", "c1chainrebind", "d3cengineeringsmoke",
+    "gateread", "preregisteredgate", "blindscore", "releasecandidate", "scoringpipeline",
+    "analysishelpers", "publicationready", "sealedinput", "unblindresults",
 ])
 def test_one_shot_stage_type_prefix_suffix_and_punctuation_bypasses_are_refused(stage_type):
     data = _manifest_data(n=1, size=1)
@@ -179,7 +181,9 @@ def test_one_shot_stage_type_prefix_suffix_and_punctuation_bypasses_are_refused(
     ("stage_id", "C.1"), ("stage_id", "D.3c-smoke"), ("stage_id", "one_write_export_extra"),
     ("stage_id", "arms_freeze_v2"), ("stage_id", "model_freeze_v2"), ("stage_id", "one_read_export_extra"),
     ("stage_id", "gateRead"), ("stage_id", "c1chainrebind"), ("stage_id", "d3cengineeringsmoke"),
+    ("stage_id", "gateread"), ("stage_id", "releasecandidate"), ("stage_id", "GATERead"),
     ("root_id", "C.1"), ("root_id", "D.3c-smoke"), ("root_id", "preregisteredGate"),
+    ("root_id", "blindscore"),
 ])
 def test_one_shot_identifier_prefix_suffix_and_punctuation_bypasses_are_refused(field, value):
     data = _manifest_data(n=1, size=1)

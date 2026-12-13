@@ -40,6 +40,11 @@ PROTECTED_COMPACT_STEMS = {
     "formalread", "onewrite", "oneread", "d3csmoke", "d3cengineeringsmoke",
     "armsfreeze", "modelfreeze", "testrelease", "blindedscoring", "c1chainrebind",
 }
+# Fail closed on compact spellings as well as separated tokens. Ambiguous names such as
+# ``aggregate`` therefore need a non-protected stage identifier rather than a bypass.
+PROTECTED_COMPACT_TOKENS = {
+    "gate", "release", "scoring", "analysis", "publication", "sealed", "unblind", "blind", "freeze",
+}
 FORBIDDEN_RETRY_REASONS = {
     "operatorerror", "operatormistake", "refusedinvocation", "refusedcall", "refusedinvocationerror",
 }
@@ -121,7 +126,9 @@ def _refuse_protected(value: str, label: str) -> None:
     tokens = set(normalized.split("_"))
     c1_token = re.search(r"(?:^|[^a-z0-9])c[^a-z0-9]*1(?:$|[^a-z0-9])", value.casefold()) is not None
     if normalized in PROTECTED_STAGES or normalized in PROTECTED_ALIASES or \
-            tokens & PROTECTED_TOKENS or c1_token or any(stem in compact for stem in PROTECTED_COMPACT_STEMS):
+            tokens & PROTECTED_TOKENS or c1_token or compact.startswith("c1") or \
+            any(stem in compact for stem in PROTECTED_COMPACT_STEMS) or \
+            any(token in compact for token in PROTECTED_COMPACT_TOKENS):
         raise BatchStop(f"{label} names excluded one-shot stage {value!r}")
 
 
