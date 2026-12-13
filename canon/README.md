@@ -93,7 +93,7 @@ The repository carries the messages (R1-AUTONOMY):
 | coordinator | Claude Opus 5.5, soft limit only | a tmux session that stays up |
 | writing and brainstorming | Codex GPT-6.3 Astra, high reasoning effort | `paperb-writer` in Codex CLI signed in with ChatGPT, working in a [paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript) checkout |
 | design | session assigned by the coordinator or author | design handoff in the existing writer workflow until a dedicated channel is set |
-| local worker | Step-5 | DeepSeek Harness via the Step-5 adapter, `paperb-local` |
+| local worker | Codex GPT-6.3 Astra, medium reasoning effort (R1-LOCAL-RUNTIME-ASTRA; Step-5 before 13 Dec) | `paperb-local` in Codex CLI signed in with ChatGPT |
 | compute agent | DeepSeek Flash through DeepSeek Harness (`dsh` headless), R1-COMPUTE-DSH | `paperb-compute`, with SSH to the hosts in R1-AGENT-COMPUTE |
 
 A new session of any role starts by reading this file, its `SOUL.md`, `PAPER_B_PLAN.md`, `COMPUTE.md`, and the PLAN
