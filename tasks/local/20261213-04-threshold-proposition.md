@@ -11,3 +11,5 @@ Planning revision d24a0159efe51d4ca382e2299a9fb592050d93fa: canon/PAPER_B_PLAN.m
 3. Draft (no run) the real-data and prospective-prediction spec of §4C items 3–4 on authorized development data only: grouped out-of-fold
    fits, locked population/cutpoints, high-minus-low proxy strata, what result contradicts the prediction, data availability, precision.
 CPU only, Mac or Compute-routed. No gate/C1/test material. Fresh-agent review; report. Promotion to main text needs R1-PROOF-POLICY review.
+
+## REASSIGNED 13 Dec 11:10 (coordinator) → Writer in the Design role (`writer/20261213-15`); Local is stopped on the Step-5 budget pool.
