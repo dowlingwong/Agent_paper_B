@@ -165,7 +165,7 @@ def verified_usage(root, receipts, number, forecasts):
     return tuple(result), any(c.name == "F40" and not r["filled"] for c, r in zip(cells, counts))
 
 
-def check_close(attempts):
+def failure_summary(attempts):
     """Cumulative checks at every close, including the last. Return flagged task indices."""
     failures = sum(u.failures for a in attempts for u in a.usage)
     runs = sum(u.runs for a in attempts for u in a.usage)
@@ -183,19 +183,29 @@ def admit(roots, stage_pin, commands, snapshot, index, candidate_ms):
     running job holds its full search reservation. Unknown and unclassified
     states never admit a new intent. The caller handles HOLD vs durable STOP.
     """
-    s = snapshot
+    return _replay(roots, stage_pin, commands, snapshot, index, candidate_ms, closing=False)
+
+
+def check_close(roots, stage_pin, commands, snapshot):
+    """Check all attempts through the next batch before committing its closure."""
+    return _replay(roots, stage_pin, commands, snapshot, None, 0, closing=True)
+
+
+def _replay(roots, stage_pin, commands, s, index, candidate_ms, *, closing):
     require(s.stopped is False and s.fresh is True, "STOP or stale accounting")
     require(type(s.lanes) is int and s.lanes in (1, 2), "uncleared lanes")
     require(len(commands) == len(roots) and all(root["start"]["node"] == TASKS[i//8]
             for i, root in enumerate(roots) if i < 56), "wrong roster order")
+    require(len({r["start"]["instance"] for r in roots}) == 56, "duplicate start")
     bindings = [assignment(r, stage_pin, c) for r, c in zip(roots, commands)]
     require(len(roots) == len(bindings) == len(set(bindings)) == 56 and all(map(valid_hash, bindings)),
             "incomplete roster")
-    require(type(index) is int and 0 <= index < 56 and type(s.closed_batches) is int
-            and s.closed_batches == index // 8, "wrong batch")
+    require(type(s.closed_batches) is int and 0 <= s.closed_batches < 7, "invalid batch")
+    if not closing:
+        require(type(index) is int and 0 <= index < 56 and s.closed_batches == index // 8, "wrong batch")
     for x in (s.spent_ms, s.unpaid_ms, s.expected_ms, candidate_ms):
         require(type(x) is int and x >= 0, "invalid GPU accounting")
-    require(0 < s.expected_ms <= 32*HOUR and candidate_ms > 0 and s.spent_ms < 65*HOUR
+    require(0 < s.expected_ms <= 32*HOUR and (closing or candidate_ms > 0) and s.spent_ms < 65*HOUR
             and s.spent_ms + s.unpaid_ms + candidate_ms <= 65*HOUR, "GPU cap")
     first, last, jobs = {}, {}, set()
     retries = active = 0
@@ -213,6 +223,8 @@ def admit(roots, stage_pin, commands, snapshot, index, candidate_ms):
             first[i] = a.outcome
         else:
             require(a.number == 1 and last[i].number == 0 and first[i] in LOSSES, "duplicate retry")
+            require(all(first[j] != "running" for j in range(i)), "unresolved earlier outcome at retry")
+            require(all(j//8 <= i//8 for j in first), "retry after batch boundary")
             retries += 1
         last[i] = a
         complete = a.outcome == "complete"
@@ -243,10 +255,14 @@ def admit(roots, stage_pin, commands, snapshot, index, candidate_ms):
             "unclosed previous batch")
     require(len(first) <= 8*(s.closed_batches+1), "future batch intent")
     for boundary in range(1, s.closed_batches + 1):
-        check_close([a for a in s.attempts if a.index < 8*boundary])
+        failure_summary([a for a in s.attempts if a.index < 8*boundary])
     pending = [i for i, a in last.items() if a.outcome in LOSSES]
     require(retries + len(pending) <= 4, "stage retry limit")
-    if pending:
+    if closing:
+        require(not pending and not active and not s.unpaid_ms
+                and len(first) == 8*(s.closed_batches+1), "incomplete batch")
+        summary = failure_summary(s.attempts)
+    elif pending:
         require(index == min(pending) and all(first[i] != "running" for i in range(index)),
                 "HOLD refill until earlier outcomes resolve")
         number = 1
@@ -256,5 +272,7 @@ def admit(roots, stage_pin, commands, snapshot, index, candidate_ms):
     for totals, full in zip(used, FULL):
         for actual, reserve, cap in zip(totals, (full.runs, full.calls, full.forecasts, full.audits),
                                         (2520, 8960, 8960, 2240)):
-            require(actual + reserve <= cap, "per-arm limit")
+            require(actual + (0 if closing else reserve) <= cap, "per-arm limit")
+    if closing:
+        return summary
     return search_cells(roots[index], attempt=number)

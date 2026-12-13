@@ -140,13 +140,13 @@ def test_stage_limit_and_no_new_budget_for_retry(roots):
 
 def test_stopping_boundaries(roots):
     rows = [attempt(roots, i, short_f40=True) for i in range(12)]
-    assert P.check_close(rows[:2])["flagged"] == ["digits_mlp"]
+    assert P.failure_summary(rows[:2])["flagged"] == ["digits_mlp"]
     with pytest.raises(PilotStop, match="shortfall"):
         admit(roots, rows, 12)
-    assert P.check_close([])["zero_denominator"]
+    assert P.failure_summary([])["zero_denominator"]
     # A 10,000-run arithmetic boundary, exercised independently of pilot size.
     def close(failures):
-        return P.check_close([replace(rows[0], usage=(P.Usage(10000,0,0,0,failures), EMPTY[1]))])
+        return P.failure_summary([replace(rows[0], usage=(P.Usage(10000,0,0,0,failures), EMPTY[1]))])
     assert not close(1853)["zero_denominator"]
     with pytest.raises(PilotStop, match="failure"):
         close(1854)
@@ -170,3 +170,29 @@ def test_full_retry_receipt_requires_only_new_cell_ids(roots):
         P.verified_usage(root, records, 0, forecasts)
     with pytest.raises(PilotStop):
         P.verified_usage(root, records[:-1], 1, forecasts)
+
+
+def test_replay_rejects_retry_before_earlier_status_and_duplicated_start(roots):
+    rows = [attempt(roots, 0, "running"), attempt(roots, 1, "device_loss"), attempt(roots, 1, number=1)]
+    with pytest.raises(PilotStop, match="unresolved earlier"):
+        admit(roots, rows, 2, unpaid_ms=5)
+    with pytest.raises(PilotStop, match="duplicate start"):
+        admit([roots[0]]*2 + roots[2:], [], 0)
+
+
+def test_seven_checked_closes_including_last_loss(roots):
+    rows = [attempt(roots, i) for i in range(56)]
+    def close(attempts, batch=6, **changes):
+        snapshot = P.Snapshot(tuple(attempts), batch, False, True, 100, 0, 32*P.HOUR, 2)
+        return P.check_close(roots, STAGE, COMMANDS, replace(snapshot, **changes))
+    for batch in range(7):
+        assert not close(rows[:8*(batch+1)], batch)["zero_denominator"]
+    last = attempt(roots, 55, "device_loss")
+    for ending in ([], [last], [last, replace(last, number=1, job_id="again")],
+                   [attempt(roots, 55, "running")], [replace(rows[55], reconciled=False)],
+                   [last, attempt(roots, 55, number=1)]):
+        with pytest.raises(PilotStop):
+            close(rows[:55]+ending)
+    for changes in (dict(stopped=True), dict(unpaid_ms=5), dict(spent_ms=65*P.HOUR)):
+        with pytest.raises(PilotStop):
+            close(rows, **changes)
