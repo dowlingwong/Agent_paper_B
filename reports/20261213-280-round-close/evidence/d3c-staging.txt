@@ -1,0 +1,9 @@
+collected_at_utc=2026-12-13T10:33:11Z
+staging_status: PASS 2026-12-13T06:28:04Z files=11 manifest_sha256=3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7
+saved_source_manifest_sha256: 3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7
+saved_dest_manifest_sha256: 3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7
+saved_manifest_lines:       11
+remote_files:       11
+manifest_diff_lines:        0
+sealed_paths_under_dest: 0
+394 MiB, 24564 MiB, 0 %

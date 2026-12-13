@@ -1,0 +1,9 @@
+collected_at_utc: 2026-12-13T10:32:28Z
+journal_round: 91900a8c83264434af3c125e9f5fb970 phase: work time: 2026-12-13T10:29:06+00:00
+intents: 390
+status_counts: {'submitted': 374, 'present': 10, 'absent': 6}
+non_terminal: 0
+last: {'time': '2026-12-13T06:20:49+00:00', 'status': 'submitted', 'task': 'compute/20261213-05', 'host': 'TASL-2 (Ada source, Mac two-hop)', 'kind': 'tmux', 'key': 'd3c-a3a5-stage-20261213a'}
+last: {'time': '2026-12-13T09:10:53+00:00', 'status': 'submitted', 'task': 'compute/20261213-08', 'host': 'deepthought', 'kind': 'tmux', 'key': 'gate-20261213-preflight'}
+last: {'time': '2026-12-13T09:14:06+00:00', 'status': 'submitted', 'task': 'compute/20261213-08', 'host': 'deepthought', 'kind': 'tmux', 'key': 'gate-20261213-step5'}
+last: {'time': '2026-12-13T09:17:15+00:00', 'status': 'submitted', 'task': 'compute/20261213-07', 'host': 'deepthought', 'kind': 'tmux', 'key': 'c1-chain-rebind-attempt-02-20261213'}

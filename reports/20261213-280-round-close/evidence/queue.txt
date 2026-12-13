@@ -1,0 +1,39 @@
+collected_at_utc=2026-12-13T10:32:26Z
+origin_main=99abe5f2c309c5a2f41f7604e8aff69c9e60ed0a
+origin_coord_coordinator=54d0277261e03af9903a2d8279b580db62a886ba
+origin_coord_compute=bb9e0daba49deb0232230b25780a0f138bfcf390
+origin_coord_local=98ebf7869a42c34150610096682408d68762226d
+
+--- compute queue (STATE.md on origin/coord/coordinator) ---
+### Compute — DeepSeek Flash via DSH (`paperb-compute`)
+000. `compute/20261213-08` gate read — **STOP at step 5** (5475a29f): waiting for the author's ruling (AUTHOR 10:20); do NOT touch the scene
+0. `compute/20261213-90` storage inventory (report only) — FIRST
+1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
+2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
+2b. DONE `compute/20261213-03` D.3c readiness (a0618080): staged on TASL; blockers: A3/A5 root not on TASL-2; TASL-7 card held by a foreign process
+2a. DONE `compute/20261213-06` gate host prep (2a758ef3)
+2a2. `compute/20261213-07` C1 label-free 576-campaign check on Local's rebind pin (aeb5373d) — after -06
+2b2. `compute/20261213-05` stage A3/A5 on TASL-2 (hash-verified) + watch TASL-7 — NEXT
+2c. `compute/20261213-04` batch adapter B1–B6 fixes (tier-E 0ca77311: CHANGES REQUIRED; safe only as inert code)
+3. `compute/20261212-01` test releases — attempt 2 COMPLETE; **nothing to run**; waits for the author ruling + coordinator push
+4. `compute/20261210-02` D.3c engineering smoke — blocked: combined coordinator tier-E review (smoke draft + driver + pre-decl R2), then the
+   author's smoke signature
+5. Standing: `cluster/20261126-03` pool watch
+
+### Local — GPT-6.3 Astra medium via Codex CLI (`paperb-local`; R1-LOCAL-RUNTIME-ASTRA, since 13 Dec 11:15)
+
+--- compute cards on coordinator ---
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+tasks/compute/20261212-01-test-release-runs.md
+tasks/compute/20261213-01-post-migration-reconcile.md
+tasks/compute/20261213-02-batch-host-adapter.md
+tasks/compute/20261213-03-d3c-launch-readiness.md
+tasks/compute/20261213-04-batch-adapter-fixes.md
+tasks/compute/20261213-05-d3c-stage-a3a5-tasl2.md
+tasks/compute/20261213-06-gate-host-prep.md
+tasks/compute/20261213-07-c1-label-free-check.md
+tasks/compute/20261213-08-gate-read-execution.md
+tasks/compute/20261213-12-batch-integration.md
+tasks/compute/20261213-90-storage-inventory.md

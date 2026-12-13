@@ -1,0 +1,22 @@
+collected_at_utc=2026-12-13T10:33:02Z
+branch=origin/compute-20261213-07-c1-chain-check
+branch_tip=c980cde0656e9fe099ec0542c5c07ab314167a4a
+branch_sha256 chain_check.json 0915d3867a663251e4425a56719f228465707b3ba76f876085a8e8b3bed7aa5e
+branch_sha256 run_record.json df607e01db6ea6aaacf489af0db1701ed703c482ed31edb634d991d919a03120
+branch_sha256 SHA256SUMS 38d08f6ab055656a8d024b56e67ba80e691f15999c522e43df7f491daae6ac23
+binding_r9_sha256 d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f
+chain_check.json: OK
+chain_check summary:
+  schema = r1_c3_c1_chain_check/v1
+  mode = exact
+  pass = True
+  label_values_read = False
+  campaign_count = 576
+  failures = None
+
+== remote deepthought attempt-02 ==
+0915d3867a663251e4425a56719f228465707b3ba76f876085a8e8b3bed7aa5e  /work/dwong/c1_chain_rebind_20261213/attempt-02/chain_check.json
+df607e01db6ea6aaacf489af0db1701ed703c482ed31edb634d991d919a03120  /work/dwong/c1_chain_rebind_20261213/attempt-02/run_record.json
+38d08f6ab055656a8d024b56e67ba80e691f15999c522e43df7f491daae6ac23  /work/dwong/c1_chain_rebind_20261213/attempt-02/SHA256SUMS
+C1_CHAIN_CHECK_PASS 2026-12-13T09:20:38Z
+EXIT:0

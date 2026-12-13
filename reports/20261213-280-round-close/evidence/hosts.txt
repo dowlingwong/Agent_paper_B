@@ -1,0 +1,57 @@
+collected_at_utc=2026-12-13T10:32:30Z
+
+===== deepthought =====
+host=deepthought utc=2026-12-13T10:32:33Z
+0, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 2 %
+compute_apps:
+load: 1.30 1.12 0.98 1/6323 3343715
+tmux: no server running on /tmp/tmux-12100/default;
+paperb_procs:
+home:/export/home/dwong   49G   48G  873M  99% /home/dwong
+
+===== tasl2 =====
+host=TASL-2 utc=2026-12-13T10:33:18Z
+0, NVIDIA GeForce RTX 4090, 394 MiB, 24564 MiB, 0 %
+compute_apps:
+load: 0.16 0.09 0.09 2/1361 513904
+tmux: no server running on /tmp/tmux-1008/default;
+paperb_procs:
+/dev/nvme0n1p2  1.9T  1.5T  289G   84% /
+
+===== tasl7 =====
+host=TASL-7 utc=2026-12-13T10:32:41Z
+0, NVIDIA GeForce RTX 4090, 48 MiB, 24564 MiB, 0 %
+compute_apps:
+load: 0.02 0.02 0.04 1/917 3200554
+tmux: error connecting to /tmp/tmux-1011/default (No such file or directory);
+paperb_procs:
+/dev/nvme0n1p2  1.9T  1.4T  394G  78% /
+
+===== ada_server =====
+host=ucrtasl utc=2026-12-13T10:32:58Z
+0, NVIDIA RTX 6000 Ada Generation, 6175 MiB, 49140 MiB, 99 %
+1, NVIDIA RTX 6000 Ada Generation, 6236 MiB, 49140 MiB, 99 %
+2, NVIDIA RTX 6000 Ada Generation, 11304 MiB, 49140 MiB, 46 %
+3, NVIDIA RTX 6000 Ada Generation, 11208 MiB, 49140 MiB, 45 %
+4, NVIDIA RTX 6000 Ada Generation, 10818 MiB, 49140 MiB, 46 %
+5, NVIDIA RTX 6000 Ada Generation, 13713 MiB, 49140 MiB, 37 %
+6, NVIDIA RTX 6000 Ada Generation, 3414 MiB, 49140 MiB, 95 %
+7, NVIDIA RTX 6000 Ada Generation, 3177 MiB, 49140 MiB, 95 %
+compute_apps:
+348813, 28 MiB
+348658, 3026 MiB
+348752, 3040 MiB
+350660, 28 MiB
+350228, 3039 MiB
+350567, 3040 MiB
+361732, 8230 MiB
+368053, 8230 MiB
+370326, 8230 MiB
+815606, 8230 MiB
+load: 21.24 20.23 21.17 19/8399 1151475
+tmux: hfheld: 1 windows (created Sat Dec 12 22:45:03 2026);hfmig: 1 windows (created Sat Dec 12 22:44:58 2026);perm: 1 windows (created Mon Dec  7 14:43:10 2026);perm2: 1 windows (created Tue Dec  8 11:53:05 2026);
+paperb_procs:
+/dev/md0p3      1.8T  1.6T   34G  98% /

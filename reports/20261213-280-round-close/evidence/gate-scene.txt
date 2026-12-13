@@ -1,0 +1,31 @@
+collected_at_utc=2026-12-13T10:32:57Z
+== root listing ==
+ATTEMPT.json
+checkout
+checkout-40f1ad9f
+G5_DEST.sha256
+G5_SOURCE.sha256
+preflight-40f1ad9f.log
+preflight-40f1ad9f.sh
+receipts-attempt-40f1ad9f.sh
+step5-40f1ad9f.log
+step5-40f1ad9f.sh
+stop-evidence.txt
+== ATTEMPT.json sha256 ==
+7e7028f6bee2bf9e9ecceac50429a1bda9ae2c14fd26a78c200f1e3f09d42819  /work/dwong/c3_gate_read_20261212/ATTEMPT.json
+== ATTEMPT.json (key fields) ==
+{'final_status': 'stop'}
+== refusal log sha256 ==
+25dc43e25ea4fed30613bd1e0c9c0e68962e26c94834ede46222fd6c4e425f6c  /work/dwong/c3_gate_read_20261212/step5-40f1ad9f.log
+== step5/step6 dirs ==
+ls: cannot access '/work/dwong/c3_gate_read_20261212/d8_gate_step5': No such file or directory
+ls: cannot access '/work/dwong/c3_gate_read_20261212/d8_gate_step6': No such file or directory
+== checkout HEAD ==
+40f1ad9fd09cafe1d0770b0b5506615672780b75
+== checkout status ==
+== G5 manifests ==
+13ea1ea5ec3424038ba622e2a80a4ef9dc7a7ce8071ac98ecc83dca97bd6c897  /work/dwong/c3_gate_read_20261212/G5_SOURCE.sha256
+13ea1ea5ec3424038ba622e2a80a4ef9dc7a7ce8071ac98ecc83dca97bd6c897  /work/dwong/c3_gate_read_20261212/G5_DEST.sha256
+== gate transfer branches ==
+0
+== any gate process ==
