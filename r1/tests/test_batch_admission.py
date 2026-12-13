@@ -152,3 +152,56 @@ def test_gpu_snapshot_parses_and_detects_sibling_spill(monkeypatch):
     peak = gpu.snapshot()
     with pytest.raises(gpu.ProbeError):
         gpu.assert_visible(before, peak, "GPU-aaa", min_increase_mib=32)
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["python3", "-c", "from r1.c3 import release; release.main()"],
+        ["python3", "-c", "from r1.gate import read; read()"],
+        ["python3", "-m", "r1.scoring"],
+        ["cat", "/work/data/sealed"],
+        ["python3", "-c", "import r1.c3 as c; c.release()"],
+        ["python3", "-c", "import importlib; importlib.import_module('r1.c'+'3')"],
+        ["bash", "-lc", "python3 -m r1.c1.c1_rates"],
+    ],
+)
+def test_manifest_refuses_normalised_exclusion_probes(command):
+    doc = base_manifest()
+    doc["roots"][0]["command"] = command
+    with pytest.raises(manifest.ManifestError):
+        manifest.validate(doc)
+
+
+def test_manifest_refuses_excluded_task_host_and_alias_fields():
+    doc = base_manifest()
+    doc["roots"][0]["task"] = "release-gate"
+    with pytest.raises(manifest.ManifestError):
+        manifest.validate(doc)
+    doc = base_manifest()
+    doc["host"]["run_root"] = "/work/sealed/run"
+    with pytest.raises(manifest.ManifestError):
+        manifest.validate(doc)
+    doc = base_manifest()
+    doc["host"] = {"kind": "tmux-ssh", "alias": "r1.c3", "run_root": "/tmp/run"}
+    with pytest.raises(manifest.ManifestError):
+        manifest.validate(doc)
+
+
+def test_accounting_defaults_to_requiring_an_independent_charge():
+    strict = manifest.validate(base_manifest())
+    assert strict.accounting["require_independent_charge"] is True
+    doc = base_manifest()
+    doc["accounting"] = {"require_independent_charge": False}
+    assert manifest.validate(doc).accounting["require_independent_charge"] is False
+
+
+def test_body_digest_binds_the_roster_while_stage_digest_stays_the_same():
+    first = manifest.validate(base_manifest())
+    doc = base_manifest()
+    doc["roots"].append({"root_id": "r2", "command": ["python3", "-c", "print(2)"]})
+    doc["batch"] = {"size": 2, "concurrency": 1}
+    doc["caps"] = {"max_units": 2, "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0}
+    second = manifest.validate(doc)
+    assert first.stage_digest == second.stage_digest
+    assert first.body_digest != second.body_digest
+

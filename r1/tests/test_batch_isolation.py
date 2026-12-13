@@ -50,7 +50,8 @@ def test_two_local_lanes_have_distinct_ownership_paths_and_sentinels(tmp_path: P
     assert not (lane_b / "sentinel.txt").exists()
 
 
-def test_a_a_restore_produces_the_same_expected_state_and_artifact(tmp_path: Path):
+def test_a_a_restore_produces_the_same_expected_state_and_artifact(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("BATCH_PINS", '{"code": "c1", "seed_base": "20000"}')
     adapter = SubprocessAdapter(python=sys.executable)
     first = tmp_path / "run" / "aa-1"
     second = tmp_path / "run" / "aa-2"
@@ -60,7 +61,14 @@ def test_a_a_restore_produces_the_same_expected_state_and_artifact(tmp_path: Pat
     b = wait_done(adapter, "aa-2", second)
     assert a.state == b.state == "done"
     assert a.artifacts == b.artifacts
+    assert a.pins == b.pins == {"code": "c1", "seed_base": "20000"}
+    assert a.unit_key == b.unit_key == "same-key"
+    assert a.token == b.token == "aa-token"
     assert a.charge["gpu_hours"] == b.charge["gpu_hours"] == 0.0
+    # Only documented immutable inputs may be shared: a sentinel written in one
+    # lane must not appear in its sibling.
+    (first / "sentinel.txt").write_text("only-aa-1")
+    assert not (second / "sentinel.txt").exists()
 
 
 def test_cancel_requires_the_ownership_token_and_ends_only_its_own_lane(tmp_path: Path):

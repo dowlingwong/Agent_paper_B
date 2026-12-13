@@ -209,7 +209,13 @@ class SubprocessAdapter:
             *command,
         ]
         env = dict(os.environ)
-        env.setdefault("PYTHONPATH", str(Path(__file__).resolve().parents[2]))
+        repo_root = str(Path(__file__).resolve().parents[2])
+        # The wrapper runs with cwd=run_dir, so an inherited relative PYTHONPATH
+        # (for example ".") no longer resolves the package.  Prepend the
+        # checkout and keep any absolute entries the caller supplied.
+        inherited = [p for p in env.get("PYTHONPATH", "").split(os.pathsep) if p]
+        absolute = [p for p in inherited if os.path.isabs(p)]
+        env["PYTHONPATH"] = os.pathsep.join([repo_root, *absolute])
         proc = subprocess.Popen(
             argv,
             cwd=str(run_dir),

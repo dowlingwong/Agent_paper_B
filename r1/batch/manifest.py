@@ -24,27 +24,25 @@ from .util import canonical_json, sha256_bytes
 SCHEMA = "r1.batch.stage/v1"
 
 # BATCH_EXECUTION §1 exclusions: a scheduler must never be able to reach these
-# paths.  The check is intentionally blunt: a command naming any of them is
-# refused before a ledger event is written.
-FORBIDDEN_TOKENS = (
-    "r1.c3.release",
-    "r1.c3",
-    "r1/c3",
-    "release.py",
+# paths.  The check normalises case and punctuation, so ``r1.c3``,
+# ``r1/c3`` and a split ``'r1.c' + '3'`` are the same token, and it scans the
+# command, every root field that can reach a shell or a path, and the host
+# block, before any ledger event is written.
+FORBIDDEN_STEMS = (
+    "r1c3release",
+    "releasepy",
     "release",
-    "c1_rates",
-    "r1.c1",
-    "r1/c1",
-    "gate_read",
-    "r1.gate",
-    "r1/gate",
-    "score_public",
-    "score_private",
-    "r1.scoring",
-    "r1/scoring",
-    "a4_preselect",
+    "c1rates",
+    "gateread",
+    "scorepublic",
+    "scoreprivate",
+    "a4preselect",
     "sealed",
     "unblind",
+    "r1c3",
+    "r1c1",
+    "r1gate",
+    "r1scoring",
 )
 INFRA_REASONS = frozenset(
     {
@@ -89,6 +87,8 @@ class StageManifest:
     caps: dict
     retry: dict
     authorization: dict
+    accounting: dict
+    body_digest: str
     stop: dict = field(default_factory=dict)
 
     def root(self, root_id: str) -> Root:
@@ -107,18 +107,29 @@ def _need(obj: dict, key: str, kind: type | tuple[type, ...], where: str) -> Any
     return value
 
 
+def _forbidden_in(value: str) -> str | None:
+    normalised = re.sub(r"[^a-z0-9]+", "", value.lower())
+    for stem in FORBIDDEN_STEMS:
+        if stem in normalised:
+            return stem
+    return None
+
+
+def _check_text(value: str, where: str, what: str) -> None:
+    stem = _forbidden_in(value)
+    if stem is not None:
+        raise ManifestError(
+            f"{where}: {what} names the excluded path {stem!r}; batch execution may not reach "
+            "release, gate, C1, scoring, unblinding or sealed data"
+        )
+
+
 def _check_command(command: Any, where: str) -> tuple[str, ...]:
     if not isinstance(command, (list, tuple)) or not command or not all(isinstance(p, str) and p for p in command):
         raise ManifestError(f"{where}: command must be a non-empty list of non-empty strings")
-    joined = " ".join(command).lower()
-    for token in FORBIDDEN_TOKENS:
-        if token in joined:
-            raise ManifestError(
-                f"{where}: command names the excluded path {token!r}; batch execution may not reach "
-                "release, gate, C1, scoring, unblinding or sealed data"
-            )
     if any("\x00" in p or "\n" in p for p in command):
         raise ManifestError(f"{where}: command contains a control character")
+    _check_text(" ".join(command), where, "command")
     return tuple(command)
 
 
@@ -180,13 +191,9 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         raise ManifestError("host.alias is required for tmux-ssh")
     if not host.get("run_root"):
         raise ManifestError("host.run_root is required")
-    run_root = str(host["run_root"]).lower()
-    for token in FORBIDDEN_TOKENS:
-        if token in run_root:
-            raise ManifestError(
-                f"host.run_root names the excluded path {token!r}; batch execution may not write into "
-                "release, gate, C1, scoring, unblinding or sealed data"
-            )
+    _check_text(str(host["run_root"]), "host", "run_root")
+    if host.get("alias"):
+        _check_text(str(host["alias"]), "host", "alias")
 
     roots_raw = _need(obj, "roots", list, "manifest")
     if not roots_raw:
@@ -203,6 +210,16 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         if root_id in seen:
             raise ManifestError(f"{where}: duplicate root_id {root_id!r}")
         seen.add(root_id)
+        _check_text(root_id, where, "root_id")
+        task = raw.get("task")
+        if task is not None and not isinstance(task, str):
+            raise ManifestError(f"{where}: task must be a string or null")
+        if task:
+            _check_text(task, where, "task")
+        arm = str(raw.get("arm", "default"))
+        _check_text(arm, where, "arm")
+        if raw.get("gpu_uuid"):
+            _check_text(str(raw["gpu_uuid"]), where, "gpu_uuid")
         command = _check_command(_need(raw, "command", (list, tuple), where), where)
         seed = raw.get("seed")
         if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
@@ -214,8 +231,8 @@ def validate(obj: dict[str, Any]) -> StageManifest:
             Root(
                 root_id=root_id,
                 command=command,
-                task=raw.get("task"),
-                arm=str(raw.get("arm", "default")),
+                task=task,
+                arm=arm,
                 repeat=int(raw.get("repeat", 0)),
                 seed=seed,
                 reserved_bytes=int(raw.get("reserved_bytes", 0)),
@@ -257,6 +274,16 @@ def validate(obj: dict[str, Any]) -> StageManifest:
     if int(stop.get("max_consecutive_failures", 2)) > 2:
         raise ManifestError("stop.max_consecutive_failures above 2 is refused")
 
+    accounting_raw = obj.get("accounting", {})
+    if not isinstance(accounting_raw, dict):
+        raise ManifestError("accounting must be an object")
+    accounting = {
+        "require_independent_charge": bool(accounting_raw.get("require_independent_charge", True)),
+    }
+
+    body = {k: v for k, v in obj.items() if k not in ("stage_digest", "stage_digest_matches_body")}
+    body_digest = digest_of(body)
+
     manifest = StageManifest(
         stage_id=stage_id,
         stage_digest=stage_digest,
@@ -267,13 +294,14 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         caps=dict(caps),
         retry=dict(retry),
         authorization=dict(auth),
+        accounting=accounting,
+        body_digest=body_digest,
         stop=dict(stop),
     )
     # Reject a manifest whose digest does not match its own canonical body when
     # the field claims to be a self-digest (optional but caught early).
     if obj.get("stage_digest_matches_body") is True:
-        body = {k: v for k, v in obj.items() if k not in ("stage_digest", "stage_digest_matches_body")}
-        if digest_of(body) != stage_digest:
+        if body_digest != stage_digest:
             raise ManifestError("stage_digest does not match the manifest body")
     return manifest
 

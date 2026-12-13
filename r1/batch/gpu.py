@@ -43,6 +43,12 @@ def _run(argv: list[str]) -> str:
     return result.stdout
 
 
+def _utc() -> str:
+    import time
+
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
 def snapshot(utc: str = "") -> GpuSnapshot:
     gpu_out = _run(
         [
@@ -175,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.child:
         return allocation_probe(args.expect_uuid, args.alloc_mb, args.hold_seconds)
-    before = snapshot()
+    before = snapshot(utc=_utc())
     assert_free(before, args.expect_uuid)
     child = subprocess.Popen(
         [sys.executable, "-m", "r1.batch.gpu", "--child", "--expect-uuid", args.expect_uuid, "--alloc-mb", str(args.alloc_mb), "--hold-seconds", str(args.hold_seconds), "--out", args.out],
@@ -186,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     peak = None
     deadline = time.time() + max(5.0, args.hold_seconds + 5.0)
     while time.time() < deadline:
-        snap = snapshot()
+        snap = snapshot(utc=_utc())
         if snap.used_mib(args.expect_uuid) - before.used_mib(args.expect_uuid) >= max(16, args.alloc_mb // 2):
             peak = snap
             break
@@ -195,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
         time.sleep(0.25)
     out, err = child.communicate(timeout=30)
     if peak is None:
-        peak = snapshot()
+        peak = snapshot(utc=_utc())
     verdict = {"ok": False, "error": "allocation never appeared"}
     try:
         if child.returncode != 0:

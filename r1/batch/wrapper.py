@@ -115,7 +115,6 @@ def main(argv: list[str] | None = None) -> int:
         "charge": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
         "pins": _pins(),
     }
-    atomic_write_json(status_path, base)
     child: subprocess.Popen | None = None
     terminated = False
 
@@ -127,25 +126,40 @@ def main(argv: list[str] | None = None) -> int:
         if child is not None and child.poll() is None:
             child.terminate()
 
+    # Install the handlers before the first status write: a cancellation that
+    # arrives while the wrapper is still setting up must set ``terminated`` and
+    # leave a terminal status, not kill the process with the default action.
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)
 
+    atomic_write_json(status_path, base)
     base["state"] = "running"
     base["utc"] = iso()
-    atomic_write_json(status_path, base)
-    console = open(run_dir / "console.log", "ab")
+    console = None
     try:
+        atomic_write_json(status_path, base)
+        console = open(run_dir / "console.log", "ab")
+        # Do not block the cancellation signals around Popen: the child would
+        # inherit the blocked mask and ignore the wrapper's terminate().
         child = subprocess.Popen(command, cwd=str(run_dir), stdin=subprocess.DEVNULL, stdout=console, stderr=subprocess.STDOUT)
         base["child_pid"] = child.pid
         atomic_write_json(status_path, {**base, "utc": iso()})
-        if terminated and child.poll() is None:
-            child.terminate()
-        exit_code = child.wait()
     except FileNotFoundError as exc:
+        if console is None:
+            console = open(run_dir / "console.log", "ab")
         console.write(f"wrapper: command not found: {exc}\n".encode())
         exit_code = 127
     finally:
-        console.close()
+        if console is not None:
+            console.close()
+    if child is not None:
+        # A signal may have arrived after the running status write but before
+        # Popen returned; terminate the child that Popen just created.
+        if terminated and child.poll() is None:
+            child.terminate()
+        exit_code = child.wait()
+    elif "exit_code" not in locals():
+        exit_code = 127
     ended = iso()
     record = {
         **base,

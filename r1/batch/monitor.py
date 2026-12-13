@@ -24,7 +24,8 @@ from typing import Any, Callable
 from . import adapter as adapters
 from . import manifest as manifest_mod
 from . import receipts
-from .ledger import Ledger, unit_key
+from .ledger import Ledger, LedgerError, unit_key
+from .util import iso
 
 STATUS_ABSENT_CHECKS = 2
 
@@ -95,7 +96,16 @@ class Monitor:
         result = TickResult()
         try:
             state = self.ledger.state()
-            self.ledger.init_stage(self.manifest.stage_id, self.manifest.stage_digest)
+            try:
+                self.ledger.init_stage(
+                    self.manifest.stage_id,
+                    self.manifest.stage_digest,
+                    self.manifest.body_digest,
+                )
+            except LedgerError as exc:
+                self.ledger.freeze(f"stage binding refused: {exc}", unit=None, by="monitor")
+                result.frozen = self.ledger.frozen().get("reason") if self.ledger.frozen() else str(exc)
+                return result
             orphans = self.scan_orphans()
             if orphans:
                 self.ledger.freeze(f"orphan remote(s) present: {', '.join(orphans)}", unit=None, by="monitor")
@@ -131,8 +141,9 @@ class Monitor:
             elif unit["state"] == "failed" and not self.ledger.frozen():
                 checked += 1
                 self._maybe_retry(key, unit, (unit.get("terminal_evidence") or {}).get("infrastructure_reason"))
-            if self.ledger.frozen():
-                break
+            # A freeze stops new submissions.  It must not stop read-only
+            # reconciliation of jobs that are already running (BATCH_EXECUTION
+            # §4): their charges and terminal states still have to be collected.
         return checked
 
     def _collect_terminal(self, key: str, unit: dict) -> None:
@@ -186,10 +197,13 @@ class Monitor:
     def _collect(self, key: str, unit: dict, status: adapters.RemoteStatus, name: str) -> None:
         if self.charge_probe is not None:
             reported = self.charge_probe(unit, status)
+            source = "charge probe"
         else:
             probe = getattr(self.adapter, "scheduler_charge", None)
             reported = probe(name, self.run_dir(name)) if probe is not None else None
-        if reported is not None:
+            source = "adapter scheduler report"
+        independent = reported is not None
+        if independent:
             verdict = receipts.reconcile_charge(reported, status.charge)
             self.ledger.record_charge(key, reported, verdict.ok, "; ".join(verdict.problems) or None)
             if not verdict.ok:
@@ -198,7 +212,12 @@ class Monitor:
         elif status.charge is not None:
             # No independent scheduler report: accrue the unit estimate but
             # record it as unverified, never as a reconciled charge.
-            self.ledger.record_charge(key, status.charge, None, "no independent scheduler charge report; unit estimate")
+            self.ledger.record_charge(
+                key,
+                status.charge,
+                None,
+                f"no independent {source}; unit estimate is unverified",
+            )
         if status.state != "done":
             self._maybe_retry(key, unit, status.infrastructure_reason or ("infrastructure_node" if status.exit is None else None))
             return
@@ -225,11 +244,19 @@ class Monitor:
             "charge": status.charge,
             "artifacts": status.artifacts or {},
             "pins": status.pins or {},
-            "verified_utc": None,
+            "charge_verified": independent,
+            "verified_utc": iso(),
         }
         self.ledger.record_receipt(key, verdict.ok, list(verdict.problems), receipt)
         if not verdict.ok:
             self.ledger.freeze(f"receipt verification failed for {name}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
+            return
+        if self.manifest.accounting.get("require_independent_charge") and not independent:
+            self.ledger.freeze(
+                f"no independent charge report for {name}; accounting required by the stage manifest",
+                unit=key,
+                by="monitor",
+            )
 
     def _maybe_retry(self, key: str, unit: dict, reason: str | None) -> None:
         failures = sum(1 for a in unit.get("attempts", []) if a.get("result") == "failed")
@@ -363,14 +390,12 @@ class Monitor:
             if unit.get("remote_name"):
                 known.add(unit["remote_name"])
             # A lost acknowledgement happens after the adapter created the run
-            # directory but before ``submitted`` was recorded.  The directory
-            # name is still the stable name this unit's next attempt would use,
-            # so it is not an orphan: reconcile it through the unit instead of
-            # freezing the stage.
+            # directory but before ``submitted`` was recorded.  Names up to the
+            # unit's current attempt belong to this unit; a directory for an
+            # attempt the ledger has not reached is a genuine orphan.
             unit_key_value = unit.get("key")
             if unit_key_value:
-                next_attempt = int(unit.get("attempt", 0)) + 1
-                for attempt in range(1, next_attempt + 2):
+                for attempt in range(1, int(unit.get("attempt", 0)) + 1):
                     known.add(self.remote_name(unit_key_value, attempt))
         found = []
         prefix = f"b{self.manifest.stage_digest[:8]}-"
@@ -379,8 +404,12 @@ class Monitor:
         for child in sorted(self.run_root.iterdir()):
             if not child.is_dir() or not child.name.startswith(prefix):
                 continue
+            if child.name in known:
+                continue
             status = self.adapter.status(child.name, child)
-            if child.name not in known and status.state in ("pending", "running"):
+            # An unaccounted completed or failed job is as much an orphan as a
+            # running one: it may have spent a charge that the ledger never saw.
+            if status.state in ("pending", "running", "done", "failed"):
                 found.append(child.name)
         return found
 
@@ -395,7 +424,7 @@ class Monitor:
                 n += 1
                 if max_ticks is not None and n >= max_ticks:
                     break
-                if all(unit["state"] in ("verified", "stopped") for unit in self.ledger.state()["units"].values()) and len(self.ledger.state()["units"]) >= len(self.manifest.roots):
+                if all(unit["state"] in ("verified", "stopped", "failed") for unit in self.ledger.state()["units"].values()) and len(self.ledger.state()["units"]) >= len(self.manifest.roots):
                     break
                 time.sleep(interval)
         finally:

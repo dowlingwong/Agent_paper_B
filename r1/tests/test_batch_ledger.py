@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
-from r1.batch.ledger import Fenced, Ledger, WriterBusy, unit_key
+from r1.batch.ledger import Fenced, Ledger, LedgerError, WriterBusy, unit_key
 
 
 class Clock:
@@ -106,3 +109,85 @@ def test_freeze_is_durable_and_cleared_with_an_operator_record(tmp_path: Path):
     fresh.release()
     assert Ledger(tmp_path / "ledger").frozen() is None
     assert (tmp_path / "ledger" / "FREEZE.cleared.json").exists()
+
+def test_stage_body_binding_refuses_a_changed_body(tmp_path: Path):
+    ledger = Ledger(tmp_path / "ledger")
+    ledger.acquire("worker", "host")
+    ledger.init_stage("stage-a", "a" * 64, "b" * 64)
+    ledger.init_stage("stage-a", "a" * 64, "b" * 64)  # idempotent
+    with pytest.raises(LedgerError):
+        ledger.init_stage("stage-a", "a" * 64, "c" * 64)
+    with pytest.raises(LedgerError):
+        ledger.init_stage("stage-b", "a" * 64, "b" * 64)
+    ledger.release()
+
+
+def test_charge_buckets_separate_verified_and_unverified(tmp_path: Path):
+    ledger = Ledger(tmp_path / "ledger")
+    ledger.acquire("worker", "host")
+    ledger.begin_attempt("k1", "root-1", ["true"])
+    ledger.record_charge("k1", {"gpu_hours": 0.1, "cpu_hours": 0.0, "money_cny": 0.0}, True)
+    ledger.record_charge("k1", {"gpu_hours": 0.2, "cpu_hours": 0.0, "money_cny": 0.0}, None)
+    ledger.record_charge("k1", {"gpu_hours": 0.3, "cpu_hours": 0.0, "money_cny": 0.0}, False)
+    summary = ledger.summary()
+    assert summary["charges"]["gpu_hours"] == pytest.approx(0.1)
+    assert summary["unverified_charges"]["gpu_hours"] == pytest.approx(0.5)
+    ledger.release()
+
+
+def _acquire_script(tmp_path: Path) -> Path:
+    script = tmp_path / "acquire_child.py"
+    script.write_text(
+        """
+import sys, time
+from r1.batch.ledger import Ledger, WriterBusy
+
+ledger = Ledger(sys.argv[1], stale_after_s=float(sys.argv[2]))
+try:
+    ledger.acquire("child", "host")
+except WriterBusy:
+    print("BUSY")
+    raise SystemExit(3)
+print("OK", flush=True)
+time.sleep(float(sys.argv[3]))
+ledger.release()
+"""
+    )
+    return script
+
+
+def test_writer_guard_blocks_a_second_process(tmp_path: Path):
+    ledger = Ledger(tmp_path / "ledger")
+    ledger.acquire("parent", "host")
+    script = _acquire_script(tmp_path)
+    repo = Path(__file__).resolve().parents[2]
+    env = {**os.environ, "PYTHONPATH": str(repo)}
+    busy = subprocess.run(
+        [sys.executable, str(script), str(tmp_path / "ledger"), "999", "0"],
+        env=env, capture_output=True, text=True, timeout=30,
+    )
+    assert busy.returncode == 3 and "BUSY" in busy.stdout
+    ledger.release()
+    free = subprocess.run(
+        [sys.executable, str(script), str(tmp_path / "ledger"), "999", "0"],
+        env=env, capture_output=True, text=True, timeout=30,
+    )
+    assert free.returncode == 0 and "OK" in free.stdout
+
+
+def test_acquisition_race_admits_exactly_one_writer(tmp_path: Path):
+    script = _acquire_script(tmp_path)
+    repo = Path(__file__).resolve().parents[2]
+    env = {**os.environ, "PYTHONPATH": str(repo)}
+    procs = [
+        subprocess.Popen(
+            [sys.executable, str(script), str(tmp_path / "ledger"), "120", "0.5"],
+            env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        for _ in range(4)
+    ]
+    outs = [p.communicate(timeout=30) for p in procs]
+    results = [(p.returncode, out) for p, (out, _err) in zip(procs, outs)]
+    assert sum(1 for code, out in results if code == 0 and "OK" in out) == 1, results
+    assert all(code == 3 or code == 0 for code, _ in results), results
+

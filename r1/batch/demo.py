@@ -53,6 +53,11 @@ def build_manifest(root: Path, units: int, concurrency: int, sleep_s: float) -> 
         "caps": {"max_units": units, "gpu_hours": 0.0, "cpu_hours": 1.0, "money_cny": 0.0},
         "retry": {"allowlist": [], "max_per_unit": 1, "streak_limit": 2},
         "stop": {"max_consecutive_failures": 2},
+        # Engineering only: the local subprocess backend has no independent
+        # scheduler charge report, so the demo records unit estimates as
+        # unverified.  A production manifest leaves this at the safe default
+        # (true) and freezes when the report is missing.
+        "accounting": {"require_independent_charge": False},
     }
 
 

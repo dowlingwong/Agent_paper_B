@@ -15,13 +15,15 @@ missing or behind.  A process may only append while it holds ``writer.lock``.
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import socket
 import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from .util import (
     append_jsonl,
@@ -117,48 +119,78 @@ class Ledger:
     def _now(self):
         return self.clock()
 
+    @contextmanager
+    def _guard(self) -> Iterator[None]:
+        """Serialise takeover, heartbeat and append on one advisory lock.
+
+        ``writer.lock`` carries the fencing token, but the check-then-act around
+        that token is not atomic by itself.  Every critical section takes this
+        exclusive ``flock`` (released automatically when the process dies), so
+        two processes cannot both move a stale lock aside, and an append cannot
+        pass its fence check just before a takeover.  The guard is held only for
+        the short critical section, never while a unit runs.
+        """
+        fd = os.open(self.root / "writer.guard", os.O_CREAT | os.O_RDWR, 0o644)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            finally:
+                os.close(fd)
+
     def acquire(self, owner: str, host: str | None = None) -> WriterToken:
         host = host or self.hostname
         if self._token is not None:
             self._assert_writer()
             self.heartbeat()
             return self._token
-        cur = read_json(self.lock_path, None)
-        if cur is not None:
-            age = (self._now() - parse_iso(cur["heartbeat_utc"])).total_seconds()
-            if age <= self.stale_after_s:
-                raise WriterBusy(
-                    f"ledger writer held by {cur.get('owner')}@{cur.get('host')} "
-                    f"(epoch {cur.get('epoch')}, heartbeat age {age:.1f}s)"
-                )
-            stale = self.root / f"writer.stale.{cur.get('token', 'unknown')}"
-            os.replace(self.lock_path, stale)
-        epoch = int(cur.get("epoch", 1)) + 1 if cur else 1
-        token = WriterToken(owner=owner, host=host, token=uuid.uuid4().hex, epoch=epoch)
-        payload = {
-            "schema": "r1.batch.writer/v1",
-            "owner": token.owner,
-            "host": token.host,
-            "token": token.token,
-            "epoch": token.epoch,
-            "heartbeat_utc": iso(self._now()),
-        }
-        try:
-            fd = os.open(self.lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
-        except FileExistsError as exc:
-            raise WriterBusy("writer lock raced; another process acquired it") from exc
-        try:
-            with os.fdopen(fd, "w") as fh:
-                json.dump(payload, fh, sort_keys=True)
-                fh.write("\n")
-                fh.flush()
-                os.fsync(fh.fileno())
-        except BaseException:
-            self.lock_path.unlink(missing_ok=True)
-            raise
+        with self._guard():
+            cur = read_json(self.lock_path, None)
+            if cur is not None:
+                age = (self._now() - parse_iso(cur["heartbeat_utc"])).total_seconds()
+                if age <= self.stale_after_s:
+                    raise WriterBusy(
+                        f"ledger writer held by {cur.get('owner')}@{cur.get('host')} "
+                        f"(epoch {cur.get('epoch')}, heartbeat age {age:.1f}s)"
+                    )
+                stale = self.root / f"writer.stale.{cur.get('token', 'unknown')}"
+                os.replace(self.lock_path, stale)
+            epoch = int(cur.get("epoch", 1)) + 1 if cur else 1
+            token = WriterToken(owner=owner, host=host, token=uuid.uuid4().hex, epoch=epoch)
+            payload = {
+                "schema": "r1.batch.writer/v1",
+                "owner": token.owner,
+                "host": token.host,
+                "token": token.token,
+                "epoch": token.epoch,
+                "heartbeat_utc": iso(self._now()),
+            }
+            try:
+                fd = os.open(self.lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+            except FileExistsError as exc:
+                raise WriterBusy("writer lock raced; another process acquired it") from exc
+            try:
+                with os.fdopen(fd, "w") as fh:
+                    json.dump(payload, fh, sort_keys=True)
+                    fh.write("\n")
+                    fh.flush()
+                    os.fsync(fh.fileno())
+            except BaseException:
+                self.lock_path.unlink(missing_ok=True)
+                raise
         self._token = token
         self._state = self._load_state()
         self.append("writer_acquired", owner=owner, host=host, epoch=token.epoch)
+        if cur is not None:
+            self.append(
+                "writer_takeover",
+                previous_token=cur.get("token"),
+                previous_owner=cur.get("owner"),
+                previous_host=cur.get("host"),
+                epoch=token.epoch,
+            )
         return token
 
     def _assert_writer(self) -> None:
@@ -169,29 +201,31 @@ class Ledger:
             raise Fenced("ledger writer fence moved to another process")
 
     def heartbeat(self, *, note: str | None = None) -> None:
-        self._assert_writer()
-        cur = read_json(self.lock_path, None) or {}
-        cur["heartbeat_utc"] = iso(self._now())
-        if note:
-            cur["note"] = note
-        atomic_write_json(self.lock_path, cur)
-        atomic_write_json(
-            self.root / "heartbeat.json",
-            {
-                "schema": "r1.batch.heartbeat/v1",
-                "owner": self._token.owner if self._token else None,
-                "token": self._token.token if self._token else None,
-                "utc": iso(self._now()),
-                "note": note,
-            },
-        )
+        with self._guard():
+            self._assert_writer()
+            cur = read_json(self.lock_path, None) or {}
+            cur["heartbeat_utc"] = iso(self._now())
+            if note:
+                cur["note"] = note
+            atomic_write_json(self.lock_path, cur)
+            atomic_write_json(
+                self.root / "heartbeat.json",
+                {
+                    "schema": "r1.batch.heartbeat/v1",
+                    "owner": self._token.owner if self._token else None,
+                    "token": self._token.token if self._token else None,
+                    "utc": iso(self._now()),
+                    "note": note,
+                },
+            )
 
     def release(self) -> None:
         if self._token is None:
             return
-        cur = read_json(self.lock_path, None)
-        if cur is not None and cur.get("token") == self._token.token:
-            self.lock_path.unlink(missing_ok=True)
+        with self._guard():
+            cur = read_json(self.lock_path, None)
+            if cur is not None and cur.get("token") == self._token.token:
+                self.lock_path.unlink(missing_ok=True)
         self._token = None
 
     # ----------------------------------------------------------------- state
@@ -201,10 +235,12 @@ class Ledger:
             "seq": 0,
             "stage_id": None,
             "stage_digest": None,
+            "stage_body_digest": None,
             "frozen": None,
             "units": {},
             "counters": {"submitted": 0, "verified": 0, "failed": 0, "retried": 0, "orphans": 0},
             "charges": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
+            "unverified_charges": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
             "infra_roots": [],
             "last_event": None,
         }
@@ -235,14 +271,15 @@ class Ledger:
         return self._state
 
     def append(self, kind: str, **fields: Any) -> dict:
-        self._assert_writer()
-        state = self.state()
-        seq = int(state["seq"]) + 1
-        event = {"seq": seq, "utc": iso(self._now()), "kind": kind, "writer": self._token.token if self._token else None, **fields}
-        append_jsonl(self.events_path, event)
-        self._apply(state, event)
-        atomic_write_json(self.state_path, state)
-        return event
+        with self._guard():
+            self._assert_writer()
+            state = self.state()
+            seq = int(state["seq"]) + 1
+            event = {"seq": seq, "utc": iso(self._now()), "kind": kind, "writer": self._token.token if self._token else None, **fields}
+            append_jsonl(self.events_path, event)
+            self._apply(state, event)
+            atomic_write_json(self.state_path, state)
+            return event
 
     @staticmethod
     def _apply(state: dict, event: dict) -> None:
@@ -252,6 +289,7 @@ class Ledger:
         if kind == "stage_init":
             state["stage_id"] = event.get("stage_id")
             state["stage_digest"] = event.get("stage_digest")
+            state["stage_body_digest"] = event.get("stage_body_digest")
         elif kind == "reserve":
             key = event["unit"]
             unit = state["units"].setdefault(
@@ -330,11 +368,13 @@ class Ledger:
             unit = state["units"][event["unit"]]
             unit["charge"] = event.get("charge")
             unit["charge_ok"] = event.get("ok")
-            if event.get("ok") is not False:
-                charge = event.get("charge") or {}
-                state["charges"]["gpu_hours"] += float(charge.get("gpu_hours", 0.0))
-                state["charges"]["cpu_hours"] += float(charge.get("cpu_hours", 0.0))
-                state["charges"]["money_cny"] += float(charge.get("money_cny", 0.0))
+            unit["charge_detail"] = event.get("detail")
+            charge = event.get("charge") or {}
+            bucket = "charges" if event.get("ok") is True else "unverified_charges"
+            state.setdefault(bucket, {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0})
+            state[bucket]["gpu_hours"] += float(charge.get("gpu_hours", 0.0))
+            state[bucket]["cpu_hours"] += float(charge.get("cpu_hours", 0.0))
+            state[bucket]["money_cny"] += float(charge.get("money_cny", 0.0))
         elif kind == "retry":
             unit = state["units"][event["unit"]]
             unit["state"] = "retry_pending"
@@ -355,6 +395,8 @@ class Ledger:
             unit = state["units"].get(event["unit"])
             if unit is not None:
                 unit.setdefault("duplicates", []).append(event["utc"])
+        elif kind == "stage_body_bind":
+            state["stage_body_digest"] = event.get("stage_body_digest")
         elif kind in {"blocked_disk", "blocked_cap", "stage_init", "writer_acquired", "writer_takeover"}:
             pass
         else:
@@ -486,17 +528,32 @@ class Ledger:
     def frozen(self) -> dict | None:
         return read_json(self.freeze_path, None) or self.state().get("frozen")
 
-    def init_stage(self, stage_id: str, stage_digest: str) -> None:
+    def init_stage(self, stage_id: str, stage_digest: str, stage_body_digest: str | None = None) -> None:
         state = self.state()
         current_digest = state.get("stage_digest")
         if current_digest is None:
-            self.append("stage_init", stage_id=stage_id, stage_digest=stage_digest)
+            self.append(
+                "stage_init",
+                stage_id=stage_id,
+                stage_digest=stage_digest,
+                stage_body_digest=stage_body_digest,
+            )
             return
         current_id = state.get("stage_id")
+        current_body = state.get("stage_body_digest")
         if current_digest != stage_digest or current_id != stage_id:
             raise LedgerError(
                 f"ledger is bound to stage {current_id} ({current_digest}), not {stage_id} ({stage_digest})"
             )
+        if stage_body_digest is not None and current_body is not None and current_body != stage_body_digest:
+            raise LedgerError(
+                f"ledger is bound to stage body {current_body}, not {stage_body_digest}; "
+                "a changed roster or host is a different stage"
+            )
+        if current_body is None and stage_body_digest is not None:
+            # A ledger written before the body binding existed is upgraded in
+            # place, never silently rebound to another roster.
+            self.append("stage_body_bind", stage_body_digest=stage_body_digest)
 
     def summary(self) -> dict:
         state = self.state()
@@ -506,9 +563,12 @@ class Ledger:
         return {
             "stage_id": state.get("stage_id"),
             "stage_digest": state.get("stage_digest"),
+            "stage_body_digest": state.get("stage_body_digest"),
             "frozen": self.frozen(),
             "units": counts,
             "counters": dict(state["counters"]),
             "charges": dict(state["charges"]),
+            "unverified_charges": dict(state.get("unverified_charges", {})),
+            "infra_roots": list(state.get("infra_roots", [])),
             "seq": state.get("seq"),
         }
