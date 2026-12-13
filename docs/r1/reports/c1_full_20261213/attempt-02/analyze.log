@@ -1,0 +1,14 @@
+[2026-12-13T13:42:43Z] START remote-name=c1-full-analyze-20261213c-cont task=compute/20261213-09-phaseB-attempt2 (continuation after driver error; previous log preserved)
+[2026-12-13T13:42:44Z] PASS preflight: HEAD=3e150177b71dda084e9ab6b7d1d80fff1bb07a1a code_pin=63824c96380b4771e7bde3bff45a56aa063539bb main=db57e6ef38d71f53bdc4d830a48f5b567f057308 plan=d1642f07b295b6e2b6307748ade9ed85d99a8fe0dec33912c388d6627438b55e bind=dc8d4bd925dd1975e458d673d180656fb08cf4c46c50079557086d3d45c50efd
+[2026-12-13T13:42:44Z] PREFLIGHT namespace + values-free dry run (no partition)
+DRY_RUN_NAMESPACE_PASS
+[2026-12-13T13:42:55Z] PASS namespace dry run; mounting again for the single analyze
+TMPD=/work/dwong/c1_full_20261213/phase-b/tmp2.G6RriF
+fatal: not a git repository (or any parent up to mount point /work)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+{"mode": "full", "output": "/work/dwong/c1_full_20261213/attempt-02/c1_rates.json", "schema": "r1_c3_c1_rates/v1", "sha256": "736b67fc338f32ae9838df37263085df7e08a1b3f550fbcfd09c9f0f10619dcd"}
+[2026-12-13T13:45:54Z] analyze rc=0
+[2026-12-13T13:45:54Z] SHA256SUMS verify:
+c1_rates.json: OK
+[2026-12-13T13:45:54Z] c1_rates.json sha256: 736b67fc338f32ae9838df37263085df7e08a1b3f550fbcfd09c9f0f10619dcd
+[2026-12-13T13:45:54Z] PHASE_B_DONE
