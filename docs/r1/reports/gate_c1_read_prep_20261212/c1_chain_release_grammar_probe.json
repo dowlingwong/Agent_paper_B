@@ -1,0 +1,12 @@
+{
+  "T0": {
+    "current_pattern_matches": true,
+    "row_id": "R1-S2-LABELS-TEST-RELEASE",
+    "signed_chain_release_pattern_matches": false
+  },
+  "T1": {
+    "current_pattern_matches": true,
+    "row_id": "R1-T1-LABELS-TEST-RELEASE",
+    "signed_chain_release_pattern_matches": false
+  }
+}

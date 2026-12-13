@@ -1,8 +1,10 @@
 """Capture preregistration §4 step 6 and export the A§4.2 point utilities for D.3 §7.5(e).
 
-After the test release, the step-5 operator passes receipted builder sources, the hash-checked
-frozen A3/A5 predictions, and the PRE-DELTA noise pins to ``stage_inputs``. Publish its receipt
-and the three named inputs. From that published state use ``capture RUN`` once for each of
+After the test release, the step-5 operator passes receipted builder sources, explicit test-receipt
+pins, the hash-checked frozen A3/A5 predictions and their file hashes, and the PRE-DELTA noise pins to
+``stage_inputs``. The v2 build receipt records T0 P3 v1 / T1 P3 v2, all three receipts and both
+prediction hashes. Publish it and the three named inputs. From that published state use
+``capture RUN`` once for each of
 ``primary``, ``dup_secondary`` and ``wdbc_sensitivity``. Archive each capture and its manifest
 on main before calling ``utility``. A recorded statistical STOP is a valid step-6 capture.
 """
@@ -35,8 +37,21 @@ REPORT_NAME = "gate_report.json"
 STOP_NAME = "statistical_stop.txt"
 MANIFEST_NAME = "SHA256SUMS"
 BUILD_RECEIPT = "build.json"
-BUILD_SCHEMA = "r1_d8_step5_gate_inputs/v1"
-BUILD_PINS = ("arms_frozen_sha256", "prereg_sha256", "gate_sha256", "builder_sha256", "split_sha256")
+BUILD_SCHEMA = "r1_d8_step5_gate_inputs/v2"
+BUILD_PINS = ("arms_frozen_sha256", "prereg_sha256", "gate_sha256", "builder_sha256")
+SPLIT_PINS = {"T0": p3_split.P3_SPLIT_SHA256, "T1": p3_split.P3_SPLIT_V2_SHA256}
+RECEIPT_PINS = {
+    "sweep1": {"path": "docs/r1/reports/release_20261212/RECEIPT_sweep1_test.json",
+               "sha256": "5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248"},
+    "sweep2": {"path": "docs/r1/reports/release_20261212/RECEIPT_sweep2_test.json",
+               "sha256": "ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be"},
+    "g5": {"path": "docs/r1/reports/release_20261212/RECEIPT_g5_test.json",
+           "sha256": "18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465"},
+}
+PREDICTION_PINS = {
+    "A3": "ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b",
+    "A5": "662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701",
+}
 REPORT_FIELDS = {
     "schema", "gate_version", "verdict", "first_ranked_arm", "arms", "nodes", "excluded_from_iqm",
     "ineligible_nodes", "below_test_floor", "off_design_size", "off_split", "t1_suites_without_labelled_node",
@@ -71,13 +86,64 @@ def _path(relative: Path) -> Path:
     return path
 
 
+def _fetch_origin() -> None:
+    release._git("fetch", "origin")
+
+
+def _verify_receipts(receipt_pins: dict) -> dict:
+    """Bind every staged test receipt to the signed plan pin and its committed record copy."""
+    if not isinstance(receipt_pins, dict) or set(receipt_pins) != set(RECEIPT_PINS):
+        raise ValueError("receipt pins must name exactly sweep1, sweep2 and g5")
+    verified = {}
+    for source, expected in RECEIPT_PINS.items():
+        supplied = receipt_pins[source]
+        if (not isinstance(supplied, dict) or set(supplied) != {"path", "sha256"}
+                or supplied["sha256"] != expected["sha256"]):
+            raise ValueError(f"{source}: test receipt pin differs from the execution plan")
+        raw = Path(supplied["path"]).read_bytes()
+        if _sha(raw) != expected["sha256"]:
+            raise ValueError(f"{source}: test RECEIPT.json differs from the plan pin")
+        receipt = _json(raw)
+        if receipt.get("source") != source or receipt.get("stage") != "test":
+            raise ValueError(f"{source}: test receipt source/stage mismatch")
+        committed = release._committed(expected["path"])
+        if committed != raw or _sha(committed) != expected["sha256"]:
+            raise ValueError(f"{source}: committed test receipt differs from the staged receipt")
+        verified[source] = {"path": expected["path"], "sha256": expected["sha256"]}
+    return verified
+
+
+def _prediction_hashes(predictions: dict, prediction_pins: dict) -> dict:
+    if not isinstance(predictions, dict) or set(predictions) != set(PREDICTION_PINS):
+        raise ValueError("predictions must name exactly A3 and A5")
+    if not isinstance(prediction_pins, dict) or set(prediction_pins) != set(PREDICTION_PINS):
+        raise ValueError("prediction pins must name exactly A3 and A5")
+    for arm, expected in PREDICTION_PINS.items():
+        if prediction_pins[arm] != expected:
+            raise ValueError(f"{arm}: prediction file differs from the frozen pin")
+    return {arm: prediction_pins[arm] for arm in PREDICTION_PINS}
+
+
+def _validate_release_rows(t0: dict, t1: dict) -> None:
+    """Validate the cross-tier pins and the intentional T0-v1 / T1-v2 split pairing."""
+    for key in ("arms_frozen_path", *BUILD_PINS):
+        if t0[key] != t1[key]:
+            raise ValueError(f"test release rows differ on {key}")
+    if t0["split_sha256"] != SPLIT_PINS["T0"] or t1["split_sha256"] != SPLIT_PINS["T1"]:
+        raise ValueError("test release rows must bind T0 P3 v1 and T1 P3 v2")
+    v1 = p3_split.assignment(p3_split.load_pinned(p3_split.SPLIT_FILES[1]))
+    v2 = p3_split.assignment(p3_split.load_pinned(p3_split.SPLIT_FILES[2]))
+    v1_t0 = {name: row for name, row in v1.items() if row["node"] in gate.T0_NODES}
+    v2_t0 = {name: row for name, row in v2.items() if row["node"] in gate.T0_NODES}
+    if v2_t0 != v1_t0:
+        raise ValueError("P3 v2 T0 assignment differs from P3 v1")
+
+
 def _release_record() -> tuple[dict, dict]:
     """Check both published test release rows and their common committed arms-frozen record."""
     rows = [release.release_row(tier, "test") for tier in gate.TIERS]
     t0, t1 = rows
-    for key in ("arms_frozen_path", *BUILD_PINS):
-        if t0[key] != t1[key]:
-            raise ValueError(f"test release rows differ on {key}")
+    _validate_release_rows(t0, t1)
     published_plan = release._git("show", "refs/remotes/origin/main:docs/r1/PLAN.md").decode("utf-8")
     published_rows = release.author_rows(published_plan)
     for row in rows:
@@ -94,8 +160,8 @@ def _release_record() -> tuple[dict, dict]:
     arms_freeze._pin(record["noise_source"], "noise_source", arms_freeze.NOISE_PATH, arms_freeze.NOISE_SHA256)
     arms_freeze._pin(record["gate"], "gate", release.GATE_PATH, t0["gate_sha256"])
     arms_freeze._pin(record["gate_input_builder"], "gate_input_builder", release.BUILDER_PATH, t0["builder_sha256"])
-    if record["split_file"] != p3_split.pin_of_sha(t0["split_sha256"]):
-        raise ValueError("arms-frozen split differs from the test release")
+    if record["split_file"] != p3_split.SPLIT_FILES[2]:
+        raise ValueError("arms-frozen split must be P3 v2")
     analysis_guard.require_d8_confirmation()
     gate._require_pins()
     return record, t0
@@ -114,22 +180,26 @@ def _validated_input(data: bytes, run: str, record: dict) -> dict:
     return nodes
 
 
-def stage_inputs(sources, predictions: dict, noise: dict) -> None:
+def stage_inputs(sources, predictions: dict, noise: dict, *, receipt_pins: dict,
+                 prediction_pins: dict) -> None:
     """Run the pinned step-5 builder on the operator's receipted and frozen inputs, binding its named exports.
 
-    The caller assembles the sources with release.builder_source, verifies the frozen prediction and PRE-DELTA
-    pins, and commits this staging directory before invoking step 6.
+    The caller assembles the sources with release.builder_source and supplies the raw RECEIPT.json paths plus
+    the frozen prediction-file hashes. Every receipt and prediction is checked before the builder runs; the
+    staging directory is then committed before step 6.
     """
     directory = _path(STAGING_ROOT)
     if directory.exists():
         raise FileExistsError(f"{STAGING_ROOT} already exists; retain the existing builder export")
     record, row = _release_record()
+    receipts = _verify_receipts(receipt_pins)
+    prediction_hashes = _prediction_hashes(predictions, prediction_pins)
     layout = record["t1"]
     g5 = next((source for source in sources if source.name == "g5"), None)
     t1 = None
     if layout["suites"]:
-        if g5 is None or g5.split_sha256 != row["split_sha256"]:
-            raise ValueError("G.5 builder source does not bind the frozen split")
+        if g5 is None or g5.split_sha256 != SPLIT_PINS["T1"]:
+            raise ValueError("G.5 builder source does not bind P3 v2")
         t1 = gate_input_builder.Tier1(layout["suites"], tuple(layout["modes"]), layout["d3_k6"],
                                      tail_laws=g5.tail_laws)
     split = _path(Path(record["split_file"]["path"]))
@@ -138,7 +208,10 @@ def stage_inputs(sources, predictions: dict, noise: dict) -> None:
     inputs = {run: _encode(runs[run][0]) for run in RUNS}
     for run, data in inputs.items():
         _validated_input(data, run, record)
-    receipt = {"schema": BUILD_SCHEMA, "pins": {key: row[key] for key in BUILD_PINS},
+    receipt = {"schema": BUILD_SCHEMA,
+               "pins": {**{key: row[key] for key in BUILD_PINS}, "split_sha256": SPLIT_PINS},
+               "receipts": receipts,
+               "predictions": prediction_hashes,
                "inputs": {run: _sha(data) for run, data in inputs.items()},
                "reports": {run: runs[run][1] for run in RUNS}}
     directory.mkdir(parents=True, exist_ok=False)
@@ -161,8 +234,11 @@ def _read_published(relative: Path) -> bytes:
 def _build_receipt(row: dict) -> tuple[dict, str]:
     data = _read_published(STAGING_ROOT / BUILD_RECEIPT)
     receipt = _json(data)
-    if (not isinstance(receipt, dict) or set(receipt) != {"schema", "pins", "inputs", "reports"}
-            or receipt["schema"] != BUILD_SCHEMA or receipt["pins"] != {key: row[key] for key in BUILD_PINS}
+    expected_pins = {**{key: row[key] for key in BUILD_PINS}, "split_sha256": SPLIT_PINS}
+    if (not isinstance(receipt, dict)
+            or set(receipt) != {"schema", "pins", "receipts", "predictions", "inputs", "reports"}
+            or receipt["schema"] != BUILD_SCHEMA or receipt["pins"] != expected_pins
+            or receipt["receipts"] != RECEIPT_PINS or receipt["predictions"] != PREDICTION_PINS
             or not isinstance(receipt["inputs"], dict) or set(receipt["inputs"]) != set(RUNS)
             or not isinstance(receipt["reports"], dict) or set(receipt["reports"]) != set(RUNS)
             or not all(isinstance(report, dict) for report in receipt["reports"].values())
@@ -226,6 +302,7 @@ def capture(run: str) -> None:
     """Run the unchanged gate CLI once in a fresh, fixed capture directory."""
     if run not in RUNS:
         raise ValueError("unknown step-6 gate run")
+    _fetch_origin()
     relative = CAPTURE_ROOT / run
     directory = _path(relative)
     if directory.exists():

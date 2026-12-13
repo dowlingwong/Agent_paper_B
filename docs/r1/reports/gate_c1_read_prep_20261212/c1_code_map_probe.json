@@ -1,0 +1,22 @@
+{
+  "all_dependency_bindings_match": false,
+  "chain_receipt_sha256": "c96994c633c6fec6b4f4cfe101bf3b294215614b46cc5006ed19765b41789e02",
+  "current_c1_rates_sha256": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3",
+  "differing_dependencies": {
+    "audit": {
+      "current": "efab80b206ad34329d6160f07d2a51df7beb880686e2794cbee2a3d53209e286",
+      "signed_chain": "31feb07a8fdc737ddf1bda354647744450c5c6844594749f510352fca9ee73ac"
+    },
+    "dataset": {
+      "current": "60e8ac92ddde960bf4ceaf84fae8eaa664e44873c46a2aa604de6fba138dd3e3",
+      "signed_chain": "30a195e2951ee6b842d54268eec097df625ce00df916e5a3cac162856a0eaff1"
+    },
+    "release": {
+      "current": "df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc",
+      "signed_chain": "5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993"
+    }
+  },
+  "evaluation_values_read": false,
+  "label_values_read": false,
+  "signed_c1_rates_sha256": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3"
+}

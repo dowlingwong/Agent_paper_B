@@ -1,5 +1,7 @@
 import json
 from pathlib import Path
+import re
+import subprocess
 
 import pytest
 
@@ -24,18 +26,81 @@ def gate_input(run="primary", *, stop=False):
     return {"schema": gate.INPUT_SCHEMA, "split": gate.SPLIT, "t0_nodes": list(names), "nodes": nodes}
 
 
+def synthetic_release_plan(*, t0_split=None, t1_split=None):
+    """Fabricated PLAN rows parsed by the production release-row grammar."""
+    common = {
+        "prereg": "1" * 64,
+        "commit": "3" * 40,
+        "arms_path": "docs/r1/arms_frozen/ARMS.md",
+        "arms": "4" * 64,
+    }
+    t0 = release.row_text("T0", "test", split=t0_split or p3_split.P3_SPLIT_SHA256, **common)
+    t1 = release.row_text("T1", "test", split=t1_split or p3_split.P3_SPLIT_V2_SHA256, **common)
+    plan = (
+        "## 10. Open decisions\n\n"
+        "### 12 December 2026 (c) — First test release: T0 and T1 (author)\n\n"
+        "| ID | Decision |\n|---|---|\n"
+        f"| {release.ROWS[('T0', 'test')]} | {t0} |\n"
+        f"| {release.ROWS[('T1', 'test')]} | {t1} |\n"
+    )
+    return plan, release.author_rows(plan)
+
+
+def parsed_release_rows():
+    _, rows = synthetic_release_plan()
+    out = {}
+    for tier in ("T0", "T1"):
+        row_id = release.ROWS[(tier, "test")]
+        text = next(text for key, text in rows if key == row_id)
+        match = re.fullmatch(release.row_pattern(tier, "test"), text)
+        assert match is not None
+        out[tier] = {
+            "row_id": row_id,
+            "decision_sha256": output._sha(text.encode("utf-8")),
+            "arms_frozen_path": match.group("arms_path"),
+            "arms_frozen_sha256": match.group("arms"),
+            "prereg_sha256": match.group("prereg"),
+            "builder_sha256": "b" * 64,
+            "gate_sha256": "c" * 64,
+            "split_sha256": match.group("split"),
+        }
+    return out
+
+
+def minimal_parser_repo(tmp_path: Path, plan: str) -> Path:
+    (tmp_path / "docs/r1").mkdir(parents=True)
+    (tmp_path / "docs/r1/PLAN.md").write_text(plan, encoding="utf-8")
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "docs/r1/PLAN.md"], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "-c", "user.name=synthetic", "-c",
+         "user.email=synthetic@example.invalid", "commit", "-q", "-m", "synthetic PLAN"],
+        check=True,
+    )
+    return tmp_path
+
+
 @pytest.fixture
 def checkout(monkeypatch, tmp_path):
     monkeypatch.setattr(output, "REPO", tmp_path)
-    record = {"t0_nodes": list(NODES), "t1": {"suites": {}}, "split_file": p3_split.SPLIT_FILES[1]}
+    record = {"t0_nodes": list(NODES), "t1": {"suites": {}}, "split_file": p3_split.SPLIT_FILES[2]}
     row = dict.fromkeys(output.BUILD_PINS, "d" * 64)
     row.update(gate_sha256=gate.gate_file_sha256(), split_sha256=p3_split.P3_SPLIT_SHA256)
     monkeypatch.setattr(output, "_release_record", lambda: (record, row))
     monkeypatch.setattr(output.analysis_guard, "require_d8_confirmation", lambda: None)
+    receipt_pins = {}
+    for source in ("sweep1", "sweep2", "g5"):
+        relative = f"receipts/{source}.json"
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"source": source, "stage": "test"}) + "\n", encoding="utf-8")
+        receipt_pins[source] = {"path": relative, "sha256": output._sha(path.read_bytes())}
+    monkeypatch.setattr(output, "RECEIPT_PINS", receipt_pins)
+    monkeypatch.setattr(output, "PREDICTION_PINS", {"A3": "a" * 64, "A5": "b" * 64})
     # The fixtures provide bytes standing in for the step-6 commit in utility tests.
     monkeypatch.setattr(release, "_committed", lambda relative: (tmp_path / relative).read_bytes())
     def published(command, ref, *args):
-        if command == "ls-tree":
+        if command in ("ls-tree", "fetch"):
             return b""
         return (tmp_path / ref.split(":", 1)[1]).read_bytes()
 
@@ -44,14 +109,21 @@ def checkout(monkeypatch, tmp_path):
     return tmp_path
 
 
+def supplied_pins(root: Path):
+    receipts = {source: {"path": str(root / pin["path"]), "sha256": pin["sha256"]}
+                for source, pin in output.RECEIPT_PINS.items()}
+    return receipts, dict(output.PREDICTION_PINS)
+
+
 def stage(root: Path, monkeypatch, *, primary_stop=False):
     def build(sources, predictions, noise, *, primary_t0, t1, split_path):
         assert primary_t0 == list(NODES)
-        assert split_path == root / p3_split.V1_REL
+        assert split_path == root / p3_split.V2_REL
         return {run: (gate_input(run, stop=primary_stop and run == "primary"), {}) for run in output.RUNS}
 
     monkeypatch.setattr(output.gate_input_builder, "runs", build)
-    output.stage_inputs([], {}, {})
+    receipts, predictions = supplied_pins(root)
+    output.stage_inputs([], {"A3": {}, "A5": {}}, {}, receipt_pins=receipts, prediction_pins=predictions)
     return root / output.STAGING_ROOT
 
 
@@ -63,6 +135,183 @@ def capture_all(root, monkeypatch, *, primary_stop=False):
                 output.capture(run)
         else:
             output.capture(run)
+
+
+def test_release_record_accepts_real_t0_v1_t1_v2_rows():
+    record, row = output._release_record()
+    assert row["split_sha256"] == p3_split.P3_SPLIT_SHA256
+    assert record["split_file"] == p3_split.SPLIT_FILES[2]
+
+
+def test_release_parser_and_wrapper_accept_mixed_t0_v1_t1_v2_rows():
+    rows = parsed_release_rows()
+    output._validate_release_rows(rows["T0"], rows["T1"])
+
+
+@pytest.mark.parametrize("tier,split", [
+    ("T0", p3_split.P3_SPLIT_V2_SHA256),
+    ("T1", p3_split.P3_SPLIT_SHA256),
+    ("T0", "0" * 64),
+    ("T1", "0" * 64),
+])
+def test_release_wrapper_refuses_wrong_tier_or_split_hash(tier, split):
+    rows = parsed_release_rows()
+    rows[tier]["split_sha256"] = split
+    with pytest.raises(ValueError, match="must bind T0 P3 v1 and T1 P3 v2"):
+        output._validate_release_rows(rows["T0"], rows["T1"])
+
+
+@pytest.mark.parametrize("case,match", [
+    ("missing", "absent"),
+    ("duplicate", "not unique"),
+    ("wrong_tier", "exact release text"),
+])
+def test_real_release_parser_refuses_missing_duplicate_and_wrong_tier(tmp_path, case, match):
+    plan, _ = synthetic_release_plan()
+    row = next(text for key, text in release.author_rows(plan) if key == release.ROWS[("T0", "test")])
+    if case == "missing":
+        plan = plan.replace(f"| {release.ROWS[('T0', 'test')]} | {row} |\n", "")
+    elif case == "duplicate":
+        plan = plan.replace(f"| {release.ROWS[('T0', 'test')]} | {row} |\n",
+                            f"| {release.ROWS[('T0', 'test')]} | {row} |\n" * 2)
+    else:
+        wrong = next(text for key, text in release.author_rows(plan) if key == release.ROWS[("T1", "test")])
+        plan = plan.replace(f"| {release.ROWS[('T0', 'test')]} | {row} |",
+                            f"| {release.ROWS[('T0', 'test')]} | {wrong} |")
+    root = minimal_parser_repo(tmp_path, plan)
+    with pytest.raises(release.ReleaseStop, match=match):
+        release.release_row("T0", "test", root=root)
+
+
+def test_release_record_refuses_stale_published_row(monkeypatch):
+    original = release._git
+
+    def stale_published(*args, **kwargs):
+        data = original(*args, **kwargs)
+        if args == ("show", "refs/remotes/origin/main:docs/r1/PLAN.md"):
+            return data.replace(b"the test label blocks", b"the test label blocks ", 1)
+        return data
+
+    monkeypatch.setattr(release, "_git", stale_published)
+    with pytest.raises(ValueError, match="must match the unique author row"):
+        output._release_record()
+
+
+def test_plan_preflights_full_receipts_before_builder_source():
+    plan = (Path(__file__).resolve().parents[2] /
+            "docs/r1/proposals/C3_GATE_C1_READ_EXECUTION_PLAN_20261212.md").read_text(encoding="utf-8")
+    assert plan.index("d3_gate_output._verify_receipts(receipt_pins)") < plan.index("sources = [")
+    assert "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c" in plan
+    assert "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604" in plan
+
+
+def test_stage_refuses_wrong_receipt_bytes_before_builder(checkout, monkeypatch):
+    def forbid(*args, **kwargs):
+        pytest.fail("builder must not run before receipt verification")
+
+    monkeypatch.setattr(output.gate_input_builder, "runs", forbid)
+    receipts, predictions = supplied_pins(checkout)
+    wrong = checkout / "wrong-receipt.json"
+    wrong.write_text("{}\n", encoding="utf-8")
+    receipts["sweep1"]["path"] = str(wrong)
+    with pytest.raises(ValueError, match="test RECEIPT.json differs from the plan pin"):
+        output.stage_inputs([], {"A3": {}, "A5": {}}, {}, receipt_pins=receipts, prediction_pins=predictions)
+    assert not (checkout / output.STAGING_ROOT).exists()
+
+
+def test_stage_refuses_committed_receipt_copy_mismatch_before_builder(checkout, monkeypatch):
+    def forbid(*args, **kwargs):
+        pytest.fail("builder must not run before the committed receipt comparison")
+
+    monkeypatch.setattr(output.gate_input_builder, "runs", forbid)
+    receipts, predictions = supplied_pins(checkout)
+    committed = checkout / output.RECEIPT_PINS["sweep1"]["path"]
+    supplied = checkout / "supplied-receipt.json"
+    supplied.write_bytes(committed.read_bytes())
+    committed.write_text("{}\n", encoding="utf-8")
+    receipts["sweep1"]["path"] = str(supplied)
+    with pytest.raises(ValueError, match="committed test receipt differs from the staged receipt"):
+        output.stage_inputs([], {"A3": {}, "A5": {}}, {}, receipt_pins=receipts, prediction_pins=predictions)
+    assert not (checkout / output.STAGING_ROOT).exists()
+
+
+def test_stage_refuses_wrong_prediction_pin_before_builder(checkout, monkeypatch):
+    def forbid(*args, **kwargs):
+        pytest.fail("builder must not run before prediction verification")
+
+    monkeypatch.setattr(output.gate_input_builder, "runs", forbid)
+    receipts, predictions = supplied_pins(checkout)
+    predictions["A3"] = "0" * 64
+    with pytest.raises(ValueError, match="prediction file differs from the frozen pin"):
+        output.stage_inputs([], {"A3": {}, "A5": {}}, {}, receipt_pins=receipts, prediction_pins=predictions)
+    assert not (checkout / output.STAGING_ROOT).exists()
+
+
+def test_stage_refuses_missing_receipt_pin_before_builder(checkout, monkeypatch):
+    def forbid(*args, **kwargs):
+        pytest.fail("builder must not run before receipt-set verification")
+
+    monkeypatch.setattr(output.gate_input_builder, "runs", forbid)
+    receipts, predictions = supplied_pins(checkout)
+    del receipts["g5"]
+    with pytest.raises(ValueError, match="exactly sweep1, sweep2 and g5"):
+        output.stage_inputs([], {"A3": {}, "A5": {}}, {}, receipt_pins=receipts, prediction_pins=predictions)
+    assert not (checkout / output.STAGING_ROOT).exists()
+
+
+def test_stage_refuses_duplicate_receipt_key_before_builder(checkout, monkeypatch):
+    def forbid(*args, **kwargs):
+        pytest.fail("builder must not run before duplicate-key verification")
+
+    monkeypatch.setattr(output.gate_input_builder, "runs", forbid)
+    receipts, predictions = supplied_pins(checkout)
+    path = checkout / output.RECEIPT_PINS["sweep1"]["path"]
+    path.write_text('{"source":"sweep1","source":"sweep2","stage":"test"}\n', encoding="utf-8")
+    output.RECEIPT_PINS["sweep1"]["sha256"] = output._sha(path.read_bytes())
+    receipts["sweep1"]["sha256"] = output.RECEIPT_PINS["sweep1"]["sha256"]
+    with pytest.raises(ValueError, match="duplicate"):
+        output.stage_inputs([], {"A3": {}, "A5": {}}, {}, receipt_pins=receipts, prediction_pins=predictions)
+    assert not (checkout / output.STAGING_ROOT).exists()
+
+
+def test_stage_refuses_wrong_receipt_tier_before_builder(checkout, monkeypatch):
+    def forbid(*args, **kwargs):
+        pytest.fail("builder must not run before receipt source/stage verification")
+
+    monkeypatch.setattr(output.gate_input_builder, "runs", forbid)
+    receipts, predictions = supplied_pins(checkout)
+    path = checkout / output.RECEIPT_PINS["g5"]["path"]
+    path.write_text('{"source":"sweep2","stage":"test"}\n', encoding="utf-8")
+    output.RECEIPT_PINS["g5"]["sha256"] = output._sha(path.read_bytes())
+    receipts["g5"]["sha256"] = output.RECEIPT_PINS["g5"]["sha256"]
+    with pytest.raises(ValueError, match="g5: test receipt source/stage mismatch"):
+        output.stage_inputs([], {"A3": {}, "A5": {}}, {}, receipt_pins=receipts, prediction_pins=predictions)
+    assert not (checkout / output.STAGING_ROOT).exists()
+
+
+def test_stage_partial_write_is_preserved_and_second_invocation_refused(checkout, monkeypatch):
+    receipts, predictions = supplied_pins(checkout)
+
+    def build(sources, predictions, noise, *, primary_t0, t1, split_path):
+        return {run: (gate_input(run), {}) for run in output.RUNS}
+
+    monkeypatch.setattr(output.gate_input_builder, "runs", build)
+    original_open = Path.open
+
+    def interrupted(path, *args, **kwargs):
+        if path.name == output.BUILD_RECEIPT and path.parent == checkout / output.STAGING_ROOT:
+            raise OSError("synthetic interruption before build receipt")
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", interrupted)
+    with pytest.raises(OSError, match="synthetic interruption"):
+        output.stage_inputs([], {"A3": {}, "A5": {}}, {}, receipt_pins=receipts, prediction_pins=predictions)
+    staged = checkout / output.STAGING_ROOT
+    assert all((staged / f"{run}.json").exists() for run in output.RUNS)
+    assert not (staged / output.BUILD_RECEIPT).exists()
+    monkeypatch.setattr(Path, "open", original_open)
+    with pytest.raises(FileExistsError, match="already exists"):
+        output.stage_inputs([], {"A3": {}, "A5": {}}, {}, receipt_pins=receipts, prediction_pins=predictions)
 
 
 def test_capture_retains_exact_stdout_and_excludes_a_second_launch(checkout, monkeypatch, capsys):
@@ -177,6 +426,7 @@ def test_capture_refuses_sealed_alias_before_opening(checkout, monkeypatch):
 
 def test_capture_checks_releases_before_opening_the_input(tmp_path, monkeypatch):
     monkeypatch.setattr(output, "REPO", tmp_path)
+    monkeypatch.setattr(output, "_fetch_origin", lambda: None)
     staged = tmp_path / output.STAGING_ROOT / "primary.json"
     read_bytes = Path.read_bytes
 
@@ -215,14 +465,18 @@ def test_stage_serializes_named_outputs_of_the_real_builder(checkout):
                 if row["instance"] == _first(node, "test") and not row["noop"] and not row["duplicate"])
     for key in ("incumbent_hash", "candidate_hash"):
         test[key] = train[key]
-    split = checkout / p3_split.V1_REL
+    split = checkout / p3_split.V2_REL
     split.parent.mkdir(parents=True)
-    split.write_bytes(p3_split.render(p3_split.build()))
+    split.write_bytes(p3_split.render(p3_split.build(version=2)))
     expected = output.gate_input_builder.runs(sources, predictions, noise, primary_t0=NODES, split_path=split)
     assert expected["primary"][0] != expected["dup_secondary"][0]
-    output.stage_inputs(sources, predictions, noise)
+    receipts, prediction_pins = supplied_pins(checkout)
+    output.stage_inputs(sources, predictions, noise, receipt_pins=receipts, prediction_pins=prediction_pins)
     root = checkout / output.STAGING_ROOT
     receipt = json.loads((root / output.BUILD_RECEIPT).read_bytes())
+    assert receipt["pins"]["split_sha256"] == output.SPLIT_PINS
+    assert receipt["receipts"] == output.RECEIPT_PINS
+    assert receipt["predictions"] == output.PREDICTION_PINS
     for name, (gate_input, builder_report) in expected.items():
         raw = (root / f"{name}.json").read_bytes()
         assert json.loads(raw) == gate_input
@@ -230,12 +484,78 @@ def test_stage_serializes_named_outputs_of_the_real_builder(checkout):
         assert receipt["reports"][name] == json.loads(output._encode(builder_report))
 
 
+def test_stage_real_builder_accepts_mixed_t0_v1_t1_v2_inputs(checkout, monkeypatch):
+    from r1.c3 import gate_input_builder as builder
+    from r1.tests.test_gate_input_builder import ASSIGN, _evaluation, _label, _row, _world
+
+    sources, predictions, noise = _world()
+    rows = []
+    for instance, assignment in ASSIGN.items():
+        if assignment["node"] != "mlab_cifar10":
+            continue
+        seed = int(instance.rsplit("__s", 1)[1])
+        rows.extend(_row("mlab_cifar10", seed, "none", t, src="g5") for t in range(2, 6))
+    labels = [_label(row, k=3, seeds=builder.D3_LABEL_SEEDS) for row in rows]
+    evaluations = [_evaluation(row, seeds=builder.D3_EVALUATION_SEEDS) for row in rows]
+    for row in rows:
+        for arm in ("A3", "A5"):
+            predictions[arm][row["proposal_id"]] = [1 / 12] * 12
+    sources.append(builder.Source("g5", rows, labels, evaluations,
+                                  split_sha256=p3_split.P3_SPLIT_V2_SHA256))
+    noise["mlab_cifar10"] = {"sigma_node": 0.01, "delta_n": 0.003}
+    record = {
+        "t0_nodes": list(NODES),
+        "t1": {"suites": {"mlab_cifar10": "MLAgentBench"}, "modes": ["none"], "d3_k6": True},
+        "split_file": p3_split.SPLIT_FILES[2],
+    }
+    row = dict.fromkeys(output.BUILD_PINS, "d" * 64)
+    row.update(gate_sha256=gate.gate_file_sha256(), split_sha256=p3_split.P3_SPLIT_SHA256)
+    monkeypatch.setattr(output, "_release_record", lambda: (record, row))
+    split = checkout / p3_split.V2_REL
+    split.parent.mkdir(parents=True)
+    split.write_bytes(p3_split.render(p3_split.build(version=2)))
+    receipts, prediction_pins = supplied_pins(checkout)
+    output.stage_inputs(sources, predictions, noise, receipt_pins=receipts, prediction_pins=prediction_pins)
+    primary = json.loads((checkout / output.STAGING_ROOT / "primary.json").read_bytes())
+    nodes = {node["node"]: node for node in primary["nodes"]}
+    assert set(NODES) <= set(nodes)
+    assert nodes["mlab_cifar10"]["tier"] == "T1"
+    assert nodes["mlab_cifar10"]["suite"] == "MLAgentBench"
+    receipt = json.loads((checkout / output.STAGING_ROOT / output.BUILD_RECEIPT).read_bytes())
+    assert receipt["pins"]["split_sha256"] == output.SPLIT_PINS
+
+
 def test_capture_refuses_relaunch_from_checkout_before_published_capture(checkout, monkeypatch):
     stage(checkout, monkeypatch)
-    monkeypatch.setattr(release, "_git", lambda *args: b"published capture\n")
+    commands = []
+    def published(*args):
+        commands.append(args)
+        return b"published capture\n"
+
+    monkeypatch.setattr(release, "_git", published)
     with pytest.raises(FileExistsError, match="exists on published main"):
         output.capture("primary")
+    assert commands[0] == ("fetch", "origin")
     assert not (checkout / output.CAPTURE_ROOT).exists()
+
+
+def test_capture_refuses_second_checkout_after_published_capture(checkout, monkeypatch):
+    stage(checkout, monkeypatch)
+    second = checkout / "second-checkout"
+    second.mkdir()
+    monkeypatch.setattr(output, "REPO", second)
+
+    def published(*args):
+        if args[0] == "fetch":
+            return b""
+        if args[0] == "ls-tree":
+            return b"published capture\n"
+        raise AssertionError(f"unexpected git command: {args}")
+
+    monkeypatch.setattr(release, "_git", published)
+    with pytest.raises(FileExistsError, match="exists on published main"):
+        output.capture("primary")
+    assert not (second / output.CAPTURE_ROOT).exists()
 
 
 def test_capture_refuses_unpublished_stage_bytes(checkout, monkeypatch):

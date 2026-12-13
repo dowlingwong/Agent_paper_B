@@ -1,0 +1,5 @@
+Command: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-prep-venv/bin/python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_gate_c1_read_prep.py r1/tests/test_d3_gate_output.py::test_capture_retains_exact_stdout_and_excludes_a_second_launch r1/tests/test_d3_gate_output.py::test_capture_checks_releases_before_opening_the_input r1/tests/test_d3_gate_output.py::test_capture_refuses_valid_full_input_substituted_for_primary r1/tests/test_d8_committed_gate_binding.py r1/tests/test_c3_release_prerequisites.py::test_execution_head_dependency_code_is_bound
+Environment: Python 3.11.5, NumPy 2.4.4, SciPy 1.17.1, pytest 7.4.0; fresh TMPDIR; one-thread BLAS/OpenMP; AR_HARNESS_ROOT=/Users/wongdowling/.paperb-coordinator/harness9b; COPYFILE_DISABLE=1.
+Result: 36 passed in 26.56s.
+Skips: 0.
+Failures: 0.

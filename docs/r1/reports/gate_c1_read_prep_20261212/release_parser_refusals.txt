@@ -1,0 +1,5 @@
+Command: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-prep-venv/bin/python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_c3_release.py -k 'release_row_and_freeze_refusals or test_row_text_round_trips or test_test_release_row_matches_the_review_clause_literally'
+Environment: Python 3.11.5, NumPy 2.4.4, SciPy 1.17.1, pytest 7.4.0; fresh TMPDIR; one-thread BLAS/OpenMP; AR_HARNESS_ROOT=/Users/wongdowling/.paperb-coordinator/harness9b; COPYFILE_DISABLE=1; PYTHONDONTWRITEBYTECODE=1.
+Result: 29 passed, 31 deselected in 25.60s.
+Failures: 0.
+Evidence log: recovery_full_suite/release-parser-refusals.log.
