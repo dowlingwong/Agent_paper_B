@@ -1,0 +1,20 @@
+{
+  "attempt": 1,
+  "command": [
+    "/home/dwong/anaconda3/bin/python3",
+    "-c",
+    "import time, pathlib; pathlib.Path('artifact.txt').write_text('unit-1'); time.sleep(5.0)"
+  ],
+  "reserved_charge": {
+    "cpu_hours": 0.01,
+    "gpu_hours": 0.0,
+    "money_cny": 0.0
+  },
+  "root_id": "demo-1",
+  "schema": "r1.batch.intent/v1",
+  "spec_digest": "ec28d63777a4b2363fda77f20bf5311e05136ff537d4bbaf8deed0bb3bb938c1",
+  "stage_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "stage_id": "batch-adapter-demo-demo-b",
+  "unit": "3d8c1ad1b4e62645f5f8ddb5ec7301ea",
+  "utc": "2026-12-13T01:58:47.348267+00:00"
+}
