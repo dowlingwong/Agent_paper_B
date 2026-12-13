@@ -1,6 +1,6 @@
 # Paper B external budget pilot P · unsigned launch declaration
 
-**Draft for review · writer/20261213-17 · 13 December 2026**
+**Draft for review · revision 2 · writer/20261213-18 and -20 · 13 December 2026**
 
 Does Kev gain more over a fitted task threshold when both searches can spend
 40 training runs instead of five? We have no measurement of that change.
@@ -12,17 +12,23 @@ It cannot establish an effect.
 only. This draft grants no access, reservation, submission, audit or analysis.
 It leaves every D.3 authorization intact. Follow R1-STAGE-APPROVAL,
 R1-BC-BATCH-POLICY and [BATCH_EXECUTION §§1–5](../runbooks/BATCH_EXECUTION.md).
-Only a fully bound, freshly reviewed, author-signed version published by the
-coordinator with its own PLAN entry and execution card can enable P.
+The coordinator may sign only after fresh independent acceptance of both
+the design and the exact launch commit. Publication of the signed version,
+its own PLAN row and a separate execution card must precede dispatch.
+Under published PLAN §10 13 Dec (f), the author retains test, evaluation
+and sealed reads and releases, changes to signed files, preregistrations
+and frozen analyses, claims and scope, evidence-validity STOPs, deletion
+and credentials. Check for superseding published rows before signing.
+The signature block below names the proposed signer. It is unsigned.
 
 ~~~text
 approved: false
-signed_by: null
-signed_at: null
+signed_by: coordinator (R1-COORDINATOR-EXPERIMENT-AUTHORITY)
+signed_utc: null
 phase: paper_b_t0_budget_pilot
 purpose: external_development_sizing_only
 run_id: <pin>
-planning_base: 9ba9d52deac8ae33849ecb316875fbcff9be4f1e
+planning_base: 80431e48fb3c7f3ca1d0a53fb9074a7b7a2a9026
 design_commit: 24dea8d209cf81d662d3fdaac9dc77304d8d93f6
 design_sha256: 9fa61d84e1c976c38e37336c1b8cba644e5cfc4397424bb747c70a5b5b9381d5
 batch_protocol_sha256: 220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593
@@ -56,7 +62,9 @@ roots_per_batch: 8
 max_concurrent_roots: 2
 cleared_lanes: <pin>
 max_total_gpu_hours: 65
-retries: 0
+max_expected_gpu_hours: 32
+max_infrastructure_retries_per_root: 1
+max_infrastructure_retries_per_stage: 4
 analysis: false
 release: false
 next_stage: false
@@ -67,6 +75,42 @@ digest in a review bundle. The review covers the exact payload excluding
 signature fields and the review's own reference. Record the signed bytes'
 digest in PLAN. Verify current authority, launch checks, every digest and
 all live limits again at dispatch. Resolve any conflict before signing.
+
+### Who supplies each missing field
+
+Local means local/20261213-15 and the accepted batch validator. Compute
+means compute/20261213-13. The coordinator must assign any uncovered
+integration work before signing. Pin the check program and its fixture
+results before review. Verify the actual signature separately at dispatch
+to avoid hashing a file inside itself.
+
+| Field | Owner | Required artifact |
+|---|---|---|
+| `run_id` | Coordinator | Unique stage and attempt namespace |
+| `paper_commit` | Local | Reviewed research launch tree |
+| `harness_commit` | Local | Exact worker and verification harness |
+| `runner_and_command_manifest_sha256` | Local | Entry points and Compute-checked commands |
+| `audit_code_and_environment_sha256` | Local | Auditor and Compute-verified CPU environment |
+| `paper_b_seed_registry_sha256` | Compute | Current registry including the pilot block |
+| `paper_c_registry_snapshot_sha256` | Compute | Both registries and subsequent reservations |
+| `roster_order_seed_map_sha256` | Local | Frozen assignment derived from the checked registry |
+| `namespace_and_replay_receipt_sha256` | Compute | Collision report and device replay against Local's map |
+| `stage_manifest_sha256` | Coordinator | Ordered roster, permissions, limits and batch boundaries |
+| `validator_and_tests_sha256` | Local | Manifest, seed and signature checks with negative tests |
+| `ledger_adapter_monitor_checker_sha256` | Local | Integrated ledger and checker with Compute's adapter and monitor |
+| `deployment_and_service_manifest_sha256` | Compute | Ada device, model, runtime and service identities |
+| `isolation_and_charge_receipts_sha256` | Compute | A/A, cancellation, overlap, four charges and host reconciliation |
+| `capacity_limits_and_reservation_model_sha256` | Compute | Measured rates, quantiles, idle costs and cutoff tests |
+| `signed_launch_checks_sha256` | Compute | Pinned preflight including Local's signature validator |
+| `tier_e_review_path` | Coordinator | Fresh independent launch review |
+| `tier_e_review_sha256` | Coordinator | Digest of that acceptance |
+| `cleared_lanes` | Compute | Cleared lane count and lease evidence in the deployment manifest |
+
+Local must confirm the literal coordinator string passes on a signed
+fixture. Reject this draft, absent UTC, wrong signer, stale row, changed
+payload and every unresolved binding. If incompatible, review a new code
+path. Never modify a signed file. The coordinator reports the decision
+in the daily summary. The author can stop or reverse the stage.
 
 ## One start gives four independent resets
 
@@ -161,7 +205,7 @@ No structural empty root is expected. Missing required data never become zero.
 
 ## Admission and accounting
 
-| Maximum | One batch | All P |
+| Maximum for assigned cells, excluding lost attempts | One batch | All P |
 |---|---:|---:|
 | Charged search attempts, including verification | 720 | 5,040 |
 | Returned manager calls | 2,560 | 17,920 |
@@ -173,21 +217,49 @@ For each arm separately allow 112 campaigns, 2,520 runs, 8,960 calls and
 for the same forecast is outside scope. Allow **65 GPU-hours all-in** across
 P, including proposer, sidecar, startup, deployment, isolation, failed work,
 idle allocation and shutdown. Sum billed device time across devices. Record
-overlap separately and count each allocated device-second once. At 11.56
-seconds per call and one second per forecast these components alone cost
-57.54 and 2.49 GPU-hours. Historical timing cannot guarantee admission.
+overlap separately and count each allocated device-second once. Include
+the attributable non-evidence setup and trial charges once in P's ledger.
+Compute -13 has its own limit of 4 GPU-hours for engineering. That limit
+does not add to 65. Record CPU work outside the GPU ceiling. At two
+CPU-seconds per fit the 4,480 planned audit fits would take about 2.49
+CPU-hours. No pilot cost or feasibility result has been measured here.
 
-Before starting, require a measured and enforceable upper bound for the
-whole roster and overhead within 65 hours. Before each dispatch check
-actual charges plus outstanding worst-case reservations plus the candidate
-and remaining commitments against each signed ceiling. If any bound is
-missing, stale or infeasible, defer and reprice. No increase or automatic
-time-based exclusion. Track CPU time, memory, tokens, occupancy, currency
-and disk separately. At two CPU-seconds per fit the search and audits cost
-up to 2.80 and 2.49 CPU-hours in this illustration. Allow for logs, models,
-scratch and backups beyond the estimated 6.56 GiB of records. Each volume
-must have remaining reserved writes plus candidate peak plus 5 GiB free.
-Report each applicable notification crossing once.
+1. **Before launch** require an expected all-in total of at most **32
+   GPU-hours** from separately authorized non-evidence trials. Publish
+   trial counts, tasks, load, per-call and per-run service and holding
+   times, overlap, startup, idle, recovery allowance and shutdown. Sum
+   actual costs to date and expected remaining device time for the whole
+   roster. Do not double count worker wait or concurrent sidecar service.
+   A historical maximum cannot estimate this mean. If the estimate is
+   missing or too high, defer.
+2. **Before each admission**, including a re-attempt, atomically require
+   `spent + in_flight + candidate_p99 <= 65` in GPU-hours. Charge spent
+   through the same timestamp on every lane. Reserve only the unpaid
+   balance for active attempts and shared commitments. For each new root
+   reserve all four cells and associated overhead at the measured p99
+   rate for its task and layout. Bind the trial distribution, quantile
+   convention, sample size and mapping to root costs. Include any GPU
+   hold during CPU work, teardown and metering margin. Release balances
+   only against reconciled charges. Do not book every future root up front.
+3. **Enforce the ceiling independently.** A p99 is an estimate. Fence
+   each lane to its funded device time, reserving worst-case metering
+   delay and safe shutdown before granting device use. Top up before a
+   reservation expires only under the same atomic test. Prove with two
+   active lanes that the guard can halt owned work within the allocation
+   even between polls. If that cannot be enforced, do not launch. Freeze
+   on stale or missing charges, failed admission or a forecast overrun.
+   **Immediately STOP at 65 GPU-hours**, preserve the scene and report
+   the pilot incomplete and unusable for sizing. Never infer a scientific
+   outcome from an interrupted run.
+
+Reserve worst-case commitments for all other signed resources, including
+audits and allowed retries. Track CPU time, memory, tokens, occupancy,
+currency and disk separately. Each volume needs outstanding reserved
+writes plus candidate peak plus 5 GiB free. Report each notification
+crossing once, immediately. Before production require the batch accounting
+fixes (Compute -16 and Local -17), nonzero end-to-end charges, a real host
+GPU-hour reconciliation and fresh Tier E acceptance. A missing receipt
+or an unmetered child must freeze dispatch.
 
 **Local** supplies the separate announced-cap runner and audit adapter,
 versioned manifest and seed validator, budget ledger, independent receipt
@@ -201,9 +273,12 @@ Bind worker review, matched full suite and the unchanged D.3 pins.
 **Compute** supplies the exact commands, host and environment digests,
 lease and device checks, cost bounds by resource, deployment receipts,
 monitor and fenced dispatch adapter. Refresh [capacity](../../../canon/COMPUTE.md).
-Candidate placement uses Ada for proposer and sidecar, T0 CPU workers and
-deepthought for audits with at most 16 audit workers and at least 10 of 40
-cores free. Check CPU sharing, cross-host determinism and audit compatibility.
+Use only RTX 6000 Ada 48 GB for both proposer and Kev. Place them
+together on one card per lane, two separate cards for two lanes. Verify
+D26 determinism there. TASL 4090 hosts may supply CPU workers only with
+identical pinned environments and verified determinism. Exclude TASL-2
+CPUs 8–11. Run audits on deepthought CPU with at most 16 audit workers
+and at least 10 of 40 cores free. Verify audit compatibility and leases.
 Use separately authorized non-evidence trials for A/A restore, identical
 first responses, sibling sentinel, cancellation isolation, lost replies,
 orphan detection and cost reconciliation. Test serial and overlapping service
@@ -232,6 +307,31 @@ resources. Require complete, independently checked, hash-linked closure
 and zero outstanding discrepancies before advancing. No scheduler access
 to endpoints, scores or analysis. No automatic release or cross-stage handoff.
 
+### Sole infrastructure exception under BATCH_EXECUTION §4
+
+Only a documented host preemption or device loss that interrupts search
+before audit, classified independently of any outcome, may trigger one
+automatic **whole-root** re-attempt per affected root, at most four across
+P. Require verified terminal jobs, reconciled charges and artifacts, no
+audit read, no competing STOP, and fresh admission within every cap.
+Preserve the lost attempt and charge it in full. Replay all four cells
+and audits in a new directory with a fresh attempt ID and identical
+command, assignment, order, seeds and pins. No partial reuse. Record
+physical work separately from the 56 assigned roots. Each retry reserves
+up to four campaigns, 90 runs, 320 calls, 160 forecasts and 80 audit fits
+within the unchanged resource limits. Only complete valid units enter
+sizing. Keep every scientific failure in its attempt record.
+
+Freeze refill while classifying a loss. Resolve earlier first-attempt
+statuses in manifest order across batches before any retry. Two consecutive
+distinct roots with infrastructure loss stop P before retrying the second,
+even if the first recovered. Stop immediately on a second loss on the same root or on a loss
+that would need a fifth retry across P. An operator error, refusal,
+uncertain submission, charged scientific failure, bad score, tie or audit
+problem never qualifies. Any other STOP takes precedence.
+
+### Mandatory stops
+
 1. For F40 count roots reaching 80 calls with fewer than 40 runs. Report
    at least 2/8 within a task as a flag. Filling both budgets together
    does not count. **STOP for redesign at 12/56 or more** (at least 20%
@@ -246,13 +346,14 @@ to endpoints, scores or analysis. No automatic release or cross-stage handoff.
    cannot decide a scientific outcome.
 3. Immediately STOP on an invalid, failed, missing or nonfinite required
    audit, missing assigned cell, undeclared runtime error, assignment or
-   measurement defect, protected access, refusal, infrastructure failure,
+   measurement defect, protected access, refusal, infrastructure loss
+   outside the sole exception above,
    pin drift, leakage, cross-talk, spill, duplicate work, ambiguous job,
    unresolved intent, receipt or cost mismatch, storage shortfall or
    actual or forecast cap breach. Freeze affected lanes, preserve the
    scene, reconcile read-only and alert the coordinator with IDs, state,
    reason, costs and reservations. Drain or cancel only under explicit
-   authority. No retries, replacement, resume or repair by dropping a pair.
+   authority. No retry after STOP, replacement, resume or dropped pair.
 
 Report each batch through coord/compute with stage, manifest and previous
 receipt hashes, checker version, expected, complete, empty, failed, blocked
@@ -294,10 +395,13 @@ requires a new decision, review, resources, manifest and signature.
 
 ## Proposed PLAN entry · unsigned
 
-**R1-B-BUDGET-PILOT-P** would authorize only the pinned external development
+**R1-B-BUDGET-PILOT-P** (coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY)
+would authorize only the pinned external development
 pilot P, including terminal audits and verified collection under this note.
 Limit to 56 roots, 224 campaigns, seven batches, at most two cleared lanes
 and 65 GPU-hours all-in. Permit only the specified refill and same-stage
-handoff. Reserve no retry. Stop on the listed exceptions. No test access,
+handoff and the §4 infrastructure exception above (one whole-root
+re-attempt per root, four total). Require expected cost ≤32 GPU-hours,
+dynamic p99 admission and immediate STOP at 65. No test access,
 analysis, release, stage 1 or D.3 change. Bind the signed note digest,
 review, code, manifest, launch checks and limits before execution.
