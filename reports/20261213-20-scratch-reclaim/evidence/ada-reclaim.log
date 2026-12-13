@@ -1,0 +1,58 @@
+START 2026-12-13T19:21:53Z host ucrtasl user zli538
+df_before_all 2234689097728
+symlink_snapshot 21326
+ITEM /data1/zli538/paperb_qwen4_20261206/models3 method=rm start=2026-12-13T19:22:13Z df_before=2234689097728
+EXTERNAL_HITS 0
+REMOVED bytes=65784733056
+DONE /data1/zli538/paperb_qwen4_20261206/models3 end=2026-12-13T19:22:15Z df_after=2300473999360 freed_df=65784901632
+ITEM /data1/zli538/paperb_p4_20261127/uvcache method=uvcache start=2026-12-13T19:22:15Z df_before=2300473999360
+EXTERNAL_HITS 0
+Clearing cache at: /data1/zli538/paperb_p4_20261127/uvcache
+Removed 34891 files (7.2GiB)
+REMOVED bytes=7433639800
+DONE /data1/zli538/paperb_p4_20261127/uvcache end=2026-12-13T19:22:18Z df_after=2301875924992 freed_df=1401925632
+ITEM /data1/zli538/paperb_qwen4_20261206/models method=rm start=2026-12-13T19:22:18Z df_before=2301875924992
+EXTERNAL_HITS 0
+REMOVED bytes=4545699264
+DONE /data1/zli538/paperb_qwen4_20261206/models end=2026-12-13T19:22:20Z df_after=2306421694464 freed_df=4545769472
+ITEM /data1/zli538/paperb_qwen4_20261206/models2 method=rm start=2026-12-13T19:22:20Z df_before=2306421694464
+EXTERNAL_HITS 0
+REMOVED bytes=1987005888
+DONE /data1/zli538/paperb_qwen4_20261206/models2 end=2026-12-13T19:22:21Z df_after=2308408705024 freed_df=1987010560
+ITEM /data1/zli538/a4_build_inputs_20261211k method=rm start=2026-12-13T19:22:21Z df_before=2308408705024
+EXTERNAL_HITS 0
+REMOVED bytes=527499066
+DONE /data1/zli538/a4_build_inputs_20261211k end=2026-12-13T19:22:24Z df_after=2309003755520 freed_df=595050496
+ITEM /data1/zli538/a4_build_inputs_20261211j method=rm start=2026-12-13T19:22:24Z df_before=2309003755520
+EXTERNAL_HITS 0
+REMOVED bytes=509288436
+DONE /data1/zli538/a4_build_inputs_20261211j end=2026-12-13T19:22:28Z df_after=2309580582912 freed_df=576827392
+ITEM /data1/zli538/a4_preflight_20261211f method=rm start=2026-12-13T19:22:28Z df_before=2309580582912
+EXTERNAL_HITS 0
+REMOVED bytes=492751669
+DONE /data1/zli538/a4_preflight_20261211f end=2026-12-13T19:22:30Z df_after=2310140874752 freed_df=560291840
+ITEM /data1/zli538/a4_preflight_20261211h method=rm start=2026-12-13T19:22:30Z df_before=2310140874752
+EXTERNAL_HITS 0
+REMOVED bytes=474306383
+DONE /data1/zli538/a4_preflight_20261211h end=2026-12-13T19:22:33Z df_after=2310682718208 freed_df=541843456
+ITEM /data1/zli538/a4_preflight_20261211g method=rm start=2026-12-13T19:22:33Z df_before=2310682718208
+EXTERNAL_HITS 0
+REMOVED bytes=474303010
+DONE /data1/zli538/a4_preflight_20261211g end=2026-12-13T19:22:37Z df_after=2311224557568 freed_df=541839360
+ITEM /data1/zli538/a4_preflight_20261211e method=rm start=2026-12-13T19:22:37Z df_before=2311224557568
+EXTERNAL_HITS 0
+REMOVED bytes=474189074
+DONE /data1/zli538/a4_preflight_20261211e end=2026-12-13T19:22:39Z df_after=2311766278144 freed_df=541720576
+ITEM /data1/zli538/a4_preflight_20261211c method=rm start=2026-12-13T19:22:39Z df_before=2311766278144
+EXTERNAL_HITS 0
+REMOVED bytes=472523215
+DONE /data1/zli538/a4_preflight_20261211c end=2026-12-13T19:22:43Z df_after=2312306679808 freed_df=540401664
+ITEM /data1/zli538/a4_preflight_20261211 method=rm start=2026-12-13T19:22:43Z df_before=2312306679808
+EXTERNAL_HITS 0
+REMOVED bytes=452467279
+DONE /data1/zli538/a4_preflight_20261211 end=2026-12-13T19:22:46Z df_after=2312826814464 freed_df=520134656
+ITEM /data1/zli538/a4_preflight_20261211d method=rm start=2026-12-13T19:22:46Z df_before=2312826814464
+EXTERNAL_HITS 0
+REMOVED bytes=70832885
+DONE /data1/zli538/a4_preflight_20261211d end=2026-12-13T19:22:47Z df_after=2312897736704 freed_df=70922240
+END 2026-12-13T19:22:47Z df_after_all 2312897736704

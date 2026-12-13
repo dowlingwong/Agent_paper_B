@@ -1,0 +1,17 @@
+START 2026-12-13T19:42:17Z host deepthought user dwong remote-name=scratch-reclaim-dt-20261213a
+df_before_all 365164025085952
+ITEM /ceph/dwong/cache/apptainer method=apptainer-cache-clean start=2026-12-13T19:42:17Z df_before=365164025085952
+INFO:    Removing blob cache entry: blobs
+INFO:    Removing blob cache entry: index.json
+INFO:    Removing blob cache entry: oci-layout
+INFO:    No cached files to remove at /ceph/dwong/cache/apptainer/cache/library
+INFO:    Removing oci-tmp cache entry: 931c527496d8e7a533ab883efa2f60b723915bbaf9cdb53f17f1dd263595919e
+INFO:    No cached files to remove at /ceph/dwong/cache/apptainer/cache/shub
+INFO:    No cached files to remove at /ceph/dwong/cache/apptainer/cache/oras
+INFO:    No cached files to remove at /ceph/dwong/cache/apptainer/cache/ipfs
+INFO:    No cached files to remove at /ceph/dwong/cache/apptainer/cache/net
+DONE /ceph/dwong/cache/apptainer end=2026-12-13T19:42:17Z df_after=365164025085952 freed_df=0
+ITEM /ceph/dwong/envs method=rm start=2026-12-13T19:42:17Z df_before=365164025085952
+REMOVED bytes=6473809851
+DONE /ceph/dwong/envs end=2026-12-13T19:48:39Z df_after=365169372823552 freed_df=5347737600
+END 2026-12-13T19:48:39Z df_after_all 365169372823552
