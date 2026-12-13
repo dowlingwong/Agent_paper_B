@@ -222,6 +222,14 @@ this counterfactual count only in a separately authorized replay. Keep the actua
 prompt counts for diagnostics. Require X to be invariant to changing the current edit
 while holding the prefix, task and budgets fixed.
 
+**Choose one model before fitting or scoring.** Use full X if a separately approved
+tokenizer replay supplies the masked dropped-line count for every training and
+eligible development row. Otherwise omit only that count for the entire comparison.
+Label the aligned and donor forecasts **reduced X** and **reduced Xᵈ** and report
+why the count was unavailable. Keep history length, all other features, the fitting
+rule, rows and donor assignments unchanged. Never substitute the actual dropped-line
+count or select the model by performance. All STOP rules still apply.
+
 - Use a CPU nearest-neighbor forecast. Fit only on the 757 Sweep 2 training rows.
   Within task use remaining worker credits, manager call count, incumbent metric,
   recorded gain since first valid metric in σ_node units, previous keep count,
@@ -480,8 +488,10 @@ uniformly and then a row uniformly within start, with replacement across request
 Before admission hold each development start out in turn. Require at least two
 remaining donor starts (effective count ≥2 under equal start weights) for every
 held-out lookup. Also enumerate every legally reachable task, mode, edit class
-and worker half for the live policy. If either check fails, drop the worker-half
-split globally and repeat both checks once. Freeze that one lookup map for both
+and worker half for the live policy.
+
+**Proposed fallback, to be reviewed with the live design.** If either check fails,
+drop the worker-half split globally and repeat both checks once. Freeze that one lookup map for both
 F and M before launch. Keep task, proposer, mode and class fixed. Report both
 checks and the weaker budget match. If coverage still fails, defer the whole
 comparison and propose a separate history-only intervention. Never skip a hard
