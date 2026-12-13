@@ -1,0 +1,52 @@
+{
+ "host": "TASL-2",
+ "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+ "idle_mib": 394,
+ "idle_after_mib": 402,
+ "total_mib": 24564,
+ "resident_sidecar_mib": 9360,
+ "headroom_mib": 2048,
+ "runs": [
+  {
+   "seed": 0,
+   "steps": 9380,
+   "peak_pid": 1160915,
+   "allocated_bytes": 96890368,
+   "reserved_bytes": 111149056,
+   "nvidia_smi_max_mib": 990,
+   "nvidia_smi_samples": 16,
+   "train_seconds": 7.562,
+   "total_seconds": 7.876
+  },
+  {
+   "seed": 1,
+   "steps": 9380,
+   "peak_pid": 1161035,
+   "allocated_bytes": 96890368,
+   "reserved_bytes": 111149056,
+   "nvidia_smi_max_mib": 990,
+   "nvidia_smi_samples": 15,
+   "train_seconds": 7.564,
+   "total_seconds": 7.878
+  },
+  {
+   "seed": 2,
+   "steps": 9380,
+   "peak_pid": 1161143,
+   "allocated_bytes": 96890368,
+   "reserved_bytes": 111149056,
+   "nvidia_smi_max_mib": 990,
+   "nvidia_smi_samples": 16,
+   "train_seconds": 7.521,
+   "total_seconds": 7.835
+  }
+ ],
+ "fit": {
+  "lhs_mib": 14810,
+  "rhs_mib": 12398,
+  "spare_mib": 2412,
+  "worker_peak_mib": 990,
+  "threshold_mib": 3402,
+  "verdict": "PASS"
+ }
+}
