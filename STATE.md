@@ -345,6 +345,11 @@ offloads / other-paper dirs kept).
 admission, defer if not reservable; scheduler pin f30321fe + §10 digest f421e9df verified. 19 of 21 inputs still open (Compute -13 readiness,
 Local -18 integration) — unsignable until then.
 
+**19:38 inspection:** D.3c step 3 STOP: pinned llama-server /health lacks pid/gpu_uuid/lease_path the driver requires → coordinator ruling A
+(reviewed loopback health adapter; local -22 + tier-E; no note change); proposer to be stopped and lease released meanwhile; attestation redone
+later. A3/A5-on-TASL-2 contradiction and launch-manifest pin map → Compute. Local -18 P1 desk acceptance, STOP before production admission
+(e815dfd7) — expected (waits for Compute -13 readiness).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
