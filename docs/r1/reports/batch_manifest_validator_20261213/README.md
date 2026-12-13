@@ -4,7 +4,7 @@ This directory contains synthetic-only evidence for `local/20261213-02`. No sche
 
 ## Implementation
 
-- `r1/c3/batch.py` parses and validates the stage manifest, including policy exclusions, pins, ordered roots/children, task boundaries, retry policy, terminal statuses and accounting formulas.
+- `r1/batch/policy.py` (moved from `r1/c3/batch.py` by `local/20261213-12`) parses and validates the stage manifest, including policy exclusions, pins, ordered roots/children, task boundaries, retry policy, terminal statuses and accounting formulas.
 - `BatchLedger` uses an exclusive `flock`, monotonic writer fences, append-and-fsync records and directory fsync. Reservations and receipts are keyed by `(stage digest, task, root id, attempt)`; identical replays are no-ops and conflicts halt the ledger.
 - Admission enforces strict roster order, the declared concurrency (`<= batch.size`), mandatory task splitting, preceding-batch closure and cumulative worst-case accounting. A normal concurrency refusal does not halt; an order/batch-boundary violation does.
 - Receipt validation checks children, pins, hashes, owner, unique run and job IDs, seed sets, order, A/A, terminal marker, checksums, resources, charges, missingness, failure cause and reconciliation state. Partial stops retain completed children and account for every unstarted child.

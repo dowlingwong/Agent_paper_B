@@ -42,7 +42,7 @@ charge reconciliation, one allowlisted infrastructure retry and the two-distinct
 
 Their current physical schemas are deliberately not interchangeable:
 
-- Local: `r1_batch_manifest/v1`, `r1_batch_ledger/v1`, `r1_batch_receipt/v1` in `r1/c3/batch.py`.
+- Local: `r1_batch_manifest/v1`, `r1_batch_ledger/v1`, `r1_batch_receipt/v1` in `r1/batch/policy.py` (moved from `r1/c3/batch.py` by `local/20261213-12`).
 - Compute: `r1.batch.stage/v1`, `r1.batch.ledger/v1`, `r1.batch.status/v1`, `r1.batch.receipt/v1` in `r1/batch/`.
 
 **Production integration decision still required:** the coordinator must select one canonical durable

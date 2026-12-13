@@ -21,7 +21,7 @@ from r1.batch.adapter import SyntheticAdapter
 from r1.batch.ledger import Ledger
 from r1.batch.monitor import Monitor
 from r1.batch.util import iso, parse_iso, sha256_file, utcnow
-from r1.c3 import batch as B
+from r1.batch import policy as B
 
 
 def local_data(
@@ -840,3 +840,80 @@ def test_lost_ack_retry_records_absent_attempt_and_closes(tmp_path: Path):
     assert unit["state"] == "verified"
     assert len(ledger.summary()["batch_closes"]["1"]["receipt_sha256"]) == 2
     assert ledger.frozen() is None
+
+
+def test_local_generator_projects_roots_and_no_retry_policy(tmp_path: Path):
+    data = local_data(n=2, size=2)
+    data["retry"] = {"permission": "none", "allowlist": [], "max_attempts": 1,
+                     "distinct_root_streak": 2}
+    data["stage_digest"] = B.manifest_digest(data)
+    local = B.parse_manifest(data)
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    driver = run_root / "driver.py"
+    driver.write_text("print('driver')\n")
+    doc = B.project_compute_manifest(
+        local,
+        host={"kind": "synthetic", "run_root": str(run_root)},
+        commands={root["root_id"]: ["python3", str(driver)] for root in local.roots},
+        roots_meta={root["root_id"]: {"script_sha256": sha256_file(driver)} for root in local.roots},
+    )
+    projected = manifest_mod.validate(doc)
+    assert len(projected.roots) == 2
+    assert projected.retry["max_per_unit"] == 0
+    assert projected.retry["allowlist"] == []
+
+
+def test_local_generator_refuses_an_excluded_command(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    script = run_root / "release.py"
+    script.write_text("print('refused')\n")
+    with pytest.raises(manifest_mod.ManifestError, match="excluded|release"):
+        B.project_compute_manifest(
+            local,
+            host={"kind": "synthetic", "run_root": str(run_root)},
+            commands={"root-0": ["python3", str(script)]},
+            roots_meta={"root-0": {"script_sha256": sha256_file(script)}},
+        )
+
+
+def test_empty_q2_reference_run_flows_through_compute_and_close(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1, paper="C", stage_type="c_q2_digits_e2", empty=True))
+    monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    driver = driver_receipt(local, "root-0", status="empty")
+    driver["reference_run"] = {
+        "run_id": "reference-run",
+        "job_id": "reference-job",
+        "resources": {"worker_runs": 1, "manager_calls": 0, "device_seconds": 1.0,
+                      "cpu_seconds": 0.1, "tokens": 0},
+        "actual_charge": 1.0,
+    }
+    adapter.advance(unit["remote_name"], "done", 0, local_receipt=driver)
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    assert unit["state"] == "verified"
+    receipt = unit["receipt_record"]["receipt"]["local_receipt"]
+    assert receipt["resources"]["worker_runs"] == 0
+    assert receipt["charges"]["actual"] == 0.0
+    assert receipt["reference_run"]["actual_charge"] == 1.0
+    assert B.receipt_resource_totals(receipt)["worker_runs"] == 1
+    assert "1" in ledger.summary()["batch_closes"]
+
+
+def test_local_batch_close_validator_accepts_and_rejects_tamper(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
+    monitor.run_once()
+    complete_all(adapter, ledger, local)
+    monitor.run_once()
+    close = ledger.summary()["batch_closes"]["1"]
+    snapshot = interop.snapshot_for_local(monitor.manifest, ledger.state())
+    assert B.validate_batch_close(local, snapshot, close) == close
+    tampered = copy.deepcopy(close)
+    tampered["receipt_sha256"] = ["f" * 64]
+    with pytest.raises(B.BatchConflict, match="differs"):
+        B.validate_batch_close(local, snapshot, tampered)

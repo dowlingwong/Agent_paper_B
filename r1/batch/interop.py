@@ -24,6 +24,7 @@ import copy
 from typing import Any, Callable, Mapping
 
 from .manifest import ManifestError, Root, StageManifest, validate
+from .policy import build_batch_close, map_compute_status, parse_manifest as parse_local_manifest
 from .util import canonical_json, sha256_bytes
 
 LOCAL_MANIFEST_SCHEMA = "r1_batch_manifest/v1"
@@ -131,6 +132,7 @@ def project_local_manifest(
     body = {key: value for key, value in local.items() if key != "stage_digest"}
     if _sha(body) != stage_digest:
         raise InteropError("local stage_digest does not match the Local manifest body")
+    parse_local_manifest(dict(local))
     local_roots = local.get("roots")
     if not isinstance(local_roots, list) or not local_roots:
         raise InteropError("local manifest has no roots")
@@ -216,10 +218,15 @@ def project_local_manifest(
     }
     if authorization:
         auth.update(dict(authorization))
+    local_retry = local.get("retry") or {}
+    max_attempts = int(local_retry.get("max_attempts", 1))
     retry_doc = {
-        "allowlist": list((retry or {}).get("allowlist", local.get("retry", {}).get("allowlist", []))),
-        "max_per_unit": int((retry or {}).get("max_per_unit", 1)),
-        "streak_limit": int((retry or {}).get("streak_limit", 2)),
+        "allowlist": list((retry or {}).get(
+            "allowlist",
+            local_retry.get("allowlist", []) if local_retry.get("permission") == "one_infrastructure_retry" else [],
+        )),
+        "max_per_unit": int((retry or {}).get("max_per_unit", max(0, max_attempts - 1))),
+        "streak_limit": int((retry or {}).get("streak_limit", local_retry.get("distinct_root_streak", 2))),
     }
     if stop is not None:
         stop_doc = dict(stop)
@@ -254,15 +261,7 @@ def project_local_manifest(
 
 
 def _mapped_status(status: Any, driver: Mapping[str, Any]) -> str:
-    declared = driver.get("status")
-    if isinstance(declared, str) and declared in LOCAL_TERMINAL_STATUSES:
-        return declared
-    if getattr(status, "state", None) == "done" and getattr(status, "exit", None) == 0:
-        return "complete"
-    reason = getattr(status, "infrastructure_reason", None)
-    if reason is not None:
-        return "infrastructure_stop"
-    return "scientific_failure"
+    return map_compute_status(status, driver)
 
 
 def local_receipt_for_unit(
@@ -292,7 +291,12 @@ def local_receipt_for_unit(
     mapped_status = _mapped_status(status, driver)
     # A stopped receipt may cover an ordered subset of the root's children;
     # every unstarted child must still be named in missingness by the driver.
-    if mapped_status in ("infrastructure_stop", "policy_stop"):
+    if mapped_status == "empty":
+        receipt_children = [child for child in children
+                            if child.get("arm") == "reference" or child.get("action") == "reference"]
+        if len(receipt_children) != 1:
+            raise InteropError("empty Local root needs exactly one reference child")
+    elif mapped_status in ("infrastructure_stop", "policy_stop"):
         receipt_children = driver.get("children", [])
         if not isinstance(receipt_children, list):
             raise InteropError("driver children must be an ordered list")
@@ -342,6 +346,9 @@ def local_receipt_for_unit(
         if not isinstance(run_ids, list) or len(run_ids) != len(receipt_children):
             raise InteropError("driver must supply one run id per receipt child")
     charges_reconciled = receipt.get("charge_verified") is True
+    reference_run = copy.deepcopy(driver.get("reference_run")) if mapped_status == "empty" else None
+    if mapped_status != "empty" and driver.get("reference_run") is not None:
+        raise InteropError("reference_run is only valid for an empty Local receipt")
     if not charges_reconciled and mapped_status == "empty" and actual_charge == 0.0:
         # An empty Q2 root spends nothing; its zero charge is reconciled by
         # construction rather than by a missing invoice.
@@ -377,6 +384,7 @@ def local_receipt_for_unit(
         "failure_cause": driver.get("failure_cause")
         or getattr(status, "infrastructure_reason", None),
         "charges_reconciled": charges_reconciled,
+        **({"reference_run": reference_run} if reference_run is not None else {}),
     }
     return local_receipt
 
@@ -487,6 +495,10 @@ def snapshot_for_local(manifest: StageManifest, state: Mapping[str, Any]) -> dic
         for attempt in sorted(attempts):
             intent_key = (manifest.stage_digest, root.task, root.root_id, attempt)
             intents[intent_key] = {
+                "stage_digest": manifest.stage_digest,
+                "task": root.task,
+                "root_id": root.root_id,
+                "attempt": attempt,
                 "owner": owner_token(manifest, {"key": key, "attempt": attempt}),
                 "children": copy.deepcopy(root.local["children"]),
                 "reservation": {
@@ -661,15 +673,18 @@ def close_batch(
         if requested[key]:
             raise InteropError(f"batch {number} close refuses unresolved {key}: {requested[key]}")
     prior = (state.get("batch_closes") or {}).get(str(number - 1))
-    close = {
-        "schema": "r1.batch.batch-receipt/v1",
-        "stage_digest": manifest.stage_digest,
-        "batch": number,
-        "root_ids": list(root_ids),
-        "receipt_sha256": [_sha(receipt) for receipt in receipts],
-        "previous_close_sha256": None if number == 1 else (prior or {}).get("close_sha256"),
-        "reconciliation": requested,
-    }
-    close["close_sha256"] = _sha(close)
+    if local_manifest is not None and any(root.local is not None for root in manifest.roots):
+        close = build_batch_close(local_manifest, snapshot, number, reconciliation=requested)
+    else:
+        close = {
+            "schema": "r1.batch.batch-receipt/v1",
+            "stage_digest": manifest.stage_digest,
+            "batch": number,
+            "root_ids": list(root_ids),
+            "receipt_sha256": [_sha(receipt) for receipt in receipts],
+            "previous_close_sha256": None if number == 1 else (prior or {}).get("close_sha256"),
+            "reconciliation": requested,
+        }
+        close["close_sha256"] = _sha(close)
     ledger.record_batch_close(close)
     return close

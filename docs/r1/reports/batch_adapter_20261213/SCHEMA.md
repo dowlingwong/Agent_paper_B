@@ -223,17 +223,20 @@ report is missing.
 - **Freeze:** new submissions stop, but polling and charge/receipt collection for
   existing jobs continue read-only.
 
-## 5. What Local may replace
+## 5. Integrated Local policy
 
-`manifest.validate` is the only schema hook. The monitor consumes a
-`StageManifest`; a Local validator that returns an equivalent object (or this
-one) is sufficient. **A replacement `StageManifest` must supply
-`Root.script_index`, `Root.script_sha256` and, when `command[0]` is a path, a
-non-empty `Root.executable_sha256`.** The monitor passes them to the adapter,
-which refuses to launch without them. Local's ledger/validator may own the
-durable keyed reservations; Compute's adapter only requires the stable key and
-remote name. Please confirm or amend this schema in your report so the two units
-do not diverge.
+The monitor consumes a `StageManifest`; Local's independent policy lives in
+`r1/batch/policy.py` (moved out of `r1/c3` by `local/20261213-12`). A replacement
+`StageManifest` must supply `Root.script_index`, `Root.script_sha256` and, when
+`command[0]` is a path, a non-empty `Root.executable_sha256`. The monitor passes
+them to the adapter, which refuses to launch without them.
+
+Compute's `ledger.jsonl` is the only durable ledger. Local's reference
+`BatchLedger` remains available for synthetic policy tests, but the integrated
+path never writes it. `r1.batch.policy.project_compute_manifest` is Local's
+tested generator entry point; it parses the accepted Local manifest and delegates
+to the agreed projection. Local identifiers are ASCII-only, so Unicode
+confusables cannot bypass the one-shot exclusions.
 
 ## 6. v1.1 integration additions (`compute/20261213-12`)
 
@@ -288,3 +291,23 @@ manifest allowlist and are validated by Local's validator before use:
   `failure_cause: infrastructure_lost_ack`, `positive_absence: true`, zero
   charge and `charges_reconciled: true`, so a successful retry closes with
   attempt sequence `[1, 2]`.
+
+## 7. Local integration additions (`local/20261213-12`)
+
+- `r1.batch.policy.retry_decision` is the single retry decision point. It returns
+  `ALLOW`, `HOLD` (an earlier roster root has no first-attempt receipt; no halt),
+  or `DENY` (stop). Compute calls it for every Local-carried root before recording
+  a retry. A known adjacent two-root infrastructure streak is evaluated before the
+  gap result.
+- The reference `BatchLedger` uses one deterministic owner per stage
+  (`local-<stage_digest[:16]>`). Its halt records are stage-scoped; a halt in one
+  stage does not block another stage in the same file.
+- An `empty` Paper C Q2 receipt may carry an additive `reference_run` object:
+  `{run_id, job_id, resources, actual_charge}`. Top-level branch resources and
+  charge remain zero. Local's accounting, duplicate-ID checks and batch-close
+  validation include the reference run.
+- `r1.batch.policy.map_compute_status` owns the Compute→Local status mapping,
+  including driver-declared `empty` and adapter-verified infrastructure stops.
+- `r1.batch.policy.build_batch_close` and `validate_batch_close` own Local's
+  hash-linked close payload. Compute's `interop.close_batch` calls the builder for
+  Local-carried batches and records it in the one Compute ledger.

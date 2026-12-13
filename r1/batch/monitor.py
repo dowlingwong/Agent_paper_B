@@ -654,10 +654,31 @@ class Monitor:
                 by="monitor",
             )
             return
+        root_id = unit.get("root_id") or ""
+        if self.local_manifest is not None and self.manifest.root(root_id).local is not None:
+            from .policy import BatchStop, RetryDecision, retry_decision
+            snapshot = interop.snapshot_for_local(self.manifest, self.ledger.state())
+            try:
+                decision = retry_decision(self.local_manifest, snapshot, root_id)
+            except BatchStop as exc:
+                self.ledger.freeze(f"Local retry policy refused {key}: {exc}", unit=key, by="monitor")
+                return
+            if decision is RetryDecision.HOLD:
+                return
+            if decision is RetryDecision.DENY:
+                first = self.ledger.state().get("first_attempt_outcomes", {})
+                roster = [root.root_id for root in self.manifest.roots]
+                adjacent = any(first.get(left) == first.get(right) == "infra"
+                               for left, right in zip(roster, roster[1:]))
+                detail = ("two consecutive distinct roots have an infrastructure first-attempt failure"
+                          if adjacent else "Local retry policy denied the attempt")
+                self.ledger.freeze(f"retry refused for {key}: {detail}", unit=key, by="monitor")
+                return
+            self.ledger.record_retry(key, reason or "unknown", {"decision": "allow"})
+            return
         # B1: a retry may not run ahead of an earlier roster root that has no
         # first-attempt outcome yet (out-of-order gap).
         roster = [root.root_id for root in self.manifest.roots]
-        root_id = unit.get("root_id") or ""
         first = self.ledger.state().get("first_attempt_outcomes", {})
         if root_id in roster:
             earlier = roster[: roster.index(root_id)]
@@ -1119,7 +1140,7 @@ def main(argv: list[str] | None = None) -> int:
     if any(root.local is not None for root in manifest.roots):
         if not args.local_manifest:
             parser.error("a Local-carried manifest requires --local-manifest and Local's validator")
-        from r1.c3 import batch as local_policy
+        from r1.batch import policy as local_policy
 
         local_manifest = local_policy.parse_manifest(json.loads(Path(args.local_manifest).read_text()))
         local_validator = local_policy.validate_receipt

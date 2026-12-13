@@ -1,4 +1,4 @@
-# Batch integration `compute/20261213-12` — Compute half and joint e2e
+# Batch integration `local/20261213-12` + `compute/20261213-12` — joint delivery
 
 **Task.** `compute/20261213-12` (joint card, `origin/coord/coordinator`). Base
 `origin/main` `28fdef104daaacc4d9dbd919e8ead3bf230672d2`. This is inert
@@ -19,35 +19,32 @@ are the scientific admission contract: `status`, `start_hash`, `restore_hash`,
 `run_ids`, `job_ids`, `seed_sets`, `checksums`, `resources`, `missingness`,
 `aa`, `failure_cause`.
 
-## Compute-side acceptance run
+## What Local changed
 
-`e2e_integration.py` (this directory) is the integrated synthetic run.  It uses
-`SyntheticAdapter` only, no scheduler, no host, no evidence input.  It covers:
+The Local half is implemented on the joint branch:
+
+- moved `r1/c3/batch.py` to `r1/batch/policy.py` and updated every import;
+- added the tested `project_compute_manifest` entry point and made the projection
+  validate the complete Local manifest before Compute validation;
+- fixed L1 with `RetryDecision.ALLOW/HOLD/DENY`; Compute now calls this single
+  decision point for Local-carried roots;
+- fixed L2 with stage-scoped reference-ledger halts and L3 with a deterministic
+  stage owner;
+- fixed L4 with an additive `reference_run` block for empty Q2 roots, included in
+  accounting, duplicate-ID checks and close validation;
+- fixed L5 with ASCII-only Local identifiers plus Compute's command/path
+  validator, and L6 with the module move;
+- added Local-owned status mapping and hash-linked batch-close builders.
+
+## Joint acceptance run
+
+`e2e_integration.py` (this directory) is the integrated synthetic run. It uses
+`SyntheticAdapter` only, no scheduler, no host, no evidence input. It covers:
 two lanes and a short final batch; a monitor restart under a new identity;
 a lost acknowledgement reconciled without a duplicate; a two-distinct-root
 infrastructure streak that freezes; an empty Paper C Q2 root with zero
-resources and a declared reason; and the batch-close hash chain.  Local's own
+resources and a declared reason; and the batch-close hash chain. Local's own
 `validate_receipt` is the validator in every completed-root scenario.
-
-## What is still Local's half
-
-The card assigns these to `local/20261213-12`; Compute has not edited
-`r1/c3/batch.py`:
-
-- the tested generator entry point that calls `interop.project_local_manifest`
-  with the Coordinator's commands and digests (Compute's function is the
-  reference implementation, not the ownership transfer);
-- Local's acceptance of the schema additions in `SCHEMA.md` §6;
-- Local's `validate_receipt` callable wired into the monitor for the joint
-  acceptance run (Compute can inject it read-only today);
-- L1–L6 fixes and the module move out of `r1/c3` (Local unit 8);
-- the status mapping surface: Compute emits Local's `status` values, but Local
-  owns the policy that accepts an `empty`/`infrastructure_stop` receipt.
-
-Until Local's -12 lands, the joint card is **not fully done**: Compute's half is
-delivered and the integrated run passes with Local's current validator, but the
-second owner must confirm the generator ownership and the module move before a
-coordinator tier-E review can accept the whole card.
 
 ## Tests
 
@@ -55,11 +52,11 @@ coordinator tier-E review can accept the whole card.
 PYTHONPATH=. python3.11 -m pytest -q -p no:cacheprovider r1/tests/test_batch_*.py
 ```
 
-The new file is `r1/tests/test_batch_integration.py` (27 tests).  It covers the
-projection, one-unit-per-root counts, Local validation over the Compute ledger,
-the empty Q2 root, lost-ack, restart, retry streak, batch-close refusal, the
-Git-work-tree refusal, the cleared GPU environment, the per-arm cap, the
-liveness timeout, charge freshness and the remote GPU probe parser.
+The joint batch suite currently has **299 passing tests**. In addition to the
+Compute integration tests, Local adds regressions for the generator entry point,
+no-retry projection, excluded commands, retry-gap HOLD, stage-scoped halts,
+stable ownership, Unicode confusables, empty-Q2 reference cost, status mapping
+and close-payload validation.
 
 ## Delta after the first re-review (B6–B8)
 
@@ -97,9 +94,8 @@ Four regressions cover the three paths:
   unit may not have allocated memory yet at the instant the submit returns, so
   it does not assert a memory figure.  This is a visibility guard, not a
   memory-attribution proof.
-- Local's `_retry_allowed`/`_halt_after_receipt` are not yet the decision point;
-  Compute holds its own retry/streak policy and Local owns unit 5 of the joint
-  card.  Until Local -12 lands, the two policy surfaces must be reconciled.
+- Local's `retry_decision` is now the single decision point for Local-carried
+  roots; Compute retains its non-Local reference path.
 - The host-counter source is not a scheduler invoice; a backend with a real
   scheduler report should inject that instead.  The live sample is a lower
   bound, not an equality proof: the monitor records the sampling gap and freezes

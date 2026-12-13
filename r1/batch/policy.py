@@ -10,6 +10,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 import copy
 from dataclasses import dataclass
+from enum import Enum
 import fcntl
 import hashlib
 import json
@@ -19,6 +20,7 @@ from pathlib import Path
 import re
 import threading
 from typing import Any, Iterator, Mapping
+import unicodedata
 
 
 MANIFEST_SCHEMA = "r1_batch_manifest/v1"
@@ -68,6 +70,21 @@ class BatchStop(RuntimeError):
 
 class BatchConflict(BatchStop):
     """A keyed reservation or receipt was replayed with different bytes."""
+
+
+class RetryHeld(BatchStop):
+    """A retry is not yet admissible because an earlier root is unresolved."""
+
+
+class RetryDecision(Enum):
+    ALLOW = "allow"
+    HOLD = "hold"
+    DENY = "deny"
+
+
+def stage_owner(manifest: "BatchManifest") -> str:
+    """One stable owner identity per stage, independent of process or checkout."""
+    return f"local-{manifest.stage_digest[:16]}"
 
 
 def _canonical(value: Any) -> bytes:
@@ -120,6 +137,9 @@ def _text(value: Any, label: str) -> str:
 
 
 def _refuse_protected(value: str, label: str) -> None:
+    if not value.isascii():
+        raise BatchStop(f"{label} must use ASCII identifiers; Unicode confusables are refused")
+    value = unicodedata.normalize("NFKC", value)
     separated = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", value)
     normalized = re.sub(r"[^a-z0-9]+", "_", separated.casefold()).strip("_")
     compact = re.sub(r"[^a-z0-9]+", "", value.casefold())
@@ -163,6 +183,51 @@ def _nonnegative(value: Any, label: str, *, integer: bool = False) -> int | floa
 
 def child_key(child: Mapping[str, Any]) -> str:
     return ":".join(str(child[key]) for key in CHILD_KEYS)
+
+
+def receipt_run_ids(receipt: Mapping[str, Any]) -> list[str]:
+    values = list(receipt.get("run_ids") or [])
+    reference = receipt.get("reference_run")
+    if isinstance(reference, Mapping):
+        values.append(reference.get("run_id"))
+    return values
+
+
+def receipt_job_ids(receipt: Mapping[str, Any]) -> list[str]:
+    values = list(receipt.get("job_ids") or [])
+    reference = receipt.get("reference_run")
+    if isinstance(reference, Mapping):
+        values.append(reference.get("job_id"))
+    return values
+
+
+def receipt_resource_totals(receipt: Mapping[str, Any]) -> dict[str, int | float]:
+    totals = dict(receipt.get("resources") or {})
+    reference = receipt.get("reference_run")
+    if isinstance(reference, Mapping):
+        for key, value in (reference.get("resources") or {}).items():
+            totals[key] = totals.get(key, 0) + value
+    return totals
+
+
+def receipt_actual_charge(receipt: Mapping[str, Any]) -> int | float:
+    total = (receipt.get("charges") or {}).get("actual", 0)
+    reference = receipt.get("reference_run")
+    if isinstance(reference, Mapping):
+        total += reference.get("actual_charge", 0)
+    return total
+
+
+def map_compute_status(status: Any, driver: Mapping[str, Any] | None = None) -> str:
+    """Map Compute process state plus the driver declaration to Local status."""
+    declared = (driver or {}).get("status")
+    if isinstance(declared, str) and declared in TERMINAL_STATUSES:
+        return declared
+    if getattr(status, "state", None) == "done" and getattr(status, "exit", None) == 0:
+        return "complete"
+    if getattr(status, "infrastructure_reason", None) is not None:
+        return "infrastructure_stop"
+    return "scientific_failure"
 
 
 def _formula_field(formula: str) -> str:
@@ -409,12 +474,13 @@ def _accounting_totals(manifest: BatchManifest, snapshot: Mapping[str, Any], ext
             if record["stage_digest"] != manifest.stage_digest:
                 continue
             receipt = record["receipt"]
-            if field in receipt["resources"]:
-                total += receipt["resources"][field]
+            resources = receipt_resource_totals(receipt)
+            if field in resources:
+                total += resources[field]
             elif field == "reserved_charge":
                 total += receipt["charges"]["reserved"]
             else:
-                total += receipt["charges"]["actual"]
+                total += receipt_actual_charge(receipt)
         for key, record in snapshot["intents"].items():
             if record["stage_digest"] != manifest.stage_digest or key in snapshot["receipts"]:
                 continue
@@ -503,9 +569,11 @@ class BatchLedger:
                     type(record.get("writer_fence")) is not int:
                 raise BatchStop(f"ledger line {number} has an invalid envelope")
             if record["type"] == "halt":
-                if record.get("stage_digest") != "*" or record.get("task") != "*" or \
-                        record.get("attempt") != 0 or not isinstance(record.get("reason"), str) or \
-                        not record["reason"]:
+                halt_stage = record.get("stage_digest")
+                if (halt_stage != "*" and not isinstance(halt_stage, str)) or \
+                        (halt_stage != "*" and not HEX.fullmatch(halt_stage)) or \
+                        record.get("task") != "*" or record.get("attempt") != 0 or \
+                        not isinstance(record.get("reason"), str) or not record["reason"]:
                     raise BatchStop(f"ledger line {number} has an invalid halt envelope")
             else:
                 _hex(record.get("stage_digest"), f"ledger line {number} stage_digest")
@@ -527,15 +595,15 @@ class BatchLedger:
                 if any(record.get(field) != record["receipt"].get(field)
                        for field in ("stage_digest", "task", "root_id", "attempt")):
                     raise BatchStop(f"ledger line {number} receipt envelope differs from its payload")
-                run_ids = record["receipt"].get("run_ids")
-                if not isinstance(run_ids, list) or any(not isinstance(run_id, str) for run_id in run_ids):
+                run_ids = receipt_run_ids(record["receipt"])
+                if any(not isinstance(run_id, str) or not run_id for run_id in run_ids):
                     raise BatchStop(f"ledger line {number} has invalid run ids")
                 stage_run_ids = seen_run_ids.setdefault(record["stage_digest"], set())
                 if len(set(run_ids)) != len(run_ids) or stage_run_ids.intersection(run_ids):
                     raise BatchStop(f"ledger line {number} duplicates a run id")
                 stage_run_ids.update(run_ids)
-                job_ids = record["receipt"].get("job_ids")
-                if not isinstance(job_ids, list) or any(not isinstance(job_id, str) or not job_id for job_id in job_ids):
+                job_ids = receipt_job_ids(record["receipt"])
+                if any(not isinstance(job_id, str) or not job_id for job_id in job_ids):
                     raise BatchStop(f"ledger line {number} has invalid job ids")
                 stage_job_ids = seen_job_ids.setdefault(record["stage_digest"], set())
                 if len(set(job_ids)) != len(job_ids) or stage_job_ids.intersection(job_ids):
@@ -603,21 +671,25 @@ class BatchLedger:
             os.close(fd)
         _fsync_dir(self.path.parent)
 
-    def _halt_locked(self, records: list[dict], reason: str) -> None:
-        if any(record["type"] == "halt" for record in records):
+    def _halt_locked(self, records: list[dict], reason: str, stage_digest: str | None = None) -> None:
+        stage_digest = stage_digest or "*"
+        if any(record["type"] == "halt" and record.get("stage_digest") in {"*", stage_digest}
+               for record in records):
             return
-        self._append({"type": "halt", "stage_digest": "*", "task": "*", "root_id": reason,
+        self._append({"type": "halt", "stage_digest": stage_digest, "task": "*", "root_id": reason,
                       "attempt": 0, "reason": reason})
 
     @staticmethod
-    def _require_not_halted(records: list[dict]) -> None:
-        if any(record["type"] == "halt" for record in records):
+    def _require_not_halted(records: list[dict], stage_digest: str | None = None) -> None:
+        if any(record["type"] == "halt" and
+               (stage_digest is None or record.get("stage_digest") in {"*", stage_digest})
+               for record in records):
             raise BatchStop("batch ledger is halted; coordinator disposition is required")
 
-    def _halt_external(self, reason: str) -> None:
+    def _halt_external(self, reason: str, stage_digest: str | None = None) -> None:
         with self._writer():
             records = self._records()
-            self._halt_locked(records, reason)
+            self._halt_locked(records, reason, stage_digest)
 
     @staticmethod
     def _key(record: dict) -> tuple:
@@ -646,10 +718,11 @@ class BatchLedger:
             return self._snapshot_records(self._records())
 
     def reserve(self, manifest: BatchManifest, root_id: str, *, attempt: int = 1,
-                owner: str = "local") -> dict:
+                owner: str | None = None) -> dict:
         if type(attempt) is not int or attempt < 1:
             raise BatchStop("attempt must be a positive integer")
         root = manifest.root(root_id)
+        owner = owner or stage_owner(manifest)
         _text(owner, "reservation owner")
         intent = {
             "type": "intent", "stage_digest": manifest.stage_digest, "task": root["task"],
@@ -672,10 +745,10 @@ class BatchLedger:
                 if record["type"] == "intent" and self._key(record) == key:
                     if _canonical(record) != _canonical({"schema": LEDGER_SCHEMA,
                                                           "writer_fence": record["writer_fence"], **intent}):
-                        self._halt_locked(records, f"conflicting reservation {key}")
+                        self._halt_locked(records, f"conflicting reservation {key}", manifest.stage_digest)
                         raise BatchConflict(f"conflicting reservation for {key}")
                     return record
-            self._require_not_halted(records)
+            self._require_not_halted(records, manifest.stage_digest)
             snapshot = self._snapshot_records(records)
             root_batch = next(number for number, batch in enumerate(manifest.batches(), start=1)
                               if root_id in batch)
@@ -684,7 +757,7 @@ class BatchLedger:
                                 record["stage_digest"] == manifest.stage_digest and
                                 record.get("batch") == root_batch - 1]
                 if len(prior_closes) != 1:
-                    self._halt_locked(records, f"batch {root_batch} started before batch {root_batch - 1} closed")
+                    self._halt_locked(records, f"batch {root_batch} started before batch {root_batch - 1} closed", manifest.stage_digest)
                     raise BatchStop("reservation requires the preceding batch close")
             order = [item["root_id"] for item in manifest.roots]
             if attempt == 1:
@@ -692,28 +765,30 @@ class BatchLedger:
                 index = order.index(root_id)
                 missing_prior = [prior for prior in order[:index] if prior not in reserved_roots]
                 if missing_prior:
-                    self._halt_locked(records, f"out-of-order reservation before {missing_prior}")
+                    self._halt_locked(records, f"out-of-order reservation before {missing_prior}", manifest.stage_digest)
                     raise BatchStop(f"out-of-order reservation; reserve {missing_prior[0]} first")
             active = [key for key in snapshot["intents"]
                       if key[0] == manifest.stage_digest and key not in snapshot["receipts"]]
             if len(active) >= manifest.data["batch"]["concurrency"]:
                 raise BatchStop("batch concurrency limit reached; wait for a verified terminal unit")
             if attempt > manifest.data["retry"]["max_attempts"]:
-                self._halt_locked(records, "reservation attempt exceeds retry.max_attempts")
+                self._halt_locked(records, "reservation attempt exceeds retry.max_attempts", manifest.stage_digest)
                 raise BatchStop("reservation attempt exceeds retry.max_attempts")
             if attempt > 1:
                 try:
-                    allowed = _retry_allowed(manifest, snapshot, root_id)
+                    decision = retry_decision(manifest, snapshot, root_id)
                 except BatchStop as exc:
-                    self._halt_locked(records, f"reservation retry refused for {root_id}: {exc}")
+                    self._halt_locked(records, f"reservation retry refused for {root_id}: {exc}", manifest.stage_digest)
                     raise
-                if not allowed:
-                    self._halt_locked(records, f"reservation retry refused for {root_id}")
+                if decision is RetryDecision.HOLD:
+                    raise RetryHeld(f"retry for {root_id} is held until earlier roster roots resolve")
+                if decision is RetryDecision.DENY:
+                    self._halt_locked(records, f"reservation retry refused for {root_id}", manifest.stage_digest)
                     raise BatchStop("reservation retry is not allowed by policy or prior receipt")
             try:
                 _check_accounting(manifest, snapshot, intent)
             except BatchStop as exc:
-                self._halt_locked(records, f"admission accounting stop: {exc}")
+                self._halt_locked(records, f"admission accounting stop: {exc}", manifest.stage_digest)
                 raise
             self._append(intent)
             return self._records()[-1]
@@ -728,10 +803,10 @@ class BatchLedger:
                 "receipt_sha256": _sha(_canonical(receipt)), "receipt": receipt,
             }
         except BatchStop as exc:
-            self._halt_external(f"invalid receipt refused: {exc}")
+            self._halt_external(f"invalid receipt refused: {exc}", receipt.get("stage_digest") if isinstance(receipt, dict) else None)
             raise
         except (TypeError, ValueError, KeyError) as exc:
-            self._halt_external(f"malformed receipt refused: {type(exc).__name__}: {exc}")
+            self._halt_external(f"malformed receipt refused: {type(exc).__name__}: {exc}", receipt.get("stage_digest") if isinstance(receipt, dict) else None)
             raise BatchStop(f"malformed receipt: {type(exc).__name__}: {exc}") from exc
         with self._writer():
             records = self._records()
@@ -740,10 +815,10 @@ class BatchLedger:
                 if record["type"] == "receipt" and self._key(record) == key:
                     if _canonical(record) != _canonical({"schema": LEDGER_SCHEMA,
                                                           "writer_fence": record["writer_fence"], **envelope}):
-                        self._halt_locked(records, f"conflicting receipt {key}")
+                        self._halt_locked(records, f"conflicting receipt {key}", manifest.stage_digest)
                         raise BatchConflict(f"conflicting receipt for {key}")
                     return False
-            self._require_not_halted(records)
+            self._require_not_halted(records, manifest.stage_digest)
             snapshot = self._snapshot_records(records)
             try:
                 validate_receipt(manifest, receipt, snapshot)
@@ -754,25 +829,25 @@ class BatchLedger:
                 existing_run_ids = {
                     run_id for record in snapshot["receipts"].values()
                     if record["stage_digest"] == manifest.stage_digest
-                    for run_id in record["receipt"].get("run_ids", [])
+                    for run_id in receipt_run_ids(record["receipt"])
                 }
-                duplicates = existing_run_ids.intersection(receipt["run_ids"])
+                duplicates = existing_run_ids.intersection(receipt_run_ids(receipt))
                 if duplicates:
                     raise BatchStop(f"receipt repeats run ids from another unit: {sorted(duplicates)}")
                 existing_job_ids = {
                     job_id for record in snapshot["receipts"].values()
                     if record["stage_digest"] == manifest.stage_digest
-                    for job_id in record["receipt"].get("job_ids", [])
+                    for job_id in receipt_job_ids(record["receipt"])
                 }
-                duplicate_jobs = existing_job_ids.intersection(receipt["job_ids"])
+                duplicate_jobs = existing_job_ids.intersection(receipt_job_ids(receipt))
                 if duplicate_jobs:
                     raise BatchStop(f"receipt repeats job ids from another unit: {sorted(duplicate_jobs)}")
             except BatchStop as exc:
-                self._halt_locked(records, f"receipt refused for {key}: {exc}")
+                self._halt_locked(records, f"receipt refused for {key}: {exc}", manifest.stage_digest)
                 raise
             self._append(envelope)
             if _halt_after_receipt(manifest, self._snapshot_records(records + [envelope]), receipt):
-                self._halt_locked(records + [envelope], f"receipt policy halt {key}")
+                self._halt_locked(records + [envelope], f"receipt policy halt {key}", manifest.stage_digest)
             return True
 
     def close_batch(self, manifest: BatchManifest, number: int, *, reconciliation: dict) -> dict:
@@ -781,7 +856,7 @@ class BatchLedger:
         except BatchStop as exc:
             with self._writer():
                 records = self._records()
-                self._halt_locked(records, f"batch close refused: {exc}")
+                self._halt_locked(records, f"batch close refused: {exc}", manifest.stage_digest)
             raise
 
     def _close_batch_locked(self, manifest: BatchManifest, number: int, *, reconciliation: dict) -> dict:
@@ -794,7 +869,7 @@ class BatchLedger:
                 raise BatchStop(f"batch close refuses unresolved {key}")
         with self._writer():
             records = self._records()
-            self._require_not_halted(records)
+            self._require_not_halted(records, manifest.stage_digest)
             snapshot = self._snapshot_records(records)
             for key in snapshot["receipts"]:
                 if key[0] != manifest.stage_digest:
@@ -844,7 +919,7 @@ class BatchLedger:
             )
             seen_run_ids = set()
             for record in stage_receipts:
-                for run_id in record["receipt"].get("run_ids", []):
+                for run_id in receipt_run_ids(record["receipt"]):
                     if run_id in seen_run_ids:
                         raise BatchStop(f"duplicate run id across units or attempts: {run_id}")
                     seen_run_ids.add(run_id)
@@ -870,7 +945,7 @@ class BatchLedger:
                     actual = [_sha(_canonical(r["receipt"])) for r in stage_receipts]
                     if stored != actual or _canonical(record) != _canonical({
                             "schema": LEDGER_SCHEMA, "writer_fence": record["writer_fence"], **close}):
-                        self._halt_locked(records, f"conflicting batch close {number}")
+                        self._halt_locked(records, f"conflicting batch close {number}", manifest.stage_digest)
                         raise BatchConflict(f"conflicting batch close for batch {number}")
                     return record
             self._append(close)
@@ -882,7 +957,9 @@ def _receipt_key(receipt: Mapping[str, Any]) -> tuple:
 
 
 def validate_receipt(manifest: BatchManifest, receipt: Any, snapshot: Mapping[str, Any] | None = None) -> dict:
-    value = _exact(receipt, RECEIPT_KEYS, "receipt")
+    if not isinstance(receipt, dict) or set(receipt) not in (RECEIPT_KEYS, RECEIPT_KEYS | {"reference_run"}):
+        _exact(receipt, RECEIPT_KEYS, "receipt")
+    value = receipt
     if value["schema"] != RECEIPT_SCHEMA:
         raise BatchStop(f"receipt schema must be {RECEIPT_SCHEMA}")
     if value["stage_digest"] != manifest.stage_digest:
@@ -999,6 +1076,28 @@ def validate_receipt(manifest: BatchManifest, receipt: Any, snapshot: Mapping[st
     if value["status"] == "empty" and (any(resources[key] != 0 for key in resources) or
                                        charges["actual"] != 0):
         raise BatchStop("empty Q2 receipt must carry zero branch resources and charge")
+    reference = value.get("reference_run")
+    if reference is not None:
+        if value["status"] != "empty":
+            raise BatchStop("reference_run is only valid for an empty Q2 receipt")
+        reference = _exact(reference, {"run_id", "job_id", "resources", "actual_charge"}, "reference_run")
+        _text(reference["run_id"], "reference_run.run_id")
+        _text(reference["job_id"], "reference_run.job_id")
+        reference_resources = _exact(reference["resources"], {
+            "worker_runs", "manager_calls", "device_seconds", "cpu_seconds", "tokens",
+        }, "reference_run.resources")
+        _nonnegative(reference_resources["worker_runs"], "reference worker_runs", integer=True)
+        _nonnegative(reference_resources["manager_calls"], "reference manager_calls", integer=True)
+        for key in ("device_seconds", "cpu_seconds", "tokens"):
+            _nonnegative(reference_resources[key], f"reference {key}")
+        _nonnegative(reference["actual_charge"], "reference_run.actual_charge")
+        if reference["actual_charge"] > charges["reserved"]:
+            raise BatchStop("reference run actual charge exceeds its reservation")
+        totals = receipt_resource_totals(value)
+        if totals["worker_runs"] > root["budgets"]["worker_runs"] or \
+                totals["manager_calls"] > root["budgets"]["manager_calls"] or \
+                any(totals[key] > root["budgets"][key] for key in ("device_seconds", "cpu_seconds", "tokens")):
+            raise BatchStop("reference run resources exceed the root budgets")
     if not isinstance(value["missingness"], list):
         raise BatchStop("receipt missingness must be a list")
     valid_children = {child_key(child) for child in root["children"]}
@@ -1061,55 +1160,42 @@ def _halt_after_receipt(manifest: BatchManifest, snapshot: Mapping[str, Any], re
         return True
     if receipt["status"] != "infrastructure_stop":
         return False
-    policy = manifest.data["retry"]
-    if receipt["attempt"] >= policy["max_attempts"]:
-        return True
-    if policy["permission"] != "one_infrastructure_retry" or receipt["failure_cause"] not in policy["allowlist"]:
-        return True
-    first = []
-    for root in manifest.roots:
-        rows = [record for key, record in snapshot["receipts"].items()
-                if key[:3] == (manifest.stage_digest, root["task"], root["root_id"]) and key[3] == 1]
-        if rows:
-            first.append(rows[0]["receipt"]["status"])
-        else:
-            first.append(None)
-    threshold = manifest.data["retry"]["distinct_root_streak"]
-    streak = 0
-    for status in first:
-        streak = streak + 1 if status == "infrastructure_stop" else 0
-        if streak >= threshold:
-            return True
-    return False
+    return retry_decision(manifest, snapshot, receipt["root_id"]) is RetryDecision.DENY
 
 
-def _retry_allowed(manifest: BatchManifest, snapshot: Mapping[str, Any], root_id: str) -> bool:
-    if snapshot.get("halts"):
+def retry_decision(manifest: BatchManifest, snapshot: Mapping[str, Any], root_id: str) -> RetryDecision:
+    """The single retry decision point: ALLOW, HOLD for a gap, or DENY/STOP."""
+    if any(halt.get("stage_digest") in {"*", manifest.stage_digest}
+           for halt in snapshot.get("halts", [])):
         raise BatchStop("batch ledger is halted; coordinator disposition is required")
     root = manifest.root(root_id)
-    matches = [record for key, record in snapshot["receipts"].items()
-               if key[:3] == (manifest.stage_digest, root["task"], root_id)]
+    matches = sorted(
+        (record for key, record in snapshot["receipts"].items()
+         if key[:3] == (manifest.stage_digest, root["task"], root_id)),
+        key=lambda record: record["attempt"],
+    )
+    if not matches:
+        return RetryDecision.DENY
     if len(matches) > 1:
-        return False
-    if len(matches) != 1:
-        raise BatchStop("retry decision needs a terminal receipt")
+        return RetryDecision.DENY
     receipt = matches[0]["receipt"]
     validate_receipt(manifest, receipt, snapshot)
     if receipt["status"] != "infrastructure_stop":
-        return False
+        return RetryDecision.DENY
     policy = manifest.data["retry"]
     if policy["permission"] != "one_infrastructure_retry" or policy["max_attempts"] < 2:
-        return False
+        return RetryDecision.DENY
     if receipt["attempt"] >= policy["max_attempts"]:
-        return False
+        return RetryDecision.DENY
     if receipt["failure_cause"] not in policy["allowlist"] or receipt["failure_cause"] in manifest.data["stop_conditions"]:
-        return False
+        return RetryDecision.DENY
     if receipt["charges_reconciled"] is not True or any(
             row["code"] != "resolved" for row in receipt["missingness"]):
-        return False
+        return RetryDecision.DENY
+
     order = [item["root_id"] for item in manifest.roots]
     index = order.index(root_id)
-    first_status = {}
+    first_status: dict[str, str] = {}
     for item in manifest.roots:
         rows = [record for key, record in snapshot["receipts"].items()
                 if key[:3] == (manifest.stage_digest, item["task"], item["root_id"]) and key[3] == 1]
@@ -1117,20 +1203,108 @@ def _retry_allowed(manifest: BatchManifest, snapshot: Mapping[str, Any], root_id
             raise BatchStop("retry decision found duplicate first attempts")
         if rows:
             first_status[item["root_id"]] = rows[0]["receipt"]["status"]
-    for prior in order[:index]:
-        if prior not in first_status:
-            raise BatchStop("retry decision has an out-of-order receipt gap")
+
+    # A known adjacent two-root infrastructure streak stops even if an earlier
+    # root is still unresolved. A lone failure with an earlier gap only holds.
     streak = 0
     for prior in order[:index + 1]:
-        if first_status.get(prior) == "infrastructure_stop":
-            streak += 1
-        else:
-            streak = 0
+        streak = streak + 1 if first_status.get(prior) == "infrastructure_stop" else 0
         if streak >= policy["distinct_root_streak"]:
-            return False
-    return True
+            return RetryDecision.DENY
+    if any(prior not in first_status for prior in order[:index]):
+        return RetryDecision.HOLD
+    return RetryDecision.ALLOW
+
+
+def _retry_allowed(manifest: BatchManifest, snapshot: Mapping[str, Any], root_id: str) -> bool:
+    return retry_decision(manifest, snapshot, root_id) is RetryDecision.ALLOW
 
 
 def retry_allowed(manifest: BatchManifest, ledger: BatchLedger, root_id: str) -> bool:
     """Apply the single infrastructure retry and ordered distinct-root streak rules."""
     return _retry_allowed(manifest, ledger.snapshot(), root_id)
+
+
+def project_compute_manifest(local_manifest: BatchManifest | Mapping[str, Any], **kwargs: Any) -> dict:
+    """Local-owned entry point for the agreed Compute manifest projection."""
+    parsed = local_manifest if isinstance(local_manifest, BatchManifest) else parse_manifest(local_manifest)
+    from r1.batch.interop import project_local_manifest
+    return project_local_manifest(parsed.data, **kwargs)
+
+
+def _close_receipts(manifest: BatchManifest, snapshot: Mapping[str, Any], root_ids: list[str]) -> list[dict]:
+    receipts: list[dict] = []
+    for root_id in root_ids:
+        root = manifest.root(root_id)
+        matches = sorted(
+            (record for key, record in snapshot["receipts"].items()
+             if key[:3] == (manifest.stage_digest, root["task"], root_id)),
+            key=lambda record: record["attempt"],
+        )
+        if not matches:
+            raise BatchStop(f"batch close needs a terminal receipt for {root_id}")
+        if [record["attempt"] for record in matches] != list(range(1, len(matches) + 1)):
+            raise BatchStop(f"batch close found a missing or duplicate attempt for {root_id}")
+        if len(matches) > manifest.data["retry"]["max_attempts"]:
+            raise BatchStop(f"batch close found too many attempts for {root_id}")
+        for prior in matches[:-1]:
+            validate_receipt(manifest, prior["receipt"], snapshot)
+            if prior["receipt"]["status"] != "infrastructure_stop":
+                raise BatchStop(f"batch close found a non-infrastructure prior attempt for {root_id}")
+            if prior["receipt"]["failure_cause"] not in manifest.data["retry"]["allowlist"] or \
+                    any(row["code"] != "resolved" for row in prior["receipt"]["missingness"]):
+                raise BatchStop(f"batch close found an unreconciled prior retry for {root_id}")
+        final = matches[-1]["receipt"]
+        validate_receipt(manifest, final, snapshot)
+        if final["status"] in {"infrastructure_stop", "policy_stop"}:
+            raise BatchStop(f"batch close refuses an unresolved terminal stop for {root_id}")
+        if final["missingness"] and any(row["code"] != "empty_root" for row in final["missingness"]):
+            raise BatchStop(f"batch close refuses missingness for {root_id}")
+        receipts.extend(record["receipt"] for record in matches)
+    seen_runs: set[str] = set()
+    seen_jobs: set[str] = set()
+    for receipt in receipts:
+        runs = receipt_run_ids(receipt)
+        jobs = receipt_job_ids(receipt)
+        if len(set(runs)) != len(runs) or seen_runs.intersection(runs):
+            raise BatchStop("batch close found duplicate run ids")
+        if len(set(jobs)) != len(jobs) or seen_jobs.intersection(jobs):
+            raise BatchStop("batch close found duplicate job ids")
+        seen_runs.update(runs)
+        seen_jobs.update(jobs)
+    _check_accounting(manifest, snapshot)
+    return receipts
+
+
+def build_batch_close(manifest: BatchManifest, snapshot: Mapping[str, Any], number: int,
+                      *, reconciliation: Mapping[str, Any]) -> dict:
+    """Build Compute's hash-linked close payload from Local's validated policy."""
+    roots = manifest.batch(number)
+    recon = _exact(dict(reconciliation), {"jobs", "leases", "billing", "artifacts"}, "reconciliation")
+    for key in recon:
+        _string_list(recon[key], f"reconciliation.{key}", nonempty=False)
+        if recon[key]:
+            raise BatchStop(f"batch close refuses unresolved {key}")
+    receipts = _close_receipts(manifest, snapshot, roots)
+    closes = snapshot.get("closes") or {}
+    prior = closes.get(str(number - 1)) if isinstance(closes, Mapping) else None
+    if prior is None and isinstance(closes, Mapping):
+        prior = closes.get((manifest.stage_digest, "__batch__", number - 1, 0))
+    close = {
+        "schema": "r1.batch.batch-receipt/v1",
+        "stage_digest": manifest.stage_digest,
+        "batch": number,
+        "root_ids": roots,
+        "receipt_sha256": [_sha(_canonical(receipt)) for receipt in receipts],
+        "previous_close_sha256": None if number == 1 else (prior or {}).get("close_sha256"),
+        "reconciliation": recon,
+    }
+    close["close_sha256"] = _sha(_canonical(close))
+    return close
+
+
+def validate_batch_close(manifest: BatchManifest, snapshot: Mapping[str, Any], close: Mapping[str, Any]) -> dict:
+    expected = build_batch_close(manifest, snapshot, close.get("batch"), reconciliation=close.get("reconciliation") or {})
+    if _canonical(dict(close)) != _canonical(expected):
+        raise BatchConflict("batch close differs from Local's validated hash-linked payload")
+    return dict(close)

@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -31,7 +30,7 @@ from r1.batch.adapter import SyntheticAdapter
 from r1.batch.ledger import Ledger
 from r1.batch.monitor import Monitor
 from r1.batch.util import iso, sha256_file
-from r1.c3 import batch as B
+from r1.batch import policy as B
 
 
 def local_data(*, n, size, paper="B", stage_type="b_t0_live_ablation", empty=False):
@@ -294,7 +293,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     base = Path(args.work) if args.work else Path(args.out).resolve().parent / "e2e-work"
     if base.exists():
-        shutil.rmtree(base)
+        raise SystemExit(f"refusing to reuse existing work directory: {base}")
     base.mkdir(parents=True)
     summary = {}
     all_ok = True
