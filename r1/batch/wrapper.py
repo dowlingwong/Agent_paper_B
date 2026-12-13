@@ -95,6 +95,20 @@ def main(argv: list[str] | None = None) -> int:
 
     run_dir = Path(args.run_dir).resolve()
     run_dir.mkdir(parents=True, exist_ok=True)
+    # Validation and execution are separated in time, and the stage root is
+    # writable by the units.  Re-check the script target immediately before
+    # the status write/Popen so a file planted after validation cannot turn
+    # into a symlink to a foreign script.
+    script_arg = next((arg for arg in command[1:] if os.path.isabs(arg)), None)
+    if script_arg is not None:
+        script = Path(script_arg)
+        if not script.is_file() or script.is_symlink():
+            print(f"REFUSE script is missing or a symlink at execution time: {script}", file=sys.stderr)
+            return 74
+        stage_root = run_dir.parent.resolve()
+        if script.is_relative_to(stage_root) and not script.resolve().is_relative_to(stage_root):
+            print(f"REFUSE script resolves outside the stage run root: {script}", file=sys.stderr)
+            return 74
     status_path = run_dir / "status.json"
     existing = _read(status_path)
     if existing is not None and existing.get("state") in ("pending", "running", "done", "failed"):

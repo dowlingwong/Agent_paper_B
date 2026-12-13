@@ -23,7 +23,7 @@ card is the C1 rebind — see §8).
 | `r1/tests/test_batch_monitor.py` | serial, two-lane, lost ack, absence, retry streak, orphan (running and completed), charge, disk, interruption in a new process, A/A |
 | `r1/tests/test_batch_isolation.py` | two local lanes, sentinel, token-scoped cancellation, A/A pins, tmux idempotency |
 | `r1/tests/test_batch_admission.py` | manifest/exclusion (including normalised probes), admission, receipt, retry, GPU parse |
-| `r1/tests/test_batch_review_fixes.py` | round-2 and round-3/4 regression cases for every reviewed finding |
+| `r1/tests/test_batch_review_fixes.py` | round-2 through round-6 regression cases for every reviewed finding |
 | `r1/tests/test_batch_demo.py` | end-to-end demo manifest validates and runs at the tip |
 
 The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`](SCHEMA.md).
@@ -58,7 +58,9 @@ The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`]
   `r1/c3` are refused before any ledger event is written. The executable is allowlisted to
   `python*`/`bash`/`sh`/`dash`/`zsh`; exactly one stage-local script argument must be an **absolute**
   path that resolves (symlinks included) under `host.run_root`/`host.code_root`; relative script
-  and executable paths are refused because the wrapper runs in the per-attempt `run_dir`. A
+  and executable paths are refused because the wrapper runs in the per-attempt `run_dir`, and the
+  wrapper re-checks the resolved script immediately before `Popen` (so a symlink planted after
+  validation is refused too). A
   path-valued executable must be stage-local too (a foreign binary that merely calls itself
   `python3` is refused). Inline-code flags (`-c`,
   `-lc`, `-m`, `-e`, ...) and shell substitution are refused, and indirect executors (`awk`, `ssh`,
@@ -131,7 +133,7 @@ PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cacheprovider \
 | Round-2 m1: orphan event and counter | `...::test_review_m1_orphan_is_recorded_and_counted` | PASS |
 | Demo builds a stage-local manifest that validates and runs at the tip | `test_batch_demo.py::test_demo_builds_a_stage_local_manifest_that_runs_two_units` | PASS |
 
-**90 new tests pass** (`90 passed`), and the cancellation and full 90-test file set were repeated
+**92 new tests pass** (`92 passed`), and the cancellation and full 92-test file set were repeated
 without a failure. The development and matched runs use the harness interpreter (Python 3.11.5,
 pytest 7.4.0). The matched base-versus-tip result is in §5.
 
@@ -228,8 +230,8 @@ Failure-ID comparison: base 155 failed + 25 errors = 180 IDs; tip part A has the
 **0 new and 0 missing**. Part B adds no failure. `evidence/suite-compare.txt` is the side-by-side
 output of `evidence/compare_suite.py`.
 
-The +73 passed at `23075b56f` is the 73 new batch tests (base has none). The final tip adds 17
-more regression tests, so the six-file batch set is 90 tests (all passing); `r1/batch` is imported
+The +73 passed at `23075b56f` is the 73 new batch tests (base has none). The final tip adds 19
+more regression tests, so the six-file batch set is 92 tests (all passing); `r1/batch` is imported
 only by `r1/tests/test_batch_*`, so no other test's outcome can change with those commits. The
 full-suite failure set is therefore unchanged on the final tip.
 
@@ -301,7 +303,7 @@ REQUIRED** with six blocking, two high and two minor findings. This delivery clo
 | 7 completed orphans invisible | `scan_orphans` flags unaccounted `done`/`failed` directories; next-attempt names are not masked; tests added |
 | 8 freeze stopped read-only reconciliation | reconcile loop continues after a freeze; sibling collected and verified; test added |
 | 9 stale-fence check-then-act | `writer.guard` `flock` around acquire/heartbeat/append/release; acquisition-race test added |
-| 10 test/evidence gaps | 90 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
+| 10 test/evidence gaps | 92 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
 
 ## 7b. Round-2 independent review and closure
 
@@ -341,7 +343,7 @@ A third fresh review (`reviewer-batch-c`, preserved as
 | F3 negative reservations defeated the disk margin | `manifest.validate` refuses negative `reserved_bytes`/`peak_bytes` (and negative charge fields/caps); `receipts.disk_admission` refuses a negative reservation itself. Tests. |
 | F4 lost-ack roots never entered the durable streak; absence checks persisted | the absent path writes `infrastructure_lost_ack` into the terminal evidence and an `infra_streak` event; a new attempt clears `absence_checks`. Two distinct lost-ack roots now stop the second retry. Tests. |
 | F5 GPU memory without a listed app was admitted | `gpu.assert_free` refuses a card with more than 64 MiB used and no listed compute app. Test. |
-| F6 false/stale README and evidence claims | `demo-b` provenance corrected (eight `r1/batch` modules changed after `f78af7237`; its `python -c` manifest does not load under the tip validator), its `ledger.jsonl`/`ticks.jsonl` are force-added, the empty driver log is explained, the six-file test command and 90-test count are current, and §5 carries the completed tip captures. |
+| F6 false/stale README and evidence claims | `demo-b` provenance corrected (eight `r1/batch` modules changed after `f78af7237`; its `python -c` manifest does not load under the tip validator), its `ledger.jsonl`/`ticks.jsonl` are force-added, the empty driver log is explained, the six-file test command and 92-test count are current, and §5 carries the completed tip captures. |
 
 ## 7d. Round-4 independent review and closure
 
@@ -352,9 +354,9 @@ A fourth fresh review (`reviewer-batch-d`, preserved as
 
 | Finding | Closure |
 |---|---|
-| F1 relative symlink and foreign executable named `python3` | relative script and executable paths are now refused; scripts must be absolute paths under the stage roots and every symlink is resolved by `_is_under`, including one placed in the per-attempt `run_dir`; a path-valued executable must also be stage-local, so a foreign binary merely named `python3` is refused. Regression tests cover the attempt-dir symlink and the foreign executable. |
+| F1 relative symlink and foreign executable named `python3` | relative script and executable paths are now refused; scripts must be absolute paths under the stage roots; every symlink is resolved by `_is_under`, including one placed in the per-attempt `run_dir`, and the wrapper re-checks the resolved target immediately before `Popen` so a post-validation symlink is refused; a path-valued executable must also be stage-local, so a foreign binary merely named `python3` is refused. Regression tests cover the attempt-dir symlink and the foreign executable. |
 | F5 listed foreign app at low used memory was admitted | `gpu.assert_free` now checks `snap.apps` before the `used <= 64 MiB` early return, so any listed foreign compute app is refused even on a nearly idle card; the README claim and a regression test match the code. |
-| F6/F8 stale evidence and documentation | `suite-env.txt` names the real `23075b56f` part-A capture; the round-3 and round-4 reviews are tracked in the report directory; the split is stated as a capture choice (not a 20-minute limit); the file table names all six test files; the final-tip batch count is 90 (74 + 12 + 4); and the stale count is corrected. |
+| F6/F8 stale evidence and documentation | `suite-env.txt` names the real `23075b56f` part-A capture; the round-3 and round-4 reviews are tracked in the report directory; the split is stated as a capture choice (not a 20-minute limit); the file table names all six test files; the final-tip batch count is 92 (74 + 12 + 6); and the stale count is corrected. |
 
 Conditions taken: the adapter `unknown` wording now says the ledger unit stays `running` until the
 freeze; `infra_streak` is in the SCHEMA event list; `cap_admission` refuses negative inputs; the

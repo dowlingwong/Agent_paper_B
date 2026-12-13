@@ -61,7 +61,7 @@ Rules enforced by `r1.batch.manifest.validate` before any ledger event:
   The executable is **allowlisted** to `python*`, `bash`, `sh`, `dash` or `zsh`;
   exactly one non-flag argument must be an absolute stage-local script path
   that resolves (symlinks included) under `host.run_root` or `host.code_root`;
-  relative paths are refused. Inline-code
+  relative paths are refused. The wrapper re-checks the resolved script (and refuses a symlink or a target outside the stage root) immediately before `Popen`. Inline-code
   flags (`-c`, `-lc`, `-m`, `-e`, ...) and shell substitution are refused, and a
   program that takes an embedded command (`awk`, `ssh`, `env`, `xargs`, ...) is
   refused by the executable allowlist, so an indirect executor cannot be

@@ -69,6 +69,53 @@ def test_review_d_f1_relative_symlink_script_is_refused(tmp_path: Path):
         validate(doc)
 
 
+def test_review_f_missing_script_is_refused_by_the_wrapper(tmp_path: Path):
+    from r1.batch.wrapper import main as wrapper_main
+
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    run_dir = run_root / "attempt"
+    run_dir.mkdir()
+    rc = wrapper_main(
+        [
+            "--run-dir",
+            str(run_dir),
+            "--name",
+            "n",
+            "--unit-key",
+            "k",
+            "--token",
+            "t",
+            "--",
+            "python3",
+            str(run_root / "missing.py"),
+        ]
+    )
+    assert rc == 74
+
+
+def test_review_f_planted_symlink_after_validation_is_refused(tmp_path: Path):
+    from r1.batch.wrapper import main as wrapper_main
+
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    script = run_root / "unit.py"
+    script.write_text("print('ok')\n")
+    doc = manifest_doc(run_root, ["r1"])
+    doc["roots"][0]["command"] = ["python3", str(script)]
+    validate(doc)
+    foreign = tmp_path / "foreign.py"
+    foreign.write_text("print('foreign')\n")
+    script.unlink()
+    script.symlink_to(foreign)
+    run_dir = run_root / "attempt"
+    run_dir.mkdir()
+    rc = wrapper_main(
+        ["--run-dir", str(run_dir), "--name", "n", "--unit-key", "k", "--token", "t", "--", "python3", str(script)]
+    )
+    assert rc == 74
+
+
 def test_review_e_f1_absolute_symlink_in_the_attempt_dir_is_refused(tmp_path: Path):
     run_root = tmp_path / "run"
     run_root.mkdir()
