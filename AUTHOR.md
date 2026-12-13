@@ -17,6 +17,12 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    result exists. Proposed reply (NOT yet given by the author): `标题暂用 When Does Better Prediction Improve Automated Research?，信息消融结果出来后再定`
 5. **Coming (not yet ready): budget-scaling stage (W = 5/10/20/40).** v1.0 proposed 6,720 campaigns (≈6× all of D.3); the fresh review
    recommends a staged design (external pilot 224 campaigns, ≤50 GPU-h, then a pilot-sized stage 1). v1.1 + one decision sheet next.
+6. **Paper C Q2 — development export and desk freeze (not urgent; Level 2 to be safe).** Review b9da45a3: the revised Q2 design is not
+   ready for any fresh stage (the ≥8-changed gate is passed by a trivial always-keep rule; the planned interval under-covers) — "defer
+   collection" stands; desk fixes carded (writer/20261213-08). The next real step needs the per-root summaries of the 24 existing
+   development roots s54072–s54095 (already-collected development forks, no test data) to freeze the rules on development only.
+   Recommendation: approve the read-only export + development-only desk freeze; no fresh cohort.
+   Proposed reply (NOT yet given by the author): `批准 Paper C Q2 开发期只读导出：s54072–s54095 共 24 个开发根的逐根汇总，经审阅后只在开发数据上桌面冻结 a1/aI/aK/aD；要求后期动作表、fresh 资格重算与留一稳定性，a1 在后期根上等同 always-keep 即停止；改用 Student-t 或对称 bootstrap-t 并对完整检验序列定样本量后再审；不新建 fresh cohort、不启动、不预留资源，不改 Q1/RL`
 Information: the Local relay labelled `step-5` returned an upstream name `MaaS_GP_6.2_astra_20261117_OFF` in two errors on 11 Dec
 (STATE 08:45/10:45). Local is configured for `step-5` at the author-selected endpoint; the served model identity is the relay's label.
 
