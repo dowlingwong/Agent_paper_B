@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 3f3bb7696 · manuscript main 5349b60e · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 3f3bb7696 · manuscript main d40347a7 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -366,6 +366,11 @@ manuscript → C1 first reader; -29 threshold fixes → threshold reviewer.
 **~21:20:** Threshold manuscript fixes ACCEPTED (bc3735f2; manuscript cbe40fb2; D1–D6 applied; §4C DESIGN rev 2 09a4a9a3; default build 8 main /
 47 total). Optional: drop "with t=0 by convention" at appendix.tex:68. R1-PROOF-POLICY next: AI proof check on cbe40fb2 appendix.tex 58–65,
 67–85, 239–245 + theory.tex 6–24, then coordinator re-derivation + edge case. Merge to manuscript main after the C1 numbers check.
+
+**~21:35:** C1 manuscript check ACCEPT (6b485595; all numbers match c1_rates.json). Merged writer-20261213-28-c1-results (5d28f3d5) and
+writer-20261213-29-threshold-fixes (cbe40fb2) → manuscript main d40347a7 (three layouts rc 0, 0 undefined, 0 overfull) → research pin. Minors queued
+for the next Writer card: tab:c1-tasks rounding ties; tab:app-dup needs an authorized per-memory-mode computation or removal; Z definition
+over A; appendix.tex:68 "with t=0 by convention".
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
