@@ -2190,6 +2190,12 @@ The author approved the remote protocol (13 Dec 2026, in the coordinator session
 |---|---|
 | R1-C1-CHECKOUT-PLAN-SYNC | **Scope of "a clean detached checkout at 63824c96" in R1-C1-CHAIN-REBIND (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY).** `dataset.evidence_classification` requires the working-tree `docs/r1/PLAN.md` to equal published `origin/main` byte for byte (Compute report `afb9bcd57`; nothing ran). The C1 checkout is therefore the code tree of `63824c96380b4771e7bde3bff45a56aa063539bb` plus one commit that changes only `docs/r1/PLAN.md` to the published main bytes at the time of the run; every other file stays byte-identical to `63824c96` (verified before the run). The single `analyze --mode full` with binding `dc8d4bd9…` into a fresh `attempt-01` follows; no retry; main is frozen from that sync until the C1 output is published. This clarifies the signed row's checkout clause and changes no code, pin, receipt, denominator or analysis. |
 
+### 13 December 2026 (k) — C1 phase B: attempt-1 refusal and attempt 2 (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY)
+
+| ID | Decision |
+|---|---|
+| R1-C1-PHASE-B-ATTEMPT-2 | **C1 phase-B deviation recorded (coordinator).** Attempt 1 (13:06:15Z) refused before any output, value or partition at `_t0_test_release_state` because `binding.paper_root` pointed at the dirty historical checkout `/work/dwong/s2_audit_20261122/paper` (Compute report `046ab8dc`); a procedure defect of the phase-B step, not a C1 computation. Attempt 2 ran once, inside the private read-only namespace already used for the phase-A dry runs, with the unchanged binding `dc8d4bd9…` and the clean PLAN-synced checkout mounted at `paper_root`, into a fresh `attempt-02`: rc 0 at 13:45:54Z, `c1_rates.json` sha256 `736b67fc338f32ae9838df37263085df7e08a1b3f550fbcfd09c9f0f10619dcd` (branch `c1-20261213-full` @ `2524a07f7`; Compute report `d054058b1`). The attempt-1 scene is preserved; there is no further attempt. Earlier in phase A an operator self-check script stopped once before any binding or value (trailing-newline hash); it is recorded here as well. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
