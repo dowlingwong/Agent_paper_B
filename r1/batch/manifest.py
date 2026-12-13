@@ -144,10 +144,12 @@ def _check_text(value: str, where: str, what: str) -> None:
 
 
 def _check_basename(value: str, where: str, what: str) -> None:
-    name = Path(value).name
-    stem = re.sub(r"[^a-z0-9]+", "", Path(name).stem.lower())
+    # Tokenise the basename before normalising: ``d3_analysis``, ``arms_freeze``
+    # and ``gate`` are excluded, while an unrelated ``aggregate`` is not.
+    base = Path(value).stem.lower()
+    tokens = [token for token in re.split(r"[^a-z0-9]+", base) if token]
     for forbidden in FORBIDDEN_BASENAME_STEMS:
-        if stem == forbidden or stem.endswith(forbidden):
+        if forbidden in tokens:
             raise ManifestError(
                 f"{where}: {what} {value!r} names the excluded {forbidden!r} module; batch execution "
                 "may not reach gate, freeze or analysis code"

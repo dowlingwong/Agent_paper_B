@@ -39,8 +39,12 @@ def _advance_status(adapter, monitor, root_id, state, exit_code=None, **kw):
 
 
 # --------------------------------------------------------------------- B1
-def test_b1_retry_waits_for_an_earlier_roster_root(tmp_path: Path):
-    """B and C cannot retry while an earlier roster root has no first outcome."""
+def test_b1_retry_is_held_for_an_earlier_roster_root(tmp_path: Path):
+    """B cannot retry while an earlier roster root has no first outcome.
+
+    The reference protocol holds the retry and later submissions; it does not
+    halt the stage.
+    """
     monitor, adapter, ledger, _ = build(
         tmp_path, ["A", "B", "C"], concurrency=2, retry_allow=("infrastructure_node",)
     )
@@ -49,31 +53,42 @@ def test_b1_retry_waits_for_an_earlier_roster_root(tmp_path: Path):
     monitor.run_once()
     key_b, _ = unit_for(monitor, "B")
     unit = ledger.state()["units"][key_b]
-    assert ledger.frozen() and "earlier roster root" in ledger.frozen()["reason"]
-    assert unit["attempt"] == 1
+    assert ledger.frozen() is None
+    assert unit["attempt"] == 1 and unit["state"] == "failed"
+    # A resolves; on the next tick B's retry is admitted and C is not ahead.
+    _advance_status(adapter, monitor, "A", "done", 0)
+    monitor.run_once()
+    assert ledger.frozen() is None
+    assert ledger.state()["units"][key_b]["attempt"] == 2
 
 
-def test_b1_adjacent_first_attempt_infra_failures_stop_the_line(tmp_path: Path):
-    """A/B/C in roster order: A ok, then B and C infra -> C's retry stops.
+def test_b1_late_success_of_an_earlier_root_cannot_erase_the_pair(tmp_path: Path):
+    """A/B/C in roster order: B infra, A succeeds late, C infra -> stop.
 
-    The old code followed completion order, so a late success by A erased the
-    B-C streak.  Here A finishes before B, so the only reason C is refused is
-    the roster-adjacent first-attempt pair.
+    This is the tier-E completion-order probe: the old code erased the B-C
+    streak when A (earlier in the roster) completed last.  The first-attempt
+    pair must stop C's retry regardless of A's late success.
     """
     monitor, adapter, ledger, _ = build(
         tmp_path, ["A", "B", "C"], concurrency=2, retry_allow=("infrastructure_node",)
     )
-    monitor.run_once()
-    _advance_status(adapter, monitor, "A", "done", 0)
-    monitor.run_once()
+    monitor.run_once()  # A, B submitted
     _advance_status(adapter, monitor, "B", "failed", None, infrastructure_reason="infrastructure_node")
-    monitor.run_once()
+    monitor.run_once()  # B held behind unresolved A, no freeze
+    assert ledger.frozen() is None
+    _advance_status(adapter, monitor, "A", "done", 0)
+    monitor.run_once()  # A ok; B retry admitted
     key_b, _ = unit_for(monitor, "B")
-    assert ledger.state()["units"][key_b]["attempt"] == 2  # A resolved, so B may retry
+    assert ledger.state()["units"][key_b]["attempt"] == 2
     _, b2 = unit_for(monitor, "B", attempt=2)
     adapter.advance(b2, "done", 0)
     monitor.run_once()
-    _advance_status(adapter, monitor, "C", "failed", None, infrastructure_reason="infrastructure_node")
+    # C is now submitted (or was already admitted alongside B's retry).
+    _, c1 = unit_for(monitor, "C")
+    status_c = adapter.status(c1, monitor.run_root / c1)
+    if status_c.state == "absent":
+        monitor.run_once()
+    adapter.advance(c1, "failed", None, infrastructure_reason="infrastructure_node")
     monitor.run_once()
     key_c, _ = unit_for(monitor, "C")
     assert ledger.frozen() and "two consecutive distinct roots" in ledger.frozen()["reason"]
@@ -224,6 +239,51 @@ def test_b4_late_first_attempt_after_retry_is_detected(tmp_path: Path):
     assert ledger.frozen() and "duplicate attempt" in ledger.frozen()["reason"]
 
 
+# --------------------------------------------------------------------- B4 tmux
+def test_b4_tmux_rechecks_the_fence_before_new_session(tmp_path: Path):
+    calls = []
+
+    class Runner:
+        def __call__(self, argv):
+            calls.append(list(argv))
+            if argv and argv[0] == "cat":
+                return subprocess.CompletedProcess(argv, 1, "", "No such file")
+            if argv[:2] == ["tmux", "has-session"]:
+                return subprocess.CompletedProcess(argv, 1, "", "no session")
+            if argv and argv[0] == "test":
+                return subprocess.CompletedProcess(argv, 1, "", "")
+            if argv and argv[0] == "df":
+                return subprocess.CompletedProcess(argv, 0, "Avail\n999999999999999\n", "")
+            return subprocess.CompletedProcess(argv, 0, "", "")
+
+    adapter = TmuxAdapter(Runner())
+    checks = 0
+
+    def fence():
+        nonlocal checks
+        checks += 1
+        if checks == 2:
+            raise Fenced("ledger moved during the status probe")
+
+    with pytest.raises(Fenced):
+        adapter.submit("n", "k", ["true"], tmp_path / "run" / "n", "tok", fence_check=fence)
+    assert not any(argv[:2] == ["tmux", "new-session"] for argv in calls)
+
+
+def test_gpu_one_lane_per_card_per_tick(tmp_path: Path):
+    monitor, adapter, ledger, run_root = build(tmp_path, ["a", "b"], concurrency=2)
+    # Rebuild the manifest with both roots on the same card.
+    doc = manifest_doc(run_root, ["a", "b"], concurrency=2)
+    for root in doc["roots"]:
+        root["gpu_uuid"] = "GPU-same"
+    pin_roots(doc)
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host", gpu_probe=lambda _uuid: True)
+    result = monitor.run_once()
+    assert adapter.starts == 1
+    assert result.blocked >= 1
+    assert any(e["kind"] == "blocked_cap" for e in _events(ledger))
+
+
 # --------------------------------------------------------------------- B5
 def test_b5_symlinked_code_root_is_refused(tmp_path: Path):
     run_root = tmp_path / "run"
@@ -248,6 +308,23 @@ def test_b5_filesystem_root_is_refused(tmp_path: Path):
         validate(doc)
 
 
+def test_b5_unrelated_basename_is_not_a_false_positive(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "aggregate.py").write_text("print('aggregate')\n")
+    doc = manifest_doc(run_root, ["x"])
+    doc["roots"][0]["command"] = ["python3", str(run_root / "aggregate.py")]
+    pin_roots(doc)
+    assert validate(doc).roots[0].command[1].endswith("aggregate.py")
+    # The real analysis module is still refused.
+    (run_root / "d3_analysis.py").write_text("print('analysis')\n")
+    doc = manifest_doc(run_root, ["x"])
+    doc["roots"][0]["command"] = ["python3", str(run_root / "d3_analysis.py")]
+    pin_roots(doc)
+    with pytest.raises(ManifestError):
+        validate(doc)
+
+
 def test_b5_script_and_executable_pins_are_required_and_compared(tmp_path: Path):
     run_root = tmp_path / "run"
     run_root.mkdir()
@@ -258,6 +335,19 @@ def test_b5_script_and_executable_pins_are_required_and_compared(tmp_path: Path)
         validate(doc)
     doc = manifest_doc(run_root, ["x"])
     doc["roots"][0]["script_sha256"] = "0" * 64
+    with pytest.raises(ManifestError):
+        validate(doc)
+    # A path-valued executable must carry its own reviewed digest.
+    doc = manifest_doc(run_root, ["x"])
+    doc["roots"][0]["command"] = [sys.executable, str(run_root / "unit.py")]
+    pin_roots(doc)
+    del doc["roots"][0]["executable_sha256"]
+    with pytest.raises(ManifestError):
+        validate(doc)
+    doc = manifest_doc(run_root, ["x"])
+    doc["roots"][0]["command"] = [sys.executable, str(run_root / "unit.py")]
+    pin_roots(doc)
+    doc["roots"][0]["executable_sha256"] = "0" * 64
     with pytest.raises(ManifestError):
         validate(doc)
 
@@ -345,3 +435,7 @@ def test_m3_a_scientific_failure_is_retained_without_a_stage_freeze(tmp_path: Pa
     unit = ledger.state()["units"][key]
     assert unit["state"] == "failed" and unit.get("scientific") is True
     assert unit.get("scientific_receipt", {}).get("adapter_verified") is True
+
+
+def _events(ledger: Ledger) -> list[dict]:
+    return [json.loads(line) for line in ledger.events_path.read_text().splitlines() if line.strip()]

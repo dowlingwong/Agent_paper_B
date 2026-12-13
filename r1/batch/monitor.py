@@ -404,11 +404,9 @@ class Monitor:
             earlier = roster[: roster.index(root_id)]
             missing = [rid for rid in earlier if rid not in first]
             if missing:
-                self.ledger.freeze(
-                    f"retry refused for {key}: earlier roster root(s) {missing} have no first-attempt outcome",
-                    unit=key,
-                    by="monitor",
-                )
+                # B1 reference behaviour: hold the retry, do not halt the
+                # stage.  The unit stays failed and is reconsidered on a later
+                # tick once every earlier roster root has a first outcome.
                 return
         # B1: two consecutive distinct roots with a first-attempt
         # infrastructure failure stop the line, independent of completion order.
@@ -459,6 +457,10 @@ class Monitor:
                 break
             key = self.key_for(root)
             unit = state["units"].get(key)
+            if unit is not None and unit["state"] == "failed" and not unit.get("scientific") and self._retry_blocked_by_gap(root.root_id):
+                # The reference protocol holds later submissions behind an
+                # earlier roster root with no first-attempt outcome.
+                break
             if unit is not None and unit["state"] in ("verified", "done", "failed", "stopped", "submitted", "running", "unknown", "reserved"):
                 continue
             if unit is not None and unit["state"] == "retry_pending":
@@ -466,7 +468,13 @@ class Monitor:
                     continue
             verdict = self._admit(root, state, key)
             if not verdict.ok:
-                self.ledger.record_blocked("blocked_cap" if "cap" in " ".join(verdict.problems) or "reached" in " ".join(verdict.problems) else "blocked_disk", key, {"problems": list(verdict.problems)})
+                self.ledger.record_blocked(
+                    "blocked_cap"
+                    if any(word in " ".join(verdict.problems) for word in ("cap", "reached", "GPU"))
+                    else "blocked_disk",
+                    key,
+                    {"problems": list(verdict.problems)},
+                )
                 result.blocked += 1
                 continue
             attempt = int(unit.get("attempt", 0)) + 1 if unit else 1
@@ -544,6 +552,13 @@ class Monitor:
                     )
             result.submitted += 1
             free -= 1
+
+    def _retry_blocked_by_gap(self, root_id: str) -> bool:
+        roster = [root.root_id for root in self.manifest.roots]
+        if root_id not in roster:
+            return False
+        first = self.ledger.state().get("first_attempt_outcomes", {})
+        return any(rid not in first for rid in roster[: roster.index(root_id)])
 
     def _retry_admissible(self, key: str, unit: dict) -> bool:
         failures = [a for a in unit.get("attempts", []) if a.get("result") == "failed"]
@@ -661,7 +676,7 @@ class Monitor:
                 status = self.adapter.status(name, self.run_dir(name))
                 prior = (unit.get("attempt_terminal") or {}).get(str(earlier), {})
                 prior_state = prior.get("state")
-                if status.state in ("pending", "running", "unknown"):
+                if status.state in ("pending", "running", "unknown", "unreachable"):
                     found.append((key, name, status.state))
                 elif status.state in ("done", "failed") and prior_state not in ("done", "failed"):
                     found.append((key, name, status.state))

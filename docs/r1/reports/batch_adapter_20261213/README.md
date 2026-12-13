@@ -1,3 +1,10 @@
+> **Superseding note — `compute/20261213-04` (13 Dec 2026).** The tier-E
+> blockers B1–B6 from `review-20261213-batch-adapter-claude` are closed in
+> `r1/batch/` with 19 new regression tests (119 batch tests pass).  This README
+> and §5/§6 below describe the `compute/20261213-02` delivery and are kept for
+> its history; read the `compute/20261213-04` report on `coord/compute` for the
+> current state.  Production enablement remains a separate coordinator step.
+
 # Batch host adapter, monitor and recovery — `compute/20261213-02`
 
 **Engineering, non-evidence. Branch started at `origin/main` `70ba7fce`; merged the published

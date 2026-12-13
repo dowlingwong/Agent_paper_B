@@ -641,6 +641,11 @@ class TmuxAdapter:
             ]
         )
         session = self._session(name)
+        # B4: the status probe above can take several ssh round-trips.  The
+        # fence is checked again at the last moment before the side effect so
+        # a writer that lost the ledger cannot start a duplicate session.
+        if fence_check is not None:
+            fence_check()
         result = self.runner(["tmux", "new-session", "-d", "-s", session, script])
         if result.returncode != 0:
             raise AdapterError(f"tmux new-session failed: {result.stderr or result.stdout}")

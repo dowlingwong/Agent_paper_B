@@ -196,8 +196,9 @@ is missing.
   is visible and free; the monitor uses `r1.batch.gpu.default_probe` when no
   probe is injected. A card with more than 64 MiB used and no listed compute
   app is treated as foreign-held and refused. At most one in-flight unit may
-  hold a given UUID, the wrapper pins the admitted UUID in the child's
-  `CUDA_VISIBLE_DEVICES`, and the monitor re-probes the card after spawn.
+  hold a given UUID and the wrapper pins the admitted UUID in the child's
+  `CUDA_VISIBLE_DEVICES`.  The monitor runs a post-spawn probe only when a
+  `gpu_probe` is injected; wiring a remote probe into the CLI is still open.
 - **Retry:** one allowlisted infrastructure retry per unit, **adapter-verified**
   terminal state, reconciled charges unless the manifest explicitly waives
   `accounting.require_independent_charge`, same unit/command/pins, **new
