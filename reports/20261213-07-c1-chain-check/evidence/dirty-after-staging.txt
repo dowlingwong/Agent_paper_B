@@ -1,0 +1,8 @@
+ M docs/r1/PLAN.md
+?? audit_20261122T103401Z.pid
+?? audit_20261122T103708Z.pid
+?? audit_20261122T164726Z.pid
+?? results/r1/evidence/C3_audit_EVIDENCE_20261122T103401Z/
+?? results/r1/evidence/C3_audit_EVIDENCE_20261122T103708Z/
+?? results/r1/evidence/C3_audit_EVIDENCE_20261122T164726Z/
+?? results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/

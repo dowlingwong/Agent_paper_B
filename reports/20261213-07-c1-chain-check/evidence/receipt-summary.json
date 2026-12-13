@@ -1,0 +1,50 @@
+{
+ "binding_sha256": "d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f",
+ "c1_rates_sha256": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3",
+ "chain_check_sha256": "0915d3867a663251e4425a56719f228465707b3ba76f876085a8e8b3bed7aa5e",
+ "code_bindings": {
+  "arms": "4af42c4330e6c9d2ae727c40afa75e13b94786bfa16811b5a8d2344c3b3c8254",
+  "audit": "efab80b206ad34329d6160f07d2a51df7beb880686e2794cbee2a3d53209e286",
+  "c1_rates": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3",
+  "dataset": "30a195e2951ee6b842d54268eec097df625ce00df916e5a3cac162856a0eaff1",
+  "features": "61309a3b834e8a0902dfcbda904b43cea4ba40790bd0b4dfca69d4e96dc9be33",
+  "gate": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+  "p3_split": "fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207",
+  "release": "df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc",
+  "sweep1_compat": "5c122fdf4199d8d34d8bd77b2451ae6565bfc969cd8eecfc43c5cb7752ed1284",
+  "sweep2_batch": "8a7e47a843ff2e55525a21c4aca13c28f726d0cd3f99a33f69ac3056b06a8eca"
+ },
+ "counts": {
+  "campaigns": 576,
+  "campaigns_failed": 0,
+  "campaigns_passed": 576,
+  "failures": {
+   "first_keep_incumbent_mismatch": 0,
+   "kept_current_best_mismatch": 0,
+   "kept_delta_identity_mismatch": 0,
+   "kept_incumbent_hash_mismatch": 0,
+   "kept_outside_audited": 0,
+   "missing_incumbent_hash": 0,
+   "pre_keep_incumbent_mismatch": 0
+  },
+  "kept_duplicates": 0,
+  "kept_noops": 0,
+  "kept_proposals": 963,
+  "other_decisions": 0,
+  "proposals": 10011
+ },
+ "evaluation_values_read": false,
+ "harness_head": "a3fedbbd44309b3fdf99d853ad841b9ec2c299e2",
+ "label_values_read": false,
+ "mode": "exact",
+ "origin_main_recorded": "40f1ad9fd09cafe1d0770b0b5506615672780b75",
+ "paper_head": "63824c96380b4771e7bde3bff45a56aa063539bb",
+ "pass": true,
+ "plan_sha256": "99341e1b7452f4c892d303b18bebb2ed60093c60954206e6b793605c3373e945",
+ "return_code": 0,
+ "run_record_sha256": "df607e01db6ea6aaacf489af0db1701ed703c482ed31edb634d991d919a03120",
+ "runner_sha256": "5351b9413c960baa95a5014c7403912c463ad5c3a3d3bdf49fcdb9bb3e43d33d",
+ "schema": "r1.c1_chain_check_attempt_summary/v1",
+ "schema_receipt": "r1_c3_c1_chain_check/v1",
+ "sha256sums_sha256": "38d08f6ab055656a8d024b56e67ba80e691f15999c522e43df7f491daae6ac23"
+}
