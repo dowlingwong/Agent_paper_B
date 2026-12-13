@@ -197,9 +197,8 @@ sensitivities. The ceiling does not guarantee 80% detection. At 0.20 even L1 fal
 The 420-root example is for comparison with the review, outside the proposed batch grid.
 
 **External sizing rule.** From eight pilot D values per task take A = sqrt(sum of seven
-within-task sample variances). Stop for redesign if A exceeds 1.5 times the L2 aggregate SD
-(about 8.03, or 8.58 using T for the alternative). Use the unrounded anchors. For smaller
-spreads, size on an approximate upper 80% limit A × sqrt(ν / χ²₀.₂(ν)), with ν fixed by the
+within-task sample variances). Use the unrounded anchors.
+Size on an approximate upper 80% limit A × sqrt(ν / χ²₀.₂(ν)), with ν fixed by the
 anchor variance shares, 7(sum s_d²)² / sum s_d⁴ ≈ 15.43. This scales A by 1.203.
 It assumes a common rescaling of the anchor shape. Check the task spreads and tail sensitivity
 before approval. Heavy tails or a very different variance profile can invalidate that approximation.
@@ -208,9 +207,11 @@ Take the smallest k in 24, 32, …, 80 whose two-sided noncentral t planning pow
 80% using k−1 degrees of freedom and noncentrality 7 sqrt(k) × 0.30 / upper limit.
 This conservative df is for sizing only. With A equal to the L2 anchor the limit is about 6.44,
 requiring k = 80. If the limit exceeds 6.6225 (use the exact computed cutoff), variance vanishes,
-or assumptions fail review, defer and redesign. Never round a larger requirement down to 560.
-In simulated L2 pilots the limit covers the true spread in 80.4% and 62.0% fit the ceiling
-before operational checks. In L4 only 18.1% fit. These frequencies describe uncertainty before
+or assumptions fail review, defer and redesign. **If the required sample exceeds 560 roots, defer.**
+This rule already covers spreads above 1.5 times the anchor. Even A just above 5.507
+(about 1.03 times L2) exceeds the size ceiling under the central assumptions.
+In simulated L2 pilots the limit covers the true spread in 80.4% of cases. About 38% require
+deferral on size alone and 62.0% fit before operational checks. In L4 only 18.1% fit. These frequencies describe uncertainty before
 any pilot has run. No interim resizing, borrowing or replacement in stage 1.
 
 ### Reproduce the planning simulation
@@ -304,21 +305,25 @@ The full four-cap design for n roots and a arms would require 4na campaigns, ≤
 runs and ≤320na calls. At n = 560 and a = 3 that is 6,720 campaigns. Under staging the primary
 uses 4n campaigns, ≤90n runs and ≤320n calls. The subsample adds work inside existing roots.
 Each campaign allows 20 additional audit fits for ten paired seeds, including both endpoints
-without reuse. Reserve these separately. The last column prices proposer calls at 10 GPU-seconds each.
+without reuse. Reserve these separately. The proposer column assumes 10 GPU-seconds per call.
 
-| Stage or addition | Roots | Campaigns | Runs ≤ | Calls ≤ | Audit fits ≤ | Proposer GPU-h |
-|---|---:|---:|---:|---:|---:|---:|
-| P only | 56 | 224 | 5,040 | 17,920 | 4,480 | 49.8 |
-| Stage 1 primary at cap | 560 | 2,240 | 50,400 | 179,200 | 44,800 | 497.8 |
-| Add F and S at 10 and 20 | 168 | 672 | 10,080 | 53,760 | 13,440 | 149.3 |
-| Add M at 5 and 40 if supported | 168 | 336 | 7,560 | 26,880 | 6,720 | 74.7 |
-| Stage 1 without M | 560 | 2,912 | 60,480 | 232,960 | 58,240 | 647.1 |
-| Stage 1 with M | 560 | 3,248 | 68,040 | 259,840 | 64,960 | 721.8 |
+| Stage or addition | Roots | Campaigns | Runs ≤ | Calls ≤ | Audit fits ≤ | Proposer GPU-h | Proposed all-in ceiling (GPU-h) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| P only | 56 | 224 | 5,040 | 17,920 | 4,480 | 49.8 | 65 |
+| Stage 1 primary at cap | 560 | 2,240 | 50,400 | 179,200 | 44,800 | 497.8 | — |
+| Add F and S at 10 and 20 | 168 | 672 | 10,080 | 53,760 | 13,440 | 149.3 | — |
+| Add M at 5 and 40 if supported | 168 | 336 | 7,560 | 26,880 | 6,720 | 74.7 | — |
+| Stage 1 without M | 560 | 2,912 | 60,480 | 232,960 | 58,240 | 647.1 | 722 (costing only) |
+| Stage 1 with M | 560 | 3,248 | 68,040 | 259,840 | 64,960 | 721.8 | 722 (costing only) |
 
-**Admission constraint.** Propose hard all-in ceilings of 50 GPU-h for P and, for later costing
+**Admission constraint.** Propose hard all-in ceilings of **65 GPU-h for P** and, for later costing
 only, 722 GPU-h for stage 1. The table alone does **not** show feasibility. At one extra GPU-second
 per forecast, up to 8,960 pilot and 143,360 stage 1 requests (including original vectors for M)
-would add 2.49 and 39.82 GPU-h. At both illustrative rates even the pilot would exceed 50.
+would add 2.49 and 39.82 GPU-h. The original 50 GPU-h estimate covered only the proposer.
+The [review](https://github.com/dowlingwong/Agent_paper_B/blob/77d052a4efd9b0f512e5e47b2c95d7dd0c371e38/docs/r1/reviews/BUDGET_SCALING_DESIGN_REVIEW_20261213.md)
+estimates 15–20 GPU-h at the observed pace. Pricing all 17,920 calls at the observed maximum
+of 11.56 seconds gives 57.54 GPU-h. With forecasts that leaves about 5 GPU-h for warmup,
+isolation and other charges. The observed maximum cannot guarantee a future bound.
 Require measured worst-case reservations covering proposer, sidecar, warmup, isolation checks
 and all other device charges within the ceiling before admission. Otherwise defer and reprice.
 No automatic increase. Reserve no retries or new training. Track tokens, donor construction,
@@ -391,6 +396,6 @@ The last column gives the exact proposed PLAN text for each choice. All seven ro
 | 2. Caps | Choose 5 vs 40 for the wider deployment contrast. At 10 vs 40 both can fund verification. That alternative adds 560 pilot runs and 4,760 stage 1 runs at full size with M, at unchanged call ceilings. | **R1-B-BUDGET-CAPS** — Plan one primary change in audited Kev minus LADDER gain from 5 to 40 announced runs at 80 calls, including the switch from unavailable to feasible verification. Use 10 and 20 for shape only. |
 | 3. Effect and bound | Target 0.30 to keep the study within consideration. No observed interaction supports this size. At 0.20 even 560 roots fall short in every scenario. The interval reading costs no extra runs. | **R1-B-BUDGET-SIZE** — Plan for 80% detection at 0.30 task noise units. Use one two-sided 95% interval for direction and report amplification of 0.30 or more excluded only when its upper limit is below 0.30. |
 | 4. Donors | Include M only with support, otherwise omit it. Adds at most 336 campaigns and 7,560 runs. Requiring it would risk blocking the primary. | **R1-B-BUDGET-M** — Keep F versus S independent of M. Include secondary M only at 5 and 40 on the shape sample after predeclared fractional-budget matching and development support checks pass. |
-| 5. Pilot use | Prefer external to pooled sizing. Spend 56 roots outside inference to avoid interim adaptation. These are the same 224 campaigns as item 1. | **R1-B-BUDGET-PILOT** — Use eight development roots per task for feasibility and spread only. Never pool. Size fresh work by the v1.1 upper-limit rule. Redesign above 1.5 times the anchor or if the required size exceeds 560. |
+| 5. Pilot use | Prefer external to pooled sizing. Spend 56 roots outside inference to avoid interim adaptation. These are the same 224 campaigns as item 1. | **R1-B-BUDGET-PILOT** — Use eight development roots per task for feasibility and spread only. Never pool. Size fresh work by the v1.1 upper-limit rule. Defer and redesign if the required size exceeds 560 roots. This includes spreads above 1.5 times the anchor. |
 | 6. Saturation | Use 20% instead of 50% because screening can consume calls before runs. No extra campaigns. A trigger defers scaling and requires redesign. | **R1-B-BUDGET-PACE** — Report F call saturation by task. At 80 calls short of 40 runs on at least 20% of pilot roots or a cumulative stage 1 wave check, STOP and route for redesign without resizing. |
-| 7. Spend | Choose the pilot ceiling only over committing up to 722 GPU-h later. At the example rates the pilot needs repricing. Defer if all charges cannot fit. | **R1-B-BUDGET-COST** — Set a 50 GPU-hour all-in planning ceiling for the pilot only. Require verified cost bounds and separate signed approval before collection. No stage 1 allocation or launch authority. |
+| 7. Spend | Choose the pilot ceiling only over committing up to 722 GPU-h later. Allow about 60 GPU-h for calls and forecasts at the high rate plus 5 for overhead. Defer if all charges cannot fit. | **R1-B-BUDGET-COST** — Set a 65 GPU-hour all-in planning ceiling for the pilot only. Require verified cost bounds and separate signed approval before collection. No stage 1 allocation or launch authority. |
