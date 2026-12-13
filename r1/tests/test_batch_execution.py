@@ -560,6 +560,19 @@ def test_receipt_envelope_hash_tamper_halts_on_read(tmp_path):
         ledger.snapshot()
 
 
+def test_receipt_envelope_identity_must_match_payload(tmp_path):
+    manifest = _manifest(n=1, size=1)
+    ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
+    _record(manifest, ledger, "root-0")
+    lines = ledger.path.read_text().splitlines()
+    envelope = json.loads(lines[-1])
+    envelope["root_id"] = "other-root"
+    lines[-1] = json.dumps(envelope, sort_keys=True, separators=(",", ":"))
+    ledger.path.write_text("\n".join(lines) + "\n")
+    with pytest.raises(B.BatchStop, match="envelope differs"):
+        ledger.snapshot()
+
+
 def test_close_accounting_includes_retry_attempts(tmp_path):
     data = _manifest_data(n=1, size=1)
     data["roots"][0]["budgets"]["worker_runs"] = 2

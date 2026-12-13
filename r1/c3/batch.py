@@ -487,6 +487,9 @@ class BatchLedger:
                     raise BatchStop(f"ledger line {number} has an invalid receipt payload") from exc
                 if not isinstance(record.get("receipt"), dict) or record.get("receipt_sha256") != digest:
                     raise BatchStop(f"ledger line {number} has an invalid receipt hash")
+                if any(record.get(field) != record["receipt"].get(field)
+                       for field in ("stage_digest", "task", "root_id", "attempt")):
+                    raise BatchStop(f"ledger line {number} receipt envelope differs from its payload")
                 run_ids = record["receipt"].get("run_ids")
                 if not isinstance(run_ids, list) or any(not isinstance(run_id, str) for run_id in run_ids):
                     raise BatchStop(f"ledger line {number} has invalid run ids")
