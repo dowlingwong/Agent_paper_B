@@ -406,3 +406,80 @@ The shortfall is therefore an artifact of costing the worst case for the whole s
 If the Writer adopts R1(a) in the row text itself, the proposal's own reply stands unchanged.
 
 Scratch for this re-check is in `~/.paperb-coordinator/rev-budget-20261213/`: `proposal_v11.md`, `sim_v11.py` and `sim_v11_stdout.txt`.
+
+## Declaration review 13 Dec (pilot P launch declaration)
+
+**What was reviewed.**
+
+- Draft: `docs/r1/authorizations/paper_b_budget_pilot_20261213.md` on branch `writer-20261213-17-budget-pilot-draft` @ `101c6855ff65207dc8ee303c6238f5a189e655c7` (base `9ba9d52de`). SHA-256 `5bf580b5…c80007`, matches the report.
+- Writer report: `origin/coord/writer` `d203fbb8c`, `reports/20261213-17-budget-pilot-declaration.md`.
+- Authorities checked: PLAN §10 rows R1-B-BUDGET-PILOT-COSTING (13 Dec (e)) and R1-COORDINATOR-EXPERIMENT-AUTHORITY (13 Dec (f), main `80431e48f`), and cards `writer/20261213-18` and `local/20261213-15`.
+- Data read: released aggregates only.
+
+**Verdict: CHANGES REQUIRED.** Two text-level blockers (D1, D2) must be fixed before the coordinator signs. Everything else implements v1.1 and its minors (`24dea8d2`) faithfully. Nineteen `<pin>`s stay open by design and block signature and launch, as the draft itself says.
+
+**Conformance with v1.1 and the minors.**
+
+| Requirement | Draft | OK |
+|---|---|---|
+| 56 fresh T0 roots, 8 per task, disjoint from D.3 and Paper C | Lines 80–127 cover this. The check runs against the Paper B registry, both Paper C registries (`registry_v1.json`, `registry_e2_extension_v1.json`), all rev 7 §4.1–4.2 blocks (6201–6218, 6301–6302, 6311–6329, 6501–6679, 6701–6880, 20010–20801) and the actual D26 streams. Zero unintended collisions; an incomplete registry is refused. | ✓ |
+| Arm F | Frozen D.3b A5: Kev-4B, rule filter, value screen, posterior keep, KG verification at price 0.1. | ✓ |
+| Arm S | G2 LADDER margin, run once per valid proposal including duplicates, no screen, no verify. Margins pinned in `d3_constants.json` `4f5f686b…`. | ✓ |
+| W ∈ {5, 40} announced at reset and in the first prompt; randomized per root; shared random numbers within cap | Cells permuted per root, with a fair coin assigning the two proposer streams to the two caps. D26 key has no arm component. Training/split seed is the instance seed. Verification seeds are fresh and shared within each pair. | ✓ |
+| 80-call cap, charging, W = 5 verification masking | Calls are charged to the 80-call counter; worker attempts and both verification sides are charged to W. A verify costs 4. At W = 5 at most 3 credits remain, so verification is masked and logged. | ✓ |
+| Ten fresh paired audit seeds, both endpoints, auditor isolated | Lines 115–117 and 155–160; 4,480 fits reserved. | ✓ |
+| BATCH_EXECUTION units | 7 batches of 8 roots, each within one task. A root is all four cells plus audits. At most 2 cleared lanes with one root each. Refill and handoff only under signature. Retries 0. | ✓ |
+| Stop rules | F40 call-capped below 40 runs on 12 or more of 56 roots (≥20 %): STOP and redesign, freezing as soon as the threshold is inevitable. Failed worker attempts above 18.53 %: STOP. Any audit, integrity or cost exception: immediate STOP. | ✓ |
+| Sizing only, defer if 7k > 560 | Lines 270–293: ν 15.425, upper-limit multiplier 1.2026, k grid 24…80. Defer if more than 560 roots would be needed. No effect, no bound, never pooled. | ✓ |
+| 65 GPU-h all-in | Lines 58 and 171–178. | ✓ (see D2) |
+| Pinned digests I could verify on the desk | Design `24dea8d2` → `9fa61d84…` ✓; BATCH_EXECUTION `220db673…` ✓ (unchanged at `80431e48f`); rev 7 `25960536…` ✓; D.3b note `3410b8dd…` ✓; arms record `docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md` `4818c70b…` ✓; constants `4f5f686b…` ✓; D.3a anchor `e4218377…` ✓. GGUF and adapter digests can only be bound by Compute on the host. | ✓ |
+
+**Blockers.**
+
+- **D1. The signature form predates the coordinator-authority row.** The draft is based on `9ba9d52de`, before 13 Dec (f). Line 15 asks for an "author-signed version", the report says it awaits the author's signature, and `planning_base` is `9ba9d52de`. Under R1-COORDINATOR-EXPERIMENT-AUTHORITY and card `writer/20261213-18`, it needs:
+  - `signed_by: coordinator (R1-COORDINATOR-EXPERIMENT-AUTHORITY)` and `signed_utc`;
+  - a PLAN row R1-B-BUDGET-PILOT-P marked "(coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY)";
+  - one line keeping test, evaluation and sealed reads, releases, changes to signed files, claims and scope, evidence-validity STOPs, deletion and credentials with the author;
+  - `planning_base` rebased to `80431e48f` or later;
+  - a statement from Local -15 that the new runner's signature check accepts this field form.
+- **D2. As written, the cost admission rule cannot be satisfied.**
+  - Lines 180–181 require "a measured and enforceable upper bound for the whole roster and overhead within 65 hours", and line 175 counts idle allocation.
+  - D.3 "proposer GPU seconds" equal campaign wall time, worker time included. The released A5 per-campaign wall time per run reaches 73.6 s at the maximum (p95 21.0 s, pooled 11.45 s).
+  - On that basis the whole-roster worst case is 5,040 × 73.6 s ≈ 103 h. Under the 600 s per-run rule it has no useful bound at all.
+  - So no fixed whole-roster bound under 65 h can be shown, and the pilot would always defer.
+  - Replace the rule with dynamic enforcement under `BATCH_EXECUTION.md` §2.4:
+    - (i) Before launch, Compute shows from the non-evidence trials a measured *expected* all-in cost of no more than about half the ceiling.
+    - (ii) A root is admitted only if actual charges, plus reservations for in-flight roots, plus the candidate root's reservation at the measured p99 rate, fit within 65 GPU-h.
+    - (iii) Reaching 65 is an immediate STOP with the scene preserved. The pilot is then reported as incomplete and not used for sizing.
+  - The expected cost is well inside the ceiling. Released per-run wall time is about 11.45 s for A5 and 6.65 s for LADDER. With 56 × 45 runs per arm, campaign time is about 8.0 + 4.7 ≈ 12.7 GPU-h, or about 15–25 GPU-h with startup and idle gaps, provided the Kev sidecar shares the proposer's card. The recorded Kev sidecar service time was only 325 s for 126 A5 campaigns.
+
+**Feasibility and placement (recommendations).**
+
+- **Proposer and sidecar on Ada RTX 6000 48 GB only.** Use one card per lane, with gemma4_31b Q4_K_M (about 20 GB) and the Kev-4B sidecar on the same card. That means two cards at two lanes, and Ada shows 6 free.
+  - This is the device class of every released D.3b row, and the shared-seed (D26) determinism check must pass on this class.
+  - Do **not** use the TASL RTX 4090s (24 GB) for proposer or sidecar in P. The 31B model plus Kev-4B plus KV cache does not fit comfortably, and it is a different device class within the stage.
+  - Use TASL only for CPU worker training, and only if its environment is pinned and identical. TASL-2 CPUs 8–11 are excluded, and TASL-7 has a foreign-occupancy history.
+  - Workers and audits are CPU work and fall outside the GPU ceiling. Audits run on deepthought: 4,480 fits at about 2 CPU-s is about 2.5 CPU-h, within the limits of 16 workers and 10 free cores.
+- **Ada is interruptible** (COMPUTE.md: "jobs may be interrupted"). With `retries: 0` and an immediate STOP on any infrastructure failure, one preemption ends the pilot.
+  - D.3 permitted whole-chunk re-attempts after a classified infrastructure loss.
+  - Recommendation for the coordinator, a Level 1 choice for a sizing-only development stage: allow at most one whole-root re-attempt per root and at most 4 per stage, only for a classified infrastructure loss and before that root's audits are read. Use a fresh attempt key with the same seeds, and preserve the original attempt. Otherwise, accept the brittleness explicitly.
+- **Pin-to-owner map.** Add a table assigning each `<pin>`:
+  - Local: runner and command manifest; harness and paper commits; validator and tests; seed registry; roster and seed map; namespace and replay receipt; ledger checker.
+  - Compute: deployment and service manifest; isolation and charge receipts; capacity and reservation model; cleared lanes; signed launch checks.
+  - Coordinator: run_id, stage manifest and Tier E review.
+- **Card coverage.** `local/20261213-15` covers only runner readiness. The manifest, seed validator, ledger and receipt checker either need `local/20261213-02` (batch-manifest validator) bound explicitly or a scope extension. No Compute card yet covers the pilot's deployment, the A/A and identical-first-response trials on Ada, isolation, the measured-rate cost model or lane clearance. One is needed.
+
+**What must exist before the coordinator can sign and launch.**
+
+1. The D1 and D2 fixes, plus the pin-to-owner table, in a revised draft.
+2. **Local -15 delivered and accepted.** The announced-cap runner and audit adapter, with synthetic tests for: reset and prompt W, cell permutation, D26 pairing, the 3-versus-4 remaining-credit guard, first keep, both verification sides, invalid calls and revisions, duplicates, failures, exhaustion at W and at call 80, zero edits, endpoint audits, lost acknowledgement, restart, duplicate intent and STOP propagation. The D.3 paths must stay byte-identical, and the matched full suite and worker review must pass. Local must also confirm that the coordinator signature form is accepted.
+3. **Seed registry, roster and seed map, and namespace receipt** with zero collisions against Paper B, Paper C and every rev 7 block.
+4. **A Compute card and its receipts.**
+   - Deployment manifest for gemma4_31b and Kev-4B on Ada, with GGUF, adapter and calibration digests.
+   - Non-evidence A/A restore, identical first responses and seed replay on Ada, sibling sentinel, and cancellation and service isolation, serial and overlapping.
+   - The four-charge fixture run on the real harness.
+   - A measured per-call and per-run cost model, with expected cost no more than about half of 65 GPU-h and a dynamic reservation rule.
+   - Leases for two cleared lanes, and storage of reserved writes plus peak plus 5 GiB.
+   - The signed launch checks.
+5. **A fresh Tier E review of the launch commit** with all pins bound, covering the payload without the signature fields.
+6. **Coordinator signature, the PLAN row and an execution card.** Live limits are re-verified at dispatch.
