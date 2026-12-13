@@ -1,0 +1,9 @@
+2026-12-13T16:10Z
+TASL-7
+GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 24564 MiB, 48 MiB, 0 %
+compute_apps:
+tmux:
+no server running on /tmp/tmux-1011/default
+stage:
+[2026-12-13T11:35:31Z] PASS: launch checkouts staged on TASL-7: paper e277cf48dbfa0ea811329f457e19ee3ff13c19b7 tree 6126764e5e650c7cba17ffc1589fc5f2bfd16075; harness 100dd560a3819853aebe2d366eca581e0bd3014a
+STAGE_TASL7_DONE 2026-12-13T11:35:31Z

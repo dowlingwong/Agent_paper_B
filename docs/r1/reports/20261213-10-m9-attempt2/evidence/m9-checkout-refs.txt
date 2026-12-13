@@ -1,0 +1,7 @@
+[2026-12-13T15:46:09Z] remote-name=d3c-m9-e277cf48-20261213b task=compute/20261213-10 phase=1 host=TASL-2 attempt=2
+[2026-12-13T15:46:09Z] interpreter=/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python
+[2026-12-13T15:46:09Z] python=3.12.16 numpy=2.4.4
+[2026-12-13T15:46:14Z] PASS: launch checkouts: paper e277cf48dbfa0ea811329f457e19ee3ff13c19b7 tree 6126764e5e650c7cba17ffc1589fc5f2bfd16075; harness 100dd560a3819853aebe2d366eca581e0bd3014a; base 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4
+final_fixture_receipt PASS {"candidate_commit": "e277cf48dbfa0ea811329f457e19ee3ff13c19b7", "candidate_tree": "6126764e5e650c7cba17ffc1589fc5f2bfd16075", "harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a", "per_call_verify_seeds": [[79203, 79204], [79205, 79206]], "per_call_worker_runs": 11, "protected_partition_reads": 0, "pytest_passed": 2, "pytest_skipped": 0, "sha256": "372092d7adcdd173507ad8239b7f5c9fef4387b0ca0866050e495dfbdf210205", "static_verify_seeds": [201, 202], "static_worker_runs": 6}
+SUITE_COUNTS {"base": {"errors": 6, "failed": 58, "passed": 5959, "skipped": 145, "summary": "58 failed, 5959 passed, 145 skipped, 28 warnings, 6 errors, 71 subtests passed in 374.52s (0:06:14)", "warnings": 28}, "new": ["r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process"], "tip": {"errors": 6, "failed": 59, "passed": 6358, "skipped": 138, "summary": "59 failed, 6358 passed, 138 skipped, 28 warnings, 6 errors, 71 subtests passed in 489.42s (0:08:09)", "warnings": 28}}
+STOP: new FAILED/ERROR ids

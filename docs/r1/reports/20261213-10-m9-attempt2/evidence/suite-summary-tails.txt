@@ -1,0 +1,7 @@
+ERROR r1/tests/test_trackp_sidecar_loader.py::test_timeout_fallback_is_unchanged
+ERROR r1/tests/test_trackp_sidecar_loader.py::test_tampered_pin_or_spec_is_refused
+58 failed, 5959 passed, 145 skipped, 28 warnings, 6 errors, 71 subtests passed in 374.52s (0:06:14)
+--- tip
+ERROR r1/tests/test_trackp_sidecar_loader.py::test_timeout_fallback_is_unchanged
+ERROR r1/tests/test_trackp_sidecar_loader.py::test_tampered_pin_or_spec_is_refused
+59 failed, 6358 passed, 138 skipped, 28 warnings, 6 errors, 71 subtests passed in 489.42s (0:08:09)

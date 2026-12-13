@@ -1,0 +1,17 @@
+__________________ test_proc_reader_reads_live_linux_process ___________________
+
+    @pytest.mark.skipif(not Path("/proc/self/cmdline").exists(), reason="requires Linux /proc")
+    def test_proc_reader_reads_live_linux_process():
+        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"],
+                                   env={**os.environ, "CUDA_VISIBLE_DEVICES": UUID})
+        try:
+            args_text = A._read_proc_text(process.pid, "cmdline", "server command line")
+>           assert args_text.splitlines()[0] == sys.executable
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: list index out of range
+
+r1/tests/test_c3_a4_run.py:1168: IndexError
+______________________ test_fold_arm_holds_out_its_nodes _______________________
+277:__________________ test_proc_reader_reads_live_linux_process ___________________
+280:    def test_proc_reader_reads_live_linux_process():
+2357:FAILED r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process
