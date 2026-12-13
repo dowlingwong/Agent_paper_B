@@ -1030,6 +1030,39 @@ def test_tampered_local_projection_is_refused_before_submit(tmp_path: Path):
     assert "manifest binding refused" in result.frozen
 
 
+def test_tampered_authorization_binding_is_refused_before_submit(tmp_path: Path):
+    from dataclasses import replace
+    local = B.parse_manifest(local_data(n=1, size=1))
+    projected, _ = project(tmp_path, local, accounting={"require_independent_charge": False})
+    auth = dict(projected.authorization)
+    auth.update(note_path="docs/r1/authorizations/other.md", note_sha256="f" * 64,
+                authorization_row="OTHER-ROW")
+    projected = replace(projected, authorization=auth)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monitor = Monitor(projected, adapter, ledger, owner="test", host="host",
+                      local_manifest=local, local_validator=B.validate_receipt)
+    result = monitor.run_once()
+    assert adapter.starts == 0
+    assert result.frozen is not None
+    assert "authorization note, hash or row differs" in result.frozen
+
+
+def test_tampered_arm_roster_is_refused_before_submit(tmp_path: Path):
+    from dataclasses import replace
+    local = B.parse_manifest(local_data(n=2, size=2))
+    projected, _ = project(tmp_path, local, accounting={"require_independent_charge": False})
+    projected = replace(projected, roots=tuple(replace(root, arms=()) for root in projected.roots))
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monitor = Monitor(projected, adapter, ledger, owner="test", host="host",
+                      local_manifest=local, local_validator=B.validate_receipt)
+    result = monitor.run_once()
+    assert adapter.starts == 0
+    assert result.frozen is not None
+    assert "arm roster differs" in result.frozen
+
+
 def test_generator_refuses_unicode_command_path(tmp_path: Path):
     local = B.parse_manifest(local_data(n=1, size=1))
     run_root = tmp_path / "run"

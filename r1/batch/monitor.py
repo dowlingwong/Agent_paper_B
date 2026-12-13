@@ -111,6 +111,12 @@ class Monitor:
             return "Local/Compute stage identity differs"
         if self.manifest.pins != local.data["pins"]:
             return "Local/Compute pins differ"
+        auth = self.manifest.authorization
+        scope = local.data["scope"]
+        if auth.get("note_path") != scope["approved_note_path"] or \
+                auth.get("note_sha256") != scope["approved_note_sha256"] or \
+                auth.get("authorization_row") != scope["authorization_row"]:
+            return "Local/Compute authorization note, hash or row differs"
         if len(self.manifest.roots) != len(local.roots):
             return "Local/Compute root counts differ"
         for compute_root, local_root in zip(self.manifest.roots, local.roots):
@@ -118,6 +124,8 @@ class Monitor:
                 return "Local/Compute root order or task differs"
             if compute_root.local != local_root:
                 return f"Local/Compute root payload differs for {local_root['root_id']}"
+            if tuple(compute_root.arms) != tuple(local_root["arms"]):
+                return f"Local/Compute arm roster differs for {local_root['root_id']}"
         if self.manifest.batch_size != local.data["batch"]["size"] or \
                 list(self.manifest.batch_boundaries) != local.data["batch"]["boundaries"] or \
                 self.manifest.concurrency != local.data["batch"]["concurrency"]:

@@ -323,8 +323,9 @@ manifest allowlist and are validated by Local's validator before use:
   argument for excluded operation names; path checks remain literal, resolved and
   basename-aware.
 - Before the first stage event or submission, Compute cross-checks the complete
-  Local manifest against the projection: identity, pins, ordered roots and local
-  payloads, batch policy and retry policy.
+  Local manifest against the projection: identity, pins, authorization
+  note/hash/row, ordered roots and local payloads, arm rosters, batch policy and
+  retry policy.
 - A Local accounting-cap refusal is a durable STOP, not a skippable blockage; the
   monitor does not advance to a later root.
 - Local's close builder validates the predecessor close digest and supports both
