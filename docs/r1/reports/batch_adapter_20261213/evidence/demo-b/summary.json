@@ -1,0 +1,42 @@
+{
+  "engineering_only": true,
+  "summary": {
+    "charges": {
+      "cpu_hours": 0.0,
+      "gpu_hours": 0.0,
+      "money_cny": 0.0
+    },
+    "counters": {
+      "failed": 0,
+      "orphans": 0,
+      "retried": 0,
+      "submitted": 2,
+      "verified": 2
+    },
+    "frozen": null,
+    "infra_roots": [],
+    "seq": 14,
+    "stage_body_digest": "beab34c58aaa8f6895bc3256af8d384d8843e05a6a1579307402734a4788f3b3",
+    "stage_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "stage_id": "batch-adapter-demo-demo-b",
+    "units": {
+      "verified": 2
+    },
+    "unverified_charges": {
+      "cpu_hours": 2.3e-05,
+      "gpu_hours": 0.0,
+      "money_cny": 0.0
+    }
+  },
+  "ticks": [
+    {
+      "active": 0,
+      "blocked": 0,
+      "checked": 2,
+      "completed": 2,
+      "frozen": null,
+      "submitted": 0,
+      "verified": 2
+    }
+  ]
+}

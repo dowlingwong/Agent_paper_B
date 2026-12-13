@@ -1,0 +1,410 @@
+"""Monitor fault matrix: serial, two-lane, lost ack, absence, retry, orphan,
+charge mismatch and interruption.  Synthetic or local subprocess only; no
+remote host and no evidence input is touched.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from r1.batch.adapter import SubprocessAdapter, SyntheticAdapter
+from r1.batch.ledger import Ledger
+from r1.batch.manifest import validate
+from r1.batch.monitor import Monitor
+from r1.batch.util import sha256_file
+
+
+def pin_roots(doc):
+    """Supply the Coordinator-reviewed script/executable digests (B5)."""
+    for root in doc["roots"]:
+        command = list(root["command"])
+        try:
+            root["script_sha256"] = sha256_file(Path(command[1]))
+        except (OSError, IndexError):
+            # Let validate() report the real reason (missing/invalid script).
+            pass
+        if "/" in command[0]:
+            try:
+                root["executable_sha256"] = sha256_file(Path(command[0]))
+            except OSError:
+                pass
+    return doc
+
+
+def manifest_doc(
+    run_root: Path,
+    roots,
+    *,
+    concurrency=1,
+    retry_allow=(),
+    kind="synthetic",
+    caps=None,
+    stage_id="batch-adapter-test",
+    stage_digest="a" * 64,
+    root_gpu_hours=0.0,
+    accounting=False,
+):
+    doc = {
+        "schema": "r1.batch.stage/v1",
+        "stage_id": stage_id,
+        "stage_digest": stage_digest,
+        "authorization": {"authorized": True, "scope": "engineering"},
+        "host": {"kind": kind, "run_root": str(run_root)},
+        "roots": [
+            {
+                "root_id": r,
+                "command": ["python3", str(run_root / "unit.py")],
+                "reserved_bytes": 0,
+                "peak_bytes": 0,
+                "gpu_hours": root_gpu_hours,
+            }
+            for r in roots
+        ],
+        "batch": {"size": len(roots), "concurrency": concurrency},
+        "caps": caps or {"max_units": len(roots), "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0},
+        "retry": {"allowlist": list(retry_allow), "max_per_unit": 1, "streak_limit": 2},
+        "stop": {"max_consecutive_failures": 2},
+        "accounting": {"require_independent_charge": accounting},
+    }
+    return pin_roots(doc)
+
+
+def build(tmp_path: Path, roots, *, adapter=None, concurrency=1, retry_allow=(), manifest_kw=None, **monitor_kw):
+    run_root = tmp_path / "run"
+    run_root.mkdir(exist_ok=True)
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(run_root, roots, concurrency=concurrency, retry_allow=retry_allow, **(manifest_kw or {}))
+    m = validate(doc)
+    adapter = adapter or SyntheticAdapter(tmp_path / "sched")
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    monitor = Monitor(m, adapter, ledger, owner="test", host="host", **monitor_kw)
+    return monitor, adapter, ledger, run_root
+
+
+def unit_for(monitor: Monitor, root_id: str, attempt: int = 1):
+    root = monitor.manifest.root(root_id)
+    key = monitor.key_for(root)
+    name = monitor.remote_name(key, attempt)
+    return key, name
+
+
+def test_serial_concurrency_one_dispatches_in_roster_order(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1", "r2"])
+    monitor.run_once()
+    assert adapter.starts == 1
+    key1, name1 = unit_for(monitor, "r1")
+    assert ledger.state()["units"][key1]["remote_name"] == name1
+    adapter.advance(name1, "done", 0)
+    monitor.run_once()
+    assert ledger.state()["units"][key1]["state"] == "verified"
+    assert adapter.starts == 2
+    key2, name2 = unit_for(monitor, "r2")
+    adapter.advance(name2, "done", 0)
+    monitor.run_once()
+    assert ledger.state()["units"][key2]["state"] == "verified"
+    assert ledger.summary()["counters"]["verified"] == 2
+
+
+def test_two_lane_concurrency_starts_both_and_keeps_keys_separate(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1", "r2"], concurrency=2)
+    monitor.run_once()
+    assert adapter.starts == 2
+    units = ledger.state()["units"]
+    names = {u["remote_name"] for u in units.values()}
+    assert len(names) == 2 and len(units) == 2
+    for unit in units.values():
+        adapter.advance(unit["remote_name"], "done", 0)
+    monitor.run_once()
+    assert all(u["state"] == "verified" for u in ledger.state()["units"].values())
+
+
+def test_lost_acknowledgement_is_reconciled_in_place_without_a_duplicate(tmp_path: Path):
+    adapter = SyntheticAdapter(tmp_path / "sched", lose_ack=True)
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1"], adapter=adapter)
+    monitor.run_once()
+    assert adapter.starts == 1
+    key, name = unit_for(monitor, "r1")
+    assert ledger.state()["units"][key]["state"] == "unknown"
+    adapter.advance(name, "running")
+    monitor.run_once()
+    assert adapter.starts == 1
+    assert ledger.state()["units"][key]["state"] == "running"
+    adapter.advance(name, "done", 0)
+    monitor.run_once()
+    assert ledger.state()["units"][key]["state"] == "verified"
+    assert adapter.starts == 1
+
+
+def test_local_lost_acknowledgement_is_not_an_orphan_and_is_not_duplicated(tmp_path: Path):
+    """A lost ack on the real subprocess backend leaves a run directory behind.
+
+    The next tick must reconcile that directory through the unknown unit, not
+    freeze it as an orphan and not start a second wrapper.
+    """
+    adapter = SubprocessAdapter(lose_ack=True)
+    monitor, adapter, ledger, run_root = build(tmp_path, ["r1"], adapter=adapter)
+    monitor.run_once()
+    key, name = unit_for(monitor, "r1")
+    assert ledger.state()["units"][key]["state"] == "unknown"
+    assert (run_root / name).is_dir()
+    assert monitor.scan_orphans() == []
+
+    deadline = time.time() + 20.0
+    while time.time() < deadline:
+        adapter.lose_ack = False
+        if adapter.status(name, run_root / name).state in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    for _ in range(4):
+        monitor.run_once()
+        if ledger.state()["units"][key]["state"] == "verified":
+            break
+        time.sleep(0.1)
+    assert ledger.frozen() is None
+    assert ledger.state()["units"][key]["state"] == "verified"
+    assert adapter.starts == 1
+
+
+def test_intent_without_submission_is_proved_absent_twice_then_retried(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1"], retry_allow=["infrastructure_lost_ack"])
+    key, _ = unit_for(monitor, "r1")
+    ledger.acquire("test", "host")
+    ledger.begin_attempt(key, "r1", ["python3", "-c", "print('unit')"])
+    ledger.release()
+    monitor.run_once()
+    assert ledger.state()["units"][key]["state"] == "reserved"
+    monitor.run_once()
+    unit = ledger.state()["units"][key]
+    assert unit["attempt"] == 2 and unit["state"] == "submitted"
+    assert adapter.starts == 1
+
+
+def test_charge_mismatch_freezes_before_acceptance(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(
+        tmp_path, ["r1"], charge_probe=lambda unit, status: {"gpu_hours": 0.5, "cpu_hours": 0.0, "money_cny": 0.0}
+    )
+    monitor.run_once()
+    key, name = unit_for(monitor, "r1")
+    adapter.advance(name, "done", 0)
+    monitor.run_once()
+    assert ledger.frozen()["reason"].startswith("charge mismatch")
+    assert ledger.state()["units"][key]["state"] == "done"
+
+
+def test_disk_shortfall_blocks_without_freezing_or_submitting(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1"])
+    adapter.disk_free = lambda path: 10
+    result = monitor.run_once()
+    assert adapter.starts == 0
+    assert result.blocked == 1
+    assert ledger.frozen() is None
+    assert any(e["kind"] == "blocked_disk" for e in _events(ledger))
+
+
+def test_second_failure_on_one_unit_stops(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1"], retry_allow=["infrastructure_node"])
+    monitor.run_once()
+    key, name = unit_for(monitor, "r1")
+    adapter.advance(name, "failed", 1, infrastructure_reason="infrastructure_node")
+    monitor.run_once()  # retry allowed, second attempt dispatched
+    assert ledger.state()["units"][key]["attempt"] == 2
+    assert adapter.starts == 2
+    _, name2 = unit_for(monitor, "r1", attempt=2)
+    adapter.advance(name2, "failed", 1, infrastructure_reason="infrastructure_node")
+    monitor.run_once()
+    assert ledger.frozen()["reason"].startswith("retry refused")
+
+
+def test_orphan_remote_freezes_new_submissions(tmp_path: Path):
+    monitor, adapter, ledger, run_root = build(tmp_path, ["r1"])
+    orphan = f"b{monitor.manifest.stage_digest[:8]}-orphan000000-a01"
+    (run_root / orphan).mkdir(parents=True)
+    adapter.submit(orphan, "orphan", ["true"], run_root / orphan, "token")
+    assert monitor.scan_orphans() == [orphan]
+    result = monitor.run_once()
+    assert adapter.starts == 1  # only the orphan
+    assert result.frozen and "orphan" in result.frozen
+
+
+def test_interruption_and_restart_from_a_new_process_does_not_resubmit(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1"])
+    monitor.run_once()
+    assert adapter.starts == 1
+    # The first monitor process "dies" without releasing; a new process takes
+    # over because the writer heartbeat is stale and finds the live remote.
+    fresh_ledger = Ledger(tmp_path / "ledger", stale_after_s=-1)
+    fresh = Monitor(monitor.manifest, adapter, fresh_ledger, owner="test-2", host="host")
+    fresh.run_once()
+    assert adapter.starts == 1
+    key, name = unit_for(fresh, "r1")
+    assert fresh_ledger.state()["units"][key]["state"] == "running"
+    adapter.advance(name, "done", 0)
+    fresh.run_once()
+    assert fresh_ledger.state()["units"][key]["state"] == "verified"
+    assert adapter.starts == 1
+
+
+def test_a_a_restore_repeats_the_same_expected_state(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1"])
+    monitor.run_once()
+    key, name = unit_for(monitor, "r1")
+    adapter.advance(name, "done", 0, charge={"gpu_hours": 0.0, "cpu_hours": 0.1, "money_cny": 0.0})
+    monitor.run_once()
+    first = dict(ledger.state()["units"][key]["charge"])
+    # A/A: same command, same unit key, a fresh attempt in a new directory.
+    ledger.append("retry", unit=key, reason="aa_restore", detail={})
+    monitor.run_once()
+    _, name2 = unit_for(monitor, "r1", attempt=2)
+    adapter.advance(name2, "done", 0, charge={"gpu_hours": 0.0, "cpu_hours": 0.1, "money_cny": 0.0})
+    monitor.run_once()
+    second = dict(ledger.state()["units"][key]["charge"])
+    assert second == first
+
+
+def _events(ledger: Ledger) -> list[dict]:
+    return [json.loads(line) for line in ledger.events_path.read_text().splitlines() if line.strip()]
+
+def test_stage_binding_refuses_a_changed_roster_with_the_same_id_and_digest(tmp_path: Path):
+    monitor, adapter, ledger, run_root = build(tmp_path, ["r1"])
+    monitor.run_once()
+    assert adapter.starts == 1
+
+    # Same stage_id and stage_digest, different canonical body (an extra root).
+    doc = manifest_doc(run_root, ["r1", "r2"], concurrency=1)
+    second_manifest = validate(doc)
+    assert second_manifest.stage_digest == monitor.manifest.stage_digest
+    assert second_manifest.body_digest != monitor.manifest.body_digest
+    second_adapter = SyntheticAdapter(tmp_path / "sched-2")
+    second_ledger = Ledger(tmp_path / "ledger", stale_after_s=-1)
+    second = Monitor(second_manifest, second_adapter, second_ledger, owner="test-2", host="host")
+    result = second.run_once()
+    assert result.frozen and "stage binding" in result.frozen
+    assert second_adapter.starts == 0
+
+
+def test_cap_admission_reserves_in_flight_charge(tmp_path: Path):
+    caps = {"max_units": 2, "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0}
+    monitor, adapter, ledger, _ = build(
+        tmp_path,
+        ["r1", "r2"],
+        concurrency=2,
+        manifest_kw={"root_gpu_hours": 0.75, "caps": caps},
+    )
+    result = monitor.run_once()
+    # r1 reserves 0.75 GPU-h; admitting r2 would reserve 1.5 > cap 1.0.
+    assert adapter.starts == 1
+    assert result.blocked == 1
+    assert any(e["kind"] == "blocked_cap" for e in _events(ledger))
+
+
+def test_completed_orphan_is_detected_and_freezes(tmp_path: Path):
+    monitor, adapter, ledger, run_root = build(tmp_path, ["r1"])
+    orphan = f"b{monitor.manifest.stage_digest[:8]}-orphan000000-a01"
+    (run_root / orphan).mkdir(parents=True)
+    adapter.submit(orphan, "orphan", ["true"], run_root / orphan, "token")
+    adapter.advance(orphan, "done", 0)
+    assert monitor.scan_orphans() == [orphan]
+    result = monitor.run_once()
+    assert result.frozen and "orphan" in result.frozen
+
+
+def test_next_attempt_directory_is_not_masked_as_a_lost_acknowledgement(tmp_path: Path):
+    monitor, adapter, ledger, run_root = build(tmp_path, ["r1"])
+    monitor.run_once()
+    key, name = unit_for(monitor, "r1")
+    # The ledger is on attempt 1; a directory for attempt 2 cannot be the
+    # unit's own lost acknowledgement and is a genuine orphan.
+    next_name = monitor.remote_name(key, 2)
+    (run_root / next_name).mkdir(parents=True)
+    adapter.submit(next_name, key, ["true"], run_root / next_name, "token")
+    assert next_name in monitor.scan_orphans()
+
+
+def test_freeze_still_collects_a_running_sibling_read_only(tmp_path: Path):
+    def probe(unit, status):
+        if unit.get("root_id") == "r1":
+            return {"gpu_hours": 0.5, "cpu_hours": 0.0, "money_cny": 0.0}
+        return {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0}
+
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1", "r2"], concurrency=2, charge_probe=probe)
+    monitor.run_once()
+    key1, name1 = unit_for(monitor, "r1")
+    key2, name2 = unit_for(monitor, "r2")
+    adapter.advance(name1, "done", 0, charge={"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0})
+    adapter.advance(name2, "done", 0, charge={"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0})
+    monitor.run_once()
+    assert ledger.frozen() and "charge mismatch" in ledger.frozen()["reason"]
+    # The second unit is still reconciled and verified after the freeze.
+    assert ledger.state()["units"][key2]["state"] == "verified"
+
+
+def test_infra_streak_survives_a_successful_retry(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1", "r2"], retry_allow=["infrastructure_node"])
+    monitor.run_once()
+    key1, name1 = unit_for(monitor, "r1")
+    adapter.advance(name1, "failed", 1, infrastructure_reason="infrastructure_node")
+    monitor.run_once()  # r1 retry attempt 2
+    assert ledger.state()["units"][key1]["attempt"] == 2
+    _, name1b = unit_for(monitor, "r1", attempt=2)
+    adapter.advance(name1b, "done", 0)
+    monitor.run_once()  # r1 verified; r2 submitted
+    key2, name2 = unit_for(monitor, "r2")
+    assert ledger.state()["units"][key2]["state"] == "submitted"
+    adapter.advance(name2, "failed", 1, infrastructure_reason="infrastructure_node")
+    monitor.run_once()
+    assert ledger.frozen()["reason"].startswith("retry refused")
+    assert ledger.state()["units"][key2]["attempt"] == 1
+
+
+def test_acknowledged_but_vanished_unit_freezes(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(tmp_path, ["r1"])
+    monitor.run_once()
+    key, name = unit_for(monitor, "r1")
+    adapter._path(name).unlink()
+    monitor.run_once()
+    assert ledger.frozen()["reason"].startswith("acknowledged unit")
+
+
+def test_restart_from_a_new_process_does_not_resubmit(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(run_root, ["r1"])
+    doc["host"] = {"kind": "synthetic", "run_root": str(run_root)}
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(doc, indent=2))
+    ledger_dir = tmp_path / "ledger"
+    repo = Path(__file__).resolve().parents[2]
+    env = {**os.environ, "PYTHONPATH": str(repo)}
+    cmd = [
+        sys.executable,
+        "-m",
+        "r1.batch.monitor",
+        "--manifest",
+        str(manifest_path),
+        "--ledger",
+        str(ledger_dir),
+        "--once",
+    ]
+    first = subprocess.run(cmd, cwd=str(tmp_path), env=env, capture_output=True, text=True, timeout=60)
+    assert first.returncode == 0, first.stderr
+    state = json.loads((ledger_dir / "state.json").read_text())
+    unit = next(iter(state["units"].values()))
+    name = unit["remote_name"]
+    assert sum(1 for _ in run_root.glob("*.json")) == 1
+
+    adapter = SyntheticAdapter(run_root)
+    adapter.advance(name, "done", 0)
+    second = subprocess.run(cmd, cwd=str(tmp_path), env=env, capture_output=True, text=True, timeout=60)
+    assert second.returncode == 0, second.stderr
+    state = json.loads((ledger_dir / "state.json").read_text())
+    assert state["counters"]["submitted"] == 1
+    assert next(iter(state["units"].values()))["state"] == "verified"
+    assert sum(1 for _ in run_root.glob("*.json")) == 1
+

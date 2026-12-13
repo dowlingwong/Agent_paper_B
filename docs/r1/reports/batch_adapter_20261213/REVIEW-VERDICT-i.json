@@ -1,0 +1,59 @@
+{
+  "verdict": "ACCEPTED WITH CONDITIONS",
+  "reviewer": "reviewer-batch-i",
+  "tip": "a9a693e06db90c11c6cca1c483dac6b144a8fef6",
+  "parent": "310a76783",
+  "reviewed_utc": "2026-12-13T03:56:00Z",
+  "test_count": {
+    "command": "PYTHONPATH=$PWD /Users/wongdowling/anaconda3/bin/python3.11 -m pytest -q -p no:cacheprovider r1/tests/test_batch_ledger.py r1/tests/test_batch_monitor.py r1/tests/test_batch_isolation.py r1/tests/test_batch_admission.py r1/tests/test_batch_review_fixes.py r1/tests/test_batch_demo.py",
+    "result": "100 passed in 5.25s",
+    "per_file": "11 + 19 + 6 + 24 + 39 + 1 = 100",
+    "python": "3.11.5",
+    "pytest": "7.4.0"
+  },
+  "blocking": [],
+  "closed": [
+    "H1 (executable content) is closed: a path-valued executable hardlinked, renamed or replaced after validation is refused by the wrapper with 'executable ... changed since validation'; the script hardlink/rename and the round-g symlink and code_root-parent-symlink probes are also refused. In every case the foreign sentinel is absent, the unit does not reach verified, and the monitor freezes read-only.",
+    "H2 is closed as scoped to calls with approved roots: SubprocessAdapter and TmuxAdapter raise AdapterError when allowed_roots is supplied without script_index/script_sha256 (or without executable_sha256 for a path-valued command[0]); a direct wrapper call with --allowed-root but no index/digest returns 74. Mismatched digests, wrong/zero/out-of-range index and a forged executable digest are refused.",
+    "H3 is closed: options after the script are accepted as unit data (['python3', script, '--config', 'cfg.yaml'], ['python3', script, '-c', 'payload', '-W', 'x']) and a run with post-script options reaches verified/exit 0; a valued flag before the script (-W) is still refused, as are -c/-m/-lc.",
+    "H4: README section 2 / 7f and SCHEMA were updated to name the executable+script hashes, exact index and both roots; the SCHEMA example no longer uses -m.",
+    "Legitimate absolute stage-script case still runs and verifies for both a path-valued executable and a bare python3.",
+    "Prior round-g probes stay closed (absent script, -W decoy, executable symlink, code_root parent symlink, script hardlink/rename).",
+    "No production path skips enforcement: adapter.submit is called only from Monitor._refill, which always supplies both roots and the three approval fields; a Root from this tip's manifest.validate always carries a non-empty script digest and, for path-valued executables, an executable digest."
+  ],
+  "conditions": [
+    "C1 (no-root wrapper fallback): a direct 'python -m r1.batch.wrapper ... -- python3 <tampered-script>' with no --allowed-root still uses the legacy branch; after a nominal validate, replacing the script with a hardlink to a foreign file wrote the sentinel and left status done/exit 0. Not reachable through Monitor, but README section 2/SCHEMA state the wrapper re-checks unconditionally. Require --allowed-root (with an explicit test-only opt-out) and add a regression, or document the fallback.",
+    "C2 (dead extra-path check / stale docs and test): in manifest._check_command the 'if \"/\" in arg or arg.endswith(SCRIPT_SUFFIXES)' branch at manifest.py:265 is unreachable once script_index is set, so ['python3', script, '/tmp/x.py'] and ['python3', script, 'x.py'] are accepted. README.md:263-264 still says additional path-valued data/output arguments are refused, and test_batch_review_fixes.py:339 test_review_c_f1_module_and_multiple_scripts_are_refused now asserts acceptance. Restore the check or correct the doc and test name.",
+    "C3 (interchange compatibility): Root.script_index/script_sha256/executable_sha256 default to 1/'',''; a Local validator returning the 'equivalent object' allowed by SCHEMA.md section 5 without these fields is refused by the adapter before launch. Reproduced with a StageManifest whose Root has the defaults: starts=0, unit unknown then failed, freeze 'retry refused ... infrastructure_lost_ack is not allowlisted', not a clear manifest error. State that the fields are required or fail loudly in the monitor.",
+    "C4 (bare executable): only path-valued executables are content-bound; for command[0] == 'python3' executable_sha256 is empty and the PATH-resolved interpreter is not hashed. Fine if PATH is trusted; document that requirement.",
+    "C5 (pre-script flag narrowing): ['python3', '--', script] and ['python3', '-I', script] are valid no-value forms accepted by the parent tip but refused now ('flag --/-I is not an allowed boolean flag'). Document the narrowing or allow reviewed no-value flags.",
+    "C6 (test hardening): the new executable hardlink/rename regression does not assert adapter.starts == 1 (the symlink test does); the H2 regression covers only SubprocessAdapter with a missing index, not TmuxAdapter / missing script digest / missing executable digest / wrapper."
+  ],
+  "probe_evidence": {
+    "h1_exec_hardlink": {"sentinel": false, "unit_state": "submitted", "verified": false, "frozen": true, "launcher": "executable ... changed since validation"},
+    "h1_exec_rename": {"sentinel": false, "unit_state": "submitted", "verified": false, "frozen": true, "launcher": "executable ... changed since validation"},
+    "h1_script_hardlink": {"sentinel": false, "verified": false, "launcher": "script ... changed since validation"},
+    "h1_script_rename": {"sentinel": false, "verified": false, "launcher": "script ... changed since validation"},
+    "g_executable_symlink": {"sentinel": false, "verified": false, "launcher": "executable ... is a symlink at execution time"},
+    "g_code_root_parent_symlink": {"sentinel": false, "verified": false, "launcher": "script ... resolves outside the stage roots"},
+    "h2_subprocess_roots_no_index": "AdapterError: approved roots require the validated script index and digest",
+    "h2_subprocess_roots_no_script_digest": "AdapterError: approved roots require the validated script index and digest",
+    "h2_subprocess_roots_no_exec_digest": "AdapterError: approved roots require the validated executable digest",
+    "h2_tmux_roots_no_digests": "AdapterError: approved roots require the validated script index and digest",
+    "h2_wrapper_roots_no_digests": {"rc": 74, "stderr": "REFUSE at execution time: the validated script index is missing or outside the command"},
+    "h3_options_after_script": {"accepted": true, "script_index": 1, "run": {"state": "verified", "exit": 0}},
+    "h3_W_before_script": "REFUSED: flag '-W' is not an allowed boolean flag",
+    "legit_path_executable": {"state": "verified", "exit": 0, "starts": 1},
+    "legit_bare_executable": {"state": "verified", "exit": 0, "starts": 1},
+    "tmux_quoting": {"submit": "ok", "state": "done", "artifact": true},
+    "wrapper_no_roots_tampered": {"rc": 0, "sentinel": true, "state": "done"},
+    "equivalent_local_root_without_fields": {"starts": 0, "unit_state": "failed", "freeze": "retry refused ... infrastructure_lost_ack is not allowlisted"},
+    "grammar": {"dashdash_before": "refused", "I_before": "refused", "u_before": "accepted", "config_after": "accepted", "abs_extra_after": "accepted", "rel_py_after": "accepted", "c_after": "accepted"}
+  },
+  "artifacts": {
+    "review": "/private/tmp/pb-review-20261213-02-i/docs/r1/reports/batch_adapter_20261213/REVIEW-20261213-i-FINAL.md",
+    "verdict": "/private/tmp/pb-review-20261213-02-i/docs/r1/reports/batch_adapter_20261213/REVIEW-VERDICT-i.json",
+    "probes": "/private/tmp/pb-review-20261213-02-i-probes/probe_i.py",
+    "probes_clean": "/private/tmp/pb-review-20261213-02-i-probes/probe_clean.py"
+  }
+}

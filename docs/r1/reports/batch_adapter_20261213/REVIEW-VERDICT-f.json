@@ -1,0 +1,14 @@
+{
+  "verdict": "CHANGES REQUIRED",
+  "blocking": [
+    "F1 TOCTOU remains: manifest.validate accepts an absolute script path that does not exist yet under host.run_root (Path.resolve() is non-strict, so _is_under passes), and r1.batch.wrapper executes it after a symlink to a foreign script is planted (no execution-time re-check). Probe: cd /private/tmp/pb-review-20261213-02-f && PYTHONPATH=$PWD python3.11 - <<'PY' ... validate command ['python3', '<run_root>/later.py'] while later.py is absent; then run_root/later.py -> foreign.py; run the real Monitor + SubprocessAdapter ... -> 'ACCEPTED at validation (later.py absent)' and 'sentinel: True TOCTOU executed'. run_root is writable by stage units, so a unit can plant this for a later unit. README.md:355 ('every symlink is resolved') / README.md:60 / SCHEMA.md:63 ('resolves (symlinks included)') are false for post-validation symlinks."
+  ],
+  "conditions": [
+    "Require the absolute script to exist and be a regular file at validation (Path(arg).is_file()), and/or re-resolve and check Path(arg).resolve().is_relative_to(run_root/code_root) immediately before Popen in r1/batch/wrapper.py; add a validate-then-plant regression test.",
+    "Verified fixed: relative script symlink refused at validation; relative './python3' refused; foreign absolute python3 refused; legitimate absolute stage script accepted; F5 low-memory listed foreign app refused (monitor starts=0); six-file set 90 passed.",
+    "Docs verified: suite-env.txt names 23075b56f; REVIEW-c/d/e and d/e verdicts tracked; split rationale corrected; file table lists six test files; count 90; README:231-232 says final tip adds 17 (73+17=90).",
+    "Minor: README.md:27 should say round-2 through round-5 regression cases; add the execution-time caveat to the symlink wording."
+  ],
+  "tip": "a3002efce300b3caf87a348e3ac9adf31015115b",
+  "reviewed_utc": "2026-12-13T03:38:00Z"
+}

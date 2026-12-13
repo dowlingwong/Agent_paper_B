@@ -1,0 +1,56 @@
+{
+  "schema": "r1.batch.stage/v1",
+  "stage_id": "batch-adapter-demo-demo-c",
+  "stage_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "authorization": {
+    "authorized": true,
+    "scope": "engineering"
+  },
+  "host": {
+    "kind": "local",
+    "run_root": "/work/dwong/batch_adapter_20261213/demo-c/run"
+  },
+  "roots": [
+    {
+      "root_id": "demo-1",
+      "command": [
+        "/home/dwong/anaconda3/bin/python3",
+        "/work/dwong/batch_adapter_20261213/demo-c/run/scripts/unit-1.py"
+      ],
+      "reserved_bytes": 0,
+      "peak_bytes": 0,
+      "cpu_hours": 0.01
+    },
+    {
+      "root_id": "demo-2",
+      "command": [
+        "/home/dwong/anaconda3/bin/python3",
+        "/work/dwong/batch_adapter_20261213/demo-c/run/scripts/unit-2.py"
+      ],
+      "reserved_bytes": 0,
+      "peak_bytes": 0,
+      "cpu_hours": 0.01
+    }
+  ],
+  "batch": {
+    "size": 2,
+    "concurrency": 2
+  },
+  "caps": {
+    "max_units": 2,
+    "gpu_hours": 0.0,
+    "cpu_hours": 1.0,
+    "money_cny": 0.0
+  },
+  "retry": {
+    "allowlist": [],
+    "max_per_unit": 1,
+    "streak_limit": 2
+  },
+  "stop": {
+    "max_consecutive_failures": 2
+  },
+  "accounting": {
+    "require_independent_charge": false
+  }
+}

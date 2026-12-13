@@ -1,0 +1,134 @@
+{
+  "charges": {
+    "cpu_hours": 2.3e-05,
+    "gpu_hours": 0.0,
+    "money_cny": 0.0
+  },
+  "counters": {
+    "failed": 0,
+    "orphans": 0,
+    "retried": 0,
+    "submitted": 2,
+    "verified": 2
+  },
+  "frozen": null,
+  "last_event": {
+    "kind": "receipt",
+    "ok": true,
+    "problems": [],
+    "seq": 15,
+    "unit": "e4c85a2be391000aed2514d0e9c7970e",
+    "utc": "2026-12-13T01:06:10.461308+00:00",
+    "writer": "cb3cacc9019c4d9cb8d9a100bf098fef"
+  },
+  "schema": "r1.batch.ledger/v1",
+  "seq": 15,
+  "stage_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "stage_id": "batch-adapter-demo-1797123941",
+  "units": {
+    "3d8c1ad1b4e62645f5f8ddb5ec7301ea": {
+      "attempt": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "result": "reserved",
+          "utc": "2026-12-13T01:05:41.944105+00:00"
+        },
+        {
+          "attempt": 1,
+          "exit": 0,
+          "result": "done",
+          "utc": "2026-12-13T01:06:10.422399+00:00"
+        }
+      ],
+      "charge": {
+        "cpu_hours": 1.1e-05,
+        "gpu_hours": 0.0,
+        "money_cny": 0.0,
+        "wall_seconds": 25.077
+      },
+      "charge_ok": true,
+      "command": [
+        "/home/dwong/anaconda3/bin/python3",
+        "-c",
+        "import time, pathlib; pathlib.Path('artifact.txt').write_text('unit-1'); time.sleep(25.0)"
+      ],
+      "ended_utc": "2026-12-13T01:06:10.422399+00:00",
+      "exit": 0,
+      "intent_utc": "2026-12-13T01:05:41.944105+00:00",
+      "job_id": "3004141",
+      "key": "3d8c1ad1b4e62645f5f8ddb5ec7301ea",
+      "last_poll_utc": "2026-12-13T01:06:05.381624+00:00",
+      "last_remote_state": "running",
+      "receipt_ok": true,
+      "receipt_problems": [],
+      "remote_name": "bdddddddd-3d8c1ad1b4e6-a01",
+      "root_id": "demo-1",
+      "spec_digest": "0773ac956f9a2a9ec65c6f0d89277ebcbef574e0f7dea22846fd7f7a9c72ba82",
+      "started_utc": "2026-12-13T01:05:42.108644+00:00",
+      "state": "verified",
+      "submitted_utc": "2026-12-13T01:05:41.967498+00:00",
+      "terminal_evidence": {
+        "ended_utc": "2026-12-13T01:06:07.185074+00:00",
+        "exit": 0,
+        "infrastructure_reason": null,
+        "remote_name": "bdddddddd-3d8c1ad1b4e6-a01",
+        "started_utc": "2026-12-13T01:05:42.108644+00:00",
+        "state": "done"
+      },
+      "terminal_utc": "2026-12-13T01:06:10.422399+00:00"
+    },
+    "e4c85a2be391000aed2514d0e9c7970e": {
+      "attempt": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "result": "reserved",
+          "utc": "2026-12-13T01:05:41.979761+00:00"
+        },
+        {
+          "attempt": 1,
+          "exit": 0,
+          "result": "done",
+          "utc": "2026-12-13T01:06:10.446711+00:00"
+        }
+      ],
+      "charge": {
+        "cpu_hours": 1.2e-05,
+        "gpu_hours": 0.0,
+        "money_cny": 0.0,
+        "wall_seconds": 25.075
+      },
+      "charge_ok": true,
+      "command": [
+        "/home/dwong/anaconda3/bin/python3",
+        "-c",
+        "import time, pathlib; pathlib.Path('artifact.txt').write_text('unit-2'); time.sleep(25.0)"
+      ],
+      "ended_utc": "2026-12-13T01:06:10.446711+00:00",
+      "exit": 0,
+      "intent_utc": "2026-12-13T01:05:41.979761+00:00",
+      "job_id": "3004142",
+      "key": "e4c85a2be391000aed2514d0e9c7970e",
+      "last_poll_utc": "2026-12-13T01:06:05.389306+00:00",
+      "last_remote_state": "running",
+      "receipt_ok": true,
+      "receipt_problems": [],
+      "remote_name": "bdddddddd-e4c85a2be391-a01",
+      "root_id": "demo-2",
+      "spec_digest": "3e311ac31fb0992088a3138304854177b9b7103b29992cf7f34ed66f89b1acb0",
+      "started_utc": "2026-12-13T01:05:42.135635+00:00",
+      "state": "verified",
+      "submitted_utc": "2026-12-13T01:05:42.000424+00:00",
+      "terminal_evidence": {
+        "ended_utc": "2026-12-13T01:06:07.210912+00:00",
+        "exit": 0,
+        "infrastructure_reason": null,
+        "remote_name": "bdddddddd-e4c85a2be391-a01",
+        "started_utc": "2026-12-13T01:05:42.135635+00:00",
+        "state": "done"
+      },
+      "terminal_utc": "2026-12-13T01:06:10.446711+00:00"
+    }
+  }
+}

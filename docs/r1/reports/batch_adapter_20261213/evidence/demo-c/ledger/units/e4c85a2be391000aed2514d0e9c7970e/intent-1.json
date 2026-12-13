@@ -1,0 +1,21 @@
+{
+  "attempt": 1,
+  "command": [
+    "/home/dwong/anaconda3/bin/python3",
+    "/work/dwong/batch_adapter_20261213/demo-c/run/scripts/unit-2.py"
+  ],
+  "reserved_charge": {
+    "cpu_hours": 0.01,
+    "gpu_hours": 0.0,
+    "money_cny": 0.0,
+    "peak_bytes": 0,
+    "reserved_bytes": 0
+  },
+  "root_id": "demo-2",
+  "schema": "r1.batch.intent/v1",
+  "spec_digest": "f77927bb2ed6d7ca627387c62179a98d771e702f57d67d90ba76c1fc4d373b5e",
+  "stage_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "stage_id": "batch-adapter-demo-demo-c",
+  "unit": "e4c85a2be391000aed2514d0e9c7970e",
+  "utc": "2026-12-13T02:56:59.955217+00:00"
+}

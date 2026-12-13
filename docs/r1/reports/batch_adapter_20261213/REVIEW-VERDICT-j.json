@@ -1,0 +1,179 @@
+{
+  "verdict": "ACCEPTED WITH CONDITIONS",
+  "reviewer": "reviewer-batch-j",
+  "tip": "46c97477575ef70b6bb601b8c9cb04d6136a9e07",
+  "parent": "a9a693e06db90c11c6cca1c483dac6b144a8fef6",
+  "reviewed_utc": "2026-12-13T04:12:17Z",
+  "test_count": {
+    "command": "PYTHONPATH=$PWD /Users/wongdowling/anaconda3/bin/python3.11 -m pytest -q -p no:cacheprovider r1/tests/test_batch_ledger.py r1/tests/test_batch_monitor.py r1/tests/test_batch_isolation.py r1/tests/test_batch_admission.py r1/tests/test_batch_review_fixes.py r1/tests/test_batch_demo.py",
+    "result": "100 passed in 5.30s",
+    "per_file": "11 + 19 + 6 + 24 + 39 + 1 = 100",
+    "python": "3.11.5",
+    "pytest": "7.4.0"
+  },
+  "blocking": [],
+  "closed": [
+    "C1 is closed by documentation, the route the round-i condition allowed: README section 6 (lines 269-272) states that a direct python -m r1.batch.wrapper call without --allowed-root uses a compatibility/test fallback and is outside the execution-time check; production always comes through the monitor. Probe c1_no_root_wrapper still reproduces the documented fallback (rc=0, sentinel=true, state=done) after a nominal validate plus a foreign hardlink, so the doc matches the code. No regression test pins the fallback (non-blocking note).",
+    "C2 is closed by correcting the docs and test name: README section 6 (lines 262-267) now says arguments after the script are its own argv and may be path-valued; test_batch_review_fixes.py renames the case to test_review_c_f1_module_is_refused_and_post_script_paths_are_data. Probe c2_extra_path accepts [python3, script, /tmp/x.py] and [python3, script, x.py] as argv data (script_index=1). The unreachable branch at manifest.py:267-270 remains as dead code (non-blocking note).",
+    "C3 is closed via the SCHEMA and the adapter: SCHEMA.md section 5 (lines 201-205) now requires Root.script_index, Root.script_sha256 and, for a path-valued command[0], a non-empty Root.executable_sha256, and states the adapter refuses to launch without them. Probe c3_equivalent_local_root: a Root with the defaults gives starts=0, unit failed, monitor freeze 'retry refused ... infrastructure_lost_ack is not allowlisted'; the direct adapter raises AdapterError: approved roots require the validated script index and digest. The monitor's downstream wording is still obscure (non-blocking note).",
+    "C4 is closed by documentation: README section 6 (lines 273-275) says bare executable names are PATH-trusted and only a path-valued command[0] is content-bound. Probe c4_bare_executable: executable_sha256 is empty for bare python3 and the README bullet is present.",
+    "C5 is closed in code and docs: manifest.py:222-223 skips a literal -- before the script and SAFE_INTERPRETER_FLAGS now contains -I. Probe c5_pre_script_flags accepts [python3, --, script] and [python3, -I, script] with script_index=2, while [python3, -W, decoy, script] is still refused. README section 6 line 266 names -- and -I as accepted, and the test asserts both forms."
+  ],
+  "partially_closed": [
+    "C6 is partially closed: test_batch_review_fixes.py:607 and :623 assert adapter.starts == 1 and adapter2.starts == 1 on the executable hardlink and rename regressions, and :662 adds a TmuxAdapter incomplete-approval case. The missing-script-digest, missing-executable-digest and wrapper --allowed-root-without-index regressions were not added (only two allowed_roots calls exist in the tests, both without index/digest). See conditions."
+  ],
+  "conditions": [
+    "C6 (partial, non-blocking test hardening): add regressions for (a) script_index supplied with an empty script digest, (b) a path-valued executable with an empty executable digest, and (c) a direct r1.batch.wrapper invocation with --allowed-root but no index/digest (expect rc=74). The code already refuses all three (probed: AdapterError for a/b, wrapper rc=74 for c), but no test pins them; the H2 test currently covers only the missing-index case for SubprocessAdapter and TmuxAdapter."
+  ],
+  "probe_evidence": {
+    "h1_exec_hardlink": {
+      "sentinel": false,
+      "unit_state": "submitted",
+      "verified": false,
+      "frozen": true,
+      "starts": 1,
+      "launcher": "REFUSE at execution time: executable .../run/python3 changed since validation"
+    },
+    "h1_exec_rename": {
+      "sentinel": false,
+      "unit_state": "submitted",
+      "verified": false,
+      "frozen": true,
+      "starts": 1,
+      "launcher": "REFUSE at execution time: executable .../run/python3 changed since validation"
+    },
+    "h1_script_hardlink": {
+      "sentinel": false,
+      "unit_state": "submitted",
+      "verified": false,
+      "frozen": true,
+      "starts": 1,
+      "launcher": "REFUSE at execution time: script .../run/unit.py changed since validation"
+    },
+    "g_code_root_parent_symlink": {
+      "sentinel": false,
+      "unit_state": "submitted",
+      "verified": false,
+      "frozen": true,
+      "starts": 1,
+      "launcher": "REFUSE at execution time: script .../code/sub/later.py resolves outside the stage roots"
+    },
+    "foreign_module_m": "REFUSED at validation: inline-code flag '-m' is refused; use a script under the stage root",
+    "foreign_absolute_script": "REFUSED at validation: command script ... is outside the stage run/code roots",
+    "foreign_executable_outside_roots": "REFUSED at validation: command executable ... is outside the stage run/code roots",
+    "shell_lc": "REFUSED at validation: inline-code flag '-lc' is refused; use a script under the stage root",
+    "post_script_foreign_path": {
+      "accepted": true,
+      "script_index": 1,
+      "note": "post-script argv data, not executed"
+    },
+    "legit_bare_python3_absolute_script": {
+      "unit_state": "verified",
+      "status_state": "done",
+      "exit": 0,
+      "starts": 1,
+      "artifacts": [
+        "artifact.txt",
+        "console.log"
+      ]
+    },
+    "legit_path_valued_python3": {
+      "unit_state": "verified",
+      "status_state": "done",
+      "exit": 0,
+      "starts": 1,
+      "executable_sha_nonempty": true,
+      "script_sha_nonempty": true
+    },
+    "c1_no_root_wrapper": {
+      "rc": 0,
+      "sentinel": true,
+      "state": "done",
+      "documented_fallback": true
+    },
+    "c2_extra_path": {
+      "abs_extra_after": {
+        "accepted": true,
+        "script_index": 1
+      },
+      "rel_py_after": {
+        "accepted": true,
+        "script_index": 1
+      },
+      "dead_branch_present": true,
+      "test_renamed": true
+    },
+    "c3_equivalent_local_root": {
+      "starts": 0,
+      "unit_state": "failed",
+      "freeze": "retry refused ... infrastructure_lost_ack is not allowlisted",
+      "direct_adapter": "AdapterError: approved roots require the validated script index and digest",
+      "schema_states_required": true
+    },
+    "c4_bare_executable": {
+      "executable_sha_empty": true,
+      "readme_path_trusted": true
+    },
+    "c5_pre_script_flags": {
+      "dashdash_before": {
+        "accepted": true,
+        "script_index": 2
+      },
+      "I_before": {
+        "accepted": true,
+        "script_index": 2
+      },
+      "u_before": {
+        "accepted": true,
+        "script_index": 2
+      },
+      "W_before": "refused: flag '-W' is not an allowed boolean flag",
+      "readme_names_dashdash_and_I": true
+    },
+    "c6_missing_digests_code_behaviour": {
+      "adapter_no_index": "AdapterError: approved roots require the validated script index and digest",
+      "adapter_no_script_digest": "AdapterError: approved roots require the validated script index and digest",
+      "adapter_no_exec_digest": "AdapterError: approved roots require the validated executable digest",
+      "wrapper_no_index": {
+        "rc": 74,
+        "stderr": "REFUSE at execution time: the approved executable digest is missing"
+      },
+      "wrapper_no_script_digest": {
+        "rc": 74
+      },
+      "wrapper_no_exec_digest": {
+        "rc": 74
+      }
+    },
+    "c6_test_coverage": {
+      "hardlink_asserts_starts": true,
+      "rename_asserts_starts": true,
+      "tmux_in_h2_test": true,
+      "missing_index_subprocess": true,
+      "has_missing_script_digest_with_index": false,
+      "has_missing_exec_digest": false,
+      "has_wrapper_allowed_root_test": false
+    },
+    "production_call_sites": {
+      "adapter_submit": "only Monitor._refill (monitor.py:370)",
+      "wrapper_launches": "only SubprocessAdapter (adapter.py:278) and TmuxAdapter (adapter.py:466)"
+    }
+  },
+  "non_blocking_notes": [
+    "Dead branch manifest.py:267-270 is unreachable after the script index is set; docs/test were corrected instead of removing it.",
+    "README line 264's 'It refuses a second executable' is loose: a second path after the script is accepted as argv data and never executed; 'a second executable in the script slot' would be precise.",
+    "Monitor turns a missing-approval AdapterError from a defaulted Local Root into a freeze with 'infrastructure_lost_ack is not allowlisted'; the SCHEMA now states the requirement, but the monitor message is still obscure.",
+    "README section 2 and SCHEMA section 1 phrase the wrapper re-check without the 'when roots are supplied' qualification; README section 6 carries the fallback caveat, so this is wording precision only.",
+    "No test pins the documented no-root wrapper fallback; C1 is documentation-only by design.",
+    "The README section 6 first-status-write window was reproduced by a fast bare-python3 probe (read-only freeze while the wrapper later wrote running); a deterministic wait produced verified/exit 0, so this is the documented race, not a regression."
+  ],
+  "artifacts": {
+    "review": "/private/tmp/pb-review-20261213-02-j/docs/r1/reports/batch_adapter_20261213/REVIEW-20261213-j-FINAL.md",
+    "verdict": "/private/tmp/pb-review-20261213-02-j/docs/r1/reports/batch_adapter_20261213/REVIEW-VERDICT-j.json",
+    "probes": "/private/tmp/pb-review-20261213-02-j-probes-j/probe_j.py",
+    "probes_legit": "/private/tmp/pb-review-20261213-02-j-probes-j/probe_legit.py",
+    "probes_output": "/private/tmp/pb-review-20261213-02-j-probes-j/probe_j.out",
+    "legit_output": "/private/tmp/pb-review-20261213-02-j-probes-j/probe_legit.out",
+    "test_log": "/private/tmp/pb-review-20261213-02-j-probes-tests.log"
+  }
+}

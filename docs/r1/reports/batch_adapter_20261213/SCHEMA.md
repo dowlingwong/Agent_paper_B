@@ -1,0 +1,230 @@
+# Batch manifest, ledger and receipt schema (v1)
+
+**Engineering delivery for `compute/20261213-02` · 13 December 2026.** This is
+the interchange schema between the Local-owned manifest/ledger/validator unit
+(`local/20261213-02`) and the Compute-owned host adapter/monitor. It authorizes
+no stage. The monitor refuses a manifest without an authorised block.
+
+## 1. Stage manifest — `r1.batch.stage/v1`
+
+```json
+{
+  "schema": "r1.batch.stage/v1",
+  "stage_id": "short-stable-name",
+  "stage_digest": "<64 hex>",
+  "authorization": {
+    "authorized": true,
+    "scope": "engineering|development|evidence",
+    "note_path": "docs/r1/authorizations/....md",
+    "note_sha256": "<64 hex>"
+  },
+  "host": {"kind": "local|tmux-ssh|synthetic", "alias": "deepthought", "run_root": "/work/.../stage"},
+  "roots": [
+    {
+      "root_id": "unique-root-id",
+      "command": ["python3", "/work/.../stage/unit.py"],
+      "script_sha256": "<64 hex reviewed script digest>",
+      "executable_sha256": "<64 hex, required only for a path-valued executable>",
+      "task": "optional",
+      "arm": "default",
+      "repeat": 0,
+      "seed": 7,
+      "reserved_bytes": 0,
+      "peak_bytes": 0,
+      "gpu_uuid": "GPU-... or null",
+      "gpu_hours": 0.0,
+      "cpu_hours": 0.0,
+      "money_cny": 0.0
+    }
+  ],
+  "batch": {"size": 2, "concurrency": 2},
+  "caps": {"max_units": 2, "gpu_hours": 2.0, "cpu_hours": 2.0, "money_cny": 0.0},
+  "retry": {
+    "allowlist": ["infrastructure_node"],
+    "max_per_unit": 1,
+    "streak_limit": 2
+  },
+  "stop": {"max_consecutive_failures": 2},
+  "accounting": {"require_independent_charge": true}
+}
+```
+
+Rules enforced by `r1.batch.manifest.validate` before any ledger event:
+
+- `schema`, `stage_id`, 64-hex `stage_digest`, and `authorization.authorized == true`.
+- `authorization.scope` other than `engineering` requires `note_sha256`.
+- `host.kind` is one of the three values; `host.run_root` is required and
+  `host.alias` is required for `tmux-ssh`. `run_root` and `code_root` are
+  checked literally **and after symlink resolution**; a symlink, `/`, `$HOME`,
+  the research checkout or an ancestor of it is refused.
+- `roots` is a non-empty ordered roster; `root_id` is unique; each `command` is
+  a non-empty string list. **An exclusion naming release (`r1.c3`, `release.py`),
+  the gate read, C1 rates, scoring, unblinding or sealed paths is refused**
+  after case/punctuation normalisation, over the command, `root_id`, `task`,
+  `arm`, `gpu_uuid`, `host.run_root` and `host.alias` (BATCH_EXECUTION §1).
+  The executable is **allowlisted** to `python*`, `bash`, `sh`, `dash` or `zsh`;
+  exactly one non-flag argument must be an absolute stage-local script path
+  that exists as a regular non-symlink file under `host.run_root` or
+  `host.code_root`; relative paths are refused. A path-valued executable must
+  also be an existing regular non-symlink file under a stage root. Flags are
+  restricted to reviewed no-value flags. Each root **must supply**
+  `script_sha256` (and `executable_sha256` for a path-valued executable); the
+  validator computes the on-disk digest and compares it with the supplied one,
+  then passes the reviewed index and digests to the wrapper, which re-checks
+  the executable, the exact index, both roots and the digests immediately
+  before `Popen` (a symlink, hardlink or rename planted after validation is
+  refused). A script or executable basename ending in `gate`, `freeze` or
+  `analysis` is refused, so a symlinked root cannot hide the real module. Inline-code
+  flags (`-c`, `-lc`, `-m`, `-e`, ...) and shell substitution are refused, and a
+  program that takes an embedded command (`awk`, `ssh`, `env`, `xargs`, ...) is
+  refused by the executable allowlist, so an indirect executor cannot be
+  launched through the scheduler.
+- `batch.concurrency` is 1 or 2 (BATCH_EXECUTION defaults) and not above
+  `batch.size`.
+- `caps.max_units` covers the roster; every cap is present.
+- `retry.allowlist ⊆ {infrastructure_ssh, infrastructure_node,
+  infrastructure_card, infrastructure_disk, infrastructure_scheduler,
+  infrastructure_lost_ack}`, `max_per_unit ≤ 1`, `streak_limit ≤ 2`.
+- `stop.max_consecutive_failures ≤ 2`.
+
+The monitor also computes `body_digest = sha256(canonical manifest without
+stage_digest/stage_digest_matches_body)`. The ledger binds `stage_id`,
+`stage_digest` **and** `body_digest` at the first tick; a resubmitted manifest
+with the same ID and digest but a different roster, host, caps or retry block is
+refused and freezes the stage.
+
+## 2. Ledger directory
+
+One directory shared across checkouts, one fenced writer:
+
+```
+ledger.jsonl          append-only events, fsync per event (source of truth)
+state.json            atomically replaced snapshot; replayed from the tail if behind
+writer.lock           O_EXCL fenced writer {owner, host, token, epoch, heartbeat_utc}
+writer.guard          exclusive flock serialising takeover, heartbeat and append
+writer.stale.<token>  a stale lock renamed aside on takeover (never deleted)
+heartbeat.json        monitor liveness
+FREEZE.json           present => no new submissions; cleared only with an operator record
+FREEZE.cleared.json   audit record of each clear
+units/<key>/intent-<n>.json
+units/<key>/submitted-<n>.json
+units/<key>/receipt.json
+```
+
+`key = sha256(stage_digest, root_id, arm, repeat, seed)[:32]` — stable across
+attempts and processes. The remote name is
+`b<stage_digest[:8]>-<key[:12]>-a<attempt:02d>`, also stable, and is the
+idempotency key the adapter queries first.
+
+Event kinds: `writer_acquired`, `writer_takeover`, `stage_init`,
+`stage_body_bind`, `reserve`, `submitted`, `poll`, `unknown`, `proved_absent`,
+`terminal`, `receipt`, `charge`, `retry`, `duplicate_attempt`, `orphan`,
+`blocked_disk`, `blocked_cap`, `infra_streak`,
+`freeze`, `unfreeze`. `reserve` carries the worst-case `reserved_charge`;
+`terminal` records an infrastructure reason and appends the root to the durable
+`infra_roots` streak. A reader replays the log when the snapshot is missing or
+behind; a snapshot *ahead* of the log is a stop, never a guess.
+
+Unit states: `pending → reserved → submitted → running → done|failed →
+verified|stopped`, plus `unknown` (lost acknowledgement), `retry_pending`, and
+`blocked` (no state; the unit stays pending). A unit is never resubmitted while
+its attempt is live.
+
+Writer fencing: `writer.lock` is created `O_EXCL`; a second process gets
+`WriterBusy`. A lock older than `stale_after_s` (default 120 s) is renamed to
+`writer.stale.<token>` and a new epoch is created; the old process's next append
+raises `Fenced`. Takeover, heartbeat and append hold an exclusive `flock` on
+`writer.guard`, so the check-then-act around the token is atomic across
+processes; the guard is released automatically if a process dies.
+
+## 3. Unit status and receipt
+
+The wrapper writes `status.json` (`r1.batch.status/v1`) in the unit directory:
+
+```json
+{
+  "schema": "r1.batch.status/v1",
+  "remote_name": "bdeadbeef-abcd1234-a01",
+  "unit_key": "<32 hex>",
+  "token": "<stable ownership token>",
+  "pid": 1234,
+  "state": "pending|running|done|failed",
+  "exit": 0,
+  "started_utc": "...",
+  "ended_utc": "...",
+  "detail": null,
+  "infrastructure_reason": null,
+  "charge": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0, "wall_seconds": 25.0},
+  "pins": {"pin-name": "pin-value"},
+  "artifacts": {"relative/path": "<sha256>"}
+}
+```
+
+The adapter reports one of `absent|pending|running|done|failed|unknown|unreachable`.
+`unknown` and `unreachable` freeze the stage; only positive proof (no session
+and no claim/launch/status evidence, or a fully absent run directory) is
+`absent`. The adapter keeps an authoritative launch record in
+`<run_root>/.adapter/<remote-name>.json` (pid, pgid, process start marker,
+token) and cancellation uses that record, never a unit-writable status PID.
+
+The monitor verifies `state == done`, `exit == 0`, the ownership token, the unit
+key, required artefacts and any expected pins, then writes
+`units/<key>/receipt.json` (`r1.batch.receipt/v1`) with the same fields plus
+`unit`, `attempt`, `remote_name`, `charge_verified` and `verified_utc`. A
+failure freezes the stage.
+
+Charge is compared field-by-field (`gpu_hours`, `cpu_hours`, `money_cny`)
+against an independent probe or adapter `scheduler_charge` report; a mismatch
+freezes the stage and is not written off as rounding. Without an independent
+report the unit estimate is recorded as `charge_ok: null` and accumulated in
+`unverified_charges`, never labelled reconciled. A manifest with
+`accounting.require_independent_charge: true` (default) freezes when the report
+is missing.
+
+## 4. Admission and retry
+
+- **Disk:** `free >= in_flight_reserved_bytes + reserved_bytes + peak_bytes +
+  5 GiB` at admission, where in-flight sums every other reserved, submitted,
+  running, unknown and retry-pending unit; `reserved_bytes`, `peak_bytes` and
+  the in-flight total must be non-negative (a negative reservation is refused
+  by the manifest validator and by `disk_admission`). A shortfall records
+  `blocked_disk` and leaves the unit pending (no freeze).
+- **Caps:** unit, GPU-hour, CPU-hour and money caps are checked before every
+  submission against the live ledger **plus the worst-case reservations of all
+  reserved, submitted, running, unknown and retry-pending units**.
+- **GPU:** a root that names `gpu_uuid` is admitted only after the expected UUID
+  is visible and free; the monitor uses `r1.batch.gpu.default_probe` when no
+  probe is injected. A card with more than 64 MiB used and no listed compute
+  app is treated as foreign-held and refused. At most one in-flight unit may
+  hold a given UUID and the wrapper pins the admitted UUID in the child's
+  `CUDA_VISIBLE_DEVICES`.  The monitor runs a post-spawn probe only when a
+  `gpu_probe` is injected; wiring a remote probe into the CLI is still open.
+- **Retry:** one allowlisted infrastructure retry per unit, **adapter-verified**
+  terminal state, reconciled charges unless the manifest explicitly waives
+  `accounting.require_independent_charge`, same unit/command/pins, **new
+  attempt directory and new remote name**, old attempt preserved. A retry may
+  not run ahead of an earlier roster root that has no first-attempt outcome
+  (out-of-order gap). Two roster-adjacent roots with an infrastructure
+  first-attempt failure stop before the second root's retry, independent of
+  completion order; the first-attempt outcomes and the streak are durable in
+  the ledger, and a late success from an earlier root cannot erase the pair.
+  Every earlier attempt is polled on each tick; a materialised duplicate
+  freezes the stage.
+- **Orphans:** an unaccounted run directory whose remote state is pending,
+  running, done or failed is recorded as an `orphan` event (counter and unit
+  detail) and freezes the stage; only attempt names up to the ledger's current
+  attempt belong to a unit recovering a lost acknowledgement.
+- **Freeze:** new submissions stop, but polling and charge/receipt collection for
+  existing jobs continue read-only.
+
+## 5. What Local may replace
+
+`manifest.validate` is the only schema hook. The monitor consumes a
+`StageManifest`; a Local validator that returns an equivalent object (or this
+one) is sufficient. **A replacement `StageManifest` must supply
+`Root.script_index`, `Root.script_sha256` and, when `command[0]` is a path, a
+non-empty `Root.executable_sha256`.** The monitor passes them to the adapter,
+which refuses to launch without them. Local's ledger/validator may own the
+durable keyed reservations; Compute's adapter only requires the stable key and
+remote name. Please confirm or amend this schema in your report so the two units
+do not diverge.

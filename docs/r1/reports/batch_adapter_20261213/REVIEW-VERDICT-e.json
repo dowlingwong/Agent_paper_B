@@ -1,0 +1,15 @@
+{
+  "verdict": "CHANGES REQUIRED",
+  "blocking": [
+    "F1 still not closed: a relative script argument or relative path-valued executable is resolved by manifest.validate against host.run_root, but r1.batch.wrapper executes with cwd=run_dir (host.run_root/<remote_name>). A symlink placed in the actual run_dir still escapes. Probe: cd /private/tmp/pb-review-20261213-02-e && PYTHONPATH=$PWD python3.11 /private/tmp/pb-review-20261213-02-d-probes/probe_f1_exec.py \"$PWD\" -> manifest.validate ACCEPTED ('python3','evil.py'); SENTINEL EXISTS: True 'foreign script executed through a relative symlink'. Relative executable variant: command ['./python3','unit.py'] with run_dir/python3 -> foreign is ACCEPTED and executes (sentinel True). The new test creates the symlink at run_root/evil.py, not in run_dir, so it does not cover the execution base."
+  ],
+  "conditions": [
+    "Resolve relative script/executable paths against the actual run_dir at admission/execution (or reject relative paths and require absolute paths under host.run_root), and re-check the resolved target in the wrapper immediately before Popen. Add a test that creates the symlink in the run directory.",
+    "Keep the absolute foreign-executable refusal (verified fixed) and the F5 low-memory listed-app refusal (verified fixed).",
+    "Correct README.md:230: 73 at 23075b56f -> 89 is +16, not 'adds 15'; line 356's '89 (74 + 12 + 3)' is the accurate arithmetic.",
+    "Correct README.md:59-60 / SCHEMA.md:62-64 / README.md:354 relative-symlink claims once the run_dir resolution is fixed.",
+    "The F6/F8 evidence fixes are otherwise verified: suite-env.txt now names 23075b56f, REVIEW-c/REVIEW-d/REVIEW-VERDICT-d are tracked, the split rationale is corrected, the file table lists six test files, the count is 89, infra_streak is in SCHEMA, cap_admission refuses negatives, and the adapter-unknown wording and pre-F5 GPU limit are documented."
+  ],
+  "tip": "7bfcce592967711450e0a06bdd22f72eafb260c9",
+  "reviewed_utc": "2026-12-13T03:30:00Z"
+}
