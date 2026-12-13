@@ -1,6 +1,6 @@
 # Paper B external budget pilot P · unsigned launch declaration
 
-**Draft for review · revision 2 · writer/20261213-18 and -20 · 13 December 2026**
+**Draft for review · revision 3 · writer/20261213-21 · 13 December 2026**
 
 Does Kev gain more over a fitted task threshold when both searches can spend
 40 training runs instead of five? We have no measurement of that change.
@@ -15,10 +15,13 @@ R1-BC-BATCH-POLICY and [BATCH_EXECUTION §§1–5](../runbooks/BATCH_EXECUTION.m
 The coordinator may sign only after fresh independent acceptance of both
 the design and the exact launch commit. Publication of the signed version,
 its own PLAN row and a separate execution card must precede dispatch.
-Under published PLAN §10 13 Dec (f), the author retains test, evaluation
-and sealed reads and releases, changes to signed files, preregistrations
-and frozen analyses, claims and scope, evidence-validity STOPs, deletion
-and credentials. Check for superseding published rows before signing.
+Under PLAN §10 13 Dec (f) and (g), the author retains decisions on claims
+and scope, STOPs concerning evidence validity, deletion and credentials.
+R1-COORDINATOR-PROTECTED-AUTHORITY requires fresh independent review
+and a separate coordinator row for protected reads or releases and for
+changes to signed files, preregistrations or frozen analyses. All safeguards
+in (g) apply. This pilot requests none of those actions.
+Check for superseding published rows before signing.
 The signature block below names the proposed signer. It is unsigned.
 
 ~~~text
@@ -28,7 +31,7 @@ signed_utc: null
 phase: paper_b_t0_budget_pilot
 purpose: external_development_sizing_only
 run_id: <pin>
-planning_base: 80431e48fb3c7f3ca1d0a53fb9074a7b7a2a9026
+planning_base: e2dc93b4557dfd7091fa43ca967e8bf265786214
 design_commit: 24dea8d209cf81d662d3fdaac9dc77304d8d93f6
 design_sha256: 9fa61d84e1c976c38e37336c1b8cba644e5cfc4397424bb747c70a5b5b9381d5
 batch_protocol_sha256: 220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593
@@ -50,6 +53,8 @@ namespace_and_replay_receipt_sha256: <pin>
 stage_manifest_sha256: <pin>
 validator_and_tests_sha256: <pin>
 ledger_adapter_monitor_checker_sha256: <pin>
+batch_scheduler_commit: <pin>
+scheduler_tier_e_delta_acceptance_sha256: <pin>
 deployment_and_service_manifest_sha256: <pin>
 isolation_and_charge_receipts_sha256: <pin>
 capacity_limits_and_reservation_model_sha256: <pin>
@@ -98,6 +103,8 @@ to avoid hashing a file inside itself.
 | `stage_manifest_sha256` | Coordinator | Ordered roster, permissions, limits and batch boundaries |
 | `validator_and_tests_sha256` | Local | Manifest, seed and signature checks with negative tests |
 | `ledger_adapter_monitor_checker_sha256` | Local | Integrated ledger and checker with Compute's adapter and monitor |
+| `batch_scheduler_commit` | Local | Exact integrated scheduler commit with Compute's adapter and I1–I3 closed |
+| `scheduler_tier_e_delta_acceptance_sha256` | Coordinator | Independent acceptance covering that commit and the checks below, separate from the launch review |
 | `deployment_and_service_manifest_sha256` | Compute | Ada device, model, runtime and service identities |
 | `isolation_and_charge_receipts_sha256` | Compute | A/A, cancellation, overlap, four charges and host reconciliation |
 | `capacity_limits_and_reservation_model_sha256` | Compute | Measured rates, quantiles, idle costs and cutoff tests |
@@ -205,7 +212,7 @@ No structural empty root is expected. Missing required data never become zero.
 
 ## Admission and accounting
 
-| Maximum for assigned cells, excluding lost attempts | One batch | All P |
+| Planned maxima for the assigned cells before any losses | One batch | All P |
 |---|---:|---:|
 | Charged search attempts, including verification | 720 | 5,040 |
 | Returned manager calls | 2,560 | 17,920 |
@@ -213,7 +220,9 @@ No structural empty root is expected. Missing required data never become zero.
 | Terminal audit fits, two endpoints × ten seeds per cell | 640 | 4,480 |
 
 For each arm separately allow 112 campaigns, 2,520 runs, 8,960 calls and
-2,240 audit fits within the cell limits. No sidecar for S. A second request
+2,240 audit fits within the cell limits. Lost attempts and re-attempts
+count against the same 65 GPU-hours and per-arm run and call limits.
+No sidecar for S. A second request
 for the same forecast is outside scope. Allow **65 GPU-hours all-in** across
 P, including proposer, sidecar, startup, deployment, isolation, failed work,
 idle allocation and shutdown. Sum billed device time across devices. Record
@@ -256,10 +265,23 @@ Reserve worst-case commitments for all other signed resources, including
 audits and allowed retries. Track CPU time, memory, tokens, occupancy,
 currency and disk separately. Each volume needs outstanding reserved
 writes plus candidate peak plus 5 GiB free. Report each notification
-crossing once, immediately. Before production require the batch accounting
-fixes (Compute -16 and Local -17), nonzero end-to-end charges, a real host
-GPU-hour reconciliation and fresh Tier E acceptance. A missing receipt
-or an unmetered child must freeze dispatch.
+crossing once, immediately.
+
+The pilot runs **only through the batch scheduler**. A dedicated driver
+is ineligible. Before signing, bind the five checks from
+[Tier E §8.5](https://github.com/dowlingwong/Agent_paper_B/blob/4650d4dcc77ded3e44b23460f2f6b1e84be0dbf2/docs/r1/reviews/BATCH_ADAPTER_TIER_E_REVIEW_20261213.md)
+to the scheduler commit and review bundle (Compute -16 and Local -17).
+
+1. Close I1 and I2. Freeze on cap or storage refusal and reconcile generated
+   caps with reservations in the same units.
+2. Close I3. Meter each card across the full session, including descendants
+   such as the model server.
+3. Repeat the end-to-end check with generator-default caps and nonzero
+   charges. Verify closure without a stall.
+4. Reconcile GPU-hours in a real-host tmux run on an admitted Ada card.
+5. Obtain fresh Tier E delta acceptance of these fixes and receipts.
+
+A missing receipt or an unmetered child must freeze dispatch.
 
 **Local** supplies the separate announced-cap runner and audit adapter,
 versioned manifest and seed validator, budget ledger, independent receipt
@@ -397,7 +419,8 @@ requires a new decision, review, resources, manifest and signature.
 
 **R1-B-BUDGET-PILOT-P** (coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY)
 would authorize only the pinned external development
-pilot P, including terminal audits and verified collection under this note.
+pilot P through the reviewed batch scheduler with I1–I3 closed,
+including terminal audits and verified collection under this note.
 Limit to 56 roots, 224 campaigns, seven batches, at most two cleared lanes
 and 65 GPU-hours all-in. Permit only the specified refill and same-stage
 handoff and the §4 infrastructure exception above (one whole-root
