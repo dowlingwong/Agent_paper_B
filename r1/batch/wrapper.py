@@ -43,7 +43,7 @@ def _artifacts(run_dir: Path) -> dict[str, str]:
 GPU_SAMPLE_INTERVAL_S = 5.0
 
 
-def _charge(started: float, *, gpu_seconds: float | None = None) -> dict:
+def _charge(started: float, *, gpu_seconds: float | None = None, gpu_admitted: bool = False) -> dict:
     usage = resource.getrusage(resource.RUSAGE_CHILDREN)
     cpu_hours = max(0.0, float(usage.ru_utime + usage.ru_stime)) / 3600.0
     raw_gpu = os.environ.get("BATCH_GPU_HOURS")
@@ -59,6 +59,11 @@ def _charge(started: float, *, gpu_seconds: float | None = None) -> dict:
     elif gpu_seconds is not None:
         gpu_hours = max(0.0, float(gpu_seconds)) / 3600.0
         gpu_source = "nvidia_smi_session"
+    elif gpu_admitted:
+        # The unit was admitted to a card but no card sample could be read.
+        # Never present this as a measured zero: the monitor freezes on it.
+        gpu_hours = 0.0
+        gpu_source = "no_sample"
     else:
         gpu_hours = 0.0
         gpu_source = "not_admitted"
@@ -76,7 +81,7 @@ def _charge(started: float, *, gpu_seconds: float | None = None) -> dict:
     }
 
 
-def _compute_app_pids(gpu_uuid: str) -> set[int]:
+def _compute_app_pids(gpu_uuid: str) -> set[int] | None:
     """PIDs that nvidia-smi reports as compute users of the admitted card."""
     try:
         result = subprocess.run(
@@ -86,9 +91,9 @@ def _compute_app_pids(gpu_uuid: str) -> set[int]:
             timeout=10,
         )
     except (OSError, subprocess.SubprocessError):
-        return set()
+        return None
     if result.returncode != 0:
-        return set()
+        return None
     pids: set[int] = set()
     for line in result.stdout.splitlines():
         parts = [part.strip() for part in line.split(",")]
@@ -100,7 +105,7 @@ def _compute_app_pids(gpu_uuid: str) -> set[int]:
     return pids
 
 
-def _session_member_pids(sid: int | None, pgid: int | None) -> set[int]:
+def _session_member_pids(sid: int | None, pgid: int | None) -> set[int] | None:
     """Every PID in the child's session or process group, grandchildren included.
 
     The wrapper and its child share one session because the adapter starts the
@@ -109,7 +114,7 @@ def _session_member_pids(sid: int | None, pgid: int | None) -> set[int]:
     ``CUDA_VISIBLE_DEVICES`` cannot narrow this list.
     """
     if sid is None and pgid is None:
-        return set()
+        return None
     try:
         result = subprocess.run(
             ["ps", "-A", "-o", "pid=,pgid=,sid="],
@@ -118,9 +123,9 @@ def _session_member_pids(sid: int | None, pgid: int | None) -> set[int]:
             timeout=10,
         )
     except (OSError, subprocess.SubprocessError):
-        return set()
+        return None
     if result.returncode != 0:
-        return set()
+        return None
     pids: set[int] = set()
     for line in result.stdout.splitlines():
         parts = line.split()
@@ -145,8 +150,8 @@ def _wait_with_gpu_accounting(
     member_pids: Any = None,
     clock: Any = time.monotonic,
     interval: float | None = None,
-) -> tuple[int, float]:
-    """Wait for the child and return (exit, device seconds on ``gpu_uuid``).
+) -> tuple[int, float | None]:
+    """Wait for the child and return (exit, device seconds on ``gpu_uuid`` or None).
 
     A sample counts an interval when any PID in the child's session/process
     group is listed on the admitted card at both ends of that interval.
@@ -157,8 +162,15 @@ def _wait_with_gpu_accounting(
     member_pids = member_pids or _session_member_pids
     interval = GPU_SAMPLE_INTERVAL_S if interval is None else float(interval)
     total = 0.0
+    sampled = False
     last = clock()
-    active = _unit_on_card(gpu_uuid, sid, pgid, app_pids=app_pids, member_pids=member_pids)
+    child_pid = getattr(child, "pid", None)
+    first = _unit_on_card(
+        gpu_uuid, sid, pgid, child_pid=child_pid, app_pids=app_pids, member_pids=member_pids
+    )
+    if first is not None:
+        sampled = True
+    active = bool(first)
     while True:
         try:
             exit_code = child.wait(timeout=interval)
@@ -169,32 +181,55 @@ def _wait_with_gpu_accounting(
             # terminal-below-lower-bound reconciliation.
             if active:
                 total += max(0.0, clock() - last)
-            return exit_code, total
+            return exit_code, (total if sampled else None)
         except subprocess.TimeoutExpired:
             now = clock()
             now_active = _unit_on_card(
-                gpu_uuid, sid, pgid, app_pids=app_pids, member_pids=member_pids
+                gpu_uuid, sid, pgid, child_pid=child_pid, app_pids=app_pids, member_pids=member_pids
             )
             # Count an interval when the session is observed on the card at
             # the end of it.  The independent monitor probe uses the stricter
             # both-ends rule, so the terminal wrapper charge cannot fall below
             # the host lower bound because of a missed first sample.
-            if now_active:
-                total += max(0.0, now - last)
+            if now_active is not None:
+                sampled = True
+                if now_active:
+                    total += max(0.0, now - last)
             last = now
-            active = now_active
+            active = bool(now_active)
 
 
-def _unit_on_card(gpu_uuid: str, sid: int | None, pgid: int | None, *, app_pids: Any, member_pids: Any) -> bool:
+def _unit_on_card(
+    gpu_uuid: str,
+    sid: int | None,
+    pgid: int | None,
+    *,
+    child_pid: int | None = None,
+    app_pids: Any,
+    member_pids: Any,
+) -> bool | None:
+    """Whether the unit is on the card; ``None`` means the probe failed.
+
+    A failed probe is never a zero observation.  When only the session
+    enumeration fails, the direct child is still a valid (smaller) bound.
+    """
     try:
-        apps = set(app_pids(gpu_uuid) or ())
+        apps = app_pids(gpu_uuid)
     except Exception:  # noqa: BLE001 - a failed sample is not zero use
-        return False
-    try:
-        members = set(member_pids(sid, pgid) or ())
-    except Exception:  # noqa: BLE001
-        return False
-    return bool(apps & members)
+        return None
+    if apps is None:
+        return None
+    members: set[int] | None = None
+    if sid is not None or pgid is not None:
+        try:
+            members = member_pids(sid, pgid)
+        except Exception:  # noqa: BLE001
+            members = None
+    if members is None and child_pid is not None:
+        members = {int(child_pid)}
+    if members is None:
+        return None
+    return bool(set(apps) & members)
 
 
 
@@ -462,7 +497,7 @@ def main(argv: list[str] | None = None) -> int:
         "exit": exit_code,
         "detail": "terminated by signal" if terminated else None,
         "infrastructure_reason": "infrastructure_node" if terminated else None,
-        "charge": _charge(started, gpu_seconds=gpu_seconds),
+        "charge": _charge(started, gpu_seconds=gpu_seconds, gpu_admitted=bool(args.gpu_uuid)),
         "artifacts": _artifacts(run_dir),
         "local_receipt": _local_receipt(run_dir),
     }

@@ -269,3 +269,45 @@ def test_host_charge_probe_credits_no_gpu_without_membership():
     clock.advance(10.0)
     sample = probe(unit, status)
     assert sample is not None and sample["gpu_hours"] == 0.0
+
+
+def test_charge_marks_a_failed_probe_as_no_sample():
+    charge = wrapper._charge(0.0, gpu_seconds=None, gpu_admitted=True)
+    assert charge["gpu_hours_source"] == "no_sample"
+    assert charge["gpu_hours"] == 0.0
+    assert wrapper._charge(0.0, gpu_seconds=None, gpu_admitted=False)["gpu_hours_source"] == "not_admitted"
+
+
+def test_wait_returns_none_when_no_card_sample_succeeds():
+    clock = _FakeClock()
+    child = _FakeChild(clock, 2, 5.0)
+    child.pid = 100
+    code, seconds = _wait(
+        child,
+        app_pids=lambda _uuid: None,
+        member_pids=lambda _sid, _pgid: {100},
+        clock=clock,
+    )
+    assert code == 0
+    assert seconds is None
+
+
+def test_wait_falls_back_to_the_direct_child_when_member_probe_fails():
+    clock = _FakeClock()
+    child = _FakeChild(clock, 2, 5.0)
+    child.pid = 100
+    code, seconds = _wait(
+        child,
+        app_pids=lambda _uuid: {100},
+        member_pids=lambda _sid, _pgid: None,
+        clock=clock,
+    )
+    assert code == 0
+    assert seconds == 10.0
+
+
+def test_unit_on_card_is_unknown_when_the_app_probe_fails():
+    assert wrapper._unit_on_card(
+        "GPU-1", 100, 100, child_pid=100,
+        app_pids=lambda _uuid: None, member_pids=lambda _sid, _pgid: {100},
+    ) is None

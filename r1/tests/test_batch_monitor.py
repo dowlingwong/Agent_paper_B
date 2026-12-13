@@ -517,3 +517,91 @@ def test_transient_block_bound_survives_a_monitor_restart(tmp_path: Path):
     result = fresh.run_once()
     assert result.frozen and "transient admission refusal" in result.frozen
     assert fresh_ledger.frozen() is not None
+
+
+def test_busy_lane_does_not_mask_a_breached_hard_cap(tmp_path: Path):
+    """Minor 1: the hard GPU-hour cap must be the freeze reason, not the lane."""
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(
+        run_root,
+        ["r1", "r2"],
+        concurrency=2,
+        root_gpu_hours=0.75,
+        caps={"max_units": 2, "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0},
+    )
+    for root in doc["roots"]:
+        root["gpu_uuid"] = "GPU-same"
+    pin_roots(doc)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host", gpu_probe=lambda _uuid: True)
+
+    # r1 is admitted; r2's 0.75 reservation would exceed the 1.0 GPU-hour cap
+    # in the same tick.  The cap, not the shared lane, is the freeze reason.
+    result = monitor.run_once()
+    assert adapter.starts == 1
+    assert result.frozen and "GPU-hour cap" in result.frozen
+    assert "busy" not in result.frozen.lower() and "already reserved" not in result.frozen
+    frozen = ledger.frozen()
+    assert frozen is not None and "GPU-hour cap" in frozen["reason"]
+    assert frozen["detail"]["problems"]
+
+
+def test_busy_lane_does_not_mask_a_disk_shortfall(tmp_path: Path):
+    """Minor 1: a hard disk shortfall must be the freeze reason, not the lane."""
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(run_root, ["r1", "r2"], concurrency=2)
+    for root in doc["roots"]:
+        root["gpu_uuid"] = "GPU-same"
+        root["reserved_bytes"] = 1024
+        root["peak_bytes"] = 1024
+    pin_roots(doc)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    adapter.disk_free = lambda path: 10 * 1024**3
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host", gpu_probe=lambda _uuid: True)
+
+    assert monitor.run_once().frozen is None
+    assert adapter.starts == 1
+    adapter.disk_free = lambda path: 10
+    result = monitor.run_once()
+    assert result.frozen and "disk shortfall" in result.frozen
+    assert "already reserved" not in result.frozen
+    frozen = ledger.frozen()
+    assert frozen is not None and "disk shortfall" in frozen["reason"]
+
+
+def test_no_sample_gpu_measurement_freezes_instead_of_measured_zero(tmp_path: Path):
+    """Minor 2: a card unit with no wrapper sample is unmeasured, not zero."""
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(run_root, ["r1"], root_gpu_hours=0.1)
+    doc["roots"][0]["gpu_uuid"] = "GPU-1"
+    pin_roots(doc)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host", gpu_probe=lambda _uuid: True)
+
+    monitor.run_once()
+    key, name = unit_for(monitor, "r1")
+    adapter.advance(
+        name,
+        "done",
+        0,
+        charge={
+            "gpu_hours": 0.0,
+            "gpu_hours_source": "no_sample",
+            "cpu_hours": 0.0,
+            "money_cny": 0.0,
+            "observed_utc": iso(),
+        },
+    )
+    result = monitor.run_once()
+    assert result.frozen and "no card sample" in result.frozen
+    frozen = ledger.frozen()
+    assert frozen is not None and "measured zero" in frozen["reason"]

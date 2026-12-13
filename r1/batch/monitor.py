@@ -442,6 +442,17 @@ class Monitor:
 
     def _collect(self, key: str, unit: dict, status: adapters.RemoteStatus, name: str) -> None:
         sample = unit.get("charge_sample")
+        if (
+            status.charge is not None
+            and unit.get("gpu_uuid")
+            and status.charge.get("gpu_hours_source") == "no_sample"
+        ):
+            self.ledger.freeze(
+                f"GPU-hour measurement for {name} produced no card sample; refusing a measured zero",
+                unit=key,
+                by="monitor",
+            )
+            return
         sample_for_attempt = (
             sample
             if isinstance(sample, dict) and int(sample.get("attempt", 0)) == int(unit.get("attempt", 0))
@@ -1077,18 +1088,6 @@ class Monitor:
             pending_cpu += float(reserved.get("cpu_hours", 0.0))
             pending_money += float(reserved.get("money_cny", 0.0))
             pending_bytes += int(reserved.get("reserved_bytes", 0)) + int(reserved.get("peak_bytes", 0))
-        if root.gpu_uuid:
-            # One lane per card per tick: two roots on the same UUID must not
-            # be admitted together, even when each probe sees the card free.
-            for other_key, other in state["units"].items():
-                if other_key == key or other["state"] not in ("reserved", "submitted", "running", "unknown", "retry_pending"):
-                    continue
-                if other.get("gpu_uuid") == root.gpu_uuid:
-                    return receipts.Verdict(
-                        False,
-                        (f"GPU {root.gpu_uuid} already reserved by in-flight unit {other_key}",),
-                        transient=True,
-                    )
         cap = self.manifest.caps
         verdict = receipts.cap_admission(
             counters_units=sum(
@@ -1122,6 +1121,18 @@ class Monitor:
         if not verdict.ok:
             return verdict
         if root.gpu_uuid:
+            # One lane per card per tick.  Evaluate the hard cap and disk
+            # admission first so their exact refusal is the freeze reason,
+            # never a generic busy-lane block that masks a breached cap.
+            for other_key, other in state["units"].items():
+                if other_key == key or other["state"] not in ("reserved", "submitted", "running", "unknown", "retry_pending"):
+                    continue
+                if other.get("gpu_uuid") == root.gpu_uuid:
+                    return receipts.Verdict(
+                        False,
+                        (f"GPU {root.gpu_uuid} already reserved by in-flight unit {other_key}",),
+                        transient=True,
+                    )
             probe = self.gpu_probe
             if probe is None:
                 from .gpu import default_probe
