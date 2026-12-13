@@ -1,0 +1,39 @@
+{
+ "schema": "r1.c3.gate_utility_evidence/v1",
+ "task": "compute/20261213-17 Part B",
+ "step": "utility",
+ "host": "deepthought",
+ "user": "dwong",
+ "checkout": "/work/dwong/c3_gate_read_20261212/attempt-02/checkout",
+ "input_main": "bd077dba719114170e666fe19bc8405fa4580b07",
+ "branch": "gate-20261213-a2-utility",
+ "commit": "e90bcc6a41167dcc6b319efce57dfa27b2ce2493",
+ "parent": "bd077dba719114170e666fe19bc8405fa4580b07",
+ "tmux_key": "gate-a2-utility-20261213",
+ "pane": "%0",
+ "pane_pid": 3541773,
+ "started_utc": "2026-12-13T15:09:07Z",
+ "finished_utc": "2026-12-13T15:09:15Z",
+ "wrapper_rc": 0,
+ "wrapper_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "wrapper_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "files": {
+  "gate_utility.json": "98788c828cb1d930f863dc51f2ca810151cf641037cf217ed85f764b9220ab10",
+  "SHA256SUMS": "c890f3cc720a44edb4e7a1fdfdc052d19ab31cb95f6bf6aff0d2a0c8c4d63d14"
+ },
+ "driver": {
+  "path": "/work/dwong/c3_gate_read_20261212/gate-a2-utility.sh",
+  "sha256": "072e8b2e9d4a989a0f9eae873bc876030d0190ae5e1cc647fa537223a4bfeffc",
+  "bash_n": "PASS before launch"
+ },
+ "logs": {
+  "success_log": "/work/dwong/c3_gate_read_20261212/gate-a2-utility.log",
+  "success_log_sha256": "7c59bbadf3db194de811e26cc68510adefcc27b14c613ea7b4da80e1417d185e"
+ },
+ "attempt_record": {
+  "after_sha256": "c114eea1e2ede6266f41a783eaa51335ebc0496caeda5286b9f720d793eeebd7",
+  "status_after": "utility_published"
+ },
+ "gate_utility_opened_by_compute": false,
+ "note": "gate_utility.json hashed only; its values were not read, parsed or printed by Compute."
+}
