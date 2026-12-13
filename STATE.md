@@ -236,6 +236,10 @@ free 267 GiB.
 **~13:50:** Budget declaration rev 3 a357cdad ACCEPTED (aa02ccfd; 21 inputs open, unsigned). Local -15 runner e4b78927 covers the core;
 missing coordinator-signature validator, whole-root infra re-attempt, rev-3 reconciliation + scheduler integration → local -18.
 
+**~13:55:** Paper C oracle worlds re-check (89124d6a): ORACLE.md exact part ACCEPTED (answer table and 48 formula cases reproduced);
+PREDICTION.md verdict is seed luck → writer -23 decision-rule revision. Coordinator authorized the CPU synthetic exact study (R1-COORDINATOR-
+EXPERIMENT-AUTHORITY) → local -19.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
