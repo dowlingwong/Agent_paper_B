@@ -305,6 +305,10 @@ class Ledger:
                     "state": "pending",
                 },
             )
+            if int(event.get("attempt", 0)) != int(unit.get("attempt", 0)):
+                # A new attempt must prove absence afresh; checks belong to an
+                # attempt, not to the unit's whole life.
+                unit["absence_checks"] = []
             unit["state"] = "reserved"
             unit["attempt"] = int(event.get("attempt", unit["attempt"] + 1))
             unit["intent_utc"] = event["utc"]

@@ -205,10 +205,17 @@ class Monitor:
         checks = len(unit.get("absence_checks", [])) + 1
         self.ledger.record_proved_absent(key, checks)
         if checks >= STATUS_ABSENT_CHECKS:
+            lost_ack = adapters.RemoteStatus(name, "failed", infrastructure_reason="infrastructure_lost_ack")
+            self._update_infra_streak(unit, lost_ack)
             self.ledger.record_terminal(
                 key,
                 None,
-                evidence={"remote_name": name, "state": "absent", "absence_checks": checks},
+                evidence={
+                    "remote_name": name,
+                    "state": "absent",
+                    "absence_checks": checks,
+                    "infrastructure_reason": "infrastructure_lost_ack",
+                },
             )
             unit = self.ledger.state()["units"][key]
             self._maybe_retry(key, unit, "infrastructure_lost_ack")

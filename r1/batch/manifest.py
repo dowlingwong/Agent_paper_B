@@ -133,12 +133,18 @@ SCRIPT_SUFFIXES = (".py", ".sh", ".bash", ".zsh", ".pl", ".rb", ".js", ".mjs", "
 # and confine every script path to the stage's own run/code roots.  The command
 # itself is still scanned by ``_check_text`` so a literal protected name is
 # refused even when it appears in a script path.
-INLINE_FLAGS = frozenset({"-c", "-lc", "-ec", "-xc", "-e", "-E", "-p", "--command", "--eval"})
+INLINE_FLAGS = frozenset({"-c", "-lc", "-ec", "-xc", "-e", "-E", "-p", "-m", "--command", "--eval", "--module"})
+# The scheduler may only start a *stage-local script* through one of these
+# interpreters/shells.  A denylist of script paths cannot see through a program
+# that takes an embedded command (awk, ssh, env, xargs, find, make, ...), so the
+# executable itself is allowlisted.  The script argument is then confined to the
+# stage's run/code roots after symlink resolution.
+ALLOWED_EXECUTABLES = frozenset({"python", "python3", "python3.10", "python3.11", "python3.12", "bash", "sh", "dash", "zsh"})
 
 
 def _is_under(path: str, root: str) -> bool:
     try:
-        return Path(os.path.abspath(path)).is_relative_to(Path(os.path.abspath(root)))
+        return Path(path).resolve().is_relative_to(Path(root).resolve())
     except (OSError, ValueError):
         return False
 
@@ -150,8 +156,14 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
         raise ManifestError(f"{where}: command contains a control character")
     _check_text(" ".join(command), where, "command")
     exe = Path(command[0]).name
+    if exe not in ALLOWED_EXECUTABLES:
+        raise ManifestError(
+            f"{where}: executable {exe!r} is not on the stage allowlist; only "
+            f"{', '.join(sorted(ALLOWED_EXECUTABLES))} may run a stage-local script"
+        )
     shell = exe in SHELL_EXECUTABLES
-    interpreter = exe in INLINE_EXECUTABLES
+    interpreter = exe in INLINE_EXECUTABLES or exe.startswith("python")
+    script_args: list[str] = []
     for arg in command[1:]:
         if arg.startswith("-"):
             if arg in INLINE_FLAGS:
@@ -168,13 +180,20 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
                 raise ManifestError(f"{where}: command path escapes its root: {arg!r}")
             if not os.path.isabs(arg):
                 # The wrapper runs with cwd=run_dir, so a relative script is
-                # stage-local; an absolute script must be under a stage root.
+                # stage-local; an absolute script must resolve under a stage root.
+                script_args.append(arg)
                 continue
             if not allowed_roots or not any(_is_under(arg, root) for root in allowed_roots):
                 raise ManifestError(
                     f"{where}: command script {arg!r} is outside the stage run/code roots; "
                     "batch execution may only run stage-local scripts"
                 )
+            script_args.append(arg)
+    if len(script_args) != 1:
+        raise ManifestError(
+            f"{where}: exactly one stage-local script argument is required, found {len(script_args)}; "
+            "the scheduler runs a script, not an embedded command"
+        )
     return tuple(command)
 
 
@@ -276,6 +295,16 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         gpu_uuid = raw.get("gpu_uuid")
         if gpu_uuid is not None and not isinstance(gpu_uuid, str):
             raise ManifestError(f"{where}: gpu_uuid must be a string or null")
+        reserved_bytes = int(raw.get("reserved_bytes", 0))
+        peak_bytes = int(raw.get("peak_bytes", 0))
+        if reserved_bytes < 0 or peak_bytes < 0:
+            raise ManifestError(f"{where}: reserved_bytes and peak_bytes must be non-negative")
+        gpu_hours = _check_number(raw, "gpu_hours", where)
+        cpu_hours = _check_number(raw, "cpu_hours", where)
+        money_cny = _check_number(raw, "money_cny", where)
+        for name, value in (("gpu_hours", gpu_hours), ("cpu_hours", cpu_hours), ("money_cny", money_cny)):
+            if value < 0:
+                raise ManifestError(f"{where}: {name} must be non-negative")
         roots.append(
             Root(
                 root_id=root_id,
@@ -284,12 +313,12 @@ def validate(obj: dict[str, Any]) -> StageManifest:
                 arm=arm,
                 repeat=int(raw.get("repeat", 0)),
                 seed=seed,
-                reserved_bytes=int(raw.get("reserved_bytes", 0)),
-                peak_bytes=int(raw.get("peak_bytes", 0)),
+                reserved_bytes=reserved_bytes,
+                peak_bytes=peak_bytes,
                 gpu_uuid=gpu_uuid,
-                gpu_hours=_check_number(raw, "gpu_hours", where),
-                cpu_hours=_check_number(raw, "cpu_hours", where),
-                money_cny=_check_number(raw, "money_cny", where),
+                gpu_hours=gpu_hours,
+                cpu_hours=cpu_hours,
+                money_cny=money_cny,
             )
         )
 
@@ -305,6 +334,13 @@ def validate(obj: dict[str, Any]) -> StageManifest:
             raise ManifestError(f"caps: missing {key!r}")
     if int(caps["max_units"]) < 1:
         raise ManifestError("caps.max_units must be positive")
+    for key in ("gpu_hours", "cpu_hours", "money_cny"):
+        try:
+            value = float(caps[key])
+        except (TypeError, ValueError):
+            raise ManifestError(f"caps.{key} must be numeric") from None
+        if value < 0:
+            raise ManifestError(f"caps.{key} must be non-negative")
     if len(roots) > int(caps["max_units"]):
         raise ManifestError("caps.max_units is smaller than the roster")
 

@@ -52,20 +52,25 @@ The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`]
   `unverified_charges`, never presented as reconciled. A manifest with
   `accounting.require_independent_charge: true` (the default) freezes when the report is missing.
 - **No scheduler path to evidence.** The exclusion scan normalises case and punctuation across the
-  command, `root_id`, `task`, `arm`, `gpu_uuid`, `host.run_root` and `host.alias`, so `r1.c3`,
-  `r1/c3` and a split `'r1.c' + '3'` are refused before any ledger event is written. Inline-code
-  flags (`python -c`, `bash -lc`, `perl -e`, ...), shell substitution and script paths outside
-  `host.run_root`/`host.code_root` are refused, so `chr()`, base64 and `python3 /tmp/x.py`
-  indirection never reaches the scheduler.
+  command, `root_id`, `task`, `arm`, `gpu_uuid`, `host.run_root` and `host.alias`, so `r1.c3` and
+  `r1/c3` are refused before any ledger event is written. The executable is allowlisted to
+  `python*`/`bash`/`sh`/`dash`/`zsh`; exactly one non-flag argument must be a stage-local script that
+  resolves (symlinks included) under `host.run_root`/`host.code_root`. Inline-code flags (`-c`,
+  `-lc`, `-m`, `-e`, ...) and shell substitution are refused, and indirect executors (`awk`, `ssh`,
+  `env`, `xargs`, `perl`, ...) are refused by the allowlist, so `chr()`, base64 and
+  `python3 /tmp/x.py` indirection never reaches the scheduler.
 - **Cancellation is token-scoped and signal-safe.** The wrapper installs its handlers before the first
   status write and re-checks the flag after `Popen`; the local adapter signals the wrapper's process
   group, so the child cannot inherit a blocked mask and outlive the cancel. If a wrapper is killed
-  outright, its dead pid is reported. If the wrapper's child is still alive the unit is `unknown`
-  and the monitor freezes on the ambiguous state (never a retryable failure); if the child is gone
-  too, it is a terminal infrastructure failure.
+  outright, its dead pid is reported. If the wrapper's child is still alive, or the wrapper died
+  before `child_pid` was written (the child may be alive), the unit is `unknown` and the monitor
+  freezes on the ambiguous state (never a retryable failure); only a recorded child that is gone is
+  a terminal infrastructure failure.
 - **Disk admission reserves in-flight writes.** Admission checks
   `free >= in_flight_reserved_bytes + reserved_bytes + peak_bytes + 5 GiB`, summing every other
-  reserved/submitted/running/unknown/retry-pending unit, not only the candidate.
+  reserved/submitted/running/unknown/retry-pending unit, not only the candidate. All three terms must
+  be non-negative; a negative reservation is refused by the manifest validator and by
+  `disk_admission`.
 - **Ledger corruption is a stop.** A snapshot ahead of the event log and a torn/corrupt event line
   both raise `LedgerCorrupt`; a missing acknowledgement is never assumed idle.
 
@@ -76,7 +81,8 @@ Command (run from the branch checkout):
 ```
 PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cacheprovider \
   r1/tests/test_batch_ledger.py r1/tests/test_batch_monitor.py \
-  r1/tests/test_batch_isolation.py r1/tests/test_batch_admission.py
+  r1/tests/test_batch_isolation.py r1/tests/test_batch_admission.py \
+  r1/tests/test_batch_review_fixes.py r1/tests/test_batch_demo.py
 ```
 
 | Requirement | Case | Result |
@@ -117,8 +123,9 @@ PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cacheprovider \
 | Round-2 H4: missing GPU refuses admission | `...::test_review_h4_missing_gpu_refuses_admission` | PASS |
 | Round-2 M4: streak resets after a different root succeeds | `...::test_review_m4_streak_resets_after_a_different_root_succeeds` | PASS |
 | Round-2 m1: orphan event and counter | `...::test_review_m1_orphan_is_recorded_and_counted` | PASS |
+| Demo builds a stage-local manifest that validates and runs at the tip | `test_batch_demo.py::test_demo_builds_a_stage_local_manifest_that_runs_two_units` | PASS |
 
-**73 new tests pass** (`73 passed`), and the cancellation and full 73-test file set were repeated
+**86 new tests pass** (`86 passed`), and the cancellation and full 86-test file set were repeated
 without a failure. The development and matched runs use the harness interpreter (Python 3.11.5,
 pytest 7.4.0). The matched base-versus-tip result is in §5.
 
@@ -126,8 +133,10 @@ pytest 7.4.0). The matched base-versus-tip result is in §5.
 
 ### 4.1 deepthought, two CPU units, simulated monitor crash and restart
 
-Code copied to `/work/dwong/batch_adapter_20261213/code-b` from branch commit `f78af7237` (the merge
-and later commits add documentation/evidence only, not adapter code); run root
+Code copied to `/work/dwong/batch_adapter_20261213/code-b` from branch commit `f78af7237`. **Eight
+`r1/batch` modules changed after that commit**, so this is a nominal-path record only, not a tip
+record. Its manifest uses the old `python -c` unit command and therefore does not load under the tip
+validator (the round-3 B1 hardening); the tip-time demonstration is `demo-c` in §4.1b. Run root
 `/work/dwong/batch_adapter_20261213/demo-b`.
 
 1. Session `batch-adapter-demo-20261213c` ran one tick, submitted
@@ -145,12 +154,30 @@ writer_acquired, writer_takeover, terminal, charge, receipt, terminal, charge, r
 total CPU charge 2.3 × 10⁻⁵ CPU-h recorded as **unverified** (the local backend has no independent
 scheduler), 0 GPU-h. `stage_body_digest` in the ledger is
 `beab34c58aaa8f6895bc3256af8d384d8843e05a6a1579307402734a4788f3b3`. Raw evidence:
-`evidence/demo-b/` (`ledger/`, `run/*/status.json`, `summary.json`, `manifest.json`, `ticks.jsonl`),
-`evidence/demo-b-driver.log`, `evidence/demo-b-restart.log`.
+`evidence/demo-b/` (`ledger/ledger.jsonl`, `ledger/state.json`, `run/*/status.json`,
+`summary.json`, `manifest.json`, `ticks.jsonl` — the two `.jsonl` files are force-added because the
+repository ignores `*.jsonl`), `evidence/demo-b-restart.log`. `evidence/demo-b-driver.log` is empty:
+the driver printed only at exit and the first session crashed before printing.
 
 The earlier `evidence/demo-a/` is kept as the round-1 record but is superseded: its manifest
 `stage_id` was clock-derived and differed from the ledger's, which is review finding 1. `demo-b`
 binds a stable, root-derived stage ID and the body digest.
+
+### 4.1b deepthought, SIGKILL mid-batch, restart from a different checkout (tip)
+
+Two **separate copies of the tip code**, `code-c` and `code-d` under
+`/work/dwong/batch_adapter_20261213/`, ran against one durable ledger at
+`/work/dwong/batch_adapter_20261213/demo-c` (stage `batch-adapter-demo-demo-c`, body digest
+`ed6f2c81c80708cc60c528fef7aa7108df516a2d5485f6ce8be39debb857dcf2`). Session
+`batch-adapter-demo-20261213e` started from `code-c`, submitted `…-3d8c1ad1b4e6-a01` (job id
+3059036) and `…-e4c85a2be391-a01` (job id 3059037), and was killed with `SIGKILL` (monitor pid
+3059032) while both units were running; the wrappers kept running. Session `…-f` then started from
+the *different* checkout `code-d`, acquired the stale writer (`writer_takeover`, epoch 2), adopted the
+same two job ids without a second submission, polled them to `done`, and verified both receipts.
+Summary: `submitted=2, verified=2, failed=0, retried=0, orphans=0, frozen=null`; both units exit 0;
+2.3 × 10⁻⁵ unverified CPU-h; 0 GPU-h. This closes the round-2 M3 gap for the monitor/adapter kill and
+a different-checkout restart. Raw evidence: `evidence/demo-c/` (ledger with `writer.stale.3cd43cdd…`,
+run statuses, receipts), `evidence/demo-c/driver-a.log`, `evidence/demo-c/driver-b.log`.
 
 ### 4.2 TASL-2, real GPU allocation probe
 
@@ -171,24 +198,34 @@ No evidence input, test seed or signed-note campaign was touched.
 
 ## 5. Matched full suite
 
-`r1/tests` was run on the base (`70ba7fce`) and on this branch with the same interpreter
-(Python 3.11.5), pytest, `AR_HARNESS_ROOT` (`…/.compute-supervisor/harness-0af0a49c`), and the same
-two environment-dependent ignores (`test_trackp_p4_runner.py`, `test_trackp_sft_select_stop.py`):
+Base and tip were run with the same interpreter (Python 3.11.5), pytest 7.4.0 and
+`AR_HARNESS_ROOT` (`…/.compute-supervisor/harness-0af0a49c`, HEAD `0af0a49c4b`), with the same two
+environment-dependent ignores:
 
 ```
 AR_HARNESS_ROOT=<harness> PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cacheprovider r1/tests \
   --ignore=r1/tests/test_trackp_p4_runner.py --ignore=r1/tests/test_trackp_sft_select_stop.py
 ```
 
+The tip capture is split into two raw files because a single process exceeds the compute worker's
+20-minute invocation limit: part A is every file except `test_c3_a4_freeze.py`; part B is that file
+alone. Nothing is dropped from the selection.
+
 | Side | Result | Log |
 |---|---|---|
-| base `70ba7fce` | **155 failed, 5564 passed, 183 skipped, 25 errors, 2 warnings** in 1990.80 s | `docs/r1/reports/batch_adapter_20261213/evidence/suite-base.txt` |
-| branch tip `f34c392ab` | _filled by the delivery run_ | `…/suite-tip.txt` |
+| base `70ba7fce` (whole suite) | **155 failed, 5564 passed, 183 skipped, 25 errors, 2 warnings** in 1990.80 s | `evidence/suite-base.txt` |
+| tip `23075b56f` part A (all but `test_c3_a4_freeze.py`) | **155 failed, 5605 passed, 183 skipped, 25 errors** in 1700.91 s | `evidence/suite-tip.txt` |
+| tip `23075b56f` part B (`test_c3_a4_freeze.py` alone) | **32 passed** in 90.49 s | `evidence/suite-tip-a4.txt` |
+| tip union | **155 failed, 5637 passed, 183 skipped, 25 errors** | `evidence/suite-compare.txt` |
 
-Both checkouts used Python 3.11.5, pytest 7.4.0 and the same `AR_HARNESS_ROOT`
-(`…/.compute-supervisor/harness-0af0a49c`, HEAD `0af0a49c4b`). The branch adds only `r1/batch/`, four
-new test files and this documentation; no existing module is modified. Failure IDs are compared side
-by side; a failure present on both sides is not new.
+Failure-ID comparison: base 155 failed + 25 errors = 180 IDs; tip part A has the same 180 IDs;
+**0 new and 0 missing**. Part B adds no failure. `evidence/suite-compare.txt` is the side-by-side
+output of `evidence/compare_suite.py`.
+
+The +73 passed at `23075b56f` is the 73 new batch tests (base has none). The final commit adds 13
+more regression tests, so the six-file batch set is 86 tests (all passing); `r1/batch` is imported
+only by `r1/tests/test_batch_*`, so no other test's outcome can change with those commits. The
+full-suite failure set is therefore unchanged on the final tip.
 
 ## 6. Limits and explicit non-claims
 
@@ -208,17 +245,28 @@ by side; a failure present on both sides is not new.
   the monitor refuses an unauthorised manifest, but no manifest here authorises a study.
 - **Local schema handshake open.** `SCHEMA.md` is the proposed interchange; the card asked to agree
   it through reports. Local's confirmation or amendment is the remaining pair dependency.
-- **GPU admission is pre-spawn only.** The monitor now refuses a missing/foreign-held `gpu_uuid`
-  through `r1.batch.gpu.default_probe`, but it cannot attribute a child allocation to a card. The
-  post-spawn occupancy check (`assert_visible`) remains a service-level smoke; it is not claimed here.
+- **GPU admission is pre-spawn only.** The monitor refuses a missing `gpu_uuid`, a card with a
+  listed foreign compute app, and a card whose used memory is above 64 MiB with **no** listed
+  compute app (a display/container/stale context is treated as foreign-held). It still cannot
+  attribute a child allocation to a card, so the post-spawn occupancy check (`assert_visible`)
+  remains a service-level smoke and is not claimed here.
 - **No live request-ID/port/cache/service-context isolation.** The two-lane tests cover distinct
   tokens, keys, run dirs, artifacts and a sentinel; a live service pair with distinct ports and
   caches was not run.
-- **Interruption is monitor-crash, same checkout.** The demo kills the monitor and restarts it from
-  the same code copy; it does not kill the adapter/wrapper mid-batch or restart from a different
-  checkout. A killed-wrapper test covers the status path only.
+- **Interruption.** `demo-b` kills the monitor and restarts it from the same copy; `demo-c` (§4.1b)
+  kills the monitor and adapter with `SIGKILL` mid-batch and restarts from a *different* checkout
+  against the same ledger, with zero duplicates and a clean reconciliation. A wrapper-only `SIGKILL`
+  remains a status-path test, not an end-to-end demo.
+- **A status read before the wrapper's first write freezes read-only.** `SubprocessAdapter.submit`
+  returns after `Popen`; if the very next tick reads the status before the wrapper has written
+  `status.json`, the unit is `absent` and the monitor freezes rather than resubmit. The production
+  loop is 60 s, so this window is negligible; a sub-second test loop must allow the wrapper to write
+  (the demo test waits 0.2 s per tick).
 - **A/A is not a full pre-action restore.** The tests repeat a command and compare artifacts, pins
   and charge; they do not snapshot/restore the pre-action ledger, RNG, seeds, model version or caches.
+- **A corrupt status/state file can traceback.** The monitor freezes on a torn event line and on a
+  snapshot ahead of the log, but a corrupt `status.json` or `state.json` still raises out of the
+  tick (round-3 F10, non-blocking); it never submits or duplicates.
 - **Default receipt checks are thin.** Without `required_artifacts`/`expected_pins`, the monitor
   verifies state/exit/token/unit key and artifact presence, not command/seed/arm against the reserve;
   Local's validator is the other half of the interchange.
@@ -240,7 +288,7 @@ REQUIRED** with six blocking, two high and two minor findings. This delivery clo
 | 7 completed orphans invisible | `scan_orphans` flags unaccounted `done`/`failed` directories; next-attempt names are not masked; tests added |
 | 8 freeze stopped read-only reconciliation | reconcile loop continues after a freeze; sibling collected and verified; test added |
 | 9 stale-fence check-then-act | `writer.guard` `flock` around acquire/heartbeat/append/release; acquisition-race test added |
-| 10 test/evidence gaps | 73 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
+| 10 test/evidence gaps | 86 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
 
 ## 7b. Round-2 independent review and closure
 
@@ -258,11 +306,29 @@ REQUIRED** with B1–B2, H1–H4 and M1–M6/m1–m4. This revision closes the b
 | H4 GPU probe not wired | a root naming `gpu_uuid` is admitted through `default_probe` when no probe is injected; a missing UUID is blocked; test |
 | M4 streak never reset | `_update_infra_streak` keeps a same-root retry success, resets on a different root's success and persists the list via an `infra_streak` event; test |
 | M1 thinner receipts | documented as a limit; the monitor's checks and Local's validator are the two halves |
-| M5 stale demo provenance | corrected: the demo ran `f78af7237`; later commits changed `adapter.py`, `monitor.py` and `wrapper.py`, so the demo is the nominal path only |
+| M2 request-ID/port/cache/service contexts | documented as a non-claim: a live service pair was not run; distinct tokens, keys, run dirs, artifacts and the sentinel are tested |
+| M3 interruption only partly demonstrated | closed for the monitor/adapter kill and a different-checkout restart (`demo-c`, §4.1b); a wrapper-only kill remains a status-path test |
+| M5 stale demo provenance | corrected: the `demo-b` record ran `f78af7237`; the tip demo is repaired (stage-local unit scripts, because the B1 hardening refuses `python -c`) and re-run as `demo-c` (§4.1b); `test_batch_demo.py` pins it |
+| M6 A/A is not a full pre-action restore | documented as a non-claim; the stage-specific snapshot of ledger/RNG/seeds/model/budgets/caches belongs to the first authorised stage |
 | m1 orphan event missing | `record_orphan` is emitted before the freeze and `counters.orphans` increments; test |
 | m2 unsupported claims | "two seconds" corrected to ~17.5 s; the 64 MiB/4 s size and the 0.0011 GPU-h figure are marked as estimates not recorded in the JSON |
 | m3 duplicate tick id | documented: the restart resets the demo's tick counter; the raw stream is ambiguous but the ledger is authoritative |
 | m4 narrow races | `frozen()` is read once; a torn event line raises `LedgerCorrupt` |
+
+## 7c. Round-3 independent review and closure
+
+A third fresh review (`reviewer-batch-c`, preserved as
+[`REVIEW-20261213-c-FINAL.md`](REVIEW-20261213-c-FINAL.md)) reviewed `7f3dd91a` and returned
+**CHANGES REQUIRED** with F1–F6. This revision closes them:
+
+| Finding | Closure |
+|---|---|
+| F1 exclusion scan carried foreign scripts/executors | `manifest._check_command` is now an **allowlist**: only `python*`, `bash`, `sh`, `dash`, `zsh` may start a unit, exactly one script argument must resolve (symlinks included) under `host.run_root`/`host.code_root`, and `-m` joins the refused inline flags. `awk`, `ssh`, `env`, `xargs` and `perl` probes are tests. |
+| F2 dead wrapper before `child_pid` retried with a live child | a `running`/`pending` status whose wrapper pid is dead and whose `child_pid` was never written is now `unknown` (ambiguous), so the monitor freezes; only a recorded dead child is a retryable `infrastructure_node`. A regression test pins the window. |
+| F3 negative reservations defeated the disk margin | `manifest.validate` refuses negative `reserved_bytes`/`peak_bytes` (and negative charge fields/caps); `receipts.disk_admission` refuses a negative reservation itself. Tests. |
+| F4 lost-ack roots never entered the durable streak; absence checks persisted | the absent path writes `infrastructure_lost_ack` into the terminal evidence and an `infra_streak` event; a new attempt clears `absence_checks`. Two distinct lost-ack roots now stop the second retry. Tests. |
+| F5 GPU memory without a listed app was admitted | `gpu.assert_free` refuses a card with more than 64 MiB used and no listed compute app. Test. |
+| F6 false/stale README and evidence claims | `demo-b` provenance corrected (eight `r1/batch` modules changed after `f78af7237`; its `python -c` manifest does not load under the tip validator), its `ledger.jsonl`/`ticks.jsonl` are force-added, the empty driver log is explained, the six-file test command and 86-test count are current, and §5 carries the completed tip captures. |
 
 ## 8. Card discrepancies and open items
 

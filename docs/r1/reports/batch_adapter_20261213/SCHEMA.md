@@ -58,10 +58,13 @@ Rules enforced by `r1.batch.manifest.validate` before any ledger event:
   the gate read, C1 rates, scoring, unblinding or sealed paths is refused**
   after case/punctuation normalisation, over the command, `root_id`, `task`,
   `arm`, `gpu_uuid`, `host.run_root` and `host.alias` (BATCH_EXECUTION §1).
-  Inline-code flags (`python -c`, `bash -lc`, `perl -e`, ...) and shell
-  substitution are refused, and every script path must resolve under
-  `host.run_root` or `host.code_root`; an obfuscated payload cannot be launched
-  through the scheduler.
+  The executable is **allowlisted** to `python*`, `bash`, `sh`, `dash` or `zsh`;
+  exactly one non-flag argument must be a stage-local script that resolves
+  (symlinks included) under `host.run_root` or `host.code_root`. Inline-code
+  flags (`-c`, `-lc`, `-m`, `-e`, ...) and shell substitution are refused, and a
+  program that takes an embedded command (`awk`, `ssh`, `env`, `xargs`, ...) is
+  refused by the executable allowlist, so an indirect executor cannot be
+  launched through the scheduler.
 - `batch.concurrency` is 1 or 2 (BATCH_EXECUTION defaults) and not above
   `batch.size`.
 - `caps.max_units` covers the roster; every cap is present.
@@ -161,14 +164,17 @@ is missing.
 
 - **Disk:** `free >= in_flight_reserved_bytes + reserved_bytes + peak_bytes +
   5 GiB` at admission, where in-flight sums every other reserved, submitted,
-  running, unknown and retry-pending unit; a shortfall records `blocked_disk`
-  and leaves the unit pending (no freeze).
+  running, unknown and retry-pending unit; `reserved_bytes`, `peak_bytes` and
+  the in-flight total must be non-negative (a negative reservation is refused
+  by the manifest validator and by `disk_admission`). A shortfall records
+  `blocked_disk` and leaves the unit pending (no freeze).
 - **Caps:** unit, GPU-hour, CPU-hour and money caps are checked before every
   submission against the live ledger **plus the worst-case reservations of all
   reserved, submitted, running, unknown and retry-pending units**.
 - **GPU:** a root that names `gpu_uuid` is admitted only after the expected UUID
   is visible and free; the monitor uses `r1.batch.gpu.default_probe` when no
-  probe is injected. The allocation/occupancy check (`assert_visible`) remains
+  probe is injected. A card with more than 64 MiB used and no listed compute
+  app is treated as foreign-held and refused. The allocation/occupancy check (`assert_visible`) remains
   the unit's own smoke: a generic monitor cannot attribute a child allocation,
   so post-spawn occupancy is a service-level check, not a monitor claim.
 - **Retry:** one allowlisted infrastructure retry per unit, verified terminal

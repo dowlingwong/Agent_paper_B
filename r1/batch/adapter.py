@@ -285,10 +285,25 @@ class SubprocessAdapter:
             # never a retryable failure.  If the child is gone too, the unit is
             # a genuine infrastructure failure.
             child_pid = record.get("child_pid")
-            if isinstance(child_pid, int) and child_pid > 0 and _pid_alive(child_pid):
+            if isinstance(child_pid, int) and child_pid > 0:
+                if _pid_alive(child_pid):
+                    return RemoteStatus(
+                        name,
+                        "unknown",
+                        exit=None,
+                        job_id=status.job_id,
+                        token=status.token,
+                        unit_key=status.unit_key,
+                        started_utc=status.started_utc,
+                        ended_utc=status.ended_utc,
+                        charge=status.charge,
+                        artifacts=status.artifacts,
+                        pins=status.pins,
+                        detail="wrapper pid is gone but the child is still alive; ambiguous live unit",
+                    )
                 return RemoteStatus(
                     name,
-                    "unknown",
+                    "failed",
                     exit=None,
                     job_id=status.job_id,
                     token=status.token,
@@ -298,11 +313,17 @@ class SubprocessAdapter:
                     charge=status.charge,
                     artifacts=status.artifacts,
                     pins=status.pins,
-                    detail="wrapper pid is gone but the child is still alive; ambiguous live unit",
+                    detail="wrapper pid and child are gone",
+                    infrastructure_reason="infrastructure_node",
                 )
+            # The wrapper died in the window between Popen and writing
+            # child_pid.  The child may well be alive, so this is ambiguous:
+            # report unknown and let the monitor freeze read-only.  Reporting
+            # a retryable infrastructure failure here could start a second job
+            # while the first child is still computing.
             return RemoteStatus(
                 name,
-                "failed",
+                "unknown",
                 exit=None,
                 job_id=status.job_id,
                 token=status.token,
@@ -312,8 +333,7 @@ class SubprocessAdapter:
                 charge=status.charge,
                 artifacts=status.artifacts,
                 pins=status.pins,
-                detail="wrapper pid and child are gone",
-                infrastructure_reason="infrastructure_node",
+                detail="wrapper pid is gone before child_pid was recorded; ambiguous live unit",
             )
         return status
 

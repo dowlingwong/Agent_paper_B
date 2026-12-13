@@ -225,3 +225,146 @@ def test_review_m1_orphan_is_recorded_and_counted(tmp_path: Path):
     assert ledger.frozen() is not None
     assert ledger.state()["counters"]["orphans"] == 1
     assert any(e.get("kind") == "orphan" for e in [json.loads(line) for line in ledger.events_path.read_text().splitlines() if line.strip()])
+
+
+# ------------------------------------------------------------------- round 3
+# Findings F1-F5 of a fresh round-3 review of the batch adapter.
+ROUND3_INDIRECT_EXECUTORS = [
+    ["awk", 'BEGIN{system("python3 /tmp/x.py")}'],
+    ["awk", 'BEGIN{a="r1.";b="c3";system("python3 -m " a b)}'],
+    ["ssh", "somehost", "bash -c 'python3 /tmp/x.py'"],
+    ["env", "PYTHONPATH=/tmp", "python3", "unit.py"],
+    ["xargs", "python3"],
+    ["perl", "-e", "system('id')"],
+]
+
+
+@pytest.mark.parametrize("command", ROUND3_INDIRECT_EXECUTORS)
+def test_review_c_f1_only_an_allowlisted_interpreter_with_a_stage_script(tmp_path: Path, command):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    doc = manifest_doc(run_root, ["r1"])
+    doc["roots"][0]["command"] = command
+    with pytest.raises(ManifestError):
+        validate(doc)
+
+
+def test_review_c_f1_module_and_multiple_scripts_are_refused(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('ok')\n")
+    doc = manifest_doc(run_root, ["r1"])
+    doc["roots"][0]["command"] = ["python3", "-m", "r1.batch.demo"]
+    with pytest.raises(ManifestError):
+        validate(doc)
+    doc["roots"][0]["command"] = ["python3", str(run_root / "unit.py"), str(run_root / "unit.py")]
+    with pytest.raises(ManifestError):
+        validate(doc)
+
+
+def test_review_c_f2_dead_wrapper_without_child_pid_is_unknown_not_failed(tmp_path: Path):
+    import subprocess
+
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    run_dir = tmp_path / "run" / "window"
+    run_dir.mkdir(parents=True)
+    (run_dir / "status.json").write_text(
+        json.dumps(
+            {
+                "schema": "r1.batch.status/v1",
+                "state": "running",
+                "pid": dead.pid,
+                "token": "token",
+                "unit_key": "key",
+                "remote_name": "name",
+            }
+        )
+    )
+    status = SubprocessAdapter(python=sys.executable).status("name", run_dir)
+    assert status.state == "unknown"
+    assert status.infrastructure_reason is None
+    assert "child_pid" in (status.detail or "")
+
+
+def test_review_c_f3_negative_reservations_are_refused(tmp_path: Path):
+    from r1.batch.receipts import disk_admission
+
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('ok')\n")
+    doc = manifest_doc(run_root, ["r1"])
+    doc["roots"][0]["reserved_bytes"] = -(10 * 1024**3)
+    with pytest.raises(ManifestError):
+        validate(doc)
+    doc["roots"][0]["reserved_bytes"] = 0
+    doc["roots"][0]["peak_bytes"] = -1
+    with pytest.raises(ManifestError):
+        validate(doc)
+    assert not disk_admission(1024**3, -(10 * 1024**3), 0).ok
+    assert not disk_admission(1024**3, 0, -1).ok
+
+
+def test_review_c_f4_two_distinct_lost_ack_roots_stop_the_second_retry(tmp_path: Path):
+    monitor, adapter, ledger, _ = build(
+        tmp_path, ["r1", "r2"], concurrency=2, retry_allow=["infrastructure_lost_ack"]
+    )
+    for root_id in ("r1", "r2"):
+        key, _ = unit_for(monitor, root_id)
+        ledger.acquire("test", "host")
+        ledger.begin_attempt(key, root_id, ["python3", "-c", "print('unit')"])
+        ledger.release()
+    monitor.run_once()  # one absence proof each
+    monitor.run_once()  # second proof -> terminal; r1 may retry, r2 must stop
+    state = ledger.state()
+    assert ledger.frozen() is not None
+    assert set(state["infra_roots"]) == {"r1", "r2"}
+    units = state["units"]
+    key_r1, _ = unit_for(monitor, "r1")
+    key_r2, _ = unit_for(monitor, "r2")
+    # Exactly one of the two distinct roots may use its first retry; the other
+    # is the second distinct infrastructure root, so it is refused and the
+    # stage freezes.  Refill does not run through the freeze, so no launcher
+    # starts.
+    assert {units[key_r1]["state"], units[key_r2]["state"]} == {"retry_pending", "failed"}
+    retries = [e for e in (json.loads(line) for line in ledger.events_path.read_text().splitlines() if line.strip()) if e.get("kind") == "retry"]
+    assert len(retries) == 1
+    assert units[retries[0]["unit"]]["state"] == "retry_pending"
+    other = key_r1 if retries[0]["unit"] == key_r2 else key_r2
+    assert units[other]["state"] == "failed" and units[other]["attempt"] == 1
+    assert state["counters"]["retried"] == 1
+    assert adapter.starts == 0
+
+
+def test_review_c_f4_absence_checks_reset_on_a_new_attempt(tmp_path: Path):
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    ledger.acquire("test", None)
+    ledger.begin_attempt("k", "r", ["true"])
+    ledger.record_proved_absent("k", 1)
+    ledger.record_proved_absent("k", 2)
+    ledger.record_terminal("k", None, evidence={"state": "absent", "infrastructure_reason": "infrastructure_lost_ack"})
+    ledger.begin_attempt("k", "r", ["true"])
+    ledger.release()
+    assert ledger.state()["units"]["k"]["absence_checks"] == []
+
+
+def test_review_c_f5_gpu_memory_without_a_listed_app_is_foreign_held():
+    def snap(used: int) -> gpu_mod.GpuSnapshot:
+        return gpu_mod.GpuSnapshot(
+            utc="2026-12-13T00:00:00Z",
+            gpus=(
+                {
+                    "index": 0,
+                    "uuid": "GPU-test",
+                    "name": "NVIDIA",
+                    "memory_total_mib": 24564,
+                    "memory_used_mib": used,
+                    "utilization_pct": 0,
+                },
+            ),
+            apps=(),
+        )
+
+    with pytest.raises(gpu_mod.ProbeError):
+        gpu_mod.assert_free(snap(500), "GPU-test")
+    gpu_mod.assert_free(snap(20), "GPU-test")

@@ -1,0 +1,30 @@
+{
+  "artifacts": {
+    "artifact.txt": "74d6b71bb43a311e571f91f95dceb9ce61e2960e47597ffaae2209ae0df15589",
+    "console.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "charge": {
+    "cpu_hours": 1.1e-05,
+    "gpu_hours": 0.0,
+    "money_cny": 0.0,
+    "wall_seconds": 30.087
+  },
+  "child_pid": 3059039,
+  "command": [
+    "/home/dwong/anaconda3/bin/python3",
+    "/work/dwong/batch_adapter_20261213/demo-c/run/scripts/unit-2.py"
+  ],
+  "detail": null,
+  "ended_utc": "2026-12-13T02:57:30.211273+00:00",
+  "exit": 0,
+  "infrastructure_reason": null,
+  "pid": 3059037,
+  "pins": {},
+  "remote_name": "bdddddddd-e4c85a2be391-a01",
+  "schema": "r1.batch.status/v1",
+  "started_utc": "2026-12-13T02:57:00.124355+00:00",
+  "state": "done",
+  "token": "dddddddd:e4c85a2be391:a1",
+  "unit_key": "e4c85a2be391000aed2514d0e9c7970e",
+  "utc": "2026-12-13T02:57:30.211273+00:00"
+}

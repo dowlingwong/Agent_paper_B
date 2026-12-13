@@ -76,6 +76,9 @@ def reconcile_charge(actual: dict | None, reported: dict | None, *, tolerance: f
 
 def disk_admission(free_bytes: int, reserved_bytes: int, peak_bytes: int, *, margin: int = DISK_MARGIN_BYTES,
                    pending_bytes: int = 0) -> Verdict:
+    for name, value in (("reserved", reserved_bytes), ("peak", peak_bytes), ("pending", pending_bytes)):
+        if int(value) < 0:
+            return Verdict(False, (f"disk admission refused: {name}_bytes is negative ({value})",))
     required = int(pending_bytes) + int(reserved_bytes) + int(peak_bytes) + int(margin)
     if int(free_bytes) < required:
         return Verdict(

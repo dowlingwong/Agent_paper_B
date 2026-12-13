@@ -1,0 +1,96 @@
+{
+  "engineering_only": true,
+  "summary": {
+    "charges": {
+      "cpu_hours": 0.0,
+      "gpu_hours": 0.0,
+      "money_cny": 0.0
+    },
+    "counters": {
+      "failed": 0,
+      "orphans": 0,
+      "retried": 0,
+      "submitted": 2,
+      "verified": 2
+    },
+    "frozen": null,
+    "infra_roots": [],
+    "seq": 38,
+    "stage_body_digest": "ed6f2c81c80708cc60c528fef7aa7108df516a2d5485f6ce8be39debb857dcf2",
+    "stage_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "stage_id": "batch-adapter-demo-demo-c",
+    "units": {
+      "verified": 2
+    },
+    "unverified_charges": {
+      "cpu_hours": 2.3e-05,
+      "gpu_hours": 0.0,
+      "money_cny": 0.0
+    }
+  },
+  "ticks": [
+    {
+      "active": 2,
+      "blocked": 0,
+      "checked": 2,
+      "completed": 0,
+      "frozen": null,
+      "submitted": 0,
+      "verified": 0
+    },
+    {
+      "active": 2,
+      "blocked": 0,
+      "checked": 2,
+      "completed": 0,
+      "frozen": null,
+      "submitted": 0,
+      "verified": 0
+    },
+    {
+      "active": 2,
+      "blocked": 0,
+      "checked": 2,
+      "completed": 0,
+      "frozen": null,
+      "submitted": 0,
+      "verified": 0
+    },
+    {
+      "active": 2,
+      "blocked": 0,
+      "checked": 2,
+      "completed": 0,
+      "frozen": null,
+      "submitted": 0,
+      "verified": 0
+    },
+    {
+      "active": 2,
+      "blocked": 0,
+      "checked": 2,
+      "completed": 0,
+      "frozen": null,
+      "submitted": 0,
+      "verified": 0
+    },
+    {
+      "active": 2,
+      "blocked": 0,
+      "checked": 2,
+      "completed": 0,
+      "frozen": null,
+      "submitted": 0,
+      "verified": 0
+    },
+    {
+      "active": 0,
+      "blocked": 0,
+      "checked": 2,
+      "completed": 2,
+      "frozen": null,
+      "submitted": 0,
+      "verified": 2
+    }
+  ]
+}

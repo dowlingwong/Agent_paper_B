@@ -160,7 +160,15 @@ def test_killed_wrapper_is_reported_as_an_infrastructure_failure(tmp_path: Path)
     deadline = time.time() + 10
     while time.time() < deadline and adapter.status("killed", run_dir).state not in ("pending", "running"):
         time.sleep(0.05)
-    record = json.loads((run_dir / "status.json").read_text())
+    # Wait for the wrapper to record child_pid: this test covers the case where
+    # both wrapper and child are killed.  The Popen->child_pid window is
+    # ambiguous by design and is covered separately.
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        record = json.loads((run_dir / "status.json").read_text())
+        if record.get("child_pid"):
+            break
+        time.sleep(0.01)
     os.killpg(record["pid"], signal.SIGKILL)
     deadline = time.time() + 10
     while time.time() < deadline:

@@ -1,0 +1,20 @@
+BASE summaries:
+  155 failed, 5564 passed, 183 skipped, 2 warnings, 25 errors in 1990.80s (0:33:10)
+TIP summaries:
+  155 failed, 5605 passed, 183 skipped, 2 warnings, 25 errors in 1700.91s (0:28:20)
+BASE failure IDs: 155; base error IDs: 25; union 180
+TIP  failure IDs: 155; tip  error IDs: 25; union 180
+NEW ON TIP (0):
+ONLY ON BASE (0):
+VERDICT: PASS (no new failure or error ID)
+
+PART B
+======
+`r1/tests/test_c3_a4_freeze.py` alone on the tip (it is included in the base whole-suite run and in
+the tip selection, but a single process exceeds the worker invocation limit):
+`32 passed in 90.49s`, A4_EXIT=0. Raw capture: `suite-tip-a4.txt`. It adds no failure or error ID,
+so the union comparison above is the whole-suite comparison.
+
+TIP UNION
+=========
+155 failed + 25 errors (the same 180 base IDs) and 5637 passed = 5564 base passes + the 73 batch tests.

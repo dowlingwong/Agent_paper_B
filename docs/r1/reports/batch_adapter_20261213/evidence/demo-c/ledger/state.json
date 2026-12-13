@@ -1,0 +1,155 @@
+{
+  "charges": {
+    "cpu_hours": 0.0,
+    "gpu_hours": 0.0,
+    "money_cny": 0.0
+  },
+  "counters": {
+    "failed": 0,
+    "orphans": 0,
+    "retried": 0,
+    "submitted": 2,
+    "verified": 2
+  },
+  "frozen": null,
+  "infra_roots": [],
+  "last_event": {
+    "kind": "receipt",
+    "ok": true,
+    "problems": [],
+    "seq": 38,
+    "unit": "e4c85a2be391000aed2514d0e9c7970e",
+    "utc": "2026-12-13T02:57:30.716958+00:00",
+    "writer": "e7e71b472a4942659aa0c8a689df44fc"
+  },
+  "schema": "r1.batch.ledger/v1",
+  "seq": 38,
+  "stage_body_digest": "ed6f2c81c80708cc60c528fef7aa7108df516a2d5485f6ce8be39debb857dcf2",
+  "stage_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "stage_id": "batch-adapter-demo-demo-c",
+  "units": {
+    "3d8c1ad1b4e62645f5f8ddb5ec7301ea": {
+      "attempt": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "result": "reserved",
+          "utc": "2026-12-13T02:56:59.919736+00:00"
+        },
+        {
+          "attempt": 1,
+          "exit": 0,
+          "result": "done",
+          "utc": "2026-12-13T02:57:30.659088+00:00"
+        }
+      ],
+      "charge": {
+        "cpu_hours": 1.2e-05,
+        "gpu_hours": 0.0,
+        "money_cny": 0.0,
+        "wall_seconds": 30.086
+      },
+      "charge_detail": "no independent adapter scheduler report; unit estimate is unverified",
+      "charge_ok": null,
+      "command": [
+        "/home/dwong/anaconda3/bin/python3",
+        "/work/dwong/batch_adapter_20261213/demo-c/run/scripts/unit-1.py"
+      ],
+      "ended_utc": "2026-12-13T02:57:30.659088+00:00",
+      "exit": 0,
+      "intent_utc": "2026-12-13T02:56:59.919736+00:00",
+      "job_id": "3059036",
+      "key": "3d8c1ad1b4e62645f5f8ddb5ec7301ea",
+      "last_poll_utc": "2026-12-13T02:57:28.613027+00:00",
+      "last_remote_state": "running",
+      "receipt_ok": true,
+      "receipt_problems": [],
+      "remote_name": "bdddddddd-3d8c1ad1b4e6-a01",
+      "reserved_charge": {
+        "cpu_hours": 0.01,
+        "gpu_hours": 0.0,
+        "money_cny": 0.0,
+        "peak_bytes": 0,
+        "reserved_bytes": 0
+      },
+      "root_id": "demo-1",
+      "spec_digest": "f6919f350112ab246453148c96ee8776024dd5838ee2a18ff66534c9114b613d",
+      "started_utc": "2026-12-13T02:57:00.097992+00:00",
+      "state": "verified",
+      "submitted_utc": "2026-12-13T02:56:59.943661+00:00",
+      "terminal_evidence": {
+        "ended_utc": "2026-12-13T02:57:30.183628+00:00",
+        "exit": 0,
+        "infrastructure_reason": null,
+        "remote_name": "bdddddddd-3d8c1ad1b4e6-a01",
+        "started_utc": "2026-12-13T02:57:00.097992+00:00",
+        "state": "done"
+      },
+      "terminal_utc": "2026-12-13T02:57:30.659088+00:00"
+    },
+    "e4c85a2be391000aed2514d0e9c7970e": {
+      "attempt": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "result": "reserved",
+          "utc": "2026-12-13T02:56:59.955217+00:00"
+        },
+        {
+          "attempt": 1,
+          "exit": 0,
+          "result": "done",
+          "utc": "2026-12-13T02:57:30.695115+00:00"
+        }
+      ],
+      "charge": {
+        "cpu_hours": 1.1e-05,
+        "gpu_hours": 0.0,
+        "money_cny": 0.0,
+        "wall_seconds": 30.087
+      },
+      "charge_detail": "no independent adapter scheduler report; unit estimate is unverified",
+      "charge_ok": null,
+      "command": [
+        "/home/dwong/anaconda3/bin/python3",
+        "/work/dwong/batch_adapter_20261213/demo-c/run/scripts/unit-2.py"
+      ],
+      "ended_utc": "2026-12-13T02:57:30.695115+00:00",
+      "exit": 0,
+      "intent_utc": "2026-12-13T02:56:59.955217+00:00",
+      "job_id": "3059037",
+      "key": "e4c85a2be391000aed2514d0e9c7970e",
+      "last_poll_utc": "2026-12-13T02:57:28.621943+00:00",
+      "last_remote_state": "running",
+      "receipt_ok": true,
+      "receipt_problems": [],
+      "remote_name": "bdddddddd-e4c85a2be391-a01",
+      "reserved_charge": {
+        "cpu_hours": 0.01,
+        "gpu_hours": 0.0,
+        "money_cny": 0.0,
+        "peak_bytes": 0,
+        "reserved_bytes": 0
+      },
+      "root_id": "demo-2",
+      "spec_digest": "f77927bb2ed6d7ca627387c62179a98d771e702f57d67d90ba76c1fc4d373b5e",
+      "started_utc": "2026-12-13T02:57:00.124355+00:00",
+      "state": "verified",
+      "submitted_utc": "2026-12-13T02:56:59.977924+00:00",
+      "terminal_evidence": {
+        "ended_utc": "2026-12-13T02:57:30.211273+00:00",
+        "exit": 0,
+        "infrastructure_reason": null,
+        "remote_name": "bdddddddd-e4c85a2be391-a01",
+        "started_utc": "2026-12-13T02:57:00.124355+00:00",
+        "state": "done"
+      },
+      "terminal_utc": "2026-12-13T02:57:30.695115+00:00"
+    }
+  },
+  "unverified_charges": {
+    "cpu_hours": 2.3e-05,
+    "gpu_hours": 0.0,
+    "money_cny": 0.0
+  }
+}

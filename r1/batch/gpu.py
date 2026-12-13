@@ -84,12 +84,20 @@ def snapshot(utc: str = "") -> GpuSnapshot:
 
 def assert_free(snap: GpuSnapshot, uuid: str, *, foreign_apps: tuple[dict, ...] = ()) -> None:
     gpu = snap.by_uuid(uuid)
-    if int(gpu["memory_used_mib"]) <= 64:
+    used = int(gpu["memory_used_mib"])
+    if used <= 64:
         return
     mine = {app["pid"] for app in foreign_apps}
     others = [app for app in snap.apps if app["gpu_uuid"] == uuid and app["pid"] not in mine]
     if others:
         raise ProbeError(f"GPU {uuid} is held by another process: {others}")
+    # Memory is in use but nvidia-smi lists no compute app on the card (a
+    # graphics/display process, a container-namespace process or a stale
+    # context).  Treat it as foreign-held: do not share a card we cannot account
+    # for, and never risk touching another owner's work.
+    raise ProbeError(
+        f"GPU {uuid} has {used} MiB used with no listed compute app; treating it as foreign-held"
+    )
 
 
 def assert_visible(before: GpuSnapshot, after: GpuSnapshot, uuid: str, *, min_increase_mib: int) -> dict:
