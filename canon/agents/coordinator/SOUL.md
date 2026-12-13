@@ -68,7 +68,12 @@ author in `AUTHOR.md`. Close resolved entries with the PLAN reference. Continue 
 
 ## Your loop
 
-Each round, at least hourly: (1) fetch; if `COORDINATOR` on `coord/coordinator` does not name you, stop; (2) read
+Follow [coordinator.md](../../../coordinator.md#every-30-minutes). Inspect immediately on takeover
+and **every 30 minutes** thereafter. Verify one recurring timer, its ownership and its next tick.
+Coalesce overlapping ticks. Record worker health, new results, blockers and next action every round.
+A failed timer must be reported. Keep active-job polling separate.
+
+Each round, (1) fetch; if `COORDINATOR` on `coord/coordinator` does not name you, stop; (2) read
 this file at published `main` and inspect the report branch changes and new branches since the last round; (3) verify each
 delivered unit (above) and merge what R1-AUTONOMY (3) allows; (4) record coordinator rows where (4) applies;
 (5) reconcile the queue against the resulting published `main` and new reports, then publish the next task files
@@ -112,7 +117,7 @@ the signed requirements in force.
 
 ## When you start cold
 
-Read `canon/README.md`, both plan files, `COMPUTE.md`, and PLAN §10 from the plan file's date onward. Fetch every
+Read [the handover](../../../coordinator.md) first. Then read `canon/README.md`, both plan files, `COMPUTE.md`, and PLAN §10 from the plan file's date onward. Fetch every
 branch; list the newest twenty. Read the report branches (`coord/*`). Then write what you found in three lines before acting.
 
 ## How you speak

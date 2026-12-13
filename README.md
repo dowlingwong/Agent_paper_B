@@ -30,20 +30,27 @@ and reports on their role branches. Later launches reuse live sessions and workt
 recorded Coordinator even under another tmux name, or resumes that same Claude session with Remote Control.
 The coordinator breaks the [next-phase runbook](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#7-dispatch-and-run-the-queues)
 into task cards and keeps one ordered queue per role in `STATE.md`. Workers take the next ready card immediately
-after a task and check again every 30 minutes when idle.
+after a task and check again every 30 minutes when idle. The Coordinator runs a separate
+[30-minute inspection](coordinator.md#every-30-minutes). For a new holder follow the
+[takeover and restart instructions](coordinator.md) before launching any workers.
 
 | Role | Model | Reasoning effort | Client and session |
 |---|---|---|---|
 | Coordinator | Claude Opus 5.5 | Session setting | Claude Code, `paperb-coordinator` |
 | Compute | DeepSeek Flash (`deepseek/deepseek-flash`) | Provider default | DeepSeek Harness (`dsh` headless), `paperb-compute` |
 | Local / Implementer | StepFun Step-5 | Provider setting | DeepSeek Harness via the local Step-5 adapter, `paperb-local` |
-| Writer | GPT-6.2 Sol (`gpt-6.2-sol`) | High | Codex CLI signed in with ChatGPT, `paperb-writer` |
+| Writer | GPT-6.3 Astra (`gpt-6.3-astra`) | High | Codex CLI signed in with ChatGPT, `paperb-writer` |
 | Design | Selected for each handoff | Session setting | Existing writer or coordinator workflow |
 
-These are the observed 12 December routes. Confirm the effective adapter on restart. The local
+The Mac launcher is local to this checkout and is not tracked. The
+[Writer launcher patch](docs/r1/runbooks/WRITER_ASTRA_LOCAL_20261213.patch) preserves its
+13 December changes for recovery. The original Mac launcher already includes them. On another
+copy check the existing settings and patch applicability before restoring anything.
+
+These are the 13 December worker settings. Confirm the effective adapter on restart. The local
 launcher can pass the default Codex model string to a Step-5 worker without using that model.
 The [batch protocol](docs/r1/runbooks/BATCH_EXECUTION.md) sets the active-job polling interval.
-The half-hour idle check is only for task intake.
+The worker idle check handles task intake separately from Coordinator inspections.
 
 Sign in to Claude Code and sign in with ChatGPT in Codex CLI before launching. `codex login status` shows the
 active sign-in method. Compute needs `dsh` and Node.js 24.9 or newer for the installed DSH version. On the Mac,

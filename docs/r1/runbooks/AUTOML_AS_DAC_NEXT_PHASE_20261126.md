@@ -362,6 +362,11 @@ release, blinded scoring and C1 formal reads remain on the separate one-time pat
 
 ### Coordinator dispatch
 
+Inspect on takeover and every 30 minutes. Use [coordinator.md](../../../coordinator.md) for timer
+verification, migration recovery, worker routing and the three-role restart command. Keep one
+active Coordinator. The Writer runs GPT-6.3 Astra with high reasoning effort. A worker restart
+does not extend a stage authorization.
+
 1. Fetch and verify the current `COORDINATOR` holder. Reconcile this runbook with published `main`, signed PLAN,
    open cards and worker reports. Link completed work and retain the IDs of existing cards. Put any change to
    claims, evidence rules or signed conditions in `AUTHOR.md` for a decision.

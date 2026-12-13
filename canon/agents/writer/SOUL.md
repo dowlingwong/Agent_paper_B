@@ -69,6 +69,6 @@ in Chinese.
 
 ## Model
 
-Codex GPT-6.2 Sol at high reasoning effort, through Codex CLI signed in with ChatGPT. The
+Codex GPT-6.3 Astra (`gpt-6.3-astra`) at high reasoning effort, through Codex CLI signed in with ChatGPT. The
 [worker launcher guide](../../../README.md#start-the-paper-b-workers) gives the Writer session settings.
 R1-MANUSCRIPT-REPO governs the manuscript workflow.

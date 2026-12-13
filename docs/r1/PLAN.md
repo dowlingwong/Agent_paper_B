@@ -2101,6 +2101,12 @@ start experiments, change a proof status or publish results is implied.
 |---|---|
 | R1-BC-BATCH-POLICY | The author requested adoption of stage-level authorization, automatic collection and batch review. The [operating procedure](runbooks/BATCH_EXECUTION.md) adapts those rules to paired roots. Proposed batch sizes and concurrency are scheduling defaults for new eligible stages, subject to their own approved manifests. Check isolation, reconcile costs, preserve scientific failures and stop on exceptions. Existing signatures, frozen order, caps, reporting thresholds, eligibility and retry limits remain unchanged. No release, unblinding, scoring or new collection is authorized by this entry. |
 
+### 13 December 2026 — Coordinator cadence and Writer
+
+| ID | Decision |
+|---|---|
+| R1-COORD-30-WRITER-ASTRA | The author requested a new Coordinator handover, a three-worker restart and a recurring inspection every 30 minutes. Apply [coordinator.md](../../coordinator.md) and the Coordinator role instructions. Writer uses GPT-6.3 Astra with high reasoning effort. Compute and Local keep their existing routes. No stage authorization, budget, publication hold, data access, retry or outcome changes. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.

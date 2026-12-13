@@ -1,0 +1,30 @@
+--- a/tools/start_workers.py
++++ b/tools/start_workers.py
+@@ -27,2 +27,4 @@
+ CODEX_MODEL = "gpt-6.2-sol"
++WRITER_MODEL = "gpt-6.3-astra"
++WRITER_EFFORT = "high"
+ # Author, 10 Dec 2026: Local runs on step-5 through DSH under a shared 170 CNY daily cap.
+@@ -60,4 +62,7 @@
+         f"canon/agents/{SOUL_DIR[role]}/SOUL.md and the current PLAN section 10 from origin/main. "
+-        "The coordinator breaks down the AutoML as DAC next-phase runbook. Locate its runbooks directory and "
+-        "PLAN.md under docs/ or docs/r1/ using the layout on published main. "
++        "Read both ICML plans (canon/PAPER_B_PLAN.md and canon/PAPER_C_PLAN.md), "
++        "docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md and BATCH_EXECUTION.md in that directory. "
++        "Use the planning revision identified in the current coordinator card while it awaits publication. "
++        "Published PLAN, approvals and pinned notes govern access, launches, retries and releases. "
++        "Preserve existing work and staged changes. Use a separate clean checkout for each new deliverable. "
+         "Use the order in STATE.md and the relevant task cards from origin/coord/coordinator. Check existing reports "
+@@ -97,5 +102,6 @@
+
++    effort = WRITER_EFFORT if role == "writer" else "high"
+     command = [
+         executable, "exec", "--model", model, "--sandbox", "workspace-write",
+-        "-c", 'model_reasoning_effort="high"', "-c", "sandbox_workspace_write.network_access=true",
++        "-c", f'model_reasoning_effort="{effort}"', "-c", "sandbox_workspace_write.network_access=true",
+     ]
+@@ -380,3 +386,3 @@
+     parser.add_argument("--local-model", default=CODEX_MODEL, help="Codex model ID (default: %(default)s)")
+-    parser.add_argument("--writer-model", default=CODEX_MODEL, help="Codex model ID (default: %(default)s)")
++    parser.add_argument("--writer-model", default=WRITER_MODEL, help="Codex model ID (default: %(default)s)")
+     parser.add_argument("--worker-rounds", nargs=3, help=argparse.SUPPRESS)
