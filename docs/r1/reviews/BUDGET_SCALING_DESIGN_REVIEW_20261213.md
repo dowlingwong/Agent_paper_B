@@ -344,3 +344,65 @@ total SD ratio is 0.76–1.22 and the required-n ratio is 0.59–1.48. With 84 r
 
 Scratch artefacts are kept in `~/.paperb-coordinator/rev-budget-20261213/`: `sim.py`, `sim_stdout.txt`,
 `review_sim/` and the released inputs as copied.
+
+## Re-check 13 Dec (v1.1)
+
+**What was checked.**
+
+- Design v1.1: branch `writer-20261213-07-budget-design-v1-1` @ `8ad82a02dd6fa1901dee8932c87a98f825890233`. Proposal SHA-256 `973f26fd…4bea8c`, matches the report.
+- Writer report: `origin/coord/writer` `55522149d`, `reports/20261213-07-budget-design-v1-1.md`.
+- Data: released aggregates only, as before.
+
+**Verdict on v1.1: ACCEPTED WITH MINORS.** M1–M5 and m1–m3 are addressed as specified. Two minors remain, and one of them (R1) must be fixed before the decision sheet goes to the author.
+
+**Simulation re-run.** I extracted the embedded script (SHA-256 `c51c89fc…b0cfd1`, matches the report) and ran it with `python -I` from the research root at `origin/main`, using Python 3.11.5, NumPy 1.24.3 and SciPy 1.11.1. Stdout SHA-256 is `0f95cb1f…3d90b8`, byte-identical to the report.
+
+All of the following match the v1.1 table and my own v1.0 re-anchored runs to within Monte Carlo error:
+
+- Power at 560 roots, at 0.20 / 0.30:
+  - L2 (central): .6464 / .9359
+  - L3: .4807 / .8125
+  - L4: .4607 / .7979
+  - U: .5238 / .8583
+  - T: .5876 / .9061
+- Null rejection: .048–.052.
+- Sizing cutoffs: 3.5165 … 6.6225.
+- Pilot variance: df 15.43, upper-limit multiplier 1.2026.
+- Share of simulated pilots whose sizing fits the 560 ceiling: L2 62.0 %, L4 18.1 %.
+
+**Item-by-item.**
+
+| Item | Status in v1.1 |
+|---|---|
+| M1 anchor and pairing | **Addressed.** Variance is re-anchored on LADDER−A2 (3.806, 1.253× the old anchor). Low and high caps get separate variance terms (r = 0.479 at W = 5, 0.760 at W = 10; growth c at W = 40 varied). Power at 0.20 and 0.30 is reported, and the text states that no released result supports 0.30. Shared random numbers within root × cap follow rev 7 §4.1 (proposer key has no arm component; shared training/split and verification seeds). The design does **not** rely on that pairing being achieved: seed replay and identical first responses must be shown on the actual device class first, L4 models weakened pairing, and the stage is sized from the spread the pilot actually measures. |
+| m1 descriptive gap | **Addressed.** A table shows +0.067, −0.016, −0.054, +0.012, labelled as unpaired, descriptive summaries. |
+| M2 donors | **Addressed.** M is secondary, limited to the 168-root shape sample, and optional. F versus S needs no donor. Matching uses quarter-bins of the fraction of W remaining, with at least 2 donor roots per reachable stratum at both caps, frozen before the roster. If support is unknown or fails, only F and S are priced. Paced arms are not priced. |
+| M3 staging | **Addressed.** There is an external 56-root pilot, never pooled. Stage 1 has at most 560 roots and is sized on the pilot's upper 80 % limit, with no rounding down. There are explicit stop/redesign rules. The bounding readout is predeclared ("upper limit < 0.30 rules out amplification of 0.30 or more") and the text notes this is not an equivalence claim. Costs recompute: 224 / 5,040 / 17,920 / 4,480 for the pilot; 2,912 and 3,248 stage 1 campaigns without and with M; 647.1 / 721.8 proposer GPU-h. |
+| M4 saturation | **Addressed.** The flag is 20 %: STOP and redesign if 12 or more of the 56 pilot roots (or cumulative stage-1 waves) end with F at 80 calls but fewer than 40 runs. Per-task flags trigger reporting. The text notes that S cannot saturate. |
+| M5 wording and alternative | **Addressed.** The claim sentence includes "switch from unavailable to feasible verification". It states that Kev and the G2 margins operate outside their W = 20 calibration at W = 40. A 10-vs-40 alternative is given, chosen once before the pilot. Its cost delta recomputes: +560 pilot runs; +4,760 stage-1 runs (5,600 − 1,680 + 840). |
+| m2 / m3 | **Addressed.** Calls are charged to the 80-call counter and W is charged for worker attempts. Stops are defined for worker failure (18.53 % pooled), the first invalid audit, and wave-level saturation, and none of them resize the stage. |
+
+**The "cost shortfall" comes from my v1.0 review.** The ≤50 GPU-h pilot ceiling I proposed counted proposer time only, at the illustrative 10 s per call. Adding at most 8,960 Kev forecasts (+2.49 GPU-h), warmup and isolation pushes the stage-wide worst case past 50. v1.1 then requires "measured worst-case reservations … within the ceiling", so a whole-stage worst-case reading would never admit the pilot.
+
+The released D.3b rows give the measured rate on the same Ada class:
+
+- Proposer wall-clock seconds per call: pooled 8.72 for A5 (p95 10.81, max 11.56) and 8.07 for A3.
+- Whole-pilot worst case (every campaign at 80 calls, max rate): 17,920 × 11.56 s = 57.5 h, plus 2.5 h of forecasts, about 60 h before warmup.
+- Expected use at the released pace (about 1.0 call per run for S, about 1.3 for F): about 5,800 calls, roughly 15–20 GPU-h.
+
+The shortfall is therefore an artifact of costing the worst case for the whole stage. It is not a real feasibility gap.
+
+**Remaining items.**
+
+- **R1 (required before the author sees item 7).** Item 7 recommends a 50 GPU-h all-in ceiling that, by the proposal's own admission text, the pilot cannot satisfy. Either option fixes it:
+  - (a) Raise the pilot ceiling to **65 GPU-h all-in**: 60 h measured worst case plus about 5 h for warmup and isolation. Recommended, because it is a one-number change.
+  - (b) Keep 50 h as a hard cap enforced by rolling per-root worst-case reservation (`BATCH_EXECUTION.md` §2.4; about 1.03 h per root), with a STOP if it is reached. In that case the admission sentence must say per-root, not whole-stage.
+- **R2 (clarify, no new analysis).** The "redesign if A > 1.5 × L2" trigger never binds. The 560-root ceiling already fails once the pilot's upper limit exceeds 6.6225, that is A > 5.507 ≈ 1.03 × L2 (5.3534). Say that the operative rule is "required size > 560 → defer", and that about 38 % of central-scenario pilots will defer.
+
+**Decision sheet.** It has all seven items. Each has a recommendation, an alternative, a cost and exact draft PLAN row text, under "Proposed reply (NOT yet given by the author)". The arithmetic in every row checks. It is **ready to put to the author as-is except item 7** (R1). The shortest correct reply covering the recommended options, with the R1(a) fix:
+
+> "Adopt the seven recommendations of budget design v1.1 for pilot costing only, with item 7's pilot ceiling at 65 GPU-hours all-in. Reserve no resources. Authorize no collection, protected read, retry, release or change to D.3."
+
+If the Writer adopts R1(a) in the row text itself, the proposal's own reply stands unchanged.
+
+Scratch for this re-check is in `~/.paperb-coordinator/rev-budget-20261213/`: `proposal_v11.md`, `sim_v11.py` and `sim_v11_stdout.txt`.
