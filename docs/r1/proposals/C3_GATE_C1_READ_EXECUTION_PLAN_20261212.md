@@ -49,12 +49,13 @@ gate or C1 read and stays off the test path.
    The wrapper hashes the prediction-file bytes and validates the host receipts before the builder runs.
 2. **Publish the step-5 export:** commit `results/r1/evidence/d8_gate_step5/` and push the named transfer branch in §3.4. The coordinator performs hash-only checks and fast-forwards main. The operator then fetches and verifies `HEAD == origin/main`; never move the staging directory and never pull over untracked captures.
 3. **Capture once per declared run, in this order:**
-   - `python -m r1.c3.d3_gate_output capture primary`
-   - `python -m r1.c3.d3_gate_output capture dup_secondary`
-   - `python -m r1.c3.d3_gate_output capture wdbc_sensitivity`
+   - `"$PY" -m r1.c3.d3_gate_output capture primary`
+   - `"$PY" -m r1.c3.d3_gate_output capture dup_secondary`
+   - `"$PY" -m r1.c3.d3_gate_output capture wdbc_sensitivity`
+   On a statistical STOP publish the complete capture and stop before any further runs.
    The wrapper refuses a secondary/sensitivity capture unless `primary` is already published.
 4. **Publish each step-6 capture immediately**, before the next run, with the same commit/push/fetch/verify route in §3.4.
-5. **After all three captures are published:** `python -m r1.c3.d3_gate_output utility` writes
+5. **After all three captures are published:** `"$PY" -m r1.c3.d3_gate_output utility` writes
    `results/r1/evidence/d3_offline_online_utility/gate_utility.json` and its `SHA256SUMS`; publish it
    through the coordinator. This derives point utilities from the committed primary input and does
    not rerun the gate or Holm step.
@@ -79,7 +80,7 @@ fold analyses and recomputes) are outside this card and require their own dispat
 | A3 primary predictions | Artifact root `/ceph/dwong/paperb_arms_frozen_20261208/artefacts`; `arms_t1_20261206/a3/A3/predictions.json`, sha256 `ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b` |
 | A5 primary predictions | Same artifact root; `a5-predict-only/A5/predictions.json`, sha256 `662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701` |
 | Sweep 1 release root | `/work/dwong/s2_release_20261123/release_sweep1_traindev` |
-| Sweep 1 table | `/work/dwong/htcondor_prep_20261114/w2_3_rebuild_20261115/tables/c3_features_v3_20261115T232007Z` |
+| Sweep 1 table | `/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table` |
 | Sweep 1 train/dev receipt | `f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1` |
 | Sweep 1 test receipt | `5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248` |
 | Sweep 2 release root | `/work/dwong/s2_release_20261122/release_sweep2_traindev_v2` |
@@ -90,6 +91,14 @@ fold analyses and recomputes) are outside this card and require their own dispat
 | G.5 table | Expected staged path `/ceph/dwong/paperb_t1_release_20261206/table`; verify `proposals.jsonl` sha256 `e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88` and `build.json` sha256 `9ca92436aaaebe45ae896bdd0888428c1cd29cd3d3410b775bfae291902d94f4`; never use a raw audit directory |
 | G.5 train/dev receipt | `aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604` |
 | G.5 test receipt | `18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465` |
+
+Use the sealed sweep-1 table for repeat keys. Both release stages and the frozen
+`label_tables.sweep1` and `feature_tables.sweep1.sealed_proposals_sha256` bind
+`b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4`.
+The arms v3 rebuild shares the configuration digest but has different proposal
+(`d0048567…`) and build hashes. Keep the receipt equality check for all three sources.
+The path evidence in `docs/r1/reports/gate_template_20261213/deepthought-hashes.txt`
+is the unchanged Compute -15 inventory from coord/compute commit `67441f059`.
 
 The three committed test-receipt copies are
 `docs/r1/reports/release_20261212/RECEIPT_sweep1_test.json`,
@@ -125,7 +134,7 @@ receipt_pins = {
 }
 
 table_dirs = {
-    "sweep1": "/work/dwong/htcondor_prep_20261114/w2_3_rebuild_20261115/tables/c3_features_v3_20261115T232007Z",
+    "sweep1": "/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table",
     "sweep2": "/work/dwong/s2_audit_20261122/table",
     "g5": "/ceph/dwong/paperb_t1_release_20261206/table",
 }
@@ -192,6 +201,12 @@ git add -- "$REL"
 git diff --cached --check
 git commit -m "gate: publish $REL"
 git push origin HEAD:refs/heads/$BRANCH
+```
+
+Pause here until the coordinator confirms main at the exact published SHA. Keep unrelated
+main updates frozen from step-5 push through utility publication. Only then resume with
+
+```bash
 git fetch origin
 test "$(git rev-parse HEAD)" = "$(git rev-parse refs/remotes/origin/main)"
 ```
@@ -209,17 +224,70 @@ Any existing second attempt or output is a STOP.
 
 **One operator and one shared attempt record.** The Compute operator named in the execution card is
 the only person who invokes the wrapper. Before the first invocation, create one exclusive attempt
-record outside every checkout with this concrete exclusive-create command; a second creator is refused:
+record outside every checkout. The coordinator's new execution card must supply FINAL_MAIN
+(full published SHA), BRANCH (step-5 transfer branch), OPERATOR and AUTHORITY (card and ruling).
+Run the following once under Bash on the named host after dispatch. Any failure ends the attempt.
 
 ```bash
+set -euo pipefail
+: "${FINAL_MAIN:?}" "${BRANCH:?}" "${OPERATOR:?}" "${AUTHORITY:?}"
+export FINAL_MAIN OPERATOR AUTHORITY
+export PY=/work/dwong/arms_t0_20261123/venv/bin/python
+export PYTHONDONTWRITEBYTECODE=1 COPYFILE_DISABLE=1 CUDA_VISIBLE_DEVICES=''
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+unset PYTHONPATH
+ROOT=/work/dwong/c3_gate_read_20261212
+export ATTEMPT_DIR="$ROOT/attempt-02"
 "$PY" - <<'PY'
+from datetime import datetime, timezone
 from pathlib import Path
-path = Path("/work/dwong/c3_gate_read_20261212/attempt-02/ATTEMPT.json")
-path.parent.mkdir(exist_ok=False)
-with path.open("x", encoding="utf-8") as handle:
-    handle.write("{}\n")
+import hashlib, json, os, socket
+directory = Path(os.environ["ATTEMPT_DIR"])
+prior = hashlib.sha256((directory.parent / "ATTEMPT.json").read_bytes()).hexdigest()
+if prior != "7e7028f6bee2bf9e9ecceac50429a1bda9ae2c14fd26a78c200f1e3f09d42819":
+    raise SystemExit("STOP: attempt 1 changed")
+directory.mkdir(exist_ok=False)
+with (directory / "ATTEMPT.json").open("x", encoding="utf-8") as handle:
+    json.dump(dict(attempt=2, attempt_1_sha256=prior, authority=os.environ["AUTHORITY"],
+                   operator=os.environ["OPERATOR"], host=socket.gethostname(),
+                   checkout=str(directory / "checkout"), expected_main=os.environ["FINAL_MAIN"],
+                   started_utc=datetime.now(timezone.utc).isoformat(), status="created",
+                   runs=["primary", "dup_secondary", "wdbc_sensitivity"]), handle, sort_keys=True)
+    handle.write("\n")
+    handle.flush()
+    os.fsync(handle.fileno())
 PY
+TMPDIR=$(mktemp -d "$ATTEMPT_DIR/tmp.XXXXXXXX")
+export TMPDIR
+git clone --no-tags https://github.com/dowlingwong/Agent_paper_B.git "$ATTEMPT_DIR/checkout"
+cd "$ATTEMPT_DIR/checkout"
+git checkout --detach "$FINAL_MAIN"
+git fetch origin main c1-chain-checkout-20261210 coord/compute
+test "$(git rev-parse HEAD)" = "$FINAL_MAIN"
+test "$(git rev-parse origin/main)" = "$FINAL_MAIN"
+dirty=$(git status --porcelain)
+test -z "$dirty"
+echo 'f8ce6a4c11523c8cad8bb7143efe454fd3b4f8adf24d1a2580ce327866fe007d  r1/c3/d3_gate_output.py' | sha256sum -c -
+"$PY" -c 'from r1.c3.a4_freeze import check_supersession; check_supersession()'
+git push --dry-run origin "HEAD:refs/heads/$BRANCH"
+for name in d8_gate_step5 d8_gate_step6 d3_offline_online_utility; do
+    rel="results/r1/evidence/$name"
+    test ! -e "$rel"
+    test ! -L "$rel"
+    existing=$(git ls-tree origin/main -- "$rel")
+    test -z "$existing"
+done
+G5=/ceph/dwong/paperb_t1_release_20261206/release/g5
+echo "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604  $G5/traindev/RECEIPT.json" | sha256sum -c -
+echo "18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465  $G5/test/RECEIPT.json" | sha256sum -c -
+git show origin/coord/compute:reports/20261213-08-gate-read-stop/evidence/G5_DEST.sha256 > "$TMPDIR/G5_DEST.sha256"
+echo "13ea1ea5ec3424038ba622e2a80a4ef9dc7a7ce8071ac98ecc83dca97bd6c897  $TMPDIR/G5_DEST.sha256" | sha256sum -c -
+grep '  RECEIPT.json$' "$TMPDIR/G5_DEST.sha256" | (cd "$G5/test" && sha256sum -c -)
 ```
+
+Compare only the receipt entry in the preserved G.5 test manifest. Never hash partition
+blocks as an operator diagnostic. Complete the dispatch checks and update the same record
+before §3.3. Keep the environment and checkout for subsequent commands.
 
 It covers all checkouts and records the operator, host, checkout path, `HEAD`,
 `origin/main`, stage/build receipt hashes, the three run names, start time, each capture's published
