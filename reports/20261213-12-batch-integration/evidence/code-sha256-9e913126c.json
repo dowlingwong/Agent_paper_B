@@ -1,0 +1,16 @@
+{
+  "docs/r1/reports/batch_adapter_20261213/SCHEMA.md": "a04fade8b1121db30ee225365b8e09a9bd28a68b7e89dfcd9ad8130999d2ad39",
+  "docs/r1/reports/batch_integration_20261213/README.md": "23308c89a09c410a1c28219f08ccae8028d5445b3db6abd55429463e607416bb",
+  "docs/r1/reports/batch_integration_20261213/e2e_integration.py": "97c668bcd56662bc04936c6135bf8b297a946b0fe49e6bb23f07968d1f88f475",
+  "r1/batch/adapter.py": "a2952d4a4082f56915199bea1e27c34e16b837a6fb0641bae31d21806ee54e6c",
+  "r1/batch/charge.py": "e1260e13a0445e744e1f6aa5df24523f9252dd35b710888cbaa54c54b4415d39",
+  "r1/batch/gpu.py": "e15165294fdb76d28964e2ab78275481c0647296a4a33658f049f4be2790908a",
+  "r1/batch/interop.py": "86f11f2fdcb3896b0f3cf674c6b6a04514aeb93820f9a6ee810e23771b510ce9",
+  "r1/batch/ledger.py": "5cf278fa7bb12708a65c002cf86992bdf0510a2c8f64a888af9f9f2d43b95e72",
+  "r1/batch/manifest.py": "37f02fcdbac0bf1d203f04fd214e8bc086a6fce869d6e1a9bc3819938d28c3e6",
+  "r1/batch/monitor.py": "6791c5ff7ceff76dda1a3ac14cd9af8041b7fa6bf66afac7e5935e36987f6592",
+  "r1/batch/receipts.py": "a46f99ee962e6b9b54e47282d1adc94ea580bfdce36634fd95e6f4d617027bae",
+  "r1/batch/util.py": "2278a103f63c74cc73a5f98903c025d82da2f6dc4d32f7bf2db07c9a5b500a4e",
+  "r1/batch/wrapper.py": "1d0f6c8126969008030ed516660ea929fe536c982a0edb7e8949c4885a405b16",
+  "r1/tests/test_batch_integration.py": "e1f3c406bdfdc13bf28bb2b5c530f5ca1299877ac16a4c3c6a6ce5865a8763a0"
+}
