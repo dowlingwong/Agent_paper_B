@@ -287,6 +287,13 @@ A5 (Holm rank 1) fails both criteria at 97.5% (IQM gap closed +0.031 se 0.032, l
 (IQM −0.032; PoI 0.438, lb 0.385); 9/15 nodes eligible. Manuscript: non-pass paragraph applies → writer -24. dup_secondary: driver error before
 invocation → fix + capture once (coordinator go). Author informed.
 
+**15:37 inspection:** holder OK; panes alive. Writer -16 STOP (431540dd): Compute's §4A inventory collector decoded the full proposal tables
+before split filtering and iterated the A5 predict-only file (gate material) — scope conflict with design §1; no evidence of test-label /
+evaluation / C1 reads → independent scope review routed (review-20261213-ablation-scope-claude); the inventory is NOT used until then; author
+informed if validity is affected. Gate: dup_secondary fix + capture pending at Compute; watcher re-armed. Migration phase 3: codex-flatten and
+paperc-eint migrated; ops-tasl still skipped (recent write from nested-worktree removal) → retry next round. (Time labels "~16:40/16:45" above were
+written ~15:25–15:35.)
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
