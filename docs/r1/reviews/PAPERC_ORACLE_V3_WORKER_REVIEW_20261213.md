@@ -41,3 +41,25 @@ the specification in the reviewed paths. The reviewer's independent
 one-seed comparison belongs after the authorized prediction lock.
 Report any adverse opposing-group label under the prescribed no-improvement
 headline. A code review never grants launch authority.
+
+## Recheck of 671ef24ee1f169925c27ea5de9afc9e417683716
+
+**ACCEPTED for code and launch review.** Both blocking issues above are
+resolved. The regenerated manifest matches the candidate bytes, SHA-256
+`763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b`.
+All 22 focused tests passed. The new one-replicate fixture verifies the
+complete forecast stream against ordered fit hashes without refitting and
+refuses a forecast substitution even after its digest was renewed.
+
+The scorer now checks prior inventories and manifests, a single commit
+per prior phase, exact seals and committed bytes, controls success, seed
+and training label binding, coefficient hashes, lock digest, count,
+ordering and every prediction before creating the score directory. Six
+independent negative probes rejected a sealed empty lock, three invalid
+authority variants, a changed training label document on a miniature law,
+and a prior phase with two commits. No production seed was used.
+
+The literal positive PLAN row must bind this digest. The operator must
+still verify current authorization, signature, independent acceptance and
+execution card, and commit controls and lock once each in order. Preserve
+any STOP and never retry. No phase was launched during this review.
