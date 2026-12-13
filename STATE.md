@@ -82,6 +82,11 @@ worker review 2fe6f034 + coordinator review 1d9d2ae2; only d3_gate_output.py + 2
 code before the one-time read → local/20261213-10; gate host prep → compute/20261213-06. Precondition 8 met by the 23 Nov AI proof check and
 coordinator spot check (T4 Prop. 7 ready after changes; Prop. 9 ready as written). Paper C Q2 v2 accepted for option A only (86963992).
 
+**07:07 inspection:** holder OK; panes alive. Compute delivered compute/20261213-04 B1–B6 fixes (b2922eab; 120 tests; its suite + delta review
+still running → tier-E re-check when final). Local local/20261213-03 C1 rebind prep (aeb5373d; deps differ: dataset.py, release.py, audit.py;
+84 focused tests; draft R1-C1-CHAIN-REBIND, rec. A) → label-free run carded to Compute (-07). Writer idle-closing (ba65a362). Migration: 78
+items; empty dir t0_loop_identity finished. Free 232 GiB (falling with worker test runs — watch).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -99,6 +104,7 @@ Workers move or delete nothing until "migration closed".
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
 2b. DONE `compute/20261213-03` D.3c readiness (a0618080): staged on TASL; blockers: A3/A5 root not on TASL-2; TASL-7 card held by a foreign process
 2a. `compute/20261213-06` P0 gate host prep, values-free — FIRST
+2a2. `compute/20261213-07` C1 label-free 576-campaign check on Local's rebind pin (aeb5373d) — after -06
 2b2. `compute/20261213-05` stage A3/A5 on TASL-2 (hash-verified) + watch TASL-7 — NEXT
 2c. `compute/20261213-04` batch adapter B1–B6 fixes (tier-E 0ca77311: CHANGES REQUIRED; safe only as inert code)
 3. `compute/20261212-01` test releases — attempt 2 COMPLETE; **nothing to run**; waits for the author ruling + coordinator push
