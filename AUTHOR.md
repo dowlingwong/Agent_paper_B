@@ -34,6 +34,8 @@ Alternative (NOT yet given): `gate 不再调用：主门槛按 STOP 记录为未
 
 ## 13 Dec 2026 — open author items at takeover (coordinator b0c505ad)
 
+**CLOSED ~12:05 13 Dec:** items 2 (D.3c smoke), 4 (title), 5 (budget costing), 6 (Paper C Q2 dev export) and 7 (ablation) — author: "五项都按推荐批，tasl7现在空闲了。把计算资源都用起来" → PLAN §10 13 Dec (e) (main 9ba9d52de).
+
 Genuinely open, in priority order (older 8–9 Dec entries below are kept for the record; most were overtaken by later signed rows):
 1. ~~Ruling on release attempt 2~~ — CLOSED 13 Dec (author's words quoted in PLAN §10 13 Dec (a); main bad5a811; hold lifted; planning revision published 66cd5088). Was critical path: main stays held, the gate read and the planning
    publication wait for it. Recommendation unchanged: rule the refused sweep2 call an out-of-scope misinvocation, accept the sweep2/g5

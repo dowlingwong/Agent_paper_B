@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 473b203c6 · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 9ba9d52de · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -164,6 +164,12 @@ the author's confirmation of the ruling's ending.
 **~12:00:** AUTHOR confirmed the gate ruling ending → PLAN §10 13 Dec (d) R1-GATE-STEP5-ATTEMPT-2 on main (D8 + authority PASS). Gate rerun
 path: local/20261213-13 fix → tier-E review → coordinator re-issues the execution card (step-5 attempt 2; main freeze from the step-5 push).
 
+**~12:10:** AUTHOR approved all five items as recommended ("…tasl7现在空闲了。把计算资源都用起来") → PLAN §10 13 Dec (e) five rows + signed
+D.3c note D3C_SMOKE_AUTHORIZATION_20261213.md (519ff57e; only the 3 signature fields differ from 62a9431d) on main 9ba9d52de. D.3c launch
+candidate coord-20261213-d3c-launch 5060e41b (main + X3 3388f747 + S3 982a1779; 5 launch pins verified) → tier-E acceptance requested; main
+should not move before the fast-forward to 5060e41b. Cards: compute -10 (D.3c M9 + launch), -11 (Q2 export), -12 (ablation inventory),
+writer -16 (post-hoc records, appendix counts, Q2 freeze).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -182,6 +188,8 @@ Workers move or delete nothing until "migration closed".
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
 2b. DONE `compute/20261213-03` D.3c readiness (a0618080): staged on TASL; blockers: A3/A5 root not on TASL-2; TASL-7 card held by a foreign process
 2a. DONE `compute/20261213-06` gate host prep (2a758ef3)
+2a0. `compute/20261213-10` D.3c: M9 at launch commit 5060e41b (phase 1 now), launch after addendum
+2a01. `compute/20261213-11` Q2 dev export; `compute/20261213-12` ablation metadata inventory (CPU ≤1 h)
 2a1. **`compute/20261213-09` ONE-TIME C1 full read — phase A (values-free) NEXT; phase B only after the coordinator's go line**
 2a2. `compute/20261213-07` C1 label-free 576-campaign check on Local's rebind pin (aeb5373d) — after -06
 2b2. `compute/20261213-05` stage A3/A5 on TASL-2 (hash-verified) + watch TASL-7 — NEXT
