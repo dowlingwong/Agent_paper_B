@@ -125,6 +125,12 @@ transfer branches each round (and between rounds when a push is reported).
 **10:08 inspection:** holder OK; panes alive. No gate transfer branch yet (Compute's next round picks up compute/20261213-08; watcher
 armed). Writer idle → writer/20261213-13 Paper C outline + theory draft. Migration 172 items; free 282 GiB.
 
+**10:20 — GATE STOP (critical):** compute/20261213-08 step 0 PASS; step 1 stage_inputs refused `no positive δ_n for mlab_cifar10`
+(T1 δ_n from the pinned G.1b summaries never loaded; plan template defect missed by both reviews — process incident, coordinator-carded
+procedure). sweep2 and g5 test blocks were opened by builder_source before the refusal; nothing printed/written/committed; no push; main
+unchanged (40f1ad9f); scene preserved. Escalated to the author with options A (recommended) / B. Fix prepared as local/20261213-13 (desk only).
+Main freeze for the gate stays in force until the author rules.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -137,7 +143,7 @@ Workers move or delete nothing until "migration closed".
 ## Queues (13 Dec)
 
 ### Compute — DeepSeek Flash via DSH (`paperb-compute`)
-000. **`compute/20261213-08` THE ONE-TIME GATE READ — FIRST** (preflight → step 5 → primary → dup_secondary → wdbc → utility; one step per round with publication waits)
+000. `compute/20261213-08` gate read — **STOP at step 5** (5475a29f): waiting for the author's ruling (AUTHOR 10:20); do NOT touch the scene
 0. `compute/20261213-90` storage inventory (report only) — FIRST
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
@@ -152,6 +158,7 @@ Workers move or delete nothing until "migration closed".
 5. Standing: `cluster/20261126-03` pool watch
 
 ### Local — Step-5 via DSH (`paperb-local`)
+000. `local/20261213-13` P0 gate T1 δ_n fix, fail-closed before any partition open (desk only) — FIRST
 00. DONE `local/20261213-10` gate minors (2b85e8d4; worker review ACCEPTED; suite 0 new) → coordinator tier-E re-check running
 0. `local/20261213-90` storage inventory (report only) — FIRST
 1. `local/20261213-01` P0 gate-wrapper recovery + fixes 1–4 + matched suite (supersedes the fix list of 20261212-02)

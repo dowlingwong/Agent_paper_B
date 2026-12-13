@@ -1,5 +1,22 @@
 # Waiting on the author — 28 Nov 2026, 00:10 CET (`main` `e437763f`). Resolved 27–28 Nov: R1-SCREEN-DEEPTHOUGHT2 (`0bb81e26`); R1-P4-E0-SAME-CODE-REFERENCE with the corrected hash and R1-MAC-WORKFLOW-APPROVAL with the four Mac documents (`15fe05b0`). Resolved 28 Nov: HTCondor — 759624/759625 removed after an Idle check with records kept, 760065 treated as withdrawn, P.4 stays on Ada (`compute/20261128-04`). Resolved 28 Nov: E0 repeatability A (R1-P4-E0-REPEATABILITY, `2e8d089a`); any criterion change returns with evidence. Resolved 28 Nov: P10 expansion A (R1-G5-TAILS-EXPANSION, `3013ddf0`). Resolved 28 Nov: E0 criterion A (R1-P4-E0-CRITERION, `f0e4809a`). Resolved 28 Nov: D.3 rev 5 A (R1-D3-REV5, `53f58881`); the rev 5 diff comes back for signature after review. Resolved 28 Nov: D.3 rev 5 signed and frozen (R1-D3-PREDECL-R5, `d25938ed`, sha256 `700d93ca…`). Resolved 28 Nov evening: G.5 launch A (R1-G5-LAUNCH-BASE), P.4 new signing key (R1-P4-SIGNING-KEY), D.3 rev 6 A (R1-D3-REV6, `d2f43bca`; the rev 6 diff comes back for signature). Resolved 28 Nov: D.3 rev 6 signed and frozen (R1-D3-PREDECL-R6, `c0089561`, sha256 `a3026628…`). Resolved 29 Nov: P.4 waits for the guard fix B (R1-P4-GUARD-FIX), D.3a run ID held until P9 (R1-D3A-RUNID-HOLD), `2838a80e`. Resolved 29 Nov: D.3a on Ada through rev 7 (R1-D3A-ADA, `5169a72c`). Resolved 29 Nov: D.3 rev 7 signed (R1-D3-PREDECL-R7) and the second P.4 check fix (R1-P4-GUARD-FIX-2); both published in the next freeze-free window (branch `coord-rev7-publish`). Resolved 29 Nov: D.3a P9 signed (R1-D3A-P9), E-INT design check (R1-PAPERC-EINT-DESIGN-CHECK), E-SYN approved (R1-PAPERC-ESYN-VERIFICATION-DEV), `76f7d605`. Resolved 30 Nov: E-INT cap check A (R1-PAPERC-EINT-CAP-CHECK, `287204154`).
 
+## 13 Dec 2026, 10:20 — URGENT: primary gate read STOPPED at step 5 (Level 2, author; critical path)
+
+Compute 5475a29f (compute-20261213-08): preflight all PASS (checkout 40f1ad9f, pins, NumPy 2.4.4, receipts 5cdc1989/ac08fce0/18f2fb90,
+guarded G.5 copy, exclusive ATTEMPT.json). Step 5 `stage_inputs` refused: `no positive δ_n for mlab_cifar10`. Cause (procedure defect, not a
+data issue): the plan template passes a noise table that covers only T0; the T1 δ_n pinned in the arms-frozen record (G.1b summaries) is never
+loaded on the executed path; both reviews missed it because the tests supplied T1 noise by hand. The refusal condition depends only on that
+noise mapping, not on any test value. However `release.builder_source` had already opened the sweep2 and g5 test blocks in memory before the
+refusal. Nothing was printed, written, hashed into a report or committed; no step-5 export, no capture, no push; scene and ATTEMPT.json preserved.
+The single-read rule says a second invocation is a second read unless you rule otherwise.
+Options: **A (recommended)** — rule the refused invocation a procedure defect with no result-bearing output; allow ONE corrected step-5
+invocation after a reviewed fix that loads the pinned T1 δ_n and checks every refusable input before any partition opens (fix prepared now as
+local/20261213-13, then tier-E review); record the deviation in PLAN; everything else unchanged (one host, one checkout, single captures,
+hash-only publication, any further refusal = STOP). **B** — no second invocation: the preregistered primary gate is recorded as not run
+(STOP), the paper reports the gate as unavailable.
+Proposed reply (NOT yet given by the author): `裁定 gate step-5 拒绝：该次调用为程序缺陷（模板未载入已钉的 T1 δ_n），在任何输出前被拒，未打印、写入或提交任何值，拒绝条件与测试值无关；作为偏差写入 PLAN；允许在修复（载入 arms-frozen 记录中钉住的 G.1b 汇总 T1 δ_n，且所有不依赖测试值的检查先于打开任何分区）经 tier-E 审阅后，按原单读规则重新执行一次 step 5 及后续捕获；再有任何拒绝即停`
+Alternative (NOT yet given): `gate 不再调用：主门槛按 STOP 记录为未运行`
+
 ## 13 Dec 2026 — open author items at takeover (coordinator b0c505ad)
 
 Genuinely open, in priority order (older 8–9 Dec entries below are kept for the record; most were overtaken by later signed rows):
