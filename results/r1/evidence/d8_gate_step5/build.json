@@ -1,0 +1,1716 @@
+{
+  "inputs": {
+    "dup_secondary": "e555b97c2b619ead8098522fc24deb1063b84a4461eb3c7c07a6d9e86396c641",
+    "primary": "efbf8e31f5e756a188b4ef7b4bdb18ac67e3fa29e9c113ee1207c2d8a16238f5",
+    "wdbc_sensitivity": "d34e60f2cb733ea552ae75eab4e45a9a06260f994705e83dfd1c0e3a296dee47"
+  },
+  "pins": {
+    "arms_frozen_sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+    "builder_sha256": "0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e",
+    "gate_sha256": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+    "prereg_sha256": "aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5",
+    "split_sha256": {
+      "T0": "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569",
+      "T1": "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a"
+    }
+  },
+  "predictions": {
+    "A3": "ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b",
+    "A5": "662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701"
+  },
+  "receipts": {
+    "g5": {
+      "path": "docs/r1/reports/release_20261212/RECEIPT_g5_test.json",
+      "sha256": "18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465"
+    },
+    "sweep1": {
+      "path": "docs/r1/reports/release_20261212/RECEIPT_sweep1_test.json",
+      "sha256": "5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248"
+    },
+    "sweep2": {
+      "path": "docs/r1/reports/release_20261212/RECEIPT_sweep2_test.json",
+      "sha256": "ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be"
+    }
+  },
+  "reports": {
+    "dup_secondary": {
+      "builder_version": "2",
+      "g_units": 0.1,
+      "modes_override": null,
+      "nodes": {
+        "digits_mlp": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "mlab_cifar10": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 12,
+            "A3": 9,
+            "A5": 9,
+            "oracle": 0
+          },
+          "evaluation_divergent": 12,
+          "evaluation_partial": 0,
+          "label_divergent": 12,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlab_imdb": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlab_ogbn_arxiv": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 20,
+            "A3": 8,
+            "A5": 8,
+            "oracle": 0
+          },
+          "evaluation_divergent": 20,
+          "evaluation_partial": 0,
+          "label_divergent": 20,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_breakout_minatar": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_cifar10": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 13,
+            "A3": 6,
+            "A5": 6,
+            "oracle": 0
+          },
+          "evaluation_divergent": 13,
+          "evaluation_partial": 0,
+          "label_divergent": 13,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_fmnist": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 2,
+            "A3": 2,
+            "A5": 2,
+            "oracle": 0
+          },
+          "evaluation_divergent": 2,
+          "evaluation_partial": 0,
+          "label_divergent": 2,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_houseprice": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 14,
+            "A3": 1,
+            "A5": 1,
+            "oracle": 0
+          },
+          "evaluation_divergent": 14,
+          "evaluation_partial": 0,
+          "label_divergent": 14,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_titanic": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "openml_breast_w": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_climate": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_credit_approval": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_ionosphere": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_sonar": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "tabular_mlp": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 0,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        }
+      },
+      "population": "full",
+      "repeat_key_sources": {
+        "g5": 642,
+        "sweep1": 354,
+        "sweep2": 823
+      },
+      "skipped_nodes": [
+        "openml_wdbc"
+      ],
+      "t0_nodes": [
+        "digits_mlp",
+        "openml_breast_w",
+        "openml_climate",
+        "openml_credit_approval",
+        "openml_ionosphere",
+        "openml_sonar",
+        "tabular_mlp"
+      ],
+      "t1_not_supplied": {}
+    },
+    "primary": {
+      "builder_version": "2",
+      "g_units": 0.1,
+      "modes_override": null,
+      "nodes": {
+        "digits_mlp": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "digits_mlp__s114:none",
+              "digits_mlp__s124:none",
+              "digits_mlp__s184:none",
+              "digits_mlp__s204:none",
+              "digits_mlp__s234:none",
+              "digits_mlp__s244:none",
+              "digits_mlp__s254:none"
+            ]
+          },
+          "repeats_dropped_test": 239,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "mlab_cifar10": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 12,
+            "A3": 9,
+            "A5": 9,
+            "oracle": 0
+          },
+          "evaluation_divergent": 12,
+          "evaluation_partial": 0,
+          "label_divergent": 12,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 25,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlab_imdb": {
+          "counts": {
+            "dev": 2,
+            "test": 5,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [
+              "mlab_imdb__s5111"
+            ],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 45,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlab_ogbn_arxiv": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 20,
+            "A3": 8,
+            "A5": 8,
+            "oracle": 0
+          },
+          "evaluation_divergent": 20,
+          "evaluation_partial": 0,
+          "label_divergent": 20,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 7,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_breakout_minatar": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 17,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_cifar10": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 13,
+            "A3": 6,
+            "A5": 6,
+            "oracle": 0
+          },
+          "evaluation_divergent": 13,
+          "evaluation_partial": 0,
+          "label_divergent": 13,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 22,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_fmnist": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 2,
+            "A3": 2,
+            "A5": 2,
+            "oracle": 0
+          },
+          "evaluation_divergent": 2,
+          "evaluation_partial": 0,
+          "label_divergent": 2,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 16,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_houseprice": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 14,
+            "A3": 1,
+            "A5": 1,
+            "oracle": 0
+          },
+          "evaluation_divergent": 14,
+          "evaluation_partial": 0,
+          "label_divergent": 14,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 50,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_titanic": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 1,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "openml_breast_w": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_breast_w__s105:none",
+              "openml_breast_w__s115:none",
+              "openml_breast_w__s145:none",
+              "openml_breast_w__s185:none",
+              "openml_breast_w__s195:none",
+              "openml_breast_w__s215:none",
+              "openml_breast_w__s245:none",
+              "openml_breast_w__s255:none"
+            ]
+          },
+          "repeats_dropped_test": 242,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_climate": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_climate__s154:none",
+              "openml_climate__s164:none",
+              "openml_climate__s194:none",
+              "openml_climate__s214:none",
+              "openml_climate__s224:none",
+              "openml_climate__s234:none",
+              "openml_climate__s244:none",
+              "openml_climate__s254:none",
+              "openml_climate__s264:none"
+            ]
+          },
+          "repeats_dropped_test": 238,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_credit_approval": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_credit_approval__s120:none",
+              "openml_credit_approval__s150:none",
+              "openml_credit_approval__s180:none",
+              "openml_credit_approval__s190:none",
+              "openml_credit_approval__s200:none",
+              "openml_credit_approval__s210:none",
+              "openml_credit_approval__s230:none",
+              "openml_credit_approval__s250:none",
+              "openml_credit_approval__s270:none"
+            ]
+          },
+          "repeats_dropped_test": 208,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_ionosphere": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_ionosphere__s103:none",
+              "openml_ionosphere__s123:none",
+              "openml_ionosphere__s143:none",
+              "openml_ionosphere__s193:none",
+              "openml_ionosphere__s213:none",
+              "openml_ionosphere__s223:none",
+              "openml_ionosphere__s253:none"
+            ]
+          },
+          "repeats_dropped_test": 190,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_sonar": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_sonar__s135:none",
+              "openml_sonar__s145:none",
+              "openml_sonar__s175:none",
+              "openml_sonar__s185:none",
+              "openml_sonar__s195:none",
+              "openml_sonar__s205:none",
+              "openml_sonar__s235:none",
+              "openml_sonar__s245:none",
+              "openml_sonar__s275:none"
+            ]
+          },
+          "repeats_dropped_test": 230,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "tabular_mlp": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "tabular_mlp__s102:none",
+              "tabular_mlp__s122:none",
+              "tabular_mlp__s132:none",
+              "tabular_mlp__s172:none",
+              "tabular_mlp__s192:none",
+              "tabular_mlp__s202:none",
+              "tabular_mlp__s232:none",
+              "tabular_mlp__s262:none",
+              "tabular_mlp__s272:none"
+            ]
+          },
+          "repeats_dropped_test": 208,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        }
+      },
+      "population": "primary",
+      "repeat_key_sources": {
+        "g5": 642,
+        "sweep1": 354,
+        "sweep2": 823
+      },
+      "skipped_nodes": [
+        "openml_wdbc"
+      ],
+      "t0_nodes": [
+        "digits_mlp",
+        "openml_breast_w",
+        "openml_climate",
+        "openml_credit_approval",
+        "openml_ionosphere",
+        "openml_sonar",
+        "tabular_mlp"
+      ],
+      "t1_not_supplied": {}
+    },
+    "wdbc_sensitivity": {
+      "builder_version": "2",
+      "equals_primary": false,
+      "g_units": 0.1,
+      "modes_override": null,
+      "nodes": {
+        "digits_mlp": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "digits_mlp__s114:none",
+              "digits_mlp__s124:none",
+              "digits_mlp__s184:none",
+              "digits_mlp__s204:none",
+              "digits_mlp__s234:none",
+              "digits_mlp__s244:none",
+              "digits_mlp__s254:none"
+            ]
+          },
+          "repeats_dropped_test": 239,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "mlab_cifar10": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 12,
+            "A3": 9,
+            "A5": 9,
+            "oracle": 0
+          },
+          "evaluation_divergent": 12,
+          "evaluation_partial": 0,
+          "label_divergent": 12,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 25,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlab_imdb": {
+          "counts": {
+            "dev": 2,
+            "test": 5,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [
+              "mlab_imdb__s5111"
+            ],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 45,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlab_ogbn_arxiv": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 20,
+            "A3": 8,
+            "A5": 8,
+            "oracle": 0
+          },
+          "evaluation_divergent": 20,
+          "evaluation_partial": 0,
+          "label_divergent": 20,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 7,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_breakout_minatar": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 17,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_cifar10": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 13,
+            "A3": 6,
+            "A5": 6,
+            "oracle": 0
+          },
+          "evaluation_divergent": 13,
+          "evaluation_partial": 0,
+          "label_divergent": 13,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 22,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_fmnist": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 2,
+            "A3": 2,
+            "A5": 2,
+            "oracle": 0
+          },
+          "evaluation_divergent": 2,
+          "evaluation_partial": 0,
+          "label_divergent": 2,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 16,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_houseprice": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 14,
+            "A3": 1,
+            "A5": 1,
+            "oracle": 0
+          },
+          "evaluation_divergent": 14,
+          "evaluation_partial": 0,
+          "label_divergent": 14,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 50,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "mlgym_titanic": {
+          "counts": {
+            "dev": 2,
+            "test": 6,
+            "train": 4
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {},
+          "repeats_dropped_test": 1,
+          "rows_outside_modes": 0,
+          "tier": "T1"
+        },
+        "openml_breast_w": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_breast_w__s105:none",
+              "openml_breast_w__s115:none",
+              "openml_breast_w__s145:none",
+              "openml_breast_w__s185:none",
+              "openml_breast_w__s195:none",
+              "openml_breast_w__s215:none",
+              "openml_breast_w__s245:none",
+              "openml_breast_w__s255:none"
+            ]
+          },
+          "repeats_dropped_test": 242,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_climate": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_climate__s154:none",
+              "openml_climate__s164:none",
+              "openml_climate__s194:none",
+              "openml_climate__s214:none",
+              "openml_climate__s224:none",
+              "openml_climate__s234:none",
+              "openml_climate__s244:none",
+              "openml_climate__s254:none",
+              "openml_climate__s264:none"
+            ]
+          },
+          "repeats_dropped_test": 238,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_credit_approval": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_credit_approval__s120:none",
+              "openml_credit_approval__s150:none",
+              "openml_credit_approval__s180:none",
+              "openml_credit_approval__s190:none",
+              "openml_credit_approval__s200:none",
+              "openml_credit_approval__s210:none",
+              "openml_credit_approval__s230:none",
+              "openml_credit_approval__s250:none",
+              "openml_credit_approval__s270:none"
+            ]
+          },
+          "repeats_dropped_test": 208,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_ionosphere": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_ionosphere__s103:none",
+              "openml_ionosphere__s123:none",
+              "openml_ionosphere__s143:none",
+              "openml_ionosphere__s193:none",
+              "openml_ionosphere__s213:none",
+              "openml_ionosphere__s223:none",
+              "openml_ionosphere__s253:none"
+            ]
+          },
+          "repeats_dropped_test": 190,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_sonar": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_sonar__s135:none",
+              "openml_sonar__s145:none",
+              "openml_sonar__s175:none",
+              "openml_sonar__s185:none",
+              "openml_sonar__s195:none",
+              "openml_sonar__s205:none",
+              "openml_sonar__s235:none",
+              "openml_sonar__s245:none",
+              "openml_sonar__s275:none"
+            ]
+          },
+          "repeats_dropped_test": 230,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "openml_wdbc": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "openml_wdbc__s120:none",
+              "openml_wdbc__s130:none",
+              "openml_wdbc__s140:none",
+              "openml_wdbc__s150:none",
+              "openml_wdbc__s160:none",
+              "openml_wdbc__s190:none",
+              "openml_wdbc__s230:none",
+              "openml_wdbc__s240:none",
+              "openml_wdbc__s250:none"
+            ]
+          },
+          "repeats_dropped_test": 244,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        },
+        "tabular_mlp": {
+          "counts": {
+            "dev": 3,
+            "test": 9,
+            "train": 6
+          },
+          "divergent_executed": {
+            "A2": 0,
+            "A3": 0,
+            "A5": 0,
+            "oracle": 0
+          },
+          "evaluation_divergent": 0,
+          "evaluation_partial": 0,
+          "label_divergent": 0,
+          "label_partial": 0,
+          "left_out_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "missing_instances": {
+            "dev": [],
+            "test": [],
+            "train": []
+          },
+          "mode_fallbacks": {
+            "test": [
+              "tabular_mlp__s102:none",
+              "tabular_mlp__s122:none",
+              "tabular_mlp__s132:none",
+              "tabular_mlp__s172:none",
+              "tabular_mlp__s192:none",
+              "tabular_mlp__s202:none",
+              "tabular_mlp__s232:none",
+              "tabular_mlp__s262:none",
+              "tabular_mlp__s272:none"
+            ]
+          },
+          "repeats_dropped_test": 208,
+          "rows_outside_modes": 0,
+          "tier": "T0"
+        }
+      },
+      "population": "primary",
+      "repeat_key_sources": {
+        "g5": 642,
+        "sweep1": 354,
+        "sweep2": 823
+      },
+      "skipped_nodes": [],
+      "t0_nodes": [
+        "digits_mlp",
+        "openml_breast_w",
+        "openml_climate",
+        "openml_credit_approval",
+        "openml_ionosphere",
+        "openml_sonar",
+        "openml_wdbc",
+        "tabular_mlp"
+      ],
+      "t1_not_supplied": {}
+    }
+  },
+  "schema": "r1_d8_step5_gate_inputs/v2"
+}
