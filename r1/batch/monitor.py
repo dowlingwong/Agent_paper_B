@@ -26,6 +26,7 @@ from . import interop
 from . import manifest as manifest_mod
 from . import receipts
 from .ledger import Fenced, Ledger, LedgerError, unit_key
+from .policy import BatchStop, check_accounting
 from .util import iso, parse_utc, utcnow
 
 STATUS_ABSENT_CHECKS = 2
@@ -520,6 +521,11 @@ class Monitor:
                 }
                 try:
                     local_receipt = interop.local_receipt_for_unit(self.manifest, unit, status, process_receipt)
+                except interop.InteropContradiction as exc:
+                    self.ledger.freeze(
+                        f"Local driver status contradicts adapter truth for {name}: {exc}", unit=key, by="monitor"
+                    )
+                    return
                 except interop.InteropError as exc:
                     if reason is None:
                         self.ledger.freeze(
@@ -761,7 +767,7 @@ class Monitor:
                     local_validator=self.local_validator,
                     local_manifest=self.local_manifest,
                 )
-            except (interop.InteropError, LedgerError) as exc:
+            except (interop.InteropError, LedgerError, BatchStop) as exc:
                 self.ledger.freeze(f"batch {number} close refused: {exc}", by="monitor")
                 return
 
@@ -916,6 +922,25 @@ class Monitor:
         return f"{self.manifest.stage_digest[:8]}:{key[:12]}:a{attempt}"
 
     def _admit(self, root: manifest_mod.Root, state: dict, key: str) -> receipts.Verdict:
+        if root.local is not None and self.local_manifest is not None:
+            budgets = root.local["budgets"]
+            audit = root.local["audit_policy"]
+            proposed = {
+                "reservation": {
+                    "worker_runs": budgets["worker_runs"],
+                    "manager_calls": budgets["manager_calls"],
+                    "device_seconds": budgets["device_seconds"],
+                    "cpu_seconds": budgets["cpu_seconds"],
+                    "tokens": budgets["tokens"],
+                    "reserved_charge": budgets["reserved_charge"],
+                    "fresh_audit_seeds": audit["fresh_seeds"],
+                }
+            }
+            snapshot = interop.snapshot_for_local(self.manifest, state)
+            try:
+                check_accounting(self.local_manifest, snapshot, proposed)
+            except BatchStop as exc:
+                return receipts.Verdict(False, (f"Local accounting admission refused: {exc}",))
         used = state["charges"]
         unverified = state.get("unverified_charges", {})
         pending_gpu = pending_cpu = pending_money = 0.0

@@ -37,6 +37,10 @@ class InteropError(RuntimeError):
     pass
 
 
+class InteropContradiction(InteropError):
+    """The driver declaration contradicts adapter-observed process truth."""
+
+
 def _sha(value: Any) -> str:
     return sha256_bytes(canonical_json(value))
 
@@ -261,7 +265,11 @@ def project_local_manifest(
 
 
 def _mapped_status(status: Any, driver: Mapping[str, Any]) -> str:
-    return map_compute_status(status, driver)
+    from .policy import BatchStop
+    try:
+        return map_compute_status(status, driver)
+    except BatchStop as exc:
+        raise InteropContradiction(str(exc)) from exc
 
 
 def local_receipt_for_unit(

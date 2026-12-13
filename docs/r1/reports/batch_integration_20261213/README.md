@@ -52,7 +52,7 @@ resources and a declared reason; and the batch-close hash chain. Local's own
 PYTHONPATH=. python3.11 -m pytest -q -p no:cacheprovider r1/tests/test_batch_*.py
 ```
 
-The joint batch suite currently has **299 passing tests**. In addition to the
+The joint batch suite currently has **309 passing tests**. In addition to the
 Compute integration tests, Local adds regressions for the generator entry point,
 no-retry projection, excluded commands, retry-gap HOLD, stage-scoped halts,
 stable ownership, Unicode confusables, empty-Q2 reference cost, status mapping
@@ -87,6 +87,16 @@ Four regressions cover the three paths:
 `test_terminal_charge_below_a_live_sample_freezes`,
 `test_infrastructure_failure_without_a_driver_sidecar_retries` and
 `test_lost_ack_retry_records_absent_attempt_and_closes`.
+
+## Local review delta
+
+The fresh Local review of `02a80ac8e` returned CHANGES REQUIRED. The follow-up
+fixes: constrain driver statuses to adapter truth; enforce stage-wide run/job-ID
+uniqueness before verification; enforce Local accounting caps before dispatch;
+reject Unicode command text and excluded operation arguments; scope invalid
+receipt halts to the manifest stage; convert Local close refusals into durable
+freezes; require the predecessor close in Local's builder; and update the
+handshake. Ten new regressions cover these paths, and the e2e remains `ok: true`.
 
 ## Known limits
 

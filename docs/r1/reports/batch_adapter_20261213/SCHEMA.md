@@ -311,3 +311,14 @@ manifest allowlist and are validated by Local's validator before use:
 - `r1.batch.policy.build_batch_close` and `validate_batch_close` own Local's
   hash-linked close payload. Compute's `interop.close_batch` calls the builder for
   Local-carried batches and records it in the one Compute ledger.
+- Driver-declared Local statuses must match adapter process truth. `empty` and
+  `complete` require `done/0`; `scientific_failure` and `policy_stop` require a
+  non-infrastructure failure; `infrastructure_stop` requires an adapter-reported
+  infrastructure reason. Contradictions freeze before verification or close.
+- Local run/job-ID uniqueness is stage-wide, includes `reference_run` IDs, and is
+  checked before a receipt is verified or recorded as scientific.
+- Local `accounting.caps` are checked against the canonical snapshot plus the
+  proposed root reservation before every dispatch, including retries.
+- Compute command validation rejects non-ASCII text and scans every non-path
+  argument for excluded operation names; path checks remain literal, resolved and
+  basename-aware.

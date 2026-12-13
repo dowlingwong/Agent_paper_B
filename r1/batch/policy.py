@@ -219,13 +219,27 @@ def receipt_actual_charge(receipt: Mapping[str, Any]) -> int | float:
 
 
 def map_compute_status(status: Any, driver: Mapping[str, Any] | None = None) -> str:
-    """Map Compute process state plus the driver declaration to Local status."""
+    """Map Compute process state plus a compatible driver declaration to Local status."""
+    state = getattr(status, "state", None)
+    exit_code = getattr(status, "exit", None)
+    reason = getattr(status, "infrastructure_reason", None)
     declared = (driver or {}).get("status")
     if isinstance(declared, str) and declared in TERMINAL_STATUSES:
+        compatible = {
+            "complete": state == "done" and exit_code == 0,
+            "empty": state == "done" and exit_code == 0,
+            "scientific_failure": state == "failed" and reason is None,
+            "infrastructure_stop": state == "failed" and reason is not None,
+            "policy_stop": state == "failed" and reason is None,
+        }
+        if not compatible[declared]:
+            raise BatchStop(
+                f"driver status {declared!r} contradicts adapter state={state!r}, exit={exit_code!r}, reason={reason!r}"
+            )
         return declared
-    if getattr(status, "state", None) == "done" and getattr(status, "exit", None) == 0:
+    if state == "done" and exit_code == 0:
         return "complete"
-    if getattr(status, "infrastructure_reason", None) is not None:
+    if reason is not None:
         return "infrastructure_stop"
     return "scientific_failure"
 
@@ -508,6 +522,11 @@ def _check_accounting(manifest: BatchManifest, snapshot: Mapping[str, Any], extr
     for cap, limit in manifest.data["accounting"]["caps"].items():
         if totals[cap] > limit:
             raise BatchStop(f"cumulative accounting cap {cap} exceeded")
+
+
+def check_accounting(manifest: BatchManifest, snapshot: Mapping[str, Any], extra: Mapping[str, Any] | None = None) -> None:
+    """Public admission/close accounting check for the integrated Compute path."""
+    _check_accounting(manifest, snapshot, extra)
 
 
 class BatchLedger:
@@ -803,10 +822,10 @@ class BatchLedger:
                 "receipt_sha256": _sha(_canonical(receipt)), "receipt": receipt,
             }
         except BatchStop as exc:
-            self._halt_external(f"invalid receipt refused: {exc}", receipt.get("stage_digest") if isinstance(receipt, dict) else None)
+            self._halt_external(f"invalid receipt refused: {exc}", manifest.stage_digest)
             raise
         except (TypeError, ValueError, KeyError) as exc:
-            self._halt_external(f"malformed receipt refused: {type(exc).__name__}: {exc}", receipt.get("stage_digest") if isinstance(receipt, dict) else None)
+            self._halt_external(f"malformed receipt refused: {type(exc).__name__}: {exc}", manifest.stage_digest)
             raise BatchStop(f"malformed receipt: {type(exc).__name__}: {exc}") from exc
         with self._writer():
             records = self._records()
@@ -1149,6 +1168,16 @@ def validate_receipt(manifest: BatchManifest, receipt: Any, snapshot: Mapping[st
             raise BatchStop("durable reservation differs from the root budgets")
         if key in snapshot["receipts"] and _canonical(snapshot["receipts"][key]["receipt"]) != _canonical(value):
             raise BatchConflict("receipt conflicts with the durable ledger")
+        new_runs = set(receipt_run_ids(value))
+        new_jobs = set(receipt_job_ids(value))
+        for other_key, record in snapshot["receipts"].items():
+            if other_key == key or record.get("stage_digest") != manifest.stage_digest:
+                continue
+            other = record["receipt"]
+            if new_runs.intersection(receipt_run_ids(other)):
+                raise BatchConflict("receipt repeats run ids from another unit or attempt")
+            if new_jobs.intersection(receipt_job_ids(other)):
+                raise BatchConflict("receipt repeats job ids from another unit or attempt")
     return value
 
 
@@ -1233,6 +1262,13 @@ def project_compute_manifest(local_manifest: BatchManifest | Mapping[str, Any], 
 
 
 def _close_receipts(manifest: BatchManifest, snapshot: Mapping[str, Any], root_ids: list[str]) -> list[dict]:
+    known_roots = {root["root_id"] for root in manifest.roots}
+    for key, record in snapshot["receipts"].items():
+        if key[0] == manifest.stage_digest and key[2] not in known_roots:
+            raise BatchStop(f"batch close found unknown root {key[2]}")
+    for key in snapshot["intents"]:
+        if key[0] == manifest.stage_digest and key[2] in root_ids and key not in snapshot["receipts"]:
+            raise BatchStop(f"batch close found an unresolved intent for {key[2]}")
     receipts: list[dict] = []
     for root_id in root_ids:
         root = manifest.root(root_id)
@@ -1290,6 +1326,11 @@ def build_batch_close(manifest: BatchManifest, snapshot: Mapping[str, Any], numb
     prior = closes.get(str(number - 1)) if isinstance(closes, Mapping) else None
     if prior is None and isinstance(closes, Mapping):
         prior = closes.get((manifest.stage_digest, "__batch__", number - 1, 0))
+    if number > 1:
+        if not isinstance(prior, Mapping) or prior.get("batch") != number - 1 or \
+                prior.get("stage_digest") != manifest.stage_digest or \
+                not isinstance(prior.get("close_sha256"), str) or not HEX.fullmatch(prior["close_sha256"]):
+            raise BatchStop(f"batch close requires the validated close for batch {number - 1}")
     close = {
         "schema": "r1.batch.batch-receipt/v1",
         "stage_digest": manifest.stage_digest,

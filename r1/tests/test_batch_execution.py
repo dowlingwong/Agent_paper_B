@@ -1043,3 +1043,27 @@ def test_compute_status_mapping_includes_empty_and_stops():
     assert B.map_compute_status(SimpleNamespace(state="done", exit=0, infrastructure_reason=None), {"status": "empty"}) == "empty"
     assert B.map_compute_status(SimpleNamespace(state="failed", exit=1, infrastructure_reason="infrastructure_node")) == "infrastructure_stop"
     assert B.map_compute_status(SimpleNamespace(state="failed", exit=1, infrastructure_reason=None)) == "scientific_failure"
+
+
+def test_invalid_receipt_halt_uses_manifest_stage_not_untrusted_digest(tmp_path):
+    manifest = _manifest(n=1, size=1)
+    ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
+    receipt = _receipt(manifest, "root-0")
+    receipt["stage_digest"] = "f" * 64
+    with pytest.raises(B.BatchStop, match="stage_digest"):
+        ledger.record_receipt(manifest, receipt)
+    assert ledger.snapshot()["halts"][0]["stage_digest"] == manifest.stage_digest
+    with pytest.raises(B.BatchStop, match="halted"):
+        ledger.reserve(manifest, "root-0")
+
+
+def test_local_close_builder_requires_predecessor(tmp_path):
+    manifest = _manifest(n=2, size=1, same_task=True)
+    ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
+    _record(manifest, ledger, "root-0")
+    ledger.close_batch(manifest, 1, reconciliation=_recon())
+    _record(manifest, ledger, "root-1")
+    snapshot = ledger.snapshot()
+    snapshot["closes"] = {}
+    with pytest.raises(B.BatchStop, match="requires the validated close for batch 1"):
+        B.build_batch_close(manifest, snapshot, 2, reconciliation=_recon())

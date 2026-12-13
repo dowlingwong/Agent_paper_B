@@ -50,6 +50,12 @@ FORBIDDEN_STEMS = (
 # stem.  Matched on the final path component only, so an unrelated temporary
 # directory whose name happens to contain "freeze" is not refused.
 FORBIDDEN_BASENAME_STEMS = ("gate", "freeze", "analysis")
+FORBIDDEN_ARGUMENT_TOKENS = {
+    "release", "gate", "c1", "scoring", "score", "analysis", "publication",
+    "sealed", "unblind", "blind", "freeze", "formalread", "onewrite", "oneread",
+    "d3csmoke", "d3cengineeringsmoke", "armsfreeze", "modelfreeze", "testrelease",
+    "blindedscoring", "c1chainrebind", "gateread", "preregisteredgate",
+}
 INFRA_REASONS = frozenset(
     {
         "infrastructure_ssh",
@@ -146,6 +152,8 @@ def _forbidden_in(value: str) -> str | None:
 
 
 def _check_text(value: str, where: str, what: str) -> None:
+    if not value.isascii():
+        raise ManifestError(f"{where}: {what} must use ASCII text; Unicode confusables are refused")
     stem = _forbidden_in(value)
     if stem is not None:
         raise ManifestError(
@@ -165,6 +173,23 @@ def _check_basename(value: str, where: str, what: str) -> None:
                 f"{where}: {what} {value!r} names the excluded {forbidden!r} module; batch execution "
                 "may not reach gate, freeze or analysis code"
             )
+
+
+def _check_argument(value: str, where: str) -> None:
+    # Paths are already checked literally, after symlink resolution and by
+    # basename. Scan every non-path argument for operation names.
+    if "/" in value or "\\" in value:
+        return
+    normalised = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", value)
+    tokens = set(re.sub(r"[^a-z0-9]+", "_", normalised.casefold()).strip("_").split("_"))
+    compact = re.sub(r"[^a-z0-9]+", "", value.casefold())
+    forbidden = sorted(token for token in tokens if token in FORBIDDEN_ARGUMENT_TOKENS)
+    forbidden += [token for token in FORBIDDEN_ARGUMENT_TOKENS if token == compact]
+    if forbidden:
+        raise ManifestError(
+            f"{where}: command argument names excluded operation {forbidden[0]!r}; batch execution may not reach "
+            "release, gate, C1, scoring, analysis, publication or sealed data"
+        )
 
 
 def _repo_root() -> Path:
@@ -261,6 +286,8 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
     if any("\x00" in p or "\n" in p for p in command):
         raise ManifestError(f"{where}: command contains a control character")
     _check_text(" ".join(command), where, "command")
+    for argument in command:
+        _check_argument(argument, where)
     exe = Path(command[0]).name
     if exe not in ALLOWED_EXECUTABLES:
         raise ManifestError(

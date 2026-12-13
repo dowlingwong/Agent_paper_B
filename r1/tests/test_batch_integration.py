@@ -917,3 +917,95 @@ def test_local_batch_close_validator_accepts_and_rejects_tamper(tmp_path: Path):
     tampered["receipt_sha256"] = ["f" * 64]
     with pytest.raises(B.BatchConflict, match="differs"):
         B.validate_batch_close(local, snapshot, tampered)
+
+
+@pytest.mark.parametrize("process_state,exit_code,driver_status", [
+    ("failed", 1, "empty"),
+    ("done", 0, "scientific_failure"),
+])
+def test_driver_status_must_match_adapter_truth(tmp_path: Path, process_state, exit_code, driver_status):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    adapter.advance(unit["remote_name"], process_state, exit_code,
+                   local_receipt=driver_receipt(local, "root-0", status=driver_status))
+    monitor.run_once()
+    assert ledger.frozen() is not None
+    assert "contradicts adapter" in ledger.frozen()["reason"]
+    assert not ledger.summary()["batch_closes"]
+
+
+def test_run_and_job_ids_are_unique_across_batches(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=3, size=2))
+    monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
+    monitor.run_once()
+    complete_all(adapter, ledger, local)
+    monitor.run_once()
+    assert "1" in ledger.summary()["batch_closes"]
+    unit = next(unit for unit in ledger.state()["units"].values() if unit["root_id"] == "root-2")
+    duplicate = driver_receipt(local, "root-2")
+    duplicate["run_ids"] = ["root-0-run-0", "root-0-run-1"]
+    duplicate["job_ids"] = ["root-0-job-0", "root-0-job-1"]
+    adapter.advance(unit["remote_name"], "done", 0, local_receipt=duplicate)
+    monitor.run_once()
+    assert ledger.frozen() is not None
+    assert "repeats run ids" in ledger.frozen()["reason"]
+    assert "2" not in ledger.summary()["batch_closes"]
+
+
+def test_local_accounting_cap_blocks_before_dispatch(tmp_path: Path):
+    data = local_data(n=2, size=2)
+    data["accounting"]["caps"]["worker_runs"] = 25
+    data["stage_digest"] = B.manifest_digest(data)
+    local = B.parse_manifest(data)
+    monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
+    result = monitor.run_once()
+    assert adapter.starts == 1
+    assert result.blocked == 1
+    assert ledger.frozen() is None
+
+
+@pytest.mark.parametrize("argument", ["analysis", "scoring"])
+def test_generator_scans_all_command_arguments(tmp_path: Path, argument):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    driver = run_root / "driver.py"
+    driver.write_text("print('driver')\n")
+    with pytest.raises(manifest_mod.ManifestError, match="excluded operation"):
+        B.project_compute_manifest(
+            local,
+            host={"kind": "synthetic", "run_root": str(run_root)},
+            commands={"root-0": ["python3", str(driver), "--mode", argument]},
+            roots_meta={"root-0": {"script_sha256": sha256_file(driver)}},
+        )
+
+
+def test_generator_refuses_unicode_command_path(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    driver = run_root / "g\u0430te.py"
+    driver.write_text("print('driver')\n")
+    with pytest.raises(manifest_mod.ManifestError, match="ASCII"):
+        B.project_compute_manifest(
+            local,
+            host={"kind": "synthetic", "run_root": str(run_root)},
+            commands={"root-0": ["python3", str(driver)]},
+            roots_meta={"root-0": {"script_sha256": sha256_file(driver)}},
+        )
+
+
+def test_local_close_refusal_is_durably_frozen(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    receipt = driver_receipt(local, "root-0")
+    receipt["missingness"] = [{"code": "resolved", "child": None, "detail": "close must refuse"}]
+    adapter.advance(unit["remote_name"], "done", 0, local_receipt=receipt)
+    monitor.run_once()
+    assert ledger.frozen() is not None
+    assert "close refused" in ledger.frozen()["reason"]
+    assert not ledger.summary()["batch_closes"]
