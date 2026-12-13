@@ -32,3 +32,15 @@ digest and bind the adapter endpoint consistently. The proxy needs its
 own port on a specific address while the upstream remains on 8095.
 Compute must verify the live descriptor and lock representation and the
 trusted nvidia-smi executable. Matched suite and Tier E review are separate.
+
+## Round 2 · ACCEPTED for the adapter code
+
+Rechecked 7492984277ddccee75229339d6c8bce87bbf59f1.
+Adapter SHA-256 02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d.
+All 24 focused tests passed. H1 is closed. The change rejects duplicate,
+conflicting or unsupported framing and checks the declared fixed length
+against actual received bytes. An independent loopback handler reproduced
+the prior Content-Length 99 case and now received 503. The correct length
+15 received 200. A chunked body missing its zero chunk received 503 and
+the corresponding complete stream received 200. The deployment constraints
+above still apply. This review grants no deployment or launch authority.
