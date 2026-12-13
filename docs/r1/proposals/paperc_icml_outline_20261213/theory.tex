@@ -92,6 +92,49 @@ subsequent gains are $p_K g$ and $p_D g$. Hence
 Discarding strictly improves terminal quality exactly when
 $(p_D-p_K)g>m$. With equal probabilities the immediate margin survives.
 
+% Published at a523a4766, paperC/docs/reports/oracle_v3/score/verdict.json.
+% Design 6f5709704, PREDICTION.md. Result review 2a80b690, 13 Dec.
+\paragraph{Can noisy clues predict a useful switch?}
+In synthetic worlds we know exactly how keeping an edit changes
+the timing of information, the next proposal or its payoff.
+We fitted a linear rule for each budget to estimate the advantage
+of later search from noisy clues. The rule kept the edit if the
+immediate margin plus this estimate was positive. We locked its
+choices before scoring both actions in held-out worlds under the
+same continuation. We measured terminal gain over the immediate
+rule per decision, including losses and zero gains on agreements.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr@{}}
+\hline
+Channels & Mean gain & 95\% interval \\
+\hline
+All profiles & $+0.000128$ & $[+0.000120,+0.000135]$ \\
+Single & $+0.000442$ & $[+0.000439,+0.000445]$ \\
+Opposing & $-0.000005$ & $[-0.000015,+0.000005]$ \\
+None & $-0.000464$ & $[-0.000485,-0.000443]$ \\
+\hline
+\end{tabular}
+\end{center}
+
+We averaged over the exact probabilities of all possible clues.
+The marginal intervals measure variation across 32 training
+samples (approximately 95\%, $\bar d\pm 2.04s/\sqrt{32}$ for sample
+standard deviation $s$). With a single channel, every sample gave a gain. When two
+channels favored opposite actions, their effects could cancel.
+The interval spans zero. We could establish no improvement
+for this group. With no channel, the immediate choice was already
+optimal. Noise induced harmful switches.
+
+As predicted, the joint test failed. It required positive lower
+bounds overall and in both active groups. The null control contributed to
+the overall mean. Scored separately, it showed harm.
+This computed example concerns one decision in constructed worlds.
+It gives no evidence about real search histories, full policies (Q1)
+or learning methods (Q3). The digits study remains stopped.
+
 \paragraph{What a paired fork measures (Q2).}
 \emph{Expected loss reduction, proof review pending (R1-PROOF-POLICY).}
 For any binary rule $a$ fixed from $x$, write its loss against the

@@ -1,11 +1,14 @@
 # When Is Looking Ahead Worth It?
 
-**Paper C · ICML argument outline · 13 December 2026 · writer/20261213-22**
+**Paper C · ICML argument outline · 13 December 2026 · writer/20261213-27**
 
-**Development STOP.** The digits rule recommended keeping every late candidate.
-That closes this real-fork design. We have no fresh Q2 estimate, whole-policy
-result (Q1) or comparison of learning methods (Q3). The next question is
-which changes to later search can reverse a choice in [exact worlds](ORACLE.md).
+**When does looking ahead help?** In synthetic worlds, a rule trained on
+noisy clues improved a single decision when one mechanism shaped later
+search. With opposing mechanisms the interval included zero. With no
+mechanism the rule caused harm. On digits, the fitted rule recommended
+keeping all 15 late candidates. That stopped the real study before any
+fresh test. We have no whole-policy result (Q1) or comparison of learning
+methods (Q3).
 The [theory](theory.tex) awaits proof review. The [development reading](previews.tex)
 keeps the unmeasured outcomes separate.
 
@@ -50,7 +53,7 @@ agree. A large effect in the same direction also preserves the choice.
 the loss is exactly $\lvert C^\pi\rvert-\lvert m\rvert$. Only the part of the opposing effect that
 exceeds the immediate advantage costs accuracy. At a terminal tie a changed
 action costs nothing. At an immediate tie, discarding can lose the entire
-positive terminal margin. Figure 1 shows both boundaries.
+positive terminal margin. Figure 1a shows both boundaries.
 
 That calculation assumes knowledge of the conditional means. The deployable reference
 uses $\widehat m$. A switch away from that reference need not be an oracle reversal.
@@ -81,9 +84,9 @@ adds 7/16. Even in the first row the planner lost on four false positives, tied 
 16 seeds and gained on 12. These are exact means over the finite law, with no sampling
 interval. Both policies always kept the current edit C. **The intervention here is
 verification.** The +3/16 compares whole policies. Keep this table separate
-from Figure 1, which changes a single keep decision.
+from Figure 1, which concerns a single keep decision.
 
-**Proposed exact keep/discard world ([plan §3, step 2](../../../../canon/PAPER_C_PLAN.md)).**
+**Illustrative keep/discard example ([plan §3, step 2](../../../../canon/PAPER_C_PLAN.md)).**
 Give the incumbent and candidate known qualities. After E2 allow at most one
 more proposal and run. Draw a follow-up edit from a finite menu using a table
 of probabilities indexed by the ledger. A hidden binary type determines its
@@ -101,23 +104,49 @@ $(p_D-p_K)g>m$. At equality the choices differ but the loss is zero.
 With a common proposal law the immediate choice wins. This isolates the
 effect of the ledger without giving either branch extra resources.
 
-The [exact checks](ORACLE.md) isolate information timing, ledger feedback
-and dependence of an edit’s gain on the retained model. We give a rule the
-direction of the advantage and check the cost of getting its size wrong.
-Its expected payoff follows from the construction.
+**Can noisy clues tell us when to reverse a choice?** In [synthetic worlds](ORACLE.md)
+we know exactly how keeping a candidate affects later search. It can change
+when useful information arrives, which edit comes next, or how much that
+edit helps. A controller sees only the immediate gain, the remaining budgets
+and noisy clues about these mechanisms. We fitted a linear rule for each
+budget and locked its choices before scoring both branches in held-out worlds.
+Both branches used the same continuation. The immediate rule kept only edits with a positive
+immediate gain. We scored each switch by its effect on terminal gain,
+including losses. Agreements scored zero.
 
-**Can a controller learn which way to switch?** In a separate
-[synthetic prediction test](PREDICTION.md), the controller sees noisy clues
-before choosing. Two mechanisms can favor opposite choices. Both branches
-use the same rule to price remaining runs and calls. Fit on training worlds,
-lock recommendations, then score both branches in unseen worlds. Compare
-with the immediate rule on all decisions, including losses and agreements.
-We expect a gain with one active mechanism and a small loss when two
-compete. Average over all possible clues and report intervals across 32
-training samples. Improvement requires a positive lower bound overall,
-with one mechanism and with two opposing mechanisms. The overall mean
-includes cases where neither acts. **Pending** review, implementation,
-authorization and scoring. No claim about deployment follows from this test.
+**Mean terminal gain per decision over the immediate rule (Figure 1b).**
+The [published scores](../../../../paperC/docs/reports/oracle_v3/score/verdict.json)
+use additive synthetic units. The last column compares the observed mean with
+the [advance prediction](PREDICTION.md#prediction-and-decision-fixed-before-training).
+
+| Group | Profiles | Mean | Approx. 95% interval | Verdict | Mean minus prediction |
+|---|---:|---:|---|---|---:|
+| All, including null | 37 | +0.000128 | [+0.000120, +0.000135] | Improvement | −0.000001 |
+| Single channel | 12 | +0.000442 | [+0.000439, +0.000445] | Improvement | −0.000015 |
+| Opposing channels | 24 | −0.000005 | [−0.000015, +0.000005] | No improvement established | +0.000005 |
+| Null control | 1 | −0.000464 | [−0.000485, −0.000443] | Harm | +0.000014 |
+
+Each training sample gives one gain per group. We averaged all 125 possible
+clue combinations by their probabilities and weighted the 17 immediate
+margins, four budgets and profiles within each group equally. The intervals
+show variation across the same 32 training samples in each row
+($\bar d \pm 2.04s/\sqrt{32}$, with $s$ the sample standard deviation).
+They are marginal intervals. We rounded only after computing each quantity.
+
+With one channel the rule gained in all 32 training samples.
+When two channels favored opposite choices, their effects could cancel.
+The rule gained in 11 samples and lost in 21. The interval spans zero,
+leaving the direction unresolved. With no channel, the immediate choice
+was already optimal and noise prompted costly switches in all 32 samples.
+The joint criterion required a positive lower bound overall, with a single
+channel and with opposing channels. **It failed as predicted** because the
+opposing group fell short. We report the null control separately and include it in
+the overall mean.
+
+This [reviewed calculation](../../reviews/PAPERC_Q2_REVISION_REVIEW_20261213.md#result-review-13-dec)
+demonstrates what can happen under the specified synthetic laws. It supplies
+no empirical evidence about real search histories, deployed policies (Q1)
+or learning methods (Q3). The digits STOP stands.
 
 ## Page 4 · Can we tell a useful switch from a preference for keeping?
 
@@ -301,7 +330,8 @@ these tests and leaves the practical choice open.
 
 | Figure | What the reader sees | Source and availability |
 |---|---|---|
-| 1 · Where the action changes | Horizontal $m$, vertical $C^\pi$. Draw $m=0$ and $C^\pi=-m$. Shade disagreements by direction. Draw equal-loss contours in each reversal region. Mark discard ties and the zero-loss terminal boundary. | [Theory](theory.tex) schematic only, proof review pending (R1-PROOF-POLICY). State points await the exact E2 enumeration on page 3. |
+| 1a · Where the action changes | Horizontal $m$, vertical $C^\pi$. Draw $m=0$ and $C^\pi=-m$. Shade disagreements by direction. Draw equal-loss contours in each reversal region. Mark discard ties and the zero-loss terminal boundary. | [Theory](theory.tex) schematic only, proof review pending (R1-PROOF-POLICY). Keep the symbolic example separate from the fitted rule. |
+| 1b · When does looking ahead pay? | Plot the four means and marginal 95% intervals on one horizontal axis in synthetic gain per decision. Draw a vertical line at zero. Put the overall mean above the three groups and label each interval numerically so the crossing at zero is visible. | [Released verdict](../../../../paperC/docs/reports/oracle_v3/score/verdict.json) and [checksums](../../../../paperC/docs/reports/oracle_v3/score/SHA256SUMS). Use the same 32 training samples in every row. Mark the failed joint criterion. |
 | 2 · Which information arrives when | Reference ledger → uniform eligible point → locked inputs and actions → information cutoff → two restored branches → common N0 → paired audits. Mark both budgets and pre-fork costs. Show one call per run in the digits example. | Design diagram possible now from [Paper C §3](../../../../canon/PAPER_C_PLAN.md) and v2. Label as the closed design. No fresh cohort exists. |
 | 3 · Who gains and who loses | Signed root scores by switch direction on a common accuracy axis for each comparator. Separate agreements from tied switches. Mark harmful switches, overall mean and paired interval. List empty roots and failures separately. | Requires released fresh actions and independent paired audits joined by root. No plot yet. The [feasibility means](../../reports/paperc_digits_e2_fork_20261206/RESULT.md) cannot supply this distribution. |
 | 4 · Does the gain survive deployment? | Paired policy differences and intervals centered on zero with margin lines, separate static reference and aligned cost columns. Give eligible counts, scope and adjusted decisions. | Requires released Q1 campaigns, independent audits and cost records. No plot yet. Keep Q2 and Paper B estimates separate. |
