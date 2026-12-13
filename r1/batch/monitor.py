@@ -341,6 +341,7 @@ class Monitor:
 
     def _admit(self, root: manifest_mod.Root, state: dict, key: str) -> receipts.Verdict:
         used = state["charges"]
+        unverified = state.get("unverified_charges", {})
         pending_gpu = pending_cpu = pending_money = 0.0
         for other_key, unit in state["units"].items():
             if other_key == key or unit["state"] not in ("reserved", "submitted", "running", "unknown", "retry_pending"):
@@ -358,13 +359,13 @@ class Monitor:
             ),
             max_units=int(cap["max_units"]),
             unit_gpu_hours=root.gpu_hours,
-            used_gpu_hours=float(used.get("gpu_hours", 0.0)) + pending_gpu,
+            used_gpu_hours=float(used.get("gpu_hours", 0.0)) + float(unverified.get("gpu_hours", 0.0)) + pending_gpu,
             cap_gpu_hours=float(cap["gpu_hours"]),
             unit_cpu_hours=root.cpu_hours,
-            used_cpu_hours=float(used.get("cpu_hours", 0.0)) + pending_cpu,
+            used_cpu_hours=float(used.get("cpu_hours", 0.0)) + float(unverified.get("cpu_hours", 0.0)) + pending_cpu,
             cap_cpu_hours=float(cap["cpu_hours"]),
             unit_money=root.money_cny,
-            used_money=float(used.get("money_cny", 0.0)) + pending_money,
+            used_money=float(used.get("money_cny", 0.0)) + float(unverified.get("money_cny", 0.0)) + pending_money,
             cap_money=float(cap["money_cny"]),
         )
         if not verdict.ok:

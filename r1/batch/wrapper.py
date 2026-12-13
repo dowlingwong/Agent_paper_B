@@ -144,10 +144,10 @@ def main(argv: list[str] | None = None) -> int:
         child = subprocess.Popen(command, cwd=str(run_dir), stdin=subprocess.DEVNULL, stdout=console, stderr=subprocess.STDOUT)
         base["child_pid"] = child.pid
         atomic_write_json(status_path, {**base, "utc": iso()})
-    except FileNotFoundError as exc:
+    except OSError as exc:
         if console is None:
             console = open(run_dir / "console.log", "ab")
-        console.write(f"wrapper: command not found: {exc}\n".encode())
+        console.write(f"wrapper: command could not start: {exc}\n".encode())
         exit_code = 127
     finally:
         if console is not None:

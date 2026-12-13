@@ -42,7 +42,8 @@ no stage. The monitor refuses a manifest without an authorised block.
     "max_per_unit": 1,
     "streak_limit": 2
   },
-  "stop": {"max_consecutive_failures": 2}
+  "stop": {"max_consecutive_failures": 2},
+  "accounting": {"require_independent_charge": true}
 }
 ```
 
@@ -53,9 +54,10 @@ Rules enforced by `r1.batch.manifest.validate` before any ledger event:
 - `host.kind` is one of the three values; `host.run_root` is required and
   `host.alias` is required for `tmux-ssh`.
 - `roots` is a non-empty ordered roster; `root_id` is unique; each `command` is
-  a non-empty string list. **A command naming release (`r1.c3.release`,
-  `release.py`), the gate read, C1 rates, scoring, unblinding or sealed paths is
-  refused** (BATCH_EXECUTION §1 exclusions).
+  a non-empty string list. **An exclusion naming release (`r1.c3`, `release.py`),
+  the gate read, C1 rates, scoring, unblinding or sealed paths is refused**
+  after case/punctuation normalisation, over the command, `root_id`, `task`,
+  `arm`, `gpu_uuid`, `host.run_root` and `host.alias` (BATCH_EXECUTION §1).
 - `batch.concurrency` is 1 or 2 (BATCH_EXECUTION defaults) and not above
   `batch.size`.
 - `caps.max_units` covers the roster; every cap is present.
@@ -64,8 +66,11 @@ Rules enforced by `r1.batch.manifest.validate` before any ledger event:
   infrastructure_lost_ack}`, `max_per_unit ≤ 1`, `streak_limit ≤ 2`.
 - `stop.max_consecutive_failures ≤ 2`.
 
-The digest binds the roster; a resubmitted manifest with the same digest but a
-different roster is refused by the monitor's stage binding.
+The monitor also computes `body_digest = sha256(canonical manifest without
+stage_digest/stage_digest_matches_body)`. The ledger binds `stage_id`,
+`stage_digest` **and** `body_digest` at the first tick; a resubmitted manifest
+with the same ID and digest but a different roster, host, caps or retry block is
+refused and freezes the stage.
 
 ## 2. Ledger directory
 
@@ -75,6 +80,7 @@ One directory shared across checkouts, one fenced writer:
 ledger.jsonl          append-only events, fsync per event (source of truth)
 state.json            atomically replaced snapshot; replayed from the tail if behind
 writer.lock           O_EXCL fenced writer {owner, host, token, epoch, heartbeat_utc}
+writer.guard          exclusive flock serialising takeover, heartbeat and append
 writer.stale.<token>  a stale lock renamed aside on takeover (never deleted)
 heartbeat.json        monitor liveness
 FREEZE.json           present => no new submissions; cleared only with an operator record
@@ -89,10 +95,13 @@ attempts and processes. The remote name is
 `b<stage_digest[:8]>-<key[:12]>-a<attempt:02d>`, also stable, and is the
 idempotency key the adapter queries first.
 
-Event kinds: `writer_acquired`, `writer_takeover`, `stage_init`, `reserve`,
-`submitted`, `poll`, `unknown`, `proved_absent`, `terminal`, `receipt`,
-`charge`, `retry`, `duplicate_attempt`, `orphan`, `blocked_disk`, `blocked_cap`,
-`freeze`, `unfreeze`. A reader replays the log when the snapshot is missing or
+Event kinds: `writer_acquired`, `writer_takeover`, `stage_init`,
+`stage_body_bind`, `reserve`, `submitted`, `poll`, `unknown`, `proved_absent`,
+`terminal`, `receipt`, `charge`, `retry`, `duplicate_attempt`, `orphan`,
+`blocked_disk`, `blocked_cap`,
+`freeze`, `unfreeze`. `reserve` carries the worst-case `reserved_charge`;
+`terminal` records an infrastructure reason and appends the root to the durable
+`infra_roots` streak. A reader replays the log when the snapshot is missing or
 behind; a snapshot *ahead* of the log is a stop, never a guess.
 
 Unit states: `pending → reserved → submitted → running → done|failed →
@@ -103,7 +112,9 @@ its attempt is live.
 Writer fencing: `writer.lock` is created `O_EXCL`; a second process gets
 `WriterBusy`. A lock older than `stale_after_s` (default 120 s) is renamed to
 `writer.stale.<token>` and a new epoch is created; the old process's next append
-raises `Fenced`.
+raises `Fenced`. Takeover, heartbeat and append hold an exclusive `flock` on
+`writer.guard`, so the check-then-act around the token is atomic across
+processes; the guard is released automatically if a process dies.
 
 ## 3. Unit status and receipt
 
@@ -131,25 +142,37 @@ The wrapper writes `status.json` (`r1.batch.status/v1`) in the unit directory:
 The monitor verifies `state == done`, `exit == 0`, the ownership token, the unit
 key, required artefacts and any expected pins, then writes
 `units/<key>/receipt.json` (`r1.batch.receipt/v1`) with the same fields plus
-`unit`, `attempt` and `remote_name`. A failure freezes the stage.
+`unit`, `attempt`, `remote_name`, `charge_verified` and `verified_utc`. A
+failure freezes the stage.
 
 Charge is compared field-by-field (`gpu_hours`, `cpu_hours`, `money_cny`)
-against the adapter/scheduler report; a mismatch freezes the stage and is not
-written off as rounding.
+against an independent probe or adapter `scheduler_charge` report; a mismatch
+freezes the stage and is not written off as rounding. Without an independent
+report the unit estimate is recorded as `charge_ok: null` and accumulated in
+`unverified_charges`, never labelled reconciled. A manifest with
+`accounting.require_independent_charge: true` (default) freezes when the report
+is missing.
 
 ## 4. Admission and retry
 
 - **Disk:** `free >= reserved_bytes + peak_bytes + 5 GiB` at admission; a
   shortfall records `blocked_disk` and leaves the unit pending (no freeze).
-- **Caps:** unit, GPU-hour, CPU-hour and money caps are checked against the live
-  ledger before every submission.
+- **Caps:** unit, GPU-hour, CPU-hour and money caps are checked before every
+  submission against the live ledger **plus the worst-case reservations of all
+  reserved, submitted, running, unknown and retry-pending units**.
 - **GPU:** an optional probe runs before spawning a server and after it starts;
   the expected UUID must be visible, the memory must rise by at least half the
   requested allocation, and no sibling GPU may rise.
 - **Retry:** one allowlisted infrastructure retry per unit, verified terminal
   state, same unit/command/pins, **new attempt directory and new remote name**,
-  old attempt preserved. A second failure on the unit stops. Two consecutive
-  distinct roots with an infrastructure failure stop before a second-root retry.
+  old attempt preserved. A second failure on the unit stops. Two distinct roots
+  with an infrastructure failure stop before a second-root retry; the streak is
+  durable in the ledger and a successful retry does not erase it.
+- **Orphans:** an unaccounted run directory whose remote state is pending,
+  running, done or failed freezes the stage; only attempt names up to the
+  ledger's current attempt belong to a unit recovering a lost acknowledgement.
+- **Freeze:** new submissions stop, but polling and charge/receipt collection for
+  existing jobs continue read-only.
 
 ## 5. What Local may replace
 
