@@ -358,6 +358,11 @@ Writer flags a missing measured D.3c reserve (71161c36) — covered by the pin-m
 git archive of main 3f3bb769. Local -23 sidecar launcher → D.3c tier-E. Writer -15 threshold proposition review (overdue) → fresh reviewer.
 Writer idle → writer -28 C1 manuscript section. Local -18 matched suite 0 new (pilot runner; production STOP unchanged).
 
+**21:08 inspection:** D.3c worker peak measured (3 FMNIST baseline runs, TASL-2): 990 MiB → post-sidecar admission fits (14,810 available vs
+12,398 required; 2,412 spare; nothing shrunk) — Compute continues the revised pin map. Remote SCRATCH reclamation: Ada 13/15 removed (+78.21 GB;
+models3 65.78 etc.), deepthought 2/4; held: repo-exp1 (4 untracked Paper B files), relaunch_repo (linked worktree) — correct holds. Writer -28 C1
+manuscript → C1 first reader; -29 threshold fixes → threshold reviewer.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
