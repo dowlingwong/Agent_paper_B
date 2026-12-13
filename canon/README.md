@@ -56,6 +56,13 @@ what each choice blocks, and the reply that approves it. Keep independent work m
 8. **Other users' processes and files are never touched.** Shared hosts keep their limits (`COMPUTE.md`).
 9. **Files are written in English. The author is addressed in Chinese, briefly.**
 
+## Batch operations
+
+The [batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) is shared by all roles. Use it for
+eligible, authorized multi-root work. Existing notes and one-time operations retain their original
+controls. Check the [recovery sequence](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#recovery-before-dispatch)
+after a checkout or shared Git directory moves.
+
 ## How work moves
 
 The repository carries the messages (R1-AUTONOMY):
@@ -73,7 +80,7 @@ The repository carries the messages (R1-AUTONOMY):
   Only that session writes tasks and publishes `main`. A hand-over is one commit to that file by the session taking
   over; a session that finds another name there stops coordinating.
 - **Rhythm.** A worker fetches after each task and takes the next ready card in its queue. It checks for new work
-  every 30 minutes while idle. The coordinator looks at the report branches at least hourly, verifies and merges
+  every 30 minutes while idle. The coordinator [inspects the queues every 30 minutes](../coordinator.md#every-30-minutes), verifies and merges
   what is ready, and writes the next tasks.
 - **The author** gets one Chinese digest a day with completed work, results, next steps and decisions.
   Raise a Level 2 decision immediately if it blocks the critical path. Follow existing incident and resource
@@ -84,9 +91,9 @@ The repository carries the messages (R1-AUTONOMY):
 | Role | Runs on | Where |
 |---|---|---|
 | coordinator | Claude Opus 5.5, soft limit only | a tmux session that stays up |
-| writing and brainstorming | Codex GPT-6.2 Sol, high reasoning effort | `paperb-writer` in Codex CLI signed in with ChatGPT, working in a [paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript) checkout |
+| writing and brainstorming | Codex GPT-6.3 Astra, high reasoning effort | `paperb-writer` in Codex CLI signed in with ChatGPT, working in a [paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript) checkout |
 | design | session assigned by the coordinator or author | design handoff in the existing writer workflow until a dedicated channel is set |
-| local worker | GPT-6.2 Sol, high reasoning effort | Codex CLI signed in with ChatGPT, `paperb-local` |
+| local worker | Step-5 | DeepSeek Harness via the Step-5 adapter, `paperb-local` |
 | compute agent | DeepSeek Flash through DeepSeek Harness (`dsh` headless), R1-COMPUTE-DSH | `paperb-compute`, with SSH to the hosts in R1-AGENT-COMPUTE |
 
 A new session of any role starts by reading this file, its `SOUL.md`, `PAPER_B_PLAN.md`, `COMPUTE.md`, and the PLAN

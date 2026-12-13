@@ -5,7 +5,9 @@ Start with [canon](../../canon/README.md) for the current paper plans, compute r
 
 | Need | Location |
 |---|---|
-| Next-phase sequence and handoffs | [AutoML as DAC runbook](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) |
+| Next-phase sequence and handoffs | [ICML work order and experiment designs](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) |
+| Closest research and controls | [Literature map](references/ICML_RESEARCH_POSITIONING_20261212.md) |
+| New paired batches and verified collection | [Shared operating procedure](runbooks/BATCH_EXECUTION.md) |
 | Detailed existing R1 execution flow | [RUNBOOK.md](RUNBOOK.md) and [runbooks/](runbooks/) |
 | Offline forecasting design | [C3_DESIGN.md](C3_DESIGN.md) |
 | Draft designs awaiting adoption | [proposals/](proposals/) |

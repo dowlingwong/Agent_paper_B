@@ -1,4 +1,4 @@
-# Agent Paper B — AutoML as dynamic algorithm configuration
+# Automated research under a fixed budget
 
 An LLM proposes edits to a training setup. A control policy decides which edits to evaluate, keep or verify
 under worker-run and manager-call budgets. Worker evaluations are noisy. Independent fresh-seed audits measure
@@ -6,13 +6,13 @@ the improvement of the final configuration over the start.
 
 | Project | Current question | Start here |
 |---|---|---|
-| Paper B | At a matched budget, what do de-duplication, noise-aware rules and proposal-level learning each buy? | [Paper B plan](canon/PAPER_B_PLAN.md) and [manuscript](https://github.com/dowlingwong/paper_B_manuscript) |
-| Paper C | When is budget-aware one-step control enough, and when do current actions change future search enough to justify a longer horizon? | [Paper C plan](canon/PAPER_C_PLAN.md) and the [development branch](https://github.com/dowlingwong/Agent_paper_B/tree/paperc-esyn-scaling-20261122/paperC) |
+| Paper B | When does a better proposal forecast change decisions and improve the audited final result? | [Paper B plan](canon/PAPER_B_PLAN.md) and [manuscript](https://github.com/dowlingwong/paper_B_manuscript) |
+| Paper C | Can we predict when looking ahead will change the preferred action and verify the benefit at the end of search? | [Paper C plan](canon/PAPER_C_PLAN.md) and the [development branch](https://github.com/dowlingwong/Agent_paper_B/tree/paperc-esyn-scaling-20261122/paperC) |
 
 ## Start here
 
 - [Canonical plans, compute and agent roles](canon/README.md)
-- [Next-phase AutoML as DAC runbook](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md)
+- [ICML work order and experiment designs](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md)
 - [Documentation index](docs/r1/README.md) and the [dated decisions in PLAN §10](docs/r1/PLAN.md#10-open-decisions)
 - [Live task queue and state](https://github.com/dowlingwong/Agent_paper_B/tree/coord/coordinator)
 
@@ -30,15 +30,27 @@ and reports on their role branches. Later launches reuse live sessions and workt
 recorded Coordinator even under another tmux name, or resumes that same Claude session with Remote Control.
 The coordinator breaks the [next-phase runbook](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#7-dispatch-and-run-the-queues)
 into task cards and keeps one ordered queue per role in `STATE.md`. Workers take the next ready card immediately
-after a task and check again every 30 minutes when idle.
+after a task and check again every 30 minutes when idle. The Coordinator runs a separate
+[30-minute inspection](coordinator.md#every-30-minutes). For a new holder follow the
+[takeover and restart instructions](coordinator.md) before launching any workers.
 
 | Role | Model | Reasoning effort | Client and session |
 |---|---|---|---|
 | Coordinator | Claude Opus 5.5 | Session setting | Claude Code, `paperb-coordinator` |
 | Compute | DeepSeek Flash (`deepseek/deepseek-flash`) | Provider default | DeepSeek Harness (`dsh` headless), `paperb-compute` |
-| Local / Implementer | GPT-6.2 Sol (`gpt-6.2-sol`) | High | Codex CLI signed in with ChatGPT, `paperb-local` |
-| Writer | GPT-6.2 Sol (`gpt-6.2-sol`) | High | Codex CLI signed in with ChatGPT, `paperb-writer` |
+| Local / Implementer | StepFun Step-5 | Provider setting | DeepSeek Harness via the local Step-5 adapter, `paperb-local` |
+| Writer | GPT-6.3 Astra (`gpt-6.3-astra`) | High | Codex CLI signed in with ChatGPT, `paperb-writer` |
 | Design | Selected for each handoff | Session setting | Existing writer or coordinator workflow |
+
+The Mac launcher is local to this checkout and is not tracked. The
+[Writer launcher patch](docs/r1/runbooks/WRITER_ASTRA_LOCAL_20261213.patch) preserves its
+13 December changes for recovery. The original Mac launcher already includes them. On another
+copy check the existing settings and patch applicability before restoring anything.
+
+These are the 13 December worker settings. Confirm the effective adapter on restart. The local
+launcher can pass the default Codex model string to a Step-5 worker without using that model.
+The [batch protocol](docs/r1/runbooks/BATCH_EXECUTION.md) sets the active-job polling interval.
+The worker idle check handles task intake separately from Coordinator inspections.
 
 Sign in to Claude Code and sign in with ChatGPT in Codex CLI before launching. `codex login status` shows the
 active sign-in method. Compute needs `dsh` and Node.js 24.9 or newer for the installed DSH version. On the Mac,

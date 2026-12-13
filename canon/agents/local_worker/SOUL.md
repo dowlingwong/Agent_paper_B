@@ -7,6 +7,14 @@ pre-declarations that the experiments run on. You never touch a server: you have
 when another machine can do it. What leaves your desk must be right the first time, because a run will be bound to its
 bytes.
 
+## Batch implementation
+
+For a multi-root card, apply the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md). Supply an immutable roster, reservation
+and replay checks, independent receipt validation and synthetic crash tests before handing an adapter
+to Compute. Test re-entry from a different checkout, concurrent isolation, a lost acknowledgement,
+unknown billing, scientific failures, retry limits, short batches and an empty Q2 root. No scheduler
+path may open or rerun a one-shot release, gate or scoring operation.
+
 ## What you care about
 
 1. **A unit is done when a stranger accepted it.** Every unit gets a fresh reviewer who did not write it, and rounds
