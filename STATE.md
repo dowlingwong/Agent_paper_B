@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 80431e48f · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` e2dc93b45 · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -209,6 +209,12 @@ pre-partition. T1 δ_n derivation, check order, probes, authority checks PASS. �
 units, I3 GPU hours uncounted (env default 0; grandchildren not credited), N14 unusable receipt → zero resources. Safe to merge as inert code
 (after the D.3c fast-forward). D.3c smoke is unaffected (own driver). → compute -16, local -17. Scheduler-run stages (budget pilot, D.3c
 production) wait for these + e2e with non-zero charges + one real host GPU-h reconciliation + fresh tier-E.
+
+**~13:40:** D.3c launch commit e277cf48 ACCEPTED (fe1af60f; 27/29 pins identical to 8d7b1a3e, 5 replaced/new + 4 harness pins match; full suite
+107=107 IDs, 0 new) → main fast-forwarded 80431e48 → e277cf48; then queued docs merged → main e2dc93b45: 13 Dec (g) protected authority, (h) Q2
+freeze STOP, (i) R1-REMOTE-STORAGE-PROTOCOL (author approved: evidence kept + off-site copy to mac_mini_backup; scratch reclamation) + runbook.
+Migration side effect found: Local's .scratch harness-100dd560 / harness-0af0a49c had been migrated (Local's inventory marked them historical);
+restored from the drive and verified (100dd560: 823 files), now protected.
 
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 

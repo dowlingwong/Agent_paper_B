@@ -8,3 +8,8 @@ cite the PLAN row/note that binds it), ACTIVE (a running job or a launch staging
 caches, superseded attempt dirs not bound by any note), UNKNOWN. Note which evidence exists only on one host (no second copy). Use `du -sh`
 with care on shared filesystems (nice/ionice; skip other users). Delete, move or compress NOTHING. Report with totals per class per host
 and the top 20 SCRATCH candidates. Priority: after -10/-09, in parallel with -13 when idle.
+
+## 13 Dec — protocol approved (R1-REMOTE-STORAGE-PROTOCOL, main e2dc93b4; docs/r1/runbooks/REMOTE_STORAGE_PROTOCOL_20261213.md)
+Classify per the protocol's four classes and cite the binding for each EVIDENCE path. After the coordinator clears the SCRATCH list (written on
+this card), remove only cleared items one at a time with a log. The coordinator pulls EVIDENCE to the drive (you provide host-side manifests:
+`find <dir> -type f -print0 | sort -z | xargs -0 sha256sum` per evidence dir, written next to it, not inside sealed partitions).
