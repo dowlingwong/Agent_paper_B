@@ -1,13 +1,15 @@
 # When can later search reverse a keep decision?
 
-**Paper C Q2 · proposed specification v1 · 13 December 2026 · writer/20261213-19**
+**Paper C Q2 · proposed specification v2 · 13 December 2026 · writer/20261213-22**
 
 Can a controller tell **before** choosing whether to give up a small
 immediate gain for a better final model? The [digits study](README.md#why-the-digits-study-stopped)
 produced no predicted discard group. Here we can calculate both outcomes
-and deliberately vary what the controller knows about the future. We will
-ask how much of the available improvement a coarse forecast captures and
-how much it loses on bad switches.
+and deliberately vary what the controller knows about the future.
+First check exact answers when the rule already knows which branch
+has an advantage. Then [learn from noisy cues](PREDICTION.md) and ask
+whether the learned rule improves terminal gain in unseen worlds.
+Only the second question has an unknown answer.
 
 [Plan §3](../../../../canon/PAPER_C_PLAN.md) steps 1–2 only. This is a
 design for Local on Mac CPU. All new derivations below are **proof review
@@ -67,7 +69,7 @@ would miss the second case. This control uses gain units. The next
 experiment uses bounded quality and changes a free keep choice after
 the current worker charge, so neither branch pays that price twice.
 
-## 2. Intervene once, then use the same policy
+## 2. Verify a single intervention under a common continuation
 
 Fix an observed E2 state. The old model has true quality 1/2 and the
 candidate has quality $1/2+m$. The current assessment and proposal are
@@ -96,15 +98,15 @@ Cross the following axes exactly once. Use rational arithmetic throughout.
 - Orientation $d=+1$ favors K and $d=-1$ favors D. Call that branch A
   and the other B. Carry both labels even in symmetric controls.
 - Strength $s$ in $1/4,1/2,3/4,1$. Use $1/2,1$ for implementation
-  fixtures. Reserve $1/4,3/4$ for the locked comparison. They are
+  fixtures. Use $1/4,3/4$ for the equality check. They are
   prespecified stress cases, with no claim of statistical independence.
 - Seven rows in the next table. Use $g=1/4$. Each stratum has equal
   weight within its panel. Order rows as printed, then by increasing
   strength, orientation (−1 first), budget pair lexicographically and $j$. Never pool controls with active cases to
   improve apparent accuracy. Report duplicate control settings as such.
 
-This gives 3,808 states, two forced branches each. For the primary panel
-use only the three active rows, both held-out strengths, both orientations,
+This gives 3,808 states, two forced branches each. For the verification panel
+use only the three active rows, strengths 1/4 and 3/4, both orientations,
 all margins and $(1,1)$, giving 204 states, 68 per channel. All other
 states are mandatory diagnostic panels.
 
@@ -157,7 +159,7 @@ formula separately from simulation. The exact action is $a_q=1[q^\pi>0]$.
 - Count strict sign reversals ($mq^\pi<0$), immediate ties, terminal ties
   and changed actions separately. No action changes at $h=0$.
 
-**Locked forecast.** Give the predictor only $m,w,n$, the public direction
+**Analytic benchmark.** Give the predictor only $m,w,n$, the public direction
 $d$ and the binary flag that a channel is active. Set the flag to one
 for I, L and X, zero for all four controls. This gives both rules the
 direction and presence of an advantage by construction. Fix nominal strength at
@@ -173,7 +175,7 @@ posterior only **after** the intervention. Each strength defines a
 separate world. The oracle conditions on that world's law. Do not mix
 strengths to compute a posterior over worlds.
 
-## 3. What counts as a success or failure?
+## 3. Exact checks and loss accounting
 
 For atom $i$ let $D_i=Y_{Ki}-Y_{Di}$ using terminal qualities. Compute
 $q$ as the exact average of $D_i$, then $C=q-m$. Check both independently
@@ -202,30 +204,56 @@ An unexplained mismatch, leaked field, missing pair or duplicate key stops
 the affected check. Preserve the discrepancy and report it. No silent
 repair, selective exclusion or empirical tolerance.
 
-**Scientific criterion, separate from implementation.** On the 204
-locked active states the primary prediction is strictly positive mean
-realized gain versus immediate in **each** of I, L and X. Report each
-68-state mean, each strength separately and both directions even if
-the criterion fails. A zero mean gives no improvement there. A negative
-mean contradicts the prediction there. Any nonpositive channel fails the
-joint criterion. Report constant-action comparisons descriptively. Require positive gain over a constant to claim an advantage over it.
-Do not require perfect prediction. Never select a strength after scoring.
-The matched expected effects across mechanisms are by construction.
-Different atom-level risks can survive that match. Even a pass establishes
-only the behavior of this rule under the supplied cues and finite laws.
+### Freeze the exact answers
+
+Require exact equality to the [independent derivation](https://github.com/dowlingwong/Agent_paper_B/blob/df47794efbe26d38de1a7b003df6142907a0e82e/docs/r1/reviews/PAPERC_Q2_REVISION_REVIEW_20261213.md)
+and the counts below. Each row covers 17 margins **within one channel**.
+The signed sum is over state means against immediate, including agreements.
+
+| Strength | Direction | Useful | Neutral | Harmful | Missed | Signed sum |
+|---|---:|---:|---:|---:|---:|---:|
+| 1/4 | −1 | 1 | 1 | 2 | 0 | −1/32 |
+| 1/4 | +1 | 2 | 1 | 1 | 0 | +1/32 |
+| 3/4 | −1 | 4 | 0 | 0 | 1 | +7/32 |
+| 3/4 | +1 | 4 | 0 | 0 | 2 | +9/32 |
+
+For each of I, L and X require 16 switches, 52 agreements, three harmful
+switches and three misses. Require mean gain **0** over the 34 weak states,
+**1/68** over the 34 strong states and **1/136** over all 68. These are
+identities of the design. Disagreement signals a defect. Reproduction
+cannot establish predictive skill.
+
+The strict keep rule discards both immediate and terminal ties. At nominal
+magnitude 4/64 the positive orientation switches at indices −3 through 0.
+The negative orientation switches at 1 through 4. One includes the immediate
+tie and the other includes the far boundary. This explains the unequal sums.
+At strength 1/4 the forecast doubles the true magnitude and the gains and
+losses cancel.
+
+For each nonzero channel effect, replace the forecast by the true signed
+effect times each of 0, 1/2, 2/3, 1, 3/2, 2 and 3. Plot mean gain, harmful
+and missed counts and losses against this ratio, by channel and strength.
+Keep the nominal rule visible. Check zero regret at ratio one and zero
+switches at zero. Tabulate the complete signed atom histogram, probability
+of loss, unconditional negative contribution and worst loss by channel,
+strength and direction, both overall and on switches. Report empty subsets.
+I can retain a harmful follow-up. L and X have nonnegative follow-up gains
+but changing the immediate choice can still hurt. Equal means need not
+imply equal risk. Keep zero-effect controls outside ratio calculations.
 
 ## 4. Local implementation and review
 
 1. On a new branch implement isolated modules under `paperC/src/paperc/esyn/`
    with standard-library Python 3.11, `Fraction` and stable integer keys.
    Use separate functions for pricing, legal history, prediction, forced
-   continuation, private scoring and independent checks. No external
-   inputs beyond this frozen design and the cited synthetic definitions.
-2. Before any full run, pin this version and its hash, code, tests,
+   continuation, private scoring and independent checks. For the exact controls,
+   use only this design and the cited synthetic definitions.
+2. Before any full run, pin both specifications by hash, including the
+   [prediction protocol](PREDICTION.md), plus code, tests,
    interpreter, exact command, ordered roster, metrics and criteria.
    Require independent design and launch review, the coordinator's
-   published approval and a separate card. This is one local numerical
-   check outside batch dispatch. No automatic retry or subsequent stage.
+   published approval and a separate card. These local synthetic checks stay
+   outside batch dispatch. No automatic retry or subsequent stage.
 3. In a new output directory write a manifest and §1 verification.
    Stop on failure. Build a public input projection, lock predictions
    and their digest, then generate a separate formula key before scoring.
@@ -244,7 +272,7 @@ only the behavior of this rule under the supplied cues and finite laws.
    zero budgets, exact boundaries and negative realized gains. Supply
    focused tests, matched base/tip suites and independent code review.
 6. Plan for one Mac CPU process, no GPU, model, network or real data.
-   Stream paired rows and keep only per-state totals in memory. At 2 KiB
+   Stream paired rows and keep only per-state totals in memory. For §§1–3 alone, at 2 KiB
    per pair the paired trace would occupy about 119 MiB. Allow 256 MiB for
    output and estimate one CPU-hour for planning, pending a fixture
    benchmark. Report actual CPU, wall time, peak memory, bytes, IDs and

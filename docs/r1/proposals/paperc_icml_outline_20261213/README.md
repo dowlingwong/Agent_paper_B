@@ -1,6 +1,6 @@
 # When Is Looking Ahead Worth It?
 
-**Paper C · ICML argument outline · 13 December 2026 · writer/20261213-19**
+**Paper C · ICML argument outline · 13 December 2026 · writer/20261213-22**
 
 **Development STOP.** The digits rule recommended keeping every late candidate.
 That closes this real-fork design. We have no fresh Q2 estimate, whole-policy
@@ -101,12 +101,19 @@ $(p_D-p_K)g>m$. At equality the choices differ but the loss is zero.
 With a common proposal law the immediate choice wins. This isolates the
 effect of the ledger without giving either branch extra resources.
 
-The [CPU specification](ORACLE.md) separates information timing, ledger
-feedback and dependence of an edit's gain on the model it changes. It fixes
-the finite laws, prices under both caps, boundaries, prediction rule, missed
-and harmful switches, and scoring tests before implementation. Compare
-the predicted choice with the exact margin, including exhausted budgets.
-**Pending** independent review, implementation, authorization and enumeration.
+The [exact checks](ORACLE.md) isolate information timing, ledger feedback
+and dependence of an edit’s gain on the retained model. We give a rule the
+direction of the advantage and check the cost of getting its size wrong.
+Its expected payoff follows from the construction.
+
+**Can a controller learn which way to switch?** In a separate
+[synthetic prediction test](PREDICTION.md), the controller sees noisy clues
+before choosing. Two mechanisms can favor opposite choices. Both branches
+use the same rule to price remaining runs and calls. Fit on training worlds,
+lock recommendations, then score both branches in unseen worlds. Compare
+with the immediate rule on all decisions, including losses and agreements.
+Report opposing mechanisms separately. **Pending** review, implementation,
+authorization and scoring. No claim about deployment follows from this test.
 
 ## Page 4 · Can we tell a useful switch from a preference for keeping?
 
@@ -303,10 +310,8 @@ addresses the [outline review](https://github.com/dowlingwong/Agent_paper_B/blob
 and [batch rules](../../runbooks/BATCH_EXECUTION.md) keep a paired root intact. Batches
 are scheduling units. The [v2 recheck](https://github.com/dowlingwong/Agent_paper_B/blob/86963992df7a6de8be7ce273a2e5d9ee58268c63/docs/r1/reviews/PAPERC_Q2_REVISION_REVIEW_20261213.md)
 covered the development export and desk freeze only. Published
-R1-PAPERC-Q2-DEV-FREEZE required the stop observed here. The
-[follow-up card](https://github.com/dowlingwong/Agent_paper_B/blob/4904cb4c3796c4e92fac4572b2ecd75343c0a7ef/tasks/writer/20261213-19-paperc-oracle-worlds.md)
-records R1-PAPERC-Q2-FREEZE-STOP as awaiting publication at planning
-base 80431e48f. No joint sizing, loss simulation, new real forks or
+R1-PAPERC-Q2-DEV-FREEZE required the stop observed here. [Published PLAN §10](https://github.com/dowlingwong/Agent_paper_B/blob/e2dc93b4557dfd7091fa43ca967e8bf265786214/docs/r1/PLAN.md#10-open-decisions)
+records R1-PAPERC-Q2-FREEZE-STOP on 13 Dec (h). No joint sizing, loss simulation, new real forks or
 change to Q1 or Q3 follows. A different real study would need its own
 support, costing, review and authorization.
 
