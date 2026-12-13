@@ -15,6 +15,7 @@ import argparse
 from contextlib import redirect_stdout
 import json
 import math
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -90,6 +91,13 @@ def _fetch_origin() -> None:
     release._git("fetch", "origin")
 
 
+def _metadata_path(path: Path) -> Path:
+    analysis_guard.refuse_sealed(path)
+    if path.resolve() != path.absolute() or path.is_symlink():
+        raise ValueError(f"{path.name}: redirected metadata path")
+    return path
+
+
 def _verify_receipts(receipt_pins: dict, release_roots: dict) -> dict:
     """Bind each host test receipt to its release root, signed pin and committed copy."""
     if not isinstance(receipt_pins, dict) or set(receipt_pins) != set(RECEIPT_PINS):
@@ -111,7 +119,7 @@ def _verify_receipts(receipt_pins: dict, release_roots: dict) -> dict:
         expected_host = root / source / "test" / "RECEIPT.json"
         if host.resolve() != expected_host.resolve():
             raise ValueError(f"{source}: host receipt path must be {expected_host}")
-        raw = host.read_bytes()
+        raw = _metadata_path(host).read_bytes()
         if _sha(raw) != expected["sha256"]:
             raise ValueError(f"{source}: test RECEIPT.json differs from the plan pin")
         receipt = _json(raw)
@@ -129,7 +137,10 @@ def _prediction_files(prediction_files: dict) -> tuple[dict, dict]:
         raise ValueError("prediction files must name exactly A3 and A5")
     predictions, hashes = {}, {}
     for arm, expected in PREDICTION_PINS.items():
-        raw = Path(prediction_files[arm]).read_bytes()
+        path = _metadata_path(Path(prediction_files[arm]))
+        if path.name not in ("predictions.json", f"{arm}-predictions.json"):
+            raise ValueError(f"{arm}: unexpected prediction filename")
+        raw = path.read_bytes()
         if _sha(raw) != expected:
             raise ValueError(f"{arm}: prediction file differs from the frozen pin")
         obj = _json(raw)
@@ -213,11 +224,14 @@ def _gate_noise(record: dict) -> dict:
     t1 = {}
     for node, pin in pins.items():
         arms_freeze._pin(pin, f"g1b_summaries.{node}")
+        summary = _path(Path(pin["path"]))
+        for sibling in ("ASSEMBLY.json", "runs.jsonl"):
+            _metadata_path(summary.with_name(sibling))
         raw = release._committed(pin["path"])
         if _sha(raw) != pin["sha256"]:
             raise ValueError(f"{node}: G.1b summary hash mismatch")
         # node_delta verifies summary -> ASSEMBLY -> runs and paired counts.
-        stats = g5_noise.node_delta(node, raw, _path(Path(pin["path"])).parent)
+        stats = g5_noise.node_delta(node, raw, summary.parent)
         g5_noise.check_usable(node, stats)
         t1[node] = {"delta_n": stats["delta_n"], "sigma_node": stats["sigma_node_t0_definition"]}
     noise = g5_noise.merge_noise(t0, t1)
@@ -241,7 +255,7 @@ def _partition_metadata(root, source, stage):
 
     directory = Path(root) / source / stage
     analysis_guard.refuse_sealed(directory)
-    raw = (directory / "RECEIPT.json").read_bytes()
+    raw = _metadata_path(directory / "RECEIPT.json").read_bytes()
     expected = TRAINDEV_PINS[source] if stage == "traindev" else RECEIPT_PINS[source]["sha256"]
     if _sha(raw) != expected:
         raise ValueError(f"{source}/{stage}: receipt hash mismatch")
@@ -272,12 +286,15 @@ def _preflight_tables(table_dirs, release_roots, layout, split, noise, predictio
     if set(table_dirs) != set(TRAINDEV_PINS):
         raise ValueError("expected sweep1, sweep2 and g5 tables")
     assign = p3_split.assignment(p3_split.load(split, sha256=SPLIT_PINS["T1"]))
-    seen, modes, nodes = set(), {}, set()
+    seen, modes, dev_candidates, previous = set(), {}, set(), set()
+    parts = {node: set() for node in noise}
+    test_keys = {node: set() for node in noise}
     t1 = gate_input_builder.Tier1(layout["suites"], tuple(layout["modes"]), layout["d3_k6"])
     for source in TRAINDEV_PINS:
         table = Path(table_dirs[source])
         td, ts = (_partition_metadata(release_roots[source], source, stage) for stage in ("traindev", "test"))
-        proposals = table / "proposals.jsonl"
+        proposals = _metadata_path(table / "proposals.jsonl")
+        _metadata_path(table / "build.json")
         analysis_guard.guard_table(table, proposals)
         if (any(td["inputs"][key] != ts["inputs"][key] for key in ("proposals_sha256", "label_block_sha256"))
                 or _sha(proposals.read_bytes()) != ts["inputs"]["proposals_sha256"]):
@@ -302,14 +319,19 @@ def _preflight_tables(table_dirs, release_roots, layout, split, noise, predictio
             seen.add(pid)
             gate_input_builder._source_row_ok(src, row)
             inst, part = gate_input_builder._instance(row, assign)
-            gate_input_builder.repeat_key(row)
+            key = gate_input_builder.repeat_key(row)
+            if part in ("train", "dev"):
+                previous.add(key)
             if not src.gate:
                 continue
             if node not in noise or row["sigma_node"] != noise[node]["sigma_node"]:
                 raise ValueError(f"{node}: missing noise or table sigma mismatch")
-            nodes.add(node)
+            parts[node].add(part)
+            if part == "dev" and not (gate_input_builder.is_noop(row) or gate_input_builder.is_duplicate(row)):
+                dev_candidates.add(node)
             modes.setdefault((node, inst), set()).add(row["memory_mode"])
             if part == "test":
+                test_keys[node].add(key)
                 test_rows.append(row)
         if test_rows:
             for arm, preds in predictions.items():
@@ -317,9 +339,17 @@ def _preflight_tables(table_dirs, release_roots, layout, split, noise, predictio
                     raise ValueError(f"{source}: incomplete {arm} predictions")
                 gate_input_builder._rule_layer(
                     [preds.get(r["proposal_id"], gate_input_builder._inert()) for r in test_rows], test_rows)
-    if nodes != set(noise):
-        raise ValueError("gate tables do not cover the noise roster")
+    # PRE-T1 omits nodes lacking train/dev or an eligible test block.
+    # Only T0 must retain a test instance after PRE-DUP across both sweeps.
+    for node, present in parts.items():
+        if node in gate.T0_NODES:
+            if present != set(p3_split.SPLITS) or not test_keys[node] - previous:
+                raise ValueError(f"{node}: empty T0 split before or after PRE-DUP")
+        if {"train", "dev"} <= present and node not in dev_candidates:
+            raise ValueError(f"{node}: no non-inert dev proposal for A2")
     for (node, inst), found in modes.items():
+        if not {"train", "dev"} <= parts[node]:
+            continue
         if found != set(gate_input_builder._declared_modes(gate_input_builder._tier_of(node), t1)):
             raise ValueError(f"{node}: unexpected mode coverage")
 
@@ -332,6 +362,9 @@ def stage_inputs(*, table_dirs: dict, receipt_pins: dict, prediction_files: dict
         raise FileExistsError(f"{STAGING_ROOT} already exists; retain the existing builder export")
     if release._git("ls-tree", "--name-only", "refs/remotes/origin/main", "--", STAGING_ROOT.as_posix()):
         raise FileExistsError(f"{STAGING_ROOT} already exists on published main; retain the existing builder export")
+    ancestor = next(parent for parent in directory.parents if parent.exists())
+    if not ancestor.is_dir() or not os.access(ancestor, os.W_OK | os.X_OK):
+        raise ValueError("step-5 ancestor is not a writable directory")
     record, row = _release_record()
     receipts = _verify_receipts(receipt_pins, release_roots)
     predictions, prediction_hashes = _prediction_files(prediction_files)

@@ -86,7 +86,7 @@ fold analyses and recomputes) are outside this card and require their own dispat
 | Sweep 2 table | `/work/dwong/s2_audit_20261122/table` |
 | Sweep 2 train/dev receipt | `de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c` |
 | Sweep 2 test receipt | `ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be` |
-| G.5 release root | TASL-2 source: `/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/work/release`; stage the receipted tree byte-for-byte to the gate host and record source/destination hashes before use |
+| G.5 release root | TASL-2 source: `/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/work/release`; already staged on deepthought at `/ceph/dwong/paperb_t1_release_20261206/release` in attempt 1. Retain the copy and its hash record |
 | G.5 table | Expected staged path `/ceph/dwong/paperb_t1_release_20261206/table`; verify `proposals.jsonl` sha256 `e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88` and `build.json` sha256 `9ca92436aaaebe45ae896bdd0888428c1cd29cd3d3410b775bfae291902d94f4`; never use a raw audit directory |
 | G.5 train/dev receipt | `aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604` |
 | G.5 test receipt | `18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465` |
@@ -138,6 +138,7 @@ PY
 **Step-5 attempt 2 only.** The previous card is spent. Require the author's completed ruling,
 worker acceptance, coordinator tier-E acceptance, publication and a fresh execution card.
 Use the preserved, already staged G.5 release root after metadata verification. Never repeat the copy.
+Before creating the checkout, exclusively create the directory and record in §3.4.
 On the single designated host, use a fresh detached checkout in the new attempt directory. Verify
 clean HEAD equals published main, environment, wrapper and signed pins, push dry run and absence of
 all gate outputs before invocation. No diagnostic may open a block.
@@ -148,7 +149,8 @@ files. It loads pinned D28 (including WDBC for sensitivity), checks each frozen 
 and uses g5_noise.node_delta on its hash-bound ASSEMBLY and runs copies (D6 A, D6-σ B, D18).
 Require exact node coverage and finite positive δ_n and σ_node. Before any builder_source call it
 checks train/dev and test receipt metadata, gate-source proofs, block presence, proposal hashes,
-G.5 tail laws, split, modes, table σ_node and test prediction coverage and shape. Only then may
+G.5 tail laws, split, modes, table σ_node, non-inert dev candidates, T0 coverage before and after
+PRE-DUP, and test prediction coverage and shape. PRE-T1 omissions remain with the pinned builder. Only then may
 the pinned sources open and verify block bytes. The builder retains all checks on actual records.
 It writes `primary.json`, `dup_secondary.json`, `wdbc_sensitivity.json` and `build.json`
 under `results/r1/evidence/d8_gate_step5/`. Build schema `r1_d8_step5_gate_inputs/v2` records both split
