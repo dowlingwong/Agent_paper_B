@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-from r1.c3 import batch as B
+from r1.batch import policy as B
 
 
 def _manifest_data(*, n=5, size=2, stage_type="b_t0_live_ablation", paired=False, empty=False, paper="B",
@@ -83,7 +83,7 @@ def _receipt(manifest, root_id, *, attempt=1, status="complete", **overrides):
         "run_ids": run_ids,
         "job_ids": [] if status in {"empty", "infrastructure_stop", "policy_stop"} else
         [f"{root_id}-job-{i}" for i in range(len(children))],
-        "owner": "local",
+        "owner": B.stage_owner(manifest),
         "seed_sets": [[child["seed"], *audit_seeds] for child in children],
         "order": [B.child_key(child) for child in children],
         "aa": {"passed": True, "pairs": [{"restore_hash": "3" * 64,
@@ -843,7 +843,7 @@ def test_process_crash_after_reservation_is_reconciled_on_reentry(tmp_path):
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(json.dumps(data))
     ledger_path = tmp_path / "ledger.jsonl"
-    code = ("import json,os,sys; from pathlib import Path; from r1.c3 import batch as B; "
+    code = ("import json,os,sys; from pathlib import Path; from r1.batch import policy as B; "
             "m=B.parse_manifest(json.loads(Path(sys.argv[1]).read_text())); "
             "B.BatchLedger(sys.argv[2]).reserve(m,'root-0'); os._exit(9)")
     result = subprocess.run([sys.executable, "-c", code, str(manifest_path), str(ledger_path)])
@@ -864,19 +864,19 @@ def test_reentry_from_a_different_checkout_reuses_the_durable_intent(tmp_path):
     checkout_a, checkout_b = tmp_path / "checkout-a", tmp_path / "checkout-b"
     repo = Path(__file__).parents[2]
     for checkout in (checkout_a, checkout_b):
-        (checkout / "r1" / "c3").mkdir(parents=True)
+        (checkout / "r1" / "batch").mkdir(parents=True)
         shutil.copy2(repo / "r1" / "__init__.py", checkout / "r1" / "__init__.py")
-        shutil.copy2(repo / "r1" / "c3" / "__init__.py", checkout / "r1" / "c3" / "__init__.py")
-        shutil.copy2(repo / "r1" / "c3" / "batch.py", checkout / "r1" / "c3" / "batch.py")
+        (checkout / "r1" / "batch" / "__init__.py").write_text("")
+        shutil.copy2(repo / "r1" / "batch" / "policy.py", checkout / "r1" / "batch" / "policy.py")
     env_a = dict(os.environ, PYTHONPATH=str(checkout_a))
     env_b = dict(os.environ, PYTHONPATH=str(checkout_b))
-    crash = ("import json,os,sys; from pathlib import Path; from r1.c3 import batch as B; "
+    crash = ("import json,os,sys; from pathlib import Path; from r1.batch import policy as B; "
              "m=B.parse_manifest(json.loads(Path(sys.argv[1]).read_text())); "
              "B.BatchLedger(sys.argv[2]).reserve(m,'root-0'); os._exit(9)")
     result = subprocess.run([sys.executable, "-c", crash, str(manifest_path), str(ledger_path)],
                             cwd=checkout_a, env=env_a)
     assert result.returncode == 9
-    reentry = ("import json,sys; from pathlib import Path; from r1.c3 import batch as B; "
+    reentry = ("import json,sys; from pathlib import Path; from r1.batch import policy as B; "
                "m=B.parse_manifest(json.loads(Path(sys.argv[1]).read_text())); "
                "print(B.BatchLedger(sys.argv[2]).reserve(m,'root-0')['attempt'])")
     result = subprocess.run([sys.executable, "-c", reentry, str(manifest_path), str(ledger_path)],
@@ -973,3 +973,100 @@ def test_malformed_manifest_is_normalized_to_batch_stop(mutation):
         data["stage_digest"] = B.manifest_digest(data)
     with pytest.raises(B.BatchStop):
         B.parse_manifest(data)
+
+
+def test_stable_stage_owner_survives_reentry(tmp_path):
+    manifest = _manifest(n=1, size=1)
+    path = tmp_path / "ledger.jsonl"
+    first = B.BatchLedger(path).reserve(manifest, "root-0")
+    second = B.BatchLedger(path).reserve(manifest, "root-0")
+    assert first["owner"] == second["owner"] == B.stage_owner(manifest)
+
+
+def test_halt_is_scoped_to_one_stage(tmp_path):
+    first = _manifest(n=1, size=1)
+    second_data = _manifest_data(n=1, size=1)
+    second_data["stage_id"] = "other-stage"
+    second_data["stage_digest"] = B.manifest_digest(second_data)
+    second = B.parse_manifest(second_data)
+    ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
+    _record(first, ledger, "root-0", status="policy_stop")
+    assert ledger.snapshot()["halts"][0]["stage_digest"] == first.stage_digest
+    assert ledger.reserve(second, "root-0")["stage_digest"] == second.stage_digest
+
+
+def test_retry_gap_holds_without_halting_then_allows(tmp_path):
+    manifest = _manifest(n=3, size=3, same_task=True)
+    ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
+    ledger.reserve(manifest, "root-0")
+    ledger.reserve(manifest, "root-1")
+    _record(manifest, ledger, "root-1", status="infrastructure_stop")
+    assert not ledger.snapshot()["halts"]
+    with pytest.raises(B.RetryHeld):
+        ledger.reserve(manifest, "root-1", attempt=2)
+    assert not ledger.snapshot()["halts"]
+    _record(manifest, ledger, "root-0")
+    assert ledger.reserve(manifest, "root-1", attempt=2)["attempt"] == 2
+
+
+def test_empty_q2_reference_run_cost_is_validated_and_accounted():
+    manifest = _manifest(n=1, size=1, stage_type="c_q2_digits_e2", empty=True, paper="C")
+    receipt = _receipt(manifest, "root-0", status="empty")
+    receipt["reference_run"] = {
+        "run_id": "reference-run",
+        "job_id": "reference-job",
+        "resources": {"worker_runs": 1, "manager_calls": 0, "device_seconds": 1.0,
+                      "cpu_seconds": 0.1, "tokens": 0},
+        "actual_charge": 1.0,
+    }
+    assert B.validate_receipt(manifest, receipt)["status"] == "empty"
+    assert B.receipt_run_ids(receipt) == ["reference-run"]
+    assert B.receipt_job_ids(receipt) == ["reference-job"]
+    assert B.receipt_resource_totals(receipt)["worker_runs"] == 1
+    assert B.receipt_actual_charge(receipt) == 1.0
+    receipt["reference_run"]["actual_charge"] = 11.0
+    with pytest.raises(B.BatchStop, match="exceeds its reservation"):
+        B.validate_receipt(manifest, receipt)
+
+
+def test_unicode_confusable_identifier_is_refused():
+    data = _manifest_data(n=1, size=1)
+    data["stage_id"] = "g\u0430te-read"
+    data["stage_digest"] = B.manifest_digest(data)
+    with pytest.raises(B.BatchStop, match="ASCII"):
+        B.parse_manifest(data)
+
+
+def test_compute_status_mapping_includes_empty_and_stops():
+    from types import SimpleNamespace
+    assert B.map_compute_status(SimpleNamespace(state="done", exit=0, infrastructure_reason=None)) == "complete"
+    assert B.map_compute_status(SimpleNamespace(state="done", exit=0, infrastructure_reason=None), {"status": "empty"}) == "empty"
+    assert B.map_compute_status(SimpleNamespace(state="failed", exit=1, infrastructure_reason="infrastructure_node")) == "infrastructure_stop"
+    assert B.map_compute_status(SimpleNamespace(state="failed", exit=1, infrastructure_reason=None)) == "scientific_failure"
+
+
+def test_invalid_receipt_halt_uses_manifest_stage_not_untrusted_digest(tmp_path):
+    manifest = _manifest(n=1, size=1)
+    ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
+    receipt = _receipt(manifest, "root-0")
+    receipt["stage_digest"] = "f" * 64
+    with pytest.raises(B.BatchStop, match="stage_digest"):
+        ledger.record_receipt(manifest, receipt)
+    assert ledger.snapshot()["halts"][0]["stage_digest"] == manifest.stage_digest
+    with pytest.raises(B.BatchStop, match="halted"):
+        ledger.reserve(manifest, "root-0")
+
+
+def test_local_close_builder_requires_predecessor(tmp_path):
+    manifest = _manifest(n=2, size=1, same_task=True)
+    ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
+    _record(manifest, ledger, "root-0")
+    first = ledger.close_batch(manifest, 1, reconciliation=_recon())
+    _record(manifest, ledger, "root-1")
+    snapshot = ledger.snapshot()
+    second = B.build_batch_close(manifest, snapshot, 2, reconciliation=_recon())
+    assert second["previous_close_sha256"] == first["close_sha256"]
+    prior = snapshot["closes"][(manifest.stage_digest, "__batch__", "1", 0)]
+    prior["root_ids"] = ["tampered"]
+    with pytest.raises(B.BatchStop, match="invalid close hash"):
+        B.build_batch_close(manifest, snapshot, 2, reconciliation=_recon())

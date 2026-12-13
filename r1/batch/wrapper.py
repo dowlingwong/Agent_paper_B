@@ -40,13 +40,40 @@ def _artifacts(run_dir: Path) -> dict[str, str]:
     return out
 
 
-def _charge(started: float) -> dict:
+GPU_SAMPLE_INTERVAL_S = 5.0
+
+
+def _charge(started: float, *, gpu_seconds: float | None = None, gpu_admitted: bool = False) -> dict:
     usage = resource.getrusage(resource.RUSAGE_CHILDREN)
     cpu_hours = max(0.0, float(usage.ru_utime + usage.ru_stime)) / 3600.0
-    try:
-        gpu_hours = float(os.environ.get("BATCH_GPU_HOURS", "0"))
-    except ValueError:
+    raw_gpu = os.environ.get("BATCH_GPU_HOURS")
+    if raw_gpu not in (None, ""):
+        # An explicit override is the only way an environment variable may
+        # replace measurement.  An absent variable never means zero GPU use.
+        try:
+            gpu_hours = float(raw_gpu)
+            gpu_source = "env_override"
+        except ValueError:
+            gpu_hours = 0.0
+            gpu_source = "env_override_invalid"
+    elif gpu_seconds is not None:
+        if float(gpu_seconds) <= 0.0 and gpu_admitted:
+            # C2: the unit was admitted to a card but the whole-session sample
+            # saw no membership.  A zero here is not a measured zero: the
+            # monitor must freeze rather than book a GPU root as free.
+            gpu_hours = 0.0
+            gpu_source = "no_sample"
+        else:
+            gpu_hours = max(0.0, float(gpu_seconds)) / 3600.0
+            gpu_source = "nvidia_smi_session"
+    elif gpu_admitted:
+        # The unit was admitted to a card but no card sample could be read.
+        # Never present this as a measured zero: the monitor freezes on it.
         gpu_hours = 0.0
+        gpu_source = "no_sample"
+    else:
+        gpu_hours = 0.0
+        gpu_source = "not_admitted"
     try:
         money_cny = float(os.environ.get("BATCH_MONEY_CNY", "0"))
     except ValueError:
@@ -56,7 +83,161 @@ def _charge(started: float) -> dict:
         "cpu_hours": round(cpu_hours, 6),
         "money_cny": round(money_cny, 6),
         "wall_seconds": round(max(0.0, time.time() - started), 3),
+        "gpu_hours_source": gpu_source,
+        "observed_utc": iso(),
     }
+
+
+def _compute_app_pids(gpu_uuid: str) -> set[int] | None:
+    """PIDs that nvidia-smi reports as compute users of the admitted card."""
+    try:
+        result = subprocess.run(
+            ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid", "--format=csv,noheader,nounits"],
+            text=True,
+            capture_output=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    pids: set[int] = set()
+    for line in result.stdout.splitlines():
+        parts = [part.strip() for part in line.split(",")]
+        if len(parts) >= 2 and parts[0] == gpu_uuid:
+            try:
+                pids.add(int(parts[1]))
+            except ValueError:
+                continue
+    return pids
+
+
+def _session_member_pids(sid: int | None, pgid: int | None) -> set[int] | None:
+    """Every PID in the child's session or process group, grandchildren included.
+
+    The wrapper and its child share one session because the adapter starts the
+    wrapper in a new session.  ``ps`` is the portable way to enumerate the
+    descendants a trainer or llama server may have re-parented; an inherited
+    ``CUDA_VISIBLE_DEVICES`` cannot narrow this list.
+    """
+    if sid is None and pgid is None:
+        return None
+    try:
+        result = subprocess.run(
+            ["ps", "-A", "-o", "pid=,pgid=,sid="],
+            text=True,
+            capture_output=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    pids: set[int] = set()
+    for line in result.stdout.splitlines():
+        parts = line.split()
+        if len(parts) != 3:
+            continue
+        try:
+            pid, group, session = (int(part) for part in parts)
+        except ValueError:
+            continue
+        if (sid is not None and session == sid) or (pgid is not None and group == pgid):
+            pids.add(pid)
+    return pids
+
+
+def _wait_with_gpu_accounting(
+    child: subprocess.Popen,
+    gpu_uuid: str,
+    sid: int | None,
+    pgid: int | None,
+    *,
+    app_pids: Any = None,
+    member_pids: Any = None,
+    clock: Any = time.monotonic,
+    interval: float | None = None,
+) -> tuple[int, float | None]:
+    """Wait for the child and return (exit, device seconds on ``gpu_uuid`` or None).
+
+    A sample counts an interval when any PID in the child's session/process
+    group is listed on the admitted card at both ends of that interval.
+    Counting the whole session rather than the direct PID means a grandchild
+    trainer or server cannot hide the device time from the wrapper.
+    """
+    app_pids = app_pids or _compute_app_pids
+    member_pids = member_pids or _session_member_pids
+    interval = GPU_SAMPLE_INTERVAL_S if interval is None else float(interval)
+    total = 0.0
+    sampled = False
+    last = clock()
+    child_pid = getattr(child, "pid", None)
+    first = _unit_on_card(
+        gpu_uuid, sid, pgid, child_pid=child_pid, app_pids=app_pids, member_pids=member_pids
+    )
+    if first is not None:
+        sampled = True
+    active = bool(first)
+    while True:
+        try:
+            exit_code = child.wait(timeout=interval)
+            # Account the final partial interval when the child was last seen
+            # on the card.  The wrapper is the terminal charge, so a small
+            # conservative over-count (at most one sampling interval) is
+            # preferable to under-counting and tripping the monitor's
+            # terminal-below-lower-bound reconciliation.
+            if active:
+                total += max(0.0, clock() - last)
+            return exit_code, (total if sampled else None)
+        except subprocess.TimeoutExpired:
+            now = clock()
+            now_active = _unit_on_card(
+                gpu_uuid, sid, pgid, child_pid=child_pid, app_pids=app_pids, member_pids=member_pids
+            )
+            # Count an interval when the session is observed on the card at
+            # the end of it.  The independent monitor probe uses the stricter
+            # both-ends rule, so the terminal wrapper charge cannot fall below
+            # the host lower bound because of a missed first sample.
+            if now_active is not None:
+                sampled = True
+                if now_active:
+                    total += max(0.0, now - last)
+            last = now
+            active = bool(now_active)
+
+
+def _unit_on_card(
+    gpu_uuid: str,
+    sid: int | None,
+    pgid: int | None,
+    *,
+    child_pid: int | None = None,
+    app_pids: Any,
+    member_pids: Any,
+) -> bool | None:
+    """Whether the unit is on the card; ``None`` means the probe failed.
+
+    A failed probe is never a zero observation.  When only the session
+    enumeration fails, the direct child is still a valid (smaller) bound.
+    """
+    try:
+        apps = app_pids(gpu_uuid)
+    except Exception:  # noqa: BLE001 - a failed sample is not zero use
+        return None
+    if apps is None:
+        return None
+    members: set[int] | None = None
+    if sid is not None or pgid is not None:
+        try:
+            members = member_pids(sid, pgid)
+        except Exception:  # noqa: BLE001
+            members = None
+    if members is None and child_pid is not None:
+        members = {int(child_pid)}
+    if members is None:
+        return None
+    return bool(set(apps) & members)
+
 
 
 def _pins() -> dict:
@@ -68,6 +249,22 @@ def _pins() -> dict:
     except json.JSONDecodeError:
         return {"parse_error": True}
     return value if isinstance(value, dict) else {"parse_error": True}
+
+
+def _local_receipt(run_dir: Path) -> dict | None:
+    """The unit driver's scientific receipt sidecar, if it wrote one.
+
+    Compute does not invent these fields.  A root with Local metadata whose
+    driver did not write the sidecar is refused by the monitor.
+    """
+    path = run_dir / "local_receipt.json"
+    if not path.is_file() or path.is_symlink():
+        return None
+    try:
+        value = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"parse_error": f"{type(exc).__name__}: {exc}"}
+    return value if isinstance(value, dict) else {"parse_error": "not a JSON object"}
 
 
 def _read(path: Path) -> dict | None:
@@ -216,6 +413,7 @@ def main(argv: list[str] | None = None) -> int:
         "exit": None,
         "charge": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
         "pins": _pins(),
+        "local_receipt": None,
     }
     child: subprocess.Popen | None = None
     terminated = False
@@ -248,6 +446,10 @@ def main(argv: list[str] | None = None) -> int:
         child_env.pop("PYTHONPATH", None)
         if args.gpu_uuid:
             child_env["CUDA_VISIBLE_DEVICES"] = args.gpu_uuid
+        else:
+            # m2: a unit with no admitted card must not inherit a device list
+            # from the monitor's environment and spill onto another experiment.
+            child_env.pop("CUDA_VISIBLE_DEVICES", None)
         # Do not block the cancellation signals around Popen: the child would
         # inherit the blocked mask and ignore the wrapper's terminate().
         child = subprocess.Popen(
@@ -259,6 +461,14 @@ def main(argv: list[str] | None = None) -> int:
             stderr=subprocess.STDOUT,
         )
         base["child_pid"] = child.pid
+        try:
+            base["child_sid"] = os.getsid(child.pid)
+            base["child_pgid"] = os.getpgid(child.pid)
+        except OSError:
+            # The child shares the wrapper's session/process group; the
+            # adapter starts the wrapper in a new session.
+            base["child_sid"] = os.getsid(0)
+            base["child_pgid"] = os.getpgid(0)
         atomic_write_json(status_path, {**base, "utc": iso()})
     except OSError as exc:
         if console is None:
@@ -268,12 +478,21 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         if console is not None:
             console.close()
+    gpu_seconds: float | None = None
     if child is not None:
         # A signal may have arrived after the running status write but before
         # Popen returned; terminate the child that Popen just created.
         if terminated and child.poll() is None:
             child.terminate()
-        exit_code = child.wait()
+        if args.gpu_uuid and os.environ.get("BATCH_GPU_HOURS") in (None, ""):
+            exit_code, gpu_seconds = _wait_with_gpu_accounting(
+                child,
+                args.gpu_uuid,
+                base.get("child_sid"),
+                base.get("child_pgid"),
+            )
+        else:
+            exit_code = child.wait()
     elif "exit_code" not in locals():
         exit_code = 127
     ended = iso()
@@ -285,8 +504,9 @@ def main(argv: list[str] | None = None) -> int:
         "exit": exit_code,
         "detail": "terminated by signal" if terminated else None,
         "infrastructure_reason": "infrastructure_node" if terminated else None,
-        "charge": _charge(started),
+        "charge": _charge(started, gpu_seconds=gpu_seconds, gpu_admitted=bool(args.gpu_uuid)),
         "artifacts": _artifacts(run_dir),
+        "local_receipt": _local_receipt(run_dir),
     }
     atomic_write_json(status_path, record)
     return 0 if exit_code == 0 else 1

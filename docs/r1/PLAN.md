@@ -2184,6 +2184,41 @@ The author approved the remote protocol (13 Dec 2026, in the coordinator session
 |---|---|
 | R1-REMOTE-STORAGE-PROTOCOL | Adopt `docs/r1/runbooks/REMOTE_STORAGE_PROTOCOL_20261213.md` for deepthought/deepthought2 (`/work`, `/ceph`), TASL-2, TASL-7 and Ada, for our accounts only: EVIDENCE is kept permanently and pulled to `/Volumes/mac_mini_backup/paperb_evidence/remote/` with verified manifests (sealed partitions only as unextracted archives, never opened on the Mac); SCRATCH is reclaimed by Compute after a read-only inventory and the coordinator's clearance, with logged per-item removal; ACTIVE and UNKNOWN are left in place. This approval covers the deletion of cleared SCRATCH under that procedure. |
 
+### 13 December 2026 (j) — C1 checkout scope: docs-only PLAN sync (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY)
+
+| ID | Decision |
+|---|---|
+| R1-C1-CHECKOUT-PLAN-SYNC | **Scope of "a clean detached checkout at 63824c96" in R1-C1-CHAIN-REBIND (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY).** `dataset.evidence_classification` requires the working-tree `docs/r1/PLAN.md` to equal published `origin/main` byte for byte (Compute report `afb9bcd57`; nothing ran). The C1 checkout is therefore the code tree of `63824c96380b4771e7bde3bff45a56aa063539bb` plus one commit that changes only `docs/r1/PLAN.md` to the published main bytes at the time of the run; every other file stays byte-identical to `63824c96` (verified before the run). The single `analyze --mode full` with binding `dc8d4bd9…` into a fresh `attempt-01` follows; no retry; main is frozen from that sync until the C1 output is published. This clarifies the signed row's checkout clause and changes no code, pin, receipt, denominator or analysis. |
+
+### 13 December 2026 (k) — C1 phase B: attempt-1 refusal and attempt 2 (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY)
+
+| ID | Decision |
+|---|---|
+| R1-C1-PHASE-B-ATTEMPT-2 | **C1 phase-B deviation recorded (coordinator).** Attempt 1 (13:06:15Z) refused before any output, value or partition at `_t0_test_release_state` because `binding.paper_root` pointed at the dirty historical checkout `/work/dwong/s2_audit_20261122/paper` (Compute report `046ab8dc`); a procedure defect of the phase-B step, not a C1 computation. Attempt 2 ran once, inside the private read-only namespace already used for the phase-A dry runs, with the unchanged binding `dc8d4bd9…` and the clean PLAN-synced checkout mounted at `paper_root`, into a fresh `attempt-02`: rc 0 at 13:45:54Z, `c1_rates.json` sha256 `736b67fc338f32ae9838df37263085df7e08a1b3f550fbcfd09c9f0f10619dcd` (branch `c1-20261213-full` @ `2524a07f7`; Compute report `d054058b1`). The attempt-1 scene is preserved; there is no further attempt. Earlier in phase A an operator self-check script stopped once before any binding or value (trailing-newline hash); it is recorded here as well. |
+
+### 13 December 2026 (l) — Primary gate read completed; deviations (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY)
+
+| ID | Decision |
+|---|---|
+| R1-GATE-PRIMARY-READ-COMPLETE | **The single primary gate read is complete (coordinator record).** Step-5 attempt 2 at FINAL_MAIN `d6a30f30` → published `d600fb27`; captures `primary` `5ecbc539`, `dup_secondary` `a5833620`, `wdbc_sensitivity` `bd077dba`; utility `e90bcc6a`; each published only after a hash-only check (R1-GATE-RECEIPTS-AND-ARTIFACT-PUSH). First reader `docs/r1/reviews/GATE_PRIMARY_FIRST_READER_REVIEW_20261213.md` (integrity VALID; 279 report fields recomputed independently, 0 mismatches): **preregistered verdict non-pass** — A5 (Holm rank 1) fails both criteria at 97.5% (IQM of gap closed +0.031, lower bound unbounded below by the preregistered sentinel; PoI 0.509, lower bound 0.446); A3 not tested under the Holm step-down; 9 of 15 nodes eligible. Reading per the preregistration: absence of a demonstrated gain, not equivalence; simulated power 0.36 / 0.26 stated; ties disclosed; A4 descriptive. |
+| R1-GATE-DUP-DRIVER-DEVIATION | **dup_secondary driver error (coordinator).** The first dup_secondary attempt exited in Compute's capture driver (`RUN_OUTPUT: unbound variable`) at 14:31:16Z before invoking the wrapper; no gate command ran and no output existed; the single-read path was unconsumed; the capture ran once after the driver fix. Disclosed with the gate record. |
+| R1-ABLATION-INVENTORY-SCOPE | **§4A inventory scope deviation (coordinator, classification (a)).** Review `docs/r1/reviews/ABLATION_INVENTORY_SCOPE_REVIEW_20261213.md`: the 12:18 inventory decoded all rows of the two proposal feature tables (test rows included; search-time fields only) before filtering and loaded the A5 test prediction file (`662991fa…`) for key counts; no label, evaluation, C1 or gate output was opened; the design freeze `750bb50a` predates it and it preceded the C1 and gate reads. Remedy: Compute addendum, the A5 row struck, train/dev counts and hashes usable, future counting split-restricted; the reduced-X fallback `7da6b322` is adopted as pre-declared; the disclosure text in `tasks/writer/20261213-25` is adopted for the appendix. |
+
+### 13 December 2026 (m) — Paper C oracle worlds study (coordinator)
+
+Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `review-20261213-paperc-q2-claude` @ `5de039e38` ("Launch acceptance 13 Dec"); design ORACLE.md and PREDICTION v3 (`6f5709704`); the row cell is used verbatim as the launch code requires.
+
+| ID | Decision |
+|---|---|
+| R1-PAPERC-Q2-ORACLE-V3 | Approved (coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY). One Mac CPU synthetic controls, lock and score sequence for manifest 763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b. No retry, real data or downstream stage. |
+
+### 13 December 2026 (n) — D.3c smoke: launch sequence and M9 exclusion (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY)
+
+| ID | Decision |
+|---|---|
+| R1-D3C-LAUNCH-SEQUENCE | **Reading of the signed D.3c smoke note (coordinator).** The driver at `e277cf48` binds addendum `launch_spec_sha256` → launch spec `notes.smoke_runtime_sha256` → runtime `proposer_attestation_sha256`, and the attestation needs a running proposer (live `/health` echoing the same PID, GPU and lease; `observed_utc` ≥ 2026-12-13T11:06:17Z and ≤ 24 h old at launch). The note's line-77 check therefore precedes the WORKER lease: (1) before any lease Compute checks the signed note `519ff57e`, commits `e277cf48` and `100dd560`, the focused, matched-suite and final-fixture (`372092d7`) receipts, driver `d44cb10f` and a draft manifest; (2) the TASL-7 proposer start for the attestation is the note's §3 staging session, counted against the 6.2 GPU-h reporting threshold — no worker lease, sidecar or campaign; (3) attestation → runtime JSON → launch spec; (4) the coordinator publishes the addendum; (5) Compute rechecks note, addendum and manifest, takes the worker lease and runs the driver within 24 h without restarting the proposer. Review `review-20261213-d3c-combined-claude` (D.3c reviewer). No change to the signed note. |
+| R1-D3C-M9-RACE-EXCLUSION | **M9 matched suite accepted with one documented exclusion (coordinator).** `r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process` is a fork/exec race (passes 17/20 at base `8d7b1a3e`, 19/20 at tip `e277cf48`, same environment; neither the test nor `a4_run.py` changed); M9 attempt 2 (NumPy 2.4.4) is the matched-suite receipt with that ID excluded; the receipt passes the driver's `_validate_matched_suite_receipt`. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.

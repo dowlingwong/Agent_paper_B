@@ -253,6 +253,7 @@ class Ledger:
             "unverified_charges": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
             "infra_roots": [],
             "first_attempt_outcomes": {},
+            "batch_closes": {},
             "last_event": None,
         }
 
@@ -318,13 +319,20 @@ class Ledger:
             )
             if int(event.get("attempt", 0)) != int(unit.get("attempt", 0)):
                 # A new attempt must prove absence afresh; checks belong to an
-                # attempt, not to the unit's whole life.
+                # attempt, not to the unit's whole life.  The same holds for a
+                # partial host charge sample: it bounds only the attempt that
+                # was alive when it was taken.
                 unit["absence_checks"] = []
+                unit["charge_sample"] = None
+                unit["charge_sample_utc"] = None
             unit["state"] = "reserved"
             unit["attempt"] = int(event.get("attempt", unit["attempt"] + 1))
             unit["intent_utc"] = event["utc"]
             unit["command"] = event.get("command")
             unit["spec_digest"] = event.get("spec_digest")
+            # Admission clears any bounded transient-refusal streak for this
+            # root, including one recorded by an earlier monitor process.
+            state.setdefault("transient_blocks", {}).pop(event.get("root_id"), None)
             unit["reserved_charge"] = {
                 "gpu_hours": float(event.get("gpu_hours", 0.0)),
                 "cpu_hours": float(event.get("cpu_hours", 0.0)),
@@ -440,6 +448,11 @@ class Ledger:
                 unit["state"] = "failed"
                 unit["scientific"] = True
                 unit["scientific_receipt"] = event.get("receipt")
+        elif kind == "charge_sample":
+            unit = state["units"].get(event["unit"])
+            if unit is not None:
+                unit["charge_sample"] = event.get("charge")
+                unit["charge_sample_utc"] = event["utc"]
         elif kind == "charge":
             unit = state["units"][event["unit"]]
             unit["charge"] = event.get("charge")
@@ -466,7 +479,13 @@ class Ledger:
                 unit["orphan"] = {"utc": event["utc"], "remote_name": event.get("remote_name"), "detail": event.get("detail")}
             state["counters"]["orphans"] += 1
         elif kind == "freeze":
-            state["frozen"] = {"utc": event["utc"], "reason": event.get("reason"), "unit": event.get("unit"), "by": event.get("by")}
+            state["frozen"] = {
+                "utc": event["utc"],
+                "reason": event.get("reason"),
+                "unit": event.get("unit"),
+                "by": event.get("by"),
+                "detail": event.get("detail"),
+            }
         elif kind == "unfreeze":
             state["frozen"] = None
         elif kind == "duplicate_attempt":
@@ -475,7 +494,24 @@ class Ledger:
                 unit.setdefault("duplicates", []).append(event["utc"])
         elif kind == "stage_body_bind":
             state["stage_body_digest"] = event.get("stage_body_digest")
-        elif kind in {"blocked_disk", "blocked_cap", "stage_init", "writer_acquired", "writer_takeover"}:
+        elif kind == "batch_close":
+            close = event.get("close") or {}
+            state.setdefault("batch_closes", {})[str(close.get("batch"))] = close
+        elif kind in {"blocked_disk", "blocked_cap"}:
+            detail = event.get("detail") or {}
+            reservation = detail.get("reservation") or {}
+            root_id = detail.get("root_id") or reservation.get("root_id")
+            if root_id is not None:
+                blocks = state.setdefault("transient_blocks", {})
+                if detail.get("transient"):
+                    blocks[root_id] = int(blocks.get(root_id, 0)) + 1
+                else:
+                    blocks.pop(root_id, None)
+        elif kind == "transient_blocks_cleared":
+            blocks = state.setdefault("transient_blocks", {})
+            for root_id in event.get("root_ids") or []:
+                blocks.pop(root_id, None)
+        elif kind in {"stage_init", "writer_acquired", "writer_takeover"}:
             pass
         else:
             raise LedgerCorrupt(f"unknown ledger event kind {kind!r} at seq {event.get('seq')}")
@@ -598,6 +634,16 @@ class Ledger:
         """M3: retain a scientific failure without retrying or freezing."""
         self.append("scientific", unit=key, receipt=receipt)
 
+    def record_charge_sample(self, key: str, charge: dict) -> None:
+        """One independent sample taken while the child was still alive.
+
+        The attempt is stamped here so a retry can never inherit the previous
+        attempt's partial counter.
+        """
+        unit = self.state()["units"].get(key)
+        attempt = int(unit.get("attempt", 0)) if unit else 0
+        self.append("charge_sample", unit=key, charge={**dict(charge), "attempt": attempt})
+
     def record_charge(self, key: str, charge: dict, ok: bool | None, detail: str | None = None) -> None:
         self.append("charge", unit=key, charge=charge, ok=ok, detail=detail)
 
@@ -616,8 +662,28 @@ class Ledger:
     def record_blocked(self, kind: str, unit: str, detail: dict | None = None) -> None:
         self.append(kind, unit=unit, detail=detail or {})
 
+    def clear_transient_blocks(self, root_ids: list[str]) -> None:
+        """End a bounded transient-refusal streak for roots no longer refused."""
+        roots = sorted({str(root_id) for root_id in root_ids if root_id})
+        if roots:
+            self.append("transient_blocks_cleared", root_ids=roots)
+
+    def record_batch_close(self, close: dict) -> None:
+        """Seal one hash-linked batch receipt; a replay changes nothing."""
+        number = int(close.get("batch", 0))
+        if number < 1:
+            raise LedgerError("batch number must be positive")
+        if number > 1 and str(number - 1) not in (self.state().get("batch_closes") or {}):
+            raise LedgerError(f"batch {number} cannot close before batch {number - 1}")
+        existing = (self.state().get("batch_closes") or {}).get(str(number))
+        if existing is not None:
+            if existing.get("close_sha256") != close.get("close_sha256"):
+                raise LedgerError(f"conflicting batch close for batch {number}")
+            return
+        self.append("batch_close", close=close)
+
     # --------------------------------------------------------------- controls
-    def freeze(self, reason: str, unit: str | None = None, by: str = "monitor") -> None:
+    def freeze(self, reason: str, unit: str | None = None, by: str = "monitor", detail: dict | None = None) -> None:
         atom = {
             "schema": "r1.batch.freeze/v1",
             "utc": iso(self._now()),
@@ -625,8 +691,10 @@ class Ledger:
             "unit": unit,
             "by": by,
         }
+        if detail is not None:
+            atom["detail"] = detail
         atomic_write_json(self.freeze_path, atom)
-        self.append("freeze", reason=reason, unit=unit, by=by)
+        self.append("freeze", reason=reason, unit=unit, by=by, detail=detail)
 
     def clear_freeze(self, by: str, reason: str) -> None:
         cur = read_json(self.freeze_path, None)
@@ -689,5 +757,6 @@ class Ledger:
             "unverified_charges": dict(state.get("unverified_charges", {})),
             "infra_roots": list(state.get("infra_roots", [])),
             "first_attempt_outcomes": dict(state.get("first_attempt_outcomes", {})),
+            "batch_closes": dict(state.get("batch_closes", {})),
             "seq": state.get("seq"),
         }
