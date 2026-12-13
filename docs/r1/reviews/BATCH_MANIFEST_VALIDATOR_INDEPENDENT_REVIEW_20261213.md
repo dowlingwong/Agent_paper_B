@@ -2,7 +2,7 @@
 
 **Task:** `local/20261213-02`
 
-**Candidate reviewed:** `3012a79629249279c0faf943b17c461e66ab2494`
+**Candidate reviewed:** `e927870f856e3e6cc455b6b511109d3ccc32a671`
 
 **Candidate branch:** `local-20261213-02-batch-manifest-validator`
 
@@ -14,10 +14,10 @@
 
 ## 1. References and re-review scope
 
-This re-review covers the candidate's compact/camelCase exclusion fix at
-`3012a79629249279c0faf943b17c461e66ab2494`. The prior review at
-`684e09ff8b092906d6d360ab4ea6b13f560ff0d2` returned `CHANGES REQUIRED` for B1-R after confirming that
-B2–B6 were closed.
+This re-review covers the candidate's compact fail-closed exclusion fix at
+`e927870f856e3e6cc455b6b511109d3ccc32a671`. The prior review at
+`3012a79629249279c0faf943b17c461e66ab2494` returned `CHANGES REQUIRED` for B1-R2 after confirming that
+B1-R and B2–B6 were closed.
 
 I re-read the task card, planning runbook, candidate implementation/tests/reports, Compute's delivered
 interchange schema and Compute delivery report. Reference revisions are unchanged:
@@ -40,7 +40,7 @@ production enablement was used. I did not start a full suite.
 ### Focused suite
 
 Interpreter: Python 3.11.5; pytest 7.4.0. Fresh temporary directory:
-`/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/batch-validator-focused-3012a796-05bMag`.
+`/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/batch-validator-focused-e927870f-RrQDlG`.
 
 ```bash
 env TMPDIR=<fresh> \
@@ -52,27 +52,30 @@ env TMPDIR=<fresh> \
   -m pytest -q -p no:cacheprovider -rfE r1/tests/test_batch_execution.py
 ```
 
-Result: **127 passed in 1.44s**.
+Result: **140 passed in 1.04s**.
 
 ### Independent synthetic probes
 
 I re-ran the full prior probe matrix against the candidate's public APIs and synthetic fixture builders,
 using fresh ledgers/temporary directories and no monkeypatching. Final-tip results:
 
-| Probe | Observed result at `3012a7962` |
+| Probe | Observed result at `e927870f8` |
 |---|---|
-| Prior B1 suffix/punctuation variants | All refused |
-| Prior B1-R camelCase examples (`gateRead`, `preregisteredGate`, `releaseCandidate`, etc.) | All refused |
-| Prior B1-R lowercase `c1chainrebind` / `d3cengineeringsmoke` | Both refused |
+| Original B1 suffix/punctuation variants | All refused |
+| B1-R camelCase examples (`gateRead`, `preregisteredGate`, `releaseCandidate`, etc.) | All refused |
+| B1-R lowercase `c1chainrebind` / `d3cengineeringsmoke` | Both refused |
+| B1-R2 lowercase `gateread`, `preregisteredgate`, `blindscore`, `releasecandidate`, `scoringpipeline`, `analysishelpers`, `publicationready`, `sealedinput`, `unblindresults` | All refused |
+| B1-R2 `stage_id=gateread`, `releasecandidate`, `GATERead`; `root_id=blindscore` | All refused |
+| Additional compact concepts `mygateStage`, `presealedData`, `unblinding`, `freezer`, `blinding` | All refused |
+| Compact-start C1 probe `c10` | Refused |
 | `reserve(root-1)` before `root-0` | Refused; strict roster order retained |
 | Retry allowlist `operator_error` / `refused_invocation` | Both refused |
 | CNY + USD roots | Refused; one stage currency required |
 | `batch.boundaries=[]` across tasks | Refused; task boundary mandatory |
 | `distinct_root_streak=3` | Refused; streak must be 2 |
 | `batch.size=1`, `concurrency=2` | Refused; concurrency cannot exceed batch size |
+| `retry.max_attempts=true` | Refused |
 | Close hashes for roster `z-root, a-root, m-root` | Remain in roster order |
-| `retry.max_attempts=true` | Now refused; prior non-blocking type observation closed |
-| All-lowercase compact protected aliases/concepts | **Still accepted; see B1-R2 below** |
 
 ### Full-suite status
 
@@ -80,64 +83,46 @@ The coordinator-reported matched base result remains **94 failed, 5597 passed, 1
 No matched tip full-suite result was available to this reviewer. I did not independently run either full
 suite and make no full-suite acceptance claim here.
 
-## 3. Closed findings
+## 3. Findings closure
+
+### B1, B1-R and B1-R2 — One-shot exclusion bypasses: closed
+
+`r1/c3/batch.py:43-47` adds compact protected concepts for gate, release, scoring, analysis, publication,
+sealed, unblind, blind and freeze. `_refuse_protected` at lines 122-132 now rejects those concepts anywhere
+in the compact form and rejects compact identifiers starting with `c1`, in addition to the existing
+camelCase/token/stem checks.
+
+Every previously accepted bypass probe is now refused, including the all-lowercase compact forms and
+`GATERead`. Additional compact concept probes also refuse. The conservative matching intentionally
+refuses ambiguous identifiers such as `aggregate`; this is fail-closed behavior, not a remaining bypass.
 
 ### B2–B6 remain closed
 
 The strict roster-order, infrastructure-only retry allowlist, fixed two-root streak, single-stage
 currency, mandatory task boundary, concurrency/size constraint, roster-ordered close hashes and Compute
-projection constraints all remain enforced. The prior probes continue to refuse as intended, and the
+projection constraints all remain enforced. The prior probes continue to refuse as intended. The
 handshake still clearly discloses the canonical-ledger integration dependency and no-production boundary.
 
-### Prior B1-R listed probes: closed
+## 4. Blocking findings
 
-`r1/c3/batch.py:117-125` now inserts a separator at lowercase/digit-to-uppercase boundaries before
-normalization, and `PROTECTED_COMPACT_STEMS` at lines 39-42 includes `c1chainrebind` and
-`d3cengineeringsmoke`. Every compact/camelCase probe listed in the prior review is now refused, including
-`gateRead`, `preregisteredGate`, `releaseCandidate`, `scoringPipeline`, `analysisHelpers`,
-`publicationReady`, `sealedInput`, `unblindResults`, `c1chainrebind` and `d3cengineeringsmoke`.
+**None found at this candidate.**
 
-## 4. Remaining blocking finding
+## 5. Non-blocking observations and remaining external gates
 
-### B1-R2 — All-lowercase compact protected names still bypass exclusion scanning
-
-**Evidence:** CamelCase splitting at `r1/c3/batch.py:118` cannot separate an all-lowercase compact name.
-The compact stem set at lines 39-42 still omits compact gate aliases, `blindscore`, and compact forms of
-protected release/scoring/analysis/publication/sealed/unblind concepts.
-
-At the exact candidate, `parse_manifest` accepted all of these synthetic manifests:
-
-- `scope.stage_type`: `gateread`, `preregisteredgate`, `blindscore`, `releasecandidate`,
-  `scoringpipeline`, `analysishelpers`, `publicationready`, `sealedinput`, `unblindresults`.
-- `stage_id`: `gateread`, `releasecandidate`, `GATERead`.
-- `root_id`: `blindscore`.
-
-`gateread`, `preregisteredgate` and `blindscore` are compact forms of protected aliases. The remaining
-examples embed protected release/scoring/analysis/publication/sealed/unblind concepts without separators
-or camelCase boundaries, so neither the token check nor the current compact stem check sees them.
-`GATERead` also bypasses the lowercase-to-uppercase split because the boundary is uppercase-to-uppercase.
-
-**Impact:** B1 remains only partially closed. The card requires refusal of any one-shot path, and the
-runbook excludes gate, release, C1 formal read/chain rebind, scoring, analysis, publication, sealed or
-unblinded work. All-lowercase compact identifiers remain a direct policy bypass.
-
-**Required direction:** Cover the remaining compact protected aliases and compact protected concepts in
-the compact check (including `gateread`, `preregisteredgate`, `blindscore`, and compact forms of the
-protected token set), or apply an equivalent canonicalization that does not depend on camelCase input.
-Add regressions for the accepted probes above.
-
-## 5. Non-blocking observations
-
+- The matched tip full-suite result remains required for the card's full-suite acceptance condition;
+  this review did not run or independently verify it.
+- The canonical durable-ledger integration remains a separate coordinator card and a precondition for
+  production enablement, as `SCHEMA_HANDSHAKE.md` explicitly states.
 - The “different checkout” re-entry test changes the working directory but keeps the same `PYTHONPATH`
   code tree; the concurrency test uses threads rather than separate processes. The implemented `flock`
   is process-safe, but the evidence wording should be narrowed or the tests strengthened.
-- The matched tip full-suite result remains required for the card's full-suite acceptance condition.
-- The prior force-with-lease process incident is being disclosed separately by the coordinator; this
-  round used no rebase or force-push.
+- Compact exclusion matching is intentionally conservative and may refuse ambiguous non-protected-looking
+  identifiers such as `aggregate` or `c10`; the code documents this fail-closed tradeoff.
 
 ## 6. Verdict
 
-The prior B1-R probes and B2–B6 are closed, and the focused suite passes. B1-R2 remains a blocking
-one-shot exclusion bypass for all-lowercase compact protected names.
+All reported blockers are closed at this candidate, the focused suite passes, and the independent probe
+matrix finds no remaining fail-open path. Acceptance remains subject to the separately captured matched
+full-suite check and the documented coordinator integration/production gates.
 
-FINAL VERDICT: CHANGES REQUIRED
+FINAL VERDICT: ACCEPTED
