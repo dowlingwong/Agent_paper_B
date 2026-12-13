@@ -59,6 +59,17 @@ written 01:17). All three worker panes dead (pane_dead=1; old Local was `dsh gpt
 COORDINATOR handover 455e7b6f pushed and verified. Cron 0ed2432c created. Cards 13 Dec issued (above). Workers being restarted with
 `python3 tools/start_workers.py --role compute --role local --role writer --writer-model gpt-6.3-astra`.
 
+**01:47–01:51 (verified start):** Compute pane %10 alive: dsh headless, patch model `deepseek-flash`; recovery round running
+compute/20261213-01 (read-only SSH checks of receipts on TASL-2). Local pane %8 alive: dsh headless via step5 adapter, patch model
+`step-5` (author endpoint); orienting on local/20261213-01. Writer: first launch FAILED — Homebrew Codex 0.172.0 returned "The
+'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account" (rc 1, nothing done). Probe: Codex 0.177.3 (ChatGPT app
+bundle) and 0.177.4 both answer with gpt-6.3-astra, reasoning high. Writer relaunched at 01:50 with the app-bundled CLI
+(/Applications/ChatGPT.app/.../CodexCLI.app/Contents/MacOS/codex); session started, model gpt-6.3-astra, effort high; working.
+Launcher (local, untracked) now prefers that CLI for codex roles (backup `~/.paperb-coordinator/_tool_backups/start_workers.py.bak-20261213-codexpath`).
+No substitution of models. Planning branch d24a0159: fast-forward of main, PLAN diff additions only (29 lines) — publish after the hold.
+Combined D.3c tier-E review launched (coordinator subagent; output branch review-20261213-d3c-combined-claude).
+Next tick: cron 0ed2432c at 02:08.
+
 ---
 
 # History (before 13 Dec; kept verbatim)
