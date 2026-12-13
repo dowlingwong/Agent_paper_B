@@ -108,6 +108,10 @@ primary, B3 pacing relabel + D.3 counts → writer/20261213-11. Notable post-hoc
 **08:37 inspection:** holder OK; panes alive. Local on -11 (C1 handoff revision; reviewing) before -10 → priority file says -10 next.
 Writer waiting for its next queue check (-11 ablation v1.1 carded). Compute working (integration -12). Migration 105 items; free 271 GiB.
 
+**09:07 inspection:** holder OK; panes alive. Writer -11 ablation v1.1 (b1495ea7) → same reviewer re-check. Compute -12 integration half
+delivered (deaca4c9; delta-2 worker review ACCEPTED WITH MINORS; tip suite running) → coordinator review after its suite + Local's half.
+Local: no new report (on -11/-10). Migration phase 1 now in .local-round: 154 items; free 278 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
