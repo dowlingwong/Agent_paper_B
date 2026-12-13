@@ -1,0 +1,29 @@
+{
+ "checkout": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-20261213-16-1797163946",
+ "closes": {},
+ "first_attempt_outcomes": {
+  "root-0": "ok",
+  "root-1": "infra"
+ },
+ "frozen": "admission refused for c2254fa5ddf6fae6ff64aea1bbfc4636: CPU-hour cap: 8e-06+0.0 > 0.0",
+ "run_dirs": [
+  "b9d849989-c2254fa5ddf6-a01",
+  "b9d849989-f2531c7fc7c9-a01"
+ ],
+ "submitted_events": 2,
+ "takeover": true,
+ "ticks": 1,
+ "units": {
+  "root-0": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "verified"
+  },
+  "root-1": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "retry_pending"
+  }
+ },
+ "unknown_events": 0
+}

@@ -1,0 +1,75 @@
+{
+ "checkout": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-20261213-16-1797163946",
+ "closes": {
+  "1": {
+   "prev": "",
+   "roots": [
+    "root-0",
+    "root-1"
+   ],
+   "sha": "c0246f89af2c"
+  },
+  "2": {
+   "prev": "c0246f89af2c",
+   "roots": [
+    "root-2",
+    "root-3"
+   ],
+   "sha": "5a023dd05b8b"
+  },
+  "3": {
+   "prev": "5a023dd05b8b",
+   "roots": [
+    "root-4"
+   ],
+   "sha": "7973ae931b17"
+  }
+ },
+ "first_attempt_outcomes": {
+  "root-0": "ok",
+  "root-1": "infra",
+  "root-2": "ok",
+  "root-3": "ok",
+  "root-4": "ok"
+ },
+ "frozen": null,
+ "run_dirs": [
+  "b9d849989-152f561e5dca-a01",
+  "b9d849989-6b2fc2851c4d-a01",
+  "b9d849989-c2254fa5ddf6-a01",
+  "b9d849989-c2254fa5ddf6-a02",
+  "b9d849989-da1a7b143c7e-a01",
+  "b9d849989-f2531c7fc7c9-a01"
+ ],
+ "submitted_events": 5,
+ "takeover": true,
+ "ticks": 11,
+ "units": {
+  "root-0": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "verified"
+  },
+  "root-1": {
+   "attempt": 2,
+   "scientific": null,
+   "state": "verified"
+  },
+  "root-2": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "verified"
+  },
+  "root-3": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "verified"
+  },
+  "root-4": {
+   "attempt": 1,
+   "scientific": null,
+   "state": "verified"
+  }
+ },
+ "unknown_events": 1
+}

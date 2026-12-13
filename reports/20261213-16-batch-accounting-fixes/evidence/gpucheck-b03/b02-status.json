@@ -1,0 +1,34 @@
+{
+  "artifacts": {
+    "console.log": "77d02f9e16eaa7c2a8fb9dd614a20cd8fe7a058c2de489b1408e5516b2b577bb"
+  },
+  "charge": {
+    "cpu_hours": 0.009046,
+    "gpu_hours": 0.009475,
+    "gpu_hours_source": "nvidia_smi_session",
+    "money_cny": 0.0,
+    "observed_utc": "2026-12-13T12:40:13.712012+00:00",
+    "wall_seconds": 34.161
+  },
+  "child_pgid": 3226844,
+  "child_pid": 3226851,
+  "child_sid": 3226844,
+  "command": [
+    "/bin/bash",
+    "/home/dowling/r1_tracks/batch_gpucheck_20261213b/runner.sh"
+  ],
+  "detail": null,
+  "ended_utc": "2026-12-13T12:40:13.711956+00:00",
+  "exit": 0,
+  "infrastructure_reason": null,
+  "local_receipt": null,
+  "pid": 3226850,
+  "pins": {},
+  "remote_name": "batch-gpucheck-20261213b-b02",
+  "schema": "r1.batch.status/v1",
+  "started_utc": "2026-12-13T12:39:39.551234+00:00",
+  "state": "done",
+  "token": "gpucheck-token",
+  "unit_key": "gpucheck-b02",
+  "utc": "2026-12-13T12:40:13.711956+00:00"
+}

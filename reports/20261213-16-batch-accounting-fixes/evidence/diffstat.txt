@@ -1,0 +1,11 @@
+ r1/batch/adapter.py                   |   4 +
+ r1/batch/charge.py                    | 139 +++++++++++----
+ r1/batch/interop.py                   |  11 +-
+ r1/batch/ledger.py                    |  39 ++++-
+ r1/batch/monitor.py                   | 140 ++++++++++++---
+ r1/batch/receipts.py                  |   3 +
+ r1/batch/wrapper.py                   | 202 +++++++++++++++++++++-
+ r1/tests/test_batch_gpu_accounting.py | 313 ++++++++++++++++++++++++++++++++++
+ r1/tests/test_batch_integration.py    |  49 ++++++
+ r1/tests/test_batch_monitor.py        | 215 ++++++++++++++++++++++-
+ 10 files changed, 1035 insertions(+), 80 deletions(-)
