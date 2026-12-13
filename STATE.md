@@ -148,6 +148,10 @@ Local to GPT-6.3 Astra medium → PLAN §10 13 Dec (b) R1-GATE-STEP5-ATTEMPT-1-R
 (backup start_workers.py.bak-20261213-local-astra). Codex ChatGPT sign-in used; the API key file named by the author was NOT read (canon rule 3).
 Local restarted; first card local/20261213-13 (gate T1 δ_n fix), then -12 remainder, -14.
 
+**11:38 inspection:** holder OK; all panes alive (Local on Astra medium, working). Local -14 C1 rebind package delivered (98ebf786; worker
+review accepted) → tier-E review routed (review-20261213-c1-rebind-claude); Local now running tests for its next card (-13/-12). Compute 280
+no runnable card (gate scene intact). Migration verifying a large .local-round item; 185 items; free 288 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
