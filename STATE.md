@@ -547,6 +547,10 @@ now dead too (18:48, API spend limit) — no restart loop; blocker awaits the au
 **19:37 inspection:** D.3c launch-06 RUNNING since ~18:12Z (G6-3; addendum G 6c46ac53 on main deafcc64; Gate A on published bytes PASS inside the
 driver scope; proposer pid 3522285). Local and Writer panes dead on the API spend limit — awaiting the author (no restart loop).
 
+**~19:45 (author "先切回 Codex CLI + ChatGPT 登录"):** Local and Writer back on the ChatGPT app's Codex CLI with ChatGPT sign-in (gpt-6.3-astra; Local medium,
+Writer high) — OPENAI_DSH_ROLES = () in tools/start_workers.py (DSH/API path kept for re-enable). Restarted (panes were dead); both in their first round.
+Writer resumes writer/20261214-02 Q1 v1.1.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`

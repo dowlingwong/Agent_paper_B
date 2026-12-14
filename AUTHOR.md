@@ -474,7 +474,7 @@ development-tuned static threshold S (always-keep included in its grid), same co
 proceed only through a cheap headroom gate (~8–10 GPU-h, pre-declared futility rule) after a zero-compute desk check, despite the Q2 STOP.
 Proposed reply (NOT yet given by the author): "同意：Q1 主对比改为 L 对开发集调优的静态阈值 S（网格含 always-keep），B 作次要对比；Q2 停止不阻止 Q1，但须先过零算力核查和约 10 GPU 卡时的 headroom 关卡。"
 
-## BLOCKER (14 Dec 18:24) — OpenAI API key reached its configured spend limit; Writer stopped, Local will stop at its next round
+## RESOLVED 14 Dec ~19:45 (author: "先切回 Codex CLI + ChatGPT 登录"; Local/Writer back on Codex+ChatGPT) — was: OpenAI API key reached its configured spend limit; Writer stopped, Local will stop at its next round
 DSH error: "Your API key has reached its configured spend limit" (writer pane dead after 6 consecutive failures). Usage since the 12:00 switch (token
 ledger): local 1.10M input / 19.0M cached / 65k output (350 steps); writer 1.72M / 31.7M / 136k (446 steps). Options: (A) raise the key's spend limit
 on platform.openai.com, then I restart both; (B) temporarily switch Local and Writer back to Codex CLI + ChatGPT login (worked until today; no API
