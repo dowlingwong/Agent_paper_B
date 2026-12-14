@@ -516,6 +516,9 @@ ID reserved R1-D3C-ROUTE1-SUPERSESSION (publish on suite PASS). launch-06 prep (
 incl. full 8-campaign 4-arm stub rehearsal, tampered-data/extra-symlink refusals; addendum G draft 5a388239; obsolete suite jobs stopped (logs kept).
 → Gate B sent. Remaining: harness suites PASS → R1-D3C-ROUTE1-SUPERSESSION + merge; fresh proposer; re-bind; final Gate A; publish G; go.
 
+**~16:20:** Gate B ACCEPT launch-06 draft (b662c3d4) with G6-1 (harness suite result in the supersession row, publish only after PASS), G6-2
+(re-bind only proposer-derived fields; Gate A + diff-only Gate B), G6-3 (tmux -L d3c-l06; attestation < 24 h). Sequence dispatched.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
