@@ -433,6 +433,10 @@ revision B (launcher 42086633, one line) Gate A PASS → tier-E sent (incl. grep
 **~06:25:** D.3c revision B ACCEPT (b5209768) + L4-1 (addendum text), L4-2 (run-launch-04b.sh), L4-3 (fresh attestation, scope/pid alive, clean
 checkouts) → final change set dispatched; then diff-only check, publish E2 + sidecar-pin row, launch-04 go.
 
+**06:37 inspection:** D.3c launch-04b STOP pre-launch (prior STOP pins must equal spec pins; sidecar re-pin can never pass) → one consolidated fix:
+launcher reads paper commit from the bound spec; addendum-bound pin_supersessions map; Gate A includes the driver's full dry pre-lease walk.
+Pilot exact-draw STOP (33/26,880 proposer collisions) → authorize the runner's fixed first-disjoint nonce rule, same master, reviewed, frozen.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`

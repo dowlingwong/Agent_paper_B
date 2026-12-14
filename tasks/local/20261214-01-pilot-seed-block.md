@@ -31,3 +31,12 @@ registries. Ruling: both become LAUNCH-TIME checks — the pilot enumerates its 
 collision with Local's exact map (no redraw). Local may now do the private exact-draw check of the 56-root map with the real start hashes and master
 (no registration, no launch); Compute then cross-checks. The Ada half of compute -13 (deployment, isolation, charge, cost ≤ the pilot cap, device replay)
 proceeds in parallel.
+
+## 14 Dec ~06:45 — exact-draw STOP disposition (coordinator): authorize the fixed deterministic first-disjoint nonce rule, pre-assignment
+Report 7e4eb6b6 (33 of 26,880 proposer draws hit existing reservations; review aa486cc7 ACCEPT for STOP). These are seed values, not outcomes: a
+pre-specified deterministic rule does not create selection. Ruling: use the runner's fixed deterministic first-disjoint nonce rule at 4bc8c502d with
+the SAME private master, applied before any assignment is frozen; record the master hash, the nonce rule, every nonce used (per root/position) and the
+resulting map hash; no other search, no new master. Conditions: (1) independent review of the rule application + the full collision check (all
+26,880 proposer positions, audits, verification, instances) before freezing; (2) Compute -13 independently re-checks the frozen map read-only;
+(3) any collision at launch time (actual D26 streams, later Paper C) remains a STOP — no further nonce step. Writer: the declaration states the rule.
+Private values stay private (map hash only in published records).
