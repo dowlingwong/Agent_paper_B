@@ -1,0 +1,17 @@
+snapshot_utc=2026-12-14T17:37:01Z
+=== TASL-7 ===
+d3c-proposer-attest-20261214d: 1 windows (created Mon Dec 14 09:30:45 2026)
+%0 3522103 bash
+    PID     ELAPSED STAT CMD
+3522285       05:42 Ssl  /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui --host 0.0.0.0 --port 8095
+3522345       05:39 Ss   python3 /home/dowling/r1_tracks/d3c_proposer_20261214d/runtime/d3c_health_adapter.py --bind 100.106.74.51 --port 8096 --pid 3522285 --lease /home/dowling/r1_locks/gpu0.lock
+3522285, 21516 MiB
+21570 MiB
+D3C_PROPOSER_READY 2026-12-14T17:32:03Z
+=== TASL-2 ===
+main %0 2663295 bash
+active
+active
+394 MiB
+LAUNCH06_ROOT_ABSENT
+REHEARSAL_SEAL_OK

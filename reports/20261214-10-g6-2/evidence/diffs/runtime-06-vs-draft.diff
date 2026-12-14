@@ -1,0 +1,32 @@
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-g6-2/runtime-06.json	2026-12-14 18:28:40
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-g6-2/final/runtime-06.json	2026-12-14 18:35:32
+@@ -84,23 +84,23 @@
+  "proposer_adapter": {
+   "argv": [
+    "python3",
+-   "/home/dowling/r1_tracks/d3c_proposer_20261214c/runtime/d3c_health_adapter.py",
++   "/home/dowling/r1_tracks/d3c_proposer_20261214d/runtime/d3c_health_adapter.py",
+    "--bind",
+    "100.106.74.51",
+    "--port",
+    "8096",
+    "--pid",
+-   "3443900",
++   "3522285",
+    "--lease",
+    "/home/dowling/r1_locks/gpu0.lock"
+   ],
+-  "path": "/home/dowling/r1_tracks/d3c_proposer_20261214c/runtime/d3c_health_adapter.py",
++  "path": "/home/dowling/r1_tracks/d3c_proposer_20261214d/runtime/d3c_health_adapter.py",
+   "sha256": "02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d",
+   "upstream": "127.0.0.1:8095"
+  },
+- "proposer_attestation_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_attestation.launch06.draft.json",
+- "proposer_attestation_sha256": "f2a4558f459b38983c25d2ed573a0bb03f519f523a3f86011d64a2cd1e0c3cab",
+- "proposer_identity_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_identity.launch06.draft.json",
++ "proposer_attestation_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_attestation.launch06.json",
++ "proposer_attestation_sha256": "34ba30ab68ea2f8aeb270c2f30760eb4f5a892a7b2a6a9980d316943af05097d",
++ "proposer_identity_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_identity.launch06.json",
+  "proposer_identity_sha256": "3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d",
+  "proposer_server": {
+   "argv": [

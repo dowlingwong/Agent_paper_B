@@ -1,0 +1,13 @@
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-g6-2/run-launch-06.sh	2026-12-14 18:28:40
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-g6-2/final/run-launch-06.sh	2026-12-14 18:35:41
+@@ -15,8 +15,8 @@
+ NOTE_SHA=519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440
+ LAUNCH=$C/launch-06.json
+ RUNTIME=$C/runtime-06.json
+-LAUNCH_SHA=c061c881db0ae7064d15e81f75d7a7592bc12ac1a56820f4b10a7be2ed1893e2
+-RUNTIME_SHA=7444eebb27db544c8bfcab645f9ccd67d6dee7542829e0a18dafc01d1412902e
++LAUNCH_SHA=048e5323b26ce0be5a793c2026e82558713dc2c437a3f16b6056e33e815c3366
++RUNTIME_SHA=70e1f5831c38bc232b59b079734a259d0bc7581ddf077d2ec0a83478d9ebf4b3
+ : "${ADD_SHA:?set ADD_SHA to the published addendum G sha256}"
+ mkdir -p "$ATT"
+ exec > >(tee -a "$LOG") 2>&1
