@@ -588,6 +588,9 @@ Local idle; Writer verifying layouts. Daily summary at ~00:40.
 **15 Dec 00:07 inspection:** D.3c launch-07 STOP (transient foreign process 890 MiB during A0 s79001 s012; 13 runs ok; 0/8 closed; proposer idled 27 min;
 ≈9.52 GPU-h cumulative) → align mid-run rule with the note/R1-CARD-SHARE (record + card_to_itself=false, continue) + proposer auto-release; author informed.
 
+**00:37 inspection:** Compute implementing the co-tenancy record rule + proposer auto-release (testing the release with a dummy driver on TASL-2); Local idle;
+Writer idle. Daily summary (14 Dec) sent to the author.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
