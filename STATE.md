@@ -471,6 +471,12 @@ GPU_H_6_2_CROSSED); author informed it is imminent; formal "reached" report on C
 records only). 6.2 GPU-h reached 10:17:08Z (6.3733 at release) → reported to the author. Attempt 6 authorized after fix (a) in-tree data copy + a
 mandatory per-arm value-free rehearsal in Gate A; proposer released on any STOP. Projected cumulative ≈12.5 GPU-h after a full attempt 6.
 
+**~12:05 (author):** Local and Writer switched to **DSH + OpenAI API key** (author "换成DSH+API key"; Codex CLI + API key refused:
+codex_byok_restricted_by_api_credit_promo). Model/effort unchanged: Local gpt-6.3-astra medium, Writer gpt-6.3-astra high, via DSH provider openai-api
+(openai-responses, api.openai.com). New tools/openai_dsh_worker.py (key read into the child env only; token ledger
+agent_paper_B-workers/.openai-dsh-tokens, no cap; 180-min round limit); start_workers.py backup in ~/.paperb-coordinator/_tool_backups. Restarted
+at an idle boundary; both running. Key file set to mode 600. Temporary Codex API home removed.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
