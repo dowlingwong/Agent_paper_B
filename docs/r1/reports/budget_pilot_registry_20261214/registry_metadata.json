@@ -1,0 +1,959 @@
+{
+  "schema": "paper_b_budget_pilot_registry_metadata/v1",
+  "generated_utc": "2026-12-14T03:42:24+00:00",
+  "base_commit": "bb5dcae4f77737910220f6eeb1889c1a1280a5f9",
+  "purpose": "Compute -13 part 1: registry metadata handoff for the unsigned budget-pilot declaration",
+  "labels_or_values_read": false,
+  "sources": [
+    {
+      "path": "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+      "role": "signed D.3 revision 7; sections 4.1-4.2",
+      "sha256": "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af"
+    },
+    {
+      "path": "r1/c3/d3_analysis.py",
+      "role": "RESERVED_SEED_NAMESPACES and check_namespaces",
+      "sha256": "e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb"
+    },
+    {
+      "path": "r1/c3/p3_split.py",
+      "role": "T0 instance-seed formula and split universe",
+      "sha256": "fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207"
+    },
+    {
+      "path": "r1/c3/d3c_namespaces.py",
+      "role": "D.3c instance/audit/verify namespace law",
+      "sha256": "72dbf25d3fbcd7e6225c6149a8209dec70b176977dd2b8a141e0fc5dae6dc165"
+    },
+    {
+      "path": "docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md",
+      "role": "D.3c predeclaration; section 5",
+      "sha256": "2e2a5471633a03ffcd81feed94213a572c6f89daafef9bfc5b6320e989d25125"
+    },
+    {
+      "path": "docs/r1/authorizations/hpo_ref_20261210.md",
+      "role": "HPO-REF reuses D.3 instance and audit blocks",
+      "sha256": "b2c4fa1fa5116ff498c2dbcc48f66ff1aa5767ab8f3ac6ea04b1a62ecc9de96e"
+    },
+    {
+      "path": "paperC/seeds/registry_v1.json",
+      "role": "Paper C registry v1",
+      "sha256": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733"
+    },
+    {
+      "path": "paperC/seeds/registry_e2_extension_v1.json",
+      "role": "Paper C E2 extension",
+      "sha256": "de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f"
+    },
+    {
+      "path": "paperC/seeds/digits_e2_fork_manifest_20261205.json",
+      "role": "Paper C digits E2 fork manifest",
+      "sha256": "055a64c8f5498fb1298d0ef11809aa9fc947cf3a876754a43648623b455e2d5d"
+    }
+  ],
+  "reserved_blocks": [
+    {
+      "name": "d3_instance",
+      "lo": 6201,
+      "hi": 6218,
+      "semantics": "closed",
+      "source": "R7 \u00a74.1: 6201-6218 on every T0 node; instance id <node>__s<seed>"
+    },
+    {
+      "name": "d3_smoke_instance",
+      "lo": 6301,
+      "hi": 6302,
+      "semantics": "closed",
+      "source": "R7 \u00a74.1: engineering smoke on openml_climate"
+    },
+    {
+      "name": "d3_smoke_replicate_6301",
+      "lo": 6311,
+      "hi": 6319,
+      "semantics": "closed",
+      "source": "R7 \u00a74.1: smoke replicate block for 6301"
+    },
+    {
+      "name": "d3_smoke_replicate_6302",
+      "lo": 6321,
+      "hi": 6329,
+      "semantics": "closed",
+      "source": "R7 \u00a74.1: smoke replicate block for 6302"
+    },
+    {
+      "name": "d3_replicate",
+      "lo": 6501,
+      "hi": 6679,
+      "semantics": "closed",
+      "source": "R7 \u00a74.1: replicate j=1..9 of instance i = 6500+10i+j"
+    },
+    {
+      "name": "d3_audit",
+      "lo": 6701,
+      "hi": 6880,
+      "semantics": "closed",
+      "source": "R7 \u00a74.1: audit k=1..10 of instance i = 6700+10i+k"
+    },
+    {
+      "name": "d3_verify",
+      "lo": 20010,
+      "hi": 20801,
+      "semantics": "closed",
+      "source": "R7 \u00a74.1: 20000+10*budget_index+pair_index, budget 1..80, pair 0/1"
+    },
+    {
+      "name": "d3c_instance",
+      "lo": 71001,
+      "hi": 71036,
+      "semantics": "closed",
+      "source": "D.3c predeclaration \u00a75: 3 nodes x 12 instance seeds"
+    },
+    {
+      "name": "d3c_audit",
+      "lo": 72001,
+      "hi": 72360,
+      "semantics": "closed",
+      "source": "D.3c predeclaration \u00a75: 36 x 10 audit seeds"
+    },
+    {
+      "name": "d3c_verify",
+      "lo": 73001,
+      "hi": 78760,
+      "semantics": "closed",
+      "source": "D.3c predeclaration \u00a75: 36 x 160 verify seeds"
+    },
+    {
+      "name": "d3c_smoke_instance",
+      "lo": 79001,
+      "hi": 79002,
+      "semantics": "closed",
+      "source": "D.3c smoke spec: mlgym_fmnist"
+    },
+    {
+      "name": "d3c_smoke_verify",
+      "lo": 79201,
+      "hi": 79520,
+      "semantics": "closed",
+      "source": "D.3c smoke spec: 2 x 160 verify seeds"
+    },
+    {
+      "name": "p3_t0_split_universe",
+      "lo": 100,
+      "hi": 276,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: sweep 1/2 instance seeds (P3 T0 split universe)"
+    },
+    {
+      "name": "b2_audit",
+      "lo": 7001,
+      "hi": 7010,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: r1/c3/audit.py DEFAULT_SEEDS"
+    },
+    {
+      "name": "exam",
+      "lo": 9001,
+      "hi": 9303,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: exam instance and audit seeds"
+    },
+    {
+      "name": "g1b",
+      "lo": 8001,
+      "hi": 8010,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: G.1b training-seed block"
+    },
+    {
+      "name": "noise_train",
+      "lo": 1001,
+      "hi": 1030,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: D21 noise floors"
+    },
+    {
+      "name": "noise_split",
+      "lo": 2001,
+      "hi": 2030,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: D21 noise floors"
+    },
+    {
+      "name": "noise_joint",
+      "lo": 3001,
+      "hi": 3030,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: D21 noise floors"
+    },
+    {
+      "name": "g4_pilot",
+      "lo": 4001,
+      "hi": 4003,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: G.4 pilot instance seeds"
+    },
+    {
+      "name": "e1b_audit",
+      "lo": 5001,
+      "hi": 5006,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: E1b pilot audits"
+    },
+    {
+      "name": "s2c3b_prompt",
+      "lo": 6101,
+      "hi": 6108,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: S2-C3b prompt measurement"
+    },
+    {
+      "name": "track_s_instances",
+      "lo": 30000,
+      "hi": 39999,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: Track S instance blocks"
+    },
+    {
+      "name": "track_s_audits",
+      "lo": 100000,
+      "hi": 799999,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: Track S audit blocks"
+    },
+    {
+      "name": "e2e_smoke",
+      "lo": 999,
+      "hi": 999,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: engineering smoke seed"
+    },
+    {
+      "name": "screen_measure",
+      "lo": 3301,
+      "hi": 3420,
+      "semantics": "closed",
+      "source": "R7 \u00a74.2: supplementary screening measurement"
+    }
+  ],
+  "paper_c_blocks": [
+    {
+      "name": "pc_b_rng_key_11",
+      "lo": 11,
+      "hi": 12,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_node_default_seed",
+      "lo": 42,
+      "hi": 43,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/external"
+    },
+    {
+      "name": "pc_b_rng_key_77",
+      "lo": 77,
+      "hi": 78,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_rng_key_78",
+      "lo": 78,
+      "hi": 79,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_e1b_instances",
+      "lo": 100,
+      "hi": 997,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/formula"
+    },
+    {
+      "name": "pc_b_rng_key_777",
+      "lo": 777,
+      "hi": 778,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_e2e_worker_seed_999",
+      "lo": 999,
+      "hi": 1000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_rng_key_999",
+      "lo": 999,
+      "hi": 1000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_rng_key_1000",
+      "lo": 1000,
+      "hi": 1001,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_noise_floor_train",
+      "lo": 1001,
+      "hi": 2001,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/base_count"
+    },
+    {
+      "name": "pc_b_rng_key_1234",
+      "lo": 1234,
+      "hi": 1235,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_noise_floor_split",
+      "lo": 2001,
+      "hi": 3001,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/base_count"
+    },
+    {
+      "name": "pc_b_noise_floor_joint",
+      "lo": 3001,
+      "hi": 4001,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/base_count"
+    },
+    {
+      "name": "pc_b_e1b_leaf_audits",
+      "lo": 5001,
+      "hi": 6001,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/base_count"
+    },
+    {
+      "name": "pc_b_c3_audits",
+      "lo": 7001,
+      "hi": 7011,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_trackg_g1b_audits",
+      "lo": 8001,
+      "hi": 8011,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/prose_only"
+    },
+    {
+      "name": "pc_b_rng_key_9000",
+      "lo": 9000,
+      "hi": 9001,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_exam_instances",
+      "lo": 9001,
+      "hi": 9100,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_rng_key_9100",
+      "lo": 9100,
+      "hi": 9101,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_exam_audits",
+      "lo": 9101,
+      "hi": 9300,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_rng_key_20000",
+      "lo": 20000,
+      "hi": 20001,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_tracks_instances_S0.4",
+      "lo": 30000,
+      "hi": 30250,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_instances_tune",
+      "lo": 30250,
+      "hi": 30500,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_instances_S0.5",
+      "lo": 30500,
+      "hi": 31000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_instances_S3",
+      "lo": 31000,
+      "hi": 32000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_instances_campaign",
+      "lo": 32000,
+      "hi": 33000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_audits_legacy",
+      "lo": 33001,
+      "hi": 35000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/prose_only"
+    },
+    {
+      "name": "pc_b_tracks_selection_key",
+      "lo": 35001,
+      "hi": 35002,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_tracks_instances_synthetic",
+      "lo": 36000,
+      "hi": 37000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_s11_factorial",
+      "lo": 37001,
+      "hi": 37031,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_instances_fixture",
+      "lo": 39000,
+      "hi": 40000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_audits_S0.4",
+      "lo": 100000,
+      "hi": 200000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_audits_S0.5",
+      "lo": 200000,
+      "hi": 300000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_audits_tune",
+      "lo": 300000,
+      "hi": 400000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_audits_S3",
+      "lo": 400000,
+      "hi": 500000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_audits_campaign",
+      "lo": 500000,
+      "hi": 600000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_audits_synthetic",
+      "lo": 600000,
+      "hi": 700000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_audits_fixture",
+      "lo": 700000,
+      "hi": 800000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_oracle_select",
+      "lo": 1000000,
+      "hi": 2000000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_tracks_oracle_eval",
+      "lo": 2000000,
+      "hi": 3000000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/literal"
+    },
+    {
+      "name": "pc_b_rng_key_20261012",
+      "lo": 20261012,
+      "hi": 20261013,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_rng_key_20261019",
+      "lo": 20261019,
+      "hi": 20261020,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_rng_key_20261026",
+      "lo": 20261026,
+      "hi": 20261027,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_rng_key_20261029",
+      "lo": 20261029,
+      "hi": 20261030,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_b_rng_key_20261107",
+      "lo": 20261107,
+      "hi": 20261108,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_b/rng_key"
+    },
+    {
+      "name": "pc_c_paperc_instances",
+      "lo": 50000,
+      "hi": 60000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_c/proposal"
+    },
+    {
+      "name": "pc_c_paperc_rng_keys",
+      "lo": 60000,
+      "hi": 61000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_c/proposal"
+    },
+    {
+      "name": "pc_c_paperc_train_seeds",
+      "lo": 61000,
+      "hi": 62000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_c/proposal"
+    },
+    {
+      "name": "pc_c_paperc_audits",
+      "lo": 10000000,
+      "hi": 11000000,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_c/proposal"
+    },
+    {
+      "name": "pc_c_paperc_guarded_first_instances",
+      "lo": 62000,
+      "hi": 62012,
+      "semantics": "half_open",
+      "source": "paper_c_registry_v1/paper_c/proposal"
+    },
+    {
+      "name": "pc_ext_digits_continuation_key",
+      "lo": 60113,
+      "hi": 60114,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_digits_e2_audits",
+      "lo": 10500000,
+      "hi": 10560000,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_digits_e2_bootstrap",
+      "lo": 61111,
+      "hi": 61112,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_digits_e2_roots",
+      "lo": 54000,
+      "hi": 54060,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_digits_fork_draw_key",
+      "lo": 60112,
+      "hi": 60113,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_digits_later_development",
+      "lo": 54100,
+      "hi": 56000,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_digits_prospective_audits",
+      "lo": 10600000,
+      "hi": 10610000,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_digits_prospective_roots",
+      "lo": 58000,
+      "hi": 59000,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_digits_restore_key",
+      "lo": 60111,
+      "hi": 60112,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_measure_a_audits",
+      "lo": 10900000,
+      "hi": 10900720,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_measure_b_audits",
+      "lo": 10901000,
+      "hi": 10901120,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    },
+    {
+      "name": "pc_ext_measure_b_roots",
+      "lo": 62000,
+      "hi": 62012,
+      "semantics": "half_open",
+      "source": "paper_c_e2_extension/real_reservation"
+    }
+  ],
+  "reserved_descriptors": 88,
+  "distinct_reserved_intervals": 83,
+  "internal_containment_pairs": [
+    {
+      "a": "p3_t0_split_universe",
+      "b": "pc_b_e1b_instances",
+      "lo": 100,
+      "hi": 276
+    },
+    {
+      "a": "pc_b_e1b_instances",
+      "b": "pc_b_rng_key_777",
+      "lo": 777,
+      "hi": 777
+    },
+    {
+      "a": "noise_train",
+      "b": "pc_b_noise_floor_train",
+      "lo": 1001,
+      "hi": 1030
+    },
+    {
+      "a": "pc_b_noise_floor_train",
+      "b": "pc_b_rng_key_1234",
+      "lo": 1234,
+      "hi": 1234
+    },
+    {
+      "a": "noise_split",
+      "b": "pc_b_noise_floor_split",
+      "lo": 2001,
+      "hi": 2030
+    },
+    {
+      "a": "noise_joint",
+      "b": "pc_b_noise_floor_joint",
+      "lo": 3001,
+      "hi": 3030
+    },
+    {
+      "a": "pc_b_noise_floor_joint",
+      "b": "screen_measure",
+      "lo": 3301,
+      "hi": 3420
+    },
+    {
+      "a": "e1b_audit",
+      "b": "pc_b_e1b_leaf_audits",
+      "lo": 5001,
+      "hi": 5006
+    },
+    {
+      "a": "pc_b_exam_instances",
+      "b": "exam",
+      "lo": 9001,
+      "hi": 9099
+    },
+    {
+      "a": "exam",
+      "b": "pc_b_rng_key_9100",
+      "lo": 9100,
+      "hi": 9100
+    },
+    {
+      "a": "exam",
+      "b": "pc_b_exam_audits",
+      "lo": 9101,
+      "hi": 9299
+    },
+    {
+      "a": "pc_b_tracks_instances_S0.4",
+      "b": "track_s_instances",
+      "lo": 30000,
+      "hi": 30249
+    },
+    {
+      "a": "track_s_instances",
+      "b": "pc_b_tracks_instances_tune",
+      "lo": 30250,
+      "hi": 30499
+    },
+    {
+      "a": "track_s_instances",
+      "b": "pc_b_tracks_instances_S0.5",
+      "lo": 30500,
+      "hi": 30999
+    },
+    {
+      "a": "track_s_instances",
+      "b": "pc_b_tracks_instances_S3",
+      "lo": 31000,
+      "hi": 31999
+    },
+    {
+      "a": "track_s_instances",
+      "b": "pc_b_tracks_instances_campaign",
+      "lo": 32000,
+      "hi": 32999
+    },
+    {
+      "a": "track_s_instances",
+      "b": "pc_b_tracks_audits_legacy",
+      "lo": 33001,
+      "hi": 34999
+    },
+    {
+      "a": "track_s_instances",
+      "b": "pc_b_tracks_selection_key",
+      "lo": 35001,
+      "hi": 35001
+    },
+    {
+      "a": "track_s_instances",
+      "b": "pc_b_tracks_instances_synthetic",
+      "lo": 36000,
+      "hi": 36999
+    },
+    {
+      "a": "track_s_instances",
+      "b": "pc_b_tracks_s11_factorial",
+      "lo": 37001,
+      "hi": 37030
+    },
+    {
+      "a": "track_s_instances",
+      "b": "pc_b_tracks_instances_fixture",
+      "lo": 39000,
+      "hi": 39999
+    },
+    {
+      "a": "pc_c_paperc_instances",
+      "b": "pc_ext_digits_e2_roots",
+      "lo": 54000,
+      "hi": 54059
+    },
+    {
+      "a": "pc_c_paperc_instances",
+      "b": "pc_ext_digits_later_development",
+      "lo": 54100,
+      "hi": 55999
+    },
+    {
+      "a": "pc_c_paperc_instances",
+      "b": "pc_ext_digits_prospective_roots",
+      "lo": 58000,
+      "hi": 58999
+    },
+    {
+      "a": "pc_c_paperc_rng_keys",
+      "b": "pc_ext_digits_restore_key",
+      "lo": 60111,
+      "hi": 60111
+    },
+    {
+      "a": "pc_c_paperc_rng_keys",
+      "b": "pc_ext_digits_fork_draw_key",
+      "lo": 60112,
+      "hi": 60112
+    },
+    {
+      "a": "pc_c_paperc_rng_keys",
+      "b": "pc_ext_digits_continuation_key",
+      "lo": 60113,
+      "hi": 60113
+    },
+    {
+      "a": "pc_c_paperc_train_seeds",
+      "b": "pc_ext_digits_e2_bootstrap",
+      "lo": 61111,
+      "hi": 61111
+    },
+    {
+      "a": "pc_b_tracks_audits_S0.4",
+      "b": "track_s_audits",
+      "lo": 100000,
+      "hi": 199999
+    },
+    {
+      "a": "track_s_audits",
+      "b": "pc_b_tracks_audits_S0.5",
+      "lo": 200000,
+      "hi": 299999
+    },
+    {
+      "a": "track_s_audits",
+      "b": "pc_b_tracks_audits_tune",
+      "lo": 300000,
+      "hi": 399999
+    },
+    {
+      "a": "track_s_audits",
+      "b": "pc_b_tracks_audits_S3",
+      "lo": 400000,
+      "hi": 499999
+    },
+    {
+      "a": "track_s_audits",
+      "b": "pc_b_tracks_audits_campaign",
+      "lo": 500000,
+      "hi": 599999
+    },
+    {
+      "a": "track_s_audits",
+      "b": "pc_b_tracks_audits_synthetic",
+      "lo": 600000,
+      "hi": 699999
+    },
+    {
+      "a": "track_s_audits",
+      "b": "pc_b_tracks_audits_fixture",
+      "lo": 700000,
+      "hi": 799999
+    },
+    {
+      "a": "pc_c_paperc_audits",
+      "b": "pc_ext_digits_e2_audits",
+      "lo": 10500000,
+      "hi": 10559999
+    },
+    {
+      "a": "pc_c_paperc_audits",
+      "b": "pc_ext_digits_prospective_audits",
+      "lo": 10600000,
+      "hi": 10609999
+    },
+    {
+      "a": "pc_c_paperc_audits",
+      "b": "pc_ext_measure_a_audits",
+      "lo": 10900000,
+      "hi": 10900719
+    },
+    {
+      "a": "pc_c_paperc_audits",
+      "b": "pc_ext_measure_b_audits",
+      "lo": 10901000,
+      "hi": 10901119
+    }
+  ],
+  "internal_reserved_collisions": [],
+  "internal_collision_note": "containment pairs are a broad declared range plus its sub-blocks in the committed registries (for example the Track S instance block); they are expected descriptors, not a new reservation. Any partial overlap would need coordinator attention; the candidate check is separate.",
+  "candidate_pilot": [
+    {
+      "name": "pilot_instance",
+      "lo": 6901,
+      "hi": 6908,
+      "semantics": "closed",
+      "note": "8 fresh instance seeds, reused across the seven tasks = 56 roots"
+    },
+    {
+      "name": "pilot_audit",
+      "lo": 24001,
+      "hi": 24560,
+      "semantics": "closed",
+      "note": "56 roots x 10 audit seeds"
+    },
+    {
+      "name": "pilot_verify",
+      "lo": 900000,
+      "hi": 917919,
+      "semantics": "closed",
+      "note": "56 roots x 2 caps x 80 budget indices x 2 pairs = 17,920"
+    }
+  ],
+  "candidate_collisions": [],
+  "d26": {
+    "derivation": "manager_seed(campaign_id, budget_index, repetition, revision_attempt) from the external autoresearch harness; campaign_id is the instance id",
+    "actual_streams_stored": false,
+    "status": "INCOMPLETE: the harness function and the D.3/D.3b ledgers are not in this checkout; the pilot derives its own streams from the new instance ids, which are disjoint by campaign id. Enumerate the actual pilot values at launch and compare to Local's map."
+  },
+  "pending_namespaces": [
+    "budget pilot instance/audit/verify blocks (this proposal, needs coordinator assignment)",
+    "D.3c production and smoke blocks (71001-71036, 72001-72360, 73001-78760, 79001-79002, 79201-79520)",
+    "HPO-REF reuses the D.3 instance and audit blocks; no new numeric block",
+    "Paper C later development reservations in registry_e2_extension_v1.json",
+    "Paper C evidence registry (registry_v1 paper_c ranges up to 11,000,000)"
+  ],
+  "coverage": [
+    "COMPLETE: Paper B D.3 revision 7 sections 4.1-4.2 and d3_analysis.RESERVED_SEED_NAMESPACES.",
+    "COMPLETE: Paper C registry_v1 (paper_b and paper_c ranges) and registry_e2_extension_v1.",
+    "COMPLETE: D.3c production and smoke blocks from the D.3c namespace law and predeclaration.",
+    "INCOMPLETE: actual D26 manager-seed values are not stored in the registry; derivation only.",
+    "INCOMPLETE: the pilot numeric block is a proposal; the coordinator must accept or replace it before Local freezes the 56-root map.",
+    "INCOMPLETE: Paper C 'subsequent reservations' beyond the two committed registries are not enumerated here; the current files are the pinned coverage."
+  ],
+  "verdict": "PASS: candidate pilot blocks do not meet any pinned reserved namespace."
+}

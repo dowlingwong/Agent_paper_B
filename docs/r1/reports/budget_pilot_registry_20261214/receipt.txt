@@ -1,0 +1,31 @@
+paper_b_budget_pilot registry metadata receipt
+base_commit bb5dcae4f77737910220f6eeb1889c1a1280a5f9
+generated_utc 2026-12-14T03:42:24+00:00
+labels_or_values_read False
+
+source docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md sha256 259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af
+source r1/c3/d3_analysis.py sha256 e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb
+source r1/c3/p3_split.py sha256 fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207
+source r1/c3/d3c_namespaces.py sha256 72dbf25d3fbcd7e6225c6149a8209dec70b176977dd2b8a141e0fc5dae6dc165
+source docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md sha256 2e2a5471633a03ffcd81feed94213a572c6f89daafef9bfc5b6320e989d25125
+source docs/r1/authorizations/hpo_ref_20261210.md sha256 b2c4fa1fa5116ff498c2dbcc48f66ff1aa5767ab8f3ac6ea04b1a62ecc9de96e
+source paperC/seeds/registry_v1.json sha256 e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733
+source paperC/seeds/registry_e2_extension_v1.json sha256 de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f
+source paperC/seeds/digits_e2_fork_manifest_20261205.json sha256 055a64c8f5498fb1298d0ef11809aa9fc947cf3a876754a43648623b455e2d5d
+
+reserved_blocks 26 paper_c_blocks 62
+internal_containment_pairs 39
+internal_reserved_collisions 0 (deduplicated intervals 83)
+candidate_collisions 0
+verdict PASS: candidate pilot blocks do not meet any pinned reserved namespace.
+candidate pilot_instance [6901,6908] closed
+candidate pilot_audit [24001,24560] closed
+candidate pilot_verify [900000,917919] closed
+
+coverage:
+- COMPLETE: Paper B D.3 revision 7 sections 4.1-4.2 and d3_analysis.RESERVED_SEED_NAMESPACES.
+- COMPLETE: Paper C registry_v1 (paper_b and paper_c ranges) and registry_e2_extension_v1.
+- COMPLETE: D.3c production and smoke blocks from the D.3c namespace law and predeclaration.
+- INCOMPLETE: actual D26 manager-seed values are not stored in the registry; derivation only.
+- INCOMPLETE: the pilot numeric block is a proposal; the coordinator must accept or replace it before Local freezes the 56-root map.
+- INCOMPLETE: Paper C 'subsequent reservations' beyond the two committed registries are not enumerated here; the current files are the pinned coverage.
