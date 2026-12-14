@@ -1365,3 +1365,48 @@ Rerun Gate A (static plus dry walk) on the final bytes.
 **G6-3 (operational).** Launch from `tmux -L d3c-l06` (`own_pids` `2663295`). The worker scope `d3c-smoke-worker-launch06-20261214a`, which runs `sleep 86400`, must still be alive. The attestation must be under 24 hours old.
 
 **Minor.** The matched-suite `environment` field does not record `AR_HARNESS_ROOT`. Record it next time; it is not needed now.
+
+---
+
+## G6-2 diff-only Gate B (evidence `d479c986`)
+
+**Verdict: ACCEPT.** I re-hashed the final files:
+
+| File | SHA-256 |
+|---|---|
+| addendum G | `6c46ac53` |
+| runtime-06 | `70e1f583` |
+| launch-06 | `048e5323` |
+| `run-launch-06.sh` | `d18985ad` |
+| attestation | `34ba30ab` |
+
+### runtime-06, draft → final (leaf by leaf)
+
+Only these fields changed:
+- `proposer_attestation_path` and `proposer_attestation_sha256` (`f2a4558f` → `34ba30ab`);
+- `proposer_identity_path`, a rename only, so `proposer_identity_sha256` is unchanged;
+- `proposer_adapter.path`, `argv[1]` and `argv[7]` (pid `3522285`).
+
+`proposer.base_url` stays `http://100.106.74.50:8096/v1`, which equals the attestation's `base_url`. The attestation is from TASL-7: pid `3522285`, the same GPU and lease, the same model and build hashes, observed `2026-12-14T17:32:03Z`.
+
+### Other files
+
+- **launch-06:** only `notes.smoke_runtime_sha256` → `70e1f583`.
+- **Addendum G:**
+  - prose: the title, the status paragraph and the new G6-2 paragraph;
+  - prose: the "placeholder" wording becomes the published row, and the final-binding hashes are updated;
+  - JSON: only `launch_spec_sha256` → `048e5323`. The `pin_supersessions` chains are byte-identical.
+- **Wrapper:** only `LAUNCH_SHA` and `RUNTIME_SHA`.
+
+### PLAN row
+
+`R1-D3C-ROUTE1-SUPERSESSION` (main `0c225866`, an ancestor of `origin/main`) records exactly what the chains cite:
+- harness `100dd560` → `51c4a169`;
+- harness files `controller_v2_diff` → `3be5418a` and `campaign_v2_diff` → `2abe6e06`;
+- `d3c_runner` `e71b2948` → `01dbac13`;
+- `d3c_smoke` `95aeb575` → `c03b6dd9`;
+- sidecar `d62fa66a` → `feb9e250`, chained from `ac192057` through `R1-D3C-PIN-SUPERSESSION-2`;
+- launch commit `d50ef40e`;
+- the G6-1 harness matched suite, 0 new and 0 missing.
+
+G6-3 still applies at launch: launch from `tmux -L d3c-l06`, with the worker scope alive and an attestation less than 24 h old (it expires `2026-12-15T17:32:03Z`).
