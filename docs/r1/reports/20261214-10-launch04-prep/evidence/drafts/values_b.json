@@ -1,0 +1,21 @@
+{
+  "driver_sha256": "83d68cce061b2e7d9c6a3cc79e85b8f4cec98d9c3621bda2eb5618ac52dbbd7d",
+  "final_fixture_receipt_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04/final-fixture-receipt.json",
+  "final_fixture_receipt_sha256": "dc9f33e2a4a807223dd708db9b46799de2455d4b8df87a6953d14f42a9175059",
+  "harness_file_pins_sha256": "77475347dca9d73239a22fa0e83f28ded7e0751f1fd328495a745ba6ec56f4b2",
+  "independent_review_commit": "1b3900b44527a24871e2acc354c176b3da656e3a",
+  "launch_fixture_receipt_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04/launch-fixture-receipt.json",
+  "launch_fixture_receipt_sha256": "b5e55caedbfea2eb60a09ed1f7e9ec236b8e60b02b6345a24d90d3e285ceb31d",
+  "launch_id_and_fresh_attempt_root": "d3c-smoke-20261213b:/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-04",
+  "launch_spec_sha256": "a363c92ea57ad1c2e13abc88f11980fee488de8a220158d813918f0398483bf4",
+  "matched_suite_receipt_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04/matched-suite.json",
+  "matched_suite_receipt_sha256": "d7bc47f6fc35ee924a0aeb520271c4b54853731ea07579d2b81eee6088e61429",
+  "note_sha256": "519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440",
+  "paper_commit": "2bd42a462cd403fefda8a207b80099e4f7bbecdb",
+  "paper_file_pins_sha256": "e5c32b48bd5656672d5c9253f5d9ecaf8a0beaa8fde3a428add90c6a515bbdd0",
+  "prior_attempts_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts-v4.json",
+  "prior_attempts_sha256": "0f9d8f46ccf1301d071ed8175f710f99cfc76ece9f69cd8198669109adfec3e1",
+  "runtime_sha256": "4b2a50e22d0a026cb9bbbb922636981a18f5ddc2d6688cd59bc7b69aa62ff352",
+  "snapshot_policy_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/snapshot-policy.json",
+  "snapshot_policy_sha256": "cf5a3d383edc08243e63a86901a9d65abf1632ec8b75f1bd9a8c55df785f19d9"
+}

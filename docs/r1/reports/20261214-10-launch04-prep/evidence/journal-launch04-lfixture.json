@@ -1,0 +1,22 @@
+{
+  "round": "c5aa6c0c57b54152867971d1dcbb2eab",
+  "key": "d3c-launch04-lfixture-20261214e",
+  "intent_recorded_before_submission": true,
+  "journal_note": "record_event('submitted') replaces the matching intent row in round.json; the retained row is the submitted record below.",
+  "events": [
+    {
+      "event": "submitted",
+      "task": "compute/20261213-10",
+      "host": "TASL-2",
+      "kind": "tmux",
+      "key": "d3c-launch04-lfixture-20261214e",
+      "remote_id": "tmux:d3c-launch04-lfixture-20261214e pane %8 pane_pid 1808191; script /home/dowling/r1_tracks/d3c-launch04-lfixture-20261214e.sh sha256 03c39a29f90b2e8658885f44d7ea7bdcbad81cfb3e8061849abb36943737b817; output root /home/dowling/r1_tracks/d3c_launch04_lfixture_20261214e; launch commit 2bd42a46",
+      "time": "2026-12-14T04:41:23+00:00"
+    }
+  ],
+  "terminal": {
+    "DONE": "2026-12-14T04:42:05Z",
+    "receipt_sha256": "b5e55caedbfea2eb60a09ed1f7e9ec236b8e60b02b6345a24d90d3e285ceb31d",
+    "identical_to_binding_copy": true
+  }
+}

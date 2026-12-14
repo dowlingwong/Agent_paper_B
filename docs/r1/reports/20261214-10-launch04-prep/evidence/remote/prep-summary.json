@@ -1,0 +1,33 @@
+{
+ "base": {
+  "errors": 6,
+  "failed": 58,
+  "passed": 5959,
+  "skipped": 145,
+  "summary": "58 failed, 5959 passed, 145 skipped, 28 warnings, 6 errors, 71 subtests passed in 371.26s (0:06:11)",
+  "warnings": 28
+ },
+ "base_commit": "8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4",
+ "driver_sha256": "83d68cce061b2e7d9c6a3cc79e85b8f4cec98d9c3621bda2eb5618ac52dbbd7d",
+ "final_fixture_receipt_sha256": "dc9f33e2a4a807223dd708db9b46799de2455d4b8df87a6953d14f42a9175059",
+ "focused_evidence_sha256": {
+  "audit_readiness": "fede2e76f175f35d81f912f03ad6b11dcb6761e924c7d57d5f8152a641a0ef0b",
+  "feature_bytes": "78da29505a63b6c90e117eefe620e846ea1519db7324d674af4a1cbaa525493c",
+  "fixture": "f126832fd94dbc797f89b8354ec637cdd0b862d3eda29b0f50ee641662265605",
+  "noise_floor_import_closure": "dc59cd0f454b962cc54967496819b62981eb12124147973ccebe4ca52106cb87",
+  "t0_loop_identity": "a427cd84cb14a15af598f7fd094a98f06ab862edf253331db6416f8e50a28ac1"
+ },
+ "harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a",
+ "matched_suite_receipt_sha256": "d7bc47f6fc35ee924a0aeb520271c4b54853731ea07579d2b81eee6088e61429",
+ "new_failure_error_ids": [],
+ "tip": {
+  "errors": 6,
+  "failed": 58,
+  "passed": 6365,
+  "skipped": 138,
+  "summary": "58 failed, 6365 passed, 138 skipped, 28 warnings, 6 errors, 71 subtests passed in 483.78s (0:08:03)",
+  "warnings": 28
+ },
+ "tip_commit": "2bd42a462cd403fefda8a207b80099e4f7bbecdb",
+ "tip_tree": "33efee4c7ead05cd437061557caa88640725608f"
+}

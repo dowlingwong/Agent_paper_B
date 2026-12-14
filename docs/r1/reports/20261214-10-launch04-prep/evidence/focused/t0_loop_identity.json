@@ -1,0 +1,10 @@
+{
+ "check": "t0_loop_identity",
+ "command": "python -m pytest -q -p no:cacheprovider -rfE tests/trackg/test_trackg_t0_identity.py::test_no_base_file_differs_and_no_t0_module_imports_trackg tests/trackg/test_trackg_t0_identity.py::test_normalisation_touches_only_the_documented_fields",
+ "outputs": {
+  "t0_files_checked": 106,
+  "t0_identity_pass": true
+ },
+ "pass": true,
+ "schema": "d3c_focused_check/v1"
+}
