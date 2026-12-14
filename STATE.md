@@ -576,6 +576,8 @@ on main; launch-07 prep (which had self-STOPped on that id) resumes with the exc
 **22:07 inspection:** launch-07 prepared (5f9882ce): focused 155/0 skips; matched receipt e27e7893 (job c with the M9 exclusion; job d 0/0 corroborates);
 Gate A rc 0 incl. full 4-arm rehearsal; addendum H draft bb7a4b62 → Gate B sent. No proposer yet.
 
+**~22:20:** Gate B ACCEPT launch-07 draft (736096ff) → fresh proposer + re-bind + final Gate A (G7-1/G7-2) dispatched.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
