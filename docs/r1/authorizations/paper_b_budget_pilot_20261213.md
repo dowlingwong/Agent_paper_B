@@ -1,6 +1,6 @@
 # Paper B external budget pilot P · unsigned launch declaration
 
-**Draft for review · revision 3 with P1 and provisional seeds · writer/20261214-01 · 14 December 2026**
+**Draft for review · revision 3 with P1 and the pre-assignment rule · writer/20261214-01 · 14 December 2026**
 
 Does Kev gain more over a fitted task threshold when both searches can spend
 40 training runs instead of five? We have no measurement of that change.
@@ -98,7 +98,7 @@ to avoid hashing a file inside itself.
 | `audit_code_and_environment_sha256` | Local | Auditor and Compute-verified CPU environment |
 | `paper_b_seed_registry_sha256` | Compute | Current registry including the pilot block |
 | `paper_c_registry_snapshot_sha256` | Compute | Both registries and subsequent reservations |
-| `roster_order_seed_map_sha256` | Local | Frozen assignment derived from the checked registry |
+| `roster_order_seed_map_sha256` | Local | Frozen private map checked against the original exclusions |
 | `namespace_and_replay_receipt_sha256` | Compute | Collision report and device replay against Local's map |
 | `stage_manifest_sha256` | Coordinator | Ordered roster, permissions, limits and batch boundaries |
 | `validator_and_tests_sha256` | Local | Manifest, seed and signature checks with negative tests |
@@ -152,19 +152,54 @@ where `t` is the task index (0–6) in `d3_analysis.NODES` order above and
 
 The [generator bounds](https://github.com/dowlingwong/Agent_paper_B/blob/a1dc0241a382499c71c863b155ea3075fbaa31dc/docs/r1/reports/budget_pilot_seed_block_20261214/PROPOSAL.md#L14-L26)
 are `[100000000, 200000000)` for audits and `[300000010, 400000801)` for
-verification. No seeds are reserved yet. Keep the allocation provisional
-until Local's private check of the exact draws and Compute's independent
-cross-check both pass. Register only the exact values. Stop on a collision
-and never redraw.
+verification. The seed allocation remains provisional. Do not register any
+values until Local's exact check and Compute's independent read-only check
+of the frozen map both pass. Register only the exact values. This draft
+reserves nothing.
 
-Before any launch, Local must freeze the generator version, master seed,
-independent stream keys, permutations, exact generated IDs, start hashes and
-full numeric seed map in the reviewed manifest. Proposed implementation
-uses versioned PCG64 streams derived by purpose and root from a recorded
-SeedSequence. Shuffle each task's roots uniformly. Independently for each
-root, uniformly permute the four cells and flip a fair coin to assign two
-different proposer streams to 5 and 40. Freeze these draws once. Never
-reorder or redraw on the basis of an outcome, failure or time to completion.
+### How to assign proposer seeds before the freeze
+
+Preserve the first candidate and its STOP. Of its 26,880 proposer seeds,
+33 overlapped prior reservations. The
+[coordinator's ruling](https://github.com/dowlingwong/Agent_paper_B/blob/19b2a185f94becc588ac393a54ca8aaeb1c5818e/tasks/local/20261214-01-pilot-seed-block.md#L35-L42)
+allows one deterministic rule with the same private master seed. Keep all
+starts, permutations, cap assignments and non-proposer draws unchanged.
+Use the [runner's order](https://github.com/dowlingwong/Agent_paper_B/blob/4bc8c502d1d7d961335cf8276e3c3abf98d64982/r1/c3/budget_pilot.py#L128-L184)
+and the [original exclusion snapshot](https://github.com/dowlingwong/Agent_paper_B/blob/fb521887e3c446090045b078fcf99b76641a182e/docs/r1/reports/budget_pilot_exact_20261214/ASSIGNMENT.md).
+
+1. Set aside the master and all 56 instance seeds in the private calculation.
+   Use separate PCG64 streams derived by purpose and root or task with
+   `SeedSequence`. Visit tasks in table order and starts in the original
+   uniform shuffle within each task. For each start preserve the independent
+   uniform permutation of the four cells and the fair random assignment
+   of two stream slots to the caps.
+2. Set aside the start's ten audit seeds. Process W = 5 then W = 40,
+   regardless of cell execution order. For each cap try stream numbers
+   (nonces) from 0 through 255 in order. The runner hashes the schema,
+   master, start key, assigned slot and nonce to identify a stream.
+   Take the **first** stream whose 240 D26 values (80 call positions ×
+   revision indices 0, 1 and 2) are all distinct and avoid both the pinned
+   exclusions and every value already set aside. Set aside the whole stream,
+   then the cap's 160 verification values. STOP if no stream qualifies or
+   any non-proposer draw collides. No other search or new master is allowed.
+3. Keep the master seed, generator version, stream keys, permutations,
+   start hashes, exact IDs and full numeric map in the reviewed private
+   manifest. Record the master hash, rule, nonce for each of the 112
+   start–cap pairs and map hash privately. Publish only the map hash
+   from this record. Require independent review of every choice and the
+   complete collision check before freezing.
+
+### Checks on the frozen assignment
+
+The [independent review](https://github.com/dowlingwong/Agent_paper_B/blob/52f5b01b95f1b8767072660ca57372a89a8c2154/docs/r1/reviews/BUDGET_PILOT_NONCE_REVIEW_20261214.md)
+accepted the assignment for freezing and read-only cross-check only.
+Local froze map SHA-256
+`45f42ce453f314f4996c256f5f0e2f8a3a79e4009ef1e669899cdcf453feafde`.
+Compute -13 must independently check those exact bytes read-only.
+Verify the assignment against its original snapshot separately from the
+launch checks below. Never rebuild it with updated exclusions. After the
+freeze, no further nonce selection, redraw, replacement or reordering is
+allowed.
 
 - Use the root instance seed for training and splitting throughout ordinary trials.
   Restore the same start before every cell. Pass the actual W at reset and in
@@ -180,16 +215,16 @@ reorder or redraw on the basis of an outcome, failure or time to completion.
 - Allocate ten distinct fresh audit seeds per root, shared by all four cells
   and both endpoints. Keep them and all audit outputs invisible to search.
   Use separate read permissions, stores and processes for the auditor.
-- Check every draw against a pinned Paper B registry, the separate current
-  Paper C registries (including `paperC/seeds/registry_v1.json` and
-  `registry_e2_extension_v1.json`), and all later reservations. Exclude
+- At launch check this same frozen map against the current pinned Paper B
+  registry, both current Paper C registries (`paperC/seeds/registry_v1.json`
+  and `registry_e2_extension_v1.json`) and all later reservations. Exclude
   previous instance IDs and seed namespaces, smoke, D.3a/b/c, other
   development, donor, test and pending work. Include revision 7 §§4.1–4.2,
-  all actual D26 streams, 6201–6218, 6301–6302, 6311–6319, 6321–6329,
+  all actual prior D26 streams, 6201–6218, 6301–6302, 6311–6319, 6321–6329,
   6501–6679, 6701–6880 and the verify block 20010–20801 in the checks.
   Require zero unintended collisions across purposes, stages, tasks and
-  roots. Check registry metadata only. Refuse an incomplete registry or
-  ambiguous pairing. No seed has been assigned by this draft.
+  roots. Check registry metadata only. STOP on any collision, missing
+  coverage, ambiguous pairing or map mismatch. Preserve the frozen map.
 
 ## What each search can spend
 
