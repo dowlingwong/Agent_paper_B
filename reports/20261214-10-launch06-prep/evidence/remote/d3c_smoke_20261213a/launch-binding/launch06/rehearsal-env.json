@@ -1,0 +1,17 @@
+{
+ "addendum": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/ADDENDUM_D3C_20261214G.md",
+ "addendum_sha256": "5a388239108b9d6fa80786d708959467a689709ae75c7ed1d480cc2596eb9631",
+ "driver_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch06-driver-20261214a.scope",
+ "driver_pane_pid": 2663295,
+ "harness": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/harness",
+ "launch": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/launch-06.json",
+ "launch_sha256": "c061c881db0ae7064d15e81f75d7a7592bc12ac1a56820f4b10a7be2ed1893e2",
+ "note": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md",
+ "note_sha256": "519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440",
+ "out_root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-06",
+ "paper": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/paper",
+ "root": "/home/dowling/r1_tracks/d3c_smoke_20261213a",
+ "runtime": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/runtime-06.json",
+ "runtime_sha256": "7444eebb27db544c8bfcab645f9ccd67d6dee7542829e0a18dafc01d1412902e",
+ "worker_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch06-20261214a.scope"
+}

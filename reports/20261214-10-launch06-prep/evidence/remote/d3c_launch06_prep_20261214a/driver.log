@@ -1,0 +1,110 @@
+[2026-12-14T14:39:39Z] remote-name=d3c-launch06-prep-20261214a task=compute/20261213-10 host=TASL-2
+[2026-12-14T14:39:39Z] interpreter=/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python (Python 3.12.16, numpy 2.4.4)
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+[2026-12-14T14:39:48Z] PASS: checkouts: paper d50ef40e1d9d2dd39d7559a68fbf8d7e24f3059e tree 1cdc577b64c7ecdadcd6057d56a55f4dd874581c; base 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4; harness 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09 tree 932aabe52a243091b8e284d0622c6fb8e632e849; harness_base 100dd560a3819853aebe2d366eca581e0bd3014a; static 0af0a49c4bee598231ab6f2193d3e25a93838a9b
+[2026-12-14T14:39:55Z] focused fixture-static: 5 passed in 6.79s
+[2026-12-14T14:40:01Z] focused fixture-launch: 1 passed in 5.97s
+[2026-12-14T14:40:02Z] focused feature-bytes: 18 passed in 0.56s
+[2026-12-14T14:40:07Z] focused audit-readiness: 12 passed in 4.88s
+[2026-12-14T14:40:21Z] focused smoke-driver: 64 passed in 14.44s
+[2026-12-14T14:40:29Z] focused smoke-runner: 20 passed in 7.51s
+[2026-12-14T14:40:29Z] focused launcher: 27 passed in 0.20s
+[2026-12-14T14:40:30Z] focused noise-floor: 2 passed in 0.24s
+[2026-12-14T14:40:30Z] focused t0-identity: 2 passed in 0.11s
+[2026-12-14T14:40:30Z] PASS: focused lanes pass with zero skips
+feature-byte digests OK
+[2026-12-14T14:40:31Z] PASS: feature-byte digests PASS
+[2026-12-14T14:40:46Z] PASS: final fixture receipt e5397adb076733b920317261115187ccc00e8fc09ef433293c2b5b2cf35c2d09
+[2026-12-14T14:40:47Z] PASS: final-fixture tool negative launch-spec mismatch refused as expected
+MATCHED_SUITE {"base": {"errors": 6, "failed": 59, "passed": 5958, "skipped": 145, "summary": "59 failed, 5958 passed, 145 skipped, 28 warnings, 6 errors, 71 subtests passed in 492.86s (0:08:12)", "warnings": 28}, "missing": [], "new": [], "tip": {"errors": 6, "failed": 59, "passed": 6409, "skipped": 138, "summary": "59 failed, 6409 passed, 138 skipped, 28 warnings, 6 errors, 71 subtests passed in 611.63s (0:10:11)", "warnings": 28}}
+[2026-12-14T14:40:47Z] PASS: matched-suite receipt 361eb8c4aea79b49b2d9dbd0574619681724c3f8c593bfcb35fea02453e579dc
+[2026-12-14T14:40:50Z] PASS: built launch-06 bindings; addendum G draft 5a388239108b9d6fa80786d708959467a689709ae75c7ed1d480cc2596eb9631
+[2026-12-14T14:40:50Z] Gate A launch-06: static walk
+STATIC_RC=1
+[2026-12-14T14:40:51Z] Gate A launch-06: driver dry walk (no live proposer by card)
+DRYWALK_RC=0
+[2026-12-14T14:40:52Z] Gate A launch-06: live fork+join probe (same isolation.join_cgroup_preexec)
+PROBE_RC=0
+[2026-12-14T14:40:52Z] Gate A launch-06: full 4-arm value-free stub rehearsal
+REHEARSAL_RC=0
+SEAL_RC=0
+[2026-12-14T14:41:04Z] Gate A launch-06 done
+[2026-12-14T14:41:04Z] Gate A rc=0
+PROBE_RC=0
+[2026-12-14T14:40:52Z] Gate A launch-06: full 4-arm value-free stub rehearsal
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/rehearse_arms_06.py:103: DeprecationWarning: This process (pid=2667312) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+{"arm": "A0", "error": null, "join_pass": true, "seed": 79001, "status": "PRE_WORKER_SETUP_PASS", "workspace_pin": "1168c229c121c2909c27035aba70b94c94c182e9f6500b0736fcbbf057f37dcf"}
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/rehearse_arms_06.py:103: DeprecationWarning: This process (pid=2667312) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+{"arm": "A2", "error": null, "join_pass": true, "seed": 79001, "status": "PRE_WORKER_SETUP_PASS", "workspace_pin": "1168c229c121c2909c27035aba70b94c94c182e9f6500b0736fcbbf057f37dcf"}
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/rehearse_arms_06.py:103: DeprecationWarning: This process (pid=2667312) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+{"arm": "A3", "error": null, "join_pass": true, "seed": 79001, "status": "PRE_WORKER_SETUP_PASS", "workspace_pin": "1168c229c121c2909c27035aba70b94c94c182e9f6500b0736fcbbf057f37dcf"}
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/rehearse_arms_06.py:103: DeprecationWarning: This process (pid=2667312) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+{"arm": "A5", "error": null, "join_pass": true, "seed": 79001, "status": "PRE_WORKER_SETUP_PASS", "workspace_pin": "1168c229c121c2909c27035aba70b94c94c182e9f6500b0736fcbbf057f37dcf"}
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/rehearse_arms_06.py:103: DeprecationWarning: This process (pid=2667312) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+{"arm": "A0", "error": null, "join_pass": true, "seed": 79002, "status": "PRE_WORKER_SETUP_PASS", "workspace_pin": "1168c229c121c2909c27035aba70b94c94c182e9f6500b0736fcbbf057f37dcf"}
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/rehearse_arms_06.py:103: DeprecationWarning: This process (pid=2667312) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+{"arm": "A2", "error": null, "join_pass": true, "seed": 79002, "status": "PRE_WORKER_SETUP_PASS", "workspace_pin": "1168c229c121c2909c27035aba70b94c94c182e9f6500b0736fcbbf057f37dcf"}
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/rehearse_arms_06.py:103: DeprecationWarning: This process (pid=2667312) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+{"arm": "A3", "error": null, "join_pass": true, "seed": 79002, "status": "PRE_WORKER_SETUP_PASS", "workspace_pin": "1168c229c121c2909c27035aba70b94c94c182e9f6500b0736fcbbf057f37dcf"}
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/rehearse_arms_06.py:103: DeprecationWarning: This process (pid=2667312) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+{"arm": "A5", "error": null, "join_pass": true, "seed": 79002, "status": "PRE_WORKER_SETUP_PASS", "workspace_pin": "1168c229c121c2909c27035aba70b94c94c182e9f6500b0736fcbbf057f37dcf"}
+{"arms": 8, "extra_symlink_refusal": true, "rehearsal_pass": true, "tampered_data_refusal": true}
+REHEARSAL_RC=0
+SEAL_RC=0
+[2026-12-14T14:41:04Z] Gate A launch-06 done
+D3C_LAUNCH06_PREP_DONE 2026-12-14T14:41:04Z gate_rc=0

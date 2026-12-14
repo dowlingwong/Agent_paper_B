@@ -1,0 +1,21 @@
+{
+ "arm": "A3",
+ "data_link_target": "/home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist",
+ "data_symlink_pinned_with_manifest": true,
+ "frozen_file_pins_match": true,
+ "instance_id": "mlgym_fmnist__s79002",
+ "join_output": "CHILD_CGROUP /user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch06-20261214a.scope/ar_rehearsal-s000_baseline_2668819_441863341",
+ "join_pass": true,
+ "model_called": false,
+ "node": "mlgym_fmnist",
+ "run_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch06-20261214a.scope/ar_rehearsal-s000_baseline_2668819_441863341",
+ "run_cgroup_removed": true,
+ "run_id": "s000_baseline",
+ "seed": 79002,
+ "status": "PRE_WORKER_SETUP_PASS",
+ "stub_stopped_before_first_worker_run_and_model_call": true,
+ "worker_executed": false,
+ "workspace": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/rehearsal/arms/A3/mlgym_fmnist__s79002/runs/s000_baseline/work",
+ "workspace_built": true,
+ "workspace_tree_sha256": "1168c229c121c2909c27035aba70b94c94c182e9f6500b0736fcbbf057f37dcf"
+}

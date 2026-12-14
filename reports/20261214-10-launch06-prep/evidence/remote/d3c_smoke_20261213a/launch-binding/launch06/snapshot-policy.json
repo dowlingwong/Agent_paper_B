@@ -1,0 +1,8 @@
+{
+ "approved_review_commit": "fe1af60f34c5f1990ef1940524570ce9747be56d",
+ "code_only_snapshot": true,
+ "data_symlink": true,
+ "dataset_manifest_sha256": "24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32",
+ "external_symlinks": true,
+ "schema": "d3c_snapshot_policy/v1"
+}

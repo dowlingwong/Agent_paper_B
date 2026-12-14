@@ -1,0 +1,43 @@
+partial-state recorded 2026-12-14T14:31:20Z by compute coordinator card 14 Dec ~15:10
+reason: obsolete harness tip fe04114 (superseded); keep logs, do not delete
+--- run.log tail ---
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+[2026-12-14T11:55:23Z] PASS: checkouts: paper_tip 6cfa88bf8e66f50972851a72717f9cf3fb72c59f tree 1beb3af7d18bdd8ac9fd8fd4febce5cadda02417; paper_base 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4; harness_tip fe04114254b839a9160ea8b80d9803b6cad10814 tree 82ca6b20276a4eae28ba4fbac78b71cfbe06bc5a; harness_base 100dd560a3819853aebe2d366eca581e0bd3014a; static 0af0a49c4bee598231ab6f2193d3e25a93838a9b
+[2026-12-14T11:55:30Z] focused fixture-static: 5 passed in 6.83s
+[2026-12-14T11:55:37Z] focused fixture-launch-new: 1 passed in 6.28s
+[2026-12-14T11:55:43Z] focused fixture-launch-old: 1 passed in 5.71s
+[2026-12-14T11:55:59Z] focused final-fixture-old: 8 passed in 15.44s
+[2026-12-14T11:55:59Z] focused feature-bytes: 18 passed in 0.56s
+[2026-12-14T11:56:04Z] focused audit-readiness: 12 passed in 4.81s
+[2026-12-14T11:56:19Z] focused smoke-driver: 56 passed in 14.02s
+[2026-12-14T11:56:26Z] focused smoke-runner: 20 passed in 7.22s
+[2026-12-14T11:57:24Z] focused harness-c1: 66 passed in 58.20s
+[2026-12-14T11:59:10Z] focused harness-integration: 16 passed in 105.18s (0:01:45)
+[2026-12-14T11:59:10Z] focused noise-floor: 2 passed in 0.11s
+[2026-12-14T11:59:10Z] focused t0-identity: 2 passed in 0.11s
+--- progress.log ---
+2026-12-14T12:05:21Z paper base suite finished
+2026-12-14T12:13:12Z paper tip suite finished
+2026-12-14T13:25:51Z harness base suite finished
+--- suite files ---
+总计 596
+drwxrwxr-x 2 dowling dowling   4096 12月 14 05:25 .
+drwxrwxr-x 9 dowling dowling   4096 12月 14 06:31 ..
+-rw-rw-r-- 1 dowling dowling 288800 12月 14 05:25 harness-base.log
+-rw-rw-r-- 1 dowling dowling    570 12月 14 05:27 harness-tip.log
+-rw-rw-r-- 1 dowling dowling 146505 12月 14 04:05 paper-base.log
+-rw-rw-r-- 1 dowling dowling 153060 12月 14 04:13 paper-tip.log
+-rw-rw-r-- 1 dowling dowling    142 12月 14 05:25 progress.log
+--- sha256 run.log / suite logs ---
+14fcdb680d6547d77252ae65175e3f09e743a1587cf79b6cd4a299fa0c0d7d7c  /home/dowling/r1_tracks/d3c_route1_suites_20261214a/run.log
+8ec7c6fcc423bef43d406d791fde13bdde02b4ff031387ebe791a1c2d272b06a  /home/dowling/r1_tracks/d3c_route1_suites_20261214a/suite/harness-base.log
+5db2abdb17ed269ae6895bfab062c12e0b7c20a940424d925b1c94327ea60306  /home/dowling/r1_tracks/d3c_route1_suites_20261214a/suite/harness-tip.log
+2003390b305e37851ab9dfac685dd791f18fbabf4aba7f221918a3ef2c2ee261  /home/dowling/r1_tracks/d3c_route1_suites_20261214a/suite/paper-base.log
+cc0d18ef79da5ee0eb7a3709891f184c774d5f2def9221e4639446b367807467  /home/dowling/r1_tracks/d3c_route1_suites_20261214a/suite/paper-tip.log
+fabe6f010d8d84f77e16ffa6b7983e813a5dec67ebff7b9d7fce27e9814dfa11  /home/dowling/r1_tracks/d3c_route1_suites_20261214a/suite/progress.log

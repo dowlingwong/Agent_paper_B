@@ -1,0 +1,10 @@
+[2026-12-14T14:41:46Z] Gate A launch-06: static walk
+STATIC_RC=1
+[2026-12-14T14:41:47Z] Gate A launch-06: driver dry walk (no live proposer by card)
+DRYWALK_RC=0
+[2026-12-14T14:41:48Z] Gate A launch-06: live fork+join probe (same isolation.join_cgroup_preexec)
+PROBE_RC=0
+[2026-12-14T14:41:48Z] Gate A launch-06: full 4-arm value-free stub rehearsal
+REHEARSAL_RC=0
+SEAL_RC=0
+[2026-12-14T14:41:58Z] Gate A launch-06 done

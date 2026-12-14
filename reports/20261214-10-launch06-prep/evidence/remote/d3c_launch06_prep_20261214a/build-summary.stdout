@@ -1,0 +1,44 @@
+{"output": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/launch-fixture-receipt.json", "sha256": "b5e55caedbfea2eb60a09ed1f7e9ec236b8e60b02b6345a24d90d3e285ceb31d"}
+{
+ "addendum_sha256": "5a388239108b9d6fa80786d708959467a689709ae75c7ed1d480cc2596eb9631",
+ "attempt_root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-06",
+ "driver_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch06-driver-20261214a.scope",
+ "driver_sha256": "c03b6dd9ce2473a9304b33432557c50d93eb1649d0db2c9c01a22d6ccca80687",
+ "final_fixture_sha256": "e5397adb076733b920317261115187ccc00e8fc09ef433293c2b5b2cf35c2d09",
+ "harness_file_pins_sha256": "9b389949e9c219824cc0ecd06b17045a84c7073be7a4d918c9162fdbb810194d",
+ "launch_fixture_sha256": "b5e55caedbfea2eb60a09ed1f7e9ec236b8e60b02b6345a24d90d3e285ceb31d",
+ "launch_spec_sha256": "c061c881db0ae7064d15e81f75d7a7592bc12ac1a56820f4b10a7be2ed1893e2",
+ "matched_suite_sha256": "361eb8c4aea79b49b2d9dbd0574619681724c3f8c593bfcb35fea02453e579dc",
+ "own_pids": [
+  2663295
+ ],
+ "paper_file_pins_sha256": "173b09cc0c04dec260c61125dd686a9d50997ca59d3045bba7d447bfe67d2180",
+ "pin_supersessions": {
+  "harness_commit": [
+   {
+    "from_sha256": "100dd560a3819853aebe2d366eca581e0bd3014a",
+    "plan_row": "R1-D3C-ROUTE1-SUPERSESSION",
+    "to_sha256": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09"
+   }
+  ],
+  "sidecar": [
+   {
+    "from_sha256": "ac192057befe2d2ebf10f6af03e02ab121bc35cdcb901f18b1fc248de0106857",
+    "plan_row": "R1-D3C-PIN-SUPERSESSION-2",
+    "to_sha256": "d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851"
+   },
+   {
+    "from_sha256": "d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851",
+    "plan_row": "R1-D3C-ROUTE1-SUPERSESSION",
+    "to_sha256": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c"
+   }
+  ]
+ },
+ "prior_attempts_sha256": "425a555e3372f8aa6a57f6c5368cbcbfd1ccedef790ff42d1433ec37f7a10d6c",
+ "proposer_attestation_sha256": "f2a4558f459b38983c25d2ed573a0bb03f519f523a3f86011d64a2cd1e0c3cab",
+ "proposer_identity_sha256": "3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d",
+ "runtime_sha256": "7444eebb27db544c8bfcab645f9ccd67d6dee7542829e0a18dafc01d1412902e",
+ "sidecar_sha256": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c",
+ "snapshot_policy_sha256": "cf5a3d383edc08243e63a86901a9d65abf1632ec8b75f1bd9a8c55df785f19d9",
+ "worker_cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch06-20261214a.scope"
+}
