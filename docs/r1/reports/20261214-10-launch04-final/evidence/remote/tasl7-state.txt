@@ -1,0 +1,23 @@
+host TASL-7 utc 2026-12-14T05:31:19Z
+=== tmux ===
+d3c-proposer-attest-20261214a 0.0 pid=3405267 cmd=bash dead=0
+=== pids ===
+    PID    PPID USER         ELAPSED CMD
+3405543 3405267 dowling        04:22 /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui --host 0.0.0.0 --port 8095
+3405595 3405267 dowling        04:18 python3 /home/dowling/r1_tracks/d3c_proposer_20261214a/runtime/d3c_health_adapter.py --bind 100.106.74.51 --port 8096 --pid 3405543 --lease /home/dowling/r1_locks/gpu0.lock
+=== lease fd ===
+/home/dowling/r1_locks/gpu0.lock
+=== gpu ===
+GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 21570 MiB, 24564 MiB, 580.196.07
+3405543, /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server, 21516 MiB
+=== attest/identity/argv ===
+bcaa5abc8bc6a16f86d727fb27225e48dbd3a378a66194544daac64ae7dbeca6  /home/dowling/r1_tracks/d3c_proposer_20261214a/proposer/proposer-attestation.json
+73fc6802a6039406326091c0b4d78fb71b44bb426bf7d8082504421b30f24bf6  /home/dowling/r1_tracks/d3c_proposer_20261214a/proposer/proposer-identity.json
+b02235945e20bb48f71e99602129d8e9a27d78c236e81c99c6f65a13fce6e51f  /home/dowling/r1_tracks/d3c_proposer_20261214a/proposer/adapter-argv.json
+f7b26c95d80685d7e3ba3563057d3b0ad600c81b5d65541025c2a64a636cfba5  /home/dowling/r1_tracks/d3c_proposer_20261214a/proposer/SHA256SUMS
+=== DONE ===
+D3C_PROPOSER_READY 2026-12-14T05:27:38Z
+=== health .50 from TASL-7 not routable; local .51 ===
+{"status": "ok", "pid": 3405543, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock"}
+=== lease json ===
+{"ended_utc": null, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "held_seconds": null, "host": "TASL-7", "lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3405267, "proposer_pid": 3405543, "schema": "d3c_gpu_lease/v1", "started_utc": "2026-12-14T05:26:57Z"}

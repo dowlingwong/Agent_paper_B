@@ -1,0 +1,35 @@
+host TASL-2 utc 2026-12-14T05:31:45Z
+=== final hashes ===
+8229824f5e078937dad7cb302deb49edc3c284edd0dd079c909b9e5f90519f9b  runtime-04b.json
+261c25b4cecc8421ed4c294a9f5da9629283c021ae350a58891d036b2f40a4cd  launch-04b.json
+e89d2f617a7de48a74a2038cedd8acb2e58ac382a322b6d9a8fa3e6f106b0847  ADDENDUM_D3C_20261213E2.md
+42086633e476f0686ca17205a1c6377a680f3acfa26e0182fe46e84dc72af8f7  d3c_sidecar_launcher.py
+0f9d8f46ccf1301d071ed8175f710f99cfc76ece9f69cd8198669109adfec3e1  prior-attempts-v4.json
+e5b312b51e6c466b02a96c0616456385445497513a6fd0ce3b16b4514b39549a  gate-a-launch-04b-final.json
+9020b8b798f511ae3ad360ce4bc8d15e0e0abd00a6fe776c98ff14e49cfad03f  gate-a-launch-04b-final.txt
+=== runtime attestation ===
+bcaa5abc8bc6a16f86d727fb27225e48dbd3a378a66194544daac64ae7dbeca6  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_attestation.json
+73fc6802a6039406326091c0b4d78fb71b44bb426bf7d8082504421b30f24bf6  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_identity.json
+27c48c32a8851168533955f6ce8351b239a7b886c0b104137826935e274bedf2  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/run-launch-04b.sh
+=== paper checkout ===
+2bd42a462cd403fefda8a207b80099e4f7bbecdb
+0
+=== harness checkout ===
+100dd560a3819853aebe2d366eca581e0bd3014a
+0
+=== tmux ===
+d3c-smoke-20261213b 0.0 pid=1184172 cmd=bash dead=0
+=== own pid 1184172 ===
+    PID    PPID USER         ELAPSED CMD
+1184172 1184171 dowling     08:46:09 -bash
+=== scope ===
+active
+Delegate=yes MemoryMax=8589934592 MemorySwapMax=0 ActiveState=active SubState=running 
+=== gpu ===
+GPU-4d623e76-7587-ee15-a633-46f60d220d94, 394 MiB, 24564 MiB, 580.196.11
+=== launch-04 root absent ===
+ABSENT
+=== lease holders ===
+/home/dowling/r1_locks/gpu0.lock free
+/home/dowling/r1_locks/cpus-0-3.lock free
+/home/dowling/r1_locks/cpus-4-7.lock free

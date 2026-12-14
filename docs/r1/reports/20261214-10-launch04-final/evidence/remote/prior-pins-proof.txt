@@ -1,0 +1,2 @@
+current-sidecar-42086633 STOP SmokeStop a prior STOP record has the wrong schema, launch, attempt, pins, or ordered coverage
+prior-sidecar-ac192057 PASS [1, 2, 3]

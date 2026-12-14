@@ -1,0 +1,11 @@
+--- ../../20261214-10-launch04-prep/evidence/candidate/launch-04b.json	2026-12-14 06:23:28
++++ final/launch-04b.json	2026-12-14 06:28:46
+@@ -36,7 +36,7 @@
+     "driver_interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+     "independent_review_commit": "1b3900b44527a24871e2acc354c176b3da656e3a",
+     "launch_id_and_fresh_attempt_root": "d3c-smoke-20261213b:/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-04",
+-    "smoke_runtime_sha256": "4b2a50e22d0a026cb9bbbb922636981a18f5ddc2d6688cd59bc7b69aa62ff352"
++    "smoke_runtime_sha256": "8229824f5e078937dad7cb302deb49edc3c284edd0dd079c909b9e5f90519f9b"
+   },
+   "paper_commit": "2bd42a462cd403fefda8a207b80099e4f7bbecdb",
+   "pins": {

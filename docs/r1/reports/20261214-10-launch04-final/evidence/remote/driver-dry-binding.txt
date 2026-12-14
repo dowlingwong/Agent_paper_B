@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04-final-staging/dry_binding.py", line 45, in <module>
+    prior = S._validate_prior_attempts(binding, spec, out)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04/paper/r1/c3/d3c_smoke.py", line 736, in _validate_prior_attempts
+    raise SmokeStop("a prior STOP record has the wrong schema, launch, attempt, pins, or ordered coverage")
+r1.c3.d3c_smoke.SmokeStop: a prior STOP record has the wrong schema, launch, attempt, pins, or ordered coverage
+DRY_BINDING_RC=1

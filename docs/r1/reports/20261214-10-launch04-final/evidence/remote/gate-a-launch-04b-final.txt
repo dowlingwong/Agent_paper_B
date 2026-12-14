@@ -1,0 +1,91 @@
+
+== binding chain ==
+PASS addendum.launch_spec_sha256 == sha(launch-04): 261c25b4cecc8421ed4c294a9f5da9629283c021ae350a58891d036b2f40a4cd
+PASS launch-04.notes.smoke_runtime_sha256 == sha(runtime-04): 8229824f5e078937dad7cb302deb49edc3c284edd0dd079c909b9e5f90519f9b
+PASS addendum.prior_attempts_sha256 == sha(prior-attempts-v4): 0f9d8f46ccf1301d071ed8175f710f99cfc76ece9f69cd8198669109adfec3e1
+PASS launch-04.attempt == 4 and prior current_attempt == 4
+PASS prior attempts are exactly [1, 2, 3]: [1, 2, 3]
+PASS launch-04 root is launch-04 and differs from every prior root
+PASS addendum root == launch-04 root
+PASS addendum.note_sha256 == sha(signed note): 519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440
+
+== file paths ==
+PASS hash proposer model: /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75 expected 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75
+PASS hash llama-server binary: /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b expected b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b
+INFO runtime.driver_interpreter: path resolves through a link: /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 -> /home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12
+PASS executable runtime.driver_interpreter: /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+PASS hash paper pin docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04/paper/docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178 expected 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
+PASS hash paper pin docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04/paper/docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json 8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd expected 8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd
+PASS hash paper pin docs/r1/reports/arms_t1_20261206/a1_a2_constants.json: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04/paper/docs/r1/reports/arms_t1_20261206/a1_a2_constants.json 6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c expected 6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c
+PASS hash paper pin r1/scripts/configs/trackp_ada_v1.json: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04/paper/r1/scripts/configs/trackp_ada_v1.json bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908 expected bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908
+PASS hash paper pin r1/tests/fixtures/d3c_fixed_smoke/e1_record.json: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04/paper/r1/tests/fixtures/d3c_fixed_smoke/e1_record.json f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a expected f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a
+PASS hash paper pin sweep2/t1_tasl/g1b_tasl_spec.json: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04/paper/sweep2/t1_tasl/g1b_tasl_spec.json 7ff3c95b963a2f1690461ca58dc98bec7ad79e31ccbbe159c57004716a8cc5f7 expected 7ff3c95b963a2f1690461ca58dc98bec7ad79e31ccbbe159c57004716a8cc5f7
+PASS hash sidecar launcher: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04-candidate/d3c_sidecar_launcher.py 42086633e476f0686ca17205a1c6377a680f3acfa26e0182fe46e84dc72af8f7 expected 42086633e476f0686ca17205a1c6377a680f3acfa26e0182fe46e84dc72af8f7
+PASS hash launch-04: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04-candidate/launch-04b.json 261c25b4cecc8421ed4c294a9f5da9629283c021ae350a58891d036b2f40a4cd expected 261c25b4cecc8421ed4c294a9f5da9629283c021ae350a58891d036b2f40a4cd
+PASS hash runtime-04 (self-bound by launch-04): /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04-candidate/runtime-04b.json 8229824f5e078937dad7cb302deb49edc3c284edd0dd079c909b9e5f90519f9b expected 8229824f5e078937dad7cb302deb49edc3c284edd0dd079c909b9e5f90519f9b
+PASS hash proposer adapter: /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/d3c_health_adapter.py 02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d expected 02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d
+PASS absent as required (runtime.sidecar_command[11]): /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/intents/d3c-smoke-20261213b-launch-04.json
+PASS hash proposer attestation: /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_attestation.json bcaa5abc8bc6a16f86d727fb27225e48dbd3a378a66194544daac64ae7dbeca6 expected bcaa5abc8bc6a16f86d727fb27225e48dbd3a378a66194544daac64ae7dbeca6
+PASS hash proposer identity: /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_identity.json 73fc6802a6039406326091c0b4d78fb71b44bb426bf7d8082504421b30f24bf6 expected 73fc6802a6039406326091c0b4d78fb71b44bb426bf7d8082504421b30f24bf6
+PASS hash worker runtime: /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/worker_runtime_torch312.json ede7ef63e8e4887eba14357fa00294671606eaca196fcd893dd8c0943484c338 expected ede7ef63e8e4887eba14357fa00294671606eaca196fcd893dd8c0943484c338
+PASS hash dataset manifest: /home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist/data_manifest.json 24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32 expected 24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32
+INFO runtime.interpreter: path resolves through a link: /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python -> /home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12
+PASS executable runtime.interpreter: /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python
+
+== expected paths ==
+checked 61 expected paths
+PASS A5 base contains exactly the 13 manifest files: 13 files
+PASS node spec raw_sha256 == launch-04.node_spec_sha256: 65f229affedca7abcc0a78792053cf5fa3c8a1237bf683298faa03e674a152e9
+PASS node tree start_code == launch-04.pins.start_code: f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef
+
+== sidecar argv ==
+PASS --launch == launch-04: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04-candidate/launch-04b.json
+PASS --runtime == runtime-04: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04-candidate/runtime-04b.json
+PASS --record == fresh launch-04 intent: /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/intents/d3c-smoke-20261213b-launch-04.json
+PASS --paper == live paper checkout: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04/paper
+PASS sidecar launcher == runtime.sidecar_runtime_path: /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04-candidate/d3c_sidecar_launcher.py
+PASS sidecar argv has no earlier launch/runtime target: /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 -I -B /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04-candidate/d3c_sidecar_launcher.py --launch /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04-candidate/launch-04b.json --runtime /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04-candidate/runtime-04b.json --paper /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04/paper --record /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/intents/d3c-smoke-20261213b-launch-04.json --owner 741fd30387da67c8a31ef5b488d31e11ff1a9abccdc2de2a75b535bc9d8308b0 --port 8765
+PASS sidecar owner is a fresh 64-hex token: 741fd30387da67c8a31ef5b488d31e11ff1a9abccdc2de2a75b535bc9d8308b0
+PASS worker interpreter == worker_runtime.worker_python: /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python
+
+== sidecar launcher no-model pin check ==
+PASS sidecar.verify() returned the launch spec and runtime
+PASS sidecar.verify(): sidecar pin=42086633e476f0686ca17205a1c6377a680f3acfa26e0182fe46e84dc72af8f7 runtime=8229824f5e078937dad7cb302deb49edc3c284edd0dd079c909b9e5f90519f9b
+
+== prior rows and launch fixture ==
+PASS prior attempt 1 row keys: []
+PASS prior attempt 1 paper_commit format: e277cf48dbfa0ea811329f457e19ee3ff13c19b7
+PASS prior attempt 1 commit is an ancestor of launch-04: e277cf48dbfa0ea811329f457e19ee3ff13c19b7
+PASS prior attempt 2 row keys: []
+PASS prior attempt 2 paper_commit format: e277cf48dbfa0ea811329f457e19ee3ff13c19b7
+PASS prior attempt 2 commit is an ancestor of launch-04: e277cf48dbfa0ea811329f457e19ee3ff13c19b7
+PASS prior attempt 3 row keys: []
+PASS prior attempt 3 paper_commit format: e277cf48dbfa0ea811329f457e19ee3ff13c19b7
+PASS prior attempt 3 commit is an ancestor of launch-04: e277cf48dbfa0ea811329f457e19ee3ff13c19b7
+PASS launch fixture schema/pass
+PASS launch fixture model_digest == launch a5_model: a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+PASS launch fixture record_sha256 == runtime fixed E1 record: f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a
+PASS launch fixture call_index is the fixed E1 step: 21
+
+== attempt roots ==
+PASS current launch-04 root absent: /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-04
+PASS prior attempt 1 seal hash: /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01/SHA256SUMS
+PASS prior attempt 1 terminal record present: STOP.json
+PASS prior attempt 2 seal hash: /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02/SHA256SUMS
+PASS prior attempt 2 terminal record present: STOP.json
+PASS prior attempt 3 seal hash: /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-03/SHA256SUMS
+PASS prior attempt 3 terminal record present: STOP.json
+
+== summary ==
+{
+ "addendum_e": "e89d2f617a7de48a74a2038cedd8acb2e58ac382a322b6d9a8fa3e6f106b0847",
+ "expected_paths": 61,
+ "failures": [],
+ "launch_04": "261c25b4cecc8421ed4c294a9f5da9629283c021ae350a58891d036b2f40a4cd",
+ "paths_checked": 32,
+ "prior_attempts_v4": "0f9d8f46ccf1301d071ed8175f710f99cfc76ece9f69cd8198669109adfec3e1",
+ "runtime_04": "8229824f5e078937dad7cb302deb49edc3c284edd0dd079c909b9e5f90519f9b",
+ "warnings": []
+}
+
+FAILURES 0
