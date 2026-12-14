@@ -1,0 +1,41 @@
+{
+ "base": {
+  "errors": 6,
+  "failed": 58,
+  "passed": 5959,
+  "skipped": 145,
+  "summary": "58 failed, 5959 passed, 145 skipped, 28 warnings, 6 errors, 71 subtests passed in 371.47s (0:06:11)",
+  "warnings": 28
+ },
+ "base_commit": "8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4",
+ "c1": {
+  "commit": "9390348c40039cd832d0fd7da2daefcf680e0bdd",
+  "launcher_sha256": "d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851",
+  "log_sha256": "eff1947526856f8bfddb482b89fa4241343423f342153b65eb0d1294f8609223",
+  "log_tail": "25 passed in 0.23s",
+  "passed": 25,
+  "skipped": 0
+ },
+ "driver_sha256": "95aeb575913005ec4b42add79f16e74fbb2542b286e3b48ccb0fb0b07594b525",
+ "final_fixture_receipt_sha256": "4d80dc9747ea8fdc7471e36ea93496cc58048ad7586ec809ce59fe168778c340",
+ "focused_evidence_sha256": {
+  "audit_readiness": "fede2e76f175f35d81f912f03ad6b11dcb6761e924c7d57d5f8152a641a0ef0b",
+  "feature_bytes": "78da29505a63b6c90e117eefe620e846ea1519db7324d674af4a1cbaa525493c",
+  "fixture": "250dad09d5e1999bec7b385322f5052a553d3fd449b1e0aebd1ddaa0b505105c",
+  "noise_floor_import_closure": "dc59cd0f454b962cc54967496819b62981eb12124147973ccebe4ca52106cb87",
+  "t0_loop_identity": "a427cd84cb14a15af598f7fd094a98f06ab862edf253331db6416f8e50a28ac1"
+ },
+ "harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a",
+ "matched_suite_receipt_sha256": "a3d63c5436f8f73f34f179f53fec24362824336c254b7a128c858d5e0beb31eb",
+ "new_failure_error_ids": [],
+ "tip": {
+  "errors": 6,
+  "failed": 58,
+  "passed": 6369,
+  "skipped": 138,
+  "summary": "58 failed, 6369 passed, 138 skipped, 28 warnings, 6 errors, 71 subtests passed in 484.08s (0:08:04)",
+  "warnings": 28
+ },
+ "tip_commit": "c2bdf9aa8d2b6072f76d903c53140727d22e0ed5",
+ "tip_tree": "626c37d7e91e0053d41e6245f7f266cb1a61d4c8"
+}

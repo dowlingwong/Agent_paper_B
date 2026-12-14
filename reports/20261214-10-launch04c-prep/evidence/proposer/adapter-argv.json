@@ -1,0 +1,19 @@
+{
+ "adapter_pid": 3429223,
+ "argv": [
+  "python3",
+  "/home/dowling/r1_tracks/d3c_proposer_20261214b/runtime/d3c_health_adapter.py",
+  "--bind",
+  "100.106.74.51",
+  "--port",
+  "8096",
+  "--pid",
+  "3429128",
+  "--lease",
+  "/home/dowling/r1_locks/gpu0.lock"
+ ],
+ "bind": "100.106.74.51",
+ "llama_pid": 3429128,
+ "routable_base_url": "http://100.106.74.50:8096/v1",
+ "upstream": "127.0.0.1:8095"
+}

@@ -1,0 +1,26 @@
+[2026-12-14T07:39:17Z] remote-name=d3c-launch04c-stage-20261214g task=compute/20261213-10 host=TASL-2
+[2026-12-14T07:39:17Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 (Python 3.12.16)
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+[2026-12-14T07:39:19Z] PASS: checkouts: paper c2bdf9aa8d2b6072f76d903c53140727d22e0ed5 tree 626c37d7e91e0053d41e6245f7f266cb1a61d4c8; harness 100dd560a3819853aebe2d366eca581e0bd3014a
+[2026-12-14T07:39:19Z] PASS: sidecar d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851; final-fixture 4d80dc9747ea8fdc7471e36ea93496cc58048ad7586ec809ce59fe168778c340; matched a3d63c5436f8f73f34f179f53fec24362824336c254b7a128c858d5e0beb31eb
+TEMP_RUNTIME_SHA256 4a1a34362b0bdf088c814d24519458fab9347fe001c8815ac1f4fdd30cbabbca
+TEMP_LAUNCH_SHA256 ac77a9edf87d353129bc4b4d19b4a2baa7e078bb2b5958ab4378b6ad0fcd1596
+{"output": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04c/launch-fixture-receipt.json", "sha256": "b5e55caedbfea2eb60a09ed1f7e9ec236b8e60b02b6345a24d90d3e285ceb31d"}
+LAUNCH_FIXTURE_IDENTITY_OK {"call_index": 21, "model_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e", "record_sha256": "f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a", "sigma_node": 0.004375999475774913}
+[2026-12-14T07:39:24Z] PASS: launch-fixture receipt b5e55caedbfea2eb60a09ed1f7e9ec236b8e60b02b6345a24d90d3e285ceb31d
+D3C_LAUNCH04C_STAGE_DONE 2026-12-14T07:39:24Z
