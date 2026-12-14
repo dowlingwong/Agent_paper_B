@@ -1410,3 +1410,66 @@ Only these fields changed:
 - the G6-1 harness matched suite, 0 new and 0 missing.
 
 G6-3 still applies at launch: launch from `tmux -L d3c-l06`, with the worker scope alive and an attestation less than 24 h old (it expires `2026-12-15T17:32:03Z`).
+
+---
+
+## Bounded co-tenancy sample retry (`c4a3a538d4accf47fe0251a0c954635ed9ed3747` on `d50ef40e`)
+
+**Verdict: ACCEPT.** There is one mandatory record item (MR-1), and the matched suite must finish with 0 new FAILED/ERROR IDs. The diff touches only `r1/c3/d3c_smoke.py` and its tests. The driver is now `a222895740dd6f5c8a111a6e29c60c247e3665262ec4c2d9b0009add9cb44015`, recomputed.
+
+Desk run, harness `51c4a169`: focused lane **93 passed, 1 skipped** (Linux-only test).
+
+### (1) A retry cannot hide co-tenancy
+
+**What counts as a successful sample.** Only a successful sample adds to `samples`, `foreign_seen` and the peak values. A failed attempt is a gap and asserts nothing.
+
+**How long a gap can be.** There are at most 3 retries per sample, after delays of 0.5, 1 and 2 seconds, and each attempt times out after 5 seconds. So the longest unobserved stretch per sample is about 23.5 seconds. On the fourth failure the run STOPs (`monitor.errors`).
+
+**What else STOPs the run:**
+- **Foreign process.** One seen in any successful sample, including a sample taken on a retry, STOPs the run. The monitor's loop also ends at once.
+- **Bad output.** Output that cannot be parsed, or a PID that is not an integer, now counts as a failure that is retried and then STOPs. Before, such a row counted as an unknown foreign process.
+
+`retry_count` and `retry_errors` (with foreign PIDs scrubbed) go into each run's co-tenancy record. So the unobserved time is bounded by count × 23.5 s, which keeps the isolation evidence valid.
+
+**Minor, next change.** Also record the monotonic start and end of each retry episode. That would give measured gaps rather than only the bound.
+
+### (2) The 5-second timeout adds no risk
+
+Before this change, a hung `nvidia-smi` could block the monitor thread, and `stop()` would then hang the driver. Now a timeout kills only our own `nvidia-smi` child, and the timeout counts as a failed attempt.
+
+`end` is taken before `monitor.stop()`, so worker-run durations are unaffected. The join can add up to about 24 seconds of wall time.
+
+### (3) The tests are real
+
+There are four new tests:
+- a transient failure followed by success continues and is recorded;
+- three failed retries STOP;
+- unparsable output is retried;
+- a foreign process seen on a retry STOPs.
+
+They replace only `subprocess.check_output` and `time.sleep`. They drive the real `_CoTenancyMonitor.sample` and `_stop_or_reclassify_co_tenancy`.
+
+### (4) Is a supersession note needed?
+
+The signed note fixes three things:
+- admission requires zero foreign processes;
+- the R1-CARD-SHARE reading;
+- foreign counts and memory are recorded at start and end.
+
+It says nothing about how often the monitor samples or how it retries. A recorded retry therefore needs no change to the signed note.
+
+The change also makes **any** foreign process during a run a STOP. Before, the run continued and was reclassified only on a timeout or OOM. This is stricter than R1-CARD-SHARE's "share and record". It is conservative, it decides no outcome, and it only produces a sealed STOP and a retry. It is acceptable under coordinator authority.
+
+**MR-1 (mandatory, coordinator record).** The supersession row must state both rule changes in its text, and inform the author:
+- the bounded retry and its maximum gap;
+- STOP on a foreign process during a run.
+
+### (5) Hashes for the row
+
+- **Driver:** `r1/c3/d3c_smoke.py` `c03b6dd9ce2473a9304b33432557c50d93eb1649d0db2c9c01a22d6ccca80687` → `a222895740dd6f5c8a111a6e29c60c247e3665262ec4c2d9b0009add9cb44015`.
+- **Launch commit:** `c4a3a538d4accf47fe0251a0c954635ed9ed3747`. It descends from `d50ef40e`, so attempt 6 stays a valid ancestor row.
+- **Unchanged:** the spec pins and the chains.
+- **Must be recomputed:**
+  - `paper_file_pins_sha256` (only the driver entry changes);
+  - the final-fixture and matched-suite receipts at the new commit;
+  - prior-attempts-v7, which adds attempt 6 with `paper_commit` `d50ef40e`.
