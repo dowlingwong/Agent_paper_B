@@ -1,296 +1,385 @@
-# Paper C Q1 v1.0 · Does looking one edit further improve the final classifier?
+# Paper C Q1 v1.1 · Does looking one edit ahead beat tuning a keep threshold?
 
-14 December 2026 · `writer/20261214-02` · **Design for review only. Defer collection.**
-Research base `13d12cfcdd9f6821b33e51e923a5f603bbebda8c`, including the
-[ICML plan](../../../canon/PAPER_C_PLAN.md) at `d24a0159`. No experiment, seed assignment,
-protected read, new claim or change to the [decision register](../PLAN.md#10-open-decisions).
+14 December 2026 · `writer/20261214-02` · **Design only. Do not collect.** Revision of
+[`4b40fa83`](https://github.com/dowlingwong/Agent_paper_B/commit/4b40fa834674604d80c96cbec452f86633955aee)
+after [Tier E requested revision](https://github.com/dowlingwong/Agent_paper_B/blob/980b036fdf0c6dceedf2c057589efed39f1fa431/reports/20261214-paperc-q1-design-review.md).
+The [ICML plan](../../../canon/PAPER_C_PLAN.md) at `d24a0159` and [published decisions](../PLAN.md#10-open-decisions)
+remain in force. No seed allocation, launch, protected access, retry, release or change to a frozen analysis.
 
-A trained edit ties the incumbent. Keeping it may make the **next** edit more promising.
-Would a controller that anticipates that opportunity finish with a better classifier than
-one that prices its remaining runs but assumes its choices do not change future proposals?
-Start both searches over, let each change its own history, and compare their final validation
-accuracy on the same fresh seeds. Do not replay the winner's path through the other policy.
+A candidate ties the incumbent. Keeping it might make the next edit more valuable. Or the
+search might simply discard too many ties. Give a fixed threshold every chance to fix that
+second problem, including the option to keep every eligible edit. Then restart each policy
+from the same point and compare their final validation gains on fresh splits.
 
-**Why not run now?** On digits, [889 of 1,200 decisions](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md)
-were near the keep threshold (60 roots; 74.08%, cluster interval 71.18–76.79%). The median
-retained increment was 0.548 task noise units. These pass the relevance and stakes checks,
-not a test of looking ahead. In the [24-root feasibility study](../reports/paperc_digits_e2_fork_20261206/RESULT.md)
-only one sampled candidate was kept naturally. The fitted Q2 rule kept **all 15** late
-candidates, just like always-keep. `R1-PAPERC-Q2-FREEZE-STOP` closes that line. No new
-late forks or refit. The [oracle demonstration](paperc_icml_outline_20261213/README.md)
-gained 0.000442 per decision in single-channel worlds, was unresolved with opposing
-channels and lost 0.000464 in the null world. These are computed examples, not an effect
-size or variance for real campaigns. Neither Q2 result satisfies the prospective real-fork
-step in `R1-PAPERC-LOOKAHEAD-SCOPE`. Keep Q1 conditional on a separately reviewed resolution
-of that prerequisite; do not treat this card as permission to bypass it. Q3 keeps its own
-`R1-PAPERC-GONOGO` and separate test. No RL training here.
+**Proposed primary contrast L minus S\*, pending author amendment of canon §2.** L anticipates the
+next opportunity. S\* uses one cutoff tuned on development campaigns. Select and test L
+against the same S\*. The budget-aware one-step rule B is secondary. After paying to run
+the candidate, keeping and discarding leave identical budgets. Under B's exogenous model
+both choices have the same future value `V(w,c)`. Comparing `m + V` with `V` is exactly
+`m > 0`, already on the static grid. No fitted dynamic program can improve that E2 decision
+under this model. The execute decision (E1) stays fixed throughout.
 
-## 1. One population, one primary difference
+**Two separate author decisions remain open.** The current alternative is L versus B,
+with a tuned static secondary. If retained, select against B too and return for redesign
+and review. A win could just reflect a better cutoff. Do not switch analyses after seeing
+results. Independently, `R1-PAPERC-LOOKAHEAD-SCOPE` orders Q2 before Q1. The digits Q2
+rule kept all 15 late candidates, exactly like always-keep. `R1-PAPERC-Q2-FREEZE-STOP`
+closed that line. Neither that STOP nor the [computed oracle examples](paperc_icml_outline_20261213/README.md)
+satisfy the prospective real-fork prerequisite. Keep the late-fork line closed. Drop any title promising predictable beneficial switches. Without
+an explicit sequencing exception, defer Q1. The Q3 training gate under `R1-PAPERC-GONOGO` stays in force.
 
-Use `digits_mlp` only, the a03 validation task, start configuration, split law and guarded
-first comparison. Draw new independent instance seeds, not new datasets. A root is the
-node, instance seed and start bytes. Reuse of the fixed configuration and edit templates
-limits inference to new searches from this start. Inventory template overlap across splits.
-On each root reset the full initial state for each arm. Use the same Gemma 4 31B-it
-(`gemma4_31b`, thinking off), decoding, memory, legal edits, immediate forecast, training
-recipe, seeds by event index and device class. Permit the ledgers to diverge after choices.
+## 1. What is measured and held fixed?
 
-* Cap each campaign at **20 charged candidate runs and 80 manager calls**, including
-  revisions and invalid calls. Execute every admissible candidate once. A charged divergence
-  spends a run and cannot be kept. A charged invalid parse is an outcome. Debit before the
-  keep decision (E2); compare even the first success with the measured start. Stop at either
-  cap, after resolving the last paid candidate. No execute/skip discretion (E1), verification,
-  incumbent re-audit, extra policy calls or retrospective best-of-history selection. Charge
-  one common measured start separately. No eligible E2 still gives a terminal incumbent:
-  audit the unchanged start, retain zero gain and the empty-decision receipt.
-* For arm `j`, `Y_ij` is mean validation accuracy of its terminal incumbent minus that of
-  the start on **ten fresh paired audit seeds**. Audit after closure, invisible to all arms.
-  Share a start fit only under identical hashes and seeds. Never select a model on test
-  audits. The primary estimand is `E[D_i | frozen artifacts]`, `D_i = Y_iL − Y_iB` over
-  fresh roots, not over edits or training runs. Publish `L−S` and `B−S` with unadjusted
-  paired intervals as descriptive checks. No extra confirmatory family.
+One root combines the handwritten digit task (`digits_mlp`), a fresh instance seed and the fixed start. Use the [a03 specification](PAPERC_DIGITS_E2_PILOT_A03_SPEC_20261202.json)
+for start `213559b9…`, Gemma 4 31B-it Q4_K_M `2959c1b0…`, thinking off, temperature 0.2,
+single edits, append-only summary and worker recipe. Reset each arm, including memory and
+cursors. Share immutable inputs, paired random streams and device class. Let later histories diverge.
 
-## 2. Which policies qualify?
+* Measure the start once, separately. Allow **20 charged candidate runs and 80 manager
+  calls** per campaign. Count revisions and invalid calls. Execute every admissible edit
+  once. Charge failed runs. Never keep them. Compare the first success with the measured
+  start. At E2, after both debits, choose only for a finite, valid, effectively changed
+  candidate with both actions legal. Forced discards, repeats and no-ops are not choices.
+  Resolve the last paid edit even at a cap. No verification, re-audit for control, policy
+  calls or retrospective selection. Audit the last incumbent. No eligible decision means
+  the start remains, zero gain, an empty-decision receipt and no replacement.
+* **Audit split check.** [Search](../../../paperC/src/paperc/e2_pilot_run.py#L487-L490)
+  fixes training and split seeds to the instance. [Audit](../../../paperC/src/paperc/e2_pilot_run.py#L427-L438)
+  calls [run_config](../../../r1/c3/audit.py#L363-L370) with each fresh seed for **both**.
+  The [pinned benchmark](https://github.com/dowlingwong/autoresearch_harness/blob/a3fedbbd44309b3fdf99d853ad841b9ec2c299e2/nodes/digits_mlp/benchmark.py#L41-L56)
+  stratifies 1,797 images into 1,078 training, **359 validation** and 360 internal test
+  images. The benchmark also computes an internal test metric. Require a reviewed
+  validation-only output path before any run and keep that metric out of logs, policy
+  inputs and analysis. Require different split seeds and validation-index sets from search, verified by
+  hashes. Because both draws use the **same pool**, images may overlap.
+  Claim only fresh-split validation performance. A truly untouched
+  image cohort would require another design and approval.
+* After the search ends, refit start and endpoints on **ten** common fresh joint seeds per root,
+  invisible to search. `Y_ij` is mean validation accuracy for arm j's final configuration
+  minus the start mean. Share start audits only with identical bindings. Estimate the
+  expectation of `D_i = Y_iL − Y_iS*` over fresh roots conditional on frozen policies.
+  Each root contributes one difference regardless of the ten audit seeds. Report
+  template overlap, audit variability, pairing and actual costs.
 
-Use the same frozen a03 immediate prediction `m` in raw accuracy units, based on information
-available after measuring the candidate but before choosing. Pin its exact implementation,
-units and tie handling before development. A missing required forecast stops the stage.
-All policies can see the same history and remaining worker and call credits `(w,c)`.
+**Immediate forecast.** At a03 commit `b4f14a2b0b2c6ab23d5545302c7355848d5ceb3f`, use the
+[prior and posterior](../../../paperC/src/paperc/e2_pilot.py#L139-L151),
+[Forecast.moments](../../../r1/c3/prior_model.py) and [G2 constants](../reports/d3_g2_20261127/d3_constants.json)
+(SHA-256 `4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93`).
+Use `nodes.digits_mlp.A1`, zero inert mass, `tau_floor_z=.15`, `σ = σ_cmp = σ_node =
+0.006613322803772441`. For candidate minus recorded incumbent validation accuracy `d`,
+use `m = μ + τ²/(τ²+σ²) × (d−μ)` in raw units, binary64 in source order. Keep full precision.
+A measured tie (`d=0`) can have a nonzero forecast. A strict cutoff discards equality.
+Log inputs, forecast, code hashes and recommendations before acting. Missing or nonfinite
+required inputs stop the stage. The a03 extractor checks **B** actions only. A new reviewed
+adapter must replay each specified rule.
 
-**B, budget-aware one-step.** Fit the exogenous distribution of call outcomes on training
-histories only, pooling over choices. Tabulate no-run calls, charged failures and successes
-with their `m`. Under that model compute the expected remaining gain `V(w,c)` backwards:
-zero if either balance is zero; otherwise average `V(w-r,c-1) + u` over calls, where `r`
-is the run debit (0 or 1), and `u=max(m,0)` on success and zero otherwise. This accounts
-for wasted calls and the finite opportunity cost `V(w,c)−V(w−1,c)` when `w>0`. At E2 the
-run is **already spent**. Keep offers `m+V(w,c)` and discard `V(w,c)`: keep iff `m>0`.
-Check this equality at every reachable budget pair. Charging only keep would manufacture
-a weak comparator. The DP is strong within this exogenous additive model; it cannot show
-an allocation effect with E1 fixed. The test changes the forecast of **future opportunities**.
+## 2. Spend first on finding out whether the decision matters
 
-**S, tuned static.** Keep iff `m>h_S`. On a separate 32-root development grid run all
-five thresholds `0, −0.25, +0.25, −0.5, +0.5` times the frozen `σ_node`, in that tie-break
-priority. Maximize mean terminal gain assessed with development-only validation replicates.
-These replicates are never test audit seeds. If S equals B, retain and disclose the duplicate
-rule; do not swap in another threshold. This checks whether simply shifting the cutoff suffices.
+Each step below has a fixed endpoint and its own review. No automatic transition.
 
-**L, two non-RL planning candidates.** Estimate the value of the *next* successful E2
-opportunity, not the realized return of the entire logging policy. From each training E2
-row record `(runs consumed, calls consumed, max(m_next,0))` up to and including the next
-such opportunity, or a zero payoff at termination. Group by current `m>0` and `w>10`
-and by current keep/discard. For a query `(w,c)`, zero any payoff whose intervening debits
-exceed either balance; zero both forecasts at a terminal boundary. Use the within-cell
-normalized inverse marginal action-probability weighted mean for each action. Let `C` be
-keep minus discard. Compare `m + λC` with zero for `λ=1/2` and `1`, discarding ties.
-This is a short planning approximation, not an identified causal continuation label:
-coarse histories and censoring at the logging budget can distort `C`. The two candidates
-shrink the **same** estimate differently. No test refit, new teacher, fitted fork target,
-or selection among RL methods. This narrower ladder and B rather than N1 as primary
-reference are proposals relative to [rev 2 §§2,7,11](../../../paperC/docs/proposals/PAPER_C_SEQUENTIAL_POLICY_PLAN_20261104.md),
-not retroactive changes to a comparison.
+**G0 · desk evidence, no new runs.** [Local's reviewed check](https://github.com/dowlingwong/Agent_paper_B/blob/7be0d5cbd25801066674a7d38d3583c0c1455d8d/docs/r1/reports/paperc_q1_desk_20261214/README.md)
+finds no binding call cap in 60 a03 roots, 24 fork references or 96 branches. At the
+24 sampled decisions, the best five-point cutoff kept 18 versus B's one. Adding always-keep
+made it the winner in all 24 leave-one-out refits. Even choosing the better observed action
+in hindsight added just **0.000279** over always-keep on these pairs under fixed N0
+continuation. This is not a bound on a new campaign. The [889/1,200 near-threshold decisions](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md)
+show how often edits were close to the cutoff. The a03 summary lacks root-level paired
+start and endpoint audits, so `SD(Y_B)` remains **unmeasured**. Do not infer it from quantiles or forced forks.
+With equal arm SD `s`, paired SD would be `s√(2−2ρ)`, e.g. `0.71s–1.41s` for correlation
+0.75 to 0. Only a separately approved G1 could measure this spread.
 
-### Development order and lock
+**G1 · headroom, before any support collection.** If separately approved, run 32 fresh
+development roots × six policies (about **9.2 held GPU-hours** typical). First verify
+all 32 paired roots and their audits. Any incomplete root blocks the screen.
+Keep iff `m > h`. The six rules use `h/σ = 0, −0.25, +0.25, −0.5, +0.5, −∞` in tie priority, last = always-keep.
+Rank by mean audited development gain. Report every paired SD, `SD(Y_B)`, correlation,
+zero mass, first divergence, both switch directions, remaining budgets and failures.
 
-1. Tune S as above. Then budget the [support design](../../../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md):
-   600 disjoint roots, 40 per frozen base × exploration component (32 fit, 8 held out).
-   Use the five SPT-2 bases N0, N1, N3, N4 and N2, each plain and with uniform legal-action
-   exploration at 0.10 and 0.25. Pin the logging versions independently **before** this
-   stage; N3/N4 logging rules cannot depend on the transitions about to be collected.
-   Reconcile the E2-only projection and any coinciding components in review. Record the
-   balanced random assignment, component, exploration draw and the history-updated marginal
-   mixture propensity. Distinguish natural and randomized actions. Forced restores contribute
-   **zero** support rows. The 480 fit roots supply B and L; 120 held-out roots screen support.
-2. On 48 new development roots run B, S and both L candidates from scratch, regardless of
-   the sign of their fitted gains. Apply `R1-PAPERC-OPE-SUPPORT` and the [19 Nov addendum](../../../paperC/docs/PLAN_ADDENDUM_20261119.md)
-   §§A.5–D. Require ≥30 training decisions per legal action per visited sign × budget cell,
-   stage/action coverage for backups, positive propensity for required actions and held-out
-   fitted-Q evaluation ESS ≥200 decisions per policy. Report distinct roots too. Empty means
-   neither logging nor **any** development policy visited it. Candidate-only visits fail.
-   Report the trajectory-weight diagnostic separately. No filling a sparse early-keep cell
-   with forced outcomes, post hoc merging or dropping starts.
-3. Require B and S to qualify. For each L require both actions on development and a different
-   choice from B on at least 8 distinct B-path roots, scored before outcomes. Also require
-   that no single threshold on `m` reproduces all those shadow recommendations on the full
-   B-path panel (some kept `m` ≤ some discarded `m`). This screens out always-keep and
-   a pure level shift, not low precision. Among eligible L choose the largest **paired mean
-   gain over S** on the same 48 roots, exact tie to `λ=1/2`, even if both lose. Publish all
-   candidates, exclusions and the selection gap. No eligible L → defer; no fallback to Q2.
-4. Hash policies, code, development inputs, transitions, feature cutoff, thresholds and seeds.
-   Independently replay the lock. Price a disjoint 48-root **development precision** block
-   with the locked three arms for variance, pairing, support drift, failure rates and costs,
-   not ranking. No new candidate, threshold or claimed effect from this block. A support
-   failure here stops advancement. Before test, require the full simulation below, a fixed
-   affordable `n`, reviewed roster, reviewed launch commit and new authorization.
+1. If always-keep is joint or sole best, **stop and redesign**. A constant preference is
+   plausible enough to defer the 600-root support block.
+2. Let `R` be largest minus smallest arm mean. For each of the five non-B rules compute
+   its paired difference from B and upper endpoint `mean + t(.99,31) × SE` (one-sided
+   Bonferroni across five). For this screen only use the observed constant at zero SD.
+   Let `U` be the maximum of these and zero. If `R < 0.001` **and** `U < 0.002`, stop for
+   limited headroom on this grid. This heuristic can miss a useful dynamic rule.
+3. Otherwise report the costs and rerun the §5 scenarios with each observed paired
+   SD and tie fraction (replace .6 with the non-tie fraction in both denominators,
+   report a degenerate pair as unsized) before a separate support decision. No favorable subset, extension
+   or smaller margin. The static pairs cannot supply the future L variance.
+   Freeze the G1 winner `S0` for logging only. An inconclusive screen is not evidence for L.
 
-## 3. Seed separation and execution contract
+**G2 · train and check support.** Follow the [15-component design](../../../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
+and `R1-PAPERC-OPE-SUPPORT`. On 600 new roots use 40 per component (32 fit, eight held
+out), balanced random assignment before search. Freeze these E2-only logger versions
+`q1-log/1.1` now. E1 is always execute-if-valid. Use post-debit balances `(w,c)`.
 
-**Illustrative capacity, not a roster.** In order grid, mixture, selection, precision, test,
-consider separate half-open windows `[50000000 + j·500000, 50000000 + (j+1)·500000)`
-for `j=0…4`. Capacity 600 roots per window. Illustrative local offset `512i` for root
-`i=0…599`: slot 0 instance; 1–10 fresh validation draws; 11–31 worker/split slots;
-32–271 proposer positions (80 × 3); 272–351 exploration; 352–383 order/ancillary;
-384–511 unused. Leave the rest unassigned. Share matched streams by logical event,
-never by wall time. Record call, revision, run, RNG cursor and realized pairing. Pin the
-actual seed semantics and width; if a worker reuses the instance seed, leave spare slots
-empty. Intentional A/A repeats use identical inputs, not new independent roots.
+| Base | Keep on an eligible row iff |
+|---|---|
+| N0 | `d > 0` (raw default, logging only) |
+| N1 | `m > h_S0` |
+| N3 | `m > −0.5σ × (w/20 − (c+1)/80)`, a fixed [Track S dynamic member](../../../paperC/src/paperc/policies.py#L171-L201), zero intercept and centering, current call counted |
+| N4 | `m > 0` by the exogenous budget cancellation above |
+| N2 | `m > 0` by the immediate rule |
 
-I checked [Compute's metadata](https://github.com/dowlingwong/Agent_paper_B/blob/10cd31084d729f8340d0a4b8cab2970a2d72a94f/docs/r1/reports/budget_pilot_registry_20261214/registry_metadata.json)
-(SHA-256 `b850cb402e91bd219ebeb0ad2e5f95e02e421a84955235513d9c40d0de1e6eb6`).
-Convert each closed upper endpoint to `hi+1`, keep half-open endpoints, deduplicate the
-26 + 62 descriptors. **83 intervals, zero intersections** with the entire proposed span
-(`max exclusive end = 20261108`). Also zero against `[6901,6957)`, `[100000000,200000000)`
-and `[300000010,400000801)` from the [pilot ruling](https://github.com/dowlingwong/Agent_paper_B/blob/f5879ec91d4e25b85e2dfb610a8db82758911196/tasks/local/20261214-01-pilot-seed-block.md).
-This does **not** check actual hashed proposer draws. Slots cannot constrain a 32-bit hash.
-Require a reviewed mapping into the windows or defer. Before any reservation Local and Compute
-must independently enumerate and compare every effective integer and instance key against
-current B/C registries, actual D26 streams, pilot private map (digest `45f42ce4…`), Track S,
-D.3, B test, C(a)/(b), Q2, smoke, development and pending blocks, and one another. Keep
-private inputs private. Any missing source, alias, overflow, collision or changed map stops;
-no redrawing or borrowing the pilot nonce rule. Freeze separate C test registry and signed
-manifest before use. This calculation neither registers nor draws a campaign seed.
+Cross each with `ε=0,0.10,0.25`. With probability ε choose uniformly between legal actions,
+otherwise use the base. Keep N2/N4 and any coincident N1 as separate randomized assignments,
+not evidence of policy diversity. Start marginal weights at 1/15, average component action
+probabilities and update weights by the likelihood of the realized action after each choice,
+renormalizing within the root. Use actual legal masks. Log assignment, draws, stage, mixture
+propensity, counts and distinct roots by natural versus randomized action. No forced restore
+contributes a row.
 
-Follow [BATCH_EXECUTION](../runbooks/BATCH_EXECUTION.md). Randomize arm order by independent
-uniform permutation per root before dispatch. Four complete roots per batch, one serial lane;
-at most two only after approved isolation. Keep all arms, start and terminal audits together.
-At the first four test roots add an exact B placebo replay from the same snapshot, including
-stream positions, history, scores and hashes. Require 4/4 matches, no cross-arm state and
-fresh A/A engineering validation before deployment. Reconcile durable intents, IDs, leases,
-charges and receipts before refill. Reserve worst-case calls, runs, tokens, storage and
-all other signed limits. No retry proposed. No automatic handoff across stages, freezes,
-reads or scoring. Any refusal, ambiguity, drift, leak, cap threat, unverified receipt or
-restore discrepancy freezes dispatch and preserves the scene. Escalate validity to the
-author. No result-driven restart. Paper B has priority.
+Fit two L candidates on the **480 fit roots only**. For every eligible decision record
+calls and runs to the next eligible decision and its `max(m_next,0)`. Use zero if the campaign
+ends first. Group by `m>0`, `w>10` and current action. For a query use zero payoff when
+the intervening debits exceed either balance. Within each action cell take the weighted
+mean with weights reciprocal to the logged marginal action probabilities. Let `C` be
+keep minus discard, zero at a terminal balance. L keeps iff `m > h_L = −λC`, for
+`λ=1/2` or `1`. This approximates one more opportunity, not the causal value of the
+entire continuation. Coarse histories and budget censoring can distort it.
 
-## 4. How to read the result
+Require ≥30 fit decisions per legal action in every visited sign × budget cell, positive
+required propensities, stage/action coverage for recursive backups and held-out fitted-Q
+screen ESS ≥200 decisions per policy on the **120 separate roots**. Report trajectory ESS
+separately. Empty means visited by neither behavior nor any candidate on development.
+Recheck after each later development block. Candidate-only visits fail. Never pool cells or use
+forced labels. Off-policy scores cannot establish a deployment effect. Unsupported required
+controls block advancement. Exclude unsupported L before ranking. Defer if neither qualifies.
 
-Fit `D_i = α + β(start_i − mean(start)) + error_i` using the ten-seed start mean. The
-intercept is exactly the paired mean; use that mean also for constant start scores. Use
-marginal root SD divided by `sqrt(n)`, with no residual variance discount for estimating
-the centering mean. Report a two-sided 95% paired t interval `[l,u]`, raw gains, paired
-SD, audit variation and achieved pairing. Zero or undefined SD → no inferential verdict.
-Predeclare **zero** incomplete roots and zero truncation imbalance: any truncation (including
-an uncharged unrecovered parse), invalid audit, missing arm or placebo failure prevents
-pooled inference. Report attempted counts, missing arms by stratum and range of possible
-means allowing missing `D` in `[−1,1]`, never a complete-case win. Never truncate for
-bad scores, ordinary budget exhaustion or charged failures.
+**G3 · same contrast for selection and test.** On 48 disjoint development roots run all
+six static rules and each surviving L. The cost table assumes both survive.
+Do not replace a disqualified candidate. Freeze S\* by the
+largest mean gain across **all 80** grid roots (G1 + G3, same tie order). This gives the static rule 480 campaigns. L has 480 training histories
+plus its development comparison. Disclose the different training objectives and all costs.
+Record each surviving L recommendation on every eligible G3 static path before seeing
+audits. Apply all three checks on the resulting 48-root S\* panel.
 
-`R1-PAPERC-DELTA` and `R1-PAPERC-EQUIV-DESIGN` bind. A quarter of the [frozen paired
-scale](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md) is
-`0.006613 / 4 = 0.00165325`. Thus `δ=max(0.002,0.00165325)=0.002` raw accuracy: two more
-correct classifications per thousand in expectation. The floor preserves the prior practical
-standard even at low measurement noise; it is not an estimate of economic value. Show
-`δ/2=0.001` as a stricter sensitivity, not an easier alternative selected for power.
+* L must use both actions and disagree with S\* on ≥8 distinct roots.
+* L must disagree on ≥8 distinct roots even with its best single cutoff. Minimize the number of
+  roots with **any** mismatch over `−∞` and each distinct observed `m` (the maximum gives
+  all-discard). This includes thresholds outside the tuning grid.
+* Require an absolute early/late mean cutoff difference ≥`0.10σ` in at least one common sign
+  cell with ≥8 roots in each half. Use nonterminal rows, averaging within root then across
+  roots in each half. This minimum is two fifths of a grid step, not floating-point noise.
 
-* One-sided superiority at 0.025 requires `l>0`. Practical benefit beyond the floor needs
-  `l>δ`. A positive effect smaller than the floor may be real but not worth deploying.
-* Secondary equivalence requires both one-sided tests at 0.025 (`l>−δ` and `u<δ`) **and**
-  prospective whole-pipeline power ≥0.80 at zero. Otherwise label equivalence untestable
-  in advance if underpowered. Holm across nodes separately for each procedure (one node).
-  Report both decisions even when both pass. No transfer to other tasks, caps or RL.
-* A wholly negative interval contradicts the predicted benefit. Powered equivalence rules
-  out a material advantage for this locked pair here. If neither test passes, report the
-  comparison as inconclusive. If S matches or beats L in point estimate, show it prominently; a win
-  over B alone cannot establish mechanism or cost advantage over a tuned threshold.
+Rank survivors by paired mean `L−S*` on the 48 G3 roots, ties to half weight. **Stop if
+the best difference is ≤0.** Report all scores and exclusions. The screen can reject good
+policies. Reserve claims for a fresh test. Freeze the [matched-level guard](../../../paperC/docs/proposals/PAPER_C_SEQUENTIAL_POLICY_PLAN_20261104.md#L70-L71)
+M at one static cutoff equal to the arithmetic mean of all `h_L` actually used on the chosen
+L's eligible G3 visits, including terminal choices. Never estimate it on test. An empty
+panel fails. Record per-root counts and compare the test-time cutoff distribution to this
+frozen level. This adapts rev 2's guard to Q1. The two-candidate E2 set is narrower than
+rev 2's round-B ladder. No claim about the strongest possible planner.
 
-Compare first disagreement and later state occupancy, both switch directions, ties, terminal
-choices and calls/runs by arm with Q2's fixed-continuation setting. Do not pool their units.
-Report invalid trials by cause, repeated bad proposals and scope refusals (counts and per-call
-rates, root intervals; flag >5 percentage points between arms). Retain all signs and empty
-roots. Publish one row per root × policy with start and endpoint hashes, status/reason,
-paired audit ID, gain, stratum visits, calls, charged runs, tokens and cost; separate the
-protected values from operational receipts. Only released aggregates go to Writer.
+**G4 · precision after selection.** Hash and independently replay the lock, including
+training inputs, features, rules, seeds, code and ties. On 48 more development roots run
+L, S\*, B and M, even if controls coincide. Check support drift, variance, pairing, ties,
+failures and costs. No reranking. A failed support check blocks the test.
+Document the signed relevance, stakes and restore checks before advancing. Require calibrated whole-pipeline sizing, affordable
+fixed `n`, reviewed manifest, launch and separate approval before a fresh four-arm test.
 
-## 5. Simulation: more roots can make a complete study less likely
+## 3. Seed and execution contract
 
-**Planning assumptions, not power clearance.** The [earlier precision sheet](../../../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
-uses forced contrasts with a single-pair SD proxy about 0.0032 and 10/48 terminal ties.
-Whole searches can diverge more. Assume paired SD at zero of 0.004 or 0.008, ties 20%
-or 40%, prior-stage success 90% or 65%, independent unrecovered loss per test campaign
-0.02% or 0.10%, respectively. None is measured for Q1. Larger SD includes poorer pairing;
-no extra credit for common seeds. The four placebo campaigns can also fail.
+Illustrative capacity only, no roster. Index G1, G2, G3, G4 and test by `j=0…4`. Use
+half-open windows of width 500,000 from 50,000,000. Root `i=0…599` has base
+`s=50000000+500000j+512i`. Slot 0 identifies the instance. Use `s` as **both** train and split
+seed for start and every search run, not a new draw per trial. Slots 1–10 are `s+k` for
+joint training and split audit k shared across configurations and arms. All are unsigned
+32-bit without wraparound. Slots 11–31 and 384–511 unused.
 
-20,000 synthetic studies per row. **Complete** columns assume the study can be scored.
-**Joint** columns count every blocked study as no decision. `S1` is superiority at +0.001,
-`S2` at +0.002, `E0` equivalence at zero. `Selected` uses the noisy development winner,
-not a fixed effect. Probabilities rounded to three decimals.
+* The logical random key is `(pc-q1-v11, digits_mlp, j, i, slot)`. For proposal trial
+  `t=1…80`, revision `r=0…2`, slot `32+3(t−1)+r`, take the [D26](../../../paperC/src/paperc/e2_pilot.py#L102-L104)
+  first four SHA-256 bytes big-endian, unsigned, of UTF-8
+  `pc-q1-v11-j{j}-digits_mlp__s{s}|{t}|0|{r}` with unpadded decimal substitutions.
+  Same string across arms, separate execution IDs. Stop at 80 calls including revisions.
+  Record request and effective seed. Refuse unverified coercion or randomized sentinel.
+* For slots 272–351 (exploration by trial), 352 (arm order) and 353 (G2 assignment), hash
+  `pc-q1-v11|digits_mlp|{j}|{i}|{slot}` identically but use the full digest. First and
+  second unsigned big-endian 64-bit words divided by `2^64` give activation and uniform binary choice
+  (keep below half). Interpret slot 352’s full digest as an unsigned big-endian
+  integer seed for NumPy 2.4.6 `Generator(PCG64(seed)).permutation`. G1 uses grid priority, G3 uses that grid followed by
+  eligible Ls in increasing λ, and G4 and test use L, S\*, B, M. Append any placebo last.
+  Sort G2 roots by slot 353 digest then index, allocating consecutive
+  groups of 40 in table then ε order, first 32 fit. Other slots unused.
+* Reject duplicate logical keys except declared paired reuse, **any** cross-root or
+  cross-study instance/audit overlap, conflicting reservations, missing coverage or map
+  drift. Distinct D26 keys can truncate to the same 32-bit number. Log counts, shared
+  streams and dependence sensitivity. That equality alone requires no redraw or rejection.
+  This is a proposed Q1 rule only. It does not relax the pilot's or any signed registry's
+  checks. An incompatible validator blocks launch pending reviewed resolution.
 
-| Scenario | Roots | Mean half-width at 0 | Complete S1 / S2 / E0 | Joint E0 | Joint selected superiority |
+[Registry snapshot](https://github.com/dowlingwong/Agent_paper_B/blob/10cd31084d729f8340d0a4b8cab2970a2d72a94f/docs/r1/reports/budget_pilot_registry_20261214/registry_metadata.json)
+`b850cb40…` contains 88 descriptors covering 83 distinct intervals after inclusive-end
+conversion. None intersects `[50000000,52500000)`. Also disjoint from the [pilot](https://github.com/dowlingwong/Agent_paper_B/blob/f5879ec91d4e25b85e2dfb610a8db82758911196/tasks/local/20261214-01-pilot-seed-block.md)
+`[6901,6957)`, `[100000000,200000000)` and `[300000010,400000801)`. This is **not**
+clearance. Local and Compute must independently reconcile expanded keys and effective
+streams against live B/C registries, D.3, B test, Track S, C(a)/(b), Q2, pilot private
+map, actual D26, smoke and pending blocks. Keep private material private and register C
+separately. Intentional placebo and authorized recovery reuse the same inputs.
+
+Under [BATCH_EXECUTION](../runbooks/BATCH_EXECUTION.md) use four complete roots per batch,
+one serial lane and at most two after isolation clearance. Include all arms and audits. Add
+one exact B replay on each of the first four test roots. Require 4/4 identical histories,
+stream positions, scores and hashes, plus independent A/A isolation before deployment.
+Durable fenced intents, ownership, leases, charges, worst-case reserves and verified
+receipts precede refill. No automatic freeze, scoring, analysis or cross-stage handoff.
+Stop on refusal, ambiguous job, scope or pin mismatch, leak, spill, cap threat, invalid
+audit, missing receipt or placebo mismatch. Preserve attempts. Validity goes to the author.
+
+**Proposed loss rule for review.** Only under an explicit stage allowance, a blinded
+operator may re-execute a whole paired unit once after independently verified host eviction
+or device loss. Require confirmed termination, reconciled jobs and charges, no outcome
+access or selective salvage, identical command, keys, order and pins, new attempt directory
+and sufficient reserves. The lost attempt buys no extra scientific observations or policy
+credits. Charge **all** physical costs including failed work. Stop on second failure of a
+unit or before retrying a second consecutive distinct failed root in manifest order, even
+across batches. Never retry refusals, operator errors, unknown submissions, scientific
+failures or unfavorable outcomes. No recovery of a closed stage.
+
+## 4. Inference and what could refute the claim
+
+Use the [19 November addendum](../../../paperC/docs/PLAN_ADDENDUM_20261119.md) §§A.3–D.
+Budget exhaustion and charged invalid parses are outcomes. Require complete development
+blocks. In test tolerate at most **one** independently documented non-STOP truncation
+(e.g. an uncharged exhausted parse) in one non-placebo campaign outside the four replay
+roots, with per-arm rate spread ≤`1/n`. No missing receipt or protocol exception qualifies.
+Exceeding either limit is a STOP for pooled inference. Report counts by arm, reason and stratum.
+Omit a truncated pair only for the affected contrast, show retained and assigned denominators
+and the independence assumption. For a missing L with observed S\* endpoint `a`, vary D
+in `[−a,1−a]`. For a missing S\* with observed L `b`, use `[b−1,b]`. Common start cancels.
+Report extremes of the mean and the smallest interval covering both endpoint intervals.
+The lower limit is concave in the missing value and the upper limit is convex, so this
+envelope covers all intervening intervals. For each claim require its criterion to hold
+for the envelope and the retained pairs. Otherwise report that claim as inconclusive. Never substitute zero or replace a root.
+
+Regress D on an intercept and centered ten-seed start mean. The OLS intercept equals the
+paired mean. Use it directly for constant starts. Report the residual OLS SE where defined,
+but use **marginal** `SD(D)/√r` for the decision over `r` paired roots, no credit for fitting
+the center. This variance convention needs review. Use the same estimator in simulation and
+a two-sided 95% paired t interval `[l,u]`. Undefined or zero variance gives no verdict.
+Under `R1-PAPERC-DELTA` and `R1-PAPERC-EQUIV-DESIGN`, the [frozen paired noise
+scale](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md) of 0.006613 gives
+`δ=max(0.002,0.25×0.006613)=0.002`. The floor preserves the agreed minimum improvement even when
+noise is low. It is below one validation example
+per fit (`1/359`) but above one count averaged over ten fits (`1/3590`). Show δ/2 as a
+stricter sensitivity. Never choose the margin or n after observing test results.
+
+Primary superiority requires `l>0`. Secondary equivalence requires `l>−δ` and `u<δ`
+(two one-sided tests, TOST). Use one-sided α=.025 with Holm separately across nodes (one). Equivalence requires prospective full-pipeline
+power ≥.80 at zero. Otherwise declare it untestable **before** test. Report both decisions
+even if both pass. Show L−B, S\*−B and L−M with unadjusted descriptive paired intervals.
+
+| Observation | Permitted reading |
+|---|---|
+| Q2 STOP, G1 futility, failed support or no eligible L | Report the particular failure. A development failure leaves the value of planning unresolved. |
+| Development S\* ≥ L | Stop before test. Report the failed development comparison. |
+| Test `u<0` | L did worse than the tuned threshold. This contradicts the predicted direction even if the difference is practically small. |
+| Powered `l>−δ` and `u<δ` | No material advantage either way for this locked pair, start law and caps. Other planners remain untested. |
+| `0<l≤δ` | Positive validation gain. The lower limit does not clear the floor. May also be equivalent. |
+| `l>δ` | Material gain for this policy. If M matches or beats L, a level change remains an explanation. Even a favorable descriptive L−M is not a causal channel test. |
+| Neither test passes, invalid sensitivity or uncalibrated inference | Inconclusive or untestable as applicable. A win over B alone does not answer the proposed primary question. |
+
+Report first divergence, occupancy, switches in both directions, ties, binding cap, unused
+credits and repeated bad proposals, invalid trials by cause and scope refusals per call with
+root intervals (flag between-arm differences >5 percentage points). Never pool Q2 forks
+with Q1. Retain root × arm IDs, start and endpoint hashes, status, stratum counts, audit
+keys, calls, debits, tokens and costs. Keep outcomes separate from scheduler receipts.
+
+## 5. Power conditional on reaching the test
+
+**Planning simulation only. Calibration failed.** The [forced-pair proxy](../../../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
+near .0032 does not measure whole-policy SD. Use **.008 central**, .012 stress at zero
+mean and 40% ties. Equivalence for one locked pair is a realistic target. At 192 roots the central complete-test probability of detecting
++.001 is only .407. Even at +.003 the chance of clearing the .002 floor is .374.
+
+| Paired SD | n | Superiority at +.001 / +.002 | Practical at +.003 | TOST at 0 | With test loss, superiority +.002 / TOST 0, conservative |
 |---|---:|---:|---:|---:|---:|
-| Base | 96 | .00081 | .675 / .998 / .996 | .844 | .525 |
-| Base | 192 | .00057 | .931 / 1.000 / 1.000 | .799 | .648 |
-| Base | 384 | .00040 | .998 / 1.000 / 1.000 | .714 | .653 |
-| Stress | 96 | .00161 | .220 / .675 / .368 | .180 | .107 |
-| Stress | 192 | .00114 | .403 / .928 / .862 | .313 | .132 |
-| Stress | 384 | .00080 | .683 / .998 / .997 | .203 | .116 |
+| .008 | 96 | .221 / .666 | .194 | .360 | .651 / .352 |
+| .008 | 192 | .407 / .930 | .374 | .861 | .889 / .823 |
+| .008 | 384 | .685 / .998 | .651 | .996 | .913 / .911 |
+| .012 | 96 | .121 / .357 | .109 | .003 | .349 / .003 |
+| .012 | 192 | .207 / .627 | .194 | .266 | .599 / .255 |
+| .012 | 384 | .368 / .898 | .353 | .805 | .822 / .736 |
 
-Reproduction recipe (NumPy 2.4.6, `default_rng(8614+n)` once per size; base then stress,
-40 chunks of 500 studies each). Draw all arrays in this order, independent unless shared:
+Reproduce with NumPy 2.4.6. Reset `default_rng(61400+n)` per row. In each of 40 chunks
+of 500 studies draw a `(500,n)` uniform array U then an independent standard normal array X.
+Use `D = 1[U≥p] × (b/.6 + X × SD/√.6)` for `p=.4` and `b=0,.001,.002,.003`. Apply §4
+with sample SD (`ddof=1`), t multipliers rounded up to 1.986, 1.973, 1.967 respectively.
+Reuse draws across effects. Monte Carlo SE ≤.00354 (about .0011 at .025).
 
-1. Two fitted L-minus-B effects per study: independent normal perturbations (SD .00035)
-   around `[.001,.0005]`. Add `sd*(common normal column + two independent normal columns)/sqrt(96)`
-   for 48-root development errors correlated 0.5. Select the higher mean (subtracting the
-   same S instead leaves the ranking unchanged). At 192 roots development overstates the
-   selected effect by .000146 on average in base and .000388 in stress.
-2. Draw two uniform vectors for pretest clearance and complete test, with cutoffs `gate`
-   and `(1−loss)^(3n+4)`. Draw a 500 × n uniform array for structural ties (`U<p`), then
-   three independent standard normal arrays `X,A,E` of that shape for standardized audited
-   start, search variation and residual ten-seed audit noise. On non-ties set
-   `D=b/(1−p) + sd*(.25X + sqrt(.75)A + sqrt(.1875)E)/sqrt(1−p)`; otherwise zero. Use
-   the same draws for `b=0,.001,.002,−.002` and the selected true effect. This preserves
-   marginal mean `b`, not constant variance away from zero. Use the centered intercept
-   identity and marginal SE above, t multipliers rounded up to 1.986, 1.973, 1.967 by size.
-3. Complete-study false superiority at zero was .0236–.0262; false equivalence at the
-   two boundaries .0250–.0295. Coverage across cells was .947–.952. Half-margin E0 at
-   192 was .863 base and .003 stress. Monte Carlo SE ≤.00354, about .0011 at .025.
-   The boundary excess warrants calibration, not a significance claim.
+* **Ties and calibration.** Hold nonzero draws fixed as p rises. For `n=192`, SD input
+  .008 and `b=.002`, at p=.4/.7/.9 true gains become .002/.001/.00033 and superiority
+  probabilities .930/.666/.255. Separately probe each **true boundary** by replacing
+  `b/.6` with `±.002/(1−p)`. False equivalence at the positive/negative boundaries is
+  .0295/.0292, .0367/.0390 and .0548/.0559. At 90% ties positive-boundary coverage falls
+  to .935. At central p=.4 false superiority at zero is .0253 and half-margin TOST power
+  .0024. **Do not certify nominal size or equivalence.** Sparse large switches can make
+  a t interval misleading even when apparent zero-effect power is high.
+* **In-test loss only.** Illustrate independent infrastructure risk `q=.001` per campaign
+  and other truncation `e=.00005` per eventual campaign. A root has `k=5` campaigns on
+  the first four roots, else four. With `h=1−(1−q)^k`, start at `(A,B)=(1,0)` and update
+  simultaneously to `((A+B)(1−h), A h(1−h))`, tracking clean versus recovered last root.
+  This excludes consecutive losses and failed replays. Multiply terminal `A+B` by
+  `(1−e)^(4n+4)`. The last column counts even tolerated truncations as non-decisions for
+  a conservative projection, assuming reserves cover allowed retries. At 192 this factor
+  is .956. At `q=.005,e=.00025` it is .711 and central projected TOST falls to .612.
+  No assumed probability of clearing G0–G4 enters power.
+* **Sensitivity to development selection.** Hold S\* fixed and both Ls eligible. Reset
+  `default_rng(96140+n)` with the same chunking. Draw true paired effects around
+  `[.001,.0005]` with `.00035` times a `(500,2)` standard normal. Add `.008/√96` times
+  a common `(500,1)` plus independent `(500,2)` standard normal for G3 error. Choose the
+  higher estimate only if positive. Draw U then X as above for every study using that
+  winner's true effect as b. At n=192, .879 clear **this screen alone**. Among those,
+  mean selection optimism is .000624 and complete-test superiority power .380 (.363
+  including the conservative test-loss factor). This does not model learning S\* or L.
 
-This proxy compresses support, tuning, training and availability into scenarios. It does not
-simulate actual history-dependent missingness or qualify a test. Before fixing `n`, rerun
-with development-root resampling, the actual support and static grid, transition refits,
-selection, locked precision check, measured common-stream covariance, audit replicates,
-ties, correlated loss and all STOPs. Independently validate size at zero and both boundaries,
-coverage and power with the exact estimator. Require calibrated tests and ≥.80 power at
-+δ for confirmatory superiority; otherwise exploratory only. For equivalence require ≥.80
-at zero including stage failures, not just among survivors. Freeze `n` and margin before
-any test outcome. At 192 even the base joint estimate is too close to the floor to certify.
+Before any n is fixed, require independent calibration with actual development-root
+resampling, grid tuning, transition fits, eligibility, selection, pairing, ten-seed audits,
+correlated failures, recovery and bounded sensitivity. Report pretest attrition separately,
+then size, coverage and power among studies reaching test including test losses. Resolve
+boundary inflation by a reviewed calibrated procedure and repeat simulations **before**
+test or defer. We propose ≥.80 power at +δ for confirmatory superiority and apply the separate
+equivalence rule above. No size in this sheet is approved.
 
-## 6. Resource decision
+## 6. Cost and decision
 
-Use [feasibility pricing](../../../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md):
-one serial L40S held through CPU work, 7 seconds per local proposer API call, 20 or 80
-calls per campaign, 1 or 30 seconds per CPU execution. No paid external API, policy GPU
-or training calls. For `k` arms reserve `11+30k` CPU executions per root (one measured
-start, ten start audits, twenty candidate runs and ten endpoint audits per arm). Add 41
-per placebo. If immutable start sharing fails, stop and reprice. Hours are scenarios, not
-wall limits or ceilings. The observed 24-root fork job held 3.19 h for 1,388 calls and
-2,822 executions; a service lease includes overhead absent from these calculations.
+Apply [feasibility pricing](../../../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
+to one L40S held serially at 7 s per local proposer call. Typical and stress scenarios
+use 20 and 80 calls per campaign and 1 and 30 s per CPU execution, respectively.
+Both use maximum CPU counts. No external paid API, policy GPU or
+extra training calls. For k policies allow `11+30k` executions per root, including the measured start,
+ten start audits, twenty candidates and ten endpoint audits per arm. Add 41 per placebo.
+The [fork study](../reports/paperc_digits_e2_fork_20261206/RESULT.md) held 3.19 hours for
+1,388 calls and 2,822 executions. The projections below are not observed costs or caps.
 
-| Block | Roots | Campaigns incl. replay | Local calls typical / cap | CPU executions cap | Held GPU-h typical / stress |
+| Stage | Roots | Campaigns incl. placebo | Local calls typical / cap | CPU cap | Held GPU-h typical / stress |
 |---|---:|---:|---:|---:|---:|
-| Static tuning | 32 | 160 | 3,200 / 12,800 | 5,152 | 7.7 / 67.8 |
-| Support | 600 | 600 | 12,000 / 48,000 | 24,600 | 30.2 / 298.3 |
-| Selection | 48 | 192 | 3,840 / 15,360 | 6,288 | 9.2 / 82.3 |
-| Precision | 48 | 144 | 2,880 / 11,520 | 4,848 | 6.9 / 62.8 |
-| Test scenario | 96 | 292 | 5,840 / 23,360 | 9,860 | 14.1 / 127.6 |
-| Test scenario | 192 | 580 | 11,600 / 46,400 | 19,556 | 28.0 / 253.2 |
-| Test scenario | 384 | 1,156 | 23,120 / 92,480 | 38,948 | 55.8 / 504.4 |
+| G1 six static | 32 | 192 | 3,840 / 15,360 | 6,112 | 9.2 / 80.8 |
+| G2 support | 600 | 600 | 12,000 / 48,000 | 24,600 | 30.2 / 298.3 |
+| G3 six static + two L | 48 | 384 | 7,680 / 30,720 | 12,048 | 18.3 / 160.1 |
+| G4 locked precision | 48 | 192 | 3,840 / 15,360 | 6,288 | 9.2 / 82.3 |
+| Test option | 96 | 388 | 7,760 / 31,040 | 12,740 | 18.6 / 166.5 |
+| Test option | 192 | 772 | 15,440 / 61,760 | 25,316 | 37.1 / 331.1 |
+| Test option | 384 | 1,540 | 30,800 / 123,200 | 50,468 | 73.9 / 660.1 |
 
-Choose **one** test size only after review. With 192 roots the total would be 1,676
-campaigns including four replays, 33,520–134,080 calls, ≤60,444 CPU executions and
-82.0–764.4 held GPU-h under these assumptions. Price CPU fitting, isolation fixtures,
-startup, transfer, storage and actual token limits separately before authorization. No
-resources assumed. Reducing test size alone leaves the 1,096 development campaigns.
+Including development, the 192-root test scenario requires 920 distinct roots, 2,140 campaigns including four replays, 42,800
+or at most 171,200 calls, ≤74,364 CPU executions, 103.9/952.6 GPU-hours **before**
+recovery and overhead. Reserve up to another full unit per eligible retry (conservative
+upper envelope of twice the counts), plus startup, fitting, isolation, tokens, storage and
+transfer, in the signed limits. No available slot or spending authority assumed. Paper B first.
 
-**Recommendation and proposed row for the author:** `R1-PAPERC-Q1-DESIGN — Retain the
-digits E2 whole-policy contrast L versus B with S descriptive for planning only. Defer
-collection. Require resolution of Q2 sequencing, supported nonconstant controllers,
-independent review, calibrated whole-pipeline precision and cost, disjoint registries and
-separate stage approvals. No seed reservation, protected access, launch or Q3 change.`
+**Proposed rows for author review**
 
-Alternative: keep only the synthetic demonstration and Q2 STOP, spending zero new campaign
-hours and leaving real deployment unanswered. Coordinator routes fresh design review and
-scope decisions. Local would supply pinned policies, validator, simulated failure tests and
-analysis; Compute would verify isolation, actual service timings, capacity and seed receipts.
-The coordinator must independently review and publish each applicable approval and release.
-The manuscript fields for locked policies, effect, interval, eligibility and measured cost
-remain **unmeasured**.
+* `R1-PAPERC-Q1-REFERENCE — For digits E2 with E1 fixed, amend canon §2 to select and test
+  L against the development-tuned static S* including always-keep. Retain the exogenous
+  budget-aware B (h=0) and the matched-level cutoff as secondary controls.`
+* `R1-PAPERC-Q1-ORDER — Permit Q1 consideration after the Q2 STOP without a new real-fork
+  test. Require G0 desk review and a separately approved G1 headroom screen before support.
+  Keep Q2 closed. No collection, reservation, release or Q3 change by this row.`
+
+Deferring the real comparison entirely costs no new campaign time. The coordinator
+routes independent review and scope decisions. Local supplies validated policy, seed,
+recovery and statistical checks. Compute verifies capacity, isolation and costs. Each
+stage still needs reviewed pins and coordinator approval under the published rows. Only
+released aggregates go to Writer. Locked policies, measured effect, interval and actual
+cost stay **unmeasured**.
