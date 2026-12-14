@@ -398,6 +398,10 @@ found all four fixture digests differ from the focused readiness evidence). 0/8 
 **01:37 inspection:** Compute working the D.3c offline diagnosis (step 15). Writer -30 minors diff-checked and merged → manuscript main 9c36565
 (three layouts rc 0) → research pin bb5dcae4. Writer asks to confirm the TASL-7 release + terminal journal record — required in Compute's next report.
 
+**02:07 inspection:** D.3c diagnosis (43f4affa): the driver compared the real call-21 runtime/A5 fixture with focused call-20 synthetic digests —
+driver/evidence-binding defect; interpreter ruled out. Proposer released (3.90 GPU-h; ≈3.91 cumulative). Fix option A (separate launch_fixture
+receipt + identity check) on a new launch commit → tier-E → launch-04. Journal terminal overlays done (answers the Writer's request).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
