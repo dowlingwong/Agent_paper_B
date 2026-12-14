@@ -404,6 +404,8 @@ receipt + identity check) on a new launch commit → tier-E → launch-04. Journ
 
 **02:37 heartbeat:** holder OK; Compute starting the D.3c launch-fixture fix round; Writer in round; Local idle. No new reports.
 
+**03:07 heartbeat:** holder OK; Compute running the test suite for the D.3c launch-fixture fix (long run, active); Writer/Local idle.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
