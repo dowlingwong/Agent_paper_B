@@ -510,6 +510,8 @@ matched suites running (job d3c-route1-rt-20261214a) → tier-E diff check sent.
 **~15:25:** RT-1/RT-2 tier-E ACCEPT (e9323516) conditional on matched suites; launch commit d50ef40e, harness 51c4a169; combined supersession row
 ID reserved R1-D3C-ROUTE1-SUPERSESSION (publish on suite PASS). launch-06 prep (no lease) with chains + 4-arm rehearsal dispatched.
 
+**15:37 heartbeat:** holder OK; Compute active (launch-06 prep / matched suites, step 56); Local/Writer idle. No new reports.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
