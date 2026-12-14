@@ -1,0 +1,6 @@
+DRIVER_CGROUP /user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch05-driver-20261214a.scope
+CHILD_CGROUP /user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch05-20261214a.scope/ar_probe-launch05_2126466_241592189
+RUN_CGROUP /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch05-20261214a.scope/ar_probe-launch05_2126466_241592189
+RUN_PROCS []
+RUN_CGROUP_REMOVED True
+PROBE PASS

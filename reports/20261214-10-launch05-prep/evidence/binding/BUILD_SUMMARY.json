@@ -1,0 +1,18 @@
+{
+ "addendum_sha256": "56767c69bcdcbb9365db95d455124a99641fb39fa77b77945a4b02f6fe9ea1ef",
+ "attestation_sha256": "f2a4558f459b38983c25d2ed573a0bb03f519f523a3f86011d64a2cd1e0c3cab",
+ "final_fixture_sha256": "4d80dc9747ea8fdc7471e36ea93496cc58048ad7586ec809ce59fe168778c340",
+ "harness_file_pins_sha256": "77475347dca9d73239a22fa0e83f28ded7e0751f1fd328495a745ba6ec56f4b2",
+ "identity_sha256": "3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d",
+ "launch_fixture_sha256": "b5e55caedbfea2eb60a09ed1f7e9ec236b8e60b02b6345a24d90d3e285ceb31d",
+ "launch_spec_sha256": "6ffe7c3350388ed773a80bb043cc651538ff82f7591d04ea09dff9cb9dc4b838",
+ "matched_suite_sha256": "a3d63c5436f8f73f34f179f53fec24362824336c254b7a128c858d5e0beb31eb",
+ "own_pids": [
+  2125973
+ ],
+ "paper_file_pins_sha256": "2a2864810e15c5ac7a3a1143862d09542386a153361f99765a070efe1514c327",
+ "prior_attempts_sha256": "72e5d632c2d788754baff08a80900830214c655e7674a0397db6e88557fd5fea",
+ "runtime_sha256": "c857b71b4ccd04df12d9dc7f6d4d9433ba565cd8139eb9864224e224b9f0a594",
+ "snapshot_policy_sha256": "cf5a3d383edc08243e63a86901a9d65abf1632ec8b75f1bd9a8c55df785f19d9",
+ "worker_cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch05-20261214a.scope"
+}

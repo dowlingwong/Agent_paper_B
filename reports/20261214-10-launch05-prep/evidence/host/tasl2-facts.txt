@@ -1,0 +1,41 @@
+# TASL-2 facts 2026-12-14T09:13:24Z
+TASL-2
+dowling
+32
+GPU-4d623e76-7587-ee15-a633-46f60d220d94, NVIDIA GeForce RTX 4090, 402 MiB, 24564 MiB, 580.196.11
+## GPU compute apps
+## tmux
+d3c-smoke-20261213b: 1 windows (created Sun Dec 13 12:45:37 2026)
+## launch-05 scopes
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch05-20261214a.scope
+Delegate=yes
+MemoryMax=8589934592
+MemorySwapMax=0
+Id=d3c-smoke-worker-launch05-20261214a.scope
+
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch05-driver-20261214a.scope
+Delegate=yes
+MemoryMax=infinity
+MemorySwapMax=infinity
+Id=d3c-smoke-launch05-driver-20261214a.scope
+## worker cgroup
+path=/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch05-20261214a.scope
+memory.max=8589934592
+memory.swap.max=0
+cgroup.procs=2125965 
+subtree_control=
+## driver scope
+path=/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch05-driver-20261214a.scope
+cgroup.procs=2125968 2125972 2125973 
+## common ancestor app.slice
+procs_mode=dowling:dowling 644
+## checkouts
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper HEAD=c2bdf9aa8d2b6072f76d903c53140727d22e0ed5
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper status=0 dirty lines
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness HEAD=100dd560a3819853aebe2d366eca581e0bd3014a
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness status=0 dirty lines
+## old launch-04c scene intact
+-rw-rw-r-- 1 dowling dowling  9242 12月 14 00:24 /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-04/SHA256SUMS
+-rw-r--r-- 1 dowling dowling 13546 12月 14 00:24 /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-04/STOP.json
+## launch-05 attempt root absent
+ABSENT

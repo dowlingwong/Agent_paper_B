@@ -1,0 +1,12 @@
+# TASL-7 facts 2026-12-14T09:12:47Z
+TASL-7
+dowling
+GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, NVIDIA GeForce RTX 4090, 21570 MiB, 24564 MiB, 580.196.07
+## GPU compute apps
+3443900, /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server, 21516 MiB
+## tmux
+d3c-proposer-attest-20261214c: 1 windows (created Mon Dec 14 01:07:35 2026)
+## lease
+{"ended_utc": null, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "held_seconds": null, "host": "TASL-7", "lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3443564, "proposer_pid": 3443900, "schema": "d3c_gpu_lease/v1", "started_utc": "2026-12-14T09:08:12Z"}
+## session
+3443564 bash
