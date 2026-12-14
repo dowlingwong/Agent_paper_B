@@ -677,15 +677,23 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
     expected_campaigns = [R.campaign_id(spec, arm, node, seed) for arm, node, seed in expected_units]
     expected_by_id = dict(zip(expected_campaigns, expected_units))
     for row in attempts:
-        if set(row) != {"attempt", "launch_id", "root", "seal_sha256", "worker_host",
+        if set(row) != {"attempt", "launch_id", "root", "paper_commit", "seal_sha256", "worker_host",
                         "worker_gpu_uuid", "gpu_model"} or \
                 row["launch_id"] != spec.launch_id or \
                 not isinstance(row["launch_id"], str) or not row["launch_id"] or \
                 not isinstance(row["root"], str) or not row["root"] or \
+                not COMMIT.fullmatch(str(row["paper_commit"])) or \
                 not HEX.fullmatch(str(row["seal_sha256"])) or Path(row["root"]).resolve() == out_root.resolve() or \
                 row["worker_host"] != spec.worker["host"] or row["worker_gpu_uuid"] != spec.worker["gpu_uuid"] or \
                 row["gpu_model"] != spec.gpu_models[N.SMOKE_NODE]:
             raise SmokeStop("a prior-attempts receipt row is incomplete, aliases the current root, or changes hardware class")
+        # Earlier attempts may have run on an ancestor of the launch commit: the
+        # driver pin itself is superseded by the addendum, so a prior attempt need
+        # not carry the launch commit's tree, only a commit in its history.
+        try:
+            _git_ancestor(row["paper_commit"], spec.paper_commit)
+        except SmokeStop as exc:
+            raise SmokeStop("a prior-attempts receipt paper commit is not an ancestor of the launch commit") from exc
         prior_root = Path(row["root"])
         seal = prior_root / "SHA256SUMS"
         seal_raw = _read_authority_bytes(seal, "prior attempt seal")
@@ -720,7 +728,7 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
             campaigns_done = terminal_payload.get("campaigns_done")
             if terminal_payload.get("schema") != R.STOP_SCHEMA or terminal_payload.get("stage") != spec.stage or \
                     terminal_payload.get("launch_id") != spec.launch_id or terminal_payload.get("attempt") != row["attempt"] or \
-                    terminal_payload.get("paper_commit") != spec.paper_commit or \
+                    terminal_payload.get("paper_commit") != row["paper_commit"] or \
                     terminal_payload.get("harness_commit") != spec.harness_commit or \
                     terminal_payload.get("pins") != dict(spec.pins) or \
                     not isinstance(campaigns_done, list) or any(not isinstance(cid, str) for cid in campaigns_done) or \
@@ -743,7 +751,7 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
             campaigns_done = launch.get("campaigns") if isinstance(launch, dict) else None
             if terminal_payload.get("schema") != SUMMARY_SCHEMA or not isinstance(launch, dict) or \
                     launch.get("launch_id") != spec.launch_id or launch.get("attempt") != row["attempt"] or \
-                    launch.get("paper_commit") != spec.paper_commit or launch.get("harness_commit") != spec.harness_commit or \
+                    launch.get("paper_commit") != row["paper_commit"] or launch.get("harness_commit") != spec.harness_commit or \
                     launch.get("pins") != dict(spec.pins) or \
                     not isinstance(campaigns_done, list) or any(not isinstance(cid, str) for cid in campaigns_done) or \
                     campaigns_done != expected_campaigns or terminal_payload.get("verdict") not in {"PASS", "STOP"}:
@@ -789,7 +797,7 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
                 raise SmokeStop(f"a prior completed campaign does not verify: {exc}") from exc
             if not isinstance(run, dict) or run.get("schema") != R.RUN_SCHEMA or \
                     run.get("launch_id") != spec.launch_id or run.get("attempt") != row["attempt"] or \
-                    run.get("paper_commit") != spec.paper_commit or run.get("harness_commit") != spec.harness_commit or \
+                    run.get("paper_commit") != row["paper_commit"] or run.get("harness_commit") != spec.harness_commit or \
                     run.get("pins") != dict(spec.pins) or run.get("campaign") != cid:
                 raise SmokeStop("a prior completed campaign run record has the wrong identity or pins")
             try:

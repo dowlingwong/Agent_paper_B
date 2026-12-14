@@ -314,7 +314,8 @@ def _refresh_focused_evidence(world, key, evidence):
             "matched_suite_receipt_sha256": _sha(world["matched_suite"])}
 
 
-def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker=None):
+def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker=None, paper_commit=None):
+    paper_commit = paper_commit or spec.paper_commit
     root = tmp_path / "old"
     root.mkdir()
     worker = run_worker or C._admission()
@@ -324,7 +325,7 @@ def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker
         target.mkdir(parents=True)
         (target / "run.json").write_text(json.dumps({
             "schema": R.RUN_SCHEMA, "launch_id": spec.launch_id, "attempt": 1,
-            "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
+            "paper_commit": paper_commit, "harness_commit": spec.harness_commit,
             "pins": dict(spec.pins), "campaign": cid, "worker_admission": worker,
         }) + "\n")
         (target / "campaign.json").write_text("{}\n")
@@ -332,7 +333,7 @@ def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker
     (root / "STOP.json").write_text(json.dumps(terminal_payload) + "\n")
     T.seal(root)
     receipt = {"schema": S.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2, "attempts": [{
-        "attempt": 1, "launch_id": spec.launch_id, "root": str(root),
+        "attempt": 1, "launch_id": spec.launch_id, "root": str(root), "paper_commit": paper_commit,
         "seal_sha256": _sha(root / "SHA256SUMS"), "worker_host": spec.worker["host"],
         "worker_gpu_uuid": spec.worker["gpu_uuid"], "gpu_model": spec.gpu_models[N.SMOKE_NODE],
     }]}
@@ -341,9 +342,10 @@ def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker
     return {"prior_attempts_path": str(path), "prior_attempts_sha256": _sha(path)}, root
 
 
-def _early_stop(spec, *, failed_unit=None):
+def _early_stop(spec, *, failed_unit=None, paper_commit=None):
     return {"schema": R.STOP_SCHEMA, "stage": spec.stage, "launch_id": spec.launch_id,
-            "attempt": 1, "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
+            "attempt": 1, "paper_commit": paper_commit or spec.paper_commit,
+            "harness_commit": spec.harness_commit,
             "pins": dict(spec.pins), "campaigns_done": [], "failed_unit": failed_unit,
             "runtime_attestation": None, "admissions": [], "error": "synthetic pre-campaign STOP"}
 
@@ -895,6 +897,55 @@ def test_prior_attempts_receipt_must_cover_every_earlier_attempt(tmp_path):
     assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
 
 
+def _commit_rev(rev):
+    return subprocess.check_output(["git", "rev-parse", rev], text=True).strip()
+
+
+def _synthetic_non_ancestor_commit():
+    return subprocess.check_output(
+        ["git", "-c", "user.name=d3c-test", "-c", "user.email=d3c-test@example.invalid",
+         "commit-tree", _commit_rev("HEAD^{tree}"), "-p", "HEAD", "-m", "synthetic non-ancestor attempt"],
+        text=True).strip()
+
+
+def test_prior_attempt_paper_commit_may_be_an_ancestor(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    ancestor = _commit_rev("HEAD~1")
+    binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec, paper_commit=ancestor),
+                                paper_commit=ancestor)
+    assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+
+
+def test_prior_attempt_paper_commit_must_be_an_ancestor(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    descendant = _synthetic_non_ancestor_commit()
+    binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec, paper_commit=descendant),
+                                paper_commit=descendant)
+    with pytest.raises(S.SmokeStop, match="not an ancestor"):
+        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+
+
+def test_prior_attempt_each_row_requires_its_paper_commit(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec))
+    path = Path(binding["prior_attempts_path"])
+    receipt = json.loads(path.read_text())
+    del receipt["attempts"][0]["paper_commit"]
+    path.write_text(json.dumps(receipt) + "\n")
+    binding["prior_attempts_sha256"] = _sha(path)
+    with pytest.raises(S.SmokeStop, match="incomplete"):
+        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+
+
 def test_prior_first_campaign_stop_can_retry_without_admission(tmp_path):
     world = _world(tmp_path)
     payload = json.loads(world["launch"].read_text())
@@ -926,6 +977,7 @@ def test_prior_pass_requires_exact_ordered_roster_and_no_duplicates(tmp_path):
         T.seal(root)
         receipt = {"schema": S.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2, "attempts": [{
             "attempt": 1, "launch_id": spec.launch_id, "root": str(root),
+            "paper_commit": spec.paper_commit,
             "seal_sha256": _sha(root / "SHA256SUMS"), "worker_host": spec.worker["host"],
             "worker_gpu_uuid": spec.worker["gpu_uuid"], "gpu_model": spec.gpu_models[N.SMOKE_NODE],
         }]}
