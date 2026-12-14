@@ -1271,3 +1271,97 @@ The code does not require a chain to start at the signed value. Gate B therefore
 | sidecar launcher | `d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851` | `feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c` |
 
 The paper launch commit becomes `d50ef40e1d9d2dd39d7559a68fbf8d7e24f3059e`.
+
+---
+
+## Gate B: launch-06 draft (evidence `b316b2d0` on `coord/compute`)
+
+**Verdict: ACCEPT the draft.** It carries three mandatory items (G6-1 to G6-3). Launch commit `d50ef40e`, harness `51c4a169`. I re-hashed every file:
+
+| File | SHA-256 |
+|---|---|
+| runtime-06 | `7444eebb` |
+| launch-06 | `c061c881` |
+| prior-attempts-v6 | `425a555e` |
+| addendum G | `5a388239` |
+| launcher | `feb9e250` |
+| final-fixture receipt | `e5397adb` (candidate `d50ef40e`, harness `51c4a169`, 0 skipped) |
+| launch-fixture receipt | `b5e55cae` |
+| matched-suite receipt | `361eb8c4` (base `8d7b1a3e`, tip `d50ef40e`; 65 = 65 IDs; no new, missing, excluded or observed-new IDs) |
+
+### (1) Diffs against launch-05 (leaf by leaf)
+
+**runtime-05 → runtime-06:**
+- checkout paths move from `launch-04c/` to `launch-06/`;
+- `harness_file_pins`: `controller_v2_diff.py` → `3be5418a`, `campaign_v2_diff.py` → `2abe6e06`;
+- `paper_file_pins`: `d3c_runner.py` → `01dbac13`, `d3c_smoke.py` → `c03b6dd9`;
+- `own_pids` and the driver/worker scope units and cgroups move to `launch06`: pane `2663295`, `tmux -L d3c-l06`;
+- the proposer identity and attestation paths point at `.launch06.draft` files;
+- the `sidecar_command` and `sidecar_runtime_path` entries point at `launch06`.
+
+**launch-05 → launch-06:**
+- attempt 5 → 6, fresh root `launch-06`;
+- `harness_commit` → `51c4a169`;
+- `paper_commit` → `d50ef40e`;
+- `pins.sidecar` → `feb9e250`;
+- review commit → `e9323516`;
+- runtime hash.
+
+Nothing else changes.
+
+### (2) prior-attempts-v6
+
+- Rows 1–3 carry `paper_commit` `e277cf48`. Rows 4–5 carry `c2bdf9aa`.
+- The new row 5 is launch-05: seal `9e39a4d9`, TASL-2, `GPU-4d623e76`, RTX 4090.
+- Harness and sidecar values per attempt come from the sealed records, not from the rows:
+  - harness `100dd560` for all five;
+  - sidecar `ac192057` for attempts 1–3 and `d62fa66a` for 4–5.
+- Each of these is a `from` value in its addendum chain, and the driver checks that. Gate A's dry walk ran `_validate_prior_attempts` over [1..5] and it passed.
+
+### (3) The chains start at the signed values
+
+| Key | Chain |
+|---|---|
+| `sidecar` | `ac192057` (the first published launch-spec value) → `d62fa66a` (`R1-D3C-PIN-SUPERSESSION-2`) → `feb9e250` (`R1-D3C-ROUTE1-SUPERSESSION`) |
+| `harness_commit` | `100dd560` (the signed note) → `51c4a169` (`R1-D3C-ROUTE1-SUPERSESSION`) |
+
+Both are linear, and both end at the launch-06 values. Gate B rule 3 is satisfied.
+
+### (4) The rehearsal runs the real controller pin path
+
+`rehearse_arms_06.py` builds the real `S.build_campaign_factory` and calls `HarnessCampaign.campaign` → `run_v2_diff_campaign`.
+- It replaces only `WorkingCopyRunner.run`, the first worker run.
+- For A2/A3/A5, the harness's own `pin_tree(kit_dir, data_manifest_sha256=24cb3448)` at step 0 runs unmocked before that call. That is exactly the point where launch-05 stopped.
+- Reaching `PRE_WORKER_SETUP_PASS` for A2, A3 and A5 on both seeds therefore proves the fix on the real node.
+- The stub also checks the real workspace copy and its pin (`1168c229`), the frozen pins, and a real cgroup create, join and remove.
+- The rehearsal also confirmed that tampered data and an extra escaping symlink are refused.
+
+The later pin sites have the same `symlinks=True` copies with the same link:
+- the `code_dir` pin after the baseline;
+- `prepare_e1`;
+- the private execution copy;
+- the promoted tree.
+
+Two pieces of evidence cover them:
+- the harness end-to-end test `test_declared_external_data_link_is_accepted_when_manifest_matches`, which runs `run_v2_diff_campaign` with a controller, verify seeds and the data pin;
+- the launch-05 A0 campaigns, which really ran the runner copies, C5 snapshots and seal through the symlink.
+
+That coverage is acceptable.
+
+### (5) Receipts, publication and the proposer re-bind
+
+**G6-1 (coordinator).** The driver's matched-suite contract binds only the paper pair. It is correct as is, and it has no harness field. The harness full-suite comparison (`100dd560` against `51c4a169`, 0 new FAILED/ERROR IDs) must therefore be recorded in the text of `R1-D3C-ROUTE1-SUPERSESSION`. Publish that row only then, and with exactly that id, because the chains' `plan_row` names it.
+
+**G6-2 (Compute, then a diff-only Gate B).** After the proposer re-bind, only these items may change:
+- the attestation path and SHA-256;
+- the identity path and SHA-256;
+- the `proposer_adapter` argv and PID record (now stale: pid `3443900`), plus `proposer.base_url` if the endpoint changes;
+- the runtime hash, then `launch.notes.smoke_runtime_sha256`, then the launch hash;
+- addendum G's `launch_spec_sha256`, and the addendum hash (`ADD_SHA`);
+- `run-launch-06.sh` `LAUNCH_SHA` and `RUNTIME_SHA`.
+
+Rerun Gate A (static plus dry walk) on the final bytes.
+
+**G6-3 (operational).** Launch from `tmux -L d3c-l06` (`own_pids` `2663295`). The worker scope `d3c-smoke-worker-launch06-20261214a`, which runs `sleep 86400`, must still be alive. The attestation must be under 24 hours old.
+
+**Minor.** The matched-suite `environment` field does not record `AR_HARNESS_ROOT`. Record it next time; it is not needed now.
