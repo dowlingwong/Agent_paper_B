@@ -416,6 +416,10 @@ commit (else launch-04 always STOPs); M-2 coordinator supersession of the d3c_sm
 
 **04:37 heartbeat:** holder OK; Compute still on M-1 (active tool calls); Writer verification-only; Local idle.
 
+**05:07 inspection:** D.3c M-1 delivered (2bd42a46; driver 83d68cce; focused 87/0/0 skips on TASL-2; matched 0 new ids) → tier-E diff check out;
+then M-2 supersession. Budget pilot: Local STOP on seed block (c99fa0d8) + Compute registry metadata (39986c1f) → ruling local/20261214-01:
+instance roots 6901–6956 (56 distinct), joint audit/verify range table, Local proposes admission/serialization defaults.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
