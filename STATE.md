@@ -1,4 +1,4 @@
-# State — 14 Dec 2026 · research `main` 0c2258667 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 14 Dec 2026 · research `main` deafcc64f · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -543,6 +543,9 @@ round. Escalated (AUTHOR.md) with options A raise limit / B revert to Codex+Chat
 
 **19:07 inspection:** G6-2 delivered (d479c986; proposer pid 3522285 live since 17:32Z; final Gate A PASS; G 6c46ac53) → diff-only Gate B out. Local pane
 now dead too (18:48, API spend limit) — no restart loop; blocker awaits the author (A raise limit / B revert to Codex+ChatGPT).
+
+**19:37 inspection:** D.3c launch-06 RUNNING since ~18:12Z (G6-3; addendum G 6c46ac53 on main deafcc64; Gate A on published bytes PASS inside the
+driver scope; proposer pid 3522285). Local and Writer panes dead on the API spend limit — awaiting the author (no restart loop).
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
