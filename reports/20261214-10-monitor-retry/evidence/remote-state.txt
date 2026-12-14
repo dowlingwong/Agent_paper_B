@@ -1,0 +1,20 @@
+remote_snapshot_utc=2026-12-14T19:34:29Z
+FOCUSED audit-readiness.log 12 passed in 4.83s
+FOCUSED feature-bytes.log 18 passed in 0.58s
+FOCUSED final-fixture-new.log 8 passed in 15.32s
+FOCUSED final-fixture-old.log 8 passed in 15.16s
+FOCUSED fixture-launch-new.log 1 passed in 5.70s
+FOCUSED fixture-launch-old.log 1 passed in 5.79s
+FOCUSED fixture-static.log 5 passed in 6.67s
+FOCUSED harness-c1.log 68 passed in 58.37s
+FOCUSED harness-integration.log 16 passed in 105.05s (0:01:45)
+FOCUSED launcher.log 27 passed in 0.21s
+FOCUSED noise-floor.log 2 passed in 0.08s
+FOCUSED smoke-driver.log 68 passed in 14.18s
+FOCUSED smoke-runner.log 20 passed in 7.40s
+FOCUSED t0-identity.log 2 passed in 0.09s
+SUITE pending
+DONE RUNNING
+TMUX 2822514
+SCRIPT_SHA 3e4f8e7b8eadb25f80364797a55711988d85bae76e49bed5070ad7f809029783
+ROOT_SEAL pending

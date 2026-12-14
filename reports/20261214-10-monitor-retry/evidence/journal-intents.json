@@ -1,0 +1,42 @@
+[
+  {
+    "task": "compute/20261213-10",
+    "host": "TASL-2",
+    "kind": "tmux",
+    "key": "d3c-monitor-retry-suites-20261214a",
+    "remote_id": "tmux:d3c-monitor-retry-suites-20261214a pane_pid 2814787; root /home/dowling/r1_tracks/d3c_monitor_retry_suites_20261214a; script /home/dowling/r1_tracks/monitor_retry_suites_20261214a.sh sha256 818cc2177c2eba495d58a73901be86ee74afb24865841ec24acdcdc6c451ac2d; paper tip fc80a7525279bb4c69af4d0de0413a765805610c base 8d7b1a3e; harness tip 51c4a169",
+    "status": "submitted",
+    "time": "2026-12-14T19:24:28+00:00",
+    "terminal": {
+      "state": "STOPPED_OBSOLETE",
+      "stopped_utc": "2026-12-14T19:29:33+00:00",
+      "reason": "obsolete tip fc80a7525; stopped after the privacy-fix commit c4a3a538d; logs and focused outputs preserved; replaced by d3c-monitor-retry-suites-20261214b",
+      "evidence": "tmux session d3c-monitor-retry-suites-20261214a absent; root /home/dowling/r1_tracks/d3c_monitor_retry_suites_20261214a preserved; report reports/20261214-10-monitor-retry.md"
+    },
+    "terminal_recorded_utc": "2026-12-14T19:29:33+00:00"
+  },
+  {
+    "task": "compute/20261213-10",
+    "host": "TASL-2",
+    "kind": "tmux",
+    "key": "d3c-monitor-retry-focused-20261214b",
+    "remote_id": "tmux:d3c-monitor-retry-focused-20261214b pane_pid pending; root /home/dowling/r1_tracks/d3c_monitor_retry_focused_20261214b; script /home/dowling/r1_tracks/monitor_retry_focused_20261214b.sh sha256 5c48627d45dcdbd976bd5a5925ff424bac49e77275696f6b46577d789c1a3626; paper tip fc80a7525; harness tip 51c4a169 base 100dd560",
+    "status": "submitted",
+    "time": "2026-12-14T19:25:24+00:00",
+    "terminal": {
+      "state": "DONE",
+      "completed_utc": "2026-12-14T19:26:36Z",
+      "evidence": "DONE; final-fixture-new 8 passed, final-fixture-old 8 passed; root /home/dowling/r1_tracks/d3c_monitor_retry_focused_20261214b; SHA256SUMS sha256 befcc3fdbabedbbd8369f47719f86295cad7be6ef80384716e10baed9b795417; script sha256 5c48627d45dcdbd976bd5a5925ff424bac49e77275696f6b46577d789c1a3626"
+    },
+    "terminal_recorded_utc": "2026-12-14T19:29:33+00:00"
+  },
+  {
+    "task": "compute/20261213-10",
+    "host": "TASL-2",
+    "kind": "tmux",
+    "key": "d3c-monitor-retry-suites-20261214b",
+    "remote_id": "tmux:d3c-monitor-retry-suites-20261214b pane_pid 2822514; root /home/dowling/r1_tracks/d3c_monitor_retry_suites_20261214b; script /home/dowling/r1_tracks/monitor_retry_suites_20261214b.sh sha256 3e4f8e7b8eadb25f80364797a55711988d85bae76e49bed5070ad7f809029783; paper tip c4a3a538d4accf47fe0251a0c954635ed9ed3747 tree 3845db60fc0dcf433b713527497ee025a2c3b497 base 8d7b1a3e; harness tip 51c4a169",
+    "status": "submitted",
+    "time": "2026-12-14T19:29:17+00:00"
+  }
+]
