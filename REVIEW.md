@@ -9,7 +9,9 @@ throwaway scratch directories; I used no remote hosts, leases, GPUs, model calls
 - Coordinator ruling: `origin/coord/coordinator` `tasks/compute/20261213-10-d3c-launch.md`
   ("14 Dec ~13:00 — route ruling ... ROUTE 1 — harness accepts the declared external data link").
 - Harness branch `compute-20261214-d3c-data-link`:
-  - tip `fe04114254b839a9160ea8b80d9803b6cad10814`
+  - final tip `51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09` (tree
+    `932aabe52a243091b8e284d0622c6fb8e632e849`), which fixes B-1 on top of the previously reviewed
+    tip `fe04114254b839a9160ea8b80d9803b6cad10814`
   - base `100dd560a3819853aebe2d366eca581e0bd3014a`
 - Paper branch `compute-20261214-10-data-link`:
   - tip `6cfa88bf8e66f50972851a72717f9cf3fb72c59f`
@@ -17,46 +19,42 @@ throwaway scratch directories; I used no remote hosts, leases, GPUs, model calls
 
 ## Verdict
 
-**CHANGES REQUIRED**
+**CHANGES REQUIRED** — **B-1 is CLOSED; B-2 remains open as a launch-integration blocker requiring
+coordinator disposition / follow-up tooling + note supersession.**
 
-Two blocking issues remain. The driver prior-attempt/allowlist change is otherwise correct and
-fail-closed, and the harness threading/positive/negative behavior is mostly correct, but the harness
-change has a fail-open gap for a missing or non-symlink `data` entry, and route 1 is not launchable with
-the new harness commit because the signed-note equality check, final-fixture tooling/test, and
-focused-fixture lane contract still hardcode the old harness commit `100dd560`.
+The harness B-1 fail-open was fixed in `51c4a16` and verified below. The driver prior-attempt/allowlist
+change is correct and fail-closed, and the harness threading/positive/negative behavior is otherwise
+correct. However, the route-1 launch still cannot pass the driver bindings with the new harness commit
+because the signed-note equality check, final-fixture tooling/test, and focused-fixture lane contract
+still hardcode the old harness commit `100dd560` (B-2). If the coordinator separately dispositions B-2
+as out-of-scope launch-preparation work and accepts the reviewed code delta against the recorded note
+supersession/follow-up plan, the two code changes themselves are acceptable; as delivered for launch-06
+they are not yet launchable.
 
 ## Blocking issues
 
-### B-1 (Harness fail-open): a missing or non-symlink top-level `data` entry bypasses the declared-manifest pin
+### B-1 (Harness fail-open): CLOSED in `51c4a16`
 
-Requirement: `pin_tree` / `controller_v2_diff` accept **exactly one** top-level `data` symlink, and only
-when its resolved target carries the pinned `data_manifest.json` sha256 and every manifest file matches;
-missing/non-symlink data must be refused fail-closed. The current implementation only calls
-`_validate_declared_data_link` when `_tree_manifest` visits a symlink whose relative path is `"data"`.
-When `data_manifest_sha256` is supplied but the tree has no `data` entry, or has a real directory
-`data/`, `_tree_manifest` accepts the tree without performing any manifest validation.
+Previously, when `data_manifest_sha256` was supplied, a tree with a missing `data` entry or a real
+non-symlink `data/` directory was accepted without validating the declared manifest. Commit `51c4a16`
+adds the post-walk check in `_tree_manifest`: when a data manifest pin is present, `manifest["data"]`
+must exist and have `kind == "symlink"`, otherwise `D3CContractError("... must have exactly one
+top-level data symlink")` is raised. It also adds tests for missing/non-symlink `data` and for a `data`
+symlink resolving into the tree.
 
-Confirmed by local scratch probes against the tip (with `data_manifest_sha256="a"*64`, a deliberately
-wrong pin):
+Re-verification against `51c4a16` (scratch archive, no worktree edits):
+- Harness focused `tests/trackg/test_trackg_d3c_c1.py`: **68 passed** (previously 66 passed at
+  `fe04114`; the two new tests are included).
+- Scratch probes with a manifest pin: missing `data` refused; non-symlink `data/` directory refused;
+  `data` symlink into the tree refused (existing outside-tree check).
+- No other harness code changed in the two-file delta (`src/autoresearch/trackg/controller_v2_diff.py`,
+  `tests/trackg/test_trackg_d3c_c1.py`). B-1 is closed.
 
-- symlink `data` to an in-tree directory: correctly refused
-  (`the top-level data symlink must resolve outside the pinned tree`)
-- missing `data` entry with a manifest pin: **ACCEPTED** (should be refused)
-- real non-symlink `data/` directory with a manifest pin: **ACCEPTED** (should be refused)
+### B-2 (Route-1 launch integration): remains open / unchanged
 
-Consequences: a direct harness caller, or a race that swaps the staged `data` symlink for a real
-directory between the driver's `is_symlink()` check and `pin_tree`/`verify`, can bypass the pinned
-manifest check entirely (including materializing data into the tree, which route 1 explicitly
-rejected). Fix: when `data_manifest_sha256 is not None`, require that top-level `data` exists as a
-symlink and was validated as the one declared link; reject missing/non-symlink `data` (and ensure the
-expected link was actually seen). Add negative tests for symlink-to-inside-tree, missing `data`, and a
-non-symlink `data/` directory.
-
-### B-2 (Route-1 launch integration): new harness commit `fe041142...` still cannot pass the driver bindings
-
-The route ruling and the driver diff only update `_validate_prior_attempts`. However, to launch with the
-new harness, `spec.harness_commit` must be `fe041142...`. Existing unchanged driver/tooling code still
-requires `100dd560...`:
+The route ruling and the driver diff only update `_validate_prior_attempts`. To launch with the new
+harness, `spec.harness_commit` must be `51c4a16...` (or the new launch harness commit). Existing
+unchanged driver/tooling code still requires `100dd560...`:
 
 1. `r1/c3/d3c_smoke.py:1022` (`validate_bindings`) still has
    `if spec.harness_commit != note["harness_commit"]: raise SmokeStop(...)`.
@@ -67,22 +65,22 @@ requires `100dd560...`:
 2. `_validate_final_fixture_receipt` requires `receipt.harness_commit == spec.harness_commit`, but
    `tools/d3c_final_fixture_receipt.py` hardcodes `LAUNCH_HARNESS = "100dd560..."` and refuses any
    other harness; `r1/tests/test_d3c_final_fixture_receipt.py` module-skips unless HEAD is
-   `100dd560...` (so the receipt tool fails on "skipped"). A final-fixture receipt for `fe041142...`
+   `100dd560...` (so the receipt tool fails on "skipped"). A final-fixture receipt for the new harness
    cannot be generated without updating these pinned files/tests.
 3. `_validate_matched_suite_receipt` (`d3c_smoke.py` around lines 634/649 and 681-682) hardcodes the
    fixture lanes to `static=0af0a49c...` and `launch=100dd560...`, and requires
    `outputs.launch_harness_commit == 100dd560...`. `r1/tests/test_d3c_smoke_harness.py` also hardcodes
    `LAUNCH_HARNESS = 100dd560...` and module-skips on other commits. Focused evidence regenerated at
-   `fe041142...` would be refused unless these contracts are updated or explicitly re-scoped.
+   the new harness commit would be refused unless these contracts are updated or explicitly re-scoped.
 
 The prior-attempt supersession works, but without resolving the above the route-1 change set cannot
 complete launch-06 preparation (final-fixture receipt, focused/matched-suite receipt, binding
-validation). At minimum the driver/note and fixture tooling gaps need an explicit follow-up commit or
-author re-sign + re-pinned files, reviewed before launch.
+validation). Needs coordinator disposition / a reviewed follow-up commit or author re-sign + re-pinned
+files before launch.
 
 ## Detailed checklist
 
-### Harness (`100dd560..fe041142`)
+### Harness (`100dd560..51c4a16`)
 
 - [x] `pin_tree(path, *, data_manifest_sha256=...)` accepts the optional pin and validates lowercase
   sha256; `TreeSnapshot` carries it and `verify()` re-runs `_tree_manifest` with it.
@@ -94,6 +92,9 @@ author re-sign + re-pinned files, reviewed before launch.
   `data_manifest.json`; verifies each declared file's size and sha256.
 - [x] Second external top-level link and nested escaping link in the tree are refused; symlink to
   inside tree is refused when a data-manifest pin is supplied.
+- [x] **B-1 CLOSED:** with a data-manifest pin, a missing `data` entry or a non-symlink `data/`
+  directory is now refused by the post-walk `manifest["data"]["kind"] == "symlink"` check; added tests
+  cover missing/non-symlink data and symlink-into-tree.
 - [x] Tampered target file, missing/extra target files, manifest pin mismatch, unresolvable link,
   path-traversal manifest entries are refused; retarget/tamper after pin is caught by `verify()`
   (raw link target is in the tree manifest and target is revalidated).
@@ -102,16 +103,15 @@ author re-sign + re-pinned files, reviewed before launch.
 - [x] Dataset manifest pin is threaded through every controller-path pin point in `campaign_v2_diff.py`
   (`kit_dir`, baseline `code_dir`, promoted `code_dir`, private execution copy) and `prepare_e1`
   (`live`, `incumbent`, `candidate`). A0 has `controller is None`, takes no `pin_tree` path, and its
-  execution path is unchanged; E1 snapshots and promoted candidates use the same pin; the driver's
-  C5 code-only snapshot copier still omits `data`.
-- [ ] **FAIL (B-1):** missing `data` entry or non-symlink `data/` directory accepted when a
-  `data_manifest_sha256` is supplied; no rejection of a tree with zero declared data symlink.
-- [ ] Tests: new tests cover positive acceptance, second external link, nested external link, nested
-  link inside target, manifest mismatch, tampered file, missing/extra files, and match the expected
-  error classes. They all fail against base (`7 failed`, `TypeError: pin_tree() got an unexpected
-  keyword argument 'data_manifest_sha256'`). Missing negative tests for symlink-to-inside-tree,
-  missing data symlink, non-symlink data dir, malformed manifest/path traversal, post-pin target tamper;
-  positive test does not explicitly assert the copied execution/snapshot keeps `data` as a symlink.
+  execution path is unchanged; E1 snapshots and promoted candidates use the same pin; the driver's C5
+  code-only snapshot copier still omits `data`.
+- [ ] Tests: new tests cover positive acceptance, missing/non-symlink data, symlink into tree, second
+  external link, nested external link, nested link inside target, manifest mismatch, tampered file,
+  missing/extra files, and match the expected error classes. They all fail against base (`pin_tree()`
+  has no `data_manifest_sha256` kwarg; 7/7 of the earlier subset failed, and the two added tests use
+  the same kwarg and were not separately rerun on base). Still no test for malformed
+  manifest/path traversal or post-pin target tamper; positive test does not explicitly assert the
+  copied execution/snapshot keeps `data` as a symlink.
 - [x] Extra empty dirs in target and hardlinks in target are not rejected (minor; pinned-tree hardlinks
   are still refused by the pre-existing check).
 
@@ -147,18 +147,20 @@ author re-sign + re-pinned files, reviewed before launch.
 
 ## Tests run (local, macOS, Python 3.12.8 venv, `PYTHONDONTWRITEBYTECODE=1`, `-p no:cacheprovider`)
 
-1. Harness tip `tests/trackg/test_trackg_d3c_c1.py`: **66 passed**, exit 0.
-2. Paper tip `r1/tests/test_d3c_runner.py r1/tests/test_d3c_smoke.py` with `AR_HARNESS_ROOT=<harness tip>`:
+1. Harness final tip `51c4a16` `tests/trackg/test_trackg_d3c_c1.py` (scratch archive):
+   **68 passed**, exit 0.
+2. Earlier harness tip `fe04114` same focused file: **66 passed**, exit 0.
+3. Paper tip `r1/tests/test_d3c_runner.py r1/tests/test_d3c_smoke.py` with `AR_HARNESS_ROOT=<harness>`:
    **75 passed, 1 skipped** (skip: `r1/tests/test_d3c_smoke.py:1318 Linux process metadata only`), exit 0.
-3. Harness new tests against base harness source in scratch: **7 failed** (all `TypeError` on the new
-   `data_manifest_sha256` keyword), confirming the new tests fail on base.
-4. Driver new tests against base paper source in scratch: **5 failed** (`TypeError` unexpected
+4. Harness new tests against base harness source in scratch (earlier subset): **7 failed** (all
+   `TypeError` on the new `data_manifest_sha256` keyword), confirming the new tests fail on base.
+5. Driver new tests against base paper source in scratch: **5 failed** (`TypeError` unexpected
    `harness_root` kwarg / `AttributeError` missing `PIN_SUPERSESSION_KEYS`), confirming the new tests
    fail on base.
-5. Scratch edge probes against harness tip confirmed refusals for inside-tree data symlink, manifest
-   path traversal, post-pin target tamper, and link retarget; confirmed B-1 acceptance of missing data
-   and non-symlink data dir; observed extra empty target directory accepted; observed internal
-   nested symlink inside the tree accepted (pre-existing base behavior; non-escaping).
+6. Scratch edge probes against `51c4a16`: missing `data`, non-symlink `data/`, and inside-tree data
+   symlink all refused; earlier probes also confirmed refusals for manifest path traversal, post-pin
+   target tamper, and link retarget; observed extra empty target directory accepted; internal nested
+   symlink inside the tree accepted (pre-existing base behavior; non-escaping).
 
 Not run locally: matched full suites on both repos (author receipts are out of scope for this desk
 review), Linux-only live/isolated paths, and any lease/GPU/model work. No files under review were
@@ -174,22 +176,22 @@ modified by this review.
   field; every campaign snapshot is created with the same pin and `verify()` re-checks it, so this is
   not a fail-open in the campaign path, but the digest alone does not encode the manifest pin.
 - Harness tests do not assert that the `data` entry remains a symlink (not materialized) in E1/execution
-  copies; tests lack symlink-to-inside-tree and malformed-manifest/traversal cases.
+  copies; tests lack malformed-manifest/traversal and post-pin tamper cases.
 - Driver tests could add explicit prior-third-commit refusal and summary-path coverage (code already
   enforces both).
 
 ## Scope and diff confirmation
 
-- Harness diff `100dd560..fe041142` touches exactly:
+- Harness diff `100dd560..51c4a16` touches exactly:
   `src/autoresearch/trackg/campaign_v2_diff.py`,
   `src/autoresearch/trackg/controller_v2_diff.py`,
-  `tests/trackg/test_trackg_d3c_c1.py`. No unrelated changes.
+  `tests/trackg/test_trackg_d3c_c1.py` (the delta `fe04114..51c4a16` touches only
+  `controller_v2_diff.py` and the C1 test). No unrelated changes.
 - Paper diff `c2bdf9aa..6cfa88bf8` touches exactly:
   `r1/c3/d3c_runner.py`, `r1/c3/d3c_smoke.py`,
   `r1/tests/test_d3c_runner.py`, `r1/tests/test_d3c_smoke.py`. No unrelated changes.
   Pinned paper files changed: `r1/c3/d3c_smoke.py` and `r1/c3/d3c_runner.py` (`r1/c3/d3c_control.py`
   unchanged). Pinned harness files changed: `campaign_v2_diff.py` and `controller_v2_diff.py`.
-- The change is minimal in the driver for the prior-attempt requirement, but as noted in B-2 it does
-  not include the additional pinned-file/tooling updates needed to launch with the new harness commit;
-  that must be handled explicitly (new commit and review, or documented author re-sign plus reviewed
-  tool/test updates) before launch-06.
+- The change is minimal in the driver for the prior-attempt requirement. B-1 is fixed in the harness
+  delta. B-2 still requires coordinator disposition / reviewed follow-up tooling + note supersession
+  before launch-06.
