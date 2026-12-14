@@ -710,3 +710,52 @@ So it is a reproducibility and version-skew check plus a binding check, which is
 - `independent_review_commit` = the review that accepts the final commit, replacing `fe1af60f`. That review accepted `d44cb10f`.
 
 **Unchanged:** the signed note `519ff57e`, harness `100dd560`, the `sidecar`, `a5_model` and the other `spec.pins`, and the A5 launcher `ac192057`. The runtime changes only where it names the new checkout and launch files.
+
+---
+
+## M-1 diff check (`2bd42a46` on `8b7ba65f`)
+
+**Verdict: ACCEPT.** The final driver is `r1/c3/d3c_smoke.py` SHA-256 `83d68cce061b2e7d9c6a3cc79e85b8f4cec98d9c3621bda2eb5618ac52dbbd7d`, which I recomputed. This is the hash for the M-2 supersession (`d44cb10f` → `83d68cce`), at launch-fixture commit `2bd42a46`.
+
+### What the diff changes
+
+The diff touches only `_validate_prior_attempts`, plus tests:
+
+- **Row field.** Each row must now carry a 40-hex `paper_commit`.
+- **Ancestor check.** `_git_ancestor(row.paper_commit, spec.paper_commit)` must pass.
+- **Record comparisons.** The terminal STOP, the smoke summary and the completed campaign `run.json` are compared with the row's commit, where before they were compared with `spec.paper_commit`.
+- **Everything else is unchanged:**
+  - schema, stage, `launch_id` and attempt number;
+  - `harness_commit` and `pins` against the spec;
+  - hardware;
+  - the exact ordered 1..n−1 coverage;
+  - the seal checks;
+  - the admission checks.
+
+### Is the retry guard still sufficient?
+
+**Yes.** A row cannot bind an unrelated commit.
+
+- The row's commit must equal the `paper_commit` written inside that attempt's own sealed terminal record. The seal SHA-256 is bound in the receipt and checked against the preserved root.
+- That record must have the same `launch_id`, stage, `harness_commit` and pins as the current spec. Only a real earlier attempt on this launch line can produce such a record.
+- The ancestor check stops a sibling or forked commit. A test builds a synthetic non-ancestor commit to show this.
+- No attempt can be dropped, because coverage stays exact and ordered.
+
+A prior attempt is allowed to have run a different driver. That is the purpose of M-1, and the M-2 record must state it.
+
+### Tests
+
+Harness `100dd560`, my desk run: focused lane **71 passed, 1 skipped** (Linux-only test). The three new tests run the real validator:
+- an ancestor passes;
+- a non-ancestor STOPs;
+- a row without `paper_commit` STOPs.
+
+### Minors (non-blocking)
+
+- No test yet has a row whose commit is an ancestor while its terminal record names a different commit. Add one later.
+- The new code comment says the driver pin is "superseded by the addendum". It is in fact superseded by the M-2 supersession record.
+
+### Requirements that follow for launch-04
+
+- `prior-attempts-v4` rows 1–3 must carry `paper_commit` `e277cf48dbfa0ea811329f457e19ee3ff13c19b7`.
+- The matched suite and the other receipts must be regenerated at the final launch commit.
