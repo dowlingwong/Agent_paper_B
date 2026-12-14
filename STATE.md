@@ -447,6 +447,8 @@ Compute working the D.3c consolidated fix (active). Writer -01 rule wording repo
 **~08:00:** D.3c consolidated fix tier-E ACCEPT (a3ab0f61) → merged + R1-D3C-PIN-SUPERSESSION-2 on main 01aa351c (driver → 95aeb575; sidecar →
 d62fa66a). launch-04c preparation go (C-1 tests; receipts at c2bdf9aa; E3 with sidecar-only pin_supersessions; Gate A incl. driver dry walk; proposer last).
 
+**08:07 heartbeat:** holder OK; all idle between rounds; Compute picks up launch-04c prep + the -13 frozen-map cross-check next round.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
