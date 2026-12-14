@@ -837,3 +837,87 @@ Before submitting, confirm all of the following:
 - `launch-04/paper` and `launch-04/harness` are clean at `2bd42a46` and `100dd560`.
 
 If any of these changed, recreate it and bind the new value in the same change set.
+
+---
+
+## Consolidated binding fix (`c2bdf9aa8d2b6072f76d903c53140727d22e0ed5`, tree `626c37d7…`)
+
+**Verdict: ACCEPT, with one mandatory test-only item (C-1).** C-1 changes no byte that the launch binds. I also add two Gate B rules.
+
+### (a) Launcher
+
+I compared the deployed copy `docs/r1/reports/20261214-10-consolidated/evidence/d3c_sidecar_launcher.py` (`d62fa66a…`) with `42086633`. Only two things change:
+
+- the `PAPER` constant is removed;
+- `verify` now requires `spec.paper_commit` to be 40-hex, and `main` checks that the live `--paper` HEAD equals `spec.paper_commit` and that the checkout is clean.
+
+Nothing else is weakened. Every other check is still in place:
+- `HARNESS`, `GPU`, `LEASE` and `MANIFEST`;
+- its own file hash against `pins.sidecar`;
+- the runtime hash against `notes.smoke_runtime_sha256`;
+- `sys.orig_argv` equal to `sidecar_command`;
+- the `DEPLOYMENT_PINS` and code pins, `bind_d3c_a5`, admission, and the lease held by the parent.
+
+**What now anchors the commit.** The launcher no longer has an independent anchor for the commit. It relies on two things:
+- the driver-verified chain (addendum → launch-spec hash → runtime hash → `sidecar_command`);
+- the `--launch` path in that argv being the same file the driver loaded. Gate A checks that today.
+
+**Hardening at the next driver change (minor):** the driver should assert that `sidecar_command`'s `--launch`, `--runtime` and `--paper` resolve to its own launch path, runtime path and repository. That would close the launch-02 class of defect inside the code.
+
+### (b) `pin_supersessions`
+
+**What the code checks:**
+- the map's shape is exact;
+- `from_sha256` and `to_sha256` are 64-hex;
+- every key must be a launch-spec pin, and `to_sha256` must equal that pin;
+- a prior record's pins must cover exactly the spec's pin keys, and may differ only at listed keys with an exact from/to.
+
+**What it cannot do.** It cannot touch `paper_commit` or `harness_commit`. Those are not pins:
+- `paper_commit` is handled by M-1 (ancestor, plus the row's commit);
+- `harness_commit` is still compared for equality.
+
+**Gaps:**
+- `plan_row` is checked only as a non-empty string. It is not checked against PLAN.
+- Any spec pin can be listed, including the scientific ones (`a2_constants`, `a3_model`, `a5_model`, `analysis`, `arms_frozen_record`, `dataset`, `start_code`).
+
+Under the signed note, changing a scientific pin is an author item, not a retry. Because the addendum is coordinator-published, hash-bound and reviewed at Gate B, I make these procedural rules now rather than demand another code loop:
+
+- **Gate B rule 1.** Refuse any addendum whose `pin_supersessions` lists a key other than `sidecar` or `worker_runtime`.
+- **Gate B rule 2.** `plan_row` must name a published PLAN §10 row that records the exact from/to.
+
+At the next driver change, encode rule 1 as a code allowlist, with a test.
+
+### (c) Tests
+
+- The four new tests (allowed transition, unlisted pin, `from` mismatch, `to` mismatch) call the real `_validate_prior_attempts`.
+- My desk run (harness `100dd560`): focused lane **75 passed, 1 skipped** (Linux-only test).
+
+**C-1 (mandatory, Local, test-only).** The launcher's accepted test suite (`r1/tests/test_d3c_sidecar_launcher.py` at `1aa56d377`) uses `L.PAPER`, which no longer exists. So the new launcher bytes `d62fa66a` have not been exercised by tests. Before Gate A on launch-04c:
+- adapt that suite so the expected commit comes from the spec;
+- add a test showing that a spec `paper_commit` different from the live `--paper` HEAD refuses;
+- run it against `d62fa66a`.
+
+The suite lives off the launch tree, so no launch hash changes.
+
+### (d) Hard-coded commits
+
+At `c2bdf9aa`:
+- the driver hard-codes only the two fixture-lane harness commits (`0af0a49c` and `100dd560`);
+- the launcher hard-codes only `HARNESS` `100dd560` and `MANIFEST` `8f507a54`.
+
+Both are signed and unchanged. No `e277cf48` or `2bd42a46` remains in code. `e277cf48` is an ancestor of `c2bdf9aa`, so the M-1 prior-attempt rows stay valid.
+
+### (e) Supersession records the coordinator must write
+
+1. **Driver.** `r1/c3/d3c_smoke.py`: `83d68cce061b2e7d9c6a3cc79e85b8f4cec98d9c3621bda2eb5618ac52dbbd7d` → `95aeb575913005ec4b42add79f16e74fbb2542b286e3b48ccb0fb0b07594b525`. The new launch commit is `c2bdf9aa8d2b6072f76d903c53140727d22e0ed5`. The signed origin is `d44cb10f…`. This goes in the PLAN row; the driver does not use the addendum map for it.
+2. **Sidecar.** `sidecar`: `ac192057befe2d2ebf10f6af03e02ab121bc35cdcb901f18b1fc248de0106857` → `d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851`.
+   - Record it in a PLAN row.
+   - Also put it in the addendum: `"pin_supersessions": {"sidecar": {"from_sha256": "ac192057…", "to_sha256": "d62fa66a…", "plan_row": "<that row id>"}}`.
+   - `42086633` never ran an attempt. Launch-04b stopped before its root existed, so it does not appear.
+
+All of the following must be regenerated or rebuilt at `c2bdf9aa` for launch-04c:
+- `paper_file_pins_sha256`;
+- the final-fixture and matched-suite receipts, with base `8d7b1a3e`;
+- the launch-fixture receipt (expected to match `b5e55cae` again);
+- the runtime and the launch spec;
+- the wrapper.
