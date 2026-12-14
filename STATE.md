@@ -524,6 +524,9 @@ incl. full 8-campaign 4-arm stub rehearsal, tampered-data/extra-symlink refusals
 **17:07 inspection:** harness matched suite still running (TASL-2). Idle capacity used: writer/20261214-02 Paper C Q1 design v1.0; R1-PROOF-POLICY AI
 proof check of the threshold proposition (manuscript d40347a7+; appendix) launched as a fresh coordinator subagent.
 
+**~17:30:** R1-PROOF-POLICY for Prop. app-gap done: AI check CORRECT WITH MINOR FIXES + coordinator re-derivation and σ=0 edge case agree
+(reports/20261214-proof-check-threshold-*.md) → writer/20261214-03 text fixes M1–M4.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
