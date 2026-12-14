@@ -1,0 +1,30 @@
+{
+ "schema": "compute_journal_terminal/v1",
+ "round": "931c1c8a578f474f9bff9d18b050de68",
+ "recorded_utc": "2026-12-14T03:40:00Z",
+ "round_json_sha256_at_read": "28182a9ba3e7d74ed82a58b7c6e6e3703739101d57910f295f183f2e3cc3602e",
+ "terminal_overlay_written": false,
+ "note": "The supervisor exposes no finished event in the work phase; the live submitted record is left unchanged and the terminal facts are recorded here and in the report.",
+ "records": {
+  "d3c-launchfixture-m1-20261214c": {
+   "task": "compute/20261213-10 M-1",
+   "host": "TASL-2",
+   "kind": "tmux",
+   "key": "d3c-launchfixture-m1-20261214c",
+   "remote_id": "tmux:d3c-launchfixture-m1-20261214c pane %6 pid 1577891; root /home/dowling/r1_tracks/d3c_launch_fixture_m1_20261214c; script sha256 8cdfb5d95f2e29f85a58450bd0e220941ce48ce13a182e04a3cdc4238b665fb8",
+   "status": "submitted",
+   "time": "2026-12-14T03:12:18+00:00",
+   "terminal": {
+    "state": "DONE",
+    "finished_utc": "2026-12-14T03:27:56Z",
+    "remote_root_sha256sums_sha256": "d422d9cdf2a36c9bcf0171aebca43cd2808918d6d0a274d5366f34719f9a14e8",
+    "suite_compare_sha256": "c77ba693cf0c6ac6d51080cd86eb884c542e692a3d8ec8dbd6e4f977d3e45da6",
+    "base": "59 failed / 6 errors / 5958 passed / 145 skipped",
+    "tip": "58 failed / 6 errors / 6365 passed / 138 skipped",
+    "new_failure_error_ids": [],
+    "focused_all_zero_skipped": true
+   },
+   "terminal_recorded_utc": "2026-12-14T03:40:00Z"
+  }
+ }
+}
