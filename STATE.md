@@ -568,6 +568,8 @@ ACCEPT WITH MINORS; matched suite running) → tier-E sent. Writer Q1 v1.2 deliv
 **~20:55:** monitor-retry tier-E ACCEPT (d0428111) cond. matched suite; d3c_smoke a2228957 at c4a3a538; row R1-D3C-MONITOR-RETRY reserved (MR-1 wording);
 launch-07 prep (no proposer) dispatched. Author to be informed of the stricter foreign-process STOP (MR-1).
 
+**21:07 heartbeat:** holder OK; Compute preparing launch-07 (driver scope set-up; active); matched suite at c4a3a538 pending; Local/Writer idle.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
