@@ -1,4 +1,4 @@
-# State — 14 Dec 2026 · research `main` dceffdd78 · manuscript main 9c36565 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 14 Dec 2026 · research `main` 01aa351c9 · manuscript main 9c36565 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -443,6 +443,9 @@ Compute working the D.3c consolidated fix (active). Writer -01 rule wording repo
 
 **07:37 inspection:** D.3c consolidated fix delivered (c2bdf9aa; launcher reads paper commit from bound spec; pin_supersessions; 4 tests; focused
 91/0/0; matched 0 new ids; Compute-side review ACCEPT) → tier-E sent. No lease/GPU.
+
+**~08:00:** D.3c consolidated fix tier-E ACCEPT (a3ab0f61) → merged + R1-D3C-PIN-SUPERSESSION-2 on main 01aa351c (driver → 95aeb575; sidecar →
+d62fa66a). launch-04c preparation go (C-1 tests; receipts at c2bdf9aa; E3 with sidecar-only pin_supersessions; Gate A incl. driver dry walk; proposer last).
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
