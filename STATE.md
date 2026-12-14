@@ -487,6 +487,10 @@ symlink while the harness controller forbids escaping symlinks (A2/A3/A5) — de
 manifest; driver prior-attempt check accepts a recorded harness_commit supersession; allowlist coded {sidecar, worker_runtime, harness_commit}.
 Materializing rejected (test split copied into outputs; ~60–70 GB). Full 4-arm stub rehearsal gate before any lease.
 
+**13:07 inspection:** Pilot frozen map: Compute read-only cross-check PASS (62847c2d; 45,417 distinct, 0/83, first-disjoint rule reproduced);
+Writer marks the allocation frozen (ec1d2d0b, diff PASS). Declaration still has 19 <pin> bindings (Compute -13 Ada half + Local -18 scheduler own most).
+Local mid-round running the pilot matched suite (44 min, long run, not a stall). Compute on D.3c route 1.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
