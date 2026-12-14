@@ -1,0 +1,30 @@
+snapshot_utc 2026-12-14T18:46:45Z
+== /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch06-driver-20261214a.scope
+memory.max=max
+memory.peak=13304143872
+memory.current=10207236096
+memory.events:
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+pids.events:
+max 0
+== /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch06-20261214a.scope
+memory.max=8589934592
+memory.peak=1256181760
+memory.current=12484608
+memory.events:
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+pids.events:
+max 0
+---outer_tree---
+some avg10=0.00 avg60=0.00 avg300=0.00 total=7092020
+full avg10=0.00 avg60=0.00 avg300=0.00 total=7043661

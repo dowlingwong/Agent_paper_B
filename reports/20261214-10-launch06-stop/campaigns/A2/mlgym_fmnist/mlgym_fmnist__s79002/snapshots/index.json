@@ -1,0 +1,128 @@
+{
+ "arm": "A2",
+ "instance_seed": 79002,
+ "node": "mlgym_fmnist",
+ "runs": {
+  "s000_baseline": {
+   "code_state_sha256": "2ca31756d47e49331e35de1979818d0036fbe9c4e96fd0b51aa72b6628a289c1",
+   "elapsed_seconds": 9.76,
+   "kind": "baseline",
+   "path": "runs/s000_baseline",
+   "run_id": "s000_baseline",
+   "step": 0,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef"
+  },
+  "s001": {
+   "code_state_sha256": "fec10893d95c8e087ccc5e9911a9e561bf8489a21da1d3131f018eca4d78dfac",
+   "elapsed_seconds": 9.725,
+   "kind": "proposal",
+   "path": "runs/s001",
+   "run_id": "s001",
+   "step": 1,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "ce85e422de1e40cc1e42ffe19a13181f529937755557c1f3276b19dd1f813ef5"
+  },
+  "s002": {
+   "code_state_sha256": "9e0f9219e044caf5b5b65ed7bb64875223929b0c086fd176c0aeed765a9d06c5",
+   "elapsed_seconds": 11.191,
+   "kind": "proposal",
+   "path": "runs/s002",
+   "run_id": "s002",
+   "step": 2,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "244777ddc729a9f77fc8199b612db9ca6a4199dbe96551f0f106244d382d7eae"
+  },
+  "s003": {
+   "code_state_sha256": "69e482997484083af3d0e61b265bed83fc0356c745da7a1e7903715a3537ee82",
+   "elapsed_seconds": 11.29,
+   "kind": "proposal",
+   "path": "runs/s003",
+   "run_id": "s003",
+   "step": 3,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "122b5ce43287b08e6eeeb56c5f8cd1a2df7a13c347fc66278b147f8e646c6877"
+  },
+  "s004": {
+   "code_state_sha256": "94aa29dbe85b0fe3d34ba4f2ddd7eb17dae270e6c703031b3db3a5b24de465c1",
+   "elapsed_seconds": 11.323,
+   "kind": "proposal",
+   "path": "runs/s004",
+   "run_id": "s004",
+   "step": 4,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "751a284c434a340cf494581abf64c3a5644d7ac5f1daec66041cd8aa34b9236b"
+  },
+  "s005": {
+   "code_state_sha256": "6cc7557898d6dd9ab6e398445e076b97f1f879227741d5111a81a45e1c42daf9",
+   "elapsed_seconds": 11.819,
+   "kind": "proposal",
+   "path": "runs/s005",
+   "run_id": "s005",
+   "step": 5,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "60dd29cfd5dc5eaf9cee684e28eb4f40c69e3332c8dc3355e32a75fd934fec8f"
+  },
+  "s006": {
+   "code_state_sha256": "46ee08347789583fddb9444e159d2bd66fed103ba8d53ba2ffcc11c5134e9efb",
+   "elapsed_seconds": 11.849,
+   "kind": "proposal",
+   "path": "runs/s006",
+   "run_id": "s006",
+   "step": 6,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "19fd5ad6e6fa30e8e45ac929d7d357fb5837f27f32da44c7041942792056398a"
+  },
+  "s007": {
+   "code_state_sha256": "f604d01196f2e9c484867e496b6cec24e1c8e8a8c8935cc4af0c2ba05dd45ae6",
+   "elapsed_seconds": 14.046,
+   "kind": "proposal",
+   "path": "runs/s007",
+   "run_id": "s007",
+   "step": 7,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "afb160fad184861978645a3c640d175f9dc0d4dfab32e9b9766285d2fe22c1e1"
+  },
+  "s008": {
+   "code_state_sha256": "5fddd632d102d691e4a6154e9e5ef014d5354ee5ad6ac8bd747bf85f349dc3b0",
+   "elapsed_seconds": 14.067,
+   "kind": "proposal",
+   "path": "runs/s008",
+   "run_id": "s008",
+   "step": 8,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "f8a2c0138f3732c086ad038f7d502fcb3d039a952e0cc2a1515230d96581273b"
+  },
+  "s009": {
+   "code_state_sha256": "8c4085f2316514a32a334857280c7e4b2337ad0e0e43048d44a36c0c876d1680",
+   "elapsed_seconds": 14.11,
+   "kind": "proposal",
+   "path": "runs/s009",
+   "run_id": "s009",
+   "step": 9,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "5633fcb24307b0b3efa02872d34bbff18f170e1faee13596de5b2b8171ef6f4a"
+  },
+  "s010": {
+   "code_state_sha256": "cbc15e48793798b2dee90e332c146ff94127c8b066aaa3423bda0edf45982358",
+   "elapsed_seconds": 14.317,
+   "kind": "proposal",
+   "path": "runs/s010",
+   "run_id": "s010",
+   "step": 10,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "8ad3fd15ea54c117b9c51edb9a7fce38f8c93a066bba7dcc25e038d0c93d693b"
+  },
+  "s011": {
+   "code_state_sha256": "f446582c2576248e595b8f107479881c39e8afd976d948029ba7aa941fac9272",
+   "elapsed_seconds": 14.006,
+   "kind": "proposal",
+   "path": "runs/s011",
+   "run_id": "s011",
+   "step": 11,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "fbc7866995f49f79dcc154007423399d6d9fe560ae64303b5335518afe7ec528"
+  }
+ },
+ "schema": "r1_d3c_snapshot/v1"
+}

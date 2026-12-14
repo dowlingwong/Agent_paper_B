@@ -1,0 +1,12 @@
+remote-name=d3c-proposer-attest-20261214d task=compute/20261213-10-G6-2 host=TASL-7
+[2026-12-14T17:30:45Z] start
+host TASL-7 time 2026-12-14T17:31:21Z
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, NVIDIA GeForce RTX 4090, 48 MiB, 24564 MiB, 580.196.07
+[2026-12-14T17:31:21Z] PASS: gpu0.lock held (fd 9)
+[2026-12-14T17:31:21Z] PASS: llama-server started pid 3522285
+[2026-12-14T17:31:25Z] PASS: direct health ready after 4s
+[2026-12-14T17:31:25Z] PASS: health adapter started pid 3522345
+[2026-12-14T17:31:26Z] PASS: adapter health ready after 2s
+ADAPTER_HEALTH_OK {"gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3522285, "status": "ok"}
+[2026-12-14T17:32:03Z] PASS: READY attestation=34ba30ab68ea2f8aeb270c2f30760eb4f5a892a7b2a6a9980d316943af05097d
+[2026-12-14T18:44:13Z] server exited rc=0

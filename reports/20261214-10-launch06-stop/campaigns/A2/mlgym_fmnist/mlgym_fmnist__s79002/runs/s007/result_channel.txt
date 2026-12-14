@@ -1,0 +1,2 @@
+AR_METRIC val_accuracy=0.933167
+AR_TEST test_accuracy=0.932800

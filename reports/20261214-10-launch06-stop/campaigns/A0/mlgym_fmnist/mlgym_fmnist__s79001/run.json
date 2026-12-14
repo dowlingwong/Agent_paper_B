@@ -1,0 +1,48 @@
+{
+ "W": 20,
+ "arm": "A0",
+ "attempt": 6,
+ "baseline_policy": "counted_in_w",
+ "campaign": "d3c_smoke:A0:mlgym_fmnist__s79001",
+ "final_config_hash": "5255da39e14918c51a63b4cc9a28fe0c55229c376385afcc6b2a06cb3b88c744",
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "instance_seed": 79001,
+ "launch_id": "d3c-smoke-20261213b",
+ "llm_call_cap": 80,
+ "memory_mode": "history",
+ "node": "mlgym_fmnist",
+ "paper_commit": "d50ef40e1d9d2dd39d7559a68fbf8d7e24f3059e",
+ "pins": {
+  "a2_constants": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c",
+  "a3_model": "a5ca8500122144a5ec96534a87f16333caee4f196b52c618854a9dcf7bc0f523",
+  "a5_model": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "analysis": "da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca",
+  "arms_frozen_record": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+  "dataset": "24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32",
+  "sidecar": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c",
+  "start_code": "f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef",
+  "worker_runtime": "ede7ef63e8e4887eba14357fa00294671606eaca196fcd893dd8c0943484c338"
+ },
+ "schema": "r1_d3c_run/v1",
+ "stage": "d3c_smoke",
+ "start_config_hash": "2ca31756d47e49331e35de1979818d0036fbe9c4e96fd0b51aa72b6628a289c1",
+ "verify_seed_policy": "none",
+ "worker_admission": {
+  "foreign": {
+   "count": 0,
+   "unknown_memory_count": 0,
+   "used_memory_mib": 0
+  },
+  "free_mib": 14308,
+  "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+  "host": "TASL-2",
+  "lease_held": true,
+  "max_foreign_processes": 0,
+  "reasons": [],
+  "required_mib": 1024,
+  "schema": "r1_d3c_worker_card/v1",
+  "timestamp": "2026-12-14T18:12:11Z",
+  "total_mib": 24564,
+  "verdict": "PASS"
+ }
+}

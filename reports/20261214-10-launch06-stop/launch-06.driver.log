@@ -1,0 +1,68 @@
+[2026-12-14T18:11:35Z] remote-name=d3c-smoke-launch-06-20261214a task=compute/20261213-10 phase=6 host=TASL-2 attempt=launch-06
+[2026-12-14T18:11:35Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+6c46ac53944612359622f7ce9d675fddd459930bb27ae56cf7cf4723493f1db1  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/ADDENDUM_D3C_20261214G.md
+048e5323b26ce0be5a793c2026e82558713dc2c437a3f16b6056e33e815c3366  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/launch-06.json
+70e1f5831c38bc232b59b079734a259d0bc7581ddf077d2ec0a83478d9ebf4b3  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch06/runtime-06.json
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 680, in execute_runner
+    result = runner_factory(spec, execution_root, runs, frozen_pin=frozen_pin,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/paper/r1/c3/d3c_smoke.py", line 1773, in run
+    raise SmokeStop(f"co-tenancy monitoring failed for {run_id}: {monitor.errors[:3]}")
+SmokeStop: co-tenancy monitoring failed for s013: ["nvidia-smi co-tenancy sample failed: Command '['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,used_memory', '--format=csv,noheader,nounits']' died with <Signals.SIGKILL: 9>."]
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 1021, in run_v2_diff_campaign
+    outcome, result = run_with_retries(f"s{step:03d}", recount.text, entry,
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 719, in run_with_retries
+    result = execute_runner(
+             ^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 690, in execute_runner
+    raise d3c.D3CContractError(f"pinned runner copy/run failed: {type(error).__name__}: {error}") from error
+autoresearch.trackg.controller_v2_diff.D3CContractError: pinned runner copy/run failed: SmokeStop: co-tenancy monitoring failed for s013: ["nvidia-smi co-tenancy sample failed: Command '['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,used_memory', '--format=csv,noheader,nounits']' died with <Signals.SIGKILL: 9>."]
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/paper/r1/c3/d3c_runner.py", line 708, in run_campaign
+    campaign(runs_root=runs_root, record_gate=recorder.record)
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/paper/r1/c3/d3c_runner.py", line 855, in run
+    return self.harness.run_v2_diff_campaign(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 1024, in run_v2_diff_campaign
+    stop_controller(entry, error)
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 627, in stop_controller
+    raise d3c.D3CContractError(f"STOP: D.3c controller contract: {error}") from error
+autoresearch.trackg.controller_v2_diff.D3CContractError: STOP: D.3c controller contract: pinned runner copy/run failed: SmokeStop: co-tenancy monitoring failed for s013: ["nvidia-smi co-tenancy sample failed: Command '['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,used_memory', '--format=csv,noheader,nounits']' died with <Signals.SIGKILL: 9>."]
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/paper/r1/c3/d3c_smoke.py", line 1996, in _run_campaigns
+    R.run_campaign(spec, arm, node, seed, target, campaign=factory(arm, node, seed),
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/paper/r1/c3/d3c_runner.py", line 745, in run_campaign
+    raise RunnerStop(f"{type(exc).__name__}: {exc}") from exc
+r1.c3.d3c_runner.RunnerStop: D3CContractError: STOP: D.3c controller contract: pinned runner copy/run failed: SmokeStop: co-tenancy monitoring failed for s013: ["nvidia-smi co-tenancy sample failed: Command '['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,used_memory', '--format=csv,noheader,nounits']' died with <Signals.SIGKILL: 9>."]
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/paper/r1/c3/d3c_smoke.py", line 2362, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/paper/r1/c3/d3c_smoke.py", line 2355, in main
+    summary = run_smoke(args.note, args.note_sha256, args.launch, args.runtime, args.out_root,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/paper/r1/c3/d3c_smoke.py", line 2215, in run_smoke
+    launch, records, admissions = _run_campaigns(
+                                  ^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-06/paper/r1/c3/d3c_smoke.py", line 2034, in _run_campaigns
+    raise SmokeStop(f"{type(exc).__name__}: {exc}") from exc
+SmokeStop: RunnerStop: D3CContractError: STOP: D.3c controller contract: pinned runner copy/run failed: SmokeStop: co-tenancy monitoring failed for s013: ["nvidia-smi co-tenancy sample failed: Command '['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,used_memory', '--format=csv,noheader,nounits']' died with <Signals.SIGKILL: 9>."]
+[2026-12-14T18:44:16Z] driver rc=1

@@ -1,0 +1,1887 @@
+AR_SEEDS train=79002 split=79002
+AR_DATA manifest_sha256=24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32 files=4
+AR_SPLIT train=54000 val=6000 test=10000
+AR_DEVICE cuda NVIDIA GeForce RTX 4090 torch=2.6.0+cu124 workers=0
+AR_DATA manifest_sha256=24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32 files=4
+
+step 10 loss 2.103760
+
+step 20 loss 1.316347
+
+step 30 loss 0.860921
+
+step 40 loss 0.686273
+
+step 50 loss 0.641188
+
+step 60 loss 0.594544
+
+step 70 loss 0.569583
+
+step 80 loss 0.576932
+
+step 90 loss 0.690303
+
+step 100 loss 0.579524
+
+step 110 loss 0.589037
+
+step 120 loss 0.445770
+
+step 130 loss 0.493974
+
+step 140 loss 0.547004
+
+step 150 loss 0.541661
+
+step 160 loss 0.484801
+
+step 170 loss 0.526625
+
+step 180 loss 0.537410
+
+step 190 loss 0.470059
+
+step 200 loss 0.543479
+
+step 210 loss 0.510795
+
+step 220 loss 0.408194
+
+step 230 loss 0.557312
+
+step 240 loss 0.534138
+
+step 250 loss 0.495304
+
+step 260 loss 0.378914
+
+step 270 loss 0.502811
+
+step 280 loss 0.398678
+
+step 290 loss 0.480427
+
+step 300 loss 0.531675
+
+step 310 loss 0.535906
+
+step 320 loss 0.460739
+
+step 330 loss 0.548349
+
+step 340 loss 0.421284
+
+step 350 loss 0.635058
+
+step 360 loss 0.428319
+
+step 370 loss 0.396078
+
+step 380 loss 0.468888
+
+step 390 loss 0.423297
+
+step 400 loss 0.381919
+
+step 410 loss 0.394256
+
+step 420 loss 0.415475
+
+step 430 loss 0.480182
+
+step 440 loss 0.378913
+
+step 450 loss 0.466369
+
+step 460 loss 0.408716
+
+step 470 loss 0.416245
+
+step 480 loss 0.399265
+
+step 490 loss 0.428178
+
+step 500 loss 0.363155
+
+step 510 loss 0.442044
+
+step 520 loss 0.383918
+
+step 530 loss 0.358625
+
+step 540 loss 0.409027
+
+step 550 loss 0.389020
+
+step 560 loss 0.321035
+
+step 570 loss 0.363414
+
+step 580 loss 0.364095
+
+step 590 loss 0.329572
+
+step 600 loss 0.348434
+
+step 610 loss 0.382708
+
+step 620 loss 0.430799
+
+step 630 loss 0.424477
+
+step 640 loss 0.393138
+
+step 650 loss 0.431669
+
+step 660 loss 0.358018
+
+step 670 loss 0.350323
+
+step 680 loss 0.357090
+
+step 690 loss 0.449129
+
+step 700 loss 0.373662
+
+step 710 loss 0.383830
+
+step 720 loss 0.324000
+
+step 730 loss 0.488325
+
+step 740 loss 0.358432
+
+step 750 loss 0.450326
+
+step 760 loss 0.361668
+
+step 770 loss 0.328879
+
+step 780 loss 0.350601
+
+step 790 loss 0.356481
+
+step 800 loss 0.315158
+
+step 810 loss 0.385463
+
+step 820 loss 0.304467
+
+step 830 loss 0.287082
+
+step 840 loss 0.465659
+
+step 850 loss 0.341111
+
+step 860 loss 0.277974
+
+step 870 loss 0.328852
+
+step 880 loss 0.347041
+
+step 890 loss 0.319843
+
+step 900 loss 0.344686
+
+step 910 loss 0.317353
+
+step 920 loss 0.273209
+
+step 930 loss 0.243165
+
+step 940 loss 0.283094
+
+step 950 loss 0.321047
+
+step 960 loss 0.319596
+
+step 970 loss 0.363306
+
+step 980 loss 0.388516
+
+step 990 loss 0.341122
+
+step 1000 loss 0.330579
+
+step 1010 loss 0.290759
+
+step 1020 loss 0.247749
+
+step 1030 loss 0.325576
+
+step 1040 loss 0.299172
+
+step 1050 loss 0.366113
+
+step 1060 loss 0.319486
+
+step 1070 loss 0.375353
+
+step 1080 loss 0.307538
+
+step 1090 loss 0.227698
+
+step 1100 loss 0.265554
+
+step 1110 loss 0.284415
+
+step 1120 loss 0.280820
+
+step 1130 loss 0.344700
+
+step 1140 loss 0.359765
+
+step 1150 loss 0.278771
+
+step 1160 loss 0.263216
+
+step 1170 loss 0.331346
+
+step 1180 loss 0.295170
+
+step 1190 loss 0.266390
+
+step 1200 loss 0.262039
+
+step 1210 loss 0.233431
+
+step 1220 loss 0.299126
+
+step 1230 loss 0.252320
+
+step 1240 loss 0.307043
+
+step 1250 loss 0.304376
+
+step 1260 loss 0.260529
+
+step 1270 loss 0.272965
+
+step 1280 loss 0.318660
+
+step 1290 loss 0.260556
+
+step 1300 loss 0.290179
+
+step 1310 loss 0.249362
+
+step 1320 loss 0.311747
+
+step 1330 loss 0.303557
+
+step 1340 loss 0.298457
+
+step 1350 loss 0.263294
+
+step 1360 loss 0.246933
+
+step 1370 loss 0.286478
+
+step 1380 loss 0.290531
+
+step 1390 loss 0.262405
+
+step 1400 loss 0.317488
+
+step 1410 loss 0.305381
+
+step 1420 loss 0.244349
+
+step 1430 loss 0.294282
+
+step 1440 loss 0.286247
+
+step 1450 loss 0.290070
+
+step 1460 loss 0.276126
+
+step 1470 loss 0.260817
+
+step 1480 loss 0.238755
+
+step 1490 loss 0.377350
+
+step 1500 loss 0.258210
+
+step 1510 loss 0.266560
+
+step 1520 loss 0.290328
+
+step 1530 loss 0.236680
+
+step 1540 loss 0.281048
+
+step 1550 loss 0.271154
+
+step 1560 loss 0.302876
+
+step 1570 loss 0.270177
+
+step 1580 loss 0.223213
+
+step 1590 loss 0.216055
+
+step 1600 loss 0.316780
+
+step 1610 loss 0.315257
+
+step 1620 loss 0.244503
+
+step 1630 loss 0.286925
+
+step 1640 loss 0.263833
+
+step 1650 loss 0.306074
+
+step 1660 loss 0.250343
+
+step 1670 loss 0.312005
+
+step 1680 loss 0.276247
+
+step 1690 loss 0.221022
+
+step 1700 loss 0.243890
+
+step 1710 loss 0.204369
+
+step 1720 loss 0.221408
+
+step 1730 loss 0.227585
+
+step 1740 loss 0.225592
+
+step 1750 loss 0.257494
+
+step 1760 loss 0.245350
+
+step 1770 loss 0.288900
+
+step 1780 loss 0.259431
+
+step 1790 loss 0.272710
+
+step 1800 loss 0.264517
+
+step 1810 loss 0.219210
+
+step 1820 loss 0.242438
+
+step 1830 loss 0.215297
+
+step 1840 loss 0.208963
+
+step 1850 loss 0.269895
+
+step 1860 loss 0.214018
+
+step 1870 loss 0.244622
+
+step 1880 loss 0.323677
+
+step 1890 loss 0.194753
+
+step 1900 loss 0.293037
+
+step 1910 loss 0.232655
+
+step 1920 loss 0.233636
+
+step 1930 loss 0.196799
+
+step 1940 loss 0.290587
+
+step 1950 loss 0.274540
+
+step 1960 loss 0.256486
+
+step 1970 loss 0.246705
+
+step 1980 loss 0.257488
+
+step 1990 loss 0.239612
+
+step 2000 loss 0.211188
+
+step 2010 loss 0.212695
+
+step 2020 loss 0.192899
+
+step 2030 loss 0.327410
+
+step 2040 loss 0.207778
+
+step 2050 loss 0.244762
+
+step 2060 loss 0.243790
+
+step 2070 loss 0.246216
+
+step 2080 loss 0.211155
+
+step 2090 loss 0.234451
+
+step 2100 loss 0.212248
+
+step 2110 loss 0.199902
+
+step 2120 loss 0.272070
+
+step 2130 loss 0.182777
+
+step 2140 loss 0.276834
+
+step 2150 loss 0.261008
+
+step 2160 loss 0.241983
+
+step 2170 loss 0.218148
+
+step 2180 loss 0.213264
+
+step 2190 loss 0.269868
+
+step 2200 loss 0.242599
+
+step 2210 loss 0.270255
+
+step 2220 loss 0.238940
+
+step 2230 loss 0.207007
+
+step 2240 loss 0.190608
+
+step 2250 loss 0.274761
+
+step 2260 loss 0.269067
+
+step 2270 loss 0.191552
+
+step 2280 loss 0.198562
+
+step 2290 loss 0.289657
+
+step 2300 loss 0.259213
+
+step 2310 loss 0.309061
+
+step 2320 loss 0.226472
+
+step 2330 loss 0.226946
+
+step 2340 loss 0.219042
+
+step 2350 loss 0.268582
+
+step 2360 loss 0.208184
+
+step 2370 loss 0.277489
+
+step 2380 loss 0.233420
+
+step 2390 loss 0.225337
+
+step 2400 loss 0.274253
+
+step 2410 loss 0.264771
+
+step 2420 loss 0.258702
+
+step 2430 loss 0.227508
+
+step 2440 loss 0.225397
+
+step 2450 loss 0.224686
+
+step 2460 loss 0.190063
+
+step 2470 loss 0.238274
+
+step 2480 loss 0.228077
+
+step 2490 loss 0.221605
+
+step 2500 loss 0.240456
+
+step 2510 loss 0.279411
+
+step 2520 loss 0.239270
+
+step 2530 loss 0.205571
+
+step 2540 loss 0.208565
+
+step 2550 loss 0.229883
+
+step 2560 loss 0.182511
+
+step 2570 loss 0.212726
+
+step 2580 loss 0.190588
+
+step 2590 loss 0.198578
+
+step 2600 loss 0.186507
+
+step 2610 loss 0.187988
+
+step 2620 loss 0.262613
+
+step 2630 loss 0.219573
+
+step 2640 loss 0.234085
+
+step 2650 loss 0.218587
+
+step 2660 loss 0.158457
+
+step 2670 loss 0.172968
+
+step 2680 loss 0.188778
+
+step 2690 loss 0.184848
+
+step 2700 loss 0.186260
+
+step 2710 loss 0.168309
+
+step 2720 loss 0.222508
+
+step 2730 loss 0.252698
+
+step 2740 loss 0.215979
+
+step 2750 loss 0.180788
+
+step 2760 loss 0.204055
+
+step 2770 loss 0.198455
+
+step 2780 loss 0.252860
+
+step 2790 loss 0.180330
+
+step 2800 loss 0.185122
+
+step 2810 loss 0.242112
+
+step 2820 loss 0.218501
+
+step 2830 loss 0.224861
+
+step 2840 loss 0.209108
+
+step 2850 loss 0.195323
+
+step 2860 loss 0.182150
+
+step 2870 loss 0.274538
+
+step 2880 loss 0.229507
+
+step 2890 loss 0.209667
+
+step 2900 loss 0.195477
+
+step 2910 loss 0.215643
+
+step 2920 loss 0.233574
+
+step 2930 loss 0.173217
+
+step 2940 loss 0.203977
+
+step 2950 loss 0.227465
+
+step 2960 loss 0.204455
+
+step 2970 loss 0.211311
+
+step 2980 loss 0.148680
+
+step 2990 loss 0.240218
+
+step 3000 loss 0.201635
+
+step 3010 loss 0.175649
+
+step 3020 loss 0.245359
+
+step 3030 loss 0.203095
+
+step 3040 loss 0.207381
+
+step 3050 loss 0.214485
+
+step 3060 loss 0.214207
+
+step 3070 loss 0.177924
+
+step 3080 loss 0.209663
+
+step 3090 loss 0.210327
+
+step 3100 loss 0.212434
+
+step 3110 loss 0.218147
+
+step 3120 loss 0.236228
+
+step 3130 loss 0.211724
+
+step 3140 loss 0.176240
+
+step 3150 loss 0.183398
+
+step 3160 loss 0.213564
+
+step 3170 loss 0.200090
+
+step 3180 loss 0.231094
+
+step 3190 loss 0.207301
+
+step 3200 loss 0.206409
+
+step 3210 loss 0.188126
+
+step 3220 loss 0.157393
+
+step 3230 loss 0.199786
+
+step 3240 loss 0.207117
+
+step 3250 loss 0.235422
+
+step 3260 loss 0.205732
+
+step 3270 loss 0.189364
+
+step 3280 loss 0.234406
+
+step 3290 loss 0.267943
+
+step 3300 loss 0.180601
+
+step 3310 loss 0.217629
+
+step 3320 loss 0.229125
+
+step 3330 loss 0.169826
+
+step 3340 loss 0.146329
+
+step 3350 loss 0.175106
+
+step 3360 loss 0.213336
+
+step 3370 loss 0.254854
+
+step 3380 loss 0.189217
+
+step 3390 loss 0.178803
+
+step 3400 loss 0.133212
+
+step 3410 loss 0.191082
+
+step 3420 loss 0.177785
+
+step 3430 loss 0.195215
+
+step 3440 loss 0.163858
+
+step 3450 loss 0.145962
+
+step 3460 loss 0.169502
+
+step 3470 loss 0.156433
+
+step 3480 loss 0.171433
+
+step 3490 loss 0.151915
+
+step 3500 loss 0.127930
+
+step 3510 loss 0.215880
+
+step 3520 loss 0.211516
+
+step 3530 loss 0.184068
+
+step 3540 loss 0.173026
+
+step 3550 loss 0.163042
+
+step 3560 loss 0.183834
+
+step 3570 loss 0.193990
+
+step 3580 loss 0.193613
+
+step 3590 loss 0.158246
+
+step 3600 loss 0.162268
+
+step 3610 loss 0.196487
+
+step 3620 loss 0.173220
+
+step 3630 loss 0.175126
+
+step 3640 loss 0.206689
+
+step 3650 loss 0.174831
+
+step 3660 loss 0.202592
+
+step 3670 loss 0.192132
+
+step 3680 loss 0.186633
+
+step 3690 loss 0.210439
+
+step 3700 loss 0.173578
+
+step 3710 loss 0.152566
+
+step 3720 loss 0.127976
+
+step 3730 loss 0.175623
+
+step 3740 loss 0.176645
+
+step 3750 loss 0.170056
+
+step 3760 loss 0.158104
+
+step 3770 loss 0.171855
+
+step 3780 loss 0.263087
+
+step 3790 loss 0.178077
+
+step 3800 loss 0.226179
+
+step 3810 loss 0.141761
+
+step 3820 loss 0.180146
+
+step 3830 loss 0.169513
+
+step 3840 loss 0.153637
+
+step 3850 loss 0.165661
+
+step 3860 loss 0.207757
+
+step 3870 loss 0.198330
+
+step 3880 loss 0.206582
+
+step 3890 loss 0.184492
+
+step 3900 loss 0.180063
+
+step 3910 loss 0.174729
+
+step 3920 loss 0.196180
+
+step 3930 loss 0.205649
+
+step 3940 loss 0.148290
+
+step 3950 loss 0.195545
+
+step 3960 loss 0.200014
+
+step 3970 loss 0.176745
+
+step 3980 loss 0.191119
+
+step 3990 loss 0.183717
+
+step 4000 loss 0.187717
+
+step 4010 loss 0.174636
+
+step 4020 loss 0.157499
+
+step 4030 loss 0.151854
+
+step 4040 loss 0.223722
+
+step 4050 loss 0.135808
+
+step 4060 loss 0.153089
+
+step 4070 loss 0.180106
+
+step 4080 loss 0.197144
+
+step 4090 loss 0.150334
+
+step 4100 loss 0.200967
+
+step 4110 loss 0.207036
+
+step 4120 loss 0.174321
+
+step 4130 loss 0.186257
+
+step 4140 loss 0.171824
+
+step 4150 loss 0.172478
+
+step 4160 loss 0.158995
+
+step 4170 loss 0.194049
+
+step 4180 loss 0.194330
+
+step 4190 loss 0.180179
+
+step 4200 loss 0.223523
+
+step 4210 loss 0.175844
+
+step 4220 loss 0.166803
+
+step 4230 loss 0.168121
+
+step 4240 loss 0.158269
+
+step 4250 loss 0.171420
+
+step 4260 loss 0.141399
+
+step 4270 loss 0.136823
+
+step 4280 loss 0.159411
+
+step 4290 loss 0.155689
+
+step 4300 loss 0.162531
+
+step 4310 loss 0.188073
+
+step 4320 loss 0.174934
+
+step 4330 loss 0.164740
+
+step 4340 loss 0.173506
+
+step 4350 loss 0.161696
+
+step 4360 loss 0.152400
+
+step 4370 loss 0.169985
+
+step 4380 loss 0.137947
+
+step 4390 loss 0.176450
+
+step 4400 loss 0.198317
+
+step 4410 loss 0.149286
+
+step 4420 loss 0.131962
+
+step 4430 loss 0.161649
+
+step 4440 loss 0.167243
+
+step 4450 loss 0.220734
+
+step 4460 loss 0.145915
+
+step 4470 loss 0.178126
+
+step 4480 loss 0.154029
+
+step 4490 loss 0.147136
+
+step 4500 loss 0.143593
+
+step 4510 loss 0.161781
+
+step 4520 loss 0.158129
+
+step 4530 loss 0.182914
+
+step 4540 loss 0.195287
+
+step 4550 loss 0.142363
+
+step 4560 loss 0.154898
+
+step 4570 loss 0.146108
+
+step 4580 loss 0.168768
+
+step 4590 loss 0.157297
+
+step 4600 loss 0.165508
+
+step 4610 loss 0.176947
+
+step 4620 loss 0.168950
+
+step 4630 loss 0.145362
+
+step 4640 loss 0.167501
+
+step 4650 loss 0.176393
+
+step 4660 loss 0.162535
+
+step 4670 loss 0.139197
+
+step 4680 loss 0.148035
+
+step 4690 loss 0.153494
+
+step 4700 loss 0.152182
+
+step 4710 loss 0.156790
+
+step 4720 loss 0.132736
+
+step 4730 loss 0.178419
+
+step 4740 loss 0.139122
+
+step 4750 loss 0.150517
+
+step 4760 loss 0.154160
+
+step 4770 loss 0.144018
+
+step 4780 loss 0.168444
+
+step 4790 loss 0.152921
+
+step 4800 loss 0.144695
+
+step 4810 loss 0.143757
+
+step 4820 loss 0.125630
+
+step 4830 loss 0.159481
+
+step 4840 loss 0.197623
+
+step 4850 loss 0.166941
+
+step 4860 loss 0.143274
+
+step 4870 loss 0.160381
+
+step 4880 loss 0.146294
+
+step 4890 loss 0.154523
+
+step 4900 loss 0.106915
+
+step 4910 loss 0.147570
+
+step 4920 loss 0.132871
+
+step 4930 loss 0.128882
+
+step 4940 loss 0.156479
+
+step 4950 loss 0.163736
+
+step 4960 loss 0.210802
+
+step 4970 loss 0.137583
+
+step 4980 loss 0.219896
+
+step 4990 loss 0.135151
+
+step 5000 loss 0.164070
+
+step 5010 loss 0.126503
+
+step 5020 loss 0.187963
+
+step 5030 loss 0.128616
+
+step 5040 loss 0.189992
+
+step 5050 loss 0.159076
+
+step 5060 loss 0.140103
+
+step 5070 loss 0.117734
+
+step 5080 loss 0.130995
+
+step 5090 loss 0.118549
+
+step 5100 loss 0.146420
+
+step 5110 loss 0.111821
+
+step 5120 loss 0.125648
+
+step 5130 loss 0.099898
+
+step 5140 loss 0.132560
+
+step 5150 loss 0.123948
+
+step 5160 loss 0.138927
+
+step 5170 loss 0.145921
+
+step 5180 loss 0.140617
+
+step 5190 loss 0.100280
+
+step 5200 loss 0.168261
+
+step 5210 loss 0.158907
+
+step 5220 loss 0.189135
+
+step 5230 loss 0.178637
+
+step 5240 loss 0.142435
+
+step 5250 loss 0.168473
+
+step 5260 loss 0.164966
+
+step 5270 loss 0.151867
+
+step 5280 loss 0.142908
+
+step 5290 loss 0.153246
+
+step 5300 loss 0.136056
+
+step 5310 loss 0.128258
+
+step 5320 loss 0.139450
+
+step 5330 loss 0.137874
+
+step 5340 loss 0.138976
+
+step 5350 loss 0.160973
+
+step 5360 loss 0.141666
+
+step 5370 loss 0.134563
+
+step 5380 loss 0.147944
+
+step 5390 loss 0.168852
+
+step 5400 loss 0.139593
+
+step 5410 loss 0.137330
+
+step 5420 loss 0.101437
+
+step 5430 loss 0.131583
+
+step 5440 loss 0.153858
+
+step 5450 loss 0.160238
+
+step 5460 loss 0.165719
+
+step 5470 loss 0.120431
+
+step 5480 loss 0.118716
+
+step 5490 loss 0.138699
+
+step 5500 loss 0.158508
+
+step 5510 loss 0.095905
+
+step 5520 loss 0.138983
+
+step 5530 loss 0.122581
+
+step 5540 loss 0.146931
+
+step 5550 loss 0.153212
+
+step 5560 loss 0.136602
+
+step 5570 loss 0.128820
+
+step 5580 loss 0.089152
+
+step 5590 loss 0.194692
+
+step 5600 loss 0.123187
+
+step 5610 loss 0.127100
+
+step 5620 loss 0.135525
+
+step 5630 loss 0.103561
+
+step 5640 loss 0.122690
+
+step 5650 loss 0.134565
+
+step 5660 loss 0.167566
+
+step 5670 loss 0.128538
+
+step 5680 loss 0.145416
+
+step 5690 loss 0.127379
+
+step 5700 loss 0.118604
+
+step 5710 loss 0.113967
+
+step 5720 loss 0.126078
+
+step 5730 loss 0.146112
+
+step 5740 loss 0.109993
+
+step 5750 loss 0.143232
+
+step 5760 loss 0.135160
+
+step 5770 loss 0.179209
+
+step 5780 loss 0.158298
+
+step 5790 loss 0.107611
+
+step 5800 loss 0.148931
+
+step 5810 loss 0.161834
+
+step 5820 loss 0.158542
+
+step 5830 loss 0.123420
+
+step 5840 loss 0.113200
+
+step 5850 loss 0.121796
+
+step 5860 loss 0.150123
+
+step 5870 loss 0.111140
+
+step 5880 loss 0.183572
+
+step 5890 loss 0.113790
+
+step 5900 loss 0.120620
+
+step 5910 loss 0.120887
+
+step 5920 loss 0.123366
+
+step 5930 loss 0.129242
+
+step 5940 loss 0.124291
+
+step 5950 loss 0.100811
+
+step 5960 loss 0.123265
+
+step 5970 loss 0.114051
+
+step 5980 loss 0.125573
+
+step 5990 loss 0.117737
+
+step 6000 loss 0.119594
+
+step 6010 loss 0.134035
+
+step 6020 loss 0.124030
+
+step 6030 loss 0.088989
+
+step 6040 loss 0.137196
+
+step 6050 loss 0.107595
+
+step 6060 loss 0.135374
+
+step 6070 loss 0.121351
+
+step 6080 loss 0.118419
+
+step 6090 loss 0.089279
+
+step 6100 loss 0.127347
+
+step 6110 loss 0.113353
+
+step 6120 loss 0.130522
+
+step 6130 loss 0.105636
+
+step 6140 loss 0.142707
+
+step 6150 loss 0.112446
+
+step 6160 loss 0.089708
+
+step 6170 loss 0.103564
+
+step 6180 loss 0.131795
+
+step 6190 loss 0.103428
+
+step 6200 loss 0.143509
+
+step 6210 loss 0.110649
+
+step 6220 loss 0.141295
+
+step 6230 loss 0.118986
+
+step 6240 loss 0.139315
+
+step 6250 loss 0.148601
+
+step 6260 loss 0.147190
+
+step 6270 loss 0.133884
+
+step 6280 loss 0.119664
+
+step 6290 loss 0.114348
+
+step 6300 loss 0.112449
+
+step 6310 loss 0.148795
+
+step 6320 loss 0.116611
+
+step 6330 loss 0.105145
+
+step 6340 loss 0.091785
+
+step 6350 loss 0.117361
+
+step 6360 loss 0.101968
+
+step 6370 loss 0.096939
+
+step 6380 loss 0.111955
+
+step 6390 loss 0.126820
+
+step 6400 loss 0.105081
+
+step 6410 loss 0.129188
+
+step 6420 loss 0.097071
+
+step 6430 loss 0.138746
+
+step 6440 loss 0.134577
+
+step 6450 loss 0.104957
+
+step 6460 loss 0.122393
+
+step 6470 loss 0.130494
+
+step 6480 loss 0.156788
+
+step 6490 loss 0.121495
+
+step 6500 loss 0.138880
+
+step 6510 loss 0.101254
+
+step 6520 loss 0.122045
+
+step 6530 loss 0.109790
+
+step 6540 loss 0.137566
+
+step 6550 loss 0.117365
+
+step 6560 loss 0.106133
+
+step 6570 loss 0.110524
+
+step 6580 loss 0.165563
+
+step 6590 loss 0.111485
+
+step 6600 loss 0.167097
+
+step 6610 loss 0.152362
+
+step 6620 loss 0.108618
+
+step 6630 loss 0.121229
+
+step 6640 loss 0.114200
+
+step 6650 loss 0.135565
+
+step 6660 loss 0.130933
+
+step 6670 loss 0.096821
+
+step 6680 loss 0.114816
+
+step 6690 loss 0.137151
+
+step 6700 loss 0.132750
+
+step 6710 loss 0.078033
+
+step 6720 loss 0.126284
+
+step 6730 loss 0.145465
+
+step 6740 loss 0.154310
+
+step 6750 loss 0.143558
+
+step 6760 loss 0.112956
+
+step 6770 loss 0.098486
+
+step 6780 loss 0.121847
+
+step 6790 loss 0.109587
+
+step 6800 loss 0.112614
+
+step 6810 loss 0.108460
+
+step 6820 loss 0.095183
+
+step 6830 loss 0.101668
+
+step 6840 loss 0.115846
+
+step 6850 loss 0.094696
+
+step 6860 loss 0.096597
+
+step 6870 loss 0.131195
+
+step 6880 loss 0.107235
+
+step 6890 loss 0.131267
+
+step 6900 loss 0.088659
+
+step 6910 loss 0.116106
+
+step 6920 loss 0.113133
+
+step 6930 loss 0.106897
+
+step 6940 loss 0.111920
+
+step 6950 loss 0.113464
+
+step 6960 loss 0.092752
+
+step 6970 loss 0.134902
+
+step 6980 loss 0.129725
+
+step 6990 loss 0.089505
+
+step 7000 loss 0.090582
+
+step 7010 loss 0.116200
+
+step 7020 loss 0.099582
+
+step 7030 loss 0.078860
+
+step 7040 loss 0.099532
+
+step 7050 loss 0.121391
+
+step 7060 loss 0.102847
+
+step 7070 loss 0.110002
+
+step 7080 loss 0.126086
+
+step 7090 loss 0.086058
+
+step 7100 loss 0.095279
+
+step 7110 loss 0.139859
+
+step 7120 loss 0.129912
+
+step 7130 loss 0.111509
+
+step 7140 loss 0.096540
+
+step 7150 loss 0.135043
+
+step 7160 loss 0.085190
+
+step 7170 loss 0.107774
+
+step 7180 loss 0.119502
+
+step 7190 loss 0.127560
+
+step 7200 loss 0.159629
+
+step 7210 loss 0.104873
+
+step 7220 loss 0.130242
+
+step 7230 loss 0.112816
+
+step 7240 loss 0.105945
+
+step 7250 loss 0.101985
+
+step 7260 loss 0.117631
+
+step 7270 loss 0.103150
+
+step 7280 loss 0.122065
+
+step 7290 loss 0.109864
+
+step 7300 loss 0.095112
+
+step 7310 loss 0.132395
+
+step 7320 loss 0.085282
+
+step 7330 loss 0.093196
+
+step 7340 loss 0.106016
+
+step 7350 loss 0.102940
+
+step 7360 loss 0.106579
+
+step 7370 loss 0.081836
+
+step 7380 loss 0.094732
+
+step 7390 loss 0.143201
+
+step 7400 loss 0.133132
+
+step 7410 loss 0.123721
+
+step 7420 loss 0.104524
+
+step 7430 loss 0.108887
+
+step 7440 loss 0.125458
+
+step 7450 loss 0.132072
+
+step 7460 loss 0.118421
+
+step 7470 loss 0.111504
+
+step 7480 loss 0.093408
+
+step 7490 loss 0.135279
+
+step 7500 loss 0.114601
+
+step 7510 loss 0.127183
+
+step 7520 loss 0.113102
+
+step 7530 loss 0.080488
+
+step 7540 loss 0.070841
+
+step 7550 loss 0.101845
+
+step 7560 loss 0.088527
+
+step 7570 loss 0.130418
+
+step 7580 loss 0.109558
+
+step 7590 loss 0.111458
+
+step 7600 loss 0.117233
+
+step 7610 loss 0.093740
+
+step 7620 loss 0.109157
+
+step 7630 loss 0.116326
+
+step 7640 loss 0.096477
+
+step 7650 loss 0.093050
+
+step 7660 loss 0.097269
+
+step 7670 loss 0.110983
+
+step 7680 loss 0.092368
+
+step 7690 loss 0.077082
+
+step 7700 loss 0.119260
+
+step 7710 loss 0.118804
+
+step 7720 loss 0.088138
+
+step 7730 loss 0.096529
+
+step 7740 loss 0.081827
+
+step 7750 loss 0.110602
+
+step 7760 loss 0.127405
+
+step 7770 loss 0.107973
+
+step 7780 loss 0.090435
+
+step 7790 loss 0.101131
+
+step 7800 loss 0.088556
+
+step 7810 loss 0.091641
+
+step 7820 loss 0.078961
+
+step 7830 loss 0.120824
+
+step 7840 loss 0.150457
+
+step 7850 loss 0.106965
+
+step 7860 loss 0.126708
+
+step 7870 loss 0.106509
+
+step 7880 loss 0.094194
+
+step 7890 loss 0.091020
+
+step 7900 loss 0.083854
+
+step 7910 loss 0.087895
+
+step 7920 loss 0.110647
+
+step 7930 loss 0.095694
+
+step 7940 loss 0.091065
+
+step 7950 loss 0.074248
+
+step 7960 loss 0.086463
+
+step 7970 loss 0.068772
+
+step 7980 loss 0.104008
+
+step 7990 loss 0.118158
+
+step 8000 loss 0.102920
+
+step 8010 loss 0.104123
+
+step 8020 loss 0.093846
+
+step 8030 loss 0.090514
+
+step 8040 loss 0.129306
+
+step 8050 loss 0.114262
+
+step 8060 loss 0.105144
+
+step 8070 loss 0.075921
+
+step 8080 loss 0.115211
+
+step 8090 loss 0.107028
+
+step 8100 loss 0.104463
+
+step 8110 loss 0.096300
+
+step 8120 loss 0.113954
+
+step 8130 loss 0.093526
+
+step 8140 loss 0.087577
+
+step 8150 loss 0.092038
+
+step 8160 loss 0.093212
+
+step 8170 loss 0.109069
+
+step 8180 loss 0.117893
+
+step 8190 loss 0.103516
+
+step 8200 loss 0.115447
+
+step 8210 loss 0.089682
+
+step 8220 loss 0.108794
+
+step 8230 loss 0.095118
+
+step 8240 loss 0.099284
+
+step 8250 loss 0.107763
+
+step 8260 loss 0.093771
+
+step 8270 loss 0.101412
+
+step 8280 loss 0.092605
+
+step 8290 loss 0.128840
+
+step 8300 loss 0.130447
+
+step 8310 loss 0.074894
+
+step 8320 loss 0.095503
+
+step 8330 loss 0.123836
+
+step 8340 loss 0.092655
+
+step 8350 loss 0.096663
+
+step 8360 loss 0.135841
+
+step 8370 loss 0.133107
+
+step 8380 loss 0.096512
+
+step 8390 loss 0.104755
+
+step 8400 loss 0.123680
+
+step 8410 loss 0.090988
+
+step 8420 loss 0.133884
+
+step 8430 loss 0.097643
+
+step 8440 loss 0.111281
+
+step 8450 loss 0.101845
+
+step 8460 loss 0.119392
+
+step 8470 loss 0.075770
+
+step 8480 loss 0.111225
+
+step 8490 loss 0.111530
+
+step 8500 loss 0.092354
+
+step 8510 loss 0.099476
+
+step 8520 loss 0.092067
+
+step 8530 loss 0.103612
+
+step 8540 loss 0.123390
+
+step 8550 loss 0.088230
+
+step 8560 loss 0.085327
+
+step 8570 loss 0.090158
+
+step 8580 loss 0.094877
+
+step 8590 loss 0.110606
+
+step 8600 loss 0.107504
+
+step 8610 loss 0.113754
+
+step 8620 loss 0.085622
+
+step 8630 loss 0.103158
+
+step 8640 loss 0.093438
+
+step 8650 loss 0.095307
+
+step 8660 loss 0.099140
+
+step 8670 loss 0.082755
+
+step 8680 loss 0.091897
+
+step 8690 loss 0.100571
+
+step 8700 loss 0.083882
+
+step 8710 loss 0.090943
+
+step 8720 loss 0.126346
+
+step 8730 loss 0.082680
+
+step 8740 loss 0.102625
+
+step 8750 loss 0.109635
+
+step 8760 loss 0.104840
+
+step 8770 loss 0.115399
+
+step 8780 loss 0.099822
+
+step 8790 loss 0.108188
+
+step 8800 loss 0.102868
+
+step 8810 loss 0.103437
+
+step 8820 loss 0.074038
+
+step 8830 loss 0.069941
+
+step 8840 loss 0.112530
+
+step 8850 loss 0.095696
+
+step 8860 loss 0.096353
+
+step 8870 loss 0.102392
+
+step 8880 loss 0.100903
+
+step 8890 loss 0.124513
+
+step 8900 loss 0.117867
+
+step 8910 loss 0.092063
+
+step 8920 loss 0.117091
+
+step 8930 loss 0.076873
+
+step 8940 loss 0.107838
+
+step 8950 loss 0.085404
+
+step 8960 loss 0.132922
+
+step 8970 loss 0.102361
+
+step 8980 loss 0.078817
+
+step 8990 loss 0.090848
+
+step 9000 loss 0.097848
+
+step 9010 loss 0.123504
+
+step 9020 loss 0.099728
+
+step 9030 loss 0.078389
+
+step 9040 loss 0.104311
+
+step 9050 loss 0.090469
+
+step 9060 loss 0.095476
+
+step 9070 loss 0.105482
+
+step 9080 loss 0.094084
+
+step 9090 loss 0.070569
+
+step 9100 loss 0.098516
+
+step 9110 loss 0.088956
+
+step 9120 loss 0.116700
+
+step 9130 loss 0.070039
+
+step 9140 loss 0.096497
+
+step 9150 loss 0.087610
+
+step 9160 loss 0.086016
+
+step 9170 loss 0.084609
+
+step 9180 loss 0.102219
+
+step 9190 loss 0.105031
+
+step 9200 loss 0.088817
+
+step 9210 loss 0.113603
+
+step 9220 loss 0.089722
+
+step 9230 loss 0.074778
+
+step 9240 loss 0.120873
+
+step 9250 loss 0.115949
+
+step 9260 loss 0.086211
+
+step 9270 loss 0.116750
+
+step 9280 loss 0.094485
+
+step 9290 loss 0.123454
+
+step 9300 loss 0.111669
+
+step 9310 loss 0.088438
+
+step 9320 loss 0.114763
+
+step 9330 loss 0.082672
+
+step 9340 loss 0.109522
+
+step 9350 loss 0.109731
+
+step 9360 loss 0.087923
+
+step 9370 loss 0.099522
+
+step 9380 loss 0.108147
+
+AR_STEPS completed=9380
+AR_WORKER exit=0
+AR_DATA manifest_sha256=24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32 files=4
+
+AR_RUNNER result_channel_sha256=bff8d45436407e5399fdbfdc0208612c53526d8531c14fefad4081ed355c3721 bytes=63

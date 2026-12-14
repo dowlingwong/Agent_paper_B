@@ -1,0 +1,50 @@
+2026年 12月 14日 星期一 18:46:00 UTC
+---tmux sessions---
+d3c-smoke-20261213b: 1 windows (created Sun Dec 13 12:45:37 2026)
+main: 1 windows (created Mon Dec 14 06:36:47 2026)
+---procs---
+1184171       1    22:00:24 tmux new-session -d -s d3c-smoke-20261213b
+2125972       1    09:39:20 tmux -L d3c-l05 new-session -d -s main
+2663294       1    04:09:14 tmux -L d3c-l06 new-session -d -s main
+---locks lsof---
+      Output information may be incomplete.
+      Output information may be incomplete.
+      Output information may be incomplete.
+      Output information may be incomplete.
+      Output information may be incomplete.
+      Output information may be incomplete.
+      Output information may be incomplete.
+      Output information may be incomplete.
+      Output information may be incomplete.
+---gpu---
+GPU-4d623e76-7587-ee15-a633-46f60d220d94, 394 MiB, 23654 MiB
+---root listing---
+drwxrwxr-x 8 dowling dowling 4096 12月 14 10:44 .
+drwxrwxr-x 5 dowling dowling 4096 12月 13 13:28 ..
+-rw-rw-r-- 1 dowling dowling  121 12月 14 02:11 GPU_H_6_2_CROSSED
+-rw-rw-r-- 1 dowling dowling 3228 12月 14 02:28 gpu_h_watch.log
+-rwxrwxr-x 1 dowling dowling  980 12月 14 01:51 gpu_h_watch.sh
+drwxrwxr-x 2 dowling dowling 4096 12月 13 13:28 launch-01
+-rw-rw-r-- 1 dowling dowling 2505 12月 13 13:28 launch-01.driver.log
+-rw-rw-r-- 1 dowling dowling    2 12月 13 13:28 launch-01.exit
+drwxrwxr-x 2 dowling dowling 4096 12月 13 14:41 launch-02
+-rw-rw-r-- 1 dowling dowling 1853 12月 13 14:41 launch-02.driver.log
+-rw-rw-r-- 1 dowling dowling    2 12月 13 14:41 launch-02.exit
+-rw-rw-r-- 1 dowling dowling    2 12月 13 14:41 launch-02.tmux-exit
+drwxrwxr-x 2 dowling dowling 4096 12月 13 16:02 launch-03
+-rw-rw-r-- 1 dowling dowling 1773 12月 13 16:02 launch-03.driver.log
+-rw-rw-r-- 1 dowling dowling    2 12月 13 16:02 launch-03.exit
+drwxrwxr-x 3 dowling dowling 4096 12月 14 00:24 launch-04
+-rw-rw-r-- 1 dowling dowling 4499 12月 14 00:24 launch-04.driver.log
+-rw-rw-r-- 1 dowling dowling    2 12月 14 00:24 launch-04.exit
+-rw-rw-r-- 1 dowling dowling   31 12月 14 00:23 launch-04.remote-name
+drwxrwxr-x 4 dowling dowling 4096 12月 14 02:04 launch-05
+-rw-rw-r-- 1 dowling dowling 4594 12月 14 02:04 launch-05.driver.log
+-rw-rw-r-- 1 dowling dowling    2 12月 14 02:04 launch-05.exit
+drwxrwxr-x 4 dowling dowling 4096 12月 14 10:44 launch-06
+-rw-rw-r-- 1 dowling dowling 6308 12月 14 10:44 launch-06.driver.log
+-rw-rw-r-- 1 dowling dowling    2 12月 14 10:44 launch-06.exit
+---free---
+               total        used        free      shared  buff/cache   available
+内存：      64007        3655        5108           6       55243       59632
+交换：       2047         560        1487

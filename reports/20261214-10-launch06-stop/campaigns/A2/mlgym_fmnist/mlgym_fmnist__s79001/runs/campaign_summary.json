@@ -1,0 +1,14 @@
+{
+  "best": 0.939,
+  "ended_on": "worker_runs",
+  "incumbent": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-06/A2/mlgym_fmnist/mlgym_fmnist__s79001/runs/s039/code",
+  "llm_call_cap": 80,
+  "llm_calls": 39,
+  "llm_calls_remaining": 41,
+  "proposal_cap": 80,
+  "proposals": 39,
+  "schema": "trackg_v2_diff_campaign_summary/v1",
+  "worker_run_cap": 20,
+  "worker_runs": 20,
+  "worker_runs_remaining": 0
+}

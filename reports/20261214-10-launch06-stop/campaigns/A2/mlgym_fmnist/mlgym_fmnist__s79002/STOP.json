@@ -1,0 +1,10 @@
+{
+ "arm": "A2",
+ "error": "D3CContractError: STOP: D.3c controller contract: pinned runner copy/run failed: SmokeStop: co-tenancy monitoring failed for s013: [\"nvidia-smi co-tenancy sample failed: Command '['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,used_memory', '--format=csv,noheader,nounits']' died with <Signals.SIGKILL: 9>.\"]",
+ "instance_seed": 79002,
+ "launch_id": "d3c-smoke-20261213b",
+ "ledger_present": true,
+ "node": "mlgym_fmnist",
+ "schema": "r1_d3c_stop/v1",
+ "stage": "d3c_smoke"
+}

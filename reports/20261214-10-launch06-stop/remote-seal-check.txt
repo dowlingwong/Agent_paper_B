@@ -1,0 +1,15 @@
+utc 2026-12-14T18:47:01Z host TASL-2
+command: sha256sum -c SHA256SUMS --quiet
+verify_rc=0
+entries=7260
+files=7265
+--- key hashes ---
+dc68f287f0f81a8bd0b8b5bd15d4a232c1342a5ba8a4d7781ee2fe86e4590a03  STOP.json
+f7d94cd0f8c103fab034da8afe2d90f62b2d71300c9a0c019ddf6ce32a745c86  CAMPAIGN-STOP.json
+4445c19b5238c7cde16eb9d3fea6fe7f62290900804a5f3132e21f4c36476933  SHA256SUMS
+8b2dfb13d1c76fc94cfa82325ae2fc54373d9fa1bb7efa7c580f7a9cb6dc5840  sidecar.log
+8a0216493410477c4032e9f1b3a5165a909a7ab2793a43ee6d6db0443c45fc91  ../launch-06.driver.log
+4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  ../launch-06.exit
+e0e879d9be5bf6cb49e96e4ef0c90e6b52687f81e3fccf461149eeacb218a4d0  A2/mlgym_fmnist/mlgym_fmnist__s79002/STOP.json
+--- remote root ---
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-06

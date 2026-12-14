@@ -1,0 +1,201 @@
+{
+ "root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-06",
+ "campaigns": {
+  "A0/mlgym_fmnist/mlgym_fmnist__s79001": {
+   "campaign_json": true,
+   "run_records": 20,
+   "ok": 20,
+   "elapsed_sum": 291.123,
+   "dirs": 20,
+   "compute": {
+    "baseline_worker_seconds": 10.087,
+    "controller_seconds": 0.0,
+    "proposer_gpu_seconds": 0.0,
+    "sidecar_gpu_seconds": 0.0,
+    "wall_seconds": 494.41022946097655,
+    "worker_seconds": 291.123
+   },
+   "summary": {
+    "best": 0.940833,
+    "ended_on": "worker_runs",
+    "incumbent": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-06/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s016/code",
+    "llm_call_cap": 80,
+    "llm_calls": 19,
+    "llm_calls_remaining": 61,
+    "proposal_cap": 80,
+    "proposals": 19,
+    "schema": "trackg_v2_diff_campaign_summary/v1",
+    "worker_run_cap": 20,
+    "worker_runs": 20,
+    "worker_runs_remaining": 0
+   },
+   "final_config_hash": "5255da39e14918c51a63b4cc9a28fe0c55229c376385afcc6b2a06cb3b88c744",
+   "start_config_hash": "2ca31756d47e49331e35de1979818d0036fbe9c4e96fd0b51aa72b6628a289c1",
+   "manager_calls": 19,
+   "tokens": 34571,
+   "decisions": {
+    "baseline": 1,
+    "kept": 7,
+    "discarded": 12,
+    "campaign_summary": 1
+   },
+   "verify_calls": 0
+  },
+  "A0/mlgym_fmnist/mlgym_fmnist__s79002": {
+   "campaign_json": true,
+   "run_records": 20,
+   "ok": 20,
+   "elapsed_sum": 256.49,
+   "dirs": 20,
+   "compute": {
+    "baseline_worker_seconds": 9.936,
+    "controller_seconds": 0.0,
+    "proposer_gpu_seconds": 0.0,
+    "sidecar_gpu_seconds": 0.0,
+    "wall_seconds": 451.0387587499863,
+    "worker_seconds": 256.49
+   },
+   "summary": {
+    "best": 0.932,
+    "ended_on": "worker_runs",
+    "incumbent": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-06/A0/mlgym_fmnist/mlgym_fmnist__s79002/runs/s016/code",
+    "llm_call_cap": 80,
+    "llm_calls": 19,
+    "llm_calls_remaining": 61,
+    "proposal_cap": 80,
+    "proposals": 19,
+    "schema": "trackg_v2_diff_campaign_summary/v1",
+    "worker_run_cap": 20,
+    "worker_runs": 20,
+    "worker_runs_remaining": 0
+   },
+   "final_config_hash": "01c908bdd2276a6a9956ac2ad400a6fcc0b4540fca181937606f58954f96d7a7",
+   "start_config_hash": "2ca31756d47e49331e35de1979818d0036fbe9c4e96fd0b51aa72b6628a289c1",
+   "manager_calls": 19,
+   "tokens": 33582,
+   "decisions": {
+    "baseline": 1,
+    "kept": 6,
+    "discarded": 13,
+    "campaign_summary": 1
+   },
+   "verify_calls": 0
+  },
+  "A2/mlgym_fmnist/mlgym_fmnist__s79001": {
+   "campaign_json": true,
+   "run_records": 20,
+   "ok": 20,
+   "elapsed_sum": 256.352,
+   "dirs": 59,
+   "compute": {
+    "baseline_worker_seconds": 9.743,
+    "controller_seconds": 0.0,
+    "proposer_gpu_seconds": 0.0,
+    "sidecar_gpu_seconds": 0.0,
+    "wall_seconds": 656.0658207979868,
+    "worker_seconds": 256.352
+   },
+   "summary": {
+    "best": 0.939,
+    "ended_on": "worker_runs",
+    "incumbent": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-06/A2/mlgym_fmnist/mlgym_fmnist__s79001/runs/s039/code",
+    "llm_call_cap": 80,
+    "llm_calls": 39,
+    "llm_calls_remaining": 41,
+    "proposal_cap": 80,
+    "proposals": 39,
+    "schema": "trackg_v2_diff_campaign_summary/v1",
+    "worker_run_cap": 20,
+    "worker_runs": 20,
+    "worker_runs_remaining": 0
+   },
+   "final_config_hash": "43311716bf50fd044894aa0e437cefe520ea502523de7baff5a6f3286f55deb6",
+   "start_config_hash": "2ca31756d47e49331e35de1979818d0036fbe9c4e96fd0b51aa72b6628a289c1",
+   "manager_calls": 39,
+   "tokens": 69943,
+   "decisions": {
+    "baseline": 1,
+    "kept": 8,
+    "discarded": 11,
+    "skipped": 20,
+    "campaign_summary": 1
+   },
+   "verify_calls": 0
+  },
+  "A2/mlgym_fmnist/mlgym_fmnist__s79002": {
+   "campaign_json": false,
+   "run_records": 13,
+   "ok": 13,
+   "elapsed_sum": 161.707,
+   "dirs": 26,
+   "ledger_steps": 14,
+   "manager_calls": 13,
+   "tokens": 23010,
+   "decisions": {
+    "baseline": 1,
+    "kept": 9,
+    "discarded": 2,
+    "skipped": 1,
+    "stop_controller_contract": 1
+   },
+   "last_decision": "stop_controller_contract",
+   "last_error": "D3CContractError: pinned runner copy/run failed: SmokeStop: co-tenancy monitoring failed for s013: [\"nvidia-smi co-tenancy sample failed: Command '['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,used_memory', '--format=csv,noheader,nounits']' died with <Signals.SIGKILL: 9>.\"]",
+   "best_after_last": 0.933,
+   "ledger_usage": [
+    [
+     1,
+     1349
+    ],
+    [
+     2,
+     1560
+    ],
+    [
+     3,
+     1521
+    ],
+    [
+     4,
+     1491
+    ],
+    [
+     5,
+     1893
+    ],
+    [
+     6,
+     1602
+    ],
+    [
+     7,
+     1901
+    ],
+    [
+     8,
+     1718
+    ],
+    [
+     9,
+     1828
+    ],
+    [
+     10,
+     2018
+    ],
+    [
+     11,
+     1973
+    ],
+    [
+     12,
+     2150
+    ],
+    [
+     13,
+     2006
+    ]
+   ]
+  }
+ }
+}
+TOTAL run_record.json 73
