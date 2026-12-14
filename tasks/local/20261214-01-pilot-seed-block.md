@@ -24,3 +24,10 @@ Proposal local-20261214-01-seed-block @ a1dc0241 (PROPOSAL.md fbce5f74; review 0
 Next: Compute -13 independently rechecks the three bounds vs 10cd3108 + updates and supplies reviewed prior D26 draws, later Paper C and pending
 coverage. Then Local checks exact draws privately and Compute cross-checks; Writer revises the declaration wording ("a fresh reserved block 6901–6956").
 Nothing is reserved in a registry until both checks PASS; no pilot, lease or launch.
+
+## 14 Dec ~06:15 — Compute recheck PASS at the interval level (f7aa9859): 0 of 83, pairwise disjoint; Paper C registries unchanged
+Open: D26 actual manager_seed streams (external harness; not in the pinned checkout) and later Paper C reservations beyond the two committed
+registries. Ruling: both become LAUNCH-TIME checks — the pilot enumerates its actual D26 values and the Paper C registries at launch and STOPs on any
+collision with Local's exact map (no redraw). Local may now do the private exact-draw check of the 56-root map with the real start hashes and master
+(no registration, no launch); Compute then cross-checks. The Ada half of compute -13 (deployment, isolation, charge, cost ≤ the pilot cap, device replay)
+proceeds in parallel.

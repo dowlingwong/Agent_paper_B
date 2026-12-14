@@ -426,6 +426,10 @@ go (receipts at 2bd42a46, prior-attempts-v4, addendum E, Gate A/B; proposer only
 **05:37 inspection:** Budget pilot seed table accepted (Local a1dc0241: instance 6901–6956, audit/verify generator bounds; admission under lock +
 pre-signature projection) subject to Compute -13 recheck; Writer card -01 for declaration wording. Compute on launch-04 prep (step 33).
 
+**06:07 inspection:** D.3c launch-04 prep: receipts PASS at 2bd42a46; Gate A STOP on the sidecar launcher's hard-coded PAPER=e277cf48 →
+revision B (launcher 42086633, one line) Gate A PASS → tier-E sent (incl. grep for other hard-coded e277cf48). Seed table: Compute recheck PASS
+(0/83); D26 streams + later Paper C → launch-time checks; Local proceeds to exact-draw check. Writer -01 diff PASS (5c42d055, kept on branch).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
