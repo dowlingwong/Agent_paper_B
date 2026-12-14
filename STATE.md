@@ -441,6 +441,9 @@ Pilot exact-draw STOP (33/26,880 proposer collisions) → authorize the runner's
 read-only cross-check queued; launch-time STOP conditions retained. Local -18 scheduler: 421 focused passes, 0 new full-suite ids (production STOP kept).
 Compute working the D.3c consolidated fix (active). Writer -01 rule wording reported.
 
+**07:37 inspection:** D.3c consolidated fix delivered (c2bdf9aa; launcher reads paper commit from bound spec; pin_supersessions; 4 tests; focused
+91/0/0; matched 0 new ids; Compute-side review ACCEPT) → tier-E sent. No lease/GPU.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
