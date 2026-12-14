@@ -492,3 +492,10 @@ reported). The monitor gets one transient failure per ~1,000 samples, so a blind
 monitor sample (STOP still on any foreign process or 3 failed tries) plus a cause hunt, then attempt 7. A complete attempt 7 is projected at ≈6–7 GPU-h
 more (≈15 cumulative).
 Proposed reply (NOT yet given by the author), only if you want to stop or cap: "D.3c smoke 总量封顶 16 GPU 卡时；attempt 7 再失败就暂停等我。"
+
+## D.3c smoke — attempt 7 stopped on a transient foreign GPU process (15 Dec 00:15) — information; opt-out available
+Attempt 7: the first campaign ran 13 runs, then one monitor sample saw another user's process (890 MiB) on the shared TASL-2 card; the driver stopped.
+Cumulative ≈9.52 GPU-h. The driver's stop-on-any-foreign-sample is stricter than your signed note (which refuses a busy card at admission but only
+records foreign processes mid-run) and R1-CARD-SHARE (sharing allowed). I ordered: mid-run foreign process → record + mark the campaign "not
+card-to-itself" + continue; plus automatic proposer release on any driver exit (it idled 27 min this time). Then attempt 8 (≈6–7 GPU-h if complete).
+Proposed reply (NOT yet given by the author), only to stop or cap: "D.3c smoke 总量封顶 16 GPU 卡时；attempt 8 再失败就暂停等我。"
