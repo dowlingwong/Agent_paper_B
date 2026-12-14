@@ -206,6 +206,14 @@ def _world(tmp_path: Path, out_root: Path | None = None):
     prior_attempts = tmp_path / "prior-attempts.json"
     prior_attempts.write_text(json.dumps({"schema": S.PRIOR_ATTEMPTS_SCHEMA,
                                           "current_attempt": 1, "attempts": []}) + "\n")
+    launch_fixture = tmp_path / "launch-fixture.json"
+    launch_fixture.write_text(json.dumps({
+        "schema": S.LAUNCH_FIXTURE_SCHEMA, "pass": True, "call_index": 21,
+        "record_sha256": _sha(files["fixture_e1_record_path"]),
+        "sigma_node": 0.05, "model_digest": payload["pins"]["a5_model"],
+        "features_bytes_sha256": "f" * 64, "prompt_bytes_sha256": "1" * 64,
+        "model_input_bytes_sha256": "2" * 64, "cache_key": "3" * 64,
+    }) + "\n")
     note_path = tmp_path / "note.md"
     note_path.write_text(_note(paper_commit=paper, harness_commit=harness,
                                launch_spec_sha256=_sha(launch_path),
@@ -220,6 +228,8 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "final_fixture_receipt_sha256": _sha(final_fixture),
         "matched_suite_receipt_path": str(matched_suite),
         "matched_suite_receipt_sha256": _sha(matched_suite),
+        "launch_fixture_receipt_path": str(launch_fixture),
+        "launch_fixture_receipt_sha256": _sha(launch_fixture),
         "prior_attempts_path": str(prior_attempts), "prior_attempts_sha256": _sha(prior_attempts),
         "paper_file_pins_sha256": S._mapping_sha(runtime["paper_file_pins"]),
         "harness_file_pins_sha256": S._mapping_sha(runtime["harness_file_pins"]),
@@ -304,7 +314,8 @@ def _refresh_focused_evidence(world, key, evidence):
             "matched_suite_receipt_sha256": _sha(world["matched_suite"])}
 
 
-def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker=None):
+def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker=None, paper_commit=None):
+    paper_commit = paper_commit or spec.paper_commit
     root = tmp_path / "old"
     root.mkdir()
     worker = run_worker or C._admission()
@@ -314,7 +325,7 @@ def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker
         target.mkdir(parents=True)
         (target / "run.json").write_text(json.dumps({
             "schema": R.RUN_SCHEMA, "launch_id": spec.launch_id, "attempt": 1,
-            "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
+            "paper_commit": paper_commit, "harness_commit": spec.harness_commit,
             "pins": dict(spec.pins), "campaign": cid, "worker_admission": worker,
         }) + "\n")
         (target / "campaign.json").write_text("{}\n")
@@ -322,7 +333,7 @@ def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker
     (root / "STOP.json").write_text(json.dumps(terminal_payload) + "\n")
     T.seal(root)
     receipt = {"schema": S.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2, "attempts": [{
-        "attempt": 1, "launch_id": spec.launch_id, "root": str(root),
+        "attempt": 1, "launch_id": spec.launch_id, "root": str(root), "paper_commit": paper_commit,
         "seal_sha256": _sha(root / "SHA256SUMS"), "worker_host": spec.worker["host"],
         "worker_gpu_uuid": spec.worker["gpu_uuid"], "gpu_model": spec.gpu_models[N.SMOKE_NODE],
     }]}
@@ -331,9 +342,10 @@ def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker
     return {"prior_attempts_path": str(path), "prior_attempts_sha256": _sha(path)}, root
 
 
-def _early_stop(spec, *, failed_unit=None):
+def _early_stop(spec, *, failed_unit=None, paper_commit=None):
     return {"schema": R.STOP_SCHEMA, "stage": spec.stage, "launch_id": spec.launch_id,
-            "attempt": 1, "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
+            "attempt": 1, "paper_commit": paper_commit or spec.paper_commit,
+            "harness_commit": spec.harness_commit,
             "pins": dict(spec.pins), "campaigns_done": [], "failed_unit": failed_unit,
             "runtime_attestation": None, "admissions": [], "error": "synthetic pre-campaign STOP"}
 
@@ -747,7 +759,9 @@ def test_real_sidecar_fixture_contract_and_counter_reset(monkeypatch):
     deployment = SimpleNamespace(digest="a" * 64, version="A5/synthetic")
     online = SimpleNamespace(cache_key="b" * 64, features_bytes=b"features", prompt_bytes=b"prompt",
                              model_input_bytes=b"model-input")
-    monkeypatch.setattr(S, "_fixed_online_fixture", lambda *_args: online)
+    identity = {"call_index": 21, "record_sha256": "c" * 64, "sigma_node": 0.05,
+                "model_digest": deployment.digest}
+    monkeypatch.setattr(S, "_fixed_fixture_parts", lambda *_args: (online, identity))
     prior = SimpleNamespace(forecasts=9, fallbacks=2)
     factory = SimpleNamespace(
         timed_a5_forecast=lambda _online: Forecast(
@@ -755,7 +769,49 @@ def test_real_sidecar_fixture_contract_and_counter_reset(monkeypatch):
         a5_prior=prior)
     record = S._exercise_real_sidecar_fixture(None, {}, deployment, factory)
     assert record["pass"] is True and record["protected_partition_reads"] == 0
+    assert {field: record[field] for field in S.LAUNCH_FIXTURE_IDENTITY_FIELDS} == identity
     assert prior.forecasts == 0 and prior.fallbacks == 0
+
+
+def _launch_fixture_row(**overrides):
+    row = {"call_index": 21, "record_sha256": "a" * 64, "sigma_node": 0.004375999475774913,
+           "model_digest": "b" * 64, "features_bytes_sha256": "c" * 64,
+           "prompt_bytes_sha256": "d" * 64, "model_input_bytes_sha256": "e" * 64,
+           "cache_key": "f" * 64}
+    row.update(overrides)
+    return row
+
+
+def test_launch_fixture_identity_stops_when_the_focused_call20_is_bound():
+    live = _launch_fixture_row()  # the fixed E1 record at call 21, runtime sigma and A5 digest
+    receipt = _launch_fixture_row(call_index=20, record_sha256="9" * 64, sigma_node=0.05,
+                                  model_digest="8" * 64)
+    with pytest.raises(S.SmokeStop, match="identity differs at call_index"):
+        S._check_launch_fixture(live, receipt)
+
+
+def test_launch_fixture_accepts_matched_identity_and_rejects_a_digest():
+    expected = _launch_fixture_row()
+    S._check_launch_fixture(_launch_fixture_row(), expected)
+    with pytest.raises(S.SmokeStop, match="features_bytes_sha256 differs"):
+        S._check_launch_fixture(_launch_fixture_row(features_bytes_sha256="0" * 64), expected)
+
+
+def test_launch_fixture_receipt_must_bind_this_record_and_a5_model(tmp_path):
+    receipt = tmp_path / "launch-fixture.json"
+    receipt.write_text(json.dumps({"schema": S.LAUNCH_FIXTURE_SCHEMA, "pass": True,
+                                   **_launch_fixture_row()}) + "\n")
+    runtime = {"fixture_e1_record_sha256": "a" * 64}
+    spec = SimpleNamespace(pins={"a5_model": "b" * 64})
+    binding = {"launch_fixture_receipt_path": str(receipt),
+               "launch_fixture_receipt_sha256": _sha(receipt)}
+    assert S._validate_launch_fixture_receipt(binding, runtime, spec)["call_index"] == 21
+    with pytest.raises(S.SmokeStop, match="another fixed E1 record"):
+        S._validate_launch_fixture_receipt(
+            binding, {"fixture_e1_record_sha256": "7" * 64}, spec)
+    with pytest.raises(S.SmokeStop, match="another A5 model digest"):
+        S._validate_launch_fixture_receipt(
+            binding, runtime, SimpleNamespace(pins={"a5_model": "6" * 64}))
 
 
 def test_co_tenancy_record_contains_no_foreign_pids(tmp_path, monkeypatch):
@@ -841,6 +897,55 @@ def test_prior_attempts_receipt_must_cover_every_earlier_attempt(tmp_path):
     assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
 
 
+def _commit_rev(rev):
+    return subprocess.check_output(["git", "rev-parse", rev], text=True).strip()
+
+
+def _synthetic_non_ancestor_commit():
+    return subprocess.check_output(
+        ["git", "-c", "user.name=d3c-test", "-c", "user.email=d3c-test@example.invalid",
+         "commit-tree", _commit_rev("HEAD^{tree}"), "-p", "HEAD", "-m", "synthetic non-ancestor attempt"],
+        text=True).strip()
+
+
+def test_prior_attempt_paper_commit_may_be_an_ancestor(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    ancestor = _commit_rev("HEAD~1")
+    binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec, paper_commit=ancestor),
+                                paper_commit=ancestor)
+    assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+
+
+def test_prior_attempt_paper_commit_must_be_an_ancestor(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    descendant = _synthetic_non_ancestor_commit()
+    binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec, paper_commit=descendant),
+                                paper_commit=descendant)
+    with pytest.raises(S.SmokeStop, match="not an ancestor"):
+        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+
+
+def test_prior_attempt_each_row_requires_its_paper_commit(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec))
+    path = Path(binding["prior_attempts_path"])
+    receipt = json.loads(path.read_text())
+    del receipt["attempts"][0]["paper_commit"]
+    path.write_text(json.dumps(receipt) + "\n")
+    binding["prior_attempts_sha256"] = _sha(path)
+    with pytest.raises(S.SmokeStop, match="incomplete"):
+        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+
+
 def test_prior_first_campaign_stop_can_retry_without_admission(tmp_path):
     world = _world(tmp_path)
     payload = json.loads(world["launch"].read_text())
@@ -872,6 +977,7 @@ def test_prior_pass_requires_exact_ordered_roster_and_no_duplicates(tmp_path):
         T.seal(root)
         receipt = {"schema": S.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2, "attempts": [{
             "attempt": 1, "launch_id": spec.launch_id, "root": str(root),
+            "paper_commit": spec.paper_commit,
             "seal_sha256": _sha(root / "SHA256SUMS"), "worker_host": spec.worker["host"],
             "worker_gpu_uuid": spec.worker["gpu_uuid"], "gpu_model": spec.gpu_models[N.SMOKE_NODE],
         }]}

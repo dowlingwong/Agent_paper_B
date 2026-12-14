@@ -56,6 +56,15 @@ PRIOR_ATTEMPTS_SCHEMA = "d3c_prior_attempts/v1"
 PROPOSER_ATTESTATION_SCHEMA = "d3c_proposer_attestation/v1"
 PROPOSER_ATTESTATION_MAX_AGE_S = 24 * 60 * 60
 PROPOSER_ATTESTATION_FUTURE_SKEW_S = 5 * 60
+# The real-sidecar fixture is the fixed E1 record at call 21, built offline from
+# the record, the A2 constants sigma and the pinned A5 digest.  It is a separate
+# receipt from the focused readiness evidence (which carries the call-20
+# synthetic identity case), so the driver never compares unlike fixtures.
+LAUNCH_FIXTURE_SCHEMA = "d3c_launch_fixture/v1"
+LAUNCH_FIXTURE_IDENTITY_FIELDS = ("call_index", "record_sha256", "sigma_node", "model_digest")
+LAUNCH_FIXTURE_DIGEST_FIELDS = ("features_bytes_sha256", "prompt_bytes_sha256",
+                                "model_input_bytes_sha256", "cache_key")
+LAUNCH_FIXTURE_KEYS = {"schema", "pass", *LAUNCH_FIXTURE_IDENTITY_FIELDS, *LAUNCH_FIXTURE_DIGEST_FIELDS}
 FOCUSED_CHECK_KEYS = ("fixture", "feature_bytes", "noise_floor_import_closure", "t0_loop_identity", "audit_readiness")
 FOCUSED_EVIDENCE_SCHEMA = "d3c_focused_check/v1"
 FOCUSED_EXPECTED_TESTS = {
@@ -374,6 +383,7 @@ ADDENDUM_KEYS = {
     "schema", "note_sha256", "launch_spec_sha256", "independent_review_commit",
     "launch_id_and_fresh_attempt_root", "driver_sha256", "final_fixture_receipt_path",
     "final_fixture_receipt_sha256", "matched_suite_receipt_path", "matched_suite_receipt_sha256",
+    "launch_fixture_receipt_path", "launch_fixture_receipt_sha256",
     "prior_attempts_path", "prior_attempts_sha256", "paper_file_pins_sha256", "harness_file_pins_sha256",
     "snapshot_policy_path", "snapshot_policy_sha256",
 }
@@ -395,7 +405,8 @@ def load_launch_binding(path: str | Path, expected_sha256: str, note_sha256: str
     if payload["note_sha256"] != note_sha256:
         raise SmokeStop("the launch-binding addendum binds another signed note")
     for key in ("launch_spec_sha256", "driver_sha256", "final_fixture_receipt_sha256",
-                "matched_suite_receipt_sha256", "prior_attempts_sha256", "paper_file_pins_sha256",
+                "matched_suite_receipt_sha256", "launch_fixture_receipt_sha256",
+                "prior_attempts_sha256", "paper_file_pins_sha256",
                 "harness_file_pins_sha256", "snapshot_policy_sha256"):
         if not HEX.fullmatch(str(payload[key])):
             raise SmokeStop(f"the launch-binding addendum has an invalid {key}")
@@ -403,6 +414,7 @@ def load_launch_binding(path: str | Path, expected_sha256: str, note_sha256: str
         raise SmokeStop("the launch-binding addendum has an invalid independent review commit")
     if not payload["launch_id_and_fresh_attempt_root"] or \
             not payload["final_fixture_receipt_path"] or not payload["matched_suite_receipt_path"] or \
+            not payload["launch_fixture_receipt_path"] or \
             not payload["prior_attempts_path"] or not payload["snapshot_policy_path"]:
         raise SmokeStop("the launch-binding addendum has an empty launch/fixture/suite/attempt/snapshot binding")
     return payload
@@ -487,6 +499,42 @@ def _validate_final_fixture_receipt(binding: Mapping[str, str], spec: R.LaunchSp
              if isinstance(row, dict)] != [(2, 79001), (3, 79001)]:
         raise SmokeStop("the final fixture receipt does not cover the reviewed static and two-pair per-call paths")
     _git_ancestor(receipt["candidate_commit"], spec.paper_commit)
+
+
+def _validate_launch_fixture_receipt(binding: Mapping[str, str], runtime: Mapping[str, Any],
+                                     spec: R.LaunchSpec) -> dict[str, Any]:
+    """Load the offline receipt for the real-sidecar fixture (no sidecar involved)."""
+    receipt = _json_pin(binding["launch_fixture_receipt_path"], binding["launch_fixture_receipt_sha256"],
+                        "launch fixture receipt")
+    if set(receipt) != LAUNCH_FIXTURE_KEYS or receipt.get("schema") != LAUNCH_FIXTURE_SCHEMA or \
+            receipt.get("pass") is not True:
+        raise SmokeStop(f"the launch fixture receipt must use exactly {LAUNCH_FIXTURE_SCHEMA} "
+                        f"and {sorted(LAUNCH_FIXTURE_KEYS)}")
+    if type(receipt["call_index"]) is not int or receipt["call_index"] < 1:
+        raise SmokeStop("the launch fixture receipt has an invalid call index")
+    if isinstance(receipt["sigma_node"], bool) or not isinstance(receipt["sigma_node"], (int, float)) or \
+            not math.isfinite(float(receipt["sigma_node"])) or float(receipt["sigma_node"]) <= 0:
+        raise SmokeStop("the launch fixture receipt has an invalid sigma")
+    for key in ("record_sha256", *LAUNCH_FIXTURE_DIGEST_FIELDS):
+        if not HEX.fullmatch(str(receipt[key])):
+            raise SmokeStop(f"the launch fixture receipt has an invalid {key}")
+    if receipt["model_digest"] != spec.pins["a5_model"]:
+        raise SmokeStop("the launch fixture receipt binds another A5 model digest")
+    if receipt["record_sha256"] != runtime["fixture_e1_record_sha256"]:
+        raise SmokeStop("the launch fixture receipt binds another fixed E1 record")
+    return receipt
+
+
+def _check_launch_fixture(real: Mapping[str, Any], expected: Mapping[str, Any]) -> None:
+    """Identity first, then the four byte digests; both are strict equality."""
+    for field in LAUNCH_FIXTURE_IDENTITY_FIELDS:
+        if real.get(field) != expected.get(field):
+            raise SmokeStop(
+                f"the real sidecar fixture identity differs at {field}: "
+                f"launch receipt {expected.get(field)!r}, live {real.get(field)!r}")
+    for field in LAUNCH_FIXTURE_DIGEST_FIELDS:
+        if real.get(field) != expected.get(field):
+            raise SmokeStop(f"the real sidecar fixture {field} differs from the launch fixture receipt")
 
 
 def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[str, str],
@@ -629,15 +677,23 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
     expected_campaigns = [R.campaign_id(spec, arm, node, seed) for arm, node, seed in expected_units]
     expected_by_id = dict(zip(expected_campaigns, expected_units))
     for row in attempts:
-        if set(row) != {"attempt", "launch_id", "root", "seal_sha256", "worker_host",
+        if set(row) != {"attempt", "launch_id", "root", "paper_commit", "seal_sha256", "worker_host",
                         "worker_gpu_uuid", "gpu_model"} or \
                 row["launch_id"] != spec.launch_id or \
                 not isinstance(row["launch_id"], str) or not row["launch_id"] or \
                 not isinstance(row["root"], str) or not row["root"] or \
+                not COMMIT.fullmatch(str(row["paper_commit"])) or \
                 not HEX.fullmatch(str(row["seal_sha256"])) or Path(row["root"]).resolve() == out_root.resolve() or \
                 row["worker_host"] != spec.worker["host"] or row["worker_gpu_uuid"] != spec.worker["gpu_uuid"] or \
                 row["gpu_model"] != spec.gpu_models[N.SMOKE_NODE]:
             raise SmokeStop("a prior-attempts receipt row is incomplete, aliases the current root, or changes hardware class")
+        # Earlier attempts may have run on an ancestor of the launch commit: the
+        # driver pin itself is superseded by the addendum, so a prior attempt need
+        # not carry the launch commit's tree, only a commit in its history.
+        try:
+            _git_ancestor(row["paper_commit"], spec.paper_commit)
+        except SmokeStop as exc:
+            raise SmokeStop("a prior-attempts receipt paper commit is not an ancestor of the launch commit") from exc
         prior_root = Path(row["root"])
         seal = prior_root / "SHA256SUMS"
         seal_raw = _read_authority_bytes(seal, "prior attempt seal")
@@ -672,7 +728,7 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
             campaigns_done = terminal_payload.get("campaigns_done")
             if terminal_payload.get("schema") != R.STOP_SCHEMA or terminal_payload.get("stage") != spec.stage or \
                     terminal_payload.get("launch_id") != spec.launch_id or terminal_payload.get("attempt") != row["attempt"] or \
-                    terminal_payload.get("paper_commit") != spec.paper_commit or \
+                    terminal_payload.get("paper_commit") != row["paper_commit"] or \
                     terminal_payload.get("harness_commit") != spec.harness_commit or \
                     terminal_payload.get("pins") != dict(spec.pins) or \
                     not isinstance(campaigns_done, list) or any(not isinstance(cid, str) for cid in campaigns_done) or \
@@ -695,7 +751,7 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
             campaigns_done = launch.get("campaigns") if isinstance(launch, dict) else None
             if terminal_payload.get("schema") != SUMMARY_SCHEMA or not isinstance(launch, dict) or \
                     launch.get("launch_id") != spec.launch_id or launch.get("attempt") != row["attempt"] or \
-                    launch.get("paper_commit") != spec.paper_commit or launch.get("harness_commit") != spec.harness_commit or \
+                    launch.get("paper_commit") != row["paper_commit"] or launch.get("harness_commit") != spec.harness_commit or \
                     launch.get("pins") != dict(spec.pins) or \
                     not isinstance(campaigns_done, list) or any(not isinstance(cid, str) for cid in campaigns_done) or \
                     campaigns_done != expected_campaigns or terminal_payload.get("verdict") not in {"PASS", "STOP"}:
@@ -741,7 +797,7 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
                 raise SmokeStop(f"a prior completed campaign does not verify: {exc}") from exc
             if not isinstance(run, dict) or run.get("schema") != R.RUN_SCHEMA or \
                     run.get("launch_id") != spec.launch_id or run.get("attempt") != row["attempt"] or \
-                    run.get("paper_commit") != spec.paper_commit or run.get("harness_commit") != spec.harness_commit or \
+                    run.get("paper_commit") != row["paper_commit"] or run.get("harness_commit") != spec.harness_commit or \
                     run.get("pins") != dict(spec.pins) or run.get("campaign") != cid:
                 raise SmokeStop("a prior completed campaign run record has the wrong identity or pins")
             try:
@@ -1837,20 +1893,39 @@ def _run_campaigns(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: A
         raise SmokeStop(f"{type(exc).__name__}: {exc}") from exc
 
 
-def _fixed_online_fixture(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: Any):
+def _fixed_fixture_parts(spec: R.LaunchSpec, runtime: Mapping[str, Any], model_digest: str):
+    """Build the fixed E1-record proposal and its identity, offline from the sidecar."""
     from r1.c3 import d3c_features as F
     from r1.c3.train import serialize
     constants = build_constants(runtime["constants_path"], spec.pins["a2_constants"])
     tokenizers = serialize.pool_tokenizers(local_files_only=True)
-    record = json.loads(_read_authority_bytes(runtime["fixture_e1_record_path"], "fixed E1 fixture",
-                                              synthetic_fixture=True))
+    raw = _read_authority_bytes(runtime["fixture_e1_record_path"], "fixed E1 fixture",
+                                synthetic_fixture=True)
+    record = json.loads(raw)
+    sigma_node = constants.noise[N.SMOKE_NODE]["sigma_node"]
     online = F.build_online_t1_from_record(
         record, instance_seed=N.SMOKE_INSTANCE_SEEDS[0], node=N.SMOKE_NODE, spec_suite="mlgym",
-        sigma_node=constants.noise[N.SMOKE_NODE]["sigma_node"], model_digest=deployment.digest,
-        tokenizers=tokenizers)
+        sigma_node=sigma_node, model_digest=model_digest, tokenizers=tokenizers)
     if online is None:
         raise SmokeStop("the fixed E1 fixture has no model input")
+    identity = {"call_index": record["step"], "record_sha256": hashlib.sha256(raw).hexdigest(),
+                "sigma_node": float(sigma_node), "model_digest": model_digest}
+    return online, identity
+
+
+def _fixed_online_fixture(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: Any):
+    online, _identity = _fixed_fixture_parts(spec, runtime, deployment.digest)
     return online
+
+
+def build_launch_fixture_receipt(spec: R.LaunchSpec, runtime: Mapping[str, Any]) -> dict[str, Any]:
+    """The expected real-sidecar fixture, built without starting or calling the sidecar."""
+    online, identity = _fixed_fixture_parts(spec, runtime, spec.pins["a5_model"])
+    return {"schema": LAUNCH_FIXTURE_SCHEMA, "pass": True, **identity,
+            "features_bytes_sha256": hashlib.sha256(online.features_bytes).hexdigest(),
+            "prompt_bytes_sha256": hashlib.sha256(online.prompt_bytes).hexdigest(),
+            "model_input_bytes_sha256": hashlib.sha256(online.model_input_bytes).hexdigest(),
+            "cache_key": online.cache_key}
 
 
 def _fault_forecaster(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: Any):
@@ -1865,7 +1940,7 @@ def _fault_forecaster(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment
 def _exercise_real_sidecar_fixture(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: Any,
                                    factory: Any) -> dict[str, Any]:
     """POST the fixed audited-free fixture through the real owned A5 process."""
-    online = _fixed_online_fixture(spec, runtime, deployment)
+    online, identity = _fixed_fixture_parts(spec, runtime, deployment.digest)
     forecast = factory.timed_a5_forecast(online)
     probs = tuple(float(value) for value in forecast.probs)
     if forecast.fallback is not None or len(probs) != 12 or any(not math.isfinite(value) or value < 0 for value in probs) or \
@@ -1873,7 +1948,7 @@ def _exercise_real_sidecar_fixture(spec: R.LaunchSpec, runtime: Mapping[str, Any
             forecast.digest != deployment.digest or forecast.version != deployment.version:
         raise SmokeStop("the real sidecar fixture did not return 12 finite normalized pinned probabilities")
     record = {"pass": True, "forecast_digest": forecast.digest, "forecast_version": forecast.version,
-              "latency_s": forecast.latency_s, "cache_key": online.cache_key,
+              "latency_s": forecast.latency_s, **identity, "cache_key": online.cache_key,
               "features_bytes_sha256": hashlib.sha256(online.features_bytes).hexdigest(),
               "prompt_bytes_sha256": hashlib.sha256(online.prompt_bytes).hexdigest(),
               "model_input_bytes_sha256": hashlib.sha256(online.model_input_bytes).hexdigest(),
@@ -1932,6 +2007,7 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
     focused_outputs = validate_bindings(note, spec, runtime, launch_spec_sha256=launch_digest,
                                          runtime_sha256=runtime_digest, binding=binding)
     validate_runtime_files(spec, runtime)
+    launch_fixture = _validate_launch_fixture_receipt(binding, runtime, spec)
     namespace_check = R.check_preconditions(spec)
     if namespace_check.get("verdict") != "PASS":
         raise SmokeStop("the D.3c namespace preconditions did not pass")
@@ -1993,10 +2069,7 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
                 spec, runtime, out, sidecar_url=runtime["sidecar_url"], deployment=deployment,
                 sidecar_pid=sidecar.pid)
             real_fixture = _exercise_real_sidecar_fixture(spec, runtime, deployment, campaign_factory)
-            expected_features = focused_outputs["feature_bytes"]
-            for field in ("features_bytes_sha256", "prompt_bytes_sha256", "model_input_bytes_sha256", "cache_key"):
-                if real_fixture[field] != expected_features[field]:
-                    raise SmokeStop(f"the real sidecar fixture {field} differs from the focused readiness evidence")
+            _check_launch_fixture(real_fixture, launch_fixture)
         launch, records, admissions = _run_campaigns(
             spec, runtime, deployment, sidecar, out, campaign_factory,
             admission_factory or _admissions, probe, lease)
@@ -2035,6 +2108,7 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
                    "launch_spec_sha256": launch_digest, "runtime_sha256": runtime_digest,
                    "final_fixture_receipt_sha256": binding["final_fixture_receipt_sha256"],
                    "matched_suite_receipt_sha256": binding["matched_suite_receipt_sha256"],
+                   "launch_fixture_receipt_sha256": binding["launch_fixture_receipt_sha256"],
                    "prior_attempts_sha256": binding["prior_attempts_sha256"],
                    "launch": launch, "campaigns": records, "admissions": admissions,
                    "lease_held_seconds": time.monotonic() - lease_started if lease_started is not None else 0.0,
@@ -2077,6 +2151,7 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
                    "launch_spec_sha256": launch_digest, "runtime_sha256": runtime_digest,
                    "final_fixture_receipt_sha256": binding["final_fixture_receipt_sha256"],
                    "matched_suite_receipt_sha256": binding["matched_suite_receipt_sha256"],
+                   "launch_fixture_receipt_sha256": binding["launch_fixture_receipt_sha256"],
                    "prior_attempts_sha256": binding["prior_attempts_sha256"],
                    "campaigns_done": done, "failed_unit": campaign_stop.get("failed_unit") if campaign_stop else None,
                    "admissions": admissions,
@@ -2101,7 +2176,36 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
         raise SmokeStop(f"{type(exc).__name__}: {exc}") from exc
 
 
+def build_launch_fixture_main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Build the D.3c launch-fixture receipt offline (no sidecar, lease or model load).")
+    parser.add_argument("--launch", required=True)
+    parser.add_argument("--runtime", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args(argv)
+    launch_raw = _read_authority_bytes(args.launch, "D.3c launch spec")
+    try:
+        spec = R.LaunchSpec.from_launch(json.loads(launch_raw.decode("utf-8")))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise SmokeStop(f"the D.3c launch spec is invalid: {exc}") from exc
+    runtime, _runtime_digest = load_runtime(args.runtime, spec.notes.get("smoke_runtime_sha256", ""))
+    _check_file_pin(runtime["constants_path"], spec.pins["a2_constants"], "A2 constants")
+    _check_file_pin(runtime["fixture_e1_record_path"], runtime["fixture_e1_record_sha256"],
+                    "fixed E1 fixture")
+    receipt = build_launch_fixture_receipt(spec, runtime)
+    output = Path(args.output)
+    if output.exists() or output.is_symlink():
+        raise SmokeStop("the launch-fixture receipt output exists")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    T.write_json_once(output, receipt)
+    print(json.dumps({"output": str(output), "sha256": sha256_file(output)}, sort_keys=True))
+    return 0
+
+
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--build-launch-fixture" in argv:
+        return build_launch_fixture_main([arg for arg in argv if arg != "--build-launch-fixture"])
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("note", "note-sha256", "binding", "binding-sha256", "launch", "runtime", "out-root"):
         parser.add_argument(f"--{name}", required=True)
