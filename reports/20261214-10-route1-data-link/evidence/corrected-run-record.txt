@@ -1,0 +1,7 @@
+task compute/20261213-10 route 1 corrected paper-tip suite
+host TASL-2
+paper_tip 6cfa88bf8e66f50972851a72717f9cf3fb72c59f
+paper_tip_tree 1beb3af7d18bdd8ac9fd8fd4febce5cadda02417
+harness_tip fe04114254b839a9160ea8b80d9803b6cad10814
+c1_ref 3c5d359779cd903bf1a280ca828fec8743137e49
+finished_utc 2026-12-14T12:26:40Z

@@ -6,6 +6,7 @@ symlink pinned by its data manifest; driver accepts a prior STOP whose harness_c
 through a recorded `pin_supersessions.harness_commit` entry and codes the allowlist.
 **Status: CHANGES REQUIRED from independent tier-E review — B-1 fixed and re-checked closed;
 B-2 (launch-integration note/tooling hardcoding) remains open for coordinator disposition.
+Corrected paper matched suite PASS (0 new FAILED/ERROR ids); harness matched suite still running.
 No lease, GPU, model load, sidecar, campaign, release, protected read or attempt 6.**
 
 **Base SHAs at delivery start.** `origin/main` `13d12cfcdd9f6821b33e51e923a5f603bbebda8c`;
@@ -37,13 +38,14 @@ GPU, model or launch.
   **207 passed, 0 failed, 0 skipped**; after B-1 on `51c4a16` the harness C1 lane passed **68/68**
   locally (Mac venv) and the reviewer independently reproduced 68/68 plus paper focused
   `test_d3c_runner.py` + `test_d3c_smoke.py` **75 passed, 1 Linux-only skip**.
-- **Matched suites still running / corrected receipt pending.** Original job
-  `d3c-route1-suites-20261214a` completed paper base/tip (base 58 failed/6 errors/5,959 passed; tip
-  60 failed/6 errors/6,365 passed) with 2 new IDs, both diagnosed as environment/flake (below), and
-  is still running the harness full suite (a long CPU `test_synthetic_smoke`); corrected paper-tip
-  rerun `d3c-route1-paper-tip-b-20261214a` is running with the missing `origin/c1-chain-checkout-20261210`
-  remote ref present. B-1 changed harness files after these jobs started, so final matched receipts
-  must be produced at `51c4a16` (or the next driver commit after the B-2 ruling).
+- **Paper matched suite corrected PASS; harness suite still running.** Original job
+  `d3c-route1-suites-20261214a` completed paper base/tip with 2 new IDs, both diagnosed as
+  environment/flake (below), and is still running the harness full suite (long CPU `test_synthetic_smoke`).
+  Corrected paper-tip rerun `d3c-route1-paper-tip-b-20261214a` finished DONE 2026-12-14T12:26:40Z,
+  EXIT_CODE=0: base 58 failed/6 errors/5,959 passed/145 skipped; tip 58 failed/6 errors/6,367
+  passed/140 skipped; **new FAILED/ERROR ids `[]`, missing `[]`** (`corrected-paper-compare.json`).
+  B-1 changed harness files after these jobs started, so harness matched receipts still need a
+  rerun at `51c4a16` (or the next driver commit after the B-2 ruling).
 - **Independent review: CHANGES REQUIRED** (`review-20261214-route1` @
   `0f32d7fa3296f5343a0876cda93c63a761c9291b`; `REVIEW.md` sha256
   `6498f899e8ea927707bb4e1d62a26a7a77f7a2ba8459a1a18fdfc690de859531`). **B-1 CLOSED; B-2 open.**
@@ -128,13 +130,11 @@ New harness tests fail on base (7 failed, reviewer); new driver tests fail on ba
     (b) `r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process` failed with the
     documented fork/exec race (`IndexError` empty `/proc/<pid>/cmdline`; PLAN
     R1-D3C-M9-RACE-EXCLUSION: 17/20 at base, 19/20 at tip); 5/5 targeted reruns passed just now.
-  - corrected paper-tip rerun `d3c-route1-paper-tip-b-20261214a` (fresh clone with both refs,
-    same tree `1beb3af7…`, base log reused byte-identically) **running at report time**; its
-    `suite/paper-compare.json` is the intended clean paper receipt.
+  - corrected paper-tip rerun `d3c-route1-paper-tip-b-20261214a` **DONE `2026-12-14T12:26:40Z`, EXIT_CODE=0**: base `8d7b1a3e` 58 failed/6 errors/5,959 passed/145 skipped; tip `6cfa88bf8` (tree `1beb3af7…`, harness `fe04114`) **58 failed/6 errors/6,367 passed/140 skipped**; **new FAILED/ERROR ids `[]`, missing `[]`** (`evidence/corrected-paper-compare.json` sha256 `a0fa98984bd1fb7aa6d900f1622d969dd5d9157f425e387345f630d86b690b26`). This is the clean paper matched-suite receipt.
   - harness base/tip full suites **running at report time** in the original job
     (`test_synthetic_smoke` CPU training is long). B-1 changed harness after the job's clones were
     made, so this harness suite covers `fe04114`, not final `51c4a16`; a rerun at `51c4a16` is required
-    next round. No matched-suite receipt is claimed complete in this report.
+    next round. No harness matched-suite receipt is claimed complete in this report.
 
 ## Independent review
 
@@ -170,9 +170,9 @@ and the coordinator's harness/driver supersession rows before launch-06 preparat
 | `REVIEW.md` sha256 | `6498f899e8ea927707bb4e1d62a26a7a77f7a2ba8459a1a18fdfc690de859531` |
 | Review verdict | **CHANGES REQUIRED** (B-1 closed; B-2 open) |
 | Original remote job | `d3c-route1-suites-20261214a` (TASL-2, tmux session same name, pane pid 2206636; root `/home/dowling/r1_tracks/d3c_route1_suites_20261214a`; script sha256 `5378024182a405338b59cc9e770fb44bbd6e30f1e70c19ac7c4018fa2c31a2f3`; journal submitted `2026-12-14T11:54:43Z`) — **running** |
-| Corrected remote job | `d3c-route1-paper-tip-b-20261214a` (TASL-2, pane %15 pid 2317412; root `/home/dowling/r1_tracks/d3c_route1_paper_tip_b_20261214a`; script sha256 `eb1cf88bd95b036732444143d70d3b1819db9653b0d5655a95f2dfa30d4f6c70`; journal submitted `2026-12-14T12:16Z`) — **running** |
+| Corrected remote job | `d3c-route1-paper-tip-b-20261214a` (TASL-2, pane %15 pid 2317412; root `/home/dowling/r1_tracks/d3c_route1_paper_tip_b_20261214a`; script sha256 `eb1cf88bd95b036732444143d70d3b1819db9653b0d5655a95f2dfa30d4f6c70`; journal submitted `2026-12-14T12:16Z`) — **DONE 2026-12-14T12:26:40Z, EXIT_CODE=0** |
 | Evidence directory | `reports/20261214-10-route1-data-link/evidence/` |
-| Evidence seal | `SHA256SUMS` `a53f6709ac5dc38f85a76e1c8638e42e69178a3b9f25168acf2ecd4461366fec` |
+| Evidence seal | `SHA256SUMS` `30349aaac8e1ae9732b25031a3b7658789ac06f8bec709d70bf20a21d00a6ee5` |
 
 ## Decided alone
 
@@ -185,8 +185,8 @@ kept all prior attempts/worktrees untouched; no lease/GPU/model/campaign.
 ## Idle, running elsewhere and blocked
 
 - **Running elsewhere:** `d3c-route1-suites-20261214a` (original paper base/tip done, harness full
-  suite still in long `test_synthetic_smoke`); `d3c-route1-paper-tip-b-20261214a` (corrected paper
-  tip full suite running). Both on TASL-2; do not resubmit either. No GPU lease is held by them.
+  suite still in long `test_synthetic_smoke`). Corrected `d3c-route1-paper-tip-b-20261214a` finished
+  DONE 12:26:40Z (see above). Do not resubmit the running harness suite. No GPU lease is held.
 - **Idle:** TASL-7 (no server/proposer), Ada (no Paper B job), deepthought/ETP (no Paper B job;
   foreign job untouched), TASL-2 GPU (no Paper B GPU job).
 - **Blocked:** `compute/20261213-10` launch-06 waits on coordinator disposition of B-2 (signed-note
@@ -200,10 +200,10 @@ kept all prior attempts/worktrees untouched; no lease/GPU/model/campaign.
 1. `origin/coord/coordinator` for the coordinator's B-2 ruling / any follow-up card or published
    supersession rows; do not start launch-06 before B-2 is resolved and launch commit/addendum G
    are published. No attempt 6.
-2. Collect terminal state/results of both running jobs (check `DONE`, exits, `compare.json`);
-   do not duplicate them. Rerun the harness focused/full matched suites (and paper matched suite if
-   needed) at the final harness commit `51c4a16` or its successor, with `origin/c1-chain-checkout-20261210`
-   ref present, and report clean receipts.
+2. Collect the terminal state of the still-running harness full suite `d3c-route1-suites-20261214a`
+   (do not duplicate it); rerun the harness focused/full matched suites (and paper matched suite if
+   needed) at final harness commit `51c4a16` or its successor, with `origin/c1-chain-checkout-20261210`
+   ref present, and report clean receipts. Corrected paper matched suite already has 0 new IDs.
 3. `compute/20261213-13` Ada dependencies and occupancy; no pilot campaign.
 4. Standing pool watch; foreign jobs untouched.
 

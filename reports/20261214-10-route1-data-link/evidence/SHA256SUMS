@@ -1,6 +1,11 @@
+9c3524282dfb903a33a709fd819445a5735b09a2e0b7db1e0531855ef858641b  ./corrected-DONE
 2003390b305e37851ab9dfac685dd791f18fbabf4aba7f221918a3ef2c2ee261  ./corrected-paper-base.log
+a0fa98984bd1fb7aa6d900f1622d969dd5d9157f425e387345f630d86b690b26  ./corrected-paper-compare.json
 d1fce0b51770041d0cc8e77b42a50195c630c915b02d25afedd4b6c311c1bfce  ./corrected-paper-tip.inprogress.log
-2551962238333ad4368eb61e6de9dfa03525a8ddc35a88ec109a8a5a16b11e9a  ./EVIDENCE.md
+c6b027704c2f15ed9cbde7e5536af37859e7f64016123d7da40d5444222bdee2  ./corrected-paper-tip.log
+885abdf5895226b608743a80a7bc56f2352172056cb10f27b6cfbe65b821dd57  ./corrected-progress.log
+f9b09d9c0dce536050cf4a02e84ed7ae79480950e5255f74ab8acbdd77ec7618  ./corrected-run-record.txt
+33cdbd5f1fc70142e1f394c182b9d8730e048e30751d8cb43f70f53d7033e601  ./EVIDENCE.md
 290220c7c4930889e9f59f07607d933ceed5ee5a5a09d0a4da7247cf5b6311d2  ./original-focused/audit-readiness.log
 5bebb4985c5a05b6a566fabb707c134cdb1241681042c55b8ebe3a3c286a11b8  ./original-focused/feature-bytes.log
 31cc1a7fbe9502b09cf0243a747dfdc375bbe49459d9a402e6aa02e117c16063  ./original-focused/final-fixture-old.log
