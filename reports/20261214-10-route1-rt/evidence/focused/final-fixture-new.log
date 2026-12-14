@@ -1,0 +1,15 @@
+
+==================================== ERRORS ====================================
+_________ ERROR collecting r1/tests/test_d3c_final_fixture_receipt.py __________
+r1/tests/test_d3c_final_fixture_receipt.py:50: in <module>
+    raise AssertionError(f"bound launch harness is {BOUND_HARNESS}; found {HARNESS_HEAD}")
+E   AssertionError: bound launch harness is /home/dowling/r1_tracks/d3c_route1_rt_20261214a/harness_tip; found 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+_____________ ERROR collecting r1/tests/test_d3c_smoke_harness.py ______________
+r1/tests/test_d3c_smoke_harness.py:24: in <module>
+    raise AssertionError(f"bound launch harness is {BOUND_HARNESS}; found {HARNESS_HEAD}")
+E   AssertionError: bound launch harness is /home/dowling/r1_tracks/d3c_route1_rt_20261214a/harness_tip; found 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+=========================== short test summary info ============================
+ERROR r1/tests/test_d3c_final_fixture_receipt.py - AssertionError: bound laun...
+ERROR r1/tests/test_d3c_smoke_harness.py - AssertionError: bound launch harne...
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 errors in 0.10s
