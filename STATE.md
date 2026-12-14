@@ -538,6 +538,9 @@ comparator amendment and the Q2→Q1 order rule.
 G6-2 go (fresh proposer, re-bind, Gate A). Local a03 desk check delivered (7be0d5cb; review ACCEPT): disagreement B/K 900–1139, B/S 601–889, S/K
 60–299 of 1200; call cap never bound; hindsight room ≤0.000859 — for v1.1 design input only. Writer on Q1 v1.1.
 
+**18:37 inspection:** BLOCKER — OpenAI API key spend limit reached 18:24; Writer pane dead (6 failures; Q1 v1.1 interrupted); Local will fail next
+round. Escalated (AUTHOR.md) with options A raise limit / B revert to Codex+ChatGPT. Compute on G6-2 (active).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
