@@ -1,0 +1,10 @@
+{
+ "check": "audit_readiness",
+ "command": "python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_audit.py",
+ "outputs": {
+  "audit_readiness_pass": true,
+  "protected_partition_reads": 0
+ },
+ "pass": true,
+ "schema": "d3c_focused_check/v1"
+}

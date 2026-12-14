@@ -1,0 +1,12 @@
+{
+ "check": "noise_floor_import_closure",
+ "command": "python -m pytest -q -p no:cacheprovider -rfE tests/trackg/test_trackg_noise_floor.py::test_load_node_checks_the_pins tests/trackg/test_trackg_noise_floor.py::test_data_link_is_left_out_of_the_pin_and_the_data_manifest_is_checked",
+ "outputs": {
+  "import_closure_files": [
+   "src/autoresearch/trackg/noise_floor.py"
+  ],
+  "noise_floor_bytes_sha256": "982c9fd586e0d6b454727962681f678bf82b67a93b17c448d0b665f451c26130"
+ },
+ "pass": true,
+ "schema": "d3c_focused_check/v1"
+}
