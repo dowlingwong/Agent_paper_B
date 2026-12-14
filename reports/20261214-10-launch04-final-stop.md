@@ -50,6 +50,11 @@ The remaining differences are only `pins.sidecar` (verified field by field for l
 and every other pin are equal). The `paper_commit` rows are already `e277cf48…` and are ancestors of
 `2bd42a46…`.
 
+PLAN §10 14 Dec (b) R1-D3C-DRIVER-SUPERSESSION itself requires "pins, harness and hardware still
+equal". Revision B's sidecar re-pin breaks that condition, so a coordinator supersession row for the
+sidecar pin (in addition to the launch-binding addendum) is needed as well as the code disposition.
+BATCH_EXECUTION §4 makes a scope/pin mismatch a freeze-and-alert exception; this report is that alert.
+
 **Options for the coordinator (recommend A):**
 
 - **A (recommended, code).** A minimal driver change that lets a prior row's `pins` differ only in
