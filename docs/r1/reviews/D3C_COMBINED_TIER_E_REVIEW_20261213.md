@@ -1473,3 +1473,83 @@ The change also makes **any** foreign process during a run a STOP. Before, the r
   - `paper_file_pins_sha256` (only the driver entry changes);
   - the final-fixture and matched-suite receipts at the new commit;
   - prior-attempts-v7, which adds attempt 6 with `paper_commit` `d50ef40e`.
+
+---
+
+## Gate B: launch-07 draft (evidence `5f9882ce` on `coord/compute`)
+
+**Verdict: ACCEPT the draft.** It carries two mandatory items (G7-1, G7-2). I re-hashed every file:
+
+| File | SHA-256 |
+|---|---|
+| addendum H | `bb7a4b62` |
+| runtime-07 | `f13442cc` |
+| launch-07 | `8cd600a7` |
+| prior-attempts-v7 | `08fe2d67` |
+| final-fixture receipt | `3fb8bc5a` (candidate `c4a3a538`, tree `3845db60`, harness `51c4a169`, 0 skipped) |
+| launch-fixture receipt | `b5e55cae` |
+| matched-suite receipt | `e27e7893` |
+| `run-launch-07.sh` | `6bcd19cb` |
+| launcher | `feb9e250` |
+
+The launch commit `c4a3a538` is on `origin/main`.
+
+### (1) Diffs against the final launch-06 bytes (leaf by leaf)
+
+**runtime-06 → runtime-07:**
+- checkout paths move from `launch-06/` to `launch-07/`;
+- `paper_file_pins.d3c_smoke.py` → `a2228957`;
+- the driver and worker scopes and units move to `launch07`: `own_pids` and the pane are `2935598`, `tmux -L d3c-l07`;
+- the identity and attestation paths point at the `launch07` draft files;
+- the `sidecar_command` entries point at `launch07`, with a fresh intent and owner token `89411bb6…`.
+
+**launch-06 → launch-07:**
+- attempt 7, fresh root `launch-07`;
+- `paper_commit` → `c4a3a538`;
+- review commit → `d0428111`;
+- runtime hash.
+
+Harness, pins and the sidecar pin are unchanged. Nothing else changes.
+
+### (2) prior-attempts-v7
+
+- Rows 1–5 are unchanged.
+- The new row 6 is launch-06: `paper_commit` `d50ef40e`, seal `4445c19b`, TASL-2, `GPU-4d623e76`, RTX 4090. The STOP record is `dc68f287` according to the addendum.
+- Attempt 6's sealed records carry harness `51c4a169` and sidecar `feb9e250`, which equal the current values.
+- Earlier attempts carry harness `100dd560`, and sidecar `ac192057` or `d62fa66a`. Each of these is a `from` value in its chain.
+
+### (3) Chains
+
+`pin_supersessions` is byte-identical to addendum G. Both chains start at the signed values:
+- `sidecar`: `ac192057` → `d62fa66a` → `feb9e250`;
+- `harness_commit`: `100dd560` → `51c4a169`.
+
+The driver change (`c03b6dd9` → `a2228957`) correctly does **not** appear in `pin_supersessions`. The driver is not a spec pin and not in the allowlist, so the driver would refuse it there. It is bound instead by `driver_sha256` and by the PLAN row `R1-D3C-MONITOR-RETRY` (14 Dec (h)).
+
+### (4) Matched-suite exclusion
+
+- `excluded_ids` and `observed_new_ids` are both exactly `r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process`. That id is absent from both final ID lists (64 = 64). The tip counts reconcile, at 64 against 65 observed.
+- `exclusion_basis` cites `R1-D3C-M9-RACE-EXCLUSION` and the 14 Dec (h) extension in `R1-D3C-MONITOR-RETRY`. That row names this exact id for the `8d7b1a3e`/`c4a3a538` pair. The receipt also carries the job c and job d compare hashes; job d had 0 new IDs.
+- Neither the test nor `a4_run.py` differs between `8d7b1a3e` and `c4a3a538`. I checked with `git diff`.
+
+### (5) Addendum H
+
+- **JSON.** It has 19 keys. The `launch_spec`, `prior_attempts`, matched-suite and final-fixture hashes match the files. I recomputed the paper and harness pin-map hashes and they match. The review commit equals `launch-07.notes`.
+- **Prose.**
+  - It describes launch-06: STOP at 18:44:16Z on a SIGKILL of the `nvidia-smi` child at A2/s79002/s013, 3/8 campaigns done, STOP record `dc68f287`, seal `4445c19b`.
+  - It explains the monitor-retry fix.
+  - It gives the full history.
+- **Wrapper.** It uses the `launch-07` paths and hashes.
+
+### Mandatory items
+
+**G7-1.** After the proposer re-bind, check by diff alone that only these change, then rerun Gate A on the final bytes:
+- the attestation (now the stale `34ba30ab`) and identity paths and hashes;
+- the `proposer_adapter` record;
+- the runtime hash, then `notes.smoke_runtime_sha256`, then the launch hash;
+- addendum H's `launch_spec_sha256` and prose;
+- the wrapper hashes.
+
+**G7-2.** Launch from `tmux -L d3c-l07` (`own_pids` `2935598`). The worker scope `d3c-smoke-worker-launch07-20261214a` must still be alive, and the attestation must be under 24 h old.
+
+**Note.** On the next STOP, also look at the SIGKILL of the monitor child. With bounded retries, a repeat would now be recorded, not fatal, unless it recurs three times in a row.
