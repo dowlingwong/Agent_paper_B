@@ -480,3 +480,11 @@ ledger): local 1.10M input / 19.0M cached / 65k output (350 steps); writer 1.72M
 on platform.openai.com, then I restart both; (B) temporarily switch Local and Writer back to Codex CLI + ChatGPT login (worked until today; no API
 charge) until you raise the limit. Recommendation: B now, A when convenient.
 Proposed reply (NOT yet given by the author): "先切回 Codex CLI + ChatGPT 登录（模型和强度不变），我稍后提高 API key 额度后再切回 DSH。"
+
+## D.3c smoke cost update (14 Dec 20:15) — information; opt-out available
+Attempt 6 got furthest: 3/8 campaigns completed (A0 ×2, A2 ×1), then stopped when the GPU co-tenancy monitor command (`nvidia-smi`) was killed by the
+host (SIGKILL; no OOM in our scopes; no foreign GPU process ever seen). Cumulative held GPU-h under the smoke note ≈8.13 (threshold 6.2 already
+reported). The monitor gets one transient failure per ~1,000 samples, so a blind retry would very likely stop again; I ordered a bounded retry of the
+monitor sample (STOP still on any foreign process or 3 failed tries) plus a cause hunt, then attempt 7. A complete attempt 7 is projected at ≈6–7 GPU-h
+more (≈15 cumulative).
+Proposed reply (NOT yet given by the author), only if you want to stop or cap: "D.3c smoke 总量封顶 16 GPU 卡时；attempt 7 再失败就暂停等我。"
