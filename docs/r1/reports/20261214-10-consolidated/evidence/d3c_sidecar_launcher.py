@@ -11,7 +11,6 @@ import subprocess
 import sys
 import threading
 
-HARNESS = "100dd560a3819853aebe2d366eca581e0bd3014a"
 GPU = "GPU-4d623e76-7587-ee15-a633-46f60d220d94"
 LEASE = "/home/dowling/r1_locks/gpu0.lock"
 MANIFEST = "8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd"
@@ -80,7 +79,7 @@ def verify(args, command):
     spec = json.loads(args.launch.read_bytes())
     require(spec["schema"] == "r1_d3c_launch/v1" and spec["stage"] == "d3c_smoke"
             and re.fullmatch(r"[0-9a-f]{40}", str(spec["paper_commit"]))
-            and spec["harness_commit"] == HARNESS, "wrong launch")
+            and re.fullmatch(r"[0-9a-f]{40}", str(spec["harness_commit"])), "wrong launch")
     pins = spec["pins"]
     pinned(__file__, pins["sidecar"])
     runtime = json.loads(pinned(args.runtime, spec["notes"]["smoke_runtime_sha256"]))
@@ -144,7 +143,7 @@ def main():
     spec, runtime = verify(args, sys.orig_argv)
     paper = args.paper.resolve(strict=True)
     harness = Path(runtime["harness_root"]).resolve(strict=True)
-    for root, commit in ((paper, spec["paper_commit"]), (harness, HARNESS)):
+    for root, commit in ((paper, spec["paper_commit"]), (harness, spec["harness_commit"])):
         require(subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"],
                                         text=True).strip() == commit, "wrong launch checkout")
         require(not subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"]),

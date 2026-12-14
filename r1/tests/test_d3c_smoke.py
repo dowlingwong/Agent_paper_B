@@ -1197,7 +1197,17 @@ def test_pin_supersessions_allowlist_and_plan_row_shape(tmp_path):
         "harness_commit": {"from_sha256": "a" * 40, "to_sha256": "b" * 40,
                            "plan_row": "R1-D3C-HARNESS-SUPERSESSION"},
     }
-    assert S._pin_supersessions(good) == good
+    expected = {key: [row] for key, row in good.items()}
+    assert S._pin_supersessions(good) == expected
+    chain = {
+        "sidecar": [
+            {"from_sha256": "a" * 64, "to_sha256": "b" * 64,
+             "plan_row": "R1-D3C-SIDECAR-SUPERSESSION-1"},
+            {"from_sha256": "b" * 64, "to_sha256": spec.pins["sidecar"],
+             "plan_row": "R1-D3C-SIDECAR-SUPERSESSION-2"},
+        ],
+    }
+    assert S._pin_supersessions(chain) == chain
     for key, row, match in (
         ("dataset", {"from_sha256": "a" * 64, "to_sha256": spec.pins["dataset"],
                      "plan_row": "R1-D3C-DATASET-SUPERSESSION"}, "allowlist"),
@@ -1207,6 +1217,7 @@ def test_pin_supersessions_allowlist_and_plan_row_shape(tmp_path):
                      "plan_row": "R1-"}, "plan_row"),
         ("harness_commit", {"from_sha256": "a" * 64, "to_sha256": "b" * 64,
                             "plan_row": "R1-D3C-HARNESS-SUPERSESSION"}, "invalid sha256"),
+        ("sidecar", [], "non-empty chain"),
     ):
         with pytest.raises(S.SmokeStop, match=match):
             S._pin_supersessions({key: row})
@@ -1214,6 +1225,131 @@ def test_pin_supersessions_allowlist_and_plan_row_shape(tmp_path):
                                    "plan_row": "R1-D3C-HARNESS-SUPERSESSION"}}
     with pytest.raises(S.SmokeStop, match="differs from the launch spec harness commit"):
         S._check_pin_supersessions(mismatch, spec)
+
+
+def _two_superseded_priors(tmp_path, spec, first_value, second_value, *, pin="sidecar"):
+    rows = []
+    for index, value in enumerate((first_value, second_value), start=1):
+        root = tmp_path / f"old-{index}"
+        root.mkdir()
+        stop = _early_stop(spec)
+        stop["attempt"] = index
+        stop["pins"] = dict(spec.pins, **{pin: value})
+        (root / "STOP.json").write_text(json.dumps(stop) + "\n")
+        T.seal(root)
+        rows.append({
+            "attempt": index, "launch_id": spec.launch_id, "root": str(root),
+            "paper_commit": spec.paper_commit, "seal_sha256": _sha(root / "SHA256SUMS"),
+            "worker_host": spec.worker["host"], "worker_gpu_uuid": spec.worker["gpu_uuid"],
+            "gpu_model": spec.gpu_models[N.SMOKE_NODE],
+        })
+    receipt = {"schema": S.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": spec.attempt,
+               "attempts": rows}
+    path = tmp_path / "prior-chain.json"
+    path.write_text(json.dumps(receipt) + "\n")
+    return {"prior_attempts_path": str(path), "prior_attempts_sha256": _sha(path)}
+
+
+def test_prior_pin_supersession_chain_allows_each_recorded_transition(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 3
+    spec = R.LaunchSpec.from_launch(payload)
+    old1, old2 = "a" * 64, "b" * 64
+    binding = _two_superseded_priors(tmp_path, spec, old1, old2)
+    binding["pin_supersessions"] = {"sidecar": [
+        {"from_sha256": old1, "to_sha256": old2, "plan_row": "R1-D3C-SIDECAR-CHAIN-1"},
+        {"from_sha256": old2, "to_sha256": spec.pins["sidecar"],
+         "plan_row": "R1-D3C-SIDECAR-CHAIN-2"},
+    ]}
+    assert S._validate_prior_attempts(
+        binding, spec, tmp_path / "current",
+        note={"harness_commit": spec.harness_commit})["current_attempt"] == 3
+
+
+def test_prior_pin_supersession_chain_rejects_a_value_not_in_chain(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 3
+    spec = R.LaunchSpec.from_launch(payload)
+    old1, old2 = "a" * 64, "b" * 64
+    binding = _two_superseded_priors(tmp_path, spec, old1, "c" * 64)
+    binding["pin_supersessions"] = {"sidecar": [
+        {"from_sha256": old1, "to_sha256": old2, "plan_row": "R1-D3C-SIDECAR-CHAIN-1"},
+        {"from_sha256": old2, "to_sha256": spec.pins["sidecar"],
+         "plan_row": "R1-D3C-SIDECAR-CHAIN-2"},
+    ]}
+    with pytest.raises(S.SmokeStop, match="from_sha256 chain"):
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                   note={"harness_commit": spec.harness_commit})
+
+
+def test_pin_supersession_chain_rejects_gap_and_branch(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    spec = R.LaunchSpec.from_launch(payload)
+    dest = spec.pins["sidecar"]
+    gap = {"sidecar": [
+        {"from_sha256": "a" * 64, "to_sha256": "b" * 64, "plan_row": "R1-D3C-GAP-1"},
+        {"from_sha256": "c" * 64, "to_sha256": dest, "plan_row": "R1-D3C-GAP-2"},
+    ]}
+    with pytest.raises(S.SmokeStop, match="gap or branch"):
+        S._pin_supersessions(gap)
+    branch = {"sidecar": [
+        {"from_sha256": "a" * 64, "to_sha256": "b" * 64, "plan_row": "R1-D3C-BRANCH-1"},
+        {"from_sha256": "a" * 64, "to_sha256": dest, "plan_row": "R1-D3C-BRANCH-2"},
+    ]}
+    with pytest.raises(S.SmokeStop, match="gap or branch"):
+        S._pin_supersessions(branch)
+
+
+def _harness_third_commit(repo):
+    (repo / "c.txt").write_text("c\n", encoding="utf-8")
+    subprocess.check_call(["git", "-C", str(repo), "add", "c.txt"])
+    subprocess.check_call(["git", "-C", str(repo), "commit", "-q", "-m", "third"])
+    return subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                   text=True).strip()
+
+
+def test_effective_harness_commit_resolves_recorded_chain_with_ancestry(tmp_path):
+    repo, old, new = _git_harness_repo(tmp_path)
+    third = _harness_third_commit(repo)
+    note = {"harness_commit": old}
+    addendum = {"pin_supersessions": {"harness_commit": [
+        {"from_sha256": old, "to_sha256": new, "plan_row": "R1-D3C-HARNESS-CHAIN-1"},
+        {"from_sha256": new, "to_sha256": third, "plan_row": "R1-D3C-HARNESS-CHAIN-2"},
+    ]}}
+    assert S.effective_harness_commit(note, addendum, harness_root=repo) == third
+    stray = _harness_stray_commit(repo)
+    bad = {"pin_supersessions": {"harness_commit": [
+        {"from_sha256": stray, "to_sha256": third, "plan_row": "R1-D3C-HARNESS-CHAIN-1"}]}}
+    with pytest.raises(S.SmokeStop, match="not a descendant"):
+        S.effective_harness_commit({"harness_commit": stray}, bad, harness_root=repo)
+    gap = {"pin_supersessions": {"harness_commit": [
+        {"from_sha256": old, "to_sha256": third, "plan_row": "R1-D3C-HARNESS-CHAIN-1"},
+        {"from_sha256": new, "to_sha256": third, "plan_row": "R1-D3C-HARNESS-CHAIN-2"},
+    ]}}
+    with pytest.raises(S.SmokeStop, match="gap or branch"):
+        S.effective_harness_commit(note, gap, harness_root=repo)
+
+
+def test_prior_harness_commit_chain_allows_a_recorded_intermediate(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    repo, old, new = _git_harness_repo(tmp_path)
+    third = _harness_third_commit(repo)
+    payload["harness_commit"] = third
+    spec = R.LaunchSpec.from_launch(payload)
+    binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec, harness_commit=new),
+                                harness_commit=new)
+    binding["pin_supersessions"] = {"harness_commit": [
+        {"from_sha256": old, "to_sha256": new, "plan_row": "R1-D3C-HARNESS-CHAIN-1"},
+        {"from_sha256": new, "to_sha256": third, "plan_row": "R1-D3C-HARNESS-CHAIN-2"},
+    ]}
+    assert S._validate_prior_attempts(
+        binding, spec, tmp_path / "current", note={"harness_commit": old},
+        harness_root=repo)["current_attempt"] == 2
 
 
 def test_prior_first_campaign_stop_can_retry_without_admission(tmp_path):

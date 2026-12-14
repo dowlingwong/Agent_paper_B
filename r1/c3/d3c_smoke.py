@@ -394,25 +394,44 @@ ADDENDUM_KEYS = {
 }
 
 
-def _pin_supersessions(raw: Any) -> dict[str, dict[str, str]]:
-    """Validate the shape of the addendum's explicit pin-supersession map."""
+def _pin_supersessions(raw: Any) -> dict[str, list[dict[str, str]]]:
+    """Validate the addendum's explicit pin-supersession chains.
+
+    Each key maps to a transition object or a non-empty ordered list of
+    transition objects forming one linear chain
+    (row[i].to_sha256 == row[i+1].from_sha256).  _check_pin_supersessions
+    verifies that the final to_sha256 equals the launch spec value.
+    """
     if not isinstance(raw, dict):
         raise SmokeStop("the launch-binding addendum pin_supersessions must be an object")
-    supersessions: dict[str, dict[str, str]] = {}
-    for key, row in raw.items():
+    supersessions: dict[str, list[dict[str, str]]] = {}
+    for key, value in raw.items():
         if not isinstance(key, str) or not key or key.strip() != key:
             raise SmokeStop("a pin_supersessions key is malformed")
         if key not in PIN_SUPERSESSION_KEYS:
             raise SmokeStop(f"pin_supersessions key is not in the coded allowlist: {key}")
-        if not isinstance(row, dict) or set(row) != {"from_sha256", "to_sha256", "plan_row"}:
-            raise SmokeStop(f"pin_supersessions[{key}] must use exactly from_sha256, to_sha256 and plan_row")
+        rows = [value] if isinstance(value, dict) else value
+        if not isinstance(rows, list) or not rows:
+            raise SmokeStop(f"pin_supersessions[{key}] must be a transition object or a non-empty chain")
         pattern = COMMIT if key == "harness_commit" else HEX
-        if not pattern.fullmatch(str(row["from_sha256"])) or not pattern.fullmatch(str(row["to_sha256"])):
-            raise SmokeStop(f"pin_supersessions[{key}] has an invalid sha256")
-        if not isinstance(row["plan_row"], str) or not PLAN_ROW.fullmatch(row["plan_row"]):
-            raise SmokeStop(f"pin_supersessions[{key}] has an empty or malformed plan_row")
-        supersessions[key] = {"from_sha256": row["from_sha256"], "to_sha256": row["to_sha256"],
-                              "plan_row": row["plan_row"]}
+        chain: list[dict[str, str]] = []
+        for row in rows:
+            if not isinstance(row, dict) or set(row) != {"from_sha256", "to_sha256", "plan_row"}:
+                raise SmokeStop(f"pin_supersessions[{key}] must use exactly from_sha256, to_sha256 and plan_row")
+            if not pattern.fullmatch(str(row["from_sha256"])) or not pattern.fullmatch(str(row["to_sha256"])):
+                raise SmokeStop(f"pin_supersessions[{key}] has an invalid sha256")
+            if not isinstance(row["plan_row"], str) or not PLAN_ROW.fullmatch(row["plan_row"]):
+                raise SmokeStop(f"pin_supersessions[{key}] has an empty or malformed plan_row")
+            if row["from_sha256"] == row["to_sha256"]:
+                raise SmokeStop(f"pin_supersessions[{key}] has a no-op transition")
+            chain.append({"from_sha256": row["from_sha256"], "to_sha256": row["to_sha256"],
+                          "plan_row": row["plan_row"]})
+        for previous, current in zip(chain, chain[1:]):
+            if current["from_sha256"] != previous["to_sha256"]:
+                raise SmokeStop(f"pin_supersessions[{key}] is not a single linear chain (gap or branch)")
+        if len({row["from_sha256"] for row in chain} | {row["to_sha256"] for row in chain}) != len(chain) + 1:
+            raise SmokeStop(f"pin_supersessions[{key}] is not a simple linear chain")
+        supersessions[key] = chain
     return supersessions
 
 
@@ -421,59 +440,63 @@ def effective_harness_commit(note: Mapping[str, str], addendum: Mapping[str, Any
     """Resolve the launch harness from the signed note and the addendum.
 
     The note's harness is used unless the addendum's pin_supersessions records a
-    harness_commit transition from that exact note commit to a descendant in the
-    runtime harness checkout.  The plan_row must be a published R1-... row id.
+    harness_commit chain from that exact note commit to descendants in the
+    runtime harness checkout.  The plan_row of every link must be a published
+    R1-... row id.
     """
     base = str(note.get("harness_commit", ""))
     if not COMMIT.fullmatch(base):
         raise SmokeStop("the signed note has an invalid harness_commit")
     supersessions = _pin_supersessions((addendum or {}).get("pin_supersessions", {}))
-    row = supersessions.get("harness_commit")
-    if row is None:
+    chain = supersessions.get("harness_commit")
+    if chain is None:
         return base
-    if row["from_sha256"] != base:
+    if chain[0]["from_sha256"] != base:
         raise SmokeStop(
             "pin_supersessions[harness_commit] from_sha256 differs from the signed note harness commit")
     if harness_root is None:
         raise SmokeStop("a harness_commit supersession requires the harness checkout to verify ancestry")
-    try:
-        subprocess.check_call(
-            ["git", "-C", str(harness_root), "merge-base", "--is-ancestor",
-             row["from_sha256"], row["to_sha256"]],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except (OSError, subprocess.CalledProcessError) as exc:
-        raise SmokeStop("the new harness commit is not a descendant of the superseded harness commit") from exc
-    return row["to_sha256"]
+    for row in chain:
+        try:
+            subprocess.check_call(
+                ["git", "-C", str(harness_root), "merge-base", "--is-ancestor",
+                 row["from_sha256"], row["to_sha256"]],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise SmokeStop("the new harness commit is not a descendant of the superseded harness commit") from exc
+    return chain[-1]["to_sha256"]
 
 
-def _check_pin_supersessions(supersessions: Mapping[str, Mapping[str, str]],
+def _check_pin_supersessions(supersessions: Mapping[str, list[Mapping[str, str]]],
                              spec: R.LaunchSpec) -> None:
-    for key, row in supersessions.items():
+    for key, value in supersessions.items():
+        chain = value if isinstance(value, list) else [value]
         if key == "harness_commit":
-            if row["to_sha256"] != spec.harness_commit:
+            if chain[-1]["to_sha256"] != spec.harness_commit:
                 raise SmokeStop(
                     "pin_supersessions[harness_commit] to_sha256 differs from the launch spec harness commit")
             continue
         if key not in spec.pins:
             raise SmokeStop(f"pin_supersessions names a pin absent from the launch spec: {key}")
-        if row["to_sha256"] != spec.pins[key]:
+        if chain[-1]["to_sha256"] != spec.pins[key]:
             raise SmokeStop(f"pin_supersessions[{key}] to_sha256 differs from the launch spec pin")
 
 
 def _require_prior_pins(prior: Any, pins: Mapping[str, str],
-                        supersessions: Mapping[str, Mapping[str, str]]) -> None:
-    """A prior record's pins may differ only where the addendum records the exact transition."""
+                        supersessions: Mapping[str, list[Mapping[str, str]]]) -> None:
+    """A prior record's pins may differ only where the addendum records the chain."""
     if not isinstance(prior, dict) or set(prior) != set(pins):
         raise SmokeStop("a prior record pins mapping does not cover exactly the launch pins")
     for key, expected in pins.items():
         if prior[key] == expected:
             continue
-        row = supersessions.get(key)
-        if row is None:
+        value = supersessions.get(key)
+        if value is None:
             raise SmokeStop(f"a prior pin {key} differs without a recorded supersession")
-        if prior[key] != row["from_sha256"]:
-            raise SmokeStop(f"a prior pin {key} differs from the recorded supersession from_sha256")
-        if expected != row["to_sha256"]:
+        chain = value if isinstance(value, list) else [value]
+        if prior[key] not in {row["from_sha256"] for row in chain}:
+            raise SmokeStop(f"a prior pin {key} differs from the recorded supersession from_sha256 chain")
+        if expected != chain[-1]["to_sha256"]:
             raise SmokeStop(f"the launch pin {key} differs from the recorded supersession to_sha256")
 
 
@@ -760,11 +783,12 @@ def _validate_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec, out
         raise SmokeStop("the launch spec harness commit differs from the effective signed harness commit")
     _check_pin_supersessions(supersessions, spec)
     harness_supersession = supersessions.get("harness_commit")
+    seen_harness = {row["from_sha256"] for row in harness_supersession} if harness_supersession else set()
 
     def prior_harness_ok(actual: Any) -> None:
         if actual == effective_harness:
             return
-        if harness_supersession is not None and actual == harness_supersession["from_sha256"]:
+        if actual in seen_harness:
             return
         raise SmokeStop("a prior attempt harness commit is neither the launch harness nor a recorded supersession")
     if receipt.get("schema") != PRIOR_ATTEMPTS_SCHEMA or receipt.get("current_attempt") != spec.attempt or \
