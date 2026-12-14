@@ -480,6 +480,9 @@ at an idle boundary; both running. Key file set to mode 600. Temporary Codex API
 **12:07 heartbeat:** holder OK; Compute active (launch-06 prep, step 45); Local on DSH/OpenAI mid-round (long bash wait); Writer finished its first
 DSH round (no new report — nothing queued). Token ledger today: local 85 steps (287k in / 4.0M cached / 15k out), writer 49 steps.
 
+**12:37 inspection:** D.3c fix-(a) pre-check STOP (49475a48): materializing data keeps all pinned digests, but the pinned driver requires an external data
+symlink while the harness controller forbids escaping symlinks (A2/A3/A5) — design contradiction → reviewer route analysis; Compute holds attempt 6.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
