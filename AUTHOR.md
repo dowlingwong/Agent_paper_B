@@ -473,6 +473,10 @@ Q2→Q1 order rule would block Q1 after the Q2 STOP. Recommendation: (a) amend c
 development-tuned static threshold S (always-keep included in its grid), same contrast for selection and test; keep B as secondary; (b) allow Q1 to
 proceed only through a cheap headroom gate (~8–10 GPU-h, pre-declared futility rule) after a zero-compute desk check, despite the Q2 STOP.
 Proposed reply (NOT yet given by the author): "同意：Q1 主对比改为 L 对开发集调优的静态阈值 S（网格含 always-keep），B 作次要对比；Q2 停止不阻止 Q1，但须先过零算力核查和约 10 GPU 卡时的 headroom 关卡。"
+**Update 14 Dec 20:35:** the zero-compute desk check (S nearly equals always-keep; hindsight room ≤0.00086) and the re-review of v1.1 now say the
+headroom gate G1 would most likely end at its always-keep stop — NO-GO as a Q1 gate now. Revised recommendation: amend the comparator as above, but do
+NOT run Q1 now; optionally run G1 only as a descriptive keep-threshold study (no Q1 claim). Revised proposed reply (NOT yet given by the author):
+"同意改 Q1 主对比为 L 对调优阈值 S；Q1 暂不开跑，只在需要时把 G1 作为描述性阈值研究来做。"
 
 ## RESOLVED 14 Dec ~19:45 (author: "先切回 Codex CLI + ChatGPT 登录"; Local/Writer back on Codex+ChatGPT) — was: OpenAI API key reached its configured spend limit; Writer stopped, Local will stop at its next round
 DSH error: "Your API key has reached its configured spend limit" (writer pane dead after 6 consecutive failures). Usage since the 12:00 switch (token

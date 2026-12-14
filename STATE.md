@@ -559,6 +559,9 @@ ChatGPT (gpt-6.3-astra high). Launcher backup _tool_backups/start_workers.py.bak
 → bounded monitor retry + cause hunt before attempt 7; author informed with an opt-out cap. Writer delivered Q1 v1.1 (25fea954) → design re-review.
 Local on DeepSeek DSH: idle (no runnable card).
 
+**~20:35:** Q1 v1.1 re-review ACCEPT WITH CHANGES (N1–N5 → writer v1.2); G1 NO-GO as a Q1 gate now (desk check + Q2 point to the always-keep stop).
+AUTHOR item updated with the revised recommendation (amend comparator; do not run Q1 now; G1 only as a descriptive study if wanted).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`

@@ -228,3 +228,73 @@ priority.
    wording; state validation size.
 8. **Outcome → claim table** and title consequence of the Q2 STOP; route the LOOKAHEAD-SCOPE question
    to the author.
+
+---
+
+# Re-review · v1.1 (`origin/writer-20261214-02-paperc-q1-v11` @ `a3c3dde4`, parent `4b40fa83`)
+
+Inputs read: design v1.1 (385 lines); delivery note `25fea954`
+(`reports/20261214-02-design-paperc-q1-v11.md`); Local desk check `origin/local-20261214-02-q1-desk` @
+`7be0d5cb` `docs/r1/reports/paperc_q1_desk_20261214/README.md`. Spot-checked the audit-split claim in
+`paperC/src/paperc/e2_pilot_run.py` (search worker `train_seed=split_seed=seed`; `measure()` audits one
+fresh seed per call). I also spot-checked the §5 power arithmetic: superiority .930 and TOST .861 at
+SD .008, n 192, and the loss-adjusted values .889/.823 = ×.956. Nothing modified.
+
+## Verdict on v1.1: **ACCEPT WITH CHANGES** (design text). Collection remains deferred on the two open author decisions.
+
+## Item-by-item
+
+| # | v1.0 request | v1.1 status |
+|---|---|---|
+| 1 | Primary L vs dev-tuned S\*; same contrast for selection and test; matched-level guard; B secondary | **Correctly deferred.** Proposed as `R1-PAPERC-Q1-REFERENCE` pending author amendment of canon §2. The grid includes B (h=0) and always-keep. Selection and test both use L−S\*. Guard M is frozen on G3 at the mean `h_L`. The alternative (L vs B) is stated together with "select against B too and return for redesign", which blocks a quiet mismatch. Good. |
+| 2 | Headroom go/no-go before support; dev futility gate before test | **Resolved.** G0 (desk) and G1 (32 roots × 6 rules, 9.2 GPU-h typical) are pre-declared with two STOP rules. G3 says "Stop if the best difference is ≤0". There is no automatic transition between stages. |
+| 3 | Power ≠ feasibility; brittle zero-truncation; SD recalibration; ties; calibration | **Mostly resolved.** No G0–G4 clearance probability enters power. SD .008 is now central and .012 stress. The tie model now holds nonzero draws fixed. Calibration failure is stated honestly (false equivalence .055 at 90% ties). There is a blinded one-shot recovery rule and a tolerance of one truncation. **Residual problem:** see N1 below. |
+| 4 | Stronger L eligibility vs level shift | **Resolved.** L must disagree with S\* on ≥8 roots and with its own best single cutoff on ≥8 roots (over −∞ and every observed m). It also needs an early/late cutoff difference ≥0.10σ in a common sign cell with ≥8 roots per half. |
+| 5 | Seeds: logical-key collisions, pinned semantics | **Resolved.** Logical key is `(pc-q1-v11, digits_mlp, j, i, slot)`. The D26 string and big-endian truncation are pinned. 32-bit equality is logged, not rejected. A hard reject applies to instance or audit overlap. `s` serves as both train and split seed for search, and audit seeds are `s+1..s+10`. Live-registry reconciliation is still correctly left to Local and Compute. |
+| 6 | Close open pins | **Resolved.** The m formula, constants SHA, a03 commit and tie semantics (strict cutoff; a measured tie can still have a nonzero forecast) are pinned. Logger versions are frozen as `q1-log/1.1`, including the N3 formula. E1 is execute-if-valid. |
+| 7 | Metric / split | **Resolved.** Validation has 359 images, and fresh split seeds are used for audits. The overlap of the image pool is disclosed. The claim is limited to "fresh-split validation". The internal test metric is kept out of logs, policy and analysis. Granularity is stated (1/359 per fit, 1/3590 averaged over 10 fits). |
+| 8 | Outcome→claim table; title; LOOKAHEAD-SCOPE | **Resolved / correctly deferred.** The table in §4 covers G-stage failure, dev S\*≥L, u<0, powered TOST, 0<l≤δ, l>δ with M caveat, and inconclusive. The title promise is dropped. `R1-PAPERC-Q1-ORDER` is proposed for the author. |
+
+## New issues introduced or remaining in v1.1 (required changes)
+
+- **N1. The missing-data envelope makes the "one tolerated truncation" largely nominal.** A missing D varies
+  over `[−a, 1−a]`, a range of width 1. At n = 192 that moves the mean by up to 1/192 ≈ 0.0052, which is more than 2.5δ.
+  Because every claim must hold across the envelope, a single truncation will in practice make TOST
+  impossible and require a retained lower limit ≳ 0.005 for superiority. Either state plainly that
+  one truncation ≈ inconclusive (and drop the tolerance language), or pre-declare tighter, defensible
+  bounds before any data. For example, use the range of fresh-audit terminal gains achievable from this start, fixed from
+  development blocks.
+- **N2. G1 rule 1 depends only on the point estimate.** "Always-keep joint or sole best" on 32 noisy roots can miss
+  the case where always-keep is a hair behind −0.5σ. Then the run proceeds to a 600-root support block although the
+  static optimum is plainly at the keep-more boundary. Add: also stop if always-keep is within δ/2 of the best
+  mean, or if the best rule is −0.5σ and always-keep's paired difference from it has an upper limit below δ.
+  Also define the redesign that rule 1 triggers *before* G1 runs, so that a STOP leads somewhere.
+- **N3. Rule 2 wording.** "For this screen only use the observed constant at zero SD" is ambiguous.
+  State it as: if a paired SD is zero, U for that rule is its observed constant difference.
+- **N4. S\* optimism on G3 (disclose).** S\* is chosen on all 80 roots, including the 48 G3 roots on which L−S\*
+  is ranked. S\*'s winner's curse therefore biases dev L−S\* downward, which makes "Stop if ≤0" fire more easily.
+  This is conservative and acceptable, but state it.
+- **N5. Variance convention is still "needs review".** Using the marginal SD for the decision while R1-PAPERC-EQUIV-DESIGN names
+  the OLS intercept estimator is conservative. Resolve it explicitly in the author row or the pre-declaration, not at launch.
+- Cost grew to 2,140 campaigns / 103.9–952.6 GPU-h including development (G3 now 8 arms). Development before the test is
+  ≈ 67 GPU-h typical. This is acceptable only because G1 and the G3 futility gate front-load the stops.
+
+## Does the desk check already suggest futility? Go/no-go for G1
+
+The desk check cannot evaluate rule 2: it has no whole-campaign paths and no SD(Y). It does, however, make
+**rule 1 the most likely G1 outcome**:
+- on the 24 fork pairs the tuned cutoff moves to the boundary (−0.5σ keeps 18/24 vs B 1/24). With always-keep
+  added, S = always-keep in 24/24 leave-one-out refits.
+- choosing the better action in hindsight beats always-keep by only 0.000279 per decision, and the best
+  five-point cutoff by 0.000859.
+- on a03, B and always-keep disagree on 900–1,139 of 1,200 logged states, while S(−0.5σ) and always-keep disagree on only 60–299.
+These are fixed-continuation, single-switch, development proxies. They do not bound a whole campaign.
+Even so, together with the Q2 STOP (fitted rule ≡ always-keep), they point to the same conclusion: the visible lever is willingness to
+keep, not state-dependent lookahead.
+
+**Recommendation: NO-GO for G1 as a Q1 gate now.** Its most probable result is a STOP under rule 1, which
+the existing evidence already anticipates. Both author decisions are still open, and Paper B has priority. If the author wants
+whole-campaign numbers anyway, approve G1 only as an explicitly **descriptive** keep-threshold study:
+always-keep vs B vs grid, with measured SD(Y), pairing, ties and divergence. Its value would be the paper's descriptive
+"keep more ties" finding and the variance input for any redesign. Approve it only after N1–N3 are fixed and the post-STOP
+redesign is named.

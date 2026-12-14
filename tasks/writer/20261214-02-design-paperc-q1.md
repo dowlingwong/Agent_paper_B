@@ -16,3 +16,9 @@ as the central case; report power as power; (4) stronger L eligibility vs a pure
 (8) an outcome→claim table. Write item (1) — primary comparator L vs dev-TUNED S (always-keep in the grid; same contrast for selection and test;
 restore rev 2's matched-level guard) — as the proposed primary, clearly marked "pending author amendment of canon §2", with the current comparator
 as the alternative. Report; no collection.
+
+## 14 Dec ~20:35 — re-review of v1.1 (a3c3dde4): ACCEPT WITH CHANGES; G1 NO-GO as a Q1 gate now (reports/20261214-paperc-q1-design-review.md)
+v1.2 (design text only; no collection): N1 one tolerated missing root can move the mean ~0.005 (>2.5δ) — state that a single loss makes claims
+inconclusive or pre-declare tighter bounds; N2 the always-keep stop must also fire when always-keep is within δ/2 of the best rule, and name the redesign
+in advance; N3 reword the second stop rule; N4 disclose that tuning S* on the selection roots biases L−S* downward; N5 settle the variance convention.
+Add a short "descriptive keep-threshold study" variant of G1 (no Q1 claim) as the only runnable option pending the author.
