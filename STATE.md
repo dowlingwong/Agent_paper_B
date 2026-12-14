@@ -1,4 +1,4 @@
-# State — 14 Dec 2026 · research `main` deafcc64f · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 14 Dec 2026 · research `main` 739534f4d · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -572,6 +572,9 @@ launch-07 prep (no proposer) dispatched. Author to be informed of the stricter f
 
 **21:37 inspection:** monitor-retry matched suite job c: only new id = the M9 race (R1-D3C-M9-RACE-EXCLUSION) → PASS; merged c4a3a538 + R1-D3C-MONITOR-RETRY
 on main; launch-07 prep (which had self-STOPped on that id) resumes with the exclusion coded. Writer verified merged proof text.
+
+**22:07 inspection:** launch-07 prepared (5f9882ce): focused 155/0 skips; matched receipt e27e7893 (job c with the M9 exclusion; job d 0/0 corroborates);
+Gate A rc 0 incl. full 4-arm rehearsal; addendum H draft bb7a4b62 → Gate B sent. No proposer yet.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
