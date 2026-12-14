@@ -391,6 +391,10 @@ Gate A 45/45 PASS (incl. sidecar launcher verify()) → Gate B sent to the D.3c 
 **~00:50:** D.3c Gate B ACCEPT (a371691a) + G-1 text fix applied by coordinator → addendum D 7abcfb20 published (main 87e1037c, R1-D3C-LAUNCH-03)
 → "D.3c launch-03 go" conditional on Gate A re-run on the published bytes.
 
+**01:07 inspection:** D.3c launch-03 STOP after 38 s (Gate A on published bytes PASS; real A5 sidecar loaded and served the fixture; driver cross-check
+found all four fixture digests differ from the focused readiness evidence). 0/8 campaigns; worker lease 25 s. Third pre-campaign STOP → no attempt
+4; proposer released (≈3.3 GPU-h held cumulative); Compute diagnoses offline (fixture identity vs interpreter/tokenizer), then reviewer.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
