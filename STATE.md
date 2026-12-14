@@ -501,6 +501,9 @@ frozen projection accepted, 433 focused passes, 0 new ids.
 Compute-side review 7344d9de ACCEPT WITH MINORS); both matched suites running on TASL-2 → coordinator tier-E of route 1 (harness 51c4a169 + driver
 53a37b47) sent, conditional on the matched suites.
 
+**~14:55:** tier-E route 1 (dd3fe54d): harness 51c4a169 accepted (cond. matched suites); RT-1 launcher HARNESS literal → read from spec; RT-2
+supersession chains (sidecar ac192057 → d62fa66a → new). Dispatched; one combined supersession row after the final delivery.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
