@@ -143,7 +143,7 @@ audits in that unit. Assign no donors, forks, intermediate caps or extra arms.
 | 6 | openml_sonar | 8 | 32 |
 | 7 | tabular_mlp | 8 | 32 |
 
-**Provisional seed allocation.** For this pilot only, the
+**Frozen seed allocation.** For this pilot only, the
 [coordinator's ruling](https://github.com/dowlingwong/Agent_paper_B/blob/daa7dbb68b3cc622983e975148930262bbe25162/tasks/local/20261214-01-pilot-seed-block.md#L15-L26)
 replaces v1.1's instance-seed sampling rule with a fresh reserved block 6901–6956.
 Before shuffling, set `seed = 6901 + 8t + i`,
@@ -152,10 +152,9 @@ where `t` is the task index (0–6) in `d3_analysis.NODES` order above and
 
 The [generator bounds](https://github.com/dowlingwong/Agent_paper_B/blob/a1dc0241a382499c71c863b155ea3075fbaa31dc/docs/r1/reports/budget_pilot_seed_block_20261214/PROPOSAL.md#L14-L26)
 are `[100000000, 200000000)` for audits and `[300000010, 400000801)` for
-verification. The seed allocation remains provisional. Do not register any
-values until Local's exact check and Compute's independent read-only check
-of the frozen map both pass. Register only the exact values. This draft
-reserves nothing.
+verification. These ranges describe the generator, not registry entries.
+Only the exact draws may be registered. Neither the checks below nor this
+draft authorizes registration or launch.
 
 ### How to assign proposer seeds before the freeze
 
@@ -195,11 +194,19 @@ The [independent review](https://github.com/dowlingwong/Agent_paper_B/blob/52f5b
 accepted the assignment for freezing and read-only cross-check only.
 Local froze map SHA-256
 `45f42ce453f314f4996c256f5f0e2f8a3a79e4009ef1e669899cdcf453feafde`.
-Compute -13 must independently check those exact bytes read-only.
-Verify the assignment against its original snapshot separately from the
-launch checks below. Never rebuild it with updated exclusions. After the
-freeze, no further nonce selection, redraw, replacement or reordering is
-allowed.
+
+[Local's exact check](https://github.com/dowlingwong/Agent_paper_B/blob/fb521887e3c446090045b078fcf99b76641a182e/docs/r1/reports/budget_pilot_exact_20261214/ASSIGNMENT.md#L19-L22)
+and [Compute's independent read-only check of the frozen bytes](https://github.com/dowlingwong/Agent_paper_B/blob/62847c2def4f2c969bcb153a5a006cbcf6ca79c4/reports/20261214-13-frozen-map-crosscheck.md)
+both passed. All 45,417 integers, including the master, were distinct.
+None fell in the 83 reserved intervals in the original snapshot. Compute
+also confirmed that each of the 112 start–cap pairs used the first
+eligible stream.
+
+Verify the assignment against its original snapshot. That snapshot did
+not cover all prior D26 streams, later Paper C reservations or pending
+work. Check those separately at launch against this same map. Never
+rebuild it with updated exclusions. After the freeze, no further nonce
+selection, redraw, replacement or reordering is allowed.
 
 - Use the root instance seed for training and splitting throughout ordinary trials.
   Restore the same start before every cell. Pass the actual W at reset and in
