@@ -621,3 +621,92 @@ The checks are real.
 The only tautology is that `verify()` receives `runtime.sidecar_command` as the command. That is harmless, because the driver `Popen`s exactly that list.
 
 Gate A does not cover the proposer-adapter record or the `base_url` and attestation endpoint. The separate dry validation covers the latter, through `_validate_live_proposer`.
+
+---
+
+## Launch-fixture fix for launch-04 (`compute-20261214-10-launch-fixture` @ `8b7ba65f`, driver `101d4bb3…`)
+
+**Verdict: CHANGES REQUIRED.** The option-A change is correct. There are two mandatory items before addendum E:
+- M-1 is a code fix. Without it, launch-04 STOPs every time.
+- M-2 is a recorded re-pin of a signed pin.
+
+### (1) Scope
+
+- **Files.** The diff (`e277cf48..8b7ba65f`, +163/−13) touches only `r1/c3/d3c_smoke.py` and `r1/tests/test_d3c_smoke.py`. Of these, only `d3c_smoke.py` is a pinned file (`d44cb10f` → `101d4bb3`, recomputed).
+- **What the code change does:**
+  - adds `LAUNCH_FIXTURE_*`;
+  - adds two `ADDENDUM_KEYS`;
+  - adds `_validate_launch_fixture_receipt`, which binds `record_sha256` to `runtime.fixture_e1_record_sha256` and `model_digest` to `pins.a5_model`;
+  - adds `_check_launch_fixture`, which checks identity first and then the four digests;
+  - refactors the code into `_fixed_fixture_parts` and an offline builder entry point;
+  - removes the like-for-unlike comparison against `focused_outputs["feature_bytes"]`.
+- **What is unchanged.** Every other gate, and the C5/C7/C8 and harness pins.
+
+**M-2 (coordinator record).** The signed note's §2 table pins `r1/c3/d3c_smoke.py` = `d44cb10f…` and limits the launch-commit delta to "S2 including X1", plus S3, plus qualifying main changes.
+- A new driver hash and a new launch commit change a signed pin. The addendum can fill blank pins, but not change one.
+- Record a supersession, under R1-COORDINATOR-EXPERIMENT-AUTHORITY or by the author, naming:
+  - `d44cb10f` → `101d4bb3`;
+  - the new launch commit, which is `e277cf48` plus this fix (plus M-1);
+  - the reason: launch-03 STOPped on a like-for-unlike digest comparison.
+- Do this before addendum E. Addendum E alone is not enough.
+
+### (2) Receipt content
+
+The builder and the live path share `_fixed_fixture_parts`, which uses the same E1 record, A2 sigma, A5 digest and tokenizers. On the host, the receipt (`b5e55cae…`) reproduces the sealed launch-03 `real_sidecar_fixture` digests `57417df4`, `029f4bac`, `c59ee40a` and `e5839b7b`. I could not rerun this: the tokenizers are not on the desk. It is expected by construction.
+
+The identity fields are the right ones:
+- `call_index` = `record["step"]` = 21;
+- `record_sha256` is the bytes the runtime pins;
+- `sigma_node` comes from the pinned constants;
+- `model_digest` = `a5_model`.
+
+Together these are the inputs that decide which fixture is built. The tokenizer and transformers versions are not identity fields, but drift in them shows up as a digest mismatch.
+
+### (3) Tests
+
+- **New tests.**
+  - `call20` against `call21` STOPs at `call_index`.
+  - Matching identity passes, and a changed digest STOPs.
+  - The receipt is refused when it binds a different record or a different A5 digest.
+  - All three call the real functions; there are no mocks.
+- **My desk run (harness `100dd560`):** focused lane **68 passed, 1 skipped** (Linux-only test).
+- **Compute's host results:** focused lanes passed with 0 skipped. The matched suite, base `8d7b1a3e` against tip `8b7ba65f`, had 0 new FAILED/ERROR IDs on the `-b` run of record. The `-a` run's two new IDs were explained by the environment: a `/proc` race and a missing ref.
+- I accept the reviewer's minors 1–5. For minor 2, a stronger test would change a digest as well, so that the identity-first order is actually exercised.
+
+### (4) What the check catches and what it misses
+
+**It catches:**
+- a wrong fixture, record, sigma or A5 digest, through identity;
+- drift in the code, tokenizer or transformers version between building the receipt and launching;
+- a different HF cache;
+- a change in `d3c_features` behaviour.
+
+**It misses:**
+- a feature-construction bug present on both sides. The C4 offline/online byte-equivalence tests guard against this (calls 20, 21, 79, 80), and they stay in the focused lanes.
+- proof that the sidecar consumed those exact bytes. It returns only digest and version. `forecast_online` checks the bytes in the same process.
+
+So it is a reproducibility and version-skew check plus a binding check, which is what option A asked for.
+
+**Condition:** build the receipt at the launch commit with the driver's interpreter (`trackp-gpu`), on the launch host.
+
+### (5) Re-pin consequences and M-1
+
+**M-1, mandatory code fix (Compute or Local), a launch blocker.** `_validate_prior_attempts` requires every prior STOP's `paper_commit == spec.paper_commit` (`d3c_smoke.py:723`; also `:746` and `:792`).
+- launch-01, launch-02 and launch-03 recorded `e277cf48`, while launch-04 must run at the new commit, so the driver will STOP at prior-attempt validation before it creates the root.
+- **Fix:**
+  - let a prior-attempts row carry an explicit `paper_commit`, which must equal the terminal record and be an ancestor of `spec.paper_commit`;
+  - keep `harness_commit`, `pins`, `launch_id` and the hardware fields equal;
+  - add a regression test with a cross-commit prior STOP.
+- Starting a new `launch_id` with no prior attempts would get round the check, but it would drop the note's machine-checked retry history. Do not do that.
+
+**Rebinding for addendum E (launch-04, attempt 4):**
+- `driver_sha256` = the final hash after M-1.
+- `paper_file_pins_sha256` recomputed. The figure `f98967b8…` is for `101d4bb3` only.
+- Two new keys: `launch_fixture_receipt_path` and `launch_fixture_receipt_sha256`.
+- `launch_spec_sha256` with `paper_commit` = the new launch commit.
+- The final-fixture receipt regenerated at the new commit and tree.
+- The matched-suite receipt: base `8d7b1a3e`, tip = the final launch commit; rerun after M-1, together with the five focused evidence files and their fixture-lane logs.
+- `prior-attempts-v4`: rows 1–3, with `paper_commit`.
+- `independent_review_commit` = the review that accepts the final commit, replacing `fe1af60f`. That review accepted `d44cb10f`.
+
+**Unchanged:** the signed note `519ff57e`, harness `100dd560`, the `sidecar`, `a5_model` and the other `spec.pins`, and the A5 launcher `ac192057`. The runtime changes only where it names the new checkout and launch files.
