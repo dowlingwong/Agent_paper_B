@@ -76,6 +76,7 @@ class Monitor:
         expected_pins: dict | None = None,
         local_manifest: Any = None,
         local_validator: Callable[[Any, Any, Any], Any] | None = None,
+        pilot_replay: Any = None,
         clock: Callable[[], Any] = utcnow,
     ) -> None:
         self.manifest = manifest
@@ -91,6 +92,7 @@ class Monitor:
         self.expected_pins = expected_pins
         self.local_manifest = local_manifest
         self.local_validator = local_validator
+        self.pilot_replay = pilot_replay
         self.clock = clock
         self.run_root = Path(manifest.host["run_root"])
         self._last_tick_utc = 0.0
@@ -104,6 +106,24 @@ class Monitor:
 
     def run_dir(self, name: str) -> Path:
         return self.run_root / name
+
+    def _pilot(self) -> bool:
+        scope = self.local_manifest.data["scope"] if self.local_manifest is not None else {}
+        return (scope.get("stage_type") == "paper_b_t0_budget_pilot"
+                or self.manifest.authorization.get("authorization_row") == "R1-B-BUDGET-PILOT-P")
+
+    def _pilot_check(self, **kwargs):
+        self.ledger.assert_writer()
+        try:
+            result = self.pilot_replay.verify(self, **kwargs)
+        except Fenced:
+            raise
+        except Exception as exc:
+            # Never include private checker inputs or traces in a ledger error.
+            self.ledger.freeze(f"pilot {next(iter(kwargs))} refused ({type(exc).__name__})", by="monitor")
+            return False, None
+        self.ledger.assert_writer()
+        return True, result
 
     def _local_binding_problem(self) -> str | None:
         carried = [root for root in self.manifest.roots if root.local is not None]
@@ -148,6 +168,17 @@ class Monitor:
         self.ledger.acquire(self.owner, self.host)
         result = TickResult()
         try:
+            if self._pilot():
+                from r1.c3.budget_pilot_replay import SyntheticReplay
+                from .policy import validate_receipt
+                if (type(self.adapter) is not adapters.SyntheticAdapter
+                        or self.manifest.host["kind"] != "synthetic"
+                        or type(self.pilot_replay) is not SyntheticReplay
+                        or self.local_validator is not validate_receipt
+                        or self.charge_probe is None):
+                    result.frozen = "pilot dispatch disabled outside checked synthetic replay"
+                    self.ledger.freeze(result.frozen, by="monitor")
+                    return result
             override = os.environ.get("BATCH_GPU_HOURS")
             if override not in (None, "") and any(root.gpu_uuid for root in self.manifest.roots):
                 # C4: BATCH_GPU_HOURS replaces the wrapper's measured device
@@ -260,7 +291,7 @@ class Monitor:
 
     def _collect_terminal(self, key: str, unit: dict) -> None:
         attempt = int(unit.get("attempt", 1))
-        name = unit.get("remote_name") or self.remote_name(key, attempt)
+        name = self.remote_name(key, attempt) if self._pilot() else (unit.get("remote_name") or self.remote_name(key, attempt))
         status = self.adapter.status(name, self.run_dir(name))
         if status.state in ("done", "failed"):
             self._collect(key, unit, status, name)
@@ -296,9 +327,16 @@ class Monitor:
                     by="monitor",
                 )
                 return
-        name = unit.get("remote_name") or self.remote_name(key, attempt)
+        name = self.remote_name(key, attempt) if self._pilot() else (unit.get("remote_name") or self.remote_name(key, attempt))
         run_dir = self.run_dir(name)
         status = self.adapter.status(name, run_dir)
+        if self._pilot() and unit["state"] in ("unknown", "reserved"):
+            if status.state not in ("pending", "running", "done", "failed") or not status.job_id or (
+                    status.unit_key != key or status.token != self._token_for(key, attempt)
+                    or status.remote_name != name):
+                self.ledger.freeze("pilot ambiguous job identity", unit=key, by="monitor")
+                return
+            self.ledger.record_submitted(key, name, status.job_id)
         if status.state in ("pending", "running"):
             # B4: the host counter must be sampled while the child is alive.
             # The terminal collect can then use the last live sample even
@@ -504,6 +542,9 @@ class Monitor:
         max_age = (self.manifest.accounting or {}).get("max_charge_age_seconds")
         tolerance = float((self.manifest.accounting or {}).get("charge_tolerance", 1e-6))
         independent = False
+        if self._pilot() and (reported is None or status.charge is None or lower_bound is not None):
+            self.ledger.freeze("pilot requires independent terminal billing", unit=key, by="monitor")
+            return
         if lower_bound is not None:
             independent = True
             observed = lower_bound.get("observed_utc")
@@ -567,7 +608,17 @@ class Monitor:
                 reported,
                 tolerance=tolerance,
             )
-            self.ledger.record_charge(key, reported, verdict.ok, "; ".join(verdict.problems) or None)
+            if self._pilot():
+                if not verdict.ok:
+                    self.ledger.freeze("pilot billing mismatch", unit=key, by="monitor")
+                    return
+                ok, seal = self._pilot_check(terminal=(key, unit["attempt"]), observed=status)
+                if not ok:
+                    return
+                self.ledger.append("charge", unit=key, charge=reported, ok=True,
+                                   attempt=unit["attempt"], pilot_seal=seal)
+            else:
+                self.ledger.record_charge(key, reported, verdict.ok, "; ".join(verdict.problems) or None)
             if not verdict.ok:
                 self.ledger.freeze(f"charge mismatch on {name}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
                 return
@@ -863,6 +914,8 @@ class Monitor:
             ):
                 return
             try:
+                if self._pilot() and not self._pilot_check(closing=number)[0]:
+                    return
                 interop.close_batch(
                     self.manifest,
                     self.ledger,
@@ -974,6 +1027,13 @@ class Monitor:
                 return
             attempt = int(unit.get("attempt", 0)) + 1 if unit else 1
             name = self.remote_name(key, attempt)
+            fields = {}
+            if self._pilot():
+                ok, binding = self._pilot_check(candidate=root)
+                if not ok:
+                    result.frozen = self.ledger.frozen()["reason"]
+                    return
+                fields["pilot_assignment"], fields["pilot_ms"] = binding
             self.ledger.begin_attempt(
                 key,
                 root.root_id,
@@ -985,6 +1045,7 @@ class Monitor:
                 reserved_bytes=root.reserved_bytes,
                 peak_bytes=root.peak_bytes,
                 gpu_uuid=root.gpu_uuid,
+                **fields,
             )
             token = self._token_for(key, attempt)
             run_dir = self.run_dir(name)
@@ -1021,6 +1082,8 @@ class Monitor:
                 self.ledger.record_unknown(key, f"submit acknowledgement lost for {name}")
                 result.submitted += 1
                 free -= 1
+                if self._pilot():
+                    return
                 continue
             except Exception as exc:  # noqa: BLE001
                 # The adapter may have created the job before raising.  A
@@ -1029,6 +1092,8 @@ class Monitor:
                 self.ledger.record_unknown(key, f"submit raised after launch may have happened: {exc!r}")
                 result.submitted += 1
                 free -= 1
+                if self._pilot():
+                    return
                 continue
             self.ledger.record_submitted(key, submission.remote_name, submission.job_id)
             # B6: take one host sample immediately after submit as well.  A
@@ -1329,6 +1394,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.status:
         print(json.dumps(_status_dump(ledger), indent=2, sort_keys=True))
         return 0
+    if manifest.authorization.get("authorization_row") == "R1-B-BUDGET-PILOT-P":
+        parser.error("pilot CLI disabled pending reviewed launch bindings")
     if args.clear_freeze:
         by, _, reason = args.clear_freeze.partition(":")
         if not by or not reason:

@@ -1,0 +1,50 @@
+~~~text
+approved: false
+signed_by: coordinator (R1-COORDINATOR-EXPERIMENT-AUTHORITY)
+signed_utc: null
+phase: paper_b_t0_budget_pilot
+purpose: external_development_sizing_only
+run_id: <pin>
+planning_base: e2dc93b4557dfd7091fa43ca967e8bf265786214
+design_commit: 24dea8d209cf81d662d3fdaac9dc77304d8d93f6
+design_sha256: 9fa61d84e1c976c38e37336c1b8cba644e5cfc4397424bb747c70a5b5b9381d5
+batch_protocol_sha256: 220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593
+rev7_sha256: 259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af
+d3b_reference_sha256: 3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4
+arms_frozen_record_sha256: 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
+constants_file_sha256: 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93
+a5_adapter_head_calibration_sha256s: 6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8 df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f 51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551
+proposer_gguf_sha256: 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75
+d3a_sizing_anchor_sha256: e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3
+paper_commit: <pin>
+harness_commit: <pin>
+runner_and_command_manifest_sha256: <pin>
+audit_code_and_environment_sha256: <pin>
+paper_b_seed_registry_sha256: <pin>
+paper_c_registry_snapshot_sha256: <pin>
+roster_order_seed_map_sha256: <pin>
+namespace_and_replay_receipt_sha256: <pin>
+stage_manifest_sha256: <pin>
+validator_and_tests_sha256: <pin>
+ledger_adapter_monitor_checker_sha256: <pin>
+batch_scheduler_commit: f30321feb6ffbac051fcbcdb283ca7e5999dd533
+scheduler_tier_e_delta_acceptance_sha256: f421e9df0d5b58e3f0f9d9566ed8efad987318354ad52f56061a7b545b3d71af
+deployment_and_service_manifest_sha256: <pin>
+isolation_and_charge_receipts_sha256: <pin>
+capacity_limits_and_reservation_model_sha256: <pin>
+signed_launch_checks_sha256: <pin>
+tier_e_review_path: <pin>
+tier_e_review_sha256: <pin>
+roots: 56
+campaigns: 224
+roots_per_batch: 8
+max_concurrent_roots: 2
+cleared_lanes: <pin>
+max_total_gpu_hours: 65
+max_expected_gpu_hours: 32
+max_infrastructure_retries_per_root: 1
+max_infrastructure_retries_per_stage: 4
+analysis: false
+release: false
+next_stage: false
+~~~

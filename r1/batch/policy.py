@@ -1356,3 +1356,27 @@ def validate_batch_close(manifest: BatchManifest, snapshot: Mapping[str, Any], c
     if _canonical(dict(close)) != _canonical(expected):
         raise BatchConflict("batch close differs from Local's validated hash-linked payload")
     return dict(close)
+
+
+def pilot_projection_digest(document: Mapping[str, Any]) -> str:
+    """Pre-signature pilot commitment. The final stage digest stays unchanged."""
+    scope = document["scope"]
+    if scope["paper"] != "B" or scope["stage_type"] != "paper_b_t0_budget_pilot":
+        raise BatchStop("wrong pilot scope")
+    _hex(scope["approved_note_sha256"], "approved_note_sha256")
+    projected = dict(document, scope=dict(scope, approved_note_sha256="0" * 64))
+    projected["stage_digest"] = manifest_digest(projected)
+    return parse_manifest(projected).stage_digest
+
+
+def verify_pilot_bytes(raw: bytes, *, projection: str, signed_note: bytes,
+                       note_sha256: str, stage_digest: str, file_sha256: str) -> BatchManifest:
+    """Compare exact bytes to independent published pins. Does not grant authority."""
+    if _sha(raw) != file_sha256 or not signed_note or _sha(signed_note) != note_sha256:
+        raise BatchStop("pilot file or note hash mismatch")
+    local = parse_manifest(json.loads(raw))
+    if (raw != _canonical(local.data) or local.stage_digest != stage_digest
+            or local.data["scope"]["approved_note_sha256"] != note_sha256
+            or pilot_projection_digest(local.data) != projection):
+        raise BatchStop("pilot projection or final manifest mismatch")
+    return local
