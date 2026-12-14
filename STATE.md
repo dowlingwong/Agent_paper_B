@@ -491,6 +491,10 @@ Materializing rejected (test split copied into outputs; ~60–70 GB). Full 4-arm
 Writer marks the allocation frozen (ec1d2d0b, diff PASS). Declaration still has 19 <pin> bindings (Compute -13 Ada half + Local -18 scheduler own most).
 Local mid-round running the pilot matched suite (44 min, long run, not a stall). Compute on D.3c route 1.
 
+**13:37 inspection:** D.3c route 1: harness 51c4a169 (data-link pin; B-1 closed), driver 6cfa88bf; review CHANGES REQUIRED B-2 (harness 100dd560
+hard-coded in validate_bindings, matched-suite receipt, final-fixture tool, tests) → one effective-harness resolver + literal sweep. Local -18:
+frozen projection accepted, 433 focused passes, 0 new ids.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
