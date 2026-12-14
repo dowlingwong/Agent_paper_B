@@ -11,3 +11,16 @@ intervals). Ruling:
    collision checks on the full 56-root map (synthetic sentinel, no real roster launch).
 4. Scheduler admission and manifest serialization: Local proposes the default it recommends (one paragraph each, with the code location), and
    I settle them in the same reply. No reservation is written to a registry until I accept the table; no pilot, lease or launch.
+
+## 14 Dec ~05:45 — coordinator ACCEPTS the table and both defaults (subject to Compute's independent recheck)
+Proposal local-20261214-01-seed-block @ a1dc0241 (PROPOSAL.md fbce5f74; review 07fa0268 ACCEPT, synthetic only):
+- Instance [6901, 6957): seed = 6901 + 8t + i (t = task index in d3_analysis.NODES order per 24dea8d2, i = start), randomized execution order kept.
+- Audit generator bounds [100000000, 200000000); verification [300000010, 400000801). Only exact draws are registered; never redraw on collision.
+- Admission: as proposed — reviewed scheduler revision at r1/batch/monitor.py run_once/main; under the sole writer lock reconcile usage/classifications
+  before releasing charges; replay budget_pilot_policy.admit before every intent (incl. retry) and check_close before closure; worst-case reservations,
+  per-arm limits, shared GPU-h ceiling, ≤ 1 whole-root infra retry per root and ≤ 4 across the pilot (incl. pending); freeze on missing information;
+  dispatch disabled until reviewed, re-pinned, tested and authorized.
+- Serialization: separate pre-signature projection at r1/batch/policy.py manifest_digest for stage_manifest_sha256 as proposed.
+Next: Compute -13 independently rechecks the three bounds vs 10cd3108 + updates and supplies reviewed prior D26 draws, later Paper C and pending
+coverage. Then Local checks exact draws privately and Compute cross-checks; Writer revises the declaration wording ("a fresh reserved block 6901–6956").
+Nothing is reserved in a registry until both checks PASS; no pilot, lease or launch.
