@@ -1,0 +1,155 @@
+{
+ "attribution": {
+  "call_index": "call 20 vs call 21 alone changes all four digests: test_ledger_step20_runtime_params differs from record_runtime_params in all four fields.",
+  "interpreter_tokenizer": "ruled out: every variant is byte-identical under trackp-gpu (transformers 5.19.0) and torch312-np244 (transformers 4.49.0), including with the six host pool tokenizers; the whitespace-tokenizer path and the pool-tokenizer path have identical feature/prompt/model-input bytes.",
+  "model_digest": "the test model_digest aaaa... vs A5 a27ed3f1... changes cache_key only, not the other three digests.",
+  "primary": "different fixture: the focused feature_bytes top-level digests are the synthetic online/offline identity case at call 20 with the test module constants (sigma 0.05, model_digest=aaaa...); the launch real fixture is the fixed E1 record at call 21 with the runtime constants (sigma 0.004376...) and the A5 model digest. The record-built fixture equals the same test ledger path at call 21 with runtime sigma; the only difference in cache_key is the A5 model digest.",
+  "sigma": "the test sigma 0.05 vs runtime sigma 0.004375999475774913 changes features/prompt/model-input bytes (and therefore cache_key)."
+ },
+ "checks": {
+  "focused_step20_differs_from_real": true,
+  "focused_top_level_equals_diag_step20": true,
+  "interpreters_identical_all_variants": true,
+  "model_digest_changes_only_cache_key": true,
+  "real_stop_equals_diag_record_runtime": true,
+  "record_equals_test_ledger_step21_runtime": true,
+  "test_step20_runtime_differs_from_real": true,
+  "tokenizer_path_does_not_change_digests": true
+ },
+ "diagnostic": {
+  "focused_T_step20": {
+   "cache_key": "3c0a15614eb431272a9f6ff063ad1c996900fe008d07f8b9d61a591ec69ed3b5",
+   "features_bytes_sha256": "c8b894bcc6d1bf7d1a31289e611078a15387db6cee48c3b20bd2bb93a197cafb",
+   "model_input_bytes_sha256": "691b4e200a92938cf77b646cf2f64c8e5537ca570677fb7e066f6cc2787b01f0",
+   "prompt_bytes_sha256": "b35a57b946d9447b5c2b47e13e04dd5a2aafe701bdeca183a70588796f53c6fe"
+  },
+  "focused_T_step21": {
+   "cache_key": "677ffd7323d1ca9612be0894ea1e8161212683fff547fd914f38b7df62ae8f45",
+   "features_bytes_sha256": "593443e3d4275805bac56cc3ede4c0bb1253eced3ce27979e68fdef8b4236018",
+   "model_input_bytes_sha256": "55a3abbcc1ca5e1de93236ee0853bb094d475daee19c74cb3d4a86611e20de80",
+   "prompt_bytes_sha256": "6531ea869f46e9ef1cbdaceba02cc27f97bef64acbac48ef4feec4f2afbc376a"
+  },
+  "focused_T_step79": {
+   "cache_key": "7531ed3e31e8fe7471443f027ebca5097e68ca80bc30d6948e5d006f700528c7",
+   "features_bytes_sha256": "7d7f59535f71c26b11792661e2d483d16918847056806feae093a6a3a1752b70",
+   "model_input_bytes_sha256": "26dbed9cca37db08565061466743c87580d846ef39146919bd721388ad55b1cc",
+   "prompt_bytes_sha256": "fc161c68d829edb4f86ae11be49b7963b7117d7a1e38efc4d5559d1b36d021b5"
+  },
+  "focused_T_step80": {
+   "cache_key": "c432dc0ea1cd2653a9c12a2fff2a426fcf9889fd93a17dd5fc323371d9df62f0",
+   "features_bytes_sha256": "204d925496ce8a9277b899b3c93b225995c3f6e203086e6cc07e368ed90f2ecb",
+   "model_input_bytes_sha256": "467c9c26542115e842b9fe1e5a6d4fcd5f55d9c2d98f054590811512bcde12df",
+   "prompt_bytes_sha256": "c9001b88f412ba8a82455bcc6481533b2edd0b53da3bd663d60f4447d444247e"
+  },
+  "record_runtime_params": {
+   "cache_key": "e5839b7b17b0a38693d26b6dadae99b6e26cc632762a562a266f1b6e4aa2bd4a",
+   "features_bytes_sha256": "57417df447ee37bee43a0fd7105aad6032e2aad49fc3e432d8ff6e40f3d7d2ac",
+   "model_input_bytes_sha256": "c59ee40a3e16484db3619dc0ad58b2e462abd8762f0c4832f2daba8299ad20bc",
+   "prompt_bytes_sha256": "029f4bac1dda8f2bc5176559be016c4edb4b7568709c9051a3b72270b58e971d"
+  },
+  "record_runtime_sigma_TOKS_model": {
+   "cache_key": "e5839b7b17b0a38693d26b6dadae99b6e26cc632762a562a266f1b6e4aa2bd4a",
+   "features_bytes_sha256": "57417df447ee37bee43a0fd7105aad6032e2aad49fc3e432d8ff6e40f3d7d2ac",
+   "model_input_bytes_sha256": "c59ee40a3e16484db3619dc0ad58b2e462abd8762f0c4832f2daba8299ad20bc",
+   "prompt_bytes_sha256": "029f4bac1dda8f2bc5176559be016c4edb4b7568709c9051a3b72270b58e971d"
+  },
+  "record_runtime_sigma_pool_testmodel": {
+   "cache_key": "9dd9eabd926a32043cfac4038110d9dac1b6823c9b1d1fcda298fefee340ae39",
+   "features_bytes_sha256": "57417df447ee37bee43a0fd7105aad6032e2aad49fc3e432d8ff6e40f3d7d2ac",
+   "model_input_bytes_sha256": "c59ee40a3e16484db3619dc0ad58b2e462abd8762f0c4832f2daba8299ad20bc",
+   "prompt_bytes_sha256": "029f4bac1dda8f2bc5176559be016c4edb4b7568709c9051a3b72270b58e971d"
+  },
+  "record_test_all": {
+   "cache_key": "677ffd7323d1ca9612be0894ea1e8161212683fff547fd914f38b7df62ae8f45",
+   "features_bytes_sha256": "593443e3d4275805bac56cc3ede4c0bb1253eced3ce27979e68fdef8b4236018",
+   "model_input_bytes_sha256": "55a3abbcc1ca5e1de93236ee0853bb094d475daee19c74cb3d4a86611e20de80",
+   "prompt_bytes_sha256": "6531ea869f46e9ef1cbdaceba02cc27f97bef64acbac48ef4feec4f2afbc376a"
+  },
+  "record_test_sigma_pool_model": {
+   "cache_key": "b15f5a6706c7fe2b0686e3e69ad2a56ffd9ace9c29a470c221dd0b7f6b38eb3a",
+   "features_bytes_sha256": "593443e3d4275805bac56cc3ede4c0bb1253eced3ce27979e68fdef8b4236018",
+   "model_input_bytes_sha256": "55a3abbcc1ca5e1de93236ee0853bb094d475daee19c74cb3d4a86611e20de80",
+   "prompt_bytes_sha256": "6531ea869f46e9ef1cbdaceba02cc27f97bef64acbac48ef4feec4f2afbc376a"
+  },
+  "test_ledger_step20_runtime_params": {
+   "cache_key": "f0df626306cc9d706ec2e070b9ff63e9db054dc33b75a3a217533ad6f47b96a2",
+   "features_bytes_sha256": "38a04e35a1139380624fabdcd126f94d54df77e8de22b32a42e8fe8092db778a",
+   "model_input_bytes_sha256": "a9206e97608fa0231f914742daa13913fb468069511414cdcb872bc9a9f394ac",
+   "prompt_bytes_sha256": "7326c9d287bee25e9dded9cbbc857fb33d527ef0be6fe18e7d7f2e4c5d4a6337"
+  },
+  "test_ledger_step21_runtime_params": {
+   "cache_key": "e5839b7b17b0a38693d26b6dadae99b6e26cc632762a562a266f1b6e4aa2bd4a",
+   "features_bytes_sha256": "57417df447ee37bee43a0fd7105aad6032e2aad49fc3e432d8ff6e40f3d7d2ac",
+   "model_input_bytes_sha256": "c59ee40a3e16484db3619dc0ad58b2e462abd8762f0c4832f2daba8299ad20bc",
+   "prompt_bytes_sha256": "029f4bac1dda8f2bc5176559be016c4edb4b7568709c9051a3b72270b58e971d"
+  }
+ },
+ "focused_evidence": {
+  "cache_key": "3c0a15614eb431272a9f6ff063ad1c996900fe008d07f8b9d61a591ec69ed3b5",
+  "features_bytes_sha256": "c8b894bcc6d1bf7d1a31289e611078a15387db6cee48c3b20bd2bb93a197cafb",
+  "model_input_bytes_sha256": "691b4e200a92938cf77b646cf2f64c8e5537ca570677fb7e066f6cc2787b01f0",
+  "prompt_bytes_sha256": "b35a57b946d9447b5c2b47e13e04dd5a2aafe701bdeca183a70588796f53c6fe"
+ },
+ "generated_utc": "2026-12-14T00:45:00Z",
+ "hashes": {
+  "STOP.json": "6c86e2f795b7606bf856f25e941ad9c94fc888d47ff532e54fdc5e54cfd941e5",
+  "diag-torch312.json": "e3ce281f4ce87d6473a6fe935e65843c4900e1ba8470719d3aba1f9018ec02a7",
+  "diag-trackp.json": "b1e4b1aa57afde327ad5f42cacc34dcca605f954eb754736d16eebe2bd7d3867",
+  "diag_d3c_fixture_identity.py": "a67c8652669dd31a2894ff503944a433f5e576e06d781e62cea4bf0b8099aab2",
+  "e1_record.json": "f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a",
+  "focused-feature_bytes.json": "78da29505a63b6c90e117eefe620e846ea1519db7324d674af4a1cbaa525493c",
+  "journal-reconciliation.json": "0a7e4e1f733ea933a9cf38bb7947aa4d6ccbeeed3123f7dad71dea6b9c1e8c72",
+  "launch-03.json": "815c073400928d5573506ab3d9fdcf9c61f085cc9c9110aa67ef457ec6ae0afd",
+  "matched-suite.json": "17a885080f8a1904e6166930cf69af78172ecaf519b9240a58d3a8e386b1374f",
+  "proposer-release.json": "9edf36727bcf62248c17e3bf993318907f9617b3f1544c327df36160f4a5d991",
+  "runtime-03.json": "9b02cf104fe5a507033f16db4214322d7b7a1eabaddb7011b4cf0a399524113b"
+ },
+ "hosts": {
+  "diagnosis": "TASL-2",
+  "proposer_release": "TASL-7"
+ },
+ "inputs": {
+  "a5_model_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "campaign_id": "g5.history:mlgym_fmnist__s79001",
+  "fixture_record_budget": {
+   "llm_call_cap": 80,
+   "proposal_calls_used": 21,
+   "proposal_cap": 80
+  },
+  "fixture_record_equals_test_ledger_prefix": true,
+  "fixture_record_step": 21,
+  "focused_test_sigma_node": 0.05,
+  "paper_commit": "e277cf48dbfa0ea811329f457e19ee3ff13c19b7",
+  "runtime_sigma_node": 0.004375999475774913
+ },
+ "interpreters": {
+  "torch312-np244": {
+   "numpy": "2.4.4",
+   "path": "/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python",
+   "python": "3.12.16",
+   "transformers": "4.49.0"
+  },
+  "trackp-gpu": {
+   "numpy": "2.4.4",
+   "path": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+   "python": "3.12.16",
+   "transformers": "5.19.0"
+  }
+ },
+ "not_done": [
+  "no lease",
+  "no GPU allocation",
+  "no model load",
+  "no campaign",
+  "no protected-partition read",
+  "no file edited or receipt regenerated"
+ ],
+ "real_sidecar_fixture": {
+  "cache_key": "e5839b7b17b0a38693d26b6dadae99b6e26cc632762a562a266f1b6e4aa2bd4a",
+  "features_bytes_sha256": "57417df447ee37bee43a0fd7105aad6032e2aad49fc3e432d8ff6e40f3d7d2ac",
+  "model_input_bytes_sha256": "c59ee40a3e16484db3619dc0ad58b2e462abd8762f0c4832f2daba8299ad20bc",
+  "prompt_bytes_sha256": "029f4bac1dda8f2bc5176559be016c4edb4b7568709c9051a3b72270b58e971d"
+ },
+ "schema": "d3c_launch03_fixture_identity_diagnosis/v1",
+ "task": "compute/20261213-10"
+}

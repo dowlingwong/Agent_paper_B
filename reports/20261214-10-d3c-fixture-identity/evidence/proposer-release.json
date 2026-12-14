@@ -1,0 +1,25 @@
+{
+ "adapter_pid": 3323580,
+ "attestation_sha256": "5a8f40a372fd0e981f2b8abdb93db5d38352c9558e3096c88e0a13fda068d0c4",
+ "ended_utc": "2026-12-14T00:38:53Z",
+ "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1",
+ "held_gpu_hours": 3.9025,
+ "held_seconds": 14049.0,
+ "host": "TASL-7",
+ "lease_path": "/home/dowling/r1_locks/gpu0.lock",
+ "model_file_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "note": "Coordinator disposition 14 Dec ~01:15 step 1: release proposer; later attempt re-attests a fresh server.",
+ "release_checks": {
+  "flock_after": "flock -n acquired (free)",
+  "fuser_after": "no process on gpu0.lock",
+  "nvidia_smi_after": "48 MiB used, no compute apps",
+  "ps_after": "pids 3323523/3323580 absent",
+  "tmux_after": "no tmux server remains"
+ },
+ "remote_name": "d3c-proposer-attest-20261213b",
+ "schema": "d3c_proposer_release/v1",
+ "server_pid": 3323523,
+ "started_utc": "2026-12-13T20:44:44Z",
+ "stop": "SIGTERM to adapter and llama-server; process group exited",
+ "task": "compute/20261213-10"
+}
