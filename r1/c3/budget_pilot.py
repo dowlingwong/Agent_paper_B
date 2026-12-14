@@ -99,7 +99,10 @@ def _generator(master, *key):
 def _exclusions(registry, expected_sha256):
     """External inventory includes all prior D26 draws and reservations. Never infer completeness."""
     require(digest(registry) == expected_sha256, "registry pin mismatch")
-    require(set(registry) == {"paper_c", "paper_b", "prior_d26", "pending", "complete"}
+    require(type(registry) is dict and
+            set(registry) == {"paper_c", "paper_b", "prior_d26", "pending", "complete"}
+            and type(registry["paper_c"]) is dict
+            and all(type(registry[k]) is list for k in ("paper_b", "prior_d26", "pending"))
             and registry["complete"] is True and registry["prior_d26"] and registry["paper_b"],
             "incomplete registry")
     blocked = set(map(seed, registry["prior_d26"]))
@@ -108,8 +111,10 @@ def _exclusions(registry, expected_sha256):
     ranges = [(6201, 6219), (6301, 6303), (6311, 6320), (6321, 6330),
               (6501, 6881), (20010, 20802)]
     ranges.extend((a, b + 1) for a, b in filter(None, d3_analysis.RESERVED_SEED_NAMESPACES.values()))
-    for lo, hi in registry["paper_b"] + registry["pending"]:
-        require(seed(lo) < hi and type(hi) is int and hi <= 2**32, "bad half-open range")
+    for interval in registry["paper_b"] + registry["pending"]:
+        require(type(interval) is list and len(interval) == 2, "bad half-open range")
+        lo, hi = interval
+        require(type(hi) is int and seed(lo) < hi <= 2**32, "bad half-open range")
         ranges.append((lo, hi))
     require(set(registry["paper_c"]) == set(REGISTRIES), "missing Paper C registry")
     for filename in REGISTRIES:
@@ -180,8 +185,60 @@ def build_manifest(starts, master, registry, registry_sha256):
 
 
 def validate_manifest(manifest, pin, starts, master, registry, registry_sha256):
-    require(digest(manifest) == pin == digest(build_manifest(starts, master, registry, registry_sha256)),
+    """Pre-freeze replay only. Never search for nonces against a new inventory."""
+    require(digest(manifest) == pin and manifest.get("registry_sha256") == registry_sha256,
+            "pilot manifest or snapshot mismatch")
+    require(pin == digest(build_manifest(starts, master, registry, registry_sha256)),
             "pilot manifest or replay mismatch")
+
+
+def check_frozen_exclusions(raw, accepted_pin, current, current_pin):
+    """Check new exclusions without assigning anything. Return the checked private copy.
+
+    accepted_pin must come from independent acceptance of the exact canonical
+    assignment against its original snapshot, not from the incoming bytes.
+    current is the separately pinned complete exclusion inventory (not our
+    own allocation). Neither pin nor completeness is authenticated here.
+    """
+    require(type(raw) is bytes and hashlib.sha256(raw).hexdigest() == accepted_pin,
+            "frozen bytes mismatch")
+    try:
+        manifest = json.loads(raw)
+        require(digest(manifest) == accepted_pin and manifest["schema"] == SCHEMA
+                and valid_hash(manifest["registry_sha256"]), "invalid frozen assignment")
+        blocked, ranges = _exclusions(current, current_pin)
+        values = [seed(manifest["master"])]
+        batches = manifest["batches"]
+        require(len(batches) == len(TASKS), "missing frozen task")
+        for task, group in zip(TASKS, batches):
+            require(len(group) == 8, "missing frozen root")
+            for root in group:
+                require(root["start"]["node"] == task and len(root["audits"]) == 10
+                        and set(root["caps"]) == {"5", "40"}, "invalid frozen root")
+                values.append(seed(root["start"]["instance"]))
+                values.extend(map(seed, root["audits"]))
+                # Verify the streams actually used by the current harness, not
+                # just a disjoint table. Never try another stream on mismatch.
+                for cell in search_cells(root):
+                    if cell.arm != "A5":  # S shares the same cap stream.
+                        continue
+                    cap = root["caps"][str(cell.W)]
+                    require(len(cap["pairs"]) == len(cap["manager"]) == CALLS,
+                            "missing frozen calls")
+                    for j, (pair, draws) in enumerate(zip(cap["pairs"], cap["manager"]), 1):
+                        require(pair == list(cell.verify_seeds(j)) and draws == [
+                            manager_seed(cell.stream, j, 0, rev) for rev in range(3)
+                        ], "frozen stream drift")
+                        values.extend(map(seed, pair))
+                        values.extend(map(seed, draws))
+    except PilotStop:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError, OSError):
+        raise PilotStop("invalid frozen assignment or exclusion inventory") from None
+    require(len(values) == len(set(values)) == 45_417 and blocked.isdisjoint(values)
+            and not any(lo <= x < hi for lo, hi in ranges for x in values),
+            "frozen seed collision")
+    return manifest
 
 
 def search_cells(root, *, attempt=0):

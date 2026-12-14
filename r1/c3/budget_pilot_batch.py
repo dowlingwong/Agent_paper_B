@@ -5,17 +5,31 @@ the trusted checker. Generic scheduler validation alone cannot clear P1.
 """
 from dataclasses import asdict
 from r1.batch import policy as batch
-from .budget_pilot import TASKS, digest, require, search_cells, validate_manifest
+from .budget_pilot import TASKS, check_frozen_exclusions, digest, require, search_cells, validate_manifest
 from .budget_pilot_policy import verified_usage
 
 
 def project_roots(roster, pin, starts, master, registry, registry_pin, reservations):
-    """Replay the complete assignment before exposing public root metadata.
+    """Pre-freeze only: replay the original assignment before projection.
 
     reservations maps start keys to Compute's per-root host budgets. Neither
     audit draws nor private stream keys belong in the public child list.
     """
     validate_manifest(roster, pin, starts, master, registry, registry_pin)
+    return _project(roster, reservations)
+
+
+def project_frozen_roots(raw, accepted_pin, current, current_pin, reservations):
+    """Trusted desk check only. No replay of assignment, no launch authority.
+
+    Supply independently pinned canonical bytes and the latest complete
+    inventory of other allocations. Keep the private map out of the ledger.
+    """
+    roster = check_frozen_exclusions(raw, accepted_pin, current, current_pin)
+    return _project(roster, reservations)
+
+
+def _project(roster, reservations):
     roots = []
     for group in roster["batches"]:
         for root in group:
