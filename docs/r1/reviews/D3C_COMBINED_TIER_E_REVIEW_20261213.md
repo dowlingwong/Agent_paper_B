@@ -921,3 +921,77 @@ All of the following must be regenerated or rebuilt at `c2bdf9aa` for launch-04c
 - the launch-fixture receipt (expected to match `b5e55cae` again);
 - the runtime and the launch spec;
 - the wrapper.
+
+---
+
+## Gate B: launch-04c (diff-only, evidence `6326335b`)
+
+**Verdict: ACCEPT.** I re-hashed every file in the change set myself:
+
+| File | SHA-256 |
+|---|---|
+| runtime-04c | `4098dd57` |
+| launch-04c | `6bfa55f6` |
+| addendum E3 | `19323800` |
+| `run-launch-04c.sh` | `becee074` |
+| launcher | `d62fa66a` |
+| final-fixture receipt | `4d80dc97` (candidate `c2bdf9aa`, tree `626c37d7`, 0 skipped) |
+| launch-fixture receipt | `b5e55cae` |
+| matched-suite receipt | `a3d63c54` (base `8d7b1a3e`, tip `c2bdf9aa`, 0 new) |
+| prior-attempts | `0f9d8f46` |
+
+### (1) Diffs against revision B
+
+I compared every field one by one.
+
+**runtime-04b → runtime-04c:**
+- the checkout paths move from `launch-04/` to `launch-04c/`;
+- the `d3c_smoke.py` pin changes from `83d68cce` to `95aeb575`;
+- the launcher, launch-file, runtime-file and paper entries of `sidecar_command`, and `sidecar_runtime_path`, now point at `launch04c`;
+- the proposer identity changes to `3ef1bbfd` and the attestation to `222e220d`;
+- two values inside the `proposer_adapter.argv` extra key change (see the note below);
+- the intent path and owner stay the launch-04b values. Launch-04b stopped before the sidecar ran, so they were never used.
+
+**launch-04b → launch-04c:**
+- `paper_commit` → `c2bdf9aa`;
+- `pins.sidecar` → `d62fa66a`;
+- review commit → `a3ab0f61`;
+- runtime hash → `4098dd57`.
+
+**prior-attempts-v4:** unchanged.
+
+### (2) Addendum E3: what it binds
+
+- **Size and supersession.** The JSON has 19 keys. `pin_supersessions` lists **only** `sidecar`, `ac192057…` → `d62fa66a…`, with `plan_row` `R1-D3C-PIN-SUPERSESSION-2`. That row is on `origin/main` §10. This satisfies Gate B rules 1 and 2.
+- **Pin maps.** I recomputed the paper and harness pin-map hashes, and they match.
+- **Review commit and root.** Both equal `launch-04c.notes`.
+
+### (3) Addendum E3: is the prose accurate?
+
+- **History.** It describes launch-01, -02 and -03 with their seals.
+- **Launch-04 and -04b.** It says both were binding or pin defects that stopped before a root existed, and that neither is a prior attempt.
+- **Limitation.** It keeps the sentence on what the launch-fixture receipt checks.
+- **Supersessions.** It names the driver and sidecar supersessions.
+
+### (4) Wrapper (`becee074`)
+
+- `PAPER` and `HARNESS` point to `launch-04c/`. `LAUNCH` and `RUNTIME` are the `launch04c` files, with hashes `6bfa55f6` and `4098dd57`.
+- `OUT` is `…/launch-04`. That root is absent, and the launch file binds it.
+- It requires `ADD_SHA`.
+- The launch, runtime and paper paths equal the sidecar argv entries `[5]`, `[7]` and `[9]`.
+
+### (5) C-1
+
+- **Base.** `9390348c` adds only `r1/tests/test_d3c_sidecar_launcher.py` on top of `c2bdf9aa`.
+- **What it tests.** The tests load the launcher copy at `d62fa66a` and assert its hash. They include `test_main_refuses_commit_head_mismatch`, which runs a real `main()` and expects "wrong launch checkout".
+- **Results.** **25 passed** on my desk; the launcher bytes are unchanged.
+
+### Non-blocking note (record only)
+
+The informational extra key `runtime-04c.proposer_adapter.argv` is now **wrong**. It reads `--bind 100.106.74.51 --port 3429128 --pid 3405543`. The values were patched into the wrong positions, and the bind address is stale. The true command line is bind `100.106.74.50`, port `8096`, pid `3429128`; the adapter's own PID is `3429223`.
+
+The driver never reads this key. `base_url`, the attestation and the live `/health` check all bind the real endpoint, and Gate A's live proposer walk passed. Required:
+- the launch-04 report quotes the true adapter command line from the host's `adapter-argv.json` (`3d2a50b3…`);
+- the key is corrected at the next runtime revision.
+
+Do not re-hash now.
