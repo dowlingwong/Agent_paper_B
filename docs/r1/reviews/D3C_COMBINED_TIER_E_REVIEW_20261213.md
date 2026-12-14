@@ -995,3 +995,63 @@ The driver never reads this key. `base_url`, the attestation and the live `/heal
 - the key is corrected at the next runtime revision.
 
 Do not re-hash now.
+
+---
+
+## Gate B: launch-05 (evidence on `coord/compute` `935e7660`/`cff52e3c`)
+
+**Verdict: ACCEPT**, with one mandatory text-only fix (F-1) and one operational requirement. I re-hashed every file:
+
+| File | SHA-256 |
+|---|---|
+| runtime-05 | `c857b71b` |
+| launch-05 | `6ffe7c33` |
+| prior-attempts-v5 | `72e5d632` |
+| addendum F | `56767c69` |
+| `run-launch-05.sh` | `9a22efe4` |
+
+The final-fixture (`4d80dc97`), launch-fixture (`b5e55cae`) and matched-suite (`a3d63c54`) receipts are unchanged.
+
+### Placement ruling: Compute's sibling-scope reading is accepted, and it is the correct reading
+
+**Why the literal wording would be wrong.** Putting the driver inside the 8 GiB worker scope would put the driver and the A5 sidecar, which is a child of the driver, under the worker's host-memory cap. That breaks the requirement I set in the pin-map r1 review: the driver and sidecar must stay outside the 8 GiB limit.
+
+**What the two sibling delegated scopes under the user-writable `app.slice` preserve:**
+
+- **Worker memory cap and swap 0.** `memory.max` (8 GiB) and `memory.swap.max` (0) are set on the worker scope. Each per-run cgroup is created as its child, so both limits apply to it through the hierarchy. `_validate_live_runtime` reads exactly that parent (`8589934592`, swap `0`).
+- **CPU set.** It is enforced per run by the harness `ResourceLimits.cpu_list` (CPUs 0–7, never 8–11). The driver's affinity must cover that list, and its scope has no CPU restriction. Neither scope changes this.
+- **Driver and sidecar outside the cap.** Both live in the uncapped driver scope.
+- **Join permission.** cgroup v2 migration needs write access to the common ancestor of source and destination. That ancestor is now `app.slice` (`dowling`-writable), so the fault behind the launch-04c `EACCES` is removed. The fork+join probe exercised it: it used the same `join_cgroup_preexec` path, created `ar_probe-launch05_…` under the worker scope, reported `PROBE PASS`, and then removed it.
+- **Co-tenancy accounting.** `_CoTenancyMonitor` still counts the per-run child cgroups as our own processes.
+
+No code or pin changes.
+
+### Diffs against launch-04c (leaf by leaf)
+
+**runtime-04c → runtime-05:**
+- `own_pids` `1184172` → `2125973`: the `tmux -L d3c-l05` pane in the driver scope;
+- `worker_cgroup_parent`, `worker_scope.unit` and `create_argv` point at the new worker scope;
+- a new `worker_scope.driver_scope` record;
+- the identity and attestation files and hashes: `f2a4558f`, pid `3443900`;
+- the `proposer_adapter` path and argv are corrected: port `8096`, pid `3443900`, bind `.51` as the host's `adapter-argv.json` records it, routable base `.50`;
+- the sidecar launcher, launch, runtime and intent paths now point at `launch05`. `pins.sidecar` is unchanged (`d62fa66a`), and Gate A re-hashed the copy.
+
+**launch-04c → launch-05:** attempt 4 → 5, root `launch-05`, runtime hash. Nothing else.
+
+**prior-attempts v4 → v5:** row 4 added (launch-04, `paper_commit` `c2bdf9aa`, seal `5408cb73`, TASL-2, `GPU-4d623e76`, RTX 4090); `current_attempt` → 5.
+
+**Addendum F JSON.**
+- It has 19 keys. `launch_spec`, `prior_attempts` and the runtime chain match the files.
+- I recomputed the pin-map hashes, and they match.
+- `pin_supersessions` lists only `sidecar` (`ac192057` → `d62fa66a`), citing row `R1-D3C-PIN-SUPERSESSION-2`.
+- The review commit `a3ab0f61` equals `launch-05.notes`.
+
+**Wrapper.** Paths and hashes are launch-05 (`PAPER`/`HARNESS` under `launch-04c/`, `OUT` `launch-05`).
+
+### F-1 (mandatory, text only)
+
+Addendum F's prose has dropped the limitation sentence that E2 and E3 carried: "The receipt guards against version drift and the wrong fixture, not against defects shared by the builder and the sidecar." Restore it in the published addendum. This changes only the addendum hash (`ADD_SHA`). Re-run Gate A's addendum check on the published bytes.
+
+### Operational requirement
+
+`own_pids` = `[2125973]`. The driver must be a descendant of that pane, so submit `run-launch-05.sh` inside `tmux -L d3c-l05` session `main` (the driver scope). Do not run it from the old staging tmux server, or the relative-PID check STOPs before the root is created.
