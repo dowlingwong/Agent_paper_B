@@ -454,6 +454,10 @@ d62fa66a). launch-04c preparation go (C-1 tests; receipts at c2bdf9aa; E3 with s
 **09:07 inspection:** D.3c launch-04c prepared (6326335b): Gate A static + driver full dry walk PASS; E3 19323800; fresh proposer pid 3429128 live
 since 07:41Z → Gate B (diff-only) sent; on ACCEPT publish E3 and go.
 
+**09:37 inspection:** D.3c launch-04c STOP after the first charged worker run: cgroup join EACCES (driver outside the delegated scope; common ancestor
+root-owned). 0/8; proposer released (0.748 GPU-h; cumulative ≈4.784). Option A (driver inside the delegated scope) + Gate A fork+join probe;
+attempt 5 (launch-05) authorized; 6.2 GPU-h threshold will be crossed → report to the author at once when reached. Author pre-warned.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
