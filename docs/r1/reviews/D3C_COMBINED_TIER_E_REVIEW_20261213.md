@@ -1055,3 +1055,64 @@ Addendum F's prose has dropped the limitation sentence that E2 and E3 carried: "
 ### Operational requirement
 
 `own_pids` = `[2125973]`. The driver must be a descendant of that pane, so submit `run-launch-05.sh` inside `tmux -L d3c-l05` session `main` (the driver scope). Do not run it from the old staging tmux server, or the relative-PID check STOPs before the root is created.
+
+---
+
+## Route analysis for attempt 6: `pin_tree` against the external data link (design, no code)
+
+Sources read: the driver at `c2bdf9aa` (`d3c_smoke.py`, `d3c_runner.py`, `d3c_tree.py`); the harness at `100dd560` (`campaign_v2_diff.py`, `controller_v2_diff.py`, `runner.py`); the launch-05 STOP report and the attempt-6 diagnosis (`49475a48`).
+
+### (1) Where the pinned tree comes from
+
+`R.HarnessCampaign` passes `Path(runtime["node_dir"])` as `kit_dir`. That is the single staged node tree, shared by all eight campaigns. When a controller is present, `run_v2_diff_campaign` pins trees at these points:
+
+- `d3c.pin_tree(kit_dir)` at step 0, before the baseline (`campaign_v2_diff.py:884`). This is the first failure point.
+- `pin_tree(base_result.code_dir)` (`:905`). The runner's `run_dir/work` and `run_dir/code` are `copytree(node_root, symlinks=True)` copies (`runner.py:202`, `:282`), so they also carry the `data` symlink.
+- `prepare_e1` makes `runs/<step>_e1/{incumbent,candidate}` with `copytree(symlinks=True)` and pins both (`controller_v2_diff.py:686–698`).
+- `execute_runner` makes a temporary private copy and pins it (`:675`).
+- The promoted tree after a keep (`:1033`).
+
+`_tree_manifest` refuses any symlink that resolves outside the root (`:569–570`).
+
+**The C5 copier is not in this path.** `tree_copier`/`_copy_smoke_code_tree` writes only the C5 sealed snapshots after each run, and it already drops the top-level `data` entry. So a copier or snapshot-policy change cannot put materialized data into the harness workspace while the staged tree keeps its symlink. The harness pins whatever `node_dir` it is given, and every copy it makes inherits that.
+
+### (3) Why A0 passes, and A3/A5
+
+- **A0** has `controller=None`. It takes no `pin_tree` at all. The plain runner copies the symlink and binds `data.resolve()` read-only into the sandbox (`runner.py:436–437`). That is why both A0 campaigns completed.
+- **A2, A3 and A5** all build a `D3CController`. They therefore hit the same `pin_tree(kit_dir)` at step 0, before any arm-specific code. A3 and A5 would have STOPped at the same place.
+
+### What materializing the data really costs
+
+These costs follow from the code, not from guesswork:
+
+- **Copies.** Every harness copy above would carry the roughly 54 MB data directory: about 20 runs × (work + code), plus up to 80 calls × 2 preflight snapshots, plus verify runs, in each controlled campaign. That is on the order of 200 copies × 6 campaigns, about **60–70 GB per attempt**. Attempt roots are never deleted.
+- **Test partition.** `test_x.npy` and `test_y.npy` would be copied and hashed (`pin_tree`, `T.seal`) in all of those copies. Recheck r1 treated test-data copying and hashing as blocking (B6). The current design avoids it on purpose with the external link and code-only snapshots.
+- **Future retries would break.** `T.seal` would then list `…/runs/…/data/*.npy` files. `_validate_prior_attempts` refuses any prior seal with a `data` path component, so any retry after a STOP in a controlled campaign would be refused. Today's seals are unaffected, because `rglob` skips the symlink.
+- **Production does not scale.** At 144 campaigns, with CIFAR-10 data larger, the copy volume grows by about 24 times. The smoke would also be testing a path that production cannot use.
+
+### (2) Routes, ranked
+
+1. **Harness data-link exception (recommended).**
+   - **The change.** `pin_tree` / `_tree_manifest` accept exactly one top-level `data` symlink. Its resolved directory must match a declared data-manifest hash. The manifest records `{kind: data_link, target, data_manifest_sha256}`, and `verify()` re-checks the manifest.
+   - **What it keeps.** The driver, the snapshot policy `cf5a3d38`, `start_code`, the node spec and B6 all stay as they are. Nothing is copied. Retries keep working. It is also the route production needs.
+   - **What it costs.** One harness engine file plus tests, and a new harness commit. Check the import closure of `noise_floor` again; `controller_v2_diff` is not in it. The driver compares `spec.harness_commit` with the signed note's `harness_commit`, so this needs either an author re-sign of that one field, or a small driver change that accepts a harness supersession recorded in the addendum (the same pattern as `pin_supersessions`).
+2. **Driver accepts materialized data (smoke-only fallback).**
+   - **The change.** Materialize `data/` in the staged tree. `_validate_staged_node_tree` accepts it only if it matches the pinned manifest `24cb3448` file for file and holds nothing else. A new snapshot policy (`data_symlink: false`) is bound by the addendum.
+   - **Also mandatory.** `_validate_prior_attempts` must exempt only the manifest-identical `runs/**/data/<file>` seal lines.
+   - **What it needs.** A disk budget proven before launch, and an explicit recorded ruling that reverses B6 for the harness workspace (the C5 snapshots stay code-only). There are fewer signed-field changes than route 1, but it costs a lot of disk, copies the test partition, and must be undone before production.
+3. **Driver stages a materialized per-campaign copy.** Dominated by route 2: same costs, more code, no benefit.
+4. **An in-tree relative symlink.** Not viable. `pin_tree` resolves strictly and requires the target inside the root, so this is the same as materializing.
+
+### (4) Value-free rehearsal before any lease
+
+Use the final bytes, no GPU, no model and no lease. Use a stub worker command so that no training happens, run A0, A2, A3 and A5 for each seed, and exercise:
+
+- **Workspace pins.** `pin_tree(kit_dir)`; one runner `run` (work and code copies) followed by `pin_tree(code_dir)`; `prepare_e1` with a synthetic diff (incumbent and candidate snapshots plus pins); the `execute_runner` private copy with its pin and hash comparison; a promoted tree after a forced keep.
+- **Sealing.** The C5 `SnapshotRecorder` copy, then `T.seal` over the rehearsal root, then the prior-attempt seal scan applied to that seal, so that retries are proven possible.
+- **Placement.** The run-cgroup create and join probe.
+- **Route 1 only.**
+  - A tampered data file must make `verify()` fail.
+  - A second, undeclared escaping symlink must still be refused.
+- **Route 2 only.**
+  - Count the bytes per copy and the copy count.
+  - Confirm that no test file appears in any C5 snapshot.
