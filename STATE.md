@@ -562,6 +562,9 @@ Local on DeepSeek DSH: idle (no runnable card).
 **~20:35:** Q1 v1.1 re-review ACCEPT WITH CHANGES (N1–N5 → writer v1.2); G1 NO-GO as a Q1 gate now (desk check + Q2 point to the always-keep stop).
 AUTHOR item updated with the revised recommendation (amend comparator; do not run Q1 now; G1 only as a descriptive study if wanted).
 
+**20:37 inspection:** D.3c monitor-retry fix delivered (c4a3a538; cause hunt: not self-imposed, no OOM, source unproven; focused 0 skips; Compute review
+ACCEPT WITH MINORS; matched suite running) → tier-E sent. Writer Q1 v1.2 delivered (bbb74434) for recheck; collection deferred pending the author.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
