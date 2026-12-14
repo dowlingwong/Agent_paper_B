@@ -1219,3 +1219,55 @@ The static fixture lane stays on `0af0a49c`. That is intended: it is the reviewe
 - **Sidecar.** `d62fa66a…` → the post-RT-1 launcher hash. The chain is `ac192057` → `d62fa66a` → new.
 
 `tools/d3c_final_fixture_receipt.py` (`1a55d64f…`) now takes the harness from the bound spec. It is not in `paper_file_pins`.
+
+---
+
+## RT-1 and RT-2 diff check (`d50ef40e` on `53a37b47`)
+
+**Verdict: ACCEPT.** One condition remains: the matched suites at the final commits must finish with 0 new FAILED/ERROR IDs.
+
+### RT-1: launcher, now `feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c`
+
+- The diff removes only `HARNESS`.
+- `verify()` now requires a 40-hex `spec.harness_commit`, and `main()` checks the live harness HEAD against it. This mirrors the `PAPER` fix.
+- The remaining constants are `GPU`, `LEASE` and `MANIFEST` `8f507a54`; all three are signed and unchanged.
+- New tests cover a badly formed harness commit and a harness HEAD that does not match.
+
+### RT-2: driver, now `c03b6dd9ce2473a9304b33432557c50d93eb1649d0db2c9c01a22d6ccca80687`
+
+- **Format.** Each allowlisted key takes either one transition or an ordered list of transitions.
+- **Per-link checks.** Each link uses exactly the three fields, has a valid hash format and an `R1-…` `plan_row`, and must not be a no-op.
+- **Shape of the chain.** It must be linear: each `from` equals the previous `to`. The size of the set of distinct values must be length + 1, which rules out cycles and repeats.
+- **End of the chain.** The final `to` must equal the spec value.
+- **Prior attempts.** A prior pin must be one of the chain's `from` values.
+- **Harness links.** Every link is checked for ancestry. Prior harness values must be the resolved commit or one of the chain's `from` values.
+
+### Desk run
+
+Harness `51c4a169`: driver, launcher, harness-smoke and runner tests give **116 passed, 1 skipped** (Linux-only test).
+
+### Literal sweep
+
+The only 40-hex literal left in the launch path is the driver's `STATIC_FIXTURE_HARNESS_COMMIT` `0af0a49c`, the reviewed static fixture lane. The only 64-hex literal is the launcher's `MANIFEST`.
+
+### Gate B rule 3
+
+The code does not require a chain to start at the signed value. Gate B therefore refuses any chain whose first `from` is not the value in the signed note or the published launch spec. Expected chains for attempt 6:
+
+| Key | Chain |
+|---|---|
+| `sidecar` | `ac192057…` → `d62fa66a…` (`R1-D3C-PIN-SUPERSESSION-2`), then `d62fa66a…` → `feb9e250…` (new row) |
+| `harness_commit` | `100dd560…` → `51c4a169…` (new row) |
+
+### One combined supersession row
+
+| Item | From | To |
+|---|---|---|
+| harness commit | `100dd560a3819853aebe2d366eca581e0bd3014a` | `51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09` |
+| `src/autoresearch/trackg/controller_v2_diff.py` | `dd5bfbd2e1524530e2c9f3ffcfe2c7447eea2059bf3bc2983147489f3025c746` | `3be5418ab4edc8d5ea0757ed06ca315b8f9925f0126aa669bfac1815cb747f6d` |
+| `src/autoresearch/trackg/campaign_v2_diff.py` | `f9b637770d7d1d957c1ba1e8bb95439e72f7d1e216245233bbd5c4a4e6d650e9` | `2abe6e06905c74a81372ceab8fddfcb60df5e6e7b8e867af90dfa0a433e57b74` |
+| `r1/c3/d3c_runner.py` | `e71b294856151965b3049bd7af8be1b5be539cf46c141a1f349296d07cdcc375` | `01dbac1380350e405aeccb9c6707a2ccd800a24c387888916e2b30ee3fabecd0` |
+| `r1/c3/d3c_smoke.py` | `95aeb575913005ec4b42add79f16e74fbb2542b286e3b48ccb0fb0b07594b525` | `c03b6dd9ce2473a9304b33432557c50d93eb1649d0db2c9c01a22d6ccca80687` |
+| sidecar launcher | `d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851` | `feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c` |
+
+The paper launch commit becomes `d50ef40e1d9d2dd39d7559a68fbf8d7e24f3059e`.
