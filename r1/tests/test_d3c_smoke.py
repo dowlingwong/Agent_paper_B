@@ -234,6 +234,7 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "paper_file_pins_sha256": S._mapping_sha(runtime["paper_file_pins"]),
         "harness_file_pins_sha256": S._mapping_sha(runtime["harness_file_pins"]),
         "snapshot_policy_path": str(snapshot_policy), "snapshot_policy_sha256": _sha(snapshot_policy),
+        "pin_supersessions": {},
     }
     binding_path = tmp_path / "binding.json"
     binding_path.write_text("# Synthetic launch binding\n\n```json\n" + json.dumps(binding, indent=1, sort_keys=True) +
@@ -943,6 +944,62 @@ def test_prior_attempt_each_row_requires_its_paper_commit(tmp_path):
     path.write_text(json.dumps(receipt) + "\n")
     binding["prior_attempts_sha256"] = _sha(path)
     with pytest.raises(S.SmokeStop, match="incomplete"):
+        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+
+
+def _superseded_prior(tmp_path, spec, *, pin="sidecar", prior_value="a" * 64):
+    stop = _early_stop(spec)
+    stop["pins"] = dict(spec.pins, **{pin: prior_value})
+    return _prior_attempt(tmp_path, spec, stop)
+
+
+def test_prior_pin_supersession_allows_the_recorded_transition(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    old_sidecar = "a" * 64
+    binding, _ = _superseded_prior(tmp_path, spec, prior_value=old_sidecar)
+    binding["pin_supersessions"] = {
+        "sidecar": {"from_sha256": old_sidecar, "to_sha256": spec.pins["sidecar"],
+                    "plan_row": "R1-D3C-SIDECAR-SUPERSESSION"}}
+    assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+
+
+def test_prior_pin_supersession_rejects_an_unlisted_pin(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    binding, _ = _superseded_prior(tmp_path, spec, pin="dataset", prior_value="b" * 64)
+    binding["pin_supersessions"] = {}
+    with pytest.raises(S.SmokeStop, match="without a recorded supersession"):
+        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+
+
+def test_prior_pin_supersession_rejects_a_from_mismatch(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    binding, _ = _superseded_prior(tmp_path, spec, prior_value="a" * 64)
+    binding["pin_supersessions"] = {
+        "sidecar": {"from_sha256": "b" * 64, "to_sha256": spec.pins["sidecar"],
+                    "plan_row": "R1-D3C-SIDECAR-SUPERSESSION"}}
+    with pytest.raises(S.SmokeStop, match="from_sha256"):
+        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+
+
+def test_prior_pin_supersession_rejects_a_to_mismatch(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    binding, _ = _superseded_prior(tmp_path, spec, prior_value="a" * 64)
+    binding["pin_supersessions"] = {
+        "sidecar": {"from_sha256": "a" * 64, "to_sha256": "c" * 64,
+                    "plan_row": "R1-D3C-SIDECAR-SUPERSESSION"}}
+    with pytest.raises(S.SmokeStop, match="to_sha256 differs from the launch spec pin"):
         S._validate_prior_attempts(binding, spec, tmp_path / "current")
 
 
