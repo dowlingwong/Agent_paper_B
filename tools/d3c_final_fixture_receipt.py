@@ -27,6 +27,7 @@ def sha(path: Path) -> str:
 def _effective_harness(*, repo: Path, note_path: Path, addendum_path: Path | None,
                        launch_spec_path: Path | None, harness: Path) -> str:
     sys.path.insert(0, str(repo))
+    os.environ["AR_HARNESS_ROOT"] = str(harness.resolve())
     from r1.c3 import d3c_smoke as S
     note_path = note_path.resolve()
     try:
