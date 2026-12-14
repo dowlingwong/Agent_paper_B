@@ -414,6 +414,8 @@ commit (else launch-04 always STOPs); M-2 coordinator supersession of the d3c_sm
 
 **04:07 heartbeat:** holder OK; Compute working M-1 (active, step 13); Writer verification-only rounds; Local idle.
 
+**04:37 heartbeat:** holder OK; Compute still on M-1 (active tool calls); Writer verification-only; Local idle.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
