@@ -1,4 +1,4 @@
-# State — 14 Dec 2026 · research `main` 739534f4d · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 14 Dec 2026 · research `main` 70901c329 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -581,6 +581,9 @@ Gate A rc 0 incl. full 4-arm rehearsal; addendum H draft bb7a4b62 → Gate B sen
 **22:37 heartbeat:** holder OK; Compute starting the launch-07 proposer (d3c_proposer_20261214e) and re-bind; Local/Writer idle (verification-only rounds).
 
 **23:07 inspection:** G7-1 delivered (287588a9; proposer pid 3562378 live; attestation 4890f2b2; final Gate A PASS; H final 7d67e94d) → diff-only Gate B out.
+
+**23:37 inspection:** D.3c launch-07 RUNNING (a80a1a53; addendum H 7d67e94d on main 70901c32; Gate A on published bytes PASS; proposer pid 3562378).
+Local idle; Writer verifying layouts. Daily summary at ~00:40.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
