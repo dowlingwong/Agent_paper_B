@@ -37,3 +37,26 @@ The classifier, private checker and meter are fixture interfaces. A real
 meter must establish currentness and adequate in-flight coverage, including
 the next reservation. A live implementation also needs authenticated inputs,
 device isolation, independent metering, updated review and launch authority.
+
+## Round 2 · ACCEPTED for inert synthetic engineering only
+
+Rechecked 6f2c0e860bda163fb7ba72a3e896a44f34da51aa in a second clean
+checkout. Independently repeated all four reproductions using standalone
+Python with the same harness. The lost retry acknowledgement recovered
+syn-3 at a02 with exactly three distinct submissions. The altered job ID
+froze before retry. The revised terminal charge froze before any new
+intent. Interrupting receipt persistence left two CNY for the two jobs
+and froze without refilling. The new fresh-monitor restart regression
+also passed when called directly.
+
+Additional checks passed. A stale meter prevented the first submission.
+A fresh meter omitting the first reservation prevented the second.
+The canonical projection regression and generic monitor lockout passed.
+The scheduler still permits only the concrete synthetic adapter and
+fixture replay for this pilot. The live CLI remains disabled for its row.
+Diff whitespace check passed. The owner supplies the matched full suite.
+
+This closes the four worker findings for the synthetic delta. The trusted
+fixture callbacks and synthetic journal do not demonstrate live host
+accounting, private-input authentication, deployment or device isolation.
+Retain the production STOP and require fresh review and pins before use.
