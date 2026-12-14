@@ -467,6 +467,10 @@ dry walk [1..4] + live fork+join probe PASS; addendum F 56767c69; proposer pid 3
 A0/mlgym_fmnist/s79001 consuming worker runs, 18 records at 09:58Z). Proposer pid 3443900. 6.2 GPU-h crossing projected ≈10:11Z (watcher marker
 GPU_H_6_2_CROSSED); author informed it is imminent; formal "reached" report on Compute's marker report.
 
+**11:37 inspection:** D.3c launch-05 STOP at the first A2 campaign (escaping data symlink in the pinned node tree); 2/8 A0 campaigns completed (engineering
+records only). 6.2 GPU-h reached 10:17:08Z (6.3733 at release) → reported to the author. Attempt 6 authorized after fix (a) in-tree data copy + a
+mandatory per-arm value-free rehearsal in Gate A; proposer released on any STOP. Projected cumulative ≈12.5 GPU-h after a full attempt 6.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`

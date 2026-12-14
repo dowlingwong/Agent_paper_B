@@ -459,3 +459,9 @@ Extra finding: diagnostic scripts called release_checks on raw blocks outside re
 Rejecting cannot restore blindness (rows already unlocked the labels) and would void T0-sweep2 and T1 → primary gate cannot run as preregistered.
 Gate-plan review (796e62ca) adds two things this ruling should also carry so the gate can run without further prompts: (a) the gate reads exactly receipts 5cdc1989…/ac08fce0…/18f2fb90…; (b) the coordinator may push the gate step-5 export, the three step-6 captures and the utility file to main after hash-only checks (reviewing their contents would itself be a peek).
 **Proposed reply (NOT yet given by the author):** "裁定：attempt 2 中被拒的 sweep2 调用（改了 --paper-root 与 --index，未写入分区、未读批次/运行/评估文件）为越权误调用；attempt 2 的环境（AR_HARNESS_ROOT）用于 sweep2 属于'其余不变'；接受 sweep2（ac08fce0）与 g5（18f2fb90）收据；违反'再遇拒绝即停'和诊断脚本在 release() 外读原始块两项作为偏差写入 PLAN；协调者把五个记录文件与 PLAN 行一次推送；主门槛只读取收据 5cdc1989/ac08fce0/18f2fb90；授权协调者在仅核对哈希后把 step-5 导出、三个 step-6 捕获和 utility 文件推 main"
+
+## D.3c smoke — 6.2 held GPU-h reporting threshold reached (14 Dec, 10:17:08Z) — information, no decision required
+Cumulative held GPU-h under the D.3c smoke note: 6.3733 at release (TASL-7 proposer + TASL-2 worker, counted once per card). Five attempts so far;
+all stopped on binding/infrastructure defects before any outcome (attempt 5 completed 2/8 A0 campaigns, then hit an escaping data symlink at A2).
+Per the note, work continues under the same rules: attempt 6 after an in-tree data fix and a new per-arm value-free rehearsal gate; a full attempt 6 is
+projected at ≈12.5 GPU-h cumulative. Proposed reply (NOT yet given by the author), only if the author wants to stop: "D.3c smoke 暂停，等我看过再继续。"
