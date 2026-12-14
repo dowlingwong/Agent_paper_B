@@ -17,7 +17,10 @@
 
 L4-1, L4-2 and L4-3 are implemented. Gate A on the final bytes is **PASS** (0 failures,
 61 expected paths, 32 named paths, 0 warnings). The driver's own live preflight **PASSes** against
-the fresh TASL-7 proposer at `http://100.106.74.50:8096/v1`.
+the fresh TASL-7 proposer at `http://100.106.74.50:8096/v1` (attestation `bcaa5abc…`, observed
+`2026-12-14T05:27:38Z`). The proposer was released at `2026-12-14T05:34:07Z` after 430.8 s
+(0.1197 GPU-h), because the launch is blocked; see `final/proposer-release.json`. A fresh
+attestation is required after the fix.
 
 The driver's value-free binding walk then **STOPs before creating the attempt root** at
 `_validate_prior_attempts`: revision B changes `launch-04b.pins.sidecar` from `ac192057…` to
