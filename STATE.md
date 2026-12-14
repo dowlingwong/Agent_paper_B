@@ -497,6 +497,10 @@ frozen projection accepted, 433 focused passes, 0 new ids.
 
 **14:07 heartbeat:** holder OK; Compute running B-2 focused lanes on TASL-2 (active); Writer in round; Local idle. No new reports.
 
+**14:37 inspection:** D.3c B-2 delivered (driver 53a37b47 with effective_harness_commit resolver; final-fixture tool bound to spec; focused 0 skips;
+Compute-side review 7344d9de ACCEPT WITH MINORS); both matched suites running on TASL-2 → coordinator tier-E of route 1 (harness 51c4a169 + driver
+53a37b47) sent, conditional on the matched suites.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
