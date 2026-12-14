@@ -512,6 +512,10 @@ ID reserved R1-D3C-ROUTE1-SUPERSESSION (publish on suite PASS). launch-06 prep (
 
 **15:37 heartbeat:** holder OK; Compute active (launch-06 prep / matched suites, step 56); Local/Writer idle. No new reports.
 
+**16:07 inspection:** launch-06 prepared (b316b2d0): paper matched suite at d50ef40e 0 new ids; harness suites at 51c4a169 still running; Gate A PASS
+incl. full 8-campaign 4-arm stub rehearsal, tampered-data/extra-symlink refusals; addendum G draft 5a388239; obsolete suite jobs stopped (logs kept).
+→ Gate B sent. Remaining: harness suites PASS → R1-D3C-ROUTE1-SUPERSESSION + merge; fresh proposer; re-bind; final Gate A; publish G; go.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
