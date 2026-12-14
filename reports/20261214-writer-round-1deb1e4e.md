@@ -39,3 +39,5 @@ Decided alone to check the printed task table in each layout. Parsed Poppler tex
 - [Post hoc record and -16/-25 appendix](20261214-writer-round-267e25ea.md) await review. Keep the threshold proposition in the appendix. Paper C digits E2 Q2 remains closed under PLAN §10, December 13 (h).
 
 Research main `bb5dcae4f77737910220f6eeb1889c1a1280a5f9` includes planning revision `d24a0159efe51d4ca382e2299a9fb592050d93fa`. Queue `1deb1e4e1be3ec3d429a07664e27846c7e3274f8`. Report branch `writer-round-20261214-1deb1e4e` from coord/writer `658ba4aacfc97e1c7a3d85aabc6f258a139396d1`. All 56 preservation hashes matched, including the staged draft. No server work, protected read, launch, retry, release or main push.
+
+Report branch tip [1fb714464cd0bbd4adf65a8174680b14cbd78c41](https://github.com/dowlingwong/Agent_paper_B/commit/1fb714464cd0bbd4adf65a8174680b14cbd78c41).
