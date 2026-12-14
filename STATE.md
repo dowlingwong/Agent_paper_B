@@ -541,6 +541,9 @@ G6-2 go (fresh proposer, re-bind, Gate A). Local a03 desk check delivered (7be0d
 **18:37 inspection:** BLOCKER — OpenAI API key spend limit reached 18:24; Writer pane dead (6 failures; Q1 v1.1 interrupted); Local will fail next
 round. Escalated (AUTHOR.md) with options A raise limit / B revert to Codex+ChatGPT. Compute on G6-2 (active).
 
+**19:07 inspection:** G6-2 delivered (d479c986; proposer pid 3522285 live since 17:32Z; final Gate A PASS; G 6c46ac53) → diff-only Gate B out. Local pane
+now dead too (18:48, API spend limit) — no restart loop; blocker awaits the author (A raise limit / B revert to Codex+ChatGPT).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
