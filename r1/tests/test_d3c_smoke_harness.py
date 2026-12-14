@@ -15,14 +15,13 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 FIXTURE = Path(__file__).with_name("fixtures") / "d3c_fixed_smoke"
 HARNESS = Path(os.environ.get("AR_HARNESS_ROOT", REPO.parent / "autoresearch_harness"))
-LAUNCH_HARNESS = "100dd560a3819853aebe2d366eca581e0bd3014a"
 
 if not (HARNESS / "src").is_dir():
     pytest.skip(f"set AR_HARNESS_ROOT to the D.3c launch harness: {HARNESS}", allow_module_level=True)
 HARNESS_HEAD = subprocess.check_output(["git", "-C", str(HARNESS), "rev-parse", "HEAD"], text=True).strip()
-if HARNESS_HEAD != LAUNCH_HARNESS:
-    pytest.skip(f"D.3c smoke integration needs harness {LAUNCH_HARNESS}; found {HARNESS_HEAD}",
-                allow_module_level=True)
+BOUND_HARNESS = os.environ.get("D3C_LAUNCH_HARNESS")
+if BOUND_HARNESS is not None and HARNESS_HEAD != BOUND_HARNESS:
+    raise AssertionError(f"bound launch harness is {BOUND_HARNESS}; found {HARNESS_HEAD}")
 sys.path.insert(0, str(HARNESS / "src"))
 from autoresearch.trackg import controller_v2_diff as d3c
 from autoresearch.trackg.campaign_v2_diff import run_v2_diff_campaign
@@ -148,7 +147,7 @@ def test_real_resource_limits_bind_the_signed_worker_envelope():
     from r1.c3 import d3c_runner as R
     payload = {
         "schema": R.LAUNCH_SCHEMA, "stage": R.SMOKE_STAGE, "launch_id": "d3c-test-a01", "attempt": 1,
-        "paper_commit": "a" * 40, "harness_commit": LAUNCH_HARNESS,
+        "paper_commit": "a" * 40, "harness_commit": HARNESS_HEAD,
         "pins": {name: "0" * 64 for name in R.SMOKE_REQUIRED_PINS},
         "node_spec_sha256": {"mlgym_fmnist": "0" * 64},
         "gpu_models": {"mlgym_fmnist": "NVIDIA GeForce RTX 4090"},

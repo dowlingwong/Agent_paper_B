@@ -1,10 +1,10 @@
-"""D.3c S3 final fixture receipt on the launch harness.
+"""D.3c S3 final fixture receipt on the bound launch harness.
 
 The general fixture suite keeps its reviewed 0af0a49c goldens.  This module is
-the no-skip launch-harness receipt: with AR_HARNESS_ROOT at 100dd560 it proves
-that the static verify path is unchanged and that two funded per-call verifies
-use distinct seed pairs.  It uses only the synthetic fixture and writes no
-label, test or evaluation data.
+the no-skip launch-harness receipt: with AR_HARNESS_ROOT at the bound launch
+harness it proves that the static verify path is unchanged and that two funded
+per-call verifies use distinct seed pairs.  It uses only the synthetic fixture
+and writes no label, test or evaluation data.
 """
 from __future__ import annotations
 
@@ -22,7 +22,6 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 FIXTURE = Path(__file__).with_name("fixtures") / "d3c_fixed_smoke"
 HARNESS = Path(os.environ.get("AR_HARNESS_ROOT", REPO.parent / "autoresearch_harness"))
-LAUNCH_HARNESS = "100dd560a3819853aebe2d366eca581e0bd3014a"
 EXPECTED = json.loads((FIXTURE / "expected.json").read_text(encoding="utf-8"))
 BASELINE = json.loads((FIXTURE / "baseline_receipt.json").read_text(encoding="utf-8"))
 NORMALIZED_STATES_BY_PYTHON = {
@@ -46,9 +45,9 @@ NORMALIZED_STATES_BY_PYTHON = {
 if not (HARNESS / "src").is_dir():
     pytest.skip(f"set AR_HARNESS_ROOT to the D.3c launch harness: {HARNESS}", allow_module_level=True)
 HARNESS_HEAD = subprocess.check_output(["git", "-C", str(HARNESS), "rev-parse", "HEAD"], text=True).strip()
-if HARNESS_HEAD != LAUNCH_HARNESS:
-    pytest.skip(f"D.3c final fixture needs harness {LAUNCH_HARNESS}; found {HARNESS_HEAD}",
-                allow_module_level=True)
+BOUND_HARNESS = os.environ.get("D3C_LAUNCH_HARNESS")
+if BOUND_HARNESS is not None and HARNESS_HEAD != BOUND_HARNESS:
+    raise AssertionError(f"bound launch harness is {BOUND_HARNESS}; found {HARNESS_HEAD}")
 for accepted in ("c9d26a8decd7c7f7e1dfc5502fe20bac338ee48e",
                  "6228840445490527768513207b5a4af0ddd88866",
                  "3e25782732103c85ebf5114ec830732582b56a7f"):

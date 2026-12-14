@@ -88,6 +88,9 @@ HEX = re.compile(r"[0-9a-f]{64}")
 UTC = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 PIN_SUPERSESSION_KEYS = frozenset({"sidecar", "worker_runtime", "harness_commit"})
 PLAN_ROW = re.compile(r"R1-[A-Za-z0-9][A-Za-z0-9._-]*")
+# The static fixture lane keeps its reviewed golden harness.  A recorded
+# harness_commit supersession moves only the launch lane bound by the note.
+STATIC_FIXTURE_HARNESS_COMMIT = "0af0a49c4bee598231ab6f2193d3e25a93838a9b"
 
 
 class SmokeStop(RuntimeError):
@@ -413,6 +416,36 @@ def _pin_supersessions(raw: Any) -> dict[str, dict[str, str]]:
     return supersessions
 
 
+def effective_harness_commit(note: Mapping[str, str], addendum: Mapping[str, Any], *,
+                             harness_root: str | Path | None = None) -> str:
+    """Resolve the launch harness from the signed note and the addendum.
+
+    The note's harness is used unless the addendum's pin_supersessions records a
+    harness_commit transition from that exact note commit to a descendant in the
+    runtime harness checkout.  The plan_row must be a published R1-... row id.
+    """
+    base = str(note.get("harness_commit", ""))
+    if not COMMIT.fullmatch(base):
+        raise SmokeStop("the signed note has an invalid harness_commit")
+    supersessions = _pin_supersessions((addendum or {}).get("pin_supersessions", {}))
+    row = supersessions.get("harness_commit")
+    if row is None:
+        return base
+    if row["from_sha256"] != base:
+        raise SmokeStop(
+            "pin_supersessions[harness_commit] from_sha256 differs from the signed note harness commit")
+    if harness_root is None:
+        raise SmokeStop("a harness_commit supersession requires the harness checkout to verify ancestry")
+    try:
+        subprocess.check_call(
+            ["git", "-C", str(harness_root), "merge-base", "--is-ancestor",
+             row["from_sha256"], row["to_sha256"]],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SmokeStop("the new harness commit is not a descendant of the superseded harness commit") from exc
+    return row["to_sha256"]
+
+
 def _check_pin_supersessions(supersessions: Mapping[str, Mapping[str, str]],
                              spec: R.LaunchSpec) -> None:
     for key, row in supersessions.items():
@@ -594,7 +627,11 @@ def _check_launch_fixture(real: Mapping[str, Any], expected: Mapping[str, Any]) 
 
 
 def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[str, str],
-                                    spec: R.LaunchSpec) -> dict[str, dict[str, Any]]:
+                                    spec: R.LaunchSpec, *,
+                                    harness_root: str | Path | None = None) -> dict[str, dict[str, Any]]:
+    launch_harness = effective_harness_commit(note, binding, harness_root=harness_root)
+    if launch_harness != spec.harness_commit:
+        raise SmokeStop("the launch spec harness commit differs from the effective signed harness commit")
     receipt = _json_pin(binding["matched_suite_receipt_path"], binding["matched_suite_receipt_sha256"],
                         "matched full-suite receipt")
     if receipt.get("schema") != MATCHED_SUITE_SCHEMA or receipt.get("zero_new_failures") is not True or \
@@ -631,9 +668,9 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
             if not isinstance(lanes, list) or len(lanes) != 2 or [lane.get("name") for lane in lanes if isinstance(lane, dict)] != ["static", "launch"]:
                 raise SmokeStop("the focused fixture evidence must contain separate static and launch lanes")
             lane_contracts = {
-                "static": ("0af0a49c4bee598231ab6f2193d3e25a93838a9b",
+                "static": (STATIC_FIXTURE_HARNESS_COMMIT,
                            ("r1/tests/test_d3c_fixed_smoke_fixture.py",), 5),
-                "launch": ("100dd560a3819853aebe2d366eca581e0bd3014a",
+                "launch": (launch_harness,
                            ("r1/tests/test_d3c_per_call_integration.py",), 1),
             }
             for lane in lanes:
@@ -678,8 +715,8 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
             if outputs.get("static_verify_seeds") != [201, 202] or \
                     outputs.get("per_call_verify_seeds") != [[79203, 79204], [79205, 79206]] or \
                     outputs.get("distinct_verify_pairs") is not True or \
-                    outputs.get("static_harness_commit") != "0af0a49c4bee598231ab6f2193d3e25a93838a9b" or \
-                    outputs.get("launch_harness_commit") != "100dd560a3819853aebe2d366eca581e0bd3014a" or \
+                    outputs.get("static_harness_commit") != STATIC_FIXTURE_HARNESS_COMMIT or \
+                    outputs.get("launch_harness_commit") != launch_harness or \
                     outputs.get("skipped") != 0:
                 raise SmokeStop("the focused fixture evidence lacks the reviewed verify coverage")
         elif key == "feature_bytes":
@@ -715,24 +752,17 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
 
 
 def _validate_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec, out_root: Path, *,
-                             harness_root: Path | str | None = None) -> dict[str, Any]:
+                             note: Mapping[str, str], harness_root: Path | str | None = None) -> dict[str, Any]:
     receipt = _json_pin(binding["prior_attempts_path"], binding["prior_attempts_sha256"], "prior attempts receipt")
     supersessions = _pin_supersessions(binding.get("pin_supersessions", {}))
+    effective_harness = effective_harness_commit(note, binding, harness_root=harness_root)
+    if effective_harness != spec.harness_commit:
+        raise SmokeStop("the launch spec harness commit differs from the effective signed harness commit")
     _check_pin_supersessions(supersessions, spec)
     harness_supersession = supersessions.get("harness_commit")
-    if harness_supersession is not None:
-        if harness_root is None:
-            raise SmokeStop("a harness_commit supersession requires the harness checkout to verify ancestry")
-        try:
-            subprocess.check_call(
-                ["git", "-C", str(harness_root), "merge-base", "--is-ancestor",
-                 harness_supersession["from_sha256"], spec.harness_commit],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        except (OSError, subprocess.CalledProcessError) as exc:
-            raise SmokeStop("the new harness commit is not a descendant of the superseded harness commit") from exc
 
     def prior_harness_ok(actual: Any) -> None:
-        if actual == spec.harness_commit:
+        if actual == effective_harness:
             return
         if harness_supersession is not None and actual == harness_supersession["from_sha256"]:
             return
@@ -1014,13 +1044,15 @@ def validate_bindings(note: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapp
         if note[key] != "<pin>" and note[key] != binding[key]:
             raise SmokeStop(f"the signed note and addendum disagree on {key}")
     _git_ancestor(note["paper_commit"], spec.paper_commit)
+    harness_root = Path(runtime["harness_root"])
+    effective_harness = effective_harness_commit(note, binding, harness_root=harness_root)
+    if spec.harness_commit != effective_harness:
+        raise SmokeStop("the launch spec harness commit differs from the effective signed harness commit")
     _validate_final_fixture_receipt(binding, spec)
-    focused_outputs = _validate_matched_suite_receipt(binding, note, spec)
+    focused_outputs = _validate_matched_suite_receipt(binding, note, spec, harness_root=harness_root)
     proposer_identity = _json_pin(runtime["proposer_identity_path"], runtime["proposer_identity_sha256"],
                                   "proposer identity")
     _validate_proposer_attestation(runtime, spec, proposer_identity, not_before=note["signed_utc"])
-    if spec.harness_commit != note["harness_commit"]:
-        raise SmokeStop("the launch spec harness commit differs from the signed note")
     if spec.baseline_policy != note["baseline_policy"] or spec.verify_seed_policy != note["verify_seed_policy"]:
         raise SmokeStop("the launch spec policies differ from the signed note")
     if spec.notes.get("smoke_runtime_sha256") != runtime_sha256:
@@ -1043,7 +1075,6 @@ def validate_bindings(note: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapp
         if path.is_absolute() or ".." in path.parts:
             raise SmokeStop("a paper file pin escapes the repository")
         _check_file_pin(repo / path, digest, f"paper pin {relative}")
-    harness_root = Path(runtime["harness_root"])
     for relative, digest in runtime["harness_file_pins"].items():
         path = Path(relative)
         if path.is_absolute() or ".." in path.parts:
@@ -2106,7 +2137,7 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
         if out_candidate.is_relative_to(root.resolve()):
             raise SmokeStop(f"the smoke output root must stay outside the {label}")
     out = _validate_attempt_root_binding(spec, binding, out_root)
-    prior_attempts = _validate_prior_attempts(binding, spec, out,
+    prior_attempts = _validate_prior_attempts(binding, spec, out, note=note,
                                               harness_root=Path(runtime["harness_root"]))
     if out.exists() or out.is_symlink():
         raise SmokeStop("the smoke attempt root exists; attempts never resume")

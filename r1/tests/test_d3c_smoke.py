@@ -160,7 +160,7 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "fixture": {"static_verify_seeds": [201, 202], "per_call_verify_seeds": [[79203, 79204], [79205, 79206]],
                     "distinct_verify_pairs": True,
                     "static_harness_commit": "0af0a49c4bee598231ab6f2193d3e25a93838a9b",
-                    "launch_harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a", "skipped": 0},
+                    "launch_harness_commit": harness, "skipped": 0},
         "feature_bytes": {"features_bytes_sha256": "a" * 64, "prompt_bytes_sha256": "b" * 64,
                           "model_input_bytes_sha256": "c" * 64, "cache_key": "d" * 64,
                           "call_indices": [20, 21, 79, 80], "tokenizer_scope": "host"},
@@ -185,7 +185,7 @@ def _world(tmp_path: Path, out_root: Path | None = None):
                  "harness_commit": "0af0a49c4bee598231ab6f2193d3e25a93838a9b", "pass": True,
                  "passed": 5, "skipped": 0, "log_path": str(static_log), "log_sha256": _sha(static_log)},
                 {"name": "launch", "command": "python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_per_call_integration.py",
-                 "harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a", "pass": True,
+                 "harness_commit": harness, "pass": True,
                  "passed": 1, "skipped": 0, "log_path": str(launch_log), "log_sha256": _sha(launch_log)},
             ]
         evidence_path.write_text(json.dumps(evidence) + "\n")
@@ -523,8 +523,8 @@ def test_real_draft_signature_passes_binding_validation(tmp_path, monkeypatch):
         worker={"gpu_uuid": "GPU-11111111-1111-1111-1111-111111111111"},
     )
     monkeypatch.setattr(S, "_git_ancestor", lambda *_args: None)
-    monkeypatch.setattr(S, "_validate_final_fixture_receipt", lambda *_args: None)
-    monkeypatch.setattr(S, "_validate_matched_suite_receipt", lambda *_args: {})
+    monkeypatch.setattr(S, "_validate_final_fixture_receipt", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(S, "_validate_matched_suite_receipt", lambda *_args, **_kwargs: {})
     assert S.validate_bindings(note, spec, runtime, launch_spec_sha256="1" * 64,
                                runtime_sha256="2" * 64, binding=binding) == {}
 
@@ -895,9 +895,11 @@ def test_prior_attempts_receipt_must_cover_every_earlier_attempt(tmp_path):
     path.write_text(json.dumps(receipt) + "\n")
     binding = {"prior_attempts_path": str(path), "prior_attempts_sha256": _sha(path)}
     with pytest.raises(S.SmokeStop, match="every earlier attempt"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})
     binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec))
-    assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+    assert S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})["current_attempt"] == 2
 
 
 def _commit_rev(rev):
@@ -919,7 +921,8 @@ def test_prior_attempt_paper_commit_may_be_an_ancestor(tmp_path):
     ancestor = _commit_rev("HEAD~1")
     binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec, paper_commit=ancestor),
                                 paper_commit=ancestor)
-    assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+    assert S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})["current_attempt"] == 2
 
 
 def test_prior_attempt_paper_commit_must_be_an_ancestor(tmp_path):
@@ -931,7 +934,8 @@ def test_prior_attempt_paper_commit_must_be_an_ancestor(tmp_path):
     binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec, paper_commit=descendant),
                                 paper_commit=descendant)
     with pytest.raises(S.SmokeStop, match="not an ancestor"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})
 
 
 def test_prior_attempt_each_row_requires_its_paper_commit(tmp_path):
@@ -946,7 +950,8 @@ def test_prior_attempt_each_row_requires_its_paper_commit(tmp_path):
     path.write_text(json.dumps(receipt) + "\n")
     binding["prior_attempts_sha256"] = _sha(path)
     with pytest.raises(S.SmokeStop, match="incomplete"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})
 
 
 def _superseded_prior(tmp_path, spec, *, pin="sidecar", prior_value="a" * 64):
@@ -965,7 +970,8 @@ def test_prior_pin_supersession_allows_the_recorded_transition(tmp_path):
     binding["pin_supersessions"] = {
         "sidecar": {"from_sha256": old_sidecar, "to_sha256": spec.pins["sidecar"],
                     "plan_row": "R1-D3C-SIDECAR-SUPERSESSION"}}
-    assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+    assert S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})["current_attempt"] == 2
 
 
 def test_prior_pin_supersession_rejects_an_unlisted_pin(tmp_path):
@@ -976,7 +982,8 @@ def test_prior_pin_supersession_rejects_an_unlisted_pin(tmp_path):
     binding, _ = _superseded_prior(tmp_path, spec, pin="dataset", prior_value="b" * 64)
     binding["pin_supersessions"] = {}
     with pytest.raises(S.SmokeStop, match="without a recorded supersession"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})
 
 
 def test_prior_pin_supersession_rejects_a_from_mismatch(tmp_path):
@@ -989,7 +996,8 @@ def test_prior_pin_supersession_rejects_a_from_mismatch(tmp_path):
         "sidecar": {"from_sha256": "b" * 64, "to_sha256": spec.pins["sidecar"],
                     "plan_row": "R1-D3C-SIDECAR-SUPERSESSION"}}
     with pytest.raises(S.SmokeStop, match="from_sha256"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})
 
 
 def test_prior_pin_supersession_rejects_a_to_mismatch(tmp_path):
@@ -1002,7 +1010,66 @@ def test_prior_pin_supersession_rejects_a_to_mismatch(tmp_path):
         "sidecar": {"from_sha256": "a" * 64, "to_sha256": "c" * 64,
                     "plan_row": "R1-D3C-SIDECAR-SUPERSESSION"}}
     with pytest.raises(S.SmokeStop, match="to_sha256 differs from the launch spec pin"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})
+
+
+def test_effective_harness_commit_resolves_note_or_recorded_ancestor(tmp_path):
+    repo, old, new = _git_harness_repo(tmp_path)
+    note = {"harness_commit": old}
+    assert S.effective_harness_commit(note, {"pin_supersessions": {}}) == old
+    addendum = {"pin_supersessions": {
+        "harness_commit": {"from_sha256": old, "to_sha256": new,
+                           "plan_row": "R1-D3C-HARNESS-SUPERSESSION"}}}
+    assert S.effective_harness_commit(note, addendum, harness_root=repo) == new
+
+
+def test_effective_harness_commit_stops_on_bad_supersession(tmp_path):
+    repo, old, new = _git_harness_repo(tmp_path)
+    stray = _harness_stray_commit(repo)
+    note = {"harness_commit": old}
+    row = {"from_sha256": old, "to_sha256": new, "plan_row": "R1-D3C-HARNESS-SUPERSESSION"}
+    with pytest.raises(S.SmokeStop, match="from_sha256 differs"):
+        S.effective_harness_commit(
+            note, {"pin_supersessions": {"harness_commit": dict(row, from_sha256="c" * 40)}},
+            harness_root=repo)
+    with pytest.raises(S.SmokeStop, match="requires the harness checkout"):
+        S.effective_harness_commit(note, {"pin_supersessions": {"harness_commit": row}})
+    with pytest.raises(S.SmokeStop, match="plan_row"):
+        S.effective_harness_commit(
+            note, {"pin_supersessions": {"harness_commit": dict(row, plan_row="D3C-X")}},
+            harness_root=repo)
+    with pytest.raises(S.SmokeStop, match="not a descendant"):
+        S.effective_harness_commit(
+            {"harness_commit": stray},
+            {"pin_supersessions": {"harness_commit": dict(row, from_sha256=stray)}},
+            harness_root=repo)
+
+
+def test_matched_suite_receipt_uses_superseded_harness_for_launch_lane(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    note, _ = S.load_signed_note(world["note"], _sha(world["note"]))
+    repo, old, new = _git_harness_repo(tmp_path)
+    note = dict(note, harness_commit=old)
+    payload["harness_commit"] = new
+    spec = R.LaunchSpec.from_launch(payload)
+    evidence = json.loads((tmp_path / "focused-fixture.json").read_text())
+    evidence["lanes"][1]["harness_commit"] = new
+    evidence["outputs"]["launch_harness_commit"] = new
+    binding = _refresh_focused_evidence(world, "fixture", evidence)
+    supersession = {"harness_commit": {"from_sha256": old, "to_sha256": new,
+                                       "plan_row": "R1-D3C-HARNESS-SUPERSESSION"}}
+    binding["pin_supersessions"] = supersession
+    outputs = S._validate_matched_suite_receipt(binding, note, spec, harness_root=repo)
+    assert outputs["fixture"]["launch_harness_commit"] == new
+    stale = json.loads(json.dumps(evidence))
+    stale["lanes"][1]["harness_commit"] = old
+    stale["outputs"]["launch_harness_commit"] = old
+    binding = _refresh_focused_evidence(world, "fixture", stale)
+    binding["pin_supersessions"] = supersession
+    with pytest.raises(S.SmokeStop, match="fixture lane does not bind"):
+        S._validate_matched_suite_receipt(binding, note, spec, harness_root=repo)
 
 
 def _git_harness_repo(tmp_path):
@@ -1043,6 +1110,7 @@ def test_prior_harness_commit_supersession_allows_recorded_ancestor(tmp_path):
         "harness_commit": {"from_sha256": old, "to_sha256": new,
                            "plan_row": "R1-D3C-HARNESS-SUPERSESSION"}}
     assert S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": old},
                                       harness_root=repo)["current_attempt"] == 2
 
 
@@ -1056,7 +1124,8 @@ def test_prior_harness_commit_difference_requires_supersession(tmp_path):
     binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec, harness_commit=old),
                                 harness_commit=old)
     with pytest.raises(S.SmokeStop, match="neither the launch harness nor a recorded supersession"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current", harness_root=repo)
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                   note={"harness_commit": new}, harness_root=repo)
 
 
 def test_prior_harness_supersession_requires_ancestry_and_checkout(tmp_path):
@@ -1073,7 +1142,8 @@ def test_prior_harness_supersession_requires_ancestry_and_checkout(tmp_path):
         "harness_commit": {"from_sha256": stray, "to_sha256": new,
                            "plan_row": "R1-D3C-HARNESS-SUPERSESSION"}}
     with pytest.raises(S.SmokeStop, match="not a descendant"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current", harness_root=repo)
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                   note={"harness_commit": stray}, harness_root=repo)
     second = tmp_path / "second"
     second.mkdir()
     binding, _ = _prior_attempt(second, spec, _early_stop(spec, harness_commit=old),
@@ -1082,7 +1152,8 @@ def test_prior_harness_supersession_requires_ancestry_and_checkout(tmp_path):
         "harness_commit": {"from_sha256": old, "to_sha256": new,
                            "plan_row": "R1-D3C-HARNESS-SUPERSESSION"}}
     with pytest.raises(S.SmokeStop, match="requires the harness checkout"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                   note={"harness_commit": old})
 
 
 def test_prior_harness_supersession_binds_a_completed_run_record(tmp_path):
@@ -1105,10 +1176,12 @@ def test_prior_harness_supersession_binds_a_completed_run_record(tmp_path):
         "harness_commit": {"from_sha256": old, "to_sha256": new,
                            "plan_row": "R1-D3C-HARNESS-SUPERSESSION"}}
     assert S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": old},
                                       harness_root=repo)["current_attempt"] == 2
     binding["pin_supersessions"] = {}
     with pytest.raises(S.SmokeStop, match="neither the launch harness nor a recorded supersession"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current", harness_root=repo)
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                   note={"harness_commit": new}, harness_root=repo)
 
 
 def test_pin_supersessions_allowlist_and_plan_row_shape(tmp_path):
@@ -1151,7 +1224,8 @@ def test_prior_first_campaign_stop_can_retry_without_admission(tmp_path):
     first = {"arm": spec.arms[0], "node": spec.nodes[0],
              "instance_seed": spec.instance_seeds[spec.nodes[0]][0]}
     binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec, failed_unit=first))
-    assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+    assert S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})["current_attempt"] == 2
 
 
 def test_prior_pass_requires_exact_ordered_roster_and_no_duplicates(tmp_path):
@@ -1182,7 +1256,8 @@ def test_prior_pass_requires_exact_ordered_roster_and_no_duplicates(tmp_path):
         path.write_text(json.dumps(receipt) + "\n")
         binding = {"prior_attempts_path": str(path), "prior_attempts_sha256": _sha(path)}
         with pytest.raises(S.SmokeStop, match="ordered coverage"):
-            S._validate_prior_attempts(binding, spec, tmp_path / "current")
+            S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})
 
 
 def test_prior_completed_campaign_hardware_comes_from_sealed_run_record(tmp_path):
@@ -1199,7 +1274,8 @@ def test_prior_completed_campaign_hardware_comes_from_sealed_run_record(tmp_path
     binding, _ = _prior_attempt(tmp_path, spec, stop, completed=[(first["arm"], first["node"], first["instance_seed"])],
                                 run_worker=C._admission(host="other-host"))
     with pytest.raises(S.SmokeStop, match="different worker hardware"):
-        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+        S._validate_prior_attempts(binding, spec, tmp_path / "current",
+                                      note={"harness_commit": spec.harness_commit})
 
 
 def test_fixture_evidence_requires_two_verified_harness_lanes(tmp_path):
