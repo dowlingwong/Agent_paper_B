@@ -1,4 +1,4 @@
-# State — 14 Dec 2026 · research `main` bb5dcae4f · manuscript main 9c36565 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 14 Dec 2026 · research `main` dceffdd78 · manuscript main 9c36565 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -419,6 +419,9 @@ commit (else launch-04 always STOPs); M-2 coordinator supersession of the d3c_sm
 **05:07 inspection:** D.3c M-1 delivered (2bd42a46; driver 83d68cce; focused 87/0/0 skips on TASL-2; matched 0 new ids) → tier-E diff check out;
 then M-2 supersession. Budget pilot: Local STOP on seed block (c99fa0d8) + Compute registry metadata (39986c1f) → ruling local/20261214-01:
 instance roots 6901–6956 (56 distinct), joint audit/verify range table, Local proposes admission/serialization defaults.
+
+**~05:30:** D.3c M-1 ACCEPT (1b3900b4). Merged the fix to main + M-2 supersession row (dceffdd7; d3c_smoke.py → 83d68cce). Launch-04 preparation
+go (receipts at 2bd42a46, prior-attempts-v4, addendum E, Gate A/B; proposer only after Gate B).
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
