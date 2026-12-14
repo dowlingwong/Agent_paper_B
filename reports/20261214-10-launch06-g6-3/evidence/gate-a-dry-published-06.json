@@ -1,0 +1,186 @@
+{
+ "addendum_sha256": "6c46ac53944612359622f7ce9d675fddd459930bb27ae56cf7cf4723493f1db1",
+ "check_preconditions": {
+  "campaigns": 8,
+  "launch_id": "d3c-smoke-20261213b",
+  "namespaces": {
+   "blocks": {
+    "audit": [
+     72001,
+     72360,
+     360
+    ],
+    "instance:mlab_cifar10": [
+     71001,
+     71012,
+     12
+    ],
+    "instance:mlgym_breakout_minatar": [
+     71025,
+     71036,
+     12
+    ],
+    "instance:mlgym_fmnist": [
+     71013,
+     71024,
+     12
+    ],
+    "smoke_instance:mlgym_fmnist": [
+     79001,
+     79002,
+     2
+    ],
+    "smoke_verify": [
+     79201,
+     79520,
+     320
+    ],
+    "verify": [
+     73001,
+     78760,
+     5760
+    ]
+   },
+   "code": {
+    "r1/c3/d3_analysis.py": "e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb",
+    "r1/c3/d3c_namespaces.py": "72dbf25d3fbcd7e6225c6149a8209dec70b176977dd2b8a141e0fc5dae6dc165",
+    "r1/c3/p3_split.py": "fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207"
+   },
+   "extension": {
+    "path": "paperC/seeds/registry_e2_extension_v1.json",
+    "sha256": "de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f"
+   },
+   "node_mapping": {
+    "mlab_cifar10": "MLAgentBench",
+    "mlgym_breakout_minatar": "MLGym",
+    "mlgym_fmnist": "MLGym"
+   },
+   "registry": {
+    "path": "paperC/seeds/registry_v1.json",
+    "ranges_checked": 81,
+    "sha256": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733"
+   },
+   "reserved": {
+    "B.2 audit seeds, label 7001-7005 and evaluation 7006-7010 (r1/c3/audit.py DEFAULT_SEEDS)": [
+     7001,
+     7010,
+     10
+    ],
+    "D21 noise floors, joint seeds": [
+     3001,
+     3030,
+     30
+    ],
+    "D21 noise floors, split seeds": [
+     2001,
+     2030,
+     30
+    ],
+    "D21 noise floors, train seeds (r1/noise/e1_noise_floor.py SEED_BASE; g1b note: 30 seeds)": [
+     1001,
+     1030,
+     30
+    ],
+    "E1b audit seeds (r1/headroom/e1b_collect.py AUDIT_SEED_BASE; R1-E1B-RERUN2)": [
+     5001,
+     5006,
+     6
+    ],
+    "G.1b proposed training-seed block (RUNBOOK G.1b; sweep2/s2_c3b_lib.py G1B_SEED_BLOCK)": [
+     8001,
+     8010,
+     10
+    ],
+    "G.4 pilot instance seeds (authorizations/g4_t1_tasl_20261122.md)": [
+     4001,
+     4003,
+     3
+    ],
+    "S2-C3b prompt-measurement seeds (sweep2/s2_c3b_lib.py PROMPT_MEASUREMENT_SEEDS)": [
+     6101,
+     6108,
+     8
+    ],
+    "T1 G.5 instance seeds = P3 T1 split universe (r1/c3/p3_split.py T1_SEEDS)": [
+     5101,
+     5112,
+     12
+    ],
+    "Track S audit blocks (r1/tracks/collect.py AUDIT_SEED_BASES)": [
+     100000,
+     799999,
+     700000
+    ],
+    "Track S instance blocks (r1/tracks/collect.py INSTANCE_SEED_BLOCKS on trackS-ops-20261030)": [
+     30000,
+     39999,
+     10000
+    ],
+    "engineering smoke seeds (r1/e2e.py 999)": [
+     999,
+     999,
+     1
+    ],
+    "exam instance and audit seeds (r1/exam/namespace.py; sweep2/s2_c3b_lib.py EXAM_SEED_BLOCK 9001-9303)": [
+     9001,
+     9303,
+     303
+    ],
+    "supplementary screening measurement (R1-SCREEN-MEASURE; r1/noise/screen_design.py on mac-screen-measure-20261123)": [
+     3301,
+     3420,
+     120
+    ],
+    "sweep 1 and sweep 2 instance seeds = P3 T0 split universe (e1b_collect._instance_seed, k = 0..17)": [
+     100,
+     275,
+     90
+    ]
+   },
+   "verdict": "PASS"
+  },
+  "verdict": "PASS"
+ },
+ "driver_cgroup": "/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch06-driver-20261214a.scope",
+ "driver_sha256": "c03b6dd9ce2473a9304b33432557c50d93eb1649d0db2c9c01a22d6ccca80687",
+ "launch_fixture_call_index": 21,
+ "launch_spec_sha256": "048e5323b26ce0be5a793c2026e82558713dc2c437a3f16b6056e33e815c3366",
+ "live_proposer": {
+  "base_url": "http://100.106.74.50:8096/v1",
+  "health": "ok",
+  "host_attestation": {
+   "base_url": "http://100.106.74.50:8096/v1",
+   "gpu_model": "NVIDIA GeForce RTX 4090",
+   "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1",
+   "host": "TASL-7",
+   "lease_held": true,
+   "lease_path": "/home/dowling/r1_locks/gpu0.lock",
+   "model_file_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+   "observed_utc": "2026-12-14T17:32:03Z",
+   "pid": 3522285,
+   "schema": "d3c_proposer_attestation/v1",
+   "server_build_sha256": "b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b"
+  },
+  "model": "gemma4_31b"
+ },
+ "live_proposer_checked": true,
+ "memory_max": "8589934592",
+ "memory_swap_max": "0",
+ "out_root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-06",
+ "out_root_absent": true,
+ "own_pids": [
+  2663295
+ ],
+ "pass": true,
+ "prior_attempts": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "proposer_attestation_sha256": "34ba30ab68ea2f8aeb270c2f30760eb4f5a892a7b2a6a9980d316943af05097d",
+ "runtime_sha256": "70e1f5831c38bc232b59b079734a259d0bc7581ddf077d2ec0a83478d9ebf4b3",
+ "schema": "d3c_gate_a_dry06/v1",
+ "worker_cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch06-20261214a.scope"
+}
