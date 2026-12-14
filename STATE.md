@@ -437,6 +437,10 @@ checkouts) → final change set dispatched; then diff-only check, publish E2 + s
 launcher reads paper commit from the bound spec; addendum-bound pin_supersessions map; Gate A includes the driver's full dry pre-lease walk.
 Pilot exact-draw STOP (33/26,880 proposer collisions) → authorize the runner's fixed first-disjoint nonce rule, same master, reviewed, frozen.
 
+**07:07 inspection:** Pilot map frozen under the first-disjoint nonce rule (Local fb521887; map hash 45f42ce4; review 52f5b01b ACCEPT) → Compute -13
+read-only cross-check queued; launch-time STOP conditions retained. Local -18 scheduler: 421 focused passes, 0 new full-suite ids (production STOP kept).
+Compute working the D.3c consolidated fix (active). Writer -01 rule wording reported.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
