@@ -86,6 +86,8 @@ NOTE_KEYS = {
 COMMIT = re.compile(r"[0-9a-f]{40}")
 HEX = re.compile(r"[0-9a-f]{64}")
 UTC = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+PIN_SUPERSESSION_KEYS = frozenset({"sidecar", "worker_runtime", "harness_commit"})
+PLAN_ROW = re.compile(r"R1-[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 class SmokeStop(RuntimeError):
@@ -397,11 +399,14 @@ def _pin_supersessions(raw: Any) -> dict[str, dict[str, str]]:
     for key, row in raw.items():
         if not isinstance(key, str) or not key or key.strip() != key:
             raise SmokeStop("a pin_supersessions key is malformed")
+        if key not in PIN_SUPERSESSION_KEYS:
+            raise SmokeStop(f"pin_supersessions key is not in the coded allowlist: {key}")
         if not isinstance(row, dict) or set(row) != {"from_sha256", "to_sha256", "plan_row"}:
             raise SmokeStop(f"pin_supersessions[{key}] must use exactly from_sha256, to_sha256 and plan_row")
-        if not HEX.fullmatch(str(row["from_sha256"])) or not HEX.fullmatch(str(row["to_sha256"])):
+        pattern = COMMIT if key == "harness_commit" else HEX
+        if not pattern.fullmatch(str(row["from_sha256"])) or not pattern.fullmatch(str(row["to_sha256"])):
             raise SmokeStop(f"pin_supersessions[{key}] has an invalid sha256")
-        if not isinstance(row["plan_row"], str) or not row["plan_row"] or row["plan_row"].strip() != row["plan_row"]:
+        if not isinstance(row["plan_row"], str) or not PLAN_ROW.fullmatch(row["plan_row"]):
             raise SmokeStop(f"pin_supersessions[{key}] has an empty or malformed plan_row")
         supersessions[key] = {"from_sha256": row["from_sha256"], "to_sha256": row["to_sha256"],
                               "plan_row": row["plan_row"]}
@@ -409,11 +414,16 @@ def _pin_supersessions(raw: Any) -> dict[str, dict[str, str]]:
 
 
 def _check_pin_supersessions(supersessions: Mapping[str, Mapping[str, str]],
-                             pins: Mapping[str, str]) -> None:
+                             spec: R.LaunchSpec) -> None:
     for key, row in supersessions.items():
-        if key not in pins:
+        if key == "harness_commit":
+            if row["to_sha256"] != spec.harness_commit:
+                raise SmokeStop(
+                    "pin_supersessions[harness_commit] to_sha256 differs from the launch spec harness commit")
+            continue
+        if key not in spec.pins:
             raise SmokeStop(f"pin_supersessions names a pin absent from the launch spec: {key}")
-        if row["to_sha256"] != pins[key]:
+        if row["to_sha256"] != spec.pins[key]:
             raise SmokeStop(f"pin_supersessions[{key}] to_sha256 differs from the launch spec pin")
 
 
@@ -704,10 +714,29 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
     return focused_outputs
 
 
-def _validate_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec, out_root: Path) -> dict[str, Any]:
+def _validate_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec, out_root: Path, *,
+                             harness_root: Path | str | None = None) -> dict[str, Any]:
     receipt = _json_pin(binding["prior_attempts_path"], binding["prior_attempts_sha256"], "prior attempts receipt")
     supersessions = _pin_supersessions(binding.get("pin_supersessions", {}))
-    _check_pin_supersessions(supersessions, spec.pins)
+    _check_pin_supersessions(supersessions, spec)
+    harness_supersession = supersessions.get("harness_commit")
+    if harness_supersession is not None:
+        if harness_root is None:
+            raise SmokeStop("a harness_commit supersession requires the harness checkout to verify ancestry")
+        try:
+            subprocess.check_call(
+                ["git", "-C", str(harness_root), "merge-base", "--is-ancestor",
+                 harness_supersession["from_sha256"], spec.harness_commit],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise SmokeStop("the new harness commit is not a descendant of the superseded harness commit") from exc
+
+    def prior_harness_ok(actual: Any) -> None:
+        if actual == spec.harness_commit:
+            return
+        if harness_supersession is not None and actual == harness_supersession["from_sha256"]:
+            return
+        raise SmokeStop("a prior attempt harness commit is neither the launch harness nor a recorded supersession")
     if receipt.get("schema") != PRIOR_ATTEMPTS_SCHEMA or receipt.get("current_attempt") != spec.attempt or \
             not isinstance(receipt.get("attempts"), list):
         raise SmokeStop("the prior-attempts receipt has the wrong schema or current attempt")
@@ -775,10 +804,10 @@ def _validate_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec, out
         if terminal == "STOP.json":
             campaigns_done = terminal_payload.get("campaigns_done")
             _require_prior_pins(terminal_payload.get("pins"), spec.pins, supersessions)
+            prior_harness_ok(terminal_payload.get("harness_commit"))
             if terminal_payload.get("schema") != R.STOP_SCHEMA or terminal_payload.get("stage") != spec.stage or \
                     terminal_payload.get("launch_id") != spec.launch_id or terminal_payload.get("attempt") != row["attempt"] or \
                     terminal_payload.get("paper_commit") != row["paper_commit"] or \
-                    terminal_payload.get("harness_commit") != spec.harness_commit or \
                     not isinstance(campaigns_done, list) or any(not isinstance(cid, str) for cid in campaigns_done) or \
                     campaigns_done != expected_campaigns[:len(campaigns_done)] or not terminal_payload.get("error"):
                 raise SmokeStop("a prior STOP record has the wrong schema, launch, attempt, pins, or ordered coverage")
@@ -799,9 +828,11 @@ def _validate_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec, out
             campaigns_done = launch.get("campaigns") if isinstance(launch, dict) else None
             if isinstance(launch, dict):
                 _require_prior_pins(launch.get("pins"), spec.pins, supersessions)
+            if isinstance(launch, dict):
+                prior_harness_ok(launch.get("harness_commit"))
             if terminal_payload.get("schema") != SUMMARY_SCHEMA or not isinstance(launch, dict) or \
                     launch.get("launch_id") != spec.launch_id or launch.get("attempt") != row["attempt"] or \
-                    launch.get("paper_commit") != row["paper_commit"] or launch.get("harness_commit") != spec.harness_commit or \
+                    launch.get("paper_commit") != row["paper_commit"] or \
                     not isinstance(campaigns_done, list) or any(not isinstance(cid, str) for cid in campaigns_done) or \
                     campaigns_done != expected_campaigns or terminal_payload.get("verdict") not in {"PASS", "STOP"}:
                 raise SmokeStop("a prior smoke summary has the wrong schema, launch, attempt, pins, verdict, or ordered coverage")
@@ -846,9 +877,12 @@ def _validate_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec, out
                 raise SmokeStop(f"a prior completed campaign does not verify: {exc}") from exc
             if isinstance(run, dict):
                 _require_prior_pins(run.get("pins"), spec.pins, supersessions)
-            if not isinstance(run, dict) or run.get("schema") != R.RUN_SCHEMA or \
+            if not isinstance(run, dict):
+                raise SmokeStop("a prior completed campaign run record is not an object")
+            prior_harness_ok(run.get("harness_commit"))
+            if run.get("schema") != R.RUN_SCHEMA or \
                     run.get("launch_id") != spec.launch_id or run.get("attempt") != row["attempt"] or \
-                    run.get("paper_commit") != row["paper_commit"] or run.get("harness_commit") != spec.harness_commit or \
+                    run.get("paper_commit") != row["paper_commit"] or \
                     run.get("campaign") != cid:
                 raise SmokeStop("a prior completed campaign run record has the wrong identity or pins")
             try:
@@ -997,7 +1031,7 @@ def validate_bindings(note: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapp
         raise SmokeStop("the launch spec does not bind the addendum's fresh-attempt declaration")
     if binding["driver_sha256"] != sha256_file(Path(__file__)):
         raise SmokeStop("the launch-binding addendum does not bind this driver")
-    _check_pin_supersessions(_pin_supersessions(binding["pin_supersessions"]), spec.pins)
+    _check_pin_supersessions(_pin_supersessions(binding["pin_supersessions"]), spec)
     if not isinstance(runtime.get("paper_file_pins"), dict) or not isinstance(runtime.get("harness_file_pins"), dict):
         raise SmokeStop("the runtime file-pin maps must be objects")
     if _mapping_sha(runtime["paper_file_pins"]) != binding["paper_file_pins_sha256"] or \
@@ -2072,7 +2106,8 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
         if out_candidate.is_relative_to(root.resolve()):
             raise SmokeStop(f"the smoke output root must stay outside the {label}")
     out = _validate_attempt_root_binding(spec, binding, out_root)
-    prior_attempts = _validate_prior_attempts(binding, spec, out)
+    prior_attempts = _validate_prior_attempts(binding, spec, out,
+                                              harness_root=Path(runtime["harness_root"]))
     if out.exists() or out.is_symlink():
         raise SmokeStop("the smoke attempt root exists; attempts never resume")
     try:

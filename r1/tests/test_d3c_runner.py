@@ -320,11 +320,13 @@ def test_harness_adapter_passes_c1_c2_c3_contract_and_a0_switch(tmp_path):
     assert a0["controller"] is None and a0["keep_rule"] is None and a0["execute_duplicates"] is True
     assert a0["worker_run_cap"] == 20 and a0["llm_call_cap"] == 80 and a0["verify_seeds"] is None
     assert a0["train_seed"] == 71013 and a0["split_seed"] == 71013
+    assert "data_manifest_sha256" not in a0
     _run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "h2",
                    campaign=adapter.campaign("A2", "mlgym_fmnist", 71013), worker_admission=_admission())
     a2 = harness.calls[-1]
     assert a2["controller"] == "controller" and a2["keep_rule"] == "keep"
     assert a2["execute_duplicates"] is False and a2["verify_seeds"] == spec.verify_seeds(71013, 3)
+    assert "data_manifest_sha256" not in a2
     assert "verify_seed_provider" not in a0 and "verify_seed_provider" not in a2
     per_call = R.LaunchSpec.from_launch(_launch_payload(policy="per_call"))
     assert R.check_preconditions(per_call)["verdict"] == "PASS"
@@ -455,3 +457,19 @@ def test_verify_state_without_an_earlier_pre_run_tree_fails_closed(tmp_path):
                          "code_state_sha256": _hex("unseen"), "elapsed_seconds_info_only": 1.0,
                          "seeds": {"train": 71013, "split": 71013},
                          "outcome": {"kind": "ok", "value": 0.5}})
+
+
+def test_harness_adapter_binds_the_dataset_manifest_pin_for_a_declared_data_link(tmp_path):
+    node_dir = _tree(tmp_path / "node")
+    outside = tmp_path / "outside_data"
+    outside.mkdir()
+    (node_dir / "data").symlink_to(outside, target_is_directory=True)
+    spec = R.LaunchSpec.from_launch(_launch_payload())
+    harness = _FakeHarness(node_dir)
+    adapter = R.HarnessCampaign(harness=harness, launch=spec, node_spec=_NodeSpec(), node_dir=node_dir,
+                                manager="manager", limits="limits",
+                                controllers={"A2": "controller"}, keep_rules={"A2": "keep"},
+                                unisolated_reason="synthetic")
+    _run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "data-link",
+                   campaign=adapter.campaign("A2", "mlgym_fmnist", 71013), worker_admission=_admission())
+    assert harness.calls[-1]["data_manifest_sha256"] == spec.pins["dataset"]
