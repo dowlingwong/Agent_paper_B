@@ -551,6 +551,10 @@ driver scope; proposer pid 3522285). Local and Writer panes dead on the API spen
 Writer high) — OPENAI_DSH_ROLES = () in tools/start_workers.py (DSH/API path kept for re-enable). Restarted (panes were dead); both in their first round.
 Writer resumes writer/20261214-02 Q1 v1.1.
 
+**~20:10 (author "local 切到deepseek flash，high，DSH"):** Local now on DSH, deepseek-official / deepseek-flash, reasoningEffort high (tools/deepseek_dsh_worker.py;
+DSH saved credential, no key file; token ledger .deepseek-dsh-tokens). Switched at an idle boundary (Codex round finished first). Writer stays on Codex +
+ChatGPT (gpt-6.3-astra high). Launcher backup _tool_backups/start_workers.py.bak-20261214-before-local-deepseek.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
