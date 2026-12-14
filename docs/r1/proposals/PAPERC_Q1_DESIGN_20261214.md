@@ -1,8 +1,8 @@
-# Paper C Q1 v1.1 · Does looking one edit ahead beat tuning a keep threshold?
+# Paper C Q1 v1.2 · Does looking one edit ahead beat tuning a keep threshold?
 
 14 December 2026 · `writer/20261214-02` · **Design only. Do not collect.** Revision of
-[`4b40fa83`](https://github.com/dowlingwong/Agent_paper_B/commit/4b40fa834674604d80c96cbec452f86633955aee)
-after [Tier E requested revision](https://github.com/dowlingwong/Agent_paper_B/blob/980b036fdf0c6dceedf2c057589efed39f1fa431/reports/20261214-paperc-q1-design-review.md).
+[v1.1](https://github.com/dowlingwong/Agent_paper_B/commit/a3c3dde448c433782e63677f735d78f4917c49e3)
+after [Tier E re-review](https://github.com/dowlingwong/Agent_paper_B/blob/938e7eab3ea43accba0940c6707b835131a11794/reports/20261214-paperc-q1-design-review.md).
 The [ICML plan](../../../canon/PAPER_C_PLAN.md) at `d24a0159` and [published decisions](../PLAN.md#10-open-decisions)
 remain in force. No seed allocation, launch, protected access, retry, release or change to a frozen analysis.
 
@@ -10,6 +10,14 @@ A candidate ties the incumbent. Keeping it might make the next edit more valuabl
 search might simply discard too many ties. Give a fixed threshold every chance to fix that
 second problem, including the option to keep every eligible edit. Then restart each policy
 from the same point and compare their final validation gains on fresh splits.
+
+**Recommendation · defer Q1, including its first live screen (G1).** On 24 development
+forks, always keeping won every leave-one-out refit. Choosing the better observed action
+in hindsight gained only 0.000279 in accuracy over always keeping under the same subsequent
+policy (§2). This suggests the proposed screen would stop at the most permissive rule.
+We still lack evidence about how often a different incumbent leads to a better next edit.
+If the author wants whole-campaign measurements now, consider only the standalone descriptive
+study below. It ends after at most 32 paired starts, whatever the result.
 
 **Proposed primary contrast L minus S\*, pending author amendment of canon §2.** L anticipates the
 next opportunity. S\* uses one cutoff tuned on development campaigns. Select and test L
@@ -19,14 +27,15 @@ both choices have the same future value `V(w,c)`. Comparing `m + V` with `V` is 
 `m > 0`, already on the static grid. No fitted dynamic program can improve that E2 decision
 under this model. The execute decision (E1) stays fixed throughout.
 
-**Two separate author decisions remain open.** The current alternative is L versus B,
+**Two scope decisions remain open for the author.** The current alternative is L versus B,
 with a tuned static secondary. If retained, select against B too and return for redesign
 and review. A win could just reflect a better cutoff. Do not switch analyses after seeing
 results. Independently, `R1-PAPERC-LOOKAHEAD-SCOPE` orders Q2 before Q1. The digits Q2
 rule kept all 15 late candidates, exactly like always-keep. `R1-PAPERC-Q2-FREEZE-STOP`
 closed that line. Neither that STOP nor the [computed oracle examples](paperc_icml_outline_20261213/README.md)
-satisfy the prospective real-fork prerequisite. Keep the late-fork line closed. Drop any title promising predictable beneficial switches. Without
-an explicit sequencing exception, defer Q1. The Q3 training gate under `R1-PAPERC-GONOGO` stays in force.
+satisfy the prospective real-fork prerequisite. Keep the late-fork line closed and retain
+the Q2-before-Q1 order. Drop any title promising predictable beneficial switches.
+The Q3 training gate under `R1-PAPERC-GONOGO` stays in force.
 
 ## 1. What is measured and held fixed?
 
@@ -73,9 +82,11 @@ Log inputs, forecast, code hashes and recommendations before acting. Missing or 
 required inputs stop the stage. The a03 extractor checks **B** actions only. A new reviewed
 adapter must replay each specified rule.
 
-## 2. Spend first on finding out whether the decision matters
+## 2. How much can the keep decision change?
 
-Each step below has a fixed endpoint and its own review. No automatic transition.
+G0 uses existing development evidence. The descriptive study is the only new option
+proposed for consideration now. G1 as a Q1 gate and all later stages are deferred.
+Each stage would require separate review and approval. No automatic transition.
 
 **G0 · desk evidence, no new runs.** [Local's reviewed check](https://github.com/dowlingwong/Agent_paper_B/blob/7be0d5cbd25801066674a7d38d3583c0c1455d8d/docs/r1/reports/paperc_q1_desk_20261214/README.md)
 finds no binding call cap in 60 a03 roots, 24 fork references or 96 branches. At the
@@ -86,27 +97,67 @@ continuation. This is not a bound on a new campaign. The [889/1,200 near-thresho
 show how often edits were close to the cutoff. The a03 summary lacks root-level paired
 start and endpoint audits, so `SD(Y_B)` remains **unmeasured**. Do not infer it from quantiles or forced forks.
 With equal arm SD `s`, paired SD would be `s√(2−2ρ)`, e.g. `0.71s–1.41s` for correlation
-0.75 to 0. Only a separately approved G1 could measure this spread.
+0.75 to 0. Measuring that spread requires complete paired campaigns.
 
-**G1 · headroom, before any support collection.** If separately approved, run 32 fresh
-development roots × six policies (about **9.2 held GPU-hours** typical). First verify
-all 32 paired roots and their audits. Any incomplete root blocks the screen.
-Keep iff `m > h`. The six rules use `h/σ = 0, −0.25, +0.25, −0.5, +0.5, −∞` in tie priority, last = always-keep.
+### Optional descriptive keep-threshold study
+
+Does keeping more edits, including measured ties, change the final gain on digits?
+Compare the same six fixed rules on each of 32 fresh development starts. Keep iff
+`m > h`, with `h/σ = 0, −0.25, +0.25, −0.5, +0.5, −∞` in tie priority.
+The first rule is B and the last always keeps. Use §1, the §3 G1 assignment and checks
+and the G1 cost row in §6. Use a distinct stage ID for the descriptive study.
+Eight batches of four paired roots give 192 campaigns, up to 15,360 local calls and
+6,112 CPU executions before recovery. Typical held time is 9.2 GPU-hours.
+
+Report all six mean gains and their root-level SDs, all 15 paired mean differences with SDs,
+correlations where defined, zero differences, failures and actual costs. For each pair,
+count roots with no divergence and record the first differing decision on the common
+history, its direction, whether the measurement tied and the remaining budgets.
+Show how often each rule keeps measured ties on its own paths. Later proposals may
+differ, so a gain cannot be attributed to keeping ties alone. Require 32 complete roots
+for the comparison. Apply the loss rule in §§3–4. Report missingness even if stopped.
+
+Close after this block. No lookahead arm, Q1 verdict, tuning for later use, support
+collection or test follows. Do not count these roots toward any future gate or test.
+Author agreement on scope, independent review and a signed stage are still required.
+
+### Deferred Q1 path
+
+**G1 · screen before support.** Only if Q1 is reopened under the published order or
+an explicit amendment, use 32 fresh paired starts and the six rules above. If the
+descriptive study ran, require a new disjoint manifest and seed namespace first.
+Verify all 32 paired roots and their audits. Any incomplete root blocks the screen.
 Rank by mean audited development gain. Report every paired SD, `SD(Y_B)`, correlation,
 zero mass, first divergence, both switch directions, remaining budgets and failures.
+Evaluate both stop rules on the completed block before deciding whether to proceed.
 
-1. If always-keep is joint or sole best, **stop and redesign**. A constant preference is
-   plausible enough to defer the 600-root support block.
-2. Let `R` be largest minus smallest arm mean. For each of the five non-B rules compute
-   its paired difference from B and upper endpoint `mean + t(.99,31) × SE` (one-sided
-   Bonferroni across five). For this screen only use the observed constant at zero SD.
-   Let `U` be the maximum of these and zero. If `R < 0.001` **and** `U < 0.002`, stop for
+1. Compute the best grid mean minus the always-keep mean. If the gap is **at most
+   δ/2 = 0.001**, including ties and an outright always-keep win, **stop before G2**.
+   A fixed preference for keeping could explain the apparent opportunity. Close this
+   digits E2 design. The proposed redesign moves the choice to **E1**, before training,
+   where skipping saves a worker credit. Hold E2 fixed at B. First screen how often
+   the predicted value of execution falls within 0.5σ of the declared price
+   `g = 0.1σ` under `R1-PAPERC-RELEVANCE` and
+   [§A.2](../../../paperC/docs/PLAN_ADDENDUM_20261119.md). Require a share ≥10% and
+   a 95% root-cluster lower limit ≥5%. Report the 0.25σ and 1σ bands too.
+   Require a new scope decision and reviewed design first. Do not repurpose
+   G1 roots or relax the E2 cutoff.
+2. Let `R` be the largest minus smallest arm mean. For each non-B rule j,
+   form the 32 paired differences from B with mean `d_j` and sample SD `s_j`.
+   Use `U_j = d_j + t(.99,31) × s_j/√32` (one-sided Bonferroni across five).
+   If the paired SD is zero, `U_j` is that rule's observed constant difference.
+   Set `U = max(0, U_1, …, U_5)`. If `R < 0.001` **and** `U < 0.002`, stop for
    limited headroom on this grid. This heuristic can miss a useful dynamic rule.
-3. Otherwise report the costs and rerun the §5 scenarios with each observed paired
-   SD and tie fraction (replace .6 with the non-tie fraction in both denominators,
-   report a degenerate pair as unsized) before a separate support decision. No favorable subset, extension
-   or smaller margin. The static pairs cannot supply the future L variance.
-   Freeze the G1 winner `S0` for logging only. An inconclusive screen is not evidence for L.
+
+Rule 2 always implies rule 1 because the gap to always-keep cannot exceed `R`.
+Report both reasons when they apply. Rule 2 distinguishes a narrow spread across
+the entire grid from a competitive always-keep rule on a grid with large differences.
+
+Report costs in every case. Only if neither rule fires, rerun the §5 scenarios with
+each observed paired SD and tie fraction before a separate support decision. Replace .6 with the non-tie
+fraction in both denominators and report a degenerate pair as unsized. No favorable
+subset, extension or smaller margin. The static pairs cannot supply the future L variance.
+Freeze the G1 winner `S0` for logging only. An inconclusive screen is not evidence for L.
 
 **G2 · train and check support.** Follow the [15-component design](../../../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
 and `R1-PAPERC-OPE-SUPPORT`. On 600 new roots use 40 per component (32 fit, eight held
@@ -163,8 +214,12 @@ audits. Apply all three checks on the resulting 48-root S\* panel.
   roots in each half. This minimum is two fifths of a grid step, not floating-point noise.
 
 Rank survivors by paired mean `L−S*` on the 48 G3 roots, ties to half weight. **Stop if
-the best difference is ≤0.** Report all scores and exclusions. The screen can reject good
-policies. Reserve claims for a fresh test. Freeze the [matched-level guard](../../../paperC/docs/proposals/PAPER_C_SEQUENTIAL_POLICY_PLAN_20261104.md#L70-L71)
+the best difference is ≤0.** Report all scores and exclusions. The same 48 roots contribute
+to the 80 used to tune S\*. Selecting the highest static mean favors rules that did
+unusually well on these roots. This biases each fixed L's development difference
+downward and can trigger an early stop. Choosing the better L can bias its score
+upward. Neither effect licenses a correction after selection. Reserve claims for a
+fresh test. Freeze the [matched-level guard](../../../paperC/docs/proposals/PAPER_C_SEQUENTIAL_POLICY_PLAN_20261104.md#L70-L71)
 M at one static cutoff equal to the arithmetic mean of all `h_L` actually used on the chosen
 L's eligible G3 visits, including terminal choices. Never estimate it on test. An empty
 panel fails. Record per-root counts and compare the test-time cutoff distribution to this
@@ -180,7 +235,8 @@ fixed `n`, reviewed manifest, launch and separate approval before a fresh four-a
 
 ## 3. Seed and execution contract
 
-Illustrative capacity only, no roster. Index G1, G2, G3, G4 and test by `j=0…4`. Use
+Illustrative capacity only, no roster. Retain the v1.1 random keys and logger
+versions unchanged in this text revision. Index G1, G2, G3, G4 and test by `j=0…4`. Use
 half-open windows of width 500,000 from 50,000,000. Root `i=0…599` has base
 `s=50000000+500000j+512i`. Slot 0 identifies the instance. Use `s` as **both** train and split
 seed for start and every search run, not a new draw per trial. Slots 1–10 are `s+k` for
@@ -240,23 +296,28 @@ failures or unfavorable outcomes. No recovery of a closed stage.
 
 Use the [19 November addendum](../../../paperC/docs/PLAN_ADDENDUM_20261119.md) §§A.3–D.
 Budget exhaustion and charged invalid parses are outcomes. Require complete development
-blocks. In test tolerate at most **one** independently documented non-STOP truncation
-(e.g. an uncharged exhausted parse) in one non-placebo campaign outside the four replay
-roots, with per-arm rate spread ≤`1/n`. No missing receipt or protocol exception qualifies.
-Exceeding either limit is a STOP for pooled inference. Report counts by arm, reason and stratum.
-Omit a truncated pair only for the affected contrast, show retained and assigned denominators
-and the independence assumption. For a missing L with observed S\* endpoint `a`, vary D
-in `[−a,1−a]`. For a missing S\* with observed L `b`, use `[b−1,b]`. Common start cancels.
-Report extremes of the mean and the smallest interval covering both endpoint intervals.
-The lower limit is concave in the missing value and the upper limit is convex, so this
-envelope covers all intervening intervals. For each claim require its criterion to hold
-for the envelope and the retained pairs. Otherwise report that claim as inconclusive. Never substitute zero or replace a root.
+blocks. A verified recovery under §3 leaves one complete root. **One unrecovered
+campaign or required audit makes the assigned root incomplete. Stop the stage.**
+For a test loss, declare all Q1 claims inconclusive, including superiority and
+equivalence. Require zero incomplete roots and zero between-arm imbalance in
+unrecovered losses. Report all attempts, assigned and complete counts,
+truncations by arm, reason and state cluster, and costs. Preserve any stricter protocol
+STOP. Never replace a root, impute zero or decide on the remaining pairs.
 
-Regress D on an intercept and centered ten-seed start mean. The OLS intercept equals the
-paired mean. Use it directly for constant starts. Report the residual OLS SE where defined,
-but use **marginal** `SD(D)/√r` for the decision over `r` paired roots, no credit for fitting
-the center. This variance convention needs review. Use the same estimator in simulation and
-a two-sided 95% paired t interval `[l,u]`. Undefined or zero variance gives no verdict.
+For example, if L is missing and S\* has final accuracy `a`, the shared start cancels
+and `D` lies in `[−a,1−a]`. One such unknown spans `1/n` in the assigned mean.
+At 192 roots this is 0.00521, over 2.5 times the 0.002 margin. Even a narrow interval
+on the other 191 pairs cannot recover the missing comparison.
+
+**Proposed pre-declaration for complete tests.** Regress D on an intercept and the
+ten-seed start accuracy centered at its sample mean. Use the OLS intercept, equal to
+the paired mean, with an intercept-only fit for constant starts. Across fresh starts
+the center itself varies. For both decisions and all power simulations use the
+marginal root standard error `s_D/√n`, where `s_D² = Σ(D_i − mean(D))²/(n−1)`.
+Use `[l,u] = mean(D) ± t(.975,n−1) × s_D/√n`. Show the residual OLS standard error
+where defined as a diagnostic only. Zero or undefined paired variance yields no verdict.
+This convention is fixed in the proposal below. The calibration failure in §5 blocks
+its use for a confirmatory test.
 Under `R1-PAPERC-DELTA` and `R1-PAPERC-EQUIV-DESIGN`, the [frozen paired noise
 scale](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md) of 0.006613 gives
 `δ=max(0.002,0.25×0.006613)=0.002`. The floor preserves the agreed minimum improvement even when
@@ -272,12 +333,14 @@ even if both pass. Show L−B, S\*−B and L−M with unadjusted descriptive pai
 | Observation | Permitted reading |
 |---|---|
 | Q2 STOP, G1 futility, failed support or no eligible L | Report the particular failure. A development failure leaves the value of planning unresolved. |
+| Descriptive study only | Report how the six static policies performed. No evidence comparing L with any rule. |
+| Any incomplete test root after permitted recovery | Stop. All Q1 claims are inconclusive. |
 | Development S\* ≥ L | Stop before test. Report the failed development comparison. |
 | Test `u<0` | L did worse than the tuned threshold. This contradicts the predicted direction even if the difference is practically small. |
 | Powered `l>−δ` and `u<δ` | No material advantage either way for this locked pair, start law and caps. Other planners remain untested. |
 | `0<l≤δ` | Positive validation gain. The lower limit does not clear the floor. May also be equivalent. |
 | `l>δ` | Material gain for this policy. If M matches or beats L, a level change remains an explanation. Even a favorable descriptive L−M is not a causal channel test. |
-| Neither test passes, invalid sensitivity or uncalibrated inference | Inconclusive or untestable as applicable. A win over B alone does not answer the proposed primary question. |
+| Interval includes zero without powered equivalence, or inference is uncalibrated | Inconclusive or untestable as applicable. A win over B alone does not answer the proposed primary question. |
 
 Report first divergence, occupancy, switches in both directions, ties, binding cap, unused
 credits and repeated bad proposals, invalid trials by cause and scope refusals per call with
@@ -292,7 +355,7 @@ near .0032 does not measure whole-policy SD. Use **.008 central**, .012 stress a
 mean and 40% ties. Equivalence for one locked pair is a realistic target. At 192 roots the central complete-test probability of detecting
 +.001 is only .407. Even at +.003 the chance of clearing the .002 floor is .374.
 
-| Paired SD | n | Superiority at +.001 / +.002 | Practical at +.003 | TOST at 0 | With test loss, superiority +.002 / TOST 0, conservative |
+| Paired SD | n | Superiority at +.001 / +.002 | Practical at +.003 | TOST at 0 | With test loss, superiority +.002 / TOST 0 |
 |---|---:|---:|---:|---:|---:|
 | .008 | 96 | .221 / .666 | .194 | .360 | .651 / .352 |
 | .008 | 192 | .407 / .930 | .374 | .861 | .889 / .823 |
@@ -320,8 +383,8 @@ Reuse draws across effects. Monte Carlo SE ≤.00354 (about .0011 at .025).
   the first four roots, else four. With `h=1−(1−q)^k`, start at `(A,B)=(1,0)` and update
   simultaneously to `((A+B)(1−h), A h(1−h))`, tracking clean versus recovered last root.
   This excludes consecutive losses and failed replays. Multiply terminal `A+B` by
-  `(1−e)^(4n+4)`. The last column counts even tolerated truncations as non-decisions for
-  a conservative projection, assuming reserves cover allowed retries. At 192 this factor
+  `(1−e)^(4n+4)`. Any unrecovered loss counts as a non-decision, as in §4.
+  The projection assumes reserves cover allowed retries. At 192 this factor
   is .956. At `q=.005,e=.00025` it is .711 and central projected TOST falls to .612.
   No assumed probability of clearing G0–G4 enters power.
 * **Sensitivity to development selection.** Hold S\* fixed and both Ls eligible. Reset
@@ -331,11 +394,12 @@ Reuse draws across effects. Monte Carlo SE ≤.00354 (about .0011 at .025).
   higher estimate only if positive. Draw U then X as above for every study using that
   winner's true effect as b. At n=192, .879 clear **this screen alone**. Among those,
   mean selection optimism is .000624 and complete-test superiority power .380 (.363
-  including the conservative test-loss factor). This does not model learning S\* or L.
+  including the test-loss factor). Holding S\* fixed omits the downward bias from
+  grid selection on shared roots. This scenario isolates L selection only.
 
 Before any n is fixed, require independent calibration with actual development-root
 resampling, grid tuning, transition fits, eligibility, selection, pairing, ten-seed audits,
-correlated failures, recovery and bounded sensitivity. Report pretest attrition separately,
+correlated failures, recovery and the one-loss stop. Report pretest attrition separately,
 then size, coverage and power among studies reaching test including test losses. Resolve
 boundary inflation by a reviewed calibrated procedure and repeat simulations **before**
 test or defer. We propose ≥.80 power at +δ for confirmatory superiority and apply the separate
@@ -368,14 +432,24 @@ recovery and overhead. Reserve up to another full unit per eligible retry (conse
 upper envelope of twice the counts), plus startup, fitting, isolation, tokens, storage and
 transfer, in the signed limits. No available slot or spending authority assumed. Paper B first.
 
-**Proposed rows for author review**
+**Proposed scope rows for author review**
 
 * `R1-PAPERC-Q1-REFERENCE — For digits E2 with E1 fixed, amend canon §2 to select and test
   L against the development-tuned static S* including always-keep. Retain the exogenous
   budget-aware B (h=0) and the matched-level cutoff as secondary controls.`
-* `R1-PAPERC-Q1-ORDER — Permit Q1 consideration after the Q2 STOP without a new real-fork
-  test. Require G0 desk review and a separately approved G1 headroom screen before support.
-  Keep Q2 closed. No collection, reservation, release or Q3 change by this row.`
+* `R1-PAPERC-Q1-ORDER — Keep Q2 closed on late digits forks and retain the existing
+  sequence. Defer Q1 including G1 as a gate. If requested, consider only the separate
+  descriptive six-rule study on 32 fresh development roots. It cannot satisfy a Q1
+  prerequisite or advance to another stage. No collection, reservation, release or
+  Q3 change by this row.`
+
+**Proposed inference clause for the pre-declaration**
+
+* `R1-PAPERC-Q1-INFERENCE — For any future digits Q1 design, keep the centered-start
+  OLS intercept and use the marginal paired sample SD divided by √n for both tests
+  and their power simulations. Report the residual SE only as a diagnostic. One
+  incomplete test root after authorized recovery precludes all Q1 claims. Require
+  independent calibration before sizing. This proposal grants no test authority.`
 
 Deferring the real comparison entirely costs no new campaign time. The coordinator
 routes independent review and scope decisions. Local supplies validated policy, seed,
