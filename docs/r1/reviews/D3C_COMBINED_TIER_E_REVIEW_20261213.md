@@ -759,3 +759,81 @@ Harness `100dd560`, my desk run: focused lane **71 passed, 1 skipped** (Linux-on
 
 - `prior-attempts-v4` rows 1–3 must carry `paper_commit` `e277cf48dbfa0ea811329f457e19ee3ff13c19b7`.
 - The matched suite and the other receipts must be regenerated at the final launch commit.
+
+---
+
+## Launch-04 preparation, revision B (`compute-20261214-10-launch04-prep` @ `52648c40`)
+
+**Verdict: ACCEPT revision B** with three mandatory items (L4-1 to L4-3). All three belong in the single change set that refreshes the proposer attestation before launch. That change set then needs a diff-only check of the final bytes.
+
+### (1) Launcher
+
+The candidate `d3c_sidecar_launcher.py` (`42086633…`) differs from the accepted `1aa56d377` file in exactly one line: `PAPER = "e277cf48…"` → `"2bd42a46…"`.
+
+The launcher's other constants are still correct:
+- `HARNESS` `100dd560`
+- `GPU` `GPU-4d623e76…`
+- `LEASE` `gpu0.lock`
+- `MANIFEST` `8f507a54`. `DEPLOYMENT_PINS` at `2bd42a46` still hashes to `8f507a54`.
+
+### (2) Diffs, compared leaf by leaf with my own script
+
+**runtime-03 → runtime-04b:**
+- every checkout path moves from `launch-r2/{paper,harness}` to `launch-04/{paper,harness}`;
+- `paper_file_pins["r1/c3/d3c_smoke.py"]` changes from `d44cb10f` to `83d68cce`;
+- `sidecar_runtime_path` and `sidecar_command[3,5,7,9,11,13]` change: launcher, launch-04b, runtime-04b, paper, fresh intent, fresh owner;
+- nothing else changes.
+
+**launch-03 → launch-04b:**
+- attempt 3 → 4, and fresh root `launch-04`;
+- `paper_commit` → `2bd42a46`;
+- `pins.sidecar` → `42086633`;
+- `notes.independent_review_commit` → `1b3900b4`;
+- `notes.smoke_runtime_sha256` → `4b2a50e2`.
+
+**prior-attempts v3 → v4:**
+- rows 1 and 2 gain `paper_commit` `e277cf48`;
+- row 3 is added for launch-03: TASL-2, `GPU-4d623e76`, RTX 4090, seal `19b6a505`, `paper_commit` `e277cf48`;
+- `current_attempt` → 4.
+
+**Receipts:**
+- final fixture: candidate `2bd42a46`, tree `33efee4c`, which equals `git rev-parse 2bd42a46^{tree}`; harness `100dd560`; 0 skipped;
+- matched suite: base `8d7b1a3e`, tip `2bd42a46`, the exact command, `new_failure_error_ids` = `[]`;
+- launch fixture: `b5e55cae…`.
+
+### (3) Addendum E2 (`d65250bd…`)
+
+**What is correct.** The JSON block has exactly 18 keys. It binds:
+- launch commit `2bd42a46` (through `launch_spec` `a363c92e`), driver `83d68cce`, and the launch-fixture receipt `b5e55cae`;
+- the final-fixture, matched-suite and prior-attempts receipts;
+- `independent_review_commit` `1b3900b4`, which equals `launch-04b.notes`;
+- the attempt root, which equals `launch-04b.notes`;
+- pin-map hashes that I recomputed from runtime-04b (paper `e5c32b48`, harness `77475347`).
+
+The prose names both review commits and the sidecar `42086633`. It also states the limitation: the check "guards against version drift and the wrong fixture, not against defects shared by the builder and the sidecar".
+
+**L4-1 (mandatory, text).** The paragraph that begins "This addendum binds a fresh attempt `launch-04`…" is left over from revision A. It says `--launch launch-04.json` and `--runtime runtime-04.json`, and it says the launcher stays byte-identical. Both statements contradict revision B, which uses `launch-04b.json` and `runtime-04b.json` and a new launcher. Correct that paragraph in the refreshed addendum.
+
+### (4) Other hard-coded commits or hashes
+
+I grepped everything in the bundle for `e277cf48`. It appears only in prose and in the prior-attempt rows, both of which are correct.
+
+- The adapter (`02e74522`) has no commit constant, only the upstream port.
+- The worker runtime record and the node spec carry no commit.
+- The snapshot policy's `approved_review_commit` `fe1af60f` is checked only for format. It is acceptable because the policy itself is unchanged.
+
+**L4-2 (mandatory).** There is no launch-04b wrapper in the bundle. `run-launch-03.sh` hard-codes `PAPER=…/launch-r2/paper`, `launch-03`/`runtime-03` paths and their hashes. It would fail closed, but it cannot launch attempt 4. Include a `run-launch-04b.sh` in the final change set that has:
+- `PAPER=…/launch-04/paper` and `HARNESS=…/launch-04/harness`;
+- `LAUNCH`, `RUNTIME` and `ADD` set to the final bytes, with their SHA-256s;
+- `OUT=…/launch-04`.
+
+It must be checked in the same diff.
+
+**L4-3 (mandatory, launch-time liveness).** The proposer attestation `2a538b5f` is stale: the proposer was released at `2026-12-14T00:38:53Z`. Refresh it as planned, changing only `proposer_attestation_sha256` and the hashes derived from it. If the new llama PID, adapter bind address or adapter PID differ, also correct the extra-key `proposer_adapter.argv` record, which is still stale (`.51` / `<LLAMA_PID>`).
+
+Before submitting, confirm all of the following:
+- the worker scope `d3c-smoke-worker-d3c-smoke-20261213b` still exists, since it was created with `sleep 86400`;
+- `own_pids` `1184172` is still the live tmux server that will launch the run;
+- `launch-04/paper` and `launch-04/harness` are clean at `2bd42a46` and `100dd560`.
+
+If any of these changed, recreate it and bind the new value in the same change set.
