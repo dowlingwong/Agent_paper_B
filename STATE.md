@@ -570,6 +570,9 @@ launch-07 prep (no proposer) dispatched. Author to be informed of the stricter f
 
 **21:07 heartbeat:** holder OK; Compute preparing launch-07 (driver scope set-up; active); matched suite at c4a3a538 pending; Local/Writer idle.
 
+**21:37 inspection:** monitor-retry matched suite job c: only new id = the M9 race (R1-D3C-M9-RACE-EXCLUSION) → PASS; merged c4a3a538 + R1-D3C-MONITOR-RETRY
+on main; launch-07 prep (which had self-STOPped on that id) resumes with the exclusion coded. Writer verified merged proof text.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
