@@ -460,6 +460,9 @@ attempt 5 (launch-05) authorized; 6.2 GPU-h threshold will be crossed → report
 
 **10:07 heartbeat:** holder OK; Compute preparing launch-05 (starting the fresh TASL-7 proposer now — counts toward GPU-h); Local/Writer idle.
 
+**10:37 inspection:** D.3c launch-05 prepared (935e7660): sibling delegated scopes under app.slice (driver scope + 8 GiB worker scope); Gate A static +
+dry walk [1..4] + live fork+join probe PASS; addendum F 56767c69; proposer pid 3443900 live since 09:08Z → Gate B sent (incl. placement ruling).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
