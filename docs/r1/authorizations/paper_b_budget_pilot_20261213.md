@@ -1,6 +1,6 @@
 # Paper B external budget pilot P · unsigned launch declaration
 
-**Draft for review · revision 3 with P1 · writer/20261213-21 · 13 December 2026**
+**Draft for review · revision 3 with P1 and provisional seeds · writer/20261214-01 · 14 December 2026**
 
 Does Kev gain more over a fitted task threshold when both searches can spend
 40 training runs instead of five? We have no measurement of that change.
@@ -122,7 +122,7 @@ in the daily summary. The author can stop or reverse the stage.
 ## One start gives four independent resets
 
 Use the [v1.1 design](https://github.com/dowlingwong/Agent_paper_B/blob/24dea8d209cf81d662d3fdaac9dc77304d8d93f6/docs/r1/proposals/PAPER_B_BUDGET_SCALING_20261213.md)
-with the [revision 7](D3_PREDECLARATION_DRAFT_20261129_R7.md) T0 generator,
+with the [revision 7](D3_PREDECLARATION_DRAFT_20261129_R7.md) T0 generator for starting configurations,
 [fixed task margins](../reports/d3_g2_20261127/d3_constants.json) and
 [frozen A5](d3b_20261208.md). Keep the original paths byte-identical.
 The new runner must implement the pilot's caps, seeds, assignment, charging,
@@ -142,6 +142,20 @@ audits in that unit. Assign no donors, forks, intermediate caps or extra arms.
 | 5 | openml_ionosphere | 8 | 32 |
 | 6 | openml_sonar | 8 | 32 |
 | 7 | tabular_mlp | 8 | 32 |
+
+**Provisional seed allocation.** For this pilot only, the
+[coordinator's ruling](https://github.com/dowlingwong/Agent_paper_B/blob/daa7dbb68b3cc622983e975148930262bbe25162/tasks/local/20261214-01-pilot-seed-block.md#L15-L26)
+replaces v1.1's instance-seed sampling rule with a fresh reserved block 6901–6956.
+Before shuffling, set `seed = 6901 + 8t + i`,
+where `t` is the task index (0–6) in `d3_analysis.NODES` order above and
+`i` is the start index (0–7) within that task. Execution order stays random.
+
+The [generator bounds](https://github.com/dowlingwong/Agent_paper_B/blob/a1dc0241a382499c71c863b155ea3075fbaa31dc/docs/r1/reports/budget_pilot_seed_block_20261214/PROPOSAL.md#L14-L26)
+are `[100000000, 200000000)` for audits and `[300000010, 400000801)` for
+verification. No seeds are reserved yet. Keep the allocation provisional
+until Local's private check of the exact draws and Compute's independent
+cross-check both pass. Register only the exact values. Stop on a collision
+and never redraw.
 
 Before any launch, Local must freeze the generator version, master seed,
 independent stream keys, permutations, exact generated IDs, start hashes and
