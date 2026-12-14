@@ -1,0 +1,291 @@
+{
+ "admissions": [
+  {
+   "arm": "A0",
+   "end_placement": {
+    "checks": {
+     "deployment_digest": true,
+     "endpoint_uuid": true,
+     "foreign_processes": true,
+     "host": true,
+     "lease": true,
+     "memory": true,
+     "same_card": true,
+     "sidecar_idle": true
+    },
+    "foreign": {
+     "count": 0,
+     "unknown_memory_count": 0,
+     "used_memory_mib": 0
+    },
+    "free_basis": "worker+sidecar+headroom",
+    "free_mib": 14308,
+    "observation": {
+     "endpoint_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+     "endpoint_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "host": "TASL-2",
+     "lease_held": true,
+     "memory_free_mib": 14308,
+     "memory_total_mib": 24564,
+     "sidecar_idle": true,
+     "timestamp": "2026-12-14T09:57:11Z"
+    },
+    "reasons": [],
+    "request": {
+     "deployment_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+     "endpoint_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "headroom_mib": 2048,
+     "host": "TASL-2",
+     "lease_path": "/home/dowling/r1_locks/gpu0.lock",
+     "max_foreign_processes": 0,
+     "mode": "beside_worker",
+     "required_sidecar_mib": 9360,
+     "required_worker_mib": 1024,
+     "schema": "r1_d3c_sidecar_request/v1",
+     "sidecar_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "worker_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94"
+    },
+    "required_mib": 12432,
+    "schema": "r1_d3c_sidecar_placement/v1",
+    "verdict": "PASS"
+   },
+   "end_worker": {
+    "foreign": {
+     "count": 0,
+     "unknown_memory_count": 0,
+     "used_memory_mib": 0
+    },
+    "free_mib": 14308,
+    "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+    "host": "TASL-2",
+    "lease_held": true,
+    "max_foreign_processes": 0,
+    "reasons": [],
+    "required_mib": 1024,
+    "schema": "r1_d3c_worker_card/v1",
+    "timestamp": "2026-12-14T09:57:11Z",
+    "total_mib": 24564,
+    "verdict": "PASS"
+   },
+   "instance_seed": 79001,
+   "node": "mlgym_fmnist",
+   "placement": {
+    "checks": {
+     "deployment_digest": true,
+     "endpoint_uuid": true,
+     "foreign_processes": true,
+     "host": true,
+     "lease": true,
+     "memory": true,
+     "same_card": true,
+     "sidecar_idle": true
+    },
+    "foreign": {
+     "count": 0,
+     "unknown_memory_count": 0,
+     "used_memory_mib": 0
+    },
+    "free_basis": "worker+sidecar+headroom",
+    "free_mib": 14308,
+    "observation": {
+     "endpoint_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+     "endpoint_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "host": "TASL-2",
+     "lease_held": true,
+     "memory_free_mib": 14308,
+     "memory_total_mib": 24564,
+     "sidecar_idle": true,
+     "timestamp": "2026-12-14T09:48:51Z"
+    },
+    "reasons": [],
+    "request": {
+     "deployment_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+     "endpoint_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "headroom_mib": 2048,
+     "host": "TASL-2",
+     "lease_path": "/home/dowling/r1_locks/gpu0.lock",
+     "max_foreign_processes": 0,
+     "mode": "beside_worker",
+     "required_sidecar_mib": 9360,
+     "required_worker_mib": 1024,
+     "schema": "r1_d3c_sidecar_request/v1",
+     "sidecar_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "worker_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94"
+    },
+    "required_mib": 12432,
+    "schema": "r1_d3c_sidecar_placement/v1",
+    "verdict": "PASS"
+   },
+   "worker": {
+    "foreign": {
+     "count": 0,
+     "unknown_memory_count": 0,
+     "used_memory_mib": 0
+    },
+    "free_mib": 14308,
+    "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+    "host": "TASL-2",
+    "lease_held": true,
+    "max_foreign_processes": 0,
+    "reasons": [],
+    "required_mib": 1024,
+    "schema": "r1_d3c_worker_card/v1",
+    "timestamp": "2026-12-14T09:48:51Z",
+    "total_mib": 24564,
+    "verdict": "PASS"
+   }
+  },
+  {
+   "arm": "A0",
+   "end_placement": {
+    "checks": {
+     "deployment_digest": true,
+     "endpoint_uuid": true,
+     "foreign_processes": true,
+     "host": true,
+     "lease": true,
+     "memory": true,
+     "same_card": true,
+     "sidecar_idle": true
+    },
+    "foreign": {
+     "count": 0,
+     "unknown_memory_count": 0,
+     "used_memory_mib": 0
+    },
+    "free_basis": "worker+sidecar+headroom",
+    "free_mib": 14308,
+    "observation": {
+     "endpoint_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+     "endpoint_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "host": "TASL-2",
+     "lease_held": true,
+     "memory_free_mib": 14308,
+     "memory_total_mib": 24564,
+     "sidecar_idle": true,
+     "timestamp": "2026-12-14T10:04:41Z"
+    },
+    "reasons": [],
+    "request": {
+     "deployment_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+     "endpoint_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "headroom_mib": 2048,
+     "host": "TASL-2",
+     "lease_path": "/home/dowling/r1_locks/gpu0.lock",
+     "max_foreign_processes": 0,
+     "mode": "beside_worker",
+     "required_sidecar_mib": 9360,
+     "required_worker_mib": 1024,
+     "schema": "r1_d3c_sidecar_request/v1",
+     "sidecar_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "worker_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94"
+    },
+    "required_mib": 12432,
+    "schema": "r1_d3c_sidecar_placement/v1",
+    "verdict": "PASS"
+   },
+   "end_worker": {
+    "foreign": {
+     "count": 0,
+     "unknown_memory_count": 0,
+     "used_memory_mib": 0
+    },
+    "free_mib": 14308,
+    "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+    "host": "TASL-2",
+    "lease_held": true,
+    "max_foreign_processes": 0,
+    "reasons": [],
+    "required_mib": 1024,
+    "schema": "r1_d3c_worker_card/v1",
+    "timestamp": "2026-12-14T10:04:41Z",
+    "total_mib": 24564,
+    "verdict": "PASS"
+   },
+   "instance_seed": 79002,
+   "node": "mlgym_fmnist",
+   "placement": {
+    "checks": {
+     "deployment_digest": true,
+     "endpoint_uuid": true,
+     "foreign_processes": true,
+     "host": true,
+     "lease": true,
+     "memory": true,
+     "same_card": true,
+     "sidecar_idle": true
+    },
+    "foreign": {
+     "count": 0,
+     "unknown_memory_count": 0,
+     "used_memory_mib": 0
+    },
+    "free_basis": "worker+sidecar+headroom",
+    "free_mib": 14308,
+    "observation": {
+     "endpoint_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+     "endpoint_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "host": "TASL-2",
+     "lease_held": true,
+     "memory_free_mib": 14308,
+     "memory_total_mib": 24564,
+     "sidecar_idle": true,
+     "timestamp": "2026-12-14T09:57:11Z"
+    },
+    "reasons": [],
+    "request": {
+     "deployment_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+     "endpoint_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "headroom_mib": 2048,
+     "host": "TASL-2",
+     "lease_path": "/home/dowling/r1_locks/gpu0.lock",
+     "max_foreign_processes": 0,
+     "mode": "beside_worker",
+     "required_sidecar_mib": 9360,
+     "required_worker_mib": 1024,
+     "schema": "r1_d3c_sidecar_request/v1",
+     "sidecar_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+     "worker_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94"
+    },
+    "required_mib": 12432,
+    "schema": "r1_d3c_sidecar_placement/v1",
+    "verdict": "PASS"
+   },
+   "worker": {
+    "foreign": {
+     "count": 0,
+     "unknown_memory_count": 0,
+     "used_memory_mib": 0
+    },
+    "free_mib": 14308,
+    "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+    "host": "TASL-2",
+    "lease_held": true,
+    "max_foreign_processes": 0,
+    "reasons": [],
+    "required_mib": 1024,
+    "schema": "r1_d3c_worker_card/v1",
+    "timestamp": "2026-12-14T09:57:11Z",
+    "total_mib": 24564,
+    "verdict": "PASS"
+   }
+  }
+ ],
+ "campaigns_done": [
+  "d3c_smoke:A0:mlgym_fmnist__s79001",
+  "d3c_smoke:A0:mlgym_fmnist__s79002"
+ ],
+ "error": "RunnerStop: D3CContractError: escaping symlink is not allowed in a pinned tree: /home/dowling/r1_tracks/d3c_smoke_20261213a/node/mlgym_fmnist/data -> /home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist",
+ "failed_unit": {
+  "arm": "A2",
+  "instance_seed": 79001,
+  "node": "mlgym_fmnist"
+ },
+ "launch_id": "d3c-smoke-20261213b",
+ "schema": "r1_d3c_stop/v1",
+ "stage": "d3c_smoke"
+}

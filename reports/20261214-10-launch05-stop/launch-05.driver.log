@@ -1,0 +1,53 @@
+[2026-12-14T09:48:15Z] remote-name=d3c-smoke-launch-05-20261214a task=compute/20261213-10 phase=5 host=TASL-2 attempt=launch-05
+[2026-12-14T09:48:15Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+bda3df592a42a6660e48eb19ab3d82b2cd30c14820ef7dbb1ee93c765cc12ef9  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch05/ADDENDUM_D3C_20261214F.md
+6ffe7c3350388ed773a80bb043cc651538ff82f7591d04ea09dff9cb9dc4b838  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch05/launch-05.json
+c857b71b4ccd04df12d9dc7f6d4d9433ba565cd8139eb9864224e224b9f0a594  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch05/runtime-05.json
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_runner.py", line 708, in run_campaign
+    campaign(runs_root=runs_root, record_gate=recorder.record)
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_runner.py", line 853, in run
+    return self.harness.run_v2_diff_campaign(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 884, in run_v2_diff_campaign
+    expected_incumbent_tree = d3c.pin_tree(kit_dir)
+                              ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness/src/autoresearch/trackg/controller_v2_diff.py", line 626, in pin_tree
+    manifest = _tree_manifest(root)
+               ^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness/src/autoresearch/trackg/controller_v2_diff.py", line 588, in _tree_manifest
+    visit(root, "")
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness/src/autoresearch/trackg/controller_v2_diff.py", line 575, in visit
+    visit(path / name, f"{relative}/{name}" if relative else name)
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness/src/autoresearch/trackg/controller_v2_diff.py", line 570, in visit
+    raise D3CContractError(f"escaping symlink is not allowed in a pinned tree: {path} -> {resolved}")
+autoresearch.trackg.controller_v2_diff.D3CContractError: escaping symlink is not allowed in a pinned tree: /home/dowling/r1_tracks/d3c_smoke_20261213a/node/mlgym_fmnist/data -> /home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_smoke.py", line 1907, in _run_campaigns
+    R.run_campaign(spec, arm, node, seed, target, campaign=factory(arm, node, seed),
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_runner.py", line 745, in run_campaign
+    raise RunnerStop(f"{type(exc).__name__}: {exc}") from exc
+r1.c3.d3c_runner.RunnerStop: D3CContractError: escaping symlink is not allowed in a pinned tree: /home/dowling/r1_tracks/d3c_smoke_20261213a/node/mlgym_fmnist/data -> /home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_smoke.py", line 2272, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_smoke.py", line 2265, in main
+    summary = run_smoke(args.note, args.note_sha256, args.launch, args.runtime, args.out_root,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_smoke.py", line 2125, in run_smoke
+    launch, records, admissions = _run_campaigns(
+                                  ^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_smoke.py", line 1945, in _run_campaigns
+    raise SmokeStop(f"{type(exc).__name__}: {exc}") from exc
+SmokeStop: RunnerStop: D3CContractError: escaping symlink is not allowed in a pinned tree: /home/dowling/r1_tracks/d3c_smoke_20261213a/node/mlgym_fmnist/data -> /home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist
+[2026-12-14T10:04:43Z] driver rc=1
