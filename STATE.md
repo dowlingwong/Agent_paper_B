@@ -458,6 +458,8 @@ since 07:41Z → Gate B (diff-only) sent; on ACCEPT publish E3 and go.
 root-owned). 0/8; proposer released (0.748 GPU-h; cumulative ≈4.784). Option A (driver inside the delegated scope) + Gate A fork+join probe;
 attempt 5 (launch-05) authorized; 6.2 GPU-h threshold will be crossed → report to the author at once when reached. Author pre-warned.
 
+**10:07 heartbeat:** holder OK; Compute preparing launch-05 (starting the fresh TASL-7 proposer now — counts toward GPU-h); Local/Writer idle.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
