@@ -1,0 +1,44 @@
+{
+ "after_sha256": "1d406946de7165c413f7372fce8e6833b39f45a50be6e2d9212b424c04bbf16a",
+ "before_sha256": "cd159564e2d56eef01c03162784d0932589c9ebc8eaf9012e11e10938b74d0c3",
+ "recorded_utc": "2026-12-14T02:33:39Z",
+ "records": {
+  "d3c-launchfixture-20261214a": {
+   "host": "TASL-2",
+   "key": "d3c-launchfixture-20261214a",
+   "kind": "tmux",
+   "remote_id": "tmux:d3c-launchfixture-20261214a pane_pid 1328179; script /home/dowling/r1_tracks/d3c_launchfixture_20261214a.sh sha256 9050259a48fb62244cdf8c25c4a1cad83f406d3e4b9e687955694dfcea7d5fc9; output root /home/dowling/r1_tracks/d3c_launch_fixture_20261214a; tip 8b7ba65f383da9d1184b682ae820b417cdfad346; base 8d7b1a3e",
+   "status": "submitted",
+   "task": "compute/20261213-10 option A launch-fixture",
+   "terminal": {
+    "evidence": "first attempt; one known fork/exec race and one checkout-only id because the fresh clone lacked refs/remotes/origin/c1-chain-checkout-20261210; superseded by d3c-launchfixture-20261214b (no new ids)",
+    "finished_utc": "2026-12-14T01:50:42Z",
+    "new_failure_error_ids": [
+     "r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process",
+     "r1/tests/test_c3_release_prerequisites.py::test_actual_signed_c1_row_and_committed_receipt_shape"
+    ],
+    "state": "SUPERSEDED"
+   },
+   "terminal_recorded_utc": "2026-12-14T02:33:39Z",
+   "time": "2026-12-14T01:35:07+00:00"
+  },
+  "d3c-launchfixture-20261214b": {
+   "host": "TASL-2",
+   "key": "d3c-launchfixture-20261214b",
+   "kind": "tmux",
+   "remote_id": "tmux:d3c-launchfixture-20261214b pane_pid 1438284 pane %5; script /home/dowling/r1_tracks/d3c-launchfixture-20261214b.sh sha256 ae57f8be62eb71261918989987c9b88e84d8289fd557453c617f48e3f8895fd9; output root /home/dowling/r1_tracks/d3c_launch_fixture_20261214b; tip 8b7ba65f383da9d1184b682ae820b417cdfad346; base 8d7b1a3e; re-run of d3c-launchfixture-20261214a with the missing refs/remotes/origin/c1-chain-checkout-20261210 fetched; first run completed but that checkout-only test ID was new",
+   "status": "submitted",
+   "task": "compute/20261213-10 option A launch-fixture",
+   "terminal": {
+    "evidence": "suite/compare.json sha256 694b9cea0c4918a05eb842a4554a6b1af45b4e3d64fa96f060100aec4d94e2ad; base 58F/6E/5959P/145S; tip 58F/6E/6362P/138S; new []",
+    "finished_utc": "2026-12-14T02:14:22Z",
+    "new_failure_error_ids": [],
+    "state": "DONE"
+   },
+   "terminal_recorded_utc": "2026-12-14T02:33:39Z",
+   "time": "2026-12-14T01:58:58+00:00"
+  }
+ },
+ "round": "c6ff61640c8e4f16bdaa1a17bb30bc95",
+ "schema": "compute_journal_terminal/v1"
+}
