@@ -1,4 +1,4 @@
-# State — 14 Dec 2026 · research `main` f0213e7be · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 14 Dec 2026 · research `main` 0c2258667 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -533,6 +533,10 @@ Q1 design v1.0 (4b40fa83) → fresh Tier-E design review launched (coordinator s
 **~18:00:** Paper C Q1 design review REVISE / do not collect (reports/20261214-paperc-q1-design-review.md). writer -02 → v1.1 (headroom gate, power vs
 feasibility, logical-key collisions, pins, outcome→claim); local/20261214-02 zero-compute a03 desk check. Author asked (AUTHOR.md) on the canon §2
 comparator amendment and the Q2→Q1 order rule.
+
+**18:07 inspection:** G6-1 PASS (paper and harness matched suites 0 new / 0 missing) → merged d50ef40e + R1-D3C-ROUTE1-SUPERSESSION (main 0c225866) →
+G6-2 go (fresh proposer, re-bind, Gate A). Local a03 desk check delivered (7be0d5cb; review ACCEPT): disagreement B/K 900–1139, B/S 601–889, S/K
+60–299 of 1200; call cap never bound; hindsight room ≤0.000859 — for v1.1 design input only. Writer on Q1 v1.1.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
