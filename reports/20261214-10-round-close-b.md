@@ -19,6 +19,7 @@ suites, then delivery for the D.3c tier-E reviewer. No lease, GPU, model, propos
 | Code | `compute-20261214-10-launch-fixture` @ `8b7ba65f383da9d1184b682ae820b417cdfad346` (pushed) |
 | Independent review | `review-20261214-10-launch-fixture` @ `58728a716a6c7338530a488697aad890b9cecf90` (pushed) |
 | Task report | `reports/20261214-10-launch-fixture.md` (this branch) |
+| Report content commit | `7ec74925941fbc961013c97754bfb33a17246ea0` |
 | Evidence | `reports/20261214-10-launch-fixture/evidence/`, 20 files, seal `a7b1bd52…` |
 | Review verdict | **ACCEPT WITH MINORS**, no blocking issue |
 

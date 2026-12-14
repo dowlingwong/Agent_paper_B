@@ -11,7 +11,8 @@ attempt 4.** Engineering only.
 `origin/coord/coordinator` `f975b3537bd946295e6cecb17aef9b3be847cb33`;
 `origin/coord/compute` `a91a3d95946eef477e60c0101a2cdf2adfae141b`. Branch base `e277cf48…`
 (the launch commit of addendum D). At close: `origin/main` `bb5dcae4f`;
-`origin/coord/coordinator` `6a9a67c7f`.
+`origin/coord/coordinator` `6a9a67c7f`; `coord/compute` carries this report after
+`7ec74925941fbc961013c97754bfb33a17246ea0`.
 
 **Next action stated before the work.** Re-read the coordinator's option-A ruling and the launch-03
 STOP, then implement the minimal driver change on a new branch off `e277cf48`, add the identity-stop
