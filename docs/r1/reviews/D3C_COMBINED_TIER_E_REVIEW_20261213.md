@@ -1116,3 +1116,106 @@ Use the final bytes, no GPU, no model and no lease. Use a stub worker command so
 - **Route 2 only.**
   - Count the bytes per copy and the copy count.
   - Confirm that no test file appears in any C5 snapshot.
+
+---
+
+## Route 1 tier-E: harness `51c4a169` (data link) and driver `53a37b47` (effective-harness resolver)
+
+**Verdict: CHANGES REQUIRED.** The harness change is ACCEPTED as it stands. Two mandatory items remain in the launch chain; without them attempt 6 STOPs every time. There is also one condition: both matched suites, still running in job `d3c-route1-b2-suites-20261214b`, must finish with 0 new FAILED/ERROR IDs.
+
+**My desk runs:**
+- harness `tests/trackg/test_trackg_d3c_c1.py` at `51c4a169`: **68 passed**;
+- driver focused lane plus `test_d3c_per_call_integration.py`, with `AR_HARNESS_ROOT` set to `51c4a169`: **85 passed, 1 skipped** (Linux-only test).
+
+### (1) The harness data-link exception cannot be abused
+
+**Scope of the exception.**
+- It applies only to the entry whose relative path is exactly `data`, and only when a data pin is supplied.
+- A nested `x/data`, or any other escaping link, is still refused.
+- With a pin supplied, `data` must exist and be a symlink (B-1). A real directory there is refused.
+
+**What the target must satisfy:**
+- it resolves outside the tree;
+- it is a directory;
+- its `data_manifest.json` is checked with `lstat`, so it must be a regular file inside the target and not a link, and its bytes must hash to the pin;
+- the declared paths are sanitized: no `..`, nothing absolute, and the manifest cannot list itself;
+- a walk with `lstat` refuses nested symlinks and special files;
+- the set of files present must equal the declared set plus the manifest, with nothing extra;
+- every file's size and SHA-256 must match.
+
+**Target swap.**
+- The tree manifest records the link's `target` string, so re-pointing the link changes the tree digest.
+- `TreeSnapshot.verify()` re-runs the full target validation, so any edit to the target content fails `verify()`.
+
+**Time-of-check to time-of-use.**
+- The target is checked again at each `verify()`: before and after each private execution copy, around E1, and at promotion.
+- The frozen worker also checks its four data files by hash as it runs.
+- The remaining risk is a change that is made and then undone while a run is in progress. That is acceptable for a smoke that faces no adversary.
+- A hard link inside the target is not refused, but any change made through it alters the hash, so it is caught.
+
+**Cost.** Every pin and every `verify()` re-hashes about 54 MB. Over about 80 calls that is roughly a minute per campaign. Accept it, and record it in the timing figures.
+
+### (2) The test split is never copied
+
+On this route nothing writes data into the outputs:
+- the link is copied as a link (`copytree(symlinks=True)`);
+- the C5 copier drops the top-level `data` entry;
+- `T.seal`'s `rglob` skips symlinks.
+
+Pinning reads the bytes of `test_x.npy` and `test_y.npy` in place, to hash them. That is the same access the frozen worker already makes.
+
+Driver side: `HarnessCampaign` passes `data_manifest_sha256` = `pins.dataset` (`24cb3448`) only when `node_dir/data` is a symlink. `_validate_staged_node_tree` still insists on the symlink. A materialized tree therefore cannot reach the harness.
+
+### (3) The resolver fails closed
+
+`effective_harness_commit` STOPs in each of these cases:
+- the note's commit is invalid;
+- the supersession's `from` differs from the note's commit;
+- no harness checkout is available;
+- `to` is not a descendant of `from` in that checkout, or the object is missing;
+- the `plan_row` does not match `R1-…`;
+- the key is outside the allowlist {`sidecar`, `worker_runtime`, `harness_commit`}.
+
+Its result must also agree everywhere:
+- `spec.harness_commit` must equal the resolved commit in `validate_bindings`, in the matched-suite launch lane and in `_validate_prior_attempts`;
+- `_check_pin_supersessions` requires `to` = `spec.harness_commit`;
+- the live harness HEAD check is unchanged;
+- each prior attempt's harness must be either the resolved commit or the recorded `from`.
+
+The static fixture lane stays on `0af0a49c`. That is intended: it is the reviewed golden reference.
+
+### (4) Commit literals still hard-coded in the launch path: two blockers
+
+**RT-1 (mandatory, launcher).** The deployed launcher `d62fa66a` still has `HARNESS = "100dd560…"`.
+- `verify()` requires `spec.harness_commit == HARNESS`, and `main()` checks harness HEAD against `HARNESS`.
+- With harness `51c4a169`, the sidecar would refuse with "wrong launch" or "wrong launch checkout".
+- This is the same trap as `PAPER`, which was removed at `c2bdf9aa`.
+- **Fix:** read `spec.harness_commit` (40-hex, from the hash-bound spec) and check the live harness HEAD against it. Change no other constant. Rerun the adapted launcher tests and add a test where the harness commit and HEAD differ.
+
+**RT-2 (mandatory, driver).** After RT-1, the sidecar pin has three historical values:
+
+| Attempts | Sidecar pin |
+|---|---|
+| launch-01 to -03 | `ac192057` |
+| launch-04c and -05 | `d62fa66a` |
+| attempt 6 | the new launcher |
+
+`_require_prior_pins` accepts a prior pin only if it equals the current pin or the single recorded `from_sha256`. Attempt 6 would therefore STOP in `_validate_prior_attempts` before its root exists, whichever single `from` is recorded.
+
+**Fix:** allow an ordered supersession chain per allowlisted key. For example, `from_sha256` may be a list of earlier values, each one recorded in a PLAN row, and the list must end at `to`. A prior pin must then be a member of that chain. Add a test with prior rows that carry two different earlier sidecar pins.
+
+`harness_commit` has only one earlier value (`100dd560`) in all five prior attempts, so it does not need a chain.
+
+### (5) Supersession records to write once RT-1 and RT-2 are in
+
+- **Harness.**
+  - `harness_commit`: `100dd560a3819853aebe2d366eca581e0bd3014a` → `51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09`;
+  - `controller_v2_diff.py`: `dd5bfbd2…` → `3be5418ab4edc8d5ea0757ed06ca315b8f9925f0126aa669bfac1815cb747f6d`;
+  - `campaign_v2_diff.py`: `f9b63777…` → `2abe6e06905c74a81372ceab8fddfcb60df5e6e7b8e867af90dfa0a433e57b74`.
+
+  The runtime `harness_file_pins` must carry the two new file hashes. Recheck that the import closure of `noise_floor` is unchanged.
+- **Driver.** `r1/c3/d3c_smoke.py`: `95aeb575…` → the post-RT-2 hash. `53a37b47` gives `dfb80d041212e99e16983f4d2a26fce1164e182fda06a4f56d95e898ba2337f3`, which is not final.
+- **C5 runner (signed pin).** `r1/c3/d3c_runner.py`: `e71b2948…` → `01dbac1380350e405aeccb9c6707a2ccd800a24c387888916e2b30ee3fabecd0`.
+- **Sidecar.** `d62fa66a…` → the post-RT-1 launcher hash. The chain is `ac192057` → `d62fa66a` → new.
+
+`tools/d3c_final_fixture_receipt.py` (`1a55d64f…`) now takes the harness from the bound spec. It is not in `paper_file_pins`.
