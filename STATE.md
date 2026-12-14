@@ -430,6 +430,9 @@ pre-signature projection) subject to Compute -13 recheck; Writer card -01 for de
 revision B (launcher 42086633, one line) Gate A PASS → tier-E sent (incl. grep for other hard-coded e277cf48). Seed table: Compute recheck PASS
 (0/83); D26 streams + later Paper C → launch-time checks; Local proceeds to exact-draw check. Writer -01 diff PASS (5c42d055, kept on branch).
 
+**~06:25:** D.3c revision B ACCEPT (b5209768) + L4-1 (addendum text), L4-2 (run-launch-04b.sh), L4-3 (fresh attestation, scope/pid alive, clean
+checkouts) → final change set dispatched; then diff-only check, publish E2 + sidecar-pin row, launch-04 go.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
