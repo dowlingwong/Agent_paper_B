@@ -1,4 +1,4 @@
-# State — 14 Dec 2026 · research `main` 01aa351c9 · manuscript main 9c36565 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 14 Dec 2026 · research `main` 13d12cfcd · manuscript main 9c36565 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -462,6 +462,10 @@ attempt 5 (launch-05) authorized; 6.2 GPU-h threshold will be crossed → report
 
 **10:37 inspection:** D.3c launch-05 prepared (935e7660): sibling delegated scopes under app.slice (driver scope + 8 GiB worker scope); Gate A static +
 dry walk [1..4] + live fork+join probe PASS; addendum F 56767c69; proposer pid 3443900 live since 09:08Z → Gate B sent (incl. placement ruling).
+
+**11:07 inspection:** D.3c launch-05 RUNNING since 09:48:15Z (TASL-2 driver pid 2146224 in the driver scope; past the launch-04c preexec point;
+A0/mlgym_fmnist/s79001 consuming worker runs, 18 records at 09:58Z). Proposer pid 3443900. 6.2 GPU-h crossing projected ≈10:11Z (watcher marker
+GPU_H_6_2_CROSSED); author informed it is imminent; formal "reached" report on Compute's marker report.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
