@@ -519,6 +519,8 @@ incl. full 8-campaign 4-arm stub rehearsal, tampered-data/extra-symlink refusals
 **~16:20:** Gate B ACCEPT launch-06 draft (b662c3d4) with G6-1 (harness suite result in the supersession row, publish only after PASS), G6-2
 (re-bind only proposer-derived fields; Gate A + diff-only Gate B), G6-3 (tmux -L d3c-l06; attestation < 24 h). Sequence dispatched.
 
+**16:37 heartbeat:** holder OK; harness matched suite (d3c-route1-rt-20261214a) still running on TASL-2; all workers idle between rounds.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
