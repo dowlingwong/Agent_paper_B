@@ -1,0 +1,12 @@
+{
+  "local_branch": "local-20261214-01-seed-block",
+  "local_commit": "a1dc0241a382499c71c863b155ea3075fbaa31dc",
+  "proposal_path": "docs/r1/reports/budget_pilot_seed_block_20261214/PROPOSAL.md",
+  "proposal_sha256": "fbce5f74138ab53ba7ab6b44d1c52a8e566a50c3237b919942559bbc62855b9c",
+  "registry_metadata_sha256": "b850cb402e91bd219ebeb0ad2e5f95e02e421a84955235513d9c40d0de1e6eb6",
+  "blocks": [
+    {"purpose": "instance", "lo": 6901, "hi": 6957, "synthetic_min": 6901, "synthetic_max": 6956, "distinct": 56},
+    {"purpose": "audit", "lo": 100000000, "hi": 200000000, "synthetic_min": 100205463, "synthetic_max": 199989905, "distinct": 560},
+    {"purpose": "verification", "lo": 300000010, "hi": 400000801, "synthetic_min": 301219528, "synthetic_max": 399312023, "distinct": 17920}
+  ]
+}

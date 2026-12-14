@@ -1,0 +1,28 @@
+paper_b_budget_pilot seed-table recheck
+verdict PASS
+local_commit a1dc0241a382499c71c863b155ea3075fbaa31dc
+proposal_sha256 fbce5f74138ab53ba7ab6b44d1c52a8e566a50c3237b919942559bbc62855b9c
+registry_metadata_sha256 b850cb402e91bd219ebeb0ad2e5f95e02e421a84955235513d9c40d0de1e6eb6
+reserved_descriptors 88
+distinct_reserved_intervals 83
+collisions 0
+
+local blocks:
+- instance [6901,6957) distinct 56 synthetic 6901..6956
+- audit [100000000,200000000) distinct 560 synthetic 100205463..199989905
+- verification [300000010,400000801) distinct 17920 synthetic 301219528..399312023
+
+mutual disjointness:
+- instance vs audit: disjoint
+- instance vs verification: disjoint
+- audit vs verification: disjoint
+
+Paper C registry updates:
+- paperC/seeds/registry_v1.json: same=True sha256 e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733
+- paperC/seeds/registry_e2_extension_v1.json: same=True sha256 de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f
+
+D26:
+- INCOMPLETE: the external harness manager_seed() stream is not stored in the pinned checkout; only the derivation and the committed Paper C example manager_seed("pc-guarded-first-digits_mlp__s62000",0,0,0)=3705560136 are reviewed. The pilot must enumerate the actual values at launch and compare them with Local's map.
+
+later Paper C:
+- No later Paper C reservation file is present beyond registry_v1.json and registry_e2_extension_v1.json in the pinned coverage; both are byte-identical at 10cd31084 and origin/main dceffdd78. Any later file is unenumerated, not passed.

@@ -1,0 +1,101 @@
+{
+  "schema": "paper_b_budget_pilot_seed_recheck/v1",
+  "purpose": "Compute -13 independent interval recheck of Local's proposed pilot seed table",
+  "labels_or_values_read": false,
+  "local_branch": "local-20261214-01-seed-block",
+  "local_commit": "a1dc0241a382499c71c863b155ea3075fbaa31dc",
+  "proposal_path": "docs/r1/reports/budget_pilot_seed_block_20261214/PROPOSAL.md",
+  "proposal_sha256": "fbce5f74138ab53ba7ab6b44d1c52a8e566a50c3237b919942559bbc62855b9c",
+  "registry_metadata_path": "/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-13-recheck-1797223790/docs/r1/reports/budget_pilot_seed_recheck_20261214/registry_metadata.json",
+  "registry_metadata_sha256": "b850cb402e91bd219ebeb0ad2e5f95e02e421a84955235513d9c40d0de1e6eb6",
+  "input_path": "/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-13-recheck-1797223790/docs/r1/reports/budget_pilot_seed_recheck_20261214/input.json",
+  "input_sha256": "171743c34fd6c2ed89c73054e265fdb0724b0af5053c9cde5890fadf5a7193bb",
+  "reserved_descriptors": 88,
+  "distinct_reserved_intervals": 83,
+  "local_blocks": [
+    {
+      "purpose": "instance",
+      "lo": 6901,
+      "hi": 6957,
+      "synthetic_min": 6901,
+      "synthetic_max": 6956,
+      "distinct": 56
+    },
+    {
+      "purpose": "audit",
+      "lo": 100000000,
+      "hi": 200000000,
+      "synthetic_min": 100205463,
+      "synthetic_max": 199989905,
+      "distinct": 560
+    },
+    {
+      "purpose": "verification",
+      "lo": 300000010,
+      "hi": 400000801,
+      "synthetic_min": 301219528,
+      "synthetic_max": 399312023,
+      "distinct": 17920
+    }
+  ],
+  "collisions": [],
+  "mutual_disjointness": [
+    {
+      "a": "instance",
+      "b": "audit",
+      "disjoint": true,
+      "overlap": null
+    },
+    {
+      "a": "instance",
+      "b": "verification",
+      "disjoint": true,
+      "overlap": null
+    },
+    {
+      "a": "audit",
+      "b": "verification",
+      "disjoint": true,
+      "overlap": null
+    }
+  ],
+  "paper_c_registry_updates": {
+    "paperC/seeds/registry_v1.json": {
+      "same_at_10cd31084_and_origin_main": true,
+      "10cd31084": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733",
+      "origin_main_dceffdd78": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733"
+    },
+    "paperC/seeds/registry_e2_extension_v1.json": {
+      "same_at_10cd31084_and_origin_main": true,
+      "10cd31084": "de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f",
+      "origin_main_dceffdd78": "de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f"
+    }
+  },
+  "paper_c_registry_hashes_match_metadata": {
+    "paperC/seeds/registry_v1.json": true,
+    "paperC/seeds/registry_e2_extension_v1.json": true
+  },
+  "d26": {
+    "actual_streams_stored": false,
+    "status": "INCOMPLETE: the external harness manager_seed() stream is not stored in the pinned checkout; only the derivation and the committed Paper C example manager_seed(\"pc-guarded-first-digits_mlp__s62000\",0,0,0)=3705560136 are reviewed. The pilot must enumerate the actual values at launch and compare them with Local's map."
+  },
+  "later_paper_c": {
+    "status": "No later Paper C reservation file is present beyond registry_v1.json and registry_e2_extension_v1.json in the pinned coverage; both are byte-identical at 10cd31084 and origin/main dceffdd78. Any later file is unenumerated, not passed.",
+    "pending_namespaces": [
+      "budget pilot instance/audit/verify blocks (this proposal, needs coordinator assignment)",
+      "D.3c production and smoke blocks (71001-71036, 72001-72360, 73001-78760, 79001-79002, 79201-79520)",
+      "HPO-REF reuses the D.3 instance and audit blocks; no new numeric block",
+      "Paper C later development reservations in registry_e2_extension_v1.json",
+      "Paper C evidence registry (registry_v1 paper_c ranges up to 11,000,000)"
+    ],
+    "coverage": [
+      "COMPLETE: Paper B D.3 revision 7 sections 4.1-4.2 and d3_analysis.RESERVED_SEED_NAMESPACES.",
+      "COMPLETE: Paper C registry_v1 (paper_b and paper_c ranges) and registry_e2_extension_v1.",
+      "COMPLETE: D.3c production and smoke blocks from the D.3c namespace law and predeclaration.",
+      "INCOMPLETE: actual D26 manager-seed values are not stored in the registry; derivation only.",
+      "INCOMPLETE: the pilot numeric block is a proposal; the coordinator must accept or replace it before Local freezes the 56-root map.",
+      "INCOMPLETE: Paper C 'subsequent reservations' beyond the two committed registries are not enumerated here; the current files are the pinned coverage."
+    ]
+  },
+  "verdict": "PASS"
+}
