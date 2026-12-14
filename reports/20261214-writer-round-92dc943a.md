@@ -36,3 +36,5 @@ Decided alone to check the printed table with Poppler. Matched task names, tiers
 - **Review.** [Post hoc record and -16/-25 appendix](20261214-writer-round-267e25ea.md) await review. Keep the threshold proposition in the appendix pending proof checks and held-out evidence. Paper C digits E2 Q2 remains stopped.
 
 Research main `dceffdd786a99481bb62b21486ad6ad9a2a82adc` includes planning revision `d24a0159efe51d4ca382e2299a9fb592050d93fa`. Queue `92dc943add9263a31802193edb8c46dd672aa96f`. Report branch `writer-round-20261214-92dc943a` from coord/writer `bd87651495ac36b697013b8e74ea0b732302db39`. All 56 preservation hashes matched, including the staged draft. No server work, protected read, launch, retry, release or main push.
+
+Report branch tip [da815ffb3cf9c8b5cb9e951f6b3cf63f2edfc548](https://github.com/dowlingwong/Agent_paper_B/commit/da815ffb3cf9c8b5cb9e951f6b3cf63f2edfc548).
