@@ -1,0 +1,18 @@
+{
+ "arm": "A0",
+ "instance_seed": 79001,
+ "node": "mlgym_fmnist",
+ "runs": {
+  "s000_baseline": {
+   "code_state_sha256": "2ca31756d47e49331e35de1979818d0036fbe9c4e96fd0b51aa72b6628a289c1",
+   "elapsed_seconds": 0.04,
+   "kind": "baseline",
+   "path": "runs/s000_baseline",
+   "run_id": "s000_baseline",
+   "step": 0,
+   "tree_role": "pre_run_code",
+   "tree_sha256": "f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef"
+  }
+ },
+ "schema": "r1_d3c_snapshot/v1"
+}

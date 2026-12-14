@@ -1,0 +1,55 @@
+[2026-12-14T08:23:44Z] remote-name=d3c-smoke-launch-04c-20261214a task=compute/20261213-10 phase=4 host=TASL-2 attempt=launch-04c
+[2026-12-14T08:23:44Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+19323800175b1f65221c98f42846a37b4fd52f55a0943289f2fb61ef41b54e3e  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-ADDENDUM_D3C_20261214E3.md
+6bfa55f650f5efda08fe402b252394b19cd5fdd5291f142c7110bcb9aeeff4d3  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04c/launch-04c.json
+4098dd5740d8e6b9446193258633095de81de0e84512641dd6f71acfc0e3f458  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch04c/runtime-04c.json
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 730, in run_with_retries
+    record_gate(result.record)
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_runner.py", line 834, in checked_gate
+    raise RunnerStop("D.3c smoke stop condition observed after the charged run record")
+r1.c3.d3c_runner.RunnerStop: D.3c smoke stop condition observed after the charged run record
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_runner.py", line 708, in run_campaign
+    campaign(runs_root=runs_root, record_gate=recorder.record)
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_runner.py", line 853, in run
+    return self.harness.run_v2_diff_campaign(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 889, in run_v2_diff_campaign
+    base_outcome, base_result = run_with_retries("s000_baseline", None, base_entry)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 735, in run_with_retries
+    raise V2DiffCampaignError(f"STOP: run {run_id} failed the record gate: {error}") from error
+autoresearch.trackg.campaign_v2_diff.V2DiffCampaignError: STOP: run s000_baseline failed the record gate: D.3c smoke stop condition observed after the charged run record
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_smoke.py", line 1907, in _run_campaigns
+    R.run_campaign(spec, arm, node, seed, target, campaign=factory(arm, node, seed),
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_runner.py", line 745, in run_campaign
+    raise RunnerStop(f"{type(exc).__name__}: {exc}") from exc
+r1.c3.d3c_runner.RunnerStop: V2DiffCampaignError: STOP: run s000_baseline failed the record gate: D.3c smoke stop condition observed after the charged run record
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_smoke.py", line 2272, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_smoke.py", line 2265, in main
+    summary = run_smoke(args.note, args.note_sha256, args.launch, args.runtime, args.out_root,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_smoke.py", line 2125, in run_smoke
+    launch, records, admissions = _run_campaigns(
+                                  ^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper/r1/c3/d3c_smoke.py", line 1945, in _run_campaigns
+    raise SmokeStop(f"{type(exc).__name__}: {exc}") from exc
+SmokeStop: RunnerStop: V2DiffCampaignError: STOP: run s000_baseline failed the record gate: D.3c smoke stop condition observed after the charged run record
+[2026-12-14T08:24:21Z] driver rc=1

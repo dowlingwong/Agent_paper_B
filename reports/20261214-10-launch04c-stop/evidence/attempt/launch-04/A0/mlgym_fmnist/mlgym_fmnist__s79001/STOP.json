@@ -1,0 +1,10 @@
+{
+ "arm": "A0",
+ "error": "V2DiffCampaignError: STOP: run s000_baseline failed the record gate: D.3c smoke stop condition observed after the charged run record",
+ "instance_seed": 79001,
+ "launch_id": "d3c-smoke-20261213b",
+ "ledger_present": true,
+ "node": "mlgym_fmnist",
+ "schema": "r1_d3c_stop/v1",
+ "stage": "d3c_smoke"
+}
