@@ -402,6 +402,8 @@ found all four fixture digests differ from the focused readiness evidence). 0/8 
 driver/evidence-binding defect; interpreter ruled out. Proposer released (3.90 GPU-h; ≈3.91 cumulative). Fix option A (separate launch_fixture
 receipt + identity check) on a new launch commit → tier-E → launch-04. Journal terminal overlays done (answers the Writer's request).
 
+**02:37 heartbeat:** holder OK; Compute starting the D.3c launch-fixture fix round; Writer in round; Local idle. No new reports.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
