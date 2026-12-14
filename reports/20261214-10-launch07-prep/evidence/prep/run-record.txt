@@ -1,0 +1,11 @@
+task compute/20261213-10 launch-07 preparation
+host TASL-2
+paper_tip c4a3a538d4accf47fe0251a0c954635ed9ed3747
+paper_tip_tree 3845db60fc0dcf433b713527497ee025a2c3b497
+paper_base 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4
+harness_tip 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+harness_tip_tree 932aabe52a243091b8e284d0622c6fb8e632e849
+harness_base 100dd560a3819853aebe2d366eca581e0bd3014a
+harness_static 0af0a49c4bee598231ab6f2193d3e25a93838a9b
+gate_rc 0
+finished_utc 2026-12-14T20:58:15Z

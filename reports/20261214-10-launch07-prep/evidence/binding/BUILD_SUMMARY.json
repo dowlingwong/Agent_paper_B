@@ -1,0 +1,65 @@
+{
+ "addendum_sha256": "bb7a4b6256d2173b32b4cbce1a8778a39a683037acf8813c2e394dc6b2414ec1",
+ "attempt_root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07",
+ "attempt_root_absent": true,
+ "driver_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch07-driver-20261214a.scope",
+ "driver_sha256": "a222895740dd6f5c8a111a6e29c60c247e3665262ec4c2d9b0009add9cb44015",
+ "driver_supersession_row": "R1-D3C-MONITOR-RETRY",
+ "final_fixture_sha256": "3fb8bc5a19d13093b53300704089eff97116f59faf332c9be1e5e58ee65f3ee9",
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "harness_file_pins_sha256": "9b389949e9c219824cc0ecd06b17045a84c7073be7a4d918c9162fdbb810194d",
+ "harness_tree": "932aabe52a243091b8e284d0622c6fb8e632e849",
+ "independent_review_commit": "d0428111995da08d6fafc04cdc984442e178591d",
+ "launch_commit": "c4a3a538d4accf47fe0251a0c954635ed9ed3747",
+ "launch_fixture_sha256": "b5e55caedbfea2eb60a09ed1f7e9ec236b8e60b02b6345a24d90d3e285ceb31d",
+ "launch_spec_sha256": "8cd600a767009dd0f495447ce6ea006e8c1f4a22ff8f7d919ed2eef032258b16",
+ "matched_suite_sha256": "e27e7893580e53b4e5ca7803588ddf5eb1534c7acccd4ba2d824f3ec26b93d83",
+ "own_pids": [
+  2935598
+ ],
+ "paper_file_pins_sha256": "d2939fe74bb794efdb676b86ed0bb5d8cf1cc1c0e6341249244e3e572ec99272",
+ "paper_tree": "3845db60fc0dcf433b713527497ee025a2c3b497",
+ "pin_supersessions": {
+  "harness_commit": [
+   {
+    "from_sha256": "100dd560a3819853aebe2d366eca581e0bd3014a",
+    "plan_row": "R1-D3C-ROUTE1-SUPERSESSION",
+    "to_sha256": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09"
+   }
+  ],
+  "sidecar": [
+   {
+    "from_sha256": "ac192057befe2d2ebf10f6af03e02ab121bc35cdcb901f18b1fc248de0106857",
+    "plan_row": "R1-D3C-PIN-SUPERSESSION-2",
+    "to_sha256": "d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851"
+   },
+   {
+    "from_sha256": "d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851",
+    "plan_row": "R1-D3C-ROUTE1-SUPERSESSION",
+    "to_sha256": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c"
+   }
+  ]
+ },
+ "prior_attempts_sha256": "08fe2d6787aed2b0671d3909df9e2669f0f7c4726ef99aa695c11a84f005eddd",
+ "proposer_adapter_argv": [
+  "python3",
+  "/home/dowling/r1_tracks/d3c_proposer_20261214d/runtime/d3c_health_adapter.py",
+  "--bind",
+  "100.106.74.51",
+  "--port",
+  "8096",
+  "--pid",
+  "3522285",
+  "--lease",
+  "/home/dowling/r1_locks/gpu0.lock"
+ ],
+ "proposer_attestation_sha256": "34ba30ab68ea2f8aeb270c2f30760eb4f5a892a7b2a6a9980d316943af05097d",
+ "proposer_identity_sha256": "3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d",
+ "run_launch_sha256": "6bcd19cb680c0906ab600a56e38ff162dbf48f56cbd90bcfb2b6dce579aa9229",
+ "runner_sha256": "01dbac1380350e405aeccb9c6707a2ccd800a24c387888916e2b30ee3fabecd0",
+ "runtime_sha256": "f13442cc9c13a72143bc25b973ed493b2fa4c426e4cb75d26a6d5ec5c17aa93d",
+ "schema": "d3c_launch07_prep/v1",
+ "sidecar_sha256": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c",
+ "snapshot_policy_sha256": "cf5a3d383edc08243e63a86901a9d65abf1632ec8b75f1bd9a8c55df785f19d9",
+ "worker_cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch07-20261214a.scope"
+}

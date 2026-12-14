@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_launch07_prep_20261214b/paper/tools/d3c_final_fixture_receipt.py", line 146, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/dowling/r1_tracks/d3c_launch07_prep_20261214b/paper/tools/d3c_final_fixture_receipt.py", line 79, in main
+    expected_harness = _effective_harness(
+                       ^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_launch07_prep_20261214b/paper/tools/d3c_final_fixture_receipt.py", line 59, in _effective_harness
+    raise RuntimeError("the launch spec harness_commit differs from the effective signed harness commit")
+RuntimeError: the launch spec harness_commit differs from the effective signed harness commit
