@@ -495,6 +495,8 @@ Local mid-round running the pilot matched suite (44 min, long run, not a stall).
 hard-coded in validate_bindings, matched-suite receipt, final-fixture tool, tests) → one effective-harness resolver + literal sweep. Local -18:
 frozen projection accepted, 433 focused passes, 0 new ids.
 
+**14:07 heartbeat:** holder OK; Compute running B-2 focused lanes on TASL-2 (active); Writer in round; Local idle. No new reports.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
