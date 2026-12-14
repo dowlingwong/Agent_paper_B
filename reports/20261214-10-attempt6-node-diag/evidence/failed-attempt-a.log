@@ -1,0 +1,41 @@
+remote-name=d3c-attempt6-diag-20261214a task=compute/20261213-10 host=TASL-2 start_utc=2026-12-14T11:08:42Z
+[2026-12-14T11:08:42Z] remote-name=d3c-attempt6-diag-20261214a task=compute/20261213-10 host=TASL-2
+[2026-12-14T11:08:42Z] started_utc=2026-12-14T11:08:42Z
+[2026-12-14T11:08:43Z] paper=/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/paper head=c2bdf9aa8d2b6072f76d903c53140727d22e0ed5 status=''
+[2026-12-14T11:08:43Z] harness=/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-04c/harness head=100dd560a3819853aebe2d366eca581e0bd3014a status=''
+[2026-12-14T11:08:43Z] computing current tree facts (read-only)
+[2026-12-14T11:08:43Z] current start_code=f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef pin_tree=D3CContractError: escaping symlink is not allowed in a pinned tree: /home/dowling/r1_tracks/d3c_smoke_20261213a/node/mlgym_fmnist/data -> /home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist driver_validate={'pass': True}
+[2026-12-14T11:08:43Z] current symlinks=[{"escapes_tree": true, "path": "data", "resolved": "/home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist", "target": "/home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist", "unresolvable": null}]
+[2026-12-14T11:08:43Z] current hardlinked_files=[]
+[2026-12-14T11:08:43Z] building scratch materialized variant at /home/dowling/r1_tracks/d3c_attempt6_diag_20261214a/variants/materialized/node/mlgym_fmnist from /home/dowling/r1_tracks/d3c_smoke_20261213a/node/mlgym_fmnist (symlinks preserved)
+[2026-12-14T11:08:43Z] copying resolved data dir /home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist -> /home/dowling/r1_tracks/d3c_attempt6_diag_20261214a/variants/materialized/node/mlgym_fmnist/data (cp -a semantics)
+[2026-12-14T11:08:43Z] computing materialized variant facts
+[2026-12-14T11:08:43Z] variant start_code=f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef pin_tree=498d6e0697443e7af9f13ba3f52ad48521371c856ebe5548393e334d471b05f7 driver_validate={'pass': False, 'error_type': 'SmokeStop', 'error': 'the staged FMNIST tree must keep data as an external symlink, not materialized bytes'}
+[2026-12-14T11:08:43Z] variant symlinks=[]
+[2026-12-14T11:08:43Z] variant hardlinked_files=[]
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/diag_d3c_attempt6_node_tree.py", line 344, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/dowling/r1_tracks/diag_d3c_attempt6_node_tree.py", line 324, in main
+    (out / "diag-summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/json/encoder.py", line 202, in encode
+    chunks = list(chunks)
+             ^^^^^^^^^^^^
+  File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/json/encoder.py", line 432, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/json/encoder.py", line 439, in _iterencode
+    o = _default(o)
+        ^^^^^^^^^^^
+  File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type mappingproxy is not JSON serializable
+rc=1 end_utc=2026-12-14T11:08:43Z
