@@ -39,3 +39,5 @@ Decided alone to count literal printed markers with PDFKit and test the final-bu
 - [Tier E requested changes](https://github.com/dowlingwong/Agent_paper_B/blob/5ec5761d29eebb8a5702499056a2e714a9a092c8/docs/r1/reviews/D3C_COMBINED_TIER_E_REVIEW_20261213.md) on compute-20261214-10-launch-fixture at `8b7ba65f383da9d1184b682ae820b417cdfad346`. Check Compute's M-1 prior-attempt validation fix and fresh suites, then the coordinator's review and M-2 driver supersession. No launch-04 authority. No server access, protected read, retry, release or main push by Writer.
 
 Research main `bb5dcae4f77737910220f6eeb1889c1a1280a5f9` includes planning revision `d24a0159efe51d4ca382e2299a9fb592050d93fa`. Queue `e65f02a7352c5e1bf54c153276eb26b985b917e7`. Research report branch `writer-round-20261214-e65f02a7` starts at coord/writer `a97eb11240c40712f06d6dd0898c4f77785d35ee`. All 56 preservation hashes matched, including the staged draft.
+
+Report branch tip [d9877c2bb44e8c6eccf834988ddae135f9de74fe](https://github.com/dowlingwong/Agent_paper_B/commit/d9877c2bb44e8c6eccf834988ddae135f9de74fe).
