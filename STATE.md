@@ -483,6 +483,10 @@ DSH round (no new report — nothing queued). Token ledger today: local 85 steps
 **12:37 inspection:** D.3c fix-(a) pre-check STOP (49475a48): materializing data keeps all pinned digests, but the pinned driver requires an external data
 symlink while the harness controller forbids escaping symlinks (A2/A3/A5) — design contradiction → reviewer route analysis; Compute holds attempt 6.
 
+**~13:00:** D.3c route ruling (reviewer 7f4b1773): route 1 — harness pin accepts one declared top-level data link whose target matches the pinned
+manifest; driver prior-attempt check accepts a recorded harness_commit supersession; allowlist coded {sidecar, worker_runtime, harness_commit}.
+Materializing rejected (test split copied into outputs; ~60–70 GB). Full 4-arm stub rehearsal gate before any lease.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
