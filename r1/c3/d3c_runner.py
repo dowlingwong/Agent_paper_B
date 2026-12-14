@@ -844,6 +844,8 @@ class HarnessCampaign:
                 "record_gate": record_gate, "unisolated_reason": self.unisolated_reason,
                 "interpreter": self.interpreter, "train_seed": instance_seed, "split_seed": instance_seed,
             }
+            if (Path(self.node_dir) / "data").is_symlink():
+                kwargs["data_manifest_sha256"] = self.launch.pins["dataset"]
             if arm != "A0" and self.launch.verify_seed_policy == "per_call":
                 kwargs["verify_seed_provider"] = self.launch.verify_seeds
             if self.runner_factory is not None:
