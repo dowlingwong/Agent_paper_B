@@ -836,6 +836,100 @@ def test_co_tenancy_record_contains_no_foreign_pids(tmp_path, monkeypatch):
     assert "999999" not in json.dumps(record)
 
 
+def _co_tenancy_runtime(tmp_path):
+    cgroup = tmp_path / "cgroup"
+    child = cgroup / "ar_run"
+    child.mkdir(parents=True)
+    (child / "cgroup.procs").write_text(str(os.getpid()) + "\n")
+    return {"worker_cgroup_parent": str(cgroup), "own_pids": [1234]}
+
+
+def test_co_tenancy_transient_failure_then_success_continues_and_records(tmp_path, monkeypatch):
+    runtime = _co_tenancy_runtime(tmp_path)
+    calls = {"n": 0, "timeouts": []}
+    sleeps = []
+    def fake_check_output(*_args, **kwargs):
+        calls["n"] += 1
+        calls["timeouts"].append(kwargs.get("timeout"))
+        if calls["n"] == 1:
+            raise subprocess.CalledProcessError(-9, ["nvidia-smi"])
+        return f"GPU-11111111-1111-1111-1111-111111111111,{os.getpid()},100\n"
+    monkeypatch.setattr(S.subprocess, "check_output", fake_check_output)
+    monkeypatch.setattr(S.time, "sleep", sleeps.append)
+    monitor = S._CoTenancyMonitor(runtime, "GPU-11111111-1111-1111-1111-111111111111",
+                                  ignored_cgroups=set())
+    monitor.sample()
+    record = monitor.record("s001", 0.0, 1.0)
+    assert monitor.errors == [] and record["samples"] == 1
+    assert record["foreign_seen"] is False
+    assert record["retry_count"] == 1 and len(record["retry_errors"]) == 1
+    assert "nvidia-smi co-tenancy sample failed" in record["retry_errors"][0]
+    assert sleeps == [0.5] and calls["n"] == 2
+    assert calls["timeouts"] == [S._CoTenancyMonitor.SAMPLE_TIMEOUT_S] * 2
+
+
+def test_co_tenancy_three_failed_retries_stop(tmp_path, monkeypatch):
+    runtime = _co_tenancy_runtime(tmp_path)
+    calls = {"n": 0}
+    sleeps = []
+    def fake_check_output(*_args, **_kwargs):
+        calls["n"] += 1
+        raise subprocess.TimeoutExpired(["nvidia-smi"], S._CoTenancyMonitor.SAMPLE_TIMEOUT_S)
+    monkeypatch.setattr(S.subprocess, "check_output", fake_check_output)
+    monkeypatch.setattr(S.time, "sleep", sleeps.append)
+    monitor = S._CoTenancyMonitor(runtime, "GPU-11111111-1111-1111-1111-111111111111",
+                                  ignored_cgroups=set())
+    monitor.sample()
+    record = monitor.record("s001", 0.0, 1.0)
+    assert calls["n"] == 4 and sleeps == [0.5, 1.0, 2.0]
+    assert record["retry_count"] == 3 and len(record["retry_errors"]) == 3
+    assert len(record["errors"]) == 1
+    with pytest.raises(S.SmokeStop, match="co-tenancy monitoring failed"):
+        S._stop_or_reclassify_co_tenancy(
+            SimpleNamespace(outcome=None), monitor, None, "s001", {}, record)
+
+
+def test_co_tenancy_unparsable_output_is_retried(tmp_path, monkeypatch):
+    runtime = _co_tenancy_runtime(tmp_path)
+    responses = iter(["GPU-11111111-1111-1111-1111-111111111111,999999,200,extra\n", ""])
+    sleeps = []
+    monkeypatch.setattr(S.subprocess, "check_output", lambda *_args, **_kwargs: next(responses))
+    monkeypatch.setattr(S.time, "sleep", sleeps.append)
+    monitor = S._CoTenancyMonitor(runtime, "GPU-11111111-1111-1111-1111-111111111111",
+                                  ignored_cgroups=set())
+    monitor.sample()
+    record = monitor.record("s001", 0.0, 1.0)
+    assert monitor.errors == [] and record["samples"] == 1
+    assert record["retry_count"] == 1 and "unparsable compute-app row" in record["retry_errors"][0]
+    assert "999999" not in json.dumps(record)
+    assert sleeps == [0.5]
+
+
+def test_co_tenancy_foreign_process_on_retry_stops(tmp_path, monkeypatch):
+    runtime = _co_tenancy_runtime(tmp_path)
+    calls = {"n": 0}
+    sleeps = []
+    def fake_check_output(*_args, **_kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise subprocess.CalledProcessError(-9, ["nvidia-smi"])
+        return f"GPU-11111111-1111-1111-1111-111111111111,{os.getpid()},100\n" \
+               "GPU-11111111-1111-1111-1111-111111111111,999999,200\n"
+    monkeypatch.setattr(S.subprocess, "check_output", fake_check_output)
+    monkeypatch.setattr(S.time, "sleep", sleeps.append)
+    monitor = S._CoTenancyMonitor(runtime, "GPU-11111111-1111-1111-1111-111111111111",
+                                  ignored_cgroups=set())
+    monitor.sample()
+    record = monitor.record("s001", 0.0, 1.0)
+    assert record["retry_count"] == 1 and len(record["retry_errors"]) == 1
+    assert record["foreign_seen"] is True and record["peak_foreign_count"] == 1
+    assert record["peak_foreign_memory_mib"] == 200
+    assert "999999" not in json.dumps(record)
+    with pytest.raises(S.SmokeStop, match="foreign compute process observed"):
+        S._stop_or_reclassify_co_tenancy(
+            SimpleNamespace(outcome=None), monitor, None, "s001", {}, record)
+
+
 def test_final_fixture_receipt_requires_no_skips_and_no_protected_reads(tmp_path):
     world = _world(tmp_path)
     spec = R.load_launch(world["launch"])
