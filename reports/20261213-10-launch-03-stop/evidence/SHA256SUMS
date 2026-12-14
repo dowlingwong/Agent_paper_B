@@ -1,0 +1,11 @@
+9c5d2aa0f0fac28850388dc5e8b45dccfd7c1a85f3fbc2ffc2c5440ef440438d  ./fixture-mismatch.txt
+1121af003d24ee554e561d4f09170e425562ed143c18408cdb2eef41b475d28e  ./journal-entry.json
+606eaf82def33bac70b9bd8249bac3617af61d70b2547b76d87b14ce14b635c7  ./preflight/gate-a-published-20261213.json
+2e857fdf73b0bfd8863c4f4873a546ab692aec685c0eb2fef926131131fd9664  ./preflight/gate-a-published-20261213.txt
+7abcfb20d04254700756ee3d49554ab993628027901bcdca2e0735085bf3fbba  ./preflight/published-ADDENDUM_D3C_20261213D.md
+541d9af84ebb651c8a7408de126a62185aca10f3b044c9044b00ba17973acc12  ./sealed/launch-03.driver.log
+4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  ./sealed/launch-03.exit
+958a57f7c2a68aa7c97ef2b1ec9f567fd632320205597e3b8072b3563907bdd4  ./sealed/sidecar.log
+6c86e2f795b7606bf856f25e941ad9c94fc888d47ff532e54fdc5e54cfd941e5  ./sealed/STOP.json
+c5d0a802e5e52dd503d6c9010b00e244a1c1bc309098c63a865e833eb3552e11  ./state/tasl2-post-stop.txt
+19c2bf2ecf292fe791afa79ca181c07e64547086b4ffa6f2847e72fd7e3b3755  ./state/tasl7-post-stop.txt

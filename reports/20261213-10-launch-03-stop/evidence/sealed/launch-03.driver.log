@@ -1,0 +1,19 @@
+[2026-12-14T00:02:11Z] remote-name=d3c-smoke-launch-03-20261213a task=compute/20261213-10 phase=3 host=TASL-2 attempt=launch-03
+[2026-12-14T00:02:11Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+7abcfb20d04254700756ee3d49554ab993628027901bcdca2e0735085bf3fbba  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-ADDENDUM_D3C_20261213D.md
+815c073400928d5573506ab3d9fdcf9c61f085cc9c9110aa67ef457ec6ae0afd  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-03.json
+9b02cf104fe5a507033f16db4214322d7b7a1eabaddb7011b4cf0a399524113b  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime-03.json
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 2116, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 2109, in main
+    summary = run_smoke(args.note, args.note_sha256, args.launch, args.runtime, args.out_root,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 1999, in run_smoke
+    raise SmokeStop(f"the real sidecar fixture {field} differs from the focused readiness evidence")
+SmokeStop: the real sidecar fixture features_bytes_sha256 differs from the focused readiness evidence
+[2026-12-14T00:02:49Z] driver rc=1

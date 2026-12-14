@@ -1,0 +1,35 @@
+# TASL-2 post-Stop state
+2026年 12月 14日 星期一 00:04:50 UTC
+
+## host
+TASL-2
+ 16:04:50 up 1 day, 7 min,  1 user,  load average: 0.17, 0.24, 0.17
+
+## sealed SHA256SUMS check
+STOP.json: 成功
+sidecar.log: 成功
+
+## attempt files
+总计 28
+drwxrwxr-x 2 dowling dowling  4096 12月 13 16:02 .
+drwxrwxr-x 5 dowling dowling  4096 12月 13 16:02 ..
+-rw-rw-r-- 1 dowling dowling   154 12月 13 16:02 SHA256SUMS
+-rw-rw-r-- 1 dowling dowling   304 12月 13 16:02 sidecar.log
+-rw-r--r-- 1 dowling dowling 11648 12月 13 16:02 STOP.json
+
+## gpu
+GPU-4d623e76-7587-ee15-a633-46f60d220d94, NVIDIA GeForce RTX 4090, 580.196.11, 402 MiB, 24564 MiB
+## compute apps
+
+## tmux
+d3c-smoke-20261213b: 1 windows (created Sun Dec 13 12:45:37 2026)
+
+## driver/sidecar processes
+none
+
+## leases (fuser)
+/home/dowling/r1_locks/cpus-0-3.lock: free
+/home/dowling/r1_locks/cpus-12-15.lock: free
+/home/dowling/r1_locks/cpus-16-31.lock: free
+/home/dowling/r1_locks/cpus-4-7.lock: free
+/home/dowling/r1_locks/gpu0.lock: free

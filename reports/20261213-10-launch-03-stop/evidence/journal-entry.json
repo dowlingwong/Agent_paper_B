@@ -1,0 +1,11 @@
+[
+ {
+  "task": "compute/20261213-10 phase 3 (D.3c launch-03)",
+  "host": "TASL-2",
+  "kind": "tmux",
+  "key": "d3c-smoke-launch-03-20261213a",
+  "remote_id": "tmux:d3c-smoke-launch-03-20261213a pane %3 pid 1285359; attempt root /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-03; log /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-03.driver.log; host TASL-2",
+  "status": "submitted",
+  "time": "2026-12-14T00:01:35+00:00"
+ }
+]

@@ -1,0 +1,14 @@
+# TASL-7 post-Stop state
+Mon Dec 14 12:04:13 AM UTC 2026
+TASL-7
+
+## proposer
+    PID    PPID     ELAPSED CMD
+3323523 3323264    03:19:29 /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui --host 0.0.0.0 --port 8095
+3323580 3323264    03:19:25 python3 /home/dowling/r1_tracks/d3c_proposer_20261213b/runtime/d3c_health_adapter.py --bind 100.106.74.51 --port 8096 --pid 3323523 --lease /home/dowling/r1_locks/gpu0.lock
+
+## health via .51
+{"status": "ok", "pid": 3323523, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock"}
+## gpu
+GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 21570 MiB, 24564 MiB
+3323523, /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server, 21516 MiB
