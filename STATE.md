@@ -565,6 +565,9 @@ AUTHOR item updated with the revised recommendation (amend comparator; do not ru
 **20:37 inspection:** D.3c monitor-retry fix delivered (c4a3a538; cause hunt: not self-imposed, no OOM, source unproven; focused 0 skips; Compute review
 ACCEPT WITH MINORS; matched suite running) → tier-E sent. Writer Q1 v1.2 delivered (bbb74434) for recheck; collection deferred pending the author.
 
+**~20:55:** monitor-retry tier-E ACCEPT (d0428111) cond. matched suite; d3c_smoke a2228957 at c4a3a538; row R1-D3C-MONITOR-RETRY reserved (MR-1 wording);
+launch-07 prep (no proposer) dispatched. Author to be informed of the stricter foreign-process STOP (MR-1).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
