@@ -465,3 +465,11 @@ Cumulative held GPU-h under the D.3c smoke note: 6.3733 at release (TASL-7 propo
 all stopped on binding/infrastructure defects before any outcome (attempt 5 completed 2/8 A0 campaigns, then hit an escaping data symlink at A2).
 Per the note, work continues under the same rules: attempt 6 after an in-tree data fix and a new per-arm value-free rehearsal gate; a full attempt 6 is
 projected at ≈12.5 GPU-h cumulative. Proposed reply (NOT yet given by the author), only if the author wants to stop: "D.3c smoke 暂停，等我看过再继续。"
+
+## Paper C Q1 — two scope decisions (14 Dec) — author's call (claims/scope)
+A fresh independent design review of Q1 v1.0 (REVISE, do not collect) found: (a) the plan's one-step budget-aware reference B reduces, in the design's
+own algebra, to the untuned immediate rule "keep iff m>0" (the call cap never bound in the fork data), so beating it says little; (b) the plan's
+Q2→Q1 order rule would block Q1 after the Q2 STOP. Recommendation: (a) amend canon §2 so Q1's primary contrast is the lookahead rule L vs a
+development-tuned static threshold S (always-keep included in its grid), same contrast for selection and test; keep B as secondary; (b) allow Q1 to
+proceed only through a cheap headroom gate (~8–10 GPU-h, pre-declared futility rule) after a zero-compute desk check, despite the Q2 STOP.
+Proposed reply (NOT yet given by the author): "同意：Q1 主对比改为 L 对开发集调优的静态阈值 S（网格含 always-keep），B 作次要对比；Q2 停止不阻止 Q1，但须先过零算力核查和约 10 GPU 卡时的 headroom 关卡。"

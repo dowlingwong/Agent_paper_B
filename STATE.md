@@ -530,6 +530,10 @@ proof check of the threshold proposition (manuscript d40347a7+; appendix) launch
 **17:37 inspection:** Writer -03 proof-check fixes diff PASS → manuscript main d5e18e8 (three layouts rc 0) → research pin f0213e7b. Writer -02 Paper C
 Q1 design v1.0 (4b40fa83) → fresh Tier-E design review launched (coordinator subagent). Harness matched suite still running. Local reconciled pilot records.
 
+**~18:00:** Paper C Q1 design review REVISE / do not collect (reports/20261214-paperc-q1-design-review.md). writer -02 → v1.1 (headroom gate, power vs
+feasibility, logical-key collisions, pins, outcome→claim); local/20261214-02 zero-compute a03 desk check. Author asked (AUTHOR.md) on the canon §2
+comparator amendment and the Q2→Q1 order rule.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
