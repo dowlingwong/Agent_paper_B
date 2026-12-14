@@ -412,6 +412,8 @@ receipt + identity STOP; Compute-side review ACCEPT WITH MINORS) → tier-E sent
 **~03:55:** tier-E on the D.3c option-A fix: CHANGES REQUIRED (5ec5761d) — M-1 _validate_prior_attempts must accept earlier attempts on an ancestor
 commit (else launch-04 always STOPs); M-2 coordinator supersession of the d3c_smoke.py pin before addendum E. M-1 dispatched to Compute.
 
+**04:07 heartbeat:** holder OK; Compute working M-1 (active, step 13); Writer verification-only rounds; Local idle.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
