@@ -19,8 +19,9 @@ Proposer on TASL-7 pid `3443900` untouched.
 `4.78 (baseline through launch-04c) + (now − 2026-12-14T09:08:11Z proposer) + (now − 09:48:15Z worker)`.
 It appends one line per minute to
 `…/attempts/d3c-smoke-20261213b/gpu_h_watch.log` and writes
-`…/attempts/d3c-smoke-20261213b/GPU_H_6_2_CROSSED` once. At `09:51:08Z` it read `5.5439` (proposer
-`0.7158`, worker `0.0481`), so the crossing is expected near **10:11Z**. **The next round must read the
+`…/attempts/d3c-smoke-20261213b/GPU_H_6_2_CROSSED` once. Readings: `09:51:08Z` = `5.5439`, `09:56:08Z`
+= `5.7106` (proposer `0.7992`, worker `0.1314`, 17 worker run records), so the crossing is expected near
+**10:11Z**. At `09:58Z` the driver was alive (08:04 elapsed), 18 run records, no `CAMPAIGN-STOP.json`. **The next round must read the
 marker/log and publish the required short "6.2 GPU-h reached" report at once**, then keep polling to
 terminal.
 
