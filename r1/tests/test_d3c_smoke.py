@@ -1010,6 +1010,8 @@ def test_campaign_card_to_itself_flag_and_admission_with_foreign_stops(tmp_path,
         {"gpu_uuid": gpu, "pid": 10, "used_memory_mib": 500},
         {"gpu_uuid": gpu, "pid": 99, "used_memory_mib": 100}], own_pids=[10])
     monkeypatch.setattr(S.P, "admit", lambda *_args, **_kwargs: {"verdict": "PASS"})
+    monkeypatch.setattr(S.P.Request, "from_mapping", lambda payload: payload)
+    monkeypatch.setattr(S.P.Observation, "from_mapping", lambda payload: payload)
     with pytest.raises(S.SmokeStop, match="worker/placement admission failed"):
         S._admissions(spec, world["runtime"], None, None, lambda *_args: (card, {}), None)
 
