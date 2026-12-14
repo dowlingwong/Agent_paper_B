@@ -1,0 +1,55 @@
+[2026-12-14T13:52:31Z] remote-name=d3c-route1-rt-20261214a task=compute/20261213-10 host=TASL-2
+[2026-12-14T13:52:31Z] interpreter=/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python (Python 3.12.16, numpy 2.4.4)
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+[2026-12-14T13:52:36Z] PASS: checkouts: paper_tip d50ef40e1d9d2dd39d7559a68fbf8d7e24f3059e tree 1cdc577b64c7ecdadcd6057d56a55f4dd874581c; paper_base 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4; harness_tip 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09 tree 932aabe52a243091b8e284d0622c6fb8e632e849; harness_base 100dd560a3819853aebe2d366eca581e0bd3014a; static 0af0a49c4bee598231ab6f2193d3e25a93838a9b
+[2026-12-14T13:52:52Z] PASS: final-fixture tool positive receipt 5ef99bb990c23331fb5c4e23dd16fbc75e35628b6447a16971a8ed0e30184d95
+[2026-12-14T13:52:53Z] PASS: final-fixture tool negative launch-spec mismatch refused as expected
+[2026-12-14T13:53:00Z] focused fixture-static: 5 passed in 6.99s
+[2026-12-14T13:53:06Z] focused fixture-launch-new: 1 passed in 6.00s
+[2026-12-14T13:53:12Z] focused fixture-launch-old: 1 passed in 6.08s
+[2026-12-14T13:53:13Z] focused final-fixture-new: 2 errors in 0.10s
+[2026-12-14T13:53:13Z] focused final-fixture-old: 2 errors in 0.10s
+[2026-12-14T13:53:14Z] focused feature-bytes: 18 passed in 0.58s
+[2026-12-14T13:53:19Z] focused audit-readiness: 12 passed in 4.99s
+[2026-12-14T13:53:34Z] focused smoke-driver: 64 passed in 14.40s
+[2026-12-14T13:53:41Z] focused smoke-runner: 20 passed in 7.57s
+[2026-12-14T13:53:42Z] focused launcher: 27 passed in 0.17s
+[2026-12-14T13:54:43Z] focused harness-c1: 68 passed in 61.48s (0:01:01)
+[2026-12-14T13:56:35Z] focused harness-integration: 16 passed in 111.68s (0:01:51)
+[2026-12-14T13:56:36Z] focused noise-floor: 2 passed in 0.08s
+[2026-12-14T13:56:36Z] focused t0-identity: 2 passed in 0.14s
+PAPER_SUITE {"base": {"errors": 6, "failed": 59, "passed": 5958, "skipped": 145, "summary": "59 failed, 5958 passed, 145 skipped, 28 warnings, 6 errors, 71 subtests passed in 492.86s (0:08:12)", "warnings": 28}, "missing": [], "new": [], "tip": {"errors": 6, "failed": 59, "passed": 6409, "skipped": 138, "summary": "59 failed, 6409 passed, 138 skipped, 28 warnings, 6 errors, 71 subtests passed in 611.63s (0:10:11)", "warnings": 28}}
+HARNESS_SUITE {"base": {"errors": 1, "failed": 69, "passed": 1027, "skipped": 10, "summary": "69 failed, 1027 passed, 10 skipped, 1 error, 42 subtests passed in 4565.93s (1:16:05)", "warnings": 0}, "missing": [], "new": [], "tip": {"errors": 1, "failed": 69, "passed": 1036, "skipped": 10, "summary": "69 failed, 1036 passed, 10 skipped, 1 error, 42 subtests passed in 4257.38s (1:10:57)", "warnings": 0}}
+FOCUSED_COUNTS {"audit-readiness": {"failed_or_error": false, "skipped": false, "summary": "12 passed in 4.99s"}, "feature-bytes": {"failed_or_error": false, "skipped": false, "summary": "18 passed in 0.58s"}, "final-fixture-new": {"failed_or_error": true, "skipped": false, "summary": "2 errors in 0.10s"}, "final-fixture-old": {"failed_or_error": true, "skipped": false, "summary": "2 errors in 0.10s"}, "final-fixture-tool": {"failed_or_error": false, "skipped": false, "summary": ""}, "final-fixture-tool-negative": {"failed_or_error": false, "skipped": false, "summary": ""}, "fixture-launch-new": {"failed_or_error": false, "skipped": false, "summary": "1 passed in 6.00s"}, "fixture-launch-old": {"failed_or_error": false, "skipped": false, "summary": "1 passed in 6.08s"}, "fixture-static": {"failed_or_error": false, "skipped": false, "summary": "5 passed in 6.99s"}, "harness-c1": {"failed_or_error": false, "skipped": false, "summary": "68 passed in 61.48s (0:01:01)"}, "harness-integration": {"failed_or_error": false, "skipped": false, "summary": "16 passed in 111.68s (0:01:51)"}, "launcher": {"failed_or_error": false, "skipped": false, "summary": "27 passed in 0.17s"}, "noise-floor": {"failed_or_error": false, "skipped": false, "summary": "2 passed in 0.08s"}, "smoke-driver": {"failed_or_error": false, "skipped": false, "summary": "64 passed in 14.40s"}, "smoke-runner": {"failed_or_error": false, "skipped": false, "summary": "20 passed in 7.57s"}, "t0-identity": {"failed_or_error": false, "skipped": false, "summary": "2 passed in 0.14s"}}
+D3C_ROUTE1_RT_SUITES_DONE 2026-12-14T16:42:12Z

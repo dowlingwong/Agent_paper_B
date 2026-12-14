@@ -1,0 +1,2415 @@
+................................ [  0%]
+..................................................................... [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+.........................s.......................................F...... [ 13%]
+..........................................................s..s [ 14%]
+s.ss...ss............................................................... [ 15%]
+...........F............................................................ [ 16%]
+.....................................ssss.s..........EEFE............... [ 17%]
+.........F........F..................................................... [ 18%]
+.................................................F...................... [ 20%]
+.............................................s.......................... [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................sssss.s..s.sss.....F............................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+..............................................FFFFFF..................s. [ 28%]
+.....................................F.F................................ [ 29%]
+.....................F.................................................. [ 30%]
+...................F.......................................................................................................... [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+......................ss..s........s.........FsF.FFFFF...F...FF......... [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+....s................................................................... [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+..........................................s............................. [ 51%]
+...................................................ssssssssssssssss..... [ 52%]
+.ssssssssssssssssssssssssssssssssF...................ss............sssss [ 53%]
+sssFFF.s...ss........................................................... [ 54%]
+........................................................................ [ 56%]
+................sssssss................................................. [ 57%]
+........................................................................ [ 58%]
+.........................................................F.............. [ 59%]
+..................FFFFFFFFFFFFFFFF...................................... [ 60%]
+........................................s..s............................ [ 61%]
+........................................................................ [ 63%]
+.ss..................................................................... [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+.......s.ss.sssssss.............sssss...........................s...... [ 67%]
+.............................................sssssss.s.................. [ 68%]
+.....sssssss............sss............................................. [ 70%]
+................................................................F....... [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+....................s................................................... [ 75%]
+.......................................................................F [ 77%]
+..F..F.................................................................. [ 78%]
+........................................................................ [ 79%]
+.........s..................................F..s........................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+................................................................s....... [ 88%]
+...................................................FFF.FF............... [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+..................................................EEE.....F............. [ 98%]
+........................................................................ [ 99%]
+............................................                             [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_freeze_a3_selects_calibrates_and_predicts_every_proposal _
+
+world = {'tables': {'sweep2': [{'proposal_id': 's2_append_only_summary:digits_mlp__s104:t002', 'instance': 'digits_mlp__s104',...de': 'digits_mlp', 'seeds': [7006, 7007, 7008, 7009, 7010], 'delta_evaluation': -0.003058105604995238, ...}, ...], ...}
+trows = {'sweep2': [{'proposal_id': 's2_append_only_summary:digits_mlp__s104:t002', 'source': 'sweep2', 'tier': 'T0', 'node': ...d': 's1_append_only_summary:digits_mlp__s134:t002', 'source': 'sweep1', 'tier': 'T0', 'node': 'digits_mlp', ...}, ...]}
+
+    @pytest.fixture(scope="module")
+    def frozen(world, trows):
+>       return AF.freeze_a3(world["tables"], trows, calibration="temperature", twin_weight="mode_group")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_c3_arms_freeze.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/arms_freeze.py:423: in freeze_a3
+    model = LGBMPrior(seed=seed).fit(train)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.arms.LGBMPrior object at 0x7df2c53ea5a0>
+rows = [{'proposal_id': 's2_append_only_summary:digits_mlp__s134:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'digits_mlp...id': 's2_append_only_summary:digits_mlp__s144:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'digits_mlp', ...}, ...]
+
+    def fit(self, rows):
+>       import lightgbm as lgb
+E       ModuleNotFoundError: No module named 'lightgbm'
+
+r1/c3/arms.py:152: ModuleNotFoundError
+________ ERROR at setup of test_calibration_switch_none_and_determinism ________
+
+world = {'tables': {'sweep2': [{'proposal_id': 's2_append_only_summary:digits_mlp__s104:t002', 'instance': 'digits_mlp__s104',...de': 'digits_mlp', 'seeds': [7006, 7007, 7008, 7009, 7010], 'delta_evaluation': -0.003058105604995238, ...}, ...], ...}
+trows = {'sweep2': [{'proposal_id': 's2_append_only_summary:digits_mlp__s104:t002', 'source': 'sweep2', 'tier': 'T0', 'node': ...d': 's1_append_only_summary:digits_mlp__s134:t002', 'source': 'sweep1', 'tier': 'T0', 'node': 'digits_mlp', ...}, ...]}
+
+    @pytest.fixture(scope="module")
+    def frozen(world, trows):
+>       return AF.freeze_a3(world["tables"], trows, calibration="temperature", twin_weight="mode_group")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_c3_arms_freeze.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/arms_freeze.py:423: in freeze_a3
+    model = LGBMPrior(seed=seed).fit(train)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.arms.LGBMPrior object at 0x7df2c53ea5a0>
+rows = [{'proposal_id': 's2_append_only_summary:digits_mlp__s134:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'digits_mlp...id': 's2_append_only_summary:digits_mlp__s144:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'digits_mlp', ...}, ...]
+
+    def fit(self, rows):
+>       import lightgbm as lgb
+E       ModuleNotFoundError: No module named 'lightgbm'
+
+r1/c3/arms.py:152: ModuleNotFoundError
+_____________ ERROR at setup of test_write_arm_artefacts_and_entry _____________
+
+world = {'tables': {'sweep2': [{'proposal_id': 's2_append_only_summary:digits_mlp__s104:t002', 'instance': 'digits_mlp__s104',...de': 'digits_mlp', 'seeds': [7006, 7007, 7008, 7009, 7010], 'delta_evaluation': -0.003058105604995238, ...}, ...], ...}
+trows = {'sweep2': [{'proposal_id': 's2_append_only_summary:digits_mlp__s104:t002', 'source': 'sweep2', 'tier': 'T0', 'node': ...d': 's1_append_only_summary:digits_mlp__s134:t002', 'source': 'sweep1', 'tier': 'T0', 'node': 'digits_mlp', ...}, ...]}
+
+    @pytest.fixture(scope="module")
+    def frozen(world, trows):
+>       return AF.freeze_a3(world["tables"], trows, calibration="temperature", twin_weight="mode_group")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_c3_arms_freeze.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/arms_freeze.py:423: in freeze_a3
+    model = LGBMPrior(seed=seed).fit(train)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.arms.LGBMPrior object at 0x7df2c53ea5a0>
+rows = [{'proposal_id': 's2_append_only_summary:digits_mlp__s134:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'digits_mlp...id': 's2_append_only_summary:digits_mlp__s144:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'digits_mlp', ...}, ...]
+
+    def fit(self, rows):
+>       import lightgbm as lgb
+E       ModuleNotFoundError: No module named 'lightgbm'
+
+r1/c3/arms.py:152: ModuleNotFoundError
+____________ ERROR at setup of test_sidecar_serves_the_pinned_model ____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7df44f6d2540>, _basetemp=PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def saved(tmp_path_factory):
+        try:
+            tiny.tokenizer(*tiny.QWEN)
+        except Exception:
+            pytest.skip("Qwen3.5 tokenizer not in the local HF cache")
+        work = tmp_path_factory.mktemp("tiny")
+>       model = tiny.build_tiny("kev", work)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_trackp_sidecar_loader.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/train/tiny.py:69: in build_tiny
+    causal_lm(hybrid, seed).save_pretrained(d)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/train/tiny.py:43: in causal_lm
+    return AutoModelForCausalLM.from_config(qwen35_config(hybrid), attn_implementation="sdpa").float()
+                                            ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+hybrid = True, vocab = 248320
+
+    def qwen35_config(hybrid: bool = True, vocab: int = 248320):
+>       from transformers import Qwen3_5TextConfig
+E       ImportError: cannot import name 'Qwen3_5TextConfig' from 'transformers' (/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/lib/python3.12/site-packages/transformers/__init__.py)
+
+r1/c3/train/tiny.py:31: ImportError
+_____________ ERROR at setup of test_timeout_fallback_is_unchanged _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7df44f6d2540>, _basetemp=PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def saved(tmp_path_factory):
+        try:
+            tiny.tokenizer(*tiny.QWEN)
+        except Exception:
+            pytest.skip("Qwen3.5 tokenizer not in the local HF cache")
+        work = tmp_path_factory.mktemp("tiny")
+>       model = tiny.build_tiny("kev", work)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_trackp_sidecar_loader.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/train/tiny.py:69: in build_tiny
+    causal_lm(hybrid, seed).save_pretrained(d)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/train/tiny.py:43: in causal_lm
+    return AutoModelForCausalLM.from_config(qwen35_config(hybrid), attn_implementation="sdpa").float()
+                                            ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+hybrid = True, vocab = 248320
+
+    def qwen35_config(hybrid: bool = True, vocab: int = 248320):
+>       from transformers import Qwen3_5TextConfig
+E       ImportError: cannot import name 'Qwen3_5TextConfig' from 'transformers' (/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/lib/python3.12/site-packages/transformers/__init__.py)
+
+r1/c3/train/tiny.py:31: ImportError
+____________ ERROR at setup of test_tampered_pin_or_spec_is_refused ____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7df44f6d2540>, _basetemp=PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def saved(tmp_path_factory):
+        try:
+            tiny.tokenizer(*tiny.QWEN)
+        except Exception:
+            pytest.skip("Qwen3.5 tokenizer not in the local HF cache")
+        work = tmp_path_factory.mktemp("tiny")
+>       model = tiny.build_tiny("kev", work)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_trackp_sidecar_loader.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/train/tiny.py:69: in build_tiny
+    causal_lm(hybrid, seed).save_pretrained(d)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/train/tiny.py:43: in causal_lm
+    return AutoModelForCausalLM.from_config(qwen35_config(hybrid), attn_implementation="sdpa").float()
+                                            ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+hybrid = True, vocab = 248320
+
+    def qwen35_config(hybrid: bool = True, vocab: int = 248320):
+>       from transformers import Qwen3_5TextConfig
+E       ImportError: cannot import name 'Qwen3_5TextConfig' from 'transformers' (/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/lib/python3.12/site-packages/transformers/__init__.py)
+
+r1/c3/train/tiny.py:31: ImportError
+=================================== FAILURES ===================================
+_____ test_actual_pinned_controller_does_not_convert_collision_to_invalid ______
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_actual_pinned_controller_0')
+
+    def test_actual_pinned_controller_does_not_convert_collision_to_invalid(tmp_path):
+        if not (HARNESS/'src').is_dir(): pytest.skip('requires pinned harness')
+>       assert subprocess.check_output(['git','-C',str(HARNESS),'rev-parse','HEAD'],text=True).strip()=='a3fedbbd44309b3fdf99d853ad841b9ec2c299e2'
+E       AssertionError: assert '51c4a1695ad0...7d9ffffc59b09' == 'a3fedbbd4430...41b9ec2c299e2'
+E         
+E         - a3fedbbd44309b3fdf99d853ad841b9ec2c299e2
+E         + 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+
+r1/tests/test_b1_synthetic_retention_unit_20261108.py:24: AssertionError
+__________________ test_proc_reader_reads_live_linux_process ___________________
+
+    @pytest.mark.skipif(not Path("/proc/self/cmdline").exists(), reason="requires Linux /proc")
+    def test_proc_reader_reads_live_linux_process():
+        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"],
+                                   env={**os.environ, "CUDA_VISIBLE_DEVICES": UUID})
+        try:
+            args_text = A._read_proc_text(process.pid, "cmdline", "server command line")
+>           assert args_text.splitlines()[0] == sys.executable
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: list index out of range
+
+r1/tests/test_c3_a4_run.py:1168: IndexError
+______________________ test_fold_arm_holds_out_its_nodes _______________________
+
+world = {'tables': {'sweep2': [{'proposal_id': 's2_append_only_summary:digits_mlp__s104:t002', 'instance': 'digits_mlp__s104',...de': 'digits_mlp', 'seeds': [7006, 7007, 7008, 7009, 7010], 'delta_evaluation': -0.003058105604995238, ...}, ...], ...}
+trows = {'sweep2': [{'proposal_id': 's2_append_only_summary:digits_mlp__s104:t002', 'source': 'sweep2', 'tier': 'T0', 'node': ...d': 's1_append_only_summary:digits_mlp__s134:t002', 'source': 'sweep1', 'tier': 'T0', 'node': 'digits_mlp', ...}, ...]}
+
+    def test_fold_arm_holds_out_its_nodes(world, trows):
+        plan = AF.fold_plan(B.SEVEN_T0, B.Tier1(suites={"mlgym_fmnist": "MLGym", "mlab_imdb": "MLAgentBench",
+                                                         "mlgym_cifar10": "MLGym"}, modes=("none",)))
+        assert plan["lono:digits_mlp"] == ["digits_mlp"] and "lono:openml_wdbc" not in plan
+        assert plan["loso:MLGym"] == ["mlgym_cifar10", "mlgym_fmnist"] and plan["loso:MLAgentBench"] == ["mlab_imdb"]
+        assert len(plan) == 9 and AF.fold_plan(B.SEVEN_T0, None).keys() == {f"lono:{n}" for n in B.SEVEN_T0}
+>       res = AF.freeze_a3(world["tables"], trows, calibration="temperature", twin_weight="mode_group",
+                           held_out=["digits_mlp"])
+
+r1/tests/test_c3_arms_freeze.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/arms_freeze.py:423: in freeze_a3
+    model = LGBMPrior(seed=seed).fit(train)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.arms.LGBMPrior object at 0x7df2c091e8d0>
+rows = [{'proposal_id': 's2_append_only_summary:openml_breast_w__s125:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'openm...ppend_only_summary:openml_breast_w__s125:t008', 'source': 'sweep2', 'tier': 'T0', 'node': 'openml_breast_w', ...}, ...]
+
+    def fit(self, rows):
+>       import lightgbm as lgb
+E       ModuleNotFoundError: No module named 'lightgbm'
+
+r1/c3/arms.py:152: ModuleNotFoundError
+________________ test_train_command_binds_receipts_and_feat_one ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c236faa0>
+world = {'tables': {'sweep2': [{'proposal_id': 's2_append_only_summary:digits_mlp__s104:t002', 'instance': 'digits_mlp__s104',...de': 'digits_mlp', 'seeds': [7006, 7007, 7008, 7009, 7010], 'delta_evaluation': -0.003058105604995238, ...}, ...], ...}
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_train_command_binds_recei0')
+
+    def test_train_command_binds_receipts_and_feat_one(monkeypatch, world, tmp_path):
+        v2, v3 = _tables_v2_v3(world)
+        sealed = _table_dir(tmp_path, "sealed_v2", v2)
+        arms1 = _table_dir(tmp_path, "arms_v3", v3)
+        s2 = _table_dir(tmp_path, "sweep2_table", world["tables"]["sweep2"])
+        ident = AF.identity_check(sealed, arms1)
+        (tmp_path / "identity.json").write_bytes(AF._dump(ident))
+        shas = {"sweep1": AF._sha_file(sealed / "proposals.jsonl"), "sweep2": AF._sha_file(s2 / "proposals.jsonl")}
+        monkeypatch.setattr(AF, "SWEEP1_V3_PROPOSALS_SHA256", ident["arms_proposals_sha256"])
+        monkeypatch.setattr(AF, "SWEEP1_V3_CONFIGS_SHA256", AF._sha(b"{}"))
+        monkeypatch.setattr(AF, "SWEEP1_SEALED_PROPOSALS_SHA256", shas["sweep1"])
+    
+        def fake(root, source, receipt_sha256=None):
+            assert receipt_sha256 == {"sweep1": "1" * 64, "sweep2": "2" * 64}[source]
+            assert str(root).endswith({"sweep1": "rel1", "sweep2": "rel2"}[source])
+            return copy.deepcopy(world["labels"][source]), {
+                "stage": "traindev", "source": source, "counts": {"evaluation_rows": 0},
+                "inputs": {"proposals_sha256": shas[source]}, "outputs": {"label_block.traindev.jsonl": "e" * 64}}
+        monkeypatch.setattr(release, "traindev_labels", fake)
+        monkeypatch.setattr(AF, "_code_commit", lambda: BASE_COMMIT)
+        args = ["train-a3", "--release-root", f"sweep1={tmp_path / 'rel1'}", "--release-root", f"sweep2={tmp_path / 'rel2'}",
+                "--artefact-root", str(tmp_path), "--table", f"sweep1={arms1}",
+                "--table", f"sweep2={s2}", "--receipt", "sweep1=" + "1" * 64, "--receipt", "sweep2=" + "2" * 64,
+                "--identity", str(tmp_path / "identity.json"), "--folds", "--calibration", "temperature",
+                "--twin-weight", "mode_group"]
+        for flag in ("--calibration", "--twin-weight"):                # the author row's choice must be typed in
+            i = args.index(flag)
+            with pytest.raises(SystemExit):
+                AF.main(args[:i] + args[i + 2:] + ["--out", str(tmp_path / "out0")])
+        assert not (tmp_path / "out0").exists()
+        with pytest.raises(AF.ArmsFreezeError, match="inside --artefact-root"):
+            AF.main(args + ["--out", "/tmp/elsewhere_not_under_root"])
+>       assert AF.main(args + ["--out", str(tmp_path / "out")]) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_c3_arms_freeze.py:690: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/arms_freeze.py:1367: in main
+    print(json.dumps(_train_cmd(a), indent=1))
+                     ^^^^^^^^^^^^^
+r1/c3/arms_freeze.py:1272: in _train_cmd
+    entries = {"A3": write_arm(out / "A3", "A3", freeze_a3(tables, trows, calibration=a.calibration,
+r1/c3/arms_freeze.py:423: in freeze_a3
+    model = LGBMPrior(seed=seed).fit(train)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.arms.LGBMPrior object at 0x7df2c091fad0>
+rows = [{'proposal_id': 's2_append_only_summary:digits_mlp__s134:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'digits_mlp...id': 's2_append_only_summary:digits_mlp__s144:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'digits_mlp', ...}, ...]
+
+    def fit(self, rows):
+>       import lightgbm as lgb
+E       ModuleNotFoundError: No module named 'lightgbm'
+
+r1/c3/arms.py:152: ModuleNotFoundError
+----------------------------- Captured stderr call -----------------------------
+usage: __main__.py train-a3 [-h] --release-root RELEASE_ROOT --table TABLE
+                            --receipt RECEIPT --identity IDENTITY [--t1 T1]
+                            --calibration {temperature,none} --twin-weight
+                            {mode_group,none} [--folds]
+                            [--primary-t0 {seven,eight}] --artefact-root
+                            ARTEFACT_ROOT --out OUT
+__main__.py train-a3: error: the following arguments are required: --calibration
+usage: __main__.py train-a3 [-h] --release-root RELEASE_ROOT --table TABLE
+                            --receipt RECEIPT --identity IDENTITY [--t1 T1]
+                            --calibration {temperature,none} --twin-weight
+                            {mode_group,none} [--folds]
+                            [--primary-t0 {seven,eight}] --artefact-root
+                            ARTEFACT_ROOT --out OUT
+__main__.py train-a3: error: the following arguments are required: --twin-weight
+_ test_calibration_uses_only_primary_dev_audit_rows_and_twins_are_downweighted _
+
+world = {'tables': {'sweep2': [{'proposal_id': 's2_append_only_summary:digits_mlp__s104:t002', 'instance': 'digits_mlp__s104',...de': 'digits_mlp', 'seeds': [7006, 7007, 7008, 7009, 7010], 'delta_evaluation': -0.003058105604995238, ...}, ...], ...}
+
+    def test_calibration_uses_only_primary_dev_audit_rows_and_twins_are_downweighted(world):
+        tables = copy.deepcopy(world["tables"])
+        s1_train = [r for r in tables["sweep1"] if ASSIGN[r["instance"]]["split"] == "train" and not r["noop"]]
+        s2_dev = [r for r in tables["sweep2"] if ASSIGN[r["instance"]]["split"] == "dev" and not r["noop"]
+                  and not r["duplicate"]]
+        s2_train = [r for r in tables["sweep2"] if ASSIGN[r["instance"]]["split"] == "train" and not r["noop"]
+                    and not r["duplicate"]]
+        repeated = set()
+        for a, b in zip(s1_train[:10], [d for d in s2_dev if d["node"] == s1_train[0]["node"]][:10]):
+            a["incumbent_hash"], a["candidate_hash"] = b["incumbent_hash"], b["candidate_hash"]   # dev repeat of a train key
+            a["node"] = b["node"]
+            repeated.add(b["proposal_id"])
+        free = s1_train[10:]
+        twins = []
+        for t in s2_train:                                                # cross-source twins on the same instance
+            a = next((r for r in free if r["instance"] == t["instance"] and r["memory_mode"] == t["memory_mode"]), None)
+            if a is None:
+                continue
+            free.remove(a)
+            a["incumbent_hash"], a["candidate_hash"] = t["incumbent_hash"], t["candidate_hash"]
+            twins.append(t)
+            if len(twins) == 5:
+                break
+        assert repeated and twins
+        trows = {s: AF.training_rows(s, tables[s], world["labels"][s], assign=ASSIGN) for s in tables}
+>       res = AF.freeze_a3(tables, trows, calibration="temperature", twin_weight="mode_group")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_c3_arms_freeze.py:893: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/arms_freeze.py:423: in freeze_a3
+    model = LGBMPrior(seed=seed).fit(train)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.arms.LGBMPrior object at 0x7df2c0902b70>
+rows = [{'proposal_id': 's2_append_only_summary:digits_mlp__s134:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'digits_mlp...id': 's2_append_only_summary:digits_mlp__s144:t002', 'source': 'sweep2', 'tier': 'T0', 'node': 'digits_mlp', ...}, ...]
+
+    def fit(self, rows):
+>       import lightgbm as lgb
+E       ModuleNotFoundError: No module named 'lightgbm'
+
+r1/c3/arms.py:152: ModuleNotFoundError
+________________________ test_control_dryrun_end_to_end ________________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_control_dryrun_end_to_end0')
+
+    @DESKTOP_ONLY
+    def test_control_dryrun_end_to_end(tmp_path):
+        work, out = tmp_path / "work", tmp_path / "out"
+        work.mkdir()
+        env = {**os.environ, "PYTHONPATH": str(REPO), "PATH": os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"]}
+        done = subprocess.run([sys.executable, "r1/scripts/c3_control_dryrun.py", "--stage", "all", "--work", str(work),
+                               "--out", str(out), "--interrupt-after", "3"], cwd=REPO, env=env, capture_output=True,
+                              text=True, timeout=170)
+>       assert done.returncode == 0, done.stdout[-3000:] + done.stderr[-3000:]
+E       AssertionError: STOP: runner exited (rc 1) before the interruption
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python', 'r1/scripts/c3_co...ut', '--interrupt-after', '3'], returncode=1, stdout='', stderr='STOP: runner exited (rc 1) before the interruption\n').returncode
+
+r1/tests/test_c3_control_dryrun.py:28: AssertionError
+_____ test_author_rows_find_what_the_analysis_guard_finds_on_the_real_plan _____
+
+    def test_author_rows_find_what_the_analysis_guard_finds_on_the_real_plan():
+        plan = (REPO / "docs/r1/PLAN.md").read_text()
+        gate_sha = _sha((REPO / "r1/c3/gate.py").read_bytes())
+        rows = [d for i, d in R.author_rows(plan) if i == analysis_guard.CONFIRM_V31_ID]
+        assert len(rows) == 1 and re.fullmatch(analysis_guard._confirm_v31_pattern(gate_sha), rows[0])
+        # main 985dd45d signed the T0 train/dev row; the test rows and the T1 rows are not on the plan yet. The signed
+        # row parses as the release step reads it (prereg, split and release commit as published).
+        released = [i for i, _ in R.author_rows(plan) if i in R.ROWS.values()]
+>       assert released == [R.ROWS[("T0", "traindev")]]
+E       AssertionError: assert ['R1-S2-LABEL...ABELS-UNSEAL'] == ['R1-S2-LABEL...NDEV-RELEASE']
+E         
+E         Left contains one more item: 'R1-T1-LABELS-UNSEAL'
+E         Use -v to get more diff
+
+r1/tests/test_c3_release.py:197: AssertionError
+_______________ test_c3_sweep_dryrun_retry_and_permanent_failure _______________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_retry_and0')
+
+    @pytest.mark.skipif(os.environ.get('R1_DRYRUN_CHILD') == '1' or platform.node().split('.')[0] == 'ucrtasl'
+                        or shutil.which('tmux') is None,
+                        reason='desktop integration only (not on Ada, not inside a DRYRUN batch, needs tmux)')
+    def test_c3_sweep_dryrun_retry_and_permanent_failure(tmp_path):
+        env = {k: v for k, v in os.environ.items() if k not in ('R1_DRYRUN', 'PYTHONPATH')}
+        out = tmp_path / 'dryrun'
+        done = subprocess.run([sys.executable, str(REPO / 'r1/scripts/c3_sweep_dryrun.py'), '--scenario', 'both',
+                               '--out', str(out), '--deadline', '75'],
+                              cwd=REPO, env=env, capture_output=True, text=True, timeout=170)
+        summary = json.loads((out / 'summary.json').read_text())
+>       assert done.returncode == 0, json.dumps(summary, indent=2) + done.stderr[-2000:]
+E       AssertionError: {
+E           "label": "DRYRUN",
+E           "scenarios": {
+E             "retry": {
+E               "temporary_root": "/tmp/d3c-rt-paper-base-Gcbzjz/r1_c3_dryrun_retry_l5rrm026",
+E               "passed": false,
+E               "error": "AbsoluteLinkError: 'docs/r1/reports/tasl_chain_20261122/TITANIC_KIT_20261125_captures/synthetic_smoke/test_houseprice_data_only_fromcurrent' is a link to an absolute path",
+E               "temporary_root_removed": false
+E             }
+E           },
+E           "started_utc": "20261214T135831Z",
+E           "harness_source": "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/harness_tip",
+E           "base_config": null,
+E           "backend": "ollama",
+E           "elapsed_seconds": 1.8,
+E           "completed": false
+E         }
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python', '/home/dowling/r1...ip",\n  "base_config": null,\n  "backend": "ollama",\n  "elapsed_seconds": 1.8,\n  "completed": false\n}\n', stderr='').returncode
+
+r1/tests/test_c3_sweep_dryrun.py:35: AssertionError
+_____________ test_c3_sweep_dryrun_resumes_after_kill_mid_campaign _____________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_resumes_a0')
+
+    @DESKTOP_ONLY
+    def test_c3_sweep_dryrun_resumes_after_kill_mid_campaign(tmp_path):
+        """RUNBOOK A.5: SIGKILL of the runner's process group mid-sweep, then ``--start`` again on the batch."""
+>       checks = _scenario(tmp_path, 'interrupt')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_c3_sweep_dryrun.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_resumes_a0')
+name = 'interrupt'
+
+    def _scenario(tmp_path, name):
+        env = {k: v for k, v in os.environ.items() if k not in ('R1_DRYRUN', 'PYTHONPATH')}
+        out = tmp_path / 'dryrun'
+        done = subprocess.run([sys.executable, str(REPO / 'r1/scripts/c3_sweep_dryrun.py'), '--scenario', name,
+                               '--out', str(out), '--deadline', '120'],
+                              cwd=REPO, env=env, capture_output=True, text=True, timeout=170)
+        summary = json.loads((out / 'summary.json').read_text())
+>       assert done.returncode == 0, json.dumps(summary, indent=2) + done.stderr[-2000:]
+E       AssertionError: {
+E           "label": "DRYRUN",
+E           "scenarios": {
+E             "interrupt": {
+E               "temporary_root": "/tmp/d3c-rt-paper-base-Gcbzjz/r1_c3_dryrun_interrupt_cdbz4lqd",
+E               "passed": false,
+E               "error": "AbsoluteLinkError: 'docs/r1/reports/tasl_chain_20261122/TITANIC_KIT_20261125_captures/synthetic_smoke/test_houseprice_data_only_fromcurrent' is a link to an absolute path",
+E               "temporary_root_removed": false
+E             }
+E           },
+E           "started_utc": "20261214T135833Z",
+E           "harness_source": "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/harness_tip",
+E           "base_config": null,
+E           "backend": "ollama",
+E           "elapsed_seconds": 1.8,
+E           "completed": false
+E         }
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python', '/home/dowling/r1...ip",\n  "base_config": null,\n  "backend": "ollama",\n  "elapsed_seconds": 1.8,\n  "completed": false\n}\n', stderr='').returncode
+
+r1/tests/test_c3_sweep_dryrun.py:55: AssertionError
+____________ test_c3_sweep_dryrun_watchdog_restarts_a_killed_runner ____________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_watchdog_0')
+
+    @DESKTOP_ONLY
+    def test_c3_sweep_dryrun_watchdog_restarts_a_killed_runner(tmp_path):
+        """RUNBOOK A.8: the dedicated server gets SIGTERM mid-request; the watchdog records it and recovers."""
+>       checks = _scenario(tmp_path, 'watchdog')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_c3_sweep_dryrun.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_watchdog_0')
+name = 'watchdog'
+
+    def _scenario(tmp_path, name):
+        env = {k: v for k, v in os.environ.items() if k not in ('R1_DRYRUN', 'PYTHONPATH')}
+        out = tmp_path / 'dryrun'
+        done = subprocess.run([sys.executable, str(REPO / 'r1/scripts/c3_sweep_dryrun.py'), '--scenario', name,
+                               '--out', str(out), '--deadline', '120'],
+                              cwd=REPO, env=env, capture_output=True, text=True, timeout=170)
+        summary = json.loads((out / 'summary.json').read_text())
+>       assert done.returncode == 0, json.dumps(summary, indent=2) + done.stderr[-2000:]
+E       AssertionError: {
+E           "label": "DRYRUN",
+E           "scenarios": {
+E             "watchdog": {
+E               "temporary_root": "/tmp/d3c-rt-paper-base-Gcbzjz/r1_c3_dryrun_watchdog_e7n15kk6",
+E               "passed": false,
+E               "error": "AbsoluteLinkError: 'docs/r1/reports/tasl_chain_20261122/TITANIC_KIT_20261125_captures/synthetic_smoke/test_houseprice_data_only_fromcurrent' is a link to an absolute path",
+E               "temporary_root_removed": false
+E             }
+E           },
+E           "started_utc": "20261214T135835Z",
+E           "harness_source": "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/harness_tip",
+E           "base_config": null,
+E           "backend": "ollama",
+E           "elapsed_seconds": 1.8,
+E           "completed": false
+E         }
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python', '/home/dowling/r1...ip",\n  "base_config": null,\n  "backend": "ollama",\n  "elapsed_seconds": 1.8,\n  "completed": false\n}\n', stderr='').returncode
+
+r1/tests/test_c3_sweep_dryrun.py:55: AssertionError
+__________ test_c3_sweep_dryrun_llamacpp_from_the_deepthought_config ___________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_llamacpp_0')
+
+    @DESKTOP_ONLY
+    def test_c3_sweep_dryrun_llamacpp_from_the_deepthought_config(tmp_path):
+        """The real deepthought draft (host values overridden) on the fake llama-server: retry and permanent."""
+        # Review of batch B (25 Oct): the fake logs like llama.cpp v0.7.0 (no offload line) -> route (ii).
+>       scenarios = _llamacpp_scenario(tmp_path, 'both', '--base-config',
+                                       str(REPO / 'r1/scripts/configs/c3_sweep_deepthought.json'),
+                                       '--fake-offload', 'silent', deadline='75')
+
+r1/tests/test_c3_sweep_dryrun.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_llamacpp_0')
+scenario = 'both', deadline = '75'
+extra = ('--base-config', '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/configs/c3_sweep_deepthought.json', '--fake-offload', 'silent')
+
+    def _llamacpp_scenario(tmp_path, scenario, *extra, deadline='120'):
+        env = {k: v for k, v in os.environ.items() if k not in ('R1_DRYRUN', 'PYTHONPATH')}
+        out = tmp_path / 'dryrun'
+        done = subprocess.run([sys.executable, str(REPO / 'r1/scripts/c3_sweep_dryrun.py'), '--scenario', scenario,
+                               *extra, '--out', str(out), '--deadline', deadline],
+                              cwd=REPO, env=env, capture_output=True, text=True, timeout=170)
+        summary = json.loads((out / 'summary.json').read_text())
+>       assert done.returncode == 0, json.dumps(summary, indent=2) + done.stderr[-2000:]
+E       AssertionError: {
+E           "label": "DRYRUN",
+E           "scenarios": {
+E             "retry": {
+E               "temporary_root": "/tmp/d3c-rt-paper-base-Gcbzjz/r1_c3_dryrun_retry_4n0d2_pn",
+E               "passed": false,
+E               "error": "AbsoluteLinkError: 'docs/r1/reports/tasl_chain_20261122/TITANIC_KIT_20261125_captures/synthetic_smoke/test_houseprice_data_only_fromcurrent' is a link to an absolute path",
+E               "temporary_root_removed": false
+E             }
+E           },
+E           "started_utc": "20261214T135837Z",
+E           "harness_source": "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/harness_tip",
+E           "base_config": "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/configs/c3_sweep_deepthought.json",
+E           "backend": "llamacpp",
+E           "elapsed_seconds": 1.9,
+E           "completed": false
+E         }
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python', '/home/dowling/r1...3_sweep_deepthought.json",\n  "backend": "llamacpp",\n  "elapsed_seconds": 1.9,\n  "completed": false\n}\n', stderr='').returncode
+
+r1/tests/test_c3_sweep_dryrun.py:87: AssertionError
+________ test_c3_sweep_dryrun_llamacpp_resumes_after_kill_mid_campaign _________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_llamacpp_1')
+
+    @DESKTOP_ONLY
+    def test_c3_sweep_dryrun_llamacpp_resumes_after_kill_mid_campaign(tmp_path):
+>       checks = _llamacpp_scenario(tmp_path, 'interrupt', '--backend', 'llamacpp')['interrupt']['checks']
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_c3_sweep_dryrun.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_llamacpp_1')
+scenario = 'interrupt', deadline = '120', extra = ('--backend', 'llamacpp')
+
+    def _llamacpp_scenario(tmp_path, scenario, *extra, deadline='120'):
+        env = {k: v for k, v in os.environ.items() if k not in ('R1_DRYRUN', 'PYTHONPATH')}
+        out = tmp_path / 'dryrun'
+        done = subprocess.run([sys.executable, str(REPO / 'r1/scripts/c3_sweep_dryrun.py'), '--scenario', scenario,
+                               *extra, '--out', str(out), '--deadline', deadline],
+                              cwd=REPO, env=env, capture_output=True, text=True, timeout=170)
+        summary = json.loads((out / 'summary.json').read_text())
+>       assert done.returncode == 0, json.dumps(summary, indent=2) + done.stderr[-2000:]
+E       AssertionError: {
+E           "label": "DRYRUN",
+E           "scenarios": {
+E             "interrupt": {
+E               "temporary_root": "/tmp/d3c-rt-paper-base-Gcbzjz/r1_c3_dryrun_interrupt_0p9ktukz",
+E               "passed": false,
+E               "error": "AbsoluteLinkError: 'docs/r1/reports/tasl_chain_20261122/TITANIC_KIT_20261125_captures/synthetic_smoke/test_houseprice_data_only_fromcurrent' is a link to an absolute path",
+E               "temporary_root_removed": false
+E             }
+E           },
+E           "started_utc": "20261214T135839Z",
+E           "harness_source": "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/harness_tip",
+E           "base_config": null,
+E           "backend": "llamacpp",
+E           "elapsed_seconds": 1.8,
+E           "completed": false
+E         }
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python', '/home/dowling/r1...",\n  "base_config": null,\n  "backend": "llamacpp",\n  "elapsed_seconds": 1.8,\n  "completed": false\n}\n', stderr='').returncode
+
+r1/tests/test_c3_sweep_dryrun.py:87: AssertionError
+_______ test_c3_sweep_dryrun_llamacpp_watchdog_restarts_a_killed_server ________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_llamacpp_2')
+
+    @DESKTOP_ONLY
+    def test_c3_sweep_dryrun_llamacpp_watchdog_restarts_a_killed_server(tmp_path):
+>       checks = _llamacpp_scenario(tmp_path, 'watchdog', '--backend', 'llamacpp',
+                                    '--fake-offload', 'silent')['watchdog']['checks']
+
+r1/tests/test_c3_sweep_dryrun.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_c3_sweep_dryrun_llamacpp_2')
+scenario = 'watchdog', deadline = '120'
+extra = ('--backend', 'llamacpp', '--fake-offload', 'silent')
+
+    def _llamacpp_scenario(tmp_path, scenario, *extra, deadline='120'):
+        env = {k: v for k, v in os.environ.items() if k not in ('R1_DRYRUN', 'PYTHONPATH')}
+        out = tmp_path / 'dryrun'
+        done = subprocess.run([sys.executable, str(REPO / 'r1/scripts/c3_sweep_dryrun.py'), '--scenario', scenario,
+                               *extra, '--out', str(out), '--deadline', deadline],
+                              cwd=REPO, env=env, capture_output=True, text=True, timeout=170)
+        summary = json.loads((out / 'summary.json').read_text())
+>       assert done.returncode == 0, json.dumps(summary, indent=2) + done.stderr[-2000:]
+E       AssertionError: {
+E           "label": "DRYRUN",
+E           "scenarios": {
+E             "watchdog": {
+E               "temporary_root": "/tmp/d3c-rt-paper-base-Gcbzjz/r1_c3_dryrun_watchdog_m8xi36ht",
+E               "passed": false,
+E               "error": "AbsoluteLinkError: 'docs/r1/reports/tasl_chain_20261122/TITANIC_KIT_20261125_captures/synthetic_smoke/test_houseprice_data_only_fromcurrent' is a link to an absolute path",
+E               "temporary_root_removed": false
+E             }
+E           },
+E           "started_utc": "20261214T135840Z",
+E           "harness_source": "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/harness_tip",
+E           "base_config": null,
+E           "backend": "llamacpp",
+E           "elapsed_seconds": 1.8,
+E           "completed": false
+E         }
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python', '/home/dowling/r1...",\n  "base_config": null,\n  "backend": "llamacpp",\n  "elapsed_seconds": 1.8,\n  "completed": false\n}\n', stderr='').returncode
+
+r1/tests/test_c3_sweep_dryrun.py:87: AssertionError
+______________ test_failed_leaf_persists_class_traceback_and_time ______________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_failed_leaf_persists_clas0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c1989d30>
+
+    def test_failed_leaf_persists_class_traceback_and_time(tmp_path, monkeypatch):
+        out = tmp_path / "out"
+        (out / "leaves").mkdir(parents=True)
+        monkeypatch.setattr(e1b_collect, "read_snapshot", lambda d: SimpleNamespace(budget_index=4, ledger_prefix=()))
+    
+        def boom(*args, **kwargs):
+            raise _runner_error()
+    
+        monkeypatch.setattr(e1b_collect, "resume_campaign", boom)
+        payload = e1b_collect.run_leaf("snap", "n__s1", "digits_mlp", "continue", 1, 1, 2, str(tmp_path / "w"), str(out))
+        saved = json.loads((out / "leaves" / "n__s1__b004__continue__r1.json").read_text())
+        assert saved == payload
+        # historical fields unchanged
+        assert saved["integrity"] == "collection_failure"
+>       assert saved["error"] == repr(_runner_error())
+                                      ^^^^^^^^^^^^^^^
+
+r1/tests/test_collector_observability.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _runner_error():
+>       from ollama import ResponseError
+E       ModuleNotFoundError: No module named 'ollama'
+
+r1/tests/test_collector_observability.py:20: ModuleNotFoundError
+______________ test_failed_root_is_persisted_before_it_propagates ______________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_failed_root_is_persisted_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c198a3f0>
+
+    def test_failed_root_is_persisted_before_it_propagates(tmp_path, monkeypatch):
+        out = tmp_path / "out"
+    
+        def boom(*args, **kwargs):
+            raise _runner_error()
+    
+        monkeypatch.setattr(e1b_collect, "_run_root", boom)
+>       with pytest.raises(Exception, match="llama runner"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'llama runner'
+E         Actual message: "No module named 'ollama'"
+
+r1/tests/test_collector_observability.py:88: AssertionError
+___________ test_real_kcmp_proves_shared_ofd_with_a_synthetic_child ____________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_real_kcmp_proves_shared_o0')
+
+    @pytest.mark.skipif(not LINUX_KCMP, reason='KCMP_FILE syscall 312 requires Linux x86-64')
+    def test_real_kcmp_proves_shared_ofd_with_a_synthetic_child(tmp_path):
+        """Linux-only: pass_fds shares the OFD, a re-opened inode does not."""
+        path, fd, identity = make_lease(tmp_path)
+        other = tmp_path / 'other.lock'
+        other.touch()
+        other_fd = os.open(other, os.O_RDWR)
+        reopened = os.open(path, os.O_RDWR)
+        child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'],
+                                 pass_fds=(fd, other_fd, reopened), start_new_session=True,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            assert cl.kcmp_file_result(os.getpid(), child.pid, fd, fd) == (0, 0)
+            assert cl.kcmp_same_ofd(os.getpid(), child.pid, fd, fd) is True
+            # Different inode, and the same inode separately opened: never the same OFD.
+            assert cl.kcmp_same_ofd(os.getpid(), child.pid, fd, other_fd) is False
+            assert cl.kcmp_same_ofd(os.getpid(), child.pid, fd, reopened) is False
+            # Descendant->ancestor kcmp READ permission is host/kernel dependent (Yama
+            # restricts attach mode; TASL-2 was observed to permit the READ), so this
+            # chain never uses or asserts it.  Only "errors never count as SAME" is
+            # guaranteed by the wrapper.
+            assert cl.kcmp_same_ofd(0, 0, -1, -1) is False
+        finally:
+>           os.killpg(child.pid, signal.SIGKILL)
+                                 ^^^^^^
+E           NameError: name 'signal' is not defined. Did you forget to import 'signal'
+
+r1/tests/test_cooperative_lease.py:707: NameError
+_____ test_harness_chunk_runs_eighteen_a0_campaigns_and_resolves_ended_on ______
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_harness_chunk_runs_eighte0')
+
+    def test_harness_chunk_runs_eighteen_a0_campaigns_and_resolves_ended_on(tmp_path):
+        m = load_manifest()
+        out = tmp_path / "chunk"
+>       summary = run_chunk(_spec(), out, _factory(m), manifest=m.chunk_manifest(), observed=_observed(m))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_d3_adapter.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = ChunkSpec(stage='a', arm='A0', node='digits_mlp', repetition=0, instance_seeds=(6201, 6202, 6203, 6204, 6205, 6206, 62...IGN_20261126.md', 'sha256': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'}, hardware={}, notes={})
+out_dir = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_harness_chunk_runs_eighte0/chunk')
+factory = <function make_campaign_factory.<locals>.factory at 0x7df2c088f880>
+manifest = {'campaign_model': 'NVIDIA GeForce RTX 4090', 'proposer_model': 'gemma4_31b', 'campaign_model_source_sha256': 'a1f2451...88982b4a8c1d4a400f3182ee3eebc0381583a0c9e4599b6505', 'harness_commit': '9bb416805175149eb87b71f28d77530572aa4bce', ...}
+observed = {'model': 'NVIDIA GeForce RTX 4090', 'proposer_model': 'gemma4_31b', 'memory_check': 'pass', 'lease': True, ...}
+replicate_factory = None, end_sampler = None, accounting = None
+
+    def run_chunk(spec: ChunkSpec, out_dir: Path, factory: CampaignFactory | None = None, *,
+                  manifest: Mapping[str, Any] | None = None,
+                  observed: Mapping[str, Any] | None = None,
+                  replicate_factory: "ReplicateFactory | None" = None,
+                  end_sampler: Callable[[], Mapping[str, Any]] | None = None,
+                  accounting: CampaignAccounting | None = None) -> dict[str, Any]:
+        """Run one chunk and write its records.  The output directory must be absent.
+    
+        ``replicate_factory`` selects the FIXR3/EGATE branch (design revision 6c); the
+        harness-arm branch keeps its original ``factory`` contract unchanged.  ``end_sampler``
+        (optional) is called after the last campaign and before ``chunk.json`` is written; its
+        value becomes ``other_processes_end`` (the launcher samples the card's other compute
+        processes; the chunk never invents them).
+        Deployment supplies validated reservation and retry provenance through ``accounting``.
+        """
+        out = Path(out_dir)
+        if out.exists():
+            raise ChunkStop(f"refusing an existing chunk directory {out}")
+        if replicate_factory is not None:
+            if factory is not None:
+                raise ChunkStop("pass either factory or replicate_factory, not both")
+            if manifest is None:
+                raise ChunkStop("a chunk needs the locked campaign manifest (campaign_manifest.json)")
+            if observed is None:
+                raise ChunkStop("a chunk needs the observed hardware record (revision 6b)")
+            return _run_replicate_chunk(spec, out, replicate_factory, manifest=manifest, observed=observed,
+                                        end_sampler=end_sampler, accounting=accounting)
+        if factory is None:
+            raise ChunkStop("the harness-arm chunk needs a campaign factory")
+        if spec.arm in ("FIXR3", "EGATE"):
+            raise ChunkStop(f"{spec.arm} runs through the replicate branch, not the harness factory")
+        if manifest is None:
+            raise ChunkStop("a chunk needs the locked campaign manifest (campaign_manifest.json)")
+        if observed is None:
+            raise ChunkStop("a chunk needs the observed hardware record (revision 6b)")
+        check_hardware(spec, observed, manifest)
+        if "campaign_model_source_sha256" not in manifest:
+            raise ChunkStop("the campaign manifest must carry campaign_model_source_sha256")
+        if str(manifest["campaign_model_source_sha256"]) != sha256_json(dict(spec.campaign_model_source)):
+            raise ChunkStop("the campaign manifest's model source does not match this launch")
+        out.mkdir(parents=True)
+        if accounting is not None:
+            _write_json(out / "retry_ledger.json", accounting.ledger)
+        campaigns: list[dict[str, Any]] = []
+        from autoresearch.control_plane.campaign import run_real_campaign  # local import: no run on import
+    
+        for seed in spec.instance_seeds:
+            inst = spec.instance_id(seed)
+            cdir = out / "campaigns" / inst
+            recorder = SnapshotRecorder(out_dir=cdir, stage=spec.stage, arm=spec.arm, node=spec.node,
+                                        repetition=spec.repetition, instance_id=inst)
+            kwargs, ended_on = factory(spec, seed, cdir, recorder)
+            _validate_kwargs(kwargs)
+            if str(kwargs.get("campaign_id")) != inst:
+                raise ChunkStop("the factory campaign_id is not the instance id")
+            if kwargs.get("snapshot_hook") is not recorder:
+                raise ChunkStop("the factory did not bind the chunk recorder as the snapshot hook")
+            if callable(ended_on):
+                resolver = ended_on
+            elif ended_on in ENDED_ON:
+                resolver = None
+            else:
+                raise ChunkStop(f"unknown ended_on {ended_on!r}")
+            started = time.monotonic_ns()
+>           run_real_campaign(**kwargs)
+E           TypeError: run_real_campaign() got an unexpected keyword argument 'verify_seed_base'
+
+r1/c3/d3/campaign_chunk.py:262: TypeError
+_ test_campaign_uses_g1_hash_and_the_real_g6_audit_contract[RS-digits_mlp-train.py] _
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_campaign_uses_g1_hash_and0')
+arm = 'RS', node = 'digits_mlp', editable = 'train.py'
+
+    @pytest.mark.parametrize("arm,node,editable", [("RS", "digits_mlp", "train.py"),
+                                                    ("SMAC3", "openml_climate", "config.yaml")])
+    def test_campaign_uses_g1_hash_and_the_real_g6_audit_contract(tmp_path, arm, node, editable):
+        if arm == "SMAC3":
+            try:
+                hpo.require_smac()
+            except hpo.SmacUnavailable as exc:
+                pytest.skip(str(exc))
+        SyntheticWorker.calls = []
+        start = start_hash(node, editable)
+        root = tmp_path / "run"
+        cache_root, cache_sha = synthetic_cache(tmp_path, node) if arm == "SMAC3" else (None, None)
+>       campaign = hpo_runner.run_cpu_campaign(arm, node, 6201, 0, root, expected_start_sha256=start,
+                                                worker_factory=SyntheticWorker, data_cache_root=cache_root,
+                                                data_cache_sha256=cache_sha)
+
+r1/tests/test_d3_hpo_runner.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/d3/hpo_runner.py:198: in run_cpu_campaign
+    root = _pinned_harness()
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _pinned_harness() -> Path:
+        root = import_harness()
+        observed = harness_commit(root)
+        if observed["commit"] != hpo.HARNESS_PIN or observed["dirty"]:
+>           raise hpo.HpoRefError("HPO-REF needs the clean D.3 harness at its reviewed pin")
+E           r1.c3.d3_hpo_ref.HpoRefError: HPO-REF needs the clean D.3 harness at its reviewed pin
+
+r1/c3/d3/hpo_runner.py:44: HpoRefError
+_________ test_g1_start_hash_mismatch_refuses_before_a_worker_attempt __________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_g1_start_hash_mismatch_re0')
+
+    def test_g1_start_hash_mismatch_refuses_before_a_worker_attempt(tmp_path):
+>       with pytest.raises(hpo.HpoRefError, match="matched G1 start hash"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'matched G1 start hash'
+E         Actual message: 'HPO-REF needs the clean D.3 harness at its reviewed pin'
+
+r1/tests/test_d3_hpo_runner.py:113: AssertionError
+_______________ test_seal_detects_modified_snapshot_before_audit _______________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_seal_detects_modified_sna0')
+
+    def test_seal_detects_modified_snapshot_before_audit(tmp_path):
+        node = "digits_mlp"
+>       campaign = hpo_runner.run_cpu_campaign("RS", node, 6201, 0, tmp_path / "run",
+                                               expected_start_sha256=start_hash(node, "train.py"),
+                                               worker_factory=SyntheticWorker)
+
+r1/tests/test_d3_hpo_runner.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/d3/hpo_runner.py:198: in run_cpu_campaign
+    root = _pinned_harness()
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _pinned_harness() -> Path:
+        root = import_harness()
+        observed = harness_commit(root)
+        if observed["commit"] != hpo.HARNESS_PIN or observed["dirty"]:
+>           raise hpo.HpoRefError("HPO-REF needs the clean D.3 harness at its reviewed pin")
+E           r1.c3.d3_hpo_ref.HpoRefError: HPO-REF needs the clean D.3 harness at its reviewed pin
+
+r1/c3/d3/hpo_runner.py:44: HpoRefError
+__________ test_openml_requires_the_approved_cache_before_any_worker ___________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_openml_requires_the_appro0')
+
+    def test_openml_requires_the_approved_cache_before_any_worker(tmp_path):
+        node = "openml_climate"
+>       with pytest.raises(hpo.HpoRefError, match="approved OpenML cache path and tree hash"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'approved OpenML cache path and tree hash'
+E         Actual message: 'HPO-REF needs the clean D.3 harness at its reviewed pin'
+
+r1/tests/test_d3_hpo_runner.py:147: AssertionError
+_______ test_runtime_error_preserves_attempt_and_stops_without_a_summary _______
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_runtime_error_preserves_a0')
+
+    def test_runtime_error_preserves_attempt_and_stops_without_a_summary(tmp_path):
+        class Broken(SyntheticWorker):
+            def run_trial_at_seed(self, *args, **kwargs):
+                return SimpleNamespace(success=False, changed_files=(), failure_message="exit code 1",
+                                       extra={"failure_category": "runtime_error"})
+    
+>       with pytest.raises(hpo.HpoRefError, match="unadmitted HPO-REF worker failure.*runtime_error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'unadmitted HPO-REF worker failure.*runtime_error'
+E         Actual message: 'HPO-REF needs the clean D.3 harness at its reviewed pin'
+
+r1/tests/test_d3_hpo_runner.py:160: AssertionError
+________ test_cpu_budget_hit_is_charged_without_an_infrastructure_retry ________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_cpu_budget_hit_is_charged0')
+
+    def test_cpu_budget_hit_is_charged_without_an_infrastructure_retry(tmp_path):
+        class AllTimeouts(SyntheticWorker):
+            def run_trial_at_seed(self, *args, **kwargs):
+                return SimpleNamespace(success=False, changed_files=(), failure_message="run_command timed out after 600s",
+                                       extra={}, parsed_metrics={})
+    
+>       directory = hpo_runner.run_cpu_campaign("RS", "digits_mlp", 6201, 0, tmp_path / "run",
+                                                 expected_start_sha256=start_hash("digits_mlp", "train.py"),
+                                                 worker_factory=AllTimeouts)
+
+r1/tests/test_d3_hpo_runner.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/d3/hpo_runner.py:198: in run_cpu_campaign
+    root = _pinned_harness()
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _pinned_harness() -> Path:
+        root = import_harness()
+        observed = harness_commit(root)
+        if observed["commit"] != hpo.HARNESS_PIN or observed["dirty"]:
+>           raise hpo.HpoRefError("HPO-REF needs the clean D.3 harness at its reviewed pin")
+E           r1.c3.d3_hpo_ref.HpoRefError: HPO-REF needs the clean D.3 harness at its reviewed pin
+
+r1/c3/d3/hpo_runner.py:44: HpoRefError
+______________ test_g6_default_runner_uses_the_bound_openml_cache ______________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_g6_default_runner_uses_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c2003680>
+
+    def test_g6_default_runner_uses_the_bound_openml_cache(tmp_path, monkeypatch):
+        from autoresearch.worker import local_worker
+    
+        node = "openml_climate"
+        cache_root, cache_sha = synthetic_cache(tmp_path, node)
+        stager = hpo_runner._cache_stager(node, cache_root, cache_sha)
+    
+        class CacheWorker:
+            def __init__(self, *, node_root, **kwargs):
+                self.root = node_root
+    
+            def run_trial_at_seed(self, proposal, spec, index, *, train_seed, split_seed):
+                assert (self.root / "data_cache" / "payload").is_file()
+                assert train_seed == split_seed == 6701
+                return SimpleNamespace(success=True, changed_files=(), failure_message=None,
+                                       parsed_metrics={spec.metric_name: 0.5})
+    
+        monkeypatch.setattr(local_worker, "LocalWorker", CacheWorker)
+        monkeypatch.setenv("PATH", str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"])
+        packages = {dist.metadata["Name"].lower().replace("_", "-"): dist.version for dist in metadata.distributions()}
+        expected_worker = {
+            "worker_python": str(Path(sys.executable).with_name("python3")), "worker_prefix": sys.prefix,
+            "worker_versions": {name: metadata.version(name) for name in ("scikit-learn", "numpy", "scipy", "pandas")},
+            "package_list_sha256": hashlib.sha256(json.dumps(packages, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
+        }
+        config = (harness_root() / "nodes" / node / "config.yaml").read_text(encoding="utf-8")
+        runner = audit.harness_runner(tmp_path, prepare_cache=stager, expected_worker=expected_worker)
+>       saved = runner(node, {"config.yaml": config}, [6701])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_d3_hpo_runner.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/d3/audit.py:466: in runner
+    rows = run_config(node, dict(files), [int(s) for s in seeds], str(tmp),
+r1/c3/audit.py:364: in run_config
+    runtime = worker_runtime((journal_identity or {}).get('expected_worker', {}),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+expected = {'worker_python': '/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python3', 'worker_prefix': '/ho...1.18.1', 'pandas': '3.1.1'}, 'package_list_sha256': '476f1cba3c586e029ad2eace623977f4c5540f69f513ac3341ba7e67abbe5ced'}
+run_command = 'python3 train.py --config config.yaml'
+env = {'AR_HARNESS_ROOT': '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/harness_tip', 'TMPDIR': '/tmp/d3c-rt-paper-base-Gcbzjz', 'PYTHONPATH': '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base', 'SHELL': '/bin/bash', ...}
+attempts = 3, retry_seconds = 30.0
+
+    def worker_runtime(expected: dict, run_command: str, env: dict, *,
+                       attempts: int = WORKER_PROBE_ATTEMPTS,
+                       retry_seconds: float = WORKER_PROBE_RETRY_SECONDS) -> dict:
+        """Probe the same PATH and command interpreter the pinned worker will execute.
+    
+        The probe command is retried only for a transient launch/decode failure, at most ``attempts``
+        times and ``retry_seconds`` apart.  Its identity comparison is not retried.  A final failure
+        names the exception class, message, elapsed time and command so a sealed STOP preserves the
+        cause that the first HPO-REF audit lost (compute 192).
+        """
+        if attempts < 1:
+            raise ValueError('STOP: worker probe attempts must be at least 1')
+        try:
+            tokens = shlex.split(run_command)
+        except ValueError as exc:
+            raise ValueError('STOP: unsupported worker command') from exc
+        if not tokens or tokens[0] != 'python3' or any(c in run_command for c in ';|&<>`\n$'):
+            raise ValueError('STOP: worker command is not a direct python3 invocation')
+        command = shutil.which(tokens[0], path=env.get('PATH'))
+        if not command:
+            raise ValueError('STOP: worker python3 is unavailable')
+        code = """import hashlib, importlib.metadata as m, json, os, sys
+    p={}
+    for d in m.distributions():
+     n=(d.metadata.get('Name') or '').lower().replace('_','-')
+     if not n or n in p: raise ValueError('duplicate or missing package name')
+     p[n]=d.version
+    v={n:m.version(n) for n in ('scikit-learn','numpy','scipy','pandas')}
+    print(json.dumps({'worker_python':sys.executable,'worker_python_realpath':os.path.realpath(sys.executable),
+     'prefix':sys.prefix,'base_prefix':sys.base_prefix,
+     'versions':v,'package_list_sha256':hashlib.sha256(json.dumps(p,sort_keys=True,separators=(',',':')).encode()).hexdigest()}))
+    """
+        started = time.perf_counter()
+        observed = None
+        last_error: BaseException | None = None
+        failed_attempt = 0
+        for attempt in range(1, attempts + 1):
+            try:
+                observed = json.loads(subprocess.check_output(
+                    [command, '-B', '-c', code], env=env, text=True, timeout=30))
+            except (subprocess.CalledProcessError, PermissionError) as exc:
+                # The interpreter ran and refused/failed, or the filesystem refused: a pin or
+                # permission problem, not a transient launch.  Do not retry it.
+                last_error = exc
+                failed_attempt = attempt
+                break
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                last_error = exc
+                failed_attempt = attempt
+                if attempt < attempts:
+                    time.sleep(max(0.0, float(retry_seconds)))
+                    continue
+                break
+            break
+        if observed is None:
+            elapsed = time.perf_counter() - started
+            cause = (f'{type(last_error).__name__}: {last_error}' if last_error is not None
+                     else 'the probe returned no JSON object')
+            detail = (f'STOP: worker python probe failed after {failed_attempt} attempt(s) '
+                      f'in {elapsed:.3f}s (including retry waits): {cause}; '
+                      f'command={command!r}; timeout=30s; retries={attempts - 1}')
+            raise ValueError(detail) from last_error
+        observed['worker_command_python'] = command
+        if not observed.get('worker_python_realpath') or observed.get('prefix') == observed.get('base_prefix') or \
+                observed.get('worker_python') != expected.get('worker_python') or \
+                observed.get('prefix') != expected.get('worker_prefix') or \
+                observed.get('versions') != expected.get('worker_versions') or \
+                observed.get('package_list_sha256') != expected.get('package_list_sha256'):
+>           raise ValueError('STOP: worker interpreter, versions, or package list mismatch')
+E           ValueError: STOP: worker interpreter, versions, or package list mismatch
+
+r1/c3/audit.py:259: ValueError
+___________ test_build_plan_has_the_matched_grid_and_matched_starts ____________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_build_plan_has_the_matche0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c2bd2c60>
+
+    def test_build_plan_has_the_matched_grid_and_matched_starts(tmp_path, monkeypatch):
+        monkeypatch.setenv("AR_HARNESS_ROOT", str(HARNESS))
+        cache = synthetic_cache(monkeypatch, tmp_path)
+        note = write_note(tmp_path)
+        monkeypatch.setattr(hpo_stage, "_probe_audit_python", _fake_audit_worker)
+        monkeypatch.setattr(hpo_stage, "_probe_campaign_worker", _fake_audit_worker)
+        monkeypatch.setattr(hpo_stage, "_repo_state", lambda root: {"code_commit": "a" * 40,
+                                                                    "code_dirty": False, "docs_dirty": False})
+>       plan = hpo_stage.build_plan(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
+                                    note_path=note, data_cache_root=cache,
+                                    worker_python=Path(sys.executable),
+                                    audit_python=Path(sys.executable), workers=8)
+
+r1/tests/test_d3_hpo_stage.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/d3/hpo_stage.py:602: in build_plan
+    _pinned_harness(harness)
+r1/c3/d3/hpo_stage.py:289: in _pinned_harness
+    _require(observed["commit"] == hpo.HARNESS_PIN, f"harness is {observed['commit']}, pinned {hpo.HARNESS_PIN}")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+message = 'harness is 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09, pinned 9bb416805175149eb87b71f28d77530572aa4bce'
+
+    def _require(condition: Any, message: str) -> None:
+        if not condition:
+>           raise StageStop(message)
+E           r1.c3.d3.hpo_stage.StageStop: harness is 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09, pinned 9bb416805175149eb87b71f28d77530572aa4bce
+
+r1/c3/d3/hpo_stage.py:208: StageStop
+_________________ test_preflight_is_inert_and_seals_zero_usage _________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_preflight_is_inert_and_se0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c20ca4e0>
+
+    def test_preflight_is_inert_and_seals_zero_usage(tmp_path, monkeypatch):
+        monkeypatch.setenv("AR_HARNESS_ROOT", str(HARNESS))
+        cache = synthetic_cache(monkeypatch, tmp_path)
+        note = write_note(tmp_path)
+        monkeypatch.setattr(hpo_stage, "_smac_environment", lambda: {"version": "2.4.0", "pins_sha256": "c" * 64})
+        monkeypatch.setattr(hpo_stage, "_host_state", lambda workers: {"hostname": "test", "cpu_count": 40,
+                                                                       "workers": workers})
+        monkeypatch.setattr(hpo_stage, "_probe_audit_python", _fake_audit_worker)
+        monkeypatch.setattr(hpo_stage, "_probe_campaign_worker", _fake_audit_worker)
+        monkeypatch.setattr(hpo_stage, "_probe_worker_runtime", _fake_audit_worker)
+        monkeypatch.setattr(hpo_stage, "_repo_state", lambda root: {"code_commit": "a" * 40,
+                                                                    "code_dirty": False, "docs_dirty": False})
+        out = tmp_path / "preflight"
+>       receipt = hpo_stage.preflight(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
+                                      note_path=note, data_cache_root=cache,
+                                      worker_python=Path(hpo_stage.sys.executable),
+                                      audit_python=Path(hpo_stage.sys.executable), out=out, workers=8)
+
+r1/tests/test_d3_hpo_stage.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo_root = PosixPath('/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base')
+harness = PosixPath('/home/dowling/r1_tracks/d3c_route1_rt_20261214a/harness_tip')
+note_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_preflight_is_inert_and_se0/note.md')
+data_cache_root = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_preflight_is_inert_and_se0/cache')
+worker_python = PosixPath('/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python')
+audit_python = PosixPath('/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python')
+out = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_preflight_is_inert_and_se0/preflight')
+workers = 8
+
+    def preflight(*, repo_root: Path | str, harness: Path | str, note_path: Path | str,
+                  data_cache_root: Path | str, worker_python: Path | str, audit_python: Path | str,
+                  out: Path | str, workers: int = MAX_WORKERS) -> dict[str, Any]:
+        repo_root, harness, out = Path(repo_root), Path(harness), Path(out)
+        checks: list[dict[str, Any]] = []
+        details: dict[str, Any] = {}
+    
+        def check(name: str, fn: Callable[[], Any]) -> None:
+            try:
+                value = fn()
+            except StageStop as exc:
+                checks.append({"name": name, "status": "FAIL", "detail": str(exc)})
+            except Exception as exc:  # noqa: BLE001 - a preflight records the exact failure
+                checks.append({"name": name, "status": "FAIL", "detail": f"{type(exc).__name__}: {exc}"})
+            else:
+                checks.append({"name": name, "status": "PASS", "detail": None})
+                if value is not None:
+                    details[name] = value
+    
+        check("output", lambda: _output_check(out, repo_root))
+        plan: dict[str, Any] = {}
+    
+        def make_plan():
+            nonlocal plan
+            plan = build_plan(repo_root=repo_root, harness=harness, note_path=note_path,
+                              data_cache_root=data_cache_root, worker_python=worker_python,
+                              audit_python=audit_python, workers=workers)
+            return {"code_commit": plan["code_commit"], "harness_commit": plan["harness_commit"],
+                    "campaigns": len(plan["grid"]), "plan_sha256": plan["plan_sha256"]}
+    
+        check("note_and_pins", make_plan)
+        if plan:
+            fields, _sha, _path = read_note(note_path)
+            check("note_approval", lambda: note_approval(fields, require_signed=fields["approved"] == "true"))
+            check("smac_environment", lambda: details.setdefault("smac", _smac_environment()))
+            check("worker_environment", lambda: details.setdefault("worker", _probe_campaign_worker(worker_python)))
+            check("audit_environment", lambda: details.setdefault("audit_worker", _probe_audit_python(audit_python)))
+            check("host", lambda: details.setdefault("host", _host_state(workers)))
+            check("constants", lambda: _check_constants(plan))
+            check("sigma_source", _sigma_source_check)
+        verdict = "PASS" if all(item["status"] == "PASS" for item in checks) else "FAIL"
+        receipt = {
+            "schema": PREFLIGHT_SCHEMA, "stage": STAGE, "created_utc": utc_now(),
+            "verdict": verdict, "inert": True, "worker_runs": 0, "manager_calls": 0,
+            "code_commit": plan.get("code_commit"), "harness_commit": plan.get("harness_commit"),
+            "note": _receipt_note(note_path) if plan else None,
+            "plan_sha256": plan.get("plan_sha256"),
+            "data_cache": plan.get("data_cache"), "smac": details.get("smac"),
+            "host": details.get("host"), "worker": details.get("worker"),
+            "audit_worker": details.get("audit_worker"), "sigma_source": details.get("sigma_source"),
+            "expected": plan.get("expected"), "checks": checks,
+        }
+        out.mkdir(parents=True, exist_ok=False)
+        analysis_guard.refuse_sealed(out)
+        write_json(out / "plan.json", plan)
+        write_json(out / "preflight.json", receipt)
+        write_sha256sums(out)
+        if verdict != "PASS":
+            failed = [f"{c['name']}: {c['detail']}" for c in checks if c["status"] != "PASS"]
+>           raise StageStop("preflight FAIL: " + " | ".join(failed))
+E           r1.c3.d3.hpo_stage.StageStop: preflight FAIL: note_and_pins: harness is 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09, pinned 9bb416805175149eb87b71f28d77530572aa4bce
+
+r1/c3/d3/hpo_stage.py:765: StageStop
+________________ test_preflight_records_a_sigma_source_failure _________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_preflight_records_a_sigma0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c2bd34d0>
+
+    def test_preflight_records_a_sigma_source_failure(tmp_path, monkeypatch):
+        monkeypatch.setenv("AR_HARNESS_ROOT", str(HARNESS))
+        cache = synthetic_cache(monkeypatch, tmp_path)
+        note = write_note(tmp_path)
+        monkeypatch.setattr(hpo_stage, "_smac_environment", lambda: {"version": "2.4.0", "pins_sha256": "c" * 64})
+        monkeypatch.setattr(hpo_stage, "_host_state", lambda workers: {"hostname": "test", "cpu_count": 40,
+                                                                       "workers": workers})
+        monkeypatch.setattr(hpo_stage, "_probe_audit_python", _fake_audit_worker)
+        monkeypatch.setattr(hpo_stage, "_probe_campaign_worker", _fake_audit_worker)
+        monkeypatch.setattr(hpo_stage, "_probe_worker_runtime", _fake_audit_worker)
+        monkeypatch.setattr(hpo_stage, "_repo_state", lambda root: {"code_commit": "a" * 40,
+                                                                    "code_dirty": False, "docs_dirty": False})
+        monkeypatch.setattr(hpo_stage, "_sigma_table", lambda: (_ for _ in ()).throw(KeyError("openml_climate")))
+        out = tmp_path / "preflight-fail"
+>       with pytest.raises(hpo_stage.StageStop, match="sigma_source"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'sigma_source'
+E         Actual message: 'preflight FAIL: note_and_pins: harness is 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09, pinned 9bb416805175149eb87b71f28d77530572aa4bce'
+
+r1/tests/test_d3_hpo_stage.py:202: AssertionError
+___________________ test_unmarked_dryrun_context_is_refused ____________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_unmarked_dryrun_context_i0')
+
+    def test_unmarked_dryrun_context_is_refused(tmp_path):
+        job={'phase':'b1','dryrun':True,'out':str(tmp_path/'root'),
+             'authority_config':{'dryrun':True,'dryrun_root':str(tmp_path),'rule_sha256':'fixture'}}
+>       with pytest.raises(RuntimeError,match='marked temporary root'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'marked temporary root'
+E         Actual message: 'STOP: B1 observer dryrun forbidden on exam hosts'
+
+r1/tests/test_exam_b1_observer_guard.py:14: AssertionError
+_________ test_guard_turns_a_returned_length_reply_into_an_empty_reply _________
+
+    def test_guard_turns_a_returned_length_reply_into_an_empty_reply():
+        """The non-parsing path: a reply with finish_reason length is returned, not raised."""
+        t = _module()
+>       from langchain_core.messages import AIMessage
+E       ModuleNotFoundError: No module named 'langchain_core'
+
+r1/tests/test_exam_b1_truncation.py:238: ModuleNotFoundError
+_____________ test_guard_passes_a_complete_reply_through_unchanged _____________
+
+    def test_guard_passes_a_complete_reply_through_unchanged():
+        t = _module()
+>       from langchain_core.messages import AIMessage
+E       ModuleNotFoundError: No module named 'langchain_core'
+
+r1/tests/test_exam_b1_truncation.py:251: ModuleNotFoundError
+___________________ test_guard_does_not_swallow_other_errors ___________________
+
+self = <test_exam_b1_truncation._Model object at 0x7df2c12d1bb0>
+messages = ['m'], args = (), kwargs = {}
+
+    def invoke(self, messages, *args, **kwargs):
+        self.seen.append((messages, args, kwargs))
+        if self.exc is not None:
+>           raise self.exc
+E           ValueError: boom
+
+r1/tests/test_exam_b1_truncation.py:221: ValueError
+
+During handling of the above exception, another exception occurred:
+
+    def test_guard_does_not_swallow_other_errors():
+        t = _module()
+        guard = t.TruncationGuard(_Model(exc=ValueError('boom')), 99)
+        with pytest.raises(ValueError):
+>           guard.invoke(['m'])
+
+r1/tests/test_exam_b1_truncation.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/exam/b1_llm_truncation.py:163: in invoke
+    except _truncation_errors() as exc:
+           ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _truncation_errors() -> tuple[type[BaseException], ...]:
+>       import openai
+E       ModuleNotFoundError: No module named 'openai'
+
+r1/exam/b1_llm_truncation.py:54: ModuleNotFoundError
+__________________________ test_exam_fake_end_to_end ___________________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_exam_fake_end_to_end0')
+
+    def test_exam_fake_end_to_end(tmp_path):
+        root=tmp_path/'exam';env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','PYTHONPATH':str(REPO)}
+        env.pop('TRACKX_GPU_LEASE_FD',None)
+        result=subprocess.run([sys.executable,'-m','r1.scripts.exam_dryrun','--root',str(root)],cwd=REPO,env=env,
+                              capture_output=True,text=True,timeout=360)
+        assert result.returncode!=0
+>       log=(root/'stage-a_0.log').read_text()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_exam_dryrun.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_exam_fake_end_to_end0/exam/stage-a_0.log')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_exam_fake_end_to_end0/exam/stage-a_0.log'
+
+../../../.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_____________ test_shared_host_mount_namespace_stops_before_mount ______________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_shared_host_mount_namespa0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c08fb110>
+
+    def test_shared_host_mount_namespace_stops_before_mount(tmp_path,monkeypatch):
+>       m=program();host={'user':1,'net':2,'mnt':3,'pid':4}
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c08fbaa0>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_________________ test_exclusive_fixture_file_never_overwrites _________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_exclusive_fixture_file_ne0')
+
+    def test_exclusive_fixture_file_never_overwrites(tmp_path):
+>       m=program();path=tmp_path/'fixture'
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c12d3290>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_____________ test_explicit_flag_and_direct_tmp_path_are_required ______________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_explicit_flag_and_direct_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c50a4530>
+
+    def test_explicit_flag_and_direct_tmp_path_are_required(tmp_path,monkeypatch):
+>       m=program()
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c50a4d70>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_________________ test_proc_start_ticks_parses_synthetic_stat __________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_proc_start_ticks_parses_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c50a76b0>
+
+    def test_proc_start_ticks_parses_synthetic_stat(tmp_path,monkeypatch):
+        # Verify parsing without reading any real process or using procfs.
+>       m=program()
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c50a4d40>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_______________ test_shared_propagation_stops_before_proc_mount ________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_shared_propagation_stops_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c50a5070>
+
+    def test_shared_propagation_stops_before_proc_mount(tmp_path,monkeypatch):
+        from types import SimpleNamespace
+>       m=program();host={'user':1,'net':2,'mnt':3,'pid':4}
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c50a6210>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_______________ test_fixture_command_timeout_never_signals_child _______________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_fixture_command_timeout_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c03822a0>
+
+    def test_fixture_command_timeout_never_signals_child(tmp_path,monkeypatch):
+>       m=program()
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c0382900>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+___________ test_host_probe_bind_failure_stops_before_any_connection ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c0382720>
+
+    def test_host_probe_bind_failure_stops_before_any_connection(monkeypatch):
+>       m=program();calls=[]
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c0381cd0>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+________ test_inner_failure_waits_for_natural_child_exit_without_signal ________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_inner_failure_waits_for_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c0381310>
+
+    def test_inner_failure_waits_for_natural_child_exit_without_signal(tmp_path,monkeypatch):
+>       m=program()
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c0383230>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_____________ test_setns_stage_must_be_denied_not_command_failure ______________
+
+    def test_setns_stage_must_be_denied_not_command_failure():
+        from types import SimpleNamespace
+>       m=program()
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c50a65d0>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+________ test_user_namespace_entry_success_cannot_be_counted_as_denial _________
+
+    def test_user_namespace_entry_success_cannot_be_counted_as_denial():
+        from types import SimpleNamespace
+>       m=program()
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c50a6ae0>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+________ test_dependency_manifest_digest_and_complete_set_are_required _________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_dependency_manifest_diges0')
+
+    def test_dependency_manifest_digest_and_complete_set_are_required(tmp_path):
+        import hashlib
+>       m=program();path=tmp_path/'deps.json'
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c08f95b0>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+______________ test_setns_namespace_fd_open_failure_is_not_denial ______________
+
+    def test_setns_namespace_fd_open_failure_is_not_denial():
+        from types import SimpleNamespace
+>       m=program()
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c51d9d90>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_________ test_fixture_event_retries_short_writes_and_fails_on_enospc __________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_fixture_event_retries_sho0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c03822d0>
+
+    def test_fixture_event_retries_short_writes_and_fails_on_enospc(tmp_path,monkeypatch):
+>       m=program();written=bytearray()
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c0383c80>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+________ test_final_event_verifier_rejects_truncation_and_out_of_order _________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_final_event_verifier_reje0')
+
+    def test_final_event_verifier_rejects_truncation_and_out_of_order(tmp_path):
+>       m=program();path=tmp_path/'events.jsonl'
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c0383f80>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+____________ test_made_up_or_missing_fixture_events_do_not_qualify _____________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_made_up_or_missing_fixtur0')
+
+    def test_made_up_or_missing_fixture_events_do_not_qualify(tmp_path):
+>       m=program();path=tmp_path/'events.jsonl'
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c18fa510>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_______________ test_fixture_event_wrong_argv_or_pid_is_rejected _______________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_fixture_event_wrong_argv_0')
+
+    def test_fixture_event_wrong_argv_or_pid_is_rejected(tmp_path):
+>       m=program();path=tmp_path/'events.jsonl'
+          ^^^^^^^^^
+
+r1/tests/test_exam_namespace_fixture_program.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_exam_namespace_fixture_program.py:11: in program
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7df2c2059df0>
+path = '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/D3_NAMESPACE_CPU_FIXTURE_DRAFT.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_______________________ test_real_runner_desktop_dryrun ________________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_real_runner_desktop_dryru0')
+
+    @pytest.mark.skipif(os.environ.get('R1_DRYRUN_CHILD') == '1' or platform.node().split('.')[0] == 'ucrtasl',
+                        reason='desktop integration forbidden on Ada; suppress recursion in fresh-clone suite')
+    def test_real_runner_desktop_dryrun(tmp_path):
+        env = {k:v for k,v in os.environ.items() if k != 'R1_DRYRUN'}
+        completed = subprocess.run([sys.executable, str(REPO / 'r1/scripts/rerun2_dryrun.py'), '--out', str(tmp_path / 'dryrun_result')], cwd=REPO, env=env, capture_output=True, text=True, timeout=900)
+>       assert completed.returncode == 0, completed.stdout + completed.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/rerun2_dryrun.py", line 200, in <module>
+E             main()
+E           File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/rerun2_dryrun.py", line 60, in main
+E             tar.extractall(source, filter='data')
+E           File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/tarfile.py", line 2351, in extractall
+E             tarinfo, unfiltered = self._get_extract_tarinfo(
+E                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/tarfile.py", line 2441, in _get_extract_tarinfo
+E             self._handle_fatal_error(e)
+E           File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/tarfile.py", line 2439, in _get_extract_tarinfo
+E             filtered = filter_function(unfiltered, path)
+E                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/tarfile.py", line 861, in data_filter
+E             new_attrs = _get_filtered_attrs(member, dest_path, True)
+E                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/tarfile.py", line 833, in _get_filtered_attrs
+E             raise AbsoluteLinkError(member)
+E         tarfile.AbsoluteLinkError: 'docs/r1/reports/tasl_chain_20261122/TITANIC_KIT_20261125_captures/synthetic_smoke/test_houseprice_data_only_fromcurrent' is a link to an absolute path
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python', '/home/dowling/r1...TITANIC_KIT_20261125_captures/synthetic_smoke/test_houseprice_data_only_fromcurrent\' is a link to an absolute path\n').returncode
+
+r1/tests/test_rerun2_batch4c.py:222: AssertionError
+_________________________ test_seal_server_and_its_log _________________________
+
+world = {'spec': {'schema': 'g5_tasl_labels/v1', 'label': 'EVIDENCE', 'run_id': 'c3_t1_labels_20261201', 'comment': "G.5 T1 la...test-0/test_seal_server_and_its_log0/server_record.json'), 'smi': <function world.<locals>.smi at 0x7df2c0a61080>, ...}
+
+    def test_seal_server_and_its_log(world):
+        s = world["spec"]
+        d = make_server_dir(world)
+        stop("has no server_end.json", SE.seal_server, s, d, alive=lambda pid: False)
+        end_server(d)
+        stop("still alive", SE.seal_server, s, d, alive=lambda pid: True)
+        (d / "llama-server.log").write_text("changed after the end\n")
+        stop("does not bind", SE.seal_server, s, d, alive=lambda pid: False)
+        (d / "llama-server.log").write_text("prompt: ... step 3 metric 0.8123 ...\n")
+        r = SE.seal_server(s, d, alive=lambda pid: False)
+        assert r["span_seconds"] == 5 * 3600.0 and not (d / "llama-server.log").exists()   # the prompts left clear
+        assert (d / "server_record.json").exists()
+        stop("has no llama-server.log|exists", SE.seal_server, s, d, alive=lambda pid: False)     # sealed once
+        # the sealed log opens only after the test release row (it carries per-step metric values)
+>       stop("R1-T1-LABELS-UNSEAL", SE.open_server_log, s, "server-1", "server log: STOP 12 diagnosis", exc=R.ReleaseStop)
+
+r1/tests/test_t1_g5_seal.py:421: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+match = 'R1-T1-LABELS-UNSEAL', fn = <function open_server_log at 0x7df2d0722e80>
+exc = <class 'r1.c3.release.ReleaseStop'>
+a = ({'schema': 'g5_tasl_labels/v1', 'label': 'EVIDENCE', 'run_id': 'c3_t1_labels_20261201', 'comment': "G.5 T1 label runs...ked proposed are the draft's proposals that the signed note fixes.", ...}, 'server-1', 'server log: STOP 12 diagnosis')
+kw = {}
+
+    def stop(match, fn, *a, exc=J.Stop, **kw):
+>       with pytest.raises(exc, match=match):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'R1-T1-LABELS-UNSEAL'
+E         Actual message: 'STOP: R1-T1-LABELS-TEST-RELEASE is absent in PLAN §10 (PRE-STAGE A)'
+
+r1/tests/test_t1_g5_seal.py:91: AssertionError
+______________________________ test_reader_locks _______________________________
+
+world = {'spec': {'schema': 'g5_tasl_labels/v1', 'label': 'EVIDENCE', 'run_id': 'c3_t1_labels_20261201', 'comment': "G.5 T1 la...-dowling/pytest-0/test_reader_locks0/server_record.json'), 'smi': <function world.<locals>.smi at 0x7df2c321dd00>, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c20c8530>
+
+    def test_reader_locks(world, monkeypatch):
+        s = world["spec"]
+        run_node(world, Engine(s))
+        seal_node(world)
+        tree = SE.SealedTree(s)                                             # the real row check: no T1 row on PLAN
+        camp = SE.sealed_attempt_of(s, J.job_dir(s, NODE, "campaigns-wave1") / "attempt-1")
+        stop("STOP 11", tree.ledgers, camp, "curiosity")
+>       stop("R1-T1-LABELS-UNSEAL", tree.ledgers, camp, "assembly traindev: x", exc=R.ReleaseStop)
+
+r1/tests/test_t1_g5_seal.py:471: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+match = 'R1-T1-LABELS-UNSEAL'
+fn = <bound method SealedTree.ledgers of <g5_seal.SealedTree object at 0x7df2c0883530>>
+exc = <class 'r1.c3.release.ReleaseStop'>
+a = (PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_reader_locks0/sealed/c3_t1_labels_20261201/mlab_imdb/campaigns-wave1/attempt-1'), 'assembly traindev: x')
+kw = {}
+
+    def stop(match, fn, *a, exc=J.Stop, **kw):
+>       with pytest.raises(exc, match=match):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ReleaseStop
+
+r1/tests/test_t1_g5_seal.py:91: Failed
+_______________________ test_assembly_traindev_then_test _______________________
+
+world = {'spec': {'schema': 'g5_tasl_labels/v1', 'label': 'EVIDENCE', 'run_id': 'c3_t1_labels_20261201', 'comment': "G.5 T1 la...st-0/test_assembly_traindev_then_te0/server_record.json'), 'smi': <function world.<locals>.smi at 0x7df2c0a60fe0>, ...}
+
+    def test_assembly_traindev_then_test(world):
+        s = world["spec"]
+        table, ev, _ = assemble_world(world, Engine(s, divergent_label={"S12_6"}, divergent_eval={"S13_7"}))
+>       stop("R1-T1-LABELS-UNSEAL", A.assemble, world["sp"], "traindev", table, ev, git=node_git(), exc=R.ReleaseStop)
+
+r1/tests/test_t1_g5_seal.py:572: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_t1_g5_seal.py:92: in stop
+    return fn(*a, **kw)
+           ^^^^^^^^^^^^
+sweep2/t1_tasl/g5_assemble.py:950: in assemble
+    d, extras = _derive_runs(spec, spec_sha, stage, row_td, purpose_head=f"assembly {stage}:", readings=readings,
+sweep2/t1_tasl/g5_assemble.py:838: in _derive_runs
+    specs, bindings = _addendum_specs(spec, spec_sha, row, addendum_paths)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'schema': 'g5_tasl_labels/v1', 'label': 'EVIDENCE', 'run_id': 'c3_t1_labels_20261201', 'comment': "G.5 T1 label runs ... autoresearch's completion record). Values marked proposed are the draft's proposals that the signed note fixes.", ...}
+spec_sha = '65c01de7d01e338d5b73f15ab7ddf4dc3b58b2eb0df2481b16edd2c6af875b36'
+row = {'row_id': 'R1-T1-LABELS-UNSEAL', 'decision_sha256': '554cb59a595d0d1d93d6e145ed19d974c683d9d32f9de55007cf5304671b9e18...a804c731c92ed4ee778d7d7cc5', 'builder_sha256': '0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e', ...}
+paths = ()
+
+    def _addendum_specs(spec: dict, spec_sha: str, row: dict, paths) -> tuple[dict, dict]:
+        """Match the release row's exact expansion nodes to published specs for this base run."""
+        from g5_addendum import published
+        from r1.c3 import p3_split
+    
+        expected = set(row.get("g1b_summaries", ())) - set(S.T1_NODES)
+        if not expected and not paths:
+            return {}, {}
+        if row.get("split_sha256") != p3_split.P3_SPLIT_V2_SHA256:
+            raise Stop("STOP: a G.5 expansion assembly needs the signed v2 release row")
+        values, bindings = {}, {}
+        run_ids = {spec["run_id"]}
+        for p in paths:
+            try:
+                path = Path(p).resolve().relative_to(S.REPO_ROOT.resolve()).as_posix()
+            except ValueError as exc:
+                raise Stop("STOP: each G.5 addendum spec must be in this checkout") from exc
+            sha = L._sha_file(p)
+            published(f"{path} sha256 {sha}", "sweep2/t1_tasl", G._read_main)
+            addendum = S.load_spec(Path(p))
+            a = addendum.get("_addendum")
+            if not a or a["base_spec_sha256"] != spec_sha or a["base_run_id"] != spec["run_id"]:
+                raise Stop(f"STOP: {path} does not join this G.5 base spec and run")
+            name = addendum["nodes"][0]["node"]
+            if name not in expected or name in values or addendum["run_id"] in run_ids:
+                raise Stop(f"STOP: repeated or unauthorized G.5 addendum for {name}")
+            run_ids.add(addendum["run_id"])
+            values[name] = addendum
+            bindings[name] = {"spec_path": path, "run_id": addendum["run_id"], "role": a["role"],
+                              "sealed_run": str(SE.sealed_run(addendum)), **SE.addendum_binding(addendum)}
+        if set(values) != expected:
+>           raise Stop(f"STOP: G.5 assembly is missing addenda for {sorted(expected - set(values))}")
+E           g1b_lib.Stop: STOP: G.5 assembly is missing addenda for ['mlgym_titanic']
+
+sweep2/t1_tasl/g5_assemble.py:808: Stop
+_______________________ test_pilot_basis_cli_reads_main ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df2c238e990>
+capsys = <_pytest.capture.CaptureFixture object at 0x7df2c238c5c0>
+draft_spec_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_pilot_basis_cli_reads_mai0/g5_draft_spec.json')
+
+    def test_pilot_basis_cli_reads_main(monkeypatch, capsys, draft_spec_path):
+        """``g5_tasl.py pilot-basis <spec>`` runs the P3 check against published main (a ``Main`` fake holding this
+        checkout's files, review m7): the sealed attempts are not on this desk, so it refuses at the first sealed attempt,
+        after the files on main passed; with the result report missing from main it refuses there."""
+        m = Main({rel: (ROOT / rel).read_bytes() for rel in ("docs/r1/PLAN.md", G4B_REPORT, G4B_CORR, G4B_REVIEW,
+                                                              G4B_NOTE)})
+        reads = []
+        monkeypatch.setattr(T.G, "_read_main", lambda rel: reads.append(rel) or m.read(rel))
+>       assert T.main(["pilot-basis", str(draft_spec_path)]) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x7df2d13fe980>(['pilot-basis', '/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_pilot_basis_cli_reads_mai0/g5_draft_spec.json'])
+E        +    where <function main at 0x7df2d13fe980> = T.main
+
+r1/tests/test_t1_g5_tasl.py:1343: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{
+ "run_id": "g4b-tasl-20261124-a",
+ "spec_sha256": "56f8c293ddd3fa3bbf64b55c36f1139231c0a44631d2b5179b3e5471dcb86a1b",
+ "result_report": "docs/r1/reports/tasl_chain_20261122/G4B_TASL_PILOT_RESULT_20261125.md",
+ "note": "docs/r1/authorizations/g4_t1_tasl_20261125.md",
+ "dates_row": "R1-BX-D14-G4B",
+ "seals": {
+  "mlab_cifar10": {
+   "seal_receipt_sha256": "b795b17da35b45e06c262c07902db229c45ebc9fea34ffd0a46f37f52631101c",
+   "job_record_sha256": "9fc8e8681cd2b5d03be8c068e460c6aea72454fd0492f6322dbb353402391fa7",
+   "out_tar_sha256": "5f9c2f2a9ceb52d3448f9e69023af47e3c5af300194de646350f8b09694df48a",
+   "pilot_summary_sha256": "048c818fe4884f4a90f6cd9ead794b86da21d60c39035196e4800e357afe824f"
+  },
+  "mlgym_fmnist": {
+   "seal_receipt_sha256": "da3a24ac83eb1fffc17844cc0c372b9fea223546bcd528ba400b2541b0724ac9",
+   "job_record_sha256": "13d2f658ab8048a66bf96c2230901c197c6fc0123a7c949c052f4035f9558319",
+   "out_tar_sha256": "5d0b48dd23ff66bdff0472d8d7c433b942d2e2bd142a40ee0b0e1b01b3fd1ed5",
+   "pilot_summary_sha256": "a80b44222edadcdf74d12ff52a52a1aad6a98e02d7893c8d7b9b54252f105da0"
+  },
+  "mlgym_breakout_minatar": {
+   "seal_receipt_sha256": "ad45f5aaca3d02f3b11f6af3e94df0b62a60afcbca5185062a9ea5369a2d2cfe",
+   "job_record_sha256": "d475e9e5de91c4ca31d40560c369489154a999add1ebaefa0b9326caad91414d",
+   "out_tar_sha256": "8661e5b8184b40ae1c1e7a18e9c39e6cb79657a9d7331f66b1d9f6e3a099a6ef",
+   "pilot_summary_sha256": "40bf933d11a00163df501a8a7be162400d9252f51a1fd5eadce1c9250d305688"
+  }
+ },
+ "liveness": {
+  "mlab_cifar10": {
+   "proposals": 60,
+   "ran_of_proposals": 0.6667,
+   "ran_of_valid": 0.6667,
+   "ok_of_proposals": 0.6
+  },
+  "mlgym_fmnist": {
+   "proposals": 60,
+   "ran_of_proposals": 0.8167,
+   "ran_of_valid": 0.8167,
+   "ok_of_proposals": 0.8167
+  },
+  "mlgym_breakout_minatar": {
+   "proposals": 60,
+   "ran_of_proposals": 0.6167,
+   "ran_of_valid": 0.6167,
+   "ok_of_proposals": 0.6167
+  }
+ },
+ "dates": {
+  "today": "2026-11-25",
+  "labels_done": "2026-12-11",
+  "B7": "2026-12-14",
+  "D3": "2027-01-09",
+  "manuscript": "2027-01-16",
+  "g5_total_gpu_hours": 216.9
+ }
+}
+__________________ test_tiny_runs_are_dryrun_and_need_no_note __________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_tiny_runs_are_dryrun_and_0')
+
+    def test_tiny_runs_are_dryrun_and_need_no_note(tmp_path):
+        res = run("e0", "--tiny", "--family", "kev", "--allow-placeholders", "--run-dir", str(tmp_path), "--steps", "1",
+                  "--examples", "8", "--n-test", "8", check=False)
+>       assert res.returncode == 0, res.stderr[-2000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 583, in <module>
+E             raise SystemExit(main())
+E                              ^^^^^^
+E           File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 566, in main
+E             res = COMMANDS[args.cmd](args, cfg)
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 214, in cmd_e0
+E             model, tok, make, base = _build(args, cfg)
+E                                      ^^^^^^^^^^^^^^^^^
+E           File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 88, in _build
+E             m = make()
+E                 ^^^^^^
+E           File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 87, in <lambda>
+E             make = lambda: tiny.build_tiny(args.family, work, head_form=args.head_form, seed=args.seed)  # noqa: E731
+E                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 69, in build_tiny
+E             causal_lm(hybrid, seed).save_pretrained(d)
+E             ^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 43, in causal_lm
+E             return AutoModelForCausalLM.from_config(qwen35_config(hybrid), attn_implementation="sdpa").float()
+E                                                     ^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 31, in qwen35_config
+E             from transformers import Qwen3_5TextConfig
+E         ImportError: cannot import name 'Qwen3_5TextConfig' from 'transformers' (/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/lib/python3.12/site-packages/transformers/__init__.py)
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python', '/home/dowling/r1...me/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/lib/python3.12/site-packages/transformers/__init__.py)\n').returncode
+
+r1/tests/test_trackp_cli.py:74: AssertionError
+__________________ test_toy_batch_e0_and_probes_dry_run[kev] ___________________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_toy_batch_e0_and_probes_d0')
+family = 'kev'
+
+    @pytest.mark.parametrize("family", ["kev", "qwen_control"])
+    def test_toy_batch_e0_and_probes_dry_run(tmp_path, family):
+>       run("toy", "--tiny", "--family", family, "--allow-placeholders", "--run-dir", str(tmp_path / "toy"),
+            "--steps", "6", "--examples", "16")
+
+r1/tests/test_trackp_cli.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+check = True
+args = ('toy', '--tiny', '--family', 'kev', '--allow-placeholders', '--run-dir', ...)
+
+    def run(*args, check=True):
+        res = subprocess.run([*CLI, *args], capture_output=True, text=True, env=ENV, cwd=REPO, timeout=900)
+        if check and res.returncode != 0:
+>           raise AssertionError(f"rc={res.returncode}\n{res.stdout[-2000:]}\n{res.stderr[-4000:]}")
+E           AssertionError: rc=1
+E           
+E           Traceback (most recent call last):
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 583, in <module>
+E               raise SystemExit(main())
+E                                ^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 566, in main
+E               res = COMMANDS[args.cmd](args, cfg)
+E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 163, in cmd_toy
+E               model, tok, make, base = _build(args, cfg)
+E                                        ^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 88, in _build
+E               m = make()
+E                   ^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 87, in <lambda>
+E               make = lambda: tiny.build_tiny(args.family, work, head_form=args.head_form, seed=args.seed)  # noqa: E731
+E                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 69, in build_tiny
+E               causal_lm(hybrid, seed).save_pretrained(d)
+E               ^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 43, in causal_lm
+E               return AutoModelForCausalLM.from_config(qwen35_config(hybrid), attn_implementation="sdpa").float()
+E                                                       ^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 31, in qwen35_config
+E               from transformers import Qwen3_5TextConfig
+E           ImportError: cannot import name 'Qwen3_5TextConfig' from 'transformers' (/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/lib/python3.12/site-packages/transformers/__init__.py)
+
+r1/tests/test_trackp_cli.py:37: AssertionError
+______________ test_toy_batch_e0_and_probes_dry_run[qwen_control] ______________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_toy_batch_e0_and_probes_d1')
+family = 'qwen_control'
+
+    @pytest.mark.parametrize("family", ["kev", "qwen_control"])
+    def test_toy_batch_e0_and_probes_dry_run(tmp_path, family):
+>       run("toy", "--tiny", "--family", family, "--allow-placeholders", "--run-dir", str(tmp_path / "toy"),
+            "--steps", "6", "--examples", "16")
+
+r1/tests/test_trackp_cli.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+check = True
+args = ('toy', '--tiny', '--family', 'qwen_control', '--allow-placeholders', '--run-dir', ...)
+
+    def run(*args, check=True):
+        res = subprocess.run([*CLI, *args], capture_output=True, text=True, env=ENV, cwd=REPO, timeout=900)
+        if check and res.returncode != 0:
+>           raise AssertionError(f"rc={res.returncode}\n{res.stdout[-2000:]}\n{res.stderr[-4000:]}")
+E           AssertionError: rc=1
+E           
+E           Traceback (most recent call last):
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 583, in <module>
+E               raise SystemExit(main())
+E                                ^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 566, in main
+E               res = COMMANDS[args.cmd](args, cfg)
+E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 163, in cmd_toy
+E               model, tok, make, base = _build(args, cfg)
+E                                        ^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 88, in _build
+E               m = make()
+E                   ^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 87, in <lambda>
+E               make = lambda: tiny.build_tiny(args.family, work, head_form=args.head_form, seed=args.seed)  # noqa: E731
+E                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 73, in build_tiny
+E               return M.build_model(family, causal_lm(hybrid, seed), tokenizer(*QWEN), head_form=head_form)
+E                                            ^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 43, in causal_lm
+E               return AutoModelForCausalLM.from_config(qwen35_config(hybrid), attn_implementation="sdpa").float()
+E                                                       ^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 31, in qwen35_config
+E               from transformers import Qwen3_5TextConfig
+E           ImportError: cannot import name 'Qwen3_5TextConfig' from 'transformers' (/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/lib/python3.12/site-packages/transformers/__init__.py)
+
+r1/tests/test_trackp_cli.py:37: AssertionError
+____________ test_toy_kill_and_resume_matches_an_uninterrupted_run _____________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_toy_kill_and_resume_match0')
+
+    def test_toy_kill_and_resume_matches_an_uninterrupted_run(tmp_path):
+        args = ["toy", "--tiny", "--family", "kev", "--allow-placeholders", "--steps", "40", "--examples", "32"]
+>       run(*args, "--run-dir", str(tmp_path / "full"))
+
+r1/tests/test_trackp_cli.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+check = True
+args = ('toy', '--tiny', '--family', 'kev', '--allow-placeholders', '--steps', ...)
+
+    def run(*args, check=True):
+        res = subprocess.run([*CLI, *args], capture_output=True, text=True, env=ENV, cwd=REPO, timeout=900)
+        if check and res.returncode != 0:
+>           raise AssertionError(f"rc={res.returncode}\n{res.stdout[-2000:]}\n{res.stderr[-4000:]}")
+E           AssertionError: rc=1
+E           
+E           Traceback (most recent call last):
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 583, in <module>
+E               raise SystemExit(main())
+E                                ^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 566, in main
+E               res = COMMANDS[args.cmd](args, cfg)
+E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 163, in cmd_toy
+E               model, tok, make, base = _build(args, cfg)
+E                                        ^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 88, in _build
+E               m = make()
+E                   ^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 87, in <lambda>
+E               make = lambda: tiny.build_tiny(args.family, work, head_form=args.head_form, seed=args.seed)  # noqa: E731
+E                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 69, in build_tiny
+E               causal_lm(hybrid, seed).save_pretrained(d)
+E               ^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 43, in causal_lm
+E               return AutoModelForCausalLM.from_config(qwen35_config(hybrid), attn_implementation="sdpa").float()
+E                                                       ^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 31, in qwen35_config
+E               from transformers import Qwen3_5TextConfig
+E           ImportError: cannot import name 'Qwen3_5TextConfig' from 'transformers' (/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/lib/python3.12/site-packages/transformers/__init__.py)
+
+r1/tests/test_trackp_cli.py:37: AssertionError
+____________ test_same_seed_in_two_processes_saves_identical_files _____________
+
+tmp_path = PosixPath('/tmp/d3c-rt-paper-base-Gcbzjz/pytest-of-dowling/pytest-0/test_same_seed_in_two_processe0')
+
+    def test_same_seed_in_two_processes_saves_identical_files(tmp_path):
+        """STOP 3 review #2: the seed is set before the model is built; saved files reproduce across processes."""
+        args = ["toy", "--tiny", "--family", "kev", "--allow-placeholders", "--steps", "2", "--examples", "16", "--seed", "3"]
+>       run(*args, "--run-dir", str(tmp_path / "a"))
+
+r1/tests/test_trackp_cli.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+check = True
+args = ('toy', '--tiny', '--family', 'kev', '--allow-placeholders', '--steps', ...)
+
+    def run(*args, check=True):
+        res = subprocess.run([*CLI, *args], capture_output=True, text=True, env=ENV, cwd=REPO, timeout=900)
+        if check and res.returncode != 0:
+>           raise AssertionError(f"rc={res.returncode}\n{res.stdout[-2000:]}\n{res.stderr[-4000:]}")
+E           AssertionError: rc=1
+E           
+E           Traceback (most recent call last):
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 583, in <module>
+E               raise SystemExit(main())
+E                                ^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 566, in main
+E               res = COMMANDS[args.cmd](args, cfg)
+E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 163, in cmd_toy
+E               model, tok, make, base = _build(args, cfg)
+E                                        ^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 88, in _build
+E               m = make()
+E                   ^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/scripts/trackp.py", line 87, in <lambda>
+E               make = lambda: tiny.build_tiny(args.family, work, head_form=args.head_form, seed=args.seed)  # noqa: E731
+E                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 69, in build_tiny
+E               causal_lm(hybrid, seed).save_pretrained(d)
+E               ^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 43, in causal_lm
+E               return AutoModelForCausalLM.from_config(qwen35_config(hybrid), attn_implementation="sdpa").float()
+E                                                       ^^^^^^^^^^^^^^^^^^^^^
+E             File "/home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/tiny.py", line 31, in qwen35_config
+E               from transformers import Qwen3_5TextConfig
+E           ImportError: cannot import name 'Qwen3_5TextConfig' from 'transformers' (/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/lib/python3.12/site-packages/transformers/__init__.py)
+
+r1/tests/test_trackp_cli.py:37: AssertionError
+_________ test_existing_pilot_table_rebuilt_under_v1_is_byte_identical _________
+
+    @pytest.mark.skipif(not PILOT.is_dir(), reason="pilot table not in this checkout")
+    def test_existing_pilot_table_rebuilt_under_v1_is_byte_identical():
+        for seed_split in (True, False):
+            rows = O.assemble(PILOT, seed_split=seed_split)
+            assert len(rows) == 627
+            assert _sha(rows) == V1_REFERENCE[seed_split]
+            assert not any("soft_version" in r for r in rows)
+>       ev = O.evaluate(O.assemble(PILOT))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_trackp_soft_label_v2.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/offline_eval.py:368: in evaluate
+    preds = crossfit(rows, mode, k, arms)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/offline_eval.py:265: in crossfit
+    preds[a][te] = cls().fit(train).predict(test)
+                   ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.arms.LGBMPrior object at 0x7df2c06f7560>
+rows = [{'proposal_id': 'dt4:digits_mlp__s114:t002', 'instance': 'digits_mlp__s114', 'instance_seed': 114, 'node': 'digits_ml...d': 'dt4:digits_mlp__s114:t007', 'instance': 'digits_mlp__s114', 'instance_seed': 114, 'node': 'digits_mlp', ...}, ...]
+
+    def fit(self, rows):
+>       import lightgbm as lgb
+E       ModuleNotFoundError: No module named 'lightgbm'
+
+r1/c3/arms.py:152: ModuleNotFoundError
+=============================== warnings summary ===============================
+r1/tests/test_screen_measure.py: 25 warnings
+  /home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=2544349) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+r1/tests/test_t1_features.py::test_noise_refuses_non_finite_paired_sds[inf]
+r1/tests/test_t1_features.py::test_noise_refuses_non_finite_paired_sds[-inf]
+  /home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/lib/python3.12/site-packages/numpy/_core/_methods.py:188: RuntimeWarning: invalid value encountered in subtract
+    x = um.subtract(arr, arrmean, out=...)
+
+r1/tests/test_trackp_sft_test_eval.py::test_breakdown_reports_groups_only_among_the_excluded_and_refuses_unmapped_nodes
+  /home/dowling/r1_tracks/d3c_route1_rt_20261214a/paper_base/r1/c3/train/metrics.py:142: RuntimeWarning: divide by zero encountered in scalar divide
+    return float(predictive_sd(p[keep]).mean() / predictive_sd(y[keep]).mean())
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED r1/tests/test_b1_synthetic_retention_unit_20261108.py::test_actual_pinned_controller_does_not_convert_collision_to_invalid
+FAILED r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process
+FAILED r1/tests/test_c3_arms_freeze.py::test_fold_arm_holds_out_its_nodes - M...
+FAILED r1/tests/test_c3_arms_freeze.py::test_train_command_binds_receipts_and_feat_one
+FAILED r1/tests/test_c3_arms_freeze.py::test_calibration_uses_only_primary_dev_audit_rows_and_twins_are_downweighted
+FAILED r1/tests/test_c3_control_dryrun.py::test_control_dryrun_end_to_end - A...
+FAILED r1/tests/test_c3_release.py::test_author_rows_find_what_the_analysis_guard_finds_on_the_real_plan
+FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_retry_and_permanent_failure
+FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_resumes_after_kill_mid_campaign
+FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_watchdog_restarts_a_killed_runner
+FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_llamacpp_from_the_deepthought_config
+FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_llamacpp_resumes_after_kill_mid_campaign
+FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_llamacpp_watchdog_restarts_a_killed_server
+FAILED r1/tests/test_collector_observability.py::test_failed_leaf_persists_class_traceback_and_time
+FAILED r1/tests/test_collector_observability.py::test_failed_root_is_persisted_before_it_propagates
+FAILED r1/tests/test_cooperative_lease.py::test_real_kcmp_proves_shared_ofd_with_a_synthetic_child
+FAILED r1/tests/test_d3_adapter.py::test_harness_chunk_runs_eighteen_a0_campaigns_and_resolves_ended_on
+FAILED r1/tests/test_d3_hpo_runner.py::test_campaign_uses_g1_hash_and_the_real_g6_audit_contract[RS-digits_mlp-train.py]
+FAILED r1/tests/test_d3_hpo_runner.py::test_g1_start_hash_mismatch_refuses_before_a_worker_attempt
+FAILED r1/tests/test_d3_hpo_runner.py::test_seal_detects_modified_snapshot_before_audit
+FAILED r1/tests/test_d3_hpo_runner.py::test_openml_requires_the_approved_cache_before_any_worker
+FAILED r1/tests/test_d3_hpo_runner.py::test_runtime_error_preserves_attempt_and_stops_without_a_summary
+FAILED r1/tests/test_d3_hpo_runner.py::test_cpu_budget_hit_is_charged_without_an_infrastructure_retry
+FAILED r1/tests/test_d3_hpo_runner.py::test_g6_default_runner_uses_the_bound_openml_cache
+FAILED r1/tests/test_d3_hpo_stage.py::test_build_plan_has_the_matched_grid_and_matched_starts
+FAILED r1/tests/test_d3_hpo_stage.py::test_preflight_is_inert_and_seals_zero_usage
+FAILED r1/tests/test_d3_hpo_stage.py::test_preflight_records_a_sigma_source_failure
+FAILED r1/tests/test_exam_b1_observer_guard.py::test_unmarked_dryrun_context_is_refused
+FAILED r1/tests/test_exam_b1_truncation.py::test_guard_turns_a_returned_length_reply_into_an_empty_reply
+FAILED r1/tests/test_exam_b1_truncation.py::test_guard_passes_a_complete_reply_through_unchanged
+FAILED r1/tests/test_exam_b1_truncation.py::test_guard_does_not_swallow_other_errors
+FAILED r1/tests/test_exam_dryrun.py::test_exam_fake_end_to_end - FileNotFound...
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_shared_host_mount_namespace_stops_before_mount
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_exclusive_fixture_file_never_overwrites
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_explicit_flag_and_direct_tmp_path_are_required
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_proc_start_ticks_parses_synthetic_stat
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_shared_propagation_stops_before_proc_mount
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_fixture_command_timeout_never_signals_child
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_host_probe_bind_failure_stops_before_any_connection
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_inner_failure_waits_for_natural_child_exit_without_signal
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_setns_stage_must_be_denied_not_command_failure
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_user_namespace_entry_success_cannot_be_counted_as_denial
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_dependency_manifest_digest_and_complete_set_are_required
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_setns_namespace_fd_open_failure_is_not_denial
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_fixture_event_retries_short_writes_and_fails_on_enospc
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_final_event_verifier_rejects_truncation_and_out_of_order
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_made_up_or_missing_fixture_events_do_not_qualify
+FAILED r1/tests/test_exam_namespace_fixture_program.py::test_fixture_event_wrong_argv_or_pid_is_rejected
+FAILED r1/tests/test_rerun2_batch4c.py::test_real_runner_desktop_dryrun - Ass...
+FAILED r1/tests/test_t1_g5_seal.py::test_seal_server_and_its_log - AssertionE...
+FAILED r1/tests/test_t1_g5_seal.py::test_reader_locks - Failed: DID NOT RAISE...
+FAILED r1/tests/test_t1_g5_seal.py::test_assembly_traindev_then_test - g1b_li...
+FAILED r1/tests/test_t1_g5_tasl.py::test_pilot_basis_cli_reads_main - Asserti...
+FAILED r1/tests/test_trackp_cli.py::test_tiny_runs_are_dryrun_and_need_no_note
+FAILED r1/tests/test_trackp_cli.py::test_toy_batch_e0_and_probes_dry_run[kev]
+FAILED r1/tests/test_trackp_cli.py::test_toy_batch_e0_and_probes_dry_run[qwen_control]
+FAILED r1/tests/test_trackp_cli.py::test_toy_kill_and_resume_matches_an_uninterrupted_run
+FAILED r1/tests/test_trackp_cli.py::test_same_seed_in_two_processes_saves_identical_files
+FAILED r1/tests/test_trackp_soft_label_v2.py::test_existing_pilot_table_rebuilt_under_v1_is_byte_identical
+ERROR r1/tests/test_c3_arms_freeze.py::test_freeze_a3_selects_calibrates_and_predicts_every_proposal
+ERROR r1/tests/test_c3_arms_freeze.py::test_calibration_switch_none_and_determinism
+ERROR r1/tests/test_c3_arms_freeze.py::test_write_arm_artefacts_and_entry - M...
+ERROR r1/tests/test_trackp_sidecar_loader.py::test_sidecar_serves_the_pinned_model
+ERROR r1/tests/test_trackp_sidecar_loader.py::test_timeout_fallback_is_unchanged
+ERROR r1/tests/test_trackp_sidecar_loader.py::test_tampered_pin_or_spec_is_refused
+59 failed, 5958 passed, 145 skipped, 28 warnings, 6 errors, 71 subtests passed in 492.86s (0:08:12)
