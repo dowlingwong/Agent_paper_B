@@ -521,6 +521,9 @@ incl. full 8-campaign 4-arm stub rehearsal, tampered-data/extra-symlink refusals
 
 **16:37 heartbeat:** holder OK; harness matched suite (d3c-route1-rt-20261214a) still running on TASL-2; all workers idle between rounds.
 
+**17:07 inspection:** harness matched suite still running (TASL-2). Idle capacity used: writer/20261214-02 Paper C Q1 design v1.0; R1-PROOF-POLICY AI
+proof check of the threshold proposition (manuscript d40347a7+; appendix) launched as a fresh coordinator subagent.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
