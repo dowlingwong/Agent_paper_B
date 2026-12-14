@@ -1385,6 +1385,9 @@ class LocalHostProbe:
 class _CoTenancyMonitor:
     """Sample only foreign-process counts/memory on the signed worker card."""
 
+    SAMPLE_TIMEOUT_S = 5.0
+    RETRY_DELAYS_S = (0.5, 1.0, 2.0)
+
     def __init__(self, runtime: Mapping[str, Any], gpu_uuid: str, *, sidecar_pid: int | None = None,
                  ignored_cgroups: set[Path] | None = None, interval_s: float = 1.0):
         self.runtime, self.gpu_uuid, self.sidecar_pid = runtime, gpu_uuid, sidecar_pid
@@ -1398,6 +1401,8 @@ class _CoTenancyMonitor:
         self.peak_foreign_memory_mib = 0
         self.unknown_memory_samples = 0
         self.sidecar_peak_memory_mib = 0
+        self.retry_count = 0
+        self.retry_errors: list[str] = []
         self.errors: list[str] = []
 
     def _own_cgroup_pids(self) -> set[int]:
@@ -1417,52 +1422,78 @@ class _CoTenancyMonitor:
                 continue
         return own
 
-    def sample(self) -> None:
-        try:
-            rows = subprocess.check_output([
-                "nvidia-smi", "--query-compute-apps=gpu_uuid,pid,used_memory", "--format=csv,noheader,nounits",
-            ], text=True)
-        except (OSError, subprocess.CalledProcessError) as exc:
-            self.errors.append(f"nvidia-smi co-tenancy sample failed: {exc}")
-            return
+    def _parse_sample_rows(self, rows: str) -> tuple[list[dict[str, Any]], int, list[str]]:
         own = set(self.runtime["own_pids"]) | {os.getpid()}
         if self.sidecar_pid is not None:
             own.add(self.sidecar_pid)
         own.update(self._own_cgroup_pids())
         foreign = []
-        for line in rows.strip().splitlines():
+        sidecar_peak = self.sidecar_peak_memory_mib
+        warnings: list[str] = []
+        for raw_line in rows.splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
             values = [value.strip() for value in line.split(",")]
-            if len(values) != 3 or values[0] != self.gpu_uuid:
+            if len(values) != 3:
+                raise ValueError(f"unparsable compute-app row: {line!r}")
+            gpu, pid_text, memory_text = values
+            if gpu != self.gpu_uuid:
                 continue
             try:
-                pid = int(values[1])
-            except ValueError:
-                foreign.append({"gpu_uuid": values[0], "used_memory_mib": values[2]})
-                continue
+                pid = int(pid_text)
+            except ValueError as exc:
+                raise ValueError(f"non-integer compute-app PID: {pid_text!r}") from exc
             if pid in own:
                 if pid == self.sidecar_pid:
                     try:
-                        memory = int(float(values[2]))
+                        memory = int(float(memory_text))
                     except ValueError:
-                        self.errors.append("sidecar memory is unknown")
+                        warnings.append("sidecar memory is unknown")
                         continue
-                    self.sidecar_peak_memory_mib = max(self.sidecar_peak_memory_mib, memory)
+                    sidecar_peak = max(sidecar_peak, memory)
                 continue
             try:
-                memory = int(float(values[2]))
+                memory = int(float(memory_text))
             except ValueError:
-                memory = values[2]
-            foreign.append({"gpu_uuid": values[0], "used_memory_mib": memory})
-        summary = P.foreign_summary(foreign)
-        self.samples += 1
-        self.foreign_seen = self.foreign_seen or summary["count"] > 0
-        self.peak_foreign_count = max(self.peak_foreign_count, summary["count"])
-        self.peak_foreign_memory_mib = max(self.peak_foreign_memory_mib, summary["used_memory_mib"])
-        self.unknown_memory_samples += summary["unknown_memory_count"]
+                memory = memory_text
+            foreign.append({"gpu_uuid": gpu, "used_memory_mib": memory})
+        return foreign, sidecar_peak, warnings
+
+    def sample(self) -> None:
+        delays = self.RETRY_DELAYS_S
+        attempt = 0
+        while True:
+            try:
+                rows = subprocess.check_output([
+                    "nvidia-smi", "--query-compute-apps=gpu_uuid,pid,used_memory", "--format=csv,noheader,nounits",
+                ], text=True, timeout=self.SAMPLE_TIMEOUT_S)
+                foreign, sidecar_peak, warnings = self._parse_sample_rows(rows)
+                summary = P.foreign_summary(foreign)
+            except (OSError, subprocess.SubprocessError, ValueError) as exc:
+                message = f"nvidia-smi co-tenancy sample failed: {exc}"
+                if attempt < len(delays):
+                    self.retry_count += 1
+                    self.retry_errors.append(message)
+                    time.sleep(delays[attempt])
+                    attempt += 1
+                    continue
+                self.errors.append(message)
+                return
+            self.samples += 1
+            self.sidecar_peak_memory_mib = max(self.sidecar_peak_memory_mib, sidecar_peak)
+            self.errors.extend(warnings)
+            self.foreign_seen = self.foreign_seen or summary["count"] > 0
+            self.peak_foreign_count = max(self.peak_foreign_count, summary["count"])
+            self.peak_foreign_memory_mib = max(self.peak_foreign_memory_mib, summary["used_memory_mib"])
+            self.unknown_memory_samples += summary["unknown_memory_count"]
+            return
 
     def _run(self) -> None:
         while not self.stop_event.is_set():
             self.sample()
+            if self.errors or self.foreign_seen:
+                break
             self.stop_event.wait(self.interval_s)
 
     def start(self) -> None:
@@ -1480,7 +1511,9 @@ class _CoTenancyMonitor:
                 "foreign_seen": self.foreign_seen, "peak_foreign_count": self.peak_foreign_count,
                 "peak_foreign_memory_mib": self.peak_foreign_memory_mib,
                 "unknown_memory_samples": self.unknown_memory_samples,
-                "sidecar_peak_memory_mib": self.sidecar_peak_memory_mib, "errors": list(self.errors)}
+                "sidecar_peak_memory_mib": self.sidecar_peak_memory_mib,
+                "retry_count": self.retry_count, "retry_errors": list(self.retry_errors),
+                "errors": list(self.errors)}
 
 
 def _run_log_oom(run_dir: str | Path) -> bool:
@@ -1524,6 +1557,21 @@ def _apply_shared_resource_reclassification(result: Any, monitor: _CoTenancyMoni
     result.outcome = replacement
     result.record["outcome"] = replacement.to_dict()
     return replacement
+
+
+def _stop_or_reclassify_co_tenancy(result: Any, monitor: _CoTenancyMonitor, outcome_mod: Any,
+                                   run_id: str, state: dict[str, Any], record: dict[str, Any]) -> None:
+    if monitor.errors:
+        raise SmokeStop(f"co-tenancy monitoring failed for {run_id}: {monitor.errors[:3]}")
+    replacement = _apply_shared_resource_reclassification(result, monitor, outcome_mod)
+    if replacement is not None:
+        state["shared_resource_loss"] = True
+        record["shared_resource_reclassification"] = replacement.to_dict()
+        return
+    if monitor.foreign_seen:
+        raise SmokeStop(
+            f"foreign compute process observed during co-tenancy monitoring for {run_id}: "
+            f"count={monitor.peak_foreign_count} memory_mib={monitor.peak_foreign_memory_mib}")
 
 
 def _timed_forecast(call: Callable[[], Forecast], intervals: list[dict[str, float]], t0: float) -> Forecast:
@@ -1769,12 +1817,7 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
                 co_tenancy_records.append(record)
                 worker_intervals.append({"start_s": start - t0, "end_s": end - t0,
                                          "duration_s": end - start, "run_id": run_id})
-            if monitor.errors:
-                raise SmokeStop(f"co-tenancy monitoring failed for {run_id}: {monitor.errors[:3]}")
-            replacement = _apply_shared_resource_reclassification(result, monitor, outcome_mod)
-            if replacement is not None:
-                state["shared_resource_loss"] = True
-                record["shared_resource_reclassification"] = replacement.to_dict()
+            _stop_or_reclassify_co_tenancy(result, monitor, outcome_mod, run_id, state, record)
             if result.outcome is not None and result.outcome.kind == outcome_mod.INFRASTRUCTURE_FAILURE:
                 state["infrastructure_failure"] = True
             if register and evaluated is not None and result.record.get("executed") and \
