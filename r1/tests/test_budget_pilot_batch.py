@@ -73,7 +73,7 @@ def replay(local, **changes):
     roots = tuple(r for group in pilot.build()["batches"] for r in group)
     def meter(attempts, candidate):
         active = sum(not a.terminal for a in attempts)
-        return (len(attempts)-active)*1000, active*10000, 560000, 10000 if candidate else 0
+        return True, (len(attempts)-active)*1000, active*10000, 560000, 10000 if candidate else 0
 
     def missing(job):
         raise ValueError("private data must stay private")
@@ -110,7 +110,7 @@ def test_generic_monitor_cannot_launch(tmp_path, projected):
 def test_rechecks_meter_before_second_intent(tmp_path, projected):
     local = bridge.check_stage(stage(projected), projected)
     def meter(attempts, candidate):
-        return 65*policy.HOUR-10000, 10000*len(attempts), 10000, 10000
+        return True, 65*policy.HOUR-10000, 10000*len(attempts), 10000, 10000
     monitor, adapter, ledger, _ = integration.build(tmp_path, local, pilot_replay=replay(local, meter=meter))
     assert monitor.run_once().frozen and adapter.starts == 1
     assert len(ledger.state()["units"]) == 1
@@ -189,3 +189,60 @@ def test_close_before_next_batch(tmp_path, projected, failures):
     else:
         assert not result.frozen and adapter.starts == 10, result
         assert list(ledger.state()["batch_closes"]) == ["1"]
+
+
+def test_retry_lost_ack_recovers_current_job(tmp_path, projected):
+    local = bridge.check_stage(stage(projected), projected)
+    zeros = (policy.Usage(0, 0, 0, 0, 0),)*2
+    check = replay(local, classify=lambda job: ("host_preemption", zeros, False))
+    monitor, adapter, ledger, _ = integration.build(tmp_path, local, pilot_replay=check)
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    adapter.lose_ack = True
+    adapter.advance(unit["remote_name"], "failed", 1, infrastructure_reason="infrastructure_node",
+                    local_receipt=integration.driver_stop(local, unit["root_id"]))
+    assert monitor.run_once().submitted == 1
+    assert not monitor.run_once().frozen and adapter.starts == 3
+    assert unit["job_id"] == "syn-3" and unit["remote_name"].endswith("a02")
+
+
+def test_job_id_drift(tmp_path, projected):
+    local = bridge.check_stage(stage(projected), projected)
+    zeros = (policy.Usage(0, 0, 0, 0, 0),)*2
+    check = replay(local, classify=lambda job: ("host_preemption", zeros, False))
+    monitor, adapter, ledger, _ = integration.build(tmp_path, local, pilot_replay=check)
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    name = unit["remote_name"]
+    adapter.advance(name, "failed", 1, infrastructure_reason="infrastructure_node",
+                    local_receipt=integration.driver_stop(local, unit["root_id"]))
+    path = adapter._path(name)
+    path.write_text(path.read_text().replace("syn-1", "other"))
+    assert monitor.run_once().frozen and adapter.starts == 2 and "charge" not in unit
+
+
+@pytest.mark.parametrize("crash", [True, False])
+def test_billing_reentry(tmp_path, projected, crash):
+    local = bridge.check_stage(stage(projected), projected)
+    private = {}
+    check = replay(local, private=private.__getitem__)
+    caps = {"gpu_hours":65, "cpu_hours":1, "money_cny":560}
+    monitor, adapter, ledger, _ = integration.build(tmp_path, local, pilot_replay=check, caps=caps)
+    monitor.run_once()
+    complete_pair(local, check, adapter, ledger, private)
+    if crash:
+        def interrupt(*args):
+            raise RuntimeError("interrupted")
+        ledger.record_receipt = interrupt
+        with pytest.raises(RuntimeError, match="interrupted"):
+            monitor.run_once(release_after=True)
+        monitor, _, ledger, _ = integration.build(tmp_path, local, pilot_replay=check,
+                                                   caps=caps, adapter=adapter)
+        assert monitor.run_once().frozen and ledger.state()["charges"]["money_cny"] == 2
+        assert adapter.starts == 2
+    else:
+        assert monitor.run_once().submitted == 2
+        name = next(iter(ledger.state()["units"].values()))["remote_name"]
+        adapter.advance(name, "done", 0, charge=dict(gpu_hours=66, cpu_hours=0, money_cny=1))
+        complete_pair(local, check, adapter, ledger, private)
+        assert monitor.run_once().frozen and adapter.starts == 4

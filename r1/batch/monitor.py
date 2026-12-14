@@ -291,7 +291,7 @@ class Monitor:
 
     def _collect_terminal(self, key: str, unit: dict) -> None:
         attempt = int(unit.get("attempt", 1))
-        name = unit.get("remote_name") or self.remote_name(key, attempt)
+        name = self.remote_name(key, attempt) if self._pilot() else (unit.get("remote_name") or self.remote_name(key, attempt))
         status = self.adapter.status(name, self.run_dir(name))
         if status.state in ("done", "failed"):
             self._collect(key, unit, status, name)
@@ -327,11 +327,13 @@ class Monitor:
                     by="monitor",
                 )
                 return
-        name = unit.get("remote_name") or self.remote_name(key, attempt)
+        name = self.remote_name(key, attempt) if self._pilot() else (unit.get("remote_name") or self.remote_name(key, attempt))
         run_dir = self.run_dir(name)
         status = self.adapter.status(name, run_dir)
         if self._pilot() and unit["state"] in ("unknown", "reserved"):
-            if status.state not in ("pending", "running", "done", "failed") or not status.job_id or status.unit_key != key:
+            if status.state not in ("pending", "running", "done", "failed") or not status.job_id or (
+                    status.unit_key != key or status.token != self._token_for(key, attempt)
+                    or status.remote_name != name):
                 self.ledger.freeze("pilot ambiguous job identity", unit=key, by="monitor")
                 return
             self.ledger.record_submitted(key, name, status.job_id)
@@ -606,11 +608,17 @@ class Monitor:
                 reported,
                 tolerance=tolerance,
             )
-            if self._pilot() and verdict.ok:
-                ok, _ = self._pilot_check(terminal=(key, unit["attempt"]), observed=status)
+            if self._pilot():
+                if not verdict.ok:
+                    self.ledger.freeze("pilot billing mismatch", unit=key, by="monitor")
+                    return
+                ok, seal = self._pilot_check(terminal=(key, unit["attempt"]), observed=status)
                 if not ok:
                     return
-            self.ledger.record_charge(key, reported, verdict.ok, "; ".join(verdict.problems) or None)
+                self.ledger.append("charge", unit=key, charge=reported, ok=True,
+                                   attempt=unit["attempt"], pilot_seal=seal)
+            else:
+                self.ledger.record_charge(key, reported, verdict.ok, "; ".join(verdict.problems) or None)
             if not verdict.ok:
                 self.ledger.freeze(f"charge mismatch on {name}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
                 return
@@ -1025,7 +1033,7 @@ class Monitor:
                 if not ok:
                     result.frozen = self.ledger.frozen()["reason"]
                     return
-                fields["pilot_assignment"] = binding
+                fields["pilot_assignment"], fields["pilot_ms"] = binding
             self.ledger.begin_attempt(
                 key,
                 root.root_id,

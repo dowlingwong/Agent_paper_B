@@ -3,7 +3,7 @@
 The fixture supplies private traces, independently classified losses and a
 meter. Nothing here authenticates a real service or permits a live adapter.
 """
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from r1.batch import interop
 from r1.batch.util import read_jsonl
@@ -17,7 +17,7 @@ class SyntheticReplay:
     roots: tuple
     projected: list
     stage: str
-    meter: object  # returns spent, remaining commitments, expected, next p99 in ms
+    meter: object  # trusted fixture returns fresh flag, spent, unpaid, expected and candidate ms
     private: object  # returns (traces, forecasts) by physical job
     classify: object  # returns independently checked (cause, usage, audit_started)
 
@@ -36,6 +36,8 @@ class SyntheticReplay:
         intents = [e for e in journal if e["kind"] == "reserve"]
         require(len(intents) == len(snapshot["intents"]), "intent mismatch")
         attempts = []
+        active_ms = 0
+        terminal_seal = None
         for e in intents:
             i, number = indices[e["root_id"]], e["attempt"]
             root, public = self.roots[i], manifest.roots[i]
@@ -50,10 +52,17 @@ class SyntheticReplay:
             status = observed if terminal else monitor.adapter.status(name, monitor.run_dir(name))
             require(status.unit_key == key and status.job_id and status.remote_name == name,
                     "ambiguous job")
+            submissions = [row for row in journal if row["kind"] == "submitted"
+                           and row["unit"] == key and row["remote_name"] == name]
+            require(len(submissions) == 1 and submissions[0]["job_id"] == status.job_id
+                    and status.token == monitor._token_for(key, number), "job identity drift")
+            charged = [row for row in journal if row["kind"] == "charge"
+                       and row["unit"] == key and row.get("attempt") == number]
             binding = policy.assignment(root, self.stage, commands[i])
             require(e["pilot_assignment"] == binding, "assignment drift")
             prior = snapshot["receipts"].get(identity)
             if terminal == (key, number):
+                require(not charged, "prior charge without receipt")
                 receipt = interop.local_receipt_for_unit(manifest, unit, status, {"charge_verified": True})
                 # Called only after independent terminal charge reconciliation.
                 monitor.local_validator(local, receipt, snapshot)
@@ -62,6 +71,9 @@ class SyntheticReplay:
             else:
                 require(status.state in ("running", "pending") and unit["attempt"] == number
                         and unit["state"] in ("running", "submitted"), "unresolved attempt")
+                require(not charged and type(e["pilot_ms"]) is int and e["pilot_ms"] > 0,
+                        "missing reservation or unpaired charge")
+                active_ms += e["pilot_ms"]
                 attempts.append(policy.Attempt(i, number-1, binding, status.job_id, "running",
                                                policy.FULL, False, False, False, False, False))
                 continue
@@ -84,13 +96,21 @@ class SyntheticReplay:
                 cause, audited = "complete", True
             attempts.append(policy.Attempt(i, number-1, binding, status.job_id, cause, usage,
                                            True, True, True, audited, short))
+            seal = digest([asdict(status), receipt, asdict(attempts[-1])])
+            if terminal is not None:
+                terminal_seal = seal
+            else:
+                require(len(charged) == 1 and charged[0]["ok"] is True
+                        and charged[0]["pilot_seal"] == seal, "terminal drift")
         if terminal is not None:
-            require(any((e["unit"], e["attempt"]) == terminal for e in intents), "orphan terminal")
-            return
+            require(terminal_seal is not None, "orphan terminal")
+            return terminal_seal
         closed = len(snapshot["closes"])
         require(set(snapshot["closes"]) == {str(j+1) for j in range(closed)}, "close gap")
-        spent, pending, expected, next_ms = self.meter(tuple(attempts), candidate)
-        current = policy.Snapshot(tuple(attempts), closed, bool(ledger.frozen()), True,
+        fresh, spent, pending, expected, next_ms = self.meter(tuple(attempts), candidate)
+        require(pending >= active_ms and spent + 1e-6 >= state["charges"]["gpu_hours"] * policy.HOUR,
+                "meter omits billed or reserved time")
+        current = policy.Snapshot(tuple(attempts), closed, bool(ledger.frozen()), fresh,
                                   spent, pending, expected, manifest.concurrency)
         if closing is not None:
             require(closing == closed + 1, "wrong closure")
@@ -99,4 +119,4 @@ class SyntheticReplay:
         i = indices[candidate.root_id]
         require(search_cells(self.roots[i])[0].start.key == candidate.root_id, "wrong private root")
         policy.admit(self.roots, self.stage, commands, current, i, next_ms)
-        return policy.assignment(self.roots[i], self.stage, commands[i])
+        return policy.assignment(self.roots[i], self.stage, commands[i]), next_ms
