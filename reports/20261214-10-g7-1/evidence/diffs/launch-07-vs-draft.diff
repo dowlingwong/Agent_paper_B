@@ -1,0 +1,11 @@
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-20261214T213257Z/draft-launch-07.json	2026-12-14 22:40:43
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-20261214T213257Z/evidence/binding/launch-07.json	2026-12-14 22:40:27
+@@ -36,7 +36,7 @@
+   "driver_interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+   "independent_review_commit": "d0428111995da08d6fafc04cdc984442e178591d",
+   "launch_id_and_fresh_attempt_root": "d3c-smoke-20261213b:/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07",
+-  "smoke_runtime_sha256": "f13442cc9c13a72143bc25b973ed493b2fa4c426e4cb75d26a6d5ec5c17aa93d"
++  "smoke_runtime_sha256": "1c81e1fdeb5261e20755bf9b57959b8175c6ce847f208355507de55dd990422d"
+  },
+  "paper_commit": "c4a3a538d4accf47fe0251a0c954635ed9ed3747",
+  "pins": {

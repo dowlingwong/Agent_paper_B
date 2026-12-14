@@ -1,0 +1,21 @@
+snapshot_utc=2026-12-14T21:41:07Z
+=== TASL-7 ===
+d3c-proposer-attest-20261214e: 1 windows (created Mon Dec 14 13:36:56 2026)
+d3c-proposer-attest-20261214e %0 3562216 bash
+    PID    PPID     ELAPSED STAT CMD
+3562378 3562216       03:38 Ssl  /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui --host 0.0.0.0 --port 8095
+3562480 3562216       03:34 Ss   python3 /home/dowling/r1_tracks/d3c_proposer_20261214e/runtime/d3c_health_adapter.py --bind 100.106.74.51 --port 8096 --pid 3562378 --lease /home/dowling/r1_locks/gpu0.lock
+3562378, /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server, 21516 MiB
+21570 MiB, 24564 MiB
+LEASE_HELD
+D3C_PROPOSER_READY 2026-12-14T21:38:13Z
+=== TASL-2 ===
+main bash %0 2935598 0
+  d3c-smoke-launch07-driver-20261214a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l07 new-session -d -s main; sleep 86400
+  d3c-smoke-worker-launch05-20261214a.scope loaded active running /usr/bin/sleep 86400
+  d3c-smoke-worker-launch06-20261214a.scope loaded active running /usr/bin/sleep 86400
+  d3c-smoke-worker-launch07-20261214a.scope loaded active running /usr/bin/sleep 86400
+402 MiB, 24564 MiB
+LAUNCH07_ROOT_ABSENT
+REHEARSAL_SEAL_OK
+0

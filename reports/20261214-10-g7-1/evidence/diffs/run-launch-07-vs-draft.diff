@@ -1,0 +1,13 @@
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-20261214T213257Z/draft-run-launch-07.sh	2026-12-14 22:40:48
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-20261214T213257Z/evidence/binding/run-launch-07.sh	2026-12-14 22:40:32
+@@ -15,8 +15,8 @@
+ NOTE_SHA=519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440
+ LAUNCH=$C/launch-07.json
+ RUNTIME=$C/runtime-07.json
+-LAUNCH_SHA=8cd600a767009dd0f495447ce6ea006e8c1f4a22ff8f7d919ed2eef032258b16
+-RUNTIME_SHA=f13442cc9c13a72143bc25b973ed493b2fa4c426e4cb75d26a6d5ec5c17aa93d
++LAUNCH_SHA=10f635c0999afbfcf98ee7c97ec28a0429c0f9b5a7f80c9074b987f62e96297d
++RUNTIME_SHA=1c81e1fdeb5261e20755bf9b57959b8175c6ce847f208355507de55dd990422d
+ : "${ADD_SHA:?set ADD_SHA to the published addendum H sha256}"
+ mkdir -p "$ATT"
+ exec > >(tee -a "$LOG") 2>&1

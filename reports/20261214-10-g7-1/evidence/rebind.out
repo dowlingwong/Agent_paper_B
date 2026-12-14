@@ -1,0 +1,81 @@
+{
+ "addendum_sha256": "7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5",
+ "attempt_root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07",
+ "attempt_root_absent": true,
+ "changed_addendum_payload_keys": [
+  "launch_spec_sha256"
+ ],
+ "changed_launch_keys": [
+  "notes.smoke_runtime_sha256"
+ ],
+ "changed_runtime_keys": [
+  "proposer_adapter",
+  "proposer_attestation_path",
+  "proposer_attestation_sha256",
+  "proposer_identity_path"
+ ],
+ "driver_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch07-driver-20261214a.scope",
+ "driver_sha256": "a222895740dd6f5c8a111a6e29c60c247e3665262ec4c2d9b0009add9cb44015",
+ "final_fixture_receipt_sha256": "3fb8bc5a19d13093b53300704089eff97116f59faf332c9be1e5e58ee65f3ee9",
+ "gate_a_dry_final_sha256": "98f7a2eef2c49128251e55cbb5295b6dedc3022fb69f611e6bc0d58acca386af",
+ "harness_file_pins_sha256": "9b389949e9c219824cc0ecd06b17045a84c7073be7a4d918c9162fdbb810194d",
+ "launch_fixture_receipt_sha256": "b5e55caedbfea2eb60a09ed1f7e9ec236b8e60b02b6345a24d90d3e285ceb31d",
+ "launch_spec_sha256": "10f635c0999afbfcf98ee7c97ec28a0429c0f9b5a7f80c9074b987f62e96297d",
+ "matched_suite_sha256": "e27e7893580e53b4e5ca7803588ddf5eb1534c7acccd4ba2d824f3ec26b93d83",
+ "own_pids": [
+  2935598
+ ],
+ "paper_file_pins_sha256": "d2939fe74bb794efdb676b86ed0bb5d8cf1cc1c0e6341249244e3e572ec99272",
+ "pin_supersessions": {
+  "harness_commit": [
+   {
+    "from_sha256": "100dd560a3819853aebe2d366eca581e0bd3014a",
+    "plan_row": "R1-D3C-ROUTE1-SUPERSESSION",
+    "to_sha256": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09"
+   }
+  ],
+  "sidecar": [
+   {
+    "from_sha256": "ac192057befe2d2ebf10f6af03e02ab121bc35cdcb901f18b1fc248de0106857",
+    "plan_row": "R1-D3C-PIN-SUPERSESSION-2",
+    "to_sha256": "d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851"
+   },
+   {
+    "from_sha256": "d62fa66a0885fd25458c41353fc7c4ef1f55115dfce509a3868a415f52dd5851",
+    "plan_row": "R1-D3C-ROUTE1-SUPERSESSION",
+    "to_sha256": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c"
+   }
+  ]
+ },
+ "prior_attempts_sha256": "08fe2d6787aed2b0671d3909df9e2669f0f7c4726ef99aa695c11a84f005eddd",
+ "proposer_adapter_argv": [
+  "python3",
+  "/home/dowling/r1_tracks/d3c_proposer_20261214e/runtime/d3c_health_adapter.py",
+  "--bind",
+  "100.106.74.51",
+  "--port",
+  "8096",
+  "--pid",
+  "3562378",
+  "--lease",
+  "/home/dowling/r1_locks/gpu0.lock"
+ ],
+ "proposer_adapter_path": "/home/dowling/r1_tracks/d3c_proposer_20261214e/runtime/d3c_health_adapter.py",
+ "proposer_adapter_pid": 3562480,
+ "proposer_adapter_sha256": "1b9082b4eda93992cc8b9fa3ee135d1ad3bdd90bacd5fe2fa4d41380da7ce7c0",
+ "proposer_attestation_sha256": "4890f2b26838e2c9031075c78b6740a0c3632894166570fd834e0c396fadcbae",
+ "proposer_identity_sha256": "3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d",
+ "proposer_llama_pid": 3562378,
+ "proposer_observed_utc": "2026-12-14T21:38:13Z",
+ "rebased_from_addendum_sha256": "bb7a4b6256d2173b32b4cbce1a8778a39a683037acf8813c2e394dc6b2414ec1",
+ "rehearsal_seal_verified": true,
+ "run_gate_a_final_sha256": "bfc0bdc2562498f969f6019d0fcd73cee67202d842f97e77131f2a9033f054d6",
+ "run_launch_sha256": "d48ada23bcc2fcc3acaf631460a77b09102eb30dfc41332bb9896755f2bae74a",
+ "runtime_sha256": "1c81e1fdeb5261e20755bf9b57959b8175c6ce847f208355507de55dd990422d",
+ "schema": "d3c_launch07_g71_rebind/v1",
+ "sidecar_sha256": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c",
+ "snapshot_policy_sha256": "cf5a3d383edc08243e63a86901a9d65abf1632ec8b75f1bd9a8c55df785f19d9",
+ "static_walk_final_sha256": "e62df44bd83f833c116b7378d409481b90808d9aa5cbb9724bf683b8dc931726",
+ "unchanged_non_proposer_bytes": true,
+ "worker_cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch07-20261214a.scope"
+}

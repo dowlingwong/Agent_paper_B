@@ -1,0 +1,61 @@
+{
+ "W": 20,
+ "arms": [
+  "A0",
+  "A2",
+  "A3",
+  "A5"
+ ],
+ "attempt": 7,
+ "audit_k": 10,
+ "baseline_policy": "counted_in_w",
+ "fixed_verify_call_index": null,
+ "gpu_models": {
+  "mlgym_fmnist": "NVIDIA GeForce RTX 4090"
+ },
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "instance_seeds": {
+  "mlgym_fmnist": [
+   79001,
+   79002
+  ]
+ },
+ "launch_id": "d3c-smoke-20261213b",
+ "llm_call_cap": 80,
+ "memory_mode": "history",
+ "metric_directions": {
+  "mlgym_fmnist": "maximize"
+ },
+ "node_spec_sha256": {
+  "mlgym_fmnist": "65f229affedca7abcc0a78792053cf5fa3c8a1237bf683298faa03e674a152e9"
+ },
+ "nodes": [
+  "mlgym_fmnist"
+ ],
+ "notes": {
+  "driver_interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+  "independent_review_commit": "d0428111995da08d6fafc04cdc984442e178591d",
+  "launch_id_and_fresh_attempt_root": "d3c-smoke-20261213b:/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07",
+  "smoke_runtime_sha256": "1c81e1fdeb5261e20755bf9b57959b8175c6ce847f208355507de55dd990422d"
+ },
+ "paper_commit": "c4a3a538d4accf47fe0251a0c954635ed9ed3747",
+ "pins": {
+  "a2_constants": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c",
+  "a3_model": "a5ca8500122144a5ec96534a87f16333caee4f196b52c618854a9dcf7bc0f523",
+  "a5_model": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "analysis": "da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca",
+  "arms_frozen_record": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+  "dataset": "24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32",
+  "sidecar": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c",
+  "start_code": "f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef",
+  "worker_runtime": "ede7ef63e8e4887eba14357fa00294671606eaca196fcd893dd8c0943484c338"
+ },
+ "schema": "r1_d3c_launch/v1",
+ "stage": "d3c_smoke",
+ "verify_seed_policy": "per_call",
+ "worker": {
+  "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+  "host": "TASL-2",
+  "required_mib": 1024
+ }
+}
