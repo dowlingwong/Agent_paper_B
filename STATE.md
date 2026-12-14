@@ -451,6 +451,9 @@ d62fa66a). launch-04c preparation go (C-1 tests; receipts at c2bdf9aa; E3 with s
 
 **08:37 heartbeat:** holder OK; Compute active on launch-04c prep (step 59); Local/Writer idle.
 
+**09:07 inspection:** D.3c launch-04c prepared (6326335b): Gate A static + driver full dry walk PASS; E3 19323800; fresh proposer pid 3429128 live
+since 07:41Z → Gate B (diff-only) sent; on ACCEPT publish E3 and go.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
