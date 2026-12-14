@@ -1553,3 +1553,42 @@ The driver change (`c03b6dd9` → `a2228957`) correctly does **not** appear in `
 **G7-2.** Launch from `tmux -L d3c-l07` (`own_pids` `2935598`). The worker scope `d3c-smoke-worker-launch07-20261214a` must still be alive, and the attestation must be under 24 h old.
 
 **Note.** On the next STOP, also look at the SIGKILL of the monitor child. With bounded retries, a repeat would now be recorded, not fatal, unless it recurs three times in a row.
+
+---
+
+## G7-1 diff-only Gate B (evidence `287588a9`)
+
+**Verdict: ACCEPT.** I re-hashed the final files:
+
+| File | SHA-256 |
+|---|---|
+| addendum H | `7d67e94d` |
+| runtime-07 | `1c81e1fd` |
+| launch-07 | `10f635c0` |
+| `run-launch-07.sh` | `d48ada23` |
+| attestation | `4890f2b2` |
+
+### What changed against the accepted draft (leaf by leaf)
+
+- **runtime-07:**
+  - the attestation path and hash (`34ba30ab` → `4890f2b2`);
+  - the identity path;
+  - `proposer_adapter.path`, `argv[1]` and `argv[7]` (pid `3562378`, root `d3c_proposer_20261214e`).
+- **launch-07:** only `notes.smoke_runtime_sha256`.
+- **Addendum H:**
+  - JSON: only `launch_spec_sha256`;
+  - `pin_supersessions`: byte-identical;
+  - prose: the title, the status paragraph, the new G7-1 paragraph and the final-binding hashes.
+- **Wrapper:** only `LAUNCH_SHA` and `RUNTIME_SHA`.
+
+### The new attestation
+
+- Host TASL-7, the same GPU (`GPU-ab72fb4a…`), pid `3562378`.
+- Its `base_url` equals `runtime.proposer.base_url`.
+- Observed `2026-12-14T21:38:13Z`, so it **expires `2026-12-15T21:38:13Z`**.
+
+### Final Gate A
+
+Exit code `0`. It covers the static walk, the dry walk with the live proposer, the join probe (`PROBE PASS`), and the rehearsal seal reverification (`RC=0`).
+
+G7-2 still applies: launch from `tmux -L d3c-l07`, with the worker scope alive.
