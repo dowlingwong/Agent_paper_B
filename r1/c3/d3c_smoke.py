@@ -1385,6 +1385,7 @@ class LocalHostProbe:
 class _CoTenancyMonitor:
     """Sample only foreign-process counts/memory on the signed worker card."""
 
+    # nvidia-smi normally returns in ~16 ms on TASL-2; bound a hung child to 5 s.
     SAMPLE_TIMEOUT_S = 5.0
     RETRY_DELAYS_S = (0.5, 1.0, 2.0)
 
@@ -1436,14 +1437,14 @@ class _CoTenancyMonitor:
                 continue
             values = [value.strip() for value in line.split(",")]
             if len(values) != 3:
-                raise ValueError(f"unparsable compute-app row: {line!r}")
+                raise ValueError("unparsable compute-app row: expected 3 comma-separated fields")
             gpu, pid_text, memory_text = values
             if gpu != self.gpu_uuid:
                 continue
             try:
                 pid = int(pid_text)
             except ValueError as exc:
-                raise ValueError(f"non-integer compute-app PID: {pid_text!r}") from exc
+                raise ValueError("non-integer compute-app PID") from exc
             if pid in own:
                 if pid == self.sidecar_pid:
                     try:

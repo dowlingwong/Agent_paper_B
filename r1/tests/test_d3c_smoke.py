@@ -891,7 +891,7 @@ def test_co_tenancy_three_failed_retries_stop(tmp_path, monkeypatch):
 
 def test_co_tenancy_unparsable_output_is_retried(tmp_path, monkeypatch):
     runtime = _co_tenancy_runtime(tmp_path)
-    responses = iter(["not, a, valid, row\n", ""])
+    responses = iter(["GPU-11111111-1111-1111-1111-111111111111,999999,200,extra\n", ""])
     sleeps = []
     monkeypatch.setattr(S.subprocess, "check_output", lambda *_args, **_kwargs: next(responses))
     monkeypatch.setattr(S.time, "sleep", sleeps.append)
@@ -901,6 +901,7 @@ def test_co_tenancy_unparsable_output_is_retried(tmp_path, monkeypatch):
     record = monitor.record("s001", 0.0, 1.0)
     assert monitor.errors == [] and record["samples"] == 1
     assert record["retry_count"] == 1 and "unparsable compute-app row" in record["retry_errors"][0]
+    assert "999999" not in json.dumps(record)
     assert sleeps == [0.5]
 
 
