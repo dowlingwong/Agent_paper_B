@@ -62,7 +62,7 @@ Replay r1/c3/budget_pilot_policy.py admit (179 at 4bc8c502d) before every
 intent including a retry, and check_close (189) before closure. Keep both
 cleared lanes, assert_free, independent metering, worst-case reservations,
 per-arm limits, the shared 65 GPU-hour ceiling and at most one eligible
-whole-root infrastructure retry across the pilot. Freeze on missing information
+whole-root infrastructure retry per affected root, four across the pilot including pending retries. Freeze on missing information
 or a stop. A post-submit check is too late. Leave dispatch disabled until
 reviewed, re-pinned, tested and signed.
 
