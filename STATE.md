@@ -1,4 +1,4 @@
-# State — 14 Dec 2026 · research `main` 13d12cfcd · manuscript main 9c36565 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 14 Dec 2026 · research `main` f0213e7be · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -526,6 +526,9 @@ proof check of the threshold proposition (manuscript d40347a7+; appendix) launch
 
 **~17:30:** R1-PROOF-POLICY for Prop. app-gap done: AI check CORRECT WITH MINOR FIXES + coordinator re-derivation and σ=0 edge case agree
 (reports/20261214-proof-check-threshold-*.md) → writer/20261214-03 text fixes M1–M4.
+
+**17:37 inspection:** Writer -03 proof-check fixes diff PASS → manuscript main d5e18e8 (three layouts rc 0) → research pin f0213e7b. Writer -02 Paper C
+Q1 design v1.0 (4b40fa83) → fresh Tier-E design review launched (coordinator subagent). Harness matched suite still running. Local reconciled pilot records.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
