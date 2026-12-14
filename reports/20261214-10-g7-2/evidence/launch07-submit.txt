@@ -1,0 +1,38 @@
+2026年 12月 14日 星期一 22:22:41 UTC
+LOG_STARTED after 2s
+---PANE---
+REHEARSAL_SEAL_RC=0
+[2026-12-14T22:17:19Z] Gate A final G7-1 launch-07 done
+GATE_A_DONE_RC=0
+dowling@TASL-2:~$ ADD_SHA=7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc2
+8c1919bff5 bash /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launc
+h07/run-launch-07.sh
+[2026-12-14T22:22:41Z] remote-name=d3c-smoke-launch-07-20261214a task=compute/20
+261213-10 phase=7 host=TASL-2 attempt=launch-07
+[2026-12-14T22:22:41Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/
+python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/
+r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_2
+0261213.md
+7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5  /home/dowling/
+r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/ADDENDUM_D3C_20261214H.md
+10f635c0999afbfcf98ee7c97ec28a0429c0f9b5a7f80c9074b987f62e96297d  /home/dowling/
+r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/launch-07.json
+1c81e1fdeb5261e20755bf9b57959b8175c6ce847f208355507de55dd990422d  /home/dowling/
+r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/runtime-07.json
+
+---LOG_HEAD---
+[2026-12-14T22:22:41Z] remote-name=d3c-smoke-launch-07-20261214a task=compute/20261213-10 phase=7 host=TASL-2 attempt=launch-07
+[2026-12-14T22:22:41Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/ADDENDUM_D3C_20261214H.md
+10f635c0999afbfcf98ee7c97ec28a0429c0f9b5a7f80c9074b987f62e96297d  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/launch-07.json
+1c81e1fdeb5261e20755bf9b57959b8175c6ce847f208355507de55dd990422d  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/runtime-07.json
+---PROCS---
+3179033 2935598       00:01 bash /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/run-launch-07.sh
+3179037 3179033       00:01 bash /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/run-launch-07.sh
+3179054 3179033       00:01 /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 -m r1.c3.d3c_smoke --note /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md --note-sha256 519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440 --binding /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/ADDENDUM_D3C_20261214H.md --binding-sha256 7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5 --launch /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/launch-07.json --runtime /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/runtime-07.json --out-root /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07
+---ROOT---
+ROOT_ABSENT
+---TIME---
+2026年 12月 14日 星期一 22:22:42 UTC

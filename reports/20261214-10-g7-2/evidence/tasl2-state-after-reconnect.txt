@@ -1,0 +1,77 @@
+2026年 12月 14日 星期一 22:21:13 UTC
+TASL-2
+ 14:21:13 up 1 day, 22:23,  4 users,  load average: 0.44, 0.18, 0.12
+---TMUX---
+main bash %0 2935598 bash
+dowling@TASL-2:~$ bash /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-bindin
+g/launch07/run-gate-a-final-07.sh; echo GATE_A_DONE_RC=$?
+[2026-12-14T22:17:15Z] Gate A final G7-1 launch-07: static walk
+STATIC_RC=0
+[2026-12-14T22:17:17Z] Gate A final G7-1 launch-07: driver dry walk incl. live p
+roposer
+DRYWALK_RC=0
+[2026-12-14T22:17:19Z] Gate A final G7-1 launch-07: live fork+join probe
+PROBE_RC=0
+[2026-12-14T22:17:19Z] Gate A final G7-1 launch-07: rehearsal seal reverify
+REHEARSAL_SEAL_RC=0
+[2026-12-14T22:17:19Z] Gate A final G7-1 launch-07 done
+GATE_A_DONE_RC=0
+dowling@TASL-2:~$
+
+
+
+
+
+
+
+
+
+
+---FILES---
+-rw-rw-r-- 1 dowling dowling 5025 12月 14 14:17 /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/gate-a-dry-final-07.json
+-rw-rw-r-- 1 dowling dowling    2 12月 14 14:17 /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/gate-a-final-07.exit
+-rw-rw-r-- 1 dowling dowling    2 12月 14 13:39 /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/gate-a-final-07.g7-1-preserved.exit
+-rw-rw-r-- 1 dowling dowling 2438 12月 14 13:39 /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/gate-a-final-07.g7-1-preserved.txt
+-rw-rw-r-- 1 dowling dowling 2438 12月 14 14:17 /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/gate-a-final-07.txt
+---CONTENT---
+0
+
+[2026-12-14T22:17:15Z] Gate A final G7-1 launch-07: static walk
+PASS bindings, file pins, receipts, launch fixture, preconditions, prior attempts
+PASS check_preconditions: PASS campaigns 8
+PASS _validate_prior_attempts (retry validator): [1, 2, 3, 4, 5, 6]
+OUT_ROOT_ABSENT True
+STATIC_RC=0
+[2026-12-14T22:17:17Z] Gate A final G7-1 launch-07: driver dry walk incl. live proposer
+PASS validate_bindings (incl. static proposer attestation)
+PASS validate_runtime_files
+PASS _validate_launch_fixture_receipt: 21
+PASS check_preconditions: PASS campaigns 8
+PASS _validate_prior_attempts (retry validator): [1, 2, 3, 4, 5, 6]
+PASS _validate_live_checkout
+PASS _validate_harness_checkout
+PASS static worker cgroup/own-pids: {"cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch07-20261214a.scope", "driver_cgroup": "/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch07-driver-20261214a.scope", "memory_max": "8589934592", "memory_swap_max": "0", "own_pids": [2935598]}
+PASS _validate_live_proposer: {"base_url": "http://100.106.74.50:8096/v1", "health": "ok", "host_attestation": {"base_url": "http://100.106.74.50:8096/v1", "gpu_model": "NVIDIA GeForce RTX 4090", "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "host": "TASL-7", "lease_held": true, "lease_path": "/home/dowling/r1_locks/gpu0.lock", "model_file_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75", "observed_utc": "2026-12-14T21:38:13Z", "pid": 3562378, "schema": "d3c_proposer_attestation/v1", "server_build_sha256": "b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b"}, "model": "gemma4_31b"}
+LIVE_PROPOSER_CHECKED True
+OUT_ROOT_ABSENT True
+DRYWALK_RC=0
+[2026-12-14T22:17:19Z] Gate A final G7-1 launch-07: live fork+join probe
+DRIVER_CGROUP /user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch07-driver-20261214a.scope
+CHILD_CGROUP /user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch07-20261214a.scope/ar_probe-launch07_3176357_765211722
+RUN_CGROUP /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch07-20261214a.scope/ar_probe-launch07_3176357_765211722
+RUN_PROCS []
+RUN_CGROUP_REMOVED True
+PROBE PASS
+PROBE_RC=0
+[2026-12-14T22:17:19Z] Gate A final G7-1 launch-07: rehearsal seal reverify
+REHEARSAL_SEAL_RC=0
+[2026-12-14T22:17:19Z] Gate A final G7-1 launch-07 done
+---ROOT---
+ROOT_ABSENT
+---SCOPES---
+  d3c-smoke-launch05-driver-20261214a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l05 new-session -d -s main; sleep 86400
+  d3c-smoke-launch06-driver-20261214a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l06 new-session -d -s main; sleep 86400
+  d3c-smoke-launch07-driver-20261214a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l07 new-session -d -s main; sleep 86400
+  d3c-smoke-worker-launch05-20261214a.scope loaded active running /usr/bin/sleep 86400
+  d3c-smoke-worker-launch06-20261214a.scope loaded active running /usr/bin/sleep 86400
+  d3c-smoke-worker-launch07-20261214a.scope loaded active running /usr/bin/sleep 86400

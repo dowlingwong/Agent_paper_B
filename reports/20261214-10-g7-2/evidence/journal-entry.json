@@ -1,0 +1,9 @@
+{
+  "task": "compute/20261213-10",
+  "host": "TASL-2",
+  "kind": "tmux",
+  "key": "d3c-smoke-launch-07-20261214a",
+  "remote_id": "tmux -L d3c-l07 main pane %0 pane_pid 2935598; run-launch-07.sh pid 3179033 driver pid 3179054; log /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07.driver.log; out /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07; script sha256 d48ada23bcc2fcc3acaf631460a77b09102eb30dfc41332bb9896755f2bae74a; addendum H sha256 7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5; started 2026-12-14T22:22:41Z",
+  "status": "submitted",
+  "time": "2026-12-14T22:22:05+00:00"
+}

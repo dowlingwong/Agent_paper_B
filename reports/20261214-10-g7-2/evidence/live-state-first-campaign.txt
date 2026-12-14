@@ -1,0 +1,29 @@
+=== host time ===
+2026年 12月 14日 星期一 22:24:00 UTC
+=== root tree ===
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/snapshots
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/sidecar.log
+=== driver log tail ===
+[2026-12-14T22:22:41Z] remote-name=d3c-smoke-launch-07-20261214a task=compute/20261213-10 phase=7 host=TASL-2 attempt=launch-07
+[2026-12-14T22:22:41Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/ADDENDUM_D3C_20261214H.md
+10f635c0999afbfcf98ee7c97ec28a0429c0f9b5a7f80c9074b987f62e96297d  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/launch-07.json
+1c81e1fdeb5261e20755bf9b57959b8175c6ce847f208355507de55dd990422d  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/runtime-07.json
+=== procs ===
+3179033 2935598       01:19 bash /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/run-launch-07.sh
+3179037 3179033       01:19 bash /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/run-launch-07.sh
+3179054 3179033       01:19 /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 -m r1.c3.d3c_smoke --note /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md --note-sha256 519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440 --binding /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/ADDENDUM_D3C_20261214H.md --binding-sha256 7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5 --launch /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/launch-07.json --runtime /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/runtime-07.json --out-root /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07
+3179545 3179054       01:07 /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 -I -B /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/d3c_sidecar_launcher.py --launch /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/launch-07.json --runtime /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/runtime-07.json --paper /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper --record /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/intents/d3c-smoke-20261213b-launch-07.json --owner 89411bb6eb10156a72bf8d7fee02d9f37fa8df512c10948cad7003e89c0c60d2 --port 8765
+3180716 3180707       00:01 /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python -I -S /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s002/work/ar_isolated.py --ar-sandbox-launch /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s002/work/ar_worker.py
+3180717 3180716       00:01 /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s002/work/ar_worker.py
+=== gpu ===
+3179545, 9338 MiB
+3180717, 692 MiB
+=== exit ===
+NO_EXIT_YET
