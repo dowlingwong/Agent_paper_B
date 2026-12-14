@@ -477,6 +477,9 @@ codex_byok_restricted_by_api_credit_promo). Model/effort unchanged: Local gpt-6.
 agent_paper_B-workers/.openai-dsh-tokens, no cap; 180-min round limit); start_workers.py backup in ~/.paperb-coordinator/_tool_backups. Restarted
 at an idle boundary; both running. Key file set to mode 600. Temporary Codex API home removed.
 
+**12:07 heartbeat:** holder OK; Compute active (launch-06 prep, step 45); Local on DSH/OpenAI mid-round (long bash wait); Writer finished its first
+DSH round (no new report — nothing queued). Token ledger today: local 85 steps (287k in / 4.0M cached / 15k out), writer 49 steps.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
