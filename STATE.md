@@ -580,6 +580,8 @@ Gate A rc 0 incl. full 4-arm rehearsal; addendum H draft bb7a4b62 → Gate B sen
 
 **22:37 heartbeat:** holder OK; Compute starting the launch-07 proposer (d3c_proposer_20261214e) and re-bind; Local/Writer idle (verification-only rounds).
 
+**23:07 inspection:** G7-1 delivered (287588a9; proposer pid 3562378 live; attestation 4890f2b2; final Gate A PASS; H final 7d67e94d) → diff-only Gate B out.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
