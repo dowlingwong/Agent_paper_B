@@ -1,4 +1,4 @@
-# State — 14 Dec 2026 · research `main` 87e1037c1 · manuscript main d40347a7 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 14 Dec 2026 · research `main` bb5dcae4f · manuscript main 9c36565 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -394,6 +394,9 @@ Gate A 45/45 PASS (incl. sidecar launcher verify()) → Gate B sent to the D.3c 
 **01:07 inspection:** D.3c launch-03 STOP after 38 s (Gate A on published bytes PASS; real A5 sidecar loaded and served the fixture; driver cross-check
 found all four fixture digests differ from the focused readiness evidence). 0/8 campaigns; worker lease 25 s. Third pre-campaign STOP → no attempt
 4; proposer released (≈3.3 GPU-h held cumulative); Compute diagnoses offline (fixture identity vs interpreter/tokenizer), then reviewer.
+
+**01:37 inspection:** Compute working the D.3c offline diagnosis (step 15). Writer -30 minors diff-checked and merged → manuscript main 9c36565
+(three layouts rc 0) → research pin bb5dcae4. Writer asks to confirm the TASL-7 release + terminal journal record — required in Compute's next report.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
