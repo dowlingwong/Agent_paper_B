@@ -1,0 +1,53 @@
+2026年 12月 14日 星期一 22:59:28 UTC
+===d3c-smoke-worker-launch07-20261214a.scope
+---memory.max
+8589934592
+---memory.peak
+1153503232
+---memory.current
+2080768
+---memory.swap.max
+0
+---memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+---pids.max
+76421
+---pids.current
+1
+---pids.events
+max 0
+---cgroup.events
+populated 1
+frozen 0
+===d3c-smoke-launch07-driver-20261214a.scope
+---memory.max
+max
+---memory.peak
+7769346048
+---memory.current
+4676587520
+---memory.swap.max
+max
+---memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+---pids.max
+76421
+---pids.current
+4
+---pids.events
+max 0
+---cgroup.events
+populated 1
+frozen 0
+---gpu
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, NVIDIA GeForce RTX 4090, 394 MiB, 24564 MiB, 0 %, 580.196.11

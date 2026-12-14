@@ -1,0 +1,36 @@
+[
+  {
+    "host": "TASL-2",
+    "key": "d3c-smoke-launch-07-20261214a",
+    "kind": "tmux",
+    "remote_id": "tmux -L d3c-l07 main pane %0 pane_pid 2935598; run-launch-07.sh pid 3179033 driver pid 3179054; log /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07.driver.log; out /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07; script sha256 d48ada23bcc2fcc3acaf631460a77b09102eb30dfc41332bb9896755f2bae74a; addendum H sha256 7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5; started 2026-12-14T22:22:41Z",
+    "status": "submitted",
+    "task": "compute/20261213-10",
+    "terminal": {
+      "campaigns_done": 0,
+      "evidence": "STOP.json sha256 8ba0f7747b88a337b3ae51b756341f917d7616beec7f2c1b891d4c3400750ebd; CAMPAIGN-STOP.json sha256 f77c077743c0777f3eb2ae9fb75b9c96ca1beb77a97b77bab04e7ce04dd41d09; root seal SHA256SUMS sha256 8529284dc12086966e061fff2a16e4c13d098ae7b29982b7f5ac0fb0970eb129 (verify rc 0, 807 entries); 13 worker run records all ok; failed unit A0/mlgym_fmnist/s79001; report reports/20261214-10-launch07-stop.md on coord/compute",
+      "failed_unit": "A0/mlgym_fmnist/s79001",
+      "state": "STOP",
+      "stopped_utc": "2026-12-14T22:28:23Z"
+    },
+    "terminal_recorded_utc": "2026-12-14T22:58:30+00:00",
+    "time": "2026-12-14T22:22:05+00:00"
+  },
+  {
+    "host": "TASL-7",
+    "key": "d3c-proposer-attest-20261214e",
+    "kind": "tmux",
+    "remote_id": "tmux:d3c-proposer-attest-20261214e pane %0 pid 3562216; root /home/dowling/r1_tracks/d3c_proposer_20261214e; script /home/dowling/r1_tracks/proposer-g71-20261214e.sh sha256 2ec17f8de3a793e8ac89a25e1c9f4beefe93c198d5f9880f6082a501e2bff319",
+    "status": "submitted",
+    "task": "compute/20261213-10 G7-1 fresh TASL-7 proposer + attestation",
+    "terminal": {
+      "evidence": "proposer gpu-lease.json sha256 6a2f705d07d711c0ed48f11c4c3d72f73ed9011b3380d125c06ed622d09200cc; ended_utc 2026-12-14T22:55:23Z; held_seconds 4671.237947; gpu0.lock free; nvidia-smi 48 MiB/no apps; no tmux server; report reports/20261214-10-launch07-stop.md on coord/compute",
+      "held_gpu_hours": 1.2976,
+      "held_seconds": 4671.237947,
+      "state": "RELEASED",
+      "stopped_utc": "2026-12-14T22:55:23Z"
+    },
+    "terminal_recorded_utc": "2026-12-14T22:58:30+00:00",
+    "time": "2026-12-14T21:36:59+00:00"
+  }
+]

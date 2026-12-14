@@ -1,0 +1,10 @@
+{
+ "arm": "A0",
+ "error": "SmokeStop: foreign compute process observed during co-tenancy monitoring for s012: count=1 memory_mib=890",
+ "instance_seed": 79001,
+ "launch_id": "d3c-smoke-20261213b",
+ "ledger_present": true,
+ "node": "mlgym_fmnist",
+ "schema": "r1_d3c_stop/v1",
+ "stage": "d3c_smoke"
+}

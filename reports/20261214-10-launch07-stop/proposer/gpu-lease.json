@@ -1,0 +1,1 @@
+{"ended_utc": "2026-12-14T22:55:23Z", "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "held_seconds": 4671.237947, "host": "TASL-7", "lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3562216, "proposer_pid": 3562378, "schema": "d3c_gpu_lease/v1", "started_utc": "2026-12-14T21:37:32Z"}

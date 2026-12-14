@@ -1,0 +1,281 @@
+{
+ "arm": "A0",
+ "attempt": 7,
+ "best_after_last_ledger": 0.938333,
+ "campaign_complete": false,
+ "campaigns_done": [],
+ "classification": "ENGINEERING_ONLY",
+ "co_tenancy_entries": 13,
+ "co_tenancy_foreign_entries": [
+  {
+   "duration_s": 16.742754917009734,
+   "end_s": 311.19904168101493,
+   "errors": [],
+   "foreign_seen": true,
+   "peak_foreign_count": 1,
+   "peak_foreign_memory_mib": 890,
+   "retry_count": 0,
+   "retry_errors": [],
+   "run_id": "s012",
+   "samples": 17,
+   "sidecar_peak_memory_mib": 9338,
+   "start_s": 294.4562867640052,
+   "unknown_memory_samples": 0
+  }
+ ],
+ "decisions": {
+  "baseline": 1,
+  "discarded": 6,
+  "kept": 5
+ },
+ "evidence_authority": false,
+ "failed_unit": {
+  "arm": "A0",
+  "instance_seed": 79001,
+  "node": "mlgym_fmnist"
+ },
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "instance_seed": 79001,
+ "launch_binding_sha256": "7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5",
+ "launch_id": "d3c-smoke-20261213b",
+ "launch_spec_sha256": "10f635c0999afbfcf98ee7c97ec28a0429c0f9b5a7f80c9074b987f62e96297d",
+ "lease_gpu_hours": 0.09167823341278158,
+ "lease_held_seconds": 330.0416402860137,
+ "ledger_lines": 12,
+ "ledger_steps": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "manager_call_tokens_in_ledger": 18519,
+ "manager_calls_in_ledger": 11,
+ "node": "mlgym_fmnist",
+ "note_sha256": "519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440",
+ "paper_commit": "c4a3a538d4accf47fe0251a0c954635ed9ed3747",
+ "pins": {
+  "a2_constants": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c",
+  "a3_model": "a5ca8500122144a5ec96534a87f16333caee4f196b52c618854a9dcf7bc0f523",
+  "a5_model": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "analysis": "da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca",
+  "arms_frozen_record": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+  "dataset": "24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32",
+  "sidecar": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c",
+  "start_code": "f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef",
+  "worker_runtime": "ede7ef63e8e4887eba14357fa00294671606eaca196fcd893dd8c0943484c338"
+ },
+ "proposer_intervals_count": 12,
+ "proposer_intervals_sum_s": 128.286761,
+ "runs": [
+  {
+   "elapsed_seconds": 10.52,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.8635
+   },
+   "returncode": 0,
+   "run_id": "s000_baseline",
+   "sealed": {
+    "test_accuracy": 0.8521
+   }
+  },
+  {
+   "elapsed_seconds": 9.812,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.925167
+   },
+   "returncode": 0,
+   "run_id": "s001",
+   "sealed": {
+    "test_accuracy": 0.9169
+   }
+  },
+  {
+   "elapsed_seconds": 11.773,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.929833
+   },
+   "returncode": 0,
+   "run_id": "s002",
+   "sealed": {
+    "test_accuracy": 0.9226
+   }
+  },
+  {
+   "elapsed_seconds": 12.514,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.934
+   },
+   "returncode": 0,
+   "run_id": "s003",
+   "sealed": {
+    "test_accuracy": 0.9278
+   }
+  },
+  {
+   "elapsed_seconds": 12.843,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.932833
+   },
+   "returncode": 0,
+   "run_id": "s004",
+   "sealed": {
+    "test_accuracy": 0.9289
+   }
+  },
+  {
+   "elapsed_seconds": 12.424,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.932833
+   },
+   "returncode": 0,
+   "run_id": "s005",
+   "sealed": {
+    "test_accuracy": 0.9271
+   }
+  },
+  {
+   "elapsed_seconds": 13.978,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.928167
+   },
+   "returncode": 0,
+   "run_id": "s006",
+   "sealed": {
+    "test_accuracy": 0.9222
+   }
+  },
+  {
+   "elapsed_seconds": 13.05,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.932833
+   },
+   "returncode": 0,
+   "run_id": "s007",
+   "sealed": {
+    "test_accuracy": 0.9289
+   }
+  },
+  {
+   "elapsed_seconds": 12.613,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.932833
+   },
+   "returncode": 0,
+   "run_id": "s008",
+   "sealed": {
+    "test_accuracy": 0.9289
+   }
+  },
+  {
+   "elapsed_seconds": 16.57,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.934667
+   },
+   "returncode": 0,
+   "run_id": "s009",
+   "sealed": {
+    "test_accuracy": 0.9304
+   }
+  },
+  {
+   "elapsed_seconds": 15.719,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.931667
+   },
+   "returncode": 0,
+   "run_id": "s010",
+   "sealed": {
+    "test_accuracy": 0.9286
+   }
+  },
+  {
+   "elapsed_seconds": 16.67,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.938333
+   },
+   "returncode": 0,
+   "run_id": "s011",
+   "sealed": {
+    "test_accuracy": 0.9291
+   }
+  },
+  {
+   "elapsed_seconds": 16.653,
+   "executed": true,
+   "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.938167
+   },
+   "returncode": 0,
+   "run_id": "s012",
+   "sealed": {
+    "test_accuracy": 0.9306
+   }
+  }
+ ],
+ "runtime_sha256": "1c81e1fdeb5261e20755bf9b57959b8175c6ce847f208355507de55dd990422d",
+ "schema": "compute_d3c_launch07_accounting/v1",
+ "stop_error": "SmokeStop: RunnerStop: SmokeStop: foreign compute process observed during co-tenancy monitoring for s012: count=1 memory_mib=890",
+ "worker_elapsed_sum_s": 175.139,
+ "worker_intervals_sum_s": 176.257429,
+ "worker_run_records": 13,
+ "worker_runs_ok": 13
+}

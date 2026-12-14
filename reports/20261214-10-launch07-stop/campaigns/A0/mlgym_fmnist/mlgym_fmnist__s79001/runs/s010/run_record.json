@@ -1,0 +1,274 @@
+{
+  "code_snapshot": "code",
+  "code_state_raw_sha256": "017c9e7f88d035287fb45cd54a0f754ac13f74d0cc6df1ba77b1ee1db320867b",
+  "code_state_sha256": "1b2091b4a299cf9d92bef71cd296f97815a14bf0386368a3d55a211b2aabe198",
+  "command": [
+    "/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python",
+    "-s",
+    "run_fixed_budget.py",
+    "--steps",
+    "9380"
+  ],
+  "determinism": {
+    "environment": {
+      "AR_NUM_THREADS": "4",
+      "AR_NUM_WORKERS": "0",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+      "OMP_NUM_THREADS": "4",
+      "PYTHONHASHSEED": "0"
+    },
+    "not_forced": [
+      "dataloader_workers"
+    ],
+    "schema": "trackg_determinism/v1",
+    "settings": [
+      {
+        "reason": "",
+        "setting": "cudnn.benchmark=False",
+        "status": "forced"
+      },
+      {
+        "reason": "",
+        "setting": "torch.use_deterministic_algorithms(True)",
+        "status": "forced"
+      },
+      {
+        "reason": "4",
+        "setting": "torch.set_num_threads",
+        "status": "forced"
+      },
+      {
+        "reason": "advertised via AR_NUM_WORKERS only",
+        "setting": "dataloader_workers",
+        "status": "not_forced"
+      }
+    ],
+    "shim_loaded": true,
+    "torch_version": "2.6.0+cu124",
+    "warn_only": false
+  },
+  "diff": {
+    "code_state_raw_sha256": "017c9e7f88d035287fb45cd54a0f754ac13f74d0cc6df1ba77b1ee1db320867b",
+    "code_state_sha256": "1b2091b4a299cf9d92bef71cd296f97815a14bf0386368a3d55a211b2aabe198",
+    "diff_sha256": "157e7189cdac4d3feac2fa0aaf2971b84beedfe469ffe77c83e0c2d2cfea84aa",
+    "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -16,8 +16,8 @@\n     \"amp_bf16\": False,\n }\n-LEARNING_RATE = 1e-3\n+LEARNING_RATE = 2e-3\n WEIGHT_DECAY = 0.01\n-WARMUP_STEPS = 200\n+WARMUP_STEPS = 500\n \n \n class Net(nn.Module):",
+    "duplicate": false,
+    "duplicate_kind": null,
+    "duplicate_of": null,
+    "files_touched": [
+      "train.py"
+    ],
+    "hunks": [
+      {
+        "applied_at": 21,
+        "file": "train.py",
+        "offset": 5,
+        "old_start": 16
+      }
+    ],
+    "incumbent_code_state_raw_sha256": "cb86781ef777e9de8edb4601e785b62d440554d1c76e0f8d620c03b74b454750",
+    "incumbent_code_state_sha256": "8e3e1ca0df91b0ad86fe11a5f1f8b3bd09d5949bacc4034a749c533c8797e0e9",
+    "inert": false,
+    "inert_reason": null,
+    "normalised_diff_sha256": "72b6ffc4af15cf088a8b881f5c39ec3061e3e844921fafe1be2afb6f8bde08af",
+    "refusal": null,
+    "refusal_detail": null,
+    "same_diff_hash_other_state": null,
+    "schema": "manager_proposal/v2-diff",
+    "scope": {
+      "valid": true,
+      "violations": []
+    },
+    "seen_diff_other_incumbent": null,
+    "shadow_check": null,
+    "status": "applied"
+  },
+  "elapsed_seconds_info_only": 15.719,
+  "environment_applied": {
+    "AR_BUDGET_KIND": "steps",
+    "AR_BUDGET_VALUE": "9380",
+    "AR_DETERMINISM_RECORD": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/.ar_determinism_shim.json",
+    "AR_DETERMINISTIC_WARN_ONLY": "0",
+    "AR_NUM_THREADS": "4",
+    "AR_NUM_WORKERS": "0",
+    "AR_SPLIT_SEED": "79001",
+    "AR_TRAIN_SEED": "79001",
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+    "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+    "CUDA_VISIBLE_DEVICES": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+    "MKL_NUM_THREADS": "4",
+    "NUMEXPR_NUM_THREADS": "4",
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "4",
+    "PYTHONHASHSEED": "0",
+    "PYTHONPATH(prefix)": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/_ar_shim",
+    "VECLIB_MAXIMUM_THREADS": "4",
+    "timeout_seconds": "367.155 (3 x measured 122.385 s)"
+  },
+  "executed": true,
+  "frozen_pin_sha256": "aab8126ce7846b13bf8e729845679bbc1dead8294aee620570f6f7db891bddd6",
+  "incumbent_code_state_raw_sha256": "cb86781ef777e9de8edb4601e785b62d440554d1c76e0f8d620c03b74b454750",
+  "incumbent_code_state_sha256": "8e3e1ca0df91b0ad86fe11a5f1f8b3bd09d5949bacc4034a749c533c8797e0e9",
+  "isolation": {
+    "argv": [
+      "/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python",
+      "-s",
+      "run_fixed_budget.py",
+      "--steps",
+      "9380"
+    ],
+    "cgroup": {
+      "kill": {
+        "empty_after": true,
+        "method": "cgroup.kill",
+        "orphans_killed": 0,
+        "parent_dumpable_at_accept": false,
+        "parent_traced_by": null,
+        "processes_before": 0,
+        "rejected_result_connections": 0,
+        "result_channel_error": null,
+        "session_sweep_killed": false
+      },
+      "migration_possible": true,
+      "path": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch07-20261214a.scope/ar_s010_3179054_374173253",
+      "removed": true
+    },
+    "effective": true,
+    "euid": 1008,
+    "exceptions": [],
+    "frozen_files_changed": [],
+    "frozen_files_checked": 17,
+    "limits": [
+      "the worker can read every allow-listed path: its working copy (the kit's files included), the data (validation and test labels included, where a node keeps them there), the interpreter and system directories",
+      "budget accounting and loss lines stay in the worker (editable) process",
+      "a worker can answer the parent's evaluation requests differently from a fixed model (kit probes only)",
+      "with shared_dev_shm (CUDA IPC), /dev/shm is shared with the worker and can carry state between runs",
+      "the Python installation, the data, the harness checkout and the kit before the pin are trusted as the uid left them (the worker cannot write them; another process of that uid can; frozen_pin_sha256 should be committed by the census)",
+      "/dev is the host's (a private /dev/shm unless shared_dev_shm); CUDA IPC across the PID namespace is exercised only by the kits' GPU smoke",
+      "an infrastructure log pattern printed by the worker makes the run an infrastructure_failure",
+      "the guarantees hold only with the worker sandbox, a non-root uid, a cgroup and ptrace_scope >= 1 (the record lists any waiver)"
+    ],
+    "log_bytes_from_run": 23816,
+    "log_intact": true,
+    "nsdelegate": true,
+    "parent_dumpable_at_accept": false,
+    "parent_traced_by": null,
+    "ptrace_scope": 1,
+    "result_channel_overflow": false,
+    "result_channel_sha256": "7a488c7115c15d53718d7e5fd8fa19526b8be7b5642e60ed37797090fa8a71b0",
+    "runner_dumpable": false,
+    "waivers": {},
+    "worker_sandbox": {
+      "dev": "/dev",
+      "env": {
+        "AR_DETERMINISM_RECORD": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/.ar_determinism_shim.json",
+        "HOME": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/.ar_home",
+        "MPLCONFIGDIR": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/.ar_cache/matplotlib",
+        "TORCHINDUCTOR_CACHE_DIR": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/.ar_cache/inductor",
+        "TRITON_CACHE_DIR": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/.ar_cache/triton",
+        "XDG_CACHE_HOME": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/.ar_cache"
+      },
+      "ro": [
+        "/bin",
+        "/etc",
+        "/lib",
+        "/lib32",
+        "/lib64",
+        "/libx32",
+        "/sbin",
+        "/usr",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper",
+        "/home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist",
+        "/home/dowling/r1_tracks/t1_tasl/envs/torch312",
+        "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu",
+        "/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python",
+        "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12",
+        "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12",
+        "/home/dowling/r1_tracks/t1_tasl/envs/torch312/lib/python3.12/site-packages",
+        "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/lib-dynload",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/_ar_shim"
+      ],
+      "ro_flat": [
+        "/sys"
+      ],
+      "ro_in_rw": [
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/LICENCES.md",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/ar_data.py",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/ar_fixed_loop.py",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/ar_isolated.py",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/ar_parent.py",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/ar_worker.py",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/data",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/prepare_data.py",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/representative_edits",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/requirements.txt",
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work/run_fixed_budget.py"
+      ],
+      "root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/_root",
+      "rw": [
+        "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07/A0/mlgym_fmnist/mlgym_fmnist__s79001/runs/s010/work"
+      ],
+      "shared_dev_shm": false
+    }
+  },
+  "limits": {
+    "cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch07-20261214a.scope",
+    "cpu_list": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "external_limit": "8G",
+    "gpu_uuids": [
+      "GPU-4d623e76-7587-ee15-a633-46f60d220d94"
+    ],
+    "isolation_waivers": {},
+    "kill_grace_seconds": 10.0,
+    "measured_run_seconds": 122.385,
+    "memory_bytes": null,
+    "memory_method": "external",
+    "provisional_timeout_seconds": null,
+    "timeout_factor": 3.0,
+    "uncapped": [],
+    "uncapped_reason": null
+  },
+  "log_sha256": "50d635323cd2ed40d47ad730c5501757edf60c7f379e4f8339d50bd097584d0c",
+  "node": "mlgym_fmnist",
+  "node_spec_sha256": "65f229affedca7abcc0a78792053cf5fa3c8a1237bf683298faa03e674a152e9",
+  "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.931667
+  },
+  "process": {
+    "killed_with": null,
+    "launch_error": null,
+    "leftover_processes_killed": false,
+    "returncode": 0,
+    "timed_out": false,
+    "timed_out_by_elapsed": null
+  },
+  "run_budget": {
+    "kind": "steps",
+    "value": 9380
+  },
+  "run_id": "s010",
+  "schema": "trackg_run/v1",
+  "sealed": {
+    "test_accuracy": 0.9286
+  },
+  "seeds": {
+    "split": 79001,
+    "train": 79001
+  },
+  "workers": {
+    "dataloader_workers": 0,
+    "threads": 4
+  }
+}

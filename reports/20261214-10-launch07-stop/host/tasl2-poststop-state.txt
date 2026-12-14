@@ -1,0 +1,32 @@
+2026年 12月 14日 星期一 22:58:32 UTC
+---gpu
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, NVIDIA GeForce RTX 4090, 394 MiB, 24564 MiB, 0 %, 580.196.11
+---apps
+---scopes
+  d3c-smoke-launch05-driver-20261214a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l05 new-session -d -s main; sleep 86400
+  d3c-smoke-launch06-driver-20261214a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l06 new-session -d -s main; sleep 86400
+  d3c-smoke-launch07-driver-20261214a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l07 new-session -d -s main; sleep 86400
+  d3c-smoke-worker-launch05-20261214a.scope loaded active running /usr/bin/sleep 86400
+  d3c-smoke-worker-launch06-20261214a.scope loaded active running /usr/bin/sleep 86400
+  d3c-smoke-worker-launch07-20261214a.scope loaded active running /usr/bin/sleep 86400
+---ps
+---tmux
+main: 1 windows (created Mon Dec 14 12:08:36 2026)
+---ulimits
+real-time non-blocking time  (microseconds, -R) unlimited
+core file size              (blocks, -c) 0
+data seg size               (kbytes, -d) unlimited
+scheduling priority                 (-e) 0
+file size                   (blocks, -f) unlimited
+pending signals                     (-i) 254738
+max locked memory           (kbytes, -l) 8192904
+max memory size             (kbytes, -m) unlimited
+open files                          (-n) 1024
+pipe size                (512 bytes, -p) 8
+POSIX message queues         (bytes, -q) 819200
+real-time priority                  (-r) 0
+stack size                  (kbytes, -s) 8192
+cpu time                   (seconds, -t) unlimited
+max user processes                  (-u) 254738
+virtual memory              (kbytes, -v) unlimited
+file locks                          (-x) unlimited

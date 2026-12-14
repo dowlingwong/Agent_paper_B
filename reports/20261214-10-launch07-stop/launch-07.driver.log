@@ -1,0 +1,54 @@
+[2026-12-14T22:22:41Z] remote-name=d3c-smoke-launch-07-20261214a task=compute/20261213-10 phase=7 host=TASL-2 attempt=launch-07
+[2026-12-14T22:22:41Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/ADDENDUM_D3C_20261214H.md
+10f635c0999afbfcf98ee7c97ec28a0429c0f9b5a7f80c9074b987f62e96297d  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/launch-07.json
+1c81e1fdeb5261e20755bf9b57959b8175c6ce847f208355507de55dd990422d  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/runtime-07.json
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper/r1/c3/d3c_runner.py", line 708, in run_campaign
+    campaign(runs_root=runs_root, record_gate=recorder.record)
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper/r1/c3/d3c_runner.py", line 855, in run
+    return self.harness.run_v2_diff_campaign(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 955, in run_v2_diff_campaign
+    outcome, result = run_with_retries(f"s{step:03d}", recount.text, entry)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 719, in run_with_retries
+    result = execute_runner(
+             ^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 665, in execute_runner
+    result = runner_factory(spec, incumbent_dir, runs, frozen_pin=frozen_pin,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper/r1/c3/d3c_smoke.py", line 1821, in run
+    _stop_or_reclassify_co_tenancy(result, monitor, outcome_mod, run_id, state, record)
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper/r1/c3/d3c_smoke.py", line 1573, in _stop_or_reclassify_co_tenancy
+    raise SmokeStop(
+SmokeStop: foreign compute process observed during co-tenancy monitoring for s012: count=1 memory_mib=890
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper/r1/c3/d3c_smoke.py", line 2040, in _run_campaigns
+    R.run_campaign(spec, arm, node, seed, target, campaign=factory(arm, node, seed),
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper/r1/c3/d3c_runner.py", line 745, in run_campaign
+    raise RunnerStop(f"{type(exc).__name__}: {exc}") from exc
+r1.c3.d3c_runner.RunnerStop: SmokeStop: foreign compute process observed during co-tenancy monitoring for s012: count=1 memory_mib=890
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper/r1/c3/d3c_smoke.py", line 2406, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper/r1/c3/d3c_smoke.py", line 2399, in main
+    summary = run_smoke(args.note, args.note_sha256, args.launch, args.runtime, args.out_root,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper/r1/c3/d3c_smoke.py", line 2259, in run_smoke
+    launch, records, admissions = _run_campaigns(
+                                  ^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-07/paper/r1/c3/d3c_smoke.py", line 2078, in _run_campaigns
+    raise SmokeStop(f"{type(exc).__name__}: {exc}") from exc
+SmokeStop: RunnerStop: SmokeStop: foreign compute process observed during co-tenancy monitoring for s012: count=1 memory_mib=890
+[2026-12-14T22:28:23Z] driver rc=1

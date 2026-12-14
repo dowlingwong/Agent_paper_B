@@ -1,0 +1,13 @@
+{
+ "admissions": [],
+ "campaigns_done": [],
+ "error": "RunnerStop: SmokeStop: foreign compute process observed during co-tenancy monitoring for s012: count=1 memory_mib=890",
+ "failed_unit": {
+  "arm": "A0",
+  "instance_seed": 79001,
+  "node": "mlgym_fmnist"
+ },
+ "launch_id": "d3c-smoke-20261213b",
+ "schema": "r1_d3c_stop/v1",
+ "stage": "d3c_smoke"
+}
