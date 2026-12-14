@@ -45,8 +45,17 @@ lease, GPU, model load, sidecar, campaign, release, protected read or attempt 6.
   `/home/dowling/r1_tracks/d3c_route1_b2_suites_20261214b`; script sha256
   `0ec132fb1a8f679fda97c52d7d24c589eab4b445168a740bd32ab30f4440fbc1`; paper base `8d7b1a3e` vs
   tip `53a37b475`, harness base `100dd560` vs tip `51c4a169`, both with the c1 remote ref present).
-  **Independent tier-E review is pending** on branch `review-20261214-b2` (reviewer in progress at
-  report time). No full-suite receipt is claimed complete here.
+  **Independent tier-E review: ACCEPTED WITH MINORS** — branch `review-20261214-b2` @
+  `7344d9de60c0ef9f99d9e2544539d7b9312d9522` (parent `53a37b475`), `REVIEW.md` sha256
+  `dcdf301a4aec772f313dc9397e3f1cd9483a70476308ce022cd3ed5e292d9164`; B-2 is closed with no
+  blocking issues. Non-blocking minors recorded in the review: the tool parses only
+  `pin_supersessions` from the addendum (the live driver revalidates the full addendum/receipt);
+  bound-harness tests gate only when `D3C_LAUNCH_HARNESS` is set; stale test-only
+  `.scratch/harness-100dd560` path probe; no automated pytest test for the tool CLI (end-to-end
+  run done); historical evidence copy
+  `docs/r1/reports/20261214-10-consolidated/evidence/d3c_sidecar_launcher.py` still contains a
+  `100dd560` constant and must not be reused unchanged as the launch-06 sidecar launcher. No
+  full-suite receipt is claimed complete here.
 
 ## Remaining literals after the sweep (coordinator B-2 item 3)
 
@@ -100,7 +109,7 @@ Grep of both repos for `100dd560`, `0af0a49c` and 40-hex commit literals in laun
 | Harness branch / tip / tree | `compute-20261214-d3c-data-link` @ `51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09` / `932aabe52a243091b8e284d0622c6fb8e632e849` |
 | B-2 diff base | `6cfa88bf8e66f50972851a72717f9cf3fb72c59f` (parent `ad40b2f54`; follow-up `53a37b475`) |
 | Tool receipt sha256 | `44d793cabe6cde4800d3adf571e5bb2e7d210197a5365bf54eadbce9755482d5` |
-| Independent review | **pending** — branch `review-20261214-b2` |
+| Independent review | `review-20261214-b2` @ `7344d9de60c0ef9f99d9e2544539d7b9312d9522`; `REVIEW.md` sha256 `dcdf301a4aec772f313dc9397e3f1cd9483a70476308ce022cd3ed5e292d9164`; **ACCEPTED WITH MINORS** (B-2 closed, no blocking issue) |
 
 ## Decided alone
 
@@ -119,10 +128,11 @@ or protected read.
   after B-1; do not duplicate; collect terminal state separately).
 - **Idle:** TASL-7 (no proposer/lease), TASL-2 GPU (no lease), Ada (no Paper B job), deepthought/ETP
   (no Paper B job; foreign job untouched).
-- **Blocked:** launch-06 waits on: B-2 independent review and tier-E acceptance; coordinator
-  harness/driver supersession PLAN rows; fresh receipts (final-fixture at final launch commit,
-  launch-fixture, focused, matched suites) and launch-06 addendum G / Gate A/B / rehearsal / fresh
-  proposer attestation. `compute/20261213-13` Ada half still waits on the unsigned declaration pins
+- **Blocked:** launch-06 waits on: coordinator tier-E acceptance of B-2 (independent review is
+  ACCEPTED WITH MINORS); coordinator harness/driver supersession PLAN rows; fresh receipts
+  (final-fixture at final launch commit, launch-fixture, focused, matched suites) and launch-06
+  addendum G / Gate A/B / rehearsal / fresh proposer attestation. `compute/20261213-13` Ada half
+  still waits on the unsigned declaration pins
   and Local's accepted runner; no pilot campaign. Stale boot items `compute/20261126-00`,
   `compute/20261126-04` (kit c1) and G.1b remain superseded.
 
@@ -132,8 +142,9 @@ or protected read.
    confirm **paper matched suite 0 new FAILED/ERROR ids** and **harness matched suite 0 new ids at
    `51c4a169`**, and focused 0 skips (use corrected `...focused-20261214c` logs for
    `final-fixture-new`/`old`; note `...20261214b` compare will show those two script-env errors).
-2. Check `origin/review-20261214-b2` for the independent verdict (`REVIEW.md`, tip, sha256); fix any
-   blocking items if not accepted, then deliver B-2 for coordinator tier-E.
+2. Check `origin/review-20261214-b2` for the independent verdict (`REVIEW.md`, tip, sha256) — the
+   reviewer reports **ACCEPTED WITH MINORS**, B-2 closed, no blocking items; verify the branch is
+   pushed (`7344d9de6`, `REVIEW.md` `dcdf301a…`), then deliver B-2 for coordinator tier-E.
 3. Collect terminal state of older `d3c-route1-suites-20261214a` (do not resubmit).
 4. Fetch `origin/coord/coordinator` for B-2 acceptance, the harness/driver supersession PLAN rows
    and launch-06 preparation card; fetch `origin/coord/compute` and `origin/coord/local` for `-13`.
