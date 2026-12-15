@@ -769,6 +769,11 @@ Science Review are standing GPT-6.3 Astra xhigh roles (tmux paperb-design / pape
 Rerouted: DACBench B and C CPU stage notes (drafts) → separate `stage` cases; D.3c production R8 → `stage` case when final; Paper C Q1 design → Design.
 Author: worktree drop 604→343→325 was the author's script cleanup; no new cleanup grant (my batch-removal request stays open, not acted on).
 
+**00:37 inspection:** science roles UP/idle. Submitted stage cases 20261216-dacbench-b-cpu-stage-v1 (digest 26776e82…) and -c- (c679efc3…) with the B/C drafts
+(0cdeba2d / f4276823), definitions v1.1, the definitions review, Local's kernel report and the authority canon. Merged Local's DACBench kernels 68942868 to main
+(code only). Compute: SGD-DL spec v1.1 delivered (9393c3c2; review ACCEPTED). Branches 20/20; worktrees 325 (frozen; author's cleanup; no new grant). Daily
+summary sent.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
