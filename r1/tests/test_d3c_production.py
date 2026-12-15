@@ -250,7 +250,7 @@ def _world(tmp_path: Path, *, attempt: str = "attempt-01"):
         "worker_cgroup_parent": "/sys/fs/cgroup/app.slice/d3c-worker.scope",
         "driver_cgroup_scope": "/sys/fs/cgroup/app.slice/d3c-driver.scope",
         "driver_interpreter": str(driver_py),
-        "driver_environment": {"python_version": "3.11.5", "lightgbm": "4.7.0", "numpy": "2.4.4"},
+        "driver_environment": {"python_version": "3.12.15", "lightgbm": "4.7.0", "numpy": "2.4.4"},
         "environments": environments, "nodes": node_configs,
         "paper_file_pins": paper_pins, "harness_file_pins": harness_pins,
         "unisolated_reason": "synthetic production desk test",
@@ -932,20 +932,26 @@ def test_production_pd10_release_guard_heartbeat_and_release_contract():
         def read(self): return json.dumps(self.payload).encode()
     def opener(request, timeout):
         body = json.loads(request.data.decode())
-        posted.append((request.full_url, request.headers.get("Authorization"), body, timeout))
+        headers = {key.lower(): value for key, value in request.headers.items()}
+        posted.append((request.full_url, headers.get("x-d3c-release-token"), body, timeout))
         if request.full_url.endswith("/heartbeat"):
-            return Reply({"armed": True, "released": False})
-        return Reply({"released": True})
+            return Reply({"status": "ok", "heartbeat": {"armed": True, "count": 1}})
+        return Reply({"status": "RELEASED", "trigger": "http_release"})
     guard = PX.ReleaseGuard("http://127.0.0.1:18090", "secret-token", opener=opener)
-    assert guard.heartbeat(100, 101)["armed"] is True
-    assert guard.release("driver exit")["released"] is True
+    assert guard.heartbeat(100, 101)["heartbeat"]["armed"] is True
+    assert guard.release("driver exit")["status"] == "RELEASED"
     assert [row[0].rsplit("/", 1)[-1] for row in posted] == ["heartbeat", "release"]
-    assert all(row[1] == "Bearer secret-token" for row in posted)
+    assert all(row[1] == "secret-token" for row in posted)
     def not_armed(request, timeout):
-        return Reply({"armed": False})
+        return Reply({"status": "ok", "heartbeat": {"armed": False, "count": 0}})
     bad = PX.ReleaseGuard("http://127.0.0.1:18090", "secret-token", opener=not_armed)
     with pytest.raises(PX.ProductionStop, match="armed=true"):
         bad.heartbeat(100, 101)
+    def failed_release(request, timeout):
+        return Reply({"status": "FAILED", "trigger": "http_release"})
+    failed = PX.ReleaseGuard("http://127.0.0.1:18090", "secret-token", opener=failed_release)
+    with pytest.raises(PX.ProductionStop, match="RELEASED"):
+        failed.release("x")
 
 
 def test_production_full_binding_validation_and_fail_closed_mutations(tmp_path):
@@ -999,6 +1005,10 @@ def test_production_pd9_runtime_binds_explicit_retry_and_recovery_policy(tmp_pat
     bad = json.loads(json.dumps(runtime))
     bad["worker_retry_policy"]["max_infra_reruns"] = 1
     with pytest.raises(PX.ProductionStop, match="max_infra_reruns=0"):
+        PX.validate_production_runtime_files(spec, bad)
+    bad = json.loads(json.dumps(runtime))
+    bad["driver_environment"]["python_version"] = "0"
+    with pytest.raises(PX.ProductionStop, match="driver venv"):
         PX.validate_production_runtime_files(spec, bad)
     bad = json.loads(json.dumps(runtime))
     bad["recovery_policy"] = {"affected_work_only": "yes", "automatic_retry": False}
@@ -1122,6 +1132,22 @@ def test_production_pd6_a5_oom_classification_is_wired_to_runner_helper(tmp_path
     assert shared_class["classification"] == "infrastructure_loss"
     assert shared.outcome.kind == "infrastructure_failure"
     assert shared_state["shared_resource_loss"] is True
+    broken_monitor = Monitor(False)
+    broken_monitor.errors = ["nvidia-smi co-tenancy sample failed: timeout"]
+    with pytest.raises(PX.ProductionStop, match="co-tenancy monitoring failed"):
+        PX.apply_production_resource_classification(
+            Result(), "A5", broken_monitor, outcome_mod,
+            {"shared_resource_loss": False, "infrastructure_failure": False}, {"run_id": "s003"})
+    normal = Result()
+    normal_dir = tmp_path / "normal-run"
+    normal_dir.mkdir()
+    (normal_dir / "run.log").write_text("val_accuracy=0.5\n", encoding="utf-8")
+    normal.run_dir = normal_dir
+    normal_state = {"shared_resource_loss": False, "infrastructure_failure": False}
+    normal_record = {"run_id": "s004"}
+    assert PX.apply_production_resource_classification(
+        normal, "A5", Monitor(False), outcome_mod, normal_state, normal_record) is None
+    assert normal.record["card_to_itself"] is True and normal_record["card_to_itself"] is True
     card = _admission_record(world["spec"], memory_free_mib=12518)
     assert PX.pre_admit_a5(world["spec"], world["runtime"], card)["verdict"] == "PASS"
     tight = _admission_record(world["spec"], memory_free_mib=12517)
@@ -1143,6 +1169,18 @@ def test_production_pd8_walk_covers_artifacts_sidecar_argv_and_import_closure(tm
         PX.validate_production_runtime_files(spec, bad)
     # all non-_path runtime paths are walked and must exist
     missing = json.loads(json.dumps(runtime))
+    missing["environments"]["torch312"]["python"] = str(tmp_path / "missing-env-python")
+    with pytest.raises(PX.ProductionStop, match="absent"):
+        PX.walk_production_paths(missing, spec=spec)
+    missing = json.loads(json.dumps(runtime))
+    missing["nodes"]["mlab_cifar10"]["interpreter"] = str(tmp_path / "missing-node-interpreter")
+    with pytest.raises(PX.ProductionStop, match="absent"):
+        PX.walk_production_paths(missing, spec=spec)
+    missing = json.loads(json.dumps(runtime))
+    missing["lease_paths"].append(str(tmp_path / "missing-lease.lock"))
+    with pytest.raises(PX.ProductionStop, match="absent"):
+        PX.walk_production_paths(missing, spec=spec)
+    missing = json.loads(json.dumps(runtime))
     missing["a5_host_config"] = str(tmp_path / "missing-host.json")
     with pytest.raises(PX.ProductionStop, match="absent"):
         PX.walk_production_paths(missing, spec=spec)
@@ -1163,6 +1201,12 @@ def test_production_pd8_walk_covers_artifacts_sidecar_argv_and_import_closure(tm
     pin_update["harness_file_pins"]["src/autoresearch/trackg/runner.py"] = _sha_file(runner_file)
     with pytest.raises(PX.ProductionStop, match="lacks imported closure files"):
         PX.validate_production_runtime_files(spec, pin_update)
+    # relative import from the same package is also included in the closure
+    runner_file.write_text("from . import extra_local\n", encoding="utf-8")
+    pin_update["harness_file_pins"]["src/autoresearch/trackg/runner.py"] = _sha_file(runner_file)
+    with pytest.raises(PX.ProductionStop, match="lacks imported closure files"):
+        PX.validate_production_runtime_files(spec, pin_update)
+    assert "src/autoresearch/trackg/extra_local.py" in PX.required_harness_pins(pin_update)
 
 
 def test_production_pd8_prior_attempts_reject_forged_empty_or_wrong_launch(tmp_path):
@@ -1201,12 +1245,16 @@ def test_production_watchdog_runtime_binding_and_guard_arming(tmp_path):
         def __exit__(self, *_args): return False
         def read(self): return json.dumps(self.payload).encode()
     def opener(request, timeout):
-        posted.append(request.full_url)
-        return Reply({"armed": True, "released": False}) if request.full_url.endswith("/heartbeat") else Reply({"released": True})
+        headers = {key.lower(): value for key, value in request.headers.items()}
+        posted.append((request.full_url, headers.get("x-d3c-release-token")))
+        if request.full_url.endswith("/heartbeat"):
+            return Reply({"status": "ok", "heartbeat": {"armed": True, "count": 1}})
+        return Reply({"status": "RELEASED"})
     guard = PX.arm_release_guard(runtime, env={"D3C_WATCHDOG_TOKEN": "tok"},
                                  wrapper_pid=100, driver_pid=101, opener=opener)
     assert guard.armed is True and guard.heartbeats == 1
-    assert guard.release("done")["released"] is True
+    assert guard.release("done")["status"] == "RELEASED"
+    assert all(headers == "tok" for _url, headers in posted)
     with pytest.raises(PX.ProductionStop, match="token environment"):
         PX.arm_release_guard(runtime, env={}, wrapper_pid=100, driver_pid=101, opener=opener)
 
@@ -1279,12 +1327,26 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
         return PX._gate_a_admission(spec_arg), {"verdict": "PASS", "arm": arm}
     def audit_runner_factory(node, target, arm, seed):
         return PX.default_gate_a_audit_runner()
+    class Reply:
+        def __init__(self, payload): self.payload = payload
+        def __enter__(self): return self
+        def __exit__(self, *_args): return False
+        def read(self): return json.dumps(self.payload).encode()
+    def proposer_opener(url, timeout):
+        if url.endswith("/health"):
+            return Reply({"status": "ok", "pid": 5678, "gpu_uuid": PROPOSER_UUID,
+                          "lease_path": "/home/dowling/r1_locks/gpu0.lock"})
+        return Reply({"data": [{"id": "gemma4_31b"}]})
     summary = PX.run_production(
         launch["note_path"], launch["note_sha256"], launch["launch_path"], launch["runtime_path"],
         out, binding_path=launch["binding_path"], binding_sha256=launch["binding_sha256"],
         campaign_factory=campaign_factory, admission_factory=admission_factory,
         audit_runner_factory=audit_runner_factory, sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep),
-        lease_factory=FakeLease, fault_exerciser=lambda dep: {"synthetic": True})
+        lease_factory=FakeLease, fault_exerciser=lambda dep: {"synthetic": True},
+        proposer_probe=proposer_opener, now=world["now"] + timedelta(hours=10))
+    assert len(summary["root_checks"]) == 36
+    assert len(summary["proposer_renewal_chain"]) == 1
+    assert (out / "proposer_renewals.jsonl").is_file()
     assert summary["verdict"] == "PASS" and len(summary["campaigns"]) == 144
     assert len(summary["audits"]) == 144 and len(summary["campaign_ids"]) == 144
     assert summary["launch"]["schema"] == R.RUN_SCHEMA and summary["launch"]["campaigns"] == summary["campaign_ids"]

@@ -73,7 +73,7 @@ PRODUCTION_FOCUSED_TESTS = {
     "gate_a": ("r1/tests/test_d3c_production.py",),
     "launch_fixture": ("r1/tests/test_d3c_production.py",),
     "audit_readiness": ("r1/tests/test_d3c_audit.py",),
-    "watchdog": ("r1/tests/test_d3c_proposer_release_watchdog.py",),
+    "watchdog": ("r1/tests/test_d3c_production.py",),
 }
 PROPOSER_ATTESTATION_MAX_AGE_S = 24 * 60 * 60
 ATTESTATION_RENEWAL_MAX_GAP_S = 12 * 60 * 60
@@ -96,7 +96,7 @@ NODE_ENVIRONMENTS = {
 CUDA_IMAGE_NODES = frozenset({"mlab_cifar10", "mlgym_fmnist"})
 BREAKOUT_NODE = "mlgym_breakout_minatar"
 DRIVER_INTERPRETER = "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3"
-EXPECTED_DRIVER_ENV = {"lightgbm": "4.7.0", "numpy": "2.4.4"}
+EXPECTED_DRIVER_ENV = {"python_version": "3.12.15", "lightgbm": "4.7.0", "numpy": "2.4.4"}
 EXPECTED_WORKER_ENV = {
     "torch312": {"python_version": "3.12.16", "numpy": "2.5.4", "torch": "2.6.0+cu124", "jax": None},
     "jax312": {"python_version": "3.12.16", "numpy": "2.5.4", "torch": None, "jax": "0.4.35"},
@@ -127,7 +127,7 @@ WATCHDOG_CONFIG_KEYS = frozenset({
 })
 PATH_FIELD_KEYS = frozenset({
     "harness_root", "a5_host_config", "a3_artifacts", "a5_artifacts", "a5_base",
-    "driver_interpreter",
+    "driver_interpreter", "python", "interpreter",
 })
 PRODUCTION_NOTE_KEYS = S.NOTE_KEYS
 PROPOSER_IDENTITY_KEYS = frozenset({
@@ -161,10 +161,9 @@ INELIGIBLE_LOSSES = frozenset({
     "scientific_failure", "invalid_proposal", "signed_stop",
 })
 PUBLIC_ERROR = S.SmokeStop
-
-
-class ProductionStop(PUBLIC_ERROR):
-    """A production STOP; preserve the scene and do not dispatch another unit."""
+# Use the same fail-closed refusal class as the reviewed helper modules so every
+# production path (including reused pin validators) raises one STOP type.
+ProductionStop = PUBLIC_ERROR
 
 
 class ProductionConfigError(ValueError):
@@ -235,10 +234,13 @@ def _resolve_relative(rel: str, level: int, module: str | None) -> str | None:
         return module
     parts = list(Path(rel).with_suffix("").parts)
     if parts and parts[-1] == "__init__":
-        parts = parts[:-1]
-    if len(parts) < level:
+        base = parts[:-1]
+    else:
+        base = parts[:-1]
+    if len(base) < level - 1:
         return None
-    prefix = ".".join(parts[:len(parts) - level + 1])
+    prefix_parts = base[:len(base) - (level - 1)] if level > 1 else base
+    prefix = ".".join(prefix_parts)
     return prefix + (("." + module) if module else "")
 
 
@@ -1009,7 +1011,9 @@ def production_root_check(runtime: Mapping[str, Any], spec: R.LaunchSpec, *, sig
             "renewal_digest": attestation_digest(added) if added is not None else None,
             "effective_observed_utc": added["observed_utc"] if added is not None else chain_state["effective_observed_utc"],
             "renewals": current, "health": live["health"], "model": live["model"],
-            "base_url": live["base_url"], "effective_attestation_digest": live["effective_attestation_digest"],
+            "base_url": live["base_url"],
+            "effective_attestation_digest": attestation_digest(added) if added is not None
+            else live["effective_attestation_digest"],
             "live_health_digest": live["live_health_digest"]}
 
 
@@ -1165,9 +1169,8 @@ def validate_production_runtime_files(spec: R.LaunchSpec, runtime: Mapping[str, 
     if not isinstance(driver_env, dict) or set(driver_env) != {"python_version", "lightgbm", "numpy"} or \
             any(not isinstance(driver_env[key], str) or not driver_env[key] for key in driver_env):
         raise ProductionStop("driver_environment must bind python_version, lightgbm and numpy")
-    if driver_env["lightgbm"] != EXPECTED_DRIVER_ENV["lightgbm"] or \
-            driver_env["numpy"] != EXPECTED_DRIVER_ENV["numpy"]:
-        raise ProductionStop("driver_environment lightgbm/numpy differs from the pinned driver venv")
+    if any(driver_env[key] != value for key, value in EXPECTED_DRIVER_ENV.items()):
+        raise ProductionStop("driver_environment python_version/lightgbm/numpy differs from the pinned driver venv")
     S._check_file_pin(runtime["arms_record_path"], spec.pins["arms_frozen_record"], "arms-frozen record")
     S._check_file_pin(runtime["constants_path"], spec.pins["a2_constants"], "A2 constants")
     S._check_file_pin(runtime["sidecar_runtime_path"], spec.pins["sidecar"], "sidecar runtime")
@@ -1390,6 +1393,10 @@ def _validate_production_matched_suite(binding: Mapping[str, str], note: Mapping
         if len(argv) != len(expected_tests) + 1 or Path(argv[0]).name not in {
                 "python", "python3", "python3.11", "python3.12", "python3.13"} or argv[1:] != expected_tests:
             raise ProductionStop(f"the production focused {key} command is not the exact required invocation")
+        repo_root = Path(__file__).resolve().parents[2]
+        for test_path in PRODUCTION_FOCUSED_TESTS[key]:
+            if not (repo_root / test_path).is_file():
+                raise ProductionStop(f"the production focused {key} expected test file is absent: {test_path}")
         outputs = evidence["outputs"]
         if key == "final_fixture":
             if outputs.get("skipped") != 0 or outputs.get("protected_partition_reads") != 0 or \
@@ -1477,8 +1484,11 @@ def _validate_production_launch_fixtures(binding: Mapping[str, str], runtime: Ma
 def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec,
                                         out_root: Path) -> dict[str, Any]:
     receipt = _json(binding["prior_attempts_path"], binding["prior_attempts_sha256"], "prior attempts receipt")
-    supersessions = S._pin_supersessions(binding.get("pin_supersessions", {}))
-    S._check_pin_supersessions(supersessions, spec)
+    try:
+        supersessions = S._pin_supersessions(binding.get("pin_supersessions", {}))
+        S._check_pin_supersessions(supersessions, spec)
+    except PUBLIC_ERROR as exc:
+        raise ProductionStop(str(exc)) from exc
     if receipt.get("schema") != PRIOR_ATTEMPTS_SCHEMA or receipt.get("current_attempt") != spec.attempt or \
             not isinstance(receipt.get("attempts"), list):
         raise ProductionStop("the production prior-attempts receipt has the wrong schema or current attempt")
@@ -1548,7 +1558,10 @@ def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.Laun
                     terminal_payload.get("harness_commit") != spec.harness_commit or \
                     not terminal_payload.get("error"):
                 raise ProductionStop("a production prior STOP record has the wrong identity, schema or pins")
-            S._require_prior_pins(terminal_payload.get("pins"), spec.pins, supersessions)
+            try:
+                S._require_prior_pins(terminal_payload.get("pins"), spec.pins, supersessions)
+            except PUBLIC_ERROR as exc:
+                raise ProductionStop(str(exc)) from exc
             campaigns_done = terminal_payload.get("campaigns_done")
             admissions = terminal_payload.get("admissions")
         else:
@@ -1561,7 +1574,10 @@ def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.Laun
                     launch.get("attempt") != row["attempt"] or launch.get("paper_commit") != row["paper_commit"] or \
                     launch.get("harness_commit") != spec.harness_commit:
                 raise ProductionStop("a production prior summary launch record has the wrong identity or schema")
-            S._require_prior_pins(launch.get("pins"), spec.pins, supersessions)
+            try:
+                S._require_prior_pins(launch.get("pins"), spec.pins, supersessions)
+            except PUBLIC_ERROR as exc:
+                raise ProductionStop(str(exc)) from exc
             campaigns_done = launch.get("campaigns")
             admissions = terminal_payload.get("admissions")
         if not isinstance(campaigns_done, list) or any(not isinstance(cid, str) for cid in campaigns_done):
@@ -1602,7 +1618,10 @@ def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.Laun
                     run.get("paper_commit") != row["paper_commit"] or \
                     run.get("harness_commit") != spec.harness_commit or run.get("campaign") != cid:
                 raise ProductionStop("a production prior campaign run record has the wrong identity or pins")
-            S._require_prior_pins(run.get("pins"), spec.pins, supersessions)
+            try:
+                S._require_prior_pins(run.get("pins"), spec.pins, supersessions)
+            except PUBLIC_ERROR as exc:
+                raise ProductionStop(str(exc)) from exc
             worker = R.require_worker_admitted(run.get("worker_admission"))
             if worker.get("host") != row["worker_host"] or worker.get("gpu_uuid") != row["worker_gpu_uuid"]:
                 raise ProductionStop("a production prior completed campaign ran on different worker hardware")
@@ -1671,6 +1690,9 @@ def _walk_path_fields(value: Any, trail: str = "") -> list[tuple[str, Mapping[st
         for index, item in enumerate(value):
             if isinstance(item, (Mapping, list)):
                 found.extend(_walk_path_fields(item, f"{trail}[{index}]"))
+            elif isinstance(item, str) and (trail.endswith("lease_paths") or trail.endswith("_paths")) \
+                    and "/" in item:
+                found.append((f"{trail}[{index}]", {}, "path", item))
     return found
 
 
@@ -1779,11 +1801,13 @@ class ReleaseGuard:
         self.heartbeats = 0
         self.released = False
 
+    TOKEN_HEADER = "X-D3C-Release-Token"
+
     def _post(self, path: str, payload: Mapping[str, Any]) -> dict[str, Any]:
         import urllib.request
         request = urllib.request.Request(
             self.base_url + path, data=json.dumps(dict(payload)).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.token}"})
+            headers={"Content-Type": "application/json", self.TOKEN_HEADER: self.token})
         with self.opener(request, timeout=self.timeout) as response:
             return json.loads(response.read().decode("utf-8"))
 
@@ -1792,7 +1816,9 @@ class ReleaseGuard:
             raise ProductionStop("the release guard is already released")
         record = self._post("/heartbeat", {"wrapper_pid": wrapper_pid, "driver_pid": driver_pid,
                                            "observed_utc": _utc_now(now).strftime("%Y-%m-%dT%H:%M:%SZ")})
-        if record.get("armed") is not True:
+        heartbeat = record.get("heartbeat") if isinstance(record, dict) else None
+        if record.get("status") != "ok" or not isinstance(heartbeat, dict) or \
+                heartbeat.get("armed") is not True:
             raise ProductionStop("the release watchdog did not report armed=true")
         self.armed = True
         self.heartbeats += 1
@@ -1802,8 +1828,8 @@ class ReleaseGuard:
         if self.released:
             return {"released": True, "duplicate": True}
         record = self._post("/release", {"reason": reason})
-        if record.get("released") is not True:
-            raise ProductionStop("the release watchdog did not confirm release")
+        if not isinstance(record, dict) or record.get("status") != "RELEASED":
+            raise ProductionStop("the release watchdog did not confirm RELEASED")
         self.released = True
         return record
 
@@ -2004,11 +2030,16 @@ def exercise_production_real_fixture(spec: R.LaunchSpec, runtime: Mapping[str, A
 def apply_production_resource_classification(result: Any, arm: str, monitor: Any, outcome_mod: Any,
                                               state: dict[str, Any], record: dict[str, Any]):
     """Apply the PD-6 shared-card and A5-OOM rules to one production run."""
+    if getattr(monitor, "errors", None):
+        raise ProductionStop(f"co-tenancy monitoring failed: {list(monitor.errors)[:3]}")
     run_dir = getattr(result, "run_dir", None)
     oom = S._run_log_oom(run_dir) if run_dir is not None else False
     timed_out = bool((getattr(result, "record", {}) or {}).get("process", {}).get("timed_out"))
     foreign = bool(getattr(monitor, "foreign_seen", False))
     card_to_itself = not foreign
+    if isinstance(getattr(result, "record", None), dict):
+        result.record["card_to_itself"] = card_to_itself
+    record["card_to_itself"] = card_to_itself
     classification = classify_resource_loss(arm, oom=oom, timed_out=timed_out,
                                             foreign_present=foreign, card_to_itself=card_to_itself)
     if classification is None:
@@ -2157,6 +2188,8 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
         peak = [0]
         errors: list[str] = []
         state["forecast_active"] = True
+        if isinstance(sidecar_state, dict):
+            sidecar_state["forecast_active"] = True
         def sample_memory():
             while not stop.is_set():
                 try:
@@ -2173,6 +2206,8 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
                                          forecast_intervals, t0)
         finally:
             state["forecast_active"] = False
+            if isinstance(sidecar_state, dict):
+                sidecar_state["forecast_active"] = False
             stop.set()
             sampler.join()
         if errors:
@@ -2676,7 +2711,8 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         default_audit_root = out / "audits"
         for node in spec.nodes:
             for seed in spec.instance_seeds[node]:
-                if admission_factory is None and isinstance(host_probe, _ProductionHostProbe):
+                if (admission_factory is None or proposer_probe is not None) and \
+                        isinstance(host_probe, _ProductionHostProbe):
                     root_check = production_root_check(
                         runtime, spec, signed_utc=note["signed_utc"], now=now, opener=proposer_probe,
                         renewals=renewals, renewal_writer=lambda rec: _append_renewal_line(out, rec))
@@ -2819,7 +2855,9 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
             stop_reasons.append("a5_fallbacks_above_one_percent")
         if live and overlap:
             stop_reasons.append("a5_forecast_overlapped_worker_run")
-        if sidecar_peak > float(runtime["sidecar_reserve_mib"]):
+        try:
+            enforce_sidecar_peak(sidecar_peak, runtime)
+        except ProductionStop:
             stop_reasons.append("sidecar_peak_above_reserve")
         if state.get("shared_resource_loss"):
             stop_reasons.append("shared_card_resource_loss")
