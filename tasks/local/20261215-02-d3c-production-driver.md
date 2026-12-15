@@ -16,3 +16,11 @@ must carry card_to_itself per campaign so the excluding sensitivity analysis is 
 completed work. Per R1-D3C-PRODUCTION-AUTHOR-RULINGS: remove `recovery_policy` options — recovery reruns ONLY the affected (lost) unit in a fresh attempt
 path; completed campaigns are immutable inputs (test: a recovery plan that touches a completed campaign STOPs). Carry card_to_itself per campaign into the
 analysis inputs (test). Same focused/matched/review routine; then R5 + driver go to Tier-E together.
+
+## 15 Dec ~12:10 — Writer's checks at 512a10b7 (origin/coord/writer 1a958f13) found two fail-open edges; fix before Tier-E
+1. **Campaign-ID canonicalisation:** a completed campaign was refused under its stored ID but accepted for manual recovery under the exception handler's
+   spelling. Use ONE canonical campaign key everywhere (planner, handler, ledger); refuse any recovery that names a completed campaign under any spelling.
+   Test both spellings.
+2. **Sharing flag must fail closed:** missing, conflicting or malformed card_to_itself / sharing inputs currently produce an "exclusive" row. Make them a
+   STOP (or, if a campaign's record is genuinely incomplete, mark it card_to_itself=false with a reason) — never silently exclusive. Tests for each.
+Re-run focused + matched; review; report the final tip. Then R5 + driver → Tier-E.

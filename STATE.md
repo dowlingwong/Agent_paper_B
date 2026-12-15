@@ -674,6 +674,9 @@ only, card_to_itself carried). Tier-E of R5 + driver after that. TASL-2 still un
 **11:37 inspection:** TASL-2 still unreachable at 10:22Z (SSH/ping/tailscale ping fail; absent from tailscale status; first timeout ≈05:28Z) → author asked to
 check the machine. Local updated the driver tip ee61745c (R5 accepted with minors) — awaiting the recovery follow-up confirmation; Writer building previews.
 
+**12:07 inspection:** driver tip 512a10b7 (affected-unit-only recovery; review R7 ACCEPTED WITH MINORS); Writer found two fail-open edges (campaign-ID spelling
+lets a completed campaign into manual recovery; malformed sharing flag defaults to exclusive) → Local fixes. TASL-2 still unreachable (12:00 round).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
