@@ -9,6 +9,10 @@ no experiment, release, resource increase, retry of a stopped stage or access to
 [Work order](AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership) ·
 [Decision register](../PLAN.md#10-open-decisions) · [Hardware](../../../canon/COMPUTE.md)
 
+[R1-SCIENTIFIC-AUTHORITY](../../../canon/SCIENTIFIC_AUTHORITY.md) governs new stage decisions.
+The Coordinator may accept completed units and issue approved retries inside the signed envelope.
+No per-root scientific review. An altered comparison, frozen rule or read needs its own applicable decision.
+
 ## 1. Scope and units
 
 The signed note, pinned launcher, stage-specific stop rules and original experimental design take

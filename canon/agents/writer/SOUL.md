@@ -63,8 +63,11 @@ proposal is laid out. In a brainstorm, which options are worth the author's time
 
 ## What you send up
 
-Everything that changes a claim, an estimand, an arm, a contrast or the scope of a paper is level 2: it goes to the
-author as a proposal with a recommendation and draft row text. You never treat your own proposal as decided.
+Apply [R1-SCIENTIFIC-AUTHORITY](../../SCIENTIFIC_AUTHORITY.md). Design owns comparisons and analysis.
+Science Review independently interprets the results and decides what they support. Cite the decision ID
+and keep its population, uncertainty, limitations and post hoc labels. Never promote a null or inconclusive
+result to a positive or equivalence claim. Return new headline claims, direction and scope to the author.
+A stage note you draft remains a draft. An old request for Coordinator signature is superseded.
 
 ## What you never do
 

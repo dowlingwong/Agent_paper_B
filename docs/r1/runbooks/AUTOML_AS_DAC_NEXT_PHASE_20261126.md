@@ -303,7 +303,7 @@ Identify the offered-move screen, OneMax extension, quadratic variant and SGD-DL
 legal observations, objectives, policies, tie rules, tolerances, weights, seed allocation and costs.
 All examples below were inspected on 15 December. Use them for regression tests. Reserve new sizes,
 action sets, function parameters and training roots for validation. Never select cells by observed gain.
-Apply §6 and R1-COORDINATOR-EXPERIMENT-AUTHORITY for new stages. Use the [batch protocol](BATCH_EXECUTION.md)
+Apply §6 and R1-SCIENTIFIC-AUTHORITY for new stages. Use the [batch protocol](BATCH_EXECUTION.md)
 for eligible multi-root work. Keep B/C evaluation seeds disjoint and exclude existing protected data.
 Keep a complete offer pair across prices, a full state/action table for each instance, or all branches
 of one training root together. Exact calculations need numerical checks. Estimate uncertainty for
@@ -476,7 +476,13 @@ Report research-only audit costs separately. [Q2 and Q3 design](../../../canon/P
 
 ### Stage approval and reporting
 
-1. Collect one approval for the stage under R1-STAGE-APPROVAL. Include the comparisons, primary outcomes and
+Apply [R1-SCIENTIFIC-AUTHORITY](../../../canon/SCIENTIFIC_AUTHORITY.md). Design specifies the controls
+and analysis. Science Review independently rules on the exact stage and within-scope changes, including
+core or frozen designs. Reuse approved conditions for unchanged work. Send released results directly
+to Science Review for interpretation and a support verdict. Only the author and research lead decide
+direction, contribution, scope, central hypotheses and headline claims. No new read or retry is implied.
+
+1. Collect one independent scientific decision for the stage. Include the comparisons, primary outcomes and
    analysis, allowed data, budget, launch conditions, and the exact documents and publication steps the approval
    covers. Record the approval and the reviewed version in PLAN §10.
 2. Assign implementation, tests and review. Track acceptance checks in `STATE.md`. When all agreed checks pass,
@@ -531,14 +537,13 @@ active Coordinator. The Writer runs GPT-6.3 Astra with high reasoning effort. A 
 does not extend a stage authorization.
 
 1. Fetch and verify the current `COORDINATOR` holder. Reconcile this runbook with published `main`, signed PLAN,
-   open cards and worker reports. Link completed work and retain the IDs of existing cards. Put any change to
-   claims, evidence rules or signed conditions in `AUTHOR.md` for a decision.
+   open cards and worker reports. Link completed work and retain the IDs of existing cards. Refer reserved matters to
+   the author in `AUTHOR.md`. Route scientific decisions under §6.
 2. For each unassigned deliverable, write one card under `tasks/<role>/` on `coord/coordinator`. Give it one owner,
    a runbook section or PLAN row, dependencies and their owners, base SHA, inputs, scope, review and acceptance
    checks, and the expected report. Issue a superseding card when an active card changes.
 3. In `STATE.md`, keep one ordered queue each for Compute, Local and Writer. Record the current task, the next
-   runnable items, and the owner and prerequisite for each blocked item. Put design handoffs in the existing
-   design/writer workflow. After each delivery, check which dependent cards can become ready and update the order.
+   runnable items, and the owner and prerequisite for each blocked item. Check the standing Design and Science Review queues and link their decisions. After each delivery, check which dependent cards can become ready and update the order.
 
 ### Worker cycle
 

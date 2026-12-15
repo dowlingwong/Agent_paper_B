@@ -24,14 +24,16 @@ on `coord/writer` name the manuscript repository, branch and commit.
 
 ## Who decides what
 
-The author approves each research stage in one decision. Agents handle engineering and execution under
-R1-AUTONOMY and R1-STAGE-APPROVAL.
+[R1-SCIENTIFIC-AUTHORITY](SCIENTIFIC_AUTHORITY.md) governs both papers, including open cards.
+Design proposes. Independent Science Review evaluates the design and evidence within the approved scope.
+The Coordinator executes approved work. A result verdict and the choice of a paper's headline claims are distinct.
 
 | Level | Who | What | Where it is recorded |
 |---|---|---|---|
 | 0 | the agent doing the work | Everything inside its task that changes none of: which evidence is collected or how it is read; a cap or budget; a signed file; another agent's work; anything that cannot be undone. Examples: how the code is written, test design, review rounds until accepted, a retry after an infrastructure failure in a new attempt directory, waiting for a slot or a lease, CPU sets within the rows, read-only diagnostics, merging `main` into its branch | one line in its report ("decided alone: …") |
-| 1 | the coordinator | Stage approval, pre-declaration and launch-note signatures of new experiments; reads and releases of test, evaluation or sealed partitions; superseding versions of signed files, preregistrations or frozen analyses — each after independent review (R1-COORDINATOR-EXPERIMENT-AUTHORITY, R1-COORDINATOR-PROTECTED-AUTHORITY, 13 Dec 2026); routing and priorities; splitting and ordering units; publishing a note that a row pre-authorises once its checks pass; merging reviewed units to `main` under R1-AUTONOMY (3); adopting a reviewed recommendation that is not level 2, as a row marked "(coordinating chat, under R1-AUTONOMY)"; settling an engineering disagreement between agents | the task file, the merge commit, or the coordinator row |
-| 2 | the author | Claims and scope; a cap raised or a change to what R1-HOST-FREE keeps bound; a blocked step that requires an author decision; a STOP that concerns the validity of evidence; deletion; credentials; anything PLAN does not cover | a PLAN §10 row |
+| 1 | Coordinator | Task order, resources, operational acceptance, authorized starts and retries, publication under existing checks | Queue and execution record |
+| 1 | Design then independent Science Review | Designs, contrasts, stage decisions and within-scope changes to core or frozen experiments. Science Review directly assesses released results, support for conclusions and protected-operation requests | Existing task and review record, consequential decisions in PLAN §10 |
+| 2 | Author | Direction, contribution, central hypotheses, headline claims, scope, cap increases, evidence-validity STOPs, credentials and deletion outside explicit grants | PLAN §10 |
 
 When unsure of the level, take the higher one. Group related Level 2 choices in the stage decision, then bring
 ready decisions together in the daily digest. Give the options, the recommendation and reason, the cost,
@@ -77,6 +79,7 @@ The repository carries the messages (R1-AUTONOMY):
   under `tasks/<role>/<YYYYMMDD>-<nn>-<slug>.md`. Each card gives its source, inputs, dependencies, acceptance checks
   and report. `STATE.md` orders the queue for each role and records current work and blockers. `AUTHOR.md` records
   decisions that wait on the author. Follow the [dispatch procedure](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#7-dispatch-and-run-the-queues).
+- **Science requests.** Use the [standing roles](SCIENTIFIC_AUTHORITY.md) for material decisions. Keep existing engineering review and execution routes.
 - **Reports.** Each agent writes one file per finished task or STOP to its own branch (`coord/local`,
   `coord/compute`, `coord/writer`): `reports/<YYYYMMDD>-<nn>-<slug>.md` with the task id, the result in five
   lines, each branch and tip, each sha256 that matters, what it decided alone, and what it needs. A report may carry
@@ -98,7 +101,8 @@ The repository carries the messages (R1-AUTONOMY):
 |---|---|---|
 | coordinator | Claude Opus 5.5, soft limit only | a tmux session that stays up |
 | writing and brainstorming | Codex GPT-6.3 Astra, high reasoning effort | `paperb-writer` in Codex CLI signed in with ChatGPT, working in a [paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript) checkout |
-| design | session assigned by the coordinator or author | design handoff in the existing writer workflow until a dedicated channel is set |
+| [Design](agents/design/SOUL.md) | GPT-6.3 Astra, extra high | `paperb-design` on the Mac |
+| [Science Review](agents/science_review/SOUL.md) | GPT-6.3 Astra, extra high, independent context | `paperb-science-review` on the Mac |
 | local worker | Codex GPT-6.3 Astra, medium reasoning effort (R1-LOCAL-RUNTIME-ASTRA; Step-5 before 13 Dec) | `paperb-local` in Codex CLI signed in with ChatGPT |
 | compute agent | DeepSeek Flash through DeepSeek Harness (`dsh` headless), R1-COMPUTE-DSH | `paperb-compute`, with SSH to the hosts in R1-AGENT-COMPUTE |
 

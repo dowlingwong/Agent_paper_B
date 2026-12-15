@@ -2327,6 +2327,12 @@ Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `rev
 |---|---|
 | R1-WORKTREE-LIMIT | **Author requests a measured limit, 15 Dec 2026.** Apply [the worktree policy](../../canon/WORKTREES.md) alongside R1-LOCAL-BRANCH-LIMIT. Count all registered research worktrees, including the primary checkout. Reserve the last eight at 24 and stop new allocations at 32. The inherited excess counts in full. Use released slots after verified acceptance and inspect every 30 minutes. Preserve evidence isolation, active work and existing authority for file and worktree removal. |
 
+### 16 December 2026 — scientific decisions and operational authority (author)
+
+| ID | Decision |
+|---|---|
+| R1-SCIENTIFIC-AUTHORITY | **Author, 16 Dec 2026.** For Papers B and C the author and research lead retain direction, contribution, scope, central hypotheses and headline claims. Design (GPT-6.3 Astra, extra high) proposes experiments, controls and statistics. A separate standing Science Review (GPT-6.3 Astra, extra high) independently reviews designs and results, interprets evidence, decides whether it supports a claim and rules on within-scope core experiments and superseding frozen plans. It holds scientific approval for new stages and protected operations under the [decision procedure](../../canon/SCIENTIFIC_AUTHORITY.md). The Coordinator schedules, assigns, verifies and publishes, and dispatches starts and retries already authorized. No scientific self-approval. Supersedes conflicting authority in R1-AUTONOMY, R1-STAGE-APPROVAL, R1-COORDINATOR-EXPERIMENT-AUTHORITY and R1-COORDINATOR-PROTECTED-AUTHORITY, including pending cards. Existing approvals keep their exact bounds. All independent checks, sealed-read and single-use rules, post hoc disclosure, STOPs, budget limits and other reserved author powers remain. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
