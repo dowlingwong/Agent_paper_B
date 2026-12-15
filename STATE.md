@@ -742,6 +742,11 @@ reclassification; symlinked freeze marker → STOP; Linux matched suite at final
 delivered R8 (fe7d23db); Compute launched the Linux launch-interpreter matched suite on TASL-7 (job d3c-prod-r18-linux-receipts-20261215a; engineering, no
 lease). Joint Tier-E after the Linux result. TASL-2 still down.
 
+**23:07 inspection:** author pushed to main (c3d3ffe8 R1-BC-DACBENCH: LeadingOnes/OneMax/ToySGD/SGD-DL programme; 2184bb16 R1-LOCAL-BRANCH-LIMIT: ≤20 local
+branches, detached work, coordinator archives accepted names each round). Branch count 21 > 20 → accepted compute-report-20261215-10-linux-receipts-b
+(2884d812, durable on coord/compute, not checked out) → collector run. Linux receipts attempt a failed at roster probe (preserved), attempt b running.
+Writer reconciled R8 pins. DACBench cards to follow.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
