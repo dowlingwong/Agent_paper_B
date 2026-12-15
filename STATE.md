@@ -750,6 +750,10 @@ Writer reconciled R8 pins. DACBench cards to follow.
 **~23:15:** collector archived compute-report-20261215-10-linux-receipts-b → 20 local branches (limit OK). DACBench (R1-BC-DACBENCH) dispatched: writer/20261215-02
 definitions; local/20261215-03 LeadingOnes/OneMax kernels + ToySGD enumeration; compute/20261215-11 SGD-DL costing + checkpoint restoration (desk).
 
+**23:37 inspection:** author pushed R1-WORKTREE-LIMIT (main 0a295f7b). worktree_budget: 604 registered (590 detached) vs 32 → FULL; freeze cards to all roles
+(reuse one slot; report candidates); author asked for a batch removal rule. Branch collector: 20/20, nothing archived. Linux receipts attempt b STOP: one new id
+test_t1_g5_job::test_job_stops_and_refusals (substring/timestamp flake) → local/20261215-04 test-only fix → merge → rerun. Writer DACBench definitions → review.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`

@@ -522,3 +522,12 @@ know of maintenance or can check it, please do; Compute keeps polling each round
 Re-check 10:22Z: TASL-2 (100.120.160.70) does not answer SSH, ping or `tailscale ping`, and is missing from `tailscale status` (first timeout ≈05:28Z).
 TASL-7 is fine (reachable; another user's 6 GiB process on its GPU). D.3c production cannot start without TASL-2 (review + signing can proceed meanwhile).
 Proposed reply (NOT yet given by the author): "TASL-2 我去看一下/重启，好了告诉你。" — or, if it stays down: "D.3c 正式实验 worker 改用 <host>。"
+
+## Worktree cleanup — batch removal decision needed (15 Dec 23:45)
+R1-WORKTREE-LIMIT check: **604 registered worktrees** (590 detached) vs the cap of 32: ~386 from Compute (workers/compute + .compute-supervisor), 86 under
+/private/tmp, 64 Local, ~30 coordinator review/merge trees. I froze all new worktrees and told every role to reuse one released slot. Getting under 32 needs removals,
+which stay your call. Proposed batch rule: remove (`git worktree remove`, never --force) only worktrees that are clean (incl. untracked), detached, have no
+process using them, whose HEAD is reachable from a remote ref, untouched > 24 h, and not on the protected list (live jobs, evidence, recovery, the author's
+checkout, the coordinator's coord13/pub13/ms13); everything uncertain stays; every removal logged (path, SHA, remote ref) on coord/coordinator. Files are
+not otherwise deleted.
+Proposed reply (NOT yet given by the author): "同意按这个规则分批清理 worktree，日志记在 coord/coordinator。"
