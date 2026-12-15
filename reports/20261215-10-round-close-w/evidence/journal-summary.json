@@ -1,0 +1,80 @@
+{
+  "active_own_jobs": [],
+  "capture_utc": "2026-12-15T19:05:30Z",
+  "dec15_without_terminal_field": [
+    {
+      "host": "TASL-2",
+      "key": "d3c-fs1-rerun-20261215a",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "time": "2026-12-15T00:37:58+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch08-prep-20261215a",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "time": "2026-12-15T00:41:06+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch08-prep-20261215c",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "time": "2026-12-15T01:21:48+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch08-prep-20261215b",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "time": "2026-12-15T01:22:57+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch08-gate-a-g81-20261215a",
+      "status": "submitted",
+      "task": "compute/20261213-10 G8-1 final Gate A on rebound launch-08 bytes",
+      "time": "2026-12-15T02:02:38+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch08-gate-a-go-20261215a",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "time": "2026-12-15T02:40:38+00:00"
+    }
+  ],
+  "intent_count": 480,
+  "intents_20261215": 13,
+  "intents_by_date": {
+    "2026-11-28": 5,
+    "2026-11-29": 47,
+    "2026-11-30": 36,
+    "2026-12-01": 23,
+    "2026-12-02": 39,
+    "2026-12-03": 13,
+    "2026-12-04": 3,
+    "2026-12-05": 5,
+    "2026-12-06": 47,
+    "2026-12-07": 31,
+    "2026-12-08": 44,
+    "2026-12-09": 33,
+    "2026-12-10": 22,
+    "2026-12-11": 23,
+    "2026-12-12": 7,
+    "2026-12-13": 47,
+    "2026-12-14": 42,
+    "2026-12-15": 13
+  },
+  "journal_phase": "work",
+  "journal_round": "a462b01bfce745a498a3f683e142c59f",
+  "journal_time": "2026-12-15T19:03:10+00:00",
+  "last_intent_time": "2026-12-15T07:05:12+00:00",
+  "reconciliation_note": "No own active remote job: newer rounds verify HTCondor 0 own jobs, TASL-7 0 own processes/scopes/tmux and TASL-2 unreachable. All 2026-12-15 intents are terminal via terminal fields or the named Compute reports closing launch-08/prep/FS-1/gate keys; no new intent or job ID this round.",
+  "status_counts": {
+    "absent": 6,
+    "present": 11,
+    "submitted": 463
+  }
+}
