@@ -29,6 +29,7 @@
       "conservative_wall_h_3_parallel_devices_4090_or_ada": 1.1111111111111112,
       "conservative_wall_h_serial_4090_or_ada": 2.2222222222222223,
       "epoch_units": 2000,
+      "equal_prefix_split_feasible": true,
       "hosts_central_h": {
         "ada_gpu": 0.8333333333333334,
         "dt2_cpu": 5.555555555555555,
@@ -51,8 +52,10 @@
         "tasl7_cpu": 25.0,
         "tasl7_gpu": 2.2222222222222223
       },
+      "planned_roots_per_prefix_meets_18_floor": true,
       "raw_train_read_gb": 276.48,
       "roots": 100,
+      "roots_per_prefix": 50,
       "total_flops_tflops": 3160.80128,
       "train_flops_tflops": 3047.91552,
       "val_flops_tflops": 112.88576
@@ -64,6 +67,7 @@
       "conservative_wall_h_3_parallel_devices_4090_or_ada": 0.17777777777777778,
       "conservative_wall_h_serial_4090_or_ada": 0.35555555555555557,
       "epoch_units": 320,
+      "equal_prefix_split_feasible": true,
       "hosts_central_h": {
         "ada_gpu": 0.13333333333333333,
         "dt2_cpu": 0.8888888888888888,
@@ -86,8 +90,10 @@
         "tasl7_cpu": 4.0,
         "tasl7_gpu": 0.35555555555555557
       },
+      "planned_roots_per_prefix_meets_18_floor": false,
       "raw_train_read_gb": 44.2368,
       "roots": 16,
+      "roots_per_prefix": 8,
       "total_flops_tflops": 505.7282048,
       "train_flops_tflops": 487.6664832,
       "val_flops_tflops": 18.0617216
@@ -99,6 +105,7 @@
       "conservative_wall_h_3_parallel_devices_4090_or_ada": 2.1333333333333333,
       "conservative_wall_h_serial_4090_or_ada": 4.266666666666667,
       "epoch_units": 3840,
+      "equal_prefix_split_feasible": true,
       "hosts_central_h": {
         "ada_gpu": 1.6,
         "dt2_cpu": 10.666666666666666,
@@ -121,8 +128,10 @@
         "tasl7_cpu": 48.0,
         "tasl7_gpu": 4.266666666666667
       },
+      "planned_roots_per_prefix_meets_18_floor": true,
       "raw_train_read_gb": 530.8416,
       "roots": 192,
+      "roots_per_prefix": 96,
       "total_flops_tflops": 6068.7384576,
       "train_flops_tflops": 5851.9977984,
       "val_flops_tflops": 216.7406592
@@ -134,6 +143,7 @@
       "conservative_wall_h_3_parallel_devices_4090_or_ada": 0.35555555555555557,
       "conservative_wall_h_serial_4090_or_ada": 0.7111111111111111,
       "epoch_units": 640,
+      "equal_prefix_split_feasible": true,
       "hosts_central_h": {
         "ada_gpu": 0.26666666666666666,
         "dt2_cpu": 1.7777777777777777,
@@ -156,8 +166,10 @@
         "tasl7_cpu": 8.0,
         "tasl7_gpu": 0.7111111111111111
       },
+      "planned_roots_per_prefix_meets_18_floor": false,
       "raw_train_read_gb": 88.4736,
       "roots": 32,
+      "roots_per_prefix": 16,
       "total_flops_tflops": 1011.4564096,
       "train_flops_tflops": 975.3329664,
       "val_flops_tflops": 36.1234432
@@ -169,6 +181,7 @@
       "conservative_wall_h_3_parallel_devices_4090_or_ada": 4.266666666666667,
       "conservative_wall_h_serial_4090_or_ada": 8.533333333333333,
       "epoch_units": 7680,
+      "equal_prefix_split_feasible": true,
       "hosts_central_h": {
         "ada_gpu": 3.2,
         "dt2_cpu": 21.333333333333332,
@@ -191,8 +204,10 @@
         "tasl7_cpu": 96.0,
         "tasl7_gpu": 8.533333333333333
       },
+      "planned_roots_per_prefix_meets_18_floor": true,
       "raw_train_read_gb": 1061.6832,
       "roots": 384,
+      "roots_per_prefix": 192,
       "total_flops_tflops": 12137.4769152,
       "train_flops_tflops": 11703.9955968,
       "val_flops_tflops": 433.4813184
@@ -204,6 +219,7 @@
       "conservative_wall_h_3_parallel_devices_4090_or_ada": 0.7111111111111111,
       "conservative_wall_h_serial_4090_or_ada": 1.4222222222222223,
       "epoch_units": 1280,
+      "equal_prefix_split_feasible": true,
       "hosts_central_h": {
         "ada_gpu": 0.5333333333333333,
         "dt2_cpu": 3.5555555555555554,
@@ -226,8 +242,10 @@
         "tasl7_cpu": 16.0,
         "tasl7_gpu": 1.4222222222222223
       },
+      "planned_roots_per_prefix_meets_18_floor": true,
       "raw_train_read_gb": 176.9472,
       "roots": 64,
+      "roots_per_prefix": 32,
       "total_flops_tflops": 2022.9128192,
       "train_flops_tflops": 1950.6659328,
       "val_flops_tflops": 72.2468864
@@ -254,7 +272,8 @@
     "gradient_bytes_if_materialized": 241448,
     "minimal_checkpoint_bytes_est": 486992,
     "minimal_checkpoint_mib": 0.4644317626953125,
-    "note": "Per-root pre-fork checkpoint after epoch 5: FP32 model weights/biases, momentum buffer, optimizer/epoch counters, modes, RNG states, explicit remaining epoch batch-order arrays, and metadata. Stored once per root; branches load read-only copies. Optional per-epoch engineering replay copies are kept under separate paths and are not needed for production evidence.",
+    "must_save_prefix_state": "root ID parity, saved prefix rate (0.001 even / 0.01 odd), prefix indicator p and epochs 1-5 schedule; restore must not assume 0.01",
+    "note": "Per-root pre-fork checkpoint after epoch 5: FP32 model weights/biases, momentum buffer, optimizer/epoch counters including saved prefix rate and schedule, modes, RNG states, explicit remaining epoch batch-order arrays, and metadata. Stored once per root; branches load read-only copies. Optional per-epoch engineering replay copies are kept under separate paths and are not needed for production evidence.",
     "prefork_bundle_bytes_est_with_remaining_orders": 1448432,
     "prefork_bundle_mib": 1.3813323974609375,
     "state_tensor_bytes_model": 241448,
@@ -280,12 +299,218 @@
     "val_batches": 40,
     "val_records": 5000
   },
-  "design_reference": "docs/r1/proposals/DACBENCH_DEFINITIONS_20261215.md sha256 63eaf01f33c75cc4983bed77438e3fe278a0bb870103318cfd4e668e5261586e (writer-20261215-02-dacbench-definitions 402230fe)",
+  "design_reference": "docs/r1/proposals/DACBENCH_DEFINITIONS_20261215.md sha256 312625b3559fb3f7925817a26437ef09195f2a57b25c0225a597b2da4406d234 (design v1.1 on origin/main 11c9cdf35)",
+  "design_version": "v1.1",
+  "divergence": {
+    "common_prefix_failure": "no eligible checkpoint; record an empty root with zero forks, count it against coverage and keep it outside the conditional fork estimand; never replace it",
+    "failure_triggers": [
+      "first nonfinite batch loss or per-example loss",
+      "first nonfinite gradient",
+      "first nonfinite weight",
+      "first nonfinite optimizer buffer",
+      "epoch mean training loss at least 20",
+      "epoch mean validation loss at least 20"
+    ],
+    "infrastructure_or_restoration_mismatch": "no loss assignment; preserve under the stage STOP rules",
+    "loss_ceiling_nats_per_example": 20.0,
+    "prediction": "Z = L(a_immediate, pi) - L(a_lookahead, pi), positive savings; agreements contribute zero including two choices of the same failed branch; failed lookahead against successful immediate contributes L(a_immediate) - 20; retain both-failed pairs and all adverse switches; report each prefix mean and their equally weighted mean; resample whole eligible roots within prefix at observed counts and recompute the equal-prefix mean in each of 10,000 draws; if either prefix has no eligible roots, withhold the comparison",
+    "reporting": "report divergence by prefix, rate and epoch; report planned, complete, empty, failed, blocked and retried roots with child counts and reasons",
+    "scoring_rule": "preserve finite raw losses; assign 20 at the failing epoch and every later endpoint; a branch failing after epoch 6 keeps its earlier (epoch-6) target; score failed branches in both fitting and evaluation; never replace a failed branch",
+    "self_check_examples": {
+      "both_failed_Z": 0.0,
+      "branch_failing_epoch_6_endpoints": [
+        20.0,
+        20.0
+      ],
+      "branch_failing_epoch_7_endpoints": [
+        1.2,
+        20.0
+      ],
+      "common_prefix_failure": "None (no eligible checkpoint)",
+      "failed_lookahead_vs_successful_immediate_Z": -18.0,
+      "successful_agreement_Z": 0.0,
+      "successful_root_endpoints": [
+        1.2,
+        1.0
+      ]
+    },
+    "self_checks_passed": true,
+    "source": "design v1.1 Divergence section"
+  },
   "epoch_and_root": {
     "branch_epochs": 5,
     "continuation_rate": 0.01,
     "epoch_units_per_root": 20,
-    "note_validation_assumption": "One fixed-order 5,000-record validation pass per training epoch is assumed because predictors use validation losses and validation averages all 5,000 records; if validation runs less often, total cost falls by <4%.",
+    "note_validation": "Design v1.1 specifies validation once per epoch (mean of unrounded per-example cross entropy over all 5,000 records in fixed order), giving 20 fixed-order validation passes per root inside the 20 epoch units (~3.6% of root FLOPs).",
+    "prefix_allocation": {
+      "cost_invariance": "prefix and branch rate values do not change FLOPs, epochs or checkpoint bytes; 20 epoch units per root unchanged",
+      "epoch_schedule": "epochs 1-5 saved root prefix rate; epoch 6 branch rate in {0.001, 0.01, 0.05}; epochs 7-10 continuation 0.01",
+      "prefix_indicator_p": {
+        "even": 0,
+        "odd": 1
+      },
+      "prefix_rate_by_root_id": {
+        "0": 0.001,
+        "1": 0.01,
+        "2": 0.001,
+        "3": 0.01,
+        "4": 0.001,
+        "5": 0.01,
+        "6": 0.001,
+        "7": 0.01
+      },
+      "prefix_rates": {
+        "even": 0.001,
+        "odd": 0.01
+      },
+      "rule": "even root IDs take 0.001 and odd root IDs take 0.01 throughout epochs 1-5; equal numbers of independent starts per prefix within every split before training; one prefix per root",
+      "schedule_examples_epochs_1_to_10": {
+        "root0_branch0.001": [
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root0_branch0.01": [
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root0_branch0.05": [
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.05,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root1_branch0.001": [
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.001,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root1_branch0.01": [
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root1_branch0.05": [
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.05,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root2_branch0.001": [
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root2_branch0.01": [
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root2_branch0.05": [
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.05,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root3_branch0.001": [
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.001,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root3_branch0.01": [
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "root3_branch0.05": [
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.05,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ]
+      }
+    },
     "rates": [
       0.001,
       0.01,
@@ -304,7 +529,7 @@
     "val_batch_iterations_per_root": 800,
     "val_flops_per_pass_gflops": 56.44288,
     "val_flops_per_root_tflops": 1.1288576,
-    "val_passes_per_root_assumed": 20
+    "val_passes_per_root": 20
   },
   "hosts": [
     {
@@ -570,46 +795,107 @@
       "t_opt": 6.0
     }
   ],
+  "predictor_and_fitting": {
+    "constant_comparators": [
+      "constant first rate minimizing mean scored terminal loss on eligible development roots under continuation pi, with the same tie rule",
+      "separate constant within each prefix under pi, with the same tie rule"
+    ],
+    "design_columns": "nine columns: (1,p,z) and its products with each of the two rate indicators for 0.01 and 0.05 (0.001 reference); common intercept unpenalized; binary64 ridge solver and penalty as B; eligible development roots weighted equally and rates equally within root",
+    "features": "prefix indicator p (1 for 0.01, 0 for 0.001), epoch-5 validation loss z standardized by mean and population SD across eligible development roots (zero if constant), candidate rate for prediction",
+    "floor_self_checks_passed": true,
+    "freeze": "freeze fits, transforms, constants, schema and per-root features/forecasts/recommendations by digest before any fork outcomes",
+    "full_unpenalized_design_rank_required": true,
+    "minimum_eligible_dev_roots_per_prefix": 18,
+    "minimum_eligible_dev_roots_total": 36,
+    "minimum_planned_dev_roots_per_prefix_with_10pct_attrition": 20,
+    "minimum_planned_dev_roots_total_with_10pct_attrition": 40,
+    "pilot_note": "a smaller timing pilot cannot qualify a fit; 16-32 total roots give only 8-16 per prefix, below the 18-per-prefix eligibility floor",
+    "predictions_not_clipped": true,
+    "rounding": "round learned decision scores once to 12 decimal places nearest ties to even and compare as rationals; choose minimum predicted loss, ties to lower rate",
+    "source": "design v1.1 SGD-DL section",
+    "targets": [
+      "epoch-6 validation loss",
+      "epoch-10 validation loss"
+    ]
+  },
   "reconciliation": {
-    "epochs_per_root": "5 shared + 3 branches x 5 = 20 training epochs per complete root; matches",
-    "network": "matches design v1 exactly",
-    "overhead_accounting": "validation (20 fixed-order passes) is inside the 20 epoch units (~3.6% of root FLOPs); checkpoint I/O, dataset staging, pilot, tuning, A/A replay, failures and authorized retries are charged separately, per design v1",
-    "predictor_rules": "predictor features/leakage rules, ridge recipe, tie rule, freeze-before-outcomes and seed-key allocation remain per design v1; unchanged by this costing",
-    "restore_gate": "2 engineering roots x 3 actions x (1 uninterrupted trace + 2 fresh restores), zero tolerance through epoch 10; matches design v1 and adds explicit pre-action digest/order arrays/pins",
+    "divergence": "v1.1: fixed 20-nat/example ceiling, first nonfinite or epoch mean >=20 ends trajectory, assign 20 at that epoch and later endpoints, failed branches scored in fitting and evaluation, common-prefix failure yields an empty root outside the conditional fork estimand; matches v1.1",
+    "epochs_per_root": "5 shared + 3 branches x 5 = 20 training epochs per complete root; matches; prefix rate changes values not FLOPs",
+    "network": "matches design v1.1 exactly",
+    "overhead_accounting": "validation (20 fixed-order passes) is inside the 20 epoch units (~3.6% of root FLOPs); checkpoint I/O, dataset staging, pilot, tuning, restores, A/A replay, failures and authorized retries are charged separately, per design v1.1",
+    "predictor_rules": "v1.1: prefix indicator p, standardized epoch-5 validation loss z, two candidate rate indicators; nine-column ridge; at least 18 eligible development roots per prefix and full unpenalized design rank; predictions unclipped then rounded 12 places; matches v1.1",
+    "prefix_allocation": "even root IDs 0.001, odd root IDs 0.01 in epochs 1-5; equal numbers per prefix within every split before training; matches v1.1 and is recorded per root",
+    "restore_gate": "one engineering root per prefix (even 0.001, odd 0.01), three actions x (1 uninterrupted trace + 2 fresh restores) x 5 branch epochs plus shared live prefixes: 2(5+3*3*5)=100 epoch units = 5 root equivalents; zero tolerance through epoch 10; matches v1.1 and adds pre-action digest/order arrays/pins",
     "split": "45,000 train / 5,000 validation, test reserved and never loaded; matches"
+  },
+  "restore_gate": {
+    "epoch_units": 100,
+    "formula": "2 * (5 shared + 3 actions * (1 uninterrupted + 2 fresh restores) * 5 branch epochs) = 100 epoch units = 5 root equivalents",
+    "prefix_roots": {
+      "even_prefix_0.001": 1,
+      "odd_prefix_0.01": 1
+    },
+    "roots_per_prefix": 1,
+    "roots_total": 2
   },
   "restore_gate_epoch_units": 100,
   "restore_gate_root_equivalents": 5.0,
   "sample_size_guidance": {
-    "formula": "N_ideal = (z_0.975 + z_0.80)^2 * (sigma_Z/delta)^2 for a two-sided 0.05 paired mean comparison at 80% power; inflate for attrition and coverage; illustrative only, not a binding sample size",
+    "attrition_convention": "with 10% attrition per prefix = ceil(ideal_per_prefix / 0.9); total = 2 * per_prefix",
+    "formula": "N_ideal = (z_0.975 + z_0.80)^2 * (sigma_Z/delta)^2 for a two-sided 0.05 paired mean comparison at 80% power; equal numbers per prefix within each split; per-prefix counts rounded up equally so the total is even; inflate for attrition and coverage; illustrative only, not a binding sample size",
+    "minimum_eligible_dev_roots_per_prefix": 18,
+    "minimum_eligible_dev_roots_total": 36,
+    "minimum_planned_dev_roots_per_prefix_with_10pct_attrition": 20,
+    "minimum_planned_dev_roots_total_with_10pct_attrition": 40,
     "power_factor": 7.848879734349088,
     "table": {
       "0.2": {
         "delta_over_sd": 0.2,
-        "ideal_roots_80pct_power_alpha_0.05": 197,
-        "with_10pct_attrition_roots": 219
+        "ideal_roots_80pct_power_alpha_0.05": 198,
+        "ideal_roots_equal_split_total": 198,
+        "ideal_roots_per_prefix": 99,
+        "ideal_roots_unrounded_total": 196.22199335872716,
+        "with_10pct_attrition_per_prefix": 110,
+        "with_10pct_attrition_roots": 220
       },
       "0.25": {
         "delta_over_sd": 0.25,
         "ideal_roots_80pct_power_alpha_0.05": 126,
+        "ideal_roots_equal_split_total": 126,
+        "ideal_roots_per_prefix": 63,
+        "ideal_roots_unrounded_total": 125.58207574958541,
+        "with_10pct_attrition_per_prefix": 70,
         "with_10pct_attrition_roots": 140
       },
       "0.3333333333333333": {
         "delta_over_sd": 0.3333333333333333,
-        "ideal_roots_80pct_power_alpha_0.05": 71,
-        "with_10pct_attrition_roots": 79
+        "ideal_roots_80pct_power_alpha_0.05": 72,
+        "ideal_roots_equal_split_total": 72,
+        "ideal_roots_per_prefix": 36,
+        "ideal_roots_unrounded_total": 70.6399176091418,
+        "with_10pct_attrition_per_prefix": 40,
+        "with_10pct_attrition_roots": 80
       },
       "0.5": {
         "delta_over_sd": 0.5,
         "ideal_roots_80pct_power_alpha_0.05": 32,
-        "with_10pct_attrition_roots": 35
+        "ideal_roots_equal_split_total": 32,
+        "ideal_roots_per_prefix": 16,
+        "ideal_roots_unrounded_total": 31.395518937396353,
+        "with_10pct_attrition_per_prefix": 18,
+        "with_10pct_attrition_roots": 36
       },
       "1.0": {
         "delta_over_sd": 1.0,
         "ideal_roots_80pct_power_alpha_0.05": 8,
-        "with_10pct_attrition_roots": 9
+        "ideal_roots_equal_split_total": 8,
+        "ideal_roots_per_prefix": 4,
+        "ideal_roots_unrounded_total": 7.848879734349088,
+        "with_10pct_attrition_per_prefix": 5,
+        "with_10pct_attrition_roots": 10
       }
     }
   },
-  "schema": "compute_sgd_dl_cost_model/v1"
+  "schema": "compute_sgd_dl_cost_model/v2",
+  "update_basis": "compute/20261215-11 card update 16 Dec ~00:25 on origin/coord/coordinator 74a7c1de6"
 }

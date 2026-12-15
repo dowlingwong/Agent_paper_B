@@ -1,3 +1,23 @@
+DESIGN v1.1 PREFIX ALLOCATION AND EPOCH SCHEDULE
+prefix: even root ID -> 0.001; odd root ID -> 0.01 (epochs 1-5); equal numbers per prefix per split
+root 0 (prefix 0.001), branch rate 0.001: epochs 1-10 = [0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.01, 0.01, 0.01, 0.01]
+root 0 (prefix 0.001), branch rate 0.01: epochs 1-10 = [0.001, 0.001, 0.001, 0.001, 0.001, 0.01, 0.01, 0.01, 0.01, 0.01]
+root 0 (prefix 0.001), branch rate 0.05: epochs 1-10 = [0.001, 0.001, 0.001, 0.001, 0.001, 0.05, 0.01, 0.01, 0.01, 0.01]
+root 1 (prefix 0.01), branch rate 0.001: epochs 1-10 = [0.01, 0.01, 0.01, 0.01, 0.01, 0.001, 0.01, 0.01, 0.01, 0.01]
+root 1 (prefix 0.01), branch rate 0.01: epochs 1-10 = [0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01]
+root 1 (prefix 0.01), branch rate 0.05: epochs 1-10 = [0.01, 0.01, 0.01, 0.01, 0.01, 0.05, 0.01, 0.01, 0.01, 0.01]
+
+RESTORE GATE (v1.1: one engineering root per prefix; 2*(5 + 3*3*5) = 100 epoch units = 5 root equivalents)
+tasl7_gpu | central_h 0.0417 | conservative_h 0.1111
+tasl2_gpu | central_h 0.0417 | conservative_h 0.1111
+ada_gpu | central_h 0.0417 | conservative_h 0.1111
+dt_gpu | central_h 0.0833 | conservative_h 0.2222
+dt2_gpu | central_h 0.0417 | conservative_h 0.1111
+tasl7_cpu | central_h 0.4167 | conservative_h 1.2500
+tasl2_cpu | central_h 0.4167 | conservative_h 1.2500
+dt_cpu | central_h 0.8333 | conservative_h 1.6667
+dt2_cpu | central_h 0.2778 | conservative_h 0.8333
+
 HOST TIMING PLAN (seconds per training epoch incl. one val pass; desk bands, not measurements)
 key | host | device | lower_bound_s | opt | central | cons | root_h_central | root_h_cons | 100root_h_central | 100root_h_cons
 tasl7_gpu | TASL-7 | RTX 4090 24 GB | 0.0184 | 0.5 | 1.5 | 4.0 | 0.0083 | 0.0222 | 0.833 | 2.222
@@ -10,21 +30,25 @@ tasl2_cpu | TASL-2 CPU | Intel Core i9-14900KF (32 logical CPUs; CPUs 8-11 exclu
 dt_cpu | deepthought CPU | 2x Xeon E5-2630 v4 40T (<=16 threads) | n/a | 20.0 | 30.0 | 60.0 | 0.1667 | 0.3333 | 16.667 | 33.333
 dt2_cpu | deepthought2 CPU | AMD EPYC 9335 128T | n/a | 6.0 | 10.0 | 30.0 | 0.0556 | 0.1667 | 5.556 | 16.667
 
-RESTORE GATE (100 epoch units = 5 root equivalents)
-tasl7_gpu | central_h 0.0417 | conservative_h 0.1111
-tasl2_gpu | central_h 0.0417 | conservative_h 0.1111
-ada_gpu | central_h 0.0417 | conservative_h 0.1111
-dt_gpu | central_h 0.0833 | conservative_h 0.2222
-dt2_gpu | central_h 0.0417 | conservative_h 0.1111
-tasl7_cpu | central_h 0.4167 | conservative_h 1.2500
-tasl2_cpu | central_h 0.4167 | conservative_h 1.2500
-dt_cpu | central_h 0.8333 | conservative_h 1.6667
-dt2_cpu | central_h 0.2778 | conservative_h 0.8333
+BLOCK SIZES (v1.1: even total; roots_per_prefix = N/2; fit eligibility floor 18 eligible dev roots per prefix)
+N=16 | per_prefix 8 | epoch_units 320 | flops_TFLOPs 505.73 | storage_MB 22.1 | 4090_or_Ada central 0.133 cons 0.356 | TITANX central 0.267 cons 0.711 | tasl7_cpu central 1.333 cons 4.000
+N=32 | per_prefix 16 | epoch_units 640 | flops_TFLOPs 1011.46 | storage_MB 44.2 | 4090_or_Ada central 0.267 cons 0.711 | TITANX central 0.533 cons 1.422 | tasl7_cpu central 2.667 cons 8.000
+N=64 | per_prefix 32 | epoch_units 1280 | flops_TFLOPs 2022.91 | storage_MB 88.4 | 4090_or_Ada central 0.533 cons 1.422 | TITANX central 1.067 cons 2.844 | tasl7_cpu central 5.333 cons 16.000
+N=100 | per_prefix 50 | epoch_units 2000 | flops_TFLOPs 3160.80 | storage_MB 138.1 | 4090_or_Ada central 0.833 cons 2.222 | TITANX central 1.667 cons 4.444 | tasl7_cpu central 8.333 cons 25.000
+N=192 | per_prefix 96 | epoch_units 3840 | flops_TFLOPs 6068.74 | storage_MB 265.2 | 4090_or_Ada central 1.600 cons 4.267 | TITANX central 3.200 cons 8.533 | tasl7_cpu central 16.000 cons 48.000
+N=384 | per_prefix 192 | epoch_units 7680 | flops_TFLOPs 12137.48 | storage_MB 530.4 | 4090_or_Ada central 3.200 cons 8.533 | TITANX central 6.400 cons 17.067 | tasl7_cpu central 32.000 cons 96.000
 
-BLOCK SIZES (epoch units, central/conservative hours for key hosts, prefork storage MB)
-N=16 | epoch_units 320 | flops_TFLOPs 505.73 | storage_MB 22.1 | 4090_or_Ada central 0.133 cons 0.356 | TITANX central 0.267 cons 0.711 | tasl7_cpu central 1.333 cons 4.000
-N=32 | epoch_units 640 | flops_TFLOPs 1011.46 | storage_MB 44.2 | 4090_or_Ada central 0.267 cons 0.711 | TITANX central 0.533 cons 1.422 | tasl7_cpu central 2.667 cons 8.000
-N=64 | epoch_units 1280 | flops_TFLOPs 2022.91 | storage_MB 88.4 | 4090_or_Ada central 0.533 cons 1.422 | TITANX central 1.067 cons 2.844 | tasl7_cpu central 5.333 cons 16.000
-N=100 | epoch_units 2000 | flops_TFLOPs 3160.80 | storage_MB 138.1 | 4090_or_Ada central 0.833 cons 2.222 | TITANX central 1.667 cons 4.444 | tasl7_cpu central 8.333 cons 25.000
-N=192 | epoch_units 3840 | flops_TFLOPs 6068.74 | storage_MB 265.2 | 4090_or_Ada central 1.600 cons 4.267 | TITANX central 3.200 cons 8.533 | tasl7_cpu central 16.000 cons 48.000
-N=384 | epoch_units 7680 | flops_TFLOPs 12137.48 | storage_MB 530.4 | 4090_or_Ada central 3.200 cons 8.533 | TITANX central 6.400 cons 17.067 | tasl7_cpu central 32.000 cons 96.000
+SIZING PER PREFIX (v1.1: equal split, even total; minimum 18 eligible dev roots per prefix = 36 total; attrition per prefix = ceil(ideal_per_prefix / 0.9))
+delta/sd | ideal_total_unrounded | ideal_per_prefix | ideal_total_equal | attrition_per_prefix_10pct | attrition_total_equal
+1 | 7.85 | 4 | 8 | 5 | 10
+0.5 | 31.40 | 16 | 32 | 18 | 36
+0.3333 | 70.64 | 36 | 72 | 40 | 80
+0.25 | 125.58 | 63 | 126 | 70 | 140
+0.2 | 196.22 | 99 | 198 | 110 | 220
+
+DIVERGENCE / SCORING CHECKS (v1.1)
+ceiling 20 nats/example; first nonfinite loss/gradient/weight/optimizer buffer or epoch mean >=20 fails trajectory
+assign 20 at failing epoch and all later endpoints; branch failing after epoch 6 keeps earlier target
+failed branches scored in fitting and evaluation; common-prefix failure -> empty root, zero forks, outside conditional fork estimand
+Z = L(immediate) - L(lookahead); both failed or both same branch -> 0; failed lookahead vs successful immediate -> L(immediate) - 20
+checks: successful (1.2,1.0); epoch-7 failure (1.2,20.0); epoch-6 failure (20.0,20.0); Z examples -18.0, 0.0, 0.0 -> PASS
