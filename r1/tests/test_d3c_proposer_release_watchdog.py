@@ -1,0 +1,282 @@
+"""Desk-only tests for the D.3c proposer auto-release watchdog.
+
+No GPU, lease acquisition, proposer model or host access is used.  The tests
+start the watchdog module as a local subprocess on 127.0.0.1 against dummy
+adapter/server processes and a temporary lease file.
+"""
+from __future__ import annotations
+
+import fcntl
+import importlib.util
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+WATCHDOG = ROOT / "tools/d3c_proposer_release_watchdog.py"
+TOKEN = "test-release-token-" + "a" * 24
+
+_spec = importlib.util.spec_from_file_location("d3c_proposer_release_watchdog", WATCHDOG)
+W = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(W)
+
+
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def _request(port: int, method: str, path: str, token: str | None = None):
+    data = b"{}" if method == "POST" else None
+    headers = {"Content-Type": "application/json"}
+    if token is not None:
+        headers["X-D3C-Release-Token"] = token
+    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=data,
+                                 method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=5) as response:
+            return response.status, json.loads(response.read().decode())
+    except urllib.error.HTTPError as exc:
+        return exc.code, json.loads(exc.read().decode())
+
+
+def _wait_http(port: int, timeout_s: float = 10.0) -> dict:
+    deadline = time.monotonic() + timeout_s
+    last_error = None
+    while time.monotonic() < deadline:
+        try:
+            code, payload = _request(port, "GET", "/health")
+            if code == 200:
+                return payload
+        except (OSError, urllib.error.URLError, json.JSONDecodeError) as exc:
+            last_error = exc
+        time.sleep(0.05)
+    raise AssertionError(f"watchdog health did not become ready: {last_error}")
+
+
+class Watchdog:
+    def __init__(self, tmp_path: Path, *, heartbeat_timeout_s: float = 30.0,
+                 lease_ended: bool = True, pass_fds: tuple[int, ...] = ()):
+        self.tmp_path = Path(tmp_path)
+        self.dir = self.tmp_path / "proposer"
+        self.dir.mkdir()
+        self.lease = self.tmp_path / "gpu0.lock"
+        self.lease.touch()
+        self.token_file = self.tmp_path / "release-token.txt"
+        self.token_file.write_text(TOKEN + "\n", encoding="utf-8")
+        self.port = _free_port()
+        self.heartbeat_timeout_s = heartbeat_timeout_s
+        self.lease_ended = lease_ended
+        self.pass_fds = pass_fds
+        self.adapter = None
+        self.server = None
+        self.proc = None
+
+    def start(self) -> "Watchdog":
+        self.adapter = subprocess.Popen(
+            [sys.executable, "-c", "import time; time.sleep(300)", "d3c_health_adapter.py"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.server = subprocess.Popen(
+            [sys.executable, "-c", "import time; time.sleep(300)", "llama-server"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        (self.dir / "adapter.pid").write_text(f"{self.adapter.pid}\n", encoding="utf-8")
+        (self.dir / "server.pid").write_text(f"{self.server.pid}\n", encoding="utf-8")
+        lease = {
+            "schema": "d3c_gpu_lease/v1", "host": "TASL-7",
+            "gpu_uuid": "GPU-22222222-2222-2222-2222-222222222222",
+            "lease_path": str(self.lease), "pid": os.getpid(),
+            "proposer_pid": self.server.pid,
+            "started_utc": "2026-12-15T00:00:00Z",
+            "ended_utc": "2026-12-15T00:00:10Z" if self.lease_ended else None,
+            "held_seconds": 10.0 if self.lease_ended else None,
+        }
+        (self.dir / "gpu-lease.json").write_text(
+            json.dumps(lease, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        cmd = [
+            sys.executable, str(WATCHDOG),
+            "--proposer-dir", str(self.dir),
+            "--lease", str(self.lease),
+            "--bind", "127.0.0.1",
+            "--port", str(self.port),
+            "--token-file", str(self.token_file),
+            "--heartbeat-timeout-s", str(self.heartbeat_timeout_s),
+        ]
+        self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL,
+                                     pass_fds=self.pass_fds)
+        _wait_http(self.port)
+        return self
+
+    def close(self) -> None:
+        for proc in (self.proc, self.adapter, self.server):
+            if proc is not None and proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=3)
+
+    def wait_record(self, timeout_s: float = 20.0) -> dict:
+        path = self.dir / "release-record.json"
+        deadline = time.monotonic() + timeout_s
+        while time.monotonic() < deadline:
+            if path.exists():
+                return json.loads(path.read_text(encoding="utf-8"))
+            if self.proc.poll() is not None and path.exists():
+                return json.loads(path.read_text(encoding="utf-8"))
+            time.sleep(0.05)
+        raise AssertionError("release-record.json was not written in time")
+
+
+@pytest.fixture
+def world(tmp_path):
+    items: list[Watchdog] = []
+
+    def make(**kwargs):
+        item = Watchdog(tmp_path / f"w{len(items)}", **kwargs).start()
+        items.append(item)
+        return item
+
+    yield make
+    for item in items:
+        item.close()
+
+
+def _reap(proc: subprocess.Popen) -> int:
+    try:
+        return proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        return proc.wait(timeout=5)
+
+
+def test_default_heartbeat_timeout_is_bounded():
+    assert 0 < W.DEFAULT_HEARTBEAT_TIMEOUT_S <= 60
+    assert 0 < W.MAX_HEARTBEAT_TIMEOUT_S <= 60
+    with pytest.raises(ValueError):
+        W.HeartbeatState(0)
+
+
+def test_health_heartbeat_and_release_require_token(world):
+    w = world()
+    code, health = _request(w.port, "GET", "/health")
+    assert code == 200 and health["status"] == "ok"
+    assert health["released"] is False
+    assert health["heartbeat"]["armed"] is False
+    code, payload = _request(w.port, "POST", "/heartbeat", token="wrong")
+    assert code == 403 and payload["status"] == "forbidden"
+    code, payload = _request(w.port, "POST", "/release", token="wrong")
+    assert code == 403 and payload["status"] == "forbidden"
+    assert not (w.dir / "release-record.json").exists()
+    code, payload = _request(w.port, "POST", "/heartbeat", token=TOKEN)
+    assert code == 200 and payload["status"] == "ok"
+    assert payload["heartbeat"]["armed"] is True
+    assert payload["heartbeat"]["count"] == 1
+
+
+def test_release_with_inherited_lease_fd_closes_it_and_succeeds(tmp_path):
+    # Reproduce the launch-08 defect: the parent holds the gpu0.lock flock on
+    # a descriptor that the watchdog inherits.  After the parent closes its
+    # copy, the lease is free only if the watchdog closed the inherited fd.
+    lease_file = tmp_path / "gpu0.lock"
+    lease_file.touch()
+    lock_fd = os.open(lease_file, os.O_RDWR)
+    fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    w = Watchdog(tmp_path, lease_ended=True, pass_fds=(lock_fd,)).start()
+    try:
+        os.close(lock_fd)
+        code, payload = _request(w.port, "POST", "/release", token=TOKEN)
+        assert code == 200 and payload["status"] == "RELEASED"
+        assert payload["lease_lock_free"] is True
+        assert payload["errors"] == []
+        record = json.loads((w.dir / "release-record.json").read_text(encoding="utf-8"))
+        assert record["trigger"] == "http_release"
+        assert record["lease_lock_free"] is True
+        assert record["status"] == "RELEASED"
+        assert set(record["targets"]) == {"adapter", "server"}
+        assert _reap(w.adapter) != 0
+        assert _reap(w.server) != 0
+        assert w.proc.wait(timeout=5) == 0
+    finally:
+        try:
+            os.close(lock_fd)
+        except OSError:
+            pass
+        w.close()
+
+
+def test_heartbeat_silence_releases_without_http_release_and_writes_fallback_lease(world):
+    w = world(heartbeat_timeout_s=1.0, lease_ended=False)
+    # Before any heartbeat the watchdog is staged and must not release.
+    time.sleep(1.4)
+    code, health = _request(w.port, "GET", "/health")
+    assert code == 200 and health["released"] is False
+    assert health["heartbeat"]["armed"] is False
+    assert w.adapter.poll() is None and w.server.poll() is None
+    code, payload = _request(w.port, "POST", "/heartbeat", token=TOKEN)
+    assert code == 200 and payload["heartbeat"]["armed"] is True
+    started = time.monotonic()
+    record = w.wait_record(timeout_s=20.0)
+    elapsed = time.monotonic() - started
+    assert elapsed < 60.0
+    assert record["status"] == "RELEASED"
+    assert record["trigger"] == "heartbeat_timeout"
+    assert record["lease_fallback_written"] is True
+    assert record["lease_lock_free"] is True
+    assert record["errors"] == []
+    assert record["heartbeat"]["armed"] is True
+    assert record["heartbeat"]["count"] == 1
+    assert record["heartbeat"]["silence_s"] >= 1.0
+    assert record["lease"]["ended_utc"]
+    assert _reap(w.adapter) != 0
+    assert _reap(w.server) != 0
+    assert w.proc.wait(timeout=5) == 0
+
+
+def test_heartbeats_keep_proposer_alive_until_they_stop(world):
+    w = world(heartbeat_timeout_s=1.0, lease_ended=True)
+    code, _ = _request(w.port, "POST", "/heartbeat", token=TOKEN)
+    assert code == 200
+    for _ in range(4):
+        time.sleep(0.35)
+        code, payload = _request(w.port, "POST", "/heartbeat", token=TOKEN)
+        assert code == 200 and payload["heartbeat"]["armed"] is True
+    assert w.adapter.poll() is None and w.server.poll() is None
+    code, health = _request(w.port, "GET", "/health")
+    assert code == 200 and health["released"] is False
+    assert health["heartbeat"]["count"] == 5
+    last = time.monotonic()
+    record = w.wait_record(timeout_s=10.0)
+    elapsed = time.monotonic() - last
+    assert elapsed >= 0.7
+    assert record["status"] == "RELEASED"
+    assert record["trigger"] == "heartbeat_timeout"
+    assert record["heartbeat"]["count"] == 5
+    assert record["lease_fallback_written"] is False
+    assert record["lease_lock_free"] is True
+    assert _reap(w.adapter) != 0
+    assert _reap(w.server) != 0
+    assert w.proc.wait(timeout=5) == 0
+
+
+def test_heartbeat_timeout_cli_is_validated(tmp_path):
+    cmd = [
+        sys.executable, str(WATCHDOG),
+        "--proposer-dir", str(tmp_path), "--lease", str(tmp_path / "gpu0.lock"),
+        "--bind", "127.0.0.1", "--port", str(_free_port()),
+        "--token-file", str(tmp_path / "token"), "--heartbeat-timeout-s", "60.5",
+    ]
+    result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            text=True, timeout=10)
+    assert result.returncode == 2
+    assert "heartbeat-timeout-s" in result.stderr
