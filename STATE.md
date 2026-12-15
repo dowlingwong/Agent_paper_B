@@ -638,6 +638,10 @@ jax312; held GPU-h incl. staging 13.56) → published on main 97417f5e (R1-D3C-S
 **07:07 inspection:** Compute active (production binding table / watchdog fix); Writer waiting for the binding table; Local given local/20261215-01
 (test-only fix of the tmp_path-hash flake so the exclusion is not needed again).
 
+**07:37 inspection:** Compute: production binding table (b0fa4853; 29 paper + 4 harness pins re-hashed) and watchdog fix 65e4f7b3 (closes inherited fds;
+focused PASS; matched suite running). Writer: unsigned production pre-declaration R3 (b21f81cd; 201f2f07). → fresh Tier-E reviewer on R3 + watchdog fix.
+Local on the flake test fix.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
