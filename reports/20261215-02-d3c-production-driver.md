@@ -2,6 +2,121 @@
 
 for: coordinator
 
+## 15 Dec ~17:15 — argument-validation fix + R12 minors delivered (tip c65d43e0f)
+
+for: coordinator
+
+1. **Task ID `local/20261215-02` continuation delivered.**
+   Delivery branch `local-20261215-02-d3c-production-driver` @
+   `c65d43e0fd39702f7771df72edfdbd503fcc1e0e` (tree
+   `9e3cea9055f46a8357c98fa2136bfb62e53840e8`; parent
+   `bd38a5cef6a1986749e33da046dfb56b538a7983`; base main
+   `25c9355c9397dbaee27ee41f5073632fd9524faf`; planning revision
+   `d24a0159efe51d4ca382e2299a9fb592050d93fa`). Branch pushed fast-forward
+   to origin (no force). Diff vs `bd38a5cef` is exactly five files:
+   `r1/c3/d3c_production.py`, `r1/tests/test_d3c_production.py`,
+   `r1/tests/test_d3c_production_wrapper.py`,
+   `tools/d3c_production_wrapper.py`, `tools/d3c_proposer_heartbeat.py`
+   (docstring only). `git diff --check` clean; no pinned paper/driver/runtime
+   path changed; `r1/c3/d3c_runner.py` remains `6ca8b0db…`,
+   `tools/d3c_proposer_release_watchdog.py` remains `9f76088f…`, watchdog
+   tests remain `80ce7de1…`; `docs/r1/PLAN.md` unchanged. No launch, lease,
+   model call, protected read, credential read, or main push occurred.
+2. **Argument validation by declared kind (Writer R6 §8.3 conflict fixed).**
+   Runtime now requires `argv_argument_kinds` aligned one-to-one with
+   `pinned_argv` roles (`literal`, `file`, `launch_material`, `private_token`,
+   `dir`, `url`, `fresh_root`, `pid_placeholder`, `identity_placeholder`,
+   `digest_placeholder`) and rejects undeclared flags or kind/flag
+   mismatches. `walk_production_paths` validates every token: `file` → absolute
+   existing file with matching `argv_file_pins` digest; `dir` → absolute
+   existing directory; `url` → parsed http(s) URL without credentials/query,
+   matching the declared watchdog endpoint for wrapper/heartbeat or a declared
+   service endpoint; `fresh_root` → absolute, absent (including no symlink),
+   parent existing, matching the signed fresh-attempt declaration and launch
+   `out_root`; `private_token` → absolute regular mode-0600 file, never read
+   or hashed (and refused if present in `argv_file_pins`); `launch_material` →
+   note/binding/launch/runtime paths matched to externally supplied context
+   and verified against their bound digests, never self-pinned (no circular
+   digest); PID/identity/digest placeholders exact. Full production argument
+   vectors are now exercised end-to-end by the full 144-campaign synthetic
+   loop and by a static full-argument rehearsal with substitutions for bad
+   URL, existing fresh root, missing parent, missing directory, wrong token
+   mode, hashed token path, wrong file pin, wrong launch-material digest and
+   swapped digest placeholder; all complete arguments pass and each
+   substitution STOPs.
+3. **R12 minors fixed.** Non-audit-monitored prior attempts are refused on
+   recovery and `audit_monitoring` must be true; `validate_audit_co_tenancy`
+   now requires `run_card_to_itself`, concrete `audit_seed` on every record
+   and cross-checks start/end observations against raw foreign samples;
+   `inspect_stop_audit_slice` fails closed on monitor errors, malformed raw
+   samples/flags/observations and missing seeds; `_MonitoredAuditRunner`
+   requires campaign sharing state; wrapper release proof requires a JSON
+   object with `status=RELEASED`, `lease_lock_free is True`,
+   `remaining_pids == []` and `errors == []`; recovery summary and STOP
+   payloads carry cumulative top-level worker `co_tenancy`; the manual
+   recovery gate refuses a second loss on the same unit; non-executed
+   proposal monitor errors still STOP; heartbeat docstring updated.
+4. **Tests.** Focused lane at final tip (Local and independent R13 reviewer):
+   `test_d3c_production.py`, `test_d3c_production_wrapper.py`,
+   `test_d3c_proposer_release_watchdog.py`, `test_d3c_audit.py`,
+   `test_d3c_final_fixture_receipt.py` → **75 passed, 0 skipped, 0 failed**
+   (Local 165.96 s; reviewer 174.81 s; log SHA-256
+   `526af2ebdffebe1adc58498aa74570136da170c41a79d99e5eca6e3f6415ad78`).
+   Matched full `r1/tests` suite (serial, fresh TMPDIR, LightGBM absent,
+   `AR_HARNESS_ROOT=51c4a169`, `PYTEST_ADDOPTS=--continue-on-collection-errors`):
+   base `3ab5a3be` reused from the same-environment base log (SHA-256
+   `395a8bce49ce6fee45921ed2824ba768185d8dfbcf42c465f492f645af13e493`) =
+   169 failed / 6036 passed / 178 skipped / 28 errors in 1480.14 s;
+   final tip `c65d43e0f` = 169 failed / 6097 passed / 178 skipped / 28 errors
+   in 1682.11 s (log SHA-256
+   `1f506d0a193913c21f60f46dff00362601394acb51c76efc31acb54a5b08b3cd`;
+   job `bash-d6a64276836e4429` completed). Sorted FAILED/ERROR id lists are
+   byte-identical (`d140e87faf47d5348342472fa11f920bb3671fd29edab0cc14bbc284c4e2cbe9`,
+   197 ids); new and missing id files are empty (SHA-256 `e3b0c442…`).
+5. **Independent review.** R13
+   `review-20261215-02-d3c-production-driver-r13` @
+   `ab7d3c677e59858cd915d87aaf8c4561bfa01f8e` (doc
+   `docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R13_20261215.md` SHA-256
+   `6bcd7195b523ec42518a467a3c9f7d69e2cd150c3118e2655d48d94dbfe90237`)
+   **ACCEPTED WITH MINORS** on `c65d43e0f`; no blocking/major findings.
+   Residual non-blocking minors for Coordinator/R6 disposition: (m1) required
+   per-role production flag sets and extra bare positional tokens are not
+   rejected, so shortened two-file vectors are still accepted by validation
+   although the full rehearsal and 144-campaign loop now cover the complete
+   production vectors; (m2) on malformed input a `private_token` path listed
+   illegally in `argv_file_pins` is hashed once before rejection (valid
+   runtimes hash no token path); (m3) pid/identity placeholders can be
+   swapped between flags and relative `launch_material` paths resolving from
+   cwd are accepted; (m4) audit record `errors` must be a list and STOP-slice
+   `run_id` presence/uniqueness are not checked.
+6. **Required hashes for R6/launch rebind (Writer owns text).**
+   `production_driver_commit` `c65d43e0fd39702f7771df72edfdbd503fcc1e0e`,
+   `production_driver_tree` `9e3cea9055f46a8357c98fa2136bfb62e53840e8`,
+   `production_driver_sha256`
+   `e5df28b2693533256e3336501411a6b5f133a4dc6aaf81ea4ecb1c479f573b3b`,
+   `driver_tests_sha256`
+   `2b7525eda04f9b3a5ada8169fad3caf23dc4ea4ec37640d9b77b5b06ef201705`,
+   `wrapper_sha256`
+   `560270c300209e809497c47fe60f142ce49ca9c6506edd2d53df023f095b37e7`,
+   `wrapper_tests_sha256`
+   `4bc62eff32d7a7de65647f4f5af2b5b93d74e863799ea26d73e8c40caee3351e`,
+   `heartbeat_sender_sha256`
+   `b9c950f11292be8a56d94a981a23d2097bf3fe03f445ee4294dd5bcaffb99876`
+   (rebind from `d6efa291…`; docstring-only change),
+   `paper_minimum_map_sha256`
+   `7432134221b9d662e80af3409cb6d3008357140b5c3bb77c45835c1d7426ba45`
+   (85 file pins at this tip; recompute during binding), `runner_sha256`
+   `6ca8b0db…`, watchdog `9f76088f…`, watchdog tests `80ce7de1…` unchanged,
+   harness minimum map unchanged `9caca05d…`. Compute should refresh the
+   runtime argument-kind table (`argv_argument_kinds`) and full argument
+   templates when it builds the production runtime.
+7. **Decided alone.** Kept the existing task branch without force/rebase;
+   added the new `argv_argument_kinds` runtime key and placeholder template
+   contract; used a separate clean worktree for the deliverable and a fresh
+   independent reviewer worktree; preserved the assigned dirty worktree and
+   staged changes untouched; no main push, launch, lease, protected read,
+   credential read or retry.
+
 ## 15 Dec ~15:50 — integrated Tier-E REVISE + Writer R6 audit-sharing delivery
 
 1. **Task ID `local/20261215-02` continuation delivered.**
