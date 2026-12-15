@@ -1,0 +1,385 @@
+"""Desk-only Gate-A tests for the D.3c production launch wrapper.
+
+Starts the reviewed release watchdog and heartbeat sender as local subprocesses
+(no GPU, lease, proposer model or host access) and exercises wrapper SIGKILL,
+driver loss, failed release, first-heartbeat failure and exit-code preservation.
+"""
+from __future__ import annotations
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+WATCHDOG = ROOT / "tools/d3c_proposer_release_watchdog.py"
+HEARTBEAT = ROOT / "tools/d3c_proposer_heartbeat.py"
+WRAPPER = ROOT / "tools/d3c_production_wrapper.py"
+TOKEN = "wrapper-test-token-" + "b" * 24
+REAPER_SCRIPT = """import os, signal, subprocess, sys
+pidfile, argv = sys.argv[1], sys.argv[2:]
+child = subprocess.Popen(argv)
+with open(pidfile, "w", encoding="utf-8") as handle:
+    handle.write(str(child.pid) + "\\n")
+def forward(_signum, _frame):
+    try:
+        child.terminate()
+    except OSError:
+        pass
+for _sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+    signal.signal(_sig, forward)
+rc = child.wait()
+raise SystemExit(128 + (-rc) if rc < 0 else rc)
+"""
+STUB_DRIVER = """import json, os, sys, time
+code = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+record = sys.argv[2] if len(sys.argv) > 2 else ''
+delay = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
+if record:
+    with open(record, 'w', encoding='utf-8') as handle:
+        json.dump({'pid': os.getpid(), 'token': os.environ.get('D3C_WATCHDOG_TOKEN'),
+                   'wrapper_pid': os.environ.get('D3C_WRAPPER_PID')}, handle)
+if delay > 0:
+    time.sleep(delay)
+raise SystemExit(code)
+"""
+
+
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def _request(port: int, method: str, path: str):
+    data = b"{}" if method == "POST" else None
+    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=data, method=method,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=5) as response:
+        return response.status, json.loads(response.read().decode())
+
+
+def _wait_http(port: int, timeout_s: float = 10.0) -> dict:
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        try:
+            code, payload = _request(port, "GET", "/health")
+            if code == 200:
+                return payload
+        except (OSError, urllib.error.URLError, json.JSONDecodeError):
+            pass
+        time.sleep(0.05)
+    raise AssertionError("watchdog health did not become ready")
+
+
+class Watchdog:
+    def __init__(self, tmp_path: Path, *, heartbeat_timeout_s: float = 2.0):
+        self.dir = tmp_path / "proposer"
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.lease = tmp_path / "gpu0.lock"
+        self.lease.touch()
+        self.token_file = tmp_path / "release-token.txt"
+        self.token_file.write_text(TOKEN + "\n", encoding="utf-8")
+        self.token_file.chmod(0o600)
+        self.port = _free_port()
+        self.heartbeat_timeout_s = heartbeat_timeout_s
+        self.adapter = self.server = self.proc = None
+
+    def _spawn_reaped(self, marker: str, pidfile: Path) -> subprocess.Popen:
+        process = subprocess.Popen(
+            [sys.executable, "-c", REAPER_SCRIPT, str(pidfile),
+             sys.executable, "-c", "import time; time.sleep(300)", marker],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline:
+            if pidfile.is_file() and pidfile.read_text(encoding="utf-8").strip():
+                break
+            time.sleep(0.02)
+        return process
+
+    def start(self) -> "Watchdog":
+        self.adapter = self._spawn_reaped("d3c_health_adapter.py", self.dir / "adapter.pid")
+        self.server = self._spawn_reaped("llama-server", self.dir / "server.pid")
+        server_pid = int((self.dir / "server.pid").read_text(encoding="utf-8").strip())
+        lease = {"schema": "d3c_gpu_lease/v1", "host": "TASL-7",
+                 "gpu_uuid": "GPU-22222222-2222-2222-2222-222222222222",
+                 "lease_path": str(self.lease), "pid": os.getpid(),
+                 "proposer_pid": server_pid,
+                 "started_utc": "2026-12-15T00:00:00Z",
+                 "ended_utc": "2026-12-15T00:00:10Z", "held_seconds": 10.0}
+        (self.dir / "gpu-lease.json").write_text(json.dumps(lease) + "\n", encoding="utf-8")
+        cmd = [sys.executable, str(WATCHDOG),
+               "--proposer-dir", str(self.dir), "--lease", str(self.lease),
+               "--bind", "127.0.0.1", "--port", str(self.port),
+               "--token-file", str(self.token_file),
+               "--heartbeat-timeout-s", str(self.heartbeat_timeout_s)]
+        if sys.platform == "darwin":
+            cmd += ["--adapter-marker", "", "--server-marker", ""]
+        self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL)
+        _wait_http(self.port)
+        return self
+
+    def close(self) -> None:
+        for proc in (self.proc, self.adapter, self.server):
+            if proc is not None and proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=3)
+
+    def wait_record(self, timeout_s: float = 20.0) -> dict:
+        path = self.dir / "release-record.json"
+        deadline = time.monotonic() + timeout_s
+        while time.monotonic() < deadline:
+            if path.exists():
+                return json.loads(path.read_text(encoding="utf-8"))
+            time.sleep(0.05)
+        raise AssertionError("release-record.json was not written in time")
+
+
+@pytest.fixture
+def watchdog(tmp_path):
+    items: list[Watchdog] = []
+
+    def make(**kwargs):
+        item = Watchdog(tmp_path / f"w{len(items)}", **kwargs).start()
+        items.append(item)
+        return item
+
+    yield make
+    for item in items:
+        item.close()
+
+
+@pytest.fixture
+def stub_driver(tmp_path):
+    path = tmp_path / "stub_driver.py"
+    path.write_text(STUB_DRIVER, encoding="utf-8")
+    return path
+
+
+def _wrapper_cmd(stub_driver: Path, watchdog: Watchdog, token_file: Path, *,
+                 interval: float = 0.2, timeout: float = 0.2,
+                 max_failures: int = 3, freeze_grace_s: float = 2.0,
+                 driver_args: list[str] | None = None,
+                 log_path: Path | None = None) -> list[str]:
+    cmd = [sys.executable, str(WRAPPER),
+           "--driver-python", sys.executable, "--driver-script", str(stub_driver),
+           "--watchdog-url", f"http://127.0.0.1:{watchdog.port}",
+           "--token-file", str(token_file),
+           "--heartbeat-sender", str(HEARTBEAT),
+           "--heartbeat-interval", str(interval),
+           "--heartbeat-timeout", str(timeout),
+           "--max-failures", str(max_failures),
+           "--freeze-grace-s", str(freeze_grace_s)]
+    if log_path is not None:
+        cmd.extend(["--log-path", str(log_path)])
+    cmd.append("--")
+    cmd.extend(driver_args or [])
+    return cmd
+
+
+def test_wrapper_preserves_exit_code_arms_release_and_injects_token(tmp_path, watchdog, stub_driver):
+    w = watchdog()
+    record = tmp_path / "driver-record.json"
+    cmd = _wrapper_cmd(stub_driver, w, w.token_file, driver_args=["0", str(record), "0.3"])
+    result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(record.read_text(encoding="utf-8"))
+    assert payload["token"] == TOKEN
+    assert payload["wrapper_pid"]
+    assert TOKEN not in result.stderr
+    assert "D3C_PRODUCTION_WRAPPER_RELEASE" in result.stderr
+    release = w.wait_record()
+    assert release["status"] == "RELEASED"
+    assert release["trigger"] == "http_release"
+    assert release["lease_lock_free"] is True
+
+
+def test_wrapper_preserves_nonzero_driver_exit_code(tmp_path, watchdog, stub_driver):
+    w = watchdog()
+    record = tmp_path / "driver-record.json"
+    cmd = _wrapper_cmd(stub_driver, w, w.token_file, driver_args=["7", str(record), "0.1"])
+    result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+    assert result.returncode == 7, result.stderr
+    release = w.wait_record()
+    assert release["status"] == "RELEASED"
+    assert release["trigger"] == "http_release"
+
+
+def test_wrapper_sigkill_alone_stops_heartbeat_and_watchdog_releases_within_60s(tmp_path, watchdog, stub_driver):
+    w = watchdog(heartbeat_timeout_s=2.0)
+    record = tmp_path / "driver-record.json"
+    cmd = _wrapper_cmd(stub_driver, w, w.token_file, driver_args=["0", str(record), "300"])
+    wrapper = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    driver_pid = None
+    try:
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline:
+            if record.exists():
+                driver_pid = json.loads(record.read_text(encoding="utf-8"))["pid"]
+            try:
+                _, health = _request(w.port, "GET", "/health")
+                if driver_pid and health.get("heartbeat", {}).get("armed"):
+                    break
+            except (OSError, urllib.error.URLError, json.JSONDecodeError):
+                pass
+            time.sleep(0.05)
+        else:
+            raise AssertionError("wrapper sender did not arm the watchdog")
+        wrapper.kill()
+        wrapper.wait(timeout=5)
+        start = time.monotonic()
+        release = w.wait_record(timeout_s=15.0)
+        elapsed = time.monotonic() - start
+        assert elapsed < 60.0
+        assert release["status"] == "RELEASED"
+        assert release["trigger"] == "heartbeat_timeout"
+        # The driver is test-owned and cleaned up below; the watchdog released the proposer.
+    finally:
+        wrapper.kill()
+        wrapper.wait(timeout=5)
+        if driver_pid:
+            try:
+                os.kill(driver_pid, 9)
+            except OSError:
+                pass
+        w.close()
+
+
+def test_wrapper_driver_loss_requests_release(tmp_path, watchdog, stub_driver):
+    w = watchdog(heartbeat_timeout_s=3.0)
+    record = tmp_path / "driver-record.json"
+    cmd = _wrapper_cmd(stub_driver, w, w.token_file, driver_args=["0", str(record), "0.5"])
+    result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    release = w.wait_record()
+    assert release["status"] == "RELEASED"
+    assert release["trigger"] == "http_release"
+
+
+def test_wrapper_driver_sigkill_requests_release(tmp_path, watchdog, stub_driver):
+    w = watchdog(heartbeat_timeout_s=3.0)
+    record = tmp_path / "driver-record.json"
+    cmd = _wrapper_cmd(stub_driver, w, w.token_file, driver_args=["0", str(record), "300"])
+    wrapper = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        deadline = time.monotonic() + 8
+        driver_pid = None
+        while time.monotonic() < deadline:
+            if record.exists():
+                driver_pid = json.loads(record.read_text(encoding="utf-8"))["pid"]
+                break
+            time.sleep(0.05)
+        assert driver_pid, "driver did not start"
+        os.kill(driver_pid, 9)
+        stdout, stderr = wrapper.communicate(timeout=15)
+        assert wrapper.returncode == 137, stderr
+        release = w.wait_record(timeout_s=10.0)
+        assert release["status"] == "RELEASED"
+        assert release["trigger"] == "http_release"
+        assert TOKEN not in stderr
+    finally:
+        if wrapper.poll() is None:
+            wrapper.kill()
+            wrapper.wait(timeout=3)
+
+
+def test_wrapper_first_heartbeat_failure_freezes_driver_and_logs_alert(tmp_path, stub_driver):
+    dead_port = _free_port()
+    token_file = tmp_path / "token"
+    token_file.write_text(TOKEN + "\n", encoding="utf-8")
+    token_file.chmod(0o600)
+    record = tmp_path / "driver-record.json"
+    log_path = tmp_path / "wrapper.log"
+    cmd = [sys.executable, str(WRAPPER),
+           "--driver-python", sys.executable, "--driver-script", str(stub_driver),
+           "--watchdog-url", f"http://127.0.0.1:{dead_port}",
+           "--token-file", str(token_file), "--heartbeat-sender", str(HEARTBEAT),
+           "--heartbeat-interval", "0.1", "--heartbeat-timeout", "0.1",
+           "--max-failures", "5", "--freeze-grace-s", "2.0",
+           "--log-path", str(log_path),
+           "--", "0", str(record), "300"]
+    result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=20)
+    assert result.returncode != 0
+    driver_pid = json.loads(record.read_text(encoding="utf-8"))["pid"]
+    assert _wait_gone(driver_pid, 5.0)
+    text = result.stderr + (log_path.read_text(encoding="utf-8") if log_path.exists() else "")
+    assert "first_heartbeat_failure" in text
+    assert "freeze_new_dispatch" in text
+    assert "release_failed" in text
+    assert TOKEN not in text
+
+
+def test_wrapper_pid_identity_changed_freezes_dispatch(tmp_path, watchdog, stub_driver):
+    w = watchdog(heartbeat_timeout_s=5.0)
+    script = tmp_path / "fake_wrapper.py"
+    script.write_text(
+        "import importlib.util, pathlib, sys\n"
+        f"spec=importlib.util.spec_from_file_location('d3c_wrapper', {str(WRAPPER)!r})\n"
+        "mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)\n"
+        "orig=mod.process_identity\n"
+        "calls={'n':0}\n"
+        "def changed(pid):\n"
+        "    calls['n']+=1\n"
+        "    if calls['n'] > 4 and pid != mod.os.getpid(): return 'proc:changed'\n"
+        "    return f'orig:{pid}'\n"
+        "mod.process_identity=changed\n"
+        "raise SystemExit(mod.main(sys.argv[1:]))\n", encoding="utf-8")
+    token_file = tmp_path / "token"
+    token_file.write_text(TOKEN + "\n", encoding="utf-8")
+    token_file.chmod(0o600)
+    record = tmp_path / "driver-record.json"
+    result = subprocess.run(
+        [sys.executable, str(script),
+         "--driver-python", sys.executable, "--driver-script", str(stub_driver),
+         "--watchdog-url", f"http://127.0.0.1:{w.port}",
+         "--token-file", str(token_file), "--heartbeat-sender", str(HEARTBEAT),
+         "--heartbeat-interval", "1", "--heartbeat-timeout", "1",
+         "--max-failures", "5", "--freeze-grace-s", "2.0",
+         "--", "0", str(record), "300"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=20)
+    assert result.returncode != 0
+    driver_pid = json.loads(record.read_text(encoding="utf-8"))["pid"]
+    assert _wait_gone(driver_pid, 5.0)
+    assert "process_identity_changed" in result.stderr
+    assert TOKEN not in result.stderr
+
+
+def test_wrapper_refuses_non_private_token_file(tmp_path, stub_driver):
+    token_file = tmp_path / "token"
+    token_file.write_text(TOKEN + "\n", encoding="utf-8")
+    token_file.chmod(0o644)
+    dead_port = _free_port()
+    result = subprocess.run(
+        [sys.executable, str(WRAPPER),
+         "--driver-python", sys.executable, "--driver-script", str(stub_driver),
+         "--watchdog-url", f"http://127.0.0.1:{dead_port}",
+         "--token-file", str(token_file), "--heartbeat-sender", str(HEARTBEAT)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=10)
+    assert result.returncode == 2
+    assert "0600" in result.stderr
+    assert TOKEN not in result.stderr
+
+
+def _wait_gone(pid: int, timeout_s: float) -> bool:
+    if not pid:
+        return True
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        time.sleep(0.05)
+    return False

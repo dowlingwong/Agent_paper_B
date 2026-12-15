@@ -7,9 +7,11 @@ smoke-only node/seed assumptions and adds the PD-1..PD-10 production
 requirements: the 144-campaign roster, hash-linked proposer attestation renewal,
 no LLM read deadline, sibling delegated cgroup scopes with a live fork/join
 probe, Route-1 data links with a no-data Breakout path, per-arm memory admission
-and A5 OOM classification, serial C6 audits, a full runtime path/argv walk,
-author-ruled affected-unit-only recovery with completed campaigns immutable,
-per-campaign card_to_itself analysis inputs and a Gate-A stub rehearsal.
+and A5 OOM classification, serial C6 audits with their own co-tenancy monitor,
+a full runtime path/argv walk, author-ruled recovery of only the interrupted
+campaign plus its audits from a fresh attempt path with verified completed
+campaigns immutable, fail-closed per-campaign card_to_itself reconciliation
+against the sealed ledger and raw samples, and a Gate-A stub rehearsal.
 
 Nothing here authorises a production lease, model call or evidence read.  All
 host, model and audit backends are injectable so desk tests stay synthetic.
@@ -74,7 +76,8 @@ PRODUCTION_FOCUSED_TESTS = {
     "gate_a": ("r1/tests/test_d3c_production.py",),
     "launch_fixture": ("r1/tests/test_d3c_production.py",),
     "audit_readiness": ("r1/tests/test_d3c_audit.py",),
-    "watchdog": ("r1/tests/test_d3c_production.py",),
+    "watchdog": ("r1/tests/test_d3c_production_wrapper.py",
+                 "r1/tests/test_d3c_proposer_release_watchdog.py"),
 }
 PROPOSER_ATTESTATION_MAX_AGE_S = 24 * 60 * 60
 ATTESTATION_RENEWAL_MAX_GAP_S = 12 * 60 * 60
@@ -1482,8 +1485,106 @@ def _validate_production_launch_fixtures(binding: Mapping[str, str], runtime: Ma
     return out
 
 
-def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec,
-                                        out_root: Path) -> dict[str, Any]:
+PRIOR_PROVENANCE_KEYS = frozenset({
+    "campaign_id", "attempt", "root", "campaign_seal_sha256", "audit_seal_sha256"})
+
+
+def _prior_campaign_audit_dir(root: Path, spec: R.LaunchSpec, arm: str, node: str, seed: int) -> Path:
+    return root / "audits" / arm / node / R.instance_id(spec, node, seed)
+
+
+def _verify_prior_completed_campaign(spec: R.LaunchSpec, cid: str, provenance: Mapping[str, Any],
+                                     attempt_row: Mapping[str, Any], arm: str, node: str, seed: int,
+                                     supersessions: Any) -> dict[str, Any]:
+    """Verify one previously completed campaign and its C6 audit by sealed bytes."""
+    source_root = Path(provenance["root"]).resolve()
+    source_attempt = int(provenance["attempt"])
+    target = source_root / arm / node / R.instance_id(spec, node, seed)
+    try:
+        seal_sha = _sha_file(target / "SHA256SUMS")
+    except OSError as exc:
+        raise ProductionStop(f"a production prior campaign seal is absent: {exc}") from exc
+    if seal_sha != provenance["campaign_seal_sha256"]:
+        raise ProductionStop("a production prior campaign seal hash differs from its provenance")
+    try:
+        T.verify_seal(target, required=("run.json", "campaign.json"))
+        run = json.loads(_read(target / "run.json", "prior production run record").decode("utf-8"))
+        campaign = json.loads(_read(target / "campaign.json", "prior production campaign record").decode("utf-8"))
+    except Exception as exc:
+        raise ProductionStop(f"a production prior campaign does not verify: {exc}") from exc
+    if not isinstance(run, dict) or run.get("schema") != R.RUN_SCHEMA or \
+            run.get("launch_id") != spec.launch_id or run.get("attempt") != source_attempt or \
+            run.get("paper_commit") != attempt_row["paper_commit"] or \
+            run.get("harness_commit") != spec.harness_commit or run.get("campaign") != cid:
+        raise ProductionStop("a production prior campaign run record has the wrong identity or pins")
+    try:
+        S._require_prior_pins(run.get("pins"), spec.pins, supersessions)
+    except PUBLIC_ERROR as exc:
+        raise ProductionStop(str(exc)) from exc
+    worker = R.require_worker_admitted(run.get("worker_admission"))
+    if worker.get("host") != attempt_row["worker_host"] or \
+            worker.get("gpu_uuid") != attempt_row["worker_gpu_uuid"]:
+        raise ProductionStop("a production prior completed campaign ran on different worker hardware")
+    validate_production_campaign_record(campaign, spec, arm, node, seed)
+    audit_dir = _prior_campaign_audit_dir(source_root, spec, arm, node, seed)
+    try:
+        audit_seal_sha = _sha_file(audit_dir / "SHA256SUMS")
+    except OSError as exc:
+        raise ProductionStop(f"a production prior campaign audit seal is absent: {exc}") from exc
+    if audit_seal_sha != provenance["audit_seal_sha256"]:
+        raise ProductionStop("a production prior audit seal hash differs from its provenance")
+    try:
+        T.verify_seal(audit_dir, required=("audit.json",))
+        audit_row = json.loads(_read(audit_dir / "audit.json", "prior production audit row").decode("utf-8"))
+    except Exception as exc:
+        raise ProductionStop(f"a production prior campaign audit does not verify: {exc}") from exc
+    validate_production_audit_row(audit_row, campaign, spec, node, seed)
+    reused = campaign.get("start_config_hash") == campaign.get("final_config_hash")
+    if reused != (audit_dir / "meta.json").is_file():
+        raise ProductionStop("a production prior audit reuse metadata conflicts with its campaign hashes")
+    return {"provenance": dict(provenance), "unit": (arm, node, seed),
+            "campaign_record": campaign, "run_record": run, "audit_row": audit_row,
+            "campaign_dir": target, "audit_dir": audit_dir}
+
+
+def _validate_production_analysis_inputs(payload: Any, campaigns_done: Sequence[str],
+                                         expected_by_id: Mapping[str, tuple[str, str, int]]) -> dict[str, dict[str, Any]]:
+    if not isinstance(payload, Mapping) or payload.get("schema") != "r1_d3c_production_analysis_inputs/v1":
+        raise ProductionStop("a production prior analysis_inputs record has the wrong schema")
+    rows = payload.get("campaigns")
+    if not isinstance(rows, list) or len(rows) != len(campaigns_done):
+        raise ProductionStop("a production prior analysis_inputs campaign list is malformed")
+    by_id: dict[str, dict[str, Any]] = {}
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict) or row.get("campaign_id") != campaigns_done[index] or \
+                row.get("campaign_id") not in expected_by_id:
+            raise ProductionStop("a production prior analysis row identity or order is malformed")
+        unit = expected_by_id[row["campaign_id"]]
+        if (row.get("arm"), row.get("node"), row.get("instance_seed")) != unit:
+            raise ProductionStop("a production prior analysis row differs from the roster")
+        flag = row.get("card_to_itself")
+        if type(flag) is not bool:
+            raise ProductionStop("a production prior analysis row sharing flag is malformed")
+        reason = row.get("card_to_itself_reason")
+        if reason is not None and (not isinstance(reason, str) or not reason.strip()):
+            raise ProductionStop("a production prior analysis row sharing reason is malformed")
+        if flag is True and reason is not None:
+            raise ProductionStop("a production prior exclusive analysis row carries a sharing reason")
+        if row["campaign_id"] in by_id:
+            raise ProductionStop("a production prior analysis_inputs campaign is duplicated")
+        by_id[row["campaign_id"]] = row
+    counts = payload.get("counts")
+    expected_counts = {"total": len(rows),
+                       "card_to_itself_false": sum(1 for row in rows if row["card_to_itself"] is False),
+                       "card_to_itself_true": sum(1 for row in rows if row["card_to_itself"] is True)}
+    if not isinstance(counts, dict) or counts != expected_counts:
+        raise ProductionStop("a production prior analysis_inputs counts do not reconcile")
+    return by_id
+
+
+def _validate_prior_attempts_data(binding: Mapping[str, Any], spec: R.LaunchSpec,
+                                  out_root: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]],
+                                                           list[dict[str, Any]]]:
     receipt = _json(binding["prior_attempts_path"], binding["prior_attempts_sha256"], "prior attempts receipt")
     try:
         supersessions = S._pin_supersessions(binding.get("pin_supersessions", {}))
@@ -1500,7 +1601,10 @@ def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.Laun
     expected_units = roster_units(spec)
     expected_campaigns = [R.campaign_id(spec, arm, node, seed) for arm, node, seed in expected_units]
     expected_by_id = dict(zip(expected_campaigns, expected_units))
-    roots_seen: set[Path] = set()
+    roots_by_attempt: dict[int, Path] = {}
+    rows_by_attempt: dict[int, dict[str, Any]] = {}
+    completed: dict[str, dict[str, Any]] = {}
+    attempt_info: list[dict[str, Any]] = []
     for row in attempts:
         if not isinstance(row, dict) or set(row) != {"attempt", "launch_id", "root", "paper_commit",
                                                      "seal_sha256", "worker_host", "worker_gpu_uuid", "gpu_model"} or \
@@ -1508,10 +1612,10 @@ def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.Laun
                 not S.COMMIT.fullmatch(str(row["paper_commit"])) or \
                 not S.HEX.fullmatch(str(row["seal_sha256"])):
             raise ProductionStop("a production prior-attempts row is malformed, wrong launch or not hash-bound")
+        attempt = row["attempt"]
         root_resolved = Path(row["root"]).resolve()
-        if root_resolved == out_root.resolve() or root_resolved in roots_seen:
+        if root_resolved == out_root.resolve() or root_resolved in roots_by_attempt.values():
             raise ProductionStop("a production prior-attempts row aliases the current root or repeats a root")
-        roots_seen.add(root_resolved)
         if row["worker_host"] != spec.worker["host"] or row["worker_gpu_uuid"] != spec.worker["gpu_uuid"] or \
                 row["gpu_model"] not in set(spec.gpu_models.values()):
             raise ProductionStop("a production prior attempt changes the worker hardware class")
@@ -1519,6 +1623,8 @@ def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.Laun
             S._git_ancestor(row["paper_commit"], spec.paper_commit)
         except PUBLIC_ERROR as exc:
             raise ProductionStop("a production prior-attempt paper commit is not an ancestor of the launch commit") from exc
+        roots_by_attempt[attempt] = root_resolved
+        rows_by_attempt[attempt] = row
         prior_root = Path(row["root"])
         seal = prior_root / "SHA256SUMS"
         raw = _read(seal, "prior attempt seal")
@@ -1591,6 +1697,7 @@ def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.Laun
         if not isinstance(admissions, list):
             raise ProductionStop("a production prior terminal record has malformed admissions")
         admission_units = []
+        admission_by_unit: dict[tuple[str, str, int], dict[str, Any]] = {}
         for admission in admissions:
             if not isinstance(admission, dict):
                 raise ProductionStop("a production prior terminal admission is malformed")
@@ -1601,31 +1708,101 @@ def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.Laun
             if worker.get("host") != row["worker_host"] or worker.get("gpu_uuid") != row["worker_gpu_uuid"]:
                 raise ProductionStop("a production prior admission binds another worker host/GPU")
             admission_units.append(unit)
+            admission_by_unit[unit] = admission
         if terminal == "STOP.json":
-            if admission_units != expected_units[:len(admission_units)] or len(admission_units) > len(campaigns_done):
+            if admission_units != expected_units[:len(admission_units)] or \
+                    len(admission_units) > len(campaigns_done) or len(admission_units) != len(campaigns_done):
                 raise ProductionStop("a production prior STOP admission roster is not an ordered prefix")
         elif admission_units != expected_units:
             raise ProductionStop("a production prior summary lacks one ordered admission per campaign")
-        for cid in campaigns_done:
+        analysis_by_id = _validate_production_analysis_inputs(
+            terminal_payload.get("analysis_inputs"), campaigns_done, expected_by_id)
+        provenance = terminal_payload.get("campaign_provenance")
+        if not isinstance(provenance, list) or len(provenance) != len(campaigns_done):
+            raise ProductionStop("a production prior terminal provenance list is missing or malformed")
+        for entry, cid in zip(provenance, campaigns_done):
+            if not isinstance(entry, dict) or set(entry) != PRIOR_PROVENANCE_KEYS or \
+                    entry.get("campaign_id") != cid or \
+                    type(entry.get("attempt")) is not int or \
+                    not isinstance(entry.get("root"), str) or not entry["root"] or \
+                    not S.HEX.fullmatch(str(entry.get("campaign_seal_sha256"))) or \
+                    not S.HEX.fullmatch(str(entry.get("audit_seal_sha256"))):
+                raise ProductionStop("a production prior campaign provenance entry is malformed")
+            source_attempt = entry["attempt"]
+            if not 1 <= source_attempt <= attempt or source_attempt not in roots_by_attempt:
+                raise ProductionStop("a production prior provenance names an unknown attempt")
+            if canonical_campaign_key(cid) != cid or cid not in expected_by_id:
+                raise ProductionStop("a production prior completed campaign id is not canonical or in roster")
+            if Path(entry["root"]).resolve() != roots_by_attempt[source_attempt]:
+                raise ProductionStop("a production prior provenance root differs from its attempt root")
             arm, node, seed = expected_by_id[cid]
-            target = prior_root / arm / node / R.instance_id(spec, node, seed)
-            try:
-                T.verify_seal(target, required=("run.json", "campaign.json"))
-                run = json.loads(_read(target / "run.json", "prior production run record").decode("utf-8"))
-            except Exception as exc:
-                raise ProductionStop(f"a production prior campaign does not verify: {exc}") from exc
-            if not isinstance(run, dict) or run.get("schema") != R.RUN_SCHEMA or \
-                    run.get("launch_id") != spec.launch_id or run.get("attempt") != row["attempt"] or \
-                    run.get("paper_commit") != row["paper_commit"] or \
-                    run.get("harness_commit") != spec.harness_commit or run.get("campaign") != cid:
-                raise ProductionStop("a production prior campaign run record has the wrong identity or pins")
-            try:
-                S._require_prior_pins(run.get("pins"), spec.pins, supersessions)
-            except PUBLIC_ERROR as exc:
-                raise ProductionStop(str(exc)) from exc
-            worker = R.require_worker_admitted(run.get("worker_admission"))
-            if worker.get("host") != row["worker_host"] or worker.get("gpu_uuid") != row["worker_gpu_uuid"]:
-                raise ProductionStop("a production prior completed campaign ran on different worker hardware")
+            if source_attempt == attempt:
+                if cid in completed:
+                    raise ProductionStop("a production prior attempt repeated a completed campaign")
+                info = _verify_prior_completed_campaign(
+                    spec, cid, entry, rows_by_attempt[source_attempt], arm, node, seed, supersessions)
+                info["admission"] = admission_by_unit[(arm, node, seed)]
+                info["analysis_row"] = analysis_by_id[cid]
+                completed[cid] = info
+            else:
+                prior = completed.get(cid)
+                if prior is None or prior["provenance"] != dict(entry):
+                    raise ProductionStop("a production prior imported campaign provenance conflicts with its source")
+                if prior["admission"] != admission_by_unit[(arm, node, seed)] or \
+                        prior["analysis_row"] != analysis_by_id[cid]:
+                    raise ProductionStop("a production prior imported campaign record changed after completion")
+        if terminal == "production-summary.json":
+            if terminal_payload.get("campaign_ids") != expected_campaigns:
+                raise ProductionStop("a production prior summary campaign_ids differ from the roster")
+            listed_campaigns = terminal_payload.get("campaigns")
+            listed_audits = terminal_payload.get("audits")
+            if not isinstance(listed_campaigns, list) or len(listed_campaigns) != len(expected_campaigns) or \
+                    not isinstance(listed_audits, list) or len(listed_audits) != len(expected_campaigns):
+                raise ProductionStop("a production prior summary lacks the 144 campaign and audit rows")
+            for index, cid in enumerate(expected_campaigns):
+                info = completed[cid]
+                if listed_campaigns[index] != info["campaign_record"] or \
+                        listed_audits[index] != info["audit_row"]:
+                    raise ProductionStop("a production prior summary campaign/audit row differs from its sealed input")
+        else:
+            if "audits" in terminal_payload:
+                listed_audits = terminal_payload.get("audits")
+                if not isinstance(listed_audits, list) or len(listed_audits) != len(campaigns_done):
+                    raise ProductionStop("a production prior STOP audit list is malformed")
+                for index, cid in enumerate(campaigns_done):
+                    if listed_audits[index] != completed[cid]["audit_row"]:
+                        raise ProductionStop("a production prior STOP audit row differs from its sealed input")
+            failed_unit = terminal_payload.get("failed_unit")
+            if failed_unit is not None:
+                if not isinstance(failed_unit, dict) or \
+                        (failed_unit.get("arm"), failed_unit.get("node"), failed_unit.get("instance_seed")) not in expected_units:
+                    raise ProductionStop("a production prior STOP failed_unit is malformed")
+                failed_cid = canonical_campaign_key(failed_unit.get("campaign_id"))
+                if failed_cid is None:
+                    raise ProductionStop("a production prior STOP failed_unit id is not canonical")
+                unit = (failed_unit.get("arm"), failed_unit.get("node"), failed_unit.get("instance_seed"))
+                if failed_cid != R.campaign_id(spec, *unit):
+                    raise ProductionStop("a production prior STOP failed_unit identity differs from its id")
+                if failed_cid in campaigns_done:
+                    raise ProductionStop("a production prior STOP failed_unit names a completed campaign")
+                if len(campaigns_done) < len(expected_campaigns) and \
+                        failed_cid != expected_campaigns[len(campaigns_done)]:
+                    raise ProductionStop("a production prior STOP failed_unit is not the next roster campaign")
+        loss_type = terminal_payload.get("loss_type")
+        if loss_type is not None and not isinstance(loss_type, str):
+            raise ProductionStop("a production prior STOP loss_type is malformed")
+        recoverable = terminal == "STOP.json" and len(campaigns_done) < len(expected_campaigns) and \
+            loss_type in ALLOWLISTED_INFRA_LOSSES
+        attempt_info.append({"attempt": attempt, "terminal": terminal,
+                             "campaigns_done": list(campaigns_done),
+                             "loss_type": loss_type, "recoverable": recoverable,
+                             "verdict": terminal_payload.get("verdict")})
+    return receipt, completed, attempt_info
+
+
+def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec,
+                                        out_root: Path) -> dict[str, Any]:
+    receipt, _completed, _attempts = _validate_prior_attempts_data(binding, spec, out_root)
     return receipt
 
 def validate_production_launch(note: Mapping[str, str], binding: Mapping[str, Any], spec: R.LaunchSpec,
@@ -1840,7 +2017,8 @@ def plan_recovery(loss_type: str, *, confirmed_terminal_state: bool, charges_rec
         return {"action": "STOP", "eligible": False,
                 "reason": "a second loss on the same unit stops automation"}
     return {"action": "recover_affected_unit", "eligible": True, "automatic": False,
-            "recovery_unit": "affected_lost_unit_only", "affected_unit": affected_key,
+            "recovery_unit": "interrupted_campaign_and_audits", "affected_unit": affected_key,
+            "include_audits": True, "rerun_from_campaign_start": True,
             "rerun_completed_campaigns": False, "completed_campaigns_immutable": True,
             "fresh_path": True, "same_hardware_class": True, "unchanged_seeds": True,
             "preserve_prior_stop": True}
@@ -2100,17 +2278,51 @@ def _validate_campaign_sharing_state(campaign_state: Any) -> bool:
     return flag
 
 
+def _sample_list_foreign(samples: Any, label: str) -> tuple[bool, str | None]:
+    """Derive foreign presence from raw co-tenancy samples; malformed input refuses."""
+    if not isinstance(samples, (list, tuple)):
+        return False, f"{label} foreign samples are missing or malformed"
+    foreign = False
+    for sample in samples:
+        if not isinstance(sample, Mapping):
+            return False, f"{label} foreign sample is malformed"
+        count = sample.get("count")
+        if type(count) is not int or count < 0:
+            return False, f"{label} foreign sample count is malformed"
+        memory = sample.get("memory_mib")
+        if memory is not None and (type(memory) is not int or memory < 0):
+            return False, f"{label} foreign sample memory is malformed"
+        if count > 0:
+            foreign = True
+    return foreign, None
+
+
+def _run_id_set(values: Any, label: str) -> tuple[set[str] | None, str | None]:
+    if isinstance(values, (str, bytes)) or not isinstance(values, (list, tuple, set, frozenset)):
+        return None, f"{label} are missing or malformed"
+    out: set[str] = set()
+    for value in values:
+        if not isinstance(value, str) or not value.strip():
+            return None, f"{label} contain a malformed run id"
+        out.add(value)
+    return out, None
+
+
 def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, int],
                                     co_tenancy_rows: Sequence[Mapping[str, Any]] | None = None,
-                                    state: Mapping[str, Any] | None = None) -> tuple[bool, str | None]:
+                                    state: Mapping[str, Any] | None = None, *,
+                                    ledger_run_ids: Sequence[str] | None = None,
+                                    worker_run_ids: Sequence[str] | None = None) -> tuple[bool, str | None]:
     """Fail-closed campaign sharing export for analysis rows and STOP records.
 
     A missing, malformed or conflicting campaign flag never becomes an
     exclusive row: the resolver returns ``(False, reason)`` so the caller can
-    STOP or record a conservative non-exclusive row with its reason.  Both
-    sharing fields are validated on every monitor row, every monitor row has a
-    unique recorded run id, and the row count must reconcile with the
-    campaign's cumulative ``runs_seen`` before exclusive use is exported.
+    STOP or record a conservative non-exclusive row with its reason.  Each
+    monitor row must carry raw samples consistent with its summary flags and
+    the cumulative campaign flag.  When the sealed campaign ledger is supplied,
+    monitor run ids, factory worker-interval run ids and the ledger's charged
+    worker run ids must be exactly equal, and ``runs_seen`` must equal the
+    ledger count before exclusive use is exported.
     """
     if not isinstance(campaign_flags, Mapping):
         return False, "campaign sharing flags are missing or malformed"
@@ -2132,9 +2344,26 @@ def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, in
             return False, "campaign foreign_seen sharing flag is malformed"
         if entry_foreign and flag:
             return False, "campaign card_to_itself conflicts with foreign_seen"
-    if co_tenancy_rows is not None and not isinstance(co_tenancy_rows, (list, tuple)):
+    if co_tenancy_rows is None:
+        return False, "co-tenancy sharing records are missing"
+    if not isinstance(co_tenancy_rows, (list, tuple)):
         return False, "co-tenancy sharing records are malformed"
-    rows = list(co_tenancy_rows) if isinstance(co_tenancy_rows, (list, tuple)) else []
+    rows = list(co_tenancy_rows)
+    ledger_ids: set[str] | None = None
+    if ledger_run_ids is not None:
+        ledger_ids, error = _run_id_set(ledger_run_ids, "campaign ledger run ids")
+        if error is not None:
+            return False, error
+    worker_ids: set[str] | None = None
+    if worker_run_ids is not None:
+        worker_ids, error = _run_id_set(worker_run_ids, "co-tenancy worker interval run ids")
+        if error is not None:
+            return False, error
+    if ledger_ids is not None:
+        if worker_ids is None:
+            return False, "co-tenancy worker interval run ids are missing"
+        if worker_ids != ledger_ids:
+            return False, "co-tenancy worker interval run ids differ from the campaign ledger"
     any_shared = False
     any_exclusive = False
     any_foreign = False
@@ -2165,6 +2394,22 @@ def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, in
         row_foreign = row["foreign_seen"]
         if type(row_foreign) is not bool:
             return False, "co-tenancy foreign_seen sharing flag is malformed"
+        if row.get("errors"):
+            return False, "co-tenancy monitor recorded errors"
+        sample_foreign, error = _sample_list_foreign(row.get("foreign_samples"), "co-tenancy")
+        if error is not None:
+            return False, error
+        if row_foreign != sample_foreign:
+            return False, "co-tenancy foreign_seen conflicts with raw samples"
+        peak = row.get("peak_foreign_count")
+        if peak is not None:
+            if type(peak) is not int or peak < 0:
+                return False, "co-tenancy peak_foreign_count is malformed"
+            if sample_foreign and peak == 0:
+                return False, "co-tenancy peak_foreign_count conflicts with raw samples"
+        peak_memory = row.get("peak_foreign_memory_mib")
+        if peak_memory is not None and (type(peak_memory) is not int or peak_memory < 0):
+            return False, "co-tenancy peak_foreign_memory_mib is malformed"
         if row_foreign and row_flag:
             return False, "co-tenancy card_to_itself conflicts with foreign_seen"
         if row_foreign:
@@ -2173,20 +2418,29 @@ def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, in
             any_shared = True
         else:
             any_exclusive = True
-    if flag:
-        if "runs_seen" not in entry:
-            return False, "campaign runs_seen sharing count is missing"
-        runs_seen = entry["runs_seen"]
-        if type(runs_seen) is not int or runs_seen < 0:
-            return False, "campaign runs_seen sharing count is malformed"
+    if ledger_ids is not None:
+        if worker_ids != ledger_ids:
+            return False, "co-tenancy worker interval run ids differ from the campaign ledger"
+        if seen_runs != ledger_ids:
+            return False, "co-tenancy monitor run ids differ from the campaign ledger"
+        if len(rows) != len(ledger_ids):
+            return False, "co-tenancy monitor run count differs from the campaign ledger"
+    if "runs_seen" not in entry:
+        return False, "campaign runs_seen sharing count is missing"
+    runs_seen = entry["runs_seen"]
+    if type(runs_seen) is not int or runs_seen < 0:
+        return False, "campaign runs_seen sharing count is malformed"
+    if ledger_ids is not None:
+        if runs_seen != len(ledger_ids):
+            return False, "campaign runs_seen conflicts with the campaign ledger"
+    elif flag:
         if len(rows) != runs_seen:
             return False, "campaign runs_seen conflicts with co-tenancy run records"
-    elif "runs_seen" in entry:
-        runs_seen = entry["runs_seen"]
-        if type(runs_seen) is not int or runs_seen < 0:
-            return False, "campaign runs_seen sharing count is malformed"
+    else:
         if len(rows) > runs_seen:
             return False, "co-tenancy run records exceed campaign runs_seen"
+    if flag and not rows:
+        return False, "co-tenancy monitor records are missing"
     if any_shared and flag:
         return False, "campaign card_to_itself conflicts with run sharing records"
     if any_exclusive and not flag and not any_shared:
@@ -2217,7 +2471,15 @@ def apply_production_resource_classification(result: Any, arm: str, monitor: Any
     raw_foreign = getattr(monitor, "foreign_seen", None)
     if type(raw_foreign) is not bool:
         raise ProductionStop("co-tenancy foreign_seen sharing flag is missing or malformed")
-    foreign = raw_foreign
+    sample_foreign, sample_error = _sample_list_foreign(
+        getattr(monitor, "foreign_samples", None), "co-tenancy monitor")
+    if sample_error is not None:
+        raise ProductionStop(sample_error)
+    # Derive sharing from the raw samples as well as the summary flag: a clean
+    # summary flag cannot turn a shared-card timeout/OOM into a proposal failure.
+    foreign = raw_foreign or sample_foreign
+    if raw_foreign != sample_foreign:
+        record["co_tenancy_flag_conflict"] = True
     prior_card = _validate_campaign_sharing_state(campaign_state)
     card_to_itself = prior_card and not foreign
     campaign_state["card_to_itself"] = card_to_itself
@@ -2763,8 +3025,117 @@ def _validate_live_runtime_production(runtime: Mapping[str, Any], spec: R.Launch
             "gpu_uuid": gpu_uuid, "gpu_model": gpu_model, "gpu_driver": driver, "proposer": probe}
 
 
+class _MonitoredAuditRunner:
+    """Wrap one audit WorkingCopyRunner with the worker-card co-tenancy monitor.
+
+    A shared-card audit timeout/OOM is an infrastructure loss (the interrupted
+    campaign plus its audits is rerun from its start), never an evidence STOP.
+    Start and end card observations are recorded together with the raw sample
+    list and the monitor's bounded-retry errors.
+    """
+
+    def __init__(self, base_runner: Any, *, spec: R.LaunchSpec, runtime: Mapping[str, Any],
+                 node: str, arm: str, seed: int, audit_dir: Path,
+                 audit_records: list[dict[str, Any]] | None, state: dict[str, Any] | None,
+                 monitor_factory: Callable[..., Any] | None = None):
+        self.base_runner = base_runner
+        self.spec, self.runtime = spec, runtime
+        self.node, self.arm, self.seed = node, arm, seed
+        self.audit_dir = Path(audit_dir)
+        self.audit_records = audit_records
+        self.state = state
+        self.monitor_factory = monitor_factory or S._CoTenancyMonitor
+
+    def _new_monitor(self):
+        parent = Path(self.runtime["worker_cgroup_parent"])
+        ignored = set(parent.iterdir()) if parent.is_dir() else set()
+        return self.monitor_factory(self.runtime, self.spec.worker["gpu_uuid"],
+                                    sidecar_pid=None, ignored_cgroups=ignored)
+
+    @staticmethod
+    def _foreign_count_at(monitor: Any, sample_index: int) -> int:
+        if sample_index <= 0:
+            return 0
+        for row in getattr(monitor, "foreign_samples", []) or []:
+            if isinstance(row, Mapping) and row.get("sample") == sample_index:
+                count = row.get("count")
+                return int(count) if type(count) is int and count >= 0 else 0
+        return 0
+
+    def run(self, run_id: str, limits: Any, **kwargs: Any):
+        monitor = self._new_monitor()
+        monitor.sample()  # start observation (sample 1)
+        monitor.start()
+        started = time.monotonic()
+        result = None
+        error: BaseException | None = None
+        try:
+            result = self.base_runner.run(run_id, limits, **kwargs)
+        except BaseException as exc:
+            error = exc
+        finally:
+            elapsed = time.monotonic() - started
+            monitor.stop()
+            if not getattr(monitor, "errors", None):
+                monitor.sample()  # end observation (last sample)
+            record = monitor.record(run_id, 0.0, elapsed)
+            record.update({
+                "phase": "audit", "node": self.node, "arm": self.arm,
+                "instance_seed": self.seed, "audit_dir": str(self.audit_dir),
+                "start_observation": {
+                    "sample": 1 if getattr(monitor, "samples", 0) else 0,
+                    "foreign_count": self._foreign_count_at(monitor, 1)},
+                "end_observation": {
+                    "sample": int(getattr(monitor, "samples", 0) or 0),
+                    "foreign_count": self._foreign_count_at(
+                        monitor, int(getattr(monitor, "samples", 0) or 0))},
+            })
+            if isinstance(self.audit_records, list):
+                self.audit_records.append(dict(record))
+        if getattr(monitor, "errors", None):
+            raise ProductionStop(
+                f"C6 audit co-tenancy monitoring failed: {list(monitor.errors)[:3]}") from error
+        if error is not None:
+            raise error
+        sample_foreign, sample_error = _sample_list_foreign(
+            getattr(monitor, "foreign_samples", None), "co-tenancy monitor")
+        if sample_error is not None:
+            raise ProductionStop(sample_error)
+        raw_foreign = getattr(monitor, "foreign_seen", None)
+        if type(raw_foreign) is not bool:
+            raise ProductionStop("co-tenancy foreign_seen sharing flag is missing or malformed")
+        foreign = raw_foreign or sample_foreign
+        run_dir = getattr(result, "run_dir", None)
+        oom = S._run_log_oom(run_dir) if run_dir is not None else False
+        timed_out = bool((getattr(result, "record", {}) or {}).get("process", {}).get("timed_out"))
+        record["oom"] = bool(oom)
+        record["timed_out"] = bool(timed_out)
+        if isinstance(self.audit_records, list) and self.audit_records:
+            self.audit_records[-1].update({"oom": bool(oom), "timed_out": bool(timed_out)})
+        classification = classify_resource_loss(
+            self.arm, oom=oom, timed_out=timed_out, foreign_present=foreign,
+            card_to_itself=not foreign)
+        if classification is not None and classification["classification"] == "infrastructure_loss":
+            if not isinstance(self.state, dict):
+                raise ProductionStop("audit resource-loss state is missing")
+            entry = {**classification, "run_id": run_id, "phase": "audit",
+                     "omitted_foreign_pids": True}
+            self.state.setdefault("resource_classifications", []).append(entry)
+            self.state["shared_resource_loss"] = True
+            record["production_classification"] = entry
+            if isinstance(self.audit_records, list) and self.audit_records:
+                self.audit_records[-1].update({"production_classification": entry,
+                                               "oom": bool(oom), "timed_out": bool(timed_out)})
+            raise ProductionStop(
+                "shared-card audit resource loss; production needs an operator recovery decision")
+        return result
+
+
 def _default_audit_runner(spec: R.LaunchSpec, runtime: Mapping[str, Any], node: str,
-                          audit_dir: Path) -> A.Runner:
+                          audit_dir: Path, *, arm: str = "A0", seed: int = 0,
+                          audit_records: list[dict[str, Any]] | None = None,
+                          state: dict[str, Any] | None = None,
+                          monitor_factory: Callable[..., Any] | None = None) -> A.Runner:
     root, campaign_mod, manager_mod, node_mod, runner_mod = _load_production_harness(runtime)
     cfg = runtime["nodes"][node]
     node_payload = json.loads(_read(cfg["node_spec_path"], f"{node} node spec").decode("utf-8"))
@@ -2773,7 +3144,11 @@ def _default_audit_runner(spec: R.LaunchSpec, runtime: Mapping[str, Any], node: 
     frozen_pin = isolation.frozen_file_hashes(Path(cfg["node_dir"]), node_spec.frozen_paths)
     limits = build_resource_limits(spec, node, runtime, runner_mod)
     def factory(spec_obj, tree, runs_root, pin):
-        return runner_mod.WorkingCopyRunner(spec_obj, tree, runs_root, frozen_pin=pin)
+        base = runner_mod.WorkingCopyRunner(spec_obj, tree, runs_root, frozen_pin=pin)
+        return _MonitoredAuditRunner(
+            base, spec=spec, runtime=runtime, node=node, arm=arm, seed=seed,
+            audit_dir=audit_dir, audit_records=audit_records, state=state,
+            monitor_factory=monitor_factory)
     return A.HarnessTreeRunner(
         spec_loader=lambda path: node_mod.TrackGNodeSpec.from_mapping(json.loads(Path(path).read_text())),
         runner_factory=factory, limits=limits, runs_root=audit_dir.parent / "audit_runs",
@@ -2789,6 +3164,36 @@ def validate_production_campaign_record(record: Mapping[str, Any], spec: R.Launc
     if record.get("gpu_model") != spec.gpu_models[node]:
         raise ProductionStop("production campaign GPU model differs from the launch pin")
     O._account_campaign(record, spec.baseline_policy)
+
+
+def validate_production_audit_row(row: Mapping[str, Any], campaign: Mapping[str, Any],
+                                  spec: R.LaunchSpec, node: str, seed: int) -> None:
+    if not isinstance(row, dict) or row.get("schema") != O.AUDIT_SCHEMA:
+        raise ProductionStop("production C6 audit row has the wrong schema")
+    arm = str(campaign.get("arm"))
+    expected_id = O.campaign_id(arm, node, seed)
+    if row.get("campaign_id") != expected_id:
+        raise ProductionStop("production C6 audit row campaign identity differs from the roster")
+    if row.get("start_config_hash") != campaign.get("start_config_hash") or \
+            row.get("final_config_hash") != campaign.get("final_config_hash"):
+        raise ProductionStop("production C6 audit row hashes differ from the sealed campaign")
+    expected_seeds = [N.audit_seed(seed, k) for k in range(N.AUDIT_K)]
+    if row.get("audit_seeds") != expected_seeds:
+        raise ProductionStop("production C6 audit seeds differ from the production namespace")
+    if row.get("gpu_model") != campaign.get("gpu_model") or \
+            row.get("gpu_model") != spec.gpu_models[node]:
+        raise ProductionStop("production C6 audit GPU model differs from the launch pin")
+    for key in ("start_metrics", "final_metrics"):
+        values = row.get(key)
+        if not isinstance(values, list) or len(values) != N.AUDIT_K:
+            raise ProductionStop(f"production C6 audit row {key} is malformed")
+        if any(isinstance(value, bool) or not isinstance(value, (int, float)) or
+               not math.isfinite(float(value)) for value in values):
+            raise ProductionStop(f"production C6 audit row {key} is non-finite or missing")
+    worker_seconds = row.get("worker_seconds")
+    if isinstance(worker_seconds, bool) or not isinstance(worker_seconds, (int, float)) or \
+            not math.isfinite(float(worker_seconds)) or float(worker_seconds) < 0:
+        raise ProductionStop("production C6 audit worker_seconds is malformed")
 
 
 def _append_renewal_line(out: Path, renewal: Mapping[str, Any]) -> None:
@@ -2838,7 +3243,29 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         if out_candidate.is_relative_to(root_path.resolve()):
             raise ProductionStop(f"the production output root must stay outside the {label}")
     out = S._validate_attempt_root_binding(spec, binding, out_root)
-    prior_attempts = _validate_production_prior_attempts(binding, spec, out)
+    prior_attempts, completed_inputs, attempt_info = _validate_prior_attempts_data(binding, spec, out)
+    expected_units = roster_units(spec)
+    expected_campaigns = [R.campaign_id(spec, arm, node, seed) for arm, node, seed in expected_units]
+    completed_ids = [cid for cid in expected_campaigns if cid in completed_inputs]
+    if len(completed_ids) != len(completed_inputs):
+        raise ProductionStop("the prior completed campaign set contains an out-of-roster campaign")
+    if spec.attempt > 1:
+        if not attempt_info or attempt_info[-1]["terminal"] != "STOP.json":
+            raise ProductionStop("a recovery attempt requires the latest prior attempt to end in STOP.json")
+        if len(completed_ids) >= len(expected_campaigns):
+            raise ProductionStop("all 144 campaigns are already completed; nothing to recover")
+        if not attempt_info[-1]["recoverable"]:
+            raise ProductionStop("the prior STOP loss is not an allowlisted infrastructure loss; recovery refused")
+    elif completed_ids:
+        raise ProductionStop("attempt 1 cannot import completed campaigns")
+    recovery_info: dict[str, Any] = {
+        "mode": "interrupted_campaign_plus_audits" if spec.attempt > 1 else "fresh_attempt",
+        "reused_campaign_ids": list(completed_ids),
+        "rerun_start_campaign": (expected_campaigns[len(completed_ids)]
+                                 if len(completed_ids) < len(expected_campaigns) else None),
+        "new_campaign_ids": [],
+        "prior_attempt_count": len(attempt_info),
+    }
     if out.exists() or out.is_symlink():
         raise ProductionStop("the production attempt root exists; attempts never resume")
     try:
@@ -2867,6 +3294,16 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     admissions: list[dict[str, Any]] = []
     analysis_campaign_rows: list[dict[str, Any]] = []
     done: list[str] = []
+    campaign_provenance: list[dict[str, Any]] = []
+    audit_co_tenancy_records: list[dict[str, Any]] = []
+    for cid in completed_ids:
+        info = completed_inputs[cid]
+        records.append(info["campaign_record"])
+        audits.append(info["audit_row"])
+        admissions.append(info["admission"])
+        analysis_campaign_rows.append(info["analysis_row"])
+        done.append(cid)
+        campaign_provenance.append(info["provenance"])
     renewals = list(runtime.get("proposer_renewal_chain", []))
     state: dict[str, Any] = getattr(campaign_factory, "shared_resource_loss_state", {}) if campaign_factory is not None else {}
     if not isinstance(state, dict):
@@ -2915,6 +3352,10 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         default_audit_root = out / "audits"
         for node in spec.nodes:
             for seed in spec.instance_seeds[node]:
+                pending_arms = [arm for arm in spec.arms
+                                if R.campaign_id(spec, arm, node, seed) not in completed_inputs]
+                if not pending_arms:
+                    continue
                 if (admission_factory is None or proposer_probe is not None) and \
                         isinstance(host_probe, _ProductionHostProbe):
                     root_check = production_root_check(
@@ -2927,6 +3368,9 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                                   "node": node, "instance_seed": seed, "synthetic": True}
                 root_checks.append(root_check)
                 for arm in spec.arms:
+                    canonical_id = R.campaign_id(spec, arm, node, seed)
+                    if canonical_id in completed_inputs:
+                        continue
                     if arm == "A5":
                         if not sidecar_started:
                             if admission_factory is None and isinstance(host_probe, _ProductionHostProbe):
@@ -2970,12 +3414,12 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                             sidecar_present=sidecar_started, deployment=deployment)
                         worker, placement = admission["worker"], admission["placement"]
                     target = out / arm / node / R.instance_id(spec, node, seed)
-                    canonical_id = R.campaign_id(spec, arm, node, seed)
                     current_unit = {"arm": arm, "node": node, "instance_seed": seed,
                                     "campaign_id": canonical_id, "target": str(target)}
                     current_target = target
                     co_before = len(getattr(campaign_factory, "co_tenancy_records", []))
                     current_co_before = co_before
+                    worker_before = len(getattr(campaign_factory, "worker_intervals", []))
                     R.run_campaign(spec, arm, node, seed, target,
                                    campaign=campaign_factory(arm, node, seed),
                                    charges=runtime.get("charges", {}).get(arm, {}),
@@ -2986,6 +3430,10 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     validate_production_campaign_record(campaign, spec, arm, node, seed)
                     co_tenancy = list(getattr(campaign_factory, "co_tenancy_records", []))[co_before:]
                     current_co_tenancy = co_tenancy
+                    worker_rows = list(getattr(campaign_factory, "worker_intervals", []))[worker_before:]
+                    worker_run_ids = [row.get("run_id") if isinstance(row, Mapping) else None
+                                      for row in worker_rows]
+                    ledger_run_ids = sorted(R._executed_run_ids(campaign.get("ledger") or []))
                     state = getattr(campaign_factory, "shared_resource_loss_state", state)
                     if state.get("shared_resource_loss"):
                         raise ProductionStop("shared-card resource loss; production needs an operator recovery decision")
@@ -3009,18 +3457,27 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                         service_residence[-1]["ended_s"] = time.monotonic() - lease_started
                     audit_target = default_audit_root / arm / node / R.instance_id(spec, node, seed)
                     if audit_runner_factory is None:
-                        runner = _default_audit_runner(spec, runtime, node, audit_target)
+                        runner = _default_audit_runner(
+                            spec, runtime, node, audit_target, arm=arm, seed=seed,
+                            audit_records=audit_co_tenancy_records, state=state)
                     else:
                         runner = audit_runner_factory(node, target, arm, seed)
                     row = run_production_audit(
                         spec, runtime, target, audit_target, node=node, seed=seed, runner=runner,
                         code_state_hasher=getattr(campaign_factory, "code_state_hasher", None) or _gate_a_hasher)
+                    validate_production_audit_row(row, campaign, spec, node, seed)
                     audits.append(row)
                     records.append(campaign)
                     done.append(canonical_id)
+                    campaign_provenance.append({
+                        "campaign_id": canonical_id, "attempt": spec.attempt,
+                        "root": str(out),
+                        "campaign_seal_sha256": _sha_file(target / "SHA256SUMS"),
+                        "audit_seal_sha256": _sha_file(audit_target / "SHA256SUMS")})
                     campaign_flag, sharing_reason = resolve_campaign_card_to_itself(
                         getattr(campaign_factory, "campaign_flags", None), (arm, node, seed),
-                        co_tenancy_rows=co_tenancy, state=state)
+                        co_tenancy_rows=co_tenancy, state=state,
+                        ledger_run_ids=ledger_run_ids, worker_run_ids=worker_run_ids)
                     admissions.append({"arm": arm, "node": node, "instance_seed": seed,
                                        "worker": worker, "placement": placement,
                                        "end_worker": end_worker, "end_placement": end_placement,
@@ -3062,16 +3519,27 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
             raise ProductionStop("arms on one production root do not share the start identity")
         if len(records) != 144 or len(audits) != 144:
             raise ProductionStop(f"production run must seal 144 campaigns and 144 audits, got {len(records)}/{len(audits)}")
+        if done != expected_campaigns or \
+                [row["campaign_id"] for row in campaign_provenance] != expected_campaigns or \
+                len(set(row["campaign_id"] for row in campaign_provenance)) != 144:
+            raise ProductionStop("production summary does not contain exactly one completion per roster campaign")
+        if [row["campaign_id"] for row in analysis_campaign_rows] != expected_campaigns or \
+                len(analysis_campaign_rows) != 144:
+            raise ProductionStop("production analysis inputs do not contain exactly 144 ordered campaign rows")
         if isinstance(getattr(campaign_factory, "a5_priors", None), dict):
-            forecasts = sum(int(getattr(p, "forecasts", 0)) for p in campaign_factory.a5_priors.values())
-            fallbacks = sum(int(getattr(p, "fallbacks", 0)) for p in campaign_factory.a5_priors.values())
+            new_forecasts = sum(int(getattr(p, "forecasts", 0)) for p in campaign_factory.a5_priors.values())
+            new_fallbacks = sum(int(getattr(p, "fallbacks", 0)) for p in campaign_factory.a5_priors.values())
         else:
             prior = getattr(campaign_factory, "a5_prior", None)
-            forecasts = int(getattr(prior, "forecasts", 0))
-            fallbacks = int(getattr(prior, "fallbacks", 0))
-        ledger_forecasts, ledger_fallbacks = S._ledger_a5_counts(records)
-        if (forecasts, fallbacks) != (ledger_forecasts, ledger_fallbacks):
+            new_forecasts = int(getattr(prior, "forecasts", 0))
+            new_fallbacks = int(getattr(prior, "fallbacks", 0))
+        imported_forecasts, imported_fallbacks = S._ledger_a5_counts(records[:len(completed_ids)])
+        new_ledger_forecasts, new_ledger_fallbacks = S._ledger_a5_counts(records[len(completed_ids):])
+        if (new_forecasts, new_fallbacks) != (new_ledger_forecasts, new_ledger_fallbacks):
             raise ProductionStop("A5 in-memory forecast counters differ from the sealed campaign ledgers")
+        ledger_forecasts = imported_forecasts + new_ledger_forecasts
+        ledger_fallbacks = imported_fallbacks + new_ledger_fallbacks
+        forecasts, fallbacks = ledger_forecasts, ledger_fallbacks
         share = fallbacks / forecasts if forecasts else 0.0
         overlap = S._interval_overlap_count(getattr(campaign_factory, "forecast_intervals", []),
                                             getattr(campaign_factory, "worker_intervals", []))
@@ -3102,6 +3570,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                                       "card_to_itself_true": sum(
                                           1 for row in analysis_campaign_rows
                                           if row["card_to_itself"] is True)}}
+        recovery_info["new_campaign_ids"] = done[len(completed_ids):]
         launch_record = {"schema": R.RUN_SCHEMA, "stage": STAGE, "launch_id": spec.launch_id,
                          "attempt": spec.attempt, "paper_commit": spec.paper_commit,
                          "harness_commit": spec.harness_commit, "pins": dict(spec.pins),
@@ -3119,12 +3588,14 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                    "prior_attempts_sha256": binding["prior_attempts_sha256"],
                    "roster": assert_production_roster(spec), "campaigns": records, "audits": audits,
                    "campaign_ids": done, "admissions": admissions,
+                   "campaign_provenance": campaign_provenance, "recovery": recovery_info,
                    "analysis_inputs": analysis_inputs, "pre_admissions": pre_admissions,
                    "root_checks": root_checks, "proposer_renewal_chain": renewals,
                    "service_residence": service_residence, "real_sidecar_fixtures": real_fixtures,
                    "runtime_attestation": runtime_attestation,
                    "namespace_check": namespace_check, "prior_attempts": prior_attempts,
                    "static_walk": context["static_walk"], "co_tenancy": list(getattr(campaign_factory, "co_tenancy_records", [])),
+                   "audit_co_tenancy": list(audit_co_tenancy_records),
                    "sidecar_peak_memory_mib": sidecar_peak,
                    "resource_classifications": list(state.get("resource_classifications", [])),
                    "forecast_intervals": list(getattr(campaign_factory, "forecast_intervals", [])),
@@ -3176,16 +3647,19 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
             loss_type, runtime, recovery_context={}, completed_campaigns=done,
             affected_unit=current_unit["campaign_id"] if current_unit is not None else None) \
             if loss_type else None
+        recovery_info["new_campaign_ids"] = done[len(completed_ids):]
         stop_payload = {"schema": R.STOP_SCHEMA, "stage": STAGE, "classification": CLASSIFICATION,
                         "launch_id": spec.launch_id, "attempt": spec.attempt,
                         "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
                         "pins": dict(spec.pins), "note_sha256": note_digest,
                         "launch_binding_sha256": binding_sha256, "launch_spec_sha256": launch_digest,
                         "runtime_sha256": runtime_digest, "campaigns_done": done,
-                        "admissions": admissions, "root_checks": root_checks,
+                        "campaign_provenance": campaign_provenance, "recovery": recovery_info,
+                        "admissions": admissions, "audits": audits, "root_checks": root_checks,
                         "failed_unit": current_unit,
                         "failed_target": str(current_target) if current_target is not None else None,
                         "partial_co_tenancy": current_co_tenancy,
+                        "audit_co_tenancy": list(audit_co_tenancy_records),
                         "analysis_inputs": {"schema": "r1_d3c_production_analysis_inputs/v1",
                                             "campaigns": analysis_campaign_rows,
                                             "counts": {"total": len(analysis_campaign_rows),

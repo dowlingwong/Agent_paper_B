@@ -33,6 +33,7 @@ REPO = Path(__file__).resolve().parents[2]
 WORKER_UUID = "GPU-11111111-1111-1111-1111-111111111111"
 PROPOSER_UUID = "GPU-22222222-2222-2222-2222-222222222222"
 GPU_MODEL = "NVIDIA GeForce RTX 4090"
+_MISSING = object()
 
 
 @pytest.fixture(autouse=True)
@@ -303,11 +304,14 @@ def _write_json(path: Path, payload) -> tuple[Path, str]:
     return path, _sha_file(path)
 
 
-def _full_launch(tmp_path: Path, world: dict):
+def _full_launch(tmp_path: Path, world: dict, *, attempt_override: int | None = None,
+                 prior_attempts_payload: dict | None = None):
     runtime = world["runtime"]
     runtime_path, runtime_sha = _write_json(tmp_path / "runtime.json", runtime)
     out = world["out"].resolve()
     spec_payload = json.loads(json.dumps(world["spec_payload"]))
+    if attempt_override is not None:
+        spec_payload["attempt"] = attempt_override
     spec_payload["notes"] = {
         "production_runtime_sha256": runtime_sha,
         "independent_review_commit": "9" * 40,
@@ -375,9 +379,11 @@ def _full_launch(tmp_path: Path, world: dict):
     launch_fixture, launch_fixture_sha = _write_json(tmp_path / "launch-fixture.json", {
         "schema": PX.LAUNCH_FIXTURE_BUNDLE_SCHEMA, "pass": True, "fixtures": fixtures,
     })
-    prior_attempts, prior_attempts_sha = _write_json(tmp_path / "prior-attempts.json", {
-        "schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 1, "attempts": [],
-    })
+    prior_attempts, prior_attempts_sha = _write_json(
+        tmp_path / "prior-attempts.json",
+        prior_attempts_payload if prior_attempts_payload is not None else {
+            "schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 1, "attempts": [],
+        })
     snapshot_policy, snapshot_policy_sha = _write_json(tmp_path / "snapshot-policy.json", {
         "schema": "d3c_snapshot_policy/v1", "code_only_snapshot": True, "data_symlink": True,
         "external_symlinks": True,
@@ -415,6 +421,41 @@ def _full_launch(tmp_path: Path, world: dict):
         "runtime": loaded_runtime, "runtime_path": runtime_path, "runtime_sha256": runtime_digest,
         "world": world, "out": out,
     }
+
+
+def _monitor_row(run_id: str, *, foreign: bool = False, row_flag: bool | None = None,
+                 campaign_flag: bool | None = None, foreign_seen: bool | None = None,
+                 foreign_samples: list | None = None) -> dict:
+    flag = (not foreign) if row_flag is None else row_flag
+    campaign = flag if campaign_flag is None else campaign_flag
+    seen = foreign if foreign_seen is None else foreign_seen
+    if foreign_samples is None:
+        foreign_samples = ([{"sample": 1, "count": 1, "memory_mib": 512}] if foreign else [])
+    return {"run_id": run_id, "card_to_itself": flag,
+            "campaign_card_to_itself": campaign, "foreign_seen": seen,
+            "samples": max(1, len(foreign_samples) + 1),
+            "peak_foreign_count": 1 if foreign_samples else 0,
+            "peak_foreign_memory_mib": 512 if foreign_samples else 0,
+            "foreign_samples": list(foreign_samples), "retry_count": 0, "errors": []}
+
+
+def _ledger_run_ids(runs_root: Path) -> list[str]:
+    rows = [json.loads(line) for line in
+            (Path(runs_root) / "campaign_ledger.jsonl").read_text(encoding="utf-8").splitlines()
+            if line.strip()]
+    return sorted(R._executed_run_ids(rows))
+
+
+def _populate_complete_sharing(factory, *, arm: str, node: str, seed: int, runs_root: Path,
+                               shared: bool = False) -> None:
+    ids = _ledger_run_ids(runs_root)
+    rows = [_monitor_row(run_id, foreign=shared) for run_id in ids]
+    factory.co_tenancy_records.extend(rows)
+    factory.worker_intervals.extend(
+        {"start_s": 0.0, "end_s": 0.1, "duration_s": 0.1, "run_id": run_id, "node": node}
+        for run_id in ids)
+    factory.campaign_flags[(arm, node, seed)] = {
+        "card_to_itself": not shared, "foreign_seen": shared, "runs_seen": len(ids)}
 
 
 def _admission_record(spec: R.LaunchSpec, **overrides):
@@ -808,6 +849,98 @@ def test_production_pd7_serial_audits_reuse_distinct_and_failure(tmp_path):
     assert (tmp_path / "audit-bad" / "STOP.json").is_file()
 
 
+def test_production_pd7_audit_co_tenancy_monitor_classifies_shared_resource_loss(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    class FakeOutcome:
+        kind = "infrastructure_failure"
+        reason = "timeout"
+        value = 0.5
+        def to_dict(self): return {"kind": self.kind, "reason": self.reason}
+    class FakeResult:
+        def __init__(self, run_dir, *, timed_out):
+            self.run_dir = run_dir
+            self.outcome = FakeOutcome()
+            self.record = {"run_id": "audit-run", "process": {"timed_out": timed_out}}
+    class FakeMonitor:
+        def __init__(self, *, foreign=False, errors=None, foreign_sample=None):
+            self.foreign_seen = foreign
+            self.foreign_samples = ([foreign_sample] if foreign_sample is not None else
+                                    ([{"sample": 2, "count": 1, "memory_mib": 890}] if foreign else []))
+            self.errors = list(errors or [])
+            self.samples = 0
+        def sample(self): self.samples += 1
+        def start(self): return None
+        def stop(self): return None
+        def record(self, run_id, start_s, end_s):
+            return {"run_id": run_id, "start_s": start_s, "end_s": end_s,
+                    "samples": self.samples, "foreign_seen": self.foreign_seen,
+                    "foreign_samples": [dict(row) for row in self.foreign_samples],
+                    "peak_foreign_count": 1 if self.foreign_samples else 0,
+                    "peak_foreign_memory_mib": 890 if self.foreign_samples else 0,
+                    "retry_count": 0, "errors": list(self.errors),
+                    "card_to_itself": not self.foreign_seen,
+                    "foreign_sample_times_s": []}
+    class BaseRunner:
+        def __init__(self, run_dir, *, timed_out=False, oom=False):
+            self.run_dir = run_dir
+            self.timed_out = timed_out
+            if oom:
+                (run_dir / "run.log").write_text(
+                    "torch.cuda.OutOfMemoryError: out of memory\n", encoding="utf-8")
+        def run(self, run_id, limits, **kwargs):
+            return FakeResult(self.run_dir, timed_out=self.timed_out)
+    run_counter = [0]
+
+    def make_runner(monitor, *, timed_out=False, oom=False):
+        run_counter[0] += 1
+        run_dir = tmp_path / f"audit-run-{run_counter[0]}"
+        run_dir.mkdir()
+        records: list[dict] = []
+        state = {"shared_resource_loss": False, "infrastructure_failure": False}
+        runner = PX._MonitoredAuditRunner(
+            BaseRunner(run_dir, timed_out=timed_out, oom=oom), spec=spec,
+            runtime=world["runtime"], node="mlab_cifar10", arm="A2", seed=71001,
+            audit_dir=tmp_path / "audit-out", audit_records=records, state=state,
+            monitor_factory=lambda *args, **kwargs: monitor)
+        return runner, records, state
+
+    # Shared-card audit timeout/OOM is an infrastructure loss, not an evidence STOP.
+    runner, records, state = make_runner(FakeMonitor(foreign=True), timed_out=True)
+    with pytest.raises(PX.ProductionStop, match="shared-card audit resource loss"):
+        runner.run("audit-run", limits=None, train_seed=1, split_seed=1)
+    assert state["shared_resource_loss"] is True
+    assert state["resource_classifications"][0]["classification"] == "infrastructure_loss"
+    assert state["resource_classifications"][0]["phase"] == "audit"
+    assert records[-1]["phase"] == "audit"
+    assert records[-1]["start_observation"]["sample"] == 1
+    assert records[-1]["end_observation"]["sample"] == 2
+    assert records[-1]["end_observation"]["foreign_count"] == 1
+    assert records[-1]["production_classification"]["reason"] == "shared_card_resource_loss"
+    # A shared-card audit OOM is classified the same way.
+    runner, records, state = make_runner(FakeMonitor(foreign=True), oom=True)
+    with pytest.raises(PX.ProductionStop, match="shared-card audit resource loss"):
+        runner.run("audit-run", limits=None, train_seed=1, split_seed=1)
+    assert state["shared_resource_loss"] is True
+    # Exclusive-card timeout/OOM is not converted to an infrastructure loss here.
+    runner, records, state = make_runner(FakeMonitor(), timed_out=True)
+    result = runner.run("audit-run", limits=None, train_seed=1, split_seed=1)
+    assert result.outcome.kind == "infrastructure_failure"
+    assert state["shared_resource_loss"] is False
+    assert records[-1]["timed_out"] is True
+    assert "production_classification" not in records[-1]
+    # A successful shared audit keeps the observations and does not stop.
+    runner, records, state = make_runner(FakeMonitor(foreign=True))
+    result = runner.run("audit-run", limits=None, train_seed=1, split_seed=1)
+    assert result is not None and state["shared_resource_loss"] is False
+    assert records[-1]["end_observation"]["foreign_count"] == 1
+    # Monitor errors STOP the audit line.
+    runner, records, state = make_runner(FakeMonitor(errors=["nvidia-smi failed"]))
+    with pytest.raises(PX.ProductionStop, match="audit co-tenancy monitoring failed"):
+        runner.run("audit-run", limits=None, train_seed=1, split_seed=1)
+    assert records[-1]["errors"] == ["nvidia-smi failed"]
+
+
 def test_production_pd8_static_walk_paths_argv_and_batch_dependencies(tmp_path):
     world = _world(tmp_path)
     runtime = world["runtime"]
@@ -850,7 +983,8 @@ def test_production_pd9_recovery_affected_unit_only_and_completed_immutable():
         plan = PX.plan_recovery(loss_type, **base, completed_campaigns=("d3c:A0:mlab_cifar10__s71001",),
                                 affected_unit="d3c:A2:mlab_cifar10__s71001")
         assert plan["action"] == "recover_affected_unit" and plan["eligible"] is True
-        assert plan["recovery_unit"] == "affected_lost_unit_only"
+        assert plan["recovery_unit"] == "interrupted_campaign_and_audits"
+        assert plan["include_audits"] is True
         assert plan["rerun_completed_campaigns"] is False
         assert plan["completed_campaigns_immutable"] is True
         assert plan["automatic"] is False
@@ -1138,7 +1272,10 @@ def test_production_pd6_a5_oom_classification_is_wired_to_runner_helper(tmp_path
         record = {"run_id": "s001", "process": {"timed_out": False}}
         run_dir = oom_dir
     class Monitor:
-        def __init__(self, foreign): self.foreign_seen = foreign
+        def __init__(self, foreign):
+            self.foreign_seen = foreign
+            self.foreign_samples = ([{"sample": 1, "count": 1, "memory_mib": 512}]
+                                    if foreign else [])
     exclusive = Result()
     state = {"shared_resource_loss": False, "infrastructure_failure": False}
     record = {"run_id": "s001"}
@@ -1371,6 +1508,9 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
                                                              "fallback": None}}}
                 path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows),
                                 encoding="utf-8")
+            _populate_complete_sharing(
+                campaign_factory, arm=arm, node=node, seed=seed, runs_root=runs_root,
+                shared=(arm == "A0" and node == "mlab_cifar10" and seed == 71001))
             return runs_root
         return run
     campaign_factory.code_state_hasher = PX._gate_a_hasher
@@ -1442,7 +1582,8 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
                                             recovery_context=reconciled,
                                             affected_unit="d3c:A2:mlab_cifar10__s71001")
     assert affected_plan["action"] == "recover_affected_unit"
-    assert affected_plan["recovery_unit"] == "affected_lost_unit_only"
+    assert affected_plan["recovery_unit"] == "interrupted_campaign_and_audits"
+    assert affected_plan["include_audits"] is True
     assert affected_plan["rerun_completed_campaigns"] is False
     completed_plan = PX.production_loss_plan(
         "manager_transport_loss", runtime, recovery_context=reconciled,
@@ -1476,6 +1617,193 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
     assert stop["recovery_plan"]["eligible"] is False
 
 
+def test_production_recovery_reruns_only_interrupted_campaign_and_keeps_completed_immutable(tmp_path):
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+    class ManagerTransportStop(Exception):
+        pass
+
+    world = _world(tmp_path / "origin", attempt="attempt-01")
+    launch1 = _full_launch(tmp_path / "origin-files", world)
+    spec1 = launch1["spec"]
+    out1 = launch1["out"]
+    expected_units = PX.roster_units(spec1)
+    expected_campaigns = [R.campaign_id(spec1, arm, node, seed)
+                          for arm, node, seed in expected_units]
+    fail_index = 2  # third campaign: two completed campaigns are kept immutable
+    failing_cid = expected_campaigns[fail_index]
+    completed_expected = expected_campaigns[:fail_index]
+    pending_expected = expected_campaigns[fail_index:]
+    synthetic_nodes = {node: PX._gate_a_tree(tmp_path / "synth-nodes" / node, f"{node}-start")
+                       for node in N.NODES}
+
+    def attempt1_factory(arm, node, seed):
+        cid = R.campaign_id(spec1, arm, node, seed)
+        if cid == failing_cid:
+            def failing(*, runs_root, record_gate):
+                raise ManagerTransportStop("manager transport failed before dispatch")
+            return failing
+        def run(*, runs_root, record_gate):
+            inner = PX._gate_a_campaign(synthetic_nodes[node], node, seed,
+                                        "a" * 64, "a" * 64 if arm == "A0" else "b" * 64)
+            inner(runs_root=runs_root, record_gate=record_gate)
+            _populate_complete_sharing(
+                attempt1_factory, arm=arm, node=node, seed=seed, runs_root=runs_root)
+            return runs_root
+        return run
+    attempt1_factory.code_state_hasher = PX._gate_a_hasher
+    attempt1_factory.forecast_intervals = []
+    attempt1_factory.worker_intervals = []
+    attempt1_factory.proposer_intervals = []
+    attempt1_factory.co_tenancy_records = []
+    attempt1_factory.campaign_flags = {}
+    attempt1_factory.shared_resource_loss_state = {
+        "shared_resource_loss": False, "infrastructure_failure": False,
+        "sidecar_peak_memory_mib": 0, "resource_classifications": []}
+    with pytest.raises(PX.ProductionStop):
+        PX.run_production(
+            launch1["note_path"], launch1["note_sha256"], launch1["launch_path"],
+            launch1["runtime_path"], out1, binding_path=launch1["binding_path"],
+            binding_sha256=launch1["binding_sha256"], campaign_factory=attempt1_factory,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            audit_runner_factory=lambda node, target, arm, seed: PX.default_gate_a_audit_runner(),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    stop1 = json.loads((out1 / "STOP.json").read_text(encoding="utf-8"))
+    assert stop1["loss_type"] == "manager_transport_loss"
+    assert stop1["campaigns_done"] == completed_expected
+    assert stop1["failed_unit"]["campaign_id"] == failing_cid
+    assert stop1["recovery"]["reused_campaign_ids"] == []
+    assert (out1 / "SHA256SUMS").is_file()
+    prior_campaign_digests = {
+        cid: T.digest(out1 / arm / node / R.instance_id(spec1, node, seed))[0]
+        for cid, (arm, node, seed) in zip(completed_expected,
+                                          expected_units[:fail_index])}
+    prior_audit_digests = {
+        cid: T.digest(out1 / "audits" / arm / node / R.instance_id(spec1, node, seed))[0]
+        for cid, (arm, node, seed) in zip(completed_expected,
+                                          expected_units[:fail_index])}
+    prior_seal_sha = _sha_file(out1 / "SHA256SUMS")
+
+    prior_receipt = {
+        "schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2,
+        "attempts": [{
+            "attempt": 1, "launch_id": spec1.launch_id, "root": str(out1.resolve()),
+            "paper_commit": world["paper_commit"], "seal_sha256": prior_seal_sha,
+            "worker_host": spec1.worker["host"], "worker_gpu_uuid": spec1.worker["gpu_uuid"],
+            "gpu_model": GPU_MODEL}]}
+    world2 = dict(world)
+    world2["out"] = tmp_path / "recovery" / "attempt-02"
+    launch2 = _full_launch(tmp_path / "recovery-files", world2, attempt_override=2,
+                           prior_attempts_payload=prior_receipt)
+    spec2 = launch2["spec"]
+    out2 = launch2["out"]
+    assert spec2.attempt == 2 and spec2.launch_id == spec1.launch_id
+
+    calls: list[str] = []
+    def attempt2_factory(arm, node, seed):
+        cid = R.campaign_id(spec2, arm, node, seed)
+        def run(*, runs_root, record_gate):
+            calls.append(cid)
+            inner = PX._gate_a_campaign(synthetic_nodes[node], node, seed,
+                                        "a" * 64, "a" * 64 if arm == "A0" else "b" * 64)
+            inner(runs_root=runs_root, record_gate=record_gate)
+            if arm == "A5":
+                path = runs_root / "campaign_ledger.jsonl"
+                rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+                        if line.strip()]
+                for row in rows:
+                    if row["step"] >= 1 and row["decision"] != "campaign_summary":
+                        row["control"] = {"e1": {"forecast": {"digest": spec2.pins["a5_model"],
+                                                             "fallback": None}}}
+                path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows),
+                                encoding="utf-8")
+            _populate_complete_sharing(
+                attempt2_factory, arm=arm, node=node, seed=seed, runs_root=runs_root)
+            return runs_root
+        return run
+    attempt2_factory.code_state_hasher = PX._gate_a_hasher
+    attempt2_factory.a5_priors = {"mlgym_fmnist": SimpleNamespace(forecasts=36 * 19, fallbacks=0)}
+    attempt2_factory.forecast_intervals = []
+    attempt2_factory.worker_intervals = []
+    attempt2_factory.proposer_intervals = []
+    attempt2_factory.co_tenancy_records = []
+    attempt2_factory.campaign_flags = {}
+    attempt2_factory.shared_resource_loss_state = {
+        "shared_resource_loss": False, "infrastructure_failure": False,
+        "sidecar_peak_memory_mib": 9000, "resource_classifications": []}
+
+    def run_recovery():
+        return PX.run_production(
+            launch2["note_path"], launch2["note_sha256"], launch2["launch_path"],
+            launch2["runtime_path"], out2, binding_path=launch2["binding_path"],
+            binding_sha256=launch2["binding_sha256"], campaign_factory=attempt2_factory,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            audit_runner_factory=lambda node, target, arm, seed: PX.default_gate_a_audit_runner(),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+
+    # Tampering any completed campaign or audit byte STOPs before the new root exists.
+    first_arm, first_node, first_seed = expected_units[0]
+    prior_campaign_file = out1 / first_arm / first_node / R.instance_id(spec2, first_node, first_seed) / "campaign.json"
+    prior_campaign_original = prior_campaign_file.read_bytes()
+    prior_campaign_file.write_bytes(prior_campaign_original + b"\n")
+    with pytest.raises(PX.ProductionStop, match="verify|seal|differs"):
+        run_recovery()
+    assert not out2.exists()
+    prior_campaign_file.write_bytes(prior_campaign_original)
+    prior_audit_file = out1 / "audits" / first_arm / first_node / R.instance_id(spec2, first_node, first_seed) / "audit.json"
+    prior_audit_original = prior_audit_file.read_bytes()
+    prior_audit_file.write_bytes(prior_audit_original + b"\n")
+    with pytest.raises(PX.ProductionStop, match="verify|seal|differs"):
+        run_recovery()
+    assert not out2.exists()
+    prior_audit_file.write_bytes(prior_audit_original)
+
+    summary = run_recovery()
+    assert calls == pending_expected
+    assert failing_cid == calls[0]
+    assert not (set(completed_expected) & set(calls))
+    assert summary["verdict"] == "PASS"
+    assert summary["campaign_ids"] == expected_campaigns
+    assert summary["recovery"]["mode"] == "interrupted_campaign_plus_audits"
+    assert summary["recovery"]["reused_campaign_ids"] == completed_expected
+    assert summary["recovery"]["new_campaign_ids"] == pending_expected
+    assert summary["recovery"]["rerun_start_campaign"] == failing_cid
+    assert len(summary["campaigns"]) == 144 and len(summary["audits"]) == 144
+    assert [row["campaign_id"] for row in summary["campaign_provenance"]] == expected_campaigns
+    assert len({row["campaign_id"] for row in summary["campaign_provenance"]}) == 144
+    for row in summary["campaign_provenance"][:fail_index]:
+        assert row["attempt"] == 1 and Path(row["root"]).resolve() == out1.resolve()
+    for row in summary["campaign_provenance"][fail_index:]:
+        assert row["attempt"] == 2 and Path(row["root"]).resolve() == out2.resolve()
+    inputs = summary["analysis_inputs"]
+    assert len(inputs["campaigns"]) == 144
+    assert [row["campaign_id"] for row in inputs["campaigns"]] == expected_campaigns
+    assert len({row["campaign_id"] for row in inputs["campaigns"]}) == 144
+    assert inputs["counts"] == {"total": 144, "card_to_itself_false": 0,
+                                "card_to_itself_true": 144}
+    # Completed campaigns and audits in the prior root remained byte-identical.
+    for cid, digest in prior_campaign_digests.items():
+        index = completed_expected.index(cid)
+        arm, node, seed = expected_units[index]
+        assert T.digest(out1 / arm / node / R.instance_id(spec1, node, seed))[0] == digest
+    for cid, digest in prior_audit_digests.items():
+        index = completed_expected.index(cid)
+        arm, node, seed = expected_units[index]
+        assert T.digest(out1 / "audits" / arm / node / R.instance_id(spec1, node, seed))[0] == digest
+    assert _sha_file(out1 / "SHA256SUMS") == prior_seal_sha
+    T.verify_seal(out1, required=("STOP.json",))
+
+
 def test_production_driver_first_campaign_stop_keeps_loss_state_and_records(tmp_path):
     class FakeLease:
         def __init__(self, paths): self.paths, self.fds = list(paths), []
@@ -1499,7 +1827,10 @@ def test_production_driver_first_campaign_stop_keeps_loss_state_and_records(tmp_
             if prior_completion and arm == "A0":
                 def completed(*, runs_root, record_gate):
                     inner = PX._gate_a_campaign(world["nodes"][node], node, seed, "a" * 64, "a" * 64)
-                    return inner(runs_root=runs_root, record_gate=record_gate)
+                    result = inner(runs_root=runs_root, record_gate=record_gate)
+                    _populate_complete_sharing(
+                        factory, arm=arm, node=node, seed=seed, runs_root=runs_root, shared=True)
+                    return result
                 return completed
             def interrupted(*, runs_root, record_gate):
                 runs_root.mkdir(parents=True, exist_ok=True)
@@ -1529,9 +1860,6 @@ def test_production_driver_first_campaign_stop_keeps_loss_state_and_records(tmp_
         factory.forecast_intervals = []
         factory.worker_intervals = []
         factory.proposer_intervals = []
-        if prior_completion:
-            flags[("A0", "mlab_cifar10", 71001)] = {
-                "card_to_itself": False, "foreign_seen": False, "runs_seen": 0}
         with pytest.raises(PX.ProductionStop):
             PX.run_production(
                 launch["note_path"], launch["note_sha256"], launch["launch_path"],
@@ -1629,10 +1957,8 @@ def test_production_campaign_key_is_canonical_across_spellings_and_planner():
 
 def test_production_sharing_resolver_fails_closed_on_missing_malformed_and_conflicting():
     key = ("A0", "mlab_cifar10", 71001)
-    row_shared = {"run_id": "s001", "card_to_itself": False,
-                  "campaign_card_to_itself": False, "foreign_seen": True}
-    row_exclusive = {"run_id": "s001", "card_to_itself": True,
-                     "campaign_card_to_itself": True, "foreign_seen": False}
+    row_shared = _monitor_row("s001", foreign=True)
+    row_exclusive = _monitor_row("s001")
     entry_true = {"card_to_itself": True, "foreign_seen": False, "runs_seen": 1}
     entry_false = {"card_to_itself": False, "foreign_seen": True, "runs_seen": 1}
     assert PX.resolve_campaign_card_to_itself(None, key) == (
@@ -1659,8 +1985,7 @@ def test_production_sharing_resolver_fails_closed_on_missing_malformed_and_confl
         state={"shared_resource_loss": True})[0] is False
     assert PX.resolve_campaign_card_to_itself(
         {key: entry_true}, key,
-        co_tenancy_rows=[{"run_id": "s001", "card_to_itself": "true",
-                          "campaign_card_to_itself": True, "foreign_seen": False}])[0] is False
+        co_tenancy_rows=[dict(row_exclusive, card_to_itself="true")])[0] is False
     # Missing monitor row despite one recorded run, contradictory/malformed
     # second flag, duplicate/bad run ids and missing runs_seen all fail closed.
     assert PX.resolve_campaign_card_to_itself(
@@ -1687,9 +2012,19 @@ def test_production_sharing_resolver_fails_closed_on_missing_malformed_and_confl
     assert PX.resolve_campaign_card_to_itself(
         {key: {"card_to_itself": True, "foreign_seen": False, "runs_seen": "1"}}, key,
         co_tenancy_rows=[row_exclusive])[0] is False
+    # Raw samples overrule a clean summary flag and missing rows never export exclusive.
+    clean_with_foreign_sample = _monitor_row(
+        "s001", foreign_seen=False, foreign_samples=[{"sample": 1, "count": 1, "memory_mib": 512}])
+    assert PX.resolve_campaign_card_to_itself(
+        {key: entry_true}, key, co_tenancy_rows=[clean_with_foreign_sample]) == (
+        False, "co-tenancy foreign_seen conflicts with raw samples")
+    assert PX.resolve_campaign_card_to_itself(
+        {key: entry_true}, key, co_tenancy_rows=None) == (
+        False, "co-tenancy sharing records are missing")
     # Classification entry point also refuses missing or malformed campaign sharing state.
     class Monitor:
         foreign_seen = False
+        foreign_samples = []
     class Outcome:
         kind = "ok"
         reason = "ok"
@@ -1703,6 +2038,73 @@ def test_production_sharing_resolver_fails_closed_on_missing_malformed_and_confl
             PX.apply_production_resource_classification(
                 Result(), "A5", Monitor(), SimpleNamespace(), state, {"run_id": "s001"},
                 campaign_state=bad_state)
+    # A clean summary flag plus a foreign raw sample and a timeout is shared-card
+    # infrastructure loss, never a proposal failure.
+    shared_monitor = Monitor()
+    shared_monitor.foreign_samples = [{"sample": 1, "count": 1, "memory_mib": 512}]
+    shared_result = Result()
+    shared_result.record = {"run_id": "s001", "process": {"timed_out": True}}
+    shared_state = {"shared_resource_loss": False, "infrastructure_failure": False}
+    class FakeOutcome:
+        kind = "ok"
+        reason = "ok"
+        def to_dict(self): return {"kind": self.kind, "reason": self.reason}
+    class FakeRunOutcome:
+        @staticmethod
+        def infrastructure_failure(reason, **detail):
+            value = FakeOutcome(); value.kind = "infrastructure_failure"; value.reason = reason
+            return value
+        @staticmethod
+        def divergent(reason, **detail):
+            value = FakeOutcome(); value.kind = "divergent"; value.reason = reason
+            return value
+    entry = PX.apply_production_resource_classification(
+        shared_result, "A2", shared_monitor, SimpleNamespace(RunOutcome=FakeRunOutcome),
+        shared_state, {"run_id": "s001"},
+        campaign_state={"card_to_itself": True, "foreign_seen": False, "runs_seen": 0})
+    assert entry["classification"] == "infrastructure_loss"
+    assert shared_state["shared_resource_loss"] is True
+
+
+def test_production_sharing_resolver_rejects_writer_ledger_probes():
+    key = ("A0", "mlab_cifar10", 71001)
+    ids = ["s000_baseline"] + [f"s{i:03d}" for i in range(1, 20)]
+    rows = [_monitor_row(run_id) for run_id in ids]
+    flags = {key: {"card_to_itself": True, "foreign_seen": False, "runs_seen": len(ids)}}
+    assert PX.resolve_campaign_card_to_itself(
+        flags, key, co_tenancy_rows=rows, ledger_run_ids=ids, worker_run_ids=ids) == (True, None)
+    # Probe 1: an unrelated monitor id.
+    replaced = [dict(row) for row in rows]
+    replaced[-1] = dict(replaced[-1], run_id="other")
+    assert PX.resolve_campaign_card_to_itself(
+        flags, key, co_tenancy_rows=replaced, ledger_run_ids=ids, worker_run_ids=ids) == (
+        False, "co-tenancy monitor run ids differ from the campaign ledger")
+    # Probe 2: zero runs and no monitor rows despite 20 ledger runs.
+    zero = {key: {"card_to_itself": True, "foreign_seen": False, "runs_seen": 0}}
+    assert PX.resolve_campaign_card_to_itself(
+        zero, key, co_tenancy_rows=[], ledger_run_ids=ids, worker_run_ids=ids)[0] is False
+    # Probe 3: a raw foreign sample with clean summary flags.
+    dirty = [dict(row) for row in rows]
+    dirty[-1] = _monitor_row(
+        ids[-1], foreign_seen=False, foreign_samples=[{"sample": 3, "count": 1, "memory_mib": 890}])
+    assert PX.resolve_campaign_card_to_itself(
+        flags, key, co_tenancy_rows=dirty, ledger_run_ids=ids, worker_run_ids=ids) == (
+        False, "co-tenancy foreign_seen conflicts with raw samples")
+    # Probe 4: monitor rows missing entirely.
+    assert PX.resolve_campaign_card_to_itself(
+        flags, key, co_tenancy_rows=None, ledger_run_ids=ids, worker_run_ids=ids) == (
+        False, "co-tenancy sharing records are missing")
+    # Factory worker-interval ids must equal the ledger and monitor ids.
+    assert PX.resolve_campaign_card_to_itself(
+        flags, key, co_tenancy_rows=rows, ledger_run_ids=ids,
+        worker_run_ids=ids[:-1]) == (
+        False, "co-tenancy worker interval run ids differ from the campaign ledger")
+    # runs_seen must equal the ledger count even for a shared flag.
+    bad_seen = {key: {"card_to_itself": False, "foreign_seen": False, "runs_seen": 1}}
+    shared_rows = [_monitor_row(run_id, row_flag=False, campaign_flag=False) for run_id in ids]
+    assert PX.resolve_campaign_card_to_itself(
+        bad_seen, key, co_tenancy_rows=shared_rows, ledger_run_ids=ids, worker_run_ids=ids) == (
+        False, "campaign runs_seen conflicts with the campaign ledger")
 
 
 def test_production_sharing_export_never_emits_exclusive_on_bad_injected_flags(tmp_path):
@@ -1717,7 +2119,7 @@ def test_production_sharing_export_never_emits_exclusive_on_bad_injected_flags(t
         def wait_healthy(self): return True
         def stop(self): return None
 
-    def run_case(name, flag_present, flag_value):
+    def run_case(name, target_flags):
         world = _world(tmp_path / name, attempt=f"attempt-{name}")
         launch = _full_launch(tmp_path / name, world)
         spec = launch["spec"]
@@ -1726,10 +2128,10 @@ def test_production_sharing_export_never_emits_exclusive_on_bad_injected_flags(t
             (arm, node, seed): {"card_to_itself": True}
             for arm in spec.arms for node in spec.nodes for seed in spec.instance_seeds[node]}
         target = ("A0", "mlab_cifar10", 71001)
-        if flag_present:
-            flags[target] = {"card_to_itself": flag_value}
-        else:
+        if target_flags is _MISSING:
             flags.pop(target)
+        else:
+            flags[target] = target_flags
         state = {"shared_resource_loss": False, "infrastructure_failure": False,
                  "sidecar_peak_memory_mib": 0, "resource_classifications": [],
                  "forecast_active": False}
@@ -1739,13 +2141,11 @@ def test_production_sharing_export_never_emits_exclusive_on_bad_injected_flags(t
                 inner = PX._gate_a_campaign(world["nodes"][node], node, seed, "a" * 64, "b" * 64)
                 inner(runs_root=runs_root, record_gate=record_gate)
                 if (arm, node, seed) == target:
-                    co_records.append({
-                        "run_id": "s001", "card_to_itself": False,
-                        "campaign_card_to_itself": False, "foreign_seen": True,
-                        "peak_foreign_count": 1, "peak_foreign_memory_mib": 512,
-                        "samples": 1, "foreign_samples": [{"sample": 1, "count": 1,
-                                                          "memory_mib": 512}],
-                        "retry_count": 0, "errors": []})
+                    ids = _ledger_run_ids(runs_root)
+                    co_records.extend(_monitor_row(run_id, foreign=True) for run_id in ids)
+                    factory.worker_intervals.extend(
+                        {"start_s": 0.0, "end_s": 0.1, "duration_s": 0.1,
+                         "run_id": run_id, "node": node} for run_id in ids)
                 return runs_root
             return run
         factory.code_state_hasher = PX._gate_a_hasher
@@ -1780,12 +2180,14 @@ def test_production_sharing_export_never_emits_exclusive_on_bad_injected_flags(t
         assert file_rows["counts"]["card_to_itself_true"] == 0
         return a0
 
-    consistent = run_case("sharing-false", True, False)
+    consistent = run_case("sharing-false", {
+        "card_to_itself": False, "foreign_seen": True, "runs_seen": 20})
     assert "card_to_itself_reason" not in consistent
-    for name, present, value in (("sharing-absent", False, None),
-                                 ("sharing-true", True, True),
-                                 ("sharing-string", True, "false")):
-        row = run_case(name, present, value)
+    for name, value in (("sharing-absent", _MISSING),
+                        ("sharing-true", {"card_to_itself": True, "foreign_seen": False,
+                                          "runs_seen": 20}),
+                        ("sharing-string", {"card_to_itself": "false"})):
+        row = run_case(name, value)
         assert row["card_to_itself"] is False
         assert row.get("card_to_itself_reason")
 
@@ -1811,7 +2213,7 @@ def test_production_sharing_export_reconciles_monitor_ids_and_cumulative_flag(tm
         flags = {
             (arm, node, seed): {"card_to_itself": True, "foreign_seen": False, "runs_seen": 0}
             for arm in spec.arms for node in spec.nodes for seed in spec.instance_seeds[node]}
-        flags[target] = {"card_to_itself": True, "foreign_seen": False, "runs_seen": 1}
+        flags[target] = {"card_to_itself": True, "foreign_seen": False, "runs_seen": 20}
         state = {"shared_resource_loss": False, "infrastructure_failure": False,
                  "sidecar_peak_memory_mib": 0, "resource_classifications": [],
                  "forecast_active": False}
@@ -1820,12 +2222,15 @@ def test_production_sharing_export_reconciles_monitor_ids_and_cumulative_flag(tm
             def run(*, runs_root, record_gate):
                 inner = PX._gate_a_campaign(world["nodes"][node], node, seed, "a" * 64, "b" * 64)
                 inner(runs_root=runs_root, record_gate=record_gate)
-                if (arm, node, seed) == target and provide_row:
-                    co_records.append({
-                        "run_id": "base", "card_to_itself": True,
-                        "campaign_card_to_itself": row_value, "foreign_seen": False,
-                        "peak_foreign_count": 0, "peak_foreign_memory_mib": 0,
-                        "samples": 1, "foreign_samples": [], "retry_count": 0, "errors": []})
+                if (arm, node, seed) == target:
+                    ids = _ledger_run_ids(runs_root)
+                    if provide_row:
+                        co_records.extend(
+                            _monitor_row(run_id, campaign_flag=row_value)
+                            for run_id in ids)
+                    factory.worker_intervals.extend(
+                        {"start_s": 0.0, "end_s": 0.1, "duration_s": 0.1,
+                         "run_id": run_id, "node": node} for run_id in ids)
                 return runs_root
             return run
         factory.code_state_hasher = PX._gate_a_hasher
