@@ -623,6 +623,11 @@ releases the proposer itself if the driver is dead (G8-2, SIGKILL gap); launch f
 
 **05:37 heartbeat:** holder OK; Compute compiling launch-08 totals (terminal report in progress); Local idle; Writer verification rounds.
 
+**06:07 inspection:** **D.3c smoke launch-08 COMPLETE PASS** (756d8c7a): 8/8 campaigns, 160/160 runs ok, exit 0, verdict PASS; A5 forecasts 47 / fallbacks 0;
+263 calls, 474k tokens; 4 shared-card runs recorded (3 campaigns card_to_itself=false); 1 monitor retry; attempt GPU-h 3.42, cumulative ≈12.94; proposer
+released (watchdog release-record 500 defect: inherited gpu0.lock fd — lease verified free). → result validation vs the signed note sent to the reviewer.
+Author informed.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
