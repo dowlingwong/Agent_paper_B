@@ -725,6 +725,8 @@ and reproduced worker dispatch during a freeze (3/3 + 3/3) → Local: single dis
 
 **20:07 heartbeat:** Local on the single dispatch choke point; Writer added a manager-call freeze reproduction (c6895c33); TASL-2 still down (≈14.5 h).
 
+**20:37 heartbeat:** Local running suites (R17 dispatch choke point); Writer checked R17 dispatch + harness ancestry (5c65966a); Compute probing hosts.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
