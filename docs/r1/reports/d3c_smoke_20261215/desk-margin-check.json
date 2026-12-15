@@ -1,0 +1,52 @@
+{
+ "schema": "d3c_desk_margin_check/v1",
+ "task": "compute/20261213-10",
+ "fixture_harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "fixture_files": {
+  "controlled_proposals.json": "bd51f1718aeacde99f398796205f47cb3cf03beb8361c0452d9670a381112e05",
+  "a0_proposals.json": "9da47750cc724b90f5d91fb639ddd5176914eb28a72652328506487a62a17ac0",
+  "expected.json": "ce106d9e09f3398e0081496211ca90ca8acf2b67d2b5ccb850a6863f70bd9a01",
+  "baseline_receipt.json": "7fd5c303180a1226945170661f5383b1875c46b035f23d22b542301f7a65aee1"
+ },
+ "fixed_fixture_observations": {
+  "controlled_decisions": ["baseline", "skipped", "kept", "not_run_duplicate", "campaign_summary"],
+  "controlled_e1_actions": ["skip", "execute", "execute"],
+  "controlled_e2_actions": [["verify", "continue"]],
+  "controlled_worker_runs": 6,
+  "controlled_llm_calls": 3,
+  "controlled_verify_pairs": [[0.8, 0.6, 0.2], [0.8, 0.6, 0.2]],
+  "a0_decisions": ["baseline", "kept", "not_run_inert", "discarded", "campaign_summary"],
+  "a0_worker_runs": 3,
+  "a0_llm_calls": 3
+ },
+ "keep_interface": "E1 execute/skip and E2 keep/discard; one charged manager call per proposal and one worker run per execution plus baseline inside W=20",
+ "existing_margin_implementation": {
+  "path": "r1/c3/d3_controllers.py",
+  "class": "LadderController",
+  "eta_law": "eta_node = c * sigma_node with c in the 121-point grid {-3.00, -2.95, ..., +3.00}",
+  "keep_rule": "bayes_threshold/v1 with threshold-carrier KeepPrior(mu=-eta, tau=1, sigma=1), exact t* = eta",
+  "accounting": "rule layer off, execute every proposal once, no verify; one worker run per execution plus baseline in W=20",
+  "comparability": "uses observed oriented validation increment only; no learned forecast (A3/A5), no E1 rule-layer screen or KG verify (A2/A3/A5), not strict-improvement A0"
+ },
+ "t1_launch_constants": {
+  "path": "docs/r1/reports/arms_t1_20261206/a1_a2_constants.json",
+  "sha256": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c",
+  "sigma_node": {
+   "mlab_cifar10": 0.02126268458898224,
+   "mlgym_fmnist": 0.004375999475774913,
+   "mlgym_breakout_minatar": 8.438601792785187
+  },
+  "frozen_ladder_c_present": false,
+  "prospective_source": "a separately pre-declared, frozen development-only fit on released T1 development labels before production; no fit on smoke outputs"
+ },
+ "added_cost_if_fifth_arm": {
+  "campaigns": 36,
+  "roster_increase_fraction": 0.25,
+  "central_144_projection_gpu_hours": 77.7,
+  "added_central_gpu_hours_approx": 19.4,
+  "note": "uses the smoke-backed projection in reports/20261215-10-projection-preflight.md; smoke roster stays four arms"
+ },
+ "recommendation": "Do not add a fifth margin arm to the smoke or silently to D.3c. If wanted in production, freeze a development-only T1 margin and controller/arm spec under its own review; otherwise use a labelled offline/replay proxy from released arms.",
+ "fits_margin_on_smoke_outputs": false,
+ "performance_claim": false
+}

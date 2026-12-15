@@ -1,0 +1,138 @@
+{
+ "attempt_totals_two_card_gpu_hours": {
+  "attempt_1": 0.0,
+  "attempt_2": 3.2e-05,
+  "attempt_3": 0.00704,
+  "attempt_4c": 0.7552,
+  "attempt_5": 1.593327,
+  "attempt_6": 1.755998,
+  "attempt_7": 1.389244,
+  "attempt_8": 3.42328
+ },
+ "note_sha256": "519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440",
+ "proposer_leases_tasl7": {
+  "proposer_20261213b_attempts_1_3": {
+   "ended_utc": "2026-12-14T00:38:53Z",
+   "gpu_hours": 3.9025,
+   "note": "one continuous proposer lease shared by attempts 1,2,3 (no restart)",
+   "record": "d3c_proposer_20261213b/proposer/gpu-lease.json",
+   "seconds": 14049.0,
+   "started_utc": "2026-12-13T20:44:44Z"
+  },
+  "proposer_20261214a_attempt_4_prep": {
+   "ended_utc": "2026-12-14T05:34:07Z",
+   "gpu_hours": 0.119673,
+   "note": "attempt-4/4b preparation proposer lease; launch-04 and launch-04b stopped before attempt root creation",
+   "record": "d3c_proposer_20261214a/proposer/gpu-lease.json",
+   "seconds": 430.824588,
+   "started_utc": "2026-12-14T05:26:57Z"
+  },
+  "proposer_20261214b_attempt_4c": {
+   "ended_utc": "2026-12-14T08:26:23Z",
+   "gpu_hours": 0.748066,
+   "record": "d3c_proposer_20261214b/proposer/gpu-lease.json",
+   "seconds": 2693.037529,
+   "started_utc": "2026-12-14T07:41:30Z"
+  },
+  "proposer_20261214c_attempt_5": {
+   "ended_utc": "2026-12-14T10:27:32Z",
+   "gpu_hours": 1.322229,
+   "record": "d3c_proposer_20261214c/proposer/gpu-lease.json",
+   "seconds": 4760.02512,
+   "started_utc": "2026-12-14T09:08:12Z"
+  },
+  "proposer_20261214d_attempt_6": {
+   "ended_utc": "2026-12-14T18:44:13Z",
+   "gpu_hours": 1.214717,
+   "record": "d3c_proposer_20261214d/proposer/gpu-lease.json",
+   "seconds": 4372.981397,
+   "started_utc": "2026-12-14T17:31:21Z"
+  },
+  "proposer_20261214e_attempt_7": {
+   "ended_utc": "2026-12-14T22:55:23Z",
+   "gpu_hours": 1.297566,
+   "record": "d3c_proposer_20261214e/proposer/gpu-lease.json",
+   "seconds": 4671.237947,
+   "started_utc": "2026-12-14T21:37:32Z"
+  },
+  "proposer_20261215a_attempt_8": {
+   "ended_utc": "2026-12-15T04:02:15Z",
+   "gpu_hours": 2.071789,
+   "record": "d3c_proposer_20261215a/proposer/gpu-lease.json",
+   "seconds": 7458.441205,
+   "started_utc": "2026-12-15T01:57:57Z"
+  },
+  "staging_20261213a": {
+   "ended_utc": "2026-12-13T18:41:05Z",
+   "gpu_hours": 0.618397,
+   "note": "staging session before attempt 1; report 20261213-10-lease-release-and-pinmap says counts toward the note 6.2 GPU-h threshold",
+   "record": "d3c_proposer_20261213a/proposer/gpu-lease.json",
+   "seconds": 2226.229329,
+   "started_utc": "2026-12-13T18:03:59Z"
+  }
+ },
+ "reconciliation": "Prior reports computed 4.7800 GPU-h before attempt 5 from rounded two-card attempt figures, omitting the 0.6184 GPU-h staging lease (20261213a) despite the report stating it counts toward the note threshold. Exact lease-record sum excluding staging = 12.9463 GPU-h; all recorded held leases including staging = 13.5647 GPU-h; adding the 25 s workerpeak measurement = 13.5716 GPU-h. Rounded prior chain 12.9418 differs from exact by 0.0045 GPU-h from rounded inputs.",
+ "schema": "d3c_smoke_lease_accounting/v1",
+ "task": "compute/20261213-10",
+ "totals": {
+  "all_recorded_leases_gpu_hours": 13.564692,
+  "all_recorded_leases_seconds": 48832.890692,
+  "attempt_8_per_campaign_two_card_gpu_hours": 0.42791,
+  "attempt_8_two_card_gpu_hours": 3.42328,
+  "excluding_staging_20261213a_gpu_hours": 12.946295,
+  "prior_report_chain_exact_lease_sum_gpu_hours": 12.946295,
+  "prior_report_chain_reported_gpu_hours": 12.9418,
+  "proposer_tasl7_gpu_hours": 11.294938,
+  "proposer_tasl7_seconds": 40661.777115,
+  "staging_20261213a_gpu_hours": 0.618397,
+  "worker_tasl2_gpu_hours": 2.269754,
+  "worker_tasl2_seconds": 8171.113577
+ },
+ "worker_leases_tasl2": {
+  "attempt_1_launch_01": {
+   "gpu_hours": 0.0,
+   "seconds": 0.0,
+   "source": "STOP.json lease_held_seconds; no lease"
+  },
+  "attempt_2_launch_02": {
+   "gpu_hours": 3.2e-05,
+   "seconds": 0.11471373900712933,
+   "source": "STOP.json lease_held_seconds"
+  },
+  "attempt_3_launch_03": {
+   "gpu_hours": 0.00704,
+   "seconds": 25.343637691999902,
+   "source": "STOP.json lease_held_seconds"
+  },
+  "attempt_4c_launch_04c": {
+   "gpu_hours": 0.007134,
+   "seconds": 25.682919555008993,
+   "source": "STOP.json lease_held_seconds"
+  },
+  "attempt_5_launch_05": {
+   "gpu_hours": 0.271098,
+   "seconds": 975.9522994169965,
+   "source": "STOP.json lease_held_seconds"
+  },
+  "attempt_6_launch_06": {
+   "gpu_hours": 0.541281,
+   "seconds": 1948.6117907660082,
+   "source": "STOP.json lease_held_seconds"
+  },
+  "attempt_7_launch_07": {
+   "gpu_hours": 0.091678,
+   "seconds": 330.0416402860137,
+   "source": "STOP.json lease_held_seconds"
+  },
+  "attempt_8_launch_08": {
+   "gpu_hours": 1.351491,
+   "seconds": 4865.366575313994,
+   "source": "smoke-summary.json lease_held_seconds"
+  }
+ },
+ "workerpeak_measurement": {
+  "gpu_hours": 0.006944,
+  "held_seconds_derived_from_logs": 25,
+  "note": "pre-smoke FMNIST workerpeak engineering measurement under its own gpu lease; driver.log start 2026-12-13T20:04:58Z, done 2026-12-13T20:05:23Z = 25 s = 0.006944 GPU-h; no gpu-lease.json record"
+ }
+}
