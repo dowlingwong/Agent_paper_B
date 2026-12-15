@@ -1,0 +1,20 @@
+collected_utc=2026-12-15T12:07:58Z
+--- Mac SSH to 100.120.160.70 ---
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_ip_rc=255
+--- Mac SSH alias tasl2 ---
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_alias_rc=255
+--- Mac ping ---
+PING 100.120.160.70 (100.120.160.70): 56 data bytes
+Request timeout for icmp_seq 0
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+ping_rc=2
+--- Mac tailscale ping ---
+ping "100.120.160.70" timed out
+2026/12/15 13:08:23 no reply
+ts_ping_rc=1
+--- tailscale status peer ---
+100.120.160.70  tasl-2.tail01023.ts.net   calt2008lzx@     linux    active; relay "lax", tx 2184 rx 0       

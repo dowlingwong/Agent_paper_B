@@ -1,0 +1,3 @@
+2026-12-15T12:08:26Z
+tasl7_ping_rc=1
+tasl7_tcp22_rc=124

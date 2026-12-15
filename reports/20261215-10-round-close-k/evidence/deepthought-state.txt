@@ -1,0 +1,35 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+collected_utc=2026-12-15T12:08:40Z
+host=deepthought user=dwong
+--- condor_q dwong ---
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+--- condor_q all ---
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+--- condor_status total ---
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   375     9     334        31       0          0      1        0      0
+
+         Total   375     9     334        31       0          0      1        0      0
+--- nvidia-smi ---
+NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 2 %
+compute_app_count=0 compute_app_memory_MiB=0
+--- own long-running fixture check ---
+3951598 22-11:11:25 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+--- df ---
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.1T  385G  643G  38% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1001T  331T  76% /ceph

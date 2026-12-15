@@ -1,0 +1,82 @@
+collected_utc=2026-12-15T12:07:52Z
+--- job b root listing ---
+total 32
+drwxrwxr-x  7 dowling dowling 4096 Dec 14 22:10 .
+drwxrwxr-x 29 dowling dowling 4096 Dec 14 23:29 ..
+drwxrwxr-x  2 dowling dowling 4096 Dec 14 22:10 focused
+drwxrwxr-x 17 dowling dowling 4096 Dec 14 22:10 harness_tip
+drwxrwxr-x 16 dowling dowling 4096 Dec 14 22:10 paper_base
+drwxrwxr-x 16 dowling dowling 4096 Dec 14 22:10 paper_tip
+-rw-rw-r--  1 dowling dowling 3098 Dec 14 22:33 run.log
+drwxrwxr-x  2 dowling dowling 4096 Dec 14 22:33 suite
+--- job c root listing ---
+total 72
+drwxrwxr-x  7 dowling dowling  4096 Dec 14 23:29 .
+drwxrwxr-x 29 dowling dowling  4096 Dec 14 23:29 ..
+-rw-rw-r--  1 dowling dowling    50 Dec 14 23:29 DONE
+drwxrwxr-x  2 dowling dowling  4096 Dec 14 23:05 focused
+drwxrwxr-x 17 dowling dowling  4096 Dec 14 23:05 harness_tip
+drwxrwxr-x 16 dowling dowling  4096 Dec 14 23:05 paper_base
+drwxrwxr-x 16 dowling dowling  4096 Dec 14 23:05 paper_tip
+-rw-rw-r--  1 dowling dowling 33258 Dec 14 23:29 run.log
+-rw-rw-r--  1 dowling dowling   860 Dec 14 23:29 SHA256SUMS
+drwxrwxr-x  2 dowling dowling  4096 Dec 14 23:29 suite
+--- job c find markers ---
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/focused/watchdog.log 99
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/focused/compare.json 182
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/SHA256SUMS 860
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/suite/paper-compare.json 32882
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/suite/paper-base.log 637699
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/suite/paper-tip.log 637551
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/suite/progress.log 93
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/DONE 50
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/run.log 33258
+--- job c paper-compare if found ---
+file=/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/suite/paper-compare.json sha256=261b254c07bf37b212dc3d111a95f958ff7c4be8b583c4934cdced0cd5e06865
+keys ['focused', 'harness', 'interpreter', 'paper', 'selection_check']
+--- job b find markers ---
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/focused/compare.json 182
+--- proposer evidence ---
+total 444
+drwxrwxr-x 2 dowling dowling   4096 Dec 14 20:02 .
+drwxrwxr-x 4 dowling dowling   4096 Dec 14 17:57 ..
+-rw-r--r-- 1 dowling dowling    398 Dec 14 17:58 adapter-argv.json
+-rw-r--r-- 1 dowling dowling      0 Dec 14 17:58 adapter-health.err
+-rw-r--r-- 1 dowling dowling    138 Dec 14 17:58 adapter-health.json
+-rw-r--r-- 1 dowling dowling    672 Dec 14 17:58 adapter-models.json
+-rw-r--r-- 1 dowling dowling      8 Dec 14 17:58 adapter.pid
+-rw-r--r-- 1 dowling dowling     49 Dec 14 17:58 DONE
+-rw-rw-r-- 1 dowling dowling   1368 Dec 14 20:02 driver.log
+-rw-r--r-- 1 dowling dowling     66 Dec 14 17:58 gpu-after.csv
+-rw-r--r-- 1 dowling dowling    126 Dec 14 17:58 gpu-apps.csv
+-rw-rw-r-- 1 dowling dowling    100 Dec 14 17:57 gpu-before.csv
+-rw-rw-r-- 1 dowling dowling    300 Dec 14 20:02 gpu-lease.json
+-rw-r--r-- 1 dowling dowling      0 Dec 14 17:58 health-adapter.log
+-rw-r--r-- 1 dowling dowling      0 Dec 14 17:58 health.err
+-rw-r--r-- 1 dowling dowling     15 Dec 14 17:58 health.json
+-rw-r--r-- 1 dowling dowling 325358 Dec 14 20:02 llama-server.log
+-rw-r--r-- 1 dowling dowling    672 Dec 14 17:58 models.json
+-rw-r--r-- 1 dowling dowling    518 Dec 14 17:58 proposer-attestation.json
+-rw-r--r-- 1 dowling dowling    362 Dec 14 17:58 proposer-identity.json
+-rw-r--r-- 1 dowling dowling  20949 Dec 14 17:58 props.json
+-rw-r--r-- 1 dowling dowling    821 Dec 14 20:02 release-record.json
+-rw------- 1 dowling dowling     65 Dec 14 17:57 release-token.txt
+-rw-r--r-- 1 dowling dowling   1487 Dec 14 17:58 run-record.txt
+-rw-r--r-- 1 dowling dowling      8 Dec 14 17:57 server.pid
+-rw-r--r-- 1 dowling dowling    846 Dec 14 17:58 SHA256SUMS
+-rw-r--r-- 1 dowling dowling      0 Dec 14 17:58 watchdog-health.err
+-rw-r--r-- 1 dowling dowling    158 Dec 14 17:58 watchdog-health.json
+-rw-r--r-- 1 dowling dowling     72 Dec 14 17:58 watchdog.log
+proposer-attestation.json sha256=4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719
+proposer-identity.json sha256=3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d
+adapter-argv.json sha256=011056d93338688d6a52bbced4289178a7a510b7958e0349aab1302347d6fadb
+gpu-lease.json sha256=3367a433f34573052221dac4b90ea7ae7af6044b3032df603938a4f17de69796
+release-record.json sha256=1d225e48191e1b526f2e34612185d57d68d2453990d9b46a9284b0ec36a37b6c
+release-token mode=600 size=65
+--- proposer top level ---
+total 20
+drwxrwxr-x  4 dowling dowling 4096 Dec 14 17:57 .
+drwxrwxr-x 29 dowling dowling 4096 Dec 14 23:29 ..
+drwxrwxr-x  2 dowling dowling 4096 Dec 14 20:02 proposer
+drwxrwxr-x  2 dowling dowling 4096 Dec 14 17:57 runtime
+-rw-------  1 dowling dowling  175 Dec 14 17:57 token-presence.json

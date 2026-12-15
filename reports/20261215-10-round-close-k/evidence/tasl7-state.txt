@@ -1,0 +1,54 @@
+collected_utc=2026-12-15T12:07:45Z
+hostname=TASL-7
+user=dowling
+uptime_s=2026-12-07 00:44:20
+proc_uptime=703405.98 16550786.06
+boot_id=afe8302b-94e4-4026-a8d1-3d4360c5c647
+kernel=Linux 6.8.0-149-generic
+loadavg=0.00 0.00 0.00 1/970 3984061
+--- nvidia-smi totals ---
+NVIDIA GeForce RTX 4090, 24564 MiB, 12019 MiB, 0 %, 580.196.07
+--- foreign compute apps aggregate (count/memory only) ---
+compute_app_count=2 compute_app_memory_MiB=11960
+--- our matching processes (d3c/smoke/watchdog/llama-server) ---
+our_matching_process_count=0
+--- tmux ---
+no server running on /tmp/tmux-1011/default
+--- user scopes ---
+scopes_d3c_count=0
+--- locks ---
+total 12
+drwxrwxr-x 2 dowling dowling 4096 2026-11-04T08:55:15Z bin
+-rw-rw-r-- 1 dowling dowling    0 2026-12-03T20:12:48Z cpus-0-3.lock
+-rw-rw-r-- 1 dowling dowling    0 2026-12-03T20:12:48Z cpus-12-15.lock
+-rw-rw-r-- 1 dowling dowling    0 2026-12-03T20:12:48Z cpus-16-31.lock
+-rw-rw-r-- 1 dowling dowling    0 2026-12-03T20:12:48Z cpus-4-7.lock
+-rw-rw-r-- 1 dowling dowling    0 2026-12-14T17:57:57Z gpu0.lock
+drwx------ 2 dowling dowling 4096 2026-11-15T13:24:05Z _to_delete
+-rw-rw-r-- 1 dowling dowling   76 2026-11-18T17:18:00Z trackp_evidence.log
+gpu0_lock=LOCK_FREE
+--- surviving paths ---
+present /home/dowling/r1_tracks
+present /home/dowling/r1_trackp
+present /home/dowling/r1_locks
+present /home/dowling/r1_tracks/d3c_smoke_20261213a
+present /home/dowling/r1_tracks/d3c_proposer_20261215a
+present /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b
+present /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c
+--- checkouts ---
+checkout /home/dowling/r1_tracks/d3c_smoke_20261213a/paper HEAD=8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4 dirty=0
+checkout /home/dowling/r1_tracks/d3c_smoke_20261213a/harness HEAD=100dd560a3819853aebe2d366eca581e0bd3014a dirty=0
+--- watchdog suite roots ---
+root=/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b
+  DONE=absent
+  STATUS=absent
+  paper-compare=absent
+  SHA256SUMS=absent
+root=/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c
+  DONE=D3C_WATCHDOG_FIX_SUITES_DONE 2026-12-15T07:29:25Z
+  STATUS=absent
+  paper-compare=absent
+  SHA256SUMS_sha256=c9d6a56d250eca5df8082dcaa46a53c9034ff1638ec5ffc22e4af1ef58b37c9a
+--- disk ---
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  1.9T  1.5T  347G  81% /

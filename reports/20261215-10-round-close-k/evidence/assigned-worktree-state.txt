@@ -1,0 +1,10 @@
+collected_utc=2026-12-15T12:09:04Z
+branch=compute-20261209-round155
+HEAD=b787b04b9bc52df53fcedafec55c928a1e639bcf
+status_total_lines=985
+status_code_count  665 ??
+status_code_count  318 AD
+status_code_count    2 MM
+untracked_top_level=665
+staged_summary= 318 A;   2 M;
+worktree_preserved=yes (no checkout/reset/clean/add/commit performed on this worktree)

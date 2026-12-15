@@ -1,0 +1,61 @@
+{
+  "utc": "2026-12-15T12:09:12Z",
+  "journal_path": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/round.json",
+  "round": "0bdef5cdb6c7439ab21a57a459721d1a",
+  "phase": "work",
+  "journal_time": "2026-12-15T12:05:58+00:00",
+  "total_intents": 480,
+  "status_counts": {
+    "submitted": 463,
+    "present": 11,
+    "absent": 6
+  },
+  "recent_since_2026-12-14T20:00:00Z_count": 24,
+  "today_2026-12-15_count": 13,
+  "latest_intent_time": "2026-12-15T07:05:12+00:00",
+  "recent_without_terminal_field_count": 8,
+  "recent_without_terminal_field_reconciliation": {
+    "d3c-monitor-retry-suites-20261214d": {
+      "time": "2026-12-14T20:22:07+00:00",
+      "status": "submitted",
+      "terminal_overlay": "named Compute report/overlay (FS-1, launch-08 prep a/c, G8-1/Gate A, monitor-retry d, launch-07 prep b STOP)"
+    },
+    "d3c-launch07-prep-20261214b": {
+      "time": "2026-12-14T20:56:15+00:00",
+      "status": "submitted",
+      "terminal_overlay": "named Compute report/overlay (FS-1, launch-08 prep a/c, G8-1/Gate A, monitor-retry d, launch-07 prep b STOP)"
+    },
+    "d3c-fs1-rerun-20261215a": {
+      "time": "2026-12-15T00:37:58+00:00",
+      "status": "submitted",
+      "terminal_overlay": "named Compute report/overlay (FS-1, launch-08 prep a/c, G8-1/Gate A, monitor-retry d, launch-07 prep b STOP)"
+    },
+    "d3c-launch08-prep-20261215a": {
+      "time": "2026-12-15T00:41:06+00:00",
+      "status": "submitted",
+      "terminal_overlay": "named Compute report/overlay (FS-1, launch-08 prep a/c, G8-1/Gate A, monitor-retry d, launch-07 prep b STOP)"
+    },
+    "d3c-launch08-prep-20261215c": {
+      "time": "2026-12-15T01:21:48+00:00",
+      "status": "submitted",
+      "terminal_overlay": "named Compute report/overlay (FS-1, launch-08 prep a/c, G8-1/Gate A, monitor-retry d, launch-07 prep b STOP)"
+    },
+    "d3c-launch08-prep-20261215b": {
+      "time": "2026-12-15T01:22:57+00:00",
+      "status": "submitted",
+      "terminal_overlay": "named Compute report/overlay (FS-1, launch-08 prep a/c, G8-1/Gate A, monitor-retry d, launch-07 prep b STOP)"
+    },
+    "d3c-launch08-gate-a-g81-20261215a": {
+      "time": "2026-12-15T02:02:38+00:00",
+      "status": "submitted",
+      "terminal_overlay": "named Compute report/overlay (FS-1, launch-08 prep a/c, G8-1/Gate A, monitor-retry d, launch-07 prep b STOP)"
+    },
+    "d3c-launch08-gate-a-go-20261215a": {
+      "time": "2026-12-15T02:40:38+00:00",
+      "status": "submitted",
+      "terminal_overlay": "named Compute report/overlay (FS-1, launch-08 prep a/c, G8-1/Gate A, monitor-retry d, launch-07 prep b STOP)"
+    }
+  },
+  "active_own_jobs": [],
+  "note": "All 24 recent intents are terminal: 16 carry a terminal overlay; 8 are terminal via the named Compute reports (FS-1 DONE, launch-08 prep a/c DONE, prep b STOP preserved, G8-1/Gate A DONE, monitor-retry d terminal, launch-07 prep b STOP preserved). No new submission, intent, job name or remote ID this round."
+}
