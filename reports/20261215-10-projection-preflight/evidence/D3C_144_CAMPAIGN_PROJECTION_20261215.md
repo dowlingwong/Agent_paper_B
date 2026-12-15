@@ -27,7 +27,8 @@ planning revision `codex/paper-bc-restart-dec13` `d24a0159efe51d4ca382e2299a9fb5
   402 MiB, sidecar reserve 9,360 MiB, headroom 2,048 MiB → available after resident sidecar **14,802 MiB**;
   CIFAR requires 1,110+9,360+2,048 = 12,518 (spare **2,284 MiB**); Breakout requires 952+9,360+2,048 = 12,360
   (spare **2,442 MiB**). The same pinned A5 service measured **9,748 MiB total peak** (402 idle + 9,346
-  incremental) within the 9,360 MiB reserve (14 MiB margin; smoke process peak 9,338 MiB); health digest
+  incremental; incremental within the 9,360 MiB reserve by 14 MiB, equivalently total ≤ 402+9,360 = 9,762;
+  smoke process peak 9,338 MiB); health digest
   `a27ed3f1…`; three fixture forecasts 6.4317 s warm-up, then 0.0780 s / 0.0776 s; 12 finite normalized bins;
   the service is node-independent.
 - **144-campaign projection = 77.68 GPU-h central** (conservative: attempt-8 held rate scaled by node
@@ -76,8 +77,9 @@ launch-08 paper checkout (`4e023faf`) and runtime-08/launch-08 pins: deployment 
 `ok`, version `A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b`, fixed E1
 fixture identity `record_sha256 f9948ba0…`, `call_index 21`, `sigma_node 0.004375999475774913`. Forecast
 latencies 6.4317 s (first-call warm-up), 0.0780 s, 0.0776 s (total 6.5874 s); 12 finite normalized
-probabilities. nvidia-smi peak **9,748 MiB total** = 402 idle + **9,346 MiB incremental**, within the
-9,360 MiB launch reserve; smoke sidecar process peak was 9,338 MiB. Job wall ≈23 s (05:18:42–05:19:05Z).
+probabilities. nvidia-smi peak **9,748 MiB total** = 402 idle + **9,346 MiB incremental**: the incremental peak is
+within the 9,360 MiB launch reserve (14 MiB margin; equivalently total 9,748 ≤ 402+9,360 = 9,762);
+smoke sidecar process peak was 9,338 MiB. Job wall ≈23 s (05:18:42–05:19:05Z).
 
 **Fit inequality (admission code's double-counting form, unchanged):**
 `24,564 − 402 (idle) − 9,360 (sidecar reserve) = 14,802 MiB available`;

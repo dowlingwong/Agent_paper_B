@@ -12,7 +12,7 @@
    "mlgym_breakout_minatar": 38.071,
    "mlgym_fmnist": 11.681
   },
-  "node_preflight_summary_sha256": "c40740e6e3e750b5f8f4357466cf08951e5a2bf5b182ed177bfa5b7427463ee1",
+  "node_preflight_summary_sha256": "8987d6e45806b467400cb95978b1a0a74daef99d754430a4f945ba0979bcbe07",
   "preflight_train_ratio_worker_run_seconds_alt": {
    "mlab_cifar10": 4.6117,
    "mlgym_breakout_minatar": 40.1677

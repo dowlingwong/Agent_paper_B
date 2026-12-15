@@ -1,5 +1,5 @@
-1167cc9f1bf2085974e33f870f80e9edf9edbfffe039a1a4deed21cdb4496acb  ./D3C_144_CAMPAIGN_PROJECTION_20261215.md
-cd07ffbd797ee3f18807ecb034a3c22d2c9f9aa8d80d00b97ad24b5f8feb39d6  ./node-preflight-summary.json
+f5051ff18471f2a8147751f343c6967455c3d9e42dceb8d31704c838f0a73955  ./D3C_144_CAMPAIGN_PROJECTION_20261215.md
+8987d6e45806b467400cb95978b1a0a74daef99d754430a4f945ba0979bcbe07  ./node-preflight-summary.json
 8b847131bdb715721e07425a57546658da47df8eb513b78f0fd9629972c19255  ./node-preflight/logs/cifar2/driver.log
 3178b2178ab0f0c671a7d1f293b10ebd8b398f4e272c6e7c11a8dac30f9f5f8b  ./node-preflight/logs/cifar2/mlab_cifar10-seed0.log
 1717a9a9345cc484a106edb33f0c6d4238871e6a1f674ba3f2a5ca760ab6b26f  ./node-preflight/logs/cifar2/mlab_cifar10-seed1.log
@@ -46,4 +46,4 @@ f2886f01df3f5d8dce767af20c4c1710e6a2c92a06552f85852c226e178dd16f  ./node-preflig
 52de03653fb30f37d158bb0703d1b727822025f6c052c190d8acaace6a08f635  ./node-preflight/scripts/run_cifar_preflight_20261215b.sh
 3e78c269dde34390732084034a6588608840e8d722fff27f2126f2316182494a  ./node-preflight/scripts/run_preflight_20261215a.sh
 752aab1dc172864da9d15ebbe5a5b7b3aaab5a8ecdd30a2898fbad1480ac2642  ./node-preflight/scripts/sitecustomize.py
-ba40ef6c5923c2d5e95c721cb42623d731565a0542f1483e022bc1186cd380c7  ./projection.json
+282cce4c61d21e023c1788aa5dd219b3b12a90efb805e8e2f78d9583adae69db  ./projection.json

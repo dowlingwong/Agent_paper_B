@@ -3,8 +3,9 @@
 **Task.** `compute/20261213-10` (D.3c engineering smoke follow-up, coordinator card
 `tasks/compute/20261213-10-d3c-launch.md` on `origin/coord/coordinator` `9c50ec6a4`, section
 "15 Dec ~06:20 — launch-08 validation: VALID WITH GAPS (reviewer 4e493635); close the smoke", item 2).
-**Status.** Delivered; independent review requested; no production launch, no protected read, no signed file
-or pin changed. `ENGINEERING_ONLY`, `evidence_authority = false`.
+**Status.** Delivered; independent review ACCEPT WITH MINORS (review branch commit 42a326b8e; four
+non-blocking minor documentation fixes applied in the follow-up commit on this branch); no production
+launch, no protected read, no signed file or pin changed. `ENGINEERING_ONLY`, `evidence_authority = false`.
 **Base SHAs at start.** `origin/main` `4b34b38c5e3403462ad969cc10eeb641ac64d4d1`; `origin/coord/coordinator`
 `9c50ec6a4451abd456649ea7d9e9f9be24a132f5`; `origin/coord/compute` `756d8c7af5e06b922e610ebec988af659db61e49`;
 planning revision `codex/paper-bc-restart-dec13` `d24a0159efe51d4ca382e2299a9fb592050d93fa`.
@@ -22,7 +23,7 @@ planning revision `codex/paper-bc-restart-dec13` `d24a0159efe51d4ca382e2299a9fb5
   1,024 MiB by 86 MiB** → production admission needs worker reserve **≥1,110 MiB**; **Breakout requires
   `jax312`**, not `torch312`. Both co-reside with the pinned A5 sidecar: available 14,802 MiB; CIFAR
   requires 12,518 (spare 2,284 MiB PASS); Breakout requires 12,360 (spare 2,442 MiB PASS). Sidecar measured
-  once (node-independent): peak 9,748 MiB total = 9,346 incremental, within 9,360 MiB reserve; health digest
+  once (node-independent): peak 9,748 MiB total = 402 idle + 9,346 incremental; incremental within 9,360 MiB reserve by 14 MiB (total ≤ 402+9,360=9,762); health digest
   `a27ed3f1…`; 3 fixture forecasts 6.432 s warm-up then 0.078/0.078 s; 12 finite normalized bins.
 - **144-campaign projection:** **77.68 GPU-h central** (conservative attempt-8 rate scaled by node wall:
   CIFAR 16.21 + FMNIST 20.54 + Breakout 40.93), **61.89 GPU-h** lower (one launch staging amortized),
@@ -44,12 +45,12 @@ all raw scripts/logs/samples/rc/manifests under `node-preflight/`).
 
 | Item | SHA-256 |
 |---|---|
-| `D3C_144_CAMPAIGN_PROJECTION_20261215.md` | `1167cc9f1bf2085974e33f870f80e9edf9edbfffe039a1a4deed21cdb4496acb` |
-| `projection.json` | `ba40ef6c5923c2d5e95c721cb42623d731565a0542f1483e022bc1186cd380c7` |
-| `node-preflight-summary.json` | `cd07ffbd797ee3f18807ecb034a3c22d2c9f9aa8d80d00b97ad24b5f8feb39d6` |
-| `node-preflight/scripts/measure_worker_cifar_v2.py` | `812192cdb9a7bfd4f33c3978148ba816a3357876b737c64a75a0ea620b6111b` |
+| `D3C_144_CAMPAIGN_PROJECTION_20261215.md` | `f5051ff18471f2a8147751f343c6967455c3d9e42dceb8d31704c838f0a73955` |
+| `projection.json` | `282cce4c61d21e023c1788aa5dd219b3b12a90efb805e8e2f78d9583adae69db` |
+| `node-preflight-summary.json` | `8987d6e45806b467400cb95978b1a0a74daef99d754430a4f945ba0979bcbe07` |
+| `node-preflight/scripts/measure_worker_cifar_v2.py` | `812192cdb9a7bfd4f33c3978148ba816a3357876b737c64a75a0ea620b61131b` |
 | `node-preflight/scripts/measure_sidecar.py` | `f356a192abd02a2d2c354aa7f62a88bd5fb727ab716ec7c25f4dbe3332c9995b` |
-| `SHA256SUMS` | see `shasum -a 256 SHA256SUMS` in evidence; outer seal |
+| `SHA256SUMS` | `98edfce752066855432a23d752390d2391c6f784636838f710ec88edfb109da7` |
 
 Cross-reference: the sealed smoke engineering summary is on branch
 `compute-20261215-10-engineering-summary` (`D3C_SMOKE_ENGINEERING_SUMMARY_20261215.md` sha256
@@ -58,8 +59,27 @@ Cross-reference: the sealed smoke engineering summary is on branch
 
 ## Independent review
 
-Pending: independent reviewer branch from this deliverable tip; verdict/branch/`REVIEW.md` hash recorded
-here after the review commits.
+**Verdict: ACCEPT WITH MINORS** — no blocking or major findings. Reviewer branch
+`review-20261215-10-projection-preflight` @ `42a326b8e2004e7d6c7a0b4ad0515ca1cf10916e` (independent
+reviewer, did not write the deliverable); reviewed deliverable tip `d47ac549bf5f3f0cfc31b94050ec7e7d11bac0d4`;
+`REVIEW.md` copied to `reports/20261215-10-projection-preflight/REVIEW.md`, sha256
+`a96bbf3a4cf8b9f048c251dde6abf7854e919c2696d2966886a3e81b414c9c7d`. The reviewer independently verified
+the 49/49 seal, all raw logs/samples/manifests, fit arithmetic, projection arithmetic and policy limits.
+
+Four non-blocking minors, applied after the reviewed tip in the follow-up commit carrying this report
+(no substantive value, fit, projection or policy conclusion changed; the sealed evidence was re-sealed
+and its new hashes are the table above):
+- **M1** corrected the report hash typo for `measure_worker_cifar_v2.py` (64 hex chars ending `b61131b`).
+- **M2** corrected the stale `node_preflight_summary_sha256` embedded in `projection.json` to the sealed
+  `node-preflight-summary.json` hash `8987d6e4…`.
+- **M3** clarified sidecar wording: incremental `9,346 MiB ≤ 9,360 MiB` reserve (14 MiB margin),
+  equivalently total `9,748 ≤ 402 + 9,360 = 9,762`.
+- **M4** renamed `fit_at_old_reserve_1024` to `fit_with_recommended_reserve_1110` and added explicit
+  `fit_with_old_reserve_1024_verdict = FAIL (shortfall 86 MiB)`.
+Cosmetic reviewer notes were checked; totals remain computed from unrounded values (central 77.68,
+lower 61.89, sensitivity 133.74 GPU-h). The failed CIFAR attempt-1 logs/rc remain preserved as
+disclosed; `mlgym_fmnist.worker_peak_mib = 990` is an advisory cross-reference to the earlier sealed
+FP16/FMNIST workerpeak report, not used in any arithmetic.
 
 ## Running, idle and blocked
 

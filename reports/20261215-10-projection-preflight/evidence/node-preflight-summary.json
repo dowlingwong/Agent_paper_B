@@ -75,7 +75,7 @@
   "incremental_peak_mib": 9346,
   "job_wall_seconds_approx": 23,
   "launch_reserve_mib": 9360,
-  "note": "The pinned A5 service is node-independent (same model/deployment/feature contract); measured once under the same lease and used for both node co-residence fits. Sidecar process peak in smoke was 9,338 MiB; this preflight nvidia-smi total peak 9,748 MiB = 402 idle + 9,346 incremental, within the 9,360 MiB launch reserve.",
+  "note": "The pinned A5 service is node-independent (same model/deployment/feature contract); measured once under the same lease and used for both node co-residence fits. Sidecar process peak in smoke was 9,338 MiB; this preflight nvidia-smi total peak 9,748 MiB = 402 idle + 9,346 incremental; incremental 9,346 is within the 9,360 MiB reserve (14 MiB margin), equivalently total 9,748 <= 402 + 9,360 = 9,762.",
   "nvidia_smi_max_mib": 9748,
   "nvidia_smi_min_mib": 402,
   "nvidia_smi_samples": 106,
@@ -161,7 +161,8 @@
      "seed": 2
     }
    ],
-   "fit_at_old_reserve_1024": {
+   "fit_with_old_reserve_1024_verdict": "FAIL: 1024 < measured peak 1110 MiB (shortfall 86 MiB)",
+   "fit_with_recommended_reserve_1110": {
     "available_after_sidecar_mib": 14802,
     "headroom_mib": 2048,
     "required_mib": 12518,
