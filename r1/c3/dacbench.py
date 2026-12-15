@@ -745,4 +745,3 @@ def validate_transition_kernels(n: int = 6) -> dict[str, int]:
                 raise KernelError(f"terminal state not absorbing for {task} n={n} r={r}")
         checked[task] = count
     return checked
-
