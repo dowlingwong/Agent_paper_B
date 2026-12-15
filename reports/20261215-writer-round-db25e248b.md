@@ -39,3 +39,5 @@ Writer verification **PASS**. Compared extracted PDF text with the released aggr
 - The [budget pilot](20261214-01-frozen-map-check.md) needs 19 bindings, current registry checks, runner integration, isolation and cost verification, full review and signed dispatch. [Paper C Q1 v1.2](20261214-02-design-paperc-q1-v12.md) awaits independent recheck and author decisions on comparator and scope. G1 remains closed as a Q1 gate. [Late digits Q2](20261213-16-q2-freeze-stop.md) remains stopped.
 
 No protected access, server work, launch, retry, release or main push.
+
+Verified task branch tip [dab0eecce42e0bf2f966951e2e07acad33f45a4c](https://github.com/dowlingwong/Agent_paper_B/commit/dab0eecce42e0bf2f966951e2e07acad33f45a4c). The delivery adds only this reference.
