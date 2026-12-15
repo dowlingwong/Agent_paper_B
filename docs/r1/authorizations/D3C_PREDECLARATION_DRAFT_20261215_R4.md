@@ -4,7 +4,8 @@
 retry or analysis. The coordinator signs only after independent acceptance.
 A separate reviewed production launch note is required. **Not ready for
 signature.** Four decisions remain pending author confirmation. The production
-driver, audit-inclusive cost receipt and final watchdog binding are also open.
+driver and integrated launch checks remain open. The watchdog component
+and cost calculation below are ready for review.
 
 **Question.** On three code-editing tasks, how much does the final program
 improve over the starting program under each of four fixed policies? Each
@@ -34,7 +35,11 @@ is on `local-20261212-d3c-b3-rebind`, outside the published baseline.
 R3 applied M10 of the combined review and [Compute’s binding table](https://github.com/dowlingwong/Agent_paper_B/blob/b0fa4853165adc47807f0bad8e759fea5366419f/reports/20261215-10-production-binding-table.md)
 (SHA-256 `f798fd461c9ec54533ff0b6627a6cc3a3640768128fc5fb15f8364823a5b8683`).
 R4 proposes to supersede the table’s whole-stage restart rule in §8.4.
-The earlier drafts and signed smoke documents remain intact.
+This update to [the first R4 draft](https://github.com/dowlingwong/Agent_paper_B/blob/ec0064ced474ed46456fb3557e448f5b8a8d6bae/docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R4.md)
+uses [Compute’s receipts](https://github.com/dowlingwong/Agent_paper_B/tree/b21743de423858cded4e3fa3640a5845903cf57e/reports/20261215-10-r3-compute-items/evidence)
+and the [production driver assignment](https://github.com/dowlingwong/Agent_paper_B/blob/b4236b16e083e2c216f28a432dcd66089ef855fe/tasks/local/20261215-02-d3c-production-driver.md).
+The header records the receipt manifest and key file hashes. No smoke
+approval extends to production.
 
 **Authority.** R1-D3-ORDER, R1-D3C-SCOPE-Q1-Q8, R1-D3C-POLICIES, R1-STEP-ORDER,
 R1-HOST-FREE, R1-CARD-SHARE, R1-NO-TIMEOUT and R1-PROCESS-TIERS. The D.3c stage
@@ -65,7 +70,11 @@ headroom_mib: 2048
 max_foreign_processes: 0
 infrastructure_recovery: pending_author_confirmation_section_8.4
 production_driver_commit: null
-audit_inclusive_projection_sha256: null
+compute_receipts_commit: b21743de423858cded4e3fa3640a5845903cf57e
+compute_manifest_sha256: d5775bfbe30a9a676f06a40d9a3ba18b8617bca1d4541bcaaca19a3469f9943a
+proposer_pins_sha256: 4a558b7bf7d7c1cc44da77b91f8af00f2bee1b7e951929df3212a917d91b3b90
+production_driver_delta_sha256: 93122e7ee82b2c42e623b41cd1ba6189552f293a6b29d1195560316b59adfb25
+audit_inclusive_projection_sha256: f13f1dc84af6ef4a7f3f468eaba4ab9091b3cb7d721e0bb8a0eda134773f3ec0
 arms_frozen_record_sha256: 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
 paper_code_candidate: 4e023faf137e3ca1904e14f2b6714bc34e4a4b20
 paper_code_tree: 4661f1794054883892e3ae458dbd5d5f8e077c9a
@@ -77,8 +86,13 @@ smoke_driver_sha256: 5fdb57445fe7dd15359174c0fe89b590a1e432aa27b6c9be334a5ace140
 runner_sha256: 01dbac1380350e405aeccb9c6707a2ccd800a24c387888916e2b30ee3fabecd0
 sidecar_launcher_sha256: feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c
 health_adapter_sha256: 02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d
-watchdog_commit: null
-watchdog_sha256: null
+watchdog_commit: 8f137627efdddde2d6cda92ee493057310930830
+watchdog_tree: 5c49550835c5a79c3a4966623e60822f8f0bef47
+watchdog_sha256: 9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05
+heartbeat_sender_sha256: a0192dc408fd0225a8275b2308cb47a8f0e76469d78d800e4805459e8bd1568b
+watchdog_tests_sha256: ce4c2fc737ea146fb1521fa1fa421821d9732314c4a40db45b7f9d05273943e7
+watchdog_suite_sha256: 261b254c07bf37b212dc3d111a95f958ff7c4be8b583c4934cdced0cd5e06865
+watchdog_review_sha256: d6db98f0a2e98e23c6d15becec61a1a3353f59e0c5fad690ad2c3d0579a151b1
 analysis_sha256: da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca
 seed_namespace_record_sha256: ca8bdb13b8d7d3efb4099bbdf7bfd8a206911f5574e760bebc30291c10e0c4c0
 sigma_source_sha256: 945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67
@@ -98,9 +112,9 @@ signed_by: null
 | Q3 | 12 instances per node | 3 nodes × 12 instances × 4 arms = 144 campaigns. |
 | Q4 | (a) W = 20 worker runs plus 80 proposer calls | `counted_in_w`: the baseline is one of the 20 worker runs; proposal, retry and verify charges remain inside W. |
 | Q5 | (a) `history` memory | Disclosed as different from T0's memory mode; the C4 prompt/features use the same 80-call horizon online and offline. |
-| Q6 | (a) beside the TASL-2 worker | Keep the sidecar idle throughout training. Verify fit at admission. No automatic move to another card. |
+| Q6 | (a) beside the TASL-2 worker | Load the sidecar only for A5. Keep it idle throughout training. Verify fit at admission. No automatic move to another card. |
 | Q7 | (a) R1-D3-OUTCOMES2 (b) and (d) only | Compute/accounting and mechanism counts; no Y(w) curve. |
-| Q8 | 150 GPU-h reporting threshold | Use max(150, reviewed central projection including audits). See §8.1 for the provisional check. Report before signature and notify the author immediately on reaching the line. Continue under R1-NO-TIMEOUT (3). |
+| Q8 | 150 GPU-h reporting threshold | Use max(150, reviewed central projection including audits). See §8.1 for the audit allowance. Report before signature and notify the author immediately on reaching the line. Continue under R1-NO-TIMEOUT (3). |
 
 The stage uses validation-only search metrics. It produces no training data,
 selects or tunes no arm, and reads no test label or evaluation value.
@@ -141,8 +155,11 @@ selected and has no fixed call index in this stage.
 `launch_paper_commit` identifies the published integration baseline for
 **this draft**. The two trees agree on the file pins in §§3–4.
 The smoke driver binds the engineering checks only. It fixes the smoke roster
-and cannot dispatch 144 production campaigns. Neither tree includes the production watchdog. Before signing, the coordinator must reconcile
-the production implementation and watchdog with these pins, record the
+and cannot dispatch 144 production campaigns. Neither tree includes the
+production watchdog. Local builds the driver from `3ab5a3be680971647a19a05becb8754b35161139`,
+which changes only a G.5 test relative to the baseline. Before signing,
+the coordinator must reconcile the production implementation and
+watchdog with these pins, record the
 exact reviewed integration commit and tree, and recheck all pins. A later
 commit requires an explicit reviewed rebind. No commit here is a launch order.
 
@@ -294,8 +311,11 @@ Use the same TASL-7 proposer for every instance. These pins come from
 the [launch-08 binding](https://github.com/dowlingwong/Agent_paper_B/blob/b0fa4853165adc47807f0bad8e759fea5366419f/reports/20261215-10-g81/evidence/binding/runtime-08.json)
 and the [identity and attestation](https://github.com/dowlingwong/Agent_paper_B/tree/b0fa4853165adc47807f0bad8e759fea5366419f/reports/20261215-10-launch08-final/evidence/proposer).
 The [T1 build record](c3_t1_labels_20261128.md#L21) identifies the same binary.
-Check the files and process arguments again at launch. A smoke receipt
-cannot establish the identity or ownership of a production process.
+Use `proposer_pins.json` for the fixed model, build, flags, decoding
+and schema. Record the actual process IDs, observation times, device
+identity, lease paths and endpoints for this launch. Check all files and
+process arguments again. A smoke receipt cannot establish the identity
+or ownership of a production process.
 
 | Item | Fixed value or SHA-256 |
 |---|---|
@@ -317,8 +337,10 @@ server and adapter endpoints, paths and complete argv in the launch note.
 
 Use `trackg_v2_diff_prompt/v1` with history, thinking off, `temperature=0.2`,
 `max_tokens=4096`, `cache_prompt=false` and the structure-only
-`manager_proposal/v2-diff` response format and parser. Keep all other
-sampling defaults of the pinned server. The manager takes the first eight
+`manager_proposal/v2-diff` response format and parser. Require exactly four
+strings (`rationale`, `summary`, `objective`, `diff`). Charge a malformed
+proposal and leave it invalid. Keep the pinned server’s remaining
+sampling defaults. The manager takes the first eight
 hex digits of SHA-256 of the UTF-8 string `{instance_seed}:{step}` as a
 base-16 integer. Use the harness step unchanged for all arms and reissues.
 
@@ -445,15 +467,16 @@ no foreign process. Preserve baseline, audit and service STOP rules.
 If the sidecar exceeds its reserve or overlaps training, stop on the
 placement violation. Apply §8.2 to any shared campaign.
 
-Keep the smoke driver’s placement for all arms. It starts the sidecar
-once before the loop and stops it after the loop
-([`run_smoke` lifecycle](../../../r1/c3/d3c_smoke.py#L2281)).
-Only A5 requests sidecar forecasts during search. Apply the full §8.1
-free-memory requirement even to A0, A2 and A3. Record service residence, peak memory and counts
-of owned and foreign processes per campaign. Without the service the
-illustrative free memory would rise from 14,802 to 24,162 MiB. Unloading
-it only for other arms could make an identical edit fit only there.
-Do not assume such a change in the production driver.
+**Placement differs from the smoke.** The [smoke driver](../../../r1/c3/d3c_smoke.py#L2281)
+kept the service loaded across all four arms. Under PD-6, load it only
+for A5. Verify it is absent for A0, A2 and A3. Record service residence,
+peak memory, available memory and owned and foreign process counts by arm.
+With the §8.1 idle load and reserve, A5 has about 14,802 MiB left for
+the worker and other overheads. The other arms have about 24,162 MiB.
+An edit that fits in memory under the other arms could fail under A5.
+Report charged proposal failures by arm alongside the gains. Keep
+infrastructure losses separate under §8.4. The comparison cannot separate this memory effect
+from differences in the edits the policy chooses.
 
 **Controller inputs.** As in the [smoke driver](../../../r1/c3/d3c_smoke.py#L1717),
 set `sigma_local = sigma_structural = sigma_node` and `delta_n = 0.0`
@@ -559,16 +582,21 @@ attempt. Preserve both records. Breakout passed three seeds. Fashion-MNIST
 has the eight-campaign smoke and the separate worker peak measurement.
 These checks establish feasibility only.
 
-Reserve **at least 1,110 MiB** for the worker on every node. The smoke’s
-1,024 MiB falls 86 MiB short on CIFAR-10. Reserve 9,360 MiB for the sidecar
-and 2,048 MiB headroom. The measured sidecar increment was 9,346 MiB
-(9,748 total less 402 idle), leaving 14 MiB within its reserve. At the
-minimum worker reserve, require 12,518 MiB free before placement. In the
-preflight accounting, 24,564 − 402 − 9,360 = 14,802 MiB remained after
-sidecar placement. Subtracting the full 12,518 MiB requirement from that
-remainder gives 2,284 MiB in that conservative check. Breakout’s reported
-2,442 MiB used its measured 952 MiB peak. Use the full reserve for admission.
-Recheck actual free memory and enforce zero forecast/training overlap.
+Reserve **at least 1,110 MiB** for the worker on every task and keep
+2,048 MiB of headroom. The smoke worker reserve fell 86 MiB short on
+CIFAR-10. A5 also needs a 9,360 MiB sidecar reserve. The measured
+increment was 9,346 MiB (9,748 total less 402 idle), only 14 MiB below
+that reserve. Apply these minimum free-memory checks before placement.
+
+| Arm | Worker + headroom + resident service (MiB) | Minimum free (MiB) |
+|---|---:|---:|
+| A0, A2, A3 | 1,110 + 2,048 + 0 | 3,158 |
+| A5 | 1,110 + 2,048 + 9,360 | 12,518 |
+
+Raise the required total by any increase in the worker reserve. Recheck
+actual memory after loading A5, verify the reserve and remaining worker
+capacity, and enforce zero forecast/training overlap. Require §8.2 for
+every arm. These thresholds do not guarantee that each edit will fit.
 
 **Cost including terminal audits.** The published 77.68 GPU-h central
 estimate covers search and its staging allowance. It omits C6. At 48
@@ -578,23 +606,25 @@ Using the §4.1 `projection.json` full-run estimates in seconds, the larger
 case adds `48 × 20 × (6.9155 + 13.2841 + 43.2958) / 3600 = 16.9321`
 worker GPU-h. The smaller case adds half. Neither is an audit measurement.
 
-| Writer check in GPU-h | Before audits | Audit assumption | Worker only during audits | Both leases during audits |
-|---|---:|---|---:|---:|
-| Lower, one staging period | 61.89 | All unchanged | 70.36 | 78.82 |
-| Central search, full audit allowance | 77.68 | All distinct | 94.61 | 111.54 |
-| Full calls at Breakout speed during search | 133.74 | All distinct | **150.67** | **167.60** |
+Compute’s `audit_inclusive_projection.json` gives the following totals.
+Each range runs from all finals unchanged to all finals distinct from
+their starts. The task mix for audits stays fixed in every row.
 
-The stress case exceeds 150 GPU-h even with only the worker held during
-audits. The audit mix stays at 48 campaigns per task in every row.
-Holding the proposer idle during serial audits doubles the added lease
-cost. Use the two-lease allowance until the reviewed schedule establishes
-otherwise. The estimates omit additional losses and restarts.
+| Search scenario (GPU-h) | Before audits | Worker only during audits | Both leases during audits |
+|---|---:|---:|---:|
+| Lower, one staging period | 61.89 | 70.36–78.82 | 78.82–95.75 |
+| Central | 77.68 | 86.15–94.61 | 94.61–111.54 |
+| Full calls at Breakout speed | 133.74 | 142.21–150.67 | **150.67–167.60** |
 
-**Pending Compute.** Before signing, bind Compute’s sealed, reviewed
-audit-inclusive projection and lease schedule. Reconcile these checks
-and report max(150, reviewed central projection) to the author. The
-current reporting line remains **150 GPU-h**. At the first crossing,
-notify the author immediately and continue unless a separate STOP applies.
+Plan for **111.54 GPU-h** in the central case until a reviewed schedule
+shows the idle proposer can be released during serial audits. The stress
+case crosses 150 GPU-h with both leases even if every final equals its
+start. With only the worker held, the all-distinct case also crosses.
+These estimates omit extra losses, restarts and queue waits. Before
+signature, review the projection and lease schedule and report
+`max(150, reviewed central projection)` to the author. The current line
+is **150 GPU-h**. At the first crossing, notify the author immediately
+and continue unless a separate STOP applies.
 Count each physical card’s held time once, including staging, idle periods,
 failed attempts and retries. Separate deployment, verification, sidecar
 and audit costs. The smoke used 13.56 GPU-h across all attempts including
@@ -628,23 +658,34 @@ monitoring and never repeats a scientific observation.
 Use the [sidecar launcher](../reports/20261214-10-consolidated/evidence/d3c_sidecar_launcher.py)
 at the header hash. Rehash `d3c_health_adapter.py` against the bound
 [proposer record](https://github.com/dowlingwong/Agent_paper_B/blob/b0fa4853165adc47807f0bad8e759fea5366419f/reports/20261215-10-launch08-final/evidence/proposer/run-record.txt).
-**Final watchdog binding pending.** The [first candidate](https://github.com/dowlingwong/Agent_paper_B/blob/65e4f7b38ff2cc67fb76a96da9ca90933a7c2d3c/tools/d3c_proposer_release_watchdog.py)
-and its [conditional review](https://github.com/dowlingwong/Agent_paper_B/blob/15e2cc787c1e352e542b53bc54cf1482275198f6/REVIEW.md)
-are history only. Never reuse the smoke watchdog, runtime, attestation
-or lease. Before signature require all of the following.
+
+**Reviewed component.** The [watchdog commit](https://github.com/dowlingwong/Agent_paper_B/commit/8f137627efdddde2d6cda92ee493057310930830)
+binds `tools/d3c_proposer_release_watchdog.py`, `tools/d3c_proposer_heartbeat.py`
+and `r1/tests/test_d3c_proposer_release_watchdog.py` in header order.
+The [independent review](https://github.com/dowlingwong/Agent_paper_B/blob/e20b583f4bb0ea105bc5c29f1eed9286e9e06d57/REVIEW.md)
+accepted the component with minors. Job `d3c-watchdog-fix-suites-20261215c`
+passed all nine focused tests. Its `job-c-pass/suite/paper-compare.json`
+records zero new failure or error IDs against `97417f5e`, with no
+exclusions. The older job on `65e4f7b3` failed and remains closed.
+
+**Integration still required.** The threaded service uses a five-second
+handler timeout. The nominal release budget after the last heartbeat is
+20 s silence + 0.25 s polling + 15 s graceful shutdown + 5 s forced
+shutdown + 10 s lease wait = 50.25 s before recording. An in-flight
+heartbeat can add time. Measure loss to recorded release in Gate A.
+Never reuse the smoke watchdog, runtime, attestation or lease.
 
 1. On TASL-7 start with `9>&-` and close inherited descriptors above
    stderr. Bind the watchdog only to the Tailscale interface. Keep the
    token private (mode `0600`). Verify staged health with `released=false`
    and `armed=false`. At driver start require a successful authenticated
    `POST /heartbeat` and verify `armed=true` before dispatch.
-2. Send heartbeats about every five seconds only while both the original
-   wrapper and driver are alive. Check process identity on every beat.
-   A surviving sender must cease on either death. Bound the silence
-   interval with `--heartbeat-timeout-s` at most 20 seconds. Isolate
-   request handling from expiry checks with a threaded server or a hard
-   per-request limit of at most 20 seconds. A stalled request must never
-   delay expiry past the end-to-end release bound.
+2. Bind `--interval 5 --timeout 5` on the sender and
+   `--heartbeat-timeout-s 20` on the watchdog. Pass the original wrapper
+   and driver PIDs. The sender checks liveness and zombie state, but a PID
+   can be reused. Verify process identity through the integration on
+   every beat. A surviving sender must cease on either death. A stalled
+   request must never delay expiry past the end-to-end release bound.
 3. Preserve the driver exit code. On exit or catchable termination
    (`EXIT`, `INT`, `TERM`, `HUP`) request authenticated `POST /release`.
    On a failed heartbeat or watchdog death, freeze new dispatch, log and
@@ -659,10 +700,10 @@ or lease. Before signature require all of the following.
    Verify the successful release record, absence of the owned processes
    and free lock independently even on exit zero. A missing or FAILED
    record blocks dispatch and requires escalation.
-5. Require a zero-new-failure matched paper suite on the hardened tip,
-   focused liveness tests, committed independent acceptance and integration
-   in the production tree. Only then bind the final commit, source and
-   test hashes, exact wrapper and argv, suite receipt and review.
+5. Rehash both tools and their tests in the integrated production tree.
+   Bind the wrapper and exact argv, including first-failure monitoring
+   independent of the sender’s three-failure exit. Recheck the integrated
+   tree under §9. A source change needs new hashes, tests and review.
 
 ### 8.4 Attempt integrity and retries
 
@@ -705,6 +746,8 @@ only the lost work within that unit. Completed campaigns stay closed.
 The smoke driver cannot serve as the production driver. Require the
 reviewed production commit and tree, driver digest, runtime schema,
 wrapper, full dependency list and synthetic receipts before signing.
+The header digest of `production_driver_delta.json` binds the proposed
+PD-1 through PD-10 requirements. It cannot fill `production_driver_commit`.
 Gate A must demonstrate these changes under separate engineering authority.
 
 | Check | Acceptance condition |
@@ -712,9 +755,9 @@ Gate A must demonstrate these changes under separate engineering authority.
 | Roster and decisions | Remove smoke-only node and seed assumptions from constants, controller, fallback, GPU checks, node spec, paths and validation. Exercise all three tasks × four arms with stubs, through C6 including reuse, failure and disjoint run IDs. Check §4.2 request bytes, §6 scales, 20/80 caps, C4 boundary calls and per-call verification. |
 | Runtime | Walk every bound path, argv and hash including nested runtime references. Verify the launch-08 driver interpreter `/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3` and its LightGBM import separately from §8.1 worker interpreters. Verify both hosts and the routable adapter endpoint before Gate A. |
 | Isolation and data | Use sibling delegated scopes and a live fork/join probe. Exercise a non-evidence worker on each task inside the 8 GiB worker scope. Verify both image manifests, Route 1 snapshots, Breakout with no data directory and `XLA_PYTHON_CLIENT_PREALLOCATE=false`. |
-| Memory | Exercise the longest admissible history prompt at call 80, including the actual bounded C4 input. The call-21 fixture left only 14 MiB. Verify peak within reserve, full admission for each arm and zero forecast/training overlap. |
-| Attestation | Check a fresh attestation no older than 24 h at launch. For a multi-day run, recheck live identity, GPU, ownership, lease and health at every root. Proposed renewal pending Compute review. Before expiry obtain a hash-linked renewal for the same live process under an explicitly reviewed renewal rule. Test the 24 h boundary. Reject stale or changed identity and require a new binding on restart. |
-| Transport | Remove the smoke driver’s explicit 600 s LLM read timeout and override the harness default. Verify no LLM or sidecar inference read deadline throughout the client and adapter path. Test a delayed reply with a simulated clock. Retain bounded health probes. An operator may classify documented loss of progress under §8.4. |
+| Memory | Exercise the longest admissible history prompt at call 80, including the actual bounded C4 input. The call-21 fixture left only 14 MiB. Verify peak within reserve, both §8.1 admission thresholds, sidecar absence outside A5 and zero forecast/training overlap. |
+| Attestation | Require an observation at or after signature and at most 24 h old at launch. At each root verify health, identity, GPU, ownership, lease, model and a record no older than 24 h. Under PD-2, link each renewal to the prior digest within 12 h of the previous observation for the same live process. Test both 12 h and 24 h boundaries. Reject a gap, changed identity or stale record. Restart requires a new binding. |
+| Transport | Remove the smoke driver’s explicit 600 s LLM read timeout and override the harness default. Verify no LLM or sidecar inference read deadline throughout the client and adapter path. Test a reply delayed beyond 600 s with a simulated clock. Bound connection establishment and health probes. An operator may classify documented loss of progress under §8.4. |
 | Recovery | Exercise §8.2–8.4 with fabricated losses, failed probes, ambiguous acknowledgements, exhausted W, repeated roots, and recovery across a batch boundary. Require unique intents, no repeated admitted work and complete charge reconciliation. |
 
 **Existing recovery limits.** In harness `51c4a169`,
