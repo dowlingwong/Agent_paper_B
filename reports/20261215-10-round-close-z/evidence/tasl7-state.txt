@@ -1,0 +1,88 @@
+timestamp_utc=2026-12-15T20:46:30Z
+=== host ===
+TASL-7
+dowling
+2026-12-07 00:44:20
+734530.45 17296755.55
+afe8302b-94e4-4026-a8d1-3d4360c5c647
+6.8.0-149-generic
+=== load ===
+0.00 0.02 0.00 1/1001 4077889
+=== gpu ===
+NVIDIA GeForce RTX 4090, 24564 MiB, 12019 MiB, 0 %, 580.196.07
+=== compute apps (count/memory only) ===
+apps=2 total_mib=11960
+=== locks ===
+gpu0.lock holders=0
+cpus-0-3.lock holders=0
+cpus-12-15.lock holders=0
+cpus-16-31.lock holders=0
+cpus-4-7.lock holders=0
+=== tmux ===
+no server running on /tmp/tmux-1011/default
+=== own d3c/llama processes ===
+count=0
+=== disk ===
+/dev/nvme0n1p2  1.9T  1.5T  347G  81% /
+=== job b root ===
+drwxrwxr-x 7 dowling dowling 4096 Dec 14 22:10 /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b
+total 32
+drwxrwxr-x  7 dowling dowling 4096 Dec 14 22:10 .
+drwxrwxr-x 29 dowling dowling 4096 Dec 14 23:29 ..
+drwxrwxr-x  2 dowling dowling 4096 Dec 14 22:10 focused
+drwxrwxr-x 17 dowling dowling 4096 Dec 14 22:10 harness_tip
+drwxrwxr-x 16 dowling dowling 4096 Dec 14 22:10 paper_base
+drwxrwxr-x 16 dowling dowling 4096 Dec 14 22:10 paper_tip
+-rw-rw-r--  1 dowling dowling 3098 Dec 14 22:33 run.log
+drwxrwxr-x  2 dowling dowling 4096 Dec 14 22:33 suite
+--- STATUS.txt? ---
+ls: cannot access '/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/STATUS.txt': No such file or directory
+--- paper-compare.json? ---
+ls: cannot access '/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/suite/paper-compare.json': No such file or directory
+--- SHA256SUMS? ---
+ls: cannot access '/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/SHA256SUMS': No such file or directory
+--- run.log tail ---
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+[2026-12-15T06:10:11Z] PASS: checkouts: paper_tip 65e4f7b38ff2cc67fb76a96da9ca90933a7c2d3c tree 1724f047fa9fd8aa165a7c407e7cdbebeed5e24c; paper_base 97417f5e7436b289a743199613d123ae86e6408b; harness_tip 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+[2026-12-15T06:10:27Z] focused watchdog: 6 passed in 15.50s
+FOCUSED_WATCHDOG {"failed_or_error": false, "passed": 6, "skipped": false, "summary": "6 passed in 15.50s"}
+[2026-12-15T06:10:27Z] PASS: focused watchdog lane passed with zero skips
+STOP: new FAILED/ERROR ids at the task commit: r1/tests/test_trackp_cli.py::test_same_seed_in_two_processes_saves_identical_files, r1/tests/test_trackp_cli.py::test_tiny_runs_are_dryrun_and_need_no_note, r1/tests/test_trackp_cli.py::test_toy_batch_e0_and_probes_dry_run[kev], r1/tests/test_trackp_cli.py::test_toy_batch_e0_and_probes_dry_run[qwen_control], r1/tests/test_trackp_cli.py::test_toy_kill_and_resume_matches_an_uninterrupted_run, r1/tests/test_trackp_e0_v2.py::test_budget_counters_match_what_each_wrapper_feeds_the_model[startlux], r1/tests/test_trackp_e0_v2.py::test_e0_v2_runs_both_stages_with_early_stopping[fresh], r1/tests/test_trackp_e0_v2.py::test_e0_v2_runs_both_stages_with_early_stopping[native], r1/tests/test_trackp_e0_v2.py::test_head_fit_is_descriptive_and_lora_starts_from_the_fresh_head, r1/tests/test_trackp_e0_v2.py::test_linear12_head_reads_the_returned_state_and_reloads[kev], r1/tests/test_trackp_e0_v2.py::test_linear12_head_reads_the_returned_state_and_reloads[qwen_control], r1/tests/test_trackp_e0_v2.py::test_linear12_head_reads_the_returned_state_and_reloads[startlux], r1/tests/test_trackp_e0_v2.py::test_new_token_rows_start_at_the_mean_embedding_in_fp32_with_their_own_lr
+--- progress.log ---
+2026-12-15T06:21:56Z paper base suite finished
+2026-12-15T06:33:48Z paper tip suite finished
+--- focused compare ---
+{
+ "all_pass": true,
+ "focused": {
+  "watchdog": {
+   "failed_or_error": false,
+   "passed": 6,
+   "skipped": false,
+   "summary": "6 passed in 15.50s"
+  }
+ },
+ "zero_skips": true
+}
+--- suite listing ---
+total 1184
+drwxrwxr-x 2 dowling dowling   4096 Dec 14 22:33 .
+drwxrwxr-x 7 dowling dowling   4096 Dec 14 22:10 ..
+-rw-rw-r-- 1 dowling dowling 526651 Dec 14 22:21 paper-base.log
+-rw-rw-r-- 1 dowling dowling 644376 Dec 14 22:33 paper-tip.log
+-rw-rw-r-- 1 dowling dowling     93 Dec 14 22:33 progress.log
+-rw-rw-r-- 1 dowling dowling  22054 Dec 14 22:33 STOP-new-ids.json
+--- hashes ---
+dbbb92a7999d8e373790dec3e47e8db4f76143a4bf0f4faaaf3dac6e9cd2fea2  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/run.log
+bb2bc61e68f412799c209ea30eeeb254de238c119ca4a19affad34fe128d4be0  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/suite/paper-base.log
+88a79bf5a1035717b2dd185c383389ebc8729f113fbbe933210facbb49473f44  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/suite/paper-tip.log
+dca227a2518a56550a2fa36d32c2f3e00555e944b958c8ee21b9bfbf66e19e55  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/suite/progress.log
+3d7e87cf945128ae4c9ea8e19d90ab6a98286412d3184a7b4e5ace4b0ab2b2c0  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/suite/STOP-new-ids.json
+169a32dab020194e9db291feca95513787cca0aaf60391616059e90ed9da52c0  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/focused/compare.json
+a61fd546e910ab36b466435a1109ddaf971b22e8731cd2f40e2c126a865ad0bb  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/focused/watchdog.log
+=== job c ===
+D3C_WATCHDOG_FIX_SUITES_DONE 2026-12-15T07:29:25Z
+c9d6a56d250eca5df8082dcaa46a53c9034ff1638ec5ffc22e4af1ef58b37c9a  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/SHA256SUMS
+drwxrwxr-x 7 dowling dowling 4096 Dec 14 23:29 /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c

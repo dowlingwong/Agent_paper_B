@@ -1,0 +1,41 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+timestamp_utc=2026-12-15T20:45:57Z
+deepthought
+dwong
+=== condor_q dwong ===
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended
+
+=== condor_q all users ===
+OWNER BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+tmohr ID: 760375  12/15 21:28      2      2      _      4 760375.2-3
+
+Total for query: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended
+
+=== condor_status default ===
+
+  X86_64/LINUX   830     1     762        67       0          0      0        0      0
+
+         Total   830     1     762        67       0          0      0        0      0
+=== condor_status TOpAS ===
+
+  X86_64/LINUX   155     3     135        14       0          3      0        0      0
+
+         Total   155     3     135        14       0          3      0        0      0
+=== titan ===
+NVIDIA GeForce GTX TITAN X, 0 MiB, 0 %
+NVIDIA GeForce GTX TITAN X, 0 MiB, 0 %
+NVIDIA GeForce GTX TITAN X, 0 MiB, 0 %
+NVIDIA GeForce GTX TITAN X, 0 MiB, 2 %
+=== compute apps count ===
+0
+=== disk ===
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                            1019G  385G  634G  38% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1001T  331T  76% /ceph
+=== dwong processes paperb/pytest ===
+3951598 22-19:48:41 python3         /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1

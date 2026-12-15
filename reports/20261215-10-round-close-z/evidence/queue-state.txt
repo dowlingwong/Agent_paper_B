@@ -1,0 +1,82 @@
+timestamp_utc=2026-12-15T20:46:12Z
+=== refs ===
+origin/main 25c9355c9397dbaee27ee41f5073632fd9524faf PLAN §10 15 Dec (d): R1-D3C-PRODUCTION-AUTHOR-RULINGS (author)
+origin/coord/coordinator 76b8fc00e35e5ed774f45a47a2853b899cecf30d coord: 21:37 heartbeat
+origin/coord/compute d7a668acc19e4110ae99dc169380f1fda031b9c2 compute/20261213-10: round close — no runnable card; TASL-2 unreachable (tailscale offline); TASL-7 foreign GPU occupancy; deepthought idle; journal terminal reconciled
+origin/coord/local 9d74c101d1accad3a0e31f3dee42e2322619717c local/20261215-02 report: dispatch freeze choke point + R16 minors delivered at a280d6dc2 (R17 accepted with minors)
+origin/coord/writer 10860e65a33ffc3a4e88f3abb92b581fa46667c4 writer/20261215-01: verify audit cost and flag Gate A order while R8 awaits the Linux comparison
+planning_revision d24a0159efe51d4ca382e2299a9fb592050d93fa
+=== planning vs main identity ===
+SAME canon/PAPER_B_PLAN.md 9c30a5c52c718409dda202952c9cfe69f4518d46
+SAME canon/PAPER_C_PLAN.md cf0bd99b47d561e6d8367c6250dc4ee4eb4f6819
+SAME canon/COMPUTE.md 2f22716144302164a0558b31111c81a38fb103ba
+SAME canon/agents/compute/SOUL.md 960149ccd43309c7da7bbbb515cc401660336a74
+SAME docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md 1efb8e09feeb04da4513480c1bd312145f6b1cab
+SAME docs/r1/runbooks/BATCH_EXECUTION.md d48247bf70c4389c50003c85dfa0448db9e1af33
+DIFF canon/README.md main=392a01303e46ec5da08f85638e531f1c23bdd657 planrev=a71303690b952b629fcae33f3a57db9dcc81d0d0
+planning_ancestor_of_main=true
+=== coordinator holder ===
+holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+since: 2026-12-13T00:37Z
+=== recent coordinator commits ===
+76b8fc00e 2026-12-15 21:38:03 +0100 coord: 21:37 heartbeat
+a83dece8e 2026-12-15 21:12:30 +0100 coord: integrated Tier-E ACCEPT WITH CHANGES; last code fixes + R8
+b3595f7b8 2026-12-15 21:08:11 +0100 coord: 21:07 — integrated Tier-E on R7 + a280d6dc
+891c9628e 2026-12-15 20:38:02 +0100 coord: 20:37 heartbeat
+5c1d09a71 2026-12-15 20:08:03 +0100 coord: 20:07 heartbeat
+9d6cdce7e 2026-12-15 19:38:09 +0100 coord: 19:37 — freeze must gate worker dispatch too
+=== STATE latest lines ===
+
+**19:07 heartbeat:** Local still in its narrow-REVISE round (new DSH round just began); Writer handed two C6 freeze timings (69ed9932); TASL-2 down.
+
+**19:37 inspection:** Local delivered the narrow REVISE at 4d9c7a8a (R16 ACCEPTED WITH MINORS; 77 focused, 0 new ids vs 3ab5a3be); Writer bound R7 (05435b98)
+and reproduced worker dispatch during a freeze (3/3 + 3/3) → Local: single dispatch choke point; matched suite on the named base. TASL-2 still down.
+
+**20:07 heartbeat:** Local on the single dispatch choke point; Writer added a manager-call freeze reproduction (c6895c33); TASL-2 still down (≈14.5 h).
+
+**20:37 heartbeat:** Local running suites (R17 dispatch choke point); Writer checked R17 dispatch + harness ancestry (5c65966a); Compute probing hosts.
+
+**21:07 inspection:** Local delivered dispatch choke point + R16 minors at a280d6dc (R17 ACCEPTED WITH MINORS; matched 197 ids = base); Writer bound R7 (3358d641)
+→ integrated Tier-E re-review sent. Open: 6 Linux-only checks, hosts (TASL-2 down ≈15.5 h), Gate A.
+
+**~21:30:** integrated Tier-E ACCEPT WITH CHANGES on a280d6dc: recoverable structured STOPs for /health loss and monitor loss + coordinator-signed
+reclassification; symlinked freeze marker → STOP; Linux matched suite at final commits → Local; Writer R8. Then rehash/re-review, joint Tier-E, author report
+(150 GPU-h), signature; launch needs TASL-2 back, TASL-7 free, fresh attestations, Gate A, launch note.
+
+**21:37 heartbeat:** Local on the last code fixes; Writer verified audit cost / Gate A order (10860e65), R8 awaits the Linux suite; TASL-2 tailscale offline.
+
+=== tasks/compute dated 2026-12-14 or 2026-12-15 ===
+none
+tasks/compute total=184
+=== newest tasks/compute ===
+tasks/compute/20261213-16-batch-accounting-fixes.md
+tasks/compute/20261213-17-gate-step5-attempt2.md
+tasks/compute/20261213-18-batch-gpu-conditions.md
+tasks/compute/20261213-19-ablation-inventory-addendum.md
+tasks/compute/20261213-20-remote-scratch-reclaim.md
+tasks/compute/20261213-90-storage-inventory.md
+=== tasks/compute/20261213-10 sections ===
+465:## 15 Dec ~02:15 — FS-1 PASS; 4e023faf merged + R1-D3C-FOREIGN-SHARE published; continue launch-08 (coordinator)
+470:## 15 Dec ~02:50 — Gate B ACCEPT on the launch-08 draft (6145db61); GO for proposer + watchdog + re-bind (coordinator)
+478:## 15 Dec ~03:20 — D.3c launch-08 GO (coordinator)
+485:## 15 Dec ~06:20 — launch-08 validation: VALID WITH GAPS (reviewer 4e493635); close the smoke (coordinator)
+495:## 15 Dec ~06:50 — smoke CLOSED (coordinator): PLAN §10 15 Dec (c) R1-D3C-SMOKE-RESULT on main 97417f5e; next = production preparation
+505:## 15 Dec ~07:55 — production R3 Tier-E REVISE: Compute items (see writer/20261215-01 for the full list)
+511:## 15 Dec ~08:45 — R3 compute items received (b91ae172): proposer pins, PD-1…PD-10, audit-inclusive projection (central 94.6–111.5 both leases; stress
+515:## 15 Dec ~10:45 — author says "tasl7好了": re-check TASL-2 (unreachable since ≈08:41Z) and TASL-7 at once; report reachability, uptime/reboot time, GPU
+=== for: compute handoffs in latest peer reports ===
+--- origin/coord/coordinator newest reports ---
+reports/20261215-d3c-production-r3-review.md
+--- origin/coord/local newest reports ---
+reports/20261215-local-round-close-bd38a5cef.md
+reports/20261215-local-round-close-c65d43e0f.md
+reports/20261215-local-round-db25e248b.md
+reports/20261215-local-round-e9b7a4c6d.md
+--- origin/coord/writer newest reports ---
+reports/20261215-writer-round-465c5879.md
+reports/20261215-writer-round-c259edf66.md
+reports/20261215-writer-round-db25e248b.md
+reports/20261215-writer-round-f21ee49e.md
+=== peer tips ===
+9d74c101d 2026-12-15 20:56:17 +0100 local/20261215-02 report: dispatch freeze choke point + R16 minors delivered at a280d6dc2 (R17 accepted with minors)
+10860e65a 2026-12-15 21:34:59 +0100 writer/20261215-01: verify audit cost and flag Gate A order while R8 awaits the Linux comparison

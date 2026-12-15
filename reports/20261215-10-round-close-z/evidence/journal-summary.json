@@ -1,0 +1,50 @@
+{
+ "active_own_jobs": [],
+ "conclusion": "No new intent, submission, job name or remote ID this round; 480 intents unchanged from previous round; all intents since 14 Dec closed by recorded terminal fields or named Compute reports; hosts show no own active job.",
+ "intents_since_2026-12-15": 13,
+ "journal_time": "2026-12-15T20:43:51+00:00",
+ "last_intent_key": "d3c-watchdog-fix-suites-20261215c",
+ "last_intent_time": "2026-12-15T07:05:12+00:00",
+ "phase": "work",
+ "round": "c1efdbf50dc0476badeaf9feffe14119",
+ "status_counts": {
+  "absent": 6,
+  "present": 11,
+  "submitted": 463
+ },
+ "terminal_field_count": 25,
+ "total_intents": 480,
+ "watchdog_b_terminal": {
+  "ended_utc": "2026-12-15T06:33:00Z",
+  "evidence": "reports/20261215-10-r3-compute-items/evidence/job-b-failed/ on branch compute-report-20261215-10-r3-compute-items",
+  "exit": "2",
+  "focused": "6 passed in 15.50s, 0 skips",
+  "reason": "STOP: new FAILED/ERROR ids at old tip 65e4f7b38 (test_trackp_cli/test_trackp_e0_v2; frozen 16:21? environment/concurrency suspected); preserved; not reused; superseded by job c on hardened tip 8f137627e",
+  "state": "FAILED"
+ },
+ "watchdog_c_terminal": {
+  "ended_utc": "2026-12-15T07:29:25Z",
+  "evidence": "reports/20261215-10-r3-compute-items/evidence/job-c-pass/ on branch compute-report-20261215-10-r3-compute-items",
+  "exit": "0",
+  "focused": "9 passed in 18.34s, 0 skips",
+  "paper_compare": {
+   "base": "97417f5e7436b289a743199613d123ae86e6408b",
+   "base_errors": 11,
+   "base_failed": 97,
+   "base_skipped": 123,
+   "base_summary": "97 failed, 6573 passed, 123 skipped, 11 errors in 698.50s",
+   "excluded_ids": 0,
+   "missing_failure_error_ids": 0,
+   "new_failure_error_ids": 0,
+   "tip": "8f137627efdddde2d6cda92ee493057310930830",
+   "tip_errors": 11,
+   "tip_failed": 97,
+   "tip_skipped": 123,
+   "tip_summary": "97 failed, 6582 passed, 123 skipped, 11 errors in 719.34s",
+   "tip_tree": "5c49550835c5a79c3a4966623e60822f8f0bef47",
+   "zero_new_failures": true
+  },
+  "state": "COMPLETE",
+  "verdict": "PASS"
+ }
+}

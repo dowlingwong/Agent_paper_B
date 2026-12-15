@@ -1,0 +1,14 @@
+timestamp_utc=2026-12-15T20:46:12Z
+=== assigned worktree ===
+path=/Users/wongdowling/Documents/agent_paper_B-workers/compute
+HEAD=b787b04b9bc52df53fcedafec55c928a1e639bcf
+branch=compute-20261209-round155
+status_entry_count=989
+status_head_breakdown:
+ 669 ??
+ 318 AD
+   2 MM
+=== report worktree ===
+path=/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-z-20261215T204536Z
+HEAD=d7a668acc19e4110ae99dc169380f1fda031b9c2
+branch=compute-report-20261215-10-round-close-z
