@@ -6,11 +6,11 @@ A separate reviewed production launch note is required. **Not ready for
 signature.** The author settled the four design questions in
 [PLAN §10, 15 Dec (d), R1-D3C-PRODUCTION-AUTHOR-RULINGS](https://github.com/dowlingwong/Agent_paper_B/blob/25c9355c9397dbaee27ee41f5073632fd9524faf/docs/r1/PLAN.md#L2306-L2310).
 The [joint Tier E review](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/reports/20261215-d3c-production-r3-review.md#L366)
-returned **REVISE** on R6. The current driver can start a worker run,
-an audit or a new manager request during a dispatch freeze (§8.3).
-Resolve all three paths before signature.
-Section 3.4 identifies the candidate. Rebind the fix and obtain fresh
-code and joint reviews.
+returned **REVISE** on R6. The revised driver held worker runs,
+verification runs, audit seeds and manager calls during simulated
+heartbeat failures. Section 3.4 binds the code reviewed in R17.
+The matched suite, joint Tier E acceptance and host checks in §§8–9
+remain conditions for signature.
 
 **Question.** On three code-editing tasks, how much does the final program
 improve over the starting program under each of four fixed policies? Each
@@ -27,11 +27,11 @@ audits and contributes zero starts to the comparison. The §4.5 desk assessment
 in the engineering summary recommends retaining the four arms. A fifth margin
 arm would require a separate proposal and author decision.
 
-**Revision history.** This update to [R7](https://github.com/dowlingwong/Agent_paper_B/blob/05435b988fb4513d7b09ce7f9127883daeb93bfa/docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R7.md)
-(SHA-256 `f2ab72848d2e3f26db0148c12fad6b401f9ecaeeb319e2e1b0354edd88679857`)
-applies the [15 December dispatch instruction](https://github.com/dowlingwong/Agent_paper_B/blob/9d6cdce7eb6517c18a0bf9ea27768b8799112bb6/tasks/local/20261215-02-d3c-production-driver.md#L60-L64)
-to manager calls as well as worker runs and audits. The code pins
-still identify the candidate that needs correction.
+**Revision history.** This update to [R7](https://github.com/dowlingwong/Agent_paper_B/blob/74a1db981a84546ea2e4238574bb193a8b32b7fa/docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R7.md)
+(SHA-256 `179e49706274a72b2e325a76ac5aa0ac0497cb654ea0d7e90c70a597b4366bb3`)
+applies the [dispatch instruction](https://github.com/dowlingwong/Agent_paper_B/blob/9d6cdce7eb6517c18a0bf9ea27768b8799112bb6/tasks/local/20261215-02-d3c-production-driver.md#L60-L64).
+It updates the production code and import hashes, the status of the
+freeze tests and the procedure for checking an interrupted attempt.
 R7 follows the [coordinator’s instructions](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/tasks/local/20261215-02-d3c-production-driver.md)
 and [Writer card](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/tasks/writer/20261215-01-d3c-production-predeclaration.md).
 It updates the code references and the checks for interrupted jobs,
@@ -97,19 +97,20 @@ max_foreign_processes: 0
 infrastructure_recovery: affected_unit_only
 author_rulings: R1-D3C-PRODUCTION-AUTHOR-RULINGS
 author_rulings_commit: 25c9355c9397dbaee27ee41f5073632fd9524faf
-production_driver_commit: 4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30
-production_driver_tree: f019264df44ff4f9b3c1edd2d80ca41c915c537e
-production_driver_sha256: 31144979b3e5e02cbc78da730851c5df31888019f71c26d3388f5ac627ff041e
+production_driver_commit: a280d6dc2414bff076d57c044485df57c86dd6b9
+production_driver_tree: 060e693c673e4302475fce234f4137a6f57720ca
+production_driver_sha256: d593d855460f745f6992c5a86ffb4e3c7335454f96efec5f328f2baad912b145
 runner_sha256: 6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d
-wrapper_sha256: 7c46e0997d6e76afb09735caa7a6d1b0e1e1eab46909289267d430864418b379
-driver_tests_sha256: f818c7e4afcacc9c6cf9bfe13f75ac790ce13f5d56e8901c82135f9fae6d7822
-wrapper_tests_sha256: 6d38b8cf93a8724942645a33704d0583bec3921c2d0a752bc807d71e5e33aa3f
-paper_minimum_map_sha256: e3272a26e5cda345dc90f9d27811f8a1c14963378a442e493a527e0e2656cc0d
+tree_module_sha256: 85581ef16391516b03242b7be5960f2b1c93af197b7eecd43cae52e29f62551d
+wrapper_sha256: 9177031e389538d56baeacee47f760132f8cec37bbe309ce9aa3db6a1a646522
+driver_tests_sha256: 1344f1c6afdfd9ece7e32b489b19cffd890eb0478d14ea7ae18498505c16b1bf
+wrapper_tests_sha256: 8ab70a1dd229083e08fce36cdbf0b5d5884429dea812f5166b292c1c84e780ec
+paper_minimum_map_sha256: 5246c8e4b9b0d68b7912a47aaed6fba947d387938f5d7ce8c7ca4747f89d8fe4
 harness_minimum_map_sha256: 9caca05d7a0b8eff1b3da11250c7654e4c03d92d7d30c5156de32d38d782a704
-integration_code_review_commit: 94dfc05bdc655a94c8daf8a7232999a35d24c088
-integration_code_review_sha256: 853cbb0f5d59cda09bf875cb4548b0c0d94e2b20747aed4980d1d835693ad346
-integration_report_commit: 179af798f0743b918989c83f43e456978040c284
-integration_report_sha256: 3fafd6c3f4e4d6307bed0602cf4b7bc669d08ab600b401b195b2bc9880a39a1e
+integration_code_review_commit: 42fa85e92c664bf37ded50d8c5ffee4d42f80624
+integration_code_review_sha256: b7c9f5a8aacb6f6cfa28f65bc7fc6497633626f9d8c1a26dfce708727300ab1a
+integration_report_commit: null
+integration_report_sha256: null
 compute_receipts_commit: b21743de423858cded4e3fa3640a5845903cf57e
 compute_manifest_sha256: d5775bfbe30a9a676f06a40d9a3ba18b8617bca1d4541bcaaca19a3469f9943a
 proposer_pins_sha256: 4a558b7bf7d7c1cc44da77b91f8af00f2bee1b7e951929df3212a917d91b3b90
@@ -126,8 +127,8 @@ smoke_driver_sha256: 5fdb57445fe7dd15359174c0fe89b590a1e432aa27b6c9be334a5ace140
 smoke_runner_sha256: 01dbac1380350e405aeccb9c6707a2ccd800a24c387888916e2b30ee3fabecd0
 sidecar_launcher_sha256: feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c
 health_adapter_sha256: 02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d
-watchdog_commit: 4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30
-watchdog_tree: f019264df44ff4f9b3c1edd2d80ca41c915c537e
+watchdog_commit: a280d6dc2414bff076d57c044485df57c86dd6b9
+watchdog_tree: 060e693c673e4302475fce234f4137a6f57720ca
 watchdog_sha256: 9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05
 heartbeat_sender_sha256: 2a525c21009d3cbcef767ed7fdab7ee5ade1e1f0f7f5c38ea6ae5815670ac862
 watchdog_tests_sha256: 80ce7de15102e56cf00420f64dcbd76fb5bdffd92a03a99843cb142be8978a33
@@ -289,42 +290,39 @@ R1-D3C-MONITOR-RETRY and R1-D3C-FOREIGN-SHARE.
 
 ### 3.4 Integrated production code for review
 
-The [review candidate](https://github.com/dowlingwong/Agent_paper_B/commit/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30) is
-`4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30` with tree
-`f019264df44ff4f9b3c1edd2d80ca41c915c537e`. This commit contains the driver,
+The [review candidate](https://github.com/dowlingwong/Agent_paper_B/commit/a280d6dc2414bff076d57c044485df57c86dd6b9) is
+`a280d6dc2414bff076d57c044485df57c86dd6b9` with tree
+`060e693c673e4302475fce234f4137a6f57720ca`. This commit contains the driver,
 runner, wrapper, heartbeat sender and watchdog. The driver uses
-`d3c_t1_descriptive_runtime/v1`. The runner below replaces the §3.3
-smoke runner for production only.
+`d3c_t1_descriptive_runtime/v1`. The production runner and tree module
+below replace their §3.3 counterparts for production only. The tree
+module rejects a symbolic link or a nonregular file at the seal path.
 
-| File at `4d9c7a8a1` | SHA-256 |
+| File at `a280d6dc2` | SHA-256 |
 |---|---|
-| `r1/c3/d3c_production.py` | `31144979b3e5e02cbc78da730851c5df31888019f71c26d3388f5ac627ff041e` |
+| `r1/c3/d3c_tree.py` | `85581ef16391516b03242b7be5960f2b1c93af197b7eecd43cae52e29f62551d` |
+| `r1/c3/d3c_production.py` | `d593d855460f745f6992c5a86ffb4e3c7335454f96efec5f328f2baad912b145` |
 | `r1/c3/d3c_runner.py` | `6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d` |
-| `tools/d3c_production_wrapper.py` | `7c46e0997d6e76afb09735caa7a6d1b0e1e1eab46909289267d430864418b379` |
+| `tools/d3c_production_wrapper.py` | `9177031e389538d56baeacee47f760132f8cec37bbe309ce9aa3db6a1a646522` |
 | `tools/d3c_proposer_heartbeat.py` | `2a525c21009d3cbcef767ed7fdab7ee5ade1e1f0f7f5c38ea6ae5815670ac862` |
 | `tools/d3c_proposer_release_watchdog.py` | `9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05` |
-| `r1/tests/test_d3c_production.py` | `f818c7e4afcacc9c6cf9bfe13f75ac790ce13f5d56e8901c82135f9fae6d7822` |
-| `r1/tests/test_d3c_production_wrapper.py` | `6d38b8cf93a8724942645a33704d0583bec3921c2d0a752bc807d71e5e33aa3f` |
+| `r1/tests/test_d3c_production.py` | `1344f1c6afdfd9ece7e32b489b19cffd890eb0478d14ea7ae18498505c16b1bf` |
+| `r1/tests/test_d3c_production_wrapper.py` | `8ab70a1dd229083e08fce36cdbf0b5d5884429dea812f5166b292c1c84e780ec` |
 | `r1/tests/test_d3c_proposer_release_watchdog.py` | `80ce7de15102e56cf00420f64dcbd76fb5bdffd92a03a99843cb142be8978a33` |
 
-**Review of this candidate.** The [independent R16 review](https://github.com/dowlingwong/Agent_paper_B/blob/94dfc05bdc655a94c8daf8a7232999a35d24c088/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R16_20261215.md)
-returned **ACCEPTED WITH MINORS** on `4d9c7a8a1`. It verified the
-reconciliation and marker handling changes requested in R15. The
-[Local report](https://github.com/dowlingwong/Agent_paper_B/blob/179af798f0743b918989c83f43e456978040c284/reports/20261215-02-d3c-production-driver.md)
-records 77 focused passes with zero skips. Full-suite job
-`bash-605b70039b984c82` compared this tip with `3ab5a3be`. Both had
-the same 169 failures, 28 errors and 178 skips. The 197 failure and
-error IDs matched exactly.
+**Review of this candidate.** The [independent R17 review](https://github.com/dowlingwong/Agent_paper_B/blob/42fa85e92c664bf37ded50d8c5ffee4d42f80624/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R17_20261215.md)
+returned **ACCEPTED WITH MINORS** on `a280d6dc2` after 82 focused
+tests passed with zero skips. The reviewer confirmed the dispatch
+fix and flagged the marker and ancestry cases in §§8.3 and 8.5.
 
-The four `integration_*` fields identify those two records for this
-candidate only. The comparison uses a different base from the one
-requested in the [joint review](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/reports/20261215-d3c-production-r3-review.md#L366).
-The dispatch checks in §8.3 remain open. After a fix, replace these
-pins with the new independent review and matched report for the
-exact revised commit. Verify the signed base and all six Linux
-checks in §8.5 before relying on a launch receipt.
+The two `integration_report_*` fields await Local’s matched-suite
+report on this exact commit. The [previous report](https://github.com/dowlingwong/Agent_paper_B/blob/179af798f0743b918989c83f43e456978040c284/reports/20261215-02-d3c-production-driver.md)
+covers the parent `4d9c7a8a1` only. Report comparisons with `97417f5e`
+and `25c9355c` separately. Verify the signed base and all six Linux
+checks in §8.5. Rebuild `paper_file_pins` and `paper_file_pins_sha256` for the launch
+runtime and binding, including the revised tree module.
 
-The [driver](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L428-L474)
+The [driver](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L442-L488)
 follows local imports from each required file. For each repository,
 map each relative path to the SHA-256 of its bytes and apply the driver’s
 `_mapping_sha` to that dictionary. Check that every starting file exists.
@@ -332,7 +330,7 @@ The two starting lists alone miss 73 dependencies.
 
 | Repository | Starting files | Files including imports | SHA-256 of minimum map |
 |---|---:|---:|---|
-| Paper `4d9c7a8a1` | 17 | 85 | `e3272a26e5cda345dc90f9d27811f8a1c14963378a442e493a527e0e2656cc0d` |
+| Paper `a280d6dc2` | 17 | 85 | `5246c8e4b9b0d68b7912a47aaed6fba947d387938f5d7ce8c7ca4747f89d8fe4` |
 | Harness `51c4a169` | 9 | 14 | `9caca05d7a0b8eff1b3da11250c7654e4c03d92d7d30c5156de32d38d782a704` |
 
 Recompute both maps at launch. Include separate runtime inputs, command
@@ -882,13 +880,13 @@ on both hosts and refer to different files.
    proposer separately under §8.5. A changed identity stops the driver.
    An unavailable check holds dispatch until ownership is established.
 
-**Gaps at this candidate.** The [wrapper](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/tools/d3c_production_wrapper.py#L380-L406)
-starts the sender without waiting for the [driver’s check](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L1268-L1281).
+**Gaps at this candidate.** The [wrapper](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/tools/d3c_production_wrapper.py#L418-L444)
+starts the sender without waiting for the [driver’s check](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L1282-L1295).
 The driver accepts an already armed listener on its first check. It
 requires a count increase across its own first beat, then checks for
 freshness and a nondecreasing count. Demonstrate the order from the
 first process start and verify counter progress at each root. The
-[attestation check](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L1454-L1493)
+[attestation check](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L1468-L1507)
 compares fields and hashes. Compute must verify the live lock holder,
 the directory contents and the source of the process identity separately.
 
@@ -908,37 +906,31 @@ watchdog can release the proposer after 20 seconds of silence. If an
 in-flight call then fails, reconcile a possible `manager_transport_loss`
 under §8.4. Never infer an outcome from elapsed time.
 
-**Open dispatch check.** The [driver](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L343-L355)
-checks for a freeze before asking the watchdog for its health.
-The [audit runner](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L4186-L4196)
-then samples and starts the monitor. The [worker runner](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L3799-L3814)
-also starts its monitor after the check. Neither runner checks the
-marker again before calling its base runner.
+**Dispatch check.** The [shared check](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L343-L369)
+waits for the freeze marker to clear, queries the watchdog and
+checks the marker again. If a freeze starts during that query,
+the driver waits and requests fresh health and identity information
+before continuing. Both [worker and verification runs](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L3837-L3856)
+and [individual audit seeds](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L4227-L4239)
+pass this check after monitor setup. Each [manager call](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L3756-L3771)
+passes it after prompt construction and before transport.
 
-In synthetic tests, both runners waited when the marker was present
-at entry. When it appeared during the health check or monitor setup,
-both called their stub base runner while the marker was present.
-Neither logged a freeze in those cases. These tests establish the
-order of calls. They do not measure how often this happens on a host.
+In simulated failures, the [earlier manager callback](https://github.com/dowlingwong/Agent_paper_B/blob/c6895c339c9f76d48674aeafac1a3e0bd1e01e88/reports/20261215-01-r7-manager.md)
+started a second request during the freeze in nine of nine injected
+cases. On this revision, the same nine cases produced zero such
+starts. No request reached a live model. Repeat the checks in §8.5
+with the gate supplied when constructing the campaign factory.
+Verify that each held operation starts once after a successful
+health check. Keep these timing tests separate from campaign results.
 
-The [manager callback](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L3721-L3737)
-calls the transport directly. In a two-call simulation, the second
-request reached a fake connection while frozen in all three trials
-at each of three timings. The marker appeared during the first
-request, between calls or while preparing the second prompt.
-No model received a request.
-
-Before signing, repeat these tests for each applicable path, including
-consecutive audit seeds and a second manager call in the same campaign.
-Require zero new starts while frozen. After recovery, verify health
-and identity again and admit the pending operation exactly once.
-Test marker write and clear errors separately.
-The [wrapper](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/tools/d3c_production_wrapper.py#L171-L241)
-tries a direct write if replacement fails. If both writes fail or the
-marker cannot be cleared, it requests driver termination. Resolve this
-case with the coordinator under the heartbeat rule above. Keep an
-unconfirmed hold distinct from a confirmed sender exit or identity
-change.
+**Marker failures.** The [wrapper](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/tools/d3c_production_wrapper.py#L176-L249)
+tries a direct write if replacement fails. If both writes fail or
+the marker cannot be cleared, the [supervisor](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/tools/d3c_production_wrapper.py#L352-L387)
+requests driver termination. Resolve this handling with the coordinator
+before signing. A marker error alone does not establish a sender exit
+or identity change. A dangling symbolic link can keep the driver
+polling and accumulating events indefinitely. Verify a regular marker
+and escalate a malformed one without admitting work.
 
 **Argument checks.** Retain the [R13 checks](https://github.com/dowlingwong/Agent_paper_B/blob/ab7d3c677e59858cd915d87aaf8c4561bfa01f8e/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R13_20261215.md#L189-L228).
 Reject missing, repeated, swapped and extra arguments. Match the live
@@ -1089,20 +1081,23 @@ describe what happened. They never authorize an automatic retry.
 2. **No terminal record after a kill or reset.** First confirm job
    termination and ownership from the journal, host and lease records.
    Resolve costs and reservations. With reviewed operator authority,
-   use the [reconciliation mode](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L2344-L2593)
+   use the [reconciliation mode](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L2358-L2630)
    of the bound driver on the original unsealed attempt. Supply
    `--reconcile-root`, `--note`, `--note-sha256`, `--binding`,
    `--binding-sha256`, `--launch`, `--launch-sha256`, `--operator`
    and `--evidence`. Match the launch ID and exact root against the
-   signed binding. Verify the paper ancestry and any recorded harness
-   supersession as at launch. Inspect the root read-only first.
+   signed binding. Verify paper ancestry. For a harness supersession,
+   pass the verified harness checkout to [`--harness-root`](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L5250-L5266)
+   so that the driver [checks ancestry](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L2391-L2413)
+   as well as both endpoints. Test an ancestor and a non-ancestor in
+   that repository. Inspect the root read-only first.
    Verify the ordered `progress/` chain and every completed campaign
    and audit seal, including imported records. Refuse an existing seal
    or terminal record, a gap, tampering or an unjournaled completed pair.
    If a terminal file or seal is partial, preserve it and escalate
-   before any write. The candidate can replace an existing
-   `SHA256SUMS`. Require a check that distinguishes a torn write
-   from a complete seal and refuses symbolic links before use.
+   before any write. The [seal writer](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_tree.py#L248-L254)
+   refuses symbolic links but can overwrite a regular `SHA256SUMS`.
+   Confirm the seal is absent before invoking reconciliation.
    Write `RECONCILIATION.json` once (`r1_d3c_operator_reconciliation/v1`),
    then seal the root. Record `host_or_kill`, operator, signing time,
    attempt identity, pins, completion provenance, next pending campaign
@@ -1154,9 +1149,9 @@ fixtures. Keep synthetic outcomes out of the evidence table.
 4. **Heartbeat, release and tests.** Exercise a transient failure,
    successful resume, sender exit, identity change, failed marker write
    and all §8.3 release cases. Verify sidecar inactivity against training
-   intervals. Require the [matched suite receipt](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L1693-L1795)
+   intervals. Require the [matched suite receipt](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L1707-L1809)
    for the signed base and launch tip with `required_skips=0`. Check all
-   [six focused entries](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L84-L94)
+   [six focused entries](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L84-L94)
    with zero skips on Linux. Preserve the harness comparison under
    G6-1 while the harness stays at `51c4a169`. Recheck §9 at launch.
 
