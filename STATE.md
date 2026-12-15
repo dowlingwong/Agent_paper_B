@@ -628,6 +628,9 @@ releases the proposer itself if the driver is dead (G8-2, SIGKILL gap); launch f
 released (watchdog release-record 500 defect: inherited gpu0.lock fd — lease verified free). → result validation vs the signed note sent to the reviewer.
 Author informed.
 
+**~06:20:** launch-08 validation VALID WITH GAPS (4e493635): §4.5 desk margin assessment missing; §4.6 projection unsealed; report gaps (overhead, sidecar
+inference, idle overlap, per-attempt GPU-h). Dispatched: sealed engineering summary + 144-campaign projection (CIFAR-10/Breakout preflights) + watchdog fd fix.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
