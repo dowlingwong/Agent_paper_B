@@ -2304,6 +2304,8 @@ def _run_id_set(values: Any, label: str) -> tuple[set[str] | None, str | None]:
     for value in values:
         if not isinstance(value, str) or not value.strip():
             return None, f"{label} contain a malformed run id"
+        if value in out:
+            return None, f"{label} contain a duplicated run id"
         out.add(value)
     return out, None
 
@@ -2453,6 +2455,27 @@ def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, in
     if isinstance(state, Mapping) and state.get("shared_resource_loss") is True and flag:
         return False, "campaign card_to_itself conflicts with shared_resource_loss"
     return flag, None
+
+
+def _record_worker_run_monitor(result: Any, monitor: Any, *, run_id: str, start_s: float,
+                               end_s: float, duration_s: float, node: str,
+                               co_tenancy_records: list[dict[str, Any]],
+                               worker_intervals: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Append a co-tenancy record only for an executed (charged) worker run.
+
+    Refused or inert proposals return ``executed=False`` from the reviewed
+    harness and are absent from ``campaign_ledger.jsonl``'s charged run ids.
+    Recording them would make sharing reconciliation disagree with the ledger
+    and falsely STOP a normal completed campaign.
+    """
+    record = monitor.record(run_id, start_s, end_s)
+    if not (isinstance(getattr(result, "record", None), Mapping) and
+            result.record.get("executed") is True):
+        return None
+    co_tenancy_records.append(record)
+    worker_intervals.append({"start_s": start_s, "end_s": end_s,
+                             "duration_s": duration_s, "run_id": run_id, "node": node})
+    return record
 
 
 def apply_production_resource_classification(result: Any, arm: str, monitor: Any, outcome_mod: Any,
@@ -2704,6 +2727,8 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
                 kwargs["register_evaluated"] = False
                 monitor.start()
                 start = time.monotonic()
+                result = None
+                record = None
                 try:
                     result = super().run(run_id, limits, **kwargs)
                 finally:
@@ -2711,10 +2736,16 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
                     monitor.stop()
                     state["sidecar_peak_memory_mib"] = max(
                         state["sidecar_peak_memory_mib"], monitor.sidecar_peak_memory_mib)
-                    record = monitor.record(run_id, start - t0, end - t0)
-                    co_tenancy_records.append(record)
-                    worker_intervals.append({"start_s": start - t0, "end_s": end - t0,
-                                             "duration_s": end - start, "run_id": run_id, "node": node})
+                    record = _record_worker_run_monitor(
+                        result, monitor, run_id=run_id, start_s=start - t0,
+                        end_s=end - t0, duration_s=end - start, node=node,
+                        co_tenancy_records=co_tenancy_records,
+                        worker_intervals=worker_intervals)
+                if record is None:
+                    # A refused/inert proposal reaches the runner with executed=False
+                    # and no charged worker run; it is outside the campaign ledger and
+                    # the co-tenancy sharing timeline.
+                    return result
                 apply_production_resource_classification(
                     result, arm, monitor, outcome_mod, state, record, campaign_state=campaign_state)
                 if result.outcome is not None and result.outcome.kind == outcome_mod.INFRASTRUCTURE_FAILURE:
@@ -3312,6 +3343,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     current_target: Path | None = None
     current_co_tenancy: list[dict[str, Any]] = []
     current_co_before = 0
+    current_worker_before = 0
     try:
         if live:
             runtime_attestation = _validate_live_runtime_production(
@@ -3420,6 +3452,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     co_before = len(getattr(campaign_factory, "co_tenancy_records", []))
                     current_co_before = co_before
                     worker_before = len(getattr(campaign_factory, "worker_intervals", []))
+                    current_worker_before = worker_before
                     R.run_campaign(spec, arm, node, seed, target,
                                    campaign=campaign_factory(arm, node, seed),
                                    charges=runtime.get("charges", {}).get(arm, {}),
@@ -3498,6 +3531,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     current_target = None
                     current_co_tenancy = []
                     current_co_before = 0
+                    current_worker_before = 0
         if sidecar_started and sidecar is not None:
             sidecar.stop()
             sidecar_started = False
@@ -3637,9 +3671,32 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
             current_unit["campaign_id"] = canonical_campaign_key(
                 current_unit.get("campaign_id")) or R.campaign_id(
                 spec, current_unit["arm"], current_unit["node"], current_unit["instance_seed"])
-            unit_flag, unit_reason = resolve_campaign_card_to_itself(
-                getattr(campaign_factory, "campaign_flags", None), unit_key,
-                co_tenancy_rows=current_co_tenancy, state=state)
+            worker_records = getattr(campaign_factory, "worker_intervals", None)
+            if isinstance(worker_records, list) and current_worker_before <= len(worker_records):
+                worker_run_ids = [row.get("run_id") if isinstance(row, Mapping) else None
+                                  for row in worker_records[current_worker_before:]]
+            else:
+                worker_run_ids = []
+            ledger_ids: list[str] | None = []
+            ledger_error: str | None = None
+            if current_target is not None:
+                ledger_path = current_target / "runs" / "campaign_ledger.jsonl"
+                if ledger_path.is_file():
+                    try:
+                        ledger_rows = [json.loads(line) for line in
+                                       ledger_path.read_text(encoding="utf-8").splitlines()
+                                       if line.strip()]
+                        ledger_ids = sorted(R._executed_run_ids(ledger_rows))
+                    except (OSError, UnicodeError, json.JSONDecodeError):
+                        ledger_ids = None
+                        ledger_error = "campaign ledger is unreadable"
+            if ledger_error is not None:
+                unit_flag, unit_reason = False, ledger_error
+            else:
+                unit_flag, unit_reason = resolve_campaign_card_to_itself(
+                    getattr(campaign_factory, "campaign_flags", None), unit_key,
+                    co_tenancy_rows=current_co_tenancy, state=state,
+                    ledger_run_ids=ledger_ids, worker_run_ids=worker_run_ids)
             current_unit["card_to_itself"] = unit_flag
             if unit_reason is not None:
                 current_unit["card_to_itself_reason"] = unit_reason

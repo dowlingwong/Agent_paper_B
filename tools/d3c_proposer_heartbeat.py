@@ -19,6 +19,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -48,6 +49,32 @@ def process_alive(pid: int) -> bool:
         return True
 
 
+def process_identity(pid: int) -> str | None:
+    """PID-reuse-resistant process identity, same token scheme as the wrapper."""
+    if not isinstance(pid, int) or pid <= 0:
+        return None
+    try:
+        fields = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8").rsplit(")", 1)[1].split()
+        if len(fields) > 19 and fields[0] != "Z":
+            return f"proc:{fields[19]}"
+    except (OSError, IndexError):
+        pass
+    try:
+        import psutil  # optional; present on the desk venv, absent on some hosts
+        created = psutil.Process(pid).create_time()
+        return f"psutil:{created:.6f}"
+    except Exception:
+        pass
+    try:
+        output = subprocess.check_output(["ps", "-o", "lstart=", "-p", str(pid)],
+                                         text=True, stderr=subprocess.DEVNULL, timeout=2.0).strip()
+        if output:
+            return f"ps:{output}"
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
 def send_heartbeat(url: str, token: str, wrapper_pid: int, driver_pid: int,
                    timeout_s: float) -> tuple[int, dict]:
     url = url.rstrip("/") + "/heartbeat"
@@ -72,6 +99,8 @@ def main(argv=None) -> int:
     parser.add_argument("--token-file", required=True)
     parser.add_argument("--wrapper-pid", required=True, type=int)
     parser.add_argument("--driver-pid", required=True, type=int)
+    parser.add_argument("--wrapper-identity", default=None)
+    parser.add_argument("--driver-identity", default=None)
     parser.add_argument("--interval", type=float, default=5.0)
     parser.add_argument("--timeout", type=float, default=5.0)
     parser.add_argument("--max-failures", type=int, default=3)
@@ -96,6 +125,16 @@ def main(argv=None) -> int:
         if not process_alive(args.driver_pid):
             print(f"{utc_text()} HEARTBEAT_STOPPED driver_pid={args.driver_pid} reason=driver_gone",
                   file=sys.stderr, flush=True)
+            return 0
+        if args.wrapper_identity is not None and \
+                process_identity(args.wrapper_pid) != args.wrapper_identity:
+            print(f"{utc_text()} HEARTBEAT_STOPPED wrapper_pid={args.wrapper_pid} "
+                  "reason=wrapper_identity_changed", file=sys.stderr, flush=True)
+            return 0
+        if args.driver_identity is not None and \
+                process_identity(args.driver_pid) != args.driver_identity:
+            print(f"{utc_text()} HEARTBEAT_STOPPED driver_pid={args.driver_pid} "
+                  "reason=driver_identity_changed", file=sys.stderr, flush=True)
             return 0
         try:
             # A hung heartbeat request must not block PID checks forever; the

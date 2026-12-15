@@ -6,12 +6,16 @@ driver loss, failed release, first-heartbeat failure and exit-code preservation.
 """
 from __future__ import annotations
 
+import http.server
+import importlib.util
 import json
 import os
 import socket
 import subprocess
 import sys
+import threading
 import time
+import types
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -22,6 +26,9 @@ ROOT = Path(__file__).resolve().parents[2]
 WATCHDOG = ROOT / "tools/d3c_proposer_release_watchdog.py"
 HEARTBEAT = ROOT / "tools/d3c_proposer_heartbeat.py"
 WRAPPER = ROOT / "tools/d3c_production_wrapper.py"
+_spec = importlib.util.spec_from_file_location("d3c_production_wrapper", WRAPPER)
+W = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(W)
 TOKEN = "wrapper-test-token-" + "b" * 24
 REAPER_SCRIPT = """import os, signal, subprocess, sys
 pidfile, argv = sys.argv[1], sys.argv[2:]
@@ -333,7 +340,7 @@ def test_wrapper_pid_identity_changed_freezes_dispatch(tmp_path, watchdog, stub_
         "def changed(pid):\n"
         "    calls['n']+=1\n"
         "    if calls['n'] > 4 and pid != mod.os.getpid(): return 'proc:changed'\n"
-        "    return f'orig:{pid}'\n"
+        "    return orig(pid)\n"
         "mod.process_identity=changed\n"
         "raise SystemExit(mod.main(sys.argv[1:]))\n", encoding="utf-8")
     token_file = tmp_path / "token"
@@ -370,6 +377,82 @@ def test_wrapper_refuses_non_private_token_file(tmp_path, stub_driver):
     assert result.returncode == 2
     assert "0600" in result.stderr
     assert TOKEN not in result.stderr
+
+
+def test_wrapper_release_requires_complete_released_record(tmp_path):
+    token_file = tmp_path / "token"
+    token_file.write_text(TOKEN + "\n", encoding="utf-8")
+    token_file.chmod(0o600)
+    args = types.SimpleNamespace(watchdog_url="", token_file=str(token_file),
+                                 log_path=None, token_env="D3C_WATCHDOG_TOKEN")
+    wrapper = W.Wrapper(args)
+    wrapper.token = TOKEN
+
+    def serve(payload):
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                self.rfile.read(length)
+                body = json.dumps(payload).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            def log_message(self, *_args):
+                return
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        return server
+
+    for payload, expected in (
+            ({}, False),
+            ({"status": "RELEASED", "lease_lock_free": False,
+              "remaining_pids": [], "errors": []}, False),
+            ({"status": "RELEASED", "lease_lock_free": True,
+              "remaining_pids": [123], "errors": []}, False),
+            ({"status": "FAILED", "errors": ["x"]}, False),
+            ({"status": "RELEASED", "lease_lock_free": True,
+              "remaining_pids": [], "errors": []}, True)):
+        server = serve(payload)
+        args.watchdog_url = f"http://127.0.0.1:{server.server_address[1]}"
+        try:
+            assert wrapper._request_release("test") is expected
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+def test_heartbeat_sender_stops_on_pid_identity_mismatch(tmp_path):
+    token_file = tmp_path / "token"
+    token_file.write_text(TOKEN + "\n", encoding="utf-8")
+    token_file.chmod(0o600)
+    wrapper = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "wrapper"])
+    driver = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "driver"])
+    try:
+        def run(**overrides):
+            cmd = [sys.executable, str(HEARTBEAT), "--url", f"http://127.0.0.1:{_free_port()}",
+                   "--token-file", str(token_file),
+                   "--wrapper-pid", str(wrapper.pid), "--driver-pid", str(driver.pid),
+                   "--interval", "0.2"]
+            for key, value in overrides.items():
+                cmd.extend([f"--{key.replace('_', '-')}", str(value)])
+            return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  text=True, timeout=10)
+        bad_wrapper = run(wrapper_identity="wrong")
+        assert bad_wrapper.returncode == 0
+        assert "wrapper_identity_changed" in bad_wrapper.stderr
+        bad_driver = run(driver_identity="wrong")
+        assert bad_driver.returncode == 0
+        assert "driver_identity_changed" in bad_driver.stderr
+        good = run(wrapper_identity="x", driver_identity="y")
+        assert good.returncode == 0
+    finally:
+        for proc in (wrapper, driver):
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait(timeout=3)
 
 
 def _wait_gone(pid: int, timeout_s: float) -> bool:

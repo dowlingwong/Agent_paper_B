@@ -73,12 +73,20 @@ def close_inherited_fds() -> list[int]:
 
 
 def process_identity(pid: int) -> str | None:
-    """A PID-reuse-resistant identity token: Linux /proc starttime or macOS ps."""
+    """A PID-reuse-resistant identity token shared with the heartbeat sender."""
+    if not isinstance(pid, int) or pid <= 0:
+        return None
     try:
         fields = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8").rsplit(")", 1)[1].split()
-        if len(fields) > 19:
+        if len(fields) > 19 and fields[0] != "Z":
             return f"proc:{fields[19]}"
     except (OSError, IndexError):
+        pass
+    try:
+        import psutil  # optional; present on the desk venv, absent on some hosts
+        created = psutil.Process(pid).create_time()
+        return f"psutil:{created:.6f}"
+    except Exception:
         pass
     try:
         output = subprocess.check_output(["ps", "-o", "lstart=", "-p", str(pid)],
@@ -181,12 +189,19 @@ class Wrapper:
                 except json.JSONDecodeError:
                     payload = {"status": "unparsed"}
                 status = payload.get("status")
-                if response.status == 200 and status in {"RELEASED", None}:
+                lease_free = payload.get("lease_lock_free")
+                remaining = payload.get("remaining_pids")
+                errors = payload.get("errors")
+                if response.status == 200 and status == "RELEASED" and \
+                        (lease_free is None or lease_free is True) and \
+                        (remaining is None or remaining == []) and \
+                        (errors is None or errors == []):
                     self.log("RELEASE", status="RELEASED", reason=reason,
                              trigger=payload.get("trigger"))
                     return True
                 self.log("ALERT", reason="release_not_released", status=status,
-                         http=response.status)
+                         http=response.status, lease_lock_free=lease_free,
+                         remaining_pids=remaining, errors=errors)
                 return False
         except urllib.error.HTTPError as exc:
             body_text = ""
@@ -226,12 +241,16 @@ class Wrapper:
             return True
         wrapper_now = process_identity(os.getpid())
         driver_now = process_identity(self.driver.pid)
-        if self.wrapper_identity is not None and wrapper_now is not None and \
-                wrapper_now != self.wrapper_identity:
+        if self.wrapper_identity is None or self.driver_identity is None or wrapper_now is None:
+            self.log("ALERT", reason="identity_unavailable")
+            return False
+        if wrapper_now != self.wrapper_identity:
             self.log("ALERT", reason="wrapper_identity_changed")
             return False
-        if self.driver_identity is not None and driver_now is not None and \
-                driver_now != self.driver_identity:
+        if self.driver.poll() is None and driver_now is None:
+            self.log("ALERT", reason="driver_identity_unavailable", pid=self.driver.pid)
+            return False
+        if self.driver.poll() is None and driver_now != self.driver_identity:
             self.log("ALERT", reason="driver_identity_changed",
                      pid=self.driver.pid)
             return False
@@ -262,15 +281,25 @@ class Wrapper:
         for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(signum, on_signal)
 
+        self.wrapper_identity = process_identity(os.getpid())
+        if self.wrapper_identity is None:
+            self.log("ERROR", reason="wrapper_identity_unavailable")
+            return 2
         self.driver = subprocess.Popen(driver_argv, env=env)
         self.driver_identity = process_identity(self.driver.pid)
-        self.wrapper_identity = process_identity(os.getpid())
+        if self.driver_identity is None:
+            self.log("ERROR", reason="driver_identity_unavailable", pid=self.driver.pid)
+            self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
+            self.released_ok = self._request_release("identity_unavailable")
+            return 2
         sender_argv = [
             sys.executable, self.args.heartbeat_sender,
             "--url", self.args.watchdog_url,
             "--token-file", str(self.token_file),
             "--wrapper-pid", str(os.getpid()),
             "--driver-pid", str(self.driver.pid),
+            "--wrapper-identity", self.wrapper_identity,
+            "--driver-identity", self.driver_identity,
             "--interval", str(self.args.heartbeat_interval),
             "--timeout", str(self.args.heartbeat_timeout),
             "--max-failures", str(self.args.max_failures),

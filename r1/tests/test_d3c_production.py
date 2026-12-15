@@ -941,6 +941,88 @@ def test_production_pd7_audit_co_tenancy_monitor_classifies_shared_resource_loss
     assert records[-1]["errors"] == ["nvidia-smi failed"]
 
 
+def test_production_shared_card_audit_loss_stops_as_recoverable_infrastructure_loss(tmp_path, monkeypatch):
+    world = _world(tmp_path)
+    launch = _full_launch(tmp_path, world)
+    spec = launch["spec"]
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+    class FakeMonitor:
+        foreign_seen = True
+        foreign_samples = [{"sample": 2, "count": 1, "memory_mib": 890}]
+        errors = []
+        samples = 0
+        def sample(self): self.samples += 1
+        def start(self): return None
+        def stop(self): return None
+        def record(self, run_id, start_s, end_s):
+            return {"run_id": run_id, "samples": self.samples, "foreign_seen": True,
+                    "foreign_samples": list(self.foreign_samples),
+                    "peak_foreign_count": 1, "peak_foreign_memory_mib": 890,
+                    "retry_count": 0, "errors": [], "card_to_itself": False,
+                    "foreign_sample_times_s": []}
+    class FakeResult:
+        run_dir = None
+        outcome = SimpleNamespace(kind="infrastructure_failure", reason="timeout", value=0.5)
+        record = {"run_id": "audit-run", "process": {"timed_out": True}}
+    class FakeBase:
+        def run(self, run_id, limits, **kwargs):
+            return FakeResult()
+    def fake_default_audit_runner(spec_arg, runtime, node, audit_target, *, arm, seed,
+                                  audit_records, state, monitor_factory=None):
+        def runner(_node, _tree, _seeds):
+            monitored = PX._MonitoredAuditRunner(
+                FakeBase(), spec=spec_arg, runtime=runtime, node=node, arm=arm, seed=seed,
+                audit_dir=audit_target, audit_records=audit_records, state=state,
+                monitor_factory=lambda *a, **k: FakeMonitor())
+            monitored.run("audit-run", limits=None)
+            return []
+        return runner
+    monkeypatch.setattr(PX, "_default_audit_runner", fake_default_audit_runner)
+    def campaign_factory(arm, node, seed):
+        def run(*, runs_root, record_gate):
+            inner = PX._gate_a_campaign(world["nodes"][node], node, seed, "a" * 64, "a" * 64)
+            inner(runs_root=runs_root, record_gate=record_gate)
+            _populate_complete_sharing(
+                campaign_factory, arm=arm, node=node, seed=seed, runs_root=runs_root)
+            return runs_root
+        return run
+    campaign_factory.code_state_hasher = PX._gate_a_hasher
+    campaign_factory.forecast_intervals = []
+    campaign_factory.worker_intervals = []
+    campaign_factory.proposer_intervals = []
+    campaign_factory.co_tenancy_records = []
+    campaign_factory.campaign_flags = {}
+    campaign_factory.shared_resource_loss_state = {
+        "shared_resource_loss": False, "infrastructure_failure": False,
+        "sidecar_peak_memory_mib": 0, "resource_classifications": []}
+    with pytest.raises(PX.ProductionStop):
+        PX.run_production(
+            launch["note_path"], launch["note_sha256"], launch["launch_path"],
+            launch["runtime_path"], launch["out"], binding_path=launch["binding_path"],
+            binding_sha256=launch["binding_sha256"], campaign_factory=campaign_factory,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    stop = json.loads((launch["out"] / "STOP.json").read_text(encoding="utf-8"))
+    assert stop["loss_type"] == "shared_card_resource_loss"
+    assert stop["failed_unit"]["campaign_id"] == "d3c:A0:mlab_cifar10__s71001"
+    assert stop["campaigns_done"] == []
+    assert stop["audit_co_tenancy"] and stop["audit_co_tenancy"][0]["phase"] == "audit"
+    assert stop["audit_co_tenancy"][0]["production_classification"]["classification"] == \
+        "infrastructure_loss"
+    assert stop["resource_classifications"][0]["phase"] == "audit"
+    assert stop["recovery_plan"]["eligible"] is False
+
+
 def test_production_pd8_static_walk_paths_argv_and_batch_dependencies(tmp_path):
     world = _world(tmp_path)
     runtime = world["runtime"]
@@ -2094,17 +2176,111 @@ def test_production_sharing_resolver_rejects_writer_ledger_probes():
     assert PX.resolve_campaign_card_to_itself(
         flags, key, co_tenancy_rows=None, ledger_run_ids=ids, worker_run_ids=ids) == (
         False, "co-tenancy sharing records are missing")
-    # Factory worker-interval ids must equal the ledger and monitor ids.
+    # Factory worker-interval ids must equal the ledger and monitor ids; duplicate
+    # ids cannot collapse through set comparison.
     assert PX.resolve_campaign_card_to_itself(
         flags, key, co_tenancy_rows=rows, ledger_run_ids=ids,
         worker_run_ids=ids[:-1]) == (
         False, "co-tenancy worker interval run ids differ from the campaign ledger")
+    assert PX.resolve_campaign_card_to_itself(
+        flags, key, co_tenancy_rows=rows, ledger_run_ids=ids,
+        worker_run_ids=ids + [ids[-1]]) == (
+        False, "co-tenancy worker interval run ids contain a duplicated run id")
     # runs_seen must equal the ledger count even for a shared flag.
     bad_seen = {key: {"card_to_itself": False, "foreign_seen": False, "runs_seen": 1}}
     shared_rows = [_monitor_row(run_id, row_flag=False, campaign_flag=False) for run_id in ids]
     assert PX.resolve_campaign_card_to_itself(
         bad_seen, key, co_tenancy_rows=shared_rows, ledger_run_ids=ids, worker_run_ids=ids) == (
         False, "campaign runs_seen conflicts with the campaign ledger")
+
+
+def test_production_non_executed_runner_calls_stay_out_of_sharing_reconciliation():
+    co_records, worker_intervals = [], []
+    class Monitor:
+        def record(self, run_id, start_s, end_s):
+            return {"run_id": run_id, "card_to_itself": True,
+                    "campaign_card_to_itself": True, "foreign_seen": False,
+                    "samples": 1, "foreign_samples": [], "errors": []}
+    inert = SimpleNamespace(record={"run_id": "s001", "executed": False})
+    assert PX._record_worker_run_monitor(
+        inert, Monitor(), run_id="s001", start_s=0.0, end_s=0.1,
+        duration_s=0.1, node="mlab_cifar10", co_tenancy_records=co_records,
+        worker_intervals=worker_intervals) is None
+    assert co_records == [] and worker_intervals == []
+    executed = SimpleNamespace(record={"run_id": "s000_baseline", "executed": True})
+    row = PX._record_worker_run_monitor(
+        executed, Monitor(), run_id="s000_baseline", start_s=0.0, end_s=0.1,
+        duration_s=0.1, node="mlab_cifar10", co_tenancy_records=co_records,
+        worker_intervals=worker_intervals)
+    assert row is not None and len(co_records) == 1 and len(worker_intervals) == 1
+    key = ("A0", "mlab_cifar10", 71001)
+    flags = {key: {"card_to_itself": True, "foreign_seen": False, "runs_seen": 1}}
+    assert PX.resolve_campaign_card_to_itself(
+        flags, key, co_tenancy_rows=co_records, ledger_run_ids=["s000_baseline"],
+        worker_run_ids=[item["run_id"] for item in worker_intervals]) == (True, None)
+
+
+def test_production_stop_failed_unit_sharing_reconciles_against_the_ledger(tmp_path):
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+    class ManagerTransportStop(Exception):
+        pass
+    world = _world(tmp_path / "stop-sharing", attempt="attempt-stop-sharing")
+    launch = _full_launch(tmp_path / "stop-sharing-files", world)
+    spec = launch["spec"]
+    target = ("A0", "mlab_cifar10", 71001)
+    co_records = []
+    flags = {}
+    state = {"shared_resource_loss": False, "infrastructure_failure": False,
+             "sidecar_peak_memory_mib": 0, "resource_classifications": []}
+
+    def factory(arm, node, seed):
+        def run(*, runs_root, record_gate):
+            if (arm, node, seed) != target:
+                raise AssertionError("unexpected campaign before the stop")
+            inner = PX._gate_a_campaign(world["nodes"][node], node, seed, "a" * 64, "b" * 64)
+            inner(runs_root=runs_root, record_gate=record_gate)
+            ids = _ledger_run_ids(runs_root)
+            co_records.extend(_monitor_row(run_id) for run_id in ids)
+            factory.worker_intervals.extend(
+                {"start_s": 0.0, "end_s": 0.1, "duration_s": 0.1,
+                 "run_id": run_id, "node": node} for run_id in ids)
+            flags[(arm, node, seed)] = {"card_to_itself": True, "foreign_seen": False,
+                                        "runs_seen": len(ids)}
+            # One monitor id replaced by an unrelated id while summary flags stay clean.
+            co_records[-1]["run_id"] = "other"
+            raise ManagerTransportStop("manager transport failed after the run record")
+        return run
+    factory.code_state_hasher = PX._gate_a_hasher
+    factory.shared_resource_loss_state = state
+    factory.co_tenancy_records = co_records
+    factory.worker_intervals = []
+    factory.campaign_flags = flags
+    factory.forecast_intervals = []
+    factory.proposer_intervals = []
+    with pytest.raises(PX.ProductionStop):
+        PX.run_production(
+            launch["note_path"], launch["note_sha256"], launch["launch_path"],
+            launch["runtime_path"], launch["out"], binding_path=launch["binding_path"],
+            binding_sha256=launch["binding_sha256"], campaign_factory=factory,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            audit_runner_factory=lambda node, target_path, arm, seed: PX.default_gate_a_audit_runner(),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    stop = json.loads((launch["out"] / "STOP.json").read_text(encoding="utf-8"))
+    assert stop["failed_unit"]["campaign_id"] == "d3c:A0:mlab_cifar10__s71001"
+    assert stop["failed_unit"]["card_to_itself"] is False
+    assert "monitor run ids differ from the campaign ledger" in \
+        stop["failed_unit"]["card_to_itself_reason"]
+    assert stop["analysis_inputs"]["campaigns"] == []
 
 
 def test_production_sharing_export_never_emits_exclusive_on_bad_injected_flags(tmp_path):
