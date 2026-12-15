@@ -3,10 +3,10 @@
 **Unsigned Tier E draft for review.** This document grants no access, launch,
 retry or analysis. The coordinator signs only after independent acceptance.
 A separate reviewed production launch note is required. **Not ready for
-signature.** Four decisions remain pending author confirmation. The production
-driver now remembers GPU sharing across runs. If the first campaign
-stops, the attempt record can still omit the reason for the loss.
-Resolve the recording issue in §8.5 before fixing the production commit.
+signature.** Four decisions remain pending author confirmation. In synthetic
+tests the driver recorded the cause of a shared GPU failure even in the
+first campaign. Its log can still misidentify a completed campaign as
+the one that stopped. See §8.5.
 
 **Question.** On three code-editing tasks, how much does the final program
 improve over the starting program under each of four fixed policies? Each
@@ -249,26 +249,26 @@ R1-D3C-MONITOR-RETRY and R1-D3C-FOREIGN-SHARE.
 
 ### 3.4 Production candidate for review
 
-[Local’s candidate](https://github.com/dowlingwong/Agent_paper_B/commit/8a969c7ea153b2c84c356096538c6fdaf900a06e)
-has tree `ba3e0e78a9c14cb8dd3ca1e4706211a5bf65f62c` and uses runtime schema
-`d3c_t1_descriptive_runtime/v1`. Its [fourth code review](https://github.com/dowlingwong/Agent_paper_B/blob/33a0dbceaec5db705842b4febaacbf1d56763dd1/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R4_20261215.md)
-accepted the component with minors after 23 focused tests passed without
-skips. It confirmed that sharing persists across runs and that missing
-reconciliation evidence blocks recovery. The review left the record
-of an interrupted campaign open under M4. Section 8.5 specifies the
-remaining checks for the integrated code and the declaration.
+[Local’s candidate](https://github.com/dowlingwong/Agent_paper_B/commit/ee61745c33d7785e67b15570b914d3e4f40a3746)
+has tree `a0fd3dc49c35bbeb9211186043e150b0e1f4e326` and uses runtime schema
+`d3c_t1_descriptive_runtime/v1`. The [fifth code review](https://github.com/dowlingwong/Agent_paper_B/blob/1e746346426a48057254844315a50138f632bfcd/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R5_20261215.md)
+accepted the component with minors. All 24 focused tests passed without
+skips. The [matched suite for the previous candidate](https://github.com/dowlingwong/Agent_paper_B/blob/b30b94d8de400767acde292df0c76b19fd316d3c/reports/20261215-02-d3c-production-driver.md)
+found the same 197 failure and error IDs at the base and at `8a969c7e`.
+That comparison covers the driver before the interruption fix. Repeat the
+comparison on the revised driver and the final integration under §§8.5–9.
 
-| Candidate file at `8a969c7e` | SHA-256 |
+| Candidate file at `ee61745c` | SHA-256 |
 |---|---|
-| `r1/c3/d3c_production.py` | `898b0ea2635e9ae1acc15913ebaf1bfa045c50fac2351cde0ff902b01cdaa9ff` |
+| `r1/c3/d3c_production.py` | `d43649cebd825c15a27f5c688dcbe8bb2041c1dd4235706ab7a0327d2997cdb7` |
 | `r1/c3/d3c_runner.py` | `6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d` |
-| `r1/tests/test_d3c_production.py` | `93cd9b439e1178c3d9f2952bf1bb4cc0b5b5bfb15ce954f16dec3de157080885` |
+| `r1/tests/test_d3c_production.py` | `3675b7ecc3ccddb3dd40705e3d977beb4b5b6d09e1f762bec7329ea6bea8af0e` |
 
 The runner now accepts the production stage. Preserve §3.3 for the smoke
 history. Fill the production header from the reviewed integration tree
 only after resolving §8.5. Recheck the runner and driver together.
 
-The driver [follows local imports](https://github.com/dowlingwong/Agent_paper_B/blob/8a969c7ea153b2c84c356096538c6fdaf900a06e/r1/c3/d3c_production.py#L247-L291)
+The driver [follows local imports](https://github.com/dowlingwong/Agent_paper_B/blob/ee61745c33d7785e67b15570b914d3e4f40a3746/r1/c3/d3c_production.py#L247-L291)
 from each required file. These checksums cover the resulting minimum sets
 at the candidate commits. For each set, map each repository-relative path
 to the SHA-256 of its bytes and apply the driver’s `_mapping_sha` to that
@@ -276,7 +276,7 @@ dictionary. The two lists of starting files alone miss 73 dependencies.
 
 | Repository | Starting files | Files including imports | SHA-256 of minimum map |
 |---|---:|---:|---|
-| Paper `8a969c7e` | 17 | 85 | `d1235c5f4c836f6b771fb2aeb4dd29db1dfdc6fdaf5bf3afe893b86a41c35487` |
+| Paper `ee61745c` | 17 | 85 | `ee137b68ebdf5401da0474de7703b2d1a09e93c126df1f3ff1b4c5121cce88b6` |
 | Harness `51c4a169` | 9 | 14 | `9caca05d7a0b8eff1b3da11250c7654e4c03d92d7d30c5156de32d38d782a704` |
 
 Regenerate both maps at the final commits. Include the separate runtime
@@ -802,25 +802,30 @@ Gate A must demonstrate these changes under separate engineering authority.
 
 **Checks still open at the §3.4 candidate.**
 
-1. **Interrupted campaign.** Test a successful run that sees another GPU
-   process followed by a timeout or out-of-memory error after it leaves.
-   The [classifier](https://github.com/dowlingwong/Agent_paper_B/blob/8a969c7ea153b2c84c356096538c6fdaf900a06e/r1/c3/d3c_production.py#L2030-L2075)
-   now preserves the campaign flag. In a synthetic check both losses
-   reached the run snapshot as `shared_card_resource_loss`. When the
-   first campaign stopped, the attempt’s `STOP.json` left `loss_type`
-   and `recovery_plan` null. Both fields were present when one campaign
-   had already finished. The [driver](https://github.com/dowlingwong/Agent_paper_B/blob/8a969c7ea153b2c84c356096538c6fdaf900a06e/r1/c3/d3c_production.py#L2787-L2799)
-   reads the factory’s loss state only after the campaign returns.
-   Verify the first and later campaigns through the record gate. Require
-   the attempt record to identify the interrupted work, retain its
-   sharing history and charges, and agree with the snapshot on the
-   cause of the loss. Check the flag resets for a new campaign and
-   preserve the exclusive A5 rule in §6.1.
-2. **Recovery.** For a classified loss the [handler](https://github.com/dowlingwong/Agent_paper_B/blob/8a969c7ea153b2c84c356096538c6fdaf900a06e/r1/c3/d3c_production.py#L2937-L2953)
-   supplies an empty reconciliation record. The [planner](https://github.com/dowlingwong/Agent_paper_B/blob/8a969c7ea153b2c84c356096538c6fdaf900a06e/r1/c3/d3c_production.py#L1062-L1077)
-   now returns `STOP` with `eligible=false` in that case. Verify this
-   response for the interrupted campaigns above. Require all six checks,
-   the ledger and applicable loss history under §8.4 before any recovery.
+1. **Identify the interrupted work.** The [driver](https://github.com/dowlingwong/Agent_paper_B/blob/ee61745c33d7785e67b15570b914d3e4f40a3746/r1/c3/d3c_production.py#L2733-L2735)
+   now reads the factory’s loss state before the first campaign.
+   In synthetic checks a successful run saw another GPU process.
+   After that process left, the next run timed out or ran out of memory.
+   For both failures, with zero or one campaign already complete, the
+   run snapshot and the attempt’s `STOP.json` agreed on
+   `shared_card_resource_loss`. Recovery remained ineligible.
+   Keep both causes and both positions in the regression checks.
+   Verify the sharing flag resets between campaigns and preserve §6.1’s
+   exclusive A5 rule.
+
+   The [exception handler](https://github.com/dowlingwong/Agent_paper_B/blob/ee61745c33d7785e67b15570b914d3e4f40a3746/r1/c3/d3c_production.py#L2950-L2971)
+   can copy earlier campaigns’ monitor rows into `partial_co_tenancy`.
+   If admission fails between campaigns, `failed_unit` can be null while
+   `failed_target` still names the last completed campaign. Check both
+   cases against the sealed completions, run snapshots and charge ledger.
+   Identify only the interrupted unit’s records. If no campaign was in
+   progress, attribute no loss to a completed campaign. Never infer
+   retry eligibility from the path or the monitor rows alone.
+2. **Recovery.** The handler supplies an empty reconciliation record.
+   For a classified loss the [planner](https://github.com/dowlingwong/Agent_paper_B/blob/ee61745c33d7785e67b15570b914d3e4f40a3746/r1/c3/d3c_production.py#L1062-L1077)
+   returns `STOP` with `eligible=false` in that case. Require all six
+   checks, the ledger and applicable loss history under §8.4 before
+   any recovery.
    If the author confirms §8.4, bind `affected_work_only=true` and
    `automatic_retry=false`. Retain `max_infra_reruns=0` and `stop` for
    both lost verification and manager transport. Keep every completed
