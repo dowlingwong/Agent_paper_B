@@ -1,0 +1,5 @@
+d67cdd9bbdd5aeb7a5cc186dabfad67615e1cfbc0a4c81ecf935c9b712c2bb89  ./compute_cost_model.py
+ff68d0690cb6a68491e3a4eda901f4c7c1fad8e51f6fda3461413a715e65bb91  ./cost_model.json
+fc67a7ada554f8654a35bfbc6892f15b183dd429a14576647b85d5dba050ee4f  ./cost_tables.txt
+c4e9ae2e8a1f9d155a59e1ad7ff0c2eab36d57c5cdf4774d4bfbfe8ef3499082  ./host_facts.txt
+bb08eedfbfeea0226aaa4352121bddd56a76122703497ea63b6f67abe4f2dbe5  ./REVIEW.md

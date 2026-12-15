@@ -1,0 +1,615 @@
+{
+  "architecture": {
+    "activation": "ReLU",
+    "conv1": "3->32, 3x3, stride 1, padding 1, bias",
+    "conv2": "32->64, 3x3, stride 1, padding 1, bias",
+    "forward_flops_per_sample": 11288576,
+    "forward_macs_per_sample": 5644288,
+    "head": "flatten 4096 -> linear 10 logits, bias",
+    "momentum_bytes_fp32": 241448,
+    "param_bytes_fp32": 241448,
+    "params": {
+      "conv1_bias": 32,
+      "conv1_weight": 864,
+      "conv2_bias": 64,
+      "conv2_weight": 18432,
+      "fc_bias": 10,
+      "fc_weight": 40960
+    },
+    "pool": "2x2 max pool stride 2 after each conv",
+    "total_params": 60362,
+    "train_flops_per_sample_3x_forward": 33865728
+  },
+  "authority": "R1-BC-DACBENCH; runbook \u00a74E order 3; compute/20261215-11",
+  "blocks": {
+    "100": {
+      "central_wall_h_3_parallel_devices_4090_or_ada": 0.4166666666666667,
+      "central_wall_h_serial_4090_or_ada": 0.8333333333333334,
+      "checkpoint_bundle_storage_mb": 138.13323974609375,
+      "conservative_wall_h_3_parallel_devices_4090_or_ada": 1.1111111111111112,
+      "conservative_wall_h_serial_4090_or_ada": 2.2222222222222223,
+      "epoch_units": 2000,
+      "hosts_central_h": {
+        "ada_gpu": 0.8333333333333334,
+        "dt2_cpu": 5.555555555555555,
+        "dt2_gpu": 0.8333333333333334,
+        "dt_cpu": 16.666666666666668,
+        "dt_gpu": 1.6666666666666667,
+        "tasl2_cpu": 8.333333333333334,
+        "tasl2_gpu": 0.8333333333333334,
+        "tasl7_cpu": 8.333333333333334,
+        "tasl7_gpu": 0.8333333333333334
+      },
+      "hosts_conservative_h": {
+        "ada_gpu": 2.2222222222222223,
+        "dt2_cpu": 16.666666666666668,
+        "dt2_gpu": 2.2222222222222223,
+        "dt_cpu": 33.333333333333336,
+        "dt_gpu": 4.444444444444445,
+        "tasl2_cpu": 25.0,
+        "tasl2_gpu": 2.2222222222222223,
+        "tasl7_cpu": 25.0,
+        "tasl7_gpu": 2.2222222222222223
+      },
+      "raw_train_read_gb": 276.48,
+      "roots": 100,
+      "total_flops_tflops": 3160.80128,
+      "train_flops_tflops": 3047.91552,
+      "val_flops_tflops": 112.88576
+    },
+    "16": {
+      "central_wall_h_3_parallel_devices_4090_or_ada": 0.06666666666666667,
+      "central_wall_h_serial_4090_or_ada": 0.13333333333333333,
+      "checkpoint_bundle_storage_mb": 22.101318359375,
+      "conservative_wall_h_3_parallel_devices_4090_or_ada": 0.17777777777777778,
+      "conservative_wall_h_serial_4090_or_ada": 0.35555555555555557,
+      "epoch_units": 320,
+      "hosts_central_h": {
+        "ada_gpu": 0.13333333333333333,
+        "dt2_cpu": 0.8888888888888888,
+        "dt2_gpu": 0.13333333333333333,
+        "dt_cpu": 2.6666666666666665,
+        "dt_gpu": 0.26666666666666666,
+        "tasl2_cpu": 1.3333333333333333,
+        "tasl2_gpu": 0.13333333333333333,
+        "tasl7_cpu": 1.3333333333333333,
+        "tasl7_gpu": 0.13333333333333333
+      },
+      "hosts_conservative_h": {
+        "ada_gpu": 0.35555555555555557,
+        "dt2_cpu": 2.6666666666666665,
+        "dt2_gpu": 0.35555555555555557,
+        "dt_cpu": 5.333333333333333,
+        "dt_gpu": 0.7111111111111111,
+        "tasl2_cpu": 4.0,
+        "tasl2_gpu": 0.35555555555555557,
+        "tasl7_cpu": 4.0,
+        "tasl7_gpu": 0.35555555555555557
+      },
+      "raw_train_read_gb": 44.2368,
+      "roots": 16,
+      "total_flops_tflops": 505.7282048,
+      "train_flops_tflops": 487.6664832,
+      "val_flops_tflops": 18.0617216
+    },
+    "192": {
+      "central_wall_h_3_parallel_devices_4090_or_ada": 0.8,
+      "central_wall_h_serial_4090_or_ada": 1.6,
+      "checkpoint_bundle_storage_mb": 265.2158203125,
+      "conservative_wall_h_3_parallel_devices_4090_or_ada": 2.1333333333333333,
+      "conservative_wall_h_serial_4090_or_ada": 4.266666666666667,
+      "epoch_units": 3840,
+      "hosts_central_h": {
+        "ada_gpu": 1.6,
+        "dt2_cpu": 10.666666666666666,
+        "dt2_gpu": 1.6,
+        "dt_cpu": 32.0,
+        "dt_gpu": 3.2,
+        "tasl2_cpu": 16.0,
+        "tasl2_gpu": 1.6,
+        "tasl7_cpu": 16.0,
+        "tasl7_gpu": 1.6
+      },
+      "hosts_conservative_h": {
+        "ada_gpu": 4.266666666666667,
+        "dt2_cpu": 32.0,
+        "dt2_gpu": 4.266666666666667,
+        "dt_cpu": 64.0,
+        "dt_gpu": 8.533333333333333,
+        "tasl2_cpu": 48.0,
+        "tasl2_gpu": 4.266666666666667,
+        "tasl7_cpu": 48.0,
+        "tasl7_gpu": 4.266666666666667
+      },
+      "raw_train_read_gb": 530.8416,
+      "roots": 192,
+      "total_flops_tflops": 6068.7384576,
+      "train_flops_tflops": 5851.9977984,
+      "val_flops_tflops": 216.7406592
+    },
+    "32": {
+      "central_wall_h_3_parallel_devices_4090_or_ada": 0.13333333333333333,
+      "central_wall_h_serial_4090_or_ada": 0.26666666666666666,
+      "checkpoint_bundle_storage_mb": 44.20263671875,
+      "conservative_wall_h_3_parallel_devices_4090_or_ada": 0.35555555555555557,
+      "conservative_wall_h_serial_4090_or_ada": 0.7111111111111111,
+      "epoch_units": 640,
+      "hosts_central_h": {
+        "ada_gpu": 0.26666666666666666,
+        "dt2_cpu": 1.7777777777777777,
+        "dt2_gpu": 0.26666666666666666,
+        "dt_cpu": 5.333333333333333,
+        "dt_gpu": 0.5333333333333333,
+        "tasl2_cpu": 2.6666666666666665,
+        "tasl2_gpu": 0.26666666666666666,
+        "tasl7_cpu": 2.6666666666666665,
+        "tasl7_gpu": 0.26666666666666666
+      },
+      "hosts_conservative_h": {
+        "ada_gpu": 0.7111111111111111,
+        "dt2_cpu": 5.333333333333333,
+        "dt2_gpu": 0.7111111111111111,
+        "dt_cpu": 10.666666666666666,
+        "dt_gpu": 1.4222222222222223,
+        "tasl2_cpu": 8.0,
+        "tasl2_gpu": 0.7111111111111111,
+        "tasl7_cpu": 8.0,
+        "tasl7_gpu": 0.7111111111111111
+      },
+      "raw_train_read_gb": 88.4736,
+      "roots": 32,
+      "total_flops_tflops": 1011.4564096,
+      "train_flops_tflops": 975.3329664,
+      "val_flops_tflops": 36.1234432
+    },
+    "384": {
+      "central_wall_h_3_parallel_devices_4090_or_ada": 1.6,
+      "central_wall_h_serial_4090_or_ada": 3.2,
+      "checkpoint_bundle_storage_mb": 530.431640625,
+      "conservative_wall_h_3_parallel_devices_4090_or_ada": 4.266666666666667,
+      "conservative_wall_h_serial_4090_or_ada": 8.533333333333333,
+      "epoch_units": 7680,
+      "hosts_central_h": {
+        "ada_gpu": 3.2,
+        "dt2_cpu": 21.333333333333332,
+        "dt2_gpu": 3.2,
+        "dt_cpu": 64.0,
+        "dt_gpu": 6.4,
+        "tasl2_cpu": 32.0,
+        "tasl2_gpu": 3.2,
+        "tasl7_cpu": 32.0,
+        "tasl7_gpu": 3.2
+      },
+      "hosts_conservative_h": {
+        "ada_gpu": 8.533333333333333,
+        "dt2_cpu": 64.0,
+        "dt2_gpu": 8.533333333333333,
+        "dt_cpu": 128.0,
+        "dt_gpu": 17.066666666666666,
+        "tasl2_cpu": 96.0,
+        "tasl2_gpu": 8.533333333333333,
+        "tasl7_cpu": 96.0,
+        "tasl7_gpu": 8.533333333333333
+      },
+      "raw_train_read_gb": 1061.6832,
+      "roots": 384,
+      "total_flops_tflops": 12137.4769152,
+      "train_flops_tflops": 11703.9955968,
+      "val_flops_tflops": 433.4813184
+    },
+    "64": {
+      "central_wall_h_3_parallel_devices_4090_or_ada": 0.26666666666666666,
+      "central_wall_h_serial_4090_or_ada": 0.5333333333333333,
+      "checkpoint_bundle_storage_mb": 88.4052734375,
+      "conservative_wall_h_3_parallel_devices_4090_or_ada": 0.7111111111111111,
+      "conservative_wall_h_serial_4090_or_ada": 1.4222222222222223,
+      "epoch_units": 1280,
+      "hosts_central_h": {
+        "ada_gpu": 0.5333333333333333,
+        "dt2_cpu": 3.5555555555555554,
+        "dt2_gpu": 0.5333333333333333,
+        "dt_cpu": 10.666666666666666,
+        "dt_gpu": 1.0666666666666667,
+        "tasl2_cpu": 5.333333333333333,
+        "tasl2_gpu": 0.5333333333333333,
+        "tasl7_cpu": 5.333333333333333,
+        "tasl7_gpu": 0.5333333333333333
+      },
+      "hosts_conservative_h": {
+        "ada_gpu": 1.4222222222222223,
+        "dt2_cpu": 10.666666666666666,
+        "dt2_gpu": 1.4222222222222223,
+        "dt_cpu": 21.333333333333332,
+        "dt_gpu": 2.8444444444444446,
+        "tasl2_cpu": 16.0,
+        "tasl2_gpu": 1.4222222222222223,
+        "tasl7_cpu": 16.0,
+        "tasl7_gpu": 1.4222222222222223
+      },
+      "raw_train_read_gb": 176.9472,
+      "roots": 64,
+      "total_flops_tflops": 2022.9128192,
+      "train_flops_tflops": 1950.6659328,
+      "val_flops_tflops": 72.2468864
+    }
+  },
+  "caveat": "Desk analytical estimates only; no GPU/CPU training run was performed. t_epoch bands are planning assumptions; a measured pilot on the chosen host/device is required before a stage budget is frozen.",
+  "checkpoint_restoration": {
+    "activation_estimate_with_pool_indices_bytes": 45613056,
+    "activation_memory_per_batch": {
+      "conv1_out": 16777216,
+      "conv2_out": 8388608,
+      "input": 1572864,
+      "maxpool_indices_int64": 12582912,
+      "pool1_out": 4194304,
+      "pool2_out": 2097152
+    },
+    "all_ten_epoch_order_bytes": 1800000,
+    "all_ten_epoch_orders_bundle_bytes_est": 2348432,
+    "batch_loss_trace_bytes_per_root": 28160,
+    "branch_epoch_order_bytes_epochs_6_to_10": 900000,
+    "cpu_process_peak_planning_gib": "0.6-1.2 with uint8 dataset in RAM (~0.15 GiB) plus framework/activations; up to ~1.8 if float32 dataset preloaded",
+    "forward_feature_maps_bytes": 33030144,
+    "gpu_process_peak_planning_gib": "0.6-1.2 (CUDA context ~0.3-0.6 GiB + activations/workspace ~0.1-0.3 GiB + state <0.01 GiB)",
+    "gradient_bytes_if_materialized": 241448,
+    "minimal_checkpoint_bytes_est": 486992,
+    "minimal_checkpoint_mib": 0.4644317626953125,
+    "note": "Per-root pre-fork checkpoint after epoch 5: FP32 model weights/biases, momentum buffer, optimizer/epoch counters, modes, RNG states, explicit remaining epoch batch-order arrays, and metadata. Stored once per root; branches load read-only copies. Optional per-epoch engineering replay copies are kept under separate paths and are not needed for production evidence.",
+    "prefork_bundle_bytes_est_with_remaining_orders": 1448432,
+    "prefork_bundle_mib": 1.3813323974609375,
+    "state_tensor_bytes_model": 241448,
+    "state_tensor_bytes_model_plus_momentum": 482896,
+    "state_tensor_bytes_momentum": 241448,
+    "train_index_epoch_uint32_bytes": 180000,
+    "val_index_pass_uint32_bytes": 20000,
+    "val_per_example_losses_optional_bytes_per_root": 400000
+  },
+  "data": {
+    "batch_size": 128,
+    "float32_train_bytes_if_preloaded": 552960000,
+    "float32_val_bytes_if_preloaded": 61440000,
+    "last_train_batch": 72,
+    "last_val_batch": 8,
+    "preprocess": "RGB/255, no augmentation, one shuffle per training epoch, validation fixed order",
+    "raw_uint8_all60k_bytes": 184320000,
+    "raw_uint8_train_bytes": 138240000,
+    "raw_uint8_val_bytes": 15360000,
+    "test_records_reserved_unread": 10000,
+    "train_batches": 352,
+    "train_records": 45000,
+    "val_batches": 40,
+    "val_records": 5000
+  },
+  "design_reference": "docs/r1/proposals/DACBENCH_DEFINITIONS_20261215.md sha256 63eaf01f33c75cc4983bed77438e3fe278a0bb870103318cfd4e668e5261586e (writer-20261215-02-dacbench-definitions 402230fe)",
+  "epoch_and_root": {
+    "branch_epochs": 5,
+    "continuation_rate": 0.01,
+    "epoch_units_per_root": 20,
+    "note_validation_assumption": "One fixed-order 5,000-record validation pass per training epoch is assumed because predictors use validation losses and validation averages all 5,000 records; if validation runs less often, total cost falls by <4%.",
+    "rates": [
+      0.001,
+      0.01,
+      0.05
+    ],
+    "raw_total_read_bytes_per_root": 3072000000,
+    "raw_train_read_bytes_per_epoch": 138240000,
+    "raw_train_read_bytes_per_root": 2764800000,
+    "raw_validation_read_bytes_per_root": 307200000,
+    "shared_epochs": 5,
+    "total_flops_per_root_tflops": 31.6080128,
+    "train_batch_iterations_per_root": 7040,
+    "train_epochs_per_root": 20,
+    "train_flops_per_epoch_tflops": 1.52395776,
+    "train_flops_per_root_tflops": 30.4791552,
+    "val_batch_iterations_per_root": 800,
+    "val_flops_per_pass_gflops": 56.44288,
+    "val_flops_per_root_tflops": 1.1288576,
+    "val_passes_per_root_assumed": 20
+  },
+  "hosts": [
+    {
+      "device": "RTX 4090 24 GB",
+      "host": "TASL-7",
+      "key": "tasl7_gpu",
+      "kind": "gpu",
+      "lower_bound_s_epoch": 0.01844985181598063,
+      "peak_tflops": 82.6,
+      "restore_gate": {
+        "central_h": 0.041666666666666664,
+        "conservative_h": 0.1111111111111111,
+        "epoch_units": 100,
+        "root_equivalents": 5.0
+      },
+      "root_derived": {
+        "central_h": 0.008333333333333333,
+        "central_h_per_100_roots": 0.8333333333333334,
+        "central_s": 30.0,
+        "central_wall_h_with_3_parallel_devices": 0.004166666666666667,
+        "conservative_h": 0.022222222222222223,
+        "conservative_h_per_100_roots": 2.2222222222222223,
+        "conservative_s": 80.0,
+        "conservative_wall_h_with_3_parallel_devices": 0.011111111111111112,
+        "optimistic_s": 10.0
+      },
+      "status": "reachable; 2 foreign GPU apps 11,960 MiB aggregate at 22:39Z",
+      "t_central": 1.5,
+      "t_conservative": 4.0,
+      "t_opt": 0.5
+    },
+    {
+      "device": "RTX 4090 24 GB",
+      "host": "TASL-2",
+      "key": "tasl2_gpu",
+      "kind": "gpu",
+      "lower_bound_s_epoch": 0.01844985181598063,
+      "peak_tflops": 82.6,
+      "restore_gate": {
+        "central_h": 0.041666666666666664,
+        "conservative_h": 0.1111111111111111,
+        "epoch_units": 100,
+        "root_equivalents": 5.0
+      },
+      "root_derived": {
+        "central_h": 0.008333333333333333,
+        "central_h_per_100_roots": 0.8333333333333334,
+        "central_s": 30.0,
+        "central_wall_h_with_3_parallel_devices": 0.004166666666666667,
+        "conservative_h": 0.022222222222222223,
+        "conservative_h_per_100_roots": 2.2222222222222223,
+        "conservative_s": 80.0,
+        "conservative_wall_h_with_3_parallel_devices": 0.011111111111111112,
+        "optimistic_s": 10.0
+      },
+      "status": "unreachable (SSH timeout in host_facts.txt); last verified inventory 13 Dec",
+      "t_central": 1.5,
+      "t_conservative": 4.0,
+      "t_opt": 0.5
+    },
+    {
+      "device": "RTX 6000 Ada 48 GB",
+      "host": "Ada (ucrtasl)",
+      "key": "ada_gpu",
+      "kind": "gpu",
+      "lower_bound_s_epoch": 0.01672840570801317,
+      "peak_tflops": 91.1,
+      "restore_gate": {
+        "central_h": 0.041666666666666664,
+        "conservative_h": 0.1111111111111111,
+        "epoch_units": 100,
+        "root_equivalents": 5.0
+      },
+      "root_derived": {
+        "central_h": 0.008333333333333333,
+        "central_h_per_100_roots": 0.8333333333333334,
+        "central_s": 30.0,
+        "central_wall_h_with_3_parallel_devices": 0.004166666666666667,
+        "conservative_h": 0.022222222222222223,
+        "conservative_h_per_100_roots": 2.2222222222222223,
+        "conservative_s": 80.0,
+        "conservative_wall_h_with_3_parallel_devices": 0.011111111111111112,
+        "optimistic_s": 10.0
+      },
+      "status": "SSH banner timeout in host_facts.txt; 13 Dec inventory shows shared cards",
+      "t_central": 1.5,
+      "t_conservative": 4.0,
+      "t_opt": 0.5
+    },
+    {
+      "device": "GTX TITAN X 12 GB",
+      "host": "deepthought",
+      "key": "dt_gpu",
+      "kind": "gpu",
+      "lower_bound_s_epoch": 0.24820158957654723,
+      "peak_tflops": 6.14,
+      "restore_gate": {
+        "central_h": 0.08333333333333333,
+        "conservative_h": 0.2222222222222222,
+        "epoch_units": 100,
+        "root_equivalents": 5.0
+      },
+      "root_derived": {
+        "central_h": 0.016666666666666666,
+        "central_h_per_100_roots": 1.6666666666666667,
+        "central_s": 60.0,
+        "central_wall_h_with_3_parallel_devices": 0.008333333333333333,
+        "conservative_h": 0.044444444444444446,
+        "conservative_h_per_100_roots": 4.444444444444445,
+        "conservative_s": 160.0,
+        "conservative_wall_h_with_3_parallel_devices": 0.022222222222222223,
+        "optimistic_s": 30.0
+      },
+      "status": "reachable; 4 TITAN X 0 MiB; 0 dwong HTCondor jobs (scheduler probe in host_facts.txt)",
+      "t_central": 3.0,
+      "t_conservative": 8.0,
+      "t_opt": 1.5
+    },
+    {
+      "device": "L40S 46 GB (optional)",
+      "host": "deepthought2",
+      "key": "dt2_gpu",
+      "kind": "gpu",
+      "lower_bound_s_epoch": 0.01663709344978166,
+      "peak_tflops": 91.6,
+      "restore_gate": {
+        "central_h": 0.041666666666666664,
+        "conservative_h": 0.1111111111111111,
+        "epoch_units": 100,
+        "root_equivalents": 5.0
+      },
+      "root_derived": {
+        "central_h": 0.008333333333333333,
+        "central_h_per_100_roots": 0.8333333333333334,
+        "central_s": 30.0,
+        "central_wall_h_with_3_parallel_devices": 0.004166666666666667,
+        "conservative_h": 0.022222222222222223,
+        "conservative_h_per_100_roots": 2.2222222222222223,
+        "conservative_s": 80.0,
+        "conservative_wall_h_with_3_parallel_devices": 0.011111111111111112,
+        "optimistic_s": 10.0
+      },
+      "status": "reachable; both L40S show foreign/other memory at 22:32Z; optional row",
+      "t_central": 1.5,
+      "t_conservative": 4.0,
+      "t_opt": 0.5
+    },
+    {
+      "device": "Ryzen 9 7900X 12C/24T",
+      "host": "TASL-7 CPU",
+      "key": "tasl7_cpu",
+      "kind": "cpu",
+      "lower_bound_s_epoch": null,
+      "peak_tflops": null,
+      "restore_gate": {
+        "central_h": 0.4166666666666667,
+        "conservative_h": 1.25,
+        "epoch_units": 100,
+        "root_equivalents": 5.0
+      },
+      "root_derived": {
+        "central_h": 0.08333333333333333,
+        "central_h_per_100_roots": 8.333333333333334,
+        "central_s": 300.0,
+        "central_wall_h_with_3_parallel_devices": 0.041666666666666664,
+        "conservative_h": 0.25,
+        "conservative_h_per_100_roots": 25.0,
+        "conservative_s": 900.0,
+        "conservative_wall_h_with_3_parallel_devices": 0.125,
+        "optimistic_s": 200.0
+      },
+      "status": "reachable; CPU-only fallback",
+      "t_central": 15.0,
+      "t_conservative": 45.0,
+      "t_opt": 10.0
+    },
+    {
+      "device": "Intel Core i9-14900KF (32 logical CPUs; CPUs 8-11 excluded -> 28 usable)",
+      "host": "TASL-2 CPU",
+      "key": "tasl2_cpu",
+      "kind": "cpu",
+      "lower_bound_s_epoch": null,
+      "peak_tflops": null,
+      "provisional": true,
+      "restore_gate": {
+        "central_h": 0.4166666666666667,
+        "conservative_h": 1.25,
+        "epoch_units": 100,
+        "root_equivalents": 5.0
+      },
+      "root_derived": {
+        "central_h": 0.08333333333333333,
+        "central_h_per_100_roots": 8.333333333333334,
+        "central_s": 300.0,
+        "central_wall_h_with_3_parallel_devices": 0.041666666666666664,
+        "conservative_h": 0.25,
+        "conservative_h_per_100_roots": 25.0,
+        "conservative_s": 900.0,
+        "conservative_wall_h_with_3_parallel_devices": 0.125,
+        "optimistic_s": 200.0
+      },
+      "status": "unreachable (SSH timeout in host_facts.txt); inventory nproc=32; canon/COMPUTE.md model i9-14900KF; R1-TASL2-CPU excludes CPUs 8-11; timing bands provisional",
+      "t_central": 15.0,
+      "t_conservative": 45.0,
+      "t_opt": 10.0
+    },
+    {
+      "device": "2x Xeon E5-2630 v4 40T (<=16 threads)",
+      "host": "deepthought CPU",
+      "key": "dt_cpu",
+      "kind": "cpu",
+      "lower_bound_s_epoch": null,
+      "peak_tflops": null,
+      "restore_gate": {
+        "central_h": 0.8333333333333334,
+        "conservative_h": 1.6666666666666667,
+        "epoch_units": 100,
+        "root_equivalents": 5.0
+      },
+      "root_derived": {
+        "central_h": 0.16666666666666666,
+        "central_h_per_100_roots": 16.666666666666668,
+        "central_s": 600.0,
+        "central_wall_h_with_3_parallel_devices": 0.08333333333333333,
+        "conservative_h": 0.3333333333333333,
+        "conservative_h_per_100_roots": 33.333333333333336,
+        "conservative_s": 1200.0,
+        "conservative_wall_h_with_3_parallel_devices": 0.16666666666666666,
+        "optimistic_s": 400.0
+      },
+      "status": "reachable; audit limit <=16 workers, keep >=10 cores free",
+      "t_central": 30.0,
+      "t_conservative": 60.0,
+      "t_opt": 20.0
+    },
+    {
+      "device": "AMD EPYC 9335 128T",
+      "host": "deepthought2 CPU",
+      "key": "dt2_cpu",
+      "kind": "cpu",
+      "lower_bound_s_epoch": null,
+      "peak_tflops": null,
+      "restore_gate": {
+        "central_h": 0.2777777777777778,
+        "conservative_h": 0.8333333333333334,
+        "epoch_units": 100,
+        "root_equivalents": 5.0
+      },
+      "root_derived": {
+        "central_h": 0.05555555555555555,
+        "central_h_per_100_roots": 5.555555555555555,
+        "central_s": 200.0,
+        "central_wall_h_with_3_parallel_devices": 0.027777777777777776,
+        "conservative_h": 0.16666666666666666,
+        "conservative_h_per_100_roots": 16.666666666666668,
+        "conservative_s": 600.0,
+        "conservative_wall_h_with_3_parallel_devices": 0.08333333333333333,
+        "optimistic_s": 120.0
+      },
+      "status": "reachable; optional CPU row",
+      "t_central": 10.0,
+      "t_conservative": 30.0,
+      "t_opt": 6.0
+    }
+  ],
+  "reconciliation": {
+    "epochs_per_root": "5 shared + 3 branches x 5 = 20 training epochs per complete root; matches",
+    "network": "matches design v1 exactly",
+    "overhead_accounting": "validation (20 fixed-order passes) is inside the 20 epoch units (~3.6% of root FLOPs); checkpoint I/O, dataset staging, pilot, tuning, A/A replay, failures and authorized retries are charged separately, per design v1",
+    "predictor_rules": "predictor features/leakage rules, ridge recipe, tie rule, freeze-before-outcomes and seed-key allocation remain per design v1; unchanged by this costing",
+    "restore_gate": "2 engineering roots x 3 actions x (1 uninterrupted trace + 2 fresh restores), zero tolerance through epoch 10; matches design v1 and adds explicit pre-action digest/order arrays/pins",
+    "split": "45,000 train / 5,000 validation, test reserved and never loaded; matches"
+  },
+  "restore_gate_epoch_units": 100,
+  "restore_gate_root_equivalents": 5.0,
+  "sample_size_guidance": {
+    "formula": "N_ideal = (z_0.975 + z_0.80)^2 * (sigma_Z/delta)^2 for a two-sided 0.05 paired mean comparison at 80% power; inflate for attrition and coverage; illustrative only, not a binding sample size",
+    "power_factor": 7.848879734349088,
+    "table": {
+      "0.2": {
+        "delta_over_sd": 0.2,
+        "ideal_roots_80pct_power_alpha_0.05": 197,
+        "with_10pct_attrition_roots": 219
+      },
+      "0.25": {
+        "delta_over_sd": 0.25,
+        "ideal_roots_80pct_power_alpha_0.05": 126,
+        "with_10pct_attrition_roots": 140
+      },
+      "0.3333333333333333": {
+        "delta_over_sd": 0.3333333333333333,
+        "ideal_roots_80pct_power_alpha_0.05": 71,
+        "with_10pct_attrition_roots": 79
+      },
+      "0.5": {
+        "delta_over_sd": 0.5,
+        "ideal_roots_80pct_power_alpha_0.05": 32,
+        "with_10pct_attrition_roots": 35
+      },
+      "1.0": {
+        "delta_over_sd": 1.0,
+        "ideal_roots_80pct_power_alpha_0.05": 8,
+        "with_10pct_attrition_roots": 9
+      }
+    }
+  },
+  "schema": "compute_sgd_dl_cost_model/v1"
+}

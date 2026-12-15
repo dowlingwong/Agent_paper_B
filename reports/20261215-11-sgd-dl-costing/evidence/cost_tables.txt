@@ -1,0 +1,30 @@
+HOST TIMING PLAN (seconds per training epoch incl. one val pass; desk bands, not measurements)
+key | host | device | lower_bound_s | opt | central | cons | root_h_central | root_h_cons | 100root_h_central | 100root_h_cons
+tasl7_gpu | TASL-7 | RTX 4090 24 GB | 0.0184 | 0.5 | 1.5 | 4.0 | 0.0083 | 0.0222 | 0.833 | 2.222
+tasl2_gpu | TASL-2 | RTX 4090 24 GB | 0.0184 | 0.5 | 1.5 | 4.0 | 0.0083 | 0.0222 | 0.833 | 2.222
+ada_gpu | Ada (ucrtasl) | RTX 6000 Ada 48 GB | 0.0167 | 0.5 | 1.5 | 4.0 | 0.0083 | 0.0222 | 0.833 | 2.222
+dt_gpu | deepthought | GTX TITAN X 12 GB | 0.2482 | 1.5 | 3.0 | 8.0 | 0.0167 | 0.0444 | 1.667 | 4.444
+dt2_gpu | deepthought2 | L40S 46 GB (optional) | 0.0166 | 0.5 | 1.5 | 4.0 | 0.0083 | 0.0222 | 0.833 | 2.222
+tasl7_cpu | TASL-7 CPU | Ryzen 9 7900X 12C/24T | n/a | 10.0 | 15.0 | 45.0 | 0.0833 | 0.2500 | 8.333 | 25.000
+tasl2_cpu | TASL-2 CPU | Intel Core i9-14900KF (32 logical CPUs; CPUs 8-11 excluded -> 28 usable) | n/a | 10.0 | 15.0 | 45.0 | 0.0833 | 0.2500 | 8.333 | 25.000
+dt_cpu | deepthought CPU | 2x Xeon E5-2630 v4 40T (<=16 threads) | n/a | 20.0 | 30.0 | 60.0 | 0.1667 | 0.3333 | 16.667 | 33.333
+dt2_cpu | deepthought2 CPU | AMD EPYC 9335 128T | n/a | 6.0 | 10.0 | 30.0 | 0.0556 | 0.1667 | 5.556 | 16.667
+
+RESTORE GATE (100 epoch units = 5 root equivalents)
+tasl7_gpu | central_h 0.0417 | conservative_h 0.1111
+tasl2_gpu | central_h 0.0417 | conservative_h 0.1111
+ada_gpu | central_h 0.0417 | conservative_h 0.1111
+dt_gpu | central_h 0.0833 | conservative_h 0.2222
+dt2_gpu | central_h 0.0417 | conservative_h 0.1111
+tasl7_cpu | central_h 0.4167 | conservative_h 1.2500
+tasl2_cpu | central_h 0.4167 | conservative_h 1.2500
+dt_cpu | central_h 0.8333 | conservative_h 1.6667
+dt2_cpu | central_h 0.2778 | conservative_h 0.8333
+
+BLOCK SIZES (epoch units, central/conservative hours for key hosts, prefork storage MB)
+N=16 | epoch_units 320 | flops_TFLOPs 505.73 | storage_MB 22.1 | 4090_or_Ada central 0.133 cons 0.356 | TITANX central 0.267 cons 0.711 | tasl7_cpu central 1.333 cons 4.000
+N=32 | epoch_units 640 | flops_TFLOPs 1011.46 | storage_MB 44.2 | 4090_or_Ada central 0.267 cons 0.711 | TITANX central 0.533 cons 1.422 | tasl7_cpu central 2.667 cons 8.000
+N=64 | epoch_units 1280 | flops_TFLOPs 2022.91 | storage_MB 88.4 | 4090_or_Ada central 0.533 cons 1.422 | TITANX central 1.067 cons 2.844 | tasl7_cpu central 5.333 cons 16.000
+N=100 | epoch_units 2000 | flops_TFLOPs 3160.80 | storage_MB 138.1 | 4090_or_Ada central 0.833 cons 2.222 | TITANX central 1.667 cons 4.444 | tasl7_cpu central 8.333 cons 25.000
+N=192 | epoch_units 3840 | flops_TFLOPs 6068.74 | storage_MB 265.2 | 4090_or_Ada central 1.600 cons 4.267 | TITANX central 3.200 cons 8.533 | tasl7_cpu central 16.000 cons 48.000
+N=384 | epoch_units 7680 | flops_TFLOPs 12137.48 | storage_MB 530.4 | 4090_or_Ada central 3.200 cons 8.533 | TITANX central 6.400 cons 17.067 | tasl7_cpu central 32.000 cons 96.000
