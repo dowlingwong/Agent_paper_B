@@ -1,0 +1,9 @@
+UTC 2026-12-15T11:35:17Z
+assigned_worktree=/Users/wongdowling/Documents/agent_paper_B-workers/compute
+branch=compute-20261209-round155
+head=b787b04b9bc52df53fcedafec55c928a1e639bcf
+status_lines=984
+staged_AD=318
+staged_MM=2
+untracked=664
+preserved=untouched

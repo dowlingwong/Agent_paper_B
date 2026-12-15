@@ -1,0 +1,144 @@
+2026-12-15T11:34:26Z
+TASL-7
+dowling
+uptime_s=2026-12-07 00:44:20
+proc_uptime=701406.84
+boot_id=afe8302b-94e4-4026-a8d1-3d4360c5c647
+kernel=6.8.0-149-generic
+loadavg=0.00 0.00 0.00 1/971 3978503
+--- nvidia-smi gpu ---
+NVIDIA GeForce RTX 4090, 24564 MiB, 12019 MiB, 0 %, 580.196.07
+--- compute apps aggregate ---
+foreign_or_all_apps_count=2 memory_mib_sum=11960
+--- own matching processes ---
+none
+own_matching_count=0
+--- tmux ---
+no server running on /tmp/tmux-1011/default
+--- user scopes matching d3c ---
+none
+--- locks ---
+total 12
+drwxrwxr-x 2 dowling dowling 4096 Nov  4 08:55 bin
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-0-3.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-12-15.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-16-31.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-4-7.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec 14 17:57 gpu0.lock
+drwx------ 2 dowling dowling 4096 Nov 15 13:24 _to_delete
+-rw-rw-r-- 1 dowling dowling   76 Nov 18 17:18 trackp_evidence.log
+--- r1_tracks top ---
+batch_gpucheck_20261213a
+batch_gpucheck_20261213b
+bin
+d3c_launch08_watchdog_source_20261215a.py
+d3c_proposer_20261213a
+d3c_proposer_20261213b
+d3c_proposer_20261213b.adapter
+d3c_proposer_20261214a
+d3c_proposer_20261214b
+d3c_proposer_20261214c
+d3c_proposer_20261214d
+d3c_proposer_20261214e
+d3c_proposer_20261215a
+d3c_proposer_20261215a.tmux.log
+d3c_smoke_20261213a
+d3c_watchdog_fix_review_20261215c
+d3c_watchdog_fix_suites_20261215a
+d3c_watchdog_fix_suites_20261215a.exit
+d3c_watchdog_fix_suites_20261215a.sh
+d3c_watchdog_fix_suites_20261215a.tmux.sh
+d3c_watchdog_fix_suites_20261215b
+d3c_watchdog_fix_suites_20261215b.exit
+d3c_watchdog_fix_suites_20261215b.sh
+d3c_watchdog_fix_suites_20261215b.tmux.sh
+d3c_watchdog_fix_suites_20261215c
+d3c_watchdog_fix_suites_20261215c.exit
+d3c_watchdog_fix_suites_20261215c.sh
+d3c_watchdog_fix_suites_20261215c.tmux.sh
+launch
+logs
+models
+opt
+out
+proposer-04c.sh
+proposer-g62-20261214d.sh
+proposer-g71-20261214e.sh
+proposer-g81-20261215a.sh
+remotes
+scratch
+t1_tasl
+venv
+work
+--- smoke tree top ---
+/home/dowling/r1_tracks/d3c_smoke_20261213a
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/stage-tasl7-20261213a
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/stage-tasl7-e277cf48-20261213a
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/A-Governed-Harness-for-Auditable-LLM-Driven-ML-Experimentation
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/configs
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/docs
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/experiments
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/.git
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/harness
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/nodes
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/notebooks
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/paper
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/plan
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/poster-KDD-ETAAI26
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/scripts
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/tests
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/third_party
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch/harness
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch/paper
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/harness
+/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/.agents
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/archive
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/canon
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/docs
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/.git
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/.github
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/paperC
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/papers
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/results
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/sweep2
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/tests
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/_to_delete
+--- clean checkout heads ---
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper HEAD=8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4 dirty_entries=0
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness HEAD=100dd560a3819853aebe2d366eca581e0bd3014a dirty_entries=0
+--- proposer evidence hashes ---
+proposer-attestation.json MISSING
+proposer-identity.json MISSING
+adapter-argv.json MISSING
+gpu-lease.json MISSING
+release-record.json MISSING
+--- proposer root files ---
+total 20
+drwxrwxr-x  4 dowling dowling 4096 Dec 14 17:57 .
+drwxrwxr-x 29 dowling dowling 4096 Dec 14 23:29 ..
+drwxrwxr-x  2 dowling dowling 4096 Dec 14 20:02 proposer
+drwxrwxr-x  2 dowling dowling 4096 Dec 14 17:57 runtime
+-rw-------  1 dowling dowling  175 Dec 14 17:57 token-presence.json
+--- watchdog suite root ---
+total 64
+-rw-rw-r--  1 dowling dowling    50 Dec 14 23:29 DONE
+drwxrwxr-x  2 dowling dowling  4096 Dec 14 23:05 focused
+drwxrwxr-x 17 dowling dowling  4096 Dec 14 23:05 harness_tip
+drwxrwxr-x 16 dowling dowling  4096 Dec 14 23:05 paper_base
+drwxrwxr-x 16 dowling dowling  4096 Dec 14 23:05 paper_tip
+-rw-rw-r--  1 dowling dowling 33258 Dec 14 23:29 run.log
+-rw-rw-r--  1 dowling dowling   860 Dec 14 23:29 SHA256SUMS
+drwxrwxr-x  2 dowling dowling  4096 Dec 14 23:29 suite
+--- site packages watchdog hash ---
+8e9dfc2cef763d358b5180b1046d89bd0b3b0798e34a3bd1ef3b286edfbff722 /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/focused/watchdog.log
+747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209 /home/dowling/r1_tracks/d3c_launch08_watchdog_source_20261215a.py
+--- disk ---
+/dev/nvme0n1p2  1.9T  1.5T  347G  81% /

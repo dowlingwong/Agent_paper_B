@@ -1,0 +1,63 @@
+2026-12-15T11:34:38Z
+TASL-7
+--- proposer tree ---
+644 398 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/adapter-argv.json
+644 0 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/adapter-health.err
+644 138 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/adapter-health.json
+644 672 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/adapter-models.json
+644 8 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/adapter.pid
+644 49 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/DONE
+664 1368 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/driver.log
+644 66 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/gpu-after.csv
+644 126 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/gpu-apps.csv
+664 100 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/gpu-before.csv
+664 300 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/gpu-lease.json
+644 0 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/health-adapter.log
+644 0 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/health.err
+644 15 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/health.json
+644 325358 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/llama-server.log
+644 672 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/models.json
+644 518 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/proposer-attestation.json
+644 362 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/proposer-identity.json
+644 20949 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/props.json
+644 821 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-record.json
+600 65 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt
+644 1487 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/run-record.txt
+644 8 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/server.pid
+644 846 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/SHA256SUMS
+644 0 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/watchdog-health.err
+644 158 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/watchdog-health.json
+644 72 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/watchdog.log
+644 8 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/watchdog.pid
+644 8980 /home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_health_adapter.py
+600 9535 /home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py
+600 175 /home/dowling/r1_tracks/d3c_proposer_20261215a/token-presence.json
+--- proposer json hashes ---
+011056d93338688d6a52bbced4289178a7a510b7958e0349aab1302347d6fadb /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/adapter-argv.json
+eeeae8260aa4e18c6830584bc66db7fa586047f4d7a9ec535597df4c53f4139b /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/adapter-health.json
+0c2b981952b765174f760901b9f92f18d9c3df1978c6b7f2c88acccb5dcf0508 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/adapter-models.json
+3367a433f34573052221dac4b90ea7ae7af6044b3032df603938a4f17de69796 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/gpu-lease.json
+a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/health.json
+97d08f6d5a6852cac5cca18bd31c39642cf70ee38d16607f53601712b6400a69 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/models.json
+4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/proposer-attestation.json
+3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/proposer-identity.json
+9ca10a7b9bb04418bb2830b789ecdc1d2e4fd2f8e9dc4f99ef1d17a9ee469afc /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/props.json
+1d225e48191e1b526f2e34612185d57d68d2453990d9b46a9284b0ec36a37b6c /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-record.json
+8c425ef1bf8afcb4b5fdd4f670466a3648d9f9cf6277ef2ed597890d4cbb6859 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/watchdog-health.json
+894b0093cdcb5020238ff0d3ff99457a49a21a4813a5bbb3e362f2f2aab3bb70 /home/dowling/r1_tracks/d3c_proposer_20261215a/token-presence.json
+--- release token mode/size only ---
+/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt mode=600 size=65
+--- smoke launch08-related roots on TASL-7 ---
+stage-tasl7-20261213a
+stage-tasl7-e277cf48-20261213a
+d3c_health_adapter.py
+d3c_proposer_release_watchdog.py
+--- watchdog suite DONE ---
+D3C_WATCHDOG_FIX_SUITES_DONE 2026-12-15T07:29:25Z
+--- watchdog suite SHA256SUMS ---
+9dd4d388486554214aec4d77a29f2b244f979b3fb97bb981f2e374018da9b38b  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/focused/compare.json
+8e9dfc2cef763d358b5180b1046d89bd0b3b0798e34a3bd1ef3b286edfbff722  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/focused/watchdog.log
+261b254c07bf37b212dc3d111a95f958ff7c4be8b583c4934cdced0cd5e06865  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/suite/paper-compare.json
+d58fcb66849324149059a6eb4343d07c477e9807dc956262e36337bd79112fed  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/suite/paper-base.log
+cfa4a596d958f219612a81049036f1d8c1f4d3c626d3b731059b167de9676b0b  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/suite/paper-tip.log
+f9156bb31202f68e650278bc6869a38f2e7f5ae130fbce71ece374045a3991bf  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/run.log

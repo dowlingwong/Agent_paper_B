@@ -1,0 +1,120 @@
+utc=2026-12-15T11:35:08Z
+main=25c9355c9397dbaee27ee41f5073632fd9524faf
+coordinator=d4554ff04718df5b252fa2b1203cdc404dff508a
+compute=29ccc0fecd6040e78517739ce2aa997ac3135782
+local=8b8c9694209521693c6f88461e1c0621b7717f6f
+writer=df58d8e1ef7474f433ee03ed5637db809bc7c236
+planning=d24a0159efe51d4ca382e2299a9fb592050d93fa
+--- planning_vs_main ---
+identical canon/PAPER_B_PLAN.md
+identical canon/PAPER_C_PLAN.md
+identical canon/COMPUTE.md
+identical canon/agents/compute/SOUL.md
+identical docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md
+identical docs/r1/runbooks/BATCH_EXECUTION.md
+differs canon/README.md
+--- holder ---
+holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+since: 2026-12-13T00:37Z
+previous: Claude Code session ca57c183-9968-4874-9890-384ae125185a (Claude Opus 5.5), tmux paperb-coordinator, 2026-11-26T21:12Z to 2026-12-13 (closed by the author before the NVMe migration; no live process found at takeover: no paperb-coordinator tmux session, transcript last written 2026-12-13 01:17 CET)
+basis: author instruction of 2026-12-13 (new Coordinator, restart Compute/Local/Writer, adopt codex/paper-bc-restart-dec13 d24a0159) and coordinator.md at d24a0159
+takeover: the session taking over replaces this file in one commit on coord/coordinator and names itself
+--- newest compute cards ---
+tasks/compute/20261213-08-gate-read-execution.md
+tasks/compute/20261213-09-c1-full-read.md
+tasks/compute/20261213-10-d3c-launch.md
+tasks/compute/20261213-11-q2-dev-export.md
+tasks/compute/20261213-12-ablation-inventory.md
+tasks/compute/20261213-12-batch-integration.md
+tasks/compute/20261213-13-budget-pilot-readiness.md
+tasks/compute/20261213-14-remote-storage-inventory.md
+tasks/compute/20261213-15-sweep1-table-hash.md
+tasks/compute/20261213-16-batch-accounting-fixes.md
+tasks/compute/20261213-17-gate-step5-attempt2.md
+tasks/compute/20261213-18-batch-gpu-conditions.md
+tasks/compute/20261213-19-ablation-inventory-addendum.md
+tasks/compute/20261213-20-remote-scratch-reclaim.md
+tasks/compute/20261213-90-storage-inventory.md
+--- compute cards dated 20261214/20261215 ---
+none
+--- latest coordinator commit ---
+d4554ff04718df5b252fa2b1203cdc404dff508a 2026-12-15 12:08:11 +0100 coord: 12:07 — driver fail-open edges to Local
+--- recent coordinator state lines ---
+**11:37 inspection:** TASL-2 still unreachable at 10:22Z (SSH/ping/tailscale ping fail; absent from tailscale status; first timeout ≈05:28Z) → author asked to
+check the machine. Local updated the driver tip ee61745c (R5 accepted with minors) — awaiting the recovery follow-up confirmation; Writer building previews.
+
+**12:07 inspection:** driver tip 512a10b7 (affected-unit-only recovery; review R7 ACCEPTED WITH MINORS); Writer found two fail-open edges (campaign-ID spelling
+lets a completed campaign into manual recovery; malformed sharing flag defaults to exclusive) → Local fixes. TASL-2 still unreachable (12:00 round).
+
+## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
+--- recent compute card tail ---
+## 15 Dec ~07:55 — production R3 Tier-E REVISE: Compute items (see writer/20261215-01 for the full list)
+(a) proposer pin set (model id, file sha256, llama.cpp build, flags, decoding, schema) from the attestation; (b) production-driver delta list vs the smoke
+driver (roster, attestation-age rule for a multi-day run, the 600 s LLM transport timeout) — propose code or text; (c) recompute the 144-campaign projection
+INCLUDING audit runs (central / lower / stress); (d) watchdog: heartbeat must not outlive the wrapper, non-blocking server or ≤ 20 s per-request timeout,
+release within 60 s; finish the matched suite; then report the final hash.
+
+## 15 Dec ~08:45 — R3 compute items received (b91ae172): proposer pins, PD-1…PD-10, audit-inclusive projection (central 94.6–111.5 both leases; stress
+150.7–167.6 > 150 → report at first crossing), hardened watchdog 8f137627 (20 s timeouts, threaded, ~50 s worst-case release). Production driver code goes
+to Local (local/20261215-02); Compute supports TASL-2 test runs on request and finishes the watchdog matched suite; then R4 + code → fresh Tier-E.
+
+## 15 Dec ~10:45 — author says "tasl7好了": re-check TASL-2 (unreachable since ≈08:41Z) and TASL-7 at once; report reachability, uptime/reboot time, GPU
+state and whether our scopes, checkouts, locks and evidence roots survived (read-only). Do not start anything.
+--- recent compute reports ---
+29ccc0fec 2026-12-15 12:00:41 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU apps; deepthought/pool idle
+bdf8388ad 2026-12-15 11:25:11 +0100 compute/20261213-10: read-only host re-check — TASL-2 unreachable; TASL-7 reachable but foreign GPU apps; TASL-7 artifacts survived
+502bbe983 2026-12-15 10:50:33 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU process; hosts checked
+826a68b0d 2026-12-15 10:16:05 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; hosts idle
+5162be40f 2026-12-15 09:41:59 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; hosts idle
+9c6b6469d 2026-12-15 09:07:44 +0100 compute/20261213-10: round close — no runnable card; R3 watchdog suite terminal; hosts checked
+b21743de4 2026-12-15 08:34:11 +0100 compute/20261213-10: correct evidence entry count in report
+b91ae1724 2026-12-15 08:34:00 +0100 compute/20261213-10: R3 production compute items (pins, driver delta, audit-inclusive projection, hardened watchdog)
+--- recent local reports ---
+8b8c96942 2026-12-15 11:17:38 +0100 Local report update: local/20261215-02 final tip ee61745c3, R5 accepted with minors
+b30b94d8d 2026-12-15 10:47:03 +0100 Local report: local/20261215-02 D.3c production driver delivered
+d98177d76 2026-12-15 08:19:33 +0100 Local queue check: local/20261215-01 delivered; no runnable Local card (3703dea41)
+345b05e8e 2026-12-15 08:19:11 +0100 Local report: local/20261215-01 G.5 test flake fixed (test-only)
+076fd9518 2026-12-15 06:53:27 +0100 Local queue check: no runnable card; smoke closed and production cards are Compute/Writer-only (73605099c)
+--- recent writer reports ---
+df58d8e1e 2026-12-15 12:15:32 +0100 writer/20261215-01: report C7 scale binding and synthetic checks at 7b1a069eb
+51cafe480 2026-12-15 11:39:55 +0100 writer/20261215-01: record verified R5 driver check branch tip
+1a958f138 2026-12-15 11:39:47 +0100 writer/20261215-01: check R5 recovery IDs and sharing inputs against driver 512a10b7
+897e49b68 2026-12-15 11:06:03 +0100 writer/20261215-01: deliver R5 author rulings, recovery check and sensitivity requirements
+cad217a59 2026-12-15 11:03:34 +0100 writer/20261215-01: confirm first interruption fix and distinguish incomplete campaign records
+--- for: compute handoffs in latest report files (local/writer/coordinator) ---
+origin/coord/local reports/20261213-12-batch-integration.md
+origin/coord/local reports/20261213-17-batch-generator-caps.md
+origin/coord/local reports/20261213-18-budget-runner-completion.md
+origin/coord/local reports/20261213-18-p1-integration-stop.md
+origin/coord/local reports/20261213-18-registry-handoff.md
+origin/coord/local reports/20261213-22-d3c-health-adapter.md
+origin/coord/local reports/20261213-23-d3c-sidecar-launcher.md
+origin/coord/local reports/20261213-local-round-close-20.md
+origin/coord/local reports/20261214-01-nonce.md
+origin/coord/local reports/20261214-01-private-stop.md
+origin/coord/local reports/20261214-01-seed-block.md
+origin/coord/local reports/20261214-18-admission.md
+origin/coord/local reports/20261214-18-exclusions.md
+origin/coord/local reports/20261214-18-frozen-projection.md
+--- queues (13 Dec section retained) ---
+## Queues (13 Dec)
+
+### Compute — DeepSeek Flash via DSH (`paperb-compute`)
+NEXT ORDER (16:45): -10 D.3c M9 attempt 2 (fresh root, NumPy 2.4.4) → addendum → launch; -18 batch GPU conditions on main 90f25c5c; -13 budget pilot readiness; -14 remote storage inventory (finish; 216 UNKNOWN to classify).
+000. DONE `compute/20261213-17` gate read complete: step5 d600fb27, primary 5ecbc539, dup a5833620, wdbc bd077dba, utility e90bcc6a
+0. `compute/20261213-90` storage inventory (report only) — FIRST
+1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
+2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
+2b. DONE `compute/20261213-03` D.3c readiness (a0618080): staged on TASL; blockers: A3/A5 root not on TASL-2; TASL-7 card held by a foreign process
+2a. DONE `compute/20261213-06` gate host prep (2a758ef3)
+2a0. `compute/20261213-10` D.3c: M9 at launch commit 5060e41b (phase 1 now), launch after addendum
+2a01. `compute/20261213-11` Q2 dev export; `compute/20261213-12` ablation metadata inventory (CPU ≤1 h)
+2a1. **`compute/20261213-09` ONE-TIME C1 full read — phase A (values-free) NEXT; phase B only after the coordinator's go line**
+2a2. `compute/20261213-07` C1 label-free 576-campaign check on Local's rebind pin (aeb5373d) — after -06
+2b2. `compute/20261213-05` stage A3/A5 on TASL-2 (hash-verified) + watch TASL-7 — NEXT
+2c. `compute/20261213-04` batch adapter B1–B6 fixes (tier-E 0ca77311: CHANGES REQUIRED; safe only as inert code)
+3. `compute/20261212-01` test releases — attempt 2 COMPLETE; **nothing to run**; waits for the author ruling + coordinator push
+4. `compute/20261210-02` D.3c engineering smoke — blocked: combined coordinator tier-E review (smoke draft + driver + pre-decl R2), then the
+   author's smoke signature
+5. Standing: `cluster/20261126-03` pool watch
+
