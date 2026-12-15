@@ -1,0 +1,2 @@
+1693274e5c77288a4c62c0a3d1338ca2bf3db32a50aba8ab2aaae81d01754e46  /home/dowling/r1_tracks/d3c_node_preflight_20261215a/out/node-manifest-mlab_cifar10.txt
+36cd924f98e66b3c82664ee1b540551d766fea36044b184fce122102d667094e  /home/dowling/r1_tracks/d3c_node_preflight_20261215a/out/node-manifest-mlgym_breakout_minatar.txt

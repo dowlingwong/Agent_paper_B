@@ -1,0 +1,291 @@
+{
+ "fit": {
+  "available_after_resident_sidecar_mib": 14802,
+  "card_total_mib": 24564,
+  "headroom_mib": 2048,
+  "idle_mib": 402,
+  "mlab_cifar10": {
+   "available_after_sidecar_mib": 14802,
+   "headroom_mib": 2048,
+   "required_mib": 12518,
+   "sidecar_reserve_mib": 9360,
+   "spare_mib": 2284,
+   "verdict": "PASS",
+   "worker_peak_mib": 1110
+  },
+  "mlgym_breakout_minatar": {
+   "available_after_sidecar_mib": 14802,
+   "headroom_mib": 2048,
+   "required_mib": 12360,
+   "sidecar_reserve_mib": 9360,
+   "spare_mib": 2442,
+   "verdict": "PASS",
+   "worker_peak_mib": 952
+  },
+  "sidecar_reserve_mib": 9360
+ },
+ "gpu_model": "NVIDIA GeForce RTX 4090",
+ "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+ "host": "TASL-2",
+ "jobs": [
+  {
+   "driver_log_sha256": "04c68bb966e620dea74ee03a156dde46d01d0ea02a3ab2aec022d5b644ef3620",
+   "ended_utc": "2026-12-15T05:19:05Z",
+   "host": "TASL-2",
+   "key": "d3c-node-preflight-20261215a",
+   "kind": "tmux",
+   "note": "CIFAR attempt 1 failed at import order; Breakout passed; sidecar passed",
+   "remote_id": "tmux session d3c-node-preflight-20261215a pane %32 pane_pid 3489832",
+   "started_utc": "2026-12-15T05:17:27Z"
+  },
+  {
+   "driver_log_sha256": "8b847131bdb715721e07425a57546658da47df8eb513b78f0fd9629972c19255",
+   "ended_utc": "2026-12-15T05:19:50Z",
+   "host": "TASL-2",
+   "key": "d3c-node-preflight-cifar-20261215b",
+   "kind": "tmux",
+   "note": "corrected CIFAR attempt 2 passed",
+   "remote_id": "tmux session d3c-node-preflight-cifar-20261215b pane %33 pane_pid 3492924",
+   "started_utc": "2026-12-15T05:19:41Z"
+  }
+ ],
+ "no_protected_read_basis": "worker preflights requested only train and stopped before any logits/act_logits or metric request; sidecar received only the fixed synthetic E1 fixture; no test metric was requested, computed, printed or recorded.",
+ "node_manifests": {
+  "mlab_cifar10": {
+   "data_manifest_sha256": "43fdf860d14167926815428e09cb507f491cc7504fec8fd228bc2d8974f408a3",
+   "manifest_list_sha256": "1693274e5c77288a4c62c0a3d1338ca2bf3db32a50aba8ab2aaae81d01754e46",
+   "source": "launch-08/harness/nodes/mlab_cifar10 copied to node/mlab_cifar10; data symlink -> /home/dowling/r1_tracks/t1_tasl/data/mlab_cifar10"
+  },
+  "mlgym_breakout_minatar": {
+   "data_manifest_sha256": null,
+   "manifest_list_sha256": "36cd924f98e66b3c82664ee1b540551d766fea36044b184fce122102d667094e",
+   "source": "launch-08/harness/third_party/mlgym/nodes/mlgym_breakout_minatar copied to node/mlgym_breakout_minatar; no data directory (gymnax simulated environment)"
+  }
+ },
+ "preflight_gpu_hours_total": 0.029722,
+ "preflight_gpu_lease_seconds_total": 107,
+ "preflight_lease_note": "two detached engineering tmux jobs held our own gpu0.lock and cpus-0-3.lock; separate from smoke attempt leases, preserved as preflight overhead",
+ "protected_partition_reads": 0,
+ "remote_root": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a",
+ "schema": "d3c_node_preflight_summary/v1",
+ "sidecar": {
+  "baseline_idle_mib": 402,
+  "first_forecast_latency_s": 6.4317,
+  "forecast_total_seconds": 6.5874,
+  "incremental_peak_mib": 9346,
+  "job_wall_seconds_approx": 23,
+  "launch_reserve_mib": 9360,
+  "note": "The pinned A5 service is node-independent (same model/deployment/feature contract); measured once under the same lease and used for both node co-residence fits. Sidecar process peak in smoke was 9,338 MiB; this preflight nvidia-smi total peak 9,748 MiB = 402 idle + 9,346 incremental; incremental 9,346 is within the 9,360 MiB reserve (14 MiB margin), equivalently total 9,748 <= 402 + 9,360 = 9,762.",
+  "nvidia_smi_max_mib": 9748,
+  "nvidia_smi_min_mib": 402,
+  "nvidia_smi_samples": 106,
+  "post_warmup_latencies_s": [
+   0.078,
+   0.0776
+  ],
+  "protected_partition_reads": 0,
+  "reserve_covers_incremental_peak": true,
+  "result": {
+   "cache_key": "e5839b7b17b0a38693d26b6dadae99b6e26cc632762a562a266f1b6e4aa2bd4a",
+   "deployment_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+   "event": "result",
+   "features_bytes_sha256": "57417df447ee37bee43a0fd7105aad6032e2aad49fc3e432d8ff6e40f3d7d2ac",
+   "fixture_identity": {
+    "call_index": 21,
+    "model_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "record_sha256": "f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a",
+    "sigma_node": 0.004375999475774913
+   },
+   "forecast_latencies_s": [
+    6.4317,
+    0.078,
+    0.0776
+   ],
+   "forecast_total_seconds": 6.5874,
+   "forecast_version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b",
+   "health": {
+    "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "status": "ok",
+    "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+   },
+   "load_seconds": 0.0016,
+   "model_input_bytes_sha256": "c59ee40a3e16484db3619dc0ad58b2e462abd8762f0c4832f2daba8299ad20bc",
+   "node_independence": "fixed A5 service and feature contract; memory/runtime are node-independent",
+   "pass": true,
+   "port": 18115,
+   "probs": [
+    0.0005835215828465351,
+    0.030229207892700154,
+    0.024213706954705167,
+    0.07283271914639729,
+    0.10288695270658803,
+    0.12667890791116806,
+    0.15256147412730814,
+    0.14418998468055566,
+    0.15927277100246537,
+    0.12712160202447237,
+    0.027670829086734485,
+    0.03175832288405871
+   ],
+   "prompt_bytes_sha256": "029f4bac1dda8f2bc5176559be016c4edb4b7568709c9051a3b72270b58e971d",
+   "protected_partition_reads": 0,
+   "schema": "d3c_node_preflight_sidecar/v1",
+   "url": "http://127.0.0.1:18115"
+  }
+ },
+ "source_harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "source_launch_commit": "4e023faf137e3ca1904e14f2b6714bc34e4a4b20",
+ "task": "compute/20261213-10",
+ "verdict": "PASS (both nodes fit co-residence with updated CIFAR worker reserve >=1,110 MiB; Breakout requires jax312)",
+ "workers": {
+  "mlab_cifar10": {
+   "budget_steps": 1950,
+   "environment": "torch312",
+   "failed_attempt_1": [
+    {
+     "error": "ModuleNotFoundError: No module named ar_data; import after ar_isolated.Worker.__init__ removed the node dir from sys.path",
+     "max_nvidia_smi_used_mib": 402,
+     "rc": 1,
+     "seed": 0
+    },
+    {
+     "error": "ModuleNotFoundError: No module named ar_data; import after ar_isolated.Worker.__init__ removed the node dir from sys.path",
+     "max_nvidia_smi_used_mib": 402,
+     "rc": 1,
+     "seed": 1
+    },
+    {
+     "error": "ModuleNotFoundError: No module named ar_data; import after ar_isolated.Worker.__init__ removed the node dir from sys.path",
+     "max_nvidia_smi_used_mib": 402,
+     "rc": 1,
+     "seed": 2
+    }
+   ],
+   "fit_with_old_reserve_1024_verdict": "FAIL: 1024 < measured peak 1110 MiB (shortfall 86 MiB)",
+   "fit_with_recommended_reserve_1110": {
+    "available_after_sidecar_mib": 14802,
+    "headroom_mib": 2048,
+    "required_mib": 12518,
+    "sidecar_reserve_mib": 9360,
+    "spare_mib": 2284,
+    "verdict": "PASS",
+    "worker_peak_mib": 1110
+   },
+   "incremental_peak_mib": 708,
+   "max_nvidia_smi_mib": 1110,
+   "mean_train_seconds": 2.6207,
+   "note": "CIFAR measured peak 1,110 MiB exceeds the smoke worker reserve 1,024 MiB by 86 MiB; production admission must use >=1,110 MiB (or a documented round value >=1,110).",
+   "numpy": "2.5.4",
+   "old_reserve_1024_covers": false,
+   "python": "/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python",
+   "python_version": "3.12.16",
+   "required_worker_mib_recommendation": 1110,
+   "runs": [
+    {
+     "budget": 1950,
+     "nvidia_smi_max_mib": 1110,
+     "nvidia_smi_min_mib": 402,
+     "nvidia_smi_samples": 7,
+     "rc": 0,
+     "seed": 0,
+     "split_seed": 0,
+     "torch_allocated_bytes": 214266880,
+     "torch_reserved_bytes": 236978176,
+     "total_seconds": 3.053,
+     "train_seconds": 2.739,
+     "train_seed": 0
+    },
+    {
+     "budget": 1950,
+     "nvidia_smi_max_mib": 1110,
+     "nvidia_smi_min_mib": 402,
+     "nvidia_smi_samples": 6,
+     "rc": 0,
+     "seed": 1,
+     "split_seed": 0,
+     "torch_allocated_bytes": 214266880,
+     "torch_reserved_bytes": 236978176,
+     "total_seconds": 2.803,
+     "train_seconds": 2.489,
+     "train_seed": 1
+    },
+    {
+     "budget": 1950,
+     "nvidia_smi_max_mib": 1110,
+     "nvidia_smi_min_mib": 402,
+     "nvidia_smi_samples": 6,
+     "rc": 0,
+     "seed": 2,
+     "split_seed": 0,
+     "torch_allocated_bytes": 214266880,
+     "torch_reserved_bytes": 236978176,
+     "total_seconds": 2.947,
+     "train_seconds": 2.634,
+     "train_seed": 2
+    }
+   ],
+   "torch": "2.6.0+cu124",
+   "val_size": 5000
+  },
+  "mlgym_breakout_minatar": {
+   "budget_env_steps": 2000000,
+   "environment": "jax312",
+   "fit_at_reserve_1024": {
+    "available_after_sidecar_mib": 14802,
+    "headroom_mib": 2048,
+    "required_mib": 12360,
+    "sidecar_reserve_mib": 9360,
+    "spare_mib": 2442,
+    "verdict": "PASS",
+    "worker_peak_mib": 952
+   },
+   "incremental_peak_mib": 550,
+   "jax": "0.4.35",
+   "max_nvidia_smi_mib": 952,
+   "mean_train_seconds": 22.8263,
+   "note": "Breakout runs in the separate jax312 environment (not torch312); peak 952 MiB fits the 1,024 MiB reserve. AR_MEM_PEAK_ERROR ModuleNotFoundError torch in logs is expected for the torch-only exit hook in the JAX env; the JAX worker reported AR_DEVICE gpu and AR_STEPS env_steps=2000064 every run.",
+   "numpy": "2.5.4",
+   "old_reserve_1024_covers": true,
+   "python": "/home/dowling/r1_tracks/t1_tasl/envs/jax312/bin/python",
+   "python_version": "3.12.16",
+   "runs": [
+    {
+     "budget": 2000000,
+     "env_steps": 2000064,
+     "nvidia_smi_max_mib": 952,
+     "nvidia_smi_min_mib": 402,
+     "nvidia_smi_samples": 47,
+     "rc": 0,
+     "seed": 0,
+     "total_seconds": 24.274,
+     "train_seconds": 23.759,
+     "train_seed": 0
+    },
+    {
+     "budget": 2000000,
+     "env_steps": 2000064,
+     "nvidia_smi_max_mib": 952,
+     "nvidia_smi_min_mib": 402,
+     "nvidia_smi_samples": 44,
+     "rc": 0,
+     "seed": 1,
+     "total_seconds": 22.703,
+     "train_seconds": 22.339,
+     "train_seed": 1
+    },
+    {
+     "budget": 2000000,
+     "env_steps": 2000064,
+     "nvidia_smi_max_mib": 952,
+     "nvidia_smi_min_mib": 402,
+     "nvidia_smi_samples": 45,
+     "rc": 0,
+     "seed": 2,
+     "total_seconds": 22.745,
+     "train_seconds": 22.381,
+     "train_seed": 2
+    }
+   ]
+  }
+ }
+}

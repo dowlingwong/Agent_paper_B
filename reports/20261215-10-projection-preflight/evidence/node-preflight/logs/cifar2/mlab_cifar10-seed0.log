@@ -1,0 +1,398 @@
+{"event": "start", "kind": "mlab_cifar10", "seed": 0, "split_seed": 0, "budget": 1950, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlab_cifar10", "time": "2026-12-15T05:19:41Z"}
+AR_DEVICE cuda NVIDIA GeForce RTX 4090 torch=2.6.0+cu124 workers=0
+AR_DATA manifest_sha256=43fdf860d14167926815428e09cb507f491cc7504fec8fd228bc2d8974f408a3 files=4
+
+step 10 loss 2.302835
+
+step 20 loss 2.301403
+
+step 30 loss 2.270636
+
+step 40 loss 2.167086
+
+step 50 loss 2.156310
+
+step 60 loss 2.076347
+
+step 70 loss 2.001126
+
+step 80 loss 1.898205
+
+step 90 loss 1.976984
+
+step 100 loss 1.916523
+
+step 110 loss 1.874800
+
+step 120 loss 1.846298
+
+step 130 loss 1.829396
+
+step 140 loss 1.792267
+
+step 150 loss 1.770325
+
+step 160 loss 1.687210
+
+step 170 loss 1.717012
+
+step 180 loss 1.648652
+
+step 190 loss 1.731722
+
+step 200 loss 1.711887
+
+step 210 loss 1.672909
+
+step 220 loss 1.703464
+
+step 230 loss 1.664744
+
+step 240 loss 1.633911
+
+step 250 loss 1.560833
+
+step 260 loss 1.589441
+
+step 270 loss 1.557708
+
+step 280 loss 1.641491
+
+step 290 loss 1.650355
+
+step 300 loss 1.637507
+
+step 310 loss 1.599989
+
+step 320 loss 1.534669
+
+step 330 loss 1.683905
+
+step 340 loss 1.648545
+
+step 350 loss 1.584742
+
+step 360 loss 1.497544
+
+step 370 loss 1.548187
+
+step 380 loss 1.529616
+
+step 390 loss 1.598167
+
+step 400 loss 1.562440
+
+step 410 loss 1.492175
+
+step 420 loss 1.563998
+
+step 430 loss 1.606824
+
+step 440 loss 1.564821
+
+step 450 loss 1.514919
+
+step 460 loss 1.549179
+
+step 470 loss 1.486510
+
+step 480 loss 1.514862
+
+step 490 loss 1.553699
+
+step 500 loss 1.518373
+
+step 510 loss 1.539175
+
+step 520 loss 1.558760
+
+step 530 loss 1.507446
+
+step 540 loss 1.594882
+
+step 550 loss 1.562952
+
+step 560 loss 1.532592
+
+step 570 loss 1.573592
+
+step 580 loss 1.462518
+
+step 590 loss 1.489262
+
+step 600 loss 1.502246
+
+step 610 loss 1.468524
+
+step 620 loss 1.443132
+
+step 630 loss 1.464439
+
+step 640 loss 1.518039
+
+step 650 loss 1.459096
+
+step 660 loss 1.477605
+
+step 670 loss 1.489201
+
+step 680 loss 1.434300
+
+step 690 loss 1.447898
+
+step 700 loss 1.436548
+
+step 710 loss 1.451551
+
+step 720 loss 1.391034
+
+step 730 loss 1.420770
+
+step 740 loss 1.386813
+
+step 750 loss 1.382484
+
+step 760 loss 1.466605
+
+step 770 loss 1.406877
+
+step 780 loss 1.370533
+
+step 790 loss 1.461720
+
+step 800 loss 1.433311
+
+step 810 loss 1.468031
+
+step 820 loss 1.527921
+
+step 830 loss 1.474912
+
+step 840 loss 1.433052
+
+step 850 loss 1.407506
+
+step 860 loss 1.430225
+
+step 870 loss 1.510856
+
+step 880 loss 1.525263
+
+step 890 loss 1.440223
+
+step 900 loss 1.404037
+
+step 910 loss 1.452855
+
+step 920 loss 1.484963
+
+step 930 loss 1.373935
+
+step 940 loss 1.552388
+
+step 950 loss 1.414237
+
+step 960 loss 1.403993
+
+step 970 loss 1.430861
+
+step 980 loss 1.495875
+
+step 990 loss 1.471392
+
+step 1000 loss 1.481853
+
+step 1010 loss 1.494088
+
+step 1020 loss 1.401871
+
+step 1030 loss 1.473608
+
+step 1040 loss 1.469764
+
+step 1050 loss 1.413614
+
+step 1060 loss 1.428837
+
+step 1070 loss 1.344630
+
+step 1080 loss 1.298013
+
+step 1090 loss 1.280693
+
+step 1100 loss 1.296182
+
+step 1110 loss 1.361059
+
+step 1120 loss 1.375722
+
+step 1130 loss 1.398447
+
+step 1140 loss 1.367372
+
+step 1150 loss 1.372758
+
+step 1160 loss 1.329783
+
+step 1170 loss 1.343003
+
+step 1180 loss 1.319633
+
+step 1190 loss 1.398766
+
+step 1200 loss 1.370110
+
+step 1210 loss 1.413921
+
+step 1220 loss 1.318157
+
+step 1230 loss 1.393247
+
+step 1240 loss 1.427857
+
+step 1250 loss 1.293406
+
+step 1260 loss 1.352664
+
+step 1270 loss 1.391900
+
+step 1280 loss 1.410156
+
+step 1290 loss 1.358990
+
+step 1300 loss 1.398152
+
+step 1310 loss 1.404875
+
+step 1320 loss 1.463836
+
+step 1330 loss 1.372727
+
+step 1340 loss 1.411839
+
+step 1350 loss 1.439131
+
+step 1360 loss 1.399275
+
+step 1370 loss 1.405516
+
+step 1380 loss 1.488134
+
+step 1390 loss 1.501688
+
+step 1400 loss 1.395128
+
+step 1410 loss 1.335921
+
+step 1420 loss 1.337780
+
+step 1430 loss 1.375045
+
+step 1440 loss 1.414498
+
+step 1450 loss 1.407742
+
+step 1460 loss 1.364481
+
+step 1470 loss 1.289601
+
+step 1480 loss 1.330226
+
+step 1490 loss 1.343508
+
+step 1500 loss 1.372091
+
+step 1510 loss 1.368789
+
+step 1520 loss 1.394136
+
+step 1530 loss 1.350112
+
+step 1540 loss 1.327199
+
+step 1550 loss 1.361960
+
+step 1560 loss 1.430582
+
+step 1570 loss 1.425574
+
+step 1580 loss 1.416216
+
+step 1590 loss 1.419168
+
+step 1600 loss 1.454944
+
+step 1610 loss 1.418639
+
+step 1620 loss 1.334833
+
+step 1630 loss 1.366658
+
+step 1640 loss 1.342613
+
+step 1650 loss 1.385306
+
+step 1660 loss 1.333527
+
+step 1670 loss 1.386611
+
+step 1680 loss 1.326417
+
+step 1690 loss 1.332796
+
+step 1700 loss 1.422015
+
+step 1710 loss 1.444484
+
+step 1720 loss 1.378916
+
+step 1730 loss 1.341504
+
+step 1740 loss 1.411698
+
+step 1750 loss 1.437706
+
+step 1760 loss 1.313274
+
+step 1770 loss 1.312836
+
+step 1780 loss 1.348635
+
+step 1790 loss 1.318037
+
+step 1800 loss 1.357176
+
+step 1810 loss 1.298764
+
+step 1820 loss 1.306424
+
+step 1830 loss 1.319100
+
+step 1840 loss 1.399959
+
+step 1850 loss 1.293925
+
+step 1860 loss 1.334746
+
+step 1870 loss 1.340801
+
+step 1880 loss 1.342467
+
+step 1890 loss 1.328992
+
+step 1900 loss 1.351840
+
+step 1910 loss 1.280088
+
+step 1920 loss 1.317422
+
+step 1930 loss 1.345329
+
+step 1940 loss 1.352069
+
+step 1950 loss 1.315516
+
+AR_STEPS completed=1950
+AR_MEM_PEAK pid=3492955 allocated_bytes=214266880 reserved_bytes=236978176
+AR_WORKER exit=0
+{"event": "done", "kind": "mlab_cifar10", "seed": 0, "budget": 1950, "train_seconds": 2.739, "total_seconds": 3.053}

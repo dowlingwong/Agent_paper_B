@@ -1,0 +1,31 @@
+HOST TASL-2 USER dowling START 2026-12-15T05:19:41Z
+IDLE_BEFORE
+402 MiB, 24564 MiB
+=== RUN mlab_cifar10 seed=0 start=2026-12-15T05:19:41Z ===
+RUN mlab_cifar10 seed=0 rc=0 max_nvidia_smi_used_mib=1110 end=2026-12-15T05:19:44Z
+{"event": "start", "kind": "mlab_cifar10", "seed": 0, "split_seed": 0, "budget": 1950, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlab_cifar10", "time": "2026-12-15T05:19:41Z"}
+AR_DEVICE cuda NVIDIA GeForce RTX 4090 torch=2.6.0+cu124 workers=0
+AR_STEPS completed=1950
+AR_MEM_PEAK pid=3492955 allocated_bytes=214266880 reserved_bytes=236978176
+AR_WORKER exit=0
+{"event": "done", "kind": "mlab_cifar10", "seed": 0, "budget": 1950, "train_seconds": 2.739, "total_seconds": 3.053}
+=== RUN mlab_cifar10 seed=1 start=2026-12-15T05:19:45Z ===
+RUN mlab_cifar10 seed=1 rc=0 max_nvidia_smi_used_mib=1110 end=2026-12-15T05:19:47Z
+{"event": "start", "kind": "mlab_cifar10", "seed": 1, "split_seed": 0, "budget": 1950, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlab_cifar10", "time": "2026-12-15T05:19:45Z"}
+AR_DEVICE cuda NVIDIA GeForce RTX 4090 torch=2.6.0+cu124 workers=0
+AR_STEPS completed=1950
+AR_MEM_PEAK pid=3493081 allocated_bytes=214266880 reserved_bytes=236978176
+AR_WORKER exit=0
+{"event": "done", "kind": "mlab_cifar10", "seed": 1, "budget": 1950, "train_seconds": 2.489, "total_seconds": 2.803}
+=== RUN mlab_cifar10 seed=2 start=2026-12-15T05:19:47Z ===
+RUN mlab_cifar10 seed=2 rc=0 max_nvidia_smi_used_mib=1110 end=2026-12-15T05:19:50Z
+{"event": "start", "kind": "mlab_cifar10", "seed": 2, "split_seed": 0, "budget": 1950, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlab_cifar10", "time": "2026-12-15T05:19:47Z"}
+AR_DEVICE cuda NVIDIA GeForce RTX 4090 torch=2.6.0+cu124 workers=0
+AR_STEPS completed=1950
+AR_MEM_PEAK pid=3493167 allocated_bytes=214266880 reserved_bytes=236978176
+AR_WORKER exit=0
+{"event": "done", "kind": "mlab_cifar10", "seed": 2, "budget": 1950, "train_seconds": 2.634, "total_seconds": 2.947}
+IDLE_AFTER
+402 MiB, 24564 MiB
+APPS_AFTER 0
+DONE 2026-12-15T05:19:50Z

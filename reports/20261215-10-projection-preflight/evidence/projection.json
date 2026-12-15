@@ -1,0 +1,96 @@
+{
+ "basis": {
+  "attempt8_active_held_gpu_hours_excluding_2620s_proposer_prelaunch": 2.6955,
+  "attempt8_active_per_campaign": 0.3369,
+  "attempt8_held_gpu_hours": 3.4233,
+  "attempt8_held_per_campaign_conservative": 0.4279,
+  "calls_per_campaign_observed": 32.875,
+  "fixed_overhead_seconds_per_campaign": 19.717,
+  "fmnist_worker_run_mean_seconds": 13.2841,
+  "g1b_default_full_run_medians_seconds": {
+   "mlab_cifar10": 6.081,
+   "mlgym_breakout_minatar": 38.071,
+   "mlgym_fmnist": 11.681
+  },
+  "node_preflight_summary_sha256": "8987d6e45806b467400cb95978b1a0a74daef99d754430a4f945ba0979bcbe07",
+  "preflight_train_ratio_worker_run_seconds_alt": {
+   "mlab_cifar10": 4.6117,
+   "mlgym_breakout_minatar": 40.1677
+  },
+  "preflight_train_seconds": {
+   "mlab_cifar10": 2.6207,
+   "mlgym_breakout_minatar": 22.8263
+  },
+  "proposer_seconds_per_call": 9.7125,
+  "scaling_factor_smoke_over_g1b_fmnist": 1.1372,
+  "smoke": "launch-08 sealed summary sha256 c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f; 8 FMNIST campaigns, 160 runs, 263 calls",
+  "smoke_proposer_interval_sum": 2554.381,
+  "smoke_wall_seconds_sum": 4837.572,
+  "smoke_worker_interval_sum": 2125.451
+ },
+ "method": "Per campaign: wall_s = 32.875 calls x 9.7125 s/call + 20 worker runs x node run-time + 19.72 s fixed overhead. Node run-time = G1b c0_default full-run median x (smoke FMNIST mean run 13.284 s / G1b FMNIST default 11.681 s); FMNIST itself uses the observed smoke mean 13.284 s. Per-campaign held GPU-h = observed attempt-8 two-card held rate (3.4233/8 = 0.4279 GPU-h/campaign, including the 0.7278 GPU-h proposer pre-driver lease on TASL-7) scaled by wall_s/604.7 s. Lower line amortizes one 0.7278 GPU-h launch staging across the production launch and uses the attempt-8 campaign-active rate (2.6955/8 = 0.3369 GPU-h/campaign). No protected read: node preflights measured train-only worker peaks/runtimes and the node-independent pinned A5 service.",
+ "nodes": {
+  "mlab_cifar10": {
+   "campaigns": 48,
+   "environment": "torch312",
+   "estimated_wall_seconds_per_campaign": 477.326,
+   "estimated_worker_run_seconds": 6.9155,
+   "held_gpu_hours_per_campaign_conservative": 0.3378,
+   "projected_gpu_hours_48_campaigns_conservative": 16.213,
+   "projected_gpu_hours_48_campaigns_single_launch_staging": 12.766,
+   "wall_ratio_vs_fmnist_smoke": 0.7894,
+   "worker_peak_mib": 1110
+  },
+  "mlgym_breakout_minatar": {
+   "campaigns": 48,
+   "environment": "jax312",
+   "estimated_wall_seconds_per_campaign": 1204.93,
+   "estimated_worker_run_seconds": 43.2958,
+   "held_gpu_hours_per_campaign_conservative": 0.8527,
+   "projected_gpu_hours_48_campaigns_conservative": 40.928,
+   "projected_gpu_hours_48_campaigns_single_launch_staging": 32.227,
+   "wall_ratio_vs_fmnist_smoke": 1.9926,
+   "worker_peak_mib": 952
+  },
+  "mlgym_fmnist": {
+   "campaigns": 48,
+   "environment": "torch312",
+   "estimated_wall_seconds_per_campaign": 604.696,
+   "estimated_worker_run_seconds": 13.2841,
+   "held_gpu_hours_per_campaign_conservative": 0.4279,
+   "projected_gpu_hours_48_campaigns_conservative": 20.54,
+   "projected_gpu_hours_48_campaigns_single_launch_staging": 16.173,
+   "wall_ratio_vs_fmnist_smoke": 1.0,
+   "worker_peak_mib": 990
+  }
+ },
+ "preflight_findings": {
+  "co_residence_fit_breakout": "PASS (spare 2442 MiB)",
+  "co_residence_fit_cifar": "PASS with worker reserve >=1,110 MiB (spare 2284 MiB)",
+  "launch_sidecar_reserve_mib": 9360,
+  "mlab_cifar10_worker_peak_mib": 1110,
+  "mlgym_breakout_minatar_environment": "jax312 (FMNIST/CIFAR torch312)",
+  "mlgym_breakout_minatar_worker_peak_mib": 952,
+  "old_worker_reserve_mib": 1024,
+  "recommended_worker_reserve_mib": 1110,
+  "reserve_shortfall_mib": 86,
+  "sidecar_incremental_peak_mib": 9346,
+  "sidecar_peak_total_mib": 9748
+ },
+ "projection_gpu_hours_conservative_central": 77.68,
+ "projection_gpu_hours_single_launch_staging_lower": 61.89,
+ "reporting_line_formula": "max(150, projection) = max(150, 77.68) = 150 GPU-h; reaching it is a report to the author under R1-NO-TIMEOUT (3), not a STOP",
+ "reporting_line_gpu_hours": 150.0,
+ "roster": {
+  "W": 20,
+  "arms": 4,
+  "call_cap": 80,
+  "campaigns": 144,
+  "instances_per_node": 12,
+  "nodes": 3
+ },
+ "schema": "d3c_144_campaign_projection/v1",
+ "sensitivity_full_call_cap_all_breakout_bound_gpu_hours": 133.74,
+ "task": "compute/20261213-10",
+ "verdict": "PASS: both node preflights fit; projection 77.68 GPU-h central (<150), reporting line = 150 GPU-h"
+}
