@@ -36,3 +36,6 @@ max_tokens 4096; resolve §8.3/§8.5 as the reviewer's new section recommends (c
 ## 15 Dec ~21:30 — integrated Tier-E ACCEPT WITH CHANGES on the code; R8 after Local's next tip: name the allowlisted infrastructure loss types
 (proposer health lost, monitor lost) and the coordinator-signed reclassification record; symlinked/malformed freeze marker → STOP; bind the Linux matched suite.
 Include the 150 GPU-h reporting line and the audit-inclusive projection (central 111.54 both leases) in the text I report to the author before signing.
+
+## 16 Dec ~00:45 — routing change (R1-SCIENTIFIC-AUTHORITY): the D.3c production stage needs a Science Review stage decision on the exact R8 + launch
+commits, not a coordinator signature. Keep R8 as a draft; when Local's code and the Linux receipts are final, report commits; I submit one `stage` case.

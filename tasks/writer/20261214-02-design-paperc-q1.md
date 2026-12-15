@@ -22,3 +22,6 @@ v1.2 (design text only; no collection): N1 one tolerated missing root can move t
 inconclusive or pre-declare tighter bounds; N2 the always-keep stop must also fire when always-keep is within δ/2 of the best rule, and name the redesign
 in advance; N3 reword the second stop rule; N4 disclose that tuning S* on the selection roots biases L−S* downward; N5 settle the variance convention.
 Add a short "descriptive keep-threshold study" variant of G1 (no Q1 claim) as the only runnable option pending the author.
+
+## 16 Dec ~00:45 — routing change (R1-SCIENTIFIC-AUTHORITY): Q1 design ownership moves to the standing Design role; scientific approval to Science Review;
+comparator/scope stay with the author (AUTHOR.md item still open). Writer: no further Q1 design edits unless asked.

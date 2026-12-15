@@ -1,4 +1,4 @@
-# State — 15 Dec 2026 · research `main` 11c9cdf35 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 15 Dec 2026 · research `main` 0bf3171ca · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -763,6 +763,11 @@ before validation maps, exact values primary, SGD-DL state variation).
 
 **~00:25:** DACBench definitions v1.1 recheck ACCEPT → merged to main 11c9cdf3 (only the design file added; author's worktree/branch tools intact). Compute: SGD-DL
 spec updates (prefix rate per root, sizing per prefix, divergence checks). writer/20261216-01: B and C CPU stage notes for signature.
+
+**~00:45 (author, via Codex handoff):** R1-SCIENTIFIC-AUTHORITY published (main 0bf3171c, merge of ac35f040). Coordinator = execution + publication only; Design and
+Science Review are standing GPT-6.3 Astra xhigh roles (tmux paperb-design / paperb-science-review, both UP and idle per tools/science_roles.py status).
+Rerouted: DACBench B and C CPU stage notes (drafts) → separate `stage` cases; D.3c production R8 → `stage` case when final; Paper C Q1 design → Design.
+Author: worktree drop 604→343→325 was the author's script cleanup; no new cleanup grant (my batch-removal request stays open, not acted on).
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
