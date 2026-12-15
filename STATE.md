@@ -591,6 +591,10 @@ Local idle; Writer verifying layouts. Daily summary at ~00:40.
 **00:37 inspection:** Compute implementing the co-tenancy record rule + proposer auto-release (testing the release with a dummy driver on TASL-2); Local idle;
 Writer idle. Daily summary (14 Dec) sent to the author.
 
+**01:07 inspection:** foreign-share fix delivered (4e023faf; focused 0 skips; Compute review ACCEPT WITH MINORS) but matched suite has one new id outside M9
+(test_t1_g5_job::test_review_m2_start_of_job_and_before_tar_checks — unchanged test; substring "7008" inside a fixture hash) → tier-E asked to verify the
+diagnosis and the auto-release before I rule on a one-id exclusion.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
