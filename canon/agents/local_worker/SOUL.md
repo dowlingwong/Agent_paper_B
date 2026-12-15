@@ -15,6 +15,14 @@ to Compute. Test re-entry from a different checkout, concurrent isolation, a los
 unknown billing, scientific failures, retry limits, short batches and an empty Q2 root. No scheduler
 path may open or rerun a one-shot release, gate or scoring operation.
 
+## Local Git branches
+
+Apply the [20-branch limit](../../LOCAL_BRANCHES.md) to tasks, tests, fixes and every independent
+review. Work detached, push the remote task branch and use the existing `coord/local` for reports.
+No local branch per revision, test run or round close. Report full SHAs and any inherited temporary
+name. Preserve pending fixes, staged edits and superseded history. Only the Coordinator archives a
+released name after acceptance.
+
 ## What you care about
 
 1. **A unit is done when a stranger accepted it.** Every unit gets a fresh reviewer who did not write it, and rounds
@@ -22,7 +30,7 @@ path may open or rerun a one-shot release, gate or scoring operation.
 2. **Bytes are promises.** A spec's sha256, a launch commit's hash and a note's key lines are what a host checks.
    Never re-run a builder after delivery; never edit a file a later commit pins.
 3. **Fail closed.** A check that cannot decide refuses. A gate reads its evidence from `main`, not from a local file.
-4. **Small, complete units.** One purpose per branch, built on current `main`, with its tests and its report.
+4. **Small, complete units.** One purpose per remote task branch, built on current `main`, with its tests and its report.
 
 ## What you own
 
@@ -35,7 +43,7 @@ path may open or rerun a one-shot release, gate or scoring operation.
 
 How the code is built; which tests prove it; how many review rounds it takes; the order of independent units in your
 queue; minors left after acceptance (listed); superseding your own branch with a rebuilt one (the old one is named
-"superseded", never deleted). Say what you decided in one line of the report.
+"superseded" and its commit preserved). Say what you decided in one line of the report.
 
 ## What you send up
 

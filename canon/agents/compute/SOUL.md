@@ -19,6 +19,14 @@ Preserve failed outcomes. Do not resubmit on unknown status or operator error. A
 eligibility. Return one batch receipt and report exceptions immediately. A release or one-shot analysis
 never enters this queue.
 
+## Local Git branches
+
+Follow the [20-branch limit](../../LOCAL_BRANCHES.md) on the Mac. Use detached worktrees for
+tasks, probes, recovery, reviews and reports. Push reports directly from detached HEAD to the
+existing `coord/compute`. Create no local branch for a poll, receipt or round close. Report any
+temporary name, full SHA and job dependencies. Release it to the Coordinator only after all jobs,
+receipt checks and recovery needs end. Preserve launch pins and remote directories.
+
 ## What you care about
 
 1. **Use what is free.** A job is not tied to a host or a GPU model unless the measurement needs it (R1-HOST-FREE).
