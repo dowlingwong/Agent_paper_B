@@ -1,6 +1,6 @@
 # ICML runbook · The value of prediction and the value of looking ahead
 
-**12 December 2026 · Current work order for [Paper B](../../../canon/PAPER_B_PLAN.md) and
+**15 December 2026 · Current work order for [Paper B](../../../canon/PAPER_B_PLAN.md) and
 [Paper C](../../../canon/PAPER_C_PLAN.md).** Use this document for sequencing and acceptance checks.
 [PLAN §10](../PLAN.md#10-open-decisions), approved notes, reviewed pins and the
 [live queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md)
@@ -11,6 +11,8 @@ re-read, new collection, remote job or change to a frozen family. Resolve later 
 
 | Claim | Decisive evidence | Inference to avoid |
 |---|---|---|
+| B · Pricing can eliminate the value of proposal information | Change only the execution price on the same LeadingOnes offers. Verify zero and positive value regions. | A screening result predicts live campaign gain |
+| C · The preferred action changes with horizon | Enumerate one-step and terminal optima in matched RLS and ToySGD controls. Test a frozen prediction in SGD-DL. | Knowledge of a function minimum supplies an optimal control policy |
 | B · A forecast uses the current edit | Held-out skill over task and matched context, with an alignment ablation | SFT beating initialization is sufficient |
 | B · The information changes valuable decisions | Common-state direction, switch rate and paired audited utility under fixed execution or a price | Fewer runs alone are better |
 | B · It improves a search | Fresh matched campaigns, independent terminal audits and actual costs | A favorable estimate against A2 isolates edit content |
@@ -31,7 +33,27 @@ service leases, in-flight attempts and charges without submission. Preserve loca
 receipts. If a link or job is unresolved, isolate that line and continue independent desk work.
 Confirm that an adapter reads the published role and uses the intended model before resuming.
 
+### Work order for 15 December
+
+**R1-BC-DACBENCH.** Add these deliverables to the existing queues under §7. Run the CPU work
+alongside §4A–C and D.3c. The coordinator can issue separate cards for the independent designs now.
+Use [§4E](#e-dacbench-controls-and-transfer) for the inputs, controls and acceptance checks.
+
+| Order | Owner | Deliverable and dependency |
+|---|---|---|
+| 1 · CPU | Design + Local | Lock the common state, budget and action definitions. Verify the shared LeadingOnes kernel and the OneMax extension. Independently enumerate the modified ToySGD example. |
+| 2 · CPU | Local + Compute | Once the relevant kernel is checked, run B's offer/price sweep and C's matched horizon comparisons under their stage notes. Keep the two decision problems separate. |
+| 3 · Transfer | Design + Compute | Cost SGD-DL and specify checkpoint restoration in parallel with step 1. After CPU checks, freeze the prediction, validate paired replay and run the approved fork block. |
+| 4 · Synthesis | Writer + Coordinator | Review the state maps, paired gains, failed checks and costs. Relate each prediction to the appropriate autoresearch comparison in §4A–D. Cite each shared result once. |
+
+The primary gate and [C1](../reports/c1_full_20261213/README.md) reads are complete. Preserve
+R1-GATE-PRIMARY-READ-COMPLETE (non-pass) and R1-PAPERC-Q2-FREEZE-STOP (digits). The December
+snapshots below document earlier procedures. Never repeat a read or a stopped collection from them.
+
 ### Current work order (12 December)
+
+**Historical snapshot.** Read the 15 December work order above first. The following steps describe the
+gate and C1 procedures at that time.
 
 Snapshot at research main `70ba7fce` and coordinator `62d5eb5f`. Consult the current
 [decision list](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/AUTHOR.md)
@@ -241,17 +263,15 @@ storage and sidecars separately. Use simulated interaction power to decide wheth
 
 ### D. Paper C and the optional harder-task check
 
-For C, use [the Q2 specification and controls](../../../canon/PAPER_C_PLAN.md#3-theory-and-the-experimental-test).
-On development, require at least eight changed late-half roots, disclose one-direction-only switches,
-and return a revision or defer if support fails. Do not select a new split using fresh outcomes. Before a
-fresh block provide a precision simulation for the oriented score, root exclusions, fixed continuation,
-restoration tests, all costs and an independent freeze review. Report Q2, Q1 and Q3 separately.
+For C, the [digits Q2 development freeze](../proposals/paperc_icml_outline_20261213/README.md)
+stopped when the fitted rule kept all 15 late candidates. No new late digits block follows.
+Apply the [Paper C distinctions](../../../canon/PAPER_C_PLAN.md#3-theory-and-the-experimental-test)
+between a single intervention, deployment and learning methods to the new §4E studies.
 
-For B, D.3c uses the existing four arms on CIFAR-10, FashionMNIST and Breakout MinAtar. Check the
-eight-campaign FashionMNIST engineering smoke plan and its separate authorization first. Verify the baseline counts within W=20,
-fresh verification seeds per call, assigned device isolation, sidecar hashes and charge logs. A smoke
-does not establish an effect. Full collection follows its own scope and launch note. Keep the T1
-comparison descriptive and optional under R1-STEP-ORDER.
+For B, D.3c uses A0, A2, A3 and A5 on CIFAR-10, FashionMNIST and Breakout MinAtar. The eight-campaign
+FashionMNIST engineering check passed (R1-D3C-SMOKE-RESULT). Retain the separate production note,
+device checks, W=20, verification seeds, sidecar hashes and charge logs. Keep the T1 comparison
+descriptive and optional under R1-STEP-ORDER. Keep SGD-DL out of this roster.
 
 ### D.3 single-GPU HTCondor preflight
 
@@ -269,6 +289,134 @@ per-arm smoke behind its own G1/G6, constants and runner checks. The
 
 Apply R1-HOST-FREE to placement decisions and the published authorization to signed runs. Use the live task
 queue for host availability and launch dependencies.
+
+### E. DACBench controls and transfer
+
+**Scope and inputs.** R1-BC-DACBENCH adopts four tasks. The [study](../references/DACBench_study.md)
+and [reference calculations](../references/dacbench_oracles.py) document the development cases.
+From the repository root run `python3 docs/r1/references/dacbench_oracles.py`. Record the interpreter,
+source hashes and output. This standard-library calculation reproduces mathematical fixtures only.
+Check the adapter against [DACBench 90898823](https://github.com/automl/DACBench/tree/90898823d21afc7c3675b2488cfeb1f20df6e9c4).
+Identify the offered-move screen, OneMax extension, quadratic variant and SGD-DL wrapper in every table.
+
+**Before scoring.** Design freezes the development and independent evaluation grids, held-out instances,
+legal observations, objectives, policies, tie rules, tolerances, weights, seed allocation and costs.
+All examples below were inspected on 15 December. Use them for regression tests. Reserve new sizes,
+action sets, function parameters and training roots for validation. Never select cells by observed gain.
+Apply §6 and R1-COORDINATOR-EXPERIMENT-AUTHORITY for new stages. Use the [batch protocol](BATCH_EXECUTION.md)
+for eligible multi-root work. Keep B/C evaluation seeds disjoint and exclude existing protected data.
+Keep a complete offer pair across prices, a full state/action table for each instance, or all branches
+of one training root together. Exact calculations need numerical checks. Estimate uncertainty for
+learned policies and sampled starts at the independent root or instance level.
+
+**Deliverables.** Keep one manifest and report per stage under `docs/r1/reports/`.
+Local supplies tests and reproducible commands. Compute records actual usage and paired coverage.
+For each unit record the frozen prediction, chosen action, signed gain and any missing outcomes.
+Attach exact action values and optimal sets only where available. Label estimated fork values explicitly. Preserve the full accounting even when there are no switches.
+Writer links the reviewed records in the existing evidence tables and marks adaptations explicitly.
+
+#### Shared bit-string model
+
+Use elitist randomized local search (RLS). Flip exactly $r$ distinct positions uniformly without
+replacement and retain a candidate with score at least the incumbent's. Give both controllers the same
+length $n$, score $i$, legal radii $A$ and remaining mutation count $h$. Keep the suffix, future
+randomness and optimal labels hidden. Count initialization separately. For a fixed cap, score the final
+incumbent, absorbing at $n$. Keep uncapped solving time and native training rewards in separate columns.
+
+- **LeadingOnes.** Count leading ones. With a uniform hidden suffix, improvement has probability
+  $p_i(r)=\binom{n-i-1}{r-1}/\binom nr$. Conditional on success, the jump has probability $2^{-k}$
+  at $1\le k<n-i$ and remaining mass $2^{1-(n-i)}$ at $k=n-i$. Otherwise stay at $i$.
+  Convert discrete action indices to radii. Maximize over the permitted radii, including ties.
+- **OneMax.** Count all ones. If $m$ zeros flip, the retained score is $i+(2m-r)_+$, with
+  probability $\binom{n-i}{m}\binom{i}{r-m}/\binom nr$ for that $m$. Sum masses for identical scores.
+- **Acceptance.** Independently enumerate all length-six strings and flip subsets for every legal radius.
+  Require normalized, nonnegative kernels, agreement with enumeration and an absorbing terminal state.
+  Check the adapter's action mapping, budget and uniform initialization by score. A mismatch blocks the
+  affected result until resolved. Share the verified kernel version across B and C.
+
+#### Paper B · LeadingOnes offers and execution price
+
+The proposer draws $r$ independently from a known distribution. The controller can execute or skip.
+Both arms know the score, price and proposal law. Hide the realized $r$ only in the context arm.
+Do not expose a realized flip mask or a sampled candidate to either controller before the choice.
+After execution reveal the exact candidate score and retain improvements. A skip pays zero. Use fresh,
+independent suffixes across one-step trials and identical offers and potential outcomes within pairs.
+
+1. For $i<n$, the expected retained increment is $u_r=2(1-2^{-(n-i)})p_i(r)$. Use the same rule in
+   both arms, executing iff the forecast exceeds price $g$. Skip ties. The exact advantage of seeing
+   $r$ is $D(g)=E[(u_r-g)_+]-(E[u_r]-g)_+$. Both arms face the same price in raw fitness units.
+2. At $n=50,i=4$, offer 1 or 8 with equal probability. Gross gains are about 0.04000 and 0.16905.
+   At $g=0.02$ both execute, at $0.10$ only the informed arm screens out radius 1, and at $0.20$
+   both skip. Require $D$ of 0, approximately 0.030 and 0 respectively. Include boundary ties.
+3. On held-out instances score exact forecasts first, then matched learned predictors with and without
+   $r$. Reuse frozen predictions across prices. For each price report prediction error against realized
+   retained increment, execution rate, switches in both directions, costs and paired net benefit per
+   offer including agreements. For offer $j$, record $(a_{r,j}-a_{c,j})(\Delta_j-g)$ with execute
+   coded 1 and $\Delta_j$ the retained gain under execution. Include uncertainty and the gap to the
+   exact rule. Generate both potential rewards for scoring even if neither controller executes.
+   Report a failed prediction even when the exact anchor passes. Noise and reinvestment change the
+   question. Use §4C for noisy retention and §4A–B for live information and cap effects.
+
+#### Paper C · Matched horizons
+
+Match $n,A,h$, the initial bit-string law and information across the two tasks. Change only the score
+function. Compute $V_0(i)=i$, $Q_h^*(i,r)=\sum_j P(j\mid i,r)V_{h-1}(j)$ and
+$V_h(i)=\max_{r\in A} Q_h^*(i,r)$. Compare the maximizers at $h=1$ and at the actual horizon.
+A strict reversal requires disjoint maximizer sets. The regret of choosing $r$ is $V_h(i)-Q_h^*(i,r)$.
+Keep the value of one action followed by optimal play separate from the return of a deployed policy.
+
+- Reproduce the full-radius $n=10,i=4,h=2$ OneMax check. Greedy chooses 10, planning chooses 8,
+  with terminal values $32/5$ and $488/75$ and a gap of $8/75$. Check the matched LeadingOnes control.
+  For $n=20,A=\{1,\ldots,20\},h=10$ expect strict conflicts at scores 8–11 only on OneMax.
+- Retain the low-opportunity control $n=50,A=\{1,2,4,8,16\}$ at $h=2,3,5,10,20,40$. Neither task
+  has a strict conflict there. Keep zero-opportunity cells and all ties in the denominators.
+- On both tasks evaluate a development-tuned static radius, exact and learned one-step choices,
+  a frozen lookahead policy and the dynamic-programming ceiling. Report the full map by score and
+  budget, natural visitation, frequency-weighted regret, and terminal gains from paired starts.
+  Report forced-state checks separately. A rare reversal can have little deployment value.
+
+#### Paper C · Modified ToySGD
+
+Use the verified scalar quadratic $f(x)=x^2/2$, $x_0=1$, $v_0=0$ and the true initial gradient.
+Update $v_{t+1}=\beta v_t+\alpha_t x_t$, $x_{t+1}=x_t-v_{t+1}$. Fix momentum within an instance.
+Use a finite learning-rate set, raw terminal loss and exhaustive action sequences. Check the first
+update by hand. The archived study explains the default polynomial, zero-gradient reset and log-action
+conventions. Document all changes from the upstream environment.
+
+For two steps and $\alpha\in\{0.25,0.75\}$, verify all four sequences against
+$x_2=(1-\alpha_1)(1-\alpha_2)-\beta\alpha_1$. The immediate choice is 0.75. The optimal first rate is
+0.75 below $\beta=3/8$, either rate at equality, and 0.25 above it for $\beta\in[0,1]$.
+At $\beta=0.6$ starting at 0.75 gives best terminal loss 0.034453125. Starting at 0.25 gives 0.000703125.
+Check both sides and the tie. For held-out curvatures, rate grids, momentum and horizons, recompute
+the reference using the specified derivative. Freeze switch predictions before comparing to it.
+Report reversal error, terminal regret and the best tuned static schedule. A change in initial scale
+alone gives little evidence of transfer. The numerical boundary belongs to the two-step fixture.
+
+#### Paper C · SGD-DL transfer and application checks
+
+1. Pin dataset splits, architecture, optimizer and update convention, legal rates, checkpoint selection,
+   remaining epochs, immediate comparator and one common continuation. Name validation loss as the
+   selection metric. Reserve independent final evaluation data. Do not feed test losses to a controller.
+   Explicitly select a momentum-SGD implementation for a momentum comparison. If using AdamW,
+   identify its first-moment coefficient separately. Neither optimizer inherits the toy cutoff.
+2. Save model and optimizer buffers, scheduler, sampler, batch order, augmentation, RNG and precision
+   state. Restore identical actions twice on development checkpoints and verify trajectories within
+   declared tolerances. Resolve failed restoration before evaluating that comparison. Pilot timing and
+   memory, then size by independent training roots, paired variance, switch prevalence and attrition.
+3. Fit matched predictors of next-epoch and terminal validation loss on development roots with
+   identical pre-action features and capacity. Each chooses its lowest predicted loss with a frozen
+   tie rule. Include a tuned constant rate. Lock recommendations before outcomes.
+   From each eligible checkpoint fork every allowed first rate
+   for one epoch with matched future data order, then follow the frozen continuation to the same budget.
+   Score terminal validation loss under the immediate choice minus loss under the lookahead choice.
+   Positive favors lookahead. Include zero for agreements. Report switches, signed losses, coverage, failed pairs,
+   root-level intervals and compute. Count all branches and repeats in the cost. Estimate $Q_h^\pi$
+   for these candidates. Selection of the best observed branch on the same outcomes is optimistic.
+4. Writer separates exact state tables, learned validation, SGD-DL forks and existing autoresearch
+   audits. Report case IDs, grid or root counts, input hashes, policy versions, costs, predictions,
+   observed payoffs and uncertainty or exact arithmetic for each. Keep null and adverse comparisons.
+   A successful fork test supports a local Q2 claim. Q1 still requires fresh whole-policy deployment.
+   Retain Q3's separate RL comparison and the digits STOP. Do not pool across objectives or units.
 
 ## 5. Fixed-memory, variable-length sequence census
 
@@ -357,8 +505,8 @@ two-root engineering block. Preserve signed chunks. No new work enters a frozen 
 | Host adapter and recovery | Compute | Restore monitoring without duplicate submission. Check actual device and service isolation in serial and overlap. Poll every 60 seconds, collect and refill up to two independent roots. |
 | First eligible stage | Coordinator | Reconcile authorization, roster, caps and complete batch receipt. Review the first engineering block before enabling the approved production route. No automatic transition across stages. |
 
-These are handoff specifications. Record actual assignments and acceptance in the live queue. Gate,
-release, blinded scoring and C1 formal reads remain on the separate one-time path in §2.
+These are handoff specifications. Record actual assignments and acceptance in the live queue. Keep
+protected reads outside the batch system. The completed gate and C1 reads in §2 stay closed.
 
 ### Coordinator dispatch
 

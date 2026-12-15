@@ -2,16 +2,17 @@
 
 > **Binding rows (27 Nov 2026, R1-PAPERC-ROWS-CONFIRMED).** The 18 R1-PAPERC rows of 15/19/22 Nov are in force. G3 of 22 Nov supersedes the older addendum §A.4 wording. The node-value stakes floor is met by either criterion: median retained increment ≥ 0.5 σ_d, or decision regret ≥ 0.1 σ_d. Each experiment's eligibility check follows.
 
-**ICML research plan · 12 December 2026.** Can we predict, before a search decision, when the
+**ICML research plan · 15 December 2026.** Can we predict, before a search decision, when the
 effect on later search reverses the action preferred by immediate gain? Does following the prediction
 improve the independently audited result at the end of the search?
 
 [Decisions](../docs/r1/PLAN.md#10-open-decisions) · [Runbook](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) · [Related work](../docs/r1/references/ICML_RESEARCH_POSITIONING_20261212.md) · [Paper B](PAPER_B_PLAN.md)
 
-The current scope is **design and precision work only**. R1-PAPERC-CORE-OPTION1 retains digits E2 as
-the development case, with tabular and OpenML descriptive. Follow R1-PAPERC-E2-FORK-NEXT-A. The
-[Q2 design under review](https://github.com/dowlingwong/Agent_paper_B/blob/40eb133df756cc69287c1c3cf7736cbe458bff2e/docs/r1/proposals/PAPERC_Q2_DIGITS_E2_REAL_FORK_DESIGN_20261210.md)
-is the specification for the proposed fork test. New controls below are proposals for that review.
+**Current scope.** R1-BC-DACBENCH adds exact controls and a neural training transfer study.
+Start with the paired bit-string problems and modified ToySGD, then test the prediction in SGD-DL.
+The existing autoresearch study remains a separate application test. The digits E2 development
+freeze stopped under R1-PAPERC-Q2-FREEZE-STOP. The proposed late digits collection stays closed.
+Tabular and OpenML retain their descriptive roles.
 
 Use the [shared batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) only for authorized future
 multi-root work. Preserve complete paired starts, stage limits and independent audits.
@@ -20,7 +21,7 @@ multi-root work. Preserve complete paired starts, stage limits and independent a
 
 Paper B changes information about the present edit. Here the key intervention holds the current
 information, immediate forecast, legal actions, proposer and budget fixed and changes how the controller
-values the remaining search. Start with keep/discard **after observing the candidate but before choosing**
+values the remaining search. In autoresearch, study keep/discard **after observing the candidate but before choosing**
 (E2). Execute/skip before training (E1) has a different information set and opportunity cost.
 
 Follow the scientific sequence **Q2 → Q1 → Q3**. First predict a beneficial switch and test it using
@@ -75,14 +76,36 @@ A disagreement with a noisy estimated immediate value can also reflect an error 
 3. Test the frozen direction on new real forks. A signed payoff, including losses on bad switches, is
    informative even when individual sign labels from two repeats are noisy.
 
+### DACBench · Can we locate decisions that benefit from planning?
+
+Use [runbook §4E](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#e-dacbench-controls-and-transfer)
+and the [archived study](../docs/r1/references/DACBench_study.md). Paper C changes the horizon with the
+same current information. Paper B varies access to an offered move. Share the LeadingOnes kernel once.
+
+| Experiment | Falsifiable prediction | Scope of the reference |
+|---|---|---|
+| LeadingOnes and OneMax | With identical flip choices, the best immediate radius stays optimal on LeadingOnes but can lose terminal value on OneMax. Check where the difference disappears as well. | Exact finite-budget action values on the observed score. OneMax extends DACBench. |
+| Modified ToySGD | Holding the first gradient fixed, raising momentum can reverse the preferred first learning rate. In the two-step fixture the boundary is $3/8$. | Enumerate complete sequences for a verified scalar quadratic and finite actions. Recompute the boundary when the dynamics or horizon change. |
+| SGD-DL | On unseen training starts, do switches predicted before branching outperform a matched immediate choice? | Restore checkpoints, vary the first learning rate, follow one frozen continuation and estimate paired validation gains. These are estimates for the tested choices. |
+
+Report ties, strict reversals, regret by state and how often a deployed policy reaches those states.
+Keep all-state calculations separate from gains averaged over natural starts. For SGD-DL estimate
+$Q_h^\pi$ under the named continuation. Exact $Q_h^*$ is available in the discrete controls only.
+The fork test answers Q2. A whole-policy comparison still needs Q1, and learning-method claims need Q3.
+
 ### Q2 · One decision under a fixed continuation
+
+**Digits history, closed 13 December.** The [development review and readout](../docs/r1/proposals/paperc_icml_outline_20261213/README.md)
+record that all 15 late recommendations matched always-keep. This leaves the value of looking ahead
+unresolved. The earlier criteria below document the stopped design. They do not schedule new digits
+forks or set the sample size for SGD-DL.
 
 The [feasibility sample](../docs/r1/reports/paperc_digits_e2_fork_20261206/RESULT.md) had 24 roots,
 48 replicate pairs and 96 branches. Mean immediate and terminal differences were +0.000168 and
 +0.001114 in accuracy. Only one natural keep occurred. The difference of means is neither a count
 of reversals nor the benefit of a deployable rule. Twelve of 48 immediate comparisons tied.
 
-- Freeze the proposed weighted depth-one tree on all 24 development roots. Use standardized immediate
+- The original design called for freezing a weighted depth-one tree on all 24 development roots. Use standardized immediate
   forecast, worker and manager fractions, charged trial index and exact measurement tie. Carry selection
   weights, the eight-root leaf minimum, deterministic tie rules and leave-one-root-out stability. The
   comparator $a_0$ keeps iff $\hat m>0$. A zero terminal leaf prediction copies $a_0$. Require at least eight changed late-half
@@ -182,15 +205,16 @@ Never present development forks or synthetic controls as a win in real whole-pol
 
 | Stage | Result and scope |
 |---|---|
+| DACBench controls and SGD-DL | Added to the programme on 15 December. The worked examples are known design cases. Independent validation and SGD-DL branches remain to be run. |
 | CPU census and digits E2 relevance | The guarded census selected digits for E2 development; tabular and OpenML are descriptive. On digits, 889/1,200 eligible decisions from 60 roots fell within the declared 0.5 σ_node band. This measures proximity to the decision threshold. [Core readout](../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md) |
 | Restore and forks | All 12 A/A restore checks passed. The 48 paired repetitions at 24 sampled states estimate fixed-continuation contrasts. Natural behavior kept once in 24 states. See §1 for the measured gains and the [support design](../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md) for natural, randomized and forced counts. |
 | Fixed-memory E-INT | At 2176 MiB the proposed feasibility boundary failed to replicate on both confirmation seeds: A+B also ran out of memory on seed 61007. Keep the result descriptive. [Cap-check record](../docs/r1/reports/paperc_eint_cap_check_20261130/RECORD.md) |
 | Whole-policy Q1 and RL Q3 | No confirmatory real-task result. The digits design uses a raw gain margin of 0.002; 96–192 paired roots are costing scenarios. Whole-pipeline power, adequate support, frozen comparators and an affordable authorized design are needed for Q1. Q3 additionally follows the existing RL go/no-go. |
 
-Send the Q2 design for review while Paper B advances. Revisit new Paper C collection after the
-coordinator records concrete progress on both B's A4/gate and C1 tracks and checks resource
-availability. Collection requires its own reviewed scope and authorization. Follow the
-[runbook work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership)
-and the [reviewed support and precision design](../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
-when deciding whether to collect a separately scoped support block, narrow the population
+Next, lock the CPU comparison matrix and qualify the SGD-DL restore and cost design in parallel.
+For new collection, record B’s A4/gate and C1 milestones and available resources under the existing
+priority rule. The coordinator handles each stage after review.
+Use the [work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership)
+for dependencies. Preserve the [support and precision principles](../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
+when assessing a new population. If precision is inadequate, narrow the population
 prospectively, or defer a comparison that cannot reach the needed coverage or precision.
