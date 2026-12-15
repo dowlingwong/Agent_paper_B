@@ -1,0 +1,575 @@
+{
+ "by_arm": {
+  "A0": {
+   "call_run_ratio": 0.95,
+   "completion_tokens": 13683,
+   "decision_baseline": 2,
+   "decision_campaign_summary": 2,
+   "decision_discarded": 25,
+   "decision_kept": 13,
+   "joined_llm_calls": 38,
+   "ledger_manager_calls": 38,
+   "prompt_tokens": 54470,
+   "proposals": 38,
+   "tokens": 68153,
+   "wall_seconds": 949.567,
+   "worker_runs": 40,
+   "worker_seconds": 549.192
+  },
+  "A2": {
+   "call_run_ratio": 1.5,
+   "completion_tokens": 20627,
+   "decision_baseline": 2,
+   "decision_campaign_summary": 2,
+   "decision_discarded": 14,
+   "decision_kept": 24,
+   "decision_skipped": 22,
+   "joined_llm_calls": 60,
+   "ledger_manager_calls": 60,
+   "prompt_tokens": 88612,
+   "proposals": 60,
+   "tokens": 109239,
+   "wall_seconds": 1185.58,
+   "worker_runs": 40,
+   "worker_seconds": 530.693
+  },
+  "A3": {
+   "call_run_ratio": 1.5,
+   "completion_tokens": 20543,
+   "decision_baseline": 2,
+   "decision_campaign_summary": 2,
+   "decision_discarded": 25,
+   "decision_kept": 13,
+   "decision_skipped": 22,
+   "joined_llm_calls": 60,
+   "ledger_manager_calls": 60,
+   "prompt_tokens": 87103,
+   "proposals": 60,
+   "tokens": 107646,
+   "wall_seconds": 1166.19,
+   "worker_runs": 40,
+   "worker_seconds": 517.87
+  },
+  "A5": {
+   "call_run_ratio": 2.625,
+   "completion_tokens": 32334,
+   "decision_baseline": 2,
+   "decision_campaign_summary": 2,
+   "decision_discarded": 27,
+   "decision_kept": 11,
+   "decision_skipped": 67,
+   "joined_llm_calls": 105,
+   "ledger_manager_calls": 105,
+   "prompt_tokens": 156647,
+   "proposals": 105,
+   "tokens": 188981,
+   "wall_seconds": 1536.237,
+   "worker_runs": 40,
+   "worker_seconds": 514.251
+  }
+ },
+ "campaigns": [
+  {
+   "arm": "A0",
+   "baseline_ok": true,
+   "baseline_worker_seconds": 9.914,
+   "best": 0.940833,
+   "card_to_itself": true,
+   "completion_tokens": 7022,
+   "decisions": {
+    "baseline": 1,
+    "campaign_summary": 1,
+    "discarded": 12,
+    "kept": 7
+   },
+   "ended_on": "worker_runs",
+   "foreign_share_runs": [],
+   "infra_attempts": 1,
+   "instance_seed": 79001,
+   "joined_llm_calls": 19,
+   "ledger_manager_calls": 19,
+   "monitor_retry_runs": [],
+   "node": "mlgym_fmnist",
+   "outcome_counts": {
+    "divergent": 0,
+    "infrastructure_failure": 0,
+    "ok": 20
+   },
+   "prompt_tokens": 27549,
+   "proposals": 19,
+   "run_duration_s": {
+    "max": 17.254,
+    "mean": 14.762,
+    "median": 16.356,
+    "min": 10.003,
+    "sum": 295.241
+   },
+   "tokens": 34571,
+   "wall_seconds": 497.578,
+   "worker_runs": 20,
+   "worker_seconds": 293.556
+  },
+  {
+   "arm": "A0",
+   "baseline_ok": true,
+   "baseline_worker_seconds": 10.207,
+   "best": 0.932,
+   "card_to_itself": true,
+   "completion_tokens": 6661,
+   "decisions": {
+    "baseline": 1,
+    "campaign_summary": 1,
+    "discarded": 13,
+    "kept": 6
+   },
+   "ended_on": "worker_runs",
+   "foreign_share_runs": [],
+   "infra_attempts": 1,
+   "instance_seed": 79002,
+   "joined_llm_calls": 19,
+   "ledger_manager_calls": 19,
+   "monitor_retry_runs": [
+    {
+     "retry_count": 1,
+     "retry_errors": [
+      "nvidia-smi co-tenancy sample failed: Command '['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,used_memory', '--format=csv,noheader,nounits']' died with <Signals.SIGKILL: 9>."
+     ],
+     "run_id": "s008"
+    }
+   ],
+   "node": "mlgym_fmnist",
+   "outcome_counts": {
+    "divergent": 0,
+    "infrastructure_failure": 0,
+    "ok": 20
+   },
+   "prompt_tokens": 26921,
+   "proposals": 19,
+   "run_duration_s": {
+    "max": 16.588,
+    "mean": 12.868,
+    "median": 13.211,
+    "min": 10.002,
+    "sum": 257.365
+   },
+   "tokens": 33582,
+   "wall_seconds": 451.989,
+   "worker_runs": 20,
+   "worker_seconds": 255.636
+  },
+  {
+   "arm": "A2",
+   "baseline_ok": true,
+   "baseline_worker_seconds": 10.744,
+   "best": 0.939,
+   "card_to_itself": true,
+   "completion_tokens": 12841,
+   "decisions": {
+    "baseline": 1,
+    "campaign_summary": 1,
+    "discarded": 11,
+    "kept": 8,
+    "skipped": 20
+   },
+   "ended_on": "worker_runs",
+   "foreign_share_runs": [],
+   "infra_attempts": 1,
+   "instance_seed": 79001,
+   "joined_llm_calls": 39,
+   "ledger_manager_calls": 39,
+   "monitor_retry_runs": [],
+   "node": "mlgym_fmnist",
+   "outcome_counts": {
+    "divergent": 0,
+    "infrastructure_failure": 0,
+    "ok": 20
+   },
+   "prompt_tokens": 57102,
+   "proposals": 39,
+   "run_duration_s": {
+    "max": 15.159,
+    "mean": 13.208,
+    "median": 13.454,
+    "min": 10.125,
+    "sum": 264.162
+   },
+   "tokens": 69943,
+   "wall_seconds": 663.604,
+   "worker_runs": 20,
+   "worker_seconds": 262.52
+  },
+  {
+   "arm": "A2",
+   "baseline_ok": true,
+   "baseline_worker_seconds": 9.735,
+   "best": 0.934333,
+   "card_to_itself": false,
+   "completion_tokens": 7786,
+   "decisions": {
+    "baseline": 1,
+    "campaign_summary": 1,
+    "discarded": 3,
+    "kept": 16,
+    "skipped": 2
+   },
+   "ended_on": "worker_runs",
+   "foreign_share_runs": [
+    {
+     "foreign_samples": [
+      {
+       "count": 1,
+       "memory_mib": 1148,
+       "sample": 15,
+       "time_s": 14.291517,
+       "time_utc": "2026-12-15T03:12:08Z",
+       "unknown_memory_count": 0
+      }
+     ],
+     "retry_count": 0,
+     "run_id": "s007"
+    }
+   ],
+   "infra_attempts": 1,
+   "instance_seed": 79002,
+   "joined_llm_calls": 21,
+   "ledger_manager_calls": 21,
+   "monitor_retry_runs": [],
+   "node": "mlgym_fmnist",
+   "outcome_counts": {
+    "divergent": 0,
+    "infrastructure_failure": 0,
+    "ok": 20
+   },
+   "prompt_tokens": 31510,
+   "proposals": 21,
+   "run_duration_s": {
+    "max": 16.303,
+    "mean": 13.497,
+    "median": 14.407,
+    "min": 9.817,
+    "sum": 269.94
+   },
+   "tokens": 39296,
+   "wall_seconds": 521.976,
+   "worker_runs": 20,
+   "worker_seconds": 268.173
+  },
+  {
+   "arm": "A3",
+   "baseline_ok": true,
+   "baseline_worker_seconds": 9.884,
+   "best": 0.940333,
+   "card_to_itself": true,
+   "completion_tokens": 13427,
+   "decisions": {
+    "baseline": 1,
+    "campaign_summary": 1,
+    "discarded": 13,
+    "kept": 6,
+    "skipped": 21
+   },
+   "ended_on": "worker_runs",
+   "foreign_share_runs": [],
+   "infra_attempts": 1,
+   "instance_seed": 79001,
+   "joined_llm_calls": 40,
+   "ledger_manager_calls": 40,
+   "monitor_retry_runs": [],
+   "node": "mlgym_fmnist",
+   "outcome_counts": {
+    "divergent": 0,
+    "infrastructure_failure": 0,
+    "ok": 20
+   },
+   "prompt_tokens": 58614,
+   "proposals": 40,
+   "run_duration_s": {
+    "max": 15.259,
+    "mean": 13.121,
+    "median": 13.346,
+    "min": 9.97,
+    "sum": 262.421
+   },
+   "tokens": 72041,
+   "wall_seconds": 679.914,
+   "worker_runs": 20,
+   "worker_seconds": 260.777
+  },
+  {
+   "arm": "A3",
+   "baseline_ok": true,
+   "baseline_worker_seconds": 9.784,
+   "best": 0.933333,
+   "card_to_itself": false,
+   "completion_tokens": 7116,
+   "decisions": {
+    "baseline": 1,
+    "campaign_summary": 1,
+    "discarded": 12,
+    "kept": 7,
+    "skipped": 1
+   },
+   "ended_on": "worker_runs",
+   "foreign_share_runs": [
+    {
+     "foreign_samples": [
+      {
+       "count": 1,
+       "memory_mib": 890,
+       "sample": 14,
+       "time_s": 13.243207,
+       "time_utc": "2026-12-15T03:34:33Z",
+       "unknown_memory_count": 0
+      }
+     ],
+     "retry_count": 0,
+     "run_id": "s013"
+    }
+   ],
+   "infra_attempts": 1,
+   "instance_seed": 79002,
+   "joined_llm_calls": 20,
+   "ledger_manager_calls": 20,
+   "monitor_retry_runs": [],
+   "node": "mlgym_fmnist",
+   "outcome_counts": {
+    "divergent": 0,
+    "infrastructure_failure": 0,
+    "ok": 20
+   },
+   "prompt_tokens": 28489,
+   "proposals": 20,
+   "run_duration_s": {
+    "max": 16.532,
+    "mean": 12.936,
+    "median": 13.374,
+    "min": 9.745,
+    "sum": 258.729
+   },
+   "tokens": 35605,
+   "wall_seconds": 486.276,
+   "worker_runs": 20,
+   "worker_seconds": 257.093
+  },
+  {
+   "arm": "A5",
+   "baseline_ok": true,
+   "baseline_worker_seconds": 10.606,
+   "best": 0.940333,
+   "card_to_itself": false,
+   "completion_tokens": 14706,
+   "decisions": {
+    "baseline": 1,
+    "campaign_summary": 1,
+    "discarded": 13,
+    "kept": 6,
+    "skipped": 25
+   },
+   "ended_on": "worker_runs",
+   "foreign_share_runs": [
+    {
+     "foreign_samples": [
+      {
+       "count": 1,
+       "memory_mib": 868,
+       "sample": 11,
+       "time_s": 10.286851,
+       "time_utc": "2026-12-15T03:37:26Z",
+       "unknown_memory_count": 0
+      }
+     ],
+     "retry_count": 0,
+     "run_id": "s000_baseline"
+    },
+    {
+     "foreign_samples": [
+      {
+       "count": 1,
+       "memory_mib": 888,
+       "sample": 14,
+       "time_s": 13.299219,
+       "time_utc": "2026-12-15T03:44:27Z",
+       "unknown_memory_count": 0
+      }
+     ],
+     "retry_count": 0,
+     "run_id": "s021"
+    }
+   ],
+   "infra_attempts": 1,
+   "instance_seed": 79001,
+   "joined_llm_calls": 44,
+   "ledger_manager_calls": 44,
+   "monitor_retry_runs": [],
+   "node": "mlgym_fmnist",
+   "outcome_counts": {
+    "divergent": 0,
+    "infrastructure_failure": 0,
+    "ok": 20
+   },
+   "prompt_tokens": 65501,
+   "proposals": 44,
+   "run_duration_s": {
+    "max": 15.137,
+    "mean": 12.926,
+    "median": 13.042,
+    "min": 9.86,
+    "sum": 258.529
+   },
+   "tokens": 80207,
+   "wall_seconds": 721.563,
+   "worker_runs": 20,
+   "worker_seconds": 256.922
+  },
+  {
+   "arm": "A5",
+   "baseline_ok": true,
+   "baseline_worker_seconds": 9.807,
+   "best": 0.931,
+   "card_to_itself": true,
+   "completion_tokens": 17628,
+   "decisions": {
+    "baseline": 1,
+    "campaign_summary": 1,
+    "discarded": 14,
+    "kept": 5,
+    "skipped": 42
+   },
+   "ended_on": "worker_runs",
+   "foreign_share_runs": [],
+   "infra_attempts": 1,
+   "instance_seed": 79002,
+   "joined_llm_calls": 61,
+   "ledger_manager_calls": 61,
+   "monitor_retry_runs": [],
+   "node": "mlgym_fmnist",
+   "outcome_counts": {
+    "divergent": 0,
+    "infrastructure_failure": 0,
+    "ok": 20
+   },
+   "prompt_tokens": 91146,
+   "proposals": 61,
+   "run_duration_s": {
+    "max": 17.234,
+    "mean": 12.953,
+    "median": 13.181,
+    "min": 9.879,
+    "sum": 259.064
+   },
+   "tokens": 108774,
+   "wall_seconds": 814.674,
+   "worker_runs": 20,
+   "worker_seconds": 257.329
+  }
+ ],
+ "classification": "ENGINEERING_ONLY",
+ "co_tenancy_events": [
+  {
+   "card_to_itself": true,
+   "foreign_samples": [],
+   "foreign_seen": false,
+   "index": 28,
+   "retry_count": 1,
+   "retry_errors": [
+    "nvidia-smi co-tenancy sample failed: Command '['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,used_memory', '--format=csv,noheader,nounits']' died with <Signals.SIGKILL: 9>."
+   ],
+   "run_id": "s008"
+  },
+  {
+   "card_to_itself": false,
+   "foreign_samples": [
+    {
+     "count": 1,
+     "memory_mib": 1148,
+     "sample": 15,
+     "time_s": 14.291517,
+     "time_utc": "2026-12-15T03:12:08Z",
+     "unknown_memory_count": 0
+    }
+   ],
+   "foreign_seen": true,
+   "index": 67,
+   "retry_count": 0,
+   "retry_errors": [],
+   "run_id": "s007"
+  },
+  {
+   "card_to_itself": false,
+   "foreign_samples": [
+    {
+     "count": 1,
+     "memory_mib": 890,
+     "sample": 14,
+     "time_s": 13.243207,
+     "time_utc": "2026-12-15T03:34:33Z",
+     "unknown_memory_count": 0
+    }
+   ],
+   "foreign_seen": true,
+   "index": 113,
+   "retry_count": 0,
+   "retry_errors": [],
+   "run_id": "s013"
+  },
+  {
+   "card_to_itself": false,
+   "foreign_samples": [
+    {
+     "count": 1,
+     "memory_mib": 868,
+     "sample": 11,
+     "time_s": 10.286851,
+     "time_utc": "2026-12-15T03:37:26Z",
+     "unknown_memory_count": 0
+    }
+   ],
+   "foreign_seen": true,
+   "index": 120,
+   "retry_count": 0,
+   "retry_errors": [],
+   "run_id": "s000_baseline"
+  },
+  {
+   "card_to_itself": false,
+   "foreign_samples": [
+    {
+     "count": 1,
+     "memory_mib": 888,
+     "sample": 14,
+     "time_s": 13.299219,
+     "time_utc": "2026-12-15T03:44:27Z",
+     "unknown_memory_count": 0
+    }
+   ],
+   "foreign_seen": true,
+   "index": 134,
+   "retry_count": 0,
+   "retry_errors": [],
+   "run_id": "s021"
+  }
+ ],
+ "evidence_authority": false,
+ "generated_from": "smoke-summary.json sha256 c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f",
+ "lease_held_gpu_hours": 1.3515,
+ "lease_held_seconds": 4865.366575313994,
+ "schema": "d3c_launch08_final_accounting/v1",
+ "sidecar_peak_memory_mib": 9338,
+ "totals": {
+  "completion_tokens": 87187,
+  "decision_baseline": 8,
+  "decision_campaign_summary": 8,
+  "decision_discarded": 91,
+  "decision_kept": 61,
+  "decision_skipped": 111,
+  "joined_llm_calls": 263,
+  "ledger_manager_calls": 263,
+  "prompt_tokens": 386832,
+  "proposals": 263,
+  "tokens": 474019,
+  "wall_seconds": 4837.574,
+  "worker_runs": 160,
+  "worker_seconds": 2112.006
+ },
+ "verdict": "PASS"
+}

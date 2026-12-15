@@ -1,0 +1,10 @@
+verified_utc=2026-12-15T04:38:40Z
+command=sha256sum -c --quiet SHA256SUMS
+SHA256SUMS_verify_rc=0
+entries=21614
+root_files=21623
+root_bytes=163605218
+1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e  SHA256SUMS
+c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f  smoke-summary.json
+d9c4341761cba5aa5bb70ca8cebc5bd7a5210e2d6522d390c82626df4138f2ba  launch.json
+04d6ba0bb68d112b7b8d1c1de59119b7c6e3d8e848f6b5f6150bbff22d61ede4  sidecar.log

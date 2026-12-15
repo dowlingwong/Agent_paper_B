@@ -1,0 +1,33 @@
+{
+ "W": 20,
+ "attempt": 8,
+ "baseline_policy": "counted_in_w",
+ "campaigns": [
+  "d3c_smoke:A0:mlgym_fmnist__s79001",
+  "d3c_smoke:A0:mlgym_fmnist__s79002",
+  "d3c_smoke:A2:mlgym_fmnist__s79001",
+  "d3c_smoke:A2:mlgym_fmnist__s79002",
+  "d3c_smoke:A3:mlgym_fmnist__s79001",
+  "d3c_smoke:A3:mlgym_fmnist__s79002",
+  "d3c_smoke:A5:mlgym_fmnist__s79001",
+  "d3c_smoke:A5:mlgym_fmnist__s79002"
+ ],
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "launch_id": "d3c-smoke-20261213b",
+ "llm_call_cap": 80,
+ "paper_commit": "4e023faf137e3ca1904e14f2b6714bc34e4a4b20",
+ "pins": {
+  "a2_constants": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c",
+  "a3_model": "a5ca8500122144a5ec96534a87f16333caee4f196b52c618854a9dcf7bc0f523",
+  "a5_model": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "analysis": "da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca",
+  "arms_frozen_record": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+  "dataset": "24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32",
+  "sidecar": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c",
+  "start_code": "f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef",
+  "worker_runtime": "ede7ef63e8e4887eba14357fa00294671606eaca196fcd893dd8c0943484c338"
+ },
+ "schema": "r1_d3c_run/v1",
+ "stage": "d3c_smoke",
+ "verify_seed_policy": "per_call"
+}

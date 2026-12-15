@@ -1,0 +1,29 @@
+{
+ "errors": [],
+ "finished_utc": "2026-12-15T04:02:15Z",
+ "lease": {
+  "ended_utc": "2026-12-15T04:02:15Z",
+  "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1",
+  "held_seconds": 7458.441205,
+  "host": "TASL-7",
+  "lease_path": "/home/dowling/r1_locks/gpu0.lock",
+  "pid": 3606462,
+  "proposer_pid": 3606961,
+  "schema": "d3c_gpu_lease/v1",
+  "started_utc": "2026-12-15T01:57:57Z"
+ },
+ "lease_fallback_written": false,
+ "lease_lock_free": false,
+ "lease_path": "/home/dowling/r1_locks/gpu0.lock",
+ "proposer_dir": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer",
+ "release_elapsed_s": 0.703,
+ "remaining_pids": [],
+ "requested_utc": "2026-12-15T04:02:14Z",
+ "schema": "d3c_proposer_release_record/v1",
+ "sigkill_pids": [],
+ "status": "FAILED",
+ "targets": {
+  "adapter": 3607056,
+  "server": 3606961
+ }
+}

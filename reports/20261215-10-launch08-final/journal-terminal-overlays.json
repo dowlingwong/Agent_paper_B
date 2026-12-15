@@ -1,0 +1,43 @@
+[
+ {
+  "host": "TASL-2",
+  "key": "d3c-smoke-launch-08-20261215a",
+  "kind": "tmux",
+  "remote_id": "tmux -L d3c-l08 window d3c-smoke-launch-08-20261215a pane %5 pane_pid 3405730 inside d3c-smoke-launch08-driver-20261215a.scope; wrapper bash run-launch-08.sh pid 3405732; driver python3 -m r1.c3.d3c_smoke pid 3405751; log /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08.driver.log; out /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08; started 2026-12-15T02:41:37Z",
+  "status": "submitted",
+  "task": "compute/20261213-10",
+  "terminal": {
+   "campaigns_done": 8,
+   "classification": "ENGINEERING_ONLY",
+   "driver_exit": 0,
+   "ended_utc": "2026-12-15T04:02:56Z",
+   "evidence": "smoke-summary.json sha256 c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f; launch-08.exit 0 sha256 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa; root SHA256SUMS sha256 1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e (verify rc 0, 21614 entries); report reports/20261215-10-launch08-final.md on coord/compute",
+   "joined_llm_calls": 263,
+   "state": "COMPLETE",
+   "tokens": 474019,
+   "verdict": "PASS",
+   "worker_runs": 160
+  },
+  "terminal_recorded_utc": "2026-12-15T04:38:06+00:00",
+  "time": "2026-12-15T02:41:05+00:00"
+ },
+ {
+  "host": "TASL-7",
+  "key": "d3c-proposer-watchdog-20261215a",
+  "kind": "tmux",
+  "remote_id": "tmux:d3c-proposer-watchdog-20261215a pane %0 pane_pid 3606460; driver /home/dowling/r1_tracks/proposer-g81-20261215a.sh sha256 c7de6bfb00cb79bc523c7f18763e47445a17a4e51e98f66a7770d9e92168a44c; root /home/dowling/r1_tracks/d3c_proposer_20261215a; watchdog source sha256 747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209; started 2026-12-15T01:57:28+00:00",
+  "status": "submitted",
+  "task": "compute/20261213-10 G8-1 fresh TASL-7 proposer + watchdog",
+  "terminal": {
+   "ended_utc": "2026-12-15T04:02:15Z",
+   "evidence": "proposer/gpu-lease.json sha256; release-record.json; report reports/20261215-10-launch08-final.md on coord/compute",
+   "held_gpu_hours": 2.0718,
+   "held_seconds": 7458.441205,
+   "release_record_note": "watchdog release-record.json status FAILED with lease_lock_free false (inherited fd 9 on gpu0.lock); wrapper POST /release returned HTTP 500 at 04:02:56Z; verified after watchdog exit: no proposer/adapter/llama processes, TASL-7 GPU 48 MiB no apps, gpu0.lock flock free, no tmux server, gpu-lease.json ended_utc 04:02:15Z held_seconds 7458.441205",
+   "release_record_status": "FAILED",
+   "state": "RELEASED"
+  },
+  "terminal_recorded_utc": "2026-12-15T04:38:06+00:00",
+  "time": "2026-12-15T01:57:28+00:00"
+ }
+]

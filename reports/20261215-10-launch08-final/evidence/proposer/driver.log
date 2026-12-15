@@ -1,0 +1,16 @@
+remote-name=d3c-proposer-watchdog-20261215a task=compute/20261213-10-G8-1 host=TASL-7
+[2026-12-15T01:57:20Z] start
+host TASL-7 time 2026-12-15T01:57:57Z
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, NVIDIA GeForce RTX 4090, 48 MiB, 24564 MiB, 580.196.07
+[2026-12-15T01:57:57Z] PASS: gpu0.lock held (fd 9)
+TOKEN_FILE_READY {"bytes": 65, "mode": "0o600", "path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt", "present": true, "token_value_written_here": false}
+[2026-12-15T01:57:57Z] PASS: llama-server started pid 3606961
+[2026-12-15T01:58:01Z] PASS: direct health ready after 4s
+[2026-12-15T01:58:01Z] PASS: health adapter started pid 3607056
+[2026-12-15T01:58:02Z] PASS: adapter health ready after 2s
+ADAPTER_HEALTH_OK {"gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3606961, "status": "ok"}
+[2026-12-15T01:58:39Z] PASS: release watchdog launched pid 3607513
+[2026-12-15T01:58:40Z] PASS: watchdog health ready after 2s
+WATCHDOG_HEALTH_OK {"lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3607513, "proposer_dir": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer", "status": "ok"}
+[2026-12-15T01:58:40Z] PASS: READY attestation=4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719 watchdog_pid=3607513
+[2026-12-15T04:02:15Z] server exited rc=0

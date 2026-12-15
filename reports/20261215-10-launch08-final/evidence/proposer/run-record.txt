@@ -1,0 +1,37 @@
+task compute/20261213-10 G8-1 (fresh TASL-7 proposer + release watchdog attestation)
+remote_name d3c-proposer-watchdog-20261215a
+host TASL-7
+lease /home/dowling/r1_locks/gpu0.lock
+gpu_uuid GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1
+server_pid 3606961
+adapter_pid 3607056
+watchdog_pid 3607513
+adapter_bind 100.106.74.51
+routable_base_url http://100.106.74.50:8096/v1
+watchdog_bind 100.106.74.51:8097
+adapter_sha256 02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d
+watchdog_sha256 747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209
+model_sha256 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75
+server_build_sha256 b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b
+observed_utc 2026-12-15T01:58:39Z
+adapter_argv {
+ "adapter_pid": 3607056,
+ "argv": [
+  "python3",
+  "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_health_adapter.py",
+  "--bind",
+  "100.106.74.51",
+  "--port",
+  "8096",
+  "--pid",
+  "3606961",
+  "--lease",
+  "/home/dowling/r1_locks/gpu0.lock"
+ ],
+ "bind": "100.106.74.51",
+ "llama_pid": 3606961,
+ "routable_base_url": "http://100.106.74.50:8096/v1",
+ "upstream": "127.0.0.1:8095"
+}
+watchdog_health {"lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3607513, "proposer_dir": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer", "status": "ok"}
+health {"status": "ok", "pid": 3606961, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock"}

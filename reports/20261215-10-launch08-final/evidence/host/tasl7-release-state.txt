@@ -1,0 +1,16 @@
+captured_utc=2026-12-15T04:37:08Z
+Tue Dec 15 04:37:10 AM UTC 2026
+TASL-7
+--- processes matching proposer/adapter/llama/watchdog ---
+none
+--- tmux ---
+no server running on /tmp/tmux-1011/default
+--- gpu ---
+NVIDIA GeForce RTX 4090, 24564 MiB, 48 MiB, 0 %
+--- lock ---
+-rw-rw-r-- 1 dowling dowling 0 Dec 14 17:57 /home/dowling/r1_locks/gpu0.lock
+TASL7_GPU0_LOCK_FREE
+--- ports ---
+none
+--- token metadata only ---
+/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt mode=600 bytes=65

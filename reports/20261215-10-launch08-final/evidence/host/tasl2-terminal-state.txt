@@ -1,0 +1,48 @@
+captured_utc=2026-12-15T04:37:06Z
+2026年 12月 15日 星期二 04:37:49 UTC
+TASL-2
+--- tmux -L d3c-l08 panes ---
+main 0 bash %0 3362352 0
+main 1 prep2 %1 3362491 0
+main 2 prep3 %2 3363174 0
+main 4 d3c-smoke-launch-08-20261215a %5 3405730 0
+--- recorded pids wrapper=3405732 driver=3405751 sidecar=3406024 pane=3405730 ---
+    PID    PPID STAT     ELAPSED CMD
+3405730 3362351 Ss+     01:56:12 sleep 86400
+--- processes matching d3c/launch/sidecar/llama ---
+none
+--- gpu ---
+NVIDIA GeForce RTX 4090, 24564 MiB, 394 MiB, 0 %
+--- locks flock test ---
+TASL2_GPU0_LOCK_FREE
+--- scopes ---
+  d3c-smoke-launch05-driver-20261214a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l05 new-session -d -s main; sleep 86400
+  d3c-smoke-launch06-driver-20261214a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l06 new-session -d -s main; sleep 86400
+  d3c-smoke-launch07-driver-20261214a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l07 new-session -d -s main; sleep 86400
+  d3c-smoke-launch08-driver-20261215a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l08 new-session -d -s main; sleep 86400
+  d3c-smoke-worker-launch05-20261214a.scope loaded active running /usr/bin/sleep 86400
+  d3c-smoke-worker-launch06-20261214a.scope loaded active running /usr/bin/sleep 86400
+  d3c-smoke-worker-launch07-20261214a.scope loaded active running /usr/bin/sleep 86400
+  d3c-smoke-worker-launch08-20261215a.scope loaded active running /usr/bin/sleep 86400
+--- attempt root files ---
+总计 7616
+drwxrwxr-x  6 dowling dowling    4096 12月 14 20:02 .
+drwxrwxr-x 10 dowling dowling    4096 12月 14 20:02 ..
+drwxrwxr-x  3 dowling dowling    4096 12月 14 18:42 A0
+drwxrwxr-x  3 dowling dowling    4096 12月 14 18:58 A2
+drwxrwxr-x  3 dowling dowling    4096 12月 14 19:17 A3
+drwxrwxr-x  3 dowling dowling    4096 12月 14 19:37 A5
+-rw-r--r--  1 dowling dowling    1435 12月 14 20:02 launch.json
+-rw-rw-r--  1 dowling dowling 3157275 12月 14 20:02 SHA256SUMS
+-rw-rw-r--  1 dowling dowling     304 12月 14 18:42 sidecar.log
+-rw-r--r--  1 dowling dowling 4607906 12月 14 20:02 smoke-summary.json
+--- markers ---
+launch-08.exit sha256=9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+launch-08.release-response.json sha256=653314a56e44b8bbb07d7886e9724e212e82a87ca241fc135d6517130fddccc9
+launch-08.release.log sha256=637de06348caad569eb115396fce34680eca76f5ab108f74c7439d0a3154a8fd
+launch-08.driver.log sha256=0603d70f848f5e5f4b8cf6d4a2b751403768b01a91cacf53c86257cfaed8c4f4
+--- root SHA256SUMS meta ---
+1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e  SHA256SUMS
+21614 SHA256SUMS
+21623
+201M	.
