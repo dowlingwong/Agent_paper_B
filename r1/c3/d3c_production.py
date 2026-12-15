@@ -1070,12 +1070,12 @@ def production_loss_plan(loss_type: str | None, runtime: Mapping[str, Any] | Non
     validate_recovery_policy(runtime if isinstance(runtime, Mapping) else {})
     context = dict(recovery_context or {})
     args = {
-        "confirmed_terminal_state": bool(context.get("confirmed_terminal_state", False)),
-        "charges_reconciled": bool(context.get("charges_reconciled", False)),
-        "leases_reconciled": bool(context.get("leases_reconciled", False)),
-        "inputs_unchanged": bool(context.get("inputs_unchanged", False)),
-        "fresh_path": bool(context.get("fresh_path", False)),
-        "same_hardware_class": bool(context.get("same_hardware_class", False)),
+        "confirmed_terminal_state": context.get("confirmed_terminal_state") is True,
+        "charges_reconciled": context.get("charges_reconciled") is True,
+        "leases_reconciled": context.get("leases_reconciled") is True,
+        "inputs_unchanged": context.get("inputs_unchanged") is True,
+        "fresh_path": context.get("fresh_path") is True,
+        "same_hardware_class": context.get("same_hardware_class") is True,
     }
     return plan_recovery(loss_type, prior_losses_same_unit=prior_losses_same_unit,
                          completed_campaigns=completed_campaigns, rerun_campaigns=rerun_campaigns,
@@ -1798,8 +1798,9 @@ def plan_recovery(loss_type: str, *, confirmed_terminal_state: bool, charges_rec
     """
     if loss_type in INELIGIBLE_LOSSES or loss_type not in ALLOWLISTED_INFRA_LOSSES:
         return {"action": "STOP", "eligible": False, "reason": f"loss type {loss_type!r} is not allowlisted"}
-    if not all((confirmed_terminal_state, charges_reconciled, leases_reconciled, inputs_unchanged,
-                fresh_path, same_hardware_class)):
+    if not all(value is True for value in (
+            confirmed_terminal_state, charges_reconciled, leases_reconciled, inputs_unchanged,
+            fresh_path, same_hardware_class)):
         return {"action": "STOP", "eligible": False,
                 "reason": "terminal state, charges, leases, inputs, fresh path or hardware class not reconciled"}
     completed = set()
@@ -2106,7 +2107,10 @@ def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, in
 
     A missing, malformed or conflicting campaign flag never becomes an
     exclusive row: the resolver returns ``(False, reason)`` so the caller can
-    STOP or record a conservative non-exclusive row with its reason.
+    STOP or record a conservative non-exclusive row with its reason.  Both
+    sharing fields are validated on every monitor row, every monitor row has a
+    unique recorded run id, and the row count must reconcile with the
+    campaign's cumulative ``runs_seen`` before exclusive use is exported.
     """
     if not isinstance(campaign_flags, Mapping):
         return False, "campaign sharing flags are missing or malformed"
@@ -2120,36 +2124,78 @@ def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, in
     flag = entry["card_to_itself"]
     if type(flag) is not bool:
         return False, "campaign card_to_itself sharing flag is malformed"
-    if "foreign_seen" in entry:
+    entry_foreign = False
+    has_entry_foreign = "foreign_seen" in entry
+    if has_entry_foreign:
         entry_foreign = entry["foreign_seen"]
         if type(entry_foreign) is not bool:
             return False, "campaign foreign_seen sharing flag is malformed"
         if entry_foreign and flag:
             return False, "campaign card_to_itself conflicts with foreign_seen"
-    rows = list(co_tenancy_rows) if isinstance(co_tenancy_rows, (list, tuple)) else []
     if co_tenancy_rows is not None and not isinstance(co_tenancy_rows, (list, tuple)):
         return False, "co-tenancy sharing records are malformed"
+    rows = list(co_tenancy_rows) if isinstance(co_tenancy_rows, (list, tuple)) else []
     any_shared = False
     any_exclusive = False
+    any_foreign = False
+    seen_runs: set[str] = set()
     for row in rows:
         if not isinstance(row, Mapping):
             return False, "co-tenancy sharing record is malformed"
+        run_id = row.get("run_id")
+        if not isinstance(run_id, str) or not run_id.strip():
+            return False, "co-tenancy monitor run id is missing or malformed"
+        if run_id in seen_runs:
+            return False, "co-tenancy monitor run id is duplicated"
+        seen_runs.add(run_id)
         if "card_to_itself" not in row:
             return False, "co-tenancy card_to_itself sharing flag is missing"
         row_flag = row["card_to_itself"]
         if type(row_flag) is not bool:
             return False, "co-tenancy card_to_itself sharing flag is malformed"
-        if "foreign_seen" in row and type(row["foreign_seen"]) is not bool:
+        if "campaign_card_to_itself" not in row:
+            return False, "co-tenancy campaign_card_to_itself sharing flag is missing"
+        row_campaign_flag = row["campaign_card_to_itself"]
+        if type(row_campaign_flag) is not bool:
+            return False, "co-tenancy campaign_card_to_itself sharing flag is malformed"
+        if row_flag is not row_campaign_flag:
+            return False, "co-tenancy sharing flags disagree"
+        if "foreign_seen" not in row:
+            return False, "co-tenancy foreign_seen sharing flag is missing"
+        row_foreign = row["foreign_seen"]
+        if type(row_foreign) is not bool:
             return False, "co-tenancy foreign_seen sharing flag is malformed"
-        row_foreign = bool(row.get("foreign_seen", False))
+        if row_foreign and row_flag:
+            return False, "co-tenancy card_to_itself conflicts with foreign_seen"
+        if row_foreign:
+            any_foreign = True
         if row_flag is False or row_foreign:
             any_shared = True
         else:
             any_exclusive = True
+    if flag:
+        if "runs_seen" not in entry:
+            return False, "campaign runs_seen sharing count is missing"
+        runs_seen = entry["runs_seen"]
+        if type(runs_seen) is not int or runs_seen < 0:
+            return False, "campaign runs_seen sharing count is malformed"
+        if len(rows) != runs_seen:
+            return False, "campaign runs_seen conflicts with co-tenancy run records"
+    elif "runs_seen" in entry:
+        runs_seen = entry["runs_seen"]
+        if type(runs_seen) is not int or runs_seen < 0:
+            return False, "campaign runs_seen sharing count is malformed"
+        if len(rows) > runs_seen:
+            return False, "co-tenancy run records exceed campaign runs_seen"
     if any_shared and flag:
         return False, "campaign card_to_itself conflicts with run sharing records"
     if any_exclusive and not flag and not any_shared:
         return False, "campaign card_to_itself conflicts with exclusive run records"
+    if has_entry_foreign:
+        if entry_foreign and rows and not any_foreign:
+            return False, "campaign foreign_seen conflicts with run sharing records"
+        if not entry_foreign and any_foreign:
+            return False, "campaign foreign_seen conflicts with run sharing records"
     if isinstance(state, Mapping) and state.get("shared_resource_loss") is True and flag:
         return False, "campaign card_to_itself conflicts with shared_resource_loss"
     return flag, None
@@ -2992,6 +3038,9 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                         raise ProductionStop(
                             f"campaign sharing flag failed closed for {canonical_id}: {sharing_reason}")
                     current_unit = None
+                    current_target = None
+                    current_co_tenancy = []
+                    current_co_before = 0
         if sidecar_started and sidecar is not None:
             sidecar.stop()
             sidecar_started = False
