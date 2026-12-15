@@ -1,0 +1,174 @@
+{
+ "by_arm": {
+  "A0": {
+   "campaigns": 2,
+   "llm_calls": 38,
+   "proposals": 38,
+   "wall_seconds": 949.566,
+   "worker_runs": 40,
+   "worker_seconds": 549.192
+  },
+  "A2": {
+   "campaigns": 2,
+   "llm_calls": 60,
+   "proposals": 60,
+   "wall_seconds": 1185.579,
+   "worker_runs": 40,
+   "worker_seconds": 530.693
+  },
+  "A3": {
+   "campaigns": 2,
+   "llm_calls": 60,
+   "proposals": 60,
+   "wall_seconds": 1166.189,
+   "worker_runs": 40,
+   "worker_seconds": 517.87
+  },
+  "A5": {
+   "campaigns": 2,
+   "llm_calls": 105,
+   "proposals": 105,
+   "wall_seconds": 1536.236,
+   "worker_runs": 40,
+   "worker_seconds": 514.251
+  }
+ },
+ "campaign_wall_seconds_sum": 4837.571551,
+ "campaigns": [
+  {
+   "arm": "A0",
+   "card_to_itself": true,
+   "instance_seed": 79001,
+   "llm_calls": 19,
+   "wall_seconds": 497.5777065360162,
+   "worker_runs": 20,
+   "worker_seconds": 293.556
+  },
+  {
+   "arm": "A0",
+   "card_to_itself": true,
+   "instance_seed": 79002,
+   "llm_calls": 19,
+   "wall_seconds": 451.98856587099726,
+   "worker_runs": 20,
+   "worker_seconds": 255.636
+  },
+  {
+   "arm": "A2",
+   "card_to_itself": true,
+   "instance_seed": 79001,
+   "llm_calls": 39,
+   "wall_seconds": 663.6039547880064,
+   "worker_runs": 20,
+   "worker_seconds": 262.52
+  },
+  {
+   "arm": "A2",
+   "card_to_itself": false,
+   "instance_seed": 79002,
+   "llm_calls": 21,
+   "wall_seconds": 521.9755242550164,
+   "worker_runs": 20,
+   "worker_seconds": 268.173
+  },
+  {
+   "arm": "A3",
+   "card_to_itself": true,
+   "instance_seed": 79001,
+   "llm_calls": 40,
+   "wall_seconds": 679.9137870109989,
+   "worker_runs": 20,
+   "worker_seconds": 260.777
+  },
+  {
+   "arm": "A3",
+   "card_to_itself": false,
+   "instance_seed": 79002,
+   "llm_calls": 20,
+   "wall_seconds": 486.2755899390031,
+   "worker_runs": 20,
+   "worker_seconds": 257.093
+  },
+  {
+   "arm": "A5",
+   "card_to_itself": false,
+   "instance_seed": 79001,
+   "llm_calls": 44,
+   "wall_seconds": 721.5626988649892,
+   "worker_runs": 20,
+   "worker_seconds": 256.922
+  },
+  {
+   "arm": "A5",
+   "card_to_itself": true,
+   "instance_seed": 79002,
+   "llm_calls": 61,
+   "wall_seconds": 814.6737235089822,
+   "worker_runs": 20,
+   "worker_seconds": 257.329
+  }
+ ],
+ "campaigns_scope": "mlgym_fmnist seeds 79001,79002; A0/A2/A3/A5 (8 campaigns)",
+ "charges": {
+  "baseline_runs": 8,
+  "manager_calls": 263,
+  "proposals": 263,
+  "worker_runs": 160
+ },
+ "forecast_worker_overlap_count": 0,
+ "proposal_overhead": {
+  "max_seconds": 20.520087,
+  "mean_seconds": 9.712476,
+  "median_seconds": 8.912607,
+  "min_seconds": 6.599315,
+  "n": 263,
+  "total_seconds": 2554.381137
+ },
+ "schema": "d3c_smoke_engineering_statistics/v1",
+ "sidecar_active_service_seconds": {
+  "fixture_warmup": 6.472378,
+  "forecast_intervals_campaign_only": 4.232387,
+  "forecast_intervals_total": 10.704766,
+  "idle_residence_approx": 4844,
+  "service_resident_basis": "sidecar.log mtime 2026-12-15T02:42:00Z (PST mtime 18:42:00 -0800) to launch-08 finish 04:02:53-56Z; bounded by worker lease 4865.366575 s; GPU held time counted once per physical card inside the TASL-2 lease",
+  "service_resident_seconds_approx": 4855
+ },
+ "sidecar_inference": {
+  "all_intervals": {
+   "max_seconds": 6.472378,
+   "mean_seconds": 0.223016,
+   "median_seconds": 0.091827,
+   "min_seconds": 0.073527,
+   "n": 48,
+   "total_seconds": 10.704766
+  },
+  "campaign_intervals": {
+   "max_seconds": 0.12568,
+   "mean_seconds": 0.090051,
+   "median_seconds": 0.091685,
+   "min_seconds": 0.073527,
+   "n": 47,
+   "total_seconds": 4.232387
+  },
+  "fixture_first_forecast_seconds": 6.472378,
+  "note": "48 timed intervals = 1 real-fixture forecast (warm-up 6.472s) + 47 campaign forecasts; campaign calls total 4.232387 s"
+ },
+ "sidecar_peak_memory_mib": 9338,
+ "smoke_summary_sha256": "c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f",
+ "source_commit": "756d8c7af5e06b922e610ebec988af659db61e49",
+ "tokens": {
+  "completion": 87187,
+  "prompt": 386832,
+  "total": 474019
+ },
+ "verdict": "PASS",
+ "worker_intervals": {
+  "max_seconds": 17.254372,
+  "mean_seconds": 13.28407,
+  "median_seconds": 13.22362,
+  "min_seconds": 9.74515,
+  "n": 160,
+  "total_seconds": 2125.451269
+ },
+ "worker_seconds_sealed": 2112.006
+}

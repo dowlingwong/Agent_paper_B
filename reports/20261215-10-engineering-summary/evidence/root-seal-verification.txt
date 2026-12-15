@@ -1,0 +1,14 @@
+Host: TASL-2
+UTC: 2026-12-15T05:20:51Z
+Path: /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08
+sha256(SHA256SUMS): 1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e
+SHA256SUMS entries: 21614
+Files under launch-08 (find . -type f | wc -l): 21623
+sha256sum -c --quiet SHA256SUMS exit code: 0 (no output)
+Root bytes (du -sb .): 163605218
+smoke-summary.json sha256: c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f
+launch.json sha256: d9c4341761cba5aa5bb70ca8cebc5bd7a5210e2d6522d390c82626df4138f2ba
+sidecar.log sha256: 04d6ba0bb68d112b7b8d1c1de59119b7c6e3d8e848f6b5f6150bbff22d61ede4
+launch-08.exit sha256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa (content: 0)
+launch-08.release.log sha256: 637de06348caad569eb115396fce34680eca76f5ab108f74c7439d0a3154a8fd
+launch-08.release-response.json sha256: 653314a56e44b8bbb07d7886e9724e212e82a87ca241fc135d6517130fddccc9
