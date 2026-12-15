@@ -73,3 +73,10 @@ for: coordinator
    clean report worktree off `origin/coord/local`; preserved the assigned dirty worktree
    and its staged changes untouched; no main push, launch, lease, protected read,
    credential read or retry.
+
+7. **Post-report queue fetch.** `origin/main` advanced `25c9355c9` → `c3d3ffe8a`
+   (merge `codex/dacbench-oracles-20261215` at 22:40:14 CET; PLAN §10 15 Dec (e)
+   `R1-BC-DACBENCH`, with updated `canon/PAPER_B_PLAN.md`, `canon/PAPER_C_PLAN.md` and
+   runbook §4E). No new `tasks/local/` card or `for: local` handoff appeared; the queue
+   still has no runnable Local card. Next round should read the updated plans/runbook and
+   check the coordinator queue for any DACBench Local card.
