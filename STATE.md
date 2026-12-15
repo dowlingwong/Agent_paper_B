@@ -635,6 +635,9 @@ inference, idle overlap, per-attempt GPU-h). Dispatched: sealed engineering summ
 jax312; held GPU-h incl. staging 13.56) → published on main 97417f5e (R1-D3C-SMOKE-RESULT). Next: watchdog fd/heartbeat fix; production binding table
 (Compute) → writer/20261215-01 pre-declaration rebind → tier-E → signature.
 
+**07:07 inspection:** Compute active (production binding table / watchdog fix); Writer waiting for the binding table; Local given local/20261215-01
+(test-only fix of the tmp_path-hash flake so the exclusion is not needed again).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
