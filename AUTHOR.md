@@ -523,7 +523,7 @@ Re-check 10:22Z: TASL-2 (100.120.160.70) does not answer SSH, ping or `tailscale
 TASL-7 is fine (reachable; another user's 6 GiB process on its GPU). D.3c production cannot start without TASL-2 (review + signing can proceed meanwhile).
 Proposed reply (NOT yet given by the author): "TASL-2 我去看一下/重启，好了告诉你。" — or, if it stays down: "D.3c 正式实验 worker 改用 <host>。"
 
-## Worktree cleanup — batch removal decision needed (15 Dec 23:45)
+## Worktree cleanup — batch removal decision needed (15 Dec 23:45) — UPDATE 16 Dec 00:08: count fell 604 → 343 between 23:37 and 00:08; no agent report or live process shows a removal (Compute: removed nothing). Did you clean some yourself? Inventories in: Compute 386 owned (243 candidate, 141 keep), Writer and Local pending/partial.
 R1-WORKTREE-LIMIT check: **604 registered worktrees** (590 detached) vs the cap of 32: ~386 from Compute (workers/compute + .compute-supervisor), 86 under
 /private/tmp, 64 Local, ~30 coordinator review/merge trees. I froze all new worktrees and told every role to reuse one released slot. Getting under 32 needs removals,
 which stay your call. Proposed batch rule: remove (`git worktree remove`, never --force) only worktrees that are clean (incl. untracked), detached, have no

@@ -757,6 +757,10 @@ test_t1_g5_job::test_job_stops_and_refusals (substring/timestamp flake) → loca
 **~00:05 (16 Dec):** DACBench definitions v1 design review ACCEPT WITH CHANGES (numbers verified independently) → writer v1.1 (7 items incl. prediction digest
 before validation maps, exact values primary, SGD-DL state variation).
 
+**16 Dec 00:08 inspection:** worktree_budget 343 (was 604 at 23:37; no agent removal found — asked the author). Branch collector 20/20. Compute: SGD-DL costing
+(628c32b6), worktree inventory TSV (e3dc0531: 386 owned, 243 candidate, 141 keep), reused one slot. Writer: DACBench v1.1 for recheck (bb5bfeff), inventory
+(717b5d18). Local mid-round (g5 second flake). TASL-2 still down.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
