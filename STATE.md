@@ -679,6 +679,8 @@ lets a completed campaign into manual recovery; malformed sharing flag defaults 
 
 **12:37 heartbeat:** TASL-2 still unreachable; Local working the two fail-open fixes (driver now at 7b1a069e per Writer's C7 check); Compute idle.
 
+**13:07 heartbeat:** Writer re-verified R5 against driver round R8 (ed04dc25); Local running the driver suites; Compute re-probing TASL-2.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
