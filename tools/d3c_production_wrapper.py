@@ -139,6 +139,7 @@ class Wrapper:
             else derive_freeze_marker(getattr(args, "driver_args", [])))
         self.freeze_active = False
         self.freeze_lock = threading.Lock()
+        self.force_stop_reason: str | None = None
         self.sender_lines: list[str] = []
         self.sender_reader: threading.Thread | None = None
         self.released_ok: bool | None = None
@@ -167,39 +168,58 @@ class Wrapper:
             except OSError:
                 pass
 
-    def _write_freeze_marker(self, reason: str) -> None:
+    def _write_freeze_marker(self, reason: str) -> bool:
         marker = self.freeze_marker
         if marker is None:
             self.log("ALERT", reason="freeze_marker_unavailable")
-            return
+            return False
         payload = {
             "schema": "d3c_heartbeat_freeze/v1", "reason": reason,
             "wrapper_pid": os.getpid(),
             "driver_pid": self.driver.pid if self.driver is not None else None,
             "written_utc": utc_text(),
         }
+        text = json.dumps(payload, indent=1, sort_keys=True) + "\n"
         try:
             marker.parent.mkdir(parents=True, exist_ok=True)
             tmp = marker.with_name(marker.name + f".tmp-{os.getpid()}")
-            tmp.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            tmp.write_text(text, encoding="utf-8")
             os.replace(tmp, marker)
+            return True
+        except OSError as exc:
+            self.log("ALERT", reason="freeze_marker_replace_failed", detail=type(exc).__name__)
+            try:
+                marker.with_name(marker.name + f".tmp-{os.getpid()}").unlink(missing_ok=True)
+            except OSError:
+                pass
+        try:
+            with marker.open("w", encoding="utf-8") as handle:
+                handle.write(text)
+                handle.flush()
+                os.fsync(handle.fileno())
+            self.log("ALERT", reason="freeze_marker_fallback_written")
+            return True
         except OSError as exc:
             self.log("ALERT", reason="freeze_marker_write_failed", detail=type(exc).__name__)
+            return False
 
-    def _clear_freeze_marker(self) -> None:
+    def _clear_freeze_marker(self) -> bool:
         marker = self.freeze_marker
         if marker is None:
-            return
+            return False
         try:
             marker.unlink(missing_ok=True)
+            return True
         except OSError as exc:
             self.log("ALERT", reason="freeze_marker_clear_failed", detail=type(exc).__name__)
+            return False
 
     def _activate_freeze(self, line: str) -> None:
         with self.freeze_lock:
             if not self.freeze_active:
                 self.freeze_active = True
-                self._write_freeze_marker("heartbeat_failure")
+                if not self._write_freeze_marker("heartbeat_failure"):
+                    self.force_stop_reason = "freeze_marker_write_failed"
                 self.log("ALERT", reason="freeze_new_dispatch", cause="heartbeat_failure")
             if not self.first_heartbeat_failure.is_set():
                 self.first_heartbeat_failure.set()
@@ -212,7 +232,11 @@ class Wrapper:
     def _clear_freeze(self, line: str) -> None:
         with self.freeze_lock:
             if self.freeze_active:
-                self._clear_freeze_marker()
+                if not self._clear_freeze_marker():
+                    self.force_stop_reason = "freeze_marker_clear_failed"
+                    self.log("ALERT", reason="freeze_new_dispatch",
+                             cause="freeze_marker_clear_failed")
+                    return
                 self.freeze_active = False
                 self.log("RESUME", reason="heartbeat_ok", detail=line.replace(" ", "_")[:300])
 
@@ -381,6 +405,12 @@ class Wrapper:
                         self.driver.send_signal(self.stop_requested)
                     except OSError:
                         pass
+                    break
+                if self.force_stop_reason is not None and self.freeze_reason is None:
+                    self.freeze_reason = self.force_stop_reason
+                    self.log("ALERT", reason="freeze_new_dispatch",
+                             cause=self.force_stop_reason)
+                    self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
                     break
                 if self.sender.poll() is not None and self.driver.poll() is None:
                     self.freeze_reason = "heartbeat_sender_exit"

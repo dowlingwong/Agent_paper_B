@@ -4055,3 +4055,47 @@ def test_production_r7_remote_watchdog_paths_not_local_and_token_never_hashed(tm
             bad, launch["binding"], spec=spec, out_root=launch["out"],
             launch_materials=materials, launch_material_digests=digests)
     assert token_path not in [str(Path(p).resolve()) for p in seen_paths]
+
+def test_production_r7_reconciliation_accepts_ancestor_note_and_harness_supersession(tmp_path):
+    world = _world(tmp_path)
+    launch = _full_launch(tmp_path, world)
+    note = dict(launch["note"])
+    binding = dict(launch["binding"])
+    unrelated = tmp_path / "unrelated"
+    unrelated.mkdir()
+    parent_commit = subprocess.check_output(
+        ["git", "-C", str(REPO), "rev-parse", "HEAD~1"], text=True).strip()
+    ancestor_note = dict(note)
+    ancestor_note["paper_commit"] = parent_commit
+    with pytest.raises(PX.ProductionStop, match="fresh-attempt-root declaration"):
+        PX.reconcile_attempt_root(
+            unrelated, launch["spec"], operator="operator-a", evidence="ancestor note",
+            binding=binding, note=ancestor_note, note_digest=launch["note_sha256"],
+            launch_spec_sha256=launch["launch_sha256"])
+    bad_note = dict(note)
+    bad_note["paper_commit"] = "f" * 40
+    with pytest.raises(PX.ProductionStop, match="paper commit is not an ancestor"):
+        PX.reconcile_attempt_root(
+            unrelated, launch["spec"], operator="operator-a", evidence="bad ancestor",
+            binding=binding, note=bad_note, note_digest=launch["note_sha256"],
+            launch_spec_sha256=launch["launch_sha256"])
+    old_harness = "d" * 40
+    sup_binding = dict(binding)
+    sup_binding["pin_supersessions"] = {
+        "harness_commit": [{"from_sha256": old_harness,
+                            "to_sha256": launch["spec"].harness_commit,
+                            "plan_row": "R1-D3C-ROUTE1-SUPERSESSION"}]}
+    sup_note = dict(note)
+    sup_note["harness_commit"] = old_harness
+    with pytest.raises(PX.ProductionStop, match="fresh-attempt-root declaration"):
+        PX.reconcile_attempt_root(
+            unrelated, launch["spec"], operator="operator-a", evidence="harness chain",
+            binding=sup_binding, note=sup_note, note_digest=launch["note_sha256"],
+            launch_spec_sha256=launch["launch_sha256"])
+    no_sup_note = dict(note)
+    no_sup_note["harness_commit"] = old_harness
+    with pytest.raises(PX.ProductionStop, match="without a recorded supersession"):
+        PX.reconcile_attempt_root(
+            unrelated, launch["spec"], operator="operator-a", evidence="no chain",
+            binding=binding, note=no_sup_note, note_digest=launch["note_sha256"],
+            launch_spec_sha256=launch["launch_sha256"])

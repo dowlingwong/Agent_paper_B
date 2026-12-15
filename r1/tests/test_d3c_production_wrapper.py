@@ -574,3 +574,47 @@ def test_wrapper_first_heartbeat_failure_freezes_then_resumes_without_killing_dr
                 pass
         server.shutdown()
         server.server_close()
+
+def test_wrapper_freeze_marker_replace_fallback_and_clear_failure(tmp_path, monkeypatch):
+    token_file = tmp_path / "token"
+    token_file.write_text(TOKEN + "\n", encoding="utf-8")
+    token_file.chmod(0o600)
+    args = types.SimpleNamespace(
+        token_file=str(token_file), log_path=None, token_env="D3C_WATCHDOG_TOKEN",
+        driver_args=["--out-root", str(tmp_path / "attempt-01")], freeze_marker=None)
+    wrapper = W.Wrapper(args)
+    wrapper.driver = types.SimpleNamespace(pid=os.getpid())
+    real_replace = os.replace
+    def failing_replace(_src, _dst):
+        raise OSError("simulated replace failure")
+    monkeypatch.setattr(os, "replace", failing_replace)
+    wrapper._activate_freeze("HEARTBEAT_FAILED")
+    marker = wrapper.freeze_marker
+    assert marker is not None and marker.is_file()
+    payload = json.loads(marker.read_text(encoding="utf-8"))
+    assert payload["wrapper_pid"] == os.getpid() and payload["reason"] == "heartbeat_failure"
+    assert wrapper.freeze_active is True and wrapper.force_stop_reason is None
+    monkeypatch.setattr(os, "replace", real_replace)
+    wrapper._activate_freeze("HEARTBEAT_FAILED")
+    assert marker.is_file()
+    real_unlink = Path.unlink
+    def failing_unlink(_self, *args, **kwargs):
+        raise OSError("simulated unlink failure")
+    monkeypatch.setattr(Path, "unlink", failing_unlink)
+    wrapper._clear_freeze("HEARTBEAT_OK recovered=1")
+    assert wrapper.freeze_active is True
+    assert wrapper.force_stop_reason == "freeze_marker_clear_failed"
+    assert marker.is_file()
+    monkeypatch.setattr(Path, "unlink", real_unlink)
+    wrapper._clear_freeze("HEARTBEAT_OK recovered=1")
+    assert wrapper.freeze_active is False and not marker.exists()
+
+    # Both marker writes failing forces the wrapper to stop the driver instead
+    # of reporting a freeze the driver cannot see.
+    no_marker_args = types.SimpleNamespace(
+        token_file=str(token_file), log_path=None, token_env="D3C_WATCHDOG_TOKEN",
+        driver_args=[], freeze_marker=None)
+    wrapper2 = W.Wrapper(no_marker_args)
+    wrapper2.driver = types.SimpleNamespace(pid=os.getpid())
+    wrapper2._activate_freeze("HEARTBEAT_FAILED")
+    assert wrapper2.force_stop_reason == "freeze_marker_write_failed"

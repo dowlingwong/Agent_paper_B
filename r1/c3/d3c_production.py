@@ -2366,10 +2366,24 @@ def reconcile_attempt_root(root: str | Path, spec: R.LaunchSpec, *,
     if note.get("approved") != "true" or note.get("stage") != STAGE or \
             note.get("classification") != CLASSIFICATION:
         raise ProductionStop("the reconciliation note is not an approved production note")
-    if note.get("launch_spec_sha256") not in {"<pin>", launch_spec_sha256} or \
-            note.get("paper_commit") != spec.paper_commit or \
-            note.get("harness_commit") != spec.harness_commit:
-        raise ProductionStop("the reconciliation note does not bind this launch spec or its commits")
+    if note.get("launch_spec_sha256") not in {"<pin>", launch_spec_sha256}:
+        raise ProductionStop("the reconciliation note does not bind this launch spec")
+    try:
+        S._git_ancestor(note.get("paper_commit", ""), spec.paper_commit)
+    except PUBLIC_ERROR as exc:
+        raise ProductionStop(
+            "the reconciliation note paper commit is not an ancestor of the launch commit") from exc
+    if note.get("harness_commit") != spec.harness_commit:
+        try:
+            supersessions = S._pin_supersessions(binding.get("pin_supersessions", {}))
+            S._check_pin_supersessions(supersessions, spec)
+        except PUBLIC_ERROR as exc:
+            raise ProductionStop(str(exc)) from exc
+        chain = supersessions.get("harness_commit")
+        if chain is None or chain[0]["from_sha256"] != note.get("harness_commit") or \
+                chain[-1]["to_sha256"] != spec.harness_commit:
+            raise ProductionStop(
+                "the reconciliation note harness commit differs from the launch spec without a recorded supersession")
     declaration = binding.get("launch_id_and_fresh_attempt_root")
     prefix = f"{spec.launch_id}:"
     if not isinstance(declaration, str) or not declaration.startswith(prefix) or \
