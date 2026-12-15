@@ -1,0 +1,56 @@
+HOST TASL-2 USER dowling START 2026-12-15T05:17:27Z
+GPU_UUID GPU-4d623e76-7587-ee15-a633-46f60d220d94
+PY_TORCH 3.12.16 2.6.0+cu124 2.5.4
+PY_JAX 3.12.16 0.4.35 2.5.4
+PY_TRACKP 3.12.16 2.6.0+cu124 5.19.0
+IDLE_BEFORE
+GPU-4d623e76-7587-ee15-a633-46f60d220d94, 402 MiB, 24564 MiB
+CIFAR_DATA /home/dowling/r1_tracks/t1_tasl/data/mlab_cifar10
+NODE_MANIFESTS 1693274e5c77288a4c62c0a3d1338ca2bf3db32a50aba8ab2aaae81d01754e46  /home/dowling/r1_tracks/d3c_node_preflight_20261215a/out/node-manifest-mlab_cifar10.txt 36cd924f98e66b3c82664ee1b540551d766fea36044b184fce122102d667094e  /home/dowling/r1_tracks/d3c_node_preflight_20261215a/out/node-manifest-mlgym_breakout_minatar.txt 
+=== RUN mlab_cifar10 seed=0 start=2026-12-15T05:17:29Z ===
+RUN mlab_cifar10 seed=0 rc=1 max_nvidia_smi_used_mib=402 end=2026-12-15T05:17:30Z
+{"event": "start", "kind": "mlab_cifar10", "seed": 0, "split_seed": 0, "budget": 1950, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlab_cifar10", "time": "2026-12-15T05:17:29Z"}
+AR_MEM_PEAK pid=3489895 allocated_bytes=0 reserved_bytes=0
+AR_WORKER exit=0
+=== RUN mlab_cifar10 seed=1 start=2026-12-15T05:17:30Z ===
+RUN mlab_cifar10 seed=1 rc=1 max_nvidia_smi_used_mib=402 end=2026-12-15T05:17:31Z
+{"event": "start", "kind": "mlab_cifar10", "seed": 1, "split_seed": 0, "budget": 1950, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlab_cifar10", "time": "2026-12-15T05:17:30Z"}
+AR_MEM_PEAK pid=3489963 allocated_bytes=0 reserved_bytes=0
+AR_WORKER exit=0
+=== RUN mlab_cifar10 seed=2 start=2026-12-15T05:17:31Z ===
+RUN mlab_cifar10 seed=2 rc=1 max_nvidia_smi_used_mib=402 end=2026-12-15T05:17:32Z
+{"event": "start", "kind": "mlab_cifar10", "seed": 2, "split_seed": 0, "budget": 1950, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlab_cifar10", "time": "2026-12-15T05:17:31Z"}
+AR_MEM_PEAK pid=3489994 allocated_bytes=0 reserved_bytes=0
+AR_WORKER exit=0
+=== RUN mlgym_breakout_minatar seed=0 start=2026-12-15T05:17:32Z ===
+RUN mlgym_breakout_minatar seed=0 rc=0 max_nvidia_smi_used_mib=952 end=2026-12-15T05:17:56Z
+{"event": "start", "kind": "mlgym_breakout_minatar", "seed": 0, "split_seed": 0, "budget": 2000000, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlgym_breakout_minatar", "time": "2026-12-15T05:17:32Z"}
+AR_DEVICE gpu NVIDIA GeForce RTX 4090 jax=0.4.35 workers=0
+AR_STEPS env_steps=2000064
+AR_MEM_PEAK_ERROR pid=3490024 ModuleNotFoundError: No module named 'torch'
+AR_WORKER exit=0
+{"event": "done", "kind": "mlgym_breakout_minatar", "seed": 0, "budget": 2000000, "train_seconds": 23.759, "total_seconds": 24.274}
+=== RUN mlgym_breakout_minatar seed=1 start=2026-12-15T05:17:56Z ===
+RUN mlgym_breakout_minatar seed=1 rc=0 max_nvidia_smi_used_mib=952 end=2026-12-15T05:18:19Z
+{"event": "start", "kind": "mlgym_breakout_minatar", "seed": 1, "split_seed": 0, "budget": 2000000, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlgym_breakout_minatar", "time": "2026-12-15T05:17:56Z"}
+AR_DEVICE gpu NVIDIA GeForce RTX 4090 jax=0.4.35 workers=0
+AR_STEPS env_steps=2000064
+AR_MEM_PEAK_ERROR pid=3490684 ModuleNotFoundError: No module named 'torch'
+AR_WORKER exit=0
+{"event": "done", "kind": "mlgym_breakout_minatar", "seed": 1, "budget": 2000000, "train_seconds": 22.339, "total_seconds": 22.703}
+=== RUN mlgym_breakout_minatar seed=2 start=2026-12-15T05:18:19Z ===
+RUN mlgym_breakout_minatar seed=2 rc=0 max_nvidia_smi_used_mib=952 end=2026-12-15T05:18:42Z
+{"event": "start", "kind": "mlgym_breakout_minatar", "seed": 2, "split_seed": 0, "budget": 2000000, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlgym_breakout_minatar", "time": "2026-12-15T05:18:19Z"}
+AR_DEVICE gpu NVIDIA GeForce RTX 4090 jax=0.4.35 workers=0
+AR_STEPS env_steps=2000064
+AR_MEM_PEAK_ERROR pid=3491282 ModuleNotFoundError: No module named 'torch'
+AR_WORKER exit=0
+{"event": "done", "kind": "mlgym_breakout_minatar", "seed": 2, "budget": 2000000, "train_seconds": 22.381, "total_seconds": 22.745}
+SIDECAR rc=0 max_nvidia_smi_used_mib=9748 end=2026-12-15T05:19:05Z
+2026-12-14T21:18:54 [WARNING] fla.utils._device: Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+{"event": "sidecar_ready", "load_seconds": 0.0016, "url": "http://127.0.0.1:18115", "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e"}
+{"event": "result", "schema": "d3c_node_preflight_sidecar/v1", "pass": true, "port": 18115, "url": "http://127.0.0.1:18115", "health": {"status": "ok", "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b", "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e"}, "deployment_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e", "forecast_version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b", "fixture_identity": {"call_index": 21, "record_sha256": "f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a", "sigma_node": 0.004375999475774913, "model_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e"}, "features_bytes_sha256": "57417df447ee37bee43a0fd7105aad6032e2aad49fc3e432d8ff6e40f3d7d2ac", "prompt_bytes_sha256": "029f4bac1dda8f2bc5176559be016c4edb4b7568709c9051a3b72270b58e971d", "model_input_bytes_sha256": "c59ee40a3e16484db3619dc0ad58b2e462abd8762f0c4832f2daba8299ad20bc", "cache_key": "e5839b7b17b0a38693d26b6dadae99b6e26cc632762a562a266f1b6e4aa2bd4a", "load_seconds": 0.0016, "forecast_latencies_s": [6.4317, 0.078, 0.0776], "forecast_total_seconds": 6.5874, "probs": [0.0005835215828465351, 0.030229207892700154, 0.024213706954705167, 0.07283271914639729, 0.10288695270658803, 0.12667890791116806, 0.15256147412730814, 0.14418998468055566, 0.15927277100246537, 0.12712160202447237, 0.027670829086734485, 0.03175832288405871], "protected_partition_reads": 0, "node_independence": "fixed A5 service and feature contract; memory/runtime are node-independent"}
+IDLE_AFTER
+405 MiB, 24564 MiB
+APPS_AFTER 0
+DONE 2026-12-15T05:19:05Z

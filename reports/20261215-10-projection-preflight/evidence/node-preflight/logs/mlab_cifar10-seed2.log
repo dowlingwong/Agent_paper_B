@@ -1,0 +1,8 @@
+{"event": "start", "kind": "mlab_cifar10", "seed": 2, "split_seed": 0, "budget": 1950, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlab_cifar10", "time": "2026-12-15T05:17:31Z"}
+AR_MEM_PEAK pid=3489994 allocated_bytes=0 reserved_bytes=0
+AR_WORKER exit=0
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/scripts/measure_worker.py", line 31, in <module>
+    import ar_data  # noqa: E402
+    ^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'ar_data'

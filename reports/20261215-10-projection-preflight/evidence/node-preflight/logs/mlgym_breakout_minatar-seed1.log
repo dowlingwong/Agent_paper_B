@@ -1,0 +1,503 @@
+{"event": "start", "kind": "mlgym_breakout_minatar", "seed": 1, "split_seed": 0, "budget": 2000000, "node_dir": "/home/dowling/r1_tracks/d3c_node_preflight_20261215a/node/mlgym_breakout_minatar", "time": "2026-12-15T05:17:56Z"}
+AR_DEVICE gpu NVIDIA GeForce RTX 4090 jax=0.4.35 workers=0
+/home/dowling/r1_tracks/t1_tasl/envs/jax312/lib/python3.12/site-packages/jax/_src/ops/scatter.py:92: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=int32 to dtype=bool with jax_numpy_dtype_promotion='standard'. In future JAX releases this will result in an error.
+  warnings.warn(
+/home/dowling/r1_tracks/t1_tasl/envs/jax312/lib/python3.12/site-packages/jax/_src/ops/scatter.py:92: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=float32 to dtype=bool with jax_numpy_dtype_promotion='standard'. In future JAX releases this will result in an error.
+  warnings.warn(
+/home/dowling/r1_tracks/t1_tasl/envs/jax312/lib/python3.12/site-packages/jax/_src/ops/scatter.py:92: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=int32 to dtype=bool with jax_numpy_dtype_promotion='standard'. In future JAX releases this will result in an error.
+  warnings.warn(
+/home/dowling/r1_tracks/t1_tasl/envs/jax312/lib/python3.12/site-packages/jax/_src/ops/scatter.py:92: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=float32 to dtype=bool with jax_numpy_dtype_promotion='standard'. In future JAX releases this will result in an error.
+  warnings.warn(
+/home/dowling/r1_tracks/t1_tasl/envs/jax312/lib/python3.12/site-packages/jax/_src/ops/scatter.py:92: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=int32 to dtype=bool with jax_numpy_dtype_promotion='standard'. In future JAX releases this will result in an error.
+  warnings.warn(
+/home/dowling/r1_tracks/t1_tasl/envs/jax312/lib/python3.12/site-packages/jax/_src/ops/scatter.py:92: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=float32 to dtype=bool with jax_numpy_dtype_promotion='standard'. In future JAX releases this will result in an error.
+  warnings.warn(
+
+step 8256 loss 0.045960
+
+step 16512 loss 0.047581
+
+step 24768 loss 0.053867
+
+step 33024 loss 0.064458
+
+step 41280 loss 0.083670
+
+step 49536 loss 0.087925
+
+step 57792 loss 0.112164
+
+step 66048 loss 0.115200
+
+step 74304 loss 0.101924
+
+step 82560 loss 0.114154
+
+step 90816 loss 0.096762
+
+step 99072 loss 0.097285
+
+step 107328 loss 0.100726
+
+step 115584 loss 0.085178
+
+step 123840 loss 0.070633
+
+step 132096 loss 0.074962
+
+step 140352 loss 0.060642
+
+step 148608 loss 0.066109
+
+step 156864 loss 0.063450
+
+step 165120 loss 0.040419
+
+step 173376 loss 0.058132
+
+step 181632 loss 0.046612
+
+step 189888 loss 0.041613
+
+step 198144 loss 0.019501
+
+step 206400 loss 0.028838
+
+step 214656 loss 0.038915
+
+step 222912 loss 0.053110
+
+step 231168 loss 0.056076
+
+step 239424 loss 0.069286
+
+step 247680 loss 0.063797
+
+step 255936 loss 0.074536
+
+step 264192 loss 0.059646
+
+step 272448 loss 0.053513
+
+step 280704 loss 0.073092
+
+step 288960 loss 0.063400
+
+step 297216 loss 0.067898
+
+step 305472 loss 0.059363
+
+step 313728 loss 0.043636
+
+step 321984 loss 0.074062
+
+step 330240 loss 0.044134
+
+step 338496 loss 0.038621
+
+step 346752 loss 0.062912
+
+step 355008 loss 0.048518
+
+step 363264 loss 0.054196
+
+step 371520 loss 0.082627
+
+step 379776 loss 0.073091
+
+step 388032 loss 0.028469
+
+step 396288 loss 0.037106
+
+step 404544 loss 0.039011
+
+step 412800 loss 0.049667
+
+step 421056 loss 0.024194
+
+step 429312 loss 0.056060
+
+step 437568 loss 0.026601
+
+step 445824 loss 0.063348
+
+step 454080 loss 0.012585
+
+step 462336 loss 0.086280
+
+step 470592 loss 0.002090
+
+step 478848 loss 0.011239
+
+step 487104 loss 0.016547
+
+step 495360 loss 0.016787
+
+step 503616 loss 0.058038
+
+step 511872 loss -0.000444
+
+step 520128 loss 0.049213
+
+step 528384 loss 0.052501
+
+step 536640 loss 0.050505
+
+step 544896 loss 0.031851
+
+step 553152 loss 0.013605
+
+step 561408 loss 0.023223
+
+step 569664 loss 0.069939
+
+step 577920 loss 0.048867
+
+step 586176 loss 0.054331
+
+step 594432 loss 0.046697
+
+step 602688 loss 0.079696
+
+step 610944 loss 0.046982
+
+step 619200 loss 0.060735
+
+step 627456 loss 0.000359
+
+step 635712 loss 0.039622
+
+step 643968 loss -0.008125
+
+step 652224 loss 0.026434
+
+step 660480 loss 0.087876
+
+step 668736 loss 0.044468
+
+step 676992 loss -0.000463
+
+step 685248 loss 0.043316
+
+step 693504 loss 0.038277
+
+step 701760 loss 0.029541
+
+step 710016 loss 0.037157
+
+step 718272 loss 0.018876
+
+step 726528 loss 0.013814
+
+step 734784 loss 0.008175
+
+step 743040 loss 0.050470
+
+step 751296 loss 0.004919
+
+step 759552 loss 0.015695
+
+step 767808 loss 0.007379
+
+step 776064 loss 0.047746
+
+step 784320 loss 0.050653
+
+step 792576 loss 0.004272
+
+step 800832 loss -0.004194
+
+step 809088 loss 0.009686
+
+step 817344 loss 0.066312
+
+step 825600 loss 0.001403
+
+step 833856 loss 0.002182
+
+step 842112 loss 0.024023
+
+step 850368 loss 0.024369
+
+step 858624 loss 0.003509
+
+step 866880 loss -0.006976
+
+step 875136 loss 0.028229
+
+step 883392 loss 0.074336
+
+step 891648 loss 0.026534
+
+step 899904 loss 0.008821
+
+step 908160 loss 0.016592
+
+step 916416 loss 0.051464
+
+step 924672 loss 0.028483
+
+step 932928 loss 0.017874
+
+step 941184 loss 0.005440
+
+step 949440 loss 0.003575
+
+step 957696 loss 0.005661
+
+step 965952 loss 0.078023
+
+step 974208 loss 0.022039
+
+step 982464 loss 0.012595
+
+step 990720 loss 0.028623
+
+step 998976 loss 0.000213
+
+step 1007232 loss 0.066661
+
+step 1015488 loss 0.022865
+
+step 1023744 loss 0.021632
+
+step 1032000 loss 0.019436
+
+step 1040256 loss 0.010832
+
+step 1048512 loss 0.022337
+
+step 1056768 loss 0.013958
+
+step 1065024 loss 0.035438
+
+step 1073280 loss 0.024503
+
+step 1081536 loss 0.055787
+
+step 1089792 loss 0.023964
+
+step 1098048 loss 0.061673
+
+step 1106304 loss -0.006490
+
+step 1114560 loss 0.037164
+
+step 1122816 loss -0.006528
+
+step 1131072 loss -0.005964
+
+step 1139328 loss 0.027615
+
+step 1147584 loss 0.000868
+
+step 1155840 loss 0.016978
+
+step 1164096 loss 0.009094
+
+step 1172352 loss 0.063387
+
+step 1180608 loss 0.040461
+
+step 1188864 loss 0.040972
+
+step 1197120 loss 0.029996
+
+step 1205376 loss 0.049594
+
+step 1213632 loss 0.014858
+
+step 1221888 loss 0.057397
+
+step 1230144 loss 0.014636
+
+step 1238400 loss 0.026194
+
+step 1246656 loss -0.002628
+
+step 1254912 loss 0.023830
+
+step 1263168 loss 0.031838
+
+step 1271424 loss 0.015857
+
+step 1279680 loss 0.048945
+
+step 1287936 loss 0.034293
+
+step 1296192 loss 0.027841
+
+step 1304448 loss 0.010897
+
+step 1312704 loss 0.017054
+
+step 1320960 loss 0.007244
+
+step 1329216 loss 0.051717
+
+step 1337472 loss 0.004591
+
+step 1345728 loss 0.020393
+
+step 1353984 loss 0.031576
+
+step 1362240 loss 0.000873
+
+step 1370496 loss 0.008587
+
+step 1378752 loss 0.136419
+
+step 1387008 loss 0.009719
+
+step 1395264 loss 0.016970
+
+step 1403520 loss 0.038116
+
+step 1411776 loss 0.038119
+
+step 1420032 loss 0.011417
+
+step 1428288 loss 0.049944
+
+step 1436544 loss 0.007123
+
+step 1444800 loss -0.010411
+
+step 1453056 loss 0.011308
+
+step 1461312 loss -0.009102
+
+step 1469568 loss 0.043769
+
+step 1477824 loss 0.021099
+
+step 1486080 loss -0.001160
+
+step 1494336 loss 0.066967
+
+step 1502592 loss 0.010430
+
+step 1510848 loss 0.022895
+
+step 1519104 loss 0.025478
+
+step 1527360 loss 0.004174
+
+step 1535616 loss -0.004299
+
+step 1543872 loss 0.012536
+
+step 1552128 loss 0.032785
+
+step 1560384 loss 0.043342
+
+step 1568640 loss 0.020498
+
+step 1576896 loss 0.023550
+
+step 1585152 loss 0.011228
+
+step 1593408 loss 0.023397
+
+step 1601664 loss 0.073780
+
+step 1609920 loss 0.000607
+
+step 1618176 loss 0.168439
+
+step 1626432 loss 0.026175
+
+step 1634688 loss 0.060023
+
+step 1642944 loss -0.001544
+
+step 1651200 loss 0.072296
+
+step 1659456 loss 0.005554
+
+step 1667712 loss 0.014178
+
+step 1675968 loss 0.000244
+
+step 1684224 loss 0.023191
+
+step 1692480 loss 0.055030
+
+step 1700736 loss 0.022439
+
+step 1708992 loss 0.066679
+
+step 1717248 loss 0.075969
+
+step 1725504 loss 0.012950
+
+step 1733760 loss -0.001804
+
+step 1742016 loss 0.007278
+
+step 1750272 loss 0.034578
+
+step 1758528 loss 0.056624
+
+step 1766784 loss 0.068369
+
+step 1775040 loss 0.020249
+
+step 1783296 loss 0.024169
+
+step 1791552 loss 0.012607
+
+step 1799808 loss 0.017222
+
+step 1808064 loss -0.006884
+
+step 1816320 loss 0.032951
+
+step 1824576 loss 0.038020
+
+step 1832832 loss 0.046661
+
+step 1841088 loss 0.060662
+
+step 1849344 loss 0.019149
+
+step 1857600 loss 0.009103
+
+step 1865856 loss 0.040184
+
+step 1874112 loss 0.006803
+
+step 1882368 loss 0.038302
+
+step 1890624 loss 0.000389
+
+step 1898880 loss 0.002342
+
+step 1907136 loss 0.042630
+
+step 1915392 loss 0.023107
+
+step 1923648 loss 0.008183
+
+step 1931904 loss 0.025287
+
+step 1940160 loss 0.006640
+
+step 1948416 loss 0.024867
+
+step 1956672 loss 0.015936
+
+step 1964928 loss 0.022621
+
+step 1973184 loss 0.058727
+
+step 1981440 loss 0.026509
+
+step 1989696 loss 0.014365
+
+step 1997952 loss 0.069175
+
+AR_STEPS env_steps=2000064
+AR_MEM_PEAK_ERROR pid=3490684 ModuleNotFoundError: No module named 'torch'
+AR_WORKER exit=0
+{"event": "done", "kind": "mlgym_breakout_minatar", "seed": 1, "budget": 2000000, "train_seconds": 22.339, "total_seconds": 22.703}
