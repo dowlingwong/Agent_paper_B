@@ -8,7 +8,7 @@ signature.** The author settled the four design questions in
 The [joint Tier E review](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/reports/20261215-d3c-production-r3-review.md#L366)
 returned **REVISE** on R6. The updated driver waits if dispatch is already
 frozen. A freeze that begins during a health check or monitor setup can
-still let a new audit start (§8.3). Resolve this before signature.
+still let a worker run or audit start (§8.3). Resolve this before signature.
 Section 3.4 identifies the candidate. Rebind the fix and obtain fresh
 code and joint reviews.
 
@@ -104,10 +104,10 @@ driver_tests_sha256: f818c7e4afcacc9c6cf9bfe13f75ac790ce13f5d56e8901c82135f9fae6
 wrapper_tests_sha256: 6d38b8cf93a8724942645a33704d0583bec3921c2d0a752bc807d71e5e33aa3f
 paper_minimum_map_sha256: e3272a26e5cda345dc90f9d27811f8a1c14963378a442e493a527e0e2656cc0d
 harness_minimum_map_sha256: 9caca05d7a0b8eff1b3da11250c7654e4c03d92d7d30c5156de32d38d782a704
-integration_code_review_commit: null
-integration_code_review_sha256: null
-integration_report_commit: null
-integration_report_sha256: null
+integration_code_review_commit: 94dfc05bdc655a94c8daf8a7232999a35d24c088
+integration_code_review_sha256: 853cbb0f5d59cda09bf875cb4548b0c0d94e2b20747aed4980d1d835693ad346
+integration_report_commit: 179af798f0743b918989c83f43e456978040c284
+integration_report_sha256: 3fafd6c3f4e4d6307bed0602cf4b7bc669d08ab600b401b195b2bc9880a39a1e
 compute_receipts_commit: b21743de423858cded4e3fa3640a5845903cf57e
 compute_manifest_sha256: d5775bfbe30a9a676f06a40d9a3ba18b8617bca1d4541bcaaca19a3469f9943a
 proposer_pins_sha256: 4a558b7bf7d7c1cc44da77b91f8af00f2bee1b7e951929df3212a917d91b3b90
@@ -305,15 +305,22 @@ smoke runner for production only.
 | `r1/tests/test_d3c_production_wrapper.py` | `6d38b8cf93a8724942645a33704d0583bec3921c2d0a752bc807d71e5e33aa3f` |
 | `r1/tests/test_d3c_proposer_release_watchdog.py` | `80ce7de15102e56cf00420f64dcbd76fb5bdffd92a03a99843cb142be8978a33` |
 
-**Receipts pending.** The [R13 review](https://github.com/dowlingwong/Agent_paper_B/blob/ab7d3c677e59858cd915d87aaf8c4561bfa01f8e/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R13_20261215.md)
-and [matched comparison](https://github.com/dowlingwong/Agent_paper_B/blob/e46c85c9e1b06a096d95d4dd534141bd2b8ed79c/reports/20261215-02-d3c-production-driver.md)
-cover `c65d43e0f`. The [R15 review](https://github.com/dowlingwong/Agent_paper_B/blob/60f0a30a626ab1f6fe75a067e1b874f57d5cb6e1/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R15_20261215.md)
-returned **REVISE** on `728a846ce`. Its successor changes how the
-driver checks the signed note and how the wrapper handles marker
-errors. Neither review covers the candidate above. Bind the independent code review and Local’s
-matched report for the final commit by commit ID and SHA-256 in the four
-`integration_*` fields. Compare against the coordinator’s agreed base
-(§9). Retain the old receipts under their original IDs.
+**Review of this candidate.** The [independent R16 review](https://github.com/dowlingwong/Agent_paper_B/blob/94dfc05bdc655a94c8daf8a7232999a35d24c088/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R16_20261215.md)
+returned **ACCEPTED WITH MINORS** on `4d9c7a8a1`. It verified the
+reconciliation and marker handling changes requested in R15. The
+[Local report](https://github.com/dowlingwong/Agent_paper_B/blob/179af798f0743b918989c83f43e456978040c284/reports/20261215-02-d3c-production-driver.md)
+records 77 focused passes with zero skips. Full-suite job
+`bash-605b70039b984c82` compared this tip with `3ab5a3be`. Both had
+the same 169 failures, 28 errors and 178 skips. The 197 failure and
+error IDs matched exactly.
+
+The four `integration_*` fields identify those two records for this
+candidate only. The comparison uses a different base from the one
+requested in the [joint review](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/reports/20261215-d3c-production-r3-review.md#L366).
+The dispatch checks in §8.3 remain open. After a fix, replace these
+pins with the new independent review and matched report for the
+exact revised commit. Verify the signed base and all six Linux
+checks in §8.5 before relying on a launch receipt.
 
 The [driver](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L428-L474)
 follows local imports from each required file. For each repository,
@@ -900,11 +907,15 @@ under §8.4. Never infer an outcome from elapsed time.
 **Open dispatch check.** The [driver](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L343-L355)
 checks for a freeze before asking the watchdog for its health.
 The [audit runner](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L4186-L4196)
-then samples and starts the monitor before starting a run. In a
-synthetic check, a marker present at entry held the audit until
-recovery. When the wrapper wrote the marker during either the health
-check or the first monitor sample, the audit stub started with the
-marker present. Both cases left the driver’s freeze log empty.
+then samples and starts the monitor. The [worker runner](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L3799-L3814)
+also starts its monitor after the check. Neither runner checks the
+marker again before calling its base runner.
+
+In synthetic tests, both runners waited when the marker was present
+at entry. When it appeared during the health check or monitor setup,
+both called their stub base runner while the marker was present.
+Neither logged a freeze in those cases. These tests establish the
+order of calls. They do not measure how often this happens on a host.
 
 Before signing, test both timings at each applicable dispatch boundary,
 including between audit seeds. Require zero starts during the freeze,
