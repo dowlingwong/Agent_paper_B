@@ -499,3 +499,8 @@ Cumulative ≈9.52 GPU-h. The driver's stop-on-any-foreign-sample is stricter th
 records foreign processes mid-run) and R1-CARD-SHARE (sharing allowed). I ordered: mid-run foreign process → record + mark the campaign "not
 card-to-itself" + continue; plus automatic proposer release on any driver exit (it idled 27 min this time). Then attempt 8 (≈6–7 GPU-h if complete).
 Proposed reply (NOT yet given by the author), only to stop or cap: "D.3c smoke 总量封顶 16 GPU 卡时；attempt 8 再失败就暂停等我。"
+
+## D.3c engineering smoke PASS (15 Dec 04:02Z) — information
+Attempt 8 completed 8/8 campaigns (160/160 runs ok); validated, sealed summary and reviewed 144-campaign projection on main (97417f5e, R1-D3C-SMOKE-RESULT).
+Held GPU-h for the whole smoke incl. staging: 13.56. Production projection 77.7 GPU-h central; production reporting line 150 GPU-h. Next: production
+pre-declaration rebind → tier-E → coordinator signature → launch note; you will get the reporting-line notice before production starts.

@@ -1,4 +1,4 @@
-# State — 15 Dec 2026 · research `main` 4b34b38c5 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 15 Dec 2026 · research `main` 97417f5e7 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -630,6 +630,10 @@ Author informed.
 
 **~06:20:** launch-08 validation VALID WITH GAPS (4e493635): §4.5 desk margin assessment missing; §4.6 projection unsealed; report gaps (overhead, sidecar
 inference, idle overlap, per-attempt GPU-h). Dispatched: sealed engineering summary + 144-campaign projection (CIFAR-10/Breakout preflights) + watchdog fd fix.
+
+**06:37 inspection:** smoke close-out delivered (summary 5cd0148c; projection f5051ff1, 77.68 GPU-h central, line 150; CIFAR reserve ≥1,110 MiB; Breakout
+jax312; held GPU-h incl. staging 13.56) → published on main 97417f5e (R1-D3C-SMOKE-RESULT). Next: watchdog fd/heartbeat fix; production binding table
+(Compute) → writer/20261215-01 pre-declaration rebind → tier-E → signature.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
