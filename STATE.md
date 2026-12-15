@@ -1,4 +1,4 @@
-# State — 15 Dec 2026 · research `main` 25c9355c9 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 15 Dec 2026 · research `main` 11c9cdf35 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -760,6 +760,9 @@ before validation maps, exact values primary, SGD-DL state variation).
 **16 Dec 00:08 inspection:** worktree_budget 343 (was 604 at 23:37; no agent removal found — asked the author). Branch collector 20/20. Compute: SGD-DL costing
 (628c32b6), worktree inventory TSV (e3dc0531: 386 owned, 243 candidate, 141 keep), reused one slot. Writer: DACBench v1.1 for recheck (bb5bfeff), inventory
 (717b5d18). Local mid-round (g5 second flake). TASL-2 still down.
+
+**~00:25:** DACBench definitions v1.1 recheck ACCEPT → merged to main 11c9cdf3 (only the design file added; author's worktree/branch tools intact). Compute: SGD-DL
+spec updates (prefix rate per root, sizing per prefix, divergence checks). writer/20261216-01: B and C CPU stage notes for signature.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 

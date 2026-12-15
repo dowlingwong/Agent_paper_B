@@ -116,3 +116,53 @@ I did not verify the counts "eight D.3a and five D.3b contrasts" against PLAN te
 7. **M7:** state optional-work ordering under R1-STEP-ORDER (2)(c). Define the ToySGD boundary computation and the "initial gradient fixed" phrase. Unify the rounding rule across B and C (R3).
 
 Recommended: R1 adapter-path and sampler check, R2 n=8 enumeration, R3 ridge numerics, R4 c-axis redundancy, R5 oracle-price labelling.
+
+---
+
+## Recheck · design v1.1 (16 Dec 2026)
+
+Object: `origin/writer-20261215-02-dacbench-definitions` at `6b45c51ae` (v1.1; one-file diff from `402230fe3`, +211/−106).
+Also read:
+- the writer's v1.1 handoff note: `origin/coord/writer` `bb5bfeff9`, `reports/20261215-02-dacbench-definitions-v11.md`;
+- Compute's SGD-DL costing and checkpoint spec: `origin/coord/compute` `628c32b6a` and `b0dd4717d`, `reports/20261215-11-sgd-dl-costing.md`.
+
+Method: read-only via git. No validation cell computed.
+
+**Recheck verdict: ACCEPT.** All seven mandatory items are resolved, or deferred correctly to a named pre-signing reconciliation. Three minor notes below do not block.
+
+### Item-by-item
+
+| Item | v1.1 change | Status |
+|---|---|---|
+| M1 B collinearity | One ridge fit on (1/n, i/n, r/n) serves both arms. Context = equal-weight mean of the clipped, unrounded predictions over the two listed radii; informed = prediction at the offered radius. A[0]/n is removed, so the list-position covariate is gone. The contrast isolates access to the draw only. Held-out r/n values lie inside the training range of r/n | **Resolved** |
+| M2 pass rules | B: primary price g = ū restricted to strict straddles (u_low < ū < u_high); both components need a positive lower 95% endpoint; an upper endpoint ≤ 0 contradicts; otherwise inconclusive; an empty configuration means unavailable. C/OM: fraction = conflicts/(nH) over every i<n and 1≤h≤H; both inequalities strict, and a tie fails. OM deployment: strictly positive equal-weight rolling-two-step-minus-greedy gain over 12 configurations. ToySGD: strictly fewer errors than "no reversal". SGD-DL: interval rule, with a within-prefix claim gated on varying recommendations and on beating both constant rules | **Resolved** |
+| M3 exact evaluation and uncertainty | Exact expectations are primary; sampled replay checks the implementation only. 32 independent refits; percentile interval for the mean from 10,000 resamples of whole refits (replicates 250/9,750); stated as conditional on the grid | **Resolved** |
+| M4 / M4b SGD-DL state and capacity | Prefix rate 0.001 vs 0.01 for epochs 1–5, balanced by root-ID parity before training. One fork point. Predictors use the prefix indicator p, standardized epoch-5 validation loss z, and rate indicators with (1,p,z) × rate interactions (9 columns). Needs ≥18 eligible development roots per prefix and full rank; a timing pilot cannot qualify a fit. Adds a global constant rule and a per-prefix constant rule. A within-prefix state claim is withheld unless recommendations vary within prefix and beat both constant rules | **Resolved in the design.** The Compute schema still has to be reconciled (below) |
+| M5 divergence | Fixed 20-nat ceiling. Triggers: nonfinite loss, gradient, weight or buffer, or an epoch-mean loss ≥20. A failed branch is scored 20 from the failure epoch onward and keeps earlier targets. A prefix failure is an empty root: counted in coverage, outside the conditional estimand, never replaced. Infrastructure loss gets no score. Failures are included in fitting, evaluation and the bootstrap | **Resolved** |
+| M6 freeze order and LO | A prediction-only commit with full SHA and per-file SHA-256 must be published before anyone computes a validation map. The coordinator verifies the order, the scoring commit descends from the freeze, and prior exposure blocks independent validation. LO is relabelled a negative control. The order-preservation induction (V_{h-1} ≤ V_h ≤ TV_{h-1} ≤ TV_h) is correct: I re-derived it, and it needs no monotonicity of V in i. G ⊆ L_h and zero greedy regret are asserted, and a violation blocks | **Resolved** |
+| M7 ordering, boundary, rounding | The B screen is optional under R1-STEP-ORDER (2)(c) and never delays parts (1)–(4) incl. D.3b; the ambiguous "B priority" sentence is gone. The ToySGD boundary is defined as all change points of the minimizing first-rate set on [0,1], found by exact Sturm isolation including ties and endpoints. I checked x₂ = (1−cα₁)(1−cα₂) − βcα₁ by hand. "Initial gradient fixed" means x₀=1, v₀=0 and c held fixed as β varies. One rounding rule (12 decimal places, ties to even, applied once to final learned scores) covers B, C and SGD | **Resolved** |
+| R1–R5 (recommended) | Production step with injected masks plus exhaustive enumeration of the partial Fisher–Yates sampler at n=6,8; pinned DGELSD solver with rank and condition reporting; c-axis redundancy noted; oracle-price label | All adopted |
+
+### Consistency with Compute's SGD-DL spec (`b0dd4717d`)
+
+Consistent:
+- 20 epoch units and 20 validation passes per complete root.
+- One immutable checkpoint after epoch 5, before epoch 6 is drawn.
+- Rates (0.001, 0.01, 0.05), continuation 0.01 through epoch 10.
+- Uninterrupted traces fork from the live epoch-5 state.
+- Restore gate = 2 engineering roots × 3 actions × (1 + 2) × 5 + 2 × 5 = 100 epoch units. v1.1 adopts the same 100 units, with one engineering root per prefix.
+- Saved state: tensors, optimizer, RNG, explicit epoch 6–10 permutations, determinism pins, test-loader denial.
+
+Needs reconciliation before signing (v1.1 defers this explicitly, and Compute's `b0dd4717d` note acknowledges it):
+1. Compute §4 item 2 hard-codes the schedule "epochs 1–5 = 0.01". It must record a per-root prefix rate (0.001 for even, 0.01 for odd root IDs) and assert the parity mapping at restore.
+2. Compute's sizing table assumes one prefix. Recompute it for the equal-prefix mean with within-prefix resampling. The floor of ≥18 eligible development roots per prefix (≥36 roots, ≥720 epoch units ≈ 0.30/0.80 GPU-h central/conservative on 4090/Ada at Compute's bands) must appear as a separate line item.
+3. Add the v1.1 divergence detectors to the branch trace schema: per-batch nonfinite checks on loss, gradient, weight and buffer, the epoch-mean ≥20 trigger, and the recorded trigger and epoch. Branch outputs must carry both raw and scored (capped) losses.
+4. Check that Compute's "training loss" feature matches v1.1: the example-weighted mean of batch losses before each update.
+
+None of these changes the design. They are spec updates on Compute's side and must close before the coordinator signs an SGD-DL stage.
+
+### Minor notes (non-blocking)
+
+- **n1.** The freeze lets the predictor "use the stated one- and two-step formulas only on held-out instances", but tells OM to commit aggregate predictions "without generating state labels". State whether two-step OM labels on validation instances are allowed when forming the aggregate forecast. Two-step labels would reveal the h=2 slice of the validation map.
+- **n2.** A 20-nat score for a failed branch (typical losses are about 1–2.3) will dominate Z whenever divergence occurs at 0.05. This is pre-declared and acceptable. Consider a pre-declared secondary readout (for example, divergence-excluded switch payoffs, or a sign/rank summary), reported alongside and never replacing the primary.
+- **n3.** On the B and C fits, 1/n takes only three development values, so the unpenalized polynomial design is rank-deficient in pure 1/n powers. The augmented full-rank requirement is then met only by the ridge rows. This is fine, but the reported pre-augmentation rank will be deficient by design. Note this, so a reader does not mistake it for a fault.
