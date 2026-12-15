@@ -151,7 +151,6 @@ NODE_CONFIG_KEYS = frozenset({
 ENV_KEYS = frozenset({
     "python", "python_version", "numpy", "torch", "jax", "xla_python_client_preallocate",
 })
-RECOVERY_MODES = ("r2_card_share_unit", "affected_work_only")
 ALLOWLISTED_INFRA_LOSSES = frozenset({
     "shared_card_resource_loss", "lost_verification_run", "manager_transport_loss",
     "card_share_timeout_or_oom", "confirmed_lost_connection",
@@ -1781,12 +1780,19 @@ def plan_recovery(loss_type: str, *, confirmed_terminal_state: bool, charges_rec
         return {"action": "STOP", "eligible": False,
                 "reason": "terminal state, charges, leases, inputs, fresh path or hardware class not reconciled"}
     completed = set(completed_campaigns)
+    if not isinstance(affected_unit, str) or not affected_unit:
+        return {"action": "STOP", "eligible": False,
+                "reason": "the affected lost unit is not identified"}
+    if affected_unit in completed:
+        return {"action": "STOP", "eligible": False,
+                "reason": "recovery cannot reopen a completed campaign",
+                "completed_campaigns": [affected_unit]}
     requested = set(rerun_campaigns or ())
     if requested & completed:
         return {"action": "STOP", "eligible": False,
                 "reason": "recovery cannot reopen a completed campaign",
                 "completed_campaigns": sorted(requested & completed)}
-    if affected_unit is not None and requested - {affected_unit}:
+    if requested and requested != {affected_unit}:
         return {"action": "STOP", "eligible": False,
                 "reason": "recovery may rerun only the affected lost unit",
                 "unexpected_campaigns": sorted(requested - {affected_unit})}

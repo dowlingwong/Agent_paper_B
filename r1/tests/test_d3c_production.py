@@ -862,6 +862,13 @@ def test_production_pd9_recovery_affected_unit_only_and_completed_immutable():
                                affected_unit="d3c:A2:mlab_cifar10__s71001")
     assert stopped["action"] == "STOP" and stopped["eligible"] is False
     assert "completed campaign" in stopped["reason"]
+    # affected unit itself completed with no rerun list still STOPs
+    already_done = PX.plan_recovery("lost_verification_run", **base,
+                                    completed_campaigns=("d3c:A2:mlab_cifar10__s71001",),
+                                    affected_unit="d3c:A2:mlab_cifar10__s71001")
+    assert already_done["action"] == "STOP" and "completed campaign" in already_done["reason"]
+    # missing affected unit STOPs rather than guessing
+    assert PX.plan_recovery("lost_verification_run", **base)["action"] == "STOP"
     # rerunning another non-affected campaign also STOPs
     extra = PX.plan_recovery("lost_verification_run", **base,
                              rerun_campaigns=["d3c:A3:mlab_cifar10__s71001"],
@@ -881,8 +888,11 @@ def test_production_pd9_recovery_affected_unit_only_and_completed_immutable():
     runtime = {}
     absent = PX.production_loss_plan("manager_transport_loss", runtime)
     assert absent["action"] == "STOP" and absent["eligible"] is False
-    explicit = PX.production_loss_plan("manager_transport_loss", runtime, recovery_context=base)
+    explicit = PX.production_loss_plan("manager_transport_loss", runtime, recovery_context=base,
+                                       affected_unit="d3c:A2:mlab_cifar10__s71001")
     assert explicit["action"] == "recover_affected_unit"
+    assert PX.production_loss_plan("manager_transport_loss", runtime,
+                                   recovery_context=base)["action"] == "STOP"
     only_charges = dict(base); only_charges["charges_reconciled"] = False
     assert PX.production_loss_plan("manager_transport_loss", runtime,
                                    recovery_context=only_charges)["action"] == "STOP"
@@ -1421,14 +1431,16 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
                   "fresh_path": True, "same_hardware_class": True}
     assert PX.production_loss_plan("manager_transport_loss", runtime)["action"] == "STOP"
     affected_plan = PX.production_loss_plan("manager_transport_loss", runtime,
-                                            recovery_context=reconciled)
+                                            recovery_context=reconciled,
+                                            affected_unit="d3c:A2:mlab_cifar10__s71001")
     assert affected_plan["action"] == "recover_affected_unit"
     assert affected_plan["recovery_unit"] == "affected_lost_unit_only"
     assert affected_plan["rerun_completed_campaigns"] is False
     completed_plan = PX.production_loss_plan(
         "manager_transport_loss", runtime, recovery_context=reconciled,
         completed_campaigns=("d3c:A0:mlab_cifar10__s71001",),
-        rerun_campaigns=["d3c:A0:mlab_cifar10__s71001"])
+        rerun_campaigns=["d3c:A0:mlab_cifar10__s71001"],
+        affected_unit="d3c:A2:mlab_cifar10__s71001")
     assert completed_plan["action"] == "STOP" and "completed campaign" in completed_plan["reason"]
     assert PX.production_loss_plan("operator_error", runtime,
                                    recovery_context=reconciled)["action"] == "STOP"
