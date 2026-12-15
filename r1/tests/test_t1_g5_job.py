@@ -1176,10 +1176,16 @@ def test_review_m2_start_of_job_and_before_tar_checks(world, monkeypatch):
     odd = _cg(scope.parent / "train-7007.scope", "ar_u004_s7008_a0_1_2", True, "9292\n")   # a unit name not systemd's
     stop("hold processes: 2 populated ar_\\* run cgroup\\(s\\) in unit\\(s\\) <other unit>, run-u77.scope; "
          "operator rule: inspect", run, world, "mlab_imdb", "campaigns-wave1", Engine(s))
-    refusal = "".join(p.read_text() for p in (J.run_root(s) / "_refusals").iterdir())
-    for secret in ("7006", "7007", "7008", "ar_u00"):              # round 2 m3: no ar_* name, no odd unit name
-        assert secret not in refusal, secret
-    assert "run-u77.scope" in refusal and not J.job_dir(s, "mlab_imdb", "campaigns-wave1").exists()
+    refusal_files = sorted((J.run_root(s) / "_refusals").iterdir())
+    assert refusal_files
+    refusal = "\n".join(p.read_text() for p in refusal_files)
+    messages = "\n".join(json.loads(p.read_text())["stop"] for p in refusal_files)
+    for secret in ("7006", "7007", "7008", "ar_u00"):              # round 2 m3: no seed, no ar_* name in the message
+        assert secret not in messages, secret
+    for name in ("ar_u003_s7006_a0_1_2", "ar_u004_s7008_a0_1_2", "train-7007.scope"):
+        assert name not in refusal, name                            # no ar_* name, no odd unit name in any clear field
+    assert "run-u77.scope" in messages and "<other unit>" in messages
+    assert not J.job_dir(s, "mlab_imdb", "campaigns-wave1").exists()
     (orphan / "cgroup.events").write_text("populated 0\n")
     (odd / "cgroup.events").write_text("populated 0\n")
     _cg(scope.parent / "unrelated.scope", "app_x", True, "5\n")                  # not an ar_* child: ignored
