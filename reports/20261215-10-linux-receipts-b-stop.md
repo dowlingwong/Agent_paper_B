@@ -54,7 +54,7 @@ disturbing it, reconcile the journal, report the terminal result, and continue w
 ## Evidence
 
 Sealed under `reports/20261215-10-linux-receipts-b-stop/evidence/` (32 files; manifest
-`SHA256SUMS`, seal **`da07b9bf30a42fde840da1e181bd4a6d10d23f6771ed0ac43b91f987863d87fc`**;
+`SHA256SUMS`, seal **`8786548db47624595d71da5181ad1d7108fd4e93c97fe44b555e10829eb01997`**;
 `shasum -a 256 -c SHA256SUMS` passes 32/32):
 
 | Evidence | sha256 | Content |
