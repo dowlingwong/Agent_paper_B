@@ -1798,3 +1798,85 @@ TASL-7, llama-server pid `3606961`, the same `base_url`. Observed `2026-12-15T01
 Still in force:
 - **G8-2.** Compute checks the wrapper and driver PIDs on every round and POSTs `/release` itself if both have died.
 - **G8-3.** Launch from `tmux -L d3c-l08`.
+
+---
+
+## Result validation: D.3c engineering smoke, attempt 8 (evidence `756d8c7a`)
+
+**Verdict: VALID WITH GAPS.** The run itself is a valid engineering PASS. The note's acceptance record is not complete until the gaps below are closed.
+
+### Hash checks
+
+- The evidence `SHA256SUMS` verifies 25 of 25 files.
+- My hashes match the remote root `SHA256SUMS`, which has 21,614 entries:
+  - `smoke-summary.json` `c792f2d1…`;
+  - `launch.json` `d9c43417…`;
+  - `sidecar.log` `04d6ba0b…`.
+- The remote seal check returned rc 0 (21,614 entries).
+- Driver exit code `0`. The summary reads `verdict PASS`, `ENGINEERING_ONLY`, `evidence_authority false`.
+
+### Acceptance criteria in note §4
+
+1. **Fixed fixture. PASS.**
+   - Evidence: `focused_checks` in `smoke-summary.json`; the final-fixture receipt at `4e023faf` on harness `51c4a169`, with two funded verify calls on distinct seed pairs plus the static path; the static lane at `0af0a49c`, 5 passed.
+   - The note's "harness `100dd560`" is superseded by `R1-D3C-ROUTE1-SUPERSESSION`.
+   - The start identity is shared across arms for each seed (`2ca31756`), and the driver checks this for each instance.
+2. **Offline and live feature bytes at calls 20, 21, 79 and 80. PASS.**
+   - Evidence: `focused_checks.feature_bytes.call_indices`, and `real_sidecar_fixture` at call 21, which matches launch-fixture `b5e55cae`.
+   - **Gap (text only):** nothing yet records that "calls 21–80 are beyond the G.5 training index range".
+3. **Live A5 and fault injection. PASS.**
+   - Evidence: `real_sidecar_fixture.pass` with digest `a27ed3f1`.
+   - `fault_injection`: a normal reply; a malformed reply giving `prior_unavailable` through the A1 prior; a digest mismatch giving a protocol STOP; a disconnect giving an infrastructure loss.
+4. **Eight sealed completion receipts. PASS.**
+   - Evidence: `smoke-summary.json` `campaigns` and `admissions` (8 each), plus the per-campaign `smoke_validation` blocks.
+   - Every campaign: 20 runs, all ok (160 of 160), `ended_on: worker_runs`, at most 61 calls (cap 80).
+   - Controller paths are confirmed by driver validation.
+   - A5 has 47 forecasts and 0 fallbacks, with an accepted pinned response on both seeds.
+   - Records and snapshots are covered by the seal.
+5. **Desk margin-reference assessment. MISSING.** The report contains no such assessment.
+6. **Seal and manifest with an explicit PASS. Partly met.**
+   - The seal, namespace, fixture, identity and sidecar checks, the roster and ledger counts, and the host and lease records are all present.
+   - **The resource projection and the margin assessment are not sealed or bound.**
+   - The note also requires "the reviewed engineering summary and seal digest" to be bound before the author considers the production pre-declaration.
+
+### Required reports (note §3)
+
+**Present:**
+- charged work: 160 runs and 263 calls;
+- tokens: 474,019;
+- worker seconds: 2,112 s;
+- call/run ratio by arm: A0 0.95, A2 1.5, A3 1.5, A5 2.625;
+- lease durations: TASL-2 4,865 s and TASL-7 7,458 s, so 3.42 GPU-h for attempt 8;
+- sidecar peak memory: 9,338 MiB;
+- `card_to_itself`: false for four runs in three campaigns; all admissions and end checks saw 0 foreign processes;
+- monitor retries: 1.
+
+**Missing or not stated explicitly. My figures, from `smoke-summary.json`:**
+- **Proposal overhead:** 263 proposer transport intervals, 2,554 s in total, median 8.9 s.
+- **Sidecar inference:** 48 forecast intervals (47 plus the fixture), 10.7 s in total, median 0.09 s.
+- **Idle overlap:** `forecast_worker_overlap_count = 0`.
+- **Active sidecar time:** separate from the lease, as the note asks.
+- **Held time per attempt:** staging and attempts 1–8, giving the cumulative ≈12.94 GPU-h. The report gives only the total, plus a pointer to the attempt-7 report.
+
+### Release-record defect
+
+This is **a follow-up, not a STOP.**
+- The release watchdog is launch machinery outside the note's STOP list, which covers pins, policy, seeds, data boundary, state, protocol, caps or accounting, fixture, and admission.
+- It is bound only by an extra runtime key.
+- The proposer processes were gone (`remaining_pids: []`) and the lease was later confirmed free.
+- The cause is that the watchdog inherits fd 9 on `gpu0.lock`, so its own `flock` check reports the lock as held.
+- Fix before the next use: close inherited file descriptors when spawning the watchdog (`close_fds`, or `exec` with fd 9 closed), or check `/proc/locks` excluding its own PID. Add the heartbeat from G8-2 at the same time.
+
+### What the note requires next
+
+1. **Close the gaps (Compute, then a tier-E check).** Write a reviewed engineering summary that contains:
+   - the desk margin-reference assessment from note §4.5;
+   - the figures listed above;
+   - the line on calls 21–80;
+   - per-attempt held GPU-h;
+   - the smoke seal digest, `root-SHA256SUMS`.
+
+   Bind it, for example in a PLAN row, together with the `smoke-summary` hash `c792f2d1…`.
+2. **Update the 144-campaign projection** from these observations, plus the node-specific worker and sidecar preflights for CIFAR-10 and Breakout (note §3). Here FMNIST used about 0.43 held GPU-h per campaign across two cards, excluding staging. Q8 sets the production reporting line at the larger of 150 GPU-h and this smoke-backed projection. It must be reported to the author **before the production signature**.
+3. **Author step.** The production pre-declaration must be rebound to the final commits: launch `4e023faf`, harness `51c4a169`, driver `5fdb5744`, runner `01dbac13`, launcher `feb9e250`, the data-link route, and the foreign-share rule. It then needs tier-E review and its own signature. A separate launch note follows. The smoke itself grants no evidence status and no automatic transition to production.
+4. **Inform the author** that cumulative held time is ≈12.94 GPU-h, about twice the 6.2 threshold, which was reported at attempt 5.
