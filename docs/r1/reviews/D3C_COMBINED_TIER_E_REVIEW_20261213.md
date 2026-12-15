@@ -1759,3 +1759,42 @@ The final Gate A must show:
 - at the next watchdog change, add a heartbeat: the wrapper sends a keep-alive while it runs, and the watchdog releases on its own after 60–120 s without one.
 
 **G8-3.** Launch from `tmux -L d3c-l08` (`own_pids` `3362352`). The worker scope must still be alive, and the attestation must be under 24 hours old.
+
+---
+
+## G8-1 diff-only Gate B (evidence `07928f9a`)
+
+**Verdict: ACCEPT.** I re-hashed the final files:
+
+| File | SHA-256 |
+|---|---|
+| addendum I | `97f360d3` |
+| runtime-08 | `7d41d8b7` |
+| launch-08 | `8833c884` |
+| `run-launch-08.sh` | `2d3c040a` |
+| attestation | `4c36d3f5` |
+
+The `draft-v1` runtime equals the draft I accepted (`6952c2c5`).
+
+### What changed against the draft (leaf by leaf)
+
+- **runtime-08:**
+  - the attestation path and hash (`4890f2b2` → `4c36d3f5`);
+  - the identity path;
+  - `proposer_adapter.path` and pid (`3606961`, root `d3c_proposer_20261215a`);
+  - watchdog-derived fields: the `health_url` and `release_url` host moves from `.51` (the bind address) to `.50` (the routable address, the same pattern as the adapter's `base_url`), and three new fields are added: `pid` `3607513`, `token_file_present: true` and `token_file_mode 0o600`.
+- **launch-08:** only `notes.smoke_runtime_sha256`.
+- **Addendum I:** in the JSON, only `launch_spec_sha256` changes. The chains are byte-identical.
+- **Wrapper:** `LAUNCH_SHA`, `RUNTIME_SHA`, and `RELEASE_URL` moved to `.50`.
+
+### Final Gate A
+
+Exit code `0`. The watchdog check reports `GET /health` `ok` (pid `3607513`, the pinned lease and proposer directory), `watchdog_armed: true` and `token_file_tasl2_present: true`. It shows no token value.
+
+### The attestation
+
+TASL-7, llama-server pid `3606961`, the same `base_url`. Observed `2026-12-15T01:58:39Z`, so it **expires `2026-12-16T01:58:39Z`**.
+
+Still in force:
+- **G8-2.** Compute checks the wrapper and driver PIDs on every round and POSTs `/release` itself if both have died.
+- **G8-3.** Launch from `tmux -L d3c-l08`.
