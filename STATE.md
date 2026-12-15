@@ -720,6 +720,9 @@ TASL-2 still down.
 
 **19:07 heartbeat:** Local still in its narrow-REVISE round (new DSH round just began); Writer handed two C6 freeze timings (69ed9932); TASL-2 down.
 
+**19:37 inspection:** Local delivered the narrow REVISE at 4d9c7a8a (R16 ACCEPTED WITH MINORS; 77 focused, 0 new ids vs 3ab5a3be); Writer bound R7 (05435b98)
+and reproduced worker dispatch during a freeze (3/3 + 3/3) → Local: single dispatch choke point; matched suite on the named base. TASL-2 still down.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`

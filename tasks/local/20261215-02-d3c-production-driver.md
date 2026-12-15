@@ -56,3 +56,9 @@ report the tip. Then R6 + driver → integrated Tier-E.
    live `/health` check (pid, proposer_dir, lease) before every dispatch. Tests.
 5. Minors: enforce max_tokens == 4096; ledger IDs mandatory.
 Then: full matched suite at the final tip, independent review, report. Writer updates R6 → R7 to match (incl. §8.3/§8.5 per the reviewer's section).
+
+## 15 Dec ~19:40 — tip 4d9c7a8a (R16 ACCEPTED WITH MINORS) received. One more fix before the integrated Tier-E
+Writer (origin/coord/writer reports/20261215-01-r7-receipts.md, 03180ddc): during a dispatch freeze the WORKER still entered its stub base runner in 3/3
+health-check-failure and 3/3 monitor-start trials (C6 audits were fixed). The freeze must gate every new dispatch — worker runs, audits, manager calls —
+at one choke point checked immediately before each launch; in-flight work finishes. Tests for each path. Also: run the matched suite against the base the
+joint review names (state both bases explicitly) and fold in the r16 minors. Report the final tip; then I send R7 + the tip to the integrated Tier-E.
