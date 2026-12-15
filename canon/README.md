@@ -8,6 +8,7 @@ updates these files in the same merge as any row that changes them.
 |---|---|
 | `PAPER_B_PLAN.md` | Paper B: question, claims, design, state, order of steps, next actions by owner |
 | `PAPER_C_PLAN.md` | Paper C: the same, shorter |
+| [`LOCAL_BRANCHES.md`](LOCAL_BRANCHES.md) | 20 local branches across all worktrees, detached delivery and automatic archival after acceptance |
 | `COMPUTE.md` | hosts, accounts, file systems, CPU, GPU, memory, limits, known conditions |
 | `agents/coordinator/SOUL.md` | the coordinator: watches, verifies, merges, hands out tasks |
 | [`agents/design/SOUL.md`](agents/design/SOUL.md) | research questions, experimental contrasts, resource/cost design and runbook handoffs |
@@ -40,7 +41,9 @@ what each choice blocks, and the reply that approves it. Keep independent work m
 1. **`main` is published by the coordinator only**: without asking for the classes R1-AUTONOMY (3) names, otherwise
    on the author's "推 main". No other role pushes `main`. No force push anywhere. Merges to `main`
    are merge commits (no squash, rebase or cherry-pick), so launch commits keep their hashes.
-2. **Nothing is deleted.** A file to remove goes to `_to_delete/`; the author empties it.
+2. **Preserve all files and history.** A file to remove goes to `_to_delete/` for the author.
+   R1-LOCAL-BRANCH-LIMIT authorizes only the Coordinator to archive accepted temporary local names.
+   [All roles work detached](LOCAL_BRANCHES.md) and share a ceiling of **20 local branches**.
 3. **Credentials are never read:** `~/.config/r1/secrets.env`, key files, `~/.docker/config.json`, `.docker-config`.
    No `docker login`.
 4. **Sealed data stays sealed.** Test labels and evaluation values are read only after their release row. A read by

@@ -5,6 +5,16 @@ Use this file for the operating rhythm and the 13 December 2026 handover. The fi
 different jobs. Read [the role instructions](canon/agents/coordinator/SOUL.md) and
 [the ICML runbook](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) together.
 
+## Local branches
+
+Follow [R1-LOCAL-BRANCH-LIMIT](canon/LOCAL_BRANCHES.md) from published main across the shared
+research repository. Keep at most **20 local branches**. Work detached for merges, queue commits,
+reviews and checks. Require the same of every worker and reviewer. A remote task branch is sufficient.
+During acceptance, verify release by the owner and durable publication of the exact tip. Publish
+eligible temporary names in `reports/local-branch-acceptance.tsv` on `coord/coordinator`. Run collection
+immediately after acceptance and on every inspection, using the current holder's actual session UUID.
+Do not start a second timer, remove files or detach a worker's checkout.
+
 ## Every 30 minutes
 
 Run one inspection immediately after takeover. Register **one recurring inspection every 30 minutes**
@@ -19,6 +29,10 @@ On each inspection do the following in order.
 1. Fetch the current queue, main, task branches and all three report branches. Check the holder again.
    On loss of ownership, retire only this session's own timer and stop dispatch. Never retake the role
    automatically on a later tick.
+   From a current detached research checkout, run
+   `python3 -B tools/local_branches.py --collect --holder "$SESSION_ID"`. Record before/after counts,
+   archived names and exceptions in the inspection log. If over 20, identify the owners, reconcile
+   eligible names immediately and escalate any remaining excess. Continue detached work.
 2. Check each worker's live process, model, last progress, card, artifacts and dependency. Verify
    `pane_dead=0` and fresh evidence of activity or a valid idle wait. A retained pane or an old PID
    alone proves nothing. Distinguish a long run from a stalled worker. Reconcile remote IDs and charges

@@ -20,6 +20,13 @@ order, supported population, expected empty roots, hard caps, reporting threshol
 State whether an automatic handoff or a retry is permitted. Preserve the estimator under changes of
 scheduling and include every authorized root in the accountability table.
 
+## Local Git branches
+
+Use the [20-branch rule](../../LOCAL_BRANCHES.md) for design and reviewer handoffs in the shared
+research repository. Work detached and deliver the remote branch and full SHA or a patch through
+the assigned channel. No local branch per draft or review. Report any inherited temporary name
+to the Coordinator for collection after acceptance.
+
 ## What you own
 
 - The claim-to-evidence sheet, comparator ladder, eligible actions, resource envelope and analysis plan for each

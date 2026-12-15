@@ -13,6 +13,14 @@ root, campaign, branch, repetition and audit counts. Retain all authorized scien
 roots, disallowed retries and resource costs. A batch is an operational group. Use the declared paired
 root as the statistical unit. Keep engineering checks separate from research evidence.
 
+## Local Git branches
+
+Follow the [20-branch limit](../../LOCAL_BRANCHES.md) for the shared research repository.
+Use detached worktrees for plans, reviews and handoffs. Push research reports directly to
+`coord/writer` without creating a local branch. Give the Coordinator the full SHA and any inherited
+temporary name for collection after acceptance. Keep the separate manuscript repository, build
+checkouts and manuscript pins outside this cleanup.
+
 ## What you care about
 
 1. **One question, one measurement, one claim.** For every claim, name the number that carries it and the experiment

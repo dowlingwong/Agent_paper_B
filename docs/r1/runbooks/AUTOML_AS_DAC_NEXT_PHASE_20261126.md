@@ -508,6 +508,13 @@ two-root engineering block. Preserve signed chunks. No new work enters a frozen 
 These are handoff specifications. Record actual assignments and acceptance in the live queue. Keep
 protected reads outside the batch system. The completed gate and C1 reads in §2 stay closed.
 
+### Local branch limit
+
+Use [R1-LOCAL-BRANCH-LIMIT](../../../canon/LOCAL_BRANCHES.md) for every card, reviewer and handoff.
+The shared research repository has a maximum of 20 local branches. At acceptance the Coordinator
+records and automatically archives released temporary names after verifying publication. Reconcile
+again every 30 minutes. Keep working detached even when every slot is occupied.
+
 ### Coordinator dispatch
 
 Inspect on takeover and every 30 minutes. Use [coordinator.md](../../../coordinator.md) for timer
@@ -528,7 +535,7 @@ does not extend a stage authorization.
 ### Worker cycle
 
 1. Fetch the queue and your reports. Resume active work first, then take the first ready card in your role's queue.
-   Use your assigned worktree and a task branch for deliverables. If the work is running elsewhere, check the
+   Use an isolated detached worktree and push to the remote task branch. If the work is running elsewhere, check the
    recorded job ID before submitting again.
 2. Deliver the result or STOP through `coord/<role>`. Fetch the queue again immediately and take the next ready
    card. Continue independent cards while a dependency is blocked. Record the blocker and its owner.

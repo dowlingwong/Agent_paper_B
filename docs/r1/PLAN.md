@@ -2315,6 +2315,12 @@ Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `rev
 |---|---|
 | R1-BC-DACBENCH | **Author, 15 Dec 2026.** Add LeadingOnes, OneMax, modified ToySGD and SGD-DL to the experimental programme. B owns the LeadingOnes proposal-information × execution-price comparison. C owns the matched LeadingOnes/OneMax horizon comparison, the ToySGD momentum boundary and checkpoint forks on SGD-DL. Share one LeadingOnes implementation. Retain the existing autoresearch tests as the application check. Follow [runbook §4E](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#e-dacbench-controls-and-transfer) and the [archived study](references/DACBench_study.md). The worked examples are development checks. Preserve R1-SUBMISSION-MIN, the existing contrast families, the digits Q2 STOP and Q3 eligibility. The coordinator handles each new stage under R1-COORDINATOR-EXPERIMENT-AUTHORITY. This scope decision leaves launch pins, protected reads and resource caps unchanged. |
 
+### 15 December 2026 (f) — local branch retention (author)
+
+| ID | Decision |
+|---|---|
+| R1-LOCAL-BRANCH-LIMIT | **Author, 15 Dec 2026.** Keep at most 20 local branches across the shared research repository and linked worktrees. Use detached worktrees for agent work, with remote task branches and existing report destinations. After acceptance and durable publication the current Coordinator automatically archives eligible temporary local names under the [local branch rules](../../canon/LOCAL_BRANCHES.md). Recheck every 30 minutes. Protect active work, user branches, all files, worktrees, remote refs and unpublished history. This authorization covers reversible local ref archival only. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
