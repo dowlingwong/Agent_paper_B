@@ -645,6 +645,10 @@ Local on the flake test fix.
 **~07:55:** production R3 Tier-E REVISE (reports/20261215-d3c-production-r3-review.md): retry rule (author), proposer unpinned, sigma rule, production-driver
 gate, projection w/o audits (stress ≈151–168 > 150), watchdog gaps → R4 (Writer) + Compute items; author asked on 4 points (AUTHOR.md).
 
+**08:07 inspection:** Writer delivered unsigned R4 (ec0064ce; c60f9928): affected-unit rerun (pending author), proposer pins from the attestation, sigma rule;
+audit-inclusive projection 94.6–111.5 GPU-h central, stress 150.7–167.6 (> 150 line → notify). R4 Tier-E waits for Compute's production driver, final
+watchdog and revised projection, and the author's four answers. Compute and Local active.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
