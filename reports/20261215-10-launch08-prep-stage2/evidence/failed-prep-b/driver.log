@@ -1,0 +1,9 @@
+[2026-12-15T01:21:40Z] remote-name=d3c-launch08-prep-20261215b task=compute/20261213-10 host=TASL-2
+[2026-12-15T01:21:40Z] interpreter=/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python (Python 3.12.16, numpy 2.4.4)
+[2026-12-15T01:21:41Z] PASS: input hashes verified; checkouts and receipts present
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_launch08_prep_inputs/build_launch08.py", line 123, in <module>
+    assert len(prior["attempts"]) == 7 and prior["current_attempt"] == 7
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+STOP: build_launch08 failed

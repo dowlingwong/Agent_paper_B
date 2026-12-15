@@ -1,0 +1,11 @@
+task compute/20261213-10 launch-08 scope creation
+host TASL-2
+worker_unit d3c-smoke-worker-launch08-20261215a
+worker_cgroup /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch08-20261215a.scope
+worker_memory_max 8589934592
+worker_memory_swap_max 0
+driver_unit d3c-smoke-launch08-driver-20261215a
+driver_cgroup /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch08-driver-20261215a.scope
+driver_pane_pid 3362352
+tmux_session d3c-l08/main
+created_utc 2026-12-15T01:21:32Z
