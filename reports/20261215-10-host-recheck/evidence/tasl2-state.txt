@@ -1,0 +1,21 @@
+captured_utc=2026-12-15T10:22:59Z
+--- Mac -> TASL-2 ssh via 100.120.160.70 ---
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_rc=255
+--- Mac -> TASL-2 ssh via portal_zhixu alias ---
+ssh: Could not resolve hostname portal_zhixu: nodename nor servname provided, or not known
+portal_rc=255
+--- TASL-7 -> TASL-2 ping and TCP/22 ---
+2026-12-15T10:23:09Z
+PING 100.120.160.70 (100.120.160.70) 56(84) bytes of data.
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1063ms
+
+ping_rc=1
+tcp22_rc=124
+tailscale_peer:
+no_tasl2_peer_line
+tailscale_ping:
+ping "100.120.160.70" timed out
+no reply

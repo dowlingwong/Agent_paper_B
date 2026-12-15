@@ -1,0 +1,11 @@
+captured_utc=2026-12-15T10:24:32Z
+report_worktree=/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-hostrecheck-20261215T1026Z
+report_branch=compute-report-20261215-10-host-recheck
+report_head=502bbe983118e7c649befbe5b22a33655b57505c
+report_status_count=untracked report dir only before commit
+--- assigned worktree (preserved, not modified) ---
+assigned=/Users/wongdowling/Documents/agent_paper_B-workers/compute
+assigned_branch=compute-20261209-round155
+assigned_head=b787b04b9bc52df53fcedafec55c928a1e639bcf
+assigned_staged_entries=320
+assigned_status_count=982

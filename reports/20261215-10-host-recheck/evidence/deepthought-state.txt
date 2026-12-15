@@ -1,0 +1,43 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+captured_utc=2026-12-15T10:23:55Z
+date_utc=2026-12-15T10:23:55Z
+host=deepthought
+uptime_since=2026-08-19 07:40:41
+proc_uptime=10212194.89 379284685.09
+--- condor_q dwong ---
+
+
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/15/26 11:23:55
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+--- condor_q all ---
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/15/26 11:23:55
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+--- condor_status -total ---
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   731     9     679        39       0          0      4        0      0
+
+         Total   731     9     679        39       0          0      4        0      0
+--- gpu ---
+0, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 2 %
+--- compute apps summary (no PIDs) ---
+compute_apps=0 total_app_memory_MiB=0
+--- dwong matching known fixture processes ---
+3951598 Mon Nov 23 01:57:16 2026 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1

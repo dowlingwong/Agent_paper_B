@@ -1,0 +1,54 @@
+captured_utc=2026-12-15T10:24:30Z
+refs:
+  main                             25c9355c9397dbaee27ee41f5073632fd9524faf
+  coord/coordinator                1671894b1377aca2b5e38803aebfaf1230f5baf9
+  coord/compute                    502bbe983118e7c649befbe5b22a33655b57505c
+  coord/local                      8b8c9694209521693c6f88461e1c0621b7717f6f
+  coord/writer                     897e49b6869984457d9113a694321ac5d2abac6d
+  codex/paper-bc-restart-dec13     d24a0159efe51d4ca382e2299a9fb592050d93fa
+coordinator_tip_subject: 1671894b1 2026-12-15 11:08:18 +0100 coord: 11:07 — driver + R5 delivered; recovery follow-up to Local
+compute_tip_subject: 502bbe983 2026-12-15 10:50:33 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU process; hosts checked
+local_tip_subject: 8b8c96942 2026-12-15 11:17:38 +0100 Local report update: local/20261215-02 final tip ee61745c3, R5 accepted with minors
+writer_tip_subject: 897e49b68 2026-12-15 11:06:03 +0100 writer/20261215-01: deliver R5 author rulings, recovery check and sensitivity requirements
+planning_vs_main_plans_runbooks:
+  IDENTICAL canon/PAPER_B_PLAN.md e9362216483e7d54eb6920389b4b2fb0f60381a01c357f953589d1c7ef210cfb
+  IDENTICAL canon/PAPER_C_PLAN.md c95126c4f541463a8d3ba6b447cebc6c932a60e1c1dec72891caee24b47ac275
+  IDENTICAL canon/COMPUTE.md 91dbe38a5fbc62de1961f61f2445e5579bcc47d2c985399f7f7cb3a220fa9739
+  IDENTICAL canon/agents/compute/SOUL.md 976b7c6504ea16d4dc9cb059a01f39e4b046dd9b2a5bf1721538248ae91d6b3e
+  IDENTICAL docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md d3c7ad25e303681220bad66cebdd5649c146da343d6459321c612af76b5b021f
+  IDENTICAL docs/r1/runbooks/BATCH_EXECUTION.md 220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593
+latest_compute_task_cards:
+  tasks/compute/20261213-17-gate-step5-attempt2.md
+  tasks/compute/20261213-18-batch-gpu-conditions.md
+  tasks/compute/20261213-19-ablation-inventory-addendum.md
+  tasks/compute/20261213-20-remote-scratch-reclaim.md
+  tasks/compute/20261213-90-storage-inventory.md
+card_compute_20261213_10_tail_15Dec_1045:
+  release within 60 s; finish the matched suite; then report the final hash.
+  
+  ## 15 Dec ~08:45 — R3 compute items received (b91ae172): proposer pins, PD-1…PD-10, audit-inclusive projection (central 94.6–111.5 both leases; stress
+  150.7–167.6 > 150 → report at first crossing), hardened watchdog 8f137627 (20 s timeouts, threaded, ~50 s worst-case release). Production driver code goes
+  to Local (local/20261215-02); Compute supports TASL-2 test runs on request and finishes the watchdog matched suite; then R4 + code → fresh Tier-E.
+  
+  ## 15 Dec ~10:45 — author says "tasl7好了": re-check TASL-2 (unreachable since ≈08:41Z) and TASL-7 at once; report reachability, uptime/reboot time, GPU
+  state and whether our scopes, checkouts, locks and evidence roots survived (read-only). Do not start anything.
+latest_15Dec_reports_local:
+  reports/20261215-local-round-73605099c.md
+  reports/20261215-local-round-8fb80a4ea.md
+  reports/20261215-local-round-97ba6b83.md
+  reports/20261215-local-round-9c50ec6a4.md
+  reports/20261215-local-round-a4cab5e3c.md
+  reports/20261215-local-round-c259edf66.md
+  reports/20261215-local-round-db25e248b.md
+  reports/20261215-local-round-e9b7a4c6d.md
+latest_15Dec_reports_writer:
+  reports/20261215-writer-queue-check-73605099c.md
+  reports/20261215-writer-queue-check-9c50ec6a4.md
+  reports/20261215-writer-round-40b25b01.md
+  reports/20261215-writer-round-44bf8c865.md
+  reports/20261215-writer-round-465c5879.md
+  reports/20261215-writer-round-c259edf66.md
+  reports/20261215-writer-round-db25e248b.md
+  reports/20261215-writer-round-f21ee49e.md
+for_compute_handoffs_15Dec:
+  none runnable in 20261214/20261215 peer reports (local/20261215-02 and writer/20261215-01 are for coordinator/local; historical compute/20261214-13 for: local was already consumed)
