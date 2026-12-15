@@ -1,4 +1,4 @@
-# State — 15 Dec 2026 · research `main` 97417f5e7 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 15 Dec 2026 · research `main` 3ab5a3be6 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -648,6 +648,10 @@ gate, projection w/o audits (stress ≈151–168 > 150), watchdog gaps → R4 (W
 **08:07 inspection:** Writer delivered unsigned R4 (ec0064ce; c60f9928): affected-unit rerun (pending author), proposer pins from the attestation, sigma rule;
 audit-inclusive projection 94.6–111.5 GPU-h central, stress 150.7–167.6 (> 150 line → notify). R4 Tier-E waits for Compute's production driver, final
 watchdog and revised projection, and the author's four answers. Compute and Local active.
+
+**08:37 inspection:** Local flake fix (596c357a; 200/200; review ACCEPTED; coordinator diff PASS) merged → main 3ab5a3be. Compute R3 items: proposer pins
+(gemma4_31b GGUF 2959c1b0…, llama-server 620d222), PD-1…PD-10 delta, audit-inclusive projection, hardened watchdog 8f137627. Production driver implementation
+→ local/20261215-02. Author's four R4 answers still pending.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
