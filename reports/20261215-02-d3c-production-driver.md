@@ -2,6 +2,140 @@
 
 for: coordinator
 
+## 15 Dec 20:10Z — worker/audit/manager dispatch freeze choke point + R16 minors delivered (tip a280d6dc2; R17 ACCEPTED WITH MINORS)
+
+for: coordinator
+
+1. **Task ID `local/20261215-02` continuation delivered.**
+   Delivery branch `local-20261215-02-d3c-production-driver` @
+   `a280d6dc2414bff076d57c044485df57c86dd6b9` (tree
+   `060e693c673e4302475fce234f4137a6f57720ca`; parent
+   `4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30`; planning revision
+   `d24a0159efe51d4ca382e2299a9fb592050d93fa`). Branch pushed fast-forward to
+   origin (no force). Diff vs `4d9c7a8a1` changes exactly five files:
+   `r1/c3/d3c_production.py`, `r1/c3/d3c_tree.py`,
+   `r1/tests/test_d3c_production.py`,
+   `r1/tests/test_d3c_production_wrapper.py`, `tools/d3c_production_wrapper.py`.
+   `git diff --check` clean; no 40/64-hex commit/digest literals added; no
+   pinned paper/runtime file changed; `r1/c3/d3c_runner.py`, `d3c_smoke.py`,
+   `d3c_audit.py`, `d3c_proposer_heartbeat.py`,
+   `d3c_proposer_release_watchdog.py` and its tests are byte-identical to
+   `4d9c7a8a1`; `docs/r1/PLAN.md` unchanged. No launch, lease, model call,
+   protected read, credential read, retry or main push.
+2. **Both named matched-suite bases (explicit).** The joint review names
+   `97417f5e`/`25c9355c`. I ran the full suite at the joint-review-named base
+   `97417f5e7436b289a743199613d123ae86e6408b` (ancestor of the driver) and at
+   the final tip `a280d6dc2`. The branch merge base with published main is
+   `3ab5a3be680971647a19a05becb8754b35161139`; published main
+   `25c9355c9397dbaee27ee41f5073632fd9524faf` differs from `3ab5a3be` only in
+   `docs/r1/PLAN.md`, and `3ab5a3be` differs from `97417f5e` only in
+   `r1/tests/test_t1_g5_job.py`. `97417f5e` and `3ab5a3be` produced the same
+   197 FAILED/ERROR IDs (`d140e87f…`), so the tip comparison is clean against
+   both.
+3. **Worker, verification, audit and manager dispatch freeze closed at one choke
+   point.** `_DispatchGate.wait_ready` now loops marker wait → live watchdog
+   `/health` identity check → immediate marker re-read, so a freeze beginning
+   during the blocking health request is caught; on resume it takes a fresh
+   health/identity check. Every launch path calls this same method immediately
+   before the actual launch, after blocking setup: base worker and verification
+   runs in `TimedRunner.run` (after `monitor.start`, immediately before
+   `super().run`), each C6 audit seed in `_MonitoredAuditRunner.run` (after
+   `monitor.sample/start`, immediately before `base_runner.run`), and each
+   manager LLM call in `timed_chat` (immediately before `chat(payload)`, outside
+   the timed proposer interval). In-flight work finishes; the next launch waits
+   until the marker clears and then launches exactly once. Focused tests cover
+   worker, verification, consecutive audit seeds, manager call, freeze during
+   health check, freeze during `monitor.start`, in-flight freeze, and a failing
+   health gate refusing the launch.
+4. **R16 minors folded in.** m1: positive sealed reconciliation tests for an
+   ancestor paper note and a recorded harness supersession chain (with seal
+   verification), plus negative wrong-from/gapped/bad-ancestry cases. m2:
+   `reconcile_attempt_root` validates `pin_supersessions` unconditionally,
+   rejects a mismatch even when note and spec harnesses are equal, verifies
+   chain endpoints, and validates harness ancestry when optional
+   `harness_root`/`--harness-root` is supplied. m3: `_watch_driver` extracted
+   and integration-tested with a real subprocess driver for marker-write and
+   marker-clear force-stop; module docstring documents the termination set and
+   sticky fail-safe force-stop; `_activate_freeze` logs `freeze_new_dispatch`
+   only when the marker write succeeds. Carried minors: symlinked/non-directory
+   or non-file allowed root entries rejected; `T.seal` refuses a symlinked or
+   non-regular `SHA256SUMS`; tests for torn seal replacement, orphan progress
+   temp, unexpected entries and symlinks; real `TimedRunner.run` wiring test
+   through `build_production_campaign_factory`; pre-`try` signal window removed
+   by moving signal-handler installation directly before `try`; redundant
+   `argv_file_pins` re-hash removed after the declared-kind validation.
+5. **Tests.** Focused lane (Local and independent R17 reviewer):
+   `r1/tests/test_d3c_production.py`,
+   `r1/tests/test_d3c_production_wrapper.py`,
+   `r1/tests/test_d3c_proposer_release_watchdog.py` →
+   **82 passed, 0 skipped, 0 failed** (Local 213.20 s; reviewer 213.16 s,
+   exit 0). Matched full `r1/tests` suite (serial, fresh TMPDIR, LightGBM
+   absent, `AR_HARNESS_ROOT=51c4a169`, `PYTEST_ADDOPTS=--continue-on-collection-errors`):
+   base `97417f5e7` = **169 failed / 6036 passed / 178 skipped / 28 errors**
+   in 1671.89 s (log SHA-256
+   `e10ed88a617252f2d1eb60ff6e4bcefde48dd39cf7294d663601940b276d1295`);
+   tip `a280d6dc2` = **169 failed / 6118 passed / 178 skipped / 28 errors**
+   in 1876.00 s (log SHA-256
+   `6a481fdbfcc266135e788837698b2542a2542c4819810d085c734952dc3369de`).
+   Sorted FAILED/ERROR IDs are byte-identical (`d140e87f…`, 197 ids);
+   new/missing id files are empty (`e3b0c442…`); jobs `bash-e046832a3e204c3d`
+   and `bash-f8f97f972b574964` completed.
+6. **Independent review.** R17
+   `review-20261215-02-d3c-production-driver-r17` @
+   `42fa85e92c664bf37ded50d8c5ffee4d42f80624` (pushed to origin; doc
+   `docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R17_20261215.md` SHA-256
+   `b7c9f5a8aacb6f6cfa28f65bc7fc6497633626f9d8c1a26dfce708727300ab1a`)
+   **ACCEPTED WITH MINORS** on `a280d6dc2`; no blocking/major findings.
+   Residual non-blocking minors: (m1) a dangling-symlink freeze marker makes
+   `wait_ready` busy-loop (fail-closed, no launch, but not the clean malformed
+   marker error); (m2) optional `harness_root` ancestry has a negative test
+   only; (m3) freeze-during-health is gate-level only (path tests use
+   `release_guard=None`; a custom `campaign_factory` with `dispatch_gate=None`
+   gets only attribute assignment, live path passes the gate at construction);
+   (m4) `r1/c3/d3c_tree.py` is in `REQUIRED_PAPER_PINS`, so this intentional
+   R16 guard change requires regenerating/rebinding the production runtime
+   `paper_file_pins`/`paper_minimum_map_sha256` and the Writer pre-declaration
+   hashes.
+7. **Required hashes and binding inputs.** `production_driver_commit`
+   `a280d6dc2414bff076d57c044485df57c86dd6b9`, `production_driver_tree`
+   `060e693c673e4302475fce234f4137a6f57720ca`,
+   `production_driver_sha256`
+   `d593d855460f745f6992c5a86ffb4e3c7335454f96efec5f328f2baad912b145`,
+   `driver_tests_sha256`
+   `1344f1c6afdfd9ece7e32b489b19cffd890eb0478d14ea7ae18498505c16b1bf`,
+   `wrapper_sha256`
+   `9177031e389538d56baeacee47f760132f8cec37bbe309ce9aa3db6a1a646522`,
+   `wrapper_tests_sha256`
+   `8ab70a1dd229083e08fce36cdbf0b5d5884429dea812f5166b292c1c84e780ec`,
+   `d3c_tree_sha256`
+   `85581ef16391516b03242b7be5960f2b1c93af197b7eecd43cae52e29f62551d`
+   (changed paper pin), `heartbeat_sender_sha256`
+   `2a525c21009d3cbcef767ed7fdab7ee5ade1e1f0f7f5c38ea6ae5815670ac862`
+   unchanged, `runner_sha256`
+   `6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d`
+   unchanged, `watchdog_sha256`
+   `9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05`
+   unchanged, `watchdog_tests_sha256`
+   `80ce7de15102e56cf00420f64dcbd76fb5bdffd92a03a99843cb142be8978a33`
+   unchanged; harness minimum map `9caca05d…` unchanged. Recompute
+   `paper_minimum_map_sha256` during binding because `d3c_tree.py` changed.
+8. **Next.** Coordinator/Writer rebind the unsigned R7 pre-declaration to this
+   commit/tree/SHA-256s and the changed paper pin map; Compute refresh the
+   production runtime file pins/TASL-7 watchdog attestation; fresh integrated
+   Tier-E acceptance of R7 + `a280d6dc2`; then Gate A on TASL-2/TASL-7 when
+   reachable and clean, and the separate production signature/launch note.
+   Local: no active job; queue fetched after delivery (latest coordinator
+   `20:37` heartbeat, no new `tasks/local/` card after `20261215-02`), no
+   runnable Local card remains. TASL-2 unreachable and TASL-7 foreign
+   occupancy remain Compute-owned dependencies; production is not authorised.
+9. **Decided alone.** Reused the existing task branch with a fast-forward
+   commit (no force/rebase); used separate clean task/review/report checkouts;
+   kept the `T.seal` symlink guard in `d3c_tree.py` because R16 m4 requires it
+   and recorded the resulting pin-map rebind requirement; left the residual
+   non-blocking minors in the report; preserved the assigned dirty worktree and
+   staged changes untouched; no main push, launch, lease, protected read,
+   credential read or retry.
+
 ## 15 Dec 18:10Z — R7 narrow REVISE delivered (tip 4d9c7a8a1; R16 ACCEPTED WITH MINORS)
 
 for: coordinator
