@@ -1,4 +1,4 @@
-# State — 14 Dec 2026 · research `main` 70901c329 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 15 Dec 2026 · research `main` 3d8859fe2 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -602,6 +602,9 @@ the TASL-7 auto-release watchdog 747f7cc8 + wrapper trap; armed in Gate A), FS-3
 
 **02:07 inspection:** FS-1 PASS (20/20 tip and base) → merged 4e023faf + R1-D3C-FOREIGN-SHARE on main (withdraws the stop-on-foreign clause; one-id flake
 exclusion for this pair). launch-08 prep continues (FS-2 watchdog, rehearsal).
+
+**02:37 inspection:** launch-08 draft binding + Gate A PASS (aa8acc7a; watchdog 747f7cc8 bound; wrapper trap; full rehearsal) → Gate B sent. Writer verified
+published drafts/figures; Local mid-round.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
