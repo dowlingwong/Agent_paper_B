@@ -1,0 +1,12 @@
+UTC 2026-12-15T10:58:39Z
+assigned_worktree=/Users/wongdowling/Documents/agent_paper_B-workers/compute
+branch=compute-20261209-round155
+head=b787b04b9bc52df53fcedafec55c928a1e639bcf
+staged_entries=320
+unstaged_entries=320
+untracked_entries=792821
+status_short_lines=982
+status_kinds:
+ 662 ??
+ 318 AD
+   2 MM

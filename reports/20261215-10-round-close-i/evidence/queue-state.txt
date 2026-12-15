@@ -1,0 +1,61 @@
+UTC 2026-12-15T10:58:38Z
+refs:
+origin/main 25c9355c9397dbaee27ee41f5073632fd9524faf
+origin/coord/coordinator 7ea0a889d067d6b30716ac809b5418ac89daca28
+origin/coord/compute bdf8388ad4b8c46d502d5303a2b15db0fb3e4125
+origin/coord/local 8b8c9694209521693c6f88461e1c0621b7717f6f
+origin/coord/writer 51cafe480d24937da2634eabd783b6b217e50fee
+origin/codex/paper-bc-restart-dec13 d24a0159efe51d4ca382e2299a9fb592050d93fa
+planning_vs_main:
+canon/PAPER_B_PLAN.md IDENTICAL e9362216483e7d54eb6920389b4b2fb0f60381a01c357f953589d1c7ef210cfb
+canon/PAPER_C_PLAN.md IDENTICAL c95126c4f541463a8d3ba6b447cebc6c932a60e1c1dec72891caee24b47ac275
+canon/COMPUTE.md IDENTICAL 91dbe38a5fbc62de1961f61f2445e5579bcc47d2c985399f7f7cb3a220fa9739
+canon/agents/compute/SOUL.md IDENTICAL 976b7c6504ea16d4dc9cb059a01f39e4b046dd9b2a5bf1721538248ae91d6b3e
+docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md IDENTICAL d3c7ad25e303681220bad66cebdd5649c146da343d6459321c612af76b5b021f
+docs/r1/runbooks/BATCH_EXECUTION.md IDENTICAL 220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593
+coordinator_latest_commits:
+7ea0a889d coord: 11:37 — TASL-2 still down; author asked
+1671894b1 coord: 11:07 — driver + R5 delivered; recovery follow-up to Local
+5c3e2d91f coord: author rulings on D.3c production recorded; host re-check
+c939cff26 coord: 10:37 heartbeat
+1d425592b coord: 10:07 — TASL-2 unreachable (FYI author)
+5530af7f0 coord: 09:37 heartbeat
+tasks_compute_newest:
+tasks/compute/20261213-16-batch-accounting-fixes.md
+tasks/compute/20261213-17-gate-step5-attempt2.md
+tasks/compute/20261213-18-batch-gpu-conditions.md
+tasks/compute/20261213-19-ablation-inventory-addendum.md
+tasks/compute/20261213-20-remote-scratch-reclaim.md
+tasks/compute/20261213-90-storage-inventory.md
+recent_compute_reports:
+reports/20261215-10-round-close-h/evidence/tasl2-state.txt
+reports/20261215-10-round-close-h/evidence/tasl7-state.txt
+reports/20261215-10-round-close.md
+reports/20261215-10-watchdog-fix.md
+reports/20261215-10-watchdog-fix/REVIEW.md
+reports/20261215-10-watchdog-fix/evidence/job-a/focused/watchdog.log
+reports/20261215-10-watchdog-fix/evidence/job-a/remote.exit
+reports/20261215-10-watchdog-fix/evidence/job-a/run.log
+reports/20261215-10-watchdog-fix/evidence/job-b/STATUS.txt
+reports/20261215-10-watchdog-fix/evidence/job-b/focused/compare.json
+reports/20261215-10-watchdog-fix/evidence/job-b/focused/watchdog.log
+reports/20261215-10-watchdog-fix/evidence/job-b/run.log
+latest_peer_reports:
+reports/20261215-local-round-a4cab5e3c.md
+reports/20261215-local-round-c259edf66.md
+reports/20261215-local-round-db25e248b.md
+reports/20261215-local-round-e9b7a4c6d.md
+reports/20261215-writer-round-465c5879.md
+reports/20261215-writer-round-c259edf66.md
+reports/20261215-writer-round-db25e248b.md
+reports/20261215-writer-round-f21ee49e.md
+for_compute_handoff_scan_latest_20_reports:
+origin/coord/local reports/20261215-01-g5-test-flake.md
+origin/coord/local reports/20261215-local-round-4b87090b3.md
+origin/coord/local reports/20261215-local-round-73605099c.md
+origin/coord/local reports/20261215-local-round-9c50ec6a4.md
+origin/coord/local reports/20261215-local-round-a4cab5e3c.md
+origin/coord/compute reports/20261215-10-round-close-e.md
+origin/coord/compute reports/20261215-10-round-close-f.md
+origin/coord/compute reports/20261215-10-round-close-g.md
+origin/coord/compute reports/20261215-10-round-close-h.md
