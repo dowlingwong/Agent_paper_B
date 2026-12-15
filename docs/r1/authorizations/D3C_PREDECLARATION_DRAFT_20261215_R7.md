@@ -6,9 +6,9 @@ A separate reviewed production launch note is required. **Not ready for
 signature.** The author settled the four design questions in
 [PLAN §10, 15 Dec (d), R1-D3C-PRODUCTION-AUTHOR-RULINGS](https://github.com/dowlingwong/Agent_paper_B/blob/25c9355c9397dbaee27ee41f5073632fd9524faf/docs/r1/PLAN.md#L2306-L2310).
 The [joint Tier E review](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/reports/20261215-d3c-production-r3-review.md#L366)
-returned **REVISE** on R6. The updated driver waits if dispatch is already
-frozen. A freeze that begins during a health check or monitor setup can
-still let a worker run or audit start (§8.3). Resolve this before signature.
+returned **REVISE** on R6. The current driver can start a worker run,
+an audit or a new manager request during a dispatch freeze (§8.3).
+Resolve all three paths before signature.
 Section 3.4 identifies the candidate. Rebind the fix and obtain fresh
 code and joint reviews.
 
@@ -27,9 +27,11 @@ audits and contributes zero starts to the comparison. The §4.5 desk assessment
 in the engineering summary recommends retaining the four arms. A fifth margin
 arm would require a separate proposal and author decision.
 
-**Revision history.** This update to [R7](https://github.com/dowlingwong/Agent_paper_B/blob/9934fb6a0c7d5cd2d7306a97cd084b7fac2d1382/docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R7.md)
-(SHA-256 `f003d565b11dfbfe937a83fdae9335e56489c422525f8c5e08bc09229c5b6053`) changes
-the code references and the checks for dispatch and recovery.
+**Revision history.** This update to [R7](https://github.com/dowlingwong/Agent_paper_B/blob/05435b988fb4513d7b09ce7f9127883daeb93bfa/docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R7.md)
+(SHA-256 `f2ab72848d2e3f26db0148c12fad6b401f9ecaeeb319e2e1b0354edd88679857`)
+applies the [15 December dispatch instruction](https://github.com/dowlingwong/Agent_paper_B/blob/9d6cdce7eb6517c18a0bf9ea27768b8799112bb6/tasks/local/20261215-02-d3c-production-driver.md#L60-L64)
+to manager calls as well as worker runs and audits. The code pins
+still identify the candidate that needs correction.
 R7 follows the [coordinator’s instructions](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/tasks/local/20261215-02-d3c-production-driver.md)
 and [Writer card](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/tasks/writer/20261215-01-d3c-production-predeclaration.md).
 It updates the code references and the checks for interrupted jobs,
@@ -891,8 +893,10 @@ compares fields and hashes. Compute must verify the live lock holder,
 the directory contents and the source of the process identity separately.
 
 **Heartbeat failure.** On the first failed heartbeat, alert and record
-the failure. Freeze new campaigns and runs, including C6, while the
-current operation continues. The wrapper writes a sibling
+the failure. Let work already in flight finish. Hold new campaigns,
+worker runs (including verification), C6 audits and manager calls.
+Use one shared check immediately before each launch, after any
+blocking setup. The wrapper writes a sibling
 `<fresh-root>.heartbeat-freeze.json` marker. Record the freeze and
 resume events. On `HEARTBEAT_OK`, clear the marker and recheck health
 and identity before resuming. If the marker cannot be written or read
@@ -917,10 +921,18 @@ both called their stub base runner while the marker was present.
 Neither logged a freeze in those cases. These tests establish the
 order of calls. They do not measure how often this happens on a host.
 
-Before signing, test both timings at each applicable dispatch boundary,
-including between audit seeds. Require zero starts during the freeze,
-a fresh identity and health check on recovery and exactly one start
-of the pending run. Test marker write and clear errors separately.
+The [manager callback](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/r1/c3/d3c_production.py#L3721-L3737)
+calls the transport directly. In a two-call simulation, the second
+request reached a fake connection while frozen in all three trials
+at each of three timings. The marker appeared during the first
+request, between calls or while preparing the second prompt.
+No model received a request.
+
+Before signing, repeat these tests for each applicable path, including
+consecutive audit seeds and a second manager call in the same campaign.
+Require zero new starts while frozen. After recovery, verify health
+and identity again and admit the pending operation exactly once.
+Test marker write and clear errors separately.
 The [wrapper](https://github.com/dowlingwong/Agent_paper_B/blob/4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30/tools/d3c_production_wrapper.py#L171-L241)
 tries a direct write if replacement fails. If both writes fail or the
 marker cannot be cleared, it requests driver termination. Resolve this
@@ -1061,6 +1073,7 @@ Gate A must demonstrate these changes under separate engineering authority.
 | Memory | Exercise the longest admissible history prompt at call 80, including the actual bounded C4 input. The call-21 fixture left only 14 MiB. Verify peak within reserve, both §8.1 admission thresholds, sidecar absence outside A5 and zero forecast/training overlap. |
 | Attestation | Require an observation at or after signature and at most 24 h old at launch. At each root verify health, identity, GPU, ownership, lease, model and a record no older than 24 h. Under PD-2, link each renewal to the prior digest within 12 h of the previous observation for the same live process. Test both 12 h and 24 h boundaries. Reject a gap, changed identity or stale record. Restart requires a new binding. |
 | Transport | Remove the smoke driver’s explicit 600 s LLM read timeout and override the harness default. Verify no LLM or sidecar inference read deadline throughout the client and adapter path. Test a reply delayed beyond 600 s with a simulated clock. Bound connection establishment and health probes. An operator may classify documented loss of progress under §8.4. |
+| Dispatch | Exercise §8.3 at campaign entry and before every worker, verification, audit and manager launch. Record start times, freeze and resume events, health checks and call counts. Verify that an in-flight call finishes without replay and the next call waits. |
 | Recovery | Exercise §8.2–8.4 with fabricated losses, failed probes, ambiguous acknowledgements, exhausted W, repeated roots, and recovery across a batch boundary. Require unique intents, no repeated admitted work and complete charge reconciliation. |
 
 **Records for interrupted work.** Apply §8.4 to every case. These records
