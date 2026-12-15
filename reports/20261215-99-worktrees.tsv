@@ -1,0 +1,10 @@
+path	scope	class	head	origin_history	kib	reason	owner_release
+/Users/wongdowling/Documents/agent_paper_B-workers/writer	shared	KEEP	acf7d37be0cdddc29f157c311b337807f9cbea0a	writer-20261126-03-claim-table-sheet	11481100 (13 Dec)	assigned Writer home, 15 tracked edits and nested recovery stores	NO
+/private/tmp/pbw-read-1797253043/coord	shared	HOLD	1a0ad15cd53d0ddcf6aea4eafa8738e6a162af55	coord/coordinator	2428	passes helper, ownership and release unconfirmed	NO
+/private/tmp/pbw-read-1797253043/compute	shared	HOLD	fa67da6667cbe1bc7cd1494e0a48432fe1033cf9	coord/compute	30528	passes helper, ownership and release unconfirmed	NO
+/private/tmp/pbw-read-1797253043/main	shared	HOLD	13d12cfcdd9f6821b33e51e923a5f603bbebda8c	main	508624	passes helper, ownership and release unconfirmed	NO
+/private/tmp/pbw-read-1797253043/plan	shared	HOLD	d24a0159efe51d4ca382e2299a9fb592050d93fa	codex/paper-bc-restart-dec13	419932	passes helper, ownership and release unconfirmed	NO
+/Users/wongdowling/Documents/agent_paper_B-workers/writer/.writer-round-20261215-dac.IcIb6Yg4/research	existing-independent	KEEP	402230fe30e96bb38d801d1d6a216e38e4f4738a	writer-20261215-02-dacbench-definitions	523316	open DACBench revision and admin store for reporting	NO
+/Users/wongdowling/Documents/agent_paper_B-workers/writer/.writer-round-20261215-dac.IcIb6Yg4/delivery	existing-independent	KEEP	261a354d89cb08477bc8499e839751037daae521	coord/writer	6864	active detached reporting slot, pre-delivery snapshot	NO
+/Users/wongdowling/Documents/agent_paper_B-workers/writer/.writer-round-20261215-review.RvhO2p1D/origin.git	bare-cache	KEEP	acf7d37be0cdddc29f157c311b337807f9cbea0a	n/a	484	fetch metadata only, no checkout, depends on original object store	NO
+/Users/wongdowling/Documents/agent_paper_B-workers/writer/.writer-round-20261215-review.RvhO2p1D/ms.git	bare-cache	KEEP	5cc66c5d75a6381114224577c01fffe8a0a6966e	n/a	96	fetch metadata only, no checkout, depends on original object store	NO
