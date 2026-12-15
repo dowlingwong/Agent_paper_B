@@ -68,7 +68,7 @@ class Watchdog:
                  lease_ended: bool = True, pass_fds: tuple[int, ...] = ()):
         self.tmp_path = Path(tmp_path)
         self.dir = self.tmp_path / "proposer"
-        self.dir.mkdir()
+        self.dir.mkdir(parents=True, exist_ok=True)
         self.lease = self.tmp_path / "gpu0.lock"
         self.lease.touch()
         self.token_file = self.tmp_path / "release-token.txt"
