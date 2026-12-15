@@ -1,0 +1,38 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+# UTC 2026-12-15T13:18:14Z
+deepthought
+dwong
+2026-12-15T13:18:14Z
+---condor_q dwong---
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+---condor_q all---
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+---condor_status total---
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX  1026     9     979        36       0          0      2        0      0
+
+         Total  1026     9     979        36       0          0      2        0      0
+---gpus---
+NVIDIA GeForce GTX TITAN X, 0 MiB, 0 %
+NVIDIA GeForce GTX TITAN X, 0 MiB, 0 %
+NVIDIA GeForce GTX TITAN X, 0 MiB, 0 %
+NVIDIA GeForce GTX TITAN X, 0 MiB, 1 %
+---gpu apps---
+---fixture proc---
+    PID USER                      STARTED CMD
+3951598 dwong    Mon Nov 23 01:57:16 2026 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+---disk---
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.1T  385G  641G  38% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph

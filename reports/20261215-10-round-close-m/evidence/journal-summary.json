@@ -1,0 +1,75 @@
+{
+  "captured_utc": "2026-12-15T13:19:32Z",
+  "journal_path": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/round.json",
+  "journal_round": "906577ccf4e144bcb0efb843b6a12505",
+  "journal_phase": "work",
+  "journal_time": "2026-12-15T13:16:14+00:00",
+  "intents_total": 480,
+  "status_counts": {
+    "submitted": 463,
+    "present": 11,
+    "absent": 6
+  },
+  "recent_since_20261214T2000Z": 24,
+  "recent_with_terminal_overlay": 16,
+  "recent_without_terminal_field": 8,
+  "recent_without_terminal_field_reconciliations": [
+    {
+      "time": "2026-12-14T20:22:07+00:00",
+      "task": "compute/20261213-10",
+      "host": "TASL-2",
+      "key": "d3c-monitor-retry-suites-20261214d",
+      "report": "20261214-10-monitor-retry-suite-d.md"
+    },
+    {
+      "time": "2026-12-14T20:56:15+00:00",
+      "task": "compute/20261213-10",
+      "host": "TASL-2",
+      "key": "d3c-launch07-prep-20261214b",
+      "report": "20261214-10-launch07-prep.md"
+    },
+    {
+      "time": "2026-12-15T00:37:58+00:00",
+      "task": "compute/20261213-10",
+      "host": "TASL-2",
+      "key": "d3c-fs1-rerun-20261215a",
+      "report": "20261215-10-fs1-rerun.md"
+    },
+    {
+      "time": "2026-12-15T00:41:06+00:00",
+      "task": "compute/20261213-10",
+      "host": "TASL-2",
+      "key": "d3c-launch08-prep-20261215a",
+      "report": "20261215-10-launch08-prep-stage2.md"
+    },
+    {
+      "time": "2026-12-15T01:21:48+00:00",
+      "task": "compute/20261213-10",
+      "host": "TASL-2",
+      "key": "d3c-launch08-prep-20261215c",
+      "report": "20261215-10-launch08-prep-stage2.md"
+    },
+    {
+      "time": "2026-12-15T01:22:57+00:00",
+      "task": "compute/20261213-10",
+      "host": "TASL-2",
+      "key": "d3c-launch08-prep-20261215b",
+      "report": "20261215-10-launch08-prep-stage2.md"
+    },
+    {
+      "time": "2026-12-15T02:02:38+00:00",
+      "task": "compute/20261213-10 G8-1 final Gate A on rebound launch-08 bytes",
+      "host": "TASL-2",
+      "key": "d3c-launch08-gate-a-g81-20261215a",
+      "report": "20261215-10-g81.md"
+    },
+    {
+      "time": "2026-12-15T02:40:38+00:00",
+      "task": "compute/20261213-10",
+      "host": "TASL-2",
+      "key": "d3c-launch08-gate-a-go-20261215a",
+      "report": "20261215-10-launch08-go.md"
+    }
+  ],
+  "active_own_jobs": "none (all recent intents terminal or reconciled by named Compute reports)"
+}
