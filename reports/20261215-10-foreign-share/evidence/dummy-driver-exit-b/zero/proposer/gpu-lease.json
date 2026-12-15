@@ -1,0 +1,1 @@
+{"ended_utc": "2026-12-14T23:40:13Z", "gpu_uuid": "GPU-dummy", "held_seconds": 0.759198, "host": "TASL-2-dummy", "lease_path": "/home/dowling/r1_tracks/d3c_release_watchdog_test_20261215b/zero/gpu0.lock", "pid": 3216601, "proposer_pid": 3216608, "schema": "d3c_gpu_lease/v1", "started_utc": "2026-12-14T23:40:13Z"}

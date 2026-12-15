@@ -1,0 +1,51 @@
+[2026-12-14T23:41:33Z] remote-name=d3c-foreign-share-suites-20261215a task=compute/20261213-10 host=TASL-2
+[2026-12-14T23:41:33Z] interpreter=/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python (Python 3.12.16, numpy 2.4.4)
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+[2026-12-14T23:41:38Z] PASS: checkouts: paper_tip 925461d64dcb2b77015b948992e6e6f0c8b46e03 tree 3b19524bcf42dfaa96bc7a5edceb41ec914decdc; paper_base 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4; harness_tip 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09; harness_base 100dd560a3819853aebe2d366eca581e0bd3014a; static 0af0a49c4bee598231ab6f2193d3e25a93838a9b
+[2026-12-14T23:41:45Z] focused fixture-static: 5 passed in 6.72s
+[2026-12-14T23:41:51Z] focused fixture-launch-new: 1 passed in 5.76s
+[2026-12-14T23:41:57Z] focused fixture-launch-old: 1 passed in 5.76s
+[2026-12-14T23:42:12Z] focused final-fixture-new: 8 passed in 15.36s
+[2026-12-14T23:42:28Z] focused final-fixture-old: 8 passed in 15.38s
+[2026-12-14T23:42:29Z] focused feature-bytes: 18 passed in 0.56s
+[2026-12-14T23:42:34Z] focused audit-readiness: 12 passed in 4.90s
+[2026-12-14T23:42:48Z] focused smoke-driver: 1 failed, 70 passed in 14.23s
+[2026-12-14T23:42:56Z] focused smoke-runner: 20 passed in 7.41s
+[2026-12-14T23:42:56Z] focused launcher: 27 passed in 0.20s
+[2026-12-14T23:43:55Z] focused harness-c1: 68 passed in 58.28s
+[2026-12-14T23:45:40Z] focused harness-integration: 16 passed in 105.09s (0:01:45)
+[2026-12-14T23:45:40Z] focused noise-floor: 2 passed in 0.08s
+[2026-12-14T23:45:41Z] focused t0-identity: 2 passed in 0.09s
+FOCUSED_COUNTS {"audit-readiness": {"failed_or_error": false, "passed": 12, "skipped": false, "summary": "12 passed in 4.90s"}, "feature-bytes": {"failed_or_error": false, "passed": 18, "skipped": false, "summary": "18 passed in 0.56s"}, "final-fixture-new": {"failed_or_error": false, "passed": 8, "skipped": false, "summary": "8 passed in 15.36s"}, "final-fixture-old": {"failed_or_error": false, "passed": 8, "skipped": false, "summary": "8 passed in 15.38s"}, "fixture-launch-new": {"failed_or_error": false, "passed": 1, "skipped": false, "summary": "1 passed in 5.76s"}, "fixture-launch-old": {"failed_or_error": false, "passed": 1, "skipped": false, "summary": "1 passed in 5.76s"}, "fixture-static": {"failed_or_error": false, "passed": 5, "skipped": false, "summary": "5 passed in 6.72s"}, "harness-c1": {"failed_or_error": false, "passed": 68, "skipped": false, "summary": "68 passed in 58.28s"}, "harness-integration": {"failed_or_error": false, "passed": 16, "skipped": false, "summary": "16 passed in 105.09s (0:01:45)"}, "launcher": {"failed_or_error": false, "passed": 27, "skipped": false, "summary": "27 passed in 0.20s"}, "noise-floor": {"failed_or_error": false, "passed": 2, "skipped": false, "summary": "2 passed in 0.08s"}, "smoke-driver": {"failed_or_error": true, "passed": 70, "skipped": false, "summary": "1 failed, 70 passed in 14.23s"}, "smoke-runner": {"failed_or_error": false, "passed": 20, "skipped": false, "summary": "20 passed in 7.41s"}, "t0-identity": {"failed_or_error": false, "passed": 2, "skipped": false, "summary": "2 passed in 0.09s"}}
+STOP: focused lanes failed or skipped: smoke-driver

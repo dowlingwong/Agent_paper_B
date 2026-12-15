@@ -1,0 +1,40 @@
+....................................F..................................  [100%]
+=================================== FAILURES ===================================
+______ test_campaign_card_to_itself_flag_and_admission_with_foreign_stops ______
+
+tmp_path = PosixPath('/tmp/pytest-of-dowling/pytest-82/test_campaign_card_to_itself_f0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70e2520ed970>
+
+    def test_campaign_card_to_itself_flag_and_admission_with_foreign_stops(tmp_path, monkeypatch):
+        assert S._campaign_card_to_itself([]) is True
+        assert S._campaign_card_to_itself([{"foreign_seen": False}]) is True
+        assert S._campaign_card_to_itself([{"foreign_seen": False}, {"foreign_seen": True}]) is False
+        world = _world(tmp_path)
+        spec = R.load_launch(world["launch"])
+        gpu = spec.worker["gpu_uuid"]
+        card = C._worker_card(gpu_uuid=gpu, compute_apps=[
+            {"gpu_uuid": gpu, "pid": 10, "used_memory_mib": 500},
+            {"gpu_uuid": gpu, "pid": 99, "used_memory_mib": 100}], own_pids=[10])
+        monkeypatch.setattr(S.P, "admit", lambda *_args, **_kwargs: {"verdict": "PASS"})
+        with pytest.raises(S.SmokeStop, match="worker/placement admission failed"):
+>           S._admissions(spec, world["runtime"], None, None, lambda *_args: (card, {}), None)
+
+r1/tests/test_d3c_smoke.py:1014: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/d3c_smoke.py:1942: in _admissions
+    placement = P.admit(P.Request.from_mapping(runtime["placement"]), P.Observation.from_mapping(observation))
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'r1.c3.d3c_placement.Observation'>, payload = {}
+
+    @classmethod
+    def from_mapping(cls, payload: Any) -> "Observation":
+        if not isinstance(payload, dict) or payload.get("schema") != OBSERVED_SCHEMA:
+>           raise D3CPlacementError(f"D.3c host observation must use {OBSERVED_SCHEMA}")
+E           r1.c3.d3c_placement.D3CPlacementError: D.3c host observation must use r1_d3c_host_observation/v1
+
+r1/c3/d3c_placement.py:122: D3CPlacementError
+=========================== short test summary info ============================
+FAILED r1/tests/test_d3c_smoke.py::test_campaign_card_to_itself_flag_and_admission_with_foreign_stops
+1 failed, 70 passed in 14.23s

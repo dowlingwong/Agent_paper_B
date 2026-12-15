@@ -1,0 +1,7 @@
+[2026-12-14T23:40:13Z] remote-name=d3c-release-watchdog-test-20261215b task=compute/20261213-10 host=TASL-2
+watchdog_sha256 747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209
+CASE_PASS {"case": "zero", "driver_rc": 0, "release_elapsed_s": 0.1, "wrapper_ms": 135}
+[2026-12-14T23:40:13Z] PASS: zero driver_rc=0 released in <60s
+CASE_PASS {"case": "nonzero", "driver_rc": 7, "release_elapsed_s": 0.1, "wrapper_ms": 132}
+[2026-12-14T23:40:14Z] PASS: nonzero driver_rc=7 released in <60s
+D3C_RELEASE_WATCHDOG_TEST_DONE 2026-12-14T23:40:14Z

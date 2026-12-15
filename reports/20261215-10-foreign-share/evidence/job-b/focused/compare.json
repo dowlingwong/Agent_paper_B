@@ -1,0 +1,91 @@
+{
+ "all_pass": true,
+ "bad": [],
+ "focused": {
+  "audit-readiness": {
+   "failed_or_error": false,
+   "passed": 12,
+   "skipped": false,
+   "summary": "12 passed in 4.96s"
+  },
+  "feature-bytes": {
+   "failed_or_error": false,
+   "passed": 18,
+   "skipped": false,
+   "summary": "18 passed in 0.55s"
+  },
+  "final-fixture-new": {
+   "failed_or_error": false,
+   "passed": 8,
+   "skipped": false,
+   "summary": "8 passed in 15.40s"
+  },
+  "final-fixture-old": {
+   "failed_or_error": false,
+   "passed": 8,
+   "skipped": false,
+   "summary": "8 passed in 15.38s"
+  },
+  "fixture-launch-new": {
+   "failed_or_error": false,
+   "passed": 1,
+   "skipped": false,
+   "summary": "1 passed in 5.75s"
+  },
+  "fixture-launch-old": {
+   "failed_or_error": false,
+   "passed": 1,
+   "skipped": false,
+   "summary": "1 passed in 5.57s"
+  },
+  "fixture-static": {
+   "failed_or_error": false,
+   "passed": 5,
+   "skipped": false,
+   "summary": "5 passed in 6.70s"
+  },
+  "harness-c1": {
+   "failed_or_error": false,
+   "passed": 68,
+   "skipped": false,
+   "summary": "68 passed in 58.32s"
+  },
+  "harness-integration": {
+   "failed_or_error": false,
+   "passed": 16,
+   "skipped": false,
+   "summary": "16 passed in 105.01s (0:01:45)"
+  },
+  "launcher": {
+   "failed_or_error": false,
+   "passed": 27,
+   "skipped": false,
+   "summary": "27 passed in 0.18s"
+  },
+  "noise-floor": {
+   "failed_or_error": false,
+   "passed": 2,
+   "skipped": false,
+   "summary": "2 passed in 0.08s"
+  },
+  "smoke-driver": {
+   "failed_or_error": false,
+   "passed": 71,
+   "skipped": false,
+   "summary": "71 passed in 14.05s"
+  },
+  "smoke-runner": {
+   "failed_or_error": false,
+   "passed": 20,
+   "skipped": false,
+   "summary": "20 passed in 7.40s"
+  },
+  "t0-identity": {
+   "failed_or_error": false,
+   "passed": 2,
+   "skipped": false,
+   "summary": "2 passed in 0.11s"
+  }
+ },
+ "zero_skips": true
+}

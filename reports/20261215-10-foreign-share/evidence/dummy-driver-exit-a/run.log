@@ -1,0 +1,5 @@
+[2026-12-14T23:39:16Z] remote-name=d3c-release-watchdog-test-20261215a task=compute/20261213-10 host=TASL-2
+watchdog_sha256 a428db26d75ed6fecfc3c897366d5b789a19189bd70d3f5d4d3a2c039ae4a929
+Traceback (most recent call last):
+  File "<stdin>", line 27, in <module>
+AssertionError: {'errors': [], 'finished_utc': '2026-12-14T23:39:26Z', 'lease': {'ended_utc': '2026-12-14T23:39:26Z', 'held_seconds': None}, 'lease_fallback_written': True, 'lease_lock_free': True, 'lease_path': '/home/dowling/r1_tracks/d3c_release_watchdog_test_20261215a/zero/gpu0.lock', 'proposer_dir': '/home/dowling/r1_tracks/d3c_release_watchdog_test_20261215a/zero/proposer', 'release_elapsed_s': 10.125, 'remaining_pids': [], 'requested_utc': '2026-12-14T23:39:16Z', 'schema': 'd3c_proposer_release_record/v1', 'sigkill_pids': [], 'status': 'RELEASED', 'targets': {'adapter': 3215782, 'server': 3215783}}
