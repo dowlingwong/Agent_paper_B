@@ -515,6 +515,14 @@ The shared research repository has a maximum of 20 local branches. At acceptance
 records and automatically archives released temporary names after verifying publication. Reconcile
 again every 30 minutes. Keep working detached even when every slot is occupied.
 
+### Worktree allocation
+
+Apply [R1-WORKTREE-LIMIT](../../../canon/WORKTREES.md) in the same inspection as the 20-branch
+check. Count all registered paths. Reserve the final eight at 24 and stop allocation at 32.
+Assign one owner per slot. Return verified slots after acceptance and reuse them before adding any.
+The shared helper `tools/worktree_budget.py` handles admission. Polls need no checkout.
+Mandatory fresh evidence directories and independent review isolation remain binding.
+
 ### Coordinator dispatch
 
 Inspect on takeover and every 30 minutes. Use [coordinator.md](../../../coordinator.md) for timer
@@ -535,7 +543,7 @@ does not extend a stage authorization.
 ### Worker cycle
 
 1. Fetch the queue and your reports. Resume active work first, then take the first ready card in your role's queue.
-   Use an isolated detached worktree and push to the remote task branch. If the work is running elsewhere, check the
+   Use an assigned isolated detached slot and push to the remote task branch. If the work is running elsewhere, check the
    recorded job ID before submitting again.
 2. Deliver the result or STOP through `coord/<role>`. Fetch the queue again immediately and take the next ready
    card. Continue independent cards while a dependency is blocked. Record the blocker and its owner.

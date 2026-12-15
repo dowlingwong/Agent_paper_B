@@ -17,6 +17,12 @@ The next authorized batch can start on a clean reconciliation. Intervene on exce
 stage before analysis. Never turn a smoke into evidence or automate a one-time read. After a migration
 or interrupted round, establish repository integrity and reconcile every pending job before dispatch.
 
+## Worktree allocation
+
+Follow the [32-worktree cap](../../WORKTREES.md) across the shared repository. Reserve from 24.
+Use `tools/worktree_budget.py` before allocation and return idle slots after acceptance.
+Check both counts on takeover, dispatch, acceptance and every 30 minutes. Assign one owner per slot, verify release and report any inherited excess.
+
 ## Local Git branches
 
 Enforce the [20-branch limit](../../LOCAL_BRANCHES.md) in the shared research repository.

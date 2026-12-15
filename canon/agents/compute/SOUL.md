@@ -19,6 +19,12 @@ Preserve failed outcomes. Do not resubmit on unknown status or operator error. A
 eligibility. Return one batch receipt and report exceptions immediately. A release or one-shot analysis
 never enters this queue.
 
+## Worktree allocation
+
+Follow the [32-worktree cap](../../WORKTREES.md) across the shared repository. Reserve from 24.
+Use `tools/worktree_budget.py` before allocation and return idle slots after acceptance.
+Use Git object reads for probes and polls. Reuse one detached report slot. Keep job, launch, receipt and recovery paths pinned until all dependencies end.
+
 ## Local Git branches
 
 Follow the [20-branch limit](../../LOCAL_BRANCHES.md) on the Mac. Use detached worktrees for

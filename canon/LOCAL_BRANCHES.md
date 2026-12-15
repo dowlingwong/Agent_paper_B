@@ -9,7 +9,8 @@ Keep `main`, all `coord/*` names and author branches. The manuscript, harness an
 
 At startup and before a task, report, retry, review or handoff, read this file from the fetched
 `origin/main`. Run `python3 -B tools/local_branches.py` from the current research checkout at that
-revision. Use a detached checkout of the published revision if the assigned checkout is older.
+revision. Use the published helper path from the primary checkout if your checkout is older.
+Follow [the shared worktree budget](WORKTREES.md) even when no new branch is created.
 Apply this rule to delegated reviewers and recovery rounds too.
 
 1. Use a clean, isolated **detached** task worktree. Every agent, including the Coordinator, creates
@@ -28,10 +29,10 @@ Apply this rule to delegated reviewers and recovery rounds too.
    worktree is clean, including staging and untracked files. Leave dirty, busy, locked, primary or
    uncertain worktrees intact. Never remove a worktree or discard files to meet the limit.
 
-The following example assumes an approved base, an unused path and a card’s remote task branch.
+The following example applies only when admission is available and the card requires isolation.
 
 ```sh
-git worktree add --detach "$work" "$base_sha"
+python3 -B tools/worktree_budget.py --add "$work" --base "$base_sha" --purpose routine
 # Complete the assigned work, commit and check it in this worktree.
 git -C "$work" push origin "HEAD:refs/heads/$task_branch"
 git ls-remote --refs origin "refs/heads/$task_branch"

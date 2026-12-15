@@ -2321,6 +2321,12 @@ Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `rev
 |---|---|
 | R1-LOCAL-BRANCH-LIMIT | **Author, 15 Dec 2026.** Keep at most 20 local branches across the shared research repository and linked worktrees. Use detached worktrees for agent work, with remote task branches and existing report destinations. After acceptance and durable publication the current Coordinator automatically archives eligible temporary local names under the [local branch rules](../../canon/LOCAL_BRANCHES.md). Recheck every 30 minutes. Protect active work, user branches, all files, worktrees, remote refs and unpublished history. This authorization covers reversible local ref archival only. |
 
+### 15 December 2026 (g) — shared worktree budget
+
+| ID | Decision |
+|---|---|
+| R1-WORKTREE-LIMIT | **Author requests a measured limit, 15 Dec 2026.** Apply [the worktree policy](../../canon/WORKTREES.md) alongside R1-LOCAL-BRANCH-LIMIT. Count all registered research worktrees, including the primary checkout. Reserve the last eight at 24 and stop new allocations at 32. The inherited excess counts in full. Use released slots after verified acceptance and inspect every 30 minutes. Preserve evidence isolation, active work and existing authority for file and worktree removal. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
