@@ -609,6 +609,9 @@ published drafts/figures; Local mid-round.
 **~02:50:** Gate B ACCEPT launch-08 draft (6145db61) → fresh proposer + watchdog + re-bind + final Gate A (G8-1); Compute checks PIDs each round and
 releases the proposer itself if the driver is dead (G8-2, SIGKILL gap); launch from tmux -L d3c-l08 (G8-3).
 
+**03:07 inspection:** G8-1 delivered (07928f9a; proposer + adapter + release watchdog live on TASL-7; attestation 4c36d3f5; final Gate A PASS; addendum I final
+97f360d3) → diff-only Gate B out. Writer verification rounds; Local idle.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
