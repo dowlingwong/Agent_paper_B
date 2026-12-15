@@ -517,3 +517,8 @@ Proposed reply (NOT yet given by the author): "同意：基础设施故障只重
 ## FYI (15 Dec 10:07) — TASL-2 unreachable since ≈08:41Z — author 10:45: "tasl7好了" (Compute to re-check TASL-2 and TASL-7)
 SSH times out and TASL-7 cannot ping it. Nothing of ours was running there. It is the D.3c worker host, so production cannot start until it is back. If you
 know of maintenance or can check it, please do; Compute keeps polling each round and will report when it answers.
+
+## TASL-2 still down (15 Dec 11:37) — needs a hand on the machine
+Re-check 10:22Z: TASL-2 (100.120.160.70) does not answer SSH, ping or `tailscale ping`, and is missing from `tailscale status` (first timeout ≈05:28Z).
+TASL-7 is fine (reachable; another user's 6 GiB process on its GPU). D.3c production cannot start without TASL-2 (review + signing can proceed meanwhile).
+Proposed reply (NOT yet given by the author): "TASL-2 我去看一下/重启，好了告诉你。" — or, if it stays down: "D.3c 正式实验 worker 改用 <host>。"

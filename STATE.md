@@ -671,6 +671,9 @@ recovery only + card_to_itself carried for the sensitivity analysis. Author: "ta
 Writer delivered R5 (a3231a33) applying the author rulings, flagging that the driver's recovery can still reopen completed work → Local follow-up (affected-unit
 only, card_to_itself carried). Tier-E of R5 + driver after that. TASL-2 still unreachable at 09:49Z; TASL-7 has a foreign 6 GiB process (not ours).
 
+**11:37 inspection:** TASL-2 still unreachable at 10:22Z (SSH/ping/tailscale ping fail; absent from tailscale status; first timeout ≈05:28Z) → author asked to
+check the machine. Local updated the driver tip ee61745c (R5 accepted with minors) — awaiting the recovery follow-up confirmation; Writer building previews.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
