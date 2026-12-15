@@ -642,6 +642,9 @@ jax312; held GPU-h incl. staging 13.56) → published on main 97417f5e (R1-D3C-S
 focused PASS; matched suite running). Writer: unsigned production pre-declaration R3 (b21f81cd; 201f2f07). → fresh Tier-E reviewer on R3 + watchdog fix.
 Local on the flake test fix.
 
+**~07:55:** production R3 Tier-E REVISE (reports/20261215-d3c-production-r3-review.md): retry rule (author), proposer unpinned, sigma rule, production-driver
+gate, projection w/o audits (stress ≈151–168 > 150), watchdog gaps → R4 (Writer) + Compute items; author asked on 4 points (AUTHOR.md).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`

@@ -504,3 +504,12 @@ Proposed reply (NOT yet given by the author), only to stop or cap: "D.3c smoke �
 Attempt 8 completed 8/8 campaigns (160/160 runs ok); validated, sealed summary and reviewed 144-campaign projection on main (97417f5e, R1-D3C-SMOKE-RESULT).
 Held GPU-h for the whole smoke incl. staging: 13.56. Production projection 77.7 GPU-h central; production reporting line 150 GPU-h. Next: production
 pre-declaration rebind → tier-E → coordinator signature → launch note; you will get the reporting-line notice before production starts.
+
+## D.3c production pre-declaration R3 — author items (15 Dec 07:55)
+Fresh Tier-E: REVISE (pins all correct; core science unchanged). Your call on four points:
+(1) **Retry after an infrastructure loss** — R3 drafted "halt and rerun all 144 campaigns"; R2 and your R1-CARD-SHARE rerun only the affected unit in a new
+attempt directory. Recommendation: affected-unit rerun (as R1-CARD-SHARE). (2) Per-task fallback prior wording. (3) The sentence that the comparisons
+"cannot isolate the value of reading an edit". (4) Campaigns that saw another user's GPU process: analyse them with all others and report a sensitivity
+analysis excluding them (recommended).
+Proposed reply (NOT yet given by the author): "同意：基础设施故障只重跑受影响的单元（按 R1-CARD-SHARE）；R3 的回退先验和'不能单独识别读 edit 的价值'两句措辞照写；
+见过他人进程的 campaign 正常纳入分析，另报排除它们的敏感性分析。"

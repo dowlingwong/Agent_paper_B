@@ -4,3 +4,17 @@ compute/20261213-10, 15 Dec ~06:50 item 2), revise the D.3c production pre-decla
 smoke-derived requirements (worker reserve ≥ 1,110 MiB; Breakout jax312; reporting line 150 GPU-h, projection 77.68 central; R1-D3C-FOREIGN-SHARE
 admission/mid-run rule; bounded monitor retry; release watchdog). Keep the scientific claims, arms, roster and analysis unchanged — flag any place where
 the smoke suggests a scientific change as a proposal for the author, not an edit. Report the diff; tier-E follows.
+
+## 15 Dec ~07:55 — fresh Tier-E on R3: REVISE (coord/coordinator reports/20261215-d3c-production-r3-review.md) → R4
+Pins verified (41 paper at both commits, 4 harness, watchdog). Mandatory (with Compute supplying values):
+1. **Retry rule:** restore R2's affected-unit rerun after an infrastructure loss (consistent with the author's R1-CARD-SHARE: "the same run is attempted
+   again in a new attempt directory"), NOT halt-and-rerun-all-144; make §6 (reissued calls) consistent with §8.4. Mark it "pending author confirmation".
+2. **Pin the proposer:** model id, GGUF/file sha256, llama.cpp build/commit, server flags, decoding params, response schema (from the smoke attestation).
+3. **State the controller sigma rule** (local = structural = per-node sigma; delta_n = 0 as in the smoke driver) so the production driver cannot change it.
+4. **Production driver as a named gate before signing:** list what must change from the smoke driver (task roster, attestation age > 24 h for a multi-day run,
+   the 600 s LLM transport timeout vs "no read timeout" — reconcile the text with the code or change the code).
+5. **Projection incl. audit runs:** Compute recomputes; if the stress case exceeds 150 GPU-h, say so (reporting line stays max(150, projection)).
+6. **Watchdog:** bind its final hash only after the matched suite passes; Compute fixes the heartbeat/liveness (no stale heartbeat outliving the wrapper),
+   non-blocking server (threaded or per-request timeout ≤ 20 s), release within 60 s.
+Three new wordings need the author (I have asked): per-task fallback prior; "cannot isolate the value of reading an edit"; analysis of campaigns that saw
+another user's process. Keep them marked "pending author".
