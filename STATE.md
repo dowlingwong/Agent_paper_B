@@ -1,3 +1,15 @@
+# PAUSED by the owner · 16 December 2026
+
+**All Paper B/C agent queues are suspended. No runnable cards, including direct handoffs.**
+This overrides every entry below until the owner explicitly restarts the project. End the current
+agent round safely. No dispatch, polling rounds, publication, retries, new reads, cleanup or automatic
+restart. Preserve local changes, active research jobs, evidence, journals, attempts and read state.
+The previous holder has been released. No session may take over while paused. The next configuration
+has one Science role for design and scientific review. Historical roles and signature instructions below
+are inactive. Read the published three-tier workflow before any later authorized resumption.
+
+## Historical queue before the pause
+
 # State — 15 Dec 2026 · research `main` 0bf3171ca · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
