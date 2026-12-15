@@ -1,0 +1,12 @@
+{
+ "all_pass": true,
+ "focused": {
+  "watchdog": {
+   "failed_or_error": false,
+   "passed": 6,
+   "skipped": false,
+   "summary": "6 passed in 15.50s"
+  }
+ },
+ "zero_skips": true
+}

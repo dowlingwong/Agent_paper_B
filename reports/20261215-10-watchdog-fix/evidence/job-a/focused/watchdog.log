@@ -1,0 +1,94 @@
+.F.FF.                                                                   [100%]
+=================================== FAILURES ===================================
+_______________ test_health_heartbeat_and_release_require_token ________________
+
+world = <function world.<locals>.make at 0x7172b18a4400>
+
+    def test_health_heartbeat_and_release_require_token(world):
+>       w = world()
+            ^^^^^^^
+
+r1/tests/test_d3c_proposer_release_watchdog.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_d3c_proposer_release_watchdog.py:146: in make
+    item = Watchdog(tmp_path / f"w{len(items)}", **kwargs).start()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/tests/test_d3c_proposer_release_watchdog.py:71: in __init__
+    self.dir.mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/d3c-wd-focused-gxoQlX/pytest-of-dowling/pytest-0/test_health_heartbeat_and_rele0/w0/proposer')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/d3c-wd-focused-gxoQlX/pytest-of-dowling/pytest-0/test_health_heartbeat_and_rele0/w0/proposer'
+
+../../../.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/pathlib.py:1311: FileNotFoundError
+_ test_heartbeat_silence_releases_without_http_release_and_writes_fallback_lease _
+
+world = <function world.<locals>.make at 0x7172b1813e20>
+
+    def test_heartbeat_silence_releases_without_http_release_and_writes_fallback_lease(world):
+>       w = world(heartbeat_timeout_s=1.0, lease_ended=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_d3c_proposer_release_watchdog.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_d3c_proposer_release_watchdog.py:146: in make
+    item = Watchdog(tmp_path / f"w{len(items)}", **kwargs).start()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/tests/test_d3c_proposer_release_watchdog.py:71: in __init__
+    self.dir.mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/d3c-wd-focused-gxoQlX/pytest-of-dowling/pytest-0/test_heartbeat_silence_release0/w0/proposer')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/d3c-wd-focused-gxoQlX/pytest-of-dowling/pytest-0/test_heartbeat_silence_release0/w0/proposer'
+
+../../../.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/pathlib.py:1311: FileNotFoundError
+_____________ test_heartbeats_keep_proposer_alive_until_they_stop ______________
+
+world = <function world.<locals>.make at 0x7172b1813ec0>
+
+    def test_heartbeats_keep_proposer_alive_until_they_stop(world):
+>       w = world(heartbeat_timeout_s=1.0, lease_ended=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_d3c_proposer_release_watchdog.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_d3c_proposer_release_watchdog.py:146: in make
+    item = Watchdog(tmp_path / f"w{len(items)}", **kwargs).start()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/tests/test_d3c_proposer_release_watchdog.py:71: in __init__
+    self.dir.mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/d3c-wd-focused-gxoQlX/pytest-of-dowling/pytest-0/test_heartbeats_keep_proposer_0/w0/proposer')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/d3c-wd-focused-gxoQlX/pytest-of-dowling/pytest-0/test_heartbeats_keep_proposer_0/w0/proposer'
+
+../../../.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/pathlib.py:1311: FileNotFoundError
+=========================== short test summary info ============================
+FAILED r1/tests/test_d3c_proposer_release_watchdog.py::test_health_heartbeat_and_release_require_token
+FAILED r1/tests/test_d3c_proposer_release_watchdog.py::test_heartbeat_silence_releases_without_http_release_and_writes_fallback_lease
+FAILED r1/tests/test_d3c_proposer_release_watchdog.py::test_heartbeats_keep_proposer_alive_until_they_stop
+3 failed, 3 passed in 0.30s

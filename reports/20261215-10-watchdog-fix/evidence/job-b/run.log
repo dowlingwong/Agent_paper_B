@@ -1,0 +1,40 @@
+[2026-12-15T06:09:58Z] remote-name=d3c-watchdog-fix-suites-20261215b task=compute/20261213-10 host=TASL-7
+[2026-12-15T06:09:58Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 (Python 3.12.15, numpy 2.4.4, pytest 9.0.3)
+Note: switching to '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Note: switching to '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+[2026-12-15T06:10:11Z] PASS: checkouts: paper_tip 65e4f7b38ff2cc67fb76a96da9ca90933a7c2d3c tree 1724f047fa9fd8aa165a7c407e7cdbebeed5e24c; paper_base 97417f5e7436b289a743199613d123ae86e6408b; harness_tip 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+[2026-12-15T06:10:27Z] focused watchdog: 6 passed in 15.50s
+FOCUSED_WATCHDOG {"failed_or_error": false, "passed": 6, "skipped": false, "summary": "6 passed in 15.50s"}
+[2026-12-15T06:10:27Z] PASS: focused watchdog lane passed with zero skips
