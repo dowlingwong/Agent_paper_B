@@ -8,3 +8,6 @@ and jax312; per-arm admission (A5 12,518 MiB incl. worker reserve ≥ 1,110 MiB;
 serially; affected-unit recovery (pending author confirmation — implement behind a flag that defaults to the R2/R1-CARD-SHARE behaviour); keep the
 controller sigma rule (local = structural = per-node sigma; delta_n = 0); Gate A stub rehearsal 3 nodes × 4 arms incl. audits. Hard-code NO commit.
 Tests for each PD item; focused lanes 0 skips; matched suite (0 new ids); independent review; report. Compute runs the TASL-2 parts of the tests on request.
+
+## 15 Dec ~10:45 — author confirmed affected-unit recovery (R1-D3C-PRODUCTION-AUTHOR-RULINGS): make it the only behaviour (no flag needed); the analysis
+must carry card_to_itself per campaign so the excluding sensitivity analysis is possible.

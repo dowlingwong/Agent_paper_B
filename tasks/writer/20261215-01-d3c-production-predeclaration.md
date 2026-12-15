@@ -18,3 +18,8 @@ Pins verified (41 paper at both commits, 4 harness, watchdog). Mandatory (with C
    non-blocking server (threaded or per-request timeout ≤ 20 s), release within 60 s.
 Three new wordings need the author (I have asked): per-task fallback prior; "cannot isolate the value of reading an edit"; analysis of campaigns that saw
 another user's process. Keep them marked "pending author".
+
+## 15 Dec ~10:45 — author rulings received (PLAN §10 15 Dec (d) R1-D3C-PRODUCTION-AUTHOR-RULINGS on main)
+All four "pending author" items are decided: affected-unit rerun (R1-CARD-SHARE); keep the per-task fallback prior and the "cannot isolate the value of
+reading an edit" wording as in R3; card_to_itself=false campaigns analysed with all others + a sensitivity analysis excluding them. Remove the "pending
+author" markers, cite the row, make §6/§8.4 consistent; fold in the classification fix (b5b223c1) and the missing first-campaign STOP fields → R5. Report.

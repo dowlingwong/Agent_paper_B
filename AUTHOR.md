@@ -505,7 +505,7 @@ Attempt 8 completed 8/8 campaigns (160/160 runs ok); validated, sealed summary a
 Held GPU-h for the whole smoke incl. staging: 13.56. Production projection 77.7 GPU-h central; production reporting line 150 GPU-h. Next: production
 pre-declaration rebind → tier-E → coordinator signature → launch note; you will get the reporting-line notice before production starts.
 
-## D.3c production pre-declaration R3 — author items (15 Dec 07:55)
+## RESOLVED 15 Dec ~10:45 (author agreed to all four; PLAN R1-D3C-PRODUCTION-AUTHOR-RULINGS) — was: D.3c production pre-declaration R3 — author items (15 Dec 07:55)
 Fresh Tier-E: REVISE (pins all correct; core science unchanged). Your call on four points:
 (1) **Retry after an infrastructure loss** — R3 drafted "halt and rerun all 144 campaigns"; R2 and your R1-CARD-SHARE rerun only the affected unit in a new
 attempt directory. Recommendation: affected-unit rerun (as R1-CARD-SHARE). (2) Per-task fallback prior wording. (3) The sentence that the comparisons
@@ -514,6 +514,6 @@ analysis excluding them (recommended).
 Proposed reply (NOT yet given by the author): "同意：基础设施故障只重跑受影响的单元（按 R1-CARD-SHARE）；R3 的回退先验和'不能单独识别读 edit 的价值'两句措辞照写；
 见过他人进程的 campaign 正常纳入分析，另报排除它们的敏感性分析。"
 
-## FYI (15 Dec 10:07) — TASL-2 unreachable since ≈08:41Z
+## FYI (15 Dec 10:07) — TASL-2 unreachable since ≈08:41Z — author 10:45: "tasl7好了" (Compute to re-check TASL-2 and TASL-7)
 SSH times out and TASL-7 cannot ping it. Nothing of ours was running there. It is the D.3c worker host, so production cannot start until it is back. If you
 know of maintenance or can check it, please do; Compute keeps polling each round and will report when it answers.

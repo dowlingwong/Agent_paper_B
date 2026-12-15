@@ -664,6 +664,9 @@ classification discrepancy in R4 (d9e3fa23) — goes to the R4 Tier-E.
 
 **10:37 heartbeat:** TASL-2 still unreachable; Local still on production-driver suites (local); Writer corrected the shared-campaign classification in R4 (b5b223c1).
 
+**~10:45 (author):** agreed to all four R4 items → PLAN R1-D3C-PRODUCTION-AUTHOR-RULINGS on main; Writer → R5 without "pending author"; Local: affected-unit
+recovery only + card_to_itself carried for the sensitivity analysis. Author: "tasl7好了" → Compute re-checks TASL-2/TASL-7 reachability and state.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
