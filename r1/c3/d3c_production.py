@@ -1,0 +1,2384 @@
+"""D.3c production driver (T1 descriptive stage; pre-signature gate).
+
+This module implements the production stage alongside the closed engineering
+smoke driver.  It refuses to run unless a production launch is fully bound by a
+signed note, launch binding, production runtime and launch spec.  It removes the
+smoke-only node/seed assumptions and adds the PD-1..PD-10 production
+requirements: the 144-campaign roster, hash-linked proposer attestation renewal,
+no LLM read deadline, sibling delegated cgroup scopes with a live fork/join
+probe, Route-1 data links with a no-data Breakout path, per-arm memory admission
+and A5 OOM classification, serial C6 audits, a full runtime path/argv walk,
+affected-unit recovery behind a policy flag and a Gate-A stub rehearsal.
+
+Nothing here authorises a production lease, model call or evidence read.  All
+host, model and audit backends are injectable so desk tests stay synthetic.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import http.client
+import json
+import math
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, Callable, Mapping, Sequence
+from urllib.parse import urlparse
+from urllib.request import urlopen
+
+from r1.c3 import d3c_audit as A
+from r1.c3 import d3c_control as CC
+from r1.c3 import d3c_namespaces as N
+from r1.c3 import d3c_outcome as O
+from r1.c3 import d3c_placement as P
+from r1.c3 import d3c_runner as R
+from r1.c3 import d3c_sidecar as DS
+from r1.c3 import d3c_smoke as S
+from r1.c3 import d3c_tree as T
+from r1.c3.d3_sidecar import SidecarLost, SidecarPinMismatch
+from r1.c3.prior_model import Forecast
+
+STAGE = R.PRODUCTION_STAGE
+RUNTIME_SCHEMA = "d3c_t1_descriptive_runtime/v1"
+SUMMARY_SCHEMA = "r1_d3c_production_summary/v1"
+CLASSIFICATION = "DESCRIPTIVE"
+RENEWAL_SCHEMA = "d3c_proposer_attestation_renewal/v1"
+FINAL_FIXTURE_SCHEMA = S.FINAL_FIXTURE_SCHEMA
+MATCHED_SUITE_SCHEMA = S.MATCHED_SUITE_SCHEMA
+PRIOR_ATTEMPTS_SCHEMA = S.PRIOR_ATTEMPTS_SCHEMA
+PROPOSER_ATTESTATION_SCHEMA = S.PROPOSER_ATTESTATION_SCHEMA
+LAUNCH_FIXTURE_SCHEMA = S.LAUNCH_FIXTURE_SCHEMA
+LAUNCH_FIXTURE_IDENTITY_FIELDS = S.LAUNCH_FIXTURE_IDENTITY_FIELDS
+LAUNCH_FIXTURE_DIGEST_FIELDS = S.LAUNCH_FIXTURE_DIGEST_FIELDS
+LAUNCH_FIXTURE_KEYS = S.LAUNCH_FIXTURE_KEYS
+LAUNCH_FIXTURE_BUNDLE_SCHEMA = "d3c_production_launch_fixtures/v1"
+FOCUSED_EVIDENCE_SCHEMA = S.FOCUSED_EVIDENCE_SCHEMA
+PRODUCTION_FOCUSED_KEYS = ("final_fixture", "focused_tests", "gate_a", "launch_fixture",
+                           "audit_readiness")
+PROPOSER_ATTESTATION_MAX_AGE_S = 24 * 60 * 60
+ATTESTATION_RENEWAL_MAX_GAP_S = 12 * 60 * 60
+PROPOSER_ATTESTATION_FUTURE_SKEW_S = 5 * 60
+NO_READ_DEADLINE_SENTINEL = None
+DEFAULT_CONNECT_TIMEOUT_S = 10.0
+DEFAULT_HEALTH_TIMEOUT_S = 30.0
+WORKER_RESERVE_MIN_MIB = 1110
+SIDECAR_RESERVE_MIN_MIB = 9360
+HEADROOM_MIN_MIB = 2048
+NON_A5_MIN_FREE_MIB = WORKER_RESERVE_MIN_MIB + HEADROOM_MIN_MIB
+A5_MIN_FREE_MIB = WORKER_RESERVE_MIN_MIB + SIDECAR_RESERVE_MIN_MIB + HEADROOM_MIN_MIB
+NODE_ENVIRONMENTS = {
+    "mlab_cifar10": "torch312",
+    "mlgym_fmnist": "torch312",
+    "mlgym_breakout_minatar": "jax312",
+}
+CUDA_IMAGE_NODES = frozenset({"mlab_cifar10", "mlgym_fmnist"})
+BREAKOUT_NODE = "mlgym_breakout_minatar"
+DRIVER_INTERPRETER = "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3"
+REQUIRED_PAPER_PINS = (
+    "r1/c3/d3c_production.py", "r1/c3/d3c_runner.py", "r1/c3/d3c_control.py",
+    "r1/c3/d3c_smoke.py", "r1/c3/d3c_audit.py", "r1/c3/d3c_outcome.py",
+    "r1/c3/d3c_placement.py", "r1/c3/d3c_namespaces.py", "r1/c3/d3c_sidecar.py",
+    "r1/c3/d3c_tree.py", "r1/c3/d3c_features.py", "r1/c3/d3_sidecar.py",
+)
+REQUIRED_HARNESS_PINS = (
+    "src/autoresearch/trackg/campaign_v2_diff.py",
+    "src/autoresearch/trackg/controller_v2_diff.py",
+    "src/autoresearch/trackg/manager_v2_diff.py",
+    "src/autoresearch/trackg/node_template.py",
+    "src/autoresearch/trackg/runner.py",
+)
+PRODUCTION_NOTE_KEYS = S.NOTE_KEYS
+PROPOSER_IDENTITY_KEYS = frozenset({
+    "model", "base_url", "model_file_sha256", "server_build_sha256", "adapter_sha256",
+    "context_tokens", "thinking", "schema", "cache_prompt",
+})
+ATTESTATION_KEYS = frozenset({
+    "schema", "host", "gpu_uuid", "gpu_model", "base_url", "lease_path", "lease_held", "pid",
+    "model_file_sha256", "server_build_sha256", "observed_utc",
+})
+RENEWAL_KEYS = frozenset({
+    "schema", "renewal_of_sha256", "observed_utc", "host", "gpu_uuid", "gpu_model", "base_url",
+    "lease_path", "lease_held", "pid", "model_file_sha256", "server_build_sha256",
+    "live_health_digest", "adapter_sha256",
+})
+NODE_CONFIG_KEYS = frozenset({
+    "node_spec_path", "node_spec_sha256", "node_dir", "environment", "interpreter",
+    "measured_run_seconds", "start_code_sha256", "dataset_manifest_sha256", "data_path",
+})
+ENV_KEYS = frozenset({
+    "python", "python_version", "numpy", "torch", "jax", "xla_python_client_preallocate",
+})
+RECOVERY_MODES = ("r2_card_share_unit", "affected_work_only")
+ALLOWLISTED_INFRA_LOSSES = frozenset({
+    "shared_card_resource_loss", "lost_verification_run", "manager_transport_loss",
+    "card_share_timeout_or_oom", "confirmed_lost_connection",
+})
+INELIGIBLE_LOSSES = frozenset({
+    "operator_error", "refusal", "ambiguous_acknowledgement", "unknown_job_state",
+    "conflicting_receipt", "unreconciled_charge", "nonfinite_or_failed_audit",
+    "scientific_failure", "invalid_proposal", "signed_stop",
+})
+PUBLIC_ERROR = S.SmokeStop
+
+
+class ProductionStop(PUBLIC_ERROR):
+    """A production STOP; preserve the scene and do not dispatch another unit."""
+
+
+class ProductionConfigError(ValueError):
+    """A malformed production binding or runtime."""
+
+
+class TransportConnectError(RuntimeError):
+    """A bounded-connect failure on the production LLM transport."""
+
+
+def _read(path: str | Path, label: str, *, synthetic_fixture: bool = False) -> bytes:
+    return S._read_authority_bytes(path, label, synthetic_fixture=synthetic_fixture)
+
+
+def _json(path: str | Path, expected: str, label: str, *, synthetic_fixture: bool = False) -> dict[str, Any]:
+    raw = _read(path, label, synthetic_fixture=synthetic_fixture)
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ProductionStop(f"{label} differs from its pin")
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ProductionStop(f"{label} is not valid JSON") from exc
+    if not isinstance(payload, dict):
+        raise ProductionStop(f"{label} must be a JSON object")
+    return payload
+
+
+def _mapping_sha(value: Mapping[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
+                                     allow_nan=False).encode()).hexdigest()
+
+
+def _sha_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha_file(path: str | Path) -> str:
+    return _sha_bytes(_read(path, "bound file"))
+
+
+def _utc(value: str) -> datetime:
+    if not isinstance(value, str) or not S.UTC.fullmatch(value):
+        raise ProductionStop(f"invalid UTC timestamp {value!r}")
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except ValueError as exc:
+        raise ProductionStop(f"invalid UTC timestamp {value!r}") from exc
+
+
+def _utc_now(now: datetime | None = None) -> datetime:
+    if now is None:
+        return datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        return now.replace(tzinfo=timezone.utc)
+    return now.astimezone(timezone.utc)
+
+
+def load_production_note(path: str | Path, expected_sha256: str) -> tuple[dict[str, str], str]:
+    raw = _read(path, "signed production note")
+    digest = _sha_bytes(raw)
+    if digest != expected_sha256:
+        raise ProductionStop("the signed production note SHA-256 differs from the launch input")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeError as exc:
+        raise ProductionStop("the signed production note is not UTF-8") from exc
+    if "approved: false" in text:
+        raise ProductionStop("the production note contains approved: false")
+    blocks = S._fenced_blocks(text)
+    if not blocks:
+        raise ProductionStop("the signed production note has no fenced binding block")
+    fields: dict[str, str] = {}
+    for line in blocks[-1]:
+        match = re.fullmatch(r"([a-z_0-9]+): (.*)", line)
+        if not match or match.group(1) in fields:
+            raise ProductionStop("the signed production note block is malformed or repeats a key")
+        fields[match.group(1)] = match.group(2).strip()
+    if set(fields) != PRODUCTION_NOTE_KEYS:
+        raise ProductionStop(f"the signed production note keys differ from {sorted(PRODUCTION_NOTE_KEYS)}")
+    if fields["approved"] != "true" or fields["stage"] != STAGE or \
+            fields["classification"] != CLASSIFICATION:
+        raise ProductionStop("the note is not an approved D.3c production note")
+    for key in ("signed_by", "signed_utc"):
+        if not fields[key] or fields[key].startswith("<"):
+            raise ProductionStop(f"the signed production note has an unsigned {key}")
+    _utc(fields["signed_utc"])
+    for key in ("paper_commit", "harness_commit"):
+        if not S.COMMIT.fullmatch(fields[key]):
+            raise ProductionStop(f"the signed production note has an invalid {key}")
+    for key in ("launch_spec_sha256", "independent_review_commit", "launch_id_and_fresh_attempt_root"):
+        if fields[key] == "<pin>":
+            continue
+        if not fields[key] or "<" in fields[key] or ">" in fields[key]:
+            raise ProductionStop(f"the signed production note has an unresolved {key}")
+    if fields["launch_spec_sha256"] != "<pin>" and not S.HEX.fullmatch(fields["launch_spec_sha256"]):
+        raise ProductionStop("the signed production note has an invalid launch_spec_sha256")
+    if fields["independent_review_commit"] != "<pin>" and not S.COMMIT.fullmatch(fields["independent_review_commit"]):
+        raise ProductionStop("the signed production note has an invalid independent_review_commit")
+    if fields["baseline_policy"] != "counted_in_w" or fields["verify_seed_policy"] != "per_call":
+        raise ProductionStop("the signed production note does not bind the author-selected D.3c policies")
+    return fields, digest
+
+
+def load_production_spec(path: str | Path, expected_sha256: str) -> tuple[R.LaunchSpec, str]:
+    raw = _read(path, "production launch spec")
+    digest = _sha_bytes(raw)
+    if digest != expected_sha256:
+        raise ProductionStop("the production launch spec SHA-256 differs from the signed note")
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ProductionStop(f"the production launch spec is invalid: {exc}") from exc
+    try:
+        spec = R.LaunchSpec.from_launch(payload)
+    except R.D3CRunnerError as exc:
+        raise ProductionStop(str(exc)) from exc
+    if spec.stage != STAGE:
+        raise ProductionStop("the production driver accepts only stage d3c_t1_descriptive")
+    if spec.baseline_policy != "counted_in_w" or spec.verify_seed_policy != "per_call" or \
+            spec.fixed_verify_call_index is not None:
+        raise ProductionStop("D.3c production fixes counted_in_w and per_call with no fixed call index")
+    if tuple(spec.nodes) != tuple(N.NODES):
+        raise ProductionStop("the production driver requires the three pinned nodes")
+    if len(roster_units(spec)) != 144:
+        raise ProductionStop("the production roster is not exactly 144 campaigns")
+    return spec, digest
+
+
+def load_production_runtime(path: str | Path, expected_sha256: str) -> tuple[dict[str, Any], str]:
+    raw = _read(path, "production runtime")
+    digest = _sha_bytes(raw)
+    if digest != expected_sha256:
+        raise ProductionStop("the production runtime SHA-256 differs from the launch spec")
+    try:
+        runtime = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ProductionStop(f"the production runtime is invalid: {exc}") from exc
+    if not isinstance(runtime, dict) or runtime.get("schema") != RUNTIME_SCHEMA:
+        raise ProductionStop(f"the production runtime must use {RUNTIME_SCHEMA}")
+    return runtime, digest
+
+
+def roster_units(spec: R.LaunchSpec) -> list[tuple[str, str, int]]:
+    """Root-major production roster: (arm, node, seed), one root = node/seed.
+
+    The scheduled unit is one complete task/start with its four arms and audits;
+    campaign records still identify arm/node/seed and C7 orders its table
+    independently.
+    """
+    units: list[tuple[str, str, int]] = []
+    for node in spec.nodes:
+        for seed in spec.instance_seeds[node]:
+            for arm in spec.arms:
+                units.append((arm, node, seed))
+    return units
+
+
+def root_units(spec: R.LaunchSpec) -> list[tuple[str, int]]:
+    return [(node, seed) for node in spec.nodes for seed in spec.instance_seeds[node]]
+
+
+def assert_production_roster(spec: R.LaunchSpec) -> dict[str, Any]:
+    units = roster_units(spec)
+    expected = [(arm, node, seed) for node in N.NODES
+                for seed in range(N.INSTANCE_BLOCKS[node][0], N.INSTANCE_BLOCKS[node][1] + 1)
+                for arm in O.ARMS]
+    if units != expected or len(units) != 144:
+        raise ProductionStop("the production roster differs from 3 nodes x 12 seeds x 4 arms")
+    if any(seed in N.SMOKE_INSTANCE_SEEDS for _arm, _node, seed in units):
+        raise ProductionStop("a smoke instance seed appears in the production roster")
+    return {"roster": len(units), "roots": len(root_units(spec)),
+            "nodes": list(spec.nodes), "arms": list(spec.arms),
+            "instance_seeds": {node: list(spec.instance_seeds[node]) for node in spec.nodes}}
+
+
+def build_constants(path: str | Path, expected_sha256: str, nodes: Sequence[str]):
+    """Load the per-node A1/A2 vectors and the controller noise scales.
+
+    The controller scale is structural: sigma_local = sigma_structural =
+    sigma_node and delta_n = 0.0 for every node.  C7 alone divides by
+    sigma_joint.
+    """
+    from r1.c3.d3 import adapter
+    raw = _read(path, "A2 constants")
+    if _sha_bytes(raw) != expected_sha256:
+        raise ProductionStop("A2 constants differ from their launch-spec pin")
+    try:
+        obj = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ProductionStop("A2 constants are not valid JSON") from exc
+    entries = obj.get("nodes") if isinstance(obj, dict) else None
+    if not isinstance(entries, dict):
+        raise ProductionStop("A2 constants lack the nodes table")
+    if set(nodes) - set(entries):
+        raise ProductionStop(f"A2 constants miss nodes {sorted(set(nodes) - set(entries))}")
+    vectors: dict[str, dict[str, tuple[float, ...]]] = {"A1": {}, "A2": {}}
+    noise: dict[str, dict[str, float]] = {}
+    for node in nodes:
+        entry = entries[node]
+        if not isinstance(entry, dict):
+            raise ProductionStop(f"A2 constants entry for {node} is malformed")
+        sigma = float(entry["sigma_node"])
+        if not math.isfinite(sigma) or sigma <= 0:
+            raise ProductionStop(f"{node} sigma_node is invalid")
+        for arm in ("A1", "A2"):
+            if arm not in entry or not isinstance(entry[arm], list) or len(entry[arm]) != 12:
+                raise ProductionStop(f"{node} {arm} vector is malformed")
+            values = tuple(float(value) for value in entry[arm])
+            if any(not math.isfinite(value) for value in values):
+                raise ProductionStop(f"{node} {arm} vector is not finite")
+            vectors[arm][node] = values
+        noise[node] = {"sigma_node": sigma, "sigma_local": sigma,
+                       "sigma_structural": sigma, "delta_n": 0.0}
+    return adapter.Constants(vectors=vectors, noise=noise, ladder={})
+
+
+def _validate_env_record(name: str, record: Any, node: str) -> dict[str, Any]:
+    if name != NODE_ENVIRONMENTS[node]:
+        raise ProductionStop(f"{node} must use worker environment {NODE_ENVIRONMENTS[node]}")
+    if not isinstance(record, dict) or set(record) != ENV_KEYS:
+        raise ProductionStop(f"environment {name} must carry exactly {sorted(ENV_KEYS)}")
+    if not isinstance(record["python"], str) or not record["python"].startswith("/"):
+        raise ProductionStop(f"environment {name} python must be an absolute path")
+    for key in ("python_version", "numpy"):
+        if not isinstance(record[key], str) or not record[key]:
+            raise ProductionStop(f"environment {name} {key} must be a non-empty string")
+    if node in CUDA_IMAGE_NODES:
+        if not isinstance(record["torch"], str) or not record["torch"] or record["jax"] is not None:
+            raise ProductionStop(f"{node} uses torch312 and must bind torch with no JAX")
+    elif node == BREAKOUT_NODE:
+        if not isinstance(record["jax"], str) or not record["jax"] or record["torch"] is not None:
+            raise ProductionStop("Breakout uses jax312 and must bind JAX with no torch")
+        if record["xla_python_client_preallocate"] is not False:
+            raise ProductionStop("Breakout requires XLA_PYTHON_CLIENT_PREALLOCATE=false")
+    else:
+        raise ProductionStop(f"unknown production node {node}")
+    if type(record["xla_python_client_preallocate"]) is not bool:
+        raise ProductionStop("environment xla_python_client_preallocate must be boolean")
+    return {"name": name, **record}
+
+
+def validate_node_spec(node: str, spec: R.LaunchSpec, runtime: Mapping[str, Any]) -> dict[str, Any]:
+    nodes = runtime.get("nodes")
+    if not isinstance(nodes, dict) or set(nodes) != set(spec.nodes):
+        raise ProductionStop("runtime nodes must cover exactly the launch nodes")
+    cfg = nodes[node]
+    if not isinstance(cfg, dict) or set(cfg) != NODE_CONFIG_KEYS:
+        raise ProductionStop(f"runtime node config {node} must carry exactly {sorted(NODE_CONFIG_KEYS)}")
+    if cfg["node_spec_sha256"] != spec.node_spec_sha256[node]:
+        raise ProductionStop(f"{node} runtime node_spec_sha256 differs from the launch spec")
+    _refuse = S._refuse_protected_runtime_path(cfg["node_spec_path"], f"{node} node spec")
+    raw = _read(cfg["node_spec_path"], f"{node} node spec")
+    if _sha_bytes(raw) != spec.node_spec_sha256[node]:
+        raise ProductionStop(f"{node} node spec differs from its launch pin")
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ProductionStop(f"{node} node spec is not valid JSON") from exc
+    if not isinstance(payload, dict):
+        raise ProductionStop(f"{node} node spec must be an object")
+    if payload.get("name") != node:
+        raise ProductionStop(f"node spec name {payload.get('name')!r} differs from {node!r}")
+    if payload.get("suite") != N.NODE_SUITES[node]:
+        raise ProductionStop(f"{node} node spec suite differs from {N.NODE_SUITES[node]!r}")
+    if payload.get("metric_direction") != spec.metric_directions[node]:
+        raise ProductionStop(f"{node} metric direction differs from the launch pin")
+    metric = payload.get("metric_name")
+    if not isinstance(metric, str) or not metric.strip():
+        raise ProductionStop(f"{node} node spec has no metric_name")
+    budget = payload.get("run_budget")
+    if not isinstance(budget, dict) or budget.get("kind") not in ("steps", "seconds", "minutes") or \
+            type(budget.get("value")) is not int or budget["value"] <= 0:
+        raise ProductionStop(f"{node} node spec run_budget is malformed")
+    if payload.get("isolation") is None:
+        raise ProductionStop(f"{node} must use the reviewed isolated node spec")
+    env_name = cfg["environment"]
+    env_record = runtime.get("environments", {}).get(env_name) if isinstance(runtime.get("environments"), dict) else None
+    env = _validate_env_record(env_name, env_record, node)
+    if cfg["interpreter"] != env["python"]:
+        raise ProductionStop(f"{node} interpreter differs from its environment python")
+    if env_name == "jax312" and runtime.get("environments", {}).get("jax312", {}).get(
+            "xla_python_client_preallocate") is not False:
+        raise ProductionStop("jax312 must bind XLA_PYTHON_CLIENT_PREALLOCATE=false")
+    if type(cfg["measured_run_seconds"]) not in (int, float) or \
+            not math.isfinite(float(cfg["measured_run_seconds"])) or cfg["measured_run_seconds"] <= 0:
+        raise ProductionStop(f"{node} measured_run_seconds must be finite and positive")
+    return {"node": node, "suite": payload["suite"], "metric_name": metric,
+            "metric_direction": payload["metric_direction"], "run_budget": budget,
+            "environment": env_name, "interpreter": cfg["interpreter"],
+            "measured_run_seconds": float(cfg["measured_run_seconds"])}
+
+
+def _validate_node_links(root: Path, node: str, cfg: Mapping[str, Any]) -> None:
+    root = Path(root)
+    if root.is_symlink() or not root.is_dir():
+        raise ProductionStop(f"{node} node_dir is absent, not a directory, or a symlink")
+    entries = sorted(root.iterdir(), key=lambda p: p.name)
+    data = root / "data"
+    for entry in entries:
+        if entry.name == "data":
+            continue
+        if entry.is_symlink():
+            raise ProductionStop(f"{node} has an extra top-level symlink {entry.name}")
+    if node == BREAKOUT_NODE:
+        if data.exists() or data.is_symlink():
+            raise ProductionStop("Breakout must use the no-data simulator path without a data directory")
+        if cfg.get("dataset_manifest_sha256") is not None:
+            raise ProductionStop("Breakout must not bind a dataset manifest")
+        if cfg.get("data_path") != "none":
+            raise ProductionStop("Breakout data_path must be 'none'")
+        return
+    if not data.is_symlink():
+        raise ProductionStop(f"{node} must keep data as a top-level external symlink")
+    target = data.resolve()
+    if not target.is_dir() or target.is_relative_to(root.resolve()):
+        raise ProductionStop(f"{node} data symlink must resolve to an external dataset directory")
+    expected = cfg.get("dataset_manifest_sha256")
+    if not isinstance(expected, str) or not S.HEX.fullmatch(expected):
+        raise ProductionStop(f"{node} binds no valid dataset manifest sha256")
+    manifest_path = target / "data_manifest.json"
+    if manifest_path.is_symlink() or not manifest_path.is_file():
+        raise ProductionStop(f"{node} data manifest is absent or not a regular file")
+    manifest = _read(manifest_path, f"{node} data manifest")
+    if _sha_bytes(manifest) != expected:
+        raise ProductionStop(f"{node} dataset manifest differs from its bound sha256")
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        current = Path(dirpath)
+        for name in list(dirnames) + list(filenames):
+            path = current / name
+            if current == root and name == "data":
+                continue
+            if path.is_symlink():
+                raise ProductionStop(f"{node} has a nested or extra symlink {path.relative_to(root)}")
+
+
+def validate_node_tree(node: str, spec: R.LaunchSpec, runtime: Mapping[str, Any]) -> dict[str, Any]:
+    cfg = runtime["nodes"][node]
+    root = Path(cfg["node_dir"])
+    S._refuse_protected_runtime_path(root, f"{node} node_dir")
+    _validate_node_links(root, node, cfg)
+    try:
+        digest, manifest = S._node_code_manifest(root)
+    except PUBLIC_ERROR as exc:
+        raise ProductionStop(str(exc)) from exc
+    if digest != cfg["start_code_sha256"]:
+        raise ProductionStop(f"{node} node-kit code manifest differs from its runtime start_code_sha256")
+    return {"node": node, "node_dir": str(root), "start_code_sha256": digest,
+            "dataset_manifest_sha256": cfg["dataset_manifest_sha256"],
+            "files": len(manifest["files"]),
+            "data_path": cfg["data_path"]}
+
+
+def dataset_map_digest(runtime: Mapping[str, Any]) -> str:
+    return _mapping_sha({node: runtime["nodes"][node]["dataset_manifest_sha256"]
+                         for node in sorted(runtime["nodes"])})
+
+
+def start_code_map_digest(runtime: Mapping[str, Any]) -> str:
+    return _mapping_sha({node: runtime["nodes"][node]["start_code_sha256"]
+                         for node in sorted(runtime["nodes"])})
+
+
+def validate_node_roots(spec: R.LaunchSpec, runtime: Mapping[str, Any]) -> dict[str, Any]:
+    if not isinstance(runtime.get("nodes"), dict) or set(runtime["nodes"]) != set(spec.nodes):
+        raise ProductionStop("runtime nodes differ from the launch nodes")
+    records = {}
+    for node in spec.nodes:
+        spec_record = validate_node_spec(node, spec, runtime)
+        tree_record = validate_node_tree(node, spec, runtime)
+        records[node] = {**spec_record, **tree_record}
+    if spec.pins["dataset"] != dataset_map_digest(runtime):
+        raise ProductionStop("launch-spec dataset pin differs from the per-node dataset manifest map")
+    if spec.pins["start_code"] != start_code_map_digest(runtime):
+        raise ProductionStop("launch-spec start_code pin differs from the per-node node-kit map")
+    return records
+
+
+def validate_cgroup_scopes(runtime: Mapping[str, Any], spec: R.LaunchSpec, *, live: bool = False) -> dict[str, Any]:
+    driver = runtime.get("driver_cgroup_scope")
+    worker = runtime.get("worker_cgroup_parent")
+    if not isinstance(driver, str) or not driver or not driver.startswith("/") or \
+            not isinstance(worker, str) or not worker or not worker.startswith("/"):
+        raise ProductionStop("driver_cgroup_scope and worker_cgroup_parent must be absolute cgroup v2 paths")
+    if driver == worker:
+        raise ProductionStop("driver and worker cgroup scopes must be siblings, not the same path")
+    dp, wp = Path(driver), Path(worker)
+    if dp.is_relative_to(wp) or wp.is_relative_to(dp):
+        raise ProductionStop("driver and worker cgroup scopes must be siblings, not nested")
+    if dp.parent != wp.parent or not dp.parent.name.endswith(".slice"):
+        raise ProductionStop("driver and worker cgroup scopes must be sibling delegated scopes under a slice")
+    if not live:
+        return {"driver_scope": driver, "worker_scope": worker, "parent": str(dp.parent),
+                "delegated": True}
+    for label, scope in (("driver", dp), ("worker", wp)):
+        if scope.is_symlink() or not scope.is_dir():
+            raise ProductionStop(f"{label} cgroup scope is not a concrete directory")
+        if not (scope / "cgroup.procs").is_file() or not (scope / "cgroup.controllers").is_file():
+            raise ProductionStop(f"{label} cgroup scope is not a delegated cgroup v2 scope")
+    memory_max = (wp / "memory.max").read_text(encoding="ascii").strip()
+    swap_max = (wp / "memory.swap.max").read_text(encoding="ascii").strip()
+    expected = S._memory_limit_bytes(runtime["worker_memory_limit"])
+    if not memory_max.isdigit() or int(memory_max) != expected:
+        raise ProductionStop("worker cgroup memory.max differs from worker_memory_limit")
+    if swap_max != "0":
+        raise ProductionStop("worker cgroup must set memory.swap.max=0")
+    return {"driver_scope": driver, "worker_scope": worker, "parent": str(dp.parent),
+            "delegated": True, "memory_max": memory_max, "memory_swap_max": swap_max}
+
+
+def join_cgroup_preexec(worker_scope: str | Path):
+    """Return a Linux preexec that joins the child into the worker scope."""
+    path = Path(worker_scope) / "cgroup.procs"
+
+    def join() -> None:
+        if not path.is_file():
+            raise OSError(f"cgroup.procs is absent: {path}")
+        Path(path).write_text("0\n", encoding="ascii")
+    return join
+
+
+def run_fork_join_probe(driver_scope: str | Path, worker_scope: str | Path, *,
+                        executor: Callable[[str, str], Mapping[str, Any]] | None = None) -> dict[str, Any]:
+    """Prove a child can fork, join the worker scope and exit there."""
+    if executor is not None:
+        record = dict(executor(str(driver_scope), str(worker_scope)))
+        if record.get("pass") is not True or not record.get("joined") or not record.get("child_pid"):
+            raise ProductionStop("injected fork/join probe did not prove a joined child")
+        return record
+    if not sys.platform.startswith("linux"):
+        raise ProductionStop("the live cgroup fork/join probe requires Linux")
+    script = ("import sys;"
+              "p=sys.argv[1];"
+              "open(p+'/cgroup.procs','w').write('0\\n');"
+              "print(open('/proc/self/cgroup').read())")
+    try:
+        out = subprocess.check_output([sys.executable, "-c", script, str(worker_scope)],
+                                      preexec_fn=join_cgroup_preexec(worker_scope), text=True,
+                                      timeout=10)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ProductionStop(f"cgroup fork/join probe failed: {exc}") from exc
+    if str(worker_scope) not in out and Path(str(worker_scope)).name not in out:
+        raise ProductionStop("the fork/join probe child did not join the worker scope")
+    return {"pass": True, "joined": True, "child_pid": os.getpid(), "scope": str(worker_scope),
+            "evidence": out.strip()[:512]}
+
+
+def arm_memory_requirements(spec: R.LaunchSpec, runtime: Mapping[str, Any], arm: str) -> dict[str, int]:
+    if arm not in spec.arms:
+        raise ProductionStop(f"arm {arm!r} is outside the launch roster")
+    worker = runtime.get("worker_reserve_mib")
+    sidecar = runtime.get("sidecar_reserve_mib")
+    headroom = runtime.get("headroom_mib")
+    for name, value in (("worker_reserve_mib", worker), ("sidecar_reserve_mib", sidecar),
+                        ("headroom_mib", headroom)):
+        if type(value) is not int or value < 0:
+            raise ProductionStop(f"{name} must be a non-negative integer")
+    worker_reserve = max(int(spec.worker["required_mib"]), worker, WORKER_RESERVE_MIN_MIB)
+    headroom_mib = max(headroom, HEADROOM_MIN_MIB)
+    sidecar_reserve = max(sidecar, SIDECAR_RESERVE_MIN_MIB) if arm == "A5" else 0
+    required = worker_reserve + headroom_mib + sidecar_reserve
+    minimum = A5_MIN_FREE_MIB if arm == "A5" else NON_A5_MIN_FREE_MIB
+    if required < minimum:
+        raise ProductionStop(f"{arm} admission threshold {required} MiB is below the signed minimum {minimum}")
+    return {"worker_reserve_mib": worker_reserve, "headroom_mib": headroom_mib,
+            "sidecar_reserve_mib": sidecar_reserve, "required_free_mib": required,
+            "minimum_free_mib": minimum}
+
+
+def admit_production_arm(arm: str, spec: R.LaunchSpec, runtime: Mapping[str, Any], *,
+                         card: Mapping[str, Any], observation: Mapping[str, Any] | None,
+                         sidecar_present: bool, deployment: Any | None = None) -> dict[str, Any]:
+    req = arm_memory_requirements(spec, runtime, arm)
+    worker = R.admit_worker_card(R.WorkerCard.from_mapping(dict(card)), req["required_free_mib"])
+    if card.get("host") != spec.worker["host"] or card.get("gpu_uuid") != spec.worker["gpu_uuid"]:
+        raise ProductionStop("host observation differs from the signed worker host/GPU")
+    record: dict[str, Any] = {
+        "schema": "r1_d3c_production_admission/v1", "arm": arm,
+        "requirements": req, "sidecar_required": arm == "A5",
+        "sidecar_present": sidecar_present, "worker": worker, "placement": None,
+    }
+    if arm == "A5":
+        if not sidecar_present or observation is None or deployment is None:
+            raise ProductionStop("A5 admission requires the owned sidecar and a host observation")
+        base = P.Request.from_mapping(runtime["placement"])
+        request = P.Request(
+            host=base.host, mode=base.mode, worker_gpu_uuid=base.worker_gpu_uuid,
+            sidecar_gpu_uuid=base.sidecar_gpu_uuid, endpoint_gpu_uuid=base.endpoint_gpu_uuid,
+            required_worker_mib=req["worker_reserve_mib"],
+            required_sidecar_mib=req["sidecar_reserve_mib"], headroom_mib=req["headroom_mib"],
+            max_foreign_processes=0, deployment_digest=deployment.digest,
+            lease_path=base.lease_path)
+        placement = P.admit(request, P.Observation.from_mapping(dict(observation)))
+        if worker["verdict"] != "PASS" or placement["verdict"] != "PASS":
+            raise ProductionStop(f"A5 admission failed: worker={worker['verdict']} placement={placement['verdict']}")
+        record["placement"] = placement
+    else:
+        if sidecar_present:
+            raise ProductionStop(f"sidecar must be absent for {arm}")
+        if worker["verdict"] != "PASS":
+            raise ProductionStop(f"{arm} admission failed: {worker['reasons']}")
+        record["placement"] = {"verdict": "PASS", "mode": "non_a5_no_sidecar",
+                               "required_free_mib": req["required_free_mib"],
+                               "free_mib": card.get("memory_free_mib")}
+    record["verdict"] = "PASS"
+    return record
+
+
+def classify_resource_loss(arm: str, *, oom: bool, timed_out: bool, foreign_present: bool,
+                           card_to_itself: bool) -> dict[str, Any] | None:
+    """Classify a timeout/OOM under R1-CARD-SHARE and the A5 memory asymmetry."""
+    if not (oom or timed_out):
+        return None
+    if foreign_present or not card_to_itself:
+        return {"classification": "infrastructure_loss",
+                "reason": "shared_card_resource_loss", "arm": arm,
+                "oom": bool(oom), "timed_out": bool(timed_out), "foreign_present": bool(foreign_present)}
+    if oom and arm == "A5":
+        return {"classification": "proposal_failure", "reason": "a5_oom_beside_own_sidecar",
+                "arm": arm, "oom": True, "timed_out": bool(timed_out), "foreign_present": False}
+    if timed_out:
+        return {"classification": "proposal_failure", "reason": "exclusive_card_time_budget",
+                "arm": arm, "oom": bool(oom), "timed_out": True, "foreign_present": False}
+    return {"classification": "proposal_failure", "reason": "exclusive_card_oom",
+            "arm": arm, "oom": True, "timed_out": False, "foreign_present": False}
+
+
+class NoReadTimeoutChat:
+    """OpenAI-compatible chat with bounded connect and no read deadline (PD-3).
+
+    The connection timeout bounds TCP/TLS set-up only.  Immediately after
+    connect the socket timeout is set to ``None`` so a long generation never
+    triggers a read timeout.  Health probes remain separately bounded.
+    """
+
+    def __init__(self, base_url: str, *, connect_timeout: float = DEFAULT_CONNECT_TIMEOUT_S,
+                 connection_factory: Callable[..., Any] | None = None):
+        if not (isinstance(connect_timeout, (int, float)) and math.isfinite(float(connect_timeout))
+                and float(connect_timeout) > 0):
+            raise ValueError("connect_timeout must be finite and positive")
+        self.base_url = base_url.rstrip("/")
+        self.connect_timeout = float(connect_timeout)
+        parsed = urlparse(self.base_url)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise ValueError("base_url must be an http(s) URL")
+        self._parsed = parsed
+        self._factory = connection_factory or self._default_connection
+
+    def _default_connection(self, host: str, port: int, scheme: str, timeout: float):
+        cls = http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection
+        return cls(host, port, timeout=timeout)
+
+    def __call__(self, payload: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        url = self._parsed
+        path = url.path.rstrip("/") + "/chat/completions"
+        host, port = url.hostname, url.port
+        try:
+            conn = self._factory(host, port, url.scheme, self.connect_timeout)
+            conn.connect()
+        except (OSError, TimeoutError, http.client.HTTPException) as exc:
+            raise TransportConnectError(f"bounded connect failed: {type(exc).__name__}: {exc}") from exc
+        sock = getattr(conn, "sock", None)
+        if sock is not None:
+            sock.settimeout(NO_READ_DEADLINE_SENTINEL)
+        try:
+            conn.request("POST", path, body=json.dumps(payload).encode("utf-8"),
+                         headers={"Content-Type": "application/json"})
+            response = conn.getresponse()
+            raw = response.read()
+        except (OSError, TimeoutError, http.client.HTTPException) as exc:
+            raise TransportConnectError(f"LLM transport failed: {type(exc).__name__}: {exc}") from exc
+        finally:
+            try:
+                conn.close()
+            except Exception:
+                pass
+        try:
+            reply = json.loads(raw.decode("utf-8"))
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise TransportConnectError(f"LLM reply is not JSON: {exc}") from exc
+        return str(reply["choices"][0]["message"]["content"]), dict(reply.get("usage") or {})
+
+
+def attestation_digest(record: Mapping[str, Any]) -> str:
+    return _sha_bytes(json.dumps(dict(record), sort_keys=True, separators=(",", ":"),
+                                 allow_nan=False).encode())
+
+
+def _validate_proposer_identity(runtime: Mapping[str, Any]) -> dict[str, Any]:
+    identity = _json(runtime["proposer_identity_path"], runtime["proposer_identity_sha256"], "proposer identity")
+    if set(identity) != PROPOSER_IDENTITY_KEYS:
+        raise ProductionStop(f"production proposer identity must carry exactly {sorted(PROPOSER_IDENTITY_KEYS)}")
+    for key in ("model_file_sha256", "server_build_sha256", "adapter_sha256"):
+        if not isinstance(identity.get(key), str) or not S.HEX.fullmatch(identity[key]):
+            raise ProductionStop(f"proposer identity {key} must be a sha256")
+    if identity.get("context_tokens") != 32768 or identity.get("thinking") is not False or \
+            identity.get("schema") != "manager_proposal/v2-diff" or identity.get("cache_prompt") is not False:
+        raise ProductionStop("proposer identity does not bind the reviewed model/schema/settings")
+    if not isinstance(identity.get("model"), str) or not identity["model"] or \
+            not isinstance(identity.get("base_url"), str) or not identity["base_url"]:
+        raise ProductionStop("proposer identity model/base_url is malformed")
+    return identity
+
+
+def _validate_original_attestation(runtime: Mapping[str, Any], spec: R.LaunchSpec,
+                                   identity: Mapping[str, Any], *, not_before: str | None,
+                                   now: datetime) -> dict[str, Any]:
+    receipt = _json(runtime["proposer_attestation_path"], runtime["proposer_attestation_sha256"],
+                    "proposer host/GPU/lease attestation")
+    if set(receipt) != ATTESTATION_KEYS or receipt.get("schema") != PROPOSER_ATTESTATION_SCHEMA or \
+            receipt.get("host") != "TASL-7" or \
+            receipt.get("gpu_model") not in set(spec.gpu_models.values()) or \
+            receipt.get("gpu_uuid") == spec.worker["gpu_uuid"] or \
+            receipt.get("base_url") != runtime["proposer"]["base_url"] or \
+            not re.fullmatch(r"(GPU|MIG)-[0-9A-Za-z][0-9A-Za-z/\-]{7,}", str(receipt.get("gpu_uuid", ""))) or \
+            not isinstance(receipt.get("lease_path"), str) or not receipt["lease_path"] or \
+            receipt.get("lease_held") is not True or type(receipt.get("pid")) is not int or receipt["pid"] <= 0 or \
+            receipt.get("model_file_sha256") != identity["model_file_sha256"] or \
+            receipt.get("server_build_sha256") != identity["server_build_sha256"]:
+        raise ProductionStop("the proposer host/GPU/lease attestation is incomplete, stale, or binds another identity")
+    observed = _utc(receipt.get("observed_utc"))
+    if not_before is not None and receipt["observed_utc"] < not_before:
+        raise ProductionStop("the proposer attestation predates the signed note")
+    age = (now - observed).total_seconds()
+    if age > PROPOSER_ATTESTATION_MAX_AGE_S or age < -PROPOSER_ATTESTATION_FUTURE_SKEW_S:
+        raise ProductionStop("the proposer attestation is older than 24 hours or from the future")
+    return dict(receipt)
+
+
+def validate_renewal_record(record: Any, previous: Mapping[str, Any], identity: Mapping[str, Any],
+                            *, now: datetime) -> dict[str, Any]:
+    if not isinstance(record, dict) or set(record) != RENEWAL_KEYS or \
+            record.get("schema") != RENEWAL_SCHEMA:
+        raise ProductionStop(f"a proposer renewal must use exactly {RENEWAL_SCHEMA} and its keys")
+    if record.get("renewal_of_sha256") != attestation_digest(previous):
+        raise ProductionStop("a proposer renewal does not link to the prior attestation digest")
+    observed = _utc(record.get("observed_utc"))
+    prev_observed = _utc(previous.get("observed_utc"))
+    if observed <= prev_observed:
+        raise ProductionStop("a proposer renewal must be strictly later than the previous observation")
+    if (observed - prev_observed).total_seconds() > ATTESTATION_RENEWAL_MAX_GAP_S:
+        raise ProductionStop("a proposer renewal gap exceeds 12 hours")
+    if (now - observed).total_seconds() > 24 * 60 * 60 or \
+            (now - observed).total_seconds() < -PROPOSER_ATTESTATION_FUTURE_SKEW_S:
+        raise ProductionStop("a proposer renewal is stale or from the future")
+    fixed = ("host", "gpu_uuid", "gpu_model", "base_url", "lease_path", "pid",
+             "model_file_sha256", "server_build_sha256")
+    if any(record.get(key) != previous.get(key) for key in fixed):
+        raise ProductionStop("a proposer renewal changes the live proposer identity, GPU, lease or model")
+    if record.get("lease_held") is not True:
+        raise ProductionStop("a proposer renewal must bind lease_held=true")
+    if record.get("model_file_sha256") != identity["model_file_sha256"] or \
+            record.get("server_build_sha256") != identity["server_build_sha256"] or \
+            record.get("adapter_sha256") != identity["adapter_sha256"]:
+        raise ProductionStop("a proposer renewal differs from the pinned model/server/adapter")
+    if not isinstance(record.get("live_health_digest"), str) or \
+            not S.HEX.fullmatch(record["live_health_digest"]):
+        raise ProductionStop("a proposer renewal needs a live_health_digest sha256")
+    return dict(record)
+
+
+def validate_renewal_chain(runtime: Mapping[str, Any], spec: R.LaunchSpec,
+                           identity: Mapping[str, Any], *, now: datetime,
+                           not_before: str | None = None) -> dict[str, Any]:
+    original = _validate_original_attestation(runtime, spec, identity, not_before=not_before, now=now)
+    chain = [original]
+    raw_chain = runtime.get("proposer_renewal_chain", [])
+    if not isinstance(raw_chain, list):
+        raise ProductionStop("proposer_renewal_chain must be a list")
+    for row in raw_chain:
+        chain.append(validate_renewal_record(row, chain[-1], identity, now=now))
+    effective = chain[-1]
+    last_observed = _utc(effective["observed_utc"])
+    if (now - last_observed).total_seconds() > PROPOSER_ATTESTATION_MAX_AGE_S:
+        raise ProductionStop("the proposer attestation chain has no valid renewal before expiry")
+    return {"original": original, "chain": chain, "chain_depth": len(chain), "effective": effective,
+            "effective_digest": attestation_digest(effective),
+            "effective_observed_utc": effective["observed_utc"]}
+
+
+def build_renewal_record(previous: Mapping[str, Any], identity: Mapping[str, Any],
+                         health: Mapping[str, Any], *, now: datetime) -> dict[str, Any]:
+    observed = _utc_now(now).strftime("%Y-%m-%dT%H:%M:%SZ")
+    health_digest = _sha_bytes(json.dumps(dict(health), sort_keys=True, separators=(",", ":"),
+                                          allow_nan=False).encode())
+    return {
+        "schema": RENEWAL_SCHEMA, "renewal_of_sha256": attestation_digest(previous),
+        "observed_utc": observed, "host": previous["host"], "gpu_uuid": previous["gpu_uuid"],
+        "gpu_model": previous["gpu_model"], "base_url": previous["base_url"],
+        "lease_path": previous["lease_path"], "lease_held": True, "pid": previous["pid"],
+        "model_file_sha256": identity["model_file_sha256"],
+        "server_build_sha256": identity["server_build_sha256"],
+        "live_health_digest": health_digest, "adapter_sha256": identity["adapter_sha256"],
+    }
+
+
+def _probe_live_proposer(runtime: Mapping[str, Any], *, timeout: float = DEFAULT_HEALTH_TIMEOUT_S,
+                         opener: Callable[..., Any] | None = None) -> tuple[dict[str, Any], Any]:
+    base = runtime["proposer"]["base_url"].rstrip("/")
+    parsed = urlparse(base)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ProductionStop("the live proposer base URL is malformed")
+    health_url = f"{parsed.scheme}://{parsed.netloc}/health"
+    open_fn = opener or urlopen
+    try:
+        with open_fn(health_url, timeout=timeout) as response:
+            health = json.loads(response.read().decode("utf-8"))
+        with open_fn(base + "/models", timeout=timeout) as response:
+            models = json.loads(response.read().decode("utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ProductionStop(f"the live proposer health/model preflight failed: {exc}") from exc
+    return health, models
+
+
+def validate_live_proposer(runtime: Mapping[str, Any], spec: R.LaunchSpec, identity: Mapping[str, Any],
+                           chain_state: Mapping[str, Any], *, opener: Callable[..., Any] | None = None) -> dict[str, Any]:
+    effective = chain_state["effective"]
+    health, models = _probe_live_proposer(runtime, opener=opener)
+    if not isinstance(health, dict) or health.get("status") != "ok":
+        raise ProductionStop("the live proposer health response is not ready")
+    if health.get("pid") != effective["pid"] or health.get("gpu_uuid") != effective["gpu_uuid"] or \
+            health.get("lease_path") != effective["lease_path"]:
+        raise ProductionStop("the live proposer health identity differs from the attestation chain")
+    ids = [row.get("id") for row in models.get("data", []) if isinstance(row, dict)] if isinstance(models, dict) else []
+    if identity["model"] not in ids:
+        raise ProductionStop("the live proposer does not expose the pinned model id")
+    return {"health": "ok", "model": identity["model"], "base_url": runtime["proposer"]["base_url"],
+            "effective_attestation_digest": chain_state["effective_digest"],
+            "effective_observed_utc": chain_state["effective_observed_utc"],
+            "live_health_digest": _sha_bytes(json.dumps(health, sort_keys=True, separators=(",", ":"),
+                                                        allow_nan=False).encode())}
+
+
+def attestation_root_check(runtime: Mapping[str, Any], spec: R.LaunchSpec, *, signed_utc: str,
+                           now: datetime | None = None, opener: Callable[..., Any] | None = None) -> dict[str, Any]:
+    now = _utc_now(now)
+    identity = _validate_proposer_identity(runtime)
+    chain_state = validate_renewal_chain(runtime, spec, identity, now=now, not_before=signed_utc)
+    live = validate_live_proposer(runtime, spec, identity, chain_state, opener=opener)
+    return {"schema": "r1_d3c_production_root_check/v1", "observed_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "chain_depth": len(chain_state["chain"]), **live}
+
+
+REQUIRED_RUNTIME = frozenset({
+    "schema", "harness_root", "constants_path", "arms_record_path", "a3_artifacts", "a5_artifacts",
+    "a5_base", "a5_host_config", "a5_manifest_path", "proposer", "proposer_identity_path",
+    "proposer_identity_sha256", "proposer_attestation_path", "proposer_attestation_sha256",
+    "proposer_renewal_chain", "sidecar_url", "sidecar_command", "sidecar_runtime_path",
+    "sidecar_reserve_mib", "worker_reserve_mib", "headroom_mib", "placement", "lease_paths",
+    "own_pids", "worker_pids", "worker_cpu_list", "worker_memory_limit", "worker_cgroup_parent",
+    "driver_cgroup_scope", "driver_interpreter", "driver_environment", "environments", "nodes",
+    "paper_file_pins", "harness_file_pins", "unisolated_reason", "worker_retry_policy",
+    "recovery_policy", "audit_placement", "argv_file_pins", "pinned_argv", "batch_dependencies",
+    "launch_fixtures", "call80_prompt_measurement",
+})
+
+
+def validate_production_runtime_files(spec: R.LaunchSpec, runtime: Mapping[str, Any]) -> dict[str, Any]:
+    missing = REQUIRED_RUNTIME - set(runtime)
+    if missing:
+        raise ProductionStop(f"the production runtime lacks {sorted(missing)}")
+    for key in ("constants_path", "arms_record_path", "sidecar_runtime_path", "proposer_identity_path",
+                "proposer_attestation_path"):
+        S._refuse_protected_runtime_path(runtime[key], key)
+    for key in ("driver_interpreter", "sidecar_url"):
+        if not isinstance(runtime[key], str) or not runtime[key]:
+            raise ProductionStop(f"runtime {key} must be a non-empty string")
+    if runtime["driver_interpreter"] != DRIVER_INTERPRETER:
+        raise ProductionStop("runtime driver_interpreter differs from the launch-08 trackp-gpu interpreter")
+    driver_env = runtime["driver_environment"]
+    if not isinstance(driver_env, dict) or set(driver_env) != {"python_version", "lightgbm", "numpy"} or \
+            any(not isinstance(driver_env[key], str) or not driver_env[key] for key in driver_env):
+        raise ProductionStop("driver_environment must bind python_version, lightgbm and numpy")
+    S._check_file_pin(runtime["arms_record_path"], spec.pins["arms_frozen_record"], "arms-frozen record")
+    S._check_file_pin(runtime["constants_path"], spec.pins["a2_constants"], "A2 constants")
+    S._check_file_pin(runtime["sidecar_runtime_path"], spec.pins["sidecar"], "sidecar runtime")
+    identity = _validate_proposer_identity(runtime)
+    _validate_original_attestation(runtime, spec, identity, not_before=None, now=_utc_now())
+    if not isinstance(runtime["proposer"], dict) or \
+            set(runtime["proposer"]) != {"base_url", "model", "max_tokens", "temperature", "cache_prompt"}:
+        raise ProductionStop("the proposer runtime must bind base_url, model, max_tokens, temperature and cache_prompt")
+    if identity["model"] != runtime["proposer"]["model"] or \
+            identity["base_url"] != runtime["proposer"]["base_url"]:
+        raise ProductionStop("the proposer identity differs from the runtime endpoint/model")
+    if runtime["proposer"]["temperature"] != 0.2 or runtime["proposer"]["cache_prompt"] is not False or \
+            type(runtime["proposer"]["max_tokens"]) is not int or runtime["proposer"]["max_tokens"] <= 0:
+        raise ProductionStop("D.3c keeps temperature 0.2, cache_prompt false and a positive max_tokens")
+    if not isinstance(runtime["sidecar_url"], str) or not runtime["sidecar_url"] or \
+            not isinstance(runtime["sidecar_command"], list) or not runtime["sidecar_command"] or \
+            any(not isinstance(arg, str) or not arg for arg in runtime["sidecar_command"]):
+        raise ProductionStop("the sidecar runtime is malformed")
+    for key in ("worker_reserve_mib", "sidecar_reserve_mib", "headroom_mib"):
+        if type(runtime[key]) is not int or runtime[key] < 0:
+            raise ProductionStop(f"runtime {key} must be a non-negative integer")
+    if runtime["worker_reserve_mib"] < WORKER_RESERVE_MIN_MIB or \
+            runtime["headroom_mib"] < HEADROOM_MIN_MIB or \
+            runtime["sidecar_reserve_mib"] < SIDECAR_RESERVE_MIN_MIB:
+        raise ProductionStop("runtime memory reserves are below the signed production minima")
+    if not isinstance(runtime["worker_cpu_list"], list) or not runtime["worker_cpu_list"] or \
+            any(type(cpu) is not int or cpu < 0 for cpu in runtime["worker_cpu_list"]) or \
+            len(set(runtime["worker_cpu_list"])) != len(runtime["worker_cpu_list"]):
+        raise ProductionStop("worker_cpu_list must be a non-empty list of distinct non-negative integers")
+    if "tasl2" in spec.worker["host"].casefold().replace("-", "") and \
+            {8, 9, 10, 11} & set(runtime["worker_cpu_list"]):
+        raise ProductionStop("TASL-2 worker CPUs must exclude 8-11")
+    if not isinstance(runtime["worker_memory_limit"], str):
+        raise ProductionStop("worker_memory_limit must be a string")
+    S._memory_limit_bytes(runtime["worker_memory_limit"])
+    if not isinstance(runtime["worker_cgroup_parent"], str) or not runtime["worker_cgroup_parent"] or \
+            not isinstance(runtime["driver_cgroup_scope"], str) or not runtime["driver_cgroup_scope"]:
+        raise ProductionStop("driver_cgroup_scope and worker_cgroup_parent must be non-empty strings")
+    request = P.Request.from_mapping(runtime["placement"])
+    request.validate()
+    if request.host != spec.worker["host"] or request.worker_gpu_uuid != spec.worker["gpu_uuid"]:
+        raise ProductionStop("the placement request differs from the signed worker host/GPU")
+    if request.mode != "beside_worker":
+        raise ProductionStop("production D.3c fixes Q6(a) beside_worker placement")
+    if not (request.worker_gpu_uuid == request.sidecar_gpu_uuid == request.endpoint_gpu_uuid):
+        raise ProductionStop("beside-worker placement must bind one worker/sidecar/endpoint GPU UUID")
+    if request.deployment_digest != spec.pins["a5_model"]:
+        raise ProductionStop("the placement request binds another A5 deployment")
+    if not isinstance(runtime["lease_paths"], list) or not runtime["lease_paths"] or \
+            any(not isinstance(path, str) or not path for path in runtime["lease_paths"]) or \
+            len(set(runtime["lease_paths"])) != len(runtime["lease_paths"]) or \
+            request.lease_path not in runtime["lease_paths"]:
+        raise ProductionStop("the runtime must declare unique leases including the placement lease")
+    if not isinstance(runtime["own_pids"], list) or not runtime["own_pids"] or \
+            any(type(pid) is not int or pid <= 0 for pid in runtime["own_pids"]) or \
+            len(set(runtime["own_pids"])) != len(runtime["own_pids"]):
+        raise ProductionStop("runtime own_pids must be distinct positive integers")
+    if not isinstance(runtime["worker_pids"], list) or runtime["worker_pids"]:
+        raise ProductionStop("runtime worker_pids must be an empty list before admission")
+    if not isinstance(runtime["unisolated_reason"], str) or not runtime["unisolated_reason"].strip():
+        raise ProductionStop("runtime unisolated_reason must be a non-empty string")
+    if not isinstance(runtime["paper_file_pins"], dict) or not isinstance(runtime["harness_file_pins"], dict):
+        raise ProductionStop("runtime file-pin maps must be objects")
+    if set(REQUIRED_PAPER_PINS) - set(runtime["paper_file_pins"]):
+        raise ProductionStop("runtime paper_file_pins lacks production closure files")
+    if set(REQUIRED_HARNESS_PINS) - set(runtime["harness_file_pins"]):
+        raise ProductionStop("runtime harness_file_pins lacks harness engine files")
+    if not isinstance(runtime["worker_retry_policy"], dict) or \
+            set(runtime["worker_retry_policy"]) != {"max_infra_reruns", "lost_verification", "manager_transport"}:
+        raise ProductionStop("worker_retry_policy must explicitly bind max_infra_reruns, lost_verification and manager_transport")
+    retry = runtime["worker_retry_policy"]
+    if type(retry["max_infra_reruns"]) is not int or not 0 <= retry["max_infra_reruns"] <= 2 or \
+            retry["lost_verification"] != "stop" or retry["manager_transport"] != "stop":
+        raise ProductionStop("production binds explicit worker retry settings and stops on lost verification/transport")
+    if not isinstance(runtime["recovery_policy"], dict) or \
+            set(runtime["recovery_policy"]) != {"affected_work_only", "automatic_retry"}:
+        raise ProductionStop("recovery_policy must bind affected_work_only and automatic_retry")
+    if type(runtime["recovery_policy"]["affected_work_only"]) is not bool or \
+            type(runtime["recovery_policy"]["automatic_retry"]) is not bool:
+        raise ProductionStop("recovery_policy flags must be boolean")
+    placement = runtime["audit_placement"]
+    if not isinstance(placement, dict) or set(placement) != {
+            "host", "gpu_uuid", "gpu_model", "serial", "proposer_audits", "same_node_environment"} or \
+            placement["host"] != spec.worker["host"] or placement["gpu_uuid"] != spec.worker["gpu_uuid"] or \
+            placement["gpu_model"] not in set(spec.gpu_models.values()) or \
+            placement["serial"] is not True or placement["proposer_audits"] is not False or \
+            placement["same_node_environment"] is not True:
+        raise ProductionStop("audit_placement must bind serial audits on the TASL-2 worker card with the same node environment")
+    fixtures = runtime["launch_fixtures"]
+    if not isinstance(fixtures, dict) or set(fixtures) != set(spec.nodes):
+        raise ProductionStop("runtime launch_fixtures must cover exactly the three nodes")
+    for node in spec.nodes:
+        row = fixtures[node]
+        if not isinstance(row, dict) or set(row) != {"e1_record_path", "e1_record_sha256", "instance_seed"} or \
+                not isinstance(row["e1_record_path"], str) or not S.HEX.fullmatch(str(row["e1_record_sha256"])) or \
+                row["instance_seed"] != spec.instance_seeds[node][0]:
+            raise ProductionStop(f"{node} launch fixture config is malformed")
+        raw = _read(row["e1_record_path"], f"{node} E1 fixture", synthetic_fixture=True)
+        if _sha_bytes(raw) != row["e1_record_sha256"]:
+            raise ProductionStop(f"{node} E1 fixture differs from its sha256")
+    measurement = runtime["call80_prompt_measurement"]
+    if not isinstance(measurement, dict) or set(measurement) != {
+            "call_index", "peak_sidecar_mib", "sidecar_reserve_mib", "forecast_training_overlap"}:
+        raise ProductionStop("call80_prompt_measurement must bind call_index, peak_sidecar_mib, sidecar_reserve_mib and overlap")
+    if measurement["call_index"] != 80 or type(measurement["peak_sidecar_mib"]) not in (int, float) or \
+            not math.isfinite(float(measurement["peak_sidecar_mib"])) or measurement["peak_sidecar_mib"] <= 0 or \
+            measurement["sidecar_reserve_mib"] != runtime["sidecar_reserve_mib"] or \
+            measurement["peak_sidecar_mib"] > measurement["sidecar_reserve_mib"] or \
+            measurement["forecast_training_overlap"] != 0:
+        raise ProductionStop("the call-80 longest-prompt sidecar peak exceeds its reserve or overlaps training")
+    validate_cgroup_scopes(runtime, spec, live=False)
+    envs = runtime["environments"]
+    if not isinstance(envs, dict):
+        raise ProductionStop("runtime environments must be an object")
+    for node in spec.nodes:
+        env_name = runtime["nodes"][node]["environment"]
+        if env_name not in envs:
+            raise ProductionStop(f"{node} names an absent environment {env_name}")
+        _validate_env_record(env_name, envs[env_name], node)
+    return {"nodes": validate_node_roots(spec, runtime), "cgroup": validate_cgroup_scopes(runtime, spec, live=False),
+            "call80_peak_mib": measurement["peak_sidecar_mib"]}
+
+
+def validate_snapshot_policy(binding: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapping[str, Any]) -> dict[str, Any]:
+    policy = _json(binding["snapshot_policy_path"], binding["snapshot_policy_sha256"], "snapshot policy")
+    if policy.get("schema") != "d3c_snapshot_policy/v1" or policy.get("code_only_snapshot") is not True or \
+            policy.get("data_symlink") is not True or policy.get("external_symlinks") is not True or \
+            not S.COMMIT.fullmatch(str(policy.get("approved_review_commit", ""))):
+        raise ProductionStop("the snapshot policy does not authorize code-only snapshots with a bound external data link")
+    manifests = {node: runtime["nodes"][node]["dataset_manifest_sha256"] for node in spec.nodes}
+    if policy.get("dataset_manifests") != manifests:
+        raise ProductionStop("the snapshot policy does not bind the per-node dataset manifests")
+    if policy.get("dataset_manifest_sha256") != spec.pins["dataset"]:
+        raise ProductionStop("the snapshot policy aggregate dataset pin differs from the launch spec")
+    return policy
+
+
+def _validate_production_final_fixture(binding: Mapping[str, str], spec: R.LaunchSpec) -> None:
+    receipt = _json(binding["final_fixture_receipt_path"], binding["final_fixture_receipt_sha256"],
+                    "final fixture receipt")
+    required = {"schema", "pass", "harness_commit", "candidate_commit", "candidate_tree",
+                "protected_partition_reads", "pytest_passed", "pytest_skipped", "distinct_verify_pairs",
+                "production_stage", "production_roster_campaigns", "per_call_boundary_calls"}
+    if required - set(receipt) or receipt.get("schema") != FINAL_FIXTURE_SCHEMA or receipt.get("pass") is not True:
+        raise ProductionStop("the production final fixture receipt is incomplete or not PASS")
+    if receipt.get("harness_commit") != spec.harness_commit or \
+            receipt.get("candidate_commit") != spec.paper_commit or \
+            not S.COMMIT.fullmatch(str(receipt.get("candidate_commit", ""))) or \
+            not (S.COMMIT.fullmatch(str(receipt.get("candidate_tree", ""))) or
+                 S.HEX.fullmatch(str(receipt.get("candidate_tree", "")))):
+        raise ProductionStop("the final fixture receipt binds another harness or candidate")
+    repo = Path(__file__).resolve().parents[2]
+    try:
+        spec_tree = subprocess.check_output(
+            ["git", "-C", str(repo), "rev-parse", f"{spec.paper_commit}^{{tree}}"], text=True).strip()
+        candidate_tree = subprocess.check_output(
+            ["git", "-C", str(repo), "rev-parse", f"{receipt['candidate_commit']}^{{tree}}"],
+            text=True).strip()
+    except subprocess.CalledProcessError as exc:
+        raise ProductionStop("the production final fixture candidate commit is not available") from exc
+    if candidate_tree != spec_tree or candidate_tree != receipt["candidate_tree"]:
+        raise ProductionStop("the production final fixture candidate tree does not match the signed launch tree")
+    if receipt.get("protected_partition_reads") != 0 or receipt.get("pytest_skipped") != 0 or \
+            type(receipt.get("pytest_passed")) is not int or receipt["pytest_passed"] < 2 or \
+            receipt.get("distinct_verify_pairs") is not True or \
+            receipt.get("production_stage") != STAGE or receipt.get("production_roster_campaigns") != 144 or \
+            receipt.get("per_call_boundary_calls") != [20, 21, 79, 80]:
+        raise ProductionStop("the production final fixture receipt lacks no-skip, boundary-call or roster evidence")
+    S._git_ancestor(receipt["candidate_commit"], spec.paper_commit)
+
+
+def _validate_production_matched_suite(binding: Mapping[str, str], note: Mapping[str, str],
+                                       spec: R.LaunchSpec, *, harness_root: str | Path | None = None) -> dict[str, Any]:
+    launch_harness = S.effective_harness_commit(note, binding, harness_root=harness_root)
+    if launch_harness != spec.harness_commit:
+        raise ProductionStop("the launch spec harness commit differs from the effective signed harness commit")
+    receipt = _json(binding["matched_suite_receipt_path"], binding["matched_suite_receipt_sha256"],
+                    "matched full-suite receipt")
+    if receipt.get("schema") != MATCHED_SUITE_SCHEMA or receipt.get("zero_new_failures") is not True or \
+            receipt.get("new_failure_error_ids") != []:
+        raise ProductionStop("the production matched full-suite receipt is not a zero-new-failure PASS")
+    if receipt.get("base_commit") != note["paper_commit"] or receipt.get("tip_commit") != spec.paper_commit:
+        raise ProductionStop("the production matched full-suite receipt binds another base or tip")
+    if not isinstance(receipt.get("base"), dict) or not isinstance(receipt.get("tip"), dict):
+        raise ProductionStop("the production matched full-suite receipt lacks summaries")
+    try:
+        command = S.shlex.split(str(receipt.get("command", "")))
+    except ValueError as exc:
+        raise ProductionStop("the production matched full-suite command is malformed") from exc
+    expected_command = ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE",
+                        "--continue-on-collection-errors", "r1/tests"]
+    if command != expected_command:
+        raise ProductionStop("the production matched full-suite receipt is not the exact required command")
+    focused = receipt.get("focused_checks")
+    if not isinstance(focused, dict) or set(focused) != set(PRODUCTION_FOCUSED_KEYS):
+        raise ProductionStop("the production matched full-suite receipt lacks a required focused check")
+    for key, row in focused.items():
+        if not isinstance(row, dict) or row.get("pass") is not True or \
+                not isinstance(row.get("evidence_path"), str) or not row["evidence_path"] or \
+                not S.HEX.fullmatch(str(row.get("evidence_sha256", ""))):
+            raise ProductionStop(f"the production focused {key} receipt is incomplete")
+        evidence = _json(row["evidence_path"], row["evidence_sha256"], f"focused {key} evidence")
+        if evidence.get("schema") != FOCUSED_EVIDENCE_SCHEMA or evidence.get("check") != key or \
+                evidence.get("pass") is not True or not isinstance(evidence.get("outputs"), dict):
+            raise ProductionStop(f"the production focused {key} evidence does not match its receipt")
+        if key == "final_fixture" and evidence["outputs"].get("skipped") != 0:
+            raise ProductionStop("the production final-fixture focused check reports a skip")
+    base_ids, tip_ids = receipt.get("base_failure_error_ids"), receipt.get("tip_failure_error_ids")
+    if not isinstance(base_ids, list) or not isinstance(tip_ids, list) or \
+            any(not isinstance(value, str) for value in base_ids + tip_ids):
+        raise ProductionStop("the production matched full-suite receipt lacks FAILED/ERROR id lists")
+    if set(tip_ids) - set(base_ids):
+        raise ProductionStop("the production matched full-suite receipt has new FAILED/ERROR ids")
+    for label, ids in (("base", base_ids), ("tip", tip_ids)):
+        counts = receipt[label]
+        if type(counts.get("failed")) is not int or type(counts.get("errors")) is not int or \
+                counts["failed"] + counts["errors"] != len(set(ids)):
+            raise ProductionStop(f"the production matched full-suite {label} counts do not reconcile")
+    return receipt
+
+
+def _validate_production_launch_fixtures(binding: Mapping[str, str], runtime: Mapping[str, Any],
+                                         spec: R.LaunchSpec) -> dict[str, Any]:
+    bundle = _json(binding["launch_fixture_receipt_path"], binding["launch_fixture_receipt_sha256"],
+                   "launch fixture bundle")
+    if set(bundle) != {"schema", "pass", "fixtures"} or \
+            bundle.get("schema") != LAUNCH_FIXTURE_BUNDLE_SCHEMA or bundle.get("pass") is not True:
+        raise ProductionStop("the production launch fixture bundle is malformed or not PASS")
+    fixtures = bundle.get("fixtures")
+    if not isinstance(fixtures, dict) or set(fixtures) != set(spec.nodes):
+        raise ProductionStop("the production launch fixture bundle must cover the three nodes")
+    out = {}
+    for node in spec.nodes:
+        receipt = fixtures[node]
+        if not isinstance(receipt, dict) or set(receipt) != LAUNCH_FIXTURE_KEYS or \
+                receipt.get("schema") != LAUNCH_FIXTURE_SCHEMA or receipt.get("pass") is not True:
+            raise ProductionStop(f"the production launch fixture for {node} is malformed or not PASS")
+        if receipt.get("model_digest") != spec.pins["a5_model"] or \
+                receipt.get("record_sha256") != runtime["launch_fixtures"][node]["e1_record_sha256"]:
+            raise ProductionStop(f"the production launch fixture for {node} binds another model or E1 record")
+        if type(receipt.get("call_index")) is not int or not 1 <= receipt["call_index"] <= R.LLM_CALL_CAP or \
+                isinstance(receipt.get("sigma_node"), bool) or \
+                not isinstance(receipt.get("sigma_node"), (int, float)) or \
+                not math.isfinite(float(receipt["sigma_node"])) or float(receipt["sigma_node"]) <= 0:
+            raise ProductionStop(f"the production launch fixture for {node} has invalid index/sigma")
+        if any(not S.HEX.fullmatch(str(receipt[key])) for key in ("record_sha256", *LAUNCH_FIXTURE_DIGEST_FIELDS)):
+            raise ProductionStop(f"the production launch fixture for {node} has an invalid digest")
+        out[node] = receipt
+    return out
+
+
+def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.LaunchSpec,
+                                        out_root: Path) -> dict[str, Any]:
+    receipt = _json(binding["prior_attempts_path"], binding["prior_attempts_sha256"], "prior attempts receipt")
+    supersessions = S._pin_supersessions(binding.get("pin_supersessions", {}))
+    S._check_pin_supersessions(supersessions, spec)
+    if receipt.get("schema") != PRIOR_ATTEMPTS_SCHEMA or receipt.get("current_attempt") != spec.attempt or \
+            not isinstance(receipt.get("attempts"), list):
+        raise ProductionStop("the production prior-attempts receipt has the wrong schema or current attempt")
+    attempts = receipt["attempts"]
+    if len(attempts) != spec.attempt - 1 or \
+            [row.get("attempt") for row in attempts if isinstance(row, dict)] != list(range(1, spec.attempt)):
+        raise ProductionStop("the production prior-attempts receipt does not cover every earlier attempt in order")
+    for row in attempts:
+        if not isinstance(row, dict) or set(row) != {"attempt", "launch_id", "root", "paper_commit",
+                                                     "seal_sha256", "worker_host", "worker_gpu_uuid", "gpu_model"} or \
+                not isinstance(row["root"], str) or not row["root"] or \
+                Path(row["root"]).resolve() == out_root.resolve() or \
+                not S.COMMIT.fullmatch(str(row["paper_commit"])) or \
+                not S.HEX.fullmatch(str(row["seal_sha256"])):
+            raise ProductionStop("a production prior-attempts row is malformed or aliases the current root")
+        if row["worker_host"] != spec.worker["host"] or row["worker_gpu_uuid"] != spec.worker["gpu_uuid"] or \
+                row["gpu_model"] not in set(spec.gpu_models.values()):
+            raise ProductionStop("a production prior attempt changes the worker hardware class")
+        prior_root = Path(row["root"])
+        seal = prior_root / "SHA256SUMS"
+        raw = _read(seal, "prior attempt seal")
+        if _sha_bytes(raw) != row["seal_sha256"]:
+            raise ProductionStop("a production prior-attempt seal hash does not match")
+        try:
+            T.verify_seal(prior_root)
+        except Exception as exc:
+            raise ProductionStop(f"a production prior-attempt seal does not verify: {exc}") from exc
+    return receipt
+
+
+def validate_production_launch(note: Mapping[str, str], binding: Mapping[str, Any], spec: R.LaunchSpec,
+                               runtime: Mapping[str, Any], *, launch_spec_sha256: str,
+                               runtime_sha256: str, binding_sha256: str,
+                               repo: Path | None = None) -> dict[str, Any]:
+    repo = Path(repo) if repo is not None else Path(__file__).resolve().parents[2]
+    if binding["launch_spec_sha256"] != launch_spec_sha256:
+        raise ProductionStop("the launch-binding addendum does not bind this launch spec")
+    for key in ("launch_spec_sha256", "independent_review_commit", "launch_id_and_fresh_attempt_root"):
+        if note[key] != "<pin>" and note[key] != binding[key]:
+            raise ProductionStop(f"the signed note and addendum disagree on {key}")
+    S._git_ancestor(note["paper_commit"], spec.paper_commit)
+    harness_root = Path(runtime["harness_root"])
+    effective = S.effective_harness_commit(note, binding, harness_root=harness_root)
+    if spec.harness_commit != effective:
+        raise ProductionStop("the launch spec harness commit differs from the effective signed harness commit")
+    _validate_production_final_fixture(binding, spec)
+    _validate_production_matched_suite(binding, note, spec, harness_root=harness_root)
+    _validate_production_launch_fixtures(binding, runtime, spec)
+    identity = _validate_proposer_identity(runtime)
+    chain_state = validate_renewal_chain(runtime, spec, identity, now=_utc_now(), not_before=note["signed_utc"])
+    if spec.notes.get("production_runtime_sha256") != runtime_sha256:
+        raise ProductionStop("the launch spec does not bind this production runtime")
+    if spec.notes.get("independent_review_commit") != binding["independent_review_commit"]:
+        raise ProductionStop("the launch spec does not bind the addendum's independent review commit")
+    if spec.notes.get("launch_id_and_fresh_attempt_root") != binding["launch_id_and_fresh_attempt_root"]:
+        raise ProductionStop("the launch spec does not bind the addendum's fresh-attempt declaration")
+    if binding["driver_sha256"] != _sha_file(Path(__file__)):
+        raise ProductionStop("the launch-binding addendum does not bind this production driver")
+    S._check_pin_supersessions(S._pin_supersessions(binding["pin_supersessions"]), spec)
+    runtime_check = validate_production_runtime_files(spec, runtime)
+    if _mapping_sha(runtime["paper_file_pins"]) != binding["paper_file_pins_sha256"] or \
+            _mapping_sha(runtime["harness_file_pins"]) != binding["harness_file_pins_sha256"]:
+        raise ProductionStop("the addendum does not bind the runtime file-pin maps")
+    for relative, digest in runtime["paper_file_pins"].items():
+        path = Path(relative)
+        if path.is_absolute() or ".." in path.parts:
+            raise ProductionStop("a paper file pin escapes the repository")
+        S._check_file_pin(repo / path, digest, f"paper pin {relative}")
+    for relative, digest in runtime["harness_file_pins"].items():
+        path = Path(relative)
+        if path.is_absolute() or ".." in path.parts:
+            raise ProductionStop("a harness file pin escapes the harness root")
+        S._check_file_pin(harness_root / path, digest, f"harness pin {relative}")
+    validate_snapshot_policy(binding, spec, runtime)
+    walk = walk_production_paths(runtime, binding, spec=spec)
+    return {"runtime": runtime_check, "chain_state": chain_state, "static_walk": walk,
+            "launch_fixtures": _validate_production_launch_fixtures(binding, runtime, spec)}
+
+
+def _walk_path_fields(value: Any, trail: str = "") -> list[tuple[str, Mapping[str, Any], str, str]]:
+    found: list[tuple[str, Mapping[str, Any], str, str]] = []
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            here = f"{trail}.{key}" if trail else str(key)
+            if isinstance(item, (Mapping, list)):
+                found.extend(_walk_path_fields(item, here))
+            elif isinstance(item, str) and (key == "path" or key.endswith("_path")) and \
+                    (key != "data_path" and "/" in item):
+                found.append((here, value, key, item))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            if isinstance(item, (Mapping, list)):
+                found.extend(_walk_path_fields(item, f"{trail}[{index}]"))
+    return found
+
+
+def walk_production_paths(runtime: Mapping[str, Any], binding: Mapping[str, Any] | None = None,
+                          *, spec: R.LaunchSpec | None = None) -> dict[str, Any]:
+    """Resolve every bound path and argv path before Gate A or launch (PD-8)."""
+    checked: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for trail, owner, key, value in _walk_path_fields(runtime):
+        path = Path(value)
+        if not path.exists():
+            raise ProductionStop(f"bound path {trail} is absent: {value}")
+        record = {"trail": trail, "path": str(path), "kind": "dir" if path.is_dir() else "file"}
+        if path.is_file():
+            sibling = key[:-5] + "_sha256" if key.endswith("_path") else None
+            expected = owner.get(sibling) if sibling else None
+            if isinstance(expected, str):
+                actual = _sha_file(path)
+                if actual != expected:
+                    raise ProductionStop(f"bound path {trail} differs from its sha256")
+                record["sha256"] = actual
+        seen.add(str(path.resolve()))
+        checked.append(record)
+    argv_pins = runtime.get("argv_file_pins")
+    if not isinstance(argv_pins, dict):
+        raise ProductionStop("runtime argv_file_pins must be an object")
+    for path_text, digest in argv_pins.items():
+        path = Path(path_text)
+        if not path.is_absolute() or not path.is_file():
+            raise ProductionStop(f"argv file pin is absent or not absolute: {path_text}")
+        actual = _sha_file(path)
+        if actual != digest or not S.HEX.fullmatch(str(digest)):
+            raise ProductionStop(f"argv file pin differs for {path_text}")
+        checked.append({"trail": "argv_file_pins", "path": str(path), "kind": "file", "sha256": actual})
+        seen.add(str(path.resolve()))
+    pinned_argv = runtime.get("pinned_argv")
+    if not isinstance(pinned_argv, dict) or not pinned_argv:
+        raise ProductionStop("runtime pinned_argv must list every bound argv")
+    for role, argv in pinned_argv.items():
+        if not isinstance(role, str) or not isinstance(argv, list) or not argv or \
+                any(not isinstance(arg, str) or not arg for arg in argv):
+            raise ProductionStop(f"pinned argv {role!r} is malformed")
+        for arg in argv:
+            if arg.startswith("/") or ("/" in arg and not arg.startswith("-")):
+                if arg not in argv_pins:
+                    raise ProductionStop(f"argv path {arg} in role {role} is not pinned in argv_file_pins")
+    batch = runtime.get("batch_dependencies")
+    if not isinstance(batch, list) or any(not isinstance(item, str) for item in batch):
+        raise ProductionStop("batch_dependencies must be a list of paths")
+    for item in batch:
+        if item not in runtime.get("paper_file_pins", {}):
+            raise ProductionStop(f"r1/batch dependency {item} is not pinned in paper_file_pins")
+    if binding is not None:
+        for key in ("final_fixture_receipt_path", "matched_suite_receipt_path",
+                    "launch_fixture_receipt_path", "prior_attempts_path", "snapshot_policy_path"):
+            path = Path(binding[key])
+            if not path.is_file():
+                raise ProductionStop(f"binding path {key} is absent: {path}")
+            digest = binding[key.replace("_path", "_sha256")]
+            if _sha_file(path) != digest:
+                raise ProductionStop(f"binding path {key} differs from its sha256")
+    if spec is not None:
+        for node in spec.nodes:
+            cfg = runtime["nodes"][node]
+            if _sha_file(cfg["node_spec_path"]) != spec.node_spec_sha256[node]:
+                raise ProductionStop(f"{node} node spec differs from its launch pin")
+    return {"paths_checked": len(checked), "argv_roles": sorted(pinned_argv), "batch_dependencies": list(batch),
+            "checked": checked}
+
+
+def validate_recovery_policy(runtime: Mapping[str, Any]) -> dict[str, Any]:
+    policy = runtime.get("recovery_policy")
+    if not isinstance(policy, dict) or set(policy) != {"affected_work_only", "automatic_retry"} or \
+            type(policy["affected_work_only"]) is not bool or type(policy["automatic_retry"]) is not bool:
+        raise ProductionStop("recovery_policy must bind affected_work_only and automatic_retry booleans")
+    return dict(policy)
+
+
+def plan_recovery(loss_type: str, policy: Mapping[str, Any], *, confirmed_terminal_state: bool,
+                  charges_reconciled: bool, leases_reconciled: bool, inputs_unchanged: bool,
+                  fresh_path: bool, same_hardware_class: bool, prior_losses_same_unit: int = 0) -> dict[str, Any]:
+    """Outcome-blind recovery plan; default is R2/R1-CARD-SHARE unit rerun."""
+    if loss_type in INELIGIBLE_LOSSES or loss_type not in ALLOWLISTED_INFRA_LOSSES:
+        return {"action": "STOP", "eligible": False, "reason": f"loss type {loss_type!r} is not allowlisted"}
+    if not all((confirmed_terminal_state, charges_reconciled, leases_reconciled, inputs_unchanged,
+                fresh_path, same_hardware_class)):
+        return {"action": "STOP", "eligible": False,
+                "reason": "terminal state, charges, leases, inputs, fresh path or hardware class not reconciled"}
+    work_only = bool(policy.get("affected_work_only"))
+    unit = "lost_work_only" if work_only else "complete_task_start_with_four_arms_and_audits"
+    rerun_completed = not work_only
+    if policy.get("automatic_retry") is not True:
+        return {"action": "manual_recovery_required", "eligible": True, "automatic": False,
+                "recovery_unit": unit, "rerun_completed_campaigns": rerun_completed,
+                "preserve_prior_stop": True}
+    if prior_losses_same_unit >= 1:
+        return {"action": "STOP", "eligible": False,
+                "reason": "a second loss on the same unit stops automation"}
+    return {"action": "retry_affected_unit" if not work_only else "retry_lost_work_only",
+            "eligible": True, "automatic": True, "recovery_unit": unit,
+            "rerun_completed_campaigns": rerun_completed, "fresh_path": True,
+            "same_hardware_class": True, "unchanged_seeds": True, "preserve_prior_stop": True}
+
+
+class ReleaseGuard:
+    """Small authenticated watchdog client: heartbeat at start, release on exit."""
+
+    def __init__(self, base_url: str, token: str, *, opener: Callable[..., Any] | None = None,
+                 timeout: float = 5.0):
+        self.base_url = base_url.rstrip("/")
+        self.token = token
+        self.opener = opener or urlopen
+        self.timeout = timeout
+        self.armed = False
+        self.heartbeats = 0
+        self.released = False
+
+    def _post(self, path: str, payload: Mapping[str, Any]) -> dict[str, Any]:
+        import urllib.request
+        request = urllib.request.Request(
+            self.base_url + path, data=json.dumps(dict(payload)).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.token}"})
+        with self.opener(request, timeout=self.timeout) as response:
+            return json.loads(response.read().decode("utf-8"))
+
+    def heartbeat(self, wrapper_pid: int, driver_pid: int, *, now: datetime | None = None) -> dict[str, Any]:
+        if self.released:
+            raise ProductionStop("the release guard is already released")
+        record = self._post("/heartbeat", {"wrapper_pid": wrapper_pid, "driver_pid": driver_pid,
+                                           "observed_utc": _utc_now(now).strftime("%Y-%m-%dT%H:%M:%SZ")})
+        if record.get("armed") is not True:
+            raise ProductionStop("the release watchdog did not report armed=true")
+        self.armed = True
+        self.heartbeats += 1
+        return record
+
+    def release(self, reason: str) -> dict[str, Any]:
+        if self.released:
+            return {"released": True, "duplicate": True}
+        record = self._post("/release", {"reason": reason})
+        if record.get("released") is not True:
+            raise ProductionStop("the release watchdog did not confirm release")
+        self.released = True
+        return record
+
+
+class _ProductionHostProbe:
+    """Production host observation with per-arm sidecar absence/presence."""
+
+    def __call__(self, spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: Any,
+                 sidecar: Any, lease: Any = None, *, arm: str) -> tuple[dict[str, Any], dict[str, Any]]:
+        uuid = spec.worker["gpu_uuid"]
+        gpu = subprocess.check_output([
+            "nvidia-smi", "--query-gpu=uuid,name,memory.total,memory.free", "--format=csv,noheader,nounits",
+        ], text=True)
+        rows = [[value.strip() for value in row.split(",")] for row in gpu.strip().splitlines()]
+        matches = [row for row in rows if row and row[0] == uuid]
+        if len(matches) != 1 or len(matches[0]) != 4:
+            raise ProductionStop("the signed worker GPU UUID is not uniquely visible")
+        _uuid, model, total_text, free_text = matches[0]
+        total, free = int(float(total_text)), int(float(free_text))
+        if model not in set(spec.gpu_models.values()):
+            raise ProductionStop(f"worker GPU model {model!r} differs from the launch pin")
+        apps_raw = subprocess.check_output([
+            "nvidia-smi", "--query-compute-apps=gpu_uuid,pid,used_memory", "--format=csv,noheader,nounits",
+        ], text=True)
+        compute_apps = []
+        for line in apps_raw.strip().splitlines():
+            values = [value.strip() for value in line.split(",")]
+            if len(values) != 3:
+                raise ProductionStop("nvidia-smi returned a malformed compute-app row")
+            try:
+                memory = int(float(values[2]))
+            except ValueError:
+                memory = values[2]
+            compute_apps.append({"gpu_uuid": values[0], "pid": int(values[1]), "used_memory_mib": memory})
+        own = list(runtime["own_pids"]) + [os.getpid()]
+        sidecar_present = sidecar is not None
+        if sidecar_present:
+            own.append(sidecar.pid)
+        lease_held = bool(lease is not None and getattr(lease, "fds", []))
+        if not lease_held:
+            raise ProductionStop("the host probe cannot verify a held GPU/CPU lease")
+        now = _utc_now().strftime("%Y-%m-%dT%H:%M:%SZ")
+        host = socket.gethostname()
+        request = P.Request.from_mapping(runtime["placement"])
+        endpoint_uuid = request.endpoint_gpu_uuid
+        if sidecar is not None:
+            sidecar_rows = [row for row in compute_apps if row["pid"] == sidecar.pid]
+            if len(sidecar_rows) != 1:
+                raise ProductionStop("the sidecar PID is not uniquely visible on the worker card")
+            endpoint_uuid = sidecar_rows[0]["gpu_uuid"]
+        card = {"schema": R.WORKER_CARD_SCHEMA, "host": host, "gpu_uuid": uuid,
+                "memory_total_mib": total, "memory_free_mib": free, "compute_apps": compute_apps,
+                "own_pids": own, "lease_held": lease_held, "timestamp": now}
+        observation = {"schema": P.OBSERVED_SCHEMA, "host": host, "gpu_uuid": request.sidecar_gpu_uuid,
+                       "memory_total_mib": total, "memory_free_mib": free, "compute_apps": compute_apps,
+                       "own_pids": own, "sidecar_idle": not runtime["worker_pids"],
+                       "lease_held": lease_held, "endpoint_gpu_uuid": endpoint_uuid, "timestamp": now,
+                       "endpoint_digest": deployment.digest if deployment is not None else None}
+        return card, observation
+
+
+def exercise_production_sidecar_faults(node: str, deployment: Any, forecast_callable=None, *,
+                                       fallback_prior) -> dict[str, Any]:
+    from r1.c3.d3_sidecar import D3SidecarPrior
+    row = {"node": node, "features": {"budget_frac_left": 1.0}}
+    records = {}
+    with S.stub_sidecar(deployment, "normal") as url:
+        prior = D3SidecarPrior(url, fallback_prior, name="A5", expected_digest=deployment.digest)
+        forecast = (forecast_callable(prior) if forecast_callable is not None else prior.forecast(row))
+        if forecast.fallback is not None or len(forecast.probs) != 12:
+            raise ProductionStop("the normal stub sidecar did not return 12 pinned probabilities")
+        records["normal"] = {"pass": True, "fallback": None}
+    with S.stub_sidecar(deployment, "malformed") as url:
+        prior = D3SidecarPrior(url, fallback_prior, name="A5", expected_digest=deployment.digest)
+        forecast = (forecast_callable(prior) if forecast_callable is not None else prior.forecast(row))
+        if not str(forecast.fallback).startswith("prior_unavailable"):
+            raise ProductionStop("the malformed stub reply did not use the A1 fallback")
+        records["malformed"] = {"pass": True, "fallback": forecast.fallback}
+    with S.stub_sidecar(deployment, "digest_mismatch") as url:
+        prior = D3SidecarPrior(url, fallback_prior, name="A5", expected_digest=deployment.digest)
+        try:
+            (forecast_callable(prior) if forecast_callable is not None else prior.forecast(row))
+        except SidecarPinMismatch:
+            records["digest_mismatch"] = {"pass": True, "classification": "protocol_stop"}
+        else:
+            raise ProductionStop("the digest-mismatch stub reply was not a protocol STOP")
+    with S.stub_sidecar(deployment, "disconnect") as url:
+        prior = D3SidecarPrior(url, fallback_prior, name="A5", expected_digest=deployment.digest)
+        try:
+            (forecast_callable(prior) if forecast_callable is not None else prior.forecast(row))
+        except SidecarLost:
+            records["disconnect"] = {"pass": True, "classification": "infrastructure_loss"}
+        else:
+            raise ProductionStop("the disconnect stub reply was not an infrastructure loss")
+    return records
+
+
+def _load_production_harness(runtime: Mapping[str, Any]):
+    root = Path(runtime["harness_root"]).resolve()
+    src = root / "src"
+    if not src.is_dir():
+        raise ProductionStop(f"harness src is absent at {src}")
+    if str(src) not in sys.path:
+        sys.path.insert(0, str(src))
+    from autoresearch.trackg import campaign_v2_diff, manager_v2_diff, node_template, runner
+    return root, campaign_v2_diff, manager_v2_diff, node_template, runner
+
+
+def load_production_deployment(spec: R.LaunchSpec, runtime: Mapping[str, Any], *, booster_loader=None):
+    from r1.c3.d3 import learned
+    constants = build_constants(runtime["constants_path"], spec.pins["a2_constants"], spec.nodes)
+    record_path, record_sha = runtime["arms_record_path"], spec.pins["arms_frozen_record"]
+    a3 = learned.load_a3(Path(record_path), record_sha, Path(runtime["a3_artifacts"]),
+                         booster_loader=booster_loader)
+    if a3.digest != spec.pins["a3_model"]:
+        raise ProductionStop("the frozen A3 identity differs from its launch pin")
+    deployment = DS.bind_d3c_a5(
+        Path(record_path), record_sha, Path(runtime["a5_artifacts"]), base=Path(runtime["a5_base"]),
+        host_config=Path(runtime["a5_host_config"]), manifest_path=Path(runtime["a5_manifest_path"]))
+    if deployment.digest != spec.pins["a5_model"]:
+        raise ProductionStop("the frozen A5 identity differs from its launch pin")
+    return deployment, a3, constants
+
+
+def build_resource_limits(spec: R.LaunchSpec, node: str, runtime: Mapping[str, Any], runner_mod: Any):
+    cfg = runtime["nodes"][node]
+    return runner_mod.ResourceLimits(
+        gpu_uuids=(spec.worker["gpu_uuid"],), cpu_list=tuple(runtime["worker_cpu_list"]),
+        memory_method="external", external_limit=runtime["worker_memory_limit"],
+        cgroup_parent=runtime["worker_cgroup_parent"],
+        measured_run_seconds=float(cfg["measured_run_seconds"]),
+    )
+
+
+def production_fixture_parts(spec: R.LaunchSpec, runtime: Mapping[str, Any], node: str,
+                             model_digest: str, *, tokenizers=None, constants=None):
+    from r1.c3 import d3c_features as F
+    from r1.c3.train import serialize
+    cfg = runtime["launch_fixtures"][node]
+    constants = constants or build_constants(runtime["constants_path"], spec.pins["a2_constants"], spec.nodes)
+    tokenizers = tokenizers or serialize.pool_tokenizers(local_files_only=True)
+    raw = _read(cfg["e1_record_path"], f"{node} E1 fixture", synthetic_fixture=True)
+    if _sha_bytes(raw) != cfg["e1_record_sha256"]:
+        raise ProductionStop(f"{node} E1 fixture differs from its runtime pin")
+    try:
+        record = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ProductionStop(f"{node} E1 fixture is not valid JSON") from exc
+    sigma_node = constants.noise[node]["sigma_node"]
+    online = F.build_online_t1_from_record(
+        record, instance_seed=cfg["instance_seed"], node=node, spec_suite=N.NODE_SUITES[node],
+        sigma_node=sigma_node, model_digest=model_digest, tokenizers=tokenizers)
+    if online is None:
+        raise ProductionStop(f"{node} launch fixture has no model input")
+    identity = {"call_index": record["step"], "record_sha256": _sha_bytes(raw),
+                "sigma_node": float(sigma_node), "model_digest": model_digest}
+    return online, identity
+
+
+def build_production_launch_fixture_receipt(spec: R.LaunchSpec, runtime: Mapping[str, Any], node: str,
+                                            *, tokenizers=None, constants=None) -> dict[str, Any]:
+    online, identity = production_fixture_parts(spec, runtime, node, spec.pins["a5_model"],
+                                                tokenizers=tokenizers, constants=constants)
+    return {"schema": LAUNCH_FIXTURE_SCHEMA, "pass": True, **identity,
+            "features_bytes_sha256": _sha_bytes(online.features_bytes),
+            "prompt_bytes_sha256": _sha_bytes(online.prompt_bytes),
+            "model_input_bytes_sha256": _sha_bytes(online.model_input_bytes),
+            "cache_key": online.cache_key}
+
+
+def exercise_production_real_fixture(spec: R.LaunchSpec, runtime: Mapping[str, Any], node: str,
+                                     deployment: Any, factory: Any) -> dict[str, Any]:
+    online, identity = production_fixture_parts(spec, runtime, node, deployment.digest)
+    forecast = factory.timed_a5_forecast(online)
+    probs = tuple(float(value) for value in forecast.probs)
+    if forecast.fallback is not None or len(probs) != 12 or \
+            any(not math.isfinite(value) or value < 0 for value in probs) or \
+            not math.isclose(math.fsum(probs), 1.0, rel_tol=0.0, abs_tol=1e-6) or \
+            forecast.digest != deployment.digest or forecast.version != deployment.version:
+        raise ProductionStop("the production real sidecar fixture did not return 12 normalized pinned probabilities")
+    record = {"pass": True, "forecast_digest": forecast.digest, "forecast_version": forecast.version,
+              "latency_s": forecast.latency_s, **identity, "cache_key": online.cache_key,
+              "features_bytes_sha256": _sha_bytes(online.features_bytes),
+              "prompt_bytes_sha256": _sha_bytes(online.prompt_bytes),
+              "model_input_bytes_sha256": _sha_bytes(online.model_input_bytes),
+              "protected_partition_reads": 0}
+    prior = getattr(factory, "a5_priors", {}).get(node) or getattr(factory, "a5_prior", None)
+    if prior is not None:
+        prior.forecasts = 0
+        prior.fallbacks = 0
+    return record
+
+
+class ProductionHarnessCampaign:
+    """Production C1-C3 campaign adapter with per-node data/env and explicit retry policy."""
+
+    def __init__(self, *, harness: Any, launch: R.LaunchSpec, node_spec: Any, node_dir: Path,
+                 manager: Any, limits: Any, controllers: Mapping[str, Any], keep_rules: Mapping[str, Any],
+                 unisolated_reason: str, interpreter: str, runner_factory: Any = None,
+                 max_infra_reruns: int = 0, data_manifest_sha256: str | None = None,
+                 stop_on_record: Callable[[Mapping[str, Any]], bool] | None = None):
+        self.harness, self.launch, self.node_spec, self.node_dir = harness, launch, node_spec, Path(node_dir)
+        self.manager, self.limits = manager, limits
+        self.controllers, self.keep_rules = controllers, keep_rules
+        self.unisolated_reason, self.interpreter, self.runner_factory = unisolated_reason, interpreter, runner_factory
+        self.max_infra_reruns, self.data_manifest_sha256 = int(max_infra_reruns), data_manifest_sha256
+        self.stop_on_record = stop_on_record
+
+    def campaign(self, arm: str, node: str, instance_seed: int) -> Callable[..., Any]:
+        if arm not in self.launch.arms or node not in self.launch.nodes:
+            raise ProductionStop("campaign is outside the production roster")
+        raw = getattr(self.node_spec, "raw_sha256", None)
+        if raw is not None and raw != self.launch.node_spec_sha256[node]:
+            raise ProductionStop(f"node spec {node} sha256 differs from the launch pin")
+
+        def run(*, runs_root: Path, record_gate: Callable[[Mapping[str, Any]], None]) -> Any:
+            controller = None if arm == "A0" else self.controllers.get(arm)
+            keep_rule = None if arm == "A0" else self.keep_rules.get(arm)
+            if self.stop_on_record is not None:
+                original_gate = record_gate
+                def checked_gate(record: Mapping[str, Any]) -> None:
+                    original_gate(record)
+                    if self.stop_on_record(record):
+                        raise R.RunnerStop("D.3c production stop condition observed after the charged run record")
+                record_gate = checked_gate
+            kwargs: dict[str, Any] = {
+                "enable_v2_diff": True, "controller": controller, "keep_rule": keep_rule,
+                "verify_seeds": None, "worker_run_cap": self.launch.W,
+                "llm_call_cap": self.launch.llm_call_cap, "execute_duplicates": arm == "A0",
+                "record_gate": record_gate, "unisolated_reason": self.unisolated_reason,
+                "interpreter": self.interpreter, "train_seed": instance_seed, "split_seed": instance_seed,
+                "max_infra_reruns": self.max_infra_reruns,
+            }
+            if self.data_manifest_sha256 is not None:
+                kwargs["data_manifest_sha256"] = self.data_manifest_sha256
+            if arm != "A0":
+                kwargs["verify_seed_provider"] = self.launch.verify_seeds
+            if self.runner_factory is not None:
+                kwargs["runner_factory"] = self.runner_factory
+            return self.harness.run_v2_diff_campaign(
+                self.node_spec, self.node_dir, runs_root, self.manager, self.limits,
+                self.launch.llm_call_cap, **kwargs)
+
+        return run
+
+
+def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_root: Path, *,
+                                      sidecar_url: str, sidecar_state: dict[str, int | None],
+                                      booster_loader=None, deployment=None):
+    from r1.c3 import d3c_sidecar
+    from r1.c3.d3 import adapter
+    from r1.c3.train import serialize
+    from autoresearch.trackg import isolation, outcome as outcome_mod
+    from autoresearch.trackg.diff_support import code_state_hashes
+
+    validate_production_runtime_files(spec, runtime)
+    validate_node_roots(spec, runtime)
+    root, campaign_mod, manager_mod, node_mod, runner_mod = _load_production_harness(runtime)
+    if subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip() != spec.harness_commit:
+        raise ProductionStop("the harness checkout differs from the signed harness commit")
+    if deployment is None:
+        deployment, a3, constants = load_production_deployment(spec, runtime, booster_loader=booster_loader)
+    else:
+        _, a3, constants = load_production_deployment(spec, runtime, booster_loader=booster_loader)
+    tokenizers = serialize.pool_tokenizers(local_files_only=True)
+    node_specs: dict[str, Any] = {}
+    frozen_pins: dict[str, dict[str, str]] = {}
+    for node in spec.nodes:
+        cfg = runtime["nodes"][node]
+        payload = json.loads(_read(cfg["node_spec_path"], f"{node} node spec").decode("utf-8"))
+        node_spec = node_mod.TrackGNodeSpec.from_mapping(payload)
+        if node_spec.raw_sha256 != spec.node_spec_sha256[node]:
+            raise ProductionStop(f"{node} node spec differs from its launch pin")
+        node_specs[node] = node_spec
+        frozen_pins[node] = isolation.frozen_file_hashes(Path(cfg["node_dir"]), node_spec.frozen_paths)
+    chat = NoReadTimeoutChat(runtime["proposer"]["base_url"])
+    t0 = time.monotonic()
+    forecast_intervals: list[dict[str, float]] = []
+    worker_intervals: list[dict[str, float]] = []
+    proposer_intervals: list[dict[str, float]] = []
+    co_tenancy_records: list[dict[str, Any]] = []
+    state = {"shared_resource_loss": False, "infrastructure_failure": False,
+             "sidecar_peak_memory_mib": 0, "sidecar_residence": []}
+    cgroup_parent = Path(runtime["worker_cgroup_parent"])
+    managers: dict[tuple[str, int], Any] = {}
+
+    def manager_for(node: str, seed: int):
+        key = (node, seed)
+        if key not in managers:
+            def timed_chat(payload, _seed=seed):
+                start = time.monotonic()
+                try:
+                    return chat(payload)
+                finally:
+                    end = time.monotonic()
+                    proposer_intervals.append({"start_s": start - t0, "end_s": end - t0,
+                                               "duration_s": end - start, "node": node, "seed": _seed})
+            managers[key] = manager_mod.V2DiffManager(
+                timed_chat, runtime["proposer"]["model"], seed=seed,
+                max_tokens=int(runtime["proposer"]["max_tokens"]),
+                temperature=float(runtime["proposer"]["temperature"]), include_history=True,
+                extra_payload={"cache_prompt": False})
+        return managers[key]
+
+    def timed_a5_forecast(online, _p=None):
+        active_prior = _p if _p is not None else a5_prior_holder[0]
+        stop = threading.Event()
+        peak = [0]
+        errors: list[str] = []
+        def sample_memory():
+            while not stop.is_set():
+                try:
+                    peak[0] = max(peak[0], S._sample_sidecar_memory(
+                        runtime, spec.worker["gpu_uuid"], sidecar_state.get("pid")))
+                except BaseException as exc:
+                    errors.append(f"{type(exc).__name__}: {exc}")
+                    return
+                stop.wait(0.05)
+        sampler = threading.Thread(target=sample_memory, daemon=True)
+        sampler.start()
+        try:
+            forecast = S._timed_forecast(lambda: d3c_sidecar.forecast_online(deployment, active_prior, online),
+                                         forecast_intervals, t0)
+        finally:
+            stop.set()
+            sampler.join()
+        if errors:
+            raise ProductionStop(f"sidecar memory sampling failed: {errors[:3]}")
+        state["sidecar_peak_memory_mib"] = max(state["sidecar_peak_memory_mib"], peak[0])
+        return forecast
+
+    from r1.c3.d3 import adapter as _adapter
+    a5_priors = {node: d3c_sidecar.make_prior(
+        deployment, sidecar_url, _adapter.build_prior("A1", node, constants)) for node in spec.nodes}
+    a5_prior_holder = [a5_priors[spec.nodes[0]]]
+
+    def make_runner_factory(node: str):
+        cfg = runtime["nodes"][node]
+        expected_pin = frozen_pins[node]
+        start_code = cfg["start_code_sha256"]
+        class TimedRunner(runner_mod.WorkingCopyRunner):
+            def __init__(self, *args, **kwargs):
+                provided = kwargs.get("frozen_pin")
+                if provided != expected_pin:
+                    raise ProductionStop("the harness frozen-code pin differs from the reviewed node-kit manifest")
+                super().__init__(*args, **kwargs)
+                if Path(self.node_root).resolve() == Path(cfg["node_dir"]).resolve():
+                    current, _ = S._node_code_manifest(self.node_root)
+                    if current != start_code:
+                        raise ProductionStop("the initial node-kit code changed after factory validation")
+
+            def build_environment(self, run_dir, limits, train_seed, split_seed):
+                env, applied = super().build_environment(run_dir, limits, train_seed, split_seed)
+                if node == BREAKOUT_NODE:
+                    env["XLA_PYTHON_CLIENT_PREALLOCATE"] = "false"
+                    applied["XLA_PYTHON_CLIENT_PREALLOCATE"] = "false"
+                return env, applied
+
+            def run(self, run_id, limits, **kwargs):
+                ignored = set(cgroup_parent.iterdir()) if cgroup_parent.is_dir() else set()
+                monitor = S._CoTenancyMonitor(runtime, spec.worker["gpu_uuid"],
+                                              sidecar_pid=sidecar_state.get("pid"),
+                                              ignored_cgroups=ignored)
+                evaluated = kwargs.get("evaluated")
+                register = bool(kwargs.get("register_evaluated", True))
+                kwargs["register_evaluated"] = False
+                monitor.start()
+                start = time.monotonic()
+                try:
+                    result = super().run(run_id, limits, **kwargs)
+                finally:
+                    end = time.monotonic()
+                    monitor.stop()
+                    state["sidecar_peak_memory_mib"] = max(
+                        state["sidecar_peak_memory_mib"], monitor.sidecar_peak_memory_mib)
+                    record = monitor.record(run_id, start - t0, end - t0)
+                    co_tenancy_records.append(record)
+                    worker_intervals.append({"start_s": start - t0, "end_s": end - t0,
+                                             "duration_s": end - start, "run_id": run_id, "node": node})
+                S._stop_or_reclassify_co_tenancy(result, monitor, outcome_mod, run_id, state, record)
+                if result.outcome is not None and result.outcome.kind == outcome_mod.INFRASTRUCTURE_FAILURE:
+                    state["infrastructure_failure"] = True
+                if register and evaluated is not None and result.record.get("executed") and \
+                        result.outcome is not None and result.outcome.kind != outcome_mod.INFRASTRUCTURE_FAILURE:
+                    diff = result.record.get("diff") or {}
+                    evaluated.register(
+                        run_id, code_state_sha256=result.record["code_state_sha256"],
+                        normalised_diff_sha256=diff.get("normalised_diff_sha256"),
+                        incumbent_code_state_sha256=result.record.get("incumbent_code_state_sha256"))
+                return result
+        return TimedRunner
+
+    builders = {}
+
+    def build_unit(arm: str, node: str, seed: int):
+        cfg = runtime["nodes"][node]
+        node_spec = node_specs[node]
+        limits = build_resource_limits(spec, node, runtime, runner_mod)
+        manager = manager_for(node, seed)
+        instance = R.instance_id(spec, node, seed)
+        if arm == "A0":
+            controllers, keep_rules = {}, {}
+        else:
+            if arm == "A5":
+                prior = a5_priors[node]
+                forecast = lambda online, _prior=prior: timed_a5_forecast(online, _prior)
+            elif arm == "A3":
+                prior = a3
+                forecast = None
+            elif arm == "A2":
+                prior = _adapter.build_prior("A2", node, constants)
+                forecast = None
+            else:
+                raise ProductionStop(f"arm {arm!r} is not implemented for production")
+            ledger_path = out_root / arm / node / instance / "runs" / "campaign_ledger.jsonl"
+            controller = CC.D3CController(
+                prior, arm=arm, node=node, campaign_id=f"g5.history:{node}__s{seed}",
+                spec_suite=N.NODE_SUITES[node], metric_direction=spec.metric_directions[node],
+                sigma_node=constants.noise[node]["sigma_node"],
+                model_digest=deployment.digest if arm == "A5" else prior.digest,
+                tokenizers=tokenizers, ledger_path=ledger_path, forecast_callable=forecast)
+            controllers, keep_rules = {arm: controller}, {arm: controller}
+        adapter_campaign = ProductionHarnessCampaign(
+            harness=campaign_mod, launch=spec, node_spec=node_spec, node_dir=Path(cfg["node_dir"]),
+            manager=manager, limits=limits, controllers=controllers, keep_rules=keep_rules,
+            unisolated_reason=runtime["unisolated_reason"], interpreter=cfg["interpreter"],
+            runner_factory=make_runner_factory(node),
+            max_infra_reruns=runtime["worker_retry_policy"]["max_infra_reruns"],
+            data_manifest_sha256=cfg["dataset_manifest_sha256"],
+            stop_on_record=lambda _record: bool(state["shared_resource_loss"] or state["infrastructure_failure"]))
+        return adapter_campaign.campaign(arm, node, seed)
+
+    def factory(arm, node, seed):
+        key = (arm, node, seed)
+        if key not in builders:
+            builders[key] = build_unit(arm, node, seed)
+        return builders[key]
+
+    factory.a5_prior = a5_prior_holder[0]
+    factory.a5_priors = a5_priors
+    factory.deployment = deployment
+    factory.constants = constants
+    factory.code_state_hasher = lambda node, tree: code_state_hashes(
+        Path(tree), node_specs[node].to_base_node_spec())[0]
+    factory.forecast_intervals = forecast_intervals
+    factory.worker_intervals = worker_intervals
+    factory.proposer_intervals = proposer_intervals
+    factory.co_tenancy_records = co_tenancy_records
+    factory.shared_resource_loss_state = state
+    factory.timed_a5_forecast = timed_a5_forecast
+    return factory
+
+
+def run_production_audit(spec: R.LaunchSpec, runtime: Mapping[str, Any], campaign_dir: Path,
+                         audit_dir: Path, *, node: str, seed: int, runner: A.Runner,
+                         code_state_hasher: Callable[[str, Path], str]) -> dict[str, Any]:
+    placement = runtime["audit_placement"]
+    if placement["host"] != spec.worker["host"] or placement["gpu_uuid"] != spec.worker["gpu_uuid"] or \
+            placement["serial"] is not True or placement["proposer_audits"] is not False:
+        raise ProductionStop("audit placement differs from the signed serial TASL-2 worker-card placement")
+    expected_gpu = spec.gpu_models[node]
+    if placement["gpu_model"] != expected_gpu:
+        raise ProductionStop("audit_placement gpu_model differs from the campaign node GPU model")
+    try:
+        row = A.audit_campaign(campaign_dir, audit_dir, runner=runner, code_state_hasher=code_state_hasher,
+                               expected_gpu_model=expected_gpu, cache=None)
+    except (A.AuditStop, A.D3CAuditError) as exc:
+        raise ProductionStop(f"C6 audit STOP: {exc}") from exc
+    if row["audit_seeds"] != [N.audit_seed(seed, k) for k in range(N.AUDIT_K)]:
+        raise ProductionStop("C6 audit row seeds differ from the production namespace")
+    return row
+
+
+def _gate_a_hasher(_node: str, tree: Path) -> str:
+    return (Path(tree) / "state.txt").read_text(encoding="utf-8").strip()
+
+
+def _gate_a_tree(root: Path, marker: str = "start") -> Path:
+    (root / "model").mkdir(parents=True, exist_ok=True)
+    (root / "train.py").write_text(f"print({marker!r})\n", encoding="utf-8")
+    (root / "model" / "net.py").write_text("class Net: pass\n", encoding="utf-8")
+    (root / "state.txt").write_text(marker, encoding="utf-8")
+    return root
+
+
+def _gate_a_campaign(node_dir: Path, node: str, seed: int, start_state: str, final_state: str):
+    states = [_sha_bytes(f"{node}-state-{index}".encode()) for index in range(18)] + [final_state]
+    if start_state == final_state:
+        states = [start_state] * 19
+
+    def run(*, runs_root: Path, record_gate):
+        runs_root.mkdir(parents=True, exist_ok=True)
+        all_states = [start_state] + states
+        for index, state in enumerate(all_states):
+            run_id = "s000_baseline" if index == 0 else f"s{index:03d}"
+            code = runs_root / run_id / "code"
+            shutil.copytree(node_dir, code)
+            work = runs_root / run_id / "work"
+            shutil.copytree(code, work)
+            (code / "state.txt").write_text(state, encoding="utf-8")
+            (runs_root / run_id / "state.txt").write_text(state, encoding="utf-8")
+            record_gate({"run_id": run_id, "executed": True, "code_state_sha256": state,
+                         "code_state_raw_sha256": state, "elapsed_seconds_info_only": 0.1,
+                         "seeds": {"train": seed, "split": seed},
+                         "outcome": {"kind": "ok", "value": 0.5}})
+        summary = {"schema": O.SUMMARY_SCHEMA, "worker_run_cap": 20, "worker_runs": 20,
+                   "worker_runs_remaining": 0, "llm_call_cap": 80, "llm_calls": 19,
+                   "llm_calls_remaining": 61, "proposal_cap": 80, "proposals": 19,
+                   "ended_on": "worker_runs", "incumbent": "/synthetic/final", "best": 0.6}
+        entries = [{"schema": O.LEDGER_SCHEMA, "step": 0, "decision": "baseline",
+                    "final_outcome": {"kind": "ok"},
+                    "runs": [{"run_id": "s000_baseline", "executed": True, "code_state_sha256": start_state}]}]
+        for index, state in enumerate(states, start=1):
+            entries.append({"schema": O.LEDGER_SCHEMA, "step": index, "decision": "kept",
+                            "final_outcome": {"kind": "ok"},
+                            "runs": [{"run_id": f"s{index:03d}", "executed": True,
+                                      "code_state_sha256": state}]})
+        entries.append({"schema": O.LEDGER_SCHEMA, "step": 19, "decision": "campaign_summary",
+                        "summary": summary})
+        (runs_root / "campaign_ledger.jsonl").write_text(
+            "".join(json.dumps(entry, sort_keys=True) + "\n" for entry in entries), encoding="utf-8")
+        (runs_root / "campaign_summary.json").write_text(json.dumps(summary), encoding="utf-8")
+
+    return run
+
+
+def _gate_a_admission(spec: R.LaunchSpec) -> dict[str, Any]:
+    card = {"schema": R.WORKER_CARD_SCHEMA, "host": spec.worker["host"], "gpu_uuid": spec.worker["gpu_uuid"],
+            "memory_total_mib": 24564, "memory_free_mib": 24000,
+            "compute_apps": [{"gpu_uuid": spec.worker["gpu_uuid"], "pid": 10, "used_memory_mib": 500}],
+            "own_pids": [10], "lease_held": True, "timestamp": _utc_now().strftime("%Y-%m-%dT%H:%M:%SZ")}
+    return R.admit_worker_card(R.WorkerCard.from_mapping(card), 3000)
+
+
+def default_gate_a_audit_runner(calls: list[dict[str, Any]] | None = None):
+    def runner(node: str, tree: Path, seeds: Sequence[int]) -> list[A.Run]:
+        if calls is not None:
+            calls.append({"node": node, "tree": str(tree), "seeds": list(seeds)})
+        rows = []
+        for seed in seeds:
+            state = (Path(tree) / "state.txt").read_text(encoding="utf-8").strip()
+            value = 0.5 + (int(_sha_bytes(state.encode())[:8], 16) % 1000) / 10000.0 + int(seed) * 1e-9
+            rows.append(A.Run(seed=int(seed), metric=value,
+                              run_sha256=_sha_bytes(f"{tree}:{seed}:{state}".encode()),
+                              seconds=0.25))
+        return rows
+    return runner
+
+
+def run_gate_a_stub_rehearsal(out_root: str | Path, *, spec: R.LaunchSpec, runtime: Mapping[str, Any],
+                             node_seeds: Mapping[str, int] | None = None,
+                             audit_runner_factory: Callable[[], A.Runner] | None = None) -> dict[str, Any]:
+    """Gate-A stub rehearsal: all three nodes x four arms, through C6 audits."""
+    roster = assert_production_roster(spec)
+    out = Path(out_root)
+    if out.exists() or out.is_symlink():
+        raise ProductionStop("the Gate-A rehearsal output root exists")
+    out.mkdir(parents=True, exist_ok=False)
+    seeds = {node: (node_seeds[node] if node_seeds else spec.instance_seeds[node][0]) for node in spec.nodes}
+    for node, seed in seeds.items():
+        if seed not in spec.instance_seeds[node]:
+            raise ProductionStop(f"Gate-A seed {seed} is outside the {node} production block")
+    nodes_root = out / "nodes"
+    campaigns = out / "campaigns"
+    audits_root = out / "audits"
+    calls: list[dict[str, Any]] = []
+    audit_rows: dict[str, dict[str, Any]] = {}
+    audit_call_counts: dict[str, int] = {}
+    campaigns_done: list[str] = []
+    admission = _gate_a_admission(spec)
+    nodes_root.mkdir()
+    tree_map = {}
+    for node, seed in seeds.items():
+        root = _gate_a_tree(nodes_root / node, f"{node}-start")
+        tree_map[node] = root
+    for node in spec.nodes:
+        seed = seeds[node]
+        start_state = hashlib.sha256(f"{node}-start".encode()).hexdigest()
+        for arm in spec.arms:
+            final_state = start_state if arm == "A0" else hashlib.sha256(f"{node}-{arm}-final".encode()).hexdigest()
+            target = campaigns / arm / node / R.instance_id(spec, node, seed)
+            runner = (audit_runner_factory() if audit_runner_factory else default_gate_a_audit_runner(calls))
+            before = len(calls)
+            A_row_dir = audits_root / arm / node / R.instance_id(spec, node, seed)
+            R.run_campaign(spec, arm, node, seed, target,
+                           campaign=_gate_a_campaign(tree_map[node], node, seed, start_state, final_state),
+                           worker_admission=admission, prechecked=True, code_state_hasher=_gate_a_hasher)
+            row = run_production_audit(spec, runtime, target, A_row_dir, node=node, seed=seed,
+                                       runner=runner, code_state_hasher=_gate_a_hasher)
+            audit_rows[f"{arm}/{node}/{R.instance_id(spec, node, seed)}"] = row
+            audit_call_counts[f"{arm}/{node}"] = sum(len(entry["seeds"]) for entry in calls[before:])
+            campaigns_done.append(R.campaign_id(spec, arm, node, seed))
+    # shared start identity per root and C6 reuse/distinct cases
+    starts: dict[tuple[str, int], set[str]] = {}
+    for path in campaigns.glob("*/*/*/campaign.json"):
+        campaign = json.loads(path.read_text(encoding="utf-8"))
+        starts.setdefault((campaign["node"], campaign["instance_seed"]), set()).add(campaign["start_config_hash"])
+    if any(len(values) != 1 for values in starts.values()):
+        raise ProductionStop("Gate-A arms on one root do not share the start identity")
+    if len(campaigns_done) != 12:
+        raise ProductionStop(f"Gate-A stub rehearsal expected 12 campaigns, got {len(campaigns_done)}")
+    reuse_failures = []
+    for (arm, node, _seed) in [(arm, node, seeds[node]) for node in spec.nodes for arm in spec.arms]:
+        key = f"{arm}/{node}/{node}__s{seeds[node]}"
+        cdir = audits_root / arm / node / f"{node}__s{seeds[node]}"
+        meta = cdir / "meta.json"
+        if arm == "A0" and not meta.is_file():
+            reuse_failures.append(key)
+        if arm != "A0" and meta.is_file():
+            reuse_failures.append(key)
+    if reuse_failures:
+        raise ProductionStop(f"Gate-A audit reuse/start-equal-final mismatch: {reuse_failures}")
+    if any(audit_call_counts.get(f"{arm}/{node}") != (10 if arm == "A0" else 20)
+           for node in spec.nodes for arm in spec.arms):
+        raise ProductionStop("Gate-A C6 audit did not run 10 runs for reused start=final or 20 otherwise")
+    boundary = {}
+    for node in spec.nodes:
+        seed = seeds[node]
+        pairs = {call: spec.verify_seeds(seed, call) for call in (20, 21, 79, 80)}
+        for call, pair in pairs.items():
+            if pair != [N.verify_seed(seed, call, 0), N.verify_seed(seed, call, 1)]:
+                raise ProductionStop(f"Gate-A per-call verify seed mismatch at call {call}")
+        if len({tuple(pair) for pair in pairs.values()}) != 4:
+            raise ProductionStop("Gate-A boundary calls reused a verify pair")
+        boundary[node] = {str(call): pair for call, pair in pairs.items()}
+    if spec.W != 20 or spec.llm_call_cap != 80:
+        raise ProductionStop("Gate-A stub rehearsal requires W=20 and the 80-call cap")
+    report = {"schema": "r1_d3c_gate_a_stub/v1", "verdict": "PASS", "stage": STAGE,
+              "roster": roster, "campaigns": campaigns_done,
+              "audits": audit_rows, "audit_call_counts": audit_call_counts,
+              "boundary_calls": boundary, "shared_start_identity": True,
+              "wrapper": {"W": spec.W, "llm_call_cap": spec.llm_call_cap}}
+    T.write_json_once(out / "gate-a-stub-rehearsal.json", report)
+    T.seal(out)
+    return report
+
+
+def _validate_live_runtime_production(runtime: Mapping[str, Any], spec: R.LaunchSpec, *,
+                                      signed_utc: str, opener: Callable[..., Any] | None = None,
+                                      now: datetime | None = None) -> dict[str, Any]:
+    if sys.platform == "darwin":
+        raise ProductionStop("the live production driver refuses macOS; run it on the signed TASL host")
+    cgroup = validate_cgroup_scopes(runtime, spec, live=True)
+    try:
+        affinity = sorted(os.sched_getaffinity(0))
+        gpu_rows = subprocess.check_output([
+            "nvidia-smi", "--query-gpu=uuid,name,driver_version", "--format=csv,noheader,nounits",
+        ], text=True).strip().splitlines()
+    except (OSError, AttributeError, subprocess.CalledProcessError) as exc:
+        raise ProductionStop(f"cannot attest the worker cgroup/CPU/GPU runtime: {exc}") from exc
+    requested = set(runtime["worker_cpu_list"])
+    if not requested <= set(affinity):
+        raise ProductionStop(f"worker CPU list {sorted(requested)} is outside the process affinity")
+    matches = []
+    for row in gpu_rows:
+        values = [value.strip() for value in row.split(",")]
+        if len(values) == 3 and values[0] == spec.worker["gpu_uuid"]:
+            matches.append(values)
+    if len(matches) != 1:
+        raise ProductionStop("the signed worker GPU UUID is not uniquely visible")
+    gpu_uuid, gpu_model, driver = matches[0]
+    if any(model != gpu_model for model in spec.gpu_models.values()):
+        raise ProductionStop(f"worker GPU model {gpu_model!r} differs from a launch node GPU pin")
+    relatives = S._relative_pids(os.getpid())
+    for pid in runtime["own_pids"]:
+        try:
+            owner = Path(f"/proc/{pid}").stat().st_uid
+        except OSError as exc:
+            raise ProductionStop(f"own PID {pid} is not live") from exc
+        if owner != os.geteuid():
+            raise ProductionStop(f"own PID {pid} belongs to another user")
+        if pid not in relatives:
+            raise ProductionStop(f"own PID {pid} is not the driver, its ancestor, or its descendant")
+    probe = validate_live_proposer(runtime, spec, _validate_proposer_identity(runtime),
+                                   validate_renewal_chain(runtime, spec, _validate_proposer_identity(runtime),
+                                                          now=_utc_now(now), not_before=signed_utc),
+                                   opener=opener)
+    return {"cgroup": cgroup, "process_affinity": affinity, "worker_cpu_list": sorted(requested),
+            "gpu_uuid": gpu_uuid, "gpu_model": gpu_model, "gpu_driver": driver, "proposer": probe}
+
+
+def _default_audit_runner(spec: R.LaunchSpec, runtime: Mapping[str, Any], node: str,
+                          audit_dir: Path) -> A.Runner:
+    root, campaign_mod, manager_mod, node_mod, runner_mod = _load_production_harness(runtime)
+    cfg = runtime["nodes"][node]
+    node_payload = json.loads(_read(cfg["node_spec_path"], f"{node} node spec").decode("utf-8"))
+    node_spec = node_mod.TrackGNodeSpec.from_mapping(node_payload)
+    from autoresearch.trackg import isolation
+    frozen_pin = isolation.frozen_file_hashes(Path(cfg["node_dir"]), node_spec.frozen_paths)
+    limits = build_resource_limits(spec, node, runtime, runner_mod)
+    def factory(spec_obj, tree, runs_root, pin):
+        return runner_mod.WorkingCopyRunner(spec_obj, tree, runs_root, frozen_pin=pin)
+    return A.HarnessTreeRunner(
+        spec_loader=lambda path: node_mod.TrackGNodeSpec.from_mapping(json.loads(Path(path).read_text())),
+        runner_factory=factory, limits=limits, runs_root=audit_dir.parent / "audit_runs",
+        interpreter=cfg["interpreter"], frozen_pin=frozen_pin, node_spec_path=Path(cfg["node_spec_path"]))
+
+
+def validate_production_campaign_record(record: Mapping[str, Any], spec: R.LaunchSpec,
+                                        arm: str, node: str, seed: int) -> None:
+    if not isinstance(record, dict) or record.get("schema") != O.CAMPAIGN_SCHEMA:
+        raise ProductionStop("production campaign record has the wrong schema")
+    if (record.get("arm"), record.get("node"), record.get("instance_seed")) != (arm, node, seed):
+        raise ProductionStop("production campaign record identity differs from the roster")
+    if record.get("gpu_model") != spec.gpu_models[node]:
+        raise ProductionStop("production campaign GPU model differs from the launch pin")
+    O._account_campaign(record, spec.baseline_policy)
+
+
+def run_production(note_path: str | Path, note_sha256: str, launch_path: str | Path,
+                   runtime_path: str | Path, out_root: str | Path, *, binding_path: str | Path,
+                   binding_sha256: str, campaign_factory=None, admission_factory=None,
+                   audit_runner_factory=None, proposer_probe=None, sidecar_factory=None,
+                   lease_factory=S.FileLease, probe=None, fault_exerciser=None,
+                   deployment_override=None, now=None, opener=None) -> dict[str, Any]:
+    """Run one fresh, fully bound 144-campaign production attempt, or refuse."""
+    note, note_digest = load_production_note(note_path, note_sha256)
+    binding = S.load_launch_binding(binding_path, binding_sha256, note_digest)
+    launch_raw = _read(launch_path, "production launch spec")
+    launch_digest = _sha_bytes(launch_raw)
+    spec, _ = load_production_spec(launch_path, launch_digest)
+    runtime, runtime_digest = load_production_runtime(runtime_path, spec.notes.get("production_runtime_sha256", ""))
+    context = validate_production_launch(note, binding, spec, runtime,
+                                         launch_spec_sha256=launch_digest, runtime_sha256=runtime_digest,
+                                         binding_sha256=binding_sha256)
+    namespace_check = R.check_preconditions(spec)
+    if namespace_check.get("verdict") != "PASS":
+        raise ProductionStop("the D.3c namespace preconditions did not pass")
+    repo = Path(__file__).resolve().parents[2]
+    if Path(note_path).resolve().is_relative_to(repo) or Path(binding_path).resolve().is_relative_to(repo):
+        raise ProductionStop("the signed note and addendum must stay outside the launch checkout")
+    out_candidate = Path(out_root).resolve()
+    for label, root_path in (("paper checkout", repo), ("harness checkout", Path(runtime["harness_root"])),
+                             ("node tree", Path(runtime["nodes"][spec.nodes[0]]["node_dir"]))):
+        if out_candidate.is_relative_to(root_path.resolve()):
+            raise ProductionStop(f"the production output root must stay outside the {label}")
+    out = S._validate_attempt_root_binding(spec, binding, out_root)
+    prior_attempts = _validate_production_prior_attempts(binding, spec, out)
+    if out.exists() or out.is_symlink():
+        raise ProductionStop("the production attempt root exists; attempts never resume")
+    try:
+        S.refuse_sealed(out)
+    except RuntimeError as exc:
+        raise ProductionStop("the production attempt root is inside a sealed tree") from exc
+    live = campaign_factory is None
+    if live:
+        S._validate_live_checkout(repo, spec)
+        S._validate_harness_checkout(runtime, spec)
+    out.mkdir(parents=True, exist_ok=False)
+    lease = None
+    sidecar = None
+    sidecar_started = False
+    cleaned = False
+    lease_started = None
+    runtime_attestation: dict[str, Any] | None = None
+    fault_record: dict[str, Any] = {}
+    root_checks: list[dict[str, Any]] = []
+    service_residence: list[dict[str, Any]] = []
+    records: list[dict[str, Any]] = []
+    audits: list[dict[str, Any]] = []
+    admissions: list[dict[str, Any]] = []
+    done: list[str] = []
+    try:
+        if live:
+            current_now = _utc_now(now)
+            runtime_attestation = _validate_live_runtime_production(
+                runtime, spec, signed_utc=note["signed_utc"], opener=proposer_probe, now=now)
+            runtime_attestation["cgroup_probe"] = run_fork_join_probe(
+                runtime["driver_cgroup_scope"], runtime["worker_cgroup_parent"])
+            deployment, a3, constants = load_production_deployment(spec, runtime)
+        else:
+            deployment = deployment_override or SimpleNamespace(digest=spec.pins["a5_model"], version="A5/d3c-production")
+        if fault_exerciser is None:
+            if live:
+                from r1.c3.d3 import adapter as _adapter
+                constants = constants if "constants" in locals() else build_constants(
+                    runtime["constants_path"], spec.pins["a2_constants"], spec.nodes)
+                fallback = _adapter.build_prior("A1", spec.nodes[0], constants)
+                def _default_fault(dep):
+                    return exercise_production_sidecar_faults(spec.nodes[0], dep, fallback_prior=fallback)
+                fault_exerciser = _default_fault
+            else:
+                fault_exerciser = lambda dep: {"synthetic": True}
+        fault_record = fault_exerciser(deployment)
+        lease = lease_factory(runtime["lease_paths"])
+        lease.acquire()
+        lease_started = time.monotonic()
+        sidecar_state: dict[str, int | None] = {"pid": None}
+        if campaign_factory is None:
+            campaign_factory = build_production_campaign_factory(
+                spec, runtime, out, sidecar_url=runtime["sidecar_url"], sidecar_state=sidecar_state,
+                deployment=deployment)
+        host_probe = probe or _ProductionHostProbe()
+        default_audit_root = out / "audits"
+        for node in spec.nodes:
+            for seed in spec.instance_seeds[node]:
+                if admission_factory is None and isinstance(host_probe, _ProductionHostProbe):
+                    # Proposer identity/GPU/lease/health recheck at every root (PD-2).
+                    root_check = attestation_root_check(
+                        runtime, spec, signed_utc=note["signed_utc"], now=now, opener=proposer_probe)
+                else:
+                    root_check = {"schema": "r1_d3c_production_root_check/v1",
+                                  "observed_utc": _utc_now(now).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                  "node": node, "instance_seed": seed, "synthetic": True}
+                root_checks.append(root_check)
+                for arm in spec.arms:
+                    if arm == "A5":
+                        if not sidecar_started:
+                            sidecar = (sidecar_factory or (lambda rt, dep: S.ProcessSidecar(
+                                rt, dep, log_path=out / f"sidecar-{node}-{seed}.log")))(runtime, deployment)
+                            sidecar.start()
+                            sidecar_started = True
+                            sidecar.wait_healthy()
+                            sidecar_state["pid"] = sidecar.pid
+                            service_residence.append({"arm": arm, "node": node, "seed": seed,
+                                                      "started_s": time.monotonic() - lease_started,
+                                                      "pid": sidecar.pid})
+                    elif sidecar_started:
+                        sidecar.stop()
+                        sidecar_started = False
+                        sidecar_state["pid"] = None
+                        service_residence[-1]["ended_s"] = time.monotonic() - lease_started
+                    if admission_factory is not None:
+                        worker, placement = admission_factory(arm, spec, runtime, deployment, sidecar,
+                                                              host_probe, lease, sidecar_started)
+                    else:
+                        card, observation = host_probe(spec, runtime, deployment, sidecar, lease, arm=arm)
+                        admission = admit_production_arm(
+                            arm, spec, runtime, card=card, observation=observation,
+                            sidecar_present=sidecar_started, deployment=deployment)
+                        worker, placement = admission["worker"], admission["placement"]
+                    target = out / arm / node / R.instance_id(spec, node, seed)
+                    co_before = len(getattr(campaign_factory, "co_tenancy_records", []))
+                    R.run_campaign(spec, arm, node, seed, target,
+                                   campaign=campaign_factory(arm, node, seed),
+                                   charges=runtime.get("charges", {}).get(arm, {}),
+                                   worker_admission=worker, prechecked=True,
+                                   code_state_hasher=getattr(campaign_factory, "code_state_hasher", None),
+                                   tree_copier=S._copy_smoke_code_tree)
+                    campaign = json.loads(_read(target / "campaign.json", "production campaign record"))
+                    validate_production_campaign_record(campaign, spec, arm, node, seed)
+                    co_tenancy = list(getattr(campaign_factory, "co_tenancy_records", []))[co_before:]
+                    if getattr(campaign_factory, "shared_resource_loss_state", {}).get("shared_resource_loss"):
+                        raise ProductionStop("shared-card resource loss; production needs an operator recovery decision")
+                    if admission_factory is None and not isinstance(host_probe, _ProductionHostProbe):
+                        end_worker = worker
+                        end_placement = placement
+                    elif admission_factory is not None:
+                        end_worker, end_placement = admission_factory(
+                            arm, spec, runtime, deployment, sidecar, host_probe, lease, sidecar_started)
+                    else:
+                        end_card, end_observation = host_probe(spec, runtime, deployment, sidecar, lease, arm=arm)
+                        end_admission = admit_production_arm(
+                            arm, spec, runtime, card=end_card, observation=end_observation,
+                            sidecar_present=sidecar_started, deployment=deployment)
+                        end_worker, end_placement = end_admission["worker"], end_admission["placement"]
+                    if arm == "A5" and sidecar_started:
+                        sidecar.stop()
+                        sidecar_started = False
+                        sidecar_state["pid"] = None
+                        service_residence[-1]["ended_s"] = time.monotonic() - lease_started
+                    audit_target = default_audit_root / arm / node / R.instance_id(spec, node, seed)
+                    if audit_runner_factory is None:
+                        runner = _default_audit_runner(spec, runtime, node, audit_target)
+                    else:
+                        runner = audit_runner_factory(node, target, arm, seed)
+                    row = run_production_audit(
+                        spec, runtime, target, audit_target, node=node, seed=seed, runner=runner,
+                        code_state_hasher=getattr(campaign_factory, "code_state_hasher", None) or _gate_a_hasher)
+                    audits.append(row)
+                    records.append(campaign)
+                    done.append(R.campaign_id(spec, arm, node, seed))
+                    admissions.append({"arm": arm, "node": node, "instance_seed": seed,
+                                       "worker": worker, "placement": placement,
+                                       "end_worker": end_worker, "end_placement": end_placement,
+                                       "co_tenancy": co_tenancy})
+        if sidecar_started and sidecar is not None:
+            sidecar.stop()
+            sidecar_started = False
+            sidecar_state["pid"] = None
+            service_residence[-1]["ended_s"] = time.monotonic() - lease_started
+        cleanup_errors = S._cleanup(sidecar if sidecar_started else None, lease, sidecar_started)
+        if cleanup_errors:
+            raise ProductionStop(f"post-campaign cleanup failed: {cleanup_errors}")
+        cleaned = True
+        starts: dict[tuple[str, int], set[str]] = {}
+        for row in records:
+            starts.setdefault((row["node"], row["instance_seed"]), set()).add(row["start_config_hash"])
+        if any(len(values) != 1 for values in starts.values()):
+            raise ProductionStop("arms on one production root do not share the start identity")
+        if len(records) != 144 or len(audits) != 144:
+            raise ProductionStop(f"production run must seal 144 campaigns and 144 audits, got {len(records)}/{len(audits)}")
+        if isinstance(getattr(campaign_factory, "a5_priors", None), dict):
+            forecasts = sum(int(getattr(p, "forecasts", 0)) for p in campaign_factory.a5_priors.values())
+            fallbacks = sum(int(getattr(p, "fallbacks", 0)) for p in campaign_factory.a5_priors.values())
+        else:
+            prior = getattr(campaign_factory, "a5_prior", None)
+            forecasts = int(getattr(prior, "forecasts", 0))
+            fallbacks = int(getattr(prior, "fallbacks", 0))
+        ledger_forecasts, ledger_fallbacks = S._ledger_a5_counts(records)
+        if (forecasts, fallbacks) != (ledger_forecasts, ledger_fallbacks):
+            raise ProductionStop("A5 in-memory forecast counters differ from the sealed campaign ledgers")
+        share = fallbacks / forecasts if forecasts else 0.0
+        overlap = S._interval_overlap_count(getattr(campaign_factory, "forecast_intervals", []),
+                                            getattr(campaign_factory, "worker_intervals", []))
+        stop_reasons = []
+        if forecasts == 0:
+            stop_reasons.append("no_fresh_a5_forecasts")
+        if share > 0.01:
+            stop_reasons.append("a5_fallbacks_above_one_percent")
+        if live and overlap:
+            stop_reasons.append("a5_forecast_overlapped_worker_run")
+        state = getattr(campaign_factory, "shared_resource_loss_state", {})
+        if state.get("shared_resource_loss"):
+            stop_reasons.append("shared_card_resource_loss")
+        if state.get("infrastructure_failure"):
+            stop_reasons.append("infrastructure_failure")
+        stop = bool(stop_reasons)
+        summary = {"schema": SUMMARY_SCHEMA, "verdict": "STOP" if stop else "PASS",
+                   "classification": CLASSIFICATION, "evidence_authority": True, "stage": STAGE,
+                   "note_sha256": note_digest, "launch_binding_sha256": binding_sha256,
+                   "launch_spec_sha256": launch_digest, "runtime_sha256": runtime_digest,
+                   "final_fixture_receipt_sha256": binding["final_fixture_receipt_sha256"],
+                   "matched_suite_receipt_sha256": binding["matched_suite_receipt_sha256"],
+                   "launch_fixture_receipt_sha256": binding["launch_fixture_receipt_sha256"],
+                   "prior_attempts_sha256": binding["prior_attempts_sha256"],
+                   "roster": assert_production_roster(spec), "campaigns": records, "audits": audits,
+                   "campaign_ids": done, "admissions": admissions, "root_checks": root_checks,
+                   "service_residence": service_residence, "runtime_attestation": runtime_attestation,
+                   "namespace_check": namespace_check, "prior_attempts": prior_attempts,
+                   "static_walk": context["static_walk"], "co_tenancy": list(getattr(campaign_factory, "co_tenancy_records", [])),
+                   "sidecar_peak_memory_mib": max([state.get("sidecar_peak_memory_mib", 0)] + [
+                       row.get("sidecar_peak_memory_mib", 0) for row in getattr(campaign_factory, "co_tenancy_records", [])]),
+                   "forecast_intervals": list(getattr(campaign_factory, "forecast_intervals", [])),
+                   "worker_intervals": list(getattr(campaign_factory, "worker_intervals", [])),
+                   "proposer_intervals": list(getattr(campaign_factory, "proposer_intervals", [])),
+                   "forecast_worker_overlap_count": overlap,
+                   "lease_held_seconds": time.monotonic() - lease_started if lease_started is not None else 0.0,
+                   "fault_injection": fault_record,
+                   "cleanup": {"sidecar_stopped": True, "lease_released": True, "errors": []},
+                   "a5": {"forecasts": forecasts, "fallbacks": fallbacks, "share": share,
+                          "ledger_forecasts": ledger_forecasts, "ledger_fallbacks": ledger_fallbacks,
+                          "threshold": 0.01, "stop": stop, "stop_reasons": stop_reasons}}
+        T.write_json_once(out / "production-summary.json", summary)
+        T.seal(out)
+        if stop:
+            raise ProductionStop(f"production acceptance STOP: {stop_reasons}")
+        return summary
+    except BaseException as exc:
+        cleanup_errors = [] if cleaned else S._cleanup(sidecar, lease, sidecar_started)
+        cleaned = True
+        stop_payload = {"schema": R.STOP_SCHEMA, "stage": STAGE, "classification": CLASSIFICATION,
+                        "launch_id": spec.launch_id, "attempt": spec.attempt,
+                        "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
+                        "pins": dict(spec.pins), "note_sha256": note_digest,
+                        "launch_binding_sha256": binding_sha256, "launch_spec_sha256": launch_digest,
+                        "runtime_sha256": runtime_digest, "campaigns_done": done,
+                        "admissions": admissions, "root_checks": root_checks,
+                        "runtime_attestation": runtime_attestation,
+                        "cleanup_errors": cleanup_errors,
+                        "error": f"{type(exc).__name__}: {exc}"[:2000]}
+        if not (out / "STOP.json").exists():
+            T.write_json_once(out / "STOP.json", stop_payload)
+        T.seal(out)
+        if isinstance(exc, (ProductionStop, R.RunnerStop, R.D3CRunnerError)):
+            raise
+        raise ProductionStop(f"{type(exc).__name__}: {exc}") from exc
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("note", "note-sha256", "binding", "binding-sha256", "launch", "runtime", "out-root"):
+        parser.add_argument(f"--{name}", required=True)
+    args = parser.parse_args(argv)
+    summary = run_production(args.note, args.note_sha256, args.launch, args.runtime, args.out_root,
+                             binding_path=args.binding, binding_sha256=args.binding_sha256)
+    print(json.dumps(summary, indent=1, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+

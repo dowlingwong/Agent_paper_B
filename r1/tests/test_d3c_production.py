@@ -1,0 +1,971 @@
+"""Synthetic desk tests for the D.3c production driver (PD-1..PD-10).
+
+No host, lease, model, GPUs, labels or network are used.  The tests cover the
+production roster, attestation renewal, no-read-deadline transport, cgroup
+scopes/probe, Route-1 data paths, per-arm admission and A5 OOM classification,
+serial C6 audits, runtime static walk, recovery policy flag, and the Gate-A
+stub rehearsal of three nodes x four arms including audits.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from r1.c3 import d3c_audit as A
+from r1.c3 import d3c_namespaces as N
+from r1.c3 import d3c_outcome as O
+from r1.c3 import d3c_placement as P
+from r1.c3 import d3c_production as PX
+from r1.c3 import d3c_runner as R
+from r1.c3 import d3c_smoke as S
+from r1.c3 import d3c_tree as T
+from r1.c3.prior_model import Forecast
+
+REPO = Path(__file__).resolve().parents[2]
+WORKER_UUID = "GPU-11111111-1111-1111-1111-111111111111"
+PROPOSER_UUID = "GPU-22222222-2222-2222-2222-222222222222"
+GPU_MODEL = "NVIDIA GeForce RTX 4090"
+
+
+def _sha_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha_file(path: Path) -> str:
+    return _sha_bytes(Path(path).read_bytes())
+
+
+def _hex(text: str) -> str:
+    return _sha_bytes(text.encode())
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc).replace(microsecond=0)
+
+
+def _utc_text(value: datetime) -> str:
+    return value.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse_utc(text: str) -> datetime:
+    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
+def _write(path: Path, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _node_dir(root: Path, node: str, *, extra_data: bool = True) -> tuple[Path, str | None]:
+    root.mkdir(parents=True)
+    _write(root / "train.py", "print('train')\n")
+    _write(root / "model" / "net.py", "class Net: pass\n")
+    if node == PX.BREAKOUT_NODE:
+        return root, None
+    data = root.parent / f"data-{node}"
+    data.mkdir(parents=True)
+    manifest = _write(data / "data_manifest.json", json.dumps({"schema": "synthetic", "files": []}) + "\n")
+    (root / "data").symlink_to(data, target_is_directory=True)
+    return root, _sha_file(manifest)
+
+
+def _node_spec(tmp_path: Path, node: str, index: int) -> tuple[Path, str]:
+    payload = {"name": node, "suite": N.NODE_SUITES[node], "metric_name": "val_accuracy",
+               "metric_direction": "maximize",
+               "run_budget": {"kind": "steps", "value": 1000 + index},
+               "isolation": {"schema": "synthetic"}}
+    path = _write(tmp_path / "node_specs" / f"{node}.json", json.dumps(payload) + "\n")
+    return path, _sha_file(path)
+
+
+def _constants_file(tmp_path: Path) -> tuple[Path, dict[str, float]]:
+    sigmas = {"mlab_cifar10": 0.02126268458898224, "mlgym_fmnist": 0.004375999475774913,
+              "mlgym_breakout_minatar": 8.438601792785187}
+    nodes = {}
+    for node in N.NODES:
+        nodes[node] = {"sigma_node": sigmas[node],
+                       "A1": [0.1] * 5 + [0.0] * 7,
+                       "A2": [1.0 / 12] * 12}
+    path = _write(tmp_path / "constants.json", json.dumps({"nodes": nodes}) + "\n")
+    return path, sigmas
+
+
+def _spec_payload(spec_world: dict, *, stage: str = PX.STAGE) -> dict:
+    return {
+        "schema": R.LAUNCH_SCHEMA, "stage": stage, "launch_id": "d3c-prod-test-a01", "attempt": 1,
+        "paper_commit": spec_world["paper_commit"], "harness_commit": spec_world["harness_commit"],
+        "pins": spec_world["pins"], "node_spec_sha256": spec_world["node_spec_sha256"],
+        "gpu_models": {node: GPU_MODEL for node in N.NODES},
+        "metric_directions": {node: "maximize" for node in N.NODES},
+        "nodes": list(N.NODES),
+        "instance_seeds": {node: list(range(low, high + 1)) for node, (low, high) in N.INSTANCE_BLOCKS.items()},
+        "arms": list(O.ARMS), "W": 20, "llm_call_cap": 80, "memory_mode": "history", "audit_k": 10,
+        "baseline_policy": "counted_in_w", "verify_seed_policy": "per_call",
+        "fixed_verify_call_index": None,
+        "worker": {"host": "tasl2", "gpu_uuid": WORKER_UUID, "required_mib": 1110},
+    }
+
+
+def _world(tmp_path: Path, *, attempt: str = "attempt-01"):
+    now = _now()
+    paper_commit = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip()
+    harness_commit = "e" * 40
+    harness_root = tmp_path / "harness"
+    harness_files = {}
+    for relative in PX.REQUIRED_HARNESS_PINS:
+        content = f"# synthetic harness {relative}\n"
+        path = _write(harness_root / relative, content)
+        harness_files[relative] = path
+    paper_pins = {relative: _sha_file(REPO / relative) for relative in PX.REQUIRED_PAPER_PINS}
+    harness_pins = {relative: _sha_file(path) for relative, path in harness_files.items()}
+    arms = _write(tmp_path / "arms.md", "# synthetic arms-frozen record\n")
+    sidecar_runtime = _write(tmp_path / "sidecar-runtime.json", "{}\n")
+    for directory in ("a3", "a5", "a5base"):
+        (tmp_path / directory).mkdir(parents=True, exist_ok=True)
+    _write(tmp_path / "host.json", "{}\n")
+    _write(tmp_path / "a5-manifest.json", "{}\n")
+    _write(tmp_path / "gpu0.lock", "")
+    _write(tmp_path / "cpus-0-3.lock", "")
+    constants_path, sigmas = _constants_file(tmp_path)
+    node_specs = {}
+    node_dirs = {}
+    node_configs = {}
+    dataset_manifests = {}
+    for index, node in enumerate(N.NODES):
+        spec_path, spec_sha = _node_spec(tmp_path, node, index)
+        root, manifest_sha = _node_dir(tmp_path / "nodes" / node, node)
+        start_code = S._node_code_manifest(root)[0]
+        node_specs[node] = spec_sha
+        node_dirs[node] = root
+        dataset_manifests[node] = manifest_sha
+        env = PX.NODE_ENVIRONMENTS[node]
+        interpreter = str(tmp_path / "envs" / env / "bin" / "python")
+        _write(Path(interpreter), "# synthetic interpreter\n")
+        node_configs[node] = {
+            "node_spec_path": str(spec_path), "node_spec_sha256": spec_sha, "node_dir": str(root),
+            "environment": env, "interpreter": interpreter, "measured_run_seconds": 10.0 + index,
+            "start_code_sha256": start_code, "dataset_manifest_sha256": manifest_sha,
+            "data_path": "none" if node == PX.BREAKOUT_NODE else "external_symlink",
+        }
+    environments = {}
+    for env_name in ("torch312", "jax312"):
+        py = str(tmp_path / "envs" / env_name / "bin" / "python")
+        _write(Path(py), "# synthetic interpreter\n")
+        environments[env_name] = {
+            "python": py, "python_version": "3.12.16", "numpy": "2.5.4",
+            "torch": "2.6.0+cu124" if env_name == "torch312" else None,
+            "jax": None if env_name == "torch312" else "0.4.35",
+            "xla_python_client_preallocate": False,
+        }
+        # node_configs point at the same environment interpreter path
+    for node in N.NODES:
+        env = PX.NODE_ENVIRONMENTS[node]
+        node_configs[node]["interpreter"] = environments[env]["python"]
+    proposer_base = "http://127.0.0.1:18080/v1"
+    proposer_identity = {
+        "model": "gemma4_31b", "base_url": proposer_base,
+        "model_file_sha256": "a" * 64, "server_build_sha256": "b" * 64, "adapter_sha256": "c" * 64,
+        "context_tokens": 32768, "thinking": False, "schema": "manager_proposal/v2-diff",
+        "cache_prompt": False,
+    }
+    identity_path = _write(tmp_path / "proposer-identity.json", json.dumps(proposer_identity) + "\n")
+    attestation = {
+        "schema": S.PROPOSER_ATTESTATION_SCHEMA, "host": "TASL-7", "gpu_uuid": PROPOSER_UUID,
+        "gpu_model": GPU_MODEL, "base_url": proposer_base,
+        "lease_path": "/home/dowling/r1_locks/gpu0.lock", "lease_held": True, "pid": 5678,
+        "model_file_sha256": "a" * 64, "server_build_sha256": "b" * 64,
+        "observed_utc": _utc_text(now),
+    }
+    attestation_path = _write(tmp_path / "proposer-attestation.json", json.dumps(attestation) + "\n")
+    sidecar_py = _write(tmp_path / "bin" / "sidecar_python", "# synthetic\n")
+    sidecar_serve = _write(tmp_path / "bin" / "sidecar_serve.py", "# synthetic\n")
+    argv_pins = {str(sidecar_py): _sha_file(sidecar_py), str(sidecar_serve): _sha_file(sidecar_serve)}
+    e1_files = {}
+    launch_fixtures = {}
+    for node in N.NODES:
+        row = _write(tmp_path / "fixtures" / f"{node}-e1.json", json.dumps({"step": 1, "node": node}) + "\n")
+        e1_files[node] = row
+        launch_fixtures[node] = {"e1_record_path": str(row), "e1_record_sha256": _sha_file(row),
+                                 "instance_seed": N.INSTANCE_BLOCKS[node][0]}
+    runtime = {
+        "schema": PX.RUNTIME_SCHEMA, "harness_root": str(harness_root),
+        "constants_path": str(constants_path), "arms_record_path": str(arms),
+        "a3_artifacts": str(tmp_path / "a3"), "a5_artifacts": str(tmp_path / "a5"),
+        "a5_base": str(tmp_path / "a5base"), "a5_host_config": str(tmp_path / "host.json"),
+        "a5_manifest_path": str(tmp_path / "a5-manifest.json"),
+        "proposer": {"base_url": proposer_base, "model": "gemma4_31b", "max_tokens": 4096,
+                     "temperature": 0.2, "cache_prompt": False},
+        "proposer_identity_path": str(identity_path), "proposer_identity_sha256": _sha_file(identity_path),
+        "proposer_attestation_path": str(attestation_path),
+        "proposer_attestation_sha256": _sha_file(attestation_path),
+        "proposer_renewal_chain": [],
+        "sidecar_url": "http://127.0.0.1:18088",
+        "sidecar_command": [str(sidecar_py), str(sidecar_serve)],
+        "sidecar_runtime_path": str(sidecar_runtime),
+        "sidecar_reserve_mib": 9360, "worker_reserve_mib": 1110, "headroom_mib": 2048,
+        "placement": {"schema": P.REQUEST_SCHEMA, "host": "tasl2", "mode": "beside_worker",
+                      "worker_gpu_uuid": WORKER_UUID, "sidecar_gpu_uuid": WORKER_UUID,
+                      "endpoint_gpu_uuid": WORKER_UUID, "required_worker_mib": 1110,
+                      "required_sidecar_mib": 9360, "headroom_mib": 2048,
+                      "max_foreign_processes": 0, "deployment_digest": "d" * 64,
+                      "lease_path": str(tmp_path / "gpu0.lock")},
+        "lease_paths": [str(tmp_path / "gpu0.lock"), str(tmp_path / "cpus-0-3.lock")],
+        "own_pids": [1234], "worker_pids": [],
+        "worker_cpu_list": [0, 1, 2, 3], "worker_memory_limit": "8G",
+        "worker_cgroup_parent": "/sys/fs/cgroup/app.slice/d3c-worker.scope",
+        "driver_cgroup_scope": "/sys/fs/cgroup/app.slice/d3c-driver.scope",
+        "driver_interpreter": PX.DRIVER_INTERPRETER,
+        "driver_environment": {"python_version": "3.11.5", "lightgbm": "4.7.0", "numpy": "2.4.4"},
+        "environments": environments, "nodes": node_configs,
+        "paper_file_pins": paper_pins, "harness_file_pins": harness_pins,
+        "unisolated_reason": "synthetic production desk test",
+        "worker_retry_policy": {"max_infra_reruns": 0, "lost_verification": "stop",
+                                "manager_transport": "stop"},
+        "recovery_policy": {"affected_work_only": False, "automatic_retry": False},
+        "audit_placement": {"host": "tasl2", "gpu_uuid": WORKER_UUID, "gpu_model": GPU_MODEL,
+                            "serial": True, "proposer_audits": False, "same_node_environment": True},
+        "argv_file_pins": argv_pins, "pinned_argv": {"sidecar": [str(sidecar_py), str(sidecar_serve)]},
+        "batch_dependencies": [],
+        "launch_fixtures": launch_fixtures,
+        "call80_prompt_measurement": {"call_index": 80, "peak_sidecar_mib": 9000,
+                                      "sidecar_reserve_mib": 9360, "forecast_training_overlap": 0},
+    }
+    pins = {name: _hex(f"pin:{name}") for name in sorted(R.REQUIRED_PINS)}
+    pins.update({
+        "arms_frozen_record": _sha_file(arms), "a2_constants": _sha_file(constants_path),
+        "analysis": _sha_file(Path(O.__file__)), "sidecar": _sha_file(sidecar_runtime),
+        "a3_model": "f" * 64, "a5_model": "d" * 64,
+        "dataset": PX.dataset_map_digest(runtime), "start_code": PX.start_code_map_digest(runtime),
+    })
+    runtime["placement"]["deployment_digest"] = pins["a5_model"]
+    world = {
+        "tmp": tmp_path, "now": now, "paper_commit": paper_commit, "harness_commit": harness_commit,
+        "runtime": runtime, "pins": pins, "node_spec_sha256": node_specs, "nodes": node_dirs,
+        "constants_path": constants_path, "sigmas": sigmas, "environments": environments,
+        "node_configs": node_configs, "attestation": attestation, "identity": proposer_identity,
+        "launch_fixtures": launch_fixtures, "out": tmp_path / attempt,
+    }
+    payload = _spec_payload(world)
+    spec = R.LaunchSpec.from_launch(payload)
+    world["spec"] = spec
+    world["spec_payload"] = payload
+    return world
+
+
+def _write_json(path: Path, payload) -> tuple[Path, str]:
+    path = _write(path, json.dumps(payload, indent=1, sort_keys=True) + "\n")
+    return path, _sha_file(path)
+
+
+def _full_launch(tmp_path: Path, world: dict):
+    runtime = world["runtime"]
+    runtime_path, runtime_sha = _write_json(tmp_path / "runtime.json", runtime)
+    out = world["out"].resolve()
+    spec_payload = json.loads(json.dumps(world["spec_payload"]))
+    spec_payload["notes"] = {
+        "production_runtime_sha256": runtime_sha,
+        "independent_review_commit": "9" * 40,
+        "launch_id_and_fresh_attempt_root": f"{spec_payload['launch_id']}:{out}",
+    }
+    launch_path, launch_sha = _write_json(tmp_path / "launch.json", spec_payload)
+    spec = R.LaunchSpec.from_launch(spec_payload)
+    now = _now()
+    signed_utc = _utc_text(now - timedelta(minutes=5))
+    note_fields = {
+        "approved": "true", "stage": PX.STAGE, "classification": PX.CLASSIFICATION,
+        "signed_by": "synthetic author", "signed_utc": signed_utc,
+        "paper_commit": world["paper_commit"], "harness_commit": world["harness_commit"],
+        "launch_spec_sha256": launch_sha, "independent_review_commit": "9" * 40,
+        "launch_id_and_fresh_attempt_root": spec_payload["notes"]["launch_id_and_fresh_attempt_root"],
+        "baseline_policy": "counted_in_w", "verify_seed_policy": "per_call",
+    }
+    note_text = "# Synthetic signed production note\n\n```text\n" + \
+        "".join(f"{key}: {value}\n" for key, value in note_fields.items()) + "```\n"
+    note_path = _write(tmp_path / "note.md", note_text)
+    note_sha = _sha_file(note_path)
+    tree = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD^{tree}"], text=True).strip()
+    final_fixture, final_fixture_sha = _write_json(tmp_path / "final-fixture.json", {
+        "schema": PX.FINAL_FIXTURE_SCHEMA, "pass": True, "harness_commit": spec.harness_commit,
+        "candidate_commit": world["paper_commit"], "candidate_tree": tree,
+        "protected_partition_reads": 0, "pytest_passed": 5, "pytest_skipped": 0,
+        "distinct_verify_pairs": True, "production_stage": PX.STAGE,
+        "production_roster_campaigns": 144, "per_call_boundary_calls": [20, 21, 79, 80],
+    })
+    evidence_paths = {}
+    for key in PX.PRODUCTION_FOCUSED_KEYS:
+        p, h = _write_json(tmp_path / "focused" / f"{key}.json", {
+            "schema": PX.FOCUSED_EVIDENCE_SCHEMA, "check": key, "pass": True,
+            "outputs": {"skipped": 0} if key == "final_fixture" else {"ok": True},
+        })
+        evidence_paths[key] = {"pass": True, "evidence_path": str(p), "evidence_sha256": h}
+    matched_suite, matched_suite_sha = _write_json(tmp_path / "matched-suite.json", {
+        "schema": PX.MATCHED_SUITE_SCHEMA, "zero_new_failures": True, "new_failure_error_ids": [],
+        "base_commit": world["paper_commit"], "tip_commit": world["paper_commit"],
+        "base": {"failed": 0, "errors": 0}, "tip": {"failed": 0, "errors": 0},
+        "base_failure_error_ids": [], "tip_failure_error_ids": [],
+        "command": "python -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors r1/tests",
+        "focused_checks": evidence_paths,
+    })
+    fixtures = {}
+    for node in N.NODES:
+        fixtures[node] = {
+            "schema": PX.LAUNCH_FIXTURE_SCHEMA, "pass": True, "call_index": 1,
+            "record_sha256": world["launch_fixtures"][node]["e1_record_sha256"],
+            "sigma_node": world["sigmas"][node], "model_digest": spec.pins["a5_model"],
+            "features_bytes_sha256": "1" * 64, "prompt_bytes_sha256": "2" * 64,
+            "model_input_bytes_sha256": "3" * 64, "cache_key": "4" * 64,
+        }
+    launch_fixture, launch_fixture_sha = _write_json(tmp_path / "launch-fixture.json", {
+        "schema": PX.LAUNCH_FIXTURE_BUNDLE_SCHEMA, "pass": True, "fixtures": fixtures,
+    })
+    prior_attempts, prior_attempts_sha = _write_json(tmp_path / "prior-attempts.json", {
+        "schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 1, "attempts": [],
+    })
+    snapshot_policy, snapshot_policy_sha = _write_json(tmp_path / "snapshot-policy.json", {
+        "schema": "d3c_snapshot_policy/v1", "code_only_snapshot": True, "data_symlink": True,
+        "external_symlinks": True,
+        "dataset_manifests": {node: runtime["nodes"][node]["dataset_manifest_sha256"] for node in N.NODES},
+        "dataset_manifest_sha256": spec.pins["dataset"],
+        "approved_review_commit": world["paper_commit"],
+    })
+    binding_payload = {
+        "schema": S.ADDENDUM_SCHEMA, "note_sha256": note_sha, "launch_spec_sha256": launch_sha,
+        "independent_review_commit": "9" * 40,
+        "launch_id_and_fresh_attempt_root": spec_payload["notes"]["launch_id_and_fresh_attempt_root"],
+        "driver_sha256": _sha_file(Path(PX.__file__)),
+        "final_fixture_receipt_path": str(final_fixture), "final_fixture_receipt_sha256": final_fixture_sha,
+        "matched_suite_receipt_path": str(matched_suite), "matched_suite_receipt_sha256": matched_suite_sha,
+        "launch_fixture_receipt_path": str(launch_fixture),
+        "launch_fixture_receipt_sha256": launch_fixture_sha,
+        "prior_attempts_path": str(prior_attempts), "prior_attempts_sha256": prior_attempts_sha,
+        "paper_file_pins_sha256": PX._mapping_sha(runtime["paper_file_pins"]),
+        "harness_file_pins_sha256": PX._mapping_sha(runtime["harness_file_pins"]),
+        "snapshot_policy_path": str(snapshot_policy), "snapshot_policy_sha256": snapshot_policy_sha,
+        "pin_supersessions": {},
+    }
+    binding_text = "# Synthetic production launch binding\n\n```json\n" + \
+        json.dumps(binding_payload, indent=1, sort_keys=True) + "\n```\n"
+    binding_path = _write(tmp_path / "binding.md", binding_text)
+    binding_sha = _sha_file(binding_path)
+    binding = S.load_launch_binding(binding_path, binding_sha, note_sha)
+    note, note_digest = PX.load_production_note(note_path, note_sha)
+    loaded_spec, launch_digest = PX.load_production_spec(launch_path, launch_sha)
+    loaded_runtime, runtime_digest = PX.load_production_runtime(runtime_path, runtime_sha)
+    return {
+        "note": note, "note_path": note_path, "note_sha256": note_sha,
+        "binding": binding, "binding_path": binding_path, "binding_sha256": binding_sha,
+        "spec": loaded_spec, "launch_path": launch_path, "launch_sha256": launch_digest,
+        "runtime": loaded_runtime, "runtime_path": runtime_path, "runtime_sha256": runtime_digest,
+        "world": world, "out": out,
+    }
+
+
+def _admission_record(spec: R.LaunchSpec, **overrides):
+    card = {"schema": R.WORKER_CARD_SCHEMA, "host": spec.worker["host"],
+            "gpu_uuid": spec.worker["gpu_uuid"], "memory_total_mib": 24564,
+            "memory_free_mib": 24000,
+            "compute_apps": [{"gpu_uuid": spec.worker["gpu_uuid"], "pid": 10, "used_memory_mib": 500}],
+            "own_pids": [10], "lease_held": True, "timestamp": _utc_text(_now())}
+    card.update(overrides)
+    return card
+
+
+def _observation(spec: R.LaunchSpec, runtime: dict, deployment_digest: str, **overrides):
+    value = {
+        "schema": P.OBSERVED_SCHEMA, "host": spec.worker["host"],
+        "gpu_uuid": spec.worker["gpu_uuid"], "memory_total_mib": 24564,
+        "memory_free_mib": 20000, "compute_apps": [
+            {"gpu_uuid": spec.worker["gpu_uuid"], "pid": 10, "used_memory_mib": 500},
+            {"gpu_uuid": spec.worker["gpu_uuid"], "pid": 99, "used_memory_mib": 9500},
+        ], "own_pids": [10, 99], "sidecar_idle": True, "lease_held": True,
+        "endpoint_gpu_uuid": spec.worker["gpu_uuid"], "timestamp": _utc_text(_now()),
+        "endpoint_digest": deployment_digest,
+    }
+    value.update(overrides)
+    return value
+
+
+def test_production_pd1_stage_roster_constants_and_node_specs(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    roster = PX.assert_production_roster(spec)
+    assert roster["roster"] == 144 and roster["roots"] == 36
+    assert [seed for _arm, _node, seed in PX.roster_units(spec)][:4] == [71001] * 4
+    assert sorted({seed for _arm, _node, seed in PX.roster_units(spec)}) == list(range(71001, 71037))
+    assert not ({79001, 79002} & {seed for _arm, _node, seed in PX.roster_units(spec)})
+    constants = PX.build_constants(world["constants_path"], PX._sha_file(world["constants_path"]),
+                                   N.NODES)
+    for node in N.NODES:
+        assert constants.noise[node]["sigma_local"] == constants.noise[node]["sigma_node"]
+        assert constants.noise[node]["sigma_structural"] == constants.noise[node]["sigma_node"]
+        assert constants.noise[node]["delta_n"] == 0.0
+        assert len(constants.vectors["A2"][node]) == 12
+    roots = PX.validate_node_roots(spec, world["runtime"])
+    assert roots["mlab_cifar10"]["suite"] == "MLAgentBench"
+    assert roots["mlgym_fmnist"]["suite"] == "MLGym"
+    assert roots["mlgym_breakout_minatar"]["suite"] == "MLGym"
+    assert roots["mlab_cifar10"]["run_budget"]["value"] == 1000
+    assert roots["mlgym_breakout_minatar"]["run_budget"]["value"] == 1002
+    # wrong stage or env pin mismatch is refused fail-closed
+    bad = _spec_payload(world, stage="D.3c")
+    bad_path, bad_sha = _write_json(tmp_path / "bad-stage.json", bad)
+    with pytest.raises(PX.ProductionStop, match="d3c_t1_descriptive"):
+        PX.load_production_spec(bad_path, bad_sha)
+    broken = json.loads(json.dumps(world["runtime"]))
+    broken["nodes"]["mlgym_breakout_minatar"]["environment"] = "torch312"
+    with pytest.raises(PX.ProductionStop, match="environment"):
+        PX.validate_node_spec("mlgym_breakout_minatar", spec, broken)
+
+
+def test_production_pd2_attestation_renewal_boundaries_and_live_identity(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    runtime = world["runtime"]
+    now = world["now"]
+    identity = PX._validate_proposer_identity(runtime)
+    state = PX.validate_renewal_chain(runtime, spec, identity, now=now)
+    # 23h59m pass, 24h01m stop
+    recent = dict(runtime)
+    att = json.loads(json.dumps(world["attestation"]))
+    att["observed_utc"] = _utc_text(now - timedelta(hours=23, minutes=59))
+    recent_path, recent_sha = _write_json(tmp_path / "att-recent.json", att)
+    recent["proposer_attestation_path"], recent["proposer_attestation_sha256"] = str(recent_path), recent_sha
+    PX.validate_renewal_chain(recent, spec, identity, now=now)
+    old = json.loads(json.dumps(att))
+    old["observed_utc"] = _utc_text(now - timedelta(hours=24, minutes=1))
+    old_path, old_sha = _write_json(tmp_path / "att-old.json", old)
+    recent["proposer_attestation_path"], recent["proposer_attestation_sha256"] = str(old_path), old_sha
+    with pytest.raises(PX.ProductionStop, match="24 hours|renewal before expiry"):
+        PX.validate_renewal_chain(recent, spec, identity, now=now)
+    # in-gap renewal passes; >12h gap stops; stale original stops at expiry
+    base = now - timedelta(hours=2)
+    att_early = json.loads(json.dumps(world["attestation"]))
+    att_early["observed_utc"] = _utc_text(base)
+    early_path, early_sha = _write_json(tmp_path / "att-early.json", att_early)
+    early = dict(runtime)
+    early["proposer_attestation_path"], early["proposer_attestation_sha256"] = str(early_path), early_sha
+    original = PX.validate_renewal_chain(early, spec, identity, now=base)["original"]
+    health = {"status": "ok", "pid": 5678, "gpu_uuid": PROPOSER_UUID,
+              "lease_path": "/home/dowling/r1_locks/gpu0.lock"}
+    renewal = PX.build_renewal_record(original, identity, health, now=now - timedelta(minutes=30))
+    renewed = dict(early)
+    renewed["proposer_renewal_chain"] = [renewal]
+    PX.validate_renewal_chain(renewed, spec, identity, now=now)
+    late_gap = json.loads(json.dumps(renewal))
+    late_gap["observed_utc"] = _utc_text(base + timedelta(hours=13))
+    late_gap["renewal_of_sha256"] = PX.attestation_digest(original)
+    late = dict(early)
+    late["proposer_renewal_chain"] = [late_gap]
+    with pytest.raises(PX.ProductionStop, match="gap exceeds 12 hours"):
+        PX.validate_renewal_chain(late, spec, identity, now=base + timedelta(hours=13))
+    # changed PID, GPU, lease, model, server or adapter stops
+    for field, value in (("pid", 9999), ("gpu_uuid", "GPU-99999999-9999-9999-9999-999999999999"),
+                         ("lease_path", "/other.lock"), ("model_file_sha256", "e" * 64),
+                         ("server_build_sha256", "f" * 64), ("adapter_sha256", "1" * 64)):
+        bad = json.loads(json.dumps(renewal))
+        bad[field] = value
+        bad["renewal_of_sha256"] = PX.attestation_digest(original)
+        if field in ("model_file_sha256", "server_build_sha256", "adapter_sha256"):
+            changed = dict(early)
+            changed["proposer_renewal_chain"] = [bad]
+            with pytest.raises(PX.ProductionStop):
+                PX.validate_renewal_chain(changed, spec, identity, now=now)
+        else:
+            with pytest.raises(PX.ProductionStop):
+                PX.validate_renewal_record(bad, original, identity, now=now)
+    # missing renewal at expiry
+    expired = dict(early)
+    expired["proposer_renewal_chain"] = [renewal]
+    with pytest.raises(PX.ProductionStop, match="24 hours|renewal before expiry"):
+        PX.validate_renewal_chain(expired, spec, identity, now=now + timedelta(hours=40))
+    # live health/model/id mismatch stops
+    class Reply:
+        def __init__(self, payload):
+            self.payload = payload
+        def __enter__(self):
+            return self
+        def __exit__(self, *_args):
+            return False
+        def read(self):
+            return json.dumps(self.payload).encode()
+    calls = []
+    def opener(url, timeout):
+        calls.append((url, timeout))
+        if url.endswith("/health"):
+            return Reply({"status": "ok", "pid": 5678, "gpu_uuid": PROPOSER_UUID,
+                          "lease_path": "/home/dowling/r1_locks/gpu0.lock"})
+        return Reply({"data": [{"id": "gemma4_31b"}]})
+    live = PX.validate_live_proposer(runtime, spec, identity, state, opener=opener)
+    assert live["health"] == "ok" and all(timeout == 30.0 for _url, timeout in calls)
+    def bad_opener(url, timeout):
+        return Reply({"status": "ok", "pid": 1, "gpu_uuid": PROPOSER_UUID,
+                      "lease_path": "/home/dowling/r1_locks/gpu0.lock"}) if url.endswith("/health") \
+            else Reply({"data": [{"id": "gemma4_31b"}]})
+    with pytest.raises(PX.ProductionStop, match="health identity"):
+        PX.validate_live_proposer(runtime, spec, identity, state, opener=bad_opener)
+    def bad_model(url, timeout):
+        return Reply({"status": "ok", "pid": 5678, "gpu_uuid": PROPOSER_UUID,
+                      "lease_path": "/home/dowling/r1_locks/gpu0.lock"}) if url.endswith("/health") \
+            else Reply({"data": [{"id": "other"}]})
+    with pytest.raises(PX.ProductionStop, match="model id"):
+        PX.validate_live_proposer(runtime, spec, identity, state, opener=bad_model)
+
+
+def test_production_pd3_no_read_deadline_transport_and_bounded_connect():
+    class FakeSock:
+        def __init__(self):
+            self.timeouts = []
+        def settimeout(self, value):
+            self.timeouts.append(value)
+    class FakeResponse:
+        def read(self):
+            # A reply delayed far beyond the old 10-minute smoke deadline.
+            self.clock[0] += 700.0
+            return json.dumps({"choices": [{"message": {"content": "ok"}}],
+                               "usage": {"prompt_tokens": 1}}).encode()
+    class FakeConnection:
+        def __init__(self, clock, *args, **kwargs):
+            self.sock = FakeSock()
+            self.clock = clock
+            self.closed = False
+            self.requested = None
+        def connect(self):
+            return None
+        def request(self, method, path, body=None, headers=None):
+            self.requested = (method, path)
+        def getresponse(self):
+            response = FakeResponse()
+            response.clock = self.clock
+            return response
+        def close(self):
+            self.closed = True
+    clock = [0.0]
+    made = []
+    def factory(host, port, scheme, timeout):
+        conn = FakeConnection(clock, host, port, timeout=timeout)
+        conn.timeout = timeout
+        made.append(conn)
+        return conn
+    chat = PX.NoReadTimeoutChat("http://127.0.0.1:18080/v1", connection_factory=factory)
+    content, usage = chat({"model": "x"})
+    assert content == "ok" and usage["prompt_tokens"] == 1
+    assert clock[0] == 700.0
+    assert made[0].timeout == PX.DEFAULT_CONNECT_TIMEOUT_S
+    assert made[0].sock.timeouts == [None]
+    source = Path(PX.__file__).read_text(encoding="utf-8")
+    assert "timeout=600" not in source and "NO_READ_DEADLINE_SENTINEL = None" in source
+    class Failing:
+        def connect(self):
+            raise TimeoutError("connect timed out")
+        def close(self):
+            pass
+    bad = PX.NoReadTimeoutChat("http://127.0.0.1:18080/v1",
+                               connection_factory=lambda *a, **k: Failing())
+    with pytest.raises(PX.TransportConnectError, match="bounded connect"):
+        bad({"model": "x"})
+    # bounded health probe keeps its timeout
+    seen = []
+    class Reply:
+        def __enter__(self): return self
+        def __exit__(self, *_args): return False
+        def read(self): return b'{"status":"ok"}'
+    def opener(url, timeout):
+        seen.append(timeout)
+        return Reply()
+    PX._probe_live_proposer({"proposer": {"base_url": "http://127.0.0.1:18080/v1"}}, opener=opener)
+    assert seen == [PX.DEFAULT_HEALTH_TIMEOUT_S, PX.DEFAULT_HEALTH_TIMEOUT_S]
+
+
+def test_production_pd4_sibling_cgroup_scopes_probe_and_worker_env(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    slice_dir = tmp_path / "cgroup" / "app.slice"
+    driver = slice_dir / "d3c-driver.scope"
+    worker = slice_dir / "d3c-worker.scope"
+    for scope in (driver, worker):
+        scope.mkdir(parents=True)
+        (scope / "cgroup.procs").write_text("", encoding="ascii")
+        (scope / "cgroup.controllers").write_text("memory cpu\n", encoding="ascii")
+        (scope / "memory.max").write_text(str(8 * 1024 * 1024 * 1024) if scope == worker else "max",
+                                          encoding="ascii")
+        (scope / "memory.swap.max").write_text("0", encoding="ascii")
+    runtime = json.loads(json.dumps(world["runtime"]))
+    runtime["driver_cgroup_scope"] = str(driver)
+    runtime["worker_cgroup_parent"] = str(worker)
+    record = PX.validate_cgroup_scopes(runtime, spec, live=True)
+    assert record["delegated"] is True and record["memory_swap_max"] == "0"
+    nested = dict(runtime)
+    nested["driver_cgroup_scope"] = str(worker / "nested.scope")
+    with pytest.raises(PX.ProductionStop, match="sibling"):
+        PX.validate_cgroup_scopes(nested, spec, live=False)
+    same = dict(runtime)
+    same["driver_cgroup_scope"] = str(worker)
+    with pytest.raises(PX.ProductionStop, match="same path"):
+        PX.validate_cgroup_scopes(same, spec, live=False)
+    probe = PX.run_fork_join_probe(driver, worker, executor=lambda d, w: {
+        "pass": True, "joined": True, "child_pid": 42, "scope": w})
+    assert probe["joined"] is True and probe["child_pid"] == 42
+    with pytest.raises(PX.ProductionStop, match="fork/join probe"):
+        PX.run_fork_join_probe(driver, worker, executor=lambda d, w: {
+            "pass": True, "joined": False, "child_pid": 42})
+    for node in N.NODES:
+        env_name = PX.NODE_ENVIRONMENTS[node]
+        assert PX._validate_env_record(env_name, runtime["environments"][env_name], node)["name"] == env_name
+    bad = json.loads(json.dumps(runtime["environments"]["jax312"]))
+    bad["xla_python_client_preallocate"] = True
+    with pytest.raises(PX.ProductionStop, match="XLA_PYTHON_CLIENT_PREALLOCATE"):
+        PX._validate_env_record("jax312", bad, "mlgym_breakout_minatar")
+
+
+def test_production_pd5_route1_links_breakout_nodata_and_refusals(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    for node in N.NODES:
+        record = PX.validate_node_tree(node, spec, world["runtime"])
+        assert record["node"] == node
+    # tampered data manifest stops
+    cifar = world["nodes"]["mlab_cifar10"]
+    manifest = cifar / "data" / "data_manifest.json"
+    manifest.write_text('{"schema":"tampered"}\n', encoding="utf-8")
+    with pytest.raises(PX.ProductionStop, match="dataset manifest differs"):
+        PX.validate_node_tree("mlab_cifar10", spec, world["runtime"])
+    # restore then extra top-level symlink stops
+    manifest.write_text(json.dumps({"schema": "synthetic", "files": []}) + "\n", encoding="utf-8")
+    extra = cifar / "extra_link"
+    extra.symlink_to(tmp_path / "data-mlab_cifar10", target_is_directory=True)
+    with pytest.raises(PX.ProductionStop, match="extra top-level symlink"):
+        PX.validate_node_tree("mlab_cifar10", spec, world["runtime"])
+    extra.unlink()
+    # nested symlink stops
+    nested = cifar / "model" / "nested_link"
+    nested.symlink_to(cifar / "train.py")
+    with pytest.raises(PX.ProductionStop, match="nested or extra symlink"):
+        PX.validate_node_tree("mlab_cifar10", spec, world["runtime"])
+    nested.unlink()
+    # escaping data symlink stops
+    outside = tmp_path / "other_data"
+    outside.mkdir()
+    (outside / "data_manifest.json").write_text(json.dumps({"schema": "tampered", "files": []}) + "\n",
+                                               encoding="utf-8")
+    (cifar / "data").unlink()
+    (cifar / "data").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(PX.ProductionStop, match="dataset manifest differs"):
+        PX.validate_node_tree("mlab_cifar10", spec, world["runtime"])
+    # Breakout must not have a data directory
+    breakout = world["nodes"]["mlgym_breakout_minatar"]
+    (breakout / "data").mkdir()
+    with pytest.raises(PX.ProductionStop, match="no-data simulator path"):
+        PX.validate_node_tree("mlgym_breakout_minatar", spec, world["runtime"])
+
+
+def test_production_pd6_per_arm_admission_call80_and_a5_oom(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    runtime = world["runtime"]
+    a5 = PX.arm_memory_requirements(spec, runtime, "A5")
+    assert a5["required_free_mib"] == 12518
+    for arm in ("A0", "A2", "A3"):
+        req = PX.arm_memory_requirements(spec, runtime, arm)
+        assert req["required_free_mib"] == 3158 and req["sidecar_reserve_mib"] == 0
+    deployment = SimpleNamespace(digest=spec.pins["a5_model"], version="A5/synthetic")
+    card = _admission_record(spec)
+    observation = _observation(spec, runtime, deployment.digest)
+    record = PX.admit_production_arm("A5", spec, runtime, card=card, observation=observation,
+                                     sidecar_present=True, deployment=deployment)
+    assert record["verdict"] == "PASS" and record["placement"]["verdict"] == "PASS"
+    tight = _admission_record(spec, memory_free_mib=12000)
+    with pytest.raises(PX.ProductionStop, match="FAIL|free memory"):
+        PX.admit_production_arm("A5", spec, runtime, card=tight, observation=observation,
+                                sidecar_present=True, deployment=deployment)
+    non = PX.admit_production_arm("A2", spec, runtime, card=card, observation=observation,
+                                  sidecar_present=False)
+    assert non["verdict"] == "PASS" and non["sidecar_present"] is False
+    with pytest.raises(PX.ProductionStop, match="sidecar must be absent"):
+        PX.admit_production_arm("A2", spec, runtime, card=card, observation=observation,
+                                sidecar_present=True)
+    assert PX.classify_resource_loss("A5", oom=True, timed_out=False,
+                                     foreign_present=False, card_to_itself=True)["classification"] == "proposal_failure"
+    assert PX.classify_resource_loss("A5", oom=True, timed_out=False,
+                                     foreign_present=True, card_to_itself=False)["classification"] == "infrastructure_loss"
+    assert PX.classify_resource_loss("A2", oom=True, timed_out=True,
+                                     foreign_present=False, card_to_itself=False)["classification"] == "infrastructure_loss"
+    assert PX.classify_resource_loss("A2", oom=False, timed_out=False,
+                                     foreign_present=False, card_to_itself=True) is None
+    # call-80 longest prompt peak above reserve stops
+    bad = json.loads(json.dumps(runtime))
+    bad["call80_prompt_measurement"]["peak_sidecar_mib"] = 9500
+    with pytest.raises(PX.ProductionStop, match="call-80"):
+        PX.validate_production_runtime_files(spec, bad)
+
+
+def test_production_pd6_sidecar_faults_classification():
+    deployment = SimpleNamespace(digest="a" * 64, version="A5/synthetic")
+    fallback = SimpleNamespace(forecast=lambda _row: Forecast(
+        probs=(1.0 / 12,) * 12, version="A1/synthetic", digest="1" * 64, latency_s=0.0))
+    record = PX.exercise_production_sidecar_faults("mlgym_fmnist", deployment, fallback_prior=fallback)
+    assert set(record) == {"normal", "malformed", "digest_mismatch", "disconnect"}
+    assert record["digest_mismatch"]["classification"] == "protocol_stop"
+    assert record["disconnect"]["classification"] == "infrastructure_loss"
+
+
+def test_production_pd7_serial_audits_reuse_distinct_and_failure(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    runtime = world["runtime"]
+    node = "mlab_cifar10"
+    seed = 71001
+    admission = PX._gate_a_admission(spec)
+    # start equals final -> 10 audit runs and metadata reuse
+    same_dir = tmp_path / "campaign-same"
+    R.run_campaign(spec, "A2", node, seed, same_dir,
+                   campaign=PX._gate_a_campaign(PX._gate_a_tree(tmp_path / "node-same"), node, seed,
+                                                "a" * 64, "a" * 64),
+                   worker_admission=admission, prechecked=True, code_state_hasher=PX._gate_a_hasher)
+    calls = []
+    row = PX.run_production_audit(spec, runtime, same_dir, tmp_path / "audit-same", node=node, seed=seed,
+                                  runner=PX.default_gate_a_audit_runner(calls),
+                                  code_state_hasher=PX._gate_a_hasher)
+    assert sum(len(call["seeds"]) for call in calls) == 10
+    assert (tmp_path / "audit-same" / "meta.json").is_file()
+    assert row["start_metrics"] == row["final_metrics"]
+    # distinct start/final -> 20 audit runs, unique run ids
+    diff_dir = tmp_path / "campaign-diff"
+    R.run_campaign(spec, "A2", node, seed, diff_dir,
+                   campaign=PX._gate_a_campaign(PX._gate_a_tree(tmp_path / "node-diff"), node, seed,
+                                                "a" * 64, "b" * 64),
+                   worker_admission=admission, prechecked=True, code_state_hasher=PX._gate_a_hasher)
+    calls2 = []
+    row2 = PX.run_production_audit(spec, runtime, diff_dir, tmp_path / "audit-diff", node=node, seed=seed,
+                                   runner=PX.default_gate_a_audit_runner(calls2),
+                                   code_state_hasher=PX._gate_a_hasher)
+    assert sum(len(call["seeds"]) for call in calls2) == 20
+    assert row2["start_metrics"] != row2["final_metrics"]
+    assert len({call["tree"] for call in calls2}) == 2
+    # failed/nonfinite audit is a STOP and preserves the scene
+    def bad_runner(_node, _tree, seeds):
+        return [A.Run(seed=int(seed), metric=float("nan"), run_sha256="c" * 64, seconds=0.1)
+                for seed in seeds]
+    with pytest.raises(PX.ProductionStop, match="C6 audit STOP"):
+        PX.run_production_audit(spec, runtime, diff_dir, tmp_path / "audit-bad", node=node, seed=seed,
+                                runner=bad_runner, code_state_hasher=PX._gate_a_hasher)
+    assert (tmp_path / "audit-bad" / "STOP.json").is_file()
+
+
+def test_production_pd8_static_walk_paths_argv_and_batch_dependencies(tmp_path):
+    world = _world(tmp_path)
+    runtime = world["runtime"]
+    spec = world["spec"]
+    walk = PX.walk_production_paths(runtime, spec=spec)
+    assert walk["batch_dependencies"] == [] and walk["argv_roles"] == ["sidecar"]
+    # missing bound path stops
+    missing = json.loads(json.dumps(runtime))
+    missing["nodes"]["mlab_cifar10"]["node_spec_path"] = str(tmp_path / "does-not-exist.json")
+    with pytest.raises(PX.ProductionStop, match="absent"):
+        PX.walk_production_paths(missing, spec=spec)
+    # wrong argv pin stops
+    wrong = json.loads(json.dumps(runtime))
+    first_arg = next(iter(wrong["argv_file_pins"]))
+    wrong["argv_file_pins"][first_arg] = "0" * 64
+    with pytest.raises(PX.ProductionStop, match="argv file pin differs"):
+        PX.walk_production_paths(wrong, spec=spec)
+    # unpinned argv path stops
+    unpinned = json.loads(json.dumps(runtime))
+    unpinned["pinned_argv"]["sidecar"].append("/opt/unpinned/tool.bin")
+    with pytest.raises(PX.ProductionStop, match="not pinned"):
+        PX.walk_production_paths(unpinned, spec=spec)
+    # unpinned r1/batch dependency stops; pinned one passes
+    batch = json.loads(json.dumps(runtime))
+    batch["batch_dependencies"] = ["r1/batch/unlisted.py"]
+    with pytest.raises(PX.ProductionStop, match="r1/batch dependency"):
+        PX.walk_production_paths(batch, spec=spec)
+    pinned = json.loads(json.dumps(runtime))
+    pinned["batch_dependencies"] = ["r1/c3/d3c_production.py"]
+    assert PX.walk_production_paths(pinned, spec=spec)["batch_dependencies"] == ["r1/c3/d3c_production.py"]
+
+
+def test_production_pd9_recovery_flag_defaults_r2_and_work_only():
+    policy = {"affected_work_only": False, "automatic_retry": False}
+    base = dict(confirmed_terminal_state=True, charges_reconciled=True, leases_reconciled=True,
+                inputs_unchanged=True, fresh_path=True, same_hardware_class=True)
+    plan = PX.plan_recovery("lost_verification_run", policy, **base)
+    assert plan["action"] == "manual_recovery_required" and plan["eligible"] is True
+    assert plan["recovery_unit"] == "complete_task_start_with_four_arms_and_audits"
+    assert plan["rerun_completed_campaigns"] is True
+    work_only = PX.plan_recovery("manager_transport_loss",
+                                 {"affected_work_only": True, "automatic_retry": False}, **base)
+    assert work_only["recovery_unit"] == "lost_work_only"
+    assert work_only["rerun_completed_campaigns"] is False
+    auto = PX.plan_recovery("shared_card_resource_loss",
+                            {"affected_work_only": False, "automatic_retry": True}, **base)
+    assert auto["action"] == "retry_affected_unit"
+    work_auto = PX.plan_recovery("shared_card_resource_loss",
+                                 {"affected_work_only": True, "automatic_retry": True}, **base)
+    assert work_auto["action"] == "retry_lost_work_only"
+    second = PX.plan_recovery("shared_card_resource_loss",
+                              {"affected_work_only": False, "automatic_retry": True},
+                              prior_losses_same_unit=1, **base)
+    assert second["action"] == "STOP"
+    for loss in ("operator_error", "refusal", "ambiguous_acknowledgement",
+                 "unknown_job_state", "conflicting_receipt", "nonfinite_or_failed_audit",
+                 "signed_stop"):
+        assert PX.plan_recovery(loss, policy, **base)["action"] == "STOP"
+    for key in ("confirmed_terminal_state", "charges_reconciled", "leases_reconciled",
+                "inputs_unchanged", "fresh_path", "same_hardware_class"):
+        args = dict(base)
+        args[key] = False
+        assert PX.plan_recovery("lost_verification_run", policy, **args)["action"] == "STOP"
+
+
+def test_production_pd9_harness_campaign_binds_retry_and_per_call_provider(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    node = "mlgym_fmnist"
+    calls = []
+    class FakeHarness:
+        def run_v2_diff_campaign(self, node_spec, node_dir, runs_root, manager, limits, budget, **kwargs):
+            calls.append({"node": node_spec, "node_dir": node_dir, "budget": budget, **kwargs})
+            return []
+    node_spec = SimpleNamespace(raw_sha256=spec.node_spec_sha256[node])
+    adapter = PX.ProductionHarnessCampaign(
+        harness=FakeHarness(), launch=spec, node_spec=node_spec,
+        node_dir=world["nodes"][node], manager="manager", limits="limits",
+        controllers={"A2": "controller"}, keep_rules={"A2": "keep"},
+        unisolated_reason="synthetic", interpreter="/env/torch312/bin/python",
+        max_infra_reruns=0, data_manifest_sha256=world["runtime"]["nodes"][node]["dataset_manifest_sha256"])
+    callback = adapter.campaign("A2", node, 71013)
+    callback(runs_root=tmp_path / "runs", record_gate=lambda _record: None)
+    call = calls[-1]
+    assert call["max_infra_reruns"] == 0
+    assert call["worker_run_cap"] == 20 and call["llm_call_cap"] == 80
+    assert call["data_manifest_sha256"] == world["runtime"]["nodes"][node]["dataset_manifest_sha256"]
+    assert call["train_seed"] == 71013 and call["split_seed"] == 71013
+    provider = call["verify_seed_provider"]
+    for call_index in (20, 21, 79, 80):
+        assert provider(71013, call_index) == [N.verify_seed(71013, call_index, 0),
+                                               N.verify_seed(71013, call_index, 1)]
+    a0 = adapter.campaign("A0", node, 71013)
+    a0(runs_root=tmp_path / "runs0", record_gate=lambda _record: None)
+    assert calls[-1]["execute_duplicates"] is True and "verify_seed_provider" not in calls[-1]
+
+
+def test_production_pd10_gate_a_stub_rehearsal_three_nodes_four_arms_with_audits(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    out = tmp_path / "gate-a-out"
+    report = PX.run_gate_a_stub_rehearsal(out, spec=spec, runtime=world["runtime"])
+    assert report["verdict"] == "PASS" and report["stage"] == PX.STAGE
+    assert len(report["campaigns"]) == 12 and len(report["audits"]) == 12
+    assert report["shared_start_identity"] is True
+    for node in N.NODES:
+        for arm in spec.arms:
+            assert report["audit_call_counts"][f"{arm}/{node}"] == (10 if arm == "A0" else 20)
+        assert set(report["boundary_calls"][node]) == {"20", "21", "79", "80"}
+    assert (out / "gate-a-stub-rehearsal.json").is_file()
+    assert (out / "SHA256SUMS").is_file()
+
+
+def test_production_pd10_release_guard_heartbeat_and_release_contract():
+    posted = []
+    class Reply:
+        def __init__(self, payload): self.payload = payload
+        def __enter__(self): return self
+        def __exit__(self, *_args): return False
+        def read(self): return json.dumps(self.payload).encode()
+    def opener(request, timeout):
+        body = json.loads(request.data.decode())
+        posted.append((request.full_url, request.headers.get("Authorization"), body, timeout))
+        if request.full_url.endswith("/heartbeat"):
+            return Reply({"armed": True, "released": False})
+        return Reply({"released": True})
+    guard = PX.ReleaseGuard("http://127.0.0.1:18090", "secret-token", opener=opener)
+    assert guard.heartbeat(100, 101)["armed"] is True
+    assert guard.release("driver exit")["released"] is True
+    assert [row[0].rsplit("/", 1)[-1] for row in posted] == ["heartbeat", "release"]
+    assert all(row[1] == "Bearer secret-token" for row in posted)
+    def not_armed(request, timeout):
+        return Reply({"armed": False})
+    bad = PX.ReleaseGuard("http://127.0.0.1:18090", "secret-token", opener=not_armed)
+    with pytest.raises(PX.ProductionStop, match="armed=true"):
+        bad.heartbeat(100, 101)
+
+
+def test_production_full_binding_validation_and_fail_closed_mutations(tmp_path):
+    world = _world(tmp_path)
+    launch = _full_launch(tmp_path, world)
+    context = PX.validate_production_launch(
+        launch["note"], launch["binding"], launch["spec"], launch["runtime"],
+        launch_spec_sha256=launch["launch_sha256"], runtime_sha256=launch["runtime_sha256"],
+        binding_sha256=launch["binding_sha256"])
+    assert context["chain_state"]["chain_depth"] == 1
+    assert context["static_walk"]["batch_dependencies"] == []
+    assert set(context["launch_fixtures"]) == set(N.NODES)
+    # final fixture protected read fails
+    fixture_path = Path(launch["binding"]["final_fixture_receipt_path"])
+    fixture = json.loads(fixture_path.read_text())
+    fixture["protected_partition_reads"] = 1
+    fixture_path.write_text(json.dumps(fixture, indent=1, sort_keys=True) + "\n")
+    binding_payload = json.loads(json.dumps(launch["binding"]))
+    binding_payload["final_fixture_receipt_sha256"] = _sha_file(fixture_path)
+    with pytest.raises(PX.ProductionStop, match="protected|final fixture"):
+        PX.validate_production_launch(
+            launch["note"], binding_payload, launch["spec"], launch["runtime"],
+            launch_spec_sha256=launch["launch_sha256"], runtime_sha256=launch["runtime_sha256"],
+            binding_sha256=launch["binding_sha256"])
+    # matched suite with new FAILED id fails
+    fixture_path.write_text(json.dumps({**fixture, "protected_partition_reads": 0},
+                                      indent=1, sort_keys=True) + "\n")
+    binding_payload["final_fixture_receipt_sha256"] = _sha_file(fixture_path)
+    suite_path = Path(launch["binding"]["matched_suite_receipt_path"])
+    suite = json.loads(suite_path.read_text())
+    suite["tip_failure_error_ids"] = ["r1/tests/test_new.py::test_new"]
+    suite["tip"] = {"failed": 1, "errors": 0}
+    suite_path.write_text(json.dumps(suite, indent=1, sort_keys=True) + "\n")
+    binding_payload["matched_suite_receipt_sha256"] = _sha_file(suite_path)
+    with pytest.raises(PX.ProductionStop, match="new FAILED/ERROR ids"):
+        PX.validate_production_launch(
+            launch["note"], binding_payload, launch["spec"], launch["runtime"],
+            launch_spec_sha256=launch["launch_sha256"], runtime_sha256=launch["runtime_sha256"],
+            binding_sha256=launch["binding_sha256"])
+
+
+def test_production_pd9_runtime_binds_explicit_retry_and_recovery_policy(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    runtime = world["runtime"]
+    PX.validate_production_runtime_files(spec, runtime)
+    bad = json.loads(json.dumps(runtime))
+    bad["worker_retry_policy"]["lost_verification"] = "retry"
+    with pytest.raises(PX.ProductionStop, match="lost verification/transport"):
+        PX.validate_production_runtime_files(spec, bad)
+    bad = json.loads(json.dumps(runtime))
+    bad["recovery_policy"] = {"affected_work_only": "yes", "automatic_retry": False}
+    with pytest.raises(PX.ProductionStop, match="recovery_policy"):
+        PX.validate_production_runtime_files(spec, bad)
+    bad = json.loads(json.dumps(runtime))
+    bad["recovery_policy"] = {"affected_work_only": False, "automatic_retry": False, "extra": True}
+    with pytest.raises(PX.ProductionStop, match="recovery_policy"):
+        PX.validate_production_runtime_files(spec, bad)
+
+
+def test_production_driver_refuses_existing_root_and_wrong_note_hash(tmp_path):
+    world = _world(tmp_path)
+    launch = _full_launch(tmp_path, world)
+    launch["out"].mkdir(parents=True)
+    with pytest.raises(PX.ProductionStop, match="exists"):
+        PX.run_production(
+            launch["note_path"], launch["note_sha256"], launch["launch_path"], launch["runtime_path"],
+            launch["out"], binding_path=launch["binding_path"], binding_sha256=launch["binding_sha256"])
+    launch["out"].rmdir()
+    with pytest.raises(PX.ProductionStop, match="SHA-256"):
+        PX.run_production(
+            launch["note_path"], "0" * 64, launch["launch_path"], launch["runtime_path"],
+            launch["out"], binding_path=launch["binding_path"], binding_sha256=launch["binding_sha256"])
