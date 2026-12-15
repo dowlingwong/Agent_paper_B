@@ -1788,6 +1788,30 @@ def _validate_prior_attempts_data(binding: Mapping[str, Any], spec: R.LaunchSpec
                 if len(campaigns_done) < len(expected_campaigns) and \
                         failed_cid != expected_campaigns[len(campaigns_done)]:
                     raise ProductionStop("a production prior STOP failed_unit is not the next roster campaign")
+        audit_monitoring = terminal_payload.get("audit_monitoring", False)
+        if type(audit_monitoring) is not bool:
+            raise ProductionStop("a production prior audit_monitoring flag is malformed")
+        if audit_monitoring:
+            prior_audit_records = terminal_payload.get("audit_co_tenancy")
+            if not isinstance(prior_audit_records, list):
+                raise ProductionStop("a production prior monitored audit_co_tenancy list is missing")
+            for cid in campaigns_done:
+                arm, node, seed = expected_by_id[cid]
+                group = [record for record in prior_audit_records
+                         if isinstance(record, Mapping) and
+                         (record.get("arm"), record.get("node"), record.get("instance_seed")) ==
+                         (arm, node, seed)]
+                audit_validation = validate_audit_co_tenancy(
+                    group, completed[cid]["campaign_record"], spec, node, seed)
+                row = analysis_by_id[cid]
+                expected_shared = audit_validation["audit_foreign"] or \
+                    audit_validation["any_card_shared"]
+                if expected_shared and row["card_to_itself"] is not False:
+                    raise ProductionStop(
+                        "a production prior analysis row marks an audit-shared campaign exclusive")
+                if not expected_shared and row["card_to_itself"] is not True:
+                    raise ProductionStop(
+                        "a production prior analysis row marks an exclusive campaign shared")
         loss_type = terminal_payload.get("loss_type")
         if loss_type is not None and not isinstance(loss_type, str):
             raise ProductionStop("a production prior STOP loss_type is malformed")
@@ -1796,7 +1820,11 @@ def _validate_prior_attempts_data(binding: Mapping[str, Any], spec: R.LaunchSpec
         attempt_info.append({"attempt": attempt, "terminal": terminal,
                              "campaigns_done": list(campaigns_done),
                              "loss_type": loss_type, "recoverable": recoverable,
-                             "verdict": terminal_payload.get("verdict")})
+                             "verdict": terminal_payload.get("verdict"),
+                             "audit_co_tenancy": list(terminal_payload.get("audit_co_tenancy"))
+                             if isinstance(terminal_payload.get("audit_co_tenancy"), list) else [],
+                             "co_tenancy": list(terminal_payload.get("co_tenancy"))
+                             if isinstance(terminal_payload.get("co_tenancy"), list) else []})
     return receipt, completed, attempt_info
 
 
@@ -2314,7 +2342,8 @@ def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, in
                                     co_tenancy_rows: Sequence[Mapping[str, Any]] | None = None,
                                     state: Mapping[str, Any] | None = None, *,
                                     ledger_run_ids: Sequence[str] | None = None,
-                                    worker_run_ids: Sequence[str] | None = None) -> tuple[bool, str | None]:
+                                    worker_run_ids: Sequence[str] | None = None,
+                                    audit_foreign: bool = False) -> tuple[bool, str | None]:
     """Fail-closed campaign sharing export for analysis rows and STOP records.
 
     A missing, malformed or conflicting campaign flag never becomes an
@@ -2326,6 +2355,8 @@ def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, in
     worker run ids must be exactly equal, and ``runs_seen`` must equal the
     ledger count before exclusive use is exported.
     """
+    if type(audit_foreign) is not bool:
+        return False, "audit sharing flag is malformed"
     if not isinstance(campaign_flags, Mapping):
         return False, "campaign sharing flags are missing or malformed"
     if key not in campaign_flags:
@@ -2445,12 +2476,16 @@ def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, in
         return False, "co-tenancy monitor records are missing"
     if any_shared and flag:
         return False, "campaign card_to_itself conflicts with run sharing records"
-    if any_exclusive and not flag and not any_shared:
+    if audit_foreign and flag:
+        return False, "campaign card_to_itself conflicts with audit sharing records"
+    if audit_foreign and not has_entry_foreign:
+        return False, "campaign foreign_seen sharing flag is missing for an audit sighting"
+    if any_exclusive and not flag and not any_shared and not audit_foreign:
         return False, "campaign card_to_itself conflicts with exclusive run records"
     if has_entry_foreign:
-        if entry_foreign and rows and not any_foreign:
+        if entry_foreign and rows and not any_foreign and not audit_foreign:
             return False, "campaign foreign_seen conflicts with run sharing records"
-        if not entry_foreign and any_foreign:
+        if not entry_foreign and (any_foreign or audit_foreign):
             return False, "campaign foreign_seen conflicts with run sharing records"
     if isinstance(state, Mapping) and state.get("shared_resource_loss") is True and flag:
         return False, "campaign card_to_itself conflicts with shared_resource_loss"
@@ -3068,7 +3103,8 @@ class _MonitoredAuditRunner:
     def __init__(self, base_runner: Any, *, spec: R.LaunchSpec, runtime: Mapping[str, Any],
                  node: str, arm: str, seed: int, audit_dir: Path,
                  audit_records: list[dict[str, Any]] | None, state: dict[str, Any] | None,
-                 monitor_factory: Callable[..., Any] | None = None):
+                 monitor_factory: Callable[..., Any] | None = None,
+                 campaign_state: dict[str, Any] | None = None):
         self.base_runner = base_runner
         self.spec, self.runtime = spec, runtime
         self.node, self.arm, self.seed = node, arm, seed
@@ -3076,6 +3112,7 @@ class _MonitoredAuditRunner:
         self.audit_records = audit_records
         self.state = state
         self.monitor_factory = monitor_factory or S._CoTenancyMonitor
+        self.campaign_state = campaign_state
 
     def _new_monitor(self):
         parent = Path(self.runtime["worker_cgroup_parent"])
@@ -3110,9 +3147,12 @@ class _MonitoredAuditRunner:
             if not getattr(monitor, "errors", None):
                 monitor.sample()  # end observation (last sample)
             record = monitor.record(run_id, 0.0, elapsed)
+            audit_seed = kwargs.get("train_seed")
             record.update({
                 "phase": "audit", "node": self.node, "arm": self.arm,
-                "instance_seed": self.seed, "audit_dir": str(self.audit_dir),
+                "instance_seed": self.seed,
+                "audit_seed": audit_seed if type(audit_seed) is int else None,
+                "audit_dir": str(self.audit_dir),
                 "start_observation": {
                     "sample": 1 if getattr(monitor, "samples", 0) else 0,
                     "foreign_count": self._foreign_count_at(monitor, 1)},
@@ -3135,28 +3175,55 @@ class _MonitoredAuditRunner:
         raw_foreign = getattr(monitor, "foreign_seen", None)
         if type(raw_foreign) is not bool:
             raise ProductionStop("co-tenancy foreign_seen sharing flag is missing or malformed")
-        foreign = raw_foreign or sample_foreign
+        if raw_foreign != sample_foreign:
+            record["co_tenancy_flag_conflict"] = True
+            if isinstance(self.audit_records, list) and self.audit_records:
+                self.audit_records[-1]["co_tenancy_flag_conflict"] = True
+            raise ProductionStop(
+                "C6 audit co-tenancy summary flag conflicts with raw samples; stop for reconciliation")
+        foreign = sample_foreign
+        campaign_state = self.campaign_state
+        if campaign_state is None:
+            campaign_state = {"card_to_itself": True, "foreign_seen": False}
+        if not isinstance(campaign_state, dict):
+            raise ProductionStop("C6 audit campaign sharing state is missing or malformed")
+        prior_card = _validate_campaign_sharing_state(campaign_state)
+        prior_foreign = bool(campaign_state.get("foreign_seen", False))
+        card_to_itself = prior_card and not foreign
+        campaign_state["card_to_itself"] = card_to_itself
+        campaign_state["foreign_seen"] = prior_foreign or foreign
         run_dir = getattr(result, "run_dir", None)
         oom = S._run_log_oom(run_dir) if run_dir is not None else False
         timed_out = bool((getattr(result, "record", {}) or {}).get("process", {}).get("timed_out"))
-        record["oom"] = bool(oom)
-        record["timed_out"] = bool(timed_out)
+        record.update({
+            "oom": bool(oom), "timed_out": bool(timed_out),
+            "run_card_to_itself": not foreign,
+            "card_to_itself": card_to_itself,
+            "campaign_card_to_itself": card_to_itself,
+            "foreign_seen": foreign,
+        })
         if isinstance(self.audit_records, list) and self.audit_records:
-            self.audit_records[-1].update({"oom": bool(oom), "timed_out": bool(timed_out)})
+            self.audit_records[-1].update({
+                "oom": bool(oom), "timed_out": bool(timed_out),
+                "run_card_to_itself": not foreign,
+                "card_to_itself": card_to_itself,
+                "campaign_card_to_itself": card_to_itself,
+                "foreign_seen": foreign,
+            })
         classification = classify_resource_loss(
             self.arm, oom=oom, timed_out=timed_out, foreign_present=foreign,
-            card_to_itself=not foreign)
+            card_to_itself=card_to_itself)
         if classification is not None and classification["classification"] == "infrastructure_loss":
             if not isinstance(self.state, dict):
                 raise ProductionStop("audit resource-loss state is missing")
             entry = {**classification, "run_id": run_id, "phase": "audit",
-                     "omitted_foreign_pids": True}
+                     "audit_seed": record.get("audit_seed"),
+                     "prior_shared": not prior_card, "omitted_foreign_pids": True}
             self.state.setdefault("resource_classifications", []).append(entry)
             self.state["shared_resource_loss"] = True
             record["production_classification"] = entry
             if isinstance(self.audit_records, list) and self.audit_records:
-                self.audit_records[-1].update({"production_classification": entry,
-                                               "oom": bool(oom), "timed_out": bool(timed_out)})
+                self.audit_records[-1].update({"production_classification": entry})
             raise ProductionStop(
                 "shared-card audit resource loss; production needs an operator recovery decision")
         return result
@@ -3166,7 +3233,8 @@ def _default_audit_runner(spec: R.LaunchSpec, runtime: Mapping[str, Any], node: 
                           audit_dir: Path, *, arm: str = "A0", seed: int = 0,
                           audit_records: list[dict[str, Any]] | None = None,
                           state: dict[str, Any] | None = None,
-                          monitor_factory: Callable[..., Any] | None = None) -> A.Runner:
+                          monitor_factory: Callable[..., Any] | None = None,
+                          campaign_state: dict[str, Any] | None = None) -> A.Runner:
     root, campaign_mod, manager_mod, node_mod, runner_mod = _load_production_harness(runtime)
     cfg = runtime["nodes"][node]
     node_payload = json.loads(_read(cfg["node_spec_path"], f"{node} node spec").decode("utf-8"))
@@ -3179,7 +3247,7 @@ def _default_audit_runner(spec: R.LaunchSpec, runtime: Mapping[str, Any], node: 
         return _MonitoredAuditRunner(
             base, spec=spec, runtime=runtime, node=node, arm=arm, seed=seed,
             audit_dir=audit_dir, audit_records=audit_records, state=state,
-            monitor_factory=monitor_factory)
+            monitor_factory=monitor_factory, campaign_state=campaign_state)
     return A.HarnessTreeRunner(
         spec_loader=lambda path: node_mod.TrackGNodeSpec.from_mapping(json.loads(Path(path).read_text())),
         runner_factory=factory, limits=limits, runs_root=audit_dir.parent / "audit_runs",
@@ -3225,6 +3293,89 @@ def validate_production_audit_row(row: Mapping[str, Any], campaign: Mapping[str,
     if isinstance(worker_seconds, bool) or not isinstance(worker_seconds, (int, float)) or \
             not math.isfinite(float(worker_seconds)) or float(worker_seconds) < 0:
         raise ProductionStop("production C6 audit worker_seconds is malformed")
+
+
+def validate_audit_co_tenancy(records: Any, campaign: Mapping[str, Any], spec: R.LaunchSpec,
+                              node: str, seed: int) -> dict[str, Any]:
+    """Reconcile physical C6 audit monitor records against the C6 execution record.
+
+    Start-equals-final reuse has ten physical audit runs (not twenty); distinct
+    start/final trees have twenty. Every physical run must have one raw-sample
+    record, unique run id, consistent run/cumulative flags, and no reset before
+    a new campaign attempt. Missing or contradictory records STOP.
+    """
+    if not isinstance(records, list):
+        raise ProductionStop("C6 audit co-tenancy records are missing or malformed")
+    reused = campaign.get("start_config_hash") == campaign.get("final_config_hash")
+    expected_runs = N.AUDIT_K if reused else 2 * N.AUDIT_K
+    if len(records) != expected_runs:
+        raise ProductionStop(
+            f"C6 audit co-tenancy has {len(records)} physical runs; expected {expected_runs}")
+    expected_seeds = [N.audit_seed(seed, k) for k in range(N.AUDIT_K)]
+    arm = str(campaign.get("arm"))
+    seen_ids: set[str] = set()
+    seed_counts: dict[int, int] = {}
+    any_foreign = False
+    seen_shared = False
+    saw_seed = False
+    for record in records:
+        if not isinstance(record, Mapping) or record.get("phase") != "audit" or \
+                record.get("node") != node or record.get("arm") != arm or \
+                record.get("instance_seed") != seed:
+            raise ProductionStop("C6 audit co-tenancy record identity is malformed")
+        run_id = record.get("run_id")
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise ProductionStop("C6 audit co-tenancy run id is missing or malformed")
+        if run_id in seen_ids:
+            raise ProductionStop("C6 audit co-tenancy run id is duplicated")
+        seen_ids.add(run_id)
+        if record.get("errors"):
+            raise ProductionStop("C6 audit co-tenancy record carries monitor errors")
+        sample_foreign, error = _sample_list_foreign(
+            record.get("foreign_samples"), "co-tenancy audit")
+        if error is not None:
+            raise ProductionStop(error)
+        row_foreign = record.get("foreign_seen")
+        if type(row_foreign) is not bool or row_foreign != sample_foreign:
+            raise ProductionStop("C6 audit co-tenancy summary flag conflicts with raw samples")
+        run_flag = record.get("run_card_to_itself")
+        if run_flag is not None and (type(run_flag) is not bool or run_flag is not (not sample_foreign)):
+            raise ProductionStop("C6 audit co-tenancy run flag conflicts with raw samples")
+        card_flag = record.get("card_to_itself")
+        campaign_flag = record.get("campaign_card_to_itself")
+        if type(card_flag) is not bool or type(campaign_flag) is not bool or \
+                card_flag is not campaign_flag:
+            raise ProductionStop("C6 audit co-tenancy sharing flags are malformed or disagree")
+        if sample_foreign and card_flag:
+            raise ProductionStop("C6 audit co-tenancy card_to_itself conflicts with raw samples")
+        if card_flag is False:
+            seen_shared = True
+        elif seen_shared:
+            raise ProductionStop("C6 audit co-tenancy flag reset inside a campaign attempt")
+        for key in ("start_observation", "end_observation"):
+            observation = record.get(key)
+            if not isinstance(observation, Mapping) or \
+                    type(observation.get("sample")) is not int or observation["sample"] < 0 or \
+                    type(observation.get("foreign_count")) is not int or \
+                    observation["foreign_count"] < 0:
+                raise ProductionStop(f"C6 audit co-tenancy {key} is malformed")
+        audit_seed = record.get("audit_seed")
+        if audit_seed is not None:
+            saw_seed = True
+            if type(audit_seed) is not int or audit_seed not in expected_seeds:
+                raise ProductionStop("C6 audit co-tenancy seed is outside the C6 execution record")
+            seed_counts[audit_seed] = seed_counts.get(audit_seed, 0) + 1
+        if sample_foreign:
+            any_foreign = True
+    if saw_seed:
+        if any(record.get("audit_seed") is None for record in records):
+            raise ProductionStop("C6 audit co-tenancy seed records are incomplete")
+        expected_count = 1 if reused else 2
+        if set(seed_counts) != set(expected_seeds) or \
+                any(count != expected_count for count in seed_counts.values()):
+            raise ProductionStop("C6 audit co-tenancy seeds do not match the C6 execution record")
+    return {"physical_runs": len(records), "reused": reused,
+            "audit_foreign": any_foreign, "any_card_shared": seen_shared}
 
 
 def _append_renewal_line(out: Path, renewal: Mapping[str, Any]) -> None:
@@ -3326,7 +3477,13 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     analysis_campaign_rows: list[dict[str, Any]] = []
     done: list[str] = []
     campaign_provenance: list[dict[str, Any]] = []
-    audit_co_tenancy_records: list[dict[str, Any]] = []
+    audit_monitoring_enabled = audit_runner_factory is None
+    prior_audit_pool = list(attempt_info[-1].get("audit_co_tenancy", [])) if attempt_info else []
+    completed_units = {completed_inputs[cid]["unit"] for cid in completed_ids}
+    audit_co_tenancy_records: list[dict[str, Any]] = [
+        dict(record) for record in prior_audit_pool
+        if isinstance(record, Mapping) and
+        (record.get("arm"), record.get("node"), record.get("instance_seed")) in completed_units]
     for cid in completed_ids:
         info = completed_inputs[cid]
         records.append(info["campaign_record"])
@@ -3344,6 +3501,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     current_co_tenancy: list[dict[str, Any]] = []
     current_co_before = 0
     current_worker_before = 0
+    current_audit_before = 0
     try:
         if live:
             runtime_attestation = _validate_live_runtime_production(
@@ -3451,6 +3609,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     current_target = target
                     co_before = len(getattr(campaign_factory, "co_tenancy_records", []))
                     current_co_before = co_before
+                    current_audit_before = len(audit_co_tenancy_records)
                     worker_before = len(getattr(campaign_factory, "worker_intervals", []))
                     current_worker_before = worker_before
                     R.run_campaign(spec, arm, node, seed, target,
@@ -3489,16 +3648,33 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                         sidecar_state["pid"] = None
                         service_residence[-1]["ended_s"] = time.monotonic() - lease_started
                     audit_target = default_audit_root / arm / node / R.instance_id(spec, node, seed)
+                    audit_before = len(audit_co_tenancy_records)
+                    current_audit_before = audit_before
                     if audit_runner_factory is None:
+                        audit_campaign_state = None
+                        flags_map = getattr(campaign_factory, "campaign_flags", None)
+                        if isinstance(flags_map, Mapping):
+                            audit_campaign_state = flags_map.get((arm, node, seed))
+                        if not isinstance(audit_campaign_state, dict):
+                            raise ProductionStop(
+                                "campaign sharing state is missing before the monitored C6 audits")
                         runner = _default_audit_runner(
                             spec, runtime, node, audit_target, arm=arm, seed=seed,
-                            audit_records=audit_co_tenancy_records, state=state)
+                            audit_records=audit_co_tenancy_records, state=state,
+                            campaign_state=audit_campaign_state)
                     else:
                         runner = audit_runner_factory(node, target, arm, seed)
                     row = run_production_audit(
                         spec, runtime, target, audit_target, node=node, seed=seed, runner=runner,
                         code_state_hasher=getattr(campaign_factory, "code_state_hasher", None) or _gate_a_hasher)
                     validate_production_audit_row(row, campaign, spec, node, seed)
+                    audit_slice = list(audit_co_tenancy_records[audit_before:])
+                    audit_validation = None
+                    audit_foreign = False
+                    if audit_monitoring_enabled:
+                        audit_validation = validate_audit_co_tenancy(
+                            audit_slice, campaign, spec, node, seed)
+                        audit_foreign = audit_validation["audit_foreign"]
                     audits.append(row)
                     records.append(campaign)
                     done.append(canonical_id)
@@ -3510,12 +3686,18 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     campaign_flag, sharing_reason = resolve_campaign_card_to_itself(
                         getattr(campaign_factory, "campaign_flags", None), (arm, node, seed),
                         co_tenancy_rows=co_tenancy, state=state,
-                        ledger_run_ids=ledger_run_ids, worker_run_ids=worker_run_ids)
+                        ledger_run_ids=ledger_run_ids, worker_run_ids=worker_run_ids,
+                        audit_foreign=audit_foreign)
                     admissions.append({"arm": arm, "node": node, "instance_seed": seed,
                                        "worker": worker, "placement": placement,
                                        "end_worker": end_worker, "end_placement": end_placement,
                                        "campaign_card_to_itself": campaign_flag,
-                                       "co_tenancy": co_tenancy})
+                                       "co_tenancy": co_tenancy,
+                                       "audit_co_tenancy": audit_slice,
+                                       "audit_physical_runs": audit_validation["physical_runs"]
+                                       if audit_validation is not None else None,
+                                       "audit_card_to_itself": not audit_foreign
+                                       if audit_monitoring_enabled else None})
                     campaign_row = {
                         "campaign_id": canonical_id, "arm": arm,
                         "node": node, "instance_seed": seed, "card_to_itself": campaign_flag}
@@ -3532,6 +3714,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     current_co_tenancy = []
                     current_co_before = 0
                     current_worker_before = 0
+                    current_audit_before = 0
         if sidecar_started and sidecar is not None:
             sidecar.stop()
             sidecar_started = False
@@ -3629,6 +3812,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                    "runtime_attestation": runtime_attestation,
                    "namespace_check": namespace_check, "prior_attempts": prior_attempts,
                    "static_walk": context["static_walk"], "co_tenancy": list(getattr(campaign_factory, "co_tenancy_records", [])),
+                   "audit_monitoring": audit_monitoring_enabled,
                    "audit_co_tenancy": list(audit_co_tenancy_records),
                    "sidecar_peak_memory_mib": sidecar_peak,
                    "resource_classifications": list(state.get("resource_classifications", [])),
@@ -3690,13 +3874,33 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     except (OSError, UnicodeError, json.JSONDecodeError):
                         ledger_ids = None
                         ledger_error = "campaign ledger is unreadable"
+            current_audit_slice = (list(audit_co_tenancy_records[current_audit_before:])
+                                   if current_audit_before <= len(audit_co_tenancy_records)
+                                   else list(audit_co_tenancy_records))
+            stop_audit_foreign = False
+            stop_audit_error: str | None = None
+            if audit_monitoring_enabled:
+                for record in current_audit_slice:
+                    if not isinstance(record, Mapping):
+                        stop_audit_error = "audit co-tenancy record is malformed"
+                        break
+                    sample_foreign, sample_error = _sample_list_foreign(
+                        record.get("foreign_samples"), "co-tenancy audit")
+                    if sample_error is not None:
+                        stop_audit_error = sample_error
+                        break
+                    if sample_foreign or record.get("foreign_seen") is True:
+                        stop_audit_foreign = True
             if ledger_error is not None:
                 unit_flag, unit_reason = False, ledger_error
+            elif stop_audit_error is not None:
+                unit_flag, unit_reason = False, stop_audit_error
             else:
                 unit_flag, unit_reason = resolve_campaign_card_to_itself(
                     getattr(campaign_factory, "campaign_flags", None), unit_key,
                     co_tenancy_rows=current_co_tenancy, state=state,
-                    ledger_run_ids=ledger_ids, worker_run_ids=worker_run_ids)
+                    ledger_run_ids=ledger_ids, worker_run_ids=worker_run_ids,
+                    audit_foreign=stop_audit_foreign)
             current_unit["card_to_itself"] = unit_flag
             if unit_reason is not None:
                 current_unit["card_to_itself_reason"] = unit_reason
@@ -3716,6 +3920,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                         "failed_unit": current_unit,
                         "failed_target": str(current_target) if current_target is not None else None,
                         "partial_co_tenancy": current_co_tenancy,
+                        "audit_monitoring": audit_monitoring_enabled,
                         "audit_co_tenancy": list(audit_co_tenancy_records),
                         "analysis_inputs": {"schema": "r1_d3c_production_analysis_inputs/v1",
                                             "campaigns": analysis_campaign_rows,

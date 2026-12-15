@@ -458,6 +458,102 @@ def _populate_complete_sharing(factory, *, arm: str, node: str, seed: int, runs_
         "card_to_itself": not shared, "foreign_seen": shared, "runs_seen": len(ids)}
 
 
+def _install_fake_audit_monitor(monkeypatch, *, sighting_calls=(), timeout_calls=(), oom_calls=()):
+    """Desk adapter mirroring Writer's audit-sharing fixture in R6 §8.2 checks."""
+    calls = {"count": 0, "records": []}
+    sighting_calls = set(sighting_calls)
+    timeout_calls = set(timeout_calls)
+    oom_calls = set(oom_calls)
+
+    class FakeMonitor:
+        def __init__(self, foreign: bool):
+            self.foreign_seen = foreign
+            self.foreign_samples = ([{"sample": 2, "time_s": 0.1,
+                                      "time_utc": "2026-12-15T00:00:00Z",
+                                      "count": 1, "memory_mib": 512}]
+                                    if foreign else [])
+            self.errors = []
+            self.samples = 0
+
+        def sample(self):
+            self.samples += 1
+
+        def start(self):
+            return None
+
+        def stop(self):
+            return None
+
+        def record(self, run_id, start_s, end_s):
+            return {"run_id": run_id, "start_s": start_s, "end_s": end_s,
+                    "duration_s": end_s - start_s, "samples": self.samples,
+                    "foreign_seen": self.foreign_seen,
+                    "peak_foreign_count": 1 if self.foreign_seen else 0,
+                    "peak_foreign_memory_mib": 512 if self.foreign_seen else 0,
+                    "foreign_samples": [dict(row) for row in self.foreign_samples],
+                    "foreign_sample_times_s": [row["time_s"] for row in self.foreign_samples],
+                    "card_to_itself": not self.foreign_seen,
+                    "unknown_memory_samples": 0, "sidecar_peak_memory_mib": 0,
+                    "retry_count": 0, "retry_errors": [], "errors": []}
+
+    class FakeBase:
+        def __init__(self, *, timed_out: bool, stage: Path):
+            self.timed_out, self.stage = timed_out, stage
+
+        def run(self, run_id, limits, **kwargs):
+            run_dir = None
+            if kwargs.get("_oom") is True:
+                run_dir = self.stage
+                run_dir.mkdir(parents=True, exist_ok=True)
+                (run_dir / "run.log").write_text(
+                    "torch.cuda.OutOfMemoryError: out of memory\n", encoding="utf-8")
+            return SimpleNamespace(
+                run_dir=run_dir,
+                outcome=SimpleNamespace(kind="ok", reason="ok", value=0.75, to_dict=lambda: {}),
+                record={"process": {"timed_out": self.timed_out}})
+
+    def factory(spec_arg, runtime, node, audit_target, *, arm, seed,
+                audit_records, state, monitor_factory=None, campaign_state=None):
+        counter = {"n": 0}
+        def runner(_node, tree, seeds):
+            rows = []
+            for audit_seed in seeds:
+                index = counter["n"]
+                counter["n"] += 1
+                calls["count"] += 1
+                foreign = index in sighting_calls
+                timed_out = index in timeout_calls
+                is_oom = index in oom_calls
+                monitor = FakeMonitor(foreign)
+                base = FakeBase(timed_out=timed_out, stage=Path(audit_target) / f"fake-run-{index}")
+                if is_oom:
+                    def make_oom_base(base=base):
+                        original_run = base.run
+                        def run(run_id, limits, **kwargs):
+                            kwargs["_oom"] = True
+                            return original_run(run_id, limits, **kwargs)
+                        return run
+                    base.run = make_oom_base(base)
+                monitored = PX._MonitoredAuditRunner(
+                    base, spec=spec_arg, runtime=runtime, node=node, arm=arm, seed=seed,
+                    audit_dir=audit_target, audit_records=audit_records, state=state,
+                    monitor_factory=lambda *a, **k: monitor,
+                    campaign_state=campaign_state)
+                result = monitored.run(f"audit-{index}", limits=None,
+                                       train_seed=int(audit_seed), split_seed=int(audit_seed))
+                if timed_out or is_oom:
+                    raise A.AuditStop("fixture exclusive-card audit timeout/oom")
+                value = 0.5 + (int(audit_seed) % 1000) / 10000.0
+                rows.append(A.Run(seed=int(audit_seed), metric=value,
+                                  run_sha256=_sha_bytes(f"{tree}:{audit_seed}:{index}".encode()),
+                                  seconds=0.25))
+            return rows
+        return runner
+
+    monkeypatch.setattr(PX, "_default_audit_runner", factory)
+    return calls
+
+
 def _admission_record(spec: R.LaunchSpec, **overrides):
     card = {"schema": R.WORKER_CARD_SCHEMA, "host": spec.worker["host"],
             "gpu_uuid": spec.worker["gpu_uuid"], "memory_total_mib": 24564,
@@ -977,12 +1073,13 @@ def test_production_shared_card_audit_loss_stops_as_recoverable_infrastructure_l
         def run(self, run_id, limits, **kwargs):
             return FakeResult()
     def fake_default_audit_runner(spec_arg, runtime, node, audit_target, *, arm, seed,
-                                  audit_records, state, monitor_factory=None):
+                                  audit_records, state, monitor_factory=None, campaign_state=None):
         def runner(_node, _tree, _seeds):
             monitored = PX._MonitoredAuditRunner(
                 FakeBase(), spec=spec_arg, runtime=runtime, node=node, arm=arm, seed=seed,
                 audit_dir=audit_target, audit_records=audit_records, state=state,
-                monitor_factory=lambda *a, **k: FakeMonitor())
+                monitor_factory=lambda *a, **k: FakeMonitor(),
+                campaign_state=campaign_state)
             monitored.run("audit-run", limits=None)
             return []
         return runner
@@ -1021,6 +1118,328 @@ def test_production_shared_card_audit_loss_stops_as_recoverable_infrastructure_l
         "infrastructure_loss"
     assert stop["resource_classifications"][0]["phase"] == "audit"
     assert stop["recovery_plan"]["eligible"] is False
+
+
+def test_production_r6_audit_sharing_carries_flag_and_prior_sighting_loss(tmp_path, monkeypatch):
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+
+    def run_scenario(name, *, sighting=(), timeouts=(), ooms=()):
+        world = _world(tmp_path / name, attempt=f"attempt-{name}")
+        launch = _full_launch(tmp_path / name, world)
+        spec = launch["spec"]
+        calls = _install_fake_audit_monitor(
+            monkeypatch, sighting_calls=sighting, timeout_calls=timeouts, oom_calls=ooms)
+        target = ("A0", "mlab_cifar10", 71001)
+
+        def factory(arm, node, seed):
+            def run(*, runs_root, record_gate):
+                inner = PX._gate_a_campaign(world["nodes"][node], node, seed, "a" * 64, "b" * 64)
+                inner(runs_root=runs_root, record_gate=record_gate)
+                _populate_complete_sharing(
+                    factory, arm=arm, node=node, seed=seed, runs_root=runs_root)
+                return runs_root
+            return run
+        factory.code_state_hasher = PX._gate_a_hasher
+        factory.forecast_intervals = []
+        factory.worker_intervals = []
+        factory.proposer_intervals = []
+        factory.co_tenancy_records = []
+        factory.campaign_flags = {}
+        factory.shared_resource_loss_state = {
+            "shared_resource_loss": False, "infrastructure_failure": False,
+            "sidecar_peak_memory_mib": 0, "resource_classifications": []}
+
+        def admission(arm, spec_arg, runtime, deployment, sidecar, probe, lease, sidecar_started):
+            if arm == "A2":
+                raise PX.ProductionStop("fixture refusal before A2")
+            return PX._gate_a_admission(spec_arg), {"verdict": "PASS", "arm": arm}
+
+        with pytest.raises(PX.ProductionStop):
+            PX.run_production(
+                launch["note_path"], launch["note_sha256"], launch["launch_path"],
+                launch["runtime_path"], launch["out"], binding_path=launch["binding_path"],
+                binding_sha256=launch["binding_sha256"], campaign_factory=factory,
+                admission_factory=admission, sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep),
+                lease_factory=FakeLease, fault_exerciser=lambda dep: {"synthetic": True})
+        stop = json.loads((launch["out"] / "STOP.json").read_text(encoding="utf-8"))
+        inputs = json.loads((launch["out"] / "analysis-inputs.json").read_text(encoding="utf-8"))
+        assert stop["analysis_inputs"] == inputs
+        assert stop["audit_monitoring"] is True
+        return stop, inputs
+
+    # Case 1: exclusive search and audits.
+    stop, inputs = run_scenario("r6-exclusive")
+    assert stop["loss_type"] is None and stop["failed_unit"] is None
+    assert len(stop["audit_co_tenancy"]) == 20
+    assert inputs["campaigns"][0]["card_to_itself"] is True
+    assert "card_to_itself_reason" not in inputs["campaigns"][0]
+    assert stop["resource_classifications"] == []
+
+    # Case 2: A0 ran alone during search; audit 1 saw a foreign process and
+    # every audit completed. The campaign must be exported shared, not exclusive.
+    stop, inputs = run_scenario("r6-audit-sighting", sighting=(0,))
+    assert stop["loss_type"] is None and stop["failed_unit"] is None
+    assert inputs["campaigns"][0]["card_to_itself"] is False
+    assert "card_to_itself_reason" not in inputs["campaigns"][0]
+    assert len(stop["audit_co_tenancy"]) == 20
+    assert stop["audit_co_tenancy"][0]["foreign_seen"] is True
+    assert stop["audit_co_tenancy"][0]["card_to_itself"] is False
+    assert all(row["card_to_itself"] is False for row in stop["audit_co_tenancy"])
+    assert stop["resource_classifications"] == []
+
+    # Case 3: an exclusive-card audit timeout stays an evidence STOP.
+    stop, inputs = run_scenario("r6-exclusive-timeout", timeouts=(1,))
+    assert stop["loss_type"] is None and stop["campaigns_done"] == []
+    assert len(stop["audit_co_tenancy"]) == 2
+    assert stop["resource_classifications"] == []
+
+    # Case 4: timeout during the shared audit is shared-card infrastructure loss.
+    stop, _ = run_scenario("r6-shared-timeout", sighting=(0,), timeouts=(0,))
+    assert stop["loss_type"] == "shared_card_resource_loss"
+    assert stop["campaigns_done"] == []
+    assert stop["failed_unit"]["card_to_itself"] is False
+    assert len(stop["audit_co_tenancy"]) == 1
+    assert stop["resource_classifications"][0]["phase"] == "audit"
+    assert stop["resource_classifications"][0]["classification"] == "infrastructure_loss"
+
+    # Case 5: an earlier shared sighting carries into the next audit timeout,
+    # even when the foreign process has left before that audit.
+    stop, _ = run_scenario("r6-carry-timeout", sighting=(0,), timeouts=(1,))
+    assert stop["loss_type"] == "shared_card_resource_loss"
+    assert stop["campaigns_done"] == []
+    assert stop["failed_unit"]["card_to_itself"] is False
+    assert len(stop["audit_co_tenancy"]) == 2
+    classification = stop["resource_classifications"][0]
+    assert classification["phase"] == "audit"
+    assert classification["classification"] == "infrastructure_loss"
+    assert classification["prior_shared"] is True
+
+    # OOM after an earlier audit sighting follows the same shared-card rule.
+    stop, _ = run_scenario("r6-carry-oom", sighting=(0,), ooms=(1,))
+    assert stop["loss_type"] == "shared_card_resource_loss"
+    assert stop["campaigns_done"] == []
+    assert stop["resource_classifications"][0]["oom"] is True
+    assert stop["resource_classifications"][0]["classification"] == "infrastructure_loss"
+
+
+def test_production_r6_worker_sighting_carried_into_audit_timeout(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    class FakeMonitor:
+        foreign_seen = False
+        foreign_samples = []
+        errors = []
+        samples = 0
+        def sample(self): self.samples += 1
+        def start(self): return None
+        def stop(self): return None
+        def record(self, run_id, start_s, end_s):
+            return {"run_id": run_id, "samples": self.samples,
+                    "foreign_seen": False, "foreign_samples": [],
+                    "peak_foreign_count": 0, "peak_foreign_memory_mib": 0,
+                    "retry_count": 0, "errors": [], "card_to_itself": True,
+                    "foreign_sample_times_s": []}
+    class FakeBase:
+        def run(self, run_id, limits, **kwargs):
+            return SimpleNamespace(
+                run_dir=None,
+                outcome=SimpleNamespace(kind="infrastructure_failure", reason="timeout", value=0.5),
+                record={"process": {"timed_out": True}})
+    records, state = [], {"shared_resource_loss": False, "infrastructure_failure": False}
+    campaign_state = {"card_to_itself": False, "foreign_seen": True, "runs_seen": 20}
+    runner = PX._MonitoredAuditRunner(
+        FakeBase(), spec=spec, runtime=world["runtime"], node="mlab_cifar10", arm="A0",
+        seed=71001, audit_dir=tmp_path / "audit", audit_records=records, state=state,
+        monitor_factory=lambda *a, **k: FakeMonitor(), campaign_state=campaign_state)
+    with pytest.raises(PX.ProductionStop, match="shared-card audit resource loss"):
+        runner.run("audit-0", limits=None, train_seed=71001, split_seed=71001)
+    assert state["shared_resource_loss"] is True
+    assert state["resource_classifications"][0]["prior_shared"] is True
+    assert records[-1]["card_to_itself"] is False
+    assert campaign_state["card_to_itself"] is False
+
+
+def test_production_r6_audit_tenancy_validation_rejects_missing_and_contradictory_records(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    class FakeMonitor:
+        def __init__(self, foreign=False):
+            self.foreign_seen = foreign
+            self.foreign_samples = ([{"sample": 2, "count": 1, "memory_mib": 512}]
+                                    if foreign else [])
+            self.errors = []
+            self.samples = 0
+        def sample(self): self.samples += 1
+        def start(self): return None
+        def stop(self): return None
+        def record(self, run_id, start_s, end_s):
+            return {"run_id": run_id, "samples": self.samples,
+                    "foreign_seen": self.foreign_seen,
+                    "foreign_samples": [dict(row) for row in self.foreign_samples],
+                    "peak_foreign_count": 1 if self.foreign_seen else 0,
+                    "peak_foreign_memory_mib": 512 if self.foreign_seen else 0,
+                    "retry_count": 0, "errors": [], "card_to_itself": not self.foreign_seen,
+                    "foreign_sample_times_s": []}
+    class FakeBase:
+        def run(self, run_id, limits, **kwargs):
+            return SimpleNamespace(
+                run_dir=None, outcome=SimpleNamespace(kind="ok", reason="ok", value=0.5),
+                record={"process": {"timed_out": False}})
+    def build(campaign, total):
+        records, state = [], {"shared_resource_loss": False, "infrastructure_failure": False}
+        campaign_state = {"card_to_itself": True, "foreign_seen": False, "runs_seen": 20}
+        runner = PX._MonitoredAuditRunner(
+            FakeBase(), spec=spec, runtime=world["runtime"], node="mlab_cifar10", arm="A0",
+            seed=71001, audit_dir=tmp_path / "audit", audit_records=records, state=state,
+            monitor_factory=lambda *a, **k: FakeMonitor(), campaign_state=campaign_state)
+        for index in range(total):
+            runner.run(f"audit-{index}", limits=None,
+                       train_seed=N.audit_seed(71001, index % 10), split_seed=0)
+        return records
+    distinct = {"arm": "A0", "start_config_hash": "a" * 64, "final_config_hash": "b" * 64}
+    reused = {"arm": "A0", "start_config_hash": "a" * 64, "final_config_hash": "a" * 64}
+    records = build(distinct, 20)
+    result = PX.validate_audit_co_tenancy(records, distinct, spec, "mlab_cifar10", 71001)
+    assert result["physical_runs"] == 20 and result["reused"] is False
+    with pytest.raises(PX.ProductionStop, match="physical runs"):
+        PX.validate_audit_co_tenancy(records[:-1], distinct, spec, "mlab_cifar10", 71001)
+    duplicate = [dict(records[0]), dict(records[0])] + [dict(row) for row in records[2:]]
+    with pytest.raises(PX.ProductionStop, match="duplicated"):
+        PX.validate_audit_co_tenancy(duplicate, distinct, spec, "mlab_cifar10", 71001)
+    contradictory = [dict(row) for row in records]
+    contradictory[0] = dict(contradictory[0], foreign_samples=[{"sample": 2, "count": 1,
+                                                               "memory_mib": 512}])
+    with pytest.raises(PX.ProductionStop, match="conflicts with raw samples"):
+        PX.validate_audit_co_tenancy(contradictory, distinct, spec, "mlab_cifar10", 71001)
+    reset = [dict(row) for row in records]
+    reset[0] = dict(reset[0], card_to_itself=False, campaign_card_to_itself=False,
+                    foreign_seen=True,
+                    foreign_samples=[{"sample": 2, "count": 1, "memory_mib": 512}],
+                    run_card_to_itself=False)
+    with pytest.raises(PX.ProductionStop, match="flag reset"):
+        PX.validate_audit_co_tenancy(reset, distinct, spec, "mlab_cifar10", 71001)
+    reused_records = build(reused, 10)
+    result = PX.validate_audit_co_tenancy(reused_records, reused, spec, "mlab_cifar10", 71001)
+    assert result["physical_runs"] == 10 and result["reused"] is True
+    with pytest.raises(PX.ProductionStop, match="physical runs"):
+        PX.validate_audit_co_tenancy(build(reused, 20), reused, spec, "mlab_cifar10", 71001)
+
+
+def test_production_recovery_preserves_shared_audit_flag_and_records(tmp_path, monkeypatch):
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+    class ManagerTransportStop(Exception):
+        pass
+    world = _world(tmp_path / "origin", attempt="attempt-01")
+    launch1 = _full_launch(tmp_path / "origin-files", world)
+    spec1 = launch1["spec"]
+    out1 = launch1["out"]
+    expected_units = PX.roster_units(spec1)
+    expected_campaigns = [R.campaign_id(spec1, arm, node, seed)
+                          for arm, node, seed in expected_units]
+    _install_fake_audit_monitor(monkeypatch, sighting_calls=(0,))
+    synthetic_nodes = {node: PX._gate_a_tree(tmp_path / "synth-nodes" / node, f"{node}-start")
+                       for node in N.NODES}
+    def factory(arm, node, seed):
+        cid = R.campaign_id(spec1, arm, node, seed)
+        if cid == expected_campaigns[1]:
+            def failing(*, runs_root, record_gate):
+                raise ManagerTransportStop("manager transport failed before dispatch")
+            return failing
+        def run(*, runs_root, record_gate):
+            inner = PX._gate_a_campaign(synthetic_nodes[node], node, seed, "a" * 64, "b" * 64)
+            inner(runs_root=runs_root, record_gate=record_gate)
+            _populate_complete_sharing(
+                factory, arm=arm, node=node, seed=seed, runs_root=runs_root)
+            return runs_root
+        return run
+    factory.code_state_hasher = PX._gate_a_hasher
+    factory.forecast_intervals = []
+    factory.worker_intervals = []
+    factory.proposer_intervals = []
+    factory.co_tenancy_records = []
+    factory.campaign_flags = {}
+    factory.shared_resource_loss_state = {
+        "shared_resource_loss": False, "infrastructure_failure": False,
+        "sidecar_peak_memory_mib": 0, "resource_classifications": []}
+    with pytest.raises(PX.ProductionStop):
+        PX.run_production(
+            launch1["note_path"], launch1["note_sha256"], launch1["launch_path"],
+            launch1["runtime_path"], out1, binding_path=launch1["binding_path"],
+            binding_sha256=launch1["binding_sha256"], campaign_factory=factory,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    stop1 = json.loads((out1 / "STOP.json").read_text(encoding="utf-8"))
+    assert stop1["campaigns_done"] == expected_campaigns[:1]
+    assert stop1["analysis_inputs"]["campaigns"][0]["card_to_itself"] is False
+    assert len(stop1["audit_co_tenancy"]) == 20
+    prior_receipt = {
+        "schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2,
+        "attempts": [{
+            "attempt": 1, "launch_id": spec1.launch_id, "root": str(out1.resolve()),
+            "paper_commit": world["paper_commit"], "seal_sha256": _sha_file(out1 / "SHA256SUMS"),
+            "worker_host": spec1.worker["host"], "worker_gpu_uuid": spec1.worker["gpu_uuid"],
+            "gpu_model": GPU_MODEL}]}
+    world2 = dict(world)
+    world2["out"] = tmp_path / "recovery" / "attempt-02"
+    launch2 = _full_launch(tmp_path / "recovery-files", world2, attempt_override=2,
+                           prior_attempts_payload=prior_receipt)
+    spec2 = launch2["spec"]
+    out2 = launch2["out"]
+    calls = []
+    def recovery_factory(arm, node, seed):
+        calls.append(R.campaign_id(spec2, arm, node, seed))
+        def run(*, runs_root, record_gate):
+            raise AssertionError("no campaign may run after the admission refusal")
+        return run
+    recovery_factory.code_state_hasher = PX._gate_a_hasher
+    recovery_factory.forecast_intervals = []
+    recovery_factory.worker_intervals = []
+    recovery_factory.proposer_intervals = []
+    recovery_factory.co_tenancy_records = []
+    recovery_factory.campaign_flags = {}
+    recovery_factory.shared_resource_loss_state = {
+        "shared_resource_loss": False, "infrastructure_failure": False,
+        "sidecar_peak_memory_mib": 0, "resource_classifications": []}
+    def admission(arm, spec_arg, runtime, deployment, sidecar, probe, lease, sidecar_started):
+        if arm == "A2":
+            raise PX.ProductionStop("fixture refusal before A2")
+        return PX._gate_a_admission(spec_arg), {"verdict": "PASS", "arm": arm}
+    with pytest.raises(PX.ProductionStop) as excinfo:
+        PX.run_production(
+            launch2["note_path"], launch2["note_sha256"], launch2["launch_path"],
+            launch2["runtime_path"], out2, binding_path=launch2["binding_path"],
+            binding_sha256=launch2["binding_sha256"], campaign_factory=recovery_factory,
+            admission_factory=admission, sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep),
+            lease_factory=FakeLease, fault_exerciser=lambda dep: {"synthetic": True})
+    assert (out2 / "STOP.json").is_file(), str(excinfo.value)
+    stop2 = json.loads((out2 / "STOP.json").read_text(encoding="utf-8"))
+    assert stop2["recovery"]["reused_campaign_ids"] == expected_campaigns[:1]
+    assert stop2["recovery"]["new_campaign_ids"] == []
+    assert stop2["analysis_inputs"]["campaigns"][0]["card_to_itself"] is False
+    assert stop2["analysis_inputs"]["counts"] == {
+        "total": 1, "card_to_itself_false": 1, "card_to_itself_true": 0}
+    assert len(stop2["audit_co_tenancy"]) == 20
+    assert all(row["card_to_itself"] is False for row in stop2["audit_co_tenancy"])
+    assert calls == []
 
 
 def test_production_pd8_static_walk_paths_argv_and_batch_dependencies(tmp_path):
