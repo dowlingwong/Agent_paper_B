@@ -36,3 +36,10 @@ Re-run focused + matched; review; report the final tip. Then R5 + driver → Tie
 3. **Audits get the co-tenancy monitor:** a shared-card audit timeout/OOM is an infrastructure loss (rerun the unit), not an evidence STOP.
 4. **Integration:** one reviewed commit with driver + watchdog (8f137627 content) + wrapper; fill the null header fields; rerun focused + matched suites;
    independent review. Then Gate A on TASL-2 and TASL-7 (when reachable).
+
+## 15 Dec ~16:10 — integration bd38a5ce received (R12 ACCEPTED WITH MINORS; R11 discrepancies closed per Writer). One blocker before the integrated Tier-E
+Writer (origin/coord/writer reports/20261215-01-r6-integration.md, a16c1974): the driver's argument validation requires URLs, directories and the fresh
+output root to be EXISTING FILES when they appear in the argument lists — 8/8 probes reproduce; the abbreviated fixture hides it. Fix: validate each argument
+by its declared kind (file → exists + hash; dir → exists; URL → parse; fresh root → must NOT exist, parent exists). Keep file verification and the
+fresh-root requirement. Add a FULL synthetic rehearsal with the production argument list (all kinds). Fix the R12 minors. Focused + matched + review;
+report the tip. Then R6 + driver → integrated Tier-E.
