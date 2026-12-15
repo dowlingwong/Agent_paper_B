@@ -8,7 +8,8 @@ requirements: the 144-campaign roster, hash-linked proposer attestation renewal,
 no LLM read deadline, sibling delegated cgroup scopes with a live fork/join
 probe, Route-1 data links with a no-data Breakout path, per-arm memory admission
 and A5 OOM classification, serial C6 audits, a full runtime path/argv walk,
-affected-unit recovery behind a policy flag and a Gate-A stub rehearsal.
+author-ruled affected-unit-only recovery with completed campaigns immutable,
+per-campaign card_to_itself analysis inputs and a Gate-A stub rehearsal.
 
 Nothing here authorises a production lease, model call or evidence read.  All
 host, model and audit backends are injectable so desk tests stay synthetic.
@@ -1059,11 +1060,15 @@ def classify_driver_loss(exc: BaseException, state: Mapping[str, Any] | None = N
     return None
 
 
-def production_loss_plan(loss_type: str | None, runtime: Mapping[str, Any], *,
+def production_loss_plan(loss_type: str | None, runtime: Mapping[str, Any] | None = None, *,
                          prior_losses_same_unit: int = 0,
-                         recovery_context: Mapping[str, Any] | None = None) -> dict[str, Any] | None:
+                         recovery_context: Mapping[str, Any] | None = None,
+                         completed_campaigns: Sequence[str] = (),
+                         rerun_campaigns: Sequence[str] | None = None,
+                         affected_unit: str | None = None) -> dict[str, Any] | None:
     if loss_type is None:
         return None
+    validate_recovery_policy(runtime if isinstance(runtime, Mapping) else {})
     context = dict(recovery_context or {})
     args = {
         "confirmed_terminal_state": bool(context.get("confirmed_terminal_state", False)),
@@ -1073,8 +1078,9 @@ def production_loss_plan(loss_type: str | None, runtime: Mapping[str, Any], *,
         "fresh_path": bool(context.get("fresh_path", False)),
         "same_hardware_class": bool(context.get("same_hardware_class", False)),
     }
-    return plan_recovery(loss_type, runtime["recovery_policy"],
-                         prior_losses_same_unit=prior_losses_same_unit, **args)
+    return plan_recovery(loss_type, prior_losses_same_unit=prior_losses_same_unit,
+                         completed_campaigns=completed_campaigns, rerun_campaigns=rerun_campaigns,
+                         affected_unit=affected_unit, **args)
 
 
 def arm_release_guard(runtime: Mapping[str, Any], *, env: Mapping[str, str],
@@ -1098,7 +1104,7 @@ REQUIRED_RUNTIME = frozenset({
     "own_pids", "worker_pids", "worker_cpu_list", "worker_memory_limit", "worker_cgroup_parent",
     "driver_cgroup_scope", "driver_interpreter", "driver_environment", "environments", "nodes",
     "paper_file_pins", "harness_file_pins", "unisolated_reason", "worker_retry_policy",
-    "recovery_policy", "audit_placement", "argv_file_pins", "pinned_argv", "batch_dependencies",
+    "audit_placement", "argv_file_pins", "pinned_argv", "batch_dependencies",
     "launch_fixtures", "call80_prompt_measurement",
 })
 
@@ -1252,12 +1258,8 @@ def validate_production_runtime_files(spec: R.LaunchSpec, runtime: Mapping[str, 
     if type(retry["max_infra_reruns"]) is not int or retry["max_infra_reruns"] != 0 or \
             retry["lost_verification"] != "stop" or retry["manager_transport"] != "stop":
         raise ProductionStop("production binds explicit worker retry settings (max_infra_reruns=0) and stops on lost verification/transport")
-    if not isinstance(runtime["recovery_policy"], dict) or \
-            set(runtime["recovery_policy"]) != {"affected_work_only", "automatic_retry"}:
-        raise ProductionStop("recovery_policy must bind affected_work_only and automatic_retry")
-    if type(runtime["recovery_policy"]["affected_work_only"]) is not bool or \
-            type(runtime["recovery_policy"]["automatic_retry"]) is not bool:
-        raise ProductionStop("recovery_policy flags must be boolean")
+    if "recovery_policy" in runtime:
+        raise ProductionStop("recovery_policy options are retired; affected-unit recovery is the only behaviour")
     placement = runtime["audit_placement"]
     if not isinstance(placement, dict) or set(placement) != {
             "host", "gpu_uuid", "gpu_model", "serial", "proposer_audits", "same_node_environment"} or \
@@ -1755,37 +1757,48 @@ def walk_production_paths(runtime: Mapping[str, Any], binding: Mapping[str, Any]
 
 
 def validate_recovery_policy(runtime: Mapping[str, Any]) -> dict[str, Any]:
-    policy = runtime.get("recovery_policy")
-    if not isinstance(policy, dict) or set(policy) != {"affected_work_only", "automatic_retry"} or \
-            type(policy["affected_work_only"]) is not bool or type(policy["automatic_retry"]) is not bool:
-        raise ProductionStop("recovery_policy must bind affected_work_only and automatic_retry booleans")
-    return dict(policy)
+    if "recovery_policy" in runtime:
+        raise ProductionStop("recovery_policy options are retired; affected-unit recovery is the only behaviour")
+    return {"mode": "affected_unit_only", "rerun_completed_campaigns": False}
 
 
-def plan_recovery(loss_type: str, policy: Mapping[str, Any], *, confirmed_terminal_state: bool,
-                  charges_reconciled: bool, leases_reconciled: bool, inputs_unchanged: bool,
-                  fresh_path: bool, same_hardware_class: bool, prior_losses_same_unit: int = 0) -> dict[str, Any]:
-    """Outcome-blind recovery plan; default is R2/R1-CARD-SHARE unit rerun."""
+def plan_recovery(loss_type: str, *, confirmed_terminal_state: bool, charges_reconciled: bool,
+                  leases_reconciled: bool, inputs_unchanged: bool, fresh_path: bool,
+                  same_hardware_class: bool, prior_losses_same_unit: int = 0,
+                  completed_campaigns: Sequence[str] = (),
+                  rerun_campaigns: Sequence[str] | None = None,
+                  affected_unit: str | None = None) -> dict[str, Any]:
+    """Author-ruled recovery: rerun only the affected lost unit in a fresh path.
+
+    Completed campaigns are immutable inputs.  A plan that would rerun any
+    completed campaign, or any campaign other than the affected lost unit,
+    STOPs.  No flag changes this behaviour (R1-D3C-PRODUCTION-AUTHOR-RULINGS).
+    """
     if loss_type in INELIGIBLE_LOSSES or loss_type not in ALLOWLISTED_INFRA_LOSSES:
         return {"action": "STOP", "eligible": False, "reason": f"loss type {loss_type!r} is not allowlisted"}
     if not all((confirmed_terminal_state, charges_reconciled, leases_reconciled, inputs_unchanged,
                 fresh_path, same_hardware_class)):
         return {"action": "STOP", "eligible": False,
                 "reason": "terminal state, charges, leases, inputs, fresh path or hardware class not reconciled"}
-    work_only = bool(policy.get("affected_work_only"))
-    unit = "lost_work_only" if work_only else "complete_task_start_with_four_arms_and_audits"
-    rerun_completed = not work_only
-    if policy.get("automatic_retry") is not True:
-        return {"action": "manual_recovery_required", "eligible": True, "automatic": False,
-                "recovery_unit": unit, "rerun_completed_campaigns": rerun_completed,
-                "preserve_prior_stop": True}
+    completed = set(completed_campaigns)
+    requested = set(rerun_campaigns or ())
+    if requested & completed:
+        return {"action": "STOP", "eligible": False,
+                "reason": "recovery cannot reopen a completed campaign",
+                "completed_campaigns": sorted(requested & completed)}
+    if affected_unit is not None and requested - {affected_unit}:
+        return {"action": "STOP", "eligible": False,
+                "reason": "recovery may rerun only the affected lost unit",
+                "unexpected_campaigns": sorted(requested - {affected_unit})}
     if prior_losses_same_unit >= 1:
         return {"action": "STOP", "eligible": False,
                 "reason": "a second loss on the same unit stops automation"}
-    return {"action": "retry_affected_unit" if not work_only else "retry_lost_work_only",
-            "eligible": True, "automatic": True, "recovery_unit": unit,
-            "rerun_completed_campaigns": rerun_completed, "fresh_path": True,
-            "same_hardware_class": True, "unchanged_seeds": True, "preserve_prior_stop": True}
+    return {"action": "recover_affected_unit", "eligible": True, "automatic": False,
+            "recovery_unit": "affected_lost_unit_only", "affected_unit": affected_unit,
+            "rerun_completed_campaigns": False, "completed_campaigns_immutable": True,
+            "fresh_path": True, "same_hardware_class": True, "unchanged_seeds": True,
+            "preserve_prior_stop": True}
+
 
 
 class ReleaseGuard:
@@ -2689,6 +2702,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     records: list[dict[str, Any]] = []
     audits: list[dict[str, Any]] = []
     admissions: list[dict[str, Any]] = []
+    analysis_campaign_rows: list[dict[str, Any]] = []
     done: list[str] = []
     renewals = list(runtime.get("proposer_renewal_chain", []))
     state: dict[str, Any] = getattr(campaign_factory, "shared_resource_loss_state", {}) if campaign_factory is not None else {}
@@ -2838,13 +2852,16 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     audits.append(row)
                     records.append(campaign)
                     done.append(R.campaign_id(spec, arm, node, seed))
+                    campaign_flag = bool(getattr(campaign_factory, "campaign_flags", {}).get(
+                        (arm, node, seed), {}).get("card_to_itself", True))
                     admissions.append({"arm": arm, "node": node, "instance_seed": seed,
                                        "worker": worker, "placement": placement,
                                        "end_worker": end_worker, "end_placement": end_placement,
-                                       "campaign_card_to_itself": getattr(
-                                           campaign_factory, "campaign_flags", {}).get(
-                                           (arm, node, seed), {}).get("card_to_itself", True),
+                                       "campaign_card_to_itself": campaign_flag,
                                        "co_tenancy": co_tenancy})
+                    analysis_campaign_rows.append({
+                        "campaign_id": R.campaign_id(spec, arm, node, seed), "arm": arm,
+                        "node": node, "instance_seed": seed, "card_to_itself": campaign_flag})
                     current_unit = None
         if sidecar_started and sidecar is not None:
             sidecar.stop()
@@ -2898,6 +2915,15 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         if state.get("infrastructure_failure"):
             stop_reasons.append("infrastructure_failure")
         stop = bool(stop_reasons)
+        analysis_inputs = {"schema": "r1_d3c_production_analysis_inputs/v1",
+                           "campaigns": analysis_campaign_rows,
+                           "counts": {"total": len(analysis_campaign_rows),
+                                      "card_to_itself_false": sum(
+                                          1 for row in analysis_campaign_rows
+                                          if row["card_to_itself"] is False),
+                                      "card_to_itself_true": sum(
+                                          1 for row in analysis_campaign_rows
+                                          if row["card_to_itself"] is True)}}
         launch_record = {"schema": R.RUN_SCHEMA, "stage": STAGE, "launch_id": spec.launch_id,
                          "attempt": spec.attempt, "paper_commit": spec.paper_commit,
                          "harness_commit": spec.harness_commit, "pins": dict(spec.pins),
@@ -2914,7 +2940,8 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                    "launch_fixture_receipt_sha256": binding["launch_fixture_receipt_sha256"],
                    "prior_attempts_sha256": binding["prior_attempts_sha256"],
                    "roster": assert_production_roster(spec), "campaigns": records, "audits": audits,
-                   "campaign_ids": done, "admissions": admissions, "pre_admissions": pre_admissions,
+                   "campaign_ids": done, "admissions": admissions,
+                   "analysis_inputs": analysis_inputs, "pre_admissions": pre_admissions,
                    "root_checks": root_checks, "proposer_renewal_chain": renewals,
                    "service_residence": service_residence, "real_sidecar_fixtures": real_fixtures,
                    "runtime_attestation": runtime_attestation,
@@ -2934,6 +2961,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                    "a5": {"forecasts": forecasts, "fallbacks": fallbacks, "share": share,
                           "ledger_forecasts": ledger_forecasts, "ledger_fallbacks": ledger_fallbacks,
                           "threshold": 0.01, "stop": stop, "stop_reasons": stop_reasons}}
+        T.write_json_once(out / "analysis-inputs.json", analysis_inputs)
         T.write_json_once(out / "production-summary.json", summary)
         T.seal(out)
         if stop:
@@ -2951,7 +2979,16 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         if isinstance(factory_state, dict) and factory_state:
             state = factory_state
         loss_type = classify_driver_loss(exc, state)
-        recovery_plan = production_loss_plan(loss_type, runtime, recovery_context={}) if loss_type else None
+        if current_unit is not None:
+            unit_key = (current_unit["arm"], current_unit["node"], current_unit["instance_seed"])
+            unit_flag = getattr(campaign_factory, "campaign_flags", {}).get(unit_key, {}).get(
+                "card_to_itself", False if state.get("shared_resource_loss") else True)
+            current_unit["card_to_itself"] = bool(unit_flag)
+        recovery_plan = production_loss_plan(
+            loss_type, runtime, recovery_context={}, completed_campaigns=done,
+            affected_unit=(current_unit["arm"] + ":" + current_unit["node"] + ":" +
+                           str(current_unit["instance_seed"])) if current_unit is not None else None) \
+            if loss_type else None
         if current_target is not None and isinstance(getattr(campaign_factory, "co_tenancy_records", None), list):
             current_co_tenancy = list(getattr(campaign_factory, "co_tenancy_records", []))
         stop_payload = {"schema": R.STOP_SCHEMA, "stage": STAGE, "classification": CLASSIFICATION,
@@ -2964,6 +3001,15 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                         "failed_unit": current_unit,
                         "failed_target": str(current_target) if current_target is not None else None,
                         "partial_co_tenancy": current_co_tenancy,
+                        "analysis_inputs": {"schema": "r1_d3c_production_analysis_inputs/v1",
+                                            "campaigns": analysis_campaign_rows,
+                                            "counts": {"total": len(analysis_campaign_rows),
+                                                       "card_to_itself_false": sum(
+                                                           1 for row in analysis_campaign_rows
+                                                           if row["card_to_itself"] is False),
+                                                       "card_to_itself_true": sum(
+                                                           1 for row in analysis_campaign_rows
+                                                           if row["card_to_itself"] is True)}},
                         "resource_classifications": list(state.get("resource_classifications", []))
                         if isinstance(state, dict) else [],
                         "proposer_renewal_chain": renewals,
@@ -2971,6 +3017,8 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                         "loss_type": loss_type, "recovery_plan": recovery_plan,
                         "cleanup_errors": cleanup_errors,
                         "error": f"{type(exc).__name__}: {exc}"[:2000]}
+        if not (out / "analysis-inputs.json").exists():
+            T.write_json_once(out / "analysis-inputs.json", stop_payload["analysis_inputs"])
         if not (out / "STOP.json").exists():
             T.write_json_once(out / "STOP.json", stop_payload)
         T.seal(out)

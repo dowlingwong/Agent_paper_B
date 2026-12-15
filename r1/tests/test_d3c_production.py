@@ -256,7 +256,6 @@ def _world(tmp_path: Path, *, attempt: str = "attempt-01"):
         "unisolated_reason": "synthetic production desk test",
         "worker_retry_policy": {"max_infra_reruns": 0, "lost_verification": "stop",
                                 "manager_transport": "stop"},
-        "recovery_policy": {"affected_work_only": False, "automatic_retry": False},
         "audit_placement": {"host": "tasl2", "gpu_uuid": WORKER_UUID, "gpu_model": GPU_MODEL,
                             "serial": True, "proposer_audits": False, "same_node_environment": True},
         "argv_file_pins": argv_pins,
@@ -842,51 +841,58 @@ def test_production_pd8_static_walk_paths_argv_and_batch_dependencies(tmp_path):
     assert PX.walk_production_paths(pinned, spec=spec)["batch_dependencies"] == ["r1/c3/d3c_production.py"]
 
 
-def test_production_pd9_recovery_flag_defaults_r2_and_work_only():
-    policy = {"affected_work_only": False, "automatic_retry": False}
+def test_production_pd9_recovery_affected_unit_only_and_completed_immutable():
     base = dict(confirmed_terminal_state=True, charges_reconciled=True, leases_reconciled=True,
                 inputs_unchanged=True, fresh_path=True, same_hardware_class=True)
-    plan = PX.plan_recovery("lost_verification_run", policy, **base)
-    assert plan["action"] == "manual_recovery_required" and plan["eligible"] is True
-    assert plan["recovery_unit"] == "complete_task_start_with_four_arms_and_audits"
-    assert plan["rerun_completed_campaigns"] is True
-    work_only = PX.plan_recovery("manager_transport_loss",
-                                 {"affected_work_only": True, "automatic_retry": False}, **base)
-    assert work_only["recovery_unit"] == "lost_work_only"
-    assert work_only["rerun_completed_campaigns"] is False
-    auto = PX.plan_recovery("shared_card_resource_loss",
-                            {"affected_work_only": False, "automatic_retry": True}, **base)
-    assert auto["action"] == "retry_affected_unit"
-    work_auto = PX.plan_recovery("shared_card_resource_loss",
-                                 {"affected_work_only": True, "automatic_retry": True}, **base)
-    assert work_auto["action"] == "retry_lost_work_only"
-    second = PX.plan_recovery("shared_card_resource_loss",
-                              {"affected_work_only": False, "automatic_retry": True},
-                              prior_losses_same_unit=1, **base)
+    for loss_type in ("lost_verification_run", "manager_transport_loss",
+                      "shared_card_resource_loss", "confirmed_lost_connection",
+                      "card_share_timeout_or_oom"):
+        plan = PX.plan_recovery(loss_type, **base, completed_campaigns=("d3c:A0:mlab_cifar10__s71001",),
+                                affected_unit="d3c:A2:mlab_cifar10__s71001")
+        assert plan["action"] == "recover_affected_unit" and plan["eligible"] is True
+        assert plan["recovery_unit"] == "affected_lost_unit_only"
+        assert plan["rerun_completed_campaigns"] is False
+        assert plan["completed_campaigns_immutable"] is True
+        assert plan["automatic"] is False
+        assert "affected_work_only" not in plan and "automatic_retry" not in plan
+    # a plan that touches a completed campaign STOPs
+    stopped = PX.plan_recovery("lost_verification_run", **base,
+                               completed_campaigns=("d3c:A0:mlab_cifar10__s71001",),
+                               rerun_campaigns=["d3c:A0:mlab_cifar10__s71001"],
+                               affected_unit="d3c:A2:mlab_cifar10__s71001")
+    assert stopped["action"] == "STOP" and stopped["eligible"] is False
+    assert "completed campaign" in stopped["reason"]
+    # rerunning another non-affected campaign also STOPs
+    extra = PX.plan_recovery("lost_verification_run", **base,
+                             rerun_campaigns=["d3c:A3:mlab_cifar10__s71001"],
+                             affected_unit="d3c:A2:mlab_cifar10__s71001")
+    assert extra["action"] == "STOP" and "affected lost unit" in extra["reason"]
+    second = PX.plan_recovery("shared_card_resource_loss", **base, prior_losses_same_unit=1)
     assert second["action"] == "STOP"
     for loss in ("operator_error", "refusal", "ambiguous_acknowledgement",
                  "unknown_job_state", "conflicting_receipt", "nonfinite_or_failed_audit",
                  "signed_stop"):
-        assert PX.plan_recovery(loss, policy, **base)["action"] == "STOP"
+        assert PX.plan_recovery(loss, **base)["action"] == "STOP"
     for key in ("confirmed_terminal_state", "charges_reconciled", "leases_reconciled",
                 "inputs_unchanged", "fresh_path", "same_hardware_class"):
         args = dict(base)
         args[key] = False
-        assert PX.plan_recovery("lost_verification_run", policy, **args)["action"] == "STOP"
-    runtime = {"recovery_policy": policy}
+        assert PX.plan_recovery("lost_verification_run", **args)["action"] == "STOP"
+    runtime = {}
     absent = PX.production_loss_plan("manager_transport_loss", runtime)
     assert absent["action"] == "STOP" and absent["eligible"] is False
     explicit = PX.production_loss_plan("manager_transport_loss", runtime, recovery_context=base)
-    assert explicit["action"] == "manual_recovery_required"
+    assert explicit["action"] == "recover_affected_unit"
     only_charges = dict(base); only_charges["charges_reconciled"] = False
     assert PX.production_loss_plan("manager_transport_loss", runtime,
                                    recovery_context=only_charges)["action"] == "STOP"
-    auto_runtime = {"recovery_policy": {"affected_work_only": False, "automatic_retry": True}}
-    assert PX.production_loss_plan("lost_verification_run", auto_runtime,
-                                   recovery_context=base)["action"] == "retry_affected_unit"
-    assert PX.production_loss_plan("manager_transport_loss", auto_runtime, recovery_context=base,
+    assert PX.production_loss_plan("manager_transport_loss", runtime, recovery_context=base,
                                    prior_losses_same_unit=1)["action"] == "STOP"
-
+    # retired recovery_policy flag is refused
+    with pytest.raises(PX.ProductionStop, match="recovery_policy options are retired"):
+        PX.production_loss_plan("manager_transport_loss",
+                                {"recovery_policy": {"affected_work_only": True}},
+                                recovery_context=base)
 
 def test_production_pd9_harness_campaign_binds_retry_and_per_call_provider(tmp_path):
     world = _world(tmp_path)
@@ -1024,12 +1030,8 @@ def test_production_pd9_runtime_binds_explicit_retry_and_recovery_policy(tmp_pat
     with pytest.raises(PX.ProductionStop, match="driver venv"):
         PX.validate_production_runtime_files(spec, bad)
     bad = json.loads(json.dumps(runtime))
-    bad["recovery_policy"] = {"affected_work_only": "yes", "automatic_retry": False}
-    with pytest.raises(PX.ProductionStop, match="recovery_policy"):
-        PX.validate_production_runtime_files(spec, bad)
-    bad = json.loads(json.dumps(runtime))
-    bad["recovery_policy"] = {"affected_work_only": False, "automatic_retry": False, "extra": True}
-    with pytest.raises(PX.ProductionStop, match="recovery_policy"):
+    bad["recovery_policy"] = {"affected_work_only": False, "automatic_retry": False}
+    with pytest.raises(PX.ProductionStop, match="recovery_policy options are retired"):
         PX.validate_production_runtime_files(spec, bad)
 
 
@@ -1363,6 +1365,7 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
     campaign_factory.worker_intervals = []
     campaign_factory.proposer_intervals = []
     campaign_factory.co_tenancy_records = []
+    campaign_factory.campaign_flags = {("A0", "mlab_cifar10", 71001): {"card_to_itself": False}}
     campaign_factory.shared_resource_loss_state = {
         "shared_resource_loss": False, "infrastructure_failure": False,
         "sidecar_peak_memory_mib": 9000, "resource_classifications": []}
@@ -1394,7 +1397,17 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
     assert len(summary["audits"]) == 144 and len(summary["campaign_ids"]) == 144
     assert summary["launch"]["schema"] == R.RUN_SCHEMA and summary["launch"]["campaigns"] == summary["campaign_ids"]
     assert summary["a5"]["forecasts"] == 36 * 19 and summary["a5"]["fallbacks"] == 0
-    assert all(row["campaign_card_to_itself"] is True for row in summary["admissions"])
+    assert sum(1 for row in summary["admissions"] if row["campaign_card_to_itself"] is False) == 1
+    assert all(row["campaign_card_to_itself"] is True for row in summary["admissions"][1:])
+    inputs = summary["analysis_inputs"]
+    assert inputs["schema"] == "r1_d3c_production_analysis_inputs/v1"
+    assert len(inputs["campaigns"]) == 144
+    assert [row["campaign_id"] for row in inputs["campaigns"]] == summary["campaign_ids"]
+    assert sum(1 for row in inputs["campaigns"] if row["card_to_itself"] is False) == 1
+    assert inputs["campaigns"][0]["card_to_itself"] is False
+    assert inputs["counts"] == {"total": 144, "card_to_itself_false": 1, "card_to_itself_true": 143}
+    assert (out / "analysis-inputs.json").is_file()
+    assert json.loads((out / "analysis-inputs.json").read_text(encoding="utf-8")) == inputs
     assert (out / "production-summary.json").is_file() and (out / "SHA256SUMS").is_file()
     # Driver-level loss classification and recovery policy flag (R2 default vs work-only/auto)
     runtime = launch["runtime"]
@@ -1407,14 +1420,16 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
                   "leases_reconciled": True, "inputs_unchanged": True,
                   "fresh_path": True, "same_hardware_class": True}
     assert PX.production_loss_plan("manager_transport_loss", runtime)["action"] == "STOP"
-    default_plan = PX.production_loss_plan("manager_transport_loss", runtime,
-                                           recovery_context=reconciled)
-    assert default_plan["action"] == "manual_recovery_required"
-    assert default_plan["recovery_unit"] == "complete_task_start_with_four_arms_and_audits"
-    changed = {**runtime, "recovery_policy": {"affected_work_only": True, "automatic_retry": True}}
-    work_plan = PX.production_loss_plan("manager_transport_loss", changed, recovery_context=reconciled)
-    assert work_plan["action"] == "retry_lost_work_only"
-    assert work_plan["recovery_unit"] == "lost_work_only"
+    affected_plan = PX.production_loss_plan("manager_transport_loss", runtime,
+                                            recovery_context=reconciled)
+    assert affected_plan["action"] == "recover_affected_unit"
+    assert affected_plan["recovery_unit"] == "affected_lost_unit_only"
+    assert affected_plan["rerun_completed_campaigns"] is False
+    completed_plan = PX.production_loss_plan(
+        "manager_transport_loss", runtime, recovery_context=reconciled,
+        completed_campaigns=("d3c:A0:mlab_cifar10__s71001",),
+        rerun_campaigns=["d3c:A0:mlab_cifar10__s71001"])
+    assert completed_plan["action"] == "STOP" and "completed campaign" in completed_plan["reason"]
     assert PX.production_loss_plan("operator_error", runtime,
                                    recovery_context=reconciled)["action"] == "STOP"
     # A refused driver invocation records the recovery plan in the STOP payload.
@@ -1519,6 +1534,8 @@ def test_production_driver_first_campaign_stop_keeps_loss_state_and_records(tmp_
     assert first_stop["failed_target"].endswith("A0/mlab_cifar10/mlab_cifar10__s71001")
     assert first_stop["partial_co_tenancy"] and first_stop["partial_co_tenancy"][0]["card_to_itself"] is False
     assert first_stop["resource_classifications"][0]["reason"] == "shared_card_resource_loss"
+    assert first_stop["failed_unit"]["card_to_itself"] is False
+    assert first_stop["analysis_inputs"]["campaigns"] == []
     assert first_unit["unit"] == ("A0", "mlab_cifar10", 71001)
     second_world = _world(tmp_path / "second", attempt="attempt-second")
     second_launch = _full_launch(tmp_path / "second", second_world)
@@ -1530,6 +1547,12 @@ def test_production_driver_first_campaign_stop_keeps_loss_state_and_records(tmp_
     assert second_stop["campaigns_done"][0] == "d3c:A0:mlab_cifar10__s71001"
     assert len(second_stop["admissions"]) == 1
     assert second_stop["admissions"][0]["campaign_card_to_itself"] is False
+    assert second_stop["analysis_inputs"]["campaigns"] == [{
+        "campaign_id": "d3c:A0:mlab_cifar10__s71001", "arm": "A0",
+        "node": "mlab_cifar10", "instance_seed": 71001, "card_to_itself": False}]
+    assert second_stop["analysis_inputs"]["counts"] == {
+        "total": 1, "card_to_itself_false": 1, "card_to_itself_true": 0}
+    assert (second_launch["out"] / "analysis-inputs.json").is_file()
     assert not second_launch["out"].joinpath("A0", "mlab_cifar10", "mlab_cifar10__s71001", "STOP.json").exists()
     assert second_stop["failed_unit"]["arm"] == "A2"
     assert second_unit["unit"] == ("A2", "mlab_cifar10", 71001)
