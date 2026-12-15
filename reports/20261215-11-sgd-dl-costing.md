@@ -304,6 +304,15 @@ required; if a GPU stack cannot satisfy zero tolerance, stop and report for a re
 (CPU fallback is an option only after qualification). Sample counts, precision target, host,
 caps and failure/retry handling remain pending design/coordinator decisions.
 
+**Design-review update (received after this draft, coordinator `6b8b1ab34`, 15 Dec ~23:44Z).**
+The fresh design review of DACBench definitions v1 returned ACCEPT WITH CHANGES and routes writer
+v1.1. Its SGD-DL items M4/M4b/M5 require genuine pre-action state variation (for example a per-root
+prefix rate or two checkpoint epochs), a predictor-capacity cap, and a pre-declared outcome value
+and handling for diverged branches. If v1.1 changes the epoch schedule or number of fork points,
+the 20-epoch-units-per-root equation and block hours above must be recomputed for the revised
+design; the per-epoch cost model, checkpoint/restoration components and five-root-equivalent gate
+template remain the basis. This costing is for design v1 as handed off and claims no v1.1 result.
+
 ## 6. Evidence, tests, review and next
 
 Evidence under `reports/20261215-11-sgd-dl-costing/evidence/` (5 files + manifest `SHA256SUMS`,
