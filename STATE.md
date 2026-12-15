@@ -736,6 +736,8 @@ reclassification; symlinked freeze marker → STOP; Linux matched suite at final
 
 **21:37 heartbeat:** Local on the last code fixes; Writer verified audit cost / Gate A order (10860e65), R8 awaits the Linux suite; TASL-2 tailscale offline.
 
+**22:08 heartbeat:** Local still on the last driver fixes (new round); Writer in round; Compute reconciled an old watchdog job as terminal; TASL-2 down.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
