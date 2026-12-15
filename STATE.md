@@ -681,6 +681,10 @@ lets a completed campaign into manual recovery; malformed sharing flag defaults 
 
 **13:07 heartbeat:** Writer re-verified R5 against driver round R8 (ed04dc25); Local running the driver suites; Compute re-probing TASL-2.
 
+**13:37 inspection:** driver final tip 1e7ea0d3 (R8/R9 ACCEPTED WITH MINORS; Writer follow-ups fixed; 28 focused 0 skips; matched 0 new); R5 at 71c6a53a. Writer
+reports three synthetic monitor/ledger inconsistencies still yield an exclusive row → included in the integrated Tier-E (R3 reviewer) on R5 + driver +
+watchdog + compute items. TASL-2 still unreachable.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
