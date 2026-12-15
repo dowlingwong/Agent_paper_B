@@ -677,6 +677,8 @@ check the machine. Local updated the driver tip ee61745c (R5 accepted with minor
 **12:07 inspection:** driver tip 512a10b7 (affected-unit-only recovery; review R7 ACCEPTED WITH MINORS); Writer found two fail-open edges (campaign-ID spelling
 lets a completed campaign into manual recovery; malformed sharing flag defaults to exclusive) → Local fixes. TASL-2 still unreachable (12:00 round).
 
+**12:37 heartbeat:** TASL-2 still unreachable; Local working the two fail-open fixes (driver now at 7b1a069e per Writer's C7 check); Compute idle.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
