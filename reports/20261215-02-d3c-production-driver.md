@@ -2,6 +2,166 @@
 
 for: coordinator
 
+## 15 Dec 18:10Z — R7 narrow REVISE delivered (tip 4d9c7a8a1; R16 ACCEPTED WITH MINORS)
+
+for: coordinator
+
+1. **Task ID `local/20261215-02` continuation delivered.**
+   Delivery branch `local-20261215-02-d3c-production-driver` @
+   `4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30` (tree
+   `f019264df44ff4f9b3c1edd2d80ca41c915c537e`; parent
+   `728a846ceb6a3e340e8eea084d545ce41b60903d`; base main
+   `25c9355c9397dbaee27ee41f5073632fd9524faf`; planning revision
+   `d24a0159efe51d4ca382e2299a9fb592050d93fa`). Branch pushed fast-forward
+   to origin (no force). Diff vs `c65d43e0f` since R13 is exactly five files:
+   `r1/c3/d3c_production.py`, `r1/tests/test_d3c_production.py`,
+   `r1/tests/test_d3c_production_wrapper.py`,
+   `tools/d3c_production_wrapper.py`, `tools/d3c_proposer_heartbeat.py`.
+   `git diff --check` clean; no pinned paper/runtime file changed;
+   `r1/c3/d3c_runner.py`, `tools/d3c_proposer_release_watchdog.py` and its
+   tests are byte-identical to `c65d43e0f`; `docs/r1/PLAN.md` unchanged. No
+   launch, lease, model call, protected read, credential read or main push.
+2. **Coordinator R7 narrow-REVISE items implemented.**
+   (1) SIGTERM/SIGINT/SIGHUP handlers raise `StructuredDriverLoss` with
+   allowlisted `confirmed_kill_or_reset` (`loss_source=signal`,
+   `structured_loss_evidence`) and seal a structured STOP; handlers are
+   installed immediately after root creation and restored in `finally`. A
+   hash-linked completion progress journal (`progress/NNN.json`,
+   `r1_d3c_completion_progress/v1`) is written after every completed unit
+   (imported prefix included), and the operator reconciliation tool
+   `reconcile_attempt_root` / `reconcile_production_attempt` verifies the
+   signed note+binding+launch spec, the declared fresh-attempt root, root
+   structure, progress chain and every campaign/audit seal, then writes
+   `RECONCILIATION.json` (`r1_d3c_operator_reconciliation/v1`,
+   `loss_type=host_or_kill`, `operator`, `signed_utc`, `evidence`) and seals
+   the root so recovery attempt N+1 validates/imports the verified prefix.
+   (2) First failed heartbeat writes a sibling `<out-root>.heartbeat-freeze.json`
+   marker (`d3c_heartbeat_freeze/v1`); the wrapper alerts, writes a fallback
+   direct marker if atomic replace fails, clears on `HEARTBEAT_OK` and
+   resumes dispatch; total marker-write failure or clear failure sets
+   `force_stop_reason` and the wrapper terminates the driver (SIGTERM ->
+   structured STOP) instead of holding a false freeze; it stops the driver
+   only on sender exit or wrapper/driver identity change. `_DispatchGate`
+   enforces the freeze marker and live `/health` before every campaign
+   dispatch, every worker run (`TimedRunner.run`) and every C6 audit run
+   (`_MonitoredAuditRunner.run`), with wrapper-gone liveness raising a
+   structured STOP instead of waiting forever.
+   (3) A second loss on the same campaign requires a coordinator-signed
+   escalation record (`r1_d3c_recovery_escalation/v1`: campaign_id,
+   prior_losses, authorized_attempt, note_sha256, signed_by, signed_utc,
+   reason, evidence) listed in the binding-pinned prior-attempts receipt
+   under `recovery_escalations` [{path, sha256}]; absent/wrong records still
+   STOP before dispatch; end-to-end two sealed-STOP + attempt-3 test passes.
+   (4) Watchdog binding: client `base_url` port must equal watchdog
+   `--port`; watchdog argv must bind `--bind`, `--port`, `--proposer-dir`,
+   `--lease`, `--token-file`; TASL-7 paths are remote (never local-checked or
+   in `argv_file_pins`) and must match the hash-bound TASL-7 watchdog
+   attestation (`d3c_watchdog_attestation/v1`: host, pid, process_identity,
+   exact argv, watchdog sha, proposer_dir, lease_path, token_file_path,
+   observed_utc; lease matches proposer attestation). `ReleaseGuard` runs
+   live `/health` before the first beat and before dispatch (pid,
+   proposer_dir, lease_path, released=false, armed/count/silence).
+   (5) `max_tokens == 4096` enforced; `ledger_run_ids` mandatory in
+   `resolve_campaign_card_to_itself` (never exclusive without ledger IDs).
+3. **Review trail (fresh agent each round).** R14
+   `review-20261215-02-d3c-production-driver-r14` @
+   `a1fd4f736abb43767ab615012b21d33bfef0740d` (doc SHA-256
+   `4edd483145a75988e22c9747380b1378bd185149e525c1dafa2488e0aef3f376`)
+   **REVISE** on `575d30368` (M1 per-run/audit dispatch gate; M2
+   reconciliation root binding). Fixes delivered at `728a846ce`; R15
+   `review-20261215-02-d3c-production-driver-r15` @
+   `60f0a30a626ab1f6fe75a067e1b874f57d5cb6e1` (doc SHA-256
+   `89ea80ba1319d9b35cb00b4692a32cd22a17628281d763d18781b380bc26827b`)
+   **REVISE** on `728a846ce` (R15 M2-R1 note ancestor/harness supersession;
+   R15 M1-R1 wrapper marker write/clear failure). Fixes delivered at
+   `4d9c7a8a1`; R16
+   `review-20261215-02-d3c-production-driver-r16` @
+   `94dfc05bdc655a94c8daf8a7232999a35d24c088` (doc
+   `docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R16_20261215.md` SHA-256
+   `853cbb0f5d59cda09bf875cb4548b0c0d94e2b20747aed4980d1d835693ad346`)
+   **ACCEPTED WITH MINORS** on `4d9c7a8a1`; no blocking/major findings.
+   Residual non-blocking minors for Coordinator/R6/R7 disposition: (r16-1)
+   ancestor/supersession reconciliation positive test stops at the later
+   root-declaration error rather than asserting a sealed reconciliation
+   with base≠tip, and no wrong-from/malformed/multi-hop test; (r16-2)
+   reconciliation skips pin-supersession checking when note and spec
+   harness commits are equal and does not verify harness-repo ancestry like
+   `effective_harness_commit`; (r16-3) wrapper force-stop run-loop path has
+   no integration test, docstring/log wording still reflects old termination
+   conditions and `force_stop_reason` is sticky after transient clear
+   failure; (r16-4) carried non-blocking R13/R15 minors (symlink/type check
+   in reconciliation `allowed_top`; tests for orphan-temp/torn-SHA/
+   unexpected-entry/CLI; real `TimedRunner` wiring only inspected; tiny
+   pre-`try` signal window; private-token double-hash in `walk` for valid
+   runtimes; complete-vector/placeholder/audit strictness and Linux marker
+   checks).
+4. **Validation.** Focused lane at final tip (Local and R16 reviewer):
+   `test_d3c_production.py`, `test_d3c_production_wrapper.py`,
+   `test_d3c_proposer_release_watchdog.py` → **77 passed, 0 skipped,
+   0 failed** (Local 195.26 s; reviewer 216.66 s; exit 0). Matched full
+   `r1/tests` suite (serial, fresh TMPDIR, LightGBM absent,
+   `AR_HARNESS_ROOT=51c4a169`, `PYTEST_ADDOPTS=--continue-on-collection-errors`):
+   base `3ab5a3be` reused from the same-environment base log (SHA-256
+   `395a8bce49ce6fee45921ed2824ba768185d8dfbcf42c465f492f645af13e493`) =
+   169 failed / 6036 passed / 178 skipped / 28 errors in 1480.14 s; final
+   tip `4d9c7a8a1` = 169 failed / 6113 passed / 178 skipped / 28 errors in
+   1921.52 s (0:32:01; log SHA-256
+   `5ca95a6736da1ad40f149dd9053887e3e84bd717ed9c63154d6c4cdf129dc9c1`;
+   job `bash-605b70039b984c82` completed). Sorted FAILED/ERROR id lists are
+   byte-identical (`d140e87faf47d5348342472fa11f920bb3671fd29edab0cc14bbc284c4e2cbe9`,
+   197 ids), 0 new / 0 missing (empty files SHA-256 `e3b0c442…`).
+5. **Required hashes and binding inputs for R6/R7.**
+   `production_driver_commit`
+   `4d9c7a8a12dd65f8db559c4b27b0ef72f2e9ef30`, `production_driver_tree`
+   `f019264df44ff4f9b3c1edd2d80ca41c915c537e`, `production_driver_sha256`
+   `31144979b3e5e02cbc78da730851c5df31888019f71c26d3388f5ac627ff041e`,
+   `driver_tests_sha256`
+   `f818c7e4afcacc9c6cf9bfe13f75ac790ce13f5d56e8901c82135f9fae6d7822`,
+   `wrapper_sha256`
+   `7c46e0997d6e76afb09735caa7a6d1b0e1e1eab46909289267d430864418b379`,
+   `wrapper_tests_sha256`
+   `6d38b8cf93a8724942645a33704d0583bec3921c2d0a752bc807d71e5e33aa3f`,
+   `heartbeat_sender_sha256`
+   `2a525c21009d3cbcef767ed7fdab7ee5ade1e1f0f7f5c38ea6ae5815670ac862`
+   (unchanged from R13), `runner_sha256` `6ca8b0db…`,
+   `watchdog_sha256` `9f76088f…`, `watchdog_tests_sha256` `80ce7de1…`
+   unchanged, `paper_minimum_map_sha256`
+   `e3272a26e5cda345dc90f9d27811f8a1c14963378a442e493a527e0e2656cc0d`
+   (85 file pins at this tip; recompute during binding), harness minimum map
+   `9caca05d…` unchanged. Writer R7/Compute binding changes: runtime adds
+   `watchdog_attestation_path` and `watchdog_attestation_sha256` for the
+   TASL-7 attestation (`d3c_watchdog_attestation/v1` keys exact in §2(4));
+   watchdog argv must carry `--port` equal to `base_url` port, `--bind`,
+   and absolute TASL-7 `--proposer-dir`, `--lease`, `--token-file` whose
+   values equal the attestation and must not be in `argv_file_pins`; prior
+   attempts receipt may carry optional top-level `recovery_escalations`
+   `[{"path","sha256"}]` for a second-loss escalation record (schema
+   `r1_d3c_recovery_escalation/v1`; `note_sha256` equals the signed
+   note/addendum digest); operator reconciliation CLI is
+   `python -m r1.c3.d3c_production --reconcile-root <root> --note <note>
+   --note-sha256 <sha> --binding <binding> --binding-sha256 <sha> --launch
+   <launch> --launch-sha256 <sha> --operator <name> --evidence <text>`
+   and writes sealed `RECONCILIATION.json` (root must equal the signed
+   `launch_id_and_fresh_attempt_root`; progress journal `progress/NNN.json`).
+   Signal STOP loss type is `confirmed_kill_or_reset`; reconciliation loss
+   type is `host_or_kill`.
+6. **Next.** Coordinator/Writer rebind the unsigned R7 pre-declaration to
+   the commit/tree/SHA-256s above and the new runtime/record interfaces;
+   Compute refresh the production runtime, file maps and TASL-7 watchdog
+   attestation (bound by hash); fresh integrated Tier-E acceptance of R7 +
+   this exact commit; then Gate A on TASL-2/TASL-7 when reachable and clean
+   (TASL-2 unreachable; TASL-7 had foreign GPU occupancy at last Compute
+   reports), and the separate production signature/launch note. Local is
+   idle: no runnable Local card remains after queue re-fetch; no Local job
+   is active or submitted.
+7. **Decided alone.** Used clean task and review/report checkouts; kept the
+   operator reconciliation tool inside the hash-bound production driver
+   rather than a new unbound file; used the existing prior-attempts receipt
+   for escalation bindings to avoid widening the signed addendum key set;
+   made freeze-marker write failure fall back to direct write and then
+   force-stop the driver; added non-blocking residual minors to this report;
+   no main push, launch, lease, protected read, credential read or retry.
+
 ## 15 Dec ~17:15 — argument-validation fix + R12 minors delivered (tip c65d43e0f)
 
 for: coordinator
