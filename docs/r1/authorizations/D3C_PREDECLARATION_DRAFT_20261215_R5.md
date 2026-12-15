@@ -5,9 +5,10 @@ retry or analysis. The coordinator signs only after independent acceptance.
 A separate reviewed production launch note is required. **Not ready for
 signature.** The author settled the four design questions in
 [PLAN §10, 15 Dec (d), R1-D3C-PRODUCTION-AUTHOR-RULINGS](https://github.com/dowlingwong/Agent_paper_B/blob/25c9355c9397dbaee27ee41f5073632fd9524faf/docs/r1/PLAN.md#L2306-L2310).
-The candidate now protects completed campaigns under both ID formats.
-Before signing, check the records used to authorize recovery and to
-identify campaigns that ran alone on the GPU. See §§8.5 and 9.
+The driver now requires a Boolean confirmation for each of the six
+recovery checks in §8.5. In synthetic tests, a campaign still appeared to
+have run alone on the GPU when its monitor records disagreed with the
+run ledger. Resolve that discrepancy before signing.
 
 **Question.** On three code-editing tasks, how much does the final program
 improve over the starting program under each of four fixed policies? Each
@@ -253,26 +254,27 @@ R1-D3C-MONITOR-RETRY and R1-D3C-FOREIGN-SHARE.
 
 ### 3.4 Production candidate for review
 
-[Local’s candidate](https://github.com/dowlingwong/Agent_paper_B/commit/39099775bfd5cfc5742721bd2a3e780fb44a5895)
-has tree `f3e6dfbb6abb3d4256d7daf2284c647172deb452` and uses runtime schema
-`d3c_t1_descriptive_runtime/v1`. The [eighth code review](https://github.com/dowlingwong/Agent_paper_B/blob/110762ff5ab1a518ace7deccda354d0c4ca0b933/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R8_20261215.md)
-accepted the component with minors. All 27 focused tests passed without
-skips. The [earlier matched suite](https://github.com/dowlingwong/Agent_paper_B/blob/b30b94d8de400767acde292df0c76b19fd316d3c/reports/20261215-02-d3c-production-driver.md)
-found the same 197 failure and error IDs at the base and at `8a969c7e`.
-That comparison predates the recovery and sharing fixes. Require matched
-receipts for the revised driver and the final integration under §§8.5–9.
+[Local’s candidate](https://github.com/dowlingwong/Agent_paper_B/commit/1e7ea0d327cdccd4b3f71ec03997393aba5f33a1)
+has tree `e7bfc4f1bdad2ff841d742fbe18599b7929bcf54` and uses runtime schema
+`d3c_t1_descriptive_runtime/v1`. The [ninth independent code review](https://github.com/dowlingwong/Agent_paper_B/blob/65935d83b9e2c425420813258d86f497d9a0800a/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R9_20261215.md)
+accepted this component with minors. All 28 focused tests passed without
+skips. [Local’s full suite](https://github.com/dowlingwong/Agent_paper_B/blob/a542459c896eca3199a80260ba23a5bda3624c43/reports/20261215-02-d3c-production-driver.md)
+found the same 169 failures and 28 errors at `3ab5a3be` and `1e7ea0d3`.
+Both runs skipped 178 tests. The sorted failure and error IDs have SHA-256
+`945e252e9ae026d3e4ce03245b4a3fac94bf2ca39fa1b809837f0829dd184308`.
+The final integration needs its own receipts under §§8.5–9.
 
-| Candidate file at `39099775` | SHA-256 |
+| Candidate file at `1e7ea0d3` | SHA-256 |
 |---|---|
-| `r1/c3/d3c_production.py` | `36948390a6d85f167e4fb226101bc06eb22464425ecaccb0600dea61ed7bca3e` |
+| `r1/c3/d3c_production.py` | `25a4eab1a772e188c366aaef56ff672f03c9bbc0e971f139703161109ffe3c24` |
 | `r1/c3/d3c_runner.py` | `6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d` |
-| `r1/tests/test_d3c_production.py` | `86dc197cb6eb4fcc3a33bb5e5be0accddb2da296b4c7276eb04aa05d858a5707` |
+| `r1/tests/test_d3c_production.py` | `fd051712cd8c0ef91be8500c7b07671b36ad2f40f3dfaf4b0aefb7539757265d` |
 
 The runner now accepts the production stage. Preserve §3.3 for the smoke
 history. Fill the production header from the reviewed integration tree
 only after resolving §8.5. Recheck the runner and driver together.
 
-The driver [follows local imports](https://github.com/dowlingwong/Agent_paper_B/blob/39099775bfd5cfc5742721bd2a3e780fb44a5895/r1/c3/d3c_production.py#L247-L291)
+The driver [follows local imports](https://github.com/dowlingwong/Agent_paper_B/blob/1e7ea0d327cdccd4b3f71ec03997393aba5f33a1/r1/c3/d3c_production.py#L247-L291)
 from each required file. These checksums cover the resulting minimum sets
 at the candidate commits. For each set, map each repository-relative path
 to the SHA-256 of its bytes and apply the driver’s `_mapping_sha` to that
@@ -280,7 +282,7 @@ dictionary. The two lists of starting files alone miss 73 dependencies.
 
 | Repository | Starting files | Files including imports | SHA-256 of minimum map |
 |---|---:|---:|---|
-| Paper `39099775` | 17 | 85 | `d7dd705e8d53802d60522ca678e0ada75abb2d23e8eb1548ecb1e0ccfecb7f88` |
+| Paper `1e7ea0d3` | 17 | 85 | `2c23091dfd429c3c78fcd6721b7f66a701277d348ed87697847089cb6fd2454f` |
 | Harness `51c4a169` | 9 | 14 | `9caca05d7a0b8eff1b3da11250c7654e4c03d92d7d30c5156de32d38d782a704` |
 
 Regenerate both maps at the final commits. Include the separate runtime
@@ -843,7 +845,7 @@ Gate A must demonstrate these changes under separate engineering authority.
 **Checks at the §3.4 candidate.** These are synthetic engineering checks.
 They provide no estimate of terminal gain.
 
-1. **Identify the interrupted work.** The [driver](https://github.com/dowlingwong/Agent_paper_B/blob/39099775bfd5cfc5742721bd2a3e780fb44a5895/r1/c3/d3c_production.py#L2860-L2867)
+1. **Identify the interrupted work.** The [driver](https://github.com/dowlingwong/Agent_paper_B/blob/1e7ea0d327cdccd4b3f71ec03997393aba5f33a1/r1/c3/d3c_production.py#L2907-L2915)
    reads the factory’s loss state before the first campaign. Retain the
    tests for a shared run followed by a timeout or out-of-memory failure
    after the other process leaves. Check both the first campaign and a
@@ -851,39 +853,46 @@ They provide no estimate of terminal gain.
    `shared_card_resource_loss`. Verify that the flag resets between
    campaigns and preserve §6.1’s exclusive A5 rule.
 
-   The [handler](https://github.com/dowlingwong/Agent_paper_B/blob/39099775bfd5cfc5742721bd2a3e780fb44a5895/r1/c3/d3c_production.py#L3111-L3141)
-   now slices monitor records by campaign. If admission fails between
-   campaigns, it can still name the last completed campaign in
-   `failed_target` and copy its records into `partial_co_tenancy` while
-   `failed_unit` is null. Require both identifiers to be null and that
-   list to be empty in this case. For an interruption during a campaign,
-   match both identifiers and only its monitor rows to the sealed
-   completions, run snapshots and charge ledger. Retain the loss type,
-   resource classifications, recovery plan and charges.
-2. **Recovery.** The [planner](https://github.com/dowlingwong/Agent_paper_B/blob/39099775bfd5cfc5742721bd2a3e780fb44a5895/r1/c3/d3c_production.py#L1764-L1839)
-   now maps both ID formats to one campaign and refuses to reopen a
-   completion. It no longer offers a whole-start rerun. The handler
-   supplies an empty reconciliation record, so a classified loss
-   remains ineligible. With a supplied record the [conversion](https://github.com/dowlingwong/Agent_paper_B/blob/39099775bfd5cfc5742721bd2a3e780fb44a5895/r1/c3/d3c_production.py#L1062-L1082)
-   accepts the string `"false"` as true in each of the six checks.
-   Require literal Boolean true for all six. Verify the exact lost
-   operation, ledger prefix and prior losses under §8.4 before any
-   reissue. A campaign ID alone cannot identify a lost call or seed.
-   Retain `max_infra_reruns=0` and `stop` for both lost verification
-   and manager transport.
-3. **Sharing record.** The [export check](https://github.com/dowlingwong/Agent_paper_B/blob/39099775bfd5cfc5742721bd2a3e780fb44a5895/r1/c3/d3c_production.py#L2102-L2155)
-   now catches missing, conflicting and malformed factory flags in the
-   shared-run test. But a true factory flag can still yield an exclusive
-   row when a recorded run has no monitor rows or when a row’s
-   `campaign_card_to_itself` contradicts its `card_to_itself`.
-   Match monitor coverage to run IDs and check both fields against the
-   cumulative sharing history before counting a campaign as exclusive.
-   Otherwise the sensitivity analysis could retain a pair it should
-   exclude. Test a shared run followed by a run with no foreign process,
-   a new campaign, and complete, reduced and empty paired support.
-   Check the sealed records against the §6.2 analysis inputs.
-4. **Integration.** Require the production matched-suite receipt to
-   report `required_skips=0`. Exercise the real §8.3 watchdog in addition
+   After a successful campaign the [driver clears its target and monitor records](https://github.com/dowlingwong/Agent_paper_B/blob/1e7ea0d327cdccd4b3f71ec03997393aba5f33a1/r1/c3/d3c_production.py#L3040-L3043).
+   When the next admission failed in the test, `failed_unit` and
+   `failed_target` were null and `partial_co_tenancy` was empty. For a
+   failure during a campaign, match the [interrupted unit](https://github.com/dowlingwong/Agent_paper_B/blob/1e7ea0d327cdccd4b3f71ec03997393aba5f33a1/r1/c3/d3c_production.py#L3156-L3188)
+   and its monitor records to the sealed completions, run snapshots and
+   charge ledger. Retain the loss type, resource classifications,
+   recovery plan and charges.
+2. **Recovery.** The [planner](https://github.com/dowlingwong/Agent_paper_B/blob/1e7ea0d327cdccd4b3f71ec03997393aba5f33a1/r1/c3/d3c_production.py#L1787-L1845)
+   treats both ID formats as the same campaign. All eight attempts to
+   name a completed campaign for recovery failed. Each of the [six checks](https://github.com/dowlingwong/Agent_paper_B/blob/1e7ea0d327cdccd4b3f71ec03997393aba5f33a1/r1/c3/d3c_production.py#L1062-L1082)
+   requires literal Boolean true. The handler supplies an empty record,
+   so it cannot authorize a rerun. Before any manual reissue, verify
+   the exact lost operation, ledger prefix and prior losses under §8.4.
+   A campaign ID alone cannot identify a lost call or seed. Retain
+   `max_infra_reruns=0` and `stop` for both lost verification and
+   manager transport.
+3. **Sharing record.** The [resolver](https://github.com/dowlingwong/Agent_paper_B/blob/1e7ea0d327cdccd4b3f71ec03997393aba5f33a1/r1/c3/d3c_production.py#L2103-L2201)
+   checks unique monitor IDs, row flags and the factory’s run count
+   before reporting exclusive use. In a synthetic campaign with 20
+   recorded runs, it caught a missing row when the count stayed at 20.
+   It also caught contradictory and malformed cumulative flags.
+
+   Three other synthetic inputs still produced an exclusive row. One
+   replaced a monitor ID with an unrelated ID. Another reported zero runs
+   and no monitor rows despite the 20 runs in the ledger. The third
+   recorded a foreign process in a sample while the summary flags said
+   the card was free. These tests establish a gap in validation. They
+   provide no evidence that a live campaign was misclassified.
+
+   Before signing, reconcile the monitor IDs with the operations that
+   required monitoring in each campaign. Check the samples against the
+   per-run and cumulative flags. Refuse unexplained gaps or conflicts
+   before accepting an exclusive row. A mistaken inclusion could change
+   which starts enter the paired sensitivity analysis in §6.2. Test
+   complete, reduced and empty paired support. Verify that sharing
+   persists through later runs and resets at the next campaign.
+4. **Integration.** Require the [production suite receipt](https://github.com/dowlingwong/Agent_paper_B/blob/1e7ea0d327cdccd4b3f71ec03997393aba5f33a1/r1/c3/d3c_production.py#L1352-L1398)
+   to bind the signed base and launch tip, report `required_skips=0`
+   and verify all six [focused checks](https://github.com/dowlingwong/Agent_paper_B/blob/1e7ea0d327cdccd4b3f71ec03997393aba5f33a1/r1/c3/d3c_production.py#L69-L78).
+   Exercise the real §8.3 watchdog in addition
    to the driver’s simulated protocol. Check sidecar inactivity during
    training from recorded intervals. Admission checks alone sample
    only the boundaries of a campaign.
