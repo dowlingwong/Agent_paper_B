@@ -1761,6 +1761,29 @@ def validate_recovery_policy(runtime: Mapping[str, Any]) -> dict[str, Any]:
     return {"mode": "affected_unit_only", "rerun_completed_campaigns": False}
 
 
+_CAMPAIGN_KEY_RE = re.compile(
+    r"^(?:d3c:)?(?P<arm>[A-Za-z0-9]+):(?P<node>[A-Za-z0-9_]+?)(?::|__s)(?P<seed>[0-9]+)$")
+
+
+def canonical_campaign_key(value: Any) -> str | None:
+    """Return the one production campaign key (``d3c:<arm>:<node>__s<seed>``).
+
+    Both the canonical production id and the legacy exception-handler spelling
+    (``<arm>:<node>:<seed>``) normalise to the same key.  Anything else is
+    rejected so a recovery plan cannot bypass completed-campaign immutability
+    through an alternate spelling.
+    """
+    if not isinstance(value, str) or not value or value != value.strip():
+        return None
+    match = _CAMPAIGN_KEY_RE.fullmatch(value)
+    if match is None:
+        return None
+    try:
+        return O.campaign_id(match.group("arm"), match.group("node"), int(match.group("seed")))
+    except Exception:
+        return None
+
+
 def plan_recovery(loss_type: str, *, confirmed_terminal_state: bool, charges_reconciled: bool,
                   leases_reconciled: bool, inputs_unchanged: bool, fresh_path: bool,
                   same_hardware_class: bool, prior_losses_same_unit: int = 0,
@@ -1779,28 +1802,44 @@ def plan_recovery(loss_type: str, *, confirmed_terminal_state: bool, charges_rec
                 fresh_path, same_hardware_class)):
         return {"action": "STOP", "eligible": False,
                 "reason": "terminal state, charges, leases, inputs, fresh path or hardware class not reconciled"}
-    completed = set(completed_campaigns)
-    if not isinstance(affected_unit, str) or not affected_unit:
+    completed = set()
+    for item in completed_campaigns:
+        canonical_item = canonical_campaign_key(item)
+        if canonical_item is None:
+            return {"action": "STOP", "eligible": False,
+                    "reason": f"completed campaign identifier is not canonical: {item!r}"}
+        completed.add(canonical_item)
+    if not isinstance(affected_unit, str) or not affected_unit or not affected_unit.strip():
         return {"action": "STOP", "eligible": False,
                 "reason": "the affected lost unit is not identified"}
-    if affected_unit in completed:
+    affected_key = canonical_campaign_key(affected_unit)
+    if affected_key is None:
+        return {"action": "STOP", "eligible": False,
+                "reason": f"the affected lost unit identifier is not canonical: {affected_unit!r}"}
+    if affected_key in completed:
         return {"action": "STOP", "eligible": False,
                 "reason": "recovery cannot reopen a completed campaign",
-                "completed_campaigns": [affected_unit]}
-    requested = set(rerun_campaigns or ())
+                "completed_campaigns": [affected_key]}
+    requested = set()
+    for item in rerun_campaigns or ():
+        canonical_item = canonical_campaign_key(item)
+        if canonical_item is None:
+            return {"action": "STOP", "eligible": False,
+                    "reason": f"rerun campaign identifier is not canonical: {item!r}"}
+        requested.add(canonical_item)
     if requested & completed:
         return {"action": "STOP", "eligible": False,
                 "reason": "recovery cannot reopen a completed campaign",
                 "completed_campaigns": sorted(requested & completed)}
-    if requested and requested != {affected_unit}:
+    if requested and requested != {affected_key}:
         return {"action": "STOP", "eligible": False,
                 "reason": "recovery may rerun only the affected lost unit",
-                "unexpected_campaigns": sorted(requested - {affected_unit})}
+                "unexpected_campaigns": sorted(requested - {affected_key})}
     if prior_losses_same_unit >= 1:
         return {"action": "STOP", "eligible": False,
                 "reason": "a second loss on the same unit stops automation"}
     return {"action": "recover_affected_unit", "eligible": True, "automatic": False,
-            "recovery_unit": "affected_lost_unit_only", "affected_unit": affected_unit,
+            "recovery_unit": "affected_lost_unit_only", "affected_unit": affected_key,
             "rerun_completed_campaigns": False, "completed_campaigns_immutable": True,
             "fresh_path": True, "same_hardware_class": True, "unchanged_seeds": True,
             "preserve_prior_stop": True}
@@ -2046,6 +2085,76 @@ def exercise_production_real_fixture(spec: R.LaunchSpec, runtime: Mapping[str, A
     return record
 
 
+def _validate_campaign_sharing_state(campaign_state: Any) -> bool:
+    """Return the persisted campaign sharing flag; malformed/missing input STOPs."""
+    if not isinstance(campaign_state, dict):
+        raise ProductionStop("campaign sharing state is missing or malformed")
+    if "card_to_itself" not in campaign_state:
+        raise ProductionStop("campaign card_to_itself sharing flag is missing")
+    flag = campaign_state["card_to_itself"]
+    if type(flag) is not bool:
+        raise ProductionStop("campaign card_to_itself sharing flag is malformed")
+    if "foreign_seen" in campaign_state and type(campaign_state["foreign_seen"]) is not bool:
+        raise ProductionStop("campaign foreign_seen sharing flag is malformed")
+    return flag
+
+
+def resolve_campaign_card_to_itself(campaign_flags: Any, key: tuple[str, str, int],
+                                    co_tenancy_rows: Sequence[Mapping[str, Any]] | None = None,
+                                    state: Mapping[str, Any] | None = None) -> tuple[bool, str | None]:
+    """Fail-closed campaign sharing export for analysis rows and STOP records.
+
+    A missing, malformed or conflicting campaign flag never becomes an
+    exclusive row: the resolver returns ``(False, reason)`` so the caller can
+    STOP or record a conservative non-exclusive row with its reason.
+    """
+    if not isinstance(campaign_flags, Mapping):
+        return False, "campaign sharing flags are missing or malformed"
+    if key not in campaign_flags:
+        return False, "campaign card_to_itself sharing flag is missing"
+    entry = campaign_flags[key]
+    if not isinstance(entry, Mapping):
+        return False, "campaign sharing record is malformed"
+    if "card_to_itself" not in entry:
+        return False, "campaign card_to_itself sharing flag is missing"
+    flag = entry["card_to_itself"]
+    if type(flag) is not bool:
+        return False, "campaign card_to_itself sharing flag is malformed"
+    if "foreign_seen" in entry:
+        entry_foreign = entry["foreign_seen"]
+        if type(entry_foreign) is not bool:
+            return False, "campaign foreign_seen sharing flag is malformed"
+        if entry_foreign and flag:
+            return False, "campaign card_to_itself conflicts with foreign_seen"
+    rows = list(co_tenancy_rows) if isinstance(co_tenancy_rows, (list, tuple)) else []
+    if co_tenancy_rows is not None and not isinstance(co_tenancy_rows, (list, tuple)):
+        return False, "co-tenancy sharing records are malformed"
+    any_shared = False
+    any_exclusive = False
+    for row in rows:
+        if not isinstance(row, Mapping):
+            return False, "co-tenancy sharing record is malformed"
+        if "card_to_itself" not in row:
+            return False, "co-tenancy card_to_itself sharing flag is missing"
+        row_flag = row["card_to_itself"]
+        if type(row_flag) is not bool:
+            return False, "co-tenancy card_to_itself sharing flag is malformed"
+        if "foreign_seen" in row and type(row["foreign_seen"]) is not bool:
+            return False, "co-tenancy foreign_seen sharing flag is malformed"
+        row_foreign = bool(row.get("foreign_seen", False))
+        if row_flag is False or row_foreign:
+            any_shared = True
+        else:
+            any_exclusive = True
+    if any_shared and flag:
+        return False, "campaign card_to_itself conflicts with run sharing records"
+    if any_exclusive and not flag and not any_shared:
+        return False, "campaign card_to_itself conflicts with exclusive run records"
+    if isinstance(state, Mapping) and state.get("shared_resource_loss") is True and flag:
+        return False, "campaign card_to_itself conflicts with shared_resource_loss"
+    return flag, None
+
+
 def apply_production_resource_classification(result: Any, arm: str, monitor: Any, outcome_mod: Any,
                                               state: dict[str, Any], record: dict[str, Any],
                                               campaign_state: dict[str, Any] | None = None):
@@ -2059,14 +2168,16 @@ def apply_production_resource_classification(result: Any, arm: str, monitor: Any
     run_dir = getattr(result, "run_dir", None)
     oom = S._run_log_oom(run_dir) if run_dir is not None else False
     timed_out = bool((getattr(result, "record", {}) or {}).get("process", {}).get("timed_out"))
-    foreign = bool(getattr(monitor, "foreign_seen", False))
-    prior_card = bool(campaign_state.get("card_to_itself", True)) if isinstance(campaign_state, dict) else True
+    raw_foreign = getattr(monitor, "foreign_seen", None)
+    if type(raw_foreign) is not bool:
+        raise ProductionStop("co-tenancy foreign_seen sharing flag is missing or malformed")
+    foreign = raw_foreign
+    prior_card = _validate_campaign_sharing_state(campaign_state)
     card_to_itself = prior_card and not foreign
-    if isinstance(campaign_state, dict):
-        campaign_state["card_to_itself"] = card_to_itself
-        if foreign:
-            campaign_state["foreign_seen"] = True
-        campaign_state["runs_seen"] = int(campaign_state.get("runs_seen", 0)) + 1
+    campaign_state["card_to_itself"] = card_to_itself
+    if foreign:
+        campaign_state["foreign_seen"] = True
+    campaign_state["runs_seen"] = int(campaign_state.get("runs_seen", 0)) + 1
     if isinstance(getattr(result, "record", None), dict):
         result.record["card_to_itself"] = card_to_itself
         result.record["campaign_card_to_itself"] = card_to_itself
@@ -2717,6 +2828,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     current_unit: dict[str, Any] | None = None
     current_target: Path | None = None
     current_co_tenancy: list[dict[str, Any]] = []
+    current_co_before = 0
     try:
         if live:
             runtime_attestation = _validate_live_runtime_production(
@@ -2812,10 +2924,12 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                             sidecar_present=sidecar_started, deployment=deployment)
                         worker, placement = admission["worker"], admission["placement"]
                     target = out / arm / node / R.instance_id(spec, node, seed)
+                    canonical_id = R.campaign_id(spec, arm, node, seed)
                     current_unit = {"arm": arm, "node": node, "instance_seed": seed,
-                                    "target": str(target)}
+                                    "campaign_id": canonical_id, "target": str(target)}
                     current_target = target
                     co_before = len(getattr(campaign_factory, "co_tenancy_records", []))
+                    current_co_before = co_before
                     R.run_campaign(spec, arm, node, seed, target,
                                    campaign=campaign_factory(arm, node, seed),
                                    charges=runtime.get("charges", {}).get(arm, {}),
@@ -2857,17 +2971,26 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                         code_state_hasher=getattr(campaign_factory, "code_state_hasher", None) or _gate_a_hasher)
                     audits.append(row)
                     records.append(campaign)
-                    done.append(R.campaign_id(spec, arm, node, seed))
-                    campaign_flag = bool(getattr(campaign_factory, "campaign_flags", {}).get(
-                        (arm, node, seed), {}).get("card_to_itself", True))
+                    done.append(canonical_id)
+                    campaign_flag, sharing_reason = resolve_campaign_card_to_itself(
+                        getattr(campaign_factory, "campaign_flags", None), (arm, node, seed),
+                        co_tenancy_rows=co_tenancy, state=state)
                     admissions.append({"arm": arm, "node": node, "instance_seed": seed,
                                        "worker": worker, "placement": placement,
                                        "end_worker": end_worker, "end_placement": end_placement,
                                        "campaign_card_to_itself": campaign_flag,
                                        "co_tenancy": co_tenancy})
-                    analysis_campaign_rows.append({
-                        "campaign_id": R.campaign_id(spec, arm, node, seed), "arm": arm,
-                        "node": node, "instance_seed": seed, "card_to_itself": campaign_flag})
+                    campaign_row = {
+                        "campaign_id": canonical_id, "arm": arm,
+                        "node": node, "instance_seed": seed, "card_to_itself": campaign_flag}
+                    if sharing_reason is not None:
+                        campaign_row["card_to_itself_reason"] = sharing_reason
+                        if "campaign_card_to_itself_reason" not in admissions[-1]:
+                            admissions[-1]["campaign_card_to_itself_reason"] = sharing_reason
+                    analysis_campaign_rows.append(campaign_row)
+                    if sharing_reason is not None:
+                        raise ProductionStop(
+                            f"campaign sharing flag failed closed for {canonical_id}: {sharing_reason}")
                     current_unit = None
         if sidecar_started and sidecar is not None:
             sidecar.stop()
@@ -2985,18 +3108,25 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         if isinstance(factory_state, dict) and factory_state:
             state = factory_state
         loss_type = classify_driver_loss(exc, state)
+        co_records = getattr(campaign_factory, "co_tenancy_records", None)
+        if current_target is not None and isinstance(co_records, list):
+            current_co_tenancy = list(co_records[current_co_before:]) if current_co_before <= len(co_records) \
+                else list(co_records)
         if current_unit is not None:
             unit_key = (current_unit["arm"], current_unit["node"], current_unit["instance_seed"])
-            unit_flag = getattr(campaign_factory, "campaign_flags", {}).get(unit_key, {}).get(
-                "card_to_itself", False if state.get("shared_resource_loss") else True)
-            current_unit["card_to_itself"] = bool(unit_flag)
+            current_unit["campaign_id"] = canonical_campaign_key(
+                current_unit.get("campaign_id")) or R.campaign_id(
+                spec, current_unit["arm"], current_unit["node"], current_unit["instance_seed"])
+            unit_flag, unit_reason = resolve_campaign_card_to_itself(
+                getattr(campaign_factory, "campaign_flags", None), unit_key,
+                co_tenancy_rows=current_co_tenancy, state=state)
+            current_unit["card_to_itself"] = unit_flag
+            if unit_reason is not None:
+                current_unit["card_to_itself_reason"] = unit_reason
         recovery_plan = production_loss_plan(
             loss_type, runtime, recovery_context={}, completed_campaigns=done,
-            affected_unit=(current_unit["arm"] + ":" + current_unit["node"] + ":" +
-                           str(current_unit["instance_seed"])) if current_unit is not None else None) \
+            affected_unit=current_unit["campaign_id"] if current_unit is not None else None) \
             if loss_type else None
-        if current_target is not None and isinstance(getattr(campaign_factory, "co_tenancy_records", None), list):
-            current_co_tenancy = list(getattr(campaign_factory, "co_tenancy_records", []))
         stop_payload = {"schema": R.STOP_SCHEMA, "stage": STAGE, "classification": CLASSIFICATION,
                         "launch_id": spec.launch_id, "attempt": spec.attempt,
                         "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,

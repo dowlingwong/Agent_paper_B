@@ -1143,7 +1143,8 @@ def test_production_pd6_a5_oom_classification_is_wired_to_runner_helper(tmp_path
     state = {"shared_resource_loss": False, "infrastructure_failure": False}
     record = {"run_id": "s001"}
     classification = PX.apply_production_resource_classification(
-        exclusive, "A5", Monitor(False), outcome_mod, state, record)
+        exclusive, "A5", Monitor(False), outcome_mod, state, record,
+        campaign_state={"card_to_itself": True})
     assert classification["classification"] == "proposal_failure"
     assert exclusive.outcome.kind == "divergent"
     assert state.get("shared_resource_loss") is not True
@@ -1153,7 +1154,8 @@ def test_production_pd6_a5_oom_classification_is_wired_to_runner_helper(tmp_path
     shared_state = {"shared_resource_loss": False, "infrastructure_failure": False}
     shared_record = {"run_id": "s002"}
     shared_class = PX.apply_production_resource_classification(
-        shared, "A5", Monitor(True), outcome_mod, shared_state, shared_record)
+        shared, "A5", Monitor(True), outcome_mod, shared_state, shared_record,
+        campaign_state={"card_to_itself": True})
     assert shared_class["classification"] == "infrastructure_loss"
     assert shared.outcome.kind == "infrastructure_failure"
     assert shared_state["shared_resource_loss"] is True
@@ -1162,7 +1164,8 @@ def test_production_pd6_a5_oom_classification_is_wired_to_runner_helper(tmp_path
     with pytest.raises(PX.ProductionStop, match="co-tenancy monitoring failed"):
         PX.apply_production_resource_classification(
             Result(), "A5", broken_monitor, outcome_mod,
-            {"shared_resource_loss": False, "infrastructure_failure": False}, {"run_id": "s003"})
+            {"shared_resource_loss": False, "infrastructure_failure": False}, {"run_id": "s003"},
+            campaign_state={"card_to_itself": True})
     normal = Result()
     normal_dir = tmp_path / "normal-run"
     normal_dir.mkdir()
@@ -1171,7 +1174,8 @@ def test_production_pd6_a5_oom_classification_is_wired_to_runner_helper(tmp_path
     normal_state = {"shared_resource_loss": False, "infrastructure_failure": False}
     normal_record = {"run_id": "s004"}
     assert PX.apply_production_resource_classification(
-        normal, "A5", Monitor(False), outcome_mod, normal_state, normal_record) is None
+        normal, "A5", Monitor(False), outcome_mod, normal_state, normal_record,
+        campaign_state={"card_to_itself": True}) is None
     assert normal.record["card_to_itself"] is True and normal_record["card_to_itself"] is True
     # R4 section 8.2 campaign-level sharing flag persists across runs and clears per campaign
     campaign_state = {"card_to_itself": True}
@@ -1375,7 +1379,10 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
     campaign_factory.worker_intervals = []
     campaign_factory.proposer_intervals = []
     campaign_factory.co_tenancy_records = []
-    campaign_factory.campaign_flags = {("A0", "mlab_cifar10", 71001): {"card_to_itself": False}}
+    campaign_factory.campaign_flags = {
+        (arm, node, seed): {"card_to_itself": not (
+            arm == "A0" and node == "mlab_cifar10" and seed == 71001)}
+        for arm in spec.arms for node in spec.nodes for seed in spec.instance_seeds[node]}
     campaign_factory.shared_resource_loss_state = {
         "shared_resource_loss": False, "infrastructure_failure": False,
         "sidecar_peak_memory_mib": 9000, "resource_classifications": []}
@@ -1568,3 +1575,168 @@ def test_production_driver_first_campaign_stop_keeps_loss_state_and_records(tmp_
     assert not second_launch["out"].joinpath("A0", "mlab_cifar10", "mlab_cifar10__s71001", "STOP.json").exists()
     assert second_stop["failed_unit"]["arm"] == "A2"
     assert second_unit["unit"] == ("A2", "mlab_cifar10", 71001)
+
+
+def test_production_campaign_key_is_canonical_across_spellings_and_planner():
+    canonical = "d3c:A0:mlab_cifar10__s71001"
+    legacy = "A0:mlab_cifar10:71001"
+    assert PX.canonical_campaign_key(canonical) == canonical
+    assert PX.canonical_campaign_key(legacy) == canonical
+    assert PX.canonical_campaign_key("   ") is None
+    assert PX.canonical_campaign_key("A0:mlab_cifar10") is None
+    assert PX.canonical_campaign_key("unknown:A0:mlab_cifar10__s71001") is None
+    base = dict(confirmed_terminal_state=True, charges_reconciled=True, leases_reconciled=True,
+                inputs_unchanged=True, fresh_path=True, same_hardware_class=True)
+    # Completed campaign is immutable under either spelling on either side.
+    for completed, affected in ((canonical, legacy), (legacy, canonical)):
+        stopped = PX.plan_recovery("lost_verification_run", **base,
+                                   completed_campaigns=(completed,), affected_unit=affected)
+        assert stopped["action"] == "STOP" and stopped["eligible"] is False
+        assert "completed campaign" in stopped["reason"]
+    completed_rerun = PX.plan_recovery(
+        "lost_verification_run", **base, completed_campaigns=(canonical,),
+        affected_unit="d3c:A2:mlab_cifar10__s71001",
+        rerun_campaigns=[legacy])
+    assert completed_rerun["action"] == "STOP" and "completed campaign" in completed_rerun["reason"]
+    allowed = PX.plan_recovery(
+        "lost_verification_run", **base, completed_campaigns=(canonical,),
+        affected_unit="A2:mlab_cifar10:71001",
+        rerun_campaigns=["A2:mlab_cifar10:71001"])
+    assert allowed["action"] == "recover_affected_unit"
+    assert allowed["affected_unit"] == "d3c:A2:mlab_cifar10__s71001"
+    # A non-canonical or whitespace-only unit is never accepted as a key.
+    assert PX.plan_recovery("lost_verification_run", **base,
+                            affected_unit="   ")["action"] == "STOP"
+    assert PX.plan_recovery("lost_verification_run", **base,
+                            affected_unit="not-a-campaign-id")["action"] == "STOP"
+
+
+def test_production_sharing_resolver_fails_closed_on_missing_malformed_and_conflicting():
+    key = ("A0", "mlab_cifar10", 71001)
+    row_shared = {"run_id": "s001", "card_to_itself": False, "foreign_seen": True}
+    row_exclusive = {"run_id": "s001", "card_to_itself": True, "foreign_seen": False}
+    assert PX.resolve_campaign_card_to_itself(None, key) == (
+        False, "campaign sharing flags are missing or malformed")
+    assert PX.resolve_campaign_card_to_itself({}, key) == (
+        False, "campaign card_to_itself sharing flag is missing")
+    assert PX.resolve_campaign_card_to_itself({key: None}, key) == (
+        False, "campaign sharing record is malformed")
+    assert PX.resolve_campaign_card_to_itself({key: {}}, key) == (
+        False, "campaign card_to_itself sharing flag is missing")
+    assert PX.resolve_campaign_card_to_itself({key: {"card_to_itself": "false"}}, key) == (
+        False, "campaign card_to_itself sharing flag is malformed")
+    assert PX.resolve_campaign_card_to_itself(
+        {key: {"card_to_itself": True}}, key, co_tenancy_rows=[row_shared]) == (
+        False, "campaign card_to_itself conflicts with run sharing records")
+    assert PX.resolve_campaign_card_to_itself(
+        {key: {"card_to_itself": True}}, key, co_tenancy_rows=[row_exclusive]) == (True, None)
+    assert PX.resolve_campaign_card_to_itself(
+        {key: {"card_to_itself": False}}, key, co_tenancy_rows=[row_shared]) == (False, None)
+    assert PX.resolve_campaign_card_to_itself(
+        {key: {"card_to_itself": False}}, key, co_tenancy_rows=[row_exclusive])[0] is False
+    assert PX.resolve_campaign_card_to_itself(
+        {key: {"card_to_itself": True}}, key,
+        state={"shared_resource_loss": True})[0] is False
+    assert PX.resolve_campaign_card_to_itself(
+        {key: {"card_to_itself": True}}, key,
+        co_tenancy_rows=[{"run_id": "s001", "card_to_itself": "true"}])[0] is False
+    # Classification entry point also refuses missing or malformed campaign sharing state.
+    class Monitor:
+        foreign_seen = False
+    class Outcome:
+        kind = "ok"
+        reason = "ok"
+    class Result:
+        outcome = Outcome()
+        record = {"run_id": "s001", "process": {"timed_out": False}}
+        run_dir = None
+    state = {"shared_resource_loss": False, "infrastructure_failure": False}
+    for bad_state in (None, {}, {"card_to_itself": "false"}, {"card_to_itself": 1}):
+        with pytest.raises(PX.ProductionStop, match="campaign (sharing state|card_to_itself)"):
+            PX.apply_production_resource_classification(
+                Result(), "A5", Monitor(), SimpleNamespace(), state, {"run_id": "s001"},
+                campaign_state=bad_state)
+
+
+def test_production_sharing_export_never_emits_exclusive_on_bad_injected_flags(tmp_path):
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+
+    def run_case(name, flag_present, flag_value):
+        world = _world(tmp_path / name, attempt=f"attempt-{name}")
+        launch = _full_launch(tmp_path / name, world)
+        spec = launch["spec"]
+        co_records = []
+        flags = {
+            (arm, node, seed): {"card_to_itself": True}
+            for arm in spec.arms for node in spec.nodes for seed in spec.instance_seeds[node]}
+        target = ("A0", "mlab_cifar10", 71001)
+        if flag_present:
+            flags[target] = {"card_to_itself": flag_value}
+        else:
+            flags.pop(target)
+        state = {"shared_resource_loss": False, "infrastructure_failure": False,
+                 "sidecar_peak_memory_mib": 0, "resource_classifications": [],
+                 "forecast_active": False}
+
+        def factory(arm, node, seed):
+            def run(*, runs_root, record_gate):
+                inner = PX._gate_a_campaign(world["nodes"][node], node, seed, "a" * 64, "b" * 64)
+                inner(runs_root=runs_root, record_gate=record_gate)
+                if (arm, node, seed) == target:
+                    co_records.append({
+                        "run_id": "s001", "card_to_itself": False, "foreign_seen": True,
+                        "peak_foreign_count": 1, "peak_foreign_memory_mib": 512,
+                        "samples": 1, "foreign_samples": [{"sample": 1, "count": 1,
+                                                          "memory_mib": 512}],
+                        "retry_count": 0, "errors": []})
+                return runs_root
+            return run
+        factory.code_state_hasher = PX._gate_a_hasher
+        factory.shared_resource_loss_state = state
+        factory.co_tenancy_records = co_records
+        factory.campaign_flags = flags
+        factory.forecast_intervals = []
+        factory.worker_intervals = []
+        factory.proposer_intervals = []
+
+        def admission(arm, spec_arg, runtime, deployment, sidecar, probe, lease, sidecar_started):
+            if arm == "A2":
+                raise PX.ProductionStop("synthetic admission refusal before A2")
+            return PX._gate_a_admission(spec_arg), {"verdict": "PASS", "arm": arm}
+
+        with pytest.raises(PX.ProductionStop):
+            PX.run_production(
+                launch["note_path"], launch["note_sha256"], launch["launch_path"],
+                launch["runtime_path"], launch["out"], binding_path=launch["binding_path"],
+                binding_sha256=launch["binding_sha256"], campaign_factory=factory,
+                admission_factory=admission,
+                audit_runner_factory=lambda node, target_path, arm, seed: PX.default_gate_a_audit_runner(),
+                sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+                fault_exerciser=lambda dep: {"synthetic": True})
+        stop = json.loads((launch["out"] / "STOP.json").read_text(encoding="utf-8"))
+        file_rows = json.loads((launch["out"] / "analysis-inputs.json").read_text(encoding="utf-8"))
+        stop_rows = stop["analysis_inputs"]
+        assert file_rows == stop_rows
+        a0 = next(row for row in file_rows["campaigns"]
+                  if row["campaign_id"] == "d3c:A0:mlab_cifar10__s71001")
+        assert a0["card_to_itself"] is False
+        assert file_rows["counts"]["card_to_itself_true"] == 0
+        return a0
+
+    consistent = run_case("sharing-false", True, False)
+    assert "card_to_itself_reason" not in consistent
+    for name, present, value in (("sharing-absent", False, None),
+                                 ("sharing-true", True, True),
+                                 ("sharing-string", True, "false")):
+        row = run_case(name, present, value)
+        assert row["card_to_itself"] is False
+        assert row.get("card_to_itself_reason")
