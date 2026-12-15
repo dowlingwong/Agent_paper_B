@@ -1,5 +1,7 @@
 # Paper B · When Does Better Prediction Improve Automated Research?
 
+[Operating rule](SCIENTIFIC_AUTHORITY.md) · Owner pause applies until explicit restart. One Science agent handles design, scientific review, interpretation and within-scope frozen changes. Explore on development inputs, test engineering changes, use one stage record and one released verdict for evidence.
+
 **ICML 2027 working plan · 15 December 2026.** A proposal is cheap to write, expensive to train and noisy
 to evaluate. Should the controller use the content of this particular edit, or will a threshold fitted
 once for the task deliver the same final result? We ask how much information about the current proposal
@@ -186,7 +188,7 @@ Use the published records and preserve the original interpretation. Keep DACBenc
 ## 5. Time, sharing and GPU-hours (R1-CARD-SHARE, R1-NO-TIMEOUT)
 
 - A job may share a card with another process when its memory fits. Speed is not a result. An attempt lost to the
-  card or the host is an infrastructure failure and is repeated; the author accepts that risk.
+  card or the host is retried only as an authorized infrastructure failure within its allowance; the author accepts that risk.
 - No wall-clock limit decides a check or an outcome. The run budget of a proposal (T1: 3 × the slowest census record;
   T0: 600 s) stays part of the task, and it decides only on an attempt that had its card to itself.
 - GPU-hour figures are reporting thresholds: expansion G.1b 40; G.5 425; P.4 phase 1 40 (the probe counts); D.3a's
@@ -195,11 +197,11 @@ Use the published records and preserve the original interpretation. Keep DACBenc
 ## 6. Next actions by owner
 
 Local owns input provenance and analysis checks. Compute owns authorized execution and full cost records.
-Design specifies the information, threshold and cap contrasts before new data. Writer works in the
+Science specifies the information, threshold and cap contrasts before new data. Writer works in the
 standalone manuscript repository. Coordinator reviews, reconciles launch pins and records the reviewed
 manuscript commit. See [the work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership).
 
 ## 7. Author decisions
 
 Use the [live decision list](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/AUTHOR.md) for
-open design choices, phase-specific signatures and test releases.
+reserved author decisions. Science handles within-scope designs and protected-operation decisions under the operating rule.

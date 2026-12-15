@@ -7,6 +7,8 @@
 govern execution. This revision proposes new analyses after the T0 results. It authorizes no release,
 re-read, new collection, remote job or change to a frozen family. Resolve later decisions first.
 
+**Operating rule from 16 December.** [R1-BC-THREE-TIERS](../../../canon/SCIENTIFIC_AUTHORITY.md) governs all work below, including open cards. The owner pause blocks dispatch until explicitly lifted. Design and scientific review are functions of one Science agent. Existing experimental definitions and scoped releases keep their exact bounds.
+
 ## 1. What a result must show
 
 | Claim | Decisive evidence | Inference to avoid |
@@ -41,10 +43,10 @@ Use [§4E](#e-dacbench-controls-and-transfer) for the inputs, controls and accep
 
 | Order | Owner | Deliverable and dependency |
 |---|---|---|
-| 1 · CPU | Design + Local | Lock the common state, budget and action definitions. Verify the shared LeadingOnes kernel and the OneMax extension. Independently enumerate the modified ToySGD example. |
+| 1 · CPU | Science + Local | Lock the common state, budget and action definitions. Verify the shared LeadingOnes kernel and the OneMax extension. Independently enumerate the modified ToySGD example. |
 | 2 · CPU | Local + Compute | Once the relevant kernel is checked, run B's offer/price sweep and C's matched horizon comparisons under their stage notes. Keep the two decision problems separate. |
-| 3 · Transfer | Design + Compute | Cost SGD-DL and specify checkpoint restoration in parallel with step 1. After CPU checks, freeze the prediction, validate paired replay and run the approved fork block. |
-| 4 · Synthesis | Writer + Coordinator | Review the state maps, paired gains, failed checks and costs. Relate each prediction to the appropriate autoresearch comparison in §4A–D. Cite each shared result once. |
+| 3 · Transfer | Science + Compute | Cost SGD-DL and specify checkpoint restoration in parallel with step 1. After CPU checks, freeze the prediction, validate paired replay and run the approved fork block. |
+| 4 · Synthesis | Science + Writer | Interpret the state maps, paired gains, failed checks and costs. Relate each prediction to the appropriate autoresearch comparison in §4A–D. Cite each shared result once. |
 
 The primary gate and [C1](../reports/c1_full_20261213/README.md) reads are complete. Preserve
 R1-GATE-PRIMARY-READ-COMPLETE (non-pass) and R1-PAPERC-Q2-FREEZE-STOP (digits). The December
@@ -62,10 +64,10 @@ before action. The existing publication hold takes precedence over routine publi
 | Priority | Owner | Deliverable and condition to advance |
 |---|---|---|
 | P0 in parallel | Coordinator + Local + Compute | Close the release deviation, demonstrate the gate reader on synthetic fixtures, obtain review, then perform only the authorized one-time read. Independently resolve the C1 dependency change. See below. |
-| P0 in parallel | Writer + Design | Reconcile the standalone draft with the reviewed A4 text, pending D.3b and E-SYN edits, HPO references and diagnostics. Deliver the argument, figures and discussion in §3. Use only released aggregates. |
-| P1 design | Local + Design | Write a matched comparison for §4A and numerical plus empirical checks for §4C. First deliver data availability, simulation, precision and cost, including a way the prediction could fail. |
+| P0 in parallel | Writer + Science | Reconcile the standalone draft with the reviewed A4 text, pending D.3b and E-SYN edits, HPO references and diagnostics. Deliver the argument, figures and discussion in §3. Use only released aggregates. |
+| P1 design | Local + Science | Write a matched comparison for §4A and numerical plus empirical checks for §4C. First deliver data availability, simulation, precision and cost, including a way the prediction could fail. |
 | P1 supporting work | Compute + Local | Complete D.3c smoke preparation. Run the engineering smoke only after its own signature and runner checks. Keep it separate from a real T1 launch. Review §4B feasibility and prepare only aggregate checkpoint diagnostics. |
-| Parallel Q2 design | Design | Return the digits specification with the added controls, support and precision assessment in §4D. New collection follows both B milestones, resource review and its own authorization. |
+| Parallel Q2 design | Science | Return the digits specification with the added controls, support and precision assessment in §4D. New collection follows both B milestones, resource review and its own authorization. |
 | After review | Coordinator | Reconcile manuscript and research pins, report remaining uncertainties, record the next approved stage and route cards. Do not silently turn proposed tests into required submission conditions. |
 
 **Release and gate.** The T0/T1 release rows are signed and three release receipts were produced.
@@ -168,7 +170,7 @@ in one PDF, reproducible anonymous artifacts, zero unresolved placeholders and c
 
 ## 4. Experiments and resource assignment
 
-The following designs postdate D.3. Give every new comparison a dated, versioned specification with
+The following designs postdate D.3. Give every new tier 3 comparison a dated, versioned specification with
 estimator, uncertainty, sample size, stop rules, allowed inputs and review before execution. Keep gate
 and C1 test material outside design, training and tuning. Size with development variance at the root
 level. Agreement rows and failed or unsupported cases must be visible.
@@ -299,11 +301,11 @@ source hashes and output. This standard-library calculation reproduces mathemati
 Check the adapter against [DACBench 90898823](https://github.com/automl/DACBench/tree/90898823d21afc7c3675b2488cfeb1f20df6e9c4).
 Identify the offered-move screen, OneMax extension, quadratic variant and SGD-DL wrapper in every table.
 
-**Before scoring.** Design freezes the development and independent evaluation grids, held-out instances,
+**Before scoring.** Science freezes the development and independent evaluation grids, held-out instances,
 legal observations, objectives, policies, tie rules, tolerances, weights, seed allocation and costs.
 All examples below were inspected on 15 December. Use them for regression tests. Reserve new sizes,
 action sets, function parameters and training roots for validation. Never select cells by observed gain.
-Apply §6 and R1-SCIENTIFIC-AUTHORITY for new stages. Use the [batch protocol](BATCH_EXECUTION.md)
+Apply §6 and R1-BC-THREE-TIERS for new stages. Use the [batch protocol](BATCH_EXECUTION.md)
 for eligible multi-root work. Keep B/C evaluation seeds disjoint and exclude existing protected data.
 Keep a complete offer pair across prices, a full state/action table for each instance, or all branches
 of one training root together. Exact calculations need numerical checks. Estimate uncertainty for
@@ -459,7 +461,7 @@ native randomized action assignment instead, write a new declaration before evid
 
 ## 6. Final handoff before the next evidence runbook
 
-The design agent delivers one sheet to the coordinator with the claim, comparator, estimate, action and seed
+Science delivers one linked stage record to the coordinator with the claim, comparator, estimate, action and seed
 support, output schema, hardware options, cost, precision and interpretation for each outcome. Keep the existing
 Paper C RL go/no-go. A small or imprecise contrast supports a claim only at the declared margin and for the
 measured policies.
@@ -476,22 +478,11 @@ Report research-only audit costs separately. [Q2 and Q3 design](../../../canon/P
 
 ### Stage approval and reporting
 
-Apply [R1-SCIENTIFIC-AUTHORITY](../../../canon/SCIENTIFIC_AUTHORITY.md). Design specifies the controls
-and analysis. Science Review independently rules on the exact stage and within-scope changes, including
-core or frozen designs. Reuse approved conditions for unchanged work. Send released results directly
-to Science Review for interpretation and a support verdict. Only the author and research lead decide
-direction, contribution, scope, central hypotheses and headline claims. No new read or retry is implied.
+1. **Explore.** Execute a development-only diagnostic directly. Put command, finding and next action on the card. Label it exploratory.
+2. **Engineer.** Implement and run affected tests. Deliver a technical receipt. Run the full matched suite on the final code candidate only, except for a defined regression risk. No repeat review of unchanged work.
+3. **Evidence.** [Science](../../../canon/SCIENTIFIC_AUTHORITY.md) combines preregistration, prediction lock, analysis, launch bounds and the exact operation in one version. Assess the frozen version once, resolve affected blockers only, then execute and collect automatically within those bounds. Run mandatory machine checks at the point of use. Keep protected reads separate from automatic retries. Interpret the released result once. Writer cites that verdict directly.
 
-1. Collect one independent scientific decision for the stage. Include the comparisons, primary outcomes and
-   analysis, allowed data, budget, launch conditions, and the exact documents and publication steps the approval
-   covers. Record the approval and the reviewed version in PLAN §10.
-2. Assign implementation, tests and review. Track acceptance checks in `STATE.md`. When all agreed checks pass,
-   the coordinator publishes the explicitly authorised note or pre-declaration and records the commit and check
-   results. Evidence starts from the launch pin after the required strict checks.
-3. Keep open author decisions in `AUTHOR.md`. Report completed work, verifiable results, next steps, and all ready
-   decisions in one short Chinese digest each day. For each decision give the recommendation and reason, the
-   consequence, the blocked task and the exact reply. Raise a Level 2 decision immediately if it blocks the
-   critical path. Follow the existing notice requirements and explicit sealed-data release procedure.
+Use one record with links per stage. Preserve original attempts and signed pins. No automatic relaunch, release, upgrade of exploratory material or waiver of reserved incidents.
 
 ## 7. Dispatch and run the queues
 
@@ -519,7 +510,7 @@ protected reads outside the batch system. The completed gate and C1 reads in §2
 Use [R1-LOCAL-BRANCH-LIMIT](../../../canon/LOCAL_BRANCHES.md) for every card, reviewer and handoff.
 The shared research repository has a maximum of 20 local branches. At acceptance the Coordinator
 records and automatically archives released temporary names after verifying publication. Reconcile
-again every 30 minutes. Keep working detached even when every slot is occupied.
+on change. The local script checks counts while idle. Keep working detached even when every slot is occupied.
 
 ### Worktree allocation
 
@@ -531,10 +522,7 @@ Mandatory fresh evidence directories and independent review isolation remain bin
 
 ### Coordinator dispatch
 
-Inspect on takeover and every 30 minutes. Use [coordinator.md](../../../coordinator.md) for timer
-verification, migration recovery, worker routing and the three-role restart command. Keep one
-active Coordinator. The Writer runs GPT-6.3 Astra with high reasoning effort. A worker restart
-does not extend a stage authorization.
+Follow [event checks](../../../coordinator.md#event-checks) after explicit resumption. One Coordinator, one Science queue. A restart cannot extend an authorization.
 
 1. Fetch and verify the current `COORDINATOR` holder. Reconcile this runbook with published `main`, signed PLAN,
    open cards and worker reports. Link completed work and retain the IDs of existing cards. Refer reserved matters to
@@ -543,7 +531,7 @@ does not extend a stage authorization.
    a runbook section or PLAN row, dependencies and their owners, base SHA, inputs, scope, review and acceptance
    checks, and the expected report. Issue a superseding card when an active card changes.
 3. In `STATE.md`, keep one ordered queue each for Compute, Local and Writer. Record the current task, the next
-   runnable items, and the owner and prerequisite for each blocked item. Check the standing Design and Science Review queues and link their decisions. After each delivery, check which dependent cards can become ready and update the order.
+   runnable items, and the owner and prerequisite for each blocked item. Link the relevant single Science decision. After each delivery, check which dependent cards can become ready and update the order.
 
 ### Worker cycle
 
@@ -552,9 +540,7 @@ does not extend a stage authorization.
    recorded job ID before submitting again.
 2. Deliver the result or STOP through `coord/<role>`. Fetch the queue again immediately and take the next ready
    card. Continue independent cards while a dependency is blocked. Record the blocker and its owner.
-3. When there is no runnable work, check again every 30 minutes. The launcher waits 30 minutes after each
-   completed worker round before starting the next one. Verify a scheduled check in each worker's tmux pane.
-   Review the runtime message if a timer was unavailable or a client exited with an error.
+3. When there is no runnable work, wait on a local change check. No recurring prompts, empty reports or idle pushes. Keep active monitors separate and signal on exceptions.
 
 Compute runs through DeepSeek Harness (R1-COMPUTE-DSH). On restart, the local supervisor runs a read-only
 recovery round against the journal and remote records before handing DSH the normal queue.
@@ -568,7 +554,7 @@ Attach to the active `paperb-coordinator` tmux session and enter `/remote-contro
 Claude prompt. Accept the one-time setup if prompted. Verify `/rc active` and that **Paper B Coordinator** opens
 the current conversation in **Claude App → Code** or [claude.ai/code](https://claude.ai/code) under the same account.
 Leave the Mac and the coordinator session running. After a restart, resume the holder's session and verify both
-Remote Control and the recurring coordinator job. [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control)
+Remote Control and the local event watcher. Do not recreate an in-session cron. [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control)
 
 ## 8. Development follow-ups
 
@@ -625,7 +611,7 @@ intervention needs its own support and stage design.
 
 ### Later coordination comparison
 
-Design can propose three development arms on paired instances. Compare one serial proposer, independent
+Science can propose three development arms on paired instances. Compare one serial proposer, independent
 parallel proposers, and a parallel team with specialist roles and a shared ledger. Match total LLM calls,
 tokens, charged worker runs and verification access, including aggregation overhead. Report paired
 independent audit gain, candidate overlap, and elapsed time. The last contrast estimates the joint change

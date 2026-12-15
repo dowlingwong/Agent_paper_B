@@ -55,7 +55,7 @@ Use `HOLD` to suspend a pending receipt before reopening a case. The last row pe
 Normal detached deliveries need no row. Only dated agent task, report or review names and
 `tmp/<role>/<slug>` qualify. Leave unrecognized names to the author.
 
-Immediately after publishing acceptance, on takeover and on each existing 30-minute inspection,
+Immediately after publishing acceptance, on takeover and on a relevant change,
 run the following from the shared research repository using the helper from published main.
 Supply the actual session UUID. No per-branch author confirmation or second timer is needed.
 
@@ -68,7 +68,7 @@ The helper checks the live holder and queue, remote destination, branch SHA and 
 It moves eligible names to `refs/archive/paperb-accepted/<sha>/<name>` in a Git transaction.
 It does not push, edit files, detach worktrees or prune history. Reruns skip completed receipts.
 Record the before/after counts, archived names, blockers and owners in the existing inspection log.
-When no receipt exists, still report the count. Exit 2 means more than 20 heads remain. Exit 1 means
+With no change, store the count locally. Exit 2 means more than 20 heads remain. Exit 1 means
 a check failed. On either, reconcile immediately, alert the author with unresolved names and keep
 independent work detached. Never evict arbitrary branches. Recheck at the next inspection.
 
