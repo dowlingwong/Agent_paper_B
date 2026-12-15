@@ -8,9 +8,9 @@ signature.** The author settled the four design questions in
 The [joint Tier E review](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/reports/20261215-d3c-production-r3-review.md#L366)
 returned **REVISE** on R6. The revised driver held worker runs,
 verification runs, audit seeds and manager calls during simulated
-heartbeat failures. Section 3.4 binds the code reviewed in R17.
-The matched suite, joint Tier E acceptance and host checks in §§8–9
-remain conditions for signature.
+heartbeat failures. Local found no new failures or errors against the
+draft baseline (§3.4). Joint Tier E acceptance, the six Linux checks
+and the host checks in §§8–9 remain open.
 
 **Question.** On three code-editing tasks, how much does the final program
 improve over the starting program under each of four fixed policies? Each
@@ -27,9 +27,12 @@ audits and contributes zero starts to the comparison. The §4.5 desk assessment
 in the engineering summary recommends retaining the four arms. A fifth margin
 arm would require a separate proposal and author decision.
 
-**Revision history.** This update to [R7](https://github.com/dowlingwong/Agent_paper_B/blob/74a1db981a84546ea2e4238574bb193a8b32b7fa/docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R7.md)
+**Revision history.** This revision adds Local’s test report to the
+[R7 dispatch revision](https://github.com/dowlingwong/Agent_paper_B/blob/ae0f612438e08567866a97113596f353bf5e2df9/docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R7.md)
+(SHA-256 `19b1bf107919062e05367d5865af0a74145542324962ac7ccde11ce0cbc0dcbd`).
+The dispatch revision builds on [R7](https://github.com/dowlingwong/Agent_paper_B/blob/74a1db981a84546ea2e4238574bb193a8b32b7fa/docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R7.md)
 (SHA-256 `179e49706274a72b2e325a76ac5aa0ac0497cb654ea0d7e90c70a597b4366bb3`)
-applies the [dispatch instruction](https://github.com/dowlingwong/Agent_paper_B/blob/9d6cdce7eb6517c18a0bf9ea27768b8799112bb6/tasks/local/20261215-02-d3c-production-driver.md#L60-L64).
+and applies the [dispatch instruction](https://github.com/dowlingwong/Agent_paper_B/blob/9d6cdce7eb6517c18a0bf9ea27768b8799112bb6/tasks/local/20261215-02-d3c-production-driver.md#L60-L64).
 It updates the production code and import hashes, the status of the
 freeze tests and the procedure for checking an interrupted attempt.
 R7 follows the [coordinator’s instructions](https://github.com/dowlingwong/Agent_paper_B/blob/ce76733115d17ea9deb5db0026f47377a1619a13/tasks/local/20261215-02-d3c-production-driver.md)
@@ -109,8 +112,8 @@ paper_minimum_map_sha256: 5246c8e4b9b0d68b7912a47aaed6fba947d387938f5d7ce8c7ca47
 harness_minimum_map_sha256: 9caca05d7a0b8eff1b3da11250c7654e4c03d92d7d30c5156de32d38d782a704
 integration_code_review_commit: 42fa85e92c664bf37ded50d8c5ffee4d42f80624
 integration_code_review_sha256: b7c9f5a8aacb6f6cfa28f65bc7fc6497633626f9d8c1a26dfce708727300ab1a
-integration_report_commit: null
-integration_report_sha256: null
+integration_report_commit: 9d74c101d1accad3a0e31f3dee42e2322619717c
+integration_report_sha256: b9526a51385408f279686e896f3d65245b3c4376ed450d85af8c49b9a5a30e7e
 compute_receipts_commit: b21743de423858cded4e3fa3640a5845903cf57e
 compute_manifest_sha256: d5775bfbe30a9a676f06a40d9a3ba18b8617bca1d4541bcaaca19a3469f9943a
 proposer_pins_sha256: 4a558b7bf7d7c1cc44da77b91f8af00f2bee1b7e951929df3212a917d91b3b90
@@ -315,11 +318,20 @@ returned **ACCEPTED WITH MINORS** on `a280d6dc2` after 82 focused
 tests passed with zero skips. The reviewer confirmed the dispatch
 fix and flagged the marker and ancestry cases in §§8.3 and 8.5.
 
-The two `integration_report_*` fields await Local’s matched-suite
-report on this exact commit. The [previous report](https://github.com/dowlingwong/Agent_paper_B/blob/179af798f0743b918989c83f43e456978040c284/reports/20261215-02-d3c-production-driver.md)
-covers the parent `4d9c7a8a1` only. Report comparisons with `97417f5e`
-and `25c9355c` separately. Verify the signed base and all six Linux
-checks in §8.5. Rebuild `paper_file_pins` and `paper_file_pins_sha256` for the launch
+**Full test suite.** The `integration_report_*` fields bind the complete
+[Local report](https://github.com/dowlingwong/Agent_paper_B/blob/9d74c101d1accad3a0e31f3dee42e2322619717c/reports/20261215-02-d3c-production-driver.md#L67-L82).
+Local ran `r1/tests` at the draft baseline `97417f5e` and the candidate
+`a280d6dc2` with harness `51c4a169`. The two runs had the same 169
+failures and 28 errors, with 178 skips each. Passing tests rose from
+6,036 to 6,118. The sorted lists of 197 failure and error IDs have
+the same SHA-256, `d140e87faf47d5348342472fa11f920bb3671fd29edab0cc14bbc284c4e2cbe9`.
+
+The earlier run at the common ancestor `3ab5a3be` had the same list.
+Published main `25c9355c` differs from that ancestor only in PLAN.
+Local did not run this comparison at `25c9355c`. Before launch, compare
+the exact commits named in the signed note and launch specification
+and verify all six Linux checks in §8.5.
+Rebuild `paper_file_pins` and `paper_file_pins_sha256` for the launch
 runtime and binding, including the revised tree module.
 
 The [driver](https://github.com/dowlingwong/Agent_paper_B/blob/a280d6dc2414bff076d57c044485df57c86dd6b9/r1/c3/d3c_production.py#L442-L488)
@@ -1171,12 +1183,12 @@ for a decision before signing. No automatic replay of a partial pair.
 1. **Before signature.** Verify the implementation against
    R1-D3C-PRODUCTION-AUTHOR-RULINGS. Resolve every open field,
    verify §8.5 and reconcile Compute’s final bindings.
-   Agree on the exact matched-suite base before testing. The draft
-   baseline `97417f5e` is an ancestor of the candidate. Published
-   `25c9355c` is not. If using the latter, verify ancestry on the
-   integrated tip and rebind it. Do not relabel a comparison against
-   `3ab5a3be` as one against either tree. Report the 150 GPU-h line
-   and 111.54 GPU-h central plan to the author (§8.1).
+   Confirm the exact base for the launch comparison. The tested
+   baseline `97417f5e` is an ancestor of the candidate. If the coordinator
+   selects `25c9355c`, first integrate that revision, verify ancestry,
+   update the pins and repeat the comparison on the exact pair.
+   Report the 150 GPU-h line and 111.54 GPU-h central plan to the
+   author (§8.1).
    Confirm the frozen policies, all §3–4 pins, §6
    fallback mapping, C6 audit reuse, launch machinery and projection.
    Rehash artifacts and resolve the watchdog conditions. Obtain fresh,
