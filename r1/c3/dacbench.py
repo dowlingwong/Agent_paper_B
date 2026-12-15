@@ -187,11 +187,14 @@ def transition(task: str, n: int, i: int, r: int) -> dict[int, Fraction]:
 
 
 def validate_kernel(task: str, n: int, radii: Iterable[int] | None = None) -> None:
-    """Check normalization, support, and the absorbing terminal state."""
+    """Check normalization, support, and the absorbing terminal state.
+
+    When ``radii`` is omitted, every legal radius ``1..n`` is checked.
+    """
 
     _check_task(task)
     _check_n(n)
-    checked = normalize_radii(DEFAULT_RADII if radii is None else radii, n)
+    checked = normalize_radii(tuple(range(1, n + 1)) if radii is None else radii, n)
     for r in checked:
         row = transition(task, n, n, r)
         if row != {n: Fraction(1)}:

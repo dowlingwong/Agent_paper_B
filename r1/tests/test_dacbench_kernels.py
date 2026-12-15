@@ -65,6 +65,8 @@ def test_validate_kernel_normalized_support_and_absorbing(task):
         db.validate_kernel(task, n, range(1, n + 1))
     counts = db.validate_transition_kernels(6)
     assert counts == {"LO": 36, "OM": 36}
+    # Omitting radii checks every legal radius for small n as well.
+    db.validate_kernel(task, 6)
 
 
 def test_leadingones_closed_form_and_conditional_jump_law():
@@ -209,6 +211,13 @@ def test_paper_b_exact_screen_anchor_and_boundary_ties():
     assert above_low.informed_execute == (False, True)
     assert above_low.context_execute is True
     assert above_low.advantage > 0
+    # At the context-arm boundary g = E[u_r], the context arm skips the tie;
+    # the informed arm still executes r=8 and its advantage is
+    # (u_8 - u_1) / 4.
+    context_tie = db.paper_b_screen("LO", n, i, radii, probs, (u1 + u8) / 2)
+    assert context_tie.informed_execute == (False, True)
+    assert context_tie.context_execute is False
+    assert context_tie.advantage == (u8 - u1) / 4
 
     for bad_probs in ((F(1, 2),), (F(1, 2), F(1, 2), F(0)), (F(-1, 2), F(3, 2))):
         with pytest.raises(db.KernelError):
@@ -357,11 +366,23 @@ def test_modified_toysgd_held_out_horizon_rates_and_curvature():
     assert rec.losses[1] == 0
     assert rec.terminal_loss == 0
     assert all(r.terminal_loss >= 0 for r in records.values())
-    best_all = min(r.terminal_loss for r in records.values())
+    # Independent nested-loop recurrence for the held-out curvature/x0 case.
+    beta = F(1, 2)
+    k = F(2)
+    x0 = F(3)
+    manual = {}
+    for seq in product(rates, repeat=3):
+        x = x0
+        v = F(0)
+        for alpha in seq:
+            v = beta * v + alpha * k * x
+            x = x - v
+        manual[seq] = k * x * x / 2
+    assert manual == {seq: rec.terminal_loss for seq, rec in records.items()}
+    best_all = min(manual.values())
     expected_first = tuple(
         rate for rate in rates
-        if any(rec.terminal_loss == best_all and rec.sequence[0] == rate
-               for rec in records.values())
+        if any(manual[seq] == best_all and seq[0] == rate for seq in manual)
     )
     assert db.optimal_first_rates(F(1, 2), rates, 3, curvature=2, x0=3) == expected_first
 
