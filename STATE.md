@@ -711,6 +711,8 @@ full synthetic rehearsal; then integrated Tier-E. TASL-2 still down.
 second loss blocks forever; two-host binding gaps (port, TASL-7 paths, live /health); minors → Local (rulings in card) + Writer R7. Then matched suite, review,
 Tier-E, hosts (TASL-2 down; TASL-7 foreign 6 GiB vs ~19.6 GB proposer), Gate A.
 
+**17:37 heartbeat:** Local implementing the narrow-REVISE items (step 31); Writer prepared R7 dependencies; TASL-2 still down; TASL-7 foreign occupancy.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
