@@ -713,6 +713,9 @@ Tier-E, hosts (TASL-2 down; TASL-7 foreign 6 GiB vs ~19.6 GB proposer), Gate A.
 
 **17:37 heartbeat:** Local implementing the narrow-REVISE items (step 31); Writer prepared R7 dependencies; TASL-2 still down; TASL-7 foreign occupancy.
 
+**18:07 heartbeat:** Writer delivered R7 (96763673) with reproductions of C6 dispatch and freeze-marker failures for Local; Local still on the narrow REVISE.
+TASL-2 still down.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
