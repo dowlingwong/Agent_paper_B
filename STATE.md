@@ -718,6 +718,8 @@ TASL-2 still down.
 
 **18:37 heartbeat:** Local still on the narrow-REVISE driver work (long round, active); Writer in round; TASL-2 still down.
 
+**19:07 heartbeat:** Local still in its narrow-REVISE round (new DSH round just began); Writer handed two C6 freeze timings (69ed9932); TASL-2 down.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
