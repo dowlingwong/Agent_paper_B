@@ -738,6 +738,10 @@ reclassification; symlinked freeze marker → STOP; Linux matched suite at final
 
 **22:08 heartbeat:** Local still on the last driver fixes (new round); Writer in round; Compute reconciled an old watchdog job as terminal; TASL-2 down.
 
+**22:38 inspection:** Local delivered the last fixes at a9d93b12 (structured /health and monitor losses + coordinator reclassification; R18 accepted); Writer
+delivered R8 (fe7d23db); Compute launched the Linux launch-interpreter matched suite on TASL-7 (job d3c-prod-r18-linux-receipts-20261215a; engineering, no
+lease). Joint Tier-E after the Linux result. TASL-2 still down.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
