@@ -15,6 +15,8 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -661,9 +663,12 @@ def _install_fake_audit_monitor(monkeypatch, *, sighting_calls=(), timeout_calls
                 record={"process": {"timed_out": self.timed_out}})
 
     def factory(spec_arg, runtime, node, audit_target, *, arm, seed,
-                audit_records, state, monitor_factory=None, campaign_state=None):
+                audit_records, state, monitor_factory=None, campaign_state=None,
+                dispatch_gate=None):
         counter = {"n": 0}
         def runner(_node, tree, seeds):
+            if dispatch_gate is not None:
+                dispatch_gate.wait_ready()
             rows = []
             for audit_seed in seeds:
                 index = counter["n"]
@@ -1222,13 +1227,14 @@ def test_production_shared_card_audit_loss_stops_as_recoverable_infrastructure_l
         def run(self, run_id, limits, **kwargs):
             return FakeResult()
     def fake_default_audit_runner(spec_arg, runtime, node, audit_target, *, arm, seed,
-                                  audit_records, state, monitor_factory=None, campaign_state=None):
+                                  audit_records, state, monitor_factory=None, campaign_state=None,
+                                  dispatch_gate=None):
         def runner(_node, _tree, _seeds):
             monitored = PX._MonitoredAuditRunner(
                 FakeBase(), spec=spec_arg, runtime=runtime, node=node, arm=arm, seed=seed,
                 audit_dir=audit_target, audit_records=audit_records, state=state,
                 monitor_factory=lambda *a, **k: FakeMonitor(),
-                campaign_state=campaign_state)
+                campaign_state=campaign_state, dispatch_gate=dispatch_gate)
             monitored.run("audit-run", limits=None)
             return []
         return runner
@@ -1635,7 +1641,7 @@ def test_production_pd8_static_walk_paths_argv_and_batch_dependencies(tmp_path):
     wrong = json.loads(json.dumps(runtime))
     first_arg = next(iter(wrong["argv_file_pins"]))
     wrong["argv_file_pins"][first_arg] = "0" * 64
-    with pytest.raises(PX.ProductionStop, match="argv file pin differs"):
+    with pytest.raises(PX.ProductionStop, match="differs from its sha256|argv file pin differs"):
         PX.walk_production_paths(wrong, spec=spec)
     # unpinned argv path stops
     unpinned = json.loads(json.dumps(runtime))
@@ -3146,7 +3152,7 @@ def test_production_full_argument_rehearsal_all_kinds_and_substitutions(tmp_path
     bad_pin = json.loads(json.dumps(runtime))
     first_pin = next(iter(bad_pin["argv_file_pins"]))
     bad_pin["argv_file_pins"][first_pin] = "0" * 64
-    with pytest.raises(PX.ProductionStop, match="argv file pin differs"):
+    with pytest.raises(PX.ProductionStop, match="differs from its sha256|argv file pin differs"):
         PX.walk_production_paths(
             bad_pin, launch["binding"], spec=spec, out_root=launch["out"],
             launch_materials=materials, launch_material_digests=digests)
@@ -3598,24 +3604,55 @@ def test_production_r7_killed_root_operator_reconciliation_and_recovery_start(tm
     launch_path = base / "launch.json"
     launch_sha = _sha_file(launch_path)
     spec, _ = PX.load_production_spec(launch_path, launch_sha)
+    note_path = base / "note.md"
+    note_digest = _sha_file(note_path)
+    note, loaded_digest = PX.load_production_note(note_path, note_digest)
+    assert loaded_digest == note_digest
+    binding_path = base / "binding.md"
+    binding_sha = _sha_file(binding_path)
+    binding = S.load_launch_binding(binding_path, binding_sha, note_digest)
+    reconcile_args = dict(operator="operator-a", evidence="host power loss after kill -9",
+                          binding=binding, note=note, note_digest=note_digest,
+                          launch_spec_sha256=launch_sha)
     out = base / "attempt-01"
     assert out.is_dir() and not (out / "STOP.json").exists()
     assert not (out / "SHA256SUMS").exists()
     progress_files = sorted((out / "progress").glob("*.json"))
     assert len(progress_files) >= 2
     first_progress = json.loads(progress_files[0].read_text(encoding="utf-8"))
-    tampered = tmp_path / "tampered-root"
+    unrelated = tmp_path / "unrelated"
+    unrelated.mkdir()
+    (unrelated / "important.txt").write_text("keep me\n", encoding="utf-8")
+    with pytest.raises(PX.ProductionStop, match="requires the signed note"):
+        PX.reconcile_attempt_root(unrelated, spec, operator="operator-a",
+                                  evidence="wrong path")
+    with pytest.raises(PX.ProductionStop, match="fresh-attempt-root declaration"):
+        PX.reconcile_attempt_root(unrelated, spec, now=datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc),
+                                  **reconcile_args)
+    assert not (unrelated / "RECONCILIATION.json").exists()
+    assert (unrelated / "important.txt").read_text(encoding="utf-8") == "keep me\n"
+    # A tampered completion in the declared attempt root is refused by seals.
+    tamper_world = _world(tmp_path / "tamper", attempt="tampered-root")
+    tampered = tamper_world["out"]
     shutil.copytree(out, tampered)
     target = tampered / first_progress["arm"] / first_progress["node"] /         R.instance_id(spec, first_progress["node"], first_progress["instance_seed"])
     with (target / "campaign.json").open("a", encoding="utf-8") as handle:
         handle.write("\n")
-    with pytest.raises(PX.ProductionStop, match="verify|seal|differs"):
-        PX.reconcile_attempt_root(tampered, spec, operator="operator-a",
-                                  evidence="host power loss after kill -9",
-                                  now=datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc))
+    tamper_launch = _full_launch(tmp_path / "tamper", tamper_world)
+    tamper_note_path = tmp_path / "tamper" / "note.md"
+    tamper_note_digest = _sha_file(tamper_note_path)
+    tamper_note, _ = PX.load_production_note(tamper_note_path, tamper_note_digest)
+    tamper_binding_path = tmp_path / "tamper" / "binding.md"
+    tamper_binding = S.load_launch_binding(
+        tamper_binding_path, _sha_file(tamper_binding_path), tamper_note_digest)
+    with pytest.raises(PX.ProductionStop, match="verify|seal|differs|progress record"):
+        PX.reconcile_attempt_root(
+            tampered, tamper_launch["spec"], operator="operator-a",
+            evidence="tampered root", binding=tamper_binding, note=tamper_note,
+            note_digest=tamper_note_digest,
+            launch_spec_sha256=tamper_launch["launch_sha256"], now=datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc))
     result = PX.reconcile_attempt_root(
-        out, spec, operator="operator-a", evidence="host power loss after kill -9",
-        now=datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc))
+        out, spec, now=datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc), **reconcile_args)
     record = result["reconciliation"]
     assert record["schema"] == PX.RECONCILIATION_SCHEMA
     assert record["loss_type"] == "host_or_kill" and record["operator"] == "operator-a"
@@ -3626,7 +3663,7 @@ def test_production_r7_killed_root_operator_reconciliation_and_recovery_start(tm
     assert (out / "RECONCILIATION.json").is_file() and (out / "SHA256SUMS").is_file()
     assert result["root_seal_sha256"] == _sha_file(out / "SHA256SUMS")
     with pytest.raises(PX.ProductionStop, match="already has RECONCILIATION"):
-        PX.reconcile_attempt_root(out, spec, operator="operator-a", evidence="duplicate")
+        PX.reconcile_attempt_root(out, spec, **{**reconcile_args, "evidence": "duplicate"})
     # The sealed reconciliation record lets a recovery launch validate and import
     # exactly the verified completed prefix; the next pending campaign runs first.
     prior_receipt = {
@@ -3684,3 +3721,337 @@ def test_production_r7_killed_root_operator_reconciliation_and_recovery_start(tm
     stop2 = json.loads((launch2["out"] / "STOP.json").read_text(encoding="utf-8"))
     assert stop2["recovery"]["reused_campaign_ids"] == record["campaigns_done"]
     assert stop2["recovery"]["new_campaign_ids"] == []
+
+def test_production_r7_dispatch_gate_freeze_resume_owner_loss_and_health(tmp_path):
+    out = tmp_path / "attempt-01"
+    out.mkdir()
+    marker = PX._heartbeat_freeze_marker_path(out)
+    events: list[dict] = []
+    gate = PX._DispatchGate(out, events=events)
+    gate.wait_ready()
+    assert events == []
+
+    def marker_payload(wrapper_pid: int) -> dict:
+        return {"schema": "d3c_heartbeat_freeze/v1", "reason": "heartbeat_failure",
+                "wrapper_pid": wrapper_pid, "driver_pid": os.getpid(),
+                "written_utc": "2026-12-15T18:00:00Z"}
+
+    marker.write_text(json.dumps(marker_payload(os.getpid())), encoding="utf-8")
+    times: dict[str, float] = {}
+    def remover():
+        time.sleep(0.25)
+        times["removed"] = time.monotonic()
+        marker.unlink()
+    threading.Thread(target=remover, daemon=True).start()
+    start = time.monotonic()
+    gate.wait_ready()
+    end = time.monotonic()
+    assert end - start >= 0.2 and end >= times["removed"]
+    assert [row["event"] for row in events] == ["heartbeat_freeze", "heartbeat_resume"]
+    # A marker whose wrapper is gone must not wait forever; it seals a
+    # structured allowlisted loss.
+    marker.write_text(json.dumps(marker_payload(99999999)), encoding="utf-8")
+    with pytest.raises(PX.StructuredDriverLoss) as excinfo:
+        PX._DispatchGate(out).wait_ready()
+    assert excinfo.value.structured_loss_type == PX.SIGNAL_LOSS_TYPE
+    assert excinfo.value.structured_evidence["reason"] == "wrapper_gone_during_freeze"
+    marker.unlink()
+    # Malformed marker fails closed instead of blocking forever.
+    marker.write_text("{}", encoding="utf-8")
+    with pytest.raises(PX.ProductionStop, match="freeze marker is malformed"):
+        PX._DispatchGate(out).wait_ready()
+    marker.unlink()
+    class Guard:
+        def __init__(self): self.calls = []
+        def check_health(self, *, require_armed):
+            self.calls.append(require_armed)
+            return {}
+    guard = Guard()
+    PX._DispatchGate(out, release_guard=guard).wait_ready()
+    assert guard.calls == [True]
+    class FailingGuard:
+        def check_health(self, *, require_armed):
+            raise PX.ProductionStop("live watchdog health identity changed")
+    with pytest.raises(PX.ProductionStop, match="health identity changed"):
+        PX._DispatchGate(out, release_guard=FailingGuard()).wait_ready()
+
+
+def test_production_r7_audit_runner_calls_dispatch_gate_before_run(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    runtime = world["runtime"]
+    calls: list[str] = []
+    class Gate:
+        def wait_ready(self): calls.append("gate")
+    class Base:
+        def run(self, run_id, limits, **kwargs):
+            calls.append("run")
+            return SimpleNamespace(
+                run_dir=None,
+                outcome=SimpleNamespace(kind="ok", reason="ok", value=0.5),
+                record={"process": {"timed_out": False}})
+    class Monitor:
+        foreign_seen = False
+        foreign_samples: list = []
+        errors: list = []
+        samples = 0
+        sidecar_peak_memory_mib = 0
+        def sample(self): self.samples += 1
+        def start(self): return None
+        def stop(self): return None
+        def record(self, run_id, start_s, end_s):
+            return {"run_id": run_id, "card_to_itself": True,
+                    "campaign_card_to_itself": True, "foreign_seen": False,
+                    "samples": 1, "foreign_samples": [], "errors": []}
+    records: list = []
+    state = {"shared_resource_loss": False, "infrastructure_failure": False}
+    campaign_state = {"card_to_itself": True, "foreign_seen": False, "runs_seen": 0}
+    runner = PX._MonitoredAuditRunner(
+        Base(), spec=spec, runtime=runtime, node="mlab_cifar10", arm="A0", seed=71001,
+        audit_dir=tmp_path / "audit", audit_records=records, state=state,
+        monitor_factory=lambda *a, **k: Monitor(), campaign_state=campaign_state,
+        dispatch_gate=Gate())
+    runner.run("audit-0", None, train_seed=71001, split_seed=71001)
+    assert calls == ["gate", "run"]
+
+
+def test_production_r7_marker_freeze_mid_campaign_blocks_run_and_records_resume(tmp_path):
+    world = _world(tmp_path)
+    launch = _full_launch(tmp_path, world)
+    out = launch["out"]
+    marker = PX._heartbeat_freeze_marker_path(out)
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+    class ManagerTransportStop(Exception):
+        pass
+    times: dict[str, float] = {}
+    calls: list[str] = []
+    def factory(arm, node, seed):
+        def run(*, runs_root, record_gate):
+            gate = factory.dispatch_gate
+            gate.wait_ready()
+            calls.append("run1")
+            times["run1"] = time.monotonic()
+            marker.write_text(json.dumps({
+                "schema": "d3c_heartbeat_freeze/v1", "reason": "heartbeat_failure",
+                "wrapper_pid": os.getpid(), "driver_pid": os.getpid(),
+                "written_utc": "2026-12-15T18:00:00Z"}), encoding="utf-8")
+            def remover():
+                time.sleep(0.25)
+                times["removed"] = time.monotonic()
+                marker.unlink()
+            threading.Thread(target=remover, daemon=True).start()
+            gate.wait_ready()
+            calls.append("run2")
+            times["run2"] = time.monotonic()
+            raise ManagerTransportStop("manager transport failed after resume")
+        return run
+    factory.code_state_hasher = PX._gate_a_hasher
+    factory.forecast_intervals = []
+    factory.worker_intervals = []
+    factory.proposer_intervals = []
+    factory.co_tenancy_records = []
+    factory.campaign_flags = {}
+    factory.shared_resource_loss_state = {
+        "shared_resource_loss": False, "infrastructure_failure": False,
+        "sidecar_peak_memory_mib": 0, "resource_classifications": []}
+    with pytest.raises(PX.ProductionStop):
+        PX.run_production(
+            launch["note_path"], launch["note_sha256"], launch["launch_path"],
+            launch["runtime_path"], out, binding_path=launch["binding_path"],
+            binding_sha256=launch["binding_sha256"], campaign_factory=factory,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    assert calls == ["run1", "run2"]
+    assert times["run2"] - times["run1"] >= 0.2
+    assert times["run2"] >= times["removed"]
+    stop = json.loads((out / "STOP.json").read_text(encoding="utf-8"))
+    assert [row["event"] for row in stop["heartbeat_freeze_events"]] == [
+        "heartbeat_freeze", "heartbeat_resume"]
+
+
+def test_production_r7_real_two_stop_escalation_gate_end_to_end(tmp_path):
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+    class ManagerTransportStop(Exception):
+        pass
+
+    def make_factory(fail: bool, seen: list[str] | None = None):
+        def factory(arm, node, seed):
+            def run(*, runs_root, record_gate):
+                if seen is not None:
+                    seen.append(R.campaign_id(factory.spec, arm, node, seed))
+                if fail:
+                    raise ManagerTransportStop("manager transport failed before dispatch")
+                raise RuntimeError("stop after real escalation precheck")
+            return run
+        factory.code_state_hasher = PX._gate_a_hasher
+        factory.forecast_intervals = []
+        factory.worker_intervals = []
+        factory.proposer_intervals = []
+        factory.co_tenancy_records = []
+        factory.campaign_flags = {}
+        factory.shared_resource_loss_state = {
+            "shared_resource_loss": False, "infrastructure_failure": False,
+            "sidecar_peak_memory_mib": 0, "resource_classifications": []}
+        return factory
+
+    def prior_row(attempt: int, launch_obj: dict) -> dict:
+        spec = launch_obj["spec"]
+        return {"attempt": attempt, "launch_id": spec.launch_id,
+                "root": str(launch_obj["out"].resolve()),
+                "paper_commit": spec.paper_commit,
+                "seal_sha256": _sha_file(launch_obj["out"] / "SHA256SUMS"),
+                "worker_host": spec.worker["host"],
+                "worker_gpu_uuid": spec.worker["gpu_uuid"], "gpu_model": GPU_MODEL}
+
+    world1 = _world(tmp_path / "a1", attempt="attempt-01")
+    launch1 = _full_launch(tmp_path / "a1", world1)
+    factory1 = make_factory(True)
+    factory1.spec = launch1["spec"]
+    with pytest.raises(PX.ProductionStop):
+        PX.run_production(
+            launch1["note_path"], launch1["note_sha256"], launch1["launch_path"],
+            launch1["runtime_path"], launch1["out"], binding_path=launch1["binding_path"],
+            binding_sha256=launch1["binding_sha256"], campaign_factory=factory1,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    stop1 = json.loads((launch1["out"] / "STOP.json").read_text(encoding="utf-8"))
+    failed_campaign = stop1["failed_unit"]["campaign_id"]
+    assert failed_campaign == "d3c:A0:mlab_cifar10__s71001"
+
+    prior2 = {"schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2,
+              "attempts": [prior_row(1, launch1)]}
+    world2 = _world(tmp_path / "a2", attempt="attempt-02")
+    launch2 = _full_launch(tmp_path / "a2", world2, attempt_override=2,
+                           prior_attempts_payload=prior2)
+    factory2 = make_factory(True)
+    factory2.spec = launch2["spec"]
+    with pytest.raises(PX.ProductionStop):
+        PX.run_production(
+            launch2["note_path"], launch2["note_sha256"], launch2["launch_path"],
+            launch2["runtime_path"], launch2["out"], binding_path=launch2["binding_path"],
+            binding_sha256=launch2["binding_sha256"], campaign_factory=factory2,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    stop2 = json.loads((launch2["out"] / "STOP.json").read_text(encoding="utf-8"))
+    assert stop2["failed_unit"]["campaign_id"] == failed_campaign
+
+    prior3 = {"schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 3,
+              "attempts": [prior_row(1, launch1), prior_row(2, launch2)]}
+    world3 = _world(tmp_path / "a3", attempt="attempt-03")
+    launch3 = _full_launch(tmp_path / "a3", world3, attempt_override=3,
+                           prior_attempts_payload=prior3)
+    seen3: list[str] = []
+    factory3 = make_factory(False, seen=seen3)
+    factory3.spec = launch3["spec"]
+    with pytest.raises(PX.ProductionStop, match="second loss on the same unit"):
+        PX.run_production(
+            launch3["note_path"], launch3["note_sha256"], launch3["launch_path"],
+            launch3["runtime_path"], launch3["out"], binding_path=launch3["binding_path"],
+            binding_sha256=launch3["binding_sha256"], campaign_factory=factory3,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    assert not launch3["out"].exists() and seen3 == []
+
+    escalation = {
+        "schema": PX.ESCALATION_SCHEMA, "campaign_id": failed_campaign, "prior_losses": 2,
+        "authorized_attempt": 3, "note_sha256": launch3["note_sha256"],
+        "signed_by": "Paper B Coordinator", "signed_utc": "2026-12-15T18:00:00Z",
+        "reason": "second loss on the same campaign after reconciliation",
+        "evidence": "two preserved STOP records",
+    }
+    esc_path, esc_sha = _write_json(tmp_path / "a3" / "escalation.json", escalation)
+    with_esc = dict(prior3)
+    with_esc["recovery_escalations"] = [{"path": str(esc_path), "sha256": esc_sha}]
+    prior_path = tmp_path / "a3" / "prior-attempts.json"
+    prior_path.write_text(json.dumps(with_esc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    binding_payload = dict(launch3["binding"])
+    binding_payload["prior_attempts_sha256"] = _sha_file(prior_path)
+    binding_path = tmp_path / "a3" / "binding.md"
+    binding_path.write_text("# Synthetic production launch binding\n\n```json\n" +
+                            json.dumps(binding_payload, indent=1, sort_keys=True) +
+                            "\n```\n", encoding="utf-8")
+    launch3["binding_sha256"] = _sha_file(binding_path)
+    launch3["binding"] = S.load_launch_binding(
+        binding_path, launch3["binding_sha256"], launch3["note_sha256"])
+    with pytest.raises(PX.ProductionStop, match="stop after real escalation precheck"):
+        PX.run_production(
+            launch3["note_path"], launch3["note_sha256"], launch3["launch_path"],
+            launch3["runtime_path"], launch3["out"], binding_path=launch3["binding_path"],
+            binding_sha256=launch3["binding_sha256"], campaign_factory=factory3,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    assert seen3 == [failed_campaign]
+    stop3 = json.loads((launch3["out"] / "STOP.json").read_text(encoding="utf-8"))
+    assert stop3["recovery"]["escalation_record_sha256"] == esc_sha
+
+
+def test_production_r7_remote_watchdog_paths_not_local_and_token_never_hashed(tmp_path, monkeypatch):
+    world = _world(tmp_path)
+    info = _enable_full_production_argv(tmp_path, world)
+    launch = _full_launch(tmp_path, world)
+    runtime = launch["runtime"]
+    spec = launch["spec"]
+    materials = {
+        "note": launch["note_path"], "binding": launch["binding_path"],
+        "launch": launch["launch_path"], "runtime": launch["runtime_path"]}
+    digests = {str(Path(path).resolve()): _sha_file(path) for path in materials.values()}
+    # A remote TASL-7 proposer dir that does not exist on this desk host is
+    # accepted when the bound TASL-7 attestation matches it (not local-checked).
+    remote_missing = "/tasl7-only/absent-proposer-dir"
+    changed = json.loads(json.dumps(runtime))
+    argv = changed["pinned_argv"]["watchdog"]
+    argv[argv.index(str(info["proposer_dir"]))] = remote_missing
+    changed["watchdog"]["watchdog_argv"] = list(argv)
+    att_path = Path(changed["watchdog_attestation_path"])
+    att_original = att_path.read_bytes()
+    try:
+        att = json.loads(att_original.decode("utf-8"))
+        att["argv"] = list(argv)
+        att["proposer_dir"] = remote_missing
+        att_path.write_text(json.dumps(att, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        changed["watchdog_attestation_sha256"] = _sha_file(att_path)
+        assert not Path(remote_missing).exists()
+        walk = PX.walk_production_paths(
+            changed, launch["binding"], spec=spec, out_root=launch["out"],
+            launch_materials=materials, launch_material_digests=digests)
+        assert walk["paths_checked"] > 0
+    finally:
+        att_path.write_bytes(att_original)
+    # A private token path listed in argv_file_pins is rejected before hashing.
+    bad = json.loads(json.dumps(runtime))
+    token_path = str(info["wrapper_token"])
+    bad["argv_file_pins"][token_path] = _sha_file(info["wrapper_token"])
+    seen_paths: list[str] = []
+    original_sha = PX._sha_file
+    def tracking_sha(path):
+        seen_paths.append(str(Path(path).resolve()))
+        return original_sha(path)
+    monkeypatch.setattr(PX, "_sha_file", tracking_sha)
+    with pytest.raises(PX.ProductionStop, match="never be hashed|must be validated"):
+        PX.walk_production_paths(
+            bad, launch["binding"], spec=spec, out_root=launch["out"],
+            launch_materials=materials, launch_material_digests=digests)
+    assert token_path not in [str(Path(p).resolve()) for p in seen_paths]

@@ -289,6 +289,35 @@ def _heartbeat_freeze_marker_path(out_root: str | Path) -> Path:
     return resolved.with_name(resolved.name + HEARTBEAT_FREEZE_SUFFIX)
 
 
+def _process_alive(pid: int) -> bool:
+    if type(pid) is not int or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    try:
+        state = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8").rsplit(")", 1)[1].split()[0]
+        return state != "Z"
+    except (OSError, IndexError):
+        return True
+
+
+def _read_freeze_marker_owner(marker: Path) -> int:
+    try:
+        payload = json.loads(marker.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ProductionStop(f"the heartbeat freeze marker is unreadable or malformed: {exc}") from exc
+    if not isinstance(payload, dict) or payload.get("schema") != "d3c_heartbeat_freeze/v1" or \
+            type(payload.get("wrapper_pid")) is not int or payload["wrapper_pid"] <= 0:
+        raise ProductionStop("the heartbeat freeze marker is malformed or lacks its wrapper pid")
+    return payload["wrapper_pid"]
+
+
 def _wait_for_heartbeat_resume(out_root: str | Path, events: list[dict[str, Any]]) -> None:
     """Freeze new dispatch while the wrapper's heartbeat-failure marker exists."""
     marker = _heartbeat_freeze_marker_path(out_root)
@@ -297,9 +326,33 @@ def _wait_for_heartbeat_resume(out_root: str | Path, events: list[dict[str, Any]
     events.append({"event": "heartbeat_freeze", "marker": str(marker),
                    "observed_utc": _utc_now().strftime("%Y-%m-%dT%H:%M:%SZ")})
     while marker.exists() or marker.is_symlink():
+        try:
+            wrapper_pid = _read_freeze_marker_owner(marker)
+        except FileNotFoundError:
+            break
+        if not _process_alive(wrapper_pid):
+            raise StructuredDriverLoss(
+                SIGNAL_LOSS_TYPE,
+                "wrapper process exited while the heartbeat freeze marker was active",
+                evidence={"reason": "wrapper_gone_during_freeze", "wrapper_pid": wrapper_pid})
         time.sleep(0.05)
     events.append({"event": "heartbeat_resume", "marker": str(marker),
                    "observed_utc": _utc_now().strftime("%Y-%m-%dT%H:%M:%SZ")})
+
+
+class _DispatchGate:
+    """Per-dispatch heartbeat freeze marker and live watchdog health gate."""
+
+    def __init__(self, out_root: str | Path, *, release_guard: Any = None,
+                 events: list[dict[str, Any]] | None = None):
+        self.out_root = Path(out_root)
+        self.release_guard = release_guard
+        self.events = events if events is not None else []
+
+    def wait_ready(self) -> None:
+        _wait_for_heartbeat_resume(self.out_root, self.events)
+        if self.release_guard is not None:
+            self.release_guard.check_health(require_armed=True)
 
 
 def _read(path: str | Path, label: str, *, synthetic_fixture: bool = False) -> bytes:
@@ -2290,16 +2343,46 @@ PROGRESS_RECORD_KEYS = frozenset({
 
 def reconcile_attempt_root(root: str | Path, spec: R.LaunchSpec, *,
                            operator: str, evidence: str,
+                           binding: Mapping[str, Any] | None = None,
+                           note: Mapping[str, Any] | None = None,
+                           note_digest: str | None = None,
+                           launch_spec_sha256: str | None = None,
                            now: datetime | None = None) -> dict[str, Any]:
     """Write a signed operator reconciliation record for an unsealed dead root.
 
-    Read-only inspection first: verify every journaled completed campaign and
-    audit against its own seal, then write RECONCILIATION.json and seal the
-    root so a recovery attempt (attempt N+1) can import the verified prefix.
+    Read-only inspection first: verify the root is the signed fresh-attempt
+    path for this note/binding/launch spec, verify every journaled completed
+    campaign and audit against its own seal, then write RECONCILIATION.json and
+    seal the root so a recovery attempt (attempt N+1) can import the prefix.
     """
+    if not isinstance(binding, Mapping) or not isinstance(note, Mapping) or \
+            not isinstance(note_digest, str) or not S.HEX.fullmatch(note_digest) or \
+            not isinstance(launch_spec_sha256, str) or not S.HEX.fullmatch(launch_spec_sha256):
+        raise ProductionStop(
+            "operator reconciliation requires the signed note, its digest, the launch binding and the launch spec digest")
+    if binding.get("schema") != S.ADDENDUM_SCHEMA or binding.get("note_sha256") != note_digest or \
+            binding.get("launch_spec_sha256") != launch_spec_sha256:
+        raise ProductionStop("the reconciliation note/binding/launch digests disagree")
+    if note.get("approved") != "true" or note.get("stage") != STAGE or \
+            note.get("classification") != CLASSIFICATION:
+        raise ProductionStop("the reconciliation note is not an approved production note")
+    if note.get("launch_spec_sha256") not in {"<pin>", launch_spec_sha256} or \
+            note.get("paper_commit") != spec.paper_commit or \
+            note.get("harness_commit") != spec.harness_commit:
+        raise ProductionStop("the reconciliation note does not bind this launch spec or its commits")
+    declaration = binding.get("launch_id_and_fresh_attempt_root")
+    prefix = f"{spec.launch_id}:"
+    if not isinstance(declaration, str) or not declaration.startswith(prefix) or \
+            not declaration[len(prefix):]:
+        raise ProductionStop("the reconciliation binding has no signed fresh-attempt-root declaration")
+    if note.get("launch_id_and_fresh_attempt_root") not in {"<pin>", declaration}:
+        raise ProductionStop("the reconciliation note and binding disagree on the fresh-attempt root")
+    declared_root = Path(declaration[len(prefix):]).resolve()
     root_path = Path(root)
     if not root_path.is_dir() or root_path.is_symlink():
         raise ProductionStop("the attempted root is absent, not a directory or a symlink")
+    if root_path.resolve() != declared_root:
+        raise ProductionStop("the reconciliation root differs from the signed fresh-attempt-root declaration")
     try:
         refuse_sealed(root_path)
     except RuntimeError as exc:
@@ -2311,8 +2394,18 @@ def reconcile_attempt_root(root: str | Path, spec: R.LaunchSpec, *,
     for terminal_name in ("STOP.json", "production-summary.json", RECONCILIATION_FILENAME):
         if (root_path / terminal_name).exists() or (root_path / terminal_name).is_symlink():
             raise ProductionStop(f"the attempted root already has {terminal_name}; reconciliation refuses")
-    if (root_path / "SHA256SUMS").exists() or (root_path / "SHA256SUMS").is_symlink():
-        raise ProductionStop("the attempted root already has a seal; an unsealed dead root is required")
+    # A torn SHA256SUMS from a killed seal is untrusted and will be replaced by
+    # the new seal; require the attempt root to contain only attempt structure.
+    allowed_top = {"progress", "audits", "proposer_renewals.jsonl", "analysis-inputs.json",
+                   "SHA256SUMS", *spec.arms}
+    for entry in sorted(root_path.iterdir()):
+        name = entry.name
+        if name in allowed_top:
+            continue
+        if entry.is_file() and not entry.is_symlink() and \
+                name.startswith("sidecar-") and name.endswith(".log"):
+            continue
+        raise ProductionStop(f"unexpected entry in the reconciliation attempt root: {name}")
     expected_units = roster_units(spec)
     expected_campaigns = [R.campaign_id(spec, arm, node, seed) for arm, node, seed in expected_units]
     progress_dir = root_path / PROGRESS_DIR
@@ -2320,9 +2413,13 @@ def reconcile_attempt_root(root: str | Path, spec: R.LaunchSpec, *,
     if progress_dir.exists() or progress_dir.is_symlink():
         if not progress_dir.is_dir() or progress_dir.is_symlink():
             raise ProductionStop("the completion progress path is malformed")
-        progress_files = sorted(progress_dir.iterdir())
-        if any(not item.is_file() or item.is_symlink() for item in progress_files):
-            raise ProductionStop("the completion progress directory contains a non-regular entry")
+        raw_entries = sorted(progress_dir.iterdir())
+        for item in raw_entries:
+            if re.fullmatch(r"\.\d{3}\.json\.tmp-\d+", item.name):
+                continue
+            if not item.is_file() or item.is_symlink():
+                raise ProductionStop("the completion progress directory contains a non-regular entry")
+            progress_files.append(item)
     records: list[dict[str, Any]] = []
     chain_head: str | None = None
     for index, path in enumerate(progress_files):
@@ -2461,6 +2558,24 @@ def reconcile_attempt_root(root: str | Path, spec: R.LaunchSpec, *,
             "record_sha256": _sha_file(root_path / RECONCILIATION_FILENAME),
             "root_seal_sha256": _sha_file(root_path / "SHA256SUMS"),
             "root": str(root_path.resolve())}
+
+
+def reconcile_production_attempt(root: str | Path, note_path: str | Path, note_sha256: str,
+                                 launch_path: str | Path, launch_sha256: str,
+                                 binding_path: str | Path, binding_sha256: str, *,
+                                 operator: str, evidence: str,
+                                 now: datetime | None = None) -> dict[str, Any]:
+    """CLI/operator entry point: verify the signed note/binding, then reconcile."""
+    note, note_digest = load_production_note(note_path, note_sha256)
+    binding = S.load_launch_binding(binding_path, binding_sha256, note_digest)
+    if binding.get("launch_spec_sha256") != launch_sha256:
+        raise ProductionStop("the launch-binding addendum does not bind this launch spec")
+    spec, digest = load_production_spec(launch_path, launch_sha256)
+    if digest != launch_sha256:
+        raise ProductionStop("the production launch spec digest differs")
+    return reconcile_attempt_root(
+        root, spec, operator=operator, evidence=evidence, binding=binding,
+        note=note, note_digest=note_digest, launch_spec_sha256=launch_sha256, now=now)
 
 def validate_production_launch(note: Mapping[str, str], binding: Mapping[str, Any], spec: R.LaunchSpec,
                                runtime: Mapping[str, Any], *, launch_spec_sha256: str,
@@ -2771,6 +2886,12 @@ def walk_production_paths(runtime: Mapping[str, Any], binding: Mapping[str, Any]
     argv_pins = runtime.get("argv_file_pins")
     if not isinstance(argv_pins, dict):
         raise ProductionStop("runtime argv_file_pins must be an object")
+    # Validate declared argument kinds before touching any argv_file_pins path:
+    # a private token path illegally listed in the pin map is rejected without
+    # being read or hashed first.
+    checked.extend(_validate_argv_arguments(
+        runtime, binding=binding, spec=spec, out_root=out_root,
+        launch_materials=launch_materials, launch_material_digests=launch_material_digests))
     for path_text, digest in argv_pins.items():
         path = Path(path_text)
         if not path.is_absolute() or not path.is_file():
@@ -2780,9 +2901,6 @@ def walk_production_paths(runtime: Mapping[str, Any], binding: Mapping[str, Any]
             raise ProductionStop(f"argv file pin differs for {path_text}")
         checked.append({"trail": "argv_file_pins", "path": str(path), "kind": "file", "sha256": actual})
         seen.add(str(path.resolve()))
-    checked.extend(_validate_argv_arguments(
-        runtime, binding=binding, spec=spec, out_root=out_root,
-        launch_materials=launch_materials, launch_material_digests=launch_material_digests))
     pinned_argv = runtime["pinned_argv"]
     batch = runtime.get("batch_dependencies")
     if not isinstance(batch, list) or any(not isinstance(item, str) for item in batch):
@@ -3545,7 +3663,8 @@ class ProductionHarnessCampaign:
 
 def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_root: Path, *,
                                       sidecar_url: str, sidecar_state: dict[str, int | None],
-                                      booster_loader=None, deployment=None):
+                                      booster_loader=None, deployment=None,
+                                      dispatch_gate: Any = None):
     from r1.c3 import d3c_sidecar
     from r1.c3.d3 import adapter
     from r1.c3.train import serialize
@@ -3664,6 +3783,8 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
                 return env, applied
 
             def run(self, run_id, limits, **kwargs):
+                if dispatch_gate is not None:
+                    dispatch_gate.wait_ready()
                 ignored = set(cgroup_parent.iterdir()) if cgroup_parent.is_dir() else set()
                 monitor = S._CoTenancyMonitor(runtime, spec.worker["gpu_uuid"],
                                               sidecar_pid=sidecar_state.get("pid"),
@@ -4018,7 +4139,8 @@ class _MonitoredAuditRunner:
                  node: str, arm: str, seed: int, audit_dir: Path,
                  audit_records: list[dict[str, Any]] | None, state: dict[str, Any] | None,
                  monitor_factory: Callable[..., Any] | None = None,
-                 campaign_state: dict[str, Any] | None = None):
+                 campaign_state: dict[str, Any] | None = None,
+                 dispatch_gate: Any = None):
         self.base_runner = base_runner
         self.spec, self.runtime = spec, runtime
         self.node, self.arm, self.seed = node, arm, seed
@@ -4029,6 +4151,7 @@ class _MonitoredAuditRunner:
         if not isinstance(campaign_state, dict):
             raise ProductionStop("C6 audit campaign sharing state is required")
         self.campaign_state = campaign_state
+        self.dispatch_gate = dispatch_gate
 
     def _new_monitor(self):
         parent = Path(self.runtime["worker_cgroup_parent"])
@@ -4047,6 +4170,8 @@ class _MonitoredAuditRunner:
         return 0
 
     def run(self, run_id: str, limits: Any, **kwargs: Any):
+        if self.dispatch_gate is not None:
+            self.dispatch_gate.wait_ready()
         monitor = self._new_monitor()
         monitor.sample()  # start observation (sample 1)
         monitor.start()
@@ -4148,7 +4273,8 @@ def _default_audit_runner(spec: R.LaunchSpec, runtime: Mapping[str, Any], node: 
                           audit_records: list[dict[str, Any]] | None = None,
                           state: dict[str, Any] | None = None,
                           monitor_factory: Callable[..., Any] | None = None,
-                          campaign_state: dict[str, Any] | None = None) -> A.Runner:
+                          campaign_state: dict[str, Any] | None = None,
+                          dispatch_gate: Any = None) -> A.Runner:
     root, campaign_mod, manager_mod, node_mod, runner_mod = _load_production_harness(runtime)
     cfg = runtime["nodes"][node]
     node_payload = json.loads(_read(cfg["node_spec_path"], f"{node} node spec").decode("utf-8"))
@@ -4161,7 +4287,8 @@ def _default_audit_runner(spec: R.LaunchSpec, runtime: Mapping[str, Any], node: 
         return _MonitoredAuditRunner(
             base, spec=spec, runtime=runtime, node=node, arm=arm, seed=seed,
             audit_dir=audit_dir, audit_records=audit_records, state=state,
-            monitor_factory=monitor_factory, campaign_state=campaign_state)
+            monitor_factory=monitor_factory, campaign_state=campaign_state,
+            dispatch_gate=dispatch_gate)
     return A.HarnessTreeRunner(
         spec_loader=lambda path: node_mod.TrackGNodeSpec.from_mapping(json.loads(Path(path).read_text())),
         runner_factory=factory, limits=limits, runs_root=audit_dir.parent / "audit_runs",
@@ -4465,6 +4592,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         S._validate_live_checkout(repo, spec)
         S._validate_harness_checkout(runtime, spec)
     out.mkdir(parents=True, exist_ok=False)
+    previous_signal_handlers, signal_state = _install_driver_signal_handlers()
     lease = None
     sidecar = None
     sidecar_started = False
@@ -4490,55 +4618,6 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         dict(record) for record in prior_audit_pool
         if isinstance(record, Mapping) and
         (record.get("arm"), record.get("node"), record.get("instance_seed")) in completed_units]
-    prior_completed_co_tenancy: list[dict[str, Any]] = []
-    progress_chain_head: str | None = None
-    progress_count = 0
-    for cid in completed_ids:
-        info = completed_inputs[cid]
-        records.append(info["campaign_record"])
-        audits.append(info["audit_row"])
-        admissions.append(info["admission"])
-        analysis_campaign_rows.append(info["analysis_row"])
-        done.append(cid)
-        campaign_provenance.append(info["provenance"])
-        prior_rows = info["admission"].get("co_tenancy", [])
-        if isinstance(prior_rows, list):
-            prior_completed_co_tenancy.extend(
-                dict(row) for row in prior_rows if isinstance(row, Mapping))
-        unit = info["unit"]
-        prior_audit_slice = [dict(record) for record in audit_co_tenancy_records
-                             if isinstance(record, Mapping) and
-                             (record.get("arm"), record.get("node"), record.get("instance_seed")) == unit]
-        prior_worker_ids = sorted(
-            row.get("run_id") for row in prior_rows
-            if isinstance(row, Mapping) and isinstance(row.get("run_id"), str))
-        imported_flag = info["analysis_row"]["card_to_itself"]
-        imported_progress = {
-            "schema": PROGRESS_SCHEMA, "index": progress_count,
-            "stage": STAGE, "launch_id": spec.launch_id, "attempt": spec.attempt,
-            "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
-            "pins": dict(spec.pins), "campaign_id": cid,
-            "arm": unit[0], "node": unit[1], "instance_seed": unit[2],
-            "campaign_seal_sha256": info["provenance"]["campaign_seal_sha256"],
-            "audit_seal_sha256": info["provenance"]["audit_seal_sha256"],
-            "campaign_record": _json_copy(info["campaign_record"]),
-            "audit_row": _json_copy(info["audit_row"]),
-            "admission": _json_copy(info["admission"]),
-            "analysis_row": _json_copy(info["analysis_row"]),
-            "co_tenancy": _json_copy(prior_rows if isinstance(prior_rows, list) else []),
-            "audit_co_tenancy": prior_audit_slice,
-            "worker_run_ids": prior_worker_ids,
-            "campaign_flag_entry": {
-                "card_to_itself": imported_flag, "foreign_seen": not imported_flag,
-                "runs_seen": len(prior_worker_ids)},
-            "audit_monitoring": True,
-            "previous_progress_sha256": progress_chain_head,
-            "source_root": info["provenance"]["root"],
-            "source_attempt": info["provenance"]["attempt"],
-            "source_paper_commit": info["run_record"]["paper_commit"],
-        }
-        progress_chain_head = _write_completion_progress(out, progress_count, imported_progress)
-        progress_count += 1
     renewals = list(runtime.get("proposer_renewal_chain", []))
     state: dict[str, Any] = getattr(campaign_factory, "shared_resource_loss_state", {}) if campaign_factory is not None else {}
     if not isinstance(state, dict):
@@ -4549,9 +4628,57 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     current_co_before = 0
     current_worker_before = 0
     current_audit_before = 0
+    prior_completed_co_tenancy: list[dict[str, Any]] = []
+    progress_chain_head: str | None = None
+    progress_count = 0
     freeze_events: list[dict[str, Any]] = []
-    previous_signal_handlers, signal_state = _install_driver_signal_handlers()
     try:
+        for cid in completed_ids:
+            info = completed_inputs[cid]
+            records.append(info["campaign_record"])
+            audits.append(info["audit_row"])
+            admissions.append(info["admission"])
+            analysis_campaign_rows.append(info["analysis_row"])
+            done.append(cid)
+            campaign_provenance.append(info["provenance"])
+            prior_rows = info["admission"].get("co_tenancy", [])
+            if isinstance(prior_rows, list):
+                prior_completed_co_tenancy.extend(
+                    dict(row) for row in prior_rows if isinstance(row, Mapping))
+            unit = info["unit"]
+            prior_audit_slice = [dict(record) for record in audit_co_tenancy_records
+                                 if isinstance(record, Mapping) and
+                                 (record.get("arm"), record.get("node"), record.get("instance_seed")) == unit]
+            prior_worker_ids = sorted(
+                row.get("run_id") for row in prior_rows
+                if isinstance(row, Mapping) and isinstance(row.get("run_id"), str))
+            imported_flag = info["analysis_row"]["card_to_itself"]
+            imported_progress = {
+                "schema": PROGRESS_SCHEMA, "index": progress_count,
+                "stage": STAGE, "launch_id": spec.launch_id, "attempt": spec.attempt,
+                "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
+                "pins": dict(spec.pins), "campaign_id": cid,
+                "arm": unit[0], "node": unit[1], "instance_seed": unit[2],
+                "campaign_seal_sha256": info["provenance"]["campaign_seal_sha256"],
+                "audit_seal_sha256": info["provenance"]["audit_seal_sha256"],
+                "campaign_record": _json_copy(info["campaign_record"]),
+                "audit_row": _json_copy(info["audit_row"]),
+                "admission": _json_copy(info["admission"]),
+                "analysis_row": _json_copy(info["analysis_row"]),
+                "co_tenancy": _json_copy(prior_rows if isinstance(prior_rows, list) else []),
+                "audit_co_tenancy": prior_audit_slice,
+                "worker_run_ids": prior_worker_ids,
+                "campaign_flag_entry": {
+                    "card_to_itself": imported_flag, "foreign_seen": not imported_flag,
+                    "runs_seen": len(prior_worker_ids)},
+                "audit_monitoring": True,
+                "previous_progress_sha256": progress_chain_head,
+                "source_root": info["provenance"]["root"],
+                "source_attempt": info["provenance"]["attempt"],
+                "source_paper_commit": info["run_record"]["paper_commit"],
+            }
+            progress_chain_head = _write_completion_progress(out, progress_count, imported_progress)
+            progress_count += 1
         if live:
             runtime_attestation = _validate_live_runtime_production(
                 runtime, spec, signed_utc=note["signed_utc"], opener=proposer_probe, now=now)
@@ -4580,10 +4707,16 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         lease.acquire()
         lease_started = time.monotonic()
         sidecar_state: dict[str, int | None] = {"pid": None, "forecast_active": False}
+        dispatch_gate = _DispatchGate(out, release_guard=release_guard, events=freeze_events)
         if campaign_factory is None:
             campaign_factory = build_production_campaign_factory(
                 spec, runtime, out, sidecar_url=runtime["sidecar_url"], sidecar_state=sidecar_state,
-                deployment=deployment)
+                deployment=deployment, dispatch_gate=dispatch_gate)
+        elif hasattr(campaign_factory, "__dict__"):
+            try:
+                campaign_factory.dispatch_gate = dispatch_gate
+            except Exception:
+                pass
         state = getattr(campaign_factory, "shared_resource_loss_state", state)
         if not isinstance(state, dict):
             state = {}
@@ -4613,9 +4746,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     # Heartbeat failure freezes new dispatch (not the in-flight
                     # campaign): wait for the wrapper marker to clear. A live
                     # watchdog identity check runs before every dispatch.
-                    _wait_for_heartbeat_resume(out, freeze_events)
-                    if release_guard is not None:
-                        release_guard.check_health(require_armed=True)
+                    dispatch_gate.wait_ready()
                     if arm == "A5":
                         if not sidecar_started:
                             if admission_factory is None and isinstance(host_probe, _ProductionHostProbe):
@@ -4716,11 +4847,10 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                         runner = _default_audit_runner(
                             spec, runtime, node, audit_target, arm=arm, seed=seed,
                             audit_records=audit_co_tenancy_records, state=state,
-                            campaign_state=audit_campaign_state)
+                            campaign_state=audit_campaign_state, dispatch_gate=dispatch_gate)
                     else:
                         runner = audit_runner_factory(node, target, arm, seed)
-                    if release_guard is not None:
-                        release_guard.check_health(require_armed=True)
+                    dispatch_gate.wait_ready()
                     row = run_production_audit(
                         spec, runtime, target, audit_target, node=node, seed=seed, runner=runner,
                         code_state_hasher=getattr(campaign_factory, "code_state_hasher", None) or _gate_a_hasher)
@@ -5063,11 +5193,15 @@ def main(argv=None) -> int:
         parser.add_argument(f"--{name}", required=False)
     args = parser.parse_args(argv)
     if args.reconcile_root:
-        if not args.launch or not args.launch_sha256 or not args.operator or not args.evidence:
-            parser.error("--reconcile-root requires --launch, --launch-sha256, --operator and --evidence")
-        spec, _ = load_production_spec(args.launch, args.launch_sha256)
-        result = reconcile_attempt_root(args.reconcile_root, spec,
-                                        operator=args.operator, evidence=args.evidence)
+        required_reconcile = ("note", "note-sha256", "binding", "binding-sha256",
+                              "launch", "launch-sha256", "operator", "evidence")
+        if any(not getattr(args, name.replace("-", "_")) for name in required_reconcile):
+            parser.error(
+                "--reconcile-root requires --note, --note-sha256, --binding, --binding-sha256, "
+                "--launch, --launch-sha256, --operator and --evidence")
+        result = reconcile_production_attempt(
+            args.reconcile_root, args.note, args.note_sha256, args.launch, args.launch_sha256,
+            args.binding, args.binding_sha256, operator=args.operator, evidence=args.evidence)
         print(json.dumps(result, indent=1, sort_keys=True))
         return 0
     for name in ("note", "note-sha256", "binding", "binding-sha256", "launch", "runtime", "out-root"):
