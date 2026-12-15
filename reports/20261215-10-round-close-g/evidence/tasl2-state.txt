@@ -1,0 +1,18 @@
+# TASL-2 read-only reachability checks at 2026-12-15T09:15:21Z
+## From Mac: ssh dowling@100.120.160.70 (BatchMode, ConnectTimeout=8)
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_rc=255
+## From TASL-7: ping and TCP/22
+Tue Dec 15 09:15:31 AM UTC 2026
+TASL-7
+ping:
+PING 100.120.160.70 (100.120.160.70) 56(84) bytes of data.
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1039ms
+
+ping_rc=1
+tcp22:
+tcp_rc=124
+tasl7_probe_rc=0
+note: no submission or retry attempted; last verified state before outage was idle with both node-preflight jobs terminal.

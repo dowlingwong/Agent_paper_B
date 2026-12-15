@@ -1,0 +1,40 @@
+# Queue and repository state at 2026-12-15T09:15:37Z
+origin/main 3ab5a3be680971647a19a05becb8754b35161139
+origin/coord/coordinator 1d425592b05b43e5bfc55aa5f866e51186c25aa7
+origin/coord/compute 5162be40f3dc3694c2597c90cc3838152092cb2c
+origin/coord/local d98177d7683764b6298d3851d314492b730e510a
+origin/coord/writer d9e3fa23881764bfc484781949251a6d0b3f2b54
+planning_revision d24a0159efe51d4ca382e2299a9fb592050d93fa
+planning_vs_main_canon_diff:
+  canon/PAPER_B_PLAN.md IDENTICAL
+  canon/PAPER_C_PLAN.md IDENTICAL
+  docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md IDENTICAL
+  docs/r1/runbooks/BATCH_EXECUTION.md IDENTICAL
+coordinator_tip_subject: 1d425592b 2026-12-15 10:08:11 +0100 coord: 10:07 — TASL-2 unreachable (FYI author)
+coordinator_COORDINATOR_holder: holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+compute_latest_report_commit: 5162be40f 2026-12-15 09:41:59 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; hosts idle
+new_coordinator_commits_since_1d425592b:
+compute_task_cards_latest:
+20261213-14-remote-storage-inventory.md
+20261213-15-sweep1-table-hash.md
+20261213-16-batch-accounting-fixes.md
+20261213-17-gate-step5-attempt2.md
+20261213-18-batch-gpu-conditions.md
+20261213-19-ablation-inventory-addendum.md
+20261213-20-remote-scratch-reclaim.md
+20261213-90-storage-inventory.md
+compute_task_cards_20261214_or_20261215:
+  none
+coordinator_STATE_current_inspections:
+
+**09:07 heartbeat:** holder OK; Local implementing the production driver (step 94); Compute: watchdog suite terminal, cleaning its own round worktrees;
+Writer idle pending the driver and the author's answers.
+
+**09:37 heartbeat:** holder OK; Local running production-driver tests (long command); Writer flagged recovery-eligibility checks for R4 (e4e39a3b); Compute idle.
+
+**10:07 inspection:** TASL-2 unreachable since ≈08:41Z (SSH timeout; ping 2/2 lost from TASL-7) — nothing running there; needed for D.3c production and
+Local's remote test lanes. Author informed (FYI). Local running its production-driver suite locally (41 min). Writer reported a shared-campaign
+classification discrepancy in R4 (d9e3fa23) — goes to the R4 Tier-E.
+for_compute_handoffs_in_20261215_reports:
+  none
+report_branch_remote_ref:

@@ -1,0 +1,31 @@
+# deepthought / ETP pool read-only state at 2026-12-15T09:15:08Z
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Tue Dec 15 09:15:10 UTC 2026
+deepthought
+condor_q_dwong:
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+condor_q_all:
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+condor_status_total:
+
+  X86_64/LINUX   568     9     529        29       0          0      1        0      0
+
+         Total   568     9     529        29       0          0      1        0      0
+gpu:
+0 MiB, 12288 MiB
+0 MiB, 12288 MiB
+0 MiB, 12288 MiB
+0 MiB, 12288 MiB
+procs:
+1103553 bash -c      date -u     hostname     echo "condor_q_dwong:"     condor_q dwong 2>&1 | tail -4     echo "condor_q_all:"     condor_q 2>&1 | tail -4     echo "condor_status_total:"     condor_status -total 2>&1 | tail -4     echo "gpu:"     nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader 2>&1     echo "procs:"     ps -u dwong -o pid=,args= | awk "/[f]ake_llama|[r]1_prepare|paperb|[p]ytest/ {print}"   
+1103610 awk /[f]ake_llama|[r]1_prepare|paperb|[p]ytest/ {print}
+3951598 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+ssh_rc=0

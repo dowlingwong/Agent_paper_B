@@ -1,0 +1,11 @@
+# Assigned compute worktree state at 2026-12-15T09:15:38Z
+worktree: /Users/wongdowling/Documents/agent_paper_B-workers/compute
+branch: compute-20261209-round155
+HEAD: b787b04b9bc52df53fcedafec55c928a1e639bcf
+status_counts:
+ 658 ??
+ 318 AD
+   2 MM
+staged_summary:
+ 320 files changed, 5526 insertions(+), 39 deletions(-)
+note: read-only inspection only; no files changed, staged entries preserved untouched.
