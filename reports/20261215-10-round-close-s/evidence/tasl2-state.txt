@@ -1,0 +1,40 @@
+capture_utc=2026-12-15T16:49:47Z
+--- ssh alias tasl2
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_tasl2_rc=255
+--- ssh dowling@100.120.160.70
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_ip_rc=255
+--- ping
+PING 100.120.160.70 (100.120.160.70): 56 data bytes
+Request timeout for icmp_seq 0
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+ping_rc=2
+--- tailscale ping
+2026-12-15 17:50:10.999 Tailscale[13258:431374219] NetworkStorageDB:_openDBReadConnections: failed to open read connection to DB @ /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-15 17:50:11.000 Tailscale[13258:431374219] The read-connection to the DB=/Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-15 17:50:11.002 Tailscale[13258:431374219] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-15 17:50:11.002 Tailscale[13258:431374219] DEBUG: there is no SQL cache DB located at /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db.
+2026-12-15 17:50:11.002 Tailscale[13258:431374219] DEBUG: there is no SQL cache DB located at /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db-shm.
+2026-12-15 17:50:11.002 Tailscale[13258:431374219] DEBUG: there is no SQL cache DB located at /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db-wal.
+ping "100.120.160.70" timed out
+ping "100.120.160.70" timed out
+2026/12/15 17:50:20 no reply
+ts_ping_rc=1
+--- tailscale status peer
+100.120.160.70  tasl-2.tail01023.ts.net   calt2008lzx@     linux    active; relay "lax"; offline, last seen 18h ago, tx 2652 rx 0  
+--- from TASL-7: ping/TCP22/tailscale ping to TASL-2
+2026-12-15T16:50:21Z
+PING 100.120.160.70 (100.120.160.70) 56(84) bytes of data.
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1016ms
+
+ping_rc=1
+tcp22_rc=124
+ping "100.120.160.70" timed out
+ping "100.120.160.70" timed out
+no reply
+ts_ping_rc=1
