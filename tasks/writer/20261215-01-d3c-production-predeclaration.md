@@ -28,3 +28,7 @@ author" markers, cite the row, make §6/§8.4 consistent; fold in the classifica
 (a) Recovery wording: the unit is the interrupted campaign plus its audits; verified completed campaigns are kept as immutable inputs; remove "reissue a
 single lost operation". (b) Pre-specify the sensitivity analysis excluding card_to_itself=false campaigns: estimator, interval, minimum pairs, and what is
 reported if too few pairs remain. (c) Audits: shared-card audit timeout/OOM = infrastructure loss. Keep all else; report the diff.
+
+## 15 Dec ~17:25 — integrated Tier-E REVISE (narrow): prepare R7 after Local's next tip — signal-handled STOP + operator reconciliation record; heartbeat
+freeze-then-stop rule; coordinator-signed escalation for a second loss on one campaign; two-host binding (port equality, TASL-7 attestation, live /health);
+max_tokens 4096; resolve §8.3/§8.5 as the reviewer's new section recommends (coord/coordinator reports/20261215-d3c-production-r3-review.md).

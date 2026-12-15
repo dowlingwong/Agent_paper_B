@@ -358,3 +358,170 @@ Then bind the code by hash before any analysis.
    the proposer must be restarted, freshly attested after signature, and staged with the hardened watchdog.
 7. Report `max(150, reviewed central) = 150` GPU-h (plan 111.54) to the author before signature. Then the
    separate launch note and binding addendum.
+
+---
+
+# Integrated re-review — driver `c65d43e0`, R6 `90bee5d4` (15 Dec 2026, evening)
+
+**Targets.** Integrated code `origin/local-20261215-02-d3c-production-driver` @ `c65d43e0fd39702f7771df72edfdbd503fcc1e0e`
+(tree `9e3cea90…`; all eight §3.4 hashes re-verified: driver `e5df28b2…`, runner `6ca8b0db…` (unchanged), wrapper
+`560270c3…`, sender `b9c950f1…`, watchdog `9f76088f…` (= component), three test files). R6 on
+`origin/writer-20261215-01-r6-argv` @ `90bee5d4`. Writer note `origin/coord/writer:reports/20261215-01-r6-argv.md`;
+Local report `origin/coord/local` `e46c85c9`. Read-only; tests run in shared scratch clones. Focused lanes at `c65d43e0` (macOS, Python 3.12.8, harness `51c4a169`): `test_d3c_production.py` + `test_d3c_production_wrapper.py` + `test_d3c_proposer_release_watchdog.py` **61 passed, 0 skipped**. No signal handler is installed by the driver or its imports (`d3c_smoke` only sends SIGINT to the sidecar).
+
+## Verdict: REVISE (narrow). Not signable yet, but close.
+
+My five R5 items are closed in code and text. Three new defects remain, all in the infrastructure-loss path,
+and each could permanently block an otherwise valid production run:
+- a killed or reset driver cannot be recovered;
+- one failed heartbeat kills the driver;
+- a second loss on the same unit can never be cleared.
+
+The Writer's two host-binding observations come from synthetic fixtures, but they point to a real missing
+check.
+
+## My five R5 items
+
+| Item | Status at `c65d43e0` |
+|---|---|
+| A. Affected-unit recovery | **Closed.** `run_production` attempt > 1 imports hash-verified completed campaigns (ordered prefix, seals, provenance, audit co-tenancy, flags) and reruns from the interrupted campaign. Unit = `interrupted_campaign_and_audits`, matching R6 §8.4. Attempt 1 cannot import, "nothing to recover" is refused, and a non-allowlisted prior loss is refused. Remaining gaps are in findings F1/F3. |
+| B. Fail-closed sharing flag | **Closed.** I re-ran my four probes with ledger IDs. A replaced monitor ID, zero rows against a 20-run ledger, a raw sample with a foreign process under clean flags, and `rows=None` → all `(False, reason)`. An audit sighting also forces `False`. Both production call sites pass ledger and worker-interval IDs. Residual: the resolver still returns `True` when called without ledger IDs. Make `ledger_run_ids` mandatory. |
+| C. Audit co-tenancy | **Closed.** The default audit runner is monitored. `validate_audit_co_tenancy` reconciles against the C6 record. A shared-card audit timeout or OOM is a resource loss, and imports require `audit_monitoring=true`. |
+| D. Sensitivity estimator | **Closed in text.** R6 §6.2 fully pre-specifies it: retention rule, n bands 0 / 1–5 / 6–11 / 12, PCG64(20261211) whole-start bootstrap with 10,000 draws, linear quantiles, a 15-row schema, and exact agreement with C7 at n = 12. Code still to be written, reviewed and bound before analysis, as R6 says. |
+| E. Minors | Partial. `max_tokens == 4096` is **still not enforced** (positive only, L1292–1300). Renewal still copies `lease_held=true`. Both are listed in R6 §8.5(3). |
+
+## New findings
+
+**F1. A killed, reset or SIGTERMed driver leaves an attempt that cannot be recovered. Blocking.**
+- Recovery requires a sealed `STOP.json` with an allowlisted `loss_type` (`_validate_prior_attempts_data`,
+  `recoverable = … loss_type in ALLOWLISTED_INFRA_LOSSES`).
+- `loss_type` comes only from matching exception text (`classify_driver_loss`).
+- The driver installs no signal handlers.
+
+So the R1-CARD-SHARE (3) losses "a kill, a reset" can never produce a recoverable root: SIGKILL, host
+reboot, the kernel OOM killer on the driver, a wrapper SIGTERM, or a TASL-2 power or SSH loss. The same
+applies to any infrastructure failure whose text does not match. The stage would then be blocked unless the
+code changes. Two fixes are needed:
+- **Signal handling.** Install SIGTERM/SIGHUP/SIGINT handlers that raise a typed exception. Seal a STOP
+  with an allowlisted type, for example `operator_freeze` or `confirmed_kill_or_reset`, classified only
+  under the conditions in §8.4.
+- **Operator reconciliation tool.** Add a reviewed, hash-bound tool for an unsealed dead root. It verifies
+  the terminal job state and ownership, verifies every completed campaign's own seal, writes an operator
+  STOP record naming the cause and the interrupted unit (coordinator-signed digest in the next binding),
+  and seals the root.
+
+Test both with fabricated kills during search and during C6. This is what R6 §8.4 calls the "reviewed
+operator procedure". It does not yet exist.
+
+**F2. The wrapper kills the driver on the first failed heartbeat. Blocking; it also contradicts R6 §8.3(3).**
+`_read_sender` sets `first_heartbeat_failure` on the first `HEARTBEAT_FAILED` line. The main loop then
+`_terminate`s the driver (5 s grace). R6 says "freeze new dispatch, log and alert, check ownership". Killing
+the in-flight campaign is a different action.
+
+Over ~45 h at one beat per 5 s (~32,000 beats with 5 s HTTP timeouts across the tailnet), at least one
+transient failure is likely. Each one would now abort a campaign and, through F1, leave an unrecoverable
+root.
+
+Recommended rule:
+- First failure: alert, and write a freeze marker that the driver checks before each admission, so no new
+  campaign starts.
+- Sender exit after 3 failures, or an identity change: terminate the driver through the F1 handler, which
+  seals an allowlisted STOP.
+- Otherwise rely on the watchdog. After 20 s of silence it releases the proposer. The in-flight call then
+  fails, and the driver seals a `manager_transport_loss`.
+
+Rebind R6 §8.3 to the implemented rule.
+
+**F3. A second loss on the same unit blocks production permanently. Mandatory.**
+`run_production` raises "a second loss on the same unit stops automation" whenever the latest failed unit
+appeared in any earlier attempt. There is no override. R1-CARD-SHARE (3) says "the number of attempts is not
+limited". R6 §8.4 intends "escalate for reconciliation before any further action", not a permanent refusal.
+Long Breakout campaigns on a shared TASL-2 can plausibly lose the same unit twice.
+
+Add an escalation input: a coordinator-signed record, hash-bound in the launch binding, that names the unit
+and its prior losses and authorizes one further attempt. Test it.
+
+**F4. Host binding: real validation gap shown by fixture artefacts. Mandatory; see the §8.3 resolution
+below.**
+- `validate_watchdog_config` checks hashes and that `pinned_argv` equals the watchdog argv. It never
+  relates the client `base_url` to the listener's `--bind/--port`, nor the watchdog `--lease` /
+  `--proposer-dir` to the TASL-7 proposer attestation (`lease_path`) or identity.
+- `walk_production_paths` checks `--lease` and `--proposer-dir` as local files and directories on the
+  driver host (TASL-2).
+- Neither the wrapper nor `ReleaseGuard` calls `GET /health`.
+
+The fixture values (loopback 18090 against TASL-7:8097; the worker's first lease path) are synthetic. Even
+so, the code would accept the same mismatch in production. The lease case is not detectable by strings in
+any case: in the smoke both hosts used the identical path `/home/dowling/r1_locks/gpu0.lock`. A misrouted
+URL (the launch-08 `.51`/`.50` confusion, or a stale watchdog on the same port) would accept heartbeats while
+the real proposer is never released.
+
+**F5. Minor.**
+- The resolver accepts calls without a ledger (F-B residual).
+- `max_tokens` is not enforced (E).
+- The sender's identity fallback differs by platform (`proc:` / `psutil:` / `ps:`). That is fine on Linux,
+  but Gate A should confirm that the `proc:` scheme is used on both hosts, so the wrapper and sender tokens
+  agree.
+- Local's matched full suite for `c65d43e0` is not reported yet. The component watchdog suite covers
+  `8f137627` only, and the sender changed since then (`a0192dc4` → `b9c950f1`).
+
+## Recommended resolution of R6 §8.3 (two hosts)
+
+1. **Static.** Require `urlparse(watchdog.base_url).port == int(watchdog_argv[--port])`. The host may differ,
+   because the smoke legitimately used client `.50` against bind `.51`, but both must be bound. Treat the
+   watchdog-side `--proposer-dir`, `--lease` and `--token-file` as **remote (TASL-7)** kinds. Do not check
+   them on TASL-2. Require `--lease` == the TASL-7 proposer attestation's `lease_path` and `--proposer-dir`
+   == the identity's proposer directory.
+2. **TASL-7 attestation.** Compute writes a hash-bound TASL-7 record (watchdog PID and `/proc` start-time
+   identity, exact argv read from `/proc/<pid>/cmdline`, file sha256s, proposer-dir listing, lease holder)
+   at staging. This works like the proposer attestation, and the launch binding pins it.
+3. **Live, before the first heartbeat and at every root check.** The driver/wrapper calls
+   `GET {base_url}/health` and requires all of the following, else STOP before dispatch:
+   - `status=ok`, `released=false`;
+   - `pid` == the attested watchdog PID;
+   - `proposer_dir` and `lease_path` == the bound argv;
+   - after the first beat, `armed=true` with `count` increasing.
+4. **Gate A negatives.** Wrong port, substituted lease, missing remote directory, a second watchdog on
+   another port, and a stale watchdog from a prior attempt.
+
+## Recommended resolution of R6 §8.5
+
+Accept the §8.5 table as the Gate-A acceptance list, with these changes before signature:
+- add F1–F3 as code items with tests (kill and reset recovery through the operator tool; freeze semantics;
+  escalation record);
+- enforce `max_tokens == 4096` and make `ledger_run_ids` mandatory in the resolver;
+- for lease ownership on renewal, either observe the TASL-7 flock holder through the TASL-7 record in (2)
+  at each root, or state explicitly that the adapter's `lease_path` plus Compute's per-round G8-2 check is
+  the accepted evidence;
+- keep the open checks 1–4 as Gate A rehearsals: interrupt campaign k during search and during C6, require
+  byte-identical 1…k−1 and one fresh k, and 144 unique completions.
+
+## Definitive list before the coordinator signs
+
+1. **Code.** F1 (signal handling + operator reconciliation tool), F2 (freeze-not-kill), F3 (escalation
+   record), F4 (static port/remote-kind checks + live `/health` identity check + TASL-7 watchdog
+   attestation), `max_tokens == 4096`, mandatory ledger IDs. Rehash everything and re-run independent code
+   review.
+2. **Suites.** Local's matched full paper suite at the final integrated tip against `97417f5e`/`25c9355c`
+   (zero new FAILED/ERROR IDs, no required skip); harness unchanged at `51c4a169` (G6-1 stands); focused
+   lanes with zero skips on Linux, including both marker checks.
+3. **R7 text.** Bind the final commit, tree and hashes; fill `integration_report_*`; record the F2 freeze
+   rule, the F3 escalation rule and the F4 two-host procedure; keep §6.2 and §8.4 unchanged.
+4. **Independent Tier E acceptance** of R7 and of the exact integrated commit.
+5. **Hosts.**
+   - TASL-2: reachable again, health and cgroup checks, zero foreign processes at admission.
+   - TASL-7: the foreign 6 GiB process gone or reconciled. The proposer needs ~19.6 GB of GGUF weights
+     plus KV on a 24 GB card, so a 6 GiB co-tenant likely prevents the proposer from starting at all.
+   - Fresh proposer start after signature, attestation, and the hardened watchdog staged with `9>&-`.
+6. **Gate A on TASL-2/TASL-7** (separate engineering authority), covering everything in R6 §8.3–8.5 and the
+   F1–F4 negatives:
+   - wrapper SIGKILL, driver loss, stalled client and failed release, all ≤ 60 s;
+   - one transient heartbeat failure that does not kill the driver;
+   - a >600 s reply under a simulated clock;
+   - attestation at the 12 h and 24 h boundaries;
+   - sidecar peak at call 80;
+   - Breakout with no data directory, the 8 GiB scope and the fork/join probe;
+   - the 3 × 4 stub rehearsal through C6;
+   - interrupt-k recovery during search and during C6, plus a kill/reset recovery through the operator tool.
+7. Report `max(150, reviewed central) = 150` GPU-h (plan 111.54) to the author. Then sign, followed by the
+   separate production launch note and binding addendum.

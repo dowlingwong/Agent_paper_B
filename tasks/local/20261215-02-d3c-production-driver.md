@@ -43,3 +43,16 @@ output root to be EXISTING FILES when they appear in the argument lists — 8/8 
 by its declared kind (file → exists + hash; dir → exists; URL → parse; fresh root → must NOT exist, parent exists). Keep file verification and the
 fresh-root requirement. Add a FULL synthetic rehearsal with the production argument list (all kinds). Fix the R12 minors. Focused + matched + review;
 report the tip. Then R6 + driver → integrated Tier-E.
+
+## 15 Dec ~17:25 — integrated Tier-E: REVISE (narrow) — all earlier items closed; 61 tests pass; sharing fails closed. Fix these (coordinator rulings)
+1. **Killed-driver recoverability:** install SIGTERM/SIGINT/SIGHUP handlers that seal a STOP record with a STRUCTURED loss type (not parsed from error text);
+   build the operator reconciliation tool R6 assumes: for an attempt with no sealed STOP (kill -9, reboot), it inspects the root read-only, verifies completed
+   campaigns by their seals, writes a signed reconciliation record (loss type "host_or_kill", operator, evidence), so the recovery run can start. Tests.
+2. **Heartbeat:** first failed heartbeat → alert + freeze dispatch (no new campaign/run); stop the driver only if the sender process exits or an identity
+   (pid/proposer_dir/lease) changes; resume dispatch when heartbeats return. Tests.
+3. **Second loss on the same campaign:** do not block forever — require a coordinator-signed escalation record (file schema + verification) to permit a
+   further recovery of that campaign. Tests.
+4. **Two-host binding:** client URL port must equal the listener port; TASL-7 paths verified through a Compute attestation produced ON TASL-7 (bound by hash);
+   live `/health` check (pid, proposer_dir, lease) before every dispatch. Tests.
+5. Minors: enforce max_tokens == 4096; ledger IDs mandatory.
+Then: full matched suite at the final tip, independent review, report. Writer updates R6 → R7 to match (incl. §8.3/§8.5 per the reviewer's section).
