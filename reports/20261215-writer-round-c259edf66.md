@@ -18,7 +18,7 @@ When the analysis retained repeated edits, A5's estimate rose to +0.113 but its 
 
 ## Verification
 
-[Research main](https://github.com/dowlingwong/Agent_paper_B/tree/4b34b38c5e3403462ad969cc10eeb641ac64d4d1) `4b34b38c5e3403462ad969cc10eeb641ac64d4d1` includes planning revision `d24a0159efe51d4ca382e2299a9fb592050d93fa`. PLAN §10 through 15 Dec (b). [Queue](https://github.com/dowlingwong/Agent_paper_B/blob/c259edf66f078d131d6d0a1de9778997c1f01117/STATE.md) `c259edf66f078d131d6d0a1de9778997c1f01117`. Report branch `writer-queue-check-20261215-c259edf66` from `coord/writer` at `5d4cbf16f4893e61db4bee880333d531e989abc9`.
+[Research main](https://github.com/dowlingwong/Agent_paper_B/tree/4b34b38c5e3403462ad969cc10eeb641ac64d4d1) `4b34b38c5e3403462ad969cc10eeb641ac64d4d1` includes planning revision `d24a0159efe51d4ca382e2299a9fb592050d93fa`. PLAN §10 through 15 Dec (b). [Queue](https://github.com/dowlingwong/Agent_paper_B/blob/c259edf66f078d131d6d0a1de9778997c1f01117/STATE.md) `c259edf66f078d131d6d0a1de9778997c1f01117`. Verified [report branch](https://github.com/dowlingwong/Agent_paper_B/commit/c7deb1ef5d86103f986a4e889f419919bd4fb2ab) `writer-queue-check-20261215-c259edf66` at `c7deb1ef5d86103f986a4e889f419919bd4fb2ab` from `coord/writer` at `5d4cbf16f4893e61db4bee880333d531e989abc9`.
 
 [paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript/tree/d5e18e890eb9fdcc0f59659fb79121a6a3b4699c) `main` at `d5e18e890eb9fdcc0f59659fb79121a6a3b4699c` matches the published research pin. Decided alone to check the printed gate tables for [writer/20261213-26](20261213-26-gate-manuscript-fix.md) and preview wording in separate clean checkouts. No edits to LaTeX, figures, evidence or assigned indexes.
 
