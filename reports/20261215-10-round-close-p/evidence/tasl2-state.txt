@@ -1,0 +1,21 @@
+capture_utc=2026-12-15T15:02:36Z
+--- ssh alias tasl2
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_tasl2_rc=255
+--- ssh dowling@100.120.160.70
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_ip_rc=255
+--- ping
+Request timeout for icmp_seq 0
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+ping_rc=2
+--- tailscale ping
+2026-12-15 16:02:56.415 Tailscale[77974:429602369] NetworkStorageDB:_openDBReadConnections: failed to open read connection to DB @ /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-15 16:02:56.415 Tailscale[77974:429602369] The read-connection to the DB=/Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-15 16:02:56.416 Tailscale[77974:429602369] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db.  Error=14. Cause=unable to open database file
+ping "100.120.160.70" timed out
+ts_ping_rc=124
+--- tailscale status peer
+100.120.160.70  tasl-2.tail01023.ts.net   calt2008lzx@     linux    active; relay "lax", tx 4368 rx 0                                                  

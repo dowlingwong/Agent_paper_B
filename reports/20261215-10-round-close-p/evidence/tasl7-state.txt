@@ -1,0 +1,81 @@
+capture_utc=2026-12-15T15:03:07Z
+hostname=TASL-7
+user=dowling
+uptime_s=2026-12-07 00:44:20
+proc_uptime=713927
+boot_id=afe8302b-94e4-4026-a8d1-3d4360c5c647
+kernel=6.8.0-149-generic
+load=0.22 0.13 0.04
+--- ping/tcp/tailscale to TASL-2
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1053ms
+
+ping_rc=1
+tcp22_rc=124
+ping "100.120.160.70" timed out
+ts_ping_rc=124
+--- nvidia-smi
+name, memory.total [MiB], memory.used [MiB], utilization.gpu [%], driver_version
+NVIDIA GeForce RTX 4090, 24564 MiB, 12019 MiB, 0 %, 580.196.07
+--- compute apps count/memory (count and memory only)
+compute_app_count=2
+compute_app_total_mib=11960
+--- our matching processes
+own_matching_count=0
+--- tmux servers
+no server running on /tmp/tmux-1011/default
+tmux_rc=0
+error connecting to /tmp/tmux-1011/d3c-l08 (No such file or directory)
+tmux_l08_rc=0
+--- user scopes d3c
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+0 loaded units listed.
+To show all installed unit files use 'systemctl list-unit-files'.
+--- locks
+total 12
+drwxrwxr-x 2 dowling dowling 4096 Nov  4 08:55 bin
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-0-3.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-12-15.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-16-31.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-4-7.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec 14 17:57 gpu0.lock
+drwx------ 2 dowling dowling 4096 Nov 15 13:24 _to_delete
+-rw-rw-r-- 1 dowling dowling   76 Nov 18 17:18 trackp_evidence.log
+/home/dowling/r1_locks/gpu0.lock LOCK_FREE
+/home/dowling/r1_locks/cpus-0-3.lock LOCK_FREE
+/home/dowling/r1_locks/cpus-12-15.lock LOCK_FREE
+/home/dowling/r1_locks/cpus-16-31.lock LOCK_FREE
+/home/dowling/r1_locks/cpus-4-7.lock LOCK_FREE
+--- paths
+PRESENT /home/dowling/r1_tracks
+PRESENT /home/dowling/r1_trackp
+PRESENT /home/dowling/r1_locks
+PRESENT /home/dowling/r1_tracks/d3c_smoke_20261213a
+PRESENT /home/dowling/r1_tracks/d3c_proposer_20261215a
+PRESENT /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b
+PRESENT /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c
+PRESENT /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer
+--- smoke checkout heads
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper HEAD=8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4 STATUS=0
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness HEAD=100dd560a3819853aebe2d366eca581e0bd3014a STATUS=0
+--- proposer evidence hashes
+proposer-attestation.json 4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/proposer-attestation.json
+proposer-identity.json 3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/proposer-identity.json
+adapter-argv.json 011056d93338688d6a52bbced4289178a7a510b7958e0349aab1302347d6fadb /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/adapter-argv.json
+gpu-lease.json 3367a433f34573052221dac4b90ea7ae7af6044b3032df603938a4f17de69796 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/gpu-lease.json
+release-record.json 1d225e48191e1b526f2e34612185d57d68d2453990d9b46a9284b0ec36a37b6c /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-record.json
+--- release token presence/mode only
+/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt mode=600 size=65
+--- watchdog terminal markers
+d3c_watchdog_fix_suites_20261215b files:
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b/focused/compare.json
+d3c_watchdog_fix_suites_20261215c files:
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/DONE
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/focused/compare.json
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/SHA256SUMS
+/home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/suite/paper-compare.json
+D3C_WATCHDOG_FIX_SUITES_DONE 2026-12-15T07:29:25Z
+--- disk
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  1.9T  1.5T  347G  81% /
+ssh_tasl7_rc=0
