@@ -4,8 +4,9 @@
 retry or analysis. The coordinator signs only after independent acceptance.
 A separate reviewed production launch note is required. **Not ready for
 signature.** Four decisions remain pending author confirmation. The production
-driver and integrated launch checks remain open. The watchdog component
-and cost calculation below are ready for review.
+driver candidate in §3.4 still needs the checks in §8.5. In particular,
+a brief period of GPU sharing can change how a later failure counts.
+Resolve that difference before fixing the production commit.
 
 **Question.** On three code-editing tasks, how much does the final program
 improve over the starting program under each of four fixed policies? Each
@@ -70,6 +71,9 @@ headroom_mib: 2048
 max_foreign_processes: 0
 infrastructure_recovery: pending_author_confirmation_section_8.4
 production_driver_commit: null
+production_driver_tree: null
+production_driver_sha256: null
+runner_sha256: null
 compute_receipts_commit: b21743de423858cded4e3fa3640a5845903cf57e
 compute_manifest_sha256: d5775bfbe30a9a676f06a40d9a3ba18b8617bca1d4541bcaaca19a3469f9943a
 proposer_pins_sha256: 4a558b7bf7d7c1cc44da77b91f8af00f2bee1b7e951929df3212a917d91b3b90
@@ -83,7 +87,7 @@ launch_paper_tree: e5182c1c807bea0e1b3142599ca591a2cc70c4bd
 harness_commit: 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
 harness_tree: 932aabe52a243091b8e284d0622c6fb8e632e849
 smoke_driver_sha256: 5fdb57445fe7dd15359174c0fe89b590a1e432aa27b6c9be334a5ace14082df5
-runner_sha256: 01dbac1380350e405aeccb9c6707a2ccd800a24c387888916e2b30ee3fabecd0
+smoke_runner_sha256: 01dbac1380350e405aeccb9c6707a2ccd800a24c387888916e2b30ee3fabecd0
 sidecar_launcher_sha256: feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c
 health_adapter_sha256: 02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d
 watchdog_commit: 8f137627efdddde2d6cda92ee493057310930830
@@ -153,14 +157,13 @@ selected and has no fixed call index in this stage.
 
 `paper_code_candidate` identifies the launch-08 implementation.
 `launch_paper_commit` identifies the published integration baseline for
-**this draft**. The two trees agree on the file pins in §§3–4.
+**this draft**. The two trees agree on the baseline pins in §§3.3 and 4.
 The smoke driver binds the engineering checks only. It fixes the smoke roster
 and cannot dispatch 144 production campaigns. Neither tree includes the
-production watchdog. Local builds the driver from `3ab5a3be680971647a19a05becb8754b35161139`,
+production watchdog. Local based the driver on `3ab5a3be680971647a19a05becb8754b35161139`,
 which changes only a G.5 test relative to the baseline. Before signing,
-the coordinator must reconcile the production implementation and
-watchdog with these pins, record the
-exact reviewed integration commit and tree, and recheck all pins. A later
+the coordinator must reconcile the production driver and watchdog,
+record the reviewed integration commit and tree, and recheck all pins. A later
 commit requires an explicit reviewed rebind. No commit here is a launch order.
 
 ### 3.1 Harness C1–C3 and integration
@@ -209,7 +212,7 @@ tip had the same 45 FAILED/ERROR IDs, with zero new IDs in both matched lanes.
 The coordinator published that stack at `8d7b1a3e`. This refresh does not claim a
 new full-suite run.
 
-### 3.3 Module hashes at `4e023faf` and `97417f5e`
+### 3.3 Baseline module hashes at `4e023faf` and `97417f5e`
 
 | File | SHA-256 |
 |---|---|
@@ -243,6 +246,42 @@ R1-D3C-MONITOR-RETRY and R1-D3C-FOREIGN-SHARE.
 | `r1/tests/fixtures/d3c_fixed_smoke/e1_record.json` | `f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a` |
 | `r1/tests/fixtures/d3c_fixed_smoke/node_spec.json` | `2c177489dfea61b2550f85f929ae19cccc4e11a6976d3e2c0bfc98a55f505be2` |
 | `sweep2/t1_tasl/g1b_tasl_spec.json` | `7ff3c95b963a2f1690461ca58dc98bec7ad79e31ccbbe159c57004716a8cc5f7` |
+
+### 3.4 Production candidate for review
+
+[Local’s candidate](https://github.com/dowlingwong/Agent_paper_B/commit/fbbf58b80013baf9770b0f87bd71f90b5147ebf2)
+has tree `67d44f0675320795466e4727d3577e890ecc6eef` and uses runtime schema
+`d3c_t1_descriptive_runtime/v1`. Its [third code review](https://github.com/dowlingwong/Agent_paper_B/blob/d4601fb44cf84cd949b992a94adb3d4918bf8e1c/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R3_20261215.md)
+accepted it with minors after 23 focused tests passed without skips.
+That review covers the driver component. The coordinator must still
+obtain independent review of the integrated code and this declaration
+together under §9.
+
+| Candidate file at `fbbf58b8` | SHA-256 |
+|---|---|
+| `r1/c3/d3c_production.py` | `1ddbc372ebee63c9597222359a3ab1f6c43751c0e1b5300c5743bdd2b08f48ab` |
+| `r1/c3/d3c_runner.py` | `6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d` |
+| `r1/tests/test_d3c_production.py` | `36e1eca96b4d77776b0627ce8e8aecb8e80ae7d56d2900676c54af79920af8ab` |
+
+The runner now accepts the production stage. Preserve §3.3 for the smoke
+history. Fill the production header from the reviewed integration tree
+only after resolving §8.5. Recheck the runner and driver together.
+
+The driver [follows local imports](https://github.com/dowlingwong/Agent_paper_B/blob/fbbf58b80013baf9770b0f87bd71f90b5147ebf2/r1/c3/d3c_production.py#L247-L291)
+from each required file. These checksums cover the resulting minimum sets
+at the candidate commits. For each set, map each repository-relative path
+to the SHA-256 of its bytes and apply the driver’s `_mapping_sha` to that
+dictionary. The two lists of starting files alone miss 73 dependencies.
+
+| Repository | Starting files | Files including imports | SHA-256 of minimum map |
+|---|---:|---:|---|
+| Paper `fbbf58b8` | 17 | 85 | `43d3f2534aab6b7148c671a03439fd3e380dc28b3d639758fdd4d96121766f66` |
+| Harness `51c4a169` | 9 | 14 | `9caca05d7a0b8eff1b3da11250c7654e4c03d92d7d30c5156de32d38d782a704` |
+
+Regenerate both maps at the final commits. Include the separate runtime
+inputs, command paths, watchdog, wrapper and any batch dependencies in
+the applicable bindings. Hash the complete runtime maps for the launch
+addendum. An import check confers no permission to read data.
 
 ## 4. Artifact, sigma and receipt pins
 
@@ -759,6 +798,30 @@ Gate A must demonstrate these changes under separate engineering authority.
 | Attestation | Require an observation at or after signature and at most 24 h old at launch. At each root verify health, identity, GPU, ownership, lease, model and a record no older than 24 h. Under PD-2, link each renewal to the prior digest within 12 h of the previous observation for the same live process. Test both 12 h and 24 h boundaries. Reject a gap, changed identity or stale record. Restart requires a new binding. |
 | Transport | Remove the smoke driver’s explicit 600 s LLM read timeout and override the harness default. Verify no LLM or sidecar inference read deadline throughout the client and adapter path. Test a reply delayed beyond 600 s with a simulated clock. Bound connection establishment and health probes. An operator may classify documented loss of progress under §8.4. |
 | Recovery | Exercise §8.2–8.4 with fabricated losses, failed probes, ambiguous acknowledgements, exhausted W, repeated roots, and recovery across a batch boundary. Require unique intents, no repeated admitted work and complete charge reconciliation. |
+
+**Checks still open at the §3.4 candidate.**
+
+1. **Shared campaign.** In each arm, let one successful worker run see a
+   foreign GPU process. Let the next proposal hit its time budget or
+   run out of memory after that process leaves. Under §8.2 the campaign
+   remains shared and both losses count as infrastructure failures.
+   The [candidate](https://github.com/dowlingwong/Agent_paper_B/blob/fbbf58b80013baf9770b0f87bd71f90b5147ebf2/r1/c3/d3c_production.py#L2031-L2044)
+   checks only the current run. Verify the campaign flag in the saved
+   record, the charges and the STOP path. Start the next campaign with
+   a fresh flag. Keep the exclusive A5 failure rule in §6.1.
+2. **Recovery.** The [STOP handler](https://github.com/dowlingwong/Agent_paper_B/blob/fbbf58b80013baf9770b0f87bd71f90b5147ebf2/r1/c3/d3c_production.py#L2916-L2927)
+   supplies no reconciliation record or previous loss count. The helper
+   assumes all six checks passed and no prior loss occurred. Treat
+   eligibility as unresolved until the evidence in §8.4 exists. If the
+   author confirms §8.4, require `affected_work_only=true` and
+   `automatic_retry=false`. Bind `max_infra_reruns=0` and `stop` for
+   both lost verification and manager transport. Verify that a partial
+   attempt leaves every completed campaign closed.
+3. **Integration.** Require the production matched-suite receipt to
+   report `required_skips=0`. Exercise the real §8.3 watchdog in addition
+   to the driver’s simulated protocol. Check sidecar inactivity during
+   training from recorded intervals. Admission checks alone sample
+   only the boundaries of a campaign.
 
 **Existing recovery limits.** In harness `51c4a169`,
 [`campaign_v2_diff.py`](https://github.com/dowlingwong/autoresearch_harness/blob/51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09/src/autoresearch/trackg/campaign_v2_diff.py#L788)
