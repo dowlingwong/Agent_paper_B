@@ -1,0 +1,25 @@
+timestamp_utc=2026-12-15T20:11:55Z
+=== ssh tasl2 (ConnectTimeout=8) ===
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+rc=255
+=== ssh dowling@100.120.160.70 ===
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+rc=255
+=== ping -c 2 100.120.160.70 ===
+Request timeout for icmp_seq 0
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+=== tailscale ping --c 1 --timeout 5s 100.120.160.70 ===
+2026-12-15 21:12:13.162 Tailscale[80717:437485251] The read-connection to the DB=/Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db is NOT valid.  Unable to determine schema version.
+ping "100.120.160.70" timed out
+2026/12/15 21:12:18 no reply
+rc=1
+=== tailscale status peers ===
+100.75.15.6     wongs-mac-mini            wangdowling@     macOS    -                                                                   
+100.70.173.68   dowlings-macbook-pro-2    wangdowling@     macOS    -                                                                   
+100.100.189.87  dual-v100                 wangdowling@     linux    -                                                                   
+100.120.160.70  tasl-2.tail01023.ts.net   calt2008lzx@     linux    active; relay "lax"; offline, last seen 21h ago, tx 2496 rx 0       
+100.106.74.51   tasl-7.tail119748.ts.net  gonglitian2002@  linux    active; relay "lax"; offline, last seen 36m ago, tx 34132 rx 39500  
+=== tailscale status peer count ===
+       7

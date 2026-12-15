@@ -1,0 +1,41 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+timestamp_utc=2026-12-15T20:12:25Z
+hostname=deepthought
+user=dwong
+=== condor_q dwong ===
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+=== condor_q all users ===
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+=== condor_status -total default/ETP ===
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX  1021     1     953        67       0          0      0        0      0
+
+         Total  1021     1     953        67       0          0      0        0      0
+=== condor_status -total TOpAS ===
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   166     3     129        14       0         20      0        0      0
+
+         Total   166     3     129        14       0         20      0        0      0
+=== TITAN X gpu ===
+0 MiB, 0 %
+0 MiB, 0 %
+0 MiB, 0 %
+0 MiB, 2 %
+=== compute apps (count) ===
+count=0
+=== known fixture PID 3951598 ===
+    PID USER     COMMAND
+3951598 dwong    python3
+=== df ===
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                            1019G  385G  635G  38% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1001T  331T  76% /ceph

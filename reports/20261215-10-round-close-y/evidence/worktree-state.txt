@@ -1,0 +1,8 @@
+timestamp_utc=2026-12-15T20:13:12Z
+assigned_worktree=/Users/wongdowling/Documents/agent_paper_B-workers/compute
+assigned_HEAD=b787b04b9bc52df53fcedafec55c928a1e639bcf
+status_summary:
+ 669 ??
+ 318 AD
+   2 MM
+total_status_entries=989

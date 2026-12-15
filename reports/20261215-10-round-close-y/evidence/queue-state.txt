@@ -1,0 +1,93 @@
+timestamp_utc=2026-12-15T20:13:00Z
+=== refs ===
+origin/main 25c9355c9397dbaee27ee41f5073632fd9524faf PLAN §10 15 Dec (d): R1-D3C-PRODUCTION-AUTHOR-RULINGS (author)
+origin/coord/coordinator a83dece8e6433fe5871ba71c4c55f318dfb704d2 coord: integrated Tier-E ACCEPT WITH CHANGES; last code fixes + R8
+origin/coord/compute 67c768ef6ea337f98547786b05e5db7556edcd9d compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU occupancy; deepthought idle; journal terminal reconciled
+origin/coord/local 9d74c101d1accad3a0e31f3dee42e2322619717c local/20261215-02 report: dispatch freeze choke point + R16 minors delivered at a280d6dc2 (R17 accepted with minors)
+origin/coord/writer 21814491919691b65897f026a53a303acf82bee9 writer/20261215-01: report matched R17 test IDs and request integrated R7 review
+origin/codex/paper-bc-restart-dec13 d24a0159efe51d4ca382e2299a9fb592050d93fa Prepare Paper B/C coordinator takeover, 30-minute checks and GPT-6.3 Astra High Writer
+=== coordinator holder ===
+holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+since: 2026-12-13T00:37Z
+previous: Claude Code session ca57c183-9968-4874-9890-384ae125185a (Claude Opus 5.5), tmux paperb-coordinator, 2026-11-26T21:12Z to 2026-12-13 (closed by the author before the NVMe migration; no live process found at takeover: no paperb-coordinator tmux session, transcript last written 2026-12-13 01:17 CET)
+=== recent coordinator commits ===
+a83dece8e 2026-12-15 21:12:30 +0100 coord: integrated Tier-E ACCEPT WITH CHANGES; last code fixes + R8
+b3595f7b8 2026-12-15 21:08:11 +0100 coord: 21:07 — integrated Tier-E on R7 + a280d6dc
+891c9628e 2026-12-15 20:38:02 +0100 coord: 20:37 heartbeat
+5c1d09a71 2026-12-15 20:08:03 +0100 coord: 20:07 heartbeat
+9d6cdce7e 2026-12-15 19:38:09 +0100 coord: 19:37 — freeze must gate worker dispatch too
+52ae135d2 2026-12-15 19:08:03 +0100 coord: 19:07 heartbeat
+=== STATE latest inspection lines ===
+728:**20:37 heartbeat:** Local running suites (R17 dispatch choke point); Writer checked R17 dispatch + harness ancestry (5c65966a); Compute probing hosts.
+730:**21:07 inspection:** Local delivered dispatch choke point + R16 minors at a280d6dc (R17 ACCEPTED WITH MINORS; matched 197 ids = base); Writer bound R7 (3358d641)
+733:**~21:30:** integrated Tier-E ACCEPT WITH CHANGES on a280d6dc: recoverable structured STOPs for /health loss and monitor loss + coordinator-signed
+1272:**21:20:** merged Paper C A/A result `aa777ba2`: PASS 12/12, spend 350/362 of 1,920/492. Compute re-check ACCEPTED @ 269ef1be; independent Claude review NOT ACCEPTED @ 446ccc70 on M1 only (three ignored evidence files) — closed at 269ef1be (coordinator: the three files hash as listed; CAPTURES 57/57). Caveats carried: one continuation restore-only (zero budget); revision paths / manager-call cap unexercised. Card `local/20261205-03` (A/A readout + next-stage draft, behind Paper B). Author item: T1 fix pins + C15 re-coverage confirmation.
+2073:**21:20:** Compute 269: receipts + record verified; idle. Carded Local P0 prep 20261212-02: single primary gate read + full C1 execution plan with synthetic guard tests (no read) so the read can start right after the author's ruling and the record push. step-5 750 CNY today.
+=== STATE lines 725-740 ===
+
+**20:07 heartbeat:** Local on the single dispatch choke point; Writer added a manager-call freeze reproduction (c6895c33); TASL-2 still down (≈14.5 h).
+
+**20:37 heartbeat:** Local running suites (R17 dispatch choke point); Writer checked R17 dispatch + harness ancestry (5c65966a); Compute probing hosts.
+
+**21:07 inspection:** Local delivered dispatch choke point + R16 minors at a280d6dc (R17 ACCEPTED WITH MINORS; matched 197 ids = base); Writer bound R7 (3358d641)
+→ integrated Tier-E re-review sent. Open: 6 Linux-only checks, hosts (TASL-2 down ≈15.5 h), Gate A.
+
+**~21:30:** integrated Tier-E ACCEPT WITH CHANGES on a280d6dc: recoverable structured STOPs for /health loss and monitor loss + coordinator-signed
+reclassification; symlinked freeze marker → STOP; Linux matched suite at final commits → Local; Writer R8. Then rehash/re-review, joint Tier-E, author report
+(150 GPU-h), signature; launch needs TASL-2 back, TASL-7 free, fresh attestations, Gate A, launch note.
+
+## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
+
+Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
+→ Compute, Writer → old worktrees of the main repo. Inventory cards `<role>/20261213-90` (report only) come first. Stays in place:
+=== tasks/compute dated 20261214 or 20261215 ===
+none
+tasks/compute total=184
+newest tasks/compute:
+tasks/compute/20261213-17-gate-step5-attempt2.md
+tasks/compute/20261213-18-batch-gpu-conditions.md
+tasks/compute/20261213-19-ablation-inventory-addendum.md
+tasks/compute/20261213-20-remote-scratch-reclaim.md
+tasks/compute/20261213-90-storage-inventory.md
+=== compute/20261213-10 latest card section heading ===
+505:## 15 Dec ~07:55 — production R3 Tier-E REVISE: Compute items (see writer/20261215-01 for the full list)
+511:## 15 Dec ~08:45 — R3 compute items received (b91ae172): proposer pins, PD-1…PD-10, audit-inclusive projection (central 94.6–111.5 both leases; stress
+515:## 15 Dec ~10:45 — author says "tasl7好了": re-check TASL-2 (unreachable since ≈08:41Z) and TASL-7 at once; report reachability, uptime/reboot time, GPU
+=== newest Local card section added 21:30 (Compute-related line) ===
+   "proposer_health_lost", "monitor_lost") so the recovery run accepts them; identity mismatches stay hard STOPs. Add a coordinator-signed reclassification
+   record (schema + verification) for any other STOP the coordinator judges to be infrastructure. Test: >20 s network partition → watchdog exit → next
+   dispatch → structured STOP → recovery run proceeds.
+2. **Symlinked freeze marker:** treat as malformed → STOP (no busy loop); add a sleep/backoff in any gate wait. Test.
+3. Full matched suite on the LINUX launch interpreter at the final commits (run via Compute on TASL-7 if TASL-2 stays down — engineering, no lease of a busy
+   card). Independent review. Report the final tip; Writer then binds R8.
+=== coordinator reports newest ===
+reports/20261214-paperc-q1-design-review.md
+reports/20261214-proof-check-threshold-ai.md
+reports/20261214-proof-check-threshold-coordinator.md
+reports/20261215-d3c-production-r3-review.md
+coordinator r3 review sha256=a0887cbdf1e13c92f90865260ff4ac30725c41b142ed723a72cfa30c69a7c6f7
+=== planning vs main identity ===
+SAME canon/PAPER_B_PLAN.md 9c30a5c52c718409dda202952c9cfe69f4518d46
+SAME canon/PAPER_C_PLAN.md cf0bd99b47d561e6d8367c6250dc4ee4eb4f6819
+SAME canon/COMPUTE.md 2f22716144302164a0558b31111c81a38fb103ba
+SAME canon/agents/compute/SOUL.md 960149ccd43309c7da7bbbb515cc401660336a74
+SAME docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md 1efb8e09feeb04da4513480c1bd312145f6b1cab
+SAME docs/r1/runbooks/BATCH_EXECUTION.md d48247bf70c4389c50003c85dfa0448db9e1af33
+planning_ancestor_of_main=true
+=== handoff scan: peer reports newest 20261215 mentioning for: compute ===
+origin/coord/coordinator scanned
+origin/coord/local scanned
+origin/coord/writer scanned
+=== latest peer reports ===
+local: 9d74c101d local/20261215-02 report: dispatch freeze choke point + R16 minors delivered at a280d6dc2 (R17 accepted with minors)
+writer: 218144919 writer/20261215-01: report matched R17 test IDs and request integrated R7 review
+coord: a83dece8e coord: integrated Tier-E ACCEPT WITH CHANGES; last code fixes + R8
+=== assignment worktree ===
+timestamp_utc=2026-12-15T20:13:12Z
+assigned_worktree=/Users/wongdowling/Documents/agent_paper_B-workers/compute
+assigned_HEAD=b787b04b9bc52df53fcedafec55c928a1e639bcf
+status_summary:
+ 669 ??
+ 318 AD
+   2 MM
+total_status_entries=989
