@@ -35,6 +35,15 @@ PROPOSER_UUID = "GPU-22222222-2222-2222-2222-222222222222"
 GPU_MODEL = "NVIDIA GeForce RTX 4090"
 
 
+@pytest.fixture(autouse=True)
+def _whitespace_tokenizers(monkeypatch):
+    from r1.c3.train import serialize
+    class Whitespace:
+        def __call__(self, text, add_special_tokens=False):
+            return {"input_ids": text.split()}
+    monkeypatch.setattr(serialize, "pool_tokenizers", lambda **_kwargs: {"whitespace": Whitespace()})
+
+
 def _sha_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -125,7 +134,8 @@ def _world(tmp_path: Path, *, attempt: str = "attempt-01"):
         content = f"# synthetic harness {relative}\n"
         path = _write(harness_root / relative, content)
         harness_files[relative] = path
-    paper_pins = {relative: _sha_file(REPO / relative) for relative in PX.REQUIRED_PAPER_PINS}
+    paper_pins = {relative: _sha_file(REPO / relative)
+                  for relative in sorted(PX.required_paper_pins(REPO))}
     harness_pins = {relative: _sha_file(path) for relative, path in harness_files.items()}
     arms = _write(tmp_path / "arms.md", "# synthetic arms-frozen record\n")
     sidecar_runtime = _write(tmp_path / "sidecar-runtime.json", "{}\n")
@@ -188,11 +198,27 @@ def _world(tmp_path: Path, *, attempt: str = "attempt-01"):
     attestation_path = _write(tmp_path / "proposer-attestation.json", json.dumps(attestation) + "\n")
     sidecar_py = _write(tmp_path / "bin" / "sidecar_python", "# synthetic\n")
     sidecar_serve = _write(tmp_path / "bin" / "sidecar_serve.py", "# synthetic\n")
-    argv_pins = {str(sidecar_py): _sha_file(sidecar_py), str(sidecar_serve): _sha_file(sidecar_serve)}
+    wrapper_py = _write(tmp_path / "bin" / "wrapper_python", "# synthetic\n")
+    wrapper_script = _write(tmp_path / "bin" / "wrapper.py", "# synthetic\n")
+    watchdog_py = _write(tmp_path / "bin" / "watchdog_python", "# synthetic\n")
+    watchdog_script = _write(tmp_path / "bin" / "watchdog.py", "# synthetic\n")
+    heartbeat_py = _write(tmp_path / "bin" / "heartbeat_python", "# synthetic\n")
+    heartbeat_script = _write(tmp_path / "bin" / "heartbeat.py", "# synthetic\n")
+    driver_py = _write(tmp_path / "bin" / "driver_python", "# synthetic\n")
+    argv_pins = {
+        str(sidecar_py): _sha_file(sidecar_py), str(sidecar_serve): _sha_file(sidecar_serve),
+        str(wrapper_py): _sha_file(wrapper_py), str(wrapper_script): _sha_file(wrapper_script),
+        str(watchdog_py): _sha_file(watchdog_py), str(watchdog_script): _sha_file(watchdog_script),
+        str(heartbeat_py): _sha_file(heartbeat_py), str(heartbeat_script): _sha_file(heartbeat_script),
+    }
+    e1_template = json.loads((REPO / "r1/tests/fixtures/d3c_fixed_smoke/e1_record.json").read_text())
     e1_files = {}
     launch_fixtures = {}
     for node in N.NODES:
-        row = _write(tmp_path / "fixtures" / f"{node}-e1.json", json.dumps({"step": 1, "node": node}) + "\n")
+        record = json.loads(json.dumps(e1_template))
+        record["node"]["name"] = node
+        row = _write(tmp_path / "fixtures" / f"{node}-e1.json",
+                     json.dumps(record, indent=1, sort_keys=True) + "\n")
         e1_files[node] = row
         launch_fixtures[node] = {"e1_record_path": str(row), "e1_record_sha256": _sha_file(row),
                                  "instance_seed": N.INSTANCE_BLOCKS[node][0]}
@@ -223,7 +249,7 @@ def _world(tmp_path: Path, *, attempt: str = "attempt-01"):
         "worker_cpu_list": [0, 1, 2, 3], "worker_memory_limit": "8G",
         "worker_cgroup_parent": "/sys/fs/cgroup/app.slice/d3c-worker.scope",
         "driver_cgroup_scope": "/sys/fs/cgroup/app.slice/d3c-driver.scope",
-        "driver_interpreter": PX.DRIVER_INTERPRETER,
+        "driver_interpreter": str(driver_py),
         "driver_environment": {"python_version": "3.11.5", "lightgbm": "4.7.0", "numpy": "2.4.4"},
         "environments": environments, "nodes": node_configs,
         "paper_file_pins": paper_pins, "harness_file_pins": harness_pins,
@@ -233,7 +259,19 @@ def _world(tmp_path: Path, *, attempt: str = "attempt-01"):
         "recovery_policy": {"affected_work_only": False, "automatic_retry": False},
         "audit_placement": {"host": "tasl2", "gpu_uuid": WORKER_UUID, "gpu_model": GPU_MODEL,
                             "serial": True, "proposer_audits": False, "same_node_environment": True},
-        "argv_file_pins": argv_pins, "pinned_argv": {"sidecar": [str(sidecar_py), str(sidecar_serve)]},
+        "argv_file_pins": argv_pins,
+        "pinned_argv": {"sidecar": [str(sidecar_py), str(sidecar_serve)],
+                        "wrapper": [str(wrapper_py), str(wrapper_script)],
+                        "watchdog": [str(watchdog_py), str(watchdog_script)],
+                        "heartbeat": [str(heartbeat_py), str(heartbeat_script)]},
+        "watchdog": {"base_url": "http://127.0.0.1:18090", "token_env": "D3C_WATCHDOG_TOKEN",
+                     "wrapper_path": str(wrapper_script), "wrapper_sha256": _sha_file(wrapper_script),
+                     "wrapper_argv": [str(wrapper_py), str(wrapper_script)],
+                     "watchdog_path": str(watchdog_script), "watchdog_sha256": _sha_file(watchdog_script),
+                     "watchdog_argv": [str(watchdog_py), str(watchdog_script)],
+                     "heartbeat_path": str(heartbeat_script),
+                     "heartbeat_sha256": _sha_file(heartbeat_script),
+                     "heartbeat_argv": [str(heartbeat_py), str(heartbeat_script)]},
         "batch_dependencies": [],
         "launch_fixtures": launch_fixtures,
         "call80_prompt_measurement": {"call_index": 80, "peak_sidecar_mib": 9000,
@@ -300,30 +338,41 @@ def _full_launch(tmp_path: Path, world: dict):
         "distinct_verify_pairs": True, "production_stage": PX.STAGE,
         "production_roster_campaigns": 144, "per_call_boundary_calls": [20, 21, 79, 80],
     })
+    log_file = _write(tmp_path / "focused" / "focused_tests.log", "16 passed in 6.0s\n")
+    focused_outputs = {
+        "final_fixture": {"skipped": 0, "protected_partition_reads": 0,
+                          "production_roster_campaigns": 144,
+                          "per_call_boundary_calls": [20, 21, 79, 80]},
+        "focused_tests": {"passed": 16, "skipped": 0, "failed": 0, "errors": 0,
+                          "log_path": str(log_file), "log_sha256": _sha_file(log_file)},
+        "gate_a": {"verdict": "PASS", "campaigns": 12, "audits": 12, "nodes": 3, "arms": 4,
+                   "audit_reuse_distinct": True},
+        "launch_fixture": {"nodes": list(N.NODES), "sha256": "5" * 64},
+        "audit_readiness": {"protected_partition_reads": 0, "passed": 12, "skipped": 0},
+        "watchdog": {"heartbeat_ok": True, "release_ok": True, "sigkill_wrapper_release": True,
+                     "sigkill_driver_release": True, "stalled_client_release": True,
+                     "release_within_s": 12.5},
+    }
     evidence_paths = {}
     for key in PX.PRODUCTION_FOCUSED_KEYS:
+        command = "python -m pytest -q -p no:cacheprovider -rfE " + " ".join(PX.PRODUCTION_FOCUSED_TESTS[key])
         p, h = _write_json(tmp_path / "focused" / f"{key}.json", {
             "schema": PX.FOCUSED_EVIDENCE_SCHEMA, "check": key, "pass": True,
-            "outputs": {"skipped": 0} if key == "final_fixture" else {"ok": True},
+            "command": command, "outputs": focused_outputs[key],
         })
         evidence_paths[key] = {"pass": True, "evidence_path": str(p), "evidence_sha256": h}
     matched_suite, matched_suite_sha = _write_json(tmp_path / "matched-suite.json", {
         "schema": PX.MATCHED_SUITE_SCHEMA, "zero_new_failures": True, "new_failure_error_ids": [],
+        "required_skips": 0,
         "base_commit": world["paper_commit"], "tip_commit": world["paper_commit"],
-        "base": {"failed": 0, "errors": 0}, "tip": {"failed": 0, "errors": 0},
+        "base": {"failed": 0, "errors": 0, "skipped": 2, "passed": 100},
+        "tip": {"failed": 0, "errors": 0, "skipped": 2, "passed": 116},
         "base_failure_error_ids": [], "tip_failure_error_ids": [],
         "command": "python -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors r1/tests",
         "focused_checks": evidence_paths,
     })
-    fixtures = {}
-    for node in N.NODES:
-        fixtures[node] = {
-            "schema": PX.LAUNCH_FIXTURE_SCHEMA, "pass": True, "call_index": 1,
-            "record_sha256": world["launch_fixtures"][node]["e1_record_sha256"],
-            "sigma_node": world["sigmas"][node], "model_digest": spec.pins["a5_model"],
-            "features_bytes_sha256": "1" * 64, "prompt_bytes_sha256": "2" * 64,
-            "model_input_bytes_sha256": "3" * 64, "cache_key": "4" * 64,
-        }
+    fixtures = {node: PX.build_production_launch_fixture_receipt(spec, runtime, node)
+                for node in N.NODES}
     launch_fixture, launch_fixture_sha = _write_json(tmp_path / "launch-fixture.json", {
         "schema": PX.LAUNCH_FIXTURE_BUNDLE_SCHEMA, "pass": True, "fixtures": fixtures,
     })
@@ -765,7 +814,8 @@ def test_production_pd8_static_walk_paths_argv_and_batch_dependencies(tmp_path):
     runtime = world["runtime"]
     spec = world["spec"]
     walk = PX.walk_production_paths(runtime, spec=spec)
-    assert walk["batch_dependencies"] == [] and walk["argv_roles"] == ["sidecar"]
+    assert walk["batch_dependencies"] == []
+    assert walk["argv_roles"] == ["heartbeat", "sidecar", "watchdog", "wrapper"]
     # missing bound path stops
     missing = json.loads(json.dumps(runtime))
     missing["nodes"]["mlab_cifar10"]["node_spec_path"] = str(tmp_path / "does-not-exist.json")
@@ -779,7 +829,7 @@ def test_production_pd8_static_walk_paths_argv_and_batch_dependencies(tmp_path):
         PX.walk_production_paths(wrong, spec=spec)
     # unpinned argv path stops
     unpinned = json.loads(json.dumps(runtime))
-    unpinned["pinned_argv"]["sidecar"].append("/opt/unpinned/tool.bin")
+    unpinned["pinned_argv"]["wrapper"].append("/opt/unpinned/tool.bin")
     with pytest.raises(PX.ProductionStop, match="not pinned"):
         PX.walk_production_paths(unpinned, spec=spec)
     # unpinned r1/batch dependency stops; pinned one passes
@@ -947,6 +997,10 @@ def test_production_pd9_runtime_binds_explicit_retry_and_recovery_policy(tmp_pat
     with pytest.raises(PX.ProductionStop, match="lost verification/transport"):
         PX.validate_production_runtime_files(spec, bad)
     bad = json.loads(json.dumps(runtime))
+    bad["worker_retry_policy"]["max_infra_reruns"] = 1
+    with pytest.raises(PX.ProductionStop, match="max_infra_reruns=0"):
+        PX.validate_production_runtime_files(spec, bad)
+    bad = json.loads(json.dumps(runtime))
     bad["recovery_policy"] = {"affected_work_only": "yes", "automatic_retry": False}
     with pytest.raises(PX.ProductionStop, match="recovery_policy"):
         PX.validate_production_runtime_files(spec, bad)
@@ -969,3 +1023,306 @@ def test_production_driver_refuses_existing_root_and_wrong_note_hash(tmp_path):
         PX.run_production(
             launch["note_path"], "0" * 64, launch["launch_path"], launch["runtime_path"],
             launch["out"], binding_path=launch["binding_path"], binding_sha256=launch["binding_sha256"])
+
+
+def test_production_pd2_live_renewal_path_across_multiday_and_run_record(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    runtime = world["runtime"]
+    identity = PX._validate_proposer_identity(runtime)
+    base = world["now"]
+    att = json.loads(json.dumps(world["attestation"]))
+    att["observed_utc"] = _utc_text(base)
+    att_path, att_sha = _write_json(tmp_path / "att-live.json", att)
+    runtime = json.loads(json.dumps(runtime))
+    runtime["proposer_attestation_path"], runtime["proposer_attestation_sha256"] = str(att_path), att_sha
+    out = tmp_path / "run-record"
+    out.mkdir()
+    class Reply:
+        def __init__(self, payload): self.payload = payload
+        def __enter__(self): return self
+        def __exit__(self, *_args): return False
+        def read(self): return json.dumps(self.payload).encode()
+    def opener(url, timeout):
+        if url.endswith("/health"):
+            return Reply({"status": "ok", "pid": 5678, "gpu_uuid": PROPOSER_UUID,
+                          "lease_path": "/home/dowling/r1_locks/gpu0.lock"})
+        return Reply({"data": [{"id": "gemma4_31b"}]})
+    renewals = []
+    written = []
+    times = [base + timedelta(hours=2), base + timedelta(hours=10),
+             base + timedelta(hours=19), base + timedelta(hours=28),
+             base + timedelta(hours=31)]
+    signed = _utc_text(base - timedelta(hours=1))
+    for when in times:
+        result = PX.production_root_check(
+            runtime, spec, signed_utc=signed, now=when, opener=opener, renewals=renewals,
+            renewal_interval_s=PX.RENEWAL_DUE_AGE_S,
+            renewal_writer=lambda rec: (written.append(rec), PX._append_renewal_line(out, rec)))
+        renewals = result["renewals"]
+        assert result["health"] == "ok"
+    assert len(written) >= 3
+    assert len({rec["observed_utc"] for rec in written}) == len(written)
+    prev = identity
+    chain = PX.validate_renewal_chain({**runtime, "proposer_renewal_chain": renewals},
+                                      spec, identity, now=times[-1], not_before=signed,
+                                      require_original_fresh=False)
+    assert chain["chain_depth"] == len(renewals) + 1
+    for index, rec in enumerate(renewals):
+        previous = chain["chain"][index]
+        assert rec["renewal_of_sha256"] == PX.attestation_digest(previous)
+    lines = (out / "proposer_renewals.jsonl").read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == len(written)
+    parsed = [json.loads(line) for line in lines]
+    assert all(row["digest"] == PX.attestation_digest(row["renewal"]) for row in parsed)
+
+
+def test_production_pd6_a5_oom_classification_is_wired_to_runner_helper(tmp_path):
+    world = _world(tmp_path)
+    class Outcome:
+        kind = "infrastructure_failure"
+        reason = "killed"
+        def to_dict(self): return {"kind": self.kind, "reason": self.reason}
+    class RunOutcome:
+        @staticmethod
+        def infrastructure_failure(reason, **detail):
+            value = Outcome(); value.kind = "infrastructure_failure"; value.reason = reason
+            value.detail = detail
+            return value
+        @staticmethod
+        def divergent(reason, **detail):
+            value = Outcome(); value.kind = "divergent"; value.reason = reason
+            value.detail = detail
+            return value
+    outcome_mod = SimpleNamespace(RunOutcome=RunOutcome)
+    oom_dir = tmp_path / "oom-run"
+    oom_dir.mkdir()
+    (oom_dir / "run.log").write_text("torch.cuda.OutOfMemoryError: out of memory\n", encoding="utf-8")
+    class Result:
+        outcome = Outcome()
+        record = {"run_id": "s001", "process": {"timed_out": False}}
+        run_dir = oom_dir
+    class Monitor:
+        def __init__(self, foreign): self.foreign_seen = foreign
+    exclusive = Result()
+    state = {"shared_resource_loss": False, "infrastructure_failure": False}
+    record = {"run_id": "s001"}
+    classification = PX.apply_production_resource_classification(
+        exclusive, "A5", Monitor(False), outcome_mod, state, record)
+    assert classification["classification"] == "proposal_failure"
+    assert exclusive.outcome.kind == "divergent"
+    assert state.get("shared_resource_loss") is not True
+    assert state["resource_classifications"][0]["arm"] == "A5"
+    shared = Result()
+    shared.outcome = Outcome()
+    shared_state = {"shared_resource_loss": False, "infrastructure_failure": False}
+    shared_record = {"run_id": "s002"}
+    shared_class = PX.apply_production_resource_classification(
+        shared, "A5", Monitor(True), outcome_mod, shared_state, shared_record)
+    assert shared_class["classification"] == "infrastructure_loss"
+    assert shared.outcome.kind == "infrastructure_failure"
+    assert shared_state["shared_resource_loss"] is True
+    card = _admission_record(world["spec"], memory_free_mib=12518)
+    assert PX.pre_admit_a5(world["spec"], world["runtime"], card)["verdict"] == "PASS"
+    tight = _admission_record(world["spec"], memory_free_mib=12517)
+    with pytest.raises(PX.ProductionStop, match="pre-start card admission failed"):
+        PX.pre_admit_a5(world["spec"], world["runtime"], tight)
+    PX.enforce_sidecar_peak(9000, world["runtime"])
+    with pytest.raises(PX.ProductionStop, match="exceeds reserve"):
+        PX.enforce_sidecar_peak(9361, world["runtime"])
+
+
+def test_production_pd8_walk_covers_artifacts_sidecar_argv_and_import_closure(tmp_path):
+    world = _world(tmp_path)
+    runtime = world["runtime"]
+    spec = world["spec"]
+    # sidecar_command must equal pinned_argv.sidecar and every path pinned
+    bad = json.loads(json.dumps(runtime))
+    bad["sidecar_command"] = ["/bin/sh", "-c", "true"]
+    with pytest.raises(PX.ProductionStop, match="sidecar_command differs"):
+        PX.validate_production_runtime_files(spec, bad)
+    # all non-_path runtime paths are walked and must exist
+    missing = json.loads(json.dumps(runtime))
+    missing["a5_host_config"] = str(tmp_path / "missing-host.json")
+    with pytest.raises(PX.ProductionStop, match="absent"):
+        PX.walk_production_paths(missing, spec=spec)
+    missing = json.loads(json.dumps(runtime))
+    missing["a3_artifacts"] = str(tmp_path / "missing-a3")
+    with pytest.raises(PX.ProductionStop, match="absent"):
+        PX.walk_production_paths(missing, spec=spec)
+    missing = json.loads(json.dumps(runtime))
+    missing["driver_interpreter"] = str(tmp_path / "missing-driver-python")
+    with pytest.raises(PX.ProductionStop, match="absent"):
+        PX.walk_production_paths(missing, spec=spec)
+    # a newly imported local harness module must be pinned by the closure
+    runner_file = Path(runtime["harness_root"]) / "src/autoresearch/trackg/runner.py"
+    runner_file.write_text("import autoresearch.trackg.extra_local\n", encoding="utf-8")
+    extra = Path(runtime["harness_root"]) / "src/autoresearch/trackg/extra_local.py"
+    extra.write_text("# extra local module\n", encoding="utf-8")
+    pin_update = json.loads(json.dumps(runtime))
+    pin_update["harness_file_pins"]["src/autoresearch/trackg/runner.py"] = _sha_file(runner_file)
+    with pytest.raises(PX.ProductionStop, match="lacks imported closure files"):
+        PX.validate_production_runtime_files(spec, pin_update)
+
+
+def test_production_pd8_prior_attempts_reject_forged_empty_or_wrong_launch(tmp_path):
+    world = _world(tmp_path)
+    spec_payload = json.loads(json.dumps(world["spec_payload"]))
+    spec_payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(spec_payload)
+    prior_root = tmp_path / "prior-empty"
+    prior_root.mkdir()
+    (prior_root / "SHA256SUMS").write_text("", encoding="utf-8")
+    receipt = {"schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2, "attempts": [{
+        "attempt": 1, "launch_id": "wrong-launch", "root": str(prior_root),
+        "paper_commit": "f" * 40, "seal_sha256": _sha_file(prior_root / "SHA256SUMS"),
+        "worker_host": spec.worker["host"], "worker_gpu_uuid": spec.worker["gpu_uuid"],
+        "gpu_model": GPU_MODEL}]}
+    prior_path, prior_sha = _write_json(tmp_path / "prior.json", receipt)
+    binding = {"prior_attempts_path": str(prior_path), "prior_attempts_sha256": prior_sha,
+               "pin_supersessions": {}}
+    with pytest.raises(PX.ProductionStop, match="malformed|wrong launch|terminal|seal"):
+        PX._validate_production_prior_attempts(binding, spec, tmp_path / "current-attempt")
+
+
+def test_production_watchdog_runtime_binding_and_guard_arming(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    runtime = world["runtime"]
+    PX.validate_watchdog_config(runtime)
+    bad = json.loads(json.dumps(runtime))
+    bad["watchdog"]["watchdog_sha256"] = "0" * 64
+    with pytest.raises(PX.ProductionStop, match="watchdog watchdog differs"):
+        PX.validate_watchdog_config(bad)
+    posted = []
+    class Reply:
+        def __init__(self, payload): self.payload = payload
+        def __enter__(self): return self
+        def __exit__(self, *_args): return False
+        def read(self): return json.dumps(self.payload).encode()
+    def opener(request, timeout):
+        posted.append(request.full_url)
+        return Reply({"armed": True, "released": False}) if request.full_url.endswith("/heartbeat") else Reply({"released": True})
+    guard = PX.arm_release_guard(runtime, env={"D3C_WATCHDOG_TOKEN": "tok"},
+                                 wrapper_pid=100, driver_pid=101, opener=opener)
+    assert guard.armed is True and guard.heartbeats == 1
+    assert guard.release("done")["released"] is True
+    with pytest.raises(PX.ProductionStop, match="token environment"):
+        PX.arm_release_guard(runtime, env={}, wrapper_pid=100, driver_pid=101, opener=opener)
+
+
+def test_production_launch_fixture_digest_mutation_fails_full_binding(tmp_path):
+    world = _world(tmp_path)
+    launch = _full_launch(tmp_path, world)
+    context = PX.validate_production_launch(
+        launch["note"], launch["binding"], launch["spec"], launch["runtime"],
+        launch_spec_sha256=launch["launch_sha256"], runtime_sha256=launch["runtime_sha256"],
+        binding_sha256=launch["binding_sha256"])
+    assert set(context["launch_fixtures"]) == set(N.NODES)
+    bundle_path = Path(launch["binding"]["launch_fixture_receipt_path"])
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    bundle["fixtures"]["mlab_cifar10"]["features_bytes_sha256"] = "0" * 64
+    bundle["fixtures"]["mlab_cifar10"]["cache_key"] = "0" * 64
+    bundle_path.write_text(json.dumps(bundle, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    binding_payload = json.loads(json.dumps(launch["binding"]))
+    binding_payload["launch_fixture_receipt_sha256"] = _sha_file(bundle_path)
+    with pytest.raises(PX.ProductionStop, match="recomputed features_bytes_sha256|recomputed cache_key"):
+        PX.validate_production_launch(
+            launch["note"], binding_payload, launch["spec"], launch["runtime"],
+            launch_spec_sha256=launch["launch_sha256"], runtime_sha256=launch["runtime_sha256"],
+            binding_sha256=launch["binding_sha256"])
+
+
+def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tmp_path):
+    world = _world(tmp_path)
+    launch = _full_launch(tmp_path, world)
+    spec = launch["spec"]
+    out = launch["out"]
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): self.log_path = log_path
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+    calls = []
+    def campaign_factory(arm, node, seed):
+        def run(*, runs_root, record_gate):
+            # Reuse the Gate-A ledger but count A5 forecasts in its control records.
+            inner = PX._gate_a_campaign(world["nodes"][node], node, seed,
+                                        "a" * 64, "a" * 64 if arm == "A0" else "b" * 64)
+            inner(runs_root=runs_root, record_gate=record_gate)
+            if arm == "A5":
+                path = runs_root / "campaign_ledger.jsonl"
+                rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+                for row in rows:
+                    if row["step"] >= 1 and row["decision"] != "campaign_summary":
+                        row["control"] = {"e1": {"forecast": {"digest": spec.pins["a5_model"],
+                                                             "fallback": None}}}
+                path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows),
+                                encoding="utf-8")
+            return runs_root
+        return run
+    campaign_factory.code_state_hasher = PX._gate_a_hasher
+    campaign_factory.a5_priors = {"mlgym_fmnist": SimpleNamespace(forecasts=36 * 19, fallbacks=0)}
+    campaign_factory.forecast_intervals = []
+    campaign_factory.worker_intervals = []
+    campaign_factory.proposer_intervals = []
+    campaign_factory.co_tenancy_records = []
+    campaign_factory.shared_resource_loss_state = {
+        "shared_resource_loss": False, "infrastructure_failure": False,
+        "sidecar_peak_memory_mib": 9000, "resource_classifications": []}
+    def admission_factory(arm, spec_arg, runtime, deployment, sidecar, probe, lease, sidecar_present):
+        return PX._gate_a_admission(spec_arg), {"verdict": "PASS", "arm": arm}
+    def audit_runner_factory(node, target, arm, seed):
+        return PX.default_gate_a_audit_runner()
+    summary = PX.run_production(
+        launch["note_path"], launch["note_sha256"], launch["launch_path"], launch["runtime_path"],
+        out, binding_path=launch["binding_path"], binding_sha256=launch["binding_sha256"],
+        campaign_factory=campaign_factory, admission_factory=admission_factory,
+        audit_runner_factory=audit_runner_factory, sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep),
+        lease_factory=FakeLease, fault_exerciser=lambda dep: {"synthetic": True})
+    assert summary["verdict"] == "PASS" and len(summary["campaigns"]) == 144
+    assert len(summary["audits"]) == 144 and len(summary["campaign_ids"]) == 144
+    assert summary["launch"]["schema"] == R.RUN_SCHEMA and summary["launch"]["campaigns"] == summary["campaign_ids"]
+    assert summary["a5"]["forecasts"] == 36 * 19 and summary["a5"]["fallbacks"] == 0
+    assert (out / "production-summary.json").is_file() and (out / "SHA256SUMS").is_file()
+    # Driver-level loss classification and recovery policy flag (R2 default vs work-only/auto)
+    runtime = launch["runtime"]
+    assert PX.classify_driver_loss(RuntimeError("manager transport failed")) == "manager_transport_loss"
+    assert PX.classify_driver_loss(RuntimeError("stop_verify_infrastructure: lost verify")) == "lost_verification_run"
+    class ManagerTransportStop(Exception):
+        pass
+    assert PX.classify_driver_loss(ManagerTransportStop("x")) == "manager_transport_loss"
+    default_plan = PX.production_loss_plan("manager_transport_loss", runtime)
+    assert default_plan["action"] == "manual_recovery_required"
+    assert default_plan["recovery_unit"] == "complete_task_start_with_four_arms_and_audits"
+    changed = {**runtime, "recovery_policy": {"affected_work_only": True, "automatic_retry": True}}
+    work_plan = PX.production_loss_plan("manager_transport_loss", changed)
+    assert work_plan["action"] == "retry_lost_work_only"
+    assert work_plan["recovery_unit"] == "lost_work_only"
+    assert PX.production_loss_plan("operator_error", runtime)["action"] == "STOP"
+    # A refused driver invocation records the recovery plan in the STOP payload.
+    refusal_world = _world(tmp_path / "refusal", attempt="attempt-refusal")
+    refusal_launch = _full_launch(tmp_path / "refusal", refusal_world)
+    def refusing_factory(arm, node, seed):
+        def run(*, runs_root, record_gate):
+            raise ManagerTransportStop("manager transport failed before dispatch")
+        return run
+    refusing_factory.code_state_hasher = PX._gate_a_hasher
+    with pytest.raises(PX.ProductionStop):
+        PX.run_production(
+            refusal_launch["note_path"], refusal_launch["note_sha256"],
+            refusal_launch["launch_path"], refusal_launch["runtime_path"],
+            refusal_launch["out"], binding_path=refusal_launch["binding_path"],
+            binding_sha256=refusal_launch["binding_sha256"],
+            campaign_factory=refusing_factory,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep),
+            lease_factory=FakeLease, fault_exerciser=lambda dep: {"synthetic": True})
+    stop = json.loads((refusal_launch["out"] / "STOP.json").read_text(encoding="utf-8"))
+    assert stop["loss_type"] == "manager_transport_loss"
+    assert stop["recovery_plan"]["action"] == "manual_recovery_required"
