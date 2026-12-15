@@ -1,0 +1,32 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+capture_utc=2026-12-15T14:28:07Z
+hostname=deepthought
+user=dwong
+--- condor_q -submitter dwong
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 30 jobs; 0 completed, 0 removed, 0 idle, 30 running, 0 held, 0 suspended
+
+--- condor_q all users
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 30 jobs; 0 completed, 0 removed, 0 idle, 30 running, 0 held, 0 suspended
+
+--- condor_status -total
+  X86_64/LINUX   642     9     599        34       0          0      0        0      0
+
+         Total   642     9     599        34       0          0      0        0      0
+--- gpu summary
+NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %, 525.147.05
+NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %, 525.147.05
+NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %, 525.147.05
+NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 2 %, 525.147.05
+compute_app_count=0 total_mib=0
+--- known fixture process
+3951598 dwong    python3         22-13:30:50
+--- disk
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.0T  385G  640G  38% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1001T  332T  76% /ceph

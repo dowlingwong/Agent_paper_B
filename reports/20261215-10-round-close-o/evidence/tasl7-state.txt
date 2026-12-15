@@ -1,0 +1,52 @@
+capture_utc=2026-12-15T14:28:04Z
+hostname=TASL-7
+user=dowling
+uptime_s=2026-12-07 00:44:20
+proc_uptime=711824.29
+boot_id=afe8302b-94e4-4026-a8d1-3d4360c5c647
+kernel=Linux 6.8.0-149-generic x86_64 GNU/Linux
+load=0.11 0.03 0.01
+--- nvidia summary
+NVIDIA GeForce RTX 4090, 24564 MiB, 12019 MiB, 0 %, 580.196.07
+compute_app_count=2 foreign_memory_MiB=11960
+--- own process count
+own_d3c_processes=0
+--- tmux
+no server running on /tmp/tmux-1011/default
+--- user scopes
+--- locks
+total 12
+drwxrwxr-x 2 dowling dowling 4096 Nov  4 08:55 bin
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-0-3.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-12-15.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-16-31.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-4-7.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec 14 17:57 gpu0.lock
+drwx------ 2 dowling dowling 4096 Nov 15 13:24 _to_delete
+-rw-rw-r-- 1 dowling dowling   76 Nov 18 17:18 trackp_evidence.log
+gpu0_lock=LOCK_FREE
+--- surviving paths
+present /home/dowling/r1_tracks
+present /home/dowling/r1_trackp
+present /home/dowling/r1_locks
+present /home/dowling/r1_tracks/d3c_smoke_20261213a
+present /home/dowling/r1_tracks/d3c_proposer_20261215a
+present /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b
+present /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c
+--- checkouts
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper HEAD=8d7b1a3e dirty=0
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness HEAD=100dd56 dirty=0
+--- proposer evidence hashes
+4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719  proposer-attestation.json
+3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d  proposer-identity.json
+011056d93338688d6a52bbced4289178a7a510b7958e0349aab1302347d6fadb  adapter-argv.json
+3367a433f34573052221dac4b90ea7ae7af6044b3032df603938a4f17de69796  gpu-lease.json
+1d225e48191e1b526f2e34612185d57d68d2453990d9b46a9284b0ec36a37b6c  release-record.json
+-rw------- 65 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt
+--- watchdog job c
+job_c_DONE=D3C_WATCHDOG_FIX_SUITES_DONE 2026-12-15T07:29:25Z
+261b254c07bf37b212dc3d111a95f958ff7c4be8b583c4934cdced0cd5e06865  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/suite/paper-compare.json
+c9d6a56d250eca5df8082dcaa46a53c9034ff1638ec5ffc22e4af1ef58b37c9a  /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c/SHA256SUMS
+job_b_DONE=absent (preserved failed attempt)
+--- disk
+/dev/nvme0n1p2  1.9T  1.5T  347G  81% /

@@ -1,0 +1,170 @@
+captured_utc=2026-12-15T14:28:35Z
+assigned_worktree=/Users/wongdowling/Documents/agent_paper_B-workers/compute
+assigned_branch=compute-20261209-round155
+assigned_head=b787b04b9bc52df53fcedafec55c928a1e639bcf
+assigned_status_lines=985
+assigned_status_class_??=665
+assigned_status_class_AD=318
+assigned_status_class_MM=2
+assigned_untracked=665
+--- refs
+origin/main 25c9355c9397dbaee27ee41f5073632fd9524faf 2026-12-15 11:02:37 +0100 PLAN §10 15 Dec (d): R1-D3C-PRODUCTION-AUTHOR-RULINGS (author)
+origin/coord/coordinator 1771e1ab5e8c70c8ee1db7e64e2f45e7d3449eca 2026-12-15 15:08:03 +0100 coord: 15:07 heartbeat
+origin/coord/compute 12cf684b657ba0b97a5bd901781e2e4294aa8167 2026-12-15 14:54:08 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU occupancy; deepthought/pool idle
+origin/coord/local 6b3eec03497deb8b870525156a483119af013c50 2026-12-15 13:20:52 +0100 Local queue check: local/20261215-02 delivered; no runnable Local card (8d567e6d6)
+origin/coord/writer 5a17e4feacc94231351191dded057ecec8f18f48 2026-12-15 15:11:07 +0100 writer/20261215-01: flag R11 audit discrepancies against R6 for Local and integrated review
+origin/codex/paper-bc-restart-dec13 d24a0159efe51d4ca382e2299a9fb592050d93fa 2026-12-13 01:31:56 +0100 Prepare Paper B/C coordinator takeover, 30-minute checks and GPT-6.3 Astra High Writer
+--- planning revision ancestry and identity
+planning_is_ancestor_of_main=yes
+canon/PAPER_B_PLAN.md planning=e9362216483e7d54eb6920389b4b2fb0f60381a01c357f953589d1c7ef210cfb main=e9362216483e7d54eb6920389b4b2fb0f60381a01c357f953589d1c7ef210cfb identical=yes
+canon/PAPER_C_PLAN.md planning=c95126c4f541463a8d3ba6b447cebc6c932a60e1c1dec72891caee24b47ac275 main=c95126c4f541463a8d3ba6b447cebc6c932a60e1c1dec72891caee24b47ac275 identical=yes
+canon/COMPUTE.md planning=91dbe38a5fbc62de1961f61f2445e5579bcc47d2c985399f7f7cb3a220fa9739 main=91dbe38a5fbc62de1961f61f2445e5579bcc47d2c985399f7f7cb3a220fa9739 identical=yes
+canon/agents/compute/SOUL.md planning=976b7c6504ea16d4dc9cb059a01f39e4b046dd9b2a5bf1721538248ae91d6b3e main=976b7c6504ea16d4dc9cb059a01f39e4b046dd9b2a5bf1721538248ae91d6b3e identical=yes
+docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md planning=d3c7ad25e303681220bad66cebdd5649c146da343d6459321c612af76b5b021f main=d3c7ad25e303681220bad66cebdd5649c146da343d6459321c612af76b5b021f identical=yes
+docs/r1/runbooks/BATCH_EXECUTION.md planning=220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593 main=220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593 identical=yes
+--- coordinator holder
+holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+since: 2026-12-13T00:37Z
+previous: Claude Code session ca57c183-9968-4874-9890-384ae125185a (Claude Opus 5.5), tmux paperb-coordinator, 2026-11-26T21:12Z to 2026-12-13 (closed by the author before the NVMe migration; no live process found at takeover: no paperb-coordinator tmux session, transcript last written 2026-12-13 01:17 CET)
+basis: author instruction of 2026-12-13 (new Coordinator, restart Compute/Local/Writer, adopt codex/paper-bc-restart-dec13 d24a0159) and coordinator.md at d24a0159
+takeover: the session taking over replaces this file in one commit on coord/coordinator and names itself
+--- coordinator STATE header (lines 1-14)
+# State — 15 Dec 2026 · research `main` 25c9355c9 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+
+Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
+at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
+(session-only; expires after 30 days or when the session ends). Coordinator worktree: `~/.paperb-coordinator/coord13` (clean, detached,
+pushes HEAD:coord/coordinator). The older `~/.paperb-coordinator/coord` keeps uncommitted pre-migration edits — preserved, not used.
+
+**Planning revision (adopted for design and implementation; not yet on main):** `codex/paper-bc-restart-dec13`
+d24a0159efe51d4ca382e2299a9fb592050d93fa (ICML plans, runbook rewrite, BATCH_EXECUTION.md, coordinator.md). Synthetic batch simulation
+`codex/paper-bc-batch-simulation-dec12` 461c572e (examples only, not production acceptance). Manuscript positioning
+`codex/icml-positioning-dec12` 68858d76 (paper_B_manuscript). Publication of the planning branch to main waits for the hold to lift and a review.
+
+**Main hold:** no push to research main until the author rules on release attempt 2 (AUTHOR.md, 12 Dec). Then: record push
+(c8d4a6e8, 5 files) + PLAN row → gate wrapper merge (after local/20261213-01 review) → single gate read under its own path.
+--- coordinator STATE latest current section (lines 660-698 at 1771e1ab5)
+
+**10:07 inspection:** TASL-2 unreachable since ≈08:41Z (SSH timeout; ping 2/2 lost from TASL-7) — nothing running there; needed for D.3c production and
+Local's remote test lanes. Author informed (FYI). Local running its production-driver suite locally (41 min). Writer reported a shared-campaign
+classification discrepancy in R4 (d9e3fa23) — goes to the R4 Tier-E.
+
+**10:37 heartbeat:** TASL-2 still unreachable; Local still on production-driver suites (local); Writer corrected the shared-campaign classification in R4 (b5b223c1).
+
+**~10:45 (author):** agreed to all four R4 items → PLAN R1-D3C-PRODUCTION-AUTHOR-RULINGS on main; Writer → R5 without "pending author"; Local: affected-unit
+recovery only + card_to_itself carried for the sensitivity analysis. Author: "tasl7好了" → Compute re-checks TASL-2/TASL-7 reachability and state.
+
+**11:07 inspection:** Local delivered the production driver (8a969c7e; d3c_production.py new; runner additive; focused 23/0 skips; review ACCEPT WITH MINORS);
+Writer delivered R5 (a3231a33) applying the author rulings, flagging that the driver's recovery can still reopen completed work → Local follow-up (affected-unit
+only, card_to_itself carried). Tier-E of R5 + driver after that. TASL-2 still unreachable at 09:49Z; TASL-7 has a foreign 6 GiB process (not ours).
+
+**11:37 inspection:** TASL-2 still unreachable at 10:22Z (SSH/ping/tailscale ping fail; absent from tailscale status; first timeout ≈05:28Z) → author asked to
+check the machine. Local updated the driver tip ee61745c (R5 accepted with minors) — awaiting the recovery follow-up confirmation; Writer building previews.
+
+**12:07 inspection:** driver tip 512a10b7 (affected-unit-only recovery; review R7 ACCEPTED WITH MINORS); Writer found two fail-open edges (campaign-ID spelling
+lets a completed campaign into manual recovery; malformed sharing flag defaults to exclusive) → Local fixes. TASL-2 still unreachable (12:00 round).
+
+**12:37 heartbeat:** TASL-2 still unreachable; Local working the two fail-open fixes (driver now at 7b1a069e per Writer's C7 check); Compute idle.
+
+**13:07 heartbeat:** Writer re-verified R5 against driver round R8 (ed04dc25); Local running the driver suites; Compute re-probing TASL-2.
+
+**13:37 inspection:** driver final tip 1e7ea0d3 (R8/R9 ACCEPTED WITH MINORS; Writer follow-ups fixed; 28 focused 0 skips; matched 0 new); R5 at 71c6a53a. Writer
+reports three synthetic monitor/ledger inconsistencies still yield an exclusive row → included in the integrated Tier-E (R3 reviewer) on R5 + driver +
+watchdog + compute items. TASL-2 still unreachable.
+
+**~13:55:** integrated Tier-E REVISE: driver can only rerun-all (recovery not implemented); sharing flag fails open in 4 cases; audits lack co-tenancy
+monitor; sensitivity analysis unspecified; integration commit + Gate A pending (TASL-2 down; TASL-7 foreign 6 GiB vs proposer 21.5 GiB on a 24 GiB card).
+Ruling: recovery unit = interrupted campaign + its audits. Local: recovery run, fail-closed flag, audit monitor, integration. Writer: R6.
+
+**14:07 heartbeat:** Writer delivered unsigned R6 (84d1b9ea; recovery unit wording, sensitivity analysis pre-specified); Local implementing recovery run /
+fail-closed flag / audit monitor; TASL-2 still unreachable.
+
+**14:37 heartbeat:** Local on driver round R11 (recovery/flag/audit monitor); Writer handed two R6 audit-sharing cases to Local (06f29d0e); TASL-2 still down.
+
+**15:07 heartbeat:** Local long round on driver R11 (step 211, active); Writer in round; TASL-2 still unreachable.
+
+--- compute task cards dated 20261213 or later
+tasks/compute/20261213-01-post-migration-reconcile.md
+tasks/compute/20261213-02-batch-host-adapter.md
+tasks/compute/20261213-03-d3c-launch-readiness.md
+tasks/compute/20261213-04-batch-adapter-fixes.md
+tasks/compute/20261213-05-d3c-stage-a3a5-tasl2.md
+tasks/compute/20261213-06-gate-host-prep.md
+tasks/compute/20261213-07-c1-label-free-check.md
+tasks/compute/20261213-08-gate-read-execution.md
+tasks/compute/20261213-09-c1-full-read.md
+tasks/compute/20261213-10-d3c-launch.md
+tasks/compute/20261213-11-q2-dev-export.md
+tasks/compute/20261213-12-ablation-inventory.md
+tasks/compute/20261213-12-batch-integration.md
+tasks/compute/20261213-13-budget-pilot-readiness.md
+tasks/compute/20261213-14-remote-storage-inventory.md
+tasks/compute/20261213-15-sweep1-table-hash.md
+tasks/compute/20261213-16-batch-accounting-fixes.md
+tasks/compute/20261213-17-gate-step5-attempt2.md
+tasks/compute/20261213-18-batch-gpu-conditions.md
+tasks/compute/20261213-19-ablation-inventory-addendum.md
+tasks/compute/20261213-20-remote-scratch-reclaim.md
+tasks/compute/20261213-90-storage-inventory.md
+--- tasks dated 20261214 or 20261215 anywhere
+tasks/local/20261214-01-pilot-seed-block.md
+tasks/local/20261214-02-a03-desk-check.md
+tasks/local/20261215-01-g5-test-flake.md
+tasks/local/20261215-02-d3c-production-driver.md
+tasks/writer/20261214-01-pilot-declaration-seeds.md
+tasks/writer/20261214-02-design-paperc-q1.md
+tasks/writer/20261214-03-threshold-proof-fixes.md
+tasks/writer/20261215-01-d3c-production-predeclaration.md
+--- recent coordinator commits
+1771e1ab5 coord: 15:07 heartbeat
+a7cd00adb coord: 14:37 heartbeat
+791d79b5d coord: 14:07 heartbeat
+e30ed6fd9 coord: integrated Tier-E REVISE; recovery unit ruling; Local + Writer items
+b200c7c53 coord: 13:37 — integrated Tier-E on R5 + production driver
+8d567e6d6 coord: 13:07 heartbeat
+4444fde2e coord: 12:37 heartbeat
+d4554ff04 coord: 12:07 — driver fail-open edges to Local
+--- recent compute reports (markdown)
+reports/20261215-10-r3-compute-items/evidence/AUDIT_INCLUSIVE_PROJECTION_20261215.md
+reports/20261215-10-r3-compute-items/evidence/PRODUCTION_DRIVER_DELTA_20261215.md
+reports/20261215-10-r3-compute-items/evidence/REVIEW_watchdog_hardened.md
+reports/20261215-10-round-close-a.md
+reports/20261215-10-round-close-b.md
+reports/20261215-10-round-close-c.md
+reports/20261215-10-round-close-d.md
+reports/20261215-10-round-close-e.md
+reports/20261215-10-round-close-f.md
+reports/20261215-10-round-close-g.md
+reports/20261215-10-round-close-h.md
+reports/20261215-10-round-close-i.md
+reports/20261215-10-round-close-j.md
+reports/20261215-10-round-close-k.md
+reports/20261215-10-round-close-l.md
+reports/20261215-10-round-close-m.md
+reports/20261215-10-round-close-n.md
+reports/20261215-10-round-close.md
+reports/20261215-10-watchdog-fix.md
+reports/20261215-10-watchdog-fix/REVIEW.md
+--- latest local report/commit
+6b3eec034 2026-12-15 13:20:52 +0100 Local queue check: local/20261215-02 delivered; no runnable Local card (8d567e6d6)
+# Local queue check — local/20261215-02 delivered; no runnable Local card
+
+for: coordinator
+
+1. **Task ID `local/20261215-02` delivered, both Writer follow-ups included.**
+   Delivery `local-20261215-02-d3c-production-driver` @
+   `1e7ea0d327cdccd4b3f71ec03997393aba5f33a1` (base `origin/main`
+   `3ab5a3be680971647a19a05becb8754b35161139`; latest `origin/main`
+--- latest writer report/commit
+5a17e4fea 2026-12-15 15:11:07 +0100 writer/20261215-01: flag R11 audit discrepancies against R6 for Local and integrated review
+# writer/20261215-01 · R11 still loses GPU sharing across audit boundaries
+
+for: local
+
+1. **Hold the production binding.** [Synthetic check](https://github.com/dowlingwong/Agent_paper_B/blob/8ca1a188ccd1a84d0a5ff37688e7891c793cea75/docs/r1/reports/D3C_R11_AUDIT_SHARING_20261215.md) at driver `7be7d860b` reproduced both [earlier findings](20261215-01-r6-audit-sharing.md). Six of twelve cases disagree with [unsigned R6 §8.2](https://github.com/dowlingwong/Agent_paper_B/blob/10088a0003ce8eb82f97c85136b6404aa0ff342e/docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R6.md#L748-L780).
+2. A sighting confined to audit 1 or 20 still left an exclusive A0 row. This could admit an ineligible pair to the sensitivity analysis. All completed campaigns stay in the full analysis.
+3. After sharing during search or audit 1, a later audit timeout or out-of-memory error reached the caller with no shared-loss classification. Both faults on the same audit as the sighting were classified correctly.
+4. [Independent R11](https://github.com/dowlingwong/Agent_paper_B/blob/4a9557fe48558258c16cc1e149360bd2d9eca7ae/docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R11_20261215.md) **ACCEPTED WITH MINORS** against R5. The latest [integrated Tier E verdict](https://github.com/dowlingwong/Agent_paper_B/blob/e30ed6fd93327ab2fb583744efa614c83405ebb0/reports/20261215-d3c-production-r3-review.md#L204) remains **REVISE**. R6 and the corrected driver still need independent integrated review.
+5. Local `local/20261215-02` please carry sharing through the last physical audit, classify losses with the cumulative flag and check the twelve cases before delivery. No new evidence STOP, protected read, server job, retry, release or signature.
+--- for-compute handoffs in 20261215 reports on coord/coordinator, coord/local, coord/writer
+(end for-compute scan)
