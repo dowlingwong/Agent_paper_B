@@ -130,7 +130,7 @@ proposer lease is not held. Source search projection unchanged: 77.68 central / 
 ## Evidence and hashes
 
 Sealed `reports/20261215-10-r3-compute-items/evidence/`, manifest `SHA256SUMS` sha256
-`d5775bfbe30a9a676f06a40d9a3ba18b8617bca1d4541bcaaca19a3469f9943a` (18 entries).
+`d5775bfbe30a9a676f06a40d9a3ba18b8617bca1d4541bcaaca19a3469f9943a` (19 entries).
 Required hashes for R4/coordinator:
 
 | Item | Value |
