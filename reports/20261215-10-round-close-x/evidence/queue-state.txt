@@ -1,0 +1,68 @@
+=== Compute round queue state (2026-12-15T19:39:29Z) ===
+-- refs --
+origin/main                              25c9355c9397dbaee27ee41f5073632fd9524faf
+origin/coord/coordinator                 891c9628e635d13ffb00c6efc3ec016c43dd024d
+origin/coord/compute                     d65683836949772cbe7ca9f27d6d9ff6bf46b709
+origin/coord/local                       179af798f0743b918989c83f43e456978040c284
+origin/coord/writer                      5c65966a5021ac1f8b2913614b31a28424ddc759
+origin/codex/paper-bc-restart-dec13      d24a0159efe51d4ca382e2299a9fb592050d93fa
+-- coordinator holder --
+holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+since: 2026-12-13T00:37Z
+previous: Claude Code session ca57c183-9968-4874-9890-384ae125185a (Claude Opus 5.5), tmux paperb-coordinator, 2026-11-26T21:12Z to 2026-12-13 (closed by the author before the NVMe migration; no live process found at takeover: no paperb-coordinator tmux session, transcript last written 2026-12-13 01:17 CET)
+-- planning revision ancestry and required-doc identity --
+planning d24a0159 is ancestor of origin/main: yes
+IDENTICAL canon/PAPER_B_PLAN.md
+IDENTICAL canon/PAPER_C_PLAN.md
+IDENTICAL canon/COMPUTE.md
+IDENTICAL canon/agents/compute/SOUL.md
+IDENTICAL docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md
+IDENTICAL docs/r1/runbooks/BATCH_EXECUTION.md
+DIFF canon/README.md (main has later 13 Dec authority/runtime updates; main read governs)
+-- coordinator commits since round base 5c1d09a71 --
+891c9628e 2026-12-15 20:38:02 +0100 coord: 20:37 heartbeat
+-- coordinator commits after previous report base 9d6cdce7 --
+891c9628e 2026-12-15 20:38:02 +0100 coord: 20:37 heartbeat
+5c1d09a71 2026-12-15 20:08:03 +0100 coord: 20:07 heartbeat
+-- latest coordinator STATE.md lines --
+**18:37 heartbeat:** Local still on the narrow-REVISE driver work (long round, active); Writer in round; TASL-2 still down.
+
+**19:07 heartbeat:** Local still in its narrow-REVISE round (new DSH round just began); Writer handed two C6 freeze timings (69ed9932); TASL-2 down.
+
+**19:37 inspection:** Local delivered the narrow REVISE at 4d9c7a8a (R16 ACCEPTED WITH MINORS; 77 focused, 0 new ids vs 3ab5a3be); Writer bound R7 (05435b98)
+and reproduced worker dispatch during a freeze (3/3 + 3/3) → Local: single dispatch choke point; matched suite on the named base. TASL-2 still down.
+
+**20:07 heartbeat:** Local on the single dispatch choke point; Writer added a manager-call freeze reproduction (c6895c33); TASL-2 still down (≈14.5 h).
+
+**20:37 heartbeat:** Local running suites (R17 dispatch choke point); Writer checked R17 dispatch + harness ancestry (5c65966a); Compute probing hosts.
+
+## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
+-- compute task cards --
+total_tasks_compute=184
+cards_dated_20261214_or_20261215:
+none
+newest_active_compute_card: compute/20261213-10 (latest section 15 Dec ~10:45)
+newest_compute_card_commit=5c3e2d91f 2026-12-15 11:02:40 +0100 coord: author rulings on D.3c production recorded; host re-check
+-- coord/compute tip --
+d65683836949772cbe7ca9f27d6d9ff6bf46b709 2026-12-15 20:05:56 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU occupancy; deepthought idle; journal terminal reconciled
+-- peer tips --
+coord/local 179af798f 2026-12-15 19:11:20 +0100 local/20261215-02 report: R7 narrow REVISE delivered at 4d9c7a8a1 (R16 accepted with minors)
+coord/writer 5c65966a5 2026-12-15 20:26:37 +0100 writer/20261215-01: report R17 dispatch and harness ancestry checks
+local-20261215-02-d3c-production-driver a280d6dc2414bff076d57c044485df57c86dd6b9 (not on coord/local)
+review-20261215-02-d3c-production-driver-r17 42fa85e92c664bf37ded50d8c5ffee4d42f80624
+-- for: compute handoff scan in today's peer reports --
+HANDOFF? local:reports/20261215-01-g5-test-flake.md (2026-12-15 08:19:11 +0100)
+HANDOFF? local:reports/20261215-local-round-4b87090b3.md (2026-12-15 05:49:48 +0100)
+HANDOFF? local:reports/20261215-local-round-73605099c.md (2026-12-15 06:53:27 +0100)
+HANDOFF? local:reports/20261215-local-round-9c50ec6a4.md (2026-12-15 06:21:18 +0100)
+HANDOFF? local:reports/20261215-local-round-a4cab5e3c.md (2026-12-15 05:18:15 +0100)
+(all hits above are 05:xx-08:xx reports already answered in reports/20261215-10-host-recheck.md; writer 20261215-01-r7-dispatch-check.md is for coordinator / local)
+-- assigned worktree inspection (read-only) --
+path=/Users/wongdowling/Documents/agent_paper_B-workers/compute
+HEAD=b787b04b9bc52df53fcedafec55c928a1e639bcf branch=compute-20261209-round155
+status_??=669
+status_AD=318
+status_MM=2
+-- report worktree --
+report_worktree=/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z branch=compute-report-20261215-10-round-close-x base=d65683836949772cbe7ca9f27d6d9ff6bf46b709
+-- done --
