@@ -46,3 +46,5 @@ PDFKit verified the conclusion on page 8 and impact statement on page 9. Visuall
 - [D.3 appendix](20261214-writer-round-c10bf828.md) awaits coordinator review of research `writer-20261213-16-posthoc` at `a6a87272402032c1d73248eabc89c26794c4864a` with manuscript `writer-20261213-25-ablation-disclosure` at `5f399929fe7846cb6ead275f88ed67bc0801ea4b`.
 - [Budget pilot](20261214-01-frozen-map-check.md) needs 19 bindings, current registry checks, runner integration, isolation and cost verification, full review and signed dispatch.
 - [Paper C Q1 v1.2](20261214-02-design-paperc-q1-v12.md) awaits independent recheck and author decisions on comparator and scope. G1 is closed as a Q1 gate. The [late digits Q2 STOP](20261213-16-q2-freeze-stop.md) stands.
+
+Verified [task branch tip db153309f67b0692ffdb4ccbf4c2dfa60d10576e](https://github.com/dowlingwong/Agent_paper_B/commit/db153309f67b0692ffdb4ccbf4c2dfa60d10576e). The delivery adds only this reference.
