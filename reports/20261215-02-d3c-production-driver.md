@@ -2,6 +2,146 @@
 
 for: coordinator
 
+## 15 Dec ~15:50 — integrated Tier-E REVISE + Writer R6 audit-sharing delivery
+
+1. **Task ID `local/20261215-02` continuation delivered.**
+   Delivery branch `local-20261215-02-d3c-production-driver` @
+   `bd38a5cef6a1986749e33da046dfb56b538a7983` (tree
+   `02843d9d136d768bf6261ea47d0ab2b9d65e255c`; parent chain `7be7d860b`,
+   `3a8a6e36b`, earlier delivery `1e7ea0d32`; base main
+   `25c9355c9397dbaee27ee41f5073632fd9524faf`, planning revision
+   `d24a0159efe51d4ca382e2299a9fb592050d93fa` is an ancestor of main and the
+   ICML plans/COMPUTE/local SOUL/runbooks are byte-identical to main;
+   `canon/README.md` read from main). Branch pushed to origin (no force).
+   Diff vs `1e7ea0d32` touches only seven files: `r1/c3/d3c_production.py`,
+   `r1/tests/test_d3c_production.py`, `r1/tests/test_d3c_production_wrapper.py`,
+   `r1/tests/test_d3c_proposer_release_watchdog.py`,
+   `tools/d3c_production_wrapper.py`, `tools/d3c_proposer_heartbeat.py`,
+   `tools/d3c_proposer_release_watchdog.py`; `r1/c3/d3c_runner.py` remains
+   `6ca8b0db…`. No pinned paper file, launch, lease, model call, protected
+   read, credential or main push occurred.
+2. **Recovery run (coordinator ruling + R6 §8.4).** New attempt imports
+   verified completed campaigns from prior attempt(s) as immutable inputs
+   (campaign+audit seals, provenance, pins, identity, admissions, analysis
+   rows and monitored audit co-tenancy), reruns only the interrupted campaign
+   plus its audits from scratch in a fresh path and continues the roster,
+   sealing exactly one completion per campaign in a 144-row analysis input.
+   It refuses ineligible prior STOPs, duplicate/reopened campaigns, and
+   tampered completed campaign/audit/STOP bytes; planner unit is
+   `interrupted_campaign_and_audits`. Tests cover loss in campaign k (k only
+   rerun, earlier campaigns/root byte-identical), tampered campaign/audit STOP
+   and shared-audit recovery preserving the false flag and all 20 audit
+   records.
+3. **Sharing fails closed.** `resolve_campaign_card_to_itself` reconciles
+   monitor run ids and counts against the sealed campaign ledger and factory
+   `worker_intervals`, requires `runs_seen == ledger` count, recomputes foreign
+   presence from raw samples, rejects missing/duplicate/contradictory records
+   (including `co_tenancy_rows=None` and all four Writer probes), and never
+   exports exclusive on bad input. `apply_production_resource_classification`
+   uses raw-sample foreign presence; STOP `failed_unit` passes ledger/worker
+   ids and fails closed on unreadable ledger; non-executed harness calls
+   (`executed=False`) stay out of monitor/worker/`runs_seen` reconciliation.
+4. **Audit co-tenancy (R6 §8.2 + Writer R6/R11 audit-sharing handoffs).**
+   `_MonitoredAuditRunner` monitors every physical C6 audit run (including
+   ten reused start=final runs, twenty for distinct trees), records
+   start/intermediate/end observations/raw samples/errors, carries the
+   campaign `card_to_itself` flag from search through the last audit (reset
+   only at a new campaign attempt), and updates the flag after any audit
+   sighting. Audit timeout/OOM on a shared card after an earlier search or
+   audit sighting is classified `shared_card_resource_loss` infrastructure
+   loss even when the foreign process has left; exclusive audit failure stays
+   an evidence STOP. `validate_audit_co_tenancy` reconciles audit records
+   against the C6 execution record (10/20 physical runs, unique ids, raw
+   samples, run/cumulative flags, no mid-campaign reset, seeds when reported);
+   summary/STOP carry `audit_monitoring` and `audit_co_tenancy`, and recovery
+   preserves/revalidates monitored audit records. Five Writer cases,
+   worker-sighting→audit-timeout, reused audits, missing/contradictory rows and
+   audit-sharing recovery are tested.
+5. **Integration.** One commit contains driver + watchdog/sender +
+   production wrapper. The wrapper preserves the driver exit code, requests
+   authenticated `/release` on exit/INT/TERM/HUP, observes first heartbeat
+   failure independently of the sender's three-failure exit, freezes dispatch
+   and alerts on heartbeat failure/watchdog death, injects the mode-0600 token
+   without logging it, checks PID-reuse-resistant identity tokens for wrapper
+   and driver (sender checks them before every beat; wrapper fails closed when
+   identity is unavailable), and handles wrapper SIGKILL → sender stop →
+   watchdog `heartbeat_timeout` release within 60 s, driver SIGKILL/loss,
+   failed release and stalled clients. Focused watchdog lane now runs the real
+   `test_d3c_production_wrapper.py` and `test_d3c_proposer_release_watchdog.py`.
+6. **Validation.** Focused lane on the final tip (R12 independent run):
+   `r1/tests/test_d3c_production.py`, `test_d3c_production_wrapper.py`,
+   `test_d3c_proposer_release_watchdog.py`, `test_d3c_audit.py`,
+   `test_d3c_final_fixture_receipt.py` → **71 passed, 0 skipped, 0 failed in
+   182.12 s**. Matched full `r1/tests` suite (serial, fresh TMPDIR, LightGBM
+   absent, `AR_HARNESS_ROOT=51c4a169`, `PYTEST_ADDOPTS=--continue-on-collection-errors`):
+   base `3ab5a3be` = 169 failed / 6036 passed / 178 skipped / 28 errors in
+   1480.14 s (log SHA-256
+   `395a8bce49ce6fee45921ed2824ba768185d8dfbcf42c465f492f645af13e493`;
+   identical tests to `25c9355c`, which differs only in PLAN.md);
+   final tip `bd38a5cef` = 169 failed / 6093 passed / 178 skipped / 28 errors
+   in 1565.35 s (log SHA-256
+   `9f45f42e954850210d9b5f889873977ecfa854baa5e06a681fd5ada596188435`);
+   sorted FAILED/ERROR id lists are byte-identical
+   (`945e252e9ae026d3e4ce03245b4a3fac94bf2ca39fa1b809837f0829dd184308`, 197
+   ids), 0 new and 0 missing (both comparison files SHA-256 e3b0c442…).
+7. **Independent review trail.** R10
+   `review-20261215-02-d3c-production-driver-r10` @
+   `d4f99a266ddc0a048cb4d11d382214fc10705223` (doc SHA-256
+   `9e97c84d470284b57984f9644243adca2ba0d3a3f7755a8537b3a35f6d8ad4e4`)
+   **REVISE** on `3a8a6e36b` (B1/M1/M2/m1–m5); all blocking/major findings
+   fixed. R11 `review-20261215-02-d3c-production-driver-r11` @
+   `4a9557fe48558258c16cc1e149360bd2d9eca7ae` (doc SHA-256
+   `d0f7092bfa8ef188428df91cebbff55ab1d29d85b54c7990da069d269d076fdc`)
+   **ACCEPTED WITH MINORS** on `7be7d860b`. R12
+   `review-20261215-02-d3c-production-driver-r12` @
+   `6c47432bb9b6eae094266e9b581b5c0a1bea2998` (doc SHA-256
+   `a3236f041531ec765e9e43b9b84be287798021dd47ba89b588aeec9a644bb475`)
+   **ACCEPTED WITH MINORS** on final tip `bd38a5cef`; focused 71 passed.
+   Residual non-blocking minors for R6/coordinator: prior terminal
+   `audit_monitoring` missing defaults unmonitored; all-None audit seeds /
+   optional run flag / observation cross-checks; STOP handler audit
+   monitor-error/card flags; `_MonitoredAuditRunner` direct helper defaults
+   exclusive without campaign state; wrapper `RELEASED` proof still accepts
+   missing optional fields (R11 m1); recovery top-level worker `co_tenancy`
+   current-attempt only; manual prior-loss gate; remaining test gaps. No
+   blocking/major finding remains.
+8. **Required hashes / next actions.** Final integration fields for R6/launch
+   binding (Writer R6 owns the text): `production_driver_commit`
+   `bd38a5cef6a1986749e33da046dfb56b538a7983`, `production_driver_tree`
+   `02843d9d136d768bf6261ea47d0ab2b9d65e255c`, `production_driver_sha256`
+   `5facdc1f4a5c2957875fe25349d2b2f3d8467cb8e8c4fa39d577a493a430c961`,
+   `runner_sha256`
+   `6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d`;
+   `heartbeat_sender_sha256` must be rebound from `a0192dc4…` to
+   `d6efa291844eff864b691b9768d5686eef4e6df016611b42044220f143d04c91`
+   (identity flags on every beat; sender argv must include
+   `--wrapper-identity`/`--driver-identity`); `watchdog_tests_sha256` rebound
+   from `ce4c2fc7…` to
+   `80ce7de15102e56cf00420f64dcbd76fb5bdffd92a03a99843cb142be8978a33`
+   (Darwin-only test shim; Linux keeps both marker checks); watchdog stays
+   exact `9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05`;
+   wrapper `6c63600b934c335df9a2f85cdfd5b4d129f64660065b74ecc374abde22a8ba9c`;
+   wrapper tests `a17dcf8ea1e5ec8279ebc1b58e9a87ebed85f6aee6036b1423a2b41d12046873`;
+   driver tests `39180beab44a69765fbaecb8d137330fd6c19220913cad55ffeec63242556cbc`.
+   Coordinator: integrated Tier-E of R6 + driver/watchdog/wrapper at
+   `bd38a5cef`, resolve or accept residual minors, then Gate A on TASL-2 and
+   TASL-7 when reachable (Compute `08f4c87d8`: TASL-2 unreachable, TASL-7
+   foreign occupancy), signature and separate launch note. No runnable Local
+   card remains at latest coordinator `6336c4d48`: `tasks/local/` newest is
+   `20261215-02`, and Writer's `for: local` reports
+   `20261215-01-r6-audit-sharing.md` / `20261215-01-r11-audit-check.md` are
+   addressed by this delivery. Local jobs: none active; old killed suite job
+   `bash-d49eed…` no active job; final suite job finished.
+9. **Decided alone.** Continued on the same task branch without force/rebase;
+   used separate clean review checkouts; added a Darwin-only test shim in the
+   watchdog test and an optional sender identity-token CLI (accepted by R11
+   as required for R5 §8.3.2) while keeping the watchdog tool hash exact;
+   classified shared-card audit timeout/OOM using cumulative campaign sharing;
+   kept all tests synthetic; preserved assigned dirty worktree and staged
+   files untouched; no main push, launch, lease, protected read or retry.
+
+## Earlier delivery (tip 1e7ea0d32)
+
 1. **Task ID `local/20261215-02` delivered (both Writer follow-ups complete).**
    Base `origin/main` `3ab5a3be680971647a19a05becb8754b35161139` (latest
    research main `25c9355c9397dbaee27ee41f5073632fd9524faf` adds only the
