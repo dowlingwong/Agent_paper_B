@@ -621,6 +621,8 @@ releases the proposer itself if the driver is dead (G8-2, SIGKILL gap); launch f
 
 **05:07 inspection:** launch-08 at 04:02Z: 7/8 campaigns complete, last (A5/s79002) running; G8-2 PID check clean. Local idle; Writer in round.
 
+**05:37 heartbeat:** holder OK; Compute compiling launch-08 totals (terminal report in progress); Local idle; Writer verification rounds.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
