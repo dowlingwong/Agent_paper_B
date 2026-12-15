@@ -1,0 +1,51 @@
+UTC 2026-12-15T04:01:36Z
+HOST TASL-2
+== tmux -L d3c-l08 ==
+main:bash pane=%0 pid=3362352 dead=0 cmd=bash
+main:prep2 pane=%1 pid=3362491 dead=0 cmd=sleep
+main:prep3 pane=%2 pid=3363174 dead=0 cmd=sleep
+main:d3c-smoke-launch-08-20261215a pane=%5 pid=3405730 dead=0 cmd=bash
+== pids ==
+3405730 ALIVE 3405730 3362351    01:20:00 bash -c cd /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08 && echo $$ > /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/launch08-go-20261215a.shell_pid 
+3405732 ALIVE 3405732 3405730    01:20:00 bash run-launch-08.sh
+3405751 ALIVE 3405751 3405732    01:20:00 /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 -m r1.c3.d3c_smoke --note /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md --note-s
+3406024 ALIVE 3406024 3405751    01:19:48 /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 -I -B /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/d3c_sidecar_launcher.py --launch /home/dowling/r1_tracks/d3c_smok
+== scopes ==
+  d3c-smoke-launch08-driver-20261215a.scope loaded active running /usr/bin/bash -c tmux -L d3c-l08 new-session -d -s main; sleep 86400
+  d3c-smoke-worker-launch08-20261215a.scope loaded active running /usr/bin/sleep 86400
+== attempt-root ==
+entry A0
+entry A2
+entry A3
+entry A5
+entry sidecar.log
+== campaigns-progress ==
+A0/s79001 ledger_lines=21 complete=yes
+A0/s79002 ledger_lines=21 complete=yes
+A2/s79001 ledger_lines=41 complete=yes
+A2/s79002 ledger_lines=23 complete=yes
+A3/s79001 ledger_lines=42 complete=yes
+A3/s79002 ledger_lines=22 complete=yes
+A5/s79001 ledger_lines=46 complete=yes
+A5/s79002 ledger_lines=54 complete=no
+== terminal-markers ==
+ABSENT /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08/STOP.json
+ABSENT /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08/smoke-summary.json
+ABSENT /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08.exit
+ABSENT /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/launch08-go-20261215a.shell_rc
+ABSENT /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08.release-response.json
+== stop-find ==
+== driver-log-sha256 ==
+dfae15dfa897057287f60bd80cd1cf7c748f0647b1c7b283f8cc209dd254994f  /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08.driver.log
+== driver-log ==
+[2026-12-15T02:41:37Z] remote-name=d3c-smoke-launch-08-20261215a task=compute/20261213-10 phase=8 host=TASL-2 attempt=launch-08
+[2026-12-15T02:41:37Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+97f360d34deb403e505dbfbcae4b8cda0503be802fff7460d5e52b5923128c29  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/ADDENDUM_D3C_20261215I.md
+8833c8849e21d92e21913c79d101100e972ee9f3096e29086bcaa7e7eaeacdf2  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/launch-08.json
+7d41d8b7e4fa49981f5cdc45b4144f87c3de470f4abe84755c9b486c3f6abecd  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/runtime-08.json
+== sidecar-log-sha256 ==
+04d6ba0bb68d112b7b8d1c1de59119b7c6e3d8e848f6b5f6150bbff22d61ede4  /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08/sidecar.log
+== nvidia-smi ==
+NVIDIA GeForce RTX 4090, 24564 MiB, 9741 MiB, 14308 MiB, 0 %
+3406024, 9338 MiB

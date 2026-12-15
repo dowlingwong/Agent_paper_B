@@ -1,0 +1,13 @@
+UTC 2026-12-15T04:02:12Z
+== release token file mode/status (contents never read) ==
+600 65 /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/d3c-proposer-release-token.launch08.txt
+== terminal check ==
+ABSENT /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08/STOP.json
+ABSENT /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08/smoke-summary.json
+ABSENT /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08.exit
+ABSENT /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08.release-response.json
+3405730 ALIVE
+3405732 ALIVE
+3405751 ALIVE
+3406024 ALIVE
+58 /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08/A5/mlgym_fmnist/mlgym_fmnist__s79002/runs/campaign_ledger.jsonl

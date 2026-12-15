@@ -1,0 +1,38 @@
+[
+ {
+  "host": "TASL-2",
+  "key": "d3c-launch08-prep-20261215c",
+  "kind": "tmux",
+  "remote_id": "tmux -L d3c-l08 window prep3 pane %2 pane_pid 3363174 (script pid 3363176) inside d3c-smoke-launch08-driver-20261215a.scope; root /home/dowling/r1_tracks/d3c_launch08_prep_20261215c; script sha256 72527333bf3f6bbc1f1fc62e0aa4080b37434c3b2d2c6cd41c449dd011af5d4e; build_launch08.py sha256 a9067fdb93b9b3fa5ed78a81e2503e5e896e372cde6c66ee4c3156299353a91a",
+  "status": "submitted",
+  "task": "compute/20261213-10",
+  "time": "2026-12-15T01:21:48+00:00"
+ },
+ {
+  "host": "TASL-2",
+  "key": "d3c-launch08-prep-20261215b",
+  "kind": "tmux",
+  "remote_id": "tmux -L d3c-l08 window prep2 pane %1 pane_pid 3362491 inside d3c-smoke-launch08-driver-20261215a.scope; root /home/dowling/r1_tracks/d3c_launch08_prep_20261215b; script /home/dowling/r1_tracks/d3c_launch08_prep_inputs/launch08-prep-20261215b.sh sha256 aba3777c34f449751a53a841d51acd96bb2e004d1d91a2418786b335d863da1b; build_launch08.failed-b sha256 9876d5ffa39a248dbac4c2ca026abc33b530c0ba75a7c6c47ef48a990d178dc9; STOP before Gate A: builder assertion prior-attempts-v7 length 6 != 7, prep2.exit=2, partial binding dir preserved as launch-binding/launch08-failed-prep-b-20261215; superseded by attempt c d3c-launch08-prep-20261215c",
+  "status": "submitted",
+  "task": "compute/20261213-10",
+  "time": "2026-12-15T01:22:57+00:00"
+ },
+ {
+  "host": "TASL-7",
+  "key": "d3c-proposer-watchdog-20261215a",
+  "kind": "tmux",
+  "remote_id": "tmux:d3c-proposer-watchdog-20261215a pane %0 pane_pid 3606460; driver /home/dowling/r1_tracks/proposer-g81-20261215a.sh sha256 c7de6bfb00cb79bc523c7f18763e47445a17a4e51e98f66a7770d9e92168a44c; root /home/dowling/r1_tracks/d3c_proposer_20261215a; watchdog source sha256 747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209; started 2026-12-15T01:5xZ",
+  "status": "submitted",
+  "task": "compute/20261213-10 G8-1 fresh TASL-7 proposer + watchdog",
+  "time": "2026-12-15T01:57:28+00:00"
+ },
+ {
+  "host": "TASL-2",
+  "key": "d3c-smoke-launch-08-20261215a",
+  "kind": "tmux",
+  "remote_id": "tmux -L d3c-l08 window d3c-smoke-launch-08-20261215a pane %5 pane_pid 3405730 inside d3c-smoke-launch08-driver-20261215a.scope; wrapper bash run-launch-08.sh pid 3405732; driver python3 -m r1.c3.d3c_smoke pid 3405751; log /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08.driver.log; started 2026-12-15T02:41:37Z",
+  "status": "submitted",
+  "task": "compute/20261213-10",
+  "time": "2026-12-15T02:41:05+00:00"
+ }
+]

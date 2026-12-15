@@ -1,0 +1,23 @@
+UTC 2026-12-15T04:01:05Z
+HOST TASL-7
+== tmux ==
+d3c-proposer-watchdog-20261215a:bash pane=%0 pid=3606460 dead=0 cmd=bash
+== pids ==
+3606460 ALIVE 3606460 3606459    02:03:45 bash -c bash /home/dowling/r1_tracks/proposer-g81-20261215a.sh > /home/dowling/r1_tracks/d3c_proposer_20261215a.tmux.log 2>&1
+3606961 ALIVE 3606961 3606462    02:03:08 /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking"
+3607056 ALIVE 3607056 3606462    02:03:04 python3 /home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_health_adapter.py --bind 100.106.74.51 --port 8096 --pid 3606961 --lease /home/dowling/r1_locks/gpu0.lock
+3607513 ALIVE 3607513 3606462    02:02:26 python3 /home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py --proposer-dir /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer --lease /home/dowling/r1_locks/gpu0.lock --bind 100.106.74.51 --p
+== gpu ==
+NVIDIA GeForce RTX 4090, 24564 MiB, 21592 MiB, 2481 MiB, 99 %
+3606961, 21538 MiB
+== lease-lock ==
+-rw-rw-r-- 1 dowling dowling 0 Dec 14 17:57 /home/dowling/r1_locks/gpu0.lock
+/home/dowling/r1_locks/gpu0.lock: 3606462 3606961 3607056 3607513
+== token-file-mode-only ==
+600 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt
+stat: cannot statx '/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/d3c-proposer-release-token.launch08.txt': No such file or directory
+== health-via-tasl7 ==
+{"status": "ok", "pid": 3606961, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock"}
+== watchdog-health-via-tasl7 ==
+{"lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3607513, "proposer_dir": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer", "status": "ok"}
+
