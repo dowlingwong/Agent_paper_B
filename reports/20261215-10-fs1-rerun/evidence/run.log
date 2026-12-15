@@ -1,0 +1,80 @@
+[2026-12-15T00:38:36Z] remote-name=d3c-fs1-rerun-20261215a task=compute/20261213-10 host=TASL-2
+[2026-12-15T00:38:36Z] interpreter=/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python (Python 3.12.16, numpy 2.4.4)
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+[2026-12-15T00:38:40Z] PASS: checkouts: paper_tip 4e023faf137e3ca1904e14f2b6714bc34e4a4b20 tree 4661f1794054883892e3ae458dbd5d5f8e077c9a; paper_base 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4; harness_tip 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+test_file_sha_tip=8582768c7820120676e34ae4c5c2b1440de64b096886a680964e0b24ebc225a3
+test_file_sha_base=8582768c7820120676e34ae4c5c2b1440de64b096886a680964e0b24ebc225a3
+[2026-12-15T00:38:41Z] tip run 1/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:41Z] tip run 2/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:41Z] tip run 3/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:42Z] tip run 4/20 rc=0 | 1 passed in 0.20s
+[2026-12-15T00:38:42Z] tip run 5/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:42Z] tip run 6/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:43Z] tip run 7/20 rc=0 | 1 passed in 0.22s
+[2026-12-15T00:38:43Z] tip run 8/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:44Z] tip run 9/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:44Z] tip run 10/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:44Z] tip run 11/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:45Z] tip run 12/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:45Z] tip run 13/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:45Z] tip run 14/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:46Z] tip run 15/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:46Z] tip run 16/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:47Z] tip run 17/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:47Z] tip run 18/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:47Z] tip run 19/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:48Z] tip run 20/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:48Z] base run 1/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:48Z] base run 2/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:49Z] base run 3/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:49Z] base run 4/20 rc=0 | 1 passed in 0.20s
+[2026-12-15T00:38:49Z] base run 5/20 rc=0 | 1 passed in 0.21s
+[2026-12-15T00:38:50Z] base run 6/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:50Z] base run 7/20 rc=0 | 1 passed in 0.20s
+[2026-12-15T00:38:51Z] base run 8/20 rc=0 | 1 passed in 0.20s
+[2026-12-15T00:38:51Z] base run 9/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:51Z] base run 10/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:52Z] base run 11/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:52Z] base run 12/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:52Z] base run 13/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:53Z] base run 14/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:53Z] base run 15/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:54Z] base run 16/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:54Z] base run 17/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:54Z] base run 18/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:55Z] base run 19/20 rc=0 | 1 passed in 0.19s
+[2026-12-15T00:38:55Z] base run 20/20 rc=0 | 1 passed in 0.19s
+FS1_SUMMARY {"base": {"failed": 0, "passed": 20}, "tip": {"failed": 0, "passed": 20}}
+[2026-12-15T00:38:55Z] D3C_FS1_RERUN_DONE
+[2026-12-15T00:38:55Z] D3C_FS1_RERUN_DONE

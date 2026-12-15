@@ -1,0 +1,260 @@
+{
+ "matrices": {
+  "base": {
+   "checkout": "paper_base",
+   "failed": 0,
+   "passed": 20,
+   "runs": [
+    {
+     "ok": true,
+     "run": "run-01.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-02.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-03.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-04.log",
+     "sha256": "93c97c10af4fc8b54296201243c032c5e8295479ca6b4adc06019033d6f9e282",
+     "summary": "1 passed in 0.20s"
+    },
+    {
+     "ok": true,
+     "run": "run-05.log",
+     "sha256": "8989a153a4f265bdf8bf8abfcbf7ce96cf91c69ee66d543244ebf0fc2c9d041d",
+     "summary": "1 passed in 0.21s"
+    },
+    {
+     "ok": true,
+     "run": "run-06.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-07.log",
+     "sha256": "93c97c10af4fc8b54296201243c032c5e8295479ca6b4adc06019033d6f9e282",
+     "summary": "1 passed in 0.20s"
+    },
+    {
+     "ok": true,
+     "run": "run-08.log",
+     "sha256": "93c97c10af4fc8b54296201243c032c5e8295479ca6b4adc06019033d6f9e282",
+     "summary": "1 passed in 0.20s"
+    },
+    {
+     "ok": true,
+     "run": "run-09.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-10.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-11.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-12.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-13.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-14.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-15.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-16.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-17.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-18.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-19.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-20.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    }
+   ]
+  },
+  "tip": {
+   "checkout": "paper_tip",
+   "failed": 0,
+   "passed": 20,
+   "runs": [
+    {
+     "ok": true,
+     "run": "run-01.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-02.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-03.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-04.log",
+     "sha256": "93c97c10af4fc8b54296201243c032c5e8295479ca6b4adc06019033d6f9e282",
+     "summary": "1 passed in 0.20s"
+    },
+    {
+     "ok": true,
+     "run": "run-05.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-06.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-07.log",
+     "sha256": "016a4093788648644b08006f7d1d171ca7639313677f5aa929f004d4a3e52465",
+     "summary": "1 passed in 0.22s"
+    },
+    {
+     "ok": true,
+     "run": "run-08.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-09.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-10.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-11.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-12.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-13.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-14.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-15.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-16.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-17.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-18.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-19.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    },
+    {
+     "ok": true,
+     "run": "run-20.log",
+     "sha256": "f69b41b567fe2583118441e8e8390afa756eecb8625fa01f5e10bcff2c1cef10",
+     "summary": "1 passed in 0.19s"
+    }
+   ]
+  }
+ },
+ "root": "/home/dowling/r1_tracks/d3c_fs1_rerun_20261215a",
+ "runs_per_checkout": 20
+}
