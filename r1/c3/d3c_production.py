@@ -2691,7 +2691,12 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     admissions: list[dict[str, Any]] = []
     done: list[str] = []
     renewals = list(runtime.get("proposer_renewal_chain", []))
-    state: dict[str, Any] = {}
+    state: dict[str, Any] = getattr(campaign_factory, "shared_resource_loss_state", {}) if campaign_factory is not None else {}
+    if not isinstance(state, dict):
+        state = {}
+    current_unit: dict[str, Any] | None = None
+    current_target: Path | None = None
+    current_co_tenancy: list[dict[str, Any]] = []
     try:
         if live:
             runtime_attestation = _validate_live_runtime_production(
@@ -2725,6 +2730,9 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
             campaign_factory = build_production_campaign_factory(
                 spec, runtime, out, sidecar_url=runtime["sidecar_url"], sidecar_state=sidecar_state,
                 deployment=deployment)
+        state = getattr(campaign_factory, "shared_resource_loss_state", state)
+        if not isinstance(state, dict):
+            state = {}
         host_probe = probe or _ProductionHostProbe()
         default_audit_root = out / "audits"
         for node in spec.nodes:
@@ -2784,6 +2792,9 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                             sidecar_present=sidecar_started, deployment=deployment)
                         worker, placement = admission["worker"], admission["placement"]
                     target = out / arm / node / R.instance_id(spec, node, seed)
+                    current_unit = {"arm": arm, "node": node, "instance_seed": seed,
+                                    "target": str(target)}
+                    current_target = target
                     co_before = len(getattr(campaign_factory, "co_tenancy_records", []))
                     R.run_campaign(spec, arm, node, seed, target,
                                    campaign=campaign_factory(arm, node, seed),
@@ -2794,6 +2805,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     campaign = json.loads(_read(target / "campaign.json", "production campaign record"))
                     validate_production_campaign_record(campaign, spec, arm, node, seed)
                     co_tenancy = list(getattr(campaign_factory, "co_tenancy_records", []))[co_before:]
+                    current_co_tenancy = co_tenancy
                     state = getattr(campaign_factory, "shared_resource_loss_state", state)
                     if state.get("shared_resource_loss"):
                         raise ProductionStop("shared-card resource loss; production needs an operator recovery decision")
@@ -2833,6 +2845,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                                            campaign_factory, "campaign_flags", {}).get(
                                            (arm, node, seed), {}).get("card_to_itself", True),
                                        "co_tenancy": co_tenancy})
+                    current_unit = None
         if sidecar_started and sidecar is not None:
             sidecar.stop()
             sidecar_started = False
@@ -2934,8 +2947,13 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
             except BaseException as release_exc:
                 cleanup_errors.append(f"release guard: {type(release_exc).__name__}: {release_exc}")
         cleaned = True
+        factory_state = getattr(campaign_factory, "shared_resource_loss_state", None)
+        if isinstance(factory_state, dict) and factory_state:
+            state = factory_state
         loss_type = classify_driver_loss(exc, state)
         recovery_plan = production_loss_plan(loss_type, runtime, recovery_context={}) if loss_type else None
+        if current_target is not None and isinstance(getattr(campaign_factory, "co_tenancy_records", None), list):
+            current_co_tenancy = list(getattr(campaign_factory, "co_tenancy_records", []))
         stop_payload = {"schema": R.STOP_SCHEMA, "stage": STAGE, "classification": CLASSIFICATION,
                         "launch_id": spec.launch_id, "attempt": spec.attempt,
                         "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
@@ -2943,6 +2961,11 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                         "launch_binding_sha256": binding_sha256, "launch_spec_sha256": launch_digest,
                         "runtime_sha256": runtime_digest, "campaigns_done": done,
                         "admissions": admissions, "root_checks": root_checks,
+                        "failed_unit": current_unit,
+                        "failed_target": str(current_target) if current_target is not None else None,
+                        "partial_co_tenancy": current_co_tenancy,
+                        "resource_classifications": list(state.get("resource_classifications", []))
+                        if isinstance(state, dict) else [],
                         "proposer_renewal_chain": renewals,
                         "runtime_attestation": runtime_attestation,
                         "loss_type": loss_type, "recovery_plan": recovery_plan,

@@ -1439,3 +1439,97 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
     assert stop["loss_type"] == "manager_transport_loss"
     assert stop["recovery_plan"]["action"] == "STOP"
     assert stop["recovery_plan"]["eligible"] is False
+
+
+def test_production_driver_first_campaign_stop_keeps_loss_state_and_records(tmp_path):
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+    def settle(world, launch, *, prior_completion: bool):
+        state = {"shared_resource_loss": False, "infrastructure_failure": False,
+                 "sidecar_peak_memory_mib": 0, "resource_classifications": [],
+                 "forecast_active": False}
+        co_records = []
+        flags = {}
+        holder = {}
+        def factory(arm, node, seed):
+            holder["unit"] = (arm, node, seed)
+            if prior_completion and arm == "A0":
+                def completed(*, runs_root, record_gate):
+                    inner = PX._gate_a_campaign(world["nodes"][node], node, seed, "a" * 64, "a" * 64)
+                    return inner(runs_root=runs_root, record_gate=record_gate)
+                return completed
+            def interrupted(*, runs_root, record_gate):
+                runs_root.mkdir(parents=True, exist_ok=True)
+                code = runs_root / "s001" / "code"
+                code.mkdir(parents=True)
+                (code / "state.txt").write_text("b" * 64, encoding="utf-8")
+                record_gate({"run_id": "s001", "executed": True, "code_state_sha256": "b" * 64,
+                             "code_state_raw_sha256": "b" * 64, "elapsed_seconds_info_only": 0.1,
+                             "seeds": {"train": seed, "split": seed},
+                             "outcome": {"kind": "infrastructure_failure", "reason": "timeout"}})
+                co_records.append({"run_id": "s001", "card_to_itself": False,
+                                   "foreign_seen": True, "peak_foreign_count": 1,
+                                   "peak_foreign_memory_mib": 512, "samples": 3,
+                                   "foreign_samples": [{"sample": 1, "count": 1, "memory_mib": 512}],
+                                   "retry_count": 0, "errors": []})
+                state["shared_resource_loss"] = True
+                state["resource_classifications"].append({
+                    "classification": "infrastructure_loss", "reason": "shared_card_resource_loss",
+                    "arm": arm, "run_id": "s001", "omitted_foreign_pids": True})
+                raise R.RunnerStop("production stop condition observed after the charged run record")
+            return interrupted
+        factory.code_state_hasher = PX._gate_a_hasher
+        factory.shared_resource_loss_state = state
+        factory.co_tenancy_records = co_records
+        factory.campaign_flags = flags
+        factory.forecast_intervals = []
+        factory.worker_intervals = []
+        factory.proposer_intervals = []
+        if prior_completion:
+            flags[("A0", "mlab_cifar10", 71001)] = {"card_to_itself": False}
+        with pytest.raises(PX.ProductionStop):
+            PX.run_production(
+                launch["note_path"], launch["note_sha256"], launch["launch_path"],
+                launch["runtime_path"], launch["out"], binding_path=launch["binding_path"],
+                binding_sha256=launch["binding_sha256"], campaign_factory=factory,
+                admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+                audit_runner_factory=lambda node, target, arm, seed: PX.default_gate_a_audit_runner(),
+                sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+                fault_exerciser=lambda dep: {"synthetic": True})
+        stop = json.loads((launch["out"] / "STOP.json").read_text(encoding="utf-8"))
+        return stop, holder
+    first_world = _world(tmp_path / "first", attempt="attempt-first")
+    first_launch = _full_launch(tmp_path / "first", first_world)
+    first_stop, first_unit = settle(first_world, first_launch, prior_completion=False)
+    assert first_stop["loss_type"] == "shared_card_resource_loss"
+    assert first_stop["recovery_plan"]["action"] == "STOP"
+    assert first_stop["recovery_plan"]["eligible"] is False
+    assert first_stop["campaigns_done"] == [] and first_stop["admissions"] == []
+    assert first_stop["failed_unit"]["arm"] == "A0"
+    assert first_stop["failed_unit"]["node"] == "mlab_cifar10"
+    assert first_stop["failed_unit"]["instance_seed"] == 71001
+    assert first_stop["failed_target"].endswith("A0/mlab_cifar10/mlab_cifar10__s71001")
+    assert first_stop["partial_co_tenancy"] and first_stop["partial_co_tenancy"][0]["card_to_itself"] is False
+    assert first_stop["resource_classifications"][0]["reason"] == "shared_card_resource_loss"
+    assert first_unit["unit"] == ("A0", "mlab_cifar10", 71001)
+    second_world = _world(tmp_path / "second", attempt="attempt-second")
+    second_launch = _full_launch(tmp_path / "second", second_world)
+    second_stop, second_unit = settle(second_world, second_launch, prior_completion=True)
+    assert second_stop["loss_type"] == "shared_card_resource_loss"
+    assert second_stop["recovery_plan"]["action"] == "STOP"
+    assert second_stop["recovery_plan"]["eligible"] is False
+    assert len(second_stop["campaigns_done"]) == 1
+    assert second_stop["campaigns_done"][0] == "d3c:A0:mlab_cifar10__s71001"
+    assert len(second_stop["admissions"]) == 1
+    assert second_stop["admissions"][0]["campaign_card_to_itself"] is False
+    assert not second_launch["out"].joinpath("A0", "mlab_cifar10", "mlab_cifar10__s71001", "STOP.json").exists()
+    assert second_stop["failed_unit"]["arm"] == "A2"
+    assert second_unit["unit"] == ("A2", "mlab_cifar10", 71001)
