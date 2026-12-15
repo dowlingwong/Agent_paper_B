@@ -1,0 +1,23 @@
+{
+ "check": "audit_readiness",
+ "command": "python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_audit.py",
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "host": "TASL-7",
+ "interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+ "log_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/audit_readiness.log",
+ "log_sha256": "88b31d1b72c738909e4c6af7b72231b3816c99882bd0dc0edde94dd217772b65",
+ "outputs": {
+  "errors": 0,
+  "failed": 0,
+  "log_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/audit_readiness.log",
+  "log_sha256": "88b31d1b72c738909e4c6af7b72231b3816c99882bd0dc0edde94dd217772b65",
+  "passed": 12,
+  "protected_partition_reads": 0,
+  "skipped": 0
+ },
+ "paper_commit": "a9d93b127f4b3844de34dd7d3290cf9572e5abc8",
+ "pass": true,
+ "platform": "Linux",
+ "schema": "d3c_focused_check/v1",
+ "summary": "12 passed in 6.29s"
+}

@@ -1,0 +1,42 @@
+{
+ "fixtures": {
+  "mlab_cifar10": {
+   "cache_key": "b3e7bd7f119abf52359b5c498ce40f5705297dcb8765bb76a5406c076bf0139d",
+   "call_index": 21,
+   "features_bytes_sha256": "df73ed95aa2e87222d5b64379e813209202e51ad7028a3702103ebff82fa80b3",
+   "model_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "model_input_bytes_sha256": "0ccd0b5b79e9c660f1563f65bf0763be73593884d83c8a06a61f46f203800196",
+   "pass": true,
+   "prompt_bytes_sha256": "74ed0d650e51c34121cc15bc18fa52f6be794153b87471ac781d3fe10245196f",
+   "record_sha256": "f6bb24b99ed99a9e3ee004144e91919c617cbaeaf580426be50c0355d2c727d7",
+   "schema": "d3c_launch_fixture/v1",
+   "sigma_node": 0.02126268458898224
+  },
+  "mlgym_breakout_minatar": {
+   "cache_key": "391be44e6c57ed14ce8a332c1a43ee516090ba9863c44e27701e377a1e2b9523",
+   "call_index": 21,
+   "features_bytes_sha256": "6b7410bf0c0faf53b678846735efe4d884c56cc3573245390d11e92c9d510165",
+   "model_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "model_input_bytes_sha256": "8663ae08ec046cbc34cebf67acd14f647a94edb4a3c87ce05a374ffba0278807",
+   "pass": true,
+   "prompt_bytes_sha256": "4cbc27dafa4a331b886e8cf011512473e86f48582bb6ce40a5116e240fabf8f7",
+   "record_sha256": "a305ee754d5c68deb2124cf486cc48607e5f7ee631a29c4bd9da9052fbf7f607",
+   "schema": "d3c_launch_fixture/v1",
+   "sigma_node": 8.438601792785187
+  },
+  "mlgym_fmnist": {
+   "cache_key": "e68592e5834e42328b48d7327974a95e67bcb7eb7ac0d5a686004ea39a218d2f",
+   "call_index": 21,
+   "features_bytes_sha256": "57417df447ee37bee43a0fd7105aad6032e2aad49fc3e432d8ff6e40f3d7d2ac",
+   "model_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "model_input_bytes_sha256": "c59ee40a3e16484db3619dc0ad58b2e462abd8762f0c4832f2daba8299ad20bc",
+   "pass": true,
+   "prompt_bytes_sha256": "029f4bac1dda8f2bc5176559be016c4edb4b7568709c9051a3b72270b58e971d",
+   "record_sha256": "f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a",
+   "schema": "d3c_launch_fixture/v1",
+   "sigma_node": 0.004375999475774913
+  }
+ },
+ "pass": true,
+ "schema": "d3c_production_launch_fixtures/v1"
+}

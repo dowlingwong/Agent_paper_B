@@ -1,0 +1,124 @@
+{
+ "arms": [
+  "A0",
+  "A2",
+  "A3",
+  "A5"
+ ],
+ "boundary_pairs_first_seed": {
+  "mlab_cifar10": {
+   "20": [
+    73039,
+    73040
+   ],
+   "21": [
+    73041,
+    73042
+   ],
+   "79": [
+    73157,
+    73158
+   ],
+   "80": [
+    73159,
+    73160
+   ]
+  },
+  "mlgym_breakout_minatar": {
+   "20": [
+    76879,
+    76880
+   ],
+   "21": [
+    76881,
+    76882
+   ],
+   "79": [
+    76997,
+    76998
+   ],
+   "80": [
+    76999,
+    77000
+   ]
+  },
+  "mlgym_fmnist": {
+   "20": [
+    74959,
+    74960
+   ],
+   "21": [
+    74961,
+    74962
+   ],
+   "79": [
+    75077,
+    75078
+   ],
+   "80": [
+    75079,
+    75080
+   ]
+  }
+ },
+ "nodes": [
+  "mlab_cifar10",
+  "mlgym_fmnist",
+  "mlgym_breakout_minatar"
+ ],
+ "pass": true,
+ "per_call_boundary_calls": [
+  20,
+  21,
+  79,
+  80
+ ],
+ "roots": 36,
+ "roster_campaigns": 144,
+ "schema": "d3c_production_roster_probe/v1",
+ "seeds_per_node": {
+  "mlab_cifar10": [
+   71001,
+   71002,
+   71003,
+   71004,
+   71005,
+   71006,
+   71007,
+   71008,
+   71009,
+   71010,
+   71011,
+   71012
+  ],
+  "mlgym_breakout_minatar": [
+   71025,
+   71026,
+   71027,
+   71028,
+   71029,
+   71030,
+   71031,
+   71032,
+   71033,
+   71034,
+   71035,
+   71036
+  ],
+  "mlgym_fmnist": [
+   71013,
+   71014,
+   71015,
+   71016,
+   71017,
+   71018,
+   71019,
+   71020,
+   71021,
+   71022,
+   71023,
+   71024
+  ]
+ },
+ "source": "r1/c3/d3c_namespaces.py N.NODES/N.INSTANCE_BLOCKS, d3c_outcome.py O.ARMS, d3c_production.py PRODUCTION_FOCUSED_KEYS at tip"
+}

@@ -1,0 +1,21 @@
+Tue Dec 15 10:37:15 PM UTC 2026
+TASL-7
+2026-12-07 00:44:20
+741175.73 17453518.67
+NVIDIA GeForce RTX 4090, 24564 MiB, 12019 MiB, 580.196.07, 0 %
+foreign-compute-apps count: 2
+6526 MiB 5434 MiB 
+no server running on /tmp/tmux-1011/default
+evidence
+focused
+harness_tip
+paper_base
+paper_tip
+run.log
+suite
+---
+[2026-12-15T22:18:08Z] base suite: 100 failed, 6570 passed, 123 skipped, 29 warnings, 11 errors, 71 subtests passed in 706.93s (0:11:46)
+[2026-12-15T22:32:28Z] tip suite: 100 failed, 6654 passed, 123 skipped, 29 warnings, 11 errors, 71 subtests passed in 856.80s (0:14:16)
+STOP: new FAILED/ERROR ids at tip: r1/tests/test_t1_g5_job.py::test_job_stops_and_refusals
+[2026-12-15T22:32:30Z] EXIT rc=1
+/dev/nvme0n1p2  1.9T  1.5T  333G  82% /

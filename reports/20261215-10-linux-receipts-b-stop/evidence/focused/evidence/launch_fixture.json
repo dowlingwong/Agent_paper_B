@@ -1,0 +1,30 @@
+{
+ "check": "launch_fixture",
+ "command": "python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py",
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "host": "TASL-7",
+ "interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+ "log_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/launch_fixture.log",
+ "log_sha256": "bf9f2586284952cbcada19c704b264c5a507ad2b0555ceb18bc6c46cddb85f68",
+ "outputs": {
+  "bundle_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/evidence/launch-fixture-synthetic-focused.json",
+  "errors": 0,
+  "failed": 0,
+  "log_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/launch_fixture.log",
+  "log_sha256": "bf9f2586284952cbcada19c704b264c5a507ad2b0555ceb18bc6c46cddb85f68",
+  "nodes": [
+   "mlab_cifar10",
+   "mlgym_breakout_minatar",
+   "mlgym_fmnist"
+  ],
+  "note": "focused Linux run exercised the synthetic three-node production launch-fixture bundle; the production launch-fixture bundle itself is regenerated at launch prep from the signed runtime/spec",
+  "passed": 62,
+  "sha256": "4b905a3038af4635d7d9b687998b05604b14a0dfc36db4582d40cfeeecbd74db",
+  "skipped": 0
+ },
+ "paper_commit": "a9d93b127f4b3844de34dd7d3290cf9572e5abc8",
+ "pass": true,
+ "platform": "Linux",
+ "schema": "d3c_focused_check/v1",
+ "summary": "62 passed in 115.49s (0:01:55)"
+}

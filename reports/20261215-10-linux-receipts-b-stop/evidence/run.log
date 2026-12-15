@@ -1,0 +1,66 @@
+[2026-12-15T21:58:57Z] remote-name=d3c-prod-r18-linux-receipts-20261215b task=compute/20261213-10 host=TASL-7
+[2026-12-15T21:58:57Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 (Python 3.12.15, numpy 2.4.4, pytest 9.0.3)
+[2026-12-15T21:58:57Z] platform=Linux 6.8.0-149-generic x86_64 kernel=#149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 20:58:45 UTC 
+Note: switching to '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Note: switching to '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+[2026-12-15T21:59:09Z] PASS: checkouts: paper_tip a9d93b127f4b3844de34dd7d3290cf9572e5abc8 tree fe95d91ae6a09161a4c24fbe9832e8cd0c3a67aa; paper_base 97417f5e7436b289a743199613d123ae86e6408b tree e5182c1c807bea0e1b3142599ca591a2cc70c4bd; harness_tip 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+=== file hashes at tip ===
+323bfd721909799bf07cc0d2d796e0e6359817387697840206f82c7d29ed01c9  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/paper_tip/r1/c3/d3c_production.py
+6c6c26546ad9831cd710c909140aa5a00e5ac7aa8ed4a07be1180988da62d4a3  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/paper_tip/r1/tests/test_d3c_production.py
+9177031e389538d56baeacee47f760132f8cec37bbe309ce9aa3db6a1a646522  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/paper_tip/tools/d3c_production_wrapper.py
+8ab70a1dd229083e08fce36cdbf0b5d5884429dea812f5166b292c1c84e780ec  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/paper_tip/r1/tests/test_d3c_production_wrapper.py
+85581ef16391516b03242b7be5960f2b1c93af197b7eecd43cae52e29f62551d  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/paper_tip/r1/c3/d3c_tree.py
+2a525c21009d3cbcef767ed7fdab7ee5ade1e1f0f7f5c38ea6ae5815670ac862  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/paper_tip/tools/d3c_proposer_heartbeat.py
+6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/paper_tip/r1/c3/d3c_runner.py
+9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/paper_tip/tools/d3c_proposer_release_watchdog.py
+80ce7de15102e56cf00420f64dcbd76fb5bdffd92a03a99843cb142be8978a33  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/paper_tip/r1/tests/test_d3c_proposer_release_watchdog.py
+[2026-12-15T21:59:09Z] focused final_fixture: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_final_fixture_receipt.py
+[2026-12-15T21:59:23Z] focused final_fixture rc=0 summary: 2 passed in 13.97s
+[2026-12-15T21:59:23Z] focused focused_tests: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py
+[2026-12-15T22:01:19Z] focused focused_tests rc=0 summary: 62 passed in 115.34s (0:01:55)
+[2026-12-15T22:01:19Z] focused gate_a: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py
+[2026-12-15T22:03:14Z] focused gate_a rc=0 summary: 62 passed in 114.85s (0:01:54)
+[2026-12-15T22:03:14Z] focused launch_fixture: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py
+[2026-12-15T22:05:10Z] focused launch_fixture rc=0 summary: 62 passed in 115.49s (0:01:55)
+[2026-12-15T22:05:10Z] focused audit_readiness: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_audit.py
+[2026-12-15T22:05:17Z] focused audit_readiness rc=0 summary: 12 passed in 6.29s
+[2026-12-15T22:05:17Z] focused watchdog: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production_wrapper.py r1/tests/test_d3c_proposer_release_watchdog.py
+[2026-12-15T22:05:47Z] focused watchdog rc=0 summary: 22 passed in 29.75s
+ROSTER_PROBE {"arms": ["A0", "A2", "A3", "A5"], "nodes": ["mlab_cifar10", "mlgym_fmnist", "mlgym_breakout_minatar"], "roots": 36, "roster": 144}
+WATCHDOG_PROBE {"lease_lock_free": true, "release_within_s": 30.282, "status": "RELEASED", "trigger": "heartbeat_timeout"}
+[2026-12-15T22:18:08Z] base suite: 100 failed, 6570 passed, 123 skipped, 29 warnings, 11 errors, 71 subtests passed in 706.93s (0:11:46)
+[2026-12-15T22:32:28Z] tip suite: 100 failed, 6654 passed, 123 skipped, 29 warnings, 11 errors, 71 subtests passed in 856.80s (0:14:16)
+STOP: new FAILED/ERROR ids at tip: r1/tests/test_t1_g5_job.py::test_job_stops_and_refusals
+[2026-12-15T22:32:30Z] EXIT rc=1

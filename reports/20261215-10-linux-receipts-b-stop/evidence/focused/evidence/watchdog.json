@@ -1,0 +1,36 @@
+{
+ "check": "watchdog",
+ "command": "python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production_wrapper.py r1/tests/test_d3c_proposer_release_watchdog.py",
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "host": "TASL-7",
+ "interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+ "log_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/watchdog.log",
+ "log_sha256": "5d3ce9f2924899563e440ff0c025f71f0b0ee4a40be0aeae410639d7dbe45c6f",
+ "outputs": {
+  "errors": 0,
+  "failed": 0,
+  "heartbeat_ok": true,
+  "log_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/watchdog.log",
+  "log_sha256": "5d3ce9f2924899563e440ff0c025f71f0b0ee4a40be0aeae410639d7dbe45c6f",
+  "marker_checks": {
+   "adapter_marker": "d3c_health_adapter.py",
+   "both_enforced_on_linux": true,
+   "markers_passed_as_args": false,
+   "server_marker": "llama-server"
+  },
+  "passed": 22,
+  "probe_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/watchdog-probe.json",
+  "probe_sha256": "247efef4dd8969d9d66cffc78959826faa66bb8483fb13d427a9effe91937c83",
+  "release_ok": true,
+  "release_within_s": 30.282,
+  "sigkill_driver_release": true,
+  "sigkill_wrapper_release": true,
+  "skipped": 0,
+  "stalled_client_release": true
+ },
+ "paper_commit": "a9d93b127f4b3844de34dd7d3290cf9572e5abc8",
+ "pass": true,
+ "platform": "Linux",
+ "schema": "d3c_focused_check/v1",
+ "summary": "22 passed in 29.75s"
+}

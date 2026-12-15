@@ -1,0 +1,22 @@
+{
+ "check": "focused_tests",
+ "command": "python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py",
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "host": "TASL-7",
+ "interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+ "log_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/focused_tests.log",
+ "log_sha256": "b838af6d1f39cb555df55828f15e148bd0514effbaba22bd177b0b1bd1d1d4b1",
+ "outputs": {
+  "errors": 0,
+  "failed": 0,
+  "log_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/focused_tests.log",
+  "log_sha256": "b838af6d1f39cb555df55828f15e148bd0514effbaba22bd177b0b1bd1d1d4b1",
+  "passed": 62,
+  "skipped": 0
+ },
+ "paper_commit": "a9d93b127f4b3844de34dd7d3290cf9572e5abc8",
+ "pass": true,
+ "platform": "Linux",
+ "schema": "d3c_focused_check/v1",
+ "summary": "62 passed in 115.34s (0:01:55)"
+}

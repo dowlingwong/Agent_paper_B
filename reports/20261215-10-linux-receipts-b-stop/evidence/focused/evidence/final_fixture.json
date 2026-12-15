@@ -1,0 +1,42 @@
+{
+ "check": "final_fixture",
+ "command": "python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_final_fixture_receipt.py",
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "host": "TASL-7",
+ "interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+ "log_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/final_fixture.log",
+ "log_sha256": "80b1987e1056b7ebd3d27dac2a5f7baf4b4279009bbf6960f4f0d6936821c090",
+ "outputs": {
+  "errors": 0,
+  "failed": 0,
+  "fixture_evidence": {
+   "per-call.json": {
+    "path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/final_fixture_evidence/per-call.json",
+    "sha256": "780e6573c7b66bdee949382bcb24d37754e0eb483c9a85977279511c5ef27fa7"
+   },
+   "static.json": {
+    "path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/final_fixture_evidence/static.json",
+    "sha256": "5b35c8616618191c09e587c7cc5ded812ae80a460be6408fb3dfb7348f8572c0"
+   }
+  },
+  "log_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/final_fixture.log",
+  "log_sha256": "80b1987e1056b7ebd3d27dac2a5f7baf4b4279009bbf6960f4f0d6936821c090",
+  "passed": 2,
+  "per_call_boundary_calls": [
+   20,
+   21,
+   79,
+   80
+  ],
+  "production_roster_campaigns": 144,
+  "protected_partition_reads": 0,
+  "roster_probe_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261215b/focused/roster-probe.json",
+  "roster_probe_sha256": "9061d088fca31111efae36faa5417dd64f4d992775febdc87ad9b2c14779c926",
+  "skipped": 0
+ },
+ "paper_commit": "a9d93b127f4b3844de34dd7d3290cf9572e5abc8",
+ "pass": true,
+ "platform": "Linux",
+ "schema": "d3c_focused_check/v1",
+ "summary": "2 passed in 13.97s"
+}
