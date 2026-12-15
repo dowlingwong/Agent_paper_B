@@ -1,6 +1,6 @@
 # Paper B · When Does Better Prediction Improve Automated Research?
 
-**ICML 2027 working plan · 12 December 2026.** A proposal is cheap to write, expensive to train and noisy
+**ICML 2027 working plan · 15 December 2026.** A proposal is cheap to write, expensive to train and noisy
 to evaluate. Should the controller use the content of this particular edit, or will a threshold fitted
 once for the task deliver the same final result? We ask how much information about the current proposal
 helps at three levels. The endpoint remains **fresh-seed audited terminal gain at matched
@@ -24,6 +24,24 @@ the boundary can still have little value if the two choices are nearly tied. Con
 can alter the rest of the search. These are separately testable explanations. The three estimates use
 different populations and counterfactuals. Do not multiply them, fit a mediation story to them or infer
 that an improvement in the first must pass through the other two.
+
+### LeadingOnes · When is it worth reading the proposal?
+
+Under R1-BC-DACBENCH, use the [LeadingOnes experiment](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#e-dacbench-controls-and-transfer)
+to test the execute/skip mechanism. A proposer offers radius $r$ for a uniform flip of $r$ distinct bits. Both controllers
+know the length, current score, radius distribution and price. Only one sees the offered radius before
+paying. Both retain an improvement after exact observation. Keep the forecasts fixed across prices.
+
+Write $u_r$ for the expected retained increment given $r$ at this state. Observing the offer is worth
+$E[(u_r-g)_+]-(E[u_r]-g)_+$ per proposal. It matters when offers fall on both sides of the price $g$.
+With length 50, score 4 and equally likely radii 1 and 8, the predicted gain at prices 0.02, 0.10 and
+0.20 is respectively 0, about 0.030 and 0 in fitness units. Treat these as known checks. On new
+instances compare exact and learned forecasts, changed actions and net gain, including agreements.
+
+Paper C uses the same transition law to **choose** a radius. Here the radius is offered. This check
+isolates screening. The threshold study addresses noisy retention, and fresh matched autoresearch
+campaigns address how saved runs affect terminal gain. Keep these estimates and units separate.
+See the [study and derivations](../docs/r1/references/DACBench_study.md).
 
 ### December development results and controller choice
 
@@ -130,6 +148,7 @@ implement a predictor. Do not label B's forecaster a trajectory learner.
 
 | Part | Content | Rows |
 |---|---|---|
+| LeadingOnes | CPU, offered radii, matched context-only and proposal-aware decisions across prices. Report forecast error, action switches and priced gain separately. | R1-BC-DACBENCH |
 | T0 | Eight CPU nodes, single-parameter edits; seven in the primary set, `openml_wdbc` a sensitivity row. Two sweeps (7B manager; `gemma4_31b` thinking off), 18 instances per node, W = 20 | R1-MAIN-PROPOSER, PRE-WDBC |
 | T1 | Eight GPU nodes from MLAgentBench, MLGym and autoresearch, with code-level diffs and 12 instances per node. Eligible expansion nodes join G.5 through an addendum after G.1b determinism PASS. For the expansion, the MLGym nodes enter the arms and primary gate and the 1GC nodes are reported separately. | R1-T1-D21-SCOPE, R1-STEP-ORDER, R1-G5-S9 |
 | Arms | A0 default; A1 index policy; A2 A1 + rule layer; A3 tabular forecaster; A4 calibrated size-only self-assessment; A5 fine-tuned small LM; A6 after the gate only | R1-C3 (ladder), R1-ARMS-DECISIONS |
@@ -147,16 +166,14 @@ when the four required parts are, and never delays them (R1-STEP-ORDER).
 ## 3. Evidence and release order
 
 The minimum package stays C1, C2, the single registered C3 read and T0 D.3. See R1-SUBMISSION-MIN,
-R1-PROOF-POLICY and R1-STEP-ORDER together. The A3/A5 freeze and A4 supplement exist. The T0/T1
-test-release rows are signed. At this snapshot three receipts are reported, a retry deviation requires
-disposition and the gate result and C1 estimates are pending. A release receipt is not a gate result.
-Use the [current queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md)
-for later status. Report pass, non-pass or stop under the existing rules, including power limitations.
+R1-PROOF-POLICY and R1-STEP-ORDER together. The [C1 read](../docs/r1/reports/c1_full_20261213/README.md)
+and primary gate read are complete. R1-GATE-PRIMARY-READ-COMPLETE records non-pass with limited power.
+Use the published records and preserve the original interpretation. Keep DACBench outside these families.
 
 ## 4. Order of steps (R1-STEP-ORDER)
 
-1. Resolve the release deviation and gate reader checks. Independently repair C1 provenance. In parallel,
-   review D.3b, HPO references, the E-SYN illustration and the manuscript structure. No outcome peeking.
+1. Start the shared CPU checks and the LeadingOnes price sweep alongside the existing information
+   ablation. Freeze validation instances before evaluating new policies. Keep closed reads closed.
 2. Prioritize a matched information ablation and the threshold mechanism study on authorized development
    data. A frozen common-policy live comparison requires a new declaration. Until then, scope the title
    and abstract to the evidence available. Budget randomization follows the feasibility review.

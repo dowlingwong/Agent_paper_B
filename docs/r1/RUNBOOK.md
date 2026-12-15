@@ -1,5 +1,9 @@
 # Paper B (route R1) — runbook
 
+> **15 December 2026.** For LeadingOnes, OneMax, modified ToySGD and SGD-DL, follow
+> [the joint experiment procedure](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#e-dacbench-controls-and-transfer)
+> under R1-BC-DACBENCH. The C1 and primary gate reads are complete.
+
 > **12 December 2026.** Start with the [ICML work order](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md)
 > and [canonical plans](../../canon/README.md). D.3a/b and HPO-REF have released results.
 > Check the current release disposition, independent gate and C1 requirements and manuscript priorities

@@ -1,4 +1,14 @@
-# docs/r1/references/ — decision-model reading list (Track P)
+# Research references
+
+## DACBench · Papers B and C
+
+[DACBench_study.md](DACBench_study.md) preserves the 15 December 2026 study in its original Chinese.
+The companion [Python checks](dacbench_oracles.py) reproduce the examples with exact arithmetic using
+only the standard library. Run them from the repository root with `python3 docs/r1/references/dacbench_oracles.py`.
+These are development examples. Follow [runbook §4E](../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#e-dacbench-controls-and-transfer)
+for the adopted comparisons, separate validation cases and limits on claims.
+
+## Track P
 
 Added 2026-10-25. One line per source: what it is, and why it matters for Paper B. Detailed notes and what Track P takes from each: `docs/r1/TRACK_P_POST_TRAINING.md` §10.
 

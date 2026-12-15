@@ -2309,6 +2309,12 @@ Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `rev
 |---|---|
 | R1-D3C-PRODUCTION-AUTHOR-RULINGS | **Author, 15 Dec 2026** (verbatim): "同意：基础设施故障只重跑受影响的单元（按 R1-CARD-SHARE）；R3 的回退先验和'不能单独识别读 edit 的价值'两句措辞照写；见过他人进程的 campaign 正常纳入分析，另报排除它们的敏感性分析。" Effect on the D.3c production pre-declaration (R4 and later): (1) after an infrastructure loss only the affected unit is rerun in a fresh attempt path (R1-CARD-SHARE), completed campaigns are kept; (2) the per-task fallback prior wording and the sentence that the comparisons cannot isolate the value of reading an edit are adopted as drafted in R3; (3) campaigns with `card_to_itself = false` are analysed with all others, and a sensitivity analysis excluding them is reported. |
 
+### 15 December 2026 (e) — DACBench controls and transfer (author)
+
+| ID | Decision |
+|---|---|
+| R1-BC-DACBENCH | **Author, 15 Dec 2026.** Add LeadingOnes, OneMax, modified ToySGD and SGD-DL to the experimental programme. B owns the LeadingOnes proposal-information × execution-price comparison. C owns the matched LeadingOnes/OneMax horizon comparison, the ToySGD momentum boundary and checkpoint forks on SGD-DL. Share one LeadingOnes implementation. Retain the existing autoresearch tests as the application check. Follow [runbook §4E](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#e-dacbench-controls-and-transfer) and the [archived study](references/DACBench_study.md). The worked examples are development checks. Preserve R1-SUBMISSION-MIN, the existing contrast families, the digits Q2 STOP and Q3 eligibility. The coordinator handles each new stage under R1-COORDINATOR-EXPERIMENT-AUTHORITY. This scope decision leaves launch pins, protected reads and resource caps unchanged. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.

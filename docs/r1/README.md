@@ -6,6 +6,7 @@ Start with [canon](../../canon/README.md) for the current paper plans, compute r
 | Need | Location |
 |---|---|
 | Next-phase sequence and handoffs | [ICML work order and experiment designs](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) |
+| DACBench experiments | [Execution and acceptance](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#e-dacbench-controls-and-transfer) · [Archived study](references/DACBench_study.md) · [Exact development checks](references/dacbench_oracles.py) |
 | Closest research and controls | [Literature map](references/ICML_RESEARCH_POSITIONING_20261212.md) |
 | New paired batches and verified collection | [Shared operating procedure](runbooks/BATCH_EXECUTION.md) |
 | Detailed existing R1 execution flow | [RUNBOOK.md](RUNBOOK.md) and [runbooks/](runbooks/) |
