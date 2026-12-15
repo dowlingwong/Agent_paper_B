@@ -2,6 +2,179 @@
 
 for: coordinator
 
+for: compute
+
+## 15 Dec 21:10Z — G1 recoverable health/monitor losses, reclassification records and symlinked freeze-marker STOP delivered (tip a9d93b127; R18 ACCEPTED WITH MINORS)
+
+for: coordinator
+
+1. **Task ID `local/20261215-02` continuation delivered.**
+   Delivery branch `local-20261215-02-d3c-production-driver` @
+   `a9d93b127f4b3844de34dd7d3290cf9572e5abc8` (tree
+   `fe95d91ae6a09161a4c24fbe9832e8cd0c3a67aa`; parent
+   `a280d6dc2414bff076d57c044485df57c86dd6b9`; base main
+   `25c9355c9397dbaee27ee41f5073632fd9524faf`; code base
+   `3ab5a3be680971647a19a05becb8754b35161139`; planning revision
+   `d24a0159efe51d4ca382e2299a9fb592050d93fa`). Branch pushed fast-forward to
+   origin (no force). Diff vs `a280d6dc2` changes exactly two files:
+   `r1/c3/d3c_production.py` and `r1/tests/test_d3c_production.py`.
+   `git diff --check` clean; no 40/64-hex commit/digest literals added; no
+   pinned paper/runtime file changed; `d3c_runner.py`, `d3c_smoke.py`,
+   `d3c_audit.py`, `d3c_tree.py`, `tools/d3c_production_wrapper.py`,
+   `tools/d3c_proposer_heartbeat.py`, `tools/d3c_proposer_release_watchdog.py`
+   and their tests are byte-identical to `a280d6dc2`; `docs/r1/PLAN.md`
+   unchanged. No launch, lease, model call, protected read, credential read,
+   retry or main push.
+2. **G1 fixes implemented.**
+   - Watchdog transport errors (`OSError`/`URLError`/`HTTPException` in
+     `ReleaseGuard._open_json`) and `released=true` observed in live `/health`
+     now raise `StructuredDriverLoss("confirmed_lost_connection")` with
+     structured evidence. Identity mismatches (`pid`, `proposer_dir`,
+     `lease_path`), malformed JSON/non-object bodies and non-ok status remain
+     plain `ProductionStop` (non-recoverable). Structured loss now survives the
+     `run_campaign`/`RunnerStop` wrapper chain via `__cause__`, so sealed
+     `STOP.json` records `loss_type`, `loss_source="structured"`,
+     `structured_loss_evidence` and recovery accepts it.
+   - Three failed co-tenancy samples now raise
+     `StructuredDriverLoss("monitor_lost")` on worker, inert/no-record and C6
+     audit paths; `monitor_lost` is added to `ALLOWLISTED_INFRA_LOSSES` and
+     `plan_recovery` accepts it. Non-sample monitor errors (e.g. unknown
+     sidecar memory, cgroup listing errors) remain plain STOPs.
+   - A dangling or live symlinked heartbeat freeze marker is now a plain
+     malformed-marker `ProductionStop`, checked before read and in the wait
+     loop, never a busy loop. `_DispatchGate.wait_ready` sleeps/backs off
+     when a freeze marker begins during the blocking health check; existing
+     wrapper-gone structured loss is unchanged.
+   - Added coordinator-signed reclassification records symmetric to escalation:
+     schema `r1_d3c_loss_reclassification/v1`, keys `schema`, `attempt`,
+     `campaign_id`, `stop_sha256`, `reclassified_loss_type`, `note_sha256`,
+     `signed_by`, `signed_utc`, `reason`, `evidence`; bound in the
+     prior-attempts receipt under `loss_reclassifications` entries
+     `{path, sha256}`. Validation requires absolute path/exact sha, exact
+     sealed `STOP.json` bytes via `stop_sha256`, matching `attempt`,
+     `campaign_id` equal to `failed_unit` (null only when `failed_unit` is
+     null), signed-note sha matching the binding, only an unclassified STOP
+     (`loss_type: null`), an allowlisted infrastructure target excluding
+     `host_or_kill`, and nonempty signer/UTC/reason/evidence; tampered,
+     duplicate, unmatched, classified-STOP and non-allowlisted records are
+     refused. `verify_loss_reclassification` is exported; `attempt_info`
+     carries `original_loss_type` + `loss_reclassification_sha256` and the
+     recovery run records `recovery.loss_reclassification_record_sha256`.
+     R8 must state this taxonomy and rule.
+3. **Tests.**
+   - Focused lane (Local and independent R18):
+     `r1/tests/test_d3c_production.py`,
+     `r1/tests/test_d3c_production_wrapper.py`,
+     `r1/tests/test_d3c_proposer_release_watchdog.py` → **84 passed,
+     0 skipped, 0 failed** (Local 248.43 s; R18 reviewer 232.77 s, exit 0).
+     Local focused log SHA-256
+     `ed9b28ebaee2435c3690abf63383a4d17ade5be8ffd01019409702ab19564fc9`.
+     New tests cover structured health STOP → recovery proceeds, unclassified
+     STOP reclassification → recovery proceeds with positive/negative record
+     validation, monitor_lost worker/audit paths, watchdog transport/released
+     classification at the gate, and dangling/live symlinked freeze markers.
+   - Matched full `r1/tests` suite (Mac, serial, fresh TMPDIR, LightGBM absent,
+     `AR_HARNESS_ROOT=51c4a169`, `PYTEST_ADDOPTS=--continue-on-collection-errors`):
+     base `97417f5e7` (same-session prior log
+     `.scratch/d3c-production-r7-freeze-suite-20261215/base-97417f5e.log`, SHA-256
+     `e10ed88a617252f2d1eb60ff6e4bcefde48dd39cf7294d663601940b276d1295`)
+     = **169 failed / 6036 passed / 178 skipped / 28 errors**; tip
+     `a9d93b127` = **169 failed / 6120 passed / 178 skipped / 28 errors** in
+     1873.90 s (log SHA-256
+     `d82fced512372b181f3c6356a91c17d1614a23ae6f4fb6d2ef9ba7b2325bfd16`).
+     Sorted FAILED/ERROR IDs are byte-identical (197 ids, SHA-256
+     `d140e87faf47d5348342472fa11f920bb3671fd29edab0cc14bbc284c4e2cbe9`);
+     `new_ids` and `missing_ids` are empty
+     (`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`).
+     Job `bash-82f5c8a0d2b74326` finished exit 0. This Mac comparison cannot
+     serve as the Linux launch receipt; Compute runs the Linux triple below.
+4. **Independent review.** R18
+   `review-20261215-02-d3c-production-driver-r18` @
+   `9308c7d00802f7a6d2f4d96a856edbb6c0a2cbea` (pushed to origin; doc
+   `docs/r1/reviews/D3C_PRODUCTION_DRIVER_REVIEW_R18_20261215.md` SHA-256
+   `e62afd5c7d06082d6fc93101d054bdca430421a3d629820fd0175d32ef950096`)
+   **ACCEPTED WITH MINORS** on `a9d93b127`; no blocking/major findings.
+   Non-blocking minors (carried for R8/Tier E): m1 unhashable JSON
+   `reclassified_loss_type` (`[]`/`{}`) raises raw `TypeError` instead of
+   `ProductionStop` (still a refusal; trivial type guard); m2 committed
+   negative reclassification tests are narrower than the reviewer's probes;
+   m3 >20 s partition flow is covered as linked gate-level + structured-STOP
+   recovery tests rather than one end-to-end watchdog-timeout test; m4
+   `HTTPError` subclasses `URLError` so watchdog 4xx/5xx responses are
+   classified as `confirmed_lost_connection` (still a STOP; R8 should
+   document); m5 `campaign_id` allows JSON null only for a null-`failed_unit`
+   STOP (document/tighten in R8).
+5. **Required hashes and bindings.** `production_driver_commit`
+   `a9d93b127f4b3844de34dd7d3290cf9572e5abc8`, `production_driver_tree`
+   `fe95d91ae6a09161a4c24fbe9832e8cd0c3a67aa`,
+   `production_driver_sha256`
+   `323bfd721909799bf07cc0d2d796e0e6359817387697840206f82c7d29ed01c9`,
+   `driver_tests_sha256`
+   `6c6c26546ad9831cd710c909140aa5a00e5ac7aa8ed4a07be1180988da62d4a3`,
+   `wrapper_sha256`
+   `9177031e389538d56baeacee47f760132f8cec37bbe309ce9aa3db6a1a646522`
+   (unchanged), `wrapper_tests_sha256`
+   `8ab70a1dd229083e08fce36cdbf0b5d5884429dea812f5166b292c1c84e780ec`
+   (unchanged), `d3c_tree_sha256`
+   `85581ef16391516b03242b7be5960f2b1c93af197b7eecd43cae52e29f62551d`
+   (unchanged), `heartbeat_sender_sha256`
+   `2a525c21009d3cbcef767ed7fdab7ee5ade1e1f0f7f5c38ea6ae5815670ac862`
+   (unchanged), `runner_sha256`
+   `6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d`
+   (unchanged), `watchdog_sha256`
+   `9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05`
+   (unchanged), `watchdog_tests_sha256`
+   `80ce7de15102e56cf00420f64dcbd76fb5bdffd92a03a99843cb142be8978a33`
+   (unchanged). `paper_minimum_map_sha256` at this tip (85 files) =
+   `3709ced75b1bf3c7248dedb5017a1a4c652327f3d4c915a3ef928906e65daf19`
+   (changed because `d3c_production.py` changed; rebuild runtime
+   `paper_file_pins`/`paper_file_pins_sha256`); `harness_minimum_map_sha256`
+   = `9caca05d7a0b8eff1b3da11250c7654e4c03d92d7d30c5156de32d38d782a704`
+   unchanged (harness `51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09`).
+6. **Next.** Compute runs the Linux launch-interpreter matched suite and six
+   focused checks (handoff below); Writer rebinds R8 to this commit/tree/hashes,
+   adds the G1 loss taxonomy (`confirmed_lost_connection`, `monitor_lost`,
+   identity-mismatch hard STOPs, HTTP-error nuance) and the reclassification
+   rule; then fresh joint Tier-E acceptance of R8 + `a9d93b127`. Production
+   remains unauthorized; Gate A, host readiness, fresh attestation, signature
+   and separate launch note remain required.
+
+## For Compute — Linux launch-interpreter receipts (for: compute)
+
+for: compute
+
+Task `local/20261215-02` R18; final code tip
+`a9d93b127f4b3844de34dd7d3290cf9572e5abc8` (tree
+`fe95d91ae6a09161a4c24fbe9832e8cd0c3a67aa`), harness
+`51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09`, signed/agreed base
+`97417f5e7436b289a743199613d123ae86e6408b` (R7 §9 names this ancestor;
+`3ab5a3be` is the merge base and must not be relabelled as `97417f5e`).
+Engineering only; no lease of a busy card; run on TASL-7 if TASL-2 is still
+down. Use fresh clean checkouts at the exact commits, a fresh `TMPDIR`, and
+the Linux launch interpreter `/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3`
+(Python 3.12.15, NumPy 2.4.4, pytest 9.0.3), with
+`AR_HARNESS_ROOT=<clean harness checkout at 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09>`
+and `PYTHONPATH=<that harness>/src`.
+
+1. **Matched full suite**, exact command (run once at base and once at tip):
+   `python -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors r1/tests`
+   with `PYTEST_ADDOPTS=--continue-on-collection-errors` and `TMPDIR` fresh.
+   Compare sorted `FAILED`/`ERROR` ids; require 0 new and 0 missing, and
+   `required_skips=0`. Record host, interpreter path/version, harness commit,
+   base/tip commits+trees, counts, both sorted-id-list SHA-256s, both log
+   SHA-256s, and job/tmux ID. Build the `d3c_s2_matched_full_suite/v1` receipt
+   with `zero_new_failures: true`, `new_failure_error_ids: []`,
+   `required_skips: 0`, the exact command and the six focused evidence entries.
+2. **Six focused entries**, each with zero skips on Linux (same harness env):
+   - final_fixture: `python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_final_fixture_receipt.py`
+   - focused_tests: `python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py`
+   - gate_a: `python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py`
+   - launch_fixture: `python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py`
+   - audit_readiness: `python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_audit.py`
+   - watchdog: `python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production_wrapper.py r1/tests/test_d3c_proposer_release_watchdog.py`
+   Include both marker checks and report per-entry passed/skipped/failed counts
+   and evidence SHA-256s. Do not launch; hand receipts back via coord/compute.
+
 ## 15 Dec 20:10Z — worker/audit/manager dispatch freeze choke point + R16 minors delivered (tip a280d6dc2; R17 ACCEPTED WITH MINORS)
 
 for: coordinator
