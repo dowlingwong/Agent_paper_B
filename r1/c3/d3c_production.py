@@ -11,11 +11,12 @@ and A5 OOM classification, serial C6 audits with their own co-tenancy monitor,
 a full runtime path/argv walk, author-ruled recovery of only the interrupted
 campaign plus its audits from a fresh attempt path with verified completed
 campaigns immutable, fail-closed per-campaign card_to_itself reconciliation
-against the sealed ledger and raw samples, structured signal STOPs plus a
-hash-linked completion journal and an operator reconciliation record for an
-unsealed dead root, coordinator-signed second-loss escalation records,
-heartbeat-failure dispatch freeze, TASL-7 watchdog attestation and live
-/health identity checks, and a Gate-A stub rehearsal.
+against the sealed ledger and raw samples, structured signal/watchdog/monitor
+STOPs plus a hash-linked completion journal and an operator reconciliation
+record for an unsealed dead root, coordinator-signed second-loss escalation
+records and coordinator-signed loss-reclassification records for an
+unclassified sealed STOP, heartbeat-failure dispatch freeze, TASL-7 watchdog
+attestation and live /health identity checks, and a Gate-A stub rehearsal.
 
 Nothing here authorises a production lease, model call or evidence read.  All
 host, model and audit backends are injectable so desk tests stay synthetic.
@@ -64,7 +65,6 @@ RUNTIME_SCHEMA = "d3c_t1_descriptive_runtime/v1"
 SUMMARY_SCHEMA = "r1_d3c_production_summary/v1"
 RECONCILIATION_SCHEMA = "r1_d3c_operator_reconciliation/v1"
 RECONCILIATION_FILENAME = "RECONCILIATION.json"
-ESCALATION_SCHEMA = "r1_d3c_recovery_escalation/v1"
 PROGRESS_SCHEMA = "r1_d3c_completion_progress/v1"
 PROGRESS_DIR = "progress"
 WATCHDOG_ATTESTATION_SCHEMA = "d3c_watchdog_attestation/v1"
@@ -208,18 +208,27 @@ ENV_KEYS = frozenset({
 ALLOWLISTED_INFRA_LOSSES = frozenset({
     "shared_card_resource_loss", "lost_verification_run", "manager_transport_loss",
     "card_share_timeout_or_oom", "confirmed_lost_connection",
-    "confirmed_kill_or_reset", "host_or_kill",
+    "confirmed_kill_or_reset", "monitor_lost", "host_or_kill",
 })
 SIGNAL_LOSS_TYPE = "confirmed_kill_or_reset"
 RECONCILIATION_LOSS_TYPE = "host_or_kill"
+MONITOR_LOSS_TYPE = "monitor_lost"
+HEALTH_LOSS_TYPE = "confirmed_lost_connection"
 WATCHDOG_ATTESTATION_KEYS = frozenset({
     "schema", "host", "pid", "process_identity", "argv", "watchdog_sha256",
     "proposer_dir", "lease_path", "token_file_path", "observed_utc",
 })
+ESCALATION_SCHEMA = "r1_d3c_recovery_escalation/v1"
 ESCALATION_KEYS = frozenset({
     "schema", "campaign_id", "prior_losses", "authorized_attempt", "note_sha256",
     "signed_by", "signed_utc", "reason", "evidence",
 })
+RECLASSIFICATION_SCHEMA = "r1_d3c_loss_reclassification/v1"
+RECLASSIFICATION_KEYS = frozenset({
+    "schema", "attempt", "campaign_id", "stop_sha256", "reclassified_loss_type",
+    "note_sha256", "signed_by", "signed_utc", "reason", "evidence",
+})
+RECLASSIFIABLE_INFRA_LOSSES = ALLOWLISTED_INFRA_LOSSES - {RECONCILIATION_LOSS_TYPE}
 RECONCILIATION_EVIDENCE_KEYS = frozenset({
     "root", "progress_count", "progress_chain_head", "operator_evidence",
 })
@@ -306,6 +315,8 @@ def _process_alive(pid: int) -> bool:
 
 
 def _read_freeze_marker_owner(marker: Path) -> int:
+    if marker.is_symlink():
+        raise ProductionStop("the heartbeat freeze marker is malformed: marker is a symlink")
     try:
         payload = json.loads(marker.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -326,10 +337,15 @@ def _wait_for_heartbeat_resume(out_root: str | Path, events: list[dict[str, Any]
     events.append({"event": "heartbeat_freeze", "marker": str(marker),
                    "observed_utc": _utc_now().strftime("%Y-%m-%dT%H:%M:%SZ")})
     while marker.exists() or marker.is_symlink():
+        if marker.is_symlink():
+            raise ProductionStop("the heartbeat freeze marker is malformed: marker is a symlink")
         try:
             wrapper_pid = _read_freeze_marker_owner(marker)
         except FileNotFoundError:
-            break
+            if not marker.exists() and not marker.is_symlink():
+                break
+            raise ProductionStop(
+                "the heartbeat freeze marker changed while it was being read")
         if not _process_alive(wrapper_pid):
             raise StructuredDriverLoss(
                 SIGNAL_LOSS_TYPE,
@@ -365,8 +381,10 @@ class _DispatchGate:
             marker = _heartbeat_freeze_marker_path(self.out_root)
             if not marker.exists() and not marker.is_symlink():
                 return
-            # A freeze began while the health request was blocking.  Wait for
-            # the resume, then take a fresh health/identity check before launch.
+            # A freeze began while the health request was blocking.  Back off
+            # briefly, wait for the resume, then take a fresh health/identity
+            # check before launch.
+            time.sleep(0.05)
 
 
 def _read(path: str | Path, label: str, *, synthetic_fixture: bool = False) -> bytes:
@@ -1995,6 +2013,8 @@ def _validate_prior_attempts_data(binding: Mapping[str, Any], spec: R.LaunchSpec
     rows_by_attempt: dict[int, dict[str, Any]] = {}
     completed: dict[str, dict[str, Any]] = {}
     attempt_info: list[dict[str, Any]] = []
+    reclassification_entries = _validate_loss_reclassification_entries(receipt, binding, spec)
+    reclassification_matched: set[int] = set()
     for row in attempts:
         if not isinstance(row, dict) or set(row) != {"attempt", "launch_id", "root", "paper_commit",
                                                      "seal_sha256", "worker_host", "worker_gpu_uuid", "gpu_model"} or \
@@ -2046,9 +2066,11 @@ def _validate_prior_attempts_data(binding: Mapping[str, Any], spec: R.LaunchSpec
         except Exception as exc:
             raise ProductionStop(f"a production prior-attempt seal does not verify: {exc}") from exc
         try:
-            terminal_payload = json.loads(_read(prior_root / terminal, "prior production terminal record").decode("utf-8"))
+            terminal_raw = _read(prior_root / terminal, "prior production terminal record")
+            terminal_payload = json.loads(terminal_raw.decode("utf-8"))
         except (UnicodeError, json.JSONDecodeError) as exc:
             raise ProductionStop("a production prior terminal record is not valid JSON") from exc
+        terminal_sha256 = _sha_bytes(terminal_raw)
         if not isinstance(terminal_payload, dict):
             raise ProductionStop("a production prior terminal record must be an object")
         if terminal == "STOP.json":
@@ -2221,6 +2243,25 @@ def _validate_prior_attempts_data(binding: Mapping[str, Any], spec: R.LaunchSpec
         loss_type = terminal_payload.get("loss_type")
         if loss_type is not None and not isinstance(loss_type, str):
             raise ProductionStop("a production prior STOP loss_type is malformed")
+        original_loss_type = loss_type
+        reclassification: dict[str, Any] | None = None
+        reclassification_matches = [
+            (index, record) for index, record in enumerate(reclassification_entries)
+            if record["attempt"] == attempt and record["stop_sha256"] == terminal_sha256]
+        if len(reclassification_matches) > 1:
+            raise ProductionStop("multiple loss reclassification records match the same sealed STOP")
+        if reclassification_matches:
+            index, reclassification = reclassification_matches[0]
+            if terminal != "STOP.json":
+                raise ProductionStop("a loss reclassification record must target a sealed STOP.json")
+            if reclassification["campaign_id"] != failed_unit_id:
+                raise ProductionStop(
+                    "a loss reclassification record campaign_id differs from the sealed STOP failed_unit")
+            if loss_type is not None:
+                raise ProductionStop(
+                    "a loss reclassification record may only target an unclassified STOP")
+            loss_type = reclassification["reclassified_loss_type"]
+            reclassification_matched.add(index)
         if terminal == RECONCILIATION_FILENAME:
             if loss_type != RECONCILIATION_LOSS_TYPE:
                 raise ProductionStop("a production reconciliation record must bind loss_type host_or_kill")
@@ -2228,15 +2269,21 @@ def _validate_prior_attempts_data(binding: Mapping[str, Any], spec: R.LaunchSpec
                 raise ProductionStop("a production reconciliation progress_count differs from campaigns_done")
         recoverable = stop_terminal and len(campaigns_done) < len(expected_campaigns) and \
             loss_type in ALLOWLISTED_INFRA_LOSSES
-        attempt_info.append({"attempt": attempt, "terminal": terminal,
-                             "campaigns_done": list(campaigns_done),
-                             "loss_type": loss_type, "recoverable": recoverable,
-                             "failed_unit_id": failed_unit_id,
-                             "verdict": terminal_payload.get("verdict"),
-                             "audit_co_tenancy": list(terminal_payload.get("audit_co_tenancy"))
-                             if isinstance(terminal_payload.get("audit_co_tenancy"), list) else [],
-                             "co_tenancy": list(terminal_payload.get("co_tenancy"))
-                             if isinstance(terminal_payload.get("co_tenancy"), list) else []})
+        attempt_entry = {"attempt": attempt, "terminal": terminal,
+                         "campaigns_done": list(campaigns_done),
+                         "loss_type": loss_type, "recoverable": recoverable,
+                         "failed_unit_id": failed_unit_id,
+                         "verdict": terminal_payload.get("verdict"),
+                         "audit_co_tenancy": list(terminal_payload.get("audit_co_tenancy"))
+                         if isinstance(terminal_payload.get("audit_co_tenancy"), list) else [],
+                         "co_tenancy": list(terminal_payload.get("co_tenancy"))
+                         if isinstance(terminal_payload.get("co_tenancy"), list) else []}
+        if reclassification is not None:
+            attempt_entry["original_loss_type"] = original_loss_type
+            attempt_entry["loss_reclassification_sha256"] = reclassification["record_sha256"]
+        attempt_info.append(attempt_entry)
+    if len(reclassification_matched) != len(reclassification_entries):
+        raise ProductionStop("a loss reclassification record does not match a sealed prior STOP")
     _validate_escalation_entries(receipt, binding, spec)
     return receipt, completed, attempt_info
 
@@ -2313,6 +2360,82 @@ def verify_recovery_escalation(prior_attempts: Mapping[str, Any], binding: Mappi
             matches.append(record)
     if len(matches) > 1:
         raise ProductionStop("multiple recovery escalation records authorize the same attempt")
+    return matches[0] if matches else None
+
+
+def _validate_loss_reclassification_entries(prior_attempts: Mapping[str, Any],
+                                              binding: Mapping[str, Any],
+                                              spec: R.LaunchSpec) -> list[dict[str, Any]]:
+    """Validate coordinator-signed reclassification records bound in the receipt."""
+    entries = prior_attempts.get("loss_reclassifications", [])
+    if entries is None:
+        entries = []
+    if not isinstance(entries, list):
+        raise ProductionStop("prior attempts loss_reclassifications must be a list")
+    expected_campaigns = {R.campaign_id(spec, arm, node, seed) for arm, node, seed in roster_units(spec)}
+    records: list[dict[str, Any]] = []
+    seen_paths: set[str] = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {"path", "sha256"}:
+            raise ProductionStop("a loss reclassification binding entry is malformed")
+        path = entry.get("path")
+        expected = entry.get("sha256")
+        if not isinstance(path, str) or not Path(path).is_absolute() or \
+                not isinstance(expected, str) or not S.HEX.fullmatch(expected):
+            raise ProductionStop("a loss reclassification binding entry path/sha256 is malformed")
+        if path in seen_paths:
+            raise ProductionStop("a loss reclassification binding entry path is duplicated")
+        seen_paths.add(path)
+        raw = _read(path, "loss reclassification record")
+        if _sha_bytes(raw) != expected:
+            raise ProductionStop("a loss reclassification record differs from its bound sha256")
+        try:
+            record = json.loads(raw.decode("utf-8"))
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise ProductionStop("a loss reclassification record is not valid JSON") from exc
+        if not isinstance(record, dict) or set(record) != RECLASSIFICATION_KEYS or \
+                record.get("schema") != RECLASSIFICATION_SCHEMA:
+            raise ProductionStop(
+                f"a loss reclassification record must use {RECLASSIFICATION_SCHEMA} and its keys")
+        if type(record.get("attempt")) is not int or record["attempt"] < 1:
+            raise ProductionStop("a loss reclassification record attempt is malformed")
+        campaign_id = record.get("campaign_id")
+        if campaign_id is not None:
+            canonical = canonical_campaign_key(campaign_id)
+            if canonical is None or canonical != campaign_id or canonical not in expected_campaigns:
+                raise ProductionStop("a loss reclassification record names an invalid campaign")
+        if not isinstance(record.get("stop_sha256"), str) or \
+                not S.HEX.fullmatch(record["stop_sha256"]):
+            raise ProductionStop("a loss reclassification record stop_sha256 is malformed")
+        if record.get("reclassified_loss_type") not in RECLASSIFIABLE_INFRA_LOSSES:
+            raise ProductionStop(
+                "a loss reclassification record names a non-allowlisted infrastructure loss type")
+        if not isinstance(record.get("note_sha256"), str) or \
+                not S.HEX.fullmatch(record["note_sha256"]) or \
+                record["note_sha256"] != binding.get("note_sha256"):
+            raise ProductionStop("a loss reclassification record does not bind the signed note/addendum")
+        if not isinstance(record.get("signed_by"), str) or not record["signed_by"].strip():
+            raise ProductionStop("a loss reclassification record lacks signed_by")
+        if not isinstance(record.get("signed_utc"), str) or not S.UTC.fullmatch(record["signed_utc"]):
+            raise ProductionStop("a loss reclassification record lacks a valid signed_utc")
+        if not isinstance(record.get("reason"), str) or not record["reason"].strip() or \
+                not isinstance(record.get("evidence"), str) or not record["evidence"].strip():
+            raise ProductionStop("a loss reclassification record needs a reason and evidence")
+        item = dict(record)
+        item["record_sha256"] = entry["sha256"]
+        records.append(item)
+    return records
+
+
+def verify_loss_reclassification(prior_attempts: Mapping[str, Any], binding: Mapping[str, Any],
+                                 spec: R.LaunchSpec, *, attempt: int,
+                                 stop_sha256: str) -> dict[str, Any] | None:
+    """Return the matching reclassification record for one sealed STOP, else None."""
+    entries = _validate_loss_reclassification_entries(prior_attempts, binding, spec)
+    matches = [record for record in entries
+               if record["attempt"] == attempt and record["stop_sha256"] == stop_sha256]
+    if len(matches) > 1:
+        raise ProductionStop("multiple loss reclassification records match the same sealed STOP")
     return matches[0] if matches else None
 
 
@@ -3101,9 +3224,15 @@ class ReleaseGuard:
         try:
             with self.opener(request, timeout=self.timeout) as response:
                 raw = response.read()
+        except (OSError, urllib.error.URLError, http.client.HTTPException) as exc:
+            raise StructuredDriverLoss(
+                HEALTH_LOSS_TYPE,
+                f"the release watchdog {label} failed: {exc}",
+                evidence={"watchdog_endpoint": label, "error_type": type(exc).__name__}) from exc
+        try:
             payload = json.loads(raw.decode("utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError, urllib.error.URLError) as exc:
-            raise ProductionStop(f"the release watchdog {label} failed: {exc}") from exc
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise ProductionStop(f"the release watchdog {label} returned invalid JSON: {exc}") from exc
         if not isinstance(payload, dict):
             raise ProductionStop(f"the release watchdog {label} returned a non-object body")
         return payload
@@ -3122,12 +3251,17 @@ class ReleaseGuard:
             raise ProductionStop("the release watchdog identity is not bound")
         request = urllib.request.Request(self.base_url + "/health", method="GET")
         payload = self._open_json(request, "/health")
-        if payload.get("status") != "ok" or payload.get("released") is not False:
-            raise ProductionStop("the release watchdog live health is not ready/unreleased")
         for key in ("pid", "proposer_dir", "lease_path"):
             if payload.get(key) != self.expected_identity.get(key):
                 raise ProductionStop(
                     f"the release watchdog live health {key} differs from the TASL-7 attestation")
+        if payload.get("released") is True:
+            raise StructuredDriverLoss(
+                HEALTH_LOSS_TYPE,
+                "the release watchdog live health reports released=true at dispatch",
+                evidence={"watchdog_event": "released_true", "base_url": self.base_url})
+        if payload.get("status") != "ok" or payload.get("released") is not False:
+            raise ProductionStop("the release watchdog live health is not ready/unreleased")
         heartbeat = payload.get("heartbeat")
         if not isinstance(heartbeat, dict) or type(heartbeat.get("armed")) is not bool or \
                 type(heartbeat.get("count")) is not int or heartbeat["count"] < 0:
@@ -3590,6 +3724,30 @@ def _record_worker_run_monitor(result: Any, monitor: Any, *, run_id: str, start_
     return record
 
 
+def _monitor_failed_samples(monitor: Any) -> bool:
+    """True when the co-tenancy monitor exhausted its retries on failed samples.
+
+    ``_CoTenancyMonitor`` records one ``nvidia-smi co-tenancy sample failed``
+    entry after its bounded three-retry loop.  Non-sample warnings (for example
+    an unknown sidecar memory reading or a cgroup listing error) remain hard
+    STOPs and are not reclassified as infrastructure losses.
+    """
+    errors = getattr(monitor, "errors", None) or []
+    return any(isinstance(item, str) and
+               item.startswith("nvidia-smi co-tenancy sample failed:") for item in errors)
+
+
+def _raise_monitor_failure(monitor: Any, *, prefix: str = "") -> None:
+    errors = list(getattr(monitor, "errors", None) or [])
+    message = f"{prefix}co-tenancy monitoring failed: {errors[:3]}"
+    if _monitor_failed_samples(monitor):
+        raise StructuredDriverLoss(
+            MONITOR_LOSS_TYPE, message,
+            evidence={"errors": errors[:3],
+                      "retry_count": getattr(monitor, "retry_count", None)})
+    raise ProductionStop(message)
+
+
 def apply_production_resource_classification(result: Any, arm: str, monitor: Any, outcome_mod: Any,
                                               state: dict[str, Any], record: dict[str, Any],
                                               campaign_state: dict[str, Any] | None = None):
@@ -3599,7 +3757,7 @@ def apply_production_resource_classification(result: Any, arm: str, monitor: Any
     run saw a foreign process; a fresh per-run monitor cannot clear it.
     """
     if getattr(monitor, "errors", None):
-        raise ProductionStop(f"co-tenancy monitoring failed: {list(monitor.errors)[:3]}")
+        _raise_monitor_failure(monitor)
     run_dir = getattr(result, "run_dir", None)
     oom = S._run_log_oom(run_dir) if run_dir is not None else False
     timed_out = bool((getattr(result, "record", {}) or {}).get("process", {}).get("timed_out"))
@@ -3868,8 +4026,7 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
                     # and no charged worker run; it is outside the campaign ledger and
                     # the co-tenancy sharing timeline, but monitor errors still STOP.
                     if getattr(monitor, "errors", None):
-                        raise ProductionStop(
-                            f"co-tenancy monitoring failed: {list(monitor.errors)[:3]}")
+                        _raise_monitor_failure(monitor)
                     return result
                 apply_production_resource_classification(
                     result, arm, monitor, outcome_mod, state, record, campaign_state=campaign_state)
@@ -4266,8 +4423,12 @@ class _MonitoredAuditRunner:
             if isinstance(self.audit_records, list):
                 self.audit_records.append(dict(record))
         if getattr(monitor, "errors", None):
-            raise ProductionStop(
-                f"C6 audit co-tenancy monitoring failed: {list(monitor.errors)[:3]}") from error
+            try:
+                _raise_monitor_failure(monitor, prefix="C6 audit ")
+            except BaseException as monitor_exc:
+                if error is not None:
+                    raise monitor_exc from error
+                raise
         if error is not None:
             raise error
         sample_foreign, sample_error = _sample_list_foreign(
@@ -4642,6 +4803,9 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         recovery_info["escalation_record_sha256"] = used_escalation["record_sha256"]
         recovery_info["escalation_authorized_attempt"] = used_escalation["authorized_attempt"]
         recovery_info["escalation_prior_losses"] = used_escalation["prior_losses"]
+    if attempt_info and attempt_info[-1].get("loss_reclassification_sha256"):
+        recovery_info["loss_reclassification_record_sha256"] = \
+            attempt_info[-1]["loss_reclassification_sha256"]
     if out.exists() or out.is_symlink():
         raise ProductionStop("the production attempt root exists; attempts never resume")
     try:
@@ -5128,6 +5292,25 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
             state = factory_state
         structured_loss = getattr(exc, "structured_loss_type", None)
         structured_evidence = getattr(exc, "structured_evidence", None)
+        wrapper = exc
+        visited_wrappers: set[int] = set()
+        while not isinstance(structured_loss, str) and wrapper is not None and \
+                id(wrapper) not in visited_wrappers:
+            visited_wrappers.add(id(wrapper))
+            candidate = getattr(wrapper, "structured_loss_type", None)
+            if isinstance(candidate, str):
+                structured_loss = candidate
+                structured_evidence = getattr(wrapper, "structured_evidence", None)
+                break
+            cause = getattr(wrapper, "__cause__", None)
+            if isinstance(cause, BaseException):
+                wrapper = cause
+                continue
+            context = getattr(wrapper, "__context__", None)
+            if isinstance(context, BaseException):
+                wrapper = context
+                continue
+            wrapper = None
         if signal_state.get("signum") is not None:
             loss_type = SIGNAL_LOSS_TYPE
             loss_source = "signal"

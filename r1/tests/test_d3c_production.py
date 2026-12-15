@@ -1185,11 +1185,20 @@ def test_production_pd7_audit_co_tenancy_monitor_classifies_shared_resource_loss
     result = runner.run("audit-run", limits=None, train_seed=1, split_seed=1)
     assert result is not None and state["shared_resource_loss"] is False
     assert records[-1]["end_observation"]["foreign_count"] == 1
-    # Monitor errors STOP the audit line.
+    # Monitor errors STOP the audit line. A failed sample after retries is a
+    # structured, recoverable monitor loss; other monitor errors stay hard STOPs.
     runner, records, state = make_runner(FakeMonitor(errors=["nvidia-smi failed"]))
-    with pytest.raises(PX.ProductionStop, match="audit co-tenancy monitoring failed"):
+    with pytest.raises(PX.ProductionStop, match="audit co-tenancy monitoring failed") as excinfo:
         runner.run("audit-run", limits=None, train_seed=1, split_seed=1)
+    assert not isinstance(excinfo.value, PX.StructuredDriverLoss)
     assert records[-1]["errors"] == ["nvidia-smi failed"]
+    failed_sample = FakeMonitor(errors=["nvidia-smi co-tenancy sample failed: timeout"])
+    failed_sample.retry_count = 3
+    runner, records, state = make_runner(failed_sample)
+    with pytest.raises(PX.StructuredDriverLoss, match="audit co-tenancy monitoring failed") as excinfo:
+        runner.run("audit-run", limits=None, train_seed=1, split_seed=1)
+    assert excinfo.value.structured_loss_type == PX.MONITOR_LOSS_TYPE
+    assert excinfo.value.structured_evidence["retry_count"] == 3
 
 
 def test_production_shared_card_audit_loss_stops_as_recoverable_infrastructure_loss(tmp_path, monkeypatch):
@@ -1669,7 +1678,7 @@ def test_production_pd9_recovery_affected_unit_only_and_completed_immutable():
                 inputs_unchanged=True, fresh_path=True, same_hardware_class=True)
     for loss_type in ("lost_verification_run", "manager_transport_loss",
                       "shared_card_resource_loss", "confirmed_lost_connection",
-                      "card_share_timeout_or_oom"):
+                      "card_share_timeout_or_oom", "monitor_lost"):
         plan = PX.plan_recovery(loss_type, **base, completed_campaigns=("d3c:A0:mlab_cifar10__s71001",),
                                 affected_unit="d3c:A2:mlab_cifar10__s71001")
         assert plan["action"] == "recover_affected_unit" and plan["eligible"] is True
@@ -1988,11 +1997,21 @@ def test_production_pd6_a5_oom_classification_is_wired_to_runner_helper(tmp_path
     assert shared_state["shared_resource_loss"] is True
     broken_monitor = Monitor(False)
     broken_monitor.errors = ["nvidia-smi co-tenancy sample failed: timeout"]
-    with pytest.raises(PX.ProductionStop, match="co-tenancy monitoring failed"):
+    broken_monitor.retry_count = 3
+    with pytest.raises(PX.StructuredDriverLoss, match="co-tenancy monitoring failed") as excinfo:
         PX.apply_production_resource_classification(
             Result(), "A5", broken_monitor, outcome_mod,
             {"shared_resource_loss": False, "infrastructure_failure": False}, {"run_id": "s003"},
             campaign_state={"card_to_itself": True})
+    assert excinfo.value.structured_loss_type == "monitor_lost"
+    warning_monitor = Monitor(False)
+    warning_monitor.errors = ["sidecar memory is unknown"]
+    with pytest.raises(PX.ProductionStop, match="co-tenancy monitoring failed") as excinfo:
+        PX.apply_production_resource_classification(
+            Result(), "A5", warning_monitor, outcome_mod,
+            {"shared_resource_loss": False, "infrastructure_failure": False}, {"run_id": "s003b"},
+            campaign_state={"card_to_itself": True})
+    assert not isinstance(excinfo.value, PX.StructuredDriverLoss)
     normal = Result()
     normal_dir = tmp_path / "normal-run"
     normal_dir.mkdir()
@@ -3380,9 +3399,28 @@ def test_production_release_guard_live_health_checks_identity_and_heartbeat(tmp_
     guard = make_guard()
     assert guard.check_health(require_armed=False)["pid"] == att["pid"]
     for field, value in (("pid", 9999), ("proposer_dir", "/tmp/other"),
-                         ("lease_path", "/tmp/other.lock"), ("released", True)):
-        with pytest.raises(PX.ProductionStop, match="live health"):
+                         ("lease_path", "/tmp/other.lock")):
+        with pytest.raises(PX.ProductionStop, match="live health") as excinfo:
             make_guard(**{field: value}).check_health(require_armed=False)
+        assert not isinstance(excinfo.value, PX.StructuredDriverLoss)
+    with pytest.raises(PX.StructuredDriverLoss, match="live health") as excinfo:
+        make_guard(released=True).check_health(require_armed=False)
+    assert excinfo.value.structured_loss_type == "confirmed_lost_connection"
+    assert excinfo.value.structured_evidence["watchdog_event"] == "released_true"
+    # A watchdog transport failure at the dispatch gate is a structured
+    # confirmed_lost_connection loss (the >20 s partition -> watchdog exit path).
+    import urllib.error
+    def transport_failure(request, timeout):
+        raise urllib.error.URLError(ConnectionRefusedError(61, "Connection refused"))
+    transport_guard = PX.ReleaseGuard(runtime["watchdog"]["base_url"], "tok",
+                                      opener=transport_failure)
+    transport_guard.bind_watchdog_identity(att)
+    gate_out = tmp_path / "watchdog-transport"
+    gate_out.mkdir()
+    with pytest.raises(PX.StructuredDriverLoss, match="/health failed") as excinfo:
+        PX._DispatchGate(gate_out, release_guard=transport_guard).wait_ready()
+    assert excinfo.value.structured_loss_type == "confirmed_lost_connection"
+    assert excinfo.value.structured_evidence["watchdog_endpoint"] == "/health"
     with pytest.raises(PX.ProductionStop, match="not armed"):
         make_guard().check_health(require_armed=True)
     with pytest.raises(PX.ProductionStop, match="stale"):
@@ -3820,6 +3858,17 @@ def test_production_r7_dispatch_gate_freeze_resume_owner_loss_and_health(tmp_pat
     marker.unlink()
     # Malformed marker fails closed instead of blocking forever.
     marker.write_text("{}", encoding="utf-8")
+    with pytest.raises(PX.ProductionStop, match="freeze marker is malformed"):
+        PX._DispatchGate(out).wait_ready()
+    marker.unlink()
+    # A dangling or live symlinked marker is malformed (STOP), never a busy wait.
+    marker.symlink_to(tmp_path / "missing-freeze-target.json")
+    with pytest.raises(PX.ProductionStop, match="freeze marker is malformed"):
+        PX._DispatchGate(out).wait_ready()
+    marker.unlink()
+    target = tmp_path / "freeze-target.json"
+    target.write_text(json.dumps(marker_payload(os.getpid())), encoding="utf-8")
+    marker.symlink_to(target)
     with pytest.raises(PX.ProductionStop, match="freeze marker is malformed"):
         PX._DispatchGate(out).wait_ready()
     marker.unlink()
@@ -4510,3 +4559,232 @@ def test_production_r7_reconciliation_rejects_root_symlinks_and_replaces_torn_se
     assert (out / "RECONCILIATION.json").is_file()
     assert "torn partial" not in (out / "SHA256SUMS").read_text(encoding="utf-8")
     T.verify_seal(out, required=("RECONCILIATION.json",))
+
+def test_production_r18_structured_health_stop_and_recovery_proceeds(tmp_path):
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+
+    def make_factory(seen=None, *, failure=None):
+        def factory(arm, node, seed):
+            def run(*, runs_root, record_gate):
+                if seen is not None:
+                    seen.append(R.campaign_id(factory.spec, arm, node, seed))
+                if failure is not None:
+                    raise failure
+                raise RuntimeError("stop after structured recovery precheck")
+            return run
+        factory.code_state_hasher = PX._gate_a_hasher
+        factory.forecast_intervals = []
+        factory.worker_intervals = []
+        factory.proposer_intervals = []
+        factory.co_tenancy_records = []
+        factory.campaign_flags = {}
+        factory.shared_resource_loss_state = {
+            "shared_resource_loss": False, "infrastructure_failure": False,
+            "sidecar_peak_memory_mib": 0, "resource_classifications": []}
+        return factory
+
+    world1 = _world(tmp_path / "attempt1", attempt="attempt-01")
+    launch1 = _full_launch(tmp_path / "attempt1", world1)
+    spec = launch1["spec"]
+    factory1 = make_factory(failure=PX.StructuredDriverLoss(
+        "confirmed_lost_connection",
+        "the release watchdog /health failed: connection refused",
+        evidence={"watchdog_endpoint": "/health", "error_type": "ConnectionRefusedError"}))
+    with pytest.raises(PX.ProductionStop, match="/health failed"):
+        PX.run_production(
+            launch1["note_path"], launch1["note_sha256"], launch1["launch_path"],
+            launch1["runtime_path"], launch1["out"], binding_path=launch1["binding_path"],
+            binding_sha256=launch1["binding_sha256"], campaign_factory=factory1,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    stop1 = json.loads((launch1["out"] / "STOP.json").read_text(encoding="utf-8"))
+    assert stop1["loss_type"] == "confirmed_lost_connection"
+    assert stop1["loss_source"] == "structured"
+    assert stop1["failed_unit"]["campaign_id"] == "d3c:A0:mlab_cifar10__s71001"
+    assert stop1["campaigns_done"] == []
+    prior_receipt = {
+        "schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2,
+        "attempts": [{
+            "attempt": 1, "launch_id": spec.launch_id, "root": str(launch1["out"].resolve()),
+            "paper_commit": spec.paper_commit,
+            "seal_sha256": _sha_file(launch1["out"] / "SHA256SUMS"),
+            "worker_host": spec.worker["host"], "worker_gpu_uuid": spec.worker["gpu_uuid"],
+            "gpu_model": GPU_MODEL}]}
+    world2 = _world(tmp_path / "attempt2", attempt="attempt-02")
+    launch2 = _full_launch(tmp_path / "attempt2", world2, attempt_override=2,
+                           prior_attempts_payload=prior_receipt)
+    receipt, completed, attempt_info = PX._validate_prior_attempts_data(
+        launch2["binding"], launch2["spec"], launch2["out"])
+    assert completed == {}
+    assert attempt_info[-1]["loss_type"] == "confirmed_lost_connection"
+    assert attempt_info[-1]["recoverable"] is True
+    seen = []
+    factory2 = make_factory(seen)
+    factory2.spec = launch2["spec"]
+    with pytest.raises(PX.ProductionStop, match="stop after structured recovery precheck"):
+        PX.run_production(
+            launch2["note_path"], launch2["note_sha256"], launch2["launch_path"],
+            launch2["runtime_path"], launch2["out"], binding_path=launch2["binding_path"],
+            binding_sha256=launch2["binding_sha256"], campaign_factory=factory2,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    assert seen == ["d3c:A0:mlab_cifar10__s71001"]
+    stop2 = json.loads((launch2["out"] / "STOP.json").read_text(encoding="utf-8"))
+    assert stop2["recovery"]["reused_campaign_ids"] == []
+    assert stop2["recovery"]["new_campaign_ids"] == []
+
+
+def test_production_r18_unclassified_stop_reclassification_record(tmp_path):
+    class FakeLease:
+        def __init__(self, paths): self.paths, self.fds = list(paths), []
+        def acquire(self): self.fds = [1]; return self
+        def release(self): self.fds = []
+    class FakeSidecar:
+        pid = 4242
+        def __init__(self, runtime, deployment, log_path=None): pass
+        def start(self): return self
+        def wait_healthy(self): return True
+        def stop(self): return None
+
+    def make_factory(seen=None):
+        def factory(arm, node, seed):
+            def run(*, runs_root, record_gate):
+                if seen is not None:
+                    seen.append(R.campaign_id(factory.spec, arm, node, seed))
+                if seen is None:
+                    raise RuntimeError("unexpected infrastructure exception outside classification")
+                raise RuntimeError("stop after reclassified recovery")
+            return run
+        factory.code_state_hasher = PX._gate_a_hasher
+        factory.forecast_intervals = []
+        factory.worker_intervals = []
+        factory.proposer_intervals = []
+        factory.co_tenancy_records = []
+        factory.campaign_flags = {}
+        factory.shared_resource_loss_state = {
+            "shared_resource_loss": False, "infrastructure_failure": False,
+            "sidecar_peak_memory_mib": 0, "resource_classifications": []}
+        return factory
+
+    world1 = _world(tmp_path / "attempt1", attempt="attempt-01")
+    launch1 = _full_launch(tmp_path / "attempt1", world1)
+    spec = launch1["spec"]
+    factory1 = make_factory()
+    factory1.spec = spec
+    with pytest.raises(PX.ProductionStop, match="outside classification"):
+        PX.run_production(
+            launch1["note_path"], launch1["note_sha256"], launch1["launch_path"],
+            launch1["runtime_path"], launch1["out"], binding_path=launch1["binding_path"],
+            binding_sha256=launch1["binding_sha256"], campaign_factory=factory1,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    stop_path = launch1["out"] / "STOP.json"
+    stop1 = json.loads(stop_path.read_text(encoding="utf-8"))
+    assert stop1["loss_type"] is None
+    assert stop1["failed_unit"]["campaign_id"] == "d3c:A0:mlab_cifar10__s71001"
+    stop_sha = _sha_file(stop_path)
+    prior_receipt = {
+        "schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2,
+        "attempts": [{
+            "attempt": 1, "launch_id": spec.launch_id, "root": str(launch1["out"].resolve()),
+            "paper_commit": spec.paper_commit,
+            "seal_sha256": _sha_file(launch1["out"] / "SHA256SUMS"),
+            "worker_host": spec.worker["host"], "worker_gpu_uuid": spec.worker["gpu_uuid"],
+            "gpu_model": GPU_MODEL}]}
+
+    def rebind_prior_attempts(launch, payload):
+        prior_path = Path(launch["binding"]["prior_attempts_path"])
+        _write_json(prior_path, payload)
+        prior_sha = _sha_file(prior_path)
+        binding_path = Path(launch["binding_path"])
+        text = binding_path.read_text(encoding="utf-8")
+        prefix, rest = text.split("```json\n", 1)
+        json_text, suffix = rest.rsplit("\n```", 1)
+        binding_payload = json.loads(json_text)
+        binding_payload["prior_attempts_sha256"] = prior_sha
+        binding_path.write_text(
+            prefix + "```json\n" + json.dumps(binding_payload, indent=1, sort_keys=True) +
+            "\n```" + suffix, encoding="utf-8")
+        new_sha = _sha_file(binding_path)
+        launch["binding_sha256"] = new_sha
+        launch["binding"] = S.load_launch_binding(binding_path, new_sha, launch["note_sha256"])
+
+    world2 = _world(tmp_path / "attempt2", attempt="attempt-02")
+    launch2 = _full_launch(tmp_path / "attempt2", world2, attempt_override=2,
+                           prior_attempts_payload=prior_receipt)
+    record = {
+        "schema": PX.RECLASSIFICATION_SCHEMA, "attempt": 1,
+        "campaign_id": stop1["failed_unit"]["campaign_id"],
+        "stop_sha256": stop_sha, "reclassified_loss_type": "confirmed_lost_connection",
+        "note_sha256": launch2["binding"]["note_sha256"],
+        "signed_by": "Paper B Coordinator", "signed_utc": "2026-12-15T22:30:00Z",
+        "reason": "coordinator confirmed the unclassified exception was host infrastructure",
+        "evidence": "operator report and preserved node logs",
+    }
+    record_path, record_sha = _write_json(tmp_path / "reclassification.json", record)
+    prior_receipt["loss_reclassifications"] = [
+        {"path": str(record_path), "sha256": record_sha}]
+    rebind_prior_attempts(launch2, prior_receipt)
+    found = PX.verify_loss_reclassification(
+        prior_receipt, launch2["binding"], launch2["spec"],
+        attempt=1, stop_sha256=stop_sha)
+    assert found is not None and found["record_sha256"] == record_sha
+    assert PX.verify_loss_reclassification(
+        prior_receipt, launch2["binding"], launch2["spec"], attempt=1,
+        stop_sha256="0" * 64) is None
+    tampered = json.loads(json.dumps(prior_receipt))
+    tampered["loss_reclassifications"][0]["sha256"] = "0" * 64
+    with pytest.raises(PX.ProductionStop, match="differs from its bound sha256"):
+        PX.verify_loss_reclassification(
+            tampered, launch2["binding"], launch2["spec"], attempt=1, stop_sha256=stop_sha)
+    wrong_note = dict(record)
+    wrong_note["note_sha256"] = "1" * 64
+    wrong_path, wrong_sha = _write_json(tmp_path / "reclassification-wrong-note.json", wrong_note)
+    bad_prior = json.loads(json.dumps(prior_receipt))
+    bad_prior["loss_reclassifications"] = [{"path": str(wrong_path), "sha256": wrong_sha}]
+    with pytest.raises(PX.ProductionStop, match="does not bind the signed note"):
+        PX.verify_loss_reclassification(
+            bad_prior, launch2["binding"], launch2["spec"], attempt=1, stop_sha256=stop_sha)
+    bad_type = dict(record)
+    bad_type["reclassified_loss_type"] = "host_or_kill"
+    bad_type_path, bad_type_sha = _write_json(tmp_path / "reclassification-bad-type.json", bad_type)
+    bad_type_prior = json.loads(json.dumps(prior_receipt))
+    bad_type_prior["loss_reclassifications"] = [
+        {"path": str(bad_type_path), "sha256": bad_type_sha}]
+    with pytest.raises(PX.ProductionStop, match="non-allowlisted infrastructure loss type"):
+        PX.verify_loss_reclassification(
+            bad_type_prior, launch2["binding"], launch2["spec"], attempt=1,
+            stop_sha256=stop_sha)
+    receipt, completed, attempt_info = PX._validate_prior_attempts_data(
+        launch2["binding"], launch2["spec"], launch2["out"])
+    assert completed == {}
+    assert attempt_info[-1]["loss_type"] == "confirmed_lost_connection"
+    assert attempt_info[-1]["original_loss_type"] is None
+    assert attempt_info[-1]["recoverable"] is True
+    assert attempt_info[-1]["loss_reclassification_sha256"] == record_sha
+    seen = []
+    factory2 = make_factory(seen)
+    factory2.spec = launch2["spec"]
+    with pytest.raises(PX.ProductionStop, match="stop after reclassified recovery"):
+        PX.run_production(
+            launch2["note_path"], launch2["note_sha256"], launch2["launch_path"],
+            launch2["runtime_path"], launch2["out"], binding_path=launch2["binding_path"],
+            binding_sha256=launch2["binding_sha256"], campaign_factory=factory2,
+            admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
+            sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
+            fault_exerciser=lambda dep: {"synthetic": True})
+    assert seen == ["d3c:A0:mlab_cifar10__s71001"]
+    stop2 = json.loads((launch2["out"] / "STOP.json").read_text(encoding="utf-8"))
+    assert stop2["recovery"]["loss_reclassification_record_sha256"] == record_sha
