@@ -3,8 +3,9 @@
 **Task.** `compute/20261213-10` (D.3c engineering smoke follow-up, coordinator card
 `tasks/compute/20261213-10-d3c-launch.md` on `origin/coord/coordinator` `9c50ec6a4`, section
 "15 Dec ~06:20 — launch-08 validation: VALID WITH GAPS (reviewer 4e493635); close the smoke", item 1).
-**Status.** Sealed engineering summary delivered; independent review requested; no smoke rerun, no
-protected read, no signed file/pin changed. `ENGINEERING_ONLY`, `evidence_authority = false`.
+**Status.** Sealed engineering summary delivered; independent review **ACCEPT WITH MINORS** (review branch
+commit `3f48044b5`; three non-blocking documentation clarifications applied in the follow-up report commit;
+evidence seal unchanged); no smoke rerun, no protected read, no signed file/pin changed. `ENGINEERING_ONLY`, `evidence_authority = false`.
 **Base SHAs at start.** `origin/main` `4b34b38c5e3403462ad969cc10eeb641ac64d4d1`; `origin/coord/coordinator`
 `9c50ec6a4451abd456649ea7d9e9f9be24a132f5`; `origin/coord/compute` `756d8c7af5e06b922e610ebec988af659db61e49`;
 planning revision `codex/paper-bc-restart-dec13` `d24a0159efe51d4ca382e2299a9fb592050d93fa`.
@@ -33,8 +34,10 @@ planning revision `codex/paper-bc-restart-dec13` `d24a0159efe51d4ca382e2299a9fb5
   **12.9463 GPU-h** (prior rounded chain 12.9418); **including the staging lease as note §3 requires =
   13.5647 GPU-h** (13.5716 with the 25 s workerpeak measurement). Staging/failed attempts 1–8 are listed in
   the summary; attempts 1–3 shared one continuous TASL-7 proposer lease (3.9025 GPU-h).
-- **Independent review:** see `## Independent review` below (filled after the fresh reviewer branch commits).
-  The production pre-declaration rebind still follows after the coordinator records the smoke result row.
+- **Independent review: ACCEPT WITH MINORS** (no blocking or major findings; reviewed tip `deee36e57`,
+  review branch `review-20261215-10-engineering-summary` @ `3f48044b5de1de17e58f48a031058599ebebb9e9`,
+  `REVIEW.md` sha256 `bf0a1ef339abeeab8c726b5ec219a198d29fde412bdd8431ee96e51de6be4854`); the production
+  pre-declaration rebind still follows after the coordinator records the smoke result row.
 
 ## Evidence and hashes
 
@@ -48,6 +51,7 @@ verifies with `shasum -a 256 -c SHA256SUMS`. `SHA256SUMS` itself sha256: see tab
 | `lease-accounting.json` | `66b31558c43eeb3599a84c69dc07f3ac6d332d107f71db53291ba17defab5218` |
 | `root-seal-verification.txt` | `11201afdebec6a528ffe892c34348b3f06e9ee2e15b1f668fc8b088a13b22868` |
 | `desk-margin-check.json` | `9560ee9a7fd8237bab7b7d07d8538b920e6ae73435de6ee34e59d58678612381` |
+| `SHA256SUMS` (outer seal of the evidence dir) | `e8d2172583ab694bdc19b83e6c8ecaabf6fcde573dccf5e488b67c5ef9b58f8a` |
 | Root seal `SHA256SUMS` digest (bound) | `1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e` |
 | `smoke-summary.json` | `c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f` |
 
@@ -58,8 +62,24 @@ central; reporting line `max(150, projection) = 150 GPU-h`).
 
 ## Independent review
 
-Pending: fresh independent reviewer branch from this deliverable tip; verdict, branch and `REVIEW.md` hash
-are recorded here and in the sealed report directory after the review commits.
+**Verdict: ACCEPT WITH MINORS** — no blocking or major findings. Independent reviewer branch
+`review-20261215-10-engineering-summary` @ `3f48044b5de1de17e58f48a031058599ebebb9e9` (fresh reviewer, did
+not write the deliverable); reviewed deliverable tip `deee36e57d2e5ce6034862500e7cc038a1bec4b5`;
+`REVIEW.md` copied to `reports/20261215-10-engineering-summary/REVIEW.md`, sha256
+`bf0a1ef339abeeab8c726b5ec219a198d29fde412bdd8431ee96e51de6be4854`. The reviewer independently recomputed
+the smoke figures, lease accounting (13.5647 with staging / 12.9463 excluding / 12.9418 prior rounded),
+desk-margin assessment, fixture/T1-constants matches and policy compliance.
+
+Three non-blocking documentation minors were addressed in the follow-up report commit (evidence seal and
+sealed summary unchanged; reviewed tip remains `deee36e57`):
+- **M1** added the `SHA256SUMS` self-hash to the hash table above.
+- **M2** clarified that attempts 1–3 rows in the summary's GPU-hour table are worker-only two-card totals;
+  their shared continuous TASL-7 proposer lease (3.9025 GPU-h) is the separate row, and all cumulative
+  totals include it. No figure changed.
+- **M3** noted the ≈4,855 s sidecar residence is approximate: `sidecar.log` creation `02:42:00Z` is
+  consistent with the committed driver-log times (`02:41:37Z` wrapper start, `02:42:13Z` first admission
+  observation, `04:02:53Z` last launch.json write, `04:02:56Z` driver rc 0); it is bounded by the
+  4,865.366575 s TASL-2 worker lease and does not change any GPU-hour total.
 
 ## Running, idle and blocked
 
