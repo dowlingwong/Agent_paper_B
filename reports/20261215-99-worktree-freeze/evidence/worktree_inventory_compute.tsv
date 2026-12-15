@@ -1,0 +1,387 @@
+path	class	reason	head	head_on_remote_ref	detached_or_branch	dirty_entries	untracked_entries
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/base-20261213-04-21a47d9e	candidate	clean, idle, detached, HEAD on remote ref	21a47d9e57a950e120a118b487a4549dbbe65db3	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/d3c-s2-f744ef34	keep	dirty/untracked/ignored files present	f744ef34278b8d04304295d169763cfd457f3951	yes	detached	0	10
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-04-report	candidate	clean, idle, detached, HEAD on remote ref	b2922eab13a59bdab82810593b620a8cb18c77e1	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-04-report-1797142624	candidate	clean, idle, detached, HEAD on remote ref	bb0f55b72115aec11a49e1142f02957de6118c2b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-05-1797142916	candidate	clean, idle, detached, HEAD on remote ref	26672709e86f3d9c9ccff60f92bfbf84ede54d9f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-06-1797142572	candidate	clean, idle, detached, HEAD on remote ref	dea154a2b5557a0f3e191070a0e09788ee456186	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-07-1797142727	candidate	clean, idle, detached, HEAD on remote ref	18a16e60bb9fefa78c7e881f3c0ecc0b9c1ab45f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-08-1797145102	candidate	clean, idle, detached, HEAD on remote ref	452d1596c289f70234c7a799b06ef94eaeaa21f6	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-09-c1-1797160969	candidate	clean, idle, detached, HEAD on remote ref	7350ad9043079f548a873d2e73995c102c31d105	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-11-q2-1797160454	candidate	clean, idle, detached, HEAD on remote ref	02e6f184fe27a44ffac4eb936932710f0fac6ea7	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-12-abl-1797160638	candidate	clean, idle, detached, HEAD on remote ref	d02f71ef96d337ec0638eb1a5e1a3bce114ed5d0	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-277-1797150959	candidate	clean, idle, detached, HEAD on remote ref	4b31053d1c85613c55f16047b53f053f99d8fcd9	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-279-1797155837	candidate	clean, idle, detached, HEAD on remote ref	bb9e0daba49deb0232230b25780a0f138bfcf390	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-280-1797157942	candidate	clean, idle, detached, HEAD on remote ref	9e6511ab670c2cd4abd0ee7e216a0deb7fc728f3	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-d3c-readiness-20261213	candidate	clean, idle, detached, HEAD on remote ref	a0618080ddb58285399efd941981e80b6c7e26df	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-p4	keep	dirty/untracked/ignored files present	7f8edc7e669e057481a5d728217dc34cccb49e4b	yes	detached	0	3
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver212	keep	dirty/untracked/ignored files present	1aa260bd356051cfd55ccc5b976a432859199c60	yes	detached	0	5
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver213	keep	dirty/untracked/ignored files present	f276cdc70ee70e195cfd2350f7ce954f2491831a	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver214	keep	dirty/untracked/ignored files present	6d59d067934a9fabc56e3205574abea46da2a6bf	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver215	keep	dirty/untracked/ignored files present	12a039470b31cd0302662790121793618f75ba5b	yes	detached	0	3
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver216	keep	dirty/untracked/ignored files present	6f7d76678bd6b25b3451a708b70280932c2112d5	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver217	keep	dirty/untracked/ignored files present	48e3130aeb18b6758ff486cf0d01b684014b6849	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver218	keep	dirty/untracked/ignored files present	7d5f2a21e32548b96d48e2c8bbca8cc77e28f683	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver219	keep	dirty/untracked/ignored files present	95c0d2c23e45ec2504002a77e7cec40d379b2f3a	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver220	candidate	clean, idle, detached, HEAD on remote ref	56d697260c8110a27ff3de76e9d67d0e84288858	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver221	keep	dirty/untracked/ignored files present	59e3c8084dc8ffc28a9920ab85a54c9e8779553b	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver223	candidate	clean, idle, detached, HEAD on remote ref	d84960d3e64a3818b89e3efe9f26c0632f5b25e0	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver224	keep	dirty/untracked/ignored files present	5208368bb1c1ea380529e381366369726409158f	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver225	keep	dirty/untracked/ignored files present	931a6a11f6b9bc6e40806dc244185e59bf90564a	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver226	candidate	clean, idle, detached, HEAD on remote ref	e0595ddda583e924ac203ae53390d6f250143d5f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver228	keep	dirty/untracked/ignored files present	13cd74c3457f96d7b5706cc3be4b048b5479199f	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver229	keep	dirty/untracked/ignored files present	ed7df798b8e9174e4891670c66de4b42d3ed82f6	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver230	keep	dirty/untracked/ignored files present	1c8bbbdc161942bc73e9913751f3b218ce0b161b	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver231	keep	dirty/untracked/ignored files present	98b8ba875f85e6bde5b6f4da59d19df64d443edb	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver233	keep	dirty/untracked/ignored files present	fceaeb01534464ae9048482e222381686bb03c35	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver234	keep	dirty/untracked/ignored files present	ee8588b61a3b04da355cf10c04d45f049e19396e	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver235	keep	dirty/untracked/ignored files present	3944be70cd54990efea715a0c158fb5c218552b5	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver236	keep	dirty/untracked/ignored files present	af58b1fe935f9ad399c261318bcc0eae1d24bb3a	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver237-a4	keep	dirty/untracked/ignored files present	d53d2b3d2aeba17fdaf550f6c07dfff70df6f1e2	yes	detached	0	14
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver237-report	keep	dirty/untracked/ignored files present	9d7c8980429b89bbc77d4e50914c697345b90f71	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver238-report	keep	dirty/untracked/ignored files present	cd786be8c6862ea5f0590d428d9508436aff86a6	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver239-report	keep	dirty/untracked/ignored files present	e5d1bc555968a4d2f58d48f6a32e81cc7d6d19bb	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver241-report	keep	dirty/untracked/ignored files present	1dbe8908e358c062b8d687b06f083775d55ced3c	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver242-report	keep	dirty/untracked/ignored files present	f5e46dd29ef0797bf9fc1b6649b530b3dcd88a80	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver243-report	keep	dirty/untracked/ignored files present	817d66fe2b1ea31a3ff954fffb180eae41ed0735	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver245-report	keep	dirty/untracked/ignored files present	036598d571c5cfcd2c311d4b05914c4a82aa6f63	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver249	keep	dirty/untracked/ignored files present	577df0d11eb9c048ef08b1a80556dd6582cdc4f1	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver250	keep	dirty/untracked/ignored files present	1cc0b1d5826f198847ab1ac692ef7286b3748efa	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver253	keep	dirty/untracked/ignored files present	79cdc5a3773e614101ac84b59c1e55ad9cdeccdd	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver254	keep	dirty/untracked/ignored files present	770463d55388a10515a4c523983170a7ea5af926	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-lead-r4/comp	candidate	clean, idle, detached, HEAD on remote ref	08f4c87d88fa0cda2c933c347051fcd9a1d246ea	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-lead-r4/coord	candidate	clean, idle, detached, HEAD on remote ref	6336c4d4859370790833d818caa4dad2138d8881	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-lead-r4/main	candidate	clean, idle, detached, HEAD on remote ref	25c9355c9397dbaee27ee41f5073632fd9524faf	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-pbc/compute	candidate	clean, idle, detached, HEAD on remote ref	98263e2c69f6d03be5c5147e5262753a7c0ecd4a	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-pbc/coord	candidate	clean, idle, detached, HEAD on remote ref	db25e248b08e21a5266273d33c32fd5dbe0e1fe9	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-pbc/main	candidate	clean, idle, detached, HEAD on remote ref	4b34b38c5e3403462ad969cc10eeb641ac64d4d1	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-pbc/plan	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-round-185546-compute	candidate	clean, idle, detached, HEAD on remote ref	fff5b866f65027f9ec5c9cfd0df67c65f65be382	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-round-185546-coord	candidate	clean, idle, detached, HEAD on remote ref	a4ddedf230f0ca47cc202d8d700f0b50f168941f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-round-185546-main	candidate	clean, idle, detached, HEAD on remote ref	25c9355c9397dbaee27ee41f5073632fd9524faf	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-r1797228419	keep	dirty/untracked/ignored files present	dceffdd786a99481bb62b21486ad6ad9a2a82adc	yes	detached	0	9
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-1797014461/compute	candidate	clean, idle, detached, HEAD on remote ref	e0595ddda583e924ac203ae53390d6f250143d5f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-1797014461/coord	candidate	clean, idle, detached, HEAD on remote ref	8219be6315d94836743114d79b28f65cdf344ad2	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-1797014461/main	keep	dirty/untracked/ignored files present	c0dc5297b07d5ab4546f1496d677de0a17fd1356	yes	detached	0	15
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-20261213-08	candidate	clean, idle, detached, HEAD on remote ref	bc28e7230b702b65a851fe38c546a7e01ad27e2e	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-coord-1797137133	candidate	clean, idle, detached, HEAD on remote ref	51e294898ffbf1bf1f9a34381d7a3065178b6461	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-coord-20261213-08	candidate	clean, idle, detached, HEAD on remote ref	1f74f8644c5e17a30ca63db8843de4eaf969d769	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-coord-286	candidate	clean, idle, detached, HEAD on remote ref	925f1e9da86524ac8c851371b0ba4091c02912a2	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-d3c-x3	candidate	clean, idle, detached, HEAD on remote ref	3388f7471a6abf3f32cfa514de693ebc8b2f1a4f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-main-1797137124	candidate	clean, idle, detached, HEAD on remote ref	9e44891ca0d98675095dc4ad465e47160c8616fe	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-main-286	candidate	clean, idle, detached, HEAD on remote ref	76e9d68443f2b8945887ab17b088c120dfe5e09c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-pb-1797142063/compute	candidate	clean, idle, detached, HEAD on remote ref	b2922eab13a59bdab82810593b620a8cb18c77e1	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-pb-1797142063/coord	candidate	clean, idle, detached, HEAD on remote ref	e3de11687ed0c8567e25c258beb8212a7ac0efc3	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-pb-1797142063/main	candidate	clean, idle, detached, HEAD on remote ref	bc28e7230b702b65a851fe38c546a7e01ad27e2e	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-pb-1797142063/plan	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-plan-286	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-plan-d24a0159	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-r290/main	keep	dirty/untracked/ignored files present	5b94fd1351ad6237fa846317566581779960c5b6	yes	detached	0	3
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-r290/plan	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-review-d3c	candidate	clean, idle, detached, HEAD on remote ref	e06a6d6f75eed4895c46f98a1081067f276cfd56	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-1797155676/coord	candidate	clean, idle, detached, HEAD on remote ref	8854c5225ab8eb57a0c1c2a834e918aef284a38f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-1797155676/main	candidate	clean, idle, detached, HEAD on remote ref	40f1ad9fd09cafe1d0770b0b5506615672780b75	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-1797157762/comp	candidate	clean, idle, detached, HEAD on remote ref	bb9e0daba49deb0232230b25780a0f138bfcf390	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-1797157762/coord	candidate	clean, idle, detached, HEAD on remote ref	54d0277261e03af9903a2d8279b580db62a886ba	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-1797157762/main	candidate	clean, idle, detached, HEAD on remote ref	99abe5f2c309c5a2f41f7604e8aff69c9e60ed0a	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-8348b7d0/comp	candidate	clean, idle, detached, HEAD on remote ref	381694b66b6269b4d79e0d815576b7e422400257	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-8348b7d0/coord	candidate	clean, idle, detached, HEAD on remote ref	8796a70bd1b6e6eb6bff4eeee2e3239774f1b303	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-8348b7d0/main	candidate	clean, idle, detached, HEAD on remote ref	a523a4766e53807d6ac10bbf56a9613aad4274d7	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/read-round-8348b7d0/plan	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/report-16	candidate	clean, idle, detached, HEAD on remote ref	77595bd122ff09e683b0fcf0e8c911585a94afcf	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/report-20261213-02	candidate	clean, idle, detached, HEAD on remote ref	6ee93607637703d8e5ab35b810be3ba13a564acf	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/report-c1stop-1797167232	candidate	clean, idle, detached, HEAD on remote ref	eae9e4962eafb19796080c520780eb1791d34c74	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/review-20261213-02-r2	keep	dirty/untracked/ignored files present	14be335b385fdf55a8bd9aedc5f6e9cc15326c50	yes	detached	0	3
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/review237-a4	keep	dirty/untracked/ignored files present	d53d2b3d2aeba17fdaf550f6c07dfff70df6f1e2	yes	detached	0	13
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/round-0b8da5b2f86c4210b9450e8bf66dae53/compute	candidate	clean, idle, detached, HEAD on remote ref	9c6b6469d1f17941587aa36174a23916a35d5438	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/round-0b8da5b2f86c4210b9450e8bf66dae53/coord	candidate	clean, idle, detached, HEAD on remote ref	5530af7f041546f65f281582ad59145a834179bc	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/round-0b8da5b2f86c4210b9450e8bf66dae53/main	candidate	clean, idle, detached, HEAD on remote ref	3ab5a3be680971647a19a05becb8754b35161139	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/suite-16-base	candidate	clean, idle, detached, HEAD on remote ref	c3afae7f45c77f5c5f50a72875a16fc4972c6c83	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/verify254	keep	dirty/untracked/ignored files present	35d5951a03797b844dd1824e9d83d03695381ba1	yes	detached	0	13
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-20261213-04	keep	dirty/untracked/ignored files present	95722c4fc9ddcdf4b76463e9503f3bba04db3375	yes	detached	0	3
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-20261213-10-1797161542	candidate	clean, idle, detached, HEAD on remote ref	f689c7b58f8d787aba1bd57ceaa1bd2641840e2a	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-20261213-10-stage-r3	keep	dirty/untracked/ignored files present	877ec50dc0ab8afd1e9ff653eed6da378f8ca73c	yes	detached	0	4
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-20261213-15-1797163769	candidate	clean, idle, detached, HEAD on remote ref	4cda5ee4a6cdd757fea977becd366bf9404a7ec4	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-20261213-16-1797163946	keep	dirty/untracked/ignored files present	537f87c6b35ddc7db5ee415e945d911f61833818	yes	detached	0	4
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-attempt6-diag-1797246418	candidate	clean, idle, detached, HEAD on remote ref	7d85d15f29b0916ee08dc87bf07d12eba55893b5	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-d3c-286	candidate	clean, idle, detached, HEAD on remote ref	e277cf48dbfa0ea811329f457e19ee3ff13c19b7	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-d3c-consolidated-1797228500	keep	dirty/untracked/ignored files present	c2bdf9aa8d2b6072f76d903c53140727d22e0ed5	yes	detached	0	10
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-d3c-foreign-share-20261215T0035Z	keep	dirty/untracked/ignored files present	4e023faf137e3ca1904e14f2b6714bc34e4a4b20	yes	detached	0	2
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-d3c-monitor-retry-20261214T1925Z	keep	dirty/untracked/ignored files present	c4a3a538d4accf47fe0251a0c954635ed9ed3747	yes	detached	0	2
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-g6-1-20261214T165529Z	candidate	clean, idle, detached, HEAD on remote ref	162c7e1660fa341d2d05a47997bfd07c3e721a32	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-g6-2-report-20261214T173715Z	candidate	clean, idle, detached, HEAD on remote ref	279e98c64a5d4d01df9b7f8b3119786c895aad4c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-g6-3-report-20261214T181127Z	candidate	clean, idle, detached, HEAD on remote ref	aa4dd15cb120077e71031425ebb6397d96180347	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-launch-02	candidate	clean, idle, detached, HEAD on remote ref	dfa99e54abd0958a0013ba2066901c2617645bf4	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-launch-02-report	candidate	clean, idle, detached, HEAD on remote ref	a5b9fd0ca1eeecd7c3eb091534b83c4fd0b74e63	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-launch04c-1797232280	keep	dirty/untracked/ignored files present	9390348c40039cd832d0fd7da2daefcf680e0bdd	yes	detached	0	3
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-launch06-stop-20261214T184546Z	candidate	clean, idle, detached, HEAD on remote ref	b7ab483f373191bf68fe955ecf802b8d792e3eed	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-launch07-prep-20261214T2100Z	candidate	clean, idle, detached, HEAD on remote ref	4502321d8e6582575412444cee6158056ac51c8d	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-mirror-20	candidate	clean, idle, detached, HEAD on remote ref	8b0b9b3d1d856dce9f78e00fa0915daac80be7cb	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-pinmap-r3	candidate	clean, idle, detached, HEAD on remote ref	3e3908504796227590e84c95f5fd050916ba0160	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-rep-286	candidate	clean, idle, detached, HEAD on remote ref	4e75df6c8c177221a5b75b810e97631b9ea94236	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-10-m9-1797178223	candidate	clean, idle, detached, HEAD on remote ref	381694b66b6269b4d79e0d815576b7e422400257	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-10-procrace-1797180136	candidate	clean, idle, detached, HEAD on remote ref	5c7c86d7155a46f8b6a2eeeb95f4adeb2a232a83	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-15-1797163820	candidate	clean, idle, detached, HEAD on remote ref	afb9bcd57e9d69bd43050f1a184371bcfb426ab4	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-18-1797180182	candidate	clean, idle, detached, HEAD on remote ref	f1883100f3e2c57c1ea444cf0234d1aea8f8b0da	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-20261213-10-stage	candidate	clean, idle, detached, HEAD on remote ref	1b35944e8edf824050706eeb6d9f0331aa2a1571	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-20261214-10-consolidated-1797230205	candidate	clean, idle, detached, HEAD on remote ref	2143a0d6fd0009afca473246d638e49733e22416	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-281-1797161614	candidate	clean, idle, detached, HEAD on remote ref	c00b21f6813d4511a6df80cc530a67ccd0a67f21	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-attempt6-1797246622	candidate	clean, idle, detached, HEAD on remote ref	49475a48d3543a9134794da5e897145592b1c456	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-binding-table-20261215	candidate	clean, idle, detached, HEAD on remote ref	b0fa4853165adc47807f0bad8e759fea5366419f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-engineering-summary-20261215a	candidate	clean, idle, detached, HEAD on remote ref	4ada6365d96dca53f7dde69b792f5290617e6568	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-foreign-share-20261215T0045Z	candidate	clean, idle, detached, HEAD on remote ref	be16056a2f859fded5a0232367309ebc273bd332	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-frozen-crosscheck	candidate	clean, idle, detached, HEAD on remote ref	62847c2def4f2c969bcb153a5a006cbcf6ca79c4	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-g71-20261214T2142Z	candidate	clean, idle, detached, HEAD on remote ref	9bd2591ed9e2f6f4ede211523899cfefc42c428a	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-g72-20261214T222335Z	candidate	clean, idle, detached, HEAD on remote ref	a80a1a534eae755629dbb43d5b924a2020d9a3cb	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-g81-20261215T0207Z	candidate	clean, idle, detached, HEAD on remote ref	d1d1d03c03af94ee27df2e1b6150054f59c4653f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-hostrecheck-20261215T1026Z	candidate	clean, idle, detached, HEAD on remote ref	bdf8388ad4b8c46d502d5303a2b15db0fb3e4125	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-launch04c-1797234314	candidate	clean, idle, detached, HEAD on remote ref	c4e862690dc0d15f919580c46f061eaba7651b82	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-launch06prep-1797259328	candidate	clean, idle, detached, HEAD on remote ref	0e83ccbd7eaba27acbb82078f100065e4e6c1e92	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-launch07-stop-20261214T225754Z	candidate	clean, idle, detached, HEAD on remote ref	9c20e9600ddc98380ef460ee781b3fa00d0ce187	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-launch08-final-20261215T0445Z	candidate	clean, idle, detached, HEAD on remote ref	756d8c7af5e06b922e610ebec988af659db61e49	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-launch08-go-20261215T024221Z	candidate	clean, idle, detached, HEAD on remote ref	96397ef5a44452e3882982cb04b257761a7a231b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-launch08-monitor-20261215T0317Z	candidate	clean, idle, detached, HEAD on remote ref	98263e2c69f6d03be5c5147e5262753a7c0ecd4a	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-launch08-prep2-20261215T0123Z	candidate	clean, idle, detached, HEAD on remote ref	aa8acc7a1ed5733f8b0564c3733910617a9e1418	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-launch08-round-d-20261215T0400Z	candidate	clean, idle, detached, HEAD on remote ref	05eaa23232af5bab9299b2ead8f0519c72a0955c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-linux-receipts-20261215	candidate-branch	clean, idle, attached branch whose HEAD is on remote ref; detach/coordinator action needed	4276ff6ae154d4503396cef4d63ed63894064368	yes	branch=refs/heads/compute-report-20261215-10-linux-receipts-launch	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-monitor-retry-20261214T1928Z	candidate	clean, idle, detached, HEAD on remote ref	442c8ee68f303405b79da42ba58b2c8a6daa928f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-monitor-retry-20261214T2010Z	candidate	clean, idle, detached, HEAD on remote ref	1bb2c9d84a506fce2f60b77bd8ded263b6096d14	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-projection-20261215a	candidate	clean, idle, detached, HEAD on remote ref	56a13099e3e6daaf4b0de074f1f9e0b6985869b1	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-r18-linux-b-20261215	candidate	clean, idle, detached, HEAD on remote ref	7fc2c59e3681d82b9e203d85641ca3dbcd74e55d	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-r3-compute-items-20261215	candidate	clean, idle, detached, HEAD on remote ref	b21743de423858cded4e3fa3640a5845903cf57e	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-e-20261215T080637Z	candidate	clean, idle, detached, HEAD on remote ref	9c6b6469d1f17941587aa36174a23916a35d5438	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-f-20261215T0840Z	candidate	clean, idle, detached, HEAD on remote ref	5162be40f3dc3694c2597c90cc3838152092cb2c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-g-20261215T0915Z	candidate	clean, idle, detached, HEAD on remote ref	826a68b0dda8b5974be720eee1a0b1def853b3a5	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-h-1797328136	candidate	clean, idle, detached, HEAD on remote ref	502bbe983118e7c649befbe5b22a33655b57505c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-i-20261215T1059Z	candidate	clean, idle, detached, HEAD on remote ref	29ccc0fecd6040e78517739ce2aa997ac3135782	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-j-20261215T113243Z	candidate	clean, idle, detached, HEAD on remote ref	e81d4d69ca3dfa98bcb2721881203c1ead37bcd0	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-k-20261215T1208Z	candidate	clean, idle, detached, HEAD on remote ref	69ba20d3e4f49a593336f5c320aa421f189b2fcb	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-l-20261215T1245Z	candidate	clean, idle, detached, HEAD on remote ref	aead5f5a93c0750f3ae1c90047daa4a637c6a463	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-m-20261215T1320Z	candidate	clean, idle, detached, HEAD on remote ref	72a12fd6f1a18ebb8a3adbd3841d18a225acbadc	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-n-20261215T1352Z	candidate	clean, idle, detached, HEAD on remote ref	12cf684b657ba0b97a5bd901781e2e4294aa8167	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-o-20261215T1430Z	candidate	clean, idle, detached, HEAD on remote ref	08f4c87d88fa0cda2c933c347051fcd9a1d246ea	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-p-20261215T1505Z	candidate	clean, idle, detached, HEAD on remote ref	1ba4f17ef700eee27ca09351b5e58b5fa900b776	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-q-20261215T153852Z	candidate	clean, idle, detached, HEAD on remote ref	9db90232589919dfa1b52e1b9e2a1ba7b881b766	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-r-20261215T1615Z	candidate	clean, idle, detached, HEAD on remote ref	cff2bbe354d5445063d7c6ae0d6a0c2fe8ff0852	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-s-20261215T1650Z	candidate	clean, idle, detached, HEAD on remote ref	e4aedde1856602e27da4b182776aa79c1ebd7a16	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-t-20261215T1722Z	candidate	clean, idle, detached, HEAD on remote ref	fff5b866f65027f9ec5c9cfd0df67c65f65be382	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-u-20261215T1758Z	candidate	clean, idle, detached, HEAD on remote ref	5b27102d022d61657e287c4c057bc1d6b8aff572	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-v-20261215T183057Z	candidate	clean, idle, detached, HEAD on remote ref	00eb47095ff3994da715fb77160e3de174299b47	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-w-20261215T190424Z	candidate	clean, idle, detached, HEAD on remote ref	d65683836949772cbe7ca9f27d6d9ff6bf46b709	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z	candidate	clean, idle, detached, HEAD on remote ref	67c768ef6ea337f98547786b05e5db7556edcd9d	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-y-20261215T201305Z	candidate	clean, idle, detached, HEAD on remote ref	d7a668acc19e4110ae99dc169380f1fda031b9c2	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-z-20261215T204536Z	keep	current compute report slot (reused; active through round close)	628c32b6a20303e15b244a0deac514936b5af23b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-roundclose-f-1797261442	candidate	clean, idle, detached, HEAD on remote ref	3ddbf83e295a7bb342266320a9ac65226758baeb	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-roundclose-g-1797263388	candidate	clean, idle, detached, HEAD on remote ref	91548e8699ae383c8c472548bb8bbaacb4655fa6	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-roundclose-h-1797265369	candidate	clean, idle, detached, HEAD on remote ref	0e0a724b27d01eb4061daa0cc4d8699f83c19a80	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-route1-1797247000	candidate	clean, idle, detached, HEAD on remote ref	fa67da6667cbe1bc7cd1494e0a48432fe1033cf9	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-watchdog-fix-20261215	candidate-branch	clean, idle, attached branch whose HEAD is on remote ref; detach/coordinator action needed	8b6eac6b23991d68b10d13bef2ad1534bb427937	yes	branch=refs/heads/compute-report-20261215-10-watchdog-fix	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-review-engineering-summary-20261215a	candidate	clean, idle, detached, HEAD on remote ref	3f48044b5de1de17e58f48a031058599ebebb9e9	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-review-projection-20261215a	candidate	clean, idle, detached, HEAD on remote ref	42a326b8e2004e7d6c7a0b4ad0515ca1cf10916e	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-review-watchdog-fix-20261215	keep	dirty/untracked/ignored files present	15e2cc787c1e352e542b53bc54cf1482275198f6	yes	detached	0	2
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-review-watchdog-hardened-20261215	keep	dirty/untracked/ignored files present	e20b583f4bb0ea105bc5c29f1eed9286e9e06d57	yes	detached	0	2
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-round-close-20261215a	candidate	clean, idle, detached, HEAD on remote ref	b31756e23f9d1845860b265ef9c25510a2b798df	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-round-close-i-20261214T165707Z	candidate	clean, idle, detached, HEAD on remote ref	fc17a3756b5d57143e9790694f48ede630610276	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-route1-rt-read	candidate	clean, idle, detached, HEAD on remote ref	d50ef40e1d9d2dd39d7559a68fbf8d7e24f3059e	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-watchdog-fix-20261215	keep	dirty/untracked/ignored files present	8f137627efdddde2d6cda92ee493057310930830	yes	branch=refs/heads/compute-20261215-10-watchdog-fix	0	4
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-workerpeak	candidate	clean, idle, detached, HEAD on remote ref	46a9267f5b1667d5477f9a3f5b5382303ea5a097	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute	keep	assigned primary compute worktree; dirty/staged preserved	b787b04b9bc52df53fcedafec55c928a1e639bcf	yes	branch=refs/heads/compute-20261209-round155	320	904112
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.compute-supervisor/deliver251	keep	dirty/untracked/ignored files present	b8f7a5beb43fce2835d1ab32c0133d605b5aa9a9	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.coord-1797208670	candidate	clean, idle, detached, HEAD on remote ref	33f12dc35e29c7311c2fd81a6ff070862c708102	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.deliverable-252	keep	dirty/untracked/ignored files present	1c616ca67448baad2e1da9e0d8a10b04fc8903e3	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.pb-compute-read-20261215-123109/compute	candidate	clean, idle, detached, HEAD on remote ref	29ccc0fecd6040e78517739ce2aa997ac3135782	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.pb-compute-read-20261215-123109/coord	candidate	clean, idle, detached, HEAD on remote ref	d4554ff04718df5b252fa2b1203cdc404dff508a	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.pb-compute-read-20261215-123109/main	candidate	clean, idle, detached, HEAD on remote ref	25c9355c9397dbaee27ee41f5073632fd9524faf	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.pbc2-read-20261214	keep	dirty/untracked/ignored files present	bb5dcae4f77737910220f6eeb1889c1a1280a5f9	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.pbw-r1796993379/compute	candidate	clean, idle, detached, HEAD on remote ref	7d5f2a21e32548b96d48e2c8bbca8cc77e28f683	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.pbw-r1796993379/coord	candidate	clean, idle, detached, HEAD on remote ref	f91e021ff5b5eb0a3b396ef9b7620632adc67be8	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.pbw-r1796993379/main	keep	dirty/untracked/ignored files present	8ca9f302cff69940f9906e5aaa5addea28f0a00b	yes	detached	0	12
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.pbw-read-1797165313	candidate	clean, idle, detached, HEAD on remote ref	e2dc93b4557dfd7091fa43ca967e8bf265786214	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.r-round-now	candidate	clean, idle, detached, HEAD on remote ref	40f1ad9fd09cafe1d0770b0b5506615672780b75	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.r217-compute	keep	dirty/untracked/ignored files present	6f7d76678bd6b25b3451a708b70280932c2112d5	yes	detached	0	2
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.r217-coord	keep	dirty/untracked/ignored files present	e43a8ec96aa19e4d75e5448e21cff22f438e1cd9	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.r217-main	keep	dirty/untracked/ignored files present	673d5ff6317fa18571ceb20ade4dfe83d49727b6	yes	detached	0	10
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.r242-read/compute	candidate	clean, idle, detached, HEAD on remote ref	1dbe8908e358c062b8d687b06f083775d55ced3c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.r242-read/coord	candidate	clean, idle, detached, HEAD on remote ref	ea4248b41febd796b5e7e31e6ba0f69cc86b755e	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.r242-read/main	keep	dirty/untracked/ignored files present	33e4625f6af8b04a4745f08508b0440cef783d47	yes	detached	0	7
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rb-read-compute-1797211000	candidate	clean, idle, detached, HEAD on remote ref	a91a3d95946eef477e60c0101a2cdf2adfae141b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rb-read-coord-1797211000	candidate	clean, idle, detached, HEAD on remote ref	6a9a67c7ffe98dd1d82648a2bb50fcd4e11fc808	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rb-read-main-1797211000	candidate	clean, idle, detached, HEAD on remote ref	bb5dcae4f77737910220f6eeb1889c1a1280a5f9	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rb-read-plan-1797211000	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261212	keep	dirty/untracked/ignored files present	33e4625f6af8b04a4745f08508b0440cef783d47	yes	detached	0	15
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261213-185846	candidate	clean, idle, detached, HEAD on remote ref	737ca469d3b1193972893f5f6485a5f5dfea1ce2	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261214-comp	candidate	clean, idle, detached, HEAD on remote ref	a91a3d95946eef477e60c0101a2cdf2adfae141b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261214-coord	candidate	clean, idle, detached, HEAD on remote ref	f975b3537bd946295e6cecb17aef9b3be847cb33	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261214-main	candidate	clean, idle, detached, HEAD on remote ref	bb5dcae4f77737910220f6eeb1889c1a1280a5f9	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261214T221348Z/coord_compute	candidate	clean, idle, detached, HEAD on remote ref	9bd2591ed9e2f6f4ede211523899cfefc42c428a	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261214T221348Z/coord_coordinator	candidate	clean, idle, detached, HEAD on remote ref	e3dac3bc68bdd7a839cf398c6415f0da3099a8c1	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261214T221348Z/main	candidate	clean, idle, detached, HEAD on remote ref	70901c32998cce3367f6e5ad986d5003258e5b5b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261215-1797328000-compute	candidate	clean, idle, detached, HEAD on remote ref	826a68b0dda8b5974be720eee1a0b1def853b3a5	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261215-1797328000-coord	candidate	clean, idle, detached, HEAD on remote ref	c939cff2609ef34c4fcefbb14584fead808f068a	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-20261215-1797328000-main	candidate	clean, idle, detached, HEAD on remote ref	3ab5a3be680971647a19a05becb8754b35161139	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-a462-boot/compute	candidate	clean, idle, detached, HEAD on remote ref	00eb47095ff3994da715fb77160e3de174299b47	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-a462-boot/coord	candidate	clean, idle, detached, HEAD on remote ref	9d6cdce7eb6517c18a0bf9ea27768b8799112bb6	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-a462-boot/main	keep	dirty/untracked/ignored files present	25c9355c9397dbaee27ee41f5073632fd9524faf	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-a462-boot/main/plan	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-a462-boot/plan	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-comp-1797217680	candidate	clean, idle, detached, HEAD on remote ref	dbb44baa7108a7377d669d60d2d0dea90ef18c28	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-comp-185910	candidate	clean, idle, detached, HEAD on remote ref	4e75df6c8c177221a5b75b810e97631b9ea94236	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-comp-20261214	candidate	clean, idle, detached, HEAD on remote ref	aa4dd15cb120077e71031425ebb6397d96180347	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-compute-20261214	candidate	clean, idle, detached, HEAD on remote ref	deafcc64fed70f1b196ef44591380caea0459d38	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-compute-20261215-WtgF/compute	candidate	clean, idle, detached, HEAD on remote ref	9db90232589919dfa1b52e1b9e2a1ba7b881b766	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-compute-20261215-WtgF/coord	candidate	clean, idle, detached, HEAD on remote ref	fe964cb72436de46eb862463854e7cb53efb09d7	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-compute-20261215-WtgF/main	candidate	clean, idle, detached, HEAD on remote ref	25c9355c9397dbaee27ee41f5073632fd9524faf	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-coord-1797217680	candidate	clean, idle, detached, HEAD on remote ref	e65f02a7352c5e1bf54c153276eb26b985b917e7	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-coord-185859	candidate	clean, idle, detached, HEAD on remote ref	702dccbbf1edd013b71b67e7fa9bcfae3c144d56	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-coord-20261214	candidate	clean, idle, detached, HEAD on remote ref	d97c558cd802ffe11913179b7ec710489d3c30ef	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-d3c-e277-1797190288	candidate	clean, idle, detached, HEAD on remote ref	e277cf48dbfa0ea811329f457e19ee3ff13c19b7	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-launch-check	candidate	clean, idle, detached, HEAD on remote ref	e277cf48dbfa0ea811329f457e19ee3ff13c19b7	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-main-1797217680	candidate	clean, idle, detached, HEAD on remote ref	bb5dcae4f77737910220f6eeb1889c1a1280a5f9	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-plan-1797190207	candidate	clean, idle, detached, HEAD on remote ref	e99b0df46e840ac694576e9a3f3f717aa787fb0b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-plan-1797328024	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-r200-compute	keep	dirty/untracked/ignored files present	2a9f76bf6eb6b6f6f031d8e1a312817a6eedbae3	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-r200-coord	keep	dirty/untracked/ignored files present	2f10f68507b98a37e1eb870173fe3b69cb7b3859	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-r92-comp	candidate	clean, idle, detached, HEAD on remote ref	49475a48d3543a9134794da5e897145592b1c456	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-r92-coord	candidate	clean, idle, detached, HEAD on remote ref	a9d851856120d8d090b5cbeaabe706861721a5c7	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-r92-local	candidate	clean, idle, detached, HEAD on remote ref	31ed3cf58748ca8e91d7348deb29974c678b457f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-r92-main	candidate	clean, idle, detached, HEAD on remote ref	13d12cfcdd9f6821b33e51e923a5f603bbebda8c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-read-comp-17345	candidate	clean, idle, detached, HEAD on remote ref	b96beebcea3fdeba17254d96de4783972890209c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-read-coord-16311	candidate	clean, idle, detached, HEAD on remote ref	da40081e41bed38aa2e5d125a179a5e92ffbb50d	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd-read-main-15285	candidate	clean, idle, detached, HEAD on remote ref	5ecbc539ce70ccc266087d45416ae5343d909dd8	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd2-code-1797221650	candidate	clean, idle, detached, HEAD on remote ref	2bd42a462cd403fefda8a207b80099e4f7bbecdb	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd2-comp-1797221650	candidate	clean, idle, detached, HEAD on remote ref	39986c1f0ca62d6e238db9166a265402bf3e7065	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd2-coord-1797221650	candidate	clean, idle, detached, HEAD on remote ref	92dc943add9263a31802193edb8c46dd672aa96f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rd2-main-1797221650	candidate	clean, idle, detached, HEAD on remote ref	dceffdd786a99481bb62b21486ad6ad9a2a82adc	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.read-1797208657	candidate	clean, idle, detached, HEAD on remote ref	87e1037c13c89f4f357d509113c0d2a7f2bba5b6	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.read-pbw-1796741791	keep	dirty/untracked/ignored files present	0d15df339bccee37fb7d8f622904d4ee022ca755	yes	detached	0	11
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.repc-1797208674	candidate	clean, idle, detached, HEAD on remote ref	e4abd2aec04b6a606c6a687ca1d20e33e473b8c5	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.review-r200	keep	dirty/untracked/ignored files present	1862b3d317bb2b9c0e09f77e21139a9b5cd7813f	yes	detached	0	12
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.round-20261211T073418Z/compute-origin	candidate	clean, idle, detached, HEAD on remote ref	910cf2a6b752721b79b4b8c21eaf7708d734fe75	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.round-20261211T073418Z/coord	candidate	clean, idle, detached, HEAD on remote ref	c467c9ce22480bb02ff00fee1e29ca5efd742e3a	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.round-20261211T073418Z/deliver211	candidate	clean, idle, detached, HEAD on remote ref	96751af9cf05217b419cff650690aaf5bdb8f08c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.round-20261211T073418Z/main	keep	dirty/untracked/ignored files present	1aa8a6a7c05096ba8410159537dc5dfc22b84ace	yes	detached	0	21
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.round247-deliver	keep	dirty/untracked/ignored files present	6e0148084b369ba1d39a6616b5aab3699e696ba8	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.roundwork/r451326a7-comp	candidate	clean, idle, detached, HEAD on remote ref	9c20e9600ddc98380ef460ee781b3fa00d0ce187	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.roundwork/r451326a7-coord	candidate	clean, idle, detached, HEAD on remote ref	2fd5d829f31f7045b3a0c57e25af283242406b2c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.roundwork/r451326a7-main	candidate	clean, idle, detached, HEAD on remote ref	70901c32998cce3367f6e5ad986d5003258e5b5b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.roundwork/review-foreign-share	keep	dirty/untracked/ignored files present	0191a2ba68e8c0751544a35afe4df1a6bd145523	yes	detached	0	10
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rr-1797236374/coord-compute	candidate	clean, idle, detached, HEAD on remote ref	c4e862690dc0d15f919580c46f061eaba7651b82	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rr-1797236374/coord-coordinator	candidate	clean, idle, detached, HEAD on remote ref	9426ccdaeffdf78e37a3ea099f1298477c260b2c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rr-1797236374/main	candidate	clean, idle, detached, HEAD on remote ref	5dddcf4bc797e436e88e226579d9c6e706ed1d62	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rr-221-comp	keep	dirty/untracked/ignored files present	56d697260c8110a27ff3de76e9d67d0e84288858	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rr-221-coord	keep	dirty/untracked/ignored files present	850feb5729d9f6efe0af322eb9295d2984dd5b2f	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rr-221-main	keep	dirty/untracked/ignored files present	8ca9f302cff69940f9906e5aaa5addea28f0a00b	yes	detached	0	12
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rr-r2-compute	keep	dirty/untracked/ignored files present	49a202e95f5be397531e5c98906292b8afe3cfe2	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rr-r2-coord	keep	dirty/untracked/ignored files present	e087bc619b48c38962a4f1081d65596b755491ca	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rr-r2-main	keep	dirty/untracked/ignored files present	cddfdf26dfc74c91da8fa438725ad7bc27c1af3c	yes	detached	0	7
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-pb-coord-1797223112	candidate	clean, idle, detached, HEAD on remote ref	daa7dbb68b3cc622983e975148930262bbe25162	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-pb-main-1797223112	candidate	clean, idle, detached, HEAD on remote ref	dceffdd786a99481bb62b21486ad6ad9a2a82adc	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-1797203721/compute	candidate	clean, idle, detached, HEAD on remote ref	a5b9fd0ca1eeecd7c3eb091534b83c4fd0b74e63	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-1797203721/coord	candidate	clean, idle, detached, HEAD on remote ref	c0af50076963cf89f625e6fc3745581dbcc44faf	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-1797203721/deliver-addendum	candidate	clean, idle, detached, HEAD on remote ref	2c3b3c9ad21173e2cc451ff424eadeb5abba4fce	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-1797203721/deliver-prep	candidate	clean, idle, detached, HEAD on remote ref	21f29016c829523e0a67e228d85b49c098a3351f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-1797203721/deliver-report	candidate	clean, idle, detached, HEAD on remote ref	60abe0a43fb557473330d879697e39f5424f4ff2	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-1797203721/l02prep	candidate	clean, idle, detached, HEAD on remote ref	dc6fbf8d4e01c550dd0f53903021edc8a27a07c9	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-1797203721/l02stop	candidate	clean, idle, detached, HEAD on remote ref	dfa99e54abd0958a0013ba2066901c2617645bf4	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-1797203721/main	candidate	clean, idle, detached, HEAD on remote ref	b0b5c82f3fc4246b0b67338400fbbab6ae2a5457	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-2358/compute	candidate	clean, idle, detached, HEAD on remote ref	60abe0a43fb557473330d879697e39f5424f4ff2	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-2358/coord	candidate	clean, idle, detached, HEAD on remote ref	9321b1207bf5677e032c1e6caa5245401de29b50	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-2358/deliver	keep	dirty/untracked/ignored files present	2cb578a3f5dadbf11c7994273c30ea0180f96877	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-2358/main	candidate	clean, idle, detached, HEAD on remote ref	87e1037c13c89f4f357d509113c0d2a7f2bba5b6	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-2358/plan	candidate	clean, idle, detached, HEAD on remote ref	d24a0159efe51d4ca382e2299a9fb592050d93fa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rt-round-2358/report	candidate	clean, idle, detached, HEAD on remote ref	e4abd2aec04b6a606c6a687ca1d20e33e473b8c5	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.task-20261207-04	keep	dirty/untracked/ignored files present	7abcf5d510072830df3ab3a8e29bbbc731e86cc7	yes	detached	0	12
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/a03-preflight-review	keep	dirty/untracked/ignored files present	50fe9fdef151f88a894f24ee5a58f37a09daeb65	yes	detached	0	11
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/a4-host-check-20261210	keep	dirty/untracked/ignored files present	c52e5c609f20ec61d981054cbc6907613200a28a	yes	detached	0	11
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/a4-preflight-20261211	keep	dirty/untracked/ignored files present	420266e22dde91d73a34ca5f9e06c1ccede2d5a8	yes	detached	0	13
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/compute-20261212-01	keep	dirty/untracked/ignored files present	770463d55388a10515a4c523983170a7ea5af926	yes	detached	0	9
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/compute-20261213-17-part-b	keep	dirty/untracked/ignored files present	0d8096557617e586f6cbcacc93f8adfdc98d32c6	yes	detached	0	3
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/compute-e2-route-20261202-02	keep	dirty/untracked/ignored files present	4e7b5c310362ef673e2d3b0f0a46aa379debf979	yes	branch=refs/heads/compute-20261202-02-e2-route-supervisor	2	39
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/d3b-attempt03-prep	keep	dirty/untracked/ignored files present	06b350e810d799ecb47c65b0656e94ea8ebaa455	yes	branch=refs/heads/compute-20261209-d3b-attempt03-conditions	5	14
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/d3b-audit-preflight	keep	dirty/untracked/ignored files present	e5c5fe08e2553316ba5f4985c6c343d6e068ad0d	yes	detached	0	12
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/d3b-env-receipt-20261208	keep	dirty/untracked/ignored files present	43b9415d0fd7d19f70c52dabcd2532604e73d0c7	yes	branch=refs/heads/compute-20261208-d3b-env-receipt	3	10
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/e2-fix-20261202-review	keep	HEAD not on a remote ref or unpushed work	4faf8b6a3d84bb4b80cb92bf9dfcd1af9c6dbc9b	no	detached	0	70
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/e2-parent-028819b72	keep	dirty/untracked/ignored files present	028819b723aea2861474a31bcc6bd567605542a2	yes	detached	1	13
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/e2-parent-4e7b	keep	dirty/untracked/ignored files present	4e7b5c310362ef673e2d3b0f0a46aa379debf979	yes	detached	1	14
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/exp1	keep	dirty/untracked/ignored files present	4e6d64505b6a62c489fe55ffc8c050437826f4ed	yes	detached	0	11
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/kev-decision-value-20261207	keep	dirty/untracked/ignored files present	118017c70372f40914b82cd441c61dc7bd91ed40	yes	detached	0	12
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/r246	keep	dirty/untracked/ignored files present	3b2fb45cc4f6e158ac5c4784bf2fe295084e078e	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/report-17b	candidate	clean, idle, detached, HEAD on remote ref	b091d45ffa9fc4b33cd32e7fdbd9726dd594fe9b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/report-17b2	candidate	clean, idle, detached, HEAD on remote ref	b96beebcea3fdeba17254d96de4783972890209c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/report-20261201-07	keep	dirty/untracked/ignored files present	06c0e0533ef9e5b58d60f3e926270dc28b1e710a	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/report-20261202-03	keep	dirty/untracked/ignored files present	ab3248b0b6cf4e3cd1292fee7c7d8ac48c527818	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/review-20261214-10-monitor-retry	keep	dirty/untracked/ignored files present	315fdb3ecb4bb3ac749e1402af9e9fe705af4bc4	yes	detached	0	10
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/review-20261214-10-monitor-retry-r2	keep	dirty/untracked/ignored files present	3ceee42a3dc24fc9243570eb48e5718df0240d35	yes	detached	0	10
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/round244	keep	dirty/untracked/ignored files present	baacf25c6a94acd6108af7c5aa03307799b9dc2d	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/round248	keep	dirty/untracked/ignored files present	7ec431086d86bc7a1a4dd7c869327e56d89d4eae	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wr-pbc-20261214-read/compute	candidate	clean, idle, detached, HEAD on remote ref	1bb2c9d84a506fce2f60b77bd8ded263b6096d14	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wr-pbc-20261214-read/coord	candidate	clean, idle, detached, HEAD on remote ref	b587073f859b877882858371046c1e85c76992ba	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wr-pbc-20261214-read/main	candidate	clean, idle, detached, HEAD on remote ref	739534f4d3a29ed5a30557fb7fd16620d7106bbe	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-10-launch-stop	candidate	clean, idle, detached, HEAD on remote ref	7889595e86fca2f07c2490f39eb7a9b6465dc7a2	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-10-pinmap-1797190626	keep	dirty/untracked/ignored files present	2b0293338f44bd75057aa5380b736520dd37ca3a	yes	detached	0	2
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-13-recheck-1797223790	candidate	clean, idle, detached, HEAD on remote ref	26054db5f287b04081fca3751f4d0d330142059b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-13-registry	candidate	clean, idle, detached, HEAD on remote ref	10cd31084d729f8340d0a4b8cab2970a2d72a94f	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-17b-21231	keep	dirty/untracked/ignored files present	2d89969c1a27ff46fdf43b142422ea7edde63001	yes	detached	0	3
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-19-25646	candidate	clean, idle, detached, HEAD on remote ref	77c841393dcd5e8dcb996d79d28391dbcc4a0855	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-20-scratch-1797191093	candidate	clean, idle, detached, HEAD on remote ref	70c3dfc9f89d7aeeb4d1dc65a3657ac5d505b03b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-20261214-10	candidate	clean, idle, detached, HEAD on remote ref	85c665d905bee8cf4f5e9d20253bb7701bd08d85	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-20261214-10-b2-harness-resolver	keep	dirty/untracked/ignored files present	53a37b475a322cda08619902daa569cdec6a05b9	yes	detached	0	10
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-20261214-10-route1-driver	keep	dirty/untracked/ignored files present	6cfa88bf8e66f50972851a72717f9cf3fb72c59f	yes	detached	0	10
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-20261214-10-route1-rt	keep	dirty/untracked/ignored files present	d50ef40e1d9d2dd39d7559a68fbf8d7e24f3059e	yes	detached	0	11
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-20261214-launch-fixture	keep	dirty/untracked/ignored files present	2bd42a462cd403fefda8a207b80099e4f7bbecdb	yes	detached	0	16
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-205	keep	dirty/untracked/ignored files present	af46ec21fa3b79d5385d07a7ee58ddf186b46cae	yes	detached	0	12
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-206	keep	dirty/untracked/ignored files present	8fd05e3cedacdcd772a12481092801c8d60e0c5e	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-221-code	keep	dirty/untracked/ignored files present	faaf7cc4da6b86451a91990bc2e87c572451a408	yes	detached	0	14
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-221-verify	keep	dirty/untracked/ignored files present	59e3c8084dc8ffc28a9920ab85a54c9e8779553b	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-222-fix	keep	dirty/untracked/ignored files present	265d16162c1e1738d5677dcf0b1894fb7d18cb64	yes	detached	0	25
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-222-report	keep	dirty/untracked/ignored files present	d568699430c679db1b6fcf38a5f61a6562bec860	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-a04-prep	keep	dirty/untracked/ignored files present	ce34109d96fd33dce061f22d067c4cd5ed729776	yes	detached	14	10
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-attest-1797185273	candidate	clean, idle, detached, HEAD on remote ref	0b4d80af0db5349fc903121995beb8b9c6868ffa	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-b-read-comp	keep	dirty/untracked/ignored files present	62818b3a68f1afd32c6ca6751fe12e5209bfb484	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-b-read-coord	keep	dirty/untracked/ignored files present	38217cee567f16ac193d82e618fe32121c8a0458	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-c1-07-20261213	candidate	clean, idle, detached, HEAD on remote ref	711b070a2cad6c903763f3e00fa33aa569c14922	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-d3c-base	keep	dirty/untracked/ignored files present	802dbc8340693ee622780bcd8ab68a267646f082	yes	detached	0	36
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-d3c-c5c6c8	keep	dirty/untracked/ignored files present	717f54500c4a30dc8d184e4d3de195fef35406fa	yes	detached	0	39
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-gate-stop-20261213	candidate	clean, idle, detached, HEAD on remote ref	5475a29f04f2a9e652b667ba2026b896aaddd423	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-hpo-base-20261210	keep	dirty/untracked/ignored files present	76533ec8866f54e401b30939d6b1781aa793debd	yes	detached	0	37
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-hpo-ref-20261210	keep	dirty/untracked/ignored files present	c8cb8ec15db9f657d5b9f731eb33048f8d384964	yes	detached	0	46
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-hpo-ref-review2-20261210	keep	dirty/untracked/ignored files present	1025fabd972a6e92f3632b2e59f6478798e6da7f	yes	detached	0	22
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-launch04-prep	keep	dirty/untracked/ignored files present	52648c40d699da47fab3b620035aeae7bc1cc8c4	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r191	keep	dirty/untracked/ignored files present	44688d6761e3fe88144b6b36bca09da82b44bc4e	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r192	keep	dirty/untracked/ignored files present	2a9f76bf6eb6b6f6f031d8e1a312817a6eedbae3	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r193	keep	dirty/untracked/ignored files present	8243efa834b007982ad3118319aa858bc16155bd	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r194	keep	dirty/untracked/ignored files present	62818b3a68f1afd32c6ca6751fe12e5209bfb484	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r195	keep	dirty/untracked/ignored files present	9a9c7f3a16b2bb5904314f3084e48998a41bad45	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r196	keep	dirty/untracked/ignored files present	49a202e95f5be397531e5c98906292b8afe3cfe2	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r198	keep	dirty/untracked/ignored files present	a4557233d099fecef7bcdce9892cef5ec289e8a8	yes	detached	0	3
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r199	keep	dirty/untracked/ignored files present	4ad4ee216ee1fd42ff9e8c8fc63705abaa15480d	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r200	keep	dirty/untracked/ignored files present	065b7435471fb972389218f4c96f04b0aaa6bdfb	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r203	keep	dirty/untracked/ignored files present	99b8938ed9473b45abf53f9bc82a10eb9301b84a	yes	detached	0	12
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r203-check	keep	dirty/untracked/ignored files present	99b8938ed9473b45abf53f9bc82a10eb9301b84a	yes	detached	0	12
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-r205	keep	dirty/untracked/ignored files present	988e3196e79af1937ff5b8af6234940a7083e8d0	yes	detached	0	2
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-rep17-22454	candidate	clean, idle, detached, HEAD on remote ref	a7cc48e22176a483b3a8c96f8746058872bf8f2c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-10-launch-stop	candidate	clean, idle, detached, HEAD on remote ref	d8d7fdfe6250d3d1cd58f4f4cdde1e856a505554	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-13-registry	candidate	clean, idle, detached, HEAD on remote ref	39986c1f0ca62d6e238db9166a265402bf3e7065	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-166	keep	dirty/untracked/ignored files present	0ab17d3d6f98198b372cff746c96b319ced003f1	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-190	keep	dirty/untracked/ignored files present	30a7eacdd582cadd714df231a422da6b486d27ad	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-20261214-10	candidate	clean, idle, detached, HEAD on remote ref	a91a3d95946eef477e60c0101a2cdf2adfae141b	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-203	keep	dirty/untracked/ignored files present	0ac6e31c9d130cb154f96a93757aef462f7f9c97	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-205	keep	dirty/untracked/ignored files present	fc4f66c0094e921160a68f87cc63c515d73b885a	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-227	keep	dirty/untracked/ignored files present	e501a89c616f87683aa540466950edb470985921	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-b2-20261214	candidate	clean, idle, detached, HEAD on remote ref	dda93dda61b62a1d8284450ebf41779a85f90bf6	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-launch-fixture	candidate	clean, idle, detached, HEAD on remote ref	dbb44baa7108a7377d669d60d2d0dea90ef18c28	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-launch04-1797223728	candidate	clean, idle, detached, HEAD on remote ref	4b6d8fb302a7a279f3b2d6c55d04c840f7ab0830	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-launch04c-stop-1797236806	candidate	clean, idle, detached, HEAD on remote ref	5c30c2889d2f3577c6156717c9aaaa78db037df5	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-launch05	candidate	clean, idle, detached, HEAD on remote ref	75997fa316244bbfaf10b554f658c4525f781729	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-m1-1797218038	candidate	clean, idle, detached, HEAD on remote ref	e1c75ddb95a55c283fffe629883843228e34af38	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-report-route1-rt	candidate	clean, idle, detached, HEAD on remote ref	6e2e57a186531df36157cf8185c13c079e32623e	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-review-c5c6c8	keep	dirty/untracked/ignored files present	a79fabfdd6afd2bfc2dd509fe6b2282bf7d8e4bc	yes	detached	0	12
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-review-launch-fixture	keep	dirty/untracked/ignored files present	58728a716a6c7338530a488697aad890b9cecf90	yes	detached	0	2
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-review-m1-1797218024	candidate	clean, idle, detached, HEAD on remote ref	250211e4530f6f7719c8ac41bd0d4ac4c2afad84	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-review-r203	keep	dirty/untracked/ignored files present	18ea58173c60af63dc0d4005ce3bc1009afa09b1	yes	detached	0	9
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-review-route1-paper	keep	dirty/untracked/ignored files present	0f32d7fa3296f5343a0876cda93c63a761c9291b	yes	detached	0	8
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-review-route1-paper-base	candidate	clean, idle, detached, HEAD on remote ref	c2bdf9aa8d2b6072f76d903c53140727d22e0ed5	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-review-route1-rt	candidate	clean, idle, detached, HEAD on remote ref	923c7e27749e2a0064d8728bd9f842b8d6c6aa25	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-round-278-20261213	candidate	clean, idle, detached, HEAD on remote ref	1f7590d6732b8d46c612d694b1a8e95e9feec10c	yes	detached	0	0
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-round189	keep	dirty/untracked/ignored files present	930993ceb7a5c47c36fb1006b51383e1568a36f5	yes	detached	0	1
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/review-12-checkout	keep	dirty/untracked/ignored files present	0bec300dd6d9149b83ce77110b4dfc42e65621bd	yes	detached	0	4
