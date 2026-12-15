@@ -6,12 +6,14 @@ sender, verifies the identity of the wrapper and driver PIDs, traps EXIT/INT/
 TERM/HUP to request an authenticated POST /release from the TASL-7 watchdog,
 and preserves the driver's exit code.
 
-On a failed heartbeat or watchdog death it freezes new dispatch, logs and
-alerts, and requests the owned release path.  The first heartbeat failure is
-observed from the sender's stderr independently of the sender's three-failure
-exit.  A SIGKILL to this wrapper cannot be trapped; the sender stops beating
-when the wrapper PID disappears, so the watchdog's heartbeat timeout releases
-the proposer within its bounded window.
+On the first failed heartbeat it writes a freeze marker beside the attempt
+root so the production driver starts no new campaign, logs and alerts, and
+waits; the marker is cleared when the sender reports HEARTBEAT_OK again.  Only
+a sender exit (after --max-failures failures) or a changed wrapper/driver
+process identity terminates the driver with SIGTERM (the driver seals a
+structured STOP through its signal handler).  A SIGKILL to this wrapper cannot
+be trapped; the sender stops beating when the wrapper PID disappears, so the
+watchdog's heartbeat timeout releases the proposer within its bounded window.
 
 The token is read from a private mode-0600 file, injected into the driver's
 environment under --token-env, and never printed or logged.
@@ -42,6 +44,15 @@ RELEASE_TIMEOUT_S = 55.0
 
 def utc_text() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def derive_freeze_marker(driver_args: list[str]) -> Path | None:
+    """The driver's attempt root carries a sibling heartbeat-freeze marker."""
+    for index, token in enumerate(driver_args):
+        if token == "--out-root" and index + 1 < len(driver_args):
+            out = Path(driver_args[index + 1]).resolve()
+            return out.with_name(out.name + ".heartbeat-freeze.json")
+    return None
 
 
 def close_inherited_fds() -> list[int]:
@@ -123,6 +134,11 @@ class Wrapper:
         self.stop_requested: int | None = None
         self.freeze_reason: str | None = None
         self.first_heartbeat_failure = threading.Event()
+        self.freeze_marker: Path | None = (
+            Path(args.freeze_marker) if getattr(args, "freeze_marker", None)
+            else derive_freeze_marker(getattr(args, "driver_args", [])))
+        self.freeze_active = False
+        self.freeze_lock = threading.Lock()
         self.sender_lines: list[str] = []
         self.sender_reader: threading.Thread | None = None
         self.released_ok: bool | None = None
@@ -151,6 +167,55 @@ class Wrapper:
             except OSError:
                 pass
 
+    def _write_freeze_marker(self, reason: str) -> None:
+        marker = self.freeze_marker
+        if marker is None:
+            self.log("ALERT", reason="freeze_marker_unavailable")
+            return
+        payload = {
+            "schema": "d3c_heartbeat_freeze/v1", "reason": reason,
+            "wrapper_pid": os.getpid(),
+            "driver_pid": self.driver.pid if self.driver is not None else None,
+            "written_utc": utc_text(),
+        }
+        try:
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            tmp = marker.with_name(marker.name + f".tmp-{os.getpid()}")
+            tmp.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            os.replace(tmp, marker)
+        except OSError as exc:
+            self.log("ALERT", reason="freeze_marker_write_failed", detail=type(exc).__name__)
+
+    def _clear_freeze_marker(self) -> None:
+        marker = self.freeze_marker
+        if marker is None:
+            return
+        try:
+            marker.unlink(missing_ok=True)
+        except OSError as exc:
+            self.log("ALERT", reason="freeze_marker_clear_failed", detail=type(exc).__name__)
+
+    def _activate_freeze(self, line: str) -> None:
+        with self.freeze_lock:
+            if not self.freeze_active:
+                self.freeze_active = True
+                self._write_freeze_marker("heartbeat_failure")
+                self.log("ALERT", reason="freeze_new_dispatch", cause="heartbeat_failure")
+            if not self.first_heartbeat_failure.is_set():
+                self.first_heartbeat_failure.set()
+                self.log("ALERT", reason="first_heartbeat_failure",
+                         detail=line.replace(" ", "_")[:300])
+            else:
+                self.log("ALERT", reason="heartbeat_failure",
+                         detail=line.replace(" ", "_")[:300])
+
+    def _clear_freeze(self, line: str) -> None:
+        with self.freeze_lock:
+            if self.freeze_active:
+                self._clear_freeze_marker()
+                self.freeze_active = False
+                self.log("RESUME", reason="heartbeat_ok", detail=line.replace(" ", "_")[:300])
+
     def _read_sender(self) -> None:
         assert self.sender is not None and self.sender.stderr is not None
         try:
@@ -161,14 +226,9 @@ class Wrapper:
                 self.sender_lines.append(line)
                 print(f"D3C_HEARTBEAT_SENDER {line}", file=sys.stderr, flush=True)
                 if "HEARTBEAT_FAILED" in line:
-                    first = not self.first_heartbeat_failure.is_set()
-                    self.first_heartbeat_failure.set()
-                    if first:
-                        self.log("ALERT", reason="first_heartbeat_failure",
-                                 detail=line.replace(" ", "_")[:300])
-                    else:
-                        self.log("ALERT", reason="heartbeat_failure",
-                                 detail=line.replace(" ", "_")[:300])
+                    self._activate_freeze(line)
+                elif "HEARTBEAT_OK" in line:
+                    self._clear_freeze(line)
                 elif "HEARTBEAT_FATAL" in line or "HEARTBEAT_STOPPED" in line:
                     self.log("ALERT", reason="heartbeat_sender_stopped",
                              detail=line.replace(" ", "_")[:300])
@@ -322,11 +382,6 @@ class Wrapper:
                     except OSError:
                         pass
                     break
-                if self.first_heartbeat_failure.is_set() and self.freeze_reason is None:
-                    self.freeze_reason = "heartbeat_failure"
-                    self.log("ALERT", reason="freeze_new_dispatch", cause="heartbeat_failure")
-                    self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
-                    break
                 if self.sender.poll() is not None and self.driver.poll() is None:
                     self.freeze_reason = "heartbeat_sender_exit"
                     self.log("ALERT", reason="freeze_new_dispatch",
@@ -390,6 +445,7 @@ def main(argv=None) -> int:
     parser.add_argument("--max-failures", type=int, default=3)
     parser.add_argument("--freeze-grace-s", type=float, default=DEFAULT_FREEZE_GRACE_S)
     parser.add_argument("--log-path")
+    parser.add_argument("--freeze-marker")
     parser.add_argument("driver_args", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     if not 0 < args.heartbeat_interval <= MAX_HEARTBEAT_INTERVAL_S:

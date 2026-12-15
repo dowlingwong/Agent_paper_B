@@ -471,3 +471,106 @@ def _wait_gone(pid: int, timeout_s: float) -> bool:
             return True
         time.sleep(0.05)
     return False
+
+def test_wrapper_first_heartbeat_failure_freezes_then_resumes_without_killing_driver(tmp_path, stub_driver):
+    state = {"fail": True, "failed": 0, "ok": 0, "releases": 0}
+    lock = threading.Lock()
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def _send(self, code, payload):
+            body = json.dumps(payload).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            self.rfile.read(length)
+            if self.path == "/heartbeat":
+                with lock:
+                    if state["fail"]:
+                        state["failed"] += 1
+                        self._send(500, {"status": "failed"})
+                    else:
+                        state["ok"] += 1
+                        self._send(200, {"status": "ok",
+                                         "heartbeat": {"armed": True, "count": state["ok"]}})
+            elif self.path == "/release":
+                with lock:
+                    state["releases"] += 1
+                self._send(200, {"status": "RELEASED", "lease_lock_free": True,
+                                 "remaining_pids": [], "errors": []})
+            else:
+                self._send(404, {"status": "not_found"})
+        def log_message(self, *_args):
+            return
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    token_file = tmp_path / "token"
+    token_file.write_text(TOKEN + "\n", encoding="utf-8")
+    token_file.chmod(0o600)
+    record = tmp_path / "driver-record.json"
+    out_root = tmp_path / "attempt-01"
+    marker = tmp_path / "attempt-01.heartbeat-freeze.json"
+    log_path = tmp_path / "wrapper.log"
+    port = server.server_address[1]
+    cmd = [sys.executable, str(WRAPPER),
+           "--driver-python", sys.executable, "--driver-script", str(stub_driver),
+           "--watchdog-url", f"http://127.0.0.1:{port}",
+           "--token-file", str(token_file), "--heartbeat-sender", str(HEARTBEAT),
+           "--heartbeat-interval", "0.1", "--heartbeat-timeout", "0.1",
+           "--max-failures", "5", "--freeze-grace-s", "2.0",
+           "--log-path", str(log_path),
+           "--", "0", str(record), "300", "--out-root", str(out_root)]
+    wrapper = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    driver_pid = None
+    try:
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            if record.exists():
+                driver_pid = json.loads(record.read_text(encoding="utf-8"))["pid"]
+            with lock:
+                failed = state["failed"]
+            if driver_pid and failed >= 1 and marker.exists():
+                break
+            time.sleep(0.05)
+        else:
+            raise AssertionError("first heartbeat failure did not freeze dispatch")
+        payload = json.loads(marker.read_text(encoding="utf-8"))
+        assert payload["schema"] == "d3c_heartbeat_freeze/v1"
+        assert payload["reason"] == "heartbeat_failure"
+        assert wrapper.poll() is None and not _wait_gone(driver_pid, 0.2)
+        with lock:
+            state["fail"] = False
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            if not marker.exists():
+                break
+            time.sleep(0.05)
+        else:
+            raise AssertionError("heartbeat recovery did not clear the freeze marker")
+        assert wrapper.poll() is None and not _wait_gone(driver_pid, 0.2)
+        assert "D3C_PRODUCTION_WRAPPER_RESUME" in (log_path.read_text(encoding="utf-8")
+                                                   if log_path.exists() else "")
+        wrapper.terminate()
+        wrapper.communicate(timeout=15)
+        assert wrapper.returncode != 0
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            with lock:
+                if state["releases"] >= 1:
+                    break
+            time.sleep(0.05)
+        assert state["releases"] >= 1
+    finally:
+        if wrapper.poll() is None:
+            wrapper.kill()
+            wrapper.wait(timeout=3)
+        if driver_pid:
+            try:
+                os.kill(driver_pid, 9)
+            except OSError:
+                pass
+        server.shutdown()
+        server.server_close()

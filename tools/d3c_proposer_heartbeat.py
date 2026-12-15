@@ -147,6 +147,9 @@ def main(argv=None) -> int:
                 print(f"{utc_text()} HEARTBEAT_FAILED code={code} returncode=0 failures={failures}",
                       file=sys.stderr, flush=True)
             else:
+                if failures > 0:
+                    print(f"{utc_text()} HEARTBEAT_OK recovered={failures} code={code}",
+                          file=sys.stderr, flush=True)
                 failures = 0
         except (OSError, urllib.error.URLError, urllib.error.HTTPError, ValueError) as exc:
             failures += 1
