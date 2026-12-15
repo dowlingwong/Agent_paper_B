@@ -598,6 +598,8 @@ diagnosis and the auto-release before I rule on a one-id exclusion.
 **~01:25:** tier-E ACCEPT foreign-share 4e023faf (39ce780d; driver 5fdb5744). Conditions FS-1 (≈20× rerun of the tmp_path-hash flake test), FS-2 (bind
 the TASL-7 auto-release watchdog 747f7cc8 + wrapper trap; armed in Gate A), FS-3 (row withdraws the stop-on-foreign rule; author told). launch-08 prep may start.
 
+**01:37 heartbeat:** holder OK; Compute working FS-1/FS-2 + launch-08 prep (active); Local/Writer idle.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
