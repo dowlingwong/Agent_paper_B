@@ -1,0 +1,51 @@
+capture_utc=2026-12-15T15:39:11Z
+refs:
+  main                             25c9355c9397dbaee27ee41f5073632fd9524faf
+  coord/coordinator                2cdf5ad01b4c5221e1df97ff0e7dd7b9135cb134
+  coord/compute                    1ba4f17ef700eee27ca09351b5e58b5fa900b776
+  coord/local                      521ecdaf987e04b69e9d53c42fe065d0c642fd23
+  coord/writer                     a16c1974458def33152e21c8a062ac2bddf39359
+  codex/paper-bc-restart-dec13     d24a0159efe51d4ca382e2299a9fb592050d93fa
+planning_ancestor_of_main=yes
+planning_identity_hashes (planning vs main):
+  canon/PAPER_B_PLAN.md planning=e9362216483e7d54eb6920389b4b2fb0f60381a01c357f953589d1c7ef210cfb main=e9362216483e7d54eb6920389b4b2fb0f60381a01c357f953589d1c7ef210cfb same=yes
+  canon/PAPER_C_PLAN.md planning=c95126c4f541463a8d3ba6b447cebc6c932a60e1c1dec72891caee24b47ac275 main=c95126c4f541463a8d3ba6b447cebc6c932a60e1c1dec72891caee24b47ac275 same=yes
+  canon/COMPUTE.md planning=91dbe38a5fbc62de1961f61f2445e5579bcc47d2c985399f7f7cb3a220fa9739 main=91dbe38a5fbc62de1961f61f2445e5579bcc47d2c985399f7f7cb3a220fa9739 same=yes
+  canon/agents/compute/SOUL.md planning=976b7c6504ea16d4dc9cb059a01f39e4b046dd9b2a5bf1721538248ae91d6b3e main=976b7c6504ea16d4dc9cb059a01f39e4b046dd9b2a5bf1721538248ae91d6b3e same=yes
+  docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md planning=d3c7ad25e303681220bad66cebdd5649c146da343d6459321c612af76b5b021f main=d3c7ad25e303681220bad66cebdd5649c146da343d6459321c612af76b5b021f same=yes
+  docs/r1/runbooks/BATCH_EXECUTION.md planning=220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593 main=220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593 same=yes
+  canon/README.md planning=bf731e0750e18d05460196ce7cd4c93679953e5cf5621a568b85ef0c329a38fc main=f8d8a730c5604acafec9fbb0c9e80337c8fe2778896cec0983b392cbe6ead8a4 same=no
+holder: holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+recent_coordinator_commits:
+  2cdf5ad01 2026-12-15 16:38:04 +0100 coord: 16:37 heartbeat
+  47fbf3c80 2026-12-15 16:08:10 +0100 coord: 16:07 — integration received; arg-validation fix to Local
+  6336c4d48 2026-12-15 15:38:05 +0100 coord: 15:38 heartbeat
+  1771e1ab5 2026-12-15 15:08:03 +0100 coord: 15:07 heartbeat
+  a7cd00adb 2026-12-15 14:38:03 +0100 coord: 14:37 heartbeat
+  791d79b5d 2026-12-15 14:08:03 +0100 coord: 14:07 heartbeat
+compute_cards_recent:
+  20261213-10-d3c-launch.md
+  20261213-11-q2-dev-export.md
+  20261213-12-ablation-inventory.md
+  20261213-12-batch-integration.md
+  20261213-13-budget-pilot-readiness.md
+  20261213-14-remote-storage-inventory.md
+  20261213-15-sweep1-table-hash.md
+  20261213-16-batch-accounting-fixes.md
+  20261213-17-gate-step5-attempt2.md
+  20261213-18-batch-gpu-conditions.md
+  20261213-19-ablation-inventory-addendum.md
+  20261213-20-remote-scratch-reclaim.md
+latest_compute_card=compute/20261213-10-d3c-launch.md
+tasks_compute_20261214_or_20261215=0
+for_compute_handoff_in_20261215_reports: (none runnable; lines below are historical/closed mentions)
+origin/coord/local:reports/20261215-01-g5-test-flake.md:42:   (`47df6f55e`) and is not next; no `for: compute` handoff arises. Coordinator: Tier E review and merge to
+origin/coord/local:reports/20261215-local-round-4b87090b3.md:101:   base comparison and exact `for: compute` rerun handoff are closed and
+origin/coord/local:reports/20261215-local-round-73605099c.md:84:   criteria, full-suite base comparison and exact `for: compute` rerun handoff
+origin/coord/local:reports/20261215-local-round-9c50ec6a4.md:91:   full-suite base comparison and exact `for: compute` rerun handoff are
+origin/coord/local:reports/20261215-local-round-a4cab5e3c.md:97:   base comparison and exact `for: compute` rerun handoff are closed and
+local_latest_commit: 521ecdaf9 2026-12-15 15:43:00 +0100 Local round close: no runnable Local card after bd38a5cef integration delivery
+writer_latest_commit: a16c19744 2026-12-15 15:47:29 +0100 writer/20261215-01: deliver bound R6 and hand off argument validation conflict
+assigned_worktree_status:
+  AD=318 MM=2 ??=665 other=0
+  HEAD=b787b04b9bc52df53fcedafec55c928a1e639bcf compute 155: D.3b 14/14 seals; completion and admission built; Step5 key-held

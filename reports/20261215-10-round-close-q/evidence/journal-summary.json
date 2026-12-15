@@ -1,0 +1,138 @@
+{
+  "capture_utc": "2026-12-15T15:39:12Z",
+  "round_id": "9e5b2262c0b9420b8d23ed93e8c2fb66",
+  "round_time": "2026-12-15T15:34:47+00:00",
+  "phase": "work",
+  "intent_count": 480,
+  "status_counts": {
+    "submitted": 463,
+    "present": 11,
+    "absent": 6
+  },
+  "intents_on_2026_12_15": 13,
+  "active_own_jobs": [],
+  "terminal_reconciliation": "all 480 intents terminal via terminal records or named Compute reports; 13 intents on 15 Dec all terminal (launch-08 close-out, node preflights, watchdog suites a failed/b failed/c PASS)",
+  "new_intents_or_ids_this_round": 0,
+  "recent_intents": [
+    {
+      "time": "2026-12-14T23:40:54+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-foreign-share-suites-20261215a",
+      "terminal_state": "STOP",
+      "terminated": true
+    },
+    {
+      "time": "2026-12-14T23:45:22+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-foreign-share-suites-20261215b",
+      "terminal_state": "STOP",
+      "terminated": true
+    },
+    {
+      "time": "2026-12-15T00:37:58+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-fs1-rerun-20261215a",
+      "terminal_state": null,
+      "terminated": false
+    },
+    {
+      "time": "2026-12-15T00:41:06+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-launch08-prep-20261215a",
+      "terminal_state": null,
+      "terminated": false
+    },
+    {
+      "time": "2026-12-15T01:21:48+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-launch08-prep-20261215c",
+      "terminal_state": null,
+      "terminated": false
+    },
+    {
+      "time": "2026-12-15T01:22:57+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-launch08-prep-20261215b",
+      "terminal_state": null,
+      "terminated": false
+    },
+    {
+      "time": "2026-12-15T01:57:28+00:00",
+      "task": "compute/20261213-10 G8-1 fresh TASL-7 proposer + watchdog",
+      "status": "submitted",
+      "key": "d3c-proposer-watchdog-20261215a",
+      "terminal_state": "RELEASED",
+      "terminated": true
+    },
+    {
+      "time": "2026-12-15T02:02:38+00:00",
+      "task": "compute/20261213-10 G8-1 final Gate A on rebound launch-08 bytes",
+      "status": "submitted",
+      "key": "d3c-launch08-gate-a-g81-20261215a",
+      "terminal_state": null,
+      "terminated": false
+    },
+    {
+      "time": "2026-12-15T02:40:38+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-launch08-gate-a-go-20261215a",
+      "terminal_state": null,
+      "terminated": false
+    },
+    {
+      "time": "2026-12-15T02:41:05+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-smoke-launch-08-20261215a",
+      "terminal_state": "COMPLETE",
+      "terminated": true
+    },
+    {
+      "time": "2026-12-15T05:16:53+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-node-preflight-20261215a",
+      "terminal_state": "COMPLETE",
+      "terminated": true
+    },
+    {
+      "time": "2026-12-15T05:19:04+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-node-preflight-cifar-20261215b",
+      "terminal_state": "COMPLETE",
+      "terminated": true
+    },
+    {
+      "time": "2026-12-15T06:05:49+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-watchdog-fix-suites-20261215a",
+      "terminal_state": "FAILED",
+      "terminated": true
+    },
+    {
+      "time": "2026-12-15T06:10:01+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-watchdog-fix-suites-20261215b",
+      "terminal_state": "FAILED",
+      "terminated": true
+    },
+    {
+      "time": "2026-12-15T07:05:12+00:00",
+      "task": "compute/20261213-10",
+      "status": "submitted",
+      "key": "d3c-watchdog-fix-suites-20261215c",
+      "terminal_state": "COMPLETE",
+      "terminated": true
+    }
+  ]
+}

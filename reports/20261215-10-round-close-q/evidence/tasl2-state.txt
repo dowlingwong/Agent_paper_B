@@ -1,0 +1,23 @@
+capture_utc=2026-12-15T15:36:10Z
+--- ssh alias tasl2
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_tasl2_rc=255
+--- ssh dowling@100.120.160.70
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_ip_rc=255
+--- ping
+PING 100.120.160.70 (100.120.160.70): 56 data bytes
+Request timeout for icmp_seq 0
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+ping_rc=2
+--- tailscale ping
+2026-12-15 16:36:31.095 Tailscale[5133:429783880] DEBUG: there is no SQL cache DB located at /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db.
+2026-12-15 16:36:31.095 Tailscale[5133:429783880] DEBUG: there is no SQL cache DB located at /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db-shm.
+2026-12-15 16:36:31.095 Tailscale[5133:429783880] DEBUG: there is no SQL cache DB located at /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db-wal.
+ping "100.120.160.70" timed out
+2026/12/15 16:36:36 no reply
+ts_ping_rc=1
+--- tailscale status peer
+100.120.160.70  tasl-2.tail01023.ts.net   calt2008lzx@     linux    active; relay "lax", tx 780 rx 0  
