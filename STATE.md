@@ -1,4 +1,4 @@
-# State — 15 Dec 2026 · research `main` 3d8859fe2 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 15 Dec 2026 · research `main` 4b34b38c5 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -611,6 +611,8 @@ releases the proposer itself if the driver is dead (G8-2, SIGKILL gap); launch f
 
 **03:07 inspection:** G8-1 delivered (07928f9a; proposer + adapter + release watchdog live on TASL-7; attestation 4c36d3f5; final Gate A PASS; addendum I final
 97f360d3) → diff-only Gate B out. Writer verification rounds; Local idle.
+
+**03:37 heartbeat:** holder OK; Compute verifying published addendum I bytes before launch-08 (active); Local idle; Writer verification rounds.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
