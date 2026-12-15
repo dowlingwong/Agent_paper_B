@@ -9,7 +9,7 @@ no experiment, release, resource increase, retry of a stopped stage or access to
 [Work order](AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership) ·
 [Decision register](../PLAN.md#10-open-decisions) · [Hardware](../../../canon/COMPUTE.md)
 
-[R1-SCIENTIFIC-AUTHORITY](../../../canon/SCIENTIFIC_AUTHORITY.md) governs new stage decisions.
+[R1-BC-THREE-TIERS](../../../canon/SCIENTIFIC_AUTHORITY.md) governs work here. During the owner pause, preserve independent health monitoring and stop all dispatch, refills and retries. Apply evidence authorization only to tier 3. Tier 1 and 2 retain resource, safety and any binding smoke conditions. Science owns the single stage record and released interpretation.
 The Coordinator may accept completed units and issue approved retries inside the signed envelope.
 No per-root scientific review. An altered comparison, frozen rule or read needs its own applicable decision.
 
@@ -131,7 +131,7 @@ out-of-order gap before authorizing a retry that could cross the limit.
 | Coordinator | Verify restored repository, current holder and launch scripts. Issue a single scoped card for each deliverable, record accepted pins and stage manifest, confirm who can resume after a stop. |
 | Local | Implement manifest parsing, persistent reservations, independent validation, replay and restart tests. Demonstrate duplicate rejection and protection of one-time operations using synthetic fixtures. |
 | Compute | Bind the approved host adapter and monitor. Demonstrate the serial and two-lane isolation tests, orphan detection, lost acknowledgement recovery, charge reconciliation and clean handoff using non-evidence fixtures. |
-| Design / Writer | Preserve preassigned units, stage-specific eligibility and missingness, statistical denominators and separate accounting of audit, retry and deployment costs. Read only released aggregates. |
+| Science / Writer | Preserve preassigned units, stage-specific eligibility and missingness, statistical denominators and separate accounting of audit, retry and deployment costs. Read only released aggregates. |
 
 For every batch report the stage and manifest digest, previous receipt hash, batch number, expected,
 completed, empty, failed, retried and blocked root IDs, ordered child receipts, actual versus reserved

@@ -1,5 +1,7 @@
 # Paper C · When Is Looking Ahead Worth It?
 
+[Operating rule](SCIENTIFIC_AUTHORITY.md) · Owner pause applies until explicit restart. One Science agent handles design, scientific review, interpretation and within-scope frozen changes. Explore on development inputs, test engineering changes, use one stage record and one released verdict for evidence.
+
 > **Binding rows (27 Nov 2026, R1-PAPERC-ROWS-CONFIRMED).** The 18 R1-PAPERC rows of 15/19/22 Nov are in force. G3 of 22 Nov supersedes the older addendum §A.4 wording. The node-value stakes floor is met by either criterion: median retained increment ≥ 0.5 σ_d, or decision regret ≥ 0.1 σ_d. Each experiment's eligibility check follows.
 
 **ICML research plan · 15 December 2026.** Can we predict, before a search decision, when the

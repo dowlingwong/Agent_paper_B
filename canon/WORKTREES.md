@@ -17,7 +17,7 @@ and recovery. The overall count governs admission. No role owns an additional qu
 
 ## Start and reuse
 
-1. On takeover, before each allocation and every 30 minutes, run
+1. On takeover and before each allocation, run
    `python3 -B tools/worktree_budget.py` from the shared research checkout. The command reports
    the count, state and excess. Use the published helper path from the primary checkout when a
    task is pinned to older code. Keep the current directory inside this same Git repository.
@@ -50,8 +50,7 @@ python3 -B tools/worktree_budget.py --add "$work" --base "$base_sha" --purpose r
 
 After acceptance, the owner verifies publication, reports the path, role, full SHA and remaining
 dependencies, and returns a clean, idle slot to the shared pool immediately. The Coordinator records
-the release in the existing queue and rechecks counts, holders, blockers and next actions every
-30 minutes. Reuse changes availability, not the registered count. A worker cannot release someone
+the release in the existing queue. The idle script compares counts every 30 minutes and signals changes. Reuse changes availability, not the registered count. A worker cannot release someone
 else's slot. A stopped or interrupted run retains its checkout until evidence and recovery are settled.
 
 The initial inventory exceeded 32. Freeze growth immediately. On each inspection, classify existing

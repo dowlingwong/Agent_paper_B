@@ -12,7 +12,7 @@ updates these files in the same merge as any row that changes them.
 | [`LOCAL_BRANCHES.md`](LOCAL_BRANCHES.md) | 20 local branches across all worktrees, detached delivery and automatic archival after acceptance |
 | `COMPUTE.md` | hosts, accounts, file systems, CPU, GPU, memory, limits, known conditions |
 | `agents/coordinator/SOUL.md` | the coordinator: watches, verifies, merges, hands out tasks |
-| [`agents/design/SOUL.md`](agents/design/SOUL.md) | research questions, experimental contrasts, resource/cost design and runbook handoffs |
+| [`agents/design/SOUL.md`](agents/design/SOUL.md) | Science owns design, review, interpretation and scientific decisions |
 | `agents/writer/SOUL.md` | manuscript, figures, paper build and review responses |
 | `agents/local_worker/SOUL.md` | the desk worker on the Mac |
 | `agents/compute/SOUL.md` | the compute agent: every server; finds free resources and runs the work there |
@@ -24,20 +24,15 @@ on `coord/writer` name the manuscript repository, branch and commit.
 
 ## Who decides what
 
-[R1-SCIENTIFIC-AUTHORITY](SCIENTIFIC_AUTHORITY.md) governs both papers, including open cards.
-Design proposes. Independent Science Review evaluates the design and evidence within the approved scope.
-The Coordinator executes approved work. A result verdict and the choice of a paper's headline claims are distinct.
+Read [R1-BC-THREE-TIERS](SCIENTIFIC_AUTHORITY.md) before acting. An owner pause freezes every queue, including older cards and direct handoffs. Restart requires an explicit new instruction.
 
-| Level | Who | What | Where it is recorded |
-|---|---|---|---|
-| 0 | the agent doing the work | Everything inside its task that changes none of: which evidence is collected or how it is read; a cap or budget; a signed file; another agent's work; anything that cannot be undone. Examples: how the code is written, test design, review rounds until accepted, a retry after an infrastructure failure in a new attempt directory, waiting for a slot or a lease, CPU sets within the rows, read-only diagnostics, merging `main` into its branch | one line in its report ("decided alone: …") |
-| 1 | Coordinator | Task order, resources, operational acceptance, authorized starts and retries, publication under existing checks | Queue and execution record |
-| 1 | Design then independent Science Review | Designs, contrasts, stage decisions and within-scope changes to core or frozen experiments. Science Review directly assesses released results, support for conclusions and protected-operation requests | Existing task and review record, consequential decisions in PLAN §10 |
-| 2 | Author | Direction, contribution, central hypotheses, headline claims, scope, cap increases, evidence-validity STOPs, credentials and deletion outside explicit grants | PLAN §10 |
-
-When unsure of the level, take the higher one. Group related Level 2 choices in the stage decision, then bring
-ready decisions together in the daily digest. Give the options, the recommendation and reason, the cost,
-what each choice blocks, and the reply that approves it. Keep independent work moving while a decision is pending.
+| Work | Decision |
+|---|---|
+| Development exploration | Worker runs and labels the finding |
+| Engineering | Worker tests the change, Coordinator accepts delivery |
+| Formal evidence | One Science agent decides design, scientific review, interpretation and changes to core or frozen work within scope |
+| Scheduling, resources, authorized retries and publication | Coordinator |
+| Direction, scope, central hypotheses, contribution, headline claims, cap increases and evidence-validity incidents | Author with research lead |
 
 ## Rules every agent keeps
 
@@ -59,8 +54,7 @@ what each choice blocks, and the reply that approves it. Keep independent work m
    No wall-clock limit and no calendar date decides anything (R1-NO-TIMEOUT, R1-STEP-ORDER); a step starts when
    the steps it depends on are complete.
 6. **A STOP is a result.** Stop that line, keep the scene, report it. Do not work around it.
-7. **Every unit is reviewed by a fresh agent that did not write it**, until the review says "accepted"; code units
-   also show the full `r1/tests` suite with zero new failures against their base.
+7. **Match checks to the work.** Use targeted tests on edits. Reuse exact final code receipts. Review evidence once per stage and interpret released results once. Retain binding checks.
 8. **Other users' processes and files are never touched.** Shared hosts keep their limits (`COMPUTE.md`).
 9. **Files are written in English. The author is addressed in Chinese, briefly.**
 
@@ -79,8 +73,8 @@ The repository carries the messages (R1-AUTONOMY):
   under `tasks/<role>/<YYYYMMDD>-<nn>-<slug>.md`. Each card gives its source, inputs, dependencies, acceptance checks
   and report. `STATE.md` orders the queue for each role and records current work and blockers. `AUTHOR.md` records
   decisions that wait on the author. Follow the [dispatch procedure](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#7-dispatch-and-run-the-queues).
-- **Science requests.** Use the [standing roles](SCIENTIFIC_AUTHORITY.md) for material decisions. Keep existing engineering review and execution routes.
-- **Reports.** Each agent writes one file per finished task or STOP to its own branch (`coord/local`,
+- **Science requests.** Use the [single Science queue](SCIENTIFIC_AUTHORITY.md) for tier 3. No science ticket for ordinary tier 1 or 2 work.
+- **Reports.** Use the card for a development finding. For delivery or a STOP, write one short report to its own branch (`coord/local`,
   `coord/compute`, `coord/writer`): `reports/<YYYYMMDD>-<nn>-<slug>.md` with the task id, the result in five
   lines, each branch and tip, each sha256 that matters, what it decided alone, and what it needs. A report may carry
   `for: <role>`; that role treats it as a task (a direct hand-off).
@@ -88,11 +82,9 @@ The repository carries the messages (R1-AUTONOMY):
 - **One coordinator at a time.** The file `COORDINATOR` on `coord/coordinator` names the session that holds the role.
   Only that session writes tasks and publishes `main`. A hand-over is one commit to that file by the session taking
   over; a session that finds another name there stops coordinating.
-- **Rhythm.** A worker fetches after each task and takes the next ready card in its queue. It checks for new work
-  every 30 minutes while idle. The coordinator [inspects the queues every 30 minutes](../coordinator.md#every-30-minutes), verifies and merges
-  what is ready, and writes the next tasks.
+- **Rhythm.** Follow the [event checks](../coordinator.md#event-checks). Drain ready work. Only a script checks idle queues. No model wake, branch, report or heartbeat commit on unchanged state.
 - **The author** gets one Chinese digest a day with completed work, results, next steps and decisions.
-  Raise a Level 2 decision immediately if it blocks the critical path. Follow existing incident and resource
+  Raise a reserved author decision immediately if it blocks the critical path. Follow existing incident and resource
   reporting requirements.
 
 ## Roles and what runs them (R1-AGENT-RUNTIMES, R1-AGENT-COMPUTE)
@@ -101,10 +93,8 @@ The repository carries the messages (R1-AUTONOMY):
 |---|---|---|
 | coordinator | Claude Opus 5.5, soft limit only | a tmux session that stays up |
 | writing and brainstorming | Codex GPT-6.3 Astra, high reasoning effort | `paperb-writer` in Codex CLI signed in with ChatGPT, working in a [paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript) checkout |
-| [Design](agents/design/SOUL.md) | GPT-6.3 Astra, extra high | `paperb-design` on the Mac |
-| [Science Review](agents/science_review/SOUL.md) | GPT-6.3 Astra, extra high, independent context | `paperb-science-review` on the Mac |
+| [Science](agents/design/SOUL.md) | GPT-6.3 Astra, extra high | one Mac session `paperb-science` for design and scientific review |
 | local worker | Codex GPT-6.3 Astra, medium reasoning effort (R1-LOCAL-RUNTIME-ASTRA; Step-5 before 13 Dec) | `paperb-local` in Codex CLI signed in with ChatGPT |
 | compute agent | DeepSeek Flash through DeepSeek Harness (`dsh` headless), R1-COMPUTE-DSH | `paperb-compute`, with SSH to the hosts in R1-AGENT-COMPUTE |
 
-A new session of any role starts by reading this file, its `SOUL.md`, `PAPER_B_PLAN.md`, `COMPUTE.md`, and the PLAN
-§10 sections dated after the plan file's "as of" line.
+On recovery read the pause and holder first. Load the role, active cards, relevant plan sections and changed dependencies. Use exact Git references and fetch longer material only when needed.

@@ -22,25 +22,15 @@ live in `docs/r1/`.
 
 ## Start the Paper B workers
 
-This guide assumes the Mac checkout already has the locally provisioned launcher at
-`tools/start_workers.py`. From that checkout, run `python3 tools/start_workers.py`. The launcher fetches `origin`, creates a separate
-worktree for each worker beside the repository under `agent_paper_B-workers/`, and sends each worker an initial
-prompt to read the published queue. Worktrees start from `origin/main`. Workers put deliverables on task branches
-and reports on their role branches. Later launches reuse live sessions and worktrees. The launcher locates the
-recorded Coordinator even under another tmux name, or resumes that same Claude session with Remote Control.
-The coordinator breaks the [next-phase runbook](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#7-dispatch-and-run-the-queues)
-into task cards and keeps one ordered queue per role in `STATE.md`. Workers take the next ready card immediately
-after a task and check again every 30 minutes when idle. The Coordinator runs a separate
-[30-minute inspection](coordinator.md#every-30-minutes). For a new holder follow the
-[takeover and restart instructions](coordinator.md) before launching any workers.
+Start only on a later owner instruction. First follow [the pause and recovery rules](coordinator.md) and [the three tiers](canon/SCIENTIFIC_AUTHORITY.md). Use one Science queue and the existing worker homes. No blind restart or scheduled model rounds. Local scripts inspect idle queues. Active job monitors continue independently. The launch examples below apply only after explicit resumption.
 
 | Role | Model | Reasoning effort | Client and session |
 |---|---|---|---|
 | Coordinator | Claude Opus 5.5 | Session setting | Claude Code, `paperb-coordinator` |
 | Compute | DeepSeek Flash (`deepseek/deepseek-flash`) | Provider default | DeepSeek Harness (`dsh` headless), `paperb-compute` |
-| Local / Implementer | StepFun Step-5 | Provider setting | DeepSeek Harness via the local Step-5 adapter, `paperb-local` |
+| Local / Implementer | Retain installed adapter | Verify on recovery | `paperb-local` |
 | Writer | GPT-6.3 Astra (`gpt-6.3-astra`) | High | Codex CLI signed in with ChatGPT, `paperb-writer` |
-| Design | Selected for each handoff | Session setting | Existing writer or coordinator workflow |
+| Science (design and scientific review) | GPT-6.3 Astra (`gpt-6.3-astra`) | Extra high | One Codex CLI supervisor, `paperb-science` |
 
 The Mac launcher is local to this checkout and is not tracked. The
 [Writer launcher patch](docs/r1/runbooks/WRITER_ASTRA_LOCAL_20261213.patch) preserves its
