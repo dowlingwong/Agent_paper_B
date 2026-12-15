@@ -704,6 +704,9 @@ full synthetic rehearsal; then integrated Tier-E. TASL-2 still down.
 
 **16:37 heartbeat:** Local on the argument-validation fix (active); Compute host probes; Writer idle. TASL-2 still down.
 
+**17:07 inspection:** Local argument-validation fix c65d43e0 (R13 ACCEPTED WITH MINORS; 42 tests); Writer bound R6 (90bee5d4) and noted two host-binding issues
+(URL port vs listener; proposer lease path) + R6 §8.3/§8.5 for the coordinator → integrated Tier-E re-review sent (R3 reviewer).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
