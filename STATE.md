@@ -754,6 +754,9 @@ definitions; local/20261215-03 LeadingOnes/OneMax kernels + ToySGD enumeration; 
 (reuse one slot; report candidates); author asked for a batch removal rule. Branch collector: 20/20, nothing archived. Linux receipts attempt b STOP: one new id
 test_t1_g5_job::test_job_stops_and_refusals (substring/timestamp flake) → local/20261215-04 test-only fix → merge → rerun. Writer DACBench definitions → review.
 
+**~00:05 (16 Dec):** DACBench definitions v1 design review ACCEPT WITH CHANGES (numbers verified independently) → writer v1.1 (7 items incl. prediction digest
+before validation maps, exact values primary, SGD-DL state variation).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
