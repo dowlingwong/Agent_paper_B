@@ -1,0 +1,47 @@
+{
+ "candidate_commit": "4e023faf137e3ca1904e14f2b6714bc34e4a4b20",
+ "candidate_tree": "4661f1794054883892e3ae458dbd5d5f8e077c9a",
+ "command": "/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_final_fixture_receipt.py",
+ "distinct_verify_pairs": true,
+ "evidence_files_sha256": {
+  "per-call.json": "520269c46de73d36a761d8a099538126e3795629206e66e0f1a6c1deaf3d993a",
+  "static.json": "a1d9eee58cd2801905d4d3c1c742e30006d5cc2867c7267ca8a4734269ef3706"
+ },
+ "fresh_clone": true,
+ "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+ "harness_tree": "932aabe52a243091b8e284d0622c6fb8e632e849",
+ "note": "Synthetic fixture only; no label, test or evaluation value read.",
+ "pass": true,
+ "per_call_provider_calls": [
+  {
+   "call_index": 2,
+   "instance_seed": 79001
+  },
+  {
+   "call_index": 3,
+   "instance_seed": 79001
+  }
+ ],
+ "per_call_verify_seeds": [
+  [
+   79203,
+   79204
+  ],
+  [
+   79205,
+   79206
+  ]
+ ],
+ "per_call_worker_runs": 11,
+ "protected_partition_reads": 0,
+ "pytest_exit": 0,
+ "pytest_log_sha256": "0476b5df455810983377c1f486eb93763afc4bffe4ceff0a1564cd370a89a0b5",
+ "pytest_passed": 2,
+ "pytest_skipped": 0,
+ "schema": "d3c_final_fixture_receipt/v1",
+ "static_verify_seeds": [
+  201,
+  202
+ ],
+ "static_worker_runs": 6
+}

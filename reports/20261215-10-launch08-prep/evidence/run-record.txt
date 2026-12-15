@@ -1,0 +1,12 @@
+task compute/20261213-10 launch-08 preparation stage 1
+host TASL-2
+paper_tip 4e023faf137e3ca1904e14f2b6714bc34e4a4b20
+paper_tip_tree 4661f1794054883892e3ae458dbd5d5f8e077c9a
+paper_base 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4
+harness_tip 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+harness_tip_tree 932aabe52a243091b8e284d0622c6fb8e632e849
+harness_base 100dd560a3819853aebe2d366eca581e0bd3014a
+harness_static 0af0a49c4bee598231ab6f2193d3e25a93838a9b
+matched_suite_logs_source /home/dowling/r1_tracks/d3c_foreign_share_suites_20261215b/suite
+stage1_only yes; builder/Gate A pending
+finished_utc 2026-12-15T00:42:51Z
