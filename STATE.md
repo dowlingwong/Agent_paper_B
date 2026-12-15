@@ -662,6 +662,8 @@ Writer idle pending the driver and the author's answers.
 Local's remote test lanes. Author informed (FYI). Local running its production-driver suite locally (41 min). Writer reported a shared-campaign
 classification discrepancy in R4 (d9e3fa23) — goes to the R4 Tier-E.
 
+**10:37 heartbeat:** TASL-2 still unreachable; Local still on production-driver suites (local); Writer corrected the shared-campaign classification in R4 (b5b223c1).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
