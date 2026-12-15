@@ -1,0 +1,26 @@
+# Queue and repository state at 2026-12-15T08:41:35Z
+origin/main 3ab5a3be680971647a19a05becb8754b35161139
+origin/coord/coordinator 5530af7f041546f65f281582ad59145a834179bc
+origin/coord/compute 9c6b6469d1f17941587aa36174a23916a35d5438
+planning_revision d24a0159efe51d4ca382e2299a9fb592050d93fa
+planning_vs_main_canon_diff_empty: YES
+coordinator_tip_subject: 5530af7f0 2026-12-15 09:38:01 +0100 coord: 09:37 heartbeat
+coordinator_COORDINATOR_holder: holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+coordinator_STATE_round_head: # State — 15 Dec 2026 · research `main` 3ab5a3be6 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+coordinator_STATE_last_inspection:
+**09:07 heartbeat:** holder OK; Local implementing the production driver (step 94); Compute: watchdog suite terminal, cleaning its own round worktrees;
+Writer idle pending the driver and the author's answers.
+
+**09:37 heartbeat:** holder OK; Local running production-driver tests (long command); Writer flagged recovery-eligibility checks for R4 (e4e39a3b); Compute idle.
+
+compute_task_cards_on_coordinator:
+tasks/compute/20261213-14-remote-storage-inventory.md
+tasks/compute/20261213-15-sweep1-table-hash.md
+tasks/compute/20261213-16-batch-accounting-fixes.md
+tasks/compute/20261213-17-gate-step5-attempt2.md
+tasks/compute/20261213-18-batch-gpu-conditions.md
+tasks/compute/20261213-19-ablation-inventory-addendum.md
+tasks/compute/20261213-20-remote-scratch-reclaim.md
+tasks/compute/20261213-90-storage-inventory.md
+latest_compute_report_on_origin_coord_compute:
+9c6b6469d 2026-12-15 09:07:44 +0100 compute/20261213-10: round close — no runnable card; R3 watchdog suite terminal; hosts checked

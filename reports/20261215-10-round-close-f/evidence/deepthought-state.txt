@@ -1,0 +1,21 @@
+# deepthought / ETP pool read-only state at 2026-12-15T08:41:28Z
+Tue Dec 15 08:41:30 UTC 2026
+deepthought
+condor_q_dwong:
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+condor_q_all:
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+condor_status_total:
+  X86_64/LINUX   497     9     459        27       0          0      2        0      0
+
+         Total   497     9     459        27       0          0      2        0      0
+gpu:
+0 MiB, 12288 MiB
+0 MiB, 12288 MiB
+0 MiB, 12288 MiB
+0 MiB, 12288 MiB
+procs:
+3951598 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+ssh_rc=0
