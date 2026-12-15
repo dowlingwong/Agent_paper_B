@@ -1396,6 +1396,7 @@ class _CoTenancyMonitor:
         self.interval_s = interval_s
         self.stop_event = threading.Event()
         self.thread: threading.Thread | None = None
+        self.started_monotonic = time.monotonic()
         self.samples = 0
         self.foreign_seen = False
         self.peak_foreign_count = 0
@@ -1405,6 +1406,7 @@ class _CoTenancyMonitor:
         self.retry_count = 0
         self.retry_errors: list[str] = []
         self.errors: list[str] = []
+        self.foreign_samples: list[dict[str, Any]] = []
 
     def _own_cgroup_pids(self) -> set[int]:
         own: set[int] = set()
@@ -1488,12 +1490,21 @@ class _CoTenancyMonitor:
             self.peak_foreign_count = max(self.peak_foreign_count, summary["count"])
             self.peak_foreign_memory_mib = max(self.peak_foreign_memory_mib, summary["used_memory_mib"])
             self.unknown_memory_samples += summary["unknown_memory_count"]
+            if summary["count"] > 0:
+                self.foreign_samples.append({
+                    "sample": self.samples,
+                    "time_s": round(time.monotonic() - self.started_monotonic, 6),
+                    "time_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "count": summary["count"],
+                    "memory_mib": summary["used_memory_mib"],
+                    "unknown_memory_count": summary["unknown_memory_count"],
+                })
             return
 
     def _run(self) -> None:
         while not self.stop_event.is_set():
             self.sample()
-            if self.errors or self.foreign_seen:
+            if self.errors:
                 break
             self.stop_event.wait(self.interval_s)
 
@@ -1511,6 +1522,9 @@ class _CoTenancyMonitor:
                 "duration_s": end_s - start_s, "samples": self.samples,
                 "foreign_seen": self.foreign_seen, "peak_foreign_count": self.peak_foreign_count,
                 "peak_foreign_memory_mib": self.peak_foreign_memory_mib,
+                "foreign_samples": [dict(row) for row in self.foreign_samples],
+                "foreign_sample_times_s": [row["time_s"] for row in self.foreign_samples],
+                "card_to_itself": not self.foreign_seen,
                 "unknown_memory_samples": self.unknown_memory_samples,
                 "sidecar_peak_memory_mib": self.sidecar_peak_memory_mib,
                 "retry_count": self.retry_count, "retry_errors": list(self.retry_errors),
@@ -1568,11 +1582,22 @@ def _stop_or_reclassify_co_tenancy(result: Any, monitor: _CoTenancyMonitor, outc
     if replacement is not None:
         state["shared_resource_loss"] = True
         record["shared_resource_reclassification"] = replacement.to_dict()
+        record["card_to_itself"] = False
+        result_record = getattr(result, "record", None)
+        if isinstance(result_record, dict):
+            result_record["card_to_itself"] = False
         return
-    if monitor.foreign_seen:
-        raise SmokeStop(
-            f"foreign compute process observed during co-tenancy monitoring for {run_id}: "
-            f"count={monitor.peak_foreign_count} memory_mib={monitor.peak_foreign_memory_mib}")
+    # R1-CARD-SHARE: a mid-run foreign process is recorded, not a STOP unless it
+    # caused an infrastructure loss (handled above).  Admission still refuses
+    # any foreign process before the campaign starts.
+    record["card_to_itself"] = not monitor.foreign_seen
+    result_record = getattr(result, "record", None)
+    if isinstance(result_record, dict):
+        result_record["card_to_itself"] = not monitor.foreign_seen
+
+
+def _campaign_card_to_itself(co_tenancy: list[Mapping[str, Any]]) -> bool:
+    return not any(bool(row.get("foreign_seen")) for row in co_tenancy)
 
 
 def _timed_forecast(call: Callable[[], Forecast], intervals: list[dict[str, float]], t0: float) -> Forecast:
@@ -1941,7 +1966,8 @@ def _validate_verify_block(entry: Mapping[str, Any], spec: R.LaunchSpec, arm: st
         raise SmokeStop(f"{arm}/{node}__s{seed}: verify runs/roles/charges are incomplete")
 
 
-def validate_smoke_campaign(target: Path, spec: R.LaunchSpec, arm: str, node: str, seed: int) -> dict[str, Any]:
+def validate_smoke_campaign(target: Path, spec: R.LaunchSpec, arm: str, node: str, seed: int, *,
+                            card_to_itself: bool = True) -> dict[str, Any]:
     """Driver-local smoke validation; production C7 deliberately rejects smoke seeds."""
     T.verify_seal(target, required=("run.json", "campaign.json"))
     run = json.loads(_read_file_bytes(target / "run.json", "smoke run record"))
@@ -1996,7 +2022,9 @@ def validate_smoke_campaign(target: Path, spec: R.LaunchSpec, arm: str, node: st
         "baseline_ok": True,
         "run_outcome_counts": outcome_counts,
         "shortest_run_seconds": min(durations) if durations else None,
+        "card_to_itself": card_to_itself,
     }
+    campaign["card_to_itself"] = card_to_itself
     if arm != "A0":
         if not any(entry.get("control", {}).get("e1") for entry in campaign["ledger"]) or \
                 not any(entry.get("control", {}).get("keep") for entry in campaign["ledger"]):
@@ -2037,12 +2065,16 @@ def _run_campaigns(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: A
                     current = {"arm": arm, "node": node, "instance_seed": seed}
                     worker, placement = admission_factory(spec, runtime, deployment, sidecar, probe, lease)
                     target = out / arm / node / R.instance_id(spec, node, seed)
+                    co_tenancy_before = len(getattr(factory, "co_tenancy_records", []))
                     R.run_campaign(spec, arm, node, seed, target, campaign=factory(arm, node, seed),
                                    charges=runtime.get("charges", {}).get(arm, {}),
                                    worker_admission=worker, prechecked=True,
                                    code_state_hasher=getattr(factory, "code_state_hasher", None),
                                    tree_copier=_copy_smoke_code_tree)
-                    records.append(validate_smoke_campaign(target, spec, arm, node, seed))
+                    campaign_card_to_itself = _campaign_card_to_itself(
+                        getattr(factory, "co_tenancy_records", [])[co_tenancy_before:])
+                    records.append(validate_smoke_campaign(
+                        target, spec, arm, node, seed, card_to_itself=campaign_card_to_itself))
                     done.append(R.campaign_id(spec, arm, node, seed))
                     if getattr(factory, "shared_resource_loss_state", {}).get("shared_resource_loss"):
                         raise SmokeStop("shared-card resource loss; the whole smoke needs a fresh attempt root")

@@ -493,6 +493,8 @@ def test_signed_note_accepts_addendum_resolved_pins(tmp_path):
         assert validation["run_outcome_counts"]["ok"] == campaign["summary"]["worker_runs"]
         assert validation["run_outcome_counts"]["divergent"] == 0
         assert validation["shortest_run_seconds"] == 1.0
+        assert validation["card_to_itself"] is True
+        assert campaign["card_to_itself"] is True
 
 
 def test_real_draft_signature_passes_binding_validation(tmp_path, monkeypatch):
@@ -833,6 +835,15 @@ def test_co_tenancy_record_contains_no_foreign_pids(tmp_path, monkeypatch):
     record = monitor.record("s001", 0.0, 1.0)
     assert record["foreign_seen"] is True and record["peak_foreign_count"] == 1
     assert record["peak_foreign_memory_mib"] == 200
+    assert record["card_to_itself"] is False
+    assert record["foreign_samples"] == [{
+        "sample": 1, "time_s": record["foreign_sample_times_s"][0],
+        "time_utc": record["foreign_samples"][0]["time_utc"],
+        "count": 1, "memory_mib": 200, "unknown_memory_count": 0}]
+    assert record["foreign_sample_times_s"] == [record["foreign_samples"][0]["time_s"]]
+    assert record["foreign_samples"][0]["time_s"] >= 0
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z",
+                        record["foreign_samples"][0]["time_utc"])
     assert "999999" not in json.dumps(record)
 
 
@@ -905,7 +916,7 @@ def test_co_tenancy_unparsable_output_is_retried(tmp_path, monkeypatch):
     assert sleeps == [0.5]
 
 
-def test_co_tenancy_foreign_process_on_retry_stops(tmp_path, monkeypatch):
+def test_co_tenancy_foreign_process_on_retry_continues_and_marks_false(tmp_path, monkeypatch):
     runtime = _co_tenancy_runtime(tmp_path)
     calls = {"n": 0}
     sleeps = []
@@ -924,10 +935,85 @@ def test_co_tenancy_foreign_process_on_retry_stops(tmp_path, monkeypatch):
     assert record["retry_count"] == 1 and len(record["retry_errors"]) == 1
     assert record["foreign_seen"] is True and record["peak_foreign_count"] == 1
     assert record["peak_foreign_memory_mib"] == 200
+    assert record["card_to_itself"] is False
+    assert record["foreign_samples"][0]["count"] == 1
+    assert record["foreign_samples"][0]["memory_mib"] == 200
     assert "999999" not in json.dumps(record)
-    with pytest.raises(S.SmokeStop, match="foreign compute process observed"):
-        S._stop_or_reclassify_co_tenancy(
-            SimpleNamespace(outcome=None), monitor, None, "s001", {}, record)
+    result = SimpleNamespace(outcome=SimpleNamespace(kind="ok", reason=""),
+                             record={"process": {"timed_out": False}}, run_dir=tmp_path)
+    state: dict = {}
+    S._stop_or_reclassify_co_tenancy(result, monitor, None, "s001", state, record)
+    assert state == {}
+    assert record["card_to_itself"] is False
+    assert result.record["card_to_itself"] is False
+
+
+def test_co_tenancy_foreign_with_oom_still_stops(tmp_path):
+    class FakeOutcome:
+        def __init__(self, kind, reason="", **detail):
+            self.kind, self.reason, self.detail = kind, reason, detail
+        def to_dict(self):
+            return {"kind": self.kind, "reason": self.reason, "detail": self.detail}
+        @classmethod
+        def infrastructure_failure(cls, reason, **detail):
+            return cls("infrastructure_failure", reason, **detail)
+    class OutcomeMod:
+        RunOutcome = FakeOutcome
+        INFRASTRUCTURE_FAILURE = "infrastructure_failure"
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "run.log").write_text("RuntimeError: CUDA out of memory\n")
+    result = SimpleNamespace(run_dir=run_dir, outcome=FakeOutcome("divergent", "oom"),
+                             record={"process": {"timed_out": False}, "outcome": {"kind": "divergent"}})
+    monitor = SimpleNamespace(errors=[], foreign_seen=True, peak_foreign_count=1,
+                              peak_foreign_memory_mib=200, sidecar_peak_memory_mib=0)
+    state: dict = {}
+    record = {"card_to_itself": False}
+    S._stop_or_reclassify_co_tenancy(result, monitor, OutcomeMod, "s001", state, record)
+    assert state["shared_resource_loss"] is True
+    assert record["shared_resource_reclassification"]["reason"] == "shared_card_resource_loss"
+    assert record["shared_resource_reclassification"]["detail"] == {
+        "original_reason": "oom", "timeout": False, "oom": True}
+    assert result.record["outcome"]["kind"] == "infrastructure_failure"
+    assert result.record["card_to_itself"] is False
+
+
+def test_co_tenancy_monitor_keeps_sampling_after_foreign(tmp_path, monkeypatch):
+    runtime = _co_tenancy_runtime(tmp_path)
+    monitor = S._CoTenancyMonitor(runtime, "GPU-11111111-1111-1111-1111-111111111111",
+                                  ignored_cgroups=set(), interval_s=0.001)
+    calls = {"n": 0}
+    def fake_check_output(*_args, **_kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return "GPU-11111111-1111-1111-1111-111111111111,999999,200\n"
+        if calls["n"] >= 3:
+            monitor.stop_event.set()
+        return f"GPU-11111111-1111-1111-1111-111111111111,{os.getpid()},100\n"
+    monkeypatch.setattr(S.subprocess, "check_output", fake_check_output)
+    monitor._run()
+    record = monitor.record("s001", 0.0, 1.0)
+    assert calls["n"] >= 3 and record["samples"] == calls["n"]
+    assert monitor.errors == [] and record["errors"] == []
+    assert record["foreign_seen"] is True and record["card_to_itself"] is False
+    assert len(record["foreign_samples"]) == 1
+
+
+def test_campaign_card_to_itself_flag_and_admission_with_foreign_stops(tmp_path, monkeypatch):
+    assert S._campaign_card_to_itself([]) is True
+    assert S._campaign_card_to_itself([{"foreign_seen": False}]) is True
+    assert S._campaign_card_to_itself([{"foreign_seen": False}, {"foreign_seen": True}]) is False
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    gpu = spec.worker["gpu_uuid"]
+    card = C._worker_card(gpu_uuid=gpu, compute_apps=[
+        {"gpu_uuid": gpu, "pid": 10, "used_memory_mib": 500},
+        {"gpu_uuid": gpu, "pid": 99, "used_memory_mib": 100}], own_pids=[10])
+    monkeypatch.setattr(S.P, "admit", lambda *_args, **_kwargs: {"verdict": "PASS"})
+    monkeypatch.setattr(S.P.Request, "from_mapping", lambda payload: payload)
+    monkeypatch.setattr(S.P.Observation, "from_mapping", lambda payload: payload)
+    with pytest.raises(S.SmokeStop, match="worker/placement admission failed"):
+        S._admissions(spec, world["runtime"], None, None, lambda *_args: (card, {}), None)
 
 
 def test_final_fixture_receipt_requires_no_skips_and_no_protected_reads(tmp_path):
