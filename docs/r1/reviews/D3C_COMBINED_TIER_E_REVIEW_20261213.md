@@ -1666,3 +1666,96 @@ It was tested with a dummy driver on TASL-2: released in 0.1 s for both rc 0 and
 - state that **R1-D3C-MONITOR-RETRY's STOP on any foreign process is withdrawn**, and replaced by "record, set `card_to_itself` false, continue";
 - state that the loss STOP, the three-failure STOP and the zero-foreign admission rule all stay;
 - inform the author, because this changes back a rule recorded hours earlier.
+
+---
+
+## Gate B: launch-08 draft (evidence `aa8acc7a`)
+
+**Verdict: ACCEPT the draft.** It carries three mandatory items (G8-1 to G8-3). I re-hashed every file:
+
+| File | SHA-256 |
+|---|---|
+| addendum I | `ee47d9d5` |
+| runtime-08 | `6952c2c5` |
+| launch-08 | `e0a74e78` |
+| prior-attempts-v8 | `bfc53b0e` |
+| final-fixture receipt | `b99e3a30` (candidate `4e023faf`, harness `51c4a169`, 0 skipped) |
+| launch-fixture receipt | `b5e55cae` |
+| matched-suite receipt | `8d269e14` |
+| `run-launch-08.sh` | `5d8a8a9e` |
+| watchdog | `747f7cc8` |
+| launcher | `feb9e250` |
+
+Final Gate A exited with `0`.
+
+### (1) Diffs against the final launch-07 bytes (leaf by leaf)
+
+**runtime-07 → runtime-08:**
+- checkout paths move from `launch-07/` to `launch-08/`;
+- `d3c_smoke.py` → `5fdb5744`;
+- the driver and worker scopes move to `launch08`: `own_pids` and the pane are `3362352`, `tmux -L d3c-l08`;
+- the identity and attestation paths point at the `launch08` draft files;
+- the `sidecar_command` entries point at `launch08`, with a fresh intent and owner;
+- a new extra key `proposer_release_watchdog` holds the schema, path, SHA-256 `747f7cc8`, argv, bind `100.106.74.51:8097`, the health and release URLs, the TASL-7 token-file path, and `token_in_bound_files: false`.
+
+**launch-07 → launch-08:**
+- attempt 8, fresh root `launch-08`;
+- `paper_commit` → `4e023faf`;
+- review commit → `39ce780d`;
+- runtime hash.
+
+The chains and pins are unchanged. Nothing else changes.
+
+### (2) prior-attempts-v8
+
+The new row 7 is launch-07: `paper_commit` `c4a3a538`, seal `8529284d`, TASL-2, `GPU-4d623e76`, RTX 4090. Rows 1–6 are unchanged.
+
+### (3) FS-2: the watchdog and the wrapper trap
+
+**Binding.** The runtime binds the watchdog by hash and argv. No token is written into any bound file.
+
+**Wrapper.** `run-launch-08.sh` sets an EXIT trap, plus INT/TERM/HUP traps that call `exit 13x`, which in turn runs the EXIT trap. The trap POSTs `/release` with a 40 s timeout and then exits with the driver's return code. Gate A tested this for rc 0, rc 7 and SIGTERM (143): three POSTs received, return codes preserved.
+
+Bash runs a trap only after the foreground command ends. So a signal sent to the wrapper alone releases the proposer only after the driver ends. That is correct: the proposer must stay up while the driver runs. On `tmux kill-session` the driver gets SIGHUP as well.
+
+**Not covered: SIGKILL.**
+- A SIGKILL of the wrapper or its whole session, a host loss on TASL-2, or a network partition means no POST is ever sent.
+- The watchdog is passive: it acts only on a POST to `/release`. It has **no driver-liveness check and no heartbeat**.
+- A SIGKILL from an unknown agent has already happened once, to the `nvidia-smi` child in launch-06. So this gap is real.
+
+**Armed state.** Gate A reports `watchdog_armed: false` and `token_file_tasl2_present: false` because this is still a draft; neither has been started.
+
+### (4) Matched-suite receipt
+
+- `excluded_ids` is exactly `r1/tests/test_t1_g5_job.py::test_review_m2_start_of_job_and_before_tar_checks`. `observed_new_ids` is the same single id.
+- The M9 race id is in `missing_failure_error_ids`: it **passed** at the tip, so it needs no exclusion. There is one exclusion here, not two.
+- This exclusion is recorded in `R1-D3C-FOREIGN-SHARE` (on main, with the FS-1 rerun: 20/20 at tip, 20/20 at base), and addendum I's prose cites it.
+- **Minor.** Unlike the launch-07 receipt, this one has no `exclusion_basis` field. Add it when the receipt is next regenerated. The driver does not read it.
+
+### (5) Addendum I
+
+- **JSON.** It has 19 keys. The `launch_spec`, prior-attempts, matched-suite and final-fixture hashes match the files. The pin maps match my recomputation, and the review commit equals `launch-08.notes`. The chains are byte-identical to addendum H.
+- **Prose.**
+  - launch-07: STOP at 22:28:23Z on a transient foreign process (1 process, 890 MiB) in A0/s79001/s012, STOP record `8ba0f774`.
+  - The foreign-share rule, including the explicit withdrawal of the R1-D3C-MONITOR-RETRY STOP, citing `R1-D3C-FOREIGN-SHARE`.
+  - The watchdog, the exclusion, and the full history.
+
+### Mandatory items
+
+**G8-1 (re-bind, diff-only).** After the proposer and watchdog start, only these may change:
+- the attestation, identity and adapter records;
+- the watchdog's runtime record, if its PID or argv changes;
+- the hashes derived from them, and the addendum's launch spec hash and prose;
+- the wrapper hashes.
+
+The final Gate A must show:
+- `watchdog_armed: true`, from `GET /health` only, without triggering a release;
+- `token_file_tasl2_present: true`;
+- no token in any bound file.
+
+**G8-2 (the SIGKILL gap, before launch).** State the mitigation in the launch card, and run it:
+- while launch-08 runs, Compute checks on every round that the wrapper and driver PIDs are alive on TASL-2;
+- if both are gone and no `release-response.json` exists, it POSTs `/release` itself (or releases by hand on TASL-7) and records that it did;
+- at the next watchdog change, add a heartbeat: the wrapper sends a keep-alive while it runs, and the watchdog releases on its own after 60–120 s without one.
+
+**G8-3.** Launch from `tmux -L d3c-l08` (`own_pids` `3362352`). The worker scope must still be alive, and the attestation must be under 24 hours old.
