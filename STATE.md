@@ -689,6 +689,9 @@ watchdog + compute items. TASL-2 still unreachable.
 monitor; sensitivity analysis unspecified; integration commit + Gate A pending (TASL-2 down; TASL-7 foreign 6 GiB vs proposer 21.5 GiB on a 24 GiB card).
 Ruling: recovery unit = interrupted campaign + its audits. Local: recovery run, fail-closed flag, audit monitor, integration. Writer: R6.
 
+**14:07 heartbeat:** Writer delivered unsigned R6 (84d1b9ea; recovery unit wording, sensitivity analysis pre-specified); Local implementing recovery run /
+fail-closed flag / audit monitor; TASL-2 still unreachable.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
