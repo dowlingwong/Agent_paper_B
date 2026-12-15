@@ -600,6 +600,9 @@ the TASL-7 auto-release watchdog 747f7cc8 + wrapper trap; armed in Gate A), FS-3
 
 **01:37 heartbeat:** holder OK; Compute working FS-1/FS-2 + launch-08 prep (active); Local/Writer idle.
 
+**02:07 inspection:** FS-1 PASS (20/20 tip and base) → merged 4e023faf + R1-D3C-FOREIGN-SHARE on main (withdraws the stop-on-foreign clause; one-id flake
+exclusion for this pair). launch-08 prep continues (FS-2 watchdog, rehearsal).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
