@@ -1592,3 +1592,77 @@ The driver change (`c03b6dd9` → `a2228957`) correctly does **not** appear in `
 Exit code `0`. It covers the static walk, the dry walk with the live proposer, the join probe (`PROBE PASS`), and the rehearsal seal reverification (`RC=0`).
 
 G7-2 still applies: launch from `tmux -L d3c-l07`, with the worker scope alive.
+
+---
+
+## Foreign-share rule (`4e023faf137e3ca1904e14f2b6714bc34e4a4b20` on `c4a3a538`) and the proposer auto-release
+
+**Verdict: ACCEPT the driver change.** There are three mandatory items before launch-08 (FS-1 to FS-3). The driver is now `r1/c3/d3c_smoke.py` `5fdb57445fe7dd15359174c0fe89b590a1e432aa27b6c9be334a5ace14082df5`, which I recomputed.
+
+### The change
+
+**What it does:**
+- **Sampling continues after a foreign process.** The monitor's loop now stops only on errors.
+- **Each sample with a foreign process is recorded:** the sample index, the monotonic and UTC time, the count, the memory, and how many entries had unknown memory.
+- **The flag is set on each run.** The run record and `result.record` get `card_to_itself = not foreign_seen`.
+- **The flag is set on each campaign.** `card_to_itself` is the AND over that campaign's co-tenancy records, and it is written into `smoke_validation` and the campaign record.
+- **A foreign process with no loss no longer STOPs.** The earlier STOP-on-any-foreign-process is removed.
+
+**What is unchanged:**
+- `_apply_shared_resource_reclassification`: a foreign process together with a timeout or OOM still becomes an infrastructure failure, which sets `shared_resource_loss` and STOPs the attempt. That is the R1-CARD-SHARE loss.
+- Three failed samples still STOP.
+- The admission rule. `admit_worker_card` and C8 `admit` still require zero foreign processes before each campaign, after the sidecar loads, and at each campaign end.
+- The budget rule. A run-budget timeout counts as a proposal failure only when no foreign process was seen; the reclassification still turns a shared-card timeout into infrastructure.
+
+**One consequence to note.** A foreign process that is still present at campaign end, or at the next campaign's admission, still STOPs. This follows the signed admission rule. Admission does not wait for a busy card.
+
+### Tests
+
+There are four new tests:
+- a foreign process seen on a retry continues, with `card_to_itself` false;
+- a foreign process with an OOM still STOPs;
+- the monitor keeps sampling after a foreign process;
+- the campaign-level flag is set, and admission with a foreign process STOPs.
+
+Desk run, harness `51c4a169`: focused lane **96 passed, 1 skipped** (Linux-only test).
+
+### (A) The new matched-suite ID is a test flake
+
+The ID is `r1/tests/test_t1_g5_job.py::test_review_m2_start_of_job_and_before_tar_checks`. Compute's diagnosis is right that it has nothing to do with the driver. But it is a **per-run** flake, not a substring collision that is fixed for each commit:
+
+- The `jspec` fixture writes `g5_spec.json` with `tmp_path` paths in it (`runs_root`, `sealed_root`, `base`, `harness_dir`).
+- The refusal JSON carries `spec_sha256 = sha256(that file)`, and the `world` server record does the same.
+- So the hash changes with each pytest temporary-path name, and so with TMPDIR and the run number.
+- The test asserts that none of `7006`, `7007`, `7008` or `ar_u00` appears anywhere in the refusal. A random 64-hex digest contains one of those 4-digit strings with probability of roughly 2 % per run.
+- The test file is byte-identical across base and tips (`8582768c…`), and it imports no D.3c module.
+- On my desk the test **passes at both `4e023faf` and `c4a3a538`**.
+
+**A documented exclusion of this one ID for this pair is sound**, provided it records:
+- the mechanism: the hash depends on `tmp_path`, so this is a per-run flake;
+- the byte-identity of the test file;
+- a targeted rerun.
+
+**FS-1 (mandatory, Compute).** On TASL-2, at tip `4e023faf`, in the same environment, rerun that single test about 20 times and record the passes. Then publish the exclusion row, citing this mechanism and that rerun. Raise a minor ticket to fix the assertion later: check the refusal's text fields, not its hash fields.
+
+### (B) The proposer auto-release
+
+It is **not** in the driver. It is a separate TASL-7 watchdog, `d3c_proposer_release_watchdog.py`, SHA-256 `747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209`.
+
+**How it works:**
+- It accepts a POST to `/release`, protected by a token, on the Tailscale interface.
+- It sends SIGTERM to the pinned adapter and llama-server PIDs it reads from PID files, and SIGKILL only after a bounded wait.
+- It writes `ended_utc` and `held_seconds` to the lease if the wrapper has not.
+- It checks that `gpu0.lock` is free, and writes `release-record.json`.
+
+It was tested with a dummy driver on TASL-2: released in 0.1 s for both rc 0 and rc 7, and the wrapper's exit code was preserved. The first dummy run failed one of its own assertions, and the second run fixed it.
+
+**FS-2 (mandatory).** The watchdog is part of the launch machinery but is bound nowhere. For launch-08:
+- bind its SHA-256 and argv in an extra runtime key, or in addendum I's prose;
+- the wrapper (`run-launch-08.sh`) must POST `/release` on any driver exit, including a trap on signals, and keep the driver's exit code;
+- Gate A must show the watchdog armed (its `GET /health`), with the token never written into any bound file;
+- Gate B will check the wrapper's trap logic.
+
+**FS-3 (mandatory).** The supersession row (`c4a3a538` → `4e023faf`, driver `a2228957` → `5fdb5744`) must:
+- state that **R1-D3C-MONITOR-RETRY's STOP on any foreign process is withdrawn**, and replaced by "record, set `card_to_itself` false, continue";
+- state that the loss STOP, the three-failure STOP and the zero-foreign admission rule all stay;
+- inform the author, because this changes back a rule recorded hours earlier.
