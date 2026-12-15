@@ -13,6 +13,12 @@ root, campaign, branch, repetition and audit counts. Retain all authorized scien
 roots, disallowed retries and resource costs. A batch is an operational group. Use the declared paired
 root as the statistical unit. Keep engineering checks separate from research evidence.
 
+## Worktree allocation
+
+Follow the [32-worktree cap](../../WORKTREES.md) across the shared repository. Reserve from 24.
+Use `tools/worktree_budget.py` before allocation and return idle slots after acceptance.
+Reuse a released research reporting slot. No new checkout per draft, build or round. Keep the separate manuscript repository outside the research count.
+
 ## Local Git branches
 
 Follow the [20-branch limit](../../LOCAL_BRANCHES.md) for the shared research repository.

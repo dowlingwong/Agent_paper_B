@@ -8,6 +8,7 @@ updates these files in the same merge as any row that changes them.
 |---|---|
 | `PAPER_B_PLAN.md` | Paper B: question, claims, design, state, order of steps, next actions by owner |
 | `PAPER_C_PLAN.md` | Paper C: the same, shorter |
+| [`WORKTREES.md`](WORKTREES.md) | 32 registered worktrees including the primary checkout, reserve from 24 and reuse after release |
 | [`LOCAL_BRANCHES.md`](LOCAL_BRANCHES.md) | 20 local branches across all worktrees, detached delivery and automatic archival after acceptance |
 | `COMPUTE.md` | hosts, accounts, file systems, CPU, GPU, memory, limits, known conditions |
 | `agents/coordinator/SOUL.md` | the coordinator: watches, verifies, merges, hands out tasks |
@@ -44,6 +45,8 @@ what each choice blocks, and the reply that approves it. Keep independent work m
 2. **Preserve all files and history.** A file to remove goes to `_to_delete/` for the author.
    R1-LOCAL-BRANCH-LIMIT authorizes only the Coordinator to archive accepted temporary local names.
    [All roles work detached](LOCAL_BRANCHES.md) and share a ceiling of **20 local branches**.
+   [Count every checkout](WORKTREES.md) against the shared limit of **32 worktrees**. Reuse released
+   slots first and use `tools/worktree_budget.py` for all new allocations.
 3. **Credentials are never read:** `~/.config/r1/secrets.env`, key files, `~/.docker/config.json`, `.docker-config`.
    No `docker login`.
 4. **Sealed data stays sealed.** Test labels and evaluation values are read only after their release row. A read by

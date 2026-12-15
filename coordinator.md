@@ -15,6 +15,14 @@ eligible temporary names in `reports/local-branch-acceptance.tsv` on `coord/coor
 immediately after acceptance and on every inspection, using the current holder's actual session UUID.
 Do not start a second timer, remove files or detach a worker's checkout.
 
+## Worktrees
+
+Apply [R1-WORKTREE-LIMIT](canon/WORKTREES.md) at dispatch and acceptance. The shared cap is
+**32 worktrees** including the primary checkout. Reserve the last eight at 24. When already over
+32, freeze additions and reuse owner-released, verified slots. Keep an inventory of path, owner,
+card, SHA, dependency and release status. No additional checkout for a poll or handoff. Require
+the same policy of all reviewers. Request batch decisions on historical removal separately.
+
 ## Every 30 minutes
 
 Run one inspection immediately after takeover. Register **one recurring inspection every 30 minutes**
@@ -33,6 +41,8 @@ On each inspection do the following in order.
    `python3 -B tools/local_branches.py --collect --holder "$SESSION_ID"`. Record before/after counts,
    archived names and exceptions in the inspection log. If over 20, identify the owners, reconcile
    eligible names immediately and escalate any remaining excess. Continue detached work.
+   Run `python3 -B tools/worktree_budget.py` in the same repository, including when collection fails.
+   Log total, detached count and excess. Resolve checkout dependencies and return idle slots to the pool.
 2. Check each worker's live process, model, last progress, card, artifacts and dependency. Verify
    `pane_dead=0` and fresh evidence of activity or a valid idle wait. A retained pane or an old PID
    alone proves nothing. Distinguish a long run from a stalled worker. Reconcile remote IDs and charges
@@ -87,7 +97,7 @@ push, fetch again and verify the holder. A push race halts takeover. Never launc
   batch checks at `461c572e7f7cd164b17edfb8571156732ca7b8d1` test examples only. Do not treat
   their success as authorization for a production controller.
 - Preserve the original checkout and each worker's edits and index. No reset, clean, prune, deletion,
-  force push or mass repair. Use fresh task worktrees for delivery. Verify each required Git link
+  force push or mass repair. Use isolated slots under R1-WORKTREE-LIMIT. Verify each required Git link
   and keep the unrelated orphaned scratch folders isolated. Preserve the NVMe copy.
 - At inspection, the research checkout had four known edits. Local had five older file changes,
   Writer had fifteen, and Compute's index differed from HEAD in 320 entries while its tracked

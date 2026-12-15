@@ -20,6 +20,12 @@ order, supported population, expected empty roots, hard caps, reporting threshol
 State whether an automatic handoff or a retry is permitted. Preserve the estimator under changes of
 scheduling and include every authorized root in the accountability table.
 
+## Worktree allocation
+
+Follow the [32-worktree cap](../../WORKTREES.md) across the shared repository. Reserve from 24.
+Use `tools/worktree_budget.py` before allocation and return idle slots after acceptance.
+Use Git object reads or the assigned design slot for drafts and comparisons. Pass this rule to each reviewer.
+
 ## Local Git branches
 
 Use the [20-branch rule](../../LOCAL_BRANCHES.md) for design and reviewer handoffs in the shared

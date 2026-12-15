@@ -15,6 +15,12 @@ to Compute. Test re-entry from a different checkout, concurrent isolation, a los
 unknown billing, scientific failures, retry limits, short batches and an empty Q2 root. No scheduler
 path may open or rerun a one-shot release, gate or scoring operation.
 
+## Worktree allocation
+
+Follow the [32-worktree cap](../../WORKTREES.md) across the shared repository. Reserve from 24.
+Use `tools/worktree_budget.py` before allocation and return idle slots after acceptance.
+Reuse released implementation, baseline and independent review slots. Give every reviewer the same rule. Never allocate one checkout per revision.
+
 ## Local Git branches
 
 Apply the [20-branch limit](../../LOCAL_BRANCHES.md) to tasks, tests, fixes and every independent
