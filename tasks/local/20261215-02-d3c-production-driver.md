@@ -24,3 +24,15 @@ analysis inputs (test). Same focused/matched/review routine; then R5 + driver go
 2. **Sharing flag must fail closed:** missing, conflicting or malformed card_to_itself / sharing inputs currently produce an "exclusive" row. Make them a
    STOP (or, if a campaign's record is genuinely incomplete, mark it card_to_itself=false with a reason) — never silently exclusive. Tests for each.
 Re-run focused + matched; review; report the final tip. Then R5 + driver → Tier-E.
+
+## 15 Dec ~13:55 — integrated Tier-E (reports/20261215-d3c-production-r3-review.md, new section): REVISE. Coordinator rulings + Local work
+1. **Recovery unit (coordinator ruling, implementing the author's R1-D3C-PRODUCTION-AUTHOR-RULINGS):** the unit is the interrupted CAMPAIGN plus its
+   audits. Build a recovery run: a new attempt that takes the verified completed campaigns of the earlier attempt(s) as immutable inputs (verify each by
+   its sealed hashes), reruns only the interrupted campaign(s) from scratch in a fresh path, and continues the remaining roster. No reissue of single
+   operations. Tests: loss in campaign k → recovery reruns k only, keeps 1..k-1 byte-identical, refuses to touch a completed one; tampered completed →
+   STOP.
+2. **Sharing flag fails closed:** cross-check monitor runs against the campaign ledger and raw samples; missing monitor rows or any of the Writer's three
+   inconsistencies → card_to_itself=false with a reason, or STOP — never exclusive. Tests for all four.
+3. **Audits get the co-tenancy monitor:** a shared-card audit timeout/OOM is an infrastructure loss (rerun the unit), not an evidence STOP.
+4. **Integration:** one reviewed commit with driver + watchdog (8f137627 content) + wrapper; fill the null header fields; rerun focused + matched suites;
+   independent review. Then Gate A on TASL-2 and TASL-7 (when reachable).

@@ -23,3 +23,8 @@ another user's process. Keep them marked "pending author".
 All four "pending author" items are decided: affected-unit rerun (R1-CARD-SHARE); keep the per-task fallback prior and the "cannot isolate the value of
 reading an edit" wording as in R3; card_to_itself=false campaigns analysed with all others + a sensitivity analysis excluding them. Remove the "pending
 author" markers, cite the row, make §6/§8.4 consistent; fold in the classification fix (b5b223c1) and the missing first-campaign STOP fields → R5. Report.
+
+## 15 Dec ~13:55 — integrated Tier-E REVISE → R6
+(a) Recovery wording: the unit is the interrupted campaign plus its audits; verified completed campaigns are kept as immutable inputs; remove "reissue a
+single lost operation". (b) Pre-specify the sensitivity analysis excluding card_to_itself=false campaigns: estimator, interval, minimum pairs, and what is
+reported if too few pairs remain. (c) Audits: shared-card audit timeout/OOM = infrastructure loss. Keep all else; report the diff.

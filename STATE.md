@@ -685,6 +685,10 @@ lets a completed campaign into manual recovery; malformed sharing flag defaults 
 reports three synthetic monitor/ledger inconsistencies still yield an exclusive row → included in the integrated Tier-E (R3 reviewer) on R5 + driver +
 watchdog + compute items. TASL-2 still unreachable.
 
+**~13:55:** integrated Tier-E REVISE: driver can only rerun-all (recovery not implemented); sharing flag fails open in 4 cases; audits lack co-tenancy
+monitor; sensitivity analysis unspecified; integration commit + Gate A pending (TASL-2 down; TASL-7 foreign 6 GiB vs proposer 21.5 GiB on a 24 GiB card).
+Ruling: recovery unit = interrupted campaign + its audits. Local: recovery run, fail-closed flag, audit monitor, integration. Writer: R6.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`

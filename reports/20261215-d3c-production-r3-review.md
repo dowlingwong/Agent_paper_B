@@ -198,3 +198,163 @@ rebind.
   confirm.**
 - Items 2 and 3 above are not changes. They are unbound scientific inputs and must be declared before
   signature.
+
+---
+
+# Follow-up review — R5, production driver, hardened watchdog (15 Dec 2026, later)
+
+**Targets.** R5 `docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R5.md` on
+`origin/writer-20261215-01-r5-driver-r9` @ `71c6a53a`. Driver `origin/local-20261215-02-d3c-production-driver`
+@ `1e7ea0d3`, tree `e7bfc4f1…`. Watchdog `origin/compute-20261215-10-watchdog-fix` @ `8f137627`, tree
+`5c495508…`. Author rulings R1-D3C-PRODUCTION-AUTHOR-RULINGS on `origin/main` `25c9355c` (verified on main).
+Compute R3 items `origin/coord/compute:reports/20261215-10-r3-compute-items*` (receipts at `b21743de`).
+Read-only. I ran the tests in shared clones under the scratchpad. No repository was modified.
+
+## Verdict: REVISE (not signable)
+
+R5 is careful, and it reflects the rulings in its text. Most of my R3 items are closed. The production
+driver, however, has **no way to recover only the affected unit**. After any loss it stops. The only way
+to continue is a new attempt, and a new attempt runs and requires all 144 campaigns again. That
+contradicts ruling (1) and R5 §8.4. The sharing flag still does not fail closed (4 confirmed inputs), and
+audits are not monitored for co-tenancy.
+
+## Independent verification performed
+
+| Check | Result |
+|---|---|
+| Driver file hashes at `1e7ea0d3`: `d3c_production.py` `25a4eab1…`, `d3c_runner.py` `6ca8b0db…`, test `fd051712…` | ✓ match R5 §3.4 |
+| `97417f5e..1e7ea0d3` touches only the driver, an additive runner stage (`PRODUCTION_STAGE` accepted where `STAGE` was), the new test and one G.5 test | ✓ |
+| Focused tests `r1/tests/test_d3c_production.py` (macOS, Python 3.12.8, harness `51c4a169` clone) | **28 passed, 0 skipped** |
+| Import-closure map digests (`required_paper_pins` / `required_harness_pins` + `_mapping_sha`) | 85 files `2c23091d…`, 14 files `9caca05d…` ✓ match R5 |
+| C7 sigma files reproduced from the G.1b summary with the R5 serialization | `sigma-source.json` `817e7ae6…`, `sigma-node.json` `aafd42c3…` ✓ |
+| Compute receipts at `b21743de`: `SHA256SUMS` `d5775bfb…`, `proposer_pins.json` `4a558b7b…`, `production_driver_delta.json` `93122e7e…`, `audit_inclusive_projection.json` `f13f1dc8…` | ✓ |
+| Watchdog `9f76088f…`, sender `a0192dc4…`, tests `ce4c2fc7…`, suite `paper-compare.json` `261b254c…` (9 focused passed; zero new IDs vs `97417f5e`), review `REVIEW.md` @ `e20b583f` `d6db98f0…` | ✓ |
+| Harness `manager_v2_diff.py` `d8ca6a41…`, `proposal_v2_diff.py` `05894ba9…` at `51c4a169` | ✓ |
+| Hard-coded commits in the driver (40-/64-hex literals) | **none**. Commits come from the signed spec/binding; the live checkout HEAD is validated. Fixed constants are env versions, the driver interpreter path and the per-node environment map (all pinned by R5). |
+
+## Status of my six R3 items
+
+| # | R3 item | Status |
+|---|---|---|
+| 1 | Infra-loss rerun rule | **Text resolved, implementation open.** The author ruled affected-unit-only, and R5 §8.4 states it. The driver does not implement it (finding A). |
+| 2 | Proposer unbound | **Resolved.** R5 §4.2 binds the model, GGUF `2959c1b0…`, server `b70f4882…`, argv, `temperature 0.2`, `max_tokens 4096`, `cache_prompt false`, schema and seed rule. The driver enforces 0.2 and actually sends `cache_prompt: false` (`extra_payload`). Minor: the driver accepts any positive `max_tokens`. Enforce 4096. |
+| 3 | Controller sigma rule | **Resolved.** R5 §6.1 states it, and `build_constants` sets `sigma_local = sigma_structural = sigma_node`, `delta_n = 0.0` per node. The fallback is built per node. |
+| 4 | Production driver gate | **Partly resolved.** The driver exists, R9 accepted it, 28/28 tests pass, and the smoke node and the 600 s read timeout are removed (`NoReadTimeoutChat`). Attestation renewal is implemented (8 h due, ≤ 12 h gap, ≤ 24 h). Admission is per arm (3,158 / 12,518 MiB), and the sidecar runs only for A5. The header driver fields are still null, and findings A–C remain. |
+| 5 | Projection without audits | **Resolved.** Central 94.61–111.54 GPU-h; stress 150.67–167.60 is disclosed as above 150. R5 plans 111.54. |
+| 6 | Watchdog SIGKILL gap | **Resolved in code; integration open.** The server is threaded with a 5 s per-connection timeout, the timeout is capped at 20 s (worst case 50.25 s plus recording), and a PID-tied sender checks the wrapper and driver before each beat and every 0.2 s while sleeping. A background loop can no longer outlive the wrapper. The wrapper, PID-identity checks and the Gate A SIGKILL/driver-loss/stalled-client/failed-release tests are still to come (R5 §8.3 lists them correctly). Disclosed: a ~20 s tailnet partition releases the proposer, which under the current driver means a STOP. |
+
+## Findings
+
+**A. Affected-unit recovery is not implemented. This is blocking, and it contradicts ruling (1).**
+`run_production` handles every exception the same way. It seals `STOP.json` with a `recovery_plan`, and
+`production_loss_plan(…, recovery_context={})` makes that plan always `STOP` ("not reconciled"). No entry
+point executes a recovery. `main()` exposes only a full run. A new attempt must use a fresh root ("attempts
+never resume"). It iterates all 36 starts × 4 arms and refuses to seal unless `len(records) == 144` in that
+root. `_validate_production_prior_attempts` verifies earlier completed campaigns but never reuses or skips
+them. The only path the code provides is therefore a whole-stage rerun. That is the rule the author
+rejected, and it would also leave two executions of completed campaigns.
+
+R5 §6/§8.4 describe operation-level reissue (the lost call or worker operation, restored from its
+identical pre-call state). The planner identifies only a campaign key, and the harness stops on a lost
+verification or a transport error (`max_infra_reruns = 0`). R5 §8.5 already says to return this conflict
+for decision. It is now that decision.
+
+Recommendation: define the affected unit as the interrupted campaign (plus its C6 audit), rerun from its
+start state in a fresh path with the same seeds and pins, and discard the partial record. This is
+implementable, outcome-blind, and consistent with R1-CARD-SHARE (3) "the same run is attempted again".
+Operation-level reissue would need a verified restore of the ledger, tree, RNG and service state, which
+nothing implements. Then implement a recovery attempt that:
+- imports the hash-verified completed campaigns and audits from prior roots,
+- runs only the affected and remaining units,
+- assembles exactly one completion per campaign for the 144-row analysis input,
+- refuses any duplicate.
+
+Add tests and review, and inform the author of the unit definition.
+
+**B. The sharing flag still fails open. This is blocking; it affects the author-ruled sensitivity analysis.** I
+reproduced the Writer's three cases, and a fourth, with `resolve_campaign_card_to_itself`:
+- a monitor `run_id` replaced by an unrelated ID → `(True, None)`;
+- `runs_seen = 0` with no rows despite 20 ledger runs → `(True, None)`;
+- a row whose samples record a foreign process while the summary flags say clean → `(True, None)`;
+- `co_tenancy_rows=None` → `(True, None)`.
+
+The fix: before exporting `True`, require exact set equality between the monitor `run_id`s, the factory's
+`worker_intervals` run IDs and the sealed `campaign.json` ledger's charged worker runs (baseline, proposals,
+retries, verify). Require `runs_seen` to equal the ledger count. Recompute `foreign_seen` from raw samples.
+Treat missing rows as an error. Apply the same sample-derived rule inside
+`apply_production_resource_classification`, so that a timeout or OOM cannot become a proposal failure from
+a clean summary flag.
+
+**C. Audits are not monitored for co-tenancy. This is mandatory.** `_default_audit_runner` uses a plain
+`WorkingCopyRunner` (inside the worker cgroup via `ResourceLimits`, but without `_CoTenancyMonitor`). A C6
+audit timeout or OOM caused by a foreign process becomes `AuditStop`, which is an evidence STOP under R5
+§9.4, not an infrastructure loss. That is contrary to R1-CARD-SHARE (3)/(4). Monitor audits, record
+start/end co-process counts, classify shared-card audit losses as infrastructure losses, and make the audit
+part of the recoverable unit. R5 should say so.
+
+**D. Sensitivity estimator not yet pre-specified. This is mandatory before signature.** R5 §6.2 fixes the
+retention rule but defers the uncertainty method and the handling of reduced support. Since the author
+ordered this analysis, fix it in R5 now:
+- the estimator;
+- the interval (e.g. the same whole-start paired bootstrap, PCG64 seed `20261211`, 10,000 draws);
+- the minimum number of pairs for reporting an interval;
+- the output schema.
+
+Then bind the code by hash before any analysis.
+
+**E. Minor.**
+- The renewal record copies `lease_held: true` instead of observing the TASL-7 lease. Observe it, or say
+  that the adapter's `lease_path` equality is the check.
+- The no-read-deadline socket has no TCP keepalive. A half-open connection after a partition can hang the
+  driver while it holds the TASL-2 lease. Add keepalive (no deadline) or document the operator procedure.
+- The sidecar restarts at every start (36 warm-ups). This is fine, but account for it.
+- Enforce `max_tokens == 4096`.
+
+## Answers to the coordinator's specific checks
+
+- **R5 vs rulings.** Ruling (2) wording is kept verbatim ✓. Ruling (3): full analysis plus an
+  excluding-sensitivity analysis is stated ✓, but the estimator is incomplete (D). Ruling (1) is stated ✓
+  but not implemented (A).
+- **R5 vs driver behaviour.**
+  - Recovery ✗ (A).
+  - Sigma rule ✓.
+  - Timeouts ✓: no LLM/sidecar read deadline; connect 10 s and health 30 s bounded.
+  - Attestation renewal ✓.
+  - Admission per arm ✓, with the sidecar absent outside A5.
+  - Audits: serial on TASL-2 and not on the proposer ✓; co-tenancy ✗ (C).
+  - Sharing flag ✗ (B).
+- **Completed campaigns cannot be reopened under another ID spelling.** ✓ for the planner. I fuzzed 14
+  spellings: legacy `A2:node:seed`, `node__sSEED`, leading zeros → the same canonical key (refused as
+  completed); case changes, `d3c_smoke:`, a doubled prefix, a trailing newline or space, `+`, full-width
+  digits → rejected (STOP). The full-attempt rerun in A re-executes completed campaigns regardless of
+  spelling.
+- **No hard-coded commits** ✓.
+- **Watchdog closes the SIGKILL gap** ✓ by design. Gate A must still prove it with the bound wrapper.
+
+## What remains before the coordinator signs
+
+1. Author/coordinator decision on the recovery-unit definition (campaign + audit recommended). Implement
+   the recovery attempt (A), with tests and an independent review.
+2. Sharing-flag reconciliation against the ledger and raw samples (B), and audit co-tenancy monitoring and
+   classification (C), with tests for all four probe inputs above.
+3. R5 → R6 text: unit definition aligned with the code; audit co-tenancy rule; fully specified sensitivity
+   estimator (D); `max_tokens` enforcement; minors E.
+4. One integrated, reviewed paper commit containing the driver, runner and watchdog/sender, and a wrapper
+   bound by hash and argv. Fill every null header field (`production_driver_commit/tree/sha256`,
+   `runner_sha256`). Regenerate the closure maps. Run the matched full paper and harness suites at that
+   commit (zero new IDs, no required skip). Get an independent Tier-E acceptance of that exact commit and of
+   R6.
+5. Gate A on the real hosts, as listed in R5 §8.3–8.5:
+   - wrapper SIGKILL, driver loss, stalled client, failed release, all ≤ 60 s;
+   - a >600 s reply under a simulated clock;
+   - attestation at the 12 h and 24 h boundaries;
+   - sidecar peak at call 80;
+   - Breakout with no data directory, and runs inside the 8 GiB scope;
+   - fork/join probe;
+   - 3 tasks × 4 arms stub rehearsal through C6;
+   - fabricated-loss recovery through the new path.
+6. **Hosts.** TASL-2 has been unreachable by SSH since ~05:28Z (Compute rounds through `69ba20d3`), and
+   TASL-7 has shown foreign GPU occupancy. Both must be reachable and clean at admission before Gate A, and
+   the proposer must be restarted, freshly attested after signature, and staged with the hardened watchdog.
+7. Report `max(150, reviewed central) = 150` GPU-h (plan 111.54) to the author before signature. Then the
+   separate launch note and binding addendum.
