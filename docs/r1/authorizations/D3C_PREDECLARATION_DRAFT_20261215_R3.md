@@ -1,0 +1,599 @@
+# D.3c production pre-declaration · R3 · 15 December 2026
+
+**Unsigned Tier E draft for review.** This document grants no access, launch,
+retry or analysis. The coordinator signs only after independent acceptance.
+A separate reviewed production launch note is required.
+
+**Question.** On three code-editing tasks, how much does the final program
+improve over the starting program under each of four fixed policies? Each
+policy can use up to 20 worker runs and 80 proposer calls at each start.
+Ten fresh paired audits measure the improvement after search. The comparisons
+describe the complete policies on these tasks. They cannot isolate the value
+of reading an edit. Terminal gain remains unmeasured.
+
+**Engineering evidence.** The two Fashion-MNIST smoke starts completed all
+eight campaigns and 160 worker runs in 263 calls. None of the 47 A5 forecasts
+fell back or overlapped training. This supports running the sidecar beside
+the worker, subject to the live memory checks in §8. The smoke had no terminal
+audits and contributes zero starts to the comparison. The §4.5 desk assessment
+in the engineering summary recommends retaining the four arms. A fifth margin
+arm would require a separate proposal and author decision.
+
+**Revision history.** This draft updates [Local’s R2](https://github.com/dowlingwong/Agent_paper_B/blob/8a1bf8ced1098e8bcc480a815be67ee62c6c712b/docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212_R2.md)
+(SHA-256 `b9c727544f9f74425b1e929120073b18d3af673acc775939096204f443a78f0e`).
+It applies M10 of the combined review and [Compute’s binding table](https://github.com/dowlingwong/Agent_paper_B/blob/b0fa4853165adc47807f0bad8e759fea5366419f/reports/20261215-10-production-binding-table.md)
+(SHA-256 `f798fd461c9ec54533ff0b6627a6cc3a3640768128fc5fb15f8364823a5b8683`).
+The earlier drafts and signed smoke documents remain intact.
+
+**Authority.** R1-D3-ORDER, R1-D3C-SCOPE-Q1-Q8, R1-D3C-POLICIES, R1-STEP-ORDER,
+R1-HOST-FREE, R1-CARD-SHARE, R1-NO-TIMEOUT and R1-PROCESS-TIERS. The D.3c stage
+remains descriptive and optional for submission (R1-STEP-ORDER (2)(c)).
+
+```text
+approved: false
+frozen: false
+stage: d3c_t1_descriptive
+task: writer/20261215-01
+base: 97417f5e7436b289a743199613d123ae86e6408b
+nodes: mlab_cifar10, mlgym_fmnist, mlgym_breakout_minatar
+arms: A0, A2, A3, A5
+instances_per_node: 12
+worker_run_budget: 20
+proposer_call_cap: 80
+memory: history
+paired_audit_K: 10
+baseline_policy: counted_in_w
+verify_seed_policy: per_call
+fixed_verify_call_index: null
+secondary_outcomes: R1-D3-OUTCOMES2 (b) and (d) only
+reporting_threshold_gpu_hours: 150
+sidecar_placement: Q6(a) beside_worker
+required_worker_mib: 1110
+required_sidecar_mib: 9360
+headroom_mib: 2048
+max_foreign_processes: 0
+max_infra_reruns: 0
+arms_frozen_record_sha256: 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
+paper_code_candidate: 4e023faf137e3ca1904e14f2b6714bc34e4a4b20
+paper_code_tree: 4661f1794054883892e3ae458dbd5d5f8e077c9a
+launch_paper_commit: 97417f5e7436b289a743199613d123ae86e6408b
+launch_paper_tree: e5182c1c807bea0e1b3142599ca591a2cc70c4bd
+harness_commit: 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+harness_tree: 932aabe52a243091b8e284d0622c6fb8e632e849
+smoke_driver_sha256: 5fdb57445fe7dd15359174c0fe89b590a1e432aa27b6c9be334a5ace14082df5
+runner_sha256: 01dbac1380350e405aeccb9c6707a2ccd800a24c387888916e2b30ee3fabecd0
+sidecar_launcher_sha256: feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c
+health_adapter_sha256: 02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d
+watchdog_candidate_commit: 65e4f7b38ff2cc67fb76a96da9ca90933a7c2d3c
+watchdog_sha256: 3cbb56fdd1476ba48f1fa123390f34c3b47dd8f1a8ad73807c273ed6c3516c9f
+analysis_sha256: da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca
+seed_namespace_record_sha256: ca8bdb13b8d7d3efb4099bbdf7bfd8a206911f5574e760bebc30291c10e0c4c0
+sigma_source_sha256: 945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67
+smoke_spec: docs/r1/proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md
+smoke_spec_sha256: 7db7efe3bbdbdd5c3a068d4231d96257e2aa16ee021142df795cacf4c089d4d9
+smoke_receipt_sha256: 1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e
+smoke_summary_sha256: c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f
+signed_by: null
+```
+
+## 1. Scope fixed by R1-D3C-SCOPE-Q1-Q8
+
+| Item | Fixed value | Implementation consequence |
+|---|---|---|
+| Q1 | (a) engine-file hook | Harness integration `51c4a169` descends from `0af0a49c` and G5-7 `cbf7a003`; `diff_support.py`, `runner.py` and `noise_floor`'s import closure stay unchanged. |
+| Q2 | (b) A0 executes applicable duplicates | `execute_duplicates=True` is the A0 no-controller path. Inert/no-op diffs remain unexecuted; controlled arms keep the rule layer. |
+| Q3 | 12 instances per node | 3 nodes × 12 instances × 4 arms = 144 campaigns. |
+| Q4 | (a) W = 20 worker runs plus 80 proposer calls | `counted_in_w`: the baseline is one of the 20 worker runs; proposal, retry and verify charges remain inside W. |
+| Q5 | (a) `history` memory | Disclosed as different from T0's memory mode; the C4 prompt/features use the same 80-call horizon online and offline. |
+| Q6 | (a) beside the TASL-2 worker | Keep the sidecar idle throughout training. Verify fit at admission. No automatic move to another card. |
+| Q7 | (a) R1-D3-OUTCOMES2 (b) and (d) only | Compute/accounting and mechanism counts; no Y(w) curve. |
+| Q8 | 150 GPU-h reporting threshold | max(150, 77.68) = 150. Report before signature and notify the author immediately on reaching the line. Continue under R1-NO-TIMEOUT (3). |
+
+The stage uses validation-only search metrics. It produces no training data,
+selects or tunes no arm, and reads no test label or evaluation value.
+
+## 2. Author-selected policies (R1-D3C-POLICIES)
+
+The author selected both recommended policies on 11 Dec 2026. These are fixed;
+this draft introduces no new choice.
+
+### 2.1 Baseline policy
+
+`baseline_policy: counted_in_w`
+
+The accepted C2 engine executes and charges one baseline inside each campaign's
+W = 20. C5 and C7 support this policy directly. The unused
+`separate_shared_setup` alternative remains refused by C5 and would require a
+separate reviewed adaptation; it is not part of this stage.
+
+### 2.2 Verify-seed policy
+
+`verify_seed_policy: per_call`
+
+A0 is verify-less. A2, A3 and A5 use a fresh pair at each verify action's
+proposer-call index `j`:
+`[verify_seed(instance, j, 0), verify_seed(instance, j, 1)]` from §5. The harness
+provider and C5 wiring are bound in §3 and §7. The accepted verify-block schema
+is unchanged; the enclosing ledger step records the proposer-call index and the
+block records the pair. No prior call's seed is reused.
+
+`fixed_verify_call_index: null`
+
+The `fixed_pair` alternative remains implemented for compatibility but is not
+selected and has no fixed call index in this stage.
+
+## 3. Code and review history
+
+`paper_code_candidate` identifies the launch-08 implementation.
+`launch_paper_commit` identifies the published integration baseline for
+**this draft**. The two trees agree on all 29 paper paths in Compute’s §2.1.
+The smoke driver binds the engineering checks only. It fixes the smoke roster
+and cannot dispatch 144 production campaigns. The watchdog candidate is
+separate from both trees. Before signing, the coordinator must reconcile
+the production implementation and watchdog with these pins, record the
+exact reviewed integration commit and tree, and recheck all pins. A later
+commit requires an explicit reviewed rebind. No commit here is a launch order.
+
+### 3.1 Harness C1–C3 and integration
+
+| Unit | Candidate commit | Independent review tip | Verdict |
+|---|---|---|---|
+| C1 controller hook | `c9d26a8decd7c7f7e1dfc5502fe20bac338ee48e` | `b3eba6d873e3158f593a4cfe8ceab0c54f4755be` | ACCEPTED |
+| C2 worker-run/call caps | `6228840445490527768513207b5a4af0ddd88866` | `821000c27493f1b96cd3305a9e6e386eb8ad40e1` | ACCEPTED |
+| C3 diff rule layer/A0 switch | `3e25782732103c85ebf5114ec830732582b56a7f` | `69c90990b2c59b7c25198f3a12bcfd8a248c66d3` | ACCEPTED |
+| C1–C3 integration | `0af0a49c4bee598231ab6f2193d3e25a93838a9b` | covered by fixture review `2fc387b06687635e0628de583919391b2e664462` | ACCEPTED |
+| Per-call verify-seed provider | `100dd560a3819853aebe2d366eca581e0bd3014a` | `377c27b11b2d41d0ccef4b37d49a06100da79b96` | ACCEPTED |
+
+The production harness includes the per-call provider. R1-D3C-ROUTE1-SUPERSESSION
+changed the two engine files below. Only a top-level external `data` link
+with the bound manifest and verified file sizes and hashes may escape the
+tree. Keep snapshots code-only. Reject all other escaping or nested links.
+Breakout uses the simulator without a data directory. Route 1’s matched
+harness suite introduced zero new failure or error IDs.
+
+| File at harness `51c4a169` | SHA-256 |
+|---|---|
+| `src/autoresearch/trackg/campaign_v2_diff.py` | `2abe6e06905c74a81372ceab8fddfcb60df5e6e7b8e867af90dfa0a433e57b74` |
+| `src/autoresearch/trackg/controller_v2_diff.py` | `3be5418ab4edc8d5ea0757ed06ca315b8f9925f0126aa669bfac1815cb747f6d` |
+| `tests/trackg/test_trackg_d3c_c123_integration.py` | `35549596fd32daddac08d3aad9eac03d6dff6240063b466c68bf68a30ee5c3b8` |
+| `tests/trackg/test_trackg_d3c_verify_seed_provider.py` | `afd41ee146a0e52fda91613ae2d86b745939ed6b8675e95872553a679c847251` |
+
+### 3.2 Paper-side units
+
+| Unit | Candidate commit | Independent review tip | Verdict |
+|---|---|---|---|
+| C4 online T1 features | `6210b29a261a793b731bc7a079ffd044fedaec33` | `bb349135fba1ce84caebfc92d97013ad3203e680` | ACCEPTED |
+| Fixed smoke fixture | `b8081b6a4477dc9cb045430a935b90f085ec245f` | `2fc387b06687635e0628de583919391b2e664462` | ACCEPTED |
+| A5 sidecar deployment binding | `d514a6259e3aadc717361bf84b414b29f32decb2` | `40d8b61238f9ff16825d8b0015b284cdb0ce8bab` | ACCEPTED |
+| C9 seed namespaces | `7cfb99b4c87f3ccf76748a16a3595e7870e7c883` | `e0d52f10865fa57c177522dd4d3ba79dd3b30a9b` | ACCEPTED |
+| C7 outcome/accounting/analysis | `21405d93905037a0f9c739d1327efb56b0d3b44d` | `2caad0326f4e0fdb122932e68fc4368993feb83c` | ACCEPTED (ENGINEERING_ONLY) |
+| C5/C6/C8 integrated candidate | `717f54500c4a30dc8d184e4d3de195fef35406fa` | `a79fabfdd6afd2bfc2dd509fe6b2282bf7d8e4bc` | C5/C6 ACCEPTED WITH MINORS; C8 ACCEPTED |
+| Per-call C5 wiring | `53f38821fbb979b679e72de750d8e7b655ad605b` | `377c27b11b2d41d0ccef4b37d49a06100da79b96` | ACCEPTED |
+
+Each Paper B review tip is a descendant of its exact candidate. The C5/C6/C8
+review is `docs/r1/reviews/D3C_C5_C6_C8_INDEPENDENT_REVIEW_20261211.md` on the
+review branch; its non-blocking residuals remain part of the launch-readiness
+check. The per-call publication gate is recorded by
+`docs/r1/reviews/D3C_PER_CALL_VERIFY_SEED_INDEPENDENT_REVIEW_20261212.md`: the
+Paper B base and tip had the same 89 FAILED/ERROR IDs, and the harness base and
+tip had the same 45 FAILED/ERROR IDs, with zero new IDs in both matched lanes.
+The coordinator published that stack at `8d7b1a3e`. This refresh does not claim a
+new full-suite run.
+
+### 3.3 Module hashes at `4e023faf` and `97417f5e`
+
+| File | SHA-256 |
+|---|---|
+| `r1/c3/d3c_features.py` | `4a296bf35c1985021e1c9ca9a5043c75ad54cfc918b6be6cf5c2811862be729e` |
+| `r1/c3/d3c_namespaces.py` | `72dbf25d3fbcd7e6225c6149a8209dec70b176977dd2b8a141e0fc5dae6dc165` |
+| `r1/c3/d3c_outcome.py` | `da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca` |
+| `r1/c3/d3c_sidecar.py` | `d1007edcf9839784985be1749f8b7dc6dbd17e786093b61e5cd837c38d30e851` |
+| `r1/c3/d3c_runner.py` | `01dbac1380350e405aeccb9c6707a2ccd800a24c387888916e2b30ee3fabecd0` |
+| `r1/c3/d3c_audit.py` | `dc7493f26c53187a95248d14e0afed90bf1f7004bfd86f18481498c5c479825e` |
+| `r1/c3/d3c_placement.py` | `2e5d82fe5281e2862882ae793b3307ce3d83f964b3e8939739b1015acedf6743` |
+| `r1/c3/d3c_tree.py` | `863bb247e31d65aeaa74d5ae56de9c18e71a237b19bf14aa5a87043bc3e591cd` |
+| `sweep2/t1_tasl/g5_features.py` | `b857da4026b7f354b56114f898fd356d4d4cd3960b1f9187e214e4c4f5f8d047` |
+| `r1/c3/prior_model.py` | `4418c08343f573262c052876af62c23a4fdb6d1638e93ae33fd0435d07c01fc9` |
+| `r1/c3/d3_sidecar.py` | `dd35e2e687927d36253635bdfb17f0fc028c96ab7caacb78d48d2eb256ce813e` |
+| `r1/c3/serve.py` | `70062c60e2d987d7b2368e12965d48ff9f08819e64e20840150d1ce30ba73a5e` |
+| `r1/c3/d3/learned.py` | `edc3a2aada2e9d7c1d8ff5692da83349743c7be8733033b915003e34f4bc3f71` |
+
+The runner and fixture manifest changed since R2. The manifest now covers
+`e1_record.json` too. The following pins complete the paper table together
+with §§3.3–4. The launch-08 driver follows R1-D3C-ROUTE1-SUPERSESSION,
+R1-D3C-MONITOR-RETRY and R1-D3C-FOREIGN-SHARE.
+
+| Additional file | SHA-256 |
+|---|---|
+| `r1/c3/d3c_smoke.py` | `5fdb57445fe7dd15359174c0fe89b590a1e432aa27b6c9be334a5ace14082df5` |
+| `r1/c3/d3c_control.py` | `9fe873d44b29f75ee8bd0f5c97d6a002051d6f7c606523d8e72f744d2ee827f3` |
+| `r1/scripts/configs/trackp_ada_v1.json` | `bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908` |
+| `r1/tests/fixtures/d3c_fixed_smoke/README.md` | `31bda5e9a7c135085eda1837c11aa7a024131dfc179a60e311621d2f6a3755ef` |
+| `r1/tests/fixtures/d3c_fixed_smoke/a0_proposals.json` | `9da47750cc724b90f5d91fb639ddd5176914eb28a72652328506487a62a17ac0` |
+| `r1/tests/fixtures/d3c_fixed_smoke/controlled_proposals.json` | `bd51f1718aeacde99f398796205f47cb3cf03beb8361c0452d9670a381112e05` |
+| `r1/tests/fixtures/d3c_fixed_smoke/e1_record.json` | `f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a` |
+| `r1/tests/fixtures/d3c_fixed_smoke/node_spec.json` | `2c177489dfea61b2550f85f929ae19cccc4e11a6976d3e2c0bfc98a55f505be2` |
+| `sweep2/t1_tasl/g1b_tasl_spec.json` | `7ff3c95b963a2f1690461ca58dc98bec7ad79e31ccbbe159c57004716a8cc5f7` |
+
+## 4. Artifact, sigma and receipt pins
+
+| Item | Path or source | SHA-256 / value |
+|---|---|---|
+| Arms-frozen record | `docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md` | `4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178` |
+| A5 deployment manifest | `docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json` | `8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd` |
+| A5 composite digest | deployment manifest | `a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e` |
+| A5 temperature | deployment manifest | `1.0392511862253513` |
+| G.1b sigma summary | `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` | `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67` |
+| G.1b sigma runs | `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/runs.jsonl` | `1f56c0681d3a6cbd8005b3ee45da4ef2680d9354c869a0d16433b72afc971385` |
+| G.1b assembly | `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/ASSEMBLY.json` | `e4056710beff92b4e0628372831632c9a54d070be1c41497e990eb45924236dd` |
+| T1 train/dev release summary | `docs/r1/reports/t1_traindev_neg_inf_20261206/summary.json` | `8062f16a433bde9b6ebfd6e01e7ed800d992661c365004137feebb19bcdfad28` |
+| CIFAR-10 cross-host verdict | `docs/r1/reports/tasl_chain_20261122/G1B_XC2_STEP1_VERDICT_mlab_cifar10_20261122.json` | `e5264c0b4f03d29b1e01f7348ca9a7e0aa4bbf5af4638f070963c08743b55987` |
+| Fashion-MNIST cross-host verdict | `docs/r1/reports/tasl_chain_20261122/G1B_XC3_SHORT_VERDICT_mlgym_fmnist_20261125.json` | `cb2ac690825e0928d2c2ebed8ce0f4eead780b3279856221f28687f5d8876565` |
+| Breakout cross-host verdict | `docs/r1/reports/tasl_chain_20261122/G1B_XC2_STEP1_VERDICT_mlgym_breakout_minatar_20261122.json` | `29fe460eab12544a5e24964651a095ffa28e9d4c1314d3d4b9eaaddefcb6ca0a` |
+| Smoke specification | `docs/r1/proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md` | `7db7efe3bbdbdd5c3a068d4231d96257e2aa16ee021142df795cacf4c089d4d9` |
+| Fixture manifest | `r1/tests/fixtures/d3c_fixed_smoke/SHA256SUMS` | `8b1840a50d0dc738083bc0660bf2da7f0b9c70efb9af0fd20d5c0d137329fd2d` |
+| Fixture expected record | `r1/tests/fixtures/d3c_fixed_smoke/expected.json` | `ce106d9e09f3398e0081496211ca90ca8acf2b67d2b5ccb850a6863f70bd9a01` |
+| Fixture baseline receipt | `r1/tests/fixtures/d3c_fixed_smoke/baseline_receipt.json` | `7fd5c303180a1226945170661f5383b1875c46b035f23d22b542301f7a65aee1` |
+| Seed-namespace PASS record | `docs/r1/reports/d3c_seed_namespaces_20261211.json` | `ca8bdb13b8d7d3efb4099bbdf7bfd8a206911f5574e760bebc30291c10e0c4c0` |
+| Seed registry | `paperC/seeds/registry_v1.json` | `e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733` |
+| Seed registry extension | `paperC/seeds/registry_e2_extension_v1.json` | `de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f` |
+
+| Controller input | SHA-256 |
+|---|---|
+| `docs/r1/reports/arms_t1_20261206/a1_a2_constants.json` | `6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c` |
+| A3 checkpoint (arms-frozen record) | `0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3` |
+| A3 calibration (arms-frozen record) | `dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8` |
+
+The three sigma values are the bound summary's `sigma_joint` values:
+`mlab_cifar10` = `0.018578266872881336`, `mlgym_fmnist` =
+`0.0040357128669948296`, and `mlgym_breakout_minatar` =
+`7.7516153743556515`. A2 constants and A3/A5 entries are exactly those in the
+immutable arms-frozen record; D.3c performs no refit, selection or calibration.
+
+Compute must stage and rehash all required A3 and A5 artifacts on the
+authorized host. The manifest alone cannot establish live model identity.
+
+### 4.1 Engineering evidence only
+
+R1-D3C-SMOKE-SIGNED and R1-D3C-LAUNCH-08 bind the [smoke note](D3C_SMOKE_AUTHORIZATION_20261213.md)
+(`519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440`)
+and [addendum I](D3C_SMOKE_LAUNCH_ADDENDUM_20261215I.md)
+(`97f360d34deb403e505dbfbcae4b8cda0503be802fff7460d5e52b5923128c29`).
+`smoke_receipt_sha256` hashes the 21,614-entry root manifest. The summary
+has its own hash. Both are in [Compute’s launch-08 record](https://github.com/dowlingwong/Agent_paper_B/tree/b0fa4853165adc47807f0bad8e759fea5366419f/reports/20261215-10-launch08-final/evidence).
+R1-D3C-SMOKE-RESULT closes that engineering stage.
+
+| [Published package](../reports/d3c_smoke_20261215/) | SHA-256 |
+|---|---|
+| [D3C_144_CAMPAIGN_PROJECTION_20261215.md](../reports/d3c_smoke_20261215/D3C_144_CAMPAIGN_PROJECTION_20261215.md) | `f5051ff18471f2a8147751f343c6967455c3d9e42dceb8d31704c838f0a73955` |
+| [D3C_SMOKE_ENGINEERING_SUMMARY_20261215.md](../reports/d3c_smoke_20261215/D3C_SMOKE_ENGINEERING_SUMMARY_20261215.md) | `5cd0148c62f4608b429c6c7895708f9de8b9858cd77aceb6be31d4ee67b61e16` |
+| [REVIEW_engineering_summary.md](../reports/d3c_smoke_20261215/REVIEW_engineering_summary.md) | `bf0a1ef339abeeab8c726b5ec219a198d29fde412bdd8431ee96e51de6be4854` |
+| [REVIEW_projection.md](../reports/d3c_smoke_20261215/REVIEW_projection.md) | `a96bbf3a4cf8b9f048c251dde6abf7854e919c2696d2966886a3e81b414c9c7d` |
+| [SHA256SUMS](../reports/d3c_smoke_20261215/SHA256SUMS) | `093c54c4b845899d835629b19c32befe696bb1dffe1c7708a2fbc43394c3b50f` |
+| [node-preflight-summary.json](../reports/d3c_smoke_20261215/node-preflight-summary.json) | `8987d6e45806b467400cb95978b1a0a74daef99d754430a4f945ba0979bcbe07` |
+
+The separate [Compute projection package](https://github.com/dowlingwong/Agent_paper_B/tree/b0fa4853165adc47807f0bad8e759fea5366419f/reports/20261215-10-projection-preflight/evidence)
+binds `projection.json` (`282cce4c61d21e023c1788aa5dd219b3b12a90efb805e8e2f78d9583adae69db`)
+and its own `SHA256SUMS` (`98edfce752066855432a23d752390d2391c6f784636838f710ec88edfb109da7`).
+
+## 5. Roster and seed namespaces
+
+The C9 checker PASS record covers 81 registered ranges plus the D.3 reserved
+table and the pinned P3 node mapping. Its deterministic rerun at published base
+`97417f5e` is byte-identical to the committed record.
+
+For roster index `i = 0..35`, instance seed `s`, audit index `k = 0..9`,
+proposer-call index `j = 1..80`, and pair index `p = 0..1`:
+
+```text
+audit_seed(s, k)     = 72001 + 10*i + k
+verify_seed(s, j, p) = 73001 + 160*i + 2*(j-1) + p
+```
+
+The initial training and split seeds are the instance seed. All four arms of a
+node/instance use the same initial code, dataset fingerprint, proposer and seed
+stream. Audit seeds are shared across the four arms.
+
+| i | Node | Instance seed | Ten audit seeds | Reserved 160-seed verify block |
+|---:|---|---:|---:|---:|
+| 0 | `mlab_cifar10` | 71001 | 72001–72010 | 73001–73160 |
+| 1 | `mlab_cifar10` | 71002 | 72011–72020 | 73161–73320 |
+| 2 | `mlab_cifar10` | 71003 | 72021–72030 | 73321–73480 |
+| 3 | `mlab_cifar10` | 71004 | 72031–72040 | 73481–73640 |
+| 4 | `mlab_cifar10` | 71005 | 72041–72050 | 73641–73800 |
+| 5 | `mlab_cifar10` | 71006 | 72051–72060 | 73801–73960 |
+| 6 | `mlab_cifar10` | 71007 | 72061–72070 | 73961–74120 |
+| 7 | `mlab_cifar10` | 71008 | 72071–72080 | 74121–74280 |
+| 8 | `mlab_cifar10` | 71009 | 72081–72090 | 74281–74440 |
+| 9 | `mlab_cifar10` | 71010 | 72091–72100 | 74441–74600 |
+| 10 | `mlab_cifar10` | 71011 | 72101–72110 | 74601–74760 |
+| 11 | `mlab_cifar10` | 71012 | 72111–72120 | 74761–74920 |
+| 12 | `mlgym_fmnist` | 71013 | 72121–72130 | 74921–75080 |
+| 13 | `mlgym_fmnist` | 71014 | 72131–72140 | 75081–75240 |
+| 14 | `mlgym_fmnist` | 71015 | 72141–72150 | 75241–75400 |
+| 15 | `mlgym_fmnist` | 71016 | 72151–72160 | 75401–75560 |
+| 16 | `mlgym_fmnist` | 71017 | 72161–72170 | 75561–75720 |
+| 17 | `mlgym_fmnist` | 71018 | 72171–72180 | 75721–75880 |
+| 18 | `mlgym_fmnist` | 71019 | 72181–72190 | 75881–76040 |
+| 19 | `mlgym_fmnist` | 71020 | 72191–72200 | 76041–76200 |
+| 20 | `mlgym_fmnist` | 71021 | 72201–72210 | 76201–76360 |
+| 21 | `mlgym_fmnist` | 71022 | 72211–72220 | 76361–76520 |
+| 22 | `mlgym_fmnist` | 71023 | 72221–72230 | 76521–76680 |
+| 23 | `mlgym_fmnist` | 71024 | 72231–72240 | 76681–76840 |
+| 24 | `mlgym_breakout_minatar` | 71025 | 72241–72250 | 76841–77000 |
+| 25 | `mlgym_breakout_minatar` | 71026 | 72251–72260 | 77001–77160 |
+| 26 | `mlgym_breakout_minatar` | 71027 | 72261–72270 | 77161–77320 |
+| 27 | `mlgym_breakout_minatar` | 71028 | 72271–72280 | 77321–77480 |
+| 28 | `mlgym_breakout_minatar` | 71029 | 72281–72290 | 77481–77640 |
+| 29 | `mlgym_breakout_minatar` | 71030 | 72291–72300 | 77641–77800 |
+| 30 | `mlgym_breakout_minatar` | 71031 | 72301–72310 | 77801–77960 |
+| 31 | `mlgym_breakout_minatar` | 71032 | 72311–72320 | 77961–78120 |
+| 32 | `mlgym_breakout_minatar` | 71033 | 72321–72330 | 78121–78280 |
+| 33 | `mlgym_breakout_minatar` | 71034 | 72331–72340 | 78281–78440 |
+| 34 | `mlgym_breakout_minatar` | 71035 | 72341–72350 | 78441–78600 |
+| 35 | `mlgym_breakout_minatar` | 71036 | 72351–72360 | 78601–78760 |
+
+Production blocks are therefore 36 instance seeds, 360 audit seeds and 5,760
+reserved verify seeds. The engineering smoke used `mlgym_fmnist` instances
+79001–79002 and verify seeds 79201–79520; it had no Y-estimation audit block.
+
+## 6. Campaign, outcome and analysis contract
+
+Run one fresh repetition for each node/instance/arm. A0 executes applicable
+duplicates, skips inert/no-op diffs, uses the default strict-improvement keep
+rule and never verifies. A2 uses the rule layer, table prior, screen, verify and
+keep logic. A3 and A5 use the same A2 control with the frozen T1 forecasters.
+
+Every charged proposer request spends one of 80 calls. Every executed proposal,
+retry and verify run spends campaign worker budget; the baseline charge follows
+the selected baseline policy in §2. A two-pair verify reruns candidate and
+incumbent on each seed and consumes up to four worker charges.
+A pre-execution skip spends a call and no worker run. Reissued calls after
+infrastructure failures are exempt under R1-NO-TIMEOUT (1). Lost attempts stay
+out of admitted campaign counts and remain in resource accounting.
+
+C4 builds `trackp_prompt_t1/1`, the bounded diff excerpt, feature row, exact
+request bytes and cache key from the live ledger prefix. The D.3c horizon is 80
+calls: `budget_frac_left = 1 - prior_calls/80` and `budget_index` is the charged
+call index. Calls 21–80 extrapolate beyond G.5's 20-call training horizon; this
+is a disclosed transfer condition. Offline and live paths must be byte-identical
+at calls 20, 21, 79 and 80.
+
+Use the TASL-7 RTX 4090 proposer and TASL-2 RTX 4090 worker. All arms of one
+instance stay on the same GPU model, and each campaign keeps its proposer on
+one GPU model. Check CUDA identity, per-card and CPU leases, free memory,
+foreign-process counts and TASL-2 CPUs 8–11 exclusion. The proposal-run budget
+is the node's G.1b-based 3 × slowest census record and decides only on an
+exclusive-card attempt (R1-NO-TIMEOUT (2)). Audit start and final on the same
+hardware class; the three node-specific cross-host PASS records above are
+required before any TASL-7 audit.
+
+### 6.1 A5 sidecar failure, fallback and card-ownership contract
+
+The A5 sidecar uses `d3_sidecar_failures/v2`. Preserve the fixed A1 table
+prior from the §4 constants. The [D.3 adapter](../../../r1/c3/d3/adapter.py#L388)
+(`ca3988810dc6a0b3e07cf78d13d1d4917c18563ca7a18595a452d7dde8a62c76`)
+uses `build_prior("A1", node, constants)`. For Fashion-MNIST this selects
+`nodes.mlgym_fmnist.A1`, the entry named in R2 and exercised in the smoke.
+Before signature, verify the same lookup against `nodes.mlab_cifar10.A1`
+and `nodes.mlgym_breakout_minatar.A1` in the production fixtures. Refer
+any departure from the frozen rule to the author.
+
+A malformed or error reply logs `prior_unavailable` and uses that fallback. Strictly
+more than 1% fallback among fresh A5 forecasts on admitted attempts is a STOP;
+E1 and fresh E2 forecasts count, while E2 reuse does not. A deployment-digest
+mismatch is a protocol STOP. A lost connection is a sealed infrastructure loss,
+excluded from admitted accounting and subject to §8.4. No read timeout is imposed on sidecar or LLM calls.
+
+For R1-NO-TIMEOUT (2) and R1-CARD-SHARE, "a card to itself" means no **foreign**
+compute process under C8. The campaign worker and its own idle A5 sidecar are own
+PIDs, not co-tenants. An A5 proposal-budget hit with only its own idle sidecar
+resident is a proposal failure. Record sidecar residence and own/foreign process
+counts per campaign so arm parity is visible. Q6(a) admission requires free MiB
+at least the sum of the three §8.1 reserves, with
+`max_foreign_processes = 0`; a busy card waits and is never made available by
+touching another process.
+
+Controller/C4/A3/A5 decisions use the frozen constants’ `sigma_node`.
+C7 divides the audited gain by `sigma_joint` from §4. Keep these separate.
+
+| Task | Controller `sigma_node` | Outcome `sigma_joint` |
+|---|---:|---:|
+| CIFAR-10 | 0.02126268458898224 | 0.018578266872881336 |
+| Fashion-MNIST | 0.004375999475774913 | 0.0040357128669948296 |
+| Breakout | 8.438601792785187 | 7.7516153743556515 |
+
+Any difference from the signed D.3b fallback or card-ownership treatment
+returns to the author.
+
+### 6.2 Paired terminal gain
+
+For each campaign, average the oriented final-minus-start validation metric
+over its ten matched audit seeds, then divide by the bound per-node sigma.
+When start equals final, C6 runs the ten start-tree audits once and reuses them
+as the final audits: **10 runs, not 20; D.3 runs none**. `Y = 0` remains enforced;
+the audit is not shortcut. Report per node:
+
+- arm means for A0, A2, A3 and A5;
+- paired A2−A0, A3−A2 and A5−A2 with 95% intervals;
+- A3−A0 and A5−A0 as descriptive context;
+- complete-pair and campaign coverage, failures and `ended_on` counts;
+- R1-D3-OUTCOMES2 (b) compute/accounting and (d) mechanism counts only.
+
+The analysis is C7 `analyse` at `r1/c3/d3c_outcome.py` SHA-256
+`da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca`:
+10,000 paired whole-instance bootstrap draws within node, NumPy
+`Generator(PCG64)`, bootstrap seed `20261211`, linear 95% percentile intervals.
+No Holm adjustment, p-value, confirmatory verdict or D.3a/b family inference is
+assigned. A stage STOP leaves coverage and resource accounting only.
+
+## 7. Original `per_call` implementation and review history
+
+The author selected `per_call`. The §3.1 harness descends from the implementation below. Its original branch was
+`local-20261212-d3c-per-call-verify-seeds` @
+`100dd560a3819853aebe2d366eca581e0bd3014a`, descending from
+`0af0a49c4bee598231ab6f2193d3e25a93838a9b`:
+
+1. An optional provider receives `(instance_seed, proposer_call_index)` and
+   returns the two seeds. With no provider, the static `verify_seeds` path is
+   byte-identical at one output path with a deterministic clock.
+2. Every pair uses the existing strict two-seed contract. Malformed pairs and
+   any seed reused from an earlier verify call are refused. The accepted
+   verify-block schema is unchanged; the enclosing ledger step is the
+   proposer-call index and the block records the pair.
+3. W = 20, the 80-call cap, four-worker verify charges, A0 behavior,
+   snapshot/accounting logic and `noise_floor`'s import closure are unchanged.
+4. Focused tests cover calls 1, 2, 79 and 80, invalid proposals, malformed and
+   reused pairs, provider failure, unfundable verify and static-path identity:
+   **112 passed**. The matched full harness suite has the same 45 FAILED/ERROR
+   IDs at base and tip, with **0 new**; the pre-existing elapsed-time helper is
+   watchdog-terminated in both lanes.
+5. C5 candidate `local-20261212-d3c-per-call-runner` @
+   `53f38821fbb979b679e72de750d8e7b655ad605b` passes the provider derived from
+   `d3c_namespaces.verify_seed`. A synthetic production-roster C5 -> real harness
+   -> C7 test passes, including exact seed law, schema, four verify charges and
+   six total worker runs. No outcome or analysis semantics change.
+
+The independent tier-E review is
+`docs/r1/reviews/D3C_PER_CALL_VERIFY_SEED_INDEPENDENT_REVIEW_20261212.md` at
+review tip `377c27b11b2d41d0ccef4b37d49a06100da79b96`, SHA-256
+`4b155c9f4286331698d577ae1dfd71f2cb62cdf87ea99efe3c9b1a2aadf8d95a`:
+**FINAL VERDICT: ACCEPTED**, with no blocking, major or minor findings. The
+Paper B matched suite has the same 89 FAILED/ERROR IDs at base and tip, with zero
+new failures. `fixed_pair` remains supported but is not selected;
+`separate_shared_setup` remains refused and is outside this stage.
+
+## 8. Production requirements
+
+### 8.1 Worker environment, placement and cost
+
+Use `/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python` for the two image tasks
+and `/home/dowling/r1_tracks/t1_tasl/envs/jax312/bin/python` for Breakout.
+The preflights used Python 3.12.16 and NumPy 2.5.4 with torch 2.6.0+cu124
+or JAX 0.4.35. Re-stage each node from the pinned harness and verify the
+runtime, manifest list and data hashes before admission. Record the exact
+environment in the launch binding.
+
+| Node | Environment | Observed peak (MiB) | Manifest-list SHA-256 | Data-manifest SHA-256 |
+|---|---|---:|---|---|
+| `mlab_cifar10` | `torch312` | 1,110 | `1693274e5c77288a4c62c0a3d1338ca2bf3db32a50aba8ab2aaae81d01754e46` | `43fdf860d14167926815428e09cb507f491cc7504fec8fd228bc2d8974f408a3` |
+| `mlgym_fmnist` | `torch312` | 990 | `a53c0d8e4a1ec4e814a0b3d71dccc5d04ebcfab32262887d2de1718cd72a02bd` | `24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32` |
+| `mlgym_breakout_minatar` | `jax312` | 952 | `36cd924f98e66b3c82664ee1b540551d766fea36044b184fce122102d667094e` | None (gymnax simulator) |
+
+CIFAR-10 passed three seeds after an import-order failure on the first
+attempt. Preserve both records. Breakout passed three seeds. Fashion-MNIST
+has the eight-campaign smoke and the separate worker peak measurement.
+These checks establish feasibility only.
+
+Reserve **at least 1,110 MiB** for the worker on every node. The smoke’s
+1,024 MiB falls 86 MiB short on CIFAR-10. Reserve 9,360 MiB for the sidecar
+and 2,048 MiB headroom. The measured sidecar increment was 9,346 MiB
+(9,748 total less 402 idle), leaving 14 MiB within its reserve. At the
+minimum worker reserve, require 12,518 MiB free before placement. In the
+preflight accounting, 24,564 − 402 − 9,360 = 14,802 MiB remained after
+sidecar placement. Subtracting the full 12,518 MiB requirement from that
+remainder gives 2,284 MiB in that conservative check. Breakout’s reported
+2,442 MiB used its measured 952 MiB peak. Use the full reserve for admission.
+Recheck actual free memory and enforce zero forecast/training overlap.
+
+The reviewed projection for 144 campaigns is **77.68 GPU-h** centrally
+(61.89 lower scenario, 133.74 with all calls at the Breakout sensitivity).
+Report the 150 GPU-h line before signature. Count all held leases once per
+physical card, including staging, proposer/watchdog, failed attempts and
+retries. Separate deployment, verification, sidecar and audit costs. Notify
+the author immediately at the first crossing and continue unless a separate
+STOP applies. The smoke used 13.56 GPU-h across all attempts including
+staging. Keep those engineering charges separate from production.
+
+### 8.2 Card sharing and monitor failures
+
+Apply R1-D3C-FOREIGN-SHARE. Require zero foreign processes at admission
+and each campaign end. Wait for a busy card before admission. A mid-run
+sighting alone allows the campaign to continue. Log sample index and time,
+count and memory in `co_tenancy` without any foreign PID. Mark both run and
+campaign `card_to_itself = false`. Preserve the start and end observations.
+A shared-card timeout or OOM, kill, reset or lost connection stops the
+attempt as infrastructure loss. Only an exclusive campaign can incur a
+proposal failure from the G.1b time budget. Preserve baseline STOP rules.
+
+R1-D3C-MONITOR-RETRY still bounds sampling. On an OS error, nonzero exit,
+signal, five-second probe timeout or unparsable result, retry the failed
+sample at most three times with 0.5, 1 and 2 seconds of backoff. Log every
+error and retry with foreign PIDs removed. The initial probe and three
+retries bound the nominal gap at about 23.5 seconds. Three failed retries
+STOP. A successful sample follows the sharing rule above, which supersedes
+the earlier immediate STOP on any sighting. This retry applies only to
+monitoring and never repeats a scientific observation.
+
+### 8.3 Proposer release
+
+Use the [sidecar launcher](../reports/20261214-10-consolidated/evidence/d3c_sidecar_launcher.py)
+at the header hash. Rehash `d3c_health_adapter.py` against the bound
+[proposer record](https://github.com/dowlingwong/Agent_paper_B/blob/b0fa4853165adc47807f0bad8e759fea5366419f/reports/20261215-10-launch08-final/evidence/proposer/run-record.txt).
+Require the fixed [release watchdog](https://github.com/dowlingwong/Agent_paper_B/blob/65e4f7b38ff2cc67fb76a96da9ca90933a7c2d3c/tools/d3c_proposer_release_watchdog.py)
+and its test `r1/tests/test_d3c_proposer_release_watchdog.py`
+(`8bb971ce7e20be93e273f485b51decc051f844c660b6bd2700939a6001e747b6`).
+The [watchdog review](https://github.com/dowlingwong/Agent_paper_B/blob/15e2cc787c1e352e542b53bc54cf1482275198f6/REVIEW.md)
+(`63a18f35184fb8c8b672c38b11cef5252d4a0f03e5fb57e49eedefb47105419b`)
+accepted the candidate with M1–M4 subject to the matched paper suite.
+The coordinator must record the accepted hash. Never reuse the launch-08
+watchdog, runtime, attestation or lease.
+
+On TASL-7 start the watchdog with `9>&-` and close inherited descriptors
+above stderr at startup. Bind only to the Tailscale interface and keep the token private (mode `0600`).
+Check `GET /health` for `released=false` and `armed=false` while staged.
+At driver start, send the first authenticated `POST /heartbeat` and verify
+`armed=true`. Send a heartbeat
+about every five seconds while the wrapper and driver are live. Preserve
+the driver exit code and request authenticated `POST /release` on every
+exit or catchable termination signal (`EXIT`, `INT`, `TERM`, `HUP`). On heartbeat loss, require automatic
+release and `trigger = "heartbeat_timeout"` in `release-record.json`.
+
+Release must finish within 60 seconds even if the wrapper dies abruptly.
+The candidate’s 30-second silence default plus bounded shutdown waits
+can exceed that limit once polling and recording are included (M1).
+Before launch, bind and verify an argv and shutdown budget with sufficient
+slack. Test loss of the wrapper, record status and lease freedom. Exit zero
+alone cannot prove release (M4). Retain G8-2 process checks and manual
+release fallback for the owned proposer. Stop on unresolved ownership.
+
+### 8.4 Attempt integrity and retries
+
+No automatic infrastructure rerun (`max_infra_reruns = 0`). On an
+allowlisted R1-CARD-SHARE loss, halt dispatch, preserve and seal the
+attempt, reconcile jobs, leases and charges, and report it. Only a fresh
+coordinator authorization and binding can repeat the whole affected
+production attempt (all 144 campaigns) in a new root on the same hardware
+class, with unchanged seeds, policies and caps. Bind `d3c_prior_attempts/v1`
+by hash with every prior STOP and its paper and harness commits. Never
+selectively replace a root, combine attempts or retry a scientific result.
+A refusal or uncertain job state permits only reconciliation and escalation.
+
+## 9. Review and launch gates
+
+1. **Before signature.** Confirm the frozen policies, all §3–4 pins, §6
+   fallback mapping, C6 audit reuse, launch machinery and projection.
+   Rehash artifacts and resolve the watchdog conditions. Obtain fresh,
+   committed Tier E acceptance of this declaration and the exact code
+   under R1-PROCESS-TIERS. The coordinator records the stage decision,
+   signature and PLAN row under R1-COORDINATOR-EXPERIMENT-AUTHORITY.
+2. **Before production.** Require a separately reviewed, signed and
+   published launch note and binding addendum. Bind the actual production
+   driver, wrapper, runtime, argv, hardware, ownership and input hashes.
+   At the final commits regenerate final and launch fixture receipts,
+   check identity on all three nodes, exercise sidecar faults and verify
+   the cost and audit paths. Require independent launch-commit acceptance,
+   matched full paper and harness suites with zero new failures and no
+   required test skipped. Smoke-only exclusions confer no new waiver.
+3. **Dispatch.** Apply R1-BC-BATCH-POLICY and [BATCH_EXECUTION](../runbooks/BATCH_EXECUTION.md)
+   under the signed manifest. Keep each start with all four arms and their
+   audits. Preserve order and enforce isolation, reservations, health,
+   unique ownership and verified receipts. Resolve existing IDs before
+   submitting. No automatic transition from smoke or into analysis.
+4. **STOP.** A missing or mismatched pin, invalid seed, failed pairing,
+   wrong hardware, unchecked artifact, nonfinite or failed audit, budget
+   violation, data-boundary breach or evidence change stops the line.
+   Preserve and report the scene. The author decides evidence-validity
+   STOPs and changes to claims or scope. Keep smoke and campaign data out
+   of training and arm selection. Any protected access or supersession
+   requires its own authority under R1-COORDINATOR-PROTECTED-AUTHORITY.
