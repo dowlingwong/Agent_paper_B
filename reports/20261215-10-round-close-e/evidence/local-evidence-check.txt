@@ -1,0 +1,25 @@
+utc=2026-12-15T08:07:29Z
+--- r3-compute-items evidence SHA256SUMS (19 entries) ---
+./AUDIT_INCLUSIVE_PROJECTION_20261215.md: OK
+./audit_inclusive_projection.json: OK
+./job-b-failed/focused/compare.json: OK
+./job-b-failed/focused/watchdog.log: OK
+./job-b-failed/run.log: OK
+./job-b-failed/suite/progress.log: OK
+./job-b-failed/suite/STOP-new-ids.json: OK
+./job-c-pass/DONE: OK
+./job-c-pass/focused/compare.json: OK
+./job-c-pass/focused/watchdog.log: OK
+./job-c-pass/run.log: OK
+./job-c-pass/suite/paper-base.log: OK
+./job-c-pass/suite/paper-compare.json: OK
+./job-c-pass/suite/paper-tip.log: OK
+./job-c-pass/suite/progress.log: OK
+./PRODUCTION_DRIVER_DELTA_20261215.md: OK
+./production_driver_delta.json: OK
+./proposer_pins.json: OK
+./REVIEW_watchdog_hardened.md: OK
+rc=0
+--- job-c-pass inner manifest note ---
+job-c-pass/SHA256SUMS lists remote absolute paths under /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c; the copied files were verified by the outer manifest above.
+inner_manifest_lines=6

@@ -1,0 +1,77 @@
+{
+  "entries": {
+    "d3c-watchdog-fix-suites-20261215a": {
+      "host": "TASL-7",
+      "key": "d3c-watchdog-fix-suites-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux session d3c-watchdog-fix-suites-20261215a pane %0 pane_pid 3649437; root /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215a; script /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215a.sh sha256 ad3b38aee872d4d01a582b5a2b43b99f582da47237f66863d4f17d957d1e19c9; started 2026-12-15T06:08Z",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "ended_utc": "2026-12-15T06:06:00Z",
+        "evidence": "reports/20261215-10-watchdog-fix.md on coord/compute 8b6eac6b2; root /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215a preserved",
+        "exit": "1",
+        "reason": "focused watchdog test fixture mkdir() without parents (test-only); fixed in 65e4f7b38; preserved attempt a",
+        "state": "FAILED"
+      },
+      "terminal_recorded_utc": "2026-12-15T06:16:52+00:00",
+      "time": "2026-12-15T06:05:49+00:00"
+    },
+    "d3c-watchdog-fix-suites-20261215b": {
+      "host": "TASL-7",
+      "key": "d3c-watchdog-fix-suites-20261215b",
+      "kind": "tmux",
+      "remote_id": "tmux session d3c-watchdog-fix-suites-20261215b pane %1 pane_pid 3650763; root /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b; script /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b.sh sha256 52b71587d303c9934f1a34443687cea292e9d6566a361eff192445d0290158a0; started 2026-12-15T06:16Z",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "ended_utc": "2026-12-15T06:33:00Z",
+        "evidence": "reports/20261215-10-r3-compute-items/evidence/job-b-failed/ on branch compute-report-20261215-10-r3-compute-items",
+        "exit": "2",
+        "focused": "6 passed in 15.50s, 0 skips",
+        "reason": "STOP: new FAILED/ERROR ids at old tip 65e4f7b38 (test_trackp_cli/test_trackp_e0_v2; frozen 16:21? environment/concurrency suspected); preserved; not reused; superseded by job c on hardened tip 8f137627e",
+        "state": "FAILED"
+      },
+      "terminal_recorded_utc": "2026-12-15T07:31:41+00:00",
+      "time": "2026-12-15T06:10:01+00:00"
+    },
+    "d3c-watchdog-fix-suites-20261215c": {
+      "host": "TASL-7",
+      "key": "d3c-watchdog-fix-suites-20261215c",
+      "kind": "tmux",
+      "remote_id": "tmux d3c-watchdog-fix-suites-20261215c pane %2 pane_pid 3797622; root /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c; script sha256 a57c038f7d983fd38024519e9c904d1ae3dc1abe383359a8ebcfe129c00e0b06",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "ended_utc": "2026-12-15T07:29:25Z",
+        "evidence": "reports/20261215-10-r3-compute-items/evidence/job-c-pass/ on branch compute-report-20261215-10-r3-compute-items",
+        "exit": "0",
+        "focused": "9 passed in 18.34s, 0 skips",
+        "paper_compare": {
+          "base": "97417f5e7436b289a743199613d123ae86e6408b",
+          "base_errors": 11,
+          "base_failed": 97,
+          "base_skipped": 123,
+          "base_summary": "97 failed, 6573 passed, 123 skipped, 11 errors in 698.50s",
+          "excluded_ids": 0,
+          "missing_failure_error_ids": 0,
+          "new_failure_error_ids": 0,
+          "tip": "8f137627efdddde2d6cda92ee493057310930830",
+          "tip_errors": 11,
+          "tip_failed": 97,
+          "tip_skipped": 123,
+          "tip_summary": "97 failed, 6582 passed, 123 skipped, 11 errors in 719.34s",
+          "tip_tree": "5c49550835c5a79c3a4966623e60822f8f0bef47",
+          "zero_new_failures": true
+        },
+        "state": "COMPLETE",
+        "verdict": "PASS"
+      },
+      "terminal_recorded_utc": "2026-12-15T07:31:41+00:00",
+      "time": "2026-12-15T07:05:12+00:00"
+    }
+  },
+  "phase": "work",
+  "round": "3d95c40ff6184d6f9cfbec25a1c54199",
+  "time": "2026-12-15T08:04:33+00:00"
+}
