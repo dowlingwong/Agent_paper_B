@@ -1066,12 +1066,12 @@ def production_loss_plan(loss_type: str | None, runtime: Mapping[str, Any], *,
         return None
     context = dict(recovery_context or {})
     args = {
-        "confirmed_terminal_state": bool(context.get("confirmed_terminal_state", True)),
-        "charges_reconciled": bool(context.get("charges_reconciled", True)),
-        "leases_reconciled": bool(context.get("leases_reconciled", True)),
-        "inputs_unchanged": bool(context.get("inputs_unchanged", True)),
-        "fresh_path": bool(context.get("fresh_path", True)),
-        "same_hardware_class": bool(context.get("same_hardware_class", True)),
+        "confirmed_terminal_state": bool(context.get("confirmed_terminal_state", False)),
+        "charges_reconciled": bool(context.get("charges_reconciled", False)),
+        "leases_reconciled": bool(context.get("leases_reconciled", False)),
+        "inputs_unchanged": bool(context.get("inputs_unchanged", False)),
+        "fresh_path": bool(context.get("fresh_path", False)),
+        "same_hardware_class": bool(context.get("same_hardware_class", False)),
     }
     return plan_recovery(loss_type, runtime["recovery_policy"],
                          prior_losses_same_unit=prior_losses_same_unit, **args)
@@ -2028,18 +2028,31 @@ def exercise_production_real_fixture(spec: R.LaunchSpec, runtime: Mapping[str, A
 
 
 def apply_production_resource_classification(result: Any, arm: str, monitor: Any, outcome_mod: Any,
-                                              state: dict[str, Any], record: dict[str, Any]):
-    """Apply the PD-6 shared-card and A5-OOM rules to one production run."""
+                                              state: dict[str, Any], record: dict[str, Any],
+                                              campaign_state: dict[str, Any] | None = None):
+    """Apply the PD-6 shared-card and A5-OOM rules to one production run.
+
+    R4 §8.2 persists ``card_to_itself = false`` for the whole campaign once any
+    run saw a foreign process; a fresh per-run monitor cannot clear it.
+    """
     if getattr(monitor, "errors", None):
         raise ProductionStop(f"co-tenancy monitoring failed: {list(monitor.errors)[:3]}")
     run_dir = getattr(result, "run_dir", None)
     oom = S._run_log_oom(run_dir) if run_dir is not None else False
     timed_out = bool((getattr(result, "record", {}) or {}).get("process", {}).get("timed_out"))
     foreign = bool(getattr(monitor, "foreign_seen", False))
-    card_to_itself = not foreign
+    prior_card = bool(campaign_state.get("card_to_itself", True)) if isinstance(campaign_state, dict) else True
+    card_to_itself = prior_card and not foreign
+    if isinstance(campaign_state, dict):
+        campaign_state["card_to_itself"] = card_to_itself
+        if foreign:
+            campaign_state["foreign_seen"] = True
+        campaign_state["runs_seen"] = int(campaign_state.get("runs_seen", 0)) + 1
     if isinstance(getattr(result, "record", None), dict):
         result.record["card_to_itself"] = card_to_itself
+        result.record["campaign_card_to_itself"] = card_to_itself
     record["card_to_itself"] = card_to_itself
+    record["campaign_card_to_itself"] = card_to_itself
     classification = classify_resource_loss(arm, oom=oom, timed_out=timed_out,
                                             foreign_present=foreign, card_to_itself=card_to_itself)
     if classification is None:
@@ -2161,6 +2174,7 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
     state = {"shared_resource_loss": False, "infrastructure_failure": False,
              "sidecar_peak_memory_mib": 0, "sidecar_residence": [], "resource_classifications": [],
              "forecast_active": False}
+    campaign_flags: dict[tuple[str, str, int], dict[str, Any]] = {}
     cgroup_parent = Path(runtime["worker_cgroup_parent"])
     managers: dict[tuple[str, int], Any] = {}
 
@@ -2220,7 +2234,7 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
         deployment, sidecar_url, _adapter.build_prior("A1", node, constants)) for node in spec.nodes}
     a5_prior_holder = [a5_priors[spec.nodes[0]]]
 
-    def make_runner_factory(node: str, arm: str):
+    def make_runner_factory(node: str, arm: str, campaign_state: dict[str, Any]):
         cfg = runtime["nodes"][node]
         expected_pin = frozen_pins[node]
         start_code = cfg["start_code_sha256"]
@@ -2263,7 +2277,8 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
                     co_tenancy_records.append(record)
                     worker_intervals.append({"start_s": start - t0, "end_s": end - t0,
                                              "duration_s": end - start, "run_id": run_id, "node": node})
-                apply_production_resource_classification(result, arm, monitor, outcome_mod, state, record)
+                apply_production_resource_classification(
+                    result, arm, monitor, outcome_mod, state, record, campaign_state=campaign_state)
                 if result.outcome is not None and result.outcome.kind == outcome_mod.INFRASTRUCTURE_FAILURE:
                     state["infrastructure_failure"] = True
                 if register and evaluated is not None and result.record.get("executed") and \
@@ -2280,6 +2295,8 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
 
     def build_unit(arm: str, node: str, seed: int):
         cfg = runtime["nodes"][node]
+        campaign_state = {"card_to_itself": True, "foreign_seen": False, "runs_seen": 0}
+        campaign_flags[(arm, node, seed)] = campaign_state
         node_spec = node_specs[node]
         limits = build_resource_limits(spec, node, runtime, runner_mod)
         manager = manager_for(node, seed)
@@ -2310,7 +2327,7 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
             harness=campaign_mod, launch=spec, node_spec=node_spec, node_dir=Path(cfg["node_dir"]),
             manager=manager, limits=limits, controllers=controllers, keep_rules=keep_rules,
             unisolated_reason=runtime["unisolated_reason"], interpreter=cfg["interpreter"],
-            runner_factory=make_runner_factory(node, arm),
+            runner_factory=make_runner_factory(node, arm, campaign_state),
             max_infra_reruns=runtime["worker_retry_policy"]["max_infra_reruns"],
             data_manifest_sha256=cfg["dataset_manifest_sha256"],
             stop_on_record=lambda _record: bool(state["shared_resource_loss"] or state["infrastructure_failure"]))
@@ -2333,6 +2350,7 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
     factory.proposer_intervals = proposer_intervals
     factory.co_tenancy_records = co_tenancy_records
     factory.shared_resource_loss_state = state
+    factory.campaign_flags = campaign_flags
     factory.timed_a5_forecast = timed_a5_forecast
     return factory
 
@@ -2811,6 +2829,9 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     admissions.append({"arm": arm, "node": node, "instance_seed": seed,
                                        "worker": worker, "placement": placement,
                                        "end_worker": end_worker, "end_placement": end_placement,
+                                       "campaign_card_to_itself": getattr(
+                                           campaign_factory, "campaign_flags", {}).get(
+                                           (arm, node, seed), {}).get("card_to_itself", True),
                                        "co_tenancy": co_tenancy})
         if sidecar_started and sidecar is not None:
             sidecar.stop()
@@ -2914,7 +2935,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                 cleanup_errors.append(f"release guard: {type(release_exc).__name__}: {release_exc}")
         cleaned = True
         loss_type = classify_driver_loss(exc, state)
-        recovery_plan = production_loss_plan(loss_type, runtime) if loss_type else None
+        recovery_plan = production_loss_plan(loss_type, runtime, recovery_context={}) if loss_type else None
         stop_payload = {"schema": R.STOP_SCHEMA, "stage": STAGE, "classification": CLASSIFICATION,
                         "launch_id": spec.launch_id, "attempt": spec.attempt,
                         "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,

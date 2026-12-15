@@ -873,6 +873,19 @@ def test_production_pd9_recovery_flag_defaults_r2_and_work_only():
         args = dict(base)
         args[key] = False
         assert PX.plan_recovery("lost_verification_run", policy, **args)["action"] == "STOP"
+    runtime = {"recovery_policy": policy}
+    absent = PX.production_loss_plan("manager_transport_loss", runtime)
+    assert absent["action"] == "STOP" and absent["eligible"] is False
+    explicit = PX.production_loss_plan("manager_transport_loss", runtime, recovery_context=base)
+    assert explicit["action"] == "manual_recovery_required"
+    only_charges = dict(base); only_charges["charges_reconciled"] = False
+    assert PX.production_loss_plan("manager_transport_loss", runtime,
+                                   recovery_context=only_charges)["action"] == "STOP"
+    auto_runtime = {"recovery_policy": {"affected_work_only": False, "automatic_retry": True}}
+    assert PX.production_loss_plan("lost_verification_run", auto_runtime,
+                                   recovery_context=base)["action"] == "retry_affected_unit"
+    assert PX.production_loss_plan("manager_transport_loss", auto_runtime, recovery_context=base,
+                                   prior_losses_same_unit=1)["action"] == "STOP"
 
 
 def test_production_pd9_harness_campaign_binds_retry_and_per_call_provider(tmp_path):
@@ -1148,6 +1161,36 @@ def test_production_pd6_a5_oom_classification_is_wired_to_runner_helper(tmp_path
     assert PX.apply_production_resource_classification(
         normal, "A5", Monitor(False), outcome_mod, normal_state, normal_record) is None
     assert normal.record["card_to_itself"] is True and normal_record["card_to_itself"] is True
+    # R4 section 8.2 campaign-level sharing flag persists across runs and clears per campaign
+    campaign_state = {"card_to_itself": True}
+    first = Result(); first.run_dir = normal_dir; first.outcome = Outcome()
+    assert PX.apply_production_resource_classification(
+        first, "A5", Monitor(False), outcome_mod,
+        {"shared_resource_loss": False, "infrastructure_failure": False}, {"run_id": "s010"},
+        campaign_state=campaign_state) is None
+    assert campaign_state["card_to_itself"] is True
+    second = Result(); second.run_dir = oom_dir; second.outcome = Outcome()
+    second_class = PX.apply_production_resource_classification(
+        second, "A5", Monitor(True), outcome_mod,
+        {"shared_resource_loss": False, "infrastructure_failure": False}, {"run_id": "s011"},
+        campaign_state=campaign_state)
+    assert second_class["classification"] == "infrastructure_loss"
+    assert campaign_state["card_to_itself"] is False
+    third = Result(); third.run_dir = oom_dir; third.outcome = Outcome()
+    third_class = PX.apply_production_resource_classification(
+        third, "A5", Monitor(False), outcome_mod,
+        {"shared_resource_loss": False, "infrastructure_failure": False}, {"run_id": "s012"},
+        campaign_state=campaign_state)
+    assert third_class["classification"] == "infrastructure_loss"
+    assert third.record["campaign_card_to_itself"] is False
+    fresh_state = {"card_to_itself": True}
+    fresh = Result(); fresh.run_dir = oom_dir; fresh.outcome = Outcome()
+    fresh_class = PX.apply_production_resource_classification(
+        fresh, "A5", Monitor(False), outcome_mod,
+        {"shared_resource_loss": False, "infrastructure_failure": False}, {"run_id": "s013"},
+        campaign_state=fresh_state)
+    assert fresh_class["classification"] == "proposal_failure"
+    assert fresh_state["card_to_itself"] is True
     card = _admission_record(world["spec"], memory_free_mib=12518)
     assert PX.pre_admit_a5(world["spec"], world["runtime"], card)["verdict"] == "PASS"
     tight = _admission_record(world["spec"], memory_free_mib=12517)
@@ -1351,6 +1394,7 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
     assert len(summary["audits"]) == 144 and len(summary["campaign_ids"]) == 144
     assert summary["launch"]["schema"] == R.RUN_SCHEMA and summary["launch"]["campaigns"] == summary["campaign_ids"]
     assert summary["a5"]["forecasts"] == 36 * 19 and summary["a5"]["fallbacks"] == 0
+    assert all(row["campaign_card_to_itself"] is True for row in summary["admissions"])
     assert (out / "production-summary.json").is_file() and (out / "SHA256SUMS").is_file()
     # Driver-level loss classification and recovery policy flag (R2 default vs work-only/auto)
     runtime = launch["runtime"]
@@ -1359,14 +1403,20 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
     class ManagerTransportStop(Exception):
         pass
     assert PX.classify_driver_loss(ManagerTransportStop("x")) == "manager_transport_loss"
-    default_plan = PX.production_loss_plan("manager_transport_loss", runtime)
+    reconciled = {"confirmed_terminal_state": True, "charges_reconciled": True,
+                  "leases_reconciled": True, "inputs_unchanged": True,
+                  "fresh_path": True, "same_hardware_class": True}
+    assert PX.production_loss_plan("manager_transport_loss", runtime)["action"] == "STOP"
+    default_plan = PX.production_loss_plan("manager_transport_loss", runtime,
+                                           recovery_context=reconciled)
     assert default_plan["action"] == "manual_recovery_required"
     assert default_plan["recovery_unit"] == "complete_task_start_with_four_arms_and_audits"
     changed = {**runtime, "recovery_policy": {"affected_work_only": True, "automatic_retry": True}}
-    work_plan = PX.production_loss_plan("manager_transport_loss", changed)
+    work_plan = PX.production_loss_plan("manager_transport_loss", changed, recovery_context=reconciled)
     assert work_plan["action"] == "retry_lost_work_only"
     assert work_plan["recovery_unit"] == "lost_work_only"
-    assert PX.production_loss_plan("operator_error", runtime)["action"] == "STOP"
+    assert PX.production_loss_plan("operator_error", runtime,
+                                   recovery_context=reconciled)["action"] == "STOP"
     # A refused driver invocation records the recovery plan in the STOP payload.
     refusal_world = _world(tmp_path / "refusal", attempt="attempt-refusal")
     refusal_launch = _full_launch(tmp_path / "refusal", refusal_world)
@@ -1387,4 +1437,5 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
             lease_factory=FakeLease, fault_exerciser=lambda dep: {"synthetic": True})
     stop = json.loads((refusal_launch["out"] / "STOP.json").read_text(encoding="utf-8"))
     assert stop["loss_type"] == "manager_transport_loss"
-    assert stop["recovery_plan"]["action"] == "manual_recovery_required"
+    assert stop["recovery_plan"]["action"] == "STOP"
+    assert stop["recovery_plan"]["eligible"] is False
