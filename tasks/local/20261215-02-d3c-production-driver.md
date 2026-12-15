@@ -62,3 +62,12 @@ Writer (origin/coord/writer reports/20261215-01-r7-receipts.md, 03180ddc): durin
 health-check-failure and 3/3 monitor-start trials (C6 audits were fixed). The freeze must gate every new dispatch — worker runs, audits, manager calls —
 at one choke point checked immediately before each launch; in-flight work finishes. Tests for each path. Also: run the matched suite against the base the
 joint review names (state both bases explicitly) and fold in the r16 minors. Report the final tip; then I send R7 + the tip to the integrated Tier-E.
+
+## 15 Dec ~21:30 — integrated Tier-E: ACCEPT WITH CHANGES on a280d6dc (all earlier items closed; 82 focused pass; freeze choke point verified). Last fixes:
+1. **Recoverable infrastructure STOPs:** a failed /health at dispatch and the 3-failed-monitor STOP must record ALLOWLISTED structured loss types (e.g.
+   "proposer_health_lost", "monitor_lost") so the recovery run accepts them; identity mismatches stay hard STOPs. Add a coordinator-signed reclassification
+   record (schema + verification) for any other STOP the coordinator judges to be infrastructure. Test: >20 s network partition → watchdog exit → next
+   dispatch → structured STOP → recovery run proceeds.
+2. **Symlinked freeze marker:** treat as malformed → STOP (no busy loop); add a sleep/backoff in any gate wait. Test.
+3. Full matched suite on the LINUX launch interpreter at the final commits (run via Compute on TASL-7 if TASL-2 stays down — engineering, no lease of a busy
+   card). Independent review. Report the final tip; Writer then binds R8.

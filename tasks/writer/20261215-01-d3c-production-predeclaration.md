@@ -32,3 +32,7 @@ reported if too few pairs remain. (c) Audits: shared-card audit timeout/OOM = in
 ## 15 Dec ~17:25 — integrated Tier-E REVISE (narrow): prepare R7 after Local's next tip — signal-handled STOP + operator reconciliation record; heartbeat
 freeze-then-stop rule; coordinator-signed escalation for a second loss on one campaign; two-host binding (port equality, TASL-7 attestation, live /health);
 max_tokens 4096; resolve §8.3/§8.5 as the reviewer's new section recommends (coord/coordinator reports/20261215-d3c-production-r3-review.md).
+
+## 15 Dec ~21:30 — integrated Tier-E ACCEPT WITH CHANGES on the code; R8 after Local's next tip: name the allowlisted infrastructure loss types
+(proposer health lost, monitor lost) and the coordinator-signed reclassification record; symlinked/malformed freeze marker → STOP; bind the Linux matched suite.
+Include the 150 GPU-h reporting line and the audit-inclusive projection (central 111.54 both leases) in the text I report to the author before signing.

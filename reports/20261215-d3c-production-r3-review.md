@@ -525,3 +525,137 @@ Accept the §8.5 table as the Gate-A acceptance list, with these changes before 
    - interrupt-k recovery during search and during C6, plus a kill/reset recovery through the operator tool.
 7. Report `max(150, reviewed central) = 150` GPU-h (plan 111.54) to the author. Then sign, followed by the
    separate production launch note and binding addendum.
+
+---
+
+# Integrated re-review — driver `a280d6dc`, R7 `3358d641` (15 Dec 2026, night)
+
+**Targets.** `origin/local-20261215-02-d3c-production-driver` @ `a280d6dc2414bff076d57c044485df57c86dd6b9`
+(tree `060e693c…`). R7 `docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R7.md` @ `3358d641`.
+Read-only; tests and probes run in shared scratch clones.
+
+**Verified.**
+- **Hashes.** All nine R7 §3.4 hashes match the bytes at `a280d6dc`: driver `d593d855…`, tree module
+  `85581ef1…`, runner `6ca8b0db…`, wrapper `9177031e…`, sender `2a525c21…`, watchdog `9f76088f…`, three
+  test files.
+- **Header and closure maps.** R7 header code fields match. Import-closure digests recomputed: paper 85
+  files `5246c8e4…`, harness 14 files `9caca05d…` ✓.
+- **Tree module.** `r1/c3/d3c_tree.py` (pinned baseline `863bb247…`) changed only to refuse a symlinked or
+  non-regular `SHA256SUMS`. R7 binds the new hash separately for production and keeps the baseline pin for
+  smoke history ✓. The C7 analysis bytes are unchanged (`da298be1…`).
+- **Focused lanes.** `test_d3c_production.py` + wrapper + watchdog tests: **82 passed, 0 skipped** (macOS, Python 3.12.8, harness `51c4a169`), matching R17's 82.
+
+## Verdict: ACCEPT WITH CHANGES (code); R7 not yet signable
+
+My five items are closed, and the freeze choke point works. One defect class remains in the
+loss-classification path: an *unstructured* STOP with `loss_type = null` can never be recovered. It is small to
+fix, but it can strand the stage, so it is mandatory before signature. Everything else is Gate A and host work.
+
+## My five items
+
+| Item | Status at `a280d6dc` |
+|---|---|
+| F1 kill/reset recovery | **Closed.** SIGTERM, SIGINT and SIGHUP handlers raise `StructuredDriverLoss(confirmed_kill_or_reset)` and seal a STOP. `reconcile_attempt_root` (CLI `--reconcile-root`) writes a signed `RECONCILIATION.json` (`host_or_kill`) for an unsealed dead root after verifying the signed note, binding and fresh-root declaration and every journaled completion's own seal. Both loss types are allowlisted. |
+| F2 freeze, not kill | **Closed.** The first `HEARTBEAT_FAILED` writes a sibling marker `<root>.heartbeat-freeze.json`, and `HEARTBEAT_OK` clears it. The driver is terminated (through the F1 handler, giving a structured STOP) only on sender exit, an identity change, or a marker write/clear failure. |
+| F3 second loss | **Closed.** A coordinator-signed `r1_d3c_recovery_escalation/v1` record, hash-bound in the prior-attempts receipt, authorizes one further attempt. Duplicates are refused. |
+| F4 two-host binding | **Closed in code.** `base_url` port must equal watchdog `--port`. A TASL-7 watchdog attestation (pid, `/proc` identity, argv, sha) is bound. `ReleaseGuard.check_health` requires `status=ok`, `released=false`, and `pid`/`proposer_dir`/`lease_path` equal to the attestation, plus an armed, non-decreasing heartbeat count with silence below the timeout. It runs at every dispatch. The live check needs Gate A on Linux. |
+| F5 minors | **Closed.** `max_tokens == 4096` is enforced (L1545). `ledger_run_ids` is now mandatory: a sentinel default fails closed. |
+
+## Freeze choke point — tried each dispatch kind during a freeze
+
+`_DispatchGate.wait_ready()` is the only gate, and it is called immediately before:
+- the manager LLM call (`timed_chat`);
+- every base worker run, which covers baseline, proposal, retry and verification runs: the harness
+  `campaign_v2_diff` launches all of them through `runner.run`, the only two launch sites (L666/L681);
+- every C6 audit seed (the audit runner's `run`);
+- campaign entry.
+
+Probe results with a marker owned by a live PID:
+
+| Probe | Result |
+|---|---|
+| Worker/verify run, manager call, audit seed (each gated call, live-owner marker) | **blocked** for the whole freeze, and proceeded only after the marker was removed (3/3) |
+| Marker owned by a dead PID | `StructuredDriverLoss` (allowlisted kill/reset) ✓ |
+| Malformed marker | STOP ✓ |
+| **Dangling symlink at the marker path** | `wait_ready` never returns: a **busy loop** that calls `check_health` (a GET to TASL-7) with no sleep. `_read_freeze_marker_owner` raises `FileNotFoundError`, which breaks the inner wait, and the outer loop sees `is_symlink()`. This is minor (only operator error or tampering creates it), but it hammers the watchdog. Treat a symlinked marker as malformed, which is a STOP. |
+
+An in-flight call is not interrupted; the gate sits before each launch. This matches R7 ("an in-flight call
+finishes without replay and the next call waits").
+
+## Remaining defect (mandatory)
+
+**G1. Unstructured STOPs are unrecoverable, and several are plainly infrastructure failures.**
+- Recovery requires the prior STOP's `loss_type` to be allowlisted (L4618). Reconciliation refuses any root
+  that already has `STOP.json`. The escalation record covers only second losses.
+- `classify_driver_loss` still matches exception text. I confirmed `None` for:
+  - **a failed `/health` GET at the dispatch gate** ("the release watchdog /health failed: …"), which
+    `ReleaseGuard._open_json` raises as a plain `ProductionStop`;
+  - **the R1-D3C-MONITOR-RETRY three-failure STOP** ("co-tenancy monitoring failed: …").
+
+The gate makes thousands of `/health` calls in production (every worker run, call and audit seed: ~10^4).
+After a >20 s partition the watchdog releases the proposer and exits. The next gate call then fails with
+connection refused, and that would seal an unrecoverable STOP. The monitor STOP is the same class the smoke
+treated as an infrastructure loss (launch-06) and retried.
+
+Fix:
+1. Raise `StructuredDriverLoss(confirmed_lost_connection)` for watchdog transport errors and for
+   `released=true` observed at the gate.
+2. Raise a structured monitor-failure loss for three failed samples. That needs a new allowlisted type,
+   which R7 must name.
+3. Keep identity mismatches (pid, `proposer_dir`, lease) as non-recoverable STOPs.
+4. Add a coordinator-signed **reclassification** record, symmetric to the escalation record, for a sealed
+   STOP whose cause is later confirmed to be infrastructure. Otherwise any future unanticipated
+   infrastructure exception strands the stage.
+
+Test each path, then rebind and review.
+
+## R7 vs code
+
+R7 §§3.4, 6.2, 8.2–8.5 match the implementation as checked:
+- unit = interrupted campaign + audits;
+- freeze-then-stop wording;
+- escalation;
+- TASL-7 attestation and live `/health`;
+- `max_tokens` 4096;
+- mandatory ledger;
+- audit monitoring.
+
+Two gaps:
+- R7 is silent on G1. It should state which losses are structured and allowlisted, and the
+  reclassification route.
+- The matched suite is on Local's environment (169 F / 28 E / 178 skips at both `97417f5e` and
+  `a280d6dc`; ID-list sha `d140e87f…`). R7 rightly requires a comparison at the exact signed commits and
+  the six Linux checks. The earlier Linux run used the trackp-gpu venv on TASL-7 (97 F / 11 E / 123 skips
+  at `97417f5e`), so the launch receipt must name its interpreter and host.
+
+## Definitive list before the coordinator signs
+
+1. **Code.** G1 (structured health/watchdog transport and released losses; structured monitor-failure loss;
+   signed reclassification record) and the symlinked-marker STOP. Rehash, re-run the focused lanes, and get
+   an independent code review of the delta.
+2. **Suites.** The matched full paper suite at the final tip against the exact signed base, on the Linux
+   launch interpreter (zero new FAILED/ERROR IDs, no required skip). Harness unchanged at `51c4a169`.
+3. **R8 text.** Bind the final commit, tree and hashes and the integration report. Add the G1 loss
+   taxonomy and reclassification rule. Everything else in R7 stays.
+4. **Independent joint Tier-E acceptance** of R8 and of that exact commit.
+5. **Author report.** Report `max(150, reviewed central) = 150` GPU-h (plan 111.54) to the author before
+   signing.
+6. **After signing, before production (not signature blockers, but no launch without them).**
+   - **Hosts.** TASL-2 back and healthy. TASL-7's foreign 6 GiB process gone; a ~19.6 GB proposer plus KV
+     likely cannot start beside it on 24 GB. Fresh post-signature proposer attestation and TASL-7 watchdog
+     attestation, staged with `9>&-`.
+   - **Gate A on TASL-2/TASL-7** under separate engineering authority. Cover R7 §8.3–8.5 in full, including:
+     - the six Linux checks;
+     - wrapper SIGKILL, driver loss, stalled client and failed release, all ≤ 60 s;
+     - a transient heartbeat failure → freeze → resume with no lost work;
+     - a >20 s partition → structured recoverable STOP (G1);
+     - a >600 s reply under a simulated clock;
+     - attestation at the 12 h and 24 h boundaries;
+     - sidecar peak at call 80;
+     - Breakout with no data directory, the 8 GiB scope and the fork/join probe;
+     - the 3 × 4 stub rehearsal through C6;
+     - interrupt-k recovery during search and during C6;
+     - kill/reset recovery through `--reconcile-root`;
+     - a second-loss escalation.
+   - **Launch.** Separately reviewed launch note and binding addendum (rebuilt `paper_file_pins` including
+     the new tree module).
