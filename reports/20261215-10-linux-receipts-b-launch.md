@@ -117,3 +117,11 @@ reconciled attempt a's journal entry to terminal `FAILED`; ran CPU-only without 
 permits on a busy card; preserved the assigned worktree and its staged changes untouched; used a
 separate clean report worktree under `$PAPERB_COMPUTE_STATE`; read no credential/token content and
 did not touch or name foreign GPU processes.
+
+**Local branch note (R1-LOCAL-BRANCH-LIMIT published at 22:59Z during this round).** The report
+worktree was created with a temporary local branch `compute-report-20261215-10-linux-receipts-b`
+just before that main was fetched; it is preserved at `2884d8126bacc4a57c1ab9726428d8b304b2f5a4`
+(remote copy `origin/compute-report-20261215-10-linux-receipts-b` and `origin/coord/compute`), the
+worktree is now detached at the report tip, and no job or pending check depends on the name. The
+local branch is released to the Coordinator for archival; the next report will use a detached
+worktree and push directly to `coord/compute` with no local branch.
