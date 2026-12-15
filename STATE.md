@@ -747,6 +747,9 @@ branches, detached work, coordinator archives accepted names each round). Branch
 (2884d812, durable on coord/compute, not checked out) → collector run. Linux receipts attempt a failed at roster probe (preserved), attempt b running.
 Writer reconciled R8 pins. DACBench cards to follow.
 
+**~23:15:** collector archived compute-report-20261215-10-linux-receipts-b → 20 local branches (limit OK). DACBench (R1-BC-DACBENCH) dispatched: writer/20261215-02
+definitions; local/20261215-03 LeadingOnes/OneMax kernels + ToySGD enumeration; compute/20261215-11 SGD-DL costing + checkpoint restoration (desk).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
