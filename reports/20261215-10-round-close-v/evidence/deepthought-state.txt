@@ -1,0 +1,53 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+capture_utc=2026-12-15T18:32:16Z
+--- condor_q -submitter dwong
+
+
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/15/26 19:32:16
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+--- condor_q all users
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/15/26 19:32:16
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+--- condor_status -total default/ETP
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   914     1     850        58       0          0      5        0      0
+
+         Total   914     1     850        58       0          0      5        0      0
+--- condor_status -pool c03-001-140.gridka.de -total (TOpAS)
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   129     3     109        14       0          3      0        0      0
+
+         Total   129     3     109        14       0          3      0        0      0
+--- nvidia-smi
+NVIDIA GeForce GTX TITAN X, 12288, 0, 0, 525.147.05
+NVIDIA GeForce GTX TITAN X, 12288, 0, 0, 525.147.05
+NVIDIA GeForce GTX TITAN X, 12288, 0, 0, 525.147.05
+NVIDIA GeForce GTX TITAN X, 12288, 0, 2, 525.147.05
+--- compute apps count/memory
+compute_app_count=0
+compute_app_total_mib=0
+--- own matching comm processes
+own_matching_count=0
+--- known fixture pid 3951598
+    PID USER         ELAPSED COMMAND
+3951598 dwong    22-17:35:02 python3
+--- disk
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                            1020G  385G  636G  38% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1001T  331T  76% /ceph

@@ -1,0 +1,31 @@
+capture_utc=2026-12-15T18:31:05Z
+--- from Mac: ssh tasl2 (ConnectTimeout=8)
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_tasl2_rc=255
+--- from Mac: ssh dowling@100.120.160.70 (ConnectTimeout=8)
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_ip_rc=255
+--- from Mac: ping 100.120.160.70
+Request timeout for icmp_seq 0
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+ping_rc=2
+--- from Mac: tailscale ping 100.120.160.70
+2026-12-15 19:31:25.315 Tailscale[90017:434249847] The read-connection to the DB=/Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-15 19:31:25.315 Tailscale[90017:434249847] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db.  Error=14. Cause=unable to open database file
+ping "100.120.160.70" timed out
+ping "100.120.160.70" timed out
+2026/12/15 19:31:35 no reply
+ts_ping_rc=1
+--- from Mac: tailscale status peer lines (masked)
+100.120.160.70  tasl-2.tail01023.ts.net   calt2008lzx@     linux    active; relay "lax"; offline, last seen 19h ago, tx 2964 rx 0  
+--- from TASL-7: ping/tcp22/tailscale ping
+2026-12-15T18:31:38Z
+2 packets transmitted, 0 received, 100% packet loss, time 1029ms
+
+ping_rc=1
+tcp22_rc=124
+ping "100.120.160.70" timed out
+no reply
+ts_ping_rc=1

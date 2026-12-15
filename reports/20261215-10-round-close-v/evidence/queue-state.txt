@@ -1,0 +1,100 @@
+capture_utc=2026-12-15T18:31:03Z
+refs:
+  main                             25c9355c9397dbaee27ee41f5073632fd9524faf
+  coord/coordinator                52ae135d200ec12d86c25168afe3ae24fe4f5964
+  coord/compute                    5b27102d022d61657e287c4c057bc1d6b8aff572
+  coord/local                      179af798f0743b918989c83f43e456978040c284
+  coord/writer                     03180ddc51d1e34653484de6a3094f335bf1cb4a
+  codex/paper-bc-restart-dec13     d24a0159efe51d4ca382e2299a9fb592050d93fa
+planning_ancestor_of_main=yes
+canonical_hashes_planning_vs_main:
+  canon/PAPER_B_PLAN.md planning=9c30a5c52c718409dda202952c9cfe69f4518d46 main=9c30a5c52c718409dda202952c9cfe69f4518d46 same=yes
+  canon/PAPER_C_PLAN.md planning=cf0bd99b47d561e6d8367c6250dc4ee4eb4f6819 main=cf0bd99b47d561e6d8367c6250dc4ee4eb4f6819 same=yes
+  canon/COMPUTE.md planning=2f22716144302164a0558b31111c81a38fb103ba main=2f22716144302164a0558b31111c81a38fb103ba same=yes
+  canon/agents/compute/SOUL.md planning=960149ccd43309c7da7bbbb515cc401660336a74 main=960149ccd43309c7da7bbbb515cc401660336a74 same=yes
+  docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md planning=1efb8e09feeb04da4513480c1bd312145f6b1cab main=1efb8e09feeb04da4513480c1bd312145f6b1cab same=yes
+  docs/r1/runbooks/BATCH_EXECUTION.md planning=d48247bf70c4389c50003c85dfa0448db9e1af33 main=d48247bf70c4389c50003c85dfa0448db9e1af33 same=yes
+  canon/README.md planning=a71303690b952b629fcae33f3a57db9dcc81d0d0 main=392a01303e46ec5da08f85638e531f1c23bdd657 same=no
+holder: holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B since: 2026-12-13T00:37Z 
+recent_coordinator_commits:
+  52ae135d2 2026-12-15 19:08:03 +0100 coord: 19:07 heartbeat
+  a4ddedf23 2026-12-15 18:38:02 +0100 coord: 18:37 heartbeat
+  14ffe22c7 2026-12-15 18:08:03 +0100 coord: 18:07 heartbeat
+  132db8f48 2026-12-15 17:38:02 +0100 coord: 17:37 heartbeat
+  ce7673311 2026-12-15 17:11:56 +0100 coord: integrated Tier-E narrow REVISE → Local + Writer R7
+  fe964cb72 2026-12-15 17:08:12 +0100 coord: 17:07 — integrated Tier-E re-review out
+  2cdf5ad01 2026-12-15 16:38:04 +0100 coord: 16:37 heartbeat
+  47fbf3c80 2026-12-15 16:08:10 +0100 coord: 16:07 — integration received; arg-validation fix to Local
+  6336c4d48 2026-12-15 15:38:05 +0100 coord: 15:38 heartbeat
+  1771e1ab5 2026-12-15 15:08:03 +0100 coord: 15:07 heartbeat
+  a7cd00adb 2026-12-15 14:38:03 +0100 coord: 14:37 heartbeat
+  791d79b5d 2026-12-15 14:08:03 +0100 coord: 14:07 heartbeat
+latest_coordinator_state_lines:
+322:**~17:25:** Paper C oracle study result VALID (2a80b690; byte-identical rerun; 32 gains recomputed) → merged code + sealed outputs + reviews to
+710:**~17:25:** integrated Tier-E REVISE (narrow): killed driver unrecoverable (no signal handlers / reconciliation tool); one heartbeat failure kills the driver;
+716:**18:07 heartbeat:** Writer delivered R7 (96763673) with reproductions of C6 dispatch and freeze-marker failures for Local; Local still on the narrow REVISE.
+719:**18:37 heartbeat:** Local still on the narrow-REVISE driver work (long round, active); Writer in round; TASL-2 still down.
+721:**19:07 heartbeat:** Local still in its narrow-REVISE round (new DSH round just began); Writer handed two C6 freeze timings (69ed9932); TASL-2 down.
+state_tail_19_07:
+**16:37 heartbeat:** Local on the argument-validation fix (active); Compute host probes; Writer idle. TASL-2 still down.
+
+**17:07 inspection:** Local argument-validation fix c65d43e0 (R13 ACCEPTED WITH MINORS; 42 tests); Writer bound R6 (90bee5d4) and noted two host-binding issues
+(URL port vs listener; proposer lease path) + R6 §8.3/§8.5 for the coordinator → integrated Tier-E re-review sent (R3 reviewer).
+
+**~17:25:** integrated Tier-E REVISE (narrow): killed driver unrecoverable (no signal handlers / reconciliation tool); one heartbeat failure kills the driver;
+second loss blocks forever; two-host binding gaps (port, TASL-7 paths, live /health); minors → Local (rulings in card) + Writer R7. Then matched suite, review,
+Tier-E, hosts (TASL-2 down; TASL-7 foreign 6 GiB vs ~19.6 GB proposer), Gate A.
+
+**17:37 heartbeat:** Local implementing the narrow-REVISE items (step 31); Writer prepared R7 dependencies; TASL-2 still down; TASL-7 foreign occupancy.
+
+**18:07 heartbeat:** Writer delivered R7 (96763673) with reproductions of C6 dispatch and freeze-marker failures for Local; Local still on the narrow REVISE.
+TASL-2 still down.
+
+**18:37 heartbeat:** Local still on the narrow-REVISE driver work (long round, active); Writer in round; TASL-2 still down.
+
+**19:07 heartbeat:** Local still in its narrow-REVISE round (new DSH round just began); Writer handed two C6 freeze timings (69ed9932); TASL-2 down.
+
+coord_compute_cards_dated_20261214_or_20261215:
+  count=0
+compute_cards_all_latest:
+tasks/compute/20261213-14-remote-storage-inventory.md
+tasks/compute/20261213-15-sweep1-table-hash.md
+tasks/compute/20261213-16-batch-accounting-fixes.md
+tasks/compute/20261213-17-gate-step5-attempt2.md
+tasks/compute/20261213-18-batch-gpu-conditions.md
+tasks/compute/20261213-19-ablation-inventory-addendum.md
+tasks/compute/20261213-20-remote-scratch-reclaim.md
+tasks/compute/20261213-90-storage-inventory.md
+handoff_scan_20261215_reports_from_coord_local_writer:
+  (no 'for: compute' handoff found in 20261215 reports)
+compute_branch_latest:
+  5b27102d0 2026-12-15 18:58:46 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU occupancy; deepthought idle; journal terminal reconciled
+  fff5b866f 2026-12-15 18:25:18 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU occupancy; deepthought idle; journal terminal reconciled
+  e4aedde18 2026-12-15 17:51:41 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU occupancy; deepthought idle; journal terminal reconciled
+  cff2bbe35 2026-12-15 17:17:30 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU occupancy; deepthought/pool idle; journal terminal reconciled
+  9db902325 2026-12-15 16:39:32 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU occupancy; deepthought/pool idle; journal terminal reconciled
+peer_recent_commits:
+  179af798f 2026-12-15 19:11:20 +0100 local/20261215-02 report: R7 narrow REVISE delivered at 4d9c7a8a1 (R16 accepted with minors)
+  e46c85c9e 2026-12-15 17:03:35 +0100 local/20261215-02 report: argument validation + R12 minors at c65d43e0f (R13 accepted with minors)
+  521ecdaf9 2026-12-15 15:43:00 +0100 Local round close: no runnable Local card after bd38a5cef integration delivery
+  03180ddc5 2026-12-15 19:16:34 +0100 writer/20261215-01: deliver R7 receipts and worker dispatch reproduction
+  69ed99327 2026-12-15 18:41:31 +0100 writer/20261215-01: hand off two C6 freeze timings and R7 at d1fca0d9
+  967636738 2026-12-15 18:06:18 +0100 writer/20261215-01: deliver R7 and reproduce C6 dispatch and freeze-marker failures
+assigned_worktree:
+  branch=compute-20261209-round155 head=b787b04b9bc52df53fcedafec55c928a1e639bcf
+  status_counts= 668 ?; 320 1;
+  staged_tracked_entries=320
+  untracked_entries=668
+latest_compute_card_tail:
+## 15 Dec ~07:55 — production R3 Tier-E REVISE: Compute items (see writer/20261215-01 for the full list)
+(a) proposer pin set (model id, file sha256, llama.cpp build, flags, decoding, schema) from the attestation; (b) production-driver delta list vs the smoke
+driver (roster, attestation-age rule for a multi-day run, the 600 s LLM transport timeout) — propose code or text; (c) recompute the 144-campaign projection
+INCLUDING audit runs (central / lower / stress); (d) watchdog: heartbeat must not outlive the wrapper, non-blocking server or ≤ 20 s per-request timeout,
+release within 60 s; finish the matched suite; then report the final hash.
+
+## 15 Dec ~08:45 — R3 compute items received (b91ae172): proposer pins, PD-1…PD-10, audit-inclusive projection (central 94.6–111.5 both leases; stress
+150.7–167.6 > 150 → report at first crossing), hardened watchdog 8f137627 (20 s timeouts, threaded, ~50 s worst-case release). Production driver code goes
+to Local (local/20261215-02); Compute supports TASL-2 test runs on request and finishes the watchdog matched suite; then R4 + code → fresh Tier-E.
+
+## 15 Dec ~10:45 — author says "tasl7好了": re-check TASL-2 (unreachable since ≈08:41Z) and TASL-7 at once; report reachability, uptime/reboot time, GPU
+state and whether our scopes, checkouts, locks and evidence roots survived (read-only). Do not start anything.
