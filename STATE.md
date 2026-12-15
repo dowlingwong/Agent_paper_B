@@ -696,6 +696,8 @@ fail-closed flag / audit monitor; TASL-2 still unreachable.
 
 **15:07 heartbeat:** Local long round on driver R11 (step 211, active); Writer in round; TASL-2 still unreachable.
 
+**15:38 heartbeat:** Local running suites for driver R11; Writer flagged R11 audit discrepancies vs R6 (5a17e4fe) for Local + the integrated review; TASL-2 down.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
