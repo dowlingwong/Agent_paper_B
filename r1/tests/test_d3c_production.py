@@ -17,6 +17,7 @@ import subprocess
 import sys
 import threading
 import time
+import types
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -3651,6 +3652,55 @@ def test_production_r7_killed_root_operator_reconciliation_and_recovery_start(tm
             evidence="tampered root", binding=tamper_binding, note=tamper_note,
             note_digest=tamper_note_digest,
             launch_spec_sha256=tamper_launch["launch_sha256"], now=datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc))
+    # R16 m1: positive sealed reconciliation for an ancestor base note and for
+    # a recorded harness supersession chain, not only an early refusal.
+    ancestor_commit = subprocess.check_output(
+        ["git", "-C", str(REPO), "rev-parse", "HEAD~1"], text=True).strip()
+    def reconciliation_binding(name: str, *, paper_commit: str | None = None,
+                               harness_commit: str | None = None,
+                               pin_supersessions: dict | None = None):
+        note_copy = dict(note)
+        if paper_commit is not None:
+            note_copy["paper_commit"] = paper_commit
+        if harness_commit is not None:
+            note_copy["harness_commit"] = harness_commit
+        digest = _hex(name + "-signed-note")
+        binding_copy = dict(binding)
+        binding_copy["note_sha256"] = digest
+        if pin_supersessions is not None:
+            binding_copy["pin_supersessions"] = pin_supersessions
+        return binding_copy, note_copy, digest
+    ancestor_binding, ancestor_note, ancestor_digest = reconciliation_binding(
+        "ancestor-reconciled", paper_commit=ancestor_commit)
+    ancestor_result = PX.reconcile_attempt_root(
+        out, spec, operator="operator-a", evidence="ancestor note accepted",
+        binding=ancestor_binding, note=ancestor_note, note_digest=ancestor_digest,
+        launch_spec_sha256=launch_sha, now=datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc))
+    assert ancestor_result["reconciliation"]["loss_type"] == "host_or_kill"
+    assert ancestor_result["reconciliation"]["campaigns_done"] == [
+        json.loads(path.read_text(encoding="utf-8"))["campaign_id"]
+        for path in progress_files]
+    assert (out / "RECONCILIATION.json").is_file()
+    T.verify_seal(out, required=("RECONCILIATION.json",))
+    (out / "RECONCILIATION.json").unlink()
+    (out / "SHA256SUMS").unlink()
+    old_harness = "d" * 40
+    supersession_chain = {
+        "harness_commit": [{
+            "from_sha256": old_harness, "to_sha256": spec.harness_commit,
+            "plan_row": "R1-D3C-ROUTE1-SUPERSESSION"}]}
+    chain_binding, chain_note, chain_digest = reconciliation_binding(
+        "chain-reconciled", harness_commit=old_harness,
+        pin_supersessions=supersession_chain)
+    chain_result = PX.reconcile_attempt_root(
+        out, spec, operator="operator-a", evidence="harness chain accepted",
+        binding=chain_binding, note=chain_note, note_digest=chain_digest,
+        launch_spec_sha256=launch_sha, now=datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc))
+    assert chain_result["reconciliation"]["loss_type"] == "host_or_kill"
+    assert (out / "RECONCILIATION.json").is_file()
+    T.verify_seal(out, required=("RECONCILIATION.json",))
+    (out / "RECONCILIATION.json").unlink()
+    (out / "SHA256SUMS").unlink()
     result = PX.reconcile_attempt_root(
         out, spec, now=datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc), **reconcile_args)
     record = result["reconciliation"]
@@ -3722,6 +3772,18 @@ def test_production_r7_killed_root_operator_reconciliation_and_recovery_start(tm
     assert stop2["recovery"]["reused_campaign_ids"] == record["campaigns_done"]
     assert stop2["recovery"]["new_campaign_ids"] == []
 
+def test_production_r7_seal_refuses_symlinked_sums_file(tmp_path):
+    root = tmp_path / "seal-root"
+    root.mkdir()
+    (root / "record.json").write_text("{}\n", encoding="utf-8")
+    outside = tmp_path / "outside.txt"
+    outside.write_text("keep me\n", encoding="utf-8")
+    (root / "SHA256SUMS").symlink_to(outside)
+    with pytest.raises(T.D3CTreeError, match="symlinked sums"):
+        T.seal(root)
+    assert outside.read_text(encoding="utf-8") == "keep me\n"
+
+
 def test_production_r7_dispatch_gate_freeze_resume_owner_loss_and_health(tmp_path):
     out = tmp_path / "attempt-01"
     out.mkdir()
@@ -3774,6 +3836,285 @@ def test_production_r7_dispatch_gate_freeze_resume_owner_loss_and_health(tmp_pat
             raise PX.ProductionStop("live watchdog health identity changed")
     with pytest.raises(PX.ProductionStop, match="health identity changed"):
         PX._DispatchGate(out, release_guard=FailingGuard()).wait_ready()
+    # A freeze that starts while the blocking health check is in flight must be
+    # re-read before dispatch; after resume the gate takes a fresh health check
+    # and still returns with the marker cleared.
+    class FreezeDuringHealthGuard:
+        def __init__(self):
+            self.calls = 0
+            self.cleared_at = None
+        def check_health(self, *, require_armed):
+            self.calls += 1
+            if self.calls == 1:
+                marker.write_text(json.dumps(marker_payload(os.getpid())), encoding="utf-8")
+                def clear():
+                    self.cleared_at = time.monotonic()
+                    marker.unlink()
+                threading.Timer(0.15, clear).start()
+            return {}
+    fresh_events: list[dict] = []
+    fresh_guard = FreezeDuringHealthGuard()
+    started = time.monotonic()
+    PX._DispatchGate(out, release_guard=fresh_guard, events=fresh_events).wait_ready()
+    finished = time.monotonic()
+    assert fresh_guard.calls == 2
+    assert fresh_guard.cleared_at is not None and finished >= fresh_guard.cleared_at
+    assert finished - started >= 0.1
+    assert not marker.exists()
+    assert [row["event"] for row in fresh_events] == ["heartbeat_freeze", "heartbeat_resume"]
+
+
+def test_production_r7_audit_runner_gates_consecutive_seeds_and_monitor_start(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    runtime = world["runtime"]
+    out = tmp_path / "attempt-01"
+    out.mkdir()
+    marker = PX._heartbeat_freeze_marker_path(out)
+    events: list[dict] = []
+    gate = PX._DispatchGate(out, events=events)
+    payload = {"schema": "d3c_heartbeat_freeze/v1", "reason": "heartbeat_failure",
+               "wrapper_pid": os.getpid(), "driver_pid": os.getpid(),
+               "written_utc": "2026-12-15T18:00:00Z"}
+    entries: list[tuple[str, bool, float]] = []
+    cleared: dict[str, float] = {}
+
+    def freeze(hold: float = 0.15):
+        marker.write_text(json.dumps(payload), encoding="utf-8")
+        def remover():
+            time.sleep(hold)
+            cleared[str(len(entries))] = time.monotonic()
+            marker.unlink(missing_ok=True)
+        threading.Thread(target=remover, daemon=True).start()
+
+    monitor_starts = {"count": 0}
+
+    class FakeMonitor:
+        foreign_seen = False
+        foreign_samples: list = []
+        errors: list = []
+        samples = 0
+        sidecar_peak_memory_mib = 0
+        def sample(self):
+            self.samples += 1
+        def start(self):
+            monitor_starts["count"] += 1
+            if monitor_starts["count"] == 1:
+                freeze()  # freeze begins inside the blocking monitor setup
+        def stop(self):
+            return None
+        def record(self, run_id, start_s, end_s):
+            return {"run_id": run_id, "start_s": start_s, "end_s": end_s,
+                    "duration_s": end_s - start_s, "samples": self.samples,
+                    "foreign_seen": False, "peak_foreign_count": 0,
+                    "peak_foreign_memory_mib": 0, "foreign_samples": [],
+                    "foreign_sample_times_s": [], "card_to_itself": True,
+                    "campaign_card_to_itself": True, "unknown_memory_samples": 0,
+                    "sidecar_peak_memory_mib": 0, "retry_count": 0,
+                    "retry_errors": [], "errors": []}
+
+    class Base:
+        def run(self, run_id, limits, **kwargs):
+            entries.append((run_id, marker.exists(), time.monotonic()))
+            if run_id == "audit-0":
+                freeze()  # freeze during in-flight seed 0; seed 1 must wait
+            return SimpleNamespace(
+                run_dir=None,
+                outcome=SimpleNamespace(kind="ok", reason="ok", value=0.5),
+                record={"process": {"timed_out": False}})
+
+    records: list = []
+    state = {"shared_resource_loss": False, "infrastructure_failure": False}
+    campaign_state = {"card_to_itself": True, "foreign_seen": False, "runs_seen": 0}
+    runner = PX._MonitoredAuditRunner(
+        Base(), spec=spec, runtime=runtime, node="mlab_cifar10", arm="A0", seed=71001,
+        audit_dir=tmp_path / "audit", audit_records=records, state=state,
+        monitor_factory=lambda *a, **k: FakeMonitor(), campaign_state=campaign_state,
+        dispatch_gate=gate)
+    runner.run("audit-0", None, train_seed=71001, split_seed=71001)
+    runner.run("audit-1", None, train_seed=71002, split_seed=71002)
+    assert [row[0] for row in entries] == ["audit-0", "audit-1"]
+    assert all(not row[1] for row in entries)
+    assert entries[0][2] >= cleared["0"]
+    assert entries[1][2] >= cleared["1"]
+    assert [row["event"] for row in events] == [
+        "heartbeat_freeze", "heartbeat_resume", "heartbeat_freeze", "heartbeat_resume"]
+
+
+def test_production_r7_factory_gates_manager_worker_and_verification_dispatch(tmp_path, monkeypatch):
+    world = _world(tmp_path)
+    launch = _full_launch(tmp_path, world)
+    spec = launch["spec"]
+    runtime = launch["runtime"]
+    out = tmp_path / "campaign-out"
+    out.mkdir()
+    marker = PX._heartbeat_freeze_marker_path(out)
+    events: list[dict] = []
+    gate = PX._DispatchGate(out, events=events)
+    started = time.monotonic()
+    cleared: list[float] = []
+    entries: list[tuple[str, str, bool, float]] = []
+    freeze_count = {"n": 0}
+
+    def freeze(hold: float = 0.15):
+        marker.write_text(json.dumps({
+            "schema": "d3c_heartbeat_freeze/v1", "reason": "heartbeat_failure",
+            "wrapper_pid": os.getpid(), "driver_pid": os.getpid(),
+            "written_utc": "2026-12-15T18:00:00Z"}), encoding="utf-8")
+        freeze_count["n"] += 1
+        def remover():
+            time.sleep(hold)
+            cleared.append(time.monotonic())
+            marker.unlink(missing_ok=True)
+        threading.Thread(target=remover, daemon=True).start()
+
+    # Freeze active before the campaign's first manager call.
+    freeze()
+    expected_pin = {"frozen.py": "h" * 64}
+    chat_calls: list[tuple[dict, bool, float]] = []
+
+    class FakeChat:
+        def __init__(self, base_url):
+            self.base_url = base_url
+        def __call__(self, payload):
+            chat_calls.append((dict(payload), marker.exists(), time.monotonic()))
+            return {"content": "{}"}
+
+    class FakeWorkingCopyRunner:
+        def __init__(self, spec_obj, tree, runs_root, *, frozen_pin=None, protect_paths=None):
+            self.node_root = Path(tree)
+        def run(self, run_id, limits, **kwargs):
+            entries.append(("run", run_id, marker.exists(), time.monotonic()))
+            if run_id == "worker-1":
+                freeze()  # in-flight worker finishes; verification must wait
+            return SimpleNamespace(
+                run_dir=None,
+                outcome=SimpleNamespace(kind="ok", reason="ok", value=0.5),
+                record={"executed": False, "process": {"timed_out": False}})
+
+    monitor_starts = {"n": 0}
+    class FakeMonitor:
+        def __init__(self, *args, **kwargs):
+            self.foreign_seen = False
+            self.foreign_samples = []
+            self.errors = []
+            self.samples = 0
+            self.sidecar_peak_memory_mib = 0
+        def start(self):
+            monitor_starts["n"] += 1
+            if monitor_starts["n"] == 1:
+                freeze()  # freeze begins inside monitor.start before the worker launch
+            self.samples = 1
+        def stop(self):
+            return None
+        def record(self, run_id, start_s, end_s):
+            return {"run_id": run_id, "start_s": start_s, "end_s": end_s,
+                    "duration_s": end_s - start_s, "samples": 1,
+                    "foreign_seen": False, "peak_foreign_count": 0,
+                    "peak_foreign_memory_mib": 0, "foreign_samples": [],
+                    "foreign_sample_times_s": [], "card_to_itself": True,
+                    "campaign_card_to_itself": True, "unknown_memory_samples": 0,
+                    "sidecar_peak_memory_mib": 0, "retry_count": 0,
+                    "retry_errors": [], "errors": []}
+
+    class V2DiffManager:
+        def __init__(self, chat, *args, **kwargs):
+            self.chat = chat
+        def __call__(self, payload):
+            return self.chat(payload)
+
+    class CampaignMod:
+        @staticmethod
+        def run_v2_diff_campaign(node_spec, node_dir, runs_root, manager, limits, budget, **kwargs):
+            manager({"proposal": True})
+            entries.append(("manager", "call", marker.exists(), time.monotonic()))
+            runner = kwargs["runner_factory"](
+                spec, tmp_path / "execution-tree", runs_root, frozen_pin=expected_pin)
+            runner.run("worker-1", None, train_seed=1, split_seed=1)
+            runner.run("verify-0", None, train_seed=2, split_seed=2)
+            return {}
+
+    class NodeSpec:
+        def __init__(self, name):
+            self.raw_sha256 = spec.node_spec_sha256[name]
+            self.frozen_paths = []
+        def to_base_node_spec(self):
+            return {}
+
+    class TrackGNodeSpec:
+        @classmethod
+        def from_mapping(cls, payload):
+            return NodeSpec(payload["name"])
+
+    class ResourceLimits:
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+    node_mod = types.ModuleType("node_mod")
+    node_mod.TrackGNodeSpec = TrackGNodeSpec
+    runner_mod = types.ModuleType("runner_mod")
+    runner_mod.WorkingCopyRunner = FakeWorkingCopyRunner
+    runner_mod.ResourceLimits = ResourceLimits
+    manager_mod = types.ModuleType("manager_mod")
+    manager_mod.V2DiffManager = V2DiffManager
+    campaign_mod = types.ModuleType("campaign_mod")
+    campaign_mod.run_v2_diff_campaign = CampaignMod.run_v2_diff_campaign
+
+    isolation = types.ModuleType("isolation")
+    isolation.frozen_file_hashes = lambda node_dir, paths: dict(expected_pin)
+    outcome_mod = types.ModuleType("outcome")
+    diff_support = types.ModuleType("diff_support")
+    diff_support.code_state_hashes = lambda *a, **k: ("hash", None)
+    trackg = types.ModuleType("autoresearch.trackg")
+    trackg.isolation = isolation
+    trackg.outcome = outcome_mod
+    autoresearch = types.ModuleType("autoresearch")
+    autoresearch.trackg = trackg
+    for name, module in (
+            ("autoresearch", autoresearch), ("autoresearch.trackg", trackg),
+            ("autoresearch.trackg.isolation", isolation),
+            ("autoresearch.trackg.outcome", outcome_mod),
+            ("autoresearch.trackg.diff_support", diff_support)):
+        monkeypatch.setitem(sys.modules, name, module)
+    monkeypatch.setattr(PX, "_load_production_harness",
+                        lambda rt: (tmp_path / "harness", campaign_mod, manager_mod,
+                                    node_mod, runner_mod))
+    monkeypatch.setattr(PX, "validate_production_runtime_files", lambda *a, **k: {})
+    monkeypatch.setattr(PX, "validate_node_roots", lambda *a, **k: {})
+    monkeypatch.setattr(PX.subprocess, "check_output",
+                        lambda *a, **k: spec.harness_commit + "\n")
+    monkeypatch.setattr(PX, "load_production_deployment",
+                        lambda *a, **k: (SimpleNamespace(digest=spec.pins["a5_model"]),
+                                         SimpleNamespace(), {"noise": {}}))
+    monkeypatch.setattr(PX, "NoReadTimeoutChat", FakeChat)
+    monkeypatch.setattr(PX.S, "_CoTenancyMonitor", FakeMonitor)
+    from r1.c3 import d3c_sidecar as sidecar_mod
+    from r1.c3.d3 import adapter as adapter_mod
+    prior = SimpleNamespace(digest="prior")
+    monkeypatch.setattr(sidecar_mod, "make_prior", lambda *a, **k: prior)
+    monkeypatch.setattr(adapter_mod, "build_prior", lambda *a, **k: prior)
+    factory = PX.build_production_campaign_factory(
+        spec, runtime, out, sidecar_url=runtime["sidecar_url"],
+        sidecar_state={"pid": None, "forecast_active": False},
+        deployment=SimpleNamespace(digest=spec.pins["a5_model"]), dispatch_gate=gate)
+    node = spec.nodes[0]
+    seed = spec.instance_seeds[node][0]
+    campaign = factory("A0", node, seed)
+    campaign(runs_root=tmp_path / "runs", record_gate=lambda record: None)
+    # One manager call, one worker run and one verification run; each launched
+    # only after its preceding freeze cleared and never with the marker present.
+    assert [entry[0:2] for entry in entries] == [
+        ("manager", "call"), ("run", "worker-1"), ("run", "verify-0")]
+    assert len(chat_calls) == 1
+    assert all(not entry[2] for entry in entries)
+    assert chat_calls[0][1] is False
+    assert len(cleared) >= 3
+    assert chat_calls[0][2] >= cleared[0]
+    assert entries[1][3] >= cleared[1]
+    assert entries[2][3] >= cleared[2]
+    assert not marker.exists()
+    assert [row["event"] for row in events] == [
+        "heartbeat_freeze", "heartbeat_resume"] * 3
 
 
 def test_production_r7_audit_runner_calls_dispatch_gate_before_run(tmp_path):
@@ -4099,3 +4440,73 @@ def test_production_r7_reconciliation_accepts_ancestor_note_and_harness_superses
             unrelated, launch["spec"], operator="operator-a", evidence="no chain",
             binding=binding, note=no_sup_note, note_digest=launch["note_sha256"],
             launch_spec_sha256=launch["launch_sha256"])
+    # R16 m2: a recorded harness chain is checked even when the note and spec
+    # name the same harness commit; a chain that starts elsewhere is rejected.
+    equal_note = dict(note)
+    equal_note["harness_commit"] = launch["spec"].harness_commit
+    wrong_from = dict(binding)
+    wrong_from["pin_supersessions"] = {
+        "harness_commit": [{"from_sha256": "c" * 40,
+                            "to_sha256": launch["spec"].harness_commit,
+                            "plan_row": "R1-D3C-ROUTE1-SUPERSESSION"}]}
+    with pytest.raises(PX.ProductionStop, match="without a recorded supersession"):
+        PX.reconcile_attempt_root(
+            unrelated, launch["spec"], operator="operator-a", evidence="wrong chain start",
+            binding=wrong_from, note=equal_note, note_digest=launch["note_sha256"],
+            launch_spec_sha256=launch["launch_sha256"])
+    # A gapped chain is malformed and refused.
+    gapped = dict(sup_binding)
+    gapped["pin_supersessions"] = {
+        "harness_commit": [
+            {"from_sha256": old_harness, "to_sha256": "a" * 40,
+             "plan_row": "R1-D3C-ROUTE1-SUPERSESSION"},
+            {"from_sha256": "b" * 40, "to_sha256": launch["spec"].harness_commit,
+             "plan_row": "R1-D3C-ROUTE1-SUPERSESSION"}]}
+    with pytest.raises(PX.ProductionStop, match="linear chain|gap|branch"):
+        PX.reconcile_attempt_root(
+            unrelated, launch["spec"], operator="operator-a", evidence="gapped chain",
+            binding=gapped, note=sup_note, note_digest=launch["note_sha256"],
+            launch_spec_sha256=launch["launch_sha256"])
+    # When a harness checkout is supplied, ancestry of every chain link is
+    # verified like effective_harness_commit; a synthetic non-ancestor refuses.
+    with pytest.raises(PX.ProductionStop, match="descendant|not a descendant"):
+        PX.reconcile_attempt_root(
+            unrelated, launch["spec"], operator="operator-a", evidence="bad ancestry",
+            binding=sup_binding, note=sup_note, note_digest=launch["note_sha256"],
+            launch_spec_sha256=launch["launch_sha256"], harness_root=REPO)
+
+
+def test_production_r7_reconciliation_rejects_root_symlinks_and_replaces_torn_seal(tmp_path):
+    world = _world(tmp_path / "world")
+    launch = _full_launch(tmp_path / "world", world)
+    out = launch["out"]
+    out.mkdir()
+    note_digest = launch["note_sha256"]
+    launch_sha = launch["launch_sha256"]
+    args = dict(operator="operator-a", evidence="root entries",
+                binding=launch["binding"], note=launch["note"],
+                note_digest=note_digest, launch_spec_sha256=launch_sha,
+                now=datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc))
+    outside = tmp_path / "outside.txt"
+    outside.write_text("keep me\n", encoding="utf-8")
+    (out / "SHA256SUMS").symlink_to(outside)
+    with pytest.raises(PX.ProductionStop, match="unexpected symlink"):
+        PX.reconcile_attempt_root(out, launch["spec"], **args)
+    assert outside.read_text(encoding="utf-8") == "keep me\n"
+    assert not (out / "RECONCILIATION.json").exists()
+    (out / "SHA256SUMS").unlink()
+    (out / "unexpected.bin").write_text("x\n", encoding="utf-8")
+    with pytest.raises(PX.ProductionStop, match="unexpected entry"):
+        PX.reconcile_attempt_root(out, launch["spec"], **args)
+    (out / "unexpected.bin").unlink()
+    # A torn SHA256SUMS from an interrupted seal is tolerated and replaced by
+    # the new reconciliation seal; an orphan progress temp is skipped.
+    (out / "SHA256SUMS").write_text("torn partial\n", encoding="utf-8")
+    (out / "progress").mkdir()
+    (out / "progress" / ".000.json.tmp-999").write_text("partial\n", encoding="utf-8")
+    result = PX.reconcile_attempt_root(out, launch["spec"], **args)
+    assert result["reconciliation"]["campaigns_done"] == []
+    assert result["reconciliation"]["failed_unit"]["campaign_id"]
+    assert (out / "RECONCILIATION.json").is_file()
+    assert "torn partial" not in (out / "SHA256SUMS").read_text(encoding="utf-8")
+    T.verify_seal(out, required=("RECONCILIATION.json",))

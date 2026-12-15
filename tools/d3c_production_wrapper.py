@@ -8,12 +8,17 @@ and preserves the driver's exit code.
 
 On the first failed heartbeat it writes a freeze marker beside the attempt
 root so the production driver starts no new campaign, logs and alerts, and
-waits; the marker is cleared when the sender reports HEARTBEAT_OK again.  Only
-a sender exit (after --max-failures failures) or a changed wrapper/driver
-process identity terminates the driver with SIGTERM (the driver seals a
-structured STOP through its signal handler).  A SIGKILL to this wrapper cannot
-be trapped; the sender stops beating when the wrapper PID disappears, so the
-watchdog's heartbeat timeout releases the proposer within its bounded window.
+waits; the marker is cleared when the sender reports HEARTBEAT_OK again.  The
+driver terminates with SIGTERM (sealing a structured STOP through its signal
+handler) when the sender exits after --max-failures failures, when the
+wrapper/driver process identity changes, or when the freeze marker cannot be
+written or cleared: an unwritable marker means the driver cannot see the
+freeze, and an uncleared marker leaves dispatch frozen indefinitely.  A sticky
+force-stop reason is retained even if a later marker clear succeeds, so an
+uncertain freeze can never silently resume dispatch.  A SIGKILL to this
+wrapper cannot be trapped; the sender stops beating when the wrapper PID
+disappears, so the watchdog's heartbeat timeout releases the proposer within
+its bounded window.
 
 The token is read from a private mode-0600 file, injected into the driver's
 environment under --token-env, and never printed or logged.
@@ -220,7 +225,8 @@ class Wrapper:
                 self.freeze_active = True
                 if not self._write_freeze_marker("heartbeat_failure"):
                     self.force_stop_reason = "freeze_marker_write_failed"
-                self.log("ALERT", reason="freeze_new_dispatch", cause="heartbeat_failure")
+                else:
+                    self.log("ALERT", reason="freeze_new_dispatch", cause="heartbeat_failure")
             if not self.first_heartbeat_failure.is_set():
                 self.first_heartbeat_failure.set()
                 self.log("ALERT", reason="first_heartbeat_failure",
@@ -343,6 +349,43 @@ class Wrapper:
             return False
         return True
 
+    def _watch_driver(self) -> None:
+        assert self.driver is not None
+        while self.driver.poll() is None:
+            if self.stop_requested is not None:
+                try:
+                    self.driver.send_signal(self.stop_requested)
+                except OSError:
+                    pass
+                break
+            if self.force_stop_reason is not None and self.freeze_reason is None:
+                self.freeze_reason = self.force_stop_reason
+                self.log("ALERT", reason="freeze_new_dispatch",
+                         cause=self.force_stop_reason)
+                self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
+                break
+            if self.sender is not None and self.sender.poll() is not None and self.driver.poll() is None:
+                self.freeze_reason = "heartbeat_sender_exit"
+                self.log("ALERT", reason="freeze_new_dispatch",
+                         cause="heartbeat_sender_exit", sender_rc=self.sender.returncode)
+                self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
+                break
+            now = time.monotonic()
+            if now - self.last_identity_check >= 0.5:
+                self.last_identity_check = now
+                if not self._check_identity():
+                    self.freeze_reason = "process_identity_changed"
+                    self.log("ALERT", reason="freeze_new_dispatch",
+                             cause="process_identity_changed")
+                    self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
+                    break
+            time.sleep(0.05)
+        if self.driver.poll() is None:
+            try:
+                self.driver.wait(timeout=self.args.freeze_grace_s)
+            except subprocess.TimeoutExpired:
+                self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
+
     def run(self) -> int:
         close_inherited_fds()
         try:
@@ -399,40 +442,7 @@ class Wrapper:
                  sender_pid=self.sender.pid)
 
         try:
-            while self.driver.poll() is None:
-                if self.stop_requested is not None:
-                    try:
-                        self.driver.send_signal(self.stop_requested)
-                    except OSError:
-                        pass
-                    break
-                if self.force_stop_reason is not None and self.freeze_reason is None:
-                    self.freeze_reason = self.force_stop_reason
-                    self.log("ALERT", reason="freeze_new_dispatch",
-                             cause=self.force_stop_reason)
-                    self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
-                    break
-                if self.sender.poll() is not None and self.driver.poll() is None:
-                    self.freeze_reason = "heartbeat_sender_exit"
-                    self.log("ALERT", reason="freeze_new_dispatch",
-                             cause="heartbeat_sender_exit", sender_rc=self.sender.returncode)
-                    self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
-                    break
-                now = time.monotonic()
-                if now - self.last_identity_check >= 0.5:
-                    self.last_identity_check = now
-                    if not self._check_identity():
-                        self.freeze_reason = "process_identity_changed"
-                        self.log("ALERT", reason="freeze_new_dispatch",
-                                 cause="process_identity_changed")
-                        self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
-                        break
-                time.sleep(0.05)
-            if self.driver.poll() is None:
-                try:
-                    self.driver.wait(timeout=self.args.freeze_grace_s)
-                except subprocess.TimeoutExpired:
-                    self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
+            self._watch_driver()
         finally:
             if self.sender is not None and self.sender.poll() is None:
                 try:

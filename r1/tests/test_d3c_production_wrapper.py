@@ -618,3 +618,62 @@ def test_wrapper_freeze_marker_replace_fallback_and_clear_failure(tmp_path, monk
     wrapper2.driver = types.SimpleNamespace(pid=os.getpid())
     wrapper2._activate_freeze("HEARTBEAT_FAILED")
     assert wrapper2.force_stop_reason == "freeze_marker_write_failed"
+    assert "freeze_new_dispatch" not in wrapper2.events
+
+
+def test_wrapper_force_stop_run_loop_terminates_driver(tmp_path, monkeypatch):
+    token_file = tmp_path / "token"
+    token_file.write_text(TOKEN + "\n", encoding="utf-8")
+    token_file.chmod(0o600)
+    log_path = tmp_path / "wrapper.log"
+    def make_wrapper(freeze_marker, driver_args):
+        args = types.SimpleNamespace(
+            token_file=str(token_file), log_path=str(log_path), token_env="D3C_WATCHDOG_TOKEN",
+            driver_args=driver_args, freeze_marker=freeze_marker, freeze_grace_s=2.0)
+        wrapper = W.Wrapper(args)
+        wrapper.sender = types.SimpleNamespace(poll=lambda: None, returncode=None)
+        return wrapper
+    def start_driver():
+        return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    def assert_stopped(wrapper, driver):
+        try:
+            wrapper._watch_driver()
+            deadline = time.monotonic() + 5
+            while driver.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.05)
+            assert driver.poll() is not None
+            assert wrapper.freeze_reason == wrapper.force_stop_reason
+        finally:
+            if driver.poll() is None:
+                driver.kill()
+                driver.wait(timeout=3)
+    # Both marker write paths fail: the freeze cannot be reported to the driver,
+    # so the run loop must terminate it instead of continuing to dispatch.
+    blocked_parent = tmp_path / "blocked-parent"
+    blocked_parent.write_text("not a directory\n", encoding="utf-8")
+    wrapper = make_wrapper(str(blocked_parent / "freeze-marker.json"), [])
+    driver = start_driver()
+    wrapper.driver = driver
+    wrapper._activate_freeze("HEARTBEAT_FAILED")
+    assert wrapper.force_stop_reason == "freeze_marker_write_failed"
+    assert "freeze_new_dispatch" not in log_path.read_text(encoding="utf-8")
+    assert_stopped(wrapper, driver)
+    assert "freeze_new_dispatch" in log_path.read_text(encoding="utf-8")
+    # A marker clear failure leaves the marker in place and force-stops too.
+    marker = tmp_path / "attempt-02.heartbeat-freeze.json"
+    wrapper_clear = make_wrapper(str(marker), [])
+    wrapper_clear.driver = start_driver()
+    wrapper_clear._activate_freeze("HEARTBEAT_FAILED")
+    assert marker.is_file() and wrapper_clear.force_stop_reason is None
+    real_unlink = Path.unlink
+    def failing_unlink(_self, *args, **kwargs):
+        raise OSError("simulated unlink failure")
+    monkeypatch.setattr(Path, "unlink", failing_unlink)
+    try:
+        wrapper_clear._clear_freeze("HEARTBEAT_OK recovered=1")
+    finally:
+        monkeypatch.setattr(Path, "unlink", real_unlink)
+    assert wrapper_clear.force_stop_reason == "freeze_marker_clear_failed"
+    assert marker.is_file()
+    assert_stopped(wrapper_clear, wrapper_clear.driver)
+    marker.unlink(missing_ok=True)

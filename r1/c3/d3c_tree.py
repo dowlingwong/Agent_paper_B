@@ -245,7 +245,12 @@ def seal(root: str | Path, *, sums_name: str = "SHA256SUMS") -> dict[str, str]:
         rel = _rel(path, root_path)
         entries[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
     text = "".join(f"{digest_value}  {rel}\n" for rel, digest_value in sorted(entries.items()))
-    (root_path / sums_name).write_text(text, encoding="utf-8")
+    sums_path = root_path / sums_name
+    if sums_path.is_symlink():
+        raise D3CTreeError(f"D.3c seal refuses a symlinked sums file: {sums_name}")
+    if sums_path.exists() and not sums_path.is_file():
+        raise D3CTreeError(f"D.3c seal refuses a non-regular sums path: {sums_name}")
+    sums_path.write_text(text, encoding="utf-8")
     return entries
 
 

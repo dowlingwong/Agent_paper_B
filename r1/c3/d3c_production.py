@@ -341,7 +341,15 @@ def _wait_for_heartbeat_resume(out_root: str | Path, events: list[dict[str, Any]
 
 
 class _DispatchGate:
-    """Per-dispatch heartbeat freeze marker and live watchdog health gate."""
+    """Single dispatch choke point: heartbeat freeze marker plus live health.
+
+    Every launch path calls :meth:`wait_ready` immediately before its actual
+    launch (worker or verification run, audit seed, manager call).  The check
+    re-reads the freeze marker after the blocking health request, so a freeze
+    that starts during the health check or during preceding blocking setup
+    cannot slip a launch through.  A wrapper that disappears while frozen seals
+    a structured loss; a malformed marker fails closed.
+    """
 
     def __init__(self, out_root: str | Path, *, release_guard: Any = None,
                  events: list[dict[str, Any]] | None = None):
@@ -350,9 +358,15 @@ class _DispatchGate:
         self.events = events if events is not None else []
 
     def wait_ready(self) -> None:
-        _wait_for_heartbeat_resume(self.out_root, self.events)
-        if self.release_guard is not None:
-            self.release_guard.check_health(require_armed=True)
+        while True:
+            _wait_for_heartbeat_resume(self.out_root, self.events)
+            if self.release_guard is not None:
+                self.release_guard.check_health(require_armed=True)
+            marker = _heartbeat_freeze_marker_path(self.out_root)
+            if not marker.exists() and not marker.is_symlink():
+                return
+            # A freeze began while the health request was blocking.  Wait for
+            # the resume, then take a fresh health/identity check before launch.
 
 
 def _read(path: str | Path, label: str, *, synthetic_fixture: bool = False) -> bytes:
@@ -2347,6 +2361,7 @@ def reconcile_attempt_root(root: str | Path, spec: R.LaunchSpec, *,
                            note: Mapping[str, Any] | None = None,
                            note_digest: str | None = None,
                            launch_spec_sha256: str | None = None,
+                           harness_root: str | Path | None = None,
                            now: datetime | None = None) -> dict[str, Any]:
     """Write a signed operator reconciliation record for an unsealed dead root.
 
@@ -2373,17 +2388,29 @@ def reconcile_attempt_root(root: str | Path, spec: R.LaunchSpec, *,
     except PUBLIC_ERROR as exc:
         raise ProductionStop(
             "the reconciliation note paper commit is not an ancestor of the launch commit") from exc
-    if note.get("harness_commit") != spec.harness_commit:
-        try:
-            supersessions = S._pin_supersessions(binding.get("pin_supersessions", {}))
-            S._check_pin_supersessions(supersessions, spec)
-        except PUBLIC_ERROR as exc:
-            raise ProductionStop(str(exc)) from exc
-        chain = supersessions.get("harness_commit")
-        if chain is None or chain[0]["from_sha256"] != note.get("harness_commit") or \
-                chain[-1]["to_sha256"] != spec.harness_commit:
+    try:
+        supersessions = S._pin_supersessions(binding.get("pin_supersessions", {}))
+        S._check_pin_supersessions(supersessions, spec)
+    except PUBLIC_ERROR as exc:
+        raise ProductionStop(str(exc)) from exc
+    harness_chain = supersessions.get("harness_commit")
+    note_harness = note.get("harness_commit")
+    if harness_chain is None:
+        if note_harness != spec.harness_commit:
             raise ProductionStop(
                 "the reconciliation note harness commit differs from the launch spec without a recorded supersession")
+    elif harness_chain[0]["from_sha256"] != note_harness or \
+            harness_chain[-1]["to_sha256"] != spec.harness_commit:
+        raise ProductionStop(
+            "the reconciliation note harness commit differs from the launch spec without a recorded supersession")
+    if harness_chain is not None and harness_root is not None:
+        try:
+            effective = S.effective_harness_commit(note, binding, harness_root=harness_root)
+        except PUBLIC_ERROR as exc:
+            raise ProductionStop(str(exc)) from exc
+        if effective != spec.harness_commit:
+            raise ProductionStop(
+                "the reconciliation effective harness commit differs from the launch spec")
     declaration = binding.get("launch_id_and_fresh_attempt_root")
     prefix = f"{spec.launch_id}:"
     if not isinstance(declaration, str) or not declaration.startswith(prefix) or \
@@ -2412,12 +2439,21 @@ def reconcile_attempt_root(root: str | Path, spec: R.LaunchSpec, *,
     # the new seal; require the attempt root to contain only attempt structure.
     allowed_top = {"progress", "audits", "proposer_renewals.jsonl", "analysis-inputs.json",
                    "SHA256SUMS", *spec.arms}
+    allowed_dirs = {PROGRESS_DIR, "audits", *spec.arms}
+    allowed_files = {"proposer_renewals.jsonl", "analysis-inputs.json", "SHA256SUMS"}
     for entry in sorted(root_path.iterdir()):
         name = entry.name
+        if entry.is_symlink():
+            raise ProductionStop(f"unexpected symlink in the reconciliation attempt root: {name}")
         if name in allowed_top:
+            if name in allowed_dirs and not entry.is_dir():
+                raise ProductionStop(
+                    f"reconciliation attempt root entry {name} is not a directory")
+            if name in allowed_files and not entry.is_file():
+                raise ProductionStop(
+                    f"reconciliation attempt root entry {name} is not a regular file")
             continue
-        if entry.is_file() and not entry.is_symlink() and \
-                name.startswith("sidecar-") and name.endswith(".log"):
+        if entry.is_file() and name.startswith("sidecar-") and name.endswith(".log"):
             continue
         raise ProductionStop(f"unexpected entry in the reconciliation attempt root: {name}")
     expected_units = roster_units(spec)
@@ -2578,6 +2614,7 @@ def reconcile_production_attempt(root: str | Path, note_path: str | Path, note_s
                                  launch_path: str | Path, launch_sha256: str,
                                  binding_path: str | Path, binding_sha256: str, *,
                                  operator: str, evidence: str,
+                                 harness_root: str | Path | None = None,
                                  now: datetime | None = None) -> dict[str, Any]:
     """CLI/operator entry point: verify the signed note/binding, then reconcile."""
     note, note_digest = load_production_note(note_path, note_sha256)
@@ -2589,7 +2626,8 @@ def reconcile_production_attempt(root: str | Path, note_path: str | Path, note_s
         raise ProductionStop("the production launch spec digest differs")
     return reconcile_attempt_root(
         root, spec, operator=operator, evidence=evidence, binding=binding,
-        note=note, note_digest=note_digest, launch_spec_sha256=launch_sha256, now=now)
+        note=note, note_digest=note_digest, launch_spec_sha256=launch_sha256,
+        harness_root=harness_root, now=now)
 
 def validate_production_launch(note: Mapping[str, str], binding: Mapping[str, Any], spec: R.LaunchSpec,
                                runtime: Mapping[str, Any], *, launch_spec_sha256: str,
@@ -2906,15 +2944,11 @@ def walk_production_paths(runtime: Mapping[str, Any], binding: Mapping[str, Any]
     checked.extend(_validate_argv_arguments(
         runtime, binding=binding, spec=spec, out_root=out_root,
         launch_materials=launch_materials, launch_material_digests=launch_material_digests))
-    for path_text, digest in argv_pins.items():
-        path = Path(path_text)
-        if not path.is_absolute() or not path.is_file():
-            raise ProductionStop(f"argv file pin is absent or not absolute: {path_text}")
-        actual = _sha_file(path)
-        if actual != digest or not S.HEX.fullmatch(str(digest)):
-            raise ProductionStop(f"argv file pin differs for {path_text}")
-        checked.append({"trail": "argv_file_pins", "path": str(path), "kind": "file", "sha256": actual})
-        seen.add(str(path.resolve()))
+    # Every argv_file_pins entry was already verified once as a declared file
+    # argument by _validate_argv_arguments (and unreferenced pins were refused);
+    # do not hash the same file a second time here.
+    for path_text in argv_pins:
+        seen.add(str(Path(path_text).resolve()))
     pinned_argv = runtime["pinned_argv"]
     batch = runtime.get("batch_dependencies")
     if not isinstance(batch, list) or any(not isinstance(item, str) for item in batch):
@@ -3722,6 +3756,10 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
         key = (node, seed)
         if key not in managers:
             def timed_chat(payload, _seed=seed):
+                # Single dispatch choke point immediately before the manager
+                # LLM call (outside the timed proposer interval).
+                if dispatch_gate is not None:
+                    dispatch_gate.wait_ready()
                 start = time.monotonic()
                 try:
                     return chat(payload)
@@ -3797,8 +3835,6 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
                 return env, applied
 
             def run(self, run_id, limits, **kwargs):
-                if dispatch_gate is not None:
-                    dispatch_gate.wait_ready()
                 ignored = set(cgroup_parent.iterdir()) if cgroup_parent.is_dir() else set()
                 monitor = S._CoTenancyMonitor(runtime, spec.worker["gpu_uuid"],
                                               sidecar_pid=sidecar_state.get("pid"),
@@ -3811,6 +3847,11 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
                 result = None
                 record = None
                 try:
+                    # Single dispatch choke point immediately before the base
+                    # worker (or verification) runner launches.
+                    if dispatch_gate is not None:
+                        dispatch_gate.wait_ready()
+                    start = time.monotonic()
                     result = super().run(run_id, limits, **kwargs)
                 finally:
                     end = time.monotonic()
@@ -4184,11 +4225,17 @@ class _MonitoredAuditRunner:
         return 0
 
     def run(self, run_id: str, limits: Any, **kwargs: Any):
-        if self.dispatch_gate is not None:
-            self.dispatch_gate.wait_ready()
         monitor = self._new_monitor()
         monitor.sample()  # start observation (sample 1)
         monitor.start()
+        try:
+            # Single dispatch choke point immediately before this audit seed's
+            # base runner launch (after the monitor/setup blocking work).
+            if self.dispatch_gate is not None:
+                self.dispatch_gate.wait_ready()
+        except BaseException:
+            monitor.stop()
+            raise
         started = time.monotonic()
         result = None
         error: BaseException | None = None
@@ -4605,8 +4652,6 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     if live:
         S._validate_live_checkout(repo, spec)
         S._validate_harness_checkout(runtime, spec)
-    out.mkdir(parents=True, exist_ok=False)
-    previous_signal_handlers, signal_state = _install_driver_signal_handlers()
     lease = None
     sidecar = None
     sidecar_started = False
@@ -4646,6 +4691,8 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     progress_chain_head: str | None = None
     progress_count = 0
     freeze_events: list[dict[str, Any]] = []
+    out.mkdir(parents=True, exist_ok=False)
+    previous_signal_handlers, signal_state = _install_driver_signal_handlers()
     try:
         for cid in completed_ids:
             info = completed_inputs[cid]
@@ -5203,7 +5250,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("note", "note-sha256", "binding", "binding-sha256", "launch", "launch-sha256",
-                 "runtime", "out-root", "operator", "evidence", "reconcile-root"):
+                 "runtime", "out-root", "operator", "evidence", "reconcile-root", "harness-root"):
         parser.add_argument(f"--{name}", required=False)
     args = parser.parse_args(argv)
     if args.reconcile_root:
@@ -5215,7 +5262,8 @@ def main(argv=None) -> int:
                 "--launch, --launch-sha256, --operator and --evidence")
         result = reconcile_production_attempt(
             args.reconcile_root, args.note, args.note_sha256, args.launch, args.launch_sha256,
-            args.binding, args.binding_sha256, operator=args.operator, evidence=args.evidence)
+            args.binding, args.binding_sha256, operator=args.operator, evidence=args.evidence,
+            harness_root=args.harness_root)
         print(json.dumps(result, indent=1, sort_keys=True))
         return 0
     for name in ("note", "note-sha256", "binding", "binding-sha256", "launch", "runtime", "out-root"):
