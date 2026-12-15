@@ -11,3 +11,8 @@ Tests for each PD item; focused lanes 0 skips; matched suite (0 new ids); indepe
 
 ## 15 Dec ~10:45 — author confirmed affected-unit recovery (R1-D3C-PRODUCTION-AUTHOR-RULINGS): make it the only behaviour (no flag needed); the analysis
 must carry card_to_itself per campaign so the excluding sensitivity analysis is possible.
+
+## 15 Dec ~11:10 — follow-up on the delivered driver (8a969c7e): Writer (R5 report 897e49b6) found the recovery path can still produce a plan that reopens
+completed work. Per R1-D3C-PRODUCTION-AUTHOR-RULINGS: remove `recovery_policy` options — recovery reruns ONLY the affected (lost) unit in a fresh attempt
+path; completed campaigns are immutable inputs (test: a recovery plan that touches a completed campaign STOPs). Carry card_to_itself per campaign into the
+analysis inputs (test). Same focused/matched/review routine; then R5 + driver go to Tier-E together.

@@ -1,4 +1,4 @@
-# State — 15 Dec 2026 · research `main` 3ab5a3be6 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 15 Dec 2026 · research `main` 25c9355c9 · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -666,6 +666,10 @@ classification discrepancy in R4 (d9e3fa23) — goes to the R4 Tier-E.
 
 **~10:45 (author):** agreed to all four R4 items → PLAN R1-D3C-PRODUCTION-AUTHOR-RULINGS on main; Writer → R5 without "pending author"; Local: affected-unit
 recovery only + card_to_itself carried for the sensitivity analysis. Author: "tasl7好了" → Compute re-checks TASL-2/TASL-7 reachability and state.
+
+**11:07 inspection:** Local delivered the production driver (8a969c7e; d3c_production.py new; runner additive; focused 23/0 skips; review ACCEPT WITH MINORS);
+Writer delivered R5 (a3231a33) applying the author rulings, flagging that the driver's recovery can still reopen completed work → Local follow-up (affected-unit
+only, card_to_itself carried). Tier-E of R5 + driver after that. TASL-2 still unreachable at 09:49Z; TASL-7 has a foreign 6 GiB process (not ours).
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
