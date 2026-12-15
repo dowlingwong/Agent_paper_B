@@ -1,6 +1,6 @@
 # Paper B · When does seeing the offered radius pay?
 
-16 December 2026 · writer/20261216-01 · v1 · **Unsigned Tier E draft. No run or read authorized.**
+16 December 2026 · writer/20261216-01 · v1.1 · **Unsigned Tier E draft. No run or read authorized.**
 
 [PLAN §10](../PLAN.md#10-open-decisions) R1-BC-DACBENCH and [§4E](../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#e-dacbench-controls-and-transfer) govern.
 Incorporate [definitions v1.1](DACBENCH_DEFINITIONS_20261215.md) at `11c9cdf358bc1b473719d299a9403b77427c143d`
@@ -57,8 +57,8 @@ digests across prices.
 
 Publish a prediction-only commit before **anyone** computes a validation map.
 Record its full SHA and SHA-256 of each file in a reviewed manifest supplement with grid, weights,
-code, fit digests and rules. The coordinator verifies publication and authorizes scoring
-separately. The scoring commit must descend from the freeze and verify every byte before
+code, fit digests and rules. The coordinator verifies publication and order. Dispatch scoring only
+within the exact Science Review decision after explicit clearance. The scoring commit must descend from the freeze and verify every byte before
 use. Record both SHAs, receipt times and first computation. No validation fixtures.
 Freeze `screen.jsonl` with raw and final price-independent predictions for both draws,
 all cells and refits. Withhold exact evaluation gains, price tags and outcomes until scoring.
@@ -84,7 +84,7 @@ on this grid. Replay checks paths independently under identical draws and suppli
 Require positive lower endpoints for **both** context minus informed error and informed
 minus context net gain. An upper endpoint at or below zero contradicts that component.
 Otherwise an interval touching zero is inconclusive. Report each verdict even when the
-other fails. A pass supports one-step screening at oracle prices. Audited terminal gain,
+other fails. The target is one-step screening at oracle prices. Audited terminal gain,
 noisy retention and reinvestment remain separate. This optional comparison never delays
 R1-SUBMISSION-MIN or changes the gate non-pass or D.3 contrasts.
 
@@ -97,8 +97,12 @@ For checks before the freeze use development fixtures only. Before fitting, pin 
 tests, host, memory and storage in the signed stage manifest. Check both paper registries,
 protected assignments and B D.3 for collisions including narrowed seeds. Reject unintended reuse.
 
-Require fresh independent acceptance of design and launch commits, coordinator signature
-and PLAN row under R1-COORDINATOR-EXPERIMENT-AUTHORITY, then strict checks.
+Under [R1-SCIENTIFIC-AUTHORITY](../../../canon/SCIENTIFIC_AUTHORITY.md), route Paper B
+alone through Design and independent Science Review as a `stage` case. No pooled test or
+multiplicity claim. Require unconditional Science Review ACCEPT on this exact note, proposal,
+budget and launch pins. Keep separate engineering reviews, the PLAN row and strict checks.
+The coordinator verifies the current decision ID and dispatches only within its bounds.
+Missing inputs, changed pins or a checker requiring the old signer block execution.
 Compute uses one serial CPU lane, zero GPU or model calls. Apply [batch safeguards](../runbooks/BATCH_EXECUTION.md)
 to eligible work. Reconcile IDs, intents, leases and charges before dispatch. Reserve peak
 writes plus outstanding reservations and 5 GiB free. No automatic scoring, retry or release.
@@ -108,11 +112,13 @@ Seal raw inputs, fits, decisions, exact tables, replay and checks outside Git at
 with exclusive creation, restricted access, immutable SHA256SUMS and terminal receipt.
 Record manifest, seal digest, coverage by unit and child, failures, actual CPU, memory,
 storage and authorized report under `docs/r1/reports/dacbench_b_cpu_v1/`.
-Expose only permitted metadata until separate reviewed release under R1-COORDINATOR-PROTECTED-AUTHORITY.
+Expose only permitted metadata. Each protected read or release requires its own Science Review
+approval and PLAN row. Preserve single-use and hash-only rules. Send released results to
+Science Review for interpretation and a separate support verdict. Cite that decision ID.
 
 **STOP.** On failed checks, prior exposure, uncertain ordering, leakage, drift, interference, unknown job,
 missing pair or receipt, invalid arithmetic or resource shortfall, freeze, preserve and alert
-the coordinator. Treat exposed cases as development only pending review.
+the coordinator. Escalate validity STOPs to the author. Treat exposed cases as development only pending review.
 Infrastructure loss gets no score. Never replace or impute. Withhold affected
 comparisons. Keep valid adverse results, ties and empty units with reasons. A failed scientific
 prediction is scored as declared and never retried.
