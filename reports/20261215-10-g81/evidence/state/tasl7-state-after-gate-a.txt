@@ -1,0 +1,67 @@
+== TASL-7 state after Gate A ==
+2026-12-15T02:03:00Z
+TASL-7
+-- tmux --
+d3c-proposer-watchdog-20261215a:bash:%0:3606460 bash
+-- processes --
+3606459       1 3606459 tmux new-session -d -s d3c-proposer-watchdog-20261215a bash /home/dowling/r1_tracks/proposer-g81-20261215a.sh > /home/dowling/r1_tracks/d3c_proposer_20261215a.tmux.log 2>&1
+3606460 3606459 3606460 bash -c bash /home/dowling/r1_tracks/proposer-g81-20261215a.sh > /home/dowling/r1_tracks/d3c_proposer_20261215a.tmux.log 2>&1
+3606462 3606460 3606460 bash /home/dowling/r1_tracks/proposer-g81-20261215a.sh
+3606466 3606462 3606460 bash /home/dowling/r1_tracks/proposer-g81-20261215a.sh
+3606961 3606462 3606961 /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui --host 0.0.0.0 --port 8095
+3607056 3606462 3607056 python3 /home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_health_adapter.py --bind 100.106.74.51 --port 8096 --pid 3606961 --lease /home/dowling/r1_locks/gpu0.lock
+3607513 3606462 3607513 python3 /home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py --proposer-dir /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer --lease /home/dowling/r1_locks/gpu0.lock --bind 100.106.74.51 --port 8097 --token-file /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt
+-- GPU --
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, NVIDIA GeForce RTX 4090, 21570 MiB, 24564 MiB, 580.196.07
+3606961, 21516 MiB
+-- lease lock --
+LEASE_LOCK_HELD
+-- token metadata only --
+600 65 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt
+-- proposer files --
+4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719  proposer-attestation.json
+3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d  proposer-identity.json
+011056d93338688d6a52bbced4289178a7a510b7958e0349aab1302347d6fadb  adapter-argv.json
+8c425ef1bf8afcb4b5fdd4f670466a3648d9f9cf6277ef2ed597890d4cbb6859  watchdog-health.json
+e26f856d95994204556b0de0d539862d21d63d47874605e298527951b682eb31  gpu-lease.json
+ae996280328b9d4761041510bff2e64a9d82fd572a6f5918e8c484aa503a7a5d  DONE
+f8b896d5b28bd7774acce12067e8ac5f8682333ba13ae896ceac7c83fb04bc62  SHA256SUMS
+D3C_PROPOSER_WATCHDOG_READY 2026-12-15T01:58:40Z
+-- run record --
+task compute/20261213-10 G8-1 (fresh TASL-7 proposer + release watchdog attestation)
+remote_name d3c-proposer-watchdog-20261215a
+host TASL-7
+lease /home/dowling/r1_locks/gpu0.lock
+gpu_uuid GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1
+server_pid 3606961
+adapter_pid 3607056
+watchdog_pid 3607513
+adapter_bind 100.106.74.51
+routable_base_url http://100.106.74.50:8096/v1
+watchdog_bind 100.106.74.51:8097
+adapter_sha256 02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d
+watchdog_sha256 747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209
+model_sha256 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75
+server_build_sha256 b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b
+observed_utc 2026-12-15T01:58:39Z
+adapter_argv {
+ "adapter_pid": 3607056,
+ "argv": [
+  "python3",
+  "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_health_adapter.py",
+  "--bind",
+  "100.106.74.51",
+  "--port",
+  "8096",
+  "--pid",
+  "3606961",
+  "--lease",
+  "/home/dowling/r1_locks/gpu0.lock"
+ ],
+ "bind": "100.106.74.51",
+ "llama_pid": 3606961,
+ "routable_base_url": "http://100.106.74.50:8096/v1",
+ "upstream": "127.0.0.1:8095"
+}
+watchdog_health {"lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3607513, "proposer_dir": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer", "status": "ok"}
+health {"status": "ok", "pid": 3606961, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock"}

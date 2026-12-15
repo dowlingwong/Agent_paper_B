@@ -1,0 +1,51 @@
+--- draft-v1/runtime-08.json	2026-12-15 03:03:50
++++ binding/runtime-08.json	2026-12-15 03:03:08
+@@ -84,23 +84,23 @@
+  "proposer_adapter": {
+   "argv": [
+    "python3",
+-   "/home/dowling/r1_tracks/d3c_proposer_20261214e/runtime/d3c_health_adapter.py",
++   "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_health_adapter.py",
+    "--bind",
+    "100.106.74.51",
+    "--port",
+    "8096",
+    "--pid",
+-   "3562378",
++   "3606961",
+    "--lease",
+    "/home/dowling/r1_locks/gpu0.lock"
+   ],
+-  "path": "/home/dowling/r1_tracks/d3c_proposer_20261214e/runtime/d3c_health_adapter.py",
++  "path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_health_adapter.py",
+   "sha256": "02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d",
+   "upstream": "127.0.0.1:8095"
+  },
+- "proposer_attestation_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_attestation.launch08.draft.json",
+- "proposer_attestation_sha256": "4890f2b26838e2c9031075c78b6740a0c3632894166570fd834e0c396fadcbae",
+- "proposer_identity_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_identity.launch08.draft.json",
++ "proposer_attestation_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_attestation.launch08.json",
++ "proposer_attestation_sha256": "4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719",
++ "proposer_identity_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/proposer_identity.launch08.json",
+  "proposer_identity_sha256": "3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d",
+  "proposer_release_watchdog": {
+   "argv": [
+@@ -118,13 +118,16 @@
+    "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt"
+   ],
+   "bind": "100.106.74.51",
+-  "health_url": "http://100.106.74.51:8097/health",
++  "health_url": "http://100.106.74.50:8097/health",
+   "path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py",
++  "pid": 3607513,
+   "port": 8097,
+-  "release_url": "http://100.106.74.51:8097/release",
++  "release_url": "http://100.106.74.50:8097/release",
+   "schema": "d3c_proposer_release_watchdog_binding/v1",
+   "sha256": "747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209",
+   "token_file": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt",
++  "token_file_mode": "0o600",
++  "token_file_present": true,
+   "token_in_bound_files": false
+  },
+  "proposer_server": {

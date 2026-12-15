@@ -1,0 +1,15 @@
+{
+ "addendum_sha256": "97f360d34deb403e505dbfbcae4b8cda0503be802fff7460d5e52b5923128c29",
+ "gate_scripts": {
+  "gate_a_dry_08_final.py": "3c0115daef934df573d3efac16104051541618114e8825d730cff9c1d47c9d38",
+  "run-gate-a-final-08.sh": "30ec9588ceb89229a3b7f37168992e1f6317e8be911de4bdf0a8bcfc34844c51",
+  "static_walk_08_final.py": "9bcc9de9b9c94c196a6b2780a69e622506aec3dc34a20b7c5955c0ccbfb6e573",
+  "watchdog_check_08_final.py": "a966ec01749b5e9271c708f63e309ee81fe21ce3946c415900461d78fa250e48",
+  "wrapper_trap_check_08_final.py": "26d8669602e184d73b7377cdb93285821c6bdacc78909729276d2aea82d5ed85"
+ },
+ "launch_spec_sha256": "8833c8849e21d92e21913c79d101100e972ee9f3096e29086bcaa7e7eaeacdf2",
+ "ok": true,
+ "run_launch_sha256": "2d3c040ac15daf62c336863e0ca3c903530a412d5802ce5006f37fb740f2f7ab",
+ "runtime_sha256": "7d41d8b7e4fa49981f5cdc45b4144f87c3de470f4abe84755c9b486c3f6abecd",
+ "watchdog_pid": 3607513
+}

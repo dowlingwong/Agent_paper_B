@@ -1,0 +1,38 @@
+[2026-12-15T02:03:17Z] Gate A final G8-1 launch-08: static walk
+PASS bindings, file pins, receipts, launch fixture, preconditions, prior attempts
+PASS check_preconditions: PASS campaigns 8
+PASS _validate_prior_attempts (retry validator): [1, 2, 3, 4, 5, 6, 7]
+PASS proposer_release_watchdog binding + sha256 + argv + wrapper EXIT/signal trap
+OUT_ROOT_ABSENT True
+STATIC_RC=0
+[2026-12-15T02:03:18Z] Gate A final G8-1 launch-08: driver dry walk incl. live proposer
+PASS validate_bindings (incl. static proposer attestation)
+PASS validate_runtime_files
+PASS _validate_launch_fixture_receipt: 21
+PASS check_preconditions: PASS campaigns 8
+PASS _validate_prior_attempts (retry validator): [1, 2, 3, 4, 5, 6, 7]
+PASS _validate_live_checkout
+PASS _validate_harness_checkout
+PASS static worker cgroup/own-pids: {"cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch08-20261215a.scope", "driver_cgroup": "/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch08-driver-20261215a.scope", "memory_max": "8589934592", "memory_swap_max": "0", "own_pids": [3362352]}
+PASS watchdog binding static + wrapper trap static
+PASS _validate_live_proposer: {"base_url": "http://100.106.74.50:8096/v1", "health": "ok", "host_attestation": {"base_url": "http://100.106.74.50:8096/v1", "gpu_model": "NVIDIA GeForce RTX 4090", "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "host": "TASL-7", "lease_held": true, "lease_path": "/home/dowling/r1_locks/gpu0.lock", "model_file_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75", "observed_utc": "2026-12-15T01:58:39Z", "pid": 3606961, "schema": "d3c_proposer_attestation/v1", "server_build_sha256": "b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b"}, "model": "gemma4_31b"}
+LIVE_PROPOSER_CHECKED True
+OUT_ROOT_ABSENT True
+DRYWALK_RC=0
+[2026-12-15T02:03:21Z] Gate A final G8-1 launch-08: live fork+join probe
+DRIVER_CGROUP /user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-launch08-driver-20261215a.scope
+CHILD_CGROUP /user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch08-20261215a.scope/ar_probe-launch08_3382805_208449986
+RUN_CGROUP /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-launch08-20261215a.scope/ar_probe-launch08_3382805_208449986
+RUN_PROCS []
+RUN_CGROUP_REMOVED True
+PROBE PASS
+PROBE_RC=0
+[2026-12-15T02:03:21Z] Gate A final G8-1 launch-08: rehearsal seal reverify
+REHEARSAL_SEAL_RC=0
+[2026-12-15T02:03:21Z] Gate A final G8-1 launch-08: wrapper EXIT/signal trap check
+PASS wrapper trap static + bash -n + dummy dynamic (rc 0, rc 7, SIGTERM -> 143; 3 POST /release)
+WRAPPER_TRAP_RC=0
+[2026-12-15T02:03:22Z] Gate A final G8-1 launch-08: live watchdog GET /health + TASL-2 token file 0600
+PASS watchdog binding static + live GET /health armed + token file 0600
+WATCHDOG_RC=0
+[2026-12-15T02:03:23Z] Gate A final G8-1 launch-08 done

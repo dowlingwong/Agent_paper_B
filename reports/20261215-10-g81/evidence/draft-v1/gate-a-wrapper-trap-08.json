@@ -1,0 +1,24 @@
+{
+ "bash_syntax_ok": true,
+ "driver_rc_preserved": true,
+ "dynamic_cases": [
+  {
+   "case": "exit_rc_0",
+   "returncode": 0
+  },
+  {
+   "case": "exit_rc_7",
+   "returncode": 7
+  },
+  {
+   "case": "sigterm",
+   "returncode": 143
+  }
+ ],
+ "pass": true,
+ "release_posts_received": 3,
+ "schema": "d3c_gate_a_wrapper_trap/v1",
+ "static_tokens_verified": true,
+ "token_preserved_in_header": true,
+ "wrapper_sha256": "5d8a8a9e78ac56bd8f6d58918da93c852305ef80cba677d3d86c3f68afaa49d7"
+}

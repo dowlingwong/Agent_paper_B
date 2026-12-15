@@ -1,0 +1,102 @@
+{
+ "changed_runtime_top_keys": [
+  "proposer_adapter",
+  "proposer_attestation_path",
+  "proposer_attestation_sha256",
+  "proposer_identity_path",
+  "proposer_release_watchdog"
+ ],
+ "new_hashes": {
+  "ADDENDUM_D3C_20261215I.md": "97f360d34deb403e505dbfbcae4b8cda0503be802fff7460d5e52b5923128c29",
+  "gate_a_dry_08_final.py": "3c0115daef934df573d3efac16104051541618114e8825d730cff9c1d47c9d38",
+  "launch-08.json": "8833c8849e21d92e21913c79d101100e972ee9f3096e29086bcaa7e7eaeacdf2",
+  "run-gate-a-final-08.sh": "30ec9588ceb89229a3b7f37168992e1f6317e8be911de4bdf0a8bcfc34844c51",
+  "run-launch-08.sh": "2d3c040ac15daf62c336863e0ca3c903530a412d5802ce5006f37fb740f2f7ab",
+  "runtime-08.json": "7d41d8b7e4fa49981f5cdc45b4144f87c3de470f4abe84755c9b486c3f6abecd",
+  "static_walk_08_final.py": "9bcc9de9b9c94c196a6b2780a69e622506aec3dc34a20b7c5955c0ccbfb6e573",
+  "watchdog_check_08_final.py": "a966ec01749b5e9271c708f63e309ee81fe21ce3946c415900461d78fa250e48",
+  "wrapper_trap_check_08_final.py": "26d8669602e184d73b7377cdb93285821c6bdacc78909729276d2aea82d5ed85"
+ },
+ "new_watchdog": {
+  "argv": [
+   "python3",
+   "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py",
+   "--proposer-dir",
+   "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer",
+   "--lease",
+   "/home/dowling/r1_locks/gpu0.lock",
+   "--bind",
+   "100.106.74.51",
+   "--port",
+   "8097",
+   "--token-file",
+   "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt"
+  ],
+  "bind": "100.106.74.51",
+  "health_url": "http://100.106.74.50:8097/health",
+  "path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py",
+  "pid": 3607513,
+  "port": 8097,
+  "release_url": "http://100.106.74.50:8097/release",
+  "schema": "d3c_proposer_release_watchdog_binding/v1",
+  "sha256": "747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209",
+  "token_file": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt",
+  "token_file_mode": "0o600",
+  "token_file_present": true,
+  "token_in_bound_files": false
+ },
+ "old_hashes": {
+  "ADDENDUM_D3C_20261215I.md": "ee47d9d5218d43c6d72fc6cffb38f879c69145af85ff1cb456beafbea153a1f3",
+  "launch-08.json": "e0a74e78979f756b8ea5240a9c194946430b7986c3afaf4227e566cb2e5cceac",
+  "run-launch-08.sh": "5d8a8a9e78ac56bd8f6d58918da93c852305ef80cba677d3d86c3f68afaa49d7",
+  "runtime-08.json": "6952c2c52070e16746645a7e68615b33c87432f3cbeddab9ce014490dcf68cc1"
+ },
+ "old_watchdog": {
+  "argv": [
+   "python3",
+   "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py",
+   "--proposer-dir",
+   "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer",
+   "--lease",
+   "/home/dowling/r1_locks/gpu0.lock",
+   "--bind",
+   "100.106.74.51",
+   "--port",
+   "8097",
+   "--token-file",
+   "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt"
+  ],
+  "bind": "100.106.74.51",
+  "health_url": "http://100.106.74.51:8097/health",
+  "path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py",
+  "port": 8097,
+  "release_url": "http://100.106.74.51:8097/release",
+  "schema": "d3c_proposer_release_watchdog_binding/v1",
+  "sha256": "747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209",
+  "token_file": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt",
+  "token_in_bound_files": false
+ },
+ "preserved_draft_v1": [
+  "ADDENDUM_D3C_20261215I.md",
+  "BUILD_SUMMARY.json",
+  "gate-a-08.exit",
+  "gate-a-08.txt",
+  "gate-a-dry-08.json",
+  "gate-a-watchdog-08.json",
+  "gate-a-wrapper-trap-08.json",
+  "gate_a_dry_08.py",
+  "launch-08.json",
+  "run-gate-a-08.sh",
+  "run-launch-08.sh",
+  "runtime-08.json",
+  "static_walk_08.py",
+  "watchdog_check_08.py",
+  "wrapper_trap_check_08.py"
+ ],
+ "proposer_adapter_argv_sha256": "011056d93338688d6a52bbced4289178a7a510b7958e0349aab1302347d6fadb",
+ "proposer_attestation_sha256": "4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719",
+ "proposer_identity_sha256": "3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d",
+ "rehearsal_seal_verified": true,
+ "schema": "d3c_launch08_g81_rebind/v1",
+ "watchdog_pid": 3607513
+}

@@ -1,0 +1,16 @@
+--- draft-v1/run-launch-08.sh	2026-12-15 03:04:01
++++ binding/run-launch-08.sh	2026-12-15 03:03:19
+@@ -17,10 +17,10 @@
+ NOTE_SHA=519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440
+ LAUNCH=$C/launch-08.json
+ RUNTIME=$C/runtime-08.json
+-LAUNCH_SHA=e0a74e78979f756b8ea5240a9c194946430b7986c3afaf4227e566cb2e5cceac
+-RUNTIME_SHA=6952c2c52070e16746645a7e68615b33c87432f3cbeddab9ce014490dcf68cc1
++LAUNCH_SHA=8833c8849e21d92e21913c79d101100e972ee9f3096e29086bcaa7e7eaeacdf2
++RUNTIME_SHA=7d41d8b7e4fa49981f5cdc45b4144f87c3de470f4abe84755c9b486c3f6abecd
+ WATCHDOG_SHA=747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209
+-RELEASE_URL=http://100.106.74.51:8097/release
++RELEASE_URL=http://100.106.74.50:8097/release
+ TOKEN_FILE=/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/d3c-proposer-release-token.launch08.txt
+ release_proposer() {
+   mkdir -p "$ATT" || true

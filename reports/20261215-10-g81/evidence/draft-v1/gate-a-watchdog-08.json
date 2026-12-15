@@ -1,0 +1,24 @@
+{
+ "draft": true,
+ "health": null,
+ "health_url": "http://100.106.74.51:8097/health",
+ "pass": true,
+ "schema": "d3c_gate_a_watchdog/v1",
+ "token_file_tasl2_present": false,
+ "watchdog_argv": [
+  "python3",
+  "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py",
+  "--proposer-dir",
+  "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer",
+  "--lease",
+  "/home/dowling/r1_locks/gpu0.lock",
+  "--bind",
+  "100.106.74.51",
+  "--port",
+  "8097",
+  "--token-file",
+  "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt"
+ ],
+ "watchdog_armed": false,
+ "watchdog_sha256": "747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209"
+}
