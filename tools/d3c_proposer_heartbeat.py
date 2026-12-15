@@ -2,8 +2,9 @@
 """D.3c wrapper-tied heartbeat sender for the TASL-7 release watchdog.
 
 The wrapper runs this helper on TASL-2 while the driver is alive.  Before
-every POST it checks that both the wrapper PID and the driver PID still exist
-and are not zombies.  If either is gone it stops sending; this closes the
+every POST it checks that both the wrapper PID and the driver PID still exist,
+are not zombies, and match the wrapper/driver process-identity tokens supplied
+by the wrapper.  If either is gone or changed it stops sending; this closes the
 launch-08 gap where a background shell loop could keep beating after the
 wrapper was SIGKILLed, so the TASL-7 watchdog would stay armed forever.
 

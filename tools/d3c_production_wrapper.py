@@ -29,6 +29,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -188,14 +189,16 @@ class Wrapper:
                     payload = json.loads(raw)
                 except json.JSONDecodeError:
                     payload = {"status": "unparsed"}
+                if not isinstance(payload, Mapping):
+                    self.log("ALERT", reason="release_not_released",
+                             status="malformed_body", http=response.status)
+                    return False
                 status = payload.get("status")
                 lease_free = payload.get("lease_lock_free")
                 remaining = payload.get("remaining_pids")
                 errors = payload.get("errors")
                 if response.status == 200 and status == "RELEASED" and \
-                        (lease_free is None or lease_free is True) and \
-                        (remaining is None or remaining == []) and \
-                        (errors is None or errors == []):
+                        lease_free is True and remaining == [] and errors == []:
                     self.log("RELEASE", status="RELEASED", reason=reason,
                              trigger=payload.get("trigger"))
                     return True

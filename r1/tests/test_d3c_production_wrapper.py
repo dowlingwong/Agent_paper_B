@@ -408,6 +408,11 @@ def test_wrapper_release_requires_complete_released_record(tmp_path):
 
     for payload, expected in (
             ({}, False),
+            ([], False),
+            ({"status": "RELEASED"}, False),
+            ({"status": "RELEASED", "lease_lock_free": True}, False),
+            ({"status": "RELEASED", "lease_lock_free": True,
+              "remaining_pids": [], "errors": None}, False),
             ({"status": "RELEASED", "lease_lock_free": False,
               "remaining_pids": [], "errors": []}, False),
             ({"status": "RELEASED", "lease_lock_free": True,

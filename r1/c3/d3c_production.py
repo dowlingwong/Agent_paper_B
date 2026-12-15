@@ -133,6 +133,44 @@ PATH_FIELD_KEYS = frozenset({
     "harness_root", "a5_host_config", "a3_artifacts", "a5_artifacts", "a5_base",
     "driver_interpreter", "python", "interpreter",
 })
+ARGV_ARGUMENT_KINDS = frozenset({
+    "literal", "file", "launch_material", "private_token", "dir", "url",
+    "fresh_root", "pid_placeholder", "identity_placeholder", "digest_placeholder",
+})
+ARGV_PLACEHOLDERS = {
+    "pid_placeholder": frozenset({"{wrapper_pid}", "{driver_pid}"}),
+    "identity_placeholder": frozenset({"{wrapper_identity}", "{driver_identity}"}),
+    "digest_placeholder": frozenset({"{note_sha256}", "{binding_sha256}"}),
+}
+ARGV_DIGEST_PLACEHOLDERS = {"--note-sha256": "{note_sha256}", "--binding-sha256": "{binding_sha256}"}
+ARGV_FLAG_KINDS = {
+    "wrapper": {
+        "--driver-python": "file", "--driver-script": "file", "--watchdog-url": "url",
+        "--token-file": "private_token", "--heartbeat-sender": "file",
+        "--token-env": "literal", "--heartbeat-interval": "literal",
+        "--heartbeat-timeout": "literal", "--max-failures": "literal",
+        "--freeze-grace-s": "literal", "--note": "launch_material",
+        "--note-sha256": "digest_placeholder", "--binding": "launch_material",
+        "--binding-sha256": "digest_placeholder", "--launch": "launch_material",
+        "--runtime": "launch_material", "--out-root": "fresh_root",
+    },
+    "heartbeat": {
+        "--url": "url", "--token-file": "private_token", "--wrapper-pid": "pid_placeholder",
+        "--driver-pid": "pid_placeholder", "--wrapper-identity": "identity_placeholder",
+        "--driver-identity": "identity_placeholder", "--interval": "literal",
+        "--timeout": "literal", "--max-failures": "literal",
+    },
+    "watchdog": {
+        "--proposer-dir": "dir", "--lease": "file", "--bind": "literal",
+        "--port": "literal", "--token-file": "private_token",
+        "--adapter-marker": "literal", "--server-marker": "literal",
+        "--heartbeat-timeout-s": "literal",
+    },
+}
+ARGV_LAUNCH_MATERIAL_FLAGS = {
+    "--note": "note", "--binding": "binding", "--launch": "launch", "--runtime": "runtime",
+}
+ARGV_DIGEST_FLAGS = {"--note-sha256": "note", "--binding-sha256": "binding"}
 PRODUCTION_NOTE_KEYS = S.NOTE_KEYS
 PROPOSER_IDENTITY_KEYS = frozenset({
     "model", "base_url", "model_file_sha256", "server_build_sha256", "adapter_sha256",
@@ -1106,9 +1144,59 @@ REQUIRED_RUNTIME = frozenset({
     "own_pids", "worker_pids", "worker_cpu_list", "worker_memory_limit", "worker_cgroup_parent",
     "driver_cgroup_scope", "driver_interpreter", "driver_environment", "environments", "nodes",
     "paper_file_pins", "harness_file_pins", "unisolated_reason", "worker_retry_policy",
-    "audit_placement", "argv_file_pins", "pinned_argv", "batch_dependencies",
-    "launch_fixtures", "call80_prompt_measurement",
+    "audit_placement", "argv_file_pins", "pinned_argv", "argv_argument_kinds",
+    "batch_dependencies", "launch_fixtures", "call80_prompt_measurement",
 })
+
+
+def _validate_argv_literal(value: str, trail: str) -> None:
+    if not isinstance(value, str) or not value or value != value.strip() or \
+            any(char.isspace() for char in value) or "/" in value or "\\" in value or \
+            value.startswith(("http:", "https:")):
+        raise ProductionStop(f"argv literal {trail} is malformed")
+
+
+def _normalise_endpoint(value: Any, label: str) -> str:
+    if not isinstance(value, str) or not value or value != value.strip():
+        raise ProductionStop(f"{label} must be an http(s) URL")
+    parsed = urlparse(value)
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ProductionStop(f"{label} has an invalid port") from exc
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname or \
+            parsed.username is not None or parsed.password is not None or \
+            parsed.query or parsed.fragment or port is not None and not 0 < port < 65536:
+        raise ProductionStop(f"{label} must be an http(s) URL without credentials, query or fragment")
+    return value.rstrip("/")
+
+
+def _validate_argv_flag_kinds(role: str, argv: Sequence[str], kinds: Sequence[str]) -> None:
+    allowed = ARGV_FLAG_KINDS.get(role)
+    if allowed is None:
+        return
+    index = 0
+    while index < len(argv):
+        token, kind = argv[index], kinds[index]
+        if token == "--":
+            if kind != "literal":
+                raise ProductionStop(f"argv separator {role}[{index}] must be literal")
+            index += 1
+            continue
+        if token.startswith("--"):
+            if token not in allowed:
+                raise ProductionStop(f"argv flag {token} in role {role} is not declared")
+            if kind != "literal":
+                raise ProductionStop(f"argv flag {token} in role {role} must be literal")
+            if index + 1 >= len(argv):
+                raise ProductionStop(f"argv flag {token} in role {role} lacks a value")
+            expected = allowed[token]
+            if kinds[index + 1] != expected:
+                raise ProductionStop(
+                    f"argv flag {token} in role {role} must be declared kind {expected}")
+            index += 2
+            continue
+        index += 1
 
 
 def validate_argv_binding(runtime: Mapping[str, Any]) -> None:
@@ -1123,14 +1211,31 @@ def validate_argv_binding(runtime: Mapping[str, Any]) -> None:
     argv_pins = runtime.get("argv_file_pins")
     if not isinstance(argv_pins, dict):
         raise ProductionStop("runtime argv_file_pins must be an object")
+    kinds_map = runtime.get("argv_argument_kinds")
+    if not isinstance(kinds_map, dict):
+        raise ProductionStop("runtime argv_argument_kinds must be an object")
+    if set(kinds_map) != set(pinned):
+        raise ProductionStop("runtime argv_argument_kinds must declare exactly the pinned argv roles")
     for role, argv in pinned.items():
         if not isinstance(role, str) or not isinstance(argv, list) or not argv or \
                 any(not isinstance(arg, str) or not arg for arg in argv):
             raise ProductionStop(f"pinned argv {role!r} is malformed")
-        for arg in argv:
+        kinds = kinds_map.get(role)
+        if not isinstance(kinds, list) or len(kinds) != len(argv):
+            raise ProductionStop(f"argv_argument_kinds[{role!r}] must align one-to-one with pinned_argv")
+        for index, (arg, kind) in enumerate(zip(argv, kinds)):
+            if not isinstance(kind, str) or kind not in ARGV_ARGUMENT_KINDS:
+                raise ProductionStop(f"argv_argument_kinds[{role!r}][{index}] is not a declared kind")
             if arg.startswith("/") or ("/" in arg and not arg.startswith("-")):
-                if arg not in argv_pins:
-                    raise ProductionStop(f"argv path {arg} in role {role} is not pinned in argv_file_pins")
+                if arg not in argv_pins and kind != "url" and kind != "launch_material" and \
+                        kind != "fresh_root" and kind != "dir" and kind != "private_token":
+                    raise ProductionStop(
+                        f"argv path {arg} in role {role} is not pinned in argv_file_pins")
+            if kind == "literal":
+                _validate_argv_literal(arg, f"{role}[{index}]")
+            elif kind in ARGV_PLACEHOLDERS and arg not in ARGV_PLACEHOLDERS[kind]:
+                raise ProductionStop(f"argv placeholder {role}[{index}] is malformed for {kind}")
+        _validate_argv_flag_kinds(role, argv, kinds)
 
 
 def validate_watchdog_config(runtime: Mapping[str, Any]) -> dict[str, Any]:
@@ -1646,6 +1751,7 @@ def _validate_prior_attempts_data(binding: Mapping[str, Any], spec: R.LaunchSpec
             "production-summary.json" if any(line.endswith("  production-summary.json") for line in seal_lines) else None
         if terminal is None:
             raise ProductionStop("a production prior-attempt seal does not contain a valid terminal record")
+        failed_unit_id: str | None = None
         try:
             T.verify_seal(prior_root, required=(terminal,))
         except Exception as exc:
@@ -1788,30 +1894,33 @@ def _validate_prior_attempts_data(binding: Mapping[str, Any], spec: R.LaunchSpec
                 if len(campaigns_done) < len(expected_campaigns) and \
                         failed_cid != expected_campaigns[len(campaigns_done)]:
                     raise ProductionStop("a production prior STOP failed_unit is not the next roster campaign")
-        audit_monitoring = terminal_payload.get("audit_monitoring", False)
+                failed_unit_id = failed_cid
+        audit_monitoring = terminal_payload.get("audit_monitoring")
         if type(audit_monitoring) is not bool:
-            raise ProductionStop("a production prior audit_monitoring flag is malformed")
-        if audit_monitoring:
-            prior_audit_records = terminal_payload.get("audit_co_tenancy")
-            if not isinstance(prior_audit_records, list):
-                raise ProductionStop("a production prior monitored audit_co_tenancy list is missing")
-            for cid in campaigns_done:
-                arm, node, seed = expected_by_id[cid]
-                group = [record for record in prior_audit_records
-                         if isinstance(record, Mapping) and
-                         (record.get("arm"), record.get("node"), record.get("instance_seed")) ==
-                         (arm, node, seed)]
-                audit_validation = validate_audit_co_tenancy(
-                    group, completed[cid]["campaign_record"], spec, node, seed)
-                row = analysis_by_id[cid]
-                expected_shared = audit_validation["audit_foreign"] or \
-                    audit_validation["any_card_shared"]
-                if expected_shared and row["card_to_itself"] is not False:
-                    raise ProductionStop(
-                        "a production prior analysis row marks an audit-shared campaign exclusive")
-                if not expected_shared and row["card_to_itself"] is not True:
-                    raise ProductionStop(
-                        "a production prior analysis row marks an exclusive campaign shared")
+            raise ProductionStop("a production prior audit_monitoring flag is missing or malformed")
+        if audit_monitoring is not True:
+            raise ProductionStop(
+                "a production prior attempt was not audit-monitored; recovery is refused")
+        prior_audit_records = terminal_payload.get("audit_co_tenancy")
+        if not isinstance(prior_audit_records, list):
+            raise ProductionStop("a production prior monitored audit_co_tenancy list is missing")
+        for cid in campaigns_done:
+            arm, node, seed = expected_by_id[cid]
+            group = [record for record in prior_audit_records
+                     if isinstance(record, Mapping) and
+                     (record.get("arm"), record.get("node"), record.get("instance_seed")) ==
+                     (arm, node, seed)]
+            audit_validation = validate_audit_co_tenancy(
+                group, completed[cid]["campaign_record"], spec, node, seed)
+            row = analysis_by_id[cid]
+            expected_shared = audit_validation["audit_foreign"] or \
+                audit_validation["any_card_shared"]
+            if expected_shared and row["card_to_itself"] is not False:
+                raise ProductionStop(
+                    "a production prior analysis row marks an audit-shared campaign exclusive")
+            if not expected_shared and row["card_to_itself"] is not True:
+                raise ProductionStop(
+                    "a production prior analysis row marks an exclusive campaign shared")
         loss_type = terminal_payload.get("loss_type")
         if loss_type is not None and not isinstance(loss_type, str):
             raise ProductionStop("a production prior STOP loss_type is malformed")
@@ -1820,6 +1929,7 @@ def _validate_prior_attempts_data(binding: Mapping[str, Any], spec: R.LaunchSpec
         attempt_info.append({"attempt": attempt, "terminal": terminal,
                              "campaigns_done": list(campaigns_done),
                              "loss_type": loss_type, "recoverable": recoverable,
+                             "failed_unit_id": failed_unit_id,
                              "verdict": terminal_payload.get("verdict"),
                              "audit_co_tenancy": list(terminal_payload.get("audit_co_tenancy"))
                              if isinstance(terminal_payload.get("audit_co_tenancy"), list) else [],
@@ -1836,7 +1946,11 @@ def _validate_production_prior_attempts(binding: Mapping[str, Any], spec: R.Laun
 def validate_production_launch(note: Mapping[str, str], binding: Mapping[str, Any], spec: R.LaunchSpec,
                                runtime: Mapping[str, Any], *, launch_spec_sha256: str,
                                runtime_sha256: str, binding_sha256: str,
-                               repo: Path | None = None) -> dict[str, Any]:
+                               repo: Path | None = None, note_path: str | Path | None = None,
+                               note_sha256: str | None = None, binding_path: str | Path | None = None,
+                               launch_path: str | Path | None = None,
+                               runtime_path: str | Path | None = None,
+                               out_root: str | Path | None = None) -> dict[str, Any]:
     repo = Path(repo) if repo is not None else Path(__file__).resolve().parents[2]
     if binding["launch_spec_sha256"] != launch_spec_sha256:
         raise ProductionStop("the launch-binding addendum does not bind this launch spec")
@@ -1877,7 +1991,36 @@ def validate_production_launch(note: Mapping[str, str], binding: Mapping[str, An
             raise ProductionStop("a harness file pin escapes the harness root")
         S._check_file_pin(harness_root / path, digest, f"harness pin {relative}")
     validate_snapshot_policy(binding, spec, runtime)
-    walk = walk_production_paths(runtime, binding, spec=spec)
+    launch_materials: dict[str, str] = {}
+    launch_material_digests: dict[str, str] = {}
+    if note_path is not None:
+        resolved = str(Path(note_path).resolve())
+        actual = _sha_file(note_path)
+        if note_sha256 is not None and actual != note_sha256:
+            raise ProductionStop("the signed note file differs from its supplied sha256")
+        launch_materials["note"] = resolved
+        launch_material_digests[resolved] = actual
+    if binding_path is not None:
+        resolved = str(Path(binding_path).resolve())
+        if _sha_file(binding_path) != binding_sha256:
+            raise ProductionStop("the launch-binding file differs from its supplied sha256")
+        launch_materials["binding"] = resolved
+        launch_material_digests[resolved] = binding_sha256
+    if launch_path is not None:
+        resolved = str(Path(launch_path).resolve())
+        if _sha_file(launch_path) != launch_spec_sha256:
+            raise ProductionStop("the launch-spec file differs from its supplied sha256")
+        launch_materials["launch"] = resolved
+        launch_material_digests[resolved] = launch_spec_sha256
+    if runtime_path is not None:
+        resolved = str(Path(runtime_path).resolve())
+        if _sha_file(runtime_path) != runtime_sha256:
+            raise ProductionStop("the runtime file differs from its supplied sha256")
+        launch_materials["runtime"] = resolved
+        launch_material_digests[resolved] = runtime_sha256
+    walk = walk_production_paths(
+        runtime, binding, spec=spec, out_root=out_root,
+        launch_materials=launch_materials, launch_material_digests=launch_material_digests)
     return {"runtime": runtime_check, "chain_state": chain_state, "static_walk": walk,
             "launch_fixtures": _validate_production_launch_fixtures(binding, runtime, spec)}
 
@@ -1902,8 +2045,172 @@ def _walk_path_fields(value: Any, trail: str = "") -> list[tuple[str, Mapping[st
     return found
 
 
+def _validate_argv_arguments(runtime: Mapping[str, Any], *,
+                             binding: Mapping[str, Any] | None = None,
+                             spec: R.LaunchSpec | None = None,
+                             out_root: str | Path | None = None,
+                             launch_materials: Mapping[str, str | Path] | None = None,
+                             launch_material_digests: Mapping[str, str] | None = None
+                             ) -> list[dict[str, str]]:
+    """Validate every pinned argv token by its declared runtime kind."""
+    validate_argv_binding(runtime)
+    cfg = validate_watchdog_config(runtime)
+    pinned = runtime["pinned_argv"]
+    kinds_map = runtime["argv_argument_kinds"]
+    argv_pins = runtime["argv_file_pins"]
+    expected_materials = {
+        name: str(Path(path).resolve()) for name, path in (launch_materials or {}).items()}
+    material_digests = {
+        str(Path(path).resolve()): digest
+        for path, digest in (launch_material_digests or {}).items()}
+    declared_urls: set[str] = set()
+    for value, label in ((cfg["base_url"], "watchdog base_url"),
+                         (runtime.get("sidecar_url"), "sidecar_url"),
+                         ((runtime.get("proposer") or {}).get("base_url"), "proposer base_url")):
+        if value is not None:
+            declared_urls.add(_normalise_endpoint(value, label))
+    watchdog_url = _normalise_endpoint(cfg["base_url"], "watchdog base_url")
+    expected_fresh_root: str | None = None
+    if binding is not None and spec is not None:
+        declaration = binding.get("launch_id_and_fresh_attempt_root")
+        prefix = f"{spec.launch_id}:"
+        if not isinstance(declaration, str) or not declaration.startswith(prefix) or \
+                not declaration[len(prefix):]:
+            raise ProductionStop("the signed fresh-attempt declaration does not name an output root")
+        expected_fresh_root = str(Path(declaration[len(prefix):]).resolve())
+    checked: list[dict[str, str]] = []
+    referenced_files: set[str] = set()
+    token_paths: dict[str, str] = {}
+    for role, argv in pinned.items():
+        kinds = kinds_map[role]
+        previous: str | None = None
+        for index, (arg, kind) in enumerate(zip(argv, kinds)):
+            trail = f"argv.{role}[{index}]"
+            if kind == "literal":
+                if previous in ARGV_DIGEST_FLAGS:
+                    raise ProductionStop(
+                        f"{trail} digest flag {previous} must use its declared placeholder kind")
+                if role == "wrapper" and previous == "--token-env" and arg != cfg["token_env"]:
+                    raise ProductionStop(
+                        f"{trail} --token-env differs from the watchdog token_env")
+            elif kind == "digest_placeholder":
+                expected_placeholder = ARGV_DIGEST_PLACEHOLDERS.get(previous)
+                if expected_placeholder is None or arg != expected_placeholder:
+                    raise ProductionStop(f"{trail} digest placeholder is malformed for {previous}")
+                semantic = ARGV_DIGEST_FLAGS.get(previous)
+                if semantic is not None and semantic not in expected_materials:
+                    raise ProductionStop(
+                        f"{trail} digest placeholder {previous} lacks a bound {semantic} material")
+                checked.append({"trail": trail, "path": arg, "kind": "digest_placeholder"})
+            elif kind == "file":
+                path = Path(arg)
+                if not path.is_absolute() or not path.is_file():
+                    raise ProductionStop(f"{trail} file argument is absent or not absolute: {arg}")
+                if arg not in argv_pins:
+                    raise ProductionStop(f"{trail} file argument is not pinned in argv_file_pins")
+                expected = argv_pins.get(arg)
+                if not isinstance(expected, str) or not S.HEX.fullmatch(expected):
+                    raise ProductionStop(f"{trail} file pin is malformed")
+                actual = _sha_file(path)
+                if actual != expected:
+                    raise ProductionStop(f"{trail} file argument differs from its sha256")
+                referenced_files.add(arg)
+                checked.append({"trail": trail, "path": arg, "kind": "file", "sha256": actual})
+            elif kind == "launch_material":
+                semantic = ARGV_LAUNCH_MATERIAL_FLAGS.get(previous)
+                if semantic is None:
+                    raise ProductionStop(f"{trail} launch_material has no declared flag")
+                expected_path = expected_materials.get(semantic)
+                if expected_path is None:
+                    raise ProductionStop(
+                        f"{trail} launch material {semantic} lacks bound path context")
+                if str(Path(arg).resolve()) != expected_path:
+                    raise ProductionStop(
+                        f"{trail} launch material differs from the bound {semantic} path")
+                if arg in argv_pins:
+                    raise ProductionStop(
+                        f"{trail} launch material must not be self-pinned in argv_file_pins")
+                path = Path(expected_path)
+                if not path.is_file():
+                    raise ProductionStop(f"{trail} launch material is absent: {arg}")
+                expected_digest = material_digests.get(expected_path)
+                if not isinstance(expected_digest, str) or not S.HEX.fullmatch(expected_digest):
+                    raise ProductionStop(
+                        f"{trail} launch material {semantic} lacks a bound digest")
+                actual = _sha_file(path)
+                if actual != expected_digest:
+                    raise ProductionStop(
+                        f"{trail} launch material {semantic} differs from its bound digest")
+                checked.append({"trail": trail, "path": arg, "kind": "launch_material",
+                                "sha256": actual})
+            elif kind == "private_token":
+                path = Path(arg)
+                if not path.is_absolute() or path.is_symlink() or not path.is_file():
+                    raise ProductionStop(f"{trail} private token path is absent or not a regular file")
+                if arg in argv_pins:
+                    raise ProductionStop(
+                        f"{trail} private token path must never be hashed in argv_file_pins")
+                try:
+                    mode = path.stat().st_mode
+                except OSError as exc:
+                    raise ProductionStop(f"{trail} private token path is unreadable") from exc
+                if mode & 0o077:
+                    raise ProductionStop(f"{trail} private token file must be mode 0600")
+                token_paths[role] = arg
+                checked.append({"trail": trail, "path": arg, "kind": "private_token"})
+            elif kind == "dir":
+                path = Path(arg)
+                if not path.is_absolute() or not path.is_dir():
+                    raise ProductionStop(f"{trail} directory argument is absent or not a directory")
+                if arg in argv_pins:
+                    raise ProductionStop(f"{trail} directory must not be hashed in argv_file_pins")
+                checked.append({"trail": trail, "path": arg, "kind": "dir"})
+            elif kind == "url":
+                normalised = _normalise_endpoint(arg, f"{trail} URL")
+                if (role == "wrapper" and previous == "--watchdog-url") or \
+                        (role == "heartbeat" and previous == "--url"):
+                    if normalised != watchdog_url:
+                        raise ProductionStop(
+                            f"{trail} URL differs from the declared watchdog endpoint")
+                elif normalised not in declared_urls:
+                    raise ProductionStop(f"{trail} URL is not a declared service endpoint")
+                checked.append({"trail": trail, "path": normalised, "kind": "url"})
+            elif kind == "fresh_root":
+                path = Path(arg)
+                if not path.is_absolute():
+                    raise ProductionStop(f"{trail} fresh root must be absolute")
+                if path.exists() or path.is_symlink():
+                    raise ProductionStop(f"{trail} fresh output root exists: {arg}")
+                parent = path.parent
+                if not parent.is_dir():
+                    raise ProductionStop(f"{trail} fresh output root parent is absent: {parent}")
+                resolved = str(path.resolve())
+                if expected_fresh_root is not None and resolved != expected_fresh_root:
+                    raise ProductionStop(
+                        f"{trail} fresh root differs from the signed fresh-attempt declaration")
+                if out_root is not None and resolved != str(Path(out_root).resolve()):
+                    raise ProductionStop(f"{trail} fresh root differs from the launch --out-root")
+                checked.append({"trail": trail, "path": resolved, "kind": "fresh_root"})
+            elif kind in ARGV_PLACEHOLDERS:
+                checked.append({"trail": trail, "path": arg, "kind": kind})
+            else:  # pragma: no cover - validate_argv_binding rejects unknown kinds
+                raise ProductionStop(f"{trail} has an undeclared argument kind")
+            previous = arg
+    if set(argv_pins) != referenced_files:
+        missing = sorted(set(argv_pins) - referenced_files)
+        if missing:
+            raise ProductionStop(f"argv file pin is unreferenced by a file argument: {missing[:4]}")
+    if "wrapper" in token_paths and "heartbeat" in token_paths and \
+            token_paths["wrapper"] != token_paths["heartbeat"]:
+        raise ProductionStop("wrapper and heartbeat token-file paths disagree")
+    return checked
+
+
 def walk_production_paths(runtime: Mapping[str, Any], binding: Mapping[str, Any] | None = None,
-                          *, spec: R.LaunchSpec | None = None) -> dict[str, Any]:
+                          *, spec: R.LaunchSpec | None = None,
+                          out_root: str | Path | None = None,
+                          launch_materials: Mapping[str, str | Path] | None = None,
+                          launch_material_digests: Mapping[str, str] | None = None) -> dict[str, Any]:
     """Resolve every bound path and argv path before Gate A or launch (PD-8)."""
     checked: list[dict[str, str]] = []
     seen: set[str] = set()
@@ -1934,7 +2241,9 @@ def walk_production_paths(runtime: Mapping[str, Any], binding: Mapping[str, Any]
             raise ProductionStop(f"argv file pin differs for {path_text}")
         checked.append({"trail": "argv_file_pins", "path": str(path), "kind": "file", "sha256": actual})
         seen.add(str(path.resolve()))
-    validate_argv_binding(runtime)
+    checked.extend(_validate_argv_arguments(
+        runtime, binding=binding, spec=spec, out_root=out_root,
+        launch_materials=launch_materials, launch_material_digests=launch_material_digests))
     pinned_argv = runtime["pinned_argv"]
     batch = runtime.get("batch_dependencies")
     if not isinstance(batch, list) or any(not isinstance(item, str) for item in batch):
@@ -2779,7 +3088,10 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
                 if record is None:
                     # A refused/inert proposal reaches the runner with executed=False
                     # and no charged worker run; it is outside the campaign ledger and
-                    # the co-tenancy sharing timeline.
+                    # the co-tenancy sharing timeline, but monitor errors still STOP.
+                    if getattr(monitor, "errors", None):
+                        raise ProductionStop(
+                            f"co-tenancy monitoring failed: {list(monitor.errors)[:3]}")
                     return result
                 apply_production_resource_classification(
                     result, arm, monitor, outcome_mod, state, record, campaign_state=campaign_state)
@@ -3112,6 +3424,8 @@ class _MonitoredAuditRunner:
         self.audit_records = audit_records
         self.state = state
         self.monitor_factory = monitor_factory or S._CoTenancyMonitor
+        if not isinstance(campaign_state, dict):
+            raise ProductionStop("C6 audit campaign sharing state is required")
         self.campaign_state = campaign_state
 
     def _new_monitor(self):
@@ -3183,8 +3497,6 @@ class _MonitoredAuditRunner:
                 "C6 audit co-tenancy summary flag conflicts with raw samples; stop for reconciliation")
         foreign = sample_foreign
         campaign_state = self.campaign_state
-        if campaign_state is None:
-            campaign_state = {"card_to_itself": True, "foreign_seen": False}
         if not isinstance(campaign_state, dict):
             raise ProductionStop("C6 audit campaign sharing state is missing or malformed")
         prior_card = _validate_campaign_sharing_state(campaign_state)
@@ -3295,14 +3607,57 @@ def validate_production_audit_row(row: Mapping[str, Any], campaign: Mapping[str,
         raise ProductionStop("production C6 audit worker_seconds is malformed")
 
 
+def _audit_observation_counts(record: Mapping[str, Any], *, node: str, arm: str, seed: int) -> tuple[dict[int, int], int]:
+    total_samples = record.get("samples")
+    if type(total_samples) is not int or total_samples < 1:
+        raise ProductionStop("C6 audit co-tenancy sample count is missing or malformed")
+    raw_samples = record.get("foreign_samples")
+    if not isinstance(raw_samples, list):
+        raise ProductionStop("C6 audit co-tenancy foreign samples are missing or malformed")
+    counts: dict[int, int] = {}
+    for row in raw_samples:
+        if not isinstance(row, Mapping):
+            raise ProductionStop("C6 audit co-tenancy foreign sample is malformed")
+        sample_index = row.get("sample")
+        if type(sample_index) is not int or sample_index < 1 or sample_index > total_samples:
+            raise ProductionStop("C6 audit co-tenancy foreign sample index is outside the record")
+        if sample_index in counts:
+            raise ProductionStop("C6 audit co-tenancy foreign sample index is duplicated")
+        count = row.get("count")
+        if type(count) is not int or count < 0:
+            raise ProductionStop("C6 audit co-tenancy foreign sample count is malformed")
+        counts[sample_index] = count
+    observations: dict[str, tuple[int, int]] = {}
+    for key in ("start_observation", "end_observation"):
+        observation = record.get(key)
+        if not isinstance(observation, Mapping):
+            raise ProductionStop(f"C6 audit co-tenancy {key} is malformed")
+        sample_index = observation.get("sample")
+        foreign_count = observation.get("foreign_count")
+        if type(sample_index) is not int or sample_index < 0 or \
+                type(foreign_count) is not int or foreign_count < 0:
+            raise ProductionStop(f"C6 audit co-tenancy {key} is malformed")
+        observations[key] = (sample_index, foreign_count)
+    start_sample, start_count = observations["start_observation"]
+    end_sample, end_count = observations["end_observation"]
+    if start_sample != 1 or end_sample != total_samples or not 1 <= start_sample <= end_sample:
+        raise ProductionStop("C6 audit co-tenancy observations do not match the sample count")
+    if start_count != counts.get(start_sample, 0):
+        raise ProductionStop("C6 audit co-tenancy start observation conflicts with raw samples")
+    if end_count != counts.get(end_sample, 0):
+        raise ProductionStop("C6 audit co-tenancy end observation conflicts with raw samples")
+    return counts, total_samples
+
+
 def validate_audit_co_tenancy(records: Any, campaign: Mapping[str, Any], spec: R.LaunchSpec,
                               node: str, seed: int) -> dict[str, Any]:
     """Reconcile physical C6 audit monitor records against the C6 execution record.
 
     Start-equals-final reuse has ten physical audit runs (not twenty); distinct
     start/final trees have twenty. Every physical run must have one raw-sample
-    record, unique run id, consistent run/cumulative flags, and no reset before
-    a new campaign attempt. Missing or contradictory records STOP.
+    record, unique run id, consistent run/cumulative flags, consistent
+    start/end observations, a concrete audit seed and no reset before a new
+    campaign attempt. Missing or contradictory records STOP.
     """
     if not isinstance(records, list):
         raise ProductionStop("C6 audit co-tenancy records are missing or malformed")
@@ -3317,7 +3672,6 @@ def validate_audit_co_tenancy(records: Any, campaign: Mapping[str, Any], spec: R
     seed_counts: dict[int, int] = {}
     any_foreign = False
     seen_shared = False
-    saw_seed = False
     for record in records:
         if not isinstance(record, Mapping) or record.get("phase") != "audit" or \
                 record.get("node") != node or record.get("arm") != arm or \
@@ -3339,7 +3693,7 @@ def validate_audit_co_tenancy(records: Any, campaign: Mapping[str, Any], spec: R
         if type(row_foreign) is not bool or row_foreign != sample_foreign:
             raise ProductionStop("C6 audit co-tenancy summary flag conflicts with raw samples")
         run_flag = record.get("run_card_to_itself")
-        if run_flag is not None and (type(run_flag) is not bool or run_flag is not (not sample_foreign)):
+        if type(run_flag) is not bool or run_flag is not (not sample_foreign):
             raise ProductionStop("C6 audit co-tenancy run flag conflicts with raw samples")
         card_flag = record.get("card_to_itself")
         campaign_flag = record.get("campaign_card_to_itself")
@@ -3352,30 +3706,60 @@ def validate_audit_co_tenancy(records: Any, campaign: Mapping[str, Any], spec: R
             seen_shared = True
         elif seen_shared:
             raise ProductionStop("C6 audit co-tenancy flag reset inside a campaign attempt")
-        for key in ("start_observation", "end_observation"):
-            observation = record.get(key)
-            if not isinstance(observation, Mapping) or \
-                    type(observation.get("sample")) is not int or observation["sample"] < 0 or \
-                    type(observation.get("foreign_count")) is not int or \
-                    observation["foreign_count"] < 0:
-                raise ProductionStop(f"C6 audit co-tenancy {key} is malformed")
+        _audit_observation_counts(record, node=node, arm=arm, seed=seed)
         audit_seed = record.get("audit_seed")
-        if audit_seed is not None:
-            saw_seed = True
-            if type(audit_seed) is not int or audit_seed not in expected_seeds:
-                raise ProductionStop("C6 audit co-tenancy seed is outside the C6 execution record")
-            seed_counts[audit_seed] = seed_counts.get(audit_seed, 0) + 1
+        if type(audit_seed) is not int or audit_seed not in expected_seeds:
+            raise ProductionStop("C6 audit co-tenancy seed is missing or outside the C6 execution record")
+        seed_counts[audit_seed] = seed_counts.get(audit_seed, 0) + 1
         if sample_foreign:
             any_foreign = True
-    if saw_seed:
-        if any(record.get("audit_seed") is None for record in records):
-            raise ProductionStop("C6 audit co-tenancy seed records are incomplete")
-        expected_count = 1 if reused else 2
-        if set(seed_counts) != set(expected_seeds) or \
-                any(count != expected_count for count in seed_counts.values()):
-            raise ProductionStop("C6 audit co-tenancy seeds do not match the C6 execution record")
+    expected_count = 1 if reused else 2
+    if set(seed_counts) != set(expected_seeds) or \
+            any(count != expected_count for count in seed_counts.values()):
+        raise ProductionStop("C6 audit co-tenancy seeds do not match the C6 execution record")
     return {"physical_runs": len(records), "reused": reused,
             "audit_foreign": any_foreign, "any_card_shared": seen_shared}
+
+def inspect_stop_audit_slice(records: Any, *, node: str, arm: str, seed: int) -> tuple[bool, str | None]:
+    """Fail-closed audit sharing inspection for a STOP before the campaign completes."""
+    if not isinstance(records, list):
+        return False, "audit co-tenancy records are malformed"
+    expected_seeds = [N.audit_seed(seed, k) for k in range(N.AUDIT_K)]
+    foreign = False
+    for record in records:
+        if not isinstance(record, Mapping) or record.get("phase") != "audit" or \
+                record.get("node") != node or record.get("arm") != arm or \
+                record.get("instance_seed") != seed:
+            return False, "audit co-tenancy record identity is malformed"
+        if record.get("errors"):
+            return False, "audit co-tenancy monitor recorded errors"
+        sample_foreign, error = _sample_list_foreign(
+            record.get("foreign_samples"), "co-tenancy audit")
+        if error is not None:
+            return False, error
+        if type(record.get("foreign_seen")) is not bool or \
+                record.get("foreign_seen") != sample_foreign:
+            return False, "C6 audit co-tenancy summary flag conflicts with raw samples"
+        run_flag = record.get("run_card_to_itself")
+        if type(run_flag) is not bool or run_flag is not (not sample_foreign):
+            return False, "C6 audit co-tenancy run flag conflicts with raw samples"
+        card_flag = record.get("card_to_itself")
+        campaign_flag = record.get("campaign_card_to_itself")
+        if type(card_flag) is not bool or type(campaign_flag) is not bool or \
+                card_flag is not campaign_flag:
+            return False, "C6 audit co-tenancy sharing flags are malformed or disagree"
+        if sample_foreign and card_flag:
+            return False, "C6 audit co-tenancy card_to_itself conflicts with raw samples"
+        try:
+            _audit_observation_counts(record, node=node, arm=arm, seed=seed)
+        except ProductionStop as exc:
+            return False, str(exc)
+        audit_seed = record.get("audit_seed")
+        if type(audit_seed) is not int or audit_seed not in expected_seeds:
+            return False, "C6 audit co-tenancy seed is missing or outside the C6 execution record"
+        if sample_foreign or card_flag is False:
+            foreign = True
+    return foreign, None
 
 
 def _append_renewal_line(out: Path, renewal: Mapping[str, Any]) -> None:
@@ -3410,9 +3794,12 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
     launch_digest = _sha_bytes(launch_raw)
     spec, _ = load_production_spec(launch_path, launch_digest)
     runtime, runtime_digest = load_production_runtime(runtime_path, spec.notes.get("production_runtime_sha256", ""))
-    context = validate_production_launch(note, binding, spec, runtime,
-                                         launch_spec_sha256=launch_digest, runtime_sha256=runtime_digest,
-                                         binding_sha256=binding_sha256)
+    context = validate_production_launch(
+        note, binding, spec, runtime,
+        launch_spec_sha256=launch_digest, runtime_sha256=runtime_digest,
+        binding_sha256=binding_sha256, note_path=note_path, note_sha256=note_digest,
+        binding_path=binding_path, launch_path=launch_path, runtime_path=runtime_path,
+        out_root=out_root)
     namespace_check = R.check_preconditions(spec)
     if namespace_check.get("verdict") != "PASS":
         raise ProductionStop("the D.3c namespace preconditions did not pass")
@@ -3438,6 +3825,10 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
             raise ProductionStop("all 144 campaigns are already completed; nothing to recover")
         if not attempt_info[-1]["recoverable"]:
             raise ProductionStop("the prior STOP loss is not an allowlisted infrastructure loss; recovery refused")
+        latest_failed = attempt_info[-1].get("failed_unit_id")
+        if latest_failed is not None and any(
+                info.get("failed_unit_id") == latest_failed for info in attempt_info[:-1]):
+            raise ProductionStop("a second loss on the same unit stops automation")
     elif completed_ids:
         raise ProductionStop("attempt 1 cannot import completed campaigns")
     recovery_info: dict[str, Any] = {
@@ -3484,6 +3875,7 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         dict(record) for record in prior_audit_pool
         if isinstance(record, Mapping) and
         (record.get("arm"), record.get("node"), record.get("instance_seed")) in completed_units]
+    prior_completed_co_tenancy: list[dict[str, Any]] = []
     for cid in completed_ids:
         info = completed_inputs[cid]
         records.append(info["campaign_record"])
@@ -3492,6 +3884,10 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         analysis_campaign_rows.append(info["analysis_row"])
         done.append(cid)
         campaign_provenance.append(info["provenance"])
+        prior_rows = info["admission"].get("co_tenancy", [])
+        if isinstance(prior_rows, list):
+            prior_completed_co_tenancy.extend(
+                dict(row) for row in prior_rows if isinstance(row, Mapping))
     renewals = list(runtime.get("proposer_renewal_chain", []))
     state: dict[str, Any] = getattr(campaign_factory, "shared_resource_loss_state", {}) if campaign_factory is not None else {}
     if not isinstance(state, dict):
@@ -3811,7 +4207,9 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                    "service_residence": service_residence, "real_sidecar_fixtures": real_fixtures,
                    "runtime_attestation": runtime_attestation,
                    "namespace_check": namespace_check, "prior_attempts": prior_attempts,
-                   "static_walk": context["static_walk"], "co_tenancy": list(getattr(campaign_factory, "co_tenancy_records", [])),
+                   "static_walk": context["static_walk"],
+                   "co_tenancy": prior_completed_co_tenancy + list(
+                       getattr(campaign_factory, "co_tenancy_records", [])),
                    "audit_monitoring": audit_monitoring_enabled,
                    "audit_co_tenancy": list(audit_co_tenancy_records),
                    "sidecar_peak_memory_mib": sidecar_peak,
@@ -3880,17 +4278,9 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
             stop_audit_foreign = False
             stop_audit_error: str | None = None
             if audit_monitoring_enabled:
-                for record in current_audit_slice:
-                    if not isinstance(record, Mapping):
-                        stop_audit_error = "audit co-tenancy record is malformed"
-                        break
-                    sample_foreign, sample_error = _sample_list_foreign(
-                        record.get("foreign_samples"), "co-tenancy audit")
-                    if sample_error is not None:
-                        stop_audit_error = sample_error
-                        break
-                    if sample_foreign or record.get("foreign_seen") is True:
-                        stop_audit_foreign = True
+                stop_audit_foreign, stop_audit_error = inspect_stop_audit_slice(
+                    current_audit_slice, node=current_unit["node"], arm=current_unit["arm"],
+                    seed=current_unit["instance_seed"])
             if ledger_error is not None:
                 unit_flag, unit_reason = False, ledger_error
             elif stop_audit_error is not None:
@@ -3904,8 +4294,13 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
             current_unit["card_to_itself"] = unit_flag
             if unit_reason is not None:
                 current_unit["card_to_itself_reason"] = unit_reason
+        prior_losses_same_unit = sum(
+            1 for info in attempt_info
+            if current_unit is not None and
+            info.get("failed_unit_id") == current_unit["campaign_id"])
         recovery_plan = production_loss_plan(
             loss_type, runtime, recovery_context={}, completed_campaigns=done,
+            prior_losses_same_unit=prior_losses_same_unit,
             affected_unit=current_unit["campaign_id"] if current_unit is not None else None) \
             if loss_type else None
         recovery_info["new_campaign_ids"] = done[len(completed_ids):]
@@ -3920,6 +4315,8 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                         "failed_unit": current_unit,
                         "failed_target": str(current_target) if current_target is not None else None,
                         "partial_co_tenancy": current_co_tenancy,
+                        "co_tenancy": prior_completed_co_tenancy + list(
+                            getattr(campaign_factory, "co_tenancy_records", [])),
                         "audit_monitoring": audit_monitoring_enabled,
                         "audit_co_tenancy": list(audit_co_tenancy_records),
                         "analysis_inputs": {"schema": "r1_d3c_production_analysis_inputs/v1",

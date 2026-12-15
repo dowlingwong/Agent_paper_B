@@ -264,6 +264,9 @@ def _world(tmp_path: Path, *, attempt: str = "attempt-01"):
                         "wrapper": [str(wrapper_py), str(wrapper_script)],
                         "watchdog": [str(watchdog_py), str(watchdog_script)],
                         "heartbeat": [str(heartbeat_py), str(heartbeat_script)]},
+        "argv_argument_kinds": {
+            "sidecar": ["file", "file"], "wrapper": ["file", "file"],
+            "watchdog": ["file", "file"], "heartbeat": ["file", "file"]},
         "watchdog": {"base_url": "http://127.0.0.1:18090", "token_env": "D3C_WATCHDOG_TOKEN",
                      "wrapper_path": str(wrapper_script), "wrapper_sha256": _sha_file(wrapper_script),
                      "wrapper_argv": [str(wrapper_py), str(wrapper_script)],
@@ -420,6 +423,106 @@ def _full_launch(tmp_path: Path, world: dict, *, attempt_override: int | None = 
         "spec": loaded_spec, "launch_path": launch_path, "launch_sha256": launch_digest,
         "runtime": loaded_runtime, "runtime_path": runtime_path, "runtime_sha256": runtime_digest,
         "world": world, "out": out,
+    }
+
+
+def _enable_full_production_argv(tmp_path: Path, world: dict) -> dict:
+    """Install the complete production argument vectors (all declared kinds)."""
+    runtime = world["runtime"]
+    driver_script = _write(tmp_path / "bin" / "driver_script.py",
+                           "# synthetic production driver script\n")
+    driver_python = runtime["driver_interpreter"]
+    pins = runtime["argv_file_pins"]
+    pins[driver_python] = _sha_file(driver_python)
+    pins[str(driver_script)] = _sha_file(driver_script)
+    lease_path = runtime["lease_paths"][0]
+    pins[lease_path] = _sha_file(lease_path)
+    proposer_dir = tmp_path / "proposer"
+    proposer_dir.mkdir(parents=True, exist_ok=True)
+    wrapper_token = _write(tmp_path / "wrapper-token.txt", "wrapper-secret\n")
+    wrapper_token.chmod(0o600)
+    watchdog_token = _write(tmp_path / "watchdog-token.txt", "watchdog-secret\n")
+    watchdog_token.chmod(0o600)
+    sidecar_argv = list(runtime["pinned_argv"]["sidecar"])
+    wrapper_py, wrapper_script = runtime["pinned_argv"]["wrapper"]
+    watchdog_py, watchdog_script = runtime["pinned_argv"]["watchdog"]
+    heartbeat_py, heartbeat_script = runtime["pinned_argv"]["heartbeat"]
+    note_path = tmp_path / "note.md"
+    binding_path = tmp_path / "binding.md"
+    launch_path = tmp_path / "launch.json"
+    runtime_path = tmp_path / "runtime.json"
+    out_path = str(Path(world["out"]).resolve())
+    cfg = runtime["watchdog"]
+    wrapper_argv = [wrapper_py, wrapper_script]
+    wrapper_kinds = ["file", "file"]
+    for flag, value, kind in (
+            ("--driver-python", driver_python, "file"),
+            ("--driver-script", str(driver_script), "file"),
+            ("--watchdog-url", cfg["base_url"], "url"),
+            ("--token-file", str(wrapper_token), "private_token"),
+            ("--heartbeat-sender", heartbeat_script, "file"),
+            ("--token-env", cfg["token_env"], "literal"),
+            ("--heartbeat-interval", "5.0", "literal"),
+            ("--heartbeat-timeout", "5.0", "literal"),
+            ("--max-failures", "3", "literal"),
+            ("--freeze-grace-s", "5.0", "literal"),
+            ("--", None, "literal"),
+            ("--note", str(note_path), "launch_material"),
+            ("--note-sha256", "{note_sha256}", "digest_placeholder"),
+            ("--binding", str(binding_path), "launch_material"),
+            ("--binding-sha256", "{binding_sha256}", "digest_placeholder"),
+            ("--launch", str(launch_path), "launch_material"),
+            ("--runtime", str(runtime_path), "launch_material"),
+            ("--out-root", out_path, "fresh_root")):
+        wrapper_argv.append(flag)
+        wrapper_kinds.append("literal")
+        if value is not None:
+            wrapper_argv.append(value)
+            wrapper_kinds.append(kind)
+    heartbeat_argv = [heartbeat_py, heartbeat_script]
+    heartbeat_kinds = ["file", "file"]
+    for flag, value, kind in (
+            ("--url", cfg["base_url"], "url"),
+            ("--token-file", str(wrapper_token), "private_token"),
+            ("--wrapper-pid", "{wrapper_pid}", "pid_placeholder"),
+            ("--driver-pid", "{driver_pid}", "pid_placeholder"),
+            ("--wrapper-identity", "{wrapper_identity}", "identity_placeholder"),
+            ("--driver-identity", "{driver_identity}", "identity_placeholder"),
+            ("--interval", "5.0", "literal"),
+            ("--timeout", "5.0", "literal"),
+            ("--max-failures", "3", "literal")):
+        heartbeat_argv.extend([flag, value])
+        heartbeat_kinds.extend(["literal", kind])
+    watchdog_argv = [watchdog_py, watchdog_script]
+    watchdog_kinds = ["file", "file"]
+    for flag, value, kind in (
+            ("--proposer-dir", str(proposer_dir), "dir"),
+            ("--lease", lease_path, "file"),
+            ("--bind", "100.106.74.51", "literal"),
+            ("--port", "8097", "literal"),
+            ("--token-file", str(watchdog_token), "private_token"),
+            ("--adapter-marker", "d3c_health_adapter.py", "literal"),
+            ("--server-marker", "llama-server", "literal"),
+            ("--heartbeat-timeout-s", "20", "literal")):
+        watchdog_argv.extend([flag, value])
+        watchdog_kinds.extend(["literal", kind])
+    runtime["pinned_argv"] = {
+        "sidecar": sidecar_argv, "wrapper": wrapper_argv,
+        "watchdog": watchdog_argv, "heartbeat": heartbeat_argv}
+    runtime["argv_argument_kinds"] = {
+        "sidecar": ["file", "file"], "wrapper": wrapper_kinds,
+        "watchdog": watchdog_kinds, "heartbeat": heartbeat_kinds}
+    runtime["sidecar_command"] = sidecar_argv
+    runtime["watchdog"]["wrapper_argv"] = wrapper_argv
+    runtime["watchdog"]["watchdog_argv"] = watchdog_argv
+    runtime["watchdog"]["heartbeat_argv"] = heartbeat_argv
+    return {
+        "note_path": note_path, "binding_path": binding_path,
+        "launch_path": launch_path, "runtime_path": runtime_path,
+        "out_path": out_path, "wrapper_token": wrapper_token,
+        "watchdog_token": watchdog_token, "proposer_dir": proposer_dir,
+        "driver_python": driver_python, "driver_script": driver_script,
+        "lease_path": lease_path,
     }
 
 
@@ -998,7 +1101,8 @@ def test_production_pd7_audit_co_tenancy_monitor_classifies_shared_resource_loss
             BaseRunner(run_dir, timed_out=timed_out, oom=oom), spec=spec,
             runtime=world["runtime"], node="mlab_cifar10", arm="A2", seed=71001,
             audit_dir=tmp_path / "audit-out", audit_records=records, state=state,
-            monitor_factory=lambda *args, **kwargs: monitor)
+            monitor_factory=lambda *args, **kwargs: monitor,
+            campaign_state={"card_to_itself": True, "foreign_seen": False})
         return runner, records, state
 
     # Shared-card audit timeout/OOM is an infrastructure loss, not an evidence STOP.
@@ -1324,7 +1428,8 @@ def test_production_r6_audit_tenancy_validation_rejects_missing_and_contradictor
     reset[0] = dict(reset[0], card_to_itself=False, campaign_card_to_itself=False,
                     foreign_seen=True,
                     foreign_samples=[{"sample": 2, "count": 1, "memory_mib": 512}],
-                    run_card_to_itself=False)
+                    run_card_to_itself=False,
+                    end_observation={"sample": 2, "foreign_count": 1})
     with pytest.raises(PX.ProductionStop, match="flag reset"):
         PX.validate_audit_co_tenancy(reset, distinct, spec, "mlab_cifar10", 71001)
     reused_records = build(reused, 10)
@@ -1398,6 +1503,31 @@ def test_production_recovery_preserves_shared_audit_flag_and_records(tmp_path, m
             "paper_commit": world["paper_commit"], "seal_sha256": _sha_file(out1 / "SHA256SUMS"),
             "worker_host": spec1.worker["host"], "worker_gpu_uuid": spec1.worker["gpu_uuid"],
             "gpu_model": GPU_MODEL}]}
+    tampered = tmp_path / "tampered-monitoring"
+    shutil.copytree(out1, tampered)
+    tampered_stop = json.loads((tampered / "STOP.json").read_text(encoding="utf-8"))
+    tampered_stop.pop("audit_monitoring", None)
+    for entry in tampered_stop.get("campaign_provenance", []):
+        entry["root"] = str(tampered.resolve())
+    (tampered / "STOP.json").write_text(
+        json.dumps(tampered_stop, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    T.seal(tampered)
+    tampered_receipt = {
+        "schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2,
+        "attempts": [{
+            "attempt": 1, "launch_id": spec1.launch_id, "root": str(tampered.resolve()),
+            "paper_commit": world["paper_commit"],
+            "seal_sha256": _sha_file(tampered / "SHA256SUMS"),
+            "worker_host": spec1.worker["host"],
+            "worker_gpu_uuid": spec1.worker["gpu_uuid"], "gpu_model": GPU_MODEL}]}
+    tampered_world = dict(world)
+    tampered_world["out"] = tmp_path / "tampered-current" / "attempt-02"
+    tampered_launch = _full_launch(
+        tmp_path / "tampered-files", tampered_world, attempt_override=2,
+        prior_attempts_payload=tampered_receipt)
+    with pytest.raises(PX.ProductionStop, match="audit_monitoring|audit-monitored"):
+        PX._validate_prior_attempts_data(
+            tampered_launch["binding"], tampered_launch["spec"], tampered_launch["out"])
     world2 = dict(world)
     world2["out"] = tmp_path / "recovery" / "attempt-02"
     launch2 = _full_launch(tmp_path / "recovery-files", world2, attempt_override=2,
@@ -1439,6 +1569,8 @@ def test_production_recovery_preserves_shared_audit_flag_and_records(tmp_path, m
         "total": 1, "card_to_itself_false": 1, "card_to_itself_true": 0}
     assert len(stop2["audit_co_tenancy"]) == 20
     assert all(row["card_to_itself"] is False for row in stop2["audit_co_tenancy"])
+    assert stop2["partial_co_tenancy"] == []
+    assert len(stop2["co_tenancy"]) == len(stop2["admissions"][0]["co_tenancy"]) > 0
     assert calls == []
 
 
@@ -1463,8 +1595,13 @@ def test_production_pd8_static_walk_paths_argv_and_batch_dependencies(tmp_path):
     # unpinned argv path stops
     unpinned = json.loads(json.dumps(runtime))
     unpinned["pinned_argv"]["wrapper"].append("/opt/unpinned/tool.bin")
+    unpinned["argv_argument_kinds"]["wrapper"].append("file")
     with pytest.raises(PX.ProductionStop, match="not pinned"):
         PX.walk_production_paths(unpinned, spec=spec)
+    undeclared = json.loads(json.dumps(runtime))
+    undeclared["pinned_argv"]["wrapper"].append("/opt/unpinned/tool.bin")
+    with pytest.raises(PX.ProductionStop, match="align one-to-one"):
+        PX.walk_production_paths(undeclared, spec=spec)
     # unpinned r1/batch dependency stops; pinned one passes
     batch = json.loads(json.dumps(runtime))
     batch["batch_dependencies"] = ["r1/batch/unlisted.py"]
@@ -1980,6 +2117,7 @@ def test_production_launch_fixture_digest_mutation_fails_full_binding(tmp_path):
 
 def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tmp_path):
     world = _world(tmp_path)
+    _enable_full_production_argv(tmp_path, world)
     launch = _full_launch(tmp_path, world)
     spec = launch["spec"]
     out = launch["out"]
@@ -2118,7 +2256,8 @@ def test_production_driver_full_synthetic_144_campaign_loop_and_recovery_plan(tm
     assert stop["recovery_plan"]["eligible"] is False
 
 
-def test_production_recovery_reruns_only_interrupted_campaign_and_keeps_completed_immutable(tmp_path):
+def test_production_recovery_reruns_only_interrupted_campaign_and_keeps_completed_immutable(tmp_path, monkeypatch):
+    _install_fake_audit_monitor(monkeypatch)
     class FakeLease:
         def __init__(self, paths): self.paths, self.fds = list(paths), []
         def acquire(self): self.fds = [1]; return self
@@ -2175,7 +2314,6 @@ def test_production_recovery_reruns_only_interrupted_campaign_and_keeps_complete
             launch1["runtime_path"], out1, binding_path=launch1["binding_path"],
             binding_sha256=launch1["binding_sha256"], campaign_factory=attempt1_factory,
             admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
-            audit_runner_factory=lambda node, target, arm, seed: PX.default_gate_a_audit_runner(),
             sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
             fault_exerciser=lambda dep: {"synthetic": True})
     stop1 = json.loads((out1 / "STOP.json").read_text(encoding="utf-8"))
@@ -2248,7 +2386,6 @@ def test_production_recovery_reruns_only_interrupted_campaign_and_keeps_complete
             launch2["runtime_path"], out2, binding_path=launch2["binding_path"],
             binding_sha256=launch2["binding_sha256"], campaign_factory=attempt2_factory,
             admission_factory=lambda *args: (PX._gate_a_admission(args[1]), {"verdict": "PASS"}),
-            audit_runner_factory=lambda node, target, arm, seed: PX.default_gate_a_audit_runner(),
             sidecar_factory=lambda rt, dep: FakeSidecar(rt, dep), lease_factory=FakeLease,
             fault_exerciser=lambda dep: {"synthetic": True})
 
@@ -2292,6 +2429,9 @@ def test_production_recovery_reruns_only_interrupted_campaign_and_keeps_complete
     assert len({row["campaign_id"] for row in inputs["campaigns"]}) == 144
     assert inputs["counts"] == {"total": 144, "card_to_itself_false": 0,
                                 "card_to_itself_true": 144}
+    assert len(summary["co_tenancy"]) == sum(
+        len(row.get("co_tenancy", [])) for row in summary["admissions"])
+    assert summary["co_tenancy"]
     # Completed campaigns and audits in the prior root remained byte-identical.
     for cid, digest in prior_campaign_digests.items():
         index = completed_expected.index(cid)
@@ -2870,3 +3010,200 @@ def test_production_sharing_export_reconciles_monitor_ids_and_cumulative_flag(tm
         row, _ = run_probe(name, value, provide_row=present)
         assert row["card_to_itself"] is False
         assert row.get("card_to_itself_reason")
+
+def test_production_full_argument_rehearsal_all_kinds_and_substitutions(tmp_path):
+    world = _world(tmp_path)
+    info = _enable_full_production_argv(tmp_path, world)
+    launch = _full_launch(tmp_path, world)
+    runtime = launch["runtime"]
+    spec = launch["spec"]
+    PX.validate_watchdog_config(runtime)
+    materials = {
+        "note": launch["note_path"], "binding": launch["binding_path"],
+        "launch": launch["launch_path"], "runtime": launch["runtime_path"]}
+    digests = {str(Path(path).resolve()): _sha_file(path)
+               for path in materials.values()}
+    context = PX.validate_production_launch(
+        launch["note"], launch["binding"], spec, runtime,
+        launch_spec_sha256=launch["launch_sha256"], runtime_sha256=launch["runtime_sha256"],
+        binding_sha256=launch["binding_sha256"], note_path=launch["note_path"],
+        note_sha256=launch["note_sha256"], binding_path=launch["binding_path"],
+        launch_path=launch["launch_path"], runtime_path=launch["runtime_path"],
+        out_root=launch["out"])
+    assert context["static_walk"]["argv_roles"] == ["heartbeat", "sidecar", "watchdog", "wrapper"]
+    complete = PX.walk_production_paths(
+        runtime, launch["binding"], spec=spec, out_root=launch["out"],
+        launch_materials=materials, launch_material_digests=digests)
+    kinds = {row["kind"] for row in complete["checked"]}
+    assert {"file", "dir", "url", "private_token", "fresh_root", "launch_material",
+            "pid_placeholder", "identity_placeholder", "digest_placeholder"} <= kinds
+
+    def mutate(role, old_value, new_value):
+        changed = json.loads(json.dumps(runtime))
+        argv = changed["pinned_argv"][role]
+        index = argv.index(old_value)
+        argv[index] = new_value
+        if role in ("wrapper", "watchdog", "heartbeat"):
+            changed["watchdog"][role + "_argv"][index] = new_value
+        return changed
+
+    bad_url = mutate("wrapper", runtime["watchdog"]["base_url"], "http://127.0.0.1:19999")
+    with pytest.raises(PX.ProductionStop, match="watchdog endpoint"):
+        PX.walk_production_paths(
+            bad_url, launch["binding"], spec=spec, out_root=launch["out"],
+            launch_materials=materials, launch_material_digests=digests)
+    launch["out"].mkdir()
+    try:
+        with pytest.raises(PX.ProductionStop, match="fresh output root exists"):
+            PX.walk_production_paths(
+                runtime, launch["binding"], spec=spec, out_root=launch["out"],
+                launch_materials=materials, launch_material_digests=digests)
+    finally:
+        launch["out"].rmdir()
+    missing_parent = mutate("wrapper", info["out_path"],
+                            str(tmp_path / "absent-parent" / "attempt-01"))
+    with pytest.raises(PX.ProductionStop, match="parent is absent"):
+        PX.walk_production_paths(
+            missing_parent, launch["binding"], spec=spec, out_root=launch["out"],
+            launch_materials=materials, launch_material_digests=digests)
+    missing_dir = mutate("watchdog", str(info["proposer_dir"]),
+                         str(tmp_path / "absent-proposer-dir"))
+    with pytest.raises(PX.ProductionStop, match="directory argument is absent"):
+        PX.walk_production_paths(
+            missing_dir, launch["binding"], spec=spec, out_root=launch["out"],
+            launch_materials=materials, launch_material_digests=digests)
+    info["wrapper_token"].chmod(0o644)
+    try:
+        with pytest.raises(PX.ProductionStop, match="mode 0600"):
+            PX.walk_production_paths(
+                runtime, launch["binding"], spec=spec, out_root=launch["out"],
+                launch_materials=materials, launch_material_digests=digests)
+    finally:
+        info["wrapper_token"].chmod(0o600)
+    hashed_token = json.loads(json.dumps(runtime))
+    hashed_token["argv_file_pins"][str(info["wrapper_token"])] = _sha_file(info["wrapper_token"])
+    with pytest.raises(PX.ProductionStop, match="never be hashed"):
+        PX.walk_production_paths(
+            hashed_token, launch["binding"], spec=spec, out_root=launch["out"],
+            launch_materials=materials, launch_material_digests=digests)
+    bad_pin = json.loads(json.dumps(runtime))
+    first_pin = next(iter(bad_pin["argv_file_pins"]))
+    bad_pin["argv_file_pins"][first_pin] = "0" * 64
+    with pytest.raises(PX.ProductionStop, match="argv file pin differs"):
+        PX.walk_production_paths(
+            bad_pin, launch["binding"], spec=spec, out_root=launch["out"],
+            launch_materials=materials, launch_material_digests=digests)
+    bad_digest = dict(digests)
+    binding_resolved = str(Path(launch["binding_path"]).resolve())
+    bad_digest[binding_resolved] = "0" * 64
+    with pytest.raises(PX.ProductionStop, match="differs from its bound digest"):
+        PX.walk_production_paths(
+            runtime, launch["binding"], spec=spec, out_root=launch["out"],
+            launch_materials=materials, launch_material_digests=bad_digest)
+    bad_placeholder = mutate("wrapper", "{note_sha256}", "{binding_sha256}")
+    with pytest.raises(PX.ProductionStop, match="digest placeholder"):
+        PX.walk_production_paths(
+            bad_placeholder, launch["binding"], spec=spec, out_root=launch["out"],
+            launch_materials=materials, launch_material_digests=digests)
+
+
+def test_production_audit_validator_requires_seed_run_flag_and_observations(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    campaign = {"arm": "A0", "start_config_hash": "a" * 64, "final_config_hash": "a" * 64}
+    def records():
+        return [{
+            "phase": "audit", "node": "mlab_cifar10", "arm": "A0", "instance_seed": 71001,
+            "run_id": f"audit-{index}", "errors": [], "foreign_samples": [],
+            "foreign_seen": False, "run_card_to_itself": True, "card_to_itself": True,
+            "campaign_card_to_itself": True, "samples": 2,
+            "start_observation": {"sample": 1, "foreign_count": 0},
+            "end_observation": {"sample": 2, "foreign_count": 0},
+            "audit_seed": N.audit_seed(71001, index),
+        } for index in range(10)]
+    records_valid = records()
+    assert PX.validate_audit_co_tenancy(records_valid, campaign, spec, "mlab_cifar10", 71001)[
+        "physical_runs"] == 10
+    no_run_flag = records()
+    del no_run_flag[0]["run_card_to_itself"]
+    with pytest.raises(PX.ProductionStop, match="run flag"):
+        PX.validate_audit_co_tenancy(no_run_flag, campaign, spec, "mlab_cifar10", 71001)
+    no_seed = records()
+    for row in no_seed:
+        row["audit_seed"] = None
+    with pytest.raises(PX.ProductionStop, match="seed is missing"):
+        PX.validate_audit_co_tenancy(no_seed, campaign, spec, "mlab_cifar10", 71001)
+    bad_observation = records()
+    bad_observation[0]["start_observation"] = {"sample": 1, "foreign_count": 9}
+    with pytest.raises(PX.ProductionStop, match="start observation conflicts"):
+        PX.validate_audit_co_tenancy(bad_observation, campaign, spec, "mlab_cifar10", 71001)
+    duplicate_sample = records()
+    duplicate_sample[0]["foreign_samples"] = [
+        {"sample": 1, "count": 1, "memory_mib": 512},
+        {"sample": 1, "count": 1, "memory_mib": 512}]
+    duplicate_sample[0]["foreign_seen"] = True
+    duplicate_sample[0]["run_card_to_itself"] = False
+    duplicate_sample[0]["card_to_itself"] = False
+    duplicate_sample[0]["campaign_card_to_itself"] = False
+    duplicate_sample[0]["start_observation"] = {"sample": 1, "foreign_count": 1}
+    duplicate_sample[0]["end_observation"] = {"sample": 2, "foreign_count": 0}
+    with pytest.raises(PX.ProductionStop, match="duplicated"):
+        PX.validate_audit_co_tenancy(duplicate_sample, campaign, spec, "mlab_cifar10", 71001)
+
+
+def test_production_stop_audit_slice_fails_closed_and_shared_state_required(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    def record(**overrides):
+        value = {
+            "phase": "audit", "node": "mlab_cifar10", "arm": "A0", "instance_seed": 71001,
+            "run_id": "audit-0", "errors": [], "foreign_samples": [], "foreign_seen": False,
+            "run_card_to_itself": True, "card_to_itself": True,
+            "campaign_card_to_itself": True, "samples": 2,
+            "start_observation": {"sample": 1, "foreign_count": 0},
+            "end_observation": {"sample": 2, "foreign_count": 0},
+            "audit_seed": N.audit_seed(71001, 0),
+        }
+        value.update(overrides)
+        return value
+    assert PX.inspect_stop_audit_slice(
+        [record()], node="mlab_cifar10", arm="A0", seed=71001) == (False, None)
+    foreign, error = PX.inspect_stop_audit_slice(
+        [record(errors=["monitor failed"])], node="mlab_cifar10", arm="A0", seed=71001)
+    assert foreign is False and "monitor recorded errors" in error
+    foreign, error = PX.inspect_stop_audit_slice(
+        [record(audit_seed=None)], node="mlab_cifar10", arm="A0", seed=71001)
+    assert foreign is False and "seed is missing" in error
+    shared = record(foreign_samples=[{"sample": 2, "count": 1, "memory_mib": 512}],
+                    foreign_seen=True, run_card_to_itself=False,
+                    card_to_itself=False, campaign_card_to_itself=False,
+                    end_observation={"sample": 2, "foreign_count": 1})
+    assert PX.inspect_stop_audit_slice(
+        [shared], node="mlab_cifar10", arm="A0", seed=71001) == (True, None)
+    with pytest.raises(PX.ProductionStop, match="campaign sharing state is required"):
+        PX._MonitoredAuditRunner(
+            SimpleNamespace(), spec=spec, runtime=world["runtime"], node="mlab_cifar10",
+            arm="A0", seed=71001, audit_dir=tmp_path / "audit", audit_records=[],
+            state={}, campaign_state=None)
+
+
+def test_production_second_loss_same_unit_blocks_manual_recovery_gate(tmp_path, monkeypatch):
+    world = _world(tmp_path)
+    prior = {"schema": PX.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 3,
+             "attempts": [
+                 {"attempt": 1, "probe": "prior-1"},
+                 {"attempt": 2, "probe": "prior-2"}]}
+    launch = _full_launch(tmp_path, world, attempt_override=3, prior_attempts_payload=prior)
+    attempts = [
+        {"terminal": "STOP.json", "failed_unit_id": "d3c:A0:mlab_cifar10__s71001",
+         "recoverable": True},
+        {"terminal": "STOP.json", "failed_unit_id": "d3c:A0:mlab_cifar10__s71001",
+         "recoverable": True}]
+    monkeypatch.setattr(PX, "_validate_prior_attempts_data",
+                        lambda binding, spec, out: ({}, {}, attempts))
+    with pytest.raises(PX.ProductionStop, match="second loss on the same unit"):
+        PX.run_production(
+            launch["note_path"], launch["note_sha256"], launch["launch_path"],
+            launch["runtime_path"], launch["out"], binding_path=launch["binding_path"],
+            binding_sha256=launch["binding_sha256"])
+    assert not launch["out"].exists()
