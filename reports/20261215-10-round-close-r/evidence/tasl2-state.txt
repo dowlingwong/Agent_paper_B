@@ -1,0 +1,34 @@
+capture_utc=2026-12-15T16:15:11Z
+--- ssh alias tasl2
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_tasl2_rc=255
+--- ssh dowling@100.120.160.70
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+ssh_ip_rc=255
+--- ping
+PING 100.120.160.70 (100.120.160.70): 56 data bytes
+Request timeout for icmp_seq 0
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+ping_rc=2
+--- tailscale ping
+2026-12-15 17:15:29.336 Tailscale[90862:431294916] The read-connection to the DB=/Users/wongdowling/Library/Caches/io.tailscale.ipn.macsys/Cache.db is NOT valid.  Unable to determine schema version.
+ping "100.120.160.70" timed out
+2026/12/15 17:15:34 no reply
+ts_ping_rc=1
+--- tailscale status peer
+100.120.160.70  tasl-2.tail01023.ts.net   calt2008lzx@     linux    active; relay "lax", tx 8736 rx 0  
+--- from TASL-7: ping/TCP22/tailscale ping to TASL-2
+2026-12-15T16:15:37Z
+PING 100.120.160.70 (100.120.160.70) 56(84) bytes of data.
+
+--- 100.120.160.70 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1015ms
+
+ping_rc=1
+tcp22_rc=124
+ping "100.120.160.70" timed out
+no reply
+ts_ping_rc=1
+ssh_from7_rc=0
