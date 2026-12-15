@@ -47,7 +47,7 @@ On each inspection do the following in order.
    `pane_dead=0` and fresh evidence of activity or a valid idle wait. A retained pane or an old PID
    alone proves nothing. Distinguish a long run from a stalled worker. Reconcile remote IDs and charges
    before any restart. No duplicate attempts or automatic restart loop.
-3. Review new results, pins, tests, resource use and unresolved incidents. Follow signed STOP and
+3. Check reviewed results, pins, tests, resource use and unresolved incidents. Follow signed STOP and
    disclosure rules. Dispatch newly unblocked work immediately. Preserve the active freeze and keep
    independent design, writing and engineering tasks moving.
 4. Record the inspection time, next tick, worker state, verified progress, blockers and next action
@@ -59,15 +59,17 @@ Worker idle checks also run every 30 minutes. The 60-second checks in the
 [batch protocol](docs/r1/runbooks/BATCH_EXECUTION.md) belong to the job monitor. The Coordinator
 must not wait for the next inspection to address a known incident.
 
-## New experiments (author, 13 December 2026)
+## Scientific authority from 16 December 2026
 
-Under R1-COORDINATOR-EXPERIMENT-AUTHORITY the coordinator approves and launches new experiments without waiting for the author's
-signature. Do not stop at a "signature needed" step for a new experiment: once its design and launch commit have passed a fresh
-independent review and the strict checks, sign the note as the coordinator, record the PLAN row and dispatch Compute in the same round.
-Keep every other safeguard. Under R1-COORDINATOR-PROTECTED-AUTHORITY the coordinator also authorizes test, evaluation or sealed reads and
-releases and superseding versions of signed files, preregistrations or frozen analyses: one-time read rules stay, nothing signed is edited
-in place, and any change after an outcome was seen is labelled post hoc. Claims and scope, evidence-validity STOPs, deletion and credentials
-still go to the author. Report each approval in the daily Chinese summary.
+Apply [R1-SCIENTIFIC-AUTHORITY](canon/SCIENTIFIC_AUTHORITY.md) immediately to both papers.
+On takeover and every inspection run `python3 -B tools/science_roles.py status` in the original Mac checkout.
+Start missing roles with `python3 -B tools/science_roles.py start`. Do not restart healthy sessions.
+Check for decisions and blocked cases before scheduling. Submit one request for a material stage or change.
+Route results straight to Science Review. Reuse unchanged approvals. Do not sign new experiments, decide
+support for conclusions, change frozen rules or authorize protected reads. The standing reviewer holds
+these decisions within scope. Record the ruling and check its exact bounds before execution.
+The earlier sign-off instruction on writer/20261216-01 is superseded. Preserve the drafts and route B and
+C separately. No validation map, data release or launch is granted by this change.
 
 ## First round after the 13 December migration
 
