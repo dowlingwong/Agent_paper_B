@@ -102,6 +102,8 @@ watchdog_review_sha256: d6db98f0a2e98e23c6d15becec61a1a3353f59e0c5fad690ad2c3d05
 analysis_sha256: da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca
 seed_namespace_record_sha256: ca8bdb13b8d7d3efb4099bbdf7bfd8a206911f5574e760bebc30291c10e0c4c0
 sigma_source_sha256: 945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67
+c7_sigma_source_sha256: 817e7ae69d767b3c345598272bc9d03347485a35e7a31c05301f517629c315ca
+c7_sigma_node_sha256: aafd42c3690314f008ce06226ca4364e31c4820f934b94a48dc8de1061eea0db
 smoke_spec: docs/r1/proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md
 smoke_spec_sha256: 7db7efe3bbdbdd5c3a068d4231d96257e2aa16ee021142df795cacf4c089d4d9
 smoke_receipt_sha256: 1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e
@@ -320,6 +322,24 @@ The three sigma values are the bound summary's `sigma_joint` values:
 `0.0040357128669948296`, and `mlgym_breakout_minatar` =
 `7.7516153743556515`. A2 constants and A3/A5 entries are exactly those in the
 immutable arms-frozen record; D.3c performs no refit, selection or calibration.
+
+**Outcome scales for C7.** The header's `sigma_source_sha256` identifies the
+original seven-task G.1b summary. [C7](../../../r1/c3/d3c_outcome.py#L214-L231)
+requires a separate file with exactly the three tasks above. Before signing
+and again before analysis, verify the summary hash and reproduce both files
+below from `verdicts[task].sigma_joint` for the three tasks in `nodes`.
+Use the full values without rounding. Stop on any hash or value mismatch.
+
+| Draft input | Contents | C7 use |
+|---|---|---|
+| [sigma-source.json](d3c_r5_20261215/sigma-source.json) | Schema `r1_d3c_sigma_source/v1` and the three task scales in `values` | `--sigma-source` for both `build` and `analyse` |
+| [sigma-node.json](d3c_r5_20261215/sigma-node.json) | Schema `r1_d3c_sigma_node/v1`, the same `values` and `source_sha256` equal to the SHA-256 of `sigma-source.json` | `--sigma-node` for `build` |
+
+Serialize each object in Python with
+`json.dumps(obj, sort_keys=True, indent=2, allow_nan=False)`.
+Append one LF, encode as UTF-8 and verify each file's SHA-256 against its
+`c7_sigma_*` entry above. C7's `--sigma-node` argument carries the outcome
+scales. The controller uses the separate scales in §6.1.
 
 Compute must stage and rehash all required A3 and A5 artifacts on the
 authorized host. The manifest alone cannot establish live model identity.
@@ -541,7 +561,7 @@ returns to the author.
 ### 6.2 Paired terminal gain
 
 For each campaign, average the oriented final-minus-start validation metric
-over its ten matched audit seeds, then divide by the bound per-node sigma.
+over its ten matched audit seeds, then divide by that task's `sigma_joint` from §4.
 When start equals final, C6 runs the ten start-tree audits once and reuses them
 as the final audits: **10 runs, not 20; D.3 runs none**. `Y = 0` remains enforced;
 the audit is not shortcut. Report per node:

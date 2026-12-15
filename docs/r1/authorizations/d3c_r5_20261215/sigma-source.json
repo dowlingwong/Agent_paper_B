@@ -1,0 +1,8 @@
+{
+  "schema": "r1_d3c_sigma_source/v1",
+  "values": {
+    "mlab_cifar10": 0.018578266872881336,
+    "mlgym_breakout_minatar": 7.7516153743556515,
+    "mlgym_fmnist": 0.0040357128669948296
+  }
+}
