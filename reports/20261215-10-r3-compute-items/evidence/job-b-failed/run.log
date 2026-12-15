@@ -1,0 +1,41 @@
+[2026-12-15T06:09:58Z] remote-name=d3c-watchdog-fix-suites-20261215b task=compute/20261213-10 host=TASL-7
+[2026-12-15T06:09:58Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 (Python 3.12.15, numpy 2.4.4, pytest 9.0.3)
+Note: switching to '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Note: switching to '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+[2026-12-15T06:10:11Z] PASS: checkouts: paper_tip 65e4f7b38ff2cc67fb76a96da9ca90933a7c2d3c tree 1724f047fa9fd8aa165a7c407e7cdbebeed5e24c; paper_base 97417f5e7436b289a743199613d123ae86e6408b; harness_tip 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+[2026-12-15T06:10:27Z] focused watchdog: 6 passed in 15.50s
+FOCUSED_WATCHDOG {"failed_or_error": false, "passed": 6, "skipped": false, "summary": "6 passed in 15.50s"}
+[2026-12-15T06:10:27Z] PASS: focused watchdog lane passed with zero skips
+STOP: new FAILED/ERROR ids at the task commit: r1/tests/test_trackp_cli.py::test_same_seed_in_two_processes_saves_identical_files, r1/tests/test_trackp_cli.py::test_tiny_runs_are_dryrun_and_need_no_note, r1/tests/test_trackp_cli.py::test_toy_batch_e0_and_probes_dry_run[kev], r1/tests/test_trackp_cli.py::test_toy_batch_e0_and_probes_dry_run[qwen_control], r1/tests/test_trackp_cli.py::test_toy_kill_and_resume_matches_an_uninterrupted_run, r1/tests/test_trackp_e0_v2.py::test_budget_counters_match_what_each_wrapper_feeds_the_model[startlux], r1/tests/test_trackp_e0_v2.py::test_e0_v2_runs_both_stages_with_early_stopping[fresh], r1/tests/test_trackp_e0_v2.py::test_e0_v2_runs_both_stages_with_early_stopping[native], r1/tests/test_trackp_e0_v2.py::test_head_fit_is_descriptive_and_lora_starts_from_the_fresh_head, r1/tests/test_trackp_e0_v2.py::test_linear12_head_reads_the_returned_state_and_reloads[kev], r1/tests/test_trackp_e0_v2.py::test_linear12_head_reads_the_returned_state_and_reloads[qwen_control], r1/tests/test_trackp_e0_v2.py::test_linear12_head_reads_the_returned_state_and_reloads[startlux], r1/tests/test_trackp_e0_v2.py::test_new_token_rows_start_at_the_mean_embedding_in_fp32_with_their_own_lr

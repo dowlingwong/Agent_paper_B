@@ -1,0 +1,139 @@
+{
+ "basis": {
+  "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+  "review": "coord/coordinator reports/20261215-d3c-production-r3-review.md (15 Dec 2026)",
+  "smoke_driver": "r1/c3/d3c_smoke.py",
+  "smoke_driver_sha256": "5fdb57445fe7dd15359174c0fe89b590a1e432aa27b6c9be334a5ace14082df5",
+  "status": "proposed code or text for production driver pre-signature gate; production driver not yet implemented; no production launch"
+ },
+ "items": [
+  {
+   "area": "Stage/schema/roster",
+   "current_smoke": "run_smoke accepts only stage d3c_smoke, RUNTIME_SCHEMA d3c_smoke_runtime/v1, SUMMARY_SCHEMA r1_d3c_smoke_summary/v1 and note stage d3c_smoke; N.SMOKE_NODE=\"mlgym_fmnist\" and N.SMOKE_INSTANCE_SEEDS=(79001,79002) are used in proposer validation (261), prior-attempt validation (819), live runtime GPU check (1043-44), constants/fallback/controller/node spec/paths (1670,1709,1717,1726,1784-1791,1804,1885,1905-1917,1984,2122,2124,2153); node_spec check hardcodes suite \"mlgym\" and run_budget.value 9380; smoke campaign validator rewrites seed to production FMNIST for accounting (1980-84).",
+   "id": "PD-1",
+   "proposed_code_text": "Driver constant STAGE=\"d3c_t1_descriptive\"; iterate sorted(N.NODES) and N.INSTANCE_BLOCKS; helper iterate_roster() yields (arm,node,seed) for arm in spec.arms for node in N.NODES for seed in range(*block); validate_node_spec(node, runtime) checks pinned sha, name, suite in NODE_SUITES, metric name/direction, run_budget from node spec pin; environment map from runtime; remove smoke-only error text \"Fashion-MNIST\".",
+   "required_production": "Separate production driver (new file or reviewed generalization) accepting only the signed production stage d3c_t1_descriptive and production runtime/summary schemas; roster N.NODES x 12 instance seeds (71001-71036) x 4 arms = 144 campaigns, 360 audit seeds 72001-72360, 5,760 reserved verify seeds 73001-78760; remove every N.SMOKE_NODE/N.SMOKE_INSTANCE_SEEDS assumption; load per-node node_spec_path / node_spec_sha256 / environment / measured_run_seconds from the bound runtime; CIFAR is MLAgentBench suite, FMNIST and Breakout are MLGym, per-node metric names/directions/run budgets from the pinned node specs; worker env torch312 for CIFAR/FMNIST, jax312 for Breakout; worker reserve >=1,110 MiB; production C7 validation, never smoke_validation.",
+   "tests_gate_a": [
+    "3 nodes x 4 arms stub roster=144 exactly, seeds 71001-71036",
+    "all 4 arms share start identity and node env",
+    "no smoke seed accepted; no FMNIST-only path",
+    "per-node env and node-spec pin mismatch STOP"
+   ]
+  },
+  {
+   "area": "Proposer attestation age and multi-day renewal",
+   "current_smoke": "PROPOSER_ATTESTATION_MAX_AGE_S=24*60*60 (line 57); _validate_proposer_attestation (253-279) rejects attestation older than 24h or before note signed_utc; validate_bindings checks it once (1079); validate_runtime_files checks it again (1157); _validate_live_proposer (280-308) checks live /health pid/gpu_uuid/lease_path and /models model id.",
+   "id": "PD-2",
+   "proposed_code_text": "Runtime/addendum carries d3c_proposer_attestation_renewal/v1 chain records {schema, renewal_of_sha256, observed_utc, host, gpu_uuid, gpu_model, base_url, lease_path, lease_held, pid, model_file_sha256, server_build_sha256, live_health_digest, adapter_sha256}. validate chain: first record is the bound original attestation (sha in runtime); each renewal observed_utc > previous observed_utc and within 12h of previous; same PID/GPU UUID/GPU model/lease path/base_url/model file/server build/adapter hash; at every root start live recheck /health (pid,gpu_uuid,lease_path,status ok) and /models model id and take current time <=24h since last valid attestation or renewal; if expiry approaches without a valid renewal, STOP before next root. Renewals are written to the run record and hash-linked; no renewal restart.",
+   "required_production": "Keep initial attestation fresh (observed_utc >= signed_utc and <=24h old at launch). Production runs ~30-50h (multi-day), so define a hash-linked renewal rule for the SAME live proposer process before expiry and recheck live identity/GPU/ownership/lease/health at every root. Reject stale or changed identity; any proposer restart requires a new binding/addendum (never silently accept a new PID).",
+   "tests_gate_a": [
+    "attestation 23h59m before use PASS; 24h01m STOP",
+    "renewal chain within 12h PASS; gap >24h STOP",
+    "renewal changing PID/GPU/lease/model/server/adapter STOP",
+    "live health/model/id mismatch STOP",
+    "missing renewal at expiry STOP; proposer restart requires new binding"
+   ]
+  },
+  {
+   "area": "LLM transport read-timeout contradiction",
+   "current_smoke": "d3c_smoke.py:1886 calls manager_mod.openai_compatible_chat(base_url, timeout=600.0); harness manager_v2_diff.py:50 default timeout=600.0 passed to urllib.request.urlopen(request, timeout=timeout) (line 57). This contradicts R4 \u00a76.1/\u00a78.5 \"No read timeout is imposed on sidecar or LLM calls\" and would cause production-wide STOP on a >600s generation.",
+   "id": "PD-3",
+   "proposed_code_text": "Provide driver-local transport (or call openai_compatible_chat(..., timeout=None)): HTTPS/HTTP connect bounded by a short connect timeout, then socket.settimeout(None) before request/read (same pattern already in r1/c3/d3_sidecar.py:140-144); health checks stay bounded (30s in _validate_live_proposer; d3c_sidecar health uses DS.CONNECT_TIMEOUT_S). Assert timeout is not 600/positive-read-deadline on the LLM call. Also verify sidecar inference path has no read deadline: d3_sidecar.py:144 settimeout(None).",
+   "required_production": "Production driver must remove the 600s LLM read deadline and override the harness default without leaving a read deadline anywhere in the LLM request path. Bounded connect and health probes stay.",
+   "tests_gate_a": [
+    "delayed reply beyond 600s on simulated/injectable clock does not timeout or STOP",
+    "connect failure still bounded and classified",
+    "bounded health probes still timeout",
+    "no literal 600.0 timeout on production LLM path"
+   ]
+  },
+  {
+   "area": "Isolation, cgroups and environments",
+   "current_smoke": "Smoke validates a single worker_cgroup_parent memory.max/swap=0 and own_pids (1011-1056); launches worker runs in that cgroup; driver requires launch-08 driver interpreter and only FMNIST torch312 worker env.",
+   "id": "PD-4",
+   "proposed_code_text": "Runtime binds driver_scope, worker_scope, worker_memory_limit=8GiB, worker_reserve_mib>=1110, per-node worker interpreter/env; validate live cgroup files, cpu affinity, worker GPU UUID, own_pids; set XLA_PYTHON_CLIENT_PREALLOCATE=false in Breakout env; Gate A probes actual fork/join into worker scope.",
+   "required_production": "Sibling delegated cgroup scopes under app.slice: driver scope and 8 GiB worker scope with Delegate=yes; Gate A live fork/join probe through join_cgroup_preexec; verify driver interpreter /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 (lightgbm 4.7.0, NumPy 2.4.4) separately from workers; worker env torch312 (CIFAR/FMNIST) and jax312 (Breakout) with XLA_PYTHON_CLIENT_PREALLOCATE=false; run one non-evidence worker per node inside the 8 GiB worker scope.",
+   "tests_gate_a": [
+    "driver/worker scope join probe PASS",
+    "one worker run per node inside 8 GiB scope PASS",
+    "CPU 8-11 excluded on TASL-2",
+    "env python/version/JAX/torch pins checked"
+   ]
+  },
+  {
+   "area": "Route-1 data link and Breakout no-data path",
+   "current_smoke": "Smoke uses FMNIST node dir with exactly one external data symlink and pinned protocol; Route 1 harness pins data manifest and refuses other/nested/extra links; Breakout has no data directory and has not been rehearsed through the driver.",
+   "id": "PD-5",
+   "proposed_code_text": "Runtime binds node_dir, data link policy, manifest sha per node (CIFAR 43fdf860..., FMNIST 24cb3448..., Breakout null); snapshot_policy code-only; Gate A rehearses all 3 nodes. Breakout no data link is valid only for the pinned simulator node.",
+   "required_production": "Production Gate A must exercise CIFAR/FMNIST data symlink with manifest check and Breakout no-data path through the driver; snapshot policy code-only; reject escaping/nested/extra links and tampered data; verify both image manifests and Breakout simulator path.",
+   "tests_gate_a": [
+    "CIFAR/FMNIST manifest symlink PASS",
+    "Breakout no-data path PASS",
+    "tampered manifest/extra link/nested link/escaping symlink STOP"
+   ]
+  },
+  {
+   "area": "Memory admission, sidecar margin and A5 asymmetry",
+   "current_smoke": "Smoke required_mib=1024; sidecar reserve 9360, headroom 2048; measured CIFAR peak 1110 and sidecar peak 9748 total (9346 incremental; 14 MiB margin) measured on call-21 fixture.",
+   "id": "PD-6",
+   "proposed_code_text": "Admission per arm: A5 requires 1110 + sidecar_reserve_mib + headroom_mib; A0/A2/A3 require required_worker_mib + headroom_mib (sidecar absent); keep conservative card-level check before A5 service start. Gate A call-80 longest prompt memory check; sidecar reserve margin must be re-measured there.",
+   "required_production": "Worker reserve >=1,110 MiB; A5 admission requires free >= 1110 + 9360 + 2048 = 12,518 MiB (observed 14,802 after sidecar); non-A5 arms have no resident sidecar; clarify A5 OOM classification: OOM beside own sidecar with card_to_itself=true is a proposal failure (charged, not infrastructure); OOM with a foreign process is shared-card infrastructure loss; disclose A5 worker has ~14.8 GB vs ~24 GB for other arms. Gate A must exercise longest admissible history prompt at call 80 including bounded C4 input and enforce peak <= reserve and zero forecast/training overlap.",
+   "tests_gate_a": [
+    "CIFAR/FMNIST/Breakout admission at 1110 reserve PASS",
+    "non-A5 admission rule explicit",
+    "call-80 longest prompt sidecar peak measured within reserve",
+    "A5 OOM beside own sidecar classified proposal failure; with foreign process infrastructure STOP"
+   ]
+  },
+  {
+   "area": "C6 audit path and audit-inclusive cost",
+   "current_smoke": "Smoke had no Y-estimation audits; C6 module r1/c3/d3c_audit.py implements audit_campaign/audit_all with reuse when start=final and disjoint run ids.",
+   "id": "PD-7",
+   "proposed_code_text": "After each sealed C5 campaign, call d3c_audit.audit_campaign (or audit_all) with expected_gpu_model from node spec, HarnessTreeRunner bound to node env, cache disabled/unique run dirs; require audit.json row before next campaign; report per-node audit GPU-h with the separate audit-inclusive projection sha256.",
+   "required_production": "Production driver must call C6 for every campaign: start and final audits on 10 C9 seeds, same hardware class, TASL-2 worker card, serially with same node env and no simultaneous training; TASL-7 proposer does no audits; reuse 10 runs when start==final else 20; no campaign borrows another audits; STOP on failed/nonfinite audit; bind audit placement and audit-inclusive projection.",
+   "tests_gate_a": [
+    "3 nodes x 4 arms stub rehearsal through C6 including audit reuse, distinct start/final, failed/nonfinite audit STOP and disjoint run ids",
+    "audit run placement and node env pinned",
+    "audit-inclusive projection bound"
+   ]
+  },
+  {
+   "area": "Runtime walk, identity and pin map",
+   "current_smoke": "Smoke walks bound files, argv and supersessions; Sidecar launcher fe; health adapter 02e74522; driver 5fdb5744.",
+   "id": "PD-8",
+   "proposed_code_text": "Use a Gate-A static walk over runtime, launch, wrapper, sidecar launcher argv, worker argv and proposer argv; verify live hosts and routable adapter endpoint before any lease; rehash all pins; include complete dependency list; if any r1/batch import is used pin those files too (pinned D.3c closure currently imports none).",
+   "required_production": "Production launch note must bind actual discovered server/adapter endpoints (e.g. adapter bind 100.106.74.51:8096, routable base_url http://100.106.74.50:8096/v1, upstream 127.0.0.1:8095), paths, complete argv, model/server/adapter sha256, watchdog final hash, wrapper argv, driver interpreter, hosts/GPU UUIDs/lease paths, runtime schema, full dependency list; pin any r1/batch files used under R1-BC-BATCH-POLICY. Gate A static walk must resolve every bound path including nested runtime refs and every argv path.",
+   "tests_gate_a": [
+    "static walk resolves every path/arg/hash PASS",
+    "wrong/missing/stale path STOP",
+    "adapter health/model identity PASS",
+    "r1/batch dependency list empty or pinned"
+   ]
+  },
+  {
+   "area": "Recovery/retry and harness limits",
+   "current_smoke": "Smoke driver sets max_infra_reruns=0; R4 \u00a78.4 pending author decision proposes affected-unit rerun under R1-CARD-SHARE; harness campaign_v2_diff.py:788 stops on lost verification run and ordinary worker loop defaults to two retries; manager_v2_diff.py stops on transport exception (ManagerTransportStop).",
+   "id": "PD-9",
+   "proposed_code_text": "Production driver/runtime binds worker_retry_policy explicitly and records physical attempts, call/token/charge receipts, log prefix/RNG/incumbent proof before reissue; recovery rejects operator errors/refusals/unknown job state/conflicting receipts; preserve all prior STOPs hash-linked; do not let harness default retry loop silently implement recovery.",
+   "required_production": "Implement the reviewed author decision (affected-unit rerun pending confirmation) rather than smoke all-add-halt; preserve fixed four-charge verification contract, no auto replay of partial pair, no outcome-based selection, allowlisted infrastructure loss only, fresh paths/same hardware class/unchanged seeds; bind worker retry setting explicitly; test lost verification and transport separately.",
+   "tests_gate_a": [
+    "fabricated lost verify and lost transport separately",
+    "ambiguous ack/unknown state STOP",
+    "affected-unit rerun resumes only lost work with unchanged seeds/prefix proof",
+    "second loss same unit stops automation"
+   ]
+  },
+  {
+   "area": "Gate A stub rehearsal and production pre-signature gate",
+   "current_smoke": "Smoke Gate A covered static walk, dry walk, fork/join probe, full 4-arm FMNIST 2-seed stub rehearsal, tampered-data and extra-symlink refusals.",
+   "id": "PD-10",
+   "proposed_code_text": "Bind all Gate A checks and receipts in the production launch addendum; no production lease/model before reviewed signed launch note; preserve smoke attempts and engineering-only separation.",
+   "required_production": "Production driver is a named pre-signature gate: reviewed production commit/tree/driver sha256, runtime schema, wrapper, full dependency list, synthetic receipts, fresh independent review, matched full paper + harness suites zero new failures (no required skip; smoke-only exclusions confer no waiver), Gate A stub rehearsal of 3 nodes x 4 arms including C6 audit path (reuse, failure, disjoint IDs), per-call verify seeds, 20/80 caps, C4 boundary calls calls 20/21/79/80, longest prompt memory, tampered data and extra symlink refusals, cgroup probe, attestation renewal tests, delayed reply test, watchdog SIGKILL wrapper/driver loss and stalled-client release tests, heartbeat wrapper/driver liveness.",
+   "tests_gate_a": [
+    "all Gate A checks above PASS; any failure = STOP no lease"
+   ]
+  }
+ ],
+ "schema": "d3c_production_driver_delta/v1",
+ "task": "compute/20261213-10"
+}

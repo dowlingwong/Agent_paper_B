@@ -1,0 +1,88 @@
+{
+ "assumptions_and_limits": [
+  "Uses published search projection values 77.68 central / 61.89 lower / 133.74 stress and its run-time estimates 6.9155 / 13.2841 / 43.2958 s; no smoke outcome or label used.",
+  "Assumes C6 audit reuse when start=final; does not estimate how many campaigns equal start.",
+  "Omits additional infrastructure losses, retries, staging beyond the published lower/central allowance, and extra queue waits.",
+  "Does not count verification runs separately: verification is already inside the search campaign worker-run charges.",
+  "If the production schedule releases the TASL-7 proposer lease during serial audits only, use the worker-only column; until a reviewed schedule establishes that, use the both-leases allowance."
+ ],
+ "audit_runs": {
+  "per_campaign_if_distinct_trees": 20,
+  "per_campaign_if_same_tree": 10,
+  "total_if_all_distinct_trees": 2880,
+  "total_if_all_same_tree": 1440
+ },
+ "audit_worker_gpu_h_added": {
+  "all_distinct_trees_one_card": 16.932107,
+  "all_distinct_trees_two_leases": 33.864213,
+  "all_same_tree_one_card": 8.466053,
+  "all_same_tree_two_leases": 16.932107,
+  "by_node_distinct_trees": {
+   "mlab_cifar10": 1.844133,
+   "mlgym_breakout_minatar": 11.545547,
+   "mlgym_fmnist": 3.542427
+  }
+ },
+ "method": "C6 audits each campaign start tree and final tree on the 10 matched C9 audit seeds. When start and final code_state_sha256 are equal C6 runs the 10 start-tree audits once and reuses them as final (10 runs, not 20); when distinct it runs 10 start + 10 final = 20 runs. No campaign borrows another campaign audit run. Each audit run is a full worker run charged at the node run time used in the published projection; audit placement is TASL-2 worker card, serially with no simultaneous training, same node environment and hardware class; TASL-7 proposer does no audits. Worker-only column counts TASL-2 only; both-leases column additionally counts an idle TASL-7 proposer lease held during serial audits (2x added worker time). Search costs are the published projection values unchanged.",
+ "placement": {
+  "audits": "both start and final audits on TASL-2 worker card, serially, same node environment and GPU model class, no simultaneous training; TASL-7 proposal lease may remain held and is counted in both-leases column",
+  "change_rule": "Any proposal to run audits on TASL-7 needs the three cross-host checks, reviewed placement and lease binding",
+  "proposer": "TASL-7 RTX 4090 proposer (no audits)",
+  "search_worker": "TASL-2 RTX 4090 worker card"
+ },
+ "reporting_line": {
+  "effect": "reaching 150 GPU-h is reported to the author at once and work continues unless a separate STOP applies (R1-NO-TIMEOUT (3)); central audit-inclusive bound 111.54 < 150; stress sensitivity 142.21-167.60 crosses 150 in all-distinct case (150.67 worker-only; 150.67-167.60 both leases) and must notify at first crossing",
+  "formula": "max(150, reviewed audit-inclusive central projection) = max(150, 111.54) = 150 GPU-h",
+  "value_gpu_h": 150.0
+ },
+ "roster": {
+  "arms": 4,
+  "campaigns_per_node": 48,
+  "campaigns_total": 144,
+  "instances_per_node": 12,
+  "nodes": [
+   "mlab_cifar10",
+   "mlgym_fmnist",
+   "mlgym_breakout_minatar"
+  ],
+  "paired_audit_K": 10
+ },
+ "run_seconds_per_worker_run": {
+  "mlab_cifar10": 6.9155,
+  "mlgym_breakout_minatar": 43.2958,
+  "mlgym_fmnist": 13.2841
+ },
+ "schema": "d3c_144_campaign_projection_audit_inclusive/v1",
+ "source_projection": {
+  "path": "docs/r1/reports/d3c_smoke_20261215/D3C_144_CAMPAIGN_PROJECTION_20261215.md",
+  "projection_json_sha256": "282cce4c61d21e023c1788aa5dd219b3b12a90efb805e8e2f78d9583adae69db",
+  "sensitivity_note": "stress = full 80-call cap at all-Breakout worker speed; sensitivity only, not central",
+  "sha256": "f5051ff18471f2a8147751f343c6967455c3d9e42dceb8d31704c838f0a73955"
+ },
+ "stage": "d3c_t1_descriptive",
+ "task": "compute/20261213-10",
+ "totals_gpu_h": {
+  "central_search": {
+   "both_leases_audits_distinct_trees_gpu_h": 111.5442,
+   "both_leases_audits_same_tree_gpu_h": 94.6121,
+   "search_gpu_h": 77.68,
+   "worker_only_audits_distinct_trees_gpu_h": 94.6121,
+   "worker_only_audits_same_tree_gpu_h": 86.1461
+  },
+  "lower_single_launch_staging": {
+   "both_leases_audits_distinct_trees_gpu_h": 95.7542,
+   "both_leases_audits_same_tree_gpu_h": 78.8221,
+   "search_gpu_h": 61.89,
+   "worker_only_audits_distinct_trees_gpu_h": 78.8221,
+   "worker_only_audits_same_tree_gpu_h": 70.3561
+  },
+  "stress_full_call_cap_all_breakout": {
+   "both_leases_audits_distinct_trees_gpu_h": 167.6042,
+   "both_leases_audits_same_tree_gpu_h": 150.6721,
+   "search_gpu_h": 133.74,
+   "worker_only_audits_distinct_trees_gpu_h": 150.6721,
+   "worker_only_audits_same_tree_gpu_h": 142.2061
+  }
+ },
+ "verdict": "PASS: audit-inclusive central projection 86.15-111.54 GPU-h < 150; reporting line = max(150, reviewed central) = 150 GPU-h; stress sensitivity 142.21-167.60 GPU-h can cross 150 -> report at first crossing, not a STOP"
+}
