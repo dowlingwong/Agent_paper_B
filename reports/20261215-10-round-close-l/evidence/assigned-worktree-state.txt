@@ -1,0 +1,8 @@
+captured_utc=2026-12-15T12:45:00Z
+worktree=/Users/wongdowling/Documents/agent_paper_B-workers/compute
+branch=compute-20261209-round155
+head=b787b04b9bc52df53fcedafec55c928a1e639bcf
+ 665 ??
+ 318 AD
+   2 MM
+staged_entries=320

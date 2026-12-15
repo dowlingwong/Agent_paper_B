@@ -1,0 +1,65 @@
+captured_utc=2026-12-15T12:45:49Z
+--- refs ---
+main                             25c9355c9397dbaee27ee41f5073632fd9524faf
+coord/coordinator                e30ed6fd93327ab2fb583744efa614c83405ebb0
+coord/compute                    69ba20d3e4f49a593336f5c320aa421f189b2fcb
+coord/local                      6b3eec03497deb8b870525156a483119af013c50
+coord/writer                     bb6033598415cc235e3450464b33393f685c0df7
+codex/paper-bc-restart-dec13     d24a0159efe51d4ca382e2299a9fb592050d93fa
+--- coordinator holder ---
+holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+since: 2026-12-13T00:37Z
+previous: Claude Code session ca57c183-9968-4874-9890-384ae125185a (Claude Opus 5.5), tmux paperb-coordinator, 2026-11-26T21:12Z to 2026-12-13 (closed by the author before the NVMe migration; no live process found at takeover: no paperb-coordinator tmux session, transcript last written 2026-12-13 01:17 CET)
+basis: author instruction of 2026-12-13 (new Coordinator, restart Compute/Local/Writer, adopt codex/paper-bc-restart-dec13 d24a0159) and coordinator.md at d24a0159
+takeover: the session taking over replaces this file in one commit on coord/coordinator and names itself
+--- latest coordinator log ---
+e30ed6fd9 2026-12-15 13:45:05 +0100 coord: integrated Tier-E REVISE; recovery unit ruling; Local + Writer items
+b200c7c53 2026-12-15 13:38:14 +0100 coord: 13:37 — integrated Tier-E on R5 + production driver
+8d567e6d6 2026-12-15 13:08:03 +0100 coord: 13:07 heartbeat
+4444fde2e 2026-12-15 12:38:02 +0100 coord: 12:37 heartbeat
+d4554ff04 2026-12-15 12:08:11 +0100 coord: 12:07 — driver fail-open edges to Local
+7ea0a889d 2026-12-15 11:38:11 +0100 coord: 11:37 — TASL-2 still down; author asked
+1671894b1 2026-12-15 11:08:18 +0100 coord: 11:07 — driver + R5 delivered; recovery follow-up to Local
+5c3e2d91f 2026-12-15 11:02:40 +0100 coord: author rulings on D.3c production recorded; host re-check
+--- latest compute log ---
+69ba20d3e 2026-12-15 13:09:41 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU occupancy; deepthought/pool idle; watchdog jobs reconciled
+e81d4d69c 2026-12-15 12:35:41 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU occupancy; deepthought/pool idle
+29ccc0fec 2026-12-15 12:00:41 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; TASL-7 foreign GPU apps; deepthought/pool idle
+--- planning revision vs main file hashes ---
+canon/PAPER_B_PLAN.md plan=e9362216483e7d54eb6920389b4b2fb0f60381a01c357f953589d1c7ef210cfb main=e9362216483e7d54eb6920389b4b2fb0f60381a01c357f953589d1c7ef210cfb same=yes
+canon/PAPER_C_PLAN.md plan=c95126c4f541463a8d3ba6b447cebc6c932a60e1c1dec72891caee24b47ac275 main=c95126c4f541463a8d3ba6b447cebc6c932a60e1c1dec72891caee24b47ac275 same=yes
+canon/COMPUTE.md plan=91dbe38a5fbc62de1961f61f2445e5579bcc47d2c985399f7f7cb3a220fa9739 main=91dbe38a5fbc62de1961f61f2445e5579bcc47d2c985399f7f7cb3a220fa9739 same=yes
+canon/agents/compute/SOUL.md plan=976b7c6504ea16d4dc9cb059a01f39e4b046dd9b2a5bf1721538248ae91d6b3e main=976b7c6504ea16d4dc9cb059a01f39e4b046dd9b2a5bf1721538248ae91d6b3e same=yes
+docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md plan=d3c7ad25e303681220bad66cebdd5649c146da343d6459321c612af76b5b021f main=d3c7ad25e303681220bad66cebdd5649c146da343d6459321c612af76b5b021f same=yes
+docs/r1/runbooks/BATCH_EXECUTION.md plan=220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593 main=220db673bc1748b7f510f34226c7b3ec9cdb30dec1a5f07dedb56380702ef593 same=yes
+--- compute task cards on origin/coord/coordinator ---
+tasks/compute/20261213-14-remote-storage-inventory.md
+tasks/compute/20261213-15-sweep1-table-hash.md
+tasks/compute/20261213-16-batch-accounting-fixes.md
+tasks/compute/20261213-17-gate-step5-attempt2.md
+tasks/compute/20261213-18-batch-gpu-conditions.md
+tasks/compute/20261213-19-ablation-inventory-addendum.md
+tasks/compute/20261213-20-remote-scratch-reclaim.md
+tasks/compute/20261213-90-storage-inventory.md
+--- any compute card dated 20261214 or 20261215 ---
+NONE
+--- latest coordinator commit summary ---
+e30ed6fd93327ab2fb583744efa614c83405ebb0 2026-12-15 13:45:05 +0100 coord: integrated Tier-E REVISE; recovery unit ruling; Local + Writer items
+--- latest local/writer reports ---
+reports/20261215-local-round-9c50ec6a4.md
+reports/20261215-local-round-a4cab5e3c.md
+reports/20261215-local-round-c259edf66.md
+reports/20261215-local-round-db25e248b.md
+reports/20261215-local-round-e9b7a4c6d.md
+reports/20261215-writer-round-44bf8c865.md
+reports/20261215-writer-round-465c5879.md
+reports/20261215-writer-round-c259edf66.md
+reports/20261215-writer-round-db25e248b.md
+reports/20261215-writer-round-f21ee49e.md
+--- any for: compute handoff in latest coordinator cards ---
+## 15 Dec ~08:45 — R3 compute items received (b91ae172): proposer pins, PD-1…PD-10, audit-inclusive projection (central 94.6–111.5 both leases; stress
+150.7–167.6 > 150 → report at first crossing), hardened watchdog 8f137627 (20 s timeouts, threaded, ~50 s worst-case release). Production driver code goes
+to Local (local/20261215-02); Compute supports TASL-2 test runs on request and finishes the watchdog matched suite; then R4 + code → fresh Tier-E.
+
+## 15 Dec ~10:45 — author says "tasl7好了": re-check TASL-2 (unreachable since ≈08:41Z) and TASL-7 at once; report reachability, uptime/reboot time, GPU
+state and whether our scopes, checkouts, locks and evidence roots survived (read-only). Do not start anything.
