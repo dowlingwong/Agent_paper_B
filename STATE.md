@@ -727,6 +727,9 @@ and reproduced worker dispatch during a freeze (3/3 + 3/3) → Local: single dis
 
 **20:37 heartbeat:** Local running suites (R17 dispatch choke point); Writer checked R17 dispatch + harness ancestry (5c65966a); Compute probing hosts.
 
+**21:07 inspection:** Local delivered dispatch choke point + R16 minors at a280d6dc (R17 ACCEPTED WITH MINORS; matched 197 ids = base); Writer bound R7 (3358d641)
+→ integrated Tier-E re-review sent. Open: 6 Linux-only checks, hosts (TASL-2 down ≈15.5 h), Gate A.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
