@@ -1,0 +1,27 @@
+{
+  "active_own_jobs": [],
+  "capture_utc": "2026-12-15T17:24:29Z",
+  "intent_count": 480,
+  "intents_on_2026_12_15": 13,
+  "last_terminal_recorded_utc": "2026-12-15T07:31:41+00:00",
+  "new_intents_since_20261215T153912Z": 0,
+  "phase": "work",
+  "round_id": "38bee8dc1c9543efb70dd75857e960b0",
+  "round_time": "2026-12-15T17:21:56+00:00",
+  "status_counts": {
+    "absent": 6,
+    "present": 11,
+    "submitted": 463
+  },
+  "terminal_field_count": 25,
+  "terminal_reconciliation": "All 480 intents terminal via terminal records or named Compute reports; 13 intents on 15 Dec all terminal/closed (launch-08 close-out, node preflights, FS-1, watchdog suites a failed preserved / b failed preserved / c PASS). No active own job.",
+  "without_terminal_field_count": 455,
+  "without_terminal_field_today_keys": [
+    "d3c-fs1-rerun-20261215a",
+    "d3c-launch08-gate-a-g81-20261215a",
+    "d3c-launch08-gate-a-go-20261215a",
+    "d3c-launch08-prep-20261215a",
+    "d3c-launch08-prep-20261215b",
+    "d3c-launch08-prep-20261215c"
+  ]
+}
