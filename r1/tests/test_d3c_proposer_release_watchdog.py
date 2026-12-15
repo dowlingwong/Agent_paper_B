@@ -22,6 +22,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 WATCHDOG = ROOT / "tools/d3c_proposer_release_watchdog.py"
+HEARTBEAT = ROOT / "tools/d3c_proposer_heartbeat.py"
 TOKEN = "test-release-token-" + "a" * 24
 
 _spec = importlib.util.spec_from_file_location("d3c_proposer_release_watchdog", WATCHDOG)
@@ -64,7 +65,7 @@ def _wait_http(port: int, timeout_s: float = 10.0) -> dict:
 
 
 class Watchdog:
-    def __init__(self, tmp_path: Path, *, heartbeat_timeout_s: float = 30.0,
+    def __init__(self, tmp_path: Path, *, heartbeat_timeout_s: float = W.DEFAULT_HEARTBEAT_TIMEOUT_S,
                  lease_ended: bool = True, pass_fds: tuple[int, ...] = ()):
         self.tmp_path = Path(tmp_path)
         self.dir = self.tmp_path / "proposer"
@@ -161,8 +162,9 @@ def _reap(proc: subprocess.Popen) -> int:
 
 
 def test_default_heartbeat_timeout_is_bounded():
-    assert 0 < W.DEFAULT_HEARTBEAT_TIMEOUT_S <= 60
-    assert 0 < W.MAX_HEARTBEAT_TIMEOUT_S <= 60
+    assert W.DEFAULT_HEARTBEAT_TIMEOUT_S == 20.0
+    assert W.MAX_HEARTBEAT_TIMEOUT_S == 20.0
+    assert W.HANDLER_TIMEOUT_S <= 20.0
     with pytest.raises(ValueError):
         W.HeartbeatState(0)
 
@@ -177,6 +179,15 @@ def test_health_heartbeat_and_release_require_token(world):
     assert code == 403 and payload["status"] == "forbidden"
     code, payload = _request(w.port, "POST", "/release", token="wrong")
     assert code == 403 and payload["status"] == "forbidden"
+    req = urllib.request.Request(f"http://127.0.0.1:{w.port}/heartbeat", data=b"{}",
+                                 method="POST", headers={"Content-Type": "application/json"})
+    try:
+        urllib.request.urlopen(req, timeout=5)
+        raise AssertionError("missing token was accepted")
+    except urllib.error.HTTPError as exc:
+        assert exc.code == 403
+    code, payload = _request(w.port, "GET", "/not-a-route")
+    assert code == 404 and payload["status"] == "not_found"
     assert not (w.dir / "release-record.json").exists()
     code, payload = _request(w.port, "POST", "/heartbeat", token=TOKEN)
     assert code == 200 and payload["status"] == "ok"
@@ -274,9 +285,86 @@ def test_heartbeat_timeout_cli_is_validated(tmp_path):
         sys.executable, str(WATCHDOG),
         "--proposer-dir", str(tmp_path), "--lease", str(tmp_path / "gpu0.lock"),
         "--bind", "127.0.0.1", "--port", str(_free_port()),
-        "--token-file", str(tmp_path / "token"), "--heartbeat-timeout-s", "60.5",
+        "--token-file", str(tmp_path / "token"), "--heartbeat-timeout-s", "20.5",
     ]
     result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, timeout=10)
     assert result.returncode == 2
     assert "heartbeat-timeout-s" in result.stderr
+
+
+def test_stalled_client_does_not_block_health_or_release(world):
+    w = world(heartbeat_timeout_s=2.0, lease_ended=True)
+    stalled = socket.create_connection(("127.0.0.1", w.port), timeout=5)
+    try:
+        stalled.sendall(b"GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\n")
+        time.sleep(0.2)
+        code, health = _request(w.port, "GET", "/health")
+        assert code == 200 and health["released"] is False
+        code, payload = _request(w.port, "POST", "/heartbeat", token=TOKEN)
+        assert code == 200 and payload["heartbeat"]["armed"] is True
+        code, payload = _request(w.port, "POST", "/release", token=TOKEN)
+        assert code == 200 and payload["status"] == "RELEASED"
+    finally:
+        stalled.close()
+        w.close()
+
+
+def test_heartbeat_sender_stops_when_wrapper_is_killed_and_watchdog_releases(world):
+    # Gate-A requirement: SIGKILL only the wrapper PID; the sender must stop
+    # beating and the watchdog must release through heartbeat_timeout.
+    w = world(heartbeat_timeout_s=2.0, lease_ended=True)
+    wrapper = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)", "wrapper"])
+    driver = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)", "driver"])
+    sender = subprocess.Popen(
+        [sys.executable, str(HEARTBEAT), "--url", f"http://127.0.0.1:{w.port}",
+         "--token-file", str(w.token_file), "--wrapper-pid", str(wrapper.pid),
+         "--driver-pid", str(driver.pid), "--interval", "0.2", "--max-failures", "20"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            code, health = _request(w.port, "GET", "/health")
+            if code == 200 and health["heartbeat"]["armed"]:
+                break
+            time.sleep(0.05)
+        else:
+            raise AssertionError("heartbeat sender did not arm the watchdog")
+        count_before = health["heartbeat"]["count"]
+        wrapper.kill()
+        wrapper.wait(timeout=5)
+        started = time.monotonic()
+        record = w.wait_record(timeout_s=15.0)
+        elapsed = time.monotonic() - started
+        assert elapsed < 60.0
+        assert record["status"] == "RELEASED"
+        assert record["trigger"] == "heartbeat_timeout"
+        assert record["heartbeat"]["count"] <= count_before + 2
+        assert sender.wait(timeout=5) == 0
+        assert _reap(w.adapter) != 0
+        assert _reap(w.server) != 0
+        assert w.proc.wait(timeout=5) == 0
+    finally:
+        wrapper.kill()
+        driver.kill()
+        for proc in (sender, wrapper, driver):
+            try:
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        w.close()
+
+
+def test_heartbeat_sender_exits_nonzero_after_failed_posts(tmp_path):
+    token_file = tmp_path / "token"
+    token_file.write_text(TOKEN + "\n", encoding="utf-8")
+    dead_port = _free_port()
+    result = subprocess.run(
+        [sys.executable, str(HEARTBEAT), "--url", f"http://127.0.0.1:{dead_port}",
+         "--token-file", str(token_file), "--wrapper-pid", str(os.getpid()),
+         "--driver-pid", str(os.getpid()), "--interval", "0.05", "--timeout", "0.2",
+         "--max-failures", "2"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=10)
+    assert result.returncode == 1
+    assert "HEARTBEAT_FATAL" in result.stderr
+    assert TOKEN not in result.stderr

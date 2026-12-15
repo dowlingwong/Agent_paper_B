@@ -14,7 +14,14 @@ heartbeat the watchdog only serves /health and /release, so a proposer that is
 staged and attested before the launch wrapper starts is never released by a
 timeout.  A wrapper that is killed with SIGKILL stops heartbeating, so the
 watchdog releases the proposer within --heartbeat-timeout-s seconds (default
-30 s, leaving time for the bounded termination and lease check inside 60 s).
+20 s, leaving time for the bounded termination and lease check inside 60 s).
+The wrapper-side sender is tools/d3c_proposer_heartbeat.py, which checks both
+the wrapper and driver PIDs before every beat so a background shell loop cannot
+outlive its wrapper.
+
+The HTTP server is threaded and every connection has a 5 s socket timeout, so
+a stalled heartbeat client cannot block the expiry check.  Each release runs
+under one lock and records its trigger and heartbeat snapshot.
 
 At startup the watchdog closes every inherited file descriptor above stderr.
 In particular it must not keep an inherited gpu0.lock descriptor open: that
@@ -35,16 +42,18 @@ import json
 import os
 import signal
 import sys
+import threading
 import time
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 DEFAULT_ADAPTER_MARKER = "d3c_health_adapter.py"
 DEFAULT_SERVER_MARKER = "llama-server"
-DEFAULT_HEARTBEAT_TIMEOUT_S = 30.0
-# A heartbeat timeout of 30 s with a wrapper heartbeat every ~5 s detects a
-# SIGKILLed wrapper within the required 60 s after the bounded release work.
-MAX_HEARTBEAT_TIMEOUT_S = 60.0
+DEFAULT_HEARTBEAT_TIMEOUT_S = 20.0
+# 20 s silence + 15 s SIGTERM wait + 5 s SIGKILL wait + 10 s lease wait +
+# 0.25 s poll = 50.25 s before recording; the release stays inside 60 s.
+MAX_HEARTBEAT_TIMEOUT_S = 20.0
+HANDLER_TIMEOUT_S = 5.0
 
 
 def utc_now() -> dt.datetime:
@@ -172,39 +181,45 @@ class HeartbeatState:
         self.last_utc: str | None = None
         self.first_utc: str | None = None
         self.count = 0
+        self._lock = threading.Lock()
 
     def record(self) -> dict:
-        now = time.monotonic()
-        text = utc_text(utc_now())
-        if self.first_utc is None:
-            self.first_utc = text
-        self.last_monotonic = now
-        self.last_utc = text
-        self.count += 1
+        with self._lock:
+            now = time.monotonic()
+            text = utc_text(utc_now())
+            if self.first_utc is None:
+                self.first_utc = text
+            self.last_monotonic = now
+            self.last_utc = text
+            self.count += 1
         return self.snapshot()
 
     def armed(self) -> bool:
-        return self.last_monotonic is not None
+        with self._lock:
+            return self.last_monotonic is not None
 
     def silence_s(self) -> float | None:
-        if self.last_monotonic is None:
-            return None
-        return max(0.0, time.monotonic() - self.last_monotonic)
+        with self._lock:
+            if self.last_monotonic is None:
+                return None
+            return max(0.0, time.monotonic() - self.last_monotonic)
 
     def expired(self) -> bool:
         silence = self.silence_s()
         return silence is not None and silence >= self.timeout_s
 
     def snapshot(self) -> dict:
-        silence = self.silence_s()
-        return {
-            "armed": self.armed(),
-            "count": self.count,
-            "first_heartbeat_utc": self.first_utc,
-            "last_heartbeat_utc": self.last_utc,
-            "silence_s": None if silence is None else round(silence, 3),
-            "timeout_s": self.timeout_s,
-        }
+        with self._lock:
+            silence = None if self.last_monotonic is None else max(
+                0.0, time.monotonic() - self.last_monotonic)
+            return {
+                "armed": self.last_monotonic is not None,
+                "count": self.count,
+                "first_heartbeat_utc": self.first_utc,
+                "last_heartbeat_utc": self.last_utc,
+                "silence_s": None if silence is None else round(silence, 3),
+                "timeout_s": self.timeout_s,
+            }
 
 
 def release(proposer_dir: Path, lease_path: Path, adapter_marker: str,
@@ -310,9 +325,11 @@ def main(argv=None) -> int:
     if not token:
         raise SystemExit("empty release token")
     heartbeats = HeartbeatState(args.heartbeat_timeout_s)
+    release_lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        timeout = HANDLER_TIMEOUT_S
 
         def log_message(self, *_args):
             return
@@ -335,6 +352,7 @@ def main(argv=None) -> int:
         def do_GET(self):
             if self.path != "/health":
                 self._json(404, {"status": "not_found"})
+                self.close_connection = True
                 return
             payload = {"status": "ok", "pid": os.getpid(),
                        "proposer_dir": str(proposer_dir),
@@ -354,48 +372,57 @@ def main(argv=None) -> int:
                 return
             if self.path != "/release":
                 self._json(404, {"status": "not_found"})
+                self.close_connection = True
                 return
             if not self._authorized():
                 return
+            result = trigger_release("http_release", record_trigger=True)
+            self._json(200 if result.get("status") == "RELEASED" else 500, result)
+            self.close_connection = True
+
+    Handler.released = False
+
+    def trigger_release(trigger: str, *, record_trigger: bool = False) -> dict:
+        with release_lock:
+            if Handler.released:
+                try:
+                    existing = json.loads((proposer_dir / "release-record.json").read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    existing = None
+                if isinstance(existing, dict):
+                    return existing
+                return {"status": "FAILED", "trigger": trigger,
+                        "error": "already released and release-record.json is unreadable"}
             try:
                 result = release(proposer_dir, lease_path, args.adapter_marker,
-                                 args.server_marker, trigger="http_release",
+                                 args.server_marker, trigger=trigger,
                                  heartbeat=heartbeats)
             except Exception as exc:  # keep the request response readable; record failure
-                result = {"status": "FAILED", "trigger": "http_release",
+                result = {"status": "FAILED", "trigger": trigger,
                           "error": f"{type(exc).__name__}: {exc}"}
                 (proposer_dir / "release-record.json").write_text(
                     json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-            self._json(200 if result.get("status") == "RELEASED" else 500, result)
-            self.close_connection = True
             Handler.released = True
+            return result
 
-    Handler.released = False
-    httpd = HTTPServer((args.bind, args.port), Handler)
+    httpd = ThreadingHTTPServer((args.bind, args.port), Handler)
+    httpd.allow_reuse_address = True
     # Poll with a short accept timeout so wrapper heartbeat silence is checked
     # even when no HTTP request arrives.
     httpd.timeout = 0.25
     print(f"D3C_PROPOSER_RELEASE_WATCHDOG_READY bind={args.bind}:{args.port} pid={os.getpid()} "
-          f"heartbeat_timeout_s={args.heartbeat_timeout_s:g}", flush=True)
+          f"heartbeat_timeout_s={args.heartbeat_timeout_s:g} "
+          f"handler_timeout_s={HANDLER_TIMEOUT_S:g}", flush=True)
     try:
         while not Handler.released:
             httpd.handle_request()
             if Handler.released or not heartbeats.expired():
                 continue
             silence = heartbeats.silence_s()
-            try:
-                result = release(proposer_dir, lease_path, args.adapter_marker,
-                                 args.server_marker, trigger="heartbeat_timeout",
-                                 heartbeat=heartbeats)
-            except Exception as exc:
-                result = {"status": "FAILED", "trigger": "heartbeat_timeout",
-                          "error": f"{type(exc).__name__}: {exc}"}
-                (proposer_dir / "release-record.json").write_text(
-                    json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            result = trigger_release("heartbeat_timeout")
             print(f"D3C_PROPOSER_RELEASE_WATCHDOG_HEARTBEAT_TIMEOUT silence_s={silence:.3f} "
                   f"status={result.get('status')} release_elapsed_s={result.get('release_elapsed_s')}",
                   flush=True)
-            Handler.released = True
     finally:
         httpd.server_close()
     return 0
