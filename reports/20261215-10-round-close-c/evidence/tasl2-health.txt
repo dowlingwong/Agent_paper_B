@@ -1,0 +1,11 @@
+UTC 2026-12-15T03:17:07Z
+== proposer health (.50:8096) ==
+{"status": "ok", "pid": 3606961, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock"}
+== watchdog health (.50:8097) ==
+{"lease_path": "/home/dowling/r1_locks/gpu0.lock", "pid": 3607513, "proposer_dir": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer", "status": "ok"}
+
+== active worker child ==
+3405730 3362351 Ss+        35:31  3464 bash -c cd /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08 && echo $$ > /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/l
+3405736 3405734 S+         35:31  2368 tee -a /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08.driver.log
+3405751 3405732 Sl+        35:31 1498156 /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 -m r1.c3.d3c_smoke --note /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_A
+3406024 3405751 Sl+        35:19 1784292 /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 -I -B /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/d3c_sidecar_launcher.py --launch

@@ -1,0 +1,73 @@
+{
+ "campaigns": {
+  "A0/mlgym_fmnist__s79001": {
+   "card_to_itself_false_runs": [],
+   "complete": true,
+   "executed": 20,
+   "infra_attempts": 1,
+   "last_run_id": "s019",
+   "ledger_mtime_utc": "2026-12-15T02:50:30Z",
+   "runs_total": 20,
+   "steps": 21,
+   "summary_counts": {
+    "ended_on": "worker_runs",
+    "llm_call_cap": 80,
+    "llm_calls": 19,
+    "proposals": 19,
+    "worker_run_cap": 20,
+    "worker_runs": 20
+   }
+  },
+  "A0/mlgym_fmnist__s79002": {
+   "card_to_itself_false_runs": [],
+   "complete": true,
+   "executed": 20,
+   "infra_attempts": 1,
+   "last_run_id": "s019",
+   "ledger_mtime_utc": "2026-12-15T02:58:03Z",
+   "runs_total": 20,
+   "steps": 21,
+   "summary_counts": {
+    "ended_on": "worker_runs",
+    "llm_call_cap": 80,
+    "llm_calls": 19,
+    "proposals": 19,
+    "worker_run_cap": 20,
+    "worker_runs": 20
+   }
+  },
+  "A2/mlgym_fmnist__s79001": {
+   "card_to_itself_false_runs": [],
+   "complete": true,
+   "executed": 20,
+   "infra_attempts": 1,
+   "last_run_id": "s039",
+   "ledger_mtime_utc": "2026-12-15T03:09:06Z",
+   "runs_total": 20,
+   "steps": 41,
+   "summary_counts": {
+    "ended_on": "worker_runs",
+    "llm_call_cap": 80,
+    "llm_calls": 39,
+    "proposals": 39,
+    "worker_run_cap": 20,
+    "worker_runs": 20
+   }
+  },
+  "A2/mlgym_fmnist__s79002": {
+   "card_to_itself_false_runs": [
+    "s007"
+   ],
+   "complete": false,
+   "executed": 17,
+   "infra_attempts": null,
+   "last_run_id": "s018",
+   "ledger_mtime_utc": "2026-12-15T03:16:30Z",
+   "runs_total": 17,
+   "steps": 19,
+   "summary_counts": null
+  }
+ },
+ "stop_files": [],
+ "utc": "2026-12-15T03:16:51Z"
+}

@@ -1,0 +1,54 @@
+UTC 2026-12-15T03:16:13Z
+HOST TASL-7
+== tmux ==
+d3c-proposer-watchdog-20261215a:bash pane=%0 pid=3606460 dead=0 cmd=bash
+== pids ==
+3606460 ALIVE bash -c bash /home/dowling/r1_tracks/proposer-g81-20261215a.sh > /home/dowling/r1_tracks/d3c_proposer_20261215a.tmux.log 2>&1 
+3606961 ALIVE /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-te
+3607056 ALIVE python3 /home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_health_adapter.py --bind 100.106.74.51 --port 8096 --pid 3606961 --lease /home/dowling/r1_locks/gpu0.lock 
+3607513 ALIVE python3 /home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py --proposer-dir /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer --lease /home/dowling/r1_locks/gp
+== gpu ==
+NVIDIA GeForce RTX 4090, 24564 MiB, 21592 MiB, 2481 MiB, 0 %
+3606961, 21538 MiB
+== lease-lock ==
+664 dowling /home/dowling/r1_locks/gpu0.lock
+== health-via-tasl2 ==
+curl: (28) Connection timed out after 6001 milliseconds
+
+== watchdog-health-via-tasl2 ==
+curl: (7) Failed to connect to 100.106.74.50 port 8097 after 186 ms: Network is unreachable
+
+== token-file-mode-only ==
+600 /home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/release-token.txt
+ABSENT /home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/release-token.txt
+== proposer-files ==
+adapter-argv.json
+adapter-health.err
+adapter-health.json
+adapter-models.json
+adapter.pid
+d3c_health_adapter.py
+d3c_proposer_release_watchdog.py
+DONE
+driver.log
+gpu-after.csv
+gpu-apps.csv
+gpu-before.csv
+gpu-lease.json
+health-adapter.log
+health.err
+health.json
+llama-server.log
+models.json
+proposer-attestation.json
+proposer-identity.json
+props.json
+release-token.txt
+run-record.txt
+server.pid
+SHA256SUMS
+token-presence.json
+watchdog-health.err
+watchdog-health.json
+watchdog.log
+watchdog.pid
