@@ -513,3 +513,7 @@ attempt directory. Recommendation: affected-unit rerun (as R1-CARD-SHARE). (2) P
 analysis excluding them (recommended).
 Proposed reply (NOT yet given by the author): "同意：基础设施故障只重跑受影响的单元（按 R1-CARD-SHARE）；R3 的回退先验和'不能单独识别读 edit 的价值'两句措辞照写；
 见过他人进程的 campaign 正常纳入分析，另报排除它们的敏感性分析。"
+
+## FYI (15 Dec 10:07) — TASL-2 unreachable since ≈08:41Z
+SSH times out and TASL-7 cannot ping it. Nothing of ours was running there. It is the D.3c worker host, so production cannot start until it is back. If you
+know of maintenance or can check it, please do; Compute keeps polling each round and will report when it answers.
