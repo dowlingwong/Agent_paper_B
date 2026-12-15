@@ -1,0 +1,21 @@
+captured_utc=2026-12-15T09:49:07Z
+worktree=/Users/wongdowling/Documents/agent_paper_B-workers/compute
+branch=compute-20261209-round155
+head=b787b04b9bc52df53fcedafec55c928a1e639bcf
+staged_tracked_entries=320
+unstaged_tracked_entries=320
+untracked_entries=792821
+status_head_lines:
+## compute-20261209-round155
+MM AUTHOR.md
+MM STATE.md
+AD reviews/20261209-author-prs-coordinator-rereview.md
+AD reviews/WRITER_20261130_01_MANUSCRIPT_REVIEW.md
+AD reviews/WRITER_20261201_04_THEORY_CROSSWALK_REVIEW.md
+AD sheets/D3B_SIDECAR_ROUTE_FALLBACK_SHEET_20261130.md
+AD sheets/D3_WORKER_FAILURE_THRESHOLD_SHEET_20261128.md
+AD sheets/G5_P10_EXPANSION_SHEET_20261128.md
+AD sheets/G5_P10_P11_S9_SHEET_20261127.md
+AD sheets/P4_E0_CRITERION_SHEET_20261128.md
+AD sheets/PAPERC_MEASURE_AB_SIGNING_SHEET_20261130.md
+preservation: assigned worktree and staged state untouched; this report used a separate clean worktree

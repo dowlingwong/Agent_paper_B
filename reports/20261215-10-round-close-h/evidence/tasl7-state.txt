@@ -1,0 +1,14 @@
+captured_utc=2026-12-15T09:49:07Z
+2026-12-15T09:49:30Z
+host=TASL-7
+tmux_default:
+no server running on /tmp/tmux-1011/default
+tmux_rc=1
+gpu_total_used:
+NVIDIA GeForce RTX 4090, 24564 MiB, 6198 MiB, 0 %
+compute_app_summary:
+compute_apps=1 total_app_memory_MiB=6144
+own_matching_processes:
+0
+gpu0_lock_file:
+-rw-rw-r-- 1 dowling dowling 0 Dec 14 17:57 /home/dowling/r1_locks/gpu0.lock

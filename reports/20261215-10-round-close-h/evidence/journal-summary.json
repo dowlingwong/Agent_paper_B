@@ -1,0 +1,433 @@
+{
+  "active_recent_intents": [],
+  "captured_utc": "2026-12-15T09:49:07Z",
+  "journal_phase": "work",
+  "journal_round": "7baeca104a88435abf4e18abb76b99ed",
+  "journal_time": "2026-12-15T09:46:21+00:00",
+  "journal_total_intents": 480,
+  "missing_terminal_evidence": [],
+  "new_intents_since_round_close_g_0916Z": [],
+  "note": "No new intent or submission was made this round. All 24 intents since 14 Dec 20:00Z are terminal by their recorded terminal overlays or the named Compute reports; no active Compute job is recorded in the journal.",
+  "recent_cutoff": "2026-12-14T20:00:00+00:00",
+  "recent_intent_count": 24,
+  "recent_since_2026-12-14T20:00:00Z": [
+    {
+      "host": "TASL-2",
+      "key": "d3c-monitor-retry-suites-20261214c",
+      "kind": "tmux",
+      "remote_id": "tmux:d3c-monitor-retry-suites-20261214c pane %24 pane_pid 2931295; root /home/dowling/r1_tracks/d3c_monitor_retry_suites_20261214c; script /home/dowling/r1_tracks/monitor_retry_suites_20261214c.sh sha256 18e70e8124451738a8448f3cb099dea1defd09ecd12bf331f363c934aacf0b55; paper tip c4a3a538d4accf47fe0251a0c954635ed9ed3747 tree 3845db60fc0dcf433b713527497ee025a2c3b497 base 8d7b1a3e; harness tip 51c4a169; adds fetch refs/heads/c1-chain-checkout-20261210 to both paper clones; focused copied from d3c-monitor-retry-suites-20261214b",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "completed_utc": "2026-12-14T20:21:51Z",
+        "evidence": "DONE; focused copied from b PASS; paper base 8d7b1a3e 59F/6E/5958P/145S vs tip c4a3a538d 59F/6E/6413P/138S; compare new=[r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process] (documented fork/exec race R1-D3C-M9-RACE-EXCLUSION, base passed/tip failed this run); root preserved; rerun d3c-monitor-retry-suites-20261214d",
+        "state": "DONE_RACE_FAILURE"
+      },
+      "terminal_recorded_utc": "2026-12-14T20:22:07+00:00",
+      "time": "2026-12-14T20:06:42+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch07-prep-20261214a",
+      "kind": "tmux",
+      "remote_id": "tmux -L d3c-l07 session main window prep pane %1 pane_pid 2943645 inside d3c-smoke-launch07-driver-20261214a.scope; root /home/dowling/r1_tracks/d3c_launch07_prep_20261214a; script /home/dowling/r1_tracks/launch07_prep_20261214a.sh sha256 a7d7d543ab837d20599024bbee285a1c4d2b83d4db1b2947a27d349628215ebc; builder /home/dowling/r1_tracks/d3c_launch07_prep_inputs/build_launch07.py sha256 6bcc5afc563bc54c147daf46bd18d7a2b93c57b08b62e9fc0f16fa18cb82d730; paper tip c4a3a538d tree 3845db60; harness 51c4a169",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "evidence": "driver.log tail STOP new FAILED/ERROR ids; root /home/dowling/r1_tracks/d3c_launch07_prep_20261214a; final fixture c556f7c0; no launch07 binding dir; rerun after suite d",
+        "reason": "prep stopped on new FAILED/ERROR id r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process in job c compare before building launch-07 binding; prep root and focused/final-fixture outputs preserved",
+        "state": "STOP",
+        "stopped_utc": "2026-12-14T20:21:56Z"
+      },
+      "terminal_recorded_utc": "2026-12-14T20:22:07+00:00",
+      "time": "2026-12-14T20:09:50+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-monitor-retry-suites-20261214d",
+      "kind": "tmux",
+      "remote_id": "tmux:d3c-monitor-retry-suites-20261214d pane %25 pane_pid 3030914; root /home/dowling/r1_tracks/d3c_monitor_retry_suites_20261214d; script /home/dowling/r1_tracks/monitor_retry_suites_20261214d.sh sha256 cd4ef9bb3f6a696e88e20d8b34acef13aef624624d0b35df1662cdbd691b96a1; same commits/ref fetch as job c; rerun after documented fork/exec race in job c",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal_evidence": {
+        "completed_utc": "2026-12-14T20:37:06Z",
+        "evidence": "matched suite PASS 0 new / 0 missing",
+        "report": "reports/20261214-10-monitor-retry-suite-d.md",
+        "state": "DONE"
+      },
+      "time": "2026-12-14T20:22:07+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch07-prep-20261214b",
+      "kind": "tmux",
+      "remote_id": "tmux -L d3c-l07 main window prep2 pane %2 pid 3136220 inside d3c-smoke-launch07-driver-20261214a.scope; root /home/dowling/r1_tracks/d3c_launch07_prep_20261214b; script /home/dowling/r1_tracks/launch07_prep_20261214b.sh sha256 87217ece61cddc1c4fe6fe96635e78260d3b9ff8cf53577bd4542b0c16ef1cba; reused verified launch-07 checkouts at tip c4a3a538d4accf47fe0251a0c954635ed9ed3747 / harness 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09; job c pair with R1-D3C-M9-RACE-EXCLUSION; job d copied as corroboration; started 2026-12-14T20:57Z",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal_evidence": {
+        "completed_utc": "2026-12-14T20:58:15Z",
+        "evidence": "prep job DONE gate_rc=0; focused 9 lanes 0 skips",
+        "report": "reports/20261214-10-launch07-prep.md",
+        "state": "DONE"
+      },
+      "time": "2026-12-14T20:56:15+00:00"
+    },
+    {
+      "host": "TASL-7",
+      "key": "d3c-proposer-attest-20261214e",
+      "kind": "tmux",
+      "remote_id": "tmux:d3c-proposer-attest-20261214e pane %0 pid 3562216; root /home/dowling/r1_tracks/d3c_proposer_20261214e; script /home/dowling/r1_tracks/proposer-g71-20261214e.sh sha256 2ec17f8de3a793e8ac89a25e1c9f4beefe93c198d5f9880f6082a501e2bff319",
+      "status": "submitted",
+      "task": "compute/20261213-10 G7-1 fresh TASL-7 proposer + attestation",
+      "terminal": {
+        "evidence": "proposer gpu-lease.json sha256 6a2f705d07d711c0ed48f11c4c3d72f73ed9011b3380d125c06ed622d09200cc; ended_utc 2026-12-14T22:55:23Z; held_seconds 4671.237947; gpu0.lock free; nvidia-smi 48 MiB/no apps; no tmux server; report reports/20261214-10-launch07-stop.md on coord/compute",
+        "held_gpu_hours": 1.2976,
+        "held_seconds": 4671.237947,
+        "state": "RELEASED",
+        "stopped_utc": "2026-12-14T22:55:23Z"
+      },
+      "terminal_recorded_utc": "2026-12-14T22:58:30+00:00",
+      "time": "2026-12-14T21:36:59+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch07-gate-a-g71-20261214a",
+      "kind": "tmux",
+      "remote_id": "tmux -L d3c-l07 window gatefinal pane %3 pid 3159002; script /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch07/run-gate-a-final-07.sh sha256 bfc0bdc2562498f969f6019d0fcd73cee67202d842f97e77131f2a9033f054d6",
+      "status": "submitted",
+      "task": "compute/20261213-10 G7-1 final Gate A on TASL-2",
+      "terminal": {
+        "completed_utc": "2026-12-14T21:39:59Z",
+        "evidence": "gate-a-final-07.exit=0; gate-a-final-07.txt sha256 03abb37d03166af7378dbe3d7e18b98fb2c0e223cc851fa4e87a7b088ef55031 (STATIC_RC=0, DRYWALK_RC=0 with LIVE_PROPOSER_CHECKED True, PROBE_RC=0, REHEARSAL_SEAL_RC=0); gate-a-dry-final-07.json sha256 7da6dc9c3f39d25d03a02d7575a83cb5993a0aee32d98f4bf051ff05b8ef2b76; window exited; report reports/20261214-10-g7-1.md",
+        "exit_code": 0,
+        "state": "DONE"
+      },
+      "terminal_recorded_utc": "2026-12-14T21:42:36+00:00",
+      "time": "2026-12-14T21:39:17+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-smoke-launch-07-20261214a",
+      "kind": "tmux",
+      "remote_id": "tmux -L d3c-l07 main pane %0 pane_pid 2935598; run-launch-07.sh pid 3179033 driver pid 3179054; log /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07.driver.log; out /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-07; script sha256 d48ada23bcc2fcc3acaf631460a77b09102eb30dfc41332bb9896755f2bae74a; addendum H sha256 7d67e94da9539fa9ae62d33a1330d6fde482dada09f82f9b768cc28c1919bff5; started 2026-12-14T22:22:41Z",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "campaigns_done": 0,
+        "evidence": "STOP.json sha256 8ba0f7747b88a337b3ae51b756341f917d7616beec7f2c1b891d4c3400750ebd; CAMPAIGN-STOP.json sha256 f77c077743c0777f3eb2ae9fb75b9c96ca1beb77a97b77bab04e7ce04dd41d09; root seal SHA256SUMS sha256 8529284dc12086966e061fff2a16e4c13d098ae7b29982b7f5ac0fb0970eb129 (verify rc 0, 807 entries); 13 worker run records all ok; failed unit A0/mlgym_fmnist/s79001; report reports/20261214-10-launch07-stop.md on coord/compute",
+        "failed_unit": "A0/mlgym_fmnist/s79001",
+        "state": "STOP",
+        "stopped_utc": "2026-12-14T22:28:23Z"
+      },
+      "terminal_recorded_utc": "2026-12-14T22:58:30+00:00",
+      "time": "2026-12-14T22:22:05+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-release-watchdog-test-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux:d3c-release-watchdog-test-20261215a pane %26 pane_pid 3215757; root /home/dowling/r1_tracks/d3c_release_watchdog_test_20261215a; script /home/dowling/r1_tracks/test_release_dummy_20261215a.sh sha256 0835ed439a9408ad27854e176d0ef6b722ac41e46a4ef0c49cb79bb90c4fac4f; watchdog /home/dowling/r1_tracks/d3c_release_watchdog_test_20261215a_watchdog.py sha256 a428db26d75ed6fecfc3c897366d5b789a19189bd70d3f5d4d3a2c039ae4a929",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "evidence": "remote root /home/dowling/r1_tracks/d3c_release_watchdog_test_20261215a preserved; run.log sha256 084be6c455305a5e657c9ec984751126243df0a22600a69ccbadafab74e4adec; report reports/20261215-10-foreign-share.md",
+        "reason": "dummy-test script assertion: gpu-lease.json held_seconds None; fallback written after 10.125 s; corrected script test b passed both cases",
+        "state": "STOP",
+        "stopped_utc": "2026-12-14T23:39:26Z"
+      },
+      "terminal_recorded_utc": "2026-12-14T23:56:58Z",
+      "time": "2026-12-14T23:38:37+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-release-watchdog-test-20261215b",
+      "kind": "tmux",
+      "remote_id": "tmux:d3c-release-watchdog-test-20261215b pane %27 pane_pid 3215981; root /home/dowling/r1_tracks/d3c_release_watchdog_test_20261215b; script /home/dowling/r1_tracks/test_release_dummy_20261215b.sh sha256 5a718feb2284d7f0ce7d322d70174e6fda1bea259cc1e27d49335d9b3592e4ac; watchdog /home/dowling/r1_tracks/d3c_release_watchdog_test_20261215b_watchdog.py sha256 747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "completed_utc": "2026-12-14T23:40:14Z",
+        "evidence": "DONE; zero rc=0 and nonzero rc=7 PASS within 0.1 s; evidence-b/RESULT.json zero 66fe274b503542b06c96d005e472fea3bb5fadaa0bb6cde6019ddb1c3f70d9c6 nonzero 35ad14587ae64a9eabb90af14c30118252fe4542b67c5a29ba80f9a47336faff; root /home/dowling/r1_tracks/d3c_release_watchdog_test_20261215b preserved",
+        "state": "DONE"
+      },
+      "terminal_recorded_utc": "2026-12-14T23:56:58Z",
+      "time": "2026-12-14T23:39:32+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-foreign-share-suites-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux:d3c-foreign-share-suites-20261215a pane %28 pane_pid 3217502; root /home/dowling/r1_tracks/d3c_foreign_share_suites_20261215a; script /home/dowling/r1_tracks/foreign_share_suites_20261215a.sh sha256 6e6cc3b7963b55e4f8c3928c390b204cd448faa270c91d36e513aac0811acfc6; paper tip 925461d64dcb2b77015b948992e6e6f0c8b46e03 tree 3b19524bcf42dfaa96bc7a5edceb41ec914decdc; harness 51c4a169",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "evidence": "remote root /home/dowling/r1_tracks/d3c_foreign_share_suites_20261215a preserved; run.log sha256 2c9e62e97ee8a84bcae0db37f3bb03ed8110dc26ce7392403b2ef7bc1f6ffd88; focused/compare.json sha256 fd3de1fd3f43170fe058f46be47dace3b8e741d53c66b6a2cc99c11387418db9; report reports/20261215-10-foreign-share.md",
+        "reason": "focused smoke-driver 1 failed / 70 passed at test-only commit 925461d64 (admission test stub); test-only fixed in 4e023faf1; matched suite not started",
+        "state": "STOP",
+        "stopped_utc": "2026-12-14T23:45:41Z"
+      },
+      "terminal_recorded_utc": "2026-12-14T23:56:58Z",
+      "time": "2026-12-14T23:40:54+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-foreign-share-suites-20261215b",
+      "kind": "tmux",
+      "remote_id": "tmux:d3c-foreign-share-suites-20261215b pane %29 pane_pid 3222099; root /home/dowling/r1_tracks/d3c_foreign_share_suites_20261215b; script /home/dowling/r1_tracks/foreign_share_suites_20261215b.sh sha256 a4e4deb8e1d069b2a0a4fce0e475a685759aa0c924d0547c01f140c7d438c6dd; paper tip 4e023faf137e3ca1904e14f2b6714bc34e4a4b20 tree 4661f1794054883892e3ae458dbd5d5f8e077c9a; harness 51c4a169",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "evidence": "exit sha256 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865; STOP-new-ids.json sha256 50d159f070f164c824038138eb46c6bee0d567374d6e89a1c6cd7d0836f6660d; paper-base.log ad9b210747884439ba89de09b886ba213b7a09e4144b20565b9bb4072992dc3f; paper-tip.log c1a96d6ccb6520476b4e23a6b7caf6d0060b2db56612b52ba420e1fc4829dbbe; root /home/dowling/r1_tracks/d3c_foreign_share_suites_20261215b preserved; report reports/20261215-10-foreign-share.md",
+        "exit_code": 1,
+        "reason": "new FAILED/ERROR id at task tip r1/tests/test_t1_g5_job.py::test_review_m2_start_of_job_and_before_tar_checks (not covered by R1-D3C-M9-RACE-EXCLUSION); test file unchanged base vs tip; substring assertion found 7008 inside a fixture commit hash; focused 14/14 PASS 0 skips; no paper-compare.json or DONE written",
+        "state": "STOP",
+        "stopped_utc": "2026-12-15T00:04:27Z"
+      },
+      "terminal_recorded_utc": "2026-12-15T00:05:02Z",
+      "time": "2026-12-14T23:45:22+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-fs1-rerun-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux:d3c-fs1-rerun-20261215a pane %30 pid 3339505; root /home/dowling/r1_tracks/d3c_fs1_rerun_20261215a; script sha256 a5c063ee5003ce6827e5e2efda1f125974c60dd159722ec80743365c25bb8b76",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal_evidence": {
+        "completed_utc": "2026-12-15T00:38:55Z",
+        "evidence": "FS-1 PASS 20/20 tip and 20/20 base, 0 failed/error/skipped",
+        "exit": 0,
+        "report": "reports/20261215-10-fs1-rerun.md",
+        "state": "DONE"
+      },
+      "time": "2026-12-15T00:37:58+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch08-prep-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux:d3c-launch08-prep-20261215a pane %31 pid 3342169; root /home/dowling/r1_tracks/d3c_launch08_prep_20261215a; script sha256 e63fdb8fbdc60a0edd844c0711ef509bf8422d79dba5a1c6e633db81f5f44bdb",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal_evidence": {
+        "completed_utc": "2026-12-15T00:42:51Z",
+        "evidence": "prep-SHA256SUMS verifies",
+        "exit": 0,
+        "report": "reports/20261215-10-round-close-a.md",
+        "state": "D3C_LAUNCH08_STAGE1_DONE"
+      },
+      "time": "2026-12-15T00:41:06+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch08-prep-20261215c",
+      "kind": "tmux",
+      "remote_id": "tmux -L d3c-l08 window prep3 pane %2 pane_pid 3363174 (script pid 3363176) inside d3c-smoke-launch08-driver-20261215a.scope; root /home/dowling/r1_tracks/d3c_launch08_prep_20261215c; script sha256 72527333bf3f6bbc1f1fc62e0aa4080b37434c3b2d2c6cd41c449dd011af5d4e; build_launch08.py sha256 a9067fdb93b9b3fa5ed78a81e2503e5e896e372cde6c66ee4c3156299353a91a",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal_evidence": {
+        "completed_utc": "2026-12-15T01:22:41Z",
+        "evidence": "prep c DONE; Gate A PASS; root preserved",
+        "gate_rc": 0,
+        "report": "reports/20261215-10-launch08-prep-stage2.md",
+        "state": "DONE"
+      },
+      "time": "2026-12-15T01:21:48+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch08-prep-20261215b",
+      "kind": "tmux",
+      "remote_id": "tmux -L d3c-l08 window prep2 pane %1 pane_pid 3362491 inside d3c-smoke-launch08-driver-20261215a.scope; root /home/dowling/r1_tracks/d3c_launch08_prep_20261215b; script /home/dowling/r1_tracks/d3c_launch08_prep_inputs/launch08-prep-20261215b.sh sha256 aba3777c34f449751a53a841d51acd96bb2e004d1d91a2418786b335d863da1b; build_launch08.failed-b sha256 9876d5ffa39a248dbac4c2ca026abc33b530c0ba75a7c6c47ef48a990d178dc9; STOP before Gate A: builder assertion prior-attempts-v7 length 6 != 7, prep2.exit=2, partial binding dir preserved as launch-binding/launch08-failed-prep-b-20261215; superseded by attempt c d3c-launch08-prep-20261215c",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal_evidence": {
+        "evidence": "prep b root and partial binding dir preserved",
+        "exit": 2,
+        "reason": "builder assertion before Gate A",
+        "report": "reports/20261215-10-launch08-prep-stage2.md",
+        "state": "STOP"
+      },
+      "time": "2026-12-15T01:22:57+00:00"
+    },
+    {
+      "host": "TASL-7",
+      "key": "d3c-proposer-watchdog-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux:d3c-proposer-watchdog-20261215a pane %0 pane_pid 3606460; driver /home/dowling/r1_tracks/proposer-g81-20261215a.sh sha256 c7de6bfb00cb79bc523c7f18763e47445a17a4e51e98f66a7770d9e92168a44c; root /home/dowling/r1_tracks/d3c_proposer_20261215a; watchdog source sha256 747f7cc8cbf7b488233fefc71f95d654445cd09ba03580e616eb8d6fcea38209; started 2026-12-15T01:5xZ",
+      "status": "submitted",
+      "task": "compute/20261213-10 G8-1 fresh TASL-7 proposer + watchdog",
+      "terminal": {
+        "ended_utc": "2026-12-15T04:02:15Z",
+        "evidence": "proposer/gpu-lease.json sha256; release-record.json; report reports/20261215-10-launch08-final.md on coord/compute",
+        "held_gpu_hours": 2.0718,
+        "held_seconds": 7458.441205,
+        "release_record_note": "watchdog release-record.json status FAILED with lease_lock_free false (inherited fd 9 on gpu0.lock); wrapper POST /release returned HTTP 500 at 04:02:56Z; verified after watchdog exit: no proposer/adapter/llama processes, TASL-7 GPU 48 MiB no apps, gpu0.lock flock free, no tmux server, gpu-lease.json ended_utc 04:02:15Z held_seconds 7458.441205",
+        "release_record_status": "FAILED",
+        "state": "RELEASED"
+      },
+      "terminal_recorded_utc": "2026-12-15T04:38:06+00:00",
+      "time": "2026-12-15T01:57:28+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch08-gate-a-g81-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux -L d3c-l08 window gatefinal pane %3 pane_pid 3382609 inside d3c-smoke-launch08-driver-20261215a.scope; script /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/run-gate-a-final-08.sh sha256 30ec9588ceb89229a3b7f37168992e1f6317e8be911de4bdf0a8bcfc34844c51",
+      "status": "submitted",
+      "task": "compute/20261213-10 G8-1 final Gate A on rebound launch-08 bytes",
+      "terminal_evidence": {
+        "completed_utc": "2026-12-15T02:03:23Z",
+        "evidence": "gate-a-final-08.exit=0; final Gate A PASS",
+        "exit": 0,
+        "report": "reports/20261215-10-g81.md",
+        "state": "DONE"
+      },
+      "time": "2026-12-15T02:02:38+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-launch08-gate-a-go-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux -L d3c-l08 window d3c-launch08-gate-a-go-20261215a pane %4 pane_pid 3405137 inside d3c-smoke-launch08-driver-20261215a.scope; script /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/run-gate-a-final-08.sh sha256 30ec9588ceb89229a3b7f37168992e1f6317e8be911de4bdf0a8bcfc34844c51; addendum published sha256 97f360d34deb403e505dbfbcae4b8cda0503be802fff7460d5e52b5923128c29",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal_evidence": {
+        "completed_utc": "2026-12-15T02:41:18Z",
+        "evidence": "Gate A on published addendum I PASS; launch-08 then COMPLETE PASS in report 20261215-10-launch08-final.md",
+        "exit": 0,
+        "report": "reports/20261215-10-launch08-go.md",
+        "state": "DONE"
+      },
+      "time": "2026-12-15T02:40:38+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-smoke-launch-08-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux -L d3c-l08 window d3c-smoke-launch-08-20261215a pane %5 pane_pid 3405730 inside d3c-smoke-launch08-driver-20261215a.scope; wrapper bash run-launch-08.sh pid 3405732; driver python3 -m r1.c3.d3c_smoke pid 3405751; log /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-08.driver.log; started 2026-12-15T02:41:37Z",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "campaigns_done": 8,
+        "classification": "ENGINEERING_ONLY",
+        "driver_exit": 0,
+        "ended_utc": "2026-12-15T04:02:56Z",
+        "evidence": "smoke-summary.json sha256 c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f; launch-08.exit 0 sha256 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa; root SHA256SUMS sha256 1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e (verify rc 0, 21614 entries); report reports/20261215-10-launch08-final.md on coord/compute",
+        "joined_llm_calls": 263,
+        "state": "COMPLETE",
+        "tokens": 474019,
+        "verdict": "PASS",
+        "worker_runs": 160
+      },
+      "terminal_recorded_utc": "2026-12-15T04:38:06+00:00",
+      "time": "2026-12-15T02:41:05+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-node-preflight-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux session d3c-node-preflight-20261215a pane %32 pane_pid 3489832; root /home/dowling/r1_tracks/d3c_node_preflight_20261215a; script /home/dowling/r1_tracks/d3c_node_preflight_20261215a/scripts/run_preflight_20261215a.sh sha256 3e78c269dde34390732084034a6588608840e8d722fff27f2126f2316182494a; started 2026-12-15T05:17:27Z",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "breakout": "3/3 rc=0; AR_DEVICE gpu jax=0.4.35; AR_STEPS env_steps=2000064; mean train 22.826 s; peak 952 MiB",
+        "cifar_attempt_1": "3/3 rc=1 before GPU work (ModuleNotFoundError ar_data after start_worker); preserved; corrected in d3c-node-preflight-cifar-20261215b",
+        "ended_utc": "2026-12-15T05:19:05Z",
+        "evidence": "reports/20261215-10-projection-preflight.md on coord/compute 4ada6365d; branch compute-20261215-10-projection-preflight @ 56a13099e; review ACCEPT WITH MINORS review-20261215-10-projection-preflight @ 42a326b8e",
+        "exit": "0",
+        "sidecar": "rc=0; health ok digest a27ed3f1; peak total 9748 MiB (9346 incremental); forecast latencies 6.4317/0.0780/0.0776 s; 12 finite normalized probs",
+        "state": "COMPLETE"
+      },
+      "terminal_recorded_utc": "2026-12-15T05:28:30+00:00",
+      "time": "2026-12-15T05:16:53+00:00"
+    },
+    {
+      "host": "TASL-2",
+      "key": "d3c-node-preflight-cifar-20261215b",
+      "kind": "tmux",
+      "remote_id": "tmux session d3c-node-preflight-cifar-20261215b pane %33 pane_pid 3492924; root /home/dowling/r1_tracks/d3c_node_preflight_20261215a; script /home/dowling/r1_tracks/d3c_node_preflight_20261215a/scripts/run_cifar_preflight_20261215b.sh sha256 52de03653fb30f37d158bb0703d1b727822025f6c052c190d8acaace6a08f635; worker script measure_worker_cifar_v2.py sha256 812192cdb9a7bfd4f33c3978148ba816a3357876b737c64a75a0ea620b61131b; started 2026-12-15T05:19:41Z; attempt 1 failed at import order (ar_isolated removes node dir from sys.path after start_worker), preserved",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "cifar_attempt_2": "3/3 rc=0; torch312; AR_STEPS completed=1950; mean train 2.621 s; peak 1110 MiB; torch allocated 214266880 reserved 236978176 B",
+        "ended_utc": "2026-12-15T05:19:50Z",
+        "evidence": "reports/20261215-10-projection-preflight.md on coord/compute 4ada6365d; branch compute-20261215-10-projection-preflight @ 56a13099e; preflight lease total 107 s = 0.0297 GPU-h",
+        "exit": "0",
+        "state": "COMPLETE"
+      },
+      "terminal_recorded_utc": "2026-12-15T05:28:30+00:00",
+      "time": "2026-12-15T05:19:04+00:00"
+    },
+    {
+      "host": "TASL-7",
+      "key": "d3c-watchdog-fix-suites-20261215a",
+      "kind": "tmux",
+      "remote_id": "tmux session d3c-watchdog-fix-suites-20261215a pane %0 pane_pid 3649437; root /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215a; script /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215a.sh sha256 ad3b38aee872d4d01a582b5a2b43b99f582da47237f66863d4f17d957d1e19c9; started 2026-12-15T06:08Z",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "ended_utc": "2026-12-15T06:06:00Z",
+        "evidence": "reports/20261215-10-watchdog-fix.md on coord/compute 8b6eac6b2; root /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215a preserved",
+        "exit": "1",
+        "reason": "focused watchdog test fixture mkdir() without parents (test-only); fixed in 65e4f7b38; preserved attempt a",
+        "state": "FAILED"
+      },
+      "terminal_recorded_utc": "2026-12-15T06:16:52+00:00",
+      "time": "2026-12-15T06:05:49+00:00"
+    },
+    {
+      "host": "TASL-7",
+      "key": "d3c-watchdog-fix-suites-20261215b",
+      "kind": "tmux",
+      "remote_id": "tmux session d3c-watchdog-fix-suites-20261215b pane %1 pane_pid 3650763; root /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b; script /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215b.sh sha256 52b71587d303c9934f1a34443687cea292e9d6566a361eff192445d0290158a0; started 2026-12-15T06:16Z",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "ended_utc": "2026-12-15T06:33:00Z",
+        "evidence": "reports/20261215-10-r3-compute-items/evidence/job-b-failed/ on branch compute-report-20261215-10-r3-compute-items",
+        "exit": "2",
+        "focused": "6 passed in 15.50s, 0 skips",
+        "reason": "STOP: new FAILED/ERROR ids at old tip 65e4f7b38 (test_trackp_cli/test_trackp_e0_v2; frozen 16:21? environment/concurrency suspected); preserved; not reused; superseded by job c on hardened tip 8f137627e",
+        "state": "FAILED"
+      },
+      "terminal_recorded_utc": "2026-12-15T07:31:41+00:00",
+      "time": "2026-12-15T06:10:01+00:00"
+    },
+    {
+      "host": "TASL-7",
+      "key": "d3c-watchdog-fix-suites-20261215c",
+      "kind": "tmux",
+      "remote_id": "tmux d3c-watchdog-fix-suites-20261215c pane %2 pane_pid 3797622; root /home/dowling/r1_tracks/d3c_watchdog_fix_suites_20261215c; script sha256 a57c038f7d983fd38024519e9c904d1ae3dc1abe383359a8ebcfe129c00e0b06",
+      "status": "submitted",
+      "task": "compute/20261213-10",
+      "terminal": {
+        "ended_utc": "2026-12-15T07:29:25Z",
+        "evidence": "reports/20261215-10-r3-compute-items/evidence/job-c-pass/ on branch compute-report-20261215-10-r3-compute-items",
+        "exit": "0",
+        "focused": "9 passed in 18.34s, 0 skips",
+        "paper_compare": {
+          "base": "97417f5e7436b289a743199613d123ae86e6408b",
+          "base_errors": 11,
+          "base_failed": 97,
+          "base_skipped": 123,
+          "base_summary": "97 failed, 6573 passed, 123 skipped, 11 errors in 698.50s",
+          "excluded_ids": 0,
+          "missing_failure_error_ids": 0,
+          "new_failure_error_ids": 0,
+          "tip": "8f137627efdddde2d6cda92ee493057310930830",
+          "tip_errors": 11,
+          "tip_failed": 97,
+          "tip_skipped": 123,
+          "tip_summary": "97 failed, 6582 passed, 123 skipped, 11 errors in 719.34s",
+          "tip_tree": "5c49550835c5a79c3a4966623e60822f8f0bef47",
+          "zero_new_failures": true
+        },
+        "state": "COMPLETE",
+        "verdict": "PASS"
+      },
+      "terminal_recorded_utc": "2026-12-15T07:31:41+00:00",
+      "time": "2026-12-15T07:05:12+00:00"
+    }
+  ]
+}

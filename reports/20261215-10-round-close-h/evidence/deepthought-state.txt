@@ -1,0 +1,22 @@
+captured_utc=2026-12-15T09:49:07Z
+date_utc=2026-12-15T09:49:33Z
+host=deepthought
+condor_q_dwong:
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+condor_q_all:
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+condor_status_total:
+
+  X86_64/LINUX   635     9     595        30       0          0      1        0      0
+
+         Total   635     9     595        30       0          0      1        0      0
+gpu:
+0, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 2 %
+matching_dwong_processes:
+3951598 Mon Nov 23 01:57:16 2026 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1

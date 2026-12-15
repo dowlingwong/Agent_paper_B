@@ -1,0 +1,24 @@
+captured_utc=2026-12-15T09:49:07Z
+origin/main 3ab5a3be680971647a19a05becb8754b35161139 2026-12-15 08:38:12 +0100 Merge local-20261215-01-g5-test-flake (596c357a): test-only fix of the tmp_path-hash flake in test_t1_g5_job
+origin/coord/coordinator c939cff2609ef34c4fcefbb14584fead808f068a 2026-12-15 10:38:03 +0100 coord: 10:37 heartbeat
+origin/coord/compute 826a68b0dda8b5974be720eee1a0b1def853b3a5 2026-12-15 10:16:05 +0100 compute/20261213-10: round close — no runnable card; TASL-2 unreachable; hosts idle
+origin/coord/local b30b94d8de400767acde292df0c76b19fd316d3c 2026-12-15 10:47:03 +0100 Local report: local/20261215-02 D.3c production driver delivered
+origin/coord/writer b5b223c1f18944e8bf15c1e019487a24c873592f 2026-12-15 10:28:48 +0100 writer/20261215-01: report corrected classification and missing first-campaign STOP fields
+planning_revision d24a0159efe51d4ca382e2299a9fb592050d93fa
+planning_vs_main_diff_for_six_docs: 0 files differ
+coordinator_holder: holder: Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233 (Claude Opus 5.5), tmux session 33 (pane %33) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+coordinator_state_latest_entries:
+**10:07 inspection:** TASL-2 unreachable since ≈08:41Z (SSH timeout; ping 2/2 lost from TASL-7) — nothing running there; needed for D.3c production and
+**10:37 heartbeat:** TASL-2 still unreachable; Local still on production-driver suites (local); Writer corrected the shared-campaign classification in R4 (b5b223c1).
+compute_card_latest_commit: b4236b16e 2026-12-15 08:38:32 +0100 coord: flake fix merged; production driver to Local
+compute_task_files_latest:
+20261213-16-batch-accounting-fixes.md
+20261213-17-gate-step5-attempt2.md
+20261213-18-batch-gpu-conditions.md
+20261213-19-ablation-inventory-addendum.md
+20261213-20-remote-scratch-reclaim.md
+20261213-90-storage-inventory.md
+latest_local_report: b30b94d8d 2026-12-15 10:47:03 +0100 Local report: local/20261215-02 D.3c production driver delivered
+latest_writer_report: b5b223c1f 2026-12-15 10:28:48 +0100 writer/20261215-01: report corrected classification and missing first-campaign STOP fields
+for_compute_scan_latest_reports: no new tasks/compute card or 'for: compute' handoff found; local/20261215-02 report asks no Compute action and states no active Local job; needs TASL-2 reachability check before host work
+plan_sec10_latest_row: R1-D3C-SMOKE-RESULT (15 Dec (c)) at origin/main 3ab5a3be6
