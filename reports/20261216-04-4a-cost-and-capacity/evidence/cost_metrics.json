@@ -1,0 +1,1378 @@
+{
+  "central_unit_costs": {
+    "audit_cpu_hours_per_campaign_20_fits": 0.03809523809523809,
+    "audit_worker_cpu_hours_per_10_fits_D3b_note": 0.019047619047619046,
+    "calls_per_campaign_A5": 26.150793650793652,
+    "cap_80_calls_gpu_hours_per_campaign": 0.19374399044853818,
+    "controller_cpu_hours_per_campaign_A5": 0.0007288694072628108,
+    "forecast_gpu_hours_per_campaign_at_160_per_N": 0.004002266666666667,
+    "forecast_service_seconds_warm_D3c": 0.090051,
+    "held_gpu_hours_per_campaign_total": 0.06484494444444444,
+    "proposer_seconds_per_call": 8.718479570184218,
+    "sidecar_service_seconds_per_campaign_A5": 2.57770332925406,
+    "tokens_per_call_D3b_total": 1547.1728936620784,
+    "wall_seconds_per_campaign_A5": 227.99516018854763,
+    "worker_cpu_hours_per_campaign_A5": 0.006923693226440112,
+    "worker_runs_per_campaign_A5": 19.904761904761905
+  },
+  "confirmation_rows": [
+    {
+      "A": 3,
+      "N": 112,
+      "audit_fits_20_per_campaign": 6720,
+      "calls_cap_80": 26880,
+      "campaigns": 336,
+      "days_cap80_1lane": 3.3905198328494186,
+      "days_cap80_4lanes": 0.8476299582123547,
+      "days_central_1lane": 1.1347865277777778,
+      "days_central_4lanes": 0.28369663194444444,
+      "gpu_held_hours_cap80": 65.09798079070883,
+      "gpu_held_hours_cap80_plus25pct": 81.37247598838604,
+      "gpu_held_hours_central": 21.78790133333333,
+      "gpu_held_hours_central_plus25pct": 27.234876666666665,
+      "worker_runs_cap": 6720
+    },
+    {
+      "A": 4,
+      "N": 112,
+      "audit_fits_20_per_campaign": 8960,
+      "calls_cap_80": 35840,
+      "campaigns": 448,
+      "days_cap80_1lane": 4.520693110465891,
+      "days_cap80_4lanes": 1.1301732776164728,
+      "days_central_1lane": 1.5130487037037037,
+      "days_central_4lanes": 0.3782621759259259,
+      "gpu_held_hours_cap80": 86.7973077209451,
+      "gpu_held_hours_cap80_plus25pct": 108.49663465118138,
+      "gpu_held_hours_central": 29.05053511111111,
+      "gpu_held_hours_central_plus25pct": 36.31316888888889,
+      "worker_runs_cap": 8960
+    },
+    {
+      "A": 3,
+      "N": 168,
+      "audit_fits_20_per_campaign": 10080,
+      "calls_cap_80": 40320,
+      "campaigns": 504,
+      "days_cap80_1lane": 5.085779749274127,
+      "days_cap80_4lanes": 1.2714449373185317,
+      "days_central_1lane": 1.7021797916666666,
+      "days_central_4lanes": 0.42554494791666664,
+      "gpu_held_hours_cap80": 97.64697118606324,
+      "gpu_held_hours_cap80_plus25pct": 122.05871398257905,
+      "gpu_held_hours_central": 32.681852,
+      "gpu_held_hours_central_plus25pct": 40.852315,
+      "worker_runs_cap": 10080
+    },
+    {
+      "A": 4,
+      "N": 168,
+      "audit_fits_20_per_campaign": 13440,
+      "calls_cap_80": 53760,
+      "campaigns": 672,
+      "days_cap80_1lane": 6.781039665698837,
+      "days_cap80_4lanes": 1.6952599164247093,
+      "days_central_1lane": 2.2695730555555556,
+      "days_central_4lanes": 0.5673932638888889,
+      "gpu_held_hours_cap80": 130.19596158141766,
+      "gpu_held_hours_cap80_plus25pct": 162.7449519767721,
+      "gpu_held_hours_central": 43.57580266666666,
+      "gpu_held_hours_central_plus25pct": 54.46975333333333,
+      "worker_runs_cap": 13440
+    },
+    {
+      "A": 3,
+      "N": 210,
+      "audit_fits_20_per_campaign": 12600,
+      "calls_cap_80": 50400,
+      "campaigns": 630,
+      "days_cap80_1lane": 6.357224686592659,
+      "days_cap80_4lanes": 1.5893061716481647,
+      "days_central_1lane": 2.1277247395833334,
+      "days_central_4lanes": 0.5319311848958334,
+      "gpu_held_hours_cap80": 122.05871398257905,
+      "gpu_held_hours_cap80_plus25pct": 152.5733924782238,
+      "gpu_held_hours_central": 40.852315,
+      "gpu_held_hours_central_plus25pct": 51.06539375,
+      "worker_runs_cap": 12600
+    },
+    {
+      "A": 4,
+      "N": 210,
+      "audit_fits_20_per_campaign": 16800,
+      "calls_cap_80": 67200,
+      "campaigns": 840,
+      "days_cap80_1lane": 8.476299582123547,
+      "days_cap80_4lanes": 2.1190748955308867,
+      "days_central_1lane": 2.836966319444444,
+      "days_central_4lanes": 0.709241579861111,
+      "gpu_held_hours_cap80": 162.7449519767721,
+      "gpu_held_hours_cap80_plus25pct": 203.4311899709651,
+      "gpu_held_hours_central": 54.46975333333333,
+      "gpu_held_hours_central_plus25pct": 68.08719166666666,
+      "worker_runs_cap": 16800
+    },
+    {
+      "A": 3,
+      "N": 252,
+      "audit_fits_20_per_campaign": 15120,
+      "calls_cap_80": 60480,
+      "campaigns": 756,
+      "days_cap80_1lane": 7.628669623911191,
+      "days_cap80_4lanes": 1.9071674059777977,
+      "days_central_1lane": 2.5532696875,
+      "days_central_4lanes": 0.638317421875,
+      "gpu_held_hours_cap80": 146.47045677909486,
+      "gpu_held_hours_cap80_plus25pct": 183.08807097386858,
+      "gpu_held_hours_central": 49.022777999999995,
+      "gpu_held_hours_central_plus25pct": 61.27847249999999,
+      "worker_runs_cap": 15120
+    },
+    {
+      "A": 4,
+      "N": 252,
+      "audit_fits_20_per_campaign": 20160,
+      "calls_cap_80": 80640,
+      "campaigns": 1008,
+      "days_cap80_1lane": 10.171559498548254,
+      "days_cap80_4lanes": 2.5428898746370634,
+      "days_central_1lane": 3.404359583333333,
+      "days_central_4lanes": 0.8510898958333333,
+      "gpu_held_hours_cap80": 195.29394237212648,
+      "gpu_held_hours_cap80_plus25pct": 244.1174279651581,
+      "gpu_held_hours_central": 65.363704,
+      "gpu_held_hours_central_plus25pct": 81.70463,
+      "worker_runs_cap": 20160
+    },
+    {
+      "A": 3,
+      "N": 427,
+      "audit_fits_20_per_campaign": 25620,
+      "calls_cap_80": 102480,
+      "campaigns": 1281,
+      "days_cap80_1lane": 12.926356862738407,
+      "days_cap80_4lanes": 3.231589215684602,
+      "days_central_1lane": 4.326373637152778,
+      "days_central_4lanes": 1.0815934092881945,
+      "gpu_held_hours_cap80": 248.1860517645774,
+      "gpu_held_hours_cap80_plus25pct": 310.23256470572176,
+      "gpu_held_hours_central": 83.06637383333333,
+      "gpu_held_hours_central_plus25pct": 103.83296729166666,
+      "worker_runs_cap": 25620
+    },
+    {
+      "A": 4,
+      "N": 427,
+      "audit_fits_20_per_campaign": 34160,
+      "calls_cap_80": 136640,
+      "campaigns": 1708,
+      "days_cap80_1lane": 17.235142483651206,
+      "days_cap80_4lanes": 4.3087856209128015,
+      "days_central_1lane": 5.7684981828703705,
+      "days_central_4lanes": 1.4421245457175926,
+      "gpu_held_hours_cap80": 330.9147356861032,
+      "gpu_held_hours_cap80_plus25pct": 413.64341960762897,
+      "gpu_held_hours_central": 110.75516511111111,
+      "gpu_held_hours_central_plus25pct": 138.4439563888889,
+      "worker_runs_cap": 34160
+    }
+  ],
+  "cost_rows": [
+    {
+      "A": 2,
+      "N": 56,
+      "audit_cpu_hours_20_fits": 4.266666666666667,
+      "calls_cap_80": 8960,
+      "campaigns": 112,
+      "gpu_held_hours_cap80": 21.699326930236275,
+      "gpu_held_hours_cap80_plus25pct": 27.124158662795345,
+      "gpu_held_hours_central": 7.262633777777777,
+      "gpu_held_hours_central_plus25pct": 9.078292222222222,
+      "kev_forecasts_cap_160N": 8960,
+      "kev_service_gpu_hours_cap_160N": 0.22412693333333336,
+      "tokens_cap_at_1547_per_call": 13862669.127212223,
+      "tokens_central_at_A5_calls": 4531497.497436932,
+      "worker_cpu_hours_cap": 0.7791639458654136,
+      "worker_cpu_hours_central": 0.7754536413612926,
+      "worker_runs_cap": 2240
+    },
+    {
+      "A": 3,
+      "N": 56,
+      "audit_cpu_hours_20_fits": 6.3999999999999995,
+      "calls_cap_80": 13440,
+      "campaigns": 168,
+      "gpu_held_hours_cap80": 32.548990395354416,
+      "gpu_held_hours_cap80_plus25pct": 40.68623799419302,
+      "gpu_held_hours_central": 10.893950666666665,
+      "gpu_held_hours_central_plus25pct": 13.617438333333332,
+      "kev_forecasts_cap_160N": 8960,
+      "kev_service_gpu_hours_cap_160N": 0.22412693333333336,
+      "tokens_cap_at_1547_per_call": 20794003.690818332,
+      "tokens_central_at_A5_calls": 6797246.246155399,
+      "worker_cpu_hours_cap": 1.1687459187981204,
+      "worker_cpu_hours_central": 1.1631804620419388,
+      "worker_runs_cap": 3360
+    },
+    {
+      "A": 4,
+      "N": 56,
+      "audit_cpu_hours_20_fits": 8.533333333333333,
+      "calls_cap_80": 17920,
+      "campaigns": 224,
+      "gpu_held_hours_cap80": 43.39865386047255,
+      "gpu_held_hours_cap80_plus25pct": 54.24831732559069,
+      "gpu_held_hours_central": 14.525267555555555,
+      "gpu_held_hours_central_plus25pct": 18.156584444444444,
+      "kev_forecasts_cap_160N": 8960,
+      "kev_service_gpu_hours_cap_160N": 0.22412693333333336,
+      "tokens_cap_at_1547_per_call": 27725338.254424445,
+      "tokens_central_at_A5_calls": 9062994.994873865,
+      "worker_cpu_hours_cap": 1.5583278917308272,
+      "worker_cpu_hours_central": 1.5509072827225852,
+      "worker_runs_cap": 4480
+    },
+    {
+      "A": 2,
+      "N": 126,
+      "audit_cpu_hours_20_fits": 9.6,
+      "calls_cap_80": 20160,
+      "campaigns": 252,
+      "gpu_held_hours_cap80": 48.82348559303162,
+      "gpu_held_hours_cap80_plus25pct": 61.029356991289525,
+      "gpu_held_hours_central": 16.340926,
+      "gpu_held_hours_central_plus25pct": 20.4261575,
+      "kev_forecasts_cap_160N": 20160,
+      "kev_service_gpu_hours_cap_160N": 0.5042856,
+      "tokens_cap_at_1547_per_call": 31191005.536227502,
+      "tokens_central_at_A5_calls": 10195869.369233096,
+      "worker_cpu_hours_cap": 1.7531188781971807,
+      "worker_cpu_hours_central": 1.7447706930629083,
+      "worker_runs_cap": 5040
+    },
+    {
+      "A": 3,
+      "N": 126,
+      "audit_cpu_hours_20_fits": 14.399999999999999,
+      "calls_cap_80": 30240,
+      "campaigns": 378,
+      "gpu_held_hours_cap80": 73.23522838954743,
+      "gpu_held_hours_cap80_plus25pct": 91.54403548693429,
+      "gpu_held_hours_central": 24.511388999999998,
+      "gpu_held_hours_central_plus25pct": 30.639236249999996,
+      "kev_forecasts_cap_160N": 20160,
+      "kev_service_gpu_hours_cap_160N": 0.5042856,
+      "tokens_cap_at_1547_per_call": 46786508.30434125,
+      "tokens_central_at_A5_calls": 15293804.053849645,
+      "worker_cpu_hours_cap": 2.6296783172957707,
+      "worker_cpu_hours_central": 2.6171560395943625,
+      "worker_runs_cap": 7560
+    },
+    {
+      "A": 4,
+      "N": 126,
+      "audit_cpu_hours_20_fits": 19.2,
+      "calls_cap_80": 40320,
+      "campaigns": 504,
+      "gpu_held_hours_cap80": 97.64697118606324,
+      "gpu_held_hours_cap80_plus25pct": 122.05871398257905,
+      "gpu_held_hours_central": 32.681852,
+      "gpu_held_hours_central_plus25pct": 40.852315,
+      "kev_forecasts_cap_160N": 20160,
+      "kev_service_gpu_hours_cap_160N": 0.5042856,
+      "tokens_cap_at_1547_per_call": 62382011.072455004,
+      "tokens_central_at_A5_calls": 20391738.738466192,
+      "worker_cpu_hours_cap": 3.5062377563943614,
+      "worker_cpu_hours_central": 3.4895413861258167,
+      "worker_runs_cap": 10080
+    },
+    {
+      "A": 2,
+      "N": 252,
+      "audit_cpu_hours_20_fits": 19.2,
+      "calls_cap_80": 40320,
+      "campaigns": 504,
+      "gpu_held_hours_cap80": 97.64697118606324,
+      "gpu_held_hours_cap80_plus25pct": 122.05871398257905,
+      "gpu_held_hours_central": 32.681852,
+      "gpu_held_hours_central_plus25pct": 40.852315,
+      "kev_forecasts_cap_160N": 40320,
+      "kev_service_gpu_hours_cap_160N": 1.0085712,
+      "tokens_cap_at_1547_per_call": 62382011.072455004,
+      "tokens_central_at_A5_calls": 20391738.738466192,
+      "worker_cpu_hours_cap": 3.5062377563943614,
+      "worker_cpu_hours_central": 3.4895413861258167,
+      "worker_runs_cap": 10080
+    },
+    {
+      "A": 3,
+      "N": 252,
+      "audit_cpu_hours_20_fits": 28.799999999999997,
+      "calls_cap_80": 60480,
+      "campaigns": 756,
+      "gpu_held_hours_cap80": 146.47045677909486,
+      "gpu_held_hours_cap80_plus25pct": 183.08807097386858,
+      "gpu_held_hours_central": 49.022777999999995,
+      "gpu_held_hours_central_plus25pct": 61.27847249999999,
+      "kev_forecasts_cap_160N": 40320,
+      "kev_service_gpu_hours_cap_160N": 1.0085712,
+      "tokens_cap_at_1547_per_call": 93573016.6086825,
+      "tokens_central_at_A5_calls": 30587608.10769929,
+      "worker_cpu_hours_cap": 5.2593566345915415,
+      "worker_cpu_hours_central": 5.234312079188725,
+      "worker_runs_cap": 15120
+    },
+    {
+      "A": 4,
+      "N": 252,
+      "audit_cpu_hours_20_fits": 38.4,
+      "calls_cap_80": 80640,
+      "campaigns": 1008,
+      "gpu_held_hours_cap80": 195.29394237212648,
+      "gpu_held_hours_cap80_plus25pct": 244.1174279651581,
+      "gpu_held_hours_central": 65.363704,
+      "gpu_held_hours_central_plus25pct": 81.70463,
+      "kev_forecasts_cap_160N": 40320,
+      "kev_service_gpu_hours_cap_160N": 1.0085712,
+      "tokens_cap_at_1547_per_call": 124764022.14491001,
+      "tokens_central_at_A5_calls": 40783477.476932384,
+      "worker_cpu_hours_cap": 7.012475512788723,
+      "worker_cpu_hours_central": 6.979082772251633,
+      "worker_runs_cap": 20160
+    },
+    {
+      "A": 2,
+      "N": 420,
+      "audit_cpu_hours_20_fits": 31.999999999999996,
+      "calls_cap_80": 67200,
+      "campaigns": 840,
+      "gpu_held_hours_cap80": 162.7449519767721,
+      "gpu_held_hours_cap80_plus25pct": 203.4311899709651,
+      "gpu_held_hours_central": 54.46975333333333,
+      "gpu_held_hours_central_plus25pct": 68.08719166666666,
+      "kev_forecasts_cap_160N": 67200,
+      "kev_service_gpu_hours_cap_160N": 1.680952,
+      "tokens_cap_at_1547_per_call": 103970018.45409167,
+      "tokens_central_at_A5_calls": 33986231.23077699,
+      "worker_cpu_hours_cap": 5.843729593990601,
+      "worker_cpu_hours_central": 5.815902310209694,
+      "worker_runs_cap": 16800
+    },
+    {
+      "A": 3,
+      "N": 420,
+      "audit_cpu_hours_20_fits": 47.99999999999999,
+      "calls_cap_80": 100800,
+      "campaigns": 1260,
+      "gpu_held_hours_cap80": 244.1174279651581,
+      "gpu_held_hours_cap80_plus25pct": 305.1467849564476,
+      "gpu_held_hours_central": 81.70463,
+      "gpu_held_hours_central_plus25pct": 102.1307875,
+      "kev_forecasts_cap_160N": 67200,
+      "kev_service_gpu_hours_cap_160N": 1.680952,
+      "tokens_cap_at_1547_per_call": 155955027.6811375,
+      "tokens_central_at_A5_calls": 50979346.846165486,
+      "worker_cpu_hours_cap": 8.765594390985903,
+      "worker_cpu_hours_central": 8.72385346531454,
+      "worker_runs_cap": 25200
+    },
+    {
+      "A": 4,
+      "N": 420,
+      "audit_cpu_hours_20_fits": 63.99999999999999,
+      "calls_cap_80": 134400,
+      "campaigns": 1680,
+      "gpu_held_hours_cap80": 325.4899039535442,
+      "gpu_held_hours_cap80_plus25pct": 406.8623799419302,
+      "gpu_held_hours_central": 108.93950666666666,
+      "gpu_held_hours_central_plus25pct": 136.1743833333333,
+      "kev_forecasts_cap_160N": 67200,
+      "kev_service_gpu_hours_cap_160N": 1.680952,
+      "tokens_cap_at_1547_per_call": 207940036.90818334,
+      "tokens_central_at_A5_calls": 67972462.46155398,
+      "worker_cpu_hours_cap": 11.687459187981203,
+      "worker_cpu_hours_central": 11.631804620419388,
+      "worker_runs_cap": 33600
+    }
+  ],
+  "d3c_smoke": {
+    "lease_totals": {
+      "all_recorded_leases_gpu_hours": 13.564692,
+      "all_recorded_leases_seconds": 48832.890692,
+      "attempt_8_per_campaign_two_card_gpu_hours": 0.42791,
+      "attempt_8_two_card_gpu_hours": 3.42328,
+      "excluding_staging_20261213a_gpu_hours": 12.946295,
+      "prior_report_chain_exact_lease_sum_gpu_hours": 12.946295,
+      "prior_report_chain_reported_gpu_hours": 12.9418,
+      "proposer_tasl7_gpu_hours": 11.294938,
+      "proposer_tasl7_seconds": 40661.777115,
+      "staging_20261213a_gpu_hours": 0.618397,
+      "worker_tasl2_gpu_hours": 2.269754,
+      "worker_tasl2_seconds": 8171.113577
+    },
+    "per_campaign": {
+      "llm_calls": {
+        "max": 61.0,
+        "mean": 32.875,
+        "median": 30.0,
+        "min": 19.0,
+        "n": 8
+      },
+      "wall_seconds": {
+        "max": 814.6737235089822,
+        "mean": 604.6964438467512,
+        "median": 592.7897395215114,
+        "min": 451.98856587099726,
+        "n": 8
+      },
+      "worker_runs": {
+        "max": 20.0,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "n": 8
+      },
+      "worker_seconds": {
+        "max": 293.556,
+        "mean": 264.00075,
+        "median": 259.053,
+        "min": 255.636,
+        "n": 8
+      }
+    },
+    "totals": {
+      "campaign_wall_seconds_sum": 4837.571551,
+      "charges": {
+        "baseline_runs": 8,
+        "manager_calls": 263,
+        "proposals": 263,
+        "worker_runs": 160
+      },
+      "proposal_overhead": {
+        "max_seconds": 20.520087,
+        "mean_seconds": 9.712476,
+        "median_seconds": 8.912607,
+        "min_seconds": 6.599315,
+        "n": 263,
+        "total_seconds": 2554.381137
+      },
+      "sidecar_inference": {
+        "all_intervals": {
+          "max_seconds": 6.472378,
+          "mean_seconds": 0.223016,
+          "median_seconds": 0.091827,
+          "min_seconds": 0.073527,
+          "n": 48,
+          "total_seconds": 10.704766
+        },
+        "campaign_intervals": {
+          "max_seconds": 0.12568,
+          "mean_seconds": 0.090051,
+          "median_seconds": 0.091685,
+          "min_seconds": 0.073527,
+          "n": 47,
+          "total_seconds": 4.232387
+        },
+        "fixture_first_forecast_seconds": 6.472378,
+        "note": "48 timed intervals = 1 real-fixture forecast (warm-up 6.472s) + 47 campaign forecasts; campaign calls total 4.232387 s"
+      },
+      "tokens": {
+        "completion": 87187,
+        "prompt": 386832,
+        "total": 474019
+      },
+      "worker_intervals": {
+        "max_seconds": 17.254372,
+        "mean_seconds": 13.28407,
+        "median_seconds": 13.22362,
+        "min_seconds": 9.74515,
+        "n": 160,
+        "total_seconds": 2125.451269
+      },
+      "worker_seconds_sealed": 2112.006
+    }
+  },
+  "historical": {
+    "D.3a": {
+      "arm_summary": {
+        "A0": {
+          "calls_mean": 20.27777777777778,
+          "calls_sum": 2555.0,
+          "campaigns": 126,
+          "completion_tokens_mean": 2847.65873015873,
+          "controller_seconds_mean": 0.0,
+          "infra_attempts_gt1": 0,
+          "infra_attempts_max": 1,
+          "prompt_tokens_mean": 24052.880952380954,
+          "proposer_gpu_seconds_mean": 128.86300912585713,
+          "wall_seconds_mean": 128.86300912585713,
+          "worker_runs_mean": 20.0,
+          "worker_runs_sum": 2520.0,
+          "worker_seconds_mean": 19.450141993262584
+        },
+        "A0R": {
+          "calls_mean": 22.071428571428573,
+          "calls_sum": 2781.0,
+          "campaigns": 126,
+          "completion_tokens_mean": 3092.1428571428573,
+          "controller_seconds_mean": 0.0,
+          "infra_attempts_gt1": 0,
+          "infra_attempts_max": 1,
+          "prompt_tokens_mean": 27400.70634920635,
+          "proposer_gpu_seconds_mean": 139.56167289938887,
+          "wall_seconds_mean": 139.56167289938887,
+          "worker_runs_mean": 20.0,
+          "worker_runs_sum": 2520.0,
+          "worker_seconds_mean": 19.829748994944293
+        },
+        "A1": {
+          "calls_mean": 21.206349206349206,
+          "calls_sum": 2672.0,
+          "campaigns": 126,
+          "completion_tokens_mean": 2965.8333333333335,
+          "controller_seconds_mean": 0.0007480555583560277,
+          "infra_attempts_gt1": 0,
+          "infra_attempts_max": 1,
+          "prompt_tokens_mean": 25707.06349206349,
+          "proposer_gpu_seconds_mean": 134.19544736942856,
+          "wall_seconds_mean": 134.19544736942856,
+          "worker_runs_mean": 20.0,
+          "worker_runs_sum": 2520.0,
+          "worker_seconds_mean": 19.735858246802337
+        },
+        "A2": {
+          "calls_mean": 26.666666666666668,
+          "calls_sum": 3360.0,
+          "campaigns": 126,
+          "completion_tokens_mean": 3709.4841269841268,
+          "controller_seconds_mean": 0.0008227153577738338,
+          "infra_attempts_gt1": 0,
+          "infra_attempts_max": 1,
+          "prompt_tokens_mean": 38831.26190476191,
+          "proposer_gpu_seconds_mean": 175.67827494970635,
+          "wall_seconds_mean": 175.67827494970635,
+          "worker_runs_mean": 19.841269841269842,
+          "worker_runs_sum": 2500.0,
+          "worker_seconds_mean": 19.212379847261463
+        },
+        "EGATE": {
+          "calls_mean": 3.0,
+          "calls_sum": 378.0,
+          "campaigns": 126,
+          "completion_tokens_mean": 0.0,
+          "controller_seconds_mean": 0.0,
+          "infra_attempts_gt1": 0,
+          "infra_attempts_max": 1,
+          "prompt_tokens_mean": 0.0,
+          "proposer_gpu_seconds_mean": 31.424845644960318,
+          "wall_seconds_mean": 31.424845644960318,
+          "worker_runs_mean": 20.0,
+          "worker_runs_sum": 2520.0,
+          "worker_seconds_mean": 17.56434949702539
+        },
+        "FIXR3": {
+          "calls_mean": 7.0,
+          "calls_sum": 882.0,
+          "campaigns": 126,
+          "completion_tokens_mean": 0.0,
+          "controller_seconds_mean": 0.0,
+          "infra_attempts_gt1": 0,
+          "infra_attempts_max": 1,
+          "prompt_tokens_mean": 0.0,
+          "proposer_gpu_seconds_mean": 47.83508681653174,
+          "wall_seconds_mean": 47.83508681653174,
+          "worker_runs_mean": 18.0,
+          "worker_runs_sum": 2268.0,
+          "worker_seconds_mean": 15.886162013732015
+        },
+        "LADDER": {
+          "calls_mean": 20.23015873015873,
+          "calls_sum": 2549.0,
+          "campaigns": 126,
+          "completion_tokens_mean": 2722.8968253968255,
+          "controller_seconds_mean": 0.0,
+          "infra_attempts_gt1": 0,
+          "infra_attempts_max": 1,
+          "prompt_tokens_mean": 24225.738095238095,
+          "proposer_gpu_seconds_mean": 133.00395605569048,
+          "wall_seconds_mean": 133.00395605569048,
+          "worker_runs_mean": 20.0,
+          "worker_runs_sum": 2520.0,
+          "worker_seconds_mean": 27.04060605047862
+        }
+      },
+      "arms": [
+        "A0",
+        "A0R",
+        "A1",
+        "A2",
+        "EGATE",
+        "FIXR3",
+        "LADDER"
+      ],
+      "by_task": {
+        "digits_mlp": {
+          "calls": {
+            "max": 22.0,
+            "mean": 15.857142857142858,
+            "median": 20.0,
+            "min": 3.0,
+            "n": 126
+          },
+          "campaigns": 126,
+          "proposer_gpu_seconds": {
+            "max": 274.307260853,
+            "mean": 110.91530511984126,
+            "median": 126.63782195350001,
+            "min": 30.749717185,
+            "n": 126
+          },
+          "tokens_total": {
+            "max": 30062.0,
+            "mean": 18949.11111111111,
+            "median": 25978.5,
+            "min": 0.0,
+            "n": 126
+          },
+          "wall_seconds": {
+            "max": 274.307260853,
+            "mean": 110.91530511984126,
+            "median": 126.63782195350001,
+            "min": 30.749717185,
+            "n": 126
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 19.714285714285715,
+            "median": 20.0,
+            "min": 18.0,
+            "n": 126
+          },
+          "worker_seconds": {
+            "max": 174.37001648545265,
+            "mean": 30.15723986710821,
+            "median": 21.196799810044467,
+            "min": 16.628746517933905,
+            "n": 126
+          }
+        },
+        "openml_breast_w": {
+          "calls": {
+            "max": 47.0,
+            "mean": 18.674603174603174,
+            "median": 21.0,
+            "min": 3.0,
+            "n": 126
+          },
+          "campaigns": 126,
+          "proposer_gpu_seconds": {
+            "max": 303.872372043,
+            "mean": 117.72065740502381,
+            "median": 129.26328537749998,
+            "min": 28.931424761,
+            "n": 126
+          },
+          "tokens_total": {
+            "max": 89641.0,
+            "mean": 24335.23015873016,
+            "median": 26941.0,
+            "min": 0.0,
+            "n": 126
+          },
+          "wall_seconds": {
+            "max": 303.872372043,
+            "mean": 117.72065740502381,
+            "median": 129.26328537749998,
+            "min": 28.931424761,
+            "n": 126
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 19.714285714285715,
+            "median": 20.0,
+            "min": 18.0,
+            "n": 126
+          },
+          "worker_seconds": {
+            "max": 18.68300442956388,
+            "mean": 17.053170192816722,
+            "median": 17.29467389220372,
+            "min": 14.890760510228574,
+            "n": 126
+          }
+        },
+        "openml_climate": {
+          "calls": {
+            "max": 80.0,
+            "mean": 17.6984126984127,
+            "median": 20.0,
+            "min": 3.0,
+            "n": 126
+          },
+          "campaigns": 126,
+          "proposer_gpu_seconds": {
+            "max": 513.549956548,
+            "mean": 116.07122523503173,
+            "median": 130.842969456,
+            "min": 29.250961458,
+            "n": 126
+          },
+          "tokens_total": {
+            "max": 197230.0,
+            "mean": 23355.54761904762,
+            "median": 26669.5,
+            "min": 0.0,
+            "n": 126
+          },
+          "wall_seconds": {
+            "max": 513.549956548,
+            "mean": 116.07122523503173,
+            "median": 130.842969456,
+            "min": 29.250961458,
+            "n": 126
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 19.682539682539684,
+            "median": 20.0,
+            "min": 16.0,
+            "n": 126
+          },
+          "worker_seconds": {
+            "max": 20.85430778376758,
+            "mean": 17.11556503807919,
+            "median": 17.25491003645584,
+            "min": 14.054173417389393,
+            "n": 126
+          }
+        },
+        "openml_credit_approval": {
+          "calls": {
+            "max": 56.0,
+            "mean": 17.08730158730159,
+            "median": 20.0,
+            "min": 3.0,
+            "n": 126
+          },
+          "campaigns": 126,
+          "proposer_gpu_seconds": {
+            "max": 468.256691132,
+            "mean": 116.68222586929365,
+            "median": 122.785614571,
+            "min": 36.561613484,
+            "n": 126
+          },
+          "tokens_total": {
+            "max": 117136.0,
+            "mean": 21806.865079365078,
+            "median": 26408.0,
+            "min": 0.0,
+            "n": 126
+          },
+          "wall_seconds": {
+            "max": 468.256691132,
+            "mean": 116.68222586929365,
+            "median": 122.785614571,
+            "min": 36.561613484,
+            "n": 126
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 19.714285714285715,
+            "median": 20.0,
+            "min": 18.0,
+            "n": 126
+          },
+          "worker_seconds": {
+            "max": 20.495543316937983,
+            "mean": 17.728358056248418,
+            "median": 17.903035182971507,
+            "min": 15.077589045278728,
+            "n": 126
+          }
+        },
+        "openml_ionosphere": {
+          "calls": {
+            "max": 26.0,
+            "mean": 16.317460317460316,
+            "median": 20.0,
+            "min": 3.0,
+            "n": 126
+          },
+          "campaigns": 126,
+          "proposer_gpu_seconds": {
+            "max": 156.145301855,
+            "mean": 103.95422430069048,
+            "median": 125.3103231805,
+            "min": 29.26165133,
+            "n": 126
+          },
+          "tokens_total": {
+            "max": 37067.0,
+            "mean": 19719.428571428572,
+            "median": 26254.5,
+            "min": 0.0,
+            "n": 126
+          },
+          "wall_seconds": {
+            "max": 156.145301855,
+            "mean": 103.95422430069048,
+            "median": 125.3103231805,
+            "min": 29.26165133,
+            "n": 126
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 19.714285714285715,
+            "median": 20.0,
+            "min": 18.0,
+            "n": 126
+          },
+          "worker_seconds": {
+            "max": 19.755237851291895,
+            "mean": 17.430353972484312,
+            "median": 17.58174934051931,
+            "min": 14.994215227663517,
+            "n": 126
+          }
+        },
+        "openml_sonar": {
+          "calls": {
+            "max": 42.0,
+            "mean": 16.563492063492063,
+            "median": 20.0,
+            "min": 3.0,
+            "n": 126
+          },
+          "campaigns": 126,
+          "proposer_gpu_seconds": {
+            "max": 257.312360661,
+            "mean": 106.51605317373016,
+            "median": 125.77605200549999,
+            "min": 29.186097665,
+            "n": 126
+          },
+          "tokens_total": {
+            "max": 76255.0,
+            "mean": 20385.968253968254,
+            "median": 26221.5,
+            "min": 0.0,
+            "n": 126
+          },
+          "wall_seconds": {
+            "max": 257.312360661,
+            "mean": 106.51605317373016,
+            "median": 125.77605200549999,
+            "min": 29.186097665,
+            "n": 126
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 19.714285714285715,
+            "median": 20.0,
+            "min": 18.0,
+            "n": 126
+          },
+          "worker_seconds": {
+            "max": 20.407500631175935,
+            "mean": 17.65807237315716,
+            "median": 17.791617263108492,
+            "min": 15.271847883239388,
+            "n": 126
+          }
+        },
+        "tabular_mlp": {
+          "calls": {
+            "max": 80.0,
+            "mean": 18.253968253968253,
+            "median": 20.0,
+            "min": 3.0,
+            "n": 126
+          },
+          "campaigns": 126,
+          "proposer_gpu_seconds": {
+            "max": 541.464322606,
+            "mean": 118.7026017579524,
+            "median": 124.53912943649999,
+            "min": 30.724683587,
+            "n": 126
+          },
+          "tokens_total": {
+            "max": 220864.0,
+            "mean": 27003.515873015873,
+            "median": 27567.0,
+            "min": 0.0,
+            "n": 126
+          },
+          "wall_seconds": {
+            "max": 541.464322606,
+            "mean": 118.7026017579524,
+            "median": 124.53912943649999,
+            "min": 30.724683587,
+            "n": 126
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 19.58730158730159,
+            "median": 20.0,
+            "min": 12.0,
+            "n": 126
+          },
+          "worker_seconds": {
+            "max": 63.11022052448243,
+            "mean": 21.576487143612688,
+            "median": 19.867067934945226,
+            "min": 13.097958932630718,
+            "n": 126
+          }
+        }
+      },
+      "campaigns": 882,
+      "totals": {
+        "calls": 15177.0,
+        "completion_tokens": 1932590.0,
+        "controller_seconds": 0.19791713543236256,
+        "infra_attempts_gt1": 0,
+        "prompt_tokens": 17667424.0,
+        "proposer_gpu_seconds": 99610.848900557,
+        "wall_seconds": 99610.848900557,
+        "worker_runs": 17368.0,
+        "worker_seconds": 17478.625077081844
+      }
+    },
+    "D.3b": {
+      "arm_summary": {
+        "A3": {
+          "calls_mean": 26.317460317460316,
+          "calls_sum": 3316.0,
+          "campaigns": 126,
+          "completion_tokens_mean": 3648.8650793650795,
+          "controller_seconds_mean": 0.21302121176960923,
+          "infra_attempts_gt1": 18,
+          "infra_attempts_max": 2,
+          "prompt_tokens_mean": 37278.84920634921,
+          "proposer_gpu_seconds_mean": 212.32528390622224,
+          "wall_seconds_mean": 212.32528390622224,
+          "worker_runs_mean": 19.873015873015873,
+          "worker_runs_sum": 2504.0,
+          "worker_seconds_mean": 22.59310954708665
+        },
+        "A5": {
+          "calls_mean": 26.150793650793652,
+          "calls_sum": 3295.0,
+          "campaigns": 126,
+          "completion_tokens_mean": 3632.246031746032,
+          "controller_seconds_mean": 2.623929866146119,
+          "infra_attempts_gt1": 18,
+          "infra_attempts_max": 2,
+          "prompt_tokens_mean": 36617.5,
+          "proposer_gpu_seconds_mean": 227.99516018854763,
+          "wall_seconds_mean": 227.99516018854763,
+          "worker_runs_mean": 19.904761904761905,
+          "worker_runs_sum": 2508.0,
+          "worker_seconds_mean": 24.925295615184403
+        }
+      },
+      "arms": [
+        "A3",
+        "A5"
+      ],
+      "by_task": {
+        "digits_mlp": {
+          "calls": {
+            "max": 80.0,
+            "mean": 24.13888888888889,
+            "median": 21.0,
+            "min": 20.0,
+            "n": 36
+          },
+          "campaigns": 36,
+          "proposer_gpu_seconds": {
+            "max": 577.956852124,
+            "mean": 183.43769042219444,
+            "median": 165.479162356,
+            "min": 130.763504081,
+            "n": 36
+          },
+          "tokens_total": {
+            "max": 207372.0,
+            "mean": 36095.333333333336,
+            "median": 27906.5,
+            "min": 25693.0,
+            "n": 36
+          },
+          "wall_seconds": {
+            "max": 577.956852124,
+            "mean": 183.43769042219444,
+            "median": 165.479162356,
+            "min": 130.763504081,
+            "n": 36
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 19.97222222222222,
+            "median": 20.0,
+            "min": 19.0,
+            "n": 36
+          },
+          "worker_seconds": {
+            "max": 88.6373918633908,
+            "mean": 38.06944783187161,
+            "median": 32.8356413426809,
+            "min": 20.506160562857985,
+            "n": 36
+          }
+        },
+        "openml_breast_w": {
+          "calls": {
+            "max": 47.0,
+            "mean": 23.916666666666668,
+            "median": 22.0,
+            "min": 20.0,
+            "n": 36
+          },
+          "campaigns": 36,
+          "proposer_gpu_seconds": {
+            "max": 309.164541004,
+            "mean": 163.3343185586111,
+            "median": 152.86151613549998,
+            "min": 122.275806074,
+            "n": 36
+          },
+          "tokens_total": {
+            "max": 89641.0,
+            "mean": 32981.166666666664,
+            "median": 28910.0,
+            "min": 25216.0,
+            "n": 36
+          },
+          "wall_seconds": {
+            "max": 309.164541004,
+            "mean": 163.3343185586111,
+            "median": 152.86151613549998,
+            "min": 122.275806074,
+            "n": 36
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 20.0,
+            "median": 20.0,
+            "min": 20.0,
+            "n": 36
+          },
+          "worker_seconds": {
+            "max": 47.32534470781684,
+            "mean": 22.995592885728303,
+            "median": 19.52859032759443,
+            "min": 17.494877118617296,
+            "n": 36
+          }
+        },
+        "openml_climate": {
+          "calls": {
+            "max": 80.0,
+            "mean": 34.0,
+            "median": 30.0,
+            "min": 22.0,
+            "n": 36
+          },
+          "campaigns": 36,
+          "proposer_gpu_seconds": {
+            "max": 545.839090793,
+            "mean": 223.3448715649722,
+            "median": 190.731949275,
+            "min": 148.03582234,
+            "n": 36
+          },
+          "tokens_total": {
+            "max": 205324.0,
+            "mean": 57686.694444444445,
+            "median": 45410.5,
+            "min": 30044.0,
+            "n": 36
+          },
+          "wall_seconds": {
+            "max": 545.839090793,
+            "mean": 223.3448715649722,
+            "median": 190.731949275,
+            "min": 148.03582234,
+            "n": 36
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 19.666666666666668,
+            "median": 20.0,
+            "min": 10.0,
+            "n": 36
+          },
+          "worker_seconds": {
+            "max": 36.616566830314696,
+            "mean": 19.580280082662487,
+            "median": 19.323200842831284,
+            "min": 8.709066678769886,
+            "n": 36
+          }
+        },
+        "openml_credit_approval": {
+          "calls": {
+            "max": 56.0,
+            "mean": 25.694444444444443,
+            "median": 22.0,
+            "min": 20.0,
+            "n": 36
+          },
+          "campaigns": 36,
+          "proposer_gpu_seconds": {
+            "max": 562.089945878,
+            "mean": 217.39463699186112,
+            "median": 206.705356484,
+            "min": 122.988291638,
+            "n": 36
+          },
+          "tokens_total": {
+            "max": 117136.0,
+            "mean": 38873.944444444445,
+            "median": 29868.0,
+            "min": 25953.0,
+            "n": 36
+          },
+          "wall_seconds": {
+            "max": 562.089945878,
+            "mean": 217.39463699186112,
+            "median": 206.705356484,
+            "min": 122.988291638,
+            "n": 36
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 20.0,
+            "median": 20.0,
+            "min": 20.0,
+            "n": 36
+          },
+          "worker_seconds": {
+            "max": 27.30123906303197,
+            "mean": 20.194938821925057,
+            "median": 20.43734888639301,
+            "min": 17.621207585558295,
+            "n": 36
+          }
+        },
+        "openml_ionosphere": {
+          "calls": {
+            "max": 67.0,
+            "mean": 22.805555555555557,
+            "median": 21.0,
+            "min": 20.0,
+            "n": 36
+          },
+          "campaigns": 36,
+          "proposer_gpu_seconds": {
+            "max": 497.877227189,
+            "mean": 217.6317186832222,
+            "median": 216.50426484349998,
+            "min": 129.910944554,
+            "n": 36
+          },
+          "tokens_total": {
+            "max": 149574.0,
+            "mean": 32251.555555555555,
+            "median": 28439.0,
+            "min": 25367.0,
+            "n": 36
+          },
+          "wall_seconds": {
+            "max": 497.877227189,
+            "mean": 217.6317186832222,
+            "median": 216.50426484349998,
+            "min": 129.910944554,
+            "n": 36
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 20.0,
+            "median": 20.0,
+            "min": 20.0,
+            "n": 36
+          },
+          "worker_seconds": {
+            "max": 30.540183771401644,
+            "mean": 20.239101744179305,
+            "median": 19.962878689635545,
+            "min": 17.826940467581153,
+            "n": 36
+          }
+        },
+        "openml_sonar": {
+          "calls": {
+            "max": 42.0,
+            "mean": 23.25,
+            "median": 21.0,
+            "min": 20.0,
+            "n": 36
+          },
+          "campaigns": 36,
+          "proposer_gpu_seconds": {
+            "max": 422.59949794,
+            "mean": 239.91550597861112,
+            "median": 224.2431422615,
+            "min": 194.692798619,
+            "n": 36
+          },
+          "tokens_total": {
+            "max": 76255.0,
+            "mean": 32696.916666666668,
+            "median": 28393.0,
+            "min": 25298.0,
+            "n": 36
+          },
+          "wall_seconds": {
+            "max": 422.59949794,
+            "mean": 239.91550597861112,
+            "median": 224.2431422615,
+            "min": 194.692798619,
+            "n": 36
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 20.0,
+            "median": 20.0,
+            "min": 20.0,
+            "n": 36
+          },
+          "worker_seconds": {
+            "max": 29.56230762694031,
+            "mean": 20.694076091801335,
+            "median": 20.506074361968786,
+            "min": 18.517942839302123,
+            "n": 36
+          }
+        },
+        "tabular_mlp": {
+          "calls": {
+            "max": 80.0,
+            "mean": 29.833333333333332,
+            "median": 22.5,
+            "min": 21.0,
+            "n": 36
+          },
+          "campaigns": 36,
+          "proposer_gpu_seconds": {
+            "max": 848.659444407,
+            "mean": 296.06281213222223,
+            "median": 227.11283962800002,
+            "min": 137.535336848,
+            "n": 36
+          },
+          "tokens_total": {
+            "max": 218485.0,
+            "mean": 53535.5,
+            "median": 32238.5,
+            "min": 28952.0,
+            "n": 36
+          },
+          "wall_seconds": {
+            "max": 848.659444407,
+            "mean": 296.06281213222223,
+            "median": 227.11283962800002,
+            "min": 137.535336848,
+            "n": 36
+          },
+          "worker_runs": {
+            "max": 20.0,
+            "mean": 19.583333333333332,
+            "median": 20.0,
+            "min": 11.0,
+            "n": 36
+          },
+          "worker_seconds": {
+            "max": 36.44557281024754,
+            "mean": 24.54098060978059,
+            "median": 23.558061219751835,
+            "min": 17.09655157569796,
+            "n": 36
+          }
+        }
+      },
+      "campaigns": 252,
+      "totals": {
+        "calls": 6611.0,
+        "completion_tokens": 917420.0,
+        "controller_seconds": 357.45583581738174,
+        "infra_attempts_gt1": 36,
+        "prompt_tokens": 9310940.0,
+        "proposer_gpu_seconds": 55480.375955941,
+        "wall_seconds": 55480.375955941,
+        "worker_runs": 5012.0,
+        "worker_seconds": 5987.319050446153
+      }
+    }
+  },
+  "pilot": {
+    "A": 2,
+    "N": 56,
+    "audit_cpu_hours_20_fits": 4.266666666666667,
+    "audit_fits": 2240,
+    "calls_cap_80": 8960,
+    "campaigns": 112,
+    "days_cap80_1lane": 1.1301732776164728,
+    "days_cap80_4lanes": 0.2825433194041182,
+    "days_central_1lane": 0.3782621759259259,
+    "days_central_4lanes": 0.09456554398148148,
+    "gpu_held_hours_cap80": 21.699326930236275,
+    "gpu_held_hours_cap80_plus25pct": 27.124158662795345,
+    "gpu_held_hours_central": 7.262633777777777,
+    "gpu_held_hours_central_plus25pct": 9.078292222222222,
+    "kev_forecasts_cap_160N": 8960,
+    "worker_cpu_hours_central": 0.7754536413612926,
+    "worker_runs_cap": 2240
+  },
+  "schema": "pb_4a_cost_capacity_20261216/v1",
+  "source_paths_and_sha256": {
+    "d3a_analysis": {
+      "bytes": 51425,
+      "path": "docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json",
+      "sha256": "e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3"
+    },
+    "d3a_rows": {
+      "bytes": 1199818,
+      "path": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json",
+      "sha256": "85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0"
+    },
+    "d3b_results": {
+      "bytes": 9758,
+      "path": "docs/r1/reports/d3b_final_20261210/results.json",
+      "sha256": "a6e8839709e4da18a690e85dc5f5fa2ddcf391832f819d549ac0f112bd104be0"
+    },
+    "d3b_rows": {
+      "bytes": 345821,
+      "path": "docs/r1/reports/d3b_final_20261210/r1_d3_outcome_v2.json",
+      "sha256": "81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5"
+    },
+    "d3b_signed": {
+      "bytes": 16520,
+      "path": "docs/r1/reports/d3b_final_20261210/signed_d3b_note.md",
+      "sha256": "3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4"
+    },
+    "d3c_lease": {
+      "bytes": 5143,
+      "path": "docs/r1/reports/d3c_smoke_20261215/lease-accounting.json",
+      "sha256": "66b31558c43eeb3599a84c69dc07f3ac6d332d107f71db53291ba17defab5218"
+    },
+    "d3c_projection": {
+      "bytes": 11390,
+      "path": "docs/r1/reports/d3c_smoke_20261215/D3C_144_CAMPAIGN_PROJECTION_20261215.md",
+      "sha256": "f5051ff18471f2a8147751f343c6967455c3d9e42dceb8d31704c838f0a73955"
+    },
+    "d3c_stats": {
+      "bytes": 4216,
+      "path": "docs/r1/reports/d3c_smoke_20261215/stats.json",
+      "sha256": "2fcc848b9f3f79e83b094f5703ff7b9a500bd04511e12952a209e2de3087c007"
+    },
+    "d3c_summary": {
+      "bytes": 16190,
+      "path": "docs/r1/reports/d3c_smoke_20261215/D3C_SMOKE_ENGINEERING_SUMMARY_20261215.md",
+      "sha256": "5cd0148c62f4608b429c6c7895708f9de8b9858cd77aceb6be31d4ee67b61e16"
+    }
+  }
+}

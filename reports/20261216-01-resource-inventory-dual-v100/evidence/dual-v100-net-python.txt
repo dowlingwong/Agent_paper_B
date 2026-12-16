@@ -1,0 +1,36 @@
+=== venv/pip ===
+venv_help_rc=0
+/usr/bin/python3: No module named ensurepip
+/usr/bin/python3: No module named pip
+=== network python ===
+https://pypi.org/pypi/torch/json OK 200 bytes 2000 t=0.20
+https://raw.githubusercontent.com/pytorch/pytorch/main/README.md OK 200 bytes 2000 t=0.38
+https://huggingface.co/api/models/vllm-sr/d3-mini OK 200 bytes 2000 t=0.26
+=== wget ===
+/usr/bin/wget
+GNU Wget 1.25.0 built on linux-gnu.
+=== git/ssh ===
+/usr/bin/git
+git version 2.53.0
+/usr/bin/ssh
+=== other pythons ===
+/usr/bin/python3.14
+/usr/lib/valgrind/python3.supp
+/usr/lib/binfmt.d/python3.14.conf
+/usr/share/binfmts/python3.14
+/usr/share/doc-base/python3.python-policy
+/usr/share/applications/python3.14.desktop
+/usr/share/man/man1/python3.14.1.gz
+/usr/share/lintian/overrides/python3.14
+/usr/share/lintian/overrides/python3.14-minimal
+/usr/share/pixmaps/python3.14.xpm
+=== conda/mamba ===
+conda-absent
+mamba-absent
+=== /data listing ===
+total 32
+drwxr-xr-x  5 dowling dowling  4096 Dec 12 01:22 .
+drwxr-xr-x 21 root    root     4096 Dec 11 16:45 ..
+drwx------  2 root    root    16384 Dec 11 16:45 lost+found
+drwxrwxr-x  3 dowling dowling  4096 Dec 15 16:24 models
+drwxrwxr-x  4 dowling dowling  4096 Dec 12 03:40 tools

@@ -1,0 +1,63 @@
+=== time ===
+2026-12-16T02:48:19Z
+TASL-7
+dowling
+=== uptime ===
+2026-12-07 00:44:20
+afe8302b-94e4-4026-a8d1-3d4360c5c647
+=== cpu/mem ===
+24
+Model name:                              AMD Ryzen 9 7900X 12-Core Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      12
+Socket(s):                               1
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-23
+               total        used        free      shared  buff/cache   available
+Mem:            62Gi       2.3Gi       7.8Gi       6.0Mi        52Gi        59Gi
+Swap:          2.0Gi        11Mi       2.0Gi
+=== gpu ===
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, NVIDIA GeForce RTX 4090, 580.196.07, 24564 MiB, 48 MiB, 24025 MiB, 0 %
+=== gpu compute aggregate ===
+count=0 used_memory_sum_mib=0
+=== df ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  1.9T  1.5T  333G  82% /
+/dev/nvme0n1p2  1.9T  1.5T  333G  82% /
+=== locks ===
+total 12
+drwxrwxr-x 2 dowling dowling 4096 Nov  4 08:55 bin
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-0-3.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-12-15.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-16-31.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-4-7.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec 14 17:57 gpu0.lock
+drwx------ 2 dowling dowling 4096 Nov 15 13:24 _to_delete
+-rw-rw-r-- 1 dowling dowling   76 Nov 18 17:18 trackp_evidence.log
+=== tmux ===
+no server running on /tmp/tmux-1011/default
+=== own processes ===
+    PID STAT %CPU %MEM COMMAND         COMMAND
+  78917 Ss    0.0  0.0 systemd         /lib/systemd/systemd --user
+  78918 S     0.0  0.0 (sd-pam)        (sd-pam)
+  78925 Ssl   0.0  0.0 pipewire        /usr/bin/pipewire
+  78926 Ssl   0.0  0.0 pipewire-media- /usr/bin/pipewire-media-session
+  78927 Ssl   0.0  0.0 pulseaudio      /usr/bin/pulseaudio --daemonize=no --log-target=journal
+  78928 Ssl   0.0  0.0 user-session-he /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+  78978 S     0.0  0.0 sshd            sshd: dowling@pts/3
+  78984 Ss    0.0  0.0 dbus-daemon     /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+  79008 Ssl   0.0  0.0 xdg-document-po /usr/libexec/xdg-document-portal
+  79011 Ssl   0.0  0.0 xdg-permission- /usr/libexec/xdg-permission-store
+  79075 Ss+   0.0  0.0 bash            -bash
+  80947 S     0.0  0.0 sshd            sshd: dowling@notty
+  80953 Ss    0.0  0.0 bash            bash -c set +e echo "=== time ==="; date -u +%Y-%m-%dT%H:%M:%SZ; hostname; id -un echo "=== uptime ==="; uptime -s; cat /proc/sys/kernel/random/boot_id echo "=== cpu/mem ==="; nproc; lscpu | grep -E "Model name|Socket|Core|Thread|NUMA"; free -h echo "=== gpu ==="; nvidia-smi --query-gpu=index,uuid,name,driver_version,memory.total,memory.used,memory.free,utilization.gpu --format=csv,noheader 2>&1 echo "=== gpu compute aggregate ==="; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader 2>&1 | awk -F, "{gsub(/^ +| +$/,\"\"); if(\$0!=\"\"){n++; mem+=\$3+0}} END{print \"count=\" n+0 \" used_memory_sum_mib=\" mem+0}" echo "=== df ==="; df -h / /home/dowling 2>&1 echo "=== locks ==="; ls -l /home/dowling/r1_locks 2>&1 | head -30 echo "=== tmux ==="; tmux list-sessions 2>&1 | head -20 echo "=== own processes ==="; ps -u "$(id -un)" -o pid,stat,pcpu,pmem,comm,args --sort=-pcpu | head -20 echo "=== python ==="; command -v python3; python3 --version 2>&1; for p in python3.12 python3.13 python3.14 uv pip3; do printf "%s: " "$p"; command -v "$p" || echo absent; done 
+  80973 R     0.0  0.0 ps              ps -u dowling -o pid,stat,pcpu,pmem,comm,args --sort=-pcpu
+  80974 S     0.0  0.0 head            head -20
+=== python ===
+/usr/bin/python3
+Python 3.10.12
+python3.12: absent
+python3.13: absent
+python3.14: absent
+uv: absent
+pip3: /usr/local/bin/pip3

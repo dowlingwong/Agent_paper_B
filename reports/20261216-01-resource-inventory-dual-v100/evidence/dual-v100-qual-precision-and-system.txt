@@ -1,0 +1,63 @@
+=== precision probe ===
+torch 2.10.0+cu128 cuda 12.8
+torch.float32 OK -2077.7294921875
+torch.float16 OK -2076.21435546875
+torch.bfloat16 OK -2067.951171875
+=== nvidia-smi ===
+Wed Dec 16 04:15:46 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.196.07             Driver Version: 580.196.07     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla V100-PCIE-16GB           Off |   00000000:03:00.0 Off |                    0 |
+| N/A   31C    P0             24W /  250W |     373MiB /  16384MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla V100-PCIE-16GB           Off |   00000000:81:00.0 Off |                    0 |
+| N/A   34C    P0             37W /  250W |       7MiB /  16384MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            6699      G   /usr/bin/gnome-shell                    111MiB |
+|    0   N/A  N/A            8433    C+G   /usr/bin/ptyxis                          52MiB |
+|    0   N/A  N/A            8458      G   /usr/bin/Xwayland                         6MiB |
+|    0   N/A  N/A           14111    C+G   /usr/bin/gnome-control-center            28MiB |
+|    0   N/A  N/A           14781      G   .../8763/usr/lib/firefox/firefox        171MiB |
+|    1   N/A  N/A            6699      G   /usr/bin/gnome-shell                      5MiB |
++-----------------------------------------------------------------------------------------+
+=== gpu compute apps ===
+8433, /usr/bin/ptyxis, 52 MiB
+14111, /usr/bin/gnome-control-center, 28 MiB
+=== mounts ===
+/ /dev/sdb2 ext4 218G 151.5G
+=== df ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdb2       218G   56G  152G  27% /
+/dev/sda1       469G  114G  351G  25% /data
+/dev/sdb2       218G   56G  152G  27% /
+=== tools ===
+docker: absent
+podman: absent
+apptainer: absent
+singularity: absent
+conda: absent
+mamba: absent
+uv: absent
+=== python ===
+Python 3.14.4
+Python 3.14.4
+=== project ls ===
+total 2360
+drwxrwxr-x  4 dowling dowling    4096 Dec 16 03:49 .
+drwxr-x--- 17 dowling dowling    4096 Dec 16 03:49 ..
+-rw-rw-r--  1 dowling dowling 2397416 Dec 10 08:29 get-pip.py
+drwxrwxr-x  3 dowling dowling    4096 Dec 16 03:49 jobs
+drwxrwxr-x  6 dowling dowling    4096 Dec 16 04:09 venv-qual

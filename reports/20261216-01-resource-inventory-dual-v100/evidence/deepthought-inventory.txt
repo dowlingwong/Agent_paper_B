@@ -1,0 +1,75 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== time ===
+2026-12-16T02:48:09Z
+deepthought
+dwong
+=== cpu/mem ===
+40
+Thread(s) per core:  2
+Core(s) per socket:  10
+Socket(s):           2
+NUMA node(s):        2
+Model name:          Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+NUMA node0 CPU(s):   0-9,20-29
+NUMA node1 CPU(s):   10-19,30-39
+              total        used        free      shared  buff/cache   available
+Mem:          503Gi        25Gi       320Gi       3.7Gi       157Gi       471Gi
+Swap:         4.0Gi       4.0Gi       0.0Ki
+=== gpu ===
+0, GPU-c89fb4b0-1365-2f30-ba0b-4008046662ca, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 12207 MiB, 0 %
+1, GPU-2516f262-6a75-eee3-26ee-b2e8d908c07d, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 12207 MiB, 0 %
+2, GPU-28a7bb92-7c7f-cad2-9f46-e1fae6bb3cd2, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 12207 MiB, 0 %
+3, GPU-98767fc6-6702-5acc-dcd6-55411f572d80, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 12207 MiB, 1 %
+=== gpu compute aggregate ===
+count=0 used_memory_sum_mib=0
+=== df ===
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                            1016G  385G  632G  38% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1002T  330T  76% /ceph
+home:/export/home                                                   100G  202M  100G   1% /home
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/rhel_deepthought-root  442G  326G  117G  74% /
+=== condor ===
+
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/16/26 03:48:09
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/16/26 03:48:09
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   741     1     681        56       0          0      3        0      0
+
+         Total   741     1     681        56       0          0      3        0      0
+
+               Total Owner Unclaimed Claimed Preempting Matched  Drain Backfill BkIdle
+
+          Busy     0     0         0     667          0       0      0        0      0
+          Idle     0     1        56       0          0       0      0        0      0
+      Retiring     0     0         0      14          0       0      3        0      0
+
+         Total     0     1        56     681          0       0      3        0      0
+=== own processes ===
+    PID STAT %CPU %MEM COMMAND         COMMAND
+1099870 Ss    0.0  0.0 systemd         /usr/lib/systemd/systemd --user
+1099871 S     0.0  0.0 (sd-pam)        (sd-pam)
+1100480 Sl    0.0  0.1 codex           codex -c features.code_mode_host=true app-server --listen unix://
+1638668 S     0.0  0.0 sshd            sshd: dwong@notty
+1638669 Ssl   0.0  0.0 codex           codex app-server proxy
+1804594 S     0.0  0.0 sleep           sleep 300
+1807207 S     0.0  0.0 sshd            sshd: dwong@notty
+1807211 Ss    0.0  0.0 bash            bash -c set +e echo "=== time ==="; date -u +%Y-%m-%dT%H:%M:%SZ; hostname; id -un echo "=== cpu/mem ==="; nproc; lscpu | grep -E "Model name|Socket|Core|Thread|NUMA" ; free -h echo "=== gpu ==="; nvidia-smi --query-gpu=index,uuid,name,driver_version,memory.total,memory.used,memory.free,utilization.gpu --format=csv,noheader 2>&1 echo "=== gpu compute aggregate ==="; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader 2>&1 | awk -F, "{gsub(/^ +| +$/,\"\",\$0); if(\$0!=\"\"){n++; mem+=\$3+0}} END{print \"count=\" n+0 \" used_memory_sum_mib=\" mem+0}" echo "=== df ==="; df -h /work /ceph /home 2>&1; df -h / 2>&1 echo "=== condor ==="; condor_q -submitter dwong -total 2>&1 | tail -5; condor_q -all-users -total 2>&1 | tail -10; condor_status -total 2>&1 | tail -5; condor_status -gpu -total 2>&1 | tail -10 echo "=== own processes ==="; ps -u "$(id -un)" -o pid,stat,pcpu,pmem,comm,args --sort=-pcpu | head -15 echo "=== python ==="; command -v python3; python3 --version 2>&1 
+1807295 R     0.0  0.0 ps              ps -u dwong -o pid,stat,pcpu,pmem,comm,args --sort=-pcpu
+1807296 S     0.0  0.0 head            head -15
+2565918 Ss    0.0  0.0 bash            bash feed_loop.sh
+3951598 Ss    0.0  0.0 python3         /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+=== python ===
+/home/dwong/anaconda3/bin/python3
+Python 3.12.2

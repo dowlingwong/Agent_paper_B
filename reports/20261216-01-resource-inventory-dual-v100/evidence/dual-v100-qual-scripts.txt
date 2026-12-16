@@ -1,0 +1,97 @@
+=== torch_check.py ===
+import torch, json
+print(json.dumps({"torch":torch.__version__,"cuda_build":torch.version.cuda,"cuda_available":torch.cuda.is_available(),"arch_list":torch.cuda.get_arch_list() if torch.cuda.is_available() else [],"device_count":torch.cuda.device_count() if torch.cuda.is_available() else 0},sort_keys=True))
+if torch.cuda.is_available():
+    d=torch.device("cuda:1")
+    x=torch.randn(1024,1024,device=d)
+    y=x@x
+    print(json.dumps({"gpu1_matmul_sum":float(y.sum().item()),"gpu1_name":torch.cuda.get_device_name(d),"gpu1_mem_free":torch.cuda.mem_get_info(d)[0],"gpu1_mem_total":torch.cuda.mem_get_info(d)[1]},sort_keys=True))
+=== gpu_model_check.py ===
+import torch, json
+d=torch.device("cuda:1")
+torch.manual_seed(0)
+m=torch.nn.Sequential(torch.nn.Linear(64,128),torch.nn.ReLU(),torch.nn.Linear(128,1)).to(d)
+opt=torch.optim.SGD(m.parameters(),lr=0.01)
+x=torch.randn(256,64,device=d); y=torch.randn(256,1,device=d)
+for _ in range(5):
+    opt.zero_grad(); loss=((m(x)-y)**2).mean(); loss.backward(); opt.step()
+print(json.dumps({"gpu":torch.cuda.get_device_name(d),"final_loss":float(loss.item()),"dtype":"float32","arch_list":torch.cuda.get_arch_list()},sort_keys=True))
+try:
+    t=torch.ones(4,device=d,dtype=torch.bfloat16)
+    print(json.dumps({"bf16_supported":True}))
+except Exception as e:
+    print(json.dumps({"bf16_supported":False,"error":repr(e)}))
+=== cpu_check.py ===
+import numpy as np, platform, os, json
+try:
+ import threadpoolctl
+ tp=threadpoolctl.threadpool_info()
+except Exception as e:
+ tp=str(e)
+a=np.arange(1000000,dtype=np.float64); b=((a*1.5)%7).sum()
+print(json.dumps({"python":platform.python_version(),"numpy":np.__version__,"sum":float(b),"cpu_count":os.cpu_count(),"threadpool":tp}, sort_keys=True))
+=== run.sh ===
+#!/usr/bin/env bash
+set -uo pipefail
+ROOT=/home/dowling/paperb/jobs/pbc-20261216-01-dual-v100-qual
+PROJ=/home/dowling/paperb
+mkdir -p "$ROOT"
+exec > >(tee -a "$ROOT/run.log") 2>&1
+echo "START $(date -u +%Y-%m-%dT%H:%M:%SZ) host=$(hostname) user=$(id -un)"
+STATUS="$ROOT/STATUS.txt"
+echo RUNNING > "$STATUS"
+mkdir -p "$PROJ"
+if ! python3 -m venv --without-pip "$PROJ/venv-qual"; then echo FAIL_VENV >> "$STATUS"; exit 1; fi
+wget -q -O "$PROJ/get-pip.py" https://bootstrap.pypa.io/get-pip.py || { echo FAIL_GETPIP >> "$STATUS"; exit 1; }
+sha256sum "$PROJ/get-pip.py" > "$ROOT/get-pip.sha256"
+"$PROJ/venv-qual/bin/python" "$PROJ/get-pip.py" --no-cache-dir || { echo FAIL_GETPIP_RUN >> "$STATUS"; exit 1; }
+"$PROJ/venv-qual/bin/python" -m pip --version > "$ROOT/pip-version.txt" 2>&1
+"$PROJ/venv-qual/bin/python" -m pip install --no-cache-dir numpy==2.5.5 threadpoolctl==3.8.0 > "$ROOT/pip-cpu-install.log" 2>&1 || { echo FAIL_CPU_INSTALL >> "$STATUS"; exit 1; }
+cat > "$ROOT/cpu_check.py" <<'PY'
+import numpy as np, platform, os, json
+try:
+ import threadpoolctl
+ tp=threadpoolctl.threadpool_info()
+except Exception as e:
+ tp=str(e)
+a=np.arange(1000000,dtype=np.float64); b=((a*1.5)%7).sum()
+print(json.dumps({"python":platform.python_version(),"numpy":np.__version__,"sum":float(b),"cpu_count":os.cpu_count(),"threadpool":tp}, sort_keys=True))
+PY
+"$PROJ/venv-qual/bin/python" "$ROOT/cpu_check.py" > "$ROOT/cpu_check.json" 2> "$ROOT/cpu_check.err"
+"$PROJ/venv-qual/bin/python" -m pip freeze > "$ROOT/pip-freeze-cpu.txt"
+echo CPU_DONE >> "$STATUS"
+"$PROJ/venv-qual/bin/python" -m pip install --no-cache-dir torch==2.10.0 > "$ROOT/pip-torch-install.log" 2>&1
+RC=$?
+if [ $RC -ne 0 ]; then echo "TORCH_INSTALL_FAILED rc=$RC" >> "$STATUS"; else
+cat > "$ROOT/torch_check.py" <<'PY'
+import torch, json
+print(json.dumps({"torch":torch.__version__,"cuda_build":torch.version.cuda,"cuda_available":torch.cuda.is_available(),"arch_list":torch.cuda.get_arch_list() if torch.cuda.is_available() else [],"device_count":torch.cuda.device_count() if torch.cuda.is_available() else 0},sort_keys=True))
+if torch.cuda.is_available():
+    d=torch.device("cuda:1")
+    x=torch.randn(1024,1024,device=d)
+    y=x@x
+    print(json.dumps({"gpu1_matmul_sum":float(y.sum().item()),"gpu1_name":torch.cuda.get_device_name(d),"gpu1_mem_free":torch.cuda.mem_get_info(d)[0],"gpu1_mem_total":torch.cuda.mem_get_info(d)[1]},sort_keys=True))
+PY
+"$PROJ/venv-qual/bin/python" "$ROOT/torch_check.py" > "$ROOT/torch_check.json" 2> "$ROOT/torch_check.err"
+cat > "$ROOT/gpu_model_check.py" <<'PY'
+import torch, json
+d=torch.device("cuda:1")
+torch.manual_seed(0)
+m=torch.nn.Sequential(torch.nn.Linear(64,128),torch.nn.ReLU(),torch.nn.Linear(128,1)).to(d)
+opt=torch.optim.SGD(m.parameters(),lr=0.01)
+x=torch.randn(256,64,device=d); y=torch.randn(256,1,device=d)
+for _ in range(5):
+    opt.zero_grad(); loss=((m(x)-y)**2).mean(); loss.backward(); opt.step()
+print(json.dumps({"gpu":torch.cuda.get_device_name(d),"final_loss":float(loss.item()),"dtype":"float32","arch_list":torch.cuda.get_arch_list()},sort_keys=True))
+try:
+    t=torch.ones(4,device=d,dtype=torch.bfloat16)
+    print(json.dumps({"bf16_supported":True}))
+except Exception as e:
+    print(json.dumps({"bf16_supported":False,"error":repr(e)}))
+PY
+"$PROJ/venv-qual/bin/python" "$ROOT/gpu_model_check.py" > "$ROOT/gpu_model_check.json" 2> "$ROOT/gpu_model_check.err"
+fi
+"$PROJ/venv-qual/bin/python" -m pip freeze > "$ROOT/pip-freeze.txt"
+sha256sum "$PROJ/venv-qual/bin/python" > "$ROOT/venv-python.sha256"
+echo DONE >> "$STATUS"
+echo "END $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$STATUS"

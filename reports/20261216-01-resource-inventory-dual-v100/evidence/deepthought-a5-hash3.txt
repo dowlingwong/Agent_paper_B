@@ -1,0 +1,58 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== all predictions.json under paperb_arms_frozen artefacts/out ===
+0
+=== hash all kev-4b predictions under frozen ===
+=== all predictions.json outside a5-predict-only under /work/dwong (maxdepth 6) ===
+/work/dwong/megz_timing_host/deposits/y19_20261012/predictions.json
+/work/dwong/megz_timing_host/experiments/mlst2026/y19_20261012/predictions.json
+/work/dwong/h4_20261123/code/experiments/mlst2026/y19_20261012/predictions.json
+/work/dwong/h4_20261123/code/deposits/y19_20261012/predictions.json
+/work/dwong/megz_host/deposits/y19_20261012/predictions.json
+/work/dwong/megz_host/experiments/mlst2026/y19_20261012/predictions.json
+/work/dwong/megz_r1_host_20261014/experiments/mlst2026/y19_20261012/predictions.json
+/work/dwong/y19_host/experiments/mlst2026/y19_20261012/predictions.json
+/work/dwong/zc_host/deposits/y19_20261012/predictions.json
+/work/dwong/zc_host/experiments/mlst2026/y19_20261012/predictions.json
+=== grep hash in SHA/complete files on deepthought (metadata only, excluding a5-predict-only) ===
+/work/dwong/a4_proc_verify_20261211/docs/r1/proposals/A5_KEV4B_REPLAY_DIAGNOSTIC_20261208.md
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_predict_only_b_host_receipt_20261208/captures/expect.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_predict_only_b_host_receipt_20261208/captures/a5b_host_receipt.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/d3b_dev_replay_20261208/captures/arms/A5/attempt-01/complete.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/d3b_dev_replay_20261208/measurement.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/d3b_dev_replay_20261208/RECORD.md
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/p4_phase2_exports_20261207/calibration/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/complete.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/p4_phase2_exports_20261207/seal/SEAL_MANIFEST.flat
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/p4_phase2_exports_20261207/seal/SEAL_MANIFEST.sha256
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_four_arm_pinned_dev_20261208/captures/attempts/A5/complete.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_four_arm_pinned_dev_20261208/RECORD.md
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_predict_only_b_result_20261208/captures/a5b-seal-attempt1-run-manifest.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_predict_only_b_result_20261208/captures/run-manifest.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_kev4b_probe_20261208/RECORD.md
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_kev4b_probe_20261208/captures/A5-fresh-a.complete.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_kev4b_probe_20261208/captures/A5-phase2-path.complete.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_kev4b_probe_20261208/captures/A5-original-card.complete.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_kev4b_probe_20261208/captures/A5-fresh-b.complete.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_pinned_dev_20261208/RECORD.md
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_pinned_dev_20261208/captures/captures-pinned/A5/attempt-01/complete.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_pinned_dev_20261208/captures/legs/a5-pinned/stdout.txt
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_pinned_dev_20261208/captures/receipts/A5/complete.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_l1l2_replay_20261208/captures/attempts/A5-l2-pin-c/complete.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_l1l2_replay_20261208/captures/attempts/A5-l2-pin-c/pin-pass-2.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_l1l2_replay_20261208/captures/attempts/A5-l2-pin-c/pin-pass-1.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_l1l2_replay_20261208/captures/attempts/A5-l1-sweep-c/match.json
+/work/dwong/a4_proc_verify_20261211/docs/r1/reports/a5_l1l2_replay_20261208/RECORD.md
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_pinned_dev_20261208/RECORD.md
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_pinned_dev_20261208/captures/receipts/A5/complete.json
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_pinned_dev_20261208/captures/captures-pinned/A5/attempt-01/complete.json
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_pinned_dev_20261208/captures/legs/a5-pinned/stdout.txt
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_kev4b_probe_20261208/captures/A5-phase2-path.complete.json
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_kev4b_probe_20261208/captures/A5-fresh-b.complete.json
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_kev4b_probe_20261208/captures/A5-original-card.complete.json
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_kev4b_probe_20261208/captures/A5-fresh-a.complete.json
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_kev4b_probe_20261208/RECORD.md
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_l1l2_replay_20261208/captures/attempts/A5-l2-pin-c/complete.json
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_l1l2_replay_20261208/captures/attempts/A5-l2-pin-c/pin-pass-2.json
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_l1l2_replay_20261208/captures/attempts/A5-l2-pin-c/pin-pass-1.json
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full/docs/r1/reports/a5_l1l2_replay_20261208/captures/attempts/A5-l1-sweep-c/match.json

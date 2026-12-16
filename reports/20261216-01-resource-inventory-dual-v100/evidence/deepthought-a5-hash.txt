@@ -1,0 +1,11 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== p4 phase2 kev-4b paths ===
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/heads.safetensors
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/manifest.json
+=== hash calibrated predictions candidates ===
+=== d3b dev replay dirs ===
+/work/dwong/pytest-of-dwong/pytest-68/test_gate_e_only_the_pinned_la0
+/work/dwong/pytest-of-dwong/pytest-68/test_evaluate_item_is_pinned_t0

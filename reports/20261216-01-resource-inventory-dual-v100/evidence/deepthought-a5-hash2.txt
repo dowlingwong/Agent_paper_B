@@ -1,0 +1,77 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== calibrated predictions candidates (excluding a5-predict-only) ===
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3__lono__openml_climate/predictions.json
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3__lono__openml_credit_approval/predictions.json
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3/predictions.json
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3__lono__tabular_mlp/predictions.json
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3__lono__openml_breast_w/predictions.json
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3__lono__digits_mlp/predictions.json
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3__loso__MLGym/predictions.json
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3__loso__MLAgentBench/predictions.json
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3__lono__openml_sonar/predictions.json
+/ceph/dwong/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3__lono__openml_ionosphere/predictions.json
+=== hash calibrated candidates ===
+=== find dev replay names under frozen ===
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/archive/old_b_2026-10-09/code/experiment_scaffold/src/causal_branch/control/replay_validity.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/archive/old_b_2026-10-09/code/tests/control/test_replay_validity.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/archive/old_b_2026-10-09/code/third_party/pi/packages/ai/test/openai-responses-reasoning-replay-e2e.test.ts
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/archive/old_b_2026-10-09/code/third_party/pi/packages/ai/test/azure-openai-responses-reasoning-replay.test.ts
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/spec.replay.openml_ionosphere.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/s2_c3_replay_job.sh
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/s2_c3_replay.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/spec.replay.example.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/dryrun/replay
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/dryrun/replay/spec.replay.openml_ionosphere.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/dryrun/replay/s2_c3_replay_job.sh
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/dryrun/replay/s2_c3_replay.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/dryrun/replay/s2_c3_replay_job.jdl
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/dryrun/replay/spec.replay.example.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/dryrun/replay/spec.replay.openml_credit_approval.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/sweep2/spec.replay.openml_credit_approval.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/proposals/C3_ENV_RECONSTRUCTION_REPLAY_DRAFT_20261028.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/proposals/AUTH_DRAFT_c3_replay_20261104.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/proposals/C3_REPLAY_OFFLINE_BOUNDARY_DESIGN_20261104.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/proposals/trackp_p4_predict_only_20261208/dev-replay-measurement.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/proposals/B1_PROPOSAL_REPLAY_HANDOFF_20261113.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/proposals/A5_KEV4B_REPLAY_DIAGNOSTIC_20261208.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/proposals/cifar10_context_dev_20261207/replay.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/runbooks/engineering_replay_20261129
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/authorizations/c3_env_replay_20261116.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reports/d3b_dev_replay_20261208
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reports/d3b_dev_replay_20261208/run_dev_replay_20261208c.sh
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reports/d3b_dev_replay_20261208/run_dev_replay_20261208b.sh
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reports/sweep2_20261116/c3_replay_inputs
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reports/e1_replay_20261117
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reports/e1_replay_20261117/replay_plan.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reports/e1_replay_20261117/dryrun/replay_plan.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reports/a5_l1l2_replay_20261208
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reviews/C3_ENV_REPLAY_DRAFT_REVIEW_20261028.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reviews/C3_B2_REPLAY_LLM_SCOPE_REVIEW_20261031.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reviews/P4_A5_DEV_REPLAY_CLAUDE_REVIEW_20261208.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reviews/P4_A5_KEV4B_REPLAY_DEVIATION_INVESTIGATION_20261208.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reviews/P4_A5_REPLAY_PROBE_CLAUDE_REVIEW_20261208.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/docs/r1/reviews/ENGINEERING_REPLAY_REVIEW_20261129.md
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/r1/scripts/c3_env_replay.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/r1/scripts/htcondor/trackp_p4/p4_a5_replay_probe.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/r1/scripts/b1_proposal_replay.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/r1/tests/htcondor/test_s2_c3_replay.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/r1/tests/test_c3_env_replay.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/r1/tests/test_trackp_p4_a5_replay_probe.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/r1/tests/test_b1_proposal_replay.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/_to_delete/c3-recovery-source-data-20261031/docs/r1/recovery/c3-fixtures-20261031/seccomp/r1/scripts/c3_replay_seccomp_candidate.py.b64
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/_to_delete/c3-recovery-source-data-20261031/docs/r1/recovery/c3-fixtures-20261031/seccomp/r1/tests/test_c3_replay_seccomp_candidate.py.b64
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/deliver/_to_delete/c3-recovery-source-data-20261031/r1/scripts/c3_replay_seccomp_candidate.py.b64
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/archive/old_b_2026-10-09/code/experiment_scaffold/src/causal_branch/control/replay_validity.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/archive/old_b_2026-10-09/code/tests/control/test_replay_validity.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/archive/old_b_2026-10-09/code/third_party/pi/packages/ai/test/openai-responses-reasoning-replay-e2e.test.ts
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/archive/old_b_2026-10-09/code/third_party/pi/packages/ai/test/azure-openai-responses-reasoning-replay.test.ts
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/sweep2/spec.replay.openml_ionosphere.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/sweep2/s2_c3_replay_job.sh
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/sweep2/s2_c3_replay.py
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/sweep2/spec.replay.example.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/sweep2/dryrun/replay
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/sweep2/dryrun/replay/spec.replay.openml_ionosphere.json
+/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/paper/sweep2/dryrun/replay/s2_c3_replay_job.sh
+=== other candidate roots for staged dev inputs ===

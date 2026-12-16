@@ -1,0 +1,68 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== time ===
+2026-12-16T02:48:13Z
+deepthought2
+dwong
+=== cpu/mem ===
+128
+Model name:                              AMD EPYC 9335 32-Core Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      32
+Socket(s):                               2
+NUMA node(s):                            2
+NUMA node0 CPU(s):                       0-31,64-95
+NUMA node1 CPU(s):                       32-63,96-127
+               total        used        free      shared  buff/cache   available
+Mem:           1.0Ti        61Gi       228Gi       912Mi       724Gi       945Gi
+Swap:             0B          0B          0B
+=== gpu ===
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, NVIDIA L40S, 570.211.01, 46068 MiB, 13063 MiB, 32406 MiB, 0 %
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, NVIDIA L40S, 570.211.01, 46068 MiB, 13560 MiB, 31908 MiB, 29 %
+=== gpu compute aggregate ===
+count=3 used_memory_sum_mib=26600
+=== df ===
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                            1016G  385G  632G  38% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1002T  330T  76% /ceph
+home:/export/home                                                   100G  202M  100G   1% /home
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/almalinux-root  949G  363G  587G  39% /
+=== condor ===
+
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/16/26 03:48:13
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   741     1     681        56       0          0      3        0      0
+
+         Total   741     1     681        56       0          0      3        0      0
+=== containers ===
+apptainer: /usr/bin/apptainer
+singularity: /usr/bin/singularity
+docker: /usr/bin/docker
+=== python ===
+/home/dwong/anaconda3/bin/python3
+Python 3.12.2
+python3.12: /home/dwong/anaconda3/bin/python3.12
+python3.13: /home/dwong/.local/bin/python3.13
+python3.14: absent
+python3.14.5: absent
+uv: /home/dwong/.local/bin/uv
+pip3: /home/dwong/anaconda3/bin/pip3
+=== own processes ===
+    PID STAT %CPU %MEM COMMAND         COMMAND
+1231536 Ss    0.0  0.0 systemd         /usr/lib/systemd/systemd --user
+1231537 S     0.0  0.0 (sd-pam)        (sd-pam)
+2182671 Ss    0.0  0.0 tmux: server    tmux new -d -s jepa_guard cd /ceph/dwong/jepa/code/6468582 && PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 /home/dwong/anaconda3/bin/python3 scripts/jepa_guard.py --host deepthought2 --interval 120 --jobs-dir /ceph/dwong/jepa/jobs >> /ceph/dwong/jepa/jobs/guard_deepthought2_live.log 2>&1
+2184965 Ss+   0.0  0.0 wp5_rss_sampler /bin/bash /ceph/dwong/jepa/jobs/wp5_rss_sampler.sh wp5_grid_G1_jobA /ceph/dwong/jepa/jobs/wp5_grid_G1_jobA_rss.csv
+2203676 Ss+   0.0  0.0 wp5_rss_sampler /bin/bash /ceph/dwong/jepa/jobs/wp5_rss_sampler.sh wp5_grid_G1_jobB /ceph/dwong/jepa/jobs/wp5_grid_G1_jobB_rss.csv
+3286853 S     0.0  0.0 sshd-session    sshd-session: dwong@notty
+3286854 Ss    0.0  0.0 bash            bash -c set +e echo "=== time ==="; date -u +%Y-%m-%dT%H:%M:%SZ; hostname; id -un echo "=== cpu/mem ==="; nproc; lscpu | grep -E "Model name|Socket|Core|Thread|NUMA" ; free -h echo "=== gpu ==="; nvidia-smi --query-gpu=index,uuid,name,driver_version,memory.total,memory.used,memory.free,utilization.gpu --format=csv,noheader 2>&1 echo "=== gpu compute aggregate ==="; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader 2>&1 | awk -F, "{gsub(/^ +| +$/,\"\"); if(\$0!=\"\"){n++; mem+=\$3+0}} END{print \"count=\" n+0 \" used_memory_sum_mib=\" mem+0}" echo "=== df ==="; df -h /work /ceph /home 2>&1; df -h / 2>&1 echo "=== condor ==="; (condor_q -submitter dwong -total 2>&1 | tail -5); (condor_status -total 2>&1 | tail -5) echo "=== containers ==="; for c in apptainer singularity docker; do printf "%s: " "$c"; command -v "$c" || echo absent; done echo "=== python ==="; command -v python3; python3 --version 2>&1; for p in python3.12 python3.13 python3.14 python3.14.5 uv pip3; do printf "%s: " "$p"; command -v "$p" || echo absent; done echo "=== own processes ==="; ps -u "$(id -un)" -o pid,stat,pcpu,pmem,comm,args --sort=-pcpu | head -15 
+3286889 S+    0.0  0.0 sleep           sleep 2
+3286890 S+    0.0  0.0 sleep           sleep 2
+3286948 R     0.0  0.0 ps              ps -u dwong -o pid,stat,pcpu,pmem,comm,args --sort=-pcpu
+3286949 S     0.0  0.0 head            head -15
