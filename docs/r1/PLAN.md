@@ -2364,6 +2364,12 @@ Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `rev
 |---|---|
 | R1-BC-ICML-FOCUS | **Author, 16 Dec 2026.** Freeze new research directions. The [three questions](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#the-three-research-questions) define the scope until the author changes it. Prioritize Paper B's empirical evidence and ICML 2027 manuscript. Continue Paper C theory and low-cost experiments in parallel on spare resources only. Follow the [allocation rule](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#research-scope-and-resource-priority) over earlier schedules. Register the [dual V100 machine](../../canon/COMPUTE.md#dual-v100-qualification) pending verification. The author authorized merging and publishing these research and resource documents to GitHub main. Preserve R1-BC-THREE-TIERS, the owner pause, budgets, existing decisions on protected reads, STOPs and Q3 eligibility. No experiment, data release or restart is authorized here. |
 
+### 16 December 2026 — LeadingOnes B fit (Science ruling, recorded by the Coordinator)
+
+| ID | Decision |
+|---|---|
+| R1-B-LEADINGONES-FIT | **Science ACCEPT, 16 Dec 2026** (case 20261216-b-leadingones-fit-v2, request digest `697749cbc89a6c8524c12ca5bb2e47bec63470620b999cc02d50cc1281994401`), under R1-BC-THREE-TIERS and R1-BC-DACBENCH. Scope: [stage record v2](https://github.com/dowlingwong/Agent_paper_B/blob/1cc2cc015d98e23082a5ea9f99943cec0944f246/reports/20261216-leadingones-b-fit-stage-v2/STAGE_RECORD.md) and [manifest](https://github.com/dowlingwong/Agent_paper_B/blob/1cc2cc015d98e23082a5ea9f99943cec0944f246/reports/20261216-leadingones-b-fit-stage-v2/manifest.json), SHA-256 `6ee1dc7974b30c4262c57aa5d5c1591dbb433121c0f5d4a9d99c727aaff121c2`, source `1f905999d76082e8bb3665b0b5aabed4e1c0f066`. One serial CPU attempt on deepthought2: 32 refits, 2,621,440 training offers, 3,072 price-independent prediction rows. Zero retries, GPU use or model calls. Publish only the four prediction artifacts listed in the manifest after sealing. No validation gain, map, price tag, label, replay, scoring or release is approved. Scoring needs a separate supplement and clearance after the prediction commit is verified. Supersedes v1 (manifest `c03aa758…`, ruling REVISE, never run). The comparison is one-step screening and supports no terminal-gain claim. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
