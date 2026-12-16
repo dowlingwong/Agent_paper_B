@@ -1,0 +1,17 @@
+{
+ "bytes_written": 56679790,
+ "cpu_seconds": 103.038857,
+ "ended": 1797416666.7850404,
+ "error": null,
+ "files": {
+  "SHA256SUMS": "dc2cdfe7360f5119283ab7dbddb779ff635ce7480277bda85a31bc1b47f5fa1c",
+  "fits.jsonl": "9117750a849a40ed1614dd860e23338ef2db9f47c89206e94b86bab1e52141e8",
+  "prediction-receipt.json": "6d9f4ac53711875dbb91908c4449c8f3c05911193cac8f514f27351aea89acef",
+  "screen.jsonl": "5bf09989987052c7ae74354943d090cce645a067422fa387b814cf214f02fb27",
+  "training.jsonl": "72dcda5d6418d3ece134784f4a433f83aa151bf5d46e4af1986e0e6d9b2b1bbd"
+ },
+ "free_after": 37140561920,
+ "manifest": "70a1c23886e43001c2cf972d494655fa1dfff479e2ef5904ab7d2696a6943839",
+ "max_rss_kib": 264392,
+ "status": "DONE"
+}
