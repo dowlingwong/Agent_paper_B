@@ -1,0 +1,2 @@
+2026-12-16T09:48:28Z batch start host=TASL-7 pid=158058 src_head=e41a7e30f0d125fbfb6da0b438b1da73b7b80b3f src_status=0 script_sha=1f4b16381590adc7f1fdff54e473241a47dca5420e850e0a50103c47c11caa0b manifest_sha=244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86
+2026-12-16T09:48:31Z start f0_lr1e-5_s1 used_gpu_s=2089 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-1e-5-s1-attempt01

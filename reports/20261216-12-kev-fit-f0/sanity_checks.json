@@ -1,0 +1,114 @@
+{
+ "first5_all_finite": true,
+ "first5_heldout": [
+  {
+   "argmax": 11,
+   "finite": true,
+   "max_prob": 0.8991486430168152,
+   "proposal_id": "c3_20261028T033315Z_append_only_summary:digits_mlp__s144:t002",
+   "sum": 1.0
+  },
+  {
+   "argmax": 11,
+   "finite": true,
+   "max_prob": 0.9523636102676392,
+   "proposal_id": "c3_20261028T033315Z_append_only_summary:digits_mlp__s144:t003",
+   "sum": 1.0
+  },
+  {
+   "argmax": 1,
+   "finite": true,
+   "max_prob": 0.9701142311096191,
+   "proposal_id": "c3_20261028T033315Z_append_only_summary:digits_mlp__s144:t004",
+   "sum": 0.9999998807907104
+  },
+  {
+   "argmax": 11,
+   "finite": true,
+   "max_prob": 0.7458550333976746,
+   "proposal_id": "c3_20261028T033315Z_append_only_summary:digits_mlp__s144:t005",
+   "sum": 1.0
+  },
+  {
+   "argmax": 1,
+   "finite": true,
+   "max_prob": 0.9479100704193115,
+   "proposal_id": "c3_20261028T033315Z_append_only_summary:digits_mlp__s144:t006",
+   "sum": 1.0
+  }
+ ],
+ "first5_vectors_differ_between_rows": true,
+ "known_answer_requests": [
+  {
+   "argmax": 11,
+   "argmax_matches": true,
+   "expected_dominant_bin": 11,
+   "finite": true,
+   "max_prob": 0.8972365260124207,
+   "probabilities": [
+    2.2422588230597285e-09,
+    0.00040278589585796,
+    5.765114565292606e-06,
+    8.4819839685224e-05,
+    0.00018710893345996737,
+    0.0004717240226455033,
+    0.00029364507645368576,
+    0.0020656248088926077,
+    0.004599656444042921,
+    0.05574192851781845,
+    0.03891043737530708,
+    0.8972365260124207
+   ],
+   "proposal_id": "c3_20261028T033315Z_append_only_summary:digits_mlp__s104:t002",
+   "sum": 1.0
+  },
+  {
+   "argmax": 1,
+   "argmax_matches": true,
+   "expected_dominant_bin": 1,
+   "finite": true,
+   "max_prob": 0.9582173228263855,
+   "probabilities": [
+    2.8564467458025433e-10,
+    0.9582173228263855,
+    0.02779608964920044,
+    0.009755321778357029,
+    0.0008809168939478695,
+    0.0003263937251176685,
+    0.0004948883433826268,
+    0.00033700402127578855,
+    0.000545406888704747,
+    0.0011487267911434174,
+    0.00047139765229076147,
+    2.651930299180094e-05
+   ],
+   "proposal_id": "c3_20261028T033315Z_append_only_summary:digits_mlp__s104:t004",
+   "sum": 0.9999999403953552
+  },
+  {
+   "argmax": 6,
+   "argmax_matches": true,
+   "expected_dominant_bin": 6,
+   "finite": true,
+   "max_prob": 0.266641765832901,
+   "probabilities": [
+    8.100984700831759e-07,
+    3.00705069093965e-05,
+    0.00020082069386262447,
+    0.006210874300450087,
+    0.12926271557807922,
+    0.25684675574302673,
+    0.266641765832901,
+    0.23319466412067413,
+    0.09423463046550751,
+    0.01332949474453926,
+    4.473857188713737e-05,
+    2.668273054950987e-06
+   ],
+   "proposal_id": "c3_20261028T033315Z_append_only_summary:openml_breast_w__s125:t002",
+   "sum": 1.0
+  }
+ ],
+ "known_answers_all_finite": true,
+ "known_answers_any_match": true
+}

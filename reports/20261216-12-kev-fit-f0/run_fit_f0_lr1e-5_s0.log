@@ -1,0 +1,16 @@
+preflight: manifest=244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86 fold_manifest=594d2590a88fb2ff89d7a94fe5baabd32c145708a5b60bb7d2110534a69731a6
+preflight: sft rows=2253 soft=941 sha=e51ea33ea77e7b49d98664827e65a8be5e4b9c3433afe277f5d22287884c7a01
+preflight: early_stop rows=547 soft=220 sha=b7d2758e2b8d88b7541a21313d97cdcba2820281d9f48081da40cd406dbd2612
+preflight: calibration rows=563 soft=247 sha=f5cd1e84ef4f8673f2d0b840feeb9dcd952fb71944878546f4bd0e3038632e09
+preflight: heldout rows=1692 soft=733 sha=8293b0fecca9ddc814d88e13c67028477a41a477573f31be6beab9fc55cea358
+preflight: models and inputs present
+rows: train=941 early_stop=220 calibration=247 heldout=1692 heldout_soft=733
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights: 100%|██████████| 426/426 [00:00<00:00, 5827.34it/s]
+model loaded in 7.6s: {'family': 'kev', 'head_form': 'softmax12', 'action_head': True, 'model_version': 'trackp_model/v1', 'kev_hybrid': True, 'pointer_temperature': 1.0, 'released_temperature': 2.406050072164233}
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+fit done in 1893.0s best_value=0.01405929280222107
+calibration T=1.339017 n=247 rps 0.011784->0.011783
+sanity checks: PASS finite/valid/differing vectors; known-answer matches=3/3
+heldout scored in 158.4s rows=1692 rps_raw=0.012847 rps_cal=0.012815
+fit_report written

@@ -1,0 +1,9 @@
+{
+ "fitted_on_role": "calibration",
+ "n_rows": 247,
+ "nll_after": 1.7452372312545776,
+ "nll_before": 1.76314377784729,
+ "rps_after": 0.011782990679439413,
+ "rps_before": 0.01178353920920905,
+ "temperature": 1.3390172992422753
+}

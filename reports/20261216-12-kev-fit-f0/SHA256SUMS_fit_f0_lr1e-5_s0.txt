@@ -1,0 +1,5 @@
+5c26da4559c022711b812fcfb5a3ea92f77520941fdc2bc544e6be87912de5ae  /home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-lr1e-5-s0-attempt01/fit_report.json
+c79a84aacffc967c17a90a8cd4686a6d2358eabc72b9504c9bb65c3404162800  /home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-lr1e-5-s0-attempt01/heldout_predictions.jsonl
+50a55803d02196fb931bd18760740f98b26cec1570ab37bcfd612ec71f136eeb  /home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-lr1e-5-s0-attempt01/calibration_temperature.json
+573c0e3e27ff5514193d2493c024dde75dbb95b5f0c9d513d13be7d6536c5a47  /home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-lr1e-5-s0-attempt01/sanity_checks.json
+7f017d585a35d7f7e26645729b133fcb6a638a0fb8909eb2184e3a6f0f2025d7  /home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-lr1e-5-s0-attempt01/stage_s/sft_report.json

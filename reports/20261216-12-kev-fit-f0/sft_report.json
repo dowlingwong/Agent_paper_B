@@ -1,0 +1,64 @@
+{
+ "cross_split_duplicates": null,
+ "data_sha256": "244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86",
+ "heldout_rule": null,
+ "label_status": "development",
+ "lr": 1e-05,
+ "n_train": 941,
+ "n_val": 220,
+ "n_val_secondary_only": 0,
+ "protocol": {
+  "effective_batch": 16,
+  "eval_every_frac": 0.25,
+  "gradient_checkpointing": true,
+  "head_lr": 0.001,
+  "loss": "rps+ce",
+  "lr_grid": [
+   1e-05,
+   3e-05,
+   0.0001
+  ],
+  "max_epochs": 5,
+  "micro_batch": 8,
+  "patience": 2,
+  "temperature_scaling": false,
+  "token_lr": 0.0001,
+  "warmup_frac": 0.05
+ },
+ "protocol_deviation": null,
+ "schema": "trackp_sft_report/v1",
+ "seed": 0,
+ "selected": {
+  "val_ece_all_bins": 0.008801201455295112,
+  "val_ece_top1": 0.04295646979153572,
+  "val_mean_label_sd": 0.45893094126128514,
+  "val_mean_pred_sd": 0.6493672953841884,
+  "val_nll": 1.784723162651062,
+  "val_pit_histogram": [
+   1.1585524139762404,
+   0.9111369004914226,
+   0.9739338062045533,
+   0.9549705769993467,
+   0.9580593831380411,
+   0.9483352214217572,
+   0.9236443014584874,
+   0.9621145405590277,
+   0.9825774993382272,
+   1.226675356412897
+  ],
+  "val_rps": 0.01405929280222107,
+  "val_rps_skill": 0.5292507229140624,
+  "val_width_ratio": 1.414956449873536
+ },
+ "steps_per_epoch": 59,
+ "total_steps": 295,
+ "train": {
+  "best_step": 225,
+  "best_value": 0.01405929280222107,
+  "checkpoint": "/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-lr1e-5-s0-attempt01/stage_s/ckpt/step_0000255",
+  "completed": true,
+  "early_stopped": true,
+  "stopped_at": 255
+ },
+ "train_config_sha256": "aa9a524b2c742521acbcf24c705dfb41fdeaba4cac27f81da8f18792e657b413"
+}

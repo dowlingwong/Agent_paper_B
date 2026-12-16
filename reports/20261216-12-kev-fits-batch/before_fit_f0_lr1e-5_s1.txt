@@ -1,0 +1,15 @@
+host=TASL-7
+start_utc=2026-12-16T09:48:28Z
+label=f0_lr1e-5_s1
+used_gpu_s_before=2089
+src_head=e41a7e30f0d125fbfb6da0b438b1da73b7b80b3f
+src_status_count=0
+script_sha256=1f4b16381590adc7f1fdff54e473241a47dca5420e850e0a50103c47c11caa0b
+manifest_sha256=244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86
+fold_manifest_sha256=594d2590a88fb2ff89d7a94fe5baabd32c145708a5b60bb7d2110534a69731a6
+python=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python
+python 3.12.15 torch 2.6.0+cu124 transformers 5.19.0 peft 0.21.2
+index, name, memory.total [MiB], memory.used [MiB], memory.free [MiB], driver_version
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 48 MiB, 24025 MiB, 580.196.07
+lock_held=no
+other_apps=0

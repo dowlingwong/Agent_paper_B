@@ -1,0 +1,311 @@
+{
+ "action_switches_frozen_rule_layer": {
+  "execute_0to1": 10,
+  "execute_1to0": 11,
+  "execute_with": 161,
+  "execute_without": 162,
+  "keep_0to1": 7,
+  "keep_1to0": 4,
+  "keep_with": 33,
+  "keep_without": 30,
+  "note": "descriptive frozen rule-layer switches; no priced utility or outcome claim here"
+ },
+ "adapter_commit": "18d70f856db3f9e68836e27cce75c1fcb3eed419",
+ "attempt": "20261216-cpu",
+ "backbone_class": "RecurrentTextModel",
+ "coverage_by_task": {
+  "digits_mlp": {
+   "mean_conditional_with": 0.03136833539960885,
+   "mean_conditional_without": 0.032563860616099984,
+   "mean_no_effect_with": 0.0008927961857202516,
+   "mean_no_effect_without": 0.10433689642803268,
+   "mean_rps_with": 0.032261131585329096,
+   "mean_rps_without": 0.13690075704413265,
+   "scored": 19,
+   "total": 19
+  },
+  "openml_breast_w": {
+   "mean_conditional_with": 0.0081405832240267,
+   "mean_conditional_without": 0.008357004571128555,
+   "mean_no_effect_with": 0.0014479403743165747,
+   "mean_no_effect_without": 0.047066897072854386,
+   "mean_rps_with": 0.009588523598343274,
+   "mean_rps_without": 0.055423901643982934,
+   "scored": 16,
+   "total": 16
+  },
+  "openml_climate": {
+   "mean_conditional_with": 0.053214146091764156,
+   "mean_conditional_without": 0.05566830681583352,
+   "mean_no_effect_with": 0.0003795151453139597,
+   "mean_no_effect_without": 0.05367538613878066,
+   "mean_rps_with": 0.05359366123707811,
+   "mean_rps_without": 0.1093436929546142,
+   "scored": 29,
+   "total": 29
+  },
+  "openml_credit_approval": {
+   "mean_conditional_with": 0.008034647235993874,
+   "mean_conditional_without": 0.006648900394650233,
+   "mean_no_effect_with": 0.000308226750494472,
+   "mean_no_effect_without": 0.043329334684105644,
+   "mean_rps_with": 0.008342873986488348,
+   "mean_rps_without": 0.049978235078755866,
+   "scored": 29,
+   "total": 29
+  },
+  "openml_ionosphere": {
+   "mean_conditional_with": 0.015199180818917727,
+   "mean_conditional_without": 0.017112313819725146,
+   "mean_no_effect_with": 0.00047899666575528394,
+   "mean_no_effect_without": 0.0509708853486037,
+   "mean_rps_with": 0.01567817748467301,
+   "mean_rps_without": 0.06808319916832883,
+   "scored": 23,
+   "total": 23
+  },
+  "openml_sonar": {
+   "mean_conditional_with": 0.012161501614467067,
+   "mean_conditional_without": 0.0169421361682814,
+   "mean_no_effect_with": 0.0003847422066450004,
+   "mean_no_effect_without": 0.043414204622648,
+   "mean_rps_with": 0.012546243821112066,
+   "mean_rps_without": 0.060356340790929414,
+   "scored": 27,
+   "total": 27
+  },
+  "tabular_mlp": {
+   "mean_conditional_with": 0.035627819748253624,
+   "mean_conditional_without": 0.03757889124585398,
+   "mean_no_effect_with": 0.00033981912107350484,
+   "mean_no_effect_without": 0.0494008780683503,
+   "mean_rps_with": 0.035967638869327134,
+   "mean_rps_without": 0.08697976931420427,
+   "scored": 38,
+   "total": 38
+  }
+ },
+ "cpu_load_s": 23.208118928596377,
+ "dev_inputs_sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+ "dev_targets_sha256": "2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae",
+ "device": "CPU only (deepthought2, 48 threads, CUDA_VISIBLE_DEVICES empty)",
+ "device_split": false,
+ "dtype": "bfloat16",
+ "ece_all_bins_with": 0.04914099633860438,
+ "ece_all_bins_without": 0.08239426182592205,
+ "ece_top1_with": 0.27051089562014907,
+ "ece_top1_without": 0.2656711718842524,
+ "exploratory": true,
+ "failure_rows": [],
+ "failures": [],
+ "folds_sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+ "host": "deepthought2",
+ "latency_s": {
+  "total_wall": 3205.862017654814,
+  "with_mean": 9.267221266522139,
+  "with_median": 9.336690465919673,
+  "without_mean": 8.444723582399485,
+  "without_median": 8.77655550930649
+ },
+ "mean_brier_with": 0.25349150906213386,
+ "mean_brier_without": 0.3209141745272357,
+ "mean_rps_conditional_diff_without_minus_with": 0.0016816664759468393,
+ "mean_rps_conditional_with": 0.02505116885934439,
+ "mean_rps_conditional_without": 0.02673283533529123,
+ "mean_rps_edit_contribution_without_minus_with": 0.055140024296940836,
+ "mean_rps_no_effect_diff_without_minus_with": 0.05345835782099399,
+ "mean_rps_no_effect_with": 0.0005215070607114598,
+ "mean_rps_no_effect_without": 0.053979864881705454,
+ "mean_rps_with": 0.025572675920055847,
+ "mean_rps_without": 0.08071270021699668,
+ "midloop": {
+  "a": 24,
+  "b": 47,
+  "blocks": [
+   [
+    24,
+    35
+   ],
+   [
+    36,
+    47
+   ]
+  ],
+  "conv": "A",
+  "gamma": 1.0,
+  "n_gate": 0,
+  "n_lora": 0,
+  "passes": 2,
+  "strategy": "euler"
+ },
+ "model": "glide-27b",
+ "model_local_dir": "/ceph/dwong/m1-models-20261216/glide-27b",
+ "per_task": {
+  "digits_mlp": {
+   "conditional_with": 0.03136833539960885,
+   "conditional_without": 0.032563860616099984,
+   "no_effect_with": 0.0008927961857202516,
+   "no_effect_without": 0.10433689642803268,
+   "rps_with": 0.032261131585329096,
+   "rps_without": 0.13690075704413265
+  },
+  "openml_breast_w": {
+   "conditional_with": 0.0081405832240267,
+   "conditional_without": 0.008357004571128555,
+   "no_effect_with": 0.0014479403743165747,
+   "no_effect_without": 0.047066897072854386,
+   "rps_with": 0.009588523598343274,
+   "rps_without": 0.055423901643982934
+  },
+  "openml_climate": {
+   "conditional_with": 0.053214146091764156,
+   "conditional_without": 0.05566830681583352,
+   "no_effect_with": 0.0003795151453139597,
+   "no_effect_without": 0.05367538613878066,
+   "rps_with": 0.05359366123707811,
+   "rps_without": 0.1093436929546142
+  },
+  "openml_credit_approval": {
+   "conditional_with": 0.008034647235993874,
+   "conditional_without": 0.006648900394650233,
+   "no_effect_with": 0.000308226750494472,
+   "no_effect_without": 0.043329334684105644,
+   "rps_with": 0.008342873986488348,
+   "rps_without": 0.049978235078755866
+  },
+  "openml_ionosphere": {
+   "conditional_with": 0.015199180818917727,
+   "conditional_without": 0.017112313819725146,
+   "no_effect_with": 0.00047899666575528394,
+   "no_effect_without": 0.0509708853486037,
+   "rps_with": 0.01567817748467301,
+   "rps_without": 0.06808319916832883
+  },
+  "openml_sonar": {
+   "conditional_with": 0.012161501614467067,
+   "conditional_without": 0.0169421361682814,
+   "no_effect_with": 0.0003847422066450004,
+   "no_effect_without": 0.043414204622648,
+   "rps_with": 0.012546243821112066,
+   "rps_without": 0.060356340790929414
+  },
+  "tabular_mlp": {
+   "conditional_with": 0.035627819748253624,
+   "conditional_without": 0.03757889124585398,
+   "no_effect_with": 0.00033981912107350484,
+   "no_effect_without": 0.0494008780683503,
+   "rps_with": 0.035967638869327134,
+   "rps_without": 0.08697976931420427
+  }
+ },
+ "repo": "fastino/GLiDE-27B",
+ "revision": "061c7d4312670f98261c007f5fd24851a64124dc",
+ "rows_scored": 181,
+ "rows_total": 181,
+ "rps_metric_check_max_abs_err": 0.0,
+ "rss_after_calls": 98466.4609375,
+ "rss_mib_after_load": 98466.4609375,
+ "schema": "paperb_m1_dev_screen_v1",
+ "start_level_interval_21_starts": {
+  "conditional": {
+   "with": {
+    "ci95": [
+     0.014708155397565547,
+     0.030702134401872232
+    ],
+    "mean": 0.02270514489971889,
+    "n_starts": 21,
+    "sd": 0.01756828949875406
+   },
+   "without": {
+    "ci95": [
+     0.015473010717465971,
+     0.032078633484531716
+    ],
+    "mean": 0.023775822100998843,
+    "n_starts": 21,
+    "sd": 0.01824013824204458
+   },
+   "without_minus_with": {
+    "ci95": [
+     -0.001569454122129814,
+     0.0037108085246897182
+    ],
+    "mean": 0.001070677201279952,
+    "n_starts": 21,
+    "sd": 0.005800006538948445
+   }
+  },
+  "no_effect": {
+   "with": {
+    "ci95": [
+     0.00030070285929495574,
+     0.0008930563412964653
+    ],
+    "mean": 0.0005968796002957105,
+    "n_starts": 21,
+    "sd": 0.0006506596922876626
+   },
+   "without": {
+    "ci95": [
+     0.04517363381785949,
+     0.06414811747839867
+    ],
+    "mean": 0.05466087564812908,
+    "n_starts": 21,
+    "sd": 0.020842169540673413
+   },
+   "without_minus_with": {
+    "ci95": [
+     0.04463005111274295,
+     0.06349794098292375
+    ],
+    "mean": 0.05406399604783335,
+    "n_starts": 21,
+    "sd": 0.020725083569303738
+   }
+  },
+  "total": {
+   "with": {
+    "ci95": [
+     0.015348631795854044,
+     0.03125541720417515
+    ],
+    "mean": 0.023302024500014597,
+    "n_starts": 21,
+    "sd": 0.017472513310958667
+   },
+   "without": {
+    "ci95": [
+     0.06440552805801146,
+     0.09246786744024436
+    ],
+    "mean": 0.07843669774912791,
+    "n_starts": 21,
+    "sd": 0.03082455604991124
+   },
+   "without_minus_with": {
+    "ci95": [
+     0.04542937003272797,
+     0.06483997646549865
+    ],
+    "mean": 0.05513467324911331,
+    "n_starts": 21,
+    "sd": 0.021321220508384395
+   }
+  }
+ },
+ "status": "DONE",
+ "stop_reason": null,
+ "task_equal_mean_rps_with": 0.023996892940335864,
+ "task_equal_mean_rps_without": 0.08100941371356403,
+ "task_training_mean_note": "declared reference value from compute/20261216-10; task prior baseline belongs to Local's common M1 table",
+ "task_training_mean_rps_reference": 0.0213,
+ "threads": 48,
+ "tier": 1,
+ "torch": "2.5.1+cu121",
+ "transformers": "5.17.0",
+ "unpatched_glide_code": true,
+ "vision": false,
+ "vision_loaded": false
+}
