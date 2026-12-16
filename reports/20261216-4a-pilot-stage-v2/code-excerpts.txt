@@ -1,0 +1,624 @@
+# Excerpts with line numbers, main 974f215c0. r1/c3/a4_campaign_runner.py sha256 d67a69d5104df33939385666b8079e710b96fa39cf48fa370cf18a07175d035f
+75: class WorkerLimitHit(BaseException):
+76:     """A 600-second search-run limit hit; escapes the campaign's exception handling."""
+77: 
+78:     def __init__(self, message: str = "search run limit hit"):
+79:         super().__init__(message)
+80:         self.message = message
+81: 
+82: 
+83: class BudgetStop(BaseException):
+84:     """A synchronous hard-ceiling STOP before the next manager request/worker run."""
+85: 
+86:     def __init__(self, operation: str):
+87:         super().__init__(operation)
+88:         self.operation = operation
+89: 
+90: 
+91: class ScienceStop(BaseException):
+92:     """A scientific STOP that the harness exception handler must not swallow."""
+93: 
+94:     def __init__(self, stop_class: str, message: str = ""):
+95:         super().__init__(message or stop_class)
+96:         self.stop_class = stop_class
+97:         self.message = message or stop_class
+98: 
+99: 
+100: def validate_bindings(a4: Mapping[str, Any], *, arm: str, pins: Mapping[str, Any]) -> dict[str, Any]:
+101:     raw = a4.get("bindings")
+102:     if not isinstance(raw, Mapping):
+103:         raise RunnerError("a4.bindings is required (input files: X model, donor counts, folds, seed registry)")
+104:     out: dict[str, dict[str, str]] = {}
+105:     for canonical, aliases in BINDING_ALIASES.items():
+106:         key = next((k for k in aliases if k in raw), None)
+107:         if key is None:
+108:             raise RunnerError(f"a4.bindings.{canonical} is required")
+109:         entry = raw[key]
+110:         if not isinstance(entry, Mapping):
+111:             raise RunnerError(f"a4.bindings.{canonical} must be {{path, sha256}}")
+112:         path = entry.get("path")
+113:         if not isinstance(path, str) or not path.strip():
+114:             raise RunnerError(f"a4.bindings.{canonical}.path must be a non-empty string")
+115:         digest = _hex(entry.get("sha256"), f"a4.bindings.{canonical}.sha256")
+116:         out[canonical] = {"path": path, "sha256": digest}
+117:     if arm in ("F", "X"):
+118:         xm = pins.get("x_model")
+119:         if not isinstance(xm, Mapping) or out["x_model"]["sha256"] != xm.get("sha256"):
+120:             raise RunnerError("a4.bindings.x_model.sha256 differs from a4.pins.x_model.sha256")
+121:     return out
+122: 
+123: 
+124: def verify_binding_files(info: "ValidatedManifest") -> dict[str, dict[str, str]]:
+125:     """Hash every pinned input file at the start of a campaign attempt."""
+126:     verified: dict[str, dict[str, str]] = {}
+127:     bindings = info.binding.get("bindings") if isinstance(info.binding, Mapping) else None
+128:     if not isinstance(bindings, Mapping):
+129:         raise RunnerError("validated manifest has no input binding files")
+130:     for field in BINDING_FIELDS:
+131:         entry = bindings.get(field)
+132:         if not isinstance(entry, Mapping):
+133:             raise RunnerError(f"input binding {field} is missing")
+134:         path_str = entry.get("path")
+135:         expected = entry.get("sha256")
+136:         if not isinstance(path_str, str) or not path_str:
+137:             raise RunnerError(f"input binding {field} has no path")
+138:         if not isinstance(expected, str) or not _HEX64.fullmatch(expected):
+139:             raise RunnerError(f"input binding {field} has no 64-hex sha256")
+140:         path = _resolve_pin_path(path_str, info.base_dir)
+141:         try:
+142:             raw = path.read_bytes()
+143:         except OSError as exc:
+144:             raise RunnerError(f"input binding file {field} unavailable at {path}: {exc}") from exc
+145:         actual = hashlib.sha256(raw).hexdigest()
+146:         if actual != expected:
+147:             raise RunnerError(f"input binding file {field} sha256 {actual} differs from pinned {expected} at {path}")
+148:         verified[field] = {"path": str(path.resolve()), "sha256": actual}
+149:     return verified
+150: 
+151: 
+152: def classify_stop_class(error: Any = None, exception: BaseException | None = None) -> str:
+153:     """Return the class recorded where the STOP was raised; never infer it from text.
+154: 
+155:     An unknown exception/class is scientific and requires a Science decision.
+156:     """
+157:     exc = exception if exception is not None else (error if isinstance(error, BaseException) else None)
+158:     if isinstance(exc, ScienceStop):
+159:         return exc.stop_class
+160:     if isinstance(exc, WorkerLimitHit):
+161:         return "limit_hit"
+162:     if isinstance(exc, BudgetStop):
+163:         return "budget_stop"
+164:     if exc is not None:
+165:         cls = getattr(exc, "stop_class", None)
+166:         if isinstance(cls, str) and cls.strip():
+167:             return cls.strip()
+168:         if isinstance(exc, SidecarLost):
+169:             return "service_lost"
+170:         if isinstance(exc, SidecarPinMismatch):
+171:             return "digest_or_pin_drift"
+172:     return DEFAULT_UNCLASSIFIED_STOP_CLASS
+173: 
+174: 
+175: def _is_limit_result(result: Any) -> bool:
+176:     if result is None:
+177:         return False
+178:     message = str(getattr(result, "failure_message", "") or "")
+179:     low = message.lower()
+180:     if "timed out" in low or "timeout" in low:
+181:         return True
+182:     return False
+183: 
+184: 
+185: def _write_private_error(out: Path, cdir: Path | None, text: str) -> str | None:
+186:     target = (cdir / "error_private.txt") if cdir is not None and cdir.is_dir() else (out / "error_private.txt")
+187:     try:
+188:         raw = (text or "").encode("utf-8")
+189:         fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+190:         try:
+191:             os.write(fd, raw)
+192:             os.fsync(fd)
+193:         finally:
+194:             os.close(fd)
+195:         return str(target)
+196:     except OSError:
+197:         return None
+198: 
+199: 
+200: class BudgetGuard:
+201:     """Track actual in-campaign use and stop synchronously before the next operation.
+202: 
+203:     Before an operation the guard reserves the largest possible duration of that operation
+204:     (600 s for a search run, the pinned LLM request timeout for a request), never the
+205:     duration of the previous operation.  The first operation is therefore bounded too.
+206:     """
+207: 
+208:     def __init__(self, limits: Mapping[str, Any] | None, attempt: int,
+209:                  prior_usage: Mapping[str, Any] | None = None):
+210:         s = "first" if int(attempt) == 1 else "retry"
+211:         limits = limits or {}
+212:         prior = prior_usage or {}
+213:         self.max_runs = limits.get(f"charged_runs_{s}", limits.get("charged_runs_first"))
+214:         self.max_requests = limits.get(f"manager_requests_{s}", limits.get("manager_requests_first"))
+215:         self.max_hours = limits.get(f"pair_hours_{s}", limits.get("pair_hours_first"))
+216:         self.runs = int(prior.get(f"charged_runs_{s}", prior.get("charged_runs", 0)) or 0)
+217:         self.requests = int(prior.get(f"manager_requests_{s}", prior.get("manager_requests", 0)) or 0)
+218:         self.prior_hours = float(prior.get(f"pair_hours_{s}", prior.get("pair_hours", 0.0)) or 0.0)
+219:         self.started = time.monotonic()
+220:         self.last_operation_s = 0.0
+221:         self.enabled = bool(limits)
+222:         timeout = limits.get("manager_request_timeout_s", MANAGER_REQUEST_TIMEOUT_S)
+223:         if not _is_finite(timeout) or float(timeout) <= 0:
+224:             raise RunnerError("limits.manager_request_timeout_s must be positive and finite")
+225:         self.request_timeout_s = float(timeout)
+226: 
+227:     def elapsed_hours(self) -> float:
+228:         return self.prior_hours + (time.monotonic() - self.started) / 3600.0
+229: 
+230:     def _reserve_hours(self, operation: str) -> float:
+231:         if operation == "worker_run":
+232:             return SEARCH_RUN_LIMIT_S / 3600.0
+233:         if operation == "manager_request":
+234:             return self.request_timeout_s / 3600.0
+235:         return 0.0
+236: 
+237:     def check(self, operation: str) -> None:
+238:         if not self.enabled:
+239:             return
+240:         if self.max_requests is not None and operation == "manager_request":
+241:             if self.requests + 1 > int(self.max_requests):
+242:                 raise BudgetStop("manager_requests")
+243:         if self.max_runs is not None and operation == "worker_run":
+244:             if self.runs + 1 > int(self.max_runs):
+245:                 raise BudgetStop("charged_runs")
+246:         if self.max_hours is not None:
+247:             limit = float(self.max_hours)
+248:             room = self._reserve_hours(operation)
+249:             if limit <= 0 or self.elapsed_hours() + room > limit + 1e-12:
+250:                 raise BudgetStop("pair_hours")
+251: 
+252:     def charge(self, operation: str, seconds: float) -> None:
+253:         if not self.enabled:
+254:             return
+255:         self.last_operation_s = max(0.0, float(seconds))
+256:         if operation == "manager_request":
+257:             self.requests += 1
+258:         elif operation == "worker_run":
+259:             self.runs += 1
+260: 
+261: 
+262: class _BudgetedManager:
+263:     def __init__(self, inner: Any, guard: BudgetGuard):
+264:         self._inner = inner
+265:         self._guard = guard
+266: 
+267:     def __getattr__(self, name: str):
+268:         return getattr(self._inner, name)
+269: 
+270:     def propose(self, *args, **kwargs):
+271:         self._guard.check("manager_request")
+272:         t0 = time.monotonic()
+273:         try:
+274:             return self._inner.propose(*args, **kwargs)
+275:         finally:
+276:             self._guard.charge("manager_request", time.monotonic() - t0)
+277: 
+278: 
+279: class _SearchLimitWorker:
+280:     """Wrap a worker: 600 s limit hit raises immediately and never becomes a training result."""
+281: 
+282:     def __init__(self, inner: Any, limit_s: float = SEARCH_RUN_LIMIT_S):
+283:         self._inner = inner
+284:         self._limit_s = float(limit_s)
+285:         timeout = getattr(inner, "_timeout", None)
+286:         if isinstance(timeout, (int, float)) and timeout > self._limit_s:
+287:             try:
+288:                 setattr(inner, "_timeout", self._limit_s)
+289:             except Exception:  # pragma: no cover - read-only worker attribute
+290:                 pass
+291: 
+292:     def __getattr__(self, name: str):
+293:         return getattr(self._inner, name)
+294: 
+295:     def _check(self, result: Any):
+296:         if _is_limit_result(result):
+297:             raise WorkerLimitHit(f"search run limit hit after {self._limit_s}s")
+298:         return result
+299: 
+300:     def run_trial(self, *args, **kwargs):
+301:         return self._check(self._inner.run_trial(*args, **kwargs))
+302: 
+303:     def run_trial_at_seed(self, *args, **kwargs):
+304:         if not hasattr(self._inner, "run_trial_at_seed"):
+305:             raise AttributeError("run_trial_at_seed")
+306:         return self._check(self._inner.run_trial_at_seed(*args, **kwargs))
+307: 
+308: 
+309: class _BudgetedWorker:
+310:     def __init__(self, inner: Any, guard: BudgetGuard):
+311:         self._inner = inner
+312:         self._guard = guard
+313: 
+314:     def __getattr__(self, name: str):
+315:         return getattr(self._inner, name)
+316: 
+317:     def _call(self, method: str, *args, **kwargs):
+318:         self._guard.check("worker_run")
+319:         t0 = time.monotonic()
+320:         try:
+321:             return getattr(self._inner, method)(*args, **kwargs)
+322:         finally:
+323:             self._guard.charge("worker_run", time.monotonic() - t0)
+324: 
+325:     def run_trial(self, *args, **kwargs):
+326:         return self._call("run_trial", *args, **kwargs)
+327: 
+328:     def run_trial_at_seed(self, *args, **kwargs):
+329:         if not hasattr(self._inner, "run_trial_at_seed"):
+330:             raise AttributeError("run_trial_at_seed")
+331:         return self._call("run_trial_at_seed", *args, **kwargs)
+332: _HEX64 = re.compile(r"[0-9a-f]{64}")
+333: _HEX40 = re.compile(r"[0-9a-f]{40}")
+334: _LOOPBACK = ("127.0.0.1", "localhost", "::1")
+335: OLLAMA_PORT = 11434
+336: # Released D3SidecarPrior default (poll_s=30.0); exposed for the synthetic waiting-event test.
+337: SIDECAR_POLL_S = 30.0
+338: 
+339: # The pinned harness (9bb41680) classifies these as transport/server-loss errors
+340: # (autoresearch/llm/transport_retry.py). OpenAI-client connection/timeout classes do not
+874: def check_retry_allowed(prior_terminal_path: Path | str, *, manifest_sha256: str, attempt: int,
+875:                         max_attempts: int) -> dict:
+876:     path = Path(prior_terminal_path)
+877:     if not path.is_file():
+878:         raise RunnerError(f"prior terminal record missing: {path}")
+879:     try:
+880:         prior = _strict_json(path.read_bytes(), "prior terminal")
+881:     except OSError as exc:
+882:         raise RunnerError(f"prior terminal unavailable: {exc}") from exc
+883:     reconciliation_schema = "paperb_a4_attempt_reconciliation/v1"
+884:     is_recon = prior.get("schema") == reconciliation_schema
+885:     if is_recon:
+886:         process = prior.get("process")
+887:         if prior.get("counts_as") != "lost_attempt" or not isinstance(process, Mapping)                 or process.get("alive") is not False or prior.get("status") != "INFRASTRUCTURE_STOP"                 or prior.get("retry_allowed") is not True:
+888:             raise RunnerError("reconciliation record is not a lost-attempt infrastructure STOP")
+889:     elif prior.get("schema") != TERMINAL_SCHEMA:
+890:         raise RunnerError("prior terminal has an unexpected schema")
+891:     if not _is_int(attempt) or attempt < 2 or attempt > max_attempts:
+892:         raise RunnerError(f"attempt {attempt} is outside 2..{max_attempts}")
+893:     if prior.get("manifest_sha256") != manifest_sha256:
+894:         raise RunnerError("prior terminal manifest digest differs")
+895:     if prior.get("attempt") != attempt - 1:
+896:         raise RunnerError("prior terminal is not the immediately preceding attempt")
+897:     stop_class = prior.get("stop_class") or classify_stop_class(prior.get("error"))
+898:     job_id = prior.get("job_id") or prior.get("scheduler_job_id") or prior.get("intent_job_id")
+899:     cpu_retry = stop_class in ("cpu_admission_retry", "cpu_admission_refusal")
+900:     if cpu_retry:
+901:         # R1-BC-CPU-ADMISSION-RETRY: measured zero exposure and remaining budget >= bound.
+902:         if not _exposure_measured_zero(prior):
+903:             raise RunnerError("CPU admission retry lacks measured zero exposure")
+904:         remaining = prior.get("remaining_budget") if isinstance(prior.get("remaining_budget"), Mapping) \
+905:             else prior.get("budget_remaining")
+906:         bound = _operation_bound_cpu_minutes(prior)
+907:         if not isinstance(remaining, Mapping) or not remaining or bound is None or bound <= 0:
+908:             raise RunnerError("CPU admission retry lacks a remaining budget or operation bound")
+909:         if bound > 15.0 + 1e-12:
+910:             raise RunnerError("CPU admission retry operation bound exceeds 15 CPU minutes")
+911:         remaining_minutes = _remaining_cpu_minutes(remaining)
+912:         if remaining_minutes is None or remaining_minutes + 1e-12 < bound:
+913:             raise RunnerError("CPU admission retry remaining budget is below the operation bound")
+914:         if not isinstance(prior.get("operation_key"), str) or not prior.get("operation_key").strip():
+915:             raise RunnerError("CPU admission retry lacks its operation key")
+916:         if prior.get("status") not in ("INFRASTRUCTURE_STOP", "STOP") or prior.get("retry_allowed") is not True:
+917:             raise RunnerError("CPU admission retry prior state is not eligible")
+918:         if prior.get("retry_kind") not in (None, "cpu_admission") or prior.get("infrastructure_retry_used") is True:
+919:             raise RunnerError("CPU admission retry cannot be combined with another retry")
+920:         if not isinstance(job_id, str) or not job_id.strip():
+921:             raise RunnerError("prior attempt lacks its launcher job id")
+922:         if not _verified_spending(prior):
+923:             raise RunnerError("prior attempt lacks reconciled spending with two independent counts")
+924:         return prior
+925:     if stop_class not in INFRASTRUCTURE_RETRY_STOP_CLASSES:
+926:         raise RunnerError("prior attempt lacks a verified infrastructure stop class")
+927:     if not _evidence_named(prior):
+928:         raise RunnerError("prior attempt lacks named infrastructure evidence")
+929:     if prior.get("status") != "INFRASTRUCTURE_STOP" or prior.get("retry_allowed") is not True:
+930:         raise RunnerError("prior attempt was not an infrastructure STOP eligible for one retry")
+931:     if prior.get("retry_kind") == "cpu_admission" or prior.get("cpu_admission_retry_used") is True:
+932:         raise RunnerError("retry kinds cannot be combined")
+933:     if not isinstance(job_id, str) or not job_id.strip():
+934:         raise RunnerError("prior attempt lacks its launcher job id")
+935:     if not _verified_spending(prior):
+936:         raise RunnerError("prior attempt lacks reconciled spending with two independent counts")
+937:     return prior
+938: 
+939: 
+
+# r1/c3/a4_pilot_batch.py sha256 25d8e568243e8e3bed6cb14a513e650c3b738d9d852cf2e9d4f44a006c73a916
+708: def _limit_stop_reason(usage: Mapping[str, Any], limits: Mapping[str, Any], attempt: int) -> str | None:
+709:     bound = float(limits["bounded_pair_hours_per_campaign"])
+710:     if attempt == 1 and usage["pair_hours_first"] >= float(limits["pair_hours_first"]):
+711:         return "pair_hours_first hard cap reached"
+712:     if attempt > 1 and usage["pair_hours_retry"] >= float(limits["pair_hours_retry"]):
+713:         return "pair_hours_retry hard cap reached"
+714:     if attempt == 1:
+715:         if usage["pair_hours_first"] + bound > float(limits["pair_hours_first"]):
+716:             return "pair_hours_first limit would be passed by the bounded next campaign"
+717:         if usage["charged_runs_first"] + MAX_CHARGED_RUNS_PER_CAMPAIGN > float(limits["charged_runs_first"]):
+718:             return "charged_runs_first hard cap would be exceeded by the next campaign"
+719:         if usage["manager_requests_first"] + MAX_MANAGER_REQUESTS_PER_CAMPAIGN > float(limits["manager_requests_first"]):
+720:             return "manager_requests_first hard cap would be exceeded by the next campaign"
+721:     else:
+722:         if usage["pair_hours_retry"] + bound > float(limits["pair_hours_retry"]):
+723:             return "pair_hours_retry limit would be passed by the bounded next retry"
+724:         if usage["charged_runs_retry"] + MAX_CHARGED_RUNS_PER_CAMPAIGN > float(limits["charged_runs_retry"]):
+725:             return "charged_runs_retry hard cap would be exceeded by the next retry"
+726:         if usage["manager_requests_retry"] + MAX_MANAGER_REQUESTS_PER_CAMPAIGN > float(limits["manager_requests_retry"]):
+727:             return "manager_requests_retry hard cap would be exceeded by the next retry"
+728:     if usage["audit_fits"] + AUDIT_FITS_PER_CAMPAIGN > float(limits["audit_fits"]):
+729:         return "audit_fits hard cap would be exceeded by the next campaign"
+730:     return None
+731: 
+732: 
+986: def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | str, *,
+987:               dry_run: bool = False,
+988:               observed: Mapping[str, Any] | None = None,
+989:               campaign_runner: Callable[..., Mapping[str, Any]] | None = None,
+990:               memory_probe: Callable[[], Mapping[str, Any]] | None = None,
+991:               sidecar_probe: Callable[[str], str] | None = None,
+992:               health_probe: Callable[[str], Any] | None = None,
+993:               process_probe: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
+994:               sleep: Callable[[float], None] = time.sleep,
+995:               repo_root: Path | str | None = None,
+996:               harness_root: Path | str | None = None,
+997:               on_wait: Callable[[Mapping[str, Any]], None] | None = None,
+998:               acknowledge_stop_digests: list[str] | tuple[str, ...] | None = None,
+999:               science_decisions: list[Path | str | Mapping[str, Any]] | None = None,
+1000:               job_id: str | None = None) -> dict:
+1001:     pins, pins_dir, pins_sha = load_pins(pins_path)
+1002:     roster = _load_roster(roster_path)
+1003:     root = Path(repo_root or pins.get("repo_root") or os.getcwd()).resolve()
+1004:     hroot = Path(harness_root or pins.get("harness_root") or default_harness_root()).resolve()
+1005:     items = build_plan(roster, pins, repo_root=root)
+1006:     plan_summary = {
+1007:         "schema": PLAN_SCHEMA, "dry_run": bool(dry_run),
+1008:         "roster_sha256": roster["roster_sha256"], "pins_sha256": pins_sha,
+1009:         "campaigns": len(items),
+1010:         "manifests": [
+1011:             {key: item[key] for key in ("order", "campaign_id", "task", "start_seed", "arm",
+1012:                                         "arm_order", "audit_seeds", "manifest_relpath", "manifest_sha256")}
+1013:             for item in items
+1014:         ],
+1015:     }
+1016:     if dry_run:
+1017:         return plan_summary
+1018: 
+1019:     if not isinstance(job_id, str) or not job_id.strip():
+1020:         raise BatchError("launcher job_id is required; the batch does not start without it")
+1021:     job_id = job_id.strip()
+1022:     acks: set[str] = set()
+1023:     for digest in acknowledge_stop_digests or ():
+1024:         if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+1025:             raise BatchError("acknowledged stop digest must be a full 64-hex sha256")
+1026:         acks.add(digest)
+1027:     decisions: dict[str, dict] = {}
+1028:     decision_records: list[dict] = []
+1029:     for item_dec in science_decisions or []:
+1030:         if isinstance(item_dec, Mapping):
+1031:             dec = dict(item_dec)
+1032:             dec_sha = hashlib.sha256(_canonical_bytes(dec)).hexdigest()
+1033:         else:
+1034:             path_dec = Path(item_dec)
+1035:             raw_dec = path_dec.read_bytes()
+1036:             dec_sha = hashlib.sha256(raw_dec).hexdigest()
+1037:             dec = _strict_json(raw_dec, "science decision")
+1038:         if not isinstance(dec, Mapping) or dec.get("schema") != SCIENCE_DECISION_SCHEMA:
+1039:             raise BatchError("science decision must use schema paperb_a4_science_decision/v1")
+1040:         terminal_digest = dec.get("terminal_sha256")
+1041:         if not isinstance(terminal_digest, str) or len(terminal_digest) != 64:
+1042:             raise BatchError("science decision must name a full terminal_sha256")
+1043:         if dec.get("decision") not in ("CONTINUE", "STOP", "HOLD"):
+1044:             raise BatchError("science decision must be CONTINUE, STOP or HOLD")
+1045:         decisions[terminal_digest] = {**dict(dec), "_decision_sha256": dec_sha}
+1046:         decision_records.append({"terminal_sha256": terminal_digest, "decision": dec.get("decision"),
+1047:                                  "decision_sha256": dec_sha})
+1048: 
+1049:     out = Path(out_dir)
+1050:     out.mkdir(parents=True, exist_ok=True, mode=0o700)
+1051:     manifests_dir = out / "manifests"
+1052:     manifests_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+1053:     for item in items:
+1054:         path = out / item["manifest_relpath"]
+1055:         if path.exists():
+1056:             if path.read_bytes() != item["manifest_bytes"]:
+1057:                 raise BatchError(f"existing manifest differs from the batch plan: {path}")
+1058:         else:
+1059:             _write_exclusive(path, item["manifest_bytes"])
+1060:     observed_doc = _load_observed(pins, observed)
+1061:     limits = pins["limits"]
+1062:     max_attempts = int(limits.get("max_attempts", 2))
+1063:     code_commit = str(pins["code_commit"])
+1064:     harness_commit = str(pins["d3"]["harness_commit"])
+1065:     runner = campaign_runner or R.run_campaign_from_manifest
+1066:     poll = float(pins["memory"]["poll_seconds"])
+1067: 
+1068:     usage = {"pair_hours_first": 0.0, "pair_hours_retry": 0.0,
+1069:              "charged_runs_first": 0, "charged_runs_retry": 0,
+1070:              "manager_requests_first": 0, "manager_requests_retry": 0, "audit_fits": 0}
+1071:     accounted: set[str] = set()
+1072:     usage_notes: list[dict] = []
+1073:     acknowledged_stops: list[dict] = []
+1074:     completed = 0
+1075:     campaigns_stopped = 0
+1076:     attempts_run = 0
+1077:     last_campaign: dict | None = None
+1078:     digest_cache: dict = {}
+1079:     service_wait = {"waits": 0}
+1080: 
+1081:     def account(attempt_dir: Path, terminal: Mapping[str, Any]) -> None:
+1082:         key = str(attempt_dir.resolve())
+1083:         if key in accounted:
+1084:             return
+1085:         accounted.add(key)
+1086:         part = _attempt_usage(attempt_dir, terminal, usage_notes=usage_notes)
+1087:         suffix = "first" if int(terminal.get("attempt") or 1) == 1 else "retry"
+1088:         usage[f"pair_hours_{suffix}"] += part["pair_hours"]
+1089:         usage[f"charged_runs_{suffix}"] += part["charged_runs"]
+1090:         usage[f"manager_requests_{suffix}"] += part["manager_requests"]
+1091:         usage["audit_fits"] += part["audit_fits"]
+1092: 
+1093:     def finish(status: str, reason: str | None = None) -> dict:
+1094:         result = {
+1095:             "schema": RESULT_SCHEMA, "status": status, "stop_reason": reason,
+1096:             "campaigns_total": len(items), "campaigns_completed": completed,
+1097:             "campaigns_stopped": campaigns_stopped,
+1098:             "attempts_run": attempts_run, "usage": dict(usage), "limits": dict(limits),
+1099:             "usage_notes": list(usage_notes), "acknowledged_stops": list(acknowledged_stops),
+1100:             "science_decisions": list(decision_records),
+1101:             "admissible_campaign_ids": list(pins.get("admissible_campaign_ids") or pins.get("campaign_ids") or []),
+1102:             "last_campaign": last_campaign, "manifests_dir": str(manifests_dir),
+1103:             "roster_sha256": roster["roster_sha256"], "pins_sha256": pins_sha,
+1104:             "service_waits": service_wait["waits"],
+1105:             "launcher_job_id": job_id,
+1106:         }
+1107:         _write_batch_result(out, result)
+1108:         return result
+1109: 
+1110:     def wait_ready() -> dict:
+1111:         while True:
+1112:             try:
+1113:                 runtime_info = verify_runtime_digests(
+1114:                     pins, sidecar_probe=sidecar_probe, health_probe=health_probe,
+1115:                     process_probe=process_probe, digest_cache=digest_cache)
+1116:             except ProposerUnavailable as exc:
+1117:                 service_wait["waits"] += 1
+1118:                 if on_wait is not None:
+1119:                     on_wait({"phase": "proposer", "reason": str(exc), "waits": service_wait["waits"]})
+1120:                 sleep(poll)
+1121:                 continue
+1122:             mem = wait_for_memory(pins, memory_probe=memory_probe, sleep=sleep, on_wait=on_wait)
+1123:             try:
+1124:                 runtime_info = verify_runtime_digests(
+1125:                     pins, sidecar_probe=sidecar_probe, health_probe=health_probe,
+1126:                     process_probe=process_probe, digest_cache=digest_cache)
+1127:             except ProposerUnavailable as exc:
+1128:                 service_wait["waits"] += 1
+1129:                 if on_wait is not None:
+1130:                     on_wait({"phase": "proposer", "reason": str(exc), "waits": service_wait["waits"]})
+1131:                 sleep(poll)
+1132:                 continue
+1133:             return {"runtime": runtime_info, "memory": mem}
+1134: 
+1135:     for item in items:
+1136:         while True:
+1137:             try:
+1138:                 existing = _scan_item(item, out, max_attempts)
+1139:             except BatchError as exc:
+1140:                 return finish("STOPPED", f"attempt record refused: {exc}")
+1141:             for row in existing:
+1142:                 account(row["dir"], row["terminal"])
+1143:             if existing:
+1144:                 last_row = existing[-1]
+1145:                 last = last_row["terminal"]
+1146:                 if last.get("status") == "COMPLETE":
+1147:                     completed += 1
+1148:                     last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
+1149:                                      "attempt": last_row["number"], "status": "COMPLETE"}
+1150:                     break
+1151:                 if last.get("status") == "BUDGET_STOP":
+1152:                     last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
+1153:                                      "attempt": last_row["number"], "status": "BUDGET_STOP"}
+1154:                     return finish("LIMIT_STOP", "synchronous budget STOP; records kept")
+1155:                 if last.get("status") in ("STOP", "INFRASTRUCTURE_STOP") and (
+1156:                         last.get("status") == "STOP"
+1157:                         or last_row["number"] >= max_attempts or last.get("retry_allowed") is not True):
+1158:                     stopped_path = last_row["path"]
+1159:                     digest = _sha256_file(stopped_path)
+1160:                     stop_class = last.get("stop_class") or R.classify_stop_class(last.get("error"))
+1161:                     if not isinstance(stop_class, str) or not stop_class:
+1162:                         stop_class = R.DEFAULT_UNCLASSIFIED_STOP_CLASS
+1163:                     scientific = stop_class not in R.OPERATIONAL_STOP_CLASSES
+1164:                     decision = decisions.get(digest)
+1165:                     if scientific:
+1166:                         if decision is None or decision.get("decision") != "CONTINUE":
+1167:                             last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
+1168:                                              "attempt": last_row["number"], "status": "STOP"}
+1169:                             return finish("SCIENCE_STOP",
+1170:                                           f"scientific STOP class {stop_class} requires a Science decision bound by digest")
+1171:                     else:
+1172:                         marker = out / "acknowledged_stops" / f"{digest}.json"
+1173:                         if digest not in acks and not marker.is_file():
+1174:                             stop_status = ("INFRASTRUCTURE_STOP" if last.get("status") == "INFRASTRUCTURE_STOP"
+1175:                                            else "CAMPAIGN_STOP")
+1176:                             last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
+1177:                                              "attempt": last_row["number"], "status": last.get("status")}
+1178:                             return finish(stop_status, str(last.get("error") or "campaign STOP"))
+1179:                         if not marker.is_file():
+1180:                             marker_doc = {
+1181:                                 "schema": "paperb_a4_acknowledged_stop/v1", "terminal_sha256": digest,
+1182:                                 "terminal_path": str(stopped_path), "campaign_id": item["campaign_id"],
+1183:                                 "arm": item["arm"], "attempt": last_row["number"],
+1184:                                 "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+1185:                             }
+1186:                             _write_exclusive(marker, (json.dumps(marker_doc, indent=1, sort_keys=True) + "\n").encode())
+1187:                     campaigns_stopped += 1
+1188:                     ack_entry = {"terminal_sha256": digest, "campaign_id": item["campaign_id"],
+1189:                                  "arm": item["arm"], "attempt": last_row["number"],
+1190:                                  "stop_class": stop_class}
+1191:                     if decision is not None:
+1192:                         ack_entry["science_decision_sha256"] = decision.get("_decision_sha256")
+1193:                     acknowledged_stops.append(ack_entry)
+1194:                     last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
+1195:                                      "attempt": last_row["number"], "status": "STOP_ACKNOWLEDGED"}
+1196:                     break
+1197: 
+1198:             next_attempt = len(existing) + 1
+1199:             if next_attempt > max_attempts:
+1200:                 return finish("INFRASTRUCTURE_STOP", "attempt limit reached")
+1201:             reason = _limit_stop_reason(usage, limits, next_attempt)
+1202:             if reason is not None:
+1203:                 return finish("LIMIT_STOP", reason)
+1204:             try:
+1205:                 verify_checkout(root, code_commit)
+1206:                 verify_harness(hroot, harness_commit)
+1207:                 ready = wait_ready()
+1208:             except (BatchError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
+1209:                 return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {_redact_error(exc)}")
+1210:             # A wait may have lasted; check the static checkout/harness once more before starting.
+1211:             try:
+1212:                 verify_checkout(root, code_commit)
+1213:                 verify_harness(hroot, harness_commit)
+1214:             except (BatchError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
+1215:                 return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {_redact_error(exc)}")
+1216: 
+1217:             manifest_path = out / item["manifest_relpath"]
+1218:             attempt_dir = out / "attempts" / item["campaign_id"] / item["arm"] / f"attempt-{next_attempt:02d}"
+1219:             if attempt_dir.exists():
+1220:                 return finish("STOPPED", f"refusing existing attempt directory {attempt_dir}")
+1221:             prior_path = existing[-1]["path"] if existing else None
+1222:             if prior_path is not None and next_attempt > 1:
+1223:                 try:
+1224:                     R.check_retry_allowed(prior_path, manifest_sha256=item["manifest_sha256"],
+1225:                                           attempt=next_attempt, max_attempts=max_attempts)
+1226:                 except R.RunnerError as exc:
+1227:                     return finish("STOPPED", f"retry admission refused: {type(exc).__name__}")
+1228:             try:
+1229:                 result = runner(
+1230:                     manifest_path, attempt_dir, manifest_sha256=item["manifest_sha256"],
+1231:                     attempt=next_attempt, prior_terminal=prior_path,
+1232:                     observed=observed_doc, harness=hroot, repo_root=root,
+1233:                     job_id=job_id, limits=dict(limits), prior_usage=dict(usage),
+1234:                 )
+1235:             except Exception as exc:  # noqa: BLE001 - preserve every failure as a batch stop
+1236:                 return finish("STOPPED", f"campaign runner failed: {type(exc).__name__}")
+1237:             attempts_run += 1
+1238:             if not (attempt_dir / "terminal.json").is_file():
+1239:                 if isinstance(result, Mapping):
+1240:                     try:
+1241:                         _write_exclusive(attempt_dir / "terminal.json",
+1242:                                          (json.dumps(dict(result), indent=1, sort_keys=True) + "\n").encode())
+1243:                     except OSError as exc:
+1244:                         return finish("STOPPED", f"runner returned no terminal record: {exc}")
+1245:                 else:
+1246:                     return finish("STOPPED", "runner returned no terminal record")
+1247:     return finish("COMPLETE", None)
+1248: 
+1249: 

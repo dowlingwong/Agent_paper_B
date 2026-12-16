@@ -60,9 +60,11 @@ Donor support fails by counts alone: fine map 10 of 24 reachable cells and 14 of
 | Pin file, first pair | 26ed4d2cae12cad5ce384907f9f45e9fd1f545b69dd5ce5904659c95b57208a3; differs only in the admitted ids (2) and the audit fits (40) |
 | Ordered manifest digests | all: 936b8e0d4c9400154e093da66cf35f2bb626bc6a737dce7cc12f578bb9536c89; first pair: 49cf44e5f52004b45bf17a5c1d79d5ba9799bd16b6644c7aba15324ce0039262 |
 | Launch wrapper, lease wrapper | d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b, 9e00c86d6727c6c16a82169f113f9384456339de4176374b256ee7ffbcb8a201 |
-| Job entry point, start check | @JOB@, e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124 |
-| Scripts: first pair, continuation, resume, audit, summary, publication | c4b6eace…, b4881760…, @RESUME@, 115ea1c2…, 72b38578…, @PUB@; full digests in the evidence file |
+| Job entry point, start check | fddc8580b529a06bfe3e6b6249a2b3f397ca65f945998d237443e1c4fd3151fe, e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124 |
+| Scripts: first pair, continuation, resume, audit, summary, publication | c4b6eace…, b4881760…, 79ab1aeb…, 115ea1c2…, 72b38578…, e469a9a0…; full digests in reports compute -21 and -22 |
 | Output root | `/work/dwong/pbc-20261216-19-a4` |
+
+Inputs of this case: both pin files (they differ only in the admitted ids and the audit fits), the summary program, excerpts of runner and batch for limits, stops, bindings and retry, the job entry point, and the evidence of compute -17 and -22. Full code is on main.
 
 Campaign: 20 charged runs, 80 manager requests, two verify runs. Both arms run the released controller; only the forecast source differs.
 
@@ -90,11 +92,11 @@ deepthought2, card 0 proposer, card 1 sidecar, one campaign at a time, both arms
 
 ## 7. First pair
 
-As you accepted: the first pair of the drawn order, unchanged production conditions, technical checks without outcome values (both terminal records, digests, ledgers, counts, time). The pair stays in the pilot. If the checks pass, the batch goes on under the same approval.
+As you accepted: the first pair of the drawn order, unchanged production conditions, technical checks without outcome values (both terminal records, digests, ledgers, counts, time). The pair stays in the pilot. If the checks pass, the batch goes on under the same approval. A resume keeps this boundary: it takes the phase as an argument, uses the pin file of that phase, and refuses the full phase unless both campaigns are COMPLETE and a continuation was started. Shown in one scripted run through the real scripts (two starts, loss of a service in the second campaign, resume, refused early full resume, continuation, audit, summary without N, publication list without any outcome value): 37 of 37 checks.
 
 ## 8. Closed A5 forecast file
 
-On 16 Dec a worker opened a closed file of A5 forecasts because of a wrong path in the Coordinator's card. It holds forecasts, test proposals included, and no label or outcome. Nothing from it was used; the path is now forbidden; the manuscript will disclose it. Note: `reports/20261216-incident-predict-only-open.md`. Author's disposition: @A5@
+On 16 Dec a worker opened a closed file of A5 forecasts because of a wrong path in the Coordinator's card. It holds forecasts, test proposals included, and no label or outcome. Nothing from it was used; the path is now forbidden; the manuscript will disclose it. Note: `reports/20261216-incident-predict-only-open.md`. The author was asked on 16 Dec to close it as contained, not used, disclosed in the paper, and as no obstacle to this stage. **The answer is open.** No service and no campaign starts before that decision stands in a PLAN row; an ACCEPT of yours is under this condition, and a different answer comes back to you.
 
 ## 9. Analysis (frozen)
 

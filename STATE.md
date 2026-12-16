@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-19` §4A confirmation: arm L, roster generator, frozen analysis program | accepted and on main: … -15, -16, -17 with -18 (974f215c0) |
-| **Compute** | **`compute/20261216-22` §4A resume boundary and one scripted run of the real scripts**; Kev fold fits (13 of 27 at 17:08), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -21; -07 STOP |
+| **Local** | next card follows | accepted and on main: … -18 (974f215c0), -19 (0c631efc5) |
+| **Compute** | Kev fold fits (16 of 27 at 18:25), then the selector; §4A first pair after Science, the author's A5 decision and the PLAN row | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -22; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
-| **Science** | LeadingOnes B scoring **v8 ACCEPT 17:58** (scoring, sealing, one reading, publication); next: §4A pilot v2 after compute -22 | scoring v1 to v7 REVISE, §4A pilot v1 REVISE; nothing started under any of them |
+| **Science** | §4A pilot v2 (stage); LeadingOnes B result verdict | LeadingOnes scoring v8 ACCEPT; scoring v1 to v7 and §4A pilot v1 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**18:37 — LeadingOnes B scored and published.** One start 18:30 to 18:34 CET, DONE, 216.4 CPU s; one reading; complete result on main 728bd8075. Both primary contrasts supported; independent recomputation exactly equal. Science verdict on the result open, no paper wording before it. **Local -19 accepted** (matched suite 0 new ids; three-arm test 89 of 89 in the D.3b harness), main 0c631efc5. **Compute -22 accepted** (resume boundary; 37 of 37).
 
 **17:59 — Science ACCEPT, LeadingOnes scoring v8** (request 59c7f20b…, manifest 42db818d…). deepthought2 answers again since 17:58 at the latest; the formal start needs 30 stable minutes, then rehearsal, then the one start. Local -19 delivered (9033bb46b), in acceptance. No merge to main between the cleared row and the start.
 
