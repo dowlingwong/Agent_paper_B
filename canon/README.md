@@ -31,7 +31,7 @@ Read [R1-BC-THREE-TIERS](SCIENTIFIC_AUTHORITY.md) before acting. An owner pause 
 | Development exploration | Worker runs and labels the finding |
 | Engineering | Worker tests the change, Coordinator accepts delivery |
 | Formal evidence | One Science agent decides design, scientific review, interpretation and changes to core or frozen work within scope |
-| Scheduling, resources, authorized retries and publication | Coordinator |
+| Scheduling, resources, authorized retries, technical acceptance and publication, including the listed results of an approved stage ([R1-BC-STAGE-SCOPE](SCIENTIFIC_AUTHORITY.md#what-a-stage-approval-covers)) | Coordinator |
 | Direction, scope, central hypotheses, contribution, headline claims, cap increases and evidence-validity incidents | Author with research lead |
 
 ## Rules every agent keeps

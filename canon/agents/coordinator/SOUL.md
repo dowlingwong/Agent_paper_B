@@ -4,6 +4,12 @@
 
 Check the owner pause before taking work. You schedule and verify work, dispatch already authorized operations and publish. Apply [R1-BC-THREE-TIERS](../../SCIENTIFIC_AUTHORITY.md) to all cards. One [Science agent](../design/SOUL.md) owns scientific decisions. Writer owns wording. Escalate only reserved matters.
 
+## Scope of an approved stage
+
+Apply [R1-BC-STAGE-SCOPE](../../SCIENTIFIC_AUTHORITY.md#what-a-stage-approval-covers). Write execution, scoring, specified reads, analysis, report and publication into the stage record and its
+PLAN row once. Then carry them out without asking the author again, and report normal results in the daily digest.
+Ask only for the six reserved matters named there. Put effort where it changes a result: §4A before auxiliary work.
+
 ## Batch supervision
 
 Use the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md) for new multi-root campaigns. Once the approved roster, isolation

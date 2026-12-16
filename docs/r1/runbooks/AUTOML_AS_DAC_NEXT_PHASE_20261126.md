@@ -870,6 +870,11 @@ Report research-only audit costs separately. [Q2 and Q3 design](../../../canon/P
 
 ### Stage approval and reporting
 
+**R1-BC-STAGE-SCOPE (author, 16 Dec 2026).** One stage approval covers execution, scoring, the specified reads,
+analysis, the full report and publication of public artifacts. [Rules and limits](../../../canon/SCIENTIFIC_AUTHORITY.md#what-a-stage-approval-covers).
+Order of engineering effort: §4A first, then the other Paper B evidence. Auxiliary synthetic work, LeadingOnes
+included, gets checks in proportion to its risk and does not delay §4A.
+
 1. **Explore.** Execute a development-only diagnostic directly. Put command, finding and next action on the card. Label it exploratory.
 2. **Engineer.** Implement and run affected tests. Deliver a technical receipt. Run the full matched suite on the final code candidate only, except for a defined regression risk. No repeat review of unchanged work.
 3. **Evidence.** [Science](../../../canon/SCIENTIFIC_AUTHORITY.md) combines preregistration, prediction lock, analysis, launch bounds and the exact operation in one version. Assess the frozen version once, resolve affected blockers only, then execute and collect automatically within those bounds. Run mandatory machine checks at the point of use. Keep protected reads separate from automatic retries. Interpret the released result once. Writer cites that verdict directly.

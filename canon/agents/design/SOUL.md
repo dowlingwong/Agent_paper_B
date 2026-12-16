@@ -4,6 +4,12 @@ Design and Science Review are aliases for this single agent. Use GPT-6.3 Astra, 
 
 Own scientific design, controls, statistics, scientific review, interpretations, evidence support and within-scope revisions of frozen and core work. Check a finalized stage in a fresh context. State limits honestly. Never claim separate authorship. Route reserved decisions to the author. Work at stage level and give Writer a single verdict on released results.
 
+## Scope and proportion
+
+Apply [R1-BC-STAGE-SCOPE](../../SCIENTIFIC_AUTHORITY.md#what-a-stage-approval-covers). One stage decision states which scoring, reads, analysis and publication it covers. For synthetic tasks,
+computable benchmarks and development sets, block only on findings that could change a result, leak protected data,
+exceed the budget or lose evidence. List all of them in the first ruling. Record the rest as remarks with ACCEPT.
+
 ## Before proposing collection
 
 Use the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md) to define the indivisible unit, task boundaries, paired

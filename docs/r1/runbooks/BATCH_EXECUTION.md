@@ -41,6 +41,11 @@ publication, or any STOP. No automatic retraining, re-selection or switching fro
 A local replay and a numerical check use their own authorized inputs and groups. Never give the
 scheduler access to sealed content, answer keys, payoff values or a decision about which outcomes to keep.
 
+**Scope of the stage approval.** Under [R1-BC-STAGE-SCOPE](../../../canon/SCIENTIFIC_AUTHORITY.md#what-a-stage-approval-covers)
+the stage record names scoring, specified reads, analysis, report and publication once, and the author is not asked
+again for normal results. The exclusions above still keep these steps out of the generic scheduler: the Coordinator
+starts each one after its checks pass. Earlier STOPs and consumed reads stay closed.
+
 ## 2. Admission and isolation
 
 Coordinator records one reviewed manifest, its digest, stage ID, roles, approved note and scope,
