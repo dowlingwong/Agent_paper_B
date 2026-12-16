@@ -12,3 +12,5 @@
    - The contrast "with minus without edit" for each text model, before and after calibration.
 
 Tests synthetic, with planted cases: a model that ignores the edit, a lucky single seed, a start that leaks into its own calibration. Affected tests only; one matched full suite at the end.
+
+**Note, 12:11 CET.** Lightning has no valid run and gets none (known-answer refusal, compute b1b4ec025). List it as "no valid readout"; do not wait for it.

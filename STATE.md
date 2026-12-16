@@ -23,10 +23,10 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-15` selector run on the Kev fold fits + paired M1 table | accepted: -01 … -14 (-12 to -14 in the running merge batch) |
-| **Compute** | `compute/20261216-15` §4A pins packet, no launch → `-14` Kev fold fits (26 running on TASL-7), Lightning again | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10 (two of four models), -12, **-13 LeadingOnes B fit v3 DONE**; -07 STOP |
+| **Local** | `local/20261216-15` selector run on the Kev fold fits + paired M1 table | accepted: -01 … -14, all on main |
+| **Compute** | `compute/20261216-16` §4A worker environment and corrected pins, no launch → collect the Kev fold fits (2 of 27 done at 11:53, running on TASL-7) | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12, -13 LeadingOnes B fit v3 DONE, -14; -15 except the pins; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
-| **Science** | idle; next: §4A variance-pilot stage after local -14 → LeadingOnes scoring supplement after the fit receipt and the author's separate approval | LeadingOnes fit v3 authority ACCEPT (5e626fee…); design cases §4A and Paper C ACCEPT, design only |
+| **Science** | idle; next: §4A variance-pilot stage after compute -16 → LeadingOnes scoring supplement after the fit receipt and the author's separate approval | LeadingOnes fit v3 authority ACCEPT (5e626fee…); design cases §4A and Paper C ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
@@ -124,6 +124,12 @@ Inspected tips: coord/local b7b948ae4, coord/compute 3a8160d4c, coord/writer bc1
 - Merge batch Local -12 to -14 (`afc57eb86`) PUBLISHED: matched full suite 187 = 187 known failing IDs, 0 new; D8 ok. Compute -15 may use that commit.
 - LeadingOnes B fit v3 DONE in its one attempt (103 CPU s); receipt (three metadata files) on main. Forecasts sealed and unread. Scoring and publication of `screen.jsonl` wait for the author; draft supplement in `reports/20261216-leadingones-b-fit-stage-v3/SCORING_SUPPLEMENT_DRAFT.md`.
 Inspected tips: coord/compute 5d6b973e6, coord/local b7b948ae4, coord/writer bc12f7676.
+
+**12:11 — compute b1b4ec025 inspected.**
+- §4A pins packet: all file digests, the 112 identical manifests and the limits check out. RETURNED for the worker environment: the tasks would have run with scikit-learn 1.5.1 instead of the locked 1.8.0 on which noise scales and thresholds rest. Nothing had been launched. The stage goes to Science after compute -16.
+- Lightning: no valid readout, line closed. Kev fits: second fit passed (held-out RPS 0.0128), about 16.7 of 20 GPU-h projected.
+- LeadingOnes scoring and publication of `screen.jsonl`: waiting for the author; not authorized.
+Inspected tips: coord/compute b1b4ec025, coord/local b7b948ae4, coord/writer bc12f7676.
 
 ### Slots (reuse only; additions frozen at 321/32)
 

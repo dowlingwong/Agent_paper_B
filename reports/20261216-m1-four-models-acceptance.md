@@ -26,3 +26,7 @@ Compute `3a8160d4c`, unpatched BF16 on CPU, 181 of 181 rows, known-answer reques
 | GLiDE-27B | 0.0256 / 0.0807 | 0.0251 / 0.0267 | +0.0017 [-0.0005, 0.0037], 6 of 7 tasks | +0.0042 [0.0016, 0.0067] |
 
 GLiDE has the lowest total error of the three usable models, still worse than the task training mean. Its conditional gain from the edit is not resolved. D3-Ultra remains the only model with a resolved one. These are zero-shot, uncalibrated development numbers; no ranking or teacher choice follows from them.
+
+## Addendum 12:11 CET · Lightning-30B: coverage result, line closed
+
+With the repaired readout (compute `b1b4ec025`) the third known-answer request expected category 1 and the model preferred category 10 (0.43 against 0.25). The adapter refused as designed and no development row was scored. Lightning has no valid M1 row. It is reported as "no valid readout", not as a poor forecaster. M1 therefore has three usable large models: D3-Mini, D3-Ultra, GLiDE.

@@ -1,0 +1,16 @@
+# compute/20261216-16 — P0, FIRST · correct the worker environment in the §4A pins packet (tier 2, NO launch)
+
+**-14 ACCEPTED** (b1b4ec025): the Lightning refusal is a coverage result. The line is closed: no retry, no new prompt. Kev fits continue.
+
+**-15: roster, plan, limits, service path and audit bound ACCEPTED. Pins RETURNED** for one fault that would have changed the experiment. My card did not name the worker environment, so this is also on the card.
+
+The T0 worker starts bare `python3`. The packet puts anaconda first on PATH, so the tasks run with scikit-learn 1.5.1, NumPy 1.26.4, pandas 2.2.2. The noise scales, the G2 constants and the released D.3b campaigns used scikit-learn 1.8.0, NumPy 2.4.4, pandas 3.0.3, SciPy 1.17.1. This trap is already on record in `docs/r1/STATUS.md` ("Two environment findings that change the launch"). The frozen reference interpreter is on this host: `/ceph/dwong/r1_prepare_20261025/venv/bin/python` (3.13.15 with exactly these versions). Do not install into or change that environment.
+
+1. **One pinned launch wrapper** for the batch driver and for the audit runner. It puts `/ceph/dwong/r1_prepare_20261025/venv/bin` first on PATH, checks that `python3` resolves there, checks its digest and the four package versions, and exits before any study process if one differs. Deliver its SHA-256; every start and resume goes through it. If the controller itself needs packages that this environment lacks, the controller may keep its present interpreter; say so and show which interpreter the worker subprocess really used, from inside a worker run.
+2. **Reproduction check, all seven tasks**, through the same `LocalWorker` path and the pinned harness: the default configuration with at least three published seed pairs per task, against the per-seed metrics in the `runs.jsonl` that `results/r1/noise/D28_REPAIR_20261027/summary.json` names as source for that task (development noise records, published). Required: equal to the published precision. Run the same rows once with the old packet's `python3` and report how many differ; this is for the record. A task that does not reproduce = stop and report, no tuning.
+3. **Corrected pins.** Record worker, controller and sidecar environments separately, each with interpreter path, digest and versions. `route.driver` says 545.23.08, which is the D.3b host; this host has 570.211.01. Go through every remaining `route` field and confirm that it describes this host. Keep both pin files, limits and roster otherwise unchanged.
+4. Both dry runs again: 112 manifests, identical digests between the two pin files, `check_hardware` on the new record.
+5. **A useful repeatability check**, at most 0.15 pair-hours: a synthetic prompt of campaign shape (about 1,400 prompt tokens, the pinned temperature, at least 100 completion tokens), three times. The "OK1" test only shows that the service answers. Report equal or not equal and the first differing token. There is no pass threshold.
+6. Batch output, pins, X model and `pydeps` must not live under `/tmp`. Name a durable root on `/ceph` with its free space and file-count headroom, and put it into the pins.
+
+No campaign, reservation, audit or study prompt. Then continue collecting the Kev fits.

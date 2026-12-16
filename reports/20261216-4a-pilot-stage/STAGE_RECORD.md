@@ -1,6 +1,6 @@
 # Paper B §4A · variance pilot F and X · stage record, DRAFT (not submitted, nothing authorized)
 
-Design: v1.0, accepted 16 Dec 2026 (`reports/20261216-4a-design-ruling.md`). Fields marked [ ] wait for compute/20261216-15 and the publication of the code. Nothing is reserved or launched by this draft.
+Design: v1.0, accepted 16 Dec 2026 (`reports/20261216-4a-design-ruling.md`). Fields marked [ ] wait for compute/20261216-16. The code is published. Nothing is reserved or launched by this draft.
 
 ## 1. Operation asked for
 
@@ -24,7 +24,8 @@ Donor support fails on the fine map (10 of 24 reachable cells, 14 of 44 held-out
 | Campaign runner | `r1/c3/a4_campaign_runner.py` 444a74f1198b31538bd5e1a22b8321919337841daa6e96e8680cb50b5deaa7ed |
 | Audit plan, audit runner | `r1/c3/a4_audit_plan.py` 6e2d4c1ce509e9323abaf5677d5d8f12ddefe1b05bae49bc844dce3940dbc9a7; `r1/c3/a4_audit_runner.py` 417b55e0481fc3a9651f99ea3ca78604e4abfa86477a1cb81bb05a1d579ac10d |
 | Blinded summary | `r1/c3/a4_variance_summary.py` 1ae2c414f07e36348a39c2f838c9121ba9a39ced1b2e3a6bce8c35a97e3198bc |
-| Pin files, observed record, 112 manifests | [digests from compute -15] |
+| Worker environment | `/ceph/dwong/r1_prepare_20261025/venv`: Python 3.13.15, scikit-learn 1.8.0, NumPy 2.4.4, pandas 3.0.3, SciPy 1.17.1; seven-task reproduction of the published noise runs [result from compute -16]; launch wrapper [digest] |
+| Pin files, observed record, 112 manifests | [digests from compute -16; the packet of compute -15 was returned: its worker would have run scikit-learn 1.5.1] |
 
 Both arms run the released controller and the released campaign path. Only the forecast source differs.
 
@@ -46,7 +47,7 @@ deepthought2, L40S 0 proposer and L40S 1 sidecar, one campaign at a time, both a
 | | Central | Bounded (80 calls, 95th percentile prompts) |
 |---|---:|---:|
 | 112 campaigns, pair-hours | 7.9 | 25.1 |
-| Audit, CPU-hours | 4.3 | [bounded value] |
+| Audit, CPU-hours | 4.3 | 1.84 measured at the slowest task mean of the released audit; the planning value 4.3 is kept as the limit [confirm in the corrected environment] |
 
 Requested limit: 25.1 pair-hours for first attempts plus 2.5 for infrastructure retries, at most one retry per campaign. Worker at most 2,240 charged runs, 8,960 manager requests, 2,240 audit fits. If the limit is reached the batch stops and reports. Retries have their own allowance of 224 runs and 896 requests. Cards are shared: a service is loaded only with at least 23,608 MiB free on the proposer card and 11,390 MiB on the sidecar card; a campaign starts only while both services are healthy and each card keeps 2,048 MiB free.
 
