@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-22` §4F selector, end-to-end check on synthetic folds | accepted and on main: … -19, -20, -21 (361e40628) |
+| **Local** | nothing open | accepted and on main: … -19, -20, -21 (361e40628); -22 selector check (no code) |
 | **Compute** | **`compute/20261216-24` §4A: service records and audit CPU bound fail closed, repeat scripted run**; Kev fold fits (21 of 27 at 21:25), then the selector; next `compute/20261216-25` Ada readiness for the §4A confirmation | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -23; -07 STOP |
 | **Writer** | `writer/20261216-08` anonymous ICML 2027 build and source check (`-06` is a wording guard for M1) | accepted: -01 … -05, -07 (manuscript main 17f6f11) |
 | **Science** | next: §4A pilot v3 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2 REVISE |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**23:53 — Local -22 accepted:** the §4F selector ranks nine synthetic fold sets as an independent program does; a missing fit, a lost row or an extra row is refused. No code change. The selector is ready for the 27 real fits.
 
 **23:47 — Compute round ended at 23:40** (20-minute limit of the agent round; no experiment affected). Restarted by the Coordinator with 60 minutes. Scripted run 5 of -24 ended ok at 23:39, report still to come. Independent cards local -22 and writer -08 issued. Branch codex/bc-continuous-dispatch-20261216 (53464bea3) read, **not merged**: it adds a PLAN row in the author's name, and the author is asked first.
 
