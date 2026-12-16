@@ -1,6 +1,6 @@
 # LeadingOnes B · result of the one formal scoring (16 Dec 2026)
 
-**Status:** published in full. **The Science verdict on this result is open; no statement from it enters the paper before that verdict.**
+**Status:** published in full. **Science verdict, 16 Dec 2026: accepted, supported**, as an auxiliary consistency check ([verdict](https://github.com/dowlingwong/Agent_paper_B/blob/cff51624c163f2009eb54d79316f4b1c9b20807c/reports/20261216-leadingones-b-scoring-stage-v8/SCIENCE_RESULT_VERDICT.md)).
 
 ## Question
 
@@ -20,7 +20,7 @@ Both lower endpoints are above 0, so the joint claim holds under the frozen rule
 ## What it does not say
 
 - The price is placed by an oracle at the exact mean of the state. There the context forecast earns 0 by construction, whatever it does. The size of the payoff contrast belongs to this price.
-- At the other six prices the informed forecast is also ahead on average, by 0.0003 to 0.0079 (`TABLES.md`, descriptive, no interval, no verdict).
+- At the other six prices the informed forecast is also ahead on average, by 0.0003 to 0.0079 (`TABLES.md`, descriptive, no interval, no verdict); some differences of single configurations are negative.
 - The interval covers training variation over 32 refits only. It is no interval over tasks, states or prices. Power was not known before.
 - One step, known kernel. Nothing about terminal gain, trajectories, transfer, Kev or the gate.
 
