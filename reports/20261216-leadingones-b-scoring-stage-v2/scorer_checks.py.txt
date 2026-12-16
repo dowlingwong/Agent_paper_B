@@ -1,0 +1,95 @@
+"""Targeted checks of the unchanged scorer at development lengths 6, 8, 10, 20, 50. No evaluation length, no stored forecast.
+Usage: cd <checkout>; python -B scorer_checks.py.txt. Exit 0 only if all pass."""
+import collections, itertools, json, random, sys
+from fractions import Fraction as F
+from math import comb, perm
+sys.path.insert(0, ".")
+from r1.c3 import dacbench as db, leadingones_b_scoring as s
+orig = db._check_n; seen = collections.Counter()
+def guard(n):
+    seen[n] += 1
+    assert n not in (16, 32), "evaluation length reached"
+    return orig(n)
+db._check_n = guard
+R = {}
+# 1. The scorer's own mask sampler: every sequence of bounded draws at n = 6, 8 gives each r-subset equally often.
+ok = True
+for n in (6, 8):
+    for r in range(1, 5):
+        c = collections.Counter()
+        for draws in itertools.product(*[range(n - k) for k in range(r)]):
+            it, bounds = iter(draws), []
+            def draw(b, it=it, bounds=bounds):
+                bounds.append(b); return next(it)
+            m = s._forward_mask(n, r, draw); c[m] += 1
+            ok &= bounds == [n - k for k in range(r)] and len(set(m)) == r and list(m) == sorted(m)
+        ok &= len(c) == comb(n, r) and set(c.values()) == {perm(n, r) // comb(n, r)}
+R["mask_sampler_exhaustive_uniform"] = ok
+# 2. Same sampler with seeded Random draws against a literal forward Fisher-Yates over all n positions.
+ok = True
+for k in range(2000):
+    n, r = (6, 8, 10, 20, 50)[k % 5], 1 + k % 4
+    a, b = random.Random(k), random.Random(k); p = list(range(n))
+    for q in range(r):
+        j = q + b.randrange(n - q); p[q], p[j] = p[j], p[q]
+    ok &= s._forward_mask(n, r, a.randrange) == tuple(sorted(p[:r])) and a.getstate() == b.getstate()
+R["mask_sampler_seeded_equal"] = ok
+# 3. Replay offers: fair offer index, score and gain recomputed from bits and mask.
+ok, idx = True, collections.Counter()
+for root in range(400):
+    o = s._replay_offer(0, (10, (1, 4), 4), root, "scorer-checks"); idx[o["action_idx"]] += 1
+    x = list(o["bits"])
+    for j in o["mask"]: x[j] ^= 1
+    sc = next((q for q, b in enumerate(x) if not b), len(x))
+    ok &= o["bits"][:5] == (1, 1, 1, 1, 0) and o["radius"] == (1, 4)[o["action_idx"]] == len(o["mask"]) and o["delta"] == max(0, sc - 4) and not o["path_mismatch"]
+R["replay_offer_recomputed"] = ok and min(idx.values()) > 150
+# 4. Learned masking and list permutation, with random unclipped raw forecasts.
+rng, mask_ok, perm_ok, price_ok, inter_ok = random.Random(11), True, True, True, True
+D12 = lambda v: s._parse_decimal12(v)
+for cell in s.grid_cells(s.FIT_GRID):
+    n, a, i = cell; raw = [rng.uniform(-1, n - i + 1) if rng.random() < .3 else rng.random() * .4 for _ in a]
+    f, g = s.format_forecasts(raw, n, i), s.format_forecasts(raw[::-1], n, i)
+    perm_ok &= f["context"] == g["context"] and f["informed"] == g["informed"][::-1]
+    clip = [min(max(x, 0.0), float(n - i)) for x in raw]
+    mask_ok &= f["context"] == format((clip[0] + clip[1]) / 2, ".12f")
+    c, inf = D12(f["context"]), tuple(D12(x) for x in f["informed"])
+    A, B = s.cell_moments(cell), s.cell_moments((n, a[::-1], i)); errs = set()
+    for (t, p), (t2, p2) in zip(A["tags"], B["tags"]):
+        x, y = s.tag_metrics(A, p, c, inf), s.tag_metrics(B, p2, c, inf[::-1])
+        for k in x:
+            if k in y and k != "informed_execute": perm_ok &= x[k] == y[k]
+        perm_ok &= t == t2 and p == p2 and list(x["informed_execute"]) == list(y["informed_execute"])[::-1]
+        mask_ok &= type(x["context_execute"]) is bool and x["context_execute"] == (c > p)  # one action for both hidden draws
+        errs.add((x["squared_error_context"], x["squared_error_informed"]))
+        want = sum(F(1, 2) * ((q > p) - int(c > p)) * (o["u"] - p) for q, o in zip(inf, A["offers"]))
+        inter_ok &= F(x["informed_minus_context_net"]) == want == F(x["execute_interaction"])
+    price_ok &= len(errs) == 1  # the same forecasts at all seven prices
+R["context_action_hidden_from_draw"], R["list_permutation_invariant"] = mask_ok, perm_ok
+R["forecasts_identical_across_prices"], R["net_contrast_recomputed_with_agreements_zero"] = price_ok, inter_ok
+# 5. Ties: a forecast equal to the price skips, at the lower gain, the mean and the higher gain; just above executes.
+ok, e = True, F(1, 10 ** 12)
+for cell in s.grid_cells(s.FIT_GRID):
+    A = s.cell_moments(cell); u = [o["u"] for o in A["offers"]]
+    for p in (A["low"], A["mean_u"], A["high"]):
+        x, y = s.tag_metrics(A, p, p, (p, p)), s.tag_metrics(A, p, p + e, (p + e, p + e))
+        ok &= x["context_execute"] is False and not any(x["informed_execute"]) and F(x["net_context"]) == F(x["net_informed"]) == 0
+        ok &= y["context_execute"] is True and all(y["informed_execute"])
+    lo = s.tag_metrics(A, A["low"], A["mean_u"], tuple(u)); ok &= [bool(v) for v in lo["informed_execute"]] == [v > A["low"] for v in u]
+R["ties_skip_at_lower_mean_higher"] = ok
+# 6. Metric keys: complete and unique, learned and replay and exact; configuration sizes.
+g = s.BGrid((10, 20), ((1, 4), (1, 8)), 32); rows = []
+for rep in range(32):
+    for c, (n, a, i) in enumerate(s.grid_cells(g)):
+        raw = [rng.random() for _ in a]; f = s.format_forecasts(raw, n, i)
+        rows.append(dict(repeat=rep, cell=c, n=n, radii=list(a), i=i, raw=raw, informed=f["informed"], context=f["context"]))
+before = json.dumps(rows); r = s.evaluate_predictions(g, rows, replay_roots=2, replay_split="scorer-checks")
+want = {(a, b, t) for a in range(32) for b in range(60) for t in s.TAG_NAMES}
+K = lambda z: [(q["repeat"], q["cell"], q["tag"]) for q in z]
+L, P = K(r["learned_cell_tag_metrics"]), K(r["replay"]["cell_tag_metrics"])
+X = [(q["n"], tuple(q["radii"]), q["i"], q["tag"]) for q in r["exact_rule_cells"]]
+R["metric_keys_complete_unique"] = len(L) == len(P) == len(want) and set(L) == set(P) == want and len(X) == len(set(X)) == 420
+R["forecast_input_unchanged"] = before == json.dumps(rows)
+sizes = [q["cells"] for q in r["counts"]["configs"]]
+R["configuration_sizes_correct_where_unequal"] = sizes == [10, 10, 20, 20] and r["counts"]["cells_per_config"] == 15
+R["evaluation_lengths_never_reached"] = not {16, 32} & set(seen)
+print(json.dumps({"checks": R, "lengths_seen": dict(sorted(seen.items())), "all_ok": all(R.values())}, indent=1)); sys.exit(0 if all(R.values()) else 1)
