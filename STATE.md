@@ -24,8 +24,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | `local/20261216-10` fix the §4A live binding (first) → `materialize` for the fold bundle (same card) | accepted: -01 … -08, -03 A builder; -09 returned |
-| **Compute** | `compute/20261216-09` §4A cost basis (small) → `-06` C M1 models (running) → `-06` D fold refits and the reduced-X fit after Local -10 | accepted: -06 A, -06 B, -08; -07 STOP |
-| **Writer** | `writer/20261216-05` two disclosure items (numbers available) | accepted: -01 … -04 (manuscript main 677f5e19) |
+| **Compute** | `compute/20261216-10` M1 scoring of the three large models → reduced-X fit (first, as soon as Local -10 lands) → `-06` D fold refits | accepted: -06 A, B, C, -08, -09; -07 STOP |
+| **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
 | **Science** | idle; LeadingOnes v3 ESCALATE, waits for the author; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
@@ -79,6 +79,12 @@ Inspected tips: coord/local 93ac86486, coord/compute 8abd22ddf, coord/writer 6b9
 **06:50 — compute -08 ACCEPTED.** A5 on L40S repeats exactly (64 inputs, difference 0). Deployed bin 0: median 0.0002, maximum 0.0034, no execution change on those 64 inputs; smallest distance to the execution price 0.4 %, so a rare change in a released campaign cannot be excluded, and nothing suggests a relevant effect. Both L40S together can carry the §4A lane. Comparison with the Ada vectors stays unavailable.
 Cost: the report's 72 GPU-h for the pilot assumes 32k-token prompts on all 80 calls. At D.3b averages the estimate is about 10 pair-hours; card -09 settles it.
 Inspected tips: coord/local 93ac86486, coord/compute 050604c40, coord/writer 6b9e96f92.
+
+**07:25 — compute -09 and -06 C ACCEPTED, writer -05 published.**
+- §4A pilot cost: 7.9 pair-hours central, 25.1 bounded (both L40S held), audit 4.3 CPU-h. This is the number for the stage record, not an allowance.
+- M1 D3-Mini: worse than the task training mean (0.0344 against 0.0213). Its large with/without gap is an artefact of the no-effect bin; on the 11 bins the edit makes the forecast worse. Record: reports/20261216-m1-d3mini-acceptance.md.
+- Local -10 is in its matched suite. Manuscript main 3476f259; the research pin follows with the next merge batch.
+Inspected tips: coord/local 93ac86486, coord/compute 8bbe73f39, coord/writer bc12f7676.
 
 ### Slots (reuse only; additions frozen at 321/32)
 

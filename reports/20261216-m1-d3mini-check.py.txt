@@ -1,0 +1,33 @@
+import sys,json,numpy as np,collections
+D='/ceph/dwong/qwen4_20261206/roster-decision-20261207/'
+T={}
+for l in open(D+'dev.targets.jsonl'):
+    d=json.loads(l); T[d['proposal_id']]=d
+R=[json.loads(l) for l in sys.stdin]
+Y=np.array([T[r['proposal_id']]['y'] for r in R]);W=np.array([r['with_edit'] for r in R]);N=np.array([r['without_edit'] for r in R])
+node=np.array([r['node'] for r in R]); start=[r['instance'] for r in R]
+c=lambda P:P[:,1:]/P[:,1:].sum(1,keepdims=True)
+def parts(P):
+    a=.5*(P[:,0]-Y[:,0])**2
+    b=.5*(1-Y[:,0])*((np.cumsum(c(P),1)[:,:-1]-np.cumsum(c(Y),1)[:,:-1])**2).mean(1)
+    return a,b
+te=lambda v:np.mean([v[node==n].mean() for n in sorted(set(node))])
+rng=np.random.default_rng(0); g=collections.defaultdict(list)
+for i,s in enumerate(start): g[s].append(i)
+k=list(g); draws=[np.concatenate([g[k[i]] for i in rng.choice(len(k),len(k))]) for _ in range(4000)]
+ci=lambda d:np.percentile([d[i].mean() for i in draws],[2.5,97.5]).round(5)
+aw,bw=parts(W);an,bn=parts(N)
+for n,a,b,P in (('with',aw,bw,W),('without',an,bn,N)):
+    print(n,'total',round((a+b).mean(),5),'no-op term',round(a.mean(),5),'conditional term',round(b.mean(),5),'cond task-eq',round(te(b),5),'p0 mean',round(P[:,0].mean(),3))
+d=bn-bw; print('conditional diff without-with',round(d.mean(),5),ci(d),'task-eq',round(te(d),5),'starts',len(k))
+for n in sorted(set(node)): print('  ',n,round(bw[node==n].mean(),4),round(bn[node==n].mean(),4))
+import os; print([f for f in os.listdir(D) if 'train' in f])
+tf=D+'train.targets.jsonl'
+if os.path.exists(tf):
+    tr=[json.loads(l) for l in open(tf)]; print('train rows',len(tr),sorted(tr[0])[:12])
+    key=lambda r:r.get('node') or r['proposal_id'].split(':')[1].rsplit('__s',1)[0]
+    m=collections.defaultdict(list)
+    for r in tr: m[key(r)].append(r['y'])
+    B=np.array([np.mean(m[n],0) for n in node]); ab,bb=parts(B)
+    print('task train mean total',round((ab+bb).mean(),5),'cond',round(bb.mean(),5))
+    e=(aw+bw)-(ab+bb); print('D3 with - train mean total',round(e.mean(),5),ci(e)); e=bw-bb; print('conditional only',round(e.mean(),5),ci(e))
