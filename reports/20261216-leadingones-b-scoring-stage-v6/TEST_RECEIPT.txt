@@ -1,0 +1,88 @@
+deepthought2, 16 Dec 2026, pinned interpreter in place, output redirected to a file. PASS lines 215, FAIL lines 0. Earlier v6 runs of the same day failed and led to changes: a fresh process with a CPU count of 0 was taken for missing counters; a memory dump after a CPU limit (operator changed); three planted cases were badly measured (tests changed, operator not).
+
+Python 3.14.5
+c27397da5541f67655be462e128ca3d3eb6e0a8eb0d39036896c9042529f4304  /work/dwong/paperb/dacbench_b_cpu_v1/uv-python/cpython-3.14.5-linux-x86_64-gnu/bin/python3.14
+Wed Dec 16 14:30:40 UTC 2026
+e0cddf97da800b6ddc51da6f2d9cc48462cb5b36e4c53cd237cc6b05754d7aa0  v6n/operator_score.py.txt
+953f6c5642730e3438e2134197e66cefe9fb4c9d4c9ece78acd3f681d792d2c5  v6n/operator_test.py.txt
+c226ce47fd9487abaee8813bb6bdeae8ce9535b3304702e09ee2779e77e2818f  v6n/scorer_checks.py.txt
+   {'allowance': {'admission_cpu': 60, 'child_cpu': 180, 'cpu_seconds': 1800, 'grace': 10, 'parent_cpu': 60, 'scorer_file': 125829120, 'scorer_stop': 1400, 'side_file': 8388608, 'total_bytes': 1073741824}, 'bytes_total': 31880358, 'bytes_written_cumulative': 32246394, 'complete': True, 'cpu_seconds_before_note': 5.039, 'cpu_seconds_bound': 73.757, 'cpu_seconds_custody_process': 1.282, 'free_after': 619853529088, 'identity': {'case': 'test-case', 'clearance': '34066e2d60d4089714ef07f77c5489d643cbe6e57af31c519bcb7c82e1569c9a', 'decision': '43b1735d098b7abb1781d5734c632ae2cf64c36ad78f73573d694ce371b66b4d', 'manifest': '003ec8d1d196d3ccbff393e129ec013ab3d95ed720139d30bdf402bf872b1a8d', 'operator': 'a4db41de5ab827a62fd7ecbde84c944bfc9c3cb0424cb01583b78a93881d71b4', 'plan_commit': 'b01356af0a38e4e187a2aa75b8c7c1b45c57ac73', 'receipt': '33d1845fcfb9bbcc39eb58f409b9b4cd99d18195ade310d744ef48f6f3
+   file 33554432 counter 33972987 disk 33606949
+   charged by reaping 4.0
+   charged by reaping 4.0
+   charged 4.1
+215 of 215
+optest_rc=0
+910f19f98abf7804943dbc82645086e3f1794ef3
+{
+ "checks": {
+  "mask_sampler_exhaustive_uniform": true,
+  "mask_sampler_seeded_equal": true,
+  "replay_offer_recomputed": true,
+  "context_action_hidden_from_draw": true,
+  "list_permutation_invariant": true,
+  "squared_errors_identical_across_prices": true,
+  "net_contrast_recomputed_with_agreements_zero": true,
+  "ties_skip_at_lower_mean_higher": true,
+  "learned_forecast_digests_equal_published_at_every_tag": true,
+  "replay_forecast_digests_equal_published_at_every_tag": true,
+  "tracking_changes_nothing": true,
+  "metric_keys_complete_unique": true,
+  "forecast_input_unchanged": true,
+  "configuration_sizes_correct_where_unequal": true,
+  "evaluation_lengths_never_reached": true
+ },
+ "comparisons": {
+  "learned": 40320,
+  "replay": 1075200
+ },
+ "cells_with_duplicate_prices": 2,
+ "lengths_seen": {
+  "10": 2228,
+  "20": 3360,
+  "50": 4256
+ },
+ "all_ok": true
+}
+checks_rc=0
+0
+Wed Dec 16 14:44:38 UTC 2026
+FINISHED
+
+PASS lines for the three points (the line "--verify accepts this FAILED record" follows each FAILED case and is left out here):
+PASS custody digest printed before the end
+PASS kernel counter agrees with the bytes on disk
+PASS partial custody note is not accepted
+PASS truncated custody note is not accepted
+PASS same length, 32246394 to 10000000: refused by the kept digest
+PASS   impossible, so refused also with its own digest
+PASS same length, 32246394 to 99999999: refused by the kept digest
+PASS   impossible, so refused also with its own digest
+PASS same length, 619853529088 to 619853529087: refused by the kept digest
+PASS same length, 73.757 to 73.755: refused by the kept digest
+PASS   impossible, so refused also with its own digest
+PASS same length, 5.039 to 5.032: refused by the kept digest
+PASS   impossible, so refused also with its own digest
+PASS same length, 1.282 to 1.285: refused by the kept digest
+PASS   impossible, so refused also with its own digest
+PASS valid JSON, refused: another operator in the identity
+PASS valid JSON, refused: another request in the identity
+PASS FAILED and sealed: 4,000 MiB rewritten at full speed on one open file
+PASS   the kernel stops at 32 MiB ever written; its counter agrees with the disk
+PASS FAILED and sealed: scorer tries to undo append-only: trunc
+PASS FAILED and sealed: scorer tries to undo append-only: ftrunc
+PASS FAILED and sealed: scorer tries to undo append-only: fcntl
+PASS FAILED and sealed: scorer tries to undo append-only: reopen
+PASS   log stops at its limit
+PASS FAILED and sealed: scorer aborts: no memory dump, the write counter stays at the bytes on disk
+PASS   the host's dump service has no entry
+PASS scorer ends before it reaps a living child: its 4 s are charged
+PASS scorer killed with an ended, unreaped child: its 4 s are charged
+PASS FAILED and sealed: limit passed after the last reading, scorer already gone
+PASS   the full amount is in the record
+PASS git helper ends before its child that used 4 s: charged
+PASS refused, recorded, consumed: admission helper that writes a file
+PASS refused, recorded, consumed: child subreaper not available
+PASS refused, recorded, consumed: process counters cannot be read
+PASS FAILED and sealed: process counters fail during the scoring
+PASS FAILED and sealed: intent cannot be written

@@ -8,6 +8,7 @@ Both digests are printed; the custody digest before the note gets its name. They
 
 Writes are bounded by the kernel, not by reading a counter. Every file is opened once, as a new file. The scorer's files and
 its log are append-only, so each written byte makes its file longer, and RLIMIT_FSIZE ends that. Helpers may write no file.
+No process may leave a memory dump: it would hold scores outside the sealed directory.
 CPU: every orphan of the operator is handed to the operator (child subreaper) and reaped, so its CPU is charged here.
 
 Reading of the sealed files, two kinds, listed in READS:
@@ -171,6 +172,7 @@ def admit(m, msha, receipt, plan):
     need(A["admission_cpu"] < A["scorer_stop"] and A["scorer_stop"] + A["child_cpu"] + A["parent_cpu"] + 3 * A["grace"] <= A["cpu_seconds"], "CPU parts exceed the allowance")
     need(5 * A["scorer_file"] + 12 * A["side_file"] <= A["total_bytes"], "file limits exceed the allowance")
     need(all(resource.getrlimit(k)[1] == resource.RLIM_INFINITY for k in (resource.RLIMIT_CPU, resource.RLIMIT_FSIZE)), "inherited hard limits")
+    need(resource.getrlimit(resource.RLIMIT_CORE) == (1, 1), "memory dumps")
     need(sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode, "interpreter flags")
     need(sys.executable == rt["interpreter"] and sha(Path(sys.prefix) / "pyvenv.cfg") == rt["pyvenv_sha256"], "named interpreter environment")
     need(re.fullmatch(r"[0-9a-f]{40}", plan), "PLAN commit")
@@ -282,7 +284,8 @@ def accounting():
     """Orphans come to this process, and the kernel's counters can be read."""
     libc, flag = ctypes.CDLL(None, use_errno=True), ctypes.c_int(0)
     need(libc.prctl(36, 1, 0, 0, 0) == 0 and libc.prctl(37, ctypes.byref(flag), 0, 0, 0) == 0 and flag.value == 1, "child subreaper")
-    need(live_cpu([os.getpid()]) > 0 and written() >= 0, "process accounting is not available")
+    own = used()  # the second source for the same number; /proc counts in steps of 0.01 s
+    need(own - 0.05 < live_cpu([os.getpid()]) < own + 1 and written() >= 0, "process accounting is not available")
 
 
 def drain(sid):
@@ -584,6 +587,7 @@ def main(argv):
             print("REFUSED STOP: the one start is already consumed")
             return 2
     try:
+        resource.setrlimit(resource.RLIMIT_CORE, (1, 1))  # no memory dump of any process: 1 is the value that also stops a dump into a pipe
         signal.signal(signal.SIGXCPU, interrupted)
         for k, soft in ((resource.RLIMIT_CPU, A["parent_cpu"]), (resource.RLIMIT_FSIZE, A["side_file"])):
             hard = resource.getrlimit(k)[1]
