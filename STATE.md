@@ -26,7 +26,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | **Local** | `local/20261216-09` (first fix the LeadingOnes scorer -08, then bind F, X, L; fit script for reduced X) → `-03` A fold builder (in -07's file) → `-05` Paper C (P1) | accepted: -01, -02, -03 C, -04 (components), -06, -07 (d5caed2a) |
 | **Compute** | `compute/20261216-08` §4A lane on two L40S → `-06` C M1 D3-Mini (download running) → `-06` D fold refits when Local hands over | accepted: -06 A, -06 B; -07 STOP (refused at admission, no computation) |
 | **Writer** | `writer/20261216-04` §4A branch text | accepted: -01, -02, -03 (manuscript main 1fafb477) |
-| **Science** | idle; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
+| **Science** | idle; LeadingOnes v3 ESCALATE, waits for the author; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
@@ -62,6 +62,8 @@ Inspected tips: coord/local 1d361f5e2, coord/compute b12ad787e, coord/writer 656
 - **LeadingOnes fit v2: refused at the runtime check after 10 s, nothing computed.** Coordinator's omission: the BLAS list order varies between processes. v3 (order-independent admission, manifest 70a1c238…) is with Science, case 20261216-b-leadingones-fit-v3, digest 1d0dbcf6….
 - **Five-unit merge 8ecdf2a40: matched suite clean** (187 = 187 failing ids; 5,295 against 5,237 passed). Publication follows after the PLAN row merge check (a3e98cb7b).
 Inspected tips: coord/local d34ba5b7e, coord/compute 8abd22ddf, coord/writer 478583ced.
+
+**05:50 — LeadingOnes fit v3: Science ESCALATE** (1d0dbcf6…). The admission change is judged sound, but the one approved attempt is spent and nobody below the author can add one. LeadingOnes fit and validation stay stopped. Ledger and full pins: reports/20261216-leadingones-b-fit-stage-v3/ATTEMPT_LEDGER.md. After the author's answer: PLAN row, then one short Science check of authority and provenance only. The rest of the queue runs under the owner restart and does not depend on this.
 
 ### Slots (reuse only; additions frozen at 321/32)
 
