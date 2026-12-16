@@ -51,6 +51,9 @@ G2_REL = "docs/r1/reports/d3_g2_20261127/d3_constants.json"
 G2_SHA256 = "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93"
 G2_C_EXPECTED = (-1.3, 0.3, 2.85, -0.1, -0.05, -0.75, -0.8)
 DONOR_LOOKUP_DOMAIN = "paperb-a4-donor/v1"
+X_MODEL_SCHEMA = "paperb_a4_reduced_x_model/v1"
+X_K_NEIGHBORS = 20
+X_SHRINKAGE = 10
 
 
 class A4Error(ValueError):
@@ -448,6 +451,96 @@ class ContextModel:
             pred = (neigh.sum(axis=0) + 10.0 * m["T"]) / (k + 10.0)
             out.append(pred / pred.sum())
         return out
+
+    def to_payload(self) -> dict:
+        """Serializable frozen model payload (the same schema ``fit_rows`` writes to model.json)."""
+        if not self.fitted:
+            raise A4Error("X model is not fitted")
+        return {
+            "schema": X_MODEL_SCHEMA,
+            "mode": self.mode,
+            "reason": getattr(self, "mode_reason", ""),
+            "features": list(self.feature_names),
+            "base_features": list(self.base_features),
+            "modes": list(self.modes),
+            "second_mode": self.second_mode,
+            "k_neighbors": X_K_NEIGHBORS,
+            "shrinkage": X_SHRINKAGE,
+            "tasks": {
+                task: {
+                    "means": [float(x) for x in m["means"]],
+                    "sds": [float(x) for x in m["sds"]],
+                    "ids": list(m["ids"]),
+                    "X": np.asarray(m["X"], float).tolist(),
+                    "Y": np.asarray(m["Y"], float).tolist(),
+                    "T": [float(x) for x in m["T"]],
+                }
+                for task, m in sorted(self._by_task.items())
+            },
+        }
+
+    @classmethod
+    def from_payload(cls, payload: Mapping) -> "ContextModel":
+        """Rebuild a frozen X model from ``model.json`` content, failing closed on any inconsistency."""
+        if not isinstance(payload, Mapping):
+            raise A4Error("X model payload must be a mapping")
+        if payload.get("schema") != X_MODEL_SCHEMA:
+            raise A4Error(f"unexpected X model schema {payload.get('schema')!r}")
+        mode = payload.get("mode")
+        if mode not in ("reduced", "full"):
+            raise A4Error(f"invalid X model mode {mode!r}")
+        if payload.get("k_neighbors") != X_K_NEIGHBORS or payload.get("shrinkage") != X_SHRINKAGE:
+            raise A4Error("X model k_neighbors/shrinkage differ from the frozen 20/10 values")
+        base = list(payload.get("base_features") or [])
+        features = list(payload.get("features") or [])
+        expected_base = list(X_BASE_FEATURES) + (["masked_dropped_lines"] if mode == "full" else [])
+        expected_features = expected_base + list(X_MISSING_INDICATORS) + ["mode_is_second"]
+        if base != expected_base or features != expected_features:
+            raise A4Error("X model feature schema differs from the frozen context model")
+        modes = payload.get("modes")
+        if not isinstance(modes, list) or not modes or len(modes) > 2 or modes != sorted(modes):
+            raise A4Error("X model modes are invalid")
+        second = payload.get("second_mode")
+        if (len(modes) == 2 and second != modes[1]) or (len(modes) == 1 and second is not None):
+            raise A4Error("X model second_mode is inconsistent with modes")
+        tasks = payload.get("tasks")
+        if not isinstance(tasks, Mapping) or not tasks:
+            raise A4Error("X model has no task tables")
+        model = cls(expected_training_rows=None)
+        model.mode = mode
+        model.mode_reason = str(payload.get("reason", ""))
+        model.base_features = base
+        model.feature_names = features
+        model.modes = list(modes)
+        model.second_mode = second
+        model._by_task = {}
+        width = len(features)
+        base_width = len(base)
+        for task, item in tasks.items():
+            if not isinstance(task, str) or not task or not isinstance(item, Mapping):
+                raise A4Error("X model task table is malformed")
+            means = np.asarray(item.get("means"), dtype=float)
+            sds = np.asarray(item.get("sds"), dtype=float)
+            ids = item.get("ids")
+            X = np.asarray(item.get("X"), dtype=float)
+            Y = np.asarray(item.get("Y"), dtype=float)
+            T = np.asarray(item.get("T"), dtype=float)
+            if means.shape != (base_width,) or sds.shape != (base_width,) or \
+                    not np.all(np.isfinite(means)) or not np.all(np.isfinite(sds)) or np.any(sds < 0):
+                raise A4Error(f"{task}: X model means/sds are invalid")
+            if not isinstance(ids, list) or not ids or any(not isinstance(i, str) or not i for i in ids) or \
+                    len(set(ids)) != len(ids):
+                raise A4Error(f"{task}: X model ids are invalid")
+            n = len(ids)
+            if X.shape != (n, width) or Y.shape != (n, N_BINS) or T.shape != (N_BINS,) or \
+                    not np.all(np.isfinite(X)) or not np.all(np.isfinite(Y)) or \
+                    not np.all(np.isfinite(T)) or np.any(Y < 0) or np.any(T < 0) or \
+                    np.any(np.abs(Y.sum(axis=1) - 1.0) > 1e-6) or abs(float(T.sum()) - 1.0) > 1e-6:
+                raise A4Error(f"{task}: X model arrays are invalid")
+            model._by_task[task] = {"means": means.tolist(), "sds": sds.tolist(),
+                                    "ids": list(ids), "X": X, "Y": Y, "T": T}
+        model.fitted = True
+        return model
 
 
 # ---------------------------------------------------------------------------- shared F/M/X rule layer
