@@ -1,0 +1,25 @@
+hostname=deepthought2
+utc=2026-12-16T10:53:31Z
+src_head=afc57eb864c4094bb3720108ce88e0e91034c329
+src_status_porcelain=0
+harness_head=9bb416805175149eb87b71f28d77530572aa4bce
+harness_status_porcelain=0
+cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d  x_model.json
+499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb  roster.json
+ccd71202a345994245ccf2b4758667d3d00bf141d3420aaf2333a92d0802bc4d  pins-full.json
+49999b393000e35708d3754e6936aadd0582912105b2fff66ddddad362609f4e  pins-first-pair.json
+6016940c2bfa91a85dba931456df8ba11f431cbf3b47dd92a9f7dba322fc0182  observed.json
+68f5d69bc78b0b36576019f6303ac4f5c9137e67bf0da92e3e62e7b0c9e5afaf  observed_check.json
+976bf9905963f4b134691b1dbcc009e93f2b1894013652032b826be425df8e22  dry_run_full.json
+b0493a664e714ea29c0d6ea6461b88bf2dabc7bf30deb2a5e2cefee00e8fa5bc  dry_run_first_pair.json
+464ab98be23fcfef61dcc1edc192e1a165268a1538294f825088c7b9d701d113  service_aa_t0.py
+fc515b9a0e6bc80c62ca60e01bde799466ffdd7522496ee33a9b60bbe47951b0  run_services.sh
+tmuxpbc=0
+519370 bash -c set -e; cd /tmp/pbc-20261216-15-a4-pins; echo "hostname=$(hostname)"; echo "utc=$(date -u +%FT%TZ)"; echo "src_head=$(git -C src rev-parse HEAD)"; echo "src_status_porcelain=$(git -C src status --porcelain | wc -l)"; echo "harness_head=$(git -C harness rev-parse HEAD)"; echo "harness_status_porcelain=$(git -C harness status --porcelain | wc -l)"; sha256sum x_model.json roster.json pins-full.json pins-first-pair.json observed.json observed_check.json dry_run_full.json dry_run_first_pair.json service_aa_t0.py run_services.sh; echo "tmuxpbc=$(tmux list-sessions 2>/dev/null | grep -c pbc-20261216-15 || true)"; pgrep -af "service_aa_t0|llama-server.*18087|pbc-20261216-15" || true; echo "--- after_exit ---"; cat services/after_exit.txt
+--- after_exit ---
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, NVIDIA L40S, 14682 MiB, 30786 MiB, 46068 MiB, 570.211.01
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, NVIDIA L40S, 13560 MiB, 31908 MiB, 46068 MiB, 570.211.01
+GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 70980, python, 13054 MiB
+GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 294254, python3, 1614 MiB
+GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 419658, python, 12690 MiB
+GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 110534, python, 856 MiB

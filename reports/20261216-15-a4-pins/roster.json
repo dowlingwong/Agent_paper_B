@@ -1,0 +1,1266 @@
+{
+ "audit_block": [
+  11200001,
+  11200560
+ ],
+ "audit_k": 10,
+ "audit_reserved_block": [
+  11200001,
+  11204830
+ ],
+ "confirmation_block": [
+  11100001,
+  11100427
+ ],
+ "roster_sha256": "7bf45ec34788bc70fd566bc29f7f6ac0d2467316438a2c2db7405de8d6585b79",
+ "schema": "paperb_a4_seed_roster/v1",
+ "seed": 20261216,
+ "start_block": [
+  11000001,
+  11000056
+ ],
+ "starts": [
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200001,
+    11200002,
+    11200003,
+    11200004,
+    11200005,
+    11200006,
+    11200007,
+    11200008,
+    11200009,
+    11200010
+   ],
+   "campaign_id": "digits_mlp__s11000001",
+   "order": 0,
+   "start_seed": 11000001,
+   "task": "digits_mlp"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200011,
+    11200012,
+    11200013,
+    11200014,
+    11200015,
+    11200016,
+    11200017,
+    11200018,
+    11200019,
+    11200020
+   ],
+   "campaign_id": "digits_mlp__s11000002",
+   "order": 1,
+   "start_seed": 11000002,
+   "task": "digits_mlp"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200021,
+    11200022,
+    11200023,
+    11200024,
+    11200025,
+    11200026,
+    11200027,
+    11200028,
+    11200029,
+    11200030
+   ],
+   "campaign_id": "digits_mlp__s11000003",
+   "order": 2,
+   "start_seed": 11000003,
+   "task": "digits_mlp"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200031,
+    11200032,
+    11200033,
+    11200034,
+    11200035,
+    11200036,
+    11200037,
+    11200038,
+    11200039,
+    11200040
+   ],
+   "campaign_id": "digits_mlp__s11000004",
+   "order": 3,
+   "start_seed": 11000004,
+   "task": "digits_mlp"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200041,
+    11200042,
+    11200043,
+    11200044,
+    11200045,
+    11200046,
+    11200047,
+    11200048,
+    11200049,
+    11200050
+   ],
+   "campaign_id": "digits_mlp__s11000005",
+   "order": 4,
+   "start_seed": 11000005,
+   "task": "digits_mlp"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200051,
+    11200052,
+    11200053,
+    11200054,
+    11200055,
+    11200056,
+    11200057,
+    11200058,
+    11200059,
+    11200060
+   ],
+   "campaign_id": "digits_mlp__s11000006",
+   "order": 5,
+   "start_seed": 11000006,
+   "task": "digits_mlp"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200061,
+    11200062,
+    11200063,
+    11200064,
+    11200065,
+    11200066,
+    11200067,
+    11200068,
+    11200069,
+    11200070
+   ],
+   "campaign_id": "digits_mlp__s11000007",
+   "order": 6,
+   "start_seed": 11000007,
+   "task": "digits_mlp"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200071,
+    11200072,
+    11200073,
+    11200074,
+    11200075,
+    11200076,
+    11200077,
+    11200078,
+    11200079,
+    11200080
+   ],
+   "campaign_id": "digits_mlp__s11000008",
+   "order": 7,
+   "start_seed": 11000008,
+   "task": "digits_mlp"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200081,
+    11200082,
+    11200083,
+    11200084,
+    11200085,
+    11200086,
+    11200087,
+    11200088,
+    11200089,
+    11200090
+   ],
+   "campaign_id": "openml_breast_w__s11000009",
+   "order": 8,
+   "start_seed": 11000009,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200091,
+    11200092,
+    11200093,
+    11200094,
+    11200095,
+    11200096,
+    11200097,
+    11200098,
+    11200099,
+    11200100
+   ],
+   "campaign_id": "openml_breast_w__s11000010",
+   "order": 9,
+   "start_seed": 11000010,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200101,
+    11200102,
+    11200103,
+    11200104,
+    11200105,
+    11200106,
+    11200107,
+    11200108,
+    11200109,
+    11200110
+   ],
+   "campaign_id": "openml_breast_w__s11000011",
+   "order": 10,
+   "start_seed": 11000011,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200111,
+    11200112,
+    11200113,
+    11200114,
+    11200115,
+    11200116,
+    11200117,
+    11200118,
+    11200119,
+    11200120
+   ],
+   "campaign_id": "openml_breast_w__s11000012",
+   "order": 11,
+   "start_seed": 11000012,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200121,
+    11200122,
+    11200123,
+    11200124,
+    11200125,
+    11200126,
+    11200127,
+    11200128,
+    11200129,
+    11200130
+   ],
+   "campaign_id": "openml_breast_w__s11000013",
+   "order": 12,
+   "start_seed": 11000013,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200131,
+    11200132,
+    11200133,
+    11200134,
+    11200135,
+    11200136,
+    11200137,
+    11200138,
+    11200139,
+    11200140
+   ],
+   "campaign_id": "openml_breast_w__s11000014",
+   "order": 13,
+   "start_seed": 11000014,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200141,
+    11200142,
+    11200143,
+    11200144,
+    11200145,
+    11200146,
+    11200147,
+    11200148,
+    11200149,
+    11200150
+   ],
+   "campaign_id": "openml_breast_w__s11000015",
+   "order": 14,
+   "start_seed": 11000015,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200151,
+    11200152,
+    11200153,
+    11200154,
+    11200155,
+    11200156,
+    11200157,
+    11200158,
+    11200159,
+    11200160
+   ],
+   "campaign_id": "openml_breast_w__s11000016",
+   "order": 15,
+   "start_seed": 11000016,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200161,
+    11200162,
+    11200163,
+    11200164,
+    11200165,
+    11200166,
+    11200167,
+    11200168,
+    11200169,
+    11200170
+   ],
+   "campaign_id": "openml_climate__s11000017",
+   "order": 16,
+   "start_seed": 11000017,
+   "task": "openml_climate"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200171,
+    11200172,
+    11200173,
+    11200174,
+    11200175,
+    11200176,
+    11200177,
+    11200178,
+    11200179,
+    11200180
+   ],
+   "campaign_id": "openml_climate__s11000018",
+   "order": 17,
+   "start_seed": 11000018,
+   "task": "openml_climate"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200181,
+    11200182,
+    11200183,
+    11200184,
+    11200185,
+    11200186,
+    11200187,
+    11200188,
+    11200189,
+    11200190
+   ],
+   "campaign_id": "openml_climate__s11000019",
+   "order": 18,
+   "start_seed": 11000019,
+   "task": "openml_climate"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200191,
+    11200192,
+    11200193,
+    11200194,
+    11200195,
+    11200196,
+    11200197,
+    11200198,
+    11200199,
+    11200200
+   ],
+   "campaign_id": "openml_climate__s11000020",
+   "order": 19,
+   "start_seed": 11000020,
+   "task": "openml_climate"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200201,
+    11200202,
+    11200203,
+    11200204,
+    11200205,
+    11200206,
+    11200207,
+    11200208,
+    11200209,
+    11200210
+   ],
+   "campaign_id": "openml_climate__s11000021",
+   "order": 20,
+   "start_seed": 11000021,
+   "task": "openml_climate"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200211,
+    11200212,
+    11200213,
+    11200214,
+    11200215,
+    11200216,
+    11200217,
+    11200218,
+    11200219,
+    11200220
+   ],
+   "campaign_id": "openml_climate__s11000022",
+   "order": 21,
+   "start_seed": 11000022,
+   "task": "openml_climate"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200221,
+    11200222,
+    11200223,
+    11200224,
+    11200225,
+    11200226,
+    11200227,
+    11200228,
+    11200229,
+    11200230
+   ],
+   "campaign_id": "openml_climate__s11000023",
+   "order": 22,
+   "start_seed": 11000023,
+   "task": "openml_climate"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200231,
+    11200232,
+    11200233,
+    11200234,
+    11200235,
+    11200236,
+    11200237,
+    11200238,
+    11200239,
+    11200240
+   ],
+   "campaign_id": "openml_climate__s11000024",
+   "order": 23,
+   "start_seed": 11000024,
+   "task": "openml_climate"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200241,
+    11200242,
+    11200243,
+    11200244,
+    11200245,
+    11200246,
+    11200247,
+    11200248,
+    11200249,
+    11200250
+   ],
+   "campaign_id": "openml_credit_approval__s11000025",
+   "order": 24,
+   "start_seed": 11000025,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200251,
+    11200252,
+    11200253,
+    11200254,
+    11200255,
+    11200256,
+    11200257,
+    11200258,
+    11200259,
+    11200260
+   ],
+   "campaign_id": "openml_credit_approval__s11000026",
+   "order": 25,
+   "start_seed": 11000026,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200261,
+    11200262,
+    11200263,
+    11200264,
+    11200265,
+    11200266,
+    11200267,
+    11200268,
+    11200269,
+    11200270
+   ],
+   "campaign_id": "openml_credit_approval__s11000027",
+   "order": 26,
+   "start_seed": 11000027,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200271,
+    11200272,
+    11200273,
+    11200274,
+    11200275,
+    11200276,
+    11200277,
+    11200278,
+    11200279,
+    11200280
+   ],
+   "campaign_id": "openml_credit_approval__s11000028",
+   "order": 27,
+   "start_seed": 11000028,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200281,
+    11200282,
+    11200283,
+    11200284,
+    11200285,
+    11200286,
+    11200287,
+    11200288,
+    11200289,
+    11200290
+   ],
+   "campaign_id": "openml_credit_approval__s11000029",
+   "order": 28,
+   "start_seed": 11000029,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200291,
+    11200292,
+    11200293,
+    11200294,
+    11200295,
+    11200296,
+    11200297,
+    11200298,
+    11200299,
+    11200300
+   ],
+   "campaign_id": "openml_credit_approval__s11000030",
+   "order": 29,
+   "start_seed": 11000030,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200301,
+    11200302,
+    11200303,
+    11200304,
+    11200305,
+    11200306,
+    11200307,
+    11200308,
+    11200309,
+    11200310
+   ],
+   "campaign_id": "openml_credit_approval__s11000031",
+   "order": 30,
+   "start_seed": 11000031,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200311,
+    11200312,
+    11200313,
+    11200314,
+    11200315,
+    11200316,
+    11200317,
+    11200318,
+    11200319,
+    11200320
+   ],
+   "campaign_id": "openml_credit_approval__s11000032",
+   "order": 31,
+   "start_seed": 11000032,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200321,
+    11200322,
+    11200323,
+    11200324,
+    11200325,
+    11200326,
+    11200327,
+    11200328,
+    11200329,
+    11200330
+   ],
+   "campaign_id": "openml_ionosphere__s11000033",
+   "order": 32,
+   "start_seed": 11000033,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200331,
+    11200332,
+    11200333,
+    11200334,
+    11200335,
+    11200336,
+    11200337,
+    11200338,
+    11200339,
+    11200340
+   ],
+   "campaign_id": "openml_ionosphere__s11000034",
+   "order": 33,
+   "start_seed": 11000034,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200341,
+    11200342,
+    11200343,
+    11200344,
+    11200345,
+    11200346,
+    11200347,
+    11200348,
+    11200349,
+    11200350
+   ],
+   "campaign_id": "openml_ionosphere__s11000035",
+   "order": 34,
+   "start_seed": 11000035,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200351,
+    11200352,
+    11200353,
+    11200354,
+    11200355,
+    11200356,
+    11200357,
+    11200358,
+    11200359,
+    11200360
+   ],
+   "campaign_id": "openml_ionosphere__s11000036",
+   "order": 35,
+   "start_seed": 11000036,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200361,
+    11200362,
+    11200363,
+    11200364,
+    11200365,
+    11200366,
+    11200367,
+    11200368,
+    11200369,
+    11200370
+   ],
+   "campaign_id": "openml_ionosphere__s11000037",
+   "order": 36,
+   "start_seed": 11000037,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200371,
+    11200372,
+    11200373,
+    11200374,
+    11200375,
+    11200376,
+    11200377,
+    11200378,
+    11200379,
+    11200380
+   ],
+   "campaign_id": "openml_ionosphere__s11000038",
+   "order": 37,
+   "start_seed": 11000038,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200381,
+    11200382,
+    11200383,
+    11200384,
+    11200385,
+    11200386,
+    11200387,
+    11200388,
+    11200389,
+    11200390
+   ],
+   "campaign_id": "openml_ionosphere__s11000039",
+   "order": 38,
+   "start_seed": 11000039,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200391,
+    11200392,
+    11200393,
+    11200394,
+    11200395,
+    11200396,
+    11200397,
+    11200398,
+    11200399,
+    11200400
+   ],
+   "campaign_id": "openml_ionosphere__s11000040",
+   "order": 39,
+   "start_seed": 11000040,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200401,
+    11200402,
+    11200403,
+    11200404,
+    11200405,
+    11200406,
+    11200407,
+    11200408,
+    11200409,
+    11200410
+   ],
+   "campaign_id": "openml_sonar__s11000041",
+   "order": 40,
+   "start_seed": 11000041,
+   "task": "openml_sonar"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200411,
+    11200412,
+    11200413,
+    11200414,
+    11200415,
+    11200416,
+    11200417,
+    11200418,
+    11200419,
+    11200420
+   ],
+   "campaign_id": "openml_sonar__s11000042",
+   "order": 41,
+   "start_seed": 11000042,
+   "task": "openml_sonar"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200421,
+    11200422,
+    11200423,
+    11200424,
+    11200425,
+    11200426,
+    11200427,
+    11200428,
+    11200429,
+    11200430
+   ],
+   "campaign_id": "openml_sonar__s11000043",
+   "order": 42,
+   "start_seed": 11000043,
+   "task": "openml_sonar"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200431,
+    11200432,
+    11200433,
+    11200434,
+    11200435,
+    11200436,
+    11200437,
+    11200438,
+    11200439,
+    11200440
+   ],
+   "campaign_id": "openml_sonar__s11000044",
+   "order": 43,
+   "start_seed": 11000044,
+   "task": "openml_sonar"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200441,
+    11200442,
+    11200443,
+    11200444,
+    11200445,
+    11200446,
+    11200447,
+    11200448,
+    11200449,
+    11200450
+   ],
+   "campaign_id": "openml_sonar__s11000045",
+   "order": 44,
+   "start_seed": 11000045,
+   "task": "openml_sonar"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200451,
+    11200452,
+    11200453,
+    11200454,
+    11200455,
+    11200456,
+    11200457,
+    11200458,
+    11200459,
+    11200460
+   ],
+   "campaign_id": "openml_sonar__s11000046",
+   "order": 45,
+   "start_seed": 11000046,
+   "task": "openml_sonar"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200461,
+    11200462,
+    11200463,
+    11200464,
+    11200465,
+    11200466,
+    11200467,
+    11200468,
+    11200469,
+    11200470
+   ],
+   "campaign_id": "openml_sonar__s11000047",
+   "order": 46,
+   "start_seed": 11000047,
+   "task": "openml_sonar"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200471,
+    11200472,
+    11200473,
+    11200474,
+    11200475,
+    11200476,
+    11200477,
+    11200478,
+    11200479,
+    11200480
+   ],
+   "campaign_id": "openml_sonar__s11000048",
+   "order": 47,
+   "start_seed": 11000048,
+   "task": "openml_sonar"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200481,
+    11200482,
+    11200483,
+    11200484,
+    11200485,
+    11200486,
+    11200487,
+    11200488,
+    11200489,
+    11200490
+   ],
+   "campaign_id": "tabular_mlp__s11000049",
+   "order": 48,
+   "start_seed": 11000049,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200491,
+    11200492,
+    11200493,
+    11200494,
+    11200495,
+    11200496,
+    11200497,
+    11200498,
+    11200499,
+    11200500
+   ],
+   "campaign_id": "tabular_mlp__s11000050",
+   "order": 49,
+   "start_seed": 11000050,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200501,
+    11200502,
+    11200503,
+    11200504,
+    11200505,
+    11200506,
+    11200507,
+    11200508,
+    11200509,
+    11200510
+   ],
+   "campaign_id": "tabular_mlp__s11000051",
+   "order": 50,
+   "start_seed": 11000051,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200511,
+    11200512,
+    11200513,
+    11200514,
+    11200515,
+    11200516,
+    11200517,
+    11200518,
+    11200519,
+    11200520
+   ],
+   "campaign_id": "tabular_mlp__s11000052",
+   "order": 51,
+   "start_seed": 11000052,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200521,
+    11200522,
+    11200523,
+    11200524,
+    11200525,
+    11200526,
+    11200527,
+    11200528,
+    11200529,
+    11200530
+   ],
+   "campaign_id": "tabular_mlp__s11000053",
+   "order": 52,
+   "start_seed": 11000053,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200531,
+    11200532,
+    11200533,
+    11200534,
+    11200535,
+    11200536,
+    11200537,
+    11200538,
+    11200539,
+    11200540
+   ],
+   "campaign_id": "tabular_mlp__s11000054",
+   "order": 53,
+   "start_seed": 11000054,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200541,
+    11200542,
+    11200543,
+    11200544,
+    11200545,
+    11200546,
+    11200547,
+    11200548,
+    11200549,
+    11200550
+   ],
+   "campaign_id": "tabular_mlp__s11000055",
+   "order": 54,
+   "start_seed": 11000055,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200551,
+    11200552,
+    11200553,
+    11200554,
+    11200555,
+    11200556,
+    11200557,
+    11200558,
+    11200559,
+    11200560
+   ],
+   "campaign_id": "tabular_mlp__s11000056",
+   "order": 55,
+   "start_seed": 11000056,
+   "task": "tabular_mlp"
+  }
+ ],
+ "starts_per_task": 8,
+ "tasks": [
+  "digits_mlp",
+  "openml_breast_w",
+  "openml_climate",
+  "openml_credit_approval",
+  "openml_ionosphere",
+  "openml_sonar",
+  "tabular_mlp"
+ ]
+}

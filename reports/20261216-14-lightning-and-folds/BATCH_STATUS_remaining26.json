@@ -1,0 +1,11 @@
+{
+ "batch": "remaining26",
+ "fits_done": 1,
+ "labels": [
+  "f0_lr1e-5_s1"
+ ],
+ "status": "running",
+ "task": "compute/20261216-12",
+ "updated_utc": "2026-12-16T10:28:05Z",
+ "used_gpu_s_all_fits": 4459
+}

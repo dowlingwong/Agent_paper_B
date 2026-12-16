@@ -1,0 +1,20 @@
+utc=2026-12-16T10:53:34Z
+STATUS=lightning_rc=0 utc=2026-12-16T10:30:32Z
+files:
+before.txt
+binding.json
+known_answer_refusal.json
+mem_before.txt
+provenance.json
+run.log
+SHA256SUMS
+STATUS
+pgrep_refusal_or_score:
+519464 bash -c set +e; OUT=/ceph/dwong/m1-scoring-20261216/pbc-20261216-14-lightning-rescore; echo "utc=$(date -u +%FT%TZ)"; echo "STATUS=$(cat $OUT/STATUS)"; echo "files:"; ls -1 $OUT; echo "pgrep_refusal_or_score:"; pgrep -af "pbc-20261216-14|score_lightning_chat" || true; echo "rows_file_present:"; test -e $OUT/lightning_rows.jsonl && echo yes || echo no; echo "nvidia_smi_apps:"; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader 2>&1
+rows_file_present:
+no
+nvidia_smi_apps:
+70980, python, 13054 MiB
+294254, python3, 1614 MiB
+419658, python, 12690 MiB
+110534, python, 856 MiB

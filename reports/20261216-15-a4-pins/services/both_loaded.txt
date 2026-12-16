@@ -1,0 +1,9 @@
+host=deepthought2 utc=2026-12-16T10:36:57Z
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, NVIDIA L40S, 46068 MiB, 36247 MiB, 9221 MiB, 570.211.01
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, NVIDIA L40S, 46068 MiB, 22253 MiB, 23215 MiB, 570.211.01
+GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 70980, python, 13054 MiB
+GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 294254, python3, 1614 MiB
+GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 436992, /ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server, 21560 MiB
+GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 419658, python, 12690 MiB
+GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 110534, python, 856 MiB
+GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 421535, /home/dwong/anaconda3/bin/python3, 8688 MiB

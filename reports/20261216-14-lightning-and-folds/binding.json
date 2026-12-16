@@ -1,0 +1,44 @@
+{
+ "category_token_ids": {
+  "0": 1349,
+  "1": 1398,
+  "10": 1550,
+  "11": 1424,
+  "2": 1359,
+  "3": 1407,
+  "4": 1436,
+  "5": 1439,
+  "6": 1461,
+  "7": 1443,
+  "8": 1362,
+  "9": 1507
+ },
+ "chat_template_prefix": "<|im_start|>system\n<|im_end|>\n<|im_start|>user\n",
+ "chat_template_sha256": "4c616391afdb5b18c48a279dae5a78a1c812367a95e79f20cedad8882ab407f4",
+ "chat_template_suffix": "<|im_end|>\n<|im_start|>assistant\n<think></think>",
+ "identifiers": {
+  "0": " A",
+  "1": " B",
+  "10": " K",
+  "11": " L",
+  "2": " C",
+  "3": " D",
+  "4": " E",
+  "5": " F",
+  "6": " G",
+  "7": " H",
+  "8": " I",
+  "9": " J"
+ },
+ "input_mode": "chat_template",
+ "mode": "next_token_logits_common_prefix",
+ "note": "The Lightning readout is taken after one fixed common prefix over 12 verified single-token category identifiers. Record the reasoning mode and the chosen input mode with the binding; changing the reasoning mode or input mode in a way that changes tokenisation, the prefix token IDs or any identifier token ID is an incompatible interface and a coverage result, not a silent re-bind.",
+ "prefix": "Forecast category:",
+ "prefix_token_ids": [
+  46142,
+  8799,
+  11147,
+  1058
+ ],
+ "reasoning_mode": "chat_template_enable_thinking_false"
+}

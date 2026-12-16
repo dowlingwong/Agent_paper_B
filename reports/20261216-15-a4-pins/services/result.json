@@ -1,0 +1,257 @@
+{
+ "aa": {
+  "all_equal": true,
+  "calls": [
+   {
+    "call": 1,
+    "finish_reason": "stop",
+    "text": "OK1",
+    "text_sha256": "b6ea114aeaec20998fd6b88833e627269d4e840a427f3678e461394fa6ae13e4",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 70.859,
+     "predicted_n": 3,
+     "predicted_per_second": 28.225066681720037,
+     "predicted_per_token_ms": 35.4295,
+     "prompt_ms": 279.443,
+     "prompt_n": 54,
+     "prompt_per_second": 193.24155552295102,
+     "prompt_per_token_ms": 5.17487037037037
+    },
+    "usage": {
+     "completion_tokens": 3,
+     "prompt_tokens": 54,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 57
+    },
+    "wall_s": 0.35344160348176956
+   },
+   {
+    "call": 2,
+    "finish_reason": "stop",
+    "text": "OK1",
+    "text_sha256": "b6ea114aeaec20998fd6b88833e627269d4e840a427f3678e461394fa6ae13e4",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 80.305,
+     "predicted_n": 3,
+     "predicted_per_second": 24.90504949878588,
+     "predicted_per_token_ms": 40.1525,
+     "prompt_ms": 129.107,
+     "prompt_n": 54,
+     "prompt_per_second": 418.25772421324945,
+     "prompt_per_token_ms": 2.3908703703703704
+    },
+    "usage": {
+     "completion_tokens": 3,
+     "prompt_tokens": 54,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 57
+    },
+    "wall_s": 0.21221321169286966
+   },
+   {
+    "call": 3,
+    "finish_reason": "stop",
+    "text": "OK1",
+    "text_sha256": "b6ea114aeaec20998fd6b88833e627269d4e840a427f3678e461394fa6ae13e4",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 99.531,
+     "predicted_n": 3,
+     "predicted_per_second": 20.094241994956345,
+     "predicted_per_token_ms": 49.7655,
+     "prompt_ms": 201.681,
+     "prompt_n": 54,
+     "prompt_per_second": 267.749564906957,
+     "prompt_per_token_ms": 3.7348333333333334
+    },
+    "usage": {
+     "completion_tokens": 3,
+     "prompt_tokens": 54,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 57
+    },
+    "wall_s": 0.30359920114278793
+   }
+  ],
+  "distinct_texts": 1,
+  "texts_sha256": [
+   "b6ea114aeaec20998fd6b88833e627269d4e840a427f3678e461394fa6ae13e4",
+   "b6ea114aeaec20998fd6b88833e627269d4e840a427f3678e461394fa6ae13e4",
+   "b6ea114aeaec20998fd6b88833e627269d4e840a427f3678e461394fa6ae13e4"
+  ]
+ },
+ "before_free_mib": {
+  "proposer": 30786.0,
+  "sidecar": 31908.0
+ },
+ "checkout": {
+  "code_commit": "afc57eb864c4094bb3720108ce88e0e91034c329",
+  "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+  "harness_root": "/tmp/pbc-20261216-15-a4-pins/harness",
+  "repo_root": "/tmp/pbc-20261216-15-a4-pins/src"
+ },
+ "driver_checks": {
+  "elapsed_s": 10.525404225103557,
+  "expected_sidecar_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "first": {
+   "proposer": {
+    "argv": [
+     "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+     "-m",
+     "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "--alias",
+     "gemma4_31b",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-np",
+     "1",
+     "--jinja",
+     "--chat-template-kwargs",
+     "{\"enable_thinking\":false}",
+     "--cache-type-k",
+     "q8_0",
+     "--cache-type-v",
+     "q8_0",
+     "--no-webui",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18087",
+     "--threads",
+     "16"
+    ],
+    "exe": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+    "hashes_cached": false,
+    "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "pid": 436992,
+    "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+    "start_time": 654726124
+   },
+   "sidecar_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e"
+  },
+  "process_probe_pid": 436992,
+  "proposer_health_url": "http://127.0.0.1:18087/health",
+  "second_hashes_cached": true,
+  "sidecar_health_url": "http://127.0.0.1:18088/health"
+ },
+ "ended_utc": "2026-12-16T10:37:13Z",
+ "engineering": true,
+ "engineering_seed": 999,
+ "floors_mib": {
+  "proposer": 23608.0,
+  "sidecar": 11390.0
+ },
+ "own_proposer_pid": 436992,
+ "own_sidecar_pid": 421535,
+ "pair_hours": 0.057921188672383626,
+ "pins_path": "/tmp/pbc-20261216-15-a4-pins/pins-full.json",
+ "pins_sha256": "ccd71202a345994245ccf2b4758667d3d00bf141d3420aaf2333a92d0802bc4d",
+ "proposer": {
+  "argv": [
+   "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+   "-m",
+   "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+   "--alias",
+   "gemma4_31b",
+   "-c",
+   "32768",
+   "-ngl",
+   "999",
+   "-np",
+   "1",
+   "--jinja",
+   "--chat-template-kwargs",
+   "{\"enable_thinking\":false}",
+   "--cache-type-k",
+   "q8_0",
+   "--cache-type-v",
+   "q8_0",
+   "--no-webui",
+   "--host",
+   "127.0.0.1",
+   "--port",
+   "18087",
+   "--threads",
+   "16"
+  ],
+  "gpu": "L40S 0",
+  "load_s": 4.658320250920951,
+  "pid": 436992
+ },
+ "sidecar": {
+  "bind_s": 169.27033940143883,
+  "deployment_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "deployment_version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b",
+  "gpu": "L40S 1",
+  "health": {
+   "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+   "status": "ok",
+   "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+  },
+  "load_s": 0.005684058181941509,
+  "pid": 421535,
+  "serve_object_s": 17.542797644622624,
+  "url": "http://127.0.0.1:18088"
+ },
+ "started_utc": "2026-12-16T10:33:45Z",
+ "status": "DONE",
+ "step": "services A/A and T0 worker configuration check",
+ "synthetic_prompt": "SYNTHETIC ENGINEERING CHECK (not a study prompt, not a task instance). Reply with exactly four characters: OK1",
+ "synthetic_prompt_sha256": "56f018da424f5c8b607d63e342e029fc78caaaac45f4d5ceb26f9208295a911a",
+ "t0_worker": {
+  "log_sha256_equal": true,
+  "metrics_equal": true,
+  "runs": [
+   {
+    "changed_files": [],
+    "config": "default",
+    "failure": null,
+    "log_sha256": "cc04d22866732c6da078e1d14995dbaf8e7a6635e0b8627d5e4618fb83f02857",
+    "metric": 0.97493,
+    "metric_name": "val_score",
+    "node": "digits_mlp",
+    "parsed_metrics": {
+     "train_loss": 0.06483,
+     "val_score": 0.97493
+    },
+    "run": 1,
+    "split_seed": 999,
+    "success": true,
+    "train_seed": 999,
+    "wall_seconds": 0.8899798821657896
+   },
+   {
+    "changed_files": [],
+    "config": "default",
+    "failure": null,
+    "log_sha256": "cc04d22866732c6da078e1d14995dbaf8e7a6635e0b8627d5e4618fb83f02857",
+    "metric": 0.97493,
+    "metric_name": "val_score",
+    "node": "digits_mlp",
+    "parsed_metrics": {
+     "train_loss": 0.06483,
+     "val_score": 0.97493
+    },
+    "run": 2,
+    "split_seed": 999,
+    "success": true,
+    "train_seed": 999,
+    "wall_seconds": 0.8224238306283951
+   }
+  ],
+  "success_equal": true
+ },
+ "task": "compute/20261216-15",
+ "tier": 2,
+ "wall_seconds": 208.51627922058105
+}

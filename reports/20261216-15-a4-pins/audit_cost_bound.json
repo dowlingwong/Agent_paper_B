@@ -1,0 +1,112 @@
+{
+ "ambiguous_groups": [
+  {
+   "mean_s": 1.9316831683168316,
+   "n": 101,
+   "nodes": [
+    "openml_breast_w",
+    "openml_sonar"
+   ]
+  },
+  {
+   "mean_s": 1.9554687499999999,
+   "n": 128,
+   "nodes": [
+    "openml_climate",
+    "openml_sonar"
+   ]
+  },
+  {
+   "mean_s": 1.9375,
+   "n": 16,
+   "nodes": [
+    "openml_credit_approval",
+    "openml_ionosphere"
+   ]
+  },
+  {
+   "mean_s": 1.9793594306049824,
+   "n": 281,
+   "nodes": [
+    "openml_ionosphere",
+    "openml_sonar"
+   ]
+  }
+ ],
+ "ambiguous_lines": 526,
+ "bound_cpu_hours": 1.8398235058162855,
+ "bound_seconds": 6623.364620938628,
+ "fits": 2240,
+ "mapped_timing_lines": 10674,
+ "openml_conservative_alloc_upper_means_s": {
+  "openml_breast_w": 1.9438883034773446,
+  "openml_climate": 1.9444805194805195,
+  "openml_credit_approval": 1.979305210918114,
+  "openml_ionosphere": 1.9621576299608718,
+  "openml_sonar": 1.9830729166666667
+ },
+ "per_task": {
+  "digits_mlp": {
+   "cache_rows": 2770,
+   "fully_mapped": true,
+   "mapped_n": 2770,
+   "mean_s": 2.956859205776173,
+   "median_s": 2.8
+  },
+  "openml_breast_w": {
+   "cache_rows": 1470,
+   "fully_mapped": false,
+   "mapped_n": 1372,
+   "mean_s": 1.936516034985423,
+   "median_s": 1.9
+  },
+  "openml_climate": {
+   "cache_rows": 720,
+   "fully_mapped": false,
+   "mapped_n": 706,
+   "mean_s": 1.9305949008498584,
+   "median_s": 1.9
+  },
+  "openml_credit_approval": {
+   "cache_rows": 1490,
+   "fully_mapped": false,
+   "mapped_n": 1489,
+   "mean_s": 1.985023505708529,
+   "median_s": 2.0
+  },
+  "openml_ionosphere": {
+   "cache_rows": 1360,
+   "fully_mapped": false,
+   "mapped_n": 1263,
+   "mean_s": 1.9617577197149643,
+   "median_s": 1.9
+  },
+  "openml_sonar": {
+   "cache_rows": 1710,
+   "fully_mapped": false,
+   "mapped_n": 1394,
+   "mean_s": 1.9906025824964133,
+   "median_s": 1.9
+  },
+  "tabular_mlp": {
+   "cache_rows": 1680,
+   "fully_mapped": true,
+   "mapped_n": 1680,
+   "mean_s": 2.380297619047619,
+   "median_s": 2.2
+  }
+ },
+ "schema": "paperb_a4_audit_cost_bound/v1",
+ "source": {
+  "audit_log": "/work/dwong/d3b_audit_20261210/logs/audit-20261210b.log",
+  "audit_log_lines": 33604,
+  "audit_log_sha256": "b956cb2847bbe4b018ea6ef032ec284e1944186b4296f8eb43ae1552364f884f",
+  "cache": "/work/dwong/d3b_audit_20261210/out-d3b-terminal-audit-20261210-b/cache.jsonl",
+  "cache_sha256": "74adc47696170ac273b72a0fa4edf35538182b6ed8512d780a023ee560db5084",
+  "d3b_audit_seal_sha256": "d99f0ceebf1cb5286bfdc39220bf112ad5c3ae36359f75a90f3df4a62fb5d780"
+ },
+ "unmatched_lines": 0,
+ "worst_task": "digits_mlp",
+ "worst_task_mean_s": 2.956859205776173,
+ "worst_task_remains_worst_under_openml_alloc": true
+}

@@ -1,0 +1,39 @@
+{
+ "chunk_start_utc": "2026-12-16T10:30:34Z",
+ "driver": "570.211.01",
+ "environment_freeze": "",
+ "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+ "host": "local",
+ "host_class": "deepthought2",
+ "hostname": "deepthought2",
+ "lease": true,
+ "lease_kind": "shared L40S pair with pinned free-memory floors (R1-CARD-SHARE)",
+ "lease_path": null,
+ "memory_check": "pass",
+ "memory_free": 30786,
+ "memory_total": 46068,
+ "model": "NVIDIA L40S",
+ "other_processes_end": null,
+ "other_processes_start": {
+  "count": 4,
+  "proposer_card": {
+   "count": 2,
+   "used_memory_mib": 14682
+  },
+  "sidecar_card": {
+   "count": 2,
+   "used_memory_mib": 13560
+  },
+  "used_memory_mib": 28242
+ },
+ "proposer_model": "gemma4_31b",
+ "real_host": "deepthought2",
+ "request": null,
+ "required_memory_mib": 23608,
+ "required_sidecar_memory_mib": 11390,
+ "schema": "r1_d3_observed/v1",
+ "scope": "deepthought2 L40S 0 proposer / L40S 1 sidecar; loopback 127.0.0.1",
+ "sidecar_gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+ "sidecar_memory_free": 31908,
+ "sidecar_memory_total": 46068
+}

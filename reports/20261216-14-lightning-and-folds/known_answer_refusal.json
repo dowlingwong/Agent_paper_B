@@ -1,0 +1,164 @@
+{
+ "binding": {
+  "category_token_ids": {
+   "0": 1349,
+   "1": 1398,
+   "10": 1550,
+   "11": 1424,
+   "2": 1359,
+   "3": 1407,
+   "4": 1436,
+   "5": 1439,
+   "6": 1461,
+   "7": 1443,
+   "8": 1362,
+   "9": 1507
+  },
+  "chat_template_prefix": "<|im_start|>system\n<|im_end|>\n<|im_start|>user\n",
+  "chat_template_sha256": "4c616391afdb5b18c48a279dae5a78a1c812367a95e79f20cedad8882ab407f4",
+  "chat_template_suffix": "<|im_end|>\n<|im_start|>assistant\n<think></think>",
+  "identifiers": {
+   "0": " A",
+   "1": " B",
+   "10": " K",
+   "11": " L",
+   "2": " C",
+   "3": " D",
+   "4": " E",
+   "5": " F",
+   "6": " G",
+   "7": " H",
+   "8": " I",
+   "9": " J"
+  },
+  "input_mode": "chat_template",
+  "mode": "next_token_logits_common_prefix",
+  "note": "The Lightning readout is taken after one fixed common prefix over 12 verified single-token category identifiers. Record the reasoning mode and the chosen input mode with the binding; changing the reasoning mode or input mode in a way that changes tokenisation, the prefix token IDs or any identifier token ID is an incompatible interface and a coverage result, not a silent re-bind.",
+  "prefix": "Forecast category:",
+  "prefix_token_ids": [
+   46142,
+   8799,
+   11147,
+   1058
+  ],
+  "reasoning_mode": "chat_template_enable_thinking_false"
+ },
+ "error": "M1AdapterError: known-answer check refused: request 3 expected category 1, got 10",
+ "requests": [
+  {
+   "distribution": [
+    0.48446450874534513,
+    0.006491828130676311,
+    0.0034748251989255683,
+    0.001541944335025174,
+    0.0018599398998306843,
+    0.005729018217433389,
+    0.1303918536176874,
+    0.0008785733987884885,
+    0.0017472518379489323,
+    0.0006427780297304287,
+    0.3544418062680516,
+    0.008335672320556852
+   ],
+   "input_tokens": 282,
+   "latency_s": 5.240675452165306,
+   "prompt_token_ids_tail": [
+    46142,
+    8799,
+    11147,
+    1058
+   ],
+   "raw_logits": {
+    "0": 15.75,
+    "1": 11.4375,
+    "10": 15.4375,
+    "11": 11.6875,
+    "2": 10.8125,
+    "3": 10.0,
+    "4": 10.1875,
+    "5": 11.3125,
+    "6": 14.4375,
+    "7": 9.4375,
+    "8": 10.125,
+    "9": 9.125
+   }
+  },
+  {
+   "distribution": [
+    0.030067792073903223,
+    0.012534120531200742,
+    0.012534120531200742,
+    0.006709031260759715,
+    0.007602328394706851,
+    0.01420301929048327,
+    0.015119035334622909,
+    0.003373512775504179,
+    0.005561982269952367,
+    0.0016963087522118949,
+    0.38992506049997755,
+    0.5006736882854765
+   ],
+   "input_tokens": 275,
+   "latency_s": 3.683646692894399,
+   "prompt_token_ids_tail": [
+    46142,
+    8799,
+    11147,
+    1058
+   ],
+   "raw_logits": {
+    "0": 11.1875,
+    "1": 10.3125,
+    "10": 13.75,
+    "11": 14.0,
+    "2": 10.3125,
+    "3": 9.6875,
+    "4": 9.8125,
+    "5": 10.4375,
+    "6": 10.5,
+    "7": 9.0,
+    "8": 9.5,
+    "9": 8.3125
+   }
+  },
+  {
+   "distribution": [
+    0.05478564613678395,
+    0.24553223150263342,
+    0.042667104112400225,
+    0.022838055097971825,
+    0.03537227169761449,
+    0.048348163021807535,
+    0.031215920210525532,
+    0.013012731545082845,
+    0.010134325517208493,
+    0.0030907946552573835,
+    0.4309224863325509,
+    0.06208027017016327
+   ],
+   "input_tokens": 275,
+   "latency_s": 3.28845305275172,
+   "prompt_token_ids_tail": [
+    46142,
+    8799,
+    11147,
+    1058
+   ],
+   "raw_logits": {
+    "0": 11.0625,
+    "1": 12.5625,
+    "10": 13.125,
+    "11": 11.1875,
+    "2": 10.8125,
+    "3": 10.1875,
+    "4": 10.625,
+    "5": 10.9375,
+    "6": 10.5,
+    "7": 9.625,
+    "8": 9.375,
+    "9": 8.1875
+   }
+  }
+ ],
+ "status": "KNOWN_ANSWER_REFUSAL"
+}

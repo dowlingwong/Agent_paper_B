@@ -1,0 +1,5 @@
+host=deepthought2
+start_utc=2026-12-16T10:29:38Z
+nproc=32
+               total        used        free      shared  buff/cache   available
+Mem:            1006         106         192           0         716         900
