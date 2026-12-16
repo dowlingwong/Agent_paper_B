@@ -1,0 +1,55 @@
+# Paper B §4A · variance pilot F and X · stage record, DRAFT (not submitted, nothing authorized)
+
+Design: v1.0, accepted 16 Dec 2026 (`reports/20261216-4a-design-ruling.md`). Fields marked [ ] wait for local/20261216-11. Nothing is reserved or launched by this draft.
+
+## 1. Operation asked for
+
+One bounded batch: 56 new starts (8 per task, seven T0 tasks), arms F and X, 112 campaigns, then the terminal audits. Purpose: the within-task variance of the paired difference, failure counts and support counts for sizing the confirmation. The report contains centred variance summaries only. **No mean difference, sign or interval is computed or shown**, per design §6. Pilot starts never enter the confirmation.
+
+## 2. Branch (settled by counts, no outcome used)
+
+Donor support fails on the fine map (10 of 24 reachable cells, 14 of 44 held-out lookups) and on the collapsed map (4 of 12, 6 of 27). M is omitted, the primary contrast is F − X. The masked dropped-line count is missing on 757 of 757 training rows, so X is reduced for all tasks. T is omitted in the pilot. F − X measures the value of deploying Kev over a history-only predictor; it cannot isolate alignment inside Kev.
+
+## 3. Policies and pins
+
+| Item | Pin |
+|---|---|
+| F forecast | released A5 service, deployment digest a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e, checkpoint 868413fa… |
+| X forecast | reduced context model cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d, fitted once on 757 rows, 42 starts |
+| Proposer | Gemma 4 31B-it GGUF 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75; rev-7 llama-server 1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609 |
+| Constants | G2 file 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93 |
+| Caps | 20 charged runs, 80 manager requests, two verify runs, verify seed base 20000 |
+| Code / harness | [commit after local -11 and the matched suite on main] / [harness commit] |
+| Runner and audit builder | [paths, digests] |
+
+Both arms run the released controller and the released campaign path. Only the forecast source differs.
+
+## 4. Two points Science must decide
+
+**4a. Calibration of F.** The design says: temperature once on the conditional forecast of the 11 bins, bin 0 preserved. The released service applies it to all 12 logits. The conditional forecast is identical; only bin 0 differs, and with it the factor (1 − bin 0) in the execution value. Evidence (`coord/compute` 050604c40, recomputed by the Coordinator): on the first 64 development inputs, four tasks, bin 0 has median 0.0002 and maximum 0.0034; no execution decision changes when it is set to zero.
+Proposal: F is the released service without change, because it is the policy that D.3b measured. Bin 0 is recorded for every decision. The deviation is disclosed in the paper (manuscript main 3476f259).
+
+**4b. History source of X.** The prompt drops old history lines when a proposal is long, so X reads its history from the pre-action ledger and stays independent of the current edit. The fit used the same rule. On the 730 training rows with a complete prompt history the two sources agree on 730; the other 27 are the truncated rows.
+
+## 5. Seeds (proposed, not reserved)
+
+Starts 3,000,001–3,000,056, balanced over tasks, the same start and data split for F and X. Audits: ten paired seeds per start, shared by both arms and the start configuration, from 3,200,001 on. Confirmation starts 3,100,001–3,100,427 stay unused. [collision check against every registry, by the code on main]. Arm order balanced within task, drawn before the first campaign.
+
+## 6. Hardware and cost (measured, `coord/compute` 8bbe73f39)
+
+deepthought2, L40S 0 proposer and L40S 1 sidecar, one campaign at a time, both arms of a start on the same pair.
+
+| | Central | Bounded (80 calls, 95th percentile prompts) |
+|---|---:|---:|
+| 112 campaigns, pair-hours | 7.9 | 25.1 |
+| Audit, CPU-hours | 4.3 | [bounded value] |
+
+Requested limit: 25.1 pair-hours for first attempts plus 2.5 for infrastructure retries, at most one retry per campaign. Worker at most 2,240 charged runs, 8,960 manager requests, 2,240 audit fits. If the limit is reached the batch stops and reports. Cards are shared: a campaign starts only with at least 23,608 MiB free on the proposer card and 11,390 MiB on the sidecar card.
+
+## 7. Stops
+
+Design §8 applies without change. Additionally: more than 1 % fallback forecasts; a digest that differs; a history or start file that differs between F and X before the first differing action; any missing audit seed. A lost service is an infrastructure stop, and the retry runs in a new directory with the same assignment. A scientific failure is never retried.
+
+## 8. What follows
+
+The planning SD gives N by the rule in design §6 (at least 112 starts, 80 % power at 0.20). At the measured cost, three arms (F, X, L) need about 53 pair-hours central at N = 252 and 91 at N = 427. The confirmation is a separate stage with its own decision.
