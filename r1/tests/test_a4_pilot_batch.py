@@ -172,7 +172,8 @@ def _fake_runner_factory(behaviour=None):
     counter = {"n": 0}
 
     def runner(manifest_path, attempt_dir, *, manifest_sha256, attempt, prior_terminal,
-               observed, harness, repo_root, job_id=None, limits=None, prior_usage=None):
+               observed, harness, repo_root, job_id=None, limits=None, prior_usage=None,
+               pair_deadline=None):
         counter["n"] += 1
         doc = json.loads(Path(manifest_path).read_text())
         a4 = doc["a4"]
@@ -185,6 +186,7 @@ def _fake_runner_factory(behaviour=None):
             "campaign_id": campaign_id, "arm": arm, "arm_order": list(a4["arm_order"]),
             "observed": observed, "root_kind": str(repo_root),
             "job_id": job_id, "limits": limits, "prior_usage": prior_usage,
+            "pair_deadline": pair_deadline,
         })
         override = None
         if behaviour is None:
@@ -312,7 +314,7 @@ def test_batch_runs_112_manifests_in_order_and_validates(tmp_path, monkeypatch):
     assert result["usage"]["manager_requests_first"] == 8960
     assert result["usage"]["charged_runs_retry"] == 0
     assert result["usage"]["manager_requests_retry"] == 0
-    assert result["usage"]["audit_fits"] == 2240
+    assert result["usage"]["audit_fits"] == 1680
     assert seen == {"checkout": 224, "harness": 224, "digests": 224, "memory": 112}
     assert len(runner.calls) == 112
     assert len(list((out / "manifests").glob("*.json"))) == 112
@@ -956,15 +958,14 @@ def _audit_records_for_variance() -> dict:
     for task, (xs, ds) in base.items():
         for i, (x, d) in enumerate(zip(xs, ds)):
             seed = 11_000_001 + list(RS.TASKS).index(task) * 8 + i
-            runs = [{"seed": s, "delta": 0.01} for s in seeds]
-            campaigns.append({
-                "campaign_id": f"{task}__s{seed}", "arm": "F", "node": task,
-                "start_seed": seed, "status": "COMPLETE", "Y": x + d, "runs": runs,
-            })
-            campaigns.append({
-                "campaign_id": f"{task}__s{seed}", "arm": "X", "node": task,
-                "start_seed": seed, "status": "COMPLETE", "Y": x, "runs": runs,
-            })
+            for arm, y in (("F", x + d), ("X", x)):
+                runs = [{"seed": s, "delta": y} for s in seeds]
+                campaigns.append({
+                    "campaign_id": f"{task}__s{seed}", "arm": arm, "node": task,
+                    "start_seed": seed, "status": "COMPLETE", "Y": y, "y_raw": y,
+                    "sigma_node": 1.0, "final_config_sha256": "b" * 64,
+                    "start_config_sha256": "a" * 64, "runs": runs,
+                })
     return {"schema": AR.SCHEMA, "status": "COMPLETE", "k": 10,
             "starts": [], "campaigns": campaigns, "failures": []}
 
@@ -992,6 +993,9 @@ def test_variance_summary_centred_fields_and_planted_shift_invariance(tmp_path):
     for row in shifted["campaigns"]:
         if row["arm"] == "F":
             row["Y"] += 5.0
+            row["y_raw"] = row["Y"]
+            row["runs"] = [{"seed": s, "delta": row["Y"]}
+                           for s in row["audit_seeds"]]
     out1, out2 = tmp_path / "summary1.json", tmp_path / "summary2.json"
     p1 = tmp_path / "audits1.json"
     p2 = tmp_path / "audits2.json"
@@ -1024,6 +1028,9 @@ def test_variance_summary_failure_support_and_degenerate_rows_no_n(tmp_path):
     for row in degenerate["campaigns"]:
         if row["node"] == "digits_mlp":
             row["Y"] = 5.0 if row["arm"] == "X" else 6.0
+            row["y_raw"] = row["Y"]
+            row["runs"] = [{"seed": s, "delta": row["Y"]}
+                           for s in row["audit_seeds"]]
     dsum = VS.summarize_audits(degenerate, roster2)
     assert dsum["status"] == "DEGENERATE" and len(dsum["tasks"]) == 7
     assert dsum["upper_planning_sd"] is None and "sensitivity" not in dsum
@@ -1070,7 +1077,8 @@ def _roster_audit_records():
         seeds = list(seeds_by[(rec["node"], rec["start_seed"])])
         rec["audit_seeds"] = seeds
         rec["start_config_sha256"] = "a" * 64
-        rec["runs"] = [{"seed": s, "delta": 0.01} for s in seeds]
+        rec["final_config_sha256"] = "b" * 64
+        rec["runs"] = [{"seed": s, "delta": rec["Y"]} for s in seeds]
     records["starts"] = starts
     return records, roster
 
@@ -1475,3 +1483,273 @@ def test_card18_audit_budget_reserves_first_fit_and_per_fit(tmp_path, monkeypatc
     assert all("error" not in call for call in calls)  # runner calls carry no record fields
     assert all(row["error"] == "AuditBudgetStop" for row in records2["campaigns"]
                if row["status"] == "MISSING")
+
+
+# --------------------------------------------------------------------------- local/20261216-20 planted cases
+
+def test_card20_summary_complete_arms_only_and_reconciliation():
+    records, roster = _roster_audit_records()
+    ok = VS.summarize_audits(records, roster)
+    assert ok["status"] == "OK"
+    assert ok["assigned_arm_count"] == 112 and ok["valid_arm_count"] == 112
+    assert ok["missing_arm_count"] == 0 and ok["complete_pair_count"] == 56
+    assert all(row["support_count"] == 8 for row in ok["tasks"])
+
+    # COMPLETE arm without audit_seeds is missing with its own code, never a match.
+    no_seeds = copy.deepcopy(records)
+    victim = next(r for r in no_seeds["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "F")
+    victim.pop("audit_seeds")
+    s1 = VS.summarize_audits(no_seeds, roster)
+    assert s1["status"] == "MISSING"
+    assert s1["valid_arm_count"] == 111 and s1["missing_arm_count"] == 1
+    assert s1["valid_arm_count"] + s1["missing_arm_count"] == 112
+    assert s1["missingness"]["by_task_arm_cause"]["digits_mlp"]["F"] == {"missing_audit_seeds": 1}
+    assert s1["upper_planning_sd"] is None and "sensitivity" not in s1 and "starts_total" not in s1
+
+    # Both configuration digests missing -> each missing field has its own code.
+    no_start = copy.deepcopy(records)
+    v = next(r for r in no_start["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "X")
+    v.pop("start_config_sha256")
+    v.pop("final_config_sha256")
+    s2 = VS.summarize_audits(no_start, roster)
+    assert s2["missingness"]["by_task_arm_cause"]["digits_mlp"]["X"] == {"missing_start_config_digest": 1}
+    no_final = copy.deepcopy(records)
+    v = next(r for r in no_final["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "X")
+    v.pop("final_config_sha256")
+    s3 = VS.summarize_audits(no_final, roster)
+    assert s3["missingness"]["by_task_arm_cause"]["digits_mlp"]["X"] == {"missing_final_config_digest": 1}
+
+    # Changed Y is a divergent audit and is refused.
+    changed = copy.deepcopy(records)
+    v = next(r for r in changed["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "F")
+    v["Y"] += 0.5
+    with pytest.raises(VS.VarianceSummaryError, match="divergent audit"):
+        VS.summarize_audits(changed, roster)
+
+
+def test_card20_summary_unreliable_variance_no_planning_or_sensitivity():
+    records, roster = _roster_audit_records()
+    roster_by_key = {(row["task"], row["start_seed"]): row for row in roster["starts"]}
+    diffs = [1.0] * 7 + [-10.0]
+    by_start = {}
+    for rec in records["campaigns"]:
+        if rec["node"] != "digits_mlp":
+            continue
+        key = (rec["node"], rec["start_seed"])
+        idx = sorted(k for k in roster_by_key if k[0] == "digits_mlp").index(key)
+        y = diffs[idx] if rec["arm"] == "F" else 0.0
+        rec["Y"] = y
+        rec["y_raw"] = y
+        rec["runs"] = [{"seed": s, "delta": y} for s in rec["audit_seeds"]]
+        by_start[key] = by_start.get(key, 0) + 1
+    assert len(by_start) == 8
+    summary = VS.summarize_audits(records, roster)
+    assert summary["status"] == "UNRELIABLE_VARIANCE"
+    assert "UNRELIABLE_VARIANCE" not in summary["status_reason"]
+    for key in ("starts_per_task", "starts_total", "planning_power", "sensitivity"):
+        assert key not in summary, key
+    assert summary["upper_planning_sd"] is None
+    assert summary["upper_90_variance_allowance"] is None
+    assert summary["satterthwaite_df"] is None
+    assert summary["pooled_rms_sd"] is None
+
+
+def test_card20_summary_closed_failure_codes_and_no_sentinel_text():
+    sentinel = "947261853"
+    records, roster = _roster_audit_records()
+    victims = [r for r in records["campaigns"] if r["status"] == "COMPLETE"][:5]
+    victims[0]["status"] = "FAILED"
+    victims[0]["error"] = f"AuditStop{sentinel}: value {sentinel}"
+    victims[1]["status"] = f"WEIRD_STATUS_{sentinel}"
+    victims[1]["error"] = f"ValueError{sentinel}: {sentinel}"
+    victims[2]["status"] = "BUDGET_STOP"
+    victims[2]["error"] = f"AuditBudgetStop {sentinel}"
+    victims[3]["status"] = "STOP"
+    victims[3]["error"] = f"ScienceStop {sentinel}"
+    victims[4]["status"] = "MISSING"
+    victims[4]["error"] = f"missing {sentinel}"
+    records["starts"][0]["error"] = f"sentinel {sentinel}"
+    summary = VS.summarize_audits(records, roster)
+    text = VS._canonical(summary).decode()
+    assert sentinel not in text
+    codes = set()
+    for arms in summary["missingness"]["by_task_arm_cause"].values():
+        for causes in arms.values():
+            codes.update(causes)
+    assert codes
+    assert codes <= VS.MISSINGNESS_CODES
+    assert summary["status"] == "MISSING"
+    assert summary["valid_arm_count"] + summary["missing_arm_count"] == 112
+
+
+def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path):
+    plan = _synthetic_plan(tmp_path)
+    assert AR.planned_audit_fits(plan) == 30
+    full_rows = []
+    for i in range(56):
+        for arm in ("F", "X"):
+            full_rows.append({"node": f"task{i // 8}", "start_seed": 11_000_000 + i + 1,
+                              "arm": arm, "campaign_id": f"c{i}"})
+    assert AR.planned_audit_fits({"campaigns": full_rows}) == 1680
+
+    calls: list = []
+    limited = AR.run_audit_plan(plan, tmp_path / "audit-fit-limit",
+                                sigma_by_task={"digits_mlp": 0.5},
+                                runner=_fake_audit_runner(calls), audit_fits_limit=5)
+    assert limited["status"] == "BUDGET_STOP"
+    assert limited["audit_fits"]["started_this_run"] == 5
+    assert limited["audit_fits"]["used"] == 5 and limited["audit_fits"]["stop"] is True
+    assert len(calls) == 5
+    state = json.loads((tmp_path / "audit-fit-limit" / "audit_fits_state.json").read_text())
+    assert state["fits_started"] == 5 and state["fits_limit"] == 5
+
+    # Interrupted after 15 fits: 40 - 15 = 25 remaining < 30 required -> refused, no output.
+    with pytest.raises(AR.AuditRunError, match="remaining fits"):
+        AR.run_audit_plan(plan, tmp_path / "repeat-refused",
+                          sigma_by_task={"digits_mlp": 0.5},
+                          runner=_fake_audit_runner([]), audit_fits_limit=40,
+                          audit_fits_started=15, audit_cpu_hours_limit=4.3,
+                          audit_cpu_seconds_used=100.0, repeat_cpu_seconds_bound=200.0)
+    assert not (tmp_path / "repeat-refused").exists()
+    # Interrupted after 5 fits: remaining fits 35 >= 30 and CPU seconds cover the bound.
+    calls2: list = []
+    admitted = AR.run_audit_plan(plan, tmp_path / "repeat-admitted",
+                                 sigma_by_task={"digits_mlp": 0.5},
+                                 runner=_fake_audit_runner(calls2), audit_fits_limit=40,
+                                 audit_fits_started=5, audit_cpu_hours_limit=4.3,
+                                 audit_cpu_seconds_used=100.0, repeat_cpu_seconds_bound=200.0)
+    assert admitted["status"] == "COMPLETE"
+    assert admitted["audit_fits"]["prior_started"] == 5
+    assert admitted["audit_fits"]["started_this_run"] == 30
+    assert admitted["audit_fits"]["used"] == 35
+    assert len(calls2) == 30
+    assert admitted["audit_fits"]["admission"]["kind"] == "interrupted_repeat"
+    # Remaining CPU seconds below the bound -> refused.
+    with pytest.raises(AR.AuditRunError, match="CPU seconds"):
+        AR.run_audit_plan(plan, tmp_path / "repeat-cpu-refused",
+                          sigma_by_task={"digits_mlp": 0.5},
+                          runner=_fake_audit_runner([]), audit_fits_limit=40,
+                          audit_fits_started=5, audit_cpu_hours_limit=0.1,
+                          audit_cpu_seconds_used=300.0, repeat_cpu_seconds_bound=100.0)
+    assert not (tmp_path / "repeat-cpu-refused").exists()
+    # Missing CPU bound fails closed.
+    with pytest.raises(AR.AuditRunError, match="CPU-seconds bound"):
+        AR.run_audit_plan(plan, tmp_path / "repeat-bound-missing",
+                          sigma_by_task={"digits_mlp": 0.5},
+                          runner=_fake_audit_runner([]), audit_fits_limit=40,
+                          audit_fits_started=5, audit_cpu_hours_limit=4.3,
+                          audit_cpu_seconds_used=100.0)
+    # Eligible zero-exposure CPU admission retry is distinguished from a repeat.
+    calls3: list = []
+    retry = AR.run_audit_plan(plan, tmp_path / "cpu-admission-retry",
+                              sigma_by_task={"digits_mlp": 0.5},
+                              runner=_fake_audit_runner(calls3), audit_fits_limit=40,
+                              audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0,
+                              prior_audit_zero_exposure=True, cpu_admission_retry=True,
+                              operation_bound_cpu_minutes=10.0, operation_key="audit-op-1")
+    assert retry["audit_fits"]["admission"]["kind"] == "cpu_admission_retry"
+    assert retry["audit_fits"]["used"] == 30
+    with pytest.raises(AR.AuditRunError, match="zero exposure"):
+        AR.run_audit_plan(plan, tmp_path / "cpu-retry-not-zero",
+                          sigma_by_task={"digits_mlp": 0.5},
+                          runner=_fake_audit_runner([]), audit_fits_limit=40,
+                          audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0,
+                          prior_audit_zero_exposure=False, cpu_admission_retry=True,
+                          operation_bound_cpu_minutes=10.0, operation_key="audit-op-1")
+    with pytest.raises(AR.AuditRunError, match="15"):
+        AR.run_audit_plan(plan, tmp_path / "cpu-retry-too-large",
+                          sigma_by_task={"digits_mlp": 0.5},
+                          runner=_fake_audit_runner([]), audit_fits_limit=40,
+                          audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0,
+                          prior_audit_zero_exposure=True, cpu_admission_retry=True,
+                          operation_bound_cpu_minutes=16.0, operation_key="audit-op-1")
+
+
+def test_card20_batch_pair_hours_include_service_wait_setup_and_run(tmp_path, monkeypatch):
+    roster_path, roster = _write_roster(tmp_path)
+    pins_path, doc = _write_pins(tmp_path)
+    first = roster["starts"][0]
+    doc["admissible_campaign_ids"] = [f"{first['campaign_id']}:{first['arm_order'][0]}"]
+    pins_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    t = [0.0]
+    seen = {"checkout": 0, "harness": 0, "digests": 0, "memory": 0, "sleeps": 0}
+
+    def checkout(root, commit):
+        seen["checkout"] += 1
+        t[0] += 0.2
+
+    def harness(root, commit):
+        seen["harness"] += 1
+
+    def digests(pins, **kwargs):
+        seen["digests"] += 1
+        if seen["digests"] <= 2:
+            raise PB.ProposerUnavailable("synthetic service wait")
+        return {"proposer": {"pid": 1}, "sidecar_digest": "a" * 64}
+
+    def memory(pins, **kwargs):
+        seen["memory"] += 1
+        return {"proposer_free_mib": 25000.0, "sidecar_free_mib": 15000.0, "waits": 0}
+
+    def fake_sleep(seconds):
+        seen["sleeps"] += 1
+        t[0] += 1.0
+
+    monkeypatch.setattr(PB, "verify_checkout", checkout)
+    monkeypatch.setattr(PB, "verify_harness", harness)
+    monkeypatch.setattr(PB, "verify_runtime_digests", digests)
+    monkeypatch.setattr(PB, "wait_for_memory", memory)
+    base_runner = _fake_runner_factory()
+
+    def runner(*args, **kwargs):
+        t[0] += 0.5
+        return base_runner(*args, **kwargs)
+
+    result = PB.run_batch(
+        roster_path, pins_path, tmp_path / "batch-pair-clock", job_id="job-pair-clock",
+        observed={}, campaign_runner=runner, sleep=fake_sleep,
+        clock=lambda: t[0])
+    assert result["status"] == "COMPLETE" and result["campaigns_completed"] == 1
+    assert result["service_waits"] == 2 and seen["sleeps"] == 2
+    expected_seconds = 2 * 1.0 + 2 * 0.2 + 0.5
+    assert result["usage"]["pair_hours_first"] == pytest.approx(expected_seconds / 3600.0)
+    assert base_runner.calls[0]["pair_deadline"] is not None
+    assert result["pair_hours_state"]["clock"] == "injected"
+
+
+def test_card20_batch_pair_hour_deadline_ends_campaign_during_service_wait(tmp_path, monkeypatch):
+    roster_path, roster = _write_roster(tmp_path)
+    pins_path, doc = _write_pins(tmp_path, limits={
+        "pair_hours_first": 1.08 / 3600.0, "bounded_pair_hours_per_campaign": 0.18 / 3600.0})
+    first = roster["starts"][0]
+    doc["admissible_campaign_ids"] = [f"{first['campaign_id']}:{first['arm_order'][0]}"]
+    pins_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    t = [0.0]
+    seen = {"digests": 0}
+
+    monkeypatch.setattr(PB, "verify_checkout", lambda root, commit: None)
+    monkeypatch.setattr(PB, "verify_harness", lambda root, commit: None)
+
+    def digests(pins, **kwargs):
+        seen["digests"] += 1
+        raise PB.ProposerUnavailable("synthetic wait forever")
+
+    def memory(pins, **kwargs):
+        return {"proposer_free_mib": 25000.0, "sidecar_free_mib": 15000.0, "waits": 0}
+
+    monkeypatch.setattr(PB, "verify_runtime_digests", digests)
+    monkeypatch.setattr(PB, "wait_for_memory", memory)
+    base_runner = _fake_runner_factory()
+
+    def runner(*args, **kwargs):
+        return base_runner(*args, **kwargs)
+
+    result = PB.run_batch(
+        roster_path, pins_path, tmp_path / "batch-pair-deadline", job_id="job-pair-deadline",
+        observed={}, campaign_runner=runner,
+        sleep=lambda seconds: t.__setitem__(0, t[0] + 0.5),
+        clock=lambda: t[0])
+    assert result["status"] == "LIMIT_STOP"
+    assert "pair-hours" in (result["stop_reason"] or "")
+    assert base_runner.calls == []
+    assert result["usage"]["pair_hours_first"] >= 1.08 / 3600.0 - 1e-12

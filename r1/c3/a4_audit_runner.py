@@ -28,7 +28,9 @@ from r1.harness import harness_root as default_harness_root
 SCHEMA = "paperb_a4_audit_run/v1"
 K = AP.K
 DEFAULT_AUDIT_CPU_HOURS = 4.3
+DEFAULT_AUDIT_FITS_LIMIT = 2240
 AUDIT_FIT_BOUND_CPU_S = 600.0
+AUDIT_FITS_STATE_SCHEMA = "paperb_a4_audit_fits_state/v1"
 BINDING_FIELDS = ("x_model", "donor_counts", "folds", "seed_registry")
 BINDING_COMMON = BINDING_FIELDS
 
@@ -190,6 +192,121 @@ def verify_harness(harness_root: Path | str, expected_commit: str) -> dict:
     return {"root": str(root), "commit": head, "clean": True, "pin": expected_commit}
 
 
+def planned_audit_fits(plan_doc: Mapping[str, Any]) -> int:
+    """Fits a complete audit plan starts: shared start config once per start, final per campaign."""
+    campaigns = plan_doc.get("campaigns")
+    if not isinstance(campaigns, list) or not campaigns:
+        raise AuditRunError("plan has no campaigns")
+    groups = {(str(row["node"]), int(row["start_seed"])) for row in campaigns}
+    return int(K * (len(groups) + len(campaigns)))
+
+
+def _write_fit_state(out: Path, *, used: int, limit: int | None) -> None:
+    payload = {
+        "schema": AUDIT_FITS_STATE_SCHEMA,
+        "fits_started": int(used),
+        "fits_limit": None if limit is None else int(limit),
+    }
+    raw = (json.dumps(payload, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+    target = out / "audit_fits_state.json"
+    tmp = out / "audit_fits_state.json.tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, raw)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.replace(tmp, target)
+
+
+def check_audit_admission(plan_doc: Mapping[str, Any], *,
+                          audit_fits_limit: int,
+                          audit_fits_started: int,
+                          audit_cpu_hours_limit: float,
+                          audit_cpu_seconds_used: float,
+                          repeat_cpu_seconds_bound: float | None = None,
+                          prior_audit_zero_exposure: bool = False,
+                          cpu_admission_retry: bool = False,
+                          cpu_admission_retry_used: bool = False,
+                          operation_bound_cpu_minutes: float | None = None,
+                          operation_key: str | None = None) -> dict:
+    """Admit a first or repeated audit run against the remaining fit and CPU allowances.
+
+    A repeat after an interruption needs enough remaining fits for the complete plan and a
+    positive CPU-seconds bound covered by the remaining CPU allowance.  A zero-exposure CPU
+    admission retry (R1-BC-CPU-ADMISSION-RETRY) is distinguished by measured zero exposure,
+    one unused allowance, an operation key and an operation bound of at most 15 CPU minutes.
+    """
+    if type(audit_fits_limit) is not int or audit_fits_limit <= 0:
+        raise AuditRunError("audit_fits_limit must be a positive integer")
+    if type(audit_fits_started) is not int or audit_fits_started < 0:
+        raise AuditRunError("audit_fits_started must be a non-negative integer")
+    if not _is_finite_number(audit_cpu_hours_limit) or float(audit_cpu_hours_limit) <= 0:
+        raise AuditRunError("audit_cpu_hours_limit must be positive and finite")
+    if not _is_finite_number(audit_cpu_seconds_used) or float(audit_cpu_seconds_used) < 0:
+        raise AuditRunError("audit_cpu_seconds_used must be non-negative and finite")
+    required_fits = planned_audit_fits(plan_doc)
+    remaining_fits = int(audit_fits_limit) - int(audit_fits_started)
+    remaining_cpu_seconds = float(audit_cpu_hours_limit) * 3600.0 - float(audit_cpu_seconds_used)
+    if remaining_cpu_seconds < 0:
+        raise AuditRunError("audit CPU allowance is already exhausted")
+    is_repeat = bool(audit_fits_started > 0 or float(audit_cpu_seconds_used) > 0 or cpu_admission_retry)
+    if not is_repeat:
+        return {
+            "kind": "initial",
+            "required_fits": required_fits,
+            "prior_fits_started": int(audit_fits_started),
+            "remaining_fits": remaining_fits,
+            "remaining_cpu_seconds": remaining_cpu_seconds,
+            "repeat_cpu_seconds_bound": None,
+        }
+    if cpu_admission_retry:
+        if not prior_audit_zero_exposure or audit_fits_started != 0 \
+                or float(audit_cpu_seconds_used) != 0.0:
+            raise AuditRunError("CPU admission retry lacks measured zero exposure")
+        if cpu_admission_retry_used is True:
+            raise AuditRunError("CPU admission retry allowance is already used")
+        if not isinstance(operation_key, str) or not operation_key.strip():
+            raise AuditRunError("CPU admission retry lacks its operation key")
+        if not _is_finite_number(operation_bound_cpu_minutes) \
+                or float(operation_bound_cpu_minutes) <= 0 \
+                or float(operation_bound_cpu_minutes) > 15.0:
+            raise AuditRunError("CPU admission retry operation bound must be in (0, 15] CPU minutes")
+        bound_seconds = float(operation_bound_cpu_minutes) * 60.0
+        if remaining_fits < required_fits:
+            raise AuditRunError(
+                f"audit CPU admission retry refused: remaining fits {remaining_fits} below required {required_fits}")
+        if remaining_cpu_seconds + 1e-9 < bound_seconds:
+            raise AuditRunError(
+                "audit CPU admission retry refused: remaining CPU seconds below the operation bound")
+        return {
+            "kind": "cpu_admission_retry",
+            "required_fits": required_fits,
+            "prior_fits_started": int(audit_fits_started),
+            "remaining_fits": remaining_fits,
+            "remaining_cpu_seconds": remaining_cpu_seconds,
+            "repeat_cpu_seconds_bound": bound_seconds,
+            "operation_key": operation_key.strip(),
+        }
+    if not _is_finite_number(repeat_cpu_seconds_bound) or float(repeat_cpu_seconds_bound) <= 0:
+        raise AuditRunError("audit repeat refused: a positive required CPU-seconds bound is missing")
+    bound_seconds = float(repeat_cpu_seconds_bound)
+    if remaining_fits < required_fits:
+        raise AuditRunError(
+            f"audit repeat refused: remaining fits {remaining_fits} below required {required_fits}")
+    if remaining_cpu_seconds + 1e-9 < bound_seconds:
+        raise AuditRunError(
+            "audit repeat refused: remaining CPU seconds below the required bound")
+    return {
+        "kind": "interrupted_repeat",
+        "required_fits": required_fits,
+        "prior_fits_started": int(audit_fits_started),
+        "remaining_fits": remaining_fits,
+        "remaining_cpu_seconds": remaining_cpu_seconds,
+        "repeat_cpu_seconds_bound": bound_seconds,
+    }
+
+
 def load_plan(path: Path | str, *, plan_sha256: str | None = None) -> tuple[dict, str]:
     path = Path(path)
     try:
@@ -314,7 +431,15 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                    harness_root: Path | str | None = None,
                    harness_commit: str | None = None,
                    audit_cpu_hours_limit: float | None = None,
-                   audit_cpu_seconds_used: float = 0.0) -> dict:
+                   audit_cpu_seconds_used: float = 0.0,
+                   audit_fits_limit: int | None = None,
+                   audit_fits_started: int = 0,
+                   repeat_cpu_seconds_bound: float | None = None,
+                   prior_audit_zero_exposure: bool = False,
+                   cpu_admission_retry: bool = False,
+                   cpu_admission_retry_used: bool = False,
+                   operation_bound_cpu_minutes: float | None = None,
+                   operation_key: str | None = None) -> dict:
     """Execute the pilot audit plan on CPU and write records; no variance summary is computed."""
     harness_record = None
     if harness_commit is not None:
@@ -342,10 +467,34 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
     if set(sigma) != set(tasks) or any(not math.isfinite(v) or v <= 0 for v in sigma.values()):
         raise AuditRunError("sigma_by_task must give a positive finite sigma for every plan task")
 
+    plan_limits = plan_doc.get("limits") if isinstance(plan_doc.get("limits"), Mapping) else {}
+    if audit_cpu_hours_limit is None:
+        audit_cpu_hours_limit = float(plan_limits.get("audit_cpu_hours", DEFAULT_AUDIT_CPU_HOURS))
+    if audit_fits_limit is None:
+        plan_fits = plan_limits.get("audit_fits")
+        audit_fits_limit = int(plan_fits) if plan_fits is not None else DEFAULT_AUDIT_FITS_LIMIT
+    audit_cpu_limit = float(audit_cpu_hours_limit)
+    audit_cpu_used = float(audit_cpu_seconds_used)
+    admission = check_audit_admission(
+        plan_doc, audit_fits_limit=audit_fits_limit,
+        audit_fits_started=audit_fits_started,
+        audit_cpu_hours_limit=audit_cpu_limit,
+        audit_cpu_seconds_used=audit_cpu_used,
+        repeat_cpu_seconds_bound=repeat_cpu_seconds_bound,
+        prior_audit_zero_exposure=prior_audit_zero_exposure,
+        cpu_admission_retry=cpu_admission_retry,
+        cpu_admission_retry_used=cpu_admission_retry_used,
+        operation_bound_cpu_minutes=operation_bound_cpu_minutes,
+        operation_key=operation_key,
+    )
+    audit_fits_used = int(audit_fits_started)
+    fits_limit = int(audit_fits_limit)
+
     out = Path(out_dir)
     if out.exists():
         raise AuditRunError(f"refusing existing audit output directory {out}")
     out.mkdir(parents=True, mode=0o700)
+    _write_fit_state(out, used=audit_fits_used, limit=fits_limit)
     scratch = Path(scratch_dir) if scratch_dir is not None else out.parent / (out.name + "-scratch")
     if runner is None:
         if runner_factory is not None:
@@ -354,18 +503,22 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             scratch.mkdir(parents=True, exist_ok=False, mode=0o700)
             runner = G6.harness_runner(scratch)
     cache = G6.Cache(out / "cache.jsonl")
-    if audit_cpu_hours_limit is None:
-        audit_cpu_hours_limit = float(plan_doc.get("limits", {}).get("audit_cpu_hours", DEFAULT_AUDIT_CPU_HOURS)) \
-            if isinstance(plan_doc.get("limits"), Mapping) else DEFAULT_AUDIT_CPU_HOURS
-    audit_cpu_limit = float(audit_cpu_hours_limit)
-    audit_cpu_used = float(audit_cpu_seconds_used)
     budget_stopped = False
+    fits_stopped = False
+    cpu_stopped = False
 
     def _audit_call(fn, *args, **kwargs):
-        nonlocal audit_cpu_used, budget_stopped
+        nonlocal audit_cpu_used, audit_fits_used, budget_stopped, fits_stopped, cpu_stopped
+        if audit_fits_used >= fits_limit:
+            budget_stopped = True
+            fits_stopped = True
+            raise AuditBudgetStop("audit fit hard ceiling reached")
         if audit_cpu_limit <= 0 or (audit_cpu_used + AUDIT_FIT_BOUND_CPU_S) / 3600.0 > audit_cpu_limit + 1e-12:
             budget_stopped = True
+            cpu_stopped = True
             raise AuditBudgetStop("audit CPU-hour hard ceiling reached")
+        audit_fits_used += 1
+        _write_fit_state(out, used=audit_fits_used, limit=fits_limit)
         before = _children_cpu_seconds()
         try:
             return fn(*args, **kwargs)
@@ -496,8 +649,19 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                          "audit; sealed a4_ledger.jsonl and shadow.jsonl re-hashed from campaign dirs; "
                          "equal start-file digest per start",
         "audit_cpu": {"used_child_cpu_seconds": round(audit_cpu_used, 6),
-                      "limit_hours": audit_cpu_limit, "stop": bool(budget_stopped),
+                      "limit_hours": audit_cpu_limit, "stop": bool(cpu_stopped),
                       "source": "resource.getrusage(RUSAGE_CHILDREN) child user+system time"},
+        "audit_fits": {
+            "started_this_run": int(audit_fits_used - int(audit_fits_started)),
+            "prior_started": int(audit_fits_started),
+            "used": int(audit_fits_used),
+            "limit": int(fits_limit),
+            "planned": int(admission["required_fits"]),
+            "stop": bool(fits_stopped),
+            "admission": admission,
+            "source": "fits started as counted before each audit_config call; state file "
+                      "audit_fits_state.json is updated before each fit so interrupted fits count",
+        },
         "k": K, "sigma": sigma, "starts": starts, "campaigns": campaigns, "failures": failures,
     }
     target = out / "audit_records.json"
@@ -522,6 +686,14 @@ def main(argv=None) -> int:
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--harness-root", type=Path)
     ap.add_argument("--harness-commit", required=True)
+    ap.add_argument("--audit-fits-limit", type=int)
+    ap.add_argument("--audit-fits-started", type=int, default=0)
+    ap.add_argument("--repeat-cpu-seconds-bound", type=float)
+    ap.add_argument("--prior-audit-zero-exposure", action="store_true")
+    ap.add_argument("--cpu-admission-retry", action="store_true")
+    ap.add_argument("--cpu-admission-retry-used", action="store_true")
+    ap.add_argument("--operation-bound-cpu-minutes", type=float)
+    ap.add_argument("--operation-key")
     args = ap.parse_args(argv)
     try:
         records = run_audit_plan(
@@ -529,6 +701,14 @@ def main(argv=None) -> int:
             constants_sha256=args.constants_sha256, plan_sha256=args.plan_sha256,
             scratch_dir=args.scratch, harness_root=args.harness_root,
             harness_commit=args.harness_commit,
+            audit_fits_limit=args.audit_fits_limit,
+            audit_fits_started=args.audit_fits_started,
+            repeat_cpu_seconds_bound=args.repeat_cpu_seconds_bound,
+            prior_audit_zero_exposure=args.prior_audit_zero_exposure,
+            cpu_admission_retry=args.cpu_admission_retry,
+            cpu_admission_retry_used=args.cpu_admission_retry_used,
+            operation_bound_cpu_minutes=args.operation_bound_cpu_minutes,
+            operation_key=args.operation_key,
         )
     except (AuditRunError, R.RunnerError, G6.AuditStop, OSError, ValueError) as exc:
         print(f"STOP: {exc}")
