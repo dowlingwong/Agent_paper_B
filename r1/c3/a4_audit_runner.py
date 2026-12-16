@@ -231,12 +231,12 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
     if out.exists():
         raise AuditRunError(f"refusing existing audit output directory {out}")
     out.mkdir(parents=True, mode=0o700)
-    scratch = Path(scratch_dir) if scratch_dir is not None else out / "scratch"
+    scratch = Path(scratch_dir) if scratch_dir is not None else out.parent / (out.name + "-scratch")
     if runner is None:
         if runner_factory is not None:
             runner = runner_factory(scratch)
         else:
-            scratch.mkdir(parents=True, exist_ok=True)
+            scratch.mkdir(parents=True, exist_ok=False, mode=0o700)
             runner = G6.harness_runner(scratch)
     cache = G6.Cache(out / "cache.jsonl")
 
