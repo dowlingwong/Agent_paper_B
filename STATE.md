@@ -23,14 +23,17 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-01` (counts first) → `local/20261216-03` part C (adapter contract, short) → `local/20261216-02` → `local/20261216-03` A/B | `local/20261215-04` and all D.3c work: P2, only when nothing above can move |
-| **Compute** | `compute/20261216-01` (dual-v100 + all hosts) → `-03` LeadingOnes packet → `-04` §4A cost table → `-02` M1 (start its downloads/desk page early) | Deliver each part when ready; D.3c production, budget pilot, Q2: parked |
+| **Local** | `local/20261216-01` (counts first, §4A addendum) → `-03` part C (short) → `-02` LeadingOnes acceptance → `-04` §4A controllers → `-03` A/B | `local/20261215-04` and all D.3c work: P2, only when nothing above can move |
+| **Compute** | `compute/20261216-01` (dual-v100 + all hosts) → `-04` §4A cost, dev-vector copy, seeds (addendum) → `-03` LeadingOnes packet → `-02` M1 (start its downloads/desk page early) | Deliver each part when ready; D.3c production, budget pilot, Q2: parked |
 | **Writer** | `writer/20261216-02` | `writer/20261216-01` closed (delivered); D.3c pre-declaration and Paper C Q1 text parked |
 | **Science** | case `20261216-b-4a-matched-design-v1` (design) → `20261216-c-theory-exact-design-v1` (design) → LeadingOnes B stage, new id, once Local's acceptance and Compute's Linux packet exist | a design ruling is not a launch approval |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**03:40 — §4A design v1.0 ACCEPTED by Science** (digest 862ba7c2; reports/20261216-4a-design-ruling.md). Design only. Primary = aligned Kev − matched donor, or aligned − history-only if donor support fails (decided by counts alone). Path: support counts + dev-vector
+copy → branch and bank frozen → 56-start variance pilot (own stage) → sized confirmation stage. Planning: δ = 0.20; conservative N ≈ 252 at SD 1.1, floor 112. Science now works on the Paper C theory case.
 
 ### Slots (reuse only; additions frozen at 321/32)
 

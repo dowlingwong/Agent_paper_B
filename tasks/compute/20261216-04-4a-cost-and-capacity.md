@@ -13,3 +13,10 @@ Done when: one table file that Science can cite, under 40 kB, no outcomes beyond
 report. Anything meant to support a paper claim is tier 3 and waits for its Science stage. No new worktree (321/32, additions frozen) and no local branch:
 use the slot named in STATE.md "Slots" after you confirm your own release and run `tools/worktree_budget.py --check-reuse`. Push detached HEAD to the remote
 task branch. Deliver partial results as soon as they exist. If this card blocks, report the blocker once and take the next card in the same round.
+
+## 16 Dec addendum — price the accepted design (reports/20261216-4a-design-ruling.md §6 and §9)
+1. Variance pilot, priced separately: 56 starts × 2 arms = 112 campaigns, ≤ 2,240 worker runs, ≤ 8,960 manager calls, 2,240 audit fits. Confirmation at N = 112, 168, 210, 252, 427 starts with A = 3 and 4 (add the optional T arm as one more). Include retry and setup
+   allowances and the calendar days from a realistic start to the last audit, against 22 Jan AoE.
+2. DEV_PROJECTION: the calibrated A5 dev parent 114ed39e…14a10f is on Ada (unreachable). Check by recorded path and SHA-256 whether a verified copy already exists on a reachable host (candidates: the a5_four_arm_pinned_dev_20261208 replay inputs,
+   p4_phase2_exports_20261207 on deepthought). Hash and locate only; do not decode, never touch 662991fa….
+3. SEEDS: propose disjoint blocks for pilot, confirmation and audits (metadata only).

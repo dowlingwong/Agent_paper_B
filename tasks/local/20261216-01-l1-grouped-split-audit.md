@@ -19,3 +19,8 @@ Done when: manifest, fold file, overlap table, counts and the collector with tes
 report. Anything meant to support a paper claim is tier 3 and waits for its Science stage. No new worktree (321/32, additions frozen) and no local branch:
 use the slot named in STATE.md "Slots" after you confirm your own release and run `tools/worktree_budget.py --check-reuse`. Push detached HEAD to the remote
 task branch. Deliver partial results as soon as they exist. If this card blocks, report the blocker once and take the next card in the same round.
+
+## 16 Dec addendum — fields the §4A design now needs (blanks Local.GROUPS and Local.SUPPORT)
+Read §3 and §9 of reports/20261216-4a-design-ruling.md. Add for the 181-row roster: rows per cell and per parent INCLUDING zeros (task × proposer/decoding × memory mode × structural/local × worker half 1–10/11–20), the same after collapsing worker halves,
+the hold-one-parent-out check (≥ 2 remaining donor parents per lookup), the list of every legally reachable live cell with ≥ 2 parents or not, prompt/history metadata and masked dropped-line availability, and reconciliation of the two different 371-row populations.
+These counts alone decide the primary contrast (aligned − donor, or aligned − history-only). Report counts only: no gain, no forecast ranking. An unverified count is "unverified", not "failed".
