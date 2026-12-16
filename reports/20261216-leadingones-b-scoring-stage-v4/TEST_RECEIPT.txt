@@ -1,0 +1,46 @@
+deepthought2, 16 Dec 2026, pinned interpreter in place. PASS lines 77, FAIL lines 0. Mac, Python 3.14.5: 74 of 74 (three cases need Linux) and 15 of 15.
+
+Python 3.14.5
+c27397da5541f67655be462e128ca3d3eb6e0a8eb0d39036896c9042529f4304  /work/dwong/paperb/dacbench_b_cpu_v1/uv-python/cpython-3.14.5-linux-x86_64-gnu/bin/python3.14
+Wed Dec 16 13:24:16 UTC 2026
+37221d0c1175471f3cb3faf1886070832ad0e5c1d5b668ec2b8b256e3e468106  v4/operator_score.py.txt
+8386e4c2ef8e8247c28e8b9478a917c833112aba56c60da1675a14d61fe1815f  v4/operator_test.py.txt
+c226ce47fd9487abaee8813bb6bdeae8ce9535b3304702e09ee2779e77e2818f  v4/scorer_checks.py.txt
+   {'bytes_total': 31869310, 'complete': True, 'cpu_seconds_before_note': 3.956, 'cpu_seconds_bound': 73.834, 'free_after': 619937492992, 'manifest': 'd0dc893f827e61552e8613626d2c50d4da8d2de372c5c4ba1cd203069765f497', 'start_sha256': '732626075d1889ae7c8dc610d5e6611d99c409de6e1a137e20baa9145f0f9994', 'status': 'DONE', 'terminal_sha256': 'e6aac238843cde2495509d2f5f01771f9a12180659931b40d8b7255ef0ef450d'} lane 126 rss 147592
+77 of 77
+optest_rc=0
+910f19f98abf7804943dbc82645086e3f1794ef3
+{
+ "checks": {
+  "mask_sampler_exhaustive_uniform": true,
+  "mask_sampler_seeded_equal": true,
+  "replay_offer_recomputed": true,
+  "context_action_hidden_from_draw": true,
+  "list_permutation_invariant": true,
+  "squared_errors_identical_across_prices": true,
+  "net_contrast_recomputed_with_agreements_zero": true,
+  "ties_skip_at_lower_mean_higher": true,
+  "learned_forecast_digests_equal_published_at_every_tag": true,
+  "replay_forecast_digests_equal_published_at_every_tag": true,
+  "tracking_changes_nothing": true,
+  "metric_keys_complete_unique": true,
+  "forecast_input_unchanged": true,
+  "configuration_sizes_correct_where_unequal": true,
+  "evaluation_lengths_never_reached": true
+ },
+ "comparisons": {
+  "learned": 40320,
+  "replay": 1075200
+ },
+ "cells_with_duplicate_prices": 2,
+ "lengths_seen": {
+  "10": 2228,
+  "20": 3360,
+  "50": 4256
+ },
+ "all_ok": true
+}
+checks_rc=0
+0
+Wed Dec 16 13:33:04 UTC 2026
+FINISHED
