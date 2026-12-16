@@ -1,0 +1,332 @@
+{
+ "measured_trials": 3,
+ "projections": {
+  "assumptions": {
+   "cap_calls_per_campaign": 80.0,
+   "central_calls_per_campaign": 26.15,
+   "parallelism": "GPU-hours sum card-time across lanes; parallel lanes do not change GPU-hours, only calendar wall time",
+   "proposer_threads": 16,
+   "proposer_wall_s": 28.750397896394134,
+   "request_batching": "-np 1, cache_prompt=false; requests within a campaign sequential",
+   "services": "proposer on L40S0, sidecar on L40S1, one service pair per independent lane",
+   "sidecar_compute_s": 0.11982830427587032,
+   "sidecar_forecast_s": 0.12097973469644785,
+   "wall_per_proposal_s": 28.87137763109058,
+   "worker_cpu_h_per_campaign": 0.006599757495590829
+  },
+  "confirmation_two_arms_per_start": {
+   "cap80_sidecar_F_only": {
+    "126": {
+     "arms": 2,
+     "calls_per_campaign": 80.0,
+     "campaigns": 252,
+     "manager_calls": 20160.0,
+     "n_starts": 126,
+     "proposer_gpu_h": 161.00222821980714,
+     "sidecar_arms": 1,
+     "sidecar_gpu_h": 0.338743257150054,
+     "total_gpu_h": 161.34097147695718,
+     "worker_cpu_h": 1.663138888888889
+    },
+    "252": {
+     "arms": 2,
+     "calls_per_campaign": 80.0,
+     "campaigns": 504,
+     "manager_calls": 40320.0,
+     "n_starts": 252,
+     "proposer_gpu_h": 322.0044564396143,
+     "sidecar_arms": 1,
+     "sidecar_gpu_h": 0.677486514300108,
+     "total_gpu_h": 322.68194295391436,
+     "worker_cpu_h": 3.326277777777778
+    },
+    "427": {
+     "arms": 2,
+     "calls_per_campaign": 80.0,
+     "campaigns": 854,
+     "manager_calls": 68320.0,
+     "n_starts": 427,
+     "proposer_gpu_h": 545.6186623004576,
+     "sidecar_arms": 1,
+     "sidecar_gpu_h": 1.1479632603418497,
+     "total_gpu_h": 546.7666255607994,
+     "worker_cpu_h": 5.636192901234568
+    }
+   },
+   "cap80_sidecar_both_shadow": {
+    "126": {
+     "arms": 2,
+     "calls_per_campaign": 80.0,
+     "campaigns": 252,
+     "manager_calls": 20160.0,
+     "n_starts": 126,
+     "proposer_gpu_h": 161.00222821980714,
+     "sidecar_arms": 2,
+     "sidecar_gpu_h": 0.677486514300108,
+     "total_gpu_h": 161.67971473410725,
+     "worker_cpu_h": 1.663138888888889
+    },
+    "252": {
+     "arms": 2,
+     "calls_per_campaign": 80.0,
+     "campaigns": 504,
+     "manager_calls": 40320.0,
+     "n_starts": 252,
+     "proposer_gpu_h": 322.0044564396143,
+     "sidecar_arms": 2,
+     "sidecar_gpu_h": 1.354973028600216,
+     "total_gpu_h": 323.3594294682145,
+     "worker_cpu_h": 3.326277777777778
+    },
+    "427": {
+     "arms": 2,
+     "calls_per_campaign": 80.0,
+     "campaigns": 854,
+     "manager_calls": 68320.0,
+     "n_starts": 427,
+     "proposer_gpu_h": 545.6186623004576,
+     "sidecar_arms": 2,
+     "sidecar_gpu_h": 2.2959265206836994,
+     "total_gpu_h": 547.9145888211413,
+     "worker_cpu_h": 5.636192901234568
+    }
+   },
+   "central_sidecar_F_only": {
+    "126": {
+     "arms": 2,
+     "calls_per_campaign": 26.15,
+     "campaigns": 252,
+     "manager_calls": 6589.799999999999,
+     "n_starts": 126,
+     "proposer_gpu_h": 52.62760334934946,
+     "sidecar_arms": 1,
+     "sidecar_gpu_h": 0.11072670218092388,
+     "total_gpu_h": 52.73833005153038,
+     "worker_cpu_h": 1.663138888888889
+    },
+    "252": {
+     "arms": 2,
+     "calls_per_campaign": 26.15,
+     "campaigns": 504,
+     "manager_calls": 13179.599999999999,
+     "n_starts": 252,
+     "proposer_gpu_h": 105.25520669869891,
+     "sidecar_arms": 1,
+     "sidecar_gpu_h": 0.22145340436184777,
+     "total_gpu_h": 105.47666010306077,
+     "worker_cpu_h": 3.326277777777778
+    },
+    "427": {
+     "arms": 2,
+     "calls_per_campaign": 26.15,
+     "campaigns": 854,
+     "manager_calls": 22332.1,
+     "n_starts": 427,
+     "proposer_gpu_h": 178.34910023946205,
+     "sidecar_arms": 1,
+     "sidecar_gpu_h": 0.37524049072424204,
+     "total_gpu_h": 178.7243407301863,
+     "worker_cpu_h": 5.636192901234568
+    }
+   },
+   "central_sidecar_both_shadow": {
+    "126": {
+     "arms": 2,
+     "calls_per_campaign": 26.15,
+     "campaigns": 252,
+     "manager_calls": 6589.799999999999,
+     "n_starts": 126,
+     "proposer_gpu_h": 52.62760334934946,
+     "sidecar_arms": 2,
+     "sidecar_gpu_h": 0.22145340436184777,
+     "total_gpu_h": 52.8490567537113,
+     "worker_cpu_h": 1.663138888888889
+    },
+    "252": {
+     "arms": 2,
+     "calls_per_campaign": 26.15,
+     "campaigns": 504,
+     "manager_calls": 13179.599999999999,
+     "n_starts": 252,
+     "proposer_gpu_h": 105.25520669869891,
+     "sidecar_arms": 2,
+     "sidecar_gpu_h": 0.44290680872369553,
+     "total_gpu_h": 105.6981135074226,
+     "worker_cpu_h": 3.326277777777778
+    },
+    "427": {
+     "arms": 2,
+     "calls_per_campaign": 26.15,
+     "campaigns": 854,
+     "manager_calls": 22332.1,
+     "n_starts": 427,
+     "proposer_gpu_h": 178.34910023946205,
+     "sidecar_arms": 2,
+     "sidecar_gpu_h": 0.7504809814484841,
+     "total_gpu_h": 179.09958122091052,
+     "worker_cpu_h": 5.636192901234568
+    }
+   }
+  },
+  "pilot_56_starts_F_X": {
+   "cap80_sidecar_F_only": {
+    "arms": 2,
+    "calls_per_campaign": 80.0,
+    "campaigns": 112,
+    "manager_calls": 8960.0,
+    "n_starts": 56,
+    "proposer_gpu_h": 71.55654587546984,
+    "sidecar_arms": 1,
+    "sidecar_gpu_h": 0.15055255873335732,
+    "total_gpu_h": 71.70709843420319,
+    "worker_cpu_h": 0.7391728395061729
+   },
+   "cap80_sidecar_both_shadow": {
+    "arms": 2,
+    "calls_per_campaign": 80.0,
+    "campaigns": 112,
+    "manager_calls": 8960.0,
+    "n_starts": 56,
+    "proposer_gpu_h": 71.55654587546984,
+    "sidecar_arms": 2,
+    "sidecar_gpu_h": 0.30110511746671464,
+    "total_gpu_h": 71.85765099293656,
+    "worker_cpu_h": 0.7391728395061729
+   },
+   "central_sidecar_F_only": {
+    "arms": 2,
+    "calls_per_campaign": 26.15,
+    "campaigns": 112,
+    "manager_calls": 2928.7999999999997,
+    "n_starts": 56,
+    "proposer_gpu_h": 23.390045933044203,
+    "sidecar_arms": 1,
+    "sidecar_gpu_h": 0.049211867635966175,
+    "total_gpu_h": 23.439257800680167,
+    "worker_cpu_h": 0.7391728395061729
+   },
+   "central_sidecar_both_shadow": {
+    "arms": 2,
+    "calls_per_campaign": 26.15,
+    "campaigns": 112,
+    "manager_calls": 2928.7999999999997,
+    "n_starts": 56,
+    "proposer_gpu_h": 23.390045933044203,
+    "sidecar_arms": 2,
+    "sidecar_gpu_h": 0.09842373527193235,
+    "total_gpu_h": 23.488469668316135,
+    "worker_cpu_h": 0.7391728395061729
+   }
+  }
+ },
+ "proposer": {
+  "completion_tokens_median": 21.0,
+  "decode_tokens_per_second": 12.787715608877487,
+  "prefill_tokens_per_second": 1183.4838883433304,
+  "prompt_tokens_median": 32307.0,
+  "wall_s_median": 28.750397896394134
+ },
+ "sidecar_real_length": {
+  "compute_s_median": 0.11982830427587032,
+  "latency_s_max": 0.19728606939315796,
+  "latency_s_mean": 0.12945527924845615,
+  "latency_s_median": 0.12097973469644785,
+  "latency_s_min": 0.09517280384898186,
+  "n": 15,
+  "selected_chars": 1366,
+  "selected_proposal_id": "c3_20261121T013137Z_append_only_summary:openml_breast_w__s155:t014",
+  "selected_row_index": 21
+ },
+ "synthetic_prompt": {
+  "content_tokens": 32270,
+  "max_tokens": 256,
+  "target_content_tokens": 32300
+ },
+ "trials": [
+  {
+   "completion_tokens": 21,
+   "content_sha256": "1136f1e0476bccb5bb839a9f26e0bc59b50ec70619a36fae28c56777470cde4d",
+   "finish_reason": "stop",
+   "prompt_tokens": 32307,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 1639.082,
+    "predicted_n": 21,
+    "predicted_per_second": 12.201952068291885,
+    "predicted_per_token_ms": 81.95410000000001,
+    "prompt_ms": 25873.195,
+    "prompt_n": 32307,
+    "prompt_per_second": 1248.6668152116506,
+    "prompt_per_token_ms": 0.8008541492555793
+   },
+   "total_tokens": 32328,
+   "trial": 0,
+   "wall_s": 27.551506031304598,
+   "warmup": true
+  },
+  {
+   "completion_tokens": 21,
+   "content_sha256": "1136f1e0476bccb5bb839a9f26e0bc59b50ec70619a36fae28c56777470cde4d",
+   "finish_reason": "stop",
+   "prompt_tokens": 32307,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 1674.911,
+    "predicted_n": 21,
+    "predicted_per_second": 11.940932980916596,
+    "predicted_per_token_ms": 83.74555000000001,
+    "prompt_ms": 26829.389,
+    "prompt_n": 32307,
+    "prompt_per_second": 1204.1645823540746,
+    "prompt_per_token_ms": 0.8304512644318568
+   },
+   "total_tokens": 32328,
+   "trial": 1,
+   "wall_s": 28.544669502414763,
+   "warmup": false
+  },
+  {
+   "completion_tokens": 21,
+   "content_sha256": "1136f1e0476bccb5bb839a9f26e0bc59b50ec70619a36fae28c56777470cde4d",
+   "finish_reason": "stop",
+   "prompt_tokens": 32307,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 1411.267,
+    "predicted_n": 21,
+    "predicted_per_second": 14.171662768278432,
+    "predicted_per_token_ms": 70.56335,
+    "prompt_ms": 27298.217,
+    "prompt_n": 32307,
+    "prompt_per_second": 1183.4838883433304,
+    "prompt_per_token_ms": 0.8449629182530102
+   },
+   "total_tokens": 32328,
+   "trial": 2,
+   "wall_s": 28.750397896394134,
+   "warmup": false
+  },
+  {
+   "completion_tokens": 21,
+   "content_sha256": "1136f1e0476bccb5bb839a9f26e0bc59b50ec70619a36fae28c56777470cde4d",
+   "finish_reason": "stop",
+   "prompt_tokens": 32307,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 1564.001,
+    "predicted_n": 21,
+    "predicted_per_second": 12.787715608877487,
+    "predicted_per_token_ms": 78.20005,
+    "prompt_ms": 27517.172,
+    "prompt_n": 32307,
+    "prompt_per_second": 1174.0668699530606,
+    "prompt_per_token_ms": 0.8517402420528059
+   },
+   "total_tokens": 32328,
+   "trial": 3,
+   "wall_s": 29.121203804388642,
+   "warmup": false
+  }
+ ],
+ "wall_seconds_per_proposal": 28.87137763109058
+}

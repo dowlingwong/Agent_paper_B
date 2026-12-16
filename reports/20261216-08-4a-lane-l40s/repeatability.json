@@ -1,0 +1,62 @@
+{
+ "bind": {
+  "bind_s": 65.2265103906393,
+  "code_commit": "33d1492ff1f3860139c7884c7f529d36474be4fc",
+  "code_status": "",
+  "deployment_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "deployment_version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b",
+  "health": {
+   "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+   "status": "ok",
+   "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+  },
+  "load_s": 16.914834957569838,
+  "record_sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+  "url": "http://127.0.0.1:2731"
+ },
+ "source": {
+  "dev_inputs_sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+  "first64_instances": 10,
+  "first64_nodes": [
+   "digits_mlp",
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval"
+  ],
+  "first64_rows": 64,
+  "first64_sha256": "f42c9a1bb904263992d49793eb0c750b9ba66857968d96a18cff6d82e3d28f03",
+  "manifest_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+  "roster_dir": "/ceph/dwong/qwen4_20261206/roster-decision-20261207"
+ },
+ "summary": {
+  "bin0_max": 0.0033892625180160867,
+  "bin0_max_second": 0.0033892625180160867,
+  "bin0_median": 0.0002168172786232222,
+  "bin0_median_second": 0.0002168172786232222,
+  "bin0_positive_rows": 64,
+  "execute_bin0_zeroed": 59,
+  "execute_change_direction": {
+   "execute_to_skip": 0,
+   "skip_to_execute": 0
+  },
+  "execute_changed": 0,
+  "execute_original": 59,
+  "n_rows": 64,
+  "overall_max_abs_diff": 0.0,
+  "overall_mean_abs_diff": 0.0,
+  "per_row_max_abs_diff_max": 0.0,
+  "per_row_max_abs_diff_median": 0.0,
+  "sidecar_compute_s": {
+   "max": 0.24513199739158154,
+   "mean": 0.15427988283045124,
+   "median": 0.1470840279944241,
+   "min": 0.07300895545631647
+  },
+  "sidecar_latency_s": {
+   "max": 0.24626572895795107,
+   "mean": 0.1556603044300573,
+   "median": 0.14844186883419752,
+   "min": 0.07439294271171093
+  }
+ }
+}
