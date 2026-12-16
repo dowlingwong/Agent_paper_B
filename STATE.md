@@ -23,8 +23,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-10` fix the §4A live binding (first) → `materialize` for the fold bundle (same card) | accepted: -01 … -08, -03 A builder; -09 returned |
-| **Compute** | `compute/20261216-10` M1 scoring of the three large models → reduced-X fit (first, as soon as Local -10 lands) → `-06` D fold refits | accepted: -06 A, B, C, -08, -09; -07 STOP |
+| **Local** | `local/20261216-11` §4A runner on the released D.3b path | accepted: -01 … -08, -03 A, -10 except the runner |
+| **Compute** | `compute/20261216-10` M1 scoring (running); fold bundle (Local -10 commands 2 and 3, running) → `-06` D fold refits | accepted: -06 A, B, C, -08, -09, reduced-X fit; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
 | **Science** | idle; LeadingOnes v3 ESCALATE, waits for the author; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
@@ -85,6 +85,11 @@ Inspected tips: coord/local 93ac86486, coord/compute 050604c40, coord/writer 6b9
 - M1 D3-Mini: worse than the task training mean (0.0344 against 0.0213). Its large with/without gap is an artefact of the no-effect bin; on the 11 bins the edit makes the forecast worse. Record: reports/20261216-m1-d3mini-acceptance.md.
 - Local -10 is in its matched suite. Manuscript main 3476f259; the research pin follows with the next merge batch.
 Inspected tips: coord/local 93ac86486, coord/compute 8bbe73f39, coord/writer bc12f7676.
+
+**07:50 — local -10 reviewed.** Binding, live X, shadows and `materialize` ACCEPTED at 0235d6b34. Runner RETURNED: it bypasses the released D.3b factory (no final snapshot for the audit, no OpenML cache, wrong proposer default, no verify seed base) → local -11.
+Reduced-X model fitted by Compute: cbab9912…, 757 rows, history features equal to the prompt text on 730 of 730 untruncated rows (Coordinator check). The model is frozen; no second fit.
+Next merge batch after -11: 1212d71f2, d5caed2a0, 0235d6b34 plus the runner fix, manuscript pin 3476f259. One suite.
+Inspected tips: coord/local 80eec38cc, coord/compute 8bbe73f39, coord/writer bc12f7676.
 
 ### Slots (reuse only; additions frozen at 321/32)
 
