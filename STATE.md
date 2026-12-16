@@ -24,7 +24,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | `local/20261216-15` selector run on the Kev fold fits + paired M1 table | accepted: -01 … -14 (-12 to -14 in the running merge batch) |
-| **Compute** | `compute/20261216-13` LeadingOnes B fit v3 (P0 FIRST, one attempt) → `-15` §4A pins packet, no launch → `-14` Kev fold fits (26 running on TASL-7), Lightning again | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10 (two of four models), -12 (fold bundle, GLiDE on CPU, first Kev fit); -07 STOP |
+| **Compute** | `compute/20261216-15` §4A pins packet, no launch → `-14` Kev fold fits (26 running on TASL-7), Lightning again | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10 (two of four models), -12, **-13 LeadingOnes B fit v3 DONE**; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
 | **Science** | idle; next: §4A variance-pilot stage after local -14 → LeadingOnes scoring supplement after the fit receipt and the author's separate approval | LeadingOnes fit v3 authority ACCEPT (5e626fee…); design cases §4A and Paper C ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
@@ -119,6 +119,11 @@ Inspected tips: coord/local 93265eb82, coord/compute 232ed4234, coord/writer bc1
 - §4A pilot driver: all five faults repaired; 151 affected tests pass on the merged tree with the D.3b harness. Merge batch afc57eb864c4094bb3720108ce88e0e91034c329 (Local -12 to -14) is in the full suite; NOT yet on main. Then: pins packet (compute -15), one Science case, PLAN row, first pair.
 - GLiDE on CPU is sound: total RPS 0.0256 (training mean 0.0213); edit contribution not resolved. First Kev fold fit: 0.58 GPU-h, held-out RPS 0.0128; the other 26 run on TASL-7, about 15.7 of 20 GPU-h in total.
 Inspected tips: coord/local b7b948ae4, coord/compute 3a8160d4c, coord/writer bc12f7676.
+
+**11:32 — main `218bf1daaad0fb51d788d930e55b1c5b5d7558af`.**
+- Merge batch Local -12 to -14 (`afc57eb86`) PUBLISHED: matched full suite 187 = 187 known failing IDs, 0 new; D8 ok. Compute -15 may use that commit.
+- LeadingOnes B fit v3 DONE in its one attempt (103 CPU s); receipt (three metadata files) on main. Forecasts sealed and unread. Scoring and publication of `screen.jsonl` wait for the author; draft supplement in `reports/20261216-leadingones-b-fit-stage-v3/SCORING_SUPPLEMENT_DRAFT.md`.
+Inspected tips: coord/compute 5d6b973e6, coord/local b7b948ae4, coord/writer bc12f7676.
 
 ### Slots (reuse only; additions frozen at 321/32)
 

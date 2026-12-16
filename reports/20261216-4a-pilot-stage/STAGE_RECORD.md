@@ -19,7 +19,7 @@ Donor support fails on the fine map (10 of 24 reachable cells, 14 of 44 held-out
 | Proposer | Gemma 4 31B-it GGUF 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75; rev-7 llama-server 1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609 |
 | Constants | G2 file 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93 |
 | Caps | 20 charged runs, 80 manager requests, two verify runs, verify seed base 20000 |
-| Code / harness | `afc57eb864c4094bb3720108ce88e0e91034c329` [on main after the matched suite] / 9bb416805175149eb87b71f28d77530572aa4bce |
+| Code / harness | `afc57eb864c4094bb3720108ce88e0e91034c329` (on main; matched suite 187 = 187, 0 new) / 9bb416805175149eb87b71f28d77530572aa4bce |
 | Batch driver | `r1/c3/a4_pilot_batch.py` f30b15dd8564cd82b59feaaedefdb7a738be7fa0205fa522ba73cabb0ecfc10c |
 | Campaign runner | `r1/c3/a4_campaign_runner.py` 444a74f1198b31538bd5e1a22b8321919337841daa6e96e8680cb50b5deaa7ed |
 | Audit plan, audit runner | `r1/c3/a4_audit_plan.py` 6e2d4c1ce509e9323abaf5677d5d8f12ddefe1b05bae49bc844dce3940dbc9a7; `r1/c3/a4_audit_runner.py` 417b55e0481fc3a9651f99ea3ca78604e4abfa86477a1cb81bb05a1d579ac10d |

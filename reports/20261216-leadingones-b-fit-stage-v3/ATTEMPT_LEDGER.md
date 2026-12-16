@@ -34,7 +34,7 @@ All six digests recomputed from the named commits on 16 December, 10:37 CET: equ
 |---|---|---|---:|---:|---|
 | v1 `c03aa758…` | never | retired after REVISE | 0 | 0 | none |
 | v2 `6ee1dc79…` | 2026-12-16T04:00:09Z | FAILED at the runtime check, rc 1 | 0.9306 | 0 | none |
-| v3 `70a1c238…` | not started; card compute -13 issued 10:51 CET | authorized by the author; Science ACCEPT 5e626fee…; PLAN row R1-B-LEADINGONES-FIT-V3 on main 77906ce5e | 0 | 0 | none |
+| v3 `70a1c238…` | 2026-12-16T10:22:05Z | **DONE**, rc 0, ended 10:24:27Z; max RSS 258 MiB | 103.0389 | 56,679,790 written | 2,621,440 offers, 32 refits, 3,072 forecast rows |
 
 Operator starts with `PAPERB_ADMISSION_ONLY=1` (20) and runtime readings (21) are admission checks. They return before any directory, offer or fit exists and are not attempts. GPU, model calls and money: zero.
 
@@ -45,3 +45,11 @@ Operator starts with `PAPERB_ADMISSION_ONLY=1` (20) and runtime readings (21) ar
 - Interpreter digest c27397da5541f67655be462e128ca3d3eb6e0a8eb0d39036896c9042529f4304, equal to the manifest.
 - No fit process. One project job runs, `pbc-20261216-12-glide-cpu-scoring` (M1 model scoring, 48 of 128 threads, output on `/ceph`, outside this quota). It shares no file, environment or lane with the fit.
 - Reservations on this quota: 1 GiB for unrelated reports, 1 GiB peak for this fit, 5 GiB margin. No other project job holds one.
+
+## Outcome of v3 (Coordinator check, 11:32 CET)
+
+- One start, terminal status DONE, error null. Both attempts of the cumulative allowance are now spent.
+- On the host: `SHA256SUMS` verifies all four files; terminal record 64ae78779d8a0e9b16bc8edcd1d66a5b6ffb8ad51ba51a83363731c7b66f5b6d; directory 0500, files 0400. The v2 directory is unchanged.
+- The three committed files hold digests, counts, runtime and seed metadata only; their bytes equal the host digests. Task commit 28f2cecbd50195abb66afbd009ab38f17d4429da, merged to main as `218bf1daaad0fb51d788d930e55b1c5b5d7558af` (2026-12-16T11:31:50+01:00). This fixes the forecast digest 5bf09989987052c7ae74354943d090cce645a067422fa387b814cf214f02fb27 before any validation number.
+- `screen.jsonl`, `training.jsonl` and `fits.jsonl` were hashed, not read. No validation gain, map, tag or score was computed. The result of the comparison is unknown.
+- Scoring and publication of `screen.jsonl` are NOT authorized.
