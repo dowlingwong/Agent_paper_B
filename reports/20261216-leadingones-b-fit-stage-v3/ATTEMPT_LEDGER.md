@@ -30,5 +30,5 @@ Operator starts with `PAPERB_ADMISSION_ONLY=1` (20) and runtime readings (21) ar
 
 ## Live state on deepthought2, 2026-12-16T04:40:28Z
 
-Quota size 214,748,364,800 B, available 37,164,679,168 B, required 7,516,192,768 B. No fit process and no `pbc` tmux session. The v2 directory holds only `attempt-01.intent.json` and `attempt-01.terminal.json`. No directory exists for v3.
+Quota size 214,748,364,800 B, available 37,164,679,168 B, required 7,516,192,768 B. No fit process. One project tmux session runs, `pbc-20261216-06-m1-large-download`, which downloads M1 model weights to `/ceph/dwong/m1-models-20261216`, outside this quota. The v2 directory holds only `attempt-01.intent.json` and `attempt-01.terminal.json`. No directory exists for v3.
 Storage reservations there: 1 GiB for unrelated reports, 1 GiB peak for this fit, 5 GiB margin. No other project job holds a reservation on this quota.
