@@ -23,9 +23,9 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-09` (first fix the LeadingOnes scorer -08, then bind F, X, L; fit script for reduced X) → `-03` A fold builder (in -07's file) → `-05` Paper C (P1) | accepted: -01, -02, -03 C, -04 (components), -06, -07 (d5caed2a) |
-| **Compute** | `compute/20261216-08` §4A lane on two L40S → `-06` C M1 D3-Mini (download running) → `-06` D fold refits when Local hands over | accepted: -06 A, -06 B; -07 STOP (refused at admission, no computation) |
-| **Writer** | `writer/20261216-04` §4A branch text | accepted: -01, -02, -03 (manuscript main 1fafb477) |
+| **Local** | `local/20261216-10` fix the §4A live binding (first) → `materialize` for the fold bundle (same card) | accepted: -01 … -08, -03 A builder; -09 returned |
+| **Compute** | `compute/20261216-08` (item 1 changed 06:30) → `-06` C M1 models → `-06` D fold refits after Local's bundle | accepted: -06 A, -06 B; -07 STOP |
+| **Writer** | `writer/20261216-05` two disclosure items, after Compute -08 numbers | accepted: -01 … -04 (manuscript main 677f5e19) |
 | **Science** | idle; LeadingOnes v3 ESCALATE, waits for the author; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
@@ -68,6 +68,13 @@ Inspected tips: coord/local d34ba5b7e, coord/compute 8abd22ddf, coord/writer 478
 **06:05 — research main a3e98cb7b published**: five-unit merge (L1 audit, LeadingOnes candidate, M1 adapters and model adapters, selectors, manuscript pin 3b62afd9) plus the PLAN row. Full suite on the same code: 187 = 187 failing ids. The 48 files that read PLAN or D8 were rerun on the final commit: complete, 46 failing ids, none new, D8 passes.
 LeadingOnes scorer 1212d71f2 technically ACCEPTED (10 tests under the length guard; lengths 10, 20, 50 only). Next merge batch: scorer 1212d71f2, donor counts d5caed2a0, §4A components 00cad53e5, live binding when ready, manuscript pin 1fafb477. It may carry `paperc_checks.py` only after local -05 is accepted.
 Inspected tips: coord/local f2ac1814e, coord/compute 8abd22ddf, coord/writer 478583ced.
+
+**06:35 — review round.**
+- local -09 returned: the F arm applied the A5 temperature a second time (the released service already calibrates), X had no live predictor, shadows were one-sided. The D.3b runs were not affected by the double scaling: they used the service directly.
+- Found while checking: the deployed A5 scales all 12 logits, the frozen calibration was fitted on 11 bins and offline A5 sets bin 0 to zero on material edits. Live execution value therefore carries (1 - bin 0). Size unknown until compute -08 item 1. Goes to Science with the §4A stage.
+- Incident: a closed predict-only forecast file was opened by Compute because of a wrong path in the Coordinator's card (reports/20261216-incident-predict-only-open.md). Round stopped, card corrected, file stays closed.
+- Manuscript main 677f5e19. Next merge batch: 1212d71f2, d5caed2a0 (carries the accepted f8621f375), 6b6c4df94, §4A binding after -10, manuscript pin.
+Inspected tips: coord/local 93ac86486, coord/compute 8abd22ddf, coord/writer 6b9e96f92.
 
 ### Slots (reuse only; additions frozen at 321/32)
 
