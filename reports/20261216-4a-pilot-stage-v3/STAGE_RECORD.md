@@ -87,7 +87,9 @@ As you accepted: the first pair of the drawn order, unchanged production conditi
 
 ## 8. Closed A5 forecast file
 
-On 16 Dec a worker opened a closed file of A5 forecasts because of a wrong path in the Coordinator's card. It holds forecasts, test proposals included, and no label or outcome. Nothing from it was used; the path is now forbidden; the manuscript will disclose it. Note: `reports/20261216-incident-predict-only-open.md`. The author was asked on 16 Dec to close it as contained, not used, disclosed in the paper, and as no obstacle to this stage. **The answer is open.** No service and no campaign starts before that decision stands in a PLAN row; an ACCEPT of yours is under this condition, and a different answer comes back to you.
+On 16 Dec a worker opened a closed file of A5 forecasts because of a wrong path in the Coordinator's card. It holds forecasts, test proposals included, and no label or outcome. Nothing from it was used; the path is now forbidden; the manuscript discloses it (`sections/app_deviations.tex`, main 17f6f11a). Note: `reports/20261216-incident-predict-only-open.md`.
+
+**Author decision, 16 Dec 2026:** closed as contained, not used, disclosed in the paper, and no obstacle to §4A. Words: `reports/20261216-author-a5-disposition/AUTHOR_WORDS.md`; PLAN row R1-B-A5-FORECAST-FILE-CLOSED. The file stays closed.
 
 ## 9. Analysis (frozen)
 
