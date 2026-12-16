@@ -1,0 +1,66 @@
+"""End-to-end and tamper tests of operator v2 on development lengths only (evaluation grid replaced by fit-length cells, 'engineering' seeds)."""
+import hashlib, importlib.util, json, os, shutil, subprocess, sys
+from pathlib import Path
+B=Path('/private/tmp/claude-501/s/685414089529/scratchpad/optest2'); SRC=Path('/private/tmp/claude-501/s/685414089529/scratchpad/guard/src')
+OP=Path.home()/'.paperb-coordinator/coord13/reports/20261216-leadingones-b-fit-stage-v3/operator_fit.py.txt'
+shutil.rmtree(B,ignore_errors=True) if not B.exists() else subprocess.run(['chmod','-R','u+w',B]) and shutil.rmtree(B)
+(B/'src/r1/c3').mkdir(parents=True); (B/'root').mkdir()
+h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+for x in ('r1/__init__.py','r1/c3/__init__.py'): (B/'src'/x).write_text('')
+shutil.copy(SRC/'r1/c3/dacbench.py',B/'src/r1/c3/')
+t=(SRC/'r1/c3/dacbench_screen.py').read_text()
+for a,b in [('EVAL = ((16, 32), ((1, 3), (2, 7)))','EVAL = ((10, 20), ((1, 4), (1, 8)))'),('grid(EVAL), 32, 512, "fit")','grid(EVAL), 3, 2, "engineering")'),
+            ('rows == 3072','rows == 180'),('offers=2621440','offers=960'),
+            ('def ledger():','def ledger():\n    return {"s": 1}\n\n\ndef _ledger():'),
+            ('def runtime():','def runtime():\n    L = [dict(name="openblas", version="a", binary="1"), dict(name="openblas", version="b", binary="2")]\n    return dict(n="x", blas=L[::-1] if os.environ.get("FLIP") else L)\n\n\ndef _runtime():')]:
+    assert t.count(a)==1,a; t=t.replace(a,b)
+(B/'src/r1/c3/dacbench_screen.py').write_text(t)
+g=lambda *a:subprocess.check_output(['git','-C',B/'src','-c','user.name=t','-c','user.email=t@t',*a]).decode().strip()
+g('init','-q'); g('add','-A'); g('commit','-qm','t')
+def manifest(name,**kw):
+    m=dict(source_commit=g('rev-parse','HEAD'),source_sha256={'r1/c3/dacbench_screen.py':h(B/'src/r1/c3/dacbench_screen.py')},operator_sha256=h(OP),
+      output_root=os.path.realpath(B/'root'),admission=dict(outstanding_bytes=0,peak_write_bytes=1,margin_bytes=1,required_free_bytes=2,dataset_total_bytes_max=10**15),
+      approved_runtime=dict(n='x',blas=[dict(version='a',name='openblas',binary='1'),dict(version='b',name='openblas',binary='2')]),approved_ledger={'s':1},label=name,expected=dict(refits=3,fit_cells=160,evaluation_cells=60,offers_per_cell=2,training_offers=960,prediction_rows=180,
+      prediction_fields=['cell','repeat','raw','informed','context','n','radii','i'])); m.update(kw)
+    p=B/f'{name}.json'; p.write_text(json.dumps(m)); return p,h(p)
+def run(p,d,env={}):
+    e=dict(os.environ,CUDA_VISIBLE_DEVICES='',**{k:'1' for k in('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS')}); e.update(env)
+    r=subprocess.run([sys.executable,'-B',OP,p,d],cwd=B/'src',env=e,capture_output=True,text=True); return r.returncode,(r.stdout+r.stderr).strip().splitlines()[-1][:160]
+p,d=manifest('good'); print('good',run(p,d)); T=json.loads((B/'root'/d/'attempt-01.terminal.json').read_text()); print(T['status'],sorted(T['files']),T['bytes_written'])
+print('second start',run(p,d)); print('wrong digest',run(p,'0'*64)); q,e=manifest('gpu'); print('gpu visible',run(q,e,{'CUDA_VISIBLE_DEVICES':'0'}))
+q,e=manifest('adm',admission=dict(outstanding_bytes=0,peak_write_bytes=1,margin_bytes=1,required_free_bytes=3,dataset_total_bytes_max=10**15)); print('admission sum',run(q,e))
+q,e=manifest('quota',admission=dict(outstanding_bytes=0,peak_write_bytes=1,margin_bytes=1,required_free_bytes=2,dataset_total_bytes_max=10)); print('quota view',run(q,e))
+w=json.loads(p.read_text())['expected']; w['refits']=4; q,e=manifest('cov',expected=w); print('coverage',run(q,e)); print(json.loads((B/'root'/e/'attempt-01.terminal.json').read_text())['status'])
+def refused(label,p,d,env={}):
+    print(label,run(p,d,env),'| nothing created:',not (B/'root'/d).exists())
+rt=lambda **k:dict(dict(n='x',blas=[dict(version='a',name='openblas',binary='1'),dict(version='b',name='openblas',binary='2')]),**k)
+q,e=manifest('flip'); print('other library order',run(q,e,{'FLIP':'1'})[0],json.loads((B/'root'/e/'attempt-01.terminal.json').read_text())['status'])
+q,e=manifest('adonly'); refused('admission only',q,e,{'PAPERB_ADMISSION_ONLY':'1'})
+q,e=manifest('badbin',approved_runtime=rt(blas=[dict(version='a',name='openblas',binary='1'),dict(version='b',name='openblas',binary='3')])); refused('changed library digest',q,e)
+q,e=manifest('onelib',approved_runtime=rt(blas=[dict(version='a',name='openblas',binary='1')])); refused('library missing',q,e)
+q,e=manifest('badfield',approved_runtime=rt(n='y')); refused('changed field',q,e)
+q,e=manifest('badseed',approved_ledger={'s':2}); refused('changed seed ledger',q,e)
+# tamper tests of the child verifier
+spec=importlib.util.spec_from_loader('op',None); op=importlib.util.module_from_spec(spec); exec(compile(OP.read_text(),'op','exec'),op.__dict__)
+os.environ.update({k:'1' for k in('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS')}); sys.path.insert(0,str(B/'src'))
+from r1.c3 import dacbench_screen as s
+want=json.loads(p.read_text())['expected']; good=B/'root'/d/'attempt-01'
+def tamper(name,file,fn):
+    t=B/('t_'+name); shutil.copytree(good,t); subprocess.run(['chmod','-R','u+w',t]); (t/'SHA256SUMS').unlink()
+    (t/file).write_bytes(fn((t/file).read_bytes())); r=json.loads((t/'prediction-receipt.json').read_text())
+    r['files']={k:h(t/k) for k in r['files']}; (t/'prediction-receipt.json').write_text(json.dumps(r))
+    try: op.verify_children(s,t,r,want); print('TAMPER NOT CAUGHT' if name!='none' else 'untouched copy passes',name)
+    except op.Stop as x: print('caught',name,'->',x)
+L=lambda b:b.splitlines(keepends=True)
+def edit(b,i,f):
+    r=L(b); o=json.loads(r[i]); f(o); r[i]=(json.dumps(o,sort_keys=True,separators=(',',':'))+'\n').encode(); return b''.join(r)
+tamper('none','screen.jsonl',lambda b:b)
+tamper('drop row','screen.jsonl',lambda b:b''.join(L(b)[:-1]))
+tamper('extra row','screen.jsonl',lambda b:b+L(b)[-1])
+tamper('swap rows','screen.jsonl',lambda b:b''.join([L(b)[1],L(b)[0]]+L(b)[2:]))
+tamper('changed forecast','screen.jsonl',lambda b:edit(b,5,lambda o:o.update(context='0.000000000001')))
+tamper('extra field','screen.jsonl',lambda b:edit(b,5,lambda o:o.update(gain=1)))
+tamper('training delta','training.jsonl',lambda b:edit(b,7,lambda o:o.__setitem__(6,0 if o[6] else 1)))
+tamper('training short','training.jsonl',lambda b:b''.join(L(b)[:-1]))
+tamper('rank','fits.jsonl',lambda b:edit(b,1,lambda o:o['after'].update(rank=19)))
+tamper('coefficient','fits.jsonl',lambda b:edit(b,1,lambda o:o['coefficients'].__setitem__(0,o['coefficients'][0]+1e-9)))
