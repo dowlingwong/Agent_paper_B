@@ -4,9 +4,11 @@ Implements the reusable interfaces requested by the Science design ruling of 16 
 (§2–§5, §8) without any real campaign, model service, real audit, D.3-outcome tuning
 or edit of the 11 pinned files:
 
-(a) DonorBank: exact-cell lookup, canonical parent ordering, parent drawn uniformly
-    then row within parent, independent seeded stream by start and request, no
-    same-parent donor, outcome-free interface, fail closed on an empty cell;
+(a) DonorBank (OFFLINE RECORD ONLY; live M omitted by the accepted §4A branch because
+    donor support failed): exact-cell lookup, canonical parent ordering, parent drawn
+    uniformly then row within parent, independent seeded stream by start and request,
+    no same-parent donor, outcome-free interface, fail closed on an empty cell; no live
+    run may build an M arm or issue shadow donor calls;
 (b) ContextModel X: pre-action CPU kNN with the v1.1 §2 features, trained on the
     757 Sweep-2 training rows only, full vs reduced chosen by masked-count
     availability before fit, edit-invariance and no current-edit/outcome features;
@@ -124,7 +126,11 @@ def donor_cell_key(row: Mapping, *, collapse_worker_half: bool = False) -> tuple
 
 
 class DonorBank:
-    """Outcome-free development donor bank with seeded exact-cell lookup."""
+    """OFFLINE RECORD ONLY donor bank with seeded exact-cell lookup.
+
+    Live M is omitted by the accepted §4A branch (donor support failed); do not use this
+    class to construct a live policy or shadow donor call.
+    """
 
     def __init__(self, rows: Sequence[Mapping], *, collapse_worker_half: bool = False):
         if not rows:

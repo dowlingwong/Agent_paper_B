@@ -3,21 +3,23 @@
 Tier 2 development code and synthetic-campaign proof only. No model service, real campaign,
 protected read, launch or Science signature.
 
-F, M, X and T use the **released** ``D3SidecarRuleController`` unchanged; only its prior is
-replaced:
+Live arms are F, X and L (T is an optional helper only if the core design fits).  Donor support
+failed on the accepted branch, so **no live M arm is built**; the donor code in
+``r1.c3.live_ablation`` is retained for the offline record only and no shadow donor calls exist.
+
+F and X use the **released** ``D3SidecarRuleController`` unchanged; only the prior is replaced:
   F: the actual-edit sidecar forecast with the frozen temperature applied exactly once to the
      conditional non-inert bins (bin zero preserved);
-  M: one calibrated donor-bank vector supplied by ``r1.c3.live_ablation.DonorBank``;
-  X: the context-model forecast vector;
-  T: the unweighted task mean of the 757 training soft targets (no temperature scaling).
+  X: the context-model forecast vector (reduced X on the accepted branch, masked count unavailable);
+  T: optional unweighted task mean of the 757 training soft targets (no temperature scaling).
 L uses the released ``LadderController`` with the locked G2 constants (G2 sha256 pinned).
 
-F/M/X/T share the controller's operational A5 filter order, recipient noise lookup, prior
+F and X share the controller's operational A5 filter order, recipient noise lookup, prior
 moments, index, price, posterior/retention and verification access (two paired seeds, four
 charged worker runs).  ``SharedRuleLayer`` in ``live_ablation`` is replay-only.
 
-Before every controller action a hash-chained ledger record is sealed; M and X call the sidecar
-on the actual edit only after that action record is sealed, for isolated shadow records, and the
+Before every controller action a hash-chained ledger record is sealed; X calls the sidecar on the
+actual edit only after that action record is sealed, for an isolated shadow record, and the
 shadow result never enters the policy, the proposer, or the returned ControlDecision.  A
 ``SidecarLost`` exception propagates in every arm alike (released infrastructure handling).
 """
@@ -45,7 +47,9 @@ TEMPERATURE = 1.0392511862253513
 PROPOSER_REVISION = "gemma4_31b_it"
 DECODING = "thinking_off,temperature0.2,D26_seed,context32768"
 PRICE_UNITS = 0.1
-A4_ARMS = ("F", "M", "X", "T", "L")
+LIVE_ARMS = ("F", "X", "L")
+OPTIONAL_ARMS = ("T",)
+A4_ARMS = LIVE_ARMS + OPTIONAL_ARMS
 G2_REL = LA.G2_REL
 G2_SHA256 = LA.G2_SHA256
 
@@ -228,17 +232,19 @@ class LiveA4Arm:
                  prior=None, shadow_prior=None, temperature: float = TEMPERATURE,
                  model_pin: Mapping | None = None, calibration_pin: Mapping | None = None,
                  shadow_log_path: Path | str | None = None):
+        if arm == "M":
+            raise BindingError("live M is omitted by the accepted §4A branch (donor support failed); donor code is offline only")
         if arm not in A4_ARMS:
             raise BindingError(f"unknown A4 arm {arm!r}")
         if not isinstance(start_id, str) or not start_id:
             raise BindingError("start_id must be a non-empty string")
-        if arm in ("M", "X") and shadow_prior is None:
-            raise BindingError(f"{arm}: a shadow sidecar prior is required")
+        if arm == "X" and shadow_prior is None:
+            raise BindingError("X: a shadow sidecar prior is required")
         self.arm, self.controller, self.prior = arm, controller, prior
         self.start_id = start_id
         self.ledger = LA.ForecastLedger(Path(ledger_path))
         self.shadow_wrapper = (CalibratedSidecarPrior(shadow_prior, temperature)
-                               if arm in ("M", "X") else None)
+                               if arm == "X" else None)
         self.shadow_log_path = Path(shadow_log_path) if shadow_log_path is not None else None
         self.ctx = getattr(controller, "ctx", None)
         self.model_pin = dict(model_pin or {"arm": arm, "temperature": TEMPERATURE})
@@ -363,7 +369,7 @@ class LiveA4Arm:
                                       "action": str(getattr(decision, "action", "")),
                                       "ledger_seq": seq_after})
         # Shadow actual-edit sidecar call happens only after the action record is sealed.
-        if self.arm in ("M", "X") and meta is not None and \
+        if self.arm == "X" and meta is not None and \
                 str(getattr(view, "epoch", "")) == "E1":
             self._call_shadow(meta, view, decision, sealed_hash, seq_after)
         return decision
@@ -387,33 +393,6 @@ def make_f_arm(node_ctx, tokenizers, sidecar_prior: D3SidecarPrior, *, ledger_pa
                                          fallback=fallback, on_progress=on_progress)
     return LiveA4Arm("F", controller, ledger_path=ledger_path, start_id=start_id, prior=prior,
                      temperature=temperature, model_pin=model_pin, calibration_pin=calibration_pin)
-
-
-def make_m_arm(node_ctx, tokenizers, donor_bank: LA.DonorBank, *, ledger_path, start_id: str,
-               shadow_prior: D3SidecarPrior, fallback=None, temperature: float = TEMPERATURE,
-               model_pin: Mapping | None = None, calibration_pin: Mapping | None = None,
-               shadow_log_path: Path | str | None = None) -> LiveA4Arm:
-    def provider(view, row):
-        recipient = _recipient_from_view(view, node_ctx, start_id)
-        req = int(getattr(view, "budget_index", 0))
-        looked = donor_bank.lookup(recipient, start_id=start_id, request_index=req)
-        return {
-            "vector": looked["vector"],
-            "matching_cell": list(looked["cell"]),
-            "donor_id": looked["donor_id"],
-            "draws": list(looked["draws"]),
-            "parent_id": looked["parent_id"],
-            "parent_index": looked["parent_index"],
-            "row_index": looked["row_index"],
-            "eligible_parent_count": looked["eligible_parent_count"],
-            "version": "M/donor_bank/v1",
-            "digest": sha256_bytes(np.asarray(looked["vector"], float).tobytes()),
-        }
-    prior = SuppliedVectorPrior(provider, arm="M", version="M/donor_bank/v1")
-    controller = D3SidecarRuleController(prior, node_ctx, tokenizers=tokenizers, fallback=fallback)
-    return LiveA4Arm("M", controller, ledger_path=ledger_path, start_id=start_id, prior=prior,
-                     shadow_prior=shadow_prior, temperature=temperature, model_pin=model_pin,
-                     calibration_pin=calibration_pin, shadow_log_path=shadow_log_path)
 
 
 def make_x_arm(node_ctx, tokenizers, supply: Callable[[Any, Mapping], Any], *, ledger_path, start_id: str,
@@ -461,6 +440,6 @@ def make_ladder_arm(node_ctx, *, ledger_path, start_id: str, task: str | None = 
 __all__ = [
     "A4_ARMS", "BindingError", "CalibratedSidecarPrior", "DECODING", "LiveA4Arm", "PRICE_UNITS",
     "PROPOSER_REVISION", "SCHEMA", "SidecarLost", "SidecarPinMismatch", "SuppliedVectorPrior",
-    "TEMPERATURE", "apply_temperature_once", "make_f_arm", "make_ladder_arm", "make_m_arm",
-    "make_t_arm", "make_x_arm",
+    "TEMPERATURE", "apply_temperature_once", "make_f_arm", "make_ladder_arm",
+    "make_t_arm", "make_x_arm", "LIVE_ARMS", "OPTIONAL_ARMS",
 ]

@@ -89,14 +89,10 @@ def _donor_bank(target):
     return LA.DonorBank(rows)
 
 
-def _params(arm, ctx, prior, tmp_path, target, *, shadow_prior=None, supply=None, bank=None):
+def _params(arm, ctx, prior, tmp_path, target, *, shadow_prior=None, supply=None):
     ledger = tmp_path / "ledger.jsonl"
     if arm == "F":
         return LB.make_f_arm(ctx, _tokenizers(), prior, ledger_path=ledger, start_id="live__s1",
-                             fallback=FixedPrior(A1, "A1"))
-    if arm == "M":
-        return LB.make_m_arm(ctx, _tokenizers(), bank or _donor_bank(target), ledger_path=ledger,
-                             start_id="live__s1", shadow_prior=shadow_prior,
                              fallback=FixedPrior(A1, "A1"))
     if arm == "X":
         return LB.make_x_arm(ctx, _tokenizers(), supply or (lambda view, row: target),
@@ -157,35 +153,29 @@ def test_temperature_applied_once_to_non_inert_bins_preserving_zero():
         LB.apply_temperature_once([0.1] * 12, LB.TEMPERATURE)  # sum != 1
 
 
-def test_equal_supplied_vectors_F_M_X_T_identical_actions_verify_charges_keeps(tmp_path, sidecars):
+def test_equal_supplied_vectors_F_X_identical_actions_verify_charges_keeps(tmp_path, sidecars):
     target = LB.apply_temperature_once(RAW, LB.TEMPERATURE)
     sc, sp = sidecars.start(RAW)
     results = {}
-    for arm in ("F", "M", "X", "T"):
+    for arm in ("F", "X"):
         d = tmp_path / arm
-        # X needs its own sidecar prior for shadow; start another fake server for M/X
-        if arm in ("M", "X"):
-            sc2, shadow = sidecars.start(RAW)
-        else:
-            shadow = None
+        shadow = sidecars.start(RAW)[1] if arm == "X" else None
         ctx = _ctx()
-        ctl = _params(arm, ctx, sp, d, target, shadow_prior=shadow, bank=_donor_bank(target))
+        ctl = _params(arm, ctx, sp, d, target, shadow_prior=shadow)
         records, events, rows, worker = _run(d, ctl, seed=3, seeded=True, budget=12)
         results[arm] = (rows, worker, ctl)
         assert ctl.ledger.count == ctl.decide_calls
         assert ctl.ledger.verify()["entries"] == ctl.decide_calls
     f_rows, f_worker, f_ctl = results["F"]
-    for arm in ("M", "X", "T"):
-        a_rows, a_worker, a_ctl = results[arm]
-        assert _strip_rows(a_rows) == _strip_rows(f_rows), arm
-        assert a_worker.runs == f_worker.runs, arm
-        assert _verify_records(a_rows) == _verify_records(f_rows), arm
-        assert a_ctl.ledger_seals == f_ctl.ledger_seals
+    x_rows, x_worker, x_ctl = results["X"]
+    assert _strip_rows(x_rows) == _strip_rows(f_rows)
+    assert x_worker.runs == f_worker.runs
+    assert _verify_records(x_rows) == _verify_records(f_rows)
+    assert x_ctl.ledger_seals == f_ctl.ledger_seals
     vr = _verify_records(f_rows)
     if vr:
         assert all(v.get("r") == 2 and len(v.get("seeds", [])) == 2 for _, v in vr)
         assert f_worker.runs == sum(r["decision"] != "skipped" for r in f_rows) + 4 * len(vr)
-    # released operational A5 wiring is untouched in every arm
     for arm, (_, _, a_ctl) in results.items():
         assert a_ctl.controller.verify_runs == 2 and a_ctl.controller.verify is True
         kw = a_ctl.campaign_kwargs(W=20, llm_cap=12)
@@ -253,8 +243,8 @@ def test_one_changed_vector_first_difference_at_that_decision(tmp_path, sidecars
     assert first_diff == changed_budget
 
 
-@pytest.mark.parametrize("arm", ["M", "X"])
-def test_shadow_sidecar_after_seal_and_invisible_to_policy(tmp_path, sidecars, arm):
+def test_shadow_sidecar_after_seal_and_invisible_to_policy(tmp_path, sidecars):
+    arm = "X"
     target = EXEC
     sc_a, sp_a = sidecars.start(SHADOW_A)
     sc_b, sp_b = sidecars.start(SHADOW_B)
@@ -263,7 +253,7 @@ def test_shadow_sidecar_after_seal_and_invisible_to_policy(tmp_path, sidecars, a
     for name, shadow in (("a", sp_a), ("b", sp_b)):
         d = tmp_path / f"{arm}_{name}"
         ctl = _params(arm, ctx, sp_a, d, target, shadow_prior=shadow,
-                      supply=lambda view, row: target, bank=_donor_bank(target))
+                      supply=lambda view, row: target)
         _, _, rows, worker = _run(d, ctl, seed=3, seeded=True, budget=8)
         runs.append((rows, worker, ctl))
     a_rows, a_worker, a_ctl = runs[0]
@@ -292,12 +282,12 @@ def test_shadow_sidecar_after_seal_and_invisible_to_policy(tmp_path, sidecars, a
 
 
 def test_sidecar_lost_propagates_in_every_arm(tmp_path, sidecars):
-    for arm in ("F", "M", "X"):
+    for arm in ("F", "X"):
         sc, sp = sidecars.start(SHADOW_A)
         sidecars.stop(sc)
         ctx = _ctx()
         ctl = _params(arm, ctx, sp, tmp_path / arm, EXEC, shadow_prior=sp,
-                      supply=lambda view, row: EXEC, bank=_donor_bank(EXEC))
+                      supply=lambda view, row: EXEC)
         with pytest.raises(SidecarLost):
             _run(tmp_path / arm, ctl, seed=3, seeded=True, budget=6)
 
@@ -334,22 +324,29 @@ def test_shared_rule_layer_is_replay_only_and_ledger_coinage(tmp_path, sidecars)
     from r1.c3 import live_ablation as la
     doc = inspect.getdoc(la.SharedRuleLayer)
     assert "REPLAY-ONLY" in doc and "a4_live_binding" in doc
+    assert "OFFLINE RECORD ONLY" in inspect.getdoc(la.DonorBank)
+    assert LB.LIVE_ARMS == ("F", "X", "L") and "M" not in LB.A4_ARMS and not hasattr(LB, "make_m_arm")
+    assert "no live M arm" in (LB.__doc__ or "")
+    with pytest.raises(LB.BindingError):
+        LB.LiveA4Arm("M", None, ledger_path=tmp_path / "never.jsonl", start_id="s",
+                     shadow_prior=None)
     # F/M/X records have vector hashes; M records donor/cell/draws; X records context only
     sc, sp = sidecars.start(RAW)
     ctx = _ctx()
     target = LB.apply_temperature_once(RAW, LB.TEMPERATURE)
     f = _params("F", ctx, sp, tmp_path / "f2", target)
-    m = _params("M", ctx, sp, tmp_path / "m2", target, shadow_prior=sp, bank=_donor_bank(target))
+    x = _params("X", ctx, sp, tmp_path / "x2", target, shadow_prior=sp)
     _run(tmp_path / "f2", f, seed=3, seeded=True, budget=5)
-    _run(tmp_path / "m2", m, seed=3, seeded=True, budget=5)
-    for ctl in (f, m):
+    _run(tmp_path / "x2", x, seed=3, seeded=True, budget=5)
+    for ctl in (f, x):
         recs = ctl.ledger.records_for_audit()
         e1 = [e["record"] for e in recs if e["record"]["randomization"]["epoch"] == "E1"]
         assert any(r["supplied_vector_sha256"] for r in e1)
         assert all(r["supplied_vector_sha256"] for r in e1 if r["randomization"].get("prior_version"))
         assert all(e["record"]["calibration_pin"]["temperature"] == LB.TEMPERATURE for e in recs)
-    mrecs = [e["record"] for e in m.ledger.records_for_audit()]
-    assert any(r["donor_id"] != "none" and r["matching_cell"] and r["draw_indices"] for r in mrecs)
+    xrecs = [e["record"] for e in x.ledger.records_for_audit()]
+    assert all(r["donor_id"] == "none" and r["matching_cell"] == [] for r in xrecs)
+    assert x.shadow_records and all(r["visibility"].startswith("shadow-only") for r in x.shadow_records)
     frec = [e["record"] for e in f.ledger.records_for_audit()
             if e["record"]["randomization"]["epoch"] == "E1"
             and e["record"]["randomization"].get("prior_version")]
