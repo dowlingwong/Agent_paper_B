@@ -32,6 +32,10 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**16:42 — Author: standing scope of an approved stage (R1-BC-STAGE-SCOPE) and the LeadingOnes B result reading and publication (R1-B-LEADINGONES-RESULT), main 53b62e061.** Applies to all roles: one approval names run, scoring, reads, analysis and publication; checks in proportion to risk; §4A before auxiliary synthetic work. The LeadingOnes operator gets no further features.
+
+**16:42 — Local -18 (dd5c19e73) read and probed:** the eight defects are gone on the real path. Merge candidate 974f215c0 in the matched suite; not yet on main. §4A stage record v2 drafted (reports/20261216-4a-pilot-stage-v2), pins open. deepthought2: network storage stalls since 16:31, load above 200; nothing of ours is restarted.
+
 **16:18 — Compute -19 items 3 and 4 checked.** §4A needs about 110 MiB and 26,196 entries on /work; 34 GiB and 71.7 million entries are free. Lease wrapper: one gap (card -20).
 
 **15:47 — Compute -18 accepted: M1 utility.** At price 0.1 no forecast beats skipping all 181 development edits; supervised Kev −0.066 [−0.115, −0.011]. Recomputed independently (reports/20261216-m1-utility-check). Development data used in earlier selection; no model choice. Scoring v6 submitted after 215 of 215 fault tests; nothing scored.

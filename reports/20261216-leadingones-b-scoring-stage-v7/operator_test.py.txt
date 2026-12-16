@@ -1,0 +1,245 @@
+"""End-to-end test of operator_score.py.txt (v7) with the real scorer at development lengths 10 and 20 and random forecasts.
+Usage: python -B operator_test.py.txt REPO_CHECKOUT OPERATOR TMPDIR. No evaluation length, no stored forecast file. Linux only."""
+import hashlib, json, os, platform, shutil, signal, subprocess, sys, time
+from pathlib import Path
+repo, oper, tmp = (Path(x).resolve() for x in sys.argv[1:4])
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+NAMES = ("r1/__init__.py", "r1/c3/__init__.py", "r1/c3/dacbench.py", "r1/c3/leadingones_b_scoring.py")
+PF = ("screen.jsonl", "prediction-receipt.json", "SHA256SUMS", "attempt-01.terminal.json")
+TAGS = ["p002", "p010", "p020", "lower_gain", "mean_price", "higher_gain", "mid_lower_mean"]
+LINUX = Path("/proc").is_dir()
+def g(d, *a): return subprocess.check_output(["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a], stderr=subprocess.DEVNULL).decode().strip()
+def sub(t, a, b):
+    assert t.count(a) == 1, (t.count(a), a); return t.replace(a, b)
+GEN = r'''
+import json,random,sys
+sys.path.insert(0,".")
+from r1.c3 import leadingones_b_scoring as s
+rng=random.Random(5)
+with open("pred/screen.jsonl","w") as o:
+    for rep in range(32):
+        for c,(n,a,i) in enumerate(s.grid_cells(s.EVAL_GRID)):
+            raw=[rng.random() for _ in a]; x=s.format_forecasts(raw,n,i)
+            o.write(json.dumps({"repeat":rep,"cell":c,"n":n,"radii":list(a),"i":i,"raw":raw,"informed":x["informed"],"context":x["context"]})+"\n")
+'''
+
+dump = lambda o: json.dumps(o, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+dg = lambda b: hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()
+INSP = next(n.value for n in __import__("ast").parse(oper.read_text()).body if getattr(getattr(n, "targets", [None])[0], "id", "") == "INSPECTIONS"); INSP = __import__("ast").literal_eval(INSP)
+RD = next(n.value for n in __import__("ast").parse(oper.read_text()).body if getattr(getattr(n, "targets", [None])[0], "id", "") == "READS"); RD = __import__("ast").literal_eval(RD)
+PRE = [sys.executable, "-I", "-S", "-B"]
+ALLOW = dict(admission_cpu=60, cpu_seconds=1800, scorer_stop=1400, child_cpu=180, parent_cpu=60, grace=10, scorer_file=120 * 2 ** 20, side_file=8 * 2 ** 20, total_bytes=2 ** 30)
+def build(name, patch=(), allow=None, decision="ACCEPT", clear=None, opatch=(), row=None, card=None, verdict=None, receipt=None, extra_row=None, check=None, man=None):
+    d = tmp / name; src = d / "src"; (src / "r1/c3").mkdir(parents=True); (d / "private").mkdir(mode=0o700); (d / "records").mkdir(mode=0o700); op = d / "op.py"
+    t = oper.read_text(); AL = {**ALLOW, **(allow or {})}; import re as _re
+    t = sub(t, 'RECORDS = "/work/dwong/paperb/dacbench_b_cpu_v1/scoring-records"', 'RECORDS = %r' % str(d / "records")); t, k = _re.subn(r"(?m)^A = \{.*\}$", lambda _: "A = " + json.dumps(AL, sort_keys=True), t); assert k == 1
+    t = sub(t, 'REMOTE = "https://github.com/dowlingwong/Agent_paper_B.git"', 'REMOTE = %r' % str(d / 'bare.git'))
+    for a, b in opatch: t = sub(t, a, b)
+    op.write_text(t)
+    for n in NAMES: shutil.copy(repo / n, src / n)
+    (src / ".gitignore").write_text("__pycache__\n"); g(src, "init", "-q", "-b", "main"); g(src, "add", "-A"); g(src, "commit", "-qm", "freeze")
+    freeze = g(src, "rev-parse", "HEAD"); f = src / NAMES[3]; t = f.read_text()
+    for a, b in [('FREEZE_SOURCE_COMMIT = "1f905999d76082e8bb3665b0b5aabed4e1c0f066"', 'FREEZE_SOURCE_COMMIT = "%s"' % freeze),
+                 ("EVAL_LENGTHS = (16, 32)", "EVAL_LENGTHS = (10, 20)"), ("EVAL_LISTS = ((1, 3), (2, 7))", "EVAL_LISTS = ((1, 4), (1, 8))"),
+                 ("REPLAY_ROOTS = 512", "REPLAY_ROOTS = 3"), ('replay_split: str = "evaluation"', 'replay_split: str = "operator-test"'), *patch]: t = sub(t, a, b)
+    f.write_text(t); p = src / "pred"; p.mkdir(); subprocess.run([sys.executable, "-B", "-c", GEN], cwd=src, check=True)
+    fs = {"fits.jsonl": "1" * 64, "training.jsonl": "2" * 64, "screen.jsonl": sha(p / "screen.jsonl")}
+    (p / "prediction-receipt.json").write_text(json.dumps({"files": fs})); fs["prediction-receipt.json"] = sha(p / "prediction-receipt.json")
+    (p / "SHA256SUMS").write_text("".join("%s  %s\n" % (fs[k], k) for k in sorted(fs))); (p / PF[3]).write_text("{}")
+    g(src, "add", "-A"); g(src, "commit", "-qm", "predictions"); pc = g(src, "rev-parse", "HEAD"); (src / "note.md").write_text("input\n"); g(src, "add", "-A"); g(src, "commit", "-qm", "scorer"); sc = g(src, "rev-parse", "HEAD")
+    c = {"prediction_commit": pc, "source_commit": freeze, "scorer_commit": sc, "absence_of_prior_exposure": True, "prediction_digests": {n: sha(p / n) for n in PF},
+         "fit_seal_digests": {"fits.jsonl": "1" * 64}, "publication_utc": "2026-12-16T00:00:00Z", **{k: "x" for k in ("commands", "runtime", "seeds", "tests", "allowance", "custody", "stop_rules")}}
+    owner = "| OWNER | yes |"; tmpl = "| OWNER-CLEARED | ACCEPT {manifest} {request} {receipt} {receipt_commit} {decision} {clearance} |"
+    m = {"case_id": "test-case", "operation": "run {manifest} once", "plan": {"owner_id": "OWNER", "owner_row_sha256": dg(owner), "cleared_row": tmpl}, "clearance_schema": "paperb_leadingones_b_scoring_clearance/v1", "operator_sha256": sha(op),
+         "source_sha256": {n: sha(src / n) for n in NAMES}, "predictions_dir": "pred", "receipt_dir": "rec", "internal_inspections": INSP, "reads": RD, "remote": str(d / "bare.git"), "private_root": str(d / "private"), "records_root": str(d / "records"),
+         "runtime": {"interpreter": sys.executable, "pyvenv_sha256": sha(Path(sys.prefix) / "pyvenv.cfg"), "hostname": platform.node(), "python": platform.python_version(), "python_sha256": sha(os.path.realpath(sys.executable)), "threads": ["OMP_NUM_THREADS"]},
+         "admission": {"max_total_bytes": 10 ** 18, "min_free_bytes": 1}, "allowance": {**AL, "starts": 1},
+         "expected": {"cells": 60, "refits": 32, "price_tags": TAGS, "bootstrap_draws": 10000, "replay_offers": 180, "configuration_sizes": [10, 10, 20, 20]}, "clearance": c, **(man or {})}
+    (d / "manifest.json").write_text(json.dumps(m)); ms = sha(d / "manifest.json")
+    q = {"id": "test-case", "kind": "stage", "question": "?", "operation": "run %s once" % ms, "inputs": [{"commit": sc, "path": "note.md"}], **(card or {})}
+    rq = dg(dump([q, [dg("input\n")]])); vr = dump({"digest": rq, "model": "gpt-6.3-astra", "effort": "xhigh", "sandbox": "read-only", "response": {"decision": decision, "rationale": "é"}, **(verdict or {})}); rc = receipt or dg(vr)
+    bare = d / "bare.git"; subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(bare)], check=True); g(src, "remote", "add", "origin", str(bare))
+    files = {"card.json": dump({"request": q, "digest": rq}), "verdict.json": vr, "sha256": rc, "check.json": dump({"kind": "stage", "operation": q["operation"], "digest": rq, "ruling": json.loads(vr)["response"], "scope": "s", **(check or {})})}
+    g(src, "checkout", "-q", "-b", "coord"); (src / "rec").mkdir(); [(src / "rec" / k).write_text(v) for k, v in files.items()]; g(src, "add", "-A"); g(src, "commit", "-qm", "receipt"); rcom = g(src, "rev-parse", "HEAD"); g(src, "push", "-q", "origin", "coord:coord/coordinator"); g(src, "checkout", "-q", "main")
+    jj = lambda o: (json.dumps(o, sort_keys=True, indent=1) + "\n").encode()
+    dec = dg(jj({"receipt_commit": rcom, "files": files})); cl = dg(jj({**c, "schema": m["clearance_schema"], "status": "CLEARED", "decision_id": "test-case@" + rq, **(clear or {})}))
+    fill = dict(manifest=ms, request=rq, receipt=rc, receipt_commit=rcom, decision=dec, clearance=cl); (d / "fill.json").write_text(json.dumps(fill))
+    (src / "docs/r1").mkdir(parents=True); (src / "docs/r1/PLAN.md").write_text(owner + "\n" + (row or tmpl).format(**fill) + "\n"); g(src, "add", "-A"); g(src, "commit", "-qm", "plan")
+    pl = g(src, "rev-parse", "HEAD")
+    if extra_row: (src / "docs/r1/PLAN.md").write_text((src / "docs/r1/PLAN.md").read_text() + extra_row + "\n"); g(src, "commit", "-qam", "later")
+    g(src, "push", "-q", "origin", "main"); g(src, "fetch", "-q", "origin")
+    g(src, "checkout", "-q", "--detach", sc); return d, src, pl
+ENV = {**os.environ, "OMP_NUM_THREADS": "1", "CUDA_VISIBLE_DEVICES": "", "PYTHONDONTWRITEBYTECODE": "1"}; ENV.pop("PAPERB_ADMISSION_ONLY", None); ONLY = {"PAPERB_ADMISSION_ONLY": "1"}
+def args(b, digest=None): d, s, pl = b; return [*PRE, str(d / "op.py"), str(d / "manifest.json"), digest or sha(d / "manifest.json"), json.loads((d / "fill.json").read_text())["receipt_commit"], pl]
+def base_of(b): x = list((b[0] / "private").iterdir()); return x[0] if x else None
+def term(b): x = list((b[0] / "private").glob("*/attempt-01.terminal.json")); return json.loads(x[0].read_text()) if x else {}
+def recs(b): return sorted(p.name for p in (b[0] / "records").iterdir())
+def run(b, digest=None, env=None): r = subprocess.run(args(b, digest), cwd=b[1], env={**ENV, **(env or {})}, capture_output=True, text=True); return r.returncode, r.stdout + r.stderr
+R = []
+def ok(name, cond, info=""): R.append(bool(cond)); print("PASS" if cond else "FAIL", name, "" if cond else str(info)[-1200:], flush=True)
+def refused(name, b, text, **k):
+    """Admission-only writes nothing; the formal start is refused, recorded and consumed; a second start finds it consumed."""
+    r0 = run(b, **{**k, "env": {**(k.get("env") or {}), **ONLY}}); clean = not recs(b); r = run(b, **k); n = recs(b); r2 = run(b, **k)
+    ok("refused, recorded, consumed: " + name, r0[0] == r[0] == r2[0] == 2 and text in r0[1] and text in r[1] and "already consumed" in r2[1] and clean and n == ["start-01.json", "start-01.refused.json"] and base_of(b) is None, (r0, r, r2, n))
+def verify(b, ts, ns): x = subprocess.run([*args(b)[:5], "--verify", *args(b)[5:7], ts, ns], cwd=b[1], env=ENV, capture_output=True, text=True); return x.returncode, x.stdout + x.stderr
+def said(text, what): w = text.split(); return w[w.index(what) + 1] if what in w else ""
+def failed(name, b, text):
+    r = run(b); t = term(b); base = base_of(b)
+    ok("FAILED and sealed: " + name, r[0] == 1 and t.get("status") == "FAILED" and text in t["error"] and oct(base.stat().st_mode)[-3:] == "500" and recs(b) == ["custody.json", "start-01.json"], (r, t)); x = verify(b, said(r[1], "terminal"), said(r[1], "custody")); ok("  --verify accepts this FAILED record", x[0] == 0 and "CUSTODY OK FAILED" in x[1], x); return base
+def quarantined(name, b, text=""):
+    r = run(b); base = base_of(b); q = base / "attempt-01.QUARANTINE.json"
+    ok("quarantine: " + name, r[0] == 3 and q.is_file() and text in q.read_text() and "DONE" not in r[1] and "custody.json" not in recs(b), (r, q.is_file() and q.read_text())); return base
+# --- admission
+good = build("good"); r = run(good, env=ONLY); ok("admission only writes nothing", r[0] == 0 and "nothing written" in r[1] and not recs(good) and base_of(good) is None, r)
+refused("GPU visible", build("gpu"), "GPU", env={"CUDA_VISIBLE_DEVICES": "0"}); refused("wrong manifest digest", build("mdig"), "manifest digest", digest="0" * 64)
+for dec in ("REVISE", "ESCALATE"): refused("Science " + dec, build("dec" + dec, decision=dec), "not ACCEPT")
+refused("verdict edited after the receipt", build("rcpt", receipt="b" * 64), "receipt digest")
+refused("request digest not that of the request", build("rq", verdict={"digest": "a" * 64}), "request digest")
+refused("Science decided on another operation", build("oper", card={"operation": "run it"}), "another operation"); refused("another Science model", build("model", verdict={"model": "x"}), "Science runtime")
+refused("clearance differs from the one in PLAN", build("clr", clear={"publication_utc": "2026-12-15T00:00:00Z"}), "PLAN rows in force")
+refused("supervisor check of another ruling", build("chk", check={"ruling": {"decision": "ACCEPT"}}), "supervisor check"); refused("manifest with other inspections", build("insp", man={"internal_inspections": []}), "constants")
+b = build("parse"); (b[0] / "manifest.json").write_text("{"); refused("manifest cannot be parsed", b, "JSONDecodeError"); b = build("gone"); (b[0] / "manifest.json").rename(b[0] / "m2"); refused("manifest missing", b, "FileNotFoundError", digest="0" * 64)
+b = build("rbranch"); g(b[1], "push", "-q", "-f", "origin", "main~1:coord/coordinator"); g(b[1], "fetch", "-q", "origin"); refused("receipt not on the Coordinator branch", b, "published branch")
+refused("PLAN row with the digests but another text", build("row", row="| OWNER-CLEARED | not ACCEPT {manifest} {request} {receipt} {receipt_commit} {decision} {clearance} |"), "PLAN rows in force")
+refused("PLAN row superseded later on main", build("later", extra_row="| OWNER-HOLD | stop |"), "PLAN rows in force")
+b = build("stale"); w = b[0] / "w"; subprocess.run(["git", "clone", "-q", str(b[0] / "bare.git"), str(w)], check=True); g(w, "commit", "-q", "--allow-empty", "-m", "x"); g(w, "push", "-q", "origin", "main"); refused("origin/main not current", b, "present one")
+b = build("main"); refused("PLAN commit not on main", (b[0], b[1], g(b[1], "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "y")), "published branch")
+b = build("untracked"); (b[1] / "x.py").write_text("x"); refused("untracked file", b, "checkout"); b = build("bytes"); (b[1] / "pred/screen.jsonl").write_text("x"); refused("changed forecasts", b, "checkout")
+refused("CPU parts exceed the allowance", build("parts", allow={"scorer_stop": 1700}), "CPU parts"); refused("file limits exceed the allowance", build("fparts", allow={"total_bytes": 10 ** 6}), "file limits")
+b = build("oldtry"); (b[0] / "private/old").mkdir(); r = run(b); ok("refused: attempt under another manifest exists", r[0] == 2 and "earlier start" in r[1] and len(recs(b)) == 2, r)
+b = build("hard"); x = subprocess.run(["bash", "-c", 'ulimit -t 50; exec "$@"', "x", *args(b)], cwd=b[1], env=ENV, capture_output=True, text=True); ok("inherited finite hard CPU limit: refused, recorded, consumed", x.returncode == 2 and "inherited hard limits" in x.stdout and recs(b) == ["start-01.json", "start-01.refused.json"], x)
+b = build("hardf"); x = subprocess.run(["bash", "-c", 'ulimit -f 2000; exec "$@"', "x", *args(b)], cwd=b[1], env=ENV, capture_output=True, text=True); ok("inherited finite hard file limit: refused, recorded, consumed", x.returncode == 2 and "inherited hard limits" in x.stdout and recs(b) == ["start-01.json", "start-01.refused.json"], x)
+b = build("rl", opatch=[("            hard = resource.getrlimit(k)[1]\n", '            raise ValueError("planted")\n')]); r = run(b); r2 = run(b); ok("failing limit call: refused, recorded, consumed", r[0] == 2 and "ValueError" in r[1] and recs(b) == ["start-01.json", "start-01.refused.json"] and "already consumed" in r2[1], (r, r2))
+b = build("flags"); x = subprocess.run([sys.executable, *args(b)[4:]], cwd=b[1], env={**ENV, **ONLY}, capture_output=True, text=True); ok("refused: interpreter not isolated", x.returncode == 2 and "interpreter flags" in x.stdout, x)
+refused("another interpreter path", build("ipath", opatch=[('need(sys.executable == rt["interpreter"]', 'need(sys.executable + "x" == rt["interpreter"]')]), "named interpreter")
+b = build("rurl"); g(b[1], "remote", "set-url", "origin", str(b[0] / "other.git")); refused("origin is another remote", b, "trusted remote"); b = build("rins"); g(b[1], "config", "url./x.insteadOf", str(b[0] / "bare.git")); refused("remote rewritten by configuration", b, "trusted remote")
+if LINUX:
+    BUSY = [sys.executable, "-c", "import subprocess,sys\nq=[subprocess.Popen([sys.executable,'-c','while True: pass']) for _ in range(3)]\nq[0].wait()"]
+    b = build("gitcpu", opatch=[("    tips = {}\n", "    tips = {}\n    call(%r)\n" % BUSY)], allow={"admission_cpu": 6}); t0 = os.times(); r = run(b); t1 = os.times(); c = t1.children_user + t1.children_system - t0.children_user - t0.children_system
+    ok("git helper with busy children: stopped at the admission limit", r[0] == 2 and "CPU limit of the admission" in r[1] and c < 7 and not subprocess.run(["pgrep", "-f", "while True: pass"], capture_output=True).stdout, (r, c))
+b = build("acpu", opatch=[("    tips = {}\n", "    tips = {}\n    while used() < 5: pass\n")], allow={"admission_cpu": 4}); refused("CPU limit of the admission", b, "CPU limit of the admission")
+LAST = "    disk = shutil.disk_usage(m[\"private_root\"])\n"; refused("admission limit passed after the last helper", build("acpu2", opatch=[(LAST, LAST + "    while used() < 5: pass\n")], allow={"admission_cpu": 4}), "CPU limit of the admission")
+b = build("bmk", opatch=[("    base.mkdir(mode=0o700)\n", '    raise OSError("planted")\n')]); r = run(b); r2 = run(b); ok("failure before the private directory: consumed", r[0] == 3 and "no custody note" in r[1] and r2[0] == 2 and "already consumed" in r2[1] and recs(b) == ["start-01.json"], (r, r2))
+# --- good run and custody
+r = run(good); t = term(good); base = base_of(good); tsha = sha(base / "attempt-01.terminal.json"); note = json.loads((good[0] / "records/custody.json").read_text())
+ok("good run DONE", r[0] == 0 and t["status"] == "DONE" and t["error"] is None and note["terminal_sha256"] == tsha and tsha in r[1], (r, t)); print("  ", note, "lane", t["lane"], "rss", t["max_rss_kib"])
+ok("totals include admission, custody and the note", t["cpu_seconds_before_terminal"] <= note["cpu_seconds_before_note"] < note["cpu_seconds_bound"] <= 1800 and note["bytes_total"] == sum(p.stat().st_size for q in (base, good[0] / "records") for p in q.rglob("*") if p.is_file()), (t, note))
+text = json.dumps(t) + r[1] + json.dumps(note); ok("records and output hold no comparison value", not any(w in text for w in ("verdict", "supported", "contradicted", "inconclusive", "interval", "mean_float", "squared_error", "net_payoff")), text)
+fill = json.loads((good[0] / "fill.json").read_text()); ok("admitted bytes kept", [sha(base / n) for n in ("decision.json", "clearance.json", "manifest.json", "operator.py")] == [fill["decision"], fill["clearance"], fill["manifest"], sha(good[0] / "op.py")])
+nsha = sha(good[0] / "records/custody.json"); ok("custody digest printed before the end", r[1].split()[:2] == ["custody", nsha], r)
+size = note["bytes_total"] - (good[0] / "records/custody.json").stat().st_size; ok("kernel counter agrees with the bytes on disk", size <= note["bytes_written_cumulative"] < size + 2 ** 20, (size, note))
+def v(want=tsha, n=nsha): return verify(good, want, n)
+ok("custody check passes", v()[0] == 0, v()); r = run(good); ok("second start refused", r[0] == 2 and "already consumed" in r[1] and term(good) == t, r)
+nf = good[0] / "records/custody.json"; nk = nf.read_bytes(); nf.chmod(0o600); nf.rename(nf.with_suffix(".json.part")); x = v(); ok("partial custody note is not accepted", x[0] == 1 and "no complete custody note" in x[1], x); nf.with_suffix(".json.part").rename(nf)
+nf.write_bytes(nk[:len(nk) // 2]); nf.chmod(0o400); x = v(); ok("truncated custody note is not accepted", x[0] == 1, x); nf.chmod(0o600); nf.write_bytes(nk); nf.chmod(0o400); ok("custody passes again after the restore", v()[0] == 0)
+def forged(name, change, path=nf, raw=nk):
+    o = json.loads(raw); change(o); path.chmod(0o600); path.write_text(json.dumps(o, sort_keys=True, indent=1) + "\n"); path.chmod(0o400); x = v(); y = v(n=sha(nf)); path.chmod(0o600); path.write_bytes(raw); path.chmod(0o400); ok("valid JSON, refused: " + name, x[0] == 1 and "custody note digest" in x[1], x); ok("  also if the changed note had its own digest", y[0] == 1 and "STOP" in y[1], y)
+for k in json.loads(nk): forged("note without " + k, lambda o: o.pop(k))
+for k, w in (("complete", 1), ("cpu_seconds_bound", 1801.0), ("cpu_seconds_before_note", 0.0), ("bytes_total", 5), ("bytes_written_cumulative", 2 ** 30 + 1), ("bytes_written_cumulative", -1), ("receipt_commit", "0" * 40), ("plan_commit", "0" * 40), ("status", "FAILED"), ("allowance", {}), ("extra", 1)): forged("note with %s = %r" % (k, w), lambda o: o.__setitem__(k, w))
+def swap(old, new, possible=False):
+    """Same-length change of one number in the sealed note."""
+    a, b_ = json.dumps(old).encode(), json.dumps(new).encode(); assert len(a) == len(b_) and nk.count(b": " + a + b",") == 1, (a, b_); nf.chmod(0o600); nf.write_bytes(nk.replace(b": " + a + b",", b": " + b_ + b",")); nf.chmod(0o400); x = v(); y = v(n=sha(nf)); nf.chmod(0o600); nf.write_bytes(nk); nf.chmod(0o400)
+    ok("same length, %s to %s: refused by the kept digest" % (old, new), x[0] == 1 and "custody note digest" in x[1], x)
+    if not possible: ok("  impossible, so refused also with its own digest", y[0] == 1 and "STOP" in y[1], y)
+w = note["bytes_written_cumulative"]; swap(w, 10 ** (len(str(w)) - 1)); swap(w, 10 ** len(str(w)) - 1); swap(note["free_after"], note["free_after"] - 1, True)
+bump = lambda x, d: float(str(x)[:-1] + str((int(str(x)[-1]) + d) % 10 or 5)); swap(note["cpu_seconds_bound"], bump(note["cpu_seconds_bound"], 3)); swap(note["cpu_seconds_before_note"], bump(note["cpu_seconds_before_note"], 3)); swap(note["cpu_seconds_custody_process"], bump(note["cpu_seconds_custody_process"], 3))
+forged("another operator in the identity", lambda o: o["identity"].__setitem__("operator", "0" * 64)); forged("another request in the identity", lambda o: o["identity"].__setitem__("request", "0" * 64))
+sf = good[0] / "records/start-01.json"; sk = sf.read_bytes(); sh = sha(sf)
+for k, w in (("consumed", False), ("manifest_given", ["0" * 64]), ("receipt_commit", "0" * 40), ("plan_commit", "0" * 40)):
+    o = json.loads(sk); o[k] = w; sf.chmod(0o600); sf.write_text(json.dumps(o, sort_keys=True, indent=1) + "\n"); sf.chmod(0o400); forged("start record with other %s, note digest adapted" % k, lambda n: n.__setitem__("start_sha256", sha(sf))); sf.chmod(0o600); sf.write_bytes(sk); sf.chmod(0o400)
+ok("custody passes again after the forgeries", v()[0] == 0)
+tf = base / "attempt-01.terminal.json"; keep = tf.read_bytes(); tf.chmod(0o600); tf.write_bytes(keep.replace(b'"scorer_rc": 0', b'"scorer_rc": 0 ')); tf.chmod(0o400); x = v(); ok("terminal-only change found", x[0] == 1 and "terminal digest" in x[1], x)
+tf.chmod(0o600); tf.write_bytes(keep.replace(sha(good[0] / "manifest.json").encode(), b"0" * 64)); tf.chmod(0o400); nf.chmod(0o600); nf.write_bytes(nk.replace(tsha.encode(), sha(tf).encode())); nf.chmod(0o400); x = v(sha(tf), sha(nf)); nf.chmod(0o600); nf.write_bytes(nk); nf.chmod(0o400); ok("terminal of another manifest found even with its own digest in the note", x[0] == 1 and "identity" in x[1], x); tf.chmod(0o600); tf.write_bytes(keep); tf.chmod(0o400)
+q = base / "attempt-01/scoring-result.json"; q.chmod(0o600); x = v(); ok("changed mode found", x[0] == 1 and "modes" in x[1], x); q.write_bytes(q.read_bytes() + b" "); q.chmod(0o400); x = v(); ok("changed bytes found", x[0] == 1 and "sealed digests" in x[1], x)
+# --- failures inside the attempt
+HOOK = "    exact_rows = []\n"; LATE = '    (base / "SHA256SUMS").chmod(0o400)\n'
+base = failed("development check", build("dev", [('"all_development_checks_ok": (', '"all_development_checks_ok": False and (')]), "before scoring"); ok("  scorer never started", not (base / "attempt-01").exists())
+base = failed("replay mismatch", build("replay", [("mismatch = production != independent", "mismatch = root == 1")]), "replay path"); ok("  result kept", (base / "attempt-01/scoring-result.json").is_file())
+b = build("crash", [(HOOK, HOOK + '    raise RuntimeError("planted value 0.123")\n')]); failed("scorer crash", b, "exit code"); ok("  exception text stays in the sealed log", "0.123" not in json.dumps(term(b)) and "0.123" in (base_of(b) / "scorer.log").read_text())
+b = build("foreign", opatch=[('need(t["status"] == "SCORED", "scorer terminal status")', 'raise ValueError("secret 0.456")')]); failed("foreign exception in the checks", b, "ValueError"); ok("  only its class is recorded", "0.456" not in json.dumps(term(b)))
+failed("duplicate metric key", build("dup", [("                    learned_metrics.append(m)\n", '                    m["tag"] = "p010" if tag_name == "p020" else tag_name\n                    learned_metrics.append(m)\n')]), "learned metric keys")
+failed("other forecasts at one price, same errors", build("fcst", [("                    learned_metrics.append(m)\n", '                    if tag_name == "p020" and rep == 3: m["context_execute"] = not m["context_execute"]\n                    learned_metrics.append(m)\n')]), "published forecasts")
+failed("CPU limit in the scorer", build("cpu", [(HOOK, HOOK + "    while True: pass\n")], allow={"scorer_stop": 8, "admission_cpu": 7}), "CPU limit")
+if LINUX:
+    b = build("cpus", [(HOOK, HOOK + "    import sys as _s\n    q = [subprocess.Popen([_s.executable, '-c', 'while True: pass']) for _ in range(3)]\n    q[0].wait()\n")], opatch=[("    if not ok: raise PermissionError", "    if False: raise PermissionError")], allow={"scorer_stop": 8, "admission_cpu": 7}); failed("CPU spread over child processes", b, "over all processes")
+    n = json.loads((b[0] / "records/custody.json").read_text()); ok("  total stays at the stop plus one second", n["cpu_seconds_before_note"] < 9.5, n); ok("  no process of the session is left", not subprocess.run(["pgrep", "-f", "while True: pass"], capture_output=True).stdout)
+b = build("disk", allow={"scorer_file": 2 ** 20}); base = failed("write limit", b, "file size limit"); ok("  no file passes its limit", max(p.stat().st_size for p in base.rglob("*") if p.is_file()) <= 2 ** 20 and json.loads((b[0] / "records/custody.json").read_text())["bytes_total"] < 5 * 2 ** 20)
+EX = [(HOOK, HOOK + "    import glob as _g\n    for _d in _g.glob('../private/*/attempt-01'): open(_d + '/x', 'w').close()\n")]; b = build("extra0", EX); base = failed("scorer tries to create another file", b, "exit code"); ok("  the file was never created", not (base / "attempt-01/x").exists() and "not permitted" in (base / "scorer.log").read_text())
+b = build("extra2", [(HOOK, HOOK + "    open('/tmp/lo-hook-probe-x', 'w').close()\n")]); failed("scorer tries to write elsewhere", b, "exit code"); ok("  nothing written there", not Path("/tmp/lo-hook-probe-x").exists())
+b = build("proc", [(HOOK, HOOK + "    subprocess.Popen(['sleep', '1'])\n")]); failed("scorer tries to start another program", b, "exit code")
+b = build("twice", [(HOOK, HOOK + "    import glob as _g\n    open(_g.glob('../private/*/attempt-01')[0] + '/intent.json', 'wb').close()\n")]); base = failed("scorer tries to open a file a second time", b, "exit code"); ok("  the first content is kept", (base / "attempt-01/intent.json").stat().st_size > 100)
+OPEN = "    import glob as _g, pathlib as _p, os as _o\n    _f = _p.Path(_g.glob('../private/*/attempt-01')[0] + '/scoring-receipt.json').open('xb')\n"
+b = build("rewrite", [(HOOK, HOOK + OPEN + "    for _k in range(4000): _f.seek(0); _f.write(bytes(2 ** 20)); _f.flush()\n")], allow={"scorer_file": 2 ** 25}); base = failed("4,000 MiB rewritten at full speed on one open file", b, "file size limit"); n = json.loads((b[0] / "records/custody.json").read_text()); z = (base / "attempt-01/scoring-receipt.json").stat().st_size
+disk = sum(p.stat().st_size for q in (base, b[0] / "records") for p in q.rglob("*") if p.is_file()); ok("  the kernel stops at 32 MiB ever written; its counter agrees with the disk", z == 2 ** 25 and "File too large" in (base / "scorer.log").read_text() and 0 <= n["bytes_written_cumulative"] - disk + 5000 < 2 ** 20, (z, n, disk)); print("   file", z, "counter", n["bytes_written_cumulative"], "disk", disk)
+for k, what in (("trunc", "_f.write(b'x' * 99); _f.truncate(0)"), ("ftrunc", "_o.ftruncate(_f.fileno(), 0)"), ("fcntl", "import fcntl as _c; _c.fcntl(_f.fileno(), _c.F_SETFL, 0)"), ("reopen", "open('/proc/self/fd/%d' % _f.fileno(), 'wb')")):
+    b = build(k, [(HOOK, HOOK + OPEN + "    " + what + "\n")]); base = failed("scorer tries to undo append-only: " + k, b, "exit code"); ok("  refused", "not permitted" in (base / "scorer.log").read_text())
+b = build("logspam", [(HOOK, HOOK + "    import sys as _s\n    while True: _s.stdout.write('x' * 2 ** 20); _s.stdout.flush()\n")], allow={"scorer_file": 2 ** 23}); base = failed("endless output to the log", b, "file size limit"); ok("  log stops at its limit", (base / "scorer.log").stat().st_size <= 2 ** 23)
+for k, less in (("logexact", 0), ("logbelow", 1)):
+    b = build(k, [(HOOK, HOOK + "    import sys as _s, os as _o, io as _i\n    _o.write(1, bytes(%d))\n    _s.stdout = _i.StringIO()\n" % (2 ** 26 - less))], allow={"scorer_file": 2 ** 26})
+    if less: r = run(b); ok("log one byte below its limit: DONE", r[0] == 0 and term(b)["status"] == "DONE", (r, term(b))); x = verify(b, said(r[1], "terminal"), said(r[1], "custody")); ok("  --verify accepts it", x[0] == 0, x)
+    else: base = failed("log ends exactly at its limit, scorer exit code 0", b, "file size limit"); ok("  log length is the limit", (base / "scorer.log").stat().st_size == 2 ** 26 and "exit code" not in term(b)["error"], term(b))
+b = build("side", opatch=[('        put(base / SIDE[0], js(', '        put(base / "big", bytes(a["side_file"]))\n        put(base / SIDE[0], js(')]); base = failed("a file of the operator exactly at its limit", b, "file size limit"); ok("  it was not written", not (base / "big").exists())
+CONTROLS = []
+def dumps(t0):
+    """Positive control: a harmless process that aborts WITH dumps on must appear in the host's dump service. Only then does the absence of the others mean anything."""
+    c = subprocess.Popen([sys.executable, "-c", "import os, resource as r; h = r.getrlimit(r.RLIMIT_CORE)[1]; r.setrlimit(r.RLIMIT_CORE, (h, h)); os.abort()"]); c.wait()
+    for _ in range(60):
+        x = subprocess.run(["coredumpctl", "-q", "--json=short", "--no-pager", "--since", "@%d" % t0, "list"], capture_output=True, text=True)
+        try: pids = [y["pid"] for y in json.loads(x.stdout)]
+        except ValueError: pids = []  # no entry yet, or an unreadable answer: ask again; without the control process the test fails
+        if c.pid in pids: break
+        time.sleep(1)
+    ok("  dump service works: it lists the control process", x.returncode == 0 and c.pid in pids, (x, c.pid)); CONTROLS.append(c.pid); return [y for y in pids if y not in CONTROLS]  # times are whole seconds: an earlier control may be listed again
+b = build("abort", [(HOOK, HOOK + "    import os as _o, ctypes as _c\n    _o.abort()\n")], opatch=[("    if not ok: raise PermissionError", "    if False: raise PermissionError")]); t0 = time.time(); failed("scorer aborts: no memory dump, the write counter stays at the bytes on disk", b, "exit code -6")
+d = dumps(t0); ok("  and nothing else: no dump of the scorer or the operator", d == [], d)
+t0 = time.time(); bad = good[0] / "op-abort.py"; seen = "    need(all(mode(base / k) == 0o400 and stat"; src_ = (good[0] / "op.py").read_text(); assert src_.count(seen) == 1
+(good[0] / "records/custody.json").chmod(0o600); (good[0] / "records/custody.json").write_bytes(nk); (good[0] / "records/custody.json").chmod(0o400); q = base_of(good) / "attempt-01/scoring-result.json"; q.chmod(0o600); q.write_bytes(q.read_bytes()[:-1]); q.chmod(0o400); x = v(); ok("custody passes again after the byte change was undone", x[0] == 0, x)
+for name, text, want in (("--verify aborts after it has read the sealed files: no memory dump", src_.replace(seen, "    print('read', flush=True); os.abort()\n" + seen), True), ("the same without the suppression is seen by the dump service (the test can fail)", src_.replace(seen, "    print('read', flush=True); os.abort()\n" + seen).replace("        no_dumps()  # before any sealed byte is read\n", ""), False)):
+    t0 = time.time(); bad.write_text(text); p = subprocess.Popen([*args(good)[:4], str(bad), "--verify", *args(good)[5:7], tsha, nsha], cwd=good[1], env=ENV, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True); o = p.communicate()[0]; d = dumps(t0); ok(name, p.returncode == -6 and o.startswith("read") and (d == [] if want else d == [p.pid]), (p.returncode, o, d))
+bad.unlink()
+# CPU of descendants. Each child burns a known amount, measured by its own clock
+BURN = "import time\\nwhile time.process_time() < 4: pass\\n"; OFF = [("    if not ok: raise PermissionError", "    if False: raise PermissionError")]
+def cpu(b): return json.loads((b[0] / "records/custody.json").read_text())["cpu_seconds_before_note"]
+REAP = "            cleared = drain(os.getpid())  # also any process that outlived the scorer\n"; WATCH = [*OFF, (REAP, "            k0 = used((resource.RUSAGE_CHILDREN,))\n" + REAP + "            print('reaped %.2f' % (used((resource.RUSAGE_CHILDREN,)) - k0), flush=True)\n")]
+def orphan(name, b, code):
+    """CPU that arrives only by reaping what the dead scorer left behind, against the 4 s of the child's own clock."""
+    r = run(b); u = float(said(r[1], "reaped") or 0); t = term(b); ok(name + ": its 4 s are charged", r[0] == 1 and code in (t.get("error") or "") and 4 <= u < 4.5 and cpu(b) > u, (u, r, t)); x = verify(b, said(r[1], "terminal"), said(r[1], "custody")); ok("  --verify accepts this FAILED record", x[0] == 0, x); print("   charged by reaping", u)
+orphan("scorer ends before it reaps a living child", build("corph", [(HOOK, HOOK + "    import sys as _s, time as _t, os as _o\n    subprocess.Popen([_s.executable, '-c', '" + BURN + "time.sleep(99)'])\n    _t.sleep(9)\n    _o._exit(7)\n")], opatch=WATCH), "exit code 7")
+orphan("scorer killed with an ended, unreaped child", build("czomb", [(HOOK, HOOK + "    import sys as _s, time as _t, os as _o\n    subprocess.Popen([_s.executable, '-c', '" + BURN + "'])\n    _t.sleep(9)\n    _o.kill(_o.getpid(), 9)\n")], opatch=WATCH), "exit code -9")
+b = build("cfinal", [(HOOK, HOOK + "    import sys as _s, time as _t, os as _o\n    q = [subprocess.Popen([_s.executable, '-c', '" + BURN + "']) for _ in range(2)]\n    [x.wait() for x in q]\n    _o._exit(0)\n")], opatch=[*OFF, ("                time.sleep(0.5)\n                need(before", "                time.sleep(30)\n                if run.poll() is not None: break\n                need(before")], allow={"scorer_stop": 9, "admission_cpu": 8}); failed("limit passed after the last reading, scorer already gone", b, "CPU limit over all processes"); ok("  the full amount is in the record", cpu(b) > 9, cpu(b))
+HELP = [sys.executable, "-c", "import subprocess,sys,time\nsubprocess.Popen([sys.executable,'-c','import time\\nwhile time.process_time() < 4: pass\\ntime.sleep(99)'],stdout=subprocess.DEVNULL)\ntime.sleep(9)"]
+b = build("horph", opatch=[("    tips = {}\n", "    tips = {}\n    kids = (resource.RUSAGE_CHILDREN,)\n    u0 = used(kids)\n    call(%r)\n    need(False, 'helper cost %%.2f' %% (used(kids) - u0))\n" % HELP)]); r = run(b, env=ONLY); u = float(r[1].split("helper cost ")[1].split()[0]) if "helper cost" in r[1] else 0; ok("git helper ends before its child that used 4 s: charged", 3.8 < u < 5.5, r); print("   charged", u)
+b = build("hfile", opatch=[("    tips = {}\n", "    tips = {}\n    need(call(%r)[0] == 0, 'helper could not write')\n" % [sys.executable, "-c", "f = open(%r, 'w')\nf.write('x')\nf.flush()" % str(tmp / "helper-file")])]); refused("admission helper that writes a file", b, "helper could not write"); ok("  nothing in that file", not (tmp / "helper-file").exists() or (tmp / "helper-file").stat().st_size == 0)
+refused("child subreaper not available", build("nosub", opatch=[("libc.prctl(36, 1, 0, 0, 0)", "libc.prctl(36, 0, 0, 0, 0)")]), "child subreaper")
+refused("process counters cannot be read", build("noacc", opatch=[('Path("/proc/%d/stat" % p).read_text()', 'Path("/proc/%d/stat-x" % p).read_text()')]), "process accounting")
+b = build("noacc2", [(HOOK, HOOK + "    import time as _t\n    _t.sleep(60)\n")], opatch=[('Path("/proc/%d/stat" % p).read_text()', 'Path("/proc/%d/stat" % p if not FLAG else "/proc/%d/stat-x" % p).read_text()'), ("def stats(p):\n", "FLAG = []\ndef stats(p):\n"), ("                time.sleep(0.5)\n                need(before", "                time.sleep(0.5)\n                FLAG.append(1)\n                need(before"), ("    with os.fdopen(os.open(base / \"scorer.log\"", "    FLAG.clear()\n    with os.fdopen(os.open(base / \"scorer.log\""), ("            run.kill()\n            run.wait()\n", "            FLAG.clear()\n            run.kill()\n            run.wait()\n")]); failed("process counters fail during the scoring", b, "process accounting")
+failed("extra output file without the hook, seen by the watch", build("extra", opatch=[("    if not ok: raise PermissionError", "    if False: raise PermissionError")], patch=[(HOOK, HOOK + "    import glob as _g, time as _t\n    for _d in _g.glob('../private/*/attempt-01'):\n        for _k in range(6): open(_d + '/x%d' % _k, 'w').close()\n    _t.sleep(3)\n")]), "unexpected output file")
+failed("intent cannot be written", build("intent", opatch=[("        put(base / SIDE[0], js(", '        raise OSError("planted") or put(base / SIDE[0], js(')]), "OSError")
+MK = "    out_dir.mkdir(parents=True, mode=0o700, exist_ok=False)\n    intent = {\n"; b = build("empty", [(MK, MK.replace("    intent = {", "    raise RuntimeError('planted')\n    intent = {"))]); r = run(b); t = term(b); base = base_of(b); ts, ns = said(r[1], "terminal"), said(r[1], "custody"); e = base / "attempt-01"
+ok("FAILED and sealed: scorer ends with an empty output directory", r[0] == 1 and t["status"] == "FAILED" and e.is_dir() and not list(e.iterdir()) and t["attempt_directory"] == "directory 0500" and oct(e.stat().st_mode)[-3:] == "500", (r, t)); x = verify(b, ts, ns); ok("  --verify accepts this FAILED record", x[0] == 0, x)
+def spoil(name, do, undo):
+    base.chmod(0o700); do(); base.chmod(0o500); x = verify(b, ts, ns); base.chmod(0o700); undo(); base.chmod(0o500); ok("  found: empty directory " + name, x[0] == 1 and "attempt directory" in x[1], x)
+spoil("with mode 0700", lambda: e.chmod(0o700), lambda: e.chmod(0o500)); spoil("removed", e.rmdir, lambda: e.mkdir(mode=0o500)); spoil("replaced by a file", lambda: (e.rmdir(), e.touch(), e.chmod(0o500)), lambda: (e.unlink(), e.mkdir(mode=0o500)))
+(b[0] / "elsewhere").mkdir(mode=0o500); spoil("replaced by a link to a directory", lambda: (e.rmdir(), e.symlink_to(b[0] / "elsewhere")), lambda: (e.unlink(), e.mkdir(mode=0o500))); x = verify(b, ts, ns); ok("  --verify accepts it again", x[0] == 0, x)
+b = build("none", opatch=[("        put(base / SIDE[0], js(", '        raise OSError("planted") or put(base / SIDE[0], js(')]); base = failed("no output directory was made", b, "OSError"); ok("  recorded as absent", term(b)["attempt_directory"] == "absent"); ts = sha(base / "attempt-01.terminal.json"); ns = sha(b[0] / "records/custody.json"); base.chmod(0o700); (base / "attempt-01").mkdir(mode=0o500); base.chmod(0o500); x = verify(b, ts, ns); ok("  found: an empty directory added later", x[0] == 1 and "attempt directory" in x[1], x)
+# --- uncertain endings
+NOD = "def drain(sid):\n"; BAD6 = [(HOOK, HOOK + "    import glob as _g, time as _t\n    for _d in _g.glob('../private/*/attempt-01'):\n        for _k in range(6): open(_d + '/x%d' % _k, 'w').close()\n    _t.sleep(3)\n")]
+for k, plant in (("reports a living process", "return False"), ("itself fails", "raise OSError('planted')")):
+    b = build("nod" + k[0], BAD6, opatch=[("    if not ok: raise PermissionError", "    if False: raise PermissionError"), (NOD, NOD + "    if FL: " + plant + "\n"), ("def run_scorer(", "FL = []\ndef run_scorer("), ("        finally:\n            run.kill()", "        finally:\n            FL.append(1)\n            run.kill()")]); base = quarantined("an exception during the scoring, and the cleanup " + k, b, "still alive before sealing" if "False" in plant else "OSError"); ok("  nothing was sealed", not (base / "SHA256SUMS").exists() and not (base / "attempt-01.terminal.json").exists())
+quarantined("sealing fails", build("seal", opatch=[(LATE, LATE + '    raise OSError("planted")\n')]), "OSError"); quarantined("a file changes after sealing", build("late", opatch=[("    if out.is_dir():\n        out.chmod(0o500)\n    base.chmod(0o500)\n", '    (base / "scorer.log").chmod(0o600)\n    base.chmod(0o500)\n')]))
+quarantined("a checked file changes before sealing", build("swap", opatch=[("    for p in paths:\n        p.chmod(0o400)\n", '    (out / "scoring-receipt.json").write_text("{}")\n    for p in paths:\n        p.chmod(0o400)\n')]), "bytes that were checked")
+quarantined("only the terminal record is damaged", build("tdam", opatch=[("    (base / TERM).chmod(0o400)\n", '    (base / TERM).write_bytes(data.replace(b"DONE", b"DONE "))\n    (base / TERM).chmod(0o400)\n')]), "terminal digest")
+quarantined("attempt process killed while sealing", build("kill9", opatch=[(LATE, LATE + "    os.kill(os.getpid(), signal.SIGKILL)\n")]), "without a record")
+quarantined("CPU limit of the sealing phase", build("scpu", opatch=[(LATE, LATE + "    while True: pass\n")], allow={"child_cpu": 6}), "signal")
+POP = "stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=clean(), process_group=0, preexec_fn=limits)\n"; b = build("gap", [(HOOK, HOOK + "    import time as _t\n    _t.sleep(60)\n")], opatch=[(POP, POP + "        time.sleep(1); os.kill(os.getpid(), signal.SIGKILL)\n")]); quarantined("attempt process killed right after it spawned the scorer", b, "without a record"); left = subprocess.run(["pgrep", "-f", str(b[0] / "private")], capture_output=True, text=True).stdout; ok("  no scorer process is left", not left, left)
+b = build("gap0", [(HOOK, HOOK + "    import time as _t\n    _t.sleep(60)\n")], opatch=[(POP, POP + "        os.kill(os.getpid(), signal.SIGKILL)\n")]); quarantined("the same without any delay", b, "without a record"); left = subprocess.run(["pgrep", "-f", str(b[0] / "private")], capture_output=True, text=True).stdout; ok("  no scorer process is left", not left, left)
+b = build("note", opatch=[('        os.rename(notes / (NOTE + ".part"), notes / NOTE)', '        os.kill(os.getpid(), signal.SIGKILL)\n        os.rename(notes / (NOTE + ".part"), notes / NOTE)')]); r = run(b); r2 = run(b); ts = sha(base_of(b) / "attempt-01.terminal.json"); x = subprocess.run([*args(b)[:5], "--verify", *args(b)[5:7], ts, said(r[1], "custody")], cwd=b[1], env=ENV, capture_output=True, text=True); ok("killed while the custody note is written: not accepted, no second start", r[0] < 0 and len(said(r[1], "custody")) == 64 and x.returncode == 1 and "no complete custody note" in x.stderr and r2[0] == 2 and "already consumed" in r2[1], (r, r2, x))
+quarantined("kernel write limit of the sealing phase", build("sbytes", opatch=[(LATE, LATE + '    (base / "big").write_bytes(b"x" * (2 * a["side_file"]))\n')], allow={"side_file": 2 ** 20}), "OSError")
+quarantined("operator's own write limit in the sealing phase", build("sbytes2", opatch=[(LATE, LATE + '    put(base / "big", b"x" * (2 * a["side_file"]))\n')], allow={"side_file": 2 ** 20}), "file size limit")
+quarantined("CPU limit of the final custody", build("pcpu", opatch=[("        rec = custody(base, said", "        while True: pass\n        rec = custody(base, said")], allow={"parent_cpu": 6}), "signal")
+def wait_for(b, pat):
+    while not list((b[0] / "private").glob(pat)): time.sleep(.1)
+SLOW = [(HOOK, HOOK + "    import time as _t\n    _t.sleep(60)\n")]; b = build("term", SLOW); p = subprocess.Popen(args(b), cwd=b[1], env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); wait_for(b, "*/attempt-01/intent.json"); p.send_signal(signal.SIGTERM); o = p.communicate()[0]; ok("FAILED and sealed: terminated from outside", p.returncode == 1 and term(b).get("status") == "FAILED" and "signal" in term(b)["error"], (o, term(b))); x = verify(b, said(o, "terminal"), said(o, "custody")); ok("  --verify accepts this FAILED record", x[0] == 0 and "CUSTODY OK FAILED" in x[1], x)
+b = build("kill", SLOW); p = subprocess.Popen(args(b), cwd=b[1], env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); wait_for(b, "*/attempt-01/intent.json"); kid = subprocess.run(["pgrep", "-P", str(p.pid)], capture_output=True, text=True).stdout.split()[0]; os.kill(int(kid), signal.SIGKILL); o = p.communicate()[0]; left = subprocess.run(["pgrep", "-f", str(b[0] / "private")], capture_output=True, text=True).stdout
+ok("quarantine: attempt process killed during scoring, scorer stopped too", p.returncode == 3 and (base_of(b) / "attempt-01.QUARANTINE.json").is_file() and not left, (o, left))
+print(sum(R), "of", len(R)); sys.exit(0 if all(R) else 1)
