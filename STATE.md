@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261217-23` selector consistency check** | accepted and on main: … -19, -20, -21 (361e40628); -22 selector check (no code) |
-| **Compute** | `compute/20261217-26` second copy of the 27 Kev fits, then the selector after local -23; **first pair of §4A at once when Science accepts v3** | accepted: … -23, -24, -25; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
+| **Local** | **`local/20261217-24` §4A: five points of ruling v3**, then `local/20261217-23` selector consistency check | accepted and on main: … -19, -20, -21 (361e40628); -22 selector check (no code) |
+| **Compute** | **`compute/20261217-27` §4A watchdog for the pair-hours, receipt 3**; then pins after local -24; `-26` copy of the Kev fits and selector after local -23 | accepted: … -23, -24, -25; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05, -07, -08 (manuscript main 3e124b6, ICML 2027 kit) |
-| **Science** | **§4A pilot v3 submitted 17 Dec, digest cc95971ed263…** | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2 REVISE |
+| **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 00:20 — §4A pilot v3 REVISE, six points.** The most serious one (history of F and X differs before any different action) is explained: the keep decision of trial 8 differs in the scripted run, and the receipt had not looked at keep decisions. No contamination. An automatic pair check, the binding of the summary to the sealed audit, closed output texts, two stricter process limits (local -24) and a watchdog for the pair-hours (compute -27) follow, then v4.
 
 **17 Dec 00:17 — §4A pilot v3 is with Science.** Compute -24 accepted (scripted run 82 of 82, root digests checked). Kev fold fits 27 of 27; selector refused its first real run at a consistency check (1.1e-8 against 1e-8), no ranking made; local -23. Compute -25: Ada has 3 empty cards, missing files about 1.6 GB without the controller environment; central time for 112 starts and 2 arms 20 h on deepthought2 alone, 3.8 h with Ada. Writer -08 merged: official ICML 2027 kit, 8 pages, AI disclosure statement is now required.
 
