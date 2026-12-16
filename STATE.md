@@ -76,11 +76,11 @@ Inspected tips: coord/local f2ac1814e, coord/compute 8abd22ddf, coord/writer 478
 - Manuscript main 677f5e19. Next merge batch: 1212d71f2, d5caed2a0 (carries the accepted f8621f375), 6b6c4df94, §4A binding after -10, manuscript pin.
 Inspected tips: coord/local 93ac86486, coord/compute 8abd22ddf, coord/writer 6b9e96f92.
 
-**06:50 — compute -08 ACCEPTED.** A5 on L40S repeats exactly (64 inputs, difference 0). Deployed bin 0: median 0.0002, maximum 0.0034, no execution change on those 64 inputs; smallest distance to the execution price 0.4 %, so a rare change in a released campaign cannot be excluded, and nothing suggests a relevant effect. Both L40S together can carry the §4A lane. Comparison with the Ada vectors stays unavailable.
+**06:41 — compute -08 ACCEPTED.** A5 on L40S repeats exactly (64 inputs, difference 0). Deployed bin 0: median 0.0002, maximum 0.0034, no execution change on those 64 inputs; smallest distance to the execution price 0.4 %, so a rare change in a released campaign cannot be excluded, and nothing suggests a relevant effect. Both L40S together can carry the §4A lane. Comparison with the Ada vectors stays unavailable.
 Cost: the report's 72 GPU-h for the pilot assumes 32k-token prompts on all 80 calls. At D.3b averages the estimate is about 10 pair-hours; card -09 settles it.
 Inspected tips: coord/local 93ac86486, coord/compute 050604c40, coord/writer 6b9e96f92.
 
-**07:25 — compute -09 and -06 C ACCEPTED, writer -05 published.**
+**07:12 — compute -09 and -06 C ACCEPTED, writer -05 published.**
 - §4A pilot cost: 7.9 pair-hours central, 25.1 bounded (both L40S held), audit 4.3 CPU-h. This is the number for the stage record, not an allowance.
 - M1 D3-Mini: worse than the task training mean (0.0344 against 0.0213). Its large with/without gap is an artefact of the no-effect bin; on the 11 bins the edit makes the forecast worse. Record: reports/20261216-m1-d3mini-acceptance.md.
 - Local -10 is in its matched suite. Manuscript main 3476f259; the research pin follows with the next merge batch.
