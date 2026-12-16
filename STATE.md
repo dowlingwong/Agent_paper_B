@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-17` §4A code fixes from the Science ruling | accepted: -01 … -16 on main |
+| **Local** | `local/20261216-18` §4A fixes, second round | accepted: -01 … -16 on main; -17 not accepted, seven defects reproduced |
 | **Compute** | `compute/20261216-18` increments sidecar and M1 utility (running) → `compute/20261216-19` §4A root on /work → Kev fold fits (9 of 27 at 14:53, 13.65 of 20 GPU-h projected) | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -17; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
-| **Science** | idle; next: LeadingOnes B scoring v6 (Coordinator), §4A pilot v2 after local -17 and compute -19 | scoring v1 to v5 REVISE, §4A pilot v1 REVISE; nothing started under any of them |
+| **Science** | idle; next: LeadingOnes B scoring v6 (Coordinator), §4A pilot v2 after local -18 and compute -19 | scoring v1 to v5 REVISE, §4A pilot v1 REVISE; nothing started under any of them |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**15:09 — Local -17 NOT accepted.** The runner writes `exposure: 0` and `spending_reconciled: true` as constants, the ledger digest is compared with itself, the budget guard is off in the batch, unknown STOPs and unknown exposure pass. Card local -18. §4A stays unlaunched; nothing was run with this code.
 
 **15:04 — main 4d85723b4: Local -15 and -16 merged (matched suite 187 known, 0 new). Compute -17 accepted. Scoring v5 REVISE (9dc576be), three gaps in accounting and custody check; v6 in work, nothing scored.** `/ceph/dwong` is full by entry count (1,500,018 of 1,500,000), not by bytes: §4A moves to `/work`. Nothing deleted.
 
