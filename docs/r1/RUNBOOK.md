@@ -1,5 +1,17 @@
 # Paper B (route R1) — runbook
 
+> **16 December 2026 · R1-BC-MODEL-STUDIES.** Owner pause remains active. After explicit restart,
+> use [Paper B submission priorities](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#paper-b-submission-priorities)
+> and the [single Science role and three tiers](../../canon/SCIENTIFIC_AUTHORITY.md).
+> [§4H](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#h-four-experiments-on-model-choice-and-teaching)
+> covers the four-model screen, teacher comparison, transfer between proposers and critical-step supervision.
+
+> **16 December 2026 · R1-BC-RESEARCH-QUESTIONS.** Start with the [three research questions](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#the-three-research-questions)
+> and [P0–P3 work order](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#generalization-and-critical-decisions).
+> Follow [§4F](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#f-generalization-and-outer-model-selection)
+> for grouped splits and Kev selection, and [§4G](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#g-learning-when-to-look-ahead)
+> for predicting when a decision benefits from lookahead.
+
 > **15 December 2026.** For LeadingOnes, OneMax, modified ToySGD and SGD-DL, follow
 > [the joint experiment procedure](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#e-dacbench-controls-and-transfer)
 > under R1-BC-DACBENCH. The C1 and primary gate reads are complete.

@@ -4,17 +4,29 @@
 
 > **Binding rows (27 Nov 2026, R1-PAPERC-ROWS-CONFIRMED).** The 18 R1-PAPERC rows of 15/19/22 Nov are in force. G3 of 22 Nov supersedes the older addendum §A.4 wording. The node-value stakes floor is met by either criterion: median retained increment ≥ 0.5 σ_d, or decision regret ≥ 0.1 σ_d. Each experiment's eligibility check follows.
 
-**ICML research plan · 15 December 2026.** Can we predict, before a search decision, when the
-effect on later search reverses the action preferred by immediate gain? Does following the prediction
-improve the independently audited result at the end of the search?
+**ICML research plan · 16 December 2026.** When does a contextual bandit suffice for a long
+search? Can Kev identify, before acting, the steps where looking ahead improves the final result?
+When it helps, does learning from trajectory returns improve on strong non-RL alternatives?
 
 [Decisions](../docs/r1/PLAN.md#10-open-decisions) · [Runbook](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) · [Related work](../docs/r1/references/ICML_RESEARCH_POSITIONING_20261212.md) · [Paper B](PAPER_B_PLAN.md)
 
-**Current scope.** R1-BC-DACBENCH adds exact controls and a neural training transfer study.
+**R1-BC-RESEARCH-QUESTIONS · [Shared research questions](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#the-three-research-questions).**
+Paper C owns the boundary of one-step control and the training of Kev to recognize critical steps.
+Use [B's transfer design](PAPER_B_PLAN.md#generalization-across-starts-stages-and-tasks) to check
+whether Kev can locate these steps on unfamiliar starts, optimization stages and tasks. A useful
+selective policy would justify testing how to learn it. The comparison with trajectory RL stays
+conditional on Q3 eligibility.
+
+**Experimental scope.** R1-BC-DACBENCH adds exact controls and a neural training transfer study.
 Start with the paired bit-string problems and modified ToySGD, then test the prediction in SGD-DL.
 The existing autoresearch study remains a separate application test. The digits E2 development
 freeze stopped under R1-PAPERC-Q2-FREEZE-STOP. The proposed late digits collection stays closed.
 Tabular and OpenML retain their descriptive roles.
+
+**Priority through Paper B submission.** Reuse the verified CPU kernels and prepare the separate
+C stage without delaying B's empirical work. Reserve competing GPU collection and Kev training
+for capacity left after [B's submission priorities](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#paper-b-submission-priorities).
+Retain Q2 → Q1 → Q3. The owner pause remains in force.
 
 Use the [shared batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) only for authorized future
 multi-root work. Preserve complete paired starts, stage limits and independent audits.
@@ -37,7 +49,7 @@ it visits. A gain from planning does not establish a need for trajectory RL.
 | Question | Comparison and evidence |
 |---|---|
 | Q1 — Does the longer horizon matter? | **Proposed primary contrast.** The strongest eligible frozen sequential controller versus a strong budget-aware one-step controller, selected on development campaigns and tested on fresh, paired campaigns. In the proposed digits E2 comparison, retain the tuned static rule as a secondary reference. The budget-aware reference prices remaining runs under an exogenous proposal model. |
-| Q2 — When is a one-step controller sufficient? | Test a prediction about where the sign or size of an action's value changes. Vary the budget and the information or transition channel in synthetic worlds with an exact or certified oracle. Estimate the corresponding diagnostics before looking at real-task test campaigns. |
+| Q2 — When is a one-step controller sufficient, and can Kev locate the exceptions? | Vary budgets, information and transitions in exact controls. Train Kev on paired development continuations. Compare predicted intervention gains with signed outcomes on independent forks. Test the frozen trigger in Q1. |
 | Q3 — Is RL useful within sequential control? | Compare the best eligible RL method with the strongest eligible non-RL sequential method at matched information, interaction data and budgets. Keep the existing go/no-go for training RL. |
 | Q4 — What does a small decision model add? | With the decision target and evaluation fixed, compare the tabular or rule implementation with a small model. Direct supervision and distillation are implementation variants. The on-policy distillation question stays open under P10. |
 | Q5 — Which mechanisms explain the difference? | Measure budget allocation, information revealed by execution, proposer feedback, edit dependence on the incumbent and shared incumbent error. Isolate channels in controls and describe their measured contribution in real tasks. |
@@ -52,6 +64,30 @@ using Paper B’s frozen paired noise scale `s_tilde_n`. The approved core row a
 the exact contrast family, power and analysis.
 
 ## 3. Theory and the experimental test
+
+### When one-step control suffices
+
+Separate three claims under R1-BC-GENERALIZATION. [Paper B](PAPER_B_PLAN.md#generalization-across-starts-stages-and-tasks)
+tests whether predictive skill transfers to decisions and trajectories. Here test when actions affect
+later opportunities, whether we can locate those decisions, and which training method is needed.
+
+1. **Structural reduction.** With additive net increments, fixed prices, no coupling through a
+   shared cap and no action effect on future opportunities or useful information, the continuation
+   term is common to all current actions. Maximizing conditional immediate gain solves each step.
+   A hard cap can couple steps even with exogenous proposals. Include a budget-aware comparator.
+2. **Policy sufficiency.** In a finite exact control, let $b$ be the frozen one-step policy and
+   $x_t$ include the horizon, budget and sufficient history. For the same initial distribution,
+   terminal objective and information, telescoping optimal values gives
+
+   $$J^*-J^b = \mathbb{E}_{b}\sum_t [V_t^*(x_t)-Q_t^*(x_t,b(x_t))].$$
+
+   Use the same terminal boundary on both sides and zero future gaps after termination. Thus even
+   with feedback, $b$ can be optimal if it always chooses an optimal action on its own visits.
+   Check the identity by enumeration. Report how much total regret lies in the largest gaps.
+   In real campaigns test equivalence within the specified margin against named policies only.
+3. **Learning method.** A useful lookahead policy can be obtained by planning or supervised
+   learning. Only Q3 compares trajectory RL against eligible alternatives. A win is scoped to
+   those methods, tasks, data and budgets. It cannot establish universal necessity.
 
 ### A prediction that could fail
 
@@ -94,6 +130,56 @@ Report ties, strict reversals, regret by state and how often a deployed policy r
 Keep all-state calculations separate from gains averaged over natural starts. For SGD-DL estimate
 $Q_h^\pi$ under the named continuation. Exact $Q_h^*$ is available in the discrete controls only.
 The fork test answers Q2. A whole-policy comparison still needs Q1, and learning-method claims need Q3.
+
+### Can Kev identify critical decisions before acting?
+
+**Core study under Q2 and Q1.** A decision can have high stakes and still be handled correctly by $b$.
+In exact controls, measure avoidable loss by the gap above. For deployment, fix a feasible
+lookahead alternative $\ell$ and a common continuation $\pi$. The target for Kev is the signed
+advantage $G^\pi(x)=Q^\pi(x,\ell(x))-Q^\pi(x,b(x))$. For binary E2 it equals
+$(\ell-b)q^\pi$. Agreements have zero gross gain. Wrong interventions can have negative gain.
+An expensive invocation may lose value even when its recommendation is correct. At a fixed price
+$c(x)$ a step warrants intervention if $G^\pi(x)>c(x)$. With a shared cap, the remaining allowance
+and its opportunity cost matter. Test the online allocation rule in complete campaigns.
+
+**Why specify the continuation?** In the [OneMax development check](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#g-learning-when-to-look-ahead)
+with 20 bits and ten moves, the first decision accounts for 96.7% of the expected sum of optimal
+action gaps along greedy paths. Taking the optimal first action and then reverting to greedy
+recovers only 54.3% of the terminal shortfall. At initial score eight even the sign changes.
+The best first move depends on who takes the remaining nine. Use the actual downstream policy
+when labeling a one-off intervention. Neither percentage measures Kev performance.
+
+Train Kev to estimate this advantage from the history available **before** invoking the alternative.
+Generate targets from independent paired branches on training roots, with frozen or cross-fitted
+recommendations. Compare a simple rule and a matched small tabular model. A switch caused by
+correcting an immediate forecast error alone gives weak evidence for planning. Hold that forecast
+fixed for attribution. [Runbook §4G](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#g-learning-when-to-look-ahead)
+defines costs, the online trigger, independent fork tests and whole-policy checks.
+
+Carry L1–L3 across the supported controls. Start with fresh SGD-DL runs at epoch five under v1.1.
+Use a separate block with different checkpoint epochs for L2. The single-decision design can
+assess signed intervention value. Learning **when** to spend a call within one trajectory requires
+multiple eligible decisions per run. Keep [B's model selection](PAPER_B_PLAN.md#does-the-selection-objective-matter)
+separate from learning this new target. In Q1, give Kev, a random trigger and a simple stage or
+uncertainty rule the same lookahead routine and allowance. At one call, include the first eligible
+step. Include $b$ alone and always looking ahead where feasible. If Kev cannot beat a simple
+timing rule, report the remaining uncertainty about learned timing even if both improve on $b$.
+Preserve the digits STOP and the separate Q3 eligibility test.
+
+### Critical-step teachers
+
+Under R1-BC-MODEL-STUDIES, [M4](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#h-four-experiments-on-model-choice-and-teaching)
+asks whether a teacher can reduce the paired supervision required for Kev to identify valuable
+interventions. Reuse M1's adapters for D3-Mini, D3-Ultra, GLiDE-27B and Nemotron 3.5 Lightning.
+Qualify them separately on this target. Success at immediate forecasting is neither required nor
+sufficient. M2 and M3 need not finish first. Super is a costed follow-up only.
+
+Use known action values under the specified continuation in exact controls and signed paired
+returns in SGD-DL. Compare direct training and teacher assistance at nested, equal sets of training
+roots. Require independent branch outcomes, allow harmful switches and charge teacher calls.
+Compare how many measured pairs each student needs for a prespecified held-out utility target.
+If neither reaches it, report the curves and uncertainty. Only Q1 can establish an online timing
+benefit. No inference about RL follows from teacher quality alone.
 
 ### Q2 · One decision under a fixed continuation
 
@@ -207,13 +293,17 @@ Never present development forks or synthetic controls as a win in real whole-pol
 
 | Stage | Result and scope |
 |---|---|
+| Critical decisions | Core question under R1-BC-RESEARCH-QUESTIONS. The OneMax calculation checks the target. Kev training, held-out fork scoring and whole-policy validation remain separate planned stages. |
 | DACBench controls and SGD-DL | Added to the programme on 15 December. The worked examples are known design cases. Independent validation and SGD-DL branches remain to be run. |
 | CPU census and digits E2 relevance | The guarded census selected digits for E2 development; tabular and OpenML are descriptive. On digits, 889/1,200 eligible decisions from 60 roots fell within the declared 0.5 σ_node band. This measures proximity to the decision threshold. [Core readout](../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md) |
 | Restore and forks | All 12 A/A restore checks passed. The 48 paired repetitions at 24 sampled states estimate fixed-continuation contrasts. Natural behavior kept once in 24 states. See §1 for the measured gains and the [support design](../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md) for natural, randomized and forced counts. |
 | Fixed-memory E-INT | At 2176 MiB the proposed feasibility boundary failed to replicate on both confirmation seeds: A+B also ran out of memory on seed 61007. Keep the result descriptive. [Cap-check record](../docs/r1/reports/paperc_eint_cap_check_20261130/RECORD.md) |
 | Whole-policy Q1 and RL Q3 | No confirmatory real-task result. The digits design uses a raw gain margin of 0.002; 96–192 paired roots are costing scenarios. Whole-pipeline power, adequate support, frozen comparators and an affordable authorized design are needed for Q1. Q3 additionally follows the existing RL go/no-go. |
 
-Next, lock the CPU comparison matrix and qualify the SGD-DL restore and cost design in parallel.
+After resumption, reconcile the existing C CPU stage and the merged kernels before new work.
+Lock the comparison matrix, L1–L3 splits and exact regret checks before scoring. Qualify the SGD-DL
+restore, stage coverage and cost design in parallel. Check the prevalence and size of correctable
+losses before training a Kev trigger. If support is weak, report the limitation at Q2.
 For new collection, record B’s A4/gate and C1 milestones and available resources under the existing
 priority rule. The coordinator handles each stage after review.
 Use the [work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership)

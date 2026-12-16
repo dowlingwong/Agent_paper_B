@@ -1,6 +1,6 @@
 # ICML runbook · The value of prediction and the value of looking ahead
 
-**15 December 2026 · Current work order for [Paper B](../../../canon/PAPER_B_PLAN.md) and
+**16 December 2026 · Current work order for [Paper B](../../../canon/PAPER_B_PLAN.md) and
 [Paper C](../../../canon/PAPER_C_PLAN.md).** Use this document for sequencing and acceptance checks.
 [PLAN §10](../PLAN.md#10-open-decisions), approved notes, reviewed pins and the
 [live queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md)
@@ -11,6 +11,19 @@ re-read, new collection, remote job or change to a frozen family. Resolve later 
 
 ## 1. What a result must show
 
+### The three research questions
+
+R1-BC-RESEARCH-QUESTIONS fixes the programme below. The numbers here describe the shared
+questions. Retain Paper C's existing Q2 → Q1 → Q3 sequence and the signed outcome definitions.
+
+| Research question | Paper and procedure | Evidence to deliver |
+|---|---|---|
+| 1. When can a long-horizon problem be solved as a contextual bandit? When does trajectory RL help? | C · [Reduction and sufficiency](../../../canon/PAPER_C_PLAN.md#when-one-step-control-suffices), §4E and §6 | State the assumptions. Check exact action gaps, then compare whole policies with a budget-aware one-step reference. Test RL against strong non-RL methods only if Q3 qualifies. |
+| 2. Does predictive generalization translate into decision and trajectory generalization in automated research? | B · [L1–L3 and outer selection](#f-generalization-and-outer-model-selection) | For each supported population, show independent RPS, priced utility and terminal gain against stated controls. Distinguish the effect of selection from the value of edit information. |
+| 3. Can Kev learn which steps need lookahead before acting? | C · [Critical decisions](#g-learning-when-to-look-ahead) | Train on signed paired gains. Test timing on held-out forks and deploy against matched timing rules. Bound any claim by the continuation, intervention allowance and measured costs. |
+
+### Evidence for each comparison
+
 | Claim | Decisive evidence | Inference to avoid |
 |---|---|---|
 | B · Pricing can eliminate the value of proposal information | Change only the execution price on the same LeadingOnes offers. Verify zero and positive value regions. | A screening result predicts live campaign gain |
@@ -18,7 +31,9 @@ re-read, new collection, remote job or change to a frozen family. Resolve later 
 | B · A forecast uses the current edit | Held-out skill over task and matched context, with an alignment ablation | SFT beating initialization is sufficient |
 | B · The information changes valuable decisions | Common-state direction, switch rate and paired audited utility under fixed execution or a price | Fewer runs alone are better |
 | B · It improves a search | Fresh matched campaigns, independent terminal audits and actual costs | A favorable estimate against A2 isolates edit content |
+| B · Forecast skill transfers to better policies | Vary the held-out population and outer selection criterion. Evaluate all three outcomes on independent data (§4F). | A development ranking or familiar task establishes broad transfer |
 | C · We can anticipate a beneficial reversal | Locked pre-action recommendations and oriented outcomes from both continuations | Counting observed sign changes after the fork tests the prediction |
+| C · Kev can locate decisions worth extra computation | Predict signed gains before invoking lookahead, test paired branches and then deploy under the same allowance (§4G). | A large action gap alone justifies intervention |
 | C · Looking ahead helps a deployed policy | Full fresh campaigns against a budget-aware comparator | The one-decision result implies an RL advantage |
 
 Use a row only when its data exist. Retain null, adverse and stopped outcomes. Review each conclusion
@@ -35,26 +50,80 @@ service leases, in-flight attempts and charges without submission. Preserve loca
 receipts. If a link or job is unresolved, isolate that line and continue independent desk work.
 Confirm that an adapter reads the published role and uses the intended model before resuming.
 
+### Paper B submission priorities
+
+**16 December 2026 · R1-BC-MODEL-STUDIES.** This is the work order after an explicit owner
+restart. It supersedes earlier priority tables. Preserve R1-SUBMISSION-MIN, R1-STEP-ORDER and
+the single [Science role and three tiers](../../../canon/SCIENTIFIC_AUTHORITY.md). Priority
+allocates resources. Tier controls how evidence is handled. A P0 diagnostic is still exploratory.
+
+Use the [short evidence handoff](../proposals/PAPER_B_ICML_EVIDENCE_HANDOFF_20261216.md) as a
+card index. The Mac Science adapter accepts 1–16 distinct pinned documents, at most 120,000
+bytes per file and 145,000 characters in total. Pin the relevant short record and necessary
+originals. The full PLAN ledger exceeds the per-file limit. This index adds no approval.
+
+**Resource order.** The first input is the development support audit. Prepare the live contrast
+and CPU stage while that audit runs. If GPU capacity is scarce, prioritize an eligible §4A block
+over additional teacher runs. During its preparation, run M1 adapter checks and short development
+batches on otherwise free devices. Never queue separate full sweeps for the four models. A stalled
+adapter, D.3c repair or C fork cannot consume B's only viable execution slot.
+
+| Priority | Lead | Deliverable and dependency |
+|---|---|---|
+| P0 · Reconcile | Coordinator | Reconcile the paused queue, actual holder, permitted clean slots, live jobs, attempts, stage digests and read ledger once. Verify the research commit contains these instructions and the published three-tier workflow before routing. Leave other people's work intact. |
+| P0 · Data and decision test | Local | One cleared root manifest for §4A, §4F and §4H M1. Check selection overlap, action support, grouped folds and available locked forecasts. Report counts and gaps before fitting. |
+| P0 · Primary evidence | Science | Prepare §4A matched information test and precision calculation alongside the data audit. Choose the supported comparison before fresh outcomes. Prefer aligned versus matched donor. If matching fails, document the history-only contrast and its different interpretation. |
+| P0 · Offline comparison | Compute | With Local, qualify four adapters and run M1 on existing cleared development inputs. Compare the same edits and decision rules. Complete the §4F selector ranking alongside M1. Deliver available arms without waiting for a blocked adapter. |
+| P0 · Independent policy test | Compute | After the §4A stage and its exact operations qualify, run the matched comparison from fresh starts with independent terminal audits. Use the existing frozen controller if new teachers are unready. Report all attempts and charges. |
+| P0 · CPU controls | Local | Finish B's LeadingOnes launch inputs, preserve the prediction freeze and score only after clearance. Carry §4C proof and proxy checks in parallel. Neither a toy check nor an offline replay answers the live question. |
+| P0 · Manuscript | Writer | Build the eight-page argument and evidence inventory from released C1, C2, the C3 gate and D.3 now available. Update each claim once Science returns a verdict. Preserve non-pass, uncertainty, costs and missing comparisons. |
+| P1 · Incremental evidence | Science | If §4F finds stable action differences, cost its distinct four-policy comparison. Qualify M2 only for an informative teacher. Run a small M3 proposer pilot if its interface is ready. Allow C's separate CPU controls on spare capacity. |
+| P2 · Extensions | Coordinator | Fit M3 transfer collection, §4B budget changes, autoresearch starting quality, Kev-Return, descriptive D.3c, SGD-DL and M4 into capacity left by P0/P1. Reconcile any existing D.3c jobs and obligations first. No displacement of the B live test. |
+| P3 · Conditional | Science | Consider a multi-teacher combination, Nemotron Super, differentiable bilevel optimization and later Q3 work only if the corresponding simpler comparisons justify the cost. Preserve Q3 eligibility. |
+
+**If only one new B campaign fits**, spend it on the §4A test when support and precision permit.
+If infeasible, retain the failure reason and choose a feasible §4F comparison on its own merits.
+If neither is defensible, report policy outcomes and the offline limits. Never convert selected
+development data into test evidence or promise an effect before a release. A separate third
+label sweep needs a demonstrated gap in coverage and its own costed design.
+
+**Submission logistics.** [ICML dates](https://icml.cc/Conferences/2027/Dates) and
+[author instructions](https://icml.cc/Conferences/2027/CallForPapers) give 14 January 2027 for
+the abstract and 22 January for the full paper (23:59 AoE). Verify accounts, author list and
+reviewer eligibility early. Prepare a complete title and abstract from supportable claims before
+registration. Reserve the interval after registration for writing, checking figures, anonymity
+and reproducibility. Dates guide manuscript planning only. They never alter sample sizes, end
+attempts, unlock reads or grant submission authority.
+
 ### Work order for 15 December
 
-**R1-BC-DACBENCH.** Add these deliverables to the existing queues under §7. Run the CPU work
-alongside §4A–C and D.3c. The coordinator can issue separate cards for the independent designs now.
-Use [§4E](#e-dacbench-controls-and-transfer) for the inputs, controls and acceptance checks.
+**Reconciled DACBench handoff.** The [v1.1 design](https://github.com/dowlingwong/Agent_paper_B/commit/11c9cdf358bc1b473719d299a9403b77427c143d)
+and [shared kernels](https://github.com/dowlingwong/Agent_paper_B/commit/bd750dd1ec63ec52003b0bdf188c0b6a7f18e7b7) reached main.
+These are design and engineering milestones. Reuse the two held cases after reconciliation.
+The B CPU draft lacks execution inputs. Local supplies driver and test digests, the exact commands,
+solver and launch pins. Compute supplies host, output path, seed collision check and costs.
+Science checks the combined stage once. Link the retained B and C case digests to separate new
+versions in the single queue. A legacy ID cannot be submitted again. Keep the two stages separate.
+Publish the prediction digest
+before any validation map. Follow [§4E](#e-dacbench-controls-and-transfer) for scoring.
+A blocked D.3c runner or unavailable host does not block this work.
 
-| Order | Owner | Deliverable and dependency |
-|---|---|---|
-| 1 · CPU | Science + Local | Lock the common state, budget and action definitions. Verify the shared LeadingOnes kernel and the OneMax extension. Independently enumerate the modified ToySGD example. |
-| 2 · CPU | Local + Compute | Once the relevant kernel is checked, run B's offer/price sweep and C's matched horizon comparisons under their stage notes. Keep the two decision problems separate. |
-| 3 · Transfer | Science + Compute | Cost SGD-DL and specify checkpoint restoration in parallel with step 1. After CPU checks, freeze the prediction, validate paired replay and run the approved fork block. |
-| 4 · Synthesis | Science + Writer | Interpret the state maps, paired gains, failed checks and costs. Relate each prediction to the appropriate autoresearch comparison in §4A–D. Cite each shared result once. |
+C1 and the primary gate read are complete. Preserve R1-GATE-PRIMARY-READ-COMPLETE (non-pass)
+and R1-PAPERC-Q2-FREEZE-STOP (digits). Keep completed reads closed.
 
-The primary gate and [C1](../reports/c1_full_20261213/README.md) reads are complete. Preserve
-R1-GATE-PRIMARY-READ-COMPLETE (non-pass) and R1-PAPERC-Q2-FREEZE-STOP (digits). The December
-snapshots below document earlier procedures. Never repeat a read or a stopped collection from them.
+### Generalization and critical decisions
+
+Use [§4F](#f-generalization-and-outer-model-selection) for L1–L3 and the Kev-Pred, Kev-Decision
+and Kev-Return selectors. Use [§4G](#g-learning-when-to-look-ahead) for C's exact gap check,
+paired Q2 labels and Q1 deployment. Science specifies the comparisons, Local implements the
+split and leakage tests, Compute runs eligible blocks and Writer reports each population separately.
+The [four model studies](#h-four-experiments-on-model-choice-and-teaching) reuse this work.
+No second design queue, per-root review or repeated sign-off. The December snapshots below
+document earlier procedures and confer no authority.
 
 ### Current work order (12 December)
 
-**Historical snapshot.** Read the 15 December work order above first. The following steps describe the
+**Historical snapshot.** Use the 16 December priorities above. The following steps describe the
 gate and C1 procedures at that time.
 
 Snapshot at research main `70ba7fce` and coordinator `62d5eb5f`. Consult the current
@@ -145,7 +214,8 @@ history outside the paper. Do not remove a registered comparison for lack of sig
 4. **From forecast to action to outcome.** Use aligned panels with separate axes for RPS skill, switch
    frequencies and priced utility, then audited terminal gain. Label split, version, comparator, unit and
    denominator per panel. Never connect different cohorts as if they were one paired trajectory. Include
-   coverage and failure counts. Use compact tables if a panel lacks data.
+   coverage and failure counts. Use compact tables if a panel lacks data. For §4F, show one row
+   per held-out population and selector. Mark unmeasured cells and keep development ranks separate.
 
 Generate vector graphics from traceable released tables and versioned scripts. Give each caption its
 estimand, population, interval method and conclusion. Compare plotted values back to source rows. Check
@@ -420,6 +490,298 @@ alone gives little evidence of transfer. The numerical boundary belongs to the t
    A successful fork test supports a local Q2 claim. Q1 still requires fresh whole-policy deployment.
    Retain Q3's separate RL comparison and the digits STOP. Do not pool across objectives or units.
 
+### F. Generalization and outer model selection
+
+**P0 · Establish independence.** Start with the [P3 assignments](../reports/p3_split_20261121/P3_SPLIT_20261121.md),
+[frozen arms at 3177f02](https://github.com/dowlingwong/Agent_paper_B/blob/3177f02d7b7b8f071c83d3b627f6720d5329b06e/docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md),
+[development selection](../reports/p4_phase2_learning_readout_20261207/README.md)
+and [decision replay](../reports/kev_decision_value_20261207/REPORT.md). Inventory released summaries
+and permitted development metadata only. Distinguish an available model from a scored transfer test.
+The 371-edit selection score, prior replay, registered tests and D.3 results cannot serve as new tests.
+
+1. Local produces a root manifest with task and underlying dataset, split seed, training seed,
+   start configuration, parent training run, checkpoint and optimizer hashes, stage, pre-action
+   performance, proposer and audit seed namespaces, sweep, memory mode, descendants and fold.
+   Group linked roots before splitting. Keep sibling checkpoints, both sweeps, revisions and forks
+   together. Count missing roots, duplicates and overlaps. A different proposer or audit seed cannot
+   create an independent starting model. Keep the original P3 assignment intact.
+2. Record each candidate's source groups for SFT, normalization, early stopping, calibration,
+   threshold fitting and all earlier selection. Include pooled data and alternate dataset names.
+   Require zero held-out lineage overlap for each claimed split. If provenance fails, refit from
+   a clean base or mark the cell unsupported. No substitution from a protected partition.
+
+**Three planned comparisons.** Apply the split to every learned component and baseline.
+Separate the train/validation/test assignment of optimization instances from each instance's
+underlying model data. Keep final audit observations unavailable to selectors and controllers.
+
+| Level | Construction | Check and interpretation |
+|---|---|---|
+| L1 | Hold out independent runs within each task. Balance stages where possible. Vary initialization and data split separately in new designs. | T0's joint seed changes both. Report a joint effect there. Use independent audit seeds for measurement. |
+| L2 | Define early, middle and late by a task-specific schedule fixed on development runs. Compare all stages → new runs, early + middle → late, middle + late → early, early + late → middle. | Exclude the target stage from tuning in the three shift tests. Match training counts and compare on the same target roots with a mixed-stage control. Distinguish extrapolation and interpolation. |
+| L3 | Inventory the seven T0 leave-one-node-out (LONO) fits. For each new transfer test withhold the target throughout fitting and selection. Group shared datasets when claiming dataset transfer. | Zero-shot uses source priors, scales and thresholds. For few-shot, allocate the same disjoint target calibration roots and costs to each arm. Report each task. Keep the stopped suite analysis closed. |
+
+Use the existing T0 population for L1 and the L3 inventory. Follow the [DACBench v1.1 design](https://github.com/dowlingwong/Agent_paper_B/blob/6b45c51aef38045c02016ab9d5e2d19ed6b2f9c5/docs/r1/proposals/DACBENCH_DEFINITIONS_20261215.md)
+for the prediction freeze and the original SGD-DL forks. Both prefix rates stop at epoch five.
+They provide L1 variation within a stage. Preserve the v1.1 comparisons, scoring rules and seeds.
+
+**Separate SGD-DL L2 block.** On disjoint training runs assign one early, middle or late checkpoint
+per root before observing losses. Balance prefix rates across stages. Keep the same action set,
+continuation and five-epoch horizon including the intervention. Record start and endpoint epochs
+and recheck restoration at each stage. Price the longer prefixes separately. If a common horizon
+is infeasible, report a joint change of stage and horizon and withhold a stage-only claim.
+Measure initial quality with a separate pre-decision evaluation. Freeze quality cutoffs on source
+runs and audit the start again independently. Never form groups from realized improvement. For P2
+autoresearch, vary the initial configuration or use prefixes generated by a common frozen policy on
+independent runs. Match prefix cost and remaining caps. Record the initial state actually restored.
+
+For §4E reserve independent random starts and unseen lengths, score regions or horizons for the
+bit-string tests. Identical sufficient states with different bit strings test sampling variation.
+On modified ToySGD hold out dynamical parameters such as momentum or curvature and recompute the
+reference. Changing only scale can leave the policy unchanged. Separate exact tables from model
+transfer. A cross-task comparison requires compatible inputs, actions and a prespecified mapping.
+Label every unsupported cell. Never imply that a synthetic predictor was Kev.
+
+**P0 · Rank candidates on development data.** For T0 use only permitted train and dev roots,
+nominally six plus three per task. Create three grouped folds within each task. Each root supplies
+validation predictions once, with six other roots for fitting when complete. Publish actual counts
+if lineage constraints or missing roots reduce support. Never split by edit. Refit each fold from
+the same base or prove the existing fit used only its training groups. Fit any calibration inside
+those groups. Reserve the validation fold for scoring. Keep this ranking exercise exploratory.
+
+Use a fixed Kev size, base, data recipe and training budget. Prelist candidate settings such as
+learning rate and training step, with the same training seeds for each. Aggregate seed replicates
+within setting. Use the same candidate predictions for both selectors. Freeze tie rules, the
+scoring population, execution price, verification access and decision rule before comparing ranks.
+Choose one setting across source tasks per selector. For each held-out task or stage repeat the
+entire selection on the remaining groups. As in [Franceschi et al.](https://proceedings.mlr.press/v80/franceschi18a.html),
+the outer score depends on the fitted inner model. Here search is discrete. Use independent tests
+to address [selection bias](https://www.jmlr.org/papers/v11/cawley10a.html).
+
+| Selector | Outer objective on independent development predictions | Required evidence |
+|---|---|---|
+| Kev-Pred | Minimize mean RPS for the audited increment. | Report skill over the training prior and the history-only model. |
+| Kev-Decision | Maximize mean retained increment less price times charged evaluations. | Use §4A common support, including agreements. Show execution and retention changes and signed costs. |
+| Kev-Return · P2 | Maximize mean independently audited final-minus-start gain on paired development campaigns. | Give every candidate the same rollout and tuning allowance. Charge the additional runs. Reserve fresh roots for the final comparison. |
+
+Support for one-step utility requires observed or independently measured outcomes for every action
+needed in the comparison. A skipped, unmeasured run has unknown gain. Report coverage against the
+eligible set. Use the common supported subset for the two rankings and give the wider RPS separately.
+Average decisions within root, then roots within task, then tasks equally using frozen task scales.
+Report per-fold and overall ranks, Spearman correlation of higher-is-better scores where defined,
+winner stability, switch directions and signed value. Resample paired roots within task for intervals
+conditional on the fits. Do not treat edits, folds or training seeds as independent tasks.
+
+**P1 · Test the selected policies.** Specify the minimum actionable disagreement and precision
+from development prevalence, paired variance, attrition and cost before spending on deployment.
+If identical or unsupported, document the reason and skip the redundant contrast. Otherwise refit
+the selected settings by the same frozen procedure on eligible source data and lock both policies.
+On new matched T0 starts compare Kev-Decision minus Kev-Pred as primary, with fitted LADDER and
+history-only as references. Match start, proposer, information allowed by each arm, legal actions,
+at most 20 charged worker runs and 80 manager calls. Audit final versus start on ten independent
+paired seeds. Preserve failures, report actual calls, runs, training and sidecar costs, and show
+the paired terminal effect with its interval. Lock sample size, multiplicity and missingness before
+launch. Keep this new family separate from D.3 and §4A. A changed selector tests model choice.
+Only the matched information intervention addresses what the edit itself contributed.
+
+**Handoff.** For each authorized stage under [the reports directory](../reports/), deliver the manifest and overlap
+check, candidate hashes and fold scores, selection record, locked policies, paired outcomes and
+costs as applicable. Include a table by level and selector with RPS, priced utility and terminal
+gain, their comparators, denominators, intervals and missing cells. Selection scores stay in the
+development table. Use independent estimates for generalization claims.
+
+### G. Learning when to look ahead
+
+**1 · Define the decision.** Use [C's sufficiency test](../../../canon/PAPER_C_PLAN.md#when-one-step-control-suffices).
+In exact controls verify that the expected sum of optimal action gaps along the one-step policy's
+visits equals its terminal shortfall. Check ties and zero-gap states. Report both the frequency of
+positive gaps and their share of total regret by stage. Keep the exact best action separate from
+the feasible alternative below. A large worst-action loss can coexist with zero avoidable regret.
+Compare with [Lazy-MDPs](https://www.ifaamas.org/Proceedings/aamas2022/pdfs/p669.pdf) in related
+work. Its default policy and intervention penalty motivate a simple baseline. Here the question
+is whether the gain from extending the decision horizon transfers to unseen starts.
+
+**Development check for the continuation.** Reuse §4E with OneMax, 20 bits, all radii 1–20,
+ten moves, a uniformly random bit string and the smallest radius on ties. Treat 20 as absorbing.
+From the [solver](../references/dacbench_oracles.py) take greedy $b$ from the one-move table and
+optimal $a_h^*$ from the table with $h$ moves left. Let $P_a V$ denote one transition under $a$
+followed by value $V$. Starting with $B_0(i)=V_0(i)=i$, iterate $B_h=P_b B_{h-1}$ and
+$V_h=P_{a_h^*}V_{h-1}$. Average over $i$ with weights $\binom{20}{i}/2^{20}$.
+
+| Quantity | Reproduction target in fitness units |
+|---|---:|
+| Greedy throughout, $E[B_{10}]$ | 15.23894151 |
+| Optimal first action then greedy, $E[P_{a_{10}^*}B_9]$ | 15.25976138 |
+| Optimal throughout, $E[V_{10}]$ | 15.27729701 |
+
+Divide both contrasts below by $E[V_{10}-B_{10}]$. The first gap $E[V_{10}-P_b V_9]$
+accounts for **96.73%** of total regret. The actual gain $E[P_{a_{10}^*}B_9-B_{10}]$ from a
+single intervention recovers **54.28%**. At score eight the two differences are +0.00072130
+and −0.00063249. Check both signs and the matched LeadingOnes zero gap. Leave fractions
+undefined for zero denominators. These are inspected arithmetic fixtures without inference cost.
+Reserve new cases for evaluation.
+
+**2 · Build supervision for Q2.** Freeze a budget-aware one-step policy $b$, a feasible lookahead
+policy $\ell$, a common continuation $\pi$, decision-time features and root sampling probabilities.
+Use one action type per test. For SGD-DL use the learning rates and restore checks of §4E. For
+autoresearch distinguish E1 execution from E2 retention. Preserve the late digits STOP.
+On training roots fit or cross-fit recommendations without the scored root. Lock both choices before
+measuring outcomes. Restore both actions under matched future randomness, remaining caps and
+continuation. With higher-is-better outcome $Y$ (negative loss for SGD-DL), use
+
+$$Z_t=Y_t(\ell(x_t),\pi)-Y_t(b(x_t),\pi).$$
+
+Average paired repeats within a decision. Keep agreements at zero before invocation costs, negative
+effects signed, and missing measurements explicit. Apply the specified scientific failure score
+where defined, including SGD-DL divergence. Infrastructure and restore failures follow the stage
+STOP rules. Include randomly sampled low-score cases and record inclusion probabilities for
+weighting. A single observed trajectory cannot supply this
+label. Exclude future edits, branch outcomes, later checkpoints and evaluation data from features.
+
+**3 · Predict before spending.** Start with a simple rule and a tabular regressor. Once development
+coverage and precision support learning, train Kev by supervised regression on signed paired gains.
+Use the same pre-invocation history, immediate forecast, uncertainty, stage and remaining budgets.
+Exclude the lookahead recommendation itself if obtaining it costs a call. Compare a matched
+immediate-only predictor. Select the threshold on development roots and freeze it for L1–L3.
+With a fixed price invoke lookahead when predicted gain exceeds incremental cost in the same units.
+With hard limits use an online threshold and remaining allowance, charging both prediction and
+planning. Account for budget consumed by an invocation in the deployed transition. Avoid counting
+the same cost twice. Offline top-k rankings cannot use future steps to trigger an online action.
+
+**4 · Q2 prediction test.** On independent forks record root, step, split, remaining allowance,
+policy hashes, pre-call score and intervention flag before outcomes. Then append both actions,
+paired outcomes, charged cost and missingness. Report the mean signed gain of triggered decisions
+over all eligible opportunities by held-out level, including zeros for abstentions and the sample
+weights. Keep failed forks distinct from abstentions. Show missed gains, harmful switches, gain
+versus invocation rate and root-level intervals. Use exact regret capture on oracle tasks only.
+For noisy branches report independent signed payoffs by predicted score band. Never use the largest
+observed branch return as ground truth. Report inadequate coverage or precision as a limitation.
+
+**5 · Q1 online timing.** Use trajectories with multiple eligible steps and an allowance smaller
+than the number of potential calls. The single-checkpoint forks above test a local intervention
+only. Before each decision log remaining budget and the reason for invoking or declining lookahead.
+Do not grant one trigger access to future opportunities to match realized calls retrospectively.
+Deploy the frozen trigger from fresh paired starts against one-step only, random and simple
+stage or uncertainty triggers at matched allowance, and always-lookahead where feasible under the
+same caps. At a one-call allowance include the first eligible decision as a fixed trigger. Keep the
+same lookahead routine for all triggers. Report audited gain, intervention count, computation and
+failures, including state shifts.
+Select the simple trigger on development data and lock it before testing. Compare Kev with that
+trigger to measure learned timing and with one-step control to measure total policy benefit.
+Keep the existing Q1 primary contrast. Report both differences even if they disagree. For example,
+beating one-step control alone leaves open whether a fixed first call would work as well.
+Any claim of retaining full lookahead performance requires a prespecified equivalence or
+noninferiority margin. Keep Q3 conditional on the
+existing RL go/no-go and compare with planning, imitation and contextual-bandit training under
+matched information, data and cost. Preserve B/C seed exclusions throughout.
+
+### H. Four experiments on model choice and teaching
+
+**R1-BC-MODEL-STUDIES.** M1 reuses cleared data. M2 depends on its teaching signal. M3 needs a
+valid generation interface. M4 depends on C's fork design. Those are different dependencies.
+Keep the existing Gemma proposer, direct Kev SFT, frozen A5/A6 eligibility, gate and D.3 results
+unchanged. No teacher answer substitutes for an audited label. Never send project rows to a
+hosted demo. Record the exact local model revision, adapter, precision, inference mode, prompts,
+candidate order, tokenizer limits and hardware. Cost the weights, runtime memory and prefill or
+generation on the actual device before scaling.
+
+| First panel | Role | What it tests |
+|---|---|---|
+| [D3-Mini](https://huggingface.co/vllm-sr/d3-mini) | Structured choices | A decision model near Kev-4B's size. Different training and backbones limit scale attribution. |
+| [D3-Ultra](https://huggingface.co/vllm-sr/d3-ultra) | Structured choices and potential teacher | Whether a larger decision model can extract useful edit information. |
+| [GLiDE-27B](https://huggingface.co/fastino/GLiDE-27B) | Structured choices and potential teacher | An alternative model already distilled from reasoning teachers. |
+| [Nemotron 3.5 Lightning](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16) | Generative reasoning model and M3 proposer | Compare a common outcome forecast, then independently test code generation. |
+
+#### M1. Forecasts and decisions on common edits
+
+1. **Local, tier 2.** Check adapters first on known fixtures. Require the same 12 categories as
+   the existing arms, one inert class and 11 intervals of standardized gain. Map by category ID.
+   Read the complete option distribution from each structured model. For Lightning use a fixed
+   constrained readout, for example normalized logits over 12 verified single-token identifiers
+   with one common prefix. Record how reasoning mode affects this readout. An incompatible interface
+   is a coverage result. Never silently coerce invalid JSON, pad missing bins or truncate an edit.
+   Check normalization, boundary cases and stability to option order.
+2. **Compute, tier 1 screening.** Start on the permitted Sweep 2 development roster from the
+   [Qwen4 comparison](../reports/QWEN4_KEV_THREE_EXPERIMENTS_SUMMARY_20261207.md). Recover the
+   eligible manifest from §4F first. The historical 181 edits span 21 starts, with selection overlap
+   and only 124 valid Qwen4 forecasts. Include all eligible rows for the new models. Report valid
+   counts by task, failure reasons, common-support scores and full-roster performance under one
+   predefined fallback. Keep the 371-edit selection result separate. If the roster is inaccessible,
+   report the missing coverage and use cleared grouped development folds only.
+3. **Compare like with like.** Include task train mean, rule-adjusted prior, LightGBM, base Kev-4B,
+   directly supervised Kev-4B and the four new models. Keep unadapted, source-calibrated and
+   supervised rows separate. Fit temperatures and thresholds within source groups. Give each
+   text model the same decision-time history with and without the proposed edit. Remove derived
+   edit clues in the latter. Retain the same downstream rules and separately report rule overrides.
+   A task prior needs no synthetic edit ablation. Use §4A for aligned versus shuffled checks.
+4. **Return one paired table.** Report RPS as the forecast metric, Brier score and calibration
+   by probability band, execution and keep switches, signed priced utility on supported decisions,
+   actual calls, latency, throughput and device-hours. Pair by root, retain agreements and aggregate
+   by task as in §4F. Show the common comparison against directly trained Kev and the within-model
+   contribution of the edit. Treat a roster used to pick a teacher as development only.
+5. **Science decision.** Identify useful complementary predictions or utility after calibration,
+   their stability across roots and the cost of obtaining them. Set eligibility, uncertainty and
+   selection rules before ranking. A better RPS alone permits a prediction study only. If action
+   effects are absent, do not advance a policy claim. If no credible teacher signal survives,
+   retain direct SFT and report why. Independent evidence requires a separate untouched population,
+   a tier 3 comparison and a frozen readout. Preserve failures and negative results.
+
+#### M2. Does teacher quality transfer to Kev?
+
+Local fits identical Kev-0.8B students from the same initialization per seed. Use the same measured
+rows, example order, updates, optimizer and tuning allowance. Use at least the direct control and
+each qualified teacher separately. Compare the measured-label loss at $\lambda=0$ with
+
+$$
+(1-\lambda)L_{\rm measured}+\lambda\,{\rm KL}(p_{\rm teacher}\Vert p_{\rm student}).
+$$
+
+Use only teacher outputs for training groups. If teachers lack coverage, retain a direct control
+on the identical subset and report the full-data control separately. Use §4F grouped source folds
+to select the weight under Kev-Pred and Kev-Decision with the same candidate budget. Compare
+students on disjoint starts, reporting RPS, utility, seed variation, teacher cost and any rank
+reversal. Hold measured-label counts fixed. A claim about terminal returns requires fresh paired
+deployment. A mixture of teachers is a later study only if individual teachers add different signal.
+
+#### M3. Does Kev transfer between proposers?
+
+Compute first checks Gemma 4 31B-it and Lightning on paired development starts. Match feasible
+edit space, context, parser, retry rules, worker charges and manager-call limits. Count parse
+failures, duplicates, semantic changes, supported audited edits and cost per usable row. Separate
+interface defects from proposer quality. An incompatible node or an uninformative pilot stops
+that extension. Never reopen the original cross-proposer test.
+
+If feasible, use new root groups shared across proposers **within** a split, disjoint **across**
+splits. Fit Gemma-only, Lightning-only and balanced mixed-source students with equal total
+training rows. Evaluate each against both target proposers, yielding six cells. Keep the target
+edits fixed when comparing students within a column. Report the same-source versus transferred
+gap, mixed-source gain, support and costs by target. Comparing the two proposers' own terminal
+performance changes the search system and needs its own paired contrast. Preserve all original
+results. A small pilot does not authorize full sweep 3.
+
+#### M4. Can teachers save measured continuations?
+
+Science defines a transferable target under §4G. On development roots, use the four adapters
+to predict whether switching to the specified lookahead action improves terminal payoff under
+the named continuation. Use a common signed scale or prespecified bins and report calibration.
+Preserve the pre-call information cutoff, including the cost of obtaining a recommendation.
+Evaluate exact cases under the matching continuation. For SGD-DL or autoresearch, measure the
+paired outcomes independently. Retain adverse switches and abstentions. Never rank teachers on
+the same forks used for the final estimate.
+
+Local trains direct and teacher-assisted Kev using nested subsets of the same training roots.
+Account for all measured pairs used to choose or calibrate teachers and all additional unlabeled
+inputs. Compare signed utility versus measured pairs and cost at a fixed invocation allowance.
+Report the smallest tested count meeting a prespecified utility target with uncertainty, or
+report that the target was not demonstrated. Use fresh Q2 forks for prediction value, then
+fresh Q1 campaigns for learned timing against first-step, random and simple triggers. Leave
+Super and Q3 conditional, with separate costs and no late-digits collection.
+
+**Deliver once per study.** Link the manifest, prediction and policy hashes, paired table,
+coverage, costs, intended use and decision in the existing card or stage record. For tier 3
+include the explicit operation, locked estimator, precision, multiplicity and missingness rules,
+then one verdict on released evidence. The Coordinator can batch a complete authorized block.
+No new review per model, fold, training seed or root inside its locked scope.
+
 ## 5. Fixed-memory, variable-length sequence census
 
 **Disposition.** The development census ran. At 2176 MiB the B-versus-A+B feasibility split failed the two-seed confirmation. The [cap-check record](../reports/paperc_eint_cap_check_20261130/RECORD.md) closes this calibration. The following is the original census design.
@@ -564,8 +926,9 @@ the existing restart decision. Keep other agents and GPU services isolated.
 
 ### Development follow-up on the three experiments
 
-**Model choices.** Keep Gemma 4 31B-it Q4_K_M as proposer and use measured labels for direct Kev
-SFT. Record Qwen4 forecasting, Qwen4-to-Kev distillation and the CIFAR-10 proposer comparison as
+**Reference models.** Keep Gemma 4 31B-it Q4_K_M as proposer and use measured labels for direct Kev
+SFT in the existing studies. Use §4H for the separate model comparisons. Record Qwen4 forecasting,
+Qwen4-to-Kev distillation and the CIFAR-10 proposer comparison as
 development experiments. Retain the frozen D.3 arms and gate. The [dev scoring report](../reports/qwen4_kev_scoring_20261206/REPORT.md)
 gives the task-mean reference and paired uncertainty.
 

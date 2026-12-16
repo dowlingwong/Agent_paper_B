@@ -2,13 +2,25 @@
 
 [Operating rule](SCIENTIFIC_AUTHORITY.md) · Owner pause applies until explicit restart. One Science agent handles design, scientific review, interpretation and within-scope frozen changes. Explore on development inputs, test engineering changes, use one stage record and one released verdict for evidence.
 
-**ICML 2027 working plan · 15 December 2026.** A proposal is cheap to write, expensive to train and noisy
-to evaluate. Should the controller use the content of this particular edit, or will a threshold fitted
-once for the task deliver the same final result? We ask how much information about the current proposal
-helps at three levels. The endpoint remains **fresh-seed audited terminal gain at matched
-caps**. The framing follows the T0 readouts. It does not turn the new comparisons into preregistered tests.
+**ICML 2027 working plan · 16 December 2026.** Does predictive generalization translate into
+decision and trajectory generalization in automated research? On unfamiliar starts, does reading
+the proposed edit improve on a task threshold or a controller that sees the history alone?
+The endpoint remains **fresh-seed audited terminal gain at matched caps**. The new questions follow
+the T0 readouts. Preserve the original analyses and label the new tests prospectively.
 
 [Decision record](../docs/r1/PLAN.md#10-open-decisions) · [Execution and figure specifications](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) · [Literature](../docs/r1/references/ICML_RESEARCH_POSITIONING_20261212.md) · [Paper C](PAPER_C_PLAN.md)
+
+**R1-BC-RESEARCH-QUESTIONS · [Shared research questions](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#the-three-research-questions).**
+Paper B owns the transfer question. Hold the decision horizon fixed and vary what the predictor
+learns about the current proposal. Paper C holds that immediate information fixed, tests when
+one-step control suffices and trains Kev to identify where looking ahead pays off. B supplies
+the immediate comparator and split definitions. C needs its own continuation labels and test roots.
+
+**ICML 2027 priority.** The missing evidence concerns the value of the current edit on new starts.
+First measure whether a strong forecaster uses it, changes decisions and improves priced outcomes.
+Then test the most informative feasible whole-policy contrast on fresh starts. Keep the existing
+T0 results visible regardless of the outcome. The [submission work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#paper-b-submission-priorities)
+protects time for this comparison and the manuscript. All queues remain paused.
 
 Use the [shared batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) only for authorized future
 multi-root work. Preserve complete paired starts, stage limits and independent audits.
@@ -26,6 +38,62 @@ the boundary can still have little value if the two choices are nearly tied. Con
 can alter the rest of the search. These are separately testable explanations. The three estimates use
 different populations and counterfactuals. Do not multiply them, fit a mediation story to them or infer
 that an improvement in the first must pass through the other two.
+
+### Generalization across starts, stages and tasks
+
+Under R1-BC-GENERALIZATION, cross each held-out population with all three measurements.
+For a fixed comparison, orient differences so positive means better. Report reference minus Kev
+RPS, Kev minus reference priced utility and Kev minus reference audited terminal gain. Compare
+the pattern across levels. If RPS improves and utility is imprecise, leave decision transfer
+unresolved. Claim a practically negligible difference only against a declared margin.
+
+| Level | Held out | What it tests |
+|---|---|---|
+| L1 · New instances | Independent initializations and data splits within a known task, with comparable starting quality and stage coverage | Does Kev generalize across runs of the same problem? |
+| L2 · New initial states | Entire optimization stages on disjoint runs. Compare all stages → fresh runs as a control, early + middle → late, middle + late → early, and early + late → middle. | Does performance survive a shift in remaining room for improvement? The last split tests interpolation. |
+| L3 · New tasks | One entire task or underlying dataset at a time. Separate zero-shot transfer from equal-budget few-shot calibration. | Can the controller transfer without fitting the target task? A new task family is a stronger, separate claim. |
+
+For each supported level report the same three columns from §1, with separate denominators,
+paired uncertainty and costs. Train and tune on source groups only. Keep each parent run and all
+its descendants together. Use starting performance measured **before** the decision for stratification.
+T0 varies training and split seeds together from a common task configuration. A seed split alone
+cannot establish L2. C's SGD-DL v1.1 design samples one epoch, so it addresses L1 only. Use its
+restore checks for a separate multi-stage design, then test B's frozen policies on independent
+autoresearch starts. Keep the populations and outcomes separate.
+
+### Does the selection objective matter?
+
+Train one pool of Kev candidates by supervised fine-tuning. Hold the base, inputs, training roots,
+candidate list, calibration procedure, price and action rule fixed. Change only the validation
+criterion for choosing a candidate. **Kev-Pred** minimizes ranked probability score. **Kev-Decision**
+maximizes supported one-step utility after evaluation costs. **Kev-Return**, a costed extension,
+maximizes independently audited final gain on development campaigns. This is discrete outer
+selection. A validation split alone provides no evidence about the benefit of bilevel optimization.
+
+Start with the three-fold development ranking check in [runbook §4F](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#f-generalization-and-outer-model-selection).
+If the first two criteria choose different policies with measurable action disagreement, compare
+their audited terminal gains on **new paired starts**, alongside fitted LADDER and a history-only
+control. If both select the same policy, record the tie in behavior and avoid duplicate campaigns.
+Keep this contrast separate from the aligned versus substituted forecast intervention in §4A.
+Report a reversal in rankings, a failure to transfer or an imprecise result as observed.
+
+### Four experiments on model choice and teaching
+
+R1-BC-MODEL-STUDIES adds [four linked experiments](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#h-four-experiments-on-model-choice-and-teaching).
+The first tests whether a weak forecaster could explain the earlier results. The others address
+distinct questions and may proceed independently when their own prerequisites hold.
+
+| Study | Comparison | Decision it informs |
+|---|---|---|
+| M1 · Forecast and decision quality | D3-Mini, D3-Ultra, GLiDE-27B and Nemotron 3.5 Lightning on the same edits as Kev, the task prior and LightGBM. Compare full edits with matched context alone. | Does a stronger model extract useful edit information? Include a near-size comparison with Kev-4B. Separate zero-shot, calibrated and supervised rows. |
+| M2 · Teacher quality | Direct Kev-0.8B SFT versus adding one qualified teacher's soft distribution at a time. Vary the teacher weight on grouped development folds. | Does a better teacher help a student on new starts at fixed measured-label count? Evaluate prediction and action utility separately. |
+| M3 · Proposer transfer | Gemma 4 31B-it and Nemotron 3.5 Lightning as generators. Train on each source, test on each target and add a size-matched mixed source. | Does Kev transfer to edits from a new proposer? Pilot coverage and actual edit diversity before collecting a sweep. |
+| M4 · Critical-step teaching | [Paper C](PAPER_C_PLAN.md#critical-step-teachers) compares direct paired supervision with teacher-assisted Kev at matched fork counts. | Can teachers reduce the real branches needed to learn when to plan? C owns the continuation evidence. |
+
+Use measured outcomes for training and evaluation. A teacher prediction is an auxiliary input to
+training only. Keep Gemma as the incumbent proposer, the existing direct-SFT controller and all
+frozen arms intact. M1 can end in a useful negative finding. It never automatically triggers a
+third sweep, distillation, a model replacement or a closed-loop claim.
 
 ### LeadingOnes · When is it worth reading the proposal?
 
@@ -174,16 +242,17 @@ Use the published records and preserve the original interpretation. Keep DACBenc
 
 ## 4. Order of steps (R1-STEP-ORDER)
 
-1. Start the shared CPU checks and the LeadingOnes price sweep alongside the existing information
-   ablation. Freeze validation instances before evaluating new policies. Keep closed reads closed.
-2. Prioritize a matched information ablation and the threshold mechanism study on authorized development
-   data. A frozen common-policy live comparison requires a new declaration. Until then, scope the title
-   and abstract to the evidence available. Budget randomization follows the feasibility review.
-3. Keep D.3c descriptive. The deadline never cuts a required step. Optional studies do not delay the
-   four required parts. If identification remains open, report a comparison of policies and explicitly
-   leave the value of proposal content unresolved. Avoid promising a causal mechanism in the title.
-4. Review the manuscript against runbook §3, including the discussion, actual figures, references,
-   anonymous reproducibility and outcome-specific limitations. The ICML target does not authorize submission.
+1. **P0.** After explicit resumption, audit grouped inputs and action support once. Reuse them for
+   the §4A information ablation, §4F selector ranking and §4H M1 screen. Prepare independent roots
+   and estimate power in parallel. Do not wait for a slow model port to test the existing controller.
+2. **P0.** Prioritize the §4A live information intervention if identifiable and adequately powered.
+   Keep §4F model selection a distinct test. Run B's LeadingOnes check and §4C theory checks on CPU
+   alongside the empirical work. Writer reconciles C1, C2, the gate, D.3 and cost tables now available.
+3. **P1–P3.** Use remaining capacity according to §2 of the runbook. D.3c stays descriptive.
+   A failed feasibility check narrows the claim. An unresolved attribution question stays open.
+   Optional studies and C do not hold up the four required parts or erase an unfavorable result.
+4. Review the manuscript against §3 of the runbook, including figures, references, anonymity,
+   reproducibility, independent proof checks and limitations. The ICML target grants no submission authority.
 
 ## 5. Time, sharing and GPU-hours (R1-CARD-SHARE, R1-NO-TIMEOUT)
 
@@ -196,8 +265,9 @@ Use the published records and preserve the original interpretation. Keep DACBenc
 
 ## 6. Next actions by owner
 
-Local owns input provenance and analysis checks. Compute owns authorized execution and full cost records.
-Science specifies the information, threshold and cap contrasts before new data. Writer works in the
+Local first delivers the grouped split and model provenance audit. Science freezes the candidate pool,
+the outer objectives and the information, threshold and cap contrasts. Local then reports fold-level
+rankings and action changes. Compute owns authorized execution and full cost records. Writer works in the
 standalone manuscript repository. Coordinator reviews, reconciles launch pins and records the reviewed
 manuscript commit. See [the work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership).
 
