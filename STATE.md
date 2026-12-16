@@ -24,7 +24,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | `local/20261216-11` §4A runner on the released D.3b path | accepted: -01 … -08, -03 A, -10 except the runner |
-| **Compute** | `compute/20261216-10` M1 scoring (running); fold bundle (Local -10 commands 2 and 3, running) → `-06` D fold refits | accepted: -06 A, B, C, -08, -09, reduced-X fit; -07 STOP |
+| **Compute** | `compute/20261216-11` fold bundle attempt 2 → `-06` D 27 fold refits; `-10` M1 scoring running (D3-Ultra, GLiDE, then Lightning) | accepted: -06 A, B, C, -08, -09, reduced-X fit; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
 | **Science** | idle; LeadingOnes v3 ESCALATE, waits for the author; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
@@ -90,6 +90,9 @@ Inspected tips: coord/local 93ac86486, coord/compute 8bbe73f39, coord/writer bc1
 Reduced-X model fitted by Compute: cbab9912…, 757 rows, history features equal to the prompt text on 730 of 730 untruncated rows (Coordinator check). The model is frozen; no second fit.
 Next merge batch after -11: 1212d71f2, d5caed2a0, 0235d6b34 plus the runner fix, manuscript pin 3476f259. One suite.
 Inspected tips: coord/local 80eec38cc, coord/compute 8bbe73f39, coord/writer bc12f7676.
+
+**08:10 — compute -10 interim.** Fold bundle attempt 1 refused before any read (stale origin/main in the clone); attempt 2 approved, with a standing rule for environment refusals in tier 1 and 2 steps (card -11). M1 at 08:00: D3-Ultra 70/181, GLiDE 85/181. §4A pilot stage record drafted (reports/20261216-4a-pilot-stage/), waits for local -11.
+Inspected tips: coord/local 80eec38cc, coord/compute 5dabef831, coord/writer bc12f7676.
 
 ### Slots (reuse only; additions frozen at 321/32)
 
