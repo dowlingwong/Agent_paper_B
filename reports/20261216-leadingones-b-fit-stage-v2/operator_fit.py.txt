@@ -1,0 +1,150 @@
+"""LeadingOnes B: the one approved fit-and-store operation, v2. Usage (cwd = clean source checkout):
+python -B operator_fit.py.txt MANIFEST.json EXPECTED_MANIFEST_SHA256
+Stores and fully checks price-independent predictions. Computes no validation gain, price tag, label or score.
+DONE is recorded only after every child is checked, SHA256SUMS is written, files are read-only and re-hashed."""
+import hashlib, json, math, os, re, resource, shutil, stat, subprocess, sys, time
+from pathlib import Path
+
+FILES = ("fits.jsonl", "prediction-receipt.json", "screen.jsonl", "training.jsonl")
+
+
+def sha(p):
+    with Path(p).open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+class Stop(RuntimeError):
+    pass
+
+
+def need(ok, why):
+    if not ok:
+        raise Stop("STOP: " + why)
+
+
+def put(path, text):
+    with path.open("x") as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def js(obj):
+    return json.dumps(obj, sort_keys=True, indent=1) + "\n"
+
+
+def git(*a):
+    return subprocess.check_output(["git", "--no-optional-locks", *a]).decode().strip()
+
+
+def verify_children(s, out, receipt, want):
+    """Every refit, cell, offer and forecast, in order. No evaluation gain is used."""
+    import numpy as np
+    need(sorted(p.name for p in out.iterdir()) == sorted(FILES), "file set")
+    need(json.loads((out / "prediction-receipt.json").read_text()) == receipt, "receipt bytes")
+    need(set(receipt["files"]) == set(FILES) - {"prediction-receipt.json"}, "receipt file set")
+    for name, digest in receipt["files"].items():
+        need(sha(out / name) == digest, "receipt digest " + name)
+    fit_cells, eval_cells = s.grid(s.FIT), s.grid(s.EVAL)
+    need(len(fit_cells) == want["fit_cells"] and len(eval_cells) == want["evaluation_cells"], "grid size")
+    fits = [json.loads(x) for x in (out / "fits.jsonl").read_text().splitlines()]
+    need([f["repeat"] for f in fits] == list(range(want["refits"])), "refit coverage")
+    offers = 0
+    with (out / "training.jsonl").open() as raw, (out / "screen.jsonl").open("rb") as screen:
+        for f in fits:
+            need(set(f) == {"repeat", "before", "after", "coefficients", "training_sha256"}, "fit schema")
+            need(len(f["coefficients"]) == 20 and all(type(c) is float and math.isfinite(c) for c in f["coefficients"]), "coefficients")
+            need(f["after"]["rank"] == 20 and type(f["after"]["condition"]) is float and math.isfinite(f["after"]["condition"]), "augmented rank")
+            need(f["before"] == {"rank": 18, "condition": "infinity"}, "unaugmented rank")
+            rows = []
+            for cell, (n, radii, i) in enumerate(fit_cells):
+                for root in range(want["offers_per_cell"]):
+                    line = raw.readline()
+                    need(line.endswith("\n"), "short training file")
+                    row = json.loads(line)
+                    need(len(row) == 7 and all(type(v) is int for v in row), "training row type")
+                    need(row[:5] == [f["repeat"], cell, root, n, i], "training row order")
+                    need(row[5] in radii and 0 <= row[6] <= n - i, "training row range")
+                    rows.append(row[3:])
+                    offers += 1
+            need(hashlib.sha256(np.asarray(rows, dtype=np.float64).astype(">f8")).hexdigest() == f["training_sha256"], "training digest")
+            for expected in s.prediction_rows(f["repeat"], f, eval_cells):
+                line = screen.readline()
+                need(line == expected, "forecast bytes")
+                p = json.loads(line)
+                need(set(p) == set(want["prediction_fields"]), "prediction schema")
+                need(len(p["raw"]) == 2 and all(type(x) is float and math.isfinite(x) for x in p["raw"]), "raw forecast")
+                need(all(re.fullmatch(r"\d+\.\d{12}", x) and 0 <= float(x) <= p["n"] - p["i"] for x in [*p["informed"], p["context"]]), "final forecast")
+        need(raw.read(1) == "" and screen.read(1) == b"", "extra rows")
+    need(offers == want["training_offers"] == receipt["offers"], "offer count")
+    need(len(fits) * len(eval_cells) == want["prediction_rows"] == receipt["rows"], "prediction count")
+
+
+def seal(out):
+    sums = {name: sha(out / name) for name in FILES}
+    put(out / "SHA256SUMS", "".join(f"{v}  {k}\n" for k, v in sorted(sums.items())))
+    sums["SHA256SUMS"] = sha(out / "SHA256SUMS")
+    lock(out)
+    need(stat.S_IMODE(out.stat().st_mode) == 0o500, "directory mode")
+    for name, digest in sums.items():
+        need(stat.S_IMODE((out / name).stat().st_mode) == 0o400 and sha(out / name) == digest, "seal " + name)
+    return sums
+
+
+def lock(out):
+    for p in out.iterdir():
+        p.chmod(0o400)
+    out.chmod(0o500)
+
+
+def main():
+    need(len(sys.argv) == 3, "two arguments required")
+    man, expected = Path(sys.argv[1]).resolve(), sys.argv[2]
+    need(sha(man) == expected, "manifest digest")
+    m = json.loads(man.read_text())
+    need(sha(__file__) == m["operator_sha256"], "operator digest")
+    src = Path.cwd().resolve()
+    need(git("rev-parse", "--show-toplevel") == str(src), "run from the checkout root")
+    need(git("rev-parse", "HEAD") == m["source_commit"], "source commit")
+    need(git("status", "--porcelain", "--untracked-files=all") == "", "dirty checkout")
+    for rel, digest in m["source_sha256"].items():
+        need(sha(src / rel) == digest, "source bytes " + rel)
+    need(os.environ.get("CUDA_VISIBLE_DEVICES") == "", "GPU must be hidden")
+    base = Path(m["output_root"])
+    need(base.is_dir() and base.resolve() == base, "output root")
+    a = m["admission"]
+    need(a["required_free_bytes"] == a["outstanding_bytes"] + a["peak_write_bytes"] + a["margin_bytes"], "admission sum")
+    free = shutil.disk_usage(base).free           # statvfs on the account's dataset, so the quota is included
+    need(free >= a["required_free_bytes"], "storage")
+    need(shutil.disk_usage(base).total <= a["dataset_total_bytes_max"], "free space is not the quota view")
+    sys.path.insert(0, str(src))
+    from r1.c3 import dacbench_screen as s
+    need(Path(s.__file__).resolve() == src / "r1/c3/dacbench_screen.py", "imported module")
+    parent = base / expected
+    parent.mkdir(mode=0o700)                      # exists already = the attempt is spent
+    put(parent / "attempt-01.intent.json", js(dict(manifest=expected, source=m["source_commit"], started=time.time(), pid=os.getpid(), free_before=free)))
+    out = parent / "attempt-01"
+    status, error, sums = "FAILED", None, {}
+    try:
+        receipt = s.write_predictions(out, approved_runtime=m["approved_runtime"], approved_ledger=m["approved_ledger"])
+        verify_children(s, out, receipt, m["expected"])
+        sums = seal(out)
+        status = "DONE"
+    except BaseException as exc:
+        error = type(exc).__name__ + ": " + str(exc)
+        raise
+    finally:
+        written = 0
+        if out.is_dir():
+            if status != "DONE":
+                lock(out)
+            written = sum(p.stat().st_size for p in out.iterdir())
+        u = resource.getrusage(resource.RUSAGE_SELF)
+        put(parent / "attempt-01.terminal.json", js(dict(manifest=expected, status=status, error=error, files=sums, ended=time.time(),
+            cpu_seconds=u.ru_utime + u.ru_stime, max_rss_kib=u.ru_maxrss, bytes_written=written, free_after=shutil.disk_usage(base).free)))
+        (parent / "attempt-01.terminal.json").chmod(0o400)
+    print(json.dumps(dict(status=status, files=sums), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

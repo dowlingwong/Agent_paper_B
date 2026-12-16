@@ -1,0 +1,26 @@
+"""pytest plugin: record every length the kernels see; abort BEFORE any computation at evaluation lengths 16/32."""
+import atexit, collections, json, os
+from r1.c3 import dacbench as db, dacbench_screen as b
+seen = collections.Counter(); hits = []
+def guard(n):
+    if type(n) is int: seen[n] += 1
+    if n in (16, 32):
+        hits.append(n); raise AssertionError("evaluation length %d reached" % n)
+orig = db._check_n
+def _check_n(n): guard(n); return orig(n)
+db._check_n = _check_n
+_ti = db._transition_items
+def ti(task, n, i, r): guard(n); return _ti(task, n, i, r)
+ti.cache_clear = _ti.cache_clear; ti.cache_info = _ti.cache_info
+db._transition_items = ti
+_f = b.features
+def features(n, i, r): guard(n); return _f(n, i, r)
+b.features = features
+_fit = db.fitness
+def fitness(task, bits): bits = tuple(bits); guard(len(bits)); return _fit(task, bits)
+db.fitness = fitness
+_in = b.initial
+def initial(n, draw, score=None): guard(n); return _in(n, draw, score)
+b.initial = initial
+def pytest_sessionfinish(session, exitstatus):
+    print("\nLENGTHS", json.dumps(dict(sorted(seen.items()))), "HITS", hits)

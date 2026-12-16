@@ -26,7 +26,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | **Local** | finish `-04` controllers → **`local/20261216-07` donor support (critical path, first if -04 is only waiting for a suite)** → LeadingOnes scoring code (-08, same file) → `-03` A fold builder (same file) → `-05` Paper C (P1) | accepted: -01, -02, -03 C, -06 |
 | **Compute** | `compute/20261216-06`: A donor counts → B §4A lane without Ada → C M1 (D3-Mini first) → D fold refits | accepted: -01, -03, -04, -05, -02 first part |
 | **Writer** | `writer/20261216-03` | `-02` ACCEPTED and merged (manuscript main 3b62afd9); D.3c pre-declaration and Paper C Q1 text parked |
-| **Science** | `20261216-b-leadingones-fit-v1` (stage, submitted 16 Dec) → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
+| **Science** | `20261216-b-leadingones-fit-v2` (stage, submitted 16 Dec; v1 REVISE) → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
@@ -50,6 +50,8 @@ validation map and only after the exposure audit. The Science queue is now empty
 - local -02 LeadingOnes candidate: ACCEPTED (326 = 326 failing ids). local -06 selector corrections (54403c74): ACCEPTED.
 - LeadingOnes B fit stage submitted to Science (manifest c03aa758…). No fit before the ruling and a PLAN row.
 - Open risk: calibrated A5 development vectors are known only on Ada (unreachable through TASL-2). Donor counts may settle the branch without them. A §4A GPU lane without Ada is being checked.
+
+**05:00 — LeadingOnes B fit v1: Science REVISE** (reports/20261216-leadingones-b-fit-stage/SCIENCE_RULING_V1.md). Exposure reconciled (41 tests, no length 16/32), operator now checks and seals every child before DONE, resources reconciled. v2 submitted, manifest 6ee1dc7974b3…. No fit has run. The v1 ruling lists the scoring-supplement contents; Local -08 uses that list.
 
 ### Slots (reuse only; additions frozen at 321/32)
 

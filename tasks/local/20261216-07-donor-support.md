@@ -14,7 +14,7 @@ Push code + tests, hand the exact command to Compute (compute/20261216-06) at on
 
 ## 20261216-08 (same file) — LeadingOnes B scoring code, fixtures and development lengths only
 Write the scorer of the pinned B draft (0cdeba2d, "Exact test") as a separate module: exact integration over both offers, seven price tags, primary at the exact mean price, 32-refit bootstrap with `interval` seeds, replay of 49,152 offers as a path check, both verdicts always reported.
-Use only fit lengths and synthetic forecasts. Never evaluate lengths 16/32 and never read a stored prediction file. It must refuse to start without the prediction commit, its digests and an explicit clearance record. Science will list further needs in the stage ruling.
+Use only fit lengths and synthetic forecasts. Never evaluate lengths 16/32 and never read a stored prediction file. It must refuse to start without the prediction commit, its digests and an explicit clearance record. Required contents: the scoring paragraph of reports/20261216-leadingones-b-fit-stage/SCIENCE_RULING_V1.md, in full.
 
 ## 20261216-03 A, next part — fold refits for Kev-Pred vs Kev-Decision
 -06 (54403c743): technically ACCEPTED; merge follows the matched suite. Build the per-fold SFT, early-stopping and calibration inputs for the three grouped folds (folds.json 88c52535…): six roots fit, the held-out three only scored, nothing about them in normalization, stopping or calibration.
