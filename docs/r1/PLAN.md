@@ -2352,6 +2352,12 @@ Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `rev
 |---|---|
 | R1-BC-MODEL-STUDIES | **Author, 16 Dec 2026.** Add [M1–M4](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#h-four-experiments-on-model-choice-and-teaching) to the research programme. B compares D3-Mini, D3-Ultra, GLiDE-27B and Nemotron 3.5 Lightning on common edits, tests teacher quality against direct Kev SFT and measures Gemma ↔ Lightning proposer transfer. C tests whether teacher assistance reduces measured continuations for learning critical decisions. Prioritize [B's empirical evidence and manuscript for ICML 2027](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#paper-b-submission-priorities). Protect the matched information comparison on fresh starts. Keep R1-SUBMISSION-MIN, R1-STEP-ORDER, original arms, closed reads, existing STOPs and Q3 eligibility. The priority order is a planning recommendation. R1-BC-THREE-TIERS governs all three new research rows, including older role references. The pause remains in effect. This scope decision grants no launch, protected read, release, spending increase, full sweep, publication or restart. |
 
+### 16 December 2026 — limited historical checkout cleanup (author)
+
+| ID | Decision |
+|---|---|
+| R1-WORKTREE-RETIRE-20261216 | The author permits batched removal of historical detached worktrees released by their owning role after more than 24 hours of inactivity. Recheck live processes, all tracked, untracked and ignored paths and the exact durable remote commit. Preserve evidence, recovery and reusable role slots. Keep an itemized log. Follow [the checks](../../canon/WORKTREES.md#historical-checkouts). No other deletion, queue release or change of limits. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.

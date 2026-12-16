@@ -39,3 +39,19 @@ Classify work by use. Exploration needs a short finding. Engineering uses affect
 The Mac launcher stays blocked while `.work-edits/paperbc-flow/PAUSED` exists or the queue says PAUSED. Verify the prior holder is gone. Reconcile real scheduler IDs, journals, attempts, read ledgers, costs, card versions and local edits before dispatch. Take over by replacing the pause record and removing the historical hold banner in a normal fast-forward queue commit. Use the actual new Claude session UUID and pane. Verify the published holder before lifting the local interlock. Never write into a worker's checkout or reuse an old inspection cron.
 
 Read preserved cases with `python3 -B tools/science_roles.py status`. Reconcile old B and C requests individually. Preserve prior decisions within their exact limits. Submit only missing work to the single queue. Use only explicit worker roles for a requested restart. Never start a role just because it is absent. Check the effective runtime and incident hooks before dispatch. No automatic changes to the Local, Compute or Writer model.
+
+## First work after reconciliation
+
+Read the [Paper B priorities](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#paper-b-submission-priorities)
+and [short evidence handoff](docs/r1/proposals/PAPER_B_ICML_EVIDENCE_HANDOFF_20261216.md).
+Use the published role files. An old Mac copy may still name two Science sessions. Route only
+ready decisions to the single Science inbox. Let Local audit grouped development data, Compute
+check adapter compatibility and costs, Science specify the matched comparison and Writer map
+released results concurrently. Do not hold independent work for a pending decision. Submit a
+complete B stage separately from C. Resolve safety incidents first. Prioritize eligible B §4A
+decisions over optional work and keep D.3c at P2 including repairs. Preserve its STOPs and monitors.
+
+Review [the historical inventory](canon/WORKTREES.md#historical-checkouts) without blocking desk work.
+Keep one reporting slot per role. Prefer the verified prior slot. For Writer, confirm a released
+slot with its previous owner before allocating it. Preserve staged or uncommitted work in all role homes.
+Never use the primary checkout's index to publish research changes when it points at a report commit.

@@ -34,3 +34,13 @@ Use the Mac-local `tools/science_roles.py` in the original checkout. `status` li
 Submit one cleared JSON card with `submit <path>`. Use `id`, `kind`, `question`, `operation` and `inputs`. Each input names a full local Git `commit` and `path` to a cleared design, note or released report. Never include secrets, raw records or unreleased evidence. Kinds are `design` (draft only), `stage`, `result`, `core-change`, `frozen-change` and `protected-read`. Include old and new artifacts for changes, the approved stage and released aggregates for results, and remaining allowances for launches and protected operations. For an existing draft go directly to `stage`. Verify the printed request digest with `check ID --kind KIND --digest DIGEST` and compare the exact scope. `close ID` retires a case. Retain all receipts. These checks do not replace the signed launch or single-use ledger.
 
 Keep DACBench B and C separate. Existing requests stay on hold for reconciliation. The v1.1 design and CPU drafts alone grant no execution. Publish the prediction hash before computing any validation map. LeadingOnes is a consistency check. Reconcile the SGD-DL state, predictor bound, restore and divergence rules before use. Completed gate and C1 reads stay closed.
+
+### Check packet size before submission
+
+Use the [short B handoff](../docs/r1/proposals/PAPER_B_ICML_EVIDENCE_HANDOFF_20261216.md) to
+choose relevant material. Use 1–16 distinct pins, at most 120,000 bytes per document and 145,000
+characters in aggregate. The Mac command `python3 -B tools/science_roles.py preview CARD.json`
+uses the submission checks locally and returns sizes and a digest. It sends nothing and grants no
+approval. Check the exact ruling and operation after actual submission. Keep signed originals intact.
+If a long ledger is needed, pin a short cleared extract identifying its original commit and rows,
+plus the underlying relevant records. Never truncate a requirement to fit.
