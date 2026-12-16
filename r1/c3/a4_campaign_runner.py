@@ -28,6 +28,7 @@ import json
 import math
 import os
 import re
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,7 +47,243 @@ INTENT_SCHEMA = "paperb_a4_campaign_intent/v2"
 TERMINAL_SCHEMA = "paperb_a4_campaign_terminal/v2"
 STAGE = "4a"
 AUDIT_K = 10
+SEARCH_RUN_LIMIT_S = 600.0
 LIVE_ARMS = tuple(LB.LIVE_ARMS)  # ("F", "X", "L")
+BINDING_ALIASES = {
+    "prediction_ledger_sha256": ("prediction_ledger_sha256", "prediction_sha256", "forecast_ledger_sha256"),
+    "x_model_sha256": ("x_model_sha256", "x_model_digest"),
+    "donor_counts_sha256": ("donor_counts_sha256", "donor_count_report_sha256", "donor_report_sha256",
+                            "donor_counts_digest"),
+    "folds_sha256": ("folds_sha256", "folds_digest"),
+    "seed_registry_sha256": ("seed_registry_sha256", "seed_registry_digest"),
+    "shadow_diagnostics_sha256": ("shadow_diagnostics_sha256", "shadow_sha256",
+                                  "shadow_diagnostics_digest"),
+    "start_files_sha256": ("start_files_sha256", "start_files_digest"),
+}
+SCIENTIFIC_STOP_CLASSES = frozenset({
+    "digest_or_pin_drift", "pin_drift", "digest_drift", "input_mismatch", "leakage",
+    "fallback_share", "limit_hit", "missing_audit_seed", "budget_stop",
+})
+OPERATIONAL_STOP_CLASSES = frozenset({
+    "operational", "service_lost", "transport_loss", "worker_environment",
+})
+INFRASTRUCTURE_RETRY_CAUSES = frozenset({
+    "SidecarLost", "ProposerTransportLoss", "SidecarPinMismatch", "InfrastructureStop",
+})
+
+
+class WorkerLimitHit(BaseException):
+    """A 600-second search-run limit hit; escapes the campaign's exception handling."""
+
+    def __init__(self, message: str = "search run limit hit"):
+        super().__init__(message)
+        self.message = message
+
+
+class BudgetStop(BaseException):
+    """A synchronous hard-ceiling STOP before the next manager request/worker run."""
+
+    def __init__(self, operation: str):
+        super().__init__(operation)
+        self.operation = operation
+
+
+class ScienceStop(BaseException):
+    """A scientific STOP that the harness exception handler must not swallow."""
+
+    def __init__(self, stop_class: str, message: str = ""):
+        super().__init__(message or stop_class)
+        self.stop_class = stop_class
+        self.message = message or stop_class
+
+
+def validate_bindings(a4: Mapping[str, Any], *, arm: str, pins: Mapping[str, Any]) -> dict[str, str]:
+    raw = a4.get("bindings")
+    if not isinstance(raw, Mapping):
+        raise RunnerError("a4.bindings is required (prediction, X model, donor counts, folds, "
+                          "seed registry, shadow diagnostics, start files)")
+    out: dict[str, str] = {}
+    for canonical, aliases in BINDING_ALIASES.items():
+        value = None
+        for key in aliases:
+            if key in raw:
+                value = raw[key]
+                break
+        out[canonical] = _hex(value, f"a4.bindings.{canonical}")
+    if arm in ("F", "X"):
+        xm = pins.get("x_model")
+        if isinstance(xm, Mapping) and out["x_model_sha256"] != xm.get("sha256"):
+            raise RunnerError("a4.bindings.x_model_sha256 differs from a4.pins.x_model.sha256")
+    return out
+
+
+def classify_stop_class(error: Any, exception: BaseException | None = None) -> str:
+    if isinstance(exception, ScienceStop):
+        return exception.stop_class
+    if isinstance(exception, WorkerLimitHit):
+        return "limit_hit"
+    text = str(error or "")
+    low = text.lower()
+    if any(token in low for token in ("digest", "pin", "sha256", "checksum")):
+        return "digest_or_pin_drift"
+    if "fallback" in low:
+        return "fallback_share"
+    if "leak" in low:
+        return "leakage"
+    if "audit_seed" in low or "audit seed" in low:
+        return "missing_audit_seed"
+    if "differ" in low or "mismatch" in low or "input" in low and "change" in low:
+        return "input_mismatch"
+    if "timeout" in low or "timed out" in low or "limit hit" in low or "limit" in low:
+        return "limit_hit"
+    if any(token in low for token in ("sidecarlost", "proposertransportloss", "transport")):
+        return "service_lost"
+    if "worker_environment" in low or "environment" in low:
+        return "worker_environment"
+    return "operational"
+
+
+def _is_limit_result(result: Any) -> bool:
+    if result is None:
+        return False
+    message = str(getattr(result, "failure_message", "") or "")
+    low = message.lower()
+    if "timed out" in low or "timeout" in low:
+        return True
+    return False
+
+
+def _write_private_error(out: Path, cdir: Path | None, text: str) -> str | None:
+    target = (cdir / "error_private.txt") if cdir is not None and cdir.is_dir() else (out / "error_private.txt")
+    try:
+        raw = (text or "").encode("utf-8")
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            os.write(fd, raw)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        return str(target)
+    except OSError:
+        return None
+
+
+class BudgetGuard:
+    """Track actual in-campaign use and stop synchronously before the next operation."""
+
+    def __init__(self, limits: Mapping[str, Any] | None, attempt: int,
+                 prior_usage: Mapping[str, Any] | None = None):
+        s = "first" if int(attempt) == 1 else "retry"
+        limits = limits or {}
+        prior = prior_usage or {}
+        self.max_runs = limits.get(f"charged_runs_{s}", limits.get("charged_runs_first"))
+        self.max_requests = limits.get(f"manager_requests_{s}", limits.get("manager_requests_first"))
+        self.max_hours = limits.get(f"pair_hours_{s}", limits.get("pair_hours_first"))
+        self.runs = int(prior.get(f"charged_runs_{s}", prior.get("charged_runs", 0)) or 0)
+        self.requests = int(prior.get(f"manager_requests_{s}", prior.get("manager_requests", 0)) or 0)
+        self.prior_hours = float(prior.get(f"pair_hours_{s}", prior.get("pair_hours", 0.0)) or 0.0)
+        self.started = time.monotonic()
+        self.last_operation_s = 0.0
+        self.enabled = bool(limits)
+
+    def elapsed_hours(self) -> float:
+        return self.prior_hours + (time.monotonic() - self.started) / 3600.0
+
+    def check(self, operation: str) -> None:
+        if not self.enabled:
+            return
+        if self.max_requests is not None and operation == "manager_request":
+            if self.requests + 1 > int(self.max_requests):
+                raise BudgetStop("manager_requests")
+        if self.max_runs is not None and operation == "worker_run":
+            if self.runs + 1 > int(self.max_runs):
+                raise BudgetStop("charged_runs")
+        if self.max_hours is not None:
+            limit = float(self.max_hours)
+            room = self.last_operation_s / 3600.0 if self.last_operation_s > 0 else 0.0
+            if limit <= 0 or self.elapsed_hours() + room > limit + 1e-12:
+                raise BudgetStop("pair_hours")
+
+    def charge(self, operation: str, seconds: float) -> None:
+        if not self.enabled:
+            return
+        self.last_operation_s = max(0.0, float(seconds))
+        if operation == "manager_request":
+            self.requests += 1
+        elif operation == "worker_run":
+            self.runs += 1
+
+
+class _BudgetedManager:
+    def __init__(self, inner: Any, guard: BudgetGuard):
+        self._inner = inner
+        self._guard = guard
+
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+    def propose(self, *args, **kwargs):
+        self._guard.check("manager_request")
+        t0 = time.monotonic()
+        try:
+            return self._inner.propose(*args, **kwargs)
+        finally:
+            self._guard.charge("manager_request", time.monotonic() - t0)
+
+
+class _SearchLimitWorker:
+    """Wrap a worker: 600 s limit hit raises immediately and never becomes a training result."""
+
+    def __init__(self, inner: Any, limit_s: float = SEARCH_RUN_LIMIT_S):
+        self._inner = inner
+        self._limit_s = float(limit_s)
+        timeout = getattr(inner, "_timeout", None)
+        if isinstance(timeout, (int, float)) and timeout > self._limit_s:
+            try:
+                setattr(inner, "_timeout", self._limit_s)
+            except Exception:  # pragma: no cover - read-only worker attribute
+                pass
+
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+    def _check(self, result: Any):
+        if _is_limit_result(result):
+            raise WorkerLimitHit(f"search run limit hit after {self._limit_s}s")
+        return result
+
+    def run_trial(self, *args, **kwargs):
+        return self._check(self._inner.run_trial(*args, **kwargs))
+
+    def run_trial_at_seed(self, *args, **kwargs):
+        if not hasattr(self._inner, "run_trial_at_seed"):
+            raise AttributeError("run_trial_at_seed")
+        return self._check(self._inner.run_trial_at_seed(*args, **kwargs))
+
+
+class _BudgetedWorker:
+    def __init__(self, inner: Any, guard: BudgetGuard):
+        self._inner = inner
+        self._guard = guard
+
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+    def _call(self, method: str, *args, **kwargs):
+        self._guard.check("worker_run")
+        t0 = time.monotonic()
+        try:
+            return getattr(self._inner, method)(*args, **kwargs)
+        finally:
+            self._guard.charge("worker_run", time.monotonic() - t0)
+
+    def run_trial(self, *args, **kwargs):
+        return self._call("run_trial", *args, **kwargs)
+
+    def run_trial_at_seed(self, *args, **kwargs):
+        if not hasattr(self._inner, "run_trial_at_seed"):
+            raise AttributeError("run_trial_at_seed")
+        return self._call("run_trial_at_seed", *args, **kwargs)
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _HEX40 = re.compile(r"[0-9a-f]{40}")
 _LOOPBACK = ("127.0.0.1", "localhost", "::1")
@@ -316,6 +553,7 @@ def validate_manifest(doc: Mapping, *, base_dir: Path | None = None,
             raise RunnerError("x_model.path must be a non-empty string")
         x_model_sha = _hex(xm.get("sha256"), "x_model.sha256")
 
+    bindings = validate_bindings(a4, arm=str(arm), pins=pins)
     binding = {
         "arm": arm, "task": task, "campaign_id": campaign_id, "start_seed": start_seed,
         "repetition": repetition, "arm_order": list(order), "audit_seeds": list(seeds),
@@ -326,6 +564,7 @@ def validate_manifest(doc: Mapping, *, base_dir: Path | None = None,
         "server_sha256": server_sha, "sidecar_digest": sidecar_digest,
         "x_model_sha256": x_model_sha, "d3_stage": d3_manifest.stage,
         "d3_arms": list(d3_manifest.arms), "max_attempts": max_attempts,
+        "bindings": bindings,
     }
     return ValidatedManifest(
         doc=doc, sha256="", d3=d3_manifest, d3_doc=d3_doc, base_dir=Path(base_dir) if base_dir else None,
@@ -388,8 +627,34 @@ def check_retry_allowed(prior_terminal_path: Path | str, *, manifest_sha256: str
         raise RunnerError("prior terminal manifest digest differs")
     if prior.get("attempt") != attempt - 1:
         raise RunnerError("prior terminal is not the immediately preceding attempt")
+    stop_class = prior.get("stop_class") or classify_stop_class(prior.get("error"))
+    cpu_retry = stop_class in ("cpu_admission_retry", "cpu_admission_refusal")
+    if cpu_retry:
+        # R1-BC-CPU-ADMISSION-RETRY: zero exposure, remaining budget checked, one in total.
+        zero_ok = (prior.get("scientific_exposure") in (0, None) and prior.get("scientific_access") in (False, None)
+                   and prior.get("exposure") in (0, None))
+        remaining = prior.get("remaining_budget") if isinstance(prior.get("remaining_budget"), Mapping) \
+            else prior.get("budget_remaining")
+        if not zero_ok or not isinstance(remaining, Mapping) or not prior.get("operation_key"):
+            raise RunnerError("CPU admission retry lacks zero exposure, remaining budget or operation key")
+        if prior.get("status") not in ("INFRASTRUCTURE_STOP", "STOP") or prior.get("retry_allowed") is not True:
+            raise RunnerError("CPU admission retry prior state is not eligible")
+        if prior.get("retry_kind") not in (None, "cpu_admission") or prior.get("infrastructure_retry_used") is True:
+            raise RunnerError("CPU admission retry cannot be combined with another retry")
+        return prior
     if prior.get("status") != "INFRASTRUCTURE_STOP" or prior.get("retry_allowed") is not True:
         raise RunnerError("prior attempt was not an infrastructure STOP eligible for one retry")
+    if prior.get("retry_kind") == "cpu_admission" or prior.get("cpu_admission_retry_used") is True:
+        raise RunnerError("retry kinds cannot be combined")
+    if stop_class not in ("service_lost", "digest_or_pin_drift", "operational") and \
+            not any(str(prior.get("error") or "").startswith(c) for c in INFRASTRUCTURE_RETRY_CAUSES):
+        raise RunnerError("prior attempt lacks a verified infrastructure cause")
+    job_id = prior.get("job_id") or prior.get("scheduler_job_id") or prior.get("intent_job_id")
+    if not isinstance(job_id, str) or not job_id:
+        raise RunnerError("prior attempt lacks its job id")
+    if prior.get("spending_reconciled") is not True and not isinstance(prior.get("reconciled_spending"), Mapping) \
+            and prior.get("schema") != reconciliation_schema:
+        raise RunnerError("prior attempt lacks reconciled spending")
     return prior
 
 
@@ -447,7 +712,10 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
                      manager_factory: Callable[[A.Manifest, int, int], Any] | None = None,
                      worker_factory: Callable[[Path, int], Any] | None = None,
                      tokenizers: Mapping | None = None,
-                     capture: list | None = None):
+                     capture: list | None = None,
+                     attempt: int = 1,
+                     limits: Mapping[str, Any] | None = None,
+                     prior_usage: Mapping[str, Any] | None = None):
     """Thin controller-substituted wrapper over ``adapter.make_campaign_factory``.
 
     The released factory accepts no injected controller; this reproduces its body with the
@@ -462,13 +730,23 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
     build_manager = manager_factory or A._manager
     pins = info.pins
     base_dir = info.base_dir
+    guard = BudgetGuard(limits if limits is not None else info.doc.get("a4", {}).get("limits"),
+                        attempt, prior_usage)
 
     def build_worker(node_dir: Path, seed: int) -> Any:
         if worker_factory is not None:
-            return worker_factory(node_dir, seed)
-        from autoresearch.worker.local_worker import LocalWorker
-        return LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
-                           train_seed=int(seed), split_seed=int(seed))
+            inner = worker_factory(node_dir, seed)
+        else:
+            from autoresearch.worker.local_worker import LocalWorker
+            try:
+                inner = LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
+                                    timeout_seconds=SEARCH_RUN_LIMIT_S,
+                                    train_seed=int(seed), split_seed=int(seed))
+            except TypeError:
+                inner = LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
+                                    train_seed=int(seed), split_seed=int(seed))
+        wrapped = _SearchLimitWorker(inner)
+        return _BudgetedWorker(wrapped, guard) if guard.enabled else wrapped
 
     def get_tokenizers() -> Mapping:
         if tokenizers is not None:
@@ -561,7 +839,8 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
             "memory_mode": A.MEMORY_MODE,
             "records_path": Path(campaign_dir) / "ledger.jsonl",
             "worker": build_worker(node_dir, seed),
-            "proposal_backend": build_manager(manifest, seed, spec.repetition),
+            "proposal_backend": (_BudgetedManager(build_manager(manifest, seed, spec.repetition), guard)
+                                 if guard.enabled else build_manager(manifest, seed, spec.repetition)),
             "event_store": event_store,
         })
         if capture is not None:
@@ -664,29 +943,56 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
     }
     _write_exclusive_json(out / "intent.json", intent)
     chunk_dir = out / "chunk"
+    cdir = chunk_dir / "campaigns" / info.campaign_id
     captured: list = []
     factory = _make_a4_factory(
         info, constants, harness=root, apply_env=apply_env,
         manager_factory=manager_factory, worker_factory=worker_factory,
         tokenizers=tokenizers, capture=captured,
+        attempt=attempt, limits=info.doc.get("a4", {}).get("limits"),
+        prior_usage=info.doc.get("a4", {}).get("usage"),
     )
-    status, retry_allowed, error = "COMPLETE", False, None
+    status, retry_allowed, error, stop_class = "COMPLETE", False, None, None
+    private_error = None
     summary = None
     try:
         summary = run_chunk(spec, chunk_dir, factory, manifest=chunk_manifest, observed=observed)
+    except WorkerLimitHit as exc:
+        exclusive = bool(observed.get("exclusive") is True or info.doc.get("a4", {}).get("exclusive_host") is True)
+        status = "STOP" if exclusive else "INFRASTRUCTURE_STOP"
+        retry_allowed = False
+        stop_class = "limit_hit"
+        error = "WorkerLimitHit"
+        private_error = _write_private_error(out, cdir, f"{type(exc).__name__}: {exc}")
+    except BudgetStop as exc:
+        status, retry_allowed = "BUDGET_STOP", False
+        stop_class = "budget_stop"
+        error = "BudgetStop"
+        private_error = _write_private_error(out, cdir, f"BudgetStop: {exc.operation}")
+    except ScienceStop as exc:
+        status, retry_allowed = "STOP", False
+        stop_class = exc.stop_class
+        error = type(exc).__name__
+        private_error = _write_private_error(out, cdir, f"{type(exc).__name__}: {exc.message}")
     except SidecarLost as exc:
-        status, retry_allowed, error = "INFRASTRUCTURE_STOP", True, f"SidecarLost: {exc}"
+        status, retry_allowed, stop_class = "INFRASTRUCTURE_STOP", True, "service_lost"
+        error = "SidecarLost"
+        private_error = _write_private_error(out, cdir, f"SidecarLost: {exc}")
     except SidecarPinMismatch as exc:
-        status, retry_allowed, error = "STOP", False, f"SidecarPinMismatch: {exc}"
+        status, retry_allowed, stop_class = "STOP", False, "digest_or_pin_drift"
+        error = "SidecarPinMismatch"
+        private_error = _write_private_error(out, cdir, f"SidecarPinMismatch: {exc}")
     except Exception as exc:  # noqa: BLE001 - preserve every failure as a terminal STOP
         transport = classify_proposer_transport_loss(exc)
+        private_text = f"{type(exc).__name__}: {exc}"
         if transport is not None:
-            status, retry_allowed = "INFRASTRUCTURE_STOP", True
-            error = f"ProposerTransportLoss({transport}): {type(exc).__name__}: {exc}"
+            status, retry_allowed, stop_class = "INFRASTRUCTURE_STOP", True, "service_lost"
+            error = f"ProposerTransportLoss({transport})"
         else:
-            status, retry_allowed, error = "STOP", False, f"{type(exc).__name__}: {exc}"
+            stop_class = classify_stop_class(private_text, exc)
+            status, retry_allowed, error = "STOP", False, type(exc).__name__
+        private_error = _write_private_error(out, cdir, private_text)
 
-    cdir = chunk_dir / "campaigns" / info.campaign_id
     final_path = cdir / "snapshots" / "final.json"
     if status == "COMPLETE" and (not isinstance(summary, Mapping)
                                  or int(summary.get("campaigns", 0) or 0) != 1
@@ -701,14 +1007,22 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
     ledger_path = cdir / "a4_ledger.jsonl"
     terminal = {
         "schema": TERMINAL_SCHEMA, "status": status, "retry_allowed": bool(retry_allowed),
-        "error": error, "out_dir": str(out), "manifest_path": str(mpath),
+        "stop_class": stop_class, "error": error, "private_error_path": private_error,
+        "out_dir": str(out), "manifest_path": str(mpath),
         "manifest_sha256": info.sha256, "attempt": attempt, "stage": STAGE,
         "arm": info.arm, "campaign_id": info.campaign_id, "task": info.task,
         "start_seed": info.start_seed, "repetition": info.repetition,
+        "job_id": str(info.doc.get("a4", {}).get("job_id") or
+                     f"a4-{info.sha256[:16]}-attempt-{attempt}"),
+        "spending_reconciled": True,
+        "spending": {"worker_runs": int(records_written), "manager_requests": int(getattr(arm_obj, "decide_calls", 0) or 0)},
+        "exposure": 0,
         "memory_mode": A.MEMORY_MODE, "W": A.W, "llm_cap": A.LLM_CAP,
         "verify_runs": A.VERIFY_RUNS, "verify_seed_base": A.VERIFY_SEED_BASE,
         "arm_order": list(info.arm_order), "audit_seeds": list(info.audit_seeds),
-        "binding": dict(info.binding), "completed_utc": _utc_now(),
+        "binding": dict(info.binding), "bindings": dict(info.binding.get("bindings") or {}),
+        "prediction_ledger_sha256": (info.binding.get("bindings") or {}).get("prediction_ledger_sha256"),
+        "completed_utc": _utc_now(),
         "campaign_dir": str(cdir), "chunk_dir": str(chunk_dir),
         "records_written": int(records_written),
         "decide_calls": int(getattr(arm_obj, "decide_calls", 0) or 0),

@@ -131,6 +131,13 @@ def _manifest_doc(arm: str, *, sidecar_url: str = "http://127.0.0.1:18087",
             "arm_order": list(arm_order or [arm]),
             "audit_seeds": list(audit_seeds or SEEDS), "max_attempts": max_attempts,
             "pins": pins,
+            "bindings": {
+                "prediction_ledger_sha256": "d" * 64, "x_model_sha256": (
+                    str(x_model_sha) if arm in ("F", "X") else "d" * 64),
+                "donor_counts_sha256": "d" * 64, "folds_sha256": "d" * 64,
+                "seed_registry_sha256": "d" * 64, "shadow_diagnostics_sha256": "d" * 64,
+                "start_files_sha256": "d" * 64,
+            },
         },
     }
 
@@ -628,7 +635,8 @@ def test_pilot_audit_plan_refuses_mismatched_arm_seeds_and_incomplete_campaign(t
     assert tf["status"] == tx["status"] == "COMPLETE"
     with pytest.raises(AP.AuditPlanError, match="different audit seeds"):
         AP.build_pilot_audit_plan([Path(tf["campaign_dir"]), Path(tx["campaign_dir"])])
-    # A non-finished attempt is not a finished campaign.
+    # A valid incumbent of a campaign that ended early is audited (local/20261216-17);
+    # a non-finished attempt without a sealed final snapshot is refused.
     bad_dir = tmp_path / "fake-attempt"
     bad_dir.mkdir()
     attempt = Path(tf["out_dir"])
@@ -636,8 +644,17 @@ def test_pilot_audit_plan_refuses_mismatched_arm_seeds_and_incomplete_campaign(t
     term = json.loads((attempt / "terminal.json").read_text())
     term["status"] = "STOP"
     (bad_dir / "terminal.json").write_text(json.dumps(term))
-    with pytest.raises(AP.AuditPlanError, match="COMPLETE"):
-        AP.build_pilot_audit_plan([bad_dir])
+    early_plan = AP.build_pilot_audit_plan([bad_dir])
+    assert early_plan["campaign_count"] == 1
+    no_final = tmp_path / "fake-attempt-no-final"
+    no_final.mkdir()
+    (no_final / "intent.json").write_text((attempt / "intent.json").read_text())
+    term2 = json.loads((attempt / "terminal.json").read_text())
+    term2["status"] = "STOP"
+    term2["campaign_dir"] = str(no_final)
+    (no_final / "terminal.json").write_text(json.dumps(term2))
+    with pytest.raises(AP.AuditPlanError, match="final.json"):
+        AP.build_pilot_audit_plan([no_final])
     # A manifest digest tampered after the run is refused by the plan builder.
     mpath = Path(tf["manifest_path"])
     original = mpath.read_bytes()
@@ -758,3 +775,51 @@ def test_http_500_proposer_reply_is_transport_server_loss(tmp_path):
     terminal = _local_proposer_failure_test(tmp_path, "http500")
     assert terminal["status"] == "INFRASTRUCTURE_STOP" and terminal["retry_allowed"] is True
     assert "ProposerTransportLoss(server_5xx)" in (terminal["error"] or "")
+
+
+def test_search_limit_hit_raises_as_infrastructure_stop_not_training_failure(tmp_path):
+    doc = _manifest_doc("L", max_attempts=2)
+    from autoresearch.worker.base import WorkerResult
+
+    class TimeoutWorker:
+        mode = "timeout_worker"
+        def __init__(self, node):
+            self._node_root = node
+            self._timeout = 3600.0
+        def run_trial(self, proposal, node_spec, budget_index):
+            return WorkerResult(worker_mode=self.mode, changed_files=(), success=False,
+                                parsed_metrics={}, raw_log_ref="", patch_ref="",
+                                git_commit_before="b", git_commit_after="b",
+                                failure_message="run_command timed out after 600.0s")
+        def run_trial_at_seed(self, proposal, node_spec, budget_index, **kw):
+            return self.run_trial(proposal, node_spec, budget_index)
+
+    term = _run(tmp_path, "limit", doc, worker_factory=lambda n, s: TimeoutWorker(n))
+    assert term["status"] == "INFRASTRUCTURE_STOP"
+    assert term["retry_allowed"] is False and term["stop_class"] == "limit_hit"
+    assert term["error"] == "WorkerLimitHit"
+    assert Path(term["private_error_path"]).is_file()
+    # Not retried automatically.
+    with pytest.raises(R.RunnerError, match="infrastructure STOP|verified infrastructure cause"):
+        R.check_retry_allowed(Path(term["out_dir"]) / "terminal.json",
+                              manifest_sha256=term["manifest_sha256"], attempt=2,
+                              max_attempts=2)
+
+
+def test_synchronous_budget_stop_and_manifest_bindings_required(tmp_path):
+    doc = _manifest_doc("L", max_attempts=2)
+    doc["a4"]["limits"] = {"charged_runs_first": 0, "manager_requests_first": 0,
+                           "pair_hours_first": 25.1}
+    term = _run(tmp_path, "budget", doc)
+    assert term["status"] == "BUDGET_STOP" and term["stop_class"] == "budget_stop"
+    assert (Path(term["out_dir"]) / "intent.json").is_file()
+    missing = _manifest_doc("L")
+    missing["a4"].pop("bindings")
+    with pytest.raises(R.RunnerError, match="bindings"):
+        R.validate_manifest(missing, base_dir=tmp_path, repo_root=REPO)
+    bad = _manifest_doc("F", x_model_path=tmp_path / "x.json", x_model_sha="b" * 64)
+    bad["a4"]["bindings"]["x_model_sha256"] = "c" * 64
+    with pytest.raises(R.RunnerError, match="x_model_sha256"):
+        R.validate_manifest(bad, base_dir=tmp_path, repo_root=REPO)
+
+

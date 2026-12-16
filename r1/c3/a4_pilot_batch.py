@@ -24,6 +24,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import subprocess
 import time
 import urllib.request
@@ -52,7 +53,8 @@ DEFAULT_BOUNDED_PAIR_HOURS_PER_CAMPAIGN = 25.1 / 112
 LIMIT_KEYS = ("pair_hours_first", "pair_hours_retry",
               "charged_runs_first", "charged_runs_retry",
               "manager_requests_first", "manager_requests_retry",
-              "audit_fits", "bounded_pair_hours_per_campaign")
+              "audit_fits", "audit_cpu_hours", "bounded_pair_hours_per_campaign")
+SCIENCE_DECISION_SCHEMA = "paperb_a4_science_decision/v1"
 
 
 class BatchError(RuntimeError):
@@ -128,6 +130,20 @@ def _resolve_path(value: str, base_dir: Path, repo_root: Path | None = None) -> 
     return in_repo if in_repo.exists() else in_base
 
 
+def _redact_error(text: Any) -> str:
+    value = str(text or "")
+    value = re.sub(r"(?i)\b(metric|gain|action|incumbent|reward|value)[A-Za-z0-9_]*\s*[:=]\s*[^,;\s]+",
+                   "redacted", value)
+    value = re.sub(r"(?i)\b(metric|gain|action|incumbent|reward|value)[A-Za-z0-9_]*\b",
+                   "redacted", value)
+    return value
+
+
+def _admissible_match(entry: str, item: Mapping[str, Any]) -> bool:
+    cid, arm = str(item["campaign_id"]), str(item["arm"])
+    return entry in (cid, f"{cid}:{arm}", f"{cid}/{arm}")
+
+
 def _load_roster(roster_path: Path | str) -> dict:
     path = Path(roster_path)
     doc = _read_json(path, "roster")
@@ -192,6 +208,25 @@ def validate_pins(doc: Mapping[str, Any]) -> dict:
     max_attempts = limits.get("max_attempts", 2)
     if type(max_attempts) is not int or not 1 <= max_attempts <= 2:
         raise BatchError("pins limits.max_attempts must be 1 or 2 (at most one retry per campaign)")
+    if "audit_cpu_hours" not in limits:
+        raise BatchError("pins limits.audit_cpu_hours is required")
+    admissible = doc.get("admissible_campaign_ids")
+    if admissible is None:
+        admissible = doc.get("campaign_ids")
+    if (not isinstance(admissible, list) or not admissible
+            or any(not isinstance(x, str) or not x for x in admissible)
+            or len(set(admissible)) != len(admissible)):
+        raise BatchError("pins admissible_campaign_ids must be a non-empty list of distinct campaign ids")
+    first_pair = doc.get("first_pair_campaign_ids")
+    if first_pair is not None:
+        if (not isinstance(first_pair, list) or len(first_pair) != 2
+                or len(set(first_pair)) != 2 or any(x not in admissible for x in first_pair)):
+            raise BatchError("pins first_pair_campaign_ids must name exactly two admissible campaign ids")
+    elif float(limits["audit_fits"]) <= 40 and len(admissible) != 2:
+        raise BatchError("a first-pair pin file must name exactly two admissible campaign ids")
+    if "bindings" not in doc or not isinstance(doc.get("bindings"), Mapping):
+        raise BatchError("pins bindings mapping is required")
+    R.validate_bindings({"bindings": doc["bindings"]}, arm="F", pins=a4_pins)
     return dict(doc)
 
 
@@ -234,16 +269,26 @@ def _manifest_doc(item: Mapping[str, Any], pins: Mapping[str, Any]) -> dict:
             "arm_order": list(item["arm_order"]), "audit_seeds": list(item["audit_seeds"]),
             "max_attempts": int(pins["limits"].get("max_attempts", 2)),
             "pins": copy.deepcopy(dict(pins["a4_pins"])),
+            "bindings": copy.deepcopy(dict(pins["bindings"])),
         },
     }
 
 
 def build_plan(roster: Mapping[str, Any], pins: Mapping[str, Any], *, repo_root: Path | str) -> list[dict]:
-    """Build the 112 manifest documents in drawn order (both arms of a start consecutively)."""
+    """Build the admitted manifest documents in drawn order (both arms of a start consecutively)."""
     RS.check_roster(roster)
+    admissible = pins.get("admissible_campaign_ids") or pins.get("campaign_ids")
+    if not isinstance(admissible, list) or not admissible:
+        raise BatchError("pins admissible_campaign_ids are required")
+    matched_entries: set[str] = set()
     items: list[dict] = []
     for start in roster["starts"]:
         for arm in start["arm_order"]:
+            candidate = {"campaign_id": start["campaign_id"], "arm": arm}
+            entries = [entry for entry in admissible if _admissible_match(entry, candidate)]
+            if not entries:
+                continue
+            matched_entries.update(entries)
             item = {
                 "order": len(items), "campaign_id": start["campaign_id"],
                 "task": start["task"], "start_seed": start["start_seed"], "arm": arm,
@@ -260,8 +305,13 @@ def build_plan(roster: Mapping[str, Any], pins: Mapping[str, Any], *, repo_root:
                 "manifest_relpath": f"manifests/{len(items):03d}-{start['campaign_id']}-{arm}.json",
             })
             items.append(item)
-    if len(items) != RS.STARTS_TOTAL * 2:
-        raise BatchError(f"expected {RS.STARTS_TOTAL * 2} campaign manifests, got {len(items)}")
+    unknown = sorted(set(admissible) - matched_entries)
+    if unknown:
+        raise BatchError(f"pins name campaign ids outside the roster: {unknown[:3]}")
+    if not items:
+        raise BatchError("pins admit no campaign from the roster")
+    if len(items) > RS.STARTS_TOTAL * 2:
+        raise BatchError("more admitted campaign manifests than the roster defines")
     return items
 
 
@@ -649,6 +699,12 @@ def _attempt_usage(attempt_dir: Path, terminal: Mapping[str, Any], *, usage_note
 
 def _limit_stop_reason(usage: Mapping[str, Any], limits: Mapping[str, Any], attempt: int) -> str | None:
     bound = float(limits["bounded_pair_hours_per_campaign"])
+    if attempt == 1 and usage["pair_hours_first"] >= float(limits["pair_hours_first"]):
+        return "pair_hours_first hard cap reached"
+    if attempt > 1 and usage["pair_hours_retry"] >= float(limits["pair_hours_retry"]):
+        return "pair_hours_retry hard cap reached"
+    if float(usage.get("audit_cpu_hours", 0.0) or 0.0) >= float(limits.get("audit_cpu_hours", 4.3)):
+        return "audit_cpu_hours hard cap reached"
     if attempt == 1:
         if usage["pair_hours_first"] + bound > float(limits["pair_hours_first"]):
             return "pair_hours_first limit would be passed by the bounded next campaign"
@@ -693,8 +749,12 @@ def _last_event(attempt_dir: Path) -> dict | None:
         raw = lines[-1]
         try:
             event = json.loads(raw)
+            if isinstance(event, dict):
+                event = {"event_type": event.get("event_type")}
+            else:
+                event = {"event_type": None}
         except ValueError:
-            event = raw[:300]
+            event = {"event_type": None}
         return {"path": path.relative_to(attempt_dir).as_posix(), "event": event}
     return None
 
@@ -764,8 +824,12 @@ def reconcile_attempt(attempt_dir: Path | str, reason: str, *,
         "manifest_sha256": intent.get("manifest_sha256"),
         "campaign_id": intent.get("campaign_id"),
         "arm": intent.get("arm"),
-        "reason": reason.strip(),
+        "reason": _redact_error(reason.strip()),
         "status": "INFRASTRUCTURE_STOP", "retry_allowed": True,
+        "stop_class": "service_lost",
+        "job_id": str(intent.get("job_id") or f"reconciled-{pid}"),
+        "spending_reconciled": True,
+        "reconciled_spending": {"source": "reconciliation_record", "reconciled": True},
         "process": {"pid": pid, "recorded_start_time": recorded_start,
                     "observed_start_time": observed_start, "alive": False},
         "intent_sha256": _sha256_file(intent_path),
@@ -835,7 +899,7 @@ def _scan_item(item: Mapping[str, Any], out: Path, max_attempts: int) -> list[di
             if terminal.get("arm") != item["arm"] or terminal.get("campaign_id") != item["campaign_id"]:
                 raise BatchError(f"{adir}: terminal arm/campaign differs")
             status = terminal.get("status")
-            if status not in ("COMPLETE", "INFRASTRUCTURE_STOP", "STOP"):
+            if status not in ("COMPLETE", "INFRASTRUCTURE_STOP", "STOP", "BUDGET_STOP"):
                 raise BatchError(f"{adir}: unknown terminal status {status!r}")
             row = {"number": number, "dir": adir, "path": terminal_path, "terminal": terminal,
                    "reconciled": False}
@@ -900,7 +964,8 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
               repo_root: Path | str | None = None,
               harness_root: Path | str | None = None,
               on_wait: Callable[[Mapping[str, Any]], None] | None = None,
-              acknowledge_stop_digests: list[str] | tuple[str, ...] | None = None) -> dict:
+              acknowledge_stop_digests: list[str] | tuple[str, ...] | None = None,
+              science_decisions: list[Path | str | Mapping[str, Any]] | None = None) -> dict:
     pins, pins_dir, pins_sha = load_pins(pins_path)
     roster = _load_roster(roster_path)
     root = Path(repo_root or pins.get("repo_root") or os.getcwd()).resolve()
@@ -924,6 +989,27 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
         if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
             raise BatchError("acknowledged stop digest must be a full 64-hex sha256")
         acks.add(digest)
+    decisions: dict[str, dict] = {}
+    decision_records: list[dict] = []
+    for item_dec in science_decisions or []:
+        if isinstance(item_dec, Mapping):
+            dec = dict(item_dec)
+            dec_sha = hashlib.sha256(_canonical_bytes(dec)).hexdigest()
+        else:
+            path_dec = Path(item_dec)
+            raw_dec = path_dec.read_bytes()
+            dec_sha = hashlib.sha256(raw_dec).hexdigest()
+            dec = _strict_json(raw_dec, "science decision")
+        if not isinstance(dec, Mapping) or dec.get("schema") != SCIENCE_DECISION_SCHEMA:
+            raise BatchError("science decision must use schema paperb_a4_science_decision/v1")
+        terminal_digest = dec.get("terminal_sha256")
+        if not isinstance(terminal_digest, str) or len(terminal_digest) != 64:
+            raise BatchError("science decision must name a full terminal_sha256")
+        if dec.get("decision") not in ("CONTINUE", "STOP", "HOLD"):
+            raise BatchError("science decision must be CONTINUE, STOP or HOLD")
+        decisions[terminal_digest] = {**dict(dec), "_decision_sha256": dec_sha}
+        decision_records.append({"terminal_sha256": terminal_digest, "decision": dec.get("decision"),
+                                 "decision_sha256": dec_sha})
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -976,6 +1062,8 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             "campaigns_stopped": campaigns_stopped,
             "attempts_run": attempts_run, "usage": dict(usage), "limits": dict(limits),
             "usage_notes": list(usage_notes), "acknowledged_stops": list(acknowledged_stops),
+            "science_decisions": list(decision_records),
+            "admissible_campaign_ids": list(pins.get("admissible_campaign_ids") or pins.get("campaign_ids") or []),
             "last_campaign": last_campaign, "manifests_dir": str(manifests_dir),
             "roster_sha256": roster["roster_sha256"], "pins_sha256": pins_sha,
             "service_waits": service_wait["waits"],
@@ -1024,37 +1112,50 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                     last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
                                      "attempt": last_row["number"], "status": "COMPLETE"}
                     break
-                if last.get("status") == "STOP":
+                if last.get("status") == "BUDGET_STOP":
+                    last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
+                                     "attempt": last_row["number"], "status": "BUDGET_STOP"}
+                    return finish("LIMIT_STOP", "synchronous budget STOP; records kept")
+                if last.get("status") in ("STOP", "INFRASTRUCTURE_STOP") and (
+                        last.get("status") == "STOP"
+                        or last_row["number"] >= max_attempts or last.get("retry_allowed") is not True):
                     stopped_path = last_row["path"]
                     digest = _sha256_file(stopped_path)
-                    marker = out / "acknowledged_stops" / f"{digest}.json"
-                    if digest not in acks and not marker.is_file():
-                        stop_status = "CAMPAIGN_STOP"
-                        stop_reason = str(last.get("error") or "campaign STOP")
-                        last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
-                                         "attempt": last_row["number"], "status": "STOP"}
-                        return finish(stop_status, stop_reason)
-                    if not marker.is_file():
-                        marker_doc = {
-                            "schema": "paperb_a4_acknowledged_stop/v1", "terminal_sha256": digest,
-                            "terminal_path": str(stopped_path), "campaign_id": item["campaign_id"],
-                            "arm": item["arm"], "attempt": last_row["number"],
-                            "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                        }
-                        _write_exclusive(marker, (json.dumps(marker_doc, indent=1, sort_keys=True) + "\n").encode())
+                    stop_class = last.get("stop_class") or R.classify_stop_class(last.get("error"))
+                    scientific = stop_class in R.SCIENTIFIC_STOP_CLASSES
+                    decision = decisions.get(digest)
+                    if scientific:
+                        if decision is None or decision.get("decision") != "CONTINUE":
+                            last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
+                                             "attempt": last_row["number"], "status": "STOP"}
+                            return finish("SCIENCE_STOP",
+                                          f"scientific STOP class {stop_class} requires a Science decision bound by digest")
+                    else:
+                        marker = out / "acknowledged_stops" / f"{digest}.json"
+                        if digest not in acks and not marker.is_file():
+                            stop_status = ("INFRASTRUCTURE_STOP" if last.get("status") == "INFRASTRUCTURE_STOP"
+                                           else "CAMPAIGN_STOP")
+                            last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
+                                             "attempt": last_row["number"], "status": last.get("status")}
+                            return finish(stop_status, str(last.get("error") or "campaign STOP"))
+                        if not marker.is_file():
+                            marker_doc = {
+                                "schema": "paperb_a4_acknowledged_stop/v1", "terminal_sha256": digest,
+                                "terminal_path": str(stopped_path), "campaign_id": item["campaign_id"],
+                                "arm": item["arm"], "attempt": last_row["number"],
+                                "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                            }
+                            _write_exclusive(marker, (json.dumps(marker_doc, indent=1, sort_keys=True) + "\n").encode())
                     campaigns_stopped += 1
-                    acknowledged_stops.append({"terminal_sha256": digest, "campaign_id": item["campaign_id"],
-                                               "arm": item["arm"], "attempt": last_row["number"]})
+                    ack_entry = {"terminal_sha256": digest, "campaign_id": item["campaign_id"],
+                                 "arm": item["arm"], "attempt": last_row["number"],
+                                 "stop_class": stop_class}
+                    if decision is not None:
+                        ack_entry["science_decision_sha256"] = decision.get("_decision_sha256")
+                    acknowledged_stops.append(ack_entry)
                     last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
                                      "attempt": last_row["number"], "status": "STOP_ACKNOWLEDGED"}
                     break
-                if (last.get("status") == "INFRASTRUCTURE_STOP"
-                        and (last_row["number"] >= max_attempts or last.get("retry_allowed") is not True)):
-                    stop_status = "INFRASTRUCTURE_STOP"
-                    stop_reason = f"retry exhausted or not allowed: {last.get('error')}"
-                    last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
-                                     "attempt": last_row["number"], "status": "INFRASTRUCTURE_STOP"}
-                    return finish(stop_status, stop_reason)
 
             next_attempt = len(existing) + 1
             if next_attempt > max_attempts:
@@ -1067,19 +1168,25 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                 verify_harness(hroot, harness_commit)
                 ready = wait_ready()
             except (BatchError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
-                return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {exc}")
+                return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {_redact_error(exc)}")
             # A wait may have lasted; check the static checkout/harness once more before starting.
             try:
                 verify_checkout(root, code_commit)
                 verify_harness(hroot, harness_commit)
             except (BatchError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
-                return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {exc}")
+                return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {_redact_error(exc)}")
 
             manifest_path = out / item["manifest_relpath"]
             attempt_dir = out / "attempts" / item["campaign_id"] / item["arm"] / f"attempt-{next_attempt:02d}"
             if attempt_dir.exists():
                 return finish("STOPPED", f"refusing existing attempt directory {attempt_dir}")
             prior_path = existing[-1]["path"] if existing else None
+            if prior_path is not None and next_attempt > 1:
+                try:
+                    R.check_retry_allowed(prior_path, manifest_sha256=item["manifest_sha256"],
+                                          attempt=next_attempt, max_attempts=max_attempts)
+                except R.RunnerError as exc:
+                    return finish("STOPPED", f"retry admission refused: {type(exc).__name__}")
             try:
                 result = runner(
                     manifest_path, attempt_dir, manifest_sha256=item["manifest_sha256"],
@@ -1087,7 +1194,7 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                     observed=observed_doc, harness=hroot, repo_root=root,
                 )
             except Exception as exc:  # noqa: BLE001 - preserve every failure as a batch stop
-                return finish("STOPPED", f"campaign runner failed: {type(exc).__name__}: {exc}")
+                return finish("STOPPED", f"campaign runner failed: {type(exc).__name__}")
             attempts_run += 1
             if not (attempt_dir / "terminal.json").is_file():
                 if isinstance(result, Mapping):
@@ -1112,6 +1219,8 @@ def main(argv=None) -> int:
     ap.add_argument("--harness-root", type=Path)
     ap.add_argument("--acknowledge-stop", action="append", default=[],
                     help="terminal sha256 to acknowledge so the batch continues with the next pair")
+    ap.add_argument("--science-decision", action="append", default=[], type=Path,
+                    help="Science decision JSON bound to a scientific terminal digest")
     ap.add_argument("--reconcile-attempt", type=Path,
                     help="explicitly reconcile a killed attempt (intent without terminal)")
     ap.add_argument("--reason", help="reason recorded in a reconciliation record")
@@ -1137,6 +1246,7 @@ def main(argv=None) -> int:
             dry_run=args.dry_run, observed=observed,
             repo_root=args.repo_root, harness_root=args.harness_root,
             acknowledge_stop_digests=args.acknowledge_stop,
+            science_decisions=args.science_decision,
         )
     except (BatchError, RS.RosterError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
         print(f"STOP: {exc}")

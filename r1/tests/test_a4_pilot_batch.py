@@ -56,8 +56,8 @@ def _pins_doc(tmp_path: Path, *, limits: dict | None = None) -> dict:
         "pair_hours_first": 25.1, "pair_hours_retry": 2.5,
         "charged_runs_first": 2240, "charged_runs_retry": 224,
         "manager_requests_first": 8960, "manager_requests_retry": 896,
-        "audit_fits": 2240, "bounded_pair_hours_per_campaign": 25.1 / 112,
-        "max_attempts": 2,
+        "audit_fits": 2240, "audit_cpu_hours": 4.3,
+        "bounded_pair_hours_per_campaign": 25.1 / 112, "max_attempts": 2,
     }
     if limits:
         limit_doc.update(limits)
@@ -99,6 +99,15 @@ def _pins_doc(tmp_path: Path, *, limits: dict | None = None) -> dict:
             "poll_seconds": 0.01,
         },
         "limits": limit_doc,
+        "bindings": {
+            "prediction_ledger_sha256": "d" * 64, "x_model_sha256": "b" * 64,
+            "donor_counts_sha256": "d" * 64, "folds_sha256": "d" * 64,
+            "seed_registry_sha256": "d" * 64, "shadow_diagnostics_sha256": "d" * 64,
+            "start_files_sha256": "d" * 64,
+        },
+        "admissible_campaign_ids": [f"{row['campaign_id']}:{arm}"
+                                    for row in RS.build_roster()["starts"]
+                                    for arm in row["arm_order"]],
         "repo_root": str(REPO),
         "harness_root": str(tmp_path / "harness"),
         "observed_path": str(tmp_path / "observed.json"),
@@ -195,6 +204,9 @@ def _fake_runner_factory(behaviour=None):
         terminal = {
             "schema": R.TERMINAL_SCHEMA, "status": status,
             "retry_allowed": status == "INFRASTRUCTURE_STOP", "error": error,
+            "job_id": f"job-{campaign_id}-{arm}-{attempt}",
+            "spending_reconciled": True,
+            "stop_class": counts.get("stop_class", "service_lost" if status == "INFRASTRUCTURE_STOP" else "operational"),
             "manifest_sha256": manifest_sha256, "attempt": attempt,
             "arm": arm, "campaign_id": campaign_id,
             "completed_utc": "2026-12-16T10:00:01Z",
@@ -754,6 +766,15 @@ def _synthetic_plan() -> dict:
                  "seeds": seeds, "config": final},
             ],
         })
+    bindings = {
+        "prediction_ledger_sha256": "d" * 64, "x_model_sha256": "d" * 64,
+        "donor_counts_sha256": "d" * 64, "folds_sha256": "d" * 64,
+        "seed_registry_sha256": "d" * 64, "shadow_diagnostics_sha256": "d" * 64,
+        "start_files_sha256": "d" * 64,
+    }
+    for row in rows:
+        row["bindings"] = dict(bindings)
+        row["prediction_ledger_sha256"] = bindings["prediction_ledger_sha256"]
     return {"schema": AP.SCHEMA, "k": AP.K, "campaign_count": 2,
             "audit_seeds_source": "manifest a4.audit_seeds (verbatim)",
             "campaigns": rows}
@@ -968,3 +989,181 @@ def test_variance_summary_failure_support_and_degenerate_rows_no_n(tmp_path):
     p.write_text(json.dumps(degenerate, indent=1, sort_keys=True) + "\n")
     assert VS.main(["--audits", str(p), "--out", str(out)]) == 0
     assert json.loads(out.read_text())["status"] == "DEGENERATE"
+
+
+# --------------------------------------------------------------------------- card 17 planted cases
+
+def _roster_audit_records():
+    records = _audit_records_for_variance()
+    roster = RS.build_roster()
+    by_key = {(row["task"], row["start_seed"]): row for row in roster["starts"]}
+    seeds_by = {(row["task"], row["start_seed"]): row["audit_seeds"] for row in roster["starts"]}
+    starts = []
+    for row in roster["starts"]:
+        seeds = list(row["audit_seeds"])
+        starts.append({"node": row["task"], "start_seed": row["start_seed"],
+                       "status": "COMPLETE", "config_sha256": "a" * 64,
+                       "audit_seeds": seeds, "runs": []})
+    for rec in records["campaigns"]:
+        seeds = list(seeds_by[(rec["node"], rec["start_seed"])])
+        rec["audit_seeds"] = seeds
+        rec["start_config_sha256"] = "a" * 64
+        rec["runs"] = [{"seed": s, "delta": 0.01} for s in seeds]
+    records["starts"] = starts
+    return records, roster
+
+
+def test_variance_summary_roster_missing_start_and_sensitive_no_n():
+    records, roster = _roster_audit_records()
+    ok = VS.summarize_audits(records, roster)
+    assert ok["status"] == "OK" and ok["assigned_arm_count"] == 112 and ok["missing_arm_count"] == 0
+    vs = [row["sample_variance"] for row in ok["tasks"]]
+    ds = [row["df"] for row in ok["tasks"]]
+    expected_df = (sum(vs) ** 2) / sum((v * v) / d for v, d in zip(vs, ds))
+    assert ok["support_count"] == 56
+    assert ok["satterthwaite_df"] == pytest.approx(round(expected_df, 8))
+    assert ok["sensitivity"]["largest_task_variance"]["task"] in RS.TASKS
+    assert ok["sensitivity"]["leave_one_task_out_planning_sd"]["range"][0] is not None
+    # An absent start disappears from campaigns AND starts: missingness must be reported, no N.
+    victim = roster["starts"][0]
+    bad = copy.deepcopy(records)
+    bad["campaigns"] = [r for r in bad["campaigns"]
+                        if not (r["node"] == victim["task"] and r["start_seed"] == victim["start_seed"])]
+    bad["starts"] = [s for s in bad["starts"]
+                     if not (s["node"] == victim["task"] and s["start_seed"] == victim["start_seed"])]
+    out = VS.summarize_audits(bad, roster)
+    assert out["status"] == "MISSING" and out["missing_arm_count"] == 2
+    assert "starts_total" not in out and "starts_per_task" not in out and "planning_power" not in out
+    causes = out["missingness"]["by_task_arm_cause"][victim["task"]]
+    assert causes["F"] == {"start_audit_absent": 1}
+    assert causes["X"] == {"start_audit_absent": 1}
+    # Pairwise variance formula (no explicit mean) and equal task weighting.
+    ds = [1.0, -1.0, 2.0, -2.0, 0.5, -0.5, 1.5, -1.5]
+    expected = sum((ds[i] - ds[j]) ** 2 for i in range(len(ds)) for j in range(i + 1, len(ds))) / (len(ds) * (len(ds) - 1))
+    digits = next(row for row in ok["tasks"] if row["task"] == "digits_mlp")
+    assert digits["sample_variance"] == pytest.approx(round(expected, 8))
+
+
+def test_batch_first_pair_boundary_and_science_stop_decision(tmp_path, monkeypatch):
+    roster_path, roster = _write_roster(tmp_path)
+    first = roster["starts"][0]
+    pins_path, pins_doc = _write_pins(tmp_path, limits={"audit_fits": 40})
+    # First-pair pin file admits exactly the two manifest ids of the first start.
+    admitted = [f"{first['campaign_id']}:{arm}" for arm in first["arm_order"]]
+    pins_doc["admissible_campaign_ids"] = admitted
+    pins_doc["first_pair_campaign_ids"] = admitted
+    pins_path.write_text(json.dumps(pins_doc, indent=1, sort_keys=True) + "\n")
+    _patch_preconditions(monkeypatch)
+    runner = _fake_runner_factory()
+    result = PB.run_batch(roster_path, pins_path, tmp_path / "batch-first", observed={},
+                          campaign_runner=runner)
+    assert result["status"] == "COMPLETE" and result["campaigns_total"] == 2
+    assert len(runner.calls) == 2
+    assert {c["campaign_id"] for c in runner.calls} == {first["campaign_id"]}
+    # A first-pair pin without exactly two named campaign ids is refused.
+    bad = dict(pins_doc, admissible_campaign_ids=admitted[:1], first_pair_campaign_ids=admitted[:1])
+    bad_path = tmp_path / "bad-first-pair.json"
+    bad_path.write_text(json.dumps(bad, indent=1, sort_keys=True) + "\n")
+    with pytest.raises(PB.BatchError, match="two"):
+        PB.run_batch(roster_path, bad_path, tmp_path / "bad", observed={}, campaign_runner=runner)
+
+
+def test_batch_scientific_stop_requires_science_decision_and_generic_ack_refused(tmp_path, monkeypatch):
+    roster_path, roster = _write_roster(tmp_path)
+    pins_path, _ = _write_pins(tmp_path, limits={"charged_runs_first": 20})
+    _patch_preconditions(monkeypatch)
+
+    def stop_first(*, call_index, campaign_id, arm, attempt, prior_terminal):
+        if call_index == 1:
+            return {"status": "STOP", "error": "LimitHit", "stop_class": "limit_hit"}
+        return "COMPLETE", None
+
+    runner1 = _fake_runner_factory(stop_first)
+    out = tmp_path / "batch-science"
+    r1 = PB.run_batch(roster_path, pins_path, out, observed={}, campaign_runner=runner1)
+    assert r1["status"] == "SCIENCE_STOP"
+    terminal = Path(runner1.calls[0]["attempt_dir"]) / "terminal.json"
+    digest = _sha(terminal)
+    # Generic acknowledgment alone cannot release a scientific STOP.
+    runner2 = _fake_runner_factory()
+    r2 = PB.run_batch(roster_path, pins_path, out, observed={}, campaign_runner=runner2,
+                      acknowledge_stop_digests=[digest])
+    assert r2["status"] == "SCIENCE_STOP" and runner2.calls == []
+    # A Science decision file bound to the terminal digest releases it (campaign stays stopped).
+    dec = tmp_path / "decision.json"
+    dec.write_text(json.dumps({"schema": PB.SCIENCE_DECISION_SCHEMA, "terminal_sha256": digest,
+                               "decision": "CONTINUE"}) + "\n")
+    runner3 = _fake_runner_factory()
+    r3 = PB.run_batch(roster_path, pins_path, out, observed={}, campaign_runner=runner3,
+                      science_decisions=[dec])
+    assert r3["campaigns_stopped"] == 1 and r3["science_decisions"][0]["decision"] == "CONTINUE"
+    assert runner3.calls and runner3.calls[0]["campaign_id"] == roster["starts"][0]["campaign_id"]
+
+
+def test_retry_admission_requires_cause_job_spending_and_cpu_admission_rule(tmp_path):
+    manifest_sha = "f" * 64
+    base = {"schema": R.TERMINAL_SCHEMA, "status": "INFRASTRUCTURE_STOP", "retry_allowed": True,
+            "manifest_sha256": manifest_sha, "attempt": 1, "stop_class": "service_lost",
+            "error": "SidecarLost", "job_id": "job-1", "spending_reconciled": True}
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps(base) + "\n")
+    assert R.check_retry_allowed(good, manifest_sha256=manifest_sha, attempt=2, max_attempts=2)["job_id"] == "job-1"
+    for missing_key in ("job_id", "spending_reconciled"):
+        bad = dict(base)
+        bad.pop(missing_key)
+        p = tmp_path / f"bad-{missing_key}.json"
+        p.write_text(json.dumps(bad) + "\n")
+        with pytest.raises(R.RunnerError, match="job id|reconciled spending"):
+            R.check_retry_allowed(p, manifest_sha256=manifest_sha, attempt=2, max_attempts=2)
+    cpu = {"schema": R.TERMINAL_SCHEMA, "status": "INFRASTRUCTURE_STOP", "retry_allowed": True,
+           "manifest_sha256": manifest_sha, "attempt": 1, "stop_class": "cpu_admission_retry",
+           "error": "CPUAdmissionRefusal", "job_id": "cpu-1", "spending_reconciled": True,
+           "scientific_exposure": 0, "scientific_access": False, "exposure": 0,
+           "remaining_budget": {"cpu_minutes": 15}, "operation_key": "op-1",
+           "retry_kind": "cpu_admission"}
+    p = tmp_path / "cpu.json"
+    p.write_text(json.dumps(cpu) + "\n")
+    assert R.check_retry_allowed(p, manifest_sha256=manifest_sha, attempt=2, max_attempts=2)["operation_key"] == "op-1"
+    cpu_bad = dict(cpu, scientific_exposure=1)
+    p.write_text(json.dumps(cpu_bad) + "\n")
+    with pytest.raises(R.RunnerError, match="zero exposure"):
+        R.check_retry_allowed(p, manifest_sha256=manifest_sha, attempt=2, max_attempts=2)
+
+
+def test_batch_audit_cpu_and_actual_ceiling_refusal_and_outcome_blind_reconcile(tmp_path):
+    pins_path, _ = _write_pins(tmp_path)
+    pins, _, _ = PB.load_pins(pins_path)
+    limits = pins["limits"]
+    usage = {"pair_hours_first": 0.0, "pair_hours_retry": 0.0,
+             "charged_runs_first": 0, "charged_runs_retry": 0,
+             "manager_requests_first": 0, "manager_requests_retry": 0,
+             "audit_fits": 0, "audit_cpu_hours": 4.3}
+    assert PB._limit_stop_reason(usage, limits, 1) is not None
+    # Reconcile output is outcome-blind even when the last event / reason carry metric keys.
+    adir = tmp_path / "killed"
+    adir.mkdir()
+    dead = subprocess.Popen(["true"]); dead.wait()
+    (adir / "intent.json").write_text(json.dumps({
+        "schema": R.INTENT_SCHEMA, "status": "RUNNING", "attempt": 1, "pid": dead.pid,
+        "process_start_time": None, "campaign_id": "c", "arm": "F"}) + "\n")
+    ev = adir / "chunk" / "campaigns" / "c" / "events.jsonl"
+    ev.parent.mkdir(parents=True)
+    ev.write_text(json.dumps({"event_type": "worker_finished",
+                              "payload": {"metric": 0.9, "gain": 0.4,
+                                          "action_balance": 2, "incumbent_value": 0.8}}) + "\n")
+    rec = PB.reconcile_attempt(adir, "metric=0.9 gain=0.4 action=keep incumbent_value=0.8")
+    text = json.dumps(rec).lower()
+    for word in ("metric", "gain", "incumbent", "action_balance"):
+        assert word not in text
+    assert rec["last_event"]["event"]["event_type"] == "worker_finished"
+
+
+def test_audit_plan_and_runner_refuse_missing_bindings():
+    plan = _synthetic_plan()
+    plan["campaigns"][0].pop("bindings")
+    with pytest.raises(AR.AuditRunError, match="bindings"):
+        AR.validate_plan(plan)
+    plan2 = _synthetic_plan()
+    plan2["campaigns"][1]["bindings"]["start_files_sha256"] = "e" * 64
+    with pytest.raises(AR.AuditRunError, match="start files"):
+        AR.validate_plan(plan2)
