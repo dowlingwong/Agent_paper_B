@@ -24,8 +24,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | `local/20261216-10` fix the §4A live binding (first) → `materialize` for the fold bundle (same card) | accepted: -01 … -08, -03 A builder; -09 returned |
-| **Compute** | `compute/20261216-08` (item 1 changed 06:30) → `-06` C M1 models → `-06` D fold refits after Local's bundle | accepted: -06 A, -06 B; -07 STOP |
-| **Writer** | `writer/20261216-05` two disclosure items, after Compute -08 numbers | accepted: -01 … -04 (manuscript main 677f5e19) |
+| **Compute** | `compute/20261216-09` §4A cost basis (small) → `-06` C M1 models (running) → `-06` D fold refits and the reduced-X fit after Local -10 | accepted: -06 A, -06 B, -08; -07 STOP |
+| **Writer** | `writer/20261216-05` two disclosure items (numbers available) | accepted: -01 … -04 (manuscript main 677f5e19) |
 | **Science** | idle; LeadingOnes v3 ESCALATE, waits for the author; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
@@ -75,6 +75,10 @@ Inspected tips: coord/local f2ac1814e, coord/compute 8abd22ddf, coord/writer 478
 - Incident: a closed predict-only forecast file was opened by Compute because of a wrong path in the Coordinator's card (reports/20261216-incident-predict-only-open.md). Round stopped, card corrected, file stays closed.
 - Manuscript main 677f5e19. Next merge batch: 1212d71f2, d5caed2a0 (carries the accepted f8621f375), 6b6c4df94, §4A binding after -10, manuscript pin.
 Inspected tips: coord/local 93ac86486, coord/compute 8abd22ddf, coord/writer 6b9e96f92.
+
+**06:50 — compute -08 ACCEPTED.** A5 on L40S repeats exactly (64 inputs, difference 0). Deployed bin 0: median 0.0002, maximum 0.0034, no execution change on those 64 inputs; smallest distance to the execution price 0.4 %, so a rare change in a released campaign cannot be excluded, and nothing suggests a relevant effect. Both L40S together can carry the §4A lane. Comparison with the Ada vectors stays unavailable.
+Cost: the report's 72 GPU-h for the pilot assumes 32k-token prompts on all 80 calls. At D.3b averages the estimate is about 10 pair-hours; card -09 settles it.
+Inspected tips: coord/local 93ac86486, coord/compute 050604c40, coord/writer 6b9e96f92.
 
 ### Slots (reuse only; additions frozen at 321/32)
 
