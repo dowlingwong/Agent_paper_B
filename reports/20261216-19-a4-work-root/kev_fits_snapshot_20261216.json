@@ -1,0 +1,31 @@
+{
+ "all_completed_rc_zero": true,
+ "batch_fits_done": 10,
+ "batch_labels": [
+  "f0_lr1e-5_s1",
+  "f0_lr1e-5_s2",
+  "f0_lr3e-5_s0",
+  "f0_lr3e-5_s1",
+  "f0_lr3e-5_s2",
+  "f0_lr1e-4_s0",
+  "f0_lr1e-4_s1",
+  "f0_lr1e-4_s2",
+  "f1_lr1e-5_s0",
+  "f1_lr1e-5_s1"
+ ],
+ "cap_gpu_hours": 20,
+ "fits_complete_total": 11,
+ "host": "TASL-7",
+ "initial_fit": "pbc-20261216-12-kev-fit-f0-lr1e-5-s0",
+ "job": "pbc-20261216-12-kev-fits-rest26",
+ "linear_projection_gpu_hours": 13.94,
+ "no_failure_or_stop": true,
+ "pid": 158058,
+ "running": "f1_lr1e-5_s2 (started 2026-12-16T14:55:26Z)",
+ "schema": "paperb_kev_fits_snapshot_20261216/v1",
+ "snapshot_utc": "2026-12-16T15:03:12Z",
+ "status": "running",
+ "tmux_pane": "%0",
+ "used_gpu_hours": 5.6786,
+ "used_gpu_s_all_fits": 20443
+}

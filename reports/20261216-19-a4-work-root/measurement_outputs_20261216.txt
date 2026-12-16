@@ -1,0 +1,41 @@
+Read-only measurements on deepthought2, 2026-12-16T14:50-15:05Z (no labels/outcomes read).
+
+Scripted 4-edit §4A campaigns, CPU-isolation attempt02 repeat-01 (bytes / entries):
+digits_mlp 59920 / 22
+openml_breast_w 78968 / 45
+openml_climate 109332 / 47
+openml_credit_approval 89527 / 45
+openml_ionosphere 119151 / 45
+openml_sonar 105016 / 47
+tabular_mlp 60533 / 22
+repeat-02 and repeat-03 within 3 bytes / 1 entry of repeat-01; max bytes 119,240 (openml_ionosphere repeat-02).
+A/A restoration runA/runB (scripted 4-edit, includes start_files): max bytes 119,188; max entries 48 (openml_climate/openml_sonar).
+
+D.3b staged 20-trial campaign metadata (events.jsonl, snapshots/, keeps/, summary.json),
+all 252 campaigns in A3/A5 x 7 tasks x 18:
+n=252; overall max bytes 424,561; overall max entries 22; sum bytes 47,012,907; sum entries 3,912; mean bytes 186,559; mean entries 15.5.
+By task (n=36 each; mean bytes / max bytes / max entries):
+digits_mlp 193484 / 382760 / 21
+openml_breast_w 169794 / 250927 / 21
+openml_climate 213064 / 424561 / 15
+openml_credit_approval 183514 / 301455 / 19
+openml_ionosphere 168785 / 328089 / 22
+openml_sonar 166861 / 235859 / 22
+tabular_mlp 210412 / 363138 / 22
+
+D.3b audit scratch, one A3/r0 audit-config work dir = 10 seeds = 10 audit fits
+(bytes for 10 fits / entries for 10 fits excluding work-dir root):
+digits_mlp 4246 / 24
+tabular_mlp 4556 / 24
+openml_breast_w 22639 / 47
+openml_climate 74605 / 52  (worst)
+openml_credit_approval 31686 / 47
+openml_ionosphere 62322 / 47
+openml_sonar 65557 / 52
+cache.jsonl: 2,548,739 bytes / 11,200 rows = 227.57 bytes per audit fit.
+
+Storage on /work/dwong:
+df -B1 --output=avail /work/dwong -> 36699111424
+df -i /work/dwong -> Inodes 73678160 IUsed 2000023 IFree 71678137
+python3 os.statvfs('/work/dwong') -> free_bytes 36699111424, free_entries_favail 71678137
+df -B1 /work/dwong -> size 214748364800, used 178049253376, avail 36699111424 (200 GiB quota)

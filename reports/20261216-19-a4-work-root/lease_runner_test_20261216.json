@@ -1,0 +1,26 @@
+{
+ "at_rest_lease_false": true,
+ "at_rest_record_restored_exact": true,
+ "available_after_release": [
+  true,
+  true
+ ],
+ "blocked_while_held": [
+  true,
+  true
+ ],
+ "checked_utc": "2026-12-16T15:03:47Z",
+ "child_returncode": 0,
+ "child_saw_running_record": {
+  "lease": true,
+  "lease_job_id": "testjob01",
+  "lease_path": "lease-test/state/locks/GPU-test-prop.lock",
+  "memory_check": "pass",
+  "proposer_model": "gemma4_31b"
+ },
+ "release_record_sha256": "688b25f58ee0400947d05852ec7fd85bfae8aec69bf2156c1a3e90df00fc460d",
+ "running_record_sha256": "9c9e5e07b0103f9358e34b76d77e356178c5bab54b718c26db016f37571890ac",
+ "schema": "paperb_a4_lease_runner_test_20261216/v1",
+ "test_scope": "local Mac unit test with fake nvidia-smi and fake pinned GPU UUIDs; no GPU or remote job touched",
+ "wrapper_sha256": "886f5a010f7378a15561522ac642bedf4448f2096711d49e54d0ff59128445c4"
+}

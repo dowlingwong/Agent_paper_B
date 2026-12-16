@@ -1,0 +1,102 @@
+{
+ "audit_measurements": {
+  "per_fit_worst": {
+   "bytes": 7460.5,
+   "cache_bytes_per_fit": 227.57,
+   "cache_file_bytes": 2548739,
+   "cache_rows": 11200,
+   "entries": 5.3,
+   "scratch_per_10_fits_bytes": 74605,
+   "scratch_per_10_fits_entries_incl_root": 53,
+   "worst_task": "openml_climate"
+  },
+  "total_2240_fits": {
+   "bytes": 19221276,
+   "entries": 11972,
+   "note": "scratch worst bytes/fit + cache bytes/fit, plus <= 2 MB audit_records/SHA output and 100 entries allowance"
+  }
+ },
+ "campaign_measurements": {
+  "conservative_per_campaign": {
+   "bytes": 853754,
+   "components": {
+    "art_20trial_5x": 6940,
+    "node_max": 61233,
+    "non_event_root_ledgers_5x": 161020,
+    "production_only_allowance": 200000,
+    "staged_20trial_max": 424561
+   },
+   "entries": 127
+  },
+  "max_art_4trial": {
+   "bytes": 1388,
+   "entries": 12,
+   "source": "CPU-isolation attempt02 repeat-01 component breakdown",
+   "task": "digits_mlp"
+  },
+  "max_node_copy": {
+   "bytes": 61233,
+   "entries": 25,
+   "source": "CPU-isolation attempt02 repeat-01 component breakdown",
+   "task": "openml_ionosphere"
+  },
+  "production_only_allowance": {
+   "bytes": 200000,
+   "entries": 16,
+   "note": "conservative allowance for production-only shadow.jsonl, runs.jsonl, campaign.json, chunk.json/summary.json and related small files"
+  },
+  "root_non_event_4trial": {
+   "bytes": 32204,
+   "entries": 4,
+   "source": "CPU-isolation attempt02 repeat-01 root files minus events.jsonl (a4_ledger, ledger, manager_calls, worker_calls)",
+   "task": "openml_climate"
+  },
+  "scripted_4edit_max": {
+   "bytes": 119240,
+   "entries": 48,
+   "source": "CPU-isolation attempt02 repeat-01..03 (7 tasks) and A/A restoration runA/runB (7 tasks, 2 runs)"
+  },
+  "staged_d3b_20trial_metadata": {
+   "max_bytes": 424561,
+   "max_entries": 22,
+   "mean_bytes": 186559,
+   "mean_entries": 15.5,
+   "n": 252,
+   "source": "D.3b staged audit snapshots A3/A5 x 7 tasks, 18 campaigns each = 252, 20-trial campaign metadata: events.jsonl, snapshots/, keeps/, summary.json",
+   "sum_bytes": 47012907,
+   "sum_entries": 3912
+  },
+  "total_112_campaigns": {
+   "bytes": 95620448,
+   "entries": 14224
+  }
+ },
+ "checked_utc": "2026-12-16T15:03:12Z",
+ "combined_112_campaigns_plus_2240_fits": {
+  "bytes": 114841724,
+  "entries": 26196
+ },
+ "host": "deepthought2",
+ "input_scope": "read-only stat/size/count of existing engineering and released audit outputs; no labels or outcome values read",
+ "schema": "paperb_a4_admission_numbers_20261216/v1",
+ "storage_state_work_dwong": {
+  "commands": {
+   "free_bytes": "df -B1 --output=avail /work/dwong  |  python3 -B -c 'import os; s=os.statvfs(ROOT); print(s.f_bavail*s.f_frsize)'",
+   "free_entries": "df -i /work/dwong  (IFree column)  |  python3 -B -c 'import os; s=os.statvfs(ROOT); print(s.f_favail)'",
+   "note": "statvfs on /work/dwong returns the project quota values; /ceph returns f_favail=-1 so a /ceph root would instead need getfattr ceph.quota.max_files minus ceph.dir.rfiles"
+  },
+  "files_total": 73678160,
+  "files_used": 2000023,
+  "free_bytes": 36699111424,
+  "free_entries": 71678137,
+  "headroom_check": {
+   "projected_fraction_of_free_bytes": 0.00312928,
+   "projected_fraction_of_free_entries": 0.00036547,
+   "proposed_start_check_min_free_bytes": 229683448,
+   "proposed_start_check_min_free_entries": 52392,
+   "rule": "Before the first campaign/audit and before each resume, statvfs(ROOT) must report f_bavail*f_frsize >= 2 * remaining projected bytes and f_favail >= 2 * remaining projected entries; record both raw values and the command output in the start receipt."
+  },
+  "quota_note": "NFS project quota on /work/dwong: df shows 200 GiB size, 36,699,111,424 B free; df -i shows 73,678,160 lifetime inodes, 2,000,023 used, 71,678,137 free"
+ },
+ "target_root": "/work/dwong/pbc-20261216-19-a4"
+}
