@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**17:14 — deepthought2 down for us:** network storage unreachable since 16:31, logins time out; same storage fine from deepthought. §4A preparation and the v7 operator tests go on from deepthought. Formal scoring and §4A stay bound to deepthought2 and wait. Kev fits on tasl7 run (100 % GPU).
+
 **16:51 — Local -18 ACCEPTED, main 974f215c0** (matched suite 187 known, 0 new, 0 gone; D8 ok). Cards compute -21 and local -19 dispatched.
 
 **16:42 — Author: standing scope of an approved stage (R1-BC-STAGE-SCOPE) and the LeadingOnes B result reading and publication (R1-B-LEADINGONES-RESULT), main 53b62e061.** Applies to all roles: one approval names run, scoring, reads, analysis and publication; checks in proportion to risk; §4A before auxiliary synthetic work. The LeadingOnes operator gets no further features.
