@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import os
+import subprocess
 from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -21,6 +22,7 @@ from r1.c3 import a4_audit_plan as AP
 from r1.c3 import a4_campaign_runner as R
 from r1.c3.d3 import audit as G6
 from r1.c3.d3.snapshots import config_sha256
+from r1.harness import harness_root as default_harness_root
 
 SCHEMA = "paperb_a4_audit_run/v1"
 K = AP.K
@@ -123,6 +125,28 @@ def validate_plan(plan: Mapping[str, Any]) -> dict:
     return dict(plan)
 
 
+def verify_harness(harness_root: Path | str, expected_commit: str) -> dict:
+    """Verify the harness checkout commit and cleanliness against its pin; record the result."""
+    if not isinstance(expected_commit, str) or len(expected_commit) != 40 \
+            or any(c not in "0123456789abcdef" for c in expected_commit):
+        raise AuditRunError("harness_commit must be a full 40-hex commit pin")
+    root = Path(harness_root).resolve()
+    if not root.is_dir():
+        raise AuditRunError(f"harness root missing: {root}")
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(root), capture_output=True,
+                              text=True, check=True).stdout.strip()
+        status = subprocess.run(["git", "status", "--porcelain=v1", "--untracked-files=all"],
+                                cwd=str(root), capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise AuditRunError(f"cannot verify harness checkout {root}: {exc}") from exc
+    if head != expected_commit:
+        raise AuditRunError(f"harness HEAD {head} differs from pinned harness_commit {expected_commit}")
+    if status.strip():
+        raise AuditRunError(f"harness checkout is dirty: {root}")
+    return {"root": str(root), "commit": head, "clean": True, "pin": expected_commit}
+
+
 def load_plan(path: Path | str, *, plan_sha256: str | None = None) -> tuple[dict, str]:
     path = Path(path)
     try:
@@ -208,8 +232,17 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                    runner_factory: Callable[[Path], G6.Runner] | None = None,
                    scratch_dir: Path | str | None = None,
                    plan_sha256: str | None = None,
-                   harness_root: Path | str | None = None) -> dict:
+                   harness_root: Path | str | None = None,
+                   harness_commit: str | None = None) -> dict:
     """Execute the pilot audit plan on CPU and write records; no variance summary is computed."""
+    harness_record = None
+    if harness_commit is not None:
+        hroot = Path(harness_root) if harness_root is not None else default_harness_root()
+        harness_record = verify_harness(hroot, harness_commit)
+    elif runner is None:
+        raise AuditRunError("the released audit runner needs --harness-root and --harness-commit pins")
+    elif harness_root is not None:
+        raise AuditRunError("--harness-root requires --harness-commit for verification")
     plan_path_sha = None
     if isinstance(plan, (str, Path)):
         plan_doc, plan_path_sha = load_plan(plan, plan_sha256=plan_sha256)
@@ -326,6 +359,7 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
     records = {
         "schema": SCHEMA, "status": status, "plan_sha256": digest,
         "plan_canonical_sha256": hashlib.sha256(_canonical_bytes(plan_doc)).hexdigest(),
+        "harness": harness_record,
         "k": K, "sigma": sigma, "starts": starts, "campaigns": campaigns, "failures": failures,
     }
     target = out / "audit_records.json"
@@ -349,12 +383,14 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--harness-root", type=Path)
+    ap.add_argument("--harness-commit", required=True)
     args = ap.parse_args(argv)
     try:
         records = run_audit_plan(
             args.plan, args.out, constants_path=args.constants,
             constants_sha256=args.constants_sha256, plan_sha256=args.plan_sha256,
             scratch_dir=args.scratch, harness_root=args.harness_root,
+            harness_commit=args.harness_commit,
         )
     except (AuditRunError, R.RunnerError, G6.AuditStop, OSError, ValueError) as exc:
         print(f"STOP: {exc}")
@@ -365,6 +401,8 @@ def main(argv=None) -> int:
         "out": str(args.out), "records_sha256": digest, "status": records["status"],
         "starts": len(records["starts"]), "campaigns": len(records["campaigns"]),
         "failures": len(records["failures"]),
+        "harness_commit": None if records.get("harness") is None else records["harness"]["commit"],
+        "harness_clean": None if records.get("harness") is None else records["harness"]["clean"],
     }, sort_keys=True))
     return 0 if records["status"] == "COMPLETE" else 2
 

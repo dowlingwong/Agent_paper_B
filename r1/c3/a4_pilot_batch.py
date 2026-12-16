@@ -1,13 +1,20 @@
-"""§4A variance-pilot batch driver (local/20261216-12, tier 2).
+"""§4A variance-pilot batch driver (local/20261216-12, repaired by local/20261216-14).
 
 Takes the published seed roster and the pinned manifest/runtime/limit record, writes the
 112 per-campaign manifests (F and X for each of the 56 starts, both arms consecutively in
-the drawn order), and runs them serially on one card pair.  Before every attempt it verifies
-the checkout commit and clean tree, the harness commit, the running proposer model/server
-and sidecar digests, and the two free-memory floors.  It waits rather than starting below a
-floor, stops cleanly before the next campaign when a hard limit is reached, permits exactly
-one retry after an INFRASTRUCTURE_STOP in a fresh attempt directory, and resumes solely by
-reading terminal records.  Dry-run prints the plan and creates nothing.
+the drawn order), and runs them serially on one card pair.
+
+Before every attempt it verifies the checkout commit and clean tree, the harness commit,
+the running proposer health/process identity (pid, start time, /proc/<pid>/exe, argv) bound
+to the pinned binary and model, the sidecar health digest, and the service-running memory
+floor (2,048 MiB free on each card).  The proposer model/server bytes are hashed once per
+server process; an unavailable service waits rather than consuming an attempt.  First
+attempts and retries have separate pair-hour, charged-run and manager-request allowances;
+retries are allowed once per campaign only after INFRASTRUCTURE_STOP.  Lost attempts count
+their requests from the event/call ledger, or the 80-call cap with a recorded note when
+unreadable.  Attempts are never re-entered: a killed attempt requires the explicit
+reconciliation command, and a stopped campaign requires its terminal digest to be
+acknowledged before the batch continues with the next pair.  Dry-run creates nothing.
 """
 from __future__ import annotations
 
@@ -23,24 +30,37 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping
+from urllib.parse import urlparse
 
 from r1.c3 import a4_campaign_runner as R
 from r1.c3 import a4_seed_roster as RS
+from r1.c3.d3 import endpoint_guard as EG
+from r1.c3.d3.summary import charged_runs_of
 from r1.harness import harness_root as default_harness_root
 
 PINS_SCHEMA = "paperb_a4_pilot_pins/v1"
 PLAN_SCHEMA = "paperb_a4_pilot_plan/v1"
 RESULT_SCHEMA = "paperb_a4_pilot_batch_result/v1"
+RECON_SCHEMA = "paperb_a4_attempt_reconciliation/v1"
 PROPOSER_MIN_FREE_MIB = 23_608
 SIDECAR_MIN_FREE_MIB = 11_390
+RUNNING_MIN_FREE_MIB = 2_048
 MAX_CHARGED_RUNS_PER_CAMPAIGN = 20
 MAX_MANAGER_REQUESTS_PER_CAMPAIGN = 80
 AUDIT_FITS_PER_CAMPAIGN = 20
-LIMIT_KEYS = ("pair_hours_first", "pair_hours_retry", "manager_requests", "charged_runs", "audit_fits")
+DEFAULT_BOUNDED_PAIR_HOURS_PER_CAMPAIGN = 25.1 / 112
+LIMIT_KEYS = ("pair_hours_first", "pair_hours_retry",
+              "charged_runs_first", "charged_runs_retry",
+              "manager_requests_first", "manager_requests_retry",
+              "audit_fits", "bounded_pair_hours_per_campaign")
 
 
 class BatchError(RuntimeError):
     """A fail-closed refusal before an attempt runs, or a bad batch/attempt binding."""
+
+
+class ProposerUnavailable(RuntimeError):
+    """The proposer service/process is not healthy right now; wait, use no attempt."""
 
 
 def _canonical_bytes(obj: Any) -> bytes:
@@ -126,12 +146,8 @@ def validate_pins(doc: Mapping[str, Any]) -> dict:
         raise BatchError("pins d3 must be a released r1_d3_campaign_manifest/v1 template")
     if d3.get("stage") != "b" or "A5" not in (d3.get("arms") or []):
         raise BatchError("pins d3 must be the released stage-b A5 environment for F/X")
-    route = d3.get("route")
-    if not isinstance(route, Mapping):
-        raise BatchError("pins d3.route is required")
-    proposer = d3.get("proposer")
-    if not isinstance(proposer, Mapping):
-        raise BatchError("pins d3.proposer is required")
+    if not isinstance(d3.get("route"), Mapping) or not isinstance(d3.get("proposer"), Mapping):
+        raise BatchError("pins d3.route and d3.proposer are required")
     a4_pins = doc.get("a4_pins")
     if not isinstance(a4_pins, Mapping):
         raise BatchError("pins a4_pins is required")
@@ -147,17 +163,22 @@ def validate_pins(doc: Mapping[str, Any]) -> dict:
     memory = doc.get("memory")
     if not isinstance(memory, Mapping):
         raise BatchError("pins memory is required")
-    if not isinstance(memory.get("proposer_gpu_uuid"), str) or not memory["proposer_gpu_uuid"]:
-        raise BatchError("pins memory.proposer_gpu_uuid is required")
-    if not isinstance(memory.get("sidecar_gpu_uuid"), str) or not memory["sidecar_gpu_uuid"]:
-        raise BatchError("pins memory.sidecar_gpu_uuid is required")
+    for key in ("proposer_gpu_uuid", "sidecar_gpu_uuid"):
+        if not isinstance(memory.get(key), str) or not memory[key]:
+            raise BatchError(f"pins memory.{key} is required")
     if memory["proposer_gpu_uuid"] == memory["sidecar_gpu_uuid"]:
         raise BatchError("proposer and sidecar must be on distinct cards/UUIDs")
+    # Service-start floors (only for the service-start operation); the between-campaign
+    # running floors are separate and must be at least 2,048 MiB.
     for key, floor in (("proposer_min_free_mib", PROPOSER_MIN_FREE_MIB),
                        ("sidecar_min_free_mib", SIDECAR_MIN_FREE_MIB)):
         value = memory.get(key)
         if not _is_finite_number(value) or float(value) < floor:
-            raise BatchError(f"pins memory.{key} must be at least {floor} MiB")
+            raise BatchError(f"pins memory.{key} (service-start floor) must be at least {floor} MiB")
+    for key in ("proposer_running_min_free_mib", "sidecar_running_min_free_mib"):
+        value = memory.get(key, RUNNING_MIN_FREE_MIB)
+        if not _is_finite_number(value) or float(value) < RUNNING_MIN_FREE_MIB:
+            raise BatchError(f"pins memory.{key} must be at least {RUNNING_MIN_FREE_MIB} MiB")
     if not _is_finite_number(memory.get("poll_seconds")) or float(memory["poll_seconds"]) <= 0:
         raise BatchError("pins memory.poll_seconds must be positive")
     limits = doc.get("limits")
@@ -166,6 +187,8 @@ def validate_pins(doc: Mapping[str, Any]) -> dict:
     for key in LIMIT_KEYS:
         if not _is_finite_number(limits.get(key)) or float(limits[key]) < 0:
             raise BatchError(f"pins limits.{key} must be a non-negative finite number")
+    if float(limits["bounded_pair_hours_per_campaign"]) <= 0:
+        raise BatchError("pins limits.bounded_pair_hours_per_campaign must be positive")
     max_attempts = limits.get("max_attempts", 2)
     if type(max_attempts) is not int or not 1 <= max_attempts <= 2:
         raise BatchError("pins limits.max_attempts must be 1 or 2 (at most one retry per campaign)")
@@ -201,23 +224,18 @@ def load_pins(path: Path | str) -> tuple[dict, Path, str]:
 
 
 def _manifest_doc(item: Mapping[str, Any], pins: Mapping[str, Any]) -> dict:
-    doc = {
+    return {
         "schema": R.SCHEMA,
         "d3": copy.deepcopy(dict(pins["d3"])),
         "a4": {
-            "arm": item["arm"],
-            "code_commit": pins["code_commit"],
-            "start": {
-                "campaign_id": item["campaign_id"], "task": item["task"],
-                "start_seed": item["start_seed"], "repetition": 0,
-            },
-            "arm_order": list(item["arm_order"]),
-            "audit_seeds": list(item["audit_seeds"]),
+            "arm": item["arm"], "code_commit": pins["code_commit"],
+            "start": {"campaign_id": item["campaign_id"], "task": item["task"],
+                      "start_seed": item["start_seed"], "repetition": 0},
+            "arm_order": list(item["arm_order"]), "audit_seeds": list(item["audit_seeds"]),
             "max_attempts": int(pins["limits"].get("max_attempts", 2)),
             "pins": copy.deepcopy(dict(pins["a4_pins"])),
         },
     }
-    return doc
 
 
 def build_plan(roster: Mapping[str, Any], pins: Mapping[str, Any], *, repo_root: Path | str) -> list[dict]:
@@ -232,14 +250,12 @@ def build_plan(roster: Mapping[str, Any], pins: Mapping[str, Any], *, repo_root:
                 "arm_order": list(start["arm_order"]), "audit_seeds": list(start["audit_seeds"]),
             }
             doc = _manifest_doc(item, pins)
-            # Released §4A manifest validation, unchanged (including the d3 block).
             info = R.validate_manifest(doc, base_dir=Path(repo_root), repo_root=repo_root)
             if info.arm != arm or info.campaign_id != start["campaign_id"] or info.task != start["task"]:
                 raise BatchError("manifest validation bound a different start/arm")
             raw = (json.dumps(doc, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
             item.update({
-                "manifest_doc": doc,
-                "manifest_bytes": raw,
+                "manifest_doc": doc, "manifest_bytes": raw,
                 "manifest_sha256": hashlib.sha256(raw).hexdigest(),
                 "manifest_relpath": f"manifests/{len(items):03d}-{start['campaign_id']}-{arm}.json",
             })
@@ -264,8 +280,7 @@ def verify_checkout(repo_root: Path | str, expected_commit: str) -> None:
     head = _git(["rev-parse", "HEAD"], root).strip()
     if head != expected_commit:
         raise BatchError(f"checkout HEAD {head} differs from pinned code_commit {expected_commit}")
-    status = _git(["status", "--porcelain=v1", "--untracked-files=all"], root)
-    if status.strip():
+    if _git(["status", "--porcelain=v1", "--untracked-files=all"], root).strip():
         raise BatchError("checkout tree is not clean")
 
 
@@ -274,8 +289,7 @@ def verify_harness(harness_root: Path | str, expected_commit: str) -> None:
     head = _git(["rev-parse", "HEAD"], root).strip()
     if head != expected_commit:
         raise BatchError(f"harness HEAD {head} differs from pinned harness_commit {expected_commit}")
-    status = _git(["status", "--porcelain=v1", "--untracked-files=no"], root)
-    if status.strip():
+    if _git(["status", "--porcelain=v1", "--untracked-files=no"], root).strip():
         raise BatchError("harness checkout is dirty")
 
 
@@ -290,32 +304,171 @@ def _default_sidecar_probe(url: str) -> str:
     return str(payload["digest"])
 
 
-def verify_runtime_digests(pins: Mapping[str, Any], *, sidecar_probe: Callable[[str], str] | None = None) -> dict:
+def _proposer_health_url(pins: Mapping[str, Any]) -> str:
     runtime = pins["runtime"]
-    d3 = pins["d3"]
-    out: dict[str, str] = {}
-    model_path = Path(str(runtime["proposer_model_path"]))
-    if not model_path.is_file():
-        raise BatchError(f"running proposer model file missing: {model_path}")
-    model_sha = _sha256_file(model_path)
-    if model_sha != str(d3["proposer"]["model_sha256"]):
-        raise BatchError(f"proposer model sha256 {model_sha} differs from pinned {d3['proposer']['model_sha256']}")
-    out["proposer_model_sha256"] = model_sha
-    server_path = Path(str(runtime["proposer_server_path"]))
-    if not server_path.is_file():
-        raise BatchError(f"running proposer server file missing: {server_path}")
-    server_sha = _sha256_file(server_path)
-    if server_sha != str(d3["route"]["llama_server_sha256"]):
-        raise BatchError(f"proposer server sha256 {server_sha} differs from pinned {d3['route']['llama_server_sha256']}")
-    out["proposer_server_sha256"] = server_sha
-    url = str(runtime["sidecar_health_url"])
+    if isinstance(runtime.get("proposer_health_url"), str) and runtime["proposer_health_url"]:
+        url = runtime["proposer_health_url"]
+    else:
+        base = str(pins["d3"]["proposer"].get("base_url") or "")
+        parsed = urlparse(base)
+        path = parsed.path.rstrip("/")
+        if path.endswith("/v1"):
+            path = path[:-3]
+        url = f"{parsed.scheme}://{parsed.netloc}{path}/health"
+    parsed = urlparse(url)
+    if parsed.hostname not in ("127.0.0.1", "localhost", "::1") or parsed.scheme != "http":
+        raise BatchError("proposer health URL must be loopback http")
+    return url
+
+
+def _default_proposer_health(url: str) -> bool:
+    try:
+        with urllib.request.urlopen(url) as response:  # noqa: S310 - pinned loopback health endpoint
+            if response.status != 200:
+                return False
+            payload = _strict_json(response.read(), "proposer health")
+    except (OSError, ValueError):
+        return False
+    return isinstance(payload, Mapping) and payload.get("status") == "ok"
+
+
+def _proc_stat(pid: int) -> dict | None:
+    try:
+        text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    try:
+        rest = text[text.rindex(")") + 2:].split()
+        state = rest[0]
+        start_time = int(rest[19])
+    except (ValueError, IndexError):
+        return None
+    return {"state": state, "start_time": start_time}
+
+
+def _proc_start_time(pid: int) -> int | None:
+    info = _proc_stat(pid)
+    return None if info is None else info["start_time"]
+
+
+def _default_process_probe(pins: Mapping[str, Any]) -> dict:
+    url = _proposer_health_url(pins)
+    parsed = urlparse(url)
+    port = parsed.port or 80
+    try:
+        text = subprocess.run(["ss", "-ltnp", f"sport = :{port}"], capture_output=True, text=True,
+                              timeout=5, check=False).stdout
+        pids = EG.parse_ss_listeners(text, port)
+    except (OSError, subprocess.SubprocessError, EG.EndpointStop) as exc:
+        raise ProposerUnavailable(f"cannot identify proposer listener on port {port}: {exc}") from exc
+    if len(pids) != 1:
+        raise ProposerUnavailable(f"expected one proposer listener on port {port}, found {pids}")
+    pid = int(pids[0])
+    stat = _proc_stat(pid)
+    if stat is None or stat["state"] == "Z":
+        raise ProposerUnavailable(f"proposer pid {pid} is not running")
+    try:
+        exe = os.readlink(f"/proc/{pid}/exe")
+        raw_argv = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+    except OSError as exc:
+        raise ProposerUnavailable(f"cannot read proposer process {pid}: {exc}") from exc
+    argv = [part.decode("utf-8", errors="surrogateescape") for part in raw_argv if part]
+    if not argv:
+        raise ProposerUnavailable(f"proposer pid {pid} has an empty argv")
+    return {"pid": pid, "start_time": stat["start_time"], "exe": exe, "argv": argv}
+
+
+def verify_proposer_process(pins: Mapping[str, Any], *, health_probe: Callable[[str], Any] | None = None,
+                            process_probe: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
+                            digest_cache: dict | None = None) -> dict:
+    """Check health + running pid/start/exe/argv, then hash binaries once per process identity."""
+    url = _proposer_health_url(pins)
+    health = health_probe or _default_proposer_health
+    try:
+        ok = health(url)
+    except Exception as exc:  # noqa: BLE001 - any health-probe failure is temporary unavailability
+        raise ProposerUnavailable(f"proposer health probe failed: {exc}") from exc
+    if not ok:
+        raise ProposerUnavailable("proposer /health is not ready")
+    probe = process_probe or _default_process_probe
+    try:
+        info = probe(pins)
+    except ProposerUnavailable:
+        raise
+    except Exception as exc:  # noqa: BLE001 - process disappearance / /proc read race -> wait
+        raise ProposerUnavailable(f"proposer process probe failed: {exc}") from exc
+    if not isinstance(info, Mapping):
+        raise ProposerUnavailable("proposer process probe returned no mapping")
+    pid = info.get("pid")
+    start = info.get("start_time")
+    exe = info.get("exe")
+    argv = info.get("argv")
+    if type(pid) is not int or pid <= 0 or type(start) is not int or not isinstance(exe, str) \
+            or not isinstance(argv, (list, tuple)) or not argv:
+        raise ProposerUnavailable("proposer process identity is incomplete (pid/start_time/exe/argv)")
+    server_path = Path(str(pins["runtime"]["proposer_server_path"])).resolve()
+    model_path = Path(str(pins["runtime"]["proposer_model_path"])).resolve()
+    if Path(exe).resolve() != server_path:
+        raise ProposerUnavailable(f"proposer /proc/{pid}/exe {exe} is not the pinned server {server_path}")
+    argv = [str(x) for x in argv]
+    try:
+        argv0 = Path(argv[0]).resolve()
+    except OSError:
+        argv0 = Path(argv[0])
+    if argv0 != server_path:
+        raise ProposerUnavailable(f"proposer argv[0] {argv[0]} is not the pinned server {server_path}")
+    model_arg = None
+    for index, token in enumerate(argv):
+        if token in ("-m", "--model"):
+            if index + 1 < len(argv):
+                model_arg = argv[index + 1]
+            break
+        if token.startswith("--model="):
+            model_arg = token.split("=", 1)[1]
+            break
+    if model_arg is None or Path(model_arg).resolve() != model_path:
+        raise ProposerUnavailable(f"proposer argv model {model_arg!r} is not the pinned model {model_path}")
+    identity = (pid, start)
+    cache = digest_cache if digest_cache is not None else {}
+    cached = identity in cache
+    if cached:
+        hashes = cache[identity]
+    else:
+        if not model_path.is_file():
+            raise BatchError(f"pinned proposer model file missing: {model_path}")
+        if not server_path.is_file():
+            raise BatchError(f"pinned proposer server file missing: {server_path}")
+        model_sha = _sha256_file(model_path)
+        server_sha = _sha256_file(server_path)
+        if model_sha != str(pins["d3"]["proposer"]["model_sha256"]):
+            raise BatchError(f"proposer model sha256 {model_sha} differs from pinned")
+        if server_sha != str(pins["d3"]["route"]["llama_server_sha256"]):
+            raise BatchError(f"proposer server sha256 {server_sha} differs from pinned")
+        hashes = {"model_sha256": model_sha, "server_sha256": server_sha}
+        cache[identity] = hashes
+    return {"pid": pid, "start_time": start, "exe": str(exe), "argv": argv,
+            "model_sha256": hashes["model_sha256"], "server_sha256": hashes["server_sha256"],
+            "hashes_cached": cached}
+
+
+def verify_runtime_digests(pins: Mapping[str, Any], *, sidecar_probe: Callable[[str], str] | None = None,
+                           health_probe: Callable[[str], Any] | None = None,
+                           process_probe: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
+                           digest_cache: dict | None = None) -> dict:
+    proposer = verify_proposer_process(pins, health_probe=health_probe, process_probe=process_probe,
+                                       digest_cache=digest_cache)
+    url = str(pins["runtime"]["sidecar_health_url"])
     probe = sidecar_probe or _default_sidecar_probe
-    digest = probe(url)
+    try:
+        digest = probe(url)
+    except BatchError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - sidecar health failure is a hard pin/health STOP here
+        raise BatchError(f"sidecar health check failed at {url}: {exc}") from exc
     expected = str(pins["a4_pins"]["sidecar"]["expected_digest"])
     if digest != expected:
         raise BatchError(f"running sidecar digest {digest} differs from pinned {expected}")
-    out["sidecar_digest"] = digest
-    return out
+    return {"proposer": proposer, "sidecar_digest": digest}
 
 
 def _default_gpu_memory() -> dict[str, float]:
@@ -345,13 +498,13 @@ def _default_gpu_memory() -> dict[str, float]:
 def wait_for_memory(pins: Mapping[str, Any], *, memory_probe: Callable[[], Mapping[str, Any]] | None = None,
                     sleep: Callable[[float], None] = time.sleep,
                     on_wait: Callable[[Mapping[str, Any]], None] | None = None) -> dict:
-    """Wait (without a wall-clock deadline) until both cards meet their free-memory floors."""
+    """Wait until both cards keep the running-service floor (2,048 MiB) free."""
     cfg = pins["memory"]
     probe = memory_probe or _default_gpu_memory
     proposer_uuid = str(cfg["proposer_gpu_uuid"])
     sidecar_uuid = str(cfg["sidecar_gpu_uuid"])
-    proposer_floor = float(cfg["proposer_min_free_mib"])
-    sidecar_floor = float(cfg["sidecar_min_free_mib"])
+    proposer_floor = float(cfg.get("proposer_running_min_free_mib", RUNNING_MIN_FREE_MIB))
+    sidecar_floor = float(cfg.get("sidecar_running_min_free_mib", RUNNING_MIN_FREE_MIB))
     poll = float(cfg["poll_seconds"])
     waits = 0
     while True:
@@ -364,14 +517,13 @@ def wait_for_memory(pins: Mapping[str, Any], *, memory_probe: Callable[[], Mappi
         sidecar_free = readings[sidecar_uuid]
         if not _is_finite_number(proposer_free) or not _is_finite_number(sidecar_free):
             raise BatchError("GPU free-memory readings must be finite numbers")
-        ok = float(proposer_free) >= proposer_floor and float(sidecar_free) >= sidecar_floor
-        if ok:
+        if float(proposer_free) >= proposer_floor and float(sidecar_free) >= sidecar_floor:
             return {"proposer_free_mib": float(proposer_free), "sidecar_free_mib": float(sidecar_free),
-                    "waits": waits}
+                    "waits": waits, "proposer_floor_mib": proposer_floor, "sidecar_floor_mib": sidecar_floor}
         waits += 1
         if on_wait is not None:
-            on_wait({"proposer_free_mib": float(proposer_free), "sidecar_free_mib": float(sidecar_free),
-                     "waits": waits, "proposer_floor_mib": proposer_floor, "sidecar_floor_mib": sidecar_floor})
+            on_wait({"phase": "memory", "proposer_free_mib": float(proposer_free),
+                     "sidecar_free_mib": float(sidecar_free), "waits": waits})
         sleep(poll)
 
 
@@ -387,7 +539,83 @@ def _parse_utc(text: str, what: str) -> datetime:
     return value.astimezone(timezone.utc)
 
 
-def _terminal_usage(attempt_dir: Path, terminal: Mapping[str, Any]) -> dict:
+def _jsonl_objects(path: Path) -> list[dict]:
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        obj = json.loads(line)
+        if not isinstance(obj, dict):
+            raise ValueError("line is not a JSON object")
+        out.append(obj)
+    return out
+
+
+def _campaign_dirs(attempt_dir: Path, campaign_id: str | None) -> list[Path]:
+    base = attempt_dir / "chunk" / "campaigns"
+    if campaign_id:
+        exact = base / str(campaign_id)
+        if exact.is_dir():
+            return [exact]
+    if base.is_dir():
+        return sorted(p for p in base.iterdir() if p.is_dir())
+    return []
+
+
+def _count_runs(campaign_dirs: list[Path], terminal: Mapping[str, Any]) -> tuple[int, str]:
+    for filename in ("runs.jsonl", "ledger.jsonl"):
+        files = [d / filename for d in campaign_dirs if (d / filename).is_file()]
+        if not files:
+            continue
+        total = 0
+        try:
+            for path in files:
+                for obj in _jsonl_objects(path):
+                    record = obj.get("record", obj)
+                    if not isinstance(record, dict):
+                        raise ValueError("record is not an object")
+                    total += int(charged_runs_of(record))
+            return total, f"lost:{filename}"
+        except Exception:  # noqa: BLE001 - fall back to recorded terminal count
+            continue
+    return int(terminal.get("records_written", 0) or 0), "terminal.records_written"
+
+
+def _count_requests(campaign_dirs: list[Path]) -> tuple[int, str]:
+    event_files = [d / "events.jsonl" for d in campaign_dirs if (d / "events.jsonl").is_file()]
+    if event_files:
+        total = 0
+        try:
+            for path in event_files:
+                for event in _jsonl_objects(path):
+                    if event.get("event_type") in ("llm_call", "llm_call_failed"):
+                        total += 1
+            return total, "events.llm_call"
+        except Exception:  # noqa: BLE001 - try the call ledger next
+            pass
+    ledger_files = [d / "a4_ledger.jsonl" for d in campaign_dirs if (d / "a4_ledger.jsonl").is_file()]
+    if ledger_files:
+        try:
+            used = 0
+            seen = False
+            for path in ledger_files:
+                for obj in _jsonl_objects(path):
+                    record = obj.get("record", obj)
+                    if not isinstance(record, dict):
+                        raise ValueError("ledger record is not an object")
+                    charges = record.get("charges") or {}
+                    value = charges.get("llm_calls_used")
+                    if type(value) is int:
+                        used = max(used, value)
+                        seen = True
+            if seen:
+                return used, "a4_ledger.llm_calls_used"
+        except Exception:  # noqa: BLE001 - fall through to the cap
+            pass
+    return MAX_MANAGER_REQUESTS_PER_CAMPAIGN, "cap_unreadable"
+
+
+def _attempt_usage(attempt_dir: Path, terminal: Mapping[str, Any], *, usage_notes: list[dict]) -> dict:
     intent = _read_json(attempt_dir / "intent.json", "attempt intent")
     started = _parse_utc(intent.get("started_utc"), "intent.started_utc")
     completed = _parse_utc(terminal.get("completed_utc"), "terminal.completed_utc")
@@ -395,43 +623,186 @@ def _terminal_usage(attempt_dir: Path, terminal: Mapping[str, Any]) -> dict:
     if not math.isfinite(hours) or hours < 0:
         raise BatchError("attempt duration is negative or non-finite")
     summary_path = attempt_dir / "chunk" / "summary.json"
-    runs = int(terminal.get("records_written", 0) or 0)
-    requests = 0
     if summary_path.is_file():
         expected = terminal.get("chunk_summary_sha256")
         actual = _sha256_file(summary_path)
         if expected is not None and actual != expected:
             raise BatchError(f"chunk summary sha256 differs in {attempt_dir}")
         summary = _read_json(summary_path, "chunk summary")
-        if "worker_runs" in summary:
-            runs = int(summary["worker_runs"])
-        if "llm_calls" in summary:
-            requests = int(summary["llm_calls"] or 0)
+        runs = int(summary.get("worker_runs", terminal.get("records_written", 0)) or 0)
+        requests = int(summary.get("llm_calls", 0) or 0)
+        runs_source = "summary.worker_runs"
+        requests_source = "summary.llm_calls"
+    else:
+        cdirs = _campaign_dirs(attempt_dir, str(intent.get("campaign_id") or terminal.get("campaign_id") or ""))
+        runs, runs_source = _count_runs(cdirs, terminal)
+        requests, requests_source = _count_requests(cdirs)
+        if requests_source == "cap_unreadable":
+            note = {"attempt_dir": str(attempt_dir.resolve()),
+                    "reason": "event/call ledger unreadable; charged manager-request cap",
+                    "manager_requests": requests, "source": requests_source}
+            usage_notes.append(note)
     fits = AUDIT_FITS_PER_CAMPAIGN if terminal.get("status") == "COMPLETE" else 0
-    return {"pair_hours": hours, "charged_runs": runs, "manager_requests": requests, "audit_fits": fits}
+    return {"pair_hours": hours, "charged_runs": runs, "manager_requests": requests,
+            "audit_fits": fits, "runs_source": runs_source, "requests_source": requests_source}
 
 
 def _limit_stop_reason(usage: Mapping[str, Any], limits: Mapping[str, Any], attempt: int) -> str | None:
-    if usage["pair_hours_first"] >= float(limits["pair_hours_first"]):
-        return "pair_hours_first limit reached"
-    if usage["pair_hours_retry"] >= float(limits["pair_hours_retry"]):
-        return "pair_hours_retry limit reached"
-    if usage["manager_requests"] >= float(limits["manager_requests"]):
-        return "manager_requests limit reached"
-    if usage["charged_runs"] >= float(limits["charged_runs"]):
-        return "charged_runs limit reached"
-    if usage["audit_fits"] >= float(limits["audit_fits"]):
-        return "audit_fits limit reached"
-    # A campaign can spend at most 20 charged runs, 80 manager requests and 20 audit fits.
-    if usage["charged_runs"] + MAX_CHARGED_RUNS_PER_CAMPAIGN > float(limits["charged_runs"]):
-        return "charged_runs hard cap would be exceeded by the next campaign"
-    if usage["manager_requests"] + MAX_MANAGER_REQUESTS_PER_CAMPAIGN > float(limits["manager_requests"]):
-        return "manager_requests hard cap would be exceeded by the next campaign"
+    bound = float(limits["bounded_pair_hours_per_campaign"])
+    if attempt == 1:
+        if usage["pair_hours_first"] + bound > float(limits["pair_hours_first"]):
+            return "pair_hours_first limit would be passed by the bounded next campaign"
+        if usage["charged_runs_first"] + MAX_CHARGED_RUNS_PER_CAMPAIGN > float(limits["charged_runs_first"]):
+            return "charged_runs_first hard cap would be exceeded by the next campaign"
+        if usage["manager_requests_first"] + MAX_MANAGER_REQUESTS_PER_CAMPAIGN > float(limits["manager_requests_first"]):
+            return "manager_requests_first hard cap would be exceeded by the next campaign"
+    else:
+        if usage["pair_hours_retry"] + bound > float(limits["pair_hours_retry"]):
+            return "pair_hours_retry limit would be passed by the bounded next retry"
+        if usage["charged_runs_retry"] + MAX_CHARGED_RUNS_PER_CAMPAIGN > float(limits["charged_runs_retry"]):
+            return "charged_runs_retry hard cap would be exceeded by the next retry"
+        if usage["manager_requests_retry"] + MAX_MANAGER_REQUESTS_PER_CAMPAIGN > float(limits["manager_requests_retry"]):
+            return "manager_requests_retry hard cap would be exceeded by the next retry"
     if usage["audit_fits"] + AUDIT_FITS_PER_CAMPAIGN > float(limits["audit_fits"]):
         return "audit_fits hard cap would be exceeded by the next campaign"
-    if attempt == 2 and usage["pair_hours_retry"] >= float(limits["pair_hours_retry"]):
-        return "pair_hours_retry limit reached"
     return None
+
+
+def _reconciliation_path(attempt_dir: Path) -> Path:
+    return attempt_dir.parent / f"{attempt_dir.name}.reconciliation.json"
+
+
+def _file_digests(root: Path) -> dict[str, str]:
+    out = {}
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        out[path.relative_to(root).as_posix()] = _sha256_file(path)
+    return out
+
+
+def _last_event(attempt_dir: Path) -> dict | None:
+    candidates = sorted(attempt_dir.rglob("events.jsonl"))
+    for name in ("a4_ledger.jsonl", "ledger.jsonl"):
+        candidates.extend(sorted(attempt_dir.rglob(name)))
+    for path in candidates:
+        try:
+            lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        except OSError:
+            continue
+        if not lines:
+            continue
+        raw = lines[-1]
+        try:
+            event = json.loads(raw)
+        except ValueError:
+            event = raw[:300]
+        return {"path": path.relative_to(attempt_dir).as_posix(), "event": event}
+    return None
+
+
+def _default_process_info(pid: int) -> dict:
+    stat = _proc_stat(pid)
+    if stat is not None:
+        return {"alive": stat["state"] != "Z", "start_time": stat["start_time"]}
+    if Path("/proc").is_dir():
+        # Linux without this pid in /proc: gone.
+        return {"alive": False, "start_time": None}
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return {"alive": False, "start_time": None}
+    except PermissionError:
+        return {"alive": True, "start_time": None}
+    return {"alive": True, "start_time": None}
+
+
+def reconcile_attempt(attempt_dir: Path | str, reason: str, *,
+                      process_info: Callable[[int], Mapping[str, Any]] | None = None) -> dict:
+    """Explicitly reconcile a killed attempt (intent without terminal); never automatic.
+
+    Verifies the recorded process is gone, leaves the attempt directory untouched, and writes
+    a sibling reconciliation record with file digests, last event and reason.  The record counts
+    as a lost attempt (so the campaign can take its one retry in a fresh attempt directory).
+    """
+    adir = Path(attempt_dir).resolve()
+    if not adir.is_dir():
+        raise BatchError(f"attempt directory missing: {adir}")
+    if not isinstance(reason, str) or not reason.strip():
+        raise BatchError("a non-empty reconciliation reason is required")
+    intent_path = adir / "intent.json"
+    if not intent_path.is_file():
+        raise BatchError(f"{adir}: intent.json missing")
+    if (adir / "terminal.json").exists():
+        raise BatchError(f"{adir}: terminal.json already exists; reconciliation applies only to a killed attempt")
+    recon_path = _reconciliation_path(adir)
+    if recon_path.exists():
+        raise BatchError(f"reconciliation record already exists: {recon_path}")
+    intent = _read_json(intent_path, "attempt intent")
+    pid = intent.get("pid")
+    if type(pid) is not int or pid <= 0:
+        raise BatchError("intent.json has no recorded process pid; cannot prove the process is gone")
+    probe = process_info or _default_process_info
+    try:
+        observed = probe(pid)
+    except Exception as exc:  # noqa: BLE001 - cannot verify gone -> refuse
+        raise BatchError(f"cannot check recorded process {pid}: {exc}") from exc
+    if not isinstance(observed, Mapping) or "alive" not in observed:
+        raise BatchError("process check returned no alive flag")
+    if observed.get("alive") is not False:
+        raise BatchError(f"recorded process {pid} is still alive or uncertain; refusing reconciliation")
+    recorded_start = intent.get("process_start_time")
+    observed_start = observed.get("start_time")
+    if recorded_start is not None and observed_start is not None and recorded_start != observed_start:
+        # pid reused by a different process: the recorded process is gone.
+        pass
+    elif recorded_start is not None and Path("/proc").is_dir() and observed_start == recorded_start:
+        raise BatchError(f"recorded process {pid} is still running; refusing reconciliation")
+    record = {
+        "schema": RECON_SCHEMA,
+        "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "attempt_dir": str(adir),
+        "attempt": intent.get("attempt"),
+        "manifest_sha256": intent.get("manifest_sha256"),
+        "campaign_id": intent.get("campaign_id"),
+        "arm": intent.get("arm"),
+        "reason": reason.strip(),
+        "status": "INFRASTRUCTURE_STOP", "retry_allowed": True,
+        "process": {"pid": pid, "recorded_start_time": recorded_start,
+                    "observed_start_time": observed_start, "alive": False},
+        "intent_sha256": _sha256_file(intent_path),
+        "file_digests": _file_digests(adir),
+        "last_event": _last_event(adir),
+        "counts_as": "lost_attempt",
+        "automatic": False,
+    }
+    raw = (json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+    _write_exclusive(recon_path, raw)
+    return record
+
+
+def _validate_reconciliation(recon_path: Path, adir: Path, item: Mapping[str, Any], number: int) -> dict:
+    recon = _read_json(recon_path, "reconciliation record")
+    if recon.get("schema") != RECON_SCHEMA:
+        raise BatchError(f"{recon_path}: unexpected reconciliation schema")
+    if not isinstance(recon.get("reason"), str) or not recon["reason"].strip():
+        raise BatchError(f"{recon_path}: reconciliation has no reason")
+    if Path(str(recon.get("attempt_dir") or "")).resolve() != adir.resolve():
+        raise BatchError(f"{recon_path}: reconciliation names a different attempt directory")
+    intent_path = adir / "intent.json"
+    if recon.get("intent_sha256") != _sha256_file(intent_path):
+        raise BatchError(f"{recon_path}: intent digest differs")
+    if recon.get("manifest_sha256") != item["manifest_sha256"]:
+        raise BatchError(f"{recon_path}: manifest digest differs from the batch manifest")
+    if recon.get("campaign_id") != item["campaign_id"] or recon.get("arm") != item["arm"]:
+        raise BatchError(f"{recon_path}: campaign/arm differs")
+    if recon.get("attempt") != number:
+        raise BatchError(f"{recon_path}: attempt number differs")
+    if not isinstance(recon.get("process"), Mapping) or recon["process"].get("alive") is not False:
+        raise BatchError(f"{recon_path}: reconciliation does not record the process gone")
+    recorded = recon.get("file_digests")
+    current = _file_digests(adir)
+    if not isinstance(recorded, Mapping) or dict(recorded) != current:
+        raise BatchError(f"{recon_path}: attempt directory files changed after reconciliation")
+    return recon
 
 
 def _scan_item(item: Mapping[str, Any], out: Path, max_attempts: int) -> list[dict]:
@@ -444,29 +815,53 @@ def _scan_item(item: Mapping[str, Any], out: Path, max_attempts: int) -> list[di
                 if extra.exists():
                     raise BatchError(f"{extra}: non-contiguous attempt directory")
             break
-        if not adir.is_dir() or not (adir / "intent.json").is_file() or not (adir / "terminal.json").is_file():
-            raise BatchError(f"{adir}: existing attempt directory is incomplete; never re-entered")
-        terminal = _read_json(adir / "terminal.json", "terminal")
-        if terminal.get("schema") != R.TERMINAL_SCHEMA:
-            raise BatchError(f"{adir}: unexpected terminal schema")
-        if terminal.get("manifest_sha256") != item["manifest_sha256"]:
-            raise BatchError(f"{adir}: terminal manifest digest differs from the batch manifest")
-        if terminal.get("attempt") != number:
-            raise BatchError(f"{adir}: terminal attempt number differs")
-        if terminal.get("arm") != item["arm"] or terminal.get("campaign_id") != item["campaign_id"]:
-            raise BatchError(f"{adir}: terminal arm/campaign differs")
-        status = terminal.get("status")
-        if status not in ("COMPLETE", "INFRASTRUCTURE_STOP", "STOP"):
-            raise BatchError(f"{adir}: unknown terminal status {status!r}")
+        if not adir.is_dir():
+            raise BatchError(f"{adir}: attempt path is not a directory")
+        intent_path = adir / "intent.json"
+        terminal_path = adir / "terminal.json"
+        recon_path = _reconciliation_path(adir)
+        if not intent_path.is_file():
+            raise BatchError(f"{adir}: existing attempt directory has no intent.json; never re-entered")
+        if terminal_path.is_file():
+            if recon_path.exists():
+                raise BatchError(f"{adir}: both terminal and reconciliation records exist")
+            terminal = _read_json(terminal_path, "terminal")
+            if terminal.get("schema") != R.TERMINAL_SCHEMA:
+                raise BatchError(f"{adir}: unexpected terminal schema")
+            if terminal.get("manifest_sha256") != item["manifest_sha256"]:
+                raise BatchError(f"{adir}: terminal manifest digest differs from the batch manifest")
+            if terminal.get("attempt") != number:
+                raise BatchError(f"{adir}: terminal attempt number differs")
+            if terminal.get("arm") != item["arm"] or terminal.get("campaign_id") != item["campaign_id"]:
+                raise BatchError(f"{adir}: terminal arm/campaign differs")
+            status = terminal.get("status")
+            if status not in ("COMPLETE", "INFRASTRUCTURE_STOP", "STOP"):
+                raise BatchError(f"{adir}: unknown terminal status {status!r}")
+            row = {"number": number, "dir": adir, "path": terminal_path, "terminal": terminal,
+                   "reconciled": False}
+        elif recon_path.is_file():
+            recon = _validate_reconciliation(recon_path, adir, item, number)
+            terminal = {
+                "schema": R.TERMINAL_SCHEMA, "status": "INFRASTRUCTURE_STOP", "retry_allowed": True,
+                "error": f"reconciled lost attempt: {recon['reason']}", "out_dir": str(adir),
+                "manifest_sha256": item["manifest_sha256"], "attempt": number,
+                "arm": item["arm"], "campaign_id": item["campaign_id"],
+                "completed_utc": recon["utc"], "_reconciled": True,
+            }
+            row = {"number": number, "dir": adir, "path": recon_path, "terminal": terminal,
+                   "reconciled": True}
+        else:
+            raise BatchError(f"{adir}: incomplete attempt directory (intent without terminal); never re-entered "
+                             "without the explicit reconciliation command")
         if found:
             prev = found[-1]["terminal"]
-            if prev["status"] == "COMPLETE" or prev["status"] == "STOP":
+            if prev["status"] in ("COMPLETE", "STOP"):
                 raise BatchError(f"{adir}: an attempt exists after a terminal {prev['status']}")
             if prev["status"] == "INFRASTRUCTURE_STOP" and prev.get("retry_allowed") is not True:
                 raise BatchError(f"{adir}: retry exists after a non-retryable infrastructure stop")
-        found.append({"number": number, "dir": adir, "path": adir / "terminal.json", "terminal": terminal})
-        if status in ("COMPLETE", "STOP") or (status == "INFRASTRUCTURE_STOP" and terminal.get("retry_allowed") is not True):
-            # Any later attempt directory would now be invalid; the next loop iteration catches it.
+        found.append(row)
+        if row["terminal"]["status"] in ("COMPLETE", "STOP") or \
+                row["terminal"].get("retry_allowed") is not True:
             continue
     return found
 
@@ -482,26 +877,38 @@ def _load_observed(pins: Mapping[str, Any], observed: Mapping[str, Any] | None) 
     return _read_json(Path(str(path)), "observed hardware record")
 
 
+def _write_batch_result(out: Path, result: Mapping[str, Any]) -> None:
+    try:
+        target = out / "batch_result.json"
+        tmp = out / "batch_result.json.tmp"
+        raw = (json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+        tmp.write_bytes(raw)
+        os.replace(tmp, target)
+    except OSError:
+        pass  # a result write failure must not hide the terminal/budget record
+
+
 def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | str, *,
               dry_run: bool = False,
               observed: Mapping[str, Any] | None = None,
               campaign_runner: Callable[..., Mapping[str, Any]] | None = None,
               memory_probe: Callable[[], Mapping[str, Any]] | None = None,
               sidecar_probe: Callable[[str], str] | None = None,
+              health_probe: Callable[[str], Any] | None = None,
+              process_probe: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
               sleep: Callable[[float], None] = time.sleep,
               repo_root: Path | str | None = None,
               harness_root: Path | str | None = None,
-              on_wait: Callable[[Mapping[str, Any]], None] | None = None) -> dict:
+              on_wait: Callable[[Mapping[str, Any]], None] | None = None,
+              acknowledge_stop_digests: list[str] | tuple[str, ...] | None = None) -> dict:
     pins, pins_dir, pins_sha = load_pins(pins_path)
     roster = _load_roster(roster_path)
     root = Path(repo_root or pins.get("repo_root") or os.getcwd()).resolve()
     hroot = Path(harness_root or pins.get("harness_root") or default_harness_root()).resolve()
     items = build_plan(roster, pins, repo_root=root)
     plan_summary = {
-        "schema": PLAN_SCHEMA,
-        "dry_run": bool(dry_run),
-        "roster_sha256": roster["roster_sha256"],
-        "pins_sha256": pins_sha,
+        "schema": PLAN_SCHEMA, "dry_run": bool(dry_run),
+        "roster_sha256": roster["roster_sha256"], "pins_sha256": pins_sha,
         "campaigns": len(items),
         "manifests": [
             {key: item[key] for key in ("order", "campaign_id", "task", "start_seed", "arm",
@@ -511,6 +918,12 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
     }
     if dry_run:
         return plan_summary
+
+    acks: set[str] = set()
+    for digest in acknowledge_stop_digests or ():
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise BatchError("acknowledged stop digest must be a full 64-hex sha256")
+        acks.add(digest)
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -529,36 +942,71 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
     code_commit = str(pins["code_commit"])
     harness_commit = str(pins["d3"]["harness_commit"])
     runner = campaign_runner or R.run_campaign_from_manifest
+    poll = float(pins["memory"]["poll_seconds"])
 
     usage = {"pair_hours_first": 0.0, "pair_hours_retry": 0.0,
-             "charged_runs": 0, "manager_requests": 0, "audit_fits": 0}
+             "charged_runs_first": 0, "charged_runs_retry": 0,
+             "manager_requests_first": 0, "manager_requests_retry": 0, "audit_fits": 0}
     accounted: set[str] = set()
+    usage_notes: list[dict] = []
+    acknowledged_stops: list[dict] = []
     completed = 0
+    campaigns_stopped = 0
     attempts_run = 0
-    stop_reason: str | None = None
-    stop_status = "COMPLETE"
     last_campaign: dict | None = None
+    digest_cache: dict = {}
+    service_wait = {"waits": 0}
 
     def account(attempt_dir: Path, terminal: Mapping[str, Any]) -> None:
         key = str(attempt_dir.resolve())
         if key in accounted:
             return
         accounted.add(key)
-        part = _terminal_usage(attempt_dir, terminal)
-        bucket = "pair_hours_first" if terminal.get("attempt") == 1 else "pair_hours_retry"
-        usage[bucket] += part["pair_hours"]
-        usage["charged_runs"] += part["charged_runs"]
-        usage["manager_requests"] += part["manager_requests"]
+        part = _attempt_usage(attempt_dir, terminal, usage_notes=usage_notes)
+        suffix = "first" if int(terminal.get("attempt") or 1) == 1 else "retry"
+        usage[f"pair_hours_{suffix}"] += part["pair_hours"]
+        usage[f"charged_runs_{suffix}"] += part["charged_runs"]
+        usage[f"manager_requests_{suffix}"] += part["manager_requests"]
         usage["audit_fits"] += part["audit_fits"]
 
     def finish(status: str, reason: str | None = None) -> dict:
-        return {
+        result = {
             "schema": RESULT_SCHEMA, "status": status, "stop_reason": reason,
             "campaigns_total": len(items), "campaigns_completed": completed,
+            "campaigns_stopped": campaigns_stopped,
             "attempts_run": attempts_run, "usage": dict(usage), "limits": dict(limits),
+            "usage_notes": list(usage_notes), "acknowledged_stops": list(acknowledged_stops),
             "last_campaign": last_campaign, "manifests_dir": str(manifests_dir),
             "roster_sha256": roster["roster_sha256"], "pins_sha256": pins_sha,
+            "service_waits": service_wait["waits"],
         }
+        _write_batch_result(out, result)
+        return result
+
+    def wait_ready() -> dict:
+        while True:
+            try:
+                runtime_info = verify_runtime_digests(
+                    pins, sidecar_probe=sidecar_probe, health_probe=health_probe,
+                    process_probe=process_probe, digest_cache=digest_cache)
+            except ProposerUnavailable as exc:
+                service_wait["waits"] += 1
+                if on_wait is not None:
+                    on_wait({"phase": "proposer", "reason": str(exc), "waits": service_wait["waits"]})
+                sleep(poll)
+                continue
+            mem = wait_for_memory(pins, memory_probe=memory_probe, sleep=sleep, on_wait=on_wait)
+            try:
+                runtime_info = verify_runtime_digests(
+                    pins, sidecar_probe=sidecar_probe, health_probe=health_probe,
+                    process_probe=process_probe, digest_cache=digest_cache)
+            except ProposerUnavailable as exc:
+                service_wait["waits"] += 1
+                if on_wait is not None:
+                    on_wait({"phase": "proposer", "reason": str(exc), "waits": service_wait["waits"]})
+                sleep(poll)
+                continue
+            return {"runtime": runtime_info, "memory": mem}
 
     for item in items:
         while True:
@@ -569,23 +1017,43 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             for row in existing:
                 account(row["dir"], row["terminal"])
             if existing:
-                last = existing[-1]["terminal"]
+                last_row = existing[-1]
+                last = last_row["terminal"]
                 if last.get("status") == "COMPLETE":
                     completed += 1
                     last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
-                                     "attempt": existing[-1]["number"], "status": "COMPLETE"}
+                                     "attempt": last_row["number"], "status": "COMPLETE"}
                     break
                 if last.get("status") == "STOP":
-                    stop_status, stop_reason = "CAMPAIGN_STOP", str(last.get("error") or "campaign STOP")
+                    stopped_path = last_row["path"]
+                    digest = _sha256_file(stopped_path)
+                    marker = out / "acknowledged_stops" / f"{digest}.json"
+                    if digest not in acks and not marker.is_file():
+                        stop_status = "CAMPAIGN_STOP"
+                        stop_reason = str(last.get("error") or "campaign STOP")
+                        last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
+                                         "attempt": last_row["number"], "status": "STOP"}
+                        return finish(stop_status, stop_reason)
+                    if not marker.is_file():
+                        marker_doc = {
+                            "schema": "paperb_a4_acknowledged_stop/v1", "terminal_sha256": digest,
+                            "terminal_path": str(stopped_path), "campaign_id": item["campaign_id"],
+                            "arm": item["arm"], "attempt": last_row["number"],
+                            "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        }
+                        _write_exclusive(marker, (json.dumps(marker_doc, indent=1, sort_keys=True) + "\n").encode())
+                    campaigns_stopped += 1
+                    acknowledged_stops.append({"terminal_sha256": digest, "campaign_id": item["campaign_id"],
+                                               "arm": item["arm"], "attempt": last_row["number"]})
                     last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
-                                     "attempt": existing[-1]["number"], "status": "STOP"}
-                    return finish(stop_status, stop_reason)
+                                     "attempt": last_row["number"], "status": "STOP_ACKNOWLEDGED"}
+                    break
                 if (last.get("status") == "INFRASTRUCTURE_STOP"
-                        and (existing[-1]["number"] >= max_attempts or last.get("retry_allowed") is not True)):
+                        and (last_row["number"] >= max_attempts or last.get("retry_allowed") is not True)):
                     stop_status = "INFRASTRUCTURE_STOP"
                     stop_reason = f"retry exhausted or not allowed: {last.get('error')}"
                     last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
-                                     "attempt": existing[-1]["number"], "status": "INFRASTRUCTURE_STOP"}
+                                     "attempt": last_row["number"], "status": "INFRASTRUCTURE_STOP"}
                     return finish(stop_status, stop_reason)
 
             next_attempt = len(existing) + 1
@@ -597,8 +1065,13 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             try:
                 verify_checkout(root, code_commit)
                 verify_harness(hroot, harness_commit)
-                verify_runtime_digests(pins, sidecar_probe=sidecar_probe)
-                wait_for_memory(pins, memory_probe=memory_probe, sleep=sleep, on_wait=on_wait)
+                ready = wait_ready()
+            except (BatchError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
+                return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {exc}")
+            # A wait may have lasted; check the static checkout/harness once more before starting.
+            try:
+                verify_checkout(root, code_commit)
+                verify_harness(hroot, harness_commit)
             except (BatchError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
                 return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {exc}")
 
@@ -625,20 +1098,36 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                         return finish("STOPPED", f"runner returned no terminal record: {exc}")
                 else:
                     return finish("STOPPED", "runner returned no terminal record")
-            # Re-scan on the next while iteration; it validates and accounts the new terminal.
     return finish("COMPLETE", None)
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--roster", required=True, type=Path)
-    ap.add_argument("--pins", required=True, type=Path)
+    ap.add_argument("--roster", type=Path)
+    ap.add_argument("--pins", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--observed", type=Path)
     ap.add_argument("--repo-root", type=Path)
     ap.add_argument("--harness-root", type=Path)
+    ap.add_argument("--acknowledge-stop", action="append", default=[],
+                    help="terminal sha256 to acknowledge so the batch continues with the next pair")
+    ap.add_argument("--reconcile-attempt", type=Path,
+                    help="explicitly reconcile a killed attempt (intent without terminal)")
+    ap.add_argument("--reason", help="reason recorded in a reconciliation record")
     args = ap.parse_args(argv)
+    if args.reconcile_attempt is not None:
+        if not args.reason:
+            ap.error("--reconcile-attempt requires --reason")
+        try:
+            record = reconcile_attempt(args.reconcile_attempt, args.reason)
+        except (BatchError, OSError, ValueError) as exc:
+            print(f"STOP: {exc}")
+            return 2
+        print(json.dumps(record, indent=1, sort_keys=True, allow_nan=False))
+        return 0
+    if args.roster is None or args.pins is None:
+        ap.error("--roster and --pins are required")
     if not args.dry_run and args.out is None:
         ap.error("--out is required unless --dry-run is given")
     try:
@@ -647,6 +1136,7 @@ def main(argv=None) -> int:
             args.roster, args.pins, args.out if args.out is not None else Path("-"),
             dry_run=args.dry_run, observed=observed,
             repo_root=args.repo_root, harness_root=args.harness_root,
+            acknowledge_stop_digests=args.acknowledge_stop,
         )
     except (BatchError, RS.RosterError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
         print(f"STOP: {exc}")

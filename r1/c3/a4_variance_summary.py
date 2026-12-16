@@ -166,65 +166,91 @@ def summarize_audits(audits: Mapping[str, Any]) -> dict:
     total_df = 0
     sat_num = 0.0
     sat_den = 0.0
+    degenerate = False
     for task in TASKS:
         values = diffs[task]
         n = len(values)
         if n < 2:
-            raise VarianceSummaryError(f"{task}: degenerate variance ({n} complete pairs)")
-        df = n - 1
-        mean = math.fsum(values) / n
-        residuals = [value - mean for value in values]
-        ss = math.fsum(r * r for r in residuals)
-        variance = ss / df
-        if not math.isfinite(variance) or variance <= 0:
-            raise VarianceSummaryError(f"{task}: degenerate or non-finite variance")
-        largest = max(abs(r) for r in residuals)
-        task_rows.append({
+            degenerate = True
+            residuals: list[float] = []
+            if n == 1:
+                residuals = [0.0]
+            variance = None
+            df = max(n - 1, 0)
+            largest = max((abs(r) for r in residuals), default=None)
+        else:
+            df = n - 1
+            mean = math.fsum(values) / n
+            residuals = [value - mean for value in values]
+            ss = math.fsum(r * r for r in residuals)
+            variance = ss / df
+            largest = max(abs(r) for r in residuals)
+            if not math.isfinite(variance) or variance <= 0:
+                degenerate = True
+            else:
+                total_ss += ss
+                total_df += df
+                sat_num += df * variance
+                sat_den += df * variance * variance
+        row = {
             "task": task,
-            "sample_variance": _q(variance),
+            "sample_variance": None if variance is None else _q(variance),
             "df": int(df),
-            "largest_abs_centred_residual": _q(largest),
+            "largest_abs_centred_residual": None if largest is None else _q(largest),
             "support_count": int(support[task]),
             "failure_count": int(failures[task]),
-        })
-        total_ss += ss
-        total_df += df
-        sat_num += df * variance
-        sat_den += df * variance * variance
-    if total_df <= 0 or sat_den <= 0 or total_ss <= 0:
-        raise VarianceSummaryError("degenerate pooled variance")
-    pooled_variance = total_ss / total_df
-    pooled_rms_sd = math.sqrt(pooled_variance)
-    df_eff = (sat_num * sat_num) / sat_den
-    if not math.isfinite(df_eff) or df_eff <= 0:
-        raise VarianceSummaryError("invalid Satterthwaite effective df")
-    lower_chi2 = float(stats.chi2.ppf(UPPER_CHI2_QUANTILE, df_eff))
-    if not math.isfinite(lower_chi2) or lower_chi2 <= 0:
-        raise VarianceSummaryError("invalid lower chi-square quantile")
-    upper_variance = pooled_variance * df_eff / lower_chi2
-    upper_planning_sd = math.sqrt(upper_variance)
-    n_per_task, starts_total, power_at_n = _planning_starts(upper_planning_sd)
-    summary = {
+        }
+        task_rows.append(row)
+
+    estimable = total_df > 0 and total_ss > 0 and sat_num > 0 and sat_den > 0
+    summary: dict[str, Any] = {
         "schema": SCHEMA,
         "k": K,
+        "status": "DEGENERATE" if degenerate else "OK",
         "tasks": task_rows,
         "support_count": int(sum(support.values())),
         "failure_count": int(sum(failures.values())),
-        "largest_abs_centred_residual": _q(max(row["largest_abs_centred_residual"] for row in task_rows)),
-        "pooled_rms_sd": _q(pooled_rms_sd),
-        "pooled_df": int(total_df),
-        "satterthwaite_df": _q(df_eff),
-        "upper_90_variance_allowance": _q(upper_variance),
-        "upper_planning_sd": _q(upper_planning_sd),
-        "planning_margin": float(PLANNING_MARGIN),
-        "planning_target_power": float(TARGET_POWER),
-        "min_starts_per_task": int(MIN_STARTS_PER_TASK),
-        "starts_per_task": int(n_per_task),
-        "starts_total": int(starts_total),
-        "planning_power": _q(power_at_n),
+        "largest_abs_centred_residual": _q(max(
+            (row["largest_abs_centred_residual"] for row in task_rows
+             if row["largest_abs_centred_residual"] is not None), default=0.0)),
     }
+    if estimable:
+        pooled_variance = total_ss / total_df
+        pooled_rms_sd = math.sqrt(pooled_variance)
+        df_eff = (sat_num * sat_num) / sat_den
+        if not math.isfinite(df_eff) or df_eff <= 0:
+            raise VarianceSummaryError("invalid Satterthwaite effective df")
+        lower_chi2 = float(stats.chi2.ppf(UPPER_CHI2_QUANTILE, df_eff))
+        if not math.isfinite(lower_chi2) or lower_chi2 <= 0:
+            raise VarianceSummaryError("invalid lower chi-square quantile")
+        upper_variance = pooled_variance * df_eff / lower_chi2
+        upper_planning_sd = math.sqrt(upper_variance)
+        summary.update({
+            "pooled_rms_sd": _q(pooled_rms_sd),
+            "pooled_df": int(total_df),
+            "satterthwaite_df": _q(df_eff),
+            "upper_90_variance_allowance": _q(upper_variance),
+            "upper_planning_sd": _q(upper_planning_sd),
+            "planning_margin": float(PLANNING_MARGIN),
+            "planning_target_power": float(TARGET_POWER),
+            "min_starts_per_task": int(MIN_STARTS_PER_TASK),
+        })
+    else:
+        summary.update({
+            "pooled_rms_sd": None, "pooled_df": int(total_df),
+            "satterthwaite_df": None, "upper_90_variance_allowance": None,
+            "upper_planning_sd": None, "planning_margin": float(PLANNING_MARGIN),
+            "planning_target_power": float(TARGET_POWER),
+            "min_starts_per_task": int(MIN_STARTS_PER_TASK),
+        })
+    if not degenerate and estimable:
+        n_per_task, starts_total, power_at_n = _planning_starts(upper_planning_sd)
+        summary.update({
+            "starts_per_task": int(n_per_task),
+            "starts_total": int(starts_total),
+            "planning_power": _q(power_at_n),
+        })
     return summary
-
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
