@@ -1,0 +1,26 @@
+import sys,json,collections,numpy as np
+from scipy.optimize import minimize_scalar
+D='/ceph/dwong/qwen4_20261206/roster-decision-20261207/'; J=lambda p:[json.loads(l) for l in open(p) if l.strip()]
+T={d['proposal_id']:d for d in J(D+'dev.targets.jsonl')}; g=collections.defaultdict(list); [g[r['node']].append(r['y']) for r in J(D+'train.targets.jsonl')]
+F={r['root_id']:r['fold'] for r in json.load(open('/ceph/dwong/m1-scoring-20261216/data/folds.json'))['roots']}
+A=json.load(sys.stdin); rng=np.random.default_rng(7)
+cd=lambda P:P[:,1:]/P[:,1:].sum(1,keepdims=True)
+def tmp(Q,t):
+    z=np.log(np.maximum(Q,1e-12))/t; z-=z.max(1,keepdims=True); e=np.exp(z); return e/e.sum(1,keepdims=True)
+out={}
+for n,R in A.items():
+    R=sorted(R,key=lambda r:r['proposal_id']); Y=np.array([T[r['proposal_id']]['y'] for r in R]); st=np.array([r['instance'] for r in R]); nd=np.array([r['node'] for r in R]); fo=np.array([F[s] for s in st])
+    sc=lambda Q:.5*((np.cumsum(Q,1)[:,:-1]-np.cumsum(cd(Y),1)[:,:-1])**2).mean(1)
+    S0=sorted(set(st)); tk={s:nd[st==s][0] for s in S0}; by=collections.defaultdict(list); [by[tk[s]].append(s) for s in S0]
+    te=lambda v,dr=None:np.mean([np.mean([v[s] for s in ((by[t]) if dr is None else dr[t])]) for t in by])
+    pr=lambda x:{s:x[st==s].mean() for s in S0}
+    res={}
+    for k in('with_edit','without_edit'):
+        Q=cd(np.array([r[k] for r in R])); C=np.empty_like(Q); ts=[]
+        for f in range(3):
+            m=fo!=f; o=minimize_scalar(lambda a:-(cd(Y)[m]*np.log(np.maximum(tmp(Q[m],np.exp(a)),1e-12))).sum(1).mean(),bounds=(-3,3),method='bounded'); ts.append(round(float(np.exp(o.x)),3)); C[~m]=tmp(Q[~m],np.exp(o.x))
+        res[k]=sc(C); print(n,k,'cal cond task-equal',round(te(pr(res[k])),6),'T',ts)
+    B=sc(cd(np.array([np.mean(g[x],0) for x in nd])))
+    for lab,x in(('with-without',res['with_edit']-res['without_edit']),('with-trainmean',res['with_edit']-B)):
+        p=pr(x); bs=[te(p,{t:[by[t][i] for i in rng.integers(0,len(by[t]),len(by[t]))] for t in by}) for _ in range(4000)]
+        print('  ',lab,round(te(p),6),np.percentile(bs,[2.5,97.5]).round(6).tolist(),'tasks<0',sum(np.mean([p[s] for s in by[t]])<0 for t in by),'starts<0',sum(v<0 for v in p.values()),'/21')

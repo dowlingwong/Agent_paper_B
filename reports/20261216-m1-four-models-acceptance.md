@@ -30,3 +30,17 @@ GLiDE has the lowest total error of the three usable models, still worse than th
 ## Addendum 12:11 CET · Lightning-30B: coverage result, line closed
 
 With the repaired readout (compute `b1b4ec025`) the third known-answer request expected category 1 and the model preferred category 10 (0.43 against 0.25). The adapter refused as designed and no development row was scored. Lightning has no valid M1 row. It is reported as "no valid readout", not as a poor forecaster. M1 therefore has three usable large models: D3-Mini, D3-Ultra, GLiDE.
+
+## Addendum 12:40 CET · calibrated table (Local b753323f2), accepted
+
+181 edits, 21 starts, seven tasks weighted equally. One temperature fitted on the other folds. Intervals: bootstrap over starts within task. Every development edit has bin-0 target 0, so calibration removes the no-effect mass and total error equals the conditional part. Recomputed with separate code (`reports/20261216-m1-calibrated-check.py.txt`): same scores and contrasts, intervals equal to about 0.0001.
+
+| Forecast, calibrated | RPS with edit | RPS without edit | With minus without | Minus task training mean |
+|---|---:|---:|---|---|
+| Task training mean | 0.0187 | | | |
+| Released Kev-4B (not recalibrated) | 0.0201 | | | |
+| GLiDE-27B | 0.0193 | 0.0208 | -0.0015 [-0.0028, -0.0002] | +0.0007 [-0.0013, 0.0025] |
+| D3-Ultra | 0.0195 | 0.0216 | -0.0021 [-0.0033, -0.0008] | +0.0008 [-0.0012, 0.0026] |
+| D3-Mini | 0.0258 | 0.0215 | +0.0043 [0.0030, 0.0056] | +0.0072 [0.0055, 0.0089] |
+
+Reading, exploratory: after calibration D3-Ultra and GLiDE use the edit, a little, in 17 of 21 starts each. Neither beats the task training mean. Seeing the edit makes D3-Mini worse. The task-equal weights differ from the pooled means above, so the two tables are not compared cell by cell. Utility is still missing (local -16). One Science reading follows after that. No teacher choice.

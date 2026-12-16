@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-15` selector run on the Kev fold fits + paired M1 table | accepted: -01 … -14, all on main |
+| **Local** | `local/20261216-16` audited increments for Kev-Decision and the M1 utility column | accepted: -01 … -14 on main; -15 accepted, merge together with -16 |
 | **Compute** | `compute/20261216-16` §4A worker environment and corrected pins, no launch → collect the Kev fold fits (2 of 27 done at 11:53, running on TASL-7) | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12, -13 LeadingOnes B fit v3 DONE, -14; -15 except the pins; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
 | **Science** | idle; next: §4A variance-pilot stage after compute -16 → LeadingOnes scoring supplement after the fit receipt and the author's separate approval | LeadingOnes fit v3 authority ACCEPT (5e626fee…); design cases §4A and Paper C ACCEPT, design only |
@@ -130,6 +130,11 @@ Inspected tips: coord/compute 5d6b973e6, coord/local b7b948ae4, coord/writer bc1
 - Lightning: no valid readout, line closed. Kev fits: second fit passed (held-out RPS 0.0128), about 16.7 of 20 GPU-h projected.
 - LeadingOnes scoring and publication of `screen.jsonl`: waiting for the author; not authorized.
 Inspected tips: coord/compute b1b4ec025, coord/local b7b948ae4, coord/writer bc12f7676.
+
+**12:40 — local 35795f2d0 inspected: -15 accepted (code b753323f2, not yet on main).**
+- Calibrated M1 table: D3-Ultra and GLiDE use the edit (small, resolved), no model beats the task training mean.
+- Gap found: fold rows carry no audited increment, so Kev-Decision could not be ranked. Card local -16 adds it as a sidecar; the running fits are not affected.
+Inspected tips: coord/compute b1b4ec025, coord/local 35795f2d0, coord/writer bc12f7676.
 
 ### Slots (reuse only; additions frozen at 321/32)
 

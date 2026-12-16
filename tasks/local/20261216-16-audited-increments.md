@@ -1,0 +1,12 @@
+# local/20261216-16 — P0 · audited increments for the decision criterion (tier 2)
+
+**-15 technically ACCEPTED** (b753323f2): 31 tests pass here; the calibrated scores and the with-minus-without contrasts were recomputed by the Coordinator with separate code and agree to six decimals. It is merged to main together with this card, after one matched suite.
+
+Without the audited increment Kev-Decision has no supported row, and the comparison of the two selectors is the main question of Paper B. The value exists: `kev_fold_materialize.py` already reads `label["delta_label"]` (label half of the audit seeds) through `release.traindev_labels` and only drops it.
+
+1. **Sidecar, not a new bundle.** Write `increments.jsonl` with `proposal_id`, `root_id`, `task`, `delta_label`, `label_kind`, and a manifest that binds the label receipts, the split digest and the rows digest of fold bundle attempt 4 (`244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86`). Same allowlist reader, same train and development roots, nothing else. The fold bundle and its digests stay unchanged, because 26 fits are running on it. A `divergent` label has no increment. No-ops follow the frozen selector specification. Refuse evaluation-half fields, an unknown root, a second row for an id, and a soft target that does not follow from the increment by the released `soft_label`.
+2. **Both loaders accept the sidecar** by digest: `kev_fold_selector` for the ranking, `m1_table` for signed priced utility on the 181 edits. Without the sidecar they behave as now. `selector_ranking.py` is not changed. Report supported counts per task before any score.
+3. **M1 utility column:** retained increment minus 0.1 noise units per charged run under the frozen A5 rules, for every forecast, same rows, agreements kept, paired contrast against the task training mean and against supervised Kev, bootstrap over starts within task. The task mean has an extreme action pattern (180 of 181 executed), so also give run-all and skip-all as reference rows.
+4. **Exact commands for Compute** for the sidecar, the M1 table and, when all 27 fits exist, the selector.
+
+Synthetic tests with planted cases: the lower-error setting has the lower utility; both criteria agree; an increment whose sign contradicts its soft target is refused. One matched full suite on the final code. The question for the paper is whether the two selectors choose differently and whether that matters in utility. "They agree" is a valid result.
