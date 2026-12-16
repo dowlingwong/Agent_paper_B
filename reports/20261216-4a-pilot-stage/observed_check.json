@@ -1,0 +1,29 @@
+{
+ "check": "released r1.c3.d3.campaign_chunk.check_hardware",
+ "chunk_manifest": {
+  "campaign_model": "NVIDIA L40S",
+  "campaign_model_source_sha256": "d07f43c338c38e0cc015db4b198414574c0c87f04a5ea50398a90d78c713024e",
+  "constants_sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+  "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+  "noise_sha256": "3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310",
+  "predeclaration_sha256": "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af",
+  "proposer_model": "gemma4_31b"
+ },
+ "error": null,
+ "first_manifest_sha256": "627071c204b26dd09d6b54d792fd2bed304b455bca1297ceb09b04ea01e193b0",
+ "lease": true,
+ "memory_check": "pass",
+ "model": "NVIDIA L40S",
+ "observed_host": "local",
+ "observed_sha256": "c7c34efb9364ab5436fcfa89d5aed123bda8c7e3ac8925727f855c3a72cb0ab5",
+ "pins_first_pair_sha256": "ed9f08297ea6322a107e0eeb56d98225919885f8ac9fc39dcd1fc740b5bacc6a",
+ "proposer_model": "gemma4_31b",
+ "real_host": "deepthought2",
+ "spec": {
+  "arm": "F",
+  "host": "local",
+  "launcher": "direct",
+  "node": "digits_mlp"
+ },
+ "status": "PASS"
+}

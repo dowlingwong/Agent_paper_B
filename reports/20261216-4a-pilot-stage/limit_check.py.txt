@@ -1,0 +1,21 @@
+"""Count worker runs that ended at the wall-clock limit. Usage: limit_check.py.txt ATTEMPT_DIR...
+Prints counts and file names only; it never prints a metric, gain, price or decision. Exit 1 if any is found."""
+import json, os, re, sys
+PAT = re.compile(rb"run_command timed out after [0-9.]+s")
+bad = 0
+for root in sys.argv[1:]:
+    files, hits = 0, {}
+    for base, _, names in os.walk(root):
+        for n in names:
+            p = os.path.join(base, n)
+            if os.path.islink(p) or not n.endswith((".json", ".jsonl", ".log", ".txt")):
+                continue
+            files += 1
+            k = len(PAT.findall(open(p, "rb").read()))
+            if k:
+                hits[os.path.relpath(p, root)] = k
+    bad += bool(hits)
+    print(json.dumps({"attempt": os.path.basename(root.rstrip("/")), "files_scanned": files, "limit_hits": hits}, sort_keys=True))
+    if not files:
+        bad += 1
+sys.exit(1 if bad else 0)

@@ -1,0 +1,20 @@
+import os, subprocess, sys, json
+from dataclasses import replace
+from r1.tests import test_a4_campaign_runner as T
+from r1.tests.test_a4_campaign_runner import sidecar  # noqa: F401
+CHK = os.environ["LIMIT_CHECK"]
+class Slow(T.SeededConfigMetricWorker):
+    def run_trial(self, *a, **k):
+        r = super().run_trial(*a, **k)
+        return replace(r, success=False, parsed_metrics={}, failure_message="run_command timed out after 3600.0s") if self.runs == 5 else r
+def test_limit(tmp_path, sidecar):
+    from autoresearch.worker.local_worker import LocalWorker
+    assert LocalWorker(tmp_path)._timeout == 3600.0
+    sc, url = sidecar; mp, ms = T._write_x_model(tmp_path); out = {}
+    for name, w in (("slow", Slow), ("normal", T.SeededConfigMetricWorker)):
+        doc = T._manifest_doc("X", sidecar_url=url, sidecar_digest=sc.digest, x_model_path=mp, x_model_sha=ms)
+        t = T._run(tmp_path, name, doc, worker_factory=lambda n, s, w=w: w(n))
+        p = subprocess.run([sys.executable, "-I", CHK, t["out_dir"]], capture_output=True, text=True)
+        out[name] = (t["status"], t["records_written"], p.returncode); print(name, t["status"], p.returncode, p.stdout.strip())
+    assert out["slow"][0] == "COMPLETE" and out["slow"][2] == 1
+    assert out["normal"][0] == "COMPLETE" and out["normal"][2] == 0
