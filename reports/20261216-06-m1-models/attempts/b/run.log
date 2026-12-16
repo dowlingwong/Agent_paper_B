@@ -1,0 +1,26 @@
+{
+ "caps_mib": {
+  "0": 30358,
+  "1": 30722
+ },
+ "cpu_load_s": 22.29978172108531,
+ "dtype": "bfloat16",
+ "error": "AttributeError: module 'torch' has no attribute 'accelerator'",
+ "exploratory": true,
+ "free_mib_before": {
+  "0": 32406,
+  "1": 32770
+ },
+ "model": "glide-27b",
+ "repo": "fastino/GLiDE-27B",
+ "revision": "061c7d4312670f98261c007f5fd24851a64124dc",
+ "sharding": "CPU load then accelerate dispatch_model over L40S 0+1",
+ "status": "FAILED",
+ "synthetic_lengths_chars": {
+  "proposal": 137,
+  "state_long": 5076,
+  "state_short": 1269
+ },
+ "tier": 1,
+ "traceback": "Traceback (most recent call last):\n  File \"/tmp/pbc-20261216-06-m1-large-20261216b/measure_glide.py\", line 95, in main\n    dmap = infer_auto_device_map(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/pbc-20261216-06-4a-lane-check/pydeps/accelerate/utils/modeling.py\", line 1341, in infer_auto_device_map\n    ) = _init_infer_auto_device_map(model, max_memory, no_split_module_classes, dtype, special_dtypes)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/pbc-20261216-06-4a-lane-check/pydeps/accelerate/utils/modeling.py\", line 1085, in _init_infer_auto_device_map\n    max_memory = get_max_memory(max_memory)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/pbc-20261216-06-4a-lane-check/pydeps/accelerate/utils/modeling.py\", line 801, in get_max_memory\n    device_type, device_module = get_torch_accelerator_backend()\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/pbc-20261216-06-4a-lane-check/pydeps/accelerate/utils/imports.py\", line 484, in get_torch_accelerator_backend\n    device = torch.accelerator.current_accelerator()\n             ^^^^^^^^^^^^^^^^^\n  File \"/home/dwong/anaconda3/lib/python3.12/site-packages/torch/__init__.py\", line 2562, in __getattr__\n    raise AttributeError(f\"module '{__name__}' has no attribute '{name}'\")\nAttributeError: module 'torch' has no attribute 'accelerator'\n"
+}

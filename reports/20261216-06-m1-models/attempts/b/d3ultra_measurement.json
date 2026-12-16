@@ -1,0 +1,24 @@
+{
+ "caps_mib": {
+  "0": 30358,
+  "1": 30722
+ },
+ "dtype": "bfloat16",
+ "error": "TypeError: Unsupported keyword arguments for a d3 model: ['max_memory']",
+ "exploratory": true,
+ "free_mib_before": {
+  "0": 32406,
+  "1": 32770
+ },
+ "model": "d3-ultra",
+ "repo": "vllm-sr/d3-ultra",
+ "revision": "3ac9ff15579ca9193a0d44f4fa9056f2ea62731d",
+ "status": "FAILED",
+ "synthetic_lengths_chars": {
+  "proposal": 137,
+  "state_long": 5076,
+  "state_short": 1269
+ },
+ "tier": 1,
+ "traceback": "Traceback (most recent call last):\n  File \"/tmp/pbc-20261216-06-m1-large-20261216b/measure_d3ultra.py\", line 87, in main\n    model = AutoModel.from_pretrained(\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/pbc-20261216-06-4a-lane-check/pydeps/transformers/models/auto/auto_factory.py\", line 385, in from_pretrained\n    return model_class.from_pretrained(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dwong/.cache/huggingface/modules/transformers_modules/d3_hyphen_ultra/51f5e46ab03cfb0b/modeling_d3.py\", line 175, in from_pretrained\n    raise TypeError(\nTypeError: Unsupported keyword arguments for a d3 model: ['max_memory']\n"
+}

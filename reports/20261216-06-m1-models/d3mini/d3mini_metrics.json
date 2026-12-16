@@ -1,0 +1,136 @@
+{
+ "action_switches_frozen_rule_layer": {
+  "execute_0to1": 31,
+  "execute_1to0": 0,
+  "execute_with": 181,
+  "execute_without": 150,
+  "keep_0to1": 44,
+  "keep_1to0": 9,
+  "keep_with": 72,
+  "keep_without": 37,
+  "note": "descriptive frozen rule-layer switches; no priced utility or outcome claim here"
+ },
+ "adapter_commit": "18d70f856db3f9e68836e27cce75c1fcb3eed419",
+ "base_rate_rps_note": "skill is not computed here; training-mean baseline belongs to the common M1 table",
+ "coverage_by_task": {
+  "digits_mlp": {
+   "mean_rps_with": 0.036651986063647515,
+   "mean_rps_without": 0.2775944406679883,
+   "scored": 19,
+   "total": 19
+  },
+  "openml_breast_w": {
+   "mean_rps_with": 0.013941428992086842,
+   "mean_rps_without": 0.21567440310361569,
+   "scored": 16,
+   "total": 16
+  },
+  "openml_climate": {
+   "mean_rps_with": 0.06552071860381506,
+   "mean_rps_without": 0.21041405851570325,
+   "scored": 29,
+   "total": 29
+  },
+  "openml_credit_approval": {
+   "mean_rps_with": 0.020682876166520293,
+   "mean_rps_without": 0.1675524413304105,
+   "scored": 29,
+   "total": 29
+  },
+  "openml_ionosphere": {
+   "mean_rps_with": 0.023086381337621142,
+   "mean_rps_without": 0.1923389219860004,
+   "scored": 23,
+   "total": 23
+  },
+  "openml_sonar": {
+   "mean_rps_with": 0.01944484835510059,
+   "mean_rps_without": 0.21601208854053588,
+   "scored": 27,
+   "total": 27
+  },
+  "tabular_mlp": {
+   "mean_rps_with": 0.04600541070675375,
+   "mean_rps_without": 0.3085493622943832,
+   "scored": 38,
+   "total": 38
+  }
+ },
+ "ece_all_bins_with": 0.025690330134200797,
+ "ece_all_bins_without": 0.108422819950171,
+ "ece_top1_with": 0.1261533466224659,
+ "ece_top1_without": 0.6342816825401517,
+ "exploratory": true,
+ "failures": [],
+ "gpu_name": "NVIDIA GeForce RTX 4090",
+ "latency_s": {
+  "total_wall": 36.48411472560838,
+  "with_mean": 0.10424790122849836,
+  "with_median": 0.10691045096609741,
+  "without_mean": 0.09732179338812252,
+  "without_median": 0.0976039549568668
+ },
+ "load_s": 2.5152060880791396,
+ "mean_brier_with": 0.19801303428013287,
+ "mean_brier_without": 0.6147074460805441,
+ "mean_rps_edit_contribution_without_minus_with": 0.1958207323243862,
+ "mean_rps_with": 0.03438429906426554,
+ "mean_rps_without": 0.23020503138865175,
+ "model": "d3-mini",
+ "peak_alloc_bytes": 9362021376,
+ "peak_reserved_bytes": 9521070080,
+ "per_task": {
+  "digits_mlp": {
+   "rps_with": 0.036651986063647515,
+   "rps_without": 0.2775944406679883
+  },
+  "openml_breast_w": {
+   "rps_with": 0.013941428992086842,
+   "rps_without": 0.21567440310361569
+  },
+  "openml_climate": {
+   "rps_with": 0.06552071860381506,
+   "rps_without": 0.21041405851570327
+  },
+  "openml_credit_approval": {
+   "rps_with": 0.02068287616652029,
+   "rps_without": 0.16755244133041045
+  },
+  "openml_ionosphere": {
+   "rps_with": 0.023086381337621135,
+   "rps_without": 0.19233892198600036
+  },
+  "openml_sonar": {
+   "rps_with": 0.0194448483551006,
+   "rps_without": 0.2160120885405359
+  },
+  "tabular_mlp": {
+   "rps_with": 0.046005410706753756,
+   "rps_without": 0.3085493622943832
+  }
+ },
+ "repo": "vllm-sr/d3-mini",
+ "revision": "df99bf4ca4418bc6908ee68e9b7479af1f3b8800",
+ "rows_scored": 181,
+ "rows_total": 181,
+ "schema": "paperb_m1_d3mini_dev_screen/v1",
+ "task_equal_mean_rps_diff_without_minus_with": 0.19468600945901313,
+ "task_equal_mean_rps_with": 0.032190521460792175,
+ "task_equal_mean_rps_without": 0.2268765309198053,
+ "tier": 1,
+ "warm_synthetic_distribution": [
+  0.04855634023928955,
+  0.008094036227637899,
+  0.028440023569483913,
+  0.0512305734761439,
+  0.07536190196168824,
+  0.15526268283810818,
+  0.19528534018466887,
+  0.25994614432427937,
+  0.12381027956007298,
+  0.03062433455341421,
+  0.016866652726971496,
+  0.006521690338241387
+ ],
+ "warm_synthetic_request_s": 0.39046697097364813
+}

@@ -1,0 +1,113 @@
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights: 100%|██████████| 1183/1183 [00:00<00:00, 21740.24it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+{
+ "attempt": "20261216c",
+ "device": "cpu",
+ "dtype": "bfloat16",
+ "exploratory": true,
+ "host": "deepthought2",
+ "host_cpu_flag_avx512_bf16": true,
+ "load_s": 2.4040890969336033,
+ "long_seconds_per_row": {
+  "max": 10.979367942549288,
+  "mean": 10.930896308273077,
+  "median": 10.930896308273077,
+  "min": 10.882424673996866,
+  "n": 2
+ },
+ "max_input_tokens": 131072,
+ "measurements": [
+  {
+   "label": "short_with_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "usage": {
+    "input_tokens": 884,
+    "output_tokens": 0
+   },
+   "wall_s": 6.716234870254993,
+   "with_edit": true
+  },
+  {
+   "label": "short_without_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "usage": {
+    "input_tokens": 864,
+    "output_tokens": 0
+   },
+   "wall_s": 6.562405462376773,
+   "with_edit": false
+  },
+  {
+   "label": "short_with_edit_repeat",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "usage": {
+    "input_tokens": 884,
+    "output_tokens": 0
+   },
+   "wall_s": 6.923414579592645,
+   "with_edit": true
+  },
+  {
+   "label": "long_with_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "usage": {
+    "input_tokens": 1472,
+    "output_tokens": 0
+   },
+   "wall_s": 10.882424673996866,
+   "with_edit": true
+  },
+  {
+   "label": "long_without_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "usage": {
+    "input_tokens": 1452,
+    "output_tokens": 0
+   },
+   "wall_s": 10.979367942549288,
+   "with_edit": false
+  }
+ ],
+ "model": "d3-ultra",
+ "note": "D3-Ultra runtime accepts one device only; dual-L40S split refused by runtime; CPU alternative measured",
+ "projected_total_seconds": {
+  "181_rows_one_call_each_at_short_mean": 1218.8573130375396,
+  "181_rows_with_and_without_362_calls_at_short_mean": 2437.714626075079,
+  "note": "Linear projection from measured synthetic row latency; excludes model load and I/O."
+ },
+ "repo": "vllm-sr/d3-ultra",
+ "revision": "3ac9ff15579ca9193a0d44f4fa9056f2ea62731d",
+ "rss_after_calls": {
+  "ru_maxrss_mib": 48279.16015625
+ },
+ "rss_after_load": {
+  "ru_maxrss_mib": 961.41015625
+ },
+ "short_seconds_per_row": {
+  "max": 6.923414579592645,
+  "mean": 6.734018304074804,
+  "median": 6.716234870254993,
+  "min": 6.562405462376773,
+  "n": 3
+ },
+ "status": "DONE",
+ "synthetic_lengths_chars": {
+  "proposal": 137,
+  "state_long": 5076,
+  "state_short": 1269
+ },
+ "threads": 48,
+ "tier": 1,
+ "warmup_probs_sum": 1.0,
+ "warmup_s": 63.99198790732771,
+ "warmup_usage": {
+  "input_tokens": 884,
+  "output_tokens": 0
+ }
+}

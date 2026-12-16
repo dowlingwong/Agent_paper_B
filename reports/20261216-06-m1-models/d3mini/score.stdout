@@ -1,0 +1,16 @@
+{
+ "rows_total": 181,
+ "rows_scored": 181,
+ "mean_rps_with": 0.03438429906426554,
+ "mean_rps_without": 0.23020503138865175,
+ "task_equal_mean_rps_with": 0.032190521460792175,
+ "task_equal_mean_rps_without": 0.2268765309198053,
+ "load_s": 2.5152060880791396,
+ "latency_s": {
+  "with_mean": 0.10424790122849836,
+  "with_median": 0.10691045096609741,
+  "without_mean": 0.09732179338812252,
+  "without_median": 0.0976039549568668,
+  "total_wall": 36.48411472560838
+ }
+}

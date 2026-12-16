@@ -1,0 +1,182 @@
+{
+ "attempt": "20261216c",
+ "binding": {
+  "category_token_ids": {
+   "0": 1349,
+   "1": 1398,
+   "10": 1550,
+   "11": 1424,
+   "2": 1359,
+   "3": 1407,
+   "4": 1436,
+   "5": 1439,
+   "6": 1461,
+   "7": 1443,
+   "8": 1362,
+   "9": 1507
+  },
+  "mode": "next_token_logits_common_prefix",
+  "note": "The Lightning readout is taken after one fixed common prefix over 12 verified single-token category identifiers. Record the reasoning mode with the binding; changing the reasoning mode in a way that changes tokenisation, the prefix token IDs or any identifier token ID is an incompatible interface and a coverage result, not a silent re-bind.",
+  "prefix": "Forecast category:",
+  "reasoning_mode": "raw_prefill_no_generation_no_chat_template"
+ },
+ "config_use_mamba_kernels": true,
+ "device": "cpu",
+ "dtype": "bfloat16",
+ "exploratory": true,
+ "host": "deepthought2",
+ "host_cpu_flag_avx512_bf16": true,
+ "load_note": "default",
+ "load_s": 22.276795317418873,
+ "long_seconds_per_row": {
+  "max": 17.839291068725288,
+  "mean": 17.259440208785236,
+  "median": 17.259440208785236,
+  "min": 16.679589348845184,
+  "n": 2,
+  "tokens_median": 1039.5
+ },
+ "measurements": [
+  {
+   "label": "short_with_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "tokens": 458,
+   "wall_s": 12.138996604830027,
+   "with_edit": true
+  },
+  {
+   "label": "short_without_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "tokens": 439,
+   "wall_s": 10.090269701555371,
+   "with_edit": false
+  },
+  {
+   "label": "short_with_edit_repeat",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "tokens": 458,
+   "wall_s": 7.469254629686475,
+   "with_edit": true
+  },
+  {
+   "label": "long_with_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "tokens": 1049,
+   "wall_s": 17.839291068725288,
+   "with_edit": true
+  },
+  {
+   "label": "long_without_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "tokens": 1030,
+   "wall_s": 16.679589348845184,
+   "with_edit": false
+  }
+ ],
+ "mem_after": {
+  "Active": "136441240 kB",
+  "Active(anon)": "82591660 kB",
+  "Active(file)": "53849580 kB",
+  "AnonHugePages": "26580992 kB",
+  "AnonPages": "91957188 kB",
+  "Bounce": "0 kB",
+  "Buffers": "1804 kB",
+  "Cached": "894212272 kB",
+  "CmaFree": "0 kB",
+  "CmaTotal": "0 kB",
+  "CommitLimit": "527933420 kB",
+  "Committed_AS": "211802124 kB",
+  "DirectMap1G": "23068672 kB",
+  "DirectMap2M": "927537152 kB",
+  "DirectMap4k": "122711568 kB",
+  "Dirty": "60 kB",
+  "FileHugePages": "0 kB",
+  "FilePmdMapped": "0 kB",
+  "HardwareCorrupted": "0 kB",
+  "HugePages_Free": "0",
+  "HugePages_Rsvd": "0",
+  "HugePages_Surp": "0",
+  "HugePages_Total": "0",
+  "Hugepagesize": "2048 kB",
+  "Hugetlb": "0 kB",
+  "Inactive": "850219088 kB",
+  "Inactive(anon)": "10745096 kB",
+  "Inactive(file)": "839473992 kB",
+  "KReclaimable": "33727468 kB",
+  "KernelStack": "152464 kB",
+  "Mapped": "65212152 kB",
+  "MemAvailable": "932572908 kB",
+  "MemFree": "14130632 kB",
+  "MemTotal": "1055866844 kB",
+  "Mlocked": "0 kB",
+  "NFS_Unstable": "0 kB",
+  "PageTables": "464200 kB",
+  "Percpu": "466944 kB",
+  "SReclaimable": "33727468 kB",
+  "SUnreclaim": "8162204 kB",
+  "SecPageTables": "101612 kB",
+  "Shmem": "918128 kB",
+  "ShmemHugePages": "0 kB",
+  "ShmemPmdMapped": "0 kB",
+  "Slab": "41889672 kB",
+  "SwapCached": "0 kB",
+  "SwapFree": "0 kB",
+  "SwapTotal": "0 kB",
+  "Unaccepted": "0 kB",
+  "Unevictable": "6892 kB",
+  "VmallocChunk": "0 kB",
+  "VmallocTotal": "13743895347199 kB",
+  "VmallocUsed": "751160 kB",
+  "Writeback": "0 kB",
+  "WritebackTmp": "0 kB",
+  "Zswap": "0 kB",
+  "Zswapped": "0 kB"
+ },
+ "model": "nemotron-3.5-lightning",
+ "prefix_token_ids": [
+  46142,
+  8799,
+  11147,
+  1058
+ ],
+ "projected_total_seconds": {
+  "181_rows_one_call_each_at_short_mean": 1791.810763143003,
+  "181_rows_with_and_without_362_calls_at_short_mean": 3583.621526286006,
+  "note": "Linear projection from measured synthetic row latency; excludes model load and I/O."
+ },
+ "repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+ "revision": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+ "rss_after_calls": {
+  "VmHWM_mib": 122496.9609375,
+  "ru_maxrss_mib": 122496.9609375
+ },
+ "rss_after_load": {
+  "VmHWM_mib": 112813.57421875,
+  "ru_maxrss_mib": 112813.57421875
+ },
+ "short_seconds_per_row": {
+  "max": 12.138996604830027,
+  "mean": 9.899506978690624,
+  "median": 10.090269701555371,
+  "min": 7.469254629686475,
+  "n": 3,
+  "tokens_median": 458
+ },
+ "status": "DONE",
+ "synthetic_lengths_chars": {
+  "proposal": 137,
+  "state_long": 5076,
+  "state_short": 1269
+ },
+ "threads": 32,
+ "tier": 1,
+ "tokenizer_load_s": 0.5904473029077053,
+ "warmup_probs_sum": 1.0,
+ "warmup_s": 14.22032277006656,
+ "warmup_tokens": 458
+}

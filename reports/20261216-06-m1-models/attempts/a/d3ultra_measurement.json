@@ -1,0 +1,17 @@
+{
+ "caps_mib": {
+  "0": 11015,
+  "1": 10651
+ },
+ "dtype": "bfloat16",
+ "exploratory": true,
+ "free_mib_before": {
+  "0": 13063,
+  "1": 12699
+ },
+ "model": "d3-ultra",
+ "repo": "vllm-sr/d3-ultra",
+ "revision": "3ac9ff15579ca9193a0d44f4fa9056f2ea62731d",
+ "status": "REFUSED_INSUFFICIENT_FREE_MEMORY",
+ "tier": 1
+}

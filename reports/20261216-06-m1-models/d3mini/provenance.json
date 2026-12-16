@@ -1,0 +1,62 @@
+{
+ "adapter_commit": "18d70f856db3f9e68836e27cce75c1fcb3eed419",
+ "alloc_after_load": 9081171968,
+ "attention_mode": "noncausal_full_attention",
+ "attn_implementation": "sdpa",
+ "backbone_dtype": "bfloat16",
+ "batch_size": 8,
+ "dev_inputs_sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+ "dev_targets_sha256": "2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae",
+ "exploratory_tier": 1,
+ "files_sha256": {
+  "MODEL_MANIFEST.json": "bc638e17982411f6ad0f524d33d0dc1f0db81ad7995c1bfdf93dba7674df5e48",
+  "config.json": "8f5f404a71ecc53c4ff26fc42cb4c778ffacfb4c9623f5e2d51245166d6b5057",
+  "decision_config.json": "588bc0ac7644479b9adde0498d80b6fb7c576388992564ac67599c05d29add07",
+  "readout.safetensors": "d570665c1da72cb9fca7ad7b23a25720eb691362694dd69d4c80c17d7656ed55"
+ },
+ "folds_sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+ "format_id": "d3-code-readout-v1",
+ "gpu_name": "NVIDIA GeForce RTX 4090",
+ "images": {
+  "image_processor": "Qwen2VLImageProcessor",
+  "max_pixels": 1638400,
+  "min_pixels": 65536,
+  "patch_embedding": "matrix product (equal to the Conv3d with kernel = stride)",
+  "placement": "before the text of the user turn, one placeholder per image, request order",
+  "supported": true,
+  "torchvision": "0.21.0+cu124"
+ },
+ "kernels": {
+  "causal_conv1d_fn": "torch-reference",
+  "fla": "missing (ModuleNotFoundError)",
+  "torch_chunk_gated_delta_rule": "torch-reference"
+ },
+ "kind": "d3-code-readout",
+ "load_s": 2.5152060880791396,
+ "max_length": null,
+ "model_local_dir": "/home/dowling/paperb/m1-d3-mini-df99bf4c",
+ "model_name": "d3-mini",
+ "model_sha256": "9ac186bb30b30c129d7aae03d73932600424963bd4644c2041a9d7120f029af5",
+ "peak_alloc_bytes": 9081171968,
+ "peak_reserved_bytes": 9089056768,
+ "policy": "One forward pass per question; options under single-token answer codes; last-token readout over the question's codes only; argmax choice; no truncation (over-limit questions are refused); no option filtering; one fixed prompt for every request.",
+ "pooling": "last",
+ "prompt": "d3",
+ "readout_dtype": "float32",
+ "repo_id": "vllm-sr/d3-mini",
+ "reserved_after_load": 9089056768,
+ "runtime": "d3-runtime/1",
+ "temperature": 1.0,
+ "videos": {
+  "fps": 2.0,
+  "max_frames": 32,
+  "max_pixels_per_frame": 200704,
+  "max_tokens_per_request": 16384,
+  "min_frames": 4,
+  "opencv": null,
+  "placement": "after the images, before the text of the user turn, one placeholder per video, request order; every two frames are one token group after their timestamp",
+  "sampling": "source frames spread evenly over the whole video (frame arrays: frames at 2 per second)",
+  "supported": true,
+  "video_processor": "Qwen3VLVideoProcessor"
+ }
+}

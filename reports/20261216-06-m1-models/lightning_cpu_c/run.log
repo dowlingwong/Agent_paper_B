@@ -1,0 +1,186 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/401 [00:00<?, ?it/s]Loading weights:   3%|▎         | 11/401 [00:00<00:17, 22.66it/s]Loading weights:   3%|▎         | 14/401 [00:00<00:30, 12.79it/s]Loading weights:   7%|▋         | 27/401 [00:01<00:18, 19.92it/s]Loading weights:   7%|▋         | 30/401 [00:01<00:25, 14.72it/s]Loading weights:  12%|█▏        | 48/401 [00:02<00:14, 23.90it/s]Loading weights:  13%|█▎        | 51/401 [00:02<00:19, 18.17it/s]Loading weights:  16%|█▌        | 64/401 [00:03<00:15, 21.53it/s]Loading weights:  17%|█▋        | 67/401 [00:03<00:19, 16.71it/s]Loading weights:  20%|█▉        | 80/401 [00:04<00:15, 20.35it/s]Loading weights:  21%|██        | 83/401 [00:04<00:19, 16.09it/s]Loading weights:  25%|██▌       | 101/401 [00:05<00:12, 23.52it/s]Loading weights:  26%|██▌       | 104/401 [00:05<00:15, 18.71it/s]Loading weights:  29%|██▉       | 117/401 [00:05<00:12, 22.20it/s]Loading weights:  30%|██▉       | 120/401 [00:06<00:15, 17.74it/s]Loading weights:  33%|███▎      | 133/401 [00:06<00:11, 22.37it/s]Loading weights:  34%|███▍      | 136/401 [00:07<00:14, 18.42it/s]Loading weights:  38%|███▊      | 154/401 [00:07<00:09, 27.14it/s]Loading weights:  39%|███▉      | 157/401 [00:07<00:11, 21.51it/s]Loading weights:  42%|████▏     | 170/401 [00:08<00:09, 24.76it/s]Loading weights:  43%|████▎     | 173/401 [00:08<00:11, 19.45it/s]Loading weights:  46%|████▋     | 186/401 [00:08<00:09, 23.77it/s]Loading weights:  47%|████▋     | 189/401 [00:09<00:11, 18.88it/s]Loading weights:  52%|█████▏    | 207/401 [00:09<00:07, 26.71it/s]Loading weights:  52%|█████▏    | 210/401 [00:10<00:09, 20.62it/s]Loading weights:  56%|█████▌    | 223/401 [00:10<00:07, 23.65it/s]Loading weights:  56%|█████▋    | 226/401 [00:11<00:09, 18.43it/s]Loading weights:  60%|█████▉    | 239/401 [00:11<00:07, 21.68it/s]Loading weights:  60%|██████    | 242/401 [00:11<00:09, 16.97it/s]Loading weights:  65%|██████▍   | 260/401 [00:12<00:05, 24.07it/s]Loading weights:  66%|██████▌   | 263/401 [00:12<00:07, 18.66it/s]Loading weights:  69%|██████▉   | 276/401 [00:13<00:05, 21.92it/s]Loading weights:  70%|██████▉   | 279/401 [00:13<00:07, 17.19it/s]Loading weights:  73%|███████▎  | 292/401 [00:14<00:05, 19.78it/s]Loading weights:  73%|███████▎  | 294/401 [00:14<00:07, 15.21it/s]Loading weights:  77%|███████▋  | 308/401 [00:15<00:04, 19.63it/s]Loading weights:  77%|███████▋  | 310/401 [00:15<00:06, 15.00it/s]Loading weights:  82%|████████▏ | 329/401 [00:16<00:03, 22.66it/s]Loading weights:  83%|████████▎ | 332/401 [00:16<00:03, 17.77it/s]Loading weights:  86%|████████▌ | 345/401 [00:17<00:02, 20.75it/s]Loading weights:  87%|████████▋ | 348/401 [00:17<00:03, 16.48it/s]Loading weights:  90%|█████████ | 361/401 [00:18<00:02, 19.33it/s]Loading weights:  91%|█████████ | 363/401 [00:18<00:02, 14.94it/s]Loading weights:  94%|█████████▍| 377/401 [00:19<00:01, 19.29it/s]Loading weights:  95%|█████████▍| 379/401 [00:19<00:01, 14.53it/s]Loading weights:  98%|█████████▊| 393/401 [00:20<00:00, 18.88it/s]Loading weights:  99%|█████████▊| 395/401 [00:20<00:00, 14.35it/s]Loading weights: 100%|██████████| 401/401 [00:20<00:00, 19.56it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `mamba_chunk_scan_combined` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.
+{
+ "attempt": "20261216c",
+ "binding": {
+  "category_token_ids": {
+   "0": 1349,
+   "1": 1398,
+   "10": 1550,
+   "11": 1424,
+   "2": 1359,
+   "3": 1407,
+   "4": 1436,
+   "5": 1439,
+   "6": 1461,
+   "7": 1443,
+   "8": 1362,
+   "9": 1507
+  },
+  "mode": "next_token_logits_common_prefix",
+  "note": "The Lightning readout is taken after one fixed common prefix over 12 verified single-token category identifiers. Record the reasoning mode with the binding; changing the reasoning mode in a way that changes tokenisation, the prefix token IDs or any identifier token ID is an incompatible interface and a coverage result, not a silent re-bind.",
+  "prefix": "Forecast category:",
+  "reasoning_mode": "raw_prefill_no_generation_no_chat_template"
+ },
+ "config_use_mamba_kernels": true,
+ "device": "cpu",
+ "dtype": "bfloat16",
+ "exploratory": true,
+ "host": "deepthought2",
+ "host_cpu_flag_avx512_bf16": true,
+ "load_note": "default",
+ "load_s": 22.276795317418873,
+ "long_seconds_per_row": {
+  "max": 17.839291068725288,
+  "mean": 17.259440208785236,
+  "median": 17.259440208785236,
+  "min": 16.679589348845184,
+  "n": 2,
+  "tokens_median": 1039.5
+ },
+ "measurements": [
+  {
+   "label": "short_with_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "tokens": 458,
+   "wall_s": 12.138996604830027,
+   "with_edit": true
+  },
+  {
+   "label": "short_without_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "tokens": 439,
+   "wall_s": 10.090269701555371,
+   "with_edit": false
+  },
+  {
+   "label": "short_with_edit_repeat",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "tokens": 458,
+   "wall_s": 7.469254629686475,
+   "with_edit": true
+  },
+  {
+   "label": "long_with_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "tokens": 1049,
+   "wall_s": 17.839291068725288,
+   "with_edit": true
+  },
+  {
+   "label": "long_without_edit",
+   "probs_n": 12,
+   "probs_sum": 1.0,
+   "tokens": 1030,
+   "wall_s": 16.679589348845184,
+   "with_edit": false
+  }
+ ],
+ "mem_after": {
+  "Active": "136441240 kB",
+  "Active(anon)": "82591660 kB",
+  "Active(file)": "53849580 kB",
+  "AnonHugePages": "26580992 kB",
+  "AnonPages": "91957188 kB",
+  "Bounce": "0 kB",
+  "Buffers": "1804 kB",
+  "Cached": "894212272 kB",
+  "CmaFree": "0 kB",
+  "CmaTotal": "0 kB",
+  "CommitLimit": "527933420 kB",
+  "Committed_AS": "211802124 kB",
+  "DirectMap1G": "23068672 kB",
+  "DirectMap2M": "927537152 kB",
+  "DirectMap4k": "122711568 kB",
+  "Dirty": "60 kB",
+  "FileHugePages": "0 kB",
+  "FilePmdMapped": "0 kB",
+  "HardwareCorrupted": "0 kB",
+  "HugePages_Free": "0",
+  "HugePages_Rsvd": "0",
+  "HugePages_Surp": "0",
+  "HugePages_Total": "0",
+  "Hugepagesize": "2048 kB",
+  "Hugetlb": "0 kB",
+  "Inactive": "850219088 kB",
+  "Inactive(anon)": "10745096 kB",
+  "Inactive(file)": "839473992 kB",
+  "KReclaimable": "33727468 kB",
+  "KernelStack": "152464 kB",
+  "Mapped": "65212152 kB",
+  "MemAvailable": "932572908 kB",
+  "MemFree": "14130632 kB",
+  "MemTotal": "1055866844 kB",
+  "Mlocked": "0 kB",
+  "NFS_Unstable": "0 kB",
+  "PageTables": "464200 kB",
+  "Percpu": "466944 kB",
+  "SReclaimable": "33727468 kB",
+  "SUnreclaim": "8162204 kB",
+  "SecPageTables": "101612 kB",
+  "Shmem": "918128 kB",
+  "ShmemHugePages": "0 kB",
+  "ShmemPmdMapped": "0 kB",
+  "Slab": "41889672 kB",
+  "SwapCached": "0 kB",
+  "SwapFree": "0 kB",
+  "SwapTotal": "0 kB",
+  "Unaccepted": "0 kB",
+  "Unevictable": "6892 kB",
+  "VmallocChunk": "0 kB",
+  "VmallocTotal": "13743895347199 kB",
+  "VmallocUsed": "751160 kB",
+  "Writeback": "0 kB",
+  "WritebackTmp": "0 kB",
+  "Zswap": "0 kB",
+  "Zswapped": "0 kB"
+ },
+ "model": "nemotron-3.5-lightning",
+ "prefix_token_ids": [
+  46142,
+  8799,
+  11147,
+  1058
+ ],
+ "projected_total_seconds": {
+  "181_rows_one_call_each_at_short_mean": 1791.810763143003,
+  "181_rows_with_and_without_362_calls_at_short_mean": 3583.621526286006,
+  "note": "Linear projection from measured synthetic row latency; excludes model load and I/O."
+ },
+ "repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+ "revision": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+ "rss_after_calls": {
+  "VmHWM_mib": 122496.9609375,
+  "ru_maxrss_mib": 122496.9609375
+ },
+ "rss_after_load": {
+  "VmHWM_mib": 112813.57421875,
+  "ru_maxrss_mib": 112813.57421875
+ },
+ "short_seconds_per_row": {
+  "max": 12.138996604830027,
+  "mean": 9.899506978690624,
+  "median": 10.090269701555371,
+  "min": 7.469254629686475,
+  "n": 3,
+  "tokens_median": 458
+ },
+ "status": "DONE",
+ "synthetic_lengths_chars": {
+  "proposal": 137,
+  "state_long": 5076,
+  "state_short": 1269
+ },
+ "threads": 32,
+ "tier": 1,
+ "tokenizer_load_s": 0.5904473029077053,
+ "warmup_probs_sum": 1.0,
+ "warmup_s": 14.22032277006656,
+ "warmup_tokens": 458
+}
