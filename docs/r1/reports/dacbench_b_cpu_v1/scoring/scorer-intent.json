@@ -1,0 +1,36 @@
+{
+ "bootstrap_draws": 10000,
+ "clearance_decision_id": "20261216-b-leadingones-scoring-v8@59c7f20b8b76a60c0cdb2e43582fade11e65fe4040b6b666b1e9f759fb155a4d",
+ "first_computation_utc": "2026-12-16T17:30:14.870834Z",
+ "grid": {
+  "lengths": [
+   16,
+   32
+  ],
+  "lists": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    7
+   ]
+  ],
+  "refits": 32
+ },
+ "prediction_commit": "c5770f95b981e9d1149601964d4080588409b0fb",
+ "private_fits_sha256": "9117750a849a40ed1614dd860e23338ef2db9f47c89206e94b86bab1e52141e8",
+ "private_training_sha256": "72dcda5d6418d3ece134784f4a433f83aa151bf5d46e4af1986e0e6d9b2b1bbd",
+ "publication_utc": "2026-12-16T11:48:01Z",
+ "published_digests": {
+  "SHA256SUMS": "dc2cdfe7360f5119283ab7dbddb779ff635ce7480277bda85a31bc1b47f5fa1c",
+  "attempt-01.terminal.json": "64ae78779d8a0e9b16bc8edcd1d66a5b6ffb8ad51ba51a83363731c7b66f5b6d",
+  "prediction-receipt.json": "6d9f4ac53711875dbb91908c4449c8f3c05911193cac8f514f27351aea89acef",
+  "screen.jsonl": "5bf09989987052c7ae74354943d090cce645a067422fa387b814cf214f02fb27"
+ },
+ "replay_roots": 512,
+ "schema": "paperb_leadingones_b_scoring/v1",
+ "scorer_commit": "910f19f98abf7804943dbc82645086e3f1794ef3",
+ "status": "INTENT"
+}

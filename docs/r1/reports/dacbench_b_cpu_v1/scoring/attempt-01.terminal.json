@@ -1,0 +1,43 @@
+{
+ "attempt_directory": "directory 0500",
+ "bytes_before_terminal": 50303612,
+ "case": "20261216-b-leadingones-scoring-v8",
+ "checks": [
+  "coverage",
+  "development checks",
+  "metric keys",
+  "published forecasts at every price",
+  "replay path",
+  "resample shape",
+  "scorer digests"
+ ],
+ "clearance": "04e11ccb85bd1a1ef1ce224d847f6318e77102e29464e2a448466f0c9cd55480",
+ "cpu_seconds_before_terminal": 216.298,
+ "decision": "331881c67ef1827523da1ecd57b8a851d0ab179a3e497d5a00c8350a8e9cdf99",
+ "ended": 1797442437.7877715,
+ "error": null,
+ "files": {
+  "attempt-01.intent.json": "9bd68375622b9e569fe9b105494e07d81b56fcb5493cb1b2e41c951aaaed28e6",
+  "attempt-01/intent.json": "7e8121a46b7eb65abb17aa1aa96da4bb7bbbd000f987a93bbd60d6faa61df80f",
+  "attempt-01/scoring-receipt.json": "cbbc7b403247c78408469c4ea5bf06b2c48f2cc738c836513118bd76d729bb86",
+  "attempt-01/scoring-result.json": "dc3d89c4eee95a196fcccbb65e6dfab3cb0422ff51c8724ae1283d213b16fe02",
+  "attempt-01/terminal.json": "7d962efdb575cbb7d082be186368a1deb3f74d6b8c4c6fcaa96bec6b8b24db91",
+  "clearance.json": "04e11ccb85bd1a1ef1ce224d847f6318e77102e29464e2a448466f0c9cd55480",
+  "decision.json": "331881c67ef1827523da1ecd57b8a851d0ab179a3e497d5a00c8350a8e9cdf99",
+  "manifest.json": "42db818d866d798205379385f614dcaa39e4cfe0ee71ee0284db1e72cb06eea9",
+  "operator.py": "80518cc7118dd6ff06166da6744c93693a95d1585e2369fcb4fbf0bd924b42b9",
+  "scorer.log": "f0c1d6e470ef8ea9f39691befa1dfcf9d5753efe828e848a80df3f4b6d1112c0"
+ },
+ "free_before": 36256612352,
+ "lane": 125,
+ "manifest": "42db818d866d798205379385f614dcaa39e4cfe0ee71ee0284db1e72cb06eea9",
+ "max_rss_kib": 238408,
+ "operator": "80518cc7118dd6ff06166da6744c93693a95d1585e2369fcb4fbf0bd924b42b9",
+ "plan_commit": "93ae747221a34afd8f0ab7edea02c38f2694eefa",
+ "receipt": "d623dc066d9b270002a608485d17c2c342ce681e3bfb012020d0aac26b3c2756",
+ "request": "59c7f20b8b76a60c0cdb2e43582fade11e65fe4040b6b666b1e9f759fb155a4d",
+ "scorer_rc": 0,
+ "started": 1797442210.830338,
+ "status": "DONE",
+ "sums_sha256": "68780e2c4805dc43e933128068ca3d5af8e676b71c606d12ba95f5045b77b5f3"
+}

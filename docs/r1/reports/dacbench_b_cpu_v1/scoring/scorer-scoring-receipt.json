@@ -1,0 +1,13 @@
+{
+ "files": {
+  "intent.json": "7e8121a46b7eb65abb17aa1aa96da4bb7bbbd000f987a93bbd60d6faa61df80f",
+  "scoring-result.json": "dc3d89c4eee95a196fcccbb65e6dfab3cb0422ff51c8724ae1283d213b16fe02"
+ },
+ "first_computation_utc": "2026-12-16T17:30:14.870834Z",
+ "prediction_commit": "c5770f95b981e9d1149601964d4080588409b0fb",
+ "private_fits_sha256": "9117750a849a40ed1614dd860e23338ef2db9f47c89206e94b86bab1e52141e8",
+ "private_training_sha256": "72dcda5d6418d3ece134784f4a433f83aa151bf5d46e4af1986e0e6d9b2b1bbd",
+ "schema": "paperb_leadingones_b_scoring/v1",
+ "scorer_commit": "910f19f98abf7804943dbc82645086e3f1794ef3",
+ "status": "SCORED"
+}

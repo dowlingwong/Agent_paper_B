@@ -1,0 +1,16 @@
+{
+ "files": {
+  "SHA256SUMS": "68780e2c4805dc43e933128068ca3d5af8e676b71c606d12ba95f5045b77b5f3",
+  "attempt-01.terminal.json": "cc0493f28bbbc5551730c5edbc5ce493523214c49637d17067e5e5fed72a67e3",
+  "custody.json": "96a18437e231cc9e4ab106237e7aa87eca37f0f132920860d05bd6a0ce2516f8",
+  "scorer-intent.json": "7e8121a46b7eb65abb17aa1aa96da4bb7bbbd000f987a93bbd60d6faa61df80f",
+  "scorer-scoring-receipt.json": "cbbc7b403247c78408469c4ea5bf06b2c48f2cc738c836513118bd76d729bb86",
+  "scorer-terminal.json": "7d962efdb575cbb7d082be186368a1deb3f74d6b8c4c6fcaa96bec6b8b24db91",
+  "scoring-result.json.gz": "75f8a1f4ba1b65baa764724ce9bf93d390f14a7324c0fda4ac0c7ed16c79bcff",
+  "start-01.json": "a7b245182fc0d08f38b41d2acbfeaf703c4e7d9bf5ce36dbcae9b3db7c913477"
+ },
+ "manifest": "42db818d866d798205379385f614dcaa39e4cfe0ee71ee0284db1e72cb06eea9",
+ "result_bytes": 50232543,
+ "result_sha256": "dc3d89c4eee95a196fcccbb65e6dfab3cb0422ff51c8724ae1283d213b16fe02",
+ "time": 1797442487.064594
+}

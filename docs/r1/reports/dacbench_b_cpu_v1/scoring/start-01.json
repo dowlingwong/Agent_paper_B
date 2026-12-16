@@ -1,0 +1,9 @@
+{
+ "consumed": true,
+ "manifest_given": [
+  "42db818d866d798205379385f614dcaa39e4cfe0ee71ee0284db1e72cb06eea9"
+ ],
+ "plan_commit": "93ae747221a34afd8f0ab7edea02c38f2694eefa",
+ "receipt_commit": "a4f02d7b4ced74ced260f2c1e4287e9f292d4b5e",
+ "time": 1797442206.3800077
+}

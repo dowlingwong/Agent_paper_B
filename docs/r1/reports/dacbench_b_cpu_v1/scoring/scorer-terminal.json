@@ -1,0 +1,14 @@
+{
+ "files": [
+  "intent.json",
+  "scoring-result.json",
+  "scoring-receipt.json"
+ ],
+ "finished_utc": "2026-12-16T17:33:51.880663Z",
+ "first_computation_utc": "2026-12-16T17:30:14.870834Z",
+ "intent_sha256": "7e8121a46b7eb65abb17aa1aa96da4bb7bbbd000f987a93bbd60d6faa61df80f",
+ "receipt_sha256": "cbbc7b403247c78408469c4ea5bf06b2c48f2cc738c836513118bd76d729bb86",
+ "result_sha256": "dc3d89c4eee95a196fcccbb65e6dfab3cb0422ff51c8724ae1283d213b16fe02",
+ "schema": "paperb_leadingones_b_scoring/v1",
+ "status": "SCORED"
+}

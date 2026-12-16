@@ -1,0 +1,36 @@
+{
+ "allowance": {
+  "admission_cpu": 60,
+  "child_cpu": 180,
+  "cpu_seconds": 1800,
+  "grace": 10,
+  "parent_cpu": 60,
+  "scorer_file": 125829120,
+  "scorer_stop": 1400,
+  "side_file": 8388608,
+  "total_bytes": 1073741824
+ },
+ "bytes_total": 50307426,
+ "bytes_written_cumulative": 52551067,
+ "complete": true,
+ "cpu_seconds_before_note": 216.418,
+ "cpu_seconds_bound": 282.288,
+ "cpu_seconds_custody_process": 4.13,
+ "free_after": 36248223744,
+ "identity": {
+  "case": "20261216-b-leadingones-scoring-v8",
+  "clearance": "04e11ccb85bd1a1ef1ce224d847f6318e77102e29464e2a448466f0c9cd55480",
+  "decision": "331881c67ef1827523da1ecd57b8a851d0ab179a3e497d5a00c8350a8e9cdf99",
+  "manifest": "42db818d866d798205379385f614dcaa39e4cfe0ee71ee0284db1e72cb06eea9",
+  "operator": "80518cc7118dd6ff06166da6744c93693a95d1585e2369fcb4fbf0bd924b42b9",
+  "plan_commit": "93ae747221a34afd8f0ab7edea02c38f2694eefa",
+  "receipt": "d623dc066d9b270002a608485d17c2c342ce681e3bfb012020d0aac26b3c2756",
+  "request": "59c7f20b8b76a60c0cdb2e43582fade11e65fe4040b6b666b1e9f759fb155a4d"
+ },
+ "manifest": "42db818d866d798205379385f614dcaa39e4cfe0ee71ee0284db1e72cb06eea9",
+ "plan_commit": "93ae747221a34afd8f0ab7edea02c38f2694eefa",
+ "receipt_commit": "a4f02d7b4ced74ced260f2c1e4287e9f292d4b5e",
+ "start_sha256": "a7b245182fc0d08f38b41d2acbfeaf703c4e7d9bf5ce36dbcae9b3db7c913477",
+ "status": "DONE",
+ "terminal_sha256": "cc0493f28bbbc5551730c5edbc5ce493523214c49637d17067e5e5fed72a67e3"
+}

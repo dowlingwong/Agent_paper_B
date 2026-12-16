@@ -1,0 +1,27 @@
+"""Independent recomputation of the LeadingOnes B primary result: closed-form gain means and the published forecasts only.
+Nothing of the project is imported. A flip of r distinct bits improves a string with i leading ones iff bit i+1 is among them and
+none of the first i is; the bits behind are uniform. usage: python recompute.py.txt screen.jsonl scoring-result.json.gz"""
+import gzip, json, sys
+from collections import defaultdict
+from fractions import Fraction as F
+from math import comb
+rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+res = json.loads(gzip.open(sys.argv[2]).read())
+cells = {c["cell"]: (c["n"], tuple(c["radii"]), c["i"]) for c in res["grid"]["cells"]}
+def u(n, i, r): m = n - i - 1; return F(comb(m, r - 1), comb(n, r)) * (2 - F(1, 2 ** m)) if m >= r - 1 else F(0)
+err, pay, exact, agree, n_s = defaultdict(list), defaultdict(list), defaultdict(list), [], defaultdict(set)
+for q in rows:
+    n, A, i = cells[q["cell"]]; us = [u(n, i, r) for r in A]; g = sum(us) / 2
+    if us[0] == us[1]: continue
+    c, f = F(q["context"]), [F(z) for z in q["informed"]]; key = (q["repeat"], (n, A)); n_s[(n, A)].add(q["cell"])
+    err[key].append(sum((c * c - 2 * c * a) - (b * b - 2 * b * a) for a, b in zip(us, f)) / 2)          # E[G^2] cancels
+    pay[key].append(sum((a - g) * (b > g) for a, b in zip(us, f)) / 2 - (g - g) * (c > g))              # price g = exact mean
+    exact[key].append(abs(us[0] - us[1]) / 4); agree.append(all((b > g) == (a > g) for a, b in zip(us, f)))
+def refits(t): return [sum(sum(t[b, k]) / len(t[b, k]) for k in n_s) / 4 for b in range(32)]
+idx = res["primary"]["bootstrap_indices"]; assert len(rows) == 3072 and len(n_s) == 4 and len(idx) == 10000 and all(len(d) == 32 for d in idx)
+print("strict straddles", {str(k): len(v) for k, v in n_s.items()}, "share of rows with both radii decided correctly %.4f" % (sum(agree) / len(agree)))
+for name, t in (("context_minus_informed_squared_error", err), ("informed_minus_context_net_payoff", pay)):
+    v, c = refits(t), res["primary"]["components"][name]; m = sorted(sum(v[j] for j in d) / 32 for d in idx)
+    same = v == [F(z) for z in c["all_32_refit_values"]] and (sum(v) / 32, m[249], m[9749]) == (F(c["mean"]), F(c["interval_lower"]), F(c["interval_upper"]))
+    print(name, "mean %.6f interval [%.6f, %.6f] smallest refit %.6f, refits above 0: %d of 32; exactly equal to the scorer:" % (sum(v) / 32, m[249], m[9749], min(v), sum(z > 0 for z in v)), same); assert same
+best = refits(exact)[0]; print("exact rule payoff %.6f, learned share of it %.3f" % (best, sum(refits(pay)) / 32 / best), best == F(res["exact_primary_contrasts"]["informed_minus_context_net_payoff"]))
