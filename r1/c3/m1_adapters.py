@@ -17,6 +17,7 @@ This module does not run a model, tokenizer or inference service.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from dataclasses import dataclass, replace
@@ -40,9 +41,19 @@ TRUNCATION_MARKERS = ("[cut]", "[truncated]", "<truncated>")
 SAFE_WITHOUT_META_KEYS = ("proposal_id", "split", "option_perm")
 REASONING_MODE_NOTE = (
     "The Lightning readout is taken after one fixed common prefix over 12 verified single-token "
-    "category identifiers. Record the reasoning mode with the binding; changing the reasoning mode "
-    "in a way that changes tokenisation, the prefix token IDs or any identifier token ID is an "
-    "incompatible interface and a coverage result, not a silent re-bind."
+    "category identifiers. Record the reasoning mode and the chosen input mode with the binding; "
+    "changing the reasoning mode or input mode in a way that changes tokenisation, the prefix token "
+    "IDs or any identifier token ID is an incompatible interface and a coverage result, not a silent re-bind."
+)
+LIGHTNING_INPUT_MODES = ("chat_template", "raw_prefix")
+KNOWN_ANSWER_EXPECTED = (0, 11, 1)
+KNOWN_ANSWER_PROPOSALS = (
+    ("no effect", "The proposed edit is an exact no-op: it leaves the active configuration unchanged, "
+     "so the standardised change is exactly z = 0 (no effect)."),
+    ("huge positive", "The proposed edit gives a very large positive gain: the standardised change "
+     "z is clearly in (3, +inf]."),
+    ("huge negative", "The proposed edit gives a very large negative loss: the standardised change "
+     "z is clearly in (-inf, -3]."),
 )
 
 
@@ -197,18 +208,44 @@ def parse_structured_logits(text: str) -> np.ndarray:
     return softmax_logits(logits_from_id_map(obj["logits"]))
 
 
+def _chat_template_wrapper(render_chat: Callable[[str], str]) -> tuple[str, str]:
+    if not callable(render_chat):
+        raise M1AdapterError("chat_template input mode requires a render_chat(message_text) renderer")
+    sentinel = "__M1_USER_MESSAGE_SENTINEL__"
+    try:
+        rendered = render_chat(sentinel)
+    except Exception as exc:
+        raise M1AdapterError(f"chat template renderer refused the probe ({exc})") from exc
+    if not isinstance(rendered, str) or rendered.count(sentinel) != 1:
+        raise M1AdapterError("chat template renderer must embed the user message exactly once")
+    prefix, suffix = rendered.split(sentinel)
+    probe = "__M1_SECOND_PROBE__"
+    try:
+        rendered_probe = render_chat(probe)
+    except Exception as exc:
+        raise M1AdapterError(f"chat template renderer refused the second probe ({exc})") from exc
+    if rendered_probe != prefix + probe + suffix:
+        raise M1AdapterError("chat template renderer is not a fixed wrapper around the user message")
+    return prefix, suffix
+
+
 def verify_single_token_identifiers(tokenize: Callable[[str], Sequence[int]], prefix: str,
-                                    identifiers: Mapping[int, str], *, reasoning_mode: str) -> dict:
+                                    identifiers: Mapping[int, str], *, reasoning_mode: str,
+                                    input_mode: str = "raw_prefix",
+                                    render_chat: Callable[[str], str] | None = None) -> dict:
     """Verify 12 category identifiers each extend one fixed common prefix by one token.
 
-    ``identifiers`` maps canonical category IDs 0..11 to identifier text. Returns a binding
-    record that includes the required reasoning mode; any multi-token, duplicate or missing
-    identifier is refused (incompatible interface / coverage result).
+    ``identifiers`` maps canonical category IDs 0..11 to identifier text and is stored in the
+    binding for option rendering.  ``input_mode`` is part of the binding; ``chat_template``
+    requires a ``render_chat`` wrapper and verifies that the rendered input ends, token for
+    token, with the common prefix (and that each identifier is the single next token).
     """
     if not isinstance(prefix, str) or not prefix:
         raise M1AdapterError("a fixed non-empty common prefix is required")
     if not isinstance(reasoning_mode, str) or not reasoning_mode:
         raise M1AdapterError("record the reasoning mode with the single-token readout binding")
+    if input_mode not in LIGHTNING_INPUT_MODES:
+        raise M1AdapterError(f"input_mode must be one of {LIGHTNING_INPUT_MODES}")
     try:
         prefix_ids = list(tokenize(prefix))
     except Exception as exc:
@@ -220,6 +257,8 @@ def verify_single_token_identifiers(tokenize: Callable[[str], Sequence[int]], pr
         raise M1AdapterError("identifiers must cover exactly category ids 0..11")
     if any(not isinstance(v, str) or not v for v in ids.values()):
         raise M1AdapterError("each identifier must be non-empty text")
+    if any(any(ch in v for ch in "\r\n\t") for v in ids.values()):
+        raise M1AdapterError("identifiers must be single-line text")
     if len(set(ids.values())) != N_BINS:
         raise M1AdapterError("identified texts must be distinct")
     token_ids: dict[int, int] = {}
@@ -237,9 +276,40 @@ def verify_single_token_identifiers(tokenize: Callable[[str], Sequence[int]], pr
         token_ids[cid] = tok
     if len(set(token_ids.values())) != N_BINS:
         raise M1AdapterError("the 12 category identifiers must map to 12 distinct token ids")
-    return {"mode": "next_token_logits_common_prefix", "prefix": prefix,
-            "prefix_token_ids": prefix_ids, "category_token_ids": {str(k): v for k, v in token_ids.items()},
-            "reasoning_mode": reasoning_mode, "note": REASONING_MODE_NOTE}
+    binding = {
+        "mode": "next_token_logits_common_prefix", "prefix": prefix,
+        "prefix_token_ids": prefix_ids, "category_token_ids": {str(k): v for k, v in token_ids.items()},
+        "identifiers": {str(k): v for k, v in ids.items()},
+        "input_mode": input_mode,
+        "reasoning_mode": reasoning_mode, "note": REASONING_MODE_NOTE,
+    }
+    if input_mode == "chat_template":
+        if render_chat is None:
+            raise M1AdapterError("chat_template input mode requires render_chat (the instruction-tuned model needs its chat template)")
+        wrapper_prefix, wrapper_suffix = _chat_template_wrapper(render_chat)
+        binding["chat_template_prefix"] = wrapper_prefix
+        binding["chat_template_suffix"] = wrapper_suffix
+        binding["chat_template_sha256"] = hashlib.sha256(
+            (wrapper_prefix + "{user_message}" + wrapper_suffix).encode()).hexdigest()
+        probe_body = "M1 binding probe for the rendered chat template."
+        rendered_prefix = wrapper_prefix + probe_body + wrapper_suffix + prefix
+        try:
+            full_ids = list(tokenize(rendered_prefix))
+        except Exception as exc:
+            raise M1AdapterError(f"tokenizer refused the rendered chat-template input ({exc})") from exc
+        if len(full_ids) < len(prefix_ids) or full_ids[-len(prefix_ids):] != prefix_ids:
+            raise M1AdapterError("rendered chat-template input must end with the common prefix token ids")
+        for cid in CATEGORY_IDS:
+            try:
+                with_id = list(tokenize(rendered_prefix + ids[cid]))
+            except Exception as exc:
+                raise M1AdapterError(f"tokenizer refused the rendered chat-template identifier ({exc})") from exc
+            if with_id[:-1] != full_ids or with_id[-1] != token_ids[cid]:
+                raise M1AdapterError(
+                    f"category {cid} identifier must be the single next token after the rendered prefix")
+    elif render_chat is not None:
+        raise M1AdapterError("render_chat is only valid with input_mode='chat_template'")
+    return binding
 
 
 def _validate_binding(binding: Mapping) -> dict[int, int]:
@@ -258,8 +328,28 @@ def _validate_binding(binding: Mapping) -> dict[int, int]:
         raise M1AdapterError("binding category token ids must be distinct")
     if not isinstance(binding.get("reasoning_mode"), str) or not binding.get("reasoning_mode"):
         raise M1AdapterError("binding must record the reasoning mode")
+    if binding.get("input_mode") not in LIGHTNING_INPUT_MODES:
+        raise M1AdapterError("binding must record its chosen input_mode")
+    identifiers = binding.get("identifiers")
+    if not isinstance(identifiers, Mapping) or set(identifiers) != {str(i) for i in CATEGORY_IDS}:
+        raise M1AdapterError("binding must record identifiers for category ids 0..11")
+    texts = []
+    for cid in CATEGORY_IDS:
+        text = identifiers[str(cid)]
+        if not isinstance(text, str) or not text or any(ch in text for ch in "\r\n\t"):
+            raise M1AdapterError(f"binding identifier for category {cid} is invalid")
+        texts.append(text)
+    if len(set(texts)) != N_BINS:
+        raise M1AdapterError("binding identifier texts must be distinct")
+    if not isinstance(binding.get("prefix"), str) or not binding["prefix"]:
+        raise M1AdapterError("binding must record the common prefix")
+    if not isinstance(binding.get("prefix_token_ids"), list) or not binding["prefix_token_ids"]:
+        raise M1AdapterError("binding must record prefix_token_ids")
+    if binding["input_mode"] == "chat_template":
+        for key in ("chat_template_prefix", "chat_template_suffix", "chat_template_sha256"):
+            if not isinstance(binding.get(key), str) or not binding[key]:
+                raise M1AdapterError(f"chat_template binding must record {key}")
     return ids
-
 
 def readout_distribution(logits_by_category_id, binding: Mapping) -> np.ndarray:
     """Normalised softmax over the bound 12 single-token category logits (inert bin kept)."""
@@ -308,6 +398,58 @@ def check_edit_not_truncated(prompt: DecisionPrompt) -> None:
     for marker in TRUNCATION_MARKERS:
         if marker in low:
             raise M1TruncatedEdit(f"proposal carries truncation marker {marker!r}")
+
+
+def known_answer_prompts() -> list[DecisionPrompt]:
+    """Three synthetic requests whose category is obvious from the proposal text (0, 11, 1)."""
+    prompts = []
+    for index, (label, proposal) in enumerate(KNOWN_ANSWER_PROPOSALS):
+        prompts.append(DecisionPrompt(
+            state="Known-answer engineering check. The proposal states the obvious forecast category.",
+            proposal=proposal, question=QUESTION, options=tuple(BIN_OPTIONS),
+            group=f"known-answer-{index}", meta={"proposal_id": f"known-answer-{index}", "split": "synthetic"},
+        ))
+    return prompts
+
+
+def known_answer_check(adapter, transport: Callable[[dict], object], *, binding: Mapping | None = None) -> dict:
+    """Three obvious-answer requests; refuse wrong answers or equal response vectors.
+
+    Works for every M1 model adapter through its ``forecast_one(prompt, transport, binding)``
+    method.  A model that always emits the same identifier/category (equal vectors or a wrong
+    top category) is refused with :class:`M1AdapterError`.
+    """
+    if not callable(getattr(adapter, "forecast_one", None)):
+        raise M1AdapterError("adapter must provide forecast_one(prompt, transport, binding)")
+    prompts = known_answer_prompts()
+    requests: list[dict] = []
+
+    def wrapped(request: dict) -> object:
+        requests.append(request)
+        return transport(request)
+
+    vectors: list[np.ndarray] = []
+    for prompt in prompts:
+        vector = np.asarray(adapter.forecast_one(prompt, wrapped, binding), dtype=float)
+        if vector.shape != (N_BINS,) or not np.all(np.isfinite(vector)) or abs(float(vector.sum()) - 1.0) > PROB_SUM_TOL:
+            raise M1AdapterError("known-answer check refused: invalid probability vector")
+        vectors.append(vector)
+    if len(requests) != 3:
+        raise M1AdapterError(f"known-answer check must make exactly three requests, made {len(requests)}")
+    for i in range(3):
+        for j in range(i + 1, 3):
+            if np.allclose(vectors[i], vectors[j], rtol=0.0, atol=1e-12):
+                raise M1AdapterError(
+                    f"known-answer check refused: response vectors {i + 1} and {j + 1} are equal")
+    observed = []
+    for index, (vector, expected) in enumerate(zip(vectors, KNOWN_ANSWER_EXPECTED)):
+        got = int(np.argmax(vector))
+        observed.append(got)
+        if got != expected:
+            raise M1AdapterError(
+                f"known-answer check refused: request {index + 1} expected category {expected}, got {got}")
+    return {"passed": True, "requests": len(requests), "expected_categories": list(KNOWN_ANSWER_EXPECTED),
+            "observed_categories": observed}
 
 
 def prompt_pair(prompt: DecisionPrompt) -> tuple[DecisionPrompt, DecisionPrompt]:
