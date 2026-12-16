@@ -1,0 +1,7 @@
+{"checked_utc": "2026-12-16T17:24:59Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-22c/root\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-22c/root\"); print(s.f_favail)'", "free_bytes": 120277123072, "free_entries": 230605906, "multiplier": 2, "pass": true, "remaining_audit_fits": 0, "remaining_campaigns": 0, "remaining_need_bytes": 0, "remaining_need_entries": 0, "required_free_bytes": 0, "required_free_entries": 0, "root": "/tmp/pbc-20261216-22c/root", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "entries": 52,
+ "job_id": "test-job-22-pub-01",
+ "out": "/tmp/pbc-20261216-22c/root/publication-list.json",
+ "out_sha256": "54e9beb2a3ec049bf0b16975652c58605d486c574f284dcb4038bd603507bd2c"
+}

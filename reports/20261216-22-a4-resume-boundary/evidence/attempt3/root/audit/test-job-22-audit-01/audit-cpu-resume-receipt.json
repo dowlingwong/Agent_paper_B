@@ -1,0 +1,10 @@
+{
+ "audit_cpu_hours_limit": 4.3,
+ "audit_cpu_seconds_used": 0.0,
+ "created_utc": "2026-12-16T17:24:50Z",
+ "job_id": "test-job-22-audit-01",
+ "prior_audit_dir": null,
+ "prior_audit_records_sha256": null,
+ "schema": "paperb_a4_audit_cpu_resume_receipt/v1",
+ "source": "initial audit: audit_cpu_seconds_used=0.0"
+}

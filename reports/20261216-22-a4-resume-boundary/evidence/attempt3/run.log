@@ -1,0 +1,57 @@
+[2026-12-16T17:23:49Z] copying real root /work/dwong/pbc-20261216-19-a4 -> /tmp/pbc-20261216-22c/root
+[2026-12-16T17:24:09Z] CHECK PASS test_src_head_974f215c0
+[2026-12-16T17:24:09Z] CHECK PASS test_src_clean
+[2026-12-16T17:24:09Z] CHECK PASS launch_wrapper_digest_kept
+[2026-12-16T17:24:09Z] CHECK PASS lease_runner_digest_kept
+[2026-12-16T17:24:09Z] new digests {'a4_job.py': 'fddc8580b529a06bfe3e6b6249a2b3f397ca65f945998d237443e1c4fd3151fe', 'scripts/resume_after_stop.sh': '79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436'}
+[2026-12-16T17:24:11Z] stub sidecar ready {'digest': 'dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f', 'pid': 2520339, 'url': 'http://127.0.0.1:24951'}
+[2026-12-16T17:24:11Z] CHECK PASS fake_proposer_identity
+[2026-12-16T17:24:11Z] CHECK PASS test_roster_no_real_seed
+[2026-12-16T17:24:11Z] test roster 25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea start_block=[13000001, 13000056]
+[2026-12-16T17:24:11Z] first pair ids ['digits_mlp__s13000001:F', 'digits_mlp__s13000001:X']; fail target digits_mlp__s13000001:X attempt 1
+[2026-12-16T17:24:11Z] CHECK PASS test_pins_load
+[2026-12-16T17:24:12Z] CHECK PASS dryruns_counts_and_common_digests
+[2026-12-16T17:24:12Z] RUN 01_first_pair: ['bash', '/tmp/pbc-20261216-22c/root/scripts/start_first_pair.sh', 'test-job-22-first']
+[2026-12-16T17:24:21Z] DONE 01_first_pair: rc=0 elapsed=8.8s
+[2026-12-16T17:24:21Z] CHECK PASS 01_first_pair_returncode
+[2026-12-16T17:24:21Z] CHECK PASS observed_restored_after_first_pair
+[2026-12-16T17:24:21Z] CHECK PASS first_pair_attempt_layout
+[2026-12-16T17:24:21Z] CHECK PASS first_pair_batch_result
+[2026-12-16T17:24:21Z] CHECK PASS second_campaign_service_loss_retry
+[2026-12-16T17:24:21Z] RUN 02_resume_first_pair: ['bash', '/tmp/pbc-20261216-22c/root/scripts/resume_after_stop.sh', 'test-job-22-resume-first', 'first-pair']
+[2026-12-16T17:24:32Z] DONE 02_resume_first_pair: rc=0 elapsed=11.4s
+[2026-12-16T17:24:32Z] CHECK PASS 02_resume_first_pair_returncode
+[2026-12-16T17:24:32Z] CHECK PASS resume_first_pair_no_next_start
+[2026-12-16T17:24:32Z] CHECK PASS resume_first_pair_kept_campaign_terminals
+[2026-12-16T17:24:32Z] CHECK PASS observed_restored_after_resume_first
+[2026-12-16T17:24:32Z] CHECK PASS resume_first_start_check_receipt
+[2026-12-16T17:24:32Z] RUN 03_resume_full_early: ['bash', '/tmp/pbc-20261216-22c/root/scripts/resume_after_stop.sh', 'test-job-22-resume-full-early', 'full']
+[2026-12-16T17:24:38Z] DONE 03_resume_full_early: rc=1 elapsed=5.9s
+[2026-12-16T17:24:38Z] CHECK PASS 03_resume_full_early_returncode
+[2026-12-16T17:24:38Z] CHECK PASS resume_full_before_continuation_refused
+[2026-12-16T17:24:38Z] RUN 04_continuation: ['bash', '/tmp/pbc-20261216-22c/root/scripts/start_continuation.sh', 'test-job-22-cont']
+[2026-12-16T17:24:45Z] DONE 04_continuation: rc=0 elapsed=6.8s
+[2026-12-16T17:24:45Z] CHECK PASS 04_continuation_returncode
+[2026-12-16T17:24:45Z] CHECK PASS continuation_four_campaigns
+[2026-12-16T17:24:45Z] CHECK PASS continuation_start_check_receipt
+[2026-12-16T17:24:45Z] CHECK PASS observed_restored_after_continuation
+[2026-12-16T17:24:45Z] CHECK PASS pins_and_wrappers_unchanged
+[2026-12-16T17:24:45Z] RUN 05_audit: ['bash', '/tmp/pbc-20261216-22c/root/scripts/run_audit.sh', 'test-job-22-audit-01']
+[2026-12-16T17:24:50Z] DONE 05_audit: rc=0 elapsed=5.0s
+[2026-12-16T17:24:50Z] CHECK PASS 05_audit_returncode
+[2026-12-16T17:24:50Z] CHECK PASS audit_records_complete
+[2026-12-16T17:24:50Z] CHECK PASS observed_restored_after_audit
+[2026-12-16T17:24:50Z] RUN 06_summary: ['bash', '/tmp/pbc-20261216-22c/root/scripts/run_blinded_summary.sh', 'test-job-22-summary-01', '/tmp/pbc-20261216-22c/root/audit/test-job-22-audit-01/out/audit_records.json', '/tmp/pbc-20261216-22c/root/summary.json']
+[2026-12-16T17:24:55Z] DONE 06_summary: rc=0 elapsed=4.8s
+[2026-12-16T17:24:55Z] CHECK PASS 06_summary_returncode
+[2026-12-16T17:24:55Z] CHECK PASS summary_degenerate_or_no_n
+[2026-12-16T17:24:55Z] RUN 07_publication_list: ['bash', '/tmp/pbc-20261216-22c/root/scripts/make_publication_list.sh', 'test-job-22-pub-01', '--out', '/tmp/pbc-20261216-22c/root/publication-list.json', '--summary', '/tmp/pbc-20261216-22c/root/summary.json']
+[2026-12-16T17:24:59Z] DONE 07_publication_list: rc=0 elapsed=4.5s
+[2026-12-16T17:24:59Z] CHECK PASS 07_publication_list_returncode
+[2026-12-16T17:24:59Z] CHECK PASS publication_entries_digest_metadata_only
+[2026-12-16T17:24:59Z] CHECK PASS publication_no_sealed_files
+[2026-12-16T17:24:59Z] CHECK PASS publication_no_outcome_value_by_content
+[2026-12-16T17:24:59Z] CHECK PASS publication_terminal_records_digests_only
+[2026-12-16T17:24:59Z] CHECK PASS no_writes_under_real_root
+[2026-12-16T17:24:59Z] CHECK PASS no_real_roster_seed_used
+[2026-12-16T17:25:00Z] RESULT ok=True failures=[]

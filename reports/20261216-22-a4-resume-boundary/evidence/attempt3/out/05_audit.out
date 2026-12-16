@@ -1,0 +1,20 @@
+{"checked_utc": "2026-12-16T17:24:50Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-22c/root\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-22c/root\"); print(s.f_favail)'", "free_bytes": 120276955136, "free_entries": 230605927, "multiplier": 2, "pass": true, "remaining_audit_fits": 80, "remaining_campaigns": 0, "remaining_need_bytes": 686475, "remaining_need_entries": 428, "required_free_bytes": 1372950, "required_free_entries": 856, "root": "/tmp/pbc-20261216-22c/root", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "audit_cpu": {
+  "limit_hours": 4.3,
+  "source": "resource.getrusage(RUSAGE_CHILDREN) child user+system time",
+  "stop": false,
+  "used_child_cpu_seconds": 0.0
+ },
+ "audit_cpu_seconds_used_prior": 0.0,
+ "audit_records_sha256": "5b9879c3360c0a66c12c571450a79415f2bbf2f4f6678e84633d2d579d25934c",
+ "campaigns": 4,
+ "cpu_receipt": "/tmp/pbc-20261216-22c/root/audit/test-job-22-audit-01/audit-cpu-resume-receipt.json",
+ "failures": 0,
+ "job_id": "test-job-22-audit-01",
+ "out": "/tmp/pbc-20261216-22c/root/audit/test-job-22-audit-01/out",
+ "plan": "/tmp/pbc-20261216-22c/root/audit/test-job-22-audit-01/audit-plan.json",
+ "plan_sha256": "749eef9248a3b15c6f6f0af638eaed3878c32ab1c57ca306e3e4192e6091583c",
+ "starts": 2,
+ "status": "COMPLETE"
+}

@@ -1,0 +1,17 @@
+{
+ "checked_utc": "2026-12-16T17:24:16Z",
+ "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-22c/root\"); print(s.f_bavail*s.f_frsize)'",
+ "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-22c/root\"); print(s.f_favail)'",
+ "free_bytes": 120279605248,
+ "free_entries": 230606111,
+ "multiplier": 2,
+ "pass": true,
+ "remaining_audit_fits": 40,
+ "remaining_campaigns": 2,
+ "remaining_need_bytes": 2050746,
+ "remaining_need_entries": 468,
+ "required_free_bytes": 4101492,
+ "required_free_entries": 936,
+ "root": "/tmp/pbc-20261216-22c/root",
+ "schema": "paperb_a4_storage_start_check/v1"
+}
