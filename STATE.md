@@ -23,10 +23,10 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | (-01 and -03 C accepted) `local/20261216-02` LeadingOnes acceptance → `-06` selector corrections (short) → `-04` §4A controllers → `-03` A real table → `-05` Paper C checks (P1) | `local/20261215-04` and all D.3c work: P2, only when nothing above can move |
-| **Compute** | **`compute/20261216-05` (L1 audit rerun, first)** → `compute/20261216-01` (dual-v100 + all hosts) → `-04` §4A cost, dev-vector copy, seeds (addendum) → `-03` LeadingOnes packet → `-02` M1 (start its downloads/desk page early) | Deliver each part when ready; D.3c production, budget pilot, Q2: parked |
+| **Local** | finish `-04` controllers → **`local/20261216-07` donor support (critical path, first if -04 is only waiting for a suite)** → LeadingOnes scoring code (-08, same file) → `-03` A fold builder (same file) → `-05` Paper C (P1) | accepted: -01, -02, -03 C, -06 |
+| **Compute** | `compute/20261216-06`: A donor counts → B §4A lane without Ada → C M1 (D3-Mini first) → D fold refits | accepted: -01, -03, -04, -05, -02 first part |
 | **Writer** | `writer/20261216-03` | `-02` ACCEPTED and merged (manuscript main 3b62afd9); D.3c pre-declaration and Paper C Q1 text parked |
-| **Science** | case `20261216-b-4a-matched-design-v1` (design) → `20261216-c-theory-exact-design-v1` (design) → LeadingOnes B stage, new id, once Local's acceptance and Compute's Linux packet exist | a design ruling is not a launch approval |
+| **Science** | `20261216-b-leadingones-fit-v1` (stage, submitted 16 Dec) → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
@@ -43,6 +43,13 @@ validation map and only after the exposure audit. The Science queue is now empty
 - writer -02: ACCEPTED; manuscript main d5e18e89 → **3b62afd9**; research pin follows in the same main publication.
 - compute: recovery loop cause = the recorder called the queue fetch, which writes outside the Compute sandbox. Fixed in tools/start_workers.py (journal events skip the fetch; `intent` still checks the owner pause; backup in .work-edits/dec16-unblock). Work phase since 03:11Z, 485 intents.
 - Host facts: dual-v100 `/data` 469 GB (351 free), torch 2.10.0+cu128 works on the V100. L1 audit job on deepthought ended rc 2 from a shallow clone, no data defect → compute -05. LeadingOnes environment job on deepthought2 still running.
+
+**05:00 — second deliveries processed.** Inspected tips: coord/compute b12ad787e, coord/local 8cf070c60, coord/writer 6569d11bd.
+- compute -05 L1 audit: PASS. 72 independent roots (8 × 9; 48 train, 24 dev), 3 folds of 24, 5,055 edits, every action outcome known (skip 2,914, discard 1,653, keep 488). No forbidden input opened. No existing model has out-of-fold forecasts; the old Track P SFT overlap with 45 test roots is a known, disclosed leak.
+- compute -01 inventory, -04 cost table, -03 Linux packet, -02 M1 desk page + adapters (18d70f85): ACCEPTED technically. §4A cost: pilot 112 campaigns 7.3 GPU-h (cap 21.7); N=252 × 3 arms 49 GPU-h (cap 146); none of this is an allowance.
+- local -02 LeadingOnes candidate: ACCEPTED (326 = 326 failing ids). local -06 selector corrections (54403c74): ACCEPTED.
+- LeadingOnes B fit stage submitted to Science (manifest c03aa758…). No fit before the ruling and a PLAN row.
+- Open risk: calibrated A5 development vectors are known only on Ada (unreachable through TASL-2). Donor counts may settle the branch without them. A §4A GPU lane without Ada is being checked.
 
 ### Slots (reuse only; additions frozen at 321/32)
 
