@@ -55,7 +55,7 @@ Donor support fails by counts alone: fine map 10 of 24 reachable cells and 14 of
 | Proposer | Gemma 4 31B-it GGUF 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75; llama-server 1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609 |
 | Constants | G2 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93 |
 | Harness | 9bb416805175149eb87b71f28d77530572aa4bce |
-| Code on main | @CODE@ |
+| Code on main | 974f215c081b0fa46dbe215d45f17586ca9c52ef |
 | Pin files, manifests, wrappers | @PINS@ |
 | Output root | `/work/dwong/pbc-20261216-19-a4` |
 

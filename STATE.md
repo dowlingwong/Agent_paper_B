@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-18` §4A fixes, second round | accepted: -01 … -16 on main; -17 not accepted, seven defects reproduced |
-| **Compute** | `compute/20261216-20` lease wrapper gap → -19 item 2 (§4A root on /work) after Local -18; Kev fold fits (11 of 27 at 16:03, 13.9 of 20 GPU-h projected), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -18, -19 items 3 and 4 (wrapper code open); -07 STOP |
+| **Local** | `local/20261216-19` §4A confirmation: arm L, roster generator, frozen analysis program | accepted and on main: … -15, -16, -17 with -18 (974f215c0) |
+| **Compute** | **`compute/20261216-21` §4A root, final pins, start scripts (includes -20)**; Kev fold fits (11 of 27 at 16:03, 13.9 of 20 GPU-h projected), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -18, -19 items 3 and 4; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
 | **Science** | LeadingOnes B scoring v6 REVISE 15:47 (three points), v7 in final tests; next:, §4A pilot v2 after local -18 and compute -19 | scoring v1 to v5 REVISE, §4A pilot v1 REVISE; nothing started under any of them |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**16:51 — Local -18 ACCEPTED, main 974f215c0** (matched suite 187 known, 0 new, 0 gone; D8 ok). Cards compute -21 and local -19 dispatched.
 
 **16:42 — Author: standing scope of an approved stage (R1-BC-STAGE-SCOPE) and the LeadingOnes B result reading and publication (R1-B-LEADINGONES-RESULT), main 53b62e061.** Applies to all roles: one approval names run, scoring, reads, analysis and publication; checks in proportion to risk; §4A before auxiliary synthetic work. The LeadingOnes operator gets no further features.
 
