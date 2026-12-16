@@ -1,0 +1,269 @@
+{
+ "base": "/tmp/pbc-20261216-24h4",
+ "checks": {
+  "00a_no_service_record_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 78,
+    "stderr_tail": "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n",
+    "stdout_tail": ""
+   },
+   "ok": false
+  },
+  "00b_start_services_a_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "",
+    "stdout_tail": "824923\n  },\n  {\n   \"pid\": 2909910,\n   \"record\": \"/tmp/pbc-20261216-24h4/root/service-records/service-start-proposer-2909910-20261216T220000Z.json\",\n   \"service\": \"proposer\",\n   \"start_ticks\": 658824928\n  }\n ],\n \"sidecar_health\": {\n  \"digest\": \"dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f\",\n  \"status\": \"ok\",\n  \"version\": \"A5/c3_sidecar/v1/fake-base@0\"\n },\n \"status\": \"started\"\n}\n"
+   },
+   "ok": true
+  },
+  "00c_one_of_two_service_records_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 78,
+    "stderr_tail": "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n",
+    "stdout_tail": ""
+   },
+   "ok": false
+  },
+  "00d_dead_service_process_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 78,
+    "stderr_tail": "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n",
+    "stdout_tail": ""
+   },
+   "ok": false
+  },
+  "00e_stop_services_a_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "",
+    "stdout_tail": "\": \"sidecar\",\n   \"signalled\": false,\n   \"stop_record\": \"/tmp/pbc-20261216-24h4/root/service-records/service-stop-sidecar-2909908-20261216T220003Z.json\"\n  },\n  {\n   \"forced_kill\": false,\n   \"pid\": 2909910,\n   \"service\": \"proposer\",\n   \"signalled\": true,\n   \"stop_record\": \"/tmp/pbc-20261216-24h4/root/service-records/service-stop-proposer-2909910-20261216T220003Z.json\"\n  }\n ],\n \"status\": \"stopped\"\n}\n"
+   },
+   "ok": true
+  },
+  "00f_start_services_main_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "",
+    "stdout_tail": "825181\n  },\n  {\n   \"pid\": 2909966,\n   \"record\": \"/tmp/pbc-20261216-24h4/root/service-records/service-start-proposer-2909966-20261216T220003Z.json\",\n   \"service\": \"proposer\",\n   \"start_ticks\": 658825182\n  }\n ],\n \"sidecar_health\": {\n  \"digest\": \"dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f\",\n  \"status\": \"ok\",\n  \"version\": \"A5/c3_sidecar/v1/fake-base@0\"\n },\n \"status\": \"started\"\n}\n"
+   },
+   "ok": true
+  },
+  "01_first_pair_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 78,
+    "stderr_tail": "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n",
+    "stdout_tail": ""
+   },
+   "ok": false
+  },
+  "dryruns_counts_and_common_digests": {
+   "detail": {
+    "first": 2,
+    "full": 4
+   },
+   "ok": true
+  },
+  "fake_proposer_identity": {
+   "detail": {
+    "argv": [
+     "/tmp/pbc-20261216-24h4/fake_server",
+     "-m",
+     "/tmp/pbc-20261216-24h4/fake_model.gguf",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "57913",
+     "--alias",
+     "gemma4_31b"
+    ],
+    "exe": "/tmp/pbc-20261216-24h4/fake_server",
+    "pid": 2909966
+   },
+   "ok": true
+  },
+  "first_pair_attempt_layout": {
+   "detail": [],
+   "ok": false
+  },
+  "first_pair_pair_hours_before_recorded": {
+   "detail": null,
+   "ok": false
+  },
+  "launch_wrapper_digest_kept": {
+   "detail": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b",
+   "ok": true
+  },
+  "lease_release_records_guardian_end": {
+   "detail": {
+    "guardian_end": null
+   },
+   "ok": false
+  },
+  "lease_runner_digest_staged": {
+   "detail": {
+    "root": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+    "stage": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26"
+   },
+   "ok": true
+  },
+  "observed_restored_after_first_pair": {
+   "detail": {
+    "at_rest": "fddfd43b84e1d2df8891c65664080bc91952ba6509d2bb239727668c320d277d",
+    "sha": "fddfd43b84e1d2df8891c65664080bc91952ba6509d2bb239727668c320d277d"
+   },
+   "ok": true
+  },
+  "planted_dead_service_process_refused": {
+   "detail": {
+    "rc": 78,
+    "tail": "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n"
+   },
+   "ok": false
+  },
+  "planted_no_service_record_refused": {
+   "detail": {
+    "rc": 78,
+    "tail": "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n"
+   },
+   "ok": false
+  },
+  "planted_one_of_two_service_records_refused": {
+   "detail": {
+    "rc": 78,
+    "tail": "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n"
+   },
+   "ok": false
+  },
+  "planted_start_services_records": {
+   "detail": {
+    "records": {
+     "proposer": [
+      [
+       "/tmp/pbc-20261216-24h4/root/service-records/service-start-proposer-2909910-20261216T220000Z.json",
+       2909910
+      ]
+     ],
+     "sidecar": [
+      [
+       "/tmp/pbc-20261216-24h4/root/service-records/service-start-sidecar-2909908-20261216T220000Z.json",
+       2909908
+      ]
+     ]
+    }
+   },
+   "ok": true
+  },
+  "planted_start_services_records_main": {
+   "detail": {
+    "records": {
+     "proposer": [
+      "/tmp/pbc-20261216-24h4/root/service-records/service-start-proposer-2909966-20261216T220003Z.json",
+      2909966,
+      658825182
+     ],
+     "sidecar": [
+      "/tmp/pbc-20261216-24h4/root/service-records/service-start-sidecar-2909965-20261216T220003Z.json",
+      2909965,
+      658825181
+     ]
+    }
+   },
+   "ok": true
+  },
+  "planted_stop_services_records": {
+   "detail": [
+    "/tmp/pbc-20261216-24h4/root/service-records/service-stop-proposer-2909910-20261216T220003Z.json",
+    "/tmp/pbc-20261216-24h4/root/service-records/service-stop-sidecar-2909908-20261216T220003Z.json"
+   ],
+   "ok": true
+  },
+  "stage_matches_deployed_real_root": {
+   "detail": {
+    "a4_job": "fb98178e8ae559508b3b574001fd4fe0444358e0621b3372a3c2575f257e793d",
+    "scripts": {
+     "resume_after_stop.sh": "79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436",
+     "run_audit.sh": "de4fc433b576dbddf72ca7d90e6bb47af574e087fb3f0f9bf6b7be427b16f91a",
+     "start_services.sh": "0ff377f4f55345adc4d024663dff3ccb98446d5269bb7fd6234395f3fd9a1f95",
+     "stop_services.sh": "48b84e6b7b3ea928cba12d51fe06cb3c34a7c0fa742e0940512d2edd682b7435"
+    }
+   },
+   "ok": true
+  },
+  "test_pins_load": {
+   "detail": {
+    "pins_first_sha256": "e89de7da38898f7c34dd6252d91535474b7cc1484996bdba6321a519f56da6e3",
+    "pins_full_sha256": "e11a2158974f4320762f948fec62c91f6b6faf586e388d7f233e7e3ec229aebe"
+   },
+   "ok": true
+  },
+  "test_roster_no_real_seed": {
+   "detail": {
+    "test_audit_block": [
+     13200001,
+     13200560
+    ],
+    "test_start_block": [
+     13000001,
+     13000056
+    ]
+   },
+   "ok": true
+  },
+  "test_src_clean": {
+   "detail": "",
+   "ok": true
+  },
+  "test_src_head_matches_real_root": {
+   "detail": {
+    "expected": "361e406289eaf037c19d4c19814df537312ee610",
+    "head": "361e406289eaf037c19d4c19814df537312ee610"
+   },
+   "ok": true
+  }
+ },
+ "cleanup": {
+  "remaining_matching_processes": []
+ },
+ "code_commit": "361e406289eaf037c19d4c19814df537312ee610",
+ "failures": [
+  "00a_no_service_record_returncode",
+  "planted_no_service_record_refused",
+  "00c_one_of_two_service_records_returncode",
+  "planted_one_of_two_service_records_refused",
+  "00d_dead_service_process_returncode",
+  "planted_dead_service_process_refused",
+  "01_first_pair_returncode",
+  "first_pair_pair_hours_before_recorded",
+  "lease_release_records_guardian_end",
+  "first_pair_attempt_layout"
+ ],
+ "finished_utc": "2026-12-16T22:00:05Z",
+ "host": "deepthought2",
+ "mode": "scripted_tmp_run",
+ "new_digests": {
+  "a4_job.py": "fb98178e8ae559508b3b574001fd4fe0444358e0621b3372a3c2575f257e793d",
+  "deploy/shim/sitecustomize.py": "b9a4d99d3e54aae91c9adfad87f36ebad09ad5053c427823334358fab81d91a6",
+  "lease_runner.py": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+  "scripts/resume_after_stop.sh": "79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436",
+  "scripts/run_audit.sh": "de4fc433b576dbddf72ca7d90e6bb47af574e087fb3f0f9bf6b7be427b16f91a",
+  "scripts/start_services.sh": "0ff377f4f55345adc4d024663dff3ccb98446d5269bb7fd6234395f3fd9a1f95",
+  "scripts/stop_services.sh": "48b84e6b7b3ea928cba12d51fe06cb3c34a7c0fa742e0940512d2edd682b7435"
+ },
+ "ok": false,
+ "started_utc": "2026-12-16T21:55:58Z",
+ "task": "compute/20261216-24",
+ "test_copy_digests": {
+  "scripts/resume_after_stop.sh": "9abfa34362d94e273cca219b1b273556e75a2abd11417256f94f51f3ed220c74",
+  "scripts/run_audit.sh": "0b6b6a62b6bf2c50a591eee5035401e50bf2892ff996c19d26340f59d05489c5",
+  "scripts/start_services.sh": "0ff377f4f55345adc4d024663dff3ccb98446d5269bb7fd6234395f3fd9a1f95",
+  "scripts/stop_services.sh": "48b84e6b7b3ea928cba12d51fe06cb3c34a7c0fa742e0940512d2edd682b7435"
+ }
+}

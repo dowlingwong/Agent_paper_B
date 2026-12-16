@@ -1,0 +1,443 @@
+{
+ "base_shas_at_start": {
+  "origin/coord/compute": "c40c8dfef99fa434ec065a959039f04a5461cb73",
+  "origin/coord/coordinator": "d990fd32d1b1acb6f2eb2dd72ea3c78fd4e4f2ff",
+  "origin/main": "361e406289eaf037c19d4c19814df537312ee610"
+ },
+ "evidence_files": {
+  "a4_job.py": "05cb616def1976bc1e52e3523c4eb1beb7235c3be4f17878f5242fd5737dfecd",
+  "a4_job_final.py": "70d58eef76ca9bb7b0b0af2f6d2f41258c7f1169bab49431565bc8932bb62f7a",
+  "bad.txt": "36c6c00e561a1eb7bd4fa0e25ca60029c91a7298e1a12f4d425450bf67ec317e",
+  "fdjson.txt": "15482d2d8113f2ac0a80c1d259ada6537bda9035ae7a9f414ac7a41f9244052e",
+  "noarg.txt": "4793dea6dd7b8a384329e1714befb3ce6ebd998925cf49dd12137bb758d678c3",
+  "tamper.txt": "df87ebc2a3629a099065588fc6306ca65e046c3eab8d28653db369f33c71d4ed",
+  "valid.txt": "185f77d8bd60908a528491c5036e5d1e4a7d5057a8188bce4aefd9fb5cf5ee16"
+ },
+ "final_pins_and_scripts": {
+  "a4_job_sha256": "fb98178e8ae559508b3b574001fd4fe0444358e0621b3372a3c2575f257e793d",
+  "a4_start_check_sha256": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+  "code_commit": "361e406289eaf037c19d4c19814df537312ee610",
+  "deepthought2_verify_sha256": "5f1c141efb638ec6e65e940b400b02f27afa11697781042d6e7ca624582f89f7",
+  "launch_wrapper_sha256": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b",
+  "lease_runner_sha256": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+  "manifest_digests_first_pair_json_sha256": "7293965fb6b8d2d6eb90fbef24ca2d7540a60dc048cd4496e03875703c379b10",
+  "manifest_digests_first_pair_txt_sha256": "bea7175f44b8a7e3362cd1e1b155c4658a449aa9f7be85d6271bbfe735edd881",
+  "manifest_digests_full_json_sha256": "4ea91be788b2641c9c0c0d3dffc24becf43e977a232a10bf8f3eb7c3f761e4c3",
+  "manifest_digests_full_txt_sha256": "a7480a90a5cdcd014efba4f8050ad27057c9abfb9c63d9d0c46ad4994033803d",
+  "pins_first_pair_sha256": "6d3c2e75cccb740fd5a1bbff28552d73d140ef369ae6730cc67008f61479ad90",
+  "pins_full_sha256": "a4206b9c3b194b7edb226b1a975c697a451762089ac871817293532ca11926be",
+  "prep_checks_result_sha256": "110d6647f7f8be030c696ca5f376f0e809626a6943374df311f70cb8d4d0f807",
+  "real_root": "/work/dwong/pbc-20261216-19-a4; src detached at 361e40628 clean; no batch-output, audit, lease-records, start-checks, forecast-digests, summary or publication-list files; no service start or campaign",
+  "run_audit_sha256": "de4fc433b576dbddf72ca7d90e6bb47af574e087fb3f0f9bf6b7be427b16f91a",
+  "scripted_run": {
+   "attempt": 5,
+   "base": "/tmp/pbc-20261216-24h5",
+   "batch_result_sha256": "a21dcca6661bf3842c75563d2108d6b3a03ba53d2f5833db75069cb95d93a673",
+   "checks": 82,
+   "code_commit": "361e406289eaf037c19d4c19814df537312ee610",
+   "failures": [],
+   "finished_utc": "2026-12-16T22:39:43Z",
+   "forecast_digests_sha256": "4b644bff4b8e8537dd5e518c5ee819515f9d76972bc74c465a0c5b936fd33693",
+   "host": "deepthought",
+   "limit_ack_status": "SCIENCE_STOP",
+   "limit_batch_result_sha256": "12d875b1862e55803ef1bd10d03997ef707a0680eb118a253d685244a026ec4b",
+   "limit_batch_status": "SCIENCE_STOP",
+   "limit_hit_terminal_sha256": "3db465be5095d5f116d487b4e447087c6eb7611f15ebe4fffe8dfec1a017aead",
+   "ok": true,
+   "publication_content_hits": 0,
+   "publication_entries": 115,
+   "publication_entry_problems": 0,
+   "publication_sealed_violations": 0,
+   "result_sha256": "f07e28fb5a7c300c16f3330ffa880ba9be82c3b0c48e478cf83ec08af99b2c23",
+   "run_log_sha256": "d15f7c1d9df70a543ecc3d675429447eade01a01fb473cb2c61ff67f88007f6e",
+   "service_records_count": 8,
+   "service_records_sha256": {
+    "service-start-proposer-2713759-20261216T222417Z.json": "beb36626164bd6ee67dd3d8f927589ddacb8f30265aa3636e316dabbf229e57c",
+    "service-start-proposer-2714945-20261216T222608Z.json": "049078e8d2395358b980960e79e2dab0fedc8dfba88a40410b3ae96b0d3942b3",
+    "service-start-sidecar-2713758-20261216T222417Z.json": "2d7818712480a6eef6090054c62bb53e54799eb55d151841dcc81ae46e3eb33f",
+    "service-start-sidecar-2714944-20261216T222608Z.json": "43fd37a483e21679e6788c6bf35878d5d38e0843a70c4e3eea10dcb7d1ed0a2f",
+    "service-stop-proposer-2713759-20261216T222607Z.json": "d5fd2888edfe69e664b06cc5974f0ef096b8badd93af3153a4878741ab14ad31",
+    "service-stop-proposer-2714945-20261216T223940Z.json": "a3300e2d815c00b6fbed597b8faab867a6f1e23b996a3479bd086a352e7ac185",
+    "service-stop-sidecar-2713758-20261216T222607Z.json": "de43fe351d3026baf9d62b9badb99c67667bbe4f5304be117b9b81b8eb514bd3",
+    "service-stop-sidecar-2714944-20261216T223940Z.json": "343add2d39a6eb21724bb29caec8249de09f09e5812ac83c0d6dddb378a244e4"
+   },
+   "start_checks_count": 12,
+   "started_utc": "2026-12-16T22:23:08Z",
+   "summary_status": "MISSING",
+   "test_pins_scenarios": {
+    "full_cpu_stop_sha256": "69b1ec0e3accc08a75b347f3afe37b649d97db2298c6b28eecd8dec5b50b7730",
+    "full_initial_sha256": "f45ef411b630afd6209e8007b01f386c5059513ade68c88b1c0f75316dabd98a",
+    "full_limit5_sha256": "889a3ae9cd662c9a9b49269264ad6f9811b875c0086e8ce59cbe0071f062e902",
+    "full_limit60_sha256": "bf64c1887aff6dd027785fd8e50915cfeca18f0cefe43a6cc6cd47335210345b",
+    "full_repeat_admitted_sha256": "0f4b250fcac0022257c1bbb02995418db4994b9c9c67d95611fe48410a491ae8",
+    "full_repeat_cpu_refused_sha256": "0f4b250fcac0022257c1bbb02995418db4994b9c9c67d95611fe48410a491ae8",
+    "full_repeat_fits_refused_sha256": "bf64c1887aff6dd027785fd8e50915cfeca18f0cefe43a6cc6cd47335210345b",
+    "note": "test pins only; limits varied to exercise Local-21 initial refusal, exact-plan completion, CPU-budget interruption, and interrupted-repeat admission; real root pins remain ceiling 2240/40 (plan 1680/30)"
+   }
+  },
+  "scripts_unchanged": {
+   "make_publication_list.sh": "e469a9a0269369546c411b4801e54552d2f402e34d5770dc2f1ad9715277a979",
+   "resume_after_stop.sh": "79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436",
+   "run_audit.sh": "de4fc433b576dbddf72ca7d90e6bb47af574e087fb3f0f9bf6b7be427b16f91a",
+   "run_blinded_summary.sh": "72b385780d6c219904edadc510e579fa39eca2f584d9f076657fcc6d67835001",
+   "start_continuation.sh": "b48817601fe3373ef866abf655fb2b7bb44611652f5a05be7785d25d4ed2a15d",
+   "start_first_pair.sh": "c4b6eaced7087f1f876bb18fc32084e4ba7dda37fae1a930a347522b5bc48e7d"
+  },
+  "start_services_sha256": "0ff377f4f55345adc4d024663dff3ccb98446d5269bb7fd6234395f3fd9a1f95",
+  "stop_services_sha256": "48b84e6b7b3ea928cba12d51fe06cb3c34a7c0fa742e0940512d2edd682b7435"
+ },
+ "items": {
+  "1_roster_and_first_pair": {
+   "command": "sha256sum /work/dwong/pbc-20261216-19-a4/roster.json /work/dwong/pbc-20261216-19-a4/pins-full.json /work/dwong/pbc-20261216-19-a4/pins-first-pair.json; python3 -c 'import json; r=json.load(open(\".../roster.json\")); ...'; sha256sum manifest_digests_full.txt manifest_digests_first_pair.txt",
+   "source": {
+    "manifest_digests_first_pair_json_sha256": "7293965fb6b8d2d6eb90fbef24ca2d7540a60dc048cd4496e03875703c379b10",
+    "manifest_digests_first_pair_txt_sha256": "bea7175f44b8a7e3362cd1e1b155c4658a449aa9f7be85d6271bbfe735edd881",
+    "manifest_digests_full_json_sha256": "4ea91be788b2641c9c0c0d3dffc24becf43e977a232a10bf8f3eb7c3f761e4c3",
+    "manifest_digests_full_txt_sha256": "a7480a90a5cdcd014efba4f8050ad27057c9abfb9c63d9d0c46ad4994033803d",
+    "pins_first_pair_sha256": "6d3c2e75cccb740fd5a1bbff28552d73d140ef369ae6730cc67008f61479ad90",
+    "pins_full_sha256": "a4206b9c3b194b7edb226b1a975c697a451762089ac871817293532ca11926be",
+    "roster_canonical_sha256": "7bf45ec34788bc70fd566bc29f7f6ac0d2467316438a2c2db7405de8d6585b79",
+    "roster_path": "/work/dwong/pbc-20261216-19-a4/roster.json",
+    "roster_sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb"
+   },
+   "value": {
+    "arm_order_balance": "per task 4x[F,X] and 4x[X,F]",
+    "arms_per_start": 2,
+    "campaigns": 112,
+    "first_pair_ids": [
+     "digits_mlp__s11000001:F",
+     "digits_mlp__s11000001:X"
+    ],
+    "first_pair_is_head_of_drawn_order": true,
+    "starts": 56,
+    "starts_per_task": 8,
+    "tasks": [
+     "digits_mlp",
+     "openml_breast_w",
+     "openml_climate",
+     "openml_credit_approval",
+     "openml_ionosphere",
+     "openml_sonar",
+     "tabular_mlp"
+    ]
+   }
+  },
+  "2_arm_to_controller": {
+   "command": "git show origin/main:r1/c3/a4_live_binding.py | sha256sum; git show origin/main:r1/c3/a4_campaign_runner.py | sed -n '1055,1125p'; diff of scripted F/X manifests (only /a4/arm differs)",
+   "source": {
+    "a4_campaign_runner_sha256": "4c42bca8e015fac772f27f539349218806601933a0f7bda9e927e1583b11b80d",
+    "a4_live_binding_sha256": "01200dfb4c42126a34df6f0e5ae1aa88c993ff6458d7a1b93a57daf3f3e03e1e",
+    "a4_pilot_batch_sha256": "41e5212464ec7c7c7216652047f4d21ce6c41eee51dfed7c8cf4b749ee33174e"
+   },
+   "value": {
+    "F_prior": "ReleasedSidecarPrior on the released A5 sidecar forecast (temperature already applied once by the released service; bin 0 recorded)",
+    "X_prior": "XLivePredictor / supplied reduced-X context vector",
+    "controller": "released D3SidecarRuleController (unchanged) for both F and X; only the supplied prior differs",
+    "manifest_difference": "scripted s13000001 F vs X manifests at /tmp/pbc-20261216-23h/root/batch-output/manifests differ only at /a4/arm (F vs X); sha256 F=851fe65cb8ebccb3f00c81e96fe432bc1b89903d237037582707619380d18861, X=567f606abebe30fb87f719787989e8ab29a16cb62678b4908c4d345aa6dfb497",
+    "shared_code_refs": "a4_campaign_runner.py:1060-1118 builds the same ctx/fallback/sidecar_prior/verify_runs/split_policy for F and X; a4_live_binding.py:10-20 and 305-546 wrap the released controller and select only the prior",
+    "shared_paths": [
+     "eligibility",
+     "noise lookup",
+     "prior moments",
+     "index",
+     "price",
+     "posterior",
+     "retention",
+     "verification (two paired seeds, four charged runs)"
+    ]
+   }
+  },
+  "3_balanced_order_and_common_streams": {
+   "command": "roster arm_order count; sha256sum campaign.json/start_files_sha256; compare F and X sealed ledger prefix/proposal hashes for rows 0..n; -17 A/A restore receipt",
+   "source": {
+    "a4_live_binding_sha256": "01200dfb4c42126a34df6f0e5ae1aa88c993ff6458d7a1b93a57daf3f3e03e1e",
+    "aa_restore_result_sha256": "8584f249ae0c2557930f11d280cd4d129805f4bb1e522c03836b84184a3b9d7c",
+    "scripted_test_root": "/tmp/pbc-20261216-23h/root"
+   },
+   "value": {
+    "AA_restore_7of7_tasks": "start files, per-step inputs, configurations, ledgers with semantic time keys stripped and all restored files equal, first difference none (job pbc-20261216-17-aa-restore, PASS)",
+    "actions_all_identical": "all 60 rows continue in both scripted arms (first differing action: none)",
+    "balanced_arm_order": "each of seven tasks: 4 starts [F,X] and 4 starts [X,F]; all arms of a start consecutive in drawn order",
+    "first_prefix_difference_row": 24,
+    "rows_with_identical_prefix_and_proposal": 24,
+    "rows_with_identical_proposal": 46,
+    "scripted_FX_ledger_rows": 60,
+    "scripted_FX_start_config_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+    "scripted_FX_start_files_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03fb13fb449959c3"
+   }
+  },
+  "4_forecast_and_audit_seals": {
+   "command": "inspect a4_live_binding.py decide/seal; a4_campaign_runner.py terminal write; a4_audit_plan.py/_verify_plan_files; scripted terminal digests and new forecast-digests test",
+   "source": {
+    "a4_audit_plan_sha256": "bbbcd7dcaf3345910e1175cce361fa41d97dd55cdea48837706d36cabec7608f",
+    "a4_audit_runner_sha256": "f89c8bb7f4ede0792fa7e0255394edefad3c5a0e7a576fd3ad1ef7e04af2c125",
+    "a4_campaign_runner_sha256": "4c42bca8e015fac772f27f539349218806601933a0f7bda9e927e1583b11b80d",
+    "a4_job_new_sha256": "fb98178e8ae559508b3b574001fd4fe0444358e0621b3372a3c2575f257e793d",
+    "a4_live_binding_sha256": "01200dfb4c42126a34df6f0e5ae1aa88c993ff6458d7a1b93a57daf3f3e03e1e",
+    "scripted_F_ledger_sha256": "80fec7d0bda9519cf8e5012f9395b86c2692ba02d7bcc33563426247b4d8a97a",
+    "scripted_F_shadow_sha256": "22b01e38ade79af4343639c71e900f93451f1c89b7f08258cf203fb2deeb3feb"
+   },
+   "value": {
+    "audit_end": "audit_records.json written with plan_sha256 and canonical plan digest, plus SHA256SUMS; records_sha256 printed",
+    "audit_plan": "a4_audit_plan.py hashes a4_ledger.jsonl and shadow.jsonl, requires terminal digests equal, embeds prediction_ledger_sha256 and shadow_sha256 in audit-plan.json",
+    "audit_pre_fit": "a4_audit_runner._verify_plan_files re-hashes sealed ledgers, shadow, start configs and binding files before the first fit",
+    "forecast_ledger": "LiveA4Arm.decide seals a hash-chained a4_ledger.jsonl record before action (a4_live_binding.py:511-530); record has prefix/proposal/charges/noise/thresholds/supplied vector digest; shadow computed only after action seal (536-546) into shadow.jsonl",
+    "publication_before_validation": "forecast-digests mode writes forecast-digests.json listing sha256/bytes of every sealed a4_ledger.jsonl (scripted test root: 5 entries, sha256 e0bc7237e0d36a08200d1fd7250359e599100e9181743d8ba2e676e500174d00). audit requires --forecast-digests-commit COMMIT:PATH; COMMIT must be full 40-hex contained in origin/coord/coordinator, PATH a clean relative blob at that commit; every audited campaign ledger digest must equal the published one. It refuses before creating audit output or starting a fit: missing/bad spec, local-only commit, missing or directory path and tampered digest all STOP; valid published commit passes and binding is written to audit/<job>/forecast-digests-binding.json. Local-21: initial audit below the full plan is refused before output (5<60); exact-plan 60/60 completes; an interrupted audit (1 fit used, 2.038643 CPU s, state fits_started=1) has a repeat refused at 59<60 fits, state-only hard kill refused, a repeat admitted at 61-1=60 fits (used 61, COMPLETE) and a repeat refused by a 100000 s CPU bound.",
+    "terminal": "campaign end writes terminal.json with start_files_sha256, prediction_ledger_sha256, shadow_sha256, chunk_summary_sha256, ledger_sha256, events_sha256, runs_sha256 (a4_campaign_runner.py:1346-1395)"
+   }
+  },
+  "5_placement": {
+   "command": "cite compute -17 report and evidence: running process identities on deepthought2 and observed.lease-held.json; no new service start",
+   "source": {
+    "observed_lease_held_sha256": "365b0f3bcfcf52e3ccd7591ee4857a10235ca74f706885c1d15baa67991b31ae",
+    "report_17_sha256": "cfc0218fe199d0b18677c2ff9e0b433b33661c7a6a857355d1aa7b8f5e1ae8cc",
+    "services_result_sha256": "03c6f4e65e40def754a70eaa8f8e1741dac66f36382857537abcf740b016030b"
+   },
+   "value": {
+    "base": "Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b",
+    "deployment_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "host": "deepthought2",
+    "job": "pbc-20261216-17-a4-services",
+    "new_service_started_for_23": false,
+    "pair_hours": 0.051856,
+    "proposer_card": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+    "proposer_gguf_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "proposer_pid": 997725,
+    "proposer_server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+    "sidecar_card": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+    "sidecar_pid": 981103,
+    "wall_s": 186.68
+   }
+  },
+  "6_digits_and_q3_eligibility": {
+   "command": "git show origin/main:docs/r1/PLAN.md | sed -n '1352p;1524p;2177p'; grep a4 code for Paper C/Q3 references; roster tasks and seed collision check",
+   "source": {
+    "PLAN_R1_PAPERC_GONOGO_line": "1352",
+    "PLAN_R1_PAPERC_G_SETTLED_G4_line": "1524",
+    "PLAN_R1_PAPERC_Q2_FREEZE_STOP_line": "2177 (docs/r1/PLAN.md on origin/main 361e406289eaf037c19d4c19814df537312ee610)",
+    "PLAN_sha256": "d629e4fc91039c51b9752665ccf09dfb8afc9a01c774ef8d21eb672a90b3b190",
+    "design_ruling_sha256": "0acbfd8f2c4f7d3846d3a8adfb0e71794b81a45bfec8d6c979f00604da280bac",
+    "roster_sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb"
+   },
+   "value": {
+    "D3b": "No Digits or Q3 eligibility rule exists in the D.3b design/protocol documents (keyword search only finds digits_mlp as a preflight example node). D.3b used the seven T0 nodes; \u00a74A uses the same seven tasks under the released stage-b A5 environment.",
+    "code_meets": "roster.json tasks are exactly the seven T0 tasks including digits_mlp (openml_wdbc excluded); a4_* modules contain no Paper C/Q3/cross-paper import or read; seed collision check against 110 published registries PASS with collisions [] (compute -17 EVIDENCE_17, roster canonical sha 7bf45ec3...); if the Digits STOP or a Q3 violation applied, design section 8 would stop affected work.",
+    "digits_STOP": "R1-PAPERC-Q2-FREEZE-STOP (PLAN line 2177) closes only the Paper C digits E2 late real-fork line for Q2 (no fresh collection or sizing); Q1 and Q3 unchanged. It does not cover Paper B \u00a74A T0 campaigns on digits_mlp; the design v1.0 section 4 requires Digits among the seven T0 tasks, and section 8 makes the inherited Digits STOP a stop condition if violated.",
+    "q3_eligibility": "R1-PAPERC-GONOGO line 1352 and R1-PAPERC-G-SETTLED G4 line 1524 govern Paper C Q3 (RL only on go/no-go eligible nodes, Holm across them). \u00a74A is Paper B F vs X forecast substitution with no trajectory RL training and no Q3 comparison, so Q3 eligibility does not apply."
+   }
+  },
+  "7_remaining_allowances": {
+   "command": "ls -1 /work/dwong/pbc-20261216-19-a4; for p in batch-output audit lease-records start-checks publication-list.json forecast-digests.json; do test -e ...; done; read pins-full.json limits",
+   "source": {
+    "pins_full_sha256": "a4206b9c3b194b7edb226b1a975c697a451762089ac871817293532ca11926be",
+    "root": "/work/dwong/pbc-20261216-19-a4"
+   },
+   "value": {
+    "counters_used": {
+     "audit_cpu_hours": 0,
+     "audit_fits": 0,
+     "campaign_attempts": 0,
+     "charged_runs": 0,
+     "manager_requests": 0,
+     "pair_hours": 0,
+     "services_started": 0
+    },
+    "directories_absent": [
+     "batch-output",
+     "audit",
+     "lease-records",
+     "start-checks",
+     "publication-list.json",
+     "forecast-digests.json"
+    ],
+    "note": "final pins ceiling is audit_fits 2,240 full / 40 first pair (plan 1,680 / 30); real root still clean after final_update and scripted run: no batch-output, audit, lease-records, start-checks, publication-list.json, forecast-digests.json or summary.json; all counters zero.",
+    "remaining_allowances": {
+     "audit_cpu_hours": 4.3,
+     "audit_fits_current_pin": 2240,
+     "charged_runs_first": 2240,
+     "charged_runs_retry": 224,
+     "manager_requests_first": 8960,
+     "manager_requests_retry": 896,
+     "max_attempts_per_campaign": 2,
+     "pair_hours_first": 25.1,
+     "pair_hours_retry": 2.5
+    },
+    "root_listing": [
+     "a4_job.py",
+     "a4_start_check.py",
+     "donor_counts_by_cell_and_fold.json",
+     "folds.json",
+     "launch_wrapper.py",
+     "lease_runner.py",
+     "observed.json",
+     "pins-first-pair.json",
+     "pins-full.json",
+     "roster.json",
+     "scripts",
+     "src",
+     "x_model.json"
+    ]
+   }
+  },
+  "8_failures_and_superseded_digests": {
+   "command": "read compute -17, -20, -21, -22 reports and ruling v1/v2 records",
+   "source": {
+    "report_17_sha256": "cfc0218fe199d0b18677c2ff9e0b433b33661c7a6a857355d1aa7b8f5e1ae8cc",
+    "ruling_v1_request_digest": "322d4ecaa9e38ed915b23e65015b802a4ad89c522a849a6947d6b11af64847e6",
+    "ruling_v2_request_digest": "b429f00610cf2cbe58bf619072488140eaf7fa3a4df1cbc87ae8c7dd845d8c9e"
+   },
+   "value": [
+    {
+     "failure": "Science REVISE on six blockers (request digest 322d4eca...)",
+     "item": "stage record v1 -> v2",
+     "replacement": "stage v2 request b429f006... (REVISE), corrected observed.json 4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2 and finals pins-full 2536f12f..., pins-first-pair 26ed4d2c...",
+     "superseded": "stage v1; pins-full 7fb04757bb31e3070740e1ab039042e2b7269b6b5ab718ca7fa03b00ef7ec36a pointing at old observed.json"
+    },
+    {
+     "failure": "attempt 1 pbc-20261216-17-cpu-isolation STOP OSError Errno 122 Disk quota exceeded under /ceph (scene preserved); no scientific access",
+     "item": "compute -17 CPU isolation",
+     "replacement": "attempt 2 pbc-20261216-17-cpu-isolation-a2 DONE 7/7 on /work result sha 96cf0d8ef719fd15c0e595dfbf6b71508fd3cf04421ecf40d1da3a4ac23c8ff9",
+     "superseded": "attempt 1"
+    },
+    {
+     "failure": "fallback attempts 1-4 on deepthought: a1 deadlock, a2 signal handling, a3 blank log, a4 test-harness read (wrapper unchanged between a4 and a5)",
+     "item": "compute -20 lease wrapper",
+     "replacement": "lease_runner.py 9e00c86d6727c6c16a82169f113f9384456339de4176374b256ee7ffbcb8a201; a5 PASS 7/7 results sha a93a6fa33f66107c90be6dc2b7bf4a83d07f998eee1e0a59a38ad60532dde353",
+     "superseded": "lease_runner.py v1 886f5a010f7378a15561522ac642bedf4448f2096711d49e54d0ff59128445c4"
+    },
+    {
+     "failure": "attempt 1 standalone launch_wrapper verify timed out at 60 s on cold /ceph worker-check read; same root/wrapper, dry runs passed immediately after",
+     "item": "compute -21 wrapper verify",
+     "replacement": "repeat verify PASS in 2.01 s rc 0; wrapper digest d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b unchanged",
+     "superseded": "attempt 1 timeout evidence"
+    },
+    {
+     "failure": "attempt 1 harness IsADirectoryError; attempt 2 over-strict observed-digest check; harness digests d72d9580... then 57e56fc6...",
+     "item": "compute -22 resume boundary",
+     "replacement": "a4_job.py fddc8580b529a06bfe3e6b6249a2b3f397ca65f945998d237443e1c4fd3151fe; resume_after_stop.sh 79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436; attempt 3 PASS 37/37 harness b6c2bb5519b9cbcefa078461899b052e00adf82b38b0e47934f82da5bd572573",
+     "superseded": "a4_job.py ba8a3464a02c94e1301e4369cac4df46525b5c63339463e7e6a366891b769fca; resume_after_stop.sh 618717ec57474a02893870d32df55100d14cfe6cb7aa0e10d55bd4cb8c948e49"
+    },
+    {
+     "failure": "none; new mode added",
+     "item": "compute -23 forecast-digests",
+     "replacement": "a4_job.py 70d58eef76ca9bb7b0b0af2f6d2f41258c7f1169bab49431565bc8932bb62f7a (deployed to durable root 20:14Z); audit now requires --forecast-digests-commit COMMIT:PATH",
+     "superseded": "a4_job.py 05cb616def1976bc1e52e3523c4eb1beb7235c3be4f17878f5242fd5737dfecd"
+    },
+    {
+     "failure": "final pins superseded after Local -21 reached main 361e40628: old code 974f215c, old pins 2536f12f/26ed4d2c, old manifest lists 936b8e0d/49cf44e5, old lease_runner 9e00c86d and run_audit 115ea1c2",
+     "item": "compute -23 final pins and scripts (main 361e40628)",
+     "replacement": "code 361e406289eaf037c19d4c19814df537312ee610; pins-full a4206b9c3b194b7edb226b1a975c697a451762089ac871817293532ca11926be; pins-first-pair 6d3c2e75cccb740fd5a1bbff28552d73d140ef369ae6730cc67008f61479ad90; manifest_digests_full.json 4ea91be788b2641c9c0c0d3dffc24becf43e977a232a10bf8f3eb7c3f761e4c3; manifest_digests_first_pair.json 7293965fb6b8d2d6eb90fbef24ca2d7540a60dc048cd4496e03875703c379b10; lease_runner 409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26; run_audit de4fc433b576dbddf72ca7d90e6bb47af574e087fb3f0f9bf6b7be427b16f91a; a4_job 70d58eef76ca9bb7b0b0af2f6d2f41258c7f1169bab49431565bc8932bb62f7a; launch_wrapper d48c9281 unchanged; prep_checks 35/35 PASS; deepthought2 launch_wrapper verify PASS",
+     "superseded": "974f215c081b0fa46dbe215d45f17586ca9c52ef; 2536f12fb2e40a455228b543525bb74490d6fb55f812c8c9aa51a1ea04f0ecb3; 26ed4d2cae12cad5ce384907f9f45e9fd1f545b69dd5ce5904659c95b57208a3; 936b8e0d4c9400154e093da66cf35f2bb626bc6a737dce7cc12f578bb9536c89; 49cf44e5f52004b45bf17a5c1d79d5ba9799bd16b6644c7aba15324ce0039262; 9e00c86d6727c6c16a82169f113f9384456339de4176374b256ee7ffbcb8a201; 115ea1c207b9c2133e704d5ec78da672fde9f93059ccc9181586118a2d59790d; 05cb616def1976bc1e52e3523c4eb1beb7235c3be4f17878f5242fd5737dfecd"
+    },
+    {
+     "failure": "scripted run attempt 1 pbc-20261216-23-final-pins-run: harness limit-batch ran launch_wrapper batch without lease_runner so at-rest observed hardware was refused; publication fixture fetch then rejected a non-fast-forward local coordinator ref; final_update PASS, no real-root service/campaign/write",
+     "item": "compute -23 scripted run attempt 1",
+     "replacement": "attempt 2 /tmp/pbc-20261216-23-final-pins-run-a2 with lease-wrapped limit batch and fixture ref cleared; attempt 1 preserved at /tmp/pbc-20261216-23f (result sha256 dbaf24ae119b451eabaecf1943276dc9105302a86a3ad7cd12cfd4cf1d707956)",
+     "superseded": "run_test.py 64710d569f2c0351124c7ab5027e74ae8655319317d47ac044484172fa911120"
+    },
+    {
+     "failure": "scripted run attempt 2: 64/65 checks PASS; only the test assertion omitted the attempts/ prefix in the expected limit-hit path; behavior correct (limit_hit terminal digest 355c4b45b7debecf3194645432b0fdd6aaefdd0eee51ef30c2b5e30127d529e2, both limit and ack batches SCIENCE_STOP)",
+     "item": "compute -23 scripted run attempt 2",
+     "replacement": "attempt 3 /tmp/pbc-20261216-23h PASS 65/65, result sha256 724d7125700dd9dcd9adf05c8877ab6380a06a41bac4984a815d303ceadb6050 at 2026-12-16T20:22:21Z",
+     "superseded": "run_test.py 6363ee3180d5581ace97883aa9d8dbfac071cf64ab997add538ea1088a4122e5 (attempt 2 result sha256 3389001b41840a25c4c0204641badc75251f52f536e77a2bc4faa0825bb01b3f)"
+    },
+    {
+     "failure": "attempt 1 pbc-20261216-24-a4-service-records staged old resume_after_stop.sh 618717ec; attempt 2 pbc-20261216-24-a4-service-records-a2 failed only the test check stage_matches_deployed_real_root after 81 behavior checks; attempt 3 ...-a3 stalled in cp from /work (NFS stall); attempt 4 ...-a4 on deepthought2 failed the pinned route host check (deepthought2 != deepthought); all four preserved",
+     "item": "compute/20261216-24 service records and audit CPU bound fail closed",
+     "replacement": "a4_job.py fb98178e8ae559508b3b574001fd4fe0444358e0621b3372a3c2575f257e793d; scripts/start_services.sh 0ff377f4f55345adc4d024663dff3ccb98446d5269bb7fd6234395f3fd9a1f95; scripts/stop_services.sh 48b84e6b7b3ea928cba12d51fe06cb3c34a7c0fa742e0940512d2edd682b7435; attempt 5 /tmp/pbc-20261216-24h5 PASS 82/82 at 2026-12-16T22:39:43Z result sha256 f07e28fb5a7c300c16f3330ffa880ba9be82c3b0c48e478cf83ec08af99b2c23; code commit 361e40628, pin files, manifests and limits unchanged",
+     "superseded": "a4_job.py 70d58eef76ca9bb7b0b0af2f6d2f41258c7f1169bab49431565bc8932bb62f7a; no scripts/start_services.sh or scripts/stop_services.sh in the root before -24"
+    }
+   ]
+  }
+ },
+ "kev_fits_watch": {
+  "batch_done": 26,
+  "batch_status": "DONE",
+  "batch_total": 26,
+  "cap_gpu_hours": 20,
+  "fits_complete": 27,
+  "fits_total": 27,
+  "host": "TASL-7",
+  "job_key": "pbc-20261216-12-kev-fits-rest26",
+  "original_fit_done": 1,
+  "selector": "STOP at attempt 01 (TASL-7, code 48b52f72): 'fit report heldout check per_task_rps_calibrated.openml_wdbc differs from heldout predictions: 0.0009957129339624514 != 0.000995712922855975'; no code or assertion changed; scene preserved",
+  "selector_log_sha256": "9c8c213ca8a9c3eea2ca0a2cb1c64468d1064622ad8b792f2f743f102c22f731",
+  "sha256sums_verified": "27/27",
+  "status_utc": "2026-12-16T23:10:00Z",
+  "stop_file": null,
+  "used_gpu_hours": 13.624,
+  "used_gpu_s_all_fits": 49047,
+  "worker_success": 27,
+  "worker_success_check": {
+   "path": "/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/worker_success_27.json",
+   "sha256": "d0b8e54fee422738d7f4143001ec88b2cdc53ba7bda3da257ac5073643cb9f1d"
+  }
+ },
+ "launch": false,
+ "new_a4_job_change": {
+  "audit_requirement": "audit <job_id> --forecast-digests-commit COMMIT:PATH [--prior-audit-dir DIR --repeat-cpu-seconds-bound SECONDS] [--campaign DIR ...]; COMMIT must be contained in origin/coord/coordinator",
+  "deployed_path": "/work/dwong/pbc-20261216-19-a4/a4_job.py",
+  "lease_runner_sha256": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+  "mode": "cmd_first_pair, cmd_continuation, cmd_resume require open start records for proposer and sidecar under service-records/ (UTC start, pid, start_ticks, host) and both named processes alive with matching start ticks; audit repeat bound = max(given, planned fits * mean CPU seconds per started fit of the interrupted audit), given required when zero fits started",
+  "previous_sha256": "70d58eef76ca9bb7b0b0af2f6d2f41258c7f1169bab49431565bc8932bb62f7a",
+  "published_path_in_src_repo": "forecast-digests.json",
+  "run_audit_sha256": "de4fc433b576dbddf72ca7d90e6bb47af574e087fb3f0f9bf6b7be427b16f91a",
+  "scripts_changed": "added scripts/start_services.sh and scripts/stop_services.sh (records written before model load; stop writes stop records); resume_after_stop.sh and run_audit.sh unchanged from -23",
+  "sha256": "fb98178e8ae559508b3b574001fd4fe0444358e0621b3372a3c2575f257e793d",
+  "start_services_sha256": "0ff377f4f55345adc4d024663dff3ccb98446d5269bb7fd6234395f3fd9a1f95",
+  "stop_services_sha256": "48b84e6b7b3ea928cba12d51fe06cb3c34a7c0fa742e0940512d2edd682b7435",
+  "tests": {
+   "attempts": [
+    {
+     "attempt": 1,
+     "host": "deepthought",
+     "key": "pbc-20261216-24-a4-service-records",
+     "result": "PASS 81/81 but staged old resume_after_stop.sh 618717ec; superseded"
+    },
+    {
+     "attempt": 2,
+     "host": "deepthought",
+     "key": "pbc-20261216-24-a4-service-records-a2",
+     "result": "81 behavior checks PASS, failed only stage_matches_deployed_real_root; superseded"
+    },
+    {
+     "attempt": 3,
+     "host": "deepthought",
+     "key": "pbc-20261216-24-a4-service-records-a3",
+     "result": "stalled in cp from /work (NFS); no result; preserved"
+    },
+    {
+     "attempt": 4,
+     "host": "deepthought2",
+     "key": "pbc-20261216-24-a4-service-records-a4",
+     "result": "failed pinned route host check (deepthought2 != deepthought); preserved"
+    },
+    {
+     "attempt": 5,
+     "host": "deepthought",
+     "key": "pbc-20261216-24-a4-service-records-a5",
+     "result": "PASS 82/82; accepted scripted run"
+    }
+   ],
+   "planted_cases": "no service record, one of two records and dead service process refused; given 1 s repeat bound superseded by computed 122.34738 s and admitted; 100000 s given bound refused; zero started fits requires the given bound; service start and stop records written",
+   "scripted_end_to_end_run": "attempt 5 PASS 82/82 at 2026-12-16T22:39:43Z on /tmp/pbc-20261216-24h5 host deepthought (fake nvidia-smi, scripted manager/worker and audit runner, stub sidecar; no GPU, no real service, no real-root write); result sha256 f07e28fb5a7c300c16f3330ffa880ba9be82c3b0c48e478cf83ec08af99b2c23; run log sha256 d15f7c1d9df70a543ecc3d675429447eade01a01fb473cb2c61ff67f88007f6e",
+   "single_warnings": "none; attempt 5 all 82 checks PASS; attempts 1-4 preserved in item 8 and evidence"
+  }
+ },
+ "part1_base_shas_at_start": {
+  "origin/coord/compute": "9bfcb3eb2264a5d6df91123f0a483ca03c7c05ae",
+  "origin/coord/coordinator": "cff51624c163f2009eb54d79316f4b1c9b20807c",
+  "origin/main": "c08a7a648e6542b4b36797368a10e41738270b31"
+ },
+ "pause_holder": {
+  "ENABLED": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+  "PAUSED_present": false,
+  "holder": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+  "state": "RUNNING under explicit owner restart of 16 Dec 2026"
+ },
+ "schema": "paperb_compute_a4_receipts_20261216_24/v1",
+ "task": "compute/20261216-24",
+ "tier": 2,
+ "updated_by_task": "compute/20261216-24",
+ "updated_utc": "2026-12-16T22:39:43Z"
+}

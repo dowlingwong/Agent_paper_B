@@ -1,0 +1,66 @@
+START 2026-12-16T21:55:58Z host=deepthought2 key=pbc-20261216-24-a4-service-records-a4
+[2026-12-16T21:55:58Z] copying real root /work/dwong/pbc-20261216-19-a4 -> /tmp/pbc-20261216-24h4/root
+[2026-12-16T21:59:57Z] CHECK PASS test_src_head_matches_real_root
+[2026-12-16T21:59:57Z] CHECK PASS test_src_clean
+[2026-12-16T21:59:57Z] CHECK PASS launch_wrapper_digest_kept
+[2026-12-16T21:59:57Z] CHECK PASS lease_runner_digest_staged
+[2026-12-16T21:59:57Z] CHECK PASS stage_matches_deployed_real_root
+[2026-12-16T21:59:57Z] new digests {'a4_job.py': 'fb98178e8ae559508b3b574001fd4fe0444358e0621b3372a3c2575f257e793d', 'lease_runner.py': '409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26', 'scripts/resume_after_stop.sh': '79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436', 'scripts/run_audit.sh': 'de4fc433b576dbddf72ca7d90e6bb47af574e087fb3f0f9bf6b7be427b16f91a', 'scripts/start_services.sh': '0ff377f4f55345adc4d024663dff3ccb98446d5269bb7fd6234395f3fd9a1f95', 'scripts/stop_services.sh': '48b84e6b7b3ea928cba12d51fe06cb3c34a7c0fa742e0940512d2edd682b7435', 'deploy/shim/sitecustomize.py': 'b9a4d99d3e54aae91c9adfad87f36ebad09ad5053c427823334358fab81d91a6'}
+[2026-12-16T22:00:00Z] fake service endpoints proposer=http://127.0.0.1:57913/health sidecar={'url': 'http://127.0.0.1:27509', 'digest': 'dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f'}
+[2026-12-16T22:00:00Z] CHECK PASS test_roster_no_real_seed
+[2026-12-16T22:00:00Z] test roster 25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea start_block=[13000001, 13000056]
+[2026-12-16T22:00:00Z] first pair ids ['digits_mlp__s13000001:F', 'digits_mlp__s13000001:X']; fail target digits_mlp__s13000001:X attempt 1
+[2026-12-16T22:00:00Z] CHECK PASS test_pins_load
+[2026-12-16T22:00:00Z] CHECK PASS dryruns_counts_and_common_digests
+[2026-12-16T22:00:00Z] RUN 00a_no_service_record: ['bash', '/tmp/pbc-20261216-24h4/root/scripts/start_first_pair.sh', 'test-job-24-no-service']
+[2026-12-16T22:00:00Z] DONE 00a_no_service_record: rc=78 elapsed=0.1s
+[2026-12-16T22:00:00Z] CHECK FAIL 00a_no_service_record_returncode: {'rc': 78, 'expected': 1, 'stderr_tail': "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n", 'stdout_tail': ''}
+[2026-12-16T22:00:00Z] CHECK FAIL planted_no_service_record_refused: {'rc': 78, 'tail': "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n"}
+[2026-12-16T22:00:00Z] RUN 00b_start_services_a: ['bash', '/tmp/pbc-20261216-24h4/root/scripts/start_services.sh']
+[2026-12-16T22:00:03Z] DONE 00b_start_services_a: rc=0 elapsed=2.2s
+[2026-12-16T22:00:03Z] CHECK PASS 00b_start_services_a_returncode
+[2026-12-16T22:00:03Z] CHECK PASS planted_start_services_records
+[2026-12-16T22:00:03Z] RUN 00c_one_of_two_service_records: ['bash', '/tmp/pbc-20261216-24h4/root/scripts/start_first_pair.sh', 'test-job-24-one-service']
+[2026-12-16T22:00:03Z] DONE 00c_one_of_two_service_records: rc=78 elapsed=0.1s
+[2026-12-16T22:00:03Z] CHECK FAIL 00c_one_of_two_service_records_returncode: {'rc': 78, 'expected': 1, 'stderr_tail': "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n", 'stdout_tail': ''}
+[2026-12-16T22:00:03Z] CHECK FAIL planted_one_of_two_service_records_refused: {'rc': 78, 'tail': "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n"}
+[2026-12-16T22:00:03Z] RUN 00d_dead_service_process: ['bash', '/tmp/pbc-20261216-24h4/root/scripts/start_first_pair.sh', 'test-job-24-dead-service']
+[2026-12-16T22:00:03Z] DONE 00d_dead_service_process: rc=78 elapsed=0.1s
+[2026-12-16T22:00:03Z] CHECK FAIL 00d_dead_service_process_returncode: {'rc': 78, 'expected': 1, 'stderr_tail': "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n", 'stdout_tail': ''}
+[2026-12-16T22:00:03Z] CHECK FAIL planted_dead_service_process_refused: {'rc': 78, 'tail': "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n"}
+[2026-12-16T22:00:03Z] RUN 00e_stop_services_a: ['bash', '/tmp/pbc-20261216-24h4/root/scripts/stop_services.sh']
+[2026-12-16T22:00:03Z] DONE 00e_stop_services_a: rc=0 elapsed=0.2s
+[2026-12-16T22:00:03Z] CHECK PASS 00e_stop_services_a_returncode
+[2026-12-16T22:00:03Z] CHECK PASS planted_stop_services_records
+[2026-12-16T22:00:03Z] RUN 00f_start_services_main: ['bash', '/tmp/pbc-20261216-24h4/root/scripts/start_services.sh']
+[2026-12-16T22:00:03Z] DONE 00f_start_services_main: rc=0 elapsed=0.3s
+[2026-12-16T22:00:03Z] CHECK PASS 00f_start_services_main_returncode
+[2026-12-16T22:00:04Z] CHECK PASS planted_start_services_records_main
+[2026-12-16T22:00:04Z] CHECK PASS fake_proposer_identity
+[2026-12-16T22:00:04Z] RUN 01_first_pair: ['bash', '/tmp/pbc-20261216-24h4/root/scripts/start_first_pair.sh', 'test-job-23-first']
+[2026-12-16T22:00:04Z] DONE 01_first_pair: rc=78 elapsed=0.1s
+[2026-12-16T22:00:04Z] CHECK FAIL 01_first_pair_returncode: {'rc': 78, 'expected': 0, 'stderr_tail': "STOP: host 'deepthought2' differs from pinned route host 'deepthought'\n", 'stdout_tail': ''}
+[2026-12-16T22:00:04Z] CHECK PASS observed_restored_after_first_pair
+[2026-12-16T22:00:04Z] CHECK FAIL first_pair_pair_hours_before_recorded: None
+[2026-12-16T22:00:04Z] CHECK FAIL lease_release_records_guardian_end: {'guardian_end': None}
+[2026-12-16T22:00:04Z] CHECK FAIL first_pair_attempt_layout: []
+[2026-12-16T22:00:05Z] RESULT ok=False failures=['00a_no_service_record_returncode', 'planted_no_service_record_refused', '00c_one_of_two_service_records_returncode', 'planted_one_of_two_service_records_refused', '00d_dead_service_process_returncode', 'planted_dead_service_process_refused', '01_first_pair_returncode', 'first_pair_pair_hours_before_recorded', 'lease_release_records_guardian_end', 'first_pair_attempt_layout']
+Traceback (most recent call last):
+  File "/tmp/pbc-20261216-24h4/deploy/run_test.py", line 1186, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/tmp/pbc-20261216-24h4/deploy/run_test.py", line 496, in main
+    br1 = read_json(ROOT / "batch-output" / "batch_result.json")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pbc-20261216-24h4/deploy/run_test.py", line 59, in read_json
+    return json.loads(Path(path).read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dwong/anaconda3/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dwong/anaconda3/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pbc-20261216-24h4/root/batch-output/batch_result.json'
+scripted_rc=1
+DONE 2026-12-16T22:00:05Z scripted_rc=1

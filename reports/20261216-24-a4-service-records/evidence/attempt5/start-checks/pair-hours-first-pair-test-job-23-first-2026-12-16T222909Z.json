@@ -1,0 +1,64 @@
+{
+ "computed_utc": "2026-12-16T22:29:09Z",
+ "current_lease_running_record": "/tmp/pbc-20261216-24h5/root/lease-records/lease-running-test-job-23-first-2026-12-16T222904Z.json",
+ "job_id": "test-job-23-first",
+ "lease_records": [
+  {
+   "ended_utc": "2026-12-16T22:26:07Z",
+   "kind": "release",
+   "path": "/tmp/pbc-20261216-24h5/root/lease-records/lease-release-test-job-24-dead-service-2026-12-16T222603Z.json",
+   "started_utc": "2026-12-16T22:26:03Z"
+  },
+  {
+   "ended_utc": "2026-12-16T22:24:17Z",
+   "kind": "release",
+   "path": "/tmp/pbc-20261216-24h5/root/lease-records/lease-release-test-job-24-no-service-2026-12-16T222334Z.json",
+   "started_utc": "2026-12-16T22:23:34Z"
+  },
+  {
+   "ended_utc": "2026-12-16T22:26:02Z",
+   "kind": "release",
+   "path": "/tmp/pbc-20261216-24h5/root/lease-records/lease-release-test-job-24-one-service-2026-12-16T222516Z.json",
+   "started_utc": "2026-12-16T22:25:16Z"
+  },
+  {
+   "counted_to_utc": "2026-12-16T22:29:09Z",
+   "kind": "current",
+   "path": "/tmp/pbc-20261216-24h5/root/lease-records/lease-running-test-job-23-first-2026-12-16T222904Z.json",
+   "started_utc": "2026-12-16T22:29:04Z"
+  }
+ ],
+ "pair_hours_before": 0.09290485408571031,
+ "running_services": {
+  "proposer": {
+   "host": "deepthought",
+   "path": "/tmp/pbc-20261216-24h5/root/service-records/service-start-proposer-2714945-20261216T222608Z.json",
+   "pid": 2714945,
+   "start_ticks": 1034192710,
+   "started_utc": "2026-12-16T22:26:08Z"
+  },
+  "sidecar": {
+   "host": "deepthought",
+   "path": "/tmp/pbc-20261216-24h5/root/service-records/service-start-sidecar-2714944-20261216T222608Z.json",
+   "pid": 2714944,
+   "start_ticks": 1034192710,
+   "started_utc": "2026-12-16T22:26:08Z"
+  }
+ },
+ "schema": "paperb_a4_pair_hours_before/v1",
+ "service_records": {
+  "scanned_files": [
+   "/tmp/pbc-20261216-24h5/root/service-records/service-start-proposer-2713759-20261216T222417Z.json",
+   "/tmp/pbc-20261216-24h5/root/service-records/service-start-proposer-2714945-20261216T222608Z.json",
+   "/tmp/pbc-20261216-24h5/root/service-records/service-start-sidecar-2713758-20261216T222417Z.json",
+   "/tmp/pbc-20261216-24h5/root/service-records/service-start-sidecar-2714944-20261216T222608Z.json",
+   "/tmp/pbc-20261216-24h5/root/service-records/service-stop-proposer-2713759-20261216T222607Z.json",
+   "/tmp/pbc-20261216-24h5/root/service-records/service-stop-sidecar-2713758-20261216T222607Z.json"
+  ],
+  "service_keys": [
+   "proposer",
+   "sidecar"
+  ]
+ },
+ "tag": "first-pair"
+}

@@ -1,0 +1,54 @@
+2026-12-16T09:48:28Z batch start host=TASL-7 pid=158058 src_head=e41a7e30f0d125fbfb6da0b438b1da73b7b80b3f src_status=0 script_sha=1f4b16381590adc7f1fdff54e473241a47dca5420e850e0a50103c47c11caa0b manifest_sha=244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86
+2026-12-16T09:48:31Z start f0_lr1e-5_s1 used_gpu_s=2089 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-1e-5-s1-attempt01
+2026-12-16T10:28:05Z done f0_lr1e-5_s1 rc=0 used_gpu_s=4459 fits_done_this_batch=1
+2026-12-16T10:28:08Z start f0_lr1e-5_s2 used_gpu_s=4459 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-1e-5-s2-attempt01
+2026-12-16T10:59:29Z done f0_lr1e-5_s2 rc=0 used_gpu_s=6337 fits_done_this_batch=2
+2026-12-16T10:59:32Z start f0_lr3e-5_s0 used_gpu_s=6337 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-3e-5-s0-attempt01
+2026-12-16T11:18:26Z done f0_lr3e-5_s0 rc=0 used_gpu_s=7468 fits_done_this_batch=3
+2026-12-16T11:18:29Z start f0_lr3e-5_s1 used_gpu_s=7468 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-3e-5-s1-attempt01
+2026-12-16T11:58:02Z done f0_lr3e-5_s1 rc=0 used_gpu_s=9838 fits_done_this_batch=4
+2026-12-16T11:58:05Z start f0_lr3e-5_s2 used_gpu_s=9838 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-3e-5-s2-attempt01
+2026-12-16T12:27:39Z done f0_lr3e-5_s2 rc=0 used_gpu_s=11609 fits_done_this_batch=5
+2026-12-16T12:27:42Z start f0_lr1e-4_s0 used_gpu_s=11609 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-1e-4-s0-attempt01
+2026-12-16T13:02:26Z done f0_lr1e-4_s0 rc=0 used_gpu_s=13690 fits_done_this_batch=6
+2026-12-16T13:02:29Z start f0_lr1e-4_s1 used_gpu_s=13690 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-1e-4-s1-attempt01
+2026-12-16T13:28:28Z done f0_lr1e-4_s1 rc=0 used_gpu_s=15246 fits_done_this_batch=7
+2026-12-16T13:28:31Z start f0_lr1e-4_s2 used_gpu_s=15246 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-1e-4-s2-attempt01
+2026-12-16T13:47:33Z done f0_lr1e-4_s2 rc=0 used_gpu_s=16385 fits_done_this_batch=8
+2026-12-16T13:47:36Z start f1_lr1e-5_s0 used_gpu_s=16385 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f1-1e-5-s0-attempt01
+2026-12-16T14:14:13Z done f1_lr1e-5_s0 rc=0 used_gpu_s=17979 fits_done_this_batch=9
+2026-12-16T14:14:16Z start f1_lr1e-5_s1 used_gpu_s=17979 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f1-1e-5-s1-attempt01
+2026-12-16T14:55:23Z done f1_lr1e-5_s1 rc=0 used_gpu_s=20443 fits_done_this_batch=10
+2026-12-16T14:55:26Z start f1_lr1e-5_s2 used_gpu_s=20443 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f1-1e-5-s2-attempt01
+2026-12-16T15:27:37Z done f1_lr1e-5_s2 rc=0 used_gpu_s=22370 fits_done_this_batch=11
+2026-12-16T15:27:40Z start f1_lr3e-5_s0 used_gpu_s=22370 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f1-3e-5-s0-attempt01
+2026-12-16T16:08:43Z done f1_lr3e-5_s0 rc=0 used_gpu_s=24830 fits_done_this_batch=12
+2026-12-16T16:08:46Z start f1_lr3e-5_s1 used_gpu_s=24830 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f1-3e-5-s1-attempt01
+2026-12-16T16:40:55Z done f1_lr3e-5_s1 rc=0 used_gpu_s=26756 fits_done_this_batch=13
+2026-12-16T16:40:58Z start f1_lr3e-5_s2 used_gpu_s=26756 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f1-3e-5-s2-attempt01
+2026-12-16T17:05:53Z done f1_lr3e-5_s2 rc=0 used_gpu_s=28248 fits_done_this_batch=14
+2026-12-16T17:05:56Z start f1_lr1e-4_s0 used_gpu_s=28248 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f1-1e-4-s0-attempt01
+2026-12-16T17:25:23Z done f1_lr1e-4_s0 rc=0 used_gpu_s=29411 fits_done_this_batch=15
+2026-12-16T17:25:26Z start f1_lr1e-4_s1 used_gpu_s=29411 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f1-1e-4-s1-attempt01
+2026-12-16T17:48:32Z done f1_lr1e-4_s1 rc=0 used_gpu_s=30794 fits_done_this_batch=16
+2026-12-16T17:48:35Z start f1_lr1e-4_s2 used_gpu_s=30794 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f1-1e-4-s2-attempt01
+2026-12-16T18:28:02Z done f1_lr1e-4_s2 rc=0 used_gpu_s=33157 fits_done_this_batch=17
+2026-12-16T18:28:05Z start f2_lr1e-5_s0 used_gpu_s=33157 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f2-1e-5-s0-attempt01
+2026-12-16T18:57:58Z done f2_lr1e-5_s0 rc=0 used_gpu_s=34947 fits_done_this_batch=18
+2026-12-16T18:58:01Z start f2_lr1e-5_s1 used_gpu_s=34947 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f2-1e-5-s1-attempt01
+2026-12-16T19:38:34Z done f2_lr1e-5_s1 rc=0 used_gpu_s=37377 fits_done_this_batch=19
+2026-12-16T19:38:37Z start f2_lr1e-5_s2 used_gpu_s=37377 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f2-1e-5-s2-attempt01
+2026-12-16T20:19:09Z done f2_lr1e-5_s2 rc=0 used_gpu_s=39806 fits_done_this_batch=20
+2026-12-16T20:19:12Z start f2_lr3e-5_s0 used_gpu_s=39806 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f2-3e-5-s0-attempt01
+2026-12-16T20:43:45Z done f2_lr3e-5_s0 rc=0 used_gpu_s=41276 fits_done_this_batch=21
+2026-12-16T20:43:48Z start f2_lr3e-5_s1 used_gpu_s=41276 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f2-3e-5-s1-attempt01
+2026-12-16T21:08:21Z done f2_lr3e-5_s1 rc=0 used_gpu_s=42745 fits_done_this_batch=22
+2026-12-16T21:08:23Z start f2_lr3e-5_s2 used_gpu_s=42745 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f2-3e-5-s2-attempt01
+2026-12-16T21:31:10Z done f2_lr3e-5_s2 rc=0 used_gpu_s=44108 fits_done_this_batch=23
+2026-12-16T21:31:13Z start f2_lr1e-4_s0 used_gpu_s=44108 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f2-1e-4-s0-attempt01
+2026-12-16T21:45:03Z done f2_lr1e-4_s0 rc=0 used_gpu_s=44935 fits_done_this_batch=24
+2026-12-16T21:45:06Z start f2_lr1e-4_s1 used_gpu_s=44935 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f2-1e-4-s1-attempt01
+2026-12-16T22:25:39Z done f2_lr1e-4_s1 rc=0 used_gpu_s=47365 fits_done_this_batch=25
+2026-12-16T22:25:42Z start f2_lr1e-4_s2 used_gpu_s=47365 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f2-1e-4-s2-attempt01
+2026-12-16T22:53:48Z done f2_lr1e-4_s2 rc=0 used_gpu_s=49047 fits_done_this_batch=26
+2026-12-16T22:53:48Z batch DONE fits_done=26 used_gpu_s=49047

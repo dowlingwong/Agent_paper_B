@@ -1,0 +1,11 @@
+{
+ "event": "stop",
+ "forced_kill": false,
+ "host": "deepthought",
+ "pid": 2713759,
+ "schema": "paperb_a4_service_record/v1",
+ "service": "proposer",
+ "signalled": true,
+ "start_ticks": 1034181653,
+ "stopped_utc": "2026-12-16T22:26:07Z"
+}
