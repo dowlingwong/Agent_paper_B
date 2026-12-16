@@ -25,12 +25,14 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | **`local/20261217-24` §4A: five points of ruling v3**, then `local/20261217-23` selector consistency check | accepted and on main: … -19, -20, -21 (361e40628); -22 selector check (no code) |
 | **Compute** | **`compute/20261217-27` §4A watchdog for the pair-hours, receipt 3**; then pins after local -24; `-26` copy of the Kev fits and selector after local -23 | accepted: … -23, -24, -25; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
-| **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05, -07, -08 (manuscript main 3e124b6, ICML 2027 kit) |
+| **Writer** | **`writer/20261217-09` anonymous supplement, first assembly** (`-06` is a wording guard for M1) | accepted: -01 … -05, -07, -08 (manuscript main 3e124b6, ICML 2027 kit) |
 | **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 00:27 — infra/20261217-02 (8c35349fb) read; candidate is now `435c4a838`, NOT merged; `347fbde32` is retired.** Diff reviewed: documentation, examples corrected, no technical objection. It adds a PLAN row in the name of the author. **Decision needed: the author confirms this merge in the Coordinator session.** A relay in a file is not enough for a row that speaks for the author. No further revision of the branch is needed. §4A goes on in parallel. New: writer -09.
 
 **17 Dec 00:24 — infra/20261217-01 (0f05a2406) read; `347fbde32` reviewed, NOT merged.** Documentation only, 11 files, no change to code, caps or permissions. Held for one reason: it puts a standing rule for all roles (R1-BC-CONTINUOUS-DISPATCH) into canon without a PLAN row, and the Coordinator asked the author about the same rule on 16 Dec 23:48; no answer yet. To correct at a merge: the Parallel work table lists work that is done (selector synthetic check, 2027 anonymous draft). Nothing waits for this; the practice already follows R1-BC-STAGE-SCOPE. Local took -24 at 00:23, Compute runs -27.
 
