@@ -1,0 +1,97 @@
+{
+ "campaign_seconds": {
+  "bounded": 805.9023393172902,
+  "bounded_parts": {
+   "proposer_s": 777.3031367361546,
+   "sidecar_s": 4.84,
+   "worker_s": 23.759202581135526
+  },
+  "central": 254.5989116288503,
+  "central_parts": {
+   "proposer_s": 229.25758603184175,
+   "sidecar_s": 1.582123015873016,
+   "worker_s": 23.759202581135526
+  },
+  "central_using_combined_calls": 255.33451616451066
+ },
+ "coordinator_estimate_check": {
+  "computed_central_with_25pct_retry_setup_allowance": 9.9010687855664,
+  "computed_core_central_pair_hours_pilot": 7.920855028453119,
+  "coordinator_about_pair_hours_central_pilot": 10.0,
+  "note": "Core central pilot is about 7.9 pair-hours (not ~10); ~9.9 pair-hours with a 25% retry/setup allowance. The Coordinator ~10 estimate is close to the with-allowance figure."
+ },
+ "inputs": {
+  "bounded_definition": "80 calls per campaign at p95 prompt length 2591 tokens with 139 completion tokens; worker cap still <=20 runs per campaign",
+  "call_wall_s_mean_at_mean_1408": 8.689210961883267,
+  "call_wall_s_mean_at_p95_2591": 9.788925371132791,
+  "call_wall_s_median_at_mean_1408": 8.766754427924752,
+  "call_wall_s_median_at_p95_2591": 9.716289209201932,
+  "central_calls_per_campaign_A3A5": 26.234126984126984,
+  "central_calls_per_campaign_A5": 26.150793650793652,
+  "completion_tokens_fixed": 139,
+  "decode_tps_median_mean": 17.625347190602678,
+  "decode_tps_median_p95": 17.393730921251397,
+  "measurement_json_sha256": "1048f0edf6a87aa0c65ce1e464e89acccca51080093c717b4c26a24ba90f3087",
+  "pair_hours_definition": "wall-clock hours one L40S pair is held (both cards); equals 2x card-sum GPU-hours",
+  "prefill_tps_median_mean": 1627.726847088473,
+  "prefill_tps_median_p95": 1441.582792252953,
+  "prompt_tokens_mean": 1408,
+  "prompt_tokens_p95": 2591,
+  "sidecar_s_per_forecast_report08_median": 0.121,
+  "sidecar_share_of_campaigns": 0.5,
+  "worker_s_per_campaign_D3b_A3A5_mean": 23.759202581135526
+ },
+ "pilot_audit": {
+  "cpu_hours_at_D3b_note_rate": 4.266666666666667,
+  "fits": 2240,
+  "rate_cpu_h_per_fit": 0.0019047619047619048,
+  "wall_hours_on_16_workers": 0.26666666666666666
+ },
+ "rows": [
+  {
+   "N_starts": 56,
+   "arms": 2,
+   "audit_cpu_hours_20_per_campaign_at_D3b_note": 4.266666666666667,
+   "audit_fits_20_per_campaign": 2240,
+   "bounded_gpu_hours_2cards_sum": 50.14503444640916,
+   "bounded_pair_hours": 25.07251722320458,
+   "campaigns": 112,
+   "central_gpu_hours_2cards_sum": 15.841710056906239,
+   "central_pair_hours": 7.920855028453119
+  },
+  {
+   "N_starts": 126,
+   "arms": 2,
+   "audit_cpu_hours_20_per_campaign_at_D3b_note": 9.6,
+   "audit_fits_20_per_campaign": 5040,
+   "bounded_gpu_hours_2cards_sum": 112.82632750442062,
+   "bounded_pair_hours": 56.41316375221031,
+   "campaigns": 252,
+   "central_gpu_hours_2cards_sum": 35.64384762803904,
+   "central_pair_hours": 17.82192381401952
+  },
+  {
+   "N_starts": 252,
+   "arms": 2,
+   "audit_cpu_hours_20_per_campaign_at_D3b_note": 19.2,
+   "audit_fits_20_per_campaign": 10080,
+   "bounded_gpu_hours_2cards_sum": 225.65265500884124,
+   "bounded_pair_hours": 112.82632750442062,
+   "campaigns": 504,
+   "central_gpu_hours_2cards_sum": 71.28769525607808,
+   "central_pair_hours": 35.64384762803904
+  },
+  {
+   "N_starts": 427,
+   "arms": 2,
+   "audit_cpu_hours_20_per_campaign_at_D3b_note": 32.53333333333333,
+   "audit_fits_20_per_campaign": 17080,
+   "bounded_gpu_hours_2cards_sum": 382.3558876538699,
+   "bounded_pair_hours": 191.17794382693495,
+   "campaigns": 854,
+   "central_gpu_hours_2cards_sum": 120.79303918391008,
+   "central_pair_hours": 60.39651959195504
+  }
+ ],
+ "schema": "pb_4a_cost_basis_t09/v1"
+}
