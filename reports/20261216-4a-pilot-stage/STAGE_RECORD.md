@@ -1,6 +1,6 @@
 # Paper B §4A · variance pilot F and X · stage record, DRAFT (not submitted, nothing authorized)
 
-Design: v1.0, accepted 16 Dec 2026 (`reports/20261216-4a-design-ruling.md`). Fields marked [ ] wait for local/20261216-14. Nothing is reserved or launched by this draft.
+Design: v1.0, accepted 16 Dec 2026 (`reports/20261216-4a-design-ruling.md`). Fields marked [ ] wait for compute/20261216-15 and the publication of the code. Nothing is reserved or launched by this draft.
 
 ## 1. Operation asked for
 
@@ -19,8 +19,12 @@ Donor support fails on the fine map (10 of 24 reachable cells, 14 of 44 held-out
 | Proposer | Gemma 4 31B-it GGUF 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75; rev-7 llama-server 1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609 |
 | Constants | G2 file 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93 |
 | Caps | 20 charged runs, 80 manager requests, two verify runs, verify seed base 20000 |
-| Code / harness | [commit after local -11 and the matched suite on main] / [harness commit] |
-| Runner and audit builder | [paths, digests] |
+| Code / harness | `afc57eb864c4094bb3720108ce88e0e91034c329` [on main after the matched suite] / 9bb416805175149eb87b71f28d77530572aa4bce |
+| Batch driver | `r1/c3/a4_pilot_batch.py` f30b15dd8564cd82b59feaaedefdb7a738be7fa0205fa522ba73cabb0ecfc10c |
+| Campaign runner | `r1/c3/a4_campaign_runner.py` 444a74f1198b31538bd5e1a22b8321919337841daa6e96e8680cb50b5deaa7ed |
+| Audit plan, audit runner | `r1/c3/a4_audit_plan.py` 6e2d4c1ce509e9323abaf5677d5d8f12ddefe1b05bae49bc844dce3940dbc9a7; `r1/c3/a4_audit_runner.py` 417b55e0481fc3a9651f99ea3ca78604e4abfa86477a1cb81bb05a1d579ac10d |
+| Blinded summary | `r1/c3/a4_variance_summary.py` 1ae2c414f07e36348a39c2f838c9121ba9a39ced1b2e3a6bce8c35a97e3198bc |
+| Pin files, observed record, 112 manifests | [digests from compute -15] |
 
 Both arms run the released controller and the released campaign path. Only the forecast source differs.
 
@@ -48,11 +52,11 @@ Requested limit: 25.1 pair-hours for first attempts plus 2.5 for infrastructure 
 
 ## 7. Stops
 
-Design §8 applies without change. Additionally: more than 1 % fallback forecasts; a digest that differs; a history or start file that differs between F and X before the first differing action; any missing audit seed. A lost service is an infrastructure stop, and the retry runs in a new directory with the same assignment. A scientific failure is never retried.
+Design §8 applies without change. Additionally: more than 1 % fallback forecasts; a digest that differs; a history or start file that differs between F and X before the first differing action; any missing audit seed. A lost service is an infrastructure stop, and the retry runs in a new directory with the same assignment. A scientific failure is never retried. Before every attempt the driver checks the health, process identity and digests of both services; a missing proposer means waiting, not a spent attempt. A campaign that ends in STOP halts the batch; it continues only after the Coordinator acknowledges that terminal record by digest, and the campaign stays a failure. If a task shows zero variance or fewer than two pairs, the summary says DEGENERATE and gives no N.
 
 ## 8. First pair as production check
 
-The first pair of the drawn order is also the first run of the whole path with the real services. After it the batch pauses once, and the Coordinator checks technical facts only: both terminal records complete, digests, forecast and event ledgers, request and run counts, time. No outcome value is opened. If it passes, the batch continues and the pair stays in the pilot. [Science: agree?]
+The first pair of the drawn order is also the first run of the whole path with the real services. The first start of the driver uses a pin file whose audit allowance is 40 fits, so that it stops by itself after two completed campaigns. All manifests are identical to those of the full pin file. The Coordinator then checks technical facts only: both terminal records complete, digests, forecast and event ledgers, request and run counts, time. No outcome value is opened. If it passes, the batch continues and the pair stays in the pilot. [Science: agree?]
 
 ## 9. What follows
 

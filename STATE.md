@@ -23,8 +23,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-14` pilot driver fixes (P0) → `local/20261216-13` Lightning readout | accepted: -01 … -11 (on main); -12 parts 1, 2, 4, 5 at c68d8d415, part 3 returned |
-| **Compute** | `compute/20261216-13` LeadingOnes B fit v3 (P0 FIRST, one attempt) → `-14` Kev fold fits, GLiDE rows, Lightning again | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10 (two of four models), -12 A and the GLiDE diagnosis; -07 STOP |
+| **Local** | `local/20261216-15` selector run on the Kev fold fits + paired M1 table | accepted: -01 … -14 (-12 to -14 in the running merge batch) |
+| **Compute** | `compute/20261216-13` LeadingOnes B fit v3 (P0 FIRST, one attempt) → `-15` §4A pins packet, no launch → `-14` Kev fold fits (26 running on TASL-7), Lightning again | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10 (two of four models), -12 (fold bundle, GLiDE on CPU, first Kev fit); -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
 | **Science** | idle; next: §4A variance-pilot stage after local -14 → LeadingOnes scoring supplement after the fit receipt and the author's separate approval | LeadingOnes fit v3 authority ACCEPT (5e626fee…); design cases §4A and Paper C ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
@@ -114,6 +114,11 @@ Inspected tips: coord/local 93265eb82, coord/compute 232ed4234, coord/writer bc1
 - Bounds: one serial CPU lane, at most 15 planned CPU min, failed check at most 60 CPU s, no GPU, model or paid call; one retry per logical operation, bound in the original stage record; not stackable; no extra budget or access.
 - Does NOT apply to LeadingOnes B v3 (one attempt, zero retries), existing stages or STOPs, protected reads, validation, scoring, release.
 - Coordinator duty: new eligible CPU stage records carry the retry clause, the shared operation key and the point of first scientific access.
+
+**11:11 — local -14 accepted (43bdda293), compute -12 accepted (3a8160d4c).**
+- §4A pilot driver: all five faults repaired; 151 affected tests pass on the merged tree with the D.3b harness. Merge batch afc57eb864c4094bb3720108ce88e0e91034c329 (Local -12 to -14) is in the full suite; NOT yet on main. Then: pins packet (compute -15), one Science case, PLAN row, first pair.
+- GLiDE on CPU is sound: total RPS 0.0256 (training mean 0.0213); edit contribution not resolved. First Kev fold fit: 0.58 GPU-h, held-out RPS 0.0128; the other 26 run on TASL-7, about 15.7 of 20 GPU-h in total.
+Inspected tips: coord/local b7b948ae4, coord/compute 3a8160d4c, coord/writer bc12f7676.
 
 ### Slots (reuse only; additions frozen at 321/32)
 

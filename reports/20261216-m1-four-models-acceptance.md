@@ -16,3 +16,13 @@ Compute `f5dd92c71`. Recomputed from the delivered rows with the repository metr
 **GLiDE, invalid.** 146 of 181 vectors with the edit are exactly uniform, the other 35 put everything on one category, and the synthetic warm-up was uniform too. That pattern points to a fault in the patched two-card inference. The check of the first five rows only tested that the numbers sum to one.
 
 No number of the two invalid runs enters a table as a model result. The rows stay as evidence.
+
+## Addendum 11:11 CET · GLiDE-27B on CPU: usable
+
+Compute `3a8160d4c`, unpatched BF16 on CPU, 181 of 181 rows, known-answer requests 3 of 3, no uniform or one-hot vector. Recomputed by the Coordinator from the delivered rows. The split two-card run above stays invalid (NaN inside the layers).
+
+| Model | Total RPS, with / without edit | Conditional part, with / without | Edit contribution, conditional | Total minus task training mean |
+|---|---|---|---|---|
+| GLiDE-27B | 0.0256 / 0.0807 | 0.0251 / 0.0267 | +0.0017 [-0.0005, 0.0037], 6 of 7 tasks | +0.0042 [0.0016, 0.0067] |
+
+GLiDE has the lowest total error of the three usable models, still worse than the task training mean. Its conditional gain from the edit is not resolved. D3-Ultra remains the only model with a resolved one. These are zero-shot, uncalibrated development numbers; no ranking or teacher choice follows from them.
