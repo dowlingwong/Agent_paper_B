@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | next card follows | accepted and on main: … -18 (974f215c0), -19 (0c631efc5) |
-| **Compute** | Kev fold fits (16 of 27 at 18:25), then the selector; §4A first pair after Science, the author's A5 decision and the PLAN row | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -22; -07 STOP |
-| **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
-| **Science** | §4A pilot v2 (stage); LeadingOnes B result verdict | LeadingOnes scoring v8 ACCEPT; scoring v1 to v7 and §4A pilot v1 REVISE |
+| **Local** | **`local/20261216-20` §4A: summary, hard deadline, accounting** | accepted and on main: … -18, -19 (0c631efc5) |
+| **Compute** | **`compute/20261216-23` §4A receipts for Science, then new pins**; Kev fold fits (16 of 27 at 18:25), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -22; -07 STOP |
+| **Writer** | `writer/20261216-07` LeadingOnes B result (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
+| **Science** | next: §4A pilot v3 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**18:44 — LeadingOnes B closed: Science verdict supported**, auxiliary consistency check, wording given (writer -07). **§4A pilot v2 REVISE:** six points that can change sizing, expose sealed text or exceed a ceiling; cards local -20 and compute -23. Retained by Science: branch F and X, first pair, roster size rule, fixed CPU set in principle, A5 decision as a gate before any service start.
 
 **18:37 — LeadingOnes B scored and published.** One start 18:30 to 18:34 CET, DONE, 216.4 CPU s; one reading; complete result on main 728bd8075. Both primary contrasts supported; independent recomputation exactly equal. Science verdict on the result open, no paper wording before it. **Local -19 accepted** (matched suite 0 new ids; three-arm test 89 of 89 in the D.3b harness), main 0c631efc5. **Compute -22 accepted** (resume boundary; 37 of 37).
 
