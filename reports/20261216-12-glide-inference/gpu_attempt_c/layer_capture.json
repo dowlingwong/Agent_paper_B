@@ -1,0 +1,2642 @@
+[
+ {
+  "call": 0,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 0,
+  "max_abs": 13.625,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 1,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 1,
+  "max_abs": 15.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 2,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 2,
+  "max_abs": 15.5625,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 3,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 3,
+  "max_abs": 23.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 4,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 4,
+  "max_abs": 25.375,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 5,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 5,
+  "max_abs": 28.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 6,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 6,
+  "max_abs": 29.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 7,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 7,
+  "max_abs": 34.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 8,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 8,
+  "max_abs": 37.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 9,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 9,
+  "max_abs": 38.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 10,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 10,
+  "max_abs": 38.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 11,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 11,
+  "max_abs": 44.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 12,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 12,
+  "max_abs": 47.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 13,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 13,
+  "max_abs": 50.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 14,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 14,
+  "max_abs": 51.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 15,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 15,
+  "max_abs": 53.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 16,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 16,
+  "max_abs": 54.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 17,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 17,
+  "max_abs": 54.25,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 18,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 18,
+  "max_abs": 52.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 19,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 19,
+  "max_abs": 52.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 20,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 20,
+  "max_abs": 51.25,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 21,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 21,
+  "max_abs": 54.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 22,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 22,
+  "max_abs": 56.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 23,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 23,
+  "max_abs": 56.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 24,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": 61.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 25,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": 63.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 26,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": 61.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 27,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": 62.25,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 28,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": 60.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 29,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": 60.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 30,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": 60.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 31,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": 64.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 32,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 33,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 34,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 35,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 36,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": null,
+  "nan": 15360,
+  "req": 0
+ },
+ {
+  "call": 37,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": null,
+  "nan": 15360,
+  "req": 0
+ },
+ {
+  "call": 38,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": null,
+  "nan": 15360,
+  "req": 0
+ },
+ {
+  "call": 39,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": null,
+  "nan": 15360,
+  "req": 0
+ },
+ {
+  "call": 40,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": null,
+  "nan": 15360,
+  "req": 0
+ },
+ {
+  "call": 41,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": null,
+  "nan": 15360,
+  "req": 0
+ },
+ {
+  "call": 42,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": null,
+  "nan": 15360,
+  "req": 0
+ },
+ {
+  "call": 43,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": null,
+  "nan": 15360,
+  "req": 0
+ },
+ {
+  "call": 44,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 45,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 46,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 47,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 48,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 49,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 50,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 51,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 52,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 53,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 54,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 55,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 56,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 57,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 58,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 59,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 60,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 61,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 62,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 63,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 64,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 65,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 66,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 67,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 68,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 69,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 70,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 71,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 72,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 48,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 73,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 49,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 74,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 50,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 75,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 51,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 76,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 52,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 77,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 53,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 78,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 54,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 79,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 55,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 80,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 56,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 81,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 57,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 82,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 58,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 83,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 59,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 84,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 60,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 85,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 61,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 86,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 62,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 87,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 63,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 0,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 0,
+  "max_abs": 13.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 1,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 1,
+  "max_abs": 15.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 2,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 2,
+  "max_abs": 15.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 3,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 3,
+  "max_abs": 23.125,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 4,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 4,
+  "max_abs": 25.625,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 5,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 5,
+  "max_abs": 28.375,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 6,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 6,
+  "max_abs": 29.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 7,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 7,
+  "max_abs": 34.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 8,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 8,
+  "max_abs": 37.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 9,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 9,
+  "max_abs": 39.25,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 10,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 10,
+  "max_abs": 39.25,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 11,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 11,
+  "max_abs": 44.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 12,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 12,
+  "max_abs": 46.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 13,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 13,
+  "max_abs": 49.25,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 14,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 14,
+  "max_abs": 50.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 15,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 15,
+  "max_abs": 52.25,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 16,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 16,
+  "max_abs": 53.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 17,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 17,
+  "max_abs": 53.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 18,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 18,
+  "max_abs": 51.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 19,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 19,
+  "max_abs": 50.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 20,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 20,
+  "max_abs": 49.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 21,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 21,
+  "max_abs": 54.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 22,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 22,
+  "max_abs": 56.25,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 23,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 23,
+  "max_abs": 56.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 24,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": 61.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 25,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": 64.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 26,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": 61.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 27,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": 61.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 28,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": 59.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 29,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": 58.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 30,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": 58.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 31,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": 61.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 32,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 33,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 34,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 35,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 36,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": 58.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 37,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": 62.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 38,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": 62.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 39,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": 63.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 40,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": 60.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 41,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": 61.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 42,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": 61.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 43,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": 64.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 44,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 45,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 46,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 47,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 48,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 49,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 50,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 51,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 52,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 53,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 54,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 55,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 56,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 57,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 58,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 59,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 60,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 61,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 62,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 63,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 64,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 65,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 66,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 67,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 68,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 69,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 70,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 71,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 72,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 48,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 73,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 49,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 74,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 50,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 75,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 51,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 76,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 52,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 77,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 53,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 78,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 54,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 79,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 55,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 80,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 56,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 81,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 57,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 82,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 58,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 83,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 59,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 84,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 60,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 85,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 61,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 86,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 62,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 87,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 63,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 0,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 0,
+  "max_abs": 13.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 1,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 1,
+  "max_abs": 15.75,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 2,
+  "device": "cuda:0",
+  "finite": true,
+  "inf": 0,
+  "layer": 2,
+  "max_abs": 15.625,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 3,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 3,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 4,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 4,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 5,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 5,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 6,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 6,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 7,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 7,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 8,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 8,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 9,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 9,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 10,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 10,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 11,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 11,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 12,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 12,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 13,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 13,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 14,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 14,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 15,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 15,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 16,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 16,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 17,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 17,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 18,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 18,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 19,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 19,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 20,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 20,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 21,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 21,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 22,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 22,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 23,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 23,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 24,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 25,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 26,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 27,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 28,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 29,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 30,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 31,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 32,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 33,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 34,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 35,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 36,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 37,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 38,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 39,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 40,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 41,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 42,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 43,
+  "device": "cuda:0",
+  "finite": false,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": null,
+  "nan": 5120,
+  "req": 2
+ },
+ {
+  "call": 44,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 45,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 46,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 47,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 48,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 49,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 50,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 51,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 52,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 53,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 54,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 55,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 56,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 57,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 58,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 59,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 60,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 61,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 62,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 63,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 64,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 65,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 66,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 67,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 68,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 69,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 70,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 71,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 72,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 48,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 73,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 49,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 74,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 50,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 75,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 51,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 76,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 52,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 77,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 53,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 78,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 54,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 79,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 55,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 80,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 56,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 81,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 57,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 82,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 58,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 83,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 59,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 84,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 60,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 85,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 61,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 86,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 62,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 87,
+  "device": "cuda:1",
+  "finite": true,
+  "inf": 0,
+  "layer": 63,
+  "max_abs": 0.0,
+  "nan": 0,
+  "req": 2
+ }
+]

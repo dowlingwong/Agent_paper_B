@@ -1,0 +1,7 @@
+snapshot_utc=2026-12-16T09:12:32Z
+stage_s_dir=yes
+metrics_lines=25
+best_json={"bad": 0, "step": 15, "value": 0.02625921564630085}
+last_metric={"grad_norm": 3.9438133239746094, "kind": "step", "loss": 1.878154993057251, "lr": 9.980014383270668e-06, "step": 23, "step_s": 5.7318450909806415}
+gpu_mem_used=16104
+pid=148058

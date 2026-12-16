@@ -1,0 +1,5 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+{"calls": 362, "rows": 181, "total_tokens_both": 304918, "with_tokens": {"max": 1022, "mean": 873.4585635359116, "median": 887, "min": 619, "total": 158096}, "without_tokens": {"max": 960, "mean": 811.171270718232, "median": 826, "min": 557, "total": 146822}}

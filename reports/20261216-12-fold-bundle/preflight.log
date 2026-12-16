@@ -1,0 +1,15 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+python 3.12.2 executable /home/dwong/anaconda3/bin/python3
+harness_root /tmp/pbc-20261216-12-fold-bundle-attempt4/harness
+harness_commit {'commit': '897d83c8efa364ec2fdd37288241cc42e01d7274', 'branch': 'HEAD', 'dirty': False}
+sys.path0 /tmp/pbc-20261216-12-fold-bundle-attempt4/harness/src
+sweep1 ok {"decision_label": "EVIDENCE", "index_path": "/tmp/pbc-20261216-12-fold-bundle-attempt4/src/results/r1/pilot/C3_sweep_index_20261028T033315Z.json", "noise_nodes": 8, "root": "/tmp/pbc-20261216-12-fold-bundle-attempt4/src", "specs": {"c3_20261028T033315Z_append_only_summary": {"dir": "/tmp/pbc-20261216-12-fold-bundle-attempt4/src/results/r1/evidence/C3_sweep_append_only_summary_20261027T154834Z", "memory_mode": "append_only_summary", "runs": 20}, "c3_20261028T033315Z_none": {"dir": "/tmp/pbc-20261216-12-fold-bundle-attempt4/src/results/r1/evidence/C3_sweep_none_20261027T224356Z", "memory_mode": "none", "runs": 20}}}
+sweep2 ok {"decision_label": null, "index_path": "/work/dwong/s2_audit_20261122/paper/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/C3_sweep2_index_s2ev-20261119-a.json", "noise_nodes": 8, "root": "/work/dwong/s2_audit_20261122/paper", "specs": {"c3_20261121T013137Z_append_only_summary": {"dir": "/work/dwong/s2_audit_20261122/paper/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/sweeps/append_only_summary", "memory_mode": "append_only_summary", "runs": 20}, "c3_20261121T013137Z_none": {"dir": "/work/dwong/s2_audit_20261122/paper/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/sweeps/none", "memory_mode": "none", "runs": 20}}}
+tokenizers ['laya-typed-decisions', 'qwen3.5-0.8b-base', 'qwen3.5-4b-base', 'startlux-0.8b-instant', 'startlux-2b-instant', 'startlux-4b-instant']

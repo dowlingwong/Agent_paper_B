@@ -1,0 +1,201 @@
+{
+ "counts_by_task": {
+  "digits_mlp": {
+   "calibration": 1,
+   "early_stop": 1,
+   "heldout": 3,
+   "sft": 4
+  },
+  "openml_breast_w": {
+   "calibration": 1,
+   "early_stop": 1,
+   "heldout": 3,
+   "sft": 4
+  },
+  "openml_climate": {
+   "calibration": 1,
+   "early_stop": 1,
+   "heldout": 3,
+   "sft": 4
+  },
+  "openml_credit_approval": {
+   "calibration": 1,
+   "early_stop": 1,
+   "heldout": 3,
+   "sft": 4
+  },
+  "openml_ionosphere": {
+   "calibration": 1,
+   "early_stop": 1,
+   "heldout": 3,
+   "sft": 4
+  },
+  "openml_sonar": {
+   "calibration": 1,
+   "early_stop": 1,
+   "heldout": 3,
+   "sft": 4
+  },
+  "openml_wdbc": {
+   "calibration": 1,
+   "early_stop": 1,
+   "heldout": 3,
+   "sft": 4
+  },
+  "tabular_mlp": {
+   "calibration": 1,
+   "early_stop": 1,
+   "heldout": 3,
+   "sft": 4
+  }
+ },
+ "files_sha256": {
+  "baselines.json": "11ff5f76c66d69816b275f3b283126d344299d5e08d128f1a2b2f5779837cac2",
+  "calibration.jsonl": "6f2070ab8ce63a3bae55759332d86c9c5b29e6da4891ff6c840352c94d3081a3",
+  "early_stop.jsonl": "2522519fee039d1ea5406322242849da8781d9537cdbc940291805ea66685ce9",
+  "heldout.jsonl": "7c2e3f3fc6e8ff8a1419142651cc3c99ae00ddf9c84284ccbc78663792788f91",
+  "sft.jsonl": "3d20d14c6687fa3762b076add3af047e7d1dbe27e69e220e40c7fd0b5e9381d1"
+ },
+ "fold": 2,
+ "folds_rule": "per task, order eligible roots by sha256('paperb_grouped_fold/v1:' + root_id); fold = index % 3",
+ "folds_sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+ "inner_rule": "per task and fold, order the six fit roots by sha256('paperb_kev_fold_inner/v1:' + root_id); first four = SFT, fifth = early_stop, sixth = calibration",
+ "kev_base": {
+  "adapter_repo": "jaredpalmer/kev-4b",
+  "adapter_revision": "591dcb5bd6d05eb0b5131ea6608f93f10243335c",
+  "base_repo": "Qwen/Qwen3.5-4B-Base",
+  "base_revision": "1001bb4d826a52d1f399e183466143f4da7b741b",
+  "family": "kev",
+  "head_form": "softmax12"
+ },
+ "kev_recipe": {
+  "effective_batch": 16,
+  "eval_every_frac": 0.25,
+  "head_lr": 0.001,
+  "loss": "rps+ce",
+  "lr_grid": [
+   1e-05,
+   3e-05,
+   0.0001
+  ],
+  "max_epochs": 5,
+  "micro_batch": 8,
+  "patience": 2,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "temperature_scaling": true,
+  "token_lr": 0.0001,
+  "warmup_frac": 0.05
+ },
+ "leakage_checks": {
+  "baselines_sft_only": true,
+  "heldout_only_in_heldout_file": true,
+  "no_edit_features_in_history_baseline": true,
+  "root_disjoint_roles": true
+ },
+ "n_fits_this_fold": 9,
+ "roots": {
+  "calibration": [
+   "digits_mlp__s194",
+   "openml_breast_w__s225",
+   "openml_climate__s104",
+   "openml_credit_approval__s220",
+   "openml_ionosphere__s113",
+   "openml_sonar__s115",
+   "openml_wdbc__s170",
+   "tabular_mlp__s142"
+  ],
+  "early_stop": [
+   "digits_mlp__s214",
+   "openml_breast_w__s235",
+   "openml_climate__s204",
+   "openml_credit_approval__s130",
+   "openml_ionosphere__s273",
+   "openml_sonar__s105",
+   "openml_wdbc__s220",
+   "tabular_mlp__s222"
+  ],
+  "heldout": [
+   "digits_mlp__s104",
+   "digits_mlp__s134",
+   "digits_mlp__s164",
+   "openml_breast_w__s125",
+   "openml_breast_w__s265",
+   "openml_breast_w__s275",
+   "openml_climate__s134",
+   "openml_climate__s174",
+   "openml_climate__s184",
+   "openml_credit_approval__s100",
+   "openml_credit_approval__s110",
+   "openml_credit_approval__s260",
+   "openml_ionosphere__s203",
+   "openml_ionosphere__s243",
+   "openml_ionosphere__s263",
+   "openml_sonar__s215",
+   "openml_sonar__s255",
+   "openml_sonar__s265",
+   "openml_wdbc__s180",
+   "openml_wdbc__s260",
+   "openml_wdbc__s270",
+   "tabular_mlp__s212",
+   "tabular_mlp__s242",
+   "tabular_mlp__s252"
+  ],
+  "sft": [
+   "digits_mlp__s144",
+   "digits_mlp__s154",
+   "digits_mlp__s224",
+   "digits_mlp__s264",
+   "openml_breast_w__s135",
+   "openml_breast_w__s155",
+   "openml_breast_w__s165",
+   "openml_breast_w__s205",
+   "openml_climate__s114",
+   "openml_climate__s124",
+   "openml_climate__s144",
+   "openml_climate__s274",
+   "openml_credit_approval__s140",
+   "openml_credit_approval__s160",
+   "openml_credit_approval__s170",
+   "openml_credit_approval__s240",
+   "openml_ionosphere__s133",
+   "openml_ionosphere__s153",
+   "openml_ionosphere__s163",
+   "openml_ionosphere__s183",
+   "openml_sonar__s125",
+   "openml_sonar__s155",
+   "openml_sonar__s165",
+   "openml_sonar__s225",
+   "openml_wdbc__s100",
+   "openml_wdbc__s110",
+   "openml_wdbc__s200",
+   "openml_wdbc__s210",
+   "tabular_mlp__s112",
+   "tabular_mlp__s152",
+   "tabular_mlp__s162",
+   "tabular_mlp__s182"
+  ]
+ },
+ "row_counts": {
+  "calibration": 578,
+  "early_stop": 560,
+  "heldout": 1687,
+  "sft": 2230
+ },
+ "schema": "paperb_kev_fold_inputs/v1",
+ "soft_row_counts": {
+  "calibration": 246,
+  "early_stop": 234,
+  "heldout": 715,
+  "sft": 946
+ },
+ "total_counts": {
+  "calibration": 8,
+  "early_stop": 8,
+  "heldout": 24,
+  "sft": 32
+ }
+}

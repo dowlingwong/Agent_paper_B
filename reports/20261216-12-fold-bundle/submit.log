@@ -1,0 +1,8 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+started_utc=2026-12-16T08:40:52Z
+pane=%100 pane_pid=149389
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+pbc-20261216-12-fold-bundle-attempt4: 1 windows (created Wed Dec 16 09:40:51 2026)

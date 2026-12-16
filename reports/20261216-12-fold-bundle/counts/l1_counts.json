@@ -1,0 +1,468 @@
+{
+ "frozen_out_of_fold_forecasts": {
+  "available_for_planned_folds": {
+   "a3_lightgbm": 0,
+   "m1_models": 0,
+   "pooled_a5_kev4b": 0,
+   "sweep1_kev": 0
+  },
+  "note": "Existing frozen models were fitted/selected on P3 train/dev and overlap every planned validation fold; no grouped-fold out-of-fold forecast exists. Gate/predict-only prediction files were not opened. Refit candidates inside each fold before \u00a74F ranking."
+ },
+ "independent_roots": 72,
+ "input_hashes": [
+  {
+   "labels": {
+    "evaluation_rows": 0,
+    "label_block_path": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/label_block.traindev.jsonl",
+    "label_block_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a",
+    "label_rows": 869,
+    "receipt_path": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json",
+    "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+    "release_root": "/work/dwong/s2_release_20261123/release_sweep1_traindev",
+    "source": "sweep1"
+   },
+   "source": "sweep1",
+   "table": {
+    "allowed_instance_count": 72,
+    "build_json_path": "/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table/build.json",
+    "build_json_sha256": "c14a68aec5ce8e408923930b63ba057503f14bd82b6e1f077879c3deb03a48ee",
+    "proposals_path": "/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table/proposals.jsonl",
+    "proposals_sha256": "b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4",
+    "rows": 2526,
+    "source": "sweep1",
+    "table_dir": "/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table"
+   }
+  },
+  {
+   "labels": {
+    "evaluation_rows": 0,
+    "label_block_path": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/label_block.traindev.jsonl",
+    "label_block_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82",
+    "label_rows": 1272,
+    "receipt_path": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json",
+    "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+    "release_root": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2",
+    "source": "sweep2"
+   },
+   "source": "sweep2",
+   "table": {
+    "allowed_instance_count": 72,
+    "build_json_path": "/work/dwong/s2_audit_20261122/table/build.json",
+    "build_json_sha256": "bbb2a95cef1edfb1e3767eb66b841c54626235b1e3b719529e4b53f37d3dda92",
+    "proposals_path": "/work/dwong/s2_audit_20261122/table/proposals.jsonl",
+    "proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+    "rows": 2529,
+    "source": "sweep2",
+    "table_dir": "/work/dwong/s2_audit_20261122/table"
+   }
+  }
+ ],
+ "overall_action_support": {
+  "run_discard": {
+   "label_rows": 1653,
+   "measured_known": 1653,
+   "measured_unknown": 0,
+   "total": 1653
+  },
+  "run_keep": {
+   "label_rows": 488,
+   "measured_known": 488,
+   "measured_unknown": 0,
+   "total": 488
+  },
+  "skip": {
+   "label_rows": 0,
+   "measured_known": 2914,
+   "measured_unknown": 0,
+   "total": 2914
+  }
+ },
+ "reader": {
+  "allowlist_before_row_decode": true,
+  "forbidden_inputs_opened": [],
+  "labels_via": "release.traindev_labels receipt-checked traindev partition",
+  "split_file_sha256": "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569",
+  "t1_material_opened": false,
+  "test_evaluation_gate_c1_predict_only_opened": false
+ },
+ "roots_by_fold": {
+  "0": 24,
+  "1": 24,
+  "2": 24
+ },
+ "roots_by_p3_split": {
+  "dev": 24,
+  "train": 48
+ },
+ "schema": "paperb_grouped_dev_audit/v1",
+ "tasks": {
+  "digits_mlp": {
+   "action_support": {
+    "run_discard": {
+     "label_rows": 217,
+     "measured_known": 217,
+     "measured_unknown": 0,
+     "total": 217
+    },
+    "run_keep": {
+     "label_rows": 92,
+     "measured_known": 92,
+     "measured_unknown": 0,
+     "total": 92
+    },
+    "skip": {
+     "label_rows": 0,
+     "measured_known": 375,
+     "measured_unknown": 0,
+     "total": 375
+    }
+   },
+   "edits": 684,
+   "frozen_out_of_fold_forecasts": {
+    "a3_lightgbm": 0,
+    "m1_models": 0,
+    "pooled_a5_kev4b": 0,
+    "sweep1_kev": 0
+   },
+   "independent_roots": 9,
+   "label_kinds": {
+    "audit": 309
+   },
+   "observed_decisions": {
+    "discarded": 592,
+    "kept": 92
+   },
+   "roots_by_fold": {
+    "0": 3,
+    "1": 3,
+    "2": 3
+   },
+   "roots_by_p3_split": {
+    "dev": 3,
+    "train": 6
+   }
+  },
+  "openml_breast_w": {
+   "action_support": {
+    "run_discard": {
+     "label_rows": 227,
+     "measured_known": 227,
+     "measured_unknown": 0,
+     "total": 227
+    },
+    "run_keep": {
+     "label_rows": 21,
+     "measured_known": 21,
+     "measured_unknown": 0,
+     "total": 21
+    },
+    "skip": {
+     "label_rows": 0,
+     "measured_known": 370,
+     "measured_unknown": 0,
+     "total": 370
+    }
+   },
+   "edits": 618,
+   "frozen_out_of_fold_forecasts": {
+    "a3_lightgbm": 0,
+    "m1_models": 0,
+    "pooled_a5_kev4b": 0,
+    "sweep1_kev": 0
+   },
+   "independent_roots": 9,
+   "label_kinds": {
+    "audit": 248
+   },
+   "observed_decisions": {
+    "discarded": 597,
+    "kept": 21
+   },
+   "roots_by_fold": {
+    "0": 3,
+    "1": 3,
+    "2": 3
+   },
+   "roots_by_p3_split": {
+    "dev": 3,
+    "train": 6
+   }
+  },
+  "openml_climate": {
+   "action_support": {
+    "run_discard": {
+     "label_rows": 180,
+     "measured_known": 180,
+     "measured_unknown": 0,
+     "total": 180
+    },
+    "run_keep": {
+     "label_rows": 45,
+     "measured_known": 45,
+     "measured_unknown": 0,
+     "total": 45
+    },
+    "skip": {
+     "label_rows": 0,
+     "measured_known": 361,
+     "measured_unknown": 0,
+     "total": 361
+    }
+   },
+   "edits": 586,
+   "frozen_out_of_fold_forecasts": {
+    "a3_lightgbm": 0,
+    "m1_models": 0,
+    "pooled_a5_kev4b": 0,
+    "sweep1_kev": 0
+   },
+   "independent_roots": 9,
+   "label_kinds": {
+    "audit": 225
+   },
+   "observed_decisions": {
+    "discarded": 541,
+    "kept": 45
+   },
+   "roots_by_fold": {
+    "0": 3,
+    "1": 3,
+    "2": 3
+   },
+   "roots_by_p3_split": {
+    "dev": 3,
+    "train": 6
+   }
+  },
+  "openml_credit_approval": {
+   "action_support": {
+    "run_discard": {
+     "label_rows": 173,
+     "measured_known": 173,
+     "measured_unknown": 0,
+     "total": 173
+    },
+    "run_keep": {
+     "label_rows": 64,
+     "measured_known": 64,
+     "measured_unknown": 0,
+     "total": 64
+    },
+    "skip": {
+     "label_rows": 0,
+     "measured_known": 382,
+     "measured_unknown": 0,
+     "total": 382
+    }
+   },
+   "edits": 619,
+   "frozen_out_of_fold_forecasts": {
+    "a3_lightgbm": 0,
+    "m1_models": 0,
+    "pooled_a5_kev4b": 0,
+    "sweep1_kev": 0
+   },
+   "independent_roots": 9,
+   "label_kinds": {
+    "audit": 237
+   },
+   "observed_decisions": {
+    "discarded": 555,
+    "kept": 64
+   },
+   "roots_by_fold": {
+    "0": 3,
+    "1": 3,
+    "2": 3
+   },
+   "roots_by_p3_split": {
+    "dev": 3,
+    "train": 6
+   }
+  },
+  "openml_ionosphere": {
+   "action_support": {
+    "run_discard": {
+     "label_rows": 193,
+     "measured_known": 193,
+     "measured_unknown": 0,
+     "total": 193
+    },
+    "run_keep": {
+     "label_rows": 51,
+     "measured_known": 51,
+     "measured_unknown": 0,
+     "total": 51
+    },
+    "skip": {
+     "label_rows": 0,
+     "measured_known": 352,
+     "measured_unknown": 0,
+     "total": 352
+    }
+   },
+   "edits": 596,
+   "frozen_out_of_fold_forecasts": {
+    "a3_lightgbm": 0,
+    "m1_models": 0,
+    "pooled_a5_kev4b": 0,
+    "sweep1_kev": 0
+   },
+   "independent_roots": 9,
+   "label_kinds": {
+    "audit": 244
+   },
+   "observed_decisions": {
+    "discarded": 545,
+    "kept": 51
+   },
+   "roots_by_fold": {
+    "0": 3,
+    "1": 3,
+    "2": 3
+   },
+   "roots_by_p3_split": {
+    "dev": 3,
+    "train": 6
+   }
+  },
+  "openml_sonar": {
+   "action_support": {
+    "run_discard": {
+     "label_rows": 217,
+     "measured_known": 217,
+     "measured_unknown": 0,
+     "total": 217
+    },
+    "run_keep": {
+     "label_rows": 58,
+     "measured_known": 58,
+     "measured_unknown": 0,
+     "total": 58
+    },
+    "skip": {
+     "label_rows": 0,
+     "measured_known": 371,
+     "measured_unknown": 0,
+     "total": 371
+    }
+   },
+   "edits": 646,
+   "frozen_out_of_fold_forecasts": {
+    "a3_lightgbm": 0,
+    "m1_models": 0,
+    "pooled_a5_kev4b": 0,
+    "sweep1_kev": 0
+   },
+   "independent_roots": 9,
+   "label_kinds": {
+    "audit": 275
+   },
+   "observed_decisions": {
+    "discarded": 588,
+    "kept": 58
+   },
+   "roots_by_fold": {
+    "0": 3,
+    "1": 3,
+    "2": 3
+   },
+   "roots_by_p3_split": {
+    "dev": 3,
+    "train": 6
+   }
+  },
+  "openml_wdbc": {
+   "action_support": {
+    "run_discard": {
+     "label_rows": 240,
+     "measured_known": 240,
+     "measured_unknown": 0,
+     "total": 240
+    },
+    "run_keep": {
+     "label_rows": 29,
+     "measured_known": 29,
+     "measured_unknown": 0,
+     "total": 29
+    },
+    "skip": {
+     "label_rows": 0,
+     "measured_known": 353,
+     "measured_unknown": 0,
+     "total": 353
+    }
+   },
+   "edits": 622,
+   "frozen_out_of_fold_forecasts": {
+    "a3_lightgbm": 0,
+    "m1_models": 0,
+    "pooled_a5_kev4b": 0,
+    "sweep1_kev": 0
+   },
+   "independent_roots": 9,
+   "label_kinds": {
+    "audit": 269
+   },
+   "observed_decisions": {
+    "discarded": 593,
+    "kept": 29
+   },
+   "roots_by_fold": {
+    "0": 3,
+    "1": 3,
+    "2": 3
+   },
+   "roots_by_p3_split": {
+    "dev": 3,
+    "train": 6
+   }
+  },
+  "tabular_mlp": {
+   "action_support": {
+    "run_discard": {
+     "label_rows": 206,
+     "measured_known": 206,
+     "measured_unknown": 0,
+     "total": 206
+    },
+    "run_keep": {
+     "label_rows": 128,
+     "measured_known": 128,
+     "measured_unknown": 0,
+     "total": 128
+    },
+    "skip": {
+     "label_rows": 0,
+     "measured_known": 350,
+     "measured_unknown": 0,
+     "total": 350
+    }
+   },
+   "edits": 684,
+   "frozen_out_of_fold_forecasts": {
+    "a3_lightgbm": 0,
+    "m1_models": 0,
+    "pooled_a5_kev4b": 0,
+    "sweep1_kev": 0
+   },
+   "independent_roots": 9,
+   "label_kinds": {
+    "audit": 334
+   },
+   "observed_decisions": {
+    "discarded": 556,
+    "kept": 128
+   },
+   "roots_by_fold": {
+    "0": 3,
+    "1": 3,
+    "2": 3
+   },
+   "roots_by_p3_split": {
+    "dev": 3,
+    "train": 6
+   }
+  }
+ }
+}

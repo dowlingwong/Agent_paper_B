@@ -1,0 +1,125 @@
+{
+ "counts": {
+  "by_memory_mode": {
+   "append_only_summary": 2399,
+   "none": 2656
+  },
+  "by_source": {
+   "sweep1": 2526,
+   "sweep2": 2529
+  },
+  "by_task": {
+   "digits_mlp": 684,
+   "openml_breast_w": 618,
+   "openml_climate": 586,
+   "openml_credit_approval": 619,
+   "openml_ionosphere": 596,
+   "openml_sonar": 646,
+   "openml_wdbc": 622,
+   "tabular_mlp": 684
+  },
+  "duplicate": 2914,
+  "noop": 0,
+  "roots": 72,
+  "rows": 5055,
+  "with_prompt": 5055,
+  "with_soft": 2141
+ },
+ "fields": [
+  "proposal_id",
+  "root_id",
+  "task",
+  "source",
+  "memory_mode",
+  "soft",
+  "noop",
+  "duplicate",
+  "features",
+  "prompt",
+  "delta_hat",
+  "sigma_node",
+  "sigma_cmp",
+  "audit_measured",
+  "label_kind"
+ ],
+ "folds_path": "/work/dwong/paperb/grouped_dev_audit_v1/attempt-01/folds.json",
+ "folds_sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+ "no_overwrite": true,
+ "readers": {
+  "forbidden_inputs_opened": [],
+  "labels": "grouped_dev_audit.read_labels_train_dev -> release.traindev_labels",
+  "prompt": "pinned dataset.sweep_replay_inputs + sft_data.sweep_prompts",
+  "table": "grouped_dev_audit.read_table_train_dev (P3 allowlist before decode)"
+ },
+ "rows_file": "rows.jsonl",
+ "rows_sha256": "df74c4d3180fddfedbe4b5b34bb253728e9a7cacc6410129013c8f3881875f5f",
+ "schema": "paperb_kev_fold_rows/v1",
+ "sources": {
+  "sweep1": {
+   "labels": {
+    "evaluation_rows": 0,
+    "label_block_path": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/label_block.traindev.jsonl",
+    "label_block_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a",
+    "label_rows": 869,
+    "receipt_path": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json",
+    "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+    "release_root": "/work/dwong/s2_release_20261123/release_sweep1_traindev",
+    "source": "sweep1"
+   },
+   "labels_rows": 869,
+   "prompt_replay": {
+    "classification_path": "/tmp/pbc-20261216-12-fold-bundle-attempt4/src/results/r1/evidence/C3_sweep_classification_20261028.json",
+    "classification_sha256": "bb6d891c499f0fc187726ed7c8c1e1bce107a029b9106ccb95115989c0c0f1dc",
+    "index_path": "/tmp/pbc-20261216-12-fold-bundle-attempt4/src/results/r1/pilot/C3_sweep_index_20261028T033315Z.json",
+    "index_sha256": "812468e26c0901a6cb5b3241f44a46fd4d1d2e498d172b76d63b1e91f6d835ab",
+    "paper_root": "/tmp/pbc-20261216-12-fold-bundle-attempt4/src",
+    "prompt_count": 2526
+   },
+   "rows": 2526,
+   "table": {
+    "allowed_instance_count": 72,
+    "build_json_path": "/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table/build.json",
+    "build_json_sha256": "c14a68aec5ce8e408923930b63ba057503f14bd82b6e1f077879c3deb03a48ee",
+    "proposals_path": "/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table/proposals.jsonl",
+    "proposals_sha256": "b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4",
+    "rows": 2526,
+    "source": "sweep1",
+    "table_dir": "/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table"
+   }
+  },
+  "sweep2": {
+   "labels": {
+    "evaluation_rows": 0,
+    "label_block_path": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/label_block.traindev.jsonl",
+    "label_block_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82",
+    "label_rows": 1272,
+    "receipt_path": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json",
+    "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+    "release_root": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2",
+    "source": "sweep2"
+   },
+   "labels_rows": 1272,
+   "prompt_replay": {
+    "classification_path": null,
+    "classification_sha256": null,
+    "index_path": "/work/dwong/s2_audit_20261122/paper/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/C3_sweep2_index_s2ev-20261119-a.json",
+    "index_sha256": "b4697c496ca00659b8768afad238ae1bd20e1335597dd6a69cfdc1a23b7460b4",
+    "paper_root": "/work/dwong/s2_audit_20261122/paper",
+    "prompt_count": 2529
+   },
+   "rows": 2529,
+   "table": {
+    "allowed_instance_count": 72,
+    "build_json_path": "/work/dwong/s2_audit_20261122/table/build.json",
+    "build_json_sha256": "bbb2a95cef1edfb1e3767eb66b841c54626235b1e3b719529e4b53f37d3dda92",
+    "proposals_path": "/work/dwong/s2_audit_20261122/table/proposals.jsonl",
+    "proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+    "rows": 2529,
+    "source": "sweep2",
+    "table_dir": "/work/dwong/s2_audit_20261122/table"
+   }
+  }
+ },
+ "split_file_sha256": "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569",
+ "status": "MATERIALIZED"
+}

@@ -1,0 +1,2642 @@
+[
+ {
+  "call": 0,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 0,
+  "max_abs": 13.625,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 1,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 1,
+  "max_abs": 15.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 2,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 2,
+  "max_abs": 15.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 3,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 3,
+  "max_abs": 22.875,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 4,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 4,
+  "max_abs": 24.875,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 5,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 5,
+  "max_abs": 27.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 6,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 6,
+  "max_abs": 29.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 7,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 7,
+  "max_abs": 34.25,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 8,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 8,
+  "max_abs": 37.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 9,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 9,
+  "max_abs": 39.25,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 10,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 10,
+  "max_abs": 39.25,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 11,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 11,
+  "max_abs": 44.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 12,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 12,
+  "max_abs": 47.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 13,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 13,
+  "max_abs": 51.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 14,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 14,
+  "max_abs": 53.25,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 15,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 15,
+  "max_abs": 56.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 16,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 16,
+  "max_abs": 58.25,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 17,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 17,
+  "max_abs": 58.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 18,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 18,
+  "max_abs": 56.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 19,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 19,
+  "max_abs": 57.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 20,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 20,
+  "max_abs": 56.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 21,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 21,
+  "max_abs": 60.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 22,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 22,
+  "max_abs": 61.75,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 23,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 23,
+  "max_abs": 64.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 24,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": 66.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 25,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": 68.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 26,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": 65.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 27,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": 67.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 28,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": 64.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 29,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": 65.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 30,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": 66.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 31,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": 70.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 32,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 70.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 33,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 71.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 34,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 74.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 35,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 85.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 36,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": 73.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 37,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": 77.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 38,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": 77.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 39,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": 78.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 40,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": 73.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 41,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": 74.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 42,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": 75.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 43,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": 78.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 44,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 77.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 45,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 78.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 46,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 80.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 47,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 92.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 48,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 77.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 49,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 80.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 50,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 77.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 51,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 87.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 52,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 85.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 53,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 83.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 54,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 80.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 55,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 89.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 56,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 88.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 57,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 89.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 58,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 88.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 59,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 94.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 60,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 78.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 61,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 77.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 62,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 75.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 63,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 83.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 64,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 82.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 65,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 83.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 66,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 81.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 67,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 91.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 68,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 91.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 69,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 93.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 70,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 93.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 71,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 100.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 72,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 48,
+  "max_abs": 93.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 73,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 49,
+  "max_abs": 95.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 74,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 50,
+  "max_abs": 91.5,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 75,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 51,
+  "max_abs": 112.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 76,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 52,
+  "max_abs": 121.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 77,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 53,
+  "max_abs": 138.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 78,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 54,
+  "max_abs": 174.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 79,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 55,
+  "max_abs": 174.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 80,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 56,
+  "max_abs": 198.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 81,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 57,
+  "max_abs": 215.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 82,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 58,
+  "max_abs": 233.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 83,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 59,
+  "max_abs": 272.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 84,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 60,
+  "max_abs": 322.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 85,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 61,
+  "max_abs": 330.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 86,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 62,
+  "max_abs": 390.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 87,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 63,
+  "max_abs": 2400.0,
+  "nan": 0,
+  "req": 0
+ },
+ {
+  "call": 0,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 0,
+  "max_abs": 13.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 1,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 1,
+  "max_abs": 15.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 2,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 2,
+  "max_abs": 15.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 3,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 3,
+  "max_abs": 23.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 4,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 4,
+  "max_abs": 25.125,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 5,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 5,
+  "max_abs": 27.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 6,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 6,
+  "max_abs": 29.125,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 7,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 7,
+  "max_abs": 33.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 8,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 8,
+  "max_abs": 37.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 9,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 9,
+  "max_abs": 39.25,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 10,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 10,
+  "max_abs": 39.25,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 11,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 11,
+  "max_abs": 44.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 12,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 12,
+  "max_abs": 46.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 13,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 13,
+  "max_abs": 49.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 14,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 14,
+  "max_abs": 51.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 15,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 15,
+  "max_abs": 54.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 16,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 16,
+  "max_abs": 56.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 17,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 17,
+  "max_abs": 56.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 18,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 18,
+  "max_abs": 55.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 19,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 19,
+  "max_abs": 55.75,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 20,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 20,
+  "max_abs": 54.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 21,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 21,
+  "max_abs": 59.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 22,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 22,
+  "max_abs": 60.25,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 23,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 23,
+  "max_abs": 62.25,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 24,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": 65.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 25,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": 67.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 26,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": 64.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 27,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": 66.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 28,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": 62.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 29,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": 62.25,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 30,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": 62.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 31,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": 66.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 32,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 67.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 33,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 67.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 34,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 67.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 35,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 78.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 36,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": 70.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 37,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": 72.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 38,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": 73.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 39,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": 74.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 40,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": 70.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 41,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": 71.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 42,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": 71.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 43,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": 76.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 44,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 76.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 45,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 77.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 46,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 77.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 47,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 88.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 48,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 73.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 49,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 75.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 50,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 73.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 51,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 78.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 52,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 78.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 53,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 76.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 54,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 73.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 55,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 80.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 56,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 78.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 57,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 80.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 58,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 82.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 59,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 91.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 60,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 78.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 61,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 78.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 62,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 78.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 63,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 82.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 64,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 82.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 65,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 82.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 66,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 77.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 67,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 85.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 68,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 83.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 69,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 85.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 70,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 87.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 71,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 94.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 72,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 48,
+  "max_abs": 88.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 73,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 49,
+  "max_abs": 91.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 74,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 50,
+  "max_abs": 86.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 75,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 51,
+  "max_abs": 101.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 76,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 52,
+  "max_abs": 106.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 77,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 53,
+  "max_abs": 113.5,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 78,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 54,
+  "max_abs": 147.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 79,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 55,
+  "max_abs": 161.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 80,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 56,
+  "max_abs": 175.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 81,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 57,
+  "max_abs": 189.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 82,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 58,
+  "max_abs": 210.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 83,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 59,
+  "max_abs": 260.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 84,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 60,
+  "max_abs": 290.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 85,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 61,
+  "max_abs": 308.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 86,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 62,
+  "max_abs": 350.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 87,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 63,
+  "max_abs": 1008.0,
+  "nan": 0,
+  "req": 1
+ },
+ {
+  "call": 0,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 0,
+  "max_abs": 13.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 1,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 1,
+  "max_abs": 15.75,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 2,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 2,
+  "max_abs": 15.625,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 3,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 3,
+  "max_abs": 23.25,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 4,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 4,
+  "max_abs": 25.375,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 5,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 5,
+  "max_abs": 27.875,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 6,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 6,
+  "max_abs": 29.125,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 7,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 7,
+  "max_abs": 34.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 8,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 8,
+  "max_abs": 37.25,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 9,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 9,
+  "max_abs": 39.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 10,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 10,
+  "max_abs": 38.75,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 11,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 11,
+  "max_abs": 43.75,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 12,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 12,
+  "max_abs": 46.25,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 13,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 13,
+  "max_abs": 49.25,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 14,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 14,
+  "max_abs": 51.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 15,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 15,
+  "max_abs": 54.25,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 16,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 16,
+  "max_abs": 56.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 17,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 17,
+  "max_abs": 56.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 18,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 18,
+  "max_abs": 55.25,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 19,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 19,
+  "max_abs": 55.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 20,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 20,
+  "max_abs": 54.25,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 21,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 21,
+  "max_abs": 59.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 22,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 22,
+  "max_abs": 60.75,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 23,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 23,
+  "max_abs": 62.75,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 24,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": 64.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 25,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": 67.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 26,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": 65.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 27,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": 67.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 28,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": 65.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 29,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": 65.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 30,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": 65.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 31,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": 70.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 32,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 69.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 33,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 68.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 34,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 66.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 35,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 76.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 36,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 24,
+  "max_abs": 68.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 37,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 25,
+  "max_abs": 71.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 38,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 26,
+  "max_abs": 72.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 39,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 27,
+  "max_abs": 74.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 40,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 28,
+  "max_abs": 71.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 41,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 29,
+  "max_abs": 72.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 42,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 30,
+  "max_abs": 72.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 43,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 31,
+  "max_abs": 76.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 44,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 32,
+  "max_abs": 79.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 45,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 33,
+  "max_abs": 77.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 46,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 34,
+  "max_abs": 76.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 47,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 35,
+  "max_abs": 83.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 48,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 69.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 49,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 71.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 50,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 69.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 51,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 73.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 52,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 74.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 53,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 75.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 54,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 69.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 55,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 73.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 56,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 72.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 57,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 74.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 58,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 76.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 59,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 83.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 60,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 36,
+  "max_abs": 72.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 61,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 37,
+  "max_abs": 70.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 62,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 38,
+  "max_abs": 69.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 63,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 39,
+  "max_abs": 72.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 64,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 40,
+  "max_abs": 73.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 65,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 41,
+  "max_abs": 76.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 66,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 42,
+  "max_abs": 70.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 67,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 43,
+  "max_abs": 74.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 68,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 44,
+  "max_abs": 71.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 69,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 45,
+  "max_abs": 73.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 70,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 46,
+  "max_abs": 76.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 71,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 47,
+  "max_abs": 83.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 72,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 48,
+  "max_abs": 84.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 73,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 49,
+  "max_abs": 87.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 74,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 50,
+  "max_abs": 80.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 75,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 51,
+  "max_abs": 98.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 76,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 52,
+  "max_abs": 103.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 77,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 53,
+  "max_abs": 107.5,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 78,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 54,
+  "max_abs": 130.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 79,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 55,
+  "max_abs": 150.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 80,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 56,
+  "max_abs": 160.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 81,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 57,
+  "max_abs": 174.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 82,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 58,
+  "max_abs": 191.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 83,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 59,
+  "max_abs": 255.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 84,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 60,
+  "max_abs": 280.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 85,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 61,
+  "max_abs": 306.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 86,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 62,
+  "max_abs": 344.0,
+  "nan": 0,
+  "req": 2
+ },
+ {
+  "call": 87,
+  "device": "cpu",
+  "finite": true,
+  "inf": 0,
+  "layer": 63,
+  "max_abs": 1216.0,
+  "nan": 0,
+  "req": 2
+ }
+]

@@ -1,0 +1,65 @@
+[
+ {
+  "name": "readme_quickstart",
+  "questions": {
+   "intent": {
+    "criteria": {
+     "cancel": "Cancel the order",
+     "other": "Something else",
+     "refund": "Get money back",
+     "track": "Track a delivery"
+    },
+    "instructions": "What does the customer want?",
+    "type": "choice"
+   },
+   "priority": {
+    "criteria": [
+     "low: no impact on the customer",
+     "medium: the customer is inconvenienced",
+     "high: the customer has lost money or cannot use the service"
+    ],
+    "instructions": "What support priority should this ticket get?",
+    "type": "score"
+   },
+   "urgent": {
+    "instructions": "Should this ticket be escalated today?",
+    "type": "noul"
+   }
+  },
+  "state": {
+   "customer_tier": "gold",
+   "ticket": "I was charged twice for order #4821 and the second charge is still pending."
+  }
+ },
+ {
+  "name": "colour",
+  "questions": {
+   "colour": {
+    "criteria": {
+     "monday": "Monday",
+     "red": "Red",
+     "seven": "Seven",
+     "table": "Table"
+    },
+    "instructions": "Which of these is a colour?",
+    "type": "choice"
+   }
+  },
+  "state": "A red apple sits on the table."
+ },
+ {
+  "name": "capital",
+  "questions": {
+   "capital": {
+    "criteria": {
+     "Berlin": "Berlin",
+     "London": "London",
+     "Paris": "Paris"
+    },
+    "instructions": "What is the capital of France?",
+    "type": "choice"
+   }
+  },
+  "state": "The capital of France is Paris."
+ }
+]

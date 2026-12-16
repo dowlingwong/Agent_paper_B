@@ -1,0 +1,17 @@
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+KNOWN_ANSWERS {"n_requests": 3, "max_diff": 0.9964376161994742, "vectors_differ": true}
+FIRST5_CHECK {"n_rows": 5, "n_ok": 5, "vectors_ok": true, "unique_with": 5, "unique_without": 5, "vectors_differ_between_rows": true}
+progress rows=5/181 ok=5 elapsed_calls_s=93.5
+progress rows=10/181 ok=10 elapsed_calls_s=195.7
+progress rows=15/181 ok=15 elapsed_calls_s=294.4
+progress rows=20/181 ok=20 elapsed_calls_s=380.4
+progress rows=25/181 ok=25 elapsed_calls_s=475.3
+progress rows=30/181 ok=30 elapsed_calls_s=566.3
+progress rows=35/181 ok=35 elapsed_calls_s=659.5
+progress rows=40/181 ok=40 elapsed_calls_s=723.0
+progress rows=45/181 ok=45 elapsed_calls_s=817.9
+progress rows=50/181 ok=50 elapsed_calls_s=899.4
+progress rows=55/181 ok=55 elapsed_calls_s=984.3
+progress rows=60/181 ok=60 elapsed_calls_s=1093.2
+progress rows=65/181 ok=65 elapsed_calls_s=1178.5

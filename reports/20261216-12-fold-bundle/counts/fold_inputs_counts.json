@@ -1,0 +1,605 @@
+{
+ "folds": {
+  "0": {
+   "files_sha256": {
+    "baselines.json": "bf6d366c5481a6d4316c4eb91808984e71f5a1787e03893ff53e537c1637e058",
+    "calibration.jsonl": "f5cd1e84ef4f8673f2d0b840feeb9dcd952fb71944878546f4bd0e3038632e09",
+    "early_stop.jsonl": "b7d2758e2b8d88b7541a21313d97cdcba2820281d9f48081da40cd406dbd2612",
+    "heldout.jsonl": "8293b0fecca9ddc814d88e13c67028477a41a477573f31be6beab9fc55cea358",
+    "sft.jsonl": "e51ea33ea77e7b49d98664827e65a8be5e4b9c3433afe277f5d22287884c7a01"
+   },
+   "manifest_sha256": "594d2590a88fb2ff89d7a94fe5baabd32c145708a5b60bb7d2110534a69731a6",
+   "per_task": {
+    "digits_mlp": {
+     "calibration": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 34
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 33
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 228,
+      "soft": 106
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 304,
+      "soft": 136
+     }
+    },
+    "openml_breast_w": {
+     "calibration": {
+      "roots": 1,
+      "rows": 69,
+      "soft": 29
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 67,
+      "soft": 25
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 209,
+      "soft": 83
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 273,
+      "soft": 111
+     }
+    },
+    "openml_climate": {
+     "calibration": {
+      "roots": 1,
+      "rows": 66,
+      "soft": 28
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 59,
+      "soft": 20
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 197,
+      "soft": 77
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 264,
+      "soft": 100
+     }
+    },
+    "openml_credit_approval": {
+     "calibration": {
+      "roots": 1,
+      "rows": 70,
+      "soft": 23
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 70,
+      "soft": 26
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 194,
+      "soft": 86
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 285,
+      "soft": 102
+     }
+    },
+    "openml_ionosphere": {
+     "calibration": {
+      "roots": 1,
+      "rows": 66,
+      "soft": 31
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 62,
+      "soft": 25
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 202,
+      "soft": 85
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 266,
+      "soft": 103
+     }
+    },
+    "openml_sonar": {
+     "calibration": {
+      "roots": 1,
+      "rows": 74,
+      "soft": 32
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 74,
+      "soft": 30
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 220,
+      "soft": 95
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 278,
+      "soft": 118
+     }
+    },
+    "openml_wdbc": {
+     "calibration": {
+      "roots": 1,
+      "rows": 66,
+      "soft": 29
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 63,
+      "soft": 26
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 214,
+      "soft": 97
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 279,
+      "soft": 117
+     }
+    },
+    "tabular_mlp": {
+     "calibration": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 41
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 35
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 228,
+      "soft": 104
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 304,
+      "soft": 154
+     }
+    }
+   },
+   "row_counts": {
+    "calibration": 563,
+    "early_stop": 547,
+    "heldout": 1692,
+    "sft": 2253
+   },
+   "soft_row_counts": {
+    "calibration": 247,
+    "early_stop": 220,
+    "heldout": 733,
+    "sft": 941
+   }
+  },
+  "1": {
+   "files_sha256": {
+    "baselines.json": "fa0ef9120370dd623d1f31fc3f1e617e5d9424d929fd5fa0ee398321c8966a0d",
+    "calibration.jsonl": "fc7244685488f1ec468800c5a67263baab60526f116f4a52eee9ccef1583b65d",
+    "early_stop.jsonl": "f740bce260608a9fc502513fcb1e0e532f5a35356b423690a2b2c8c34f2aaed8",
+    "heldout.jsonl": "8b86a0da7cf1c1c78f7f9495c526d869a2967d1ff0250e501da6bf9ffd0344a6",
+    "sft.jsonl": "9bfdbaec31cd99d94f56a4bf4a204f28636135da32fa8ca3b89fa47b26131be3"
+   },
+   "manifest_sha256": "f24745152c799a75dcd4d88483ca3e08554a4cb1be1a2761030f18653f6ff602",
+   "per_task": {
+    "digits_mlp": {
+     "calibration": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 33
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 33
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 228,
+      "soft": 106
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 304,
+      "soft": 137
+     }
+    },
+    "openml_breast_w": {
+     "calibration": {
+      "roots": 1,
+      "rows": 75,
+      "soft": 34
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 69,
+      "soft": 29
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 203,
+      "soft": 81
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 271,
+      "soft": 104
+     }
+    },
+    "openml_climate": {
+     "calibration": {
+      "roots": 1,
+      "rows": 67,
+      "soft": 26
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 70,
+      "soft": 29
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 196,
+      "soft": 65
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 253,
+      "soft": 105
+     }
+    },
+    "openml_credit_approval": {
+     "calibration": {
+      "roots": 1,
+      "rows": 70,
+      "soft": 23
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 51,
+      "soft": 25
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 214,
+      "soft": 74
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 284,
+      "soft": 115
+     }
+    },
+    "openml_ionosphere": {
+     "calibration": {
+      "roots": 1,
+      "rows": 68,
+      "soft": 27
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 66,
+      "soft": 31
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 194,
+      "soft": 80
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 268,
+      "soft": 106
+     }
+    },
+    "openml_sonar": {
+     "calibration": {
+      "roots": 1,
+      "rows": 74,
+      "soft": 32
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 72,
+      "soft": 33
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 218,
+      "soft": 90
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 282,
+      "soft": 120
+     }
+    },
+    "openml_wdbc": {
+     "calibration": {
+      "roots": 1,
+      "rows": 72,
+      "soft": 35
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 66,
+      "soft": 29
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 195,
+      "soft": 80
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 289,
+      "soft": 125
+     }
+    },
+    "tabular_mlp": {
+     "calibration": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 34
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 41
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 228,
+      "soft": 117
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 304,
+      "soft": 142
+     }
+    }
+   },
+   "row_counts": {
+    "calibration": 578,
+    "early_stop": 546,
+    "heldout": 1676,
+    "sft": 2255
+   },
+   "soft_row_counts": {
+    "calibration": 244,
+    "early_stop": 250,
+    "heldout": 693,
+    "sft": 954
+   }
+  },
+  "2": {
+   "files_sha256": {
+    "baselines.json": "11ff5f76c66d69816b275f3b283126d344299d5e08d128f1a2b2f5779837cac2",
+    "calibration.jsonl": "6f2070ab8ce63a3bae55759332d86c9c5b29e6da4891ff6c840352c94d3081a3",
+    "early_stop.jsonl": "2522519fee039d1ea5406322242849da8781d9537cdbc940291805ea66685ce9",
+    "heldout.jsonl": "7c2e3f3fc6e8ff8a1419142651cc3c99ae00ddf9c84284ccbc78663792788f91",
+    "sft.jsonl": "3d20d14c6687fa3762b076add3af047e7d1dbe27e69e220e40c7fd0b5e9381d1"
+   },
+   "manifest_sha256": "ed2ce85641d3c9eb0e75227b674cfa8fdb61d2562b0f0de545948c32616ce333",
+   "per_task": {
+    "digits_mlp": {
+     "calibration": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 34
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 33
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 228,
+      "soft": 97
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 304,
+      "soft": 145
+     }
+    },
+    "openml_breast_w": {
+     "calibration": {
+      "roots": 1,
+      "rows": 75,
+      "soft": 34
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 73,
+      "soft": 26
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 206,
+      "soft": 84
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 264,
+      "soft": 104
+     }
+    },
+    "openml_climate": {
+     "calibration": {
+      "roots": 1,
+      "rows": 67,
+      "soft": 26
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 70,
+      "soft": 29
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 193,
+      "soft": 83
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 256,
+      "soft": 87
+     }
+    },
+    "openml_credit_approval": {
+     "calibration": {
+      "roots": 1,
+      "rows": 70,
+      "soft": 26
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 51,
+      "soft": 25
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 211,
+      "soft": 77
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 287,
+      "soft": 109
+     }
+    },
+    "openml_ionosphere": {
+     "calibration": {
+      "roots": 1,
+      "rows": 68,
+      "soft": 27
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 71,
+      "soft": 30
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 200,
+      "soft": 79
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 257,
+      "soft": 108
+     }
+    },
+    "openml_sonar": {
+     "calibration": {
+      "roots": 1,
+      "rows": 74,
+      "soft": 30
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 72,
+      "soft": 28
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 208,
+      "soft": 90
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 292,
+      "soft": 127
+     }
+    },
+    "openml_wdbc": {
+     "calibration": {
+      "roots": 1,
+      "rows": 72,
+      "soft": 35
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 71,
+      "soft": 28
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 213,
+      "soft": 92
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 266,
+      "soft": 114
+     }
+    },
+    "tabular_mlp": {
+     "calibration": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 34
+     },
+     "early_stop": {
+      "roots": 1,
+      "rows": 76,
+      "soft": 35
+     },
+     "heldout": {
+      "roots": 3,
+      "rows": 228,
+      "soft": 113
+     },
+     "sft": {
+      "roots": 4,
+      "rows": 304,
+      "soft": 152
+     }
+    }
+   },
+   "row_counts": {
+    "calibration": 578,
+    "early_stop": 560,
+    "heldout": 1687,
+    "sft": 2230
+   },
+   "soft_row_counts": {
+    "calibration": 246,
+    "early_stop": 234,
+    "heldout": 715,
+    "sft": 946
+   }
+  }
+ },
+ "schema": "fold_inputs_counts/v1"
+}

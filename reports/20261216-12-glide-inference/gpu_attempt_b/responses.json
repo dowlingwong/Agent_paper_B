@@ -1,0 +1,89 @@
+[
+ {
+  "latency_s": 10.37185519002378,
+  "request": "readme_quickstart",
+  "response": {
+   "answers": {
+    "intent": {
+     "choice": "refund",
+     "confidence": NaN,
+     "probabilities": {
+      "cancel": NaN,
+      "other": NaN,
+      "refund": NaN,
+      "track": NaN
+     },
+     "type": "choice"
+    },
+    "priority": {
+     "confidence": NaN,
+     "expected_level": NaN,
+     "probabilities": {
+      "0": NaN,
+      "1": NaN,
+      "2": NaN
+     },
+     "score": 0,
+     "type": "score"
+    },
+    "urgent": {
+     "confidence": NaN,
+     "noul": NaN,
+     "type": "noul"
+    }
+   },
+   "model": "glide-27b",
+   "usage": {
+    "input_tokens": 316,
+    "output_tokens": 0
+   }
+  }
+ },
+ {
+  "latency_s": 8.175166480243206,
+  "request": "colour",
+  "response": {
+   "answers": {
+    "colour": {
+     "choice": "red",
+     "confidence": 0.0,
+     "probabilities": {
+      "monday": 0.25,
+      "red": 0.25,
+      "seven": 0.25,
+      "table": 0.25
+     },
+     "type": "choice"
+    }
+   },
+   "model": "glide-27b",
+   "usage": {
+    "input_tokens": 77,
+    "output_tokens": 0
+   }
+  }
+ },
+ {
+  "latency_s": 8.208529889583588,
+  "request": "capital",
+  "response": {
+   "answers": {
+    "capital": {
+     "choice": "Paris",
+     "confidence": 0.0,
+     "probabilities": {
+      "Berlin": 0.3333333333333333,
+      "London": 0.3333333333333333,
+      "Paris": 0.3333333333333333
+     },
+     "type": "choice"
+    }
+   },
+   "model": "glide-27b",
+   "usage": {
+    "input_tokens": 64,
+    "output_tokens": 0
+   }
+  }
+ }
+]

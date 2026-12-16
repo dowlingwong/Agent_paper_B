@@ -1,0 +1,89 @@
+[
+ {
+  "latency_s": 3.9717775052413344,
+  "request": "readme_quickstart",
+  "response": {
+   "answers": {
+    "intent": {
+     "choice": "refund",
+     "confidence": 0.9638346869496972,
+     "probabilities": {
+      "cancel": 0.0019533102281449922,
+      "other": 0.016874025488410625,
+      "refund": 0.9807087124381079,
+      "track": 0.0004639518453365348
+     },
+     "type": "choice"
+    },
+    "priority": {
+     "confidence": 0.9077904396192488,
+     "expected_level": 1.9492043014248266,
+     "probabilities": {
+      "0": 0.0031272789231985175,
+      "1": 0.04454114072877637,
+      "2": 0.9523315803480251
+     },
+     "score": 2,
+     "type": "score"
+    },
+    "urgent": {
+     "confidence": 0.7039056039366212,
+     "noul": 0.8519528019683106,
+     "type": "noul"
+    }
+   },
+   "model": "glide-27b",
+   "usage": {
+    "input_tokens": 316,
+    "output_tokens": 0
+   }
+  }
+ },
+ {
+  "latency_s": 1.8136537531390786,
+  "request": "colour",
+  "response": {
+   "answers": {
+    "colour": {
+     "choice": "red",
+     "confidence": 0.9998065781922566,
+     "probabilities": {
+      "monday": 2.668573555372116e-05,
+      "red": 0.9998686243863547,
+      "seven": 4.264368399343226e-05,
+      "table": 6.204619409813555e-05
+     },
+     "type": "choice"
+    }
+   },
+   "model": "glide-27b",
+   "usage": {
+    "input_tokens": 77,
+    "output_tokens": 0
+   }
+  }
+ },
+ {
+  "latency_s": 1.1248909691348672,
+  "request": "capital",
+  "response": {
+   "answers": {
+    "capital": {
+     "choice": "Paris",
+     "confidence": 0.9993037502402436,
+     "probabilities": {
+      "Berlin": 0.00017395999489808653,
+      "London": 0.0002611448824291421,
+      "Paris": 0.9995648951226728
+     },
+     "type": "choice"
+    }
+   },
+   "model": "glide-27b",
+   "usage": {
+    "input_tokens": 64,
+    "output_tokens": 0
+   }
+  }
+ }
+]

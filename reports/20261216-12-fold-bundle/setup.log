@@ -1,0 +1,17 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Cloning into '/tmp/pbc-20261216-12-fold-bundle-attempt4/src'...
+Updating files:  90% (22995/25507)Updating files:  91% (23212/25507)Updating files:  92% (23467/25507)Updating files:  93% (23722/25507)Updating files:  94% (23977/25507)Updating files:  95% (24232/25507)Updating files:  96% (24487/25507)Updating files:  97% (24742/25507)Updating files:  98% (24997/25507)Updating files:  99% (25252/25507)Updating files: 100% (25507/25507)Updating files: 100% (25507/25507), done.
+From https://github.com/dowlingwong/Agent_paper_B
+ * branch                main       -> FETCH_HEAD
+HEAD is now at e41a7e30f Pin manuscript 3476f259 (history-only comparator text, A5 calibration and forecast-access disclosures)
+Cloning into '/tmp/pbc-20261216-12-fold-bundle-attempt4/harness'...
+=== research clone ===
+HEAD is now at 897d83c Add opt-in manager proposal schema random-valid anchor and charged observer hook
+e41a7e30f0d125fbfb6da0b438b1da73b7b80b3f
+e41a7e30f0d125fbfb6da0b438b1da73b7b80b3f
+e41a7e30f0d125fbfb6da0b438b1da73b7b80b3f	refs/heads/main
+=== harness clone ===
+897d83c8efa364ec2fdd37288241cc42e01d7274
+autoresearch

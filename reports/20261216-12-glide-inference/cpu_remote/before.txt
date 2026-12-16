@@ -1,0 +1,1 @@
+host=deepthought2 start_utc=2026-12-16T08:43:00Z mode=cpu

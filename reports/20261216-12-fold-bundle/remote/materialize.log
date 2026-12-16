@@ -1,0 +1,6 @@
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+You are using a model of type qwen3_5 to instantiate a model of type . This is not supported for all configurations of models and can yield errors.
+{"manifest_sha256": "3aecec1a26ffdd832a8c3f89a99497aec383b14a053b1073b676dcaac064d7ff", "roots": 72, "rows": 5055, "rows_sha256": "df74c4d3180fddfedbe4b5b34bb253728e9a7cacc6410129013c8f3881875f5f", "schema": "paperb_kev_fold_rows/v1"}

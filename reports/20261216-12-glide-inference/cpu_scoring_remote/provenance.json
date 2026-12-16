@@ -1,0 +1,21 @@
+{
+ "adapter_commit": "18d70f856db3f9e68836e27cce75c1fcb3eed419",
+ "attempt": "20261216-cpu",
+ "dev_inputs_sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+ "dev_targets_sha256": "2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae",
+ "device": "CPU only (deepthought2, 48 threads, CUDA_VISIBLE_DEVICES empty)",
+ "device_split": false,
+ "dtype": "bfloat16",
+ "exploratory": true,
+ "folds_sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+ "host": "deepthought2",
+ "model": "glide-27b",
+ "model_local_dir": "/ceph/dwong/m1-models-20261216/glide-27b",
+ "repo": "fastino/GLiDE-27B",
+ "revision": "061c7d4312670f98261c007f5fd24851a64124dc",
+ "status": "STARTED",
+ "threads": 48,
+ "tier": 1,
+ "unpatched_glide_code": true,
+ "vision": false
+}
