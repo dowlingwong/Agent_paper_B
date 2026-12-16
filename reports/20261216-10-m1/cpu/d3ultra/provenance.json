@@ -1,0 +1,107 @@
+{
+ "adapter_commit": "18d70f856db3f9e68836e27cce75c1fcb3eed419",
+ "attempt": "20261216a",
+ "before_mem": "               total        used        free      shared  buff/cache   available\nMem:            1006          61         300           0         654         945\nSwap:              0           0           0\n",
+ "dev_inputs_sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+ "dev_targets_sha256": "2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae",
+ "device": "cpu",
+ "dtype": "bfloat16",
+ "exploratory": true,
+ "folds_sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+ "host": "deepthought2",
+ "host_cpu_flag_avx512_bf16": true,
+ "load_s": 2.5473917946219444,
+ "max_input_tokens": 131072,
+ "model": "d3-ultra",
+ "model_local_dir": "/ceph/dwong/m1-models-20261216/d3-ultra",
+ "model_provenance": {
+  "attention_mode": "prefix_bidir",
+  "attn_implementation": "sdpa",
+  "backbone_dtype": "bfloat16",
+  "batch_size": 8,
+  "files_sha256": {
+   "MODEL_MANIFEST.json": "4c2e1ce1e18d70fb3b5955040c3039def791507b8bac032b7cfe38da6e429b95",
+   "config.json": "f57f7323226d242b0a960b15118ee8e73c87c28ba3556ec7e3dc59578293a523",
+   "decision_config.json": "607d50a77332e19b45bb014f0ca3749b78f64a147d016bdec61f40167d08f784",
+   "readout.safetensors": "a60b7a43b4d5698c426338695daf1ce02d6e8c536ce56a980664330246ee88d7"
+  },
+  "format_id": "d3-code-readout-v1",
+  "images": {
+   "image_processor": "Qwen2VLImageProcessor",
+   "max_pixels": 1638400,
+   "min_pixels": 65536,
+   "patch_embedding": "matrix product (equal to the Conv3d with kernel = stride)",
+   "placement": "before the text of the user turn, one placeholder per image, request order",
+   "supported": true,
+   "torchvision": "0.20.1+cu121"
+  },
+  "kernels": {
+   "causal_conv1d_fn": "torch-reference",
+   "fla": "missing (ModuleNotFoundError)",
+   "torch_chunk_gated_delta_rule": "torch-reference"
+  },
+  "kind": "d3-code-readout",
+  "max_length": 131072,
+  "model_name": "d3-ultra",
+  "model_sha256": "9ee89147a8accca45747b3c03558a407f633b76f51bba7a4429d2714a0bab813",
+  "policy": "One forward pass per question; options under single-token answer codes; last-token readout over the question's codes only; argmax choice; no truncation (over-limit questions are refused); no option filtering; one fixed prompt for every request.",
+  "pooling": "last",
+  "prompt": "d3",
+  "readout_dtype": "float32",
+  "repo_id": "vllm-sr/d3-ultra",
+  "runtime": "d3-runtime/1",
+  "temperature": 1.0,
+  "temperature_by_questions": {
+   "max_questions": [
+    1,
+    4,
+    16
+   ],
+   "temperature": [
+    1.046,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "videos": {
+   "fps": 2.0,
+   "max_frames": 32,
+   "max_pixels_per_frame": 200704,
+   "max_tokens_per_request": 16384,
+   "min_frames": 4,
+   "opencv": null,
+   "placement": "after the images, before the text of the user turn, one placeholder per video, request order; every two frames are one token group after their timestamp",
+   "sampling": "source frames spread evenly over the whole video (frame arrays: frames at 2 per second)",
+   "supported": true,
+   "video_processor": "Qwen3VLVideoProcessor"
+  }
+ },
+ "model_runtime_device": "cpu",
+ "repo": "vllm-sr/d3-ultra",
+ "revision": "3ac9ff15579ca9193a0d44f4fa9056f2ea62731d",
+ "rss_after_calls": {
+  "ru_maxrss_mib": 49781.5859375
+ },
+ "rss_after_load": {
+  "ru_maxrss_mib": 956.5625
+ },
+ "status": "DONE",
+ "threads": 48,
+ "tier": 1,
+ "warm_synthetic_distribution": [
+  0.9872034808876654,
+  0.0008520896031178813,
+  0.00023048276473968508,
+  0.00028341431195206456,
+  0.0002118428079054443,
+  0.0004511637371189355,
+  0.009801353940305317,
+  0.0003450480796376932,
+  0.00014909311197889148,
+  9.361631094276717e-05,
+  7.679341549683202e-05,
+  0.0003016210291390582
+ ],
+ "warm_synthetic_request_s": 62.23672709520906
+}

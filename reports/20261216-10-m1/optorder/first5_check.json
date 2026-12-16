@@ -1,0 +1,32 @@
+{
+ "checks": [
+  {
+   "proposal_id": "c3_20261121T013137Z_append_only_summary:digits_mlp__s104:t005",
+   "sum": 1.0,
+   "valid": true
+  },
+  {
+   "proposal_id": "c3_20261121T013137Z_append_only_summary:digits_mlp__s104:t013",
+   "sum": 1.0,
+   "valid": true
+  },
+  {
+   "proposal_id": "c3_20261121T013137Z_append_only_summary:digits_mlp__s104:t014",
+   "sum": 1.0,
+   "valid": true
+  },
+  {
+   "proposal_id": "c3_20261121T013137Z_append_only_summary:digits_mlp__s104:t015",
+   "sum": 1.0,
+   "valid": true
+  },
+  {
+   "proposal_id": "c3_20261121T013137Z_append_only_summary:digits_mlp__s104:t016",
+   "sum": 1.0,
+   "valid": true
+  }
+ ],
+ "n_ok": 5,
+ "n_rows": 5,
+ "vectors_ok": true
+}

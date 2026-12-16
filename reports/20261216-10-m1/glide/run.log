@@ -1,0 +1,55 @@
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+FIRST5_CHECK {"n_rows": 5, "n_ok": 5, "vectors_ok": true}
+progress rows=5/181 ok=5 free={0: 6028, 1: 7560}
+progress rows=10/181 ok=10 free={0: 6028, 1: 7560}
+progress rows=15/181 ok=15 free={0: 6028, 1: 7560}
+progress rows=20/181 ok=20 free={0: 6028, 1: 7560}
+progress rows=25/181 ok=25 free={0: 6028, 1: 7560}
+progress rows=30/181 ok=30 free={0: 6028, 1: 7560}
+progress rows=35/181 ok=35 free={0: 6028, 1: 7560}
+progress rows=40/181 ok=40 free={0: 6028, 1: 7560}
+progress rows=45/181 ok=45 free={0: 6028, 1: 7560}
+progress rows=50/181 ok=50 free={0: 6028, 1: 7560}
+progress rows=55/181 ok=55 free={0: 6028, 1: 7560}
+progress rows=60/181 ok=60 free={0: 6028, 1: 7560}
+progress rows=65/181 ok=65 free={0: 6028, 1: 7560}
+progress rows=70/181 ok=70 free={0: 6028, 1: 7560}
+progress rows=75/181 ok=75 free={0: 6028, 1: 7560}
+progress rows=80/181 ok=80 free={0: 6028, 1: 7560}
+progress rows=85/181 ok=85 free={0: 6028, 1: 7560}
+progress rows=90/181 ok=90 free={0: 6028, 1: 7560}
+progress rows=95/181 ok=95 free={0: 6028, 1: 7560}
+progress rows=100/181 ok=100 free={0: 6028, 1: 7560}
+progress rows=105/181 ok=105 free={0: 6028, 1: 7560}
+progress rows=110/181 ok=110 free={0: 6028, 1: 7560}
+progress rows=115/181 ok=115 free={0: 6028, 1: 7560}
+progress rows=120/181 ok=120 free={0: 6028, 1: 7560}
+progress rows=125/181 ok=125 free={0: 6028, 1: 7560}
+progress rows=130/181 ok=130 free={0: 6028, 1: 7560}
+progress rows=135/181 ok=135 free={0: 6028, 1: 7560}
+progress rows=140/181 ok=140 free={0: 6028, 1: 7560}
+progress rows=145/181 ok=145 free={0: 6028, 1: 7560}
+progress rows=150/181 ok=150 free={0: 6028, 1: 7560}
+progress rows=155/181 ok=155 free={0: 6028, 1: 7560}
+progress rows=160/181 ok=160 free={0: 6028, 1: 7560}
+progress rows=165/181 ok=165 free={0: 6028, 1: 7560}
+progress rows=170/181 ok=170 free={0: 6028, 1: 7560}
+progress rows=175/181 ok=175 free={0: 6028, 1: 7560}
+progress rows=180/181 ok=180 free={0: 6028, 1: 7560}
+{
+ "rows_total": 181,
+ "rows_scored": 181,
+ "mean_rps_with": 0.06045108684695836,
+ "mean_rps_without": 0.0694353451726226,
+ "mean_rps_no_effect_with": 0.0028007980356046652,
+ "mean_rps_conditional_with": 0.057650288811353693,
+ "latency_s": {
+  "with_mean": 8.546253957857703,
+  "with_median": 8.543425438925624,
+  "without_mean": 8.529279201193738,
+  "without_median": 8.515864366665483,
+  "total_wall": 3090.6715017883107
+ },
+ "status": "DONE"
+}

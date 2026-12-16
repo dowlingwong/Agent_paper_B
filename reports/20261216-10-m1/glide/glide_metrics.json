@@ -1,0 +1,412 @@
+{
+ "action_switches_frozen_rule_layer": {
+  "execute_0to1": 56,
+  "execute_1to0": 34,
+  "execute_with": 146,
+  "execute_without": 124,
+  "keep_0to1": 10,
+  "keep_1to0": 4,
+  "keep_with": 32,
+  "keep_without": 26,
+  "note": "descriptive frozen rule-layer switches; no priced utility or outcome claim here"
+ },
+ "adapter_commit": "18d70f856db3f9e68836e27cce75c1fcb3eed419",
+ "alloc_bytes_after_load": {
+  "0": 26152557568,
+  "1": 25100355584
+ },
+ "attempt": "20261216a",
+ "caps_mib": {
+  "0": 26262,
+  "1": 26626
+ },
+ "coverage_by_task": {
+  "digits_mlp": {
+   "mean_conditional_with": 0.05517776419726342,
+   "mean_conditional_without": 0.11484760598677372,
+   "mean_no_effect_with": 0.0029239766081871348,
+   "mean_no_effect_without": 0.0014619883040935676,
+   "mean_rps_with": 0.058101740805450545,
+   "mean_rps_without": 0.11630959429086729,
+   "scored": 19,
+   "total": 19
+  },
+  "openml_breast_w": {
+   "mean_conditional_with": 0.06722912460449035,
+   "mean_conditional_without": 0.027211953880026677,
+   "mean_no_effect_with": 0.002387152777777778,
+   "mean_no_effect_without": 0.003255208333333333,
+   "mean_rps_with": 0.06961627738226812,
+   "mean_rps_without": 0.03046716221336001,
+   "scored": 16,
+   "total": 16
+  },
+  "openml_climate": {
+   "mean_conditional_with": 0.06231195453187818,
+   "mean_conditional_without": 0.06655873704119664,
+   "mean_no_effect_with": 0.0031130268199233715,
+   "mean_no_effect_without": 0.0023946360153256708,
+   "mean_rps_with": 0.06542498135180155,
+   "mean_rps_without": 0.0689533730565223,
+   "scored": 29,
+   "total": 29
+  },
+  "openml_credit_approval": {
+   "mean_conditional_with": 0.042740224741344375,
+   "mean_conditional_without": 0.04407771778421029,
+   "mean_no_effect_with": 0.002873563218390805,
+   "mean_no_effect_without": 0.002873563218390805,
+   "mean_rps_with": 0.0456137879597352,
+   "mean_rps_without": 0.0469512810026011,
+   "scored": 29,
+   "total": 29
+  },
+  "openml_ionosphere": {
+   "mean_conditional_with": 0.06483455728901447,
+   "mean_conditional_without": 0.06416114350228319,
+   "mean_no_effect_with": 0.002566425120772947,
+   "mean_no_effect_without": 0.002264492753623189,
+   "mean_rps_with": 0.06740098240978741,
+   "mean_rps_without": 0.06642563625590638,
+   "scored": 23,
+   "total": 23
+  },
+  "openml_sonar": {
+   "mean_conditional_with": 0.04603378909078096,
+   "mean_conditional_without": 0.07492676505643103,
+   "mean_no_effect_with": 0.0029578189300411527,
+   "mean_no_effect_without": 0.0023148148148148147,
+   "mean_rps_with": 0.04899160802082211,
+   "mean_rps_without": 0.07724157987124584,
+   "scored": 27,
+   "total": 27
+  },
+  "tabular_mlp": {
+   "mean_conditional_with": 0.06657995893192883,
+   "mean_conditional_without": 0.07401473678544884,
+   "mean_no_effect_with": 0.002649853801169591,
+   "mean_no_effect_without": 0.0021929824561403508,
+   "mean_rps_with": 0.06922981273309842,
+   "mean_rps_without": 0.07620771924158919,
+   "scored": 38,
+   "total": 38
+  }
+ },
+ "cpu_load_s": 15.008788133971393,
+ "dev_inputs_sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+ "dev_targets_sha256": "2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae",
+ "device": "two L40S (deepthought2 GPU 0+1), CPU BF16 load then accelerate dispatch",
+ "device_map": {
+  "backbone.embed_tokens": 0,
+  "backbone.layers.0": 0,
+  "backbone.layers.1": 0,
+  "backbone.layers.10": 0,
+  "backbone.layers.11": 0,
+  "backbone.layers.12": 0,
+  "backbone.layers.13": 0,
+  "backbone.layers.14": 0,
+  "backbone.layers.15": 0,
+  "backbone.layers.16": 0,
+  "backbone.layers.17": 0,
+  "backbone.layers.18": 0,
+  "backbone.layers.19": 0,
+  "backbone.layers.2": 0,
+  "backbone.layers.20": 0,
+  "backbone.layers.21": 0,
+  "backbone.layers.22": 0,
+  "backbone.layers.23": 0,
+  "backbone.layers.24": 0,
+  "backbone.layers.25": 0,
+  "backbone.layers.26": 0,
+  "backbone.layers.27": 0,
+  "backbone.layers.28": 0,
+  "backbone.layers.29": 0,
+  "backbone.layers.3": 0,
+  "backbone.layers.30": 0,
+  "backbone.layers.31": 1,
+  "backbone.layers.32": 1,
+  "backbone.layers.33": 1,
+  "backbone.layers.34": 1,
+  "backbone.layers.35": 1,
+  "backbone.layers.36": 1,
+  "backbone.layers.37": 1,
+  "backbone.layers.38": 1,
+  "backbone.layers.39": 1,
+  "backbone.layers.4": 0,
+  "backbone.layers.40": 1,
+  "backbone.layers.41": 1,
+  "backbone.layers.42": 1,
+  "backbone.layers.43": 1,
+  "backbone.layers.44": 1,
+  "backbone.layers.45": 1,
+  "backbone.layers.46": 1,
+  "backbone.layers.47": 1,
+  "backbone.layers.48": 1,
+  "backbone.layers.49": 1,
+  "backbone.layers.5": 0,
+  "backbone.layers.50": 1,
+  "backbone.layers.51": 1,
+  "backbone.layers.52": 1,
+  "backbone.layers.53": 1,
+  "backbone.layers.54": 1,
+  "backbone.layers.55": 1,
+  "backbone.layers.56": 1,
+  "backbone.layers.57": 1,
+  "backbone.layers.58": 1,
+  "backbone.layers.59": 1,
+  "backbone.layers.6": 0,
+  "backbone.layers.60": 1,
+  "backbone.layers.61": 1,
+  "backbone.layers.62": 1,
+  "backbone.layers.63": 1,
+  "backbone.layers.7": 0,
+  "backbone.layers.8": 0,
+  "backbone.layers.9": 0,
+  "backbone.norm": 1,
+  "backbone.rotary_emb": 1,
+  "readout": 1
+ },
+ "device_map_count": {
+  "0": 32,
+  "1": 36
+ },
+ "dispatch_s": 2.5657589500769973,
+ "dtype": "bfloat16",
+ "ece_all_bins_with": 0.032222210514087656,
+ "ece_all_bins_without": 0.0502946591007172,
+ "ece_top1_with": 0.26055241593903783,
+ "ece_top1_without": 0.3588581940149845,
+ "exploratory": true,
+ "failure_rows": [],
+ "failures": [],
+ "folds_sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+ "free_mib_after_load": {
+  "0": 7034,
+  "1": 8384
+ },
+ "free_mib_after_warmup": {
+  "0": 6766,
+  "1": 8122
+ },
+ "free_mib_before": {
+  "0": 32406,
+  "1": 32770
+ },
+ "host": "deepthought2",
+ "latency_s": {
+  "total_wall": 3090.6715017883107,
+  "with_mean": 8.546253957857703,
+  "with_median": 8.543425438925624,
+  "without_mean": 8.529279201193738,
+  "without_median": 8.515864366665483
+ },
+ "mean_brier_with": 0.4034364464257904,
+ "mean_brier_without": 0.5088877815832084,
+ "mean_rps_conditional_diff_without_minus_with": 0.009406296385823847,
+ "mean_rps_conditional_with": 0.057650288811353693,
+ "mean_rps_conditional_without": 0.06705658519717754,
+ "mean_rps_edit_contribution_without_minus_with": 0.008984258325664247,
+ "mean_rps_no_effect_diff_without_minus_with": -0.0004220380601596069,
+ "mean_rps_no_effect_with": 0.0028007980356046652,
+ "mean_rps_no_effect_without": 0.0023787599754450583,
+ "mean_rps_with": 0.06045108684695836,
+ "mean_rps_without": 0.0694353451726226,
+ "memory_policy": "caps = free - 2048 MiB reserve - 4096 MiB safety on each L40S; rebalanced layers to L40S1; stop cleanly if free < 2048 MiB on either card at start or before a row",
+ "min_free_mib_during_calls": {
+  "0": 6028,
+  "1": 7560
+ },
+ "model": "glide-27b",
+ "model_local_dir": "/ceph/dwong/m1-models-20261216/glide-27b",
+ "peak_alloc_bytes_after_calls": {
+  "0": 26566213632,
+  "1": 25493919232
+ },
+ "peak_alloc_bytes_after_load": {
+  "0": 26152557568,
+  "1": 25100355584
+ },
+ "per_task": {
+  "digits_mlp": {
+   "conditional_with": 0.05517776419726342,
+   "conditional_without": 0.11484760598677372,
+   "no_effect_with": 0.0029239766081871348,
+   "no_effect_without": 0.0014619883040935676,
+   "rps_with": 0.058101740805450545,
+   "rps_without": 0.11630959429086729
+  },
+  "openml_breast_w": {
+   "conditional_with": 0.06722912460449035,
+   "conditional_without": 0.027211953880026677,
+   "no_effect_with": 0.002387152777777778,
+   "no_effect_without": 0.003255208333333333,
+   "rps_with": 0.06961627738226812,
+   "rps_without": 0.03046716221336001
+  },
+  "openml_climate": {
+   "conditional_with": 0.06231195453187818,
+   "conditional_without": 0.06655873704119664,
+   "no_effect_with": 0.0031130268199233715,
+   "no_effect_without": 0.0023946360153256708,
+   "rps_with": 0.06542498135180155,
+   "rps_without": 0.0689533730565223
+  },
+  "openml_credit_approval": {
+   "conditional_with": 0.042740224741344375,
+   "conditional_without": 0.04407771778421029,
+   "no_effect_with": 0.002873563218390805,
+   "no_effect_without": 0.002873563218390805,
+   "rps_with": 0.0456137879597352,
+   "rps_without": 0.0469512810026011
+  },
+  "openml_ionosphere": {
+   "conditional_with": 0.06483455728901447,
+   "conditional_without": 0.06416114350228319,
+   "no_effect_with": 0.002566425120772947,
+   "no_effect_without": 0.002264492753623189,
+   "rps_with": 0.06740098240978741,
+   "rps_without": 0.06642563625590638
+  },
+  "openml_sonar": {
+   "conditional_with": 0.04603378909078096,
+   "conditional_without": 0.07492676505643103,
+   "no_effect_with": 0.0029578189300411527,
+   "no_effect_without": 0.0023148148148148147,
+   "rps_with": 0.04899160802082211,
+   "rps_without": 0.07724157987124584
+  },
+  "tabular_mlp": {
+   "conditional_with": 0.06657995893192883,
+   "conditional_without": 0.07401473678544884,
+   "no_effect_with": 0.002649853801169591,
+   "no_effect_without": 0.0021929824561403508,
+   "rps_with": 0.06922981273309842,
+   "rps_without": 0.07620771924158919
+  }
+ },
+ "repo": "fastino/GLiDE-27B",
+ "revision": "061c7d4312670f98261c007f5fd24851a64124dc",
+ "rows_scored": 181,
+ "rows_total": 181,
+ "rps_metric_check_max_abs_err": 0.0,
+ "rss_after_calls": 98497.25390625,
+ "rss_after_cpu_load": 98497.25390625,
+ "schema": "paperb_m1_dev_screen_v1",
+ "start_level_interval_21_starts": {
+  "conditional": {
+   "with": {
+    "ci95": [
+     0.048382043073369324,
+     0.06230013949643129
+    ],
+    "mean": 0.05534109128490031,
+    "n_starts": 21,
+    "sd": 0.015288074791525306
+   },
+   "without": {
+    "ci95": [
+     0.05414415955878978,
+     0.0847690439264871
+    ],
+    "mean": 0.06945660174263844,
+    "n_starts": 21,
+    "sd": 0.03363933604593956
+   },
+   "without_minus_with": {
+    "ci95": [
+     -0.004817223774925343,
+     0.03304824469040163
+    ],
+    "mean": 0.014115510457738142,
+    "n_starts": 21,
+    "sd": 0.04159262131241266
+   }
+  },
+  "no_effect": {
+   "with": {
+    "ci95": [
+     0.0026550082674158836,
+     0.002978166611790741
+    ],
+    "mean": 0.0028165874396033123,
+    "n_starts": 21,
+    "sd": 0.00035496728777665795
+   },
+   "without": {
+    "ci95": [
+     0.0020328335526933424,
+     0.002685192395491335
+    ],
+    "mean": 0.0023590129740923386,
+    "n_starts": 21,
+    "sd": 0.0007165714675667185
+   },
+   "without_minus_with": {
+    "ci95": [
+     -0.0008596290002344691,
+     -5.5519930787477606e-05
+    ],
+    "mean": -0.0004575744655109734,
+    "n_starts": 21,
+    "sd": 0.0008832586885861588
+   }
+  },
+  "total": {
+   "with": {
+    "ci95": [
+     0.05132238615563326,
+     0.06499297129337399
+    ],
+    "mean": 0.05815767872450362,
+    "n_starts": 21,
+    "sd": 0.015016200612275635
+   },
+   "without": {
+    "ci95": [
+     0.056814580111821,
+     0.0868166493216406
+    ],
+    "mean": 0.0718156147167308,
+    "n_starts": 21,
+    "sd": 0.03295521629094538
+   },
+   "without_minus_with": {
+    "ci95": [
+     -0.004895787033044368,
+     0.0322116590174987
+    ],
+    "mean": 0.013657935992227168,
+    "n_starts": 21,
+    "sd": 0.040759985654589034
+   }
+  }
+ },
+ "status": "DONE",
+ "stop_reason": null,
+ "stop_rule_free_mib": 2048,
+ "task_equal_mean_rps_with": 0.06062559866613761,
+ "task_equal_mean_rps_without": 0.06893662084744173,
+ "task_training_mean_note": "declared reference value from compute/20261216-10; task prior baseline belongs to Local's common M1 table",
+ "task_training_mean_rps_reference": 0.0213,
+ "tier": 1,
+ "vision": false,
+ "warm_synthetic_distribution": [
+  0.08333333333333333,
+  0.08333333333333333,
+  0.08333333333333333,
+  0.08333333333333333,
+  0.08333333333333333,
+  0.08333333333333333,
+  0.08333333333333333,
+  0.08333333333333333,
+  0.08333333333333333,
+  0.08333333333333333,
+  0.08333333333333333,
+  0.08333333333333333
+ ],
+ "warm_synthetic_request_s": 8.42265376355499,
+ "warm_synthetic_usage": {
+  "input_tokens": 363,
+  "output_tokens": 0
+ }
+}

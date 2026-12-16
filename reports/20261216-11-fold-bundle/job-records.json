@@ -1,0 +1,20 @@
+[
+ {
+  "host": "deepthought2",
+  "key": "pbc-20261216-11-fold-bundle-attempt2",
+  "kind": "tmux",
+  "remote_id": "tmux:pbc-20261216-11-fold-bundle-attempt2 pane %98 pane_pid 4156827; root /tmp/pbc-20261216-11-fold-bundle-attempt2; script sha256 73f34ae08c49d9bdb724210e4f24326b4a1e2c9ee0dee2e27835d3106b1fb7be; clone /tmp/pbc-20261216-10-a4-reduced-x-b/src HEAD 0235d6b3444b9084a1ed99dae8e39f5e990bcbfc; outputs /work/dwong/paperb/kev_fold_rows_v1/attempt-02 and kev_fold_inputs_v1/attempt-02; HF offline; started 2026-12-16T07:36Z",
+  "status": "submitted",
+  "task": "compute/20261216-11",
+  "time": "2026-12-16T07:35:27+00:00"
+ },
+ {
+  "host": "deepthought2",
+  "key": "pbc-20261216-11-fold-bundle-attempt3",
+  "kind": "tmux",
+  "remote_id": "tmux:pbc-20261216-11-fold-bundle-attempt3 pane %99 pane_pid 4168827; root /tmp/pbc-20261216-11-fold-bundle-attempt3; script sha256 dd4684d9b55f2f542d705e6382c42b87d6146e8d0185b7e694920136d99a2a6b; clone /tmp/pbc-20261216-10-a4-reduced-x-b/src HEAD 0235d6b3444b9084a1ed99dae8e39f5e990bcbfc; sweep1 paper-root repaired to that clone (authority files match origin/main); outputs /work/dwong/paperb/kev_fold_rows_v1/attempt-03 and kev_fold_inputs_v1/attempt-03; HF offline; started 2026-12-16T07:38Z",
+  "status": "submitted",
+  "task": "compute/20261216-11",
+  "time": "2026-12-16T07:41:28+00:00"
+ }
+]

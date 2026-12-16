@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/pbc-20261216-10-a4-reduced-x-b/src/r1/c3/kev_fold_materialize.py", line 278, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/tmp/pbc-20261216-10-a4-reduced-x-b/src/r1/c3/kev_fold_materialize.py", line 268, in main
+    result = materialize(_cfg_from_args(args, "sweep1"), _cfg_from_args(args, "sweep2"),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pbc-20261216-10-a4-reduced-x-b/src/r1/c3/kev_fold_materialize.py", line 147, in materialize
+    prompts, pmeta = prompt_replay(cfg, wanted, tokenizers)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pbc-20261216-10-a4-reduced-x-b/src/r1/c3/kev_fold_materialize.py", line 97, in replay_prompts
+    inputs = D.sweep_replay_inputs(index, paper_root=paper_root, classification=classification)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pbc-20261216-10-a4-reduced-x-b/src/r1/c3/dataset.py", line 521, in sweep_replay_inputs
+    specs = sweep_sources(index, Path(index_path), Path(root), source_names, decision)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pbc-20261216-10-a4-reduced-x-b/src/r1/c3/dataset.py", line 459, in sweep_sources
+    from r1.headroom.e1b_collect import node_noise
+  File "/tmp/pbc-20261216-10-a4-reduced-x-b/src/r1/headroom/e1b_collect.py", line 43, in <module>
+    HARNESS = import_harness()
+              ^^^^^^^^^^^^^^^^
+  File "/tmp/pbc-20261216-10-a4-reduced-x-b/src/r1/harness.py", line 25, in import_harness
+    raise RuntimeError(f"harness src not found at {src}; set AR_HARNESS_ROOT")
+RuntimeError: harness src not found at /tmp/pbc-20261216-10-a4-reduced-x-b/autoresearch_harness/src; set AR_HARNESS_ROOT

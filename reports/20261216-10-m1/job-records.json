@@ -1,0 +1,56 @@
+[
+ {
+  "host": "deepthought2",
+  "key": "pbc-20261216-10-m1-cpu",
+  "kind": "tmux",
+  "remote_id": "tmux:pbc-20261216-10-m1-cpu pane %93 pane_pid 4056404; root /ceph/dwong/m1-scoring-20261216/pbc-20261216-10-m1-cpu; sequential CPU runner d3ultra then lightning; scripts sha256 common 639613a1\u2026, d3ultra 5edaf4d0\u2026, lightning 66eaeae7\u2026; started 2026-12-16T06:35:30Z",
+  "status": "submitted",
+  "task": "compute/20261216-10",
+  "time": "2026-12-16T06:35:32+00:00"
+ },
+ {
+  "host": "deepthought2",
+  "key": "pbc-20261216-10-m1-glide",
+  "kind": "tmux",
+  "remote_id": "tmux:pbc-20261216-10-m1-glide pane %94 pane_pid 4056975; root /ceph/dwong/m1-scoring-20261216/pbc-20261216-10-m1-glide; score_glide.py rebalanced caps free-6144MiB and stop rule free<2048MiB; started 2026-12-16T06:35:41Z",
+  "status": "submitted",
+  "task": "compute/20261216-10",
+  "time": "2026-12-16T06:35:43+00:00"
+ },
+ {
+  "host": "TASL-7",
+  "key": "pbc-20261216-10-m1-d3mini-optorder",
+  "kind": "tmux",
+  "remote_id": "tmux:pbc-20261216-10-m1-d3mini-optorder pane %0 pane_pid 121980; root /home/dowling/r1_tracks/pbc-20261216-10-m1-optorder; reversed option_order 11..0 mapped by category id; flock gpu0.lock; started 2026-12-16T06:35:50Z",
+  "status": "submitted",
+  "task": "compute/20261216-10",
+  "time": "2026-12-16T06:35:52+00:00"
+ },
+ {
+  "host": "deepthought2",
+  "key": "pbc-20261216-10-a4-reduced-x",
+  "kind": "tmux",
+  "remote_id": "tmux:pbc-20261216-10-a4-reduced-x pane %95 pane_pid 4061515; root /tmp/pbc-20261216-10-a4-reduced-x; full clone at 0235d6b3444b9084a1ed99dae8e39f5e990bcbfc; script sha256 f2b4e5997c9245081cb74c414336b1085915634742997c3989df65605da17df6; out /work/dwong/paperb/a4_reduced_x_v1/attempt-01; BLAS threads 1; started 2026-12-16T06:38:37Z",
+  "status": "submitted",
+  "task": "compute/20261216-10",
+  "time": "2026-12-16T06:38:39+00:00"
+ },
+ {
+  "host": "deepthought2",
+  "key": "pbc-20261216-10-a4-reduced-x-b",
+  "kind": "tmux",
+  "remote_id": "tmux:pbc-20261216-10-a4-reduced-x-b pane %96 pane_pid 4063460; root /tmp/pbc-20261216-10-a4-reduced-x-b; full clone 5123 commits at 0235d6b3444b9084a1ed99dae8e39f5e990bcbfc; script sha256 cc8a46d6684db00e988f3e6fc6017b7c3bec8ca7a50a46927c857a5e8a8d5541; out /work/dwong/paperb/a4_reduced_x_v1/attempt-01; BLAS threads 1; started 2026-12-16T06:39:45Z; first invocation pbc-20261216-10-a4-reduced-x refused at table guard because shallow clone lacked git history, no output dir created",
+  "status": "submitted",
+  "task": "compute/20261216-10",
+  "time": "2026-12-16T06:39:49+00:00"
+ },
+ {
+  "host": "deepthought2",
+  "key": "pbc-20261216-10-kev-fold-inputs",
+  "kind": "tmux",
+  "remote_id": "tmux:pbc-20261216-10-kev-fold-inputs pane %97 pane_pid 4068608; root /tmp/pbc-20261216-10-kev-fold-inputs; full clone 0235d6b3444b9084a1ed99dae8e39f5e990bcbfc; script sha256 acc0983429e833717ce33093146e5bb16e883ae52b0118256e41ca1ae000059e; outputs /work/dwong/paperb/kev_fold_rows_v1/attempt-01 and kev_fold_inputs_v1/attempt-01; BLAS threads 1; started 2026-12-16T06:42:13Z",
+  "status": "submitted",
+  "task": "compute/20261216-10",
+  "time": "2026-12-16T06:42:16+00:00"
+ }
+]

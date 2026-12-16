@@ -1,0 +1,38 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/401 [00:00<?, ?it/s]Loading weights:   3%|▎         | 11/401 [00:00<00:17, 22.25it/s]Loading weights:   3%|▎         | 14/401 [00:00<00:29, 13.16it/s]Loading weights:   7%|▋         | 27/401 [00:01<00:18, 20.19it/s]Loading weights:   7%|▋         | 30/401 [00:01<00:24, 14.93it/s]Loading weights:  12%|█▏        | 48/401 [00:02<00:14, 23.78it/s]Loading weights:  13%|█▎        | 51/401 [00:02<00:19, 17.91it/s]Loading weights:  16%|█▌        | 64/401 [00:03<00:15, 21.20it/s]Loading weights:  17%|█▋        | 67/401 [00:03<00:20, 16.40it/s]Loading weights:  20%|█▉        | 80/401 [00:04<00:16, 19.86it/s]Loading weights:  20%|██        | 82/401 [00:04<00:21, 14.95it/s]Loading weights:  25%|██▌       | 101/401 [00:05<00:13, 22.66it/s]Loading weights:  26%|██▌       | 104/401 [00:05<00:16, 17.67it/s]Loading weights:  29%|██▉       | 117/401 [00:06<00:13, 20.65it/s]Loading weights:  30%|██▉       | 120/401 [00:06<00:17, 16.23it/s]Loading weights:  33%|███▎      | 133/401 [00:07<00:13, 20.05it/s]Loading weights:  34%|███▍      | 136/401 [00:07<00:16, 16.20it/s]Loading weights:  38%|███▊      | 154/401 [00:07<00:10, 23.38it/s]Loading weights:  39%|███▉      | 157/401 [00:08<00:13, 18.47it/s]Loading weights:  42%|████▏     | 170/401 [00:08<00:10, 21.73it/s]Loading weights:  43%|████▎     | 173/401 [00:09<00:13, 17.27it/s]Loading weights:  46%|████▋     | 186/401 [00:09<00:10, 20.75it/s]Loading weights:  47%|████▋     | 189/401 [00:10<00:12, 16.47it/s]Loading weights:  52%|█████▏    | 207/401 [00:10<00:08, 23.17it/s]Loading weights:  52%|█████▏    | 210/401 [00:11<00:10, 17.97it/s]Loading weights:  56%|█████▌    | 223/401 [00:11<00:08, 20.77it/s]Loading weights:  56%|█████▋    | 226/401 [00:12<00:10, 16.36it/s]Loading weights:  60%|█████▉    | 239/401 [00:12<00:08, 19.44it/s]Loading weights:  60%|██████    | 241/401 [00:13<00:10, 14.73it/s]Loading weights:  65%|██████▍   | 260/401 [00:13<00:06, 22.13it/s]Loading weights:  66%|██████▌   | 263/401 [00:13<00:07, 17.34it/s]Loading weights:  69%|██████▉   | 276/401 [00:14<00:06, 20.39it/s]Loading weights:  70%|██████▉   | 279/401 [00:14<00:07, 16.29it/s]Loading weights:  73%|███████▎  | 292/401 [00:15<00:05, 19.62it/s]Loading weights:  73%|███████▎  | 294/401 [00:15<00:07, 15.03it/s]Loading weights:  77%|███████▋  | 308/401 [00:16<00:04, 19.25it/s]Loading weights:  77%|███████▋  | 310/401 [00:16<00:06, 14.68it/s]Loading weights:  82%|████████▏ | 329/401 [00:17<00:03, 21.99it/s]Loading weights:  83%|████████▎ | 332/401 [00:17<00:04, 17.18it/s]Loading weights:  86%|████████▌ | 345/401 [00:18<00:02, 19.95it/s]Loading weights:  87%|████████▋ | 347/401 [00:18<00:03, 15.12it/s]Loading weights:  90%|█████████ | 361/401 [00:19<00:02, 19.35it/s]Loading weights:  91%|█████████ | 363/401 [00:19<00:02, 14.87it/s]Loading weights:  94%|█████████▍| 377/401 [00:20<00:01, 19.24it/s]Loading weights:  95%|█████████▍| 379/401 [00:20<00:01, 14.97it/s]Loading weights:  98%|█████████▊| 393/401 [00:21<00:00, 19.39it/s]Loading weights:  99%|█████████▊| 395/401 [00:21<00:00, 14.69it/s]Loading weights: 100%|██████████| 401/401 [00:21<00:00, 18.53it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `mamba_chunk_scan_combined` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.
+FIRST5_CHECK {"n_rows": 5, "n_ok": 5, "vectors_ok": true}
+progress rows=10/181 ok=10
+progress rows=20/181 ok=20
+progress rows=30/181 ok=30
+progress rows=40/181 ok=40
+progress rows=50/181 ok=50
+progress rows=60/181 ok=60
+progress rows=70/181 ok=70
+progress rows=80/181 ok=80
+progress rows=90/181 ok=90
+progress rows=100/181 ok=100
+progress rows=110/181 ok=110
+progress rows=120/181 ok=120
+progress rows=130/181 ok=130
+progress rows=140/181 ok=140
+progress rows=150/181 ok=150
+progress rows=160/181 ok=160
+progress rows=170/181 ok=170
+progress rows=180/181 ok=180
+{
+ "rows_total": 181,
+ "rows_scored": 181,
+ "mean_rps_with": 0.0557539250271049,
+ "mean_rps_without": 0.06900261365388967,
+ "mean_rps_no_effect_with": 0.0021403424981441565,
+ "mean_rps_conditional_with": 0.05361358252896075,
+ "latency_s": {
+  "with_mean": 3.829220965000394,
+  "with_median": 3.8644489077851176,
+  "without_mean": 3.5143950246325923,
+  "without_median": 3.4983067447319627,
+  "total_wall": 1329.1944941235706
+ }
+}

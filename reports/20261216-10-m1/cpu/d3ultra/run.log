@@ -1,0 +1,37 @@
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights: 100%|██████████| 1183/1183 [00:00<00:00, 29707.12it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+FIRST5_CHECK {"n_rows": 5, "n_ok": 5, "vectors_ok": true}
+progress rows=10/181 ok=10
+progress rows=20/181 ok=20
+progress rows=30/181 ok=30
+progress rows=40/181 ok=40
+progress rows=50/181 ok=50
+progress rows=60/181 ok=60
+progress rows=70/181 ok=70
+progress rows=80/181 ok=80
+progress rows=90/181 ok=90
+progress rows=100/181 ok=100
+progress rows=110/181 ok=110
+progress rows=120/181 ok=120
+progress rows=130/181 ok=130
+progress rows=140/181 ok=140
+progress rows=150/181 ok=150
+progress rows=160/181 ok=160
+progress rows=170/181 ok=170
+progress rows=180/181 ok=180
+{
+ "rows_total": 181,
+ "rows_scored": 181,
+ "mean_rps_with": 0.028974607566526082,
+ "mean_rps_without": 0.4822688250989845,
+ "mean_rps_no_effect_with": 0.0021162069334061256,
+ "mean_rps_conditional_with": 0.02685840063311996,
+ "latency_s": {
+  "with_mean": 9.385611972107824,
+  "with_median": 9.393406795337796,
+  "without_mean": 8.80050034851906,
+  "without_median": 8.895190121605992,
+  "total_wall": 3291.686330033466
+ }
+}

@@ -1,0 +1,369 @@
+{
+ "action_switches_frozen_rule_layer": {
+  "execute_0to1": 126,
+  "execute_1to0": 0,
+  "execute_with": 126,
+  "execute_without": 0,
+  "keep_0to1": 32,
+  "keep_1to0": 0,
+  "keep_with": 32,
+  "keep_without": 0,
+  "note": "descriptive frozen rule-layer switches; no priced utility or outcome claim here"
+ },
+ "adapter_commit": "18d70f856db3f9e68836e27cce75c1fcb3eed419",
+ "attempt": "20261216a",
+ "before_mem": "               total        used        free      shared  buff/cache   available\nMem:            1006          61         300           0         654         945\nSwap:              0           0           0\n",
+ "coverage_by_task": {
+  "digits_mlp": {
+   "mean_conditional_with": 0.03563398803517678,
+   "mean_conditional_without": 0.04139116265948877,
+   "mean_no_effect_with": 0.004385489172884664,
+   "mean_no_effect_without": 0.4543586592482469,
+   "mean_rps_with": 0.040019477208061434,
+   "mean_rps_without": 0.4957498219077357,
+   "scored": 19,
+   "total": 19
+  },
+  "openml_breast_w": {
+   "mean_conditional_with": 0.00923455910984947,
+   "mean_conditional_without": 0.011939182495262164,
+   "mean_no_effect_with": 0.0010547574136787216,
+   "mean_no_effect_without": 0.412457499035796,
+   "mean_rps_with": 0.010289316523528193,
+   "mean_rps_without": 0.42439668153105814,
+   "scored": 16,
+   "total": 16
+  },
+  "openml_climate": {
+   "mean_conditional_with": 0.055852761200603084,
+   "mean_conditional_without": 0.06213176516664847,
+   "mean_no_effect_with": 0.0019540508688070325,
+   "mean_no_effect_without": 0.4448346218003395,
+   "mean_rps_with": 0.05780681206941011,
+   "mean_rps_without": 0.5069663869669879,
+   "scored": 29,
+   "total": 29
+  },
+  "openml_credit_approval": {
+   "mean_conditional_with": 0.009463592127367597,
+   "mean_conditional_without": 0.012923721123555686,
+   "mean_no_effect_with": 0.0003395247527159577,
+   "mean_no_effect_without": 0.4617443668152753,
+   "mean_rps_with": 0.009803116880083555,
+   "mean_rps_without": 0.47466808793883086,
+   "scored": 29,
+   "total": 29
+  },
+  "openml_ionosphere": {
+   "mean_conditional_with": 0.013951044812878453,
+   "mean_conditional_without": 0.026811433960107864,
+   "mean_no_effect_with": 0.00047334017788401377,
+   "mean_no_effect_without": 0.4510227806013754,
+   "mean_rps_with": 0.014424384990762467,
+   "mean_rps_without": 0.4778342145614833,
+   "scored": 23,
+   "total": 23
+  },
+  "openml_sonar": {
+   "mean_conditional_with": 0.013461569189608176,
+   "mean_conditional_without": 0.02041773557498404,
+   "mean_no_effect_with": 0.006599876451472109,
+   "mean_no_effect_without": 0.4345214827572119,
+   "mean_rps_with": 0.020061445641080283,
+   "mean_rps_without": 0.454939218332196,
+   "scored": 27,
+   "total": 27
+  },
+  "tabular_mlp": {
+   "mean_conditional_with": 0.03837003028531544,
+   "mean_conditional_without": 0.05105101266339144,
+   "mean_no_effect_with": 0.0007167331773051205,
+   "mean_no_effect_without": 0.45789946681082255,
+   "mean_rps_with": 0.03908676346262057,
+   "mean_rps_without": 0.508950479474214,
+   "scored": 38,
+   "total": 38
+  }
+ },
+ "dev_inputs_sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+ "dev_targets_sha256": "2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae",
+ "device": "cpu",
+ "dtype": "bfloat16",
+ "ece_all_bins_with": 0.05341471657459579,
+ "ece_all_bins_without": 0.15762380590933503,
+ "ece_top1_with": 0.298808579576528,
+ "ece_top1_without": 0.9457428354560101,
+ "exploratory": true,
+ "failure_rows": [],
+ "failures": [],
+ "folds_sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+ "host": "deepthought2",
+ "host_cpu_flag_avx512_bf16": true,
+ "latency_s": {
+  "total_wall": 3291.686330033466,
+  "with_mean": 9.385611972107824,
+  "with_median": 9.393406795337796,
+  "without_mean": 8.80050034851906,
+  "without_median": 8.895190121605992
+ },
+ "load_s": 2.5473917946219444,
+ "max_input_tokens": 131072,
+ "mean_brier_with": 0.27806333602532135,
+ "mean_brier_without": 1.1547224513041876,
+ "mean_rps_conditional_diff_without_minus_with": 0.007737999564042062,
+ "mean_rps_conditional_with": 0.02685840063311996,
+ "mean_rps_conditional_without": 0.03459640019716202,
+ "mean_rps_edit_contribution_without_minus_with": 0.4532942175324584,
+ "mean_rps_no_effect_diff_without_minus_with": 0.44555621796841643,
+ "mean_rps_no_effect_with": 0.0021162069334061256,
+ "mean_rps_no_effect_without": 0.4476724249018226,
+ "mean_rps_with": 0.028974607566526082,
+ "mean_rps_without": 0.4822688250989845,
+ "model": "d3-ultra",
+ "model_local_dir": "/ceph/dwong/m1-models-20261216/d3-ultra",
+ "model_provenance": {
+  "attention_mode": "prefix_bidir",
+  "attn_implementation": "sdpa",
+  "backbone_dtype": "bfloat16",
+  "batch_size": 8,
+  "files_sha256": {
+   "MODEL_MANIFEST.json": "4c2e1ce1e18d70fb3b5955040c3039def791507b8bac032b7cfe38da6e429b95",
+   "config.json": "f57f7323226d242b0a960b15118ee8e73c87c28ba3556ec7e3dc59578293a523",
+   "decision_config.json": "607d50a77332e19b45bb014f0ca3749b78f64a147d016bdec61f40167d08f784",
+   "readout.safetensors": "a60b7a43b4d5698c426338695daf1ce02d6e8c536ce56a980664330246ee88d7"
+  },
+  "format_id": "d3-code-readout-v1",
+  "images": {
+   "image_processor": "Qwen2VLImageProcessor",
+   "max_pixels": 1638400,
+   "min_pixels": 65536,
+   "patch_embedding": "matrix product (equal to the Conv3d with kernel = stride)",
+   "placement": "before the text of the user turn, one placeholder per image, request order",
+   "supported": true,
+   "torchvision": "0.20.1+cu121"
+  },
+  "kernels": {
+   "causal_conv1d_fn": "torch-reference",
+   "fla": "missing (ModuleNotFoundError)",
+   "torch_chunk_gated_delta_rule": "torch-reference"
+  },
+  "kind": "d3-code-readout",
+  "max_length": 131072,
+  "model_name": "d3-ultra",
+  "model_sha256": "9ee89147a8accca45747b3c03558a407f633b76f51bba7a4429d2714a0bab813",
+  "policy": "One forward pass per question; options under single-token answer codes; last-token readout over the question's codes only; argmax choice; no truncation (over-limit questions are refused); no option filtering; one fixed prompt for every request.",
+  "pooling": "last",
+  "prompt": "d3",
+  "readout_dtype": "float32",
+  "repo_id": "vllm-sr/d3-ultra",
+  "runtime": "d3-runtime/1",
+  "temperature": 1.0,
+  "temperature_by_questions": {
+   "max_questions": [
+    1,
+    4,
+    16
+   ],
+   "temperature": [
+    1.046,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "videos": {
+   "fps": 2.0,
+   "max_frames": 32,
+   "max_pixels_per_frame": 200704,
+   "max_tokens_per_request": 16384,
+   "min_frames": 4,
+   "opencv": null,
+   "placement": "after the images, before the text of the user turn, one placeholder per video, request order; every two frames are one token group after their timestamp",
+   "sampling": "source frames spread evenly over the whole video (frame arrays: frames at 2 per second)",
+   "supported": true,
+   "video_processor": "Qwen3VLVideoProcessor"
+  }
+ },
+ "model_runtime_device": "cpu",
+ "per_task": {
+  "digits_mlp": {
+   "conditional_with": 0.03563398803517678,
+   "conditional_without": 0.04139116265948877,
+   "no_effect_with": 0.004385489172884664,
+   "no_effect_without": 0.4543586592482469,
+   "rps_with": 0.040019477208061434,
+   "rps_without": 0.4957498219077357
+  },
+  "openml_breast_w": {
+   "conditional_with": 0.00923455910984947,
+   "conditional_without": 0.011939182495262164,
+   "no_effect_with": 0.0010547574136787216,
+   "no_effect_without": 0.412457499035796,
+   "rps_with": 0.010289316523528193,
+   "rps_without": 0.42439668153105814
+  },
+  "openml_climate": {
+   "conditional_with": 0.055852761200603084,
+   "conditional_without": 0.06213176516664847,
+   "no_effect_with": 0.0019540508688070325,
+   "no_effect_without": 0.4448346218003395,
+   "rps_with": 0.05780681206941011,
+   "rps_without": 0.5069663869669879
+  },
+  "openml_credit_approval": {
+   "conditional_with": 0.009463592127367597,
+   "conditional_without": 0.012923721123555686,
+   "no_effect_with": 0.0003395247527159577,
+   "no_effect_without": 0.4617443668152753,
+   "rps_with": 0.009803116880083555,
+   "rps_without": 0.47466808793883086
+  },
+  "openml_ionosphere": {
+   "conditional_with": 0.013951044812878453,
+   "conditional_without": 0.026811433960107864,
+   "no_effect_with": 0.00047334017788401377,
+   "no_effect_without": 0.4510227806013754,
+   "rps_with": 0.014424384990762467,
+   "rps_without": 0.4778342145614833
+  },
+  "openml_sonar": {
+   "conditional_with": 0.013461569189608176,
+   "conditional_without": 0.02041773557498404,
+   "no_effect_with": 0.006599876451472109,
+   "no_effect_without": 0.4345214827572119,
+   "rps_with": 0.020061445641080283,
+   "rps_without": 0.454939218332196
+  },
+  "tabular_mlp": {
+   "conditional_with": 0.03837003028531544,
+   "conditional_without": 0.05105101266339144,
+   "no_effect_with": 0.0007167331773051205,
+   "no_effect_without": 0.45789946681082255,
+   "rps_with": 0.03908676346262057,
+   "rps_without": 0.508950479474214
+  }
+ },
+ "repo": "vllm-sr/d3-ultra",
+ "revision": "3ac9ff15579ca9193a0d44f4fa9056f2ea62731d",
+ "rows_scored": 181,
+ "rows_total": 181,
+ "rps_metric_check_max_abs_err": 0.0,
+ "rss_after_calls": {
+  "ru_maxrss_mib": 49781.5859375
+ },
+ "rss_after_load": {
+  "ru_maxrss_mib": 956.5625
+ },
+ "schema": "paperb_m1_dev_screen_v1",
+ "start_level_interval_21_starts": {
+  "conditional": {
+   "with": {
+    "ci95": [
+     0.015733795402502165,
+     0.0328160835594145
+    ],
+    "mean": 0.02427493948095833,
+    "n_starts": 21,
+    "sd": 0.018763722495882006
+   },
+   "without": {
+    "ci95": [
+     0.02174429997521021,
+     0.0406805278855361
+    ],
+    "mean": 0.031212413930373155,
+    "n_starts": 21,
+    "sd": 0.02080014822161591
+   },
+   "without_minus_with": {
+    "ci95": [
+     0.0038560935927714514,
+     0.010018855306058177
+    ],
+    "mean": 0.006937474449414814,
+    "n_starts": 21,
+    "sd": 0.00676937126538088
+   }
+  },
+  "no_effect": {
+   "with": {
+    "ci95": [
+     0.0005153993961809242,
+     0.0034196097827722542
+    ],
+    "mean": 0.001967504589476589,
+    "n_starts": 21,
+    "sd": 0.0031900760169302636
+   },
+   "without": {
+    "ci95": [
+     0.43578112782720857,
+     0.4546475913842074
+    ],
+    "mean": 0.445214359605708,
+    "n_starts": 21,
+    "sd": 0.020723516862051608
+   },
+   "without_minus_with": {
+    "ci95": [
+     0.4336686811320334,
+     0.45282502890042964
+    ],
+    "mean": 0.4432468550162315,
+    "n_starts": 21,
+    "sd": 0.021041934795798783
+   }
+  },
+  "total": {
+   "with": {
+    "ci95": [
+     0.017602353301946084,
+     0.03488253483892377
+    ],
+    "mean": 0.026242444070434925,
+    "n_starts": 21,
+    "sd": 0.018981094807671267
+   },
+   "without": {
+    "ci95": [
+     0.4624561118431837,
+     0.4903974352289785
+    ],
+    "mean": 0.4764267735360811,
+    "n_starts": 21,
+    "sd": 0.03069162827385051
+   },
+   "without_minus_with": {
+    "ci95": [
+     0.4408875021475916,
+     0.459481156783701
+    ],
+    "mean": 0.4501843294656463,
+    "n_starts": 21,
+    "sd": 0.02042385496436267
+   }
+  }
+ },
+ "status": "DONE",
+ "task_equal_mean_rps_with": 0.02735590239650666,
+ "task_equal_mean_rps_without": 0.47764355581607226,
+ "task_training_mean_note": "declared reference value from compute/20261216-10; task prior baseline belongs to Local's common M1 table",
+ "task_training_mean_rps_reference": 0.0213,
+ "threads": 48,
+ "tier": 1,
+ "warm_synthetic_distribution": [
+  0.9872034808876654,
+  0.0008520896031178813,
+  0.00023048276473968508,
+  0.00028341431195206456,
+  0.0002118428079054443,
+  0.0004511637371189355,
+  0.009801353940305317,
+  0.0003450480796376932,
+  0.00014909311197889148,
+  9.361631094276717e-05,
+  7.679341549683202e-05,
+  0.0003016210291390582
+ ],
+ "warm_synthetic_request_s": 62.23672709520906
+}
