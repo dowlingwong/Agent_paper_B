@@ -1,0 +1,33 @@
+"""Independent recomputation of the M1 utility table (Coordinator, 16 Dec 2026). Development rows only, pure Python."""
+import json,math,hashlib
+from collections import defaultdict
+D="/ceph/dwong/m1-scoring-20261216/data/"; I="/work/dwong/pbc-20261216-18-card16-attempt02/inputs/"
+J=lambda p:[json.loads(x) for x in open(p) if x.strip()]
+sha=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest()
+inc="/work/dwong/paperb/kev_fold_increments_v1/attempt-01/increments.jsonl"; assert sha(inc).startswith("ab772e7b")
+tg={r["proposal_id"]:r for r in J(D+"dev.targets.jsonl")}; dl={r["proposal_id"]:r for r in J(inc) if r["proposal_id"] in tg}
+assert len(tg)==len(dl)==181 and all(r["label_kind"]=="audit" for r in dl.values())
+MID=[-4,-2.5,-1.5,-.75,-.325,0,.325,.75,1.5,2.5,4]; pdf=lambda z:math.exp(-z*z/2)/math.sqrt(2*math.pi); sf=lambda z:math.erfc(z/math.sqrt(2))/2
+def act(p,r):
+    s=r["sigma_node"]; q=[x/sum(p[1:]) for x in p[1:]]; mu=sum(a*b for a,b in zip(q,MID)); tau=max(.15,math.sqrt(sum(a*(b-mu)**2 for a,b in zip(q,MID)))); c=r["sigma_cmp"]/s
+    t=-mu*c*c/tau**2; S=math.hypot(tau,c); z=(t-mu)/S; V=(1-p[0])*(mu*sf(z)+tau*tau/S*pdf(z))
+    return "skip" if V<.1 else "keep" if r["delta_hat"]/s>t else "discard"
+def te(v):
+    g=defaultdict(lambda:defaultdict(list))
+    for k,x in v.items(): g[dl[k]["task"]][dl[k]["root_id"]].append(x)
+    m=lambda a:sum(a)/len(a); pt={t:m([m(a) for a in s.values()]) for t,s in g.items()}; return m(list(pt.values())),pt
+z={k:dl[k]["delta_label"]/tg[k]["sigma_node"] for k in tg}; zh={k:tg[k]["delta_hat"]/tg[k]["sigma_node"] for k in tg}
+def show(n,a):
+    u=te({k:0 if a[k]=="skip" else -.1 if a[k]=="discard" else z[k]-.1 for k in a}); price=te({k:0 if a[k]=="skip" else -.1 for k in a})[0]; kept=[k for k in a if a[k]=="keep"]
+    print("%-34s utility %+.6f  = price %+.4f  retained %+.4f | run %3d keep %3d, kept truly better %d, worse %d"%(n,u[0],price,u[0]-price,sum(x!="skip" for x in a.values()),len(kept),sum(z[k]>0 for k in kept),sum(z[k]<0 for k in kept)))
+    return u
+kev={r["proposal_id"]:r["probabilities"] for r in J("/ceph/dwong/qwen4_20261206/scoring-inputs/pred-kev-4b-dev.jsonl")}
+K=show("supervised Kev",{k:act(kev[k],tg[k]) for k in tg})
+for n in ("d3mini","d3ultra","glide_cpu"):
+    R=J(I+n+"_rows.jsonl"); 
+    for var in ("with_edit","without_edit"):
+        rr={r["proposal_id"]:r[var] for r in R}; rr={k:(v if isinstance(v,list) else v.get("probabilities")) for k,v in rr.items()}
+        assert set(rr)==set(tg); show(n+":"+var,{k:act(rr[k],tg[k]) for k in tg})
+show("run all, keep all",{k:"keep" for k in tg}); show("run all, keep if measured > 0",{k:"keep" if zh[k]>0 else "discard" for k in tg})
+show("perfect foresight",{k:"keep" if z[k]>.1 else "skip" for k in tg}); show("perfect screen, keep if measured>0",{k:("keep" if zh[k]>0 else "discard") if z[k]>.1 else "skip" for k in tg})
+print("rows with true increment > 0.1 sigma:",sum(x>.1 for x in z.values()),"in (-0.1,0.1):",sum(abs(x)<=.1 for x in z.values()),"< -0.1:",sum(x<-.1 for x in z.values())); print("Kev per task",{k:round(v,4) for k,v in K[1].items()})
