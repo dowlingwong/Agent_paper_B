@@ -1,6 +1,6 @@
 """End-to-end test of operator_score.py.txt (v7) with the real scorer at development lengths 10 and 20 and random forecasts.
 Usage: python -B operator_test.py.txt REPO_CHECKOUT OPERATOR TMPDIR. No evaluation length, no stored forecast file. Linux only."""
-import hashlib, json, os, platform, shutil, signal, subprocess, sys, time
+import hashlib, json, os, platform, re, shutil, signal, subprocess, sys, time
 from pathlib import Path
 repo, oper, tmp = (Path(x).resolve() for x in sys.argv[1:4])
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -184,9 +184,8 @@ def dumps(t0):
     """Positive control: a harmless process that aborts WITH dumps on must appear in the host's dump service. Only then does the absence of the others mean anything."""
     c = subprocess.Popen([sys.executable, "-c", "import os, resource as r; h = r.getrlimit(r.RLIMIT_CORE)[1]; r.setrlimit(r.RLIMIT_CORE, (h, h)); os.abort()"]); c.wait()
     for _ in range(60):
-        x = subprocess.run(["coredumpctl", "-q", "--json=short", "--no-pager", "--since", "@%d" % t0, "list"], capture_output=True, text=True)
-        try: pids = [y["pid"] for y in json.loads(x.stdout)]
-        except ValueError: pids = []  # no entry yet, or an unreadable answer: ask again; without the control process the test fails
+        x = subprocess.run(["coredumpctl", "-q", "--no-legend", "--no-pager", "--since", "@%d" % t0, "list"], capture_output=True, text=True)
+        pids = [int(y) for y in re.findall(r"(?m)^\w{3} \d{4}-\S+ \S+ \S+ +(\d+) +\d+ +\d+ +\S+ +\S+ ", x.stdout)]  # entries only; without the control process the test fails
         if c.pid in pids: break
         time.sleep(1)
     ok("  dump service works: it lists the control process", x.returncode == 0 and c.pid in pids, (x, c.pid)); CONTROLS.append(c.pid); return [y for y in pids if y not in CONTROLS]  # times are whole seconds: an earlier control may be listed again

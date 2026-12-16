@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**17:27 — Compute -20 accepted** (269fc63a1): lease wrapper 9e00c86d…, seven of seven end cases on deepthought2. Owner has told the deepthought2 admin. Ada and TASL-2 do not answer at this time. Nobody polls deepthought2 by login more often than every 15 minutes.
+
 **17:14 — deepthought2 down for us:** network storage unreachable since 16:31, logins time out; same storage fine from deepthought. §4A preparation and the v7 operator tests go on from deepthought. Formal scoring and §4A stay bound to deepthought2 and wait. Kev fits on tasl7 run (100 % GPU).
 
 **16:51 — Local -18 ACCEPTED, main 974f215c0** (matched suite 187 known, 0 new, 0 gone; D8 ok). Cards compute -21 and local -19 dispatched.
