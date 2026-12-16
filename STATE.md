@@ -23,9 +23,9 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-01` (counts first, §4A addendum) → `-03` part C (short) → `-02` LeadingOnes acceptance → `-04` §4A controllers → `-03` A/B → `-05` Paper C checks (P1) | `local/20261215-04` and all D.3c work: P2, only when nothing above can move |
-| **Compute** | `compute/20261216-01` (dual-v100 + all hosts) → `-04` §4A cost, dev-vector copy, seeds (addendum) → `-03` LeadingOnes packet → `-02` M1 (start its downloads/desk page early) | Deliver each part when ready; D.3c production, budget pilot, Q2: parked |
-| **Writer** | `writer/20261216-02` | `writer/20261216-01` closed (delivered); D.3c pre-declaration and Paper C Q1 text parked |
+| **Local** | (-01 and -03 C accepted) `local/20261216-02` LeadingOnes acceptance → `-06` selector corrections (short) → `-04` §4A controllers → `-03` A real table → `-05` Paper C checks (P1) | `local/20261215-04` and all D.3c work: P2, only when nothing above can move |
+| **Compute** | **`compute/20261216-05` (L1 audit rerun, first)** → `compute/20261216-01` (dual-v100 + all hosts) → `-04` §4A cost, dev-vector copy, seeds (addendum) → `-03` LeadingOnes packet → `-02` M1 (start its downloads/desk page early) | Deliver each part when ready; D.3c production, budget pilot, Q2: parked |
+| **Writer** | `writer/20261216-03` | `-02` ACCEPTED and merged (manuscript main 3b62afd9); D.3c pre-declaration and Paper C Q1 text parked |
 | **Science** | case `20261216-b-4a-matched-design-v1` (design) → `20261216-c-theory-exact-design-v1` (design) → LeadingOnes B stage, new id, once Local's acceptance and Compute's Linux packet exist | a design ruling is not a launch approval |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
@@ -37,6 +37,12 @@ copy → branch and bank frozen → 56-start variance pilot (own stage) → size
 
 **03:42 — Paper C theory/exact-control design v1 ACCEPTED by Science** (digest 3e4cdc01; reports/20261216-paperc-theory-design-ruling.md). Design only. Tier 1 checks → local -05, last in Local's order. A separate C stage (new id) is needed before any
 validation map and only after the exposure audit. The Science queue is now empty; next expected case: LeadingOnes B stage, then the §4A variance pilot.
+
+**04:25 — first deliveries processed.** Inspected tips: coord/local 956e40d79, coord/writer 6569d11bd, coord/compute 616a5c15e (no new report yet).
+- local -01 (5469d1f7) and -03 C (c46f957a): ACCEPTED, matched full suite running before the main merge. -03 A (b9672e35): RETURNED, ranking must use one common supported row set (card local -06). B accepted as a planning estimate, no refit authorized.
+- writer -02: ACCEPTED; manuscript main d5e18e89 → **3b62afd9**; research pin follows in the same main publication.
+- compute: recovery loop cause = the recorder called the queue fetch, which writes outside the Compute sandbox. Fixed in tools/start_workers.py (journal events skip the fetch; `intent` still checks the owner pause; backup in .work-edits/dec16-unblock). Work phase since 03:11Z, 485 intents.
+- Host facts: dual-v100 `/data` 469 GB (351 free), torch 2.10.0+cu128 works on the V100. L1 audit job on deepthought ended rc 2 from a shallow clone, no data defect → compute -05. LeadingOnes environment job on deepthought2 still running.
 
 ### Slots (reuse only; additions frozen at 321/32)
 
