@@ -1,0 +1,45 @@
+deepthought2, 16 Dec 2026. Interpreter: local copy of the pinned 3.14.5 (same SHA-256), because the shared file system was slow.
+The 57 PASS lines are counted, not repeated; no FAIL line. Also run on this host with Python 3.13.15: 57 of 57 and 14 of 14.
+Mac, Python 3.14.5: 54 of 54 (three cases need Linux) and 14 of 14.
+PASS lines: 57   FAIL lines: 0
+
+c27397da5541f67655be462e128ca3d3eb6e0a8eb0d39036896c9042529f4304  /work/dwong/paperb/dacbench_b_cpu_v1/uv-python/cpython-3.14.5-linux-x86_64-gnu/bin/python3.14
+c27397da5541f67655be462e128ca3d3eb6e0a8eb0d39036896c9042529f4304  /tmp/pbc-20261216-17-lo-scoring/pylocal/bin/python3.14
+Python 3.14.5
+Wed Dec 16 13:11:36 UTC 2026
+0d9da409c498afc0fe1363634ef56dbe3e480714842cca9379fbd67d7ec4aac8  v3/operator_score.py.txt
+10ded9cd657e956fe0ad9c3e7310c508ab12a4c2909edb4425acef6571659b52  v3/operator_test.py.txt
+ae58d44902d399628da90db7074382f4425c81ecb18cf9754f83baebd80bdb87  v3/scorer_checks.py.txt
+   {'bytes_total': 31861500, 'cpu_seconds_total': 3.905, 'free_after': 621975076864, 'manifest': '84466fdcebdee5444011b67609290bf4eea1f57789e2eb73c381ab30f1523029', 'status': 'DONE', 'terminal_sha256': 'dc03b361fe73524ca3a1eb7809a10737926ad2e19fbec0e61c913c5d920dbc1d'} lane 126 rss 147680
+57 of 57
+optest_rc=0
+910f19f98abf7804943dbc82645086e3f1794ef3
+{
+ "checks": {
+  "mask_sampler_exhaustive_uniform": true,
+  "mask_sampler_seeded_equal": true,
+  "replay_offer_recomputed": true,
+  "context_action_hidden_from_draw": true,
+  "list_permutation_invariant": true,
+  "squared_errors_identical_across_prices": true,
+  "net_contrast_recomputed_with_agreements_zero": true,
+  "ties_skip_at_lower_mean_higher": true,
+  "forecast_digests_equal_published_at_every_price": true,
+  "tracking_changes_nothing": true,
+  "metric_keys_complete_unique": true,
+  "forecast_input_unchanged": true,
+  "configuration_sizes_correct_where_unequal": true,
+  "evaluation_lengths_never_reached": true
+ },
+ "forecast_comparisons_tracked": 1115520,
+ "lengths_seen": {
+  "10": 2228,
+  "20": 3360,
+  "50": 4256
+ },
+ "all_ok": true
+}
+checks_rc=0
+0
+Wed Dec 16 13:13:48 UTC 2026
+FINISHED

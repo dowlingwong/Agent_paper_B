@@ -1,0 +1,409 @@
+"""LeadingOnes B: the one approved scoring, v3. cwd = clean checkout of the scorer commit, origin fetched.
+  python -B operator_score.py.txt MANIFEST MANIFEST_SHA256 DECISION.json CLEARANCE.json PLAN_COMMIT
+  python -B operator_score.py.txt --verify MANIFEST MANIFEST_SHA256 TERMINAL_SHA256     (changes nothing)
+PAPERB_ADMISSION_ONLY=1 runs every check and writes nothing. Any other call is the formal start. A refused start leaves a
+refusal record and ends the stage. An admitted start consumes the attempt when the private directory exists.
+
+Result values. The program opens scoring-result.json once, in memory, after the scorer has ended, and only in check_outputs.
+It compares keys, counts, prices, execute flags with the published forecasts, equality of squared errors between price tags,
+the development flag and the length of the lists. It writes booleans and counts that are fixed in the manifest. No error,
+payoff, interval or verdict is printed, recorded or used for a decision. Messages are fixed texts; for an unexpected
+exception only its class is recorded. scorer.log is sealed unread."""
+import hashlib, json, os, platform, re, resource, shutil, signal, stat, subprocess, sys, time
+from fractions import Fraction
+from pathlib import Path
+
+OUT = ("intent.json", "scoring-receipt.json", "scoring-result.json", "terminal.json")
+SIDE = ("attempt-01.intent.json", "clearance.json", "decision.json", "manifest.json", "operator.py", "scorer.log")
+TERM, QUAR = "attempt-01.terminal.json", "attempt-01.QUARANTINE.json"
+HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def digest(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def sha(p):
+    with Path(p).open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+class Stop(RuntimeError):
+    pass
+
+
+def need(ok, why):
+    if not ok:
+        raise Stop("STOP: " + why)
+
+
+def told(e):
+    return str(e) if type(e) is Stop else type(e).__name__  # never the text of a foreign exception
+
+
+def put(path, data):
+    with Path(path).open("xb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def js(obj):
+    return (json.dumps(obj, sort_keys=True, indent=1) + "\n").encode()
+
+
+def dump(obj):
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+
+
+def git(*a):
+    return subprocess.check_output(["git", "--no-optional-locks", *a], stderr=subprocess.DEVNULL)
+
+
+def line(*a):
+    return git(*a).decode().strip()
+
+
+def mode(p):
+    return stat.S_IMODE(os.lstat(p).st_mode)
+
+
+def used(who=(resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)):
+    return sum(u.ru_utime + u.ru_stime for u in map(resource.getrusage, who))
+
+
+def admit(m, msha, decision, clearance, plan):
+    """Pins, real decision, PLAN row in force, host, runtime, history, limits. Returns the admitted bytes."""
+    c, rt, a = m["clearance"], m["runtime"], m["allowance"]
+    need(sha(__file__) == m["operator_sha256"], "operator digest")
+    need(a["scorer_stop"] + a["child_cpu"] + a["parent_cpu"] + 3 * a["grace"] <= a["cpu_seconds"], "CPU parts exceed the allowance")
+    need(5 * a["scorer_file"] + 10 * a["side_file"] <= a["total_bytes"], "file limits exceed the allowance")
+    need(re.fullmatch(r"[0-9a-f]{40}", plan), "PLAN commit")
+    need(line("rev-parse", "HEAD") == c["scorer_commit"] and line("status", "--porcelain", "--untracked-files=all") == "", "checkout")
+    for name, want in m["source_sha256"].items():
+        need(sha(name) == want, "source digest")
+    pred = Path(m["predictions_dir"])
+    need(sorted(p.name for p in pred.iterdir()) == sorted(c["prediction_digests"]), "published file set")
+    for name, want in c["prediction_digests"].items():
+        need(sha(pred / name) == want, "prediction digest")
+        need(digest(git("show", "%s:%s/%s" % (c["prediction_commit"], m["predictions_dir"], name))) == want, "published blob")
+    # Science: raw receipt bytes; request digest recomputed from the request and its input documents in git
+    dbytes, cbytes = Path(decision).read_bytes(), Path(clearance).read_bytes()
+    d = json.loads(dbytes)
+    card, verdict = json.loads(d["card_raw"]), json.loads(d["verdict_raw"])
+    q, r = card["request"], verdict["response"]
+    need(digest(d["verdict_raw"].encode()) == d["receipt_sha256"] and dump(verdict) == d["verdict_raw"].encode(), "Science receipt digest")
+    body = [digest(git("show", x["commit"] + ":" + x["path"])) for x in q["inputs"]]
+    rq = digest(dump([q, body]))
+    need(rq == card["digest"] == verdict["digest"], "Science request digest")
+    need(q["id"] == m["case_id"] and q["kind"] == "stage", "Science case")
+    need(q["operation"] == m["operation"].replace("{manifest}", msha), "Science decided on another operation")
+    need((verdict["model"], verdict["effort"], verdict["sandbox"]) == ("gpt-6.3-astra", "xhigh", "read-only"), "Science runtime")
+    need(r["decision"] == "ACCEPT", "Science decision is not ACCEPT")
+    want = {**c, "schema": m["clearance_schema"], "status": "CLEARED", "decision_id": m["case_id"] + "@" + rq}
+    need(json.loads(cbytes) == want, "clearance record")
+    # PLAN: exact rows, at the named commit and still at the present tip of main
+    tip = line("rev-parse", "origin/main")
+    need(line("ls-remote", "origin", "refs/heads/main").split()[:1] == [tip], "origin/main is not the present main")
+    for old, new in ((c["scorer_commit"], plan), (plan, tip)):
+        need(subprocess.run(["git", "merge-base", "--is-ancestor", old, new], stderr=subprocess.DEVNULL).returncode == 0, "PLAN commit not on main")
+    row = m["plan"]["cleared_row"]
+    for k, v in (("manifest", msha), ("request", rq), ("receipt", d["receipt_sha256"]), ("decision", digest(dbytes)), ("clearance", digest(cbytes))):
+        need(row.count("{%s}" % k) == 1, "PLAN row template")
+        row = row.replace("{%s}" % k, v)
+    for at in (plan, tip):
+        rows = [x for x in git("show", at + ":docs/r1/PLAN.md").decode().split("\n") if m["plan"]["owner_id"] in x]
+        need(len(rows) == 2 and digest(rows[0].encode()) == m["plan"]["owner_row_sha256"] and rows[1] == row, "PLAN rows in force")
+    # host, runtime, history, storage
+    need(platform.node() == rt["hostname"], "host")
+    need(platform.python_version() == rt["python"] and sha(os.path.realpath(sys.executable)) == rt["python_sha256"], "interpreter")
+    need(all(os.environ.get(k) == "1" for k in rt["threads"]) and os.environ.get("CUDA_VISIBLE_DEVICES") == "", "thread or GPU variables")
+    for k in ("private_root", "records_root"):
+        root = Path(m[k])
+        need(root.is_dir() and mode(root) == 0o700 and not any(root.iterdir()), "an earlier start, refusal or a wrong root")
+    disk = shutil.disk_usage(m["private_root"])
+    need(disk.total <= m["admission"]["max_total_bytes"] and disk.free >= m["admission"]["min_free_bytes"], "free space or wrong quota view")
+    return {"decision.json": dbytes, "clearance.json": cbytes, "free": disk.free, "request": rq, "receipt": d["receipt_sha256"], "plan": plan}
+
+
+def one_lane():
+    """Bind this process and all its children to one CPU, the idlest allowed one: CPU time cannot outrun wall time."""
+    if not hasattr(os, "sched_setaffinity"):
+        return None
+
+    def idle():
+        rows = (x.split() for x in Path("/proc/stat").read_text().splitlines() if re.match(r"cpu\d", x))
+        return {int(x[0][3:]): int(x[4]) for x in rows}
+    a = idle()
+    time.sleep(0.5)
+    b = idle()
+    cpu = max(os.sched_getaffinity(0), key=lambda k: (b[k] - a[k], k))
+    os.sched_setaffinity(0, {cpu})
+    return cpu
+
+
+def self_limits(cpu, hard_cpu, file_bytes, hard_file):
+    resource.setrlimit(resource.RLIMIT_CPU, (cpu, hard_cpu))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (file_bytes, hard_file))
+
+
+def session_cpu(sid):
+    total = 0
+    for p in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            f = p.read_text().rsplit(")", 1)[1].split()
+            if int(f[3]) == sid:
+                total += sum(map(int, f[11:15]))
+        except (OSError, IndexError, ValueError):
+            pass
+    return total / os.sysconf("SC_CLK_TCK")
+
+
+def run_scorer(cmd, base, m, before, tell):
+    a, out = m["allowance"], base / "attempt-01"
+    left = int(a["scorer_stop"] - before - used())
+    need(left > 0, "CPU allowance before the scorer")
+
+    def limits():
+        signal.pthread_sigmask(signal.SIG_SETMASK, ())
+        resource.setrlimit(resource.RLIMIT_FSIZE, (a["scorer_file"],) * 2)
+        resource.setrlimit(resource.RLIMIT_CPU, (left, left + a["grace"]))
+
+    with (base / "scorer.log").open("xb") as f:
+        run = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, start_new_session=True, preexec_fn=limits)
+        tell("scorer %d" % run.pid)
+        try:
+            while run.poll() is None:
+                time.sleep(0.2)
+                need(before + used() + session_cpu(run.pid) < a["scorer_stop"], "CPU limit over all processes")
+                need(len(list(out.iterdir()) if out.is_dir() else ()) <= len(OUT), "unexpected output file")
+        finally:
+            try:
+                os.killpg(run.pid, signal.SIGKILL)  # also any process that outlived the scorer
+            except (ProcessLookupError, PermissionError):
+                pass
+            run.wait()
+    need(run.returncode != -signal.SIGXCPU, "CPU limit of the scorer process")
+    return run.returncode
+
+
+def check_outputs(out, m):
+    """Completeness and internal checks; see the module text for what is looked at. Returns file digests of the checked bytes."""
+    need(sorted(p.name for p in out.iterdir()) == sorted(OUT), "output file set")
+    raw = {k: (out / k).read_bytes() for k in OUT}
+    dig = {k: digest(v) for k, v in raw.items()}
+    t, w, c = json.loads(raw["terminal.json"]), m["expected"], m["clearance"]
+    need(t["status"] == "SCORED", "scorer terminal status")
+    need((t["result_sha256"], t["receipt_sha256"], t["intent_sha256"]) == tuple(dig[k] for k in ("scoring-result.json", "scoring-receipt.json", "intent.json")), "scorer digests")
+    i = json.loads(raw["intent.json"])
+    need(i["published_digests"] == c["prediction_digests"] and i["scorer_commit"] == c["scorer_commit"], "scorer intent")
+    r = json.loads(raw["scoring-result.json"])
+    rep, cells, refits, tags = r["replay"], range(w["cells"]), range(w["refits"]), w["price_tags"]
+    need(r["checks"]["development_exact_law_and_fixture"]["all_development_checks_ok"] is True, "development checks inside the scorer")
+    need(rep["offers"] == w["replay_offers"] and rep["path_mismatches"] == 0, "replay path check")
+    need(r["counts"]["cells"] == w["cells"] and r["counts"]["prediction_rows"] == w["cells"] * w["refits"], "coverage")
+    need([x["cells"] for x in r["counts"]["configs"]] == w["configuration_sizes"], "configuration sizes")  # cells_per_config is unused
+    want = {(a, b, t) for a in refits for b in cells for t in tags}
+    for part, rows in (("learned", r["learned_cell_tag_metrics"]), ("replay", rep["cell_tag_metrics"])):
+        keys = [(x["repeat"], x["cell"], x["tag"]) for x in rows]
+        need(len(keys) == len(want) and set(keys) == want, part + " metric keys")
+    grid = {(x["n"], tuple(x["radii"]), x["i"]) for x in r["grid"]["cells"]}
+    keys = [(x["n"], tuple(x["radii"]), x["i"], x["tag"]) for x in r["exact_rule_cells"]]
+    need(len(grid) == w["cells"] and len(keys) == len(set(keys)) and set(keys) == {(*g, t) for g in grid for t in tags}, "exact metric keys")
+    # the published forecasts at every price: each action equals forecast > price, squared errors do not move with the price
+    screen = Path(m["predictions_dir"], "screen.jsonl").read_bytes()
+    need(digest(screen) == c["prediction_digests"]["screen.jsonl"], "forecast bytes after scoring")
+    fc = {(x["repeat"], x["cell"]): (Fraction(x["context"]), [Fraction(v) for v in x["informed"]]) for x in map(json.loads, screen.splitlines())}
+    same = {}
+    for x in r["learned_cell_tag_metrics"]:
+        k, g = (x["repeat"], x["cell"]), Fraction(x["price"])
+        need(x["context_execute"] is (fc[k][0] > g) and x["informed_execute"] == [v > g for v in fc[k][1]], "actions differ from the published forecasts")
+        same.setdefault(k, set()).add((x["squared_error_context"], x["squared_error_informed"]))
+    need(all(len(v) == 1 for v in same.values()), "forecasts differ between prices")
+    prim = r["primary"]
+    if prim["available"]:
+        need(len(prim["bootstrap_indices"]) == w["bootstrap_draws"] and all(len(x) == w["refits"] for x in prim["bootstrap_indices"]), "bootstrap draws")
+        need(len(prim["verdicts"]) == 2 and sorted(prim["verdicts"]) == sorted(prim["components"]), "both components")
+        need(all(len(x["all_32_refit_values"]) == w["refits"] for x in prim["components"].values()), "refit values")
+    else:
+        need(bool(r["counts"]["empty_configurations"]), "primary unavailable without an empty configuration")
+    return {"attempt-01/" + k: v for k, v in dig.items()}
+
+
+CHECKS = ["coverage", "development checks", "metric keys", "published forecasts at every price", "replay path", "resample shape", "scorer digests"]
+
+
+def identity(m, msha, got):
+    return {"manifest": msha, "case": m["case_id"], "operator": m["operator_sha256"], "plan_commit": got["plan"], "request": got["request"], "receipt": got["receipt"],
+            "decision": digest(got["decision.json"]), "clearance": digest(got["clearance.json"])}
+
+
+def custody(base, terminal_sha, ident):
+    """Independent reading of the sealed state against a terminal digest that is kept outside this directory."""
+    need(not (base / QUAR).exists(), "quarantined")
+    tb = (base / TERM).read_bytes()
+    need(digest(tb) == terminal_sha, "terminal digest")
+    rec = json.loads(tb)
+    need({k: rec[k] for k in ident} == ident, "terminal identity")
+    inner = ["attempt-01/" + p.name for p in (base / "attempt-01").iterdir()] if (base / "attempt-01").is_dir() else []
+    names = sorted([*inner, *(p.name for p in base.iterdir() if p.name not in (TERM, "SHA256SUMS", "attempt-01"))])
+    sums = (base / "SHA256SUMS").read_bytes()
+    need(digest(sums) == rec["sums_sha256"] and sums == "".join("%s  %s\n" % (v, k) for k, v in sorted(rec["files"].items())).encode(), "sealed file list")
+    need(sorted(rec["files"]) == names and all(sha(base / k) == v for k, v in rec["files"].items()), "sealed digests")
+    need(all(mode(base / k) == 0o400 and stat.S_ISREG(os.lstat(base / k).st_mode) for k in [*names, "SHA256SUMS", TERM]), "file modes")
+    need(mode(base) == 0o500 and (not inner or mode(base / "attempt-01") == 0o500), "directory modes")
+    need(rec["files"].get("decision.json", ident["decision"]) == ident["decision"] and rec["files"].get("clearance.json", ident["clearance"]) == ident["clearance"], "admitted bytes")
+    need(rec["status"] in ("DONE", "FAILED") and (rec["status"] == "DONE") == (rec["error"] is None), "terminal status")
+    if rec["status"] == "DONE":
+        need(rec["scorer_rc"] == 0 and rec["checks"] == CHECKS and names == sorted(["attempt-01/" + x for x in OUT] + list(SIDE)), "complete record")
+    return rec
+
+
+def interrupted(num, frame):
+    raise Stop("STOP: signal %d" % num)
+
+
+def attempt(m, mbytes, msha, got, base, lane, before, tell):
+    """Runs in the child process. Ends with a sealed DONE or FAILED record and tells its digest to the parent."""
+    a, out = m["allowance"], base / "attempt-01"
+    for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT, signal.SIGXCPU):
+        signal.signal(s, interrupted)
+    self_limits(a["child_cpu"], max(a["scorer_stop"], a["child_cpu"]) + a["grace"], a["side_file"], max(a["scorer_file"], a["side_file"]))  # room for the scorer
+    rec = {**identity(m, msha, got), "status": "FAILED", "error": None, "started": time.time(), "lane": lane, "free_before": got["free"], "scorer_rc": None}
+    checked = {"decision.json": digest(got["decision.json"]), "clearance.json": digest(got["clearance.json"]), "manifest.json": msha, "operator.py": m["operator_sha256"]}
+    try:
+        put(base / SIDE[0], js({k: rec[k] for k in (*identity(m, msha, got), "started")}))
+        for name, data in (("decision.json", got["decision.json"]), ("clearance.json", got["clearance.json"]), ("manifest.json", mbytes), ("operator.py", Path(__file__).read_bytes())):
+            put(base / name, data)
+        sys.path.insert(0, os.getcwd())
+        from r1.c3 import leadingones_b_scoring as s
+        need(s.development_checks()["all_development_checks_ok"] is True, "development checks before scoring")
+        c = m["clearance"]
+        d = c["prediction_digests"]
+        rec["scorer_rc"] = run_scorer(
+            [sys.executable, "-B", "-m", "r1.c3.leadingones_b_scoring", "score", "--predictions-dir", m["predictions_dir"],
+             "--prediction-commit", c["prediction_commit"], "--screen-sha256", d["screen.jsonl"],
+             "--receipt-sha256", d["prediction-receipt.json"], "--sums-sha256", d["SHA256SUMS"],
+             "--terminal-sha256", d["attempt-01.terminal.json"], "--clearance", str(base / "clearance.json"),
+             "--out", str(out), "--repo-root", os.getcwd()], base, m, before, tell)
+        need(rec["scorer_rc"] == 0, "scorer exit code %d" % rec["scorer_rc"])
+        checked.update(check_outputs(out, m))
+        rec["checks"], rec["status"] = CHECKS, "DONE"
+    except BaseException as e:  # every failure is kept; there is no retry
+        rec["error"] = told(e)
+    for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(s, signal.SIG_IGN)
+    self_limits(a["child_cpu"], a["child_cpu"] + a["grace"], a["side_file"], a["side_file"])  # sealing: final hard values
+    paths = [*(out.iterdir() if out.is_dir() else ()), *(p for p in base.iterdir() if p.is_file())]
+    for p in paths:
+        p.chmod(0o400)
+    rec["files"] = {str(p.relative_to(base)): sha(p) for p in paths}  # read after the files became read-only
+    if any(rec["files"].get(k) != v for k, v in checked.items() if rec["status"] == "DONE" or k in rec["files"]):
+        raise Stop("STOP: a file differs from the bytes that were checked")
+    put(base / "SHA256SUMS", "".join("%s  %s\n" % (v, k) for k, v in sorted(rec["files"].items())).encode())
+    (base / "SHA256SUMS").chmod(0o400)
+    rec["sums_sha256"], rec["bytes_before_terminal"] = sha(base / "SHA256SUMS"), sum(p.stat().st_size for p in [*paths, base / "SHA256SUMS"])
+    rec["cpu_seconds_before_terminal"] = round(before + used(), 3)
+    rec["max_rss_kib"] = max(resource.getrusage(x).ru_maxrss for x in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
+    rec["ended"] = time.time()
+    data = js(rec)
+    tell("terminal " + digest(data))
+    put(base / TERM, data)
+    (base / TERM).chmod(0o400)
+    if out.is_dir():
+        out.chmod(0o500)
+    base.chmod(0o500)
+
+
+def start(m, mbytes, msha, got):
+    a, base, notes = m["allowance"], Path(m["private_root"]) / msha, Path(m["records_root"])
+    signal.pthread_sigmask(signal.SIG_BLOCK, (signal.SIGTERM, signal.SIGHUP, signal.SIGINT))
+    lane, r_w = one_lane(), os.pipe()
+    base.mkdir(mode=0o700)  # from here the attempt is consumed
+    before = used()
+    pid = os.fork()
+    if pid == 0:
+        code = 1
+        try:
+            os.close(r_w[0])
+            signal.signal(signal.SIGTERM, signal.SIG_DFL)
+            for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+                signal.signal(s, interrupted)
+            signal.pthread_sigmask(signal.SIG_UNBLOCK, (signal.SIGTERM, signal.SIGHUP, signal.SIGINT))
+            attempt(m, mbytes, msha, got, base, lane, before, lambda x: os.write(r_w[1], (x + "\n").encode()))
+            code = 0
+        except BaseException as e:
+            os.write(r_w[1], ("uncertain " + told(e) + "\n").encode())
+        finally:
+            os._exit(code)
+    os.close(r_w[1])
+    signal.signal(signal.SIGXCPU, interrupted)
+    self_limits(a["parent_cpu"], a["parent_cpu"] + a["grace"], a["side_file"], a["side_file"])
+    for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(s, lambda num, frame: os.kill(pid, signal.SIGTERM))
+    signal.pthread_sigmask(signal.SIG_UNBLOCK, (signal.SIGTERM, signal.SIGHUP, signal.SIGINT))
+    with os.fdopen(r_w[0]) as f:
+        said = dict(x.rstrip("\n").split(" ", 1) for x in f)
+    for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(s, signal.SIG_IGN)
+    status = os.waitpid(pid, 0)[1]
+    try:
+        if status != 0 and "scorer" in said:
+            try:
+                os.killpg(int(said["scorer"]), signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+        need(status == 0 and "terminal" in said, said.get("uncertain", "the attempt process ended without a record"))
+        rec = custody(base, said["terminal"], identity(m, msha, got))
+        size = sum(p.stat().st_size for p in base.rglob("*") if p.is_file())
+        total = round(used(), 3)
+        need(total <= a["cpu_seconds"] and size + a["side_file"] <= a["total_bytes"], "allowance after custody")
+        note = {"manifest": msha, "terminal_sha256": said["terminal"], "status": rec["status"], "cpu_seconds_total": total, "bytes_total": size, "free_after": shutil.disk_usage(base).free}
+        put(notes / "custody.json", js(note))
+        (notes / "custody.json").chmod(0o400)
+    except BaseException as e:
+        why = told(e)
+        try:
+            base.chmod(0o700)
+            put(base / QUAR, js({"reason": why, "attempt": "consumed", "manifest": msha, "terminal_sha256": said.get("terminal")}))
+            (base / QUAR).chmod(0o400)
+            base.chmod(0o500)
+        finally:
+            print("UNCERTAIN, attempt consumed, quarantine:", why)
+        return 3
+    print(rec["status"], rec["error"] or "", "terminal", said["terminal"], "cpu", total, "bytes", size)
+    return 0 if rec["status"] == "DONE" else 1
+
+
+def main(argv):
+    verify = argv[:1] == ["--verify"]
+    argv = argv[verify:]
+    need(len(argv) == (3 if verify else 5), "arguments")
+    mbytes = Path(argv[0]).read_bytes()
+    m = json.loads(mbytes)
+    if verify:
+        need(digest(mbytes) == argv[1] and HEX.fullmatch(argv[2]), "manifest digest")
+        base = Path(m["private_root"]) / argv[1]
+        keep = {"decision.json": (base / "decision.json").read_bytes(), "clearance.json": (base / "clearance.json").read_bytes()}
+        d = json.loads(keep["decision.json"])
+        ident = identity(m, argv[1], {**keep, "plan": None, "request": json.loads(d["card_raw"])["digest"], "receipt": d["receipt_sha256"]})
+        del ident["plan_commit"]
+        print("CUSTODY OK", custody(base, argv[2], ident)["status"])
+        return 0
+    only = bool(os.environ.get("PAPERB_ADMISSION_ONLY"))
+    try:
+        need(digest(mbytes) == argv[1], "manifest digest")
+        got = admit(m, *argv[1:])
+    except BaseException as e:
+        print("REFUSED", told(e))
+        if not only:
+            put(Path(m["records_root"]) / ("refusal-%d.json" % time.time_ns()), js({"refused": told(e), "manifest_given": argv[1], "plan_given": argv[4], "time": time.time()}))
+        return 2
+    if only:
+        print("ADMISSION OK, nothing written")
+        return 0
+    return start(m, mbytes, argv[1], got)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
