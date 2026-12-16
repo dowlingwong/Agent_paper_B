@@ -4,7 +4,7 @@ Case 20261216-b-leadingones-scoring-v7, Paper B only. Supersedes v6 (request dig
 
 ## 1. Operation
 
-`manifest.json`, SHA-256 `6a3033d4d0461d6ed98c9a83a1fcebd1f6f5bb72c0d698554fdad820c0acaaf1`; its field `operation` is the operation text of this case. It now includes the release after the sealed result (section 7), so that one decision covers the stage.
+`manifest.json`, SHA-256 `bf46001e0196183b32b6f2f6fd0d3d1fb4a8261957e66e40b3ab88be086e9df3`; its field `operation` is the operation text of this case. It now includes the release after the sealed result (section 7), so that one decision covers the stage.
 
 ## 2. Your three points on v6
 
@@ -69,7 +69,7 @@ Everything else in section 3 is as you read it in v6.
 
 Fresh clone, detached at `910f19f98abf7804943dbc82645086e3f1794ef3`, clean, both branches fetched. Manifest and operator outside the clone. Thread variables 1, `CUDA_VISIBLE_DEVICES` empty.
 
-    /work/dwong/paperb/dacbench_b_cpu_v1/venv-20261216-03/bin/python -I -S -B <dir>/operator_score.py.txt <dir>/manifest.json 6a3033d4d0461d6ed98c9a83a1fcebd1f6f5bb72c0d698554fdad820c0acaaf1 <receipt commit> <PLAN commit>
+    /work/dwong/paperb/dacbench_b_cpu_v1/venv-20261216-03/bin/python -I -S -B <dir>/operator_score.py.txt <dir>/manifest.json bf46001e0196183b32b6f2f6fd0d3d1fb4a8261957e66e40b3ab88be086e9df3 <receipt commit> <PLAN commit>
 
 Once with `PAPERB_ADMISSION_ONLY=1` (writes nothing), then the start. Before both, the Coordinator checks owner status, pause, remaining attempt and quota again. No wall-clock limit.
 
@@ -77,7 +77,7 @@ Expected use: 332 CPU seconds and 230 MiB memory at a larger development size on
 
 ## 5. Operator tests
 
-`operator_test.py.txt` runs the real scorer end to end at lengths 10 and 20 with random forecasts: @N@ on deepthought2 with the pinned interpreter (`TEST_RECEIPT.txt`). The operator now needs Linux, so there is no Mac run. In the tests a local repository stands in for the remote address. In the CPU cases the audit hook is switched off, because it would already refuse the planted processes.
+`operator_test.py.txt` runs the real scorer end to end at lengths 10 and 20 with random forecasts: 247 of 247 on deepthought, a second Linux host that reads the same pinned interpreter from the shared file system (`TEST_RECEIPT.txt`). The operator now needs Linux, so there is no Mac run. The same operator file ran on deepthought2 until the network storage of that host stopped answering at 16:31: 235 passed, 0 failed, the rest not reached. Only the test file changed after that, in two places: how the list of memory dumps is read, and that the test switches dumps on itself, because deepthought starts with dumps off. The formal run stays bound to deepthought2. It starts only when storage and logins there have been normal for 30 minutes and the admission rehearsal passes there. In the tests a local repository stands in for the remote address. In the CPU cases the audit hook is switched off, because it would already refuse the planted processes.
 
 ## 6. What is computed (frozen, unchanged)
 

@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**17:48 — Compute -21 delivered** (be619a38a): §4A root, both pin files, scripts, 112 manifest digests, 35 of 35 checks; in acceptance, then Science case 4A v2. **LeadingOnes scoring v7** operator tests 247 of 247 on deepthought; submitted to Science. Kev fits 13 of 27.
+
 **17:27 — Compute -20 accepted** (269fc63a1): lease wrapper 9e00c86d…, seven of seven end cases on deepthought2. Owner has told the deepthought2 admin. Ada and TASL-2 do not answer at this time. Nobody polls deepthought2 by login more often than every 15 minutes.
 
 **17:14 — deepthought2 down for us:** network storage unreachable since 16:31, logins time out; same storage fine from deepthought. §4A preparation and the v7 operator tests go on from deepthought. Formal scoring and §4A stay bound to deepthought2 and wait. Kev fits on tasl7 run (100 % GPU).

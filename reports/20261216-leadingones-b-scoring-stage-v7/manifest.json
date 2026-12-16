@@ -43,7 +43,7 @@
   "seeds": "dac-v11/B/screen/evaluation/<cell>/<root>/0/<suffix|offer|mask>/0 for 49,152 replay offers; dac-v11/B/screen/interval/0/0/0/bootstrap/<0-9999>; covered by seed ledger 530546d9c8a1838d17a18b98dc0c5b131e1d48aea52cc55e0a66e9b7df3676b0",
   "source_commit": "1f905999d76082e8bb3665b0b5aabed4e1c0f066",
   "stop_rules": "manifest.stop_rules",
-  "tests": "51 tests under the length guard; scorer_checks.py.txt 15 of 15; operator_test.py.txt @N@ on deepthought2"
+  "tests": "51 tests under the length guard; scorer_checks.py.txt 15 of 15; operator_test.py.txt 247 of 247 on deepthought"
  },
  "clearance_schema": "paperb_leadingones_b_scoring_clearance/v1",
  "expected": {
@@ -78,7 +78,7 @@
  ],
  "operation": "One start on deepthought2 of operator_score.py.txt with manifest.json sha256 {manifest}: the unchanged scorer at commit 910f19f98abf7804943dbc82645086e3f1794ef3 scores the 3,072 frozen forecasts of prediction commit c5770f95b981e9d1149601964d4080588409b0fb on 96 cells and seven price tags, with 10,000 whole-refit resamples and 49,152 replay offers as path check. One CPU lane, at most 1,800 CPU seconds and 1 GiB written, from the formal start through final custody, no GPU, no model call, zero retries. It starts only after the PLAN row of the manifest is on main with the digests of this decision. The operator itself inspects the result file once, only for the items listed in manifest.internal_inspections, among them equality of squared errors between price tags; it records fixed names and booleans. The output is sealed on the host. Sealing, custody and --verify also read the bytes of every sealed file, scoring-result.json and scorer.log included, also for a failed attempt, only to compute SHA-256. Until custody is verified nothing else in the result or the log is read. After DONE and a passed --verify with both digests from git, the Coordinator reads scoring-result.json once and publishes on research main, byte for byte, the four scorer files (the result gzip-compressed, with the digests before and after), SHA256SUMS, the terminal record, start record and custody note, and a table of every frozen quantity, whatever the outcome. After FAILED or a quarantine nothing in the result or the log is read; the failure and its metadata are published. training.jsonl, fits.jsonl and scorer.log stay sealed.",
  "operator_sha256": "80518cc7118dd6ff06166da6744c93693a95d1585e2369fcb4fbf0bd924b42b9",
- "operator_test_sha256": "48f0a946dc13204596838ab3675fc9d8cd117459a9041ce83e06f4b03d68feb9",
+ "operator_test_sha256": "127afc68ea48e53316ad0f747d591c2d23089a58b10bbae426465a7335991adc",
  "plan": {
   "cleared_row": "| R1-B-LEADINGONES-SCORING-CLEARED | **Science ACCEPT** (case 20261216-b-leadingones-scoring-v7, request `{request}`, supervisor receipt `{receipt}`, published in coord/coordinator commit `{receipt_commit}`). One formal validation scoring on deepthought2 under the author's approval in the row above: manifest `{manifest}`, decision record `{decision}`, clearance record `{clearance}`. One start, zero retries, one CPU lane, at most 1,800 CPU seconds and 1 GiB. The same decision covers one reading of the sealed result after DONE and verified custody, and its full publication on research main whatever the outcome (author: R1-B-LEADINGONES-RESULT). training.jsonl, fits.jsonl and scorer.log stay sealed. A formal start consumes the attempt, also if it is refused. |",
   "owner_id": "R1-B-LEADINGONES-SCORING",

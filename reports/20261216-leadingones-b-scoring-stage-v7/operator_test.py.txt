@@ -179,6 +179,7 @@ for k, less in (("logexact", 0), ("logbelow", 1)):
     if less: r = run(b); ok("log one byte below its limit: DONE", r[0] == 0 and term(b)["status"] == "DONE", (r, term(b))); x = verify(b, said(r[1], "terminal"), said(r[1], "custody")); ok("  --verify accepts it", x[0] == 0, x)
     else: base = failed("log ends exactly at its limit, scorer exit code 0", b, "file size limit"); ok("  log length is the limit", (base / "scorer.log").stat().st_size == 2 ** 26 and "exit code" not in term(b)["error"], term(b))
 b = build("side", opatch=[('        put(base / SIDE[0], js(', '        put(base / "big", bytes(a["side_file"]))\n        put(base / SIDE[0], js(')]); base = failed("a file of the operator exactly at its limit", b, "file size limit"); ok("  it was not written", not (base / "big").exists())
+import resource as _r; _h = _r.getrlimit(_r.RLIMIT_CORE)[1]; _r.setrlimit(_r.RLIMIT_CORE, (_h, _h))  # some hosts start with dumps off; from here on only the operator's own limit can suppress one
 CONTROLS = []
 def dumps(t0):
     """Positive control: a harmless process that aborts WITH dumps on must appear in the host's dump service. Only then does the absence of the others mean anything."""

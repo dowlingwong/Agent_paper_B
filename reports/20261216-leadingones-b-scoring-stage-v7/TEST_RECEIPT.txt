@@ -1,0 +1,298 @@
+deepthought, 16 Dec 2026, 17:37 to 17:47 CET, pinned interpreter from the shared file system, output redirected to a file. PASS lines 247, FAIL lines 0. Earlier runs of the same operator file that day: deepthought2 16:15, 235 PASS, 0 FAIL, then the host's network storage stalled (not finished); deepthought 17:13, 243 of 247, and 17:27, 246 of 247. All five failures were in the test's own use of the dump service: its answer format on this host, and a host default that switches dumps off, so that the control without suppression could not fail. Full output of the last run:
+
+Python 3.14.5
+c27397da5541f67655be462e128ca3d3eb6e0a8eb0d39036896c9042529f4304  /work/dwong/paperb/dacbench_b_cpu_v1/uv-python/cpython-3.14.5-linux-x86_64-gnu/bin/python3.14
+Wed Dec 16 16:37:41 UTC 2026
+80518cc7118dd6ff06166da6744c93693a95d1585e2369fcb4fbf0bd924b42b9  v7/operator_score.py.txt
+127afc68ea48e53316ad0f747d591c2d23089a58b10bbae426465a7335991adc  v7/operator_test.py.txt
+c226ce47fd9487abaee8813bb6bdeae8ce9535b3304702e09ee2779e77e2818f  v7/scorer_checks.py.txt
+c052b338352799099c3573513d48b26d5445f8241053dfd5ace73f2b7a36f1d3  v7/scorer_extract.py.txt
+PASS admission only writes nothing 
+PASS refused, recorded, consumed: GPU visible 
+PASS refused, recorded, consumed: wrong manifest digest 
+PASS refused, recorded, consumed: Science REVISE 
+PASS refused, recorded, consumed: Science ESCALATE 
+PASS refused, recorded, consumed: verdict edited after the receipt 
+PASS refused, recorded, consumed: request digest not that of the request 
+PASS refused, recorded, consumed: Science decided on another operation 
+PASS refused, recorded, consumed: another Science model 
+PASS refused, recorded, consumed: clearance differs from the one in PLAN 
+PASS refused, recorded, consumed: supervisor check of another ruling 
+PASS refused, recorded, consumed: manifest with other inspections 
+PASS refused, recorded, consumed: manifest cannot be parsed 
+PASS refused, recorded, consumed: manifest missing 
+PASS refused, recorded, consumed: receipt not on the Coordinator branch 
+PASS refused, recorded, consumed: PLAN row with the digests but another text 
+PASS refused, recorded, consumed: PLAN row superseded later on main 
+PASS refused, recorded, consumed: origin/main not current 
+PASS refused, recorded, consumed: PLAN commit not on main 
+PASS refused, recorded, consumed: untracked file 
+PASS refused, recorded, consumed: changed forecasts 
+PASS refused, recorded, consumed: CPU parts exceed the allowance 
+PASS refused, recorded, consumed: file limits exceed the allowance 
+PASS refused: attempt under another manifest exists 
+PASS inherited finite hard CPU limit: refused, recorded, consumed 
+PASS inherited finite hard file limit: refused, recorded, consumed 
+PASS failing limit call: refused, recorded, consumed 
+PASS refused: interpreter not isolated 
+PASS refused, recorded, consumed: another interpreter path 
+PASS refused, recorded, consumed: origin is another remote 
+PASS refused, recorded, consumed: remote rewritten by configuration 
+PASS git helper with busy children: stopped at the admission limit 
+PASS refused, recorded, consumed: CPU limit of the admission 
+PASS refused, recorded, consumed: admission limit passed after the last helper 
+PASS failure before the private directory: consumed 
+PASS good run DONE 
+   {'allowance': {'admission_cpu': 60, 'child_cpu': 180, 'cpu_seconds': 1800, 'grace': 10, 'parent_cpu': 60, 'scorer_file': 125829120, 'scorer_stop': 1400, 'side_file': 8388608, 'total_bytes': 1073741824}, 'bytes_total': 31882245, 'bytes_written_cumulative': 32248289, 'complete': True, 'cpu_seconds_before_note': 9.703, 'cpu_seconds_bound': 78.65, 'cpu_seconds_custody_process': 1.053, 'free_after': 122477248512, 'identity': {'case': 'test-case', 'clearance': '5267e86013167ba57a593bf54c4fd2f90b70ce1890b09b8bee193e4f4661282f', 'decision': '8df2a8b2e60edae9859f012cb9a731a733e82423a64360339f50efb6874def9e', 'manifest': '31dcbddb7e29af94195bc6a648b35a951e3c4e736ca2dc6768a9e907395ca188', 'operator': '72261ab9d2c3b6e5ba83773d1a177e5e36cd7177ed8287b29203168758c426f6', 'plan_commit': '97feedd49a3bc0c30b1e3c5d19c73b7155cb5296', 'receipt': '0e9bf9ce76492d226e619c47e573df7d4233b47b8432e806f1fd49b97f7382e3', 'request': '5114b0a1720872f164bcdb8864dd852608b2620265690159cf5856c218a81c43'}, 'manifest': '31dcbddb7e29af94195bc6a648b35a951e3c4e736ca2dc6768a9e907395ca188', 'plan_commit': '97feedd49a3bc0c30b1e3c5d19c73b7155cb5296', 'receipt_commit': '653b9ba3d90a2868f3fc2e2943ff2b63e2630764', 'start_sha256': '09f2977847222c71dab2605cc8e6d9da71a994b3bbffc738c2009fe4a29aa05e', 'status': 'DONE', 'terminal_sha256': '25fdc53a81bbe92138d6ea0ab7bf00e4fe96dc85b72acd2b0e8c980a9080dea8'} lane 39 rss 147524
+PASS totals include admission, custody and the note 
+PASS records and output hold no comparison value 
+PASS admitted bytes kept 
+PASS custody digest printed before the end 
+PASS kernel counter agrees with the bytes on disk 
+PASS custody check passes 
+PASS second start refused 
+PASS partial custody note is not accepted 
+PASS truncated custody note is not accepted 
+PASS custody passes again after the restore 
+PASS valid JSON, refused: note without allowance 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without bytes_total 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without bytes_written_cumulative 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without complete 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without cpu_seconds_before_note 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without cpu_seconds_bound 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without cpu_seconds_custody_process 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without free_after 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without identity 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without manifest 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without plan_commit 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without receipt_commit 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without start_sha256 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without status 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note without terminal_sha256 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with complete = 1 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with cpu_seconds_bound = 1801.0 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with cpu_seconds_before_note = 0.0 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with bytes_total = 5 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with bytes_written_cumulative = 1073741825 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with bytes_written_cumulative = -1 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with receipt_commit = '0000000000000000000000000000000000000000' 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with plan_commit = '0000000000000000000000000000000000000000' 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with status = 'FAILED' 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with allowance = {} 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: note with extra = 1 
+PASS   also if the changed note had its own digest 
+PASS same length, 32248289 to 10000000: refused by the kept digest 
+PASS   impossible, so refused also with its own digest 
+PASS same length, 32248289 to 99999999: refused by the kept digest 
+PASS   impossible, so refused also with its own digest 
+PASS same length, 122477248512 to 122477248511: refused by the kept digest 
+PASS same length, 78.65 to 78.68: refused by the kept digest 
+PASS   impossible, so refused also with its own digest 
+PASS same length, 9.703 to 9.706: refused by the kept digest 
+PASS   impossible, so refused also with its own digest 
+PASS same length, 1.053 to 1.056: refused by the kept digest 
+PASS   impossible, so refused also with its own digest 
+PASS valid JSON, refused: another operator in the identity 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: another request in the identity 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: start record with other consumed, note digest adapted 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: start record with other manifest_given, note digest adapted 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: start record with other receipt_commit, note digest adapted 
+PASS   also if the changed note had its own digest 
+PASS valid JSON, refused: start record with other plan_commit, note digest adapted 
+PASS   also if the changed note had its own digest 
+PASS custody passes again after the forgeries 
+PASS terminal-only change found 
+PASS terminal of another manifest found even with its own digest in the note 
+PASS changed mode found 
+PASS changed bytes found 
+PASS FAILED and sealed: development check 
+PASS   --verify accepts this FAILED record 
+PASS   scorer never started 
+PASS FAILED and sealed: replay mismatch 
+PASS   --verify accepts this FAILED record 
+PASS   result kept 
+PASS FAILED and sealed: scorer crash 
+PASS   --verify accepts this FAILED record 
+PASS   exception text stays in the sealed log 
+PASS FAILED and sealed: foreign exception in the checks 
+PASS   --verify accepts this FAILED record 
+PASS   only its class is recorded 
+PASS FAILED and sealed: duplicate metric key 
+PASS   --verify accepts this FAILED record 
+PASS FAILED and sealed: other forecasts at one price, same errors 
+PASS   --verify accepts this FAILED record 
+PASS FAILED and sealed: CPU limit in the scorer 
+PASS   --verify accepts this FAILED record 
+PASS FAILED and sealed: CPU spread over child processes 
+PASS   --verify accepts this FAILED record 
+PASS   total stays at the stop plus one second 
+PASS   no process of the session is left 
+PASS FAILED and sealed: write limit 
+PASS   --verify accepts this FAILED record 
+PASS   no file passes its limit 
+PASS FAILED and sealed: scorer tries to create another file 
+PASS   --verify accepts this FAILED record 
+PASS   the file was never created 
+PASS FAILED and sealed: scorer tries to write elsewhere 
+PASS   --verify accepts this FAILED record 
+PASS   nothing written there 
+PASS FAILED and sealed: scorer tries to start another program 
+PASS   --verify accepts this FAILED record 
+PASS FAILED and sealed: scorer tries to open a file a second time 
+PASS   --verify accepts this FAILED record 
+PASS   the first content is kept 
+PASS FAILED and sealed: 4,000 MiB rewritten at full speed on one open file 
+PASS   --verify accepts this FAILED record 
+PASS   the kernel stops at 32 MiB ever written; its counter agrees with the disk 
+   file 33554432 counter 33974880 disk 33608835
+PASS FAILED and sealed: scorer tries to undo append-only: trunc 
+PASS   --verify accepts this FAILED record 
+PASS   refused 
+PASS FAILED and sealed: scorer tries to undo append-only: ftrunc 
+PASS   --verify accepts this FAILED record 
+PASS   refused 
+PASS FAILED and sealed: scorer tries to undo append-only: fcntl 
+PASS   --verify accepts this FAILED record 
+PASS   refused 
+PASS FAILED and sealed: scorer tries to undo append-only: reopen 
+PASS   --verify accepts this FAILED record 
+PASS   refused 
+PASS FAILED and sealed: endless output to the log 
+PASS   --verify accepts this FAILED record 
+PASS   log stops at its limit 
+PASS FAILED and sealed: log ends exactly at its limit, scorer exit code 0 
+PASS   --verify accepts this FAILED record 
+PASS   log length is the limit 
+PASS log one byte below its limit: DONE 
+PASS   --verify accepts it 
+PASS FAILED and sealed: a file of the operator exactly at its limit 
+PASS   --verify accepts this FAILED record 
+PASS   it was not written 
+PASS FAILED and sealed: scorer aborts: no memory dump, the write counter stays at the bytes on disk 
+PASS   --verify accepts this FAILED record 
+PASS   dump service works: it lists the control process 
+PASS   and nothing else: no dump of the scorer or the operator 
+PASS custody passes again after the byte change was undone 
+PASS   dump service works: it lists the control process 
+PASS --verify aborts after it has read the sealed files: no memory dump 
+PASS   dump service works: it lists the control process 
+PASS the same without the suppression is seen by the dump service (the test can fail) 
+PASS scorer ends before it reaps a living child: its 4 s are charged 
+PASS   --verify accepts this FAILED record 
+   charged by reaping 4.0
+PASS scorer killed with an ended, unreaped child: its 4 s are charged 
+PASS   --verify accepts this FAILED record 
+   charged by reaping 4.0
+PASS FAILED and sealed: limit passed after the last reading, scorer already gone 
+PASS   --verify accepts this FAILED record 
+PASS   the full amount is in the record 
+PASS git helper ends before its child that used 4 s: charged 
+   charged 4.03
+PASS refused, recorded, consumed: admission helper that writes a file 
+PASS   nothing in that file 
+PASS refused, recorded, consumed: child subreaper not available 
+PASS refused, recorded, consumed: process counters cannot be read 
+PASS FAILED and sealed: process counters fail during the scoring 
+PASS   --verify accepts this FAILED record 
+PASS FAILED and sealed: extra output file without the hook, seen by the watch 
+PASS   --verify accepts this FAILED record 
+PASS FAILED and sealed: intent cannot be written 
+PASS   --verify accepts this FAILED record 
+PASS FAILED and sealed: scorer ends with an empty output directory 
+PASS   --verify accepts this FAILED record 
+PASS   found: empty directory with mode 0700 
+PASS   found: empty directory removed 
+PASS   found: empty directory replaced by a file 
+PASS   found: empty directory replaced by a link to a directory 
+PASS   --verify accepts it again 
+PASS FAILED and sealed: no output directory was made 
+PASS   --verify accepts this FAILED record 
+PASS   recorded as absent 
+PASS   found: an empty directory added later 
+PASS quarantine: an exception during the scoring, and the cleanup reports a living process 
+PASS   nothing was sealed 
+PASS quarantine: an exception during the scoring, and the cleanup itself fails 
+PASS   nothing was sealed 
+PASS quarantine: sealing fails 
+PASS quarantine: a file changes after sealing 
+PASS quarantine: a checked file changes before sealing 
+PASS quarantine: only the terminal record is damaged 
+PASS quarantine: attempt process killed while sealing 
+PASS quarantine: CPU limit of the sealing phase 
+PASS quarantine: attempt process killed right after it spawned the scorer 
+PASS   no scorer process is left 
+PASS quarantine: the same without any delay 
+PASS   no scorer process is left 
+PASS killed while the custody note is written: not accepted, no second start 
+PASS quarantine: kernel write limit of the sealing phase 
+PASS quarantine: operator's own write limit in the sealing phase 
+PASS quarantine: CPU limit of the final custody 
+PASS FAILED and sealed: terminated from outside 
+PASS   --verify accepts this FAILED record 
+PASS quarantine: attempt process killed during scoring, scorer stopped too 
+247 of 247
+optest_rc=0
+910f19f98abf7804943dbc82645086e3f1794ef3
+{
+ "checks": {
+  "mask_sampler_exhaustive_uniform": true,
+  "mask_sampler_seeded_equal": true,
+  "replay_offer_recomputed": true,
+  "context_action_hidden_from_draw": true,
+  "list_permutation_invariant": true,
+  "squared_errors_identical_across_prices": true,
+  "net_contrast_recomputed_with_agreements_zero": true,
+  "ties_skip_at_lower_mean_higher": true,
+  "learned_forecast_digests_equal_published_at_every_tag": true,
+  "replay_forecast_digests_equal_published_at_every_tag": true,
+  "tracking_changes_nothing": true,
+  "metric_keys_complete_unique": true,
+  "forecast_input_unchanged": true,
+  "configuration_sizes_correct_where_unequal": true,
+  "evaluation_lengths_never_reached": true
+ },
+ "comparisons": {
+  "learned": 40320,
+  "replay": 1075200
+ },
+ "cells_with_duplicate_prices": 2,
+ "lengths_seen": {
+  "10": 2228,
+  "20": 3360,
+  "50": 4256
+ },
+ "all_ok": true
+}
+checks_rc=0
+0
+Wed Dec 16 16:46:50 UTC 2026
+FINISHED
