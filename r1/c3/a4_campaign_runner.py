@@ -54,9 +54,81 @@ OLLAMA_PORT = 11434
 # Released D3SidecarPrior default (poll_s=30.0); exposed for the synthetic waiting-event test.
 SIDECAR_POLL_S = 30.0
 
+# The pinned harness (9bb41680) classifies these as transport/server-loss errors
+# (autoresearch/llm/transport_retry.py). OpenAI-client connection/timeout classes do not
+# inherit Python's built-in ConnectionError/TimeoutError.
+_TRANSPORT_ATTEMPT_CLASSES = frozenset({
+    "connection_refused", "connection_reset", "connection_aborted", "connect_error",
+    "server_disconnected", "read_error", "write_error", "unexpected_eof",
+    "runner_terminated", "incomplete_read", "connection_error", "server_5xx",
+})
+_TRANSPORT_NAME_HINTS = (
+    "APIConnectionError", "APITimeoutError", "ConnectError", "ConnectTimeout",
+    "ReadTimeout", "WriteTimeout", "PoolTimeout", "RemoteProtocolError", "ReadError",
+    "WriteError", "IncompleteRead", "RemoteDisconnected", "NetworkError",
+    "TransportError", "TimeoutException", "URLError",
+)
+
 
 class RunnerError(RuntimeError):
     """Fail-closed refusal before a campaign attempt is created, or a bad attempt."""
+
+
+def _exception_chain(exc: BaseException):
+    seen: set[int] = set()
+    stack = [exc]
+    while stack and len(seen) < 12:
+        current = stack.pop(0)
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        yield current
+        stack.extend([getattr(current, "__cause__", None), getattr(current, "__context__", None)])
+
+
+def _http_status_code(current: BaseException) -> int | None:
+    for candidate in (getattr(current, "status_code", None),
+                      getattr(getattr(current, "response", None), "status_code", None)):
+        if _is_int(candidate):
+            return int(candidate)
+    return None
+
+
+def classify_proposer_transport_loss(exc: BaseException) -> str | None:
+    """Return the transport-loss class of a proposer failure, or None for other failures.
+
+    A server that goes away raises the OpenAI client's own connection/timeout class
+    (e.g. openai.APIConnectionError / openai.APITimeoutError), not ConnectionError.  An
+    HTTP 5xx is the pinned harness's ``server_5xx`` transport/server-loss class.  An HTTP
+    200 reply that is a malformed proposal is not an exception here: the released manager
+    records it as a charged invalid request (parse_failed) and the campaign continues.
+    """
+    attempts = getattr(exc, "llm_call_attempts", None)
+    if isinstance(attempts, list) and attempts:
+        last = attempts[-1]
+        if isinstance(last, Mapping):
+            klass = last.get("error_class")
+            if isinstance(klass, str) and klass in _TRANSPORT_ATTEMPT_CLASSES:
+                return klass
+    for current in _exception_chain(exc):
+        if isinstance(current, (ConnectionError, TimeoutError)):
+            return type(current).__name__
+        names = [cls.__name__ for cls in type(current).__mro__]
+        for name in names:
+            if "APIConnectionError" in name:
+                return "APIConnectionError"
+            if "APITimeoutError" in name:
+                return "APITimeoutError"
+        for name in names:
+            if name in _TRANSPORT_NAME_HINTS:
+                return name
+        for name in names:
+            if "Timeout" in name and not name.endswith("Error") or name.lower() in ("timeout",):
+                return name
+        status = _http_status_code(current)
+        if status is not None and 500 <= status <= 599:
+            return "server_5xx"
+    return None
 
 
 @dataclass(frozen=True)
@@ -301,7 +373,14 @@ def check_retry_allowed(prior_terminal_path: Path | str, *, manifest_sha256: str
         prior = _strict_json(path.read_bytes(), "prior terminal")
     except OSError as exc:
         raise RunnerError(f"prior terminal unavailable: {exc}") from exc
-    if prior.get("schema") != TERMINAL_SCHEMA:
+    reconciliation_schema = "paperb_a4_attempt_reconciliation/v1"
+    if prior.get("schema") == reconciliation_schema:
+        process = prior.get("process")
+        if prior.get("counts_as") != "lost_attempt" or not isinstance(process, Mapping) \
+                or process.get("alive") is not False or prior.get("status") != "INFRASTRUCTURE_STOP" \
+                or prior.get("retry_allowed") is not True:
+            raise RunnerError("reconciliation record is not a lost-attempt infrastructure STOP")
+    elif prior.get("schema") != TERMINAL_SCHEMA:
         raise RunnerError("prior terminal has an unexpected schema")
     if not _is_int(attempt) or attempt < 2 or attempt > max_attempts:
         raise RunnerError(f"attempt {attempt} is outside 2..{max_attempts}")
@@ -496,6 +575,16 @@ def make_a4_campaign_factory(info: ValidatedManifest, constants: A.Constants, **
     return _make_a4_factory(info, constants, **kwargs)
 
 
+def _process_start_time(pid: int) -> int | None:
+    """Linux /proc/<pid>/stat field 22 starttime, or None when /proc is unavailable."""
+    try:
+        text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+        rest = text[text.rindex(")") + 2:].split()
+        return int(rest[19])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
 def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *,
                                manifest_sha256: str, attempt: int = 1,
                                prior_terminal: Path | str | None = None,
@@ -563,6 +652,7 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
     out.mkdir(parents=True, mode=0o700, exist_ok=False)
     intent = {
         "schema": INTENT_SCHEMA, "status": "RUNNING", "out_dir": str(out),
+        "pid": os.getpid(), "process_start_time": _process_start_time(os.getpid()),
         "manifest_path": str(mpath), "manifest_sha256": info.sha256,
         "attempt": attempt, "stage": STAGE, "arm": info.arm,
         "campaign_id": info.campaign_id, "task": info.task,
@@ -588,10 +678,13 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
         status, retry_allowed, error = "INFRASTRUCTURE_STOP", True, f"SidecarLost: {exc}"
     except SidecarPinMismatch as exc:
         status, retry_allowed, error = "STOP", False, f"SidecarPinMismatch: {exc}"
-    except (ConnectionError, TimeoutError) as exc:
-        status, retry_allowed, error = "INFRASTRUCTURE_STOP", True, f"{type(exc).__name__}: {exc}"
     except Exception as exc:  # noqa: BLE001 - preserve every failure as a terminal STOP
-        status, retry_allowed, error = "STOP", False, f"{type(exc).__name__}: {exc}"
+        transport = classify_proposer_transport_loss(exc)
+        if transport is not None:
+            status, retry_allowed = "INFRASTRUCTURE_STOP", True
+            error = f"ProposerTransportLoss({transport}): {type(exc).__name__}: {exc}"
+        else:
+            status, retry_allowed, error = "STOP", False, f"{type(exc).__name__}: {exc}"
 
     cdir = chunk_dir / "campaigns" / info.campaign_id
     final_path = cdir / "snapshots" / "final.json"

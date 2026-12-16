@@ -647,3 +647,114 @@ def test_pilot_audit_plan_refuses_mismatched_arm_seeds_and_incomplete_campaign(t
             AP.build_pilot_audit_plan([Path(tf["campaign_dir"])])
     finally:
         mpath.write_bytes(original)
+
+
+# --------------------------------------------------------------------------- proposer loss
+
+class _SyntheticAPIConnectionError(Exception):
+    """Named like the OpenAI client's own connection class, not builtin ConnectionError."""
+
+
+class _SyntheticAPITimeoutError(Exception):
+    """Named like the OpenAI client's own timeout class, not builtin TimeoutError."""
+
+
+class _SyntheticInternalServerError(Exception):
+    def __init__(self, status_code: int = 500):
+        self.status_code = int(status_code)
+        super().__init__(f"HTTP {status_code}")
+
+
+def test_proposer_transport_classifier_covers_openai_classes_and_5xx():
+    assert R.classify_proposer_transport_loss(_SyntheticAPIConnectionError("gone")) == "APIConnectionError"
+    assert R.classify_proposer_transport_loss(_SyntheticAPITimeoutError("slow")) == "APITimeoutError"
+    assert R.classify_proposer_transport_loss(_SyntheticInternalServerError(500)) == "server_5xx"
+    assert R.classify_proposer_transport_loss(ValueError("invalid JSON reply")) is None
+    assert R.classify_proposer_transport_loss(_SyntheticInternalServerError(404)) is None
+    try:
+        raise _SyntheticAPIConnectionError("wrapped")
+    except Exception as exc:
+        assert R.classify_proposer_transport_loss(RuntimeError("outer") if False else exc) == "APIConnectionError"
+    exc = ValueError("retry gave up")
+    exc.llm_call_attempts = [{"error_class": "server_5xx"}]
+    assert R.classify_proposer_transport_loss(exc) == "server_5xx"
+
+
+def _local_proposer_failure_test(tmp_path, mode: str):
+    import http.client
+    import socket
+    import threading
+    import time
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.parse import urlparse
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            if mode == "http500":
+                length = int(self.headers.get("Content-Length", "0") or 0)
+                if length:
+                    self.rfile.read(length)
+                self.send_response(500)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+            else:
+                # Server goes away without a reply.
+                self.close_connection = True
+                try:
+                    self.connection.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+        def log_message(self, *args):
+            return
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{port}/v1"
+
+    class Manager:
+        mode = "local_proposer_failure_test"
+
+        def propose_next_trial(self, status, memory_context, node_spec):
+            parsed = urlparse(base)
+            conn = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=5)
+            try:
+                conn.request("POST", parsed.path.rstrip("/") + "/chat/completions",
+                             body=b"{}", headers={"Content-Type": "application/json"})
+                response = conn.getresponse()
+                response.read()
+                if response.status != 200:
+                    raise _SyntheticInternalServerError(response.status)
+                raise AssertionError("the failure stand-in must not return 200")
+            except _SyntheticInternalServerError:
+                raise
+            except (OSError, http.client.HTTPException) as exc:
+                raise _SyntheticAPIConnectionError(str(exc)) from exc
+            finally:
+                conn.close()
+
+    doc = _manifest_doc("L", task="digits_mlp", seed=7711, arm_order=["L"])
+    try:
+        terminal = _run(tmp_path, f"loss-{mode}", doc, manager_factory=lambda m, s, r: Manager())
+    finally:
+        server.shutdown()
+        server.server_close()
+        time.sleep(0.01)
+    return terminal
+
+
+def test_closed_local_proposer_server_is_infrastructure_stop(tmp_path):
+    terminal = _local_proposer_failure_test(tmp_path, "closed")
+    assert terminal["status"] == "INFRASTRUCTURE_STOP" and terminal["retry_allowed"] is True
+    assert "ProposerTransportLoss" in (terminal["error"] or "")
+
+
+def test_http_500_proposer_reply_is_transport_server_loss(tmp_path):
+    # Released D.3b contract: the pinned harness classifies HTTP 5xx as server_5xx
+    # transport/server-loss (not an invalid proposal); rev 7 §3.1 makes a proposer
+    # server loss an infrastructure failure.  A reply that arrives (HTTP 200) and is
+    # invalid stays the harness's charged invalid request (parse_failed), not this path.
+    terminal = _local_proposer_failure_test(tmp_path, "http500")
+    assert terminal["status"] == "INFRASTRUCTURE_STOP" and terminal["retry_allowed"] is True
+    assert "ProposerTransportLoss(server_5xx)" in (terminal["error"] or "")
