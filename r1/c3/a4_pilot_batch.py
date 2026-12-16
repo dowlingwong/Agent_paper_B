@@ -52,7 +52,6 @@ SIDECAR_MIN_FREE_MIB = 11_390
 RUNNING_MIN_FREE_MIB = 2_048
 MAX_CHARGED_RUNS_PER_CAMPAIGN = 20
 MAX_MANAGER_REQUESTS_PER_CAMPAIGN = 80
-AUDIT_FITS_PER_CAMPAIGN = 20
 DEFAULT_BOUNDED_PAIR_HOURS_PER_CAMPAIGN = 25.1 / 112
 LIMIT_KEYS = ("pair_hours_first", "pair_hours_retry",
               "charged_runs_first", "charged_runs_retry",
@@ -66,6 +65,10 @@ RECONCILIATION_REASON_CODES = frozenset({
 
 class BatchError(RuntimeError):
     """A fail-closed refusal before an attempt runs, or a bad batch/attempt binding."""
+
+
+class PairHoursLimit(BatchError):
+    """The remaining pair-hours allowance ended a service wait or setup."""
 
 
 class ProposerUnavailable(RuntimeError):
@@ -808,12 +811,12 @@ def _attempt_usage(attempt_dir: Path, terminal: Mapping[str, Any], *, usage_note
                     "reason": "event/call ledger unreadable; charged manager-request cap",
                     "manager_requests": requests, "source": requests_source}
             usage_notes.append(note)
-    fits = AUDIT_FITS_PER_CAMPAIGN if terminal.get("status") == "COMPLETE" else 0
     return {"pair_hours": hours, "charged_runs": runs, "manager_requests": requests,
-            "audit_fits": fits, "runs_source": runs_source, "requests_source": requests_source}
+            "runs_source": runs_source, "requests_source": requests_source}
 
 
-def _limit_stop_reason(usage: Mapping[str, Any], limits: Mapping[str, Any], attempt: int) -> str | None:
+def _limit_stop_reason(usage: Mapping[str, Any], limits: Mapping[str, Any], attempt: int,
+                       *, next_audit_fits: int = 20) -> str | None:
     bound = float(limits["bounded_pair_hours_per_campaign"])
     if attempt == 1 and usage["pair_hours_first"] >= float(limits["pair_hours_first"]):
         return "pair_hours_first hard cap reached"
@@ -833,7 +836,7 @@ def _limit_stop_reason(usage: Mapping[str, Any], limits: Mapping[str, Any], atte
             return "charged_runs_retry hard cap would be exceeded by the next retry"
         if usage["manager_requests_retry"] + MAX_MANAGER_REQUESTS_PER_CAMPAIGN > float(limits["manager_requests_retry"]):
             return "manager_requests_retry hard cap would be exceeded by the next retry"
-    if usage["audit_fits"] + AUDIT_FITS_PER_CAMPAIGN > float(limits["audit_fits"]):
+    if usage["audit_fits"] + next_audit_fits > float(limits["audit_fits"]):
         return "audit_fits hard cap would be exceeded by the next campaign"
     return None
 
@@ -1105,7 +1108,8 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
               on_wait: Callable[[Mapping[str, Any]], None] | None = None,
               acknowledge_stop_digests: list[str] | tuple[str, ...] | None = None,
               science_decisions: list[Path | str | Mapping[str, Any]] | None = None,
-              job_id: str | None = None) -> dict:
+              job_id: str | None = None,
+              clock: Callable[[], float] | None = None) -> dict:
     pins, pins_dir, pins_sha = load_pins(pins_path)
     roster = _load_roster(roster_path)
     root = Path(repo_root or pins.get("repo_root") or os.getcwd()).resolve()
@@ -1154,6 +1158,13 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
         decision_records.append({"terminal_sha256": terminal_digest, "decision": dec.get("decision"),
                                  "decision_sha256": dec_sha})
 
+    clock_now = clock or time.monotonic
+    pair_last = clock_now()
+    pair_bucket = "first"
+    usage = {"pair_hours_first": 0.0, "pair_hours_retry": 0.0,
+             "charged_runs_first": 0, "charged_runs_retry": 0,
+             "manager_requests_first": 0, "manager_requests_retry": 0, "audit_fits": 0}
+
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True, mode=0o700)
     manifests_dir = out / "manifests"
@@ -1173,9 +1184,6 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
     runner = campaign_runner or R.run_campaign_from_manifest
     poll = float(pins["memory"]["poll_seconds"])
 
-    usage = {"pair_hours_first": 0.0, "pair_hours_retry": 0.0,
-             "charged_runs_first": 0, "charged_runs_retry": 0,
-             "manager_requests_first": 0, "manager_requests_retry": 0, "audit_fits": 0}
     accounted: set[str] = set()
     usage_notes: list[dict] = []
     acknowledged_stops: list[dict] = []
@@ -1185,20 +1193,65 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
     last_campaign: dict | None = None
     digest_cache: dict = {}
     service_wait = {"waits": 0}
+    latest_status: dict[tuple[str, str], str] = {}
+    item_names: dict[tuple[str, str], tuple[str, int]] = {
+        (str(it["campaign_id"]), str(it["arm"])): (str(it["task"]), int(it["start_seed"]))
+        for it in items
+    }
 
-    def account(attempt_dir: Path, terminal: Mapping[str, Any]) -> None:
+    def add_pair_elapsed() -> None:
+        nonlocal pair_last
+        now = clock_now()
+        delta = max(0.0, now - pair_last) / 3600.0
+        usage[f"pair_hours_{pair_bucket}"] += delta
+        pair_last = now
+
+    def set_pair_bucket(bucket: str) -> None:
+        nonlocal pair_bucket
+        if bucket != pair_bucket:
+            add_pair_elapsed()
+            pair_bucket = bucket
+
+    def _completed_sets() -> tuple[set[tuple[str, str]], set[tuple[str, int]]]:
+        complete_keys = {key for key, status in latest_status.items() if status == "COMPLETE"}
+        starts = {item_names[key] for key in complete_keys if key in item_names}
+        return complete_keys, starts
+
+    def recompute_audit_fits() -> None:
+        complete_keys, starts = _completed_sets()
+        usage["audit_fits"] = int(R.AUDIT_K * (len(starts) + len(complete_keys)))
+
+    def next_audit_fit_increment(item: Mapping[str, Any]) -> int:
+        _complete_keys, starts = _completed_sets()
+        increment = R.AUDIT_K
+        if (str(item["task"]), int(item["start_seed"])) not in starts:
+            increment += R.AUDIT_K
+        return increment
+
+    def account(attempt_dir: Path, terminal: Mapping[str, Any], *,
+                item: Mapping[str, Any] | None = None,
+                pair_hours_already_counted: bool = False) -> None:
         key = str(attempt_dir.resolve())
         if key in accounted:
             return
         accounted.add(key)
         part = _attempt_usage(attempt_dir, terminal, usage_notes=usage_notes)
         suffix = "first" if int(terminal.get("attempt") or 1) == 1 else "retry"
-        usage[f"pair_hours_{suffix}"] += part["pair_hours"]
+        if not pair_hours_already_counted:
+            usage[f"pair_hours_{suffix}"] += part["pair_hours"]
         usage[f"charged_runs_{suffix}"] += part["charged_runs"]
         usage[f"manager_requests_{suffix}"] += part["manager_requests"]
-        usage["audit_fits"] += part["audit_fits"]
+        if item is not None:
+            ckey = (str(item["campaign_id"]), str(item["arm"]))
+        else:
+            ckey = (str(terminal.get("campaign_id") or ""), str(terminal.get("arm") or ""))
+        if ckey in item_names:
+            latest_status[ckey] = str(terminal.get("status") or "")
+            recompute_audit_fits()
 
     def finish(status: str, reason: str | None = None) -> dict:
+        add_pair_elapsed()
+        recompute_audit_fits()
         result = {
             "schema": RESULT_SCHEMA, "status": status, "stop_reason": reason,
             "campaigns_total": len(items), "campaigns_completed": completed,
@@ -1211,9 +1264,26 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             "roster_sha256": roster["roster_sha256"], "pins_sha256": pins_sha,
             "service_waits": service_wait["waits"],
             "launcher_job_id": job_id,
+            "pair_hours_state": {
+                "clock": "time.monotonic" if clock is None else "injected",
+                "bucket": pair_bucket,
+                "source": "wall clock from taking the pair through setup, service waits, "
+                          "requests, runs, cleanup and release",
+            },
         }
         _write_batch_result(out, result)
         return result
+
+    def pair_sleep(seconds: float) -> None:
+        add_pair_elapsed()
+        limit = float(limits.get(f"pair_hours_{pair_bucket}", limits.get("pair_hours_first", 0)))
+        remaining_s = (limit - float(usage[f"pair_hours_{pair_bucket}"])) * 3600.0
+        if remaining_s <= 0:
+            raise PairHoursLimit("pair-hours allowance ended during service wait")
+        sleep(min(float(seconds), remaining_s))
+        add_pair_elapsed()
+        if float(usage[f"pair_hours_{pair_bucket}"]) >= limit - 1e-12:
+            raise PairHoursLimit("pair-hours allowance ended during service wait")
 
     def wait_ready() -> dict:
         while True:
@@ -1225,9 +1295,9 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                 service_wait["waits"] += 1
                 if on_wait is not None:
                     on_wait({"phase": "proposer", "reason": str(exc), "waits": service_wait["waits"]})
-                sleep(poll)
+                pair_sleep(poll)
                 continue
-            mem = wait_for_memory(pins, memory_probe=memory_probe, sleep=sleep, on_wait=on_wait)
+            mem = wait_for_memory(pins, memory_probe=memory_probe, sleep=pair_sleep, on_wait=on_wait)
             try:
                 runtime_info = verify_runtime_digests(
                     pins, sidecar_probe=sidecar_probe, health_probe=health_probe,
@@ -1236,7 +1306,7 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                 service_wait["waits"] += 1
                 if on_wait is not None:
                     on_wait({"phase": "proposer", "reason": str(exc), "waits": service_wait["waits"]})
-                sleep(poll)
+                pair_sleep(poll)
                 continue
             return {"runtime": runtime_info, "memory": mem}
 
@@ -1247,7 +1317,7 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             except BatchError as exc:
                 return finish("STOPPED", f"attempt record refused: {exc}")
             for row in existing:
-                account(row["dir"], row["terminal"])
+                account(row["dir"], row["terminal"], item=item)
             if existing:
                 last_row = existing[-1]
                 last = last_row["terminal"]
@@ -1306,21 +1376,33 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             next_attempt = len(existing) + 1
             if next_attempt > max_attempts:
                 return finish("INFRASTRUCTURE_STOP", "attempt limit reached")
-            reason = _limit_stop_reason(usage, limits, next_attempt)
+            suffix = "first" if next_attempt == 1 else "retry"
+            set_pair_bucket(suffix)
+            add_pair_elapsed()
+            next_inc = next_audit_fit_increment(item)
+            reason = _limit_stop_reason(usage, limits, next_attempt, next_audit_fits=next_inc)
             if reason is not None:
                 return finish("LIMIT_STOP", reason)
             try:
                 verify_checkout(root, code_commit)
                 verify_harness(hroot, harness_commit)
                 ready = wait_ready()
+            except PairHoursLimit as exc:
+                return finish("LIMIT_STOP", str(exc))
             except (BatchError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
                 return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {_redact_error(exc)}")
+            add_pair_elapsed()
+            next_inc = next_audit_fit_increment(item)
+            reason = _limit_stop_reason(usage, limits, next_attempt, next_audit_fits=next_inc)
+            if reason is not None:
+                return finish("LIMIT_STOP", reason)
             # A wait may have lasted; check the static checkout/harness once more before starting.
             try:
                 verify_checkout(root, code_commit)
                 verify_harness(hroot, harness_commit)
             except (BatchError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
                 return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {_redact_error(exc)}")
+            add_pair_elapsed()
 
             manifest_path = out / item["manifest_relpath"]
             attempt_dir = out / "attempts" / item["campaign_id"] / item["arm"] / f"attempt-{next_attempt:02d}"
@@ -1333,12 +1415,16 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                                           attempt=next_attempt, max_attempts=max_attempts)
                 except R.RunnerError as exc:
                     return finish("STOPPED", f"retry admission refused: {type(exc).__name__}")
+            limit_suffix = float(limits.get(f"pair_hours_{suffix}", limits.get("pair_hours_first", 0)))
+            remaining_hours = max(0.0, limit_suffix - float(usage[f"pair_hours_{suffix}"]))
+            pair_deadline = time.monotonic() + remaining_hours * 3600.0
             try:
                 result = runner(
                     manifest_path, attempt_dir, manifest_sha256=item["manifest_sha256"],
                     attempt=next_attempt, prior_terminal=prior_path,
                     observed=observed_doc, harness=hroot, repo_root=root,
                     job_id=job_id, limits=dict(limits), prior_usage=dict(usage),
+                    pair_deadline=pair_deadline,
                 )
             except Exception as exc:  # noqa: BLE001 - preserve every failure as a batch stop
                 return finish("STOPPED", f"campaign runner failed: {type(exc).__name__}")
@@ -1352,6 +1438,13 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                         return finish("STOPPED", f"runner returned no terminal record: {exc}")
                 else:
                     return finish("STOPPED", "runner returned no terminal record")
+            add_pair_elapsed()
+            try:
+                terminal_doc = _read_json(attempt_dir / "terminal.json", "terminal")
+            except BatchError:
+                terminal_doc = dict(result) if isinstance(result, Mapping) else None
+            if terminal_doc is not None:
+                account(attempt_dir, terminal_doc, item=item, pair_hours_already_counted=True)
     return finish("COMPLETE", None)
 
 

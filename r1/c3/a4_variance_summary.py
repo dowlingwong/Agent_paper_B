@@ -19,6 +19,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -36,6 +37,37 @@ TARGET_POWER = 0.80
 MIN_STARTS_PER_TASK = 16
 ALPHA = 0.05
 UPPER_CHI2_QUANTILE = 0.10
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+MISSINGNESS_CODES = frozenset({
+    "start_audit_absent",
+    "start_audit_failed",
+    "start_audit_seeds_mismatch",
+    "missing_start_audit_seeds",
+    "start_audit_config_invalid",
+    "campaign_absent",
+    "missing_audit_seeds",
+    "audit_seeds_mismatch",
+    "missing_start_config_digest",
+    "invalid_start_config_digest",
+    "missing_final_config_digest",
+    "invalid_final_config_digest",
+    "start_config_mismatch",
+    "audit_runs_incomplete",
+    "missing_Y",
+    "invalid_Y",
+    "invalid_y_raw",
+    "missing_sigma",
+    "invalid_sigma",
+    "campaign_failed",
+    "campaign_missing",
+    "campaign_budget_stop",
+    "campaign_stopped",
+    "campaign_failed_AuditStop",
+    "campaign_failed_AuditBudgetStop",
+    "campaign_failed_AuditRunError",
+    "campaign_other",
+    "other",
+})
 
 
 class VarianceSummaryError(ValueError):
@@ -84,34 +116,100 @@ def load_audits(path: Path | str) -> dict:
     return dict(doc)
 
 
-def _valid_runs(rec: Mapping[str, Any], seeds: list[int]) -> bool:
+def _valid_digest(value: Any) -> bool:
+    return isinstance(value, str) and bool(_HEX64.fullmatch(value))
+
+
+def _public_code(code: Any) -> str:
+    return code if isinstance(code, str) and code in MISSINGNESS_CODES else "other"
+
+
+def _failure_code(rec: Mapping[str, Any]) -> str:
+    """Map a non-COMPLETE campaign record to a closed public missingness code."""
+    status = rec.get("status")
+    if status == "FAILED":
+        err = rec.get("error")
+        klass = ""
+        if isinstance(err, str):
+            klass = err.split(":", 1)[0].strip() if ":" in err else err.strip()
+        code = f"campaign_failed_{klass}" if klass else "campaign_failed"
+        return _public_code(code if code in MISSINGNESS_CODES else "campaign_other")
+    if status == "MISSING":
+        return "campaign_missing"
+    if status == "BUDGET_STOP":
+        return "campaign_budget_stop"
+    if status == "STOP":
+        return "campaign_stopped"
+    return "other"
+
+
+def _verify_arm(rec: Mapping[str, Any], seeds: list[int],
+                start_config_sha: str) -> tuple[str | None, float | None]:
+    """Return (missing_code, Y) for one assigned arm; refuse divergent audits.
+
+    A COMPLETE arm is verified only when audit_seeds are present and equal, the start
+    and final configuration digests are present and valid, the ten audited differences
+    are complete, and Y equals their centred value divided by the fixed task sigma.
+    """
+    if rec.get("status") != "COMPLETE":
+        return _failure_code(rec), None
+    if "audit_seeds" not in rec or rec.get("audit_seeds") is None:
+        return "missing_audit_seeds", None
+    if not isinstance(rec.get("audit_seeds"), list) or list(rec["audit_seeds"]) != seeds:
+        return "audit_seeds_mismatch", None
+    start_digest = rec.get("start_config_sha256")
+    if start_digest is None:
+        return "missing_start_config_digest", None
+    if not _valid_digest(start_digest):
+        return "invalid_start_config_digest", None
+    if start_digest != start_config_sha:
+        return "start_config_mismatch", None
+    final_digest = rec.get("final_config_sha256")
+    if final_digest is None:
+        return "missing_final_config_digest", None
+    if not _valid_digest(final_digest):
+        return "invalid_final_config_digest", None
     runs = rec.get("runs")
     if not isinstance(runs, list) or len(runs) != len(seeds):
-        return False
-    by_seed = {}
+        return "audit_runs_incomplete", None
+    by_seed: dict[int, float] = {}
     for run in runs:
         if not isinstance(run, Mapping) or not _is_finite(run.get("delta")):
-            return False
+            return "audit_runs_incomplete", None
         seed = run.get("seed")
         if type(seed) is not int or seed in by_seed:
-            return False
-        by_seed[seed] = float(run["delta"])
-    return set(by_seed) == set(seeds)
-
-
-def _valid_campaign(rec: Mapping[str, Any], seeds: list[int] | None = None) -> bool:
-    if rec.get("status") != "COMPLETE":
-        return False
+            return "audit_runs_incomplete", None
+        delta = float(run["delta"])
+        fin, st = run.get("final"), run.get("start")
+        if isinstance(fin, Mapping) and isinstance(st, Mapping) \
+                and _is_finite(fin.get("metric")) and _is_finite(st.get("metric")):
+            implied = float(fin["metric"]) - float(st["metric"])
+            if not math.isclose(implied, delta, rel_tol=1e-9, abs_tol=1e-12):
+                raise VarianceSummaryError(
+                    "divergent audit: run delta differs from its final and start metrics")
+        by_seed[seed] = delta
+    if set(by_seed) != set(seeds):
+        return "audit_runs_incomplete", None
     if not _is_finite(rec.get("Y")):
-        return False
-    if seeds is not None:
-        if rec.get("audit_seeds") is not None and list(rec.get("audit_seeds")) != seeds:
-            return False
-        return _valid_runs(rec, seeds)
-    runs = rec.get("runs")
-    if not isinstance(runs, list) or len(runs) != K:
-        return False
-    return all(isinstance(run, Mapping) and _is_finite(run.get("delta")) for run in runs)
+        return "missing_Y", None
+    sigma = rec.get("sigma_node")
+    if sigma is None:
+        return "missing_sigma", None
+    if not _is_finite(sigma) or float(sigma) <= 0:
+        return "invalid_sigma", None
+    y_raw = math.fsum(by_seed[s] for s in seeds) / len(seeds)
+    expected_y = y_raw / float(sigma)
+    if rec.get("y_raw") is not None:
+        if not _is_finite(rec.get("y_raw")):
+            return "invalid_y_raw", None
+        if not math.isclose(float(rec["y_raw"]), y_raw, rel_tol=1e-9, abs_tol=1e-12):
+            raise VarianceSummaryError(
+                "divergent audit: y_raw differs from the value recomputed from its audited differences")
+    if not math.isclose(float(rec["Y"]), expected_y, rel_tol=1e-9, abs_tol=1e-12):
+        raise VarianceSummaryError(
+            "divergent audit: Y differs from the value recomputed from its ten audited "
+            "differences and the fixed task sigma")
+    return None, float(rec["Y"])
 
 
 def _pairwise(values: list[float]) -> tuple[float, float, list[float], int]:
@@ -125,7 +223,7 @@ def _pairwise(values: list[float]) -> tuple[float, float, list[float], int]:
     return variance, ss, residuals, n - 1
 
 
-def _paired_differences(audits: Mapping[str, Any], roster: Mapping[str, Any] | None):
+def _paired_differences(audits: Mapping[str, Any], roster: Mapping[str, Any]) -> dict:
     if not isinstance(audits, Mapping) or audits.get("schema") != AUDIT_RUN_SCHEMA:
         raise VarianceSummaryError(f"audit schema must be {AUDIT_RUN_SCHEMA!r}")
     campaigns = audits.get("campaigns")
@@ -158,27 +256,8 @@ def _paired_differences(audits: Mapping[str, Any], roster: Mapping[str, Any] | N
             raise VarianceSummaryError(f"duplicate start audit record {key}")
         starts_by_key[key] = start
 
-    diffs: dict[str, list[float]] = {task: [] for task in TASKS}
-    support: dict[str, int] = {task: 0 for task in TASKS}
-    failures: dict[str, int] = {task: 0 for task in TASKS}
-    missing_by: dict[str, dict[str, dict[str, int]]] = {}
-    missing_arm_count = 0
-    seeded_pairs: dict[str, list[tuple[int, float]]] = {task: [] for task in TASKS}
-    if roster is None:
-        for (task, _seed), arms in grouped.items():
-            f_rec, x_rec = arms.get("F"), arms.get("X")
-            if f_rec is not None and x_rec is not None and _valid_campaign(f_rec) and _valid_campaign(x_rec):
-                diffs[task].append(float(f_rec["Y"]) - float(x_rec["Y"]))
-                support[task] += 1
-            else:
-                failures[task] += 1
-        for task in TASKS:
-            if not any(key[0] == task for key in grouped):
-                raise VarianceSummaryError(f"{task}: no audit records present")
-        return diffs, support, failures, missing_by, missing_arm_count, False, seeded_pairs
-
     RS.check_roster(roster)
-    expected = {}
+    expected: dict[tuple[tuple[str, int], str], dict[str, Any]] = {}
     for start in roster["starts"]:
         key = (str(start["task"]), int(start["start_seed"]))
         for arm in start["arm_order"]:
@@ -195,12 +274,21 @@ def _paired_differences(audits: Mapping[str, Any], roster: Mapping[str, Any] | N
             if cid is not None and cid != expected[key]["campaign_id"]:
                 raise VarianceSummaryError(f"audit campaign {task}/{seed}/{arm} names a different campaign id")
 
-    def add_missing(task, arm, cause):
+    support: dict[str, int] = {task: 0 for task in TASKS}
+    failures: dict[str, int] = {task: 0 for task in TASKS}
+    missing_by: dict[str, dict[str, dict[str, int]]] = {}
+    missing_arm_count = 0
+    valid_arm_count = 0
+    valid_arms: dict[tuple[str, int, str], float] = {}
+    sigma_by_task: dict[str, float] = {}
+
+    def add_missing(task: str, arm: str, cause: str) -> None:
         nonlocal missing_arm_count
         missing_arm_count += 1
         failures[task] += 1
+        code = _public_code(cause)
         missing_by.setdefault(task, {}).setdefault(arm, {})
-        missing_by[task][arm][cause] = missing_by[task][arm].get(cause, 0) + 1
+        missing_by[task][arm][code] = missing_by[task][arm].get(code, 0) + 1
 
     for key, meta in expected.items():
         task, seed, arm = key[0][0], key[0][1], key[1]
@@ -211,58 +299,50 @@ def _paired_differences(audits: Mapping[str, Any], roster: Mapping[str, Any] | N
         if start_rec.get("status") != "COMPLETE":
             add_missing(task, arm, "start_audit_failed")
             continue
-        if list(start_rec.get("audit_seeds") or []) != meta["audit_seeds"]:
+        if "audit_seeds" not in start_rec or start_rec.get("audit_seeds") is None:
+            add_missing(task, arm, "missing_start_audit_seeds")
+            continue
+        if not isinstance(start_rec.get("audit_seeds"), list) or \
+                list(start_rec["audit_seeds"]) != meta["audit_seeds"]:
             add_missing(task, arm, "start_audit_seeds_mismatch")
+            continue
+        start_config_sha = start_rec.get("config_sha256")
+        if not _valid_digest(start_config_sha):
+            add_missing(task, arm, "start_audit_config_invalid")
             continue
         rec = grouped.get((task, seed), {}).get(arm)
         if rec is None:
             add_missing(task, arm, "campaign_absent")
             continue
-        if rec.get("audit_seeds") is not None and list(rec.get("audit_seeds")) != meta["audit_seeds"]:
-            add_missing(task, arm, "audit_seeds_mismatch")
+        cause, y_value = _verify_arm(rec, meta["audit_seeds"], start_config_sha)
+        if cause is not None:
+            add_missing(task, arm, cause)
             continue
-        if rec.get("status") != "COMPLETE":
-            cause = str(rec.get("status") or "campaign_failed").lower()
-            err = str(rec.get("error") or "")
-            klass = err.split(":", 1)[0].strip() if ":" in err else ""
-            add_missing(task, arm, f"campaign_{cause}" + (f"_{klass}" if klass and klass[0].isalpha() else ""))
-            continue
-        if not _valid_campaign(rec, meta["audit_seeds"]):
-            add_missing(task, arm, "audit_runs_incomplete")
-            continue
-        if rec.get("start_config_sha256") != start_rec.get("config_sha256"):
-            add_missing(task, arm, "start_config_mismatch")
-            continue
-        other_arm = "X" if arm == "F" else "F"
-        other = grouped.get((task, seed), {}).get(other_arm)
-        if other is not None and other.get("status") == "COMPLETE":
-            if other.get("start_config_sha256") != rec.get("start_config_sha256"):
-                add_missing(task, arm, "start_config_mismatch")
-                continue
-        diffs[task].append(float(rec["Y"]))
-        seeded_pairs[task].append((seed, float(rec["Y"])))
-    # complete pairs are those with both arms counted; recompute diffs from per-arm values
-    arms_valid: dict[tuple[str, int, str], float] = {}
-    for key, meta in expected.items():
-        task, seed, arm = key[0][0], key[0][1], key[1]
-        rec = grouped.get((task, seed), {}).get(arm)
-        start_rec = starts_by_key.get((task, seed))
-        if rec is not None and start_rec is not None and rec.get("status") == "COMPLETE" and \
-                start_rec.get("status") == "COMPLETE" and _valid_campaign(rec, meta["audit_seeds"]) and \
-                rec.get("audit_seeds") is not None and list(rec["audit_seeds"]) == meta["audit_seeds"] and \
-                rec.get("start_config_sha256") == start_rec.get("config_sha256"):
-            arms_valid[(task, seed, arm)] = float(rec["Y"])
-    diffs = {task: [] for task in TASKS}
-    seeded_pairs = {task: [] for task in TASKS}
-    support = {task: 0 for task in TASKS}
+        sigma = float(rec["sigma_node"])
+        previous_sigma = sigma_by_task.setdefault(task, sigma)
+        if previous_sigma != sigma:
+            raise VarianceSummaryError(
+                f"divergent audit: task sigma differs across audit records for {task}")
+        valid_arms[(task, seed, arm)] = float(y_value)
+        valid_arm_count += 1
+
+    diffs: dict[str, list[float]] = {task: [] for task in TASKS}
+    seeded_pairs: dict[str, list[tuple[int, float]]] = {task: [] for task in TASKS}
     for start in roster["starts"]:
         task, seed = str(start["task"]), int(start["start_seed"])
-        if (task, seed, "F") in arms_valid and (task, seed, "X") in arms_valid:
-            d = arms_valid[(task, seed, "F")] - arms_valid[(task, seed, "X")]
+        if (task, seed, "F") in valid_arms and (task, seed, "X") in valid_arms:
+            d = valid_arms[(task, seed, "F")] - valid_arms[(task, seed, "X")]
             diffs[task].append(d)
             seeded_pairs[task].append((seed, d))
             support[task] += 1
-    return diffs, support, failures, missing_by, missing_arm_count, True, seeded_pairs
+    if valid_arm_count + missing_arm_count != len(expected):
+        raise VarianceSummaryError("internal arm reconciliation failed")
+    return {
+        "diffs": diffs, "support": support, "failures": failures,
+        "missing_by": missing_by, "missing_arm_count": missing_arm_count,
+        "valid_arm_count": valid_arm_count, "assigned_arm_count": len(expected),
+        "seeded_pairs": seeded_pairs,
+    }
 
 
 def _noncentral_t_power(n_per_task: int, sd: float, delta: float = PLANNING_MARGIN,
@@ -309,16 +389,95 @@ def _upper_planning_sd(task_variances: list[float], dfs: list[int]) -> tuple[flo
     return math.sqrt(pooled_variance), math.sqrt(upper_variance), df_eff
 
 
+def _upper_sd_for(vs: list[float], ds: list[int]) -> float:
+    if len(vs) == 0 or any(v <= 0 or not math.isfinite(v) for v in vs) or any(d <= 0 for d in ds):
+        raise VarianceSummaryError("leave-out variance not estimable")
+    pv = math.fsum(vs) / len(vs)
+    num = math.fsum(vs) ** 2
+    den = math.fsum((v * v) / d for v, d in zip(vs, ds))
+    if den <= 0:
+        raise VarianceSummaryError("leave-out Satterthwaite denominator is invalid")
+    dfe = num / den
+    if not math.isfinite(dfe) or dfe <= 0:
+        raise VarianceSummaryError("leave-out Satterthwaite df is invalid")
+    chi = float(stats.chi2.ppf(UPPER_CHI2_QUANTILE, dfe))
+    if not math.isfinite(chi) or chi <= 0:
+        raise VarianceSummaryError("leave-out chi-square quantile is invalid")
+    value = math.sqrt(pv * dfe / chi)
+    if not math.isfinite(value):
+        raise VarianceSummaryError("leave-out planning SD is non-finite")
+    return value
+
+
+def _sensitivity_sections(task_vars: list[float], task_dfs: list[int],
+                          seeded: Mapping[str, list[tuple[int, float]]]) -> tuple[dict | None, str | None]:
+    """Return (sensitivity, unreliable_reason).  Never skip an unestimable deletion."""
+    largest_i = max(range(N_TASKS), key=lambda i: float(task_vars[i]))
+    smallest_i = min(range(N_TASKS), key=lambda i: float(task_vars[i]))
+    vals: dict[str, float] = {}
+    for i, task in enumerate(TASKS):
+        vs = [float(task_vars[j]) for j in range(N_TASKS) if j != i]
+        ds = [task_dfs[j] for j in range(N_TASKS) if j != i]
+        try:
+            vals[task] = _upper_sd_for(vs, ds)
+        except VarianceSummaryError as exc:
+            return None, f"leave-one-task-out not estimable ({task}): {exc}"
+    lo_task = min(vals, key=vals.get)
+    hi_task = max(vals, key=vals.get)
+    start_vals: dict[tuple[str, int], tuple[float, str]] = {}
+    for task_i, task in enumerate(TASKS):
+        pairs = list(seeded[task])
+        if len(pairs) < 2:
+            return None, f"leave-one-start-out not computable for {task}: fewer than two pairs"
+        for idx, (_seed, _val) in enumerate(pairs):
+            remaining = [v for j, (_s, v) in enumerate(pairs) if j != idx]
+            var_rem, _ss, _res, df_rem = _pairwise(remaining)
+            if len(remaining) < 2 or not math.isfinite(var_rem) or var_rem <= 0 or df_rem <= 0:
+                return None, (
+                    f"leave-one-start-out leaves a zero or non-finite variance in {task} "
+                    "or cannot be computed")
+            vs = [float(task_vars[j]) if j != task_i else float(var_rem) for j in range(N_TASKS)]
+            ds = [task_dfs[j] if j != task_i else int(df_rem) for j in range(N_TASKS)]
+            try:
+                value = _upper_sd_for(vs, ds)
+            except VarianceSummaryError as exc:
+                return None, f"leave-one-start-out not estimable in {task}: {exc}"
+            start_vals[(task, idx)] = (value, task)
+    k_min = min(start_vals, key=lambda k: start_vals[k][0])
+    k_max = max(start_vals, key=lambda k: start_vals[k][0])
+    sensitivity = {
+        "largest_task_variance": {"task": TASKS[largest_i], "variance": _q(task_vars[largest_i])},
+        "smallest_task_variance": {"task": TASKS[smallest_i], "variance": _q(task_vars[smallest_i])},
+        "leave_one_task_out_planning_sd": {
+            "range": [_q(vals[lo_task]), _q(vals[hi_task])],
+            "min_task": lo_task, "max_task": hi_task,
+            "estimable_tasks": len(vals), "total_tasks": N_TASKS,
+        },
+        "leave_one_start_out_planning_sd": {
+            "range": [_q(start_vals[k_min][0]), _q(start_vals[k_max][0])],
+            "min_task": start_vals[k_min][1], "max_task": start_vals[k_max][1],
+            "estimable_leaves": len(start_vals),
+        },
+    }
+    return sensitivity, None
+
+
 def summarize_audits(audits: Mapping[str, Any], roster: Mapping[str, Any] | None) -> dict:
     """Return the blinded variance summary; never include uncentred/arm values."""
     if roster is None:
         raise VarianceSummaryError("the roster is required; a summary without it is refused")
-    diffs, support, failures, missing_by, missing_arm_count, has_roster, seeded = \
-        _paired_differences(audits, roster)
+    data = _paired_differences(audits, roster)
+    diffs = data["diffs"]
+    support = data["support"]
+    failures = data["failures"]
+    missing_by = data["missing_by"]
+    missing_arm_count = data["missing_arm_count"]
+    valid_arm_count = data["valid_arm_count"]
+    assigned_arm_count = data["assigned_arm_count"]
+    seeded = data["seeded_pairs"]
     task_rows: list[dict[str, Any]] = []
     task_vars: list[float | None] = []
     task_dfs: list[int] = []
-    task_sums: list[float] = []
     degenerate = False
     for task in TASKS:
         values = diffs[task]
@@ -327,10 +486,9 @@ def summarize_audits(audits: Mapping[str, Any], roster: Mapping[str, Any] | None
         largest = max((abs(r) for r in residuals), default=None)
         if n < 2 or not math.isfinite(variance) or variance <= 0:
             degenerate = True
-            variance = None if n < 2 or not math.isfinite(variance) else None
+            variance = None
         task_vars.append(variance)
         task_dfs.append(df)
-        task_sums.append(ss if variance is not None else float("nan"))
         row = {
             "task": task,
             "sample_variance": None if variance is None else _q(variance),
@@ -341,24 +499,36 @@ def summarize_audits(audits: Mapping[str, Any], roster: Mapping[str, Any] | None
         }
         task_rows.append(row)
 
-    reliable = (all(v is not None and v > 0 for v in task_vars) and all(d > 0 for d in task_dfs))
-    missing_total = missing_arm_count if has_roster else 0
-    if has_roster and missing_arm_count > 0:
+    reliable = all(v is not None and v > 0 for v in task_vars) and all(d > 0 for d in task_dfs)
+    complete_pairs = int(sum(support.values()))
+    if missing_arm_count > 0:
         status = "MISSING"
         reason = "one or more assigned arms are absent or unusable; no N or planning SD issued"
     elif degenerate or not reliable:
         status = "DEGENERATE"
         reason = "a task has fewer than two complete pairs or zero/non-finite variance; no N or planning SD issued"
+    elif (assigned_arm_count != 112 or valid_arm_count != 112 or complete_pairs != 56
+          or any(support[task] != 8 for task in TASKS)):
+        status = "INCOMPLETE"
+        reason = "sizing requires 112 verified arms and 56 complete pairs, eight per task; no N or planning SD issued"
     else:
         status = "OK"
         reason = "all seven tasks have positive reliable variance"
+    sensitivity = None
+    if status == "OK":
+        sensitivity, unreliable = _sensitivity_sections(
+            [float(v) for v in task_vars], task_dfs, seeded)
+        if unreliable is not None:
+            status = "UNRELIABLE_VARIANCE"
+            reason = f"{unreliable}; no N, planning SD or sensitivity number issued"
     summary: dict[str, Any] = {
         "schema": SCHEMA,
         "k": K,
         "status": status,
         "status_reason": reason,
         "tasks": task_rows,
-        "support_count": int(sum(support.values())),
+        "support_count": complete_pairs,
+        "complete_pair_count": complete_pairs,
         "failure_count": int(sum(failures.values())),
         "largest_abs_centred_residual": _q(max(
             (row["largest_abs_centred_residual"] for row in task_rows
@@ -372,17 +542,17 @@ def summarize_audits(audits: Mapping[str, Any], roster: Mapping[str, Any] | None
         "upper_90_variance_allowance": None,
         "upper_planning_sd": None,
     }
-    if has_roster:
-        summary["assigned_arm_count"] = 112
-        summary["missing_arm_count"] = int(missing_arm_count)
-        nested_missing = {t: {a: dict(sorted(c.items())) for a, c in sorted(v.items())}
-                          for t, v in sorted(missing_by.items())}
-        summary["missingness"] = {
-            "by_task_arm_cause": nested_missing,
-            "by_task": {t: int(failures[t]) for t in TASKS if failures[t]},
-            "total_missing_arms": int(missing_arm_count),
-        }
-        summary["missing_by_task_arm_cause"] = nested_missing
+    summary["assigned_arm_count"] = int(assigned_arm_count)
+    summary["valid_arm_count"] = int(valid_arm_count)
+    summary["missing_arm_count"] = int(missing_arm_count)
+    nested_missing = {t: {a: dict(sorted(c.items())) for a, c in sorted(v.items())}
+                      for t, v in sorted(missing_by.items())}
+    summary["missingness"] = {
+        "by_task_arm_cause": nested_missing,
+        "by_task": {t: int(failures[t]) for t in TASKS if failures[t]},
+        "total_missing_arms": int(missing_arm_count),
+    }
+    summary["missing_by_task_arm_cause"] = nested_missing
     if status == "OK":
         rms, upper_sd, df_eff = _upper_planning_sd([float(v) for v in task_vars], task_dfs)
         pooled_variance = math.fsum(float(v) for v in task_vars) / N_TASKS
@@ -397,71 +567,8 @@ def summarize_audits(audits: Mapping[str, Any], roster: Mapping[str, Any] | None
             "starts_per_task": int(n_per_task),
             "starts_total": int(starts_total),
             "planning_power": _q(power_at_n),
+            "sensitivity": sensitivity,
         })
-        # Blinded sensitivity (only for a complete reliable OK summary)
-        largest_i = max(range(N_TASKS), key=lambda i: float(task_vars[i]))
-        smallest_i = min(range(N_TASKS), key=lambda i: float(task_vars[i]))
-        lot_min = lot_max = None
-        lo_task = hi_task = None
-        def upper_sd_for(vs: list[float], ds: list[int]) -> float:
-            if len(vs) == 0 or any(v <= 0 or not math.isfinite(v) for v in vs) or any(d <= 0 for d in ds):
-                raise VarianceSummaryError("leave-out variance not estimable")
-            pv = math.fsum(vs) / len(vs)
-            num = math.fsum(vs) ** 2
-            den = math.fsum((v * v) / d for v, d in zip(vs, ds))
-            dfe = num / den
-            chi = float(stats.chi2.ppf(UPPER_CHI2_QUANTILE, dfe))
-            return math.sqrt(pv * dfe / chi)
-        vals = {}
-        for i, task in enumerate(TASKS):
-            vs = [float(task_vars[j]) for j in range(N_TASKS) if j != i]
-            ds = [task_dfs[j] for j in range(N_TASKS) if j != i]
-            try:
-                vals[task] = upper_sd_for(vs, ds)
-            except VarianceSummaryError:
-                vals[task] = None
-        valid_vals = {k: v for k, v in vals.items() if v is not None}
-        if valid_vals:
-            lo_task = min(valid_vals, key=valid_vals.get)
-            hi_task = max(valid_vals, key=valid_vals.get)
-            lot_min, lot_max = valid_vals[lo_task], valid_vals[hi_task]
-        start_vals = {}
-        for task_i, task in enumerate(TASKS):
-            pairs = list(seeded[task])
-            if len(pairs) < 3:
-                continue
-            for idx, (_seed, _val) in enumerate(pairs):
-                remaining = [v for j, (_s, v) in enumerate(pairs) if j != idx]
-                var_rem, _ss, _res, df_rem = _pairwise(remaining)
-                if not math.isfinite(var_rem) or var_rem <= 0 or df_rem <= 0:
-                    continue
-                vs = [float(task_vars[j]) if j != task_i else float(var_rem) for j in range(N_TASKS)]
-                ds = [task_dfs[j] if j != task_i else int(df_rem) for j in range(N_TASKS)]
-                try:
-                    start_vals[(task, idx)] = (upper_sd_for(vs, ds), task)
-                except VarianceSummaryError:
-                    continue
-        los_min, los_max = None, None
-        los_min_task, los_max_task = None, None
-        if start_vals:
-            k_min = min(start_vals, key=lambda k: start_vals[k][0])
-            k_max = max(start_vals, key=lambda k: start_vals[k][0])
-            los_min, los_min_task = start_vals[k_min][0], start_vals[k_min][1]
-            los_max, los_max_task = start_vals[k_max][0], start_vals[k_max][1]
-        summary["sensitivity"] = {
-            "largest_task_variance": {"task": TASKS[largest_i], "variance": _q(task_vars[largest_i])},
-            "smallest_task_variance": {"task": TASKS[smallest_i], "variance": _q(task_vars[smallest_i])},
-            "leave_one_task_out_planning_sd": {
-                "range": [None if lot_min is None else _q(lot_min), None if lot_max is None else _q(lot_max)],
-                "min_task": lo_task, "max_task": hi_task,
-                "estimable_tasks": len(valid_vals), "total_tasks": N_TASKS,
-            },
-            "leave_one_start_out_planning_sd": {
-                "range": [None if los_min is None else _q(los_min), None if los_max is None else _q(los_max)],
-                "min_task": los_min_task, "max_task": los_max_task,
-                "estimable_leaves": len(start_vals),
-            },
-        }
     return summary
 
 

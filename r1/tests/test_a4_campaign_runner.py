@@ -10,6 +10,10 @@ from __future__ import annotations
 import hashlib
 import inspect
 import json
+import os
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -789,24 +793,108 @@ def test_http_500_proposer_reply_is_transport_server_loss(tmp_path):
     assert "ProposerTransportLoss(server_5xx)" in (terminal["error"] or "")
 
 
-def test_search_limit_hit_raises_as_infrastructure_stop_not_training_failure(tmp_path):
-    doc = _manifest_doc("L", max_attempts=2)
-    from autoresearch.worker.base import WorkerResult
+def _pid_gone(pid: int) -> bool:
+    for _ in range(100):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        except PermissionError:
+            return False
+        time.sleep(0.01)
+    return False
 
-    class TimeoutWorker:
-        mode = "timeout_worker"
-        def __init__(self, node):
-            self._node_root = node
+
+def test_search_limit_wrapper_hard_deadline_both_methods_and_process_group(tmp_path):
+    class LateSuccess:
+        def run_trial(self, *a, **k):
+            time.sleep(0.12)
+            return "late-ok"
+
+        def run_trial_at_seed(self, *a, **k):
+            time.sleep(0.12)
+            return "late-ok"
+
+    class LateException:
+        def run_trial(self, *a, **k):
+            time.sleep(0.12)
+            raise RuntimeError("late failure")
+
+        def run_trial_at_seed(self, *a, **k):
+            time.sleep(0.12)
+            raise RuntimeError("late failure")
+
+    class EndlessChild:
+        def __init__(self, pid_file: Path):
+            self.pid_file = pid_file
+            self.child_pid = None
+
+        def _run(self):
+            proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+            self.pid_file.write_text(str(proc.pid) + "\n")
+            time.sleep(30)
+            return "never"
+
+        def run_trial(self, *a, **k):
+            return self._run()
+
+        def run_trial_at_seed(self, *a, **k):
+            return self._run()
+
+    class FastMessageWorker:
+        def __init__(self):
             self._timeout = 3600.0
-        def run_trial(self, proposal, node_spec, budget_index):
-            return WorkerResult(worker_mode=self.mode, changed_files=(), success=False,
+
+        def run_trial(self, *a, **k):
+            from autoresearch.worker.base import WorkerResult
+            return WorkerResult(worker_mode="fast", changed_files=(), success=False,
                                 parsed_metrics={}, raw_log_ref="", patch_ref="",
                                 git_commit_before="b", git_commit_after="b",
                                 failure_message="run_command timed out after 600.0s")
+
+        def run_trial_at_seed(self, *a, **k):
+            return self.run_trial(*a, **k)
+
+    for method in ("run_trial", "run_trial_at_seed"):
+        for worker in (LateSuccess(), LateException()):
+            wrapped = R._SearchLimitWorker(worker, limit_s=0.04)
+            with pytest.raises(R.WorkerLimitHit):
+                getattr(wrapped, method)(None, None, 0)
+        pid_file = tmp_path / f"child-{method}.pid"
+        wrapped = R._SearchLimitWorker(EndlessChild(pid_file), limit_s=0.08)
+        with pytest.raises(R.WorkerLimitHit):
+            getattr(wrapped, method)(None, None, 0)
+        pid = int(pid_file.read_text().strip())
+        assert _pid_gone(pid), f"process group child {pid} survived the limit hit"
+    # A fast worker whose message says timeout is not a limit hit, and no private
+    # attribute is modified or trusted.
+    fast = FastMessageWorker()
+    wrapped = R._SearchLimitWorker(fast, limit_s=0.5)
+    result = wrapped.run_trial(None, None, 0)
+    assert result.failure_message.startswith("run_command timed out")
+    assert fast._timeout == 3600.0
+    # The 600 s default is read from the module at construction time.
+    assert R._SearchLimitWorker(fast)._limit_s == R.SEARCH_RUN_LIMIT_S
+
+
+def test_search_limit_hit_raises_as_infrastructure_stop_not_training_failure(tmp_path, monkeypatch):
+    doc = _manifest_doc("L", max_attempts=2)
+
+    class HangingWorker:
+        mode = "hanging_worker"
+
+        def __init__(self, node):
+            self._node_root = node
+
+        def run_trial(self, proposal, node_spec, budget_index):
+            time.sleep(0.3)
+            return None
+
         def run_trial_at_seed(self, proposal, node_spec, budget_index, **kw):
             return self.run_trial(proposal, node_spec, budget_index)
 
-    term = _run(tmp_path, "limit", doc, worker_factory=lambda n, s: TimeoutWorker(n))
+    monkeypatch.setattr(R, "SEARCH_RUN_LIMIT_S", 0.08)
+    term = _run(tmp_path, "limit", doc, worker_factory=lambda n, s: HangingWorker(n))
     assert term["status"] == "INFRASTRUCTURE_STOP"
     assert term["retry_allowed"] is False and term["stop_class"] == "limit_hit"
     assert term["error"] == "WorkerLimitHit"
@@ -816,6 +904,21 @@ def test_search_limit_hit_raises_as_infrastructure_stop_not_training_failure(tmp
         R.check_retry_allowed(Path(term["out_dir"]) / "terminal.json",
                               manifest_sha256=term["manifest_sha256"], attempt=2,
                               max_attempts=2)
+
+
+def test_pair_deadline_ends_campaign_before_operation_exceeding_remaining_allowance(tmp_path):
+    doc = _manifest_doc("L", max_attempts=2)
+    term = _run(
+        tmp_path, "deadline", doc,
+        limits={"charged_runs_first": 20, "charged_runs_retry": 20,
+                "manager_requests_first": 80, "manager_requests_retry": 80,
+                "pair_hours_first": 25.1, "pair_hours_retry": 2.5},
+        prior_usage={"charged_runs_first": 0, "manager_requests_first": 0,
+                     "pair_hours_first": 0.0},
+        pair_deadline=time.monotonic() + 1.0,
+    )
+    assert term["status"] == "BUDGET_STOP" and term["stop_class"] == "budget_stop"
+    assert term["spending"]["worker_runs"] == 0
 
 
 def test_synchronous_budget_stop_and_manifest_bindings_required(tmp_path):
@@ -987,7 +1090,7 @@ def test_card18_unknown_stop_is_scientific_on_real_runner(tmp_path):
     assert mismatch["stop_class"] not in R.OPERATIONAL_STOP_CLASSES
 
 
-def test_card18_early_final_snapshots_limit_budget_and_lost_service(tmp_path, sidecar):
+def test_card18_early_final_snapshots_limit_budget_and_lost_service(tmp_path, sidecar, monkeypatch):
     sc, url = sidecar
     model_path, model_sha = _write_x_model(tmp_path)
     from autoresearch.worker.base import WorkerResult
@@ -1000,10 +1103,8 @@ def test_card18_early_final_snapshots_limit_budget_and_lost_service(tmp_path, si
         def _run(self, proposal, node_spec, budget_index):
             self.calls += 1
             if self.calls > 1:
-                return WorkerResult(worker_mode=self.mode, changed_files=(), success=False,
-                                    parsed_metrics={}, raw_log_ref="", patch_ref="",
-                                    git_commit_before="b", git_commit_after="b",
-                                    failure_message="run_command timed out after 600.0s")
+                time.sleep(0.4)
+                return super().run_trial(proposal, node_spec, budget_index)
             return super().run_trial(proposal, node_spec, budget_index)
 
         def run_trial(self, proposal, node_spec, budget_index):
@@ -1015,9 +1116,11 @@ def test_card18_early_final_snapshots_limit_budget_and_lost_service(tmp_path, si
     base = _manifest_doc("F", sidecar_url=url, sidecar_digest=sc.digest,
                          x_model_path=model_path, x_model_sha=model_sha, seed=7555,
                          arm_order=["F", "X"], max_attempts=2)
-    # Limit hit: valid early incumbent snapshot.
-    limit_term = _run(tmp_path, "early-limit", base,
-                      worker_factory=lambda n, s: LimitAfterOne(n))
+    # Limit hit: valid early incumbent snapshot (wall clock measured by the wrapper).
+    with monkeypatch.context() as mp:
+        mp.setattr(R, "SEARCH_RUN_LIMIT_S", 0.08)
+        limit_term = _run(tmp_path, "early-limit", base,
+                          worker_factory=lambda n, s: LimitAfterOne(n))
     assert limit_term["status"] == "INFRASTRUCTURE_STOP" and limit_term["stop_class"] == "limit_hit"
     limit_final = Path(limit_term["campaign_dir"]) / "snapshots" / "final.json"
     assert limit_final.is_file()

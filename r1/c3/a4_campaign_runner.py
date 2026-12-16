@@ -27,7 +27,10 @@ import hashlib
 import json
 import math
 import os
+import pickle
 import re
+import signal
+import tempfile
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -172,16 +175,6 @@ def classify_stop_class(error: Any = None, exception: BaseException | None = Non
     return DEFAULT_UNCLASSIFIED_STOP_CLASS
 
 
-def _is_limit_result(result: Any) -> bool:
-    if result is None:
-        return False
-    message = str(getattr(result, "failure_message", "") or "")
-    low = message.lower()
-    if "timed out" in low or "timeout" in low:
-        return True
-    return False
-
-
 def _write_private_error(out: Path, cdir: Path | None, text: str) -> str | None:
     target = (cdir / "error_private.txt") if cdir is not None and cdir.is_dir() else (out / "error_private.txt")
     try:
@@ -206,7 +199,8 @@ class BudgetGuard:
     """
 
     def __init__(self, limits: Mapping[str, Any] | None, attempt: int,
-                 prior_usage: Mapping[str, Any] | None = None):
+                 prior_usage: Mapping[str, Any] | None = None,
+                 deadline_monotonic: float | None = None):
         s = "first" if int(attempt) == 1 else "retry"
         limits = limits or {}
         prior = prior_usage or {}
@@ -217,6 +211,9 @@ class BudgetGuard:
         self.requests = int(prior.get(f"manager_requests_{s}", prior.get("manager_requests", 0)) or 0)
         self.prior_hours = float(prior.get(f"pair_hours_{s}", prior.get("pair_hours", 0.0)) or 0.0)
         self.started = time.monotonic()
+        self.deadline = None if deadline_monotonic is None else float(deadline_monotonic)
+        if self.deadline is not None and not math.isfinite(self.deadline):
+            raise RunnerError("pair-hours deadline must be finite")
         self.last_operation_s = 0.0
         self.enabled = bool(limits)
         timeout = limits.get("manager_request_timeout_s", MANAGER_REQUEST_TIMEOUT_S)
@@ -243,7 +240,12 @@ class BudgetGuard:
         if self.max_runs is not None and operation == "worker_run":
             if self.runs + 1 > int(self.max_runs):
                 raise BudgetStop("charged_runs")
-        if self.max_hours is not None:
+        if self.deadline is not None:
+            room = self._reserve_hours(operation)
+            remaining_hours = (self.deadline - time.monotonic()) / 3600.0
+            if remaining_hours <= 0 or remaining_hours + 1e-12 < room:
+                raise BudgetStop("pair_hours")
+        elif self.max_hours is not None:
             limit = float(self.max_hours)
             room = self._reserve_hours(operation)
             if limit <= 0 or self.elapsed_hours() + room > limit + 1e-12:
@@ -277,33 +279,217 @@ class _BudgetedManager:
 
 
 class _SearchLimitWorker:
-    """Wrap a worker: 600 s limit hit raises immediately and never becomes a training result."""
+    """Wrap a worker with a hard wall-clock limit measured by this wrapper.
 
-    def __init__(self, inner: Any, limit_s: float = SEARCH_RUN_LIMIT_S):
+    Each ``run_trial`` / ``run_trial_at_seed`` call runs in its own child process
+    group.  The parent measures wall clock with ``time.monotonic``; a call that has
+    not returned within ``limit_s`` is ended by killing its process group and raises
+    ``WorkerLimitHit``.  A late success and a late exception also raise
+    ``WorkerLimitHit``.  No failure-message text and no private worker attribute is
+    trusted or modified.
+    """
+
+    def __init__(self, inner: Any, limit_s: float | None = None):
         self._inner = inner
-        self._limit_s = float(limit_s)
-        timeout = getattr(inner, "_timeout", None)
-        if isinstance(timeout, (int, float)) and timeout > self._limit_s:
-            try:
-                setattr(inner, "_timeout", self._limit_s)
-            except Exception:  # pragma: no cover - read-only worker attribute
-                pass
+        self._limit_s = float(SEARCH_RUN_LIMIT_S if limit_s is None else limit_s)
+        if not math.isfinite(self._limit_s) or self._limit_s <= 0:
+            raise RunnerError("search run limit must be positive and finite")
 
     def __getattr__(self, name: str):
         return getattr(self._inner, name)
 
-    def _check(self, result: Any):
-        if _is_limit_result(result):
-            raise WorkerLimitHit(f"search run limit hit after {self._limit_s}s")
-        return result
+    def _kill_group(self, pid: int) -> None:
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+
+    @staticmethod
+    def _picklable_state(obj: Any) -> dict:
+        state: dict = {}
+        try:
+            raw = dict(vars(obj))
+        except TypeError:
+            return state
+        for key, value in raw.items():
+            if key.startswith("__"):
+                continue
+            try:
+                pickle.dumps(value)
+            except Exception:
+                continue
+            state[key] = value
+        return state
+
+    @staticmethod
+    def _apply_state(obj: Any, before: Mapping[str, Any], after: Mapping[str, Any]) -> None:
+        try:
+            current = vars(obj)
+        except TypeError:
+            return
+        for key, value in after.items():
+            if key not in before:
+                current[key] = value
+                continue
+            old = before[key]
+            try:
+                same = bool(old == value)
+            except Exception:
+                same = False
+            if not same:
+                current[key] = value
+
+    def _call_with_deadline(self, method: str, *args, **kwargs):
+        before_state = self._picklable_state(self._inner)
+        fd, tmp_name = tempfile.mkstemp(prefix="a4-run-", suffix=".pickle")
+        os.close(fd)
+        try:
+            pid = os.fork()
+        except OSError:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise
+        if pid == 0:
+            try:
+                os.setsid()
+            except OSError:
+                pass
+            try:
+                result = getattr(self._inner, method)(*args, **kwargs)
+                after = self._picklable_state(self._inner)
+                payload: tuple = ("ok", result, after)
+                try:
+                    pickle.dumps(payload)
+                except Exception:
+                    payload = ("ok_unpicklable", type(result).__name__)
+            except BaseException as exc:  # noqa: BLE001 - propagated to the parent
+                after = self._picklable_state(self._inner)
+                try:
+                    payload = ("err", exc, after)
+                    pickle.dumps(payload)
+                except Exception:
+                    attrs: dict = {}
+                    status = getattr(exc, "status_code", None)
+                    if isinstance(status, int) and not isinstance(status, bool):
+                        attrs["status_code"] = status
+                    response = getattr(exc, "response", None)
+                    rstatus = getattr(response, "status_code", None)
+                    if isinstance(rstatus, int) and not isinstance(rstatus, bool):
+                        attrs["response_status_code"] = rstatus
+                    stop_cls = getattr(exc, "stop_class", None)
+                    if isinstance(stop_cls, str) and stop_cls.strip():
+                        attrs["stop_class"] = stop_cls.strip()
+                    attempts = getattr(exc, "llm_call_attempts", None)
+                    if isinstance(attempts, list):
+                        safe_attempts = []
+                        for attempt_row in attempts:
+                            if isinstance(attempt_row, Mapping):
+                                row = {k: v for k, v in attempt_row.items()
+                                       if isinstance(k, str) and isinstance(v, (str, int, float, bool, type(None)))}
+                                safe_attempts.append(row)
+                        attrs["llm_call_attempts"] = safe_attempts
+                    try:
+                        payload = ("err_proxy", type(exc).__name__, str(exc), attrs, after)
+                        pickle.dumps(payload)
+                    except Exception:
+                        payload = ("err_unpicklable", type(exc).__name__, str(exc))
+            try:
+                with open(tmp_name, "wb") as fh:
+                    pickle.dump(payload, fh, protocol=pickle.HIGHEST_PROTOCOL)
+                    fh.flush()
+                    os.fsync(fh.fileno())
+            except BaseException:
+                pass
+            os._exit(0)
+        started = time.monotonic()
+        deadline = started + self._limit_s
+        timed_out = False
+        status = None
+        while True:
+            try:
+                done_pid, status = os.waitpid(pid, os.WNOHANG)
+            except ChildProcessError:
+                done_pid, status = pid, 0
+                break
+            now = time.monotonic()
+            if done_pid == pid:
+                break
+            if now >= deadline:
+                timed_out = True
+                self._kill_group(pid)
+                try:
+                    os.waitpid(pid, 0)
+                except ChildProcessError:
+                    pass
+                break
+            time.sleep(min(0.005, max(0.0, deadline - now)))
+        elapsed = time.monotonic() - started
+        try:
+            raw = Path(tmp_name).read_bytes()
+        except OSError:
+            raw = b""
+        finally:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+        if timed_out or elapsed > self._limit_s:
+            raise WorkerLimitHit(f"search run exceeded {self._limit_s:g}s wall clock")
+        if not raw:
+            raise RunnerError(f"worker call {method} ended without a result")
+        try:
+            payload = pickle.loads(raw)
+        except Exception as exc:
+            raise RunnerError(f"worker call {method} returned an unreadable result") from exc
+        if not isinstance(payload, tuple) or not payload:
+            raise RunnerError("worker call returned an invalid payload")
+        kind = payload[0]
+        if kind == "ok":
+            if len(payload) > 2 and isinstance(payload[2], Mapping):
+                self._apply_state(self._inner, before_state, payload[2])
+            return payload[1]
+        if kind == "ok_unpicklable":
+            raise RunnerError(f"worker call {method} returned an unpicklable {payload[1]}")
+        if kind == "err":
+            if len(payload) > 2 and isinstance(payload[2], Mapping):
+                self._apply_state(self._inner, before_state, payload[2])
+            exc = payload[1]
+            if isinstance(exc, BaseException):
+                raise exc
+            raise RunnerError("worker call returned an invalid exception object")
+        if kind == "err_proxy":
+            name, text, attrs = str(payload[1]), str(payload[2]), payload[3]
+            if len(payload) > 4 and isinstance(payload[4], Mapping):
+                self._apply_state(self._inner, before_state, payload[4])
+            cls = type(name, (Exception,), {})
+            exc = cls(text)
+            if isinstance(attrs, Mapping):
+                if "status_code" in attrs:
+                    setattr(exc, "status_code", attrs["status_code"])
+                if "response_status_code" in attrs:
+                    exc.response = type("Response", (), {"status_code": attrs["response_status_code"]})()
+                if "llm_call_attempts" in attrs:
+                    setattr(exc, "llm_call_attempts", attrs["llm_call_attempts"])
+                if "stop_class" in attrs:
+                    setattr(exc, "stop_class", attrs["stop_class"])
+            raise exc
+        if kind == "err_unpicklable":
+            raise RunnerError(f"worker call raised {payload[1]}: {payload[2]}")
+        raise RunnerError("worker call returned an unknown payload")
 
     def run_trial(self, *args, **kwargs):
-        return self._check(self._inner.run_trial(*args, **kwargs))
+        return self._call_with_deadline("run_trial", *args, **kwargs)
 
     def run_trial_at_seed(self, *args, **kwargs):
         if not hasattr(self._inner, "run_trial_at_seed"):
             raise AttributeError("run_trial_at_seed")
-        return self._check(self._inner.run_trial_at_seed(*args, **kwargs))
+        return self._call_with_deadline("run_trial_at_seed", *args, **kwargs)
 
 
 class _BudgetedWorker:
@@ -995,7 +1181,8 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
                      attempt: int = 1,
                      limits: Mapping[str, Any] | None = None,
                      prior_usage: Mapping[str, Any] | None = None,
-                     runtime_state: dict | None = None):
+                     runtime_state: dict | None = None,
+                     pair_deadline_monotonic: float | None = None):
     """Thin controller-substituted wrapper over ``adapter.make_campaign_factory``.
 
     The released factory accepts no injected controller; this reproduces its body with the
@@ -1011,7 +1198,7 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
     pins = info.pins
     base_dir = info.base_dir
     guard = BudgetGuard(limits if limits is not None else info.doc.get("a4", {}).get("limits"),
-                        attempt, prior_usage)
+                        attempt, prior_usage, deadline_monotonic=pair_deadline_monotonic)
 
     def build_worker(node_dir: Path, seed: int) -> Any:
         if worker_factory is not None:
@@ -1198,7 +1385,8 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
                                repo_root: Path | str | None = None,
                                job_id: str | None = None,
                                limits: Mapping[str, Any] | None = None,
-                               prior_usage: Mapping[str, Any] | None = None) -> dict:
+                               prior_usage: Mapping[str, Any] | None = None,
+                               pair_deadline: float | None = None) -> dict:
     """Run one §4A campaign attempt through the released D.3 chunk/recorder path.
 
     Manifest validation, launcher job id, input binding files, pin+cache+hardware
@@ -1287,6 +1475,7 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
         tokenizers=tokenizers, capture=captured,
         attempt=attempt, limits=effective_limits,
         prior_usage=effective_prior_usage, runtime_state=run_state,
+        pair_deadline_monotonic=pair_deadline,
     )
     status, retry_allowed, error, stop_class = "COMPLETE", False, None, None
     private_error = None
