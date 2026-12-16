@@ -64,7 +64,7 @@ Donor support fails by counts alone: fine map 10 of 24 reachable cells and 14 of
 | Scripts: first pair, continuation, resume, audit, summary, publication | c4b6eace…, b4881760…, 79ab1aeb…, 115ea1c2…, 72b38578…, e469a9a0…; full digests in reports compute -21 and -22 |
 | Output root | `/work/dwong/pbc-20261216-19-a4` |
 
-Inputs of this case: both pin files (they differ only in the admitted ids and the audit fits), the summary program, excerpts of runner and batch for limits, stops, bindings and retry, the job entry point, and the evidence of compute -17 and -22. Full code is on main.
+Inputs of this case: the first-pair pin file (the two pin files differ only in the admitted ids and the audit fits), the summary program, excerpts of runner and batch for limits, stops, bindings and retry, and the evidence of compute -17 and -22. Full code is on main.
 
 Campaign: 20 charged runs, 80 manager requests, two verify runs. Both arms run the released controller; only the forecast source differs.
 
