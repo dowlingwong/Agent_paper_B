@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261216-21` §4A: pair-hours across jobs** (small) | accepted and on main: … -18, -19, -20 (bd37dcd40) |
-| **Compute** | `compute/20261216-23` part 2: hours and audit counters across jobs now; final pins and scripted run after local -21; Kev fold fits (18 of 27 at 19:28), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -22, -23 part 1; -07 STOP |
+| **Local** | nothing open | accepted and on main: … -19, -20, -21 (361e40628) |
+| **Compute** | **`compute/20261216-23` part 2, GO: final §4A pins at 361e40628 and scripted run**; Kev fold fits (18 of 27 at 19:28), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -22, -23 part 1; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05, -07 (manuscript main 17f6f11) |
 | **Science** | next: §4A pilot v3 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**20:44 — Local -21 accepted**, main 361e40628 (192 = 192 known ids, D8 ok). §4A code is complete; stage v3 is drafted and waits for the final pins and the scripted run of compute -23.
 
 **19:45 — Local -20 accepted**, main bd37dcd40 (192 = 192 known ids in the D.3b harness, D8 ok). Acceptance found one gap: hours of earlier jobs on the same root are only partly counted (local -21). Audit ceiling stays 2,240 fits, plan 1,680. §4A v3 follows after -21 and the pins.
 
