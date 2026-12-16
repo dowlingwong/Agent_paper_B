@@ -1,0 +1,66 @@
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== missing_colon.out ===
+=== missing_colon.err ===
+STOP: --forecast-digests-commit must be COMMIT:PATH
+=== bad_path.out ===
+=== bad_path.err ===
+STOP: --forecast-digests-commit PATH must be a clean relative file path
+=== local_only.out ===
+=== local_only.err ===
+STOP: forecast-digests commit c53a6d2c3cd0d2a2f0a6b7694c9f493a5d46c297 is not contained in origin/coord/coordinator: commit is not contained in origin/coord/coordinator
+=== other_branch.out ===
+=== other_branch.err ===
+STOP: forecast-digests commit 0309ca9ae6bf192a399e82b909356aa3d26206ce is not contained in origin/coord/coordinator: commit is not contained in origin/coord/coordinator
+=== missing_path.out ===
+=== missing_path.err ===
+STOP: forecast-digests commit 93ac9dabb970b399de5942f6bcad0c63344e4c04 or path reports/20261216-4a-pilot-stage-v3/missing.json not found in /tmp/pbc-20261216-23b-check/root/src: fatal: path 'reports/20261216-4a-pilot-stage-v3/missing.json' does not exist in '93ac9dabb970b399de5942f6bcad0c63344e4c04'
+=== directory_path.out ===
+=== directory_path.err ===
+STOP: published forecast-digests path reports/20261216-4a-pilot-stage-v3 in 93ac9dabb970b399de5942f6bcad0c63344e4c04 is not a file
+=== valid_accept2.out ===
+=== valid_accept2.err ===
+STOP: audit output directory already exists: /tmp/pbc-20261216-23b-check/root/audit/test-23b-ok
+=== function_check.out ===
+{"commit": "93ac9dabb970b399de5942f6bcad0c63344e4c04", "entries": 5, "path": "reports/20261216-4a-pilot-stage-v3/forecast-digests.json", "sha256": "15482d2d8113f2ac0a80c1d259ada6537bda9035ae7a9f414ac7a41f9244052e"}
+=== function_check.err ===
+=== bind.out ===
+{"checked_utc": "2026-12-16T18:37:12Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-23b-check/bindroot\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-23b-check/bindroot\"); print(s.f_favail)'", "free_bytes": 119977050112, "free_entries": 230604790, "multiplier": 2, "pass": true, "remaining_audit_fits": 40, "remaining_campaigns": 0, "remaining_need_bytes": 343238, "remaining_need_entries": 214, "required_free_bytes": 686476, "required_free_entries": 428, "root": "/tmp/pbc-20261216-23b-check/bindroot", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "audit_cpu": {
+  "used_child_cpu_seconds": 0.0
+ },
+ "audit_cpu_seconds_used_prior": 0.0,
+ "audit_records_sha256": "4e3f871eaa80821d5ba4297f368f3ce4c9dd408f326ff4f60ac1bee94a42cdf6",
+ "campaigns": 0,
+ "cpu_receipt": "/tmp/pbc-20261216-23b-check/bindroot/audit/test-23b-bind/audit-cpu-resume-receipt.json",
+ "failures": 0,
+ "forecast_digests_binding": "/tmp/pbc-20261216-23b-check/bindroot/audit/test-23b-bind/forecast-digests-binding.json",
+ "forecast_digests_commit": "93ac9dabb970b399de5942f6bcad0c63344e4c04",
+ "forecast_digests_path": "reports/20261216-4a-pilot-stage-v3/forecast-digests.json",
+ "forecast_digests_sha256": "15482d2d8113f2ac0a80c1d259ada6537bda9035ae7a9f414ac7a41f9244052e",
+ "job_id": "test-23b-bind",
+ "out": "/tmp/pbc-20261216-23b-check/bindroot/audit/test-23b-bind/out",
+ "plan": "/tmp/pbc-20261216-23b-check/bindroot/audit/test-23b-bind/audit-plan.json",
+ "plan_sha256": "323352dcd2ef8a8a55652405acd66a5e94d56eda22b9ce3e7d43b7bca4143a87",
+ "starts": 0,
+ "status": "COMPLETE"
+}
+=== bind.err ===
+=== binding ===
+{
+ "campaigns_checked": 2,
+ "checked_utc": "2026-12-16T18:37:12Z",
+ "forecast_digests_commit": "93ac9dabb970b399de5942f6bcad0c63344e4c04",
+ "forecast_digests_file_sha256": "15482d2d8113f2ac0a80c1d259ada6537bda9035ae7a9f414ac7a41f9244052e",
+ "forecast_digests_path": "reports/20261216-4a-pilot-stage-v3/forecast-digests.json",
+ "job_id": "test-23b-bind",
+ "plan_sha256": "323352dcd2ef8a8a55652405acd66a5e94d56eda22b9ce3e7d43b7bca4143a87",
+ "schema": "paperb_a4_forecast_digests_binding/v1"
+}
+=== fixture commits ===
+ACCEPTED=93ac9dabb970b399de5942f6bcad0c63344e4c04
+OTHER=0309ca9ae6bf192a399e82b909356aa3d26206ce
+LOCALONLY=c53a6d2c3cd0d2a2f0a6b7694c9f493a5d46c297
+=== sha ===
+a084fd1a30a0fd1809394e51bcf1ad4ba72da47fca89c4de80576fad7ef85e01  /tmp/pbc-20261216-23b-check/root/a4_job.py
