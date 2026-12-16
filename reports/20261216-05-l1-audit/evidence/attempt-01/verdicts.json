@@ -1,0 +1,92 @@
+{
+ "disclosed_leaks": [
+  {
+   "disclosure": "Track P SFT on trackp_sft/v1 used sweep-1 labels including P3-test instances (disclosed)",
+   "kind": "disclosed_p3_test_roots_used",
+   "model": "trackp_sft_v1",
+   "stage": "sft",
+   "test_roots": 45,
+   "test_roots_by_node": {
+    "digits_mlp": 5,
+    "openml_breast_w": 7,
+    "openml_climate": 6,
+    "openml_credit_approval": 5,
+    "openml_ionosphere": 6,
+    "openml_sonar": 5,
+    "openml_wdbc": 6,
+    "tabular_mlp": 5
+   }
+  },
+  {
+   "disclosure": "old trackp_sft/v1 val roots include P3-test instances",
+   "kind": "disclosed_p3_test_roots_used",
+   "model": "trackp_sft_v1",
+   "stage": "early_stopping",
+   "test_roots": 17,
+   "test_roots_by_node": {
+    "digits_mlp": 2,
+    "openml_breast_w": 2,
+    "openml_climate": 2,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 2,
+    "openml_sonar": 3,
+    "openml_wdbc": 2,
+    "tabular_mlp": 1
+   }
+  },
+  {
+   "disclosure": "old trackp_sft/v1 val roots include P3-test instances",
+   "kind": "disclosed_p3_test_roots_used",
+   "model": "trackp_sft_v1",
+   "stage": "calibration",
+   "test_roots": 17,
+   "test_roots_by_node": {
+    "digits_mlp": 2,
+    "openml_breast_w": 2,
+    "openml_climate": 2,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 2,
+    "openml_sonar": 3,
+    "openml_wdbc": 2,
+    "tabular_mlp": 1
+   }
+  },
+  {
+   "disclosure": "old trackp_sft/v1 val roots include P3-test instances",
+   "kind": "disclosed_p3_test_roots_used",
+   "model": "trackp_sft_v1",
+   "stage": "selection",
+   "test_roots": 17,
+   "test_roots_by_node": {
+    "digits_mlp": 2,
+    "openml_breast_w": 2,
+    "openml_climate": 2,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 2,
+    "openml_sonar": 3,
+    "openml_wdbc": 2,
+    "tabular_mlp": 1
+   }
+  }
+ ],
+ "open_gaps": [
+  "M1 forecasts for D3-Mini, D3-Ultra, GLiDE-27B and Nemotron 3.5 Lightning do not exist yet.",
+  "Common edit IDs/masks/price and donor matching are not computed in this metadata card.",
+  "T1/g5 roots are outside this T0 audit and were not opened."
+ ],
+ "planned_use_verdicts": {
+  "M1 roster": {
+   "reason": "72 independent roots (P3 train/dev), 5055 edits, 5055 measured/known outcomes, 0 unknown-action outcomes across 8 tasks. Shared edits come from P3 train/dev only; M1 adapters/model outputs are not yet present, so ranking stays exploratory and needs common edit IDs, masks and price.",
+   "verdict": "supported with limits"
+  },
+  "\u00a74A donors": {
+   "reason": "72 independent roots (P3 train/dev), 5055 edits, 5055 measured/known outcomes, 0 unknown-action outcomes across 8 tasks. Donor bank is restricted to P3 train/dev rows and excludes Track P SFT and all test/gate/predict-only inputs; donor matching strata and forecast coverage require the separately authorized replay.",
+   "verdict": "supported with limits"
+  },
+  "\u00a74F selectors": {
+   "reason": "No frozen grouped-fold out-of-fold forecasts exist for sweep1_kev, pooled_a5_kev4b or a3_lightgbm; existing fits used P3 train/dev and overlap every planned fold validation root. Refit each candidate inside each fold before ranking.",
+   "verdict": "unsupported"
+  }
+ },
+ "schema": "paperb_grouped_dev_audit/v1"
+}

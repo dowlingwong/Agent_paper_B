@@ -1,0 +1,23 @@
+	Command being timed: "/home/dwong/anaconda3/bin/python3 -B -m r1.c3.grouped_dev_audit collect --sweep1-table /ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table --sweep1-release /work/dwong/s2_release_20261123/release_sweep1_traindev --sweep1-receipt f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1 --sweep2-table /work/dwong/s2_audit_20261122/table --sweep2-release /work/dwong/s2_release_20261122/release_sweep2_traindev_v2 --sweep2-receipt de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c --out /work/dwong/paperb/grouped_dev_audit_v1/attempt-01"
+	User time (seconds): 7.46
+	System time (seconds): 4.13
+	Percent of CPU this job got: 357%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.23
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 143188
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 111551
+	Voluntary context switches: 4656
+	Involuntary context switches: 949
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 1832
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

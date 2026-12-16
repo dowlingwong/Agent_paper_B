@@ -1,0 +1,32 @@
+model	stage	used	p3_train	p3_dev	p3_test	fold0_val	fold1_val	fold2_val	test_root_leak	sources
+sweep1_kev	sft	true	48	0	0	17	16	15	false	sweep1
+sweep1_kev	normalization	false	0	0	0	0	0	0	false	
+sweep1_kev	early_stopping	true	0	24	0	7	8	9	false	sweep1
+sweep1_kev	calibration	true	0	24	0	7	8	9	false	sweep1
+sweep1_kev	threshold_fitting	false	0	0	0	0	0	0	false	
+sweep1_kev	selection	true	0	24	0	7	8	9	false	sweep1
+pooled_a5_kev4b	sft	true	48	0	0	17	16	15	false	g5,sweep1,sweep2
+pooled_a5_kev4b	normalization	false	0	0	0	0	0	0	false	
+pooled_a5_kev4b	early_stopping	true	0	24	0	7	8	9	false	g5,sweep1,sweep2
+pooled_a5_kev4b	calibration	true	0	24	0	7	8	9	false	g5,sweep1,sweep2
+pooled_a5_kev4b	threshold_fitting	false	0	0	0	0	0	0	false	
+pooled_a5_kev4b	selection	true	0	24	0	7	8	9	false	g5,sweep1,sweep2
+a3_lightgbm	sft	true	48	0	0	17	16	15	false	g5,sweep2
+a3_lightgbm	preselect_pooled_candidate_fit	true	48	0	0	17	16	15	false	g5,sweep1,sweep2
+a3_lightgbm	normalization	false	0	0	0	0	0	0	false	
+a3_lightgbm	early_stopping	false	0	0	0	0	0	0	false	
+a3_lightgbm	calibration	true	0	24	0	7	8	9	false	g5,sweep2
+a3_lightgbm	threshold_fitting	false	0	0	0	0	0	0	false	
+a3_lightgbm	selection	true	0	24	0	7	8	9	false	g5,sweep2
+g2_constants_a2_ladder	sft	false	0	0	0	0	0	0	false	
+g2_constants_a2_ladder	normalization	false	0	0	0	0	0	0	false	
+g2_constants_a2_ladder	early_stopping	false	0	0	0	0	0	0	false	
+g2_constants_a2_ladder	calibration	false	0	0	0	0	0	0	false	
+g2_constants_a2_ladder	threshold_fitting	true	0	24	0	7	8	9	false	sweep2
+g2_constants_a2_ladder	selection	true	0	24	0	7	8	9	false	sweep2
+trackp_sft_v1	sft	true	30	21	45	16	18	17	true	sweep1
+trackp_sft_v1	normalization	false	0	0	0	0	0	0	false	
+trackp_sft_v1	early_stopping	true	7	0	17	4	2	1	true	sweep1
+trackp_sft_v1	calibration	true	7	0	17	4	2	1	true	sweep1
+trackp_sft_v1	threshold_fitting	false	0	0	0	0	0	0	false	
+trackp_sft_v1	selection	true	7	0	17	4	2	1	true	sweep1

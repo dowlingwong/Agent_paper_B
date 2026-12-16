@@ -1,0 +1,14 @@
+{
+ "checkout_commit": "5469d1f7047dc2d1b5dea919ec3ecf91962be3f6",
+ "files": {
+  "counts.json": "386132e54193116be60a5a1a8d9f99f5a6df8a0c38f8bfe7d41c8a3945092cf3",
+  "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+  "manifest.json": "8e7af9b1d400e272c2d3170cdc8be814c15c95521efd07c0ae956e28723dbb45",
+  "overlap.json": "fc9b3f782214e97d000e34173621e8a62619f3b1c4d6b27c837c6a754569b170",
+  "overlap.tsv": "43f3467e69abe5e153dd0b1592efb727a6605c44b45990cdd424df2c7fbee274",
+  "verdicts.json": "7a513939d401440f126c5009a7fc46902cb86fc1f818851bfa46d210d2ba85e0"
+ },
+ "out_dir": "/work/dwong/paperb/grouped_dev_audit_v1/attempt-01",
+ "schema": "paperb_grouped_dev_audit/v1",
+ "split_file_sha256": "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569"
+}

@@ -1,0 +1,4 @@
+HEAD=5469d1f7047dc2d1b5dea919ec3ecf91962be3f6
+origin_main=bb4ab18d339ca3e55c9e17a4b44694d5683dc5f6
+release_code_is_ancestor_of_HEAD=YES
+release_code_is_ancestor_of_origin_main=YES

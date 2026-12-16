@@ -1,0 +1,890 @@
+{
+ "disclosures": [
+  "g5 (T1) train/dev also entered the pooled fit; T1 material is outside this T0 audit and was not opened",
+  "g5 (T1) train/dev also entered the fits; T1 material is outside this T0 audit and was not opened",
+  "Track P SFT on trackp_sft/v1 used sweep-1 labels including P3-test instances (disclosed)",
+  "old trackp_sft/v1 val roots include P3-test instances",
+  "old trackp_sft/v1 val roots include P3-test instances",
+  "old trackp_sft/v1 val roots include P3-test instances"
+ ],
+ "leaks": [
+  {
+   "disclosure": "Track P SFT on trackp_sft/v1 used sweep-1 labels including P3-test instances (disclosed)",
+   "kind": "disclosed_p3_test_roots_used",
+   "model": "trackp_sft_v1",
+   "stage": "sft",
+   "test_roots": 45,
+   "test_roots_by_node": {
+    "digits_mlp": 5,
+    "openml_breast_w": 7,
+    "openml_climate": 6,
+    "openml_credit_approval": 5,
+    "openml_ionosphere": 6,
+    "openml_sonar": 5,
+    "openml_wdbc": 6,
+    "tabular_mlp": 5
+   }
+  },
+  {
+   "disclosure": "old trackp_sft/v1 val roots include P3-test instances",
+   "kind": "disclosed_p3_test_roots_used",
+   "model": "trackp_sft_v1",
+   "stage": "early_stopping",
+   "test_roots": 17,
+   "test_roots_by_node": {
+    "digits_mlp": 2,
+    "openml_breast_w": 2,
+    "openml_climate": 2,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 2,
+    "openml_sonar": 3,
+    "openml_wdbc": 2,
+    "tabular_mlp": 1
+   }
+  },
+  {
+   "disclosure": "old trackp_sft/v1 val roots include P3-test instances",
+   "kind": "disclosed_p3_test_roots_used",
+   "model": "trackp_sft_v1",
+   "stage": "calibration",
+   "test_roots": 17,
+   "test_roots_by_node": {
+    "digits_mlp": 2,
+    "openml_breast_w": 2,
+    "openml_climate": 2,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 2,
+    "openml_sonar": 3,
+    "openml_wdbc": 2,
+    "tabular_mlp": 1
+   }
+  },
+  {
+   "disclosure": "old trackp_sft/v1 val roots include P3-test instances",
+   "kind": "disclosed_p3_test_roots_used",
+   "model": "trackp_sft_v1",
+   "stage": "selection",
+   "test_roots": 17,
+   "test_roots_by_node": {
+    "digits_mlp": 2,
+    "openml_breast_w": 2,
+    "openml_climate": 2,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 2,
+    "openml_sonar": 3,
+    "openml_wdbc": 2,
+    "tabular_mlp": 1
+   }
+  }
+ ],
+ "planned_folds": {
+  "0": [
+   "digits_mlp__s144",
+   "digits_mlp__s214",
+   "digits_mlp__s224",
+   "openml_breast_w__s135",
+   "openml_breast_w__s225",
+   "openml_breast_w__s235",
+   "openml_climate__s104",
+   "openml_climate__s114",
+   "openml_climate__s204",
+   "openml_credit_approval__s130",
+   "openml_credit_approval__s140",
+   "openml_credit_approval__s240",
+   "openml_ionosphere__s113",
+   "openml_ionosphere__s183",
+   "openml_ionosphere__s273",
+   "openml_sonar__s125",
+   "openml_sonar__s165",
+   "openml_sonar__s225",
+   "openml_wdbc__s170",
+   "openml_wdbc__s200",
+   "openml_wdbc__s220",
+   "tabular_mlp__s142",
+   "tabular_mlp__s182",
+   "tabular_mlp__s222"
+  ],
+  "1": [
+   "digits_mlp__s154",
+   "digits_mlp__s194",
+   "digits_mlp__s264",
+   "openml_breast_w__s155",
+   "openml_breast_w__s165",
+   "openml_breast_w__s205",
+   "openml_climate__s124",
+   "openml_climate__s144",
+   "openml_climate__s274",
+   "openml_credit_approval__s160",
+   "openml_credit_approval__s170",
+   "openml_credit_approval__s220",
+   "openml_ionosphere__s133",
+   "openml_ionosphere__s153",
+   "openml_ionosphere__s163",
+   "openml_sonar__s105",
+   "openml_sonar__s115",
+   "openml_sonar__s155",
+   "openml_wdbc__s100",
+   "openml_wdbc__s110",
+   "openml_wdbc__s210",
+   "tabular_mlp__s112",
+   "tabular_mlp__s152",
+   "tabular_mlp__s162"
+  ],
+  "2": [
+   "digits_mlp__s104",
+   "digits_mlp__s134",
+   "digits_mlp__s164",
+   "openml_breast_w__s125",
+   "openml_breast_w__s265",
+   "openml_breast_w__s275",
+   "openml_climate__s134",
+   "openml_climate__s174",
+   "openml_climate__s184",
+   "openml_credit_approval__s100",
+   "openml_credit_approval__s110",
+   "openml_credit_approval__s260",
+   "openml_ionosphere__s203",
+   "openml_ionosphere__s243",
+   "openml_ionosphere__s263",
+   "openml_sonar__s215",
+   "openml_sonar__s255",
+   "openml_sonar__s265",
+   "openml_wdbc__s180",
+   "openml_wdbc__s260",
+   "openml_wdbc__s270",
+   "tabular_mlp__s212",
+   "tabular_mlp__s242",
+   "tabular_mlp__s252"
+  ]
+ },
+ "rows": [
+  {
+   "fold_validation_overlap": {
+    "0": 17,
+    "1": 16,
+    "2": 15
+   },
+   "model": "sweep1_kev",
+   "note": "",
+   "p3_splits": [
+    "train"
+   ],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 48
+   },
+   "sources": [
+    "sweep1"
+   ],
+   "stage": "sft",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "sweep1_kev",
+   "note": "no learned normalization in Track P prompt/SFT",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "normalization",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 7,
+    "1": 8,
+    "2": 9
+   },
+   "model": "sweep1_kev",
+   "note": "",
+   "p3_splits": [
+    "dev"
+   ],
+   "roots_by_p3_split": {
+    "dev": 24,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [
+    "sweep1"
+   ],
+   "stage": "early_stopping",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 7,
+    "1": 8,
+    "2": 9
+   },
+   "model": "sweep1_kev",
+   "note": "",
+   "p3_splits": [
+    "dev"
+   ],
+   "roots_by_p3_split": {
+    "dev": 24,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [
+    "sweep1"
+   ],
+   "stage": "calibration",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "sweep1_kev",
+   "note": "no threshold fitted for Kev",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "threshold_fitting",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 7,
+    "1": 8,
+    "2": 9
+   },
+   "model": "sweep1_kev",
+   "note": "",
+   "p3_splits": [
+    "dev"
+   ],
+   "roots_by_p3_split": {
+    "dev": 24,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [
+    "sweep1"
+   ],
+   "stage": "selection",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 17,
+    "1": 16,
+    "2": 15
+   },
+   "model": "pooled_a5_kev4b",
+   "note": "g5 (T1) train/dev also entered the pooled fit; T1 material is outside this T0 audit and was not opened",
+   "p3_splits": [
+    "train"
+   ],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 48
+   },
+   "sources": [
+    "g5",
+    "sweep1",
+    "sweep2"
+   ],
+   "stage": "sft",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "pooled_a5_kev4b",
+   "note": "no learned normalization in Track P prompt/SFT",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "normalization",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 7,
+    "1": 8,
+    "2": 9
+   },
+   "model": "pooled_a5_kev4b",
+   "note": "g5 (T1) train/dev also entered the pooled fit; T1 material is outside this T0 audit and was not opened",
+   "p3_splits": [
+    "dev"
+   ],
+   "roots_by_p3_split": {
+    "dev": 24,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [
+    "g5",
+    "sweep1",
+    "sweep2"
+   ],
+   "stage": "early_stopping",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 7,
+    "1": 8,
+    "2": 9
+   },
+   "model": "pooled_a5_kev4b",
+   "note": "g5 (T1) train/dev also entered the pooled fit; T1 material is outside this T0 audit and was not opened",
+   "p3_splits": [
+    "dev"
+   ],
+   "roots_by_p3_split": {
+    "dev": 24,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [
+    "g5",
+    "sweep1",
+    "sweep2"
+   ],
+   "stage": "calibration",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "pooled_a5_kev4b",
+   "note": "no threshold fitted for Kev",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "threshold_fitting",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 7,
+    "1": 8,
+    "2": 9
+   },
+   "model": "pooled_a5_kev4b",
+   "note": "g5 (T1) train/dev also entered the pooled fit; T1 material is outside this T0 audit and was not opened",
+   "p3_splits": [
+    "dev"
+   ],
+   "roots_by_p3_split": {
+    "dev": 24,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [
+    "g5",
+    "sweep1",
+    "sweep2"
+   ],
+   "stage": "selection",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 17,
+    "1": 16,
+    "2": 15
+   },
+   "model": "a3_lightgbm",
+   "note": "final selected sweep2_only model; g5 (T1) train/dev also entered the fits; T1 material is outside this T0 audit and was not opened",
+   "p3_splits": [
+    "train"
+   ],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 48
+   },
+   "sources": [
+    "g5",
+    "sweep2"
+   ],
+   "stage": "sft",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 17,
+    "1": 16,
+    "2": 15
+   },
+   "model": "a3_lightgbm",
+   "note": "pooled candidate fitted before PRE-SELECT on dev; g5 (T1) train/dev also entered the fits; T1 material is outside this T0 audit and was not opened",
+   "p3_splits": [
+    "train"
+   ],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 48
+   },
+   "sources": [
+    "g5",
+    "sweep1",
+    "sweep2"
+   ],
+   "stage": "preselect_pooled_candidate_fit",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "a3_lightgbm",
+   "note": "fixed feature matrix; no learned normalization",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "normalization",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "a3_lightgbm",
+   "note": "fixed 80 rounds",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "early_stopping",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 7,
+    "1": 8,
+    "2": 9
+   },
+   "model": "a3_lightgbm",
+   "note": "g5 (T1) train/dev also entered the fits; T1 material is outside this T0 audit and was not opened",
+   "p3_splits": [
+    "dev"
+   ],
+   "roots_by_p3_split": {
+    "dev": 24,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [
+    "g5",
+    "sweep2"
+   ],
+   "stage": "calibration",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "a3_lightgbm",
+   "note": "no threshold fitted for LightGBM",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "threshold_fitting",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 7,
+    "1": 8,
+    "2": 9
+   },
+   "model": "a3_lightgbm",
+   "note": "g5 (T1) train/dev also entered the fits; T1 material is outside this T0 audit and was not opened",
+   "p3_splits": [
+    "dev"
+   ],
+   "roots_by_p3_split": {
+    "dev": 24,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [
+    "g5",
+    "sweep2"
+   ],
+   "stage": "selection",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "g2_constants_a2_ladder",
+   "note": "constants fit, no training",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "sft",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "g2_constants_a2_ladder",
+   "note": "not used",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "normalization",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "g2_constants_a2_ladder",
+   "note": "not used",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "early_stopping",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "g2_constants_a2_ladder",
+   "note": "not used",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "calibration",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 7,
+    "1": 8,
+    "2": 9
+   },
+   "model": "g2_constants_a2_ladder",
+   "note": "LADDER grid over c in -3..+3 and A1/A2 soft-label means on dev",
+   "p3_splits": [
+    "dev"
+   ],
+   "roots_by_p3_split": {
+    "dev": 24,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [
+    "sweep2"
+   ],
+   "stage": "threshold_fitting",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 7,
+    "1": 8,
+    "2": 9
+   },
+   "model": "g2_constants_a2_ladder",
+   "note": "",
+   "p3_splits": [
+    "dev"
+   ],
+   "roots_by_p3_split": {
+    "dev": 24,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [
+    "sweep2"
+   ],
+   "stage": "selection",
+   "test_root_leak": false,
+   "used": true
+  },
+  {
+   "disclosure": "Track P SFT on trackp_sft/v1 used sweep-1 labels including P3-test instances (disclosed)",
+   "fold_validation_overlap": {
+    "0": 16,
+    "1": 18,
+    "2": 17
+   },
+   "model": "trackp_sft_v1",
+   "old_trackp_split": [
+    "train"
+   ],
+   "p3_splits": [
+    "old_trackp_split:train"
+   ],
+   "roots_by_p3_split": {
+    "dev": 21,
+    "test": 45,
+    "train": 30
+   },
+   "sources": [
+    "sweep1"
+   ],
+   "stage": "sft",
+   "test_root_leak": true,
+   "test_roots_by_node": {
+    "digits_mlp": 5,
+    "openml_breast_w": 7,
+    "openml_climate": 6,
+    "openml_credit_approval": 5,
+    "openml_ionosphere": 6,
+    "openml_sonar": 5,
+    "openml_wdbc": 6,
+    "tabular_mlp": 5
+   },
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "trackp_sft_v1",
+   "note": "not used",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "normalization",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "disclosure": "old trackp_sft/v1 val roots include P3-test instances",
+   "fold_validation_overlap": {
+    "0": 4,
+    "1": 2,
+    "2": 1
+   },
+   "model": "trackp_sft_v1",
+   "old_trackp_split": [
+    "val"
+   ],
+   "p3_splits": [
+    "old_trackp_split:val"
+   ],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 17,
+    "train": 7
+   },
+   "sources": [
+    "sweep1"
+   ],
+   "stage": "early_stopping",
+   "test_root_leak": true,
+   "test_roots_by_node": {
+    "digits_mlp": 2,
+    "openml_breast_w": 2,
+    "openml_climate": 2,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 2,
+    "openml_sonar": 3,
+    "openml_wdbc": 2,
+    "tabular_mlp": 1
+   },
+   "used": true
+  },
+  {
+   "disclosure": "old trackp_sft/v1 val roots include P3-test instances",
+   "fold_validation_overlap": {
+    "0": 4,
+    "1": 2,
+    "2": 1
+   },
+   "model": "trackp_sft_v1",
+   "old_trackp_split": [
+    "val"
+   ],
+   "p3_splits": [
+    "old_trackp_split:val"
+   ],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 17,
+    "train": 7
+   },
+   "sources": [
+    "sweep1"
+   ],
+   "stage": "calibration",
+   "test_root_leak": true,
+   "test_roots_by_node": {
+    "digits_mlp": 2,
+    "openml_breast_w": 2,
+    "openml_climate": 2,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 2,
+    "openml_sonar": 3,
+    "openml_wdbc": 2,
+    "tabular_mlp": 1
+   },
+   "used": true
+  },
+  {
+   "fold_validation_overlap": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "model": "trackp_sft_v1",
+   "note": "not used",
+   "p3_splits": [],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 0,
+    "train": 0
+   },
+   "sources": [],
+   "stage": "threshold_fitting",
+   "test_root_leak": false,
+   "used": false
+  },
+  {
+   "disclosure": "old trackp_sft/v1 val roots include P3-test instances",
+   "fold_validation_overlap": {
+    "0": 4,
+    "1": 2,
+    "2": 1
+   },
+   "model": "trackp_sft_v1",
+   "old_trackp_split": [
+    "val"
+   ],
+   "p3_splits": [
+    "old_trackp_split:val"
+   ],
+   "roots_by_p3_split": {
+    "dev": 0,
+    "test": 17,
+    "train": 7
+   },
+   "sources": [
+    "sweep1"
+   ],
+   "stage": "selection",
+   "test_root_leak": true,
+   "test_roots_by_node": {
+    "digits_mlp": 2,
+    "openml_breast_w": 2,
+    "openml_climate": 2,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 2,
+    "openml_sonar": 3,
+    "openml_wdbc": 2,
+    "tabular_mlp": 1
+   },
+   "used": true
+  }
+ ],
+ "schema": "paperb_grouped_dev_audit/v1",
+ "split_file_sha256": "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569"
+}

@@ -1,0 +1,646 @@
+{
+ "fold_count": 3,
+ "folds": [
+  {
+   "by_task": {
+    "digits_mlp": 3,
+    "openml_breast_w": 3,
+    "openml_climate": 3,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 3,
+    "openml_sonar": 3,
+    "openml_wdbc": 3,
+    "tabular_mlp": 3
+   },
+   "fold": 0,
+   "p3_split_counts": {
+    "dev": 7,
+    "train": 17
+   },
+   "root_count": 24,
+   "roots": [
+    "digits_mlp__s144",
+    "digits_mlp__s214",
+    "digits_mlp__s224",
+    "openml_breast_w__s135",
+    "openml_breast_w__s225",
+    "openml_breast_w__s235",
+    "openml_climate__s104",
+    "openml_climate__s114",
+    "openml_climate__s204",
+    "openml_credit_approval__s130",
+    "openml_credit_approval__s140",
+    "openml_credit_approval__s240",
+    "openml_ionosphere__s113",
+    "openml_ionosphere__s183",
+    "openml_ionosphere__s273",
+    "openml_sonar__s125",
+    "openml_sonar__s165",
+    "openml_sonar__s225",
+    "openml_wdbc__s170",
+    "openml_wdbc__s200",
+    "openml_wdbc__s220",
+    "tabular_mlp__s142",
+    "tabular_mlp__s182",
+    "tabular_mlp__s222"
+   ]
+  },
+  {
+   "by_task": {
+    "digits_mlp": 3,
+    "openml_breast_w": 3,
+    "openml_climate": 3,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 3,
+    "openml_sonar": 3,
+    "openml_wdbc": 3,
+    "tabular_mlp": 3
+   },
+   "fold": 1,
+   "p3_split_counts": {
+    "dev": 8,
+    "train": 16
+   },
+   "root_count": 24,
+   "roots": [
+    "digits_mlp__s154",
+    "digits_mlp__s194",
+    "digits_mlp__s264",
+    "openml_breast_w__s155",
+    "openml_breast_w__s165",
+    "openml_breast_w__s205",
+    "openml_climate__s124",
+    "openml_climate__s144",
+    "openml_climate__s274",
+    "openml_credit_approval__s160",
+    "openml_credit_approval__s170",
+    "openml_credit_approval__s220",
+    "openml_ionosphere__s133",
+    "openml_ionosphere__s153",
+    "openml_ionosphere__s163",
+    "openml_sonar__s105",
+    "openml_sonar__s115",
+    "openml_sonar__s155",
+    "openml_wdbc__s100",
+    "openml_wdbc__s110",
+    "openml_wdbc__s210",
+    "tabular_mlp__s112",
+    "tabular_mlp__s152",
+    "tabular_mlp__s162"
+   ]
+  },
+  {
+   "by_task": {
+    "digits_mlp": 3,
+    "openml_breast_w": 3,
+    "openml_climate": 3,
+    "openml_credit_approval": 3,
+    "openml_ionosphere": 3,
+    "openml_sonar": 3,
+    "openml_wdbc": 3,
+    "tabular_mlp": 3
+   },
+   "fold": 2,
+   "p3_split_counts": {
+    "dev": 9,
+    "train": 15
+   },
+   "root_count": 24,
+   "roots": [
+    "digits_mlp__s104",
+    "digits_mlp__s134",
+    "digits_mlp__s164",
+    "openml_breast_w__s125",
+    "openml_breast_w__s265",
+    "openml_breast_w__s275",
+    "openml_climate__s134",
+    "openml_climate__s174",
+    "openml_climate__s184",
+    "openml_credit_approval__s100",
+    "openml_credit_approval__s110",
+    "openml_credit_approval__s260",
+    "openml_ionosphere__s203",
+    "openml_ionosphere__s243",
+    "openml_ionosphere__s263",
+    "openml_sonar__s215",
+    "openml_sonar__s255",
+    "openml_sonar__s265",
+    "openml_wdbc__s180",
+    "openml_wdbc__s260",
+    "openml_wdbc__s270",
+    "tabular_mlp__s212",
+    "tabular_mlp__s242",
+    "tabular_mlp__s252"
+   ]
+  }
+ ],
+ "roots": [
+  {
+   "fold": 2,
+   "p3_split": "dev",
+   "root_id": "digits_mlp__s104",
+   "seed": 104,
+   "task": "digits_mlp"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "digits_mlp__s134",
+   "seed": 134,
+   "task": "digits_mlp"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "digits_mlp__s144",
+   "seed": 144,
+   "task": "digits_mlp"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "digits_mlp__s154",
+   "seed": 154,
+   "task": "digits_mlp"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "digits_mlp__s164",
+   "seed": 164,
+   "task": "digits_mlp"
+  },
+  {
+   "fold": 1,
+   "p3_split": "dev",
+   "root_id": "digits_mlp__s194",
+   "seed": 194,
+   "task": "digits_mlp"
+  },
+  {
+   "fold": 0,
+   "p3_split": "dev",
+   "root_id": "digits_mlp__s214",
+   "seed": 214,
+   "task": "digits_mlp"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "digits_mlp__s224",
+   "seed": 224,
+   "task": "digits_mlp"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "digits_mlp__s264",
+   "seed": 264,
+   "task": "digits_mlp"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_breast_w__s125",
+   "seed": 125,
+   "task": "openml_breast_w"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_breast_w__s135",
+   "seed": 135,
+   "task": "openml_breast_w"
+  },
+  {
+   "fold": 1,
+   "p3_split": "dev",
+   "root_id": "openml_breast_w__s155",
+   "seed": 155,
+   "task": "openml_breast_w"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_breast_w__s165",
+   "seed": 165,
+   "task": "openml_breast_w"
+  },
+  {
+   "fold": 1,
+   "p3_split": "dev",
+   "root_id": "openml_breast_w__s205",
+   "seed": 205,
+   "task": "openml_breast_w"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_breast_w__s225",
+   "seed": 225,
+   "task": "openml_breast_w"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_breast_w__s235",
+   "seed": 235,
+   "task": "openml_breast_w"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_breast_w__s265",
+   "seed": 265,
+   "task": "openml_breast_w"
+  },
+  {
+   "fold": 2,
+   "p3_split": "dev",
+   "root_id": "openml_breast_w__s275",
+   "seed": 275,
+   "task": "openml_breast_w"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_climate__s104",
+   "seed": 104,
+   "task": "openml_climate"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_climate__s114",
+   "seed": 114,
+   "task": "openml_climate"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_climate__s124",
+   "seed": 124,
+   "task": "openml_climate"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_climate__s134",
+   "seed": 134,
+   "task": "openml_climate"
+  },
+  {
+   "fold": 1,
+   "p3_split": "dev",
+   "root_id": "openml_climate__s144",
+   "seed": 144,
+   "task": "openml_climate"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_climate__s174",
+   "seed": 174,
+   "task": "openml_climate"
+  },
+  {
+   "fold": 2,
+   "p3_split": "dev",
+   "root_id": "openml_climate__s184",
+   "seed": 184,
+   "task": "openml_climate"
+  },
+  {
+   "fold": 0,
+   "p3_split": "dev",
+   "root_id": "openml_climate__s204",
+   "seed": 204,
+   "task": "openml_climate"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_climate__s274",
+   "seed": 274,
+   "task": "openml_climate"
+  },
+  {
+   "fold": 2,
+   "p3_split": "dev",
+   "root_id": "openml_credit_approval__s100",
+   "seed": 100,
+   "task": "openml_credit_approval"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_credit_approval__s110",
+   "seed": 110,
+   "task": "openml_credit_approval"
+  },
+  {
+   "fold": 0,
+   "p3_split": "dev",
+   "root_id": "openml_credit_approval__s130",
+   "seed": 130,
+   "task": "openml_credit_approval"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_credit_approval__s140",
+   "seed": 140,
+   "task": "openml_credit_approval"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_credit_approval__s160",
+   "seed": 160,
+   "task": "openml_credit_approval"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_credit_approval__s170",
+   "seed": 170,
+   "task": "openml_credit_approval"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_credit_approval__s220",
+   "seed": 220,
+   "task": "openml_credit_approval"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_credit_approval__s240",
+   "seed": 240,
+   "task": "openml_credit_approval"
+  },
+  {
+   "fold": 2,
+   "p3_split": "dev",
+   "root_id": "openml_credit_approval__s260",
+   "seed": 260,
+   "task": "openml_credit_approval"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_ionosphere__s113",
+   "seed": 113,
+   "task": "openml_ionosphere"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_ionosphere__s133",
+   "seed": 133,
+   "task": "openml_ionosphere"
+  },
+  {
+   "fold": 1,
+   "p3_split": "dev",
+   "root_id": "openml_ionosphere__s153",
+   "seed": 153,
+   "task": "openml_ionosphere"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_ionosphere__s163",
+   "seed": 163,
+   "task": "openml_ionosphere"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_ionosphere__s183",
+   "seed": 183,
+   "task": "openml_ionosphere"
+  },
+  {
+   "fold": 2,
+   "p3_split": "dev",
+   "root_id": "openml_ionosphere__s203",
+   "seed": 203,
+   "task": "openml_ionosphere"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_ionosphere__s243",
+   "seed": 243,
+   "task": "openml_ionosphere"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_ionosphere__s263",
+   "seed": 263,
+   "task": "openml_ionosphere"
+  },
+  {
+   "fold": 0,
+   "p3_split": "dev",
+   "root_id": "openml_ionosphere__s273",
+   "seed": 273,
+   "task": "openml_ionosphere"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_sonar__s105",
+   "seed": 105,
+   "task": "openml_sonar"
+  },
+  {
+   "fold": 1,
+   "p3_split": "dev",
+   "root_id": "openml_sonar__s115",
+   "seed": 115,
+   "task": "openml_sonar"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_sonar__s125",
+   "seed": 125,
+   "task": "openml_sonar"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_sonar__s155",
+   "seed": 155,
+   "task": "openml_sonar"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_sonar__s165",
+   "seed": 165,
+   "task": "openml_sonar"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_sonar__s215",
+   "seed": 215,
+   "task": "openml_sonar"
+  },
+  {
+   "fold": 0,
+   "p3_split": "dev",
+   "root_id": "openml_sonar__s225",
+   "seed": 225,
+   "task": "openml_sonar"
+  },
+  {
+   "fold": 2,
+   "p3_split": "dev",
+   "root_id": "openml_sonar__s255",
+   "seed": 255,
+   "task": "openml_sonar"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_sonar__s265",
+   "seed": 265,
+   "task": "openml_sonar"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_wdbc__s100",
+   "seed": 100,
+   "task": "openml_wdbc"
+  },
+  {
+   "fold": 1,
+   "p3_split": "dev",
+   "root_id": "openml_wdbc__s110",
+   "seed": 110,
+   "task": "openml_wdbc"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_wdbc__s170",
+   "seed": 170,
+   "task": "openml_wdbc"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_wdbc__s180",
+   "seed": 180,
+   "task": "openml_wdbc"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "openml_wdbc__s200",
+   "seed": 200,
+   "task": "openml_wdbc"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "openml_wdbc__s210",
+   "seed": 210,
+   "task": "openml_wdbc"
+  },
+  {
+   "fold": 0,
+   "p3_split": "dev",
+   "root_id": "openml_wdbc__s220",
+   "seed": 220,
+   "task": "openml_wdbc"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "openml_wdbc__s260",
+   "seed": 260,
+   "task": "openml_wdbc"
+  },
+  {
+   "fold": 2,
+   "p3_split": "dev",
+   "root_id": "openml_wdbc__s270",
+   "seed": 270,
+   "task": "openml_wdbc"
+  },
+  {
+   "fold": 1,
+   "p3_split": "dev",
+   "root_id": "tabular_mlp__s112",
+   "seed": 112,
+   "task": "tabular_mlp"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "tabular_mlp__s142",
+   "seed": 142,
+   "task": "tabular_mlp"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "tabular_mlp__s152",
+   "seed": 152,
+   "task": "tabular_mlp"
+  },
+  {
+   "fold": 1,
+   "p3_split": "train",
+   "root_id": "tabular_mlp__s162",
+   "seed": 162,
+   "task": "tabular_mlp"
+  },
+  {
+   "fold": 0,
+   "p3_split": "train",
+   "root_id": "tabular_mlp__s182",
+   "seed": 182,
+   "task": "tabular_mlp"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "tabular_mlp__s212",
+   "seed": 212,
+   "task": "tabular_mlp"
+  },
+  {
+   "fold": 0,
+   "p3_split": "dev",
+   "root_id": "tabular_mlp__s222",
+   "seed": 222,
+   "task": "tabular_mlp"
+  },
+  {
+   "fold": 2,
+   "p3_split": "train",
+   "root_id": "tabular_mlp__s242",
+   "seed": 242,
+   "task": "tabular_mlp"
+  },
+  {
+   "fold": 2,
+   "p3_split": "dev",
+   "root_id": "tabular_mlp__s252",
+   "seed": 252,
+   "task": "tabular_mlp"
+  }
+ ],
+ "rule": "per task, order eligible roots by sha256('paperb_grouped_fold/v1:' + root_id); fold = index % 3",
+ "schema": "paperb_grouped_dev_audit/v1",
+ "split_file_sha256": "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569"
+}
