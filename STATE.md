@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-01` (counts first, §4A addendum) → `-03` part C (short) → `-02` LeadingOnes acceptance → `-04` §4A controllers → `-03` A/B | `local/20261215-04` and all D.3c work: P2, only when nothing above can move |
+| **Local** | `local/20261216-01` (counts first, §4A addendum) → `-03` part C (short) → `-02` LeadingOnes acceptance → `-04` §4A controllers → `-03` A/B → `-05` Paper C checks (P1) | `local/20261215-04` and all D.3c work: P2, only when nothing above can move |
 | **Compute** | `compute/20261216-01` (dual-v100 + all hosts) → `-04` §4A cost, dev-vector copy, seeds (addendum) → `-03` LeadingOnes packet → `-02` M1 (start its downloads/desk page early) | Deliver each part when ready; D.3c production, budget pilot, Q2: parked |
 | **Writer** | `writer/20261216-02` | `writer/20261216-01` closed (delivered); D.3c pre-declaration and Paper C Q1 text parked |
 | **Science** | case `20261216-b-4a-matched-design-v1` (design) → `20261216-c-theory-exact-design-v1` (design) → LeadingOnes B stage, new id, once Local's acceptance and Compute's Linux packet exist | a design ruling is not a launch approval |
@@ -33,7 +33,10 @@ Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = o
 All cards dated before 16 Dec are historical unless named above.
 
 **03:40 — §4A design v1.0 ACCEPTED by Science** (digest 862ba7c2; reports/20261216-4a-design-ruling.md). Design only. Primary = aligned Kev − matched donor, or aligned − history-only if donor support fails (decided by counts alone). Path: support counts + dev-vector
-copy → branch and bank frozen → 56-start variance pilot (own stage) → sized confirmation stage. Planning: δ = 0.20; conservative N ≈ 252 at SD 1.1, floor 112. Science now works on the Paper C theory case.
+copy → branch and bank frozen → 56-start variance pilot (own stage) → sized confirmation stage. Planning: δ = 0.20; conservative N ≈ 252 at SD 1.1, floor 112. Then the Paper C theory case.
+
+**03:42 — Paper C theory/exact-control design v1 ACCEPTED by Science** (digest 3e4cdc01; reports/20261216-paperc-theory-design-ruling.md). Design only. Tier 1 checks → local -05, last in Local's order. A separate C stage (new id) is needed before any
+validation map and only after the exposure audit. The Science queue is now empty; next expected case: LeadingOnes B stage, then the §4A variance pilot.
 
 ### Slots (reuse only; additions frozen at 321/32)
 

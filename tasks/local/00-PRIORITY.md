@@ -1,6 +1,6 @@
 # 16 Dec 2026 — current order for Local (supersedes everything below)
 
-You run on DeepSeek Flash, high, through DSH. Order: local/20261216-01 (counts first) → 20261216-03 part C → 20261216-02 → 20261216-04 (§4A controllers) → 20261216-03 A/B. D.3c (20261215-02/-04) is P2. The 11 frozen release files stay untouched.
+You run on DeepSeek Flash, high, through DSH. Order: local/20261216-01 (counts first) → 20261216-03 part C → 20261216-02 → 20261216-04 (§4A controllers) → 20261216-03 A/B → 20261216-05 (Paper C, P1, last). D.3c (20261215-02/-04) is P2. The 11 frozen release files stay untouched.
 Follow STATE.md "Queue 16 Dec" and "Slots". The text below is history.
 
 ---
