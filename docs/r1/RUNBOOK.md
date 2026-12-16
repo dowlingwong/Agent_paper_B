@@ -1,5 +1,11 @@
 # Paper B (route R1) — runbook
 
+> **16 December 2026 · R1-BC-ICML-FOCUS.** Research scope is frozen at the
+> [three questions](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#the-three-research-questions).
+> Apply [B's compute priority](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#research-scope-and-resource-priority)
+> to every earlier schedule. After explicit restart C may proceed with theory and low-cost work
+> on spare capacity. The [dual V100 host](../../canon/COMPUTE.md#dual-v100-qualification) awaits qualification.
+
 > **16 December 2026 · R1-BC-MODEL-STUDIES.** Owner pause remains active. After explicit restart,
 > use [Paper B submission priorities](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#paper-b-submission-priorities)
 > and the [single Science role and three tiers](../../canon/SCIENTIFIC_AUTHORITY.md).
@@ -7,7 +13,7 @@
 > covers the four-model screen, teacher comparison, transfer between proposers and critical-step supervision.
 
 > **16 December 2026 · R1-BC-RESEARCH-QUESTIONS.** Start with the [three research questions](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#the-three-research-questions)
-> and [P0–P3 work order](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#generalization-and-critical-decisions).
+> and [P0–P3 work order](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#paper-b-submission-priorities).
 > Follow [§4F](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#f-generalization-and-outer-model-selection)
 > for grouped splits and Kev selection, and [§4G](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#g-learning-when-to-look-ahead)
 > for predicting when a decision benefits from lookahead.

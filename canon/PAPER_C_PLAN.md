@@ -23,10 +23,12 @@ The existing autoresearch study remains a separate application test. The digits 
 freeze stopped under R1-PAPERC-Q2-FREEZE-STOP. The proposed late digits collection stays closed.
 Tabular and OpenML retain their descriptive roles.
 
-**Priority through Paper B submission.** Reuse the verified CPU kernels and prepare the separate
-C stage without delaying B's empirical work. Reserve competing GPU collection and Kev training
-for capacity left after [B's submission priorities](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#paper-b-submission-priorities).
-Retain Q2 → Q1 → Q3. The owner pause remains in force.
+**Scope frozen · R1-BC-ICML-FOCUS.** Stay with the three shared questions. After restart,
+continue the reduction argument, counterexamples and low-cost checks of action gaps and critical
+steps on spare CPU capacity. Start with the shared bit-string kernels and small ToySGD instances.
+During B's submission work, defer expensive collection, training and trajectory RL. Leave B's
+compute, inference services and audit capacity available under the [resource priority](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#research-scope-and-resource-priority).
+Retain Q2 → Q1 → Q3 and separate C roots. The owner pause remains in force.
 
 Use the [shared batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) only for authorized future
 multi-root work. Preserve complete paired starts, stage limits and independent audits.
@@ -301,9 +303,10 @@ Never present development forks or synthetic controls as a win in real whole-pol
 | Whole-policy Q1 and RL Q3 | No confirmatory real-task result. The digits design uses a raw gain margin of 0.002; 96–192 paired roots are costing scenarios. Whole-pipeline power, adequate support, frozen comparators and an affordable authorized design are needed for Q1. Q3 additionally follows the existing RL go/no-go. |
 
 After resumption, reconcile the existing C CPU stage and the merged kernels before new work.
-Lock the comparison matrix, L1–L3 splits and exact regret checks before scoring. Qualify the SGD-DL
-restore, stage coverage and cost design in parallel. Check the prevalence and size of correctable
-losses before training a Kev trigger. If support is weak, report the limitation at Q2.
+Lock the comparison matrix, L1–L3 splits and exact regret checks before scoring. Prepare the SGD-DL
+restore and coverage design on paper. Defer execution that would compete with B. Check the
+prevalence and size of correctable losses before training a Kev trigger. If support is weak,
+report the limitation at Q2.
 For new collection, record B’s A4/gate and C1 milestones and available resources under the existing
 priority rule. The coordinator handles each stage after review.
 Use the [work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership)
