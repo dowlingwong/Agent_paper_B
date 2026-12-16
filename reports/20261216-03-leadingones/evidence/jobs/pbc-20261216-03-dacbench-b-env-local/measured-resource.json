@@ -1,0 +1,73 @@
+{
+ "pytest": {
+  "command": "/work/dwong/paperb/dacbench_b_cpu_v1/venv-20261216-03/bin/python -B -m pytest -p no:cacheprovider -q -o addopts= r1/tests/test_dacbench_screen.py r1/tests/test_dacbench_kernels.py -k not held_out and not paper_c",
+  "rc": 0,
+  "wall_seconds": 28.79,
+  "user_seconds": 3.223,
+  "system_seconds": 1.432,
+  "max_rss_kbytes": 281672,
+  "ru_inblock": 0,
+  "ru_oublock": 256,
+  "ru_minflt": 128800,
+  "ru_majflt": 0,
+  "stdout_sha256": "79a58beaf197edc953ebab8cc5d19cb7f4d0a13c6ef24f09540ce695d9f7f10f",
+  "matches_existing_output": false
+ },
+ "qualify": {
+  "command": "/work/dwong/paperb/dacbench_b_cpu_v1/venv-20261216-03/bin/python -B -m r1.c3.dacbench_screen qualify",
+  "rc": 0,
+  "wall_seconds": 7.024,
+  "user_seconds": 0.713,
+  "system_seconds": 0.209,
+  "max_rss_kbytes": 62464,
+  "ru_inblock": 0,
+  "ru_oublock": 8,
+  "ru_minflt": 9967,
+  "ru_majflt": 0,
+  "stdout_sha256": "6cfc70b3eecf74825cd4dda428387dc1eeb5a74332b66c39514a86cd061252e9",
+  "matches_existing_output": true
+ },
+ "ledger": {
+  "command": "/work/dwong/paperb/dacbench_b_cpu_v1/venv-20261216-03/bin/python -B -m r1.c3.dacbench_screen ledger",
+  "rc": 0,
+  "wall_seconds": 23.675,
+  "user_seconds": 8.192,
+  "system_seconds": 0.831,
+  "max_rss_kbytes": 267460,
+  "ru_inblock": 0,
+  "ru_oublock": 8,
+  "ru_minflt": 230600,
+  "ru_majflt": 0,
+  "stdout_sha256": "a50c6fb94ef96326f6b2194b3fc3e51cf3fa4c40292eef31466029ef421f05c0",
+  "matches_existing_output": true
+ },
+ "host": {
+  "command": "/work/dwong/paperb/dacbench_b_cpu_v1/venv-20261216-03/bin/python -B -m r1.c3.dacbench_screen host --outstanding-bytes 1073741824",
+  "rc": 0,
+  "wall_seconds": 21.727,
+  "user_seconds": 8.221,
+  "system_seconds": 0.843,
+  "max_rss_kbytes": 266084,
+  "ru_inblock": 0,
+  "ru_oublock": 8,
+  "ru_minflt": 228059,
+  "ru_majflt": 0,
+  "stdout_sha256": "974b2c5e1c0459fea180b2d2f6cf6a24fa672b7bdddb4e4d9c616f1336cac366",
+  "matches_existing_output": false
+ },
+ "_meta": {
+  "measurement_method": "python os.wait4 rusage around each command (Linux ru_maxrss in KiB; ru_inblock/ru_oublock in 512-byte blocks)",
+  "cwd": "/tmp/pbc-20261216-03-local/src",
+  "source_filesystem": "/tmp (deepthought2 local root ext4)",
+  "packet_filesystem": "/work (shared NFS)",
+  "thread_limits": {
+   "VECLIB_MAXIMUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1"
+  },
+  "cuda_visible_devices": "",
+  "outstanding_bytes": 1073741824,
+  "python": "/work/dwong/paperb/dacbench_b_cpu_v1/venv-20261216-03/bin/python"
+ }
+}

@@ -1,0 +1,1 @@
+Linux deepthought2 5.14.0-570.62.1.el9_6.x86_64 #1 SMP PREEMPT_DYNAMIC Tue Nov 11 10:10:59 EST 2025 x86_64 x86_64 x86_64 GNU/Linux

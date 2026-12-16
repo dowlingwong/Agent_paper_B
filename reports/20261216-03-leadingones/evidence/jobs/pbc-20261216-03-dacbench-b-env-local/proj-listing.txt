@@ -1,0 +1,8 @@
+total 82
+drwxr-xr-x  7 dwong cms  7 Dec 16 03:59 .
+drwxr-xr-x  8 dwong cms  8 Dec 16 03:58 ..
+drwxr-xr-x  4 dwong cms  4 Dec 16 04:22 jobs
+drwxr-xr-x 13 dwong cms 20 Dec 16 04:17 src-1f905999
+drwxr-xr-x  7 dwong cms 10 Dec 16 03:57 uv-cache
+drwxr-xr-x  4 dwong cms  7 Dec 16 03:55 uv-python
+drwxr-xr-x  4 dwong cms  9 Dec 16 03:59 venv-20261216-03

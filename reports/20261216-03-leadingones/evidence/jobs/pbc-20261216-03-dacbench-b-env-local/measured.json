@@ -1,0 +1,41 @@
+{
+ "pytest": {
+  "rc": "0",
+  "user_seconds": null,
+  "system_seconds": null,
+  "elapsed": null,
+  "max_rss_kbytes": null,
+  "file_system_inputs": null,
+  "file_system_outputs": null
+ },
+ "qualify": {
+  "rc": "0",
+  "user_seconds": null,
+  "system_seconds": null,
+  "elapsed": null,
+  "max_rss_kbytes": null,
+  "file_system_inputs": null,
+  "file_system_outputs": null
+ },
+ "ledger": {
+  "rc": "0",
+  "user_seconds": null,
+  "system_seconds": null,
+  "elapsed": null,
+  "max_rss_kbytes": null,
+  "file_system_inputs": null,
+  "file_system_outputs": null
+ },
+ "host": {
+  "rc": "0",
+  "user_seconds": null,
+  "system_seconds": null,
+  "elapsed": null,
+  "max_rss_kbytes": null,
+  "file_system_inputs": null,
+  "file_system_outputs": null
+ },
+ "outstanding_bytes_passed": 1073741824,
+ "local_source_fs": "/tmp (deepthought2 local root ext4)",
+ "packet_root_fs": "/work (shared NFS)"
+}
