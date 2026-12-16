@@ -1,0 +1,9 @@
+state_max_rc=0
+ "starts": 2,
+ "status": "COMPLETE"
+}
+records COMPLETE {'admission': {'kind': 'interrupted_repeat', 'prior_fits_started': 7, 'remaining_cpu_seconds': 15467.5, 'remaining_fits': 73, 'repeat_cpu_seconds_bound': 60.0, 'required_fits': 60}, 'limit': 80, 'planned': 60, 'prior_started': 7, 'source': 'fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit so interrupted fits count', 'started_this_run': 60, 'stop': False, 'used': 67}
+receipt 7 80 prior audit_records.json audit_fits.used (5) and audit_fits_state.json fits_started (7); larger=7; records sha256 3efad698aa852cef0456bd8453f816d702f9de31b5b69a3e953f5ff65750902c; state sha256 eb104e8e63c6137857645a8f7e6c9eb0e668c567dc7bbe76c95c7c7c2f5cf550
+bad_state_rc=1
+STOP: prior audit_fits_state.json is invalid
+bad_state_no_output

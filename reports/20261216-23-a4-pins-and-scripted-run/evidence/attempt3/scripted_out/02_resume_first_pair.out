@@ -1,0 +1,67 @@
+{"checked_utc": "2026-12-16T20:21:04Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-23h/root\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-23h/root\"); print(s.f_favail)'", "free_bytes": 114706116608, "free_entries": 224035489, "multiplier": 2, "pass": true, "remaining_audit_fits": 2240, "remaining_campaigns": 110, "remaining_need_bytes": 113134216, "remaining_need_entries": 25942, "required_free_bytes": 226268432, "required_free_entries": 51884, "root": "/tmp/pbc-20261216-23h/root", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "job_id": "test-job-23-resume-first",
+ "pair_hours_before": 0.0038983315891689724,
+ "receipt": "/tmp/pbc-20261216-23h/root/start-checks/pair-hours-resume-first-pair-test-job-23-resume-first-2026-12-16T202104Z.json",
+ "receipt_sha256": "4fd022241b246e5f531a5af935fbcc7449f1dbdc3f44c4300790b142720324d0",
+ "tag": "resume-first-pair"
+}
+{
+ "acknowledged_stops": [],
+ "admissible_campaign_ids": [
+  "digits_mlp__s13000001:F",
+  "digits_mlp__s13000001:X"
+ ],
+ "attempts_run": 0,
+ "campaigns_completed": 2,
+ "campaigns_stopped": 0,
+ "campaigns_total": 2,
+ "last_campaign": {
+  "arm": "X",
+  "attempt": 2,
+  "campaign_id": "digits_mlp__s13000001",
+  "status": "COMPLETE"
+ },
+ "launcher_job_id": "test-job-23-resume-first",
+ "limits": {
+  "audit_cpu_hours": 4.3,
+  "audit_fits": 40,
+  "bounded_pair_hours_per_campaign": 0.22410714285714287,
+  "charged_runs_first": 2240,
+  "charged_runs_retry": 224,
+  "manager_request_timeout_s": 600.0,
+  "manager_requests_first": 8960,
+  "manager_requests_retry": 896,
+  "max_attempts": 2,
+  "pair_hours_first": 25.1,
+  "pair_hours_retry": 2.5
+ },
+ "manifests_dir": "/tmp/pbc-20261216-23h/root/batch-output/manifests",
+ "pair_hours_before": 0.0038983315891689724,
+ "pair_hours_state": {
+  "bucket": "first",
+  "clock": "time.monotonic",
+  "first_bucket_start_hours": 0.0036205538113911946,
+  "pair_hours_before": 0.0038983315891689724,
+  "prior_first_attempt_hours": 0.0002777777777777778,
+  "prior_retry_attempt_hours": 0.0002777777777777778,
+  "source": "wall clock from taking the pair through setup, service waits, requests, runs, cleanup and release"
+ },
+ "pins_sha256": "aee1312743c6aa32c1f5e0eb84c52fcc12627f40934a8108417eefe779639cd1",
+ "roster_sha256": "25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea",
+ "schema": "paperb_a4_pilot_batch_result/v1",
+ "science_decisions": [],
+ "service_waits": 0,
+ "status": "COMPLETE",
+ "stop_reason": null,
+ "usage": {
+  "audit_fits": 30,
+  "charged_runs_first": 20,
+  "charged_runs_retry": 20,
+  "manager_requests_first": 0,
+  "manager_requests_retry": 0,
+  "pair_hours_first": 0.003621073549406396,
+  "pair_hours_retry": 0.0002777777777777778
+ },
+ "usage_notes": []
+}

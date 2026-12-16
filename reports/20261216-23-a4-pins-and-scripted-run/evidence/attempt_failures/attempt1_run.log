@@ -1,0 +1,93 @@
+START 2026-12-16T20:14:18Z host=deepthought key=pbc-20261216-23-final-pins-run
+MAIN_EXPECTED=361e406289eaf037c19d4c19814df537312ee610
+From https://github.com/dowlingwong/Agent_paper_B
+ * branch                main       -> FETCH_HEAD
+   974f215c0..361e40628  main       -> origin/main
+Previous HEAD position was 974f215c0 merge Local card -17 and -18: §4A campaign, batch, audit and variance fixes
+HEAD is now at 361e40628 Merge local-20261216-21: §4A pair-hours across jobs, initial audit admission
+70d58eef76ca9bb7b0b0af2f6d2f41258c7f1169bab49431565bc8932bb62f7a  /work/dwong/pbc-20261216-19-a4/a4_job.py
+409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26  /work/dwong/pbc-20261216-19-a4/lease_runner.py
+de4fc433b576dbddf72ca7d90e6bb47af574e087fb3f0f9bf6b7be427b16f91a  /work/dwong/pbc-20261216-19-a4/scripts/run_audit.sh
+start 2026-12-16T20:14:42Z host=deepthought
+A4_CODE_COMMIT=361e406289eaf037c19d4c19814df537312ee610
+== build pins ==
+build_pins_rc=0
+== wrapper verify ==
+wrapper_verify_rc=0
+== dry run full ==
+dryrun_full_rc=0
+== dry run first pair ==
+dryrun_first_rc=0
+== start checks ==
+start_check_full_rc=0
+start_check_first_rc=0
+== prep checks ==
+prep_checks_rc=0
+done 2026-12-16T20:15:38Z
+FINAL_UPDATE_OK main=361e406289eaf037c19d4c19814df537312ee610
+final_update_rc=0
+[2026-12-16T20:15:38Z] copying real root /work/dwong/pbc-20261216-19-a4 -> /tmp/pbc-20261216-23f/root
+[2026-12-16T20:15:54Z] CHECK PASS test_src_head_matches_real_root
+[2026-12-16T20:15:54Z] CHECK PASS test_src_clean
+[2026-12-16T20:15:54Z] CHECK PASS launch_wrapper_digest_kept
+[2026-12-16T20:15:54Z] CHECK PASS lease_runner_digest_staged
+[2026-12-16T20:15:54Z] new digests {'a4_job.py': '70d58eef76ca9bb7b0b0af2f6d2f41258c7f1169bab49431565bc8932bb62f7a', 'lease_runner.py': '409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26', 'scripts/resume_after_stop.sh': '79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436', 'scripts/run_audit.sh': 'de4fc433b576dbddf72ca7d90e6bb47af574e087fb3f0f9bf6b7be427b16f91a', 'deploy/shim/sitecustomize.py': 'b9a4d99d3e54aae91c9adfad87f36ebad09ad5053c427823334358fab81d91a6'}
+[2026-12-16T20:15:55Z] stub sidecar ready {'digest': 'dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f', 'pid': 2633649, 'url': 'http://127.0.0.1:30031'}
+[2026-12-16T20:15:55Z] CHECK PASS fake_proposer_identity
+[2026-12-16T20:15:57Z] CHECK PASS test_roster_no_real_seed
+[2026-12-16T20:15:57Z] test roster 25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea start_block=[13000001, 13000056]
+[2026-12-16T20:15:57Z] first pair ids ['digits_mlp__s13000001:F', 'digits_mlp__s13000001:X']; fail target digits_mlp__s13000001:X attempt 1
+[2026-12-16T20:15:57Z] CHECK PASS test_pins_load
+[2026-12-16T20:15:58Z] CHECK PASS dryruns_counts_and_common_digests
+[2026-12-16T20:15:58Z] RUN 01_first_pair: ['bash', '/tmp/pbc-20261216-23f/root/scripts/start_first_pair.sh', 'test-job-23-first']
+[2026-12-16T20:16:05Z] DONE 01_first_pair: rc=0 elapsed=7.7s
+[2026-12-16T20:16:05Z] CHECK PASS 01_first_pair_returncode
+[2026-12-16T20:16:05Z] CHECK PASS observed_restored_after_first_pair
+[2026-12-16T20:16:05Z] CHECK PASS first_pair_pair_hours_before_recorded
+[2026-12-16T20:16:05Z] CHECK PASS lease_release_records_guardian_end
+[2026-12-16T20:16:05Z] CHECK PASS first_pair_attempt_layout
+[2026-12-16T20:16:05Z] CHECK PASS first_pair_batch_result
+[2026-12-16T20:16:05Z] CHECK PASS second_campaign_service_loss_retry
+[2026-12-16T20:16:05Z] RUN 02_resume_first_pair: ['bash', '/tmp/pbc-20261216-23f/root/scripts/resume_after_stop.sh', 'test-job-23-resume-first', 'first-pair']
+[2026-12-16T20:16:10Z] DONE 02_resume_first_pair: rc=0 elapsed=4.6s
+[2026-12-16T20:16:10Z] CHECK PASS 02_resume_first_pair_returncode
+[2026-12-16T20:16:10Z] CHECK PASS resume_first_pair_no_next_start
+[2026-12-16T20:16:10Z] CHECK PASS resume_first_pair_kept_campaign_terminals
+[2026-12-16T20:16:10Z] CHECK PASS observed_restored_after_resume_first
+[2026-12-16T20:16:10Z] CHECK PASS resume_first_pair_pair_hours_before_monotone
+[2026-12-16T20:16:10Z] CHECK PASS resume_first_start_check_receipt
+[2026-12-16T20:16:10Z] RUN 03_resume_full_early: ['bash', '/tmp/pbc-20261216-23f/root/scripts/resume_after_stop.sh', 'test-job-23-resume-full-early', 'full']
+[2026-12-16T20:16:14Z] DONE 03_resume_full_early: rc=1 elapsed=4.4s
+[2026-12-16T20:16:14Z] CHECK PASS 03_resume_full_early_returncode
+[2026-12-16T20:16:14Z] CHECK PASS resume_full_before_continuation_refused
+[2026-12-16T20:16:14Z] RUN 04_continuation: ['bash', '/tmp/pbc-20261216-23f/root/scripts/start_continuation.sh', 'test-job-23-cont']
+[2026-12-16T20:16:21Z] DONE 04_continuation: rc=0 elapsed=7.1s
+[2026-12-16T20:16:21Z] CHECK PASS 04_continuation_returncode
+[2026-12-16T20:16:21Z] CHECK PASS continuation_four_campaigns
+[2026-12-16T20:16:21Z] CHECK PASS continuation_start_check_receipt
+[2026-12-16T20:16:21Z] CHECK PASS observed_restored_after_continuation
+[2026-12-16T20:16:21Z] CHECK PASS continuation_pair_hours_before_includes_earlier_jobs
+[2026-12-16T20:16:21Z] CHECK PASS batch_result_records_pair_hours_before
+[2026-12-16T20:16:21Z] CHECK PASS pins_and_wrappers_unchanged
+[2026-12-16T20:16:21Z] RUN 04b_used_root_no_pair_hours: ['/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261216-23f/root/launch_wrapper.py', 'batch', '--roster', '/tmp/pbc-20261216-23f/root/roster.json', '--pins', '/tmp/pbc-20261216-23f/root/pins-full.json', '--out', '/tmp/pbc-20261216-23f/root/batch-output', '--job-id', 'test-job-23-used-no-ph']
+[2026-12-16T20:16:25Z] CHECK PASS used_root_without_pair_hours_before_refused
+[2026-12-16T20:16:25Z] RUN 04c_limit_hit: ['/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261216-23f/root/launch_wrapper.py', 'batch', '--roster', '/tmp/pbc-20261216-23f/root/roster.json', '--pins', '/tmp/pbc-20261216-23f/root/pins-full.json', '--out', '/tmp/pbc-20261216-23f/root/limit-batch', '--job-id', 'test-job-23-limit-hit']
+[2026-12-16T20:16:29Z] CHECK FAIL limit_hit_halts_batch: {'rc': 2, 'result': {'acknowledged_stops': [], 'admissible_campaign_ids': ['digits_mlp__s13000001:F', 'digits_mlp__s13000001:X', 'digits_mlp__s13000002:X', 'digits_mlp__s13000002:F'], 'attempts_run': 0, 'campaigns_completed': 0, 'campaigns_stopped': 0, 'campaigns_total': 4, 'last_campaign': None, 'launcher_job_id': 'test-job-23-limit-hit', 'limits': {'audit_cpu_hours': 4.3, 'audit_fits': 2240, 'bounded_pair_hours_per_campaign': 0.22410714285714287, 'charged_runs_first': 2240, 'charged_runs_retry': 224, 'manager_request_timeout_s': 600.0, 'manager_requests_first': 8960, 'manager_requests_retry': 896, 'max_attempts': 2, 'pair_hours_first': 25.1, 'pair_hours_retry': 2.5}, 'manifests_dir': '/tmp/pbc-20261216-23f/root/limit-batch/manifests', 'pair_hours_before': 0.0, 'pair_hours_state': {'bucket': 'first', 'clock': 'time.monotonic', 'first_bucket_start_hours': 0.0, 'pair_hours_before': 0.0, 'prior_first_attempt_hours': 0.0, 'prior_retry_attempt_hours': 0.0, 'source': 'wall clock from taking the pair through setup, service waits, requests, runs, cleanup and release'}, 'pins_sha256': 'e6ef678b220f07d9622bc97f67babdb7c6ab7483829de3214e3d58385a16f565', 'roster_sha256': '25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea', 'schema': 'paperb_a4_pilot_batch_result/v1', 'science_decisions': [], 'service_waits': 0, 'status': 'STOPPED', 'stop_reason': 'campaign runner failed: RunnerError', 'usage': {'audit_fits': 0, 'charged_runs_first': 0, 'charged_runs_retry': 0, 'manager_requests_first': 0, 'manager_requests_retry': 0, 'pair_hours_first': 0.00010924196077717674, 'pair_hours_retry': 0.0}, 'usage_notes': []}, 'terminal': None, 'attempts': [], 'stderr_tail': '-3.13.15-linux-x86_64-gnu/bin/python3.13", "python_version": "3.13.15", "role": "worker", "versions": {"numpy": "2.4.4", "pandas": "3.0.3", "scikit-learn": "1.8.0", "scipy": "1.17.1"}, "which_python3": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3"}, "wrapper": "/tmp/pbc-20261216-23f/root/launch_wrapper.py", "wrapper_sha256": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b"}\n'}
+[2026-12-16T20:16:29Z] RUN 04d_limit_hit_ack: ['/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261216-23f/root/launch_wrapper.py', 'batch', '--roster', '/tmp/pbc-20261216-23f/root/roster.json', '--pins', '/tmp/pbc-20261216-23f/root/pins-full.json', '--out', '/tmp/pbc-20261216-23f/root/limit-batch', '--job-id', 'test-job-23-limit-hit-ack', '--acknowledge-stop', 'None', '--pair-hours-before', '0.0']
+[2026-12-16T20:16:33Z] CHECK FAIL limit_hit_ack_does_not_release: {'rc': 2, 'result': None, 'attempts': [], 'stderr_tail': '-3.13.15-linux-x86_64-gnu/bin/python3.13", "python_version": "3.13.15", "role": "worker", "versions": {"numpy": "2.4.4", "pandas": "3.0.3", "scikit-learn": "1.8.0", "scipy": "1.17.1"}, "which_python3": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3"}, "wrapper": "/tmp/pbc-20261216-23f/root/launch_wrapper.py", "wrapper_sha256": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b"}\n'}
+[2026-12-16T20:16:33Z] RUN forecast_digests: ['/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261216-23f/root/lease_runner.py', '--pins', '/tmp/pbc-20261216-23f/root/pins-full.json', '--observed', '/tmp/pbc-20261216-23f/root/observed.json', '--lock-dir', '/tmp/pbc-20261216-23f/root/r1_locks', '--record-dir', '/tmp/pbc-20261216-23f/root/lease-records', '--job-id', 'test-job-23-fd-01', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261216-23f/root/launch_wrapper.py', 'job', 'forecast-digests', 'test-job-23-fd-01', '--out', '/tmp/pbc-20261216-23f/root/forecast-digests.json']
+[2026-12-16T20:16:37Z] CHECK PASS forecast_digests_returncode
+[2026-12-16T20:16:37Z] CHECK PASS forecast_digests_file_metadata_only
+[2026-12-16T20:16:37Z] CHECK PASS observed_restored_after_forecast_digests
+[2026-12-16T20:16:38Z] RESULT ok=False failures=['limit_hit_halts_batch', 'limit_hit_ack_does_not_release']
+Traceback (most recent call last):
+  File "/tmp/pbc-20261216-23f/deploy/run_test.py", line 1092, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/tmp/pbc-20261216-23f/deploy/run_test.py", line 704, in main
+    subprocess.run(["git", "-C", str(ROOT / "src"), "fetch", "-q", "origin",
+  File "/home/dwong/anaconda3/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/tmp/pbc-20261216-23f/root/src', 'fetch', '-q', 'origin', 'refs/heads/coord/coordinator:refs/remotes/origin/coord/coordinator']' returned non-zero exit status 1.
+scripted_rc=1
+DONE 2026-12-16T20:16:38Z final_update_rc=0 scripted_rc=1

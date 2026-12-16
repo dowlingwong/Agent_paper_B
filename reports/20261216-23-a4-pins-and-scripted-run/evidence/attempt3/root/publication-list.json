@@ -1,0 +1,695 @@
+{
+ "entries": [
+  {
+   "bytes": 9000,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/pins-full.json",
+   "relative": "pins-full.json",
+   "sha256": "98ddcf924d162504924cac98f7af917dc056a32b4444853639e6df3a6faeb16e"
+  },
+  {
+   "bytes": 8942,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/pins-first-pair.json",
+   "relative": "pins-first-pair.json",
+   "sha256": "aee1312743c6aa32c1f5e0eb84c52fcc12627f40934a8108417eefe779639cd1"
+  },
+  {
+   "bytes": 19242,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/roster.json",
+   "relative": "roster.json",
+   "sha256": "281261bc8a1d705c83ca0f154403bdb8738e0a2d59de1c501e44dcec9fe1a9d2"
+  },
+  {
+   "bytes": 1459,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/x_model.json",
+   "relative": "x_model.json",
+   "sha256": "e6e3ca9dbe3b2aa43537496c63f9c575b575eac1a81d82bd9de25fc915675665"
+  },
+  {
+   "bytes": 81760,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/donor_counts_by_cell_and_fold.json",
+   "relative": "donor_counts_by_cell_and_fold.json",
+   "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+  },
+  {
+   "bytes": 12576,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/folds.json",
+   "relative": "folds.json",
+   "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+  },
+  {
+   "bytes": 10996,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/launch_wrapper.py",
+   "relative": "launch_wrapper.py",
+   "sha256": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b"
+  },
+  {
+   "bytes": 23772,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/lease_runner.py",
+   "relative": "lease_runner.py",
+   "sha256": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26"
+  },
+  {
+   "bytes": 46853,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/a4_job.py",
+   "relative": "a4_job.py",
+   "sha256": "70d58eef76ca9bb7b0b0af2f6d2f41258c7f1169bab49431565bc8932bb62f7a"
+  },
+  {
+   "bytes": 3733,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/a4_start_check.py",
+   "relative": "a4_start_check.py",
+   "sha256": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124"
+  },
+  {
+   "bytes": 3104,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/observed.json",
+   "relative": "observed.json",
+   "sha256": "160f12daa6ff401d82700a61e7ea4b525ebbbf184cb79b4e2b2a44803ddff1d0"
+  },
+  {
+   "bytes": 1997,
+   "category": "stage-pin-or-wrapper",
+   "path": "/tmp/pbc-20261216-23h/root/forecast-digests.json",
+   "relative": "forecast-digests.json",
+   "sha256": "e0bc7237e0d36a08200d1fd7250359e599100e9181743d8ba2e676e500174d00"
+  },
+  {
+   "bytes": 685,
+   "category": "launch-script",
+   "path": "/tmp/pbc-20261216-23h/root/scripts/make_publication_list.sh",
+   "relative": "scripts/make_publication_list.sh",
+   "sha256": "c491f7b53cc84c58a90f25be0774ff683e143995ba064de41642241e1ce3892b"
+  },
+  {
+   "bytes": 878,
+   "category": "launch-script",
+   "path": "/tmp/pbc-20261216-23h/root/scripts/resume_after_stop.sh",
+   "relative": "scripts/resume_after_stop.sh",
+   "sha256": "fd687839474883993793310ddb1887e4f7c2206de924edcd4420884f2afdcba4"
+  },
+  {
+   "bytes": 1048,
+   "category": "launch-script",
+   "path": "/tmp/pbc-20261216-23h/root/scripts/run_audit.sh",
+   "relative": "scripts/run_audit.sh",
+   "sha256": "7e99019ac0d426232d88f602f77a025a6ae3a092d0fba8467d7030bb2f39bce7"
+  },
+  {
+   "bytes": 655,
+   "category": "launch-script",
+   "path": "/tmp/pbc-20261216-23h/root/scripts/run_blinded_summary.sh",
+   "relative": "scripts/run_blinded_summary.sh",
+   "sha256": "09cbc2633170a303eb17c1a8305437304c07e063956b8b6dd30708efd693ede0"
+  },
+  {
+   "bytes": 679,
+   "category": "launch-script",
+   "path": "/tmp/pbc-20261216-23h/root/scripts/start_continuation.sh",
+   "relative": "scripts/start_continuation.sh",
+   "sha256": "df929c9dc4a62a7914083783c7831ea67d07e54589168638fd159222cb3272eb"
+  },
+  {
+   "bytes": 671,
+   "category": "launch-script",
+   "path": "/tmp/pbc-20261216-23h/root/scripts/start_first_pair.sh",
+   "relative": "scripts/start_first_pair.sh",
+   "sha256": "5e9f97732c403e92a6cd4225f2a8a192dbd1bcdb246fd58c7ffbb501ad4b3f2d"
+  },
+  {
+   "bytes": 7335,
+   "category": "admitted-manifest",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/manifests/000-digits_mlp__s13000001-F.json",
+   "relative": "batch-output/manifests/000-digits_mlp__s13000001-F.json",
+   "sha256": "851fe65cb8ebccb3f00c81e96fe432bc1b89903d237037582707619380d18861"
+  },
+  {
+   "bytes": 7335,
+   "category": "admitted-manifest",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/manifests/001-digits_mlp__s13000001-X.json",
+   "relative": "batch-output/manifests/001-digits_mlp__s13000001-X.json",
+   "sha256": "567f606abebe30fb87f719787989e8ab29a16cb62678b4908c4d345aa6dfb497"
+  },
+  {
+   "bytes": 7335,
+   "category": "admitted-manifest",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/manifests/002-digits_mlp__s13000002-X.json",
+   "relative": "batch-output/manifests/002-digits_mlp__s13000002-X.json",
+   "sha256": "47d2e1048355a744177cb202d8f26ed46b846fad59244da70f59694d768b43d5"
+  },
+  {
+   "bytes": 7335,
+   "category": "admitted-manifest",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/manifests/003-digits_mlp__s13000002-F.json",
+   "relative": "batch-output/manifests/003-digits_mlp__s13000002-F.json",
+   "sha256": "7692d519185f6afb56788d5b0f738edaf67cee0f585b91ad97c0a0b7bbbad904"
+  },
+  {
+   "bytes": 1874,
+   "category": "batch-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/batch_result.json",
+   "relative": "batch-output/batch_result.json",
+   "sha256": "6dc7abcefcdc190d619e0e8d33a1199ab5481b7911b68bc84a3adc0f6750848d"
+  },
+  {
+   "bytes": 2595,
+   "category": "attempt-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/F/attempt-01/intent.json",
+   "sha256": "86ded5fe3447a09b1c1581712ff086b640e41b344c295fecc749cfb7f885d080"
+  },
+  {
+   "bytes": 2595,
+   "category": "attempt-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/X/attempt-01/intent.json",
+   "sha256": "47e14d6430ab1a388434f722b8c8e3303b5b148d2641302e7197a9b5e52dcea7"
+  },
+  {
+   "bytes": 2595,
+   "category": "attempt-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-02/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/X/attempt-02/intent.json",
+   "sha256": "eb9f78aaae95b425fbd8b43256719e5ee89872f1a4de888a179d48603b2f5410"
+  },
+  {
+   "bytes": 2594,
+   "category": "attempt-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000002/F/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000002/F/attempt-01/intent.json",
+   "sha256": "95693de04355655b18df4825a8fc430c3047ea1d6b78c4befc6507e25ce12314"
+  },
+  {
+   "bytes": 2594,
+   "category": "attempt-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000002/X/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000002/X/attempt-01/intent.json",
+   "sha256": "a105590ac7d84348186dee3353a37451b2a745042518999954b45cc417acc9aa"
+  },
+  {
+   "bytes": 5602,
+   "category": "attempt-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/F/attempt-01/terminal.json",
+   "sha256": "83d6ce76d07dfe75a33bf1bc0950659c2a150846987485fe93c001744353215b"
+  },
+  {
+   "bytes": 5317,
+   "category": "attempt-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/X/attempt-01/terminal.json",
+   "sha256": "064ca5d81f279abbaf386f61c23a5e0eac3543cd2cff41a406f294c6a27c0ead"
+  },
+  {
+   "bytes": 5602,
+   "category": "attempt-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-02/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/X/attempt-02/terminal.json",
+   "sha256": "596e9d9d51db66ecfba4b7226b87fee441d99843c294b5c718f875fda0989761"
+  },
+  {
+   "bytes": 5601,
+   "category": "attempt-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000002/F/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000002/F/attempt-01/terminal.json",
+   "sha256": "87d69da7a4f8580d2577bcc1bf6c57dc49b42fe56088a462b7815f3cae909bb0"
+  },
+  {
+   "bytes": 5601,
+   "category": "attempt-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000002/X/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000002/X/attempt-01/terminal.json",
+   "sha256": "4bf0285f9b58a11a489c2e40f8a31fe0918d38d3f968abbdb1377e97cd69d780"
+  },
+  {
+   "bytes": 645,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/audit-test-job-23-audit-exact-2026-12-16T202147Z.json",
+   "relative": "start-checks/audit-test-job-23-audit-exact-2026-12-16T202147Z.json",
+   "sha256": "eb74c77687198790ca0b995ae8479e486eb950e5a7764336633666a67d2519df"
+  },
+  {
+   "bytes": 645,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/audit-test-job-23-audit-interrupted-2026-12-16T202151Z.json",
+   "relative": "start-checks/audit-test-job-23-audit-interrupted-2026-12-16T202151Z.json",
+   "sha256": "c63e47a155c1d90dfbbf8f3e979106dc8392f6cee87004c01a17f3feaa53f494"
+  },
+  {
+   "bytes": 645,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/audit-test-job-23-audit-repeat-admitted-2026-12-16T202207Z.json",
+   "relative": "start-checks/audit-test-job-23-audit-repeat-admitted-2026-12-16T202207Z.json",
+   "sha256": "8705cae64433e8f312f38f9111d510110e7683a5271c746c8bd7785d7468975f"
+  },
+  {
+   "bytes": 658,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/continuation-test-job-23-cont-2026-12-16T202112Z.json",
+   "relative": "start-checks/continuation-test-job-23-cont-2026-12-16T202112Z.json",
+   "sha256": "4c15ca22d28f93c81851c6c211a2b8bc8a17751b7d86896df1ea90b6b6f7432d"
+  },
+  {
+   "bytes": 646,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/first-pair-test-job-23-first-2026-12-16T202056Z.json",
+   "relative": "start-checks/first-pair-test-job-23-first-2026-12-16T202056Z.json",
+   "sha256": "f7c35553f3aae16689316855884e1357a95d9a1e78885d315ad6e5a63d0cb106"
+  },
+  {
+   "bytes": 629,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/forecast-digests-test-job-23-fd-01-2026-12-16T202133Z.json",
+   "relative": "start-checks/forecast-digests-test-job-23-fd-01-2026-12-16T202133Z.json",
+   "sha256": "50a595b92632d457ca44e94a9bd7da97f03b42c1b3816e60bc03fb2d1214cee4"
+  },
+  {
+   "bytes": 1514,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/pair-hours-continuation-test-job-23-cont-2026-12-16T202113Z.json",
+   "relative": "start-checks/pair-hours-continuation-test-job-23-cont-2026-12-16T202113Z.json",
+   "sha256": "032cd475fcb6880e8ab3a1ef47d38c540f03b9e44972eb93be015fc41d79cea8"
+  },
+  {
+   "bytes": 828,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/pair-hours-first-pair-test-job-23-first-2026-12-16T202056Z.json",
+   "relative": "start-checks/pair-hours-first-pair-test-job-23-first-2026-12-16T202056Z.json",
+   "sha256": "e9fcfce65d5d23cd2165b56b86fde0c9e6e828ae176e5f8e74f343e258994ec8"
+  },
+  {
+   "bytes": 1079,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/pair-hours-resume-first-pair-test-job-23-resume-first-2026-12-16T202104Z.json",
+   "relative": "start-checks/pair-hours-resume-first-pair-test-job-23-resume-first-2026-12-16T202104Z.json",
+   "sha256": "4fd022241b246e5f531a5af935fbcc7449f1dbdc3f44c4300790b142720324d0"
+  },
+  {
+   "bytes": 629,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/publication-test-job-23-pub-01-2026-12-16T202220Z.json",
+   "relative": "start-checks/publication-test-job-23-pub-01-2026-12-16T202220Z.json",
+   "sha256": "0866159634d4d9e55cae64bceb5f3251b2d65ac8eee24ad8c19fa45543ace8c0"
+  },
+  {
+   "bytes": 658,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/resume-test-job-23-resume-first-2026-12-16T202103Z.json",
+   "relative": "start-checks/resume-test-job-23-resume-first-2026-12-16T202103Z.json",
+   "sha256": "c53d725fd510b2cdfe93eeb5b71868f9ace0e02aeb822c868ea4aec38dc138fd"
+  },
+  {
+   "bytes": 629,
+   "category": "start-check-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/start-checks/summary-test-job-23-summary-01-2026-12-16T202215Z.json",
+   "relative": "start-checks/summary-test-job-23-summary-01-2026-12-16T202215Z.json",
+   "sha256": "75763c2adeb5b7375d89f8ee64f2a66682cd2e6df338c673e7f5621f8b64503f"
+  },
+  {
+   "bytes": 431,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-audit-exact-2026-12-16T202143Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-audit-exact-2026-12-16T202143Z.json",
+   "sha256": "51ab37b8100f6dd1a94f9bf12b53d1d50d3e5178ff3346b730e26e7105eee0cb"
+  },
+  {
+   "bytes": 441,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-audit-initial-refused-2026-12-16T202138Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-audit-initial-refused-2026-12-16T202138Z.json",
+   "sha256": "6ef32171fa178c7c4f182daa8d2d1bde1096e512f6e2d8982e77a86b07b1ae80"
+  },
+  {
+   "bytes": 437,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-audit-interrupted-2026-12-16T202147Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-audit-interrupted-2026-12-16T202147Z.json",
+   "sha256": "36ba2ff4eb0eb715ed95ad399b3e6b52b59358350a6f3ffc49a30a91e913b4e2"
+  },
+  {
+   "bytes": 431,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-audit-local-2026-12-16T202134Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-audit-local-2026-12-16T202134Z.json",
+   "sha256": "4cc8a8839cc79ed032fb07e6164789117b477288dc66f918f816375503943883"
+  },
+  {
+   "bytes": 441,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-audit-repeat-admitted-2026-12-16T202203Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-audit-repeat-admitted-2026-12-16T202203Z.json",
+   "sha256": "e419bd148b08088a210fceada812b907b74beeea3e2c2c66cea76ee29dfa0a18"
+  },
+  {
+   "bytes": 436,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-audit-repeat-cpu-2026-12-16T202207Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-audit-repeat-cpu-2026-12-16T202207Z.json",
+   "sha256": "6bf7443f269bb4e967954d8641d0d5c84825e26f6b5f0eabd33055d7a2b871a9"
+  },
+  {
+   "bytes": 440,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-audit-repeat-refused-2026-12-16T202154Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-audit-repeat-refused-2026-12-16T202154Z.json",
+   "sha256": "be6e81ac5d78b46e563f314e30554c05d2a33ebb1b7d5164a391c60d7fbc408c"
+  },
+  {
+   "bytes": 438,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-audit-repeat-state-2026-12-16T202158Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-audit-repeat-state-2026-12-16T202158Z.json",
+   "sha256": "4e86e040839e5e0deb37fe3d0c4fef3a9bdfe08eccf929ea847199572d99d490"
+  },
+  {
+   "bytes": 424,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-cont-2026-12-16T202109Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-cont-2026-12-16T202109Z.json",
+   "sha256": "3bfa1e79068b7f209a0be4254a9bf97944f81d6d17465033e72174127c2658a0"
+  },
+  {
+   "bytes": 425,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-fd-01-2026-12-16T202129Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-fd-01-2026-12-16T202129Z.json",
+   "sha256": "bab8eb69bf0330d97bf96fa3269de7341a25d46a6f56b04a8deb445b64d8b9a6"
+  },
+  {
+   "bytes": 425,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-first-2026-12-16T202052Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-first-2026-12-16T202052Z.json",
+   "sha256": "c31675c7bf72309db5ec58765d9d929442e4e7b479fa7d670be0032c6cceead7"
+  },
+  {
+   "bytes": 429,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-limit-hit-2026-12-16T202119Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-limit-hit-2026-12-16T202119Z.json",
+   "sha256": "278bba719b7720cfb84c1f34be05fc5c1899cb3d08f627bead5c02f4353da771"
+  },
+  {
+   "bytes": 433,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-limit-hit-ack-2026-12-16T202125Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-limit-hit-ack-2026-12-16T202125Z.json",
+   "sha256": "66c4c9e1bc8604316589d949109ee17f235b83deff6debf5b892f220aa75de78"
+  },
+  {
+   "bytes": 432,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-resume-first-2026-12-16T202100Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-resume-first-2026-12-16T202100Z.json",
+   "sha256": "7998cf3d0dd918304291d1632d5e1e9ac4ed43c2437291a78137b97f55cfc80c"
+  },
+  {
+   "bytes": 437,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-resume-full-early-2026-12-16T202105Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-resume-full-early-2026-12-16T202105Z.json",
+   "sha256": "a61308d3648c9f3c0c2d7990af0ab42fca1e67a0320b3873fd363f4cdb3a30e4"
+  },
+  {
+   "bytes": 430,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-guardian-end-test-job-23-summary-01-2026-12-16T202212Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-23-summary-01-2026-12-16T202212Z.json",
+   "sha256": "dc10bf0537d407b6951c5bd2f73c43f216d47d02534705615eae3f993fcda977"
+  },
+  {
+   "bytes": 3341,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-audit-exact-2026-12-16T202143Z.json",
+   "relative": "lease-records/lease-release-test-job-23-audit-exact-2026-12-16T202143Z.json",
+   "sha256": "83634353b0d4819a74c66ff825808580b68a51126bab742fb6ded9c337bacf09"
+  },
+  {
+   "bytes": 3381,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-audit-initial-refused-2026-12-16T202138Z.json",
+   "relative": "lease-records/lease-release-test-job-23-audit-initial-refused-2026-12-16T202138Z.json",
+   "sha256": "c2d40736eb040409db4d95f75460973688acfa6e2ccde7f35c3b15ceed043a44"
+  },
+  {
+   "bytes": 3365,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-audit-interrupted-2026-12-16T202147Z.json",
+   "relative": "lease-records/lease-release-test-job-23-audit-interrupted-2026-12-16T202147Z.json",
+   "sha256": "46286dab8e438c29701d9ac82fbb4550aed78fe73fc9db8e40714f49d47a6e3c"
+  },
+  {
+   "bytes": 3341,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-audit-local-2026-12-16T202134Z.json",
+   "relative": "lease-records/lease-release-test-job-23-audit-local-2026-12-16T202134Z.json",
+   "sha256": "f0ef90d875e2f47ae30540081024236ca0aee6fda17c487380d369516b97119a"
+  },
+  {
+   "bytes": 3512,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-audit-repeat-admitted-2026-12-16T202203Z.json",
+   "relative": "lease-records/lease-release-test-job-23-audit-repeat-admitted-2026-12-16T202203Z.json",
+   "sha256": "0395a7ca25f23ff4181418efc95767346a45744f38732c4ce8440f52d5eec9ec"
+  },
+  {
+   "bytes": 3496,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-audit-repeat-cpu-2026-12-16T202207Z.json",
+   "relative": "lease-records/lease-release-test-job-23-audit-repeat-cpu-2026-12-16T202207Z.json",
+   "sha256": "388920dbd8a5678bea80f2b3904f3d664f67571a954664864e22a8a268063b5e"
+  },
+  {
+   "bytes": 3508,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-audit-repeat-refused-2026-12-16T202154Z.json",
+   "relative": "lease-records/lease-release-test-job-23-audit-repeat-refused-2026-12-16T202154Z.json",
+   "sha256": "38237ea8ca98b90dffb4529b08739662ce4f7132f2d6873278547e8b4a55609a"
+  },
+  {
+   "bytes": 3499,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-audit-repeat-state-2026-12-16T202158Z.json",
+   "relative": "lease-records/lease-release-test-job-23-audit-repeat-state-2026-12-16T202158Z.json",
+   "sha256": "1c7790d6c7d6b5b2aab9d44025632f6bc47877e66572d2451fe2d1368556d4ac"
+  },
+  {
+   "bytes": 3186,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-cont-2026-12-16T202109Z.json",
+   "relative": "lease-records/lease-release-test-job-23-cont-2026-12-16T202109Z.json",
+   "sha256": "924b103f160bdda26c146f442b4ba23407611bbe61f53b4701e7dbaaf0e71188"
+  },
+  {
+   "bytes": 3259,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-fd-01-2026-12-16T202129Z.json",
+   "relative": "lease-records/lease-release-test-job-23-fd-01-2026-12-16T202129Z.json",
+   "sha256": "2e78e523fc1a7d76cd9ed3d1ac5ef46ec5f83da884e017a56e90baa60e938023"
+  },
+  {
+   "bytes": 3188,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-first-2026-12-16T202052Z.json",
+   "relative": "lease-records/lease-release-test-job-23-first-2026-12-16T202052Z.json",
+   "sha256": "a731d32dd024503fdce8b9f74c672a0c3b054498897a118178b0e823e90e8c06"
+  },
+  {
+   "bytes": 3376,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-limit-hit-2026-12-16T202119Z.json",
+   "relative": "lease-records/lease-release-test-job-23-limit-hit-2026-12-16T202119Z.json",
+   "sha256": "19a4c39537af44bec4f55a342908d4979062028b6e83127637b159eb57d061c9"
+  },
+  {
+   "bytes": 3520,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-limit-hit-ack-2026-12-16T202125Z.json",
+   "relative": "lease-records/lease-release-test-job-23-limit-hit-ack-2026-12-16T202125Z.json",
+   "sha256": "347a5e9369f69dd1b109f7a986c73fd359621b31b2d411136d6241d7f3cb3ec5"
+  },
+  {
+   "bytes": 3228,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-resume-first-2026-12-16T202100Z.json",
+   "relative": "lease-records/lease-release-test-job-23-resume-first-2026-12-16T202100Z.json",
+   "sha256": "80f2d6b1243d14e088ead69139378175be98b9a75983ed5bebd32c9e46873a97"
+  },
+  {
+   "bytes": 3242,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-resume-full-early-2026-12-16T202105Z.json",
+   "relative": "lease-records/lease-release-test-job-23-resume-full-early-2026-12-16T202105Z.json",
+   "sha256": "e34f775cf35a69dfc0ece22990d6dbd52c83e00d399da2202c4f9325ef20941a"
+  },
+  {
+   "bytes": 3345,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-release-test-job-23-summary-01-2026-12-16T202212Z.json",
+   "relative": "lease-records/lease-release-test-job-23-summary-01-2026-12-16T202212Z.json",
+   "sha256": "08ce695c8f47b6e5bb8ca4592ee249414c6a9c941ca85cf8026a5d553252738b"
+  },
+  {
+   "bytes": 3109,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-audit-exact-2026-12-16T202143Z.json",
+   "relative": "lease-records/lease-running-test-job-23-audit-exact-2026-12-16T202143Z.json",
+   "sha256": "41f7f4ce5bdfc56d62bf7bdce21c7230b9701d2f3678f1858710fde93aa05cc6"
+  },
+  {
+   "bytes": 3119,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-audit-initial-refused-2026-12-16T202138Z.json",
+   "relative": "lease-records/lease-running-test-job-23-audit-initial-refused-2026-12-16T202138Z.json",
+   "sha256": "173789f7f86630c02cf7629c3c2f9fd231e022bc491c91d1503408bc3005e0fa"
+  },
+  {
+   "bytes": 3115,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-audit-interrupted-2026-12-16T202147Z.json",
+   "relative": "lease-records/lease-running-test-job-23-audit-interrupted-2026-12-16T202147Z.json",
+   "sha256": "4517e1dd7a45d4bd5629d95ff460af55b3f1eccc8c53e757dcb86f78a103b553"
+  },
+  {
+   "bytes": 3109,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-audit-local-2026-12-16T202134Z.json",
+   "relative": "lease-records/lease-running-test-job-23-audit-local-2026-12-16T202134Z.json",
+   "sha256": "03a54d5cde04acb5fdf9ba56e052503d2b5cfdc077ac9d7258bdb025b3555790"
+  },
+  {
+   "bytes": 3119,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-audit-repeat-admitted-2026-12-16T202203Z.json",
+   "relative": "lease-records/lease-running-test-job-23-audit-repeat-admitted-2026-12-16T202203Z.json",
+   "sha256": "607d13067808766db1e7bd7b90e3c46e562d8c819e0a84636c03f4854fbba91e"
+  },
+  {
+   "bytes": 3114,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-audit-repeat-cpu-2026-12-16T202207Z.json",
+   "relative": "lease-records/lease-running-test-job-23-audit-repeat-cpu-2026-12-16T202207Z.json",
+   "sha256": "92712b0a43aa4522a3fa77f9e5052c719f30427316aaf9c61fbdef2a3f3dfdff"
+  },
+  {
+   "bytes": 3118,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-audit-repeat-refused-2026-12-16T202154Z.json",
+   "relative": "lease-records/lease-running-test-job-23-audit-repeat-refused-2026-12-16T202154Z.json",
+   "sha256": "05c457be3e06a14650a7046381d08e46b565f5fced789ecb75d2318680c65b7d"
+  },
+  {
+   "bytes": 3116,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-audit-repeat-state-2026-12-16T202158Z.json",
+   "relative": "lease-records/lease-running-test-job-23-audit-repeat-state-2026-12-16T202158Z.json",
+   "sha256": "fc5c91a9b514f208b887091bae5564e400c7138c33c57733c0314e6c25ff51c4"
+  },
+  {
+   "bytes": 3102,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-cont-2026-12-16T202109Z.json",
+   "relative": "lease-records/lease-running-test-job-23-cont-2026-12-16T202109Z.json",
+   "sha256": "d27049633a796a4fbc3e8b3413442504658bfe7bccada85f69888d483971de15"
+  },
+  {
+   "bytes": 3103,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-fd-01-2026-12-16T202129Z.json",
+   "relative": "lease-records/lease-running-test-job-23-fd-01-2026-12-16T202129Z.json",
+   "sha256": "630d2b8a1ca4958bf287644456e85e4b44c00c65b68bf6a70e135237e08477fb"
+  },
+  {
+   "bytes": 3103,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-first-2026-12-16T202052Z.json",
+   "relative": "lease-records/lease-running-test-job-23-first-2026-12-16T202052Z.json",
+   "sha256": "1e16f916d98656dfbf033767c174a4e4e99df9892e7562be5f1a43cd6202b7c2"
+  },
+  {
+   "bytes": 3107,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-limit-hit-2026-12-16T202119Z.json",
+   "relative": "lease-records/lease-running-test-job-23-limit-hit-2026-12-16T202119Z.json",
+   "sha256": "93932ffa400dce10a620fc81a78b4366d455bb7517f14c99a68856b0d5aaa553"
+  },
+  {
+   "bytes": 3111,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-limit-hit-ack-2026-12-16T202125Z.json",
+   "relative": "lease-records/lease-running-test-job-23-limit-hit-ack-2026-12-16T202125Z.json",
+   "sha256": "02b18b44f04f1ab4cc6e868245e6c5609a01b659cd230aae1694e1039096f9f6"
+  },
+  {
+   "bytes": 3104,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-pub-01-2026-12-16T202216Z.json",
+   "relative": "lease-records/lease-running-test-job-23-pub-01-2026-12-16T202216Z.json",
+   "sha256": "160f12daa6ff401d82700a61e7ea4b525ebbbf184cb79b4e2b2a44803ddff1d0"
+  },
+  {
+   "bytes": 3110,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-resume-first-2026-12-16T202100Z.json",
+   "relative": "lease-records/lease-running-test-job-23-resume-first-2026-12-16T202100Z.json",
+   "sha256": "c1f087ca3e4b7a9a9cebcaaaa5cb6147bb97678e05610c7ee7722eddab0fcb19"
+  },
+  {
+   "bytes": 3115,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-resume-full-early-2026-12-16T202105Z.json",
+   "relative": "lease-records/lease-running-test-job-23-resume-full-early-2026-12-16T202105Z.json",
+   "sha256": "0a114e1cfed988fd70f143b2661038b8023b89cd63c931b369ebe6cd474c0ead"
+  },
+  {
+   "bytes": 3108,
+   "category": "lease-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-summary-01-2026-12-16T202212Z.json",
+   "relative": "lease-records/lease-running-test-job-23-summary-01-2026-12-16T202212Z.json",
+   "sha256": "e0cb1ff773be3e71af78661dd4b0a26870ce3c45f41fa4ffbc6461347c02dd5f"
+  },
+  {
+   "bytes": 86,
+   "category": "service-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/service-records/service-start-proposer.json",
+   "relative": "service-records/service-start-proposer.json",
+   "sha256": "9d6a882e509722fe3877269f88a3cd6c57894618b6ef911d42c2a8f3a12fa0c7"
+  },
+  {
+   "bytes": 85,
+   "category": "service-receipt",
+   "path": "/tmp/pbc-20261216-23h/root/service-records/service-start-sidecar.json",
+   "relative": "service-records/service-start-sidecar.json",
+   "sha256": "0a011af03f07d1c73a7ed29d8e2a0f7488890c28d98e8c0ceeedd6e26d5ee3e0"
+  },
+  {
+   "bytes": 2800,
+   "category": "released-blinded-summary",
+   "path": "/tmp/pbc-20261216-23h/root/summary.json",
+   "relative": "summary.json",
+   "sha256": "43775d9db29aecf997db7d617723513dfab45874859c6b97a4936c7b928bc9ec"
+  }
+ ],
+ "entry_count": 97,
+ "generated_utc": "2026-12-16T20:22:20Z",
+ "job_id": "test-job-23-pub-01",
+ "note": "lists public artifact paths and hashes only; no outcome value is opened or copied",
+ "root": "/tmp/pbc-20261216-23h/root",
+ "schema": "paperb_a4_publication_list/v1",
+ "sealed_excluded_patterns": [
+  "batch-output/attempts/*/*/attempt-*/chunk/** (campaign outcomes and snapshots)",
+  "batch-output/attempts/*/*/attempt-*/logs/** and private errors",
+  "audit/**/out/** (audit values, cache, per-campaign audits)",
+  "campaign ledger/shadow/outcome files before release"
+ ]
+}

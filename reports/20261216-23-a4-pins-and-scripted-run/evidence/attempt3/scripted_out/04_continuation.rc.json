@@ -1,0 +1,9 @@
+{
+ "cmd": [
+  "bash",
+  "/tmp/pbc-20261216-23h/root/scripts/start_continuation.sh",
+  "test-job-23-cont"
+ ],
+ "elapsed_s": 6.817,
+ "rc": 0
+}

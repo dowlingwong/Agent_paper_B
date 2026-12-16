@@ -1,0 +1,174 @@
+{
+ "audit_cpu": {
+  "limit_hours": 0.16666666666666666,
+  "source": "resource.getrusage(RUSAGE_CHILDREN) child user+system time",
+  "stop": true,
+  "used_child_cpu_seconds": 2.038643
+ },
+ "audit_fits": {
+  "admission": {
+   "kind": "initial",
+   "prior_fits_started": 0,
+   "remaining_cpu_seconds": 600.0,
+   "remaining_fits": 60,
+   "repeat_cpu_seconds_bound": null,
+   "required_fits": 60
+  },
+  "limit": 60,
+  "planned": 60,
+  "prior_started": 0,
+  "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit so interrupted fits count",
+  "started_this_run": 1,
+  "stop": false,
+  "used": 1
+ },
+ "bindings": {
+  "donor_counts": {
+   "path": "/tmp/pbc-20261216-23h/root/donor_counts_by_cell_and_fold.json",
+   "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+  },
+  "folds": {
+   "path": "/tmp/pbc-20261216-23h/root/folds.json",
+   "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+  },
+  "seed_registry": {
+   "path": "/tmp/pbc-20261216-23h/root/roster.json",
+   "sha256": "281261bc8a1d705c83ca0f154403bdb8738e0a2d59de1c501e44dcec9fe1a9d2"
+  },
+  "x_model": {
+   "path": "/tmp/pbc-20261216-23h/root/x_model.json",
+   "sha256": "e6e3ca9dbe3b2aa43537496c63f9c575b575eac1a81d82bd9de25fc915675665"
+  }
+ },
+ "bindings_note": "input files (X model, donor counts, folds, seed registry) re-hashed before audit; sealed a4_ledger.jsonl and shadow.jsonl re-hashed from campaign dirs; equal start-file digest per start",
+ "campaigns": [
+  {
+   "arm": "F",
+   "audit_seeds": [
+    13200001,
+    13200002,
+    13200003,
+    13200004,
+    13200005,
+    13200006,
+    13200007,
+    13200008,
+    13200009,
+    13200010
+   ],
+   "campaign_dir": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/chunk/campaigns/digits_mlp__s13000001",
+   "campaign_id": "digits_mlp__s13000001",
+   "error": "AuditBudgetStop",
+   "node": "digits_mlp",
+   "start_seed": 13000001,
+   "status": "FAILED"
+  },
+  {
+   "arm": "X",
+   "audit_seeds": [
+    13200001,
+    13200002,
+    13200003,
+    13200004,
+    13200005,
+    13200006,
+    13200007,
+    13200008,
+    13200009,
+    13200010
+   ],
+   "campaign_dir": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-02/chunk/campaigns/digits_mlp__s13000001",
+   "campaign_id": "digits_mlp__s13000001",
+   "error": "AuditBudgetStop",
+   "node": "digits_mlp",
+   "start_seed": 13000001,
+   "status": "FAILED"
+  },
+  {
+   "arm": "F",
+   "audit_seeds": [
+    13200011,
+    13200012,
+    13200013,
+    13200014,
+    13200015,
+    13200016,
+    13200017,
+    13200018,
+    13200019,
+    13200020
+   ],
+   "campaign_dir": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000002/F/attempt-01/chunk/campaigns/digits_mlp__s13000002",
+   "campaign_id": "digits_mlp__s13000002",
+   "error": "AuditBudgetStop",
+   "node": "digits_mlp",
+   "start_seed": 13000002,
+   "status": "MISSING"
+  },
+  {
+   "arm": "X",
+   "audit_seeds": [
+    13200011,
+    13200012,
+    13200013,
+    13200014,
+    13200015,
+    13200016,
+    13200017,
+    13200018,
+    13200019,
+    13200020
+   ],
+   "campaign_dir": "/tmp/pbc-20261216-23h/root/batch-output/attempts/digits_mlp__s13000002/X/attempt-01/chunk/campaigns/digits_mlp__s13000002",
+   "campaign_id": "digits_mlp__s13000002",
+   "error": "AuditBudgetStop",
+   "node": "digits_mlp",
+   "start_seed": 13000002,
+   "status": "MISSING"
+  }
+ ],
+ "failures": [
+  {
+   "error": "AuditBudgetStop",
+   "node": "digits_mlp",
+   "scope": "start",
+   "start_seed": 13000001
+  }
+ ],
+ "harness": {
+  "clean": true,
+  "commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+  "pin": "9bb416805175149eb87b71f28d77530572aa4bce",
+  "root": "/ceph/dwong/pbc-20261216-16-a4/harness"
+ },
+ "k": 10,
+ "plan_canonical_sha256": "f4c0677e16887087d13840a354bbe411e5c9042c321dcdd28fb7f07f1b944c16",
+ "plan_sha256": "a60d7be84c3de4da1c75394547635c1959fa7a43e30cef017ec8d5a69b918f59",
+ "schema": "paperb_a4_audit_run/v1",
+ "sigma": {
+  "digits_mlp": 0.006613322803772441
+ },
+ "starts": [
+  {
+   "audit_seeds": [
+    13200001,
+    13200002,
+    13200003,
+    13200004,
+    13200005,
+    13200006,
+    13200007,
+    13200008,
+    13200009,
+    13200010
+   ],
+   "config_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+   "error": "AuditBudgetStop",
+   "node": "digits_mlp",
+   "runs": [],
+   "start_seed": 13000001,
+   "status": "FAILED"
+  }
+ ],
+ "status": "BUDGET_STOP"
+}

@@ -1,0 +1,10 @@
+{
+ "cmd": [
+  "bash",
+  "/tmp/pbc-20261216-23h/root/scripts/resume_after_stop.sh",
+  "test-job-23-resume-full-early",
+  "full"
+ ],
+ "elapsed_s": 4.292,
+ "rc": 1
+}

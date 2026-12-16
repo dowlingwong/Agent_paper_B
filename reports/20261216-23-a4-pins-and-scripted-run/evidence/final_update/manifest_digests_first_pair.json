@@ -1,0 +1,52 @@
+[
+ {
+  "arm": "F",
+  "arm_order": [
+   "F",
+   "X"
+  ],
+  "audit_seeds": [
+   11200001,
+   11200002,
+   11200003,
+   11200004,
+   11200005,
+   11200006,
+   11200007,
+   11200008,
+   11200009,
+   11200010
+  ],
+  "campaign_id": "digits_mlp__s11000001",
+  "manifest_relpath": "manifests/000-digits_mlp__s11000001-F.json",
+  "manifest_sha256": "ae6c6e2a92b635c4ecbf8058b4b845b4f522c78677d2687624e971a90e22c3db",
+  "order": 0,
+  "start_seed": 11000001,
+  "task": "digits_mlp"
+ },
+ {
+  "arm": "X",
+  "arm_order": [
+   "F",
+   "X"
+  ],
+  "audit_seeds": [
+   11200001,
+   11200002,
+   11200003,
+   11200004,
+   11200005,
+   11200006,
+   11200007,
+   11200008,
+   11200009,
+   11200010
+  ],
+  "campaign_id": "digits_mlp__s11000001",
+  "manifest_relpath": "manifests/001-digits_mlp__s11000001-X.json",
+  "manifest_sha256": "7eee9ca5ffc8b7df7d2fdce48730cef58799ace894691f7727b3596f75ce8914",
+  "order": 1,
+  "start_seed": 11000001,
+  "task": "digits_mlp"
+ }
+]

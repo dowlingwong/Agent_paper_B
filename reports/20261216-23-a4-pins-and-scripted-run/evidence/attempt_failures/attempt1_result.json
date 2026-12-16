@@ -1,0 +1,433 @@
+{
+ "base": "/tmp/pbc-20261216-23f",
+ "checks": {
+  "01_first_pair_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "\"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261216-23f/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\n",
+    "stdout_tail": "schema\": \"paperb_a4_pilot_batch_result/v1\",\n \"science_decisions\": [],\n \"service_waits\": 0,\n \"status\": \"COMPLETE\",\n \"stop_reason\": null,\n \"usage\": {\n  \"audit_fits\": 30,\n  \"charged_runs_first\": 20,\n  \"charged_runs_retry\": 20,\n  \"manager_requests_first\": 0,\n  \"manager_requests_retry\": 0,\n  \"pair_hours_first\": 0.0025109979127430253,\n  \"pair_hours_retry\": 0.0002951813008015354\n },\n \"usage_notes\": []\n}\n"
+   },
+   "ok": true
+  },
+  "02_resume_first_pair_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "\"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261216-23f/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\n",
+    "stdout_tail": "schema\": \"paperb_a4_pilot_batch_result/v1\",\n \"science_decisions\": [],\n \"service_waits\": 0,\n \"status\": \"COMPLETE\",\n \"stop_reason\": null,\n \"usage\": {\n  \"audit_fits\": 30,\n  \"charged_runs_first\": 20,\n  \"charged_runs_retry\": 20,\n  \"manager_requests_first\": 0,\n  \"manager_requests_retry\": 0,\n  \"pair_hours_first\": 0.0038128860786350235,\n  \"pair_hours_retry\": 0.0002777777777777778\n },\n \"usage_notes\": []\n}\n"
+   },
+   "ok": true
+  },
+  "03_resume_full_early_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "re_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261216-23f/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\nSTOP: full resume refused: continuation has not been started (no passing continuation start-check receipt)\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "04_continuation_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "\"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261216-23f/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\n",
+    "stdout_tail": "\"schema\": \"paperb_a4_pilot_batch_result/v1\",\n \"science_decisions\": [],\n \"service_waits\": 0,\n \"status\": \"COMPLETE\",\n \"stop_reason\": null,\n \"usage\": {\n  \"audit_fits\": 60,\n  \"charged_runs_first\": 60,\n  \"charged_runs_retry\": 20,\n  \"manager_requests_first\": 0,\n  \"manager_requests_retry\": 0,\n  \"pair_hours_first\": 0.006998480503550835,\n  \"pair_hours_retry\": 0.0002777777777777778\n },\n \"usage_notes\": []\n}\n"
+   },
+   "ok": true
+  },
+  "batch_result_records_pair_hours_before": {
+   "detail": {
+    "batch_result_pair_hours_before": 0.006665472057130602,
+    "receipt_pair_hours_before": 0.006665472057130602
+   },
+   "ok": true
+  },
+  "continuation_four_campaigns": {
+   "detail": {
+    "batch_result": {
+     "attempts_run": 2,
+     "campaigns_completed": 4,
+     "campaigns_total": 4,
+     "status": "COMPLETE"
+    },
+    "latest_status": {
+     "digits_mlp__s13000001:F": "COMPLETE",
+     "digits_mlp__s13000001:X": "COMPLETE",
+     "digits_mlp__s13000002:F": "COMPLETE",
+     "digits_mlp__s13000002:X": "COMPLETE"
+    }
+   },
+   "ok": true
+  },
+  "continuation_pair_hours_before_includes_earlier_jobs": {
+   "detail": {
+    "continuation": 0.006665472057130602,
+    "first": 0.0019625391562779746,
+    "lease_records": [
+     {
+      "ended_utc": "2026-12-16T20:16:05Z",
+      "kind": "release",
+      "path": "/tmp/pbc-20261216-23f/root/lease-records/lease-release-test-job-23-first-2026-12-16T201558Z.json",
+      "started_utc": "2026-12-16T20:15:58Z"
+     },
+     {
+      "ended_utc": "2026-12-16T20:16:10Z",
+      "kind": "release",
+      "path": "/tmp/pbc-20261216-23f/root/lease-records/lease-release-test-job-23-resume-first-2026-12-16T201606Z.json",
+      "started_utc": "2026-12-16T20:16:06Z"
+     },
+     {
+      "ended_utc": "2026-12-16T20:16:14Z",
+      "kind": "release",
+      "path": "/tmp/pbc-20261216-23f/root/lease-records/lease-release-test-job-23-resume-full-early-2026-12-16T201610Z.json",
+      "started_utc": "2026-12-16T20:16:10Z"
+     },
+     {
+      "counted_to_utc": "2026-12-16T20:16:18Z",
+      "kind": "current",
+      "path": "/tmp/pbc-20261216-23f/root/lease-records/lease-running-test-job-23-cont-2026-12-16T201615Z.json",
+      "started_utc": "2026-12-16T20:16:15Z"
+     }
+    ]
+   },
+   "ok": true
+  },
+  "continuation_start_check_receipt": {
+   "detail": [
+    "/tmp/pbc-20261216-23f/root/start-checks/continuation-test-job-23-cont-2026-12-16T201618Z.json"
+   ],
+   "ok": true
+  },
+  "dryruns_counts_and_common_digests": {
+   "detail": {
+    "first": 2,
+    "full": 4
+   },
+   "ok": true
+  },
+  "fake_proposer_identity": {
+   "detail": {
+    "argv": [
+     "/tmp/pbc-20261216-23f/fake_server",
+     "-m",
+     "/tmp/pbc-20261216-23f/fake_model.gguf",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "15925",
+     "--alias",
+     "gemma4_31b"
+    ],
+    "exe": "/tmp/pbc-20261216-23f/fake_server",
+    "pid": 2633651
+   },
+   "ok": true
+  },
+  "first_pair_attempt_layout": {
+   "detail": [
+    "digits_mlp__s13000001/F/attempt-01",
+    "digits_mlp__s13000001/X/attempt-01",
+    "digits_mlp__s13000001/X/attempt-02"
+   ],
+   "ok": true
+  },
+  "first_pair_batch_result": {
+   "detail": {
+    "attempts_run": 3,
+    "campaigns_completed": 2,
+    "campaigns_total": 2,
+    "status": "COMPLETE"
+   },
+   "ok": true
+  },
+  "first_pair_pair_hours_before_recorded": {
+   "detail": {
+    "computed_utc": "2026-12-16T20:16:02Z",
+    "current_lease_running_record": "/tmp/pbc-20261216-23f/root/lease-records/lease-running-test-job-23-first-2026-12-16T201558Z.json",
+    "job_id": "test-job-23-first",
+    "lease_records": [
+     {
+      "counted_to_utc": "2026-12-16T20:16:02Z",
+      "kind": "current",
+      "path": "/tmp/pbc-20261216-23f/root/lease-records/lease-running-test-job-23-first-2026-12-16T201558Z.json",
+      "started_utc": "2026-12-16T20:15:58Z"
+     }
+    ],
+    "pair_hours_before": 0.0019625391562779746,
+    "schema": "paperb_a4_pair_hours_before/v1",
+    "service_records": {
+     "scanned_files": [
+      "/tmp/pbc-20261216-23f/root/service-records/service-start-proposer.json",
+      "/tmp/pbc-20261216-23f/root/service-records/service-start-sidecar.json"
+     ],
+     "service_keys": [
+      "proposer",
+      "sidecar"
+     ]
+    },
+    "tag": "first-pair"
+   },
+   "ok": true
+  },
+  "forecast_digests_file_metadata_only": {
+   "detail": {
+    "entry_count": 5
+   },
+   "ok": true
+  },
+  "forecast_digests_returncode": {
+   "detail": {
+    "rc": 0,
+    "stderr_tail": "\"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261216-23f/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\n",
+    "stdout_tail": "emaining_need_entries\": 0, \"required_free_bytes\": 0, \"required_free_entries\": 0, \"root\": \"/tmp/pbc-20261216-23f/root\", \"schema\": \"paperb_a4_storage_start_check/v1\"}\n{\n \"entries\": 5,\n \"job_id\": \"test-job-23-fd-01\",\n \"out\": \"/tmp/pbc-20261216-23f/root/forecast-digests.json\",\n \"out_sha256\": \"b953aac96cc8383fa13059094a8c50dd9b19dd5b4312c1a4339d5bb76d788e0e\",\n \"publish_path\": \"forecast-digests.json\"\n}\n"
+   },
+   "ok": true
+  },
+  "launch_wrapper_digest_kept": {
+   "detail": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b",
+   "ok": true
+  },
+  "lease_release_records_guardian_end": {
+   "detail": {
+    "guardian_end": "/tmp/pbc-20261216-23f/root/lease-records/lease-guardian-end-test-job-23-first-2026-12-16T201558Z.json"
+   },
+   "ok": true
+  },
+  "lease_runner_digest_staged": {
+   "detail": {
+    "root": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+    "stage": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26"
+   },
+   "ok": true
+  },
+  "limit_hit_ack_does_not_release": {
+   "detail": {
+    "attempts": [],
+    "rc": 2,
+    "result": null,
+    "stderr_tail": "-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261216-23f/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\n"
+   },
+   "ok": false
+  },
+  "limit_hit_halts_batch": {
+   "detail": {
+    "attempts": [],
+    "rc": 2,
+    "result": {
+     "acknowledged_stops": [],
+     "admissible_campaign_ids": [
+      "digits_mlp__s13000001:F",
+      "digits_mlp__s13000001:X",
+      "digits_mlp__s13000002:X",
+      "digits_mlp__s13000002:F"
+     ],
+     "attempts_run": 0,
+     "campaigns_completed": 0,
+     "campaigns_stopped": 0,
+     "campaigns_total": 4,
+     "last_campaign": null,
+     "launcher_job_id": "test-job-23-limit-hit",
+     "limits": {
+      "audit_cpu_hours": 4.3,
+      "audit_fits": 2240,
+      "bounded_pair_hours_per_campaign": 0.22410714285714287,
+      "charged_runs_first": 2240,
+      "charged_runs_retry": 224,
+      "manager_request_timeout_s": 600.0,
+      "manager_requests_first": 8960,
+      "manager_requests_retry": 896,
+      "max_attempts": 2,
+      "pair_hours_first": 25.1,
+      "pair_hours_retry": 2.5
+     },
+     "manifests_dir": "/tmp/pbc-20261216-23f/root/limit-batch/manifests",
+     "pair_hours_before": 0.0,
+     "pair_hours_state": {
+      "bucket": "first",
+      "clock": "time.monotonic",
+      "first_bucket_start_hours": 0.0,
+      "pair_hours_before": 0.0,
+      "prior_first_attempt_hours": 0.0,
+      "prior_retry_attempt_hours": 0.0,
+      "source": "wall clock from taking the pair through setup, service waits, requests, runs, cleanup and release"
+     },
+     "pins_sha256": "e6ef678b220f07d9622bc97f67babdb7c6ab7483829de3214e3d58385a16f565",
+     "roster_sha256": "25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea",
+     "schema": "paperb_a4_pilot_batch_result/v1",
+     "science_decisions": [],
+     "service_waits": 0,
+     "status": "STOPPED",
+     "stop_reason": "campaign runner failed: RunnerError",
+     "usage": {
+      "audit_fits": 0,
+      "charged_runs_first": 0,
+      "charged_runs_retry": 0,
+      "manager_requests_first": 0,
+      "manager_requests_retry": 0,
+      "pair_hours_first": 0.00010924196077717674,
+      "pair_hours_retry": 0.0
+     },
+     "usage_notes": []
+    },
+    "stderr_tail": "-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261216-23f/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\n",
+    "terminal": null
+   },
+   "ok": false
+  },
+  "observed_restored_after_continuation": {
+   "detail": "41d39be557fd80a03a3eaf57148890f67462dca64833973ff30c1fd892f4800c",
+   "ok": true
+  },
+  "observed_restored_after_first_pair": {
+   "detail": {
+    "at_rest": "41d39be557fd80a03a3eaf57148890f67462dca64833973ff30c1fd892f4800c",
+    "sha": "41d39be557fd80a03a3eaf57148890f67462dca64833973ff30c1fd892f4800c"
+   },
+   "ok": true
+  },
+  "observed_restored_after_forecast_digests": {
+   "detail": "41d39be557fd80a03a3eaf57148890f67462dca64833973ff30c1fd892f4800c",
+   "ok": true
+  },
+  "observed_restored_after_resume_first": {
+   "detail": "41d39be557fd80a03a3eaf57148890f67462dca64833973ff30c1fd892f4800c",
+   "ok": true
+  },
+  "pins_and_wrappers_unchanged": {
+   "detail": {},
+   "ok": true
+  },
+  "resume_first_pair_kept_campaign_terminals": {
+   "detail": {
+    "after_count": 3,
+    "before_count": 3
+   },
+   "ok": true
+  },
+  "resume_first_pair_no_next_start": {
+   "detail": {
+    "attempt_dirs": [
+     "batch-output/attempts/digits_mlp__s13000001/F/attempt-01",
+     "batch-output/attempts/digits_mlp__s13000001/X/attempt-01",
+     "batch-output/attempts/digits_mlp__s13000001/X/attempt-02"
+    ],
+    "batch_result": {
+     "attempts_run": 0,
+     "campaigns_completed": 2,
+     "campaigns_total": 2,
+     "status": "COMPLETE"
+    }
+   },
+   "ok": true
+  },
+  "resume_first_pair_pair_hours_before_monotone": {
+   "detail": {
+    "first": 0.0019625391562779746,
+    "resume_first": 0.004090155296855503
+   },
+   "ok": true
+  },
+  "resume_first_start_check_receipt": {
+   "detail": [
+    "/tmp/pbc-20261216-23f/root/start-checks/resume-test-job-23-resume-first-2026-12-16T201609Z.json"
+   ],
+   "ok": true
+  },
+  "resume_full_before_continuation_refused": {
+   "detail": {
+    "message": "5-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261216-23f/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\nSTOP: full resume refused: continuation has not been started (no passing continuation start-check receipt)\n",
+    "rc": 1
+   },
+   "ok": true
+  },
+  "second_campaign_service_loss_retry": {
+   "detail": {
+    "c1": "COMPLETE",
+    "c2a1": "INFRASTRUCTURE_STOP",
+    "c2a1_retry": true,
+    "c2a1_stop": "service_lost",
+    "c2a2": "COMPLETE"
+   },
+   "ok": true
+  },
+  "test_pins_load": {
+   "detail": {
+    "pins_first_sha256": "8d9ae5235ed488ce2ea1ed1fc43a6ac1fbb053e62514d18751c6b9e23a98c271",
+    "pins_full_sha256": "e6ef678b220f07d9622bc97f67babdb7c6ab7483829de3214e3d58385a16f565"
+   },
+   "ok": true
+  },
+  "test_roster_no_real_seed": {
+   "detail": {
+    "test_audit_block": [
+     13200001,
+     13200560
+    ],
+    "test_start_block": [
+     13000001,
+     13000056
+    ]
+   },
+   "ok": true
+  },
+  "test_src_clean": {
+   "detail": "",
+   "ok": true
+  },
+  "test_src_head_matches_real_root": {
+   "detail": {
+    "expected": "361e406289eaf037c19d4c19814df537312ee610",
+    "head": "361e406289eaf037c19d4c19814df537312ee610"
+   },
+   "ok": true
+  },
+  "used_root_without_pair_hours_before_refused": {
+   "detail": {
+    "rc": 2,
+    "stderr_tail": "1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261216-23f/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\n",
+    "stdout_tail": "STOP: batch root already holds 5 attempt(s); pair_hours_before is required\n"
+   },
+   "ok": true
+  }
+ },
+ "cleanup": {
+  "remaining_matching_processes": []
+ },
+ "code_commit": "361e406289eaf037c19d4c19814df537312ee610",
+ "failures": [
+  "limit_hit_halts_batch",
+  "limit_hit_ack_does_not_release"
+ ],
+ "finished_utc": "2026-12-16T20:16:38Z",
+ "first_pair_terminals": {
+  "campaign1_attempt1_sha256": "d8bffc560e757b90c1634b3d00a325edadf33c4bb452d4e410941b7028205e01",
+  "campaign2_attempt1_sha256": "6b1c9caabe7849c7f5f42fffc62eac3dd0430935c246af278b17f5a4c6523ba8",
+  "campaign2_attempt2_sha256": "48255731dff4e438c437fec5818b54e4177a431ab6ced6a33ffeeb17654bfe2b"
+ },
+ "host": "deepthought",
+ "limit_hit": {
+  "ack_batch_status": null,
+  "batch_status": "STOPPED",
+  "stop_class": null,
+  "terminal_sha256": null,
+  "terminal_status": null
+ },
+ "mode": "scripted_tmp_run",
+ "new_digests": {
+  "a4_job.py": "70d58eef76ca9bb7b0b0af2f6d2f41258c7f1169bab49431565bc8932bb62f7a",
+  "deploy/shim/sitecustomize.py": "b9a4d99d3e54aae91c9adfad87f36ebad09ad5053c427823334358fab81d91a6",
+  "lease_runner.py": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+  "scripts/resume_after_stop.sh": "79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436",
+  "scripts/run_audit.sh": "de4fc433b576dbddf72ca7d90e6bb47af574e087fb3f0f9bf6b7be427b16f91a"
+ },
+ "ok": false,
+ "resume_full_early_refusal": "venv/lib/python3.13/site-packages/scipy/__init__.py\"}, \"module_versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261216-23f/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\nSTOP: full resume refused: continuation has not been started (no passing continuation start-check receipt)\n",
+ "started_utc": "2026-12-16T20:15:38Z",
+ "task": "compute/20261216-23",
+ "test_copy_digests": {
+  "scripts/resume_after_stop.sh": "b34c95b33af27c515ab80f41b0e14f31682e73e62f913f5eec7d9719714bcb52",
+  "scripts/run_audit.sh": "27497ab0fee8ebfacdaed92f865bfb29d161fc124a0ca54848ae5c92da402bed"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "cmd": [
+  "bash",
+  "/tmp/pbc-20261216-23h/root/scripts/run_audit.sh",
+  "test-job-23-audit-repeat-cpu",
+  "--forecast-digests-commit",
+  "6914b800eee83ccec7d0aaf1fb0135cec901c093:reports/20261216-4a-pilot-stage-v3/forecast-digests.json",
+  "--prior-audit-dir",
+  "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-interrupted",
+  "--repeat-cpu-seconds-bound",
+  "100000"
+ ],
+ "elapsed_s": 4.369,
+ "rc": 1
+}

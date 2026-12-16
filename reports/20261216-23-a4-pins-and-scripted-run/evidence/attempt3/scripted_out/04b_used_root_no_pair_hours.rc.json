@@ -1,0 +1,17 @@
+{
+ "cmd": [
+  "/home/dwong/anaconda3/bin/python3",
+  "-B",
+  "/tmp/pbc-20261216-23h/root/launch_wrapper.py",
+  "batch",
+  "--roster",
+  "/tmp/pbc-20261216-23h/root/roster.json",
+  "--pins",
+  "/tmp/pbc-20261216-23h/root/pins-full.json",
+  "--out",
+  "/tmp/pbc-20261216-23h/root/batch-output",
+  "--job-id",
+  "test-job-23-used-no-ph"
+ ],
+ "rc": 2
+}

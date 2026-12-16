@@ -1,0 +1,52 @@
+{"checked_utc": "2026-12-16T20:22:07Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-23h/root\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-23h/root\"); print(s.f_favail)'", "free_bytes": 114711674880, "free_entries": 224046360, "multiplier": 2, "pass": true, "remaining_audit_fits": 60, "remaining_campaigns": 0, "remaining_need_bytes": 514856, "remaining_need_entries": 321, "required_free_bytes": 1029712, "required_free_entries": 642, "root": "/tmp/pbc-20261216-23h/root", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "admission": {
+  "kind": "interrupted_repeat",
+  "prior_fits_started": 1,
+  "remaining_cpu_seconds": 15477.961357,
+  "remaining_fits": 60,
+  "repeat_cpu_seconds_bound": 60.0,
+  "required_fits": 60
+ },
+ "audit_cpu": {
+  "limit_hours": 4.3,
+  "source": "resource.getrusage(RUSAGE_CHILDREN) child user+system time",
+  "stop": false,
+  "used_child_cpu_seconds": 2.038643
+ },
+ "audit_cpu_seconds_used_prior": 2.038643,
+ "audit_fits": {
+  "admission": {
+   "kind": "interrupted_repeat",
+   "prior_fits_started": 1,
+   "remaining_cpu_seconds": 15477.961357,
+   "remaining_fits": 60,
+   "repeat_cpu_seconds_bound": 60.0,
+   "required_fits": 60
+  },
+  "limit": 61,
+  "planned": 60,
+  "prior_started": 1,
+  "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit so interrupted fits count",
+  "started_this_run": 60,
+  "stop": false,
+  "used": 61
+ },
+ "audit_fits_limit": 61,
+ "audit_fits_started_prior": 1,
+ "audit_records_sha256": "585692054da4875dc2af58749612bbec7e07a719e6ac951e9ddd41acc81f2a7a",
+ "campaigns": 4,
+ "cpu_receipt": "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-repeat-admitted/audit-cpu-resume-receipt.json",
+ "failures": 0,
+ "forecast_digests_binding": "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-repeat-admitted/forecast-digests-binding.json",
+ "forecast_digests_commit": "6914b800eee83ccec7d0aaf1fb0135cec901c093",
+ "forecast_digests_path": "reports/20261216-4a-pilot-stage-v3/forecast-digests.json",
+ "forecast_digests_sha256": "e0bc7237e0d36a08200d1fd7250359e599100e9181743d8ba2e676e500174d00",
+ "job_id": "test-job-23-audit-repeat-admitted",
+ "out": "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-repeat-admitted/out",
+ "plan": "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-repeat-admitted/audit-plan.json",
+ "plan_sha256": "a60d7be84c3de4da1c75394547635c1959fa7a43e30cef017ec8d5a69b918f59",
+ "repeat_cpu_seconds_bound": 60.0,
+ "starts": 2,
+ "status": "COMPLETE"
+}

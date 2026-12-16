@@ -1,0 +1,23 @@
+{
+ "admission": {
+  "kind": "interrupted_repeat",
+  "prior_fits_started": 1,
+  "remaining_cpu_seconds": 15477.961357,
+  "remaining_fits": 60,
+  "repeat_cpu_seconds_bound": 60.0,
+  "required_fits": 60
+ },
+ "audit_cpu_hours_limit": 4.3,
+ "audit_cpu_seconds_used": 2.038643,
+ "audit_fits_limit": 61,
+ "audit_fits_planned": 60,
+ "audit_fits_source": "prior audit_records.json audit_fits.used (1) and audit_fits_state.json fits_started (1); larger=1; records sha256 83ffffe44f52c34a3191b15a3c95a0c5b6cbc98b419d82d66972e45d198ae2fe; state sha256 f08f66ebd75af3f3283470b16cd3c2ecf362286624fcd5aeb03267d0b5edf4aa",
+ "audit_fits_used_prior": 1,
+ "created_utc": "2026-12-16T20:22:07Z",
+ "job_id": "test-job-23-audit-repeat-admitted",
+ "prior_audit_dir": "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-interrupted",
+ "prior_audit_records_sha256": "83ffffe44f52c34a3191b15a3c95a0c5b6cbc98b419d82d66972e45d198ae2fe",
+ "repeat_cpu_seconds_bound": 60.0,
+ "schema": "paperb_a4_audit_cpu_resume_receipt/v1",
+ "source": "prior audit_records.json audit_cpu.used_child_cpu_seconds (resource.getrusage(RUSAGE_CHILDREN) child user+system seconds): /tmp/pbc-20261216-23h/root/audit/test-job-23-audit-interrupted/out/audit_records.json sha256 83ffffe44f52c34a3191b15a3c95a0c5b6cbc98b419d82d66972e45d198ae2fe"
+}

@@ -1,0 +1,52 @@
+{"checked_utc": "2026-12-16T20:21:47Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-23h/root\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/tmp/pbc-20261216-23h/root\"); print(s.f_favail)'", "free_bytes": 114709241856, "free_entries": 224041593, "multiplier": 2, "pass": true, "remaining_audit_fits": 60, "remaining_campaigns": 0, "remaining_need_bytes": 514856, "remaining_need_entries": 321, "required_free_bytes": 1029712, "required_free_entries": 642, "root": "/tmp/pbc-20261216-23h/root", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "admission": {
+  "kind": "initial",
+  "prior_fits_started": 0,
+  "remaining_cpu_seconds": 15480.0,
+  "remaining_fits": 60,
+  "repeat_cpu_seconds_bound": null,
+  "required_fits": 60
+ },
+ "audit_cpu": {
+  "limit_hours": 4.3,
+  "source": "resource.getrusage(RUSAGE_CHILDREN) child user+system time",
+  "stop": false,
+  "used_child_cpu_seconds": 0.0
+ },
+ "audit_cpu_seconds_used_prior": 0.0,
+ "audit_fits": {
+  "admission": {
+   "kind": "initial",
+   "prior_fits_started": 0,
+   "remaining_cpu_seconds": 15480.0,
+   "remaining_fits": 60,
+   "repeat_cpu_seconds_bound": null,
+   "required_fits": 60
+  },
+  "limit": 60,
+  "planned": 60,
+  "prior_started": 0,
+  "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit so interrupted fits count",
+  "started_this_run": 60,
+  "stop": false,
+  "used": 60
+ },
+ "audit_fits_limit": 60,
+ "audit_fits_started_prior": 0,
+ "audit_records_sha256": "4f88468cbab7a5579f75ff0c575fed40d1e685c5168a48c16d55012b84f745ea",
+ "campaigns": 4,
+ "cpu_receipt": "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-exact/audit-cpu-resume-receipt.json",
+ "failures": 0,
+ "forecast_digests_binding": "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-exact/forecast-digests-binding.json",
+ "forecast_digests_commit": "6914b800eee83ccec7d0aaf1fb0135cec901c093",
+ "forecast_digests_path": "reports/20261216-4a-pilot-stage-v3/forecast-digests.json",
+ "forecast_digests_sha256": "e0bc7237e0d36a08200d1fd7250359e599100e9181743d8ba2e676e500174d00",
+ "job_id": "test-job-23-audit-exact",
+ "out": "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-exact/out",
+ "plan": "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-exact/audit-plan.json",
+ "plan_sha256": "a60d7be84c3de4da1c75394547635c1959fa7a43e30cef017ec8d5a69b918f59",
+ "repeat_cpu_seconds_bound": null,
+ "starts": 2,
+ "status": "COMPLETE"
+}

@@ -1,0 +1,11 @@
+{
+ "cmd": [
+  "bash",
+  "/tmp/pbc-20261216-23h/root/scripts/run_blinded_summary.sh",
+  "test-job-23-summary-01",
+  "/tmp/pbc-20261216-23h/root/audit/test-job-23-audit-repeat-admitted/out/audit_records.json",
+  "/tmp/pbc-20261216-23h/root/summary.json"
+ ],
+ "elapsed_s": 4.572,
+ "rc": 0
+}

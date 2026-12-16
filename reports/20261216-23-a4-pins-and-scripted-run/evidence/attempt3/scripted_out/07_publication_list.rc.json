@@ -1,0 +1,13 @@
+{
+ "cmd": [
+  "bash",
+  "/tmp/pbc-20261216-23h/root/scripts/make_publication_list.sh",
+  "test-job-23-pub-01",
+  "--out",
+  "/tmp/pbc-20261216-23h/root/publication-list.json",
+  "--summary",
+  "/tmp/pbc-20261216-23h/root/summary.json"
+ ],
+ "elapsed_s": 4.503,
+ "rc": 0
+}

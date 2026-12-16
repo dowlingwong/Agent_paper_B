@@ -1,0 +1,43 @@
+{
+ "job_id": "j0",
+ "pair_hours_before": 0.0,
+ "receipt": "/tmp/pbc-20261216-23-prep/t_pairhours_final/start-checks/pair-hours-t-j0-2026-12-16T190105Z.json",
+ "receipt_sha256": "7df32a6d2a6a4cc620c9a1ea746582a5d08a7928685e3be6cd90101f6c6b3f89",
+ "tag": "t"
+}
+{
+ "job_id": "j1",
+ "pair_hours_before": 1.0,
+ "receipt": "/tmp/pbc-20261216-23-prep/t_pairhours_final/start-checks/pair-hours-t-j1-2026-12-16T190105Z.json",
+ "receipt_sha256": "4a8136bcbcbedbbee09b3c85f190fe3ec58efda56a793a00511e05aa869e180c",
+ "tag": "t"
+}
+{
+ "job_id": "j2",
+ "pair_hours_before": 1.0,
+ "receipt": "/tmp/pbc-20261216-23-prep/t_pairhours_final/start-checks/pair-hours-t-j2-2026-12-16T190105Z.json",
+ "receipt_sha256": "14b3d6eb36cb2d04b4117e25f29a84540cf573318018f1a5cb4ca5335040fab8",
+ "tag": "t"
+}
+{
+ "job_id": "j3",
+ "pair_hours_before": 1.25,
+ "receipt": "/tmp/pbc-20261216-23-prep/t_pairhours_final/start-checks/pair-hours-t-j3-2026-12-16T190105Z.json",
+ "receipt_sha256": "9ff7dbcca30712f667c7dc5d4848c8588bedcefcb3d5fe699900b10849878107",
+ "tag": "t"
+}
+{
+ "job_id": "current",
+ "pair_hours_before": 1.5000188370545706,
+ "receipt": "/tmp/pbc-20261216-23-prep/t_pairhours_final/start-checks/pair-hours-t-current-2026-12-16T190105Z.json",
+ "receipt_sha256": "8a63c726728864fd4474dc251f29edf01d52e5c9ee50aac9f0646df42165aaac",
+ "tag": "t"
+}
+{
+ "job_id": "orphan-check",
+ "pair_hours_before": 1.5833333333333333,
+ "receipt": "/tmp/pbc-20261216-23-prep/t_pairhours_final/start-checks/pair-hours-t-orphan-check-2026-12-16T190105Z.json",
+ "receipt_sha256": "5334b2f0209347b26fe4cfb632a545aabb685e8e0c2ce842ac153f93f9c5d59b",
+ "tag": "t"
+}
+PAIR_HOURS_HELPER_TESTS_PASS

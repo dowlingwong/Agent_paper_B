@@ -1,0 +1,5 @@
+{
+ "fits_limit": 60,
+ "fits_started": 1,
+ "schema": "paperb_a4_audit_fits_state/v1"
+}

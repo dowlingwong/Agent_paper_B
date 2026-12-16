@@ -1,0 +1,18 @@
+{
+ "chunk_start_utc": "2026-12-16T00:00:00Z",
+ "driver": "570.211.01",
+ "environment_freeze": "fake",
+ "gpu_uuid": "GPU-TEST-PROPOSER",
+ "host_class": "deepthought",
+ "lease": false,
+ "lease_path": "/tmp/pbc-20261216-23h/root/r1_locks/GPU-TEST-PROPOSER.lock",
+ "memory_check": "pass",
+ "memory_free": 31000,
+ "memory_total": 46068,
+ "model": "NVIDIA L40S",
+ "other_processes_end": 0,
+ "other_processes_start": 0,
+ "proposer_model": "gemma4_31b",
+ "request": "scripted temp test",
+ "scope": "tier-2 temp test"
+}

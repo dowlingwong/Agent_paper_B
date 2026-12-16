@@ -1,0 +1,26 @@
+{
+ "computed_utc": "2026-12-16T20:20:56Z",
+ "current_lease_running_record": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-first-2026-12-16T202052Z.json",
+ "job_id": "test-job-23-first",
+ "lease_records": [
+  {
+   "counted_to_utc": "2026-12-16T20:20:56Z",
+   "kind": "current",
+   "path": "/tmp/pbc-20261216-23h/root/lease-records/lease-running-test-job-23-first-2026-12-16T202052Z.json",
+   "started_utc": "2026-12-16T20:20:52Z"
+  }
+ ],
+ "pair_hours_before": 0.0018461629417207506,
+ "schema": "paperb_a4_pair_hours_before/v1",
+ "service_records": {
+  "scanned_files": [
+   "/tmp/pbc-20261216-23h/root/service-records/service-start-proposer.json",
+   "/tmp/pbc-20261216-23h/root/service-records/service-start-sidecar.json"
+  ],
+  "service_keys": [
+   "proposer",
+   "sidecar"
+  ]
+ },
+ "tag": "first-pair"
+}
