@@ -1,9 +1,10 @@
-"""Pilot audit-plan builder for §4A finished campaigns (local/20261216-11, tier 2).
+"""Audit-plan builder for §4A finished campaigns (local/20261216-11, tier 2; three arms local/20261216-19).
 
 Reads a list of finished §4A campaign directories produced by
 ``r1.c3.a4_campaign_runner`` and emits one plan record per campaign with the released
 D.3 audit reader's view of ``snapshots/final.json`` (``r1.c3.d3.audit.load_snapshot``) and
-the ten paired audit seeds for the start and final configurations.  The seeds are read
+the ten paired audit seeds for the start and final configurations; arms of one start
+(F, X and L) must share start files, audit seeds and input bindings.  The seeds are read
 verbatim from the campaign manifest recorded by the attempt; this module never chooses,
 derives or substitutes a seed.  No audit fit or worker run is performed.
 """
@@ -185,9 +186,9 @@ def build_pilot_audit_plan(campaign_dirs: Iterable[Path | str]) -> dict[str, Any
             if row["configs"][0]["config_sha256"] != first["start_sha"]:
                 raise AuditPlanError(f"{group_key}: arms of one start carry different start configurations")
             if row["start_files_sha256"] != first["start_files_sha256"]:
-                raise AuditPlanError(f"{group_key}: F and X carry different start-file digests")
+                raise AuditPlanError(f"{group_key}: arms of one start carry different start-file digests")
             if row["bindings"] != first["bindings"]:
-                raise AuditPlanError(f"{group_key}: F and X carry different input binding files")
+                raise AuditPlanError(f"{group_key}: arms of one start carry different input binding files")
     return {"schema": SCHEMA, "k": K, "campaign_count": len(entries),
             "audit_seeds_source": "manifest a4.audit_seeds (verbatim)",
             "campaigns": entries}

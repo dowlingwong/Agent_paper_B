@@ -1,7 +1,7 @@
-"""§4A variance-pilot audit runner over the released audit code (local/20261216-12, tier 2).
+"""§4A audit runner over the released audit code (local/20261216-12, tier 2).
 
-Reads the pilot audit plan built by ``a4_audit_plan`` and runs each start configuration once
-per start (shared by the F and X arms), then each campaign's final configuration, on the ten
+Reads the audit plan built by ``a4_audit_plan`` and runs each start configuration once
+per start (shared by the F/X/L arms), then each campaign's final configuration, on the ten
 paired audit seeds with the released ``r1.c3.d3.audit.audit_config`` / cache code on CPU.
 Writes audit records only (per-seed metrics, deltas, y_raw/Y, cache flags and failures); it
 does not summarize variance or interpret outcomes.
@@ -113,8 +113,8 @@ def validate_plan(plan: Mapping[str, Any]) -> dict:
                     "start_files_sha256"):
             if key not in row:
                 raise AuditRunError(f"plan campaign row lacks {key!r}")
-        if row["arm"] not in ("F", "X"):
-            raise AuditRunError(f"plan arm must be F or X, got {row['arm']!r}")
+        if row["arm"] not in R.LIVE_ARMS:
+            raise AuditRunError(f"plan arm must be one of {R.LIVE_ARMS}, got {row['arm']!r}")
         if row["stage"] != R.STAGE:
             raise AuditRunError(f"plan stage must be {R.STAGE!r}")
         if type(row["start_seed"]) is not int or row["start_seed"] <= 0:

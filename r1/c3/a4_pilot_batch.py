@@ -1,8 +1,11 @@
-"""§4A variance-pilot batch driver (local/20261216-12, repaired by local/20261216-14).
+"""§4A batch driver for the variance pilot and the three-arm confirmation (local/20261216-12,
+repaired by local/20261216-14 and extended by local/20261216-19).
 
 Takes the published seed roster and the pinned manifest/runtime/limit record, writes the
-112 per-campaign manifests (F and X for each of the 56 starts, both arms consecutively in
-the drawn order), and runs them serially on one card pair.
+per-campaign manifests (all arms of one start consecutively in the drawn order; the pilot
+is 112 F/X manifests, the confirmation is N*3 F/X/L manifests with a per-arm D3 template
+where the LADDER arm needs the released stage-a environment), and runs them serially on one
+card pair.
 
 Before every attempt it verifies the checkout commit and clean tree, the harness commit,
 the running proposer health/process identity (pid, start time, /proc/<pid>/exe, argv) bound
@@ -34,6 +37,7 @@ from typing import Any, Callable, Mapping
 from urllib.parse import urlparse
 
 from r1.c3 import a4_campaign_runner as R
+from r1.c3 import a4_confirmation_roster as CR
 from r1.c3 import a4_seed_roster as RS
 from r1.c3.d3 import endpoint_guard as EG
 from r1.c3.d3.summary import charged_runs_of
@@ -150,8 +154,111 @@ def _admissible_match(entry: str, item: Mapping[str, Any]) -> bool:
 def _load_roster(roster_path: Path | str) -> dict:
     path = Path(roster_path)
     doc = _read_json(path, "roster")
-    RS.check_roster(doc)
+    schema = doc.get("schema")
+    if schema == RS.SCHEMA:
+        RS.check_roster(doc)
+    elif schema == CR.SCHEMA:
+        CR.check_confirmation_roster(doc)
+    else:
+        raise BatchError(f"roster schema must be {RS.SCHEMA!r} or {CR.SCHEMA!r}")
     return doc
+
+
+def _template_sources(pins: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
+    """Resolve the D3 template for each live A4 arm.
+
+    A single stage-b ``d3`` template remains the pilot form for F/X.  A three-arm
+    confirmation adds ``d3_templates`` keyed by arm (for example L -> the released
+    stage-a LADDER environment).  Both forms require one consistent runtime contract.
+    """
+    base = pins.get("d3")
+    extra = pins.get("d3_templates")
+    if base is None and extra is None:
+        raise BatchError("pins d3 or d3_templates is required")
+    if extra is not None and (not isinstance(extra, Mapping) or not extra):
+        raise BatchError("pins d3_templates must be a non-empty mapping by arm")
+    sources: dict[str, Mapping[str, Any]] = {}
+    if base is not None:
+        if not isinstance(base, Mapping) or base.get("schema") != "r1_d3_campaign_manifest/v1":
+            raise BatchError("pins d3 must be a released r1_d3_campaign_manifest/v1 template")
+        if not isinstance(base.get("route"), Mapping) or not isinstance(base.get("proposer"), Mapping):
+            raise BatchError("pins d3.route and d3.proposer are required")
+        base_stage = base.get("stage")
+        base_arms = base.get("arms") or []
+        if base_stage == "b" and "A5" in base_arms:
+            sources["F"] = base
+            sources["X"] = base
+        elif base_stage == "a" and "LADDER" in base_arms:
+            sources["L"] = base
+        else:
+            raise BatchError("pins d3 must be the released stage-b A5 environment for F/X "
+                             "or the released stage-a LADDER environment for L")
+    if extra is not None:
+        for arm, template in extra.items():
+            if arm not in R.LIVE_ARMS:
+                raise BatchError(f"pins d3_templates has unknown arm {arm!r}")
+            if not isinstance(template, Mapping) or \
+                    template.get("schema") != "r1_d3_campaign_manifest/v1":
+                raise BatchError(f"pins d3 template for {arm} must be a released r1_d3_campaign_manifest/v1 object")
+            if not isinstance(template.get("route"), Mapping) or \
+                    not isinstance(template.get("proposer"), Mapping):
+                raise BatchError(f"pins d3 template for {arm} requires route and proposer mappings")
+            stage = template.get("stage")
+            arms = template.get("arms") or []
+            if arm in ("F", "X") and (stage != "b" or "A5" not in arms):
+                raise BatchError(f"pins d3 template for {arm} must be the released stage-b A5 environment")
+            if arm == "L" and (stage != "a" or "LADDER" not in arms):
+                raise BatchError("pins d3 template for L must be the released stage-a LADDER environment")
+            sources[str(arm)] = template
+    if not sources:
+        raise BatchError("pins d3 or d3_templates is required")
+    distinct = []
+    for template in sources.values():
+        if all(template is not other for other in distinct):
+            distinct.append(template)
+    runtime_fields = (
+        ("campaign_model", lambda d: d.get("campaign_model")),
+        ("harness_commit", lambda d: d.get("harness_commit")),
+        ("proposer.base_url", lambda d: d.get("proposer", {}).get("base_url")),
+        ("proposer.model_sha256", lambda d: d.get("proposer", {}).get("model_sha256")),
+        ("route.llama_server_sha256", lambda d: d.get("route", {}).get("llama_server_sha256")),
+    )
+    if distinct:
+        first = distinct[0]
+        for template in distinct[1:]:
+            for label, getter in runtime_fields:
+                if getter(template) != getter(first):
+                    raise BatchError(f"pins d3 templates disagree on {label}")
+    return sources
+
+
+def _d3_for_arm(pins: Mapping[str, Any], arm: str) -> Mapping[str, Any]:
+    if arm not in R.LIVE_ARMS:
+        raise BatchError(f"unknown live arm {arm!r}")
+    sources = _template_sources(pins)
+    if arm not in sources:
+        raise BatchError(f"pins have no d3 template for arm {arm} (released stage-a LADDER "
+                         "environment required for L)")
+    return sources[arm]
+
+
+def _common_d3_field(pins: Mapping[str, Any], *path: str) -> Any:
+    sources = _template_sources(pins)
+    first = next(iter(sources.values()))
+    value: Any = first
+    for key in path:
+        if not isinstance(value, Mapping) or key not in value:
+            raise BatchError(f"pins d3 template lacks {'/'.join(path)}")
+        value = value[key]
+    for arm, template in sources.items():
+        current: Any = template
+        for key in path:
+            if not isinstance(current, Mapping) or key not in current:
+                raise BatchError(f"pins d3 template for {arm} lacks {'/'.join(path)}")
+            current = current[key]
+        if current != value:
+            raise BatchError(f"pins d3 templates disagree on {'/'.join(path)}")
+    return value
 
 
 def validate_pins(doc: Mapping[str, Any]) -> dict:
@@ -160,13 +267,7 @@ def validate_pins(doc: Mapping[str, Any]) -> dict:
     code = doc.get("code_commit")
     if not isinstance(code, str) or len(code) != 40 or any(c not in "0123456789abcdef" for c in code):
         raise BatchError("code_commit must be a full 40-hex commit")
-    d3 = doc.get("d3")
-    if not isinstance(d3, Mapping) or d3.get("schema") != "r1_d3_campaign_manifest/v1":
-        raise BatchError("pins d3 must be a released r1_d3_campaign_manifest/v1 template")
-    if d3.get("stage") != "b" or "A5" not in (d3.get("arms") or []):
-        raise BatchError("pins d3 must be the released stage-b A5 environment for F/X")
-    if not isinstance(d3.get("route"), Mapping) or not isinstance(d3.get("proposer"), Mapping):
-        raise BatchError("pins d3.route and d3.proposer are required")
+    _template_sources(doc)
     a4_pins = doc.get("a4_pins")
     if not isinstance(a4_pins, Mapping):
         raise BatchError("pins a4_pins is required")
@@ -269,7 +370,7 @@ def load_pins(path: Path | str) -> tuple[dict, Path, str]:
 def _manifest_doc(item: Mapping[str, Any], pins: Mapping[str, Any]) -> dict:
     return {
         "schema": R.SCHEMA,
-        "d3": copy.deepcopy(dict(pins["d3"])),
+        "d3": copy.deepcopy(dict(_d3_for_arm(pins, item["arm"]))),
         "a4": {
             "arm": item["arm"], "code_commit": pins["code_commit"],
             "start": {"campaign_id": item["campaign_id"], "task": item["task"],
@@ -283,8 +384,14 @@ def _manifest_doc(item: Mapping[str, Any], pins: Mapping[str, Any]) -> dict:
 
 
 def build_plan(roster: Mapping[str, Any], pins: Mapping[str, Any], *, repo_root: Path | str) -> list[dict]:
-    """Build the admitted manifest documents in drawn order (both arms of a start consecutively)."""
-    RS.check_roster(roster)
+    """Build the admitted manifest documents in drawn order (all arms of a start consecutively)."""
+    schema = roster.get("schema")
+    if schema == RS.SCHEMA:
+        RS.check_roster(roster)
+    elif schema == CR.SCHEMA:
+        CR.check_confirmation_roster(roster)
+    else:
+        raise BatchError(f"unsupported roster schema {schema!r}")
     admissible = pins.get("admissible_campaign_ids") or pins.get("campaign_ids")
     if not isinstance(admissible, list) or not admissible:
         raise BatchError("pins admissible_campaign_ids are required")
@@ -318,7 +425,8 @@ def build_plan(roster: Mapping[str, Any], pins: Mapping[str, Any], *, repo_root:
         raise BatchError(f"pins name campaign ids outside the roster: {unknown[:3]}")
     if not items:
         raise BatchError("pins admit no campaign from the roster")
-    if len(items) > RS.STARTS_TOTAL * 2:
+    max_items = sum(len(start["arm_order"]) for start in roster["starts"])
+    if len(items) > max_items:
         raise BatchError("more admitted campaign manifests than the roster defines")
     return items
 
@@ -367,7 +475,7 @@ def _proposer_health_url(pins: Mapping[str, Any]) -> str:
     if isinstance(runtime.get("proposer_health_url"), str) and runtime["proposer_health_url"]:
         url = runtime["proposer_health_url"]
     else:
-        base = str(pins["d3"]["proposer"].get("base_url") or "")
+        base = str(_common_d3_field(pins, "proposer", "base_url") or "")
         parsed = urlparse(base)
         path = parsed.path.rstrip("/")
         if path.endswith("/v1"):
@@ -498,9 +606,9 @@ def verify_proposer_process(pins: Mapping[str, Any], *, health_probe: Callable[[
             raise BatchError(f"pinned proposer server file missing: {server_path}")
         model_sha = _sha256_file(model_path)
         server_sha = _sha256_file(server_path)
-        if model_sha != str(pins["d3"]["proposer"]["model_sha256"]):
+        if model_sha != str(_common_d3_field(pins, "proposer", "model_sha256")):
             raise BatchError(f"proposer model sha256 {model_sha} differs from pinned")
-        if server_sha != str(pins["d3"]["route"]["llama_server_sha256"]):
+        if server_sha != str(_common_d3_field(pins, "route", "llama_server_sha256")):
             raise BatchError(f"proposer server sha256 {server_sha} differs from pinned")
         hashes = {"model_sha256": model_sha, "server_sha256": server_sha}
         cache[identity] = hashes
@@ -1061,7 +1169,7 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
     limits = pins["limits"]
     max_attempts = int(limits.get("max_attempts", 2))
     code_commit = str(pins["code_commit"])
-    harness_commit = str(pins["d3"]["harness_commit"])
+    harness_commit = str(_common_d3_field(pins, "harness_commit"))
     runner = campaign_runner or R.run_campaign_from_manifest
     poll = float(pins["memory"]["poll_seconds"])
 

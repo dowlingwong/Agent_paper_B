@@ -1078,6 +1078,10 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
             )
         ledger_path = Path(campaign_dir) / "a4_ledger.jsonl"
         shadow_path = Path(campaign_dir) / "shadow.jsonl"
+        # L has no shadow calculations but every arm seals a shadow file so the audit
+        # plan and audit runner bind the same three-arm campaign record uniformly.
+        shadow_path.parent.mkdir(parents=True, exist_ok=True)
+        shadow_path.touch(exist_ok=True)
         model_pin = pins.get("model_pin")
         calibration_pin = pins.get("calibration_pin")
         if arm == "F":
