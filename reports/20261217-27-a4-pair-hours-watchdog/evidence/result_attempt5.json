@@ -1,0 +1,506 @@
+{
+ "base": "/tmp/pbc-20261217-27-a5/run",
+ "checks": {
+  "hang_ended_within_allowance": {
+   "detail": {
+    "allowed_s": 35.0,
+    "elapsed_s": 32.207
+   },
+   "ok": true
+  },
+  "hang_hours_counted": {
+   "detail": 0.008888888888888889,
+   "ok": true
+  },
+  "hang_job_ended_nonzero": {
+   "detail": {
+    "rc": 143,
+    "stderr_tail": "nux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261217-27-a5/run/hang/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "hang_job_killed_via_lease_wrapper": {
+   "detail": [
+    {
+     "actions": [
+      "TERM_wrapper"
+     ],
+     "descendants_at_start": [
+      {
+       "pid": 2753192,
+       "start_ticks": 1034628209
+      },
+      {
+       "pid": 2753193,
+       "start_ticks": 1034628221
+      }
+     ],
+     "descendants_remaining": [],
+     "guardian_end_present": false,
+     "job_id": "test-job-27-hang",
+     "lease_wrapper_pid": 2753184,
+     "lease_wrapper_start_ticks": 1034628158,
+     "path": "/tmp/pbc-20261217-27-a5/run/hang/root/lease-records/lease-running-test-job-27-hang-2026-12-16T233842Z.json",
+     "wrapper_gone": true
+    }
+   ],
+   "ok": true
+  },
+  "hang_limit_file_written": {
+   "detail": "/tmp/pbc-20261217-27-a5/run/hang/root/pair-hours-limit.json",
+   "ok": true
+  },
+  "hang_limit_record": {
+   "detail": {
+    "after_deadline_s": 0.883,
+    "allowed_hours": 0.009722222222222222,
+    "final_pair_hours": 0.008888888888888889,
+    "observed_lease_at_end": false,
+    "running_jobs": [
+     {
+      "actions": [
+       "TERM_wrapper"
+      ],
+      "descendants_at_start": [
+       {
+        "pid": 2753192,
+        "start_ticks": 1034628209
+       },
+       {
+        "pid": 2753193,
+        "start_ticks": 1034628221
+       }
+      ],
+      "descendants_remaining": [],
+      "guardian_end_present": false,
+      "job_id": "test-job-27-hang",
+      "lease_wrapper_pid": 2753184,
+      "lease_wrapper_start_ticks": 1034628158,
+      "path": "/tmp/pbc-20261217-27-a5/run/hang/root/lease-records/lease-running-test-job-27-hang-2026-12-16T233842Z.json",
+      "wrapper_gone": true
+     }
+    ],
+    "services_remaining": [],
+    "status": "limit_enforced"
+   },
+   "ok": true
+  },
+  "hang_no_remaining_root_processes": {
+   "detail": [],
+   "ok": true
+  },
+  "hang_observed_restored": {
+   "detail": {
+    "observed_lease_at_end": false
+   },
+   "ok": true
+  },
+  "hang_partial_records_kept": {
+   "detail": {
+    "attempt_dir": "/tmp/pbc-20261217-27-a5/run/hang/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01",
+    "exists": true,
+    "files": [
+     "chunk",
+     "intent.json"
+    ]
+   },
+   "ok": true
+  },
+  "hang_recorded_services_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "hang_service_records_closed": {
+   "detail": {
+    "starts": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    },
+    "stops": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    }
+   },
+   "ok": true
+  },
+  "hang_start_services_rc0": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "hang_watchdog_process_gone": {
+   "detail": {
+    "pid": 2753176
+   },
+   "ok": true
+  },
+  "idle_deadline_near_margin": {
+   "detail": {
+    "after_deadline_s": 0.44,
+    "margin_s": 1.5
+   },
+   "ok": true
+  },
+  "idle_ended_within_allowance": {
+   "detail": {
+    "allowed_s": 6.0,
+    "elapsed_s": 5.255
+   },
+   "ok": true
+  },
+  "idle_hours_counted": {
+   "detail": 0.0011111111111111111,
+   "ok": true
+  },
+  "idle_limit_file_written": {
+   "detail": "/tmp/pbc-20261217-27-a5/run/idle/root/pair-hours-limit.json",
+   "ok": true
+  },
+  "idle_limit_record": {
+   "detail": {
+    "after_deadline_s": 0.44,
+    "allowed_hours": 0.0016666666666666668,
+    "final_pair_hours": 0.0011111111111111111,
+    "observed_lease_at_end": false,
+    "running_jobs": [],
+    "services_remaining": [],
+    "status": "limit_enforced"
+   },
+   "ok": true
+  },
+  "idle_no_remaining_root_processes": {
+   "detail": [],
+   "ok": true
+  },
+  "idle_recorded_services_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "idle_running_jobs_empty": {
+   "detail": [],
+   "ok": true
+  },
+  "idle_service_records_closed": {
+   "detail": {
+    "starts": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    },
+    "stops": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    }
+   },
+   "ok": true
+  },
+  "idle_start_services_rc0": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "idle_watchdog_process_gone": {
+   "detail": {
+    "pid": 2752757
+   },
+   "ok": true
+  },
+  "never_healthy_ended_within_allowance": {
+   "detail": {
+    "allowed_s": 6.0,
+    "elapsed_s": 5.24
+   },
+   "ok": true
+  },
+  "never_healthy_hours_counted": {
+   "detail": 0.001388888888888889,
+   "ok": true
+  },
+  "never_healthy_limit_file_written": {
+   "detail": "/tmp/pbc-20261217-27-a5/run/never_healthy/root/pair-hours-limit.json",
+   "ok": true
+  },
+  "never_healthy_limit_record": {
+   "detail": {
+    "after_deadline_s": 0.412,
+    "allowed_hours": 0.0016666666666666668,
+    "final_pair_hours": 0.001388888888888889,
+    "observed_lease_at_end": false,
+    "running_jobs": [],
+    "services_remaining": [],
+    "status": "limit_enforced"
+   },
+   "ok": true
+  },
+  "never_healthy_no_batch_output": {
+   "detail": null,
+   "ok": true
+  },
+  "never_healthy_no_remaining_root_processes": {
+   "detail": [],
+   "ok": true
+  },
+  "never_healthy_recorded_services_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "never_healthy_running_jobs_empty": {
+   "detail": [],
+   "ok": true
+  },
+  "never_healthy_service_records_closed": {
+   "detail": {
+    "starts": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    },
+    "stops": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    }
+   },
+   "ok": true
+  },
+  "never_healthy_start_failed": {
+   "detail": {
+    "rc": 1,
+    "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 331, in <module>\n  File \"<stdin>\", line 173, in wait_health\nRuntimeError: proposer exited before its health endpoint answered\n"
+   },
+   "ok": true
+  },
+  "never_healthy_watchdog_process_gone": {
+   "detail": {
+    "pid": 2753034
+   },
+   "ok": true
+  },
+  "normal_ended_within_allowance": {
+   "detail": {
+    "allowed_s": 30.0,
+    "elapsed_s": 1.758
+   },
+   "ok": true
+  },
+  "normal_hours_counted": {
+   "detail": 0.0002777777777777778,
+   "ok": true
+  },
+  "normal_no_limit_file": {
+   "detail": null,
+   "ok": true
+  },
+  "normal_no_remaining_root_processes": {
+   "detail": [],
+   "ok": true
+  },
+  "normal_recorded_services_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "normal_service_records_closed": {
+   "detail": {
+    "starts": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    },
+    "stops": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    }
+   },
+   "ok": true
+  },
+  "normal_start_services_rc0": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "normal_stop_services_rc0": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "normal_watchdog_process_gone": {
+   "detail": {
+    "pid": 2752927
+   },
+   "ok": true
+  },
+  "watchdog_killed_batch_ended_within_allowance": {
+   "detail": {
+    "allowed_s": 60.0,
+    "elapsed_s": 11.378
+   },
+   "ok": true
+  },
+  "watchdog_killed_batch_hours_counted": {
+   "detail": 0.0030555555555555557,
+   "ok": true
+  },
+  "watchdog_killed_batch_no_limit_file": {
+   "detail": null,
+   "ok": true
+  },
+  "watchdog_killed_batch_no_remaining_root_processes": {
+   "detail": [],
+   "ok": true
+  },
+  "watchdog_killed_batch_recorded_services_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "watchdog_killed_batch_service_records_closed": {
+   "detail": {
+    "starts": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    },
+    "stops": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    }
+   },
+   "ok": true
+  },
+  "watchdog_killed_batch_watchdog_process_gone": {
+   "detail": {
+    "pid": 2754208
+   },
+   "ok": true
+  },
+  "watchdog_killed_start_ended_within_allowance": {
+   "detail": {
+    "allowed_s": 60.0,
+    "elapsed_s": 5.705
+   },
+   "ok": true
+  },
+  "watchdog_killed_start_hours_counted": {
+   "detail": 0.0016666666666666668,
+   "ok": true
+  },
+  "watchdog_killed_start_no_limit_file": {
+   "detail": null,
+   "ok": true
+  },
+  "watchdog_killed_start_no_remaining_root_processes": {
+   "detail": [],
+   "ok": true
+  },
+  "watchdog_killed_start_recorded_services_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "watchdog_killed_start_service_records_closed": {
+   "detail": {
+    "starts": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    },
+    "stops": {
+     "proposer": 1,
+     "sidecar": 1,
+     "watchdog": 1
+    }
+   },
+   "ok": true
+  },
+  "watchdog_killed_start_watchdog_process_gone": {
+   "detail": {
+    "pid": 2753900
+   },
+   "ok": true
+  },
+  "wk_job_start_refused": {
+   "detail": {
+    "rc": 1,
+    "tail": "2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261217-27-a5/run/watchdog_killed_start/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\nSTOP: service watchdog process 2753900 named by /tmp/pbc-20261217-27-a5/run/watchdog_killed_start/root/service-records/service-start-watchdog-2753900-20261216T233935Z.json is not alive\n"
+   },
+   "ok": true
+  },
+  "wk_killed_dead": {
+   "detail": 2753900,
+   "ok": true
+  },
+  "wk_start_rc0": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "wk_stop_rc0": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "wkb_batch_stopped": {
+   "detail": {
+    "rc": 2,
+    "seconds_after_kill": 2.92,
+    "stderr_tail": "python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/tmp/pbc-20261217-27-a5/run/watchdog_killed_batch/root/launch_wrapper.py\", \"wrapper_sha256\": \"d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b\"}\n",
+    "stdout_tail": "roster_sha256\": \"25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea\",\n \"schema\": \"paperb_a4_pilot_batch_result/v1\",\n \"science_decisions\": [],\n \"service_waits\": 0,\n \"status\": \"STOPPED\",\n \"stop_reason\": \"campaign runner failed: WatchdogLost\",\n \"usage\": {\n  \"audit_fits\": 20,\n  \"charged_runs_first\": 20,\n  \"charged_runs_retry\": 0,\n  \"manager_requests_first\": 0,\n  \"manager_requests_retry\": 0,\n  \"pair_hours_first\": 0.0027088602109708727,\n  \"pair_hours_retry\": 0.0\n },\n \"usage_notes\": []\n}\n"
+   },
+   "ok": true
+  },
+  "wkb_first_attempt_started": {
+   "detail": "/tmp/pbc-20261217-27-a5/run/watchdog_killed_batch/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01",
+   "ok": true
+  },
+  "wkb_start_rc0": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "wkb_stop_rc0": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "wkb_stops_at_next_operation": {
+   "detail": {
+    "attempts": [
+     "digits_mlp__s13000001/F/attempt-01"
+    ],
+    "batch_result": {
+     "attempts_run": 1,
+     "status": "STOPPED",
+     "stop_reason": "campaign runner failed: WatchdogLost"
+    }
+   },
+   "ok": true
+  }
+ },
+ "failures": [],
+ "finished_utc": "2026-12-16T23:40:04Z",
+ "host": "deepthought",
+ "mode": "watchdog_focused_tmp_run",
+ "ok": true,
+ "started_utc": "2026-12-16T23:37:41Z",
+ "task": "compute/20261217-27"
+}

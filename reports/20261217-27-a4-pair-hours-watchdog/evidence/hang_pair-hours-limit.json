@@ -1,0 +1,59 @@
+{
+ "allowed_pair_hours": 0.009722222222222222,
+ "deadline_utc": "2026-12-16T23:39:13Z",
+ "final_pair_hours": 0.008888888888888889,
+ "grace_seconds": 2.0,
+ "margin_seconds": 4.0,
+ "observed_lease_at_end": false,
+ "remaining_seconds_at_start": 31.0,
+ "running_jobs": [
+  {
+   "actions": [
+    "TERM_wrapper"
+   ],
+   "descendants_at_start": [
+    {
+     "pid": 2753192,
+     "start_ticks": 1034628209
+    },
+    {
+     "pid": 2753193,
+     "start_ticks": 1034628221
+    }
+   ],
+   "descendants_remaining": [],
+   "guardian_end_present": false,
+   "job_id": "test-job-27-hang",
+   "lease_wrapper_pid": 2753184,
+   "lease_wrapper_start_ticks": 1034628158,
+   "path": "/tmp/pbc-20261217-27-a5/run/hang/root/lease-records/lease-running-test-job-27-hang-2026-12-16T233842Z.json",
+   "wrapper_gone": true
+  }
+ ],
+ "schema": "paperb_a4_pair_hours_limit/v1",
+ "seconds_from_deadline_to_stop": 0.883,
+ "seconds_from_start_to_stop": 31.883,
+ "services_before_stop": {
+  "proposer": {
+   "pid": 2753178,
+   "start_ticks": 1034628133
+  },
+  "sidecar": {
+   "pid": 2753177,
+   "start_ticks": 1034628133
+  }
+ },
+ "services_remaining": [],
+ "started_utc": "2026-12-16T23:38:42Z",
+ "status": "limit_enforced",
+ "stop_services_rc": 0,
+ "stop_services_stderr": "",
+ "stop_services_stdout": "{\n \"errors\": [],\n \"services\": [\n  {\n   \"forced_kill\": false,\n   \"pid\": 2753177,\n   \"service\": \"sidecar\",\n   \"signalled\": true,\n   \"stop_record\": \"/tmp/pbc-20261217-27-a5/run/hang/root/service-records/service-stop-sidecar-2753177-20261216T233914Z.json\"\n  },\n  {\n   \"forced_kill\": false,\n   \"pid\": 2753178,\n   \"service\": \"proposer\",\n   \"signalled\": true,\n   \"stop_record\": \"/tmp/pbc-20261217-27-a5/run/hang/root/service-records/service-stop-proposer-2753178-20261216T233914Z.json\"\n  }\n ],\n \"status\": \"stopped\"\n}\n",
+ "stopped_utc": "2026-12-16T23:39:14Z",
+ "task": "compute/20261217-27",
+ "triggered_utc": "2026-12-16T23:39:13Z",
+ "used_before_hours": 0.0,
+ "watchdog_pid": 2753176,
+ "watchdog_start_ticks": 1034628115,
+ "watchdog_stop_record": "/tmp/pbc-20261217-27-a5/run/hang/root/service-records/service-stop-watchdog-2753176-20261216T233914Z.json"
+}

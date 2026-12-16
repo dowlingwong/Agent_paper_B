@@ -1,0 +1,36 @@
+{
+ "allowed_pair_hours": 0.0016666666666666668,
+ "deadline_utc": "2026-12-16T23:38:29Z",
+ "final_pair_hours": 0.001388888888888889,
+ "grace_seconds": 2.0,
+ "margin_seconds": 1.5,
+ "observed_lease_at_end": false,
+ "remaining_seconds_at_start": 4.5,
+ "running_jobs": [],
+ "schema": "paperb_a4_pair_hours_limit/v1",
+ "seconds_from_deadline_to_stop": 0.412,
+ "seconds_from_start_to_stop": 4.912,
+ "services_before_stop": {
+  "proposer": {
+   "pid": 2753036,
+   "start_ticks": 1034626365
+  },
+  "sidecar": {
+   "pid": 2753035,
+   "start_ticks": 1034626365
+  }
+ },
+ "services_remaining": [],
+ "started_utc": "2026-12-16T23:38:24Z",
+ "status": "limit_enforced",
+ "stop_services_rc": 0,
+ "stop_services_stderr": "",
+ "stop_services_stdout": "{\n \"errors\": [],\n \"services\": [\n  {\n   \"forced_kill\": false,\n   \"pid\": 2753035,\n   \"service\": \"sidecar\",\n   \"signalled\": true,\n   \"stop_record\": \"/tmp/pbc-20261217-27-a5/run/never_healthy/root/service-records/service-stop-sidecar-2753035-20261216T233829Z.json\"\n  },\n  {\n   \"forced_kill\": false,\n   \"pid\": 2753036,\n   \"service\": \"proposer\",\n   \"signalled\": true,\n   \"stop_record\": \"/tmp/pbc-20261217-27-a5/run/never_healthy/root/service-records/service-stop-proposer-2753036-20261216T233829Z.json\"\n  }\n ],\n \"status\": \"stopped\"\n}\n",
+ "stopped_utc": "2026-12-16T23:38:29Z",
+ "task": "compute/20261217-27",
+ "triggered_utc": "2026-12-16T23:38:29Z",
+ "used_before_hours": 0.0,
+ "watchdog_pid": 2753034,
+ "watchdog_start_ticks": 1034626348,
+ "watchdog_stop_record": "/tmp/pbc-20261217-27-a5/run/never_healthy/root/service-records/service-stop-watchdog-2753034-20261216T233829Z.json"
+}
