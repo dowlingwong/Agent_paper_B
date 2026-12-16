@@ -86,7 +86,7 @@ Inspected tips: coord/local 93ac86486, coord/compute 050604c40, coord/writer 6b9
 - Local -10 is in its matched suite. Manuscript main 3476f259; the research pin follows with the next merge batch.
 Inspected tips: coord/local 93ac86486, coord/compute 8bbe73f39, coord/writer bc12f7676.
 
-**07:50 — local -10 reviewed.** Binding, live X, shadows and `materialize` ACCEPTED at 0235d6b34. Runner RETURNED: it bypasses the released D.3b factory (no final snapshot for the audit, no OpenML cache, wrong proposer default, no verify seed base) → local -11.
+**07:41 — local -10 reviewed.** Binding, live X, shadows and `materialize` ACCEPTED at 0235d6b34. Runner RETURNED: it bypasses the released D.3b factory (no final snapshot for the audit, no OpenML cache, wrong proposer default, no verify seed base) → local -11.
 Reduced-X model fitted by Compute: cbab9912…, 757 rows, history features equal to the prompt text on 730 of 730 untruncated rows (Coordinator check). The model is frozen; no second fit.
 Next merge batch after -11: 1212d71f2, d5caed2a0, 0235d6b34 plus the runner fix, manuscript pin 3476f259. One suite.
 Inspected tips: coord/local 80eec38cc, coord/compute 8bbe73f39, coord/writer bc12f7676.
