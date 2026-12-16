@@ -110,6 +110,11 @@ Inspected tips: coord/local 09c0f507a, coord/compute f5dd92c71, coord/writer bc1
 - compute -12: fold bundle accepted; GLiDE split path gives NaN, CPU path sound. local -13 (Lightning adapter, a534a04e6) technically accepted, 22 tests rerun; goes to main with the next batch.
 Inspected tips: coord/local 93265eb82, coord/compute 232ed4234, coord/writer bc12f7676.
 
+**10:51 — R1-BC-CPU-ADMISSION-RETRY merged, research main ccd00587b7ba96c5a8894035b79067deb83b4bfc.** The author delegates one conditional infrastructure retry for FUTURE eligible tier 3 CPU operations of Papers B and C, when the environment check refuses before any scientific access (rule: docs/r1/runbooks/BATCH_EXECUTION.md#cpu-admission-retry). Prepared by Codex, dad7d33e5; documentation only, PLAN additions only, D8 ok, no full suite for a prose change.
+- Bounds: one serial CPU lane, at most 15 planned CPU min, failed check at most 60 CPU s, no GPU, model or paid call; one retry per logical operation, bound in the original stage record; not stackable; no extra budget or access.
+- Does NOT apply to LeadingOnes B v3 (one attempt, zero retries), existing stages or STOPs, protected reads, validation, scoring, release.
+- Coordinator duty: new eligible CPU stage records carry the retry clause, the shared operation key and the point of first scientific access.
+
 ### Slots (reuse only; additions frozen at 321/32)
 
 | Owner | Path | At |
