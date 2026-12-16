@@ -9,8 +9,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 - Prior holder b0c505ad: no live Claude session, tmux session 33 absent. No `paperb-*` tmux session existed; no duplicate worker or Science process.
 - Remote jobs: HTCondor 0 jobs for `dwong` on deepthought and deepthought2. No own Paper B process seen on deepthought, deepthought2, TASL-7 or
-  dual-v100 (the known fake-llama pytest fixture PID 3951598 on deepthought is left alone). TASL-2 does not answer SSH; Ada is reached through TASL-2,
-  so it is unreachable too. State on those two hosts is UNKNOWN, not empty.
+  dual-v100 (the known fake-llama pytest fixture PID 3951598 on deepthought is left alone). TASL-2 and Ada answer again since 16 Dec 23:03 (aliases tasl2, ada_server);
+  TASL-2 was restarted about 19:30 CET and has no tmux session, so nothing of ours runs there. Ada holds the sessions perm, perm2, talent, which are not Paper B work of this round.
 - Compute journal: phase idle, 482 intents (465 submitted, 11 present, 6 absent), no entry in status `intent`. Last job
   d3c-prod-r18-linux-receipts b ended in a STOP (test flake). Nothing is resubmitted by this takeover.
 - Science cases: 20261216-dacbench-b-cpu-stage-v1 (design finding BLOCKED on launch details; no review) and -c- (request only, no finding) retained;
@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | nothing open | accepted and on main: … -19, -20, -21 (361e40628) |
-| **Compute** | **`compute/20261216-24` §4A: service records and audit CPU bound fail closed, repeat scripted run**; Kev fold fits (21 of 27 at 21:25), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -23; -07 STOP |
+| **Compute** | **`compute/20261216-24` §4A: service records and audit CPU bound fail closed, repeat scripted run**; Kev fold fits (21 of 27 at 21:25), then the selector; next `compute/20261216-25` Ada readiness for the §4A confirmation | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -23; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05, -07 (manuscript main 17f6f11) |
 | **Science** | next: §4A pilot v3 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**23:03 — Ada and TASL-2 reachable** (owner message, checked). Pilot stays on deepthought2; Ada is checked as extra capacity for the confirmation (compute -25). Kev folds stay on TASL-7.
 
 **22:56 — Author closed the A5 forecast file incident:** contained, not used, disclosed; no obstacle to §4A. Left before the §4A start: compute -24, Science on stage v3, PLAN row.
 
