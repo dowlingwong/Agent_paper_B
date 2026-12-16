@@ -948,13 +948,14 @@ the existing dispatch loop. At a new wait, delivery, review response or change o
    A signal only requests a fresh check. Retain the normal change check if notification fails.
    With no eligible item, wait quietly for a named dependency. Never create work to fill a slot.
 
-Use the first applicable item below. These are candidate assignments for the Coordinator. Only
-issued cards authorize work. Use separate files and cleared inputs. Keep Paper B resources reserved.
+Choose an unfinished deliverable from the work order. Check existing owners, active cards and
+accepted reports before dispatch. Use separate files and cleared inputs. Only issued cards authorize
+work. Reserve the resources committed to Paper B.
 
-| Role | Independent work during §4A or §4F | Done when |
+| Role | Examples when independent work is available | Done when |
 |---|---|---|
-| Local | Exercise the §4F selector report on synthetic folds, including a tie, identical choices and a missing audit delta. Then check §4C proof examples or reconcile released D.3 cost counts. | Provide a reproducible check and discrepancies, without fitting, opening new data or changing the frozen scoring rule. |
-| Writer | Build the 2027 anonymous eight-page draft with released C1, C2, gate and D.3 evidence. Then check LeadingOnes limits, figure sources, disclosure and appendix references. | Supply build and page checks and trace each reported estimate to its released source. Flag absent evidence. No submission. |
+| Local | After critical repairs, check an unverified §4C proof example or reproduce a released D.3 cost count. | Supply a reproducible check and any discrepancy without fitting, opening new data or changing the scoring rule. |
+| Writer | For a newly released block, check the wording and figures against the Science verdict. Otherwise resolve an outstanding proof reference or review comment. | Link the affected text to the verdict or list the resolved references. Keep missing estimates open. No submission. |
 
 ### Worker cycle
 
