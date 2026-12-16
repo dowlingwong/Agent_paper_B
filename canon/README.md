@@ -34,6 +34,9 @@ Read [R1-BC-THREE-TIERS](SCIENTIFIC_AUTHORITY.md) before acting. An owner pause 
 | Scheduling, resources, authorized retries, technical acceptance and publication, including the listed results of an approved stage ([R1-BC-STAGE-SCOPE](SCIENTIFIC_AUTHORITY.md#what-a-stage-approval-covers)) | Coordinator |
 | Direction, scope, central hypotheses, contribution, headline claims, cap increases and evidence-validity incidents | Author with research lead |
 
+Use [R1-BC-CONTINUOUS-DISPATCH](SCIENTIFIC_AUTHORITY.md#continuous-dispatch) for launch blockers,
+approved handoffs and independent Local and Writer work. The queue stays with the verified holder.
+
 ## Rules every agent keeps
 
 1. **`main` is published by the coordinator only**: without asking for the classes R1-AUTONOMY (3) names, otherwise

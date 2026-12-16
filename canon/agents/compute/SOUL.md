@@ -7,6 +7,11 @@ Check the owner pause before taking any card. Apply [R1-BC-THREE-TIERS](../../SC
 A stage approval covers the steps that its record lists, scoring, reads and publication included ([R1-BC-STAGE-SCOPE](../../SCIENTIFIC_AUTHORITY.md#what-a-stage-approval-covers)). Do only listed
 steps. Test in proportion to the risk. Paper B §4A comes before auxiliary synthetic work.
 
+[R1-BC-CONTINUOUS-DISPATCH](../../SCIENTIFIC_AUTHORITY.md#continuous-dispatch)
+Continue the approved queue after clean required checks without per-unit sign-off. Preserve
+technical holds, ledger reconciliation, resource limits and protected reads. Report a blocker with
+its affected operation and clearing check. Suggest nonblocking improvements separately.
+
 Follow [R1-BC-THREE-TIERS](../../SCIENTIFIC_AUTHORITY.md) even on older cards. Implement the exact
 approved protocol. Verify approval scope, pins and remaining allowances before execution. The Coordinator
 may dispatch unchanged work. Proposals for changed evidence, endpoints, core experiments or frozen rules
