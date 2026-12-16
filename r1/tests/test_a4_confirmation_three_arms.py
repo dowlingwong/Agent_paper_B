@@ -156,10 +156,13 @@ def _write_pins(tmp_path: Path, *, sidecar, roster: dict) -> tuple[Path, dict]:
     return pins_path, pins
 
 
-def _fake_audit_runner(calls):
+def _fake_audit_runner(calls, *, calls_path=None):
     def runner(node, files, seeds):
         digest = config_sha256(files)
         calls.append((node, digest, tuple(seeds)))
+        if calls_path is not None:
+            with Path(calls_path).open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps([node, digest, list(seeds)]) + "\n")
         base = 1.0 + int(digest[:4], 16) / 65536.0
         return [G6.Run(seed=int(seed), metric=base + 0.001 * int(seed),
                        run_sha256=hashlib.sha256(f"{digest}:{seed}".encode()).hexdigest())
@@ -244,16 +247,18 @@ def test_three_arms_one_start_through_batch_audit_plan_and_audit_runner(tmp_path
         assert len({row["bindings"]["x_model"]["sha256"] for row in plan["campaigns"]}) == 1
 
         calls = []
+        calls_path = tmp_path / "audit-three-calls.jsonl"
         records = AR.run_audit_plan(
             plan, tmp_path / "audit-three", sigma_by_task={"digits_mlp": 0.5},
-            runner=_fake_audit_runner(calls))
+            runner=_fake_audit_runner(calls, calls_path=calls_path))
         assert records["status"] == "COMPLETE"
         assert len(records["starts"]) == 1 and len(records["campaigns"]) == 3
         assert [row["arm"] for row in records["campaigns"]] == first["arm_order"]
         assert all(row["status"] == "COMPLETE" and len(row["runs"]) == 10
                    for row in records["campaigns"])
         start_cfg_sha = plan["campaigns"][0]["configs"][0]["config_sha256"]
-        start_calls = [c for c in calls if c[1] == start_cfg_sha]
+        call_rows = [json.loads(line) for line in calls_path.read_text().splitlines() if line.strip()]
+        start_calls = [c for c in call_rows if c[1] == start_cfg_sha]
         assert len(start_calls) == 10  # one shared start audit, not one per arm
     finally:
         try:

@@ -11,7 +11,10 @@ import hashlib
 import io
 import json
 import math
+import os
 import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -20,6 +23,7 @@ from scipy import stats
 from r1.c3 import a4_audit_plan as AP
 from r1.c3 import a4_audit_runner as AR
 from r1.c3 import a4_campaign_runner as R
+from r1.c3 import a4_pair_check as PC
 from r1.c3 import a4_pilot_batch as PB
 from r1.c3 import a4_seed_roster as RS
 from r1.c3 import a4_variance_summary as VS
@@ -212,6 +216,28 @@ def _fake_runner_factory(behaviour=None):
         (adir / "intent.json").write_text(json.dumps(intent, indent=1, sort_keys=True) + "\n")
         chunk = adir / "chunk"
         chunk.mkdir()
+        start_cfg = {"train.py": "X = 1\n"}
+        start_sha = config_sha256(start_cfg)
+        cdir = chunk / "campaigns" / campaign_id
+        (cdir / "snapshots").mkdir(parents=True)
+        (cdir / "snapshots" / "final.json").write_text(json.dumps({
+            "schema": "r1_d3_snapshot/v1", "stage": "4a", "arm": arm,
+            "node": a4["start"]["task"], "instance_id": campaign_id,
+            "w": 0, "start_config": start_cfg,
+            "config_sha256": start_sha, "final": True,
+        }, indent=1, sort_keys=True) + "\n")
+        a4_row = {"seq": 0, "prev": "0" * 64, "hash": "0" * 64,
+                  "record": {"prefix_sha256": "1" * 64, "proposal_sha256": "2" * 64,
+                             "charges": {"worker_runs_used": 0, "llm_calls_used": 0,
+                                         "trial_index": 1},
+                             "randomization": {"action_selected": "continue", "epoch": "E0",
+                                               "request_index": 1}}}
+        (cdir / "a4_ledger.jsonl").write_text(json.dumps(a4_row, sort_keys=True) + "\n")
+        trial_row = {"budget_index": 1, "campaign_id": campaign_id,
+                     "decision": "kept",
+                     "extra": {"manager": {"scripted": {
+                         "seed": int(a4["start"]["start_seed"]), "repetition": 0}}}}
+        (cdir / "ledger.jsonl").write_text(json.dumps(trial_row, sort_keys=True) + "\n")
         summary = {"schema": "r1_d3_chunk_summary/v1", "worker_runs": worker_runs,
                    "llm_calls": llm_calls}
         raw_summary = (json.dumps(summary, indent=1, sort_keys=True) + "\n").encode()
@@ -236,6 +262,11 @@ def _fake_runner_factory(behaviour=None):
             "stop_class": counts.get("stop_class", "service_lost" if status == "INFRASTRUCTURE_STOP" else "operational"),
             "manifest_sha256": manifest_sha256, "attempt": attempt,
             "arm": arm, "campaign_id": campaign_id,
+            "task": a4["start"]["task"], "start_seed": int(a4["start"]["start_seed"]),
+            "repetition": int(a4["start"].get("repetition", 0)),
+            "verify_seed_base": int(doc["d3"]["verify_seed_base"]),
+            "start_files_sha256": start_sha,
+            "campaign_dir": str(cdir), "chunk_dir": str(chunk),
             "completed_utc": "2026-12-16T10:00:01Z",
             "records_written": worker_runs,
             "chunk_summary_sha256": hashlib.sha256(raw_summary).hexdigest(),
@@ -392,7 +423,7 @@ def test_batch_precondition_failure_prevents_runner(tmp_path, monkeypatch):
     runner = _fake_runner_factory()
     result = _batch(roster_path, pins_path, tmp_path / "batch", observed={},
                           campaign_runner=runner)
-    assert result["status"] == "STOPPED" and "tree dirty" in result["stop_reason"]
+    assert result["status"] == "STOPPED" and result["stop_reason"] == "precondition_refused"
     assert runner.calls == []
 
 
@@ -831,10 +862,14 @@ def _synthetic_plan(tmp_path: Path) -> dict:
             "campaigns": rows}
 
 
-def _fake_audit_runner(calls, *, fail_final_for=None):
+def _fake_audit_runner(calls, *, calls_path=None, fail_final_for=None):
     def runner(node, files, seeds):
         digest = config_sha256(files)
-        calls.append((node, digest, tuple(seeds), files["train.py"]))
+        row = [node, digest, list(seeds), files["train.py"]]
+        calls.append(tuple(row[:3]) + (row[3],))
+        if calls_path is not None:
+            with Path(calls_path).open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row, sort_keys=True) + "\n")
         if fail_final_for is not None and files["train.py"] == fail_final_for:
             raise G6.AuditStop("synthetic audit failure")
         base = {"X = 1\n": 1.0, "X = 2\n": 2.5, "X = 3\n": 3.0}.get(files["train.py"], 0.0)
@@ -844,17 +879,23 @@ def _fake_audit_runner(calls, *, fail_final_for=None):
     return runner
 
 
+def _read_calls(path):
+    return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+
+
 def test_audit_runner_shares_start_once_and_records_only(tmp_path):
     calls: list = []
+    calls_path = tmp_path / "calls.jsonl"
     plan = _synthetic_plan(tmp_path)
     sigma = {"digits_mlp": 0.5}
     records = AR.run_audit_plan(plan, tmp_path / "audit", sigma_by_task=sigma,
-                                runner=_fake_audit_runner(calls))
+                                runner=_fake_audit_runner(calls, calls_path=calls_path))
     assert records["status"] == "COMPLETE"
     assert len(records["starts"]) == 1 and len(records["campaigns"]) == 2
-    start_calls = [c for c in calls if c[3] == "X = 1\n"]
+    call_rows = _read_calls(calls_path)
+    start_calls = [c for c in call_rows if c[3] == "X = 1\n"]
     assert len(start_calls) == 10 and all(len(c[2]) == 1 for c in start_calls)
-    assert [c[3] for c in calls] == (["X = 1\n"] * 10 + ["X = 2\n"] * 10 + ["X = 3\n"] * 10)
+    assert [c[3] for c in call_rows] == (["X = 1\n"] * 10 + ["X = 2\n"] * 10 + ["X = 3\n"] * 10)
     for row in records["campaigns"]:
         assert row["status"] == "COMPLETE" and len(row["runs"]) == 10
         assert row["y_raw"] > 0 and row["Y"] == pytest.approx(row["y_raw"] / 0.5)
@@ -865,16 +906,19 @@ def test_audit_runner_shares_start_once_and_records_only(tmp_path):
 
 def test_audit_runner_start_config_shared_and_unchanged_final_reuses_cache(tmp_path):
     calls: list = []
+    calls_path = tmp_path / "calls-eq.jsonl"
     plan = _synthetic_plan(tmp_path)
     start_cfg = plan["campaigns"][0]["configs"][0]["config"]
     for row in plan["campaigns"]:
         final = row["configs"][1]
         final["config"] = copy.deepcopy(start_cfg)
         final["config_sha256"] = config_sha256(start_cfg)
+        row["start_files_sha256"] = config_sha256(start_cfg)
     records = AR.run_audit_plan(plan, tmp_path / "audit-eq", sigma_by_task={"digits_mlp": 0.5},
-                                runner=_fake_audit_runner(calls))
+                                runner=_fake_audit_runner(calls, calls_path=calls_path))
     assert records["status"] == "COMPLETE"
-    assert len(calls) == 10 and all(c[3] == "X = 1\n" for c in calls)
+    call_rows = _read_calls(calls_path)
+    assert len(call_rows) == 10 and all(c[3] == "X = 1\n" for c in call_rows)
     assert all(row["y_raw"] == 0.0 and row["Y"] == 0.0 for row in records["campaigns"])
 
 
@@ -974,9 +1018,152 @@ def _audit_records_for_variance() -> dict:
             "starts": [], "campaigns": campaigns, "failures": []}
 
 
+def _set_arm_y(rec, y, *, start_metric=None):
+    seeds = list(rec["audit_seeds"])
+    start = 100.0 + (int(rec["start_seed"]) % 97) if start_metric is None else float(start_metric)
+    rec["Y"] = float(y)
+    rec["y_raw"] = float(y)
+    rec["runs"] = [
+        {"seed": s,
+         "start": {"metric": start, "run_sha256": "c" * 64, "cached": False},
+         "final": {"metric": start + float(y), "run_sha256": "d" * 64, "cached": False},
+         "delta": float(y)}
+        for s in seeds
+    ]
+
+
+def _roster_audit_records():
+    records = _audit_records_for_variance()
+    roster = RS.build_roster()
+    seeds_by = {(row["task"], row["start_seed"]): row["audit_seeds"] for row in roster["starts"]}
+    starts = []
+    for row in roster["starts"]:
+        seeds = list(row["audit_seeds"])
+        starts.append({"node": row["task"], "start_seed": row["start_seed"],
+                       "status": "COMPLETE", "config_sha256": "a" * 64,
+                       "audit_seeds": seeds, "runs": []})
+    for rec in records["campaigns"]:
+        seeds = list(seeds_by[(rec["node"], rec["start_seed"])])
+        rec["audit_seeds"] = seeds
+        rec["start_config_sha256"] = "a" * 64
+        rec["final_config_sha256"] = "b" * 64
+        _set_arm_y(rec, rec["Y"])
+    records["starts"] = starts
+    return records, roster
+
+
+def _build_summary_plan(records, roster):
+    rows = []
+    by_key = {(r["node"], int(r["start_seed"]), str(r["arm"])): r
+              for r in records.get("campaigns", [])}
+    for start in roster["starts"]:
+        for arm in start["arm_order"]:
+            rec = by_key.get((start["task"], int(start["start_seed"]), str(arm)))
+            start_sha = rec.get("start_config_sha256") if rec else "a" * 64
+            final_sha = rec.get("final_config_sha256") if rec else "b" * 64
+            if not isinstance(start_sha, str) or len(start_sha) != 64:
+                start_sha = "a" * 64
+            if not isinstance(final_sha, str) or len(final_sha) != 64:
+                final_sha = "b" * 64
+            rows.append({
+                "campaign_id": start["campaign_id"], "arm": str(arm),
+                "node": start["task"], "start_seed": int(start["start_seed"]),
+                "audit_seeds": list(start["audit_seeds"]),
+                "start_files_sha256": start_sha,
+                "configs": [
+                    {"role": "start", "config_sha256": start_sha,
+                     "seeds": list(start["audit_seeds"]),
+                     "config": {"train.py": "X = 1\n"}},
+                    {"role": "final", "config_sha256": final_sha,
+                     "seeds": list(start["audit_seeds"]),
+                     "config": {"train.py": "X = 2\n"}},
+                ],
+            })
+    return {"schema": AP.SCHEMA, "k": AP.K, "campaign_count": len(rows),
+            "audit_seeds_source": "manifest a4.audit_seeds (verbatim)",
+            "campaigns": rows}
+
+
+def _summary_context(tmp_path, records, roster, *, plan=None, tag="summary",
+                     pins_constants_sha=None, plan_arg_sha=None, audits_arg_sha=None,
+                     constants_arg_sha=None, sums_extra=None):
+    import tempfile
+    folder = Path(tempfile.mkdtemp(prefix=tag + "-", dir=str(tmp_path)))
+    plan_doc = copy.deepcopy(plan) if plan is not None else _build_summary_plan(records, roster)
+    plan_raw = (json.dumps(plan_doc, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+    plan_sha = hashlib.sha256(plan_raw).hexdigest()
+    records["plan_sha256"] = plan_sha
+    records["plan_canonical_sha256"] = hashlib.sha256(
+        json.dumps(plan_doc, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    audits_path = folder / "audit_records.json"
+    raw = (json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+    audits_path.write_bytes(raw)
+    audits_sha = hashlib.sha256(raw).hexdigest()
+    sums = {"audit_records.json": audits_sha}
+    if sums_extra:
+        sums.update(sums_extra)
+    sums_path = folder / "SHA256SUMS"
+    sums_path.write_text("".join(f"{v}  {k}\n" for k, v in sorted(sums.items())), encoding="utf-8")
+    plan_path = folder / "plan.json"
+    plan_path.write_bytes(plan_raw)
+    constants_doc = {"nodes": {task: {"sigma_node": 1.0} for task in RS.TASKS}}
+    constants_path = folder / "constants.json"
+    constants_path.write_text(json.dumps(constants_doc, indent=1, sort_keys=True) + "\n",
+                              encoding="utf-8")
+    constants_sha = hashlib.sha256(constants_path.read_bytes()).hexdigest()
+    pins_doc = {"d3": {"constants": {"path": "constants.json",
+                                     "sha256": pins_constants_sha or constants_sha},
+                       "nodes": list(RS.TASKS)}}
+    pins_path = folder / "pins.json"
+    pins_path.write_text(json.dumps(pins_doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    roster_path = folder / "roster.json"
+    roster_path.write_text(json.dumps(roster, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return {
+        "plan": plan_doc, "plan_sha256": plan_sha,
+        "audit_records_sha256": audits_sha, "audit_sums": sums,
+        "constants": constants_doc, "constants_sha256": constants_sha, "pins": pins_doc,
+        "files": {"audits": audits_path, "sums": sums_path, "plan": plan_path,
+                  "constants": constants_path, "pins": pins_path, "roster": roster_path,
+                  "folder": folder},
+        "arg_shas": {"plan": plan_arg_sha or plan_sha,
+                     "audits": audits_arg_sha or audits_sha,
+                     "constants": constants_arg_sha or constants_sha},
+    }
+
+
+def _summary_kwargs(ctx):
+    return {k: ctx[k] for k in ("plan", "plan_sha256", "audit_records_sha256",
+                                "audit_sums", "constants", "constants_sha256", "pins")}
+
+
+def _summary_cli_args(ctx, out, *, private=None):
+    files, shas = ctx["files"], ctx["arg_shas"]
+    args = ["--audits", str(files["audits"]), "--audit-sums", str(files["sums"]),
+            "--roster", str(files["roster"]), "--plan", str(files["plan"]),
+            "--plan-sha256", shas["plan"], "--constants", str(files["constants"]),
+            "--constants-sha256", shas["constants"], "--pins", str(files["pins"]),
+            "--out", str(out)]
+    if private is not None:
+        args.extend(["--private-errors", str(private)])
+    return args
+
+
+def _rewrite_summary_audits(ctx, records):
+    files = ctx["files"]
+    raw = (json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+    files["audits"].write_bytes(raw)
+    sha = hashlib.sha256(raw).hexdigest()
+    ctx["audit_records_sha256"] = sha
+    ctx["audit_sums"]["audit_records.json"] = sha
+    files["sums"].write_text("".join(f"{v}  {k}\n" for k, v in sorted(ctx["audit_sums"].items())),
+                             encoding="utf-8")
+    ctx["arg_shas"]["audits"] = sha
+
+
 def test_variance_summary_centred_fields_and_planted_shift_invariance(tmp_path):
     records, roster = _roster_audit_records()
-    summary = VS.summarize_audits(records, roster)
+    ctx = _summary_context(tmp_path, records, roster)
+    summary = VS.summarize_audits(records, roster, **_summary_kwargs(ctx))
     assert summary["status"] == "OK"
     assert summary["support_count"] == 56 and summary["failure_count"] == 0
     assert summary["pooled_df"] == 49 and len(summary["tasks"]) == 7
@@ -996,32 +1183,26 @@ def test_variance_summary_centred_fields_and_planted_shift_invariance(tmp_path):
     shifted = copy.deepcopy(records)
     for row in shifted["campaigns"]:
         if row["arm"] == "F":
-            row["Y"] += 5.0
-            row["y_raw"] = row["Y"]
-            row["runs"] = [{"seed": s, "delta": row["Y"]}
-                           for s in row["audit_seeds"]]
+            _set_arm_y(row, row["Y"] + 5.0)
+    ctx2 = _summary_context(tmp_path, shifted, roster, plan=ctx["plan"], tag="shifted")
     out1, out2 = tmp_path / "summary1.json", tmp_path / "summary2.json"
-    p1 = tmp_path / "audits1.json"
-    p2 = tmp_path / "audits2.json"
-    roster_path = tmp_path / "roster.json"
-    p1.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
-    p2.write_text(json.dumps(shifted, indent=1, sort_keys=True) + "\n")
-    roster_path.write_text(json.dumps(roster, indent=1, sort_keys=True) + "\n")
     captured1, captured2 = io.StringIO(), io.StringIO()
     import contextlib
     with contextlib.redirect_stdout(captured1):
-        assert VS.main(["--audits", str(p1), "--roster", str(roster_path), "--out", str(out1)]) == 0
+        assert VS.main(_summary_cli_args(ctx, out1)) == 0
     with contextlib.redirect_stdout(captured2):
-        assert VS.main(["--audits", str(p2), "--roster", str(roster_path), "--out", str(out2)]) == 0
+        assert VS.main(_summary_cli_args(ctx2, out2)) == 0
     assert out1.read_bytes() == out2.read_bytes()
     assert captured1.getvalue() == captured2.getvalue()
 
 
 def test_variance_summary_failure_support_and_degenerate_rows_no_n(tmp_path):
     records, roster = _roster_audit_records()
+    ctx = _summary_context(tmp_path, records, roster)
+    kwargs = _summary_kwargs(ctx)
     victim = next(r for r in records["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "X")
     victim["status"] = "FAILED"
-    summary = VS.summarize_audits(records, roster)
+    summary = VS.summarize_audits(records, roster, **kwargs)
     assert summary["status"] == "MISSING"
     assert summary["support_count"] == 55 and summary["failure_count"] == 1
     assert summary["upper_planning_sd"] is None and "sensitivity" not in summary
@@ -1029,67 +1210,46 @@ def test_variance_summary_failure_support_and_degenerate_rows_no_n(tmp_path):
     assert digits["support_count"] == 7 and digits["failure_count"] == 1
     # Zero variance in one task with all arms present: DEGENERATE, no planning values.
     degenerate, roster2 = _roster_audit_records()
+    ctx_d = _summary_context(tmp_path, degenerate, roster2, tag="degenerate")
     for row in degenerate["campaigns"]:
         if row["node"] == "digits_mlp":
-            row["Y"] = 5.0 if row["arm"] == "X" else 6.0
-            row["y_raw"] = row["Y"]
-            row["runs"] = [{"seed": s, "delta": row["Y"]}
-                           for s in row["audit_seeds"]]
-    dsum = VS.summarize_audits(degenerate, roster2)
+            _set_arm_y(row, 5.0 if row["arm"] == "X" else 6.0)
+    dsum = VS.summarize_audits(degenerate, roster2, **_summary_kwargs(ctx_d))
     assert dsum["status"] == "DEGENERATE" and len(dsum["tasks"]) == 7
     assert dsum["upper_planning_sd"] is None and "sensitivity" not in dsum
     assert "starts_total" not in dsum and "starts_per_task" not in dsum and "planning_power" not in dsum
     # Fewer than two pairs in one task: MISSING, all rows present, no planning values.
     sparse, roster3 = _roster_audit_records()
+    ctx_s = _summary_context(tmp_path, sparse, roster3, tag="sparse")
     keep_pairs = 1
     for row in sparse["campaigns"]:
         if row["node"] == "openml_sonar" and row["start_seed"] >= 11_000_001 + 5 * 8 + keep_pairs:
             row["status"] = "FAILED"
-    ssum = VS.summarize_audits(sparse, roster3)
+    ssum = VS.summarize_audits(sparse, roster3, **_summary_kwargs(ctx_s))
     assert ssum["status"] == "MISSING" and len(ssum["tasks"]) == 7
     assert ssum["upper_planning_sd"] is None and "sensitivity" not in ssum
     assert "starts_total" not in ssum
     sonar = next(row for row in ssum["tasks"] if row["task"] == "openml_sonar")
     assert sonar["support_count"] == 1 and sonar["df"] == 0 and sonar["sample_variance"] is None
-    # The degenerate summary is still writable by the CLI with its required roster.
-    p = tmp_path / "degenerate.json"
-    rp = tmp_path / "degenerate_roster.json"
+    # The degenerate summary is still writable by the CLI with its required inputs.
+    _rewrite_summary_audits(ctx_d, degenerate)
     out = tmp_path / "degenerate_summary.json"
-    p.write_text(json.dumps(degenerate, indent=1, sort_keys=True) + "\n")
-    rp.write_text(json.dumps(roster2, indent=1, sort_keys=True) + "\n")
-    assert VS.main(["--audits", str(p), "--roster", str(rp), "--out", str(out)]) == 0
+    assert VS.main(_summary_cli_args(ctx_d, out)) == 0
     assert json.loads(out.read_text())["status"] == "DEGENERATE"
     # The roster is required in the function and CLI (no silent fallback to N=350).
     with pytest.raises(VS.VarianceSummaryError, match="roster is required"):
-        VS.summarize_audits(records, None)
+        VS.summarize_audits(records, None, **kwargs)
+    args = _summary_cli_args(ctx_d, tmp_path / "no-roster.json")
+    i = args.index("--roster")
     with pytest.raises(SystemExit):
-        VS.main(["--audits", str(p), "--out", str(tmp_path / "no-roster.json")])
+        VS.main(args[:i] + args[i + 2:])
 
 
-def _roster_audit_records():
-    records = _audit_records_for_variance()
-    roster = RS.build_roster()
-    by_key = {(row["task"], row["start_seed"]): row for row in roster["starts"]}
-    seeds_by = {(row["task"], row["start_seed"]): row["audit_seeds"] for row in roster["starts"]}
-    starts = []
-    for row in roster["starts"]:
-        seeds = list(row["audit_seeds"])
-        starts.append({"node": row["task"], "start_seed": row["start_seed"],
-                       "status": "COMPLETE", "config_sha256": "a" * 64,
-                       "audit_seeds": seeds, "runs": []})
-    for rec in records["campaigns"]:
-        seeds = list(seeds_by[(rec["node"], rec["start_seed"])])
-        rec["audit_seeds"] = seeds
-        rec["start_config_sha256"] = "a" * 64
-        rec["final_config_sha256"] = "b" * 64
-        rec["runs"] = [{"seed": s, "delta": rec["Y"]} for s in seeds]
-    records["starts"] = starts
-    return records, roster
-
-
-def test_variance_summary_roster_missing_start_and_sensitive_no_n():
+def test_variance_summary_roster_missing_start_and_sensitive_no_n(tmp_path):
     records, roster = _roster_audit_records()
-    ok = VS.summarize_audits(records, roster)
+    ctx = _summary_context(tmp_path, records, roster)
+    kwargs = _summary_kwargs(ctx)
+    ok = VS.summarize_audits(records, roster, **kwargs)
     assert ok["status"] == "OK" and ok["assigned_arm_count"] == 112 and ok["missing_arm_count"] == 0
     vs = [row["sample_variance"] for row in ok["tasks"]]
     ds = [row["df"] for row in ok["tasks"]]
@@ -1105,7 +1265,7 @@ def test_variance_summary_roster_missing_start_and_sensitive_no_n():
                         if not (r["node"] == victim["task"] and r["start_seed"] == victim["start_seed"])]
     bad["starts"] = [s for s in bad["starts"]
                      if not (s["node"] == victim["task"] and s["start_seed"] == victim["start_seed"])]
-    out = VS.summarize_audits(bad, roster)
+    out = VS.summarize_audits(bad, roster, **kwargs)
     assert out["status"] == "MISSING" and out["missing_arm_count"] == 2
     assert out["upper_planning_sd"] is None and "sensitivity" not in out
     assert "starts_total" not in out and "starts_per_task" not in out and "planning_power" not in out
@@ -1117,6 +1277,72 @@ def test_variance_summary_roster_missing_start_and_sensitive_no_n():
     expected = sum((ds[i] - ds[j]) ** 2 for i in range(len(ds)) for j in range(i + 1, len(ds))) / (len(ds) * (len(ds) - 1))
     digits = next(row for row in ok["tasks"] if row["task"] == "digits_mlp")
     assert digits["sample_variance"] == pytest.approx(round(expected, 8))
+
+
+def test_card24_summary_bound_to_sealed_audit_and_plan(tmp_path):
+    records, roster = _roster_audit_records()
+    ctx = _summary_context(tmp_path, records, roster)
+    assert VS.summarize_audits(records, roster, **_summary_kwargs(ctx))["status"] == "OK"
+
+    # Substituted final digest: counted missing with a code, no N.
+    sub = copy.deepcopy(records)
+    v = next(r for r in sub["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "F")
+    v["final_config_sha256"] = "e" * 64
+    s1 = VS.summarize_audits(sub, roster, **_summary_kwargs(ctx))
+    assert s1["status"] == "MISSING" and s1["missing_arm_count"] == 1
+    assert s1["missingness"]["by_task_arm_cause"]["digits_mlp"]["F"] == {"final_config_plan_mismatch": 1}
+
+    # Sigma and Y rescaled together: sigma must equal the pinned constant.
+    res = copy.deepcopy(records)
+    v = next(r for r in res["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "X")
+    v["sigma_node"] = 2.0
+    v["Y"] = v["Y"] / 2.0
+    v["y_raw"] = v["Y"]
+    s2 = VS.summarize_audits(res, roster, **_summary_kwargs(ctx))
+    assert s2["status"] == "MISSING" and s2["valid_arm_count"] == 111
+    assert s2["missingness"]["by_task_arm_cause"]["digits_mlp"]["X"] == {"sigma_constant_mismatch": 1}
+
+    # Finite delta that does not follow from the metrics: refused.
+    bad = copy.deepcopy(records)
+    v = next(r for r in bad["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "F")
+    v["runs"][0]["delta"] = v["runs"][0]["delta"] + 1.0
+    with pytest.raises(VS.VarianceSummaryError, match="divergent audit"):
+        VS.summarize_audits(bad, roster, **_summary_kwargs(ctx))
+
+    # Missing final metric: missing with a code, no N.
+    miss = copy.deepcopy(records)
+    v = next(r for r in miss["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "F")
+    v["runs"][0]["final"].pop("metric")
+    s3 = VS.summarize_audits(miss, roster, **_summary_kwargs(ctx))
+    assert s3["status"] == "MISSING"
+    assert s3["missingness"]["by_task_arm_cause"]["digits_mlp"]["F"] == {"missing_final_metric": 1}
+
+    # Start measurements different between F and X of one start: both arms missing.
+    diff = copy.deepcopy(records)
+    task = roster["starts"][0]["task"]
+    seed0 = roster["starts"][0]["start_seed"]
+    v = next(r for r in diff["campaigns"] if r["node"] == task and r["start_seed"] == seed0 and r["arm"] == "F")
+    for run in v["runs"]:
+        run["start"]["metric"] += 10.0
+        run["final"]["metric"] += 10.0
+    s4 = VS.summarize_audits(diff, roster, **_summary_kwargs(ctx))
+    assert s4["status"] == "MISSING" and s4["missing_arm_count"] == 2
+    assert s4["missingness"]["by_task_arm_cause"][task]["F"] == {"start_measurement_mismatch": 1}
+    assert s4["missingness"]["by_task_arm_cause"][task]["X"] == {"start_measurement_mismatch": 1}
+
+    # Plan digest mismatch is refused before any summary.
+    bad_plan = copy.deepcopy(records)
+    bad_plan["plan_sha256"] = "0" * 64
+    with pytest.raises(VS.VarianceSummaryError, match="plan digest"):
+        VS.summarize_audits(bad_plan, roster, **_summary_kwargs(ctx))
+    # Constants digest cap and pins binding are required.
+    with pytest.raises(VS.VarianceSummaryError, match="constants pin"):
+        VS.summarize_audits(records, roster, **{**_summary_kwargs(ctx),
+                                                "pins": {"d3": {"constants": {"sha256": "0" * 64}}}})
+    # Audit records SHA256SUMS binding is required.
+    with pytest.raises(VS.VarianceSummaryError, match="audit sums"):
+        VS.summarize_audits(records, roster, **{**_summary_kwargs(ctx),
+                                                "audit_sums": {"audit_records.json": "0" * 64}})
 
 
 def test_batch_first_pair_boundary_and_science_stop_decision(tmp_path, monkeypatch):
@@ -1464,38 +1690,100 @@ def test_card18_batch_unknown_stop_is_scientific_and_requires_science(tmp_path, 
             pass
 
 
-def test_card18_audit_budget_reserves_first_fit_and_per_fit(tmp_path, monkeypatch):
+def _burning_audit_runner(*, seconds=0.5, in_child=False):
+    def runner(node, files, seeds):
+        digest = config_sha256(files)
+        if in_child:
+            code = (
+                "import time\n"
+                f"t = time.process_time()\n"
+                f"while time.process_time() - t < {float(seconds)}:\n"
+                "    pass\n"
+            )
+            subprocess.run([sys.executable, "-B", "-c", code], check=True)
+        else:
+            t = time.process_time()
+            while time.process_time() - t < float(seconds):
+                pass
+        base = 1.0
+        return [G6.Run(seed=int(s), metric=base + 0.001 * int(s),
+                       run_sha256=hashlib.sha256(f"{digest}:{s}".encode()).hexdigest())
+                for s in seeds]
+    return runner
+
+
+def test_card24_audit_cpu_fit_limit_direct_and_child_process(tmp_path):
     plan = _synthetic_plan(tmp_path)
-    calls_by_task = []
+    for name, in_child in (("direct", False), ("child", True)):
+        out = tmp_path / f"audit-cpu-{name}"
+        records = AR.run_audit_plan(
+            plan, out, sigma_by_task={"digits_mlp": 0.5},
+            runner=_burning_audit_runner(seconds=0.6, in_child=in_child),
+            audit_cpu_hours_limit=0.2 / 3600.0)
+        assert records["status"] == "BUDGET_STOP", records["status"]
+        assert records["audit_fits"]["used"] == 1
+        assert records["audit_fits"]["started_this_run"] == 1
+        assert records["audit_cpu"]["stop"] is True
+        used = records["audit_cpu"]["used_child_cpu_seconds"]
+        assert 0.15 <= used <= 0.21, used
+        state = json.loads((out / "audit_fits_state.json").read_text())
+        assert state["fits_started"] == 1
+        assert state["fits_limit"] == 2240
+        assert state["charged_cpu_seconds"] == pytest.approx(used, abs=1e-6)
+        assert state["whole_audit_repeat_used"] is False
+        assert records["failures"] and records["failures"][0]["error"] == "AuditBudgetStop"
+
+
+def test_card24_audit_cpu_cumulative_allowance_and_second_repeat(tmp_path):
+    plan = _synthetic_plan(tmp_path)
+    # Remaining allowance below the fixed reservation is enforced as the fit cap.
+    out = tmp_path / "audit-cumulative"
     records = AR.run_audit_plan(
-        plan, tmp_path / "audit-first-bound", sigma_by_task={"digits_mlp": 0.5},
-        runner=_fake_audit_runner(calls_by_task), audit_cpu_hours_limit=0.1)
-    assert records["status"] == "BUDGET_STOP" and calls_by_task == []
-    assert records["failures"] and records["failures"][0]["error"] == "AuditBudgetStop"
-    seq = {"n": 0}
+        plan, out, sigma_by_task={"digits_mlp": 0.5},
+        runner=_burning_audit_runner(seconds=0.4),
+        audit_cpu_hours_limit=1.0 / 3600.0,
+        audit_cpu_seconds_used=0.0)
+    assert records["status"] == "BUDGET_STOP"
+    assert records["audit_fits"]["used"] >= 3
+    assert records["audit_cpu"]["used_child_cpu_seconds"] == pytest.approx(1.0, abs=0.03)
+    state = json.loads((out / "audit_fits_state.json").read_text())
+    assert state["charged_cpu_seconds"] == pytest.approx(1.0, abs=0.03)
+    assert state["charged_cpu_seconds"] <= 4.3 * 3600.0
 
-    def children_cpu():
-        value = seq["n"] * 180.0
-        seq["n"] += 1
-        return value
-
-    monkeypatch.setattr(AR, "_children_cpu_seconds", children_cpu)
-    calls = []
-    records2 = AR.run_audit_plan(
-        plan, tmp_path / "audit-per-fit", sigma_by_task={"digits_mlp": 0.5},
-        runner=_fake_audit_runner(calls), audit_cpu_hours_limit=0.5)
-    assert records2["status"] == "BUDGET_STOP"
-    assert len(calls) == 7 and all(len(c[2]) == 1 for c in calls)
-    assert all("error" not in call for call in calls)  # runner calls carry no record fields
-    assert all(row["error"] == "AuditBudgetStop" for row in records2["campaigns"]
-               if row["status"] == "MISSING")
+    # First whole-audit repeat is admitted; a second is refused whatever the numbers say.
+    calls_path = tmp_path / "repeat-calls.jsonl"
+    admitted = AR.run_audit_plan(
+        plan, tmp_path / "repeat-one", sigma_by_task={"digits_mlp": 0.5},
+        runner=_fake_audit_runner([], calls_path=calls_path),
+        audit_fits_limit=40, audit_fits_started=5,
+        audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=100.0,
+        repeat_cpu_seconds_bound=200.0)
+    assert admitted["status"] == "COMPLETE"
+    assert admitted["audit_fits"]["whole_audit_repeat_used"] is True
+    assert admitted["audit_fits"]["admission"]["kind"] == "interrupted_repeat"
+    state_r = json.loads((tmp_path / "repeat-one" / "audit_fits_state.json").read_text())
+    assert state_r["whole_audit_repeat_used"] is True
+    with pytest.raises(AR.AuditRunError, match="second whole-audit repeat"):
+        AR.run_audit_plan(
+            plan, tmp_path / "repeat-two", sigma_by_task={"digits_mlp": 0.5},
+            runner=_fake_audit_runner([]), audit_fits_limit=40, audit_fits_started=5,
+            audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=100.0,
+            repeat_cpu_seconds_bound=200.0, prior_audit_repeat_used=True)
+    # Refused even with zero prior fits/seconds if the repeat flag was already used.
+    with pytest.raises(AR.AuditRunError, match="second whole-audit repeat"):
+        AR.check_audit_admission(
+            plan, audit_fits_limit=2240, audit_fits_started=0,
+            audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0,
+            prior_audit_repeat_used=True)
 
 
 # --------------------------------------------------------------------------- local/20261216-20 planted cases
 
-def test_card20_summary_complete_arms_only_and_reconciliation():
+def test_card20_summary_complete_arms_only_and_reconciliation(tmp_path):
     records, roster = _roster_audit_records()
-    ok = VS.summarize_audits(records, roster)
+    ctx = _summary_context(tmp_path, records, roster)
+    kwargs = _summary_kwargs(ctx)
+    ok = VS.summarize_audits(records, roster, **kwargs)
     assert ok["status"] == "OK"
     assert ok["assigned_arm_count"] == 112 and ok["valid_arm_count"] == 112
     assert ok["missing_arm_count"] == 0 and ok["complete_pair_count"] == 56
@@ -1505,7 +1793,7 @@ def test_card20_summary_complete_arms_only_and_reconciliation():
     no_seeds = copy.deepcopy(records)
     victim = next(r for r in no_seeds["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "F")
     victim.pop("audit_seeds")
-    s1 = VS.summarize_audits(no_seeds, roster)
+    s1 = VS.summarize_audits(no_seeds, roster, **kwargs)
     assert s1["status"] == "MISSING"
     assert s1["valid_arm_count"] == 111 and s1["missing_arm_count"] == 1
     assert s1["valid_arm_count"] + s1["missing_arm_count"] == 112
@@ -1517,12 +1805,12 @@ def test_card20_summary_complete_arms_only_and_reconciliation():
     v = next(r for r in no_start["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "X")
     v.pop("start_config_sha256")
     v.pop("final_config_sha256")
-    s2 = VS.summarize_audits(no_start, roster)
+    s2 = VS.summarize_audits(no_start, roster, **kwargs)
     assert s2["missingness"]["by_task_arm_cause"]["digits_mlp"]["X"] == {"missing_start_config_digest": 1}
     no_final = copy.deepcopy(records)
     v = next(r for r in no_final["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "X")
     v.pop("final_config_sha256")
-    s3 = VS.summarize_audits(no_final, roster)
+    s3 = VS.summarize_audits(no_final, roster, **kwargs)
     assert s3["missingness"]["by_task_arm_cause"]["digits_mlp"]["X"] == {"missing_final_config_digest": 1}
 
     # Changed Y is a divergent audit and is refused.
@@ -1530,11 +1818,13 @@ def test_card20_summary_complete_arms_only_and_reconciliation():
     v = next(r for r in changed["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "F")
     v["Y"] += 0.5
     with pytest.raises(VS.VarianceSummaryError, match="divergent audit"):
-        VS.summarize_audits(changed, roster)
+        VS.summarize_audits(changed, roster, **kwargs)
 
 
-def test_card20_summary_unreliable_variance_no_planning_or_sensitivity():
+def test_card20_summary_unreliable_variance_no_planning_or_sensitivity(tmp_path):
     records, roster = _roster_audit_records()
+    ctx = _summary_context(tmp_path, records, roster, tag="unreliable")
+    kwargs = _summary_kwargs(ctx)
     roster_by_key = {(row["task"], row["start_seed"]): row for row in roster["starts"]}
     diffs = [1.0] * 7 + [-10.0]
     by_start = {}
@@ -1544,12 +1834,10 @@ def test_card20_summary_unreliable_variance_no_planning_or_sensitivity():
         key = (rec["node"], rec["start_seed"])
         idx = sorted(k for k in roster_by_key if k[0] == "digits_mlp").index(key)
         y = diffs[idx] if rec["arm"] == "F" else 0.0
-        rec["Y"] = y
-        rec["y_raw"] = y
-        rec["runs"] = [{"seed": s, "delta": y} for s in rec["audit_seeds"]]
+        _set_arm_y(rec, y)
         by_start[key] = by_start.get(key, 0) + 1
     assert len(by_start) == 8
-    summary = VS.summarize_audits(records, roster)
+    summary = VS.summarize_audits(records, roster, **kwargs)
     assert summary["status"] == "UNRELIABLE_VARIANCE"
     assert "UNRELIABLE_VARIANCE" not in summary["status_reason"]
     for key in ("starts_per_task", "starts_total", "planning_power", "sensitivity"):
@@ -1560,9 +1848,11 @@ def test_card20_summary_unreliable_variance_no_planning_or_sensitivity():
     assert summary["pooled_rms_sd"] is None
 
 
-def test_card20_summary_closed_failure_codes_and_no_sentinel_text():
+def test_card20_summary_closed_failure_codes_and_no_sentinel_text(tmp_path):
     sentinel = "947261853"
     records, roster = _roster_audit_records()
+    ctx = _summary_context(tmp_path, records, roster, tag="sentinel")
+    kwargs = _summary_kwargs(ctx)
     victims = [r for r in records["campaigns"] if r["status"] == "COMPLETE"][:5]
     victims[0]["status"] = "FAILED"
     victims[0]["error"] = f"AuditStop{sentinel}: value {sentinel}"
@@ -1575,7 +1865,7 @@ def test_card20_summary_closed_failure_codes_and_no_sentinel_text():
     victims[4]["status"] = "MISSING"
     victims[4]["error"] = f"missing {sentinel}"
     records["starts"][0]["error"] = f"sentinel {sentinel}"
-    summary = VS.summarize_audits(records, roster)
+    summary = VS.summarize_audits(records, roster, **kwargs)
     text = VS._canonical(summary).decode()
     assert sentinel not in text
     codes = set()
@@ -1599,23 +1889,29 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
     assert AR.planned_audit_fits({"campaigns": full_rows}) == 1680
 
     calls: list = []
+    calls_path_limit = tmp_path / "calls-limit.jsonl"
     with pytest.raises(AR.AuditRunError, match="remaining fits"):
         AR.run_audit_plan(plan, tmp_path / "audit-fit-limit",
                           sigma_by_task={"digits_mlp": 0.5},
-                          runner=_fake_audit_runner(calls), audit_fits_limit=5)
-    assert calls == []
+                          runner=_fake_audit_runner(calls, calls_path=calls_path_limit),
+                          audit_fits_limit=5)
+    assert not calls_path_limit.exists()
     assert not (tmp_path / "audit-fit-limit").exists()
     # An initial plan exactly at the remaining fits is admitted and uses every fit.
     calls_exact: list = []
+    calls_path_exact = tmp_path / "calls-exact.jsonl"
     exact = AR.run_audit_plan(plan, tmp_path / "audit-fit-exact",
                               sigma_by_task={"digits_mlp": 0.5},
-                              runner=_fake_audit_runner(calls_exact), audit_fits_limit=30)
+                              runner=_fake_audit_runner(calls_exact, calls_path=calls_path_exact),
+                              audit_fits_limit=30)
     assert exact["status"] == "COMPLETE"
     assert exact["audit_fits"]["started_this_run"] == 30
     assert exact["audit_fits"]["used"] == 30 and exact["audit_fits"]["stop"] is False
-    assert len(calls_exact) == 30
+    assert len(_read_calls(calls_path_exact)) == 30
     state = json.loads((tmp_path / "audit-fit-exact" / "audit_fits_state.json").read_text())
     assert state["fits_started"] == 30 and state["fits_limit"] == 30
+    assert state["charged_cpu_seconds"] >= 0.0
+    assert state["whole_audit_repeat_used"] is False
 
     # Interrupted after 15 fits: 40 - 15 = 25 remaining < 30 required -> refused, no output.
     with pytest.raises(AR.AuditRunError, match="remaining fits"):
@@ -1627,16 +1923,18 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
     assert not (tmp_path / "repeat-refused").exists()
     # Interrupted after 5 fits: remaining fits 35 >= 30 and CPU seconds cover the bound.
     calls2: list = []
+    calls_path2 = tmp_path / "calls-repeat.jsonl"
     admitted = AR.run_audit_plan(plan, tmp_path / "repeat-admitted",
                                  sigma_by_task={"digits_mlp": 0.5},
-                                 runner=_fake_audit_runner(calls2), audit_fits_limit=40,
+                                 runner=_fake_audit_runner(calls2, calls_path=calls_path2),
+                                 audit_fits_limit=40,
                                  audit_fits_started=5, audit_cpu_hours_limit=4.3,
                                  audit_cpu_seconds_used=100.0, repeat_cpu_seconds_bound=200.0)
     assert admitted["status"] == "COMPLETE"
     assert admitted["audit_fits"]["prior_started"] == 5
     assert admitted["audit_fits"]["started_this_run"] == 30
     assert admitted["audit_fits"]["used"] == 35
-    assert len(calls2) == 30
+    assert len(_read_calls(calls_path2)) == 30
     assert admitted["audit_fits"]["admission"]["kind"] == "interrupted_repeat"
     # Remaining CPU seconds below the bound -> refused.
     with pytest.raises(AR.AuditRunError, match="CPU seconds"):
@@ -1908,3 +2206,387 @@ def test_card21_audit_initial_plan_above_remaining_fits_refused(tmp_path):
         plan, audit_fits_limit=30, audit_fits_started=0,
         audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0)
     assert admitted["kind"] == "initial" and admitted["required_fits"] == 30
+
+# --------------------------------------------------------------------------- local/20261217-24 planted cases
+
+def _pair_fixture(tmp_path, *, n_trials=4, start_seed=13000001):
+    task = "digits_mlp"
+    cid = f"{task}__s{start_seed}"
+    start = {"task": task, "start_seed": start_seed, "campaign_id": cid,
+             "arm_order": ["F", "X"], "audit_seeds": [13200001 + i for i in range(10)]}
+    start_cfg = {"train.py": "X = 1\n"}
+    start_sha = config_sha256(start_cfg)
+    manifests, attempts, terminals, cdirs = {}, {}, {}, {}
+    for arm in ("F", "X"):
+        adir = tmp_path / "attempts" / cid / arm / "attempt-01"
+        cdir = adir / "chunk" / "campaigns" / cid
+        (cdir / "snapshots").mkdir(parents=True)
+        (cdir / "snapshots" / "final.json").write_text(json.dumps({
+            "schema": "r1_d3_snapshot/v1", "stage": "4a", "arm": arm,
+            "node": task, "instance_id": cid, "w": 0,
+            "start_config": start_cfg, "config_sha256": start_sha, "final": True,
+        }, sort_keys=True) + "\n")
+        a4_rows = []
+        seq = 0
+        for trial in range(1, n_trials + 1):
+            for epoch in ("E0", "E1", "E2"):
+                a4_rows.append({"seq": seq, "prev": "0" * 64, "hash": "0" * 64,
+                                "record": {
+                                    "prefix_sha256": hashlib.sha256(
+                                        f"h-{trial}-{epoch}".encode()).hexdigest(),
+                                    "proposal_sha256": hashlib.sha256(
+                                        f"p-{trial}-{epoch}".encode()).hexdigest(),
+                                    "charges": {"worker_runs_used": trial - 1},
+                                    "randomization": {
+                                        "action_selected": "continue", "epoch": epoch,
+                                        "request_index": trial}}})
+                seq += 1
+        (cdir / "a4_ledger.jsonl").write_text(
+            "".join(json.dumps(r, sort_keys=True) + "\n" for r in a4_rows))
+        trial_rows = []
+        for trial in range(1, n_trials + 1):
+            trial_rows.append({
+                "budget_index": trial, "campaign_id": cid, "decision": "kept",
+                "extra": {"manager": {"scripted": {"seed": start_seed, "repetition": 0}}},
+            })
+        (cdir / "ledger.jsonl").write_text(
+            "".join(json.dumps(r, sort_keys=True) + "\n" for r in trial_rows))
+        manifests[arm] = {
+            "schema": R.SCHEMA,
+            "a4": {"start": {"campaign_id": cid, "task": task,
+                             "start_seed": start_seed, "repetition": 0}},
+            "d3": {"verify_seed_base": 20000, "verify_split_policy": "vary"},
+        }
+        attempts[arm] = adir
+        terminals[arm] = {"status": "COMPLETE", "campaign_dir": str(cdir),
+                          "start_files_sha256": start_sha, "start_seed": start_seed,
+                          "repetition": 0, "verify_seed_base": 20000}
+        cdirs[arm] = cdir
+    return {"start": start, "manifests": manifests, "attempts": attempts,
+            "terminals": terminals, "cdirs": cdirs}
+
+
+def _check_pair(fixture):
+    checked = PC.check_pair(fixture["start"], fixture["manifests"],
+                            fixture["attempts"], fixture["terminals"])
+    return checked["public"], checked["private"]
+
+
+def _mutate_a4_row(cdir, index, **changes):
+    path = cdir / "a4_ledger.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    rec = rows[index]["record"]
+    for key, value in changes.items():
+        if key in ("prefix_sha256", "proposal_sha256"):
+            rec[key] = value
+        elif key == "action":
+            rec["randomization"]["action_selected"] = value
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+
+
+def _mutate_ledger_row(cdir, trial, *, decision=None, seed=None):
+    path = cdir / "ledger.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    for row in rows:
+        if row["budget_index"] == trial:
+            if decision is not None:
+                row["decision"] = decision
+            if seed is not None:
+                row["extra"]["manager"]["scripted"]["seed"] = seed
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+
+
+def test_card24_pair_check_planted_cases(tmp_path):
+    fx = _pair_fixture(tmp_path / "base")
+    public, private = _check_pair(fx)
+    assert public["status"] == "pass" and private["row"] is None
+
+    # A changed history digest at row 5 fails with row 5 private and no public row.
+    fx = _pair_fixture(tmp_path / "hist")
+    _mutate_a4_row(fx["cdirs"]["F"], 5, prefix_sha256="e" * 64)
+    public, private = _check_pair(fx)
+    assert public["status"] == "history_mismatch"
+    assert private["row"] == 5 and private["field"] == "history"
+    assert "row" not in public and "kind" not in public
+
+    # A changed proposal digest fails.
+    fx = _pair_fixture(tmp_path / "prop")
+    _mutate_a4_row(fx["cdirs"]["X"], 4, proposal_sha256="f" * 64)
+    public, private = _check_pair(fx)
+    assert public["status"] == "proposal_mismatch" and private["row"] == 4
+
+    # A changed recorded proposer seed fails.
+    fx = _pair_fixture(tmp_path / "seed")
+    _mutate_ledger_row(fx["cdirs"]["X"], 2, seed=999999)
+    public, private = _check_pair(fx)
+    assert public["status"] == "proposer_seed_mismatch"
+    assert private["field"] == "proposer_seed"
+
+    # Start digest of null (or of an empty object) is refused.
+    fx = _pair_fixture(tmp_path / "null")
+    p = fx["cdirs"]["F"] / "snapshots" / "final.json"
+    doc = json.loads(p.read_text())
+    doc["start_config"] = {}
+    p.write_text(json.dumps(doc, sort_keys=True) + "\n")
+    public, _private = _check_pair(fx)
+    assert public["status"] == "start_digest_missing"
+    fx = _pair_fixture(tmp_path / "null2")
+    fx["terminals"]["F"]["start_files_sha256"] = hashlib.sha256(b"null").hexdigest()
+    public, _private = _check_pair(fx)
+    assert public["status"] == "start_digest_invalid"
+
+    # A keep divergence is allowed: the private record names row and kind; later
+    # differing history/proposal rows are not compared past the divergence.
+    fx = _pair_fixture(tmp_path / "keep")
+    _mutate_ledger_row(fx["cdirs"]["X"], 2, decision="discarded")
+    _mutate_a4_row(fx["cdirs"]["X"], 6, prefix_sha256="d" * 64)
+    public, private = _check_pair(fx)
+    assert public["status"] == "pass"
+    assert private["kind"] == "keep_decision" and private["row"] == 2
+
+    # An execute-action divergence is allowed; pre-action inputs through that row
+    # must still match.
+    fx = _pair_fixture(tmp_path / "exec")
+    _mutate_a4_row(fx["cdirs"]["X"], 4, action="skip")
+    _mutate_a4_row(fx["cdirs"]["X"], 5, prefix_sha256="c" * 64)
+    public, private = _check_pair(fx)
+    assert public["status"] == "pass"
+    assert private["kind"] == "execute_action" and private["row"] == 4
+
+    # An earlier unexplained mismatch before a later divergence halts admission.
+    fx = _pair_fixture(tmp_path / "early")
+    _mutate_a4_row(fx["cdirs"]["F"], 5, prefix_sha256="e" * 64)
+    _mutate_a4_row(fx["cdirs"]["X"], 8, action="skip")
+    public, private = _check_pair(fx)
+    assert public["status"] == "history_mismatch" and private["row"] == 5
+
+
+def test_card24_batch_pair_check_stops_and_no_continuation(tmp_path, monkeypatch):
+    roster_path, roster = _write_roster(tmp_path)
+    pins_path, _ = _write_pins(tmp_path)
+    _patch_preconditions(monkeypatch)
+    base_runner = _fake_runner_factory()
+
+    def runner(manifest_path, attempt_dir, **kw):
+        terminal = base_runner(manifest_path, attempt_dir, **kw)
+        doc = json.loads(Path(manifest_path).read_text())
+        if doc["a4"]["arm"] == "X":
+            cdir = Path(attempt_dir) / "chunk" / "campaigns" / doc["a4"]["start"]["campaign_id"]
+            path = cdir / "a4_ledger.jsonl"
+            rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+            rows[0]["record"]["prefix_sha256"] = "e" * 64
+            path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+        return terminal
+
+    out = tmp_path / "batch-pair-stop"
+    result = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner)
+    assert result["status"] == "SCIENCE_STOP"
+    assert result["stop_reason"] == "pair_check:history_mismatch"
+    assert result["campaigns_completed"] == 2
+    assert len(list((out / "attempts").glob("*/*/attempt-*"))) == 2
+    assert len(result["pair_checks"]) == 1
+    assert result["pair_checks"][0]["status"] == "history_mismatch"
+    assert "row" not in result["pair_checks"][0]
+    private = list((out / "pair-checks").glob("*.json"))
+    assert len(private) == 1
+    pdoc = json.loads(private[0].read_text())
+    assert pdoc["row"] == 0 and pdoc["field"] == "history"
+    # Rerun with the same root cannot continue into the next start.
+    runner2 = _fake_runner_factory()
+    again = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner2,
+                   pair_hours_before=0.0)
+    assert again["status"] == "SCIENCE_STOP" and runner2.calls == []
+
+def test_card24_no_text_channel_summary_audit_batch(tmp_path, monkeypatch, capsys):
+    sentinel = "991827364"
+    records, roster = _roster_audit_records()
+    ctx = _summary_context(tmp_path, records, roster, tag="sentinel-cli")
+    # Malformed identity values in summary inputs: public error fixed, detail private.
+    for mutator, expected in (
+            (lambda r: r["campaigns"][0].__setitem__("node", f"SENTINEL_{sentinel}"), "unknown task"),
+            (lambda r: r["campaigns"][0].__setitem__("arm", f"SENTINEL_{sentinel}"), "arm invalid"),
+            (lambda r: r["campaigns"][0].__setitem__("start_seed", f"SENTINEL_{sentinel}"), "start_seed"),
+            (lambda r: r["campaigns"][0].__setitem__("campaign_id", f"SENTINEL_{sentinel}"), "different campaign id"),
+            (lambda r: r.__setitem__("schema", f"SENTINEL_{sentinel}"), "schema mismatch")):
+        bad = copy.deepcopy(records)
+        mutator(bad)
+        with pytest.raises(VS.VarianceSummaryError) as ei:
+            VS.summarize_audits(bad, roster, **_summary_kwargs(ctx))
+        assert sentinel not in str(ei.value)
+        bad_ctx = _summary_context(tmp_path, copy.deepcopy(bad), roster, tag="sentinel-bad",
+                                   plan=ctx["plan"])
+        out = tmp_path / "sentinel-summary-out.json"
+        private = tmp_path / "sentinel-summary-private.jsonl"
+        rc = VS.main(_summary_cli_args(bad_ctx, out, private=private))
+        captured = capsys.readouterr()
+        assert rc == 2 and sentinel not in (captured.out + captured.err)
+        assert not out.exists()
+        assert sentinel in private.read_text()
+    # A duplicate JSON key sentinel in the audit file never reaches stdout/stderr.
+    folder = Path(ctx["files"]["folder"])
+    bad_raw = (json.dumps(records, indent=1, sort_keys=True) + "\n").encode()
+    bad_raw = bad_raw.replace(b'"schema": "paperb_a4_audit_run/v1"',
+                              b'"schema": "paperb_a4_audit_run/v1", "SENTINEL_K": 1, "SENTINEL_K": 2')
+    audits_bad = folder / "audit_duplicate.json"
+    audits_bad.write_bytes(bad_raw)
+    sha = hashlib.sha256(bad_raw).hexdigest()
+    (folder / "SHA256SUMS").write_text(f"{sha}  audit_duplicate.json\n", encoding="utf-8")
+    args = _summary_cli_args(ctx, tmp_path / "no-summary.json",
+                             private=tmp_path / "dup-private.jsonl")
+    i = args.index("--audits")
+    args[i + 1] = str(audits_bad)
+    j = args.index("--audit-sums")
+    args[j + 1] = str(folder / "SHA256SUMS")
+    k = args.index("--audits") + 4
+    # also fix the audit records digest argument position via arg_shas: rebuild args manually
+    args = ["--audits", str(audits_bad), "--audit-sums", str(folder / "SHA256SUMS"),
+            "--roster", str(folder / "roster.json"), "--plan", str(folder / "plan.json"),
+            "--plan-sha256", ctx["arg_shas"]["plan"], "--constants", str(folder / "constants.json"),
+            "--constants-sha256", ctx["arg_shas"]["constants"], "--pins", str(folder / "pins.json"),
+            "--out", str(tmp_path / "no-summary.json"),
+            "--private-errors", str(tmp_path / "dup-private.jsonl")]
+    rc = VS.main(args)
+    captured = capsys.readouterr()
+    assert rc == 2 and sentinel not in (captured.out + captured.err)
+    # Path sentinel in a missing input is not echoed.
+    rc = VS.main(["--audits", str(tmp_path / f"SENTINEL_{sentinel}" / "audit_records.json"),
+                  "--roster", str(folder / "roster.json"), "--plan", str(folder / "plan.json"),
+                  "--plan-sha256", ctx["arg_shas"]["plan"], "--constants", str(folder / "constants.json"),
+                  "--constants-sha256", ctx["arg_shas"]["constants"], "--pins", str(folder / "pins.json"),
+                  "--out", str(tmp_path / "no-summary2.json")])
+    captured = capsys.readouterr()
+    assert rc == 2 and sentinel not in (captured.out + captured.err)
+
+    # Audit plan: malformed identity/schema values raise fixed errors and print fixed codes.
+    plan = _synthetic_plan(tmp_path)
+    bad_plans = []
+    for field, value in (("node", f"SENTINEL_{sentinel}"), ("arm", f"SENTINEL_{sentinel}"),
+                         ("campaign_id", f"SENTINEL_{sentinel}"),
+                         ("start_seed", f"SENTINEL_{sentinel}")):
+        bad = copy.deepcopy(plan)
+        bad["campaigns"][0][field] = value
+        bad_plans.append(bad)
+    bad = copy.deepcopy(plan)
+    bad["schema"] = f"SENTINEL_{sentinel}"
+    bad_plans.append(bad)
+    for bad in bad_plans:
+        with pytest.raises(AR.AuditRunError) as ei:
+            AR.validate_plan(bad)
+        assert sentinel not in str(ei.value)
+    bad_plan_path = tmp_path / "bad-plan.json"
+    bad = copy.deepcopy(plan)
+    bad["campaigns"][0]["bindings"]["x_model"]["path"] = str(tmp_path / f"SENTINEL_{sentinel}" / "x")
+    bad_plan_path.write_text(json.dumps(bad, indent=1, sort_keys=True) + "\n")
+    rc = AR.main(["--plan", str(bad_plan_path), "--plan-sha256", _sha(bad_plan_path),
+                  "--constants", str(REPO / CONSTANTS),
+                  "--harness-commit", A.HARNESS_PIN,
+                  "--out", str(tmp_path / "audit-sentinel")])
+    captured = capsys.readouterr()
+    assert rc == 2 and sentinel not in (captured.out + captured.err)
+    # Audit failure detail is private; the released records only carry fixed classes/codes.
+    calls_path = tmp_path / "fail-calls.jsonl"
+
+    def failing_runner(node, files, seeds):
+        raise G6.AuditStop(f"SENTINEL_{sentinel}: raw detail")
+
+    records_fail = AR.run_audit_plan(plan, tmp_path / "audit-fail-sentinel",
+                                     sigma_by_task={"digits_mlp": 0.5},
+                                     runner=failing_runner)
+    assert sentinel not in json.dumps(records_fail)
+    private_text = (tmp_path / "audit-fail-sentinel" / "private_errors.jsonl").read_text()
+    assert sentinel in private_text
+
+    # Batch: roster/pins identity sentinels are refused with fixed public text.
+    roster_path, roster = _write_roster(tmp_path)
+    bad_roster = copy.deepcopy(roster)
+    bad_roster["starts"][0]["task"] = f"SENTINEL_{sentinel}"
+    bad_roster["starts"][0]["campaign_id"] = f"SENTINEL_{sentinel}__s1"
+    bad_roster_path = tmp_path / "bad-roster.json"
+    bad_roster_path.write_text(json.dumps(bad_roster, indent=1, sort_keys=True) + "\n")
+    pins_path, _doc = _write_pins(tmp_path)
+    with pytest.raises(PB.BatchError) as ei:
+        PB.run_batch(bad_roster_path, pins_path, tmp_path / "bad-batch", job_id="job-bad",
+                     dry_run=True)
+    assert sentinel not in str(ei.value)
+    rc = PB.main(["--roster", str(bad_roster_path), "--pins", str(pins_path), "--dry-run"])
+    captured = capsys.readouterr()
+    assert rc == 2 and sentinel not in (captured.out + captured.err)
+    # A STOP error sentinel in an attempt stays out of batch_result and stdout.
+    _patch_preconditions(monkeypatch)
+
+    def stop_runner(manifest_path, attempt_dir, **kw):
+        terminal = _fake_runner_factory()(manifest_path, attempt_dir, **kw)
+        # rewrite terminal with a sentinel stop class/error and recompute status STOP
+        path = Path(attempt_dir) / "terminal.json"
+        doc = json.loads(path.read_text())
+        doc.update({"status": "STOP", "retry_allowed": False,
+                    "stop_class": f"SENTINEL_{sentinel}",
+                    "error": f"SENTINEL_{sentinel}"})
+        path.write_text(json.dumps(doc, sort_keys=True) + "\n")
+        return doc
+
+    out = tmp_path / "batch-sentinel"
+    result = _batch(roster_path, pins_path, out, observed={}, campaign_runner=stop_runner)
+    text = json.dumps(result)
+    assert sentinel not in text
+    assert result["status"] == "SCIENCE_STOP"
+    assert sentinel not in (out / "batch_result.json").read_text()
+
+def test_card24_audit_state_records_in_progress_reservation_and_persists(tmp_path):
+    plan = _synthetic_plan(tmp_path)
+    out = tmp_path / "audit-state-reserve"
+    observed_path = tmp_path / "observed-states.jsonl"
+
+    def runner(node, files, seeds):
+        state = json.loads((out / "audit_fits_state.json").read_text())
+        with observed_path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(state, sort_keys=True) + "\n")
+        digest = config_sha256(files)
+        base = {"X = 1\n": 1.0, "X = 2\n": 2.5, "X = 3\n": 3.0}.get(files["train.py"], 0.0)
+        return [G6.Run(seed=int(s), metric=base + 0.001 * int(s),
+                       run_sha256=hashlib.sha256(f"{digest}:{s}".encode()).hexdigest())
+                for s in seeds]
+
+    records = AR.run_audit_plan(
+        plan, out, sigma_by_task={"digits_mlp": 0.5}, runner=runner,
+        audit_cpu_hours_limit=4.3, audit_fits_limit=30)
+    assert records["status"] == "COMPLETE"
+    observed_states = [json.loads(line) for line in observed_path.read_text().splitlines() if line.strip()]
+    assert len(observed_states) == 30
+    # During the first fit the state file already carries the fit count and the
+    # reservation charge (min(600 s, remaining allowance)).
+    first = observed_states[0]
+    assert first["fits_started"] == 1 and first["fits_limit"] == 30
+    assert first["charged_cpu_seconds"] == pytest.approx(
+        min(AR.AUDIT_FIT_BOUND_CPU_S, 4.3 * 3600.0), abs=1e-6)
+    assert first["whole_audit_repeat_used"] is False
+    # After every fit the state file carries the cumulative charged CPU seconds.
+    final_state = json.loads((out / "audit_fits_state.json").read_text())
+    assert final_state["fits_started"] == 30
+    assert final_state["charged_cpu_seconds"] == pytest.approx(
+        records["audit_cpu"]["used_child_cpu_seconds"], abs=1e-5)
+    assert final_state["charged_cpu_seconds"] < first["charged_cpu_seconds"] * 30
+
+    # An interrupted audit's state can be used as the prior numbers for the one
+    # allowed repeat; that repeat is marked as having consumed the whole-audit repeat.
+    interrupted = AR.run_audit_plan(
+        plan, tmp_path / "audit-interrupted", sigma_by_task={"digits_mlp": 0.5},
+        runner=_burning_audit_runner(seconds=0.4),
+        audit_cpu_hours_limit=0.2 / 3600.0)
+    assert interrupted["status"] == "BUDGET_STOP"
+    state_i = json.loads((tmp_path / "audit-interrupted" / "audit_fits_state.json").read_text())
+    assert state_i["fits_started"] >= 1
+    assert state_i["charged_cpu_seconds"] > 0
+    repeat = AR.run_audit_plan(
+        plan, tmp_path / "audit-repeat-from-interrupted",
+        sigma_by_task={"digits_mlp": 0.5},
+        runner=_fake_audit_runner([], calls_path=tmp_path / "repeat-i.jsonl"),
+        audit_fits_limit=40, audit_fits_started=state_i["fits_started"],
+        audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=state_i["charged_cpu_seconds"],
+        repeat_cpu_seconds_bound=300.0)
+    assert repeat["status"] == "COMPLETE"
+    assert repeat["audit_fits"]["whole_audit_repeat_used"] is True
+    state_r = json.loads((tmp_path / "audit-repeat-from-interrupted" / "audit_fits_state.json").read_text())
+    assert state_r["whole_audit_repeat_used"] is True
+    assert state_r["charged_cpu_seconds"] >= state_i["charged_cpu_seconds"]
+

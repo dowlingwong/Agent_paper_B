@@ -38,6 +38,7 @@ from urllib.parse import urlparse
 
 from r1.c3 import a4_campaign_runner as R
 from r1.c3 import a4_confirmation_roster as CR
+from r1.c3 import a4_pair_check as PC
 from r1.c3 import a4_seed_roster as RS
 from r1.c3.d3 import endpoint_guard as EG
 from r1.c3.d3.summary import charged_runs_of
@@ -92,12 +93,12 @@ def _strict_json(raw: bytes, what: str):
         out = {}
         for key, value in items:
             if key in out:
-                raise BatchError(f"{what}: duplicate JSON key {key!r}")
+                raise BatchError(f"{what}: duplicate JSON key")
             out[key] = value
         return out
 
     def constant(value):
-        raise BatchError(f"{what}: non-finite JSON constant {value}")
+        raise BatchError(f"{what}: non-finite JSON constant")
 
     try:
         return json.loads(raw.decode("utf-8"), object_pairs_hook=pairs, parse_constant=constant)
@@ -109,7 +110,9 @@ def _read_json(path: Path, what: str) -> dict:
     try:
         doc = _strict_json(Path(path).read_bytes(), what)
     except OSError as exc:
-        raise BatchError(f"{what} unavailable: {path}: {exc}") from exc
+        err = BatchError(f"{what} unavailable")
+        err.detail = f"{path}: {exc}"
+        raise err from exc
     if not isinstance(doc, Mapping):
         raise BatchError(f"{what} must be a JSON object")
     return dict(doc)
@@ -127,6 +130,50 @@ def _write_exclusive(path: Path, raw: bytes) -> None:
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+def _write_batch_private(out: Path, scope: str, text: Any, **fields: Any) -> str | None:
+    """Append diagnostic detail to the private batch log; never printed."""
+    try:
+        out.mkdir(parents=True, exist_ok=True, mode=0o700)
+        target = out / "private_errors.jsonl"
+        row = {"scope": scope, "error": str(text), **{k: v for k, v in fields.items() if v is not None}}
+        line = (json.dumps(row, sort_keys=True, allow_nan=False, default=str) + "\n").encode()
+        fd = os.open(target, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        try:
+            os.write(fd, line)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        return str(target)
+    except OSError:
+        return None
+
+
+def _write_pair_private(out: Path, campaign_id: str, record: Mapping[str, Any]) -> Path | None:
+    try:
+        target_dir = out / "pair-checks"
+        target_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        safe = re.sub(r"[^A-Za-z0-9_.-]", "_", campaign_id) or "start"
+        target = target_dir / f"{safe}.json"
+        tmp = target.with_name(target.name + ".tmp")
+        raw = (json.dumps(dict(record), indent=1, sort_keys=True, allow_nan=False, default=str) + "\n").encode()
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            os.write(fd, raw)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.replace(tmp, target)
+        return target
+    except OSError:
+        return None
+
+
+def _fixed_stop_class(value: Any) -> str:
+    text = str(value or "").strip()
+    allowed = set(R.SCIENTIFIC_STOP_CLASSES) | set(R.OPERATIONAL_STOP_CLASSES) |         set(R.INFRASTRUCTURE_RETRY_STOP_CLASSES) | {"operational"}
+    return text if text in allowed else R.DEFAULT_UNCLASSIFIED_STOP_CLASS
 
 
 def _resolve_path(value: str, base_dir: Path, repo_root: Path | None = None) -> Path:
@@ -159,9 +206,19 @@ def _load_roster(roster_path: Path | str) -> dict:
     doc = _read_json(path, "roster")
     schema = doc.get("schema")
     if schema == RS.SCHEMA:
-        RS.check_roster(doc)
+        try:
+            RS.check_roster(doc)
+        except RS.RosterError as exc:
+            err = BatchError("roster invalid")
+            err.detail = str(exc)
+            raise err from exc
     elif schema == CR.SCHEMA:
-        CR.check_confirmation_roster(doc)
+        try:
+            CR.check_confirmation_roster(doc)
+        except CR.ConfirmationRosterError as exc:
+            err = BatchError("roster invalid")
+            err.detail = str(exc)
+            raise err from exc
     else:
         raise BatchError(f"roster schema must be {RS.SCHEMA!r} or {CR.SCHEMA!r}")
     return doc
@@ -199,17 +256,17 @@ def _template_sources(pins: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
     if extra is not None:
         for arm, template in extra.items():
             if arm not in R.LIVE_ARMS:
-                raise BatchError(f"pins d3_templates has unknown arm {arm!r}")
+                raise BatchError("pins d3_templates has an unknown arm")
             if not isinstance(template, Mapping) or \
                     template.get("schema") != "r1_d3_campaign_manifest/v1":
-                raise BatchError(f"pins d3 template for {arm} must be a released r1_d3_campaign_manifest/v1 object")
+                raise BatchError("pins d3 template must be a released r1_d3_campaign_manifest/v1 object")
             if not isinstance(template.get("route"), Mapping) or \
                     not isinstance(template.get("proposer"), Mapping):
-                raise BatchError(f"pins d3 template for {arm} requires route and proposer mappings")
+                raise BatchError("pins d3 template requires route and proposer mappings")
             stage = template.get("stage")
             arms = template.get("arms") or []
             if arm in ("F", "X") and (stage != "b" or "A5" not in arms):
-                raise BatchError(f"pins d3 template for {arm} must be the released stage-b A5 environment")
+                raise BatchError("pins d3 template must be the released stage-b A5 environment")
             if arm == "L" and (stage != "a" or "LADDER" not in arms):
                 raise BatchError("pins d3 template for L must be the released stage-a LADDER environment")
             sources[str(arm)] = template
@@ -237,10 +294,10 @@ def _template_sources(pins: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
 
 def _d3_for_arm(pins: Mapping[str, Any], arm: str) -> Mapping[str, Any]:
     if arm not in R.LIVE_ARMS:
-        raise BatchError(f"unknown live arm {arm!r}")
+        raise BatchError("unknown live arm")
     sources = _template_sources(pins)
     if arm not in sources:
-        raise BatchError(f"pins have no d3 template for arm {arm} (released stage-a LADDER "
+        raise BatchError("pins have no d3 template for the requested arm (released stage-a LADDER "
                          "environment required for L)")
     return sources[arm]
 
@@ -257,7 +314,7 @@ def _common_d3_field(pins: Mapping[str, Any], *path: str) -> Any:
         current: Any = template
         for key in path:
             if not isinstance(current, Mapping) or key not in current:
-                raise BatchError(f"pins d3 template for {arm} lacks {'/'.join(path)}")
+                raise BatchError(f"pins d3 template lacks {'/'.join(path)}")
             current = current[key]
         if current != value:
             raise BatchError(f"pins d3 templates disagree on {'/'.join(path)}")
@@ -339,7 +396,12 @@ def validate_pins(doc: Mapping[str, Any]) -> dict:
 
 def load_pins(path: Path | str) -> tuple[dict, Path, str]:
     pins_path = Path(path).resolve()
-    raw = pins_path.read_bytes()
+    try:
+        raw = pins_path.read_bytes()
+    except OSError as exc:
+        err = BatchError("pins unavailable")
+        err.detail = f"{pins_path}: {exc}"
+        raise err from exc
     doc = validate_pins(_strict_json(raw, "pins"))
     pins_dir = pins_path.parent
     normalized = copy.deepcopy(doc)
@@ -390,11 +452,21 @@ def build_plan(roster: Mapping[str, Any], pins: Mapping[str, Any], *, repo_root:
     """Build the admitted manifest documents in drawn order (all arms of a start consecutively)."""
     schema = roster.get("schema")
     if schema == RS.SCHEMA:
-        RS.check_roster(roster)
+        try:
+            RS.check_roster(roster)
+        except RS.RosterError as exc:
+            err = BatchError("roster invalid")
+            err.detail = str(exc)
+            raise err from exc
     elif schema == CR.SCHEMA:
-        CR.check_confirmation_roster(roster)
+        try:
+            CR.check_confirmation_roster(roster)
+        except CR.ConfirmationRosterError as exc:
+            err = BatchError("roster invalid")
+            err.detail = str(exc)
+            raise err from exc
     else:
-        raise BatchError(f"unsupported roster schema {schema!r}")
+        raise BatchError("unsupported roster schema")
     admissible = pins.get("admissible_campaign_ids") or pins.get("campaign_ids")
     if not isinstance(admissible, list) or not admissible:
         raise BatchError("pins admissible_campaign_ids are required")
@@ -425,7 +497,7 @@ def build_plan(roster: Mapping[str, Any], pins: Mapping[str, Any], *, repo_root:
             items.append(item)
     unknown = sorted(set(admissible) - matched_entries)
     if unknown:
-        raise BatchError(f"pins name campaign ids outside the roster: {unknown[:3]}")
+        raise BatchError("pins name campaign ids outside the roster")
     if not items:
         raise BatchError("pins admit no campaign from the roster")
     max_items = sum(len(start["arm_order"]) for start in roster["starts"])
@@ -438,9 +510,9 @@ def _git(args: list[str], cwd: Path) -> str:
     try:
         proc = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, check=False)
     except OSError as exc:
-        raise BatchError(f"cannot run git in {cwd}: {exc}") from exc
+        raise BatchError("cannot run git") from exc
     if proc.returncode != 0:
-        raise BatchError(f"git {' '.join(args)} failed in {cwd}: {proc.stderr.strip()[:300]}")
+        raise BatchError("git command failed")
     return proc.stdout
 
 
@@ -448,7 +520,7 @@ def verify_checkout(repo_root: Path | str, expected_commit: str) -> None:
     root = Path(repo_root)
     head = _git(["rev-parse", "HEAD"], root).strip()
     if head != expected_commit:
-        raise BatchError(f"checkout HEAD {head} differs from pinned code_commit {expected_commit}")
+        raise BatchError("checkout HEAD differs from pinned code_commit")
     if _git(["status", "--porcelain=v1", "--untracked-files=all"], root).strip():
         raise BatchError("checkout tree is not clean")
 
@@ -457,7 +529,7 @@ def verify_harness(harness_root: Path | str, expected_commit: str) -> None:
     root = Path(harness_root)
     head = _git(["rev-parse", "HEAD"], root).strip()
     if head != expected_commit:
-        raise BatchError(f"harness HEAD {head} differs from pinned harness_commit {expected_commit}")
+        raise BatchError("harness HEAD differs from pinned harness_commit")
     if _git(["status", "--porcelain=v1", "--untracked-files=no"], root).strip():
         raise BatchError("harness checkout is dirty")
 
@@ -467,7 +539,7 @@ def _default_sidecar_probe(url: str) -> str:
         with urllib.request.urlopen(url) as response:  # noqa: S310 - pinned loopback health endpoint
             payload = _strict_json(response.read(), "sidecar health")
     except (OSError, ValueError) as exc:
-        raise BatchError(f"sidecar health check failed at {url}: {exc}") from exc
+        raise BatchError("sidecar health check failed") from exc
     if not isinstance(payload, Mapping) or payload.get("status") != "ok" or not isinstance(payload.get("digest"), str):
         raise BatchError("sidecar health reply is not {status: ok, digest: ...}")
     return str(payload["digest"])
@@ -529,21 +601,21 @@ def _default_process_probe(pins: Mapping[str, Any]) -> dict:
                               timeout=5, check=False).stdout
         pids = EG.parse_ss_listeners(text, port)
     except (OSError, subprocess.SubprocessError, EG.EndpointStop) as exc:
-        raise ProposerUnavailable(f"cannot identify proposer listener on port {port}: {exc}") from exc
+        raise ProposerUnavailable("cannot identify proposer listener") from exc
     if len(pids) != 1:
-        raise ProposerUnavailable(f"expected one proposer listener on port {port}, found {pids}")
+        raise ProposerUnavailable("expected one proposer listener")
     pid = int(pids[0])
     stat = _proc_stat(pid)
     if stat is None or stat["state"] == "Z":
-        raise ProposerUnavailable(f"proposer pid {pid} is not running")
+        raise ProposerUnavailable("proposer process is not running")
     try:
         exe = os.readlink(f"/proc/{pid}/exe")
         raw_argv = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
     except OSError as exc:
-        raise ProposerUnavailable(f"cannot read proposer process {pid}: {exc}") from exc
+        raise ProposerUnavailable("cannot read proposer process") from exc
     argv = [part.decode("utf-8", errors="surrogateescape") for part in raw_argv if part]
     if not argv:
-        raise ProposerUnavailable(f"proposer pid {pid} has an empty argv")
+        raise ProposerUnavailable("proposer process has an empty argv")
     return {"pid": pid, "start_time": stat["start_time"], "exe": exe, "argv": argv}
 
 
@@ -556,7 +628,7 @@ def verify_proposer_process(pins: Mapping[str, Any], *, health_probe: Callable[[
     try:
         ok = health(url)
     except Exception as exc:  # noqa: BLE001 - any health-probe failure is temporary unavailability
-        raise ProposerUnavailable(f"proposer health probe failed: {exc}") from exc
+        raise ProposerUnavailable("proposer health probe failed") from exc
     if not ok:
         raise ProposerUnavailable("proposer /health is not ready")
     probe = process_probe or _default_process_probe
@@ -565,7 +637,7 @@ def verify_proposer_process(pins: Mapping[str, Any], *, health_probe: Callable[[
     except ProposerUnavailable:
         raise
     except Exception as exc:  # noqa: BLE001 - process disappearance / /proc read race -> wait
-        raise ProposerUnavailable(f"proposer process probe failed: {exc}") from exc
+        raise ProposerUnavailable("proposer process probe failed") from exc
     if not isinstance(info, Mapping):
         raise ProposerUnavailable("proposer process probe returned no mapping")
     pid = info.get("pid")
@@ -578,14 +650,14 @@ def verify_proposer_process(pins: Mapping[str, Any], *, health_probe: Callable[[
     server_path = Path(str(pins["runtime"]["proposer_server_path"])).resolve()
     model_path = Path(str(pins["runtime"]["proposer_model_path"])).resolve()
     if Path(exe).resolve() != server_path:
-        raise ProposerUnavailable(f"proposer /proc/{pid}/exe {exe} is not the pinned server {server_path}")
+        raise ProposerUnavailable("proposer /proc exe is not the pinned server")
     argv = [str(x) for x in argv]
     try:
         argv0 = Path(argv[0]).resolve()
     except OSError:
         argv0 = Path(argv[0])
     if argv0 != server_path:
-        raise ProposerUnavailable(f"proposer argv[0] {argv[0]} is not the pinned server {server_path}")
+        raise ProposerUnavailable("proposer argv[0] is not the pinned server")
     model_arg = None
     for index, token in enumerate(argv):
         if token in ("-m", "--model"):
@@ -596,7 +668,7 @@ def verify_proposer_process(pins: Mapping[str, Any], *, health_probe: Callable[[
             model_arg = token.split("=", 1)[1]
             break
     if model_arg is None or Path(model_arg).resolve() != model_path:
-        raise ProposerUnavailable(f"proposer argv model {model_arg!r} is not the pinned model {model_path}")
+        raise ProposerUnavailable("proposer argv model is not the pinned model")
     identity = (pid, start)
     cache = digest_cache if digest_cache is not None else {}
     cached = identity in cache
@@ -604,15 +676,15 @@ def verify_proposer_process(pins: Mapping[str, Any], *, health_probe: Callable[[
         hashes = cache[identity]
     else:
         if not model_path.is_file():
-            raise BatchError(f"pinned proposer model file missing: {model_path}")
+            raise BatchError("pinned proposer model file missing")
         if not server_path.is_file():
-            raise BatchError(f"pinned proposer server file missing: {server_path}")
+            raise BatchError("pinned proposer server file missing")
         model_sha = _sha256_file(model_path)
         server_sha = _sha256_file(server_path)
         if model_sha != str(_common_d3_field(pins, "proposer", "model_sha256")):
-            raise BatchError(f"proposer model sha256 {model_sha} differs from pinned")
+            raise BatchError("proposer model sha256 differs from pinned")
         if server_sha != str(_common_d3_field(pins, "route", "llama_server_sha256")):
-            raise BatchError(f"proposer server sha256 {server_sha} differs from pinned")
+            raise BatchError("proposer server sha256 differs from pinned")
         hashes = {"model_sha256": model_sha, "server_sha256": server_sha}
         cache[identity] = hashes
     return {"pid": pid, "start_time": start, "exe": str(exe), "argv": argv,
@@ -633,10 +705,10 @@ def verify_runtime_digests(pins: Mapping[str, Any], *, sidecar_probe: Callable[[
     except BatchError:
         raise
     except Exception as exc:  # noqa: BLE001 - sidecar health failure is a hard pin/health STOP here
-        raise BatchError(f"sidecar health check failed at {url}: {exc}") from exc
+        raise BatchError("sidecar health check failed") from exc
     expected = str(pins["a4_pins"]["sidecar"]["expected_digest"])
     if digest != expected:
-        raise BatchError(f"running sidecar digest {digest} differs from pinned {expected}")
+        raise BatchError("running sidecar digest differs from pinned")
     return {"proposer": proposer, "sidecar_digest": digest}
 
 
@@ -647,20 +719,20 @@ def _default_gpu_memory() -> dict[str, float]:
             capture_output=True, text=True, check=False,
         )
     except OSError as exc:
-        raise BatchError(f"cannot query GPU free memory: {exc}") from exc
+        raise BatchError("cannot query GPU free memory") from exc
     if proc.returncode != 0:
-        raise BatchError(f"nvidia-smi memory query failed: {proc.stderr.strip()[:300]}")
+        raise BatchError("nvidia-smi memory query failed")
     out: dict[str, float] = {}
     for line in proc.stdout.splitlines():
         if not line.strip():
             continue
         parts = [part.strip() for part in line.split(",")]
         if len(parts) < 2:
-            raise BatchError(f"malformed nvidia-smi memory row: {line!r}")
+            raise BatchError("malformed nvidia-smi memory row")
         try:
             out[parts[0]] = float(parts[1])
         except ValueError as exc:
-            raise BatchError(f"non-numeric GPU free memory: {line!r}") from exc
+            raise BatchError("non-numeric GPU free memory") from exc
     return out
 
 
@@ -702,7 +774,7 @@ def _parse_utc(text: str, what: str) -> datetime:
     try:
         value = datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError as exc:
-        raise BatchError(f"{what} is not an ISO UTC timestamp: {text!r}") from exc
+        raise BatchError(f"{what} is not an ISO UTC timestamp") from exc
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc)
@@ -796,7 +868,7 @@ def _attempt_usage(attempt_dir: Path, terminal: Mapping[str, Any], *, usage_note
         expected = terminal.get("chunk_summary_sha256")
         actual = _sha256_file(summary_path)
         if expected is not None and actual != expected:
-            raise BatchError(f"chunk summary sha256 differs in {attempt_dir}")
+            raise BatchError("chunk summary sha256 differs")
         summary = _read_json(summary_path, "chunk summary")
         runs = int(summary.get("worker_runs", terminal.get("records_written", 0)) or 0)
         requests = int(summary.get("llm_calls", 0) or 0)
@@ -807,8 +879,7 @@ def _attempt_usage(attempt_dir: Path, terminal: Mapping[str, Any], *, usage_note
         runs, runs_source = _count_runs(cdirs, terminal)
         requests, requests_source = _count_requests(cdirs)
         if requests_source == "cap_unreadable":
-            note = {"attempt_dir": str(attempt_dir.resolve()),
-                    "reason": "event/call ledger unreadable; charged manager-request cap",
+            note = {"reason": "event/call ledger unreadable; charged manager-request cap",
                     "manager_requests": requests, "source": requests_source}
             usage_notes.append(note)
     return {"pair_hours": hours, "charged_runs": runs, "manager_requests": requests,
@@ -943,17 +1014,17 @@ def reconcile_attempt(attempt_dir: Path | str, reason: str, *,
     """
     adir = Path(attempt_dir).resolve()
     if not adir.is_dir():
-        raise BatchError(f"attempt directory missing: {adir}")
+        raise BatchError("attempt directory missing")
     if not isinstance(reason, str) or reason not in RECONCILIATION_REASON_CODES:
-        raise BatchError(f"reconciliation reason must be an allowed code from {sorted(RECONCILIATION_REASON_CODES)}")
+        raise BatchError("reconciliation reason must be an allowed code")
     intent_path = adir / "intent.json"
     if not intent_path.is_file():
-        raise BatchError(f"{adir}: intent.json missing")
+        raise BatchError("intent.json missing")
     if (adir / "terminal.json").exists():
-        raise BatchError(f"{adir}: terminal.json already exists; reconciliation applies only to a killed attempt")
+        raise BatchError("terminal.json already exists; reconciliation applies only to a killed attempt")
     recon_path = _reconciliation_path(adir)
     if recon_path.exists():
-        raise BatchError(f"reconciliation record already exists: {recon_path}")
+        raise BatchError("reconciliation record already exists")
     intent = _read_json(intent_path, "attempt intent")
     job_id = intent.get("job_id")
     if not isinstance(job_id, str) or not job_id.strip():
@@ -965,18 +1036,18 @@ def reconcile_attempt(attempt_dir: Path | str, reason: str, *,
     try:
         observed = probe(pid)
     except Exception as exc:  # noqa: BLE001 - cannot verify gone -> refuse
-        raise BatchError(f"cannot check recorded process {pid}: {exc}") from exc
+        raise BatchError("cannot check recorded process") from exc
     if not isinstance(observed, Mapping) or "alive" not in observed:
         raise BatchError("process check returned no alive flag")
     if observed.get("alive") is not False:
-        raise BatchError(f"recorded process {pid} is still alive or uncertain; refusing reconciliation")
+        raise BatchError("recorded process is still alive or uncertain; refusing reconciliation")
     recorded_start = intent.get("process_start_time")
     observed_start = observed.get("start_time")
     if recorded_start is not None and observed_start is not None and recorded_start != observed_start:
         # pid reused by a different process: the recorded process is gone.
         pass
     elif recorded_start is not None and Path("/proc").is_dir() and observed_start == recorded_start:
-        raise BatchError(f"recorded process {pid} is still running; refusing reconciliation")
+        raise BatchError("recorded process is still running; refusing reconciliation")
     cid = intent.get("campaign_id")
     cdirs = _campaign_dirs(adir, str(cid) if cid is not None else None)
     cdir = cdirs[0] if len(cdirs) == 1 else None
@@ -1017,28 +1088,28 @@ def reconcile_attempt(attempt_dir: Path | str, reason: str, *,
 def _validate_reconciliation(recon_path: Path, adir: Path, item: Mapping[str, Any], number: int) -> dict:
     recon = _read_json(recon_path, "reconciliation record")
     if recon.get("schema") != RECON_SCHEMA:
-        raise BatchError(f"{recon_path}: unexpected reconciliation schema")
+        raise BatchError("unexpected reconciliation schema")
     if recon.get("reason") not in RECONCILIATION_REASON_CODES:
-        raise BatchError(f"{recon_path}: reconciliation reason is not an allowed code")
+        raise BatchError("reconciliation reason is not an allowed code")
     if not isinstance(recon.get("job_id"), str) or not recon["job_id"].strip():
-        raise BatchError(f"{recon_path}: reconciliation has no launcher job id")
+        raise BatchError("reconciliation has no launcher job id")
     if Path(str(recon.get("attempt_dir") or "")).resolve() != adir.resolve():
-        raise BatchError(f"{recon_path}: reconciliation names a different attempt directory")
+        raise BatchError("reconciliation names a different attempt directory")
     intent_path = adir / "intent.json"
     if recon.get("intent_sha256") != _sha256_file(intent_path):
-        raise BatchError(f"{recon_path}: intent digest differs")
+        raise BatchError("intent digest differs")
     if recon.get("manifest_sha256") != item["manifest_sha256"]:
-        raise BatchError(f"{recon_path}: manifest digest differs from the batch manifest")
+        raise BatchError("manifest digest differs from the batch manifest")
     if recon.get("campaign_id") != item["campaign_id"] or recon.get("arm") != item["arm"]:
-        raise BatchError(f"{recon_path}: campaign/arm differs")
+        raise BatchError("campaign/arm differs")
     if recon.get("attempt") != number:
-        raise BatchError(f"{recon_path}: attempt number differs")
+        raise BatchError("attempt number differs")
     if not isinstance(recon.get("process"), Mapping) or recon["process"].get("alive") is not False:
-        raise BatchError(f"{recon_path}: reconciliation does not record the process gone")
+        raise BatchError("reconciliation does not record the process gone")
     recorded = recon.get("file_digests")
     current = _file_digests(adir)
     if not isinstance(recorded, Mapping) or dict(recorded) != current:
-        raise BatchError(f"{recon_path}: attempt directory files changed after reconciliation")
+        raise BatchError("attempt directory files changed after reconciliation")
     return recon
 
 
@@ -1050,30 +1121,30 @@ def _scan_item(item: Mapping[str, Any], out: Path, max_attempts: int) -> list[di
             for later in range(number + 1, max_attempts + 1):
                 extra = out / "attempts" / item["campaign_id"] / item["arm"] / f"attempt-{later:02d}"
                 if extra.exists():
-                    raise BatchError(f"{extra}: non-contiguous attempt directory")
+                    raise BatchError("non-contiguous attempt directory")
             break
         if not adir.is_dir():
-            raise BatchError(f"{adir}: attempt path is not a directory")
+            raise BatchError("attempt path is not a directory")
         intent_path = adir / "intent.json"
         terminal_path = adir / "terminal.json"
         recon_path = _reconciliation_path(adir)
         if not intent_path.is_file():
-            raise BatchError(f"{adir}: existing attempt directory has no intent.json; never re-entered")
+            raise BatchError("existing attempt directory has no intent.json; never re-entered")
         if terminal_path.is_file():
             if recon_path.exists():
-                raise BatchError(f"{adir}: both terminal and reconciliation records exist")
+                raise BatchError("both terminal and reconciliation records exist")
             terminal = _read_json(terminal_path, "terminal")
             if terminal.get("schema") != R.TERMINAL_SCHEMA:
-                raise BatchError(f"{adir}: unexpected terminal schema")
+                raise BatchError("unexpected terminal schema")
             if terminal.get("manifest_sha256") != item["manifest_sha256"]:
-                raise BatchError(f"{adir}: terminal manifest digest differs from the batch manifest")
+                raise BatchError("terminal manifest digest differs from the batch manifest")
             if terminal.get("attempt") != number:
-                raise BatchError(f"{adir}: terminal attempt number differs")
+                raise BatchError("terminal attempt number differs")
             if terminal.get("arm") != item["arm"] or terminal.get("campaign_id") != item["campaign_id"]:
-                raise BatchError(f"{adir}: terminal arm/campaign differs")
+                raise BatchError("terminal arm/campaign differs")
             status = terminal.get("status")
             if status not in ("COMPLETE", "INFRASTRUCTURE_STOP", "STOP", "BUDGET_STOP"):
-                raise BatchError(f"{adir}: unknown terminal status {status!r}")
+                raise BatchError("unknown terminal status")
             row = {"number": number, "dir": adir, "path": terminal_path, "terminal": terminal,
                    "reconciled": False}
         elif recon_path.is_file():
@@ -1097,14 +1168,13 @@ def _scan_item(item: Mapping[str, Any], out: Path, max_attempts: int) -> list[di
             row = {"number": number, "dir": adir, "path": recon_path, "terminal": terminal,
                    "reconciled": True}
         else:
-            raise BatchError(f"{adir}: incomplete attempt directory (intent without terminal); never re-entered "
-                             "without the explicit reconciliation command")
+            raise BatchError("incomplete attempt directory; never re-entered without the explicit reconciliation command")
         if found:
             prev = found[-1]["terminal"]
             if prev["status"] in ("COMPLETE", "STOP"):
-                raise BatchError(f"{adir}: an attempt exists after a terminal {prev['status']}")
+                raise BatchError("an attempt exists after a terminal status")
             if prev["status"] == "INFRASTRUCTURE_STOP" and prev.get("retry_allowed") is not True:
-                raise BatchError(f"{adir}: retry exists after a non-retryable infrastructure stop")
+                raise BatchError("retry exists after a non-retryable infrastructure stop")
         found.append(row)
         if row["terminal"]["status"] in ("COMPLETE", "STOP") or \
                 row["terminal"].get("retry_allowed") is not True:
@@ -1208,8 +1278,7 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
         pair_hours_before_value = None
     earlier_first_hours, earlier_retry_hours, prior_attempt_count = _root_attempt_hours(out)
     if prior_attempt_count and pair_hours_before_value is None:
-        raise BatchError(
-            f"batch root already holds {prior_attempt_count} attempt(s); pair_hours_before is required")
+        raise BatchError("batch root already holds attempts; pair_hours_before is required")
     pair_hours_before_used = 0.0 if pair_hours_before_value is None else pair_hours_before_value
     initial_first_bucket = max(pair_hours_before_used - earlier_retry_hours, earlier_first_hours)
 
@@ -1227,7 +1296,7 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
         path = out / item["manifest_relpath"]
         if path.exists():
             if path.read_bytes() != item["manifest_bytes"]:
-                raise BatchError(f"existing manifest differs from the batch plan: {path}")
+                raise BatchError("existing manifest differs from the batch plan")
         else:
             _write_exclusive(path, item["manifest_bytes"])
     observed_doc = _load_observed(pins, observed)
@@ -1248,9 +1317,17 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
     digest_cache: dict = {}
     service_wait = {"waits": 0}
     latest_status: dict[tuple[str, str], str] = {}
+    latest_rows: dict[tuple[str, str], dict] = {}
+    pair_checks: dict[str, dict] = {}
     item_names: dict[tuple[str, str], tuple[str, int]] = {
         (str(it["campaign_id"]), str(it["arm"])): (str(it["task"]), int(it["start_seed"]))
         for it in items
+    }
+    items_by_key: dict[tuple[str, str], dict] = {
+        (str(it["campaign_id"]), str(it["arm"])): it for it in items
+    }
+    roster_starts: dict[str, dict] = {
+        str(st["campaign_id"]): st for st in roster["starts"]
     }
 
     def add_pair_elapsed() -> None:
@@ -1303,18 +1380,80 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             latest_status[ckey] = str(terminal.get("status") or "")
             recompute_audit_fits()
 
+    def run_start_pair_check(item: Mapping[str, Any], max_attempts: int) -> str | None:
+        start = roster_starts.get(str(item["campaign_id"]))
+        if not isinstance(start, Mapping):
+            return None
+        arms = [str(a) for a in start.get("arm_order") or []]
+        if not ({"F", "X"} <= set(arms)):
+            return None
+        needed = [a for a in ("F", "X")]
+        rows = {}
+        for arm in needed:
+            row = latest_rows.get((str(item["campaign_id"]), arm))
+            if row is None:
+                return None
+            terminal = row.get("terminal") or {}
+            status = str(terminal.get("status") or "")
+            if status not in ("COMPLETE", "STOP", "INFRASTRUCTURE_STOP", "BUDGET_STOP"):
+                return None
+            if status == "INFRASTRUCTURE_STOP" and terminal.get("retry_allowed") is True \
+                    and int(row.get("number") or 0) < max_attempts:
+                return None
+            rows[arm] = row
+        attempts = tuple(int(rows[a].get("number") or 0) for a in needed)
+        key = str(item["campaign_id"])
+        if key in pair_checks and pair_checks[key].get("_attempts") == attempts:
+            return pair_checks[key].get("status")
+        manifests = {}
+        for arm in needed:
+            entry = items_by_key.get((str(item["campaign_id"]), arm))
+            if entry is None or not isinstance(entry.get("manifest_doc"), Mapping):
+                return None
+            manifests[arm] = entry["manifest_doc"]
+        try:
+            checked = PC.check_pair(start, manifests,
+                                    {arm: Path(rows[arm]["dir"]) for arm in needed},
+                                    {arm: rows[arm].get("terminal") for arm in needed})
+        except PC.PairCheckError as exc:
+            checked = {"public": {"schema": PC.SCHEMA, "campaign_id": key,
+                                  "task": str(start.get("task")),
+                                  "start_seed": int(start.get("start_seed")),
+                                  "arms": ["F", "X"], "status": exc.code},
+                       "private": {"schema": PC.PRIVATE_SCHEMA, "row": None,
+                                   "kind": "check_error", "field": exc.code,
+                                   "detail": exc.detail}}
+        public = dict(checked["public"])
+        private = dict(checked["private"])
+        private.update({"campaign_id": key, "task": str(start.get("task")),
+                        "start_seed": int(start.get("start_seed")), "arms": ["F", "X"],
+                        "status": public.get("status")})
+        _write_pair_private(out, key, private)
+        public["_attempts"] = attempts
+        pair_checks[key] = public
+        if public.get("status") != "pass":
+            _write_batch_private(out, "pair_check", f"status={public.get('status')}",
+                                 campaign_id=key, row=private.get("row"),
+                                 kind=private.get("kind"))
+        return public.get("status")
+
     def finish(status: str, reason: str | None = None) -> dict:
+        for entry in pair_checks.values():
+            entry.pop("_attempts", None)
         add_pair_elapsed()
         recompute_audit_fits()
         result = {
             "schema": RESULT_SCHEMA, "status": status, "stop_reason": reason,
             "campaigns_total": len(items), "campaigns_completed": completed,
             "campaigns_stopped": campaigns_stopped,
-            "attempts_run": attempts_run, "usage": dict(usage), "limits": dict(limits),
+            "attempts_run": attempts_run, "usage": dict(usage),
+            "limits": {k: limits[k] for k in (*LIMIT_KEYS, "max_attempts", "manager_request_timeout_s")
+                       if k in limits},
             "usage_notes": list(usage_notes), "acknowledged_stops": list(acknowledged_stops),
             "science_decisions": list(decision_records),
             "admissible_campaign_ids": list(pins.get("admissible_campaign_ids") or pins.get("campaign_ids") or []),
-            "last_campaign": last_campaign, "manifests_dir": str(manifests_dir),
+            "last_campaign": last_campaign,
+            "pair_checks": [dict(pair_checks[key]) for key in sorted(pair_checks)],
             "roster_sha256": roster["roster_sha256"], "pins_sha256": pins_sha,
             "service_waits": service_wait["waits"],
             "launcher_job_id": job_id,
@@ -1374,11 +1513,15 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             try:
                 existing = _scan_item(item, out, max_attempts)
             except BatchError as exc:
-                return finish("STOPPED", f"attempt record refused: {exc}")
+                _write_batch_private(out, "attempt_scan", str(exc), campaign_id=item["campaign_id"],
+                                     arm=item["arm"])
+                code = "reconciliation" if "reconciliation" in str(exc) else "attempt_record_refused"
+                return finish("STOPPED", code)
             for row in existing:
                 account(row["dir"], row["terminal"], item=item, pair_hours_already_counted=True)
             if existing:
                 last_row = existing[-1]
+                latest_rows[(str(item["campaign_id"]), str(item["arm"]))] = last_row
                 last = last_row["terminal"]
                 if last.get("status") == "COMPLETE":
                     completed += 1
@@ -1403,8 +1546,11 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                         if decision is None or decision.get("decision") != "CONTINUE":
                             last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
                                              "attempt": last_row["number"], "status": "STOP"}
+                            _write_batch_private(out, "campaign_stop", str(last.get("error") or ""),
+                                                 campaign_id=item["campaign_id"], arm=item["arm"],
+                                                 stop_class=stop_class)
                             return finish("SCIENCE_STOP",
-                                          f"scientific STOP class {stop_class} requires a Science decision bound by digest")
+                                          f"science_stop:{_fixed_stop_class(stop_class)}")
                     else:
                         marker = out / "acknowledged_stops" / f"{digest}.json"
                         if digest not in acks and not marker.is_file():
@@ -1412,7 +1558,10 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                                            else "CAMPAIGN_STOP")
                             last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
                                              "attempt": last_row["number"], "status": last.get("status")}
-                            return finish(stop_status, str(last.get("error") or "campaign STOP"))
+                            _write_batch_private(out, "campaign_stop", str(last.get("error") or ""),
+                                                 campaign_id=item["campaign_id"], arm=item["arm"],
+                                                 stop_class=stop_class)
+                            return finish(stop_status, "campaign_stop")
                         if not marker.is_file():
                             marker_doc = {
                                 "schema": "paperb_a4_acknowledged_stop/v1", "terminal_sha256": digest,
@@ -1424,7 +1573,7 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                     campaigns_stopped += 1
                     ack_entry = {"terminal_sha256": digest, "campaign_id": item["campaign_id"],
                                  "arm": item["arm"], "attempt": last_row["number"],
-                                 "stop_class": stop_class}
+                                 "stop_class": _fixed_stop_class(stop_class)}
                     if decision is not None:
                         ack_entry["science_decision_sha256"] = decision.get("_decision_sha256")
                     acknowledged_stops.append(ack_entry)
@@ -1449,7 +1598,9 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             except PairHoursLimit as exc:
                 return finish("LIMIT_STOP", str(exc))
             except (BatchError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
-                return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {_redact_error(exc)}")
+                _write_batch_private(out, "precondition", f"{type(exc).__name__}: {exc}",
+                                     campaign_id=item["campaign_id"], arm=item["arm"])
+                return finish("STOPPED", "precondition_refused")
             add_pair_elapsed()
             next_inc = next_audit_fit_increment(item)
             reason = _limit_stop_reason(usage, limits, next_attempt, next_audit_fits=next_inc)
@@ -1460,20 +1611,24 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                 verify_checkout(root, code_commit)
                 verify_harness(hroot, harness_commit)
             except (BatchError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
-                return finish("STOPPED", f"precondition refused: {type(exc).__name__}: {_redact_error(exc)}")
+                _write_batch_private(out, "precondition", f"{type(exc).__name__}: {exc}",
+                                     campaign_id=item["campaign_id"], arm=item["arm"])
+                return finish("STOPPED", "precondition_refused")
             add_pair_elapsed()
 
             manifest_path = out / item["manifest_relpath"]
             attempt_dir = out / "attempts" / item["campaign_id"] / item["arm"] / f"attempt-{next_attempt:02d}"
             if attempt_dir.exists():
-                return finish("STOPPED", f"refusing existing attempt directory {attempt_dir}")
+                return finish("STOPPED", "attempt_directory_exists")
             prior_path = existing[-1]["path"] if existing else None
             if prior_path is not None and next_attempt > 1:
                 try:
                     R.check_retry_allowed(prior_path, manifest_sha256=item["manifest_sha256"],
                                           attempt=next_attempt, max_attempts=max_attempts)
                 except R.RunnerError as exc:
-                    return finish("STOPPED", f"retry admission refused: {type(exc).__name__}")
+                    _write_batch_private(out, "retry_admission", f"{type(exc).__name__}: {exc}",
+                                         campaign_id=item["campaign_id"], arm=item["arm"])
+                    return finish("STOPPED", "retry_admission_refused")
             limit_suffix = float(limits.get(f"pair_hours_{suffix}", limits.get("pair_hours_first", 0)))
             remaining_hours = max(0.0, limit_suffix - float(usage[f"pair_hours_{suffix}"]))
             pair_deadline = time.monotonic() + remaining_hours * 3600.0
@@ -1486,7 +1641,9 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                     pair_deadline=pair_deadline,
                 )
             except Exception as exc:  # noqa: BLE001 - preserve every failure as a batch stop
-                return finish("STOPPED", f"campaign runner failed: {type(exc).__name__}")
+                _write_batch_private(out, "campaign_runner", f"{type(exc).__name__}: {exc}",
+                                     campaign_id=item["campaign_id"], arm=item["arm"])
+                return finish("STOPPED", "campaign_runner_failed")
             attempts_run += 1
             if not (attempt_dir / "terminal.json").is_file():
                 if isinstance(result, Mapping):
@@ -1494,7 +1651,9 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                         _write_exclusive(attempt_dir / "terminal.json",
                                          (json.dumps(dict(result), indent=1, sort_keys=True) + "\n").encode())
                     except OSError as exc:
-                        return finish("STOPPED", f"runner returned no terminal record: {exc}")
+                        _write_batch_private(out, "terminal_write", str(exc),
+                                             campaign_id=item["campaign_id"], arm=item["arm"])
+                        return finish("STOPPED", "runner_returned_no_terminal_record")
                 else:
                     return finish("STOPPED", "runner returned no terminal record")
             add_pair_elapsed()
@@ -1504,6 +1663,16 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                 terminal_doc = dict(result) if isinstance(result, Mapping) else None
             if terminal_doc is not None:
                 account(attempt_dir, terminal_doc, item=item, pair_hours_already_counted=True)
+                latest_rows[(str(item["campaign_id"]), str(item["arm"]))] = {
+                    "number": next_attempt, "dir": attempt_dir,
+                    "path": attempt_dir / "terminal.json", "terminal": terminal_doc}
+        pair_status = run_start_pair_check(item, max_attempts)
+        if pair_status is not None and pair_status != "pass":
+            last_campaign = {"campaign_id": item["campaign_id"], "arm": item["arm"],
+                             "attempt": int(latest_rows.get((str(item["campaign_id"]),
+                                                             str(item["arm"])), {}).get("number") or 0),
+                             "status": "SCIENCE_STOP"}
+            return finish("SCIENCE_STOP", f"pair_check:{pair_status}")
     return finish("COMPLETE", None)
 
 
@@ -1527,15 +1696,39 @@ def main(argv=None) -> int:
     ap.add_argument("--pair-hours-before", type=float,
                     help="wall-clock pair-hours used on this batch root before this call")
     args = ap.parse_args(argv)
+    def _private_cli(text: str) -> None:
+        out_path = args.out
+        if out_path is None:
+            return
+        try:
+            if out_path.is_dir():
+                _write_batch_private(out_path, "cli", text)
+            else:
+                out_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                target = out_path.parent / (out_path.name + ".private_errors.jsonl")
+                row = {"scope": "cli", "error": text}
+                fd = os.open(target, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+                try:
+                    os.write(fd, (json.dumps(row, sort_keys=True) + "\n").encode())
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
+        except OSError:
+            pass
+
     if args.reconcile_attempt is not None:
         if not args.reason:
             ap.error("--reconcile-attempt requires --reason")
         try:
             record = reconcile_attempt(args.reconcile_attempt, args.reason)
         except (BatchError, OSError, ValueError) as exc:
-            print(f"STOP: {exc}")
+            _private_cli(f"{type(exc).__name__}: {exc}")
+            print("STOP: batch_error")
             return 2
-        print(json.dumps(record, indent=1, sort_keys=True, allow_nan=False))
+        public = {k: record.get(k) for k in ("schema", "attempt", "reason", "status",
+                                             "retry_allowed", "stop_class", "error",
+                                             "spending_reconciled")}
+        print(json.dumps(public, indent=1, sort_keys=True, allow_nan=False))
         return 0
     if args.roster is None or args.pins is None:
         ap.error("--roster and --pins are required")
@@ -1554,7 +1747,8 @@ def main(argv=None) -> int:
             pair_hours_before=args.pair_hours_before,
         )
     except (BatchError, RS.RosterError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
-        print(f"STOP: {exc}")
+        _private_cli(f"{type(exc).__name__}: {exc}")
+        print("STOP: batch_error")
         return 2
     print(json.dumps(result, indent=1, sort_keys=True, allow_nan=False))
     if result.get("dry_run"):

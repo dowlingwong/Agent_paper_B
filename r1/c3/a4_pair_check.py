@@ -1,0 +1,514 @@
+"""§4A F/X pair check for one start (local/20261217-24, tier 2).
+
+After both arms of a start have ended, compare the sealed campaign records up to the
+first policy divergence (a different execute action or a different keep decision).
+Required equal up to there: the non-empty start-file digest, history digest, proposal
+digest and the recorded proposer-request, worker-run and split seeds.
+
+Public output is only ``pass`` or a fixed code.  Row, kind and field details go to a
+private record.  No outcome value is read or emitted.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+from pathlib import Path
+from typing import Any, Mapping
+
+from r1.c3.d3.snapshots import config_sha256
+
+SCHEMA = "paperb_a4_pair_check/v1"
+PRIVATE_SCHEMA = "paperb_a4_pair_check_private/v1"
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+_FORBIDDEN_START_DIGESTS = frozenset({
+    "0" * 64,
+    hashlib.sha256(b"null").hexdigest(),
+    hashlib.sha256(b"{}").hexdigest(),
+    hashlib.sha256(b"").hexdigest(),
+})
+PUBLIC_FAILURE_CODES = frozenset({
+    "start_digest_missing",
+    "start_digest_invalid",
+    "start_digest_mismatch",
+    "history_or_proposal_mismatch",
+    "proposal_mismatch",
+    "history_mismatch",
+    "proposer_seed_missing",
+    "proposer_seed_mismatch",
+    "worker_seed_missing",
+    "worker_seed_mismatch",
+    "split_seed_missing",
+    "split_seed_mismatch",
+    "missing_field",
+    "invalid_field",
+    "ledger_unreadable",
+    "row_alignment_mismatch",
+    "pair_identity_mismatch",
+    "other",
+})
+
+
+class PairCheckError(ValueError):
+    """A malformed pair-check input; the message is a fixed code."""
+
+    def __init__(self, code: str, detail: str = ""):
+        self.code = code if code in PUBLIC_FAILURE_CODES else "other"
+        self.detail = detail
+        super().__init__(self.code)
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with Path(path).open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _strict_json(raw: bytes, what: str) -> dict:
+    def pairs(items):
+        out = {}
+        for key, value in items:
+            if key in out:
+                raise PairCheckError("invalid_field", f"{what}: duplicate JSON key")
+            out[key] = value
+        return out
+
+    def constant(value):
+        raise PairCheckError("invalid_field", f"{what}: non-finite JSON constant")
+
+    try:
+        doc = json.loads(raw.decode("utf-8"), object_pairs_hook=pairs, parse_constant=constant)
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise PairCheckError("ledger_unreadable", f"{what}: invalid JSON") from exc
+    if not isinstance(doc, Mapping):
+        raise PairCheckError("invalid_field", f"{what}: not a JSON object")
+    return dict(doc)
+
+
+def _read_json(path: Path, what: str) -> dict:
+    try:
+        raw = Path(path).read_bytes()
+    except OSError as exc:
+        raise PairCheckError("missing_field", f"{what}: unavailable") from exc
+    return _strict_json(raw, what)
+
+
+def _jsonl(path: Path, what: str) -> list[dict]:
+    try:
+        raw = Path(path).read_bytes()
+    except OSError as exc:
+        raise PairCheckError("ledger_unreadable", f"{what}: unavailable") from exc
+    rows: list[dict] = []
+    for line in raw.decode("utf-8", errors="strict").splitlines():
+        if not line.strip():
+            continue
+        rows.append(_strict_json(line.encode("utf-8"), what))
+    return rows
+
+
+def _is_digest(value: Any) -> bool:
+    return isinstance(value, str) and bool(_HEX64.fullmatch(value))
+
+
+def _is_int(value: Any) -> bool:
+    return type(value) is int
+
+
+def _campaign_dir(attempt_dir: Path, campaign_id: str, terminal: Mapping[str, Any] | None) -> Path:
+    direct = Path(attempt_dir) / "chunk" / "campaigns" / campaign_id
+    if direct.is_dir():
+        return direct
+    if isinstance(terminal, Mapping) and isinstance(terminal.get("campaign_dir"), str):
+        candidate = Path(terminal["campaign_dir"])
+        if candidate.is_dir():
+            return candidate
+    return direct
+
+
+def _start_digest(cdir: Path, terminal: Mapping[str, Any] | None) -> str:
+    final_path = cdir / "snapshots" / "final.json"
+    if not final_path.is_file():
+        raise PairCheckError("start_digest_missing", "final snapshot absent")
+    final = _read_json(final_path, "final snapshot")
+    start_config = final.get("start_config")
+    if not isinstance(start_config, Mapping) or not start_config:
+        raise PairCheckError("start_digest_missing", "start_config missing or empty")
+    digest = config_sha256(dict(start_config))
+    if not _is_digest(digest) or digest in _FORBIDDEN_START_DIGESTS:
+        raise PairCheckError("start_digest_invalid", "start digest is null/empty or invalid")
+    if isinstance(terminal, Mapping):
+        recorded = terminal.get("start_files_sha256")
+        if recorded is None:
+            raise PairCheckError("start_digest_missing", "terminal start_files_sha256 missing")
+        if not _is_digest(recorded):
+            raise PairCheckError("start_digest_invalid", "terminal start_files_sha256 invalid")
+        if recorded != digest:
+            raise PairCheckError("start_digest_invalid", "terminal start digest differs from snapshot")
+    return digest
+
+
+def _seed_fields(manifest: Mapping[str, Any], start: Mapping[str, Any],
+                 cdir: Path, terminal: Mapping[str, Any] | None) -> dict[str, Any]:
+    a4 = manifest.get("a4")
+    if not isinstance(a4, Mapping) or not isinstance(a4.get("start"), Mapping):
+        raise PairCheckError("missing_field", "manifest a4.start missing")
+    start_row = a4["start"]
+    start_seed = start_row.get("start_seed")
+    repetition = start_row.get("repetition")
+    if not _is_int(start_seed) or start_seed <= 0 or not _is_int(repetition):
+        raise PairCheckError("worker_seed_missing", "manifest start_seed/repetition missing")
+    if start_seed != int(start["start_seed"]):
+        raise PairCheckError("worker_seed_mismatch", "manifest start_seed differs from roster")
+    d3 = manifest.get("d3")
+    if not isinstance(d3, Mapping):
+        raise PairCheckError("missing_field", "manifest d3 missing")
+    verify_base = d3.get("verify_seed_base")
+    verify_policy = d3.get("verify_split_policy")
+    if not _is_int(verify_base) or verify_base <= 0:
+        raise PairCheckError("split_seed_missing", "verify_seed_base missing")
+    if verify_policy not in ("fixed", "vary"):
+        raise PairCheckError("split_seed_missing", "verify_split_policy missing")
+    if isinstance(terminal, Mapping):
+        if terminal.get("start_seed") is not None and terminal.get("start_seed") != start_seed:
+            raise PairCheckError("worker_seed_mismatch", "terminal start_seed differs")
+        if terminal.get("repetition") is not None and terminal.get("repetition") != repetition:
+            raise PairCheckError("worker_seed_mismatch", "terminal repetition differs")
+        if terminal.get("verify_seed_base") is not None \
+                and terminal.get("verify_seed_base") != verify_base:
+            raise PairCheckError("split_seed_mismatch", "terminal verify_seed_base differs")
+    campaign_path = cdir / "campaign.json"
+    if campaign_path.is_file():
+        campaign = _read_json(campaign_path, "campaign record")
+        if campaign.get("instance_seed") != start_seed:
+            raise PairCheckError("worker_seed_mismatch", "campaign instance_seed differs")
+        if campaign.get("repetition") is not None and campaign.get("repetition") != repetition:
+            raise PairCheckError("worker_seed_mismatch", "campaign repetition differs")
+    chunk_path = cdir.parent.parent / "chunk.json"
+    if chunk_path.is_file():
+        chunk = _read_json(chunk_path, "chunk record")
+        binding = (chunk.get("notes") or {}).get("a4_binding") if isinstance(chunk.get("notes"), Mapping) else None
+        if isinstance(binding, Mapping) and binding.get("start_seed") != start_seed:
+            raise PairCheckError("worker_seed_mismatch", "chunk start_seed differs")
+    return {"start_seed": start_seed, "repetition": repetition,
+            "verify_seed_base": verify_base, "verify_split_policy": verify_policy}
+
+
+def _norm_decision(value: Any) -> str:
+    text = str(value or "").strip().lower()
+    if text in ("keep", "kept"):
+        return "keep"
+    if text in ("discard", "discarded"):
+        return "discard"
+    if text in ("skip", "skipped"):
+        return "skipped"
+    if text in ("failed_invalid", "failed-invalid", "invalid"):
+        return "invalid"
+    return text or "unknown"
+
+
+def _manager_seed(row: Mapping[str, Any]) -> int | None:
+    extra = row.get("extra")
+    if not isinstance(extra, Mapping):
+        return None
+    manager = extra.get("manager")
+    if not isinstance(manager, Mapping):
+        return None
+    candidates = []
+    llm = manager.get("llm_call")
+    if isinstance(llm, Mapping) and _is_int(llm.get("seed")):
+        candidates.append(int(llm["seed"]))
+    scripted = manager.get("scripted")
+    if isinstance(scripted, Mapping) and _is_int(scripted.get("seed")):
+        candidates.append(int(scripted["seed"]))
+    if isinstance(manager.get("seed"), int) and not isinstance(manager.get("seed"), bool):
+        candidates.append(int(manager["seed"]))
+    if not candidates:
+        return None
+    if len(set(candidates)) != 1:
+        raise PairCheckError("proposer_seed_mismatch", "conflicting recorded proposer seeds")
+    return candidates[0]
+
+
+def _worker_seed_rows(row: Mapping[str, Any]) -> list[Any]:
+    found: list[Any] = []
+    if row.get("training_seed") is not None:
+        found.append(row.get("training_seed"))
+    extra = row.get("extra")
+    if isinstance(extra, Mapping):
+        worker = extra.get("worker")
+        if isinstance(worker, Mapping):
+            for key in ("training_seed", "train_seed", "split_seed"):
+                if worker.get(key) is not None:
+                    found.append(worker.get(key))
+        control = extra.get("control")
+        if isinstance(control, Mapping) and isinstance(control.get("verify"), Mapping):
+            seeds = control["verify"].get("seeds")
+            if isinstance(seeds, list):
+                found.extend(seeds)
+    return found
+
+
+def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
+              start: Mapping[str, Any], terminal: Mapping[str, Any] | None) -> dict[str, Any]:
+    digest = _start_digest(cdir, terminal)
+    seeds = _seed_fields(manifest, start, cdir, terminal)
+    ledger_path = cdir / "a4_ledger.jsonl"
+    trials_path = cdir / "ledger.jsonl"
+    status = str((terminal or {}).get("status") or "")
+    if ledger_path.is_file():
+        raw_rows = _jsonl(ledger_path, "a4 ledger")
+    elif status and status != "COMPLETE":
+        raw_rows = []
+    else:
+        raise PairCheckError("ledger_unreadable", "a4_ledger.jsonl missing")
+    if trials_path.is_file():
+        trial_rows = _jsonl(trials_path, "campaign ledger")
+    elif status and status != "COMPLETE":
+        trial_rows = []
+    else:
+        raise PairCheckError("ledger_unreadable", "ledger.jsonl missing")
+
+    a4_rows: list[dict[str, Any]] = []
+    for index, wrapper in enumerate(raw_rows):
+        record = wrapper.get("record")
+        if not isinstance(record, Mapping):
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: no record")
+        hist = record.get("prefix_sha256")
+        prop = record.get("proposal_sha256")
+        if hist is None or prop is None:
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: digest missing")
+        if not _is_digest(hist) or not _is_digest(prop):
+            raise PairCheckError("invalid_field", f"a4 ledger row {index}: digest invalid")
+        randomization = record.get("randomization")
+        if not isinstance(randomization, Mapping):
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: randomization missing")
+        action = randomization.get("action_selected")
+        epoch = randomization.get("epoch")
+        trial = randomization.get("request_index")
+        if not isinstance(action, str) or not action:
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: action missing")
+        if not isinstance(epoch, str) or not epoch:
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: epoch missing")
+        if not _is_int(trial) or trial <= 0:
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: request_index missing")
+        a4_rows.append({"index": index, "trial": trial, "epoch": epoch, "action": action,
+                        "history": hist, "proposal": prop})
+
+    ledger_by_trial: dict[int, dict[str, Any]] = {}
+    for row in trial_rows:
+        trial = row.get("budget_index")
+        if not _is_int(trial) or trial <= 0:
+            raise PairCheckError("missing_field", "ledger row budget_index missing")
+        if trial in ledger_by_trial:
+            raise PairCheckError("invalid_field", "duplicate ledger trial")
+        decision = row.get("decision")
+        if not isinstance(decision, str) or not decision:
+            raise PairCheckError("missing_field", "ledger decision missing")
+        try:
+            proposer_seed = _manager_seed(row)
+        except PairCheckError:
+            raise
+        if proposer_seed is None:
+            raise PairCheckError("proposer_seed_missing", "proposer request seed not recorded")
+        worker_seeds = _worker_seed_rows(row)
+        for value in worker_seeds:
+            # Recorded worker/verify seeds must match the static recorded seeds.
+            if isinstance(value, int) and not isinstance(value, bool):
+                if value not in (seeds["start_seed"], seeds["verify_seed_base"]):
+                    # verify seeds follow verify_seed_base + 10*budget_index + pair; any other
+                    # recorded seed is unexpected and fails closed.
+                    if not (value >= seeds["verify_seed_base"] and value < seeds["verify_seed_base"] + 10_000):
+                        raise PairCheckError("worker_seed_mismatch", "recorded worker seed differs")
+            elif isinstance(value, str) and value.isdigit():
+                if int(value) not in (seeds["start_seed"], seeds["verify_seed_base"]):
+                    raise PairCheckError("worker_seed_mismatch", "recorded worker seed differs")
+            else:
+                raise PairCheckError("worker_seed_mismatch", "recorded worker seed invalid")
+        verify_seeds = None
+        extra = row.get("extra")
+        if isinstance(extra, Mapping):
+            control = extra.get("control")
+            if isinstance(control, Mapping) and isinstance(control.get("verify"), Mapping):
+                vs = control["verify"].get("seeds")
+                if isinstance(vs, list):
+                    verify_seeds = list(vs)
+        ledger_by_trial[trial] = {"decision": _norm_decision(decision),
+                                  "proposer_seed": proposer_seed,
+                                  "verify_seeds": verify_seeds}
+    return {"arm": arm, "start_digest": digest, "seeds": seeds,
+            "a4_rows": a4_rows, "ledger": ledger_by_trial}
+
+
+def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Return (status, private details) for one F/X pair."""
+    private: dict[str, Any] = {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
+                               "field": None}
+    if a["start_digest"] != b["start_digest"]:
+        return "start_digest_mismatch", {**private, "field": "start_digest"}
+    if a["seeds"]["start_seed"] != b["seeds"]["start_seed"] or \
+            a["seeds"]["repetition"] != b["seeds"]["repetition"]:
+        return "worker_seed_mismatch", {**private, "field": "worker_seed"}
+    if a["seeds"]["verify_seed_base"] != b["seeds"]["verify_seed_base"] or \
+            a["seeds"]["verify_split_policy"] != b["seeds"]["verify_split_policy"]:
+        return "split_seed_mismatch", {**private, "field": "split_seed"}
+
+    rows_a = a["a4_rows"]
+    rows_b = b["a4_rows"]
+    by_key_a = {(r["trial"], r["epoch"]): r for r in rows_a}
+    by_key_b = {(r["trial"], r["epoch"]): r for r in rows_b}
+    trials = sorted(set(a["ledger"]) | set(b["ledger"]))
+    # A trial that exists in only one campaign ends the common part (an early-ended
+    # campaign is compared over what both recorded).
+    common_trials = sorted(set(a["ledger"]) & set(b["ledger"]))
+    divergence = None
+    checked_trials: list[int] = []
+    max_trial = max(common_trials) if common_trials else 0
+    for trial in range(1, max_trial + 1):
+        la = a["ledger"].get(trial)
+        lb = b["ledger"].get(trial)
+        if la is None or lb is None:
+            # One side ended early before this trial: common part ends here.
+            break
+        checked_trials.append(trial)
+        for epoch in ("E0", "E1", "E2"):
+            ra = by_key_a.get((trial, epoch))
+            rb = by_key_b.get((trial, epoch))
+            if ra is None and rb is None:
+                continue
+            if ra is None or rb is None:
+                return "missing_field", {**private, "row": trial, "kind": "missing_action_row",
+                                         "field": "a4_row"}
+            if ra["history"] != rb["history"]:
+                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+                return "history_mismatch", {**private, "row": ra["index"],
+                                            "kind": _kind, "field": "history"}
+            if ra["proposal"] != rb["proposal"]:
+                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+                return "proposal_mismatch", {**private, "row": ra["index"],
+                                             "kind": _kind, "field": "proposal"}
+            if la["proposer_seed"] != lb["proposer_seed"]:
+                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+                return "proposer_seed_mismatch", {**private, "row": ra["index"],
+                                                  "kind": _kind,
+                                                  "field": "proposer_seed"}
+            if la["verify_seeds"] != lb["verify_seeds"]:
+                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+                return "split_seed_mismatch", {**private, "row": ra["index"],
+                                               "kind": _kind,
+                                               "field": "split_seed"}
+            if divergence is None and ra["action"] != rb["action"]:
+                divergence = {"kind": "execute_action", "row": ra["index"],
+                              "trial": trial, "epoch": epoch}
+                break
+        if divergence is not None:
+            break
+        if la["decision"] != lb["decision"]:
+            divergence = {"kind": "keep_decision", "row": trial, "trial": trial}
+            break
+
+    # Compare all common rows up to the divergence.  For an action divergence the
+    # divergence row itself must still have equal pre-action inputs; a keep divergence
+    # includes all action rows of that trial.
+    if divergence is None:
+        limit_trial = max_trial
+    else:
+        limit_trial = divergence["trial"]
+    for trial in range(1, limit_trial + 1):
+        la = a["ledger"].get(trial)
+        lb = b["ledger"].get(trial)
+        if la is None or lb is None:
+            break
+        if divergence is None and la["decision"] != lb["decision"]:
+            return "pair_identity_mismatch", {**private, "row": trial,
+                                              "kind": "keep_decision",
+                                              "field": "keep_decision"}
+        if divergence is not None and divergence["kind"] == "keep_decision" \
+                and divergence["trial"] == trial:
+            pass  # this keep decision is the allowed divergence
+        elif la["decision"] != lb["decision"]:
+            return "pair_identity_mismatch", {**private, "row": trial,
+                                              "kind": "keep_decision",
+                                              "field": "keep_decision"}
+        for epoch in ("E0", "E1", "E2"):
+            if divergence is not None and divergence["kind"] == "execute_action" \
+                    and divergence["trial"] == trial:
+                order = {"E0": 0, "E1": 1, "E2": 2}
+                if order[epoch] > order.get(str(divergence.get("epoch")), 2):
+                    continue
+            ra = by_key_a.get((trial, epoch))
+            rb = by_key_b.get((trial, epoch))
+            if ra is None or rb is None:
+                continue
+            if ra["history"] != rb["history"]:
+                return "history_mismatch", {**private, "row": ra["index"],
+                                            "kind": divergence["kind"] if divergence else "common",
+                                            "field": "history"}
+            if ra["proposal"] != rb["proposal"]:
+                return "proposal_mismatch", {**private, "row": ra["index"],
+                                             "kind": divergence["kind"] if divergence else "common",
+                                             "field": "proposal"}
+            if la["proposer_seed"] != lb["proposer_seed"]:
+                return "proposer_seed_mismatch", {**private, "row": ra["index"],
+                                                  "kind": divergence["kind"] if divergence else "common",
+                                                  "field": "proposer_seed"}
+            if la["verify_seeds"] != lb["verify_seeds"]:
+                return "split_seed_mismatch", {**private, "row": ra["index"],
+                                               "kind": divergence["kind"] if divergence else "common",
+                                               "field": "split_seed"}
+    if divergence is not None:
+        private = {**private, "row": divergence["row"], "kind": divergence["kind"]}
+    return "pass", private
+
+
+def check_pair(start: Mapping[str, Any], manifests: Mapping[str, Mapping[str, Any]],
+               attempt_dirs: Mapping[str, Path], terminals: Mapping[str, Mapping[str, Any] | None]
+               ) -> dict[str, Any]:
+    """Check one start's arms.  Returns public status and the private detail record."""
+    arms = [str(a) for a in start.get("arm_order") or []]
+    if "F" not in arms or "X" not in arms:
+        # The three-arm confirmation adds L; the pair check is defined for F and X.
+        if set(arms) <= {"L"}:
+            return {"public": {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
+                               "task": str(start.get("task")),
+                               "start_seed": int(start.get("start_seed")),
+                               "arms": arms, "status": "pass"},
+                    "private": {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
+                                "field": None}}
+        if not ({"F", "X"} <= set(arms)):
+            return {"public": {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
+                               "task": str(start.get("task")),
+                               "start_seed": int(start.get("start_seed")),
+                               "arms": arms, "status": "pair_identity_mismatch"},
+                    "private": {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
+                                "field": "arms"}}
+    loaded: dict[str, dict[str, Any]] = {}
+    for arm in ("F", "X"):
+        if arm not in attempt_dirs:
+            return {"public": {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
+                               "task": str(start.get("task")),
+                               "start_seed": int(start.get("start_seed")),
+                               "arms": ["F", "X"], "status": "missing_field"},
+                    "private": {"schema": PRIVATE_SCHEMA, "row": None,
+                                "kind": "missing_arm", "field": arm}}
+        cdir = _campaign_dir(attempt_dirs[arm], str(start["campaign_id"]),
+                             terminals.get(arm))
+        try:
+            loaded[arm] = _load_arm(arm, cdir, manifests[arm], start, terminals.get(arm))
+        except PairCheckError as exc:
+            return {"public": {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
+                               "task": str(start.get("task")),
+                               "start_seed": int(start.get("start_seed")),
+                               "arms": ["F", "X"], "status": exc.code},
+                    "private": {"schema": PRIVATE_SCHEMA, "row": None, "kind": "load_error",
+                                "field": exc.code, "detail": exc.detail}}
+    status, private = _compare_arm_pair(loaded["F"], loaded["X"])
+    if status not in PUBLIC_FAILURE_CODES and status != "pass":
+        status = "other"
+    return {"public": {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
+                       "task": str(start.get("task")),
+                       "start_seed": int(start.get("start_seed")),
+                       "arms": ["F", "X"], "status": status},
+            "private": private}
