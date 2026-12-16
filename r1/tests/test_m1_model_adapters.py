@@ -168,23 +168,49 @@ def test_edit_pair_and_truncation_refusal_never_calls_transport():
         assert len(calls) == before  # refused before any model/transport call
 
 
-def test_lightning_binding_readout_and_reasoning_mode():
+def _chat_wrapper(text: str) -> str:
+    return "<|im_start|>user\n" + text + "<|im_end|>\n<|im_start|>assistant\n<think></think>"
+
+
+def _char_tokenizer(text: str) -> list[int]:
+    return [ord(ch) for ch in text]
+
+
+def _letters() -> dict[int, str]:
+    return {i: chr(ord("A") + i) for i in CATEGORY_IDS}
+
+
+def test_lightning_chat_template_binding_renders_identifiers_and_prefix_suffix():
     adapter = M.LightningReadoutAdapter()
-    identifiers = {i: f" <cat{i}>" for i in CATEGORY_IDS}
-    token_ids = {i: 1000 + i for i in CATEGORY_IDS}
-    tokenizer = M.make_fixture_tokenizer([1, 2, 3], token_ids, identifiers, M.DEFAULT_LIGHTNING_PREFIX)
-    binding = adapter.bind(tokenizer, identifiers=identifiers, reasoning_mode="reasoning_off")
+    identifiers = _letters()
+    binding = adapter.bind(_char_tokenizer, identifiers=identifiers, reasoning_mode="reasoning_off",
+                           render_chat=_chat_wrapper)  # default input_mode is chat_template
+    assert binding["input_mode"] == "chat_template"
+    assert binding["identifiers"] == {str(i): identifiers[i] for i in CATEGORY_IDS}
+    assert binding["chat_template_prefix"].startswith("<|im_start|>user\n")
+    assert binding["chat_template_suffix"].endswith("<think></think>")
     assert binding["reasoning_mode"] == "reasoning_off"
     assert binding["prefix"] == M.DEFAULT_LIGHTNING_PREFIX
-    assert binding["category_token_ids"]["0"] == 1000
+    assert binding["category_token_ids"] == {str(i): ord(identifiers[i]) for i in CATEGORY_IDS}
     transport = M.make_logit_fixture_transport(LOGITS)
     out = adapter.forecast(prompt(), binding, transport)
     got = np.array(out["with_edit_distribution"])
     assert got.shape == (12,) and math.isclose(float(got.sum()), 1.0, abs_tol=1e-12)
-    assert got[11] > got[0] > 0.0  # inert remains a positive category; logits increase with id
-    assert out["reasoning_mode"] == "reasoning_off"
-    assert out["with_edit_request"]["category_token_ids"] == binding["category_token_ids"]
-    assert out["with_edit_request"]["prefix_token_ids"] == binding["prefix_token_ids"]
+    assert got[11] > got[0] > 0.0
+    assert out["reasoning_mode"] == "reasoning_off" and out["input_mode"] == "chat_template"
+    for request in (out["with_edit_request"], out["without_edit_request"]):
+        text = request["prompt"]
+        assert text.endswith(binding["prefix"])
+        full_ids = _char_tokenizer(text)
+        prefix_ids = binding["prefix_token_ids"]
+        assert full_ids[-len(prefix_ids):] == prefix_ids
+        assert request["prefix_token_ids"] == prefix_ids
+        lines = [line for line in text.splitlines() if line.startswith(tuple(identifiers.values()))]
+        for cid in CATEGORY_IDS:
+            line = f"{identifiers[cid]}: {CATEGORY_OPTIONS[cid]}"
+            assert lines.count(line) == 1
+            assert text.splitlines().count(line) == 1
+        assert request["category_token_ids"] == binding["category_token_ids"]
     # Mapping and canonical 12-list logits agree; order is fixed, never guessed.
     assert np.allclose(adapter.parse_response({"logits": {str(i): LOGITS[i] for i in CATEGORY_IDS}}, binding), got)
     assert np.allclose(adapter.parse_response({"logits": [LOGITS[i] for i in CATEGORY_IDS]}, binding), got)
@@ -195,7 +221,54 @@ def test_lightning_binding_readout_and_reasoning_mode():
     dup = '{"logits": {"0": 1.0, "0": 2.0}}'
     with pytest.raises(M1AdapterError):
         adapter.parse_response(dup, binding)
-    # The without-edit request drops the edit clue while keeping the readout binding.
+    assert out["without_edit_request"]["meta"]["with_edit"] is False
+    assert "set learning_rate" not in out["without_edit_text"]
+
+
+def test_lightning_permuted_identifiers_map_back_to_same_category():
+    adapter = M.LightningReadoutAdapter()
+    permuted = {i: chr(ord("A") + (11 - i)) for i in CATEGORY_IDS}
+    binding = adapter.bind(_char_tokenizer, identifiers=permuted, reasoning_mode="reasoning_off",
+                           render_chat=_chat_wrapper)
+    for cid in CATEGORY_IDS:
+        assert binding["category_token_ids"][str(cid)] == ord(permuted[cid])
+    transport = M.make_logit_fixture_transport(LOGITS)
+    out = adapter.forecast(prompt(), binding, transport)
+    expected = np.array([np.exp(LOGITS[i] - max(LOGITS.values())) for i in CATEGORY_IDS], dtype=float)
+    expected = expected / expected.sum()
+    assert np.allclose(out["with_edit_distribution"], expected)
+    lines = [line for line in out["with_edit_request"]["prompt"].splitlines()
+             if ": " in line and line.split(": ", 1)[0] in permuted.values()]
+    assert len(lines) == 12
+    for cid in CATEGORY_IDS:
+        assert lines.count(f"{permuted[cid]}: {CATEGORY_OPTIONS[cid]}") == 1
+    # A model whose logits are read at the bound category token IDs maps back to the category.
+    token_logits = {tok: 0.0 for tok in binding["category_token_ids"].values()}
+    token_logits[ord(permuted[7])] = 10.0
+    by_category = {str(cid): token_logits[binding["category_token_ids"][str(cid)]] for cid in CATEGORY_IDS}
+    dist = adapter.parse_response({"logits": by_category}, binding)
+    assert int(np.argmax(dist)) == 7
+
+
+def test_lightning_binding_readout_and_reasoning_mode():
+    adapter = M.LightningReadoutAdapter()
+    identifiers = {i: f" <cat{i}>" for i in CATEGORY_IDS}
+    token_ids = {i: 1000 + i for i in CATEGORY_IDS}
+    tokenizer = M.make_fixture_tokenizer([1, 2, 3], token_ids, identifiers, M.DEFAULT_LIGHTNING_PREFIX)
+    binding = adapter.bind(tokenizer, identifiers=identifiers, reasoning_mode="reasoning_off",
+                           input_mode="raw_prefix")
+    assert binding["reasoning_mode"] == "reasoning_off" and binding["input_mode"] == "raw_prefix"
+    assert binding["prefix"] == M.DEFAULT_LIGHTNING_PREFIX
+    assert binding["category_token_ids"]["0"] == 1000
+    transport = M.make_logit_fixture_transport(LOGITS)
+    out = adapter.forecast(prompt(), binding, transport)
+    got = np.array(out["with_edit_distribution"])
+    assert got.shape == (12,) and math.isclose(float(got.sum()), 1.0, abs_tol=1e-12)
+    assert got[11] > got[0] > 0.0
+    assert out["reasoning_mode"] == "reasoning_off" and out["input_mode"] == "raw_prefix"
+    assert out["with_edit_request"]["category_token_ids"] == binding["category_token_ids"]
+    assert out["with_edit_request"]["prefix_token_ids"] == binding["prefix_token_ids"]
+    assert out["with_edit_request"]["prompt"].endswith(binding["prefix"])
     assert out["without_edit_request"]["meta"]["with_edit"] is False
     assert "set learning_rate" not in out["without_edit_text"]
 
@@ -205,28 +278,117 @@ def test_lightning_incompatible_interface_is_refused():
     identifiers = {i: f" <cat{i}>" for i in CATEGORY_IDS}
     token_ids = {i: 1000 + i for i in CATEGORY_IDS}
     tokenizer = M.make_fixture_tokenizer([1, 2, 3], token_ids, identifiers, M.DEFAULT_LIGHTNING_PREFIX)
+    # Chat-template mode is the default and requires the renderer; raw mode must be explicit.
+    with pytest.raises(M1AdapterError, match="chat_template"):
+        adapter.bind(tokenizer, identifiers=identifiers, reasoning_mode="reasoning_off")
     with pytest.raises(M1AdapterError):
-        adapter.bind(tokenizer, prefix="", identifiers=identifiers, reasoning_mode="reasoning_off")
+        adapter.bind(tokenizer, prefix="", identifiers=identifiers, reasoning_mode="reasoning_off",
+                     input_mode="raw_prefix")
     with pytest.raises(M1AdapterError):
-        adapter.bind(tokenizer, identifiers=identifiers, reasoning_mode="")  # reasoning mode must be recorded
+        adapter.bind(tokenizer, identifiers=identifiers, reasoning_mode="")
     missing = {i: identifiers[i] for i in range(11)}
     with pytest.raises(M1AdapterError):
-        adapter.bind(tokenizer, identifiers=missing, reasoning_mode="reasoning_off")
-    # Multi-token identifier (fixture tokenizer returns prefix + two tokens).
+        adapter.bind(tokenizer, identifiers=missing, reasoning_mode="reasoning_off", input_mode="raw_prefix")
+
     def multi_tok(text):
         if text == M.DEFAULT_LIGHTNING_PREFIX:
             return [1, 2, 3]
         return [1, 2, 3, 7, 8]
 
     with pytest.raises(M1AdapterError):
-        adapter.bind(multi_tok, identifiers=identifiers, reasoning_mode="reasoning_off")
-    # Duplicate token ids across categories.
+        adapter.bind(multi_tok, identifiers=identifiers, reasoning_mode="reasoning_off", input_mode="raw_prefix")
     dup_ids = {i: 1000 for i in CATEGORY_IDS}
     dup_tok = M.make_fixture_tokenizer([1, 2, 3], dup_ids, identifiers, M.DEFAULT_LIGHTNING_PREFIX)
     with pytest.raises(M1AdapterError):
-        adapter.bind(dup_tok, identifiers=identifiers, reasoning_mode="reasoning_off")
-    # Unverified or wrong binding cannot be used for readout.
-    good = adapter.bind(tokenizer, identifiers=identifiers, reasoning_mode="reasoning_off")
+        adapter.bind(dup_tok, identifiers=identifiers, reasoning_mode="reasoning_off", input_mode="raw_prefix")
+    good = adapter.bind(tokenizer, identifiers=identifiers, reasoning_mode="reasoning_off", input_mode="raw_prefix")
     with pytest.raises(M1AdapterError):
         adapter.parse_response({"logits": {str(i): 1.0 for i in CATEGORY_IDS}},
                                {k: v for k, v in good.items() if k != "reasoning_mode"})
+    with pytest.raises(M1AdapterError):
+        adapter.parse_response({"logits": {str(i): 1.0 for i in CATEGORY_IDS}},
+                               {k: v for k, v in good.items() if k != "input_mode"})
+    with pytest.raises(M1AdapterError):
+        adapter.parse_response({"logits": {str(i): 1.0 for i in CATEGORY_IDS}},
+                               {k: v for k, v in good.items() if k != "identifiers"})
+    # Chat-template binding verifies the final token boundary and wrapper linearity.
+    def bad_prefix_tokenizer(text):
+        if text.endswith(M.DEFAULT_LIGHTNING_PREFIX):
+            return [7, 8, 9]  # not M.DEFAULT_LIGHTNING_PREFIX token ids [1,2,3] at binding time
+        return [1, 2, 3]
+    with pytest.raises(M1AdapterError):
+        adapter.bind(bad_prefix_tokenizer, identifiers=identifiers, reasoning_mode="reasoning_off",
+                     render_chat=_chat_wrapper)
+    with pytest.raises(M1AdapterError, match="exactly once"):
+        adapter.bind(_char_tokenizer, identifiers=_letters(), reasoning_mode="reasoning_off",
+                     render_chat=lambda text: "no placeholder")
+    with pytest.raises(M1AdapterError, match="fixed wrapper"):
+        adapter.bind(_char_tokenizer, identifiers=_letters(), reasoning_mode="reasoning_off",
+                     render_chat=lambda text: "pre" + text + "post" if text.startswith("__M1_USER") else "other")
+    with pytest.raises(M1AdapterError, match="chat_template"):
+        adapter.bind(_char_tokenizer, identifiers=_letters(), reasoning_mode="reasoning_off",
+                     input_mode="chat_template")
+    # A binding whose identifiers are malformed or absent cannot render options.
+    binding = adapter.bind(_char_tokenizer, identifiers=_letters(), reasoning_mode="reasoning_off",
+                           render_chat=_chat_wrapper)
+    for bad_ids in ({"0": "A", "1": "A"}, {"0": "A\n"}):
+        bad = dict(binding)
+        bad["identifiers"] = {**binding["identifiers"], **bad_ids}
+        with pytest.raises(M1AdapterError):
+            adapter.render_request(prompt(), bad)
+    bad = dict(binding)
+    bad["identifiers"] = {k: v for k, v in binding["identifiers"].items() if k != "0"}
+    with pytest.raises(M1AdapterError):
+        adapter.render_request(prompt(), bad)
+
+
+def _structured_one_hot(cid: int) -> dict:
+    return {"answers": {M.DEFAULT_QUESTION_KEY: {
+        "type": "choice",
+        "probabilities": {M.category_key(i): (1.0 if i == cid else 0.0) for i in CATEGORY_IDS},
+    }}}
+
+
+def test_known_answer_check_passes_obvious_answers_and_refuses_bad_models():
+    adapter = M.StructuredChoiceAdapter("d3-mini")
+    expected_sequence = list(M.known_answer_check.__globals__["KNOWN_ANSWER_EXPECTED"])
+    calls = []
+
+    def good_structured(request):
+        cid = expected_sequence[len(calls)]
+        calls.append(cid)
+        return _structured_one_hot(cid)
+
+    result = adapter.known_answer_check(good_structured)
+    assert result["passed"] is True and result["requests"] == 3 and len(calls) == 3
+    # A model that always prefers one category/letter is caught.
+    with pytest.raises(M1AdapterError, match="refused"):
+        adapter.known_answer_check(lambda request: _structured_one_hot(8))
+    # Equal vectors across the three requests are refused even when each is a valid distribution.
+    with pytest.raises(M1AdapterError, match="equal"):
+        adapter.known_answer_check(
+            lambda request: {"answers": {M.DEFAULT_QUESTION_KEY: {
+                "type": "choice",
+                "probabilities": {M.category_key(i): 1.0 / 12.0 for i in CATEGORY_IDS}}}})
+
+    # Lightning adapter uses the same function (with its binding) and makes exactly three requests.
+    lightning = M.LightningReadoutAdapter()
+    binding = lightning.bind(_char_tokenizer, identifiers=_letters(), reasoning_mode="reasoning_off",
+                             render_chat=_chat_wrapper)
+    lightning_calls = []
+
+    def good_lightning(request):
+        cid = expected_sequence[len(lightning_calls) % len(expected_sequence)]
+        lightning_calls.append(cid)
+        return {"logits": {str(i): (20.0 if i == cid else 0.0) for i in CATEGORY_IDS}}
+
+    out = M.known_answer_check(lightning, good_lightning, binding=binding)
+    assert out["passed"] is True and len(lightning_calls) == 3
+    assert lightning.known_answer_check(good_lightning, binding)["passed"] is True
+
+    def always_one_letter(request):
+        # Always prefers category 8 (letter I) regardless of the prompt.
+        return {"logits": {str(i): (20.0 if i == 8 else 0.0) for i in CATEGORY_IDS}}
+
+    with pytest.raises(M1AdapterError, match="refused"):
+        M.known_answer_check(lightning, always_one_letter, binding=binding)

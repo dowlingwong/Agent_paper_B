@@ -8,9 +8,12 @@ category by stable category ID (never by option list position).
 * ``d3-mini``, ``d3-ultra`` and ``GLiDE-27B`` are structured-choice decision models:
   the 12 canonical options are presented as ``criteria`` keyed by ``cat_<id>`` so the
   returned ``probabilities`` map is joined back to category IDs explicitly.
-* ``Nemotron 3.5 Lightning`` is a generative model: the forecast is a fixed constrained
-  next-token readout over 12 verified single-token identifiers extending one common
-  prefix, with the reasoning mode recorded in the binding.
+* ``Nemotron 3.5 Lightning`` is an instruction-tuned generative model: the forecast is a
+  fixed constrained next-token readout over 12 verified single-token identifiers extending
+  one common prefix.  Its chosen input mode is part of the binding; the chat template is
+  required for the instruction-tuned model (the raw-prefix mode is an explicit recorded
+  alternative only).  The rendered input lists the bound identifiers next to their
+  categories and ends with the common prefix, token for token.
 """
 from __future__ import annotations
 
@@ -22,10 +25,13 @@ import numpy as np
 from r1.c3.m1_adapters import (
     CATEGORY_IDS,
     CATEGORY_OPTIONS,
+    LIGHTNING_INPUT_MODES,
     M1AdapterError,
     M1TruncatedEdit,
     NO_EDIT_PROPOSAL,
+    _validate_binding as _validate_lightning_binding,
     distribution_from_id_map,
+    known_answer_check,
     parse_lightning_readout,
     parse_structured_distribution,
     prompt_pair,
@@ -203,6 +209,15 @@ class StructuredChoiceAdapter:
             "without_edit_distribution": None if without_dist is None else [float(x) for x in without_dist],
         }
 
+    def forecast_one(self, prompt, transport: Callable[[dict], object], binding: Mapping | None = None) -> np.ndarray:
+        if binding is not None:
+            raise M1AdapterError("the structured-choice adapter takes no binding")
+        return np.asarray(self.forecast(prompt, transport, include_without=False)["with_edit_distribution"],
+                          dtype=float)
+
+    def known_answer_check(self, transport: Callable[[dict], object]) -> dict:
+        return known_answer_check(self, transport)
+
 
 @dataclass(frozen=True)
 class LightningReadoutAdapter:
@@ -223,10 +238,23 @@ class LightningReadoutAdapter:
         return MODEL_SPECS[self.model_id]["repo"]
 
     def bind(self, tokenize: Callable[[str], Sequence[int]], *, prefix: str = DEFAULT_LIGHTNING_PREFIX,
-             identifiers: Mapping[int, str] | None = None, reasoning_mode: str = "unspecified") -> dict:
-        """Verify and record the 12 single-token identifiers; refuses incompatible interfaces."""
+             identifiers: Mapping[int, str] | None = None, reasoning_mode: str = "unspecified",
+             input_mode: str = "chat_template",
+             render_chat: Callable[[str], str] | None = None) -> dict:
+        """Verify and record the 12 identifiers and chosen input mode.
+
+        The instruction-tuned model needs its chat template: the default
+        ``input_mode='chat_template'`` requires ``render_chat(user_text) -> str`` (for example
+        ``tokenizer.apply_chat_template([{'role': 'user', 'content': user_text}],
+        tokenize=False, add_generation_prompt=True, enable_thinking=False)``).  The rendered
+        wrapper is stored in the binding and the tokenizer check proves the final input ends
+        with ``prefix_token_ids`` and each identifier is the single next token.
+        """
         ids = dict(DEFAULT_LIGHTNING_IDENTIFIERS if identifiers is None else identifiers)
-        return verify_single_token_identifiers(tokenize, prefix, ids, reasoning_mode=reasoning_mode)
+        return verify_single_token_identifiers(
+            tokenize, prefix, ids, reasoning_mode=reasoning_mode,
+            input_mode=input_mode, render_chat=render_chat,
+        )
 
     def render_request(self, prompt, binding: Mapping) -> tuple[dict, dict]:
         """Provider request for the with/without-edit prompt pair and the verified logit readout."""
@@ -236,20 +264,58 @@ class LightningReadoutAdapter:
         return self._render(with_edit, binding, with_edit_flag=True), self._render(without_edit, binding, with_edit_flag=False)
 
     def _render(self, prompt, binding: Mapping, *, with_edit_flag: bool) -> dict:
-        opts = "\n".join(f"{i}. {CATEGORY_OPTIONS[i]}" for i in CATEGORY_IDS)
-        text = (
-            f"Loop state:\n{prompt.state}\n\nProposed edit:\n{prompt.proposal}\n\nQuestion: {prompt.question}\n"
-            f"Options:\n{opts}\n\nAnswer with the category identifier after the fixed prefix {binding['prefix']!r}."
+        _validate_lightning_binding(binding)
+        input_mode = str(binding["input_mode"])
+        if input_mode not in LIGHTNING_INPUT_MODES:
+            raise M1AdapterError(f"binding input_mode must be one of {LIGHTNING_INPUT_MODES}")
+        raw_ids = binding.get("identifiers")
+        if not isinstance(raw_ids, Mapping) or set(raw_ids) != {str(i) for i in CATEGORY_IDS}:
+            raise M1AdapterError("binding must record identifiers for all 12 categories")
+        identifiers: dict[int, str] = {}
+        for cid in CATEGORY_IDS:
+            text = raw_ids[str(cid)]
+            if not isinstance(text, str) or not text or any(ch in text for ch in "\r\n\t"):
+                raise M1AdapterError(f"binding identifier for category {cid} is invalid")
+            identifiers[cid] = text
+        if len(set(identifiers.values())) != len(CATEGORY_IDS):
+            raise M1AdapterError("binding identifiers must be distinct")
+        option_lines = [f"{identifiers[cid]}: {CATEGORY_OPTIONS[cid]}" for cid in CATEGORY_IDS]
+        options = "\n".join(option_lines)
+        # Refuse a binding whose identifiers are not each listed exactly once next to their category.
+        for cid in CATEGORY_IDS:
+            expected_line = f"{identifiers[cid]}: {CATEGORY_OPTIONS[cid]}"
+            if option_lines.count(expected_line) != 1 or options.count(expected_line) != 1:
+                raise M1AdapterError(f"identifier {identifiers[cid]!r} is not listed once next to category {cid}")
+            if sum(1 for line in option_lines if line.startswith(identifiers[cid] + ": ")) != 1:
+                raise M1AdapterError(f"identifier {identifiers[cid]!r} does not appear once in the rendered options")
+        body = (
+            f"Loop state:\n{prompt.state}\n\nProposed edit:\n{prompt.proposal}\n\n"
+            f"Question: {prompt.question}\n\nOptions:\n{options}\n\n"
+            "Answer with the identifier of the single best option."
         )
+        prefix = str(binding["prefix"])
+        if input_mode == "chat_template":
+            wrapper_prefix = binding.get("chat_template_prefix")
+            wrapper_suffix = binding.get("chat_template_suffix")
+            if not isinstance(wrapper_prefix, str) or not isinstance(wrapper_suffix, str):
+                raise M1AdapterError("chat_template binding lacks its rendered wrapper")
+            text = wrapper_prefix + body + wrapper_suffix + prefix
+        else:
+            text = body + "\n" + prefix
+        if not text.endswith(prefix):
+            raise M1AdapterError("rendered model input does not end with the common prefix")
         return {
             "model": self.repo,
             "prompt": text,
-            "readout_prefix": binding["prefix"],
+            "readout_prefix": prefix,
             "prefix_token_ids": list(binding["prefix_token_ids"]),
             "category_token_ids": dict(binding["category_token_ids"]),
+            "identifiers": {str(cid): identifiers[cid] for cid in CATEGORY_IDS},
+            "input_mode": input_mode,
+            "chat_template_sha256": binding.get("chat_template_sha256"),
             "reasoning_mode": binding["reasoning_mode"],
             "max_new_tokens": 0,
-            "meta": {"with_edit": with_edit_flag, "readout_mode": binding["mode"]},
+            "meta": {"with_edit": with_edit_flag, "readout_mode": binding["mode"], "input_mode": input_mode},
         }
 
     def parse_response(self, response, binding: Mapping) -> np.ndarray:
@@ -292,6 +358,7 @@ class LightningReadoutAdapter:
             "model_id": self.model_id,
             "repo": self.repo,
             "reasoning_mode": binding["reasoning_mode"],
+            "input_mode": binding["input_mode"],
             "with_edit_request": with_req,
             "without_edit_request": without_req if include_without else None,
             "with_edit_text": with_text,
@@ -300,6 +367,14 @@ class LightningReadoutAdapter:
             "without_edit_distribution": None if without_dist is None else [float(x) for x in without_dist],
         }
 
+    def forecast_one(self, prompt, transport: Callable[[dict], object], binding: Mapping | None = None) -> np.ndarray:
+        if binding is None:
+            raise M1AdapterError("the Lightning adapter needs a verified binding")
+        return np.asarray(self.forecast(prompt, binding, transport, include_without=False)["with_edit_distribution"],
+                          dtype=float)
+
+    def known_answer_check(self, transport: Callable[[dict], object], binding: Mapping) -> dict:
+        return known_answer_check(self, transport, binding=binding)
 
 def _number(value) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -373,6 +448,7 @@ __all__ = [
     "StructuredChoiceAdapter",
     "category_from_key",
     "category_key",
+    "known_answer_check",
     "make_fixture_tokenizer",
     "make_logit_fixture_transport",
     "make_structured_fixture_transport",
