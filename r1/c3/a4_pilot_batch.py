@@ -55,6 +55,9 @@ LIMIT_KEYS = ("pair_hours_first", "pair_hours_retry",
               "manager_requests_first", "manager_requests_retry",
               "audit_fits", "audit_cpu_hours", "bounded_pair_hours_per_campaign")
 SCIENCE_DECISION_SCHEMA = "paperb_a4_science_decision/v1"
+RECONCILIATION_REASON_CODES = frozenset({
+    "driver_killed", "process_lost", "host_reboot", "host_loss", "service_lost",
+})
 
 
 class BatchError(RuntimeError):
@@ -252,6 +255,11 @@ def load_pins(path: Path | str) -> tuple[dict, Path, str]:
     if isinstance(x_model.get("path"), str) and x_model["path"]:
         x_model["path"] = str(_resolve_path(x_model["path"], pins_dir, repo_hint).resolve())
     normalized["a4_pins"]["x_model"] = x_model
+    bindings = copy.deepcopy(dict(normalized.get("bindings") or {}))
+    for entry in bindings.values():
+        if isinstance(entry, Mapping) and isinstance(entry.get("path"), str) and entry["path"]:
+            entry["path"] = str(_resolve_path(entry["path"], pins_dir, repo_hint).resolve())
+    normalized["bindings"] = bindings
     if "observed_path" in normalized and normalized["observed_path"]:
         normalized["observed_path"] = str(
             _resolve_path(str(normalized["observed_path"]), pins_dir, repo_hint).resolve())
@@ -703,8 +711,6 @@ def _limit_stop_reason(usage: Mapping[str, Any], limits: Mapping[str, Any], atte
         return "pair_hours_first hard cap reached"
     if attempt > 1 and usage["pair_hours_retry"] >= float(limits["pair_hours_retry"]):
         return "pair_hours_retry hard cap reached"
-    if float(usage.get("audit_cpu_hours", 0.0) or 0.0) >= float(limits.get("audit_cpu_hours", 4.3)):
-        return "audit_cpu_hours hard cap reached"
     if attempt == 1:
         if usage["pair_hours_first"] + bound > float(limits["pair_hours_first"]):
             return "pair_hours_first limit would be passed by the bounded next campaign"
@@ -779,15 +785,16 @@ def reconcile_attempt(attempt_dir: Path | str, reason: str, *,
                       process_info: Callable[[int], Mapping[str, Any]] | None = None) -> dict:
     """Explicitly reconcile a killed attempt (intent without terminal); never automatic.
 
-    Verifies the recorded process is gone, leaves the attempt directory untouched, and writes
-    a sibling reconciliation record with file digests, last event and reason.  The record counts
-    as a lost attempt (so the campaign can take its one retry in a fresh attempt directory).
+    The reason must be a code from RECONCILIATION_REASON_CODES (free text is never
+    stored).  The launcher job id is read from the intent; a missing id is refused.
+    Spending is reconciled from the attempt records only; an unknown count leaves
+    retry_allowed false.
     """
     adir = Path(attempt_dir).resolve()
     if not adir.is_dir():
         raise BatchError(f"attempt directory missing: {adir}")
-    if not isinstance(reason, str) or not reason.strip():
-        raise BatchError("a non-empty reconciliation reason is required")
+    if not isinstance(reason, str) or reason not in RECONCILIATION_REASON_CODES:
+        raise BatchError(f"reconciliation reason must be an allowed code from {sorted(RECONCILIATION_REASON_CODES)}")
     intent_path = adir / "intent.json"
     if not intent_path.is_file():
         raise BatchError(f"{adir}: intent.json missing")
@@ -797,6 +804,9 @@ def reconcile_attempt(attempt_dir: Path | str, reason: str, *,
     if recon_path.exists():
         raise BatchError(f"reconciliation record already exists: {recon_path}")
     intent = _read_json(intent_path, "attempt intent")
+    job_id = intent.get("job_id")
+    if not isinstance(job_id, str) or not job_id.strip():
+        raise BatchError("intent.json has no launcher job_id; a made-up id is never written")
     pid = intent.get("pid")
     if type(pid) is not int or pid <= 0:
         raise BatchError("intent.json has no recorded process pid; cannot prove the process is gone")
@@ -816,6 +826,11 @@ def reconcile_attempt(attempt_dir: Path | str, reason: str, *,
         pass
     elif recorded_start is not None and Path("/proc").is_dir() and observed_start == recorded_start:
         raise BatchError(f"recorded process {pid} is still running; refusing reconciliation")
+    cid = intent.get("campaign_id")
+    cdirs = _campaign_dirs(adir, str(cid) if cid is not None else None)
+    cdir = cdirs[0] if len(cdirs) == 1 else None
+    spending, exposure = R.measure_spending_and_exposure(cdir, adir / "chunk" / "summary.json")
+    reconciled = bool(spending.get("reconciled"))
     record = {
         "schema": RECON_SCHEMA,
         "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -824,12 +839,17 @@ def reconcile_attempt(attempt_dir: Path | str, reason: str, *,
         "manifest_sha256": intent.get("manifest_sha256"),
         "campaign_id": intent.get("campaign_id"),
         "arm": intent.get("arm"),
-        "reason": _redact_error(reason.strip()),
-        "status": "INFRASTRUCTURE_STOP", "retry_allowed": True,
+        "reason": reason,
+        "reason_code": reason,
+        "status": "INFRASTRUCTURE_STOP", "retry_allowed": reconciled,
         "stop_class": "service_lost",
-        "job_id": str(intent.get("job_id") or f"reconciled-{pid}"),
-        "spending_reconciled": True,
-        "reconciled_spending": {"source": "reconciliation_record", "reconciled": True},
+        "error": "InfrastructureStop",
+        "job_id": job_id.strip(),
+        "spending_reconciled": reconciled,
+        "spending": spending,
+        "exposure": exposure,
+        "scientific_exposure": exposure.get("scientific_exposure"),
+        "scientific_access": exposure.get("scientific_access"),
         "process": {"pid": pid, "recorded_start_time": recorded_start,
                     "observed_start_time": observed_start, "alive": False},
         "intent_sha256": _sha256_file(intent_path),
@@ -847,8 +867,10 @@ def _validate_reconciliation(recon_path: Path, adir: Path, item: Mapping[str, An
     recon = _read_json(recon_path, "reconciliation record")
     if recon.get("schema") != RECON_SCHEMA:
         raise BatchError(f"{recon_path}: unexpected reconciliation schema")
-    if not isinstance(recon.get("reason"), str) or not recon["reason"].strip():
-        raise BatchError(f"{recon_path}: reconciliation has no reason")
+    if recon.get("reason") not in RECONCILIATION_REASON_CODES:
+        raise BatchError(f"{recon_path}: reconciliation reason is not an allowed code")
+    if not isinstance(recon.get("job_id"), str) or not recon["job_id"].strip():
+        raise BatchError(f"{recon_path}: reconciliation has no launcher job id")
     if Path(str(recon.get("attempt_dir") or "")).resolve() != adir.resolve():
         raise BatchError(f"{recon_path}: reconciliation names a different attempt directory")
     intent_path = adir / "intent.json"
@@ -906,10 +928,19 @@ def _scan_item(item: Mapping[str, Any], out: Path, max_attempts: int) -> list[di
         elif recon_path.is_file():
             recon = _validate_reconciliation(recon_path, adir, item, number)
             terminal = {
-                "schema": R.TERMINAL_SCHEMA, "status": "INFRASTRUCTURE_STOP", "retry_allowed": True,
-                "error": f"reconciled lost attempt: {recon['reason']}", "out_dir": str(adir),
+                "schema": R.TERMINAL_SCHEMA, "status": "INFRASTRUCTURE_STOP",
+                "retry_allowed": bool(recon.get("retry_allowed")),
+                "stop_class": recon.get("stop_class") or "service_lost",
+                "error": "InfrastructureStop",
+                "out_dir": str(adir),
                 "manifest_sha256": item["manifest_sha256"], "attempt": number,
                 "arm": item["arm"], "campaign_id": item["campaign_id"],
+                "job_id": recon.get("job_id"),
+                "spending_reconciled": bool(recon.get("spending_reconciled")),
+                "spending": recon.get("spending"),
+                "exposure": recon.get("exposure"),
+                "scientific_exposure": recon.get("scientific_exposure"),
+                "scientific_access": recon.get("scientific_access"),
                 "completed_utc": recon["utc"], "_reconciled": True,
             }
             row = {"number": number, "dir": adir, "path": recon_path, "terminal": terminal,
@@ -965,7 +996,8 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
               harness_root: Path | str | None = None,
               on_wait: Callable[[Mapping[str, Any]], None] | None = None,
               acknowledge_stop_digests: list[str] | tuple[str, ...] | None = None,
-              science_decisions: list[Path | str | Mapping[str, Any]] | None = None) -> dict:
+              science_decisions: list[Path | str | Mapping[str, Any]] | None = None,
+              job_id: str | None = None) -> dict:
     pins, pins_dir, pins_sha = load_pins(pins_path)
     roster = _load_roster(roster_path)
     root = Path(repo_root or pins.get("repo_root") or os.getcwd()).resolve()
@@ -984,6 +1016,9 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
     if dry_run:
         return plan_summary
 
+    if not isinstance(job_id, str) or not job_id.strip():
+        raise BatchError("launcher job_id is required; the batch does not start without it")
+    job_id = job_id.strip()
     acks: set[str] = set()
     for digest in acknowledge_stop_digests or ():
         if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
@@ -1067,6 +1102,7 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             "last_campaign": last_campaign, "manifests_dir": str(manifests_dir),
             "roster_sha256": roster["roster_sha256"], "pins_sha256": pins_sha,
             "service_waits": service_wait["waits"],
+            "launcher_job_id": job_id,
         }
         _write_batch_result(out, result)
         return result
@@ -1122,7 +1158,9 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                     stopped_path = last_row["path"]
                     digest = _sha256_file(stopped_path)
                     stop_class = last.get("stop_class") or R.classify_stop_class(last.get("error"))
-                    scientific = stop_class in R.SCIENTIFIC_STOP_CLASSES
+                    if not isinstance(stop_class, str) or not stop_class:
+                        stop_class = R.DEFAULT_UNCLASSIFIED_STOP_CLASS
+                    scientific = stop_class not in R.OPERATIONAL_STOP_CLASSES
                     decision = decisions.get(digest)
                     if scientific:
                         if decision is None or decision.get("decision") != "CONTINUE":
@@ -1192,6 +1230,7 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
                     manifest_path, attempt_dir, manifest_sha256=item["manifest_sha256"],
                     attempt=next_attempt, prior_terminal=prior_path,
                     observed=observed_doc, harness=hroot, repo_root=root,
+                    job_id=job_id, limits=dict(limits), prior_usage=dict(usage),
                 )
             except Exception as exc:  # noqa: BLE001 - preserve every failure as a batch stop
                 return finish("STOPPED", f"campaign runner failed: {type(exc).__name__}")
@@ -1215,6 +1254,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--observed", type=Path)
+    ap.add_argument("--job-id", help="launcher job id (required unless --dry-run)")
     ap.add_argument("--repo-root", type=Path)
     ap.add_argument("--harness-root", type=Path)
     ap.add_argument("--acknowledge-stop", action="append", default=[],
@@ -1239,6 +1279,8 @@ def main(argv=None) -> int:
         ap.error("--roster and --pins are required")
     if not args.dry_run and args.out is None:
         ap.error("--out is required unless --dry-run is given")
+    if not args.dry_run and not args.job_id:
+        ap.error("--job-id is required unless --dry-run is given")
     try:
         observed = _read_json(args.observed, "observed hardware record") if args.observed else None
         result = run_batch(
@@ -1246,7 +1288,7 @@ def main(argv=None) -> int:
             dry_run=args.dry_run, observed=observed,
             repo_root=args.repo_root, harness_root=args.harness_root,
             acknowledge_stop_digests=args.acknowledge_stop,
-            science_decisions=args.science_decision,
+            science_decisions=args.science_decision, job_id=args.job_id,
         )
     except (BatchError, RS.RosterError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
         print(f"STOP: {exc}")

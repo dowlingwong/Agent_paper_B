@@ -122,6 +122,13 @@ def _manifest_doc(arm: str, *, sidecar_url: str = "http://127.0.0.1:18087",
             "sidecar": {"url": sidecar_url, "expected_digest": sidecar_digest},
             "x_model": {"path": str(x_model_path), "sha256": x_model_sha},
         }
+    def _entry(path: Path, digest: str | None = None) -> dict:
+        return {"path": str(path), "sha256": digest or _sha_file(path)}
+
+    if arm in ("F", "X"):
+        x_binding = _entry(Path(x_model_path) if x_model_path else REPO / CONSTANTS, str(x_model_sha))
+    else:
+        x_binding = _entry(REPO / CONSTANTS)
     return {
         "schema": R.SCHEMA, "d3": d3,
         "a4": {
@@ -132,11 +139,10 @@ def _manifest_doc(arm: str, *, sidecar_url: str = "http://127.0.0.1:18087",
             "audit_seeds": list(audit_seeds or SEEDS), "max_attempts": max_attempts,
             "pins": pins,
             "bindings": {
-                "prediction_ledger_sha256": "d" * 64, "x_model_sha256": (
-                    str(x_model_sha) if arm in ("F", "X") else "d" * 64),
-                "donor_counts_sha256": "d" * 64, "folds_sha256": "d" * 64,
-                "seed_registry_sha256": "d" * 64, "shadow_diagnostics_sha256": "d" * 64,
-                "start_files_sha256": "d" * 64,
+                "x_model": x_binding,
+                "donor_counts": _entry(REPO / NOISE),
+                "folds": _entry(REPO / SPLIT),
+                "seed_registry": _entry(REPO / PREDECL),
             },
         },
     }
@@ -158,12 +164,12 @@ def _observed(d3_doc: dict) -> dict:
 
 def _run(tmp_path: Path, name: str, doc: dict, *, attempt: int = 1, prior_terminal=None,
          apply_env: bool = False, observed=None, manifest_path: Path | None = None,
-         expected_sha: str | None = None, **kwargs) -> dict:
+         expected_sha: str | None = None, job_id: str | None = None, **kwargs) -> dict:
     mpath = manifest_path or (tmp_path / f"manifest-{name}.json")
     sha = _write_manifest(mpath, doc) if manifest_path is None else _sha_file(mpath)
     return R.run_campaign_from_manifest(
         mpath, tmp_path / f"out-{name}", manifest_sha256=expected_sha or sha,
-        attempt=attempt, prior_terminal=prior_terminal,
+        attempt=attempt, prior_terminal=prior_terminal, job_id=job_id or f"launcher-job-{name}",
         observed=observed if observed is not None else _observed(doc["d3"]),
         worker_factory=kwargs.pop("worker_factory", lambda node, seed: SeededConfigMetricWorker(node)),
         manager_factory=kwargs.pop(
@@ -192,7 +198,7 @@ def _assert_manifest_refused(tmp_path: Path, doc: dict, exc_type, match: str | N
     sha = _write_manifest(path, doc)
     with pytest.raises(exc_type, match=match):
         R.run_campaign_from_manifest(
-            path, tmp_path / "refused-out", manifest_sha256=sha,
+            path, tmp_path / "refused-out", manifest_sha256=sha, job_id="launcher-refused",
             observed=_observed(doc["d3"]), harness=HARNESS, apply_env=False,
             worker_factory=lambda n, s: SeededConfigMetricWorker(n),
             manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
@@ -402,7 +408,8 @@ def test_openml_node_without_cache_refuses_before_directory_created(tmp_path):
     out = tmp_path / "refused-openml"
     with pytest.raises(A.AdapterStop, match="data_cache"):
         R.run_campaign_from_manifest(
-            path, out, manifest_sha256=sha, observed=_observed(doc["d3"]),
+            path, out, manifest_sha256=sha, job_id="launcher-openml",
+            observed=_observed(doc["d3"]),
             harness=HARNESS, apply_env=False,
             worker_factory=lambda n, s: SeededConfigMetricWorker(n),
             manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
@@ -431,6 +438,7 @@ def test_wrong_proposer_address_or_digest_refuses(tmp_path, monkeypatch):
     out = tmp_path / "digest-refused"
     with pytest.raises(R.RunnerError, match="sha256"):
         R.run_campaign_from_manifest(path, out, manifest_sha256="f" * 64,
+                                     job_id="launcher-digest",
                                      observed=_observed(base["d3"]), harness=HARNESS,
                                      apply_env=False)
     assert not out.exists()
@@ -438,6 +446,7 @@ def test_wrong_proposer_address_or_digest_refuses(tmp_path, monkeypatch):
     monkeypatch.setenv("LLAMACPP_BASE_URL", "http://127.0.0.1:19999/v1")
     with pytest.raises(A.AdapterStop, match="LLAMACPP_BASE_URL"):
         R.run_campaign_from_manifest(path, out, manifest_sha256=sha,
+                                     job_id="launcher-env",
                                      observed=_observed(base["d3"]), harness=HARNESS,
                                      apply_env=True)
     assert not out.exists()
@@ -488,11 +497,12 @@ def test_sidecar_pin_mismatch_is_a_stop_not_retryable(tmp_path, sidecar):
     assert (Path(term["out_dir"]) / "intent.json").is_file()
     assert (Path(term["out_dir"]) / "terminal.json").is_file()
     out2 = tmp_path / "out-pin-2"
-    with pytest.raises(R.RunnerError, match="infrastructure STOP"):
+    with pytest.raises(R.RunnerError, match="infrastructure stop class|infrastructure STOP"):
         R.run_campaign_from_manifest(
             tmp_path / "manifest-pin.json", out2,
             manifest_sha256=_sha_file(tmp_path / "manifest-pin.json"), attempt=2,
             prior_terminal=Path(term["out_dir"]) / "terminal.json",
+            job_id="launcher-pin-2",
             observed=_observed(doc["d3"]), harness=HARNESS, apply_env=False,
             worker_factory=lambda n, s: SeededConfigMetricWorker(n),
             manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
@@ -524,6 +534,7 @@ def test_infrastructure_stop_retries_in_fresh_attempt_only(tmp_path):
         R.run_campaign_from_manifest(
             tmp_path / "manifest-retry.json", out1,
             manifest_sha256=_sha_file(tmp_path / "manifest-retry.json"),
+            job_id="launcher-retry-existing",
             observed=_observed(doc["d3"]), harness=HARNESS, apply_env=False,
             worker_factory=lambda n, s: SeededConfigMetricWorker(n),
             manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
@@ -534,6 +545,7 @@ def test_infrastructure_stop_retries_in_fresh_attempt_only(tmp_path):
         R.run_campaign_from_manifest(
             tmp_path / "manifest-retry.json", out2,
             manifest_sha256=_sha_file(tmp_path / "manifest-retry.json"), attempt=2,
+            job_id="launcher-retry-2",
             observed=_observed(doc["d3"]), harness=HARNESS, apply_env=False,
             worker_factory=lambda n, s: SeededConfigMetricWorker(n),
             manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
@@ -552,7 +564,7 @@ def test_infrastructure_stop_retries_in_fresh_attempt_only(tmp_path):
                      manifest_path=tmp_path / "manifest-retry.json")
         assert term2["status"] == "COMPLETE" and term2["attempt"] == 2
         assert (out1 / "terminal.json").is_file()
-        with pytest.raises(R.RunnerError, match="infrastructure STOP"):
+        with pytest.raises(R.RunnerError, match="infrastructure stop class|infrastructure STOP"):
             R.check_retry_allowed(Path(term2["out_dir"]) / "terminal.json",
                                   manifest_sha256=_sha_file(tmp_path / "manifest-retry.json"),
                                   attempt=3, max_attempts=3)
@@ -571,8 +583,8 @@ def test_attempt_and_manifest_validation_refusals(tmp_path):
     with pytest.raises(R.RunnerError, match="exceeds"):
         R.run_campaign_from_manifest(path, out, manifest_sha256=sha, attempt=2,
                                      prior_terminal=tmp_path / "missing.json",
-                                     observed=_observed(doc["d3"]), harness=HARNESS,
-                                     apply_env=False)
+                                     job_id="launcher-one", observed=_observed(doc["d3"]),
+                                     harness=HARNESS, apply_env=False)
     assert not out.exists()
     bad = _manifest_doc("L", audit_seeds=SEEDS[:-1])
     with pytest.raises(R.RunnerError, match="audit_seeds"):
@@ -800,7 +812,7 @@ def test_search_limit_hit_raises_as_infrastructure_stop_not_training_failure(tmp
     assert term["error"] == "WorkerLimitHit"
     assert Path(term["private_error_path"]).is_file()
     # Not retried automatically.
-    with pytest.raises(R.RunnerError, match="infrastructure STOP|verified infrastructure cause"):
+    with pytest.raises(R.RunnerError, match="infrastructure stop class|infrastructure STOP|verified infrastructure"):
         R.check_retry_allowed(Path(term["out_dir"]) / "terminal.json",
                               manifest_sha256=term["manifest_sha256"], attempt=2,
                               max_attempts=2)
@@ -818,8 +830,278 @@ def test_synchronous_budget_stop_and_manifest_bindings_required(tmp_path):
     with pytest.raises(R.RunnerError, match="bindings"):
         R.validate_manifest(missing, base_dir=tmp_path, repo_root=REPO)
     bad = _manifest_doc("F", x_model_path=tmp_path / "x.json", x_model_sha="b" * 64)
-    bad["a4"]["bindings"]["x_model_sha256"] = "c" * 64
-    with pytest.raises(R.RunnerError, match="x_model_sha256"):
+    bad["a4"]["bindings"]["x_model"]["sha256"] = "c" * 64
+    with pytest.raises(R.RunnerError, match="x_model"):
         R.validate_manifest(bad, base_dir=tmp_path, repo_root=REPO)
 
 
+
+
+# --------------------------------------------------------------------------- local/20261216-18 planted cases
+
+def test_card18_launcher_job_id_exposure_and_reconciled_spending(tmp_path):
+    doc = _manifest_doc("L", max_attempts=2)
+    term = _run(tmp_path, "card18-identity", doc, job_id="launcher-real-job-17")
+    assert term["status"] == "COMPLETE"
+    assert term["job_id"] == "launcher-real-job-17"
+    assert term["manifest_sha256"][:16] not in term["job_id"]
+    assert term["spending_reconciled"] is True
+    spending = term["spending"]
+    assert spending["reconciled"] is True
+    assert spending["worker_runs"] == 20
+    # Scripted deterministic manager makes no charged LLM request; 60 controller decisions are not requests.
+    assert term["decide_calls"] >= 60
+    assert spending["manager_requests"] == 0
+    assert spending["manager_requests"] != term["decide_calls"]
+    for field in ("worker_runs", "manager_requests"):
+        counts = spending["counts"][field]
+        assert len(counts) >= 2 and len(set(counts.values())) == 1
+    exp = term["exposure"]
+    assert exp["known"] is True and exp["prompts_sent"] == 0 and exp["model_replies"] == 0
+    assert exp["worker_results"] == 20 and exp["scientific_access"] is True
+    ledger = Path(term["campaign_dir"]) / "a4_ledger.jsonl"
+    assert term["prediction_ledger_sha256"] == _sha_file(ledger)
+    assert term["forecast_ledger_sha256"] == _sha_file(ledger)
+    # No launcher id: the campaign does not start.
+    path = tmp_path / "manifest-no-job.json"
+    sha = _write_manifest(path, _manifest_doc("L", max_attempts=2))
+    out = tmp_path / "no-job-out"
+    with pytest.raises(R.RunnerError, match="job_id"):
+        R.run_campaign_from_manifest(path, out, manifest_sha256=sha,
+                                     observed=_observed(_manifest_doc("L")["d3"]),
+                                     harness=HARNESS, apply_env=False,
+                                     worker_factory=lambda n, s: SeededConfigMetricWorker(n),
+                                     manager_factory=lambda m, s, r: ScriptedRandomManager(
+                                         "digits_mlp", seed=s, repetition=r),
+                                     tokenizers=_tokenizers())
+    assert not out.exists()
+    # Unreadable records make spending unreconciled and exposure unknown, never zero/true literals.
+    spending_unknown, exposure_unknown = R.measure_spending_and_exposure(
+        tmp_path / "missing-campaign", tmp_path / "missing-summary.json")
+    assert spending_unknown["reconciled"] is False and exposure_unknown["known"] is False
+    assert exposure_unknown["prompts_sent"] == "unknown"
+    assert exposure_unknown["scientific_exposure"] == "unknown"
+
+
+def test_card18_input_bindings_files_and_sealed_output_hashes(tmp_path, sidecar):
+    sc, url = sidecar
+    model_path, model_sha = _write_x_model(tmp_path)
+    terms = {}
+    for arm in ("F", "X"):
+        doc = _manifest_doc(arm, sidecar_url=url, sidecar_digest=sc.digest,
+                            x_model_path=model_path, x_model_sha=model_sha,
+                            seed=7333, arm_order=["F", "X"])
+        terms[arm] = _run(tmp_path, f"bind-{arm}", doc)
+        assert terms[arm]["status"] == "COMPLETE", terms[arm]["error"]
+        term = terms[arm]
+        cdir = Path(term["campaign_dir"])
+        assert term["prediction_ledger_sha256"] == _sha_file(cdir / "a4_ledger.jsonl")
+        assert term["shadow_sha256"] == _sha_file(cdir / "shadow.jsonl")
+        assert set(term["bindings"]) == set(R.BINDING_FIELDS)
+        for field, entry in term["bindings"].items():
+            assert entry["sha256"] == _sha_file(entry["path"])
+        snapshot = json.loads((cdir / "snapshots" / "final.json").read_text())
+        assert term["start_files_sha256"] == config_sha256(snapshot["start_config"])
+    assert terms["F"]["start_files_sha256"] == terms["X"]["start_files_sha256"]
+    # A changed input binding file refuses before the attempt directory exists.
+    bad_doc = _manifest_doc("F", sidecar_url=url, sidecar_digest=sc.digest,
+                            x_model_path=model_path, x_model_sha=model_sha, seed=7444)
+    donor = tmp_path / "donor-late.json"
+    donor.write_text("{}\n")
+    bad_doc["a4"]["bindings"]["donor_counts"] = {"path": str(donor), "sha256": _sha_file(donor)}
+    mpath = tmp_path / "manifest-donor.json"
+    sha = _write_manifest(mpath, bad_doc)
+    donor.write_text('{"changed": true}\n')
+    refused = tmp_path / "donor-refused"
+    with pytest.raises(R.RunnerError, match="input binding file donor_counts sha256"):
+        R.run_campaign_from_manifest(
+            mpath, refused, manifest_sha256=sha, job_id="launcher-donor",
+            observed=_observed(bad_doc["d3"]), harness=HARNESS, apply_env=False,
+            worker_factory=lambda n, s: SeededConfigMetricWorker(n),
+            manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
+            tokenizers=_tokenizers())
+    assert not refused.exists()
+    # The audit plan carries the sealed output digests and refuses a changed file before any fit.
+    plan = AP.build_pilot_audit_plan([Path(terms["F"]["campaign_dir"]),
+                                      Path(terms["X"]["campaign_dir"])])
+    for row in plan["campaigns"]:
+        cdir = Path(row["campaign_dir"])
+        assert row["prediction_ledger_sha256"] == _sha_file(cdir / "a4_ledger.jsonl")
+        assert row["shadow_sha256"] == _sha_file(cdir / "shadow.jsonl")
+        assert row["start_files_sha256"] == row["configs"][0]["config_sha256"]
+
+
+def test_card18_budget_guard_reserves_worst_case_and_batch_style_limits(tmp_path):
+    with pytest.raises(R.BudgetStop, match="pair_hours"):
+        R.BudgetGuard({"pair_hours_first": 0.1, "charged_runs_first": 10,
+                       "manager_requests_first": 10}, 1).check("worker_run")
+    with pytest.raises(R.BudgetStop, match="pair_hours"):
+        R.BudgetGuard({"pair_hours_first": 0.1, "charged_runs_first": 10,
+                       "manager_requests_first": 10}, 1).check("manager_request")
+    guard = R.BudgetGuard({"pair_hours_first": 0.2, "charged_runs_first": 10,
+                           "manager_requests_first": 10}, 1)
+    assert guard._reserve_hours("worker_run") == pytest.approx(R.SEARCH_RUN_LIMIT_S / 3600.0)
+    assert guard._reserve_hours("manager_request") == pytest.approx(R.MANAGER_REQUEST_TIMEOUT_S / 3600.0)
+    guard.check("worker_run")
+    guard.charge("worker_run", 0.001)
+    # Limits and prior use pass outside the manifest bytes; a zero run bound stops before the run.
+    doc = _manifest_doc("L", max_attempts=2)
+    assert "limits" not in doc["a4"] and "usage" not in doc["a4"]
+    term = _run(tmp_path, "card18-budget", doc,
+                limits={"charged_runs_first": 0, "charged_runs_retry": 0,
+                        "manager_requests_first": 80, "manager_requests_retry": 80,
+                        "pair_hours_first": 25.1, "pair_hours_retry": 2.5},
+                prior_usage={"charged_runs_first": 0, "manager_requests_first": 0,
+                             "pair_hours_first": 0.0})
+    assert term["status"] == "BUDGET_STOP" and term["stop_class"] == "budget_stop"
+    assert term["spending"]["worker_runs"] == 0 and term["spending"]["manager_requests"] == 0
+    assert all(len(v) >= 2 for v in term["spending"]["counts"].values())
+    assert term["spending_reconciled"] == term["spending"]["reconciled"]
+
+
+def test_card18_unknown_stop_is_scientific_on_real_runner(tmp_path):
+    class KeyErrorManager:
+        mode = "keyerror_manager"
+        deterministic = True
+
+        def propose_next_trial(self, status, memory_context, node_spec):
+            raise KeyError("mapping")
+
+    class InputMismatchManager:
+        mode = "input_mismatch_manager"
+        deterministic = True
+
+        def propose_next_trial(self, status, memory_context, node_spec):
+            raise R.ScienceStop("input_mismatch", "F and X action inputs not equal before step 2")
+
+    key_term = _run(tmp_path, "card18-keyerror", _manifest_doc("L", max_attempts=2),
+                    manager_factory=lambda m, s, r: KeyErrorManager())
+    assert key_term["status"] == "STOP"
+    assert key_term["stop_class"] == R.DEFAULT_UNCLASSIFIED_STOP_CLASS
+    assert key_term["stop_class"] not in R.OPERATIONAL_STOP_CLASSES
+    assert key_term["stop_class"] != "digest_or_pin_drift"
+    assert isinstance(key_term["error"], str) and "KeyError" in key_term["error"]
+    mismatch = _run(tmp_path, "card18-mismatch", _manifest_doc("L", max_attempts=2),
+                    manager_factory=lambda m, s, r: InputMismatchManager())
+    assert mismatch["status"] == "STOP" and mismatch["stop_class"] == "input_mismatch"
+    assert mismatch["stop_class"] not in R.OPERATIONAL_STOP_CLASSES
+
+
+def test_card18_early_final_snapshots_limit_budget_and_lost_service(tmp_path, sidecar):
+    sc, url = sidecar
+    model_path, model_sha = _write_x_model(tmp_path)
+    from autoresearch.worker.base import WorkerResult
+
+    class LimitAfterOne(SeededConfigMetricWorker):
+        def __init__(self, node):
+            super().__init__(node)
+            self.calls = 0
+
+        def _run(self, proposal, node_spec, budget_index):
+            self.calls += 1
+            if self.calls > 1:
+                return WorkerResult(worker_mode=self.mode, changed_files=(), success=False,
+                                    parsed_metrics={}, raw_log_ref="", patch_ref="",
+                                    git_commit_before="b", git_commit_after="b",
+                                    failure_message="run_command timed out after 600.0s")
+            return super().run_trial(proposal, node_spec, budget_index)
+
+        def run_trial(self, proposal, node_spec, budget_index):
+            return self._run(proposal, node_spec, budget_index)
+
+        def run_trial_at_seed(self, proposal, node_spec, budget_index, **kw):
+            return self._run(proposal, node_spec, budget_index)
+
+    base = _manifest_doc("F", sidecar_url=url, sidecar_digest=sc.digest,
+                         x_model_path=model_path, x_model_sha=model_sha, seed=7555,
+                         arm_order=["F", "X"], max_attempts=2)
+    # Limit hit: valid early incumbent snapshot.
+    limit_term = _run(tmp_path, "early-limit", base,
+                      worker_factory=lambda n, s: LimitAfterOne(n))
+    assert limit_term["status"] == "INFRASTRUCTURE_STOP" and limit_term["stop_class"] == "limit_hit"
+    limit_final = Path(limit_term["campaign_dir"]) / "snapshots" / "final.json"
+    assert limit_final.is_file()
+    snap = G6.load_snapshot(limit_final, arm="F", node="digits_mlp", repetition=0,
+                            instance_id="digits_mlp__s7555")
+    assert snap["final"] is True and snap["ended_on"] == "stop"
+    assert snap["incumbent_config"] and snap["start_config"]
+    # Budget STOP: valid early incumbent snapshot.
+    budget_term = _run(tmp_path, "early-budget", base,
+                       limits={"charged_runs_first": 1, "charged_runs_retry": 1,
+                               "manager_requests_first": 80, "manager_requests_retry": 80,
+                               "pair_hours_first": 25.1, "pair_hours_retry": 2.5},
+                       prior_usage={"charged_runs_first": 0, "manager_requests_first": 0,
+                                    "pair_hours_first": 0.0})
+    assert budget_term["status"] == "BUDGET_STOP"
+    budget_final = Path(budget_term["campaign_dir"]) / "snapshots" / "final.json"
+    assert budget_final.is_file()
+    G6.load_snapshot(budget_final, arm="F", node="digits_mlp", repetition=0,
+                     instance_id="digits_mlp__s7555")
+    # Lost service after one trial: valid early incumbent snapshot.
+    class LoseAfterOneManager:
+        mode = "lose_after_one"
+        deterministic = True
+
+        def __init__(self, inner):
+            self.inner, self.calls = inner, 0
+
+        def propose_next_trial(self, status, memory_context, node_spec):
+            self.calls += 1
+            if self.calls > 1:
+                from r1.c3.d3_sidecar import SidecarLost
+                raise SidecarLost("synthetic service loss")
+            return self.inner.propose_next_trial(status, memory_context, node_spec)
+
+    lost_term = _run(tmp_path, "early-lost", base,
+                     manager_factory=lambda m, s, r: LoseAfterOneManager(
+                         ScriptedRandomManager("digits_mlp", seed=s, repetition=r)))
+    assert lost_term["status"] == "INFRASTRUCTURE_STOP" and lost_term["stop_class"] == "service_lost"
+    lost_final = Path(lost_term["campaign_dir"]) / "snapshots" / "final.json"
+    assert lost_final.is_file()
+    snap_lost = G6.load_snapshot(lost_final, arm="F", node="digits_mlp", repetition=0,
+                                 instance_id="digits_mlp__s7555")
+    assert snap_lost["final"] is True and snap_lost["ended_on"] == "stop"
+    assert snap_lost["incumbent_config"] != snap_lost["start_config"] or snap_lost["w"] == 0
+
+
+def test_card18_superseded_attempt_never_enters_audit_plan(tmp_path, sidecar):
+    sc, url = sidecar
+    model_path, model_sha = _write_x_model(tmp_path)
+    doc = _manifest_doc("F", sidecar_url=url, sidecar_digest=sc.digest,
+                        x_model_path=model_path, x_model_sha=model_sha, seed=7666,
+                        arm_order=["F", "X"], max_attempts=2)
+    mpath = tmp_path / "manifest-supersede.json"
+    sha = _write_manifest(mpath, doc)
+    base_observed = _observed(doc["d3"])
+
+    class LoseFirstManager:
+        mode = "lose_first"
+        deterministic = True
+
+        def propose_next_trial(self, status, memory_context, node_spec):
+            from r1.c3.d3_sidecar import SidecarLost
+            raise SidecarLost("synthetic first-attempt loss")
+
+    cid, arm = "digits_mlp__s7666", "F"
+    a1 = tmp_path / "attempts" / cid / arm / "attempt-01"
+    a2 = tmp_path / "attempts" / cid / arm / "attempt-02"
+    term1 = R.run_campaign_from_manifest(
+        mpath, a1, manifest_sha256=sha, job_id="launcher-supersede-1",
+        observed=base_observed, harness=HARNESS, apply_env=False,
+        worker_factory=lambda n, s: SeededConfigMetricWorker(n),
+        manager_factory=lambda m, s, r: LoseFirstManager(), tokenizers=_tokenizers())
+    assert term1["status"] == "INFRASTRUCTURE_STOP" and term1["stop_class"] == "service_lost"
+    assert (Path(term1["campaign_dir"]) / "snapshots" / "final.json").is_file()
+    term2 = R.run_campaign_from_manifest(
+        mpath, a2, manifest_sha256=sha, attempt=2, prior_terminal=a1 / "terminal.json",
+        job_id="launcher-supersede-2", observed=base_observed, harness=HARNESS,
+        apply_env=False, worker_factory=lambda n, s: SeededConfigMetricWorker(n),
+        manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
+        tokenizers=_tokenizers())
+    assert term2["status"] == "COMPLETE"
+    plan = AP.build_pilot_audit_plan([Path(term2["campaign_dir"])])
+    assert plan["campaign_count"] == 1 and plan["campaigns"][0]["attempt"] == 2
+    with pytest.raises(AP.AuditPlanError, match="superseded"):
+        AP.build_pilot_audit_plan([Path(term1["campaign_dir"])])
+    with pytest.raises(AP.AuditPlanError, match="superseded"):
+        AP.build_pilot_audit_plan([Path(term1["campaign_dir"]), Path(term2["campaign_dir"])])

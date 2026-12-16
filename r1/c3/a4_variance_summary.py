@@ -309,8 +309,10 @@ def _upper_planning_sd(task_variances: list[float], dfs: list[int]) -> tuple[flo
     return math.sqrt(pooled_variance), math.sqrt(upper_variance), df_eff
 
 
-def summarize_audits(audits: Mapping[str, Any], roster: Mapping[str, Any] | None = None) -> dict:
+def summarize_audits(audits: Mapping[str, Any], roster: Mapping[str, Any] | None) -> dict:
     """Return the blinded variance summary; never include uncentred/arm values."""
+    if roster is None:
+        raise VarianceSummaryError("the roster is required; a summary without it is refused")
     diffs, support, failures, missing_by, missing_arm_count, has_roster, seeded = \
         _paired_differences(audits, roster)
     task_rows: list[dict[str, Any]] = []
@@ -381,30 +383,26 @@ def summarize_audits(audits: Mapping[str, Any], roster: Mapping[str, Any] | None
             "total_missing_arms": int(missing_arm_count),
         }
         summary["missing_by_task_arm_cause"] = nested_missing
-    if reliable and not degenerate:
+    if status == "OK":
         rms, upper_sd, df_eff = _upper_planning_sd([float(v) for v in task_vars], task_dfs)
         pooled_variance = math.fsum(float(v) for v in task_vars) / N_TASKS
         lower_chi2 = float(stats.chi2.ppf(UPPER_CHI2_QUANTILE, df_eff))
         upper_variance = pooled_variance * df_eff / lower_chi2
+        n_per_task, starts_total, power_at_n = _planning_starts(upper_sd)
         summary.update({
             "pooled_rms_sd": _q(rms),
             "satterthwaite_df": _q(df_eff),
             "upper_90_variance_allowance": _q(upper_variance),
             "upper_planning_sd": _q(upper_sd),
+            "starts_per_task": int(n_per_task),
+            "starts_total": int(starts_total),
+            "planning_power": _q(power_at_n),
         })
-        if status == "OK":
-            n_per_task, starts_total, power_at_n = _planning_starts(upper_sd)
-            summary.update({
-                "starts_per_task": int(n_per_task),
-                "starts_total": int(starts_total),
-                "planning_power": _q(power_at_n),
-            })
-        # Blinded sensitivity (always when all seven variances are reliable)
+        # Blinded sensitivity (only for a complete reliable OK summary)
         largest_i = max(range(N_TASKS), key=lambda i: float(task_vars[i]))
         smallest_i = min(range(N_TASKS), key=lambda i: float(task_vars[i]))
-        lo_task, hi_task = None, None
-        lot_min, lot_max = None, None
-        # leave-one-task-out using six variances: equal weight over the six remaining tasks
+        lot_min = lot_max = None
+        lo_task = hi_task = None
         def upper_sd_for(vs: list[float], ds: list[int]) -> float:
             if len(vs) == 0 or any(v <= 0 or not math.isfinite(v) for v in vs) or any(d <= 0 for d in ds):
                 raise VarianceSummaryError("leave-out variance not estimable")
@@ -470,14 +468,12 @@ def summarize_audits(audits: Mapping[str, Any], roster: Mapping[str, Any] | None
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--audits", required=True, type=Path)
-    ap.add_argument("--roster", type=Path)
+    ap.add_argument("--roster", required=True, type=Path)
     ap.add_argument("--out", type=Path)
     args = ap.parse_args(argv)
     try:
-        roster = None
-        if args.roster is not None:
-            roster = _strict_json(Path(args.roster).read_bytes(), "roster")
-            RS.check_roster(roster)
+        roster = _strict_json(Path(args.roster).read_bytes(), "roster")
+        RS.check_roster(roster)
         summary = summarize_audits(load_audits(args.audits), roster)
         raw = _canonical(summary)
         if args.out is not None:
