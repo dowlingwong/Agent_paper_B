@@ -1,7 +1,5 @@
 # Paper B §4A · variance pilot F and X · stage record v3
 
-DRAFT. Fields in {{...}} are filled from compute -24. Not submitted.
-
 Case 20261216-b-4a-variance-pilot-v3. Design v1.0, case 20261216-b-4a-matched-design-v1, accepted 16 Dec 2026. Supersedes v2 (request digest b429f00610cf…, REVISE) and v1 (322d4ecaa9e3…, REVISE). Nothing is reserved or launched.
 
 ## 1. Operation and what this approval covers
@@ -29,9 +27,9 @@ Donor support fails by counts alone: fine map 10 of 24 reachable cells and 14 of
 | **1** Arms reconciled once | N needs 112 verified arms and 56 complete pairs, eight per task. Verified means: audit seeds present and equal, start and final configuration digests present and valid, start digest equal to the start record, ten audited differences complete, Y recomputed from them and the fixed task sigma. A missing digest has its own code and never matches. Divergent audits are refused. Valid plus missing arms must give 112 | local -20, planted cases: no `audit_seeds`, both digests missing, Y changed |
 | **2** Reliability of the variance | any deletion of one start that leaves a zero, non-finite or uncomputable variance gives `UNRELIABLE_VARIANCE`: no N, no planning SD, no sensitivity. No further threshold | local -20, planted: seven equal differences and one large loss |
 | **3** Failure fields | closed list of codes, anything else is `other` | local -20, sentinel in status and error texts absent from the output |
-| **4** Search deadline | the wrapper runs each call of both worker methods in its own process group and measures 600 s itself. Late success, late exception and a hanging call all end as limit hit; the group is killed. No message text and no worker attribute is used. The batch halts at once, charges and partial records stay, no acknowledgment and no retry pass it. Divergence stays charged and unpromoted; early valid incumbents are audited | local -20; scripted run {{limit hit}} |
-| **5** Audit work and pair-hours | the plan has 1,680 fits (shared start fits), ceiling 2,240. Fits are counted before they start, so interrupted ones count. A repeat is admitted only if the remaining fits and CPU seconds cover it. An unknown CPU use after a hard kill is a refusal. The zero-exposure CPU admission retry is a separate case. Pair-hours are the wall clock of the two cards, service time, waits, setup and cleanup included, over all jobs on the root; a deadline from the remainder ends the batch | local -20, -21; compute -23; scripted run {{interrupted audit, two jobs}} |
-| **6** Receipts | eight compact receipts with command and digest. The digests of all forecast ledgers are published in a commit on GitHub before the first audit fit; the audit fetches that commit and refuses without it | compute -23, `receipts.json` {{digest}} |
+| **4** Search deadline | the wrapper runs each call of both worker methods in its own process group and measures 600 s itself. Late success, late exception and a hanging call all end as limit hit; the group is killed. No message text and no worker attribute is used. The batch halts at once, charges and partial records stay, no acknowledgment and no retry pass it. Divergence stays charged and unpromoted; early valid incumbents are audited | local -20; scripted run: the hit halts the batch (`SCIENCE_STOP`); a rerun with the acknowledgment of exactly that record stays halted, no attempt |
+| **5** Audit work and pair-hours | the plan has 1,680 fits (shared start fits), ceiling 2,240. Fits are counted before they start, so interrupted ones count. A repeat is admitted only if the remaining fits and CPU seconds cover it. An unknown CPU use after a hard kill is a refusal. The zero-exposure CPU admission retry is a separate case. Pair-hours are the wall clock of the two cards, service time, waits, setup and cleanup included, over all jobs on the root; a deadline from the remainder ends the batch. No run starts unless open start records of both services exist and name living processes; the start script writes them before a model loads. The CPU bound of a repeated audit is computed from the interrupted one, not chosen by hand | local -20, -21; compute -23, -24; scripted run: hours of earlier jobs carried (0.0018, 0.0039, 0.0064 h); used root without the value refused; interrupted audit with 1 fit: repeat refused at 59 of 60 fits, admitted at 60 of 60; hard kill without CPU record refused |
+| **6** Receipts | eight compact receipts with command and digest. The digests of all forecast ledgers are published in a commit on GitHub before the first audit fit; the audit fetches that commit and refuses without it | compute -23, -24, `receipts.json` 9433a791795484db17e9495b6240f62b73777b7baf07156797e51da3c4a45d3c |
 
 Kept as you accepted: branch F and X, reduced X, first pair, centring, equal-task weights, sizing rule, fixed core set in principle. Failures and superseded digests of v1 and v2 are listed in the receipts.
 
@@ -51,11 +49,12 @@ Kept as you accepted: branch F and X, reduced X, first pair, centring, equal-tas
 | Pin file, first pair | 6d3c2e75cccb740fd5a1bbff28552d73d140ef369ae6730cc67008f61479ad90; differs only in the admitted ids (2) and the audit fits (40) |
 | Ordered manifest digests | all: 4ea91be788b2641c9c0c0d3dffc24becf43e977a232a10bf8f3eb7c3f761e4c3; first pair: 7293965fb6b8d2d6eb90fbef24ca2d7540a60dc048cd4496e03875703c379b10 |
 | Launch wrapper, lease wrapper | d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b, 409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26 |
-| Job entry point, start check | {{new after compute -24, was 70d58eef}}, e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124 |
-| Scripts: first pair, continuation, resume, audit, summary, publication | c4b6eace…, b4881760…, 79ab1aeb…, de4fc433…, 72b38578…, e469a9a0…; full digests in reports compute -21 to -23 |
+| Job entry point, start check | fb98178e8ae559508b3b574001fd4fe0444358e0621b3372a3c2575f257e793d, e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124 |
+| Scripts: first pair, continuation, resume, audit, summary, publication | c4b6eace…, b4881760…, 79ab1aeb…, de4fc433…, 72b38578…, e469a9a0…; full digests in reports compute -21 to -24 |
+| Service start, service stop | 0ff377f4f55345adc4d024663dff3ccb98446d5269bb7fd6234395f3fd9a1f95, 48b84e6b7b3ea928cba12d51fe06cb3c34a7c0fa742e0940512d2edd682b7435 |
 | Output root | `/work/dwong/pbc-20261216-19-a4` |
 
-Inputs of this case: {{list}}. Full code is on main.
+Inputs of this case: this record, your ruling on v2, the design ruling, the summary program, excerpts of runner, batch, audit and job script for points 4 and 5, the eight receipts and the first-pair pin file. Full code is on main.
 
 Campaign: 20 charged runs, 80 manager requests, two verify runs. Both arms run the released controller; only the forecast source differs.
 
@@ -69,9 +68,11 @@ Campaign: 20 charged runs, 80 manager requests, two verify runs. Both arms run t
 | Audit fits | 2,240 | none | 2,240 |
 | Audit CPU-hours | 4.3 | within the 4.3 | 4.3 |
 
-The 224 runs and 896 requests are the retry column, at most 10 % of the first attempts. They are part of the requested total, not an addition to it. Central expectation: 7.9 pair-hours and 1.84 audit CPU-hours. At a limit the batch stops and reports.
+The 224 runs and 896 requests are the retry column, at most 10 % of the first attempts. They are part of the requested total, not an addition to it. Central expectation: about 10 pair-hours (compute -25, 321.6 s per campaign from L40S token rates; v2 said 7.9) and 1.84 audit CPU-hours. If every campaign used all 80 requests, 112 campaigns would need about 30.6 hours; the ceiling is not raised for that. At a limit the batch stops and reports, and an incomplete pilot gives no N.
 
 The audit plan needs 1,680 fits: ten at each of 56 starts and ten at each of 112 final configurations. An audit interrupted by the host may be repeated once from the beginning, with the same seeds, only if the fits left under 2,240 and the CPU seconds left under 4.3 hours cover the whole plan. So it can be repeated after at most 560 started fits; later than that the batch stops and the question comes to you. Only the complete audit is used. The interrupted one stays sealed and is compared by digest only.
+
+Used so far under this stage: nothing. Before it, compute -17 ran both services once for 187 s (0.052 pair-hours) for the placement check; that is engineering and not part of these totals.
 
 Storage: 110 MiB and 26,196 entries expected. Before every start and resume the root must have twice the remaining need in free bytes and in free entries.
 
@@ -83,7 +84,9 @@ deepthought2, card 0 proposer, card 1 sidecar, one campaign at a time, both arms
 
 ## 7. First pair
 
-As you accepted: the first pair of the drawn order, unchanged production conditions, technical checks without outcome values (both terminal records, digests, ledgers, counts, time). The pair stays in the pilot. If the checks pass, the batch goes on under the same approval. A resume keeps this boundary: it takes the phase as an argument, uses the pin file of that phase, and refuses the full phase unless both campaigns are COMPLETE and a continuation was started. Shown in one scripted run through the real scripts (two starts, loss of a service in the second campaign, a limit hit, an interrupted audit, resume, refused early full resume, continuation, audit, summary without N, publication list without any outcome value): {{n of n}} checks.
+As you accepted: the first pair of the drawn order, unchanged production conditions, technical checks without outcome values (both terminal records, digests, ledgers, counts, time). The pair stays in the pilot. If the checks pass, the batch goes on under the same approval. A resume keeps this boundary: it takes the phase as an argument, uses the pin file of that phase, and refuses the full phase unless both campaigns are COMPLETE and a continuation was started. Shown in one scripted run through the real scripts (two starts, loss of a service in the second campaign, a limit hit, an interrupted audit, resume, refused early full resume, continuation, audit, summary without N, publication list without any outcome value): 82 of 82 checks.
+
+Not shown before the launch: the new start script with the real models. It starts the same commands as compute -17 and checks the digest the A5 service reports. If it fails, no campaign has started; the time counts as pair-hours.
 
 ## 8. Closed A5 forecast file
 
