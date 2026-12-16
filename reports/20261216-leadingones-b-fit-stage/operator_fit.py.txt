@@ -1,0 +1,71 @@
+"""LeadingOnes B: the one approved fit-and-store operation. Usage (cwd = clean source checkout):
+python -B operator_fit.py.txt MANIFEST.json EXPECTED_MANIFEST_SHA256
+Stores price-independent predictions only. Computes no validation gain, price tag, label or score."""
+import hashlib, json, os, shutil, subprocess, sys, time, resource
+from pathlib import Path
+
+
+def sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def need(ok, why):
+    if not ok:
+        raise SystemExit("STOP: " + why)
+
+
+def put(path, obj):
+    with path.open("x") as f:
+        json.dump(obj, f, sort_keys=True, indent=1)
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def git(*a):
+    return subprocess.check_output(["git", "--no-optional-locks", *a]).decode().strip()
+
+
+def main():
+    need(len(sys.argv) == 3, "two arguments required")
+    man, expected = Path(sys.argv[1]).resolve(), sys.argv[2]
+    need(sha(man) == expected, "manifest digest")
+    m = json.loads(man.read_text())
+    need(sha(__file__) == m["operator_sha256"], "operator digest")
+    src = Path.cwd().resolve()
+    need(git("rev-parse", "--show-toplevel") == str(src), "run from the checkout root")
+    need(git("rev-parse", "HEAD") == m["source_commit"], "source commit")
+    need(git("status", "--porcelain", "--untracked-files=all") == "", "dirty checkout")
+    for rel, want in m["source_sha256"].items():
+        need(sha(src / rel) == want, "source bytes " + rel)
+    base = Path(m["output_root"])
+    need(base.is_dir() and base.resolve() == base, "output root")
+    need(shutil.disk_usage(base).free >= m["outstanding_bytes"] + (6 << 30), "storage")
+    sys.path.insert(0, str(src))
+    from r1.c3 import dacbench_screen as s
+    need(Path(s.__file__).resolve() == src / "r1/c3/dacbench_screen.py", "imported module")
+    parent = base / expected
+    parent.mkdir(mode=0o700)                      # exists already = the attempt is spent
+    put(parent / "attempt-01.intent.json", dict(manifest=expected, source=m["source_commit"], started=time.time(), pid=os.getpid()))
+    status, error, receipt = "FAILED", None, None
+    try:
+        receipt = s.write_predictions(parent / "attempt-01", approved_runtime=m["approved_runtime"], approved_ledger=m["approved_ledger"])
+        need(receipt["rows"] == 3072 and receipt["offers"] == 2621440, "coverage")
+        status = "DONE"
+    except BaseException as exc:
+        error = type(exc).__name__ + ": " + str(exc)
+        raise
+    finally:
+        out = parent / "attempt-01"
+        files = {p.name: sha(p) for p in sorted(out.iterdir())} if out.is_dir() else {}
+        u = resource.getrusage(resource.RUSAGE_SELF)
+        put(parent / "attempt-01.terminal.json", dict(manifest=expected, status=status, error=error, files=files, ended=time.time(),
+            cpu_seconds=u.ru_utime + u.ru_stime, max_rss_kib=u.ru_maxrss))
+        for p in list(out.iterdir()) if out.is_dir() else []:
+            p.chmod(0o400)
+        if out.is_dir():
+            out.chmod(0o500)
+    print(json.dumps(dict(status=status, files=files), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
