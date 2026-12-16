@@ -1,27 +1,56 @@
-"""Synthetic single-campaign runner tests for §4A (local/20261216-10).
+"""Synthetic tests for the §4A runner over the released D.3b path (local/20261216-11).
 
-Synthetic proposer, config-metric worker and fake local sidecar only; no real campaign.
+Fake sidecar, scripted proposer and config-metric worker only; no real campaign, model
+service, protected read or launch.  Covers card checks (a)-(e), the released recorder
+acceptance, OpenML cache refusal, proposer/digest refusal, sidecar waiting events,
+infrastructure-STOP retry admission and the pilot audit-plan builder.
 """
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
-import socket
 from pathlib import Path
 
-import numpy as np
 import pytest
 
+from r1.c3 import a4_audit_plan as AP
 from r1.c3 import a4_campaign_runner as R
 from r1.c3 import a4_live_binding as LB
 from r1.c3 import live_ablation as LA
+from r1.c3.d3 import adapter as A
+from r1.c3.d3 import audit as G6
+from r1.c3.d3.campaign_chunk import ChunkSpec
+from r1.c3.d3.learned import FrozenA5Pin
+from r1.c3.d3.snapshots import RecordingController, SnapshotRecorder, config_sha256
+from r1.c3.d3_sidecar import D3SidecarRuleController
 from r1.c3.serve import FakeLoader, Pin, Sidecar, write_fake_pin
+from r1.c3.train import serialize as SER
 from r1.c3.train.serialize import POOL
 from r1.headroom.scripted_manager import ScriptedRandomManager
-from r1.tests.c3_campaign_fixtures import SeededConfigMetricWorker
+from r1.tests.c3_campaign_fixtures import HARNESS, SeededConfigMetricWorker
+
+def _harness_has_d3b_verify_seed_base() -> bool:
+    from r1.harness import import_harness
+    import_harness()
+    from autoresearch.control_plane.campaign import run_real_campaign
+    return "verify_seed_base" in inspect.signature(run_real_campaign).parameters
+
+
+if not _harness_has_d3b_verify_seed_base():
+    pytest.skip("released D.3b campaign path requires harness pin 9bb416805175149eb87b71f28d77530572aa4bce "
+                "(verify_seed_base); set AR_HARNESS_ROOT to the pinned D3b harness", allow_module_level=True)
 
 RAW = [0.1, 0.0, 0.0, 0.05, 0.1, 0.15, 0.2, 0.2, 0.1, 0.05, 0.03, 0.02]
-A1 = [0.3, 0.02, 0.03, 0.08, 0.15, 0.17, 0.10, 0.06, 0.05, 0.02, 0.01, 0.01]
+SEEDS = [3200001 + 2 * i for i in range(10)]
+CONSTANTS = "docs/r1/reports/d3_g2_20261127/d3_constants.json"
+NOISE = "results/r1/noise/D28_REPAIR_20261027/summary.json"
+PREDECL = "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261122.md"
+SPLIT = "r1/c3/splits/c3_p3_split_v1.json"
+
+
+def _sha_file(path: Path | str) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def _tokenizers():
@@ -29,181 +58,592 @@ def _tokenizers():
     return dict.fromkeys(POOL, tok)
 
 
-def _model_payload():
+def _model_payload() -> dict:
     features = list(LA.X_BASE_FEATURES) + list(LA.X_MISSING_INDICATORS) + ["mode_is_second"]
     base = list(LA.X_BASE_FEATURES)
     y = [1.0 / 12.0] * 12
-    x = [0.0] * len(features)
     return {
         "schema": LA.X_MODEL_SCHEMA, "mode": "reduced", "reason": "runner test",
         "features": features, "base_features": base,
         "modes": ["append_only_summary", "none"], "second_mode": "none",
         "k_neighbors": 20, "shrinkage": 10,
         "tasks": {"digits_mlp": {"means": [0.0] * len(base), "sds": [1.0] * len(base),
-                                 "ids": ["r1"], "X": [x], "Y": [y], "T": y}},
+                                 "ids": ["r1"], "X": [[0.0] * len(features)], "Y": [y], "T": y}},
     }
 
 
-def _write_model(tmp_path):
-    p = tmp_path / "x_model.json"
+def _write_x_model(tmp_path: Path) -> tuple[Path, str]:
+    path = tmp_path / "x_model.json"
     raw = (json.dumps(_model_payload(), sort_keys=True, separators=(",", ":")) + "\n").encode()
-    p.write_bytes(raw)
-    return p, hashlib.sha256(raw).hexdigest()
+    path.write_bytes(raw)
+    return path, hashlib.sha256(raw).hexdigest()
 
 
-def _free_port():
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
-
-
-def _write_manifest(path, *, arm, sidecar_url, sidecar_digest, x_model_path, x_model_sha,
-                    max_attempts=2, W=4, llm_cap=4):
+def _d3_doc(*, stage: str = "b", arms: list[str] | None = None, data_cache_root=None) -> dict:
+    if arms is None:
+        arms = ["A3", "A5"] if stage == "b" else list(A.D3A_ARMS)
     doc = {
-        "schema": R.SCHEMA, "arm": arm, "max_attempts": max_attempts,
-        "start": {"campaign_id": "syn-start-03", "task": "digits_mlp", "start_seed": 3,
-                  "memory_mode": "append_only_summary", "sigma_node": 0.005},
-        "budget": {"W": W, "llm_cap": llm_cap, "verify_runs": 2},
-        "pins": {
-            "sidecar": {"url": sidecar_url, "expected_digest": sidecar_digest, "fallback_probs": A1},
+        "schema": A.SCHEMA, "stage": stage, "campaign_model": "NVIDIA GeForce RTX 4090",
+        "campaign_model_source": {
+            "path": "docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_20261126.md",
+            "sha256": "b" * 64},
+        "proposer": {"model": "gemma4_31b", "alias": "gemma4_31b",
+                     "base_url": "http://127.0.0.1:18087/v1", "model_sha256": "a" * 64,
+                     "schema": "manager_proposal/v1", "temperature": 0.2, "thinking": False},
+        "harness_commit": A.HARNESS_PIN,
+        "constants": {"path": CONSTANTS, "sha256": _sha_file(REPO / CONSTANTS)},
+        "noise": {"path": NOISE, "sha256": _sha_file(REPO / NOISE)},
+        "predeclaration": {"path": PREDECL, "sha256": _sha_file(REPO / PREDECL)},
+        "split": {"path": SPLIT, "sha256": _sha_file(REPO / SPLIT)},
+        "W": 20, "llm_cap": 80, "trial_budget": 80, "memory_mode": "append_only_summary",
+        "verify_runs": 2, "verify_seed_base": 20000, "verify_split_policy": "vary",
+        "nodes": list(A.D3_NODES), "arms": list(arms),
+        "route": {"llama_server_sha256": "1" * 64},
+    }
+    if data_cache_root is not None:
+        doc["data_cache_root"] = str(data_cache_root)
+    return doc
+
+
+REPO = Path(A.REPO)
+
+
+def _manifest_doc(arm: str, *, sidecar_url: str = "http://127.0.0.1:18087",
+                  sidecar_digest: str = "a" * 64, x_model_path: Path | str = "",
+                  x_model_sha: str = "b" * 64, task: str = "digits_mlp", seed: int = 3,
+                  arm_order: list[str] | None = None, audit_seeds: list[int] | None = None,
+                  max_attempts: int = 2, data_cache_root=None) -> dict:
+    stage = "a" if arm == "L" else "b"
+    arms = list(A.D3A_ARMS) if stage == "a" else ["A3", "A5"]
+    d3 = _d3_doc(stage=stage, arms=arms, data_cache_root=data_cache_root)
+    pins: dict = {}
+    if arm in ("F", "X"):
+        pins = {
+            "sidecar": {"url": sidecar_url, "expected_digest": sidecar_digest},
             "x_model": {"path": str(x_model_path), "sha256": x_model_sha},
+        }
+    return {
+        "schema": R.SCHEMA, "d3": d3,
+        "a4": {
+            "arm": arm, "code_commit": "c" * 40,
+            "start": {"campaign_id": f"{task}__s{seed}", "task": task,
+                      "start_seed": seed, "repetition": 0},
+            "arm_order": list(arm_order or [arm]),
+            "audit_seeds": list(audit_seeds or SEEDS), "max_attempts": max_attempts,
+            "pins": pins,
         },
     }
-    path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
-    raw = path.read_bytes()
-    return hashlib.sha256(raw).hexdigest(), doc
 
 
-def _worker_factory(node_dir, seed):
-    return SeededConfigMetricWorker(node_dir)
+def _write_manifest(path: Path, doc: dict) -> str:
+    path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return _sha_file(path)
 
 
-def _proposer_factory(doc, seed, repetition):
-    return ScriptedRandomManager("digits_mlp", seed=seed, repetition=repetition)
+def _observed(d3_doc: dict) -> dict:
+    return {"model": d3_doc["campaign_model"], "proposer_model": d3_doc["proposer"]["model"],
+            "memory_check": "pass", "lease": True, "gpu_uuid": "GPU-test", "driver": "test",
+            "memory_total": 24564, "memory_free": 24000, "other_processes_start": 0,
+            "other_processes_end": 0, "request": "test", "scope": "test",
+            "environment_freeze": "test", "host_class": "test", "lease_path": "/tmp/test.lock",
+            "chunk_start_utc": "2026-12-16T00:00:00Z"}
 
 
-def test_runner_runs_single_F_campaign_with_terminal_and_shadow(tmp_path):
-    pin_path = write_fake_pin(tmp_path / "pin")
-    sc = Sidecar(Pin.load(pin_path), FakeLoader({"default": RAW}))
+def _run(tmp_path: Path, name: str, doc: dict, *, attempt: int = 1, prior_terminal=None,
+         apply_env: bool = False, observed=None, manifest_path: Path | None = None,
+         expected_sha: str | None = None, **kwargs) -> dict:
+    mpath = manifest_path or (tmp_path / f"manifest-{name}.json")
+    sha = _write_manifest(mpath, doc) if manifest_path is None else _sha_file(mpath)
+    return R.run_campaign_from_manifest(
+        mpath, tmp_path / f"out-{name}", manifest_sha256=expected_sha or sha,
+        attempt=attempt, prior_terminal=prior_terminal,
+        observed=observed if observed is not None else _observed(doc["d3"]),
+        worker_factory=kwargs.pop("worker_factory", lambda node, seed: SeededConfigMetricWorker(node)),
+        manager_factory=kwargs.pop(
+            "manager_factory",
+            lambda m, seed, rep: ScriptedRandomManager("digits_mlp", seed=seed, repetition=rep)),
+        tokenizers=kwargs.pop("tokenizers", _tokenizers()), harness=HARNESS,
+        apply_env=apply_env, **kwargs)
+
+
+@pytest.fixture()
+def sidecar(tmp_path):
+    pin = Pin.load(write_fake_pin(tmp_path / "pin"))
+    sc = Sidecar(pin, FakeLoader({"default": RAW}))
     url = sc.start()
-    model_path, model_sha = _write_model(tmp_path)
-    mpath = tmp_path / "manifest.json"
-    msha, _ = _write_manifest(mpath, arm="F", sidecar_url=url, sidecar_digest=sc.digest,
-                              x_model_path=model_path, x_model_sha=model_sha)
-    out = tmp_path / "attempt-01"
-    terminal = R.run_campaign_from_manifest(
-        mpath, out, manifest_sha256=msha, worker_factory=_worker_factory,
-        proposer_factory=_proposer_factory, tokenizers=_tokenizers())
-    assert terminal["schema"] == R.TERMINAL_SCHEMA and terminal["status"] == "COMPLETE"
-    assert terminal["arm"] == "F" and terminal["attempt"] == 1 and terminal["retry_allowed"] is False
-    assert terminal["records_written"] >= 1 and terminal["ledger_entries"] >= 1
-    assert terminal["shadow_records"] >= 1
-    for name in ("intent.json", "terminal.json", "ledger.jsonl", "shadow.jsonl", "events.jsonl",
-                 "trials.jsonl"):
-        assert (out / name).is_file(), name
-    assert json.loads((out / "intent.json").read_text())["manifest_sha256"] == msha
-    ledger = [json.loads(x) for x in (out / "ledger.jsonl").read_text().splitlines()]
-    shadows = [json.loads(x) for x in (out / "shadow.jsonl").read_text().splitlines()]
-    assert any(r["record"]["supplied_bin0"] == RAW[0] for r in ledger
-               if r["record"]["randomization"].get("prior_version"))
-    assert shadows and all(r["arm"] == "F" and r["shadow_arm"] == "X" for r in shadows)
-    assert all(r["epoch"] in ("E1", "E2") for r in shadows)
-    assert sc.calls >= 1
-    sc.stop()
+    try:
+        yield sc, url
+    finally:
+        try:
+            sc.stop()
+        except Exception:
+            pass
 
 
-def test_runner_X_and_L_arms_and_missing_shadow_targets(tmp_path):
-    pin_path = write_fake_pin(tmp_path / "pin")
-    sc = Sidecar(Pin.load(pin_path), FakeLoader({"default": RAW}))
+def _assert_manifest_refused(tmp_path: Path, doc: dict, exc_type, match: str | None = None):
+    path = tmp_path / "bad-manifest.json"
+    sha = _write_manifest(path, doc)
+    with pytest.raises(exc_type, match=match):
+        R.run_campaign_from_manifest(
+            path, tmp_path / "refused-out", manifest_sha256=sha,
+            observed=_observed(doc["d3"]), harness=HARNESS, apply_env=False,
+            worker_factory=lambda n, s: SeededConfigMetricWorker(n),
+            manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
+            tokenizers=_tokenizers())
+    assert not (tmp_path / "refused-out").exists()
+
+
+# --------------------------------------------------------------------------- (a)
+
+def test_released_A5_factory_and_new_F_arm_kwargs_match_except_controller_and_paths(
+        tmp_path, sidecar, monkeypatch):
+    sc, url = sidecar
+    model_path, model_sha = _write_x_model(tmp_path)
+    base = tmp_path / "base"
+    base.mkdir()
+    (base / "config.json").write_text("{}\n")
+    pin = FrozenA5Pin("A5", "fake@rev",
+                      {"adapter": {"path": str(base / "config.json"), "sha256": "d" * 64}},
+                      {"family": "kev", "base_path": str(base)})
+    d3_doc = _d3_doc(stage="b", arms=["A3", "A5"])
+    a4_doc = _manifest_doc("F", sidecar_url=url, sidecar_digest=pin.digest,
+                           x_model_path=model_path, x_model_sha=model_sha)
+    a4_doc["d3"] = d3_doc
+    seed = 3
+    calls = []
+    import r1.c3.d3_verify_namespaces as VN
+    monkeypatch.setattr(VN, "check_verify_namespaces", lambda base: calls.append(base))
+    monkeypatch.setattr(SER, "pool_tokenizers", lambda **kwargs: _tokenizers())
+
+    class DummyWorker:
+        mode = "dummy_worker"
+
+        def __init__(self, seed):
+            self.train_seed = self.split_seed = int(seed)
+
+    manager = object()
+
+    def manager_factory(manifest, seed, repetition):
+        return manager
+
+    def worker_factory(node_dir, seed):
+        return DummyWorker(seed)
+
+    # Released D3b A5 factory.
+    d3_manifest = A.load_manifest(d3_doc)
+    constants = A.load_constants(d3_manifest)
+    released = A.make_campaign_factory(
+        d3_manifest, constants, harness=HARNESS, apply_env=False,
+        manager_factory=manager_factory, worker_factory=worker_factory,
+        learned={"A5": A.LearnedArm("A5", pin, sidecar_url=url)})
+    spec_a5 = ChunkSpec(stage="b", arm="A5", node="digits_mlp", repetition=0,
+                        instance_seeds=(seed,), W=20, llm_cap=80, launcher="direct", host="local",
+                        campaign_model_source=dict(d3_doc["campaign_model_source"]))
+    rec_a5 = SnapshotRecorder(out_dir=tmp_path / "a5" / "campaign", stage="b", arm="A5",
+                              node="digits_mlp", repetition=0, instance_id="digits_mlp__s3")
+    kw_a5, _ = released(spec_a5, seed, Path(rec_a5.out_dir), rec_a5)
+
+    # New F arm over the same released helpers.
+    info = R.validate_manifest(a4_doc, base_dir=tmp_path)
+    assert info.d3.arms == ("A3", "A5")
+    factory_f = R.make_a4_campaign_factory(
+        info, constants, harness=HARNESS, apply_env=False,
+        manager_factory=manager_factory, worker_factory=worker_factory, tokenizers=_tokenizers())
+    spec_f = ChunkSpec(stage=R.STAGE, arm="F", node="digits_mlp", repetition=0,
+                       instance_seeds=(seed,), W=20, llm_cap=80, launcher="direct", host="local",
+                       campaign_model_source=dict(d3_doc["campaign_model_source"]))
+    rec_f = SnapshotRecorder(out_dir=tmp_path / "f" / "campaign", stage=R.STAGE, arm="F",
+                             node="digits_mlp", repetition=0, instance_id="digits_mlp__s3")
+    kw_f, _ = factory_f(spec_f, seed, Path(rec_f.out_dir), rec_f)
+
+    assert calls == [20000, 20000]
+    assert set(kw_a5) == set(kw_f)
+    for key in ("budget", "manager_mode", "memory_mode", "campaign_id", "verify_runs",
+                "verify_seed_base", "action_versions", "skip_display", "proposal_backend"):
+        assert kw_a5[key] == kw_f[key], key
+    assert kw_f["verify_runs"] == 2 and kw_f["verify_seed_base"] == 20000
+    assert kw_a5["node_spec"] == kw_f["node_spec"]
+
+    # Controller wrapper is the only semantic difference: released A5 controller vs the
+    # LiveA4Arm wrapper around the same released D3SidecarRuleController configuration.
+    inner_a5 = kw_a5["controller"]._inner
+    inner_f = kw_f["controller"]._inner
+    assert isinstance(kw_a5["controller"], RecordingController)
+    assert isinstance(kw_f["controller"], RecordingController)
+    assert type(inner_a5) is D3SidecarRuleController
+    assert isinstance(inner_f, LB.LiveA4Arm)
+    assert type(inner_f.controller) is D3SidecarRuleController
+    for attr in ("g", "sigma_node", "sigma_cmp", "verify_runs", "split_policy", "version"):
+        assert getattr(inner_a5, attr, None) == getattr(inner_f.controller, attr, None), attr
+    assert inner_a5.fallback.version == inner_f.controller.fallback.version
+    assert inner_a5.prior.version == inner_f.controller.prior.version
+    assert inner_a5.prior.digest == inner_f.controller.prior.digest
+
+    # Path-bearing fields differ only by the two campaign directories; wrapper callbacks
+    # belong to the controller wrapper.
+    assert Path(kw_a5["records_path"]).name == Path(kw_f["records_path"]).name == "ledger.jsonl"
+    for kw, rec, cdir in ((kw_a5, rec_a5, tmp_path / "a5" / "campaign"),
+                          (kw_f, rec_f, tmp_path / "f" / "campaign")):
+        assert kw["snapshot_hook"] is rec
+        assert Path(kw["records_path"]) == cdir / "ledger.jsonl"
+        assert kw["event_store"].path == cdir / "events.jsonl"
+        assert kw["worker"]._inner.mode == "dummy_worker"
+        assert kw["worker"]._inner.train_seed == seed
+        assert kw["compute_budget"].max_worker_runs == 20
+        assert kw["compute_budget"].max_llm_calls == 80
+        assert callable(kw["keep_prior"])
+    assert kw_a5["worker"]._inner.train_seed == kw_f["worker"]._inner.train_seed == seed
+    assert kw_a5["proposal_backend"] is manager and kw_f["proposal_backend"] is manager
+
+
+# --------------------------------------------------------------------------- (b),(e)
+
+def test_F_X_L_final_snapshots_are_accepted_by_released_audit_reader(tmp_path, sidecar):
+    sc, url = sidecar
+    model_path, model_sha = _write_x_model(tmp_path)
+    for arm in ("F", "X", "L"):
+        doc = _manifest_doc(arm, sidecar_url=url, sidecar_digest=sc.digest,
+                            x_model_path=model_path, x_model_sha=model_sha)
+        term = _run(tmp_path, arm, doc)
+        assert term["status"] == "COMPLETE", (arm, term["error"])
+        assert term["retry_allowed"] is False and term["error"] is None
+        assert term["binding"]["code_commit"] == "c" * 40
+        assert term["binding"]["harness_commit"] == A.HARNESS_PIN
+        assert term["binding"]["constants_sha256"] == _sha_file(REPO / CONSTANTS)
+        assert term["binding"]["proposer_model_sha256"] == "a" * 64
+        assert term["binding"]["server_sha256"] == "1" * 64
+        assert term["binding"]["start_seed"] == 3 and term["binding"]["arm_order"] == [arm]
+        if arm in ("F", "X"):
+            assert term["binding"]["sidecar_digest"] == sc.digest
+            assert term["binding"]["x_model_sha256"] == model_sha
+        cdir = Path(term["campaign_dir"])
+        assert (cdir / "SHA256SUMS").is_file() and (cdir / "keeps").is_dir()
+        assert (Path(term["chunk_dir"]) / "summary.json").is_file()
+        assert (Path(term["chunk_dir"]) / "chunk.json").is_file()
+        final_path = cdir / "snapshots" / "final.json"
+        snap = G6.load_snapshot(final_path, arm=arm, node="digits_mlp", repetition=0,
+                                instance_id="digits_mlp__s3")
+        assert snap["stage"] == R.STAGE and snap["arm"] == arm and snap["w"] == 20
+        assert snap["ended_on"] == "worker_runs"
+        assert term["final_snapshot_sha256"] == _sha_file(final_path)
+        assert term["records_written"] == 20
+        if arm in ("F", "X"):
+            assert term["shadow_records"] >= 1
+        else:
+            assert term["shadow_records"] == 0
+
+
+def test_F_and_X_of_one_start_share_start_files_split_and_proposer_seed_stream(
+        tmp_path, sidecar, monkeypatch):
+    sc, url = sidecar
+    model_path, model_sha = _write_x_model(tmp_path)
+    workers: list = []
+    managers: list = []
+
+    class RecordingWorker(SeededConfigMetricWorker):
+        def __init__(self, node_root=None, artifact_dir=None, train_seed=None, split_seed=None):
+            super().__init__(node_root)
+            self.train_seed, self.split_seed = train_seed, split_seed
+            self.start_sha = hashlib.sha256((Path(node_root) / "train.py").read_bytes()).hexdigest()
+            workers.append(self)
+
+    import autoresearch.worker.local_worker as LW
+    monkeypatch.setattr(LW, "LocalWorker", RecordingWorker)
+
+    def manager_factory(manifest, seed, repetition):
+        managers.append({"seed": seed, "repetition": repetition,
+                         "proposer_id": manifest.proposer_id(),
+                         "base_url": manifest.proposer_base_url})
+        return ScriptedRandomManager("digits_mlp", seed=seed, repetition=repetition)
+
+    doc_f = _manifest_doc("F", sidecar_url=url, sidecar_digest=sc.digest,
+                          x_model_path=model_path, x_model_sha=model_sha,
+                          seed=7123, arm_order=["F", "X"])
+    doc_x = _manifest_doc("X", sidecar_url=url, sidecar_digest=sc.digest,
+                          x_model_path=model_path, x_model_sha=model_sha,
+                          seed=7123, arm_order=["F", "X"])
+    term_f = _run(tmp_path, "F-e", doc_f, manager_factory=manager_factory, worker_factory=None)
+    term_x = _run(tmp_path, "X-e", doc_x, manager_factory=manager_factory, worker_factory=None)
+    # _run defaults worker_factory when None is passed; call explicitly without it instead.
+    assert term_f["status"] == "COMPLETE" and term_x["status"] == "COMPLETE"
+    # The first two records are the earlier test's? No: monkeypatch active only here.
+    assert len(workers) >= 2
+    wf, wx = workers[-2], workers[-1]
+    assert wf.train_seed == wx.train_seed == wf.split_seed == wx.split_seed == 7123
+    assert wf.start_sha == wx.start_sha
+    assert len(managers) >= 2
+    mf, mx = managers[-2], managers[-1]
+    assert mf == mx and mf["seed"] == 7123 and mf["repetition"] == 0
+    assert mf["proposer_id"] == "llamacpp/gemma4_31b"
+    assert mf["base_url"] == "http://127.0.0.1:18087/v1"
+    sf = json.loads((Path(term_f["campaign_dir"]) / "snapshots" / "final.json").read_text())
+    sx = json.loads((Path(term_x["campaign_dir"]) / "snapshots" / "final.json").read_text())
+    assert sf["start_config"] == sx["start_config"]
+    assert config_sha256(sf["start_config"]) == config_sha256(sx["start_config"])
+    assert term_f["campaign_id"] == term_x["campaign_id"] == "digits_mlp__s7123"
+
+
+# --------------------------------------------------------------------------- (c),(d)
+
+def test_openml_node_without_cache_refuses_before_directory_created(tmp_path):
+    doc = _manifest_doc("L", task="openml_breast_w", seed=3, arm_order=["L"])
+    doc["d3"].pop("data_cache_root", None)
+    info = R.validate_manifest(doc, base_dir=tmp_path)
+    assert info.task == "openml_breast_w"
+    path = tmp_path / "manifest-openml.json"
+    sha = _write_manifest(path, doc)
+    out = tmp_path / "refused-openml"
+    with pytest.raises(A.AdapterStop, match="data_cache"):
+        R.run_campaign_from_manifest(
+            path, out, manifest_sha256=sha, observed=_observed(doc["d3"]),
+            harness=HARNESS, apply_env=False,
+            worker_factory=lambda n, s: SeededConfigMetricWorker(n),
+            manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
+            tokenizers=_tokenizers())
+    assert not out.exists()
+    assert not (out / "chunk").exists()
+
+
+def test_wrong_proposer_address_or_digest_refuses(tmp_path, monkeypatch):
+    base = _manifest_doc("L")
+    bad = json.loads(json.dumps(base))
+    bad["d3"]["proposer"]["base_url"] = "http://127.0.0.1:11434/v1"
+    _assert_manifest_refused(tmp_path, bad, R.RunnerError, "Ollama")
+    bad = json.loads(json.dumps(base))
+    bad["d3"]["proposer"]["base_url"] = "http://example.com:18087/v1"
+    _assert_manifest_refused(tmp_path, bad, R.RunnerError, "loopback")
+    bad = json.loads(json.dumps(base))
+    bad["d3"]["proposer"]["model_sha256"] = "0" * 63
+    _assert_manifest_refused(tmp_path, bad, A.AdapterStop)
+    bad = json.loads(json.dumps(base))
+    bad["d3"]["route"]["llama_server_sha256"] = "not-a-digest"
+    _assert_manifest_refused(tmp_path, bad, R.RunnerError, "llama_server_sha256")
+    # Manifest digest that does not match the manifest bytes.
+    path = tmp_path / "good-manifest.json"
+    sha = _write_manifest(path, base)
+    out = tmp_path / "digest-refused"
+    with pytest.raises(R.RunnerError, match="sha256"):
+        R.run_campaign_from_manifest(path, out, manifest_sha256="f" * 64,
+                                     observed=_observed(base["d3"]), harness=HARNESS,
+                                     apply_env=False)
+    assert not out.exists()
+    # Contradictory LLAMACPP_BASE_URL is refused by the released apply_proposer_environment.
+    monkeypatch.setenv("LLAMACPP_BASE_URL", "http://127.0.0.1:19999/v1")
+    with pytest.raises(A.AdapterStop, match="LLAMACPP_BASE_URL"):
+        R.run_campaign_from_manifest(path, out, manifest_sha256=sha,
+                                     observed=_observed(base["d3"]), harness=HARNESS,
+                                     apply_env=True)
+    assert not out.exists()
+    # Wrong X model bytes against the pinned digest.
+    model_path, model_sha = _write_x_model(tmp_path)
+    fdoc = _manifest_doc("F", sidecar_url="http://127.0.0.1:18087",
+                         sidecar_digest="a" * 64, x_model_path=model_path,
+                         x_model_sha="0" * 64)
+    _assert_manifest_refused(tmp_path, fdoc, R.RunnerError, "X model sha256")
+
+
+# --------------------------------------------------------------------------- sidecar events and STOPs
+
+def test_sidecar_waiting_events_are_recorded_in_events_jsonl(tmp_path, monkeypatch):
+    pin = Pin.load(write_fake_pin(tmp_path / "pin-delay"))
+    sc = Sidecar(pin, FakeLoader({"default": RAW}), delay_s=0.005)
     url = sc.start()
-    model_path, model_sha = _write_model(tmp_path)
-    mpath = tmp_path / "manifest_x.json"
-    msha, _ = _write_manifest(mpath, arm="X", sidecar_url=url, sidecar_digest=sc.digest,
-                              x_model_path=model_path, x_model_sha=model_sha)
-    term_x = R.run_campaign_from_manifest(
-        mpath, tmp_path / "x", manifest_sha256=msha, worker_factory=_worker_factory,
-        proposer_factory=_proposer_factory, tokenizers=_tokenizers())
-    assert term_x["status"] == "COMPLETE" and term_x["arm"] == "X"
-    shadows = [json.loads(x) for x in (tmp_path / "x" / "shadow.jsonl").read_text().splitlines()]
-    assert shadows and all(r["shadow_arm"] == "F" for r in shadows)
-
-    mpath_l = tmp_path / "manifest_l.json"
-    doc = {"schema": R.SCHEMA, "arm": "L", "max_attempts": 1,
-           "start": {"campaign_id": "syn-start-03", "task": "digits_mlp", "start_seed": 3,
-                     "memory_mode": "append_only_summary", "sigma_node": 0.005},
-           "budget": {"W": 3, "llm_cap": 3, "verify_runs": 2}, "pins": {}}
-    mpath_l.write_text(json.dumps(doc, sort_keys=True) + "\n")
-    msha_l = hashlib.sha256(mpath_l.read_bytes()).hexdigest()
-    term_l = R.run_campaign_from_manifest(
-        mpath_l, tmp_path / "l", manifest_sha256=msha_l, worker_factory=_worker_factory,
-        proposer_factory=_proposer_factory, tokenizers=_tokenizers())
-    assert term_l["status"] == "COMPLETE" and term_l["arm"] == "L"
-    assert term_l["shadow_records"] == 0
-    sc.stop()
+    try:
+        model_path, model_sha = _write_x_model(tmp_path)
+        doc = _manifest_doc("F", sidecar_url=url, sidecar_digest=sc.digest,
+                            x_model_path=model_path, x_model_sha=model_sha)
+        monkeypatch.setattr(R, "SIDECAR_POLL_S", 0.001)
+        term = _run(tmp_path, "wait", doc)
+        assert term["status"] == "COMPLETE", term["error"]
+        events = [json.loads(line) for line in
+                  (Path(term["campaign_dir"]) / "events.jsonl").read_text().splitlines()
+                  if line.strip()]
+        waiting = [e for e in events if e.get("event_type") == "sidecar_waiting"]
+        assert waiting, "the released sidecar progress callback must emit sidecar_waiting"
+        assert all(e["campaign_id"] == term["campaign_id"] for e in waiting)
+        assert all((e.get("payload") or {}).get("event") == "sidecar_waiting" for e in waiting)
+        assert {int((e.get("payload") or {}).get("budget_index")) for e in waiting}
+    finally:
+        try:
+            sc.stop()
+        except Exception:
+            pass
 
 
-def test_runner_infrastructure_stop_retry_in_fresh_attempt_and_no_resume(tmp_path):
+def test_sidecar_pin_mismatch_is_a_stop_not_retryable(tmp_path, sidecar):
+    sc, url = sidecar
+    model_path, model_sha = _write_x_model(tmp_path)
+    doc = _manifest_doc("F", sidecar_url=url, sidecar_digest="0" * 64,
+                        x_model_path=model_path, x_model_sha=model_sha, max_attempts=2)
+    term = _run(tmp_path, "pin", doc)
+    assert term["status"] == "STOP" and term["retry_allowed"] is False
+    assert "SidecarPinMismatch" in (term["error"] or "")
+    assert (Path(term["out_dir"]) / "intent.json").is_file()
+    assert (Path(term["out_dir"]) / "terminal.json").is_file()
+    out2 = tmp_path / "out-pin-2"
+    with pytest.raises(R.RunnerError, match="infrastructure STOP"):
+        R.run_campaign_from_manifest(
+            tmp_path / "manifest-pin.json", out2,
+            manifest_sha256=_sha_file(tmp_path / "manifest-pin.json"), attempt=2,
+            prior_terminal=Path(term["out_dir"]) / "terminal.json",
+            observed=_observed(doc["d3"]), harness=HARNESS, apply_env=False,
+            worker_factory=lambda n, s: SeededConfigMetricWorker(n),
+            manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
+            tokenizers=_tokenizers())
+    assert not out2.exists()
+
+
+def test_infrastructure_stop_retries_in_fresh_attempt_only(tmp_path):
     pin_path = write_fake_pin(tmp_path / "pin")
-    port = _free_port()
-    sc1 = Sidecar(Pin.load(pin_path), FakeLoader({"default": RAW}))
+    pin = Pin.load(pin_path)
+    sock = __import__("socket").socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()
+    sc1 = Sidecar(pin, FakeLoader({"default": RAW}))
     url = sc1.start(port=port)
     digest = sc1.digest
     sc1.stop()
-    model_path, model_sha = _write_model(tmp_path)
-    mpath = tmp_path / "manifest.json"
-    msha, _ = _write_manifest(mpath, arm="F", sidecar_url=url, sidecar_digest=digest,
-                              x_model_path=model_path, x_model_sha=model_sha, max_attempts=2)
-    out1 = tmp_path / "attempt-01"
-    term1 = R.run_campaign_from_manifest(
-        mpath, out1, manifest_sha256=msha, worker_factory=_worker_factory,
-        proposer_factory=_proposer_factory, tokenizers=_tokenizers())
+    model_path, model_sha = _write_x_model(tmp_path)
+    doc = _manifest_doc("F", sidecar_url=url, sidecar_digest=digest,
+                        x_model_path=model_path, x_model_sha=model_sha, max_attempts=2)
+    term1 = _run(tmp_path, "retry", doc)
     assert term1["status"] == "INFRASTRUCTURE_STOP" and term1["retry_allowed"] is True
     assert "SidecarLost" in (term1["error"] or "")
+    out1 = Path(term1["out_dir"])
     assert (out1 / "intent.json").is_file() and (out1 / "terminal.json").is_file()
     # Never resume an existing attempt directory.
     with pytest.raises(R.RunnerError, match="existing"):
         R.run_campaign_from_manifest(
-            mpath, out1, manifest_sha256=msha, worker_factory=_worker_factory,
-            proposer_factory=_proposer_factory, tokenizers=_tokenizers())
-    # Attempt > 1 needs the matching prior infrastructure terminal.
+            tmp_path / "manifest-retry.json", out1,
+            manifest_sha256=_sha_file(tmp_path / "manifest-retry.json"),
+            observed=_observed(doc["d3"]), harness=HARNESS, apply_env=False,
+            worker_factory=lambda n, s: SeededConfigMetricWorker(n),
+            manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
+            tokenizers=_tokenizers())
+    # Attempt > 1 requires the matching prior infrastructure terminal.
+    out2 = tmp_path / "out-retry-2"
     with pytest.raises(R.RunnerError, match="prior-terminal"):
         R.run_campaign_from_manifest(
-            mpath, tmp_path / "attempt-02-noprior", manifest_sha256=msha, attempt=2,
-            worker_factory=_worker_factory, proposer_factory=_proposer_factory,
+            tmp_path / "manifest-retry.json", out2,
+            manifest_sha256=_sha_file(tmp_path / "manifest-retry.json"), attempt=2,
+            observed=_observed(doc["d3"]), harness=HARNESS, apply_env=False,
+            worker_factory=lambda n, s: SeededConfigMetricWorker(n),
+            manager_factory=lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r),
             tokenizers=_tokenizers())
-    assert not (tmp_path / "attempt-02-noprior").exists()
+    assert not out2.exists()
     with pytest.raises(R.RunnerError, match="outside"):
-        R.check_retry_allowed(out1 / "terminal.json", manifest_sha256=msha, attempt=3, max_attempts=2)
-    # Same manifest and a new attempt directory run once the sidecar is back.
-    sc2 = Sidecar(Pin.load(pin_path), FakeLoader({"default": RAW}))
+        R.check_retry_allowed(out1 / "terminal.json",
+                              manifest_sha256=_sha_file(tmp_path / "manifest-retry.json"),
+                              attempt=3, max_attempts=2)
+    # Same manifest and a new attempt directory once the sidecar is back.
+    sc2 = Sidecar(pin, FakeLoader({"default": RAW}))
     assert sc2.start(port=port) == url
-    out2 = tmp_path / "attempt-02"
-    term2 = R.run_campaign_from_manifest(
-        mpath, out2, manifest_sha256=msha, attempt=2, prior_terminal=out1 / "terminal.json",
-        worker_factory=_worker_factory, proposer_factory=_proposer_factory,
-        tokenizers=_tokenizers())
-    assert term2["status"] == "COMPLETE" and term2["attempt"] == 2 and term2["retry_allowed"] is False
-    assert (out1 / "terminal.json").is_file()
-    sc2.stop()
-    # A COMPLETE terminal is not an eligible prior for another attempt.
-    mpath3 = tmp_path / "manifest3.json"
-    msha3, _ = _write_manifest(mpath3, arm="F", sidecar_url=url, sidecar_digest=digest,
-                               x_model_path=model_path, x_model_sha=model_sha, max_attempts=3)
-    mpath3.write_text(mpath3.read_text())  # same bytes
-    assert hashlib.sha256(mpath3.read_bytes()).hexdigest() == msha3
+    try:
+        term2 = _run(tmp_path, "retry-2", doc, attempt=2,
+                     prior_terminal=out1 / "terminal.json",
+                     manifest_path=tmp_path / "manifest-retry.json")
+        assert term2["status"] == "COMPLETE" and term2["attempt"] == 2
+        assert (out1 / "terminal.json").is_file()
+        with pytest.raises(R.RunnerError, match="infrastructure STOP"):
+            R.check_retry_allowed(Path(term2["out_dir"]) / "terminal.json",
+                                  manifest_sha256=_sha_file(tmp_path / "manifest-retry.json"),
+                                  attempt=3, max_attempts=3)
+    finally:
+        try:
+            sc2.stop()
+        except Exception:
+            pass
 
 
-def test_runner_manifest_digest_and_existing_output_refusals(tmp_path):
-    model_path, model_sha = _write_model(tmp_path)
-    mpath = tmp_path / "manifest.json"
-    msha, _ = _write_manifest(mpath, arm="F", sidecar_url="http://127.0.0.1:1",
-                              sidecar_digest="a" * 64, x_model_path=model_path,
-                              x_model_sha=model_sha)
-    with pytest.raises(R.RunnerError, match="sha256"):
-        R.run_campaign_from_manifest(mpath, tmp_path / "out", manifest_sha256="b" * 64)
-    out = tmp_path / "existing"
-    out.mkdir()
-    with pytest.raises(R.RunnerError, match="existing"):
-        R.run_campaign_from_manifest(mpath, out, manifest_sha256=msha)
+def test_attempt_and_manifest_validation_refusals(tmp_path):
+    doc = _manifest_doc("L", max_attempts=1)
+    path = tmp_path / "manifest-one.json"
+    sha = _write_manifest(path, doc)
+    out = tmp_path / "attempt-2"
+    with pytest.raises(R.RunnerError, match="exceeds"):
+        R.run_campaign_from_manifest(path, out, manifest_sha256=sha, attempt=2,
+                                     prior_terminal=tmp_path / "missing.json",
+                                     observed=_observed(doc["d3"]), harness=HARNESS,
+                                     apply_env=False)
+    assert not out.exists()
+    bad = _manifest_doc("L", audit_seeds=SEEDS[:-1])
+    with pytest.raises(R.RunnerError, match="audit_seeds"):
+        R.validate_manifest(bad, base_dir=tmp_path)
+    bad = _manifest_doc("L", arm_order=["F", "X"])
+    with pytest.raises(R.RunnerError, match="arm_order"):
+        R.validate_manifest(bad, base_dir=tmp_path)
+    bad = _manifest_doc("F", sidecar_url="http://example.com:18087")
+    with pytest.raises(R.RunnerError, match="loopback"):
+        R.validate_manifest(bad, base_dir=tmp_path)
+
+
+# --------------------------------------------------------------------------- pilot audit plan
+
+def test_pilot_audit_plan_reads_seeds_verbatim_and_covers_start_and_final(tmp_path, sidecar):
+    sc, url = sidecar
+    model_path, model_sha = _write_x_model(tmp_path)
+    weird_seeds = [910001, 910009, 910017, 910025, 910033, 910041, 910049, 910057,
+                   910065, 910073]
+    terms = {}
+    for arm in ("F", "X"):
+        doc = _manifest_doc(arm, sidecar_url=url, sidecar_digest=sc.digest,
+                            x_model_path=model_path, x_model_sha=model_sha,
+                            seed=7333, arm_order=["F", "X"], audit_seeds=weird_seeds)
+        terms[arm] = _run(tmp_path, arm, doc)
+        assert terms[arm]["status"] == "COMPLETE", terms[arm]["error"]
+    plan = AP.build_pilot_audit_plan([Path(terms["F"]["campaign_dir"]),
+                                      Path(terms["X"]["campaign_dir"])])
+    assert plan["schema"] == AP.SCHEMA and plan["k"] == 10 and plan["campaign_count"] == 2
+    assert [row["arm"] for row in plan["campaigns"]] == ["F", "X"]
+    for row in plan["campaigns"]:
+        assert row["audit_seeds"] == weird_seeds  # exactly the manifest list, not computed
+        assert [c["role"] for c in row["configs"]] == ["start", "final"]
+        assert all(c["seeds"] == weird_seeds for c in row["configs"])
+        assert row["configs"][0]["config_sha256"] == config_sha256(row["configs"][0]["config"])
+        assert row["configs"][1]["config_sha256"] == config_sha256(row["configs"][1]["config"])
+    # Both arms of one start share start configuration and audit seeds.
+    assert plan["campaigns"][0]["configs"][0]["config_sha256"] == \
+        plan["campaigns"][1]["configs"][0]["config_sha256"]
+    # Output is stable and can be selected by a CLI caller.
+    out = tmp_path / "plan.json"
+    assert AP.main(["--campaigns", terms["F"]["campaign_dir"], terms["X"]["campaign_dir"],
+                    "--out", str(out)]) == 0
+    assert json.loads(out.read_text())["campaign_count"] == 2
+    assert AP.main(["--campaigns", terms["F"]["campaign_dir"], "--out", str(out)]) == 2
+
+
+def test_pilot_audit_plan_refuses_mismatched_arm_seeds_and_incomplete_campaign(tmp_path, sidecar):
+    sc, url = sidecar
+    model_path, model_sha = _write_x_model(tmp_path)
+    doc_f = _manifest_doc("F", sidecar_url=url, sidecar_digest=sc.digest,
+                          x_model_path=model_path, x_model_sha=model_sha,
+                          seed=7444, arm_order=["F", "X"], audit_seeds=SEEDS)
+    doc_x = _manifest_doc("X", sidecar_url=url, sidecar_digest=sc.digest,
+                          x_model_path=model_path, x_model_sha=model_sha,
+                          seed=7444, arm_order=["F", "X"],
+                          audit_seeds=[s + 100 for s in SEEDS])
+    tf = _run(tmp_path, "pf", doc_f)
+    tx = _run(tmp_path, "px", doc_x)
+    assert tf["status"] == tx["status"] == "COMPLETE"
+    with pytest.raises(AP.AuditPlanError, match="different audit seeds"):
+        AP.build_pilot_audit_plan([Path(tf["campaign_dir"]), Path(tx["campaign_dir"])])
+    # A non-finished attempt is not a finished campaign.
+    bad_dir = tmp_path / "fake-attempt"
+    bad_dir.mkdir()
+    attempt = Path(tf["out_dir"])
+    (bad_dir / "intent.json").write_text((attempt / "intent.json").read_text())
+    term = json.loads((attempt / "terminal.json").read_text())
+    term["status"] = "STOP"
+    (bad_dir / "terminal.json").write_text(json.dumps(term))
+    with pytest.raises(AP.AuditPlanError, match="COMPLETE"):
+        AP.build_pilot_audit_plan([bad_dir])
+    # A manifest digest tampered after the run is refused by the plan builder.
+    mpath = Path(tf["manifest_path"])
+    original = mpath.read_bytes()
+    try:
+        mpath.write_text(original.decode() + " ")
+        with pytest.raises((AP.AuditPlanError, R.RunnerError)):
+            AP.build_pilot_audit_plan([Path(tf["campaign_dir"])])
+    finally:
+        mpath.write_bytes(original)

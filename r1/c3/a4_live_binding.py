@@ -334,7 +334,17 @@ class LiveA4Arm:
     def campaign_kwargs(self, **kwargs):
         kw = self.controller.campaign_kwargs(**kwargs)
         kw["controller"] = self
+        # E2 calls the campaign's keep-prior provider directly; bind it through this
+        # wrapper so the fresh-E2 forecast is captured, sealed and shadowed like E1.
+        kw["keep_prior"] = self.keep_prior
         return kw
+
+    def __getattr__(self, name):
+        # Expose the wrapped released controller's state to the G1 snapshot projection
+        # (``_plans``, ``_pending``, ``log``, ``revisions_requested``).
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return getattr(self.controller, name)
 
     def _prior_calls(self) -> int:
         return int(getattr(self.prior, "forecast_calls", 0)) if self.prior is not None else 0
@@ -545,14 +555,22 @@ def make_f_arm(node_ctx, tokenizers, sidecar_prior: D3SidecarPrior, *, shadow_x:
                shadow_x_model_path: Path | str | None = None,
                shadow_x_model_sha256: str | None = None,
                model_pin: Mapping | None = None, calibration_pin: Mapping | None = None,
-               shadow_log_path: Path | str | None = None) -> LiveA4Arm:
+               shadow_log_path: Path | str | None = None,
+               sigma_cmp: Mapping[str, float] | None = None,
+               verify_runs: int | None = None, split_policy: str | None = None) -> LiveA4Arm:
     if shadow_x is None:
         if shadow_x_model_path is None or shadow_x_model_sha256 is None:
             raise BindingError("F: a CPU shadow X predictor (or its frozen model path and digest) is required")
         shadow_x = load_x_predictor(node_ctx, shadow_x_model_path, shadow_x_model_sha256).predict
     prior = ReleasedSidecarPrior(sidecar_prior, name="A5")
-    controller = D3SidecarRuleController(prior, node_ctx, tokenizers=tokenizers,
-                                         fallback=fallback, on_progress=on_progress)
+    options = {"fallback": fallback, "on_progress": on_progress}
+    if sigma_cmp is not None:
+        options["sigma_cmp"] = dict(sigma_cmp)
+    if verify_runs is not None:
+        options["verify_runs"] = int(verify_runs)
+    if split_policy is not None:
+        options["split_policy"] = str(split_policy)
+    controller = D3SidecarRuleController(prior, node_ctx, tokenizers=tokenizers, **options)
     pin = dict(model_pin or {"arm": "F", "sidecar_digest": prior.digest,
                              "frozen_temperature": TEMPERATURE, "temperature_applied": False})
     cal = dict(calibration_pin or {"temperature_applied": False, "bin0": "as_served",
@@ -566,7 +584,9 @@ def make_x_arm(node_ctx, tokenizers, supply: Callable[[Any, Mapping], Any] | Non
                ledger_path, start_id: str, shadow_prior: D3SidecarPrior, fallback=None,
                x_model_path: Path | str | None = None, x_model_sha256: str | None = None,
                model_pin: Mapping | None = None, calibration_pin: Mapping | None = None,
-               shadow_log_path: Path | str | None = None) -> LiveA4Arm:
+               shadow_log_path: Path | str | None = None,
+               on_progress=None, sigma_cmp: Mapping[str, float] | None = None,
+               verify_runs: int | None = None, split_policy: str | None = None) -> LiveA4Arm:
     """X: context forecast supplied by ``supply(view, row)`` or by the frozen X model path+digest."""
     if supply is None:
         if x_model_path is None or x_model_sha256 is None:
@@ -576,7 +596,14 @@ def make_x_arm(node_ctx, tokenizers, supply: Callable[[Any, Mapping], Any] | Non
         model_pin = model_pin or {"arm": "X", "model_sha256": predictor.sha256, "mode": "reduced"}
         calibration_pin = calibration_pin or {"temperature": None, "scaling": "none"}
     prior = SuppliedVectorPrior(supply, arm="X", version="X/context/v1")
-    controller = D3SidecarRuleController(prior, node_ctx, tokenizers=tokenizers, fallback=fallback)
+    options = {"fallback": fallback, "on_progress": on_progress}
+    if sigma_cmp is not None:
+        options["sigma_cmp"] = dict(sigma_cmp)
+    if verify_runs is not None:
+        options["verify_runs"] = int(verify_runs)
+    if split_policy is not None:
+        options["split_policy"] = str(split_policy)
+    controller = D3SidecarRuleController(prior, node_ctx, tokenizers=tokenizers, **options)
     return LiveA4Arm("X", controller, ledger_path=ledger_path, start_id=start_id, prior=prior,
                      shadow_prior=shadow_prior, model_pin=model_pin, calibration_pin=calibration_pin,
                      shadow_log_path=shadow_log_path)
@@ -584,7 +611,9 @@ def make_x_arm(node_ctx, tokenizers, supply: Callable[[Any, Mapping], Any] | Non
 
 def make_t_arm(node_ctx, tokenizers, task_mean_vector: Sequence[float], *, ledger_path, start_id: str,
                fallback=None, model_pin: Mapping | None = None,
-               calibration_pin: Mapping | None = None) -> LiveA4Arm:
+               calibration_pin: Mapping | None = None, on_progress=None,
+               sigma_cmp: Mapping[str, float] | None = None,
+               verify_runs: int | None = None, split_policy: str | None = None) -> LiveA4Arm:
     vec = _dist12(task_mean_vector, "T task mean")
     digest = sha256_bytes(vec.tobytes())
 
@@ -593,7 +622,14 @@ def make_t_arm(node_ctx, tokenizers, task_mean_vector: Sequence[float], *, ledge
                 "version": "T/task_mean/v1", "digest": digest}
 
     prior = SuppliedVectorPrior(provider, arm="T", version="T/task_mean/v1", digest=digest)
-    controller = D3SidecarRuleController(prior, node_ctx, tokenizers=tokenizers, fallback=fallback)
+    options = {"fallback": fallback, "on_progress": on_progress}
+    if sigma_cmp is not None:
+        options["sigma_cmp"] = dict(sigma_cmp)
+    if verify_runs is not None:
+        options["verify_runs"] = int(verify_runs)
+    if split_policy is not None:
+        options["split_policy"] = str(split_policy)
+    controller = D3SidecarRuleController(prior, node_ctx, tokenizers=tokenizers, **options)
     return LiveA4Arm("T", controller, ledger_path=ledger_path, start_id=start_id, prior=prior,
                      model_pin=model_pin, calibration_pin=calibration_pin)
 
