@@ -13,6 +13,8 @@ The next authorized batch can start on a clean reconciliation. Intervene on exce
 stage before analysis. Never turn a smoke into evidence or automate a one-time read. After a migration
 or interrupted round, establish repository integrity and reconcile every pending job before dispatch.
 
+**[R1-BC-CPU-ADMISSION-RETRY](../../../docs/r1/runbooks/BATCH_EXECUTION.md#cpu-admission-retry).** Include one conditional CPU admission retry in new eligible tier 3 stage records. Verify the failed guard, zero exposure, remaining budget and unused allowance on the existing card. Issue the retry promptly without a new author vote. Preserve any stricter limit.
+
 ## Worktree allocation
 
 Follow the [32-worktree cap](../../WORKTREES.md) across the shared repository. Reserve from 24.

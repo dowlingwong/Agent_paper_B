@@ -2364,6 +2364,12 @@ Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `rev
 |---|---|
 | R1-BC-ICML-FOCUS | **Author, 16 Dec 2026.** Freeze new research directions. The [three questions](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#the-three-research-questions) define the scope until the author changes it. Prioritize Paper B's empirical evidence and ICML 2027 manuscript. Continue Paper C theory and low-cost experiments in parallel on spare resources only. Follow the [allocation rule](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#research-scope-and-resource-priority) over earlier schedules. Register the [dual V100 machine](../../canon/COMPUTE.md#dual-v100-qualification) pending verification. The author authorized merging and publishing these research and resource documents to GitHub main. Preserve R1-BC-THREE-TIERS, the owner pause, budgets, existing decisions on protected reads, STOPs and Q3 eligibility. No experiment, data release or restart is authorized here. |
 
+### 16 December 2026 — future CPU admission failures (author delegation)
+
+| ID | Decision |
+|---|---|
+| R1-BC-CPU-ADMISSION-RETRY | The author delegates one conditional infrastructure retry for future low-cost CPU operations in Papers B and C. Apply the [admission rule](runbooks/BATCH_EXECUTION.md#cpu-admission-retry) in new eligible tier 3 stage records. The Coordinator may release the reserved second start after a proven environment refusal before any scientific access or computation. No further author vote within those bounds. One allowance across versions, no stacking, no extra resource or access rights. Existing tier 1 and 2 arrangements and stricter signed limits remain in force. LeadingOnes B v2 stays spent and the separate v3 authorization remains one attempt with zero retries. |
+
 ### 16 December 2026 — LeadingOnes B fit (Science ruling, recorded by the Coordinator)
 
 | ID | Decision |

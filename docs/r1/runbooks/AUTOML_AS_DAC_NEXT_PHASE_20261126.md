@@ -874,7 +874,10 @@ Report research-only audit costs separately. [Q2 and Q3 design](../../../canon/P
 2. **Engineer.** Implement and run affected tests. Deliver a technical receipt. Run the full matched suite on the final code candidate only, except for a defined regression risk. No repeat review of unchanged work.
 3. **Evidence.** [Science](../../../canon/SCIENTIFIC_AUTHORITY.md) combines preregistration, prediction lock, analysis, launch bounds and the exact operation in one version. Assess the frozen version once, resolve affected blockers only, then execute and collect automatically within those bounds. Run mandatory machine checks at the point of use. Keep protected reads separate from automatic retries. Interpret the released result once. Writer cites that verdict directly.
 
-Use one record with links per stage. Preserve original attempts and signed pins. No automatic relaunch, release, upgrade of exploratory material or waiver of reserved incidents.
+Use one record with links per stage. Preserve original attempts and signed pins. Include
+[one conditional CPU admission retry](BATCH_EXECUTION.md#cpu-admission-retry) in each new
+eligible tier 3 stage. Resolve qualifying failures on the existing card without waiting for the
+author. No blind relaunch, release, upgrade of exploratory material or waiver of reserved incidents.
 
 ## 7. Dispatch and run the queues
 
