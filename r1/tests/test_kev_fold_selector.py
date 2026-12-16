@@ -7,7 +7,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from r1.c3 import kev_fold_increments as FI
 from r1.c3 import kev_fold_selector as K
+from r1.c3 import labels as LB
 from r1.c3 import selector_ranking as SR
 from r1.c3.train import metrics
 
@@ -236,3 +238,137 @@ def test_missing_audited_increment_is_coverage_not_zero_imputed(tmp_path):
     assert common["rows"] == 0
     assert common["excluded"].get("missing_audited_increment") == 12
     assert out["ranking"]["overall"]["winners"]["Kev-Decision"] is None
+
+
+def _write_sidecar(tmp_path: Path, root: Path, heldout_rows, *, delta_label=1.0, mutate=None, sidecar_name="increments"):
+    sidecar = tmp_path / sidecar_name
+    sidecar.mkdir()
+    rows = [{"proposal_id": r["proposal_id"], "root_id": r["root_id"], "task": r["task"],
+             "delta_label": delta_label, "label_kind": "audit"} for r in heldout_rows]
+    if mutate is not None:
+        mutate(rows)
+    rows_path = sidecar / "increments.jsonl"
+    rows_sha = _write_jsonl(rows_path, rows)
+    manifest = {
+        "schema": FI.SCHEMA, "status": "MATERIALIZED", "fields": list(FI.FIELDS),
+        "rows_file": "increments.jsonl", "rows_sha256": rows_sha,
+        "folds_sha256": FI.FOLDS_SHA256, "split_file_sha256": FI.SPLIT_FILE_SHA256,
+        "fold_bundle_sha256": K.sha256_file(root / "fold_inputs_manifest.json"),
+        "label_receipts": {
+            "sweep1": {"receipt_sha256": FI.LABEL_RECEIPT_SHA256["sweep1"],
+                       "label_block_sha256": "a" * 64, "evaluation_rows": 0},
+            "sweep2": {"receipt_sha256": FI.LABEL_RECEIPT_SHA256["sweep2"],
+                       "label_block_sha256": "b" * 64, "evaluation_rows": 0},
+        },
+        "counts": {"rows": len(rows)},
+    }
+    _write_json(sidecar / "increments_manifest.json", manifest)
+    return sidecar, rows_sha
+
+
+def _sidecar_rows(root: Path):
+    rows = []
+    for fold in (0, 1, 2):
+        rows += [json.loads(line) for line in (root / f"fold-{fold}" / "heldout.jsonl").read_text().splitlines()
+                 if line.strip()]
+    return rows
+
+
+def test_sidecar_by_digest_enables_kev_decision_support(tmp_path):
+    def rows_override(fold):
+        return [_row(fold, task, j, delta_label=None, audit_measured=True) for task in TASKS for j in (0, 1)]
+
+    root, fit_dirs = _build(tmp_path, rows_override=rows_override)
+    sidecar, rows_sha = _write_sidecar(tmp_path, root, _sidecar_rows(root))
+    out = K.rank_from_fold_fits(root, fit_dirs, increments_dir=sidecar,
+                                expected_increments_sha256=rows_sha, bootstrap_draws=10)
+    assert out["loader"]["audited_increment_rows"] == 12
+    assert out["loader"]["raw_audit_measured_rows"] == 12
+    assert out["loader"]["increments"]["sidecar_rows"] == 12
+    common = out["ranking"]["overall"]["common_support"]
+    assert common["rows"] == 12
+    assert out["ranking"]["overall"]["winners"]["Kev-Decision"] is not None
+    assert out["selected"]["same_setting"] is True
+
+
+def test_sidecar_digest_unknown_root_eval_field_and_duplicate_refused(tmp_path):
+    def rows_override(fold):
+        return [_row(fold, task, j, delta_label=None, audit_measured=True) for task in TASKS for j in (0, 1)]
+
+    root, fit_dirs = _build(tmp_path, rows_override=rows_override)
+    sidecar, rows_sha = _write_sidecar(tmp_path, root, _sidecar_rows(root))
+    with pytest.raises(K.SelectorLoadError, match="differs from expected"):
+        K.load_selector_inputs(root, fit_dirs, increments_dir=sidecar,
+                               expected_increments_sha256="0" * 64)
+
+    rows = [json.loads(x) for x in (sidecar / "increments.jsonl").read_text().splitlines() if x.strip()]
+    manifest = json.loads((sidecar / "increments_manifest.json").read_text())
+    # unknown root
+    bad = [dict(r) for r in rows]
+    bad[0]["root_id"], bad[0]["task"] = "ghost__s9", "digits_mlp"
+    manifest["rows_sha256"] = _write_jsonl(sidecar / "increments.jsonl", bad)
+    _write_json(sidecar / "increments_manifest.json", manifest)
+    with pytest.raises(K.SelectorLoadError, match="unknown root"):
+        K.load_selector_inputs(root, fit_dirs, increments_dir=sidecar)
+    # evaluation-half field
+    bad = [dict(r) for r in rows]
+    bad[0]["delta_evaluation"] = 0.5
+    manifest["rows_sha256"] = _write_jsonl(sidecar / "increments.jsonl", bad)
+    _write_json(sidecar / "increments_manifest.json", manifest)
+    with pytest.raises(K.SelectorLoadError, match="evaluation-half field refused"):
+        K.load_selector_inputs(root, fit_dirs, increments_dir=sidecar)
+    # duplicate proposal id
+    manifest["rows_sha256"] = _write_jsonl(sidecar / "increments.jsonl", rows + [rows[0]])
+    _write_json(sidecar / "increments_manifest.json", manifest)
+    with pytest.raises(K.SelectorLoadError, match="duplicate proposal_id"):
+        K.load_selector_inputs(root, fit_dirs, increments_dir=sidecar)
+    manifest["rows_sha256"] = _write_jsonl(sidecar / "increments.jsonl", rows)
+    _write_json(sidecar / "increments_manifest.json", manifest)
+    assert rows_sha
+
+
+def test_both_selectors_agree_on_planted_lower_error_setting(tmp_path):
+    def rows_override(fold):
+        return [_row(fold, task, j, delta_label=None, audit_measured=True) for task in TASKS for j in (0, 1)]
+
+    root, fit_dirs = _build(tmp_path, rows_override=rows_override)
+    sidecar, rows_sha = _write_sidecar(tmp_path, root, _sidecar_rows(root))
+    out = K.rank_from_fold_fits(root, fit_dirs, increments_dir=sidecar,
+                                expected_increments_sha256=rows_sha, bootstrap_draws=10)
+    # lr=3e-5 is the lower-RPS setting in _build and also the higher-utility one: both select it.
+    assert out["selected"]["Kev-Pred"] == "lr=3e-05"
+    assert out["selected"]["Kev-Decision"] == "lr=3e-05"
+    assert out["selected"]["same_setting"] is True
+    scorer = out["ranking"]["overall"]["scores"]
+    assert scorer["lr=3e-05"]["Kev-Pred"]["mean_rps"] < scorer["lr=1e-05"]["Kev-Pred"]["mean_rps"]
+    assert scorer["lr=3e-05"]["Kev-Decision"]["score"] > scorer["lr=1e-05"]["Kev-Decision"]["score"]
+
+
+def test_planted_lower_error_setting_can_have_lower_utility_and_criteria_differ(tmp_path):
+    soft = LB.soft_label(0.02, None, 0.5, sigma_mode="pooled_node", k_label=5)
+
+    def rows_override(fold):
+        rows = []
+        for task in TASKS:
+            for j in (0, 1):
+                row = _row(fold, task, j, delta_label=None, audit_measured=True)
+                row.update({"soft": list(soft), "sigma_node": 0.5, "sigma_cmp": 0.5, "delta_hat": 0.0})
+                rows.append(row)
+        return rows
+
+    def pred_fn(fold, lr, seed, row):
+        return list(row["soft"]) if lr == 1e-5 else list(ONE_HOT_1)
+
+    root, fit_dirs = _build(tmp_path, rows_override=rows_override, pred_fn=pred_fn)
+    sidecar, rows_sha = _write_sidecar(tmp_path, root, _sidecar_rows(root), delta_label=0.02)
+    out = K.rank_from_fold_fits(root, fit_dirs, increments_dir=sidecar,
+                                expected_increments_sha256=rows_sha, bootstrap_draws=10)
+    scorer = out["ranking"]["overall"]["scores"]
+    # lr=1e-5 is the lower-RPS setting (exact soft target) but its keep action has utility 0.02/0.5 - 0.1 = -0.06;
+    # lr=3e-5 skips (utility 0.0), so Kev-Pred and Kev-Decision choose differently.
+    assert scorer["lr=1e-05"]["Kev-Pred"]["mean_rps"] < scorer["lr=3e-05"]["Kev-Pred"]["mean_rps"]
+    assert scorer["lr=1e-05"]["Kev-Decision"]["score"] == pytest.approx(-0.06)
+    assert scorer["lr=3e-05"]["Kev-Decision"]["score"] == pytest.approx(0.0)
+    assert out["selected"]["Kev-Pred"] == "lr=1e-05"
+    assert out["selected"]["Kev-Decision"] == "lr=3e-05"
+    assert out["selected"]["same_setting"] is False

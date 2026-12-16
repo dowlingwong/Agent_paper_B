@@ -26,6 +26,7 @@ from typing import Mapping, Sequence
 import numpy as np
 
 from r1.c3 import arms, rules
+from r1.c3 import kev_fold_increments as FI
 from r1.c3.labels import INERT, N_BINS
 from r1.c3.train import metrics
 
@@ -118,7 +119,10 @@ def _vector_digest(preds: Mapping[str, Sequence[float]]) -> str:
 
 def load_inputs(dev_inputs: Path | str, dev_targets: Path | str, folds_path: Path | str,
                 train_targets: Path | str, *, expected_pins: Mapping[str, str] | None = EXPECTED_PINS,
-                expected_rows: int | None = None) -> dict:
+                expected_rows: int | None = None,
+                increments_dir: Path | str | None = None,
+                expected_increments_sha256: str | None = None,
+                expected_increments_manifest_sha256: str | None = None) -> dict:
     paths = {"dev.inputs.jsonl": Path(dev_inputs), "dev.targets.jsonl": Path(dev_targets),
              "folds.json": Path(folds_path), "train.targets.jsonl": Path(train_targets)}
     hashes = {}
@@ -192,6 +196,49 @@ def load_inputs(dev_inputs: Path | str, dev_targets: Path | str, folds_path: Pat
         })
     starts = sorted({r["root_id"] for r in rows})
     tasks = sorted({r["task"] for r in rows})
+    increments_meta = None
+    if increments_dir is not None:
+        try:
+            increments = FI.load_increments(
+                increments_dir, expected_sha256=expected_increments_sha256,
+                expected_manifest_sha256=expected_increments_manifest_sha256,
+                expected_roots=root_task)
+            row_by_pid = {r["proposal_id"]: r for r in rows}
+            matched = Counter()
+            for pid, inc in increments["by_pid"].items():
+                row = row_by_pid.get(pid)
+                if row is None:
+                    continue
+                FI.validate_against_row(inc, row, soft_key="y")
+                kind = inc["label_kind"]
+                row["label_kind"] = kind
+                row["delta_label"] = inc["delta_label"]
+                if kind == "audit":
+                    row["audit_measured"] = True
+                elif kind == "divergent":
+                    row["delta_label"] = None
+                    row["audit_measured"] = False
+                elif kind == "rule_noop":
+                    row["noop"] = True
+                    row["delta_label"] = 0.0 if inc["delta_label"] is None else inc["delta_label"]
+                    row["audit_measured"] = True
+                else:
+                    row["delta_label"] = None
+                    row["audit_measured"] = False
+                matched[str(kind)] += 1
+            increments_meta = {
+                "increments_path": increments["path"],
+                "increments_manifest_path": increments["manifest_path"],
+                "increments_manifest_sha256": increments["manifest_sha256"],
+                "increments_rows_sha256": increments["rows_sha256"],
+                "sidecar_rows": len(increments["rows"]),
+                "matched_rows": int(sum(matched.values())),
+                "matched_by_label_kind": dict(sorted(matched.items())),
+                "fold_bundle_sha256": increments["manifest"].get("fold_bundle_sha256"),
+                "counts": increments["manifest"].get("counts"),
+            }
+        except FI.IncrementError as exc:
+            raise M1TableError(str(exc)) from exc
     # validate train targets and build the two rule baselines
     train_by_task = defaultdict(list)
     seen_train = set()
@@ -240,6 +287,7 @@ def load_inputs(dev_inputs: Path | str, dev_targets: Path | str, folds_path: Pat
         "rule_skipped_train_rows": rule_skipped,
         "task_training_mean_vec": task_mean_vec,
         "rule_adjusted_prior_vec": rule_vec,
+        "increments": increments_meta,
     }
 
 
@@ -556,35 +604,95 @@ def _decisions_changed(actions, ref_actions) -> dict:
     }
 
 
+def _known_increment(row) -> bool:
+    return bool((row.get("audit_measured") and row.get("delta_label") is not None)
+                or row.get("noop"))
+
+
 def _utility(row, action) -> float:
     if action == "skip":
         return 0.0
     if action == "run_discard":
         return -PRICE_UNITS
     retained = 0.0 if row.get("noop") else float(row["delta_label"])
-    return retained / row["sigma_node"] - PRICE_UNITS
+    return retained / float(row["sigma_node"]) - PRICE_UNITS
+
+
+UTILITY_DEFINITION = (
+    "signed priced utility in noise units: (retained_increment - 0.1*sigma_node*charged_run)/sigma_node "
+    "under the frozen A5 rule layer; skip = 0, run+discard = -0.1, run+keep = retained/sigma_node - 0.1; "
+    "agreements kept; supported rows require a known audited increment (audit_measured + delta_label, or no-op)"
+)
+
+
+def _counts_by_task(rows) -> dict:
+    return dict(sorted(Counter(r["task"] for r in rows).items()))
+
+
+def _utility_summary(rows, actions, *, reference_actions=None, draws: int = BOOTSTRAP_DRAWS,
+                     seed: int = BOOTSTRAP_SEED) -> dict:
+    supported = [r for r in rows if r["proposal_id"] in actions and _known_increment(r)]
+    eligible = [r for r in rows if _known_increment(r)]
+    base = {
+        "supported_rows": len(supported),
+        "supported_by_task": _counts_by_task(supported),
+        "audit_eligible_by_task": _counts_by_task(eligible),
+        "rows_by_task": _counts_by_task(rows),
+        "price_units": PRICE_UNITS,
+        "definition": UTILITY_DEFINITION,
+    }
+    if not supported:
+        out = {"status": "not_computed", **base,
+               "reason": "no row carries a known audited increment (delta_label + audit_measured or no-op); "
+                         "no utility is imputed from the soft label or delta_hat"}
+        out["contrasts"] = {name: {"status": "not_computed", "common_rows": 0}
+                            for name in sorted(reference_actions or {})}
+        return out
+    vals = {r["proposal_id"]: _utility(r, actions[r["proposal_id"]]) for r in supported}
+    estimate = _task_equal(supported, vals)["estimate"]
+    pooled = float(np.mean(list(vals.values())))
+    out = {"status": "computed", **base,
+           "task_equal": estimate, "estimate": estimate, "pooled": pooled,
+           "mean_utility": pooled,
+           "bootstrap": _bootstrap_task_equal(supported, vals, draws=draws, seed=seed)}
+    contrasts = {}
+    for name, ref_actions in sorted((reference_actions or {}).items()):
+        if not isinstance(ref_actions, Mapping):
+            contrasts[name] = {"status": "not_computed", "common_rows": 0,
+                               "reason": "reference actions missing"}
+            continue
+        common = [r for r in supported if r["proposal_id"] in ref_actions]
+        if not common:
+            contrasts[name] = {"status": "not_computed", "common_rows": 0,
+                               "reason": "no common supported rows"}
+            continue
+        diffs = {r["proposal_id"]: vals[r["proposal_id"]] - _utility(r, ref_actions[r["proposal_id"]])
+                 for r in common}
+        c_est = _task_equal(common, diffs)["estimate"]
+        c_pool = float(np.mean(list(diffs.values())))
+        block = {
+            "status": "computed", "common_rows": len(common),
+            "supported_by_task": _counts_by_task(common),
+            "task_equal": c_est, "estimate": c_est, "pooled": c_pool,
+            "mean_difference": c_pool,
+            "bootstrap": _bootstrap_task_equal(common, diffs, draws=draws, seed=seed),
+        }
+        contrasts[name] = block
+        out[f"contrast_vs_{name}"] = block
+    out["contrasts"] = contrasts
+    return out
 
 
 def priced_utility(rows, actions, ref_actions=None) -> dict:
-    supported = [r for r in rows if r["proposal_id"] in actions and r.get("audit_measured")
-                 and r.get("delta_label") is not None]
-    if not supported:
-        return {"status": "not_computed", "supported_rows": 0,
-                "reason": "development targets carry no audited increment (delta_label + audit_measured); "
-                          "no utility is imputed from the soft label or delta_hat"}
-    vals = {r["proposal_id"]: _utility(r, actions[r["proposal_id"]]) for r in supported}
-    out = {"status": "computed", "supported_rows": len(vals),
-           "mean_utility": float(np.mean(list(vals.values())))}
-    if ref_actions is not None:
-        common = [r["proposal_id"] for r in supported if r["proposal_id"] in ref_actions]
-        if common:
-            diffs = [_utility(next(r for r in supported if r["proposal_id"] == p), actions[p]) -
-                     _utility(next(r for r in supported if r["proposal_id"] == p), ref_actions[p]) for p in common]
-            out["contrast_vs_supervised_kev"] = {"common_rows": len(common),
-                                                 "mean_difference": float(np.mean(diffs))}
-        else:
-            out["contrast_vs_supervised_kev"] = {"common_rows": 0, "mean_difference": None}
-    return out
+    refs = {"supervised_kev_4b": ref_actions} if ref_actions is not None else None
+    return _utility_summary(rows, actions, reference_actions=refs)
+
+
+def _reference_policy_actions(rows, policy: str) -> dict:
+    if policy not in ("run_all", "skip_all"):
+        raise M1TableError(f"unknown fixed utility reference policy {policy!r}")
+    action = "run_keep" if policy == "run_all" else "skip"
+    return {r["proposal_id"]: action for r in rows if _known_increment(r)}
 
 
 def _task_equal(rows, values: Mapping[str, float]) -> dict:
@@ -649,7 +757,7 @@ def _model_latency(recs: Mapping[str, dict], variant: str) -> dict:
 
 
 def _forecast_summary(rows, probs, *, baseline_actions=None, supervised_actions=None,
-                      draws=BOOTSTRAP_DRAWS, seed=BOOTSTRAP_SEED) -> dict:
+                      utility_references=None, draws=BOOTSTRAP_DRAWS, seed=BOOTSTRAP_SEED) -> dict:
     use = [r for r in rows if r["proposal_id"] in probs]
     if not use:
         return {"coverage": {"rows": 0, "expected": len(rows)},
@@ -681,7 +789,8 @@ def _forecast_summary(rows, probs, *, baseline_actions=None, supervised_actions=
     ece_top1 = float(metrics.ece_top1(P, Y))
     decision = decide(use, probs)
     changed = None
-    util = priced_utility(rows, decision["actions"], supervised_actions)
+    util = _utility_summary(rows, decision["actions"], reference_actions=utility_references,
+                            draws=draws, seed=seed)
     if supervised_actions is not None:
         changed = _decisions_changed(decision["actions"], supervised_actions)
     coverage_by_task = {}
@@ -795,11 +904,17 @@ def build_table(rows: Sequence[dict], input_meta: dict, models: Mapping[str, dic
     if "supervised_kev_4b:with_edit:unadapted" in forecasts:
         supervised_by_variant["with_edit"] = decide(
             rows, forecasts["supervised_kev_4b:with_edit:unadapted"]["probs"])["actions"]
+    utility_references = {}
+    for ref_name in ("task_training_mean", "supervised_kev_4b"):
+        key = f"{ref_name}:with_edit:unadapted"
+        if key in forecasts:
+            utility_references[ref_name] = decide(rows, forecasts[key]["probs"])["actions"]
 
     table = {}
     for key, fc in forecasts.items():
         ref_actions = supervised_by_variant.get(fc["variant"]) if fc["source"] != "supervised_kev_4b" else None
         summary = _forecast_summary(rows, fc["probs"], supervised_actions=ref_actions,
+                                    utility_references=utility_references,
                                     draws=bootstrap_draws, seed=bootstrap_seed)
         summary.update({
             "source": fc["source"], "kind": fc["kind"], "variant": fc["variant"],
@@ -819,6 +934,17 @@ def build_table(rows: Sequence[dict], input_meta: dict, models: Mapping[str, dic
                     rows, forecasts[ka]["probs"], forecasts[kb]["probs"],
                     draws=bootstrap_draws, seed=bootstrap_seed)
 
+    utility_reference_policies = {}
+    for policy in ("run_all", "skip_all"):
+        actions = _reference_policy_actions(rows, policy)
+        utility_reference_policies[policy] = {
+            **_utility_summary(rows, actions, reference_actions=utility_references,
+                               draws=bootstrap_draws, seed=bootstrap_seed),
+            "policy": policy,
+            "actions": "run_keep on every supported row (retains its increment, charges one run)" if policy == "run_all"
+                       else "skip every supported row (retains 0, charges 0)",
+        }
+
     return {
         "schema": SCHEMA,
         "tier": "1 exploratory (development-only; this roster overlaps earlier selection and ranks nothing as a test)",
@@ -829,12 +955,18 @@ def build_table(rows: Sequence[dict], input_meta: dict, models: Mapping[str, dic
         "inputs": {"paths": input_meta["input_paths"], "sha256": input_meta["input_hashes"],
                    "train_rows": input_meta["train_rows"],
                    "train_rows_per_task": input_meta["train_rows_per_task"],
-                   "rule_skipped_train_rows": input_meta["rule_skipped_train_rows"]},
+                   "rule_skipped_train_rows": input_meta["rule_skipped_train_rows"],
+                   "increments": input_meta.get("increments")},
+        "increments": input_meta.get("increments"),
         "roster": {"rows": len(rows), "starts": len(input_meta["starts"]),
                    "tasks": input_meta["tasks"], "fold_counts": input_meta["fold_counts"],
                    "task_counts": input_meta["task_counts"],
                    "starts_by_fold": {str(f): len({r["root_id"] for r in rows if r["fold"] == f}) for f in (0, 1, 2)},
-                   "audited_increment_rows": sum(1 for r in rows if r["audit_measured"])},
+                   "audited_increment_rows": sum(1 for r in rows if _known_increment(r)),
+                   "audited_increment_rows_by_task": _counts_by_task([r for r in rows if _known_increment(r)]),
+                   "audit_eligible_rows_by_task": _counts_by_task([r for r in rows if _known_increment(r)])},
+        "utility_definition": UTILITY_DEFINITION,
+        "utility_reference_policies": utility_reference_policies,
         "baseline_availability": list(baseline_availability),
         "models": model_meta,
         "missing_models": dict(sorted((missing_models or {}).items())),
@@ -919,6 +1051,9 @@ def main(argv=None) -> int:
     ap.add_argument("--missing-model", action="append", default=[], help="name=reason")
     ap.add_argument("--expected-sha256", action="append", default=[], help="path_or_name=sha256")
     ap.add_argument("--expected-rows", type=int, default=181)
+    ap.add_argument("--increments-dir", type=Path, default=None)
+    ap.add_argument("--expected-increments-sha256", default=None)
+    ap.add_argument("--expected-increments-manifest-sha256", default=None)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--bootstrap-draws", type=int, default=BOOTSTRAP_DRAWS)
     ap.add_argument("--bootstrap-seed", type=int, default=BOOTSTRAP_SEED)
@@ -932,8 +1067,11 @@ def main(argv=None) -> int:
         missing_baseline = parse_pairs(args.missing_baseline, "--missing-baseline")
         missing_model = parse_pairs(args.missing_model, "--missing-model")
         expected_hashes = parse_pairs(args.expected_sha256, "--expected-sha256")
-        input_meta = load_inputs(args.dev_inputs, args.dev_targets, args.folds, args.train_targets,
-                                 expected_rows=args.expected_rows)
+        input_meta = load_inputs(
+            args.dev_inputs, args.dev_targets, args.folds, args.train_targets,
+            expected_rows=args.expected_rows, increments_dir=args.increments_dir,
+            expected_increments_sha256=args.expected_increments_sha256,
+            expected_increments_manifest_sha256=args.expected_increments_manifest_sha256)
         rows = input_meta["rows"]
         models = {}
         for name, path in sorted(model_paths.items()):

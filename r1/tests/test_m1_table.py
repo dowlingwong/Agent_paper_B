@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from r1.c3 import kev_fold_increments as FI
 from r1.c3 import m1_table as M
 
 CONC = [0.0] * 12
@@ -252,3 +253,113 @@ def test_model_rows_reject_unknown_or_duplicate_rows(tmp_path):
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
     with pytest.raises(M.M1TableError, match="not in the 181-row development roster"):
         M.load_model_rows("model_a", path, meta["rows"])
+
+
+def _write_m1_sidecar(tmp_path: Path, meta, *, delta_labels=None):
+    sidecar = tmp_path / "increments_sidecar"
+    sidecar.mkdir()
+    rows = []
+    for row in meta["rows"]:
+        label = (delta_labels or {}).get(row["proposal_id"], 1.0 if row["proposal_id"].endswith("000") else -1.0)
+        rows.append({"proposal_id": row["proposal_id"], "root_id": row["root_id"],
+                     "task": row["task"], "delta_label": label, "label_kind": "audit"})
+    raw = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows).encode()
+    (sidecar / "increments.jsonl").write_bytes(raw)
+    manifest = {
+        "schema": FI.SCHEMA, "status": "MATERIALIZED", "fields": list(FI.FIELDS),
+        "rows_file": "increments.jsonl", "rows_sha256": M.sha256_file(sidecar / "increments.jsonl"),
+        "folds_sha256": FI.FOLDS_SHA256, "split_file_sha256": FI.SPLIT_FILE_SHA256,
+        "fold_bundle_sha256": FI.FOLD_BUNDLE_SHA256,
+        "label_receipts": {
+            "sweep1": {"receipt_sha256": FI.LABEL_RECEIPT_SHA256["sweep1"],
+                       "label_block_sha256": "a" * 64, "evaluation_rows": 0},
+            "sweep2": {"receipt_sha256": FI.LABEL_RECEIPT_SHA256["sweep2"],
+                       "label_block_sha256": "b" * 64, "evaluation_rows": 0},
+        },
+        "counts": {"rows": len(rows)},
+    }
+    (sidecar / "increments_manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+    return sidecar, manifest["rows_sha256"], rows
+
+
+def test_sidecar_by_digest_supplies_m1_utility_and_refusals(tmp_path):
+    dev_inputs, dev_targets, folds, train_p, model_paths = _fixture(tmp_path)
+    base = M.load_inputs(dev_inputs, dev_targets, folds, train_p, expected_pins=None, expected_rows=None)
+    sidecar, rows_sha, rows = _write_m1_sidecar(tmp_path, base)
+    meta = M.load_inputs(dev_inputs, dev_targets, folds, train_p, expected_pins=None, expected_rows=None,
+                         increments_dir=sidecar, expected_increments_sha256=rows_sha)
+    assert {r["label_kind"] for r in meta["rows"]} == {"audit"}
+    assert all(r["audit_measured"] and r["delta_label"] is not None for r in meta["rows"])
+    assert meta["increments"]["matched_rows"] == 12
+    models = {name: M.load_model_rows(name, path, meta["rows"]) for name, path in model_paths.items()}
+    availability = M.build_baseline_availability(meta["rows"], meta, {}, list(M.BASELINE_ORDER), {})
+    out = M.build_table(meta["rows"], meta, models, {}, baseline_availability=availability,
+                        bootstrap_draws=10)
+    util = out["table"]["model_a:with_edit:unadapted"]["signed_priced_utility"]
+    assert util["status"] == "computed"
+    assert util["supported_rows"] == 12
+    assert util["supported_by_task"] == {"digits_mlp": 6, "openml_breast_w": 6}
+    assert set(util["contrasts"]) == {"task_training_mean"}
+    assert {"run_all", "skip_all"} <= set(out["utility_reference_policies"])
+    assert out["utility_reference_policies"]["skip_all"]["task_equal"] == pytest.approx(0.0)
+    assert out["utility_reference_policies"]["run_all"]["status"] == "computed"
+
+    # wrong expected digest refused
+    with pytest.raises(M.M1TableError, match="differs from expected"):
+        M.load_inputs(dev_inputs, dev_targets, folds, train_p, expected_pins=None, expected_rows=None,
+                      increments_dir=sidecar, expected_increments_sha256="0" * 64)
+    # evaluation-half field refused
+    bad = [dict(r) for r in rows]
+    bad[0]["delta_evaluation"] = 0.5
+    (sidecar / "increments.jsonl").write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in bad))
+    manifest = json.loads((sidecar / "increments_manifest.json").read_text())
+    manifest["rows_sha256"] = M.sha256_file(sidecar / "increments.jsonl")
+    (sidecar / "increments_manifest.json").write_text(json.dumps(manifest) + "\n")
+    with pytest.raises(M.M1TableError, match="evaluation-half field refused"):
+        M.load_inputs(dev_inputs, dev_targets, folds, train_p, expected_pins=None, expected_rows=None,
+                      increments_dir=sidecar)
+    # duplicate proposal id refused
+    (sidecar / "increments.jsonl").write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows + [rows[0]]))
+    manifest["rows_sha256"] = M.sha256_file(sidecar / "increments.jsonl")
+    (sidecar / "increments_manifest.json").write_text(json.dumps(manifest) + "\n")
+    with pytest.raises(M.M1TableError, match="duplicate proposal_id"):
+        M.load_inputs(dev_inputs, dev_targets, folds, train_p, expected_pins=None, expected_rows=None,
+                      increments_dir=sidecar)
+
+
+def test_utility_summary_planted_actions_contrasts_and_bootstrap():
+    rows = [
+        {"proposal_id": "a1", "root_id": "r1", "task": "A", "sigma_node": 1.0,
+         "delta_label": 1.0, "audit_measured": True, "noop": False},
+        {"proposal_id": "a2", "root_id": "r1", "task": "A", "sigma_node": 1.0,
+         "delta_label": -1.0, "audit_measured": True, "noop": False},
+        {"proposal_id": "a3", "root_id": "r1", "task": "A", "sigma_node": 1.0,
+         "delta_label": 1.0, "audit_measured": True, "noop": False},
+        {"proposal_id": "b1", "root_id": "r2", "task": "B", "sigma_node": 1.0,
+         "delta_label": 1.0, "audit_measured": True, "noop": False},
+        {"proposal_id": "b2", "root_id": "r2", "task": "B", "sigma_node": 1.0,
+         "delta_label": -1.0, "audit_measured": True, "noop": False},
+    ]
+    good = {"a1": "run_keep", "a2": "skip", "a3": "run_keep", "b1": "run_keep", "b2": "skip"}
+    bad = {"a1": "run_discard", "a2": "run_keep", "a3": "skip", "b1": "skip", "b2": "run_keep"}
+    refs = {"task_training_mean": good, "supervised_kev_4b": {"a1": "run_keep", "a2": "skip",
+                                                              "a3": "run_keep", "b1": "run_keep",
+                                                              "b2": "skip"}}
+    s_good = M._utility_summary(rows, good, reference_actions=refs, draws=20)
+    s_bad = M._utility_summary(rows, bad, reference_actions=refs, draws=20)
+    # good: A mean (0.9+0+0.9)/3 = 0.6, B (0.9+0)/2 = 0.45 -> task equal 0.525
+    assert s_good["task_equal"] == pytest.approx(0.525)
+    assert s_good["supported_rows"] == 5
+    assert s_good["supported_by_task"] == {"A": 3, "B": 2}
+    assert s_good["bootstrap"]["ci95"][0] <= s_good["task_equal"] <= s_good["bootstrap"]["ci95"][1]
+    # agreements kept: contrast against the same actions is exactly zero on all rows
+    assert s_good["contrasts"]["task_training_mean"]["estimate"] == pytest.approx(0.0)
+    assert s_good["contrasts"]["task_training_mean"]["common_rows"] == 5
+    # wrong actions have lower utility; contrast against good reference is negative
+    assert s_bad["task_equal"] < s_good["task_equal"]
+    assert s_bad["contrasts"]["supervised_kev_4b"]["estimate"] < 0.0
+    # fixed reference policies: run-all keeps every row at the price, skip-all is zero
+    run_all = M._utility_summary(rows, M._reference_policy_actions(rows, "run_all"), draws=10)
+    skip_all = M._utility_summary(rows, M._reference_policy_actions(rows, "skip_all"), draws=10)
+    assert run_all["task_equal"] == pytest.approx(((0.9 - 1.1 + 0.9) / 3 + (0.9 - 1.1) / 2) / 2)
+    assert skip_all["task_equal"] == pytest.approx(0.0)

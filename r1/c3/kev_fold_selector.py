@@ -21,6 +21,7 @@ from typing import Mapping, Sequence
 
 import numpy as np
 
+from r1.c3 import kev_fold_increments as FI
 from r1.c3 import selector_ranking as SR
 from r1.c3.labels import N_BINS
 from r1.c3.train import metrics
@@ -264,7 +265,10 @@ def _verify_heldout_metrics(predictions: list[dict], heldout_rows: list[dict], r
 
 
 def load_selector_inputs(fold_inputs: Path | str, fit_dirs: Sequence[Path | str], *,
-                         expected_fold_inputs_sha256: str | None = None) -> dict:
+                         expected_fold_inputs_sha256: str | None = None,
+                         increments_dir: Path | str | None = None,
+                         expected_increments_sha256: str | None = None,
+                         expected_increments_manifest_sha256: str | None = None) -> dict:
     """Validate fold inputs and all expected fits, then build ranker inputs."""
     root = Path(fold_inputs)
     manifest_path = root / "fold_inputs_manifest.json"
@@ -327,6 +331,42 @@ def load_selector_inputs(fold_inputs: Path | str, fit_dirs: Sequence[Path | str]
             if root_id in root_fold:
                 raise SelectorLoadError(f"held-out root {root_id!r} occurs in folds {root_fold[root_id]} and {fold}")
             root_fold[root_id] = fold
+
+    increments_meta = None
+    if increments_dir is not None:
+        expected_roots: dict[str, str] = {}
+        for fold in folds:
+            for raw in heldout_rows[fold]:
+                root_id, task = raw.get("root_id"), raw.get("task")
+                if not isinstance(root_id, str) or not isinstance(task, str) or not root_id or not task:
+                    raise SelectorLoadError(f"fold {fold}: held-out row lacks root_id/task")
+                if root_id in expected_roots and expected_roots[root_id] != task:
+                    raise SelectorLoadError(f"root {root_id!r} carries conflicting tasks")
+                expected_roots[root_id] = task
+        try:
+            increments = FI.load_increments(
+                increments_dir, expected_sha256=expected_increments_sha256,
+                expected_manifest_sha256=expected_increments_manifest_sha256,
+                expected_roots=expected_roots, expected_fold_bundle_sha256=manifest_sha)
+            union_pids = {r["proposal_id"] for fold in folds for r in heldout_rows[fold]}
+            extra = sorted(set(increments["by_pid"]) - union_pids)
+            if extra:
+                raise FI.IncrementError(
+                    f"increments sidecar has rows outside the fold bundle: {extra[:3]}")
+            for fold in folds:
+                heldout_rows[fold], _matched = FI.overlay_fold_rows(
+                    heldout_rows[fold], increments, require_all_known=False)
+        except FI.IncrementError as exc:
+            raise SelectorLoadError(str(exc)) from exc
+        increments_meta = {
+            "increments_path": increments["path"],
+            "increments_manifest_path": increments["manifest_path"],
+            "increments_manifest_sha256": increments["manifest_sha256"],
+            "increments_rows_sha256": increments["rows_sha256"],
+            "sidecar_rows": len(increments["rows"]),
+            "fold_bundle_sha256": increments["manifest"].get("fold_bundle_sha256"),
+            "counts": increments["manifest"].get("counts"),
+        }
 
     meta_rows: dict[tuple[int, float, int], dict] = {}
     present: dict[tuple[int, float, int], Path] = {}
@@ -483,6 +523,7 @@ def load_selector_inputs(fold_inputs: Path | str, fit_dirs: Sequence[Path | str]
             "audited_increment_note": (
                 "selector rows carry an audited increment only when the fold row provides a finite "
                 "delta_label and audit_measured; missing increments are never imputed"),
+            "increments": increments_meta,
             "baselines": baseline_meta,
         },
     }
@@ -490,10 +531,17 @@ def load_selector_inputs(fold_inputs: Path | str, fit_dirs: Sequence[Path | str]
 
 def rank_from_fold_fits(fold_inputs: Path | str, fit_dirs: Sequence[Path | str], *,
                         expected_fold_inputs_sha256: str | None = None,
+                        increments_dir: Path | str | None = None,
+                        expected_increments_sha256: str | None = None,
+                        expected_increments_manifest_sha256: str | None = None,
                         bootstrap_draws: int = SR.BOOTSTRAP_DRAWS,
                         bootstrap_seed: int = SR.BOOTSTRAP_SEED) -> dict:
-    loaded = load_selector_inputs(fold_inputs, fit_dirs,
-                                  expected_fold_inputs_sha256=expected_fold_inputs_sha256)
+    loaded = load_selector_inputs(
+        fold_inputs, fit_dirs,
+        expected_fold_inputs_sha256=expected_fold_inputs_sha256,
+        increments_dir=increments_dir,
+        expected_increments_sha256=expected_increments_sha256,
+        expected_increments_manifest_sha256=expected_increments_manifest_sha256)
     ranked = SR.rank_candidates(
         loaded["rows"], loaded["predictions_by_candidate"],
         expected_seeds=loaded["expected_seeds"],
@@ -520,6 +568,9 @@ def main(argv=None) -> int:
                     help="one fit directory (fit_report.json + heldout_predictions.jsonl); repeat for all 27")
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--expected-fold-inputs-sha256", default=None)
+    ap.add_argument("--increments-dir", type=Path, default=None)
+    ap.add_argument("--expected-increments-sha256", default=None)
+    ap.add_argument("--expected-increments-manifest-sha256", default=None)
     ap.add_argument("--bootstrap-draws", type=int, default=SR.BOOTSTRAP_DRAWS)
     ap.add_argument("--bootstrap-seed", type=int, default=SR.BOOTSTRAP_SEED)
     args = ap.parse_args(argv)
@@ -530,6 +581,9 @@ def main(argv=None) -> int:
         result = rank_from_fold_fits(
             args.fold_inputs, args.fit_dir,
             expected_fold_inputs_sha256=args.expected_fold_inputs_sha256,
+            increments_dir=args.increments_dir,
+            expected_increments_sha256=args.expected_increments_sha256,
+            expected_increments_manifest_sha256=args.expected_increments_manifest_sha256,
             bootstrap_draws=args.bootstrap_draws, bootstrap_seed=args.bootstrap_seed)
     except Exception as exc:  # noqa: BLE001 - fail closed with a readable refusal
         print(f"STOP: {exc}")
