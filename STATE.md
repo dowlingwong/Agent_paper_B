@@ -65,6 +65,10 @@ Inspected tips: coord/local d34ba5b7e, coord/compute 8abd22ddf, coord/writer 478
 
 **05:50 — LeadingOnes fit v3: Science ESCALATE** (1d0dbcf6…). The admission change is judged sound, but the one approved attempt is spent and nobody below the author can add one. LeadingOnes fit and validation stay stopped. Ledger and full pins: reports/20261216-leadingones-b-fit-stage-v3/ATTEMPT_LEDGER.md. After the author's answer: PLAN row, then one short Science check of authority and provenance only. The rest of the queue runs under the owner restart and does not depend on this.
 
+**06:05 — research main a3e98cb7b published**: five-unit merge (L1 audit, LeadingOnes candidate, M1 adapters and model adapters, selectors, manuscript pin 3b62afd9) plus the PLAN row. Full suite on the same code: 187 = 187 failing ids. The 48 files that read PLAN or D8 were rerun on the final commit: complete, 46 failing ids, none new, D8 passes.
+LeadingOnes scorer 1212d71f2 technically ACCEPTED (10 tests under the length guard; lengths 10, 20, 50 only). Next merge batch: scorer 1212d71f2, donor counts d5caed2a0, §4A components 00cad53e5, live binding when ready, manuscript pin 1fafb477. It may carry `paperc_checks.py` only after local -05 is accepted.
+Inspected tips: coord/local f2ac1814e, coord/compute 8abd22ddf, coord/writer 478583ced.
+
 ### Slots (reuse only; additions frozen at 321/32)
 
 | Owner | Path | At |
