@@ -1,0 +1,416 @@
+{"task": "digits_mlp", "seed": 12000101, "phase": "start"}
+2026-12-16T14:25:38 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:25:38 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:25:39 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.9s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:25:39 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:25:39 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:25:40 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:25:41 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:25:41 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:25:42 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:25:42 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:25:42 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:25:43 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "measured", "campaign_wall_s": 5.916, "trial_walls": [1.082, 0.923, 0.952, 1.162], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:25:44 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:25:44 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:25:45 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:25:45 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:25:45 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:25:46 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:25:46 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:25:46 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:25:47 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.7s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:25:49 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:25:49 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:25:50 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "repeat-01", "campaign_wall_s": 6.419, "trial_walls": [1.173, 1.031, 0.988, 1.594], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:25:50 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:25:50 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:25:51 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:25:51 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:25:51 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:25:52 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:25:53 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:25:53 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:25:54 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.7s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:25:54 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:25:54 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:25:55 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "repeat-02", "campaign_wall_s": 5.598, "trial_walls": [0.918, 1.027, 1.154, 0.823], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:25:55 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:25:55 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:25:56 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.9s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:25:57 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:25:57 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:25:58 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:25:58 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:25:58 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:25:59 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.7s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:25:59 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:25:59 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:26:00 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "repeat-03", "campaign_wall_s": 5.044, "trial_walls": [0.908, 0.773, 0.744, 0.849], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:26:01 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:26:01 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:26:02 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.9s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:26:03 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:26:03 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:26:03 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:26:04 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:26:04 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:26:05 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:26:06 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:26:06 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:26:07 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "repeat-04", "campaign_wall_s": 6.626, "trial_walls": [1.09, 1.027, 1.083, 1.121], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:26:07 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:26:07 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:26:08 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:26:10 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:26:10 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:26:11 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:26:11 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:26:11 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:26:12 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:26:13 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:26:13 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:26:14 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "repeat-05", "campaign_wall_s": 6.989, "trial_walls": [1.103, 1.148, 0.887, 0.971], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:26:14 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:26:14 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:26:15 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:26:16 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:26:16 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:26:17 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:26:18 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:26:18 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:26:18 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:26:19 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:26:19 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:26:20 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.9s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "repeat-06", "campaign_wall_s": 6.194, "trial_walls": [1.156, 1.032, 0.996, 1.059], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:26:21 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:26:21 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:26:22 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.9s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:26:22 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:26:22 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:26:23 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:26:24 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:26:24 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:26:25 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:26:25 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:26:25 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:26:26 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "repeat-07", "campaign_wall_s": 5.864, "trial_walls": [1.22, 1.01, 0.949, 0.957], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:26:26 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:26:26 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:26:27 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:26:28 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:26:28 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:26:29 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:26:29 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:26:29 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:26:30 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:26:31 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:26:31 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:26:32 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "repeat-08", "campaign_wall_s": 5.91, "trial_walls": [1.101, 1.029, 0.99, 0.994], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:26:32 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:26:32 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:26:33 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:26:34 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:26:34 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:26:34 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:26:35 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:26:35 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:26:36 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:26:37 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:26:37 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:26:37 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "repeat-09", "campaign_wall_s": 5.47, "trial_walls": [1.154, 0.94, 0.994, 1.039], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:26:38 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 24
+2026-12-16T14:26:38 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-16T14:26:39 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.089468}
+2026-12-16T14:26:40 [INFO] autoresearch.worker.local_worker: trial-002: applied edit HIDDEN_UNITS: 24 → 4
+2026-12-16T14:26:40 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-16T14:26:41 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_score': 0.637883, 'train_loss': 0.964256}
+2026-12-16T14:26:41 [INFO] autoresearch.worker.local_worker: trial-003: applied edit MAX_ITER: 40 → 5
+2026-12-16T14:26:41 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-16T14:26:42 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.7s; success=True metrics={'val_score': 0.635097, 'train_loss': 1.529072}
+2026-12-16T14:26:43 [INFO] autoresearch.worker.local_worker: trial-004: applied edit ALPHA: 1e-4 → 1.0
+2026-12-16T14:26:43 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-16T14:26:44 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.493007}
+{"task": "digits_mlp", "label": "repeat-10", "campaign_wall_s": 6.576, "trial_walls": [1.155, 1.088, 1.045, 1.021], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+{"task": "openml_breast_w", "seed": 12000102, "phase": "start"}
+2026-12-16T14:26:46 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:26:46 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:26:47 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.9s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:26:47 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:26:47 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:26:49 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.2s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:26:49 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:26:49 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:26:50 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.3s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:26:51 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:26:51 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:26:53 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.2s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "measured", "campaign_wall_s": 8.098, "trial_walls": [1.271, 1.464, 1.471, 1.496], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:26:54 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:26:54 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:26:55 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:26:55 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:26:55 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:26:56 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.2s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:26:57 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:26:57 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:26:58 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.1s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:26:59 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:26:59 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:27:00 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.2s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "repeat-01", "campaign_wall_s": 6.749, "trial_walls": [1.129, 1.448, 1.383, 1.372], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:27:01 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:27:01 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:27:02 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:27:03 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:27:03 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:27:04 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.1s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:27:05 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:27:05 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:27:06 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.4s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:27:07 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:27:07 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:27:08 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.1s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "repeat-02", "campaign_wall_s": 7.843, "trial_walls": [1.252, 1.34, 1.685, 1.47], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:27:09 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:27:09 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:27:10 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:27:11 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:27:11 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:27:12 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.2s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:27:13 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:27:13 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:27:14 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.1s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:27:15 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:27:15 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:27:16 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.3s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "repeat-03", "campaign_wall_s": 7.165, "trial_walls": [1.248, 1.38, 1.3, 1.528], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:27:17 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:27:17 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:27:18 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:27:18 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:27:18 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:27:19 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.2s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:27:20 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:27:20 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:27:21 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.1s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:27:22 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:27:22 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:27:23 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.2s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "repeat-04", "campaign_wall_s": 6.413, "trial_walls": [1.186, 1.326, 1.243, 1.562], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:27:24 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:27:24 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:27:25 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:27:26 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:27:26 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:27:27 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.2s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:27:27 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:27:27 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:27:29 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.2s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:27:29 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:27:29 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:27:31 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.2s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "repeat-05", "campaign_wall_s": 7.312, "trial_walls": [1.181, 1.568, 1.394, 1.385], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:27:32 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:27:32 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:27:33 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:27:34 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:27:34 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:27:35 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.1s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:27:35 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:27:35 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:27:36 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.1s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:27:37 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:27:37 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:27:38 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.4s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "repeat-06", "campaign_wall_s": 7.031, "trial_walls": [1.176, 1.304, 1.405, 1.455], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:27:40 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:27:40 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:27:41 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 1.0s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:27:41 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:27:41 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:27:42 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.1s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:27:43 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:27:43 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:27:44 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.0s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:27:44 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:27:44 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:27:45 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.1s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "repeat-07", "campaign_wall_s": 6.362, "trial_walls": [1.198, 1.314, 1.058, 1.218], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:27:46 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:27:46 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:27:47 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.9s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:27:48 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:27:48 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:27:49 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.1s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:27:49 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:27:49 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:27:50 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.0s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:27:51 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:27:51 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:27:52 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.1s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "repeat-08", "campaign_wall_s": 6.137, "trial_walls": [0.976, 1.297, 1.055, 1.196], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:27:53 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:27:53 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:27:54 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.9s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:27:54 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:27:54 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:27:56 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.2s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:27:56 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:27:56 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:27:57 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.9s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:27:58 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:27:58 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:27:59 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.0s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "repeat-09", "campaign_wall_s": 5.895, "trial_walls": [1.002, 1.279, 1.051, 1.068], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+2026-12-16T14:27:59 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 100 → 200
+2026-12-16T14:27:59 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:28:00 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.9s; success=True metrics={'val_auc': 0.991143, 'val_acc': 0.942857}
+2026-12-16T14:28:00 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.01 → 0.001
+2026-12-16T14:28:00 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:28:01 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_auc': 0.990741, 'val_acc': 0.933333}
+2026-12-16T14:28:01 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:28:01 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:28:02 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_auc': 0.923108, 'val_acc': 0.885714}
+2026-12-16T14:28:02 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:28:02 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:28:03 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_auc': 0.993156, 'val_acc': 0.92381}
+{"task": "openml_breast_w", "label": "repeat-10", "campaign_wall_s": 4.288, "trial_walls": [0.965, 0.941, 0.841, 0.839], "successes": 4, "decisions": ["kept", "discarded", "discarded", "kept"]}
+{"task": "openml_climate", "seed": 12000103, "phase": "start"}
+2026-12-16T14:28:04 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 1000 → 1100
+2026-12-16T14:28:04 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:28:06 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 2.6s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.753086}
+2026-12-16T14:28:07 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.15 → 0.001
+2026-12-16T14:28:07 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:28:08 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.0s; success=True metrics={'val_auc': 0.899614, 'val_acc': 0.592593}
+2026-12-16T14:28:08 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:28:08 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:28:09 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.54321}
+2026-12-16T14:28:09 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:28:09 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:28:11 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.1s; success=True metrics={'val_auc': 0.905405, 'val_acc': 0.283951}
+{"task": "openml_climate", "label": "measured", "campaign_wall_s": 7.228, "trial_walls": [2.697, 1.041, 0.98, 1.16], "successes": 4, "decisions": ["kept", "kept", "discarded", "discarded"]}
+2026-12-16T14:28:11 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 1000 → 1100
+2026-12-16T14:28:11 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:28:13 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 2.5s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.753086}
+2026-12-16T14:28:14 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.15 → 0.001
+2026-12-16T14:28:14 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:28:15 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.9s; success=True metrics={'val_auc': 0.899614, 'val_acc': 0.592593}
+2026-12-16T14:28:15 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:28:15 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:28:16 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.54321}
+2026-12-16T14:28:16 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:28:16 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:28:17 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.9s; success=True metrics={'val_auc': 0.905405, 'val_acc': 0.283951}
+{"task": "openml_climate", "label": "repeat-01", "campaign_wall_s": 6.65, "trial_walls": [2.492, 0.898, 0.913, 0.893], "successes": 4, "decisions": ["kept", "kept", "discarded", "discarded"]}
+2026-12-16T14:28:17 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 1000 → 1100
+2026-12-16T14:28:17 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:28:20 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 2.3s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.753086}
+2026-12-16T14:28:20 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.15 → 0.001
+2026-12-16T14:28:20 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:28:21 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_auc': 0.899614, 'val_acc': 0.592593}
+2026-12-16T14:28:21 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:28:21 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:28:22 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.9s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.54321}
+2026-12-16T14:28:22 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:28:22 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:28:23 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.9s; success=True metrics={'val_auc': 0.905405, 'val_acc': 0.283951}
+{"task": "openml_climate", "label": "repeat-02", "campaign_wall_s": 5.97, "trial_walls": [2.304, 0.858, 1.195, 0.905], "successes": 4, "decisions": ["kept", "kept", "discarded", "discarded"]}
+2026-12-16T14:28:23 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 1000 → 1100
+2026-12-16T14:28:23 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:28:26 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 2.3s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.753086}
+2026-12-16T14:28:26 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.15 → 0.001
+2026-12-16T14:28:26 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:28:27 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.9s; success=True metrics={'val_auc': 0.899614, 'val_acc': 0.592593}
+2026-12-16T14:28:27 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:28:27 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:28:28 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.8s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.54321}
+2026-12-16T14:28:28 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:28:28 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:28:29 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.9s; success=True metrics={'val_auc': 0.905405, 'val_acc': 0.283951}
+{"task": "openml_climate", "label": "repeat-03", "campaign_wall_s": 6.236, "trial_walls": [2.402, 1.029, 0.914, 1.06], "successes": 4, "decisions": ["kept", "kept", "discarded", "discarded"]}
+2026-12-16T14:28:30 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 1000 → 1100
+2026-12-16T14:28:30 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:28:32 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 2.2s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.753086}
+2026-12-16T14:28:32 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.15 → 0.001
+2026-12-16T14:28:32 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:28:33 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.8s; success=True metrics={'val_auc': 0.899614, 'val_acc': 0.592593}
+2026-12-16T14:28:34 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:28:34 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:28:35 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.9s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.54321}
+2026-12-16T14:28:35 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:28:35 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:28:36 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.8s; success=True metrics={'val_auc': 0.905405, 'val_acc': 0.283951}
+{"task": "openml_climate", "label": "repeat-04", "campaign_wall_s": 6.473, "trial_walls": [2.252, 0.936, 0.912, 0.875], "successes": 4, "decisions": ["kept", "kept", "discarded", "discarded"]}
+2026-12-16T14:28:36 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 1000 → 1100
+2026-12-16T14:28:36 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:28:39 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 2.4s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.753086}
+2026-12-16T14:28:39 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.15 → 0.001
+2026-12-16T14:28:39 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:28:40 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.9s; success=True metrics={'val_auc': 0.899614, 'val_acc': 0.592593}
+2026-12-16T14:28:41 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:28:41 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:28:42 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.9s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.54321}
+2026-12-16T14:28:42 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:28:42 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:28:43 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.9s; success=True metrics={'val_auc': 0.905405, 'val_acc': 0.283951}
+{"task": "openml_climate", "label": "repeat-05", "campaign_wall_s": 7.578, "trial_walls": [2.402, 0.916, 0.899, 0.892], "successes": 4, "decisions": ["kept", "kept", "discarded", "discarded"]}
+2026-12-16T14:28:44 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 1000 → 1100
+2026-12-16T14:28:44 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:28:47 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 2.6s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.753086}
+2026-12-16T14:28:47 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.15 → 0.001
+2026-12-16T14:28:47 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:28:48 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.1s; success=True metrics={'val_auc': 0.899614, 'val_acc': 0.592593}
+2026-12-16T14:28:49 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:28:49 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:28:50 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.0s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.54321}
+2026-12-16T14:28:50 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:28:50 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:28:51 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.1s; success=True metrics={'val_auc': 0.905405, 'val_acc': 0.283951}
+{"task": "openml_climate", "label": "repeat-06", "campaign_wall_s": 8.106, "trial_walls": [2.813, 1.28, 1.173, 1.266], "successes": 4, "decisions": ["kept", "kept", "discarded", "discarded"]}
+2026-12-16T14:28:52 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 1000 → 1100
+2026-12-16T14:28:52 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:28:55 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 2.7s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.753086}
+2026-12-16T14:28:55 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.15 → 0.001
+2026-12-16T14:28:55 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:28:56 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.1s; success=True metrics={'val_auc': 0.899614, 'val_acc': 0.592593}
+2026-12-16T14:28:57 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:28:57 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:28:58 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.1s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.54321}
+2026-12-16T14:28:58 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:28:58 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:28:59 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.2s; success=True metrics={'val_auc': 0.905405, 'val_acc': 0.283951}
+{"task": "openml_climate", "label": "repeat-07", "campaign_wall_s": 8.105, "trial_walls": [2.915, 1.266, 1.317, 1.419], "successes": 4, "decisions": ["kept", "kept", "discarded", "discarded"]}
+2026-12-16T14:29:00 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 1000 → 1100
+2026-12-16T14:29:00 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:29:03 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 2.5s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.753086}
+2026-12-16T14:29:03 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.15 → 0.001
+2026-12-16T14:29:03 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:29:05 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.4s; success=True metrics={'val_auc': 0.899614, 'val_acc': 0.592593}
+2026-12-16T14:29:05 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:29:05 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+2026-12-16T14:29:06 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 1.1s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.54321}
+2026-12-16T14:29:07 [INFO] autoresearch.worker.local_worker: trial-004: applied edit scaler: standard → minmax
+2026-12-16T14:29:07 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py --config config.yaml
+2026-12-16T14:29:08 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.1s; success=True metrics={'val_auc': 0.905405, 'val_acc': 0.283951}
+{"task": "openml_climate", "label": "repeat-08", "campaign_wall_s": 8.316, "trial_walls": [2.79, 1.576, 1.234, 1.316], "successes": 4, "decisions": ["kept", "kept", "discarded", "discarded"]}
+2026-12-16T14:29:08 [INFO] autoresearch.worker.local_worker: trial-001: applied edit max_iter: 1000 → 1100
+2026-12-16T14:29:08 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-16T14:29:11 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 2.6s; success=True metrics={'val_auc': 0.864865, 'val_acc': 0.753086}
+2026-12-16T14:29:12 [INFO] autoresearch.worker.local_worker: trial-002: applied edit C: 0.15 → 0.001
+2026-12-16T14:29:12 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py --config config.yaml
+2026-12-16T14:29:13 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 1.1s; success=True metrics={'val_auc': 0.899614, 'val_acc': 0.592593}
+2026-12-16T14:29:13 [INFO] autoresearch.worker.local_worker: trial-003: applied edit scaler: standard → none
+2026-12-16T14:29:13 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py --config config.yaml
+{"status": "STOP", "error": "OSError: [Errno 122] Disk quota exceeded: '/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-09/openml_climate/ledger_pending.json'"}
+RESULT_STATUS STOP wall_s 219.278

@@ -1,0 +1,50 @@
+{
+ "apps": [
+  {
+   "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+   "pid": 539427,
+   "process_name": "/usr/bin/python",
+   "used_memory_mib": 11736
+  },
+  {
+   "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+   "pid": 997725,
+   "process_name": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+   "used_memory_mib": 21560
+  },
+  {
+   "gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+   "pid": 539428,
+   "process_name": "/usr/bin/python",
+   "used_memory_mib": 12588
+  },
+  {
+   "gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+   "pid": 981103,
+   "process_name": "/home/dwong/anaconda3/bin/python3",
+   "used_memory_mib": 8688
+  }
+ ],
+ "gpus": {
+  "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa": {
+   "driver": "570.211.01",
+   "free_mib": 12158,
+   "index": 0,
+   "name": "NVIDIA L40S",
+   "total_mib": 46068,
+   "used_mib": 33310,
+   "uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa"
+  },
+  "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279": {
+   "driver": "570.211.01",
+   "free_mib": 24178,
+   "index": 1,
+   "name": "NVIDIA L40S",
+   "total_mib": 46068,
+   "used_mib": 21290,
+   "uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279"
+  }
+ },
+ "raw_apps": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 539427, /usr/bin/python, 11736 MiB\nGPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 997725, /ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server, 21560 MiB\nGPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 539428, /usr/bin/python, 12588 MiB\nGPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 981103, /home/dwong/anaconda3/bin/python3, 8688 MiB\n",
+ "raw_gpu": "0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, NVIDIA L40S, 46068 MiB, 33310 MiB, 12158 MiB, 570.211.01\n1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, NVIDIA L40S, 46068 MiB, 21290 MiB, 24178 MiB, 570.211.01\n"
+}

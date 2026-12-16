@@ -1,0 +1,510 @@
+{
+ "all_decisions_equal": true,
+ "all_worker_success": true,
+ "campaign_wall_seconds": {
+  "max": 8.098478497005999,
+  "mean": 6.663056961260736,
+  "measured": 8.098478497005999,
+  "median": 6.748772818595171,
+  "min": 4.288408989086747,
+  "repeat_10": [
+   6.748772818595171,
+   7.842572986148298,
+   7.165345215238631,
+   6.413330541923642,
+   7.311660916544497,
+   7.031040725298226,
+   6.362466491758823,
+   6.1366186728700995,
+   5.894930719397962,
+   4.288408989086747
+  ]
+ },
+ "margin_to_600s_seconds": 598.3149509234354,
+ "max_run_seconds": 1.68504907656461,
+ "measured": {
+  "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/measured/openml_breast_w",
+  "campaign_id": "openml_breast_w__s12000102",
+  "campaign_wall_seconds": 8.098478497005999,
+  "decisions": [
+   "kept",
+   "discarded",
+   "discarded",
+   "kept"
+  ],
+  "ended_on": null,
+  "label": "measured",
+  "max_trial_wall_seconds": 1.4961426202207804,
+  "metrics": [
+   {
+    "val_acc": 0.942857,
+    "val_auc": 0.991143
+   },
+   {
+    "val_acc": 0.933333,
+    "val_auc": 0.990741
+   },
+   {
+    "val_acc": 0.885714,
+    "val_auc": 0.923108
+   },
+   {
+    "val_acc": 0.92381,
+    "val_auc": 0.993156
+   }
+  ],
+  "seed": 12000102,
+  "sum_trial_wall_seconds": 5.702122727409005,
+  "task": "openml_breast_w",
+  "trial_wall_seconds": [
+   1.2713808557018638,
+   1.4638922912999988,
+   1.4707069601863623,
+   1.4961426202207804
+  ],
+  "worker_calls": 4,
+  "worker_successes": 4
+ },
+ "measured_campaign_margin_to_600s": 591.901521502994,
+ "repeats": [
+  {
+   "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-01/openml_breast_w",
+   "campaign_id": "openml_breast_w__s12000102",
+   "campaign_wall_seconds": 6.748772818595171,
+   "decisions": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "ended_on": null,
+   "label": "repeat-01",
+   "max_trial_wall_seconds": 1.447549607604742,
+   "metrics": [
+    {
+     "val_acc": 0.942857,
+     "val_auc": 0.991143
+    },
+    {
+     "val_acc": 0.933333,
+     "val_auc": 0.990741
+    },
+    {
+     "val_acc": 0.885714,
+     "val_auc": 0.923108
+    },
+    {
+     "val_acc": 0.92381,
+     "val_auc": 0.993156
+    }
+   ],
+   "seed": 12000102,
+   "sum_trial_wall_seconds": 5.330725348554552,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": [
+    1.1287030773237348,
+    1.447549607604742,
+    1.3825428085401654,
+    1.3719298550859094
+   ],
+   "worker_calls": 4,
+   "worker_successes": 4
+  },
+  {
+   "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-02/openml_breast_w",
+   "campaign_id": "openml_breast_w__s12000102",
+   "campaign_wall_seconds": 7.842572986148298,
+   "decisions": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "ended_on": null,
+   "label": "repeat-02",
+   "max_trial_wall_seconds": 1.68504907656461,
+   "metrics": [
+    {
+     "val_acc": 0.942857,
+     "val_auc": 0.991143
+    },
+    {
+     "val_acc": 0.933333,
+     "val_auc": 0.990741
+    },
+    {
+     "val_acc": 0.885714,
+     "val_auc": 0.923108
+    },
+    {
+     "val_acc": 0.92381,
+     "val_auc": 0.993156
+    }
+   ],
+   "seed": 12000102,
+   "sum_trial_wall_seconds": 5.747205392457545,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": [
+    1.2519447011873126,
+    1.3399492213502526,
+    1.68504907656461,
+    1.4702623933553696
+   ],
+   "worker_calls": 4,
+   "worker_successes": 4
+  },
+  {
+   "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-03/openml_breast_w",
+   "campaign_id": "openml_breast_w__s12000102",
+   "campaign_wall_seconds": 7.165345215238631,
+   "decisions": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "ended_on": null,
+   "label": "repeat-03",
+   "max_trial_wall_seconds": 1.5282985074445605,
+   "metrics": [
+    {
+     "val_acc": 0.942857,
+     "val_auc": 0.991143
+    },
+    {
+     "val_acc": 0.933333,
+     "val_auc": 0.990741
+    },
+    {
+     "val_acc": 0.885714,
+     "val_auc": 0.923108
+    },
+    {
+     "val_acc": 0.92381,
+     "val_auc": 0.993156
+    }
+   ],
+   "seed": 12000102,
+   "sum_trial_wall_seconds": 5.456644275225699,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": [
+    1.247903285548091,
+    1.3803195552900434,
+    1.3001229269430041,
+    1.5282985074445605
+   ],
+   "worker_calls": 4,
+   "worker_successes": 4
+  },
+  {
+   "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-04/openml_breast_w",
+   "campaign_id": "openml_breast_w__s12000102",
+   "campaign_wall_seconds": 6.413330541923642,
+   "decisions": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "ended_on": null,
+   "label": "repeat-04",
+   "max_trial_wall_seconds": 1.5620220163837075,
+   "metrics": [
+    {
+     "val_acc": 0.942857,
+     "val_auc": 0.991143
+    },
+    {
+     "val_acc": 0.933333,
+     "val_auc": 0.990741
+    },
+    {
+     "val_acc": 0.885714,
+     "val_auc": 0.923108
+    },
+    {
+     "val_acc": 0.92381,
+     "val_auc": 0.993156
+    }
+   ],
+   "seed": 12000102,
+   "sum_trial_wall_seconds": 5.316700529307127,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": [
+    1.1859743045642972,
+    1.3260834980756044,
+    1.2426207102835178,
+    1.5620220163837075
+   ],
+   "worker_calls": 4,
+   "worker_successes": 4
+  },
+  {
+   "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-05/openml_breast_w",
+   "campaign_id": "openml_breast_w__s12000102",
+   "campaign_wall_seconds": 7.311660916544497,
+   "decisions": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "ended_on": null,
+   "label": "repeat-05",
+   "max_trial_wall_seconds": 1.5676879454404116,
+   "metrics": [
+    {
+     "val_acc": 0.942857,
+     "val_auc": 0.991143
+    },
+    {
+     "val_acc": 0.933333,
+     "val_auc": 0.990741
+    },
+    {
+     "val_acc": 0.885714,
+     "val_auc": 0.923108
+    },
+    {
+     "val_acc": 0.92381,
+     "val_auc": 0.993156
+    }
+   ],
+   "seed": 12000102,
+   "sum_trial_wall_seconds": 5.528277297504246,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": [
+    1.181103908456862,
+    1.5676879454404116,
+    1.394105350598693,
+    1.3853800930082798
+   ],
+   "worker_calls": 4,
+   "worker_successes": 4
+  },
+  {
+   "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-06/openml_breast_w",
+   "campaign_id": "openml_breast_w__s12000102",
+   "campaign_wall_seconds": 7.031040725298226,
+   "decisions": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "ended_on": null,
+   "label": "repeat-06",
+   "max_trial_wall_seconds": 1.4553374666720629,
+   "metrics": [
+    {
+     "val_acc": 0.942857,
+     "val_auc": 0.991143
+    },
+    {
+     "val_acc": 0.933333,
+     "val_auc": 0.990741
+    },
+    {
+     "val_acc": 0.885714,
+     "val_auc": 0.923108
+    },
+    {
+     "val_acc": 0.92381,
+     "val_auc": 0.993156
+    }
+   ],
+   "seed": 12000102,
+   "sum_trial_wall_seconds": 5.33984440844506,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": [
+    1.1757261659950018,
+    1.3039248585700989,
+    1.4048559172078967,
+    1.4553374666720629
+   ],
+   "worker_calls": 4,
+   "worker_successes": 4
+  },
+  {
+   "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-07/openml_breast_w",
+   "campaign_id": "openml_breast_w__s12000102",
+   "campaign_wall_seconds": 6.362466491758823,
+   "decisions": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "ended_on": null,
+   "label": "repeat-07",
+   "max_trial_wall_seconds": 1.3137576868757606,
+   "metrics": [
+    {
+     "val_acc": 0.942857,
+     "val_auc": 0.991143
+    },
+    {
+     "val_acc": 0.933333,
+     "val_auc": 0.990741
+    },
+    {
+     "val_acc": 0.885714,
+     "val_auc": 0.923108
+    },
+    {
+     "val_acc": 0.92381,
+     "val_auc": 0.993156
+    }
+   ],
+   "seed": 12000102,
+   "sum_trial_wall_seconds": 4.7879084357991815,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": [
+    1.1979054315015674,
+    1.3137576868757606,
+    1.0581469368189573,
+    1.2180983806028962
+   ],
+   "worker_calls": 4,
+   "worker_successes": 4
+  },
+  {
+   "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-08/openml_breast_w",
+   "campaign_id": "openml_breast_w__s12000102",
+   "campaign_wall_seconds": 6.1366186728700995,
+   "decisions": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "ended_on": null,
+   "label": "repeat-08",
+   "max_trial_wall_seconds": 1.297032056376338,
+   "metrics": [
+    {
+     "val_acc": 0.942857,
+     "val_auc": 0.991143
+    },
+    {
+     "val_acc": 0.933333,
+     "val_auc": 0.990741
+    },
+    {
+     "val_acc": 0.885714,
+     "val_auc": 0.923108
+    },
+    {
+     "val_acc": 0.92381,
+     "val_auc": 0.993156
+    }
+   ],
+   "seed": 12000102,
+   "sum_trial_wall_seconds": 4.524229341186583,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": [
+    0.9756627520546317,
+    1.297032056376338,
+    1.0554806059226394,
+    1.196053926832974
+   ],
+   "worker_calls": 4,
+   "worker_successes": 4
+  },
+  {
+   "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-09/openml_breast_w",
+   "campaign_id": "openml_breast_w__s12000102",
+   "campaign_wall_seconds": 5.894930719397962,
+   "decisions": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "ended_on": null,
+   "label": "repeat-09",
+   "max_trial_wall_seconds": 1.2788504157215357,
+   "metrics": [
+    {
+     "val_acc": 0.942857,
+     "val_auc": 0.991143
+    },
+    {
+     "val_acc": 0.933333,
+     "val_auc": 0.990741
+    },
+    {
+     "val_acc": 0.885714,
+     "val_auc": 0.923108
+    },
+    {
+     "val_acc": 0.92381,
+     "val_auc": 0.993156
+    }
+   ],
+   "seed": 12000102,
+   "sum_trial_wall_seconds": 4.399430030025542,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": [
+    1.0022508529946208,
+    1.2788504157215357,
+    1.050756943412125,
+    1.0675718178972602
+   ],
+   "worker_calls": 4,
+   "worker_successes": 4
+  },
+  {
+   "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-10/openml_breast_w",
+   "campaign_id": "openml_breast_w__s12000102",
+   "campaign_wall_seconds": 4.288408989086747,
+   "decisions": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "ended_on": null,
+   "label": "repeat-10",
+   "max_trial_wall_seconds": 0.9647051626816392,
+   "metrics": [
+    {
+     "val_acc": 0.942857,
+     "val_auc": 0.991143
+    },
+    {
+     "val_acc": 0.933333,
+     "val_auc": 0.990741
+    },
+    {
+     "val_acc": 0.885714,
+     "val_auc": 0.923108
+    },
+    {
+     "val_acc": 0.92381,
+     "val_auc": 0.993156
+    }
+   ],
+   "seed": 12000102,
+   "sum_trial_wall_seconds": 3.58630677126348,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": [
+    0.9647051626816392,
+    0.9413340026512742,
+    0.8413096303120255,
+    0.8389579756185412
+   ],
+   "worker_calls": 4,
+   "worker_successes": 4
+  }
+ ],
+ "seed": 12000102,
+ "task": "openml_breast_w",
+ "trial_wall_seconds": {
+  "count": 44,
+  "max": 1.68504907656461,
+  "mean": 1.2663498762995005,
+  "median": 1.297032056376338,
+  "min": 0.8389579756185412
+ }
+}

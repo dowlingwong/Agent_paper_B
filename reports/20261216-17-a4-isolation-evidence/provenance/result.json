@@ -1,0 +1,303 @@
+{
+ "chronological_serialization": {
+  "campaigns_checked": 144,
+  "history_length_is_trial_minus_one": true,
+  "ledger_budget_index_strictly_increasing": true,
+  "manager_calls_is_trial": true,
+  "pass": true,
+  "prompt_history_length_histogram": {
+   "1": 84,
+   "10": 37,
+   "11": 37,
+   "12": 38,
+   "13": 36,
+   "14": 31,
+   "15": 33,
+   "16": 43,
+   "17": 53,
+   "18": 27,
+   "19": 16,
+   "2": 66,
+   "20": 4,
+   "3": 38,
+   "4": 31,
+   "5": 38,
+   "6": 38,
+   "7": 35,
+   "8": 35,
+   "9": 37
+  },
+  "prompt_history_lines_chronological_suffix": true,
+  "rows_with_truncated_prompt_history": 27,
+  "truncated_row_proposal_ids_sha256": "7a3a684456c7a52c5cec776b55f6b9adb50db5a996768e2b21a6fdd27af726b2"
+ },
+ "donor_counts": {
+  "branch": {
+   "collapse_disclosure": "both fine and collapsed maps fail count tests",
+   "map": "omit_M",
+   "omit_M": true,
+   "rule": "omit M globally and freeze F-X as primary"
+  },
+  "implication": "M fails on the upper bound for both fine and collapsed maps; any Ada vector binding can only remove rows -> omit M globally and freeze F-X as primary",
+  "maps": {
+   "collapsed": {
+    "holdout_failures": 6,
+    "holdout_lookups_checked": 27,
+    "holdout_ok": false,
+    "live_cells": 12,
+    "live_cells_empty_or_undercovered": 4,
+    "live_cells_ok": false,
+    "n_cells": 28,
+    "parent_count_histogram": {
+     "0": 17,
+     "1": 2,
+     "2": 2,
+     "3": 7
+    },
+    "total_rows": 181
+   },
+   "fine": {
+    "holdout_failures": 14,
+    "holdout_lookups_checked": 44,
+    "holdout_ok": false,
+    "live_cells": 24,
+    "live_cells_empty_or_undercovered": 10,
+    "live_cells_ok": false,
+    "n_cells": 56,
+    "parent_count_histogram": {
+     "0": 37,
+     "1": 4,
+     "2": 5,
+     "3": 10
+    },
+    "total_rows": 181
+   }
+  },
+  "reader_contract": {
+   "forbidden_opened": [],
+   "labels_via": "release.traindev_labels pinned receipt",
+   "no_gain_label_forecast_or_ranking_output": true,
+   "p3_allowlist_before_row_decode": true
+  },
+  "x_availability": "masked dropped-line count unavailable on 757/757 rows; omit only that count globally and label reduced X; never substitute actual dropped count or choose by performance"
+ },
+ "edit_invariance": {
+  "first_difference": null,
+  "pass": true,
+  "rows_checked": 757,
+  "rows_equal_after_prompt_history_removal": 757,
+  "rows_equal_after_proposal_and_options_change": 757,
+  "truncated_history_rows_checked": 27,
+  "truncated_rows_checked": 27,
+  "truncated_rows_equal_after_proposal_change": 27
+ },
+ "ended_utc": "2026-12-16T13:26:52Z",
+ "files": {
+  "donor_outputs": {
+   "expected": "4950b63a231047e4c0c54e7d800033026785ddabc88d3b4a8fe9011a253e1662",
+   "match": true,
+   "path": "/work/dwong/a4-donor-support-20261216/attempt-01/OUTPUTS.json",
+   "sha256": "4950b63a231047e4c0c54e7d800033026785ddabc88d3b4a8fe9011a253e1662"
+  },
+  "donor_population": {
+   "expected": "e085f9c7dda636cfcfd677de82ef2e7605235e64b3fc4a4ec6c92ad73f893d56",
+   "match": true,
+   "path": "/work/dwong/a4-donor-support-20261216/attempt-01/population_reconciliation.json",
+   "sha256": "e085f9c7dda636cfcfd677de82ef2e7605235e64b3fc4a4ec6c92ad73f893d56"
+  },
+  "donor_support": {
+   "expected": "a313d73e8b9aa32ad5b89415b1212030ca0c9f7ad73b549f32d05aa5a34768e6",
+   "match": true,
+   "path": "/work/dwong/a4-donor-support-20261216/attempt-01/donor_support.json",
+   "sha256": "a313d73e8b9aa32ad5b89415b1212030ca0c9f7ad73b549f32d05aa5a34768e6"
+  },
+  "donor_upper_bound": {
+   "expected": "e70692fb9db0fde2a72c37020f7161991a1d0edd903e8b805ec3ca075b43a346",
+   "match": true,
+   "path": "/work/dwong/a4-donor-support-20261216/attempt-01/upper_bound.json",
+   "sha256": "e70692fb9db0fde2a72c37020f7161991a1d0edd903e8b805ec3ca075b43a346"
+  },
+  "donor_x_availability": {
+   "expected": "08c6a7f58b9ba58f9814989822f7fbff21e8cd9e001affefb713864a8812c36d",
+   "match": true,
+   "path": "/work/dwong/a4-donor-support-20261216/attempt-01/x_availability.json",
+   "sha256": "08c6a7f58b9ba58f9814989822f7fbff21e8cd9e001affefb713864a8812c36d"
+  },
+  "fit_receipt": {
+   "expected": "d155d1dcf6189f4e587e65979293a742ee6e4a35c646b1d8d541207e8fb27f1d",
+   "match": true,
+   "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/published_fit_receipt.json",
+   "sha256": "d155d1dcf6189f4e587e65979293a742ee6e4a35c646b1d8d541207e8fb27f1d"
+  },
+  "folds": {
+   "expected": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+   "match": true,
+   "path": "/work/dwong/paperb/grouped_dev_audit_v1/attempt-01/folds.json",
+   "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+  },
+  "model": {
+   "expected": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d",
+   "match": true,
+   "path": "/ceph/dwong/pbc-20261216-16-a4/x_model.json",
+   "sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+  },
+  "roster_file": {
+   "expected": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb",
+   "match": true,
+   "path": "/ceph/dwong/pbc-20261216-16-a4/roster.json",
+   "sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb"
+  },
+  "roster_manifest": {
+   "expected": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+   "match": true,
+   "path": "/ceph/dwong/qwen4_20261206/roster-decision-20261207/manifest.json",
+   "sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b"
+  },
+  "train_inputs": {
+   "expected": "df983c813a81bf149327c15a42fde40607374c3a737d01b519ee842e84adb35f",
+   "match": true,
+   "path": "/ceph/dwong/qwen4_20261206/roster-decision-20261207/train.inputs.jsonl",
+   "sha256": "df983c813a81bf149327c15a42fde40607374c3a737d01b519ee842e84adb35f"
+  },
+  "train_targets": {
+   "expected": "eaa243ce046685f74a38253eed38bac18d99223b5afa5f8b8049a074a7ca782d",
+   "match": true,
+   "path": "/ceph/dwong/qwen4_20261206/roster-decision-20261207/train.targets.jsonl",
+   "sha256": "eaa243ce046685f74a38253eed38bac18d99223b5afa5f8b8049a074a7ca782d"
+  }
+ },
+ "fit_receipt_summary": {
+  "features": [
+   "remaining_worker_credits",
+   "manager_calls",
+   "incumbent_metric",
+   "recorded_gain_sigma",
+   "previous_keeps",
+   "trials_since_last_keep",
+   "recent_increment_1",
+   "recent_increment_2",
+   "recent_increment_3",
+   "history_length",
+   "missing_trials_since_last_keep",
+   "missing_recent_increment_1",
+   "missing_recent_increment_2",
+   "missing_recent_increment_3",
+   "mode_is_second"
+  ],
+  "history_source": "pre_action_ledger",
+  "input_files": {
+   "dev.inputs.jsonl": {
+    "sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+    "status": "present_verified"
+   },
+   "dev.targets.jsonl": {
+    "sha256": "2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae",
+    "status": "present_verified"
+   },
+   "exclusions.jsonl": {
+    "manifest_sha256": "c01d2aaf1eeb70ed33836e390283ba2addaedc48de0a140ab75afe039cfed87b",
+    "status": "missing_recorded"
+   },
+   "train.inputs.jsonl": {
+    "sha256": "df983c813a81bf149327c15a42fde40607374c3a737d01b519ee842e84adb35f",
+    "status": "present_verified"
+   },
+   "train.targets.jsonl": {
+    "sha256": "eaa243ce046685f74a38253eed38bac18d99223b5afa5f8b8049a074a7ca782d",
+    "status": "present_verified"
+   }
+  },
+  "mode": "reduced",
+  "model_sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d",
+  "no_comparison": true,
+  "no_score": true,
+  "no_tuning": true,
+  "roster_manifest_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+  "schema": "paperb_a4_reduced_x_fit/v1",
+  "starts": 42,
+  "status": "FIT",
+  "tasks": [
+   "digits_mlp",
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "tabular_mlp"
+  ],
+  "training_row_sha256": "7fc2ad8b9fe98fb85c91baed6017a77ecc45b6db1c8043f42346413e10c8fb4e",
+  "training_rows": 757
+ },
+ "model_summary": {
+  "features": [
+   "remaining_worker_credits",
+   "manager_calls",
+   "incumbent_metric",
+   "recorded_gain_sigma",
+   "previous_keeps",
+   "trials_since_last_keep",
+   "recent_increment_1",
+   "recent_increment_2",
+   "recent_increment_3",
+   "history_length",
+   "missing_trials_since_last_keep",
+   "missing_recent_increment_1",
+   "missing_recent_increment_2",
+   "missing_recent_increment_3",
+   "mode_is_second"
+  ],
+  "k_neighbors": 20,
+  "mode": "reduced",
+  "schema": "paperb_a4_reduced_x_model/v1",
+  "shrinkage": 10
+ },
+ "modes": [
+  "append_only_summary",
+  "none"
+ ],
+ "recomputed_training_row_sha256": "7fc2ad8b9fe98fb85c91baed6017a77ecc45b6db1c8043f42346413e10c8fb4e",
+ "schema": "paperb_a4_provenance_extract/v1",
+ "seed_registries": {
+  "audit_block": [
+   11200001,
+   11200560
+  ],
+  "audit_reserved_block": [
+   11200001,
+   11204830
+  ],
+  "audit_seeds": 560,
+  "canonical_match": true,
+  "collisions": [],
+  "confirmation_block": [
+   11100001,
+   11100427
+  ],
+  "registries_checked": 110,
+  "roster_file_sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb",
+  "roster_sha256": "7bf45ec34788bc70fd566bc29f7f6ac0d2467316438a2c2db7405de8d6585b79",
+  "start_block": [
+   11000001,
+   11000056
+  ],
+  "starts": 56,
+  "verdict": "PASS"
+ },
+ "started_utc": "2026-12-16T13:26:49Z",
+ "status": "PASS",
+ "task": "compute/20261216-17",
+ "tasks": [
+  "digits_mlp",
+  "openml_breast_w",
+  "openml_climate",
+  "openml_credit_approval",
+  "openml_ionosphere",
+  "openml_sonar",
+  "tabular_mlp"
+ ],
+ "tier": 2,
+ "training_row_count": 757,
+ "training_row_digest_match": true,
+ "training_start_count": 42,
+ "wall_seconds": 2.1552059650421143
+}

@@ -1,0 +1,38 @@
+{
+ "apps": [
+  {
+   "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+   "pid": 539427,
+   "process_name": "/usr/bin/python",
+   "used_memory_mib": 11736
+  },
+  {
+   "gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+   "pid": 539428,
+   "process_name": "/usr/bin/python",
+   "used_memory_mib": 12588
+  }
+ ],
+ "gpus": {
+  "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa": {
+   "driver": "570.211.01",
+   "free_mib": 33724,
+   "index": 0,
+   "name": "NVIDIA L40S",
+   "total_mib": 46068,
+   "used_mib": 11745,
+   "uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa"
+  },
+  "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279": {
+   "driver": "570.211.01",
+   "free_mib": 32872,
+   "index": 1,
+   "name": "NVIDIA L40S",
+   "total_mib": 46068,
+   "used_mib": 12597,
+   "uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279"
+  }
+ },
+ "raw_apps": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 539427, /usr/bin/python, 11736 MiB\nGPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 539428, /usr/bin/python, 12588 MiB\n",
+ "raw_gpu": "0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, NVIDIA L40S, 46068 MiB, 11745 MiB, 33724 MiB, 570.211.01\n1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, NVIDIA L40S, 46068 MiB, 12597 MiB, 32872 MiB, 570.211.01\n"
+}

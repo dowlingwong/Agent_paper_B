@@ -1,0 +1,19 @@
+{
+ "bound_layer_available": false,
+ "checkout_commit": "d5caed2a0a081498b8087b1c1f46c2eac1bbe16e",
+ "files": {
+  "donor_support.json": "a313d73e8b9aa32ad5b89415b1212030ca0c9f7ad73b549f32d05aa5a34768e6",
+  "population_reconciliation.json": "e085f9c7dda636cfcfd677de82ef2e7605235e64b3fc4a4ec6c92ad73f893d56",
+  "upper_bound.json": "e70692fb9db0fde2a72c37020f7161991a1d0edd903e8b805ec3ca075b43a346",
+  "x_availability.json": "08c6a7f58b9ba58f9814989822f7fbff21e8cd9e001affefb713864a8812c36d"
+ },
+ "out_dir": "/work/dwong/a4-donor-support-20261216/attempt-01",
+ "schema": "paperb_a4_donor_support/v1",
+ "upper_bound": {
+  "collapse_disclosure": "both fine and collapsed maps fail count tests",
+  "map": "omit_M",
+  "omit_M": true,
+  "rule": "omit M globally and freeze F-X as primary"
+ },
+ "x_mode_decision": "reduced"
+}

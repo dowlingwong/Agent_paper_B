@@ -1,0 +1,110 @@
+{
+ "distinct_371_warning": "G2 371 = seven-task dev A2 rows before repeat exclusions; P4 371 = T0+T1 suite validation rows; they are different populations",
+ "g2_371": {
+  "A1_total": 371,
+  "A2_total": 371,
+  "dev_instances": 21,
+  "relation": "G2 A2 rows 371 = roster dev 181 + 190 train-repeat exclusions",
+  "sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93"
+ },
+ "p4_371": {
+  "aggregate_n_dev": 371,
+  "builds_val": {
+   "docs/r1/reports/p4_phase2_exports_20261207/build/run/build-full-pooled.json": 371,
+   "docs/r1/reports/p4_phase2_exports_20261207/build/run/build-full-sweep2_only.json": 371
+  },
+  "relation": "P4 validation 371 spans suites: T0 205 (roster181 + WDBC24) + T1 166",
+  "seven_task_T0_dev": 181,
+  "suites_T0_n_dev": 205,
+  "t1_n_dev": 166,
+  "wdbc_dev_rows": 24
+ },
+ "roster": {
+  "dev_rows": 181,
+  "dev_starts": 21,
+  "per_task_dev": {
+   "digits_mlp": {
+    "expected_dev": 19,
+    "g2_A2_rows": 59,
+    "g2_minus_roster": 40,
+    "match_expected_dev": true,
+    "roster_dev": 19
+   },
+   "openml_breast_w": {
+    "expected_dev": 16,
+    "g2_A2_rows": 44,
+    "g2_minus_roster": 28,
+    "match_expected_dev": true,
+    "roster_dev": 16
+   },
+   "openml_climate": {
+    "expected_dev": 29,
+    "g2_A2_rows": 47,
+    "g2_minus_roster": 18,
+    "match_expected_dev": true,
+    "roster_dev": 29
+   },
+   "openml_credit_approval": {
+    "expected_dev": 29,
+    "g2_A2_rows": 46,
+    "g2_minus_roster": 17,
+    "match_expected_dev": true,
+    "roster_dev": 29
+   },
+   "openml_ionosphere": {
+    "expected_dev": 23,
+    "g2_A2_rows": 51,
+    "g2_minus_roster": 28,
+    "match_expected_dev": true,
+    "roster_dev": 23
+   },
+   "openml_sonar": {
+    "expected_dev": 27,
+    "g2_A2_rows": 51,
+    "g2_minus_roster": 24,
+    "match_expected_dev": true,
+    "roster_dev": 27
+   },
+   "tabular_mlp": {
+    "expected_dev": 38,
+    "g2_A2_rows": 73,
+    "g2_minus_roster": 35,
+    "match_expected_dev": true,
+    "roster_dev": 38
+   }
+  },
+  "roster_files": {
+   "dev.inputs.jsonl": {
+    "sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+    "status": "present_verified"
+   },
+   "dev.targets.jsonl": {
+    "sha256": "2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae",
+    "status": "present_verified"
+   },
+   "exclusions.jsonl": {
+    "manifest_sha256": "c01d2aaf1eeb70ed33836e390283ba2addaedc48de0a140ab75afe039cfed87b",
+    "status": "missing_recorded"
+   },
+   "train.inputs.jsonl": {
+    "sha256": "df983c813a81bf149327c15a42fde40607374c3a737d01b519ee842e84adb35f",
+    "status": "present_verified"
+   },
+   "train.targets.jsonl": {
+    "sha256": "eaa243ce046685f74a38253eed38bac18d99223b5afa5f8b8049a074a7ca782d",
+    "status": "present_verified"
+   }
+  },
+  "tasks": [
+   "digits_mlp",
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "tabular_mlp"
+  ],
+  "train_rows": 757,
+  "train_starts": 42
+ }
+}

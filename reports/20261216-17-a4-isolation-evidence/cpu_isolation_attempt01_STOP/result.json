@@ -1,0 +1,1230 @@
+{
+ "affinity": [
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87
+ ],
+ "before": {
+  "affinity": [
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87
+  ],
+  "cgroup": "0::/user.slice/user-12100.slice/session-1941.scope",
+  "cpu_max": null,
+  "cpus_allowed_list": "Name:\tpython3\nUmask:\t0022\nState:\tR (running)\nTgid:\t1081676\nNgid:\t0\nPid:\t1081676\nPPid:\t1081673\nTracerPid:\t0\nUid:\t12100\t12100\t12100\t12100\nGid:\t1200\t1200\t1200\t1200\nFDSize:\t256\nGroups:\t1200 \nNStgid:\t1081676\nNSpid:\t1081676\nNSpgid:\t1081673\nNSsid:\t1081673\nVmPeak:\t  801388 kB\nVmSize:\t  801388 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  112620 kB\nVmRSS:\t  112620 kB\nRssAnon:\t   70636 kB\nRssFile:\t   41984 kB\nRssShmem:\t       0 kB\nVmData:\t  655468 kB\nVmStk:\t     132 kB\nVmExe:\t    2488 kB\nVmLib:\t  107080 kB\nVmPTE:\t     440 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t15\nSigQ:\t0/4124299\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000001301000\nSigCgt:\t0000000100000002\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\t00000000,00ff0000,00000000,00000000\nCpus_allowed_list:\t80-87\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000003\nMems_allowed_list:\t0-1\nvoluntary_ctxt_switches:\t2736\nnonvoluntary_ctxt_switches:\t79",
+  "cpuset_effective": "0-127",
+  "hostname": "deepthought2",
+  "loadavg": "14.65 18.07 33.95 11/9032 1081881",
+  "lscpu_pinned_cores": "CPU CORE SOCKET\n 16   16      0\n 17   17      0\n 18   18      0\n 19   19      0\n 20   20      0\n 21   21      0\n 22   22      0\n 23   23      0\n 80   16      0\n 81   17      0\n 82   18      0\n 83   19      0\n 84   20      0\n 85   21      0\n 86   22      0\n 87   23      0",
+  "mem_free_gb": "411",
+  "nproc": 128,
+  "top_cpu_processes": "USER         PID PSR %CPU COMMAND\nbmaier    539668   9 95.9 python\nbmaier    539542  48 95.8 python\nbmaier    539543   8 94.9 python\nbmaier    539669  42 94.4 python\nbmaier    539427  32 61.0 python\ndwong    1081676  80 54.3 python3\nbmaier    539428 109 48.4 python\njvoss    1080790 117 29.1 python3\njvoss    1081485   3 28.5 combine\njvoss    1081505  69 28.0 combine\njvoss    1080800   0 27.7 python3",
+  "utc": "2026-12-16T13:25:37Z"
+ },
+ "checkout": {
+  "code_commit": "afc57eb864c4094bb3720108ce88e0e91034c329",
+  "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce"
+ },
+ "child_inheritance": {
+  "equal_to_fixed_set": true,
+  "rc": 0,
+  "stderr": "",
+  "stdout": "[80, 81, 82, 83, 84, 85, 86, 87]"
+ },
+ "cpu_set": [
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87
+ ],
+ "ended_utc": "2026-12-16T13:29:15Z",
+ "engineering": true,
+ "error": "OSError: [Errno 122] Disk quota exceeded: '/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-09/openml_climate/ledger_pending.json'",
+ "harness_head": "9bb416805175149eb87b71f28d77530572aa4bce",
+ "no_study_prompt": true,
+ "pins_checkout": {
+  "code_commit": "afc57eb864c4094bb3720108ce88e0e91034c329",
+  "harness": "/ceph/dwong/pbc-20261216-16-a4/harness",
+  "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+  "repo": "/ceph/dwong/pbc-20261216-16-a4/src"
+ },
+ "pins_sha256": "7fb04757bb31e3070740e1ab039042e2b7269b6b5ab718ca7fa03b00ef7ec36a",
+ "repeats": 10,
+ "root": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation",
+ "schema": "paperb_a4_cpu_isolation_check/v1",
+ "seed_base": 12000101,
+ "seed_collision_check": {
+  "result": {
+   "audit_reserved_checked": 0,
+   "audits": 2,
+   "collisions": [],
+   "confirmation_excluded": false,
+   "registries_checked": 110,
+   "registry_names": [
+    "D3 declared instance",
+    "D3 declared smoke",
+    "D3 declared smoke_replicate",
+    "D3 declared replicate",
+    "D3 declared audit",
+    "D3 reserved: sweep 1 and sweep 2 instance seeds = P3 T0 split universe (e1b_collect._instance_seed, k = 0..17)",
+    "D3 reserved: T1 G.5 instance seeds = P3 T1 split universe (r1/c3/p3_split.py T1_SEEDS)",
+    "D3 reserved: B.2 audit seeds, label 7001-7005 and evaluation 7006-7010 (r1/c3/audit.py DEFAULT_SEEDS)",
+    "D3 reserved: exam instance and audit seeds (r1/exam/namespace.py; sweep2/s2_c3b_lib.py EXAM_SEED_BLOCK 9001-9303)",
+    "D3 reserved: G.1b proposed training-seed block (RUNBOOK G.1b; sweep2/s2_c3b_lib.py G1B_SEED_BLOCK)",
+    "D3 reserved: D21 noise floors, train seeds (r1/noise/e1_noise_floor.py SEED_BASE; g1b note: 30 seeds)",
+    "D3 reserved: D21 noise floors, split seeds",
+    "D3 reserved: D21 noise floors, joint seeds",
+    "D3 reserved: G.4 pilot instance seeds (authorizations/g4_t1_tasl_20261122.md)",
+    "D3 reserved: E1b audit seeds (r1/headroom/e1b_collect.py AUDIT_SEED_BASE; R1-E1B-RERUN2)",
+    "D3 reserved: S2-C3b prompt-measurement seeds (sweep2/s2_c3b_lib.py PROMPT_MEASUREMENT_SEEDS)",
+    "D3 reserved: Track S instance blocks (r1/tracks/collect.py INSTANCE_SEED_BLOCKS on trackS-ops-20261030)",
+    "D3 reserved: Track S audit blocks (r1/tracks/collect.py AUDIT_SEED_BASES)",
+    "D3 reserved: engineering smoke seeds (r1/e2e.py 999)",
+    "D3 reserved: supplementary screening measurement (R1-SCREEN-MEASURE; r1/noise/screen_design.py on mac-screen-measure-20261123)",
+    "D3 verify seeds (20000 + 10*budget_index + pair_index)",
+    "D3c declared instance:mlab_cifar10",
+    "D3c declared instance:mlgym_fmnist",
+    "D3c declared instance:mlgym_breakout_minatar",
+    "D3c declared audit",
+    "D3c declared verify",
+    "D3c declared smoke_instance:mlgym_fmnist",
+    "D3c declared smoke_verify",
+    "Paper C registry/extension: paper_b:rng_key_11",
+    "Paper C registry/extension: paper_b:node_default_seed",
+    "Paper C registry/extension: paper_b:rng_key_77",
+    "Paper C registry/extension: paper_b:rng_key_78",
+    "Paper C registry/extension: paper_b:e1b_instances",
+    "Paper C registry/extension: paper_b:rng_key_777",
+    "Paper C registry/extension: paper_b:e2e_worker_seed_999",
+    "Paper C registry/extension: paper_b:rng_key_999",
+    "Paper C registry/extension: paper_b:rng_key_1000",
+    "Paper C registry/extension: paper_b:noise_floor_train",
+    "Paper C registry/extension: paper_b:rng_key_1234",
+    "Paper C registry/extension: paper_b:noise_floor_split",
+    "Paper C registry/extension: paper_b:noise_floor_joint",
+    "Paper C registry/extension: paper_b:e1b_leaf_audits",
+    "Paper C registry/extension: paper_b:c3_audits",
+    "Paper C registry/extension: paper_b:trackg_g1b_audits",
+    "Paper C registry/extension: paper_b:rng_key_9000",
+    "Paper C registry/extension: paper_b:exam_instances",
+    "Paper C registry/extension: paper_b:rng_key_9100",
+    "Paper C registry/extension: paper_b:exam_audits",
+    "Paper C registry/extension: paper_b:rng_key_20000",
+    "Paper C registry/extension: paper_b:tracks_instances_S0.4",
+    "Paper C registry/extension: paper_b:tracks_instances_tune",
+    "Paper C registry/extension: paper_b:tracks_instances_S0.5",
+    "Paper C registry/extension: paper_b:tracks_instances_S3",
+    "Paper C registry/extension: paper_b:tracks_instances_campaign",
+    "Paper C registry/extension: paper_b:tracks_audits_legacy",
+    "Paper C registry/extension: paper_b:tracks_selection_key",
+    "Paper C registry/extension: paper_b:tracks_instances_synthetic",
+    "Paper C registry/extension: paper_b:tracks_s11_factorial",
+    "Paper C registry/extension: paper_b:tracks_instances_fixture",
+    "Paper C registry/extension: paper_b:tracks_audits_S0.4",
+    "Paper C registry/extension: paper_b:tracks_audits_S0.5",
+    "Paper C registry/extension: paper_b:tracks_audits_tune",
+    "Paper C registry/extension: paper_b:tracks_audits_S3",
+    "Paper C registry/extension: paper_b:tracks_audits_campaign",
+    "Paper C registry/extension: paper_b:tracks_audits_synthetic",
+    "Paper C registry/extension: paper_b:tracks_audits_fixture",
+    "Paper C registry/extension: paper_b:tracks_oracle_select",
+    "Paper C registry/extension: paper_b:tracks_oracle_eval",
+    "Paper C registry/extension: paper_b:rng_key_20261012",
+    "Paper C registry/extension: paper_b:rng_key_20261019",
+    "Paper C registry/extension: paper_b:rng_key_20261026",
+    "Paper C registry/extension: paper_b:rng_key_20261029",
+    "Paper C registry/extension: paper_b:rng_key_20261107",
+    "Paper C registry/extension: paper_c:paperc_instances",
+    "Paper C registry/extension: paper_c:paperc_rng_keys",
+    "Paper C registry/extension: paper_c:paperc_train_seeds",
+    "Paper C registry/extension: paper_c:paperc_audits",
+    "Paper C registry/extension: paper_c:paperc_guarded_first_instances",
+    "Paper C registry/extension: extension:digits_continuation_key",
+    "Paper C registry/extension: extension:digits_e2_audits",
+    "Paper C registry/extension: extension:digits_e2_bootstrap",
+    "Paper C registry/extension: extension:digits_e2_roots",
+    "Paper C registry/extension: extension:digits_fork_draw_key",
+    "Paper C registry/extension: extension:digits_later_development",
+    "Paper C registry/extension: extension:digits_prospective_audits",
+    "Paper C registry/extension: extension:digits_prospective_roots",
+    "Paper C registry/extension: extension:digits_restore_key",
+    "Paper C registry/extension: extension:measure_a_audits",
+    "Paper C registry/extension: extension:measure_b_audits",
+    "Paper C registry/extension: extension:measure_b_roots",
+    "Paper C registry/extension: claim:esyn_rng_root:value",
+    "Paper C registry/extension: claim:esyn_rng_root:p3_decomposition",
+    "Paper C registry/extension: claim:esyn_rng_root:p3_evaluation",
+    "Paper C registry/extension: claim:esyn_rng_root:p3_selection",
+    "Paper C registry/extension: claim:esyn_rng_root:p4_dev",
+    "Paper C registry/extension: claim:esyn_rng_root:p4_test",
+    "Paper C registry/extension: claim:esyn_rng_root:p8_dev",
+    "Paper C registry/extension: claim:esyn_rng_root:p8_test",
+    "Paper C registry/extension: claim:esyn_rng_root:p9_dev",
+    "Paper C registry/extension: claim:esyn_rng_root:p9_test",
+    "Paper C registry/extension: claim:esyn_rng_root:recorded",
+    "Paper C registry/extension: claim:esyn_decision_uniforms:value",
+    "Paper C registry/extension: claim:esyn_fork_design:value",
+    "Paper C registry/extension: claim:analysis_resampling:value",
+    "Paper C registry/extension: claim:ope_behaviour_components:value",
+    "Paper C registry/extension: claim:ope_fqe_fit:value",
+    "Paper C registry/extension: claim:learner_behaviour_components:value",
+    "Paper C registry/extension: claim:learner_cpu_fit:value",
+    "Paper C registry/extension: claim:power_pipeline:value",
+    "LeadingOnes B v1.1 stage seed ledger floor"
+   ],
+   "starts": 7,
+   "verdict": "PASS"
+  },
+  "roster_conflicts": [],
+  "roster_sha256": "7bf45ec34788bc70fd566bc29f7f6ac0d2467316438a2c2db7405de8d6585b79"
+ },
+ "src_head": "afc57eb864c4094bb3720108ce88e0e91034c329",
+ "started_utc": "2026-12-16T13:25:35Z",
+ "status": "STOP",
+ "task": "compute/20261216-17",
+ "tasks": {
+  "digits_mlp": {
+   "all_decisions_equal": true,
+   "all_worker_success": true,
+   "campaign_wall_seconds": {
+    "max": 6.98919490352273,
+    "mean": 6.055105477317491,
+    "measured": 5.915925852023065,
+    "median": 5.915925852023065,
+    "min": 5.044343831017613,
+    "repeat_10": [
+     6.418551800772548,
+     5.597673982381821,
+     5.044343831017613,
+     6.625652986578643,
+     6.98919490352273,
+     6.194200194440782,
+     5.864080526866019,
+     5.9102077120915055,
+     5.470210876315832,
+     6.576117584481835
+    ]
+   },
+   "margin_to_600s_seconds": 598.4060491332784,
+   "max_run_seconds": 1.5939508667215705,
+   "measured": {
+    "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/measured/digits_mlp",
+    "campaign_id": "digits_mlp__s12000101",
+    "campaign_wall_seconds": 5.915925852023065,
+    "decisions": [
+     "kept",
+     "discarded",
+     "discarded",
+     "kept"
+    ],
+    "ended_on": null,
+    "label": "measured",
+    "max_trial_wall_seconds": 1.1615094570443034,
+    "metrics": [
+     {
+      "train_loss": 0.089468,
+      "val_score": 0.969359
+     },
+     {
+      "train_loss": 0.964256,
+      "val_score": 0.637883
+     },
+     {
+      "train_loss": 1.529072,
+      "val_score": 0.635097
+     },
+     {
+      "train_loss": 0.493007,
+      "val_score": 0.969359
+     }
+    ],
+    "seed": 12000101,
+    "sum_trial_wall_seconds": 4.118671911768615,
+    "task": "digits_mlp",
+    "trial_wall_seconds": [
+     1.082466789521277,
+     0.9231002796441317,
+     0.9515953855589032,
+     1.1615094570443034
+    ],
+    "worker_calls": 4,
+    "worker_successes": 4
+   },
+   "measured_campaign_margin_to_600s": 594.0840741479769,
+   "repeats": [
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-01/digits_mlp",
+     "campaign_id": "digits_mlp__s12000101",
+     "campaign_wall_seconds": 6.418551800772548,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-01",
+     "max_trial_wall_seconds": 1.5939508667215705,
+     "metrics": [
+      {
+       "train_loss": 0.089468,
+       "val_score": 0.969359
+      },
+      {
+       "train_loss": 0.964256,
+       "val_score": 0.637883
+      },
+      {
+       "train_loss": 1.529072,
+       "val_score": 0.635097
+      },
+      {
+       "train_loss": 0.493007,
+       "val_score": 0.969359
+      }
+     ],
+     "seed": 12000101,
+     "sum_trial_wall_seconds": 4.786846697330475,
+     "task": "digits_mlp",
+     "trial_wall_seconds": [
+      1.1732612820342183,
+      1.0314365299418569,
+      0.9881980186328292,
+      1.5939508667215705
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-02/digits_mlp",
+     "campaign_id": "digits_mlp__s12000101",
+     "campaign_wall_seconds": 5.597673982381821,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-02",
+     "max_trial_wall_seconds": 1.1541716065257788,
+     "metrics": [
+      {
+       "train_loss": 0.089468,
+       "val_score": 0.969359
+      },
+      {
+       "train_loss": 0.964256,
+       "val_score": 0.637883
+      },
+      {
+       "train_loss": 1.529072,
+       "val_score": 0.635097
+      },
+      {
+       "train_loss": 0.493007,
+       "val_score": 0.969359
+      }
+     ],
+     "seed": 12000101,
+     "sum_trial_wall_seconds": 3.922674630768597,
+     "task": "digits_mlp",
+     "trial_wall_seconds": [
+      0.9182427460327744,
+      1.0272345496341586,
+      1.1541716065257788,
+      0.8230257285758853
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-03/digits_mlp",
+     "campaign_id": "digits_mlp__s12000101",
+     "campaign_wall_seconds": 5.044343831017613,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-03",
+     "max_trial_wall_seconds": 0.9079242385923862,
+     "metrics": [
+      {
+       "train_loss": 0.089468,
+       "val_score": 0.969359
+      },
+      {
+       "train_loss": 0.964256,
+       "val_score": 0.637883
+      },
+      {
+       "train_loss": 1.529072,
+       "val_score": 0.635097
+      },
+      {
+       "train_loss": 0.493007,
+       "val_score": 0.969359
+      }
+     ],
+     "seed": 12000101,
+     "sum_trial_wall_seconds": 3.2734559383243322,
+     "task": "digits_mlp",
+     "trial_wall_seconds": [
+      0.9079242385923862,
+      0.7730539701879025,
+      0.7436913168057799,
+      0.8487864127382636
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-04/digits_mlp",
+     "campaign_id": "digits_mlp__s12000101",
+     "campaign_wall_seconds": 6.625652986578643,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-04",
+     "max_trial_wall_seconds": 1.12073646299541,
+     "metrics": [
+      {
+       "train_loss": 0.089468,
+       "val_score": 0.969359
+      },
+      {
+       "train_loss": 0.964256,
+       "val_score": 0.637883
+      },
+      {
+       "train_loss": 1.529072,
+       "val_score": 0.635097
+      },
+      {
+       "train_loss": 0.493007,
+       "val_score": 0.969359
+      }
+     ],
+     "seed": 12000101,
+     "sum_trial_wall_seconds": 4.320644669234753,
+     "task": "digits_mlp",
+     "trial_wall_seconds": [
+      1.0902474783360958,
+      1.0267878603190184,
+      1.0828728675842285,
+      1.12073646299541
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-05/digits_mlp",
+     "campaign_id": "digits_mlp__s12000101",
+     "campaign_wall_seconds": 6.98919490352273,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-05",
+     "max_trial_wall_seconds": 1.148439065553248,
+     "metrics": [
+      {
+       "train_loss": 0.089468,
+       "val_score": 0.969359
+      },
+      {
+       "train_loss": 0.964256,
+       "val_score": 0.637883
+      },
+      {
+       "train_loss": 1.529072,
+       "val_score": 0.635097
+      },
+      {
+       "train_loss": 0.493007,
+       "val_score": 0.969359
+      }
+     ],
+     "seed": 12000101,
+     "sum_trial_wall_seconds": 4.108973324298859,
+     "task": "digits_mlp",
+     "trial_wall_seconds": [
+      1.1026198156177998,
+      1.148439065553248,
+      0.8866309784352779,
+      0.971283464692533
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-06/digits_mlp",
+     "campaign_id": "digits_mlp__s12000101",
+     "campaign_wall_seconds": 6.194200194440782,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-06",
+     "max_trial_wall_seconds": 1.1563333366066217,
+     "metrics": [
+      {
+       "train_loss": 0.089468,
+       "val_score": 0.969359
+      },
+      {
+       "train_loss": 0.964256,
+       "val_score": 0.637883
+      },
+      {
+       "train_loss": 1.529072,
+       "val_score": 0.635097
+      },
+      {
+       "train_loss": 0.493007,
+       "val_score": 0.969359
+      }
+     ],
+     "seed": 12000101,
+     "sum_trial_wall_seconds": 4.244487356394529,
+     "task": "digits_mlp",
+     "trial_wall_seconds": [
+      1.1563333366066217,
+      1.0324108581990004,
+      0.996407026425004,
+      1.0593361351639032
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-07/digits_mlp",
+     "campaign_id": "digits_mlp__s12000101",
+     "campaign_wall_seconds": 5.864080526866019,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-07",
+     "max_trial_wall_seconds": 1.2196193905547261,
+     "metrics": [
+      {
+       "train_loss": 0.089468,
+       "val_score": 0.969359
+      },
+      {
+       "train_loss": 0.964256,
+       "val_score": 0.637883
+      },
+      {
+       "train_loss": 1.529072,
+       "val_score": 0.635097
+      },
+      {
+       "train_loss": 0.493007,
+       "val_score": 0.969359
+      }
+     ],
+     "seed": 12000101,
+     "sum_trial_wall_seconds": 4.135749887675047,
+     "task": "digits_mlp",
+     "trial_wall_seconds": [
+      1.2196193905547261,
+      1.0100175682455301,
+      0.9494106648489833,
+      0.9567022640258074
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-08/digits_mlp",
+     "campaign_id": "digits_mlp__s12000101",
+     "campaign_wall_seconds": 5.9102077120915055,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-08",
+     "max_trial_wall_seconds": 1.1007984010502696,
+     "metrics": [
+      {
+       "train_loss": 0.089468,
+       "val_score": 0.969359
+      },
+      {
+       "train_loss": 0.964256,
+       "val_score": 0.637883
+      },
+      {
+       "train_loss": 1.529072,
+       "val_score": 0.635097
+      },
+      {
+       "train_loss": 0.493007,
+       "val_score": 0.969359
+      }
+     ],
+     "seed": 12000101,
+     "sum_trial_wall_seconds": 4.113674435764551,
+     "task": "digits_mlp",
+     "trial_wall_seconds": [
+      1.1007984010502696,
+      1.0291224448010325,
+      0.9900347348302603,
+      0.9937188550829887
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-09/digits_mlp",
+     "campaign_id": "digits_mlp__s12000101",
+     "campaign_wall_seconds": 5.470210876315832,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-09",
+     "max_trial_wall_seconds": 1.1535439435392618,
+     "metrics": [
+      {
+       "train_loss": 0.089468,
+       "val_score": 0.969359
+      },
+      {
+       "train_loss": 0.964256,
+       "val_score": 0.637883
+      },
+      {
+       "train_loss": 1.529072,
+       "val_score": 0.635097
+      },
+      {
+       "train_loss": 0.493007,
+       "val_score": 0.969359
+      }
+     ],
+     "seed": 12000101,
+     "sum_trial_wall_seconds": 4.126788577996194,
+     "task": "digits_mlp",
+     "trial_wall_seconds": [
+      1.1535439435392618,
+      0.9402536088600755,
+      0.9939629100263119,
+      1.0390281155705452
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-10/digits_mlp",
+     "campaign_id": "digits_mlp__s12000101",
+     "campaign_wall_seconds": 6.576117584481835,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-10",
+     "max_trial_wall_seconds": 1.155228815972805,
+     "metrics": [
+      {
+       "train_loss": 0.089468,
+       "val_score": 0.969359
+      },
+      {
+       "train_loss": 0.964256,
+       "val_score": 0.637883
+      },
+      {
+       "train_loss": 1.529072,
+       "val_score": 0.635097
+      },
+      {
+       "train_loss": 0.493007,
+       "val_score": 0.969359
+      }
+     ],
+     "seed": 12000101,
+     "sum_trial_wall_seconds": 4.310037947259843,
+     "task": "digits_mlp",
+     "trial_wall_seconds": [
+      1.155228815972805,
+      1.0880601666867733,
+      1.0454768389463425,
+      1.0212721256539226
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    }
+   ],
+   "seed": 12000101,
+   "task": "digits_mlp",
+   "trial_wall_seconds": {
+    "count": 44,
+    "max": 1.5939508667215705,
+    "mean": 1.0332273949276318,
+    "median": 1.0291224448010325,
+    "min": 0.7436913168057799
+   }
+  },
+  "openml_breast_w": {
+   "all_decisions_equal": true,
+   "all_worker_success": true,
+   "campaign_wall_seconds": {
+    "max": 8.098478497005999,
+    "mean": 6.663056961260736,
+    "measured": 8.098478497005999,
+    "median": 6.748772818595171,
+    "min": 4.288408989086747,
+    "repeat_10": [
+     6.748772818595171,
+     7.842572986148298,
+     7.165345215238631,
+     6.413330541923642,
+     7.311660916544497,
+     7.031040725298226,
+     6.362466491758823,
+     6.1366186728700995,
+     5.894930719397962,
+     4.288408989086747
+    ]
+   },
+   "margin_to_600s_seconds": 598.3149509234354,
+   "max_run_seconds": 1.68504907656461,
+   "measured": {
+    "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/measured/openml_breast_w",
+    "campaign_id": "openml_breast_w__s12000102",
+    "campaign_wall_seconds": 8.098478497005999,
+    "decisions": [
+     "kept",
+     "discarded",
+     "discarded",
+     "kept"
+    ],
+    "ended_on": null,
+    "label": "measured",
+    "max_trial_wall_seconds": 1.4961426202207804,
+    "metrics": [
+     {
+      "val_acc": 0.942857,
+      "val_auc": 0.991143
+     },
+     {
+      "val_acc": 0.933333,
+      "val_auc": 0.990741
+     },
+     {
+      "val_acc": 0.885714,
+      "val_auc": 0.923108
+     },
+     {
+      "val_acc": 0.92381,
+      "val_auc": 0.993156
+     }
+    ],
+    "seed": 12000102,
+    "sum_trial_wall_seconds": 5.702122727409005,
+    "task": "openml_breast_w",
+    "trial_wall_seconds": [
+     1.2713808557018638,
+     1.4638922912999988,
+     1.4707069601863623,
+     1.4961426202207804
+    ],
+    "worker_calls": 4,
+    "worker_successes": 4
+   },
+   "measured_campaign_margin_to_600s": 591.901521502994,
+   "repeats": [
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-01/openml_breast_w",
+     "campaign_id": "openml_breast_w__s12000102",
+     "campaign_wall_seconds": 6.748772818595171,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-01",
+     "max_trial_wall_seconds": 1.447549607604742,
+     "metrics": [
+      {
+       "val_acc": 0.942857,
+       "val_auc": 0.991143
+      },
+      {
+       "val_acc": 0.933333,
+       "val_auc": 0.990741
+      },
+      {
+       "val_acc": 0.885714,
+       "val_auc": 0.923108
+      },
+      {
+       "val_acc": 0.92381,
+       "val_auc": 0.993156
+      }
+     ],
+     "seed": 12000102,
+     "sum_trial_wall_seconds": 5.330725348554552,
+     "task": "openml_breast_w",
+     "trial_wall_seconds": [
+      1.1287030773237348,
+      1.447549607604742,
+      1.3825428085401654,
+      1.3719298550859094
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-02/openml_breast_w",
+     "campaign_id": "openml_breast_w__s12000102",
+     "campaign_wall_seconds": 7.842572986148298,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-02",
+     "max_trial_wall_seconds": 1.68504907656461,
+     "metrics": [
+      {
+       "val_acc": 0.942857,
+       "val_auc": 0.991143
+      },
+      {
+       "val_acc": 0.933333,
+       "val_auc": 0.990741
+      },
+      {
+       "val_acc": 0.885714,
+       "val_auc": 0.923108
+      },
+      {
+       "val_acc": 0.92381,
+       "val_auc": 0.993156
+      }
+     ],
+     "seed": 12000102,
+     "sum_trial_wall_seconds": 5.747205392457545,
+     "task": "openml_breast_w",
+     "trial_wall_seconds": [
+      1.2519447011873126,
+      1.3399492213502526,
+      1.68504907656461,
+      1.4702623933553696
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-03/openml_breast_w",
+     "campaign_id": "openml_breast_w__s12000102",
+     "campaign_wall_seconds": 7.165345215238631,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-03",
+     "max_trial_wall_seconds": 1.5282985074445605,
+     "metrics": [
+      {
+       "val_acc": 0.942857,
+       "val_auc": 0.991143
+      },
+      {
+       "val_acc": 0.933333,
+       "val_auc": 0.990741
+      },
+      {
+       "val_acc": 0.885714,
+       "val_auc": 0.923108
+      },
+      {
+       "val_acc": 0.92381,
+       "val_auc": 0.993156
+      }
+     ],
+     "seed": 12000102,
+     "sum_trial_wall_seconds": 5.456644275225699,
+     "task": "openml_breast_w",
+     "trial_wall_seconds": [
+      1.247903285548091,
+      1.3803195552900434,
+      1.3001229269430041,
+      1.5282985074445605
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-04/openml_breast_w",
+     "campaign_id": "openml_breast_w__s12000102",
+     "campaign_wall_seconds": 6.413330541923642,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-04",
+     "max_trial_wall_seconds": 1.5620220163837075,
+     "metrics": [
+      {
+       "val_acc": 0.942857,
+       "val_auc": 0.991143
+      },
+      {
+       "val_acc": 0.933333,
+       "val_auc": 0.990741
+      },
+      {
+       "val_acc": 0.885714,
+       "val_auc": 0.923108
+      },
+      {
+       "val_acc": 0.92381,
+       "val_auc": 0.993156
+      }
+     ],
+     "seed": 12000102,
+     "sum_trial_wall_seconds": 5.316700529307127,
+     "task": "openml_breast_w",
+     "trial_wall_seconds": [
+      1.1859743045642972,
+      1.3260834980756044,
+      1.2426207102835178,
+      1.5620220163837075
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-05/openml_breast_w",
+     "campaign_id": "openml_breast_w__s12000102",
+     "campaign_wall_seconds": 7.311660916544497,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-05",
+     "max_trial_wall_seconds": 1.5676879454404116,
+     "metrics": [
+      {
+       "val_acc": 0.942857,
+       "val_auc": 0.991143
+      },
+      {
+       "val_acc": 0.933333,
+       "val_auc": 0.990741
+      },
+      {
+       "val_acc": 0.885714,
+       "val_auc": 0.923108
+      },
+      {
+       "val_acc": 0.92381,
+       "val_auc": 0.993156
+      }
+     ],
+     "seed": 12000102,
+     "sum_trial_wall_seconds": 5.528277297504246,
+     "task": "openml_breast_w",
+     "trial_wall_seconds": [
+      1.181103908456862,
+      1.5676879454404116,
+      1.394105350598693,
+      1.3853800930082798
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-06/openml_breast_w",
+     "campaign_id": "openml_breast_w__s12000102",
+     "campaign_wall_seconds": 7.031040725298226,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-06",
+     "max_trial_wall_seconds": 1.4553374666720629,
+     "metrics": [
+      {
+       "val_acc": 0.942857,
+       "val_auc": 0.991143
+      },
+      {
+       "val_acc": 0.933333,
+       "val_auc": 0.990741
+      },
+      {
+       "val_acc": 0.885714,
+       "val_auc": 0.923108
+      },
+      {
+       "val_acc": 0.92381,
+       "val_auc": 0.993156
+      }
+     ],
+     "seed": 12000102,
+     "sum_trial_wall_seconds": 5.33984440844506,
+     "task": "openml_breast_w",
+     "trial_wall_seconds": [
+      1.1757261659950018,
+      1.3039248585700989,
+      1.4048559172078967,
+      1.4553374666720629
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-07/openml_breast_w",
+     "campaign_id": "openml_breast_w__s12000102",
+     "campaign_wall_seconds": 6.362466491758823,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-07",
+     "max_trial_wall_seconds": 1.3137576868757606,
+     "metrics": [
+      {
+       "val_acc": 0.942857,
+       "val_auc": 0.991143
+      },
+      {
+       "val_acc": 0.933333,
+       "val_auc": 0.990741
+      },
+      {
+       "val_acc": 0.885714,
+       "val_auc": 0.923108
+      },
+      {
+       "val_acc": 0.92381,
+       "val_auc": 0.993156
+      }
+     ],
+     "seed": 12000102,
+     "sum_trial_wall_seconds": 4.7879084357991815,
+     "task": "openml_breast_w",
+     "trial_wall_seconds": [
+      1.1979054315015674,
+      1.3137576868757606,
+      1.0581469368189573,
+      1.2180983806028962
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-08/openml_breast_w",
+     "campaign_id": "openml_breast_w__s12000102",
+     "campaign_wall_seconds": 6.1366186728700995,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-08",
+     "max_trial_wall_seconds": 1.297032056376338,
+     "metrics": [
+      {
+       "val_acc": 0.942857,
+       "val_auc": 0.991143
+      },
+      {
+       "val_acc": 0.933333,
+       "val_auc": 0.990741
+      },
+      {
+       "val_acc": 0.885714,
+       "val_auc": 0.923108
+      },
+      {
+       "val_acc": 0.92381,
+       "val_auc": 0.993156
+      }
+     ],
+     "seed": 12000102,
+     "sum_trial_wall_seconds": 4.524229341186583,
+     "task": "openml_breast_w",
+     "trial_wall_seconds": [
+      0.9756627520546317,
+      1.297032056376338,
+      1.0554806059226394,
+      1.196053926832974
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-09/openml_breast_w",
+     "campaign_id": "openml_breast_w__s12000102",
+     "campaign_wall_seconds": 5.894930719397962,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-09",
+     "max_trial_wall_seconds": 1.2788504157215357,
+     "metrics": [
+      {
+       "val_acc": 0.942857,
+       "val_auc": 0.991143
+      },
+      {
+       "val_acc": 0.933333,
+       "val_auc": 0.990741
+      },
+      {
+       "val_acc": 0.885714,
+       "val_auc": 0.923108
+      },
+      {
+       "val_acc": 0.92381,
+       "val_auc": 0.993156
+      }
+     ],
+     "seed": 12000102,
+     "sum_trial_wall_seconds": 4.399430030025542,
+     "task": "openml_breast_w",
+     "trial_wall_seconds": [
+      1.0022508529946208,
+      1.2788504157215357,
+      1.050756943412125,
+      1.0675718178972602
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    },
+    {
+     "campaign_dir": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-10/openml_breast_w",
+     "campaign_id": "openml_breast_w__s12000102",
+     "campaign_wall_seconds": 4.288408989086747,
+     "decisions": [
+      "kept",
+      "discarded",
+      "discarded",
+      "kept"
+     ],
+     "ended_on": null,
+     "label": "repeat-10",
+     "max_trial_wall_seconds": 0.9647051626816392,
+     "metrics": [
+      {
+       "val_acc": 0.942857,
+       "val_auc": 0.991143
+      },
+      {
+       "val_acc": 0.933333,
+       "val_auc": 0.990741
+      },
+      {
+       "val_acc": 0.885714,
+       "val_auc": 0.923108
+      },
+      {
+       "val_acc": 0.92381,
+       "val_auc": 0.993156
+      }
+     ],
+     "seed": 12000102,
+     "sum_trial_wall_seconds": 3.58630677126348,
+     "task": "openml_breast_w",
+     "trial_wall_seconds": [
+      0.9647051626816392,
+      0.9413340026512742,
+      0.8413096303120255,
+      0.8389579756185412
+     ],
+     "worker_calls": 4,
+     "worker_successes": 4
+    }
+   ],
+   "seed": 12000102,
+   "task": "openml_breast_w",
+   "trial_wall_seconds": {
+    "count": 44,
+    "max": 1.68504907656461,
+    "mean": 1.2663498762995005,
+    "median": 1.297032056376338,
+    "min": 0.8389579756185412
+   }
+  }
+ },
+ "tier": 2,
+ "traceback": "Traceback (most recent call last):\n  File \"/ceph/dwong/pbc-20261216-17-a4-evidence/cpu_isolation_check.py\", line 255, in main\n    r = one_campaign(task, seed, label, OUT / \"campaigns\")\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/ceph/dwong/pbc-20261216-17-a4-evidence/cpu_isolation_check.py\", line 230, in one_campaign\n    res = run_real_campaign(**kwargs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/ceph/dwong/pbc-20261216-16-a4/harness/src/autoresearch/control_plane/campaign.py\", line 1514, in run_real_campaign\n    guard = _acquire_pending(\n            ^^^^^^^^^^^^^^^^^\n  File \"/ceph/dwong/pbc-20261216-16-a4/harness/src/autoresearch/control_plane/campaign.py\", line 163, in _acquire_pending\n    guard.write_text(\n  File \"/home/dwong/anaconda3/lib/python3.12/pathlib.py\", line 1047, in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dwong/anaconda3/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 122] Disk quota exceeded: '/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-cpu-isolation/campaigns/repeat-09/openml_climate/ledger_pending.json'\n",
+ "wall_seconds": 219.2775685787201,
+ "wrapper_verify": {
+  "rc": 0,
+  "stderr": "",
+  "stdout": "{\"controller\": {\"failures\": [], \"interpreter_sha256\": \"f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108\", \"ok\": true, \"python\": \"/home/dwong/anaconda3/bin/python3\", \"python_real\": \"/home/dwong/anaconda3/bin/python3.12\", \"python_version\": \"3.12.2\", \"role\": \"controller\", \"site_packages_extra\": \"/ceph/dwong/pbc-20261216-16-a4/pydeps\", \"versions\": {\"accelerate\": \"1.16.0\", \"filelock\": \"3.13.1\", \"httpx\": \"0.27.0\", \"huggingface_hub\": \"1.33.0\", \"numpy\": \"1.26.4\", \"pandas\": \"2.2.2\", \"peft\": \"0.22.0\", \"psutil\": \"7.2.2\", \"regex\": \"2026.12.10\", \"requests\": \"2.32.3\", \"safetensors\": \"0.8.0\", \"scikit-learn\": \"1.5.1\", \"scipy\": \"1.13.1\", \"tokenizers\": \"0.23.1\", \"torch\": \"2.5.1+cu121\", \"transformers\": \"5.17.0\"}}, \"durable_root\": \"/ceph/dwong/pbc-20261216-16-a4\", \"ok\": true, \"schema\": \"paperb_a4_launch_wrapper_check/v1\", \"worker\": {\"failures\": [], \"interpreter_sha256\": \"ce20f82411f2b0ccdf3e2212ca62303519521d73d25178588f1a9c8d4935c866\", \"module_files\": {\"numpy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/numpy/__init__.py\", \"pandas\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/pandas/__init__.py\", \"scikit-learn\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/sklearn/__init__.py\", \"scipy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy/__init__.py\"}, \"module_versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/ceph/dwong/pbc-20261216-16-a4/launch_wrapper.py\", \"wrapper_sha256\": \"072a483299fc809267009331f441c2fb978c2907394f14af4e031b2ee873ffe4\"}"
+ }
+}

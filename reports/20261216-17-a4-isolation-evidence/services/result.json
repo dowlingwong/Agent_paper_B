@@ -1,0 +1,737 @@
+{
+ "after": {
+  "nvidia": {
+   "apps": [
+    {
+     "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+     "pid": 539427,
+     "process_name": "/usr/bin/python",
+     "used_memory_mib": 11736
+    },
+    {
+     "gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+     "pid": 539428,
+     "process_name": "/usr/bin/python",
+     "used_memory_mib": 12588
+    },
+    {
+     "gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+     "pid": 981103,
+     "process_name": "/home/dwong/anaconda3/bin/python3",
+     "used_memory_mib": 8688
+    }
+   ],
+   "gpus": {
+    "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa": {
+     "driver": "570.211.01",
+     "free_mib": 33724,
+     "index": 0,
+     "name": "NVIDIA L40S",
+     "total_mib": 46068,
+     "used_mib": 11745,
+     "uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa"
+    },
+    "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279": {
+     "driver": "570.211.01",
+     "free_mib": 24178,
+     "index": 1,
+     "name": "NVIDIA L40S",
+     "total_mib": 46068,
+     "used_mib": 21290,
+     "uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279"
+    }
+   },
+   "raw_apps": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 539427, /usr/bin/python, 11736 MiB\nGPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 539428, /usr/bin/python, 12588 MiB\nGPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 981103, /home/dwong/anaconda3/bin/python3, 8688 MiB\n",
+   "raw_gpu": "0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, NVIDIA L40S, 46068 MiB, 11745 MiB, 33724 MiB, 570.211.01\n1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, NVIDIA L40S, 46068 MiB, 21290 MiB, 24178 MiB, 570.211.01\n"
+  },
+  "ports_closed": {
+   "18087": true,
+   "18088": true
+  },
+  "proposer_pid_absent": true,
+  "sidecar_pid_absent_before_exit": false,
+  "sidecar_pid_is_controller": 981103
+ },
+ "before_free_mib": {
+  "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa": 33724,
+  "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279": 32872
+ },
+ "check_hardware": {
+  "at_rest_lease_false": {
+   "error": "ChunkStop: the declared lease is not held (observed lease must be true)",
+   "status": "REFUSED"
+  },
+  "lease_held_true": {
+   "error": null,
+   "status": "PASS"
+  }
+ },
+ "checked_out": {
+  "code_commit": "afc57eb864c4094bb3720108ce88e0e91034c329",
+  "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+  "harness_root": "/ceph/dwong/pbc-20261216-16-a4/harness",
+  "repo_root": "/ceph/dwong/pbc-20261216-16-a4/src"
+ },
+ "driver_checks": {
+  "first": {
+   "proposer": {
+    "argv": [
+     "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+     "-m",
+     "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "--alias",
+     "gemma4_31b",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-np",
+     "1",
+     "--jinja",
+     "--chat-template-kwargs",
+     "{\"enable_thinking\":false}",
+     "--cache-type-k",
+     "q8_0",
+     "--cache-type-v",
+     "q8_0",
+     "--no-webui",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18087",
+     "--threads",
+     "16"
+    ],
+    "exe": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+    "hashes_cached": false,
+    "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "pid": 997725,
+    "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+    "start_time": 655663787
+   },
+   "sidecar_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e"
+  },
+  "second_hashes_cached": true,
+  "sidecar_expected_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e"
+ },
+ "ended_utc": "2026-12-16T13:13:38Z",
+ "engineering": true,
+ "harness_head": "9bb416805175149eb87b71f28d77530572aa4bce",
+ "leases": [
+  {
+   "holder": {
+    "acquired_utc": "2026-12-16T13:10:33Z",
+    "holder_pid": 981103,
+    "holder_start_ticks": 655647969,
+    "host": "deepthought2",
+    "lease_kind": "own-job cooperative per-card flock lease",
+    "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+    "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+   },
+   "inode": 1099721493844,
+   "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+   "probe_other_process_blocked": true,
+   "probe_other_process_rc": 1,
+   "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+  },
+  {
+   "holder": {
+    "acquired_utc": "2026-12-16T13:10:34Z",
+    "holder_pid": 981103,
+    "holder_start_ticks": 655647969,
+    "host": "deepthought2",
+    "lease_kind": "own-job cooperative per-card flock lease",
+    "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279.lock",
+    "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+   },
+   "inode": 1099721492098,
+   "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279.lock",
+   "probe_other_process_blocked": true,
+   "probe_other_process_rc": 1,
+   "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+  }
+ ],
+ "leases_after_release": [
+  {
+   "holder": {
+    "acquired_utc": "2026-12-16T13:10:33Z",
+    "holder_pid": 981103,
+    "holder_start_ticks": 655647969,
+    "host": "deepthought2",
+    "lease_kind": "own-job cooperative per-card flock lease",
+    "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+    "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+   },
+   "inode": 1099721493844,
+   "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+   "probe_other_process_available_after_release": true,
+   "probe_other_process_blocked": true,
+   "probe_other_process_rc": 1,
+   "released": true,
+   "released_utc": "2026-12-16T13:13:38Z",
+   "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+  },
+  {
+   "holder": {
+    "acquired_utc": "2026-12-16T13:10:34Z",
+    "holder_pid": 981103,
+    "holder_start_ticks": 655647969,
+    "host": "deepthought2",
+    "lease_kind": "own-job cooperative per-card flock lease",
+    "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279.lock",
+    "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+   },
+   "inode": 1099721492098,
+   "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279.lock",
+   "probe_other_process_available_after_release": true,
+   "probe_other_process_blocked": true,
+   "probe_other_process_rc": 1,
+   "released": true,
+   "released_utc": "2026-12-16T13:13:38Z",
+   "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+  }
+ ],
+ "model_source": {
+  "campaign_model": "NVIDIA L40S",
+  "canonical_json_sha256": "d07f43c338c38e0cc015db4b198414574c0c87f04a5ea50398a90d78c713024e",
+  "file_path": "/ceph/dwong/pbc-20261216-16-a4/src/docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md",
+  "file_sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d",
+  "path": "docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md",
+  "sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d"
+ },
+ "no_study_prompt": true,
+ "observed_at_rest": {
+  "campaign_model": "NVIDIA L40S",
+  "campaign_model_source": {
+   "path": "docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md",
+   "sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d"
+  },
+  "campaign_model_source_sha256": "d07f43c338c38e0cc015db4b198414574c0c87f04a5ea50398a90d78c713024e",
+  "chunk_start_utc": "2026-12-16T13:10:34Z",
+  "driver": "570.211.01",
+  "environment_freeze": "",
+  "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+  "host": "local",
+  "host_class": "deepthought2",
+  "hostname": "deepthought2",
+  "lease": false,
+  "lease_holder": null,
+  "lease_kind": "none held at rest; own-job flock lease available at named paths during a run",
+  "lease_path": null,
+  "lease_scope": null,
+  "leases": [],
+  "memory_check": "pass",
+  "memory_free": 33724,
+  "memory_total": 46068,
+  "model": "NVIDIA L40S",
+  "model_source_file_sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d",
+  "other_processes_end": null,
+  "other_processes_start": {
+   "count": 0,
+   "proposer_card": {
+    "count": 0,
+    "used_memory_mib": 0
+   },
+   "sidecar_card": {
+    "count": 0,
+    "used_memory_mib": 0
+   },
+   "used_memory_mib": 0
+  },
+  "proposer_model": "gemma4_31b",
+  "real_host": "deepthought2",
+  "request": null,
+  "required_memory_mib": 23608,
+  "required_sidecar_memory_mib": 11390,
+  "schema": "r1_d3_observed/v1",
+  "scope": "deepthought2 L40S 0 proposer / L40S 1 sidecar; loopback 127.0.0.1",
+  "sidecar_gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+  "sidecar_lease_path": null,
+  "sidecar_memory_free": 32872,
+  "sidecar_memory_total": 46068
+ },
+ "observed_files": {
+  "at_rest": {
+   "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/observed.corrected.json",
+   "sha256": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2"
+  },
+  "lease_held": {
+   "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/observed.lease-held.json",
+   "sha256": "365b0f3bcfcf52e3ccd7591ee4857a10235ca74f706885c1d15baa67991b31ae"
+  }
+ },
+ "observed_lease_held_pre": {
+  "campaign_model": "NVIDIA L40S",
+  "campaign_model_source": {
+   "path": "docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md",
+   "sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d"
+  },
+  "campaign_model_source_sha256": "d07f43c338c38e0cc015db4b198414574c0c87f04a5ea50398a90d78c713024e",
+  "chunk_start_utc": "2026-12-16T13:10:34Z",
+  "driver": "570.211.01",
+  "environment_freeze": "",
+  "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+  "host": "local",
+  "host_class": "deepthought2",
+  "hostname": "deepthought2",
+  "lease": true,
+  "lease_holder": {
+   "acquired_utc": "2026-12-16T13:10:33Z",
+   "holder_pid": 981103,
+   "holder_start_ticks": 655647969,
+   "host": "deepthought2",
+   "lease_kind": "own-job cooperative per-card flock lease",
+   "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+   "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+  },
+  "lease_kind": "own-job cooperative per-card flock lease (held)",
+  "lease_path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+  "lease_scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease",
+  "leases": [
+   {
+    "holder": {
+     "acquired_utc": "2026-12-16T13:10:33Z",
+     "holder_pid": 981103,
+     "holder_start_ticks": 655647969,
+     "host": "deepthought2",
+     "lease_kind": "own-job cooperative per-card flock lease",
+     "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+     "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+    },
+    "inode": 1099721493844,
+    "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+    "probe_other_process_blocked": true,
+    "probe_other_process_rc": 1,
+    "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+   },
+   {
+    "holder": {
+     "acquired_utc": "2026-12-16T13:10:34Z",
+     "holder_pid": 981103,
+     "holder_start_ticks": 655647969,
+     "host": "deepthought2",
+     "lease_kind": "own-job cooperative per-card flock lease",
+     "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279.lock",
+     "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+    },
+    "inode": 1099721492098,
+    "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279.lock",
+    "probe_other_process_blocked": true,
+    "probe_other_process_rc": 1,
+    "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+   }
+  ],
+  "memory_check": "pass",
+  "memory_free": 33724,
+  "memory_total": 46068,
+  "model": "NVIDIA L40S",
+  "model_source_file_sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d",
+  "other_processes_end": null,
+  "other_processes_start": {
+   "count": 0,
+   "proposer_card": {
+    "count": 0,
+    "used_memory_mib": 0
+   },
+   "sidecar_card": {
+    "count": 0,
+    "used_memory_mib": 0
+   },
+   "used_memory_mib": 0
+  },
+  "proposer_model": "gemma4_31b",
+  "real_host": "deepthought2",
+  "request": null,
+  "required_memory_mib": 23608,
+  "required_sidecar_memory_mib": 11390,
+  "schema": "r1_d3_observed/v1",
+  "scope": "deepthought2 L40S 0 proposer / L40S 1 sidecar; loopback 127.0.0.1",
+  "sidecar_gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+  "sidecar_lease_path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279.lock",
+  "sidecar_memory_free": 32872,
+  "sidecar_memory_total": 46068
+ },
+ "pair_hours": 0.05185556941562229,
+ "path": "/ceph/dwong/r1_prepare_20261025/venv/bin:/home/dwong/.local/node-v22.19.0/bin:/ceph/dwong/texlive/2026/bin/x86_64-linux:/home/dwong/.opencode/bin:/home/dwong/.cargo/bin:/home/dwong/anaconda3/bin:/home/dwong/anaconda3/condabin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/home/dwong/.local/bin",
+ "pins_path": "/ceph/dwong/pbc-20261216-16-a4/pins-full.json",
+ "pins_sha256": "7fb04757bb31e3070740e1ab039042e2b7269b6b5ab718ca7fa03b00ef7ec36a",
+ "placement": {
+  "before": {
+   "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa": {
+    "free_mib": 33724,
+    "used_mib": 11745
+   },
+   "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279": {
+    "free_mib": 32872,
+    "used_mib": 12597
+   }
+  },
+  "loaded": {
+   "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa": {
+    "driver": "570.211.01",
+    "free_mib": 12158,
+    "index": 0,
+    "name": "NVIDIA L40S",
+    "total_mib": 46068,
+    "used_mib": 33310,
+    "uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa"
+   },
+   "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279": {
+    "driver": "570.211.01",
+    "free_mib": 24178,
+    "index": 1,
+    "name": "NVIDIA L40S",
+    "total_mib": 46068,
+    "used_mib": 21290,
+    "uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279"
+   }
+  },
+  "loaded_other_processes": [
+   {
+    "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+    "pid": 539427,
+    "process_name": "/usr/bin/python",
+    "used_memory_mib": 11736
+   },
+   {
+    "gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+    "pid": 539428,
+    "process_name": "/usr/bin/python",
+    "used_memory_mib": 12588
+   }
+  ],
+  "proposer_on_card": {
+   "expected_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+   "on_expected_card": true,
+   "pid": 997725,
+   "rows": [
+    {
+     "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+     "pid": 997725,
+     "process_name": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+     "used_memory_mib": 21560
+    }
+   ],
+   "uuids": [
+    "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa"
+   ]
+  },
+  "sidecar_on_card": {
+   "expected_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+   "on_expected_card": true,
+   "pid": 981103,
+   "rows": [
+    {
+     "gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+     "pid": 981103,
+     "process_name": "/home/dwong/anaconda3/bin/python3",
+     "used_memory_mib": 8688
+    }
+   ],
+   "uuids": [
+    "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279"
+   ]
+  }
+ },
+ "proposer": {
+  "argv": [
+   "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+   "-m",
+   "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+   "--alias",
+   "gemma4_31b",
+   "-c",
+   "32768",
+   "-ngl",
+   "999",
+   "-np",
+   "1",
+   "--jinja",
+   "--chat-template-kwargs",
+   "{\"enable_thinking\":false}",
+   "--cache-type-k",
+   "q8_0",
+   "--cache-type-v",
+   "q8_0",
+   "--no-webui",
+   "--host",
+   "127.0.0.1",
+   "--port",
+   "18087",
+   "--threads",
+   "16"
+  ],
+  "binary_path": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+  "binary_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+  "health_url": "http://127.0.0.1:18087/health",
+  "load_s": 4.404424889013171,
+  "model_path": "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+  "model_source": {
+   "campaign_model": "NVIDIA L40S",
+   "canonical_json_sha256": "d07f43c338c38e0cc015db4b198414574c0c87f04a5ea50398a90d78c713024e",
+   "file_path": "/ceph/dwong/pbc-20261216-16-a4/src/docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md",
+   "file_sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d",
+   "path": "docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md",
+   "sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d"
+  },
+  "pid": 997725,
+  "process": {
+   "cmdline": [
+    "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+    "-m",
+    "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+    "--alias",
+    "gemma4_31b",
+    "-c",
+    "32768",
+    "-ngl",
+    "999",
+    "-np",
+    "1",
+    "--jinja",
+    "--chat-template-kwargs",
+    "{\"enable_thinking\":false}",
+    "--cache-type-k",
+    "q8_0",
+    "--cache-type-v",
+    "q8_0",
+    "--no-webui",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18087",
+    "--threads",
+    "16"
+   ],
+   "cwd": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-a4-services",
+   "exe": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+   "exe_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+   "exists": true,
+   "pid": 997725,
+   "ppid": 981103,
+   "starttime_ticks": 655663787,
+   "uid": 12100
+  },
+  "process_loaded": {
+   "cmdline": [
+    "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+    "-m",
+    "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+    "--alias",
+    "gemma4_31b",
+    "-c",
+    "32768",
+    "-ngl",
+    "999",
+    "-np",
+    "1",
+    "--jinja",
+    "--chat-template-kwargs",
+    "{\"enable_thinking\":false}",
+    "--cache-type-k",
+    "q8_0",
+    "--cache-type-v",
+    "q8_0",
+    "--no-webui",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18087",
+    "--threads",
+    "16"
+   ],
+   "cwd": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-a4-services",
+   "exe": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+   "exe_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+   "exists": true,
+   "pid": 997725,
+   "ppid": 981103,
+   "starttime_ticks": 655663787,
+   "uid": 12100
+  }
+ },
+ "root": "/ceph/dwong/pbc-20261216-17-a4-evidence",
+ "schema": "paperb_a4_services_check/v1",
+ "sidecar": {
+  "a5_artifacts": {
+   "adapter_file_sha256": "6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8",
+   "base": "Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b",
+   "base_files": {
+    ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+    "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+    "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+    "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+    "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+    "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+    "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+    "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+    "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+    "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+   },
+   "calibration_sha256": "51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551",
+   "checkpoint_tree_sha256": "868413fab4b89da4670ec7f8fd34905324cb811997cf983cb94f58cb4564a4ed",
+   "composite_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+   "heads_file_sha256": "df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f",
+   "host_config_sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908",
+   "manifest_sha256": "395c313d0b8198ddd203b93ffb9b20be872b465b13f6de308742ffc98931e779",
+   "p4_arm_pin_sha256": "5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee",
+   "temperature": 1.0392511862253513
+  },
+  "base": "Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b",
+  "bind_s": 18.14165157917887,
+  "code_pins": {
+   "r1/c3/d3/learned.py": "edc3a2aada2e9d7c1d8ff5692da83349743c7be8733033b915003e34f4bc3f71",
+   "r1/c3/d3_sidecar.py": "dd35e2e687927d36253635bdfb17f0fc028c96ab7caacb78d48d2eb256ce813e",
+   "r1/c3/d3c_features.py": "4a296bf35c1985021e1c9ca9a5043c75ad54cfc918b6be6cf5c2811862be729e",
+   "r1/c3/d3c_sidecar.py": "d1007edcf9839784985be1749f8b7dc6dbd17e786093b61e5cd837c38d30e851",
+   "r1/c3/serve.py": "70062c60e2d987d7b2368e12965d48ff9f08819e64e20840150d1ce30ba73a5e"
+  },
+  "deployment_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "deployment_manifest": {
+   "path": "/ceph/dwong/pbc-20261216-16-a4/src/docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json",
+   "sha256": "8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd"
+  },
+  "deployment_version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b",
+  "health": {
+   "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+   "status": "ok",
+   "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+  },
+  "load_s": 0.00568159855902195,
+  "pin_files": {
+   "adapter": {
+    "path": "/ceph/dwong/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_model.safetensors",
+    "sha256": "6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8"
+   },
+   "arms_frozen": {
+    "path": "/ceph/dwong/pbc-20261216-16-a4/src/docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md",
+    "sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178"
+   },
+   "base/.gitattributes": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/.gitattributes",
+    "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930"
+   },
+   "base/LICENSE": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/LICENSE",
+    "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+   },
+   "base/README.md": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/README.md",
+    "sha256": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e"
+   },
+   "base/config.json": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/config.json",
+    "sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670"
+   },
+   "base/merges.txt": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/merges.txt",
+    "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d"
+   },
+   "base/model.safetensors-00001-of-00002.safetensors": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors-00001-of-00002.safetensors",
+    "sha256": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712"
+   },
+   "base/model.safetensors-00002-of-00002.safetensors": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors-00002-of-00002.safetensors",
+    "sha256": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef"
+   },
+   "base/model.safetensors.index.json": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors.index.json",
+    "sha256": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb"
+   },
+   "base/preprocessor_config.json": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/preprocessor_config.json",
+    "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+   },
+   "base/tokenizer.json": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/tokenizer.json",
+    "sha256": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927"
+   },
+   "base/tokenizer_config.json": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/tokenizer_config.json",
+    "sha256": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c"
+   },
+   "base/video_preprocessor_config.json": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/video_preprocessor_config.json",
+    "sha256": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085"
+   },
+   "base/vocab.json": {
+    "path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/vocab.json",
+    "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+   },
+   "calibration": {
+    "path": "/ceph/dwong/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json",
+    "sha256": "51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551"
+   },
+   "head": {
+    "path": "/ceph/dwong/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/heads.safetensors",
+    "sha256": "df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f"
+   },
+   "host_config": {
+    "path": "/ceph/dwong/pbc-20261216-16-a4/src/r1/scripts/configs/trackp_ada_v1.json",
+    "sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908"
+   },
+   "manifest": {
+    "path": "/ceph/dwong/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/manifest.json",
+    "sha256": "395c313d0b8198ddd203b93ffb9b20be872b465b13f6de308742ffc98931e779"
+   },
+   "p4_arm_pin": {
+    "path": "/ceph/dwong/paperb_arms_frozen_20261208/artefacts/docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json",
+    "sha256": "5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee"
+   }
+  },
+  "process": {
+   "cmdline": [
+    "/home/dwong/anaconda3/bin/python3",
+    "-B",
+    "/ceph/dwong/pbc-20261216-17-a4-evidence/a4_services_check.py"
+   ],
+   "cwd": "/ceph/dwong/pbc-20261216-16-a4/src",
+   "exe": "/home/dwong/anaconda3/bin/python3.12",
+   "exe_sha256": "f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108",
+   "exists": true,
+   "pid": 981103,
+   "ppid": 981100,
+   "starttime_ticks": 655647969,
+   "uid": 12100
+  },
+  "process_loaded": {
+   "cmdline": [
+    "/home/dwong/anaconda3/bin/python3",
+    "-B",
+    "/ceph/dwong/pbc-20261216-17-a4-evidence/a4_services_check.py"
+   ],
+   "cwd": "/ceph/dwong/pbc-20261216-16-a4/src",
+   "exe": "/home/dwong/anaconda3/bin/python3.12",
+   "exe_sha256": "f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108",
+   "exists": true,
+   "pid": 981103,
+   "ppid": 981100,
+   "starttime_ticks": 655647969,
+   "uid": 12100
+  },
+  "process_pid": 981103,
+  "runs_in_controller_process": true,
+  "url": "http://127.0.0.1:18088"
+ },
+ "src_head": "afc57eb864c4094bb3720108ce88e0e91034c329",
+ "started_utc": "2026-12-16T13:10:31Z",
+ "status": "DONE",
+ "sys_executable": "/home/dwong/anaconda3/bin/python3",
+ "sys_executable_real": "/home/dwong/anaconda3/bin/python3.12",
+ "sys_executable_sha256": "f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108",
+ "task": "compute/20261216-17",
+ "tier": 2,
+ "wall_seconds": 186.68004989624023,
+ "wrapper_path": "/ceph/dwong/pbc-20261216-16-a4/launch_wrapper.py",
+ "wrapper_sha256": "072a483299fc809267009331f441c2fb978c2907394f14af4e031b2ee873ffe4",
+ "wrapper_verify": {
+  "rc": 0,
+  "stderr": "",
+  "stdout": "{\"controller\": {\"failures\": [], \"interpreter_sha256\": \"f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108\", \"ok\": true, \"python\": \"/home/dwong/anaconda3/bin/python3\", \"python_real\": \"/home/dwong/anaconda3/bin/python3.12\", \"python_version\": \"3.12.2\", \"role\": \"controller\", \"site_packages_extra\": \"/ceph/dwong/pbc-20261216-16-a4/pydeps\", \"versions\": {\"accelerate\": \"1.16.0\", \"filelock\": \"3.13.1\", \"httpx\": \"0.27.0\", \"huggingface_hub\": \"1.33.0\", \"numpy\": \"1.26.4\", \"pandas\": \"2.2.2\", \"peft\": \"0.22.0\", \"psutil\": \"7.2.2\", \"regex\": \"2026.12.10\", \"requests\": \"2.32.3\", \"safetensors\": \"0.8.0\", \"scikit-learn\": \"1.5.1\", \"scipy\": \"1.13.1\", \"tokenizers\": \"0.23.1\", \"torch\": \"2.5.1+cu121\", \"transformers\": \"5.17.0\"}}, \"durable_root\": \"/ceph/dwong/pbc-20261216-16-a4\", \"ok\": true, \"schema\": \"paperb_a4_launch_wrapper_check/v1\", \"worker\": {\"failures\": [], \"interpreter_sha256\": \"ce20f82411f2b0ccdf3e2212ca62303519521d73d25178588f1a9c8d4935c866\", \"module_files\": {\"numpy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/numpy/__init__.py\", \"pandas\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/pandas/__init__.py\", \"scikit-learn\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/sklearn/__init__.py\", \"scipy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy/__init__.py\"}, \"module_versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/ceph/dwong/pbc-20261216-16-a4/launch_wrapper.py\", \"wrapper_sha256\": \"072a483299fc809267009331f441c2fb978c2907394f14af4e031b2ee873ffe4\"}"
+ }
+}

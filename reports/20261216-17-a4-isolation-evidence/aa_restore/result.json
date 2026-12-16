@@ -1,0 +1,858 @@
+{
+ "all_discards_restored": true,
+ "all_equal": true,
+ "all_tasks_have_discard": true,
+ "ended_utc": "2026-12-16T13:15:02Z",
+ "engineering": true,
+ "engineering_seed_base": 12000001,
+ "harness_head": "9bb416805175149eb87b71f28d77530572aa4bce",
+ "max_edits": 4,
+ "no_study_prompt": true,
+ "pins_sha256": "7fb04757bb31e3070740e1ab039042e2b7269b6b5ab718ca7fa03b00ef7ec36a",
+ "root": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore",
+ "schema": "paperb_a4_aa_restore_check/v1",
+ "seed_collision_check": {
+  "result": {
+   "audit_reserved_checked": 0,
+   "audits": 2,
+   "collisions": [],
+   "confirmation_excluded": false,
+   "registries_checked": 110,
+   "registry_names": [
+    "D3 declared instance",
+    "D3 declared smoke",
+    "D3 declared smoke_replicate",
+    "D3 declared replicate",
+    "D3 declared audit",
+    "D3 reserved: sweep 1 and sweep 2 instance seeds = P3 T0 split universe (e1b_collect._instance_seed, k = 0..17)",
+    "D3 reserved: T1 G.5 instance seeds = P3 T1 split universe (r1/c3/p3_split.py T1_SEEDS)",
+    "D3 reserved: B.2 audit seeds, label 7001-7005 and evaluation 7006-7010 (r1/c3/audit.py DEFAULT_SEEDS)",
+    "D3 reserved: exam instance and audit seeds (r1/exam/namespace.py; sweep2/s2_c3b_lib.py EXAM_SEED_BLOCK 9001-9303)",
+    "D3 reserved: G.1b proposed training-seed block (RUNBOOK G.1b; sweep2/s2_c3b_lib.py G1B_SEED_BLOCK)",
+    "D3 reserved: D21 noise floors, train seeds (r1/noise/e1_noise_floor.py SEED_BASE; g1b note: 30 seeds)",
+    "D3 reserved: D21 noise floors, split seeds",
+    "D3 reserved: D21 noise floors, joint seeds",
+    "D3 reserved: G.4 pilot instance seeds (authorizations/g4_t1_tasl_20261122.md)",
+    "D3 reserved: E1b audit seeds (r1/headroom/e1b_collect.py AUDIT_SEED_BASE; R1-E1B-RERUN2)",
+    "D3 reserved: S2-C3b prompt-measurement seeds (sweep2/s2_c3b_lib.py PROMPT_MEASUREMENT_SEEDS)",
+    "D3 reserved: Track S instance blocks (r1/tracks/collect.py INSTANCE_SEED_BLOCKS on trackS-ops-20261030)",
+    "D3 reserved: Track S audit blocks (r1/tracks/collect.py AUDIT_SEED_BASES)",
+    "D3 reserved: engineering smoke seeds (r1/e2e.py 999)",
+    "D3 reserved: supplementary screening measurement (R1-SCREEN-MEASURE; r1/noise/screen_design.py on mac-screen-measure-20261123)",
+    "D3 verify seeds (20000 + 10*budget_index + pair_index)",
+    "D3c declared instance:mlab_cifar10",
+    "D3c declared instance:mlgym_fmnist",
+    "D3c declared instance:mlgym_breakout_minatar",
+    "D3c declared audit",
+    "D3c declared verify",
+    "D3c declared smoke_instance:mlgym_fmnist",
+    "D3c declared smoke_verify",
+    "Paper C registry/extension: paper_b:rng_key_11",
+    "Paper C registry/extension: paper_b:node_default_seed",
+    "Paper C registry/extension: paper_b:rng_key_77",
+    "Paper C registry/extension: paper_b:rng_key_78",
+    "Paper C registry/extension: paper_b:e1b_instances",
+    "Paper C registry/extension: paper_b:rng_key_777",
+    "Paper C registry/extension: paper_b:e2e_worker_seed_999",
+    "Paper C registry/extension: paper_b:rng_key_999",
+    "Paper C registry/extension: paper_b:rng_key_1000",
+    "Paper C registry/extension: paper_b:noise_floor_train",
+    "Paper C registry/extension: paper_b:rng_key_1234",
+    "Paper C registry/extension: paper_b:noise_floor_split",
+    "Paper C registry/extension: paper_b:noise_floor_joint",
+    "Paper C registry/extension: paper_b:e1b_leaf_audits",
+    "Paper C registry/extension: paper_b:c3_audits",
+    "Paper C registry/extension: paper_b:trackg_g1b_audits",
+    "Paper C registry/extension: paper_b:rng_key_9000",
+    "Paper C registry/extension: paper_b:exam_instances",
+    "Paper C registry/extension: paper_b:rng_key_9100",
+    "Paper C registry/extension: paper_b:exam_audits",
+    "Paper C registry/extension: paper_b:rng_key_20000",
+    "Paper C registry/extension: paper_b:tracks_instances_S0.4",
+    "Paper C registry/extension: paper_b:tracks_instances_tune",
+    "Paper C registry/extension: paper_b:tracks_instances_S0.5",
+    "Paper C registry/extension: paper_b:tracks_instances_S3",
+    "Paper C registry/extension: paper_b:tracks_instances_campaign",
+    "Paper C registry/extension: paper_b:tracks_audits_legacy",
+    "Paper C registry/extension: paper_b:tracks_selection_key",
+    "Paper C registry/extension: paper_b:tracks_instances_synthetic",
+    "Paper C registry/extension: paper_b:tracks_s11_factorial",
+    "Paper C registry/extension: paper_b:tracks_instances_fixture",
+    "Paper C registry/extension: paper_b:tracks_audits_S0.4",
+    "Paper C registry/extension: paper_b:tracks_audits_S0.5",
+    "Paper C registry/extension: paper_b:tracks_audits_tune",
+    "Paper C registry/extension: paper_b:tracks_audits_S3",
+    "Paper C registry/extension: paper_b:tracks_audits_campaign",
+    "Paper C registry/extension: paper_b:tracks_audits_synthetic",
+    "Paper C registry/extension: paper_b:tracks_audits_fixture",
+    "Paper C registry/extension: paper_b:tracks_oracle_select",
+    "Paper C registry/extension: paper_b:tracks_oracle_eval",
+    "Paper C registry/extension: paper_b:rng_key_20261012",
+    "Paper C registry/extension: paper_b:rng_key_20261019",
+    "Paper C registry/extension: paper_b:rng_key_20261026",
+    "Paper C registry/extension: paper_b:rng_key_20261029",
+    "Paper C registry/extension: paper_b:rng_key_20261107",
+    "Paper C registry/extension: paper_c:paperc_instances",
+    "Paper C registry/extension: paper_c:paperc_rng_keys",
+    "Paper C registry/extension: paper_c:paperc_train_seeds",
+    "Paper C registry/extension: paper_c:paperc_audits",
+    "Paper C registry/extension: paper_c:paperc_guarded_first_instances",
+    "Paper C registry/extension: extension:digits_continuation_key",
+    "Paper C registry/extension: extension:digits_e2_audits",
+    "Paper C registry/extension: extension:digits_e2_bootstrap",
+    "Paper C registry/extension: extension:digits_e2_roots",
+    "Paper C registry/extension: extension:digits_fork_draw_key",
+    "Paper C registry/extension: extension:digits_later_development",
+    "Paper C registry/extension: extension:digits_prospective_audits",
+    "Paper C registry/extension: extension:digits_prospective_roots",
+    "Paper C registry/extension: extension:digits_restore_key",
+    "Paper C registry/extension: extension:measure_a_audits",
+    "Paper C registry/extension: extension:measure_b_audits",
+    "Paper C registry/extension: extension:measure_b_roots",
+    "Paper C registry/extension: claim:esyn_rng_root:value",
+    "Paper C registry/extension: claim:esyn_rng_root:p3_decomposition",
+    "Paper C registry/extension: claim:esyn_rng_root:p3_evaluation",
+    "Paper C registry/extension: claim:esyn_rng_root:p3_selection",
+    "Paper C registry/extension: claim:esyn_rng_root:p4_dev",
+    "Paper C registry/extension: claim:esyn_rng_root:p4_test",
+    "Paper C registry/extension: claim:esyn_rng_root:p8_dev",
+    "Paper C registry/extension: claim:esyn_rng_root:p8_test",
+    "Paper C registry/extension: claim:esyn_rng_root:p9_dev",
+    "Paper C registry/extension: claim:esyn_rng_root:p9_test",
+    "Paper C registry/extension: claim:esyn_rng_root:recorded",
+    "Paper C registry/extension: claim:esyn_decision_uniforms:value",
+    "Paper C registry/extension: claim:esyn_fork_design:value",
+    "Paper C registry/extension: claim:analysis_resampling:value",
+    "Paper C registry/extension: claim:ope_behaviour_components:value",
+    "Paper C registry/extension: claim:ope_fqe_fit:value",
+    "Paper C registry/extension: claim:learner_behaviour_components:value",
+    "Paper C registry/extension: claim:learner_cpu_fit:value",
+    "Paper C registry/extension: claim:power_pipeline:value",
+    "LeadingOnes B v1.1 stage seed ledger floor"
+   ],
+   "starts": 7,
+   "verdict": "PASS"
+  },
+  "roster_conflicts": [],
+  "roster_sha256": "7bf45ec34788bc70fd566bc29f7f6ac0d2467316438a2c2db7405de8d6585b79"
+ },
+ "src_head": "afc57eb864c4094bb3720108ce88e0e91034c329",
+ "started_utc": "2026-12-16T13:13:32Z",
+ "status": "PASS",
+ "task": "compute/20261216-17",
+ "task_edits": {
+  "digits_mlp": [
+   [
+    "HIDDEN_UNITS",
+    "24"
+   ],
+   [
+    "HIDDEN_UNITS",
+    "4"
+   ],
+   [
+    "MAX_ITER",
+    "5"
+   ],
+   [
+    "ALPHA",
+    "1.0"
+   ]
+  ],
+  "openml_breast_w": [
+   [
+    "max_iter",
+    "200"
+   ],
+   [
+    "C",
+    "0.001"
+   ],
+   [
+    "scaler",
+    "none"
+   ],
+   [
+    "scaler",
+    "minmax"
+   ]
+  ],
+  "openml_climate": [
+   [
+    "max_iter",
+    "1100"
+   ],
+   [
+    "C",
+    "0.001"
+   ],
+   [
+    "scaler",
+    "none"
+   ],
+   [
+    "scaler",
+    "minmax"
+   ]
+  ],
+  "openml_credit_approval": [
+   [
+    "max_iter",
+    "1100"
+   ],
+   [
+    "C",
+    "0.001"
+   ],
+   [
+    "scaler",
+    "none"
+   ],
+   [
+    "scaler",
+    "minmax"
+   ]
+  ],
+  "openml_ionosphere": [
+   [
+    "max_iter",
+    "1100"
+   ],
+   [
+    "C",
+    "0.001"
+   ],
+   [
+    "scaler",
+    "none"
+   ],
+   [
+    "scaler",
+    "minmax"
+   ]
+  ],
+  "openml_sonar": [
+   [
+    "max_iter",
+    "200"
+   ],
+   [
+    "C",
+    "0.001"
+   ],
+   [
+    "scaler",
+    "none"
+   ],
+   [
+    "scaler",
+    "minmax"
+   ]
+  ],
+  "tabular_mlp": [
+   [
+    "HIDDEN_UNITS",
+    "24"
+   ],
+   [
+    "HIDDEN_UNITS",
+    "4"
+   ],
+   [
+    "MAX_ITER",
+    "5"
+   ],
+   [
+    "ALPHA",
+    "1.0"
+   ]
+  ]
+ },
+ "tasks": {
+  "digits_mlp": {
+   "a4_ledger_equal": true,
+   "all_discard_restorations_ok": true,
+   "campaign_dirs": {
+    "runA": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runA/digits_mlp",
+    "runB": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runB/digits_mlp"
+   },
+   "decisions_a": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "decisions_b": [
+    "kept",
+    "discarded",
+    "discarded",
+    "kept"
+   ],
+   "discarded_budget_indices": [
+    2,
+    3
+   ],
+   "discarded_count": 2,
+   "equal": true,
+   "final_files_equal": true,
+   "first_differences": {},
+   "harness_ledger_equal": true,
+   "hashes": {
+    "runA": {
+     "a4_ledger.jsonl": "de1029acb5294c08ca40b5c934e0ba05763ddc7cdb35d862af256792b3ae63f2",
+     "events.jsonl": "bd4e5b9e0ccf62498433992b6e15d6ab80b72cec9982be73f761fb30605c2aa2",
+     "ledger.jsonl": "c8b14f660eaaf0ca1e774b7c414019a2651d11c45d0209f4fedf450aa897cf9e",
+     "manager_calls.jsonl": "8cfb6ff48ab92619fe8c38668e394dc8713c8f433c4ace1e01d6bf03fa3307d4",
+     "worker_calls.jsonl": "b2aec2388545a1d5276a8d915069bbd332d07c5ae1be623647c728d225d15ef4"
+    },
+    "runB": {
+     "a4_ledger.jsonl": "de1029acb5294c08ca40b5c934e0ba05763ddc7cdb35d862af256792b3ae63f2",
+     "events.jsonl": "f3cf5924a682947134a5235d9a7439cf9c56b8e4160f1f2558468041389dbfd7",
+     "ledger.jsonl": "394e5937965edd21bc7c54bb236d2bce048a867ab11246c1d64ddc84c2abba02",
+     "manager_calls.jsonl": "8cfb6ff48ab92619fe8c38668e394dc8713c8f433c4ace1e01d6bf03fa3307d4",
+     "worker_calls.jsonl": "1d71acf6918d2645e4ff07a4a77a79298a7a7dbd5b852655aa8051f230fc5cc8"
+    }
+   },
+   "manager_calls_equal": true,
+   "restoration_checks": [
+    {
+     "budget_index": 2,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "train.py": "2bb244a07a56bce5705dd47eda4deaefc470e97e5c52c90c6c17b0c738f0c800"
+     },
+     "observed_after": {
+      "train.py": "2bb244a07a56bce5705dd47eda4deaefc470e97e5c52c90c6c17b0c738f0c800"
+     }
+    },
+    {
+     "budget_index": 3,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "train.py": "2bb244a07a56bce5705dd47eda4deaefc470e97e5c52c90c6c17b0c738f0c800"
+     },
+     "observed_after": {
+      "train.py": "2bb244a07a56bce5705dd47eda4deaefc470e97e5c52c90c6c17b0c738f0c800"
+     }
+    }
+   ],
+   "restorations_equal": true,
+   "seed": 12000001,
+   "start_files_equal": true,
+   "task": "digits_mlp",
+   "wall_seconds": {
+    "runA": 4.660227783024311,
+    "runB": 5.405133756808937
+   },
+   "worker_calls_equal": true
+  },
+  "openml_breast_w": {
+   "a4_ledger_equal": true,
+   "all_discard_restorations_ok": true,
+   "campaign_dirs": {
+    "runA": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runA/openml_breast_w",
+    "runB": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runB/openml_breast_w"
+   },
+   "decisions_a": [
+    "kept",
+    "discarded",
+    "discarded",
+    "discarded"
+   ],
+   "decisions_b": [
+    "kept",
+    "discarded",
+    "discarded",
+    "discarded"
+   ],
+   "discarded_budget_indices": [
+    2,
+    3,
+    4
+   ],
+   "discarded_count": 3,
+   "equal": true,
+   "final_files_equal": true,
+   "first_differences": {},
+   "harness_ledger_equal": true,
+   "hashes": {
+    "runA": {
+     "a4_ledger.jsonl": "1446e0f66813aeeb76e8225771eac979f103ad459d868bb0078884a3a893b148",
+     "events.jsonl": "3c2a81f1c7f75a195655c63acb0d90a896b575c16da088fa8f71e74cba57a014",
+     "ledger.jsonl": "915972bd27972137e074b0f7b0e44ef42eb0ef5261e284633057c511ce1deb76",
+     "manager_calls.jsonl": "e764d98aec28cbcbb1a0254da6ae4701c173701944d60febfa07f18f45830553",
+     "worker_calls.jsonl": "a388735e8cd06fd1a9623ede33334877bf8f7f0b872bb2c06f5b8ddb55b84b02"
+    },
+    "runB": {
+     "a4_ledger.jsonl": "1446e0f66813aeeb76e8225771eac979f103ad459d868bb0078884a3a893b148",
+     "events.jsonl": "3aaf2886ca509edb412eb1c2a41d00ef376ecf491967354a82371c7bc94a2f4e",
+     "ledger.jsonl": "95cd4f5957edf27169e0964b5a3c0d454d4fe27e7a073f21d4f3f2828534c3a5",
+     "manager_calls.jsonl": "e764d98aec28cbcbb1a0254da6ae4701c173701944d60febfa07f18f45830553",
+     "worker_calls.jsonl": "834881a5d633bc926df6f1105567bcad95e7aa3a78f46d71153f02d2fae714ee"
+    }
+   },
+   "manager_calls_equal": true,
+   "restoration_checks": [
+    {
+     "budget_index": 2,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "7590f4d064dd935f997c3745e2491f83febd27701dde0ebe99d5ff3809bda94f"
+     },
+     "observed_after": {
+      "config.yaml": "7590f4d064dd935f997c3745e2491f83febd27701dde0ebe99d5ff3809bda94f"
+     }
+    },
+    {
+     "budget_index": 3,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "7590f4d064dd935f997c3745e2491f83febd27701dde0ebe99d5ff3809bda94f"
+     },
+     "observed_after": {
+      "config.yaml": "7590f4d064dd935f997c3745e2491f83febd27701dde0ebe99d5ff3809bda94f"
+     }
+    },
+    {
+     "budget_index": 4,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "7590f4d064dd935f997c3745e2491f83febd27701dde0ebe99d5ff3809bda94f"
+     },
+     "observed_after": {
+      "config.yaml": "7590f4d064dd935f997c3745e2491f83febd27701dde0ebe99d5ff3809bda94f"
+     }
+    }
+   ],
+   "restorations_equal": true,
+   "seed": 12000002,
+   "start_files_equal": true,
+   "task": "openml_breast_w",
+   "wall_seconds": {
+    "runA": 6.31150035187602,
+    "runB": 5.288483048789203
+   },
+   "worker_calls_equal": true
+  },
+  "openml_climate": {
+   "a4_ledger_equal": true,
+   "all_discard_restorations_ok": true,
+   "campaign_dirs": {
+    "runA": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runA/openml_climate",
+    "runB": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runB/openml_climate"
+   },
+   "decisions_a": [
+    "kept",
+    "discarded",
+    "discarded",
+    "discarded"
+   ],
+   "decisions_b": [
+    "kept",
+    "discarded",
+    "discarded",
+    "discarded"
+   ],
+   "discarded_budget_indices": [
+    2,
+    3,
+    4
+   ],
+   "discarded_count": 3,
+   "equal": true,
+   "final_files_equal": true,
+   "first_differences": {},
+   "harness_ledger_equal": true,
+   "hashes": {
+    "runA": {
+     "a4_ledger.jsonl": "e6c10fb7b600c4ac0b5d5033a8df0d8c1e7be569317c0212c5e3231855fb15bb",
+     "events.jsonl": "417f5f61bc6a8b87f6c2e2fb01b3a73641b7b64ba5d23e8f828da42248fa71da",
+     "ledger.jsonl": "e5b84e1c9428e27d9f2a95e66d86de02157cd8d30baa78d1016e562bf911d70b",
+     "manager_calls.jsonl": "f2dd282489911d6767f2c4c06ff0c208c70ec4e379ff6e2b4660b8676be4cf7c",
+     "worker_calls.jsonl": "0e64baa989d42bc242e8ae5b81f1cb8a5f3dffd875710381948e567dca99fed4"
+    },
+    "runB": {
+     "a4_ledger.jsonl": "e6c10fb7b600c4ac0b5d5033a8df0d8c1e7be569317c0212c5e3231855fb15bb",
+     "events.jsonl": "fb38ed1b8f169d864a2406af9820866a12f567b4038c99d3358d0b49bc4e1f82",
+     "ledger.jsonl": "a424ee444369f33f73ce987818d5ae6edd31b94b5448923bb5cc42ce56f3eb94",
+     "manager_calls.jsonl": "f2dd282489911d6767f2c4c06ff0c208c70ec4e379ff6e2b4660b8676be4cf7c",
+     "worker_calls.jsonl": "f7ed5bee03b9b425d3426588cedffd9ee7092210935bb4253069baeff3445c9a"
+    }
+   },
+   "manager_calls_equal": true,
+   "restoration_checks": [
+    {
+     "budget_index": 2,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "17552bd64c80f2abb92bef0c360206fa463c4497aa14a6a1f052cd2ca4e16dc0"
+     },
+     "observed_after": {
+      "config.yaml": "17552bd64c80f2abb92bef0c360206fa463c4497aa14a6a1f052cd2ca4e16dc0"
+     }
+    },
+    {
+     "budget_index": 3,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "17552bd64c80f2abb92bef0c360206fa463c4497aa14a6a1f052cd2ca4e16dc0"
+     },
+     "observed_after": {
+      "config.yaml": "17552bd64c80f2abb92bef0c360206fa463c4497aa14a6a1f052cd2ca4e16dc0"
+     }
+    },
+    {
+     "budget_index": 4,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "17552bd64c80f2abb92bef0c360206fa463c4497aa14a6a1f052cd2ca4e16dc0"
+     },
+     "observed_after": {
+      "config.yaml": "17552bd64c80f2abb92bef0c360206fa463c4497aa14a6a1f052cd2ca4e16dc0"
+     }
+    }
+   ],
+   "restorations_equal": true,
+   "seed": 12000003,
+   "start_files_equal": true,
+   "task": "openml_climate",
+   "wall_seconds": {
+    "runA": 8.280587772838771,
+    "runB": 7.598419202491641
+   },
+   "worker_calls_equal": true
+  },
+  "openml_credit_approval": {
+   "a4_ledger_equal": true,
+   "all_discard_restorations_ok": true,
+   "campaign_dirs": {
+    "runA": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runA/openml_credit_approval",
+    "runB": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runB/openml_credit_approval"
+   },
+   "decisions_a": [
+    "kept",
+    "discarded",
+    "kept",
+    "discarded"
+   ],
+   "decisions_b": [
+    "kept",
+    "discarded",
+    "kept",
+    "discarded"
+   ],
+   "discarded_budget_indices": [
+    2,
+    4
+   ],
+   "discarded_count": 2,
+   "equal": true,
+   "final_files_equal": true,
+   "first_differences": {},
+   "harness_ledger_equal": true,
+   "hashes": {
+    "runA": {
+     "a4_ledger.jsonl": "673a1ae7ee7f78136282ec45c15c83ff18c7f4eb216d39134f932088e6e90706",
+     "events.jsonl": "ccd749105795433e4429adfa9ddde90cdedd1e0435455f9f2210030daa0cb3dd",
+     "ledger.jsonl": "18067cf0868ca1560606c2acd91bc2de9993525038d49974d084a7df3ed73847",
+     "manager_calls.jsonl": "bf70efcc2e228a2ad9a2cda581998b90b9d0b17ecf4375fc47aa77fdddda79e5",
+     "worker_calls.jsonl": "f411be9057cd2c4345ce2da13947c0f4441f2573166a6fccede14738813bfb21"
+    },
+    "runB": {
+     "a4_ledger.jsonl": "673a1ae7ee7f78136282ec45c15c83ff18c7f4eb216d39134f932088e6e90706",
+     "events.jsonl": "f3c5dd7e2a445f8fdea460a3c4380bd644c82749f7e850f7c6acf9a74fa2bef9",
+     "ledger.jsonl": "b689b3041a7b978045e3d9617b0108297175e22c1a98ad4920afa15c3c519ab3",
+     "manager_calls.jsonl": "bf70efcc2e228a2ad9a2cda581998b90b9d0b17ecf4375fc47aa77fdddda79e5",
+     "worker_calls.jsonl": "0923649edfe4fc82971f51712f685df99d4888bf35599afc3d4ebc830cb8dbaa"
+    }
+   },
+   "manager_calls_equal": true,
+   "restoration_checks": [
+    {
+     "budget_index": 2,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "17552bd64c80f2abb92bef0c360206fa463c4497aa14a6a1f052cd2ca4e16dc0"
+     },
+     "observed_after": {
+      "config.yaml": "17552bd64c80f2abb92bef0c360206fa463c4497aa14a6a1f052cd2ca4e16dc0"
+     }
+    },
+    {
+     "budget_index": 4,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "d7f6afd90881aa717ccebb10287ee156f3b6373c74537ef4492c81901a4f2bb0"
+     },
+     "observed_after": {
+      "config.yaml": "d7f6afd90881aa717ccebb10287ee156f3b6373c74537ef4492c81901a4f2bb0"
+     }
+    }
+   ],
+   "restorations_equal": true,
+   "seed": 12000004,
+   "start_files_equal": true,
+   "task": "openml_credit_approval",
+   "wall_seconds": {
+    "runA": 5.683221015147865,
+    "runB": 6.636236110702157
+   },
+   "worker_calls_equal": true
+  },
+  "openml_ionosphere": {
+   "a4_ledger_equal": true,
+   "all_discard_restorations_ok": true,
+   "campaign_dirs": {
+    "runA": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runA/openml_ionosphere",
+    "runB": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runB/openml_ionosphere"
+   },
+   "decisions_a": [
+    "kept",
+    "kept",
+    "discarded",
+    "discarded"
+   ],
+   "decisions_b": [
+    "kept",
+    "kept",
+    "discarded",
+    "discarded"
+   ],
+   "discarded_budget_indices": [
+    3,
+    4
+   ],
+   "discarded_count": 2,
+   "equal": true,
+   "final_files_equal": true,
+   "first_differences": {},
+   "harness_ledger_equal": true,
+   "hashes": {
+    "runA": {
+     "a4_ledger.jsonl": "1a827cfb0abd09568740941813e0652823b6c6c961ff652b19a193f489871663",
+     "events.jsonl": "0d16ccd7cf3e94f966db69be46eaf5d2208f2f1e5c8267383a0604081e039e18",
+     "ledger.jsonl": "6b0bd46a7bd8d4bb55bf862c1d6406ca08ad00e2ae8ee1dd3076d8d0f899bbe4",
+     "manager_calls.jsonl": "ca1a33fd50230c32dd5e5924a354bd3ceb73eea180158697512603c0139af8bf",
+     "worker_calls.jsonl": "bc714116b502ac40afe709a1dc68f3a3cde4ed9af82e1dbc47d3d89c4f7fbc66"
+    },
+    "runB": {
+     "a4_ledger.jsonl": "1a827cfb0abd09568740941813e0652823b6c6c961ff652b19a193f489871663",
+     "events.jsonl": "8227fa23c479f2e4094194edcaacba86ee89dd738ac43f24c04dbb528085d3de",
+     "ledger.jsonl": "768cffcc9adba6907e35cd34f9daf4af9e977cb1b03c5823d47200cc2fc1c3fb",
+     "manager_calls.jsonl": "ca1a33fd50230c32dd5e5924a354bd3ceb73eea180158697512603c0139af8bf",
+     "worker_calls.jsonl": "c0012ffb39421a114b5b62ca907a14df7059488377802f9e632cd7739bb7d250"
+    }
+   },
+   "manager_calls_equal": true,
+   "restoration_checks": [
+    {
+     "budget_index": 3,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "4a7d4f4b78ea8a940cb81d7e0f6608ee5eb917249932f282732f9ec1395347fb"
+     },
+     "observed_after": {
+      "config.yaml": "4a7d4f4b78ea8a940cb81d7e0f6608ee5eb917249932f282732f9ec1395347fb"
+     }
+    },
+    {
+     "budget_index": 4,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "4a7d4f4b78ea8a940cb81d7e0f6608ee5eb917249932f282732f9ec1395347fb"
+     },
+     "observed_after": {
+      "config.yaml": "4a7d4f4b78ea8a940cb81d7e0f6608ee5eb917249932f282732f9ec1395347fb"
+     }
+    }
+   ],
+   "restorations_equal": true,
+   "seed": 12000005,
+   "start_files_equal": true,
+   "task": "openml_ionosphere",
+   "wall_seconds": {
+    "runA": 5.51900284551084,
+    "runB": 5.827234488911927
+   },
+   "worker_calls_equal": true
+  },
+  "openml_sonar": {
+   "a4_ledger_equal": true,
+   "all_discard_restorations_ok": true,
+   "campaign_dirs": {
+    "runA": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runA/openml_sonar",
+    "runB": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runB/openml_sonar"
+   },
+   "decisions_a": [
+    "kept",
+    "kept",
+    "discarded",
+    "discarded"
+   ],
+   "decisions_b": [
+    "kept",
+    "kept",
+    "discarded",
+    "discarded"
+   ],
+   "discarded_budget_indices": [
+    3,
+    4
+   ],
+   "discarded_count": 2,
+   "equal": true,
+   "final_files_equal": true,
+   "first_differences": {},
+   "harness_ledger_equal": true,
+   "hashes": {
+    "runA": {
+     "a4_ledger.jsonl": "4f859919f15267832391c0a494a2b1ac997a5bd677c3146070b2c6a89e817e56",
+     "events.jsonl": "6305bd75342e64f103ccf19634c49c291b568033a24512553d30e4c3e1a868d5",
+     "ledger.jsonl": "a9138b2b106dfed501c2fa3249d249f314a757a5ffb176c8ff4a392fb2ef7b67",
+     "manager_calls.jsonl": "86386001998562fc9abcc25560020e5985bf148f440686be206542857fdc8548",
+     "worker_calls.jsonl": "e46c23df2d9748e120dd0371aa920b90923591589746e58fbfffdf568797fe28"
+    },
+    "runB": {
+     "a4_ledger.jsonl": "4f859919f15267832391c0a494a2b1ac997a5bd677c3146070b2c6a89e817e56",
+     "events.jsonl": "cbf1fbec28168e588553d2bf153920df443b2bd17e53601bc1c6fc5679b8c1d5",
+     "ledger.jsonl": "9aa7e6893a33633ed15fc8ffd23b2040c4916b9346f6a1d523adf14282c1209a",
+     "manager_calls.jsonl": "86386001998562fc9abcc25560020e5985bf148f440686be206542857fdc8548",
+     "worker_calls.jsonl": "d960b56938640b20bce594f1150f47481de617f025d33cd669f25791880813f8"
+    }
+   },
+   "manager_calls_equal": true,
+   "restoration_checks": [
+    {
+     "budget_index": 3,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "ab6a94994e3f097fb5f2185e79cabefc8dc1a074a1e879e70310cd0b8e2daef8"
+     },
+     "observed_after": {
+      "config.yaml": "ab6a94994e3f097fb5f2185e79cabefc8dc1a074a1e879e70310cd0b8e2daef8"
+     }
+    },
+    {
+     "budget_index": 4,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "config.yaml": "ab6a94994e3f097fb5f2185e79cabefc8dc1a074a1e879e70310cd0b8e2daef8"
+     },
+     "observed_after": {
+      "config.yaml": "ab6a94994e3f097fb5f2185e79cabefc8dc1a074a1e879e70310cd0b8e2daef8"
+     }
+    }
+   ],
+   "restorations_equal": true,
+   "seed": 12000006,
+   "start_files_equal": true,
+   "task": "openml_sonar",
+   "wall_seconds": {
+    "runA": 6.641737059690058,
+    "runB": 6.456774275749922
+   },
+   "worker_calls_equal": true
+  },
+  "tabular_mlp": {
+   "a4_ledger_equal": true,
+   "all_discard_restorations_ok": true,
+   "campaign_dirs": {
+    "runA": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runA/tabular_mlp",
+    "runB": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runB/tabular_mlp"
+   },
+   "decisions_a": [
+    "kept",
+    "kept",
+    "discarded",
+    "discarded"
+   ],
+   "decisions_b": [
+    "kept",
+    "kept",
+    "discarded",
+    "discarded"
+   ],
+   "discarded_budget_indices": [
+    3,
+    4
+   ],
+   "discarded_count": 2,
+   "equal": true,
+   "final_files_equal": true,
+   "first_differences": {},
+   "harness_ledger_equal": true,
+   "hashes": {
+    "runA": {
+     "a4_ledger.jsonl": "37d8e5ff0315212a4558dd55ad7fe77b6b45ea8511cecaac0f7610918f3023c7",
+     "events.jsonl": "c27e7cdb15f54f444906789d2c8c013d9376d6e63ec87b02b9b92aaaee1f643b",
+     "ledger.jsonl": "dbfe4684c3e8642cced73c5943fa3f86d5b0891dd986e3d3d19c2056d9e64a1a",
+     "manager_calls.jsonl": "18a97ce079671fd86a974646f1f70fe6c3186b2a759589398b7343925691fa6c",
+     "worker_calls.jsonl": "a38621241a2b01a5dceea3270e969cdc11504edfa93d5d5d2f749021fd98cfce"
+    },
+    "runB": {
+     "a4_ledger.jsonl": "37d8e5ff0315212a4558dd55ad7fe77b6b45ea8511cecaac0f7610918f3023c7",
+     "events.jsonl": "4d1161108c27382f4761ebeed3c018e86dcf30ba2a37520cd618ae50728f68e9",
+     "ledger.jsonl": "31adf6673a40c5fd746608e77575bd9599d8691e2958ac820371dc1aecec554c",
+     "manager_calls.jsonl": "18a97ce079671fd86a974646f1f70fe6c3186b2a759589398b7343925691fa6c",
+     "worker_calls.jsonl": "b11b28e4b70f2e08852bc7a8e50258515d689e86da6e221885e8bf2201c59f75"
+    }
+   },
+   "manager_calls_equal": true,
+   "restoration_checks": [
+    {
+     "budget_index": 3,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "train.py": "d0e6d59da44f7742da90d06280a490d9ec89237ce1269418b6638e64fe479555"
+     },
+     "observed_after": {
+      "train.py": "d0e6d59da44f7742da90d06280a490d9ec89237ce1269418b6638e64fe479555"
+     }
+    },
+    {
+     "budget_index": 4,
+     "decision": "discarded",
+     "equal": true,
+     "incumbent": {
+      "train.py": "d0e6d59da44f7742da90d06280a490d9ec89237ce1269418b6638e64fe479555"
+     },
+     "observed_after": {
+      "train.py": "d0e6d59da44f7742da90d06280a490d9ec89237ce1269418b6638e64fe479555"
+     }
+    }
+   ],
+   "restorations_equal": true,
+   "seed": 12000007,
+   "start_files_equal": true,
+   "task": "tabular_mlp",
+   "wall_seconds": {
+    "runA": 4.70568288769573,
+    "runB": 4.742475015111268
+   },
+   "worker_calls_equal": true
+  }
+ },
+ "tier": 2,
+ "wall_seconds": 90.10174608230591,
+ "wrapper_sha256": "072a483299fc809267009331f441c2fb978c2907394f14af4e031b2ee873ffe4",
+ "wrapper_verify": {
+  "rc": 0,
+  "stderr": "",
+  "stdout": "{\"controller\": {\"failures\": [], \"interpreter_sha256\": \"f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108\", \"ok\": true, \"python\": \"/home/dwong/anaconda3/bin/python3\", \"python_real\": \"/home/dwong/anaconda3/bin/python3.12\", \"python_version\": \"3.12.2\", \"role\": \"controller\", \"site_packages_extra\": \"/ceph/dwong/pbc-20261216-16-a4/pydeps\", \"versions\": {\"accelerate\": \"1.16.0\", \"filelock\": \"3.13.1\", \"httpx\": \"0.27.0\", \"huggingface_hub\": \"1.33.0\", \"numpy\": \"1.26.4\", \"pandas\": \"2.2.2\", \"peft\": \"0.22.0\", \"psutil\": \"7.2.2\", \"regex\": \"2026.12.10\", \"requests\": \"2.32.3\", \"safetensors\": \"0.8.0\", \"scikit-learn\": \"1.5.1\", \"scipy\": \"1.13.1\", \"tokenizers\": \"0.23.1\", \"torch\": \"2.5.1+cu121\", \"transformers\": \"5.17.0\"}}, \"durable_root\": \"/ceph/dwong/pbc-20261216-16-a4\", \"ok\": true, \"schema\": \"paperb_a4_launch_wrapper_check/v1\", \"worker\": {\"failures\": [], \"interpreter_sha256\": \"ce20f82411f2b0ccdf3e2212ca62303519521d73d25178588f1a9c8d4935c866\", \"module_files\": {\"numpy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/numpy/__init__.py\", \"pandas\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/pandas/__init__.py\", \"scikit-learn\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/sklearn/__init__.py\", \"scipy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy/__init__.py\"}, \"module_versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/ceph/dwong/pbc-20261216-16-a4/launch_wrapper.py\", \"wrapper_sha256\": \"072a483299fc809267009331f441c2fb978c2907394f14af4e031b2ee873ffe4\"}"
+ }
+}

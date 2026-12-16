@@ -1,0 +1,79 @@
+{
+ "a4_ledger_equal": true,
+ "all_discard_restorations_ok": true,
+ "campaign_dirs": {
+  "runA": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runA/tabular_mlp",
+  "runB": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runB/tabular_mlp"
+ },
+ "decisions_a": [
+  "kept",
+  "kept",
+  "discarded",
+  "discarded"
+ ],
+ "decisions_b": [
+  "kept",
+  "kept",
+  "discarded",
+  "discarded"
+ ],
+ "discarded_budget_indices": [
+  3,
+  4
+ ],
+ "discarded_count": 2,
+ "equal": true,
+ "final_files_equal": true,
+ "first_differences": {},
+ "harness_ledger_equal": true,
+ "hashes": {
+  "runA": {
+   "a4_ledger.jsonl": "37d8e5ff0315212a4558dd55ad7fe77b6b45ea8511cecaac0f7610918f3023c7",
+   "events.jsonl": "c27e7cdb15f54f444906789d2c8c013d9376d6e63ec87b02b9b92aaaee1f643b",
+   "ledger.jsonl": "dbfe4684c3e8642cced73c5943fa3f86d5b0891dd986e3d3d19c2056d9e64a1a",
+   "manager_calls.jsonl": "18a97ce079671fd86a974646f1f70fe6c3186b2a759589398b7343925691fa6c",
+   "worker_calls.jsonl": "a38621241a2b01a5dceea3270e969cdc11504edfa93d5d5d2f749021fd98cfce"
+  },
+  "runB": {
+   "a4_ledger.jsonl": "37d8e5ff0315212a4558dd55ad7fe77b6b45ea8511cecaac0f7610918f3023c7",
+   "events.jsonl": "4d1161108c27382f4761ebeed3c018e86dcf30ba2a37520cd618ae50728f68e9",
+   "ledger.jsonl": "31adf6673a40c5fd746608e77575bd9599d8691e2958ac820371dc1aecec554c",
+   "manager_calls.jsonl": "18a97ce079671fd86a974646f1f70fe6c3186b2a759589398b7343925691fa6c",
+   "worker_calls.jsonl": "b11b28e4b70f2e08852bc7a8e50258515d689e86da6e221885e8bf2201c59f75"
+  }
+ },
+ "manager_calls_equal": true,
+ "restoration_checks": [
+  {
+   "budget_index": 3,
+   "decision": "discarded",
+   "equal": true,
+   "incumbent": {
+    "train.py": "d0e6d59da44f7742da90d06280a490d9ec89237ce1269418b6638e64fe479555"
+   },
+   "observed_after": {
+    "train.py": "d0e6d59da44f7742da90d06280a490d9ec89237ce1269418b6638e64fe479555"
+   }
+  },
+  {
+   "budget_index": 4,
+   "decision": "discarded",
+   "equal": true,
+   "incumbent": {
+    "train.py": "d0e6d59da44f7742da90d06280a490d9ec89237ce1269418b6638e64fe479555"
+   },
+   "observed_after": {
+    "train.py": "d0e6d59da44f7742da90d06280a490d9ec89237ce1269418b6638e64fe479555"
+   }
+  }
+ ],
+ "restorations_equal": true,
+ "seed": 12000007,
+ "start_files_equal": true,
+ "task": "tabular_mlp",
+ "wall_seconds": {
+  "runA": 4.70568288769573,
+  "runB": 4.742475015111268
+ },
+ "worker_calls_equal": true
+}

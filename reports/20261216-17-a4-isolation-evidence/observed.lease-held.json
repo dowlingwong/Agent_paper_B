@@ -1,0 +1,146 @@
+{
+ "campaign_model": "NVIDIA L40S",
+ "campaign_model_source": {
+  "path": "docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md",
+  "sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d"
+ },
+ "campaign_model_source_sha256": "d07f43c338c38e0cc015db4b198414574c0c87f04a5ea50398a90d78c713024e",
+ "chunk_start_utc": "2026-12-16T13:13:35Z",
+ "driver": "570.211.01",
+ "environment_freeze": "",
+ "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+ "host": "local",
+ "host_class": "deepthought2",
+ "hostname": "deepthought2",
+ "lease": true,
+ "lease_holder": {
+  "acquired_utc": "2026-12-16T13:10:33Z",
+  "holder_pid": 981103,
+  "holder_start_ticks": 655647969,
+  "host": "deepthought2",
+  "lease_kind": "own-job cooperative per-card flock lease",
+  "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+  "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+ },
+ "lease_kind": "own-job cooperative per-card flock lease (held)",
+ "lease_path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+ "lease_scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease",
+ "leases": [
+  {
+   "holder": {
+    "acquired_utc": "2026-12-16T13:10:33Z",
+    "holder_pid": 981103,
+    "holder_start_ticks": 655647969,
+    "host": "deepthought2",
+    "lease_kind": "own-job cooperative per-card flock lease",
+    "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+    "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+   },
+   "inode": 1099721493844,
+   "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa.lock",
+   "probe_other_process_blocked": true,
+   "probe_other_process_rc": 1,
+   "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+  },
+  {
+   "holder": {
+    "acquired_utc": "2026-12-16T13:10:34Z",
+    "holder_pid": 981103,
+    "holder_start_ticks": 655647969,
+    "host": "deepthought2",
+    "lease_kind": "own-job cooperative per-card flock lease",
+    "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279.lock",
+    "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+   },
+   "inode": 1099721492098,
+   "path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279.lock",
+   "probe_other_process_blocked": true,
+   "probe_other_process_rc": 1,
+   "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+  }
+ ],
+ "memory_check": "pass",
+ "memory_free": 33724,
+ "memory_total": 46068,
+ "model": "NVIDIA L40S",
+ "model_source_file_sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d",
+ "other_processes_end": null,
+ "other_processes_start": {
+  "count": 0,
+  "proposer_card": {
+   "count": 0,
+   "used_memory_mib": 0
+  },
+  "sidecar_card": {
+   "count": 0,
+   "used_memory_mib": 0
+  },
+  "used_memory_mib": 0
+ },
+ "proposer_model": "gemma4_31b",
+ "real_host": "deepthought2",
+ "request": null,
+ "required_memory_mib": 23608,
+ "required_sidecar_memory_mib": 11390,
+ "schema": "r1_d3_observed/v1",
+ "scope": "deepthought2 L40S 0 proposer / L40S 1 sidecar; loopback 127.0.0.1",
+ "service_loaded_snapshot": {
+  "gpus": {
+   "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa": {
+    "driver": "570.211.01",
+    "free_mib": 12158,
+    "index": 0,
+    "name": "NVIDIA L40S",
+    "total_mib": 46068,
+    "used_mib": 33310,
+    "uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa"
+   },
+   "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279": {
+    "driver": "570.211.01",
+    "free_mib": 24178,
+    "index": 1,
+    "name": "NVIDIA L40S",
+    "total_mib": 46068,
+    "used_mib": 21290,
+    "uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279"
+   }
+  },
+  "proposer_card_row": {
+   "expected_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+   "on_expected_card": true,
+   "pid": 997725,
+   "rows": [
+    {
+     "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+     "pid": 997725,
+     "process_name": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+     "used_memory_mib": 21560
+    }
+   ],
+   "uuids": [
+    "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa"
+   ]
+  },
+  "sidecar_card_row": {
+   "expected_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+   "on_expected_card": true,
+   "pid": 981103,
+   "rows": [
+    {
+     "gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+     "pid": 981103,
+     "process_name": "/home/dwong/anaconda3/bin/python3",
+     "used_memory_mib": 8688
+    }
+   ],
+   "uuids": [
+    "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279"
+   ]
+  },
+  "utc": "2026-12-16T13:13:35Z"
+ },
+ "sidecar_gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+ "sidecar_lease_path": "/ceph/dwong/pbc-20261216-17-a4-evidence/r1_locks/GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279.lock",
+ "sidecar_memory_free": 32872,
+ "sidecar_memory_total": 46068
+}

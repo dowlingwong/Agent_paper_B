@@ -1,0 +1,87 @@
+{
+ "actual_dropped_inferable_rows": 27,
+ "fields": {
+  "history_length": {
+   "available": 757,
+   "missing_expected": 0,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "incumbent_metric": {
+   "available": 757,
+   "missing_expected": 0,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "manager_calls": {
+   "available": 757,
+   "missing_expected": 0,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "masked_dropped_lines": {
+   "available": 0,
+   "missing_expected": 757,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "mode_indicator": {
+   "available": 757,
+   "missing_expected": 0,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "previous_keeps": {
+   "available": 757,
+   "missing_expected": 0,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "recent_increment_1": {
+   "available": 673,
+   "missing_expected": 84,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "recent_increment_2": {
+   "available": 606,
+   "missing_expected": 151,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "recent_increment_3": {
+   "available": 556,
+   "missing_expected": 201,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "recorded_gain_sigma": {
+   "available": 757,
+   "missing_expected": 0,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "remaining_worker_credits": {
+   "available": 757,
+   "missing_expected": 0,
+   "missing_unexpected": 0,
+   "rows": 757
+  },
+  "trials_since_last_keep": {
+   "available": 546,
+   "missing_expected": 211,
+   "missing_unexpected": 0,
+   "rows": 757
+  }
+ },
+ "full_X_available": false,
+ "manager_calls_note": "trial number/budget_index is present; verify invalid-request counting against the ledger before use",
+ "masked_dropped_available_rows": 0,
+ "no_label_or_forecast_output": true,
+ "parse_errors": [],
+ "reason": "masked dropped-line count unavailable on 757/757 rows; omit only that count globally and label reduced X; never substitute actual dropped count or choose by performance",
+ "reduced_required_unexpected_missing": 0,
+ "rows": 757,
+ "trial_history_mismatches": 0,
+ "x_mode_decision": "reduced"
+}

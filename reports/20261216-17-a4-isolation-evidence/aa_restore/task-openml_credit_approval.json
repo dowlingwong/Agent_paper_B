@@ -1,0 +1,79 @@
+{
+ "a4_ledger_equal": true,
+ "all_discard_restorations_ok": true,
+ "campaign_dirs": {
+  "runA": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runA/openml_credit_approval",
+  "runB": "/ceph/dwong/pbc-20261216-17-a4-evidence/pbc-20261216-17-aa-restore/runB/openml_credit_approval"
+ },
+ "decisions_a": [
+  "kept",
+  "discarded",
+  "kept",
+  "discarded"
+ ],
+ "decisions_b": [
+  "kept",
+  "discarded",
+  "kept",
+  "discarded"
+ ],
+ "discarded_budget_indices": [
+  2,
+  4
+ ],
+ "discarded_count": 2,
+ "equal": true,
+ "final_files_equal": true,
+ "first_differences": {},
+ "harness_ledger_equal": true,
+ "hashes": {
+  "runA": {
+   "a4_ledger.jsonl": "673a1ae7ee7f78136282ec45c15c83ff18c7f4eb216d39134f932088e6e90706",
+   "events.jsonl": "ccd749105795433e4429adfa9ddde90cdedd1e0435455f9f2210030daa0cb3dd",
+   "ledger.jsonl": "18067cf0868ca1560606c2acd91bc2de9993525038d49974d084a7df3ed73847",
+   "manager_calls.jsonl": "bf70efcc2e228a2ad9a2cda581998b90b9d0b17ecf4375fc47aa77fdddda79e5",
+   "worker_calls.jsonl": "f411be9057cd2c4345ce2da13947c0f4441f2573166a6fccede14738813bfb21"
+  },
+  "runB": {
+   "a4_ledger.jsonl": "673a1ae7ee7f78136282ec45c15c83ff18c7f4eb216d39134f932088e6e90706",
+   "events.jsonl": "f3c5dd7e2a445f8fdea460a3c4380bd644c82749f7e850f7c6acf9a74fa2bef9",
+   "ledger.jsonl": "b689b3041a7b978045e3d9617b0108297175e22c1a98ad4920afa15c3c519ab3",
+   "manager_calls.jsonl": "bf70efcc2e228a2ad9a2cda581998b90b9d0b17ecf4375fc47aa77fdddda79e5",
+   "worker_calls.jsonl": "0923649edfe4fc82971f51712f685df99d4888bf35599afc3d4ebc830cb8dbaa"
+  }
+ },
+ "manager_calls_equal": true,
+ "restoration_checks": [
+  {
+   "budget_index": 2,
+   "decision": "discarded",
+   "equal": true,
+   "incumbent": {
+    "config.yaml": "17552bd64c80f2abb92bef0c360206fa463c4497aa14a6a1f052cd2ca4e16dc0"
+   },
+   "observed_after": {
+    "config.yaml": "17552bd64c80f2abb92bef0c360206fa463c4497aa14a6a1f052cd2ca4e16dc0"
+   }
+  },
+  {
+   "budget_index": 4,
+   "decision": "discarded",
+   "equal": true,
+   "incumbent": {
+    "config.yaml": "d7f6afd90881aa717ccebb10287ee156f3b6373c74537ef4492c81901a4f2bb0"
+   },
+   "observed_after": {
+    "config.yaml": "d7f6afd90881aa717ccebb10287ee156f3b6373c74537ef4492c81901a4f2bb0"
+   }
+  }
+ ],
+ "restorations_equal": true,
+ "seed": 12000004,
+ "start_files_equal": true,
+ "task": "openml_credit_approval",
+ "wall_seconds": {
+  "runA": 5.683221015147865,
+  "runB": 6.636236110702157
+ },
+ "worker_calls_equal": true
+}

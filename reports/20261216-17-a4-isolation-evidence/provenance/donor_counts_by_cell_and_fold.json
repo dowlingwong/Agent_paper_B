@@ -1,0 +1,3021 @@
+{
+ "derivation": "rows_by_parent per cell from donor-support upper_bound.json joined to root->fold from published folds.json; counts only, no labels/vectors/gains",
+ "fold_roots": [
+  {
+   "fold": 0,
+   "root_count": 24,
+   "roots": [
+    "digits_mlp__s144",
+    "digits_mlp__s214",
+    "digits_mlp__s224",
+    "openml_breast_w__s135",
+    "openml_breast_w__s225",
+    "openml_breast_w__s235",
+    "openml_climate__s104",
+    "openml_climate__s114",
+    "openml_climate__s204",
+    "openml_credit_approval__s130",
+    "openml_credit_approval__s140",
+    "openml_credit_approval__s240",
+    "openml_ionosphere__s113",
+    "openml_ionosphere__s183",
+    "openml_ionosphere__s273",
+    "openml_sonar__s125",
+    "openml_sonar__s165",
+    "openml_sonar__s225",
+    "openml_wdbc__s170",
+    "openml_wdbc__s200",
+    "openml_wdbc__s220",
+    "tabular_mlp__s142",
+    "tabular_mlp__s182",
+    "tabular_mlp__s222"
+   ],
+   "roots_sha256": "9b8c55d1f4be846c06f330b8577ed4241ebd290ab3fd27b162a7439a1cc876ed"
+  },
+  {
+   "fold": 1,
+   "root_count": 24,
+   "roots": [
+    "digits_mlp__s154",
+    "digits_mlp__s194",
+    "digits_mlp__s264",
+    "openml_breast_w__s155",
+    "openml_breast_w__s165",
+    "openml_breast_w__s205",
+    "openml_climate__s124",
+    "openml_climate__s144",
+    "openml_climate__s274",
+    "openml_credit_approval__s160",
+    "openml_credit_approval__s170",
+    "openml_credit_approval__s220",
+    "openml_ionosphere__s133",
+    "openml_ionosphere__s153",
+    "openml_ionosphere__s163",
+    "openml_sonar__s105",
+    "openml_sonar__s115",
+    "openml_sonar__s155",
+    "openml_wdbc__s100",
+    "openml_wdbc__s110",
+    "openml_wdbc__s210",
+    "tabular_mlp__s112",
+    "tabular_mlp__s152",
+    "tabular_mlp__s162"
+   ],
+   "roots_sha256": "b7f2e1e0f1c4bd7a98524f6b778ca7700915eaa101229000687ff4dbb54558ad"
+  },
+  {
+   "fold": 2,
+   "root_count": 24,
+   "roots": [
+    "digits_mlp__s104",
+    "digits_mlp__s134",
+    "digits_mlp__s164",
+    "openml_breast_w__s125",
+    "openml_breast_w__s265",
+    "openml_breast_w__s275",
+    "openml_climate__s134",
+    "openml_climate__s174",
+    "openml_climate__s184",
+    "openml_credit_approval__s100",
+    "openml_credit_approval__s110",
+    "openml_credit_approval__s260",
+    "openml_ionosphere__s203",
+    "openml_ionosphere__s243",
+    "openml_ionosphere__s263",
+    "openml_sonar__s215",
+    "openml_sonar__s255",
+    "openml_sonar__s265",
+    "openml_wdbc__s180",
+    "openml_wdbc__s260",
+    "openml_wdbc__s270",
+    "tabular_mlp__s212",
+    "tabular_mlp__s242",
+    "tabular_mlp__s252"
+   ],
+   "roots_sha256": "caade38d3292e3590d74816440b58f4b62acc6a57ad1279bd2d4324f8c4af0c0"
+  }
+ ],
+ "maps": {
+  "collapsed": {
+   "branch": {
+    "map": "omit_M",
+    "omit_M": true,
+    "rule": "omit M globally and freeze F-X as primary"
+   },
+   "by_fold": {
+    "0": {
+     "cells_ge2_parents": 0,
+     "distinct_parents": 6,
+     "occupied_cells": 10,
+     "parents": [
+      "digits_mlp__s214",
+      "openml_climate__s204",
+      "openml_credit_approval__s130",
+      "openml_ionosphere__s273",
+      "openml_sonar__s225",
+      "tabular_mlp__s222"
+     ],
+     "rows": 60
+    },
+    "1": {
+     "cells_ge2_parents": 1,
+     "distinct_parents": 7,
+     "occupied_cells": 7,
+     "parents": [
+      "digits_mlp__s194",
+      "openml_breast_w__s155",
+      "openml_breast_w__s205",
+      "openml_climate__s144",
+      "openml_ionosphere__s153",
+      "openml_sonar__s115",
+      "tabular_mlp__s112"
+     ],
+     "rows": 49
+    },
+    "2": {
+     "cells_ge2_parents": 1,
+     "distinct_parents": 8,
+     "occupied_cells": 8,
+     "parents": [
+      "digits_mlp__s104",
+      "openml_breast_w__s275",
+      "openml_climate__s184",
+      "openml_credit_approval__s100",
+      "openml_credit_approval__s260",
+      "openml_ionosphere__s203",
+      "openml_sonar__s255",
+      "tabular_mlp__s252"
+     ],
+     "rows": 72
+    }
+   },
+   "cells": {
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "digits_mlp__s214"
+      ],
+      "1": [
+       "digits_mlp__s194"
+      ],
+      "2": [
+       "digits_mlp__s104"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 19,
+     "rows_by_fold": {
+      "0": 4,
+      "1": 6,
+      "2": 9
+     },
+     "rows_by_parent": {
+      "digits_mlp__s104": 9,
+      "digits_mlp__s194": 6,
+      "digits_mlp__s214": 4
+     },
+     "task": "digits_mlp",
+     "worker_half": "all"
+    },
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "digits_mlp",
+     "worker_half": "all"
+    },
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "digits_mlp",
+     "worker_half": "all"
+    },
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "digits_mlp",
+     "worker_half": "all"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [
+       "openml_breast_w__s155",
+       "openml_breast_w__s205"
+      ],
+      "2": [
+       "openml_breast_w__s275"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 16,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 12,
+      "2": 4
+     },
+     "rows_by_parent": {
+      "openml_breast_w__s155": 7,
+      "openml_breast_w__s205": 5,
+      "openml_breast_w__s275": 4
+     },
+     "task": "openml_breast_w",
+     "worker_half": "all"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_breast_w",
+     "worker_half": "all"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_breast_w",
+     "worker_half": "all"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_breast_w",
+     "worker_half": "all"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_climate__s204"
+      ],
+      "1": [
+       "openml_climate__s144"
+      ],
+      "2": [
+       "openml_climate__s184"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 27,
+     "rows_by_fold": {
+      "0": 12,
+      "1": 10,
+      "2": 5
+     },
+     "rows_by_parent": {
+      "openml_climate__s144": 10,
+      "openml_climate__s184": 5,
+      "openml_climate__s204": 12
+     },
+     "task": "openml_climate",
+     "worker_half": "all"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 1,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_climate__s204"
+      ],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 1,
+     "rows_by_fold": {
+      "0": 1,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {
+      "openml_climate__s204": 1
+     },
+     "task": "openml_climate",
+     "worker_half": "all"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 1,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [
+       "openml_climate__s204"
+      ],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 1,
+     "rows_by_fold": {
+      "0": 1,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {
+      "openml_climate__s204": 1
+     },
+     "task": "openml_climate",
+     "worker_half": "all"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_climate",
+     "worker_half": "all"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_credit_approval__s130"
+      ],
+      "1": [],
+      "2": [
+       "openml_credit_approval__s100",
+       "openml_credit_approval__s260"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 27,
+     "rows_by_fold": {
+      "0": 6,
+      "1": 0,
+      "2": 21
+     },
+     "rows_by_parent": {
+      "openml_credit_approval__s100": 9,
+      "openml_credit_approval__s130": 6,
+      "openml_credit_approval__s260": 12
+     },
+     "task": "openml_credit_approval",
+     "worker_half": "all"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_credit_approval",
+     "worker_half": "all"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 2,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [
+       "openml_credit_approval__s130"
+      ],
+      "1": [],
+      "2": [
+       "openml_credit_approval__s260"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 2,
+     "rows_by_fold": {
+      "0": 1,
+      "1": 0,
+      "2": 1
+     },
+     "rows_by_parent": {
+      "openml_credit_approval__s130": 1,
+      "openml_credit_approval__s260": 1
+     },
+     "task": "openml_credit_approval",
+     "worker_half": "all"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_credit_approval",
+     "worker_half": "all"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_ionosphere__s273"
+      ],
+      "1": [
+       "openml_ionosphere__s153"
+      ],
+      "2": [
+       "openml_ionosphere__s203"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 23,
+     "rows_by_fold": {
+      "0": 9,
+      "1": 4,
+      "2": 10
+     },
+     "rows_by_parent": {
+      "openml_ionosphere__s153": 4,
+      "openml_ionosphere__s203": 10,
+      "openml_ionosphere__s273": 9
+     },
+     "task": "openml_ionosphere",
+     "worker_half": "all"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_ionosphere",
+     "worker_half": "all"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_ionosphere",
+     "worker_half": "all"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_ionosphere",
+     "worker_half": "all"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_sonar__s225"
+      ],
+      "1": [
+       "openml_sonar__s115"
+      ],
+      "2": [
+       "openml_sonar__s255"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 25,
+     "rows_by_fold": {
+      "0": 11,
+      "1": 5,
+      "2": 9
+     },
+     "rows_by_parent": {
+      "openml_sonar__s115": 5,
+      "openml_sonar__s225": 11,
+      "openml_sonar__s255": 9
+     },
+     "task": "openml_sonar",
+     "worker_half": "all"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 2,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_sonar__s225"
+      ],
+      "1": [
+       "openml_sonar__s115"
+      ],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 2,
+     "rows_by_fold": {
+      "0": 1,
+      "1": 1,
+      "2": 0
+     },
+     "rows_by_parent": {
+      "openml_sonar__s115": 1,
+      "openml_sonar__s225": 1
+     },
+     "task": "openml_sonar",
+     "worker_half": "all"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_sonar",
+     "worker_half": "all"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_sonar",
+     "worker_half": "all"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "tabular_mlp__s222"
+      ],
+      "1": [
+       "tabular_mlp__s112"
+      ],
+      "2": [
+       "tabular_mlp__s252"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 38,
+     "rows_by_fold": {
+      "0": 14,
+      "1": 11,
+      "2": 13
+     },
+     "rows_by_parent": {
+      "tabular_mlp__s112": 11,
+      "tabular_mlp__s222": 14,
+      "tabular_mlp__s252": 13
+     },
+     "task": "tabular_mlp",
+     "worker_half": "all"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "tabular_mlp",
+     "worker_half": "all"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "tabular_mlp",
+     "worker_half": "all"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|all": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "tabular_mlp",
+     "worker_half": "all"
+    }
+   },
+   "holdout": {
+    "collapse_worker_half": true,
+    "failures": [
+     {
+      "cell": [
+       "openml_climate",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "all"
+      ],
+      "parent": "openml_climate__s204",
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_climate",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "none",
+       "local",
+       "all"
+      ],
+      "parent": "openml_climate__s204",
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_credit_approval",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "none",
+       "local",
+       "all"
+      ],
+      "parent": "openml_credit_approval__s130",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_credit_approval",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "none",
+       "local",
+       "all"
+      ],
+      "parent": "openml_credit_approval__s260",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_sonar",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "all"
+      ],
+      "parent": "openml_sonar__s115",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_sonar",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "all"
+      ],
+      "parent": "openml_sonar__s225",
+      "remaining_donor_parents": 1
+     }
+    ],
+    "held_out_lookups_checked": 27,
+    "min_parents_required": 2,
+    "min_remaining_parents": 0,
+    "ok": false,
+    "parents_checked": 21,
+    "rule": "remove all rows of held-out parent (both modes/descendants); count distinct remaining parents in that lookup cell"
+   },
+   "live_cells": {
+    "cells": [
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 19,
+      "task": "digits_mlp",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 0,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 0,
+      "task": "openml_breast_w",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 16,
+      "task": "openml_breast_w",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 1,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 1,
+      "task": "openml_climate",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 27,
+      "task": "openml_climate",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 0,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 0,
+      "task": "openml_credit_approval",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 27,
+      "task": "openml_credit_approval",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 0,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 0,
+      "task": "openml_ionosphere",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 23,
+      "task": "openml_ionosphere",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 2,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 2,
+      "task": "openml_sonar",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 25,
+      "task": "openml_sonar",
+      "worker_half": "all"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 38,
+      "task": "tabular_mlp",
+      "worker_half": "all"
+     }
+    ],
+    "collapse_worker_half": true,
+    "empty_or_undercovered": [
+     {
+      "cell": [
+       "openml_breast_w",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "all"
+      ],
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_climate",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "all"
+      ],
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_credit_approval",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "all"
+      ],
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_ionosphere",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "all"
+      ],
+      "remaining_donor_parents": 0
+     }
+    ],
+    "min_parents_required": 2,
+    "ok": false,
+    "rule": "live policy Gemma 4 31B-it thinking off, append_only_summary mode, seven T0 tasks; structural edit class reachable only where the node's legal edit space contains a structural key (OpenML templates); both worker halves reachable because W=20 credits span 11-20 and 1-10; every cross-product cell enumerated including empty cells"
+   },
+   "n_cells": 28,
+   "total_rows": 181
+  },
+  "fine": {
+   "branch": {
+    "map": "omit_M",
+    "omit_M": true,
+    "rule": "omit M globally and freeze F-X as primary"
+   },
+   "by_fold": {
+    "0": {
+     "cells_ge2_parents": 0,
+     "distinct_parents": 6,
+     "occupied_cells": 16,
+     "parents": [
+      "digits_mlp__s214",
+      "openml_climate__s204",
+      "openml_credit_approval__s130",
+      "openml_ionosphere__s273",
+      "openml_sonar__s225",
+      "tabular_mlp__s222"
+     ],
+     "rows": 60
+    },
+    "1": {
+     "cells_ge2_parents": 1,
+     "distinct_parents": 7,
+     "occupied_cells": 10,
+     "parents": [
+      "digits_mlp__s194",
+      "openml_breast_w__s155",
+      "openml_breast_w__s205",
+      "openml_climate__s144",
+      "openml_ionosphere__s153",
+      "openml_sonar__s115",
+      "tabular_mlp__s112"
+     ],
+     "rows": 49
+    },
+    "2": {
+     "cells_ge2_parents": 2,
+     "distinct_parents": 8,
+     "occupied_cells": 15,
+     "parents": [
+      "digits_mlp__s104",
+      "openml_breast_w__s275",
+      "openml_climate__s184",
+      "openml_credit_approval__s100",
+      "openml_credit_approval__s260",
+      "openml_ionosphere__s203",
+      "openml_sonar__s255",
+      "tabular_mlp__s252"
+     ],
+     "rows": 72
+    }
+   },
+   "cells": {
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "digits_mlp__s214"
+      ],
+      "1": [
+       "digits_mlp__s194"
+      ],
+      "2": [
+       "digits_mlp__s104"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 17,
+     "rows_by_fold": {
+      "0": 3,
+      "1": 6,
+      "2": 8
+     },
+     "rows_by_parent": {
+      "digits_mlp__s104": 8,
+      "digits_mlp__s194": 6,
+      "digits_mlp__s214": 3
+     },
+     "task": "digits_mlp",
+     "worker_half": "1-10"
+    },
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 2,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "digits_mlp__s214"
+      ],
+      "1": [],
+      "2": [
+       "digits_mlp__s104"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 2,
+     "rows_by_fold": {
+      "0": 1,
+      "1": 0,
+      "2": 1
+     },
+     "rows_by_parent": {
+      "digits_mlp__s104": 1,
+      "digits_mlp__s214": 1
+     },
+     "task": "digits_mlp",
+     "worker_half": "11-20"
+    },
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "digits_mlp",
+     "worker_half": "1-10"
+    },
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "digits_mlp",
+     "worker_half": "11-20"
+    },
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "digits_mlp",
+     "worker_half": "1-10"
+    },
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "digits_mlp",
+     "worker_half": "11-20"
+    },
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "digits_mlp",
+     "worker_half": "1-10"
+    },
+    "digits_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "digits_mlp",
+     "worker_half": "11-20"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [
+       "openml_breast_w__s155",
+       "openml_breast_w__s205"
+      ],
+      "2": [
+       "openml_breast_w__s275"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 14,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 11,
+      "2": 3
+     },
+     "rows_by_parent": {
+      "openml_breast_w__s155": 6,
+      "openml_breast_w__s205": 5,
+      "openml_breast_w__s275": 3
+     },
+     "task": "openml_breast_w",
+     "worker_half": "1-10"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 2,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [
+       "openml_breast_w__s155"
+      ],
+      "2": [
+       "openml_breast_w__s275"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 2,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 1,
+      "2": 1
+     },
+     "rows_by_parent": {
+      "openml_breast_w__s155": 1,
+      "openml_breast_w__s275": 1
+     },
+     "task": "openml_breast_w",
+     "worker_half": "11-20"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_breast_w",
+     "worker_half": "1-10"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_breast_w",
+     "worker_half": "11-20"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_breast_w",
+     "worker_half": "1-10"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_breast_w",
+     "worker_half": "11-20"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_breast_w",
+     "worker_half": "1-10"
+    },
+    "openml_breast_w|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_breast_w",
+     "worker_half": "11-20"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_climate__s204"
+      ],
+      "1": [
+       "openml_climate__s144"
+      ],
+      "2": [
+       "openml_climate__s184"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 17,
+     "rows_by_fold": {
+      "0": 8,
+      "1": 6,
+      "2": 3
+     },
+     "rows_by_parent": {
+      "openml_climate__s144": 6,
+      "openml_climate__s184": 3,
+      "openml_climate__s204": 8
+     },
+     "task": "openml_climate",
+     "worker_half": "1-10"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_climate__s204"
+      ],
+      "1": [
+       "openml_climate__s144"
+      ],
+      "2": [
+       "openml_climate__s184"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 10,
+     "rows_by_fold": {
+      "0": 4,
+      "1": 4,
+      "2": 2
+     },
+     "rows_by_parent": {
+      "openml_climate__s144": 4,
+      "openml_climate__s184": 2,
+      "openml_climate__s204": 4
+     },
+     "task": "openml_climate",
+     "worker_half": "11-20"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 1,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_climate__s204"
+      ],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 1,
+     "rows_by_fold": {
+      "0": 1,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {
+      "openml_climate__s204": 1
+     },
+     "task": "openml_climate",
+     "worker_half": "1-10"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_climate",
+     "worker_half": "11-20"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_climate",
+     "worker_half": "1-10"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 1,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [
+       "openml_climate__s204"
+      ],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 1,
+     "rows_by_fold": {
+      "0": 1,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {
+      "openml_climate__s204": 1
+     },
+     "task": "openml_climate",
+     "worker_half": "11-20"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_climate",
+     "worker_half": "1-10"
+    },
+    "openml_climate|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_climate",
+     "worker_half": "11-20"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_credit_approval__s130"
+      ],
+      "1": [],
+      "2": [
+       "openml_credit_approval__s100",
+       "openml_credit_approval__s260"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 21,
+     "rows_by_fold": {
+      "0": 4,
+      "1": 0,
+      "2": 17
+     },
+     "rows_by_parent": {
+      "openml_credit_approval__s100": 8,
+      "openml_credit_approval__s130": 4,
+      "openml_credit_approval__s260": 9
+     },
+     "task": "openml_credit_approval",
+     "worker_half": "1-10"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_credit_approval__s130"
+      ],
+      "1": [],
+      "2": [
+       "openml_credit_approval__s100",
+       "openml_credit_approval__s260"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 6,
+     "rows_by_fold": {
+      "0": 2,
+      "1": 0,
+      "2": 4
+     },
+     "rows_by_parent": {
+      "openml_credit_approval__s100": 1,
+      "openml_credit_approval__s130": 2,
+      "openml_credit_approval__s260": 3
+     },
+     "task": "openml_credit_approval",
+     "worker_half": "11-20"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_credit_approval",
+     "worker_half": "1-10"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_credit_approval",
+     "worker_half": "11-20"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_credit_approval",
+     "worker_half": "1-10"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 2,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [
+       "openml_credit_approval__s130"
+      ],
+      "1": [],
+      "2": [
+       "openml_credit_approval__s260"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 2,
+     "rows_by_fold": {
+      "0": 1,
+      "1": 0,
+      "2": 1
+     },
+     "rows_by_parent": {
+      "openml_credit_approval__s130": 1,
+      "openml_credit_approval__s260": 1
+     },
+     "task": "openml_credit_approval",
+     "worker_half": "11-20"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_credit_approval",
+     "worker_half": "1-10"
+    },
+    "openml_credit_approval|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_credit_approval",
+     "worker_half": "11-20"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_ionosphere__s273"
+      ],
+      "1": [
+       "openml_ionosphere__s153"
+      ],
+      "2": [
+       "openml_ionosphere__s203"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 17,
+     "rows_by_fold": {
+      "0": 7,
+      "1": 4,
+      "2": 6
+     },
+     "rows_by_parent": {
+      "openml_ionosphere__s153": 4,
+      "openml_ionosphere__s203": 6,
+      "openml_ionosphere__s273": 7
+     },
+     "task": "openml_ionosphere",
+     "worker_half": "1-10"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 2,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_ionosphere__s273"
+      ],
+      "1": [],
+      "2": [
+       "openml_ionosphere__s203"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 6,
+     "rows_by_fold": {
+      "0": 2,
+      "1": 0,
+      "2": 4
+     },
+     "rows_by_parent": {
+      "openml_ionosphere__s203": 4,
+      "openml_ionosphere__s273": 2
+     },
+     "task": "openml_ionosphere",
+     "worker_half": "11-20"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_ionosphere",
+     "worker_half": "1-10"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_ionosphere",
+     "worker_half": "11-20"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_ionosphere",
+     "worker_half": "1-10"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_ionosphere",
+     "worker_half": "11-20"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_ionosphere",
+     "worker_half": "1-10"
+    },
+    "openml_ionosphere|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_ionosphere",
+     "worker_half": "11-20"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_sonar__s225"
+      ],
+      "1": [
+       "openml_sonar__s115"
+      ],
+      "2": [
+       "openml_sonar__s255"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 20,
+     "rows_by_fold": {
+      "0": 7,
+      "1": 5,
+      "2": 8
+     },
+     "rows_by_parent": {
+      "openml_sonar__s115": 5,
+      "openml_sonar__s225": 7,
+      "openml_sonar__s255": 8
+     },
+     "task": "openml_sonar",
+     "worker_half": "1-10"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 2,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_sonar__s225"
+      ],
+      "1": [],
+      "2": [
+       "openml_sonar__s255"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 5,
+     "rows_by_fold": {
+      "0": 4,
+      "1": 0,
+      "2": 1
+     },
+     "rows_by_parent": {
+      "openml_sonar__s225": 4,
+      "openml_sonar__s255": 1
+     },
+     "task": "openml_sonar",
+     "worker_half": "11-20"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 1,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [
+       "openml_sonar__s115"
+      ],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 1,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 1,
+      "2": 0
+     },
+     "rows_by_parent": {
+      "openml_sonar__s115": 1
+     },
+     "task": "openml_sonar",
+     "worker_half": "1-10"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 1,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "openml_sonar__s225"
+      ],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 1,
+     "rows_by_fold": {
+      "0": 1,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {
+      "openml_sonar__s225": 1
+     },
+     "task": "openml_sonar",
+     "worker_half": "11-20"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_sonar",
+     "worker_half": "1-10"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_sonar",
+     "worker_half": "11-20"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_sonar",
+     "worker_half": "1-10"
+    },
+    "openml_sonar|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "openml_sonar",
+     "worker_half": "11-20"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "tabular_mlp__s222"
+      ],
+      "1": [
+       "tabular_mlp__s112"
+      ],
+      "2": [
+       "tabular_mlp__s252"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 29,
+     "rows_by_fold": {
+      "0": 10,
+      "1": 9,
+      "2": 10
+     },
+     "rows_by_parent": {
+      "tabular_mlp__s112": 9,
+      "tabular_mlp__s222": 10,
+      "tabular_mlp__s252": 10
+     },
+     "task": "tabular_mlp",
+     "worker_half": "1-10"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 3,
+     "edit_class": "local",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [
+       "tabular_mlp__s222"
+      ],
+      "1": [
+       "tabular_mlp__s112"
+      ],
+      "2": [
+       "tabular_mlp__s252"
+      ]
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 9,
+     "rows_by_fold": {
+      "0": 4,
+      "1": 2,
+      "2": 3
+     },
+     "rows_by_parent": {
+      "tabular_mlp__s112": 2,
+      "tabular_mlp__s222": 4,
+      "tabular_mlp__s252": 3
+     },
+     "task": "tabular_mlp",
+     "worker_half": "11-20"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "tabular_mlp",
+     "worker_half": "1-10"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|append_only_summary|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "append_only_summary",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "tabular_mlp",
+     "worker_half": "11-20"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "tabular_mlp",
+     "worker_half": "1-10"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|local|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "local",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "tabular_mlp",
+     "worker_half": "11-20"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|1-10": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "tabular_mlp",
+     "worker_half": "1-10"
+    },
+    "tabular_mlp|gemma4_31b_it|thinking_off,temperature0.2,D26_seed,context32768|none|structural|11-20": {
+     "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+     "distinct_parents": 0,
+     "edit_class": "structural",
+     "memory_mode": "none",
+     "parents_by_fold": {
+      "0": [],
+      "1": [],
+      "2": []
+     },
+     "proposer_revision": "gemma4_31b_it",
+     "rows": 0,
+     "rows_by_fold": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+     },
+     "rows_by_parent": {},
+     "task": "tabular_mlp",
+     "worker_half": "11-20"
+    }
+   },
+   "holdout": {
+    "collapse_worker_half": false,
+    "failures": [
+     {
+      "cell": [
+       "digits_mlp",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "local",
+       "11-20"
+      ],
+      "parent": "digits_mlp__s104",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "digits_mlp",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "local",
+       "11-20"
+      ],
+      "parent": "digits_mlp__s214",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_breast_w",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "local",
+       "11-20"
+      ],
+      "parent": "openml_breast_w__s155",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_breast_w",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "local",
+       "11-20"
+      ],
+      "parent": "openml_breast_w__s275",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_climate",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "1-10"
+      ],
+      "parent": "openml_climate__s204",
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_climate",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "none",
+       "local",
+       "11-20"
+      ],
+      "parent": "openml_climate__s204",
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_credit_approval",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "none",
+       "local",
+       "11-20"
+      ],
+      "parent": "openml_credit_approval__s130",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_credit_approval",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "none",
+       "local",
+       "11-20"
+      ],
+      "parent": "openml_credit_approval__s260",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_ionosphere",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "local",
+       "11-20"
+      ],
+      "parent": "openml_ionosphere__s203",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_ionosphere",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "local",
+       "11-20"
+      ],
+      "parent": "openml_ionosphere__s273",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_sonar",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "1-10"
+      ],
+      "parent": "openml_sonar__s115",
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_sonar",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "local",
+       "11-20"
+      ],
+      "parent": "openml_sonar__s225",
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_sonar",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "11-20"
+      ],
+      "parent": "openml_sonar__s225",
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_sonar",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "local",
+       "11-20"
+      ],
+      "parent": "openml_sonar__s255",
+      "remaining_donor_parents": 1
+     }
+    ],
+    "held_out_lookups_checked": 44,
+    "min_parents_required": 2,
+    "min_remaining_parents": 0,
+    "ok": false,
+    "parents_checked": 21,
+    "rule": "remove all rows of held-out parent (both modes/descendants); count distinct remaining parents in that lookup cell"
+   },
+   "live_cells": {
+    "cells": [
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 17,
+      "task": "digits_mlp",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 2,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 2,
+      "task": "digits_mlp",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 0,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 0,
+      "task": "openml_breast_w",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 0,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 0,
+      "task": "openml_breast_w",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 14,
+      "task": "openml_breast_w",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 2,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 2,
+      "task": "openml_breast_w",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 1,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 1,
+      "task": "openml_climate",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 0,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 0,
+      "task": "openml_climate",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 17,
+      "task": "openml_climate",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 10,
+      "task": "openml_climate",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 0,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 0,
+      "task": "openml_credit_approval",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 0,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 0,
+      "task": "openml_credit_approval",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 21,
+      "task": "openml_credit_approval",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 6,
+      "task": "openml_credit_approval",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 0,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 0,
+      "task": "openml_ionosphere",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 0,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 0,
+      "task": "openml_ionosphere",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 17,
+      "task": "openml_ionosphere",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 2,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 6,
+      "task": "openml_ionosphere",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 1,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 1,
+      "task": "openml_sonar",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 1,
+      "edit_class": "structural",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 1,
+      "task": "openml_sonar",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 20,
+      "task": "openml_sonar",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 2,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 5,
+      "task": "openml_sonar",
+      "worker_half": "11-20"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 29,
+      "task": "tabular_mlp",
+      "worker_half": "1-10"
+     },
+     {
+      "decoding": "thinking_off,temperature0.2,D26_seed,context32768",
+      "distinct_parents": 3,
+      "edit_class": "local",
+      "memory_mode": "append_only_summary",
+      "proposer_revision": "gemma4_31b_it",
+      "rows": 9,
+      "task": "tabular_mlp",
+      "worker_half": "11-20"
+     }
+    ],
+    "collapse_worker_half": false,
+    "empty_or_undercovered": [
+     {
+      "cell": [
+       "openml_breast_w",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "1-10"
+      ],
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_breast_w",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "11-20"
+      ],
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_climate",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "1-10"
+      ],
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_climate",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "11-20"
+      ],
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_credit_approval",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "1-10"
+      ],
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_credit_approval",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "11-20"
+      ],
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_ionosphere",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "1-10"
+      ],
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_ionosphere",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "11-20"
+      ],
+      "remaining_donor_parents": 0
+     },
+     {
+      "cell": [
+       "openml_sonar",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "1-10"
+      ],
+      "remaining_donor_parents": 1
+     },
+     {
+      "cell": [
+       "openml_sonar",
+       "gemma4_31b_it",
+       "thinking_off,temperature0.2,D26_seed,context32768",
+       "append_only_summary",
+       "structural",
+       "11-20"
+      ],
+      "remaining_donor_parents": 1
+     }
+    ],
+    "min_parents_required": 2,
+    "ok": false,
+    "rule": "live policy Gemma 4 31B-it thinking off, append_only_summary mode, seven T0 tasks; structural edit class reachable only where the node's legal edit space contains a structural key (OpenML templates); both worker halves reachable because W=20 credits span 11-20 and 1-10; every cross-product cell enumerated including empty cells"
+   },
+   "n_cells": 56,
+   "total_rows": 181
+  }
+ },
+ "schema": "paperb_a4_donor_counts_by_cell_and_fold/v1",
+ "source_sha256": {
+  "donor_support.json": "a313d73e8b9aa32ad5b89415b1212030ca0c9f7ad73b549f32d05aa5a34768e6",
+  "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+  "roster.json": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb",
+  "upper_bound.json": "e70692fb9db0fde2a72c37020f7161991a1d0edd903e8b805ec3ca075b43a346"
+ }
+}
