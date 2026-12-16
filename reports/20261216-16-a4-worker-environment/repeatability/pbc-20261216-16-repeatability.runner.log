@@ -1,0 +1,5 @@
+{"call": 1, "content_length": 160, "content_sha256": "55643a26694b913b7f3acb927ab4e585e66ece0d83edbce0e39a7c68c427486f", "finish_reason": "length", "usage": {"completion_tokens": 160, "prompt_tokens": 1370, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1530}, "wall_s": 9.834612307138741}
+{"call": 2, "content_length": 160, "content_sha256": "55643a26694b913b7f3acb927ab4e585e66ece0d83edbce0e39a7c68c427486f", "finish_reason": "length", "usage": {"completion_tokens": 160, "prompt_tokens": 1370, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1530}, "wall_s": 10.170088324695826}
+{"call": 3, "content_length": 160, "content_sha256": "55643a26694b913b7f3acb927ab4e585e66ece0d83edbce0e39a7c68c427486f", "finish_reason": "length", "usage": {"completion_tokens": 160, "prompt_tokens": 1370, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1530}, "wall_s": 10.399468965828419}
+{"error": "TypeError: int() argument must be a string, a bytes-like object or a real number, not 'dict'", "status": "FAILED"}
+{"pair_hours": 0.013468021551767986, "repeatability": null, "status": "FAILED", "within_budget": true}

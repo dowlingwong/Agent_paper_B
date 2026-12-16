@@ -1,0 +1,26 @@
+{
+ "all_required_paths_under_durable_root": true,
+ "checked_utc": "2026-12-16T12:20:42Z",
+ "df_human": "[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1002T  330T  76% /ceph",
+ "file_count_headroom": 306182,
+ "file_quota_max_files": 1500000,
+ "files_used_under_ceph_dwong": 1193818,
+ "filesystem": "/ceph",
+ "free_bytes": 362528383172608,
+ "note": "All batch output, pins, X model, pydeps, checkout and harness live under /ceph/dwong/pbc-20261216-16-a4; nothing in the packet uses /tmp.",
+ "pydeps_file_count": 7903,
+ "pydeps_root": "/ceph/dwong/pbc-20261216-16-a4/pydeps",
+ "required_paths": {
+  "batch_output_root": "/ceph/dwong/pbc-20261216-16-a4/batch-output",
+  "durable_root": "/ceph/dwong/pbc-20261216-16-a4",
+  "launch_wrapper": "/ceph/dwong/pbc-20261216-16-a4/launch_wrapper.py",
+  "observed_path": "/ceph/dwong/pbc-20261216-16-a4/observed.json",
+  "pydeps": "/ceph/dwong/pbc-20261216-16-a4/pydeps",
+  "x_model": "/ceph/dwong/pbc-20261216-16-a4/x_model.json"
+ },
+ "root": "/ceph/dwong/pbc-20261216-16-a4",
+ "root_entry_count": 44192,
+ "schema": "paperb_a4_durable_root_storage/v1",
+ "size_bytes": 1463709985669120,
+ "used_bytes": 1101181602496512
+}

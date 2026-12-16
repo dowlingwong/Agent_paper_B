@@ -1,0 +1,95 @@
+{
+ "analyzed_utc": "2026-12-16T12:21:28Z",
+ "budget": {
+  "budget_pair_hours": 0.15,
+  "pair_hours": 0.013468021551767986,
+  "within_budget": true
+ },
+ "calls": [
+  {
+   "call_file_sha256": "525cdbfb847d537490e4d4ad96cd78c3afddca0248f448c356e1a7383cfac082",
+   "completion_tokens": 160,
+   "content_head": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1",
+   "content_length": 160,
+   "content_sha256": "55643a26694b913b7f3acb927ab4e585e66ece0d83edbce0e39a7c68c427486f",
+   "file": "call-1.json",
+   "finish_reason": "length",
+   "prompt_tokens": 1370
+  },
+  {
+   "call_file_sha256": "9beb426cb6b8e35e3bd8fcb83fa6edf8c7e588441ddf7d16b5a2620ec88beb81",
+   "completion_tokens": 160,
+   "content_head": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1",
+   "content_length": 160,
+   "content_sha256": "55643a26694b913b7f3acb927ab4e585e66ece0d83edbce0e39a7c68c427486f",
+   "file": "call-2.json",
+   "finish_reason": "length",
+   "prompt_tokens": 1370
+  },
+  {
+   "call_file_sha256": "1a61cef567985d75c92735886add4e3b9817e150decf19a6ea0a6b7a9cb140ce",
+   "completion_tokens": 160,
+   "content_head": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1",
+   "content_length": 160,
+   "content_sha256": "55643a26694b913b7f3acb927ab4e585e66ece0d83edbce0e39a7c68c427486f",
+   "file": "call-3.json",
+   "finish_reason": "length",
+   "prompt_tokens": 1370
+  }
+ ],
+ "note": "Derived only from the three saved call files of the single repeatability service run; no new service call or model call was made. The original result.json and SHA256SUMS remain untouched.",
+ "original_call_outputs_equal": true,
+ "original_result": {
+  "cause": "Post-processing tokenization of the equal outputs failed: llama-server /tokenize returned token objects where the helper expected integer token ids; all three service calls had already completed and were saved.",
+  "error": "TypeError: int() argument must be a string, a bytes-like object or a real number, not 'dict'",
+  "path": "/ceph/dwong/pbc-20261216-16-a4/repeatability/pbc-20261216-16-repeatability/result.json",
+  "sha256": "e460bdd75e7027049abc0ee9cb43af9e3afb1373eaebc00a8615459cc8d1d868",
+  "status": "FAILED",
+  "traceback_last_line": "TypeError: int() argument must be a string, a bytes-like object or a real number, not 'dict'"
+ },
+ "repeatability": {
+  "all_equal": true,
+  "at_least_100_completion_tokens": true,
+  "calls_sent": 3,
+  "completion_tokens": [
+   160,
+   160,
+   160
+  ],
+  "content_lengths": [
+   160,
+   160,
+   160
+  ],
+  "content_sha256s": [
+   "55643a26694b913b7f3acb927ab4e585e66ece0d83edbce0e39a7c68c427486f",
+   "55643a26694b913b7f3acb927ab4e585e66ece0d83edbce0e39a7c68c427486f",
+   "55643a26694b913b7f3acb927ab4e585e66ece0d83edbce0e39a7c68c427486f"
+  ],
+  "distinct_outputs": 1,
+  "first_differing_character": null,
+  "first_differing_token": null,
+  "prompt_tokens": [
+   1370,
+   1370,
+   1370
+  ]
+ },
+ "request": {
+  "cache_prompt": false,
+  "max_tokens": 160,
+  "model": "gemma4_31b",
+  "request_sha256": "7e3a0019679eacae1b184e229429cb80a46a3f9e02bacfc07652d63c40755055",
+  "seed": 12345,
+  "temperature": 0.2
+ },
+ "schema": "paperb_a4_repeatability_posthoc/v1",
+ "service_shutdown": {
+  "own_pid_present_after_stop": false,
+  "port_listeners_after_stop": [],
+  "process_and_hash_ok": true
+ },
+ "status": "RECORD",
+ "task": "compute/20261216-16",
+ "tier": 2
+}

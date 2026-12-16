@@ -1,0 +1,10 @@
+{
+ "checked_utc": "2026-12-16T12:22:50Z",
+ "host": "TASL-7",
+ "job_key": "pbc-20261216-12-kev-fits-rest26",
+ "pid": 158058,
+ "raw_snapshot": "2026-12-16T12:22:50Z\n{\n \"batch\": \"remaining26\",\n \"fits_done\": 4,\n \"labels\": [\n  \"f0_lr1e-5_s1\",\n  \"f0_lr1e-5_s2\",\n  \"f0_lr3e-5_s0\",\n  \"f0_lr3e-5_s1\"\n ],\n \"status\": \"running\",\n \"task\": \"compute/20261216-12\",\n \"updated_utc\": \"2026-12-16T11:58:02Z\",\n \"used_gpu_s_all_fits\": 9838\n}---LOG---\n2026-12-16T10:28:05Z done f0_lr1e-5_s1 rc=0 used_gpu_s=4459 fits_done_this_batch=1\n2026-12-16T10:28:08Z start f0_lr1e-5_s2 used_gpu_s=4459 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-1e-5-s2-attempt01\n2026-12-16T10:59:29Z done f0_lr1e-5_s2 rc=0 used_gpu_s=6337 fits_done_this_batch=2\n2026-12-16T10:59:32Z start f0_lr3e-5_s0 used_gpu_s=6337 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-3e-5-s0-attempt01\n2026-12-16T11:18:26Z done f0_lr3e-5_s0 rc=0 used_gpu_s=7468 fits_done_this_batch=3\n2026-12-16T11:18:29Z start f0_lr3e-5_s1 used_gpu_s=7468 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-3e-5-s1-attempt01\n2026-12-16T11:58:02Z done f0_lr3e-5_s1 rc=0 used_gpu_s=9838 fits_done_this_batch=4\n2026-12-16T11:58:05Z start f0_lr3e-5_s2 used_gpu_s=9838 out=/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-3e-5-s2-attempt01\n---TMUX---\npbc-20261216-12-kev-fits-rest26: 1 windows (created Wed Dec 16 01:48:28 2026)\n---GPU---\nNVIDIA GeForce RTX 4090, 16106 MiB, 7967 MiB, 580.196.07",
+ "root": "/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit",
+ "task": "compute/20261216-12",
+ "tmux_pane": "%0"
+}
