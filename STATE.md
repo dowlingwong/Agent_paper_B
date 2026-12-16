@@ -23,9 +23,9 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261216-07` donor support (first, critical path)** → LeadingOnes scorer (-08, same file) → `local/20261216-09` §4A live binding → `-03` A fold builder (in -07's file) → `-05` Paper C (P1) | accepted: -01, -02, -03 C, -04 (components), -06 |
-| **Compute** | **`compute/20261216-07` the approved LeadingOnes fit (first)** → `compute/20261216-06`: A donor counts → B §4A lane without Ada → C M1 (D3-Mini first) → D fold refits | accepted: -01, -03, -04, -05, -02 first part |
-| **Writer** | `writer/20261216-03` | `-02` ACCEPTED and merged (manuscript main 3b62afd9); D.3c pre-declaration and Paper C Q1 text parked |
+| **Local** | `local/20261216-09` (first fix the LeadingOnes scorer -08, then bind F, X, L; fit script for reduced X) → `-03` A fold builder (in -07's file) → `-05` Paper C (P1) | accepted: -01, -02, -03 C, -04 (components), -06, -07 (d5caed2a) |
+| **Compute** | `compute/20261216-08` §4A lane on two L40S → `-06` C M1 D3-Mini (download running) → `-06` D fold refits when Local hands over | accepted: -06 A, -06 B; -07 STOP (refused at admission, no computation) |
+| **Writer** | `writer/20261216-04` §4A branch text | accepted: -01, -02, -03 (manuscript main 1fafb477) |
 | **Science** | idle; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
@@ -55,6 +55,13 @@ validation map and only after the exposure audit. The Science queue is now empty
 
 **05:05 — LeadingOnes B fit v2: Science ACCEPT** (697749cb…). PLAN row R1-B-LEADINGONES-FIT on main 33d1492ff; launch card compute -07. Fit and prediction storage only; scoring needs its own clearance.
 Inspected tips: coord/local 1d361f5e2, coord/compute b12ad787e, coord/writer 6569d11bd. local -04 (00cad53e) accepted as components; the live binding to the released A5 controller with verification is still missing (card local -09).
+
+**05:45 — four results.**
+- **§4A branch settled by the accepted rule: M omitted, F−X primary, reduced X.** Both donor maps fail, also on live cells alone (4 of 12 after the collapse). F−X compares deployed predictors; it cannot isolate alignment within Kev.
+- **§4A no longer depends on Ada.** deepthought2 has the pinned proposer file, rev-7 server and A5 tree; two L40S carry both services (21.6 + 8.7 GiB). TASL-2 is no longer on the critical path.
+- **LeadingOnes fit v2: refused at the runtime check after 10 s, nothing computed.** Coordinator's omission: the BLAS list order varies between processes. v3 (order-independent admission, manifest 70a1c238…) is with Science, case 20261216-b-leadingones-fit-v3, digest 1d0dbcf6….
+- **Five-unit merge 8ecdf2a40: matched suite clean** (187 = 187 failing ids; 5,295 against 5,237 passed). Publication follows after the PLAN row merge check (a3e98cb7b).
+Inspected tips: coord/local d34ba5b7e, coord/compute 8abd22ddf, coord/writer 478583ced.
 
 ### Slots (reuse only; additions frozen at 321/32)
 
