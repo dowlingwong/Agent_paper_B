@@ -1,0 +1,1 @@
+STOP: forecast-digests commit 0000000000000000000000000000000000000000 or forecast-digests.json not found in /tmp/pbc-20261216-23-check/root/src: fatal: Needed a single revision

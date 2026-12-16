@@ -1,0 +1,50 @@
+{
+ "entries": [
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000001",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000001/F/attempt-01/chunk/campaigns/digits_mlp__s13000001/a4_ledger.jsonl",
+   "ledger_sha256": "80fec7d0bda9519cf8e5012f9395b86c2692ba02d7bcc33563426247b4d8a97a"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000001",
+   "ledger_bytes": 1233,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000001/X/attempt-01/chunk/campaigns/digits_mlp__s13000001/a4_ledger.jsonl",
+   "ledger_sha256": "bdca68a88ac6915559c22da3722a5b9a7650badfe4573da44a0e992d4e0955e7"
+  },
+  {
+   "arm": "X",
+   "attempt": 2,
+   "campaign_id": "digits_mlp__s13000001",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000001/X/attempt-02/chunk/campaigns/digits_mlp__s13000001/a4_ledger.jsonl",
+   "ledger_sha256": "82fa0d632b61d969387e8379c727a5a07f59289377018c0935423cb4a8498c5f"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000002",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000002/F/attempt-01/chunk/campaigns/digits_mlp__s13000002/a4_ledger.jsonl",
+   "ledger_sha256": "fb1e3ea39bceabe15603de651bbdf3dc1aebb6c7c83453426070288863573398"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000002",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000002/X/attempt-01/chunk/campaigns/digits_mlp__s13000002/a4_ledger.jsonl",
+   "ledger_sha256": "000757aa6c2287e6f59f28cd9a09de8d949c611a82de8acbfa49a9ee4602bd9c"
+  }
+ ],
+ "entry_count": 5,
+ "generated_utc": "2026-12-16T18:01:30Z",
+ "job_id": "test-23-fd",
+ "note": "digests and metadata only; no sealed ledger content is copied. Publish this exact file by a git commit before audit; audit requires that commit.",
+ "root": "/tmp/pbc-20261216-23-check/root",
+ "schema": "paperb_a4_forecast_digests/v1"
+}

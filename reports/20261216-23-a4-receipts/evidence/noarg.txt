@@ -1,0 +1,5 @@
+usage: a4_job.py audit [-h] --forecast-digests-commit FORECAST_DIGESTS_COMMIT
+                       [--prior-audit-dir PRIOR_AUDIT_DIR]
+                       [--campaign CAMPAIGN]
+                       job_id
+a4_job.py audit: error: the following arguments are required: --forecast-digests-commit
