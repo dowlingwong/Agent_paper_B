@@ -136,6 +136,10 @@ Inspected tips: coord/compute b1b4ec025, coord/local b7b948ae4, coord/writer bc1
 - Gap found: fold rows carry no audited increment, so Kev-Decision could not be ranked. Card local -16 adds it as a sidecar; the running fits are not affected.
 Inspected tips: coord/compute b1b4ec025, coord/local 35795f2d0, coord/writer bc12f7676.
 
+**13:06 — LeadingOnes B scoring: author approval received (PLAN row R1-B-LEADINGONES-SCORING, main 910f19f98).**
+- `screen.jsonl` published, prediction commit `c5770f95b981e9d1149601964d4080588409b0fb`, digest equal to the record. Scorer commit 910f19f98.
+- Stage `reports/20261216-leadingones-b-scoring-stage/` goes to Science now. One start, 1,800 CPU s, zero retries, only after ACCEPT and the second PLAN row. Nobody runs the scorer before that.
+
 ### Slots (reuse only; additions frozen at 321/32)
 
 | Owner | Path | At |

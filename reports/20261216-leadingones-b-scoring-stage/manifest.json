@@ -1,0 +1,71 @@
+{
+ "admission": {
+  "max_total_bytes": 214748364800,
+  "min_free_bytes": 7516192768
+ },
+ "allowance": {
+  "cpu_lanes": 1,
+  "cpu_seconds": 1800,
+  "gpu": 0,
+  "model_calls": 0,
+  "reserve_seconds": 60,
+  "retries": 0,
+  "starts": 1
+ },
+ "clearance": {
+  "absence_of_prior_exposure": true,
+  "allowance": "one start, zero retries, one CPU lane, 1800 CPU seconds",
+  "commands": "operator_score.py.txt, command in STAGE_RECORD.md section 4",
+  "custody": "private_root/<manifest sha256>/attempt-01, files 0400, directory 0500",
+  "fit_seal_digests": {
+   "fits.jsonl": "9117750a849a40ed1614dd860e23338ef2db9f47c89206e94b86bab1e52141e8",
+   "training.jsonl": "72dcda5d6418d3ece134784f4a433f83aa151bf5d46e4af1986e0e6d9b2b1bbd"
+  },
+  "prediction_commit": "c5770f95b981e9d1149601964d4080588409b0fb",
+  "prediction_digests": {
+   "SHA256SUMS": "dc2cdfe7360f5119283ab7dbddb779ff635ce7480277bda85a31bc1b47f5fa1c",
+   "attempt-01.terminal.json": "64ae78779d8a0e9b16bc8edcd1d66a5b6ffb8ad51ba51a83363731c7b66f5b6d",
+   "prediction-receipt.json": "6d9f4ac53711875dbb91908c4449c8f3c05911193cac8f514f27351aea89acef",
+   "screen.jsonl": "5bf09989987052c7ae74354943d090cce645a067422fa387b814cf214f02fb27"
+  },
+  "publication_utc": "2026-12-16T11:48:01Z",
+  "runtime": "see manifest.runtime",
+  "scorer_commit": "910f19f98abf7804943dbc82645086e3f1794ef3",
+  "seeds": "dac-v11/B/screen/evaluation/<cell>/<root>/0/<suffix|offer|mask>/0 for 49,152 replay offers; dac-v11/B/screen/interval/0/0/0/bootstrap/<0-9999>; covered by seed ledger 530546d9c8a1838d17a18b98dc0c5b131e1d48aea52cc55e0a66e9b7df3676b0",
+  "source_commit": "1f905999d76082e8bb3665b0b5aabed4e1c0f066",
+  "stop_rules": "STAGE_RECORD.md section 5",
+  "tests": "r1/tests/test_leadingones_b_scoring.py (10); operator_test.py.txt 12 of 12 on Mac and deepthought2"
+ },
+ "expected": {
+  "bootstrap_draws": 10000,
+  "cells": 96,
+  "prediction_rows": 3072,
+  "price_tags": 7,
+  "refits": 32,
+  "replay_offers": 49152
+ },
+ "operator_sha256": "dec1288ee3f7fef4f09624fc6263e4ad98665dc22c378f20062dff1fd3422d50",
+ "operator_test_sha256": "5900cd205175fe7b1c9860a7472143eb2a357b26091ba6137caf74edb4f2a706",
+ "predictions_dir": "docs/r1/reports/dacbench_b_cpu_v1",
+ "private_root": "/work/dwong/paperb/dacbench_b_cpu_v1/scoring",
+ "runtime": {
+  "host": "deepthought2",
+  "interpreter": "/work/dwong/paperb/dacbench_b_cpu_v1/venv-20261216-03/bin/python",
+  "python": "3.14.5",
+  "python_sha256": "c27397da5541f67655be462e128ca3d3eb6e0a8eb0d39036896c9042529f4304",
+  "threads": [
+   "OMP_NUM_THREADS",
+   "OPENBLAS_NUM_THREADS",
+   "MKL_NUM_THREADS",
+   "VECLIB_MAXIMUM_THREADS"
+  ]
+ },
+ "schema": "paperb_leadingones_b_scoring_manifest/v1",
+ "source_sha256": {
+  "r1/__init__.py": "2f01136528ed85e2e424c16b3314451578f3a8ca61375e980e9edfe48bfb3f1d",
+  "r1/c3/__init__.py": "43a0ae27ba57047e79d90989c8cb9662759f9d9908eab1114576d82d0e5d2764",
+  "r1/c3/dacbench.py": "1db6619f706601057430551d94af7626669d1c526867b42e50ba61d596bedbb0",
+  "r1/c3/leadingones_b_scoring.py": "106ba9d43282aa8fca3b9ffbf82da17fdd599e92ad2b5580b6223e11a3d99879"
+ },
+ "stage": "20261216-b-leadingones-scoring-v1"
+}

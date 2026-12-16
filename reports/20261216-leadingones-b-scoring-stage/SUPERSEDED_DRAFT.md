@@ -1,4 +1,4 @@
-# LeadingOnes B · scoring supplement · DRAFT, not authorized
+# Superseded draft (its prediction commit 218bf1daa held metadata only). See STAGE_RECORD.md
 
 Needs, in this order: the author's approval of scoring, one Science ACCEPT on this exact text, a PLAN row. Fields in [ ] are open.
 

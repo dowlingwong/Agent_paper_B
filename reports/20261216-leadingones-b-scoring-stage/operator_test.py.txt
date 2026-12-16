@@ -1,0 +1,73 @@
+"""End-to-end test of operator_score.py.txt at development lengths 10 and 20 with random forecasts.
+Usage: python -B operator_test.py.txt REPO_CHECKOUT OPERATOR TMPDIR. No evaluation length, no stored forecast file."""
+import hashlib, json, os, platform, random, shutil, subprocess, sys, time
+from pathlib import Path
+repo, oper, tmp = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve()
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+NAMES = ("r1/__init__.py", "r1/c3/__init__.py", "r1/c3/dacbench.py", "r1/c3/leadingones_b_scoring.py")
+def g(d, *a): return subprocess.check_output(["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a]).decode().strip()
+def sub(t, a, b):
+    assert t.count(a) == 1, (t.count(a), a); return t.replace(a, b)
+def build(name, patch=None, cpu=1800, reserve=30):
+    d = tmp / name; src = d / "src"; (src / "r1/c3").mkdir(parents=True); (d / "private").mkdir()
+    for n in NAMES: shutil.copy(repo / n, src / n)
+    (src / ".gitignore").write_text("__pycache__\n"); g(src, "init", "-q"); g(src, "add", "-A"); g(src, "commit", "-qm", "freeze")
+    freeze = g(src, "rev-parse", "HEAD"); f = src / NAMES[3]; t = f.read_text()
+    t = sub(t, 'FREEZE_SOURCE_COMMIT = "1f905999d76082e8bb3665b0b5aabed4e1c0f066"', 'FREEZE_SOURCE_COMMIT = "%s"' % freeze)
+    t = sub(t, "EVAL_LENGTHS = (16, 32)", "EVAL_LENGTHS = (10, 20)"); t = sub(t, "EVAL_LISTS = ((1, 3), (2, 7))", "EVAL_LISTS = ((1, 4), (1, 8))")
+    t = sub(t, "REPLAY_ROOTS = 512", "REPLAY_ROOTS = 3"); t = sub(t, 'replay_split: str = "evaluation"', 'replay_split: str = "operator-test"')
+    for a, b in (patch or ()): t = sub(t, a, b)
+    f.write_text(t)
+    code = r'''
+import json,random,sys
+sys.path.insert(0,".")
+from r1.c3 import leadingones_b_scoring as s
+rng=random.Random(5)
+with open("pred/screen.jsonl","w") as o:
+    for rep in range(32):
+        for c,(n,a,i) in enumerate(s.grid_cells(s.EVAL_GRID)):
+            raw=[rng.random() for _ in a]; x=s.format_forecasts(raw,n,i)
+            o.write(json.dumps({"repeat":rep,"cell":c,"n":n,"radii":list(a),"i":i,"raw":raw,"informed":x["informed"],"context":x["context"]})+"\n")
+'''
+    p = src / "pred"; p.mkdir(); subprocess.run([sys.executable, "-B", "-c", code], cwd=src, check=True)
+    fs = {"fits.jsonl": "1" * 64, "training.jsonl": "2" * 64, "screen.jsonl": sha(p / "screen.jsonl")}
+    (p / "prediction-receipt.json").write_text(json.dumps({"files": fs}))
+    fs["prediction-receipt.json"] = sha(p / "prediction-receipt.json")
+    (p / "SHA256SUMS").write_text("".join("%s  %s\n" % (fs[k], k) for k in sorted(fs))); (p / "attempt-01.terminal.json").write_text("{}")
+    g(src, "add", "-A"); g(src, "commit", "-qm", "predictions"); pc = g(src, "rev-parse", "HEAD")
+    g(src, "commit", "-q", "--allow-empty", "-m", "scorer"); sc = g(src, "rev-parse", "HEAD")
+    m = {"operator_sha256": sha(oper), "source_sha256": {n: sha(src / n) for n in NAMES}, "predictions_dir": "pred", "private_root": str(d / "private"),
+         "runtime": {"python": platform.python_version(), "python_sha256": sha(os.path.realpath(sys.executable)), "threads": ["OMP_NUM_THREADS"]},
+         "admission": {"max_total_bytes": 10 ** 18, "min_free_bytes": 1}, "allowance": {"cpu_seconds": cpu, "reserve_seconds": reserve},
+         "expected": {"cells": 60, "prediction_rows": 1920, "price_tags": 7, "refits": 32, "bootstrap_draws": 10000, "replay_offers": 180},
+         "clearance": {"prediction_commit": pc, "source_commit": freeze, "scorer_commit": sc, "absence_of_prior_exposure": True,
+                       "prediction_digests": {n: sha(p / n) for n in ("screen.jsonl", "prediction-receipt.json", "SHA256SUMS", "attempt-01.terminal.json")},
+                       "fit_seal_digests": {"fits.jsonl": "1" * 64}, "publication_utc": "2026-12-16T00:00:00Z", "commands": "x", "runtime": "x", "seeds": "x",
+                       "tests": "x", "allowance": "x", "custody": "x", "stop_rules": "x"}}
+    (d / "manifest.json").write_text(json.dumps(m)); return d, src
+def run(d, src, digest=None, env=None):
+    e = {**os.environ, "OMP_NUM_THREADS": "1", "CUDA_VISIBLE_DEVICES": "", "PYTHONDONTWRITEBYTECODE": "1", **(env or {})}
+    r = subprocess.run([sys.executable, "-B", str(oper), str(d / "manifest.json"), digest or sha(d / "manifest.json"), "test-case", "a" * 64, "b" * 40],
+                       cwd=src, env=e, capture_output=True, text=True)
+    t = list((d / "private").glob("*/attempt-01.terminal.json"))
+    return r.returncode, (json.loads(t[0].read_text()) if t else None), r.stdout + r.stderr
+def expect(name, got, rc, status, text):
+    ok = (got[0] == 0) == (rc == 0) and (got[1] or {}).get("status") == status and text in str((got[1] or {}).get("error")) + got[2]
+    print("PASS" if ok else "FAIL", name, got[0], status, (got[1] or {}).get("error"), "" if ok else got[2][-600:], flush=True); return ok
+R = []
+d, s = build("good")
+R.append(expect("admission only writes nothing", run(d, s, env={"PAPERB_ADMISSION_ONLY": "1"}), 0, None, "nothing written")); assert not list((d / "private").iterdir())
+R.append(expect("wrong manifest digest", run(d, s, digest="0" * 64), 1, None, "manifest digest"))
+R.append(expect("visible GPU variable", run(d, s, env={"CUDA_VISIBLE_DEVICES": "0"}), 1, None, "GPU"))
+R.append(expect("good run", run(d, s), 0, "DONE", ""))
+b = next((d / "private").iterdir()); t = json.loads((b / "attempt-01.terminal.json").read_text()); print("  terminal keys", sorted(t), t["cpu_seconds"], t["child_max_rss_kib"], t["checks"])
+assert "verdict" not in json.dumps(t) and oct((b / "attempt-01").stat().st_mode)[-3:] == "500"; assert all(sha(b / k) == v for k, v in t["files"].items())
+R.append(expect("second start refused", (lambda x: (x[0], None, x[2]))(run(d, s)), 1, None, "FileExistsError")); assert json.loads((b / "attempt-01.terminal.json").read_text()) == t
+d, s = build("dirty"); (s / "extra.py").write_text("x"); R.append(expect("untracked file", run(d, s), 1, None, "checkout"))
+d, s = build("altered"); (s / "pred/screen.jsonl").write_text("x"); g(s, "commit", "-qam", "x"); R.append(expect("altered forecasts on another commit", run(d, s), 1, None, "checkout"))
+d, s = build("devcheck", [('"all_development_checks_ok": (', '"all_development_checks_ok": False and (')]); R.append(expect("failed development check", run(d, s), 1, "FAILED", "before scoring")); assert not list((d / "private").glob("*/attempt-01"))
+d, s = build("replay", [('mismatch = production != independent', 'mismatch = root == 1')]); R.append(expect("replay mismatch", run(d, s), 1, "FAILED", "replay path")); assert (next((d / "private").iterdir()) / "attempt-01/scoring-result.json").is_file()
+d, s = build("crash", [('    exact_rows = []\n', '    exact_rows = []\n    raise RuntimeError("planted")\n')]); R.append(expect("scorer crash", run(d, s), 1, "FAILED", "exit code"))
+d, s = build("cpu", [('    exact_rows = []\n', '    exact_rows = []\n    while True: pass\n')], cpu=12, reserve=2); R.append(expect("CPU limit", run(d, s), 1, "FAILED", "exit code -"))
+d, s = build("cover", [('"prediction_rows": len(prediction_rows),', '"prediction_rows": len(prediction_rows) - 1,')]); R.append(expect("coverage", run(d, s), 1, "FAILED", "coverage"))
+print(sum(R), "of", len(R)); sys.exit(0 if all(R) else 1)
