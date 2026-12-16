@@ -12,7 +12,7 @@ Needs, in this order: the author's approval of scoring, one Science ACCEPT on th
 | Private `fits.jsonl` / `training.jsonl` | 9117750a849a40ed1614dd860e23338ef2db9f47c89206e94b86bab1e52141e8 / 72dcda5d6418d3ece134784f4a433f83aa151bf5d46e4af1986e0e6d9b2b1bbd |
 | Scorer | `r1/c3/leadingones_b_scoring.py` 106ba9d43282aa8fca3b9ffbf82da17fdd599e92ad2b5580b6223e11a3d99879, commit [a descendant of the prediction commit] |
 | Cells, tags, draws | 96 cells, 7 price tags with duplicates kept, 32 refits, 10,000 whole-refit resamples, 49,152 replay offers for path checks only |
-| Allowance | one start, zero retries, one CPU lane, [CPU and memory bound from a synthetic timing at fit lengths] |
+| Allowance | one start, zero retries, one CPU lane, at most 30 CPU minutes and 2 GiB (synthetic timing at fit lengths on the Coordinator's Mac: 19.0 CPU s for 160 cells and 16 roots, 8.3 s for 4 roots, so about 5 CPU minutes for 96 cells and 512 roots; 188 MiB; not yet timed on deepthought2) |
 
 **Staging.** The scorer reads all four files from one directory, but the terminal record lies one level above the sealed `attempt-01/`. Copy the four files byte for byte into a new private directory and verify their digests there. The sealed directory is not changed.
 
