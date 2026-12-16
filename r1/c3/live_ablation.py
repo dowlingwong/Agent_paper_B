@@ -10,8 +10,9 @@ or edit of the 11 pinned files:
 (b) ContextModel X: pre-action CPU kNN with the v1.1 §2 features, trained on the
     757 Sweep-2 training rows only, full vs reduced chosen by masked-count
     availability before fit, edit-invariance and no current-edit/outcome features;
-(c) SharedRuleLayer for F, M and X: one A5 rule layer so only the supplied 12-bin
-    vector differs; planted-vector checks;
+(c) SharedRuleLayer for F, M and X REPLAY ONLY: one offline A5 rule layer so only the
+    supplied 12-bin vector differs; live F/M/X policies must use the released
+    ``D3SidecarRuleController`` through ``r1.c3.a4_live_binding``;
 (d) ForecastLedger: append-only, hash-chained forecast/donor ledger sealed before
     action, rejects outcome/decision/audit fields, and exposes only the supplied
     vector to the policy (donor identity hidden);
@@ -446,7 +447,12 @@ class ContextModel:
 # ---------------------------------------------------------------------------- shared F/M/X rule layer
 
 class SharedRuleLayer:
-    """One A5 offline rule layer; only the supplied forecast vector is an input."""
+    """REPLAY-ONLY offline A5 rule layer; only the supplied forecast vector is an input.
+
+    Do not use this class as a live policy: it lacks the operational A5 filter order,
+    noise lookup, verification access and four charged verify runs.  Live F/M/X/T use
+    the released ``D3SidecarRuleController`` unchanged via ``r1.c3.a4_live_binding``.
+    """
 
     def decide(self, rows: Sequence[Mapping], vectors: Mapping[str, Sequence[float]] | Sequence[Sequence[float]]
                ) -> list[dict]:
