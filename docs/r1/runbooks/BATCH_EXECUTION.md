@@ -124,6 +124,54 @@ second-root retry. Track first-attempt failures by manifest order across batch b
 recovered failures. Do not let completion order or a successful retry erase a streak. Resolve any
 out-of-order gap before authorizing a retry that could cross the limit.
 
+### CPU admission retry
+
+**R1-BC-CPU-ADMISSION-RETRY · future B and C operations.** For an eligible new tier 3 stage,
+include the following in the original Science decision and manifest by default. This is the
+only exception here to the exclusion of refused invocations. It covers a single CPU operation
+even outside a multi-root batch. No change to existing stages, tier 1 or 2 development rules,
+the two-root stop rule or any stronger restriction.
+
+> One initial start plus one conditional CPU admission retry for this logical operation.
+> At most two starts, one scientific execution, no other retries. Charge both to the same budget.
+
+**Scope.** One serial CPU lane, at most 15 planned CPU minutes for the operation, zero GPU,
+model or paid calls. The failed admission consumed at most 60 CPU seconds including children.
+These are eligibility limits. Keep all existing caps and stop conditions. Record the shared
+operation key, retry allowance, permitted checks and the point of first scientific access in
+the stage record. A missing allowance, an explicit zero or an incompatible launcher blocks use.
+
+**Before retry.** Compute preserves the failed intent, terminal receipt and log. The Coordinator
+can clear the retry immediately on the same card only when all checks below pass.
+
+1. The first job and all children have exited. Reconcile IDs, intent, attempt history, leases,
+   charges and quota. The logged guard and its code path prove the failure occurred before
+   any study input was opened or generated, scientific RNG draw, offer, fit, prediction or
+   measurement. Only environment metadata and administrative records may exist. Zero output
+   bytes alone do not prove zero access.
+2. The sole cause is a stale local ref, missing pinned dependency or cache, unavailable mount
+   or path, or a representation-only mismatch of identical environment metadata. Restore
+   the approved state. For unordered lists compare every field, binary digest and multiplicity.
+   Run the affected check without study data and retain its passing receipt. Never suppress
+   a guard, accept a different binary, or substitute a host, data, method, seed or assignment.
+3. Keep the approved command and pins. If the admission wrapper itself must change, retain
+   both versions, test the delta and obtain Science confirmation of the changed binding only
+   before dispatch. Preserve all unaffected approvals. A code revision confers no new attempt.
+4. Verify the holder, unpaused queue and remaining resources for the full rerun. Under the
+   existing ledger lock, debit the sole retry and persist a new intent before submission.
+   Use an exclusive fresh directory and unique job key linked to the original. Never reset
+   the count by changing a manifest, task ID, root, worker or session. Retain both receipts
+   and report reason, costs, checks and result together.
+
+**Stop instead** on unknown exposure or job state, any substantive pin or checksum mismatch,
+operator error, scientific failure, evidence incident, or a second failure. No retry under this
+rule for protected or single-use operations, validation, scoring, analysis, publication,
+release or a signed irreversible STOP. Never combine this allowance with another retry path.
+
+**Example.** Reversed enumeration of the same two BLAS records can qualify on a future
+eligible operation. A changed library hash cannot. LeadingOnes B v2 and v3 are already
+governed by their own decisions. This rule grants neither a v3 retry nor a third fit start.
+
 ## 5. Handoff and acceptance
 
 | Owner | Deliverable before enabling production |

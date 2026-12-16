@@ -27,6 +27,8 @@ Preserve failed outcomes. Do not resubmit on unknown status or operator error. A
 eligibility. Return one batch receipt and report exceptions immediately. A release or one-shot analysis
 never enters this queue.
 
+**[R1-BC-CPU-ADMISSION-RETRY](../../../docs/r1/runbooks/BATCH_EXECUTION.md#cpu-admission-retry).** On a CPU admission refusal retain the exact guard, proof of no scientific access, CPU charge and terminal and repair receipts. Reconcile with the Coordinator before spending the single reserved retry. Never resubmit on uncertainty.
+
 ## Worktree allocation
 
 Follow the [32-worktree cap](../../WORKTREES.md) across the shared repository. Reserve from 24.
