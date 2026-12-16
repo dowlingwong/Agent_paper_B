@@ -1,4 +1,4 @@
-# State — 16 Dec 2026 · RUNNING under the owner restart · research `main` bb4ab18d3 · Coordinator 76a2b79d
+# State — 16 Dec 2026 · RUNNING under the owner restart · research `main` 910f19f98 · Coordinator 76a2b79d
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-16` audited increments for Kev-Decision and the M1 utility column | accepted: -01 … -14 on main; -15 accepted, merge together with -16 |
-| **Compute** | `compute/20261216-16` §4A worker environment and corrected pins, no launch → collect the Kev fold fits (2 of 27 done at 11:53, running on TASL-7) | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12, -13 LeadingOnes B fit v3 DONE, -14; -15 except the pins; -07 STOP |
+| **Local** | `local/20261216-16` audited increments (suite running) → `local/20261216-17` §4A code fixes from the Science ruling | accepted: -01 … -14 on main; -15 accepted, merge together with -16 |
+| **Compute** | `compute/20261216-17` §4A lease, A/A restoration, isolation and provenance evidence, no launch → collect the Kev fold fits (5 of 27 at 13:22, running on TASL-7, about 14.8 of 20 GPU-h projected) | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12, -13 LeadingOnes B fit v3 DONE, -14, -15, -16; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
-| **Science** | idle; next: §4A variance-pilot stage after compute -16 → LeadingOnes scoring supplement after the fit receipt and the author's separate approval | LeadingOnes fit v3 authority ACCEPT (5e626fee…); design cases §4A and Paper C ACCEPT, design only |
+| **Science** | idle; next: LeadingOnes B scoring v3 (Coordinator), §4A pilot v2 after local -17 and compute -17 | scoring v1 and v2 REVISE, §4A pilot v1 REVISE; nothing started under any of them |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**13:36 — two Science rulings, both REVISE, nothing started.** (1) LeadingOnes B scoring v2 (6cfc72bf): authority, publication and order of events are resolved; five gaps in the run program remain (decision receipt, total limits through custody, sampler radius 7 and forecast identity, terminal digest, sanitized output). Coordinator prepares v3. (2) §4A pilot v1 (322d4eca): 4a, 4b and the first pair accepted. The variance summary can lose a whole failed start and still give N, the time limit and the budget are not enforced while a campaign runs, and isolation is not shown. → local -17, compute -17. Compute -16 accepted (21 of 21 reference rows recomputed).
 
 **03:40 — §4A design v1.0 ACCEPTED by Science** (digest 862ba7c2; reports/20261216-4a-design-ruling.md). Design only. Primary = aligned Kev − matched donor, or aligned − history-only if donor support fails (decided by counts alone). Path: support counts + dev-vector
 copy → branch and bank frozen → 56-start variance pilot (own stage) → sized confirmation stage. Planning: δ = 0.20; conservative N ≈ 252 at SD 1.1, floor 112. Then the Paper C theory case.
