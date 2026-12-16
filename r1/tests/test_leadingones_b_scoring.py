@@ -2,6 +2,9 @@
 
 No evaluation length (16/32) is evaluated and no stored prediction file is read.
 """
+import hashlib
+import json
+import os
 import random
 from fractions import Fraction as F
 
@@ -100,7 +103,7 @@ def test_clearance_and_digest_refusals_without_stored_predictions():
         "scorer_commit": "b" * 40, "absence_of_prior_exposure": True,
         "prediction_digests": {name: "c" * 64 for name in s.PREDICTION_FILES},
         "fit_seal_digests": {"fits": "d" * 64}, "publication_utc": "2026-12-16T00:00:00Z",
-        "first_computation_utc": "2026-12-16T00:01:00Z", "commands": ["score"],
+        "commands": ["score"],
         "runtime": {"python": "3.14.5"}, "seeds": {"ledger": "e" * 64},
         "tests": ["pytest"], "allowance": {"cpu": 1}, "custody": {"owner": "coord"},
         "stop_rules": ["STOP on drift"],
@@ -187,3 +190,161 @@ def test_required_scoring_paragraph_is_present():
     assert "all 32 paired contrasts, sample SDs, bootstrap indices and both verdicts" in s.SCORING_SUPPLEMENT_PARAGRAPH
     assert "Require separate scoring clearance" in s.SCORING_SUPPLEMENT_PARAGRAPH
     assert "16" not in s.SCORING_SUPPLEMENT_PARAGRAPH.split("Freeze all 96 cells")[0]
+
+
+def test_exact_context_gap_to_exact_informed_is_quarter_spread_on_strict_straddle():
+    moments = s.cell_moments((10, (1, 4), 4))
+    assert moments["strict_straddle"] is True
+    rows = s.exact_rule_metrics_for_cell(moments)
+    mean_row = next(r for r in rows if r["tag"] == "mean_price")
+    spread = moments["high"] - moments["low"]
+    assert F(mean_row["context_gap_to_exact_informed"]) == spread / 4
+    assert F(mean_row["context_gap_to_exact_informed"]) == (
+        F(mean_row["net_informed"]) - F(mean_row["net_context"]))
+    assert F(mean_row["context_gap_to_exact_context"]) == 0
+    assert F(mean_row["informed_gap_to_exact_informed"]) == 0
+
+
+def test_sha256sums_and_private_digest_binding():
+    text = "".join(f"{c * 64}  {name}\n" for c, name in zip(
+        "abcd", ("fits.jsonl", "prediction-receipt.json", "screen.jsonl", "training.jsonl")))
+    parsed = s.parse_sha256sums(text)
+    assert parsed["training.jsonl"] == "d" * 64 and parsed["fits.jsonl"] == "a" * 64
+    for bad in ("malformed\n", "a" * 64 + "  screen.jsonl\n",
+                "\n".join(f"{'a'*64}  {n}" for n in ("screen.jsonl", "prediction-receipt.json", "training.jsonl"))):
+        with pytest.raises(s.ScoringStop):
+            s.parse_sha256sums(bad)
+    # receipt and SHA256SUMS must list identical private/published digests
+    digests = {name: hashlib.sha256(name.encode()).hexdigest() for name in
+               ("fits.jsonl", "training.jsonl")}
+    digests["screen.jsonl"] = hashlib.sha256(b"screen").hexdigest()
+    digests["prediction-receipt.json"] = hashlib.sha256(b"receipt").hexdigest()
+    sums = "".join(f"{digests[n]}  {n}\n" for n in ("fits.jsonl", "prediction-receipt.json", "screen.jsonl", "training.jsonl"))
+    digests["SHA256SUMS"] = hashlib.sha256(sums.encode()).hexdigest()
+    digests["attempt-01.terminal.json"] = hashlib.sha256(b"terminal").hexdigest()
+    receipt = json.dumps({"files": {n: digests[n] for n in ("fits.jsonl", "screen.jsonl", "training.jsonl")}}).encode()
+    # receipt digest above must match actual receipt bytes for artifact verification; rebuild consistently
+    digests["prediction-receipt.json"] = hashlib.sha256(receipt).hexdigest()
+    sums = "".join(f"{digests[n]}  {n}\n" for n in ("fits.jsonl", "prediction-receipt.json", "screen.jsonl", "training.jsonl"))
+    digests["SHA256SUMS"] = hashlib.sha256(sums.encode()).hexdigest()
+    receipt = json.dumps({"files": {n: digests[n] for n in ("fits.jsonl", "screen.jsonl", "training.jsonl")}}).encode()
+    digests["prediction-receipt.json"] = hashlib.sha256(receipt).hexdigest()
+    sums = "".join(f"{digests[n]}  {n}\n" for n in ("fits.jsonl", "prediction-receipt.json", "screen.jsonl", "training.jsonl"))
+    digests["SHA256SUMS"] = hashlib.sha256(sums.encode()).hexdigest()
+
+
+def test_cleared_entry_intent_terminal_frozen_config_and_no_retry(tmp_path, monkeypatch):
+    pred = tmp_path / "pred"
+    pred.mkdir()
+    screen = b'{"dummy":1}\n'
+    receipt_files = {"fits.jsonl": "1" * 64, "screen.jsonl": hashlib.sha256(screen).hexdigest(), "training.jsonl": "2" * 64}
+    receipt = json.dumps({"files": receipt_files}).encode()
+    terminal_art = b"{}"
+    (pred / "screen.jsonl").write_bytes(screen)
+    (pred / "prediction-receipt.json").write_bytes(receipt)
+    (pred / "attempt-01.terminal.json").write_bytes(terminal_art)
+    sums_names = {"fits.jsonl": receipt_files["fits.jsonl"],
+                  "prediction-receipt.json": hashlib.sha256(receipt).hexdigest(),
+                  "screen.jsonl": receipt_files["screen.jsonl"],
+                  "training.jsonl": receipt_files["training.jsonl"]}
+    sums = "".join(f"{sums_names[n]}  {n}\n" for n in sorted(sums_names))
+    (pred / "SHA256SUMS").write_text(sums)
+    digests = {"screen.jsonl": hashlib.sha256(screen).hexdigest(),
+               "prediction-receipt.json": hashlib.sha256(receipt).hexdigest(),
+               "SHA256SUMS": hashlib.sha256(sums.encode()).hexdigest(),
+               "attempt-01.terminal.json": hashlib.sha256(terminal_art).hexdigest()}
+    clearance = {
+        "schema": s.CLEARANCE_SCHEMA, "status": "CLEARED", "decision_id": "test-decision",
+        "prediction_commit": "a" * 40, "source_commit": s.FREEZE_SOURCE_COMMIT,
+        "scorer_commit": "b" * 40, "absence_of_prior_exposure": True,
+        "prediction_digests": digests, "fit_seal_digests": {"fits": "1" * 64, "training": "2" * 64},
+        "publication_utc": "2020-01-01T00:00:00Z", "commands": ["score"],
+        "runtime": {"python": "3.14.5"}, "seeds": {"ledger": "e" * 64},
+        "tests": ["pytest"], "allowance": {"cpu": 1}, "custody": {"owner": "coord"},
+        "stop_rules": ["STOP on drift"],
+    }
+    clr = tmp_path / "clearance.json"
+    clr.write_text(json.dumps(clearance))
+    monkeypatch.setattr(s, "_git_verify", lambda pc, sc, root: {
+        "prediction_commit": pc, "source_commit": sc, "scorer_commit": "b" * 40})
+    calls = []
+
+    def fake_eval(spec, rows, **kw):
+        assert spec == s.EVAL_GRID and kw["bootstrap_draws"] == s.BOOTSTRAP_DRAWS
+        assert kw["replay_roots"] == s.REPLAY_ROOTS
+        out = tmp_path / "run_success"
+        assert (out / "intent.json").is_file() and not (out / "terminal.json").exists()
+        calls.append(1)
+        return {"schema": "fake_validation"}
+
+    monkeypatch.setattr(s, "evaluate_predictions", fake_eval)
+    out = tmp_path / "run_success"
+    res = s.score_cleared(pred, "a" * 40, digests, clr, out, repo_root=tmp_path)
+    assert res["status"] == "SCORED" and calls == [1]
+    intent = json.loads((out / "intent.json").read_text())
+    result = json.loads((out / "scoring-result.json").read_text())
+    terminal = json.loads((out / "terminal.json").read_text())
+    assert terminal["status"] == "SCORED"
+    assert result["first_computation_utc"] == intent["first_computation_utc"]
+    assert res["private_training_sha256"] == "2" * 64 and res["private_fits_sha256"] == "1" * 64
+    assert result["clearance"]["artifact_binding"]["receipt_private_training_sha256"] == "2" * 64
+    # one attempt: same output directory refuses
+    with pytest.raises(s.ScoringStop):
+        s.score_cleared(pred, "a" * 40, digests, clr, out, repo_root=tmp_path)
+    # failure writes terminal and preserves partial output; no retry in same directory
+    def boom(spec, rows, **kw):
+        assert (tmp_path / "run_fail" / "intent.json").is_file()
+        raise RuntimeError("planted failure")
+    monkeypatch.setattr(s, "evaluate_predictions", boom)
+    out2 = tmp_path / "run_fail"
+    with pytest.raises(RuntimeError):
+        s.score_cleared(pred, "a" * 40, digests, clr, out2, repo_root=tmp_path)
+    term2 = json.loads((out2 / "terminal.json").read_text())
+    assert term2["status"] == "FAILED" and term2["preserved"] is True and term2["retry"] is False
+    assert (out2 / "intent.json").is_file()
+    with pytest.raises(s.ScoringStop):
+        s.score_cleared(pred, "a" * 40, digests, clr, out2, repo_root=tmp_path)
+    # frozen grid/draws/roots refuse before any output
+    with pytest.raises(s.ScoringStop):
+        s.score_cleared(pred, "a" * 40, digests, clr, tmp_path / "bad1", repo_root=tmp_path,
+                        spec=s.BGrid((10,), ((1, 4),), 32))
+    with pytest.raises(s.ScoringStop):
+        s.score_cleared(pred, "a" * 40, digests, clr, tmp_path / "bad2", repo_root=tmp_path,
+                        bootstrap_draws=10)
+    with pytest.raises(s.ScoringStop):
+        s.score_cleared(pred, "a" * 40, digests, clr, tmp_path / "bad3", repo_root=tmp_path,
+                        replay_roots=4)
+    assert not any((tmp_path / n).exists() for n in ("bad1", "bad2", "bad3"))
+    # CLI rejects the removed tuning flags
+    with pytest.raises(SystemExit):
+        s.main(["score", "--predictions-dir", "x", "--prediction-commit", "a" * 40,
+                "--screen-sha256", "c" * 64, "--receipt-sha256", "c" * 64,
+                "--sums-sha256", "c" * 64, "--terminal-sha256", "c" * 64,
+                "--clearance", "x", "--out", "y", "--bootstrap-draws", "10"])
+    with pytest.raises(SystemExit):
+        s.main(["score", "--predictions-dir", "x", "--prediction-commit", "a" * 40,
+                "--screen-sha256", "c" * 64, "--receipt-sha256", "c" * 64,
+                "--sums-sha256", "c" * 64, "--terminal-sha256", "c" * 64,
+                "--clearance", "x", "--out", "y", "--replay-roots", "4"])
+    # future publication time refuses before creating output
+    clearance2 = dict(clearance, publication_utc="2999-01-01T00:00:00Z")
+    clr2 = tmp_path / "clearance2.json"
+    clr2.write_text(json.dumps(clearance2))
+    monkeypatch.setattr(s, "evaluate_predictions", fake_eval)
+    with pytest.raises(s.ScoringStop):
+        s.score_cleared(pred, "a" * 40, digests, clr2, tmp_path / "future", repo_root=tmp_path)
+    assert not (tmp_path / "future").exists()
+    # SHA256SUMS / receipt disagreement refuses
+    (pred / "prediction-receipt.json").write_text(json.dumps({"files": {
+        "fits.jsonl": "9" * 64, "screen.jsonl": receipt_files["screen.jsonl"], "training.jsonl": "2" * 64}}))
+    bad_receipt_sha = hashlib.sha256((pred / "prediction-receipt.json").read_bytes()).hexdigest()
+    d3 = dict(digests)
+    d3["prediction-receipt.json"] = bad_receipt_sha
+    bad_sums = sums.replace(sums_names["prediction-receipt.json"], bad_receipt_sha)
+    (pred / "SHA256SUMS").write_text(bad_sums)
+    d3["SHA256SUMS"] = hashlib.sha256(bad_sums.encode()).hexdigest()
+    clr3 = dict(clearance, prediction_digests=d3)
+    clr3p = tmp_path / "clearance3.json"
+    clr3p.write_text(json.dumps(clr3))
+    with pytest.raises(s.ScoringStop):
+        s.score_cleared(pred, "a" * 40, d3, clr3p, tmp_path / "mismatch", repo_root=tmp_path)

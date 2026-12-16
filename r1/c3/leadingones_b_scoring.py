@@ -23,10 +23,12 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import random
 import re
 import subprocess
 from collections import defaultdict
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from fractions import Fraction as F
 from pathlib import Path
@@ -37,7 +39,8 @@ from r1.c3 import dacbench as db
 SCHEMA = "paperb_leadingones_b_scoring/v1"
 CLEARANCE_SCHEMA = "paperb_leadingones_b_scoring_clearance/v1"
 FREEZE_SOURCE_COMMIT = "1f905999d76082e8bb3665b0b5aabed4e1c0f066"
-PREDICTION_FILES = ("screen.jsonl", "prediction-receipt.json", "attempt-01.terminal.json")
+PREDICTION_FILES = ("screen.jsonl", "prediction-receipt.json", "SHA256SUMS", "attempt-01.terminal.json")
+SUMMED_FILES = ("fits.jsonl", "prediction-receipt.json", "screen.jsonl", "training.jsonl")
 FIT_LENGTHS = (10, 20, 50)
 FIT_LISTS = ((1, 4), (1, 8))
 EVAL_LENGTHS = (16, 32)
@@ -215,9 +218,11 @@ def exact_rule_metrics_for_cell(moments: Mapping) -> list[dict]:
     for tag_name, g in moments["tags"]:
         m = tag_metrics(moments, g, ctx, inf)
         m.update({"tag": tag_name, "n": n, "radii": list(radii), "i": i, "rule": "exact"})
-        # exact rule gaps to itself are zero
-        m.update({"context_gap_to_exact_context": "0", "informed_gap_to_exact_informed": "0",
-                  "context_gap_to_exact_informed": "0"})
+        exact_ctx = F(m["net_context"])
+        exact_inf = F(m["net_informed"])
+        m.update({"context_gap_to_exact_context": frac_text(exact_ctx - exact_ctx),
+                  "informed_gap_to_exact_informed": frac_text(exact_inf - exact_inf),
+                  "context_gap_to_exact_informed": frac_text(exact_inf - exact_ctx)})
         rows.append(m)
     return rows
 
@@ -276,6 +281,92 @@ def validate_screen_rows(rows: Sequence[Mapping], spec: BGrid) -> tuple[dict, di
 
 
 # ----------------------------------------------------------------------------------- scoring core
+
+def parse_sha256sums(text: str) -> dict[str, str]:
+    """Parse the operator's SHA256SUMS: four listed files including private training/fits."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        m = re.fullmatch(r"([0-9a-f]{64}) [ *](.+)", line)
+        if not m:
+            raise ScoringStop("malformed SHA256SUMS line")
+        name = m.group(2).strip()
+        if not name or "/" in name or name in entries:
+            raise ScoringStop("invalid or duplicate SHA256SUMS name")
+        entries[name] = m.group(1)
+    if set(entries) != set(SUMMED_FILES):
+        raise ScoringStop(f"SHA256SUMS entries differ from required {sorted(SUMMED_FILES)}")
+    return entries
+
+
+def verify_published_artifacts(pred_dir: Path, prediction_commit: str,
+                               prediction_digests: Mapping[str, str]) -> dict:
+    """Verify the four published files and bind the private training/fits digests from SHA256SUMS."""
+    pred_dir = Path(pred_dir)
+    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", str(prediction_commit or "")):
+        raise ScoringStop("full prediction commit required")
+    for name in PREDICTION_FILES:
+        path = pred_dir / name
+        if not path.is_file():
+            raise ScoringStop(f"published prediction artifact missing: {name}")
+        actual = sha256_file(path)
+        if prediction_digests.get(name) != actual:
+            raise ScoringStop(f"published artifact digest mismatch: {name}")
+    if prediction_digests.get("SHA256SUMS") != sha256_file(pred_dir / "SHA256SUMS"):
+        raise ScoringStop("SHA256SUMS digest mismatch")
+    sums = parse_sha256sums((pred_dir / "SHA256SUMS").read_text())
+    if sums["screen.jsonl"] != prediction_digests["screen.jsonl"] or \
+            sums["prediction-receipt.json"] != prediction_digests["prediction-receipt.json"]:
+        raise ScoringStop("SHA256SUMS disagrees with the listed published digests")
+    try:
+        receipt = json.loads((pred_dir / "prediction-receipt.json").read_text())
+    except ValueError as exc:
+        raise ScoringStop("prediction-receipt.json is not valid JSON") from exc
+    receipt_files = receipt.get("files") if isinstance(receipt, Mapping) else None
+    if not isinstance(receipt_files, Mapping) or set(receipt_files) != {"fits.jsonl", "screen.jsonl", "training.jsonl"}:
+        raise ScoringStop("prediction receipt must list fits.jsonl, screen.jsonl and training.jsonl digests")
+    for name, digest in receipt_files.items():
+        if not isinstance(digest, str) or not _HEX64.fullmatch(digest):
+            raise ScoringStop(f"prediction receipt digest malformed for {name}")
+        if sums.get(name) != digest:
+            raise ScoringStop(f"SHA256SUMS disagrees with prediction receipt digest for {name}")
+    return {"sums_entries": sums,
+            "private_training_sha256": sums["training.jsonl"],
+            "private_fits_sha256": sums["fits.jsonl"],
+            "receipt_private_training_sha256": receipt_files["training.jsonl"],
+            "receipt_private_fits_sha256": receipt_files["fits.jsonl"],
+            "published_files_verified": list(PREDICTION_FILES)}
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _parse_utc(text, what: str) -> datetime:
+    if not isinstance(text, str) or not text:
+        raise ScoringStop(f"{what}: ISO-8601 UTC timestamp required")
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ScoringStop(f"{what}: invalid ISO-8601 timestamp") from exc
+    if dt.tzinfo is None:
+        raise ScoringStop(f"{what}: timestamp must include UTC offset")
+    return dt.astimezone(timezone.utc)
+
+
+def _iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _validate_frozen_configuration(spec: BGrid | None, bootstrap_draws: int, replay_roots: int) -> None:
+    if spec is not None and spec != EVAL_GRID:
+        raise ScoringStop("cleared scoring refuses a grid other than the frozen evaluation grid")
+    if bootstrap_draws != BOOTSTRAP_DRAWS:
+        raise ScoringStop("cleared scoring refuses bootstrap draws other than 10,000")
+    if replay_roots != REPLAY_ROOTS:
+        raise ScoringStop("cleared scoring refuses replay roots other than 512")
+
 
 def _sample_sd(values: Sequence[F]) -> float:
     if len(values) < 2:
@@ -812,7 +903,7 @@ def validate_clearance(clearance: Mapping, prediction_commit: str, prediction_di
     if clearance.get("absence_of_prior_exposure") is not True:
         raise ScoringStop("clearance must affirm absence of prior exposure")
     required_meta = ("prediction_digests", "fit_seal_digests", "publication_utc",
-                     "first_computation_utc", "commands", "runtime", "seeds", "tests",
+                     "commands", "runtime", "seeds", "tests",
                      "allowance", "custody", "stop_rules")
     for field in required_meta:
         if field not in clearance or clearance[field] in (None, "", [], {}):
@@ -827,6 +918,7 @@ def validate_clearance(clearance: Mapping, prediction_commit: str, prediction_di
             raise ScoringStop(f"clearance digest missing or malformed for {name}")
         if prediction_digests.get(name) != cd[name]:
             raise ScoringStop(f"supplied digest for {name} differs from clearance")
+    publication = _parse_utc(clearance.get("publication_utc"), "clearance publication_utc")
     if check_git:
         if repo_root is None:
             raise ScoringStop("repo root required for commit verification")
@@ -835,14 +927,28 @@ def validate_clearance(clearance: Mapping, prediction_commit: str, prediction_di
             raise ScoringStop("clearance scorer commit differs from checked-out scoring commit")
     return {"prediction_commit": prediction_commit, "source_commit": FREEZE_SOURCE_COMMIT,
             "scorer_commit": scorer_commit, "clearance_decision_id": clearance["decision_id"],
+            "publication_utc": _iso(publication),
             "prediction_digests": {k: cd[k] for k in PREDICTION_FILES}}
+
+
+def _write_json_exclusive(path: Path, obj: Mapping) -> str:
+    raw = (json.dumps(obj, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+    with path.open("xb") as fh:
+        fh.write(raw)
+        fh.flush()
+        os.fsync(fh.fileno())
+    return hashlib.sha256(raw).hexdigest()
 
 
 def score_cleared(predictions_dir: Path, prediction_commit: str, prediction_digests: Mapping[str, str],
                   clearance_path: Path, out_dir: Path, *, repo_root: Path | None = None,
                   spec: BGrid | None = None, bootstrap_draws: int = BOOTSTRAP_DRAWS,
                   replay_roots: int = REPLAY_ROOTS, run_checks: bool = True) -> dict:
-    """Cleared scoring entry: refuses without prediction commit, digests and explicit clearance."""
+    """Cleared scoring entry (one attempt): refuses without prediction commit/digests/clearance,
+    freezes grid/draws/roots, records its own start time after publication, writes intent
+    exclusively before the first validation number, writes a terminal record on success or
+    failure and preserves partial output."""
+    _validate_frozen_configuration(spec, bootstrap_draws, replay_roots)
     out_dir = Path(out_dir)
     if out_dir.exists():
         raise ScoringStop(f"output directory already exists: {out_dir}")
@@ -854,35 +960,65 @@ def score_cleared(predictions_dir: Path, prediction_commit: str, prediction_dige
         raise ScoringStop("clearance record is not valid JSON") from exc
     meta = validate_clearance(clearance, prediction_commit, prediction_digests,
                               repo_root=repo_root, check_git=True)
-    pred_dir = Path(predictions_dir)
-    for name in PREDICTION_FILES:
-        path = pred_dir / name
-        if not path.is_file():
-            raise ScoringStop(f"prediction artifact missing: {name}")
-        if sha256_file(path) != prediction_digests[name]:
-            raise ScoringStop(f"prediction artifact digest mismatch: {name}")
-    rows = []
-    with (pred_dir / "screen.jsonl").open() as fh:
-        for line in fh:
-            if line.strip():
-                try:
-                    rows.append(json.loads(line))
-                except ValueError as exc:
-                    raise ScoringStop("malformed screen.jsonl row") from exc
-    result = evaluate_predictions(spec or EVAL_GRID, rows, bootstrap_draws=bootstrap_draws,
-                                  replay_roots=replay_roots, run_checks=run_checks)
-    result["clearance"] = meta
+    artifacts = verify_published_artifacts(Path(predictions_dir), prediction_commit, prediction_digests)
+    start = _utc_now()
+    if not start > _parse_utc(meta["publication_utc"], "clearance publication_utc"):
+        raise ScoringStop("scorer start time is not later than clearance publication time")
     out_dir.mkdir(parents=True, mode=0o700, exist_ok=False)
-    summary = json.dumps(result, indent=1, sort_keys=True).encode()
-    (out_dir / "scoring-result.json").write_bytes(summary)
-    receipt = {
-        "schema": SCHEMA, "scorer_commit": meta["scorer_commit"],
-        "prediction_commit": meta["prediction_commit"],
-        "files": {"scoring-result.json": hashlib.sha256(summary).hexdigest()},
-        "status": "SCORED",
+    intent = {
+        "schema": SCHEMA, "status": "INTENT", "prediction_commit": meta["prediction_commit"],
+        "scorer_commit": meta["scorer_commit"], "clearance_decision_id": meta["clearance_decision_id"],
+        "publication_utc": meta["publication_utc"], "first_computation_utc": _iso(start),
+        "published_digests": {k: prediction_digests[k] for k in PREDICTION_FILES},
+        "private_training_sha256": artifacts["private_training_sha256"],
+        "private_fits_sha256": artifacts["private_fits_sha256"],
+        "grid": {"lengths": list(EVAL_GRID.lengths), "lists": [list(a) for a in EVAL_GRID.lists],
+                 "refits": EVAL_GRID.refits},
+        "bootstrap_draws": BOOTSTRAP_DRAWS, "replay_roots": REPLAY_ROOTS,
     }
-    (out_dir / "scoring-receipt.json").write_text(json.dumps(receipt, indent=1, sort_keys=True) + "\n")
-    return receipt
+    intent_sha = _write_json_exclusive(out_dir / "intent.json", intent)
+    try:
+        rows = []
+        with (Path(predictions_dir) / "screen.jsonl").open() as fh:
+            for line in fh:
+                if line.strip():
+                    try:
+                        rows.append(json.loads(line))
+                    except ValueError as exc:
+                        raise ScoringStop("malformed screen.jsonl row") from exc
+        result = evaluate_predictions(EVAL_GRID, rows, bootstrap_draws=BOOTSTRAP_DRAWS,
+                                      replay_roots=REPLAY_ROOTS, run_checks=run_checks)
+        result["clearance"] = {**meta, "artifact_binding": artifacts}
+        result["first_computation_utc"] = _iso(start)
+        result["publication_utc"] = meta["publication_utc"]
+        result["attempt"] = {"intent_sha256": intent_sha, "one_attempt": True, "retry": False}
+        result_sha = _write_json_exclusive(out_dir / "scoring-result.json", result)
+        receipt = {
+            "schema": SCHEMA, "scorer_commit": meta["scorer_commit"],
+            "prediction_commit": meta["prediction_commit"], "status": "SCORED",
+            "first_computation_utc": _iso(start), "files": {
+                "intent.json": intent_sha, "scoring-result.json": result_sha},
+            "private_training_sha256": artifacts["private_training_sha256"],
+            "private_fits_sha256": artifacts["private_fits_sha256"],
+        }
+        receipt_sha = _write_json_exclusive(out_dir / "scoring-receipt.json", receipt)
+        terminal = {"schema": SCHEMA, "status": "SCORED", "first_computation_utc": _iso(start),
+                    "finished_utc": _iso(_utc_now()), "receipt_sha256": receipt_sha,
+                    "result_sha256": result_sha, "intent_sha256": intent_sha,
+                    "files": ["intent.json", "scoring-result.json", "scoring-receipt.json"]}
+        terminal_sha = _write_json_exclusive(out_dir / "terminal.json", terminal)
+        return {**receipt, "terminal_sha256": terminal_sha}
+    except BaseException as exc:
+        terminal = {"schema": SCHEMA, "status": "FAILED",
+                    "first_computation_utc": _iso(start), "finished_utc": _iso(_utc_now()),
+                    "intent_sha256": intent_sha, "error": repr(exc)[:1000],
+                    "partial_files": sorted(p.name for p in out_dir.iterdir()),
+                    "preserved": True, "retry": False}
+        try:
+            _write_json_exclusive(out_dir / "terminal.json", terminal)
+        except Exception:
+            pass
+        raise
 
 
 def main(argv=None) -> int:
@@ -893,21 +1029,20 @@ def main(argv=None) -> int:
     s.add_argument("--prediction-commit", required=True)
     s.add_argument("--screen-sha256", required=True)
     s.add_argument("--receipt-sha256", required=True)
+    s.add_argument("--sums-sha256", required=True)
     s.add_argument("--terminal-sha256", required=True)
     s.add_argument("--clearance", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--repo-root", default=str(Path(__file__).resolve().parents[2]))
-    s.add_argument("--bootstrap-draws", type=int, default=BOOTSTRAP_DRAWS)
-    s.add_argument("--replay-roots", type=int, default=REPLAY_ROOTS)
     args = parser.parse_args(argv)
     digests = {"screen.jsonl": args.screen_sha256,
                "prediction-receipt.json": args.receipt_sha256,
+               "SHA256SUMS": args.sums_sha256,
                "attempt-01.terminal.json": args.terminal_sha256}
     try:
         res = score_cleared(Path(args.predictions_dir), args.prediction_commit, digests,
                             Path(args.clearance), Path(args.out),
-                            repo_root=Path(args.repo_root), bootstrap_draws=args.bootstrap_draws,
-                            replay_roots=args.replay_roots)
+                            repo_root=Path(args.repo_root))
     except ScoringStop as exc:
         print(f"REFUSED: {exc}")
         return 2
