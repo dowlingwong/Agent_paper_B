@@ -1,4 +1,4 @@
-# Paper B §4A · variance pilot F and X · stage record v2 (16 Dec 2026, DRAFT, pins open)
+# Paper B §4A · variance pilot F and X · stage record v2 (16 Dec 2026)
 
 Case 20261216-b-4a-variance-pilot-v2. Design v1.0, case 20261216-b-4a-matched-design-v1, accepted 16 Dec 2026. Supersedes v1 (request digest 322d4ecaa9e3…, REVISE). Nothing is reserved or launched.
 
@@ -11,7 +11,7 @@ Under R1-BC-STAGE-SCOPE (author, 16 Dec 2026) one ACCEPT and one PLAN row cover 
 | Run | 56 new starts, 8 per task, seven T0 tasks, arms F and X: 112 campaigns; first pair as production check (section 7) | Compute |
 | Audit | ten paired seeds per start, at the start configuration and at both final configurations | Compute |
 | Read and analyse | the blinded summary only: centred variance, failure, missingness and support counts, N for the confirmation | Coordinator, then one Science verdict |
-| Publish | stage record, pins, receipts, ledgers without outcome values, the blinded summary, costs, all failures | Coordinator |
+| Publish | stage record, pins, receipts, digests of the campaign and ledger records, the blinded summary, costs, all failures | Coordinator |
 | Stays sealed | every campaign outcome and audit value, per campaign, per arm and as a mean, sign or interval of F − X | until the confirmation is complete, then by its own stage |
 
 Purpose: size the confirmation. Pilot starts never enter it. The prediction to be confirmed later is a positive equal-task mean F − X.
@@ -56,7 +56,12 @@ Donor support fails by counts alone: fine map 10 of 24 reachable cells and 14 of
 | Constants | G2 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93 |
 | Harness | 9bb416805175149eb87b71f28d77530572aa4bce |
 | Code on main | 974f215c081b0fa46dbe215d45f17586ca9c52ef |
-| Pin files, manifests, wrappers | @PINS@ |
+| Pin file, all 112 campaigns | 2536f12fb2e40a455228b543525bb74490d6fb55f812c8c9aa51a1ea04f0ecb3 |
+| Pin file, first pair | 26ed4d2cae12cad5ce384907f9f45e9fd1f545b69dd5ce5904659c95b57208a3; differs only in the admitted ids (2) and the audit fits (40) |
+| Ordered manifest digests | all: 936b8e0d4c9400154e093da66cf35f2bb626bc6a737dce7cc12f578bb9536c89; first pair: 49cf44e5f52004b45bf17a5c1d79d5ba9799bd16b6644c7aba15324ce0039262 |
+| Launch wrapper, lease wrapper | d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b, 9e00c86d6727c6c16a82169f113f9384456339de4176374b256ee7ffbcb8a201 |
+| Job entry point, start check | @JOB@, e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124 |
+| Scripts: first pair, continuation, resume, audit, summary, publication | c4b6eace…, b4881760…, @RESUME@, 115ea1c2…, 72b38578…, @PUB@; full digests in the evidence file |
 | Output root | `/work/dwong/pbc-20261216-19-a4` |
 
 Campaign: 20 charged runs, 80 manager requests, two verify runs. Both arms run the released controller; only the forecast source differs.
@@ -72,6 +77,8 @@ Campaign: 20 charged runs, 80 manager requests, two verify runs. Both arms run t
 | Audit CPU-hours | 4.3 | within the 4.3 | 4.3 |
 
 The 224 runs and 896 requests are the retry column, at most 10 % of the first attempts. They are part of the requested total, not an addition to it. Central expectation: 7.9 pair-hours and 1.84 audit CPU-hours. At a limit the batch stops and reports.
+
+An audit interrupted by the host may be repeated once from the beginning, with the same seeds, inside the same 4.3 CPU-hours; the CPU time already used counts. Only the complete audit is used. The interrupted one stays sealed and is compared by digest only.
 
 Storage: 110 MiB and 26,196 entries expected. Before every start and resume the root must have twice the remaining need in free bytes and in free entries.
 

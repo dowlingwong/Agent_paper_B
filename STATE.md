@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | `local/20261216-19` §4A confirmation: arm L, roster generator, frozen analysis program | accepted and on main: … -15, -16, -17 with -18 (974f215c0) |
-| **Compute** | **`compute/20261216-21` §4A root, final pins, start scripts (includes -20)**; Kev fold fits (11 of 27 at 16:03, 13.9 of 20 GPU-h projected), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -18, -19 items 3 and 4; -07 STOP |
+| **Compute** | **`compute/20261216-22` §4A resume boundary and one scripted run of the real scripts**; Kev fold fits (13 of 27 at 17:08), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -21; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
 | **Science** | LeadingOnes B scoring v6 REVISE 15:47 (three points), v7 in final tests; next:, §4A pilot v2 after local -18 and compute -19 | scoring v1 to v5 REVISE, §4A pilot v1 REVISE; nothing started under any of them |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17:50 — Compute -21 accepted except for one blocker:** resume used the pins of all 112 campaigns also for the first pair. Card -22 (small fix, scripted run of the real scripts). §4A v2 goes to Science after that.
 
 **17:48 — Compute -21 delivered** (be619a38a): §4A root, both pin files, scripts, 112 manifest digests, 35 of 35 checks; in acceptance, then Science case 4A v2. **LeadingOnes scoring v7** operator tests 247 of 247 on deepthought; submitted to Science. Kev fits 13 of 27.
 
