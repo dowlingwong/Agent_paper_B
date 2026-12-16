@@ -1,0 +1,84 @@
+{
+ "features": [
+  "remaining_worker_credits",
+  "manager_calls",
+  "incumbent_metric",
+  "recorded_gain_sigma",
+  "previous_keeps",
+  "trials_since_last_keep",
+  "recent_increment_1",
+  "recent_increment_2",
+  "recent_increment_3",
+  "history_length",
+  "missing_trials_since_last_keep",
+  "missing_recent_increment_1",
+  "missing_recent_increment_2",
+  "missing_recent_increment_3",
+  "mode_is_second"
+ ],
+ "history_source": "pre_action_ledger",
+ "input_record": {
+  "files": {
+   "dev.inputs.jsonl": {
+    "sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+    "status": "present_verified"
+   },
+   "dev.targets.jsonl": {
+    "sha256": "2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae",
+    "status": "present_verified"
+   },
+   "exclusions.jsonl": {
+    "manifest_sha256": "c01d2aaf1eeb70ed33836e390283ba2addaedc48de0a140ab75afe039cfed87b",
+    "status": "missing_recorded"
+   },
+   "train.inputs.jsonl": {
+    "sha256": "df983c813a81bf149327c15a42fde40607374c3a737d01b519ee842e84adb35f",
+    "status": "present_verified"
+   },
+   "train.targets.jsonl": {
+    "sha256": "eaa243ce046685f74a38253eed38bac18d99223b5afa5f8b8049a074a7ca782d",
+    "status": "present_verified"
+   }
+  },
+  "manifest_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+  "sweep2_table_meta": {
+   "allowed_instance_count": 72,
+   "build_json_path": "/work/dwong/s2_audit_20261122/table/build.json",
+   "build_json_sha256": "bbb2a95cef1edfb1e3767eb66b841c54626235b1e3b719529e4b53f37d3dda92",
+   "proposals_path": "/work/dwong/s2_audit_20261122/table/proposals.jsonl",
+   "proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+   "rows": 2529,
+   "source": "sweep2",
+   "table_dir": "/work/dwong/s2_audit_20261122/table"
+  },
+  "train_inputs_sha256": "df983c813a81bf149327c15a42fde40607374c3a737d01b519ee842e84adb35f",
+  "train_targets_sha256": "eaa243ce046685f74a38253eed38bac18d99223b5afa5f8b8049a074a7ca782d"
+ },
+ "k_neighbors": 20,
+ "mode": "reduced",
+ "model_file": "model.json",
+ "model_sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d",
+ "modes": [
+  "append_only_summary",
+  "none"
+ ],
+ "no_comparison": true,
+ "no_score": true,
+ "no_tuning": true,
+ "roster_manifest_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+ "schema": "paperb_a4_reduced_x_fit/v1",
+ "shrinkage": 10,
+ "starts": 42,
+ "status": "FIT",
+ "tasks": [
+  "digits_mlp",
+  "openml_breast_w",
+  "openml_climate",
+  "openml_credit_approval",
+  "openml_ionosphere",
+  "openml_sonar",
+  "tabular_mlp"
+ ],
+ "training_row_sha256": "7fc2ad8b9fe98fb85c91baed6017a77ecc45b6db1c8043f42346413e10c8fb4e",
+ "training_rows": 757
+}
