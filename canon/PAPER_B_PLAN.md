@@ -16,6 +16,13 @@ learns about the current proposal. Paper C holds that immediate information fixe
 one-step control suffices and trains Kev to identify where looking ahead pays off. B supplies
 the immediate comparator and split definitions. C needs its own continuation labels and test roots.
 
+**Scope frozen · R1-BC-ICML-FOCUS.** Keep the three shared questions fixed. Paper B has first
+claim on compute for the matched edit comparison, paired terminal audits and submission checks.
+On independent starts, report forecast skill, priced action value and terminal gain separately,
+including failures to transfer. L2–L3 and the model studies serve that question. They cannot delay
+the L1 comparison. Apply the [resource priority](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#research-scope-and-resource-priority)
+to all work below.
+
 **ICML 2027 priority.** The missing evidence concerns the value of the current edit on new starts.
 First measure whether a strong forecaster uses it, changes decisions and improves priced outcomes.
 Then test the most informative feasible whole-policy contrast on fresh starts. Keep the existing

@@ -50,10 +50,37 @@ service leases, in-flight attempts and charges without submission. Preserve loca
 receipts. If a link or job is unresolved, isolate that line and continue independent desk work.
 Confirm that an adapter reads the published role and uses the intended model before resuming.
 
+### Research scope and resource priority
+
+**R1-BC-ICML-FOCUS · 16 December 2026.** Freeze new directions until the author changes
+scope. Apply this rule to every priority table and follow-up below. For each proposed block,
+identify which of the [three questions](#the-three-research-questions) it answers and what
+comparison or evidence gap it resolves. Leave unrelated ideas off the queue. Use existing
+cards and stage records. This adds no approval step.
+
+- **Paper B first.** After restart, start the grouped development audit, matched §4A design,
+  M1 feasibility and manuscript evidence table in parallel. Protect equipment and service time
+  for feasible paired starts, independent terminal audits and reproduction. Report separately
+  whether edit information improves RPS over the task prior and matched context, changes
+  priced actions under a fixed rule, and improves the whole search. An unchanged action or
+  worse terminal outcome is informative. Keep L1 first. No additional teacher, task or sweep
+  is a prerequisite.
+- **Paper C in parallel.** Advance the reduction conditions, counterexamples and small exact
+  checks of horizon dependence and critical decisions. Use spare CPU first. Before assigning
+  a low-cost block, check that it fits outside B's current and planned GPU, CPU, inference,
+  storage and audit commitments. If uncertain, keep C on theory and defer that block. Finish
+  any active protected work safely. Do not start another C block that would delay B. Defer
+  large SGD-DL runs, M4 collection, Kev training and trajectory RL while B has priority.
+- **Additional machine.** Use the [dual V100 checks](../../../canon/COMPUTE.md#dual-v100-qualification)
+  before counting capacity. Once verified, try B's cleared CPU work and single-card development
+  checks first. Preserve existing host pins and paired hardware requirements. B can proceed
+  on other qualified hosts without waiting for this machine.
+
 ### Paper B submission priorities
 
 **16 December 2026 · R1-BC-MODEL-STUDIES.** This is the work order after an explicit owner
-restart. It supersedes earlier priority tables. Preserve R1-SUBMISSION-MIN, R1-STEP-ORDER and
+restart, subject to the [scope freeze and resource priority](#research-scope-and-resource-priority).
+It supersedes earlier priority tables. Preserve R1-SUBMISSION-MIN, R1-STEP-ORDER and
 the single [Science role and three tiers](../../../canon/SCIENTIFIC_AUTHORITY.md). Priority
 allocates resources. Tier controls how evidence is handled. A P0 diagnostic is still exploratory.
 
@@ -78,8 +105,8 @@ adapter, D.3c repair or C fork cannot consume B's only viable execution slot.
 | P0 · CPU controls | Local | Finish B's LeadingOnes launch inputs, preserve the prediction freeze and score only after clearance. Carry §4C proof and proxy checks in parallel. Neither a toy check nor an offline replay answers the live question. |
 | P0 · Manuscript | Writer | Build the eight-page argument and evidence inventory from released C1, C2, the C3 gate and D.3 now available. Update each claim once Science returns a verdict. Preserve non-pass, uncertainty, costs and missing comparisons. |
 | P1 · Incremental evidence | Science | If §4F finds stable action differences, cost its distinct four-policy comparison. Qualify M2 only for an informative teacher. Run a small M3 proposer pilot if its interface is ready. Allow C's separate CPU controls on spare capacity. |
-| P2 · Extensions | Coordinator | Fit M3 transfer collection, §4B budget changes, autoresearch starting quality, Kev-Return, descriptive D.3c, SGD-DL and M4 into capacity left by P0/P1. Reconcile any existing D.3c jobs and obligations first. No displacement of the B live test. |
-| P3 · Conditional | Science | Consider a multi-teacher combination, Nemotron Super, differentiable bilevel optimization and later Q3 work only if the corresponding simpler comparisons justify the cost. Preserve Q3 eligibility. |
+| P2 · Extensions | Coordinator | Fit M3 transfer collection, §4B budget changes, autoresearch starting quality, Kev-Return, descriptive D.3c and low-cost SGD-DL or M4 design checks into capacity left by P0/P1. Reconcile any existing D.3c jobs and obligations first. No displacement of the B live test. |
+| P3 · Conditional | Science | Keep earlier suggestions for additional teachers, differentiable bilevel optimization and Q3 training off the active schedule. Preserve Q3 eligibility and the scope freeze. |
 
 **If only one new B campaign fits**, spend it on the §4A test when support and precision permit.
 If infeasible, retain the failure reason and choose a feasible §4F comparison on its own merits.

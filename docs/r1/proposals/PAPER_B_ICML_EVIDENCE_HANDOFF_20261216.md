@@ -6,6 +6,12 @@ Use [submission priorities](../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#pap
 and [the operating rule](../../../canon/SCIENTIFIC_AUTHORITY.md). R1-BC-MODEL-STUDIES adds four
 studies to R1-BC-GENERALIZATION and R1-BC-RESEARCH-QUESTIONS.
 
+**R1-BC-ICML-FOCUS.** The [three questions](../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#the-three-research-questions)
+are fixed. Apply [B's resource priority](../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#research-scope-and-resource-priority)
+on restart. C can pursue theory and low-cost experiments on spare capacity. Exclude the
+[dual V100 machine](../../../canon/COMPUTE.md#dual-v100-qualification) from capacity estimates
+until Compute verifies it. Its availability does not gate B.
+
 ## What would strengthen the paper most?
 
 For new starts of familiar tasks, does a forecast tied to the actual edit change decisions and
@@ -30,8 +36,9 @@ the original contrast families and the closed gate and C1 reads.
 - Keep §4F selector comparisons separate. If Kev-Pred and Kev-Decision coincide, report it.
   If they differ, size the paired comparison. Do not select policies using test performance.
 - M2 adds one qualified teacher at a time to direct supervised training. M3 pilots a second
-  proposer before any new collection at scale. M4 uses separate C roots and measured continuation
-  gains. Retain direct training without a teacher if there is no incremental signal.
+  proposer before any new collection at scale. Limit M4 to low-cost design checks during B's
+  submission work. Eventual evaluation needs separate C roots and measured continuation gains.
+  Retain direct training without a teacher if there is no incremental signal.
 - Report scientific failures and inconclusive results. Never use a diagnostic as retrospective
   confirmation. A shortage of independent pairs constrains the claim regardless of edit count.
 
