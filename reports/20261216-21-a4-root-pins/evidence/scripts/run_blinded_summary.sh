@@ -1,0 +1,13 @@
+#!/bin/bash
+# §4A blinded variance summary (centred quantities only; mandatory roster).
+# Usage: run_blinded_summary.sh <launcher_job_id> <audit_records.json> <out_summary.json>
+set -euo pipefail
+ROOT=/work/dwong/pbc-20261216-19-a4
+JOB_ID="${1:-}"
+if [ -z "$JOB_ID" ]; then echo "STOP: launcher job id is required" >&2; exit 64; fi
+shift
+exec /home/dwong/anaconda3/bin/python3 -B "$ROOT/lease_runner.py" \
+  --pins "$ROOT/pins-full.json" --observed "$ROOT/observed.json" \
+  --lock-dir "$ROOT/r1_locks" --record-dir "$ROOT/lease-records" \
+  --job-id "$JOB_ID" -- \
+  /home/dwong/anaconda3/bin/python3 -B "$ROOT/launch_wrapper.py" job summary "$JOB_ID" "$@"

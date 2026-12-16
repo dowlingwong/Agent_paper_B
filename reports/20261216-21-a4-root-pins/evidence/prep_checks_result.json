@@ -1,0 +1,363 @@
+{
+ "checks": {
+  "at_rest_record_refused": {
+   "detail": {
+    "error": "the declared lease is not held (observed lease must be true)",
+    "error_type": "ChunkStop",
+    "refused": true
+   },
+   "ok": true
+  },
+  "batch_missing_job_id_refused": {
+   "detail": {
+    "error": "launcher job_id is required; the batch does not start without it",
+    "error_type": "BatchError",
+    "refused": true
+   },
+   "ok": true
+  },
+  "binding_files_verify": {
+   "detail": {
+    "ok": true,
+    "verified": {
+     "donor_counts": {
+      "path": "/work/dwong/pbc-20261216-19-a4/donor_counts_by_cell_and_fold.json",
+      "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+     },
+     "folds": {
+      "path": "/work/dwong/pbc-20261216-19-a4/folds.json",
+      "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+     },
+     "seed_registry": {
+      "path": "/work/dwong/pbc-20261216-19-a4/roster.json",
+      "sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb"
+     },
+     "x_model": {
+      "path": "/work/dwong/pbc-20261216-19-a4/x_model.json",
+      "sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     }
+    }
+   },
+   "ok": true
+  },
+  "changed_binding_refused": {
+   "detail": {
+    "error": "input binding file x_model sha256 d4a584f0bfbc607214063dc0ad3cac6eba67b0a9f52f8fb00fdff844f86c95fe differs from pinned cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d at /tmp/pbc-20261216-21-prep/tmp/x_model_changed.json",
+    "error_type": "RunnerError",
+    "refused": true
+   },
+   "ok": true
+  },
+  "dryrun_common_manifest_digests": {
+   "detail": {
+    "common": [
+     [
+      "digits_mlp__s11000001",
+      "F"
+     ],
+     [
+      "digits_mlp__s11000001",
+      "X"
+     ]
+    ],
+    "common_count": 2,
+    "common_match": true,
+    "first_subset_of_full": true
+   },
+   "ok": true
+  },
+  "dryrun_counts": {
+   "detail": {
+    "first": 2,
+    "full": 112
+   },
+   "ok": true
+  },
+  "dryrun_first_pair_are_first_two": {
+   "detail": [
+    "digits_mlp__s11000001:F",
+    "digits_mlp__s11000001:X"
+   ],
+   "ok": true
+  },
+  "dryrun_full_unique_digests": {
+   "detail": null,
+   "ok": true
+  },
+  "dryrun_schema": {
+   "detail": null,
+   "ok": true
+  },
+  "first_pair_ids": {
+   "detail": [
+    "digits_mlp__s11000001:F",
+    "digits_mlp__s11000001:X"
+   ],
+   "ok": true
+  },
+  "observed_at_rest_lease_false": {
+   "detail": false,
+   "ok": true
+  },
+  "observed_host_class": {
+   "detail": {
+    "model": "NVIDIA L40S",
+    "proposer_model": "gemma4_31b",
+    "real_host": "deepthought2"
+   },
+   "ok": true
+  },
+  "pin_files_differ_only_admissible_and_audit_fits": {
+   "detail": [
+    "admissible_campaign_ids",
+    "limits"
+   ],
+   "ok": true
+  },
+  "pins-first-pair.json_admissible": {
+   "detail": 2,
+   "ok": true
+  },
+  "pins-first-pair.json_bindings": {
+   "detail": {
+    "donor_counts": {
+     "path": "/work/dwong/pbc-20261216-19-a4/donor_counts_by_cell_and_fold.json",
+     "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+    },
+    "folds": {
+     "path": "/work/dwong/pbc-20261216-19-a4/folds.json",
+     "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+    },
+    "seed_registry": {
+     "path": "/work/dwong/pbc-20261216-19-a4/roster.json",
+     "sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb"
+    },
+    "x_model": {
+     "path": "/work/dwong/pbc-20261216-19-a4/x_model.json",
+     "sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+    }
+   },
+   "ok": true
+  },
+  "pins-first-pair.json_code_commit": {
+   "detail": "974f215c081b0fa46dbe215d45f17586ca9c52ef",
+   "ok": true
+  },
+  "pins-first-pair.json_cpu_affinity": {
+   "detail": {
+    "cpu_affinity": "80-87",
+    "route": "80-87"
+   },
+   "ok": true
+  },
+  "pins-first-pair.json_limits": {
+   "detail": {
+    "actual": {
+     "audit_cpu_hours": 4.3,
+     "audit_fits": 40,
+     "bounded_pair_hours_per_campaign": 0.22410714285714287,
+     "charged_runs_first": 2240,
+     "charged_runs_retry": 224,
+     "manager_request_timeout_s": 600.0,
+     "manager_requests_first": 8960,
+     "manager_requests_retry": 896,
+     "max_attempts": 2,
+     "pair_hours_first": 25.1,
+     "pair_hours_retry": 2.5
+    },
+    "expected": {
+     "audit_cpu_hours": 4.3,
+     "audit_fits": 40,
+     "bounded_pair_hours_per_campaign": 0.22410714285714287,
+     "charged_runs_first": 2240,
+     "charged_runs_retry": 224,
+     "manager_request_timeout_s": 600.0,
+     "manager_requests_first": 8960,
+     "manager_requests_retry": 896,
+     "max_attempts": 2,
+     "pair_hours_first": 25.1,
+     "pair_hours_retry": 2.5
+    }
+   },
+   "ok": true
+  },
+  "pins-first-pair.json_no_tmp_path": {
+   "detail": null,
+   "ok": true
+  },
+  "pins-first-pair.json_paths": {
+   "detail": {
+    "batch_output_root": "/work/dwong/pbc-20261216-19-a4/batch-output",
+    "durable_root": "/work/dwong/pbc-20261216-19-a4",
+    "harness_root": "/ceph/dwong/pbc-20261216-16-a4/harness",
+    "observed_path": "/work/dwong/pbc-20261216-19-a4/observed.json",
+    "repo_root": "/work/dwong/pbc-20261216-19-a4/src"
+   },
+   "ok": true
+  },
+  "pins-first-pair.json_raw_sha_known": {
+   "detail": "26ed4d2cae12cad5ce384907f9f45e9fd1f545b69dd5ce5904659c95b57208a3",
+   "ok": true
+  },
+  "pins-first-pair.json_wrapper_and_lease": {
+   "detail": {
+    "launch_wrapper": {
+     "path": "/work/dwong/pbc-20261216-19-a4/launch_wrapper.py",
+     "sha256": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b"
+    },
+    "lease_runner": {
+     "path": "/work/dwong/pbc-20261216-19-a4/lease_runner.py",
+     "sha256": "9e00c86d6727c6c16a82169f113f9384456339de4176374b256ee7ffbcb8a201"
+    }
+   },
+   "ok": true
+  },
+  "pins-full.json_admissible": {
+   "detail": 112,
+   "ok": true
+  },
+  "pins-full.json_bindings": {
+   "detail": {
+    "donor_counts": {
+     "path": "/work/dwong/pbc-20261216-19-a4/donor_counts_by_cell_and_fold.json",
+     "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+    },
+    "folds": {
+     "path": "/work/dwong/pbc-20261216-19-a4/folds.json",
+     "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+    },
+    "seed_registry": {
+     "path": "/work/dwong/pbc-20261216-19-a4/roster.json",
+     "sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb"
+    },
+    "x_model": {
+     "path": "/work/dwong/pbc-20261216-19-a4/x_model.json",
+     "sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+    }
+   },
+   "ok": true
+  },
+  "pins-full.json_code_commit": {
+   "detail": "974f215c081b0fa46dbe215d45f17586ca9c52ef",
+   "ok": true
+  },
+  "pins-full.json_cpu_affinity": {
+   "detail": {
+    "cpu_affinity": "80-87",
+    "route": "80-87"
+   },
+   "ok": true
+  },
+  "pins-full.json_limits": {
+   "detail": {
+    "actual": {
+     "audit_cpu_hours": 4.3,
+     "audit_fits": 2240,
+     "bounded_pair_hours_per_campaign": 0.22410714285714287,
+     "charged_runs_first": 2240,
+     "charged_runs_retry": 224,
+     "manager_request_timeout_s": 600.0,
+     "manager_requests_first": 8960,
+     "manager_requests_retry": 896,
+     "max_attempts": 2,
+     "pair_hours_first": 25.1,
+     "pair_hours_retry": 2.5
+    },
+    "expected": {
+     "audit_cpu_hours": 4.3,
+     "audit_fits": 2240,
+     "bounded_pair_hours_per_campaign": 0.22410714285714287,
+     "charged_runs_first": 2240,
+     "charged_runs_retry": 224,
+     "manager_request_timeout_s": 600.0,
+     "manager_requests_first": 8960,
+     "manager_requests_retry": 896,
+     "max_attempts": 2,
+     "pair_hours_first": 25.1,
+     "pair_hours_retry": 2.5
+    }
+   },
+   "ok": true
+  },
+  "pins-full.json_no_tmp_path": {
+   "detail": null,
+   "ok": true
+  },
+  "pins-full.json_paths": {
+   "detail": {
+    "batch_output_root": "/work/dwong/pbc-20261216-19-a4/batch-output",
+    "durable_root": "/work/dwong/pbc-20261216-19-a4",
+    "harness_root": "/ceph/dwong/pbc-20261216-16-a4/harness",
+    "observed_path": "/work/dwong/pbc-20261216-19-a4/observed.json",
+    "repo_root": "/work/dwong/pbc-20261216-19-a4/src"
+   },
+   "ok": true
+  },
+  "pins-full.json_raw_sha_known": {
+   "detail": "2536f12fb2e40a455228b543525bb74490d6fb55f812c8c9aa51a1ea04f0ecb3",
+   "ok": true
+  },
+  "pins-full.json_wrapper_and_lease": {
+   "detail": {
+    "launch_wrapper": {
+     "path": "/work/dwong/pbc-20261216-19-a4/launch_wrapper.py",
+     "sha256": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b"
+    },
+    "lease_runner": {
+     "path": "/work/dwong/pbc-20261216-19-a4/lease_runner.py",
+     "sha256": "9e00c86d6727c6c16a82169f113f9384456339de4176374b256ee7ffbcb8a201"
+    }
+   },
+   "ok": true
+  },
+  "root_files_present": {
+   "detail": [],
+   "ok": true
+  },
+  "scripts_missing_job_id_refused": {
+   "detail": {
+    "make_publication_list.sh": {
+     "returncode": 64,
+     "stderr": "STOP: launcher job id is required",
+     "stdout": ""
+    },
+    "resume_after_stop.sh": {
+     "returncode": 64,
+     "stderr": "STOP: launcher job id is required",
+     "stdout": ""
+    },
+    "run_audit.sh": {
+     "returncode": 64,
+     "stderr": "STOP: launcher job id is required",
+     "stdout": ""
+    },
+    "run_blinded_summary.sh": {
+     "returncode": 64,
+     "stderr": "STOP: launcher job id is required",
+     "stdout": ""
+    },
+    "start_continuation.sh": {
+     "returncode": 64,
+     "stderr": "STOP: launcher job id is required",
+     "stdout": ""
+    },
+    "start_first_pair.sh": {
+     "returncode": 64,
+     "stderr": "STOP: launcher job id is required",
+     "stdout": ""
+    }
+   },
+   "ok": true
+  },
+  "src_clean": {
+   "detail": "",
+   "ok": true
+  },
+  "src_head": {
+   "detail": "974f215c081b0fa46dbe215d45f17586ca9c52ef",
+   "ok": true
+  }
+ },
+ "errors": [],
+ "ok": true
+}
