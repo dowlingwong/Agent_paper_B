@@ -1,0 +1,8 @@
+normal_end: PASS {"guardian_gone": true, "locks_free": true, "no_timeout": true, "observed_at_rest": true, "rc_matches": true, "release_child_returncode": true, "release_record_written": true}
+command_fails: PASS {"guardian_gone": true, "locks_free": true, "no_timeout": true, "observed_at_rest": true, "rc_matches": true, "release_child_returncode": true, "release_record_written": true}
+sigterm_wrapper: PASS {"command_and_child_gone": true, "guardian_gone": true, "locks_free": true, "observed_at_rest": true, "release_record_written": true, "signal_forwarded_recorded": true, "started": true, "wrapper_rc_nonzero_after_signal": true}
+sigint_wrapper: PASS {"command_and_child_gone": true, "guardian_gone": true, "locks_free": true, "observed_at_rest": true, "release_record_written": true, "signal_forwarded_recorded": true, "started": true, "wrapper_rc_nonzero_after_signal": true}
+sighup_wrapper: PASS {"command_and_child_gone": true, "guardian_gone": true, "locks_free": true, "observed_at_rest": true, "release_record_written": true, "signal_forwarded_recorded": true, "started": true, "wrapper_rc_nonzero_after_signal": true}
+sigkill_wrapper: PASS {"command_and_child_gone": true, "locks_free_after_kill": true, "observed_equals_running_record": true, "observed_stale_lease_true": true, "stale_refused_and_preserved": true, "started": true}
+second_wrapper: PASS {"command_and_child_gone": true, "first_still_running": true, "locks_free": true, "locks_still_held": true, "observed_at_rest": true, "release_record_written": true, "second_refusal_preserved_running_record": true, "second_refused": true, "started": true}
+ALL_PASS=True results=/tmp/pbc-20261216-20-lease-signals-a5/out/results.json sha256=a93a6fa33f66107c90be6dc2b7bf4a83d07f998eee1e0a59a38ad60532dde353

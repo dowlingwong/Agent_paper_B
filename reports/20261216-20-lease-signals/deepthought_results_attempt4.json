@@ -1,0 +1,790 @@
+{
+ "all_pass": false,
+ "cases": [
+  {
+   "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+   "case": "normal_end",
+   "checks": {
+    "guardian_gone": true,
+    "locks_free": true,
+    "no_timeout": true,
+    "observed_at_rest": true,
+    "rc_matches": true,
+    "release_child_returncode": true,
+    "release_record_written": true
+   },
+   "guardian_alive_after": false,
+   "lock_probes_after": [
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    },
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    }
+   ],
+   "locks_free_after": [
+    true,
+    true
+   ],
+   "observed_after": {
+    "lease": false,
+    "restored_at_rest_exact": true,
+    "sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895"
+   },
+   "pass": true,
+   "release_doc": {
+    "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "child_returncode": 0,
+    "command": [
+     "/bin/sh",
+     "-c",
+     "echo normal-ok; exit 0"
+    ],
+    "ended_utc": "2026-12-16T15:54:51Z",
+    "guardian_grace_seconds": 1.0,
+    "job_id": "normal_end",
+    "lease_guardian_pid": 2435680,
+    "lease_wrapper_pid": 2435673,
+    "leases": [
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:50Z",
+       "holder_pid": 2435673,
+       "holder_start_ticks": 1031844949,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/normal_end/locks/GPU-test-prop.lock",
+       "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168512,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/normal_end/locks/GPU-test-prop.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:50Z",
+      "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+     },
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:50Z",
+       "holder_pid": 2435673,
+       "holder_start_ticks": 1031844949,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/normal_end/locks/GPU-test-side.lock",
+       "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168513,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/normal_end/locks/GPU-test-side.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:51Z",
+      "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+     }
+    ],
+    "observed_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/normal_end/observed.json",
+    "observed_restored_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "process_group_cleanup": "command runs in its own session; wrapper forwards SIGTERM/SIGHUP/SIGINT to it; PR_SET_PDEATHSIG=SIGTERM wakes the guardian if the wrapper dies, which forwards SIGTERM and escalates SIGKILL after the grace period (children that create a new session can escape and are named in tests)",
+    "running_record_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/normal_end/records/lease-running-normal_end-2026-12-16T155450Z.json",
+    "running_record_sha256": "f421ff7a58c8ec2c226ac7ffc067eb529574cd3cc2ba4732c5c5e54ee981648c",
+    "schema": "paperb_a4_lease_runner/v2",
+    "started_utc": "2026-12-16T15:54:50Z",
+    "wrapper_signals_received": []
+   },
+   "release_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/normal_end/records/lease-release-normal_end-2026-12-16T155450Z.json",
+   "root": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/normal_end",
+   "running_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/normal_end/records/lease-running-normal_end-2026-12-16T155450Z.json",
+   "running_record_sha256": "f421ff7a58c8ec2c226ac7ffc067eb529574cd3cc2ba4732c5c5e54ee981648c",
+   "wrapper_pid": 2435673,
+   "wrapper_rc": 0,
+   "wrapper_stderr": "",
+   "wrapper_stdout": "normal-ok\n",
+   "wrapper_timeout": false
+  },
+  {
+   "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+   "case": "command_fails",
+   "checks": {
+    "guardian_gone": true,
+    "locks_free": true,
+    "no_timeout": true,
+    "observed_at_rest": true,
+    "rc_matches": true,
+    "release_child_returncode": true,
+    "release_record_written": true
+   },
+   "guardian_alive_after": false,
+   "lock_probes_after": [
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    },
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    }
+   ],
+   "locks_free_after": [
+    true,
+    true
+   ],
+   "observed_after": {
+    "lease": false,
+    "restored_at_rest_exact": true,
+    "sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895"
+   },
+   "pass": true,
+   "release_doc": {
+    "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "child_returncode": 7,
+    "command": [
+     "/bin/sh",
+     "-c",
+     "echo failing >&2; exit 7"
+    ],
+    "ended_utc": "2026-12-16T15:54:51Z",
+    "guardian_grace_seconds": 1.0,
+    "job_id": "command_fails",
+    "lease_guardian_pid": 2435700,
+    "lease_wrapper_pid": 2435692,
+    "leases": [
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:51Z",
+       "holder_pid": 2435692,
+       "holder_start_ticks": 1031845025,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/command_fails/locks/GPU-test-prop.lock",
+       "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168515,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/command_fails/locks/GPU-test-prop.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:51Z",
+      "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+     },
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:51Z",
+       "holder_pid": 2435692,
+       "holder_start_ticks": 1031845025,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/command_fails/locks/GPU-test-side.lock",
+       "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168516,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/command_fails/locks/GPU-test-side.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:51Z",
+      "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+     }
+    ],
+    "observed_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/command_fails/observed.json",
+    "observed_restored_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "process_group_cleanup": "command runs in its own session; wrapper forwards SIGTERM/SIGHUP/SIGINT to it; PR_SET_PDEATHSIG=SIGTERM wakes the guardian if the wrapper dies, which forwards SIGTERM and escalates SIGKILL after the grace period (children that create a new session can escape and are named in tests)",
+    "running_record_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/command_fails/records/lease-running-command_fails-2026-12-16T155451Z.json",
+    "running_record_sha256": "2e40a53bc40e09458b0998ad0c22f2ff5c33966bfe75c1f6397ec76bafe0ade4",
+    "schema": "paperb_a4_lease_runner/v2",
+    "started_utc": "2026-12-16T15:54:51Z",
+    "wrapper_signals_received": []
+   },
+   "release_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/command_fails/records/lease-release-command_fails-2026-12-16T155451Z.json",
+   "root": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/command_fails",
+   "running_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/command_fails/records/lease-running-command_fails-2026-12-16T155451Z.json",
+   "running_record_sha256": "2e40a53bc40e09458b0998ad0c22f2ff5c33966bfe75c1f6397ec76bafe0ade4",
+   "wrapper_pid": 2435692,
+   "wrapper_rc": 7,
+   "wrapper_stderr": "",
+   "wrapper_stdout": "failing\n",
+   "wrapper_timeout": false
+  },
+  {
+   "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+   "case": "sigterm_wrapper",
+   "checks": {
+    "command_and_child_gone": true,
+    "guardian_gone": true,
+    "locks_free": true,
+    "observed_at_rest": true,
+    "release_record_written": true,
+    "signal_forwarded_recorded": true,
+    "started": true,
+    "wrapper_rc_nonzero_after_signal": true
+   },
+   "command_child_pid": 2435720,
+   "command_child_pid_alive_after": false,
+   "command_pid": 2435719,
+   "command_pid_alive_after": false,
+   "guardian_alive_after": false,
+   "lock_probes_after": [
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    },
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    }
+   ],
+   "locks_free_after": [
+    true,
+    true
+   ],
+   "observed_after": {
+    "lease": false,
+    "restored_at_rest_exact": true,
+    "sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895"
+   },
+   "pass": true,
+   "release_doc": {
+    "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "child_returncode": 143,
+    "command": [
+     "/bin/sh",
+     "-c",
+     "echo $$ > \"$LEASE_TEST_CMD_PID\"; /bin/sh -c 'echo $$ > \"$LEASE_TEST_CHILD_PID\"; exec sleep 300'"
+    ],
+    "ended_utc": "2026-12-16T15:54:52Z",
+    "guardian_grace_seconds": 1.0,
+    "job_id": "sigterm_wrapper",
+    "lease_guardian_pid": 2435718,
+    "lease_wrapper_pid": 2435713,
+    "leases": [
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:52Z",
+       "holder_pid": 2435713,
+       "holder_start_ticks": 1031845100,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigterm_wrapper/locks/GPU-test-prop.lock",
+       "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168518,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigterm_wrapper/locks/GPU-test-prop.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:52Z",
+      "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+     },
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:52Z",
+       "holder_pid": 2435713,
+       "holder_start_ticks": 1031845100,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigterm_wrapper/locks/GPU-test-side.lock",
+       "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168519,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigterm_wrapper/locks/GPU-test-side.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:52Z",
+      "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+     }
+    ],
+    "observed_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigterm_wrapper/observed.json",
+    "observed_restored_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "process_group_cleanup": "command runs in its own session; wrapper forwards SIGTERM/SIGHUP/SIGINT to it; PR_SET_PDEATHSIG=SIGTERM wakes the guardian if the wrapper dies, which forwards SIGTERM and escalates SIGKILL after the grace period (children that create a new session can escape and are named in tests)",
+    "running_record_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigterm_wrapper/records/lease-running-sigterm_wrapper-2026-12-16T155452Z.json",
+    "running_record_sha256": "5cee5181f7ad0f537d93fffe425f6d771c1e570cd44bc3c9258684a22223461f",
+    "schema": "paperb_a4_lease_runner/v2",
+    "started_utc": "2026-12-16T15:54:52Z",
+    "wrapper_signals_received": [
+     15
+    ]
+   },
+   "release_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigterm_wrapper/records/lease-release-sigterm_wrapper-2026-12-16T155452Z.json",
+   "release_signals_received": [
+    15
+   ],
+   "root": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigterm_wrapper",
+   "running_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigterm_wrapper/records/lease-running-sigterm_wrapper-2026-12-16T155452Z.json",
+   "running_record_sha256": "5cee5181f7ad0f537d93fffe425f6d771c1e570cd44bc3c9258684a22223461f",
+   "started": true,
+   "wrapper_alive_before_signal": true,
+   "wrapper_pid": 2435713,
+   "wrapper_rc": 143,
+   "wrapper_stderr": "",
+   "wrapper_stdout": "",
+   "wrapper_timeout": false
+  },
+  {
+   "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+   "case": "sigint_wrapper",
+   "checks": {
+    "command_and_child_gone": true,
+    "guardian_gone": true,
+    "locks_free": true,
+    "observed_at_rest": true,
+    "release_record_written": true,
+    "signal_forwarded_recorded": true,
+    "started": true,
+    "wrapper_rc_nonzero_after_signal": true
+   },
+   "command_child_pid": 2435741,
+   "command_child_pid_alive_after": false,
+   "command_pid": 2435740,
+   "command_pid_alive_after": false,
+   "guardian_alive_after": false,
+   "lock_probes_after": [
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    },
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    }
+   ],
+   "locks_free_after": [
+    true,
+    true
+   ],
+   "observed_after": {
+    "lease": false,
+    "restored_at_rest_exact": true,
+    "sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895"
+   },
+   "pass": true,
+   "release_doc": {
+    "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "child_returncode": 130,
+    "command": [
+     "/bin/sh",
+     "-c",
+     "echo $$ > \"$LEASE_TEST_CMD_PID\"; /bin/sh -c 'echo $$ > \"$LEASE_TEST_CHILD_PID\"; exec sleep 300'"
+    ],
+    "ended_utc": "2026-12-16T15:54:53Z",
+    "guardian_grace_seconds": 1.0,
+    "job_id": "sigint_wrapper",
+    "lease_guardian_pid": 2435739,
+    "lease_wrapper_pid": 2435734,
+    "leases": [
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:52Z",
+       "holder_pid": 2435734,
+       "holder_start_ticks": 1031845174,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigint_wrapper/locks/GPU-test-prop.lock",
+       "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168521,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigint_wrapper/locks/GPU-test-prop.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:53Z",
+      "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+     },
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:52Z",
+       "holder_pid": 2435734,
+       "holder_start_ticks": 1031845174,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigint_wrapper/locks/GPU-test-side.lock",
+       "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168522,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigint_wrapper/locks/GPU-test-side.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:53Z",
+      "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+     }
+    ],
+    "observed_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigint_wrapper/observed.json",
+    "observed_restored_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "process_group_cleanup": "command runs in its own session; wrapper forwards SIGTERM/SIGHUP/SIGINT to it; PR_SET_PDEATHSIG=SIGTERM wakes the guardian if the wrapper dies, which forwards SIGTERM and escalates SIGKILL after the grace period (children that create a new session can escape and are named in tests)",
+    "running_record_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigint_wrapper/records/lease-running-sigint_wrapper-2026-12-16T155452Z.json",
+    "running_record_sha256": "3d09ada09652bd6fa222db55eb786fb5142b13e7d25d546e0aa5a4bcdd67c6ee",
+    "schema": "paperb_a4_lease_runner/v2",
+    "started_utc": "2026-12-16T15:54:52Z",
+    "wrapper_signals_received": [
+     2
+    ]
+   },
+   "release_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigint_wrapper/records/lease-release-sigint_wrapper-2026-12-16T155452Z.json",
+   "release_signals_received": [
+    2
+   ],
+   "root": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigint_wrapper",
+   "running_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigint_wrapper/records/lease-running-sigint_wrapper-2026-12-16T155452Z.json",
+   "running_record_sha256": "3d09ada09652bd6fa222db55eb786fb5142b13e7d25d546e0aa5a4bcdd67c6ee",
+   "started": true,
+   "wrapper_alive_before_signal": true,
+   "wrapper_pid": 2435734,
+   "wrapper_rc": 130,
+   "wrapper_stderr": "",
+   "wrapper_stdout": "",
+   "wrapper_timeout": false
+  },
+  {
+   "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+   "case": "sighup_wrapper",
+   "checks": {
+    "command_and_child_gone": true,
+    "guardian_gone": true,
+    "locks_free": true,
+    "observed_at_rest": true,
+    "release_record_written": true,
+    "signal_forwarded_recorded": true,
+    "started": true,
+    "wrapper_rc_nonzero_after_signal": true
+   },
+   "command_child_pid": 2435753,
+   "command_child_pid_alive_after": false,
+   "command_pid": 2435752,
+   "command_pid_alive_after": false,
+   "guardian_alive_after": false,
+   "lock_probes_after": [
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    },
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    }
+   ],
+   "locks_free_after": [
+    true,
+    true
+   ],
+   "observed_after": {
+    "lease": false,
+    "restored_at_rest_exact": true,
+    "sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895"
+   },
+   "pass": true,
+   "release_doc": {
+    "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "child_returncode": 129,
+    "command": [
+     "/bin/sh",
+     "-c",
+     "echo $$ > \"$LEASE_TEST_CMD_PID\"; /bin/sh -c 'echo $$ > \"$LEASE_TEST_CHILD_PID\"; exec sleep 300'"
+    ],
+    "ended_utc": "2026-12-16T15:54:54Z",
+    "guardian_grace_seconds": 1.0,
+    "job_id": "sighup_wrapper",
+    "lease_guardian_pid": 2435751,
+    "lease_wrapper_pid": 2435746,
+    "leases": [
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:53Z",
+       "holder_pid": 2435746,
+       "holder_start_ticks": 1031845250,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sighup_wrapper/locks/GPU-test-prop.lock",
+       "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168524,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sighup_wrapper/locks/GPU-test-prop.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:53Z",
+      "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+     },
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:53Z",
+       "holder_pid": 2435746,
+       "holder_start_ticks": 1031845250,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sighup_wrapper/locks/GPU-test-side.lock",
+       "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168525,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sighup_wrapper/locks/GPU-test-side.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:54Z",
+      "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+     }
+    ],
+    "observed_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sighup_wrapper/observed.json",
+    "observed_restored_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "process_group_cleanup": "command runs in its own session; wrapper forwards SIGTERM/SIGHUP/SIGINT to it; PR_SET_PDEATHSIG=SIGTERM wakes the guardian if the wrapper dies, which forwards SIGTERM and escalates SIGKILL after the grace period (children that create a new session can escape and are named in tests)",
+    "running_record_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sighup_wrapper/records/lease-running-sighup_wrapper-2026-12-16T155453Z.json",
+    "running_record_sha256": "3becc08bffaf03a667facb1a505a5b89f07d70728d2cebce56efcbe8a550e69e",
+    "schema": "paperb_a4_lease_runner/v2",
+    "started_utc": "2026-12-16T15:54:53Z",
+    "wrapper_signals_received": [
+     1
+    ]
+   },
+   "release_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sighup_wrapper/records/lease-release-sighup_wrapper-2026-12-16T155453Z.json",
+   "release_signals_received": [
+    1
+   ],
+   "root": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sighup_wrapper",
+   "running_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sighup_wrapper/records/lease-running-sighup_wrapper-2026-12-16T155453Z.json",
+   "running_record_sha256": "3becc08bffaf03a667facb1a505a5b89f07d70728d2cebce56efcbe8a550e69e",
+   "started": true,
+   "wrapper_alive_before_signal": true,
+   "wrapper_pid": 2435746,
+   "wrapper_rc": 129,
+   "wrapper_stderr": "",
+   "wrapper_stdout": "",
+   "wrapper_timeout": false
+  },
+  {
+   "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+   "case": "sigkill_wrapper",
+   "checks": {
+    "command_and_child_gone": true,
+    "locks_free_after_kill": true,
+    "observed_equals_running_record": true,
+    "observed_stale_lease_true": true,
+    "stale_refused_and_preserved": false,
+    "started": true
+   },
+   "command_child_pid": 2435771,
+   "command_child_pid_alive_after": false,
+   "command_pid": 2435770,
+   "command_pid_alive_after": false,
+   "lock_probes_after_kill": [
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    },
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    }
+   ],
+   "locks_free_after_kill": [
+    true,
+    true
+   ],
+   "next_start": {
+    "locks_free": [
+     true,
+     true
+    ],
+    "observed_sha256_unchanged": true,
+    "pass": false,
+    "rc": 79,
+    "stale_copy": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigkill_wrapper/records/stale-observed-sigkill_wrapper-next-1797436494.json",
+    "stale_copy_sha256": "02aaab2a59ec5d2f044a2d7694148378e59051d16c78efa13daa1327bf5e8976",
+    "stderr": "",
+    "stdout": "STOP: observed_path at rest declares lease=True; stale record preserved at /tmp/pbc-20261216-20-lease-signals/out-attempt4/sigkill_wrapper/records/stale-observed-sigkill_wrapper-next-1797436494.json\n"
+   },
+   "observed_after_kill": {
+    "equals_running_record": true,
+    "lease": true,
+    "sha256": "02aaab2a59ec5d2f044a2d7694148378e59051d16c78efa13daa1327bf5e8976"
+   },
+   "pass": false,
+   "release_record": null,
+   "root": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigkill_wrapper",
+   "running_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/sigkill_wrapper/records/lease-running-sigkill_wrapper-2026-12-16T155454Z.json",
+   "running_record_sha256": "02aaab2a59ec5d2f044a2d7694148378e59051d16c78efa13daa1327bf5e8976",
+   "started": true,
+   "wrapper_pid": 2435758,
+   "wrapper_rc": -9,
+   "wrapper_stderr": "",
+   "wrapper_stdout": ""
+  },
+  {
+   "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+   "case": "second_wrapper",
+   "checks": {
+    "command_and_child_gone": true,
+    "first_still_running": true,
+    "locks_free": true,
+    "locks_still_held": true,
+    "observed_at_rest": true,
+    "release_record_written": true,
+    "second_refusal_preserved_running_record": true,
+    "second_refused": true,
+    "started": true
+   },
+   "command_and_child_gone_after_first_stop": true,
+   "command_child_pid": 2435793,
+   "command_pid": 2435792,
+   "first_rc": 143,
+   "first_stderr": "",
+   "first_still_alive_after_second": true,
+   "first_wrapper_pid": 2435780,
+   "lock_probes_after": [
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    },
+    {
+     "output": "AVAILABLE",
+     "rc": 0
+    }
+   ],
+   "locks_free_after": [
+    true,
+    true
+   ],
+   "locks_free_after_second_while_first_runs": [
+    false,
+    false
+   ],
+   "locks_held_while_first_runs": [
+    true,
+    true
+   ],
+   "observed_after": {
+    "lease": false,
+    "restored_at_rest_exact": true,
+    "sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895"
+   },
+   "observed_during_equals_running_record": true,
+   "observed_final_lease": false,
+   "observed_final_restored_exact": true,
+   "pass": true,
+   "release_doc": {
+    "at_rest_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "child_returncode": 143,
+    "command": [
+     "/bin/sh",
+     "-c",
+     "echo $$ > \"$LEASE_TEST_CMD_PID\"; /bin/sh -c 'echo $$ > \"$LEASE_TEST_CHILD_PID\"; exec sleep 300'"
+    ],
+    "ended_utc": "2026-12-16T15:54:56Z",
+    "guardian_grace_seconds": 1.0,
+    "job_id": "second_wrapper-first",
+    "lease_guardian_pid": 2435788,
+    "lease_wrapper_pid": 2435780,
+    "leases": [
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:55Z",
+       "holder_pid": 2435780,
+       "holder_start_ticks": 1031845405,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/second_wrapper/locks/GPU-test-prop.lock",
+       "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168530,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/second_wrapper/locks/GPU-test-prop.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:56Z",
+      "scope": "deepthought2 L40S card 0 proposer (campaign card); Paper B \u00a74A own-job flock lease"
+     },
+     {
+      "holder": {
+       "acquired_utc": "2026-12-16T15:54:55Z",
+       "holder_pid": 2435780,
+       "holder_start_ticks": 1031845405,
+       "host": "deepthought",
+       "lease_kind": "own-job cooperative per-card flock lease",
+       "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/second_wrapper/locks/GPU-test-side.lock",
+       "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+      },
+      "inode": 538168531,
+      "path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/second_wrapper/locks/GPU-test-side.lock",
+      "probe_after_output": "AVAILABLE",
+      "probe_other_process_available_after_release": true,
+      "probe_other_process_blocked": true,
+      "probe_other_process_rc": 3,
+      "probe_output": "BLOCKED",
+      "released": true,
+      "released_utc": "2026-12-16T15:54:56Z",
+      "scope": "deepthought2 L40S card 1 A5 sidecar; Paper B \u00a74A own-job flock lease"
+     }
+    ],
+    "observed_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/second_wrapper/observed.json",
+    "observed_restored_sha256": "debc2065aaa9447c8d13946d75284e1a0510197efe4c5982b7cd3d80bfe59895",
+    "process_group_cleanup": "command runs in its own session; wrapper forwards SIGTERM/SIGHUP/SIGINT to it; PR_SET_PDEATHSIG=SIGTERM wakes the guardian if the wrapper dies, which forwards SIGTERM and escalates SIGKILL after the grace period (children that create a new session can escape and are named in tests)",
+    "running_record_path": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/second_wrapper/records/lease-running-second_wrapper-first-2026-12-16T155455Z.json",
+    "running_record_sha256": "488139e7d450a5aa725ee375eaaede7fb43125e24d8c21f26c026927ac0d3f64",
+    "schema": "paperb_a4_lease_runner/v2",
+    "started_utc": "2026-12-16T15:54:55Z",
+    "wrapper_signals_received": [
+     15
+    ]
+   },
+   "release_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/second_wrapper/records/lease-release-second_wrapper-first-2026-12-16T155455Z.json",
+   "root": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/second_wrapper",
+   "running_record": "/tmp/pbc-20261216-20-lease-signals/out-attempt4/second_wrapper/records/lease-running-second_wrapper-first-2026-12-16T155455Z.json",
+   "running_record_sha256": "488139e7d450a5aa725ee375eaaede7fb43125e24d8c21f26c026927ac0d3f64",
+   "second_wrapper": {
+    "rc": 79,
+    "refused": true,
+    "stderr": "",
+    "stdout": "STOP: observed_path at rest declares lease=True; stale record preserved at /tmp/pbc-20261216-20-lease-signals/out-attempt4/second_wrapper/records/stale-observed-second_wrapper-second-1797436495.json\n"
+   },
+   "started": true,
+   "wrapper_pid": 2435780,
+   "wrapper_rc": 143,
+   "wrapper_stderr": "",
+   "wrapper_stdout": "",
+   "wrapper_timeout": false
+  }
+ ],
+ "checked_utc": "2026-12-16T15:54:56Z",
+ "host": "deepthought",
+ "platform": "Linux-4.18.0-553.156.1.el8_10.x86_64-x86_64-with-glibc2.28",
+ "python": "3.12.2 | packaged by conda-forge | (main, Feb 16 2024, 20:50:58) [GCC 12.3.0]",
+ "schema": "paperb_a4_lease_runner_test_20261216/v2",
+ "scope": "Linux deepthought2 tier-2 test with fake nvidia-smi; no GPU, service, real lease or paper output touched",
+ "test_script_sha256": "40768f28cf98703ddc775ec24928a7e88f69edb73fc318709144e33263cac97c",
+ "wrapper_path": "/tmp/pbc-20261216-20-lease-signals/lease_runner.py",
+ "wrapper_sha256": "9e00c86d6727c6c16a82169f113f9384456339de4176374b256ee7ffbcb8a201"
+}
