@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | `local/20261216-18` §4A fixes, second round | accepted: -01 … -16 on main; -17 not accepted, seven defects reproduced |
-| **Compute** | Kev fold fits (10 of 27 at 15:32, 13.5 of 20 GPU-h projected), then the selector (command 4 of Local -16) → `compute/20261216-19` §4A root on /work after Local -18 | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -18; -07 STOP |
+| **Compute** | `compute/20261216-20` lease wrapper gap → -19 item 2 (§4A root on /work) after Local -18; Kev fold fits (11 of 27 at 16:03, 13.9 of 20 GPU-h projected), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -18, -19 items 3 and 4 (wrapper code open); -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
-| **Science** | LeadingOnes B scoring v6 (71da6b30, submitted 15:45); next:, §4A pilot v2 after local -18 and compute -19 | scoring v1 to v5 REVISE, §4A pilot v1 REVISE; nothing started under any of them |
+| **Science** | LeadingOnes B scoring v6 REVISE 15:47 (three points), v7 in final tests; next:, §4A pilot v2 after local -18 and compute -19 | scoring v1 to v5 REVISE, §4A pilot v1 REVISE; nothing started under any of them |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**16:18 — Compute -19 items 3 and 4 checked.** §4A needs about 110 MiB and 26,196 entries on /work; 34 GiB and 71.7 million entries are free. Lease wrapper: one gap (card -20).
 
 **15:47 — Compute -18 accepted: M1 utility.** At price 0.1 no forecast beats skipping all 181 development edits; supervised Kev −0.066 [−0.115, −0.011]. Recomputed independently (reports/20261216-m1-utility-check). Development data used in earlier selection; no model choice. Scoring v6 submitted after 215 of 215 fault tests; nothing scored.
 
