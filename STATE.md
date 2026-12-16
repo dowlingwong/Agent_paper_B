@@ -23,8 +23,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-12` §4A pilot: proposer loss, seed roster, batch driver, audits, blinded variance | accepted: -01 … -11 |
-| **Compute** | `compute/20261216-11` fold bundle attempt 2 → `-06` D 27 fold refits; `-10` M1 scoring running (D3-Ultra, GLiDE, then Lightning) | accepted: -06 A, B, C, -08, -09, reduced-X fit; -07 STOP |
+| **Local** | `local/20261216-12` §4A pilot code (parts 1–3 first) → `local/20261216-13` Lightning readout | accepted: -01 … -11, all on main |
+| **Compute** | `compute/20261216-12` A fold bundle attempt 4 → `-06` D 27 fold refits; B GLiDE inference check | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10 (two of four models); -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
 | **Science** | idle; LeadingOnes v3 ESCALATE, waits for the author; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
@@ -96,6 +96,11 @@ Inspected tips: coord/local 80eec38cc, coord/compute 5dabef831, coord/writer bc1
 
 **08:42 — local -11 ACCEPTED at f52f67946.** The §4A runner now uses the released D.3b path. 74 affected tests pass on the released D.3b harness 9bb41680; in the normal suite harness 897d83c8 the new runner module is skipped as a whole, so that harness alone never proves it. Merge batch (a3e98cb7b + 1212d71f2 + d5caed2a0 + f52f67946) is in the full suite at the Coordinator. Local -12 holds the rest of the pilot code.
 Inspected tips: coord/local d7bedf267, coord/compute 5dabef831, coord/writer bc12f7676.
+
+**09:14 — research main e41a7e30f0d125fbfb6da0b438b1da73b7b80b3f published.** Four units: LeadingOnes scorer 1212d71f2, donor counts and Paper C checks d5caed2a0, §4A live path and Kev fold code f52f67946, manuscript pin 3476f259. Full suite on the identical tree: 187 known failing ids plus 3 that failed only because the test clone lacked the ref `c1-chain-checkout-20261210`; all 3 pass in the publishing checkout on the final commit. D8 ok, PLAN unchanged, no pinned file touched.
+- M1: D3-Ultra and D3-Mini usable, both worse than the task training mean; Lightning and GLiDE invalid runs (reports/20261216-m1-four-models-acceptance.md).
+- Fold bundle: three refusals explained (old checkout as sweep 1 root, harness not set); attempt 4 approved.
+Inspected tips: coord/local d7bedf267, coord/compute f5dd92c71, coord/writer bc12f7676.
 
 ### Slots (reuse only; additions frozen at 321/32)
 

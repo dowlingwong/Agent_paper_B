@@ -1,0 +1,18 @@
+# M1 · four models on 181 development rows: two usable, two not · 16 Dec 2026
+
+Compute `f5dd92c71`. Recomputed from the delivered rows with the repository metric (`20261216-m1-four-models-check.py.txt`); the reported means reproduce. Exploratory, zero-shot, uncalibrated, 21 starts. Intervals: bootstrap over starts.
+
+| Model | Status | Total RPS, with edit | Conditional part, with / without edit | Edit contribution, conditional part | Total minus task training mean (0.0213) |
+|---|---|---:|---|---|---|
+| D3-Ultra | usable | 0.0290 | 0.0269 / 0.0346 | +0.0077 [0.0051, 0.0105], 7 of 7 tasks | +0.0076 [0.0043, 0.0109] |
+| D3-Mini | usable | 0.0344 | 0.0330 / 0.0256 | -0.0074 [-0.0104, -0.0039], 0 of 7 | +0.0130 [0.0092, 0.0166] |
+| Nemotron 3.5 Lightning | **INVALID readout** | (0.0558) | | | |
+| GLiDE-27B | **INVALID inference** | (0.0605) | | | |
+
+**Usable.** Neither model beats the task training mean without calibration. D3-Ultra is the first model here whose forecast over the 11 bins is better with the edit than without, in all seven tasks. Caveat: without an edit it puts 95 % on "no effect", so its conditional forecast there rests on very little mass. The contrast needs a calibrated check before anyone uses it.
+
+**Lightning, invalid.** The prompt lists the categories as 0 to 11, but the readout takes the probabilities of the letters A to L, which the prompt never shows. The fixed prefix is quoted inside the sentence and does not end the prompt. The most likely category is number 8 (the letter I) on all 181 rows. This is a fault of the accepted adapter and of the run; the Coordinator's acceptance of the adapter missed it. No property of the model was measured.
+
+**GLiDE, invalid.** 146 of 181 vectors with the edit are exactly uniform, the other 35 put everything on one category, and the synthetic warm-up was uniform too. That pattern points to a fault in the patched two-card inference. The check of the first five rows only tested that the numbers sum to one.
+
+No number of the two invalid runs enters a table as a model result. The rows stay as evidence.

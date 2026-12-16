@@ -1,0 +1,19 @@
+import sys,json,numpy as np,collections
+D='/ceph/dwong/qwen4_20261206/roster-decision-20261207/'
+T={};[T.__setitem__(d['proposal_id'],d) for d in map(json.loads,open(D+'dev.targets.jsonl'))]
+tr=list(map(json.loads,open(D+'train.targets.jsonl'))); g=collections.defaultdict(list); [g[r['node']].append(r['y']) for r in tr]
+A=json.load(sys.stdin)
+c=lambda P:P[:,1:]/np.maximum(P[:,1:].sum(1,keepdims=True),1e-300)
+rng=np.random.default_rng(0)
+for n,R in A.items():
+    Y=np.array([T[r['proposal_id']]['y'] for r in R]);W=np.array([r['with_edit'] for r in R]);N=np.array([r['without_edit'] for r in R]);node=np.array([r['node'] for r in R]);st=[r['instance'] for r in R]
+    B=np.array([np.mean(g[x],0) for x in node])
+    cond=lambda P:.5*((np.cumsum(c(P),1)[:,:-1]-np.cumsum(c(Y),1)[:,:-1])**2).mean(1)
+    tot=lambda P:.5*P[:,0]**2+cond(P)
+    s=collections.defaultdict(list);[s[x].append(i) for i,x in enumerate(st)];k=list(s)
+    dr=[np.concatenate([s[k[i]] for i in rng.choice(len(k),len(k))]) for _ in range(3000)]
+    ci=lambda d:(round(d.mean(),4),np.percentile([d[i].mean() for i in dr],[2.5,97.5]).round(4).tolist())
+    print(n,len(R),'tot w/wo',tot(W).mean().round(4),tot(N).mean().round(4),'cond w/wo',cond(W).mean().round(4),cond(N).mean().round(4),'p0 w/wo',W[:,0].mean().round(3),N[:,0].mean().round(3))
+    d=cond(N)-cond(W);print('   edit contribution cond',ci(d),'tasks>0',sum(d[node==x].mean()>0 for x in set(node)),'  vs train mean tot',ci(tot(W)-tot(B)),'cond',ci(cond(W)-cond(B)))
+    e=lambda P:(-(P*np.log(np.maximum(P,1e-300))).sum(1)); print('   entropy w median',np.median(e(W)).round(3),'uniform',(np.ptp(W,axis=1)<1e-9).sum(),(np.ptp(N,axis=1)<1e-9).sum(),'onehot',(W.max(1)>1-1e-9).sum(),(N.max(1)>1-1e-9).sum(),'argmax',collections.Counter(W.argmax(1).tolist()).most_common(4))
+u=np.full((181,12),1/12.);print('uniform ref cond',cond(u).mean().round(4))
