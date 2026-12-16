@@ -1,0 +1,125 @@
+"""The one release reading of the sealed LeadingOnes B result, as an operation that can happen once.
+
+    cd <clone at the scorer commit, both branches fetched>
+    <interpreter> -I -S -B release_result.py.txt MANIFEST MANIFEST_SHA256 TERMINAL_SHA256 CUSTODY_SHA256 NEW_OUTPUT_DIRECTORY
+
+Every check comes first and opens no outcome value; a refusal there leaves the read unused. Then the ledger entry is created
+exclusively and flushed to disk. Only after that the result file is opened, once. Its bytes are hashed, compressed and written out
+from memory. Any interruption after the ledger entry leaves the read consumed: a second call is refused, whatever its arguments.
+The table and every later analysis use the released copy, whose content digest is the sealed one.
+"""
+import gzip, hashlib, json, os, resource, subprocess, sys, time
+from pathlib import Path
+
+LEDGER = "/work/dwong/paperb/dacbench_b_cpu_v1/scoring-release"
+CLAIM, END, RESULT = "release-01.json", "release-01.done.json", "attempt-01/scoring-result.json"
+METADATA = ("attempt-01/intent.json", "attempt-01/scoring-receipt.json", "attempt-01/terminal.json", "SHA256SUMS", "attempt-01.terminal.json")  # published as they are
+digest = lambda b: hashlib.sha256(b).hexdigest()
+js = lambda o: (json.dumps(o, sort_keys=True, indent=1) + "\n").encode()
+
+
+class Stop(Exception):
+    pass
+
+
+def need(ok, why):
+    if not ok:
+        raise Stop("STOP: " + why)
+
+
+def put(path, data):
+    """New file, complete on disk with its directory entry before the call returns."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o400)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    d = os.open(os.path.dirname(path), os.O_RDONLY)
+    os.fsync(d)
+    os.close(d)
+
+
+def git(*a):
+    r = subprocess.run(["git", *a], capture_output=True, timeout=120, env={"PATH": os.environ["PATH"], "HOME": "/nonexistent", "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1"})
+    need(r.returncode == 0, "git " + a[0])
+    return r.stdout
+
+
+def check(manifest, msha, tsha, nsha):
+    """Everything that must hold before the read. Opens no outcome value."""
+    ledger = Path(LEDGER)
+    need(ledger.is_dir() and not ledger.is_symlink() and not list(ledger.iterdir()), "the one release reading is already consumed, or there is no empty ledger")
+    mbytes = Path(manifest).read_bytes()
+    need(digest(mbytes) == msha, "manifest digest")
+    m = json.loads(mbytes)
+    rel, plan, base, notes = m["release"], m["plan"], Path(m["private_root"]) / msha, Path(m["records_root"])
+    need(digest(Path(__file__).read_bytes()) == rel["program_sha256"] and rel["ledger_root"] == LEDGER, "release program")
+    need([p.name for p in Path(m["private_root"]).iterdir()] == [msha], "attempts: exactly one, of this manifest")
+    tips = {}
+    for b in ("main", "coord/coordinator"):
+        tips[b] = git("rev-parse", "origin/" + b).decode().strip()
+        need(git("ls-remote", m["remote"], "refs/heads/" + b).decode().split()[:1] == [tips[b]], b + " is not the present one")
+    need(json.loads(git("show", tips["coord/coordinator"] + ":" + rel["digests_path"])) == {"manifest": msha, "terminal_sha256": tsha, "custody_sha256": nsha}, "digests kept in git")
+    need(digest((base / "operator.py").read_bytes()) == m["operator_sha256"], "operator")
+    v = subprocess.run([sys.executable, "-I", "-S", "-B", str(base / "operator.py"), "--verify", str(manifest), msha, tsha, nsha], capture_output=True, text=True)
+    need(v.returncode == 0 and v.stdout == "CUSTODY OK DONE\n", "custody is not DONE")  # one start, identity, digests, modes, CPU and bytes are checked there
+    note, rec = json.loads((notes / "custody.json").read_bytes()), json.loads((base / "attempt-01.terminal.json").read_bytes())
+    need(note["status"] == rec["status"] == "DONE" and note["cpu_seconds_bound"] <= m["allowance"]["cpu_seconds"] and note["bytes_total"] <= m["allowance"]["total_bytes"], "spending")
+    ident = note["identity"]
+    lines = git("show", tips["main"] + ":docs/r1/PLAN.md").decode().split("\n")
+    owner = [x for x in lines if plan["owner_id"] in x]
+    cleared = plan["cleared_row"].format(manifest=msha, request=ident["request"], receipt=ident["receipt"], receipt_commit=note["receipt_commit"], decision=ident["decision"], clearance=ident["clearance"])
+    need(len(owner) == 2 and digest(owner[0].encode()) == plan["owner_row_sha256"] and owner[1] == cleared, "scoring rows in force")
+    need([digest(x.encode()) for x in lines if rel["row_id"] in x] == [rel["row_sha256"]], "result row in force")
+    c = m["clearance"]
+    for k, want in c["prediction_digests"].items():
+        need(digest(git("show", c["prediction_commit"] + ":" + m["predictions_dir"] + "/" + k)) == want, "prediction " + k)
+    return m, base, notes, rec, tips
+
+
+def main(argv):
+    try:
+        resource.setrlimit(resource.RLIMIT_CORE, (1, 1))  # no memory dump of the result; 0 would not stop a piped dump
+        need(len(argv) == 5 and sys.flags.isolated and sys.flags.no_site, "arguments or interpreter flags")
+        manifest, msha, tsha, nsha, out = *argv[:4], Path(argv[4])
+        m, base, notes, rec, tips = check(manifest, msha, tsha, nsha)
+        out.mkdir(mode=0o700)  # fails if it exists
+    except BaseException as e:
+        print("REFUSED, read not used:", e if isinstance(e, Stop) else type(e).__name__)
+        return 2
+    try:
+        put(Path(LEDGER) / CLAIM, js({"consumed": True, "manifest": msha, "terminal_sha256": tsha, "custody_sha256": nsha, "tips": tips, "time": time.time()}))
+    except FileExistsError:
+        print("REFUSED: the one release reading is already consumed")
+        return 2
+    try:
+        fd = os.open(base / RESULT, os.O_RDONLY | os.O_NOFOLLOW)  # the one opening
+        with os.fdopen(fd, "rb") as f:
+            raw = f.read()
+        need(digest(raw) == rec["files"][RESULT], "result digest")
+        small = gzip.compress(raw, 9, mtime=0)
+        need(gzip.decompress(small) == raw, "compression")
+        put(out / "scoring-result.json.gz", small)
+        files = {"scoring-result.json.gz": digest(small)}
+        for k in METADATA:
+            data = (base / k).read_bytes()
+            need(digest(data) == (rec["files"].get(k) or {"SHA256SUMS": rec["sums_sha256"], "attempt-01.terminal.json": tsha}[k]), k)
+            name = k.replace("attempt-01/", "scorer-")
+            put(out / name, data)
+            files[name] = digest(data)
+        for k in ("start-01.json", "custody.json"):
+            data = (notes / k).read_bytes()
+            put(out / k, data)
+            files[k] = digest(data)
+        end = js({"manifest": msha, "result_sha256": digest(raw), "result_bytes": len(raw), "files": files, "time": time.time()})
+        put(out / "release.json", end)
+        put(Path(LEDGER) / END, end)
+    except BaseException as e:
+        print("READ CONSUMED, release incomplete:", e if isinstance(e, Stop) else type(e).__name__)
+        return 3
+    print("RELEASED", digest(raw), len(raw))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

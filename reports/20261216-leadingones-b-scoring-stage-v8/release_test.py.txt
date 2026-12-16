@@ -1,0 +1,39 @@
+"""Release program against real synthetic scoring runs (lengths 10 and 20, random forecasts), built by operator_test.py.txt itself.
+usage: python release_test.py.txt <repo> <operator> <release program> <operator_test> <empty tmp>"""
+import sys
+repo_, oper_, rel_, optest_, tmp_ = sys.argv[1:]; sys.argv = [optest_, repo_, oper_, tmp_]
+exec(compile(open(optest_).read().split("# --- admission\n")[0], optest_, "exec"))  # only its builder and helpers
+import gzip, time
+REL = open(rel_).read(); ROW = "| RESULT-ROW | read once and publish |"
+def make(name, patch=(), plan_row=ROW, **k):
+    d = tmp / name; t = sub(REL, 'LEDGER = "/work/dwong/paperb/dacbench_b_cpu_v1/scoring-release"', "LEDGER = %r" % str(d / "ledger"))
+    for a, b in patch: t = sub(t, a, b)
+    b = build(name, man={"release": {"program_sha256": dg(t), "ledger_root": str(d / "ledger"), "row_id": "RESULT-ROW", "row_sha256": dg(ROW), "digests_path": "rec/custody-digests.json"}}, extra_row=plan_row, **k)
+    (d / "release.py").write_text(t); (d / "ledger").mkdir(mode=0o700); r = run(b); b = (*b, said(r[1], "terminal"), said(r[1], "custody"), r); digests(b); return b
+def digests(b, **other):
+    d, src = b[:2]; g(src, "checkout", "-q", "coord"); (src / "rec/custody-digests.json").write_text(json.dumps({"manifest": sha(d / "manifest.json"), "terminal_sha256": b[3], "custody_sha256": b[4], **other})); g(src, "add", "-A"); g(src, "commit", "-qm", "digests"); g(src, "push", "-q", "origin", "coord:coord/coordinator"); g(src, "fetch", "-q", "origin"); g(src, "checkout", "-q", "--detach", json.loads((d / "manifest.json").read_text())["clearance"]["scorer_commit"])
+def cmd(b, out): return [*PRE, str(b[0] / "release.py"), str(b[0] / "manifest.json"), sha(b[0] / "manifest.json"), b[3], b[4], str(b[0] / out)]
+def rel(b, out="out"): x = subprocess.run(cmd(b, out), cwd=b[1], env=ENV, capture_output=True, text=True); return x.returncode, x.stdout + x.stderr
+def ledger(b): return sorted(p.name for p in (b[0] / "ledger").iterdir())
+def unused(name, b, text): r = rel(b); ok("refused, read not used: " + name, r[0] == 2 and "read not used" in r[1] and text in r[1] and not ledger(b) and not (b[0] / "out").exists(), (r, ledger(b)))
+g0 = make("good"); d = g0[0]; res = base_of(g0) / "attempt-01/scoring-result.json"
+ok("scoring of the good case is DONE", g0[5][0] == 0 and term(g0)["status"] == "DONE", g0[5])
+digests(g0, custody_sha256="0" * 64); unused("custody digest in git differs", g0, "digests kept in git"); digests(g0)
+res.chmod(0o600); raw = res.read_bytes(); res.write_bytes(raw[:-1] + b" "); res.chmod(0o400); unused("one byte of the sealed result changed", g0, "custody is not DONE"); res.chmod(0o600); res.write_bytes(raw); res.chmod(0o400)
+(d / "private/other").mkdir(); unused("a second attempt directory", g0, "exactly one"); (d / "private/other").rmdir()
+r = rel(g0); o = d / "out"; ok("release of a DONE result", r[0] == 0 and r[1].startswith("RELEASED " + dg(raw)) and ledger(g0) == ["release-01.done.json", "release-01.json"], r)
+ok("  published result is the sealed one, byte for byte", gzip.decompress((o / "scoring-result.json.gz").read_bytes()) == raw)
+ok("  log and forecasts of the fit are not among the files", sorted(p.name for p in o.iterdir()) == sorted(["SHA256SUMS", "attempt-01.terminal.json", "custody.json", "release.json", "scorer-intent.json", "scorer-scoring-receipt.json", "scorer-terminal.json", "scoring-result.json.gz", "start-01.json"]), sorted(p.name for p in o.iterdir()))
+ok("  listed digests hold", all(sha(o / k) == v for k, v in json.loads((o / "release.json").read_text())["files"].items()))
+x = verify(g0[:3], g0[3], g0[4]); ok("  custody still verifies afterwards", x[0] == 0, x)
+for out in ("out", "out2"): r = rel(g0, out); ok("second read refused, output " + out, r[0] == 2 and "already consumed" in r[1] and not (d / "out2").exists(), r)
+OPEN = "        fd = os.open(base / RESULT, os.O_RDONLY | os.O_NOFOLLOW)  # the one opening\n"; HASH = '        need(digest(raw) == rec["files"][RESULT], "result digest")\n'
+for name, at, text in (("killed after the ledger entry, before the opening", OPEN, "        os.kill(os.getpid(), 9)\n" + OPEN), ("killed after the reading, before anything is written", HASH, HASH + "        os.kill(os.getpid(), 9)\n"), ("error after the reading", HASH, HASH + '        raise OSError("planted")\n')):
+    b = make("i%d" % len(R), patch=[(at, text)]); r = rel(b); r2 = rel(b, "out2"); ok("interrupted release, " + name + ": consumed, second read refused", r[0] in (-9, 3) and ledger(b) == ["release-01.json"] and r2[0] == 2 and "already consumed" in r2[1] and not (b[0] / "out2").exists() and not list((b[0] / "out").glob("*.gz")), (r, r2, ledger(b)))
+b = make("failed", patch=[], **{"opatch": [('need(t["status"] == "SCORED", "scorer terminal status")', 'need(False, "planted")')]}); ok("the FAILED case is a valid sealed FAILED record with a result file", term(b)["status"] == "FAILED" and (base_of(b) / "attempt-01/scoring-result.json").is_file() and "CUSTODY OK FAILED" in verify(b[:3], b[3], b[4])[1], b[5]); unused("FAILED attempt, its result file exists", b, "custody is not DONE")
+unused("result row changed", make("row", plan_row="| RESULT-ROW | do not read |"), "result row"); unused("later row suspends the result row", make("row2", plan_row=ROW + "\n| HOLD | RESULT-ROW is suspended |"), "result row")
+b = make("super"); g(b[1], "checkout", "-q", "main"); (b[1] / "docs/r1/PLAN.md").write_text((b[1] / "docs/r1/PLAN.md").read_text() + "| OWNER-HOLD | stop |\n"); g(b[1], "commit", "-qam", "hold"); g(b[1], "push", "-q", "origin", "main"); g(b[1], "fetch", "-q", "origin"); unused("scoring clearance superseded after the run", b, "scoring rows")
+b = make("stale"); w = b[0] / "w"; subprocess.run(["git", "clone", "-q", str(b[0] / "bare.git"), str(w)], check=True); g(w, "commit", "-q", "--allow-empty", "-m", "x"); g(w, "push", "-q", "origin", "main"); unused("main has moved on", b, "present one")
+b = make("race"); q = [subprocess.Popen(cmd(b, "out%d" % i), cwd=b[1], env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for i in range(6)]; t = [(p.communicate()[0], p.returncode) for p in q]; ok("six calls at once: one release, five refusals", sorted(x[1] for x in t) == [0, 2, 2, 2, 2, 2] and len(list(b[0].glob("out*/*.gz"))) == 1, t)
+b = make("prog"); (b[0] / "release.py").write_text((b[0] / "release.py").read_text() + "# x\n"); unused("release program is not the one in the manifest", b, "release program")
+print(sum(R), "of", len(R)); sys.exit(0 if all(R) else 1)

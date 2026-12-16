@@ -1,0 +1,32 @@
+Python 3.14.5
+Wed Dec 16 16:54:03 UTC 2026
+80518cc7118dd6ff06166da6744c93693a95d1585e2369fcb4fbf0bd924b42b9  v8/operator_score.py.txt
+127afc68ea48e53316ad0f747d591c2d23089a58b10bbae426465a7335991adc  v8/operator_test.py.txt
+ba1a743dd4a66e51d1dda3e59a2b962ccb60dece5d3345095476ba17632def47  v8/release_result.py.txt
+1b71e718ed9d85460c43de97664e4699286fa1ebf267e037fc25c4f9c7b2b2ff  v8/release_test.py.txt
+PASS scoring of the good case is DONE 
+PASS refused, read not used: custody digest in git differs 
+PASS refused, read not used: one byte of the sealed result changed 
+PASS refused, read not used: a second attempt directory 
+PASS release of a DONE result 
+PASS   published result is the sealed one, byte for byte 
+PASS   log and forecasts of the fit are not among the files 
+PASS   listed digests hold 
+PASS   custody still verifies afterwards 
+PASS second read refused, output out 
+PASS second read refused, output out2 
+PASS interrupted release, killed after the ledger entry, before the opening: consumed, second read refused 
+PASS interrupted release, killed after the reading, before anything is written: consumed, second read refused 
+PASS interrupted release, error after the reading: consumed, second read refused 
+PASS the FAILED case is a valid sealed FAILED record with a result file 
+PASS refused, read not used: FAILED attempt, its result file exists 
+PASS refused, read not used: result row changed 
+PASS refused, read not used: later row suspends the result row 
+PASS refused, read not used: scoring clearance superseded after the run 
+PASS refused, read not used: main has moved on 
+PASS six calls at once: one release, five refusals 
+PASS refused, read not used: release program is not the one in the manifest 
+22 of 22
+reltest_rc=0
+Wed Dec 16 16:56:36 UTC 2026
+FINISHED
