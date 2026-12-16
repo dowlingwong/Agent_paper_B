@@ -815,6 +815,46 @@ def _attempt_usage(attempt_dir: Path, terminal: Mapping[str, Any], *, usage_note
             "runs_source": runs_source, "requests_source": requests_source}
 
 
+def _root_attempt_hours(out: Path) -> tuple[float, float, int]:
+    """Wall-clock hours of existing attempts under a batch root, split by attempt number."""
+    attempts_root = Path(out) / "attempts"
+    if not attempts_root.is_dir():
+        return 0.0, 0.0, 0
+    first_hours = 0.0
+    retry_hours = 0.0
+    count = 0
+    for adir in sorted(p for p in attempts_root.rglob("*")
+                       if p.is_dir() and re.fullmatch(r"attempt-\d+", p.name)):
+        count += 1
+        number = int(adir.name.split("-", 1)[1])
+        intent_path = adir / "intent.json"
+        if not intent_path.is_file():
+            continue
+        try:
+            intent = _read_json(intent_path, "attempt intent")
+            started = _parse_utc(intent.get("started_utc"), "intent.started_utc")
+            terminal_path = adir / "terminal.json"
+            recon_path = _reconciliation_path(adir)
+            if terminal_path.is_file():
+                terminal = _read_json(terminal_path, "terminal")
+                completed = _parse_utc(terminal.get("completed_utc"), "terminal.completed_utc")
+            elif recon_path.is_file():
+                recon = _read_json(recon_path, "reconciliation record")
+                completed = _parse_utc(recon.get("utc"), "reconciliation.utc")
+            else:
+                continue
+        except (BatchError, ValueError, TypeError):
+            continue
+        hours = (completed - started).total_seconds() / 3600.0
+        if not math.isfinite(hours) or hours < 0:
+            continue
+        if number == 1:
+            first_hours += hours
+        else:
+            retry_hours += hours
+    return first_hours, retry_hours, count
+
+
 def _limit_stop_reason(usage: Mapping[str, Any], limits: Mapping[str, Any], attempt: int,
                        *, next_audit_fits: int = 20) -> str | None:
     bound = float(limits["bounded_pair_hours_per_campaign"])
@@ -1109,7 +1149,8 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
               acknowledge_stop_digests: list[str] | tuple[str, ...] | None = None,
               science_decisions: list[Path | str | Mapping[str, Any]] | None = None,
               job_id: str | None = None,
-              clock: Callable[[], float] | None = None) -> dict:
+              clock: Callable[[], float] | None = None,
+              pair_hours_before: float | None = None) -> dict:
     pins, pins_dir, pins_sha = load_pins(pins_path)
     roster = _load_roster(roster_path)
     root = Path(repo_root or pins.get("repo_root") or os.getcwd()).resolve()
@@ -1158,14 +1199,27 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
         decision_records.append({"terminal_sha256": terminal_digest, "decision": dec.get("decision"),
                                  "decision_sha256": dec_sha})
 
+    out = Path(out_dir)
+    if pair_hours_before is not None:
+        if not _is_finite_number(pair_hours_before) or float(pair_hours_before) < 0:
+            raise BatchError("pair_hours_before must be non-negative and finite")
+        pair_hours_before_value: float | None = float(pair_hours_before)
+    else:
+        pair_hours_before_value = None
+    earlier_first_hours, earlier_retry_hours, prior_attempt_count = _root_attempt_hours(out)
+    if prior_attempt_count and pair_hours_before_value is None:
+        raise BatchError(
+            f"batch root already holds {prior_attempt_count} attempt(s); pair_hours_before is required")
+    pair_hours_before_used = 0.0 if pair_hours_before_value is None else pair_hours_before_value
+    initial_first_bucket = max(pair_hours_before_used - earlier_retry_hours, earlier_first_hours)
+
     clock_now = clock or time.monotonic
     pair_last = clock_now()
     pair_bucket = "first"
-    usage = {"pair_hours_first": 0.0, "pair_hours_retry": 0.0,
+    usage = {"pair_hours_first": initial_first_bucket, "pair_hours_retry": earlier_retry_hours,
              "charged_runs_first": 0, "charged_runs_retry": 0,
              "manager_requests_first": 0, "manager_requests_retry": 0, "audit_fits": 0}
 
-    out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True, mode=0o700)
     manifests_dir = out / "manifests"
     manifests_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -1264,8 +1318,13 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             "roster_sha256": roster["roster_sha256"], "pins_sha256": pins_sha,
             "service_waits": service_wait["waits"],
             "launcher_job_id": job_id,
+            "pair_hours_before": pair_hours_before_used,
             "pair_hours_state": {
                 "clock": "time.monotonic" if clock is None else "injected",
+                "pair_hours_before": pair_hours_before_used,
+                "prior_first_attempt_hours": earlier_first_hours,
+                "prior_retry_attempt_hours": earlier_retry_hours,
+                "first_bucket_start_hours": initial_first_bucket,
                 "bucket": pair_bucket,
                 "source": "wall clock from taking the pair through setup, service waits, "
                           "requests, runs, cleanup and release",
@@ -1317,7 +1376,7 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             except BatchError as exc:
                 return finish("STOPPED", f"attempt record refused: {exc}")
             for row in existing:
-                account(row["dir"], row["terminal"], item=item)
+                account(row["dir"], row["terminal"], item=item, pair_hours_already_counted=True)
             if existing:
                 last_row = existing[-1]
                 last = last_row["terminal"]
@@ -1465,6 +1524,8 @@ def main(argv=None) -> int:
     ap.add_argument("--reconcile-attempt", type=Path,
                     help="explicitly reconcile a killed attempt (intent without terminal)")
     ap.add_argument("--reason", help="reason recorded in a reconciliation record")
+    ap.add_argument("--pair-hours-before", type=float,
+                    help="wall-clock pair-hours used on this batch root before this call")
     args = ap.parse_args(argv)
     if args.reconcile_attempt is not None:
         if not args.reason:
@@ -1490,6 +1551,7 @@ def main(argv=None) -> int:
             repo_root=args.repo_root, harness_root=args.harness_root,
             acknowledge_stop_digests=args.acknowledge_stop,
             science_decisions=args.science_decision, job_id=args.job_id,
+            pair_hours_before=args.pair_hours_before,
         )
     except (BatchError, RS.RosterError, R.RunnerError, R.A.AdapterStop, OSError, ValueError) as exc:
         print(f"STOP: {exc}")

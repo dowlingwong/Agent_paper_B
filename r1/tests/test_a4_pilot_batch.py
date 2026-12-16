@@ -358,7 +358,8 @@ def test_batch_retry_only_after_infrastructure_stop_and_resume(tmp_path, monkeyp
     assert runner1.calls[2]["prior_terminal"] is None
     pins2_path, _ = _write_pins(tmp_path, limits={"charged_runs_first": 2240})
     runner2 = _fake_runner_factory()
-    result2 = _batch(roster_path, pins2_path, out, observed={}, campaign_runner=runner2)
+    result2 = _batch(roster_path, pins2_path, out, observed={}, campaign_runner=runner2,
+                     pair_hours_before=0.0)
     assert result2["status"] == "COMPLETE" and result2["campaigns_completed"] == 112
     assert result2["attempts_run"] == 110
     assert all(c["attempt"] == 1 and c["prior_terminal"] is None for c in runner2.calls)
@@ -376,7 +377,8 @@ def test_batch_refuses_incomplete_attempt_before_rerun(tmp_path, monkeypatch):
     incomplete.mkdir(parents=True)
     (incomplete / "intent.json").write_text("{}\n")
     runner = _fake_runner_factory()
-    result = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner)
+    result = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner,
+                    pair_hours_before=0.0)
     assert result["status"] == "STOPPED" and "reconciliation" in result["stop_reason"]
     assert runner.calls == []
 
@@ -693,7 +695,8 @@ def test_reconcile_killed_attempt_and_retry(tmp_path, monkeypatch):
     after = {p.relative_to(adir).as_posix(): _sha(p) for p in adir.rglob("*") if p.is_file()}
     assert after == before  # attempt directory untouched
     runner = _fake_runner_factory()
-    result = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner)
+    result = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner,
+                    pair_hours_before=0.0)
     assert len(runner.calls) == 1 and runner.calls[0]["attempt"] == 2
     assert runner.calls[0]["prior_terminal"] == str(recon_path)
     assert runner.calls[0]["campaign_id"] == first["campaign_id"]
@@ -722,13 +725,14 @@ def test_acknowledged_campaign_stop_continues_next_pair_without_retry(tmp_path, 
     digest = _sha(stopped_terminal)
     # Without acknowledgement the batch halts at the same stop on resume.
     runner2 = _fake_runner_factory()
-    result2 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner2)
+    result2 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner2,
+                     pair_hours_before=0.0)
     assert result2["status"] == "CAMPAIGN_STOP" and runner2.calls == []
     # With the exact terminal digest the stopped campaign stays a failure and is not retried;
     # the next pair runs.
     runner3 = _fake_runner_factory()
     result3 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner3,
-                           acknowledge_stop_digests=[digest])
+                     acknowledge_stop_digests=[digest], pair_hours_before=0.0)
     assert result3["campaigns_stopped"] == 1
     assert result3["acknowledged_stops"][0]["terminal_sha256"] == digest
     assert runner3.calls and runner3.calls[0]["campaign_id"] == roster["starts"][0]["campaign_id"]
@@ -1158,7 +1162,7 @@ def test_batch_scientific_stop_requires_science_decision_and_generic_ack_refused
     # Generic acknowledgment alone cannot release a scientific STOP.
     runner2 = _fake_runner_factory()
     r2 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner2,
-                      acknowledge_stop_digests=[digest])
+                acknowledge_stop_digests=[digest], pair_hours_before=0.0)
     assert r2["status"] == "SCIENCE_STOP" and runner2.calls == []
     # A Science decision file bound to the terminal digest releases it (campaign stays stopped).
     dec = tmp_path / "decision.json"
@@ -1166,7 +1170,7 @@ def test_batch_scientific_stop_requires_science_decision_and_generic_ack_refused
                                "decision": "CONTINUE"}) + "\n")
     runner3 = _fake_runner_factory()
     r3 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner3,
-                      science_decisions=[dec])
+                science_decisions=[dec], pair_hours_before=0.0)
     assert r3["campaigns_stopped"] == 1 and r3["science_decisions"][0]["decision"] == "CONTINUE"
     assert runner3.calls and runner3.calls[0]["campaign_id"] == roster["starts"][0]["campaign_id"]
 
@@ -1440,6 +1444,7 @@ def test_card18_batch_unknown_stop_is_scientific_and_requires_science(tmp_path, 
         second = PB.run_batch(
             roster_path, pins_path, out, job_id="launcher-batch-stop-2",
             observed=observed, acknowledge_stop_digests=[digest],
+            pair_hours_before=0.0,
             campaign_runner=_real_batch_runner(observed))
         assert second["status"] == "SCIENCE_STOP"
         dec = tmp_path / "decision-card18.json"
@@ -1448,6 +1453,7 @@ def test_card18_batch_unknown_stop_is_scientific_and_requires_science(tmp_path, 
         third = PB.run_batch(
             roster_path, pins_path, out, job_id="launcher-batch-stop-3",
             observed=observed, science_decisions=[dec],
+            pair_hours_before=0.0,
             campaign_runner=_real_batch_runner(observed))
         assert third["campaigns_stopped"] == 1
         assert third["science_decisions"][0]["decision"] == "CONTINUE"
@@ -1593,15 +1599,23 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
     assert AR.planned_audit_fits({"campaigns": full_rows}) == 1680
 
     calls: list = []
-    limited = AR.run_audit_plan(plan, tmp_path / "audit-fit-limit",
-                                sigma_by_task={"digits_mlp": 0.5},
-                                runner=_fake_audit_runner(calls), audit_fits_limit=5)
-    assert limited["status"] == "BUDGET_STOP"
-    assert limited["audit_fits"]["started_this_run"] == 5
-    assert limited["audit_fits"]["used"] == 5 and limited["audit_fits"]["stop"] is True
-    assert len(calls) == 5
-    state = json.loads((tmp_path / "audit-fit-limit" / "audit_fits_state.json").read_text())
-    assert state["fits_started"] == 5 and state["fits_limit"] == 5
+    with pytest.raises(AR.AuditRunError, match="remaining fits"):
+        AR.run_audit_plan(plan, tmp_path / "audit-fit-limit",
+                          sigma_by_task={"digits_mlp": 0.5},
+                          runner=_fake_audit_runner(calls), audit_fits_limit=5)
+    assert calls == []
+    assert not (tmp_path / "audit-fit-limit").exists()
+    # An initial plan exactly at the remaining fits is admitted and uses every fit.
+    calls_exact: list = []
+    exact = AR.run_audit_plan(plan, tmp_path / "audit-fit-exact",
+                              sigma_by_task={"digits_mlp": 0.5},
+                              runner=_fake_audit_runner(calls_exact), audit_fits_limit=30)
+    assert exact["status"] == "COMPLETE"
+    assert exact["audit_fits"]["started_this_run"] == 30
+    assert exact["audit_fits"]["used"] == 30 and exact["audit_fits"]["stop"] is False
+    assert len(calls_exact) == 30
+    state = json.loads((tmp_path / "audit-fit-exact" / "audit_fits_state.json").read_text())
+    assert state["fits_started"] == 30 and state["fits_limit"] == 30
 
     # Interrupted after 15 fits: 40 - 15 = 25 remaining < 30 required -> refused, no output.
     with pytest.raises(AR.AuditRunError, match="remaining fits"):
@@ -1753,3 +1767,144 @@ def test_card20_batch_pair_hour_deadline_ends_campaign_during_service_wait(tmp_p
     assert "pair-hours" in (result["stop_reason"] or "")
     assert base_runner.calls == []
     assert result["usage"]["pair_hours_first"] >= 1.08 / 3600.0 - 1e-12
+
+
+# --------------------------------------------------------------------------- local/20261216-21 planted cases
+
+def test_card21_two_jobs_one_hour_wait_seen_by_second_and_stops_at_limit(tmp_path, monkeypatch):
+    roster_path, roster = _write_roster(tmp_path)
+    limit_seconds = 3610.1
+    bound_seconds = 10.0
+    pins_path, doc = _write_pins(tmp_path, limits={
+        "pair_hours_first": limit_seconds / 3600.0,
+        "bounded_pair_hours_per_campaign": bound_seconds / 3600.0,
+    })
+    first = roster["starts"][0]
+    doc["admissible_campaign_ids"] = [f"{first['campaign_id']}:{arm}" for arm in first["arm_order"]]
+    pins_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    t = [0.0]
+    seen = {"digests": 0}
+
+    monkeypatch.setattr(PB, "verify_checkout", lambda root, commit: None)
+    monkeypatch.setattr(PB, "verify_harness", lambda root, commit: None)
+
+    def digests(pins, **kwargs):
+        seen["digests"] += 1
+        if seen["digests"] == 1:
+            raise PB.ProposerUnavailable("synthetic one-hour service wait")
+        return {"proposer": {"pid": 1}, "sidecar_digest": "a" * 64}
+
+    def memory(pins, **kwargs):
+        return {"proposer_free_mib": 25000.0, "sidecar_free_mib": 15000.0, "waits": 0}
+
+    monkeypatch.setattr(PB, "verify_runtime_digests", digests)
+    monkeypatch.setattr(PB, "wait_for_memory", memory)
+
+    base_runner = _fake_runner_factory()
+
+    def runner(*args, **kwargs):
+        t[0] += 0.5
+        return base_runner(*args, **kwargs)
+
+    out = tmp_path / "batch-two-jobs"
+    first_job = PB.run_batch(
+        roster_path, pins_path, out, job_id="job-one-hour-1", observed={},
+        campaign_runner=runner, sleep=lambda seconds: t.__setitem__(0, t[0] + 3600.0),
+        clock=lambda: t[0])
+    assert first_job["status"] == "LIMIT_STOP"
+    assert first_job["campaigns_completed"] == 1 and len(base_runner.calls) == 1
+    assert first_job["pair_hours_before"] == 0.0
+    assert first_job["usage"]["pair_hours_first"] == pytest.approx(3600.5 / 3600.0)
+    # Recorded attempt duration alone is one second; the one-hour wait is only in the batch clock.
+    terminal = next((out / "attempts").rglob("attempt-01/terminal.json"))
+    assert json.loads(terminal.read_text())["completed_utc"] == "2026-12-16T10:00:01Z"
+
+    runner2 = _fake_runner_factory()
+    second_job = PB.run_batch(
+        roster_path, pins_path, out, job_id="job-one-hour-2", observed={},
+        campaign_runner=runner2, sleep=lambda seconds: t.__setitem__(0, t[0] + 3600.0),
+        clock=lambda: t[0], pair_hours_before=first_job["usage"]["pair_hours_first"])
+    assert second_job["status"] == "LIMIT_STOP"
+    assert "pair_hours_first" in (second_job["stop_reason"] or "")
+    assert second_job["campaigns_completed"] == 1 and runner2.calls == []
+    assert second_job["pair_hours_before"] == pytest.approx(first_job["usage"]["pair_hours_first"])
+    assert second_job["usage"]["pair_hours_first"] == pytest.approx(3600.5 / 3600.0)
+
+
+def test_card21_missing_pair_hours_before_on_used_root_refused_before_request(tmp_path, monkeypatch):
+    roster_path, _ = _write_roster(tmp_path)
+    pins_path, _ = _write_pins(tmp_path, limits={"charged_runs_first": 20})
+    _patch_preconditions(monkeypatch)
+    out = tmp_path / "batch-used"
+    first = _batch(roster_path, pins_path, out, observed={}, campaign_runner=_fake_runner_factory())
+    assert first["status"] == "LIMIT_STOP" and first["campaigns_completed"] == 1
+    runner = _fake_runner_factory()
+    with pytest.raises(PB.BatchError, match="pair_hours_before"):
+        _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner)
+    assert runner.calls == []
+
+    fresh = tmp_path / "batch-invalid"
+    for bad in (-0.001, float("nan"), float("inf"), float("-inf"), True):
+        with pytest.raises(PB.BatchError, match="pair_hours_before"):
+            _batch(roster_path, pins_path, fresh, observed={}, campaign_runner=runner,
+                   pair_hours_before=bad)
+        assert not fresh.exists()
+
+
+def test_card21_pair_hours_before_bucket_formula_and_result_record(tmp_path, monkeypatch):
+    roster_path, roster = _write_roster(tmp_path)
+    pins_path, doc = _write_pins(tmp_path, limits={"charged_runs_first": 20})
+    first = roster["starts"][0]
+    doc["admissible_campaign_ids"] = [f"{first['campaign_id']}:{first['arm_order'][0]}"]
+    pins_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    _patch_preconditions(monkeypatch)
+
+    def behaviour(*, call_index, campaign_id, arm, attempt, prior_terminal):
+        if attempt == 1:
+            return "INFRASTRUCTURE_STOP", "SidecarLost: simulated proposer loss"
+        return "COMPLETE", None
+
+    runner = _fake_runner_factory(behaviour)
+    out = tmp_path / "batch-formula"
+    first_job = PB.run_batch(
+        roster_path, pins_path, out, job_id="job-formula-1", observed={},
+        campaign_runner=runner, clock=lambda: 0.0)
+    assert first_job["status"] == "COMPLETE"
+    assert [c["attempt"] for c in runner.calls] == [1, 2]
+    one_second = 1.0 / 3600.0
+
+    second = PB.run_batch(
+        roster_path, pins_path, out, job_id="job-formula-2", observed={},
+        campaign_runner=_fake_runner_factory(), clock=lambda: 5.0,
+        pair_hours_before=10.0 / 3600.0)
+    assert second["status"] == "COMPLETE"
+    assert second["pair_hours_before"] == pytest.approx(10.0 / 3600.0)
+    assert second["usage"]["pair_hours_retry"] == pytest.approx(one_second)
+    assert second["usage"]["pair_hours_first"] == pytest.approx(9.0 / 3600.0)
+    state = second["pair_hours_state"]
+    assert state["pair_hours_before"] == pytest.approx(10.0 / 3600.0)
+    assert state["prior_first_attempt_hours"] == pytest.approx(one_second)
+    assert state["prior_retry_attempt_hours"] == pytest.approx(one_second)
+    assert state["first_bucket_start_hours"] == pytest.approx(9.0 / 3600.0)
+
+    third = PB.run_batch(
+        roster_path, pins_path, out, job_id="job-formula-3", observed={},
+        campaign_runner=_fake_runner_factory(), clock=lambda: 6.0,
+        pair_hours_before=0.5 / 3600.0)
+    assert third["status"] == "COMPLETE"
+    assert third["usage"]["pair_hours_retry"] == pytest.approx(one_second)
+    assert third["usage"]["pair_hours_first"] == pytest.approx(one_second)
+    assert third["pair_hours_state"]["first_bucket_start_hours"] == pytest.approx(one_second)
+
+
+def test_card21_audit_initial_plan_above_remaining_fits_refused(tmp_path):
+    plan = _synthetic_plan(tmp_path)
+    assert AR.planned_audit_fits(plan) == 30
+    with pytest.raises(AR.AuditRunError, match="remaining fits"):
+        AR.check_audit_admission(
+            plan, audit_fits_limit=29, audit_fits_started=0,
+            audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0)
+    admitted = AR.check_audit_admission(
+        plan, audit_fits_limit=30, audit_fits_started=0,
+        audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0)
+    assert admitted["kind"] == "initial" and admitted["required_fits"] == 30

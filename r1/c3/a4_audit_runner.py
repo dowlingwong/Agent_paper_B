@@ -252,6 +252,9 @@ def check_audit_admission(plan_doc: Mapping[str, Any], *,
         raise AuditRunError("audit CPU allowance is already exhausted")
     is_repeat = bool(audit_fits_started > 0 or float(audit_cpu_seconds_used) > 0 or cpu_admission_retry)
     if not is_repeat:
+        if remaining_fits < required_fits:
+            raise AuditRunError(
+                f"audit initial admission refused: remaining fits {remaining_fits} below required {required_fits}")
         return {
             "kind": "initial",
             "required_fits": required_fits,
