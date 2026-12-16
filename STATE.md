@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | nothing open | accepted and on main: … -19, -20, -21 (361e40628) |
+| **Local** | `local/20261216-22` §4F selector, end-to-end check on synthetic folds | accepted and on main: … -19, -20, -21 (361e40628) |
 | **Compute** | **`compute/20261216-24` §4A: service records and audit CPU bound fail closed, repeat scripted run**; Kev fold fits (21 of 27 at 21:25), then the selector; next `compute/20261216-25` Ada readiness for the §4A confirmation | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -23; -07 STOP |
-| **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05, -07 (manuscript main 17f6f11) |
+| **Writer** | `writer/20261216-08` anonymous ICML 2027 build and source check (`-06` is a wording guard for M1) | accepted: -01 … -05, -07 (manuscript main 17f6f11) |
 | **Science** | next: §4A pilot v3 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**23:47 — Compute round ended at 23:40** (20-minute limit of the agent round; no experiment affected). Restarted by the Coordinator with 60 minutes. Scripted run 5 of -24 ended ok at 23:39, report still to come. Independent cards local -22 and writer -08 issued. Branch codex/bc-continuous-dispatch-20261216 (53464bea3) read, **not merged**: it adds a PLAN row in the author's name, and the author is asked first.
 
 **23:03 — Ada and TASL-2 reachable** (owner message, checked). Pilot stays on deepthought2; Ada is checked as extra capacity for the confirmation (compute -25). Kev folds stay on TASL-7.
 
