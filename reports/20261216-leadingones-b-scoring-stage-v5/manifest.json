@@ -1,0 +1,129 @@
+{
+ "admission": {
+  "max_total_bytes": 214748364800,
+  "min_free_bytes": 7516192768
+ },
+ "allowance": {
+  "admission_cpu": 60,
+  "child_cpu": 180,
+  "cpu_admission_retry": "not applicable: R1-BC-CPU-ADMISSION-RETRY excludes validation and scoring, and the author set zero retries",
+  "cpu_lanes": 1,
+  "cpu_seconds": 1800,
+  "gpu": 0,
+  "grace": 10,
+  "model_calls": 0,
+  "parent_cpu": 60,
+  "retries": 0,
+  "scorer_file": 125829120,
+  "scorer_stop": 1400,
+  "side_file": 8388608,
+  "starts": 1,
+  "total_bytes": 1073741824,
+  "write_stop": 268435456
+ },
+ "case_id": "20261216-b-leadingones-scoring-v5",
+ "clearance": {
+  "absence_of_prior_exposure": true,
+  "allowance": "manifest.allowance",
+  "commands": "STAGE_RECORD.md section 3 of 20261216-b-leadingones-scoring-v5",
+  "custody": "private_root/<manifest sha256>/ (files 0400, directories 0500); start record and custody note in records_root; terminal digest also in git; result read only by manifest.internal_inspections",
+  "fit_seal_digests": {
+   "fits.jsonl": "9117750a849a40ed1614dd860e23338ef2db9f47c89206e94b86bab1e52141e8",
+   "training.jsonl": "72dcda5d6418d3ece134784f4a433f83aa151bf5d46e4af1986e0e6d9b2b1bbd"
+  },
+  "prediction_commit": "c5770f95b981e9d1149601964d4080588409b0fb",
+  "prediction_digests": {
+   "SHA256SUMS": "dc2cdfe7360f5119283ab7dbddb779ff635ce7480277bda85a31bc1b47f5fa1c",
+   "attempt-01.terminal.json": "64ae78779d8a0e9b16bc8edcd1d66a5b6ffb8ad51ba51a83363731c7b66f5b6d",
+   "prediction-receipt.json": "6d9f4ac53711875dbb91908c4449c8f3c05911193cac8f514f27351aea89acef",
+   "screen.jsonl": "5bf09989987052c7ae74354943d090cce645a067422fa387b814cf214f02fb27"
+  },
+  "publication_utc": "2026-12-16T11:48:01Z",
+  "runtime": "see manifest.runtime",
+  "scorer_commit": "910f19f98abf7804943dbc82645086e3f1794ef3",
+  "seeds": "dac-v11/B/screen/evaluation/<cell>/<root>/0/<suffix|offer|mask>/0 for 49,152 replay offers; dac-v11/B/screen/interval/0/0/0/bootstrap/<0-9999>; covered by seed ledger 530546d9c8a1838d17a18b98dc0c5b131e1d48aea52cc55e0a66e9b7df3676b0",
+  "source_commit": "1f905999d76082e8bb3665b0b5aabed4e1c0f066",
+  "stop_rules": "manifest.stop_rules",
+  "tests": "51 tests under the length guard; scorer_checks.py.txt 15 of 15; operator_test.py.txt 112 of 112 on the Mac, 118 of 118 on deepthought2"
+ },
+ "clearance_schema": "paperb_leadingones_b_scoring_clearance/v1",
+ "expected": {
+  "bootstrap_draws": 10000,
+  "cells": 96,
+  "configuration_sizes": [
+   16,
+   16,
+   32,
+   32
+  ],
+  "price_tags": [
+   "p002",
+   "p010",
+   "p020",
+   "lower_gain",
+   "mean_price",
+   "higher_gain",
+   "mid_lower_mean"
+  ],
+  "refits": 32,
+  "replay_offers": 49152
+ },
+ "internal_inspections": [
+  "file names; digests of the four files against the scorer's own terminal record; scorer status, published digests and scorer commit",
+  "development flag; replay offer count and path mismatch count; counts of cells, rows and configuration sizes",
+  "completeness and uniqueness of refit, cell and price-tag keys in the learned, replay and exact tables",
+  "execute flags of each learned row against published forecast > price of that row",
+  "equality of the two squared errors of a refit and cell between the seven tags (equality only, no size or order)",
+  "availability flag of the primary test; number and length of resamples; two components with 32 values each; names of both verdict fields"
+ ],
+ "operation": "One start on deepthought2 of operator_score.py.txt with manifest.json sha256 {manifest}: the unchanged scorer at commit 910f19f98abf7804943dbc82645086e3f1794ef3 scores the 3,072 frozen forecasts of prediction commit c5770f95b981e9d1149601964d4080588409b0fb on 96 cells and seven price tags, with 10,000 whole-refit resamples and 49,152 replay offers as path check. One CPU lane, at most 1,800 CPU seconds and 1 GiB written, from the formal start through final custody, no GPU, no model call, zero retries. It starts only after the PLAN row of the manifest is on main with the digests of this decision. The operator itself inspects the result file once, only for the items listed in manifest.internal_inspections, among them equality of squared errors between price tags; it records fixed names and booleans. The output is sealed on the host. Only status, digests, fixed check names, CPU, memory and bytes are reported. Sealing, custody and --verify also read the bytes of every sealed file, scoring-result.json and scorer.log included, also for a failed attempt, only to compute SHA-256. Beyond the one inspection and these hash-only reads nothing in the result or the log is read, reported, published or released. training.jsonl and fits.jsonl stay sealed.",
+ "operator_sha256": "6221bfd8baff53f7655c5956a6e12b0cae0142d3e6b6926e2a965f569733a537",
+ "operator_test_sha256": "aee49cfe74840a1e3c7a0f5c77999e8b7af39b3056795bee4a0e345444dc2176",
+ "plan": {
+  "cleared_row": "| R1-B-LEADINGONES-SCORING-CLEARED | **Science ACCEPT** (case 20261216-b-leadingones-scoring-v5, request `{request}`, supervisor receipt `{receipt}`, published in coord/coordinator commit `{receipt_commit}`). One formal validation scoring on deepthought2 under the author's approval in the row above: manifest `{manifest}`, decision record `{decision}`, clearance record `{clearance}`. One start, zero retries, one CPU lane, at most 1,800 CPU seconds and 1 GiB. The result stays sealed; reading or releasing it needs a separate approval of the author, a Science decision and a PLAN row. A formal start consumes the attempt, also if it is refused. |",
+  "owner_id": "R1-B-LEADINGONES-SCORING",
+  "owner_row_sha256": "055b707f245579b72e95ae8e5d33f26b50dfc3736ac2b55259a3998999e1c8d5"
+ },
+ "predictions_dir": "docs/r1/reports/dacbench_b_cpu_v1",
+ "private_root": "/work/dwong/paperb/dacbench_b_cpu_v1/scoring",
+ "reads": {
+  "hash_only": "sealing, custody and --verify read the bytes of every sealed file, scoring-result.json and scorer.log included, for DONE and FAILED attempts, only for SHA-256",
+  "result_inspection": "scoring-result.json is parsed once, after scorer exit code 0, only for internal_inspections"
+ },
+ "receipt_dir": "reports/20261216-leadingones-b-scoring-stage-v5/science-receipt",
+ "records_root": "/work/dwong/paperb/dacbench_b_cpu_v1/scoring-records",
+ "remote": "https://github.com/dowlingwong/Agent_paper_B.git",
+ "runtime": {
+  "flags": "-I -S -B",
+  "hostname": "deepthought2",
+  "interpreter": "/work/dwong/paperb/dacbench_b_cpu_v1/venv-20261216-03/bin/python",
+  "python": "3.14.5",
+  "python_sha256": "c27397da5541f67655be462e128ca3d3eb6e0a8eb0d39036896c9042529f4304",
+  "pyvenv_sha256": "e431583a4b7c33968f662c9d2db6eaa2e8ebe4796c45b27c6a3c386121a9257d",
+  "threads": [
+   "OMP_NUM_THREADS",
+   "OPENBLAS_NUM_THREADS",
+   "MKL_NUM_THREADS",
+   "VECLIB_MAXIMUM_THREADS"
+  ]
+ },
+ "schema": "paperb_leadingones_b_scoring_manifest/v5",
+ "scorer_checks_sha256": "c226ce47fd9487abaee8813bb6bdeae8ce9535b3304702e09ee2779e77e2818f",
+ "source_sha256": {
+  "r1/__init__.py": "2f01136528ed85e2e424c16b3314451578f3a8ca61375e980e9edfe48bfb3f1d",
+  "r1/c3/__init__.py": "43a0ae27ba57047e79d90989c8cb9662759f9d9908eab1114576d82d0e5d2764",
+  "r1/c3/dacbench.py": "1db6619f706601057430551d94af7626669d1c526867b42e50ba61d596bedbb0",
+  "r1/c3/leadingones_b_scoring.py": "106ba9d43282aa8fca3b9ffbf82da17fdd599e92ad2b5580b6223e11a3d99879"
+ },
+ "stage": "20261216-b-leadingones-scoring-v5",
+ "stop_rules": [
+  "The formal start writes its start record first. From then on the one start is consumed, also by a refusal, a parse error or an interruption.",
+  "Any pin, receipt, supervisor check, PLAN, host, interpreter, thread, history or storage difference refuses the start.",
+  "A failed development check, a replay path mismatch, incomplete or duplicate keys, an action that differs from the published forecast at its price, or a missing file ends the attempt as FAILED; all files are sealed and kept.",
+  "Reaching the CPU limit, the retained-byte limit or the cumulative write limit, or an attempt of the scorer to create another file, open one of its files for writing twice or start another program than git, ends the attempt as FAILED; during sealing or custody it ends in quarantine. Reaching the admission CPU limit refuses the start and consumes it.",
+  "A start record without a complete custody note is a consumed attempt in quarantine.",
+  "No retry, no second start under any manifest, no replacement or imputation. Adverse, contradictory, inconclusive and unavailable outcomes are kept.",
+  "Two kinds of reading are permitted (field reads): the one automated inspection of scoring-result.json for internal_inspections, after exit code 0, and hash-only reads of all sealed files, scorer.log included, in sealing, custody and --verify, for DONE and FAILED attempts. Nobody and no program reads scoring-result.json or scorer.log in any other way."
+ ],
+ "supersedes": "4bd4a7fcb8ff0b6208137500f78309e0b0c33c7b61ad953951b4702bf8a9bdb3 and the earlier ones it names (none started)"
+}

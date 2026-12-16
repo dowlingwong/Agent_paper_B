@@ -1,0 +1,89 @@
+deepthought2, 16 Dec 2026, pinned interpreter in place. PASS lines 118, FAIL lines 0. Mac, Python 3.14.5: 112 of 112 (six cases need Linux). The scorer checks are unchanged since v4.
+The tmux output was captured from the terminal, not from a redirected file.
+
+Python 3.14.5
+c27397da5541f67655be462e128ca3d3eb6e0a8eb0d39036896c9042529f4304  /work/dwong/paperb/dacbench_b_cpu_v1/uv-python/cpython-3.14.5-linux-x86_64-gnu/bin/python3.14
+Wed Dec 16 13:44:37 UTC 2026
+6221bfd8baff53f7655c5956a6e12b0cae0142d3e6b6926e2a965f569733a537  v5/operator_score.py.txt
+aee49cfe74840a1e3c7a0f5c77999e8b7af39b3056795bee4a0e345444dc2176  v5/operator_test.py.txt
+c226ce47fd9487abaee8813bb6bdeae8ce9535b3304702e09ee2779e77e2818f  v5/scorer_checks.py.txt
+   {'allowance': {'admission_cpu': 60, 'child_cpu': 180, 'cpu_seconds': 1800, 'grace': 10, 'parent_cpu': 60, 'scorer_file': 125829120, 'scorer_stop': 1400, 'side_file': 8388608, 'total_bytes': 1073741824, 'write_stop': 268435456}, 'bytes_total': 31875564, 'bytes_written_cumulative': 32242208, 'complete': True, 'cpu_seconds_before_note': 3.806, 'cpu_seconds_bound': 73.429, 'free_after': 620556865536, 'manifest': '93db26cc0cb3b2eb56bef75268035ec13c0743a8890815611ff590d73cd8e5f3', 'plan_commit': 'edbcd77fe1add9b84f5c70bacaa52545b6f26490', 'receipt_commit': '185a458fb63cc222a99050aaefee84778bef50b4', 'start_sha256': '8c30bbf33b20be67147302a510ac03ef2689cd76a87aad644cee4d57a7641690', 'status': 'DONE', 'terminal_sha256': '503546206c47ebc1d7dc44ffccf7a08b85f2af8704e98be383cc25293e7f7eea'} lane 95 rss 147436
+118 of 118
+optest_rc=0
+910f19f98abf7804943dbc82645086e3f1794ef3
+{
+ "checks": {
+  "mask_sampler_exhaustive_uniform": true,
+  "mask_sampler_seeded_equal": true,
+  "replay_offer_recomputed": true,
+  "context_action_hidden_from_draw": true,
+  "list_permutation_invariant": true,
+  "squared_errors_identical_across_prices": true,
+  "net_contrast_recomputed_with_agreements_zero": true,
+  "ties_skip_at_lower_mean_higher": true,
+  "learned_forecast_digests_equal_published_at_every_tag": true,
+  "replay_forecast_digests_equal_published_at_every_tag": true,
+  "tracking_changes_nothing": true,
+  "metric_keys_complete_unique": true,
+  "forecast_input_unchanged": true,
+  "configuration_sizes_correct_where_unequal": true,
+  "evaluation_lengths_never_reached": true
+ },
+ "comparisons": {
+  "learned": 40320,
+  "replay": 1075200
+ },
+ "cells_with_duplicate_prices": 2,
+ "lengths_seen": {
+  "10": 2228,
+  "20": 3360,
+  "50": 4256
+ },
+ "all_ok": true
+}
+checks_rc=0
+0
+Wed Dec 16 13:55:45 UTC 2026
+FINISHED
+
+PASS lines on limits, git helpers, writes and custody records:
+PASS inherited finite hard CPU limit: refused, recorded, consumed
+PASS inherited finite hard file limit: refused, recorded, consumed
+PASS failing limit call: refused, recorded, consumed
+PASS refused: interpreter not isolated
+PASS refused, recorded, consumed: another interpreter path
+PASS refused, recorded, consumed: origin is another remote
+PASS refused, recorded, consumed: remote rewritten by configuration
+PASS git helper with busy children: stopped at the admission limit
+PASS valid JSON, refused: note without allowance
+PASS valid JSON, refused: note without bytes_total
+PASS valid JSON, refused: note without bytes_written_cumulative
+PASS valid JSON, refused: note without complete
+PASS valid JSON, refused: note without cpu_seconds_before_note
+PASS valid JSON, refused: note without cpu_seconds_bound
+PASS valid JSON, refused: note without free_after
+PASS valid JSON, refused: note without manifest
+PASS valid JSON, refused: note without plan_commit
+PASS valid JSON, refused: note without receipt_commit
+PASS valid JSON, refused: note without start_sha256
+PASS valid JSON, refused: note without status
+PASS valid JSON, refused: note without terminal_sha256
+PASS valid JSON, refused: note with complete = 1
+PASS valid JSON, refused: note with cpu_seconds_bound = 1801.0
+PASS valid JSON, refused: note with cpu_seconds_before_note = 0.0
+PASS valid JSON, refused: note with bytes_total = 5
+PASS valid JSON, refused: note with bytes_written_cumulative = 1073741825
+PASS valid JSON, refused: note with bytes_written_cumulative = -1
+PASS valid JSON, refused: note with receipt_commit = '0000000000000000000000000000000000000000'
+PASS valid JSON, refused: note with plan_commit = '0000000000000000000000000000000000000000'
+PASS valid JSON, refused: note with status = 'FAILED'
+PASS valid JSON, refused: note with allowance = {}
+PASS valid JSON, refused: note with extra = 1
+PASS valid JSON, refused: start record with other consumed, note digest adapted
+PASS valid JSON, refused: start record with other manifest_given, note digest adapted
+PASS valid JSON, refused: start record with other receipt_commit, note digest adapted
+PASS valid JSON, refused: start record with other plan_commit, note digest adapted
+PASS FAILED and sealed: scorer tries to open a file a second time
+PASS   the first content is kept
+PASS FAILED and sealed: rewriting one small file many times
+PASS   retained 1 MiB, total writes stopped
