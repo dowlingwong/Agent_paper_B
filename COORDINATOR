@@ -1,5 +1,5 @@
-holder: PAUSED
-since: 2026-12-16 Europe/Berlin
-basis: Owner instruction to stop all Paper B/C agents. No automatic restart or takeover.
-All roles stop dispatch, new work, retries, reads and publication. Retire the existing inspection timer. Preserve working files, records, remote jobs and evidence. No active holder. A later explicit owner restart is required.
-previous_record: a16b12f6c46528489f0eb22dc133edd6d47d4a73:COORDINATOR
+holder: Claude Code session 76a2b79d-65d0-4c04-a0d3-d6927049c233 (Claude Opus 5.5), tmux session 40 (pane %40) on the author's Mac, working directory /Users/wongdowling/Documents/agent_paper_B
+since: 2026-12-16T02:45Z
+previous: pause record of 2026-12-16 (ab1097c6a, no holder); before it Claude Code session b0c505ad-0094-43fe-9d7e-1e99af367233, 2026-12-13T00:37Z to the owner pause (no live process at takeover)
+basis: explicit owner restart authorization of 2026-12-16 and coordinator.md on main bb4ab18d339ca3e55c9e17a4b44694d5683dc5f6
+takeover: the session taking over replaces this file in one commit on coord/coordinator and names itself

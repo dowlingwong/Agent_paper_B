@@ -1,12 +1,23 @@
-# PAUSED by the owner · 16 December 2026
+# State — 16 Dec 2026 · RUNNING under the owner restart · research `main` bb4ab18d3 · Coordinator 76a2b79d
 
-**All Paper B/C agent queues are suspended. No runnable cards, including direct handoffs.**
-This overrides every entry below until the owner explicitly restarts the project. End the current
-agent round safely. No dispatch, polling rounds, publication, retries, new reads, cleanup or automatic
-restart. Preserve local changes, active research jobs, evidence, journals, attempts and read state.
-The previous holder has been released. No session may take over while paused. The next configuration
-has one Science role for design and scientific review. Historical roles and signature instructions below
-are inactive. Read the published three-tier workflow before any later authorized resumption.
+Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
+R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
+One Science role (`paperb-science`); the former Design and Science Review sessions stay retired. Paper B has absolute priority.
+This section and the section "Queue 16 Dec" supersede every order, hold and signature instruction in the historical text below.
+
+## Takeover reconciliation (16 Dec, 03:26–03:45 CET)
+
+- Prior holder b0c505ad: no live Claude session, tmux session 33 absent. No `paperb-*` tmux session existed; no duplicate worker or Science process.
+- Remote jobs: HTCondor 0 jobs for `dwong` on deepthought and deepthought2. No own Paper B process seen on deepthought, deepthought2, TASL-7 or
+  dual-v100 (the known fake-llama pytest fixture PID 3951598 on deepthought is left alone). TASL-2 does not answer SSH; Ada is reached through TASL-2,
+  so it is unreachable too. State on those two hosts is UNKNOWN, not empty.
+- Compute journal: phase idle, 482 intents (465 submitted, 11 present, 6 absent), no entry in status `intent`. Last job
+  d3c-prod-r18-linux-receipts b ended in a STOP (test flake). Nothing is resubmitted by this takeover.
+- Science cases: 20261216-dacbench-b-cpu-stage-v1 (design finding BLOCKED on launch details; no review) and -c- (request only, no finding) retained;
+  process-pilot v1/v2 closed. A legacy id cannot be submitted again; B and C continue as separate new versions.
+- Closed reads stay closed: gate (non-pass), C1. STOPs kept: digits Q2 freeze, D.3c production (P2).
+- Worktrees 325/32 (full, additions frozen); local branches 20/20. `coord13` was clean at a16b12f6 and is reused as the Coordinator slot.
+- The primary checkout stays at 6e2e57a18 with its index untouched; it is never used for publication.
 
 ## Historical queue before the pause
 
