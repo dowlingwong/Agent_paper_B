@@ -1,6 +1,6 @@
 # Paper B §4A · variance pilot F and X · stage record, DRAFT (not submitted, nothing authorized)
 
-Design: v1.0, accepted 16 Dec 2026 (`reports/20261216-4a-design-ruling.md`). Fields marked [ ] wait for local/20261216-11. Nothing is reserved or launched by this draft.
+Design: v1.0, accepted 16 Dec 2026 (`reports/20261216-4a-design-ruling.md`). Fields marked [ ] wait for local/20261216-14. Nothing is reserved or launched by this draft.
 
 ## 1. Operation asked for
 
@@ -33,7 +33,7 @@ Proposal: F is the released service without change, because it is the policy tha
 
 ## 5. Seeds (proposed, not reserved)
 
-Starts 3,000,001–3,000,056, balanced over tasks, the same start and data split for F and X. Audits: ten paired seeds per start, shared by both arms and the start configuration, from 3,200,001 on. Confirmation starts 3,100,001–3,100,427 stay unused. [collision check against every registry, by the code on main]. Arm order balanced within task, drawn before the first campaign.
+Starts 11,000,001–11,000,056, eight per task, the same start and data split for F and X. Audits: ten paired seeds per start, shared by both arms and the start configuration, 11,200,001–11,200,560. Confirmation starts 11,100,001–11,100,427 stay unused. Arm order balanced four to four within task, drawn from the fixed seed 20261216. Roster digest 7bf45ec34788bc70fd566bc29f7f6ac0d2467316438a2c2db7405de8d6585b79, rebuilt by the Coordinator; no collision with 110 published registry entries. The first proposal (3,000,001 on) overlapped a Paper C claim and was dropped.
 
 ## 6. Hardware and cost (measured, `coord/compute` 8bbe73f39)
 
@@ -44,12 +44,16 @@ deepthought2, L40S 0 proposer and L40S 1 sidecar, one campaign at a time, both a
 | 112 campaigns, pair-hours | 7.9 | 25.1 |
 | Audit, CPU-hours | 4.3 | [bounded value] |
 
-Requested limit: 25.1 pair-hours for first attempts plus 2.5 for infrastructure retries, at most one retry per campaign. Worker at most 2,240 charged runs, 8,960 manager requests, 2,240 audit fits. If the limit is reached the batch stops and reports. Cards are shared: a campaign starts only with at least 23,608 MiB free on the proposer card and 11,390 MiB on the sidecar card.
+Requested limit: 25.1 pair-hours for first attempts plus 2.5 for infrastructure retries, at most one retry per campaign. Worker at most 2,240 charged runs, 8,960 manager requests, 2,240 audit fits. If the limit is reached the batch stops and reports. Retries have their own allowance of 224 runs and 896 requests. Cards are shared: a service is loaded only with at least 23,608 MiB free on the proposer card and 11,390 MiB on the sidecar card; a campaign starts only while both services are healthy and each card keeps 2,048 MiB free.
 
 ## 7. Stops
 
 Design §8 applies without change. Additionally: more than 1 % fallback forecasts; a digest that differs; a history or start file that differs between F and X before the first differing action; any missing audit seed. A lost service is an infrastructure stop, and the retry runs in a new directory with the same assignment. A scientific failure is never retried.
 
-## 8. What follows
+## 8. First pair as production check
+
+The first pair of the drawn order is also the first run of the whole path with the real services. After it the batch pauses once, and the Coordinator checks technical facts only: both terminal records complete, digests, forecast and event ledgers, request and run counts, time. No outcome value is opened. If it passes, the batch continues and the pair stays in the pilot. [Science: agree?]
+
+## 9. What follows
 
 The planning SD gives N by the rule in design §6 (at least 112 starts, 80 % power at 0.20). At the measured cost, three arms (F, X, L) need about 53 pair-hours central at N = 252 and 91 at N = 427. The confirmation is a separate stage with its own decision.

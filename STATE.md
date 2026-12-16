@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261216-12` §4A pilot code (parts 1–3 first) → `local/20261216-13` Lightning readout | accepted: -01 … -11, all on main |
+| **Local** | `local/20261216-14` pilot driver fixes (P0) → `local/20261216-13` Lightning readout | accepted: -01 … -11 (on main); -12 parts 1, 2, 4, 5 at c68d8d415, part 3 returned |
 | **Compute** | `compute/20261216-12` A fold bundle attempt 4 → `-06` D 27 fold refits; B GLiDE inference check | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10 (two of four models); -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
 | **Science** | idle; LeadingOnes v3 ESCALATE, waits for the author; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
@@ -101,6 +101,10 @@ Inspected tips: coord/local d7bedf267, coord/compute 5dabef831, coord/writer bc1
 - M1: D3-Ultra and D3-Mini usable, both worse than the task training mean; Lightning and GLiDE invalid runs (reports/20261216-m1-four-models-acceptance.md).
 - Fold bundle: three refusals explained (old checkout as sweep 1 root, harness not set); attempt 4 approved.
 Inspected tips: coord/local d7bedf267, coord/compute f5dd92c71, coord/writer bc12f7676.
+
+**10:12 — local -12 inspected (coord/local 09c0f507a, task commit c68d8d415).** Proposer-loss rule, seed roster, audit runner and blinded summary accepted; batch driver returned with five faults, the first one caused by the Coordinator's own memory rule (card local -14). Not merged; one publication after the fixes. Draft stage record updated with the new seed blocks, separate retry allowance and a one-time technical pause after the first pair. No launch authority.
+- Compute (from its running round, not yet reported): fold bundle built, first Kev fold fit running, GLiDE rescoring on CPU.
+Inspected tips: coord/local 09c0f507a, coord/compute f5dd92c71, coord/writer bc12f7676.
 
 ### Slots (reuse only; additions frozen at 321/32)
 
