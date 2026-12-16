@@ -1,13 +1,23 @@
 # Attempt ledger and provenance · LeadingOnes B fit
 
-Answers the provenance part of the v3 ruling (ESCALATE). The authorization part is open: only the author can add an attempt.
+Answers the v3 ruling (ESCALATE): author authority, full Git pins, attempts, charges and live reservations.
 
 ## Author authority
 
-**NOT yet given.** The cumulative allowance so far is one attempt (v2: one attempt, zero retries). It is spent. No existing allowance covers a second one, and the Coordinator does not claim one.
-Proposed reply (NOT yet given): "I authorize one additional serial CPU attempt of the LeadingOnes B fit under manifest 70a1c238…, zero retries, everything else unchanged."
+**GIVEN on 16 December 2026, about 10:32 CET, in the Coordinator session 76a2b79d.** Verbatim:
+
+> 批准 LeadingOnes B 在 deepthought2 上按照 v3 manifest（70a1c238…）追加一次串行 CPU 正式拟合尝试，零重试，其他科学条件、种子、预算和数据访问限制全部不变。保留 v2 失败记录。请补齐 Science 要求的授权与来源核验，通过后直接执行。本次批准不包含验证评分或数据释放。
+
+Translation by the Coordinator: "I approve one additional formal serial CPU fit attempt of LeadingOnes B on deepthought2 under the v3 manifest (70a1c238…), zero retries; all other scientific conditions, seeds, budgets and data-access limits unchanged. Keep the v2 failure record. Complete the authorization and provenance check that Science asked for and execute directly once it passes. This approval does not include validation scoring or data release."
+
+**Reading by the Coordinator.**
+- Cumulative allowance: two attempts. One is spent (v2), one is open and bound to manifest `70a1c23886e43001c2cf972d494655fa1dfff479e2ef5904ab7d2696a6943839`. Zero retries: if it fails for any reason, the fit stops again.
+- "Data release" is excluded. The manifest allows four files to be published. To stay inside the narrow reading, only `prediction-receipt.json`, `SHA256SUMS` and `attempt-01.terminal.json` are committed after the run. They fix the digest of the forecasts before any validation number exists. `screen.jsonl` (3,072 forecast rows) stays sealed on the host until the author says that its publication is covered. This publishes less than the manifest allows and changes nothing in the run.
+- Scoring, validation gains, maps, price tags and labels stay closed.
 
 ## Full pins
+
+All six digests recomputed from the named commits on 16 December, 10:37 CET: equal.
 
 | Record | Commit | Path | SHA-256 |
 |---|---|---|---|
@@ -24,11 +34,14 @@ Proposed reply (NOT yet given): "I authorize one additional serial CPU attempt o
 |---|---|---|---:|---:|---|
 | v1 `c03aa758…` | never | retired after REVISE | 0 | 0 | none |
 | v2 `6ee1dc79…` | 2026-12-16T04:00:09Z | FAILED at the runtime check, rc 1 | 0.9306 | 0 | none |
-| v3 `70a1c238…` | not started | needs author authority | 0 | 0 | none |
+| v3 `70a1c238…` | not started | authorized by the author, waits for the Science check | 0 | 0 | none |
 
 Operator starts with `PAPERB_ADMISSION_ONLY=1` (20) and runtime readings (21) are admission checks. They return before any directory, offer or fit exists and are not attempts. GPU, model calls and money: zero.
 
-## Live state on deepthought2, 2026-12-16T04:40:28Z
+## Live state on deepthought2, 2026-12-16T09:35:46Z
 
-Quota size 214,748,364,800 B, available 37,164,679,168 B, required 7,516,192,768 B. No fit process. One project tmux session runs, `pbc-20261216-06-m1-large-download`, which downloads M1 model weights to `/ceph/dwong/m1-models-20261216`, outside this quota. The v2 directory holds only `attempt-01.intent.json` and `attempt-01.terminal.json`. No directory exists for v3.
-Storage reservations there: 1 GiB for unrelated reports, 1 GiB peak for this fit, 5 GiB margin. No other project job holds a reservation on this quota.
+- Quota size 214,748,364,800 B, available 37,157,339,136 B, required 7,516,192,768 B.
+- No directory exists for v3. The v2 directory still holds exactly `attempt-01.intent.json` (215 B) and `attempt-01.terminal.json` (294 B, mode 0400): status FAILED, "runtime drift", 0 bytes of study data.
+- Interpreter digest c27397da5541f67655be462e128ca3d3eb6e0a8eb0d39036896c9042529f4304, equal to the manifest.
+- No fit process. One project job runs, `pbc-20261216-12-glide-cpu-scoring` (M1 model scoring, 48 of 128 threads, output on `/ceph`, outside this quota). It shares no file, environment or lane with the fit.
+- Reservations on this quota: 1 GiB for unrelated reports, 1 GiB peak for this fit, 5 GiB margin. No other project job holds one.
