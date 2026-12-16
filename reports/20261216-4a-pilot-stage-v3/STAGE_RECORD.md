@@ -1,6 +1,6 @@
 # Paper B §4A · variance pilot F and X · stage record v3
 
-DRAFT. Fields in {{...}} are filled from compute -23 after local -21 is on main. Not submitted.
+DRAFT. Fields in {{...}} are filled from compute -24. Not submitted.
 
 Case 20261216-b-4a-variance-pilot-v3. Design v1.0, case 20261216-b-4a-matched-design-v1, accepted 16 Dec 2026. Supersedes v2 (request digest b429f00610cf…, REVISE) and v1 (322d4ecaa9e3…, REVISE). Nothing is reserved or launched.
 
@@ -46,13 +46,13 @@ Kept as you accepted: branch F and X, reduced X, first pair, centring, equal-tas
 | Proposer | Gemma 4 31B-it GGUF 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75; llama-server 1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609 |
 | Constants | G2 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93 |
 | Harness | 9bb416805175149eb87b71f28d77530572aa4bce |
-| Code on main | {{new, was 974f215c}} |
-| Pin file, all 112 campaigns | {{new, was 2536f12f}} |
-| Pin file, first pair | {{new, was 26ed4d2c}}; differs only in the admitted ids (2) and the audit fits (40) |
-| Ordered manifest digests | all: {{new, was 936b8e0d}}; first pair: {{new, was 49cf44e5}} |
-| Launch wrapper, lease wrapper | {{new, was d48c9281}}, {{new, was 9e00c86d}} |
-| Job entry point, start check | {{new, was fddc8580}}, e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124 |
-| Scripts: first pair, continuation, resume, audit, summary, publication | c4b6eace…, b4881760…, 79ab1aeb…, 115ea1c2…, 72b38578…, e469a9a0…; full digests in reports compute -21 to -23 |
+| Code on main | 361e406289eaf037c19d4c19814df537312ee610 |
+| Pin file, all 112 campaigns | a4206b9c3b194b7edb226b1a975c697a451762089ac871817293532ca11926be |
+| Pin file, first pair | 6d3c2e75cccb740fd5a1bbff28552d73d140ef369ae6730cc67008f61479ad90; differs only in the admitted ids (2) and the audit fits (40) |
+| Ordered manifest digests | all: 4ea91be788b2641c9c0c0d3dffc24becf43e977a232a10bf8f3eb7c3f761e4c3; first pair: 7293965fb6b8d2d6eb90fbef24ca2d7540a60dc048cd4496e03875703c379b10 |
+| Launch wrapper, lease wrapper | d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b, 409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26 |
+| Job entry point, start check | {{new after compute -24, was 70d58eef}}, e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124 |
+| Scripts: first pair, continuation, resume, audit, summary, publication | c4b6eace…, b4881760…, 79ab1aeb…, de4fc433…, 72b38578…, e469a9a0…; full digests in reports compute -21 to -23 |
 | Output root | `/work/dwong/pbc-20261216-19-a4` |
 
 Inputs of this case: {{list}}. Full code is on main.

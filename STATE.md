@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | nothing open | accepted and on main: … -19, -20, -21 (361e40628) |
-| **Compute** | **`compute/20261216-23` part 2, GO: final §4A pins at 361e40628 and scripted run**; Kev fold fits (18 of 27 at 19:28), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -22, -23 part 1; -07 STOP |
+| **Compute** | **`compute/20261216-24` §4A: service records and audit CPU bound fail closed, repeat scripted run**; Kev fold fits (21 of 27 at 21:25), then the selector | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10, -12 … -23; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05, -07 (manuscript main 17f6f11) |
 | **Science** | next: §4A pilot v3 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**21:45 — Compute -23 accepted:** final §4A pins at 361e40628, checks 35/35, scripted run 65/65, root digests checked by the Coordinator on deepthought2. Two fail-closed changes in the job script (compute -24), then stage v3 to Science.
 
 **20:44 — Local -21 accepted**, main 361e40628 (192 = 192 known ids, D8 ok). §4A code is complete; stage v3 is drafted and waits for the final pins and the scripted run of compute -23.
 
