@@ -24,9 +24,9 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | `local/20261216-14` pilot driver fixes (P0) → `local/20261216-13` Lightning readout | accepted: -01 … -11 (on main); -12 parts 1, 2, 4, 5 at c68d8d415, part 3 returned |
-| **Compute** | `compute/20261216-12` A fold bundle attempt 4 → `-06` D 27 fold refits; B GLiDE inference check | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10 (two of four models); -07 STOP |
+| **Compute** | `compute/20261216-13` LeadingOnes B fit v3 (P0 FIRST, one attempt) → `-14` Kev fold fits, GLiDE rows, Lightning again | accepted: -06 A, B, C, -08, -09, reduced-X fit, -10 (two of four models), -12 A and the GLiDE diagnosis; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1) | accepted: -01 … -05 (manuscript main 3476f259) |
-| **Science** | idle; LeadingOnes v3 ESCALATE, waits for the author; next: LeadingOnes scoring supplement → §4A variance-pilot stage once branch, lane and seeds exist | design cases for §4A and Paper C: ACCEPT, design only |
+| **Science** | idle; next: §4A variance-pilot stage after local -14 → LeadingOnes scoring supplement after the fit receipt and the author's separate approval | LeadingOnes fit v3 authority ACCEPT (5e626fee…); design cases §4A and Paper C ACCEPT, design only |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
@@ -105,6 +105,10 @@ Inspected tips: coord/local d7bedf267, coord/compute f5dd92c71, coord/writer bc1
 **10:12 — local -12 inspected (coord/local 09c0f507a, task commit c68d8d415).** Proposer-loss rule, seed roster, audit runner and blinded summary accepted; batch driver returned with five faults, the first one caused by the Coordinator's own memory rule (card local -14). Not merged; one publication after the fixes. Draft stage record updated with the new seed blocks, separate retry allowance and a one-time technical pause after the first pair. No launch authority.
 - Compute (from its running round, not yet reported): fold bundle built, first Kev fold fit running, GLiDE rescoring on CPU.
 Inspected tips: coord/local 09c0f507a, coord/compute f5dd92c71, coord/writer bc12f7676.
+
+**10:51 — LeadingOnes B fit v3 released to Compute.** The author authorized one additional attempt (zero retries, no validation scoring, no data release). Science ACCEPT 5e626fee…; PLAN row R1-B-LEADINGONES-FIT-V3 on research main 77906ce5ec4f445de6b3231ea1e1d2ffa0b1f752 (6 added lines, D8 ok). Card compute -13. Only receipt, SHA256SUMS and terminal record are committed afterwards; screen, training and fits stay sealed.
+- compute -12: fold bundle accepted; GLiDE split path gives NaN, CPU path sound. local -13 (Lightning adapter, a534a04e6) technically accepted, 22 tests rerun; goes to main with the next batch.
+Inspected tips: coord/local 93265eb82, coord/compute 232ed4234, coord/writer bc12f7676.
 
 ### Slots (reuse only; additions frozen at 321/32)
 

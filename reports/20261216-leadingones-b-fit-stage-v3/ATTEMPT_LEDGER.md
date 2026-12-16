@@ -34,7 +34,7 @@ All six digests recomputed from the named commits on 16 December, 10:37 CET: equ
 |---|---|---|---:|---:|---|
 | v1 `c03aa758…` | never | retired after REVISE | 0 | 0 | none |
 | v2 `6ee1dc79…` | 2026-12-16T04:00:09Z | FAILED at the runtime check, rc 1 | 0.9306 | 0 | none |
-| v3 `70a1c238…` | not started | authorized by the author, waits for the Science check | 0 | 0 | none |
+| v3 `70a1c238…` | not started; card compute -13 issued 10:51 CET | authorized by the author; Science ACCEPT 5e626fee…; PLAN row R1-B-LEADINGONES-FIT-V3 on main 77906ce5e | 0 | 0 | none |
 
 Operator starts with `PAPERB_ADMISSION_ONLY=1` (20) and runtime readings (21) are admission checks. They return before any directory, offer or fit exists and are not attempts. GPU, model calls and money: zero.
 
