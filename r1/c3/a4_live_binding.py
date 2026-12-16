@@ -61,6 +61,20 @@ _HEX64 = re.compile(r"[0-9a-f]{64}")
 class BindingError(ValueError):
     """Fail-closed refusal in the live binding."""
 
+    stop_class = "unclassified_scientific"
+
+
+class PinDriftBindingError(BindingError):
+    """A pinned model/configuration digest does not match the file or pin."""
+
+    stop_class = "digest_or_pin_drift"
+
+
+class InputMismatchBindingError(BindingError):
+    """Inputs, rows or configurations disagree where a scientific STOP is required."""
+
+    stop_class = "input_mismatch"
+
 
 def sha256_bytes(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
@@ -134,7 +148,7 @@ class ReleasedSidecarPrior:
         self.digest = str(getattr(inner, "digest", "unpinned"))
         if expected_digest is not None:
             if not _HEX64.fullmatch(str(expected_digest)):
-                raise BindingError("expected_digest must be 64 lowercase hex characters")
+                raise PinDriftBindingError("expected_digest must be 64 lowercase hex characters")
             if self.digest != expected_digest:
                 raise SidecarPinMismatch(f"sidecar digest {self.digest!r} != pin {expected_digest!r}")
         self.forecast_calls = 0
@@ -228,61 +242,61 @@ class XLivePredictor:
 
     def __init__(self, model_path: Path | str, expected_sha256: str, *, node_ctx):
         if not isinstance(expected_sha256, str) or not _HEX64.fullmatch(expected_sha256):
-            raise BindingError("X model digest must be a full 64-hex sha256")
+            raise PinDriftBindingError("X model digest must be a full 64-hex sha256")
         path = Path(model_path)
         try:
             raw = path.read_bytes()
         except OSError as exc:
-            raise BindingError(f"X model file unavailable: {exc}") from exc
+            raise PinDriftBindingError(f"X model file unavailable: {exc}") from exc
         actual = sha256_bytes(raw)
         if actual != expected_sha256:
-            raise BindingError(f"X model sha256 {actual} differs from the pinned digest {expected_sha256}")
+            raise PinDriftBindingError(f"X model sha256 {actual} differs from the pinned digest {expected_sha256}")
         try:
             payload = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, ValueError) as exc:
-            raise BindingError("X model file is not valid JSON") from exc
+            raise PinDriftBindingError("X model file is not valid JSON") from exc
         try:
             model = LA.ContextModel.from_payload(payload)
         except LA.A4Error as exc:
             raise BindingError(f"X model refused: {exc}") from exc
         if model.mode != "reduced":
-            raise BindingError("live X model must be reduced X; full X needs the separately authorized masked replay")
+            raise InputMismatchBindingError("live X model must be reduced X; full X needs the separately authorized masked replay")
         self.model_path, self.sha256, self.model, self.node_ctx = path, actual, model, node_ctx
         self.version = f"X/context_reduced/{actual[:16]}"
         self.digest = actual
 
     def build_row(self, view, row: Mapping) -> dict:
         if view is None:
-            raise BindingError("live X needs the pre-action view")
+            raise InputMismatchBindingError("live X needs the pre-action view")
         if not isinstance(row, Mapping):
-            raise BindingError("live X row must be a mapping")
+            raise InputMismatchBindingError("live X row must be a mapping")
         try:
             state_info = XC.live_row_from_prompt(row)
         except XC.XContextError as exc:
-            raise BindingError(f"live X prompt state refused: {exc}") from exc
+            raise InputMismatchBindingError(f"live X prompt state refused: {exc}") from exc
         features = row.get("features")
         if not isinstance(features, Mapping):
-            raise BindingError("live X row lacks featurizer features")
+            raise InputMismatchBindingError("live X row lacks featurizer features")
         ledger_prefix = getattr(view, "ledger_prefix", None)
         if ledger_prefix is None:
-            raise BindingError("live X view lacks the pre-action ledger prefix")
+            raise InputMismatchBindingError("live X view lacks the pre-action ledger prefix")
         node = getattr(self.node_ctx, "node", None)
         if not isinstance(node, str) or not node:
-            raise BindingError("live X needs a node context")
+            raise InputMismatchBindingError("live X needs a node context")
         sigma_node = float(getattr(self.node_ctx, "sigma_node", float("nan")))
         try:
             return XC.build_x_row_core(
                 task=node, state_info=state_info, features=features, ledger_rows=ledger_prefix,
                 sigma_node=sigma_node, masked_dropped_lines=None, table=False, proposal_id="live")
         except XC.XContextError as exc:
-            raise BindingError(f"live X row refused: {exc}") from exc
+            raise InputMismatchBindingError(f"live X row refused: {exc}") from exc
 
     def predict(self, view, row: Mapping) -> dict:
         xrow = self.build_row(view, row)
         try:
             vec = self.model.predict([xrow])[0]
         except LA.A4Error as exc:
-            raise BindingError(f"live X prediction refused: {exc}") from exc
+            raise InputMismatchBindingError(f"live X prediction refused: {exc}") from exc
         probs = _validated_probs(vec, "live X prediction")
         return {"vector": list(probs), "matching_cell": [], "donor_id": "none", "draws": [],
                 "version": self.version, "digest": self.digest, "x_row": xrow}
@@ -359,7 +373,7 @@ class LiveA4Arm:
         if after > before:
             meta = getattr(self.prior, "captured", None)
             if meta is None:
-                raise BindingError("E2 forecast made without a captured prior record")
+                raise InputMismatchBindingError("E2 forecast made without a captured prior record")
             self._pending_e2 = {"budget_index": b, "meta": meta}
             self._meta_by_budget[b] = meta
         return result
@@ -431,7 +445,7 @@ class LiveA4Arm:
             return
         row = meta.get("row_with_prompt")
         if row is None:
-            raise BindingError("shadow sidecar needs the serialized actual-edit row")
+            raise InputMismatchBindingError("shadow sidecar needs the serialized actual-edit row")
         shadow_forecast = self.shadow_wrapper.forecast(dict(row))
         cap = self.shadow_wrapper.captured or {}
         raw_vec = [float(x) for x in shadow_forecast.probs]
@@ -463,7 +477,7 @@ class LiveA4Arm:
             return
         row = meta.get("row_with_prompt")
         if row is None:
-            raise BindingError("shadow X needs the serialized live row")
+            raise InputMismatchBindingError("shadow X needs the serialized live row")
         result = self.shadow_x(view, dict(row))
         if isinstance(result, Mapping):
             vec = result.get("vector", result.get("probs"))
@@ -640,7 +654,7 @@ def make_ladder_arm(node_ctx, *, ledger_path, start_id: str, task: str | None = 
     constants = g2_constants if g2_constants is not None else LA.load_g2_ladder()
     task = node_ctx.node if task is None else task
     if task not in constants:
-        raise BindingError(f"LADDER task {task!r} lacks a G2 constant")
+        raise InputMismatchBindingError(f"LADDER task {task!r} lacks a G2 constant")
     c = float(constants[task]["c"])
     controller = LadderController(node_ctx, c=c)
     pin = dict(model_pin or {"G2_sha256": G2_SHA256, "task": task, "c": c})

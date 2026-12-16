@@ -48,6 +48,12 @@ def _write_roster(tmp_path: Path, roster: dict | None = None) -> tuple[Path, dic
 def _pins_doc(tmp_path: Path, *, limits: dict | None = None) -> dict:
     x_model = tmp_path / "x_model.json"
     x_model.write_text("{}\n")
+    donor_counts = tmp_path / "donor_counts.json"
+    donor_counts.write_text('{"donor": 1}\n')
+    folds = tmp_path / "folds.json"
+    folds.write_text('{"folds": 1}\n')
+    seed_registry = tmp_path / "seed_registry.json"
+    seed_registry.write_text('{"seeds": 1}\n')
     model = tmp_path / "gemma.gguf"
     model.write_bytes(b"model-bytes")
     server = tmp_path / "llama-server"
@@ -56,8 +62,8 @@ def _pins_doc(tmp_path: Path, *, limits: dict | None = None) -> dict:
         "pair_hours_first": 25.1, "pair_hours_retry": 2.5,
         "charged_runs_first": 2240, "charged_runs_retry": 224,
         "manager_requests_first": 8960, "manager_requests_retry": 896,
-        "audit_fits": 2240, "bounded_pair_hours_per_campaign": 25.1 / 112,
-        "max_attempts": 2,
+        "audit_fits": 2240, "audit_cpu_hours": 4.3,
+        "bounded_pair_hours_per_campaign": 25.1 / 112, "max_attempts": 2,
     }
     if limits:
         limit_doc.update(limits)
@@ -85,7 +91,7 @@ def _pins_doc(tmp_path: Path, *, limits: dict | None = None) -> dict:
         "d3": d3,
         "a4_pins": {
             "sidecar": {"url": "http://127.0.0.1:18088", "expected_digest": "a" * 64},
-            "x_model": {"path": str(x_model), "sha256": "b" * 64},
+            "x_model": {"path": str(x_model), "sha256": _sha(x_model)},
         },
         "runtime": {
             "proposer_model_path": str(model), "proposer_server_path": str(server),
@@ -99,6 +105,15 @@ def _pins_doc(tmp_path: Path, *, limits: dict | None = None) -> dict:
             "poll_seconds": 0.01,
         },
         "limits": limit_doc,
+        "bindings": {
+            "x_model": {"path": str(x_model), "sha256": _sha(x_model)},
+            "donor_counts": {"path": str(donor_counts), "sha256": _sha(donor_counts)},
+            "folds": {"path": str(folds), "sha256": _sha(folds)},
+            "seed_registry": {"path": str(seed_registry), "sha256": _sha(seed_registry)},
+        },
+        "admissible_campaign_ids": [f"{row['campaign_id']}:{arm}"
+                                    for row in RS.build_roster()["starts"]
+                                    for arm in row["arm_order"]],
         "repo_root": str(REPO),
         "harness_root": str(tmp_path / "harness"),
         "observed_path": str(tmp_path / "observed.json"),
@@ -111,6 +126,11 @@ def _write_pins(tmp_path: Path, *, limits: dict | None = None) -> tuple[Path, di
     path = tmp_path / "pins.json"
     path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     return path, doc
+
+
+def _batch(*args, **kwargs):
+    kwargs.setdefault("job_id", "test-launcher-job")
+    return PB.run_batch(*args, **kwargs)
 
 
 # --------------------------------------------------------------------------- roster
@@ -152,7 +172,7 @@ def _fake_runner_factory(behaviour=None):
     counter = {"n": 0}
 
     def runner(manifest_path, attempt_dir, *, manifest_sha256, attempt, prior_terminal,
-               observed, harness, repo_root):
+               observed, harness, repo_root, job_id=None, limits=None, prior_usage=None):
         counter["n"] += 1
         doc = json.loads(Path(manifest_path).read_text())
         a4 = doc["a4"]
@@ -164,6 +184,7 @@ def _fake_runner_factory(behaviour=None):
             "prior_terminal": str(prior_terminal) if prior_terminal is not None else None,
             "campaign_id": campaign_id, "arm": arm, "arm_order": list(a4["arm_order"]),
             "observed": observed, "root_kind": str(repo_root),
+            "job_id": job_id, "limits": limits, "prior_usage": prior_usage,
         })
         override = None
         if behaviour is None:
@@ -184,7 +205,8 @@ def _fake_runner_factory(behaviour=None):
         intent = {"schema": R.INTENT_SCHEMA, "status": "RUNNING",
                   "started_utc": "2026-12-16T10:00:00Z",
                   "campaign_id": campaign_id, "arm": arm, "attempt": attempt,
-                  "manifest_sha256": manifest_sha256, "pid": 999999, "process_start_time": None}
+                  "manifest_sha256": manifest_sha256, "pid": 999999, "process_start_time": None,
+                  "job_id": job_id or f"job-{campaign_id}-{arm}-{attempt}"}
         (adir / "intent.json").write_text(json.dumps(intent, indent=1, sort_keys=True) + "\n")
         chunk = adir / "chunk"
         chunk.mkdir()
@@ -192,9 +214,24 @@ def _fake_runner_factory(behaviour=None):
                    "llm_calls": llm_calls}
         raw_summary = (json.dumps(summary, indent=1, sort_keys=True) + "\n").encode()
         (chunk / "summary.json").write_bytes(raw_summary)
+        counts_map = {
+            "worker_runs": {"fake.worker_runs": worker_runs, "summary.worker_runs": worker_runs},
+            "manager_requests": {"fake.llm_calls": llm_calls, "summary.llm_calls": llm_calls},
+        }
         terminal = {
             "schema": R.TERMINAL_SCHEMA, "status": status,
-            "retry_allowed": status == "INFRASTRUCTURE_STOP", "error": error,
+            "retry_allowed": status == "INFRASTRUCTURE_STOP",
+            "error": error if status != "INFRASTRUCTURE_STOP" or not error or error.startswith("SidecarLost")
+                     else f"SidecarLost: {error}",
+            "job_id": job_id or f"job-{campaign_id}-{arm}-{attempt}",
+            "spending_reconciled": True,
+            "spending": {"worker_runs": worker_runs, "manager_requests": llm_calls,
+                         "counts": counts_map, "reconciled": True},
+            "exposure": {"known": True, "source": "fake", "prompts_sent": 0,
+                         "model_replies": 0, "worker_results": worker_runs,
+                         "scientific_exposure": worker_runs, "scientific_access": bool(worker_runs)},
+            "scientific_exposure": worker_runs, "scientific_access": bool(worker_runs),
+            "stop_class": counts.get("stop_class", "service_lost" if status == "INFRASTRUCTURE_STOP" else "operational"),
             "manifest_sha256": manifest_sha256, "attempt": attempt,
             "arm": arm, "campaign_id": campaign_id,
             "completed_utc": "2026-12-16T10:00:01Z",
@@ -238,7 +275,7 @@ def test_batch_dry_run_prints_plan_and_touches_nothing(tmp_path, monkeypatch):
     out = tmp_path / "batch-out"
     called = []
     monkeypatch.setattr(PB, "_load_observed", lambda *a, **k: called.append("observed"))
-    plan = PB.run_batch(roster_path, pins_path, out, dry_run=True,
+    plan = _batch(roster_path, pins_path, out, dry_run=True,
                         campaign_runner=lambda *a, **k: called.append("runner"))
     assert plan["dry_run"] is True and plan["campaigns"] == 112
     assert len(plan["manifests"]) == 112
@@ -267,7 +304,7 @@ def test_batch_runs_112_manifests_in_order_and_validates(tmp_path, monkeypatch):
     seen = _patch_preconditions(monkeypatch)
     runner = _fake_runner_factory()
     out = tmp_path / "batch"
-    result = PB.run_batch(roster_path, pins_path, out, observed={"model": "NVIDIA L40S"},
+    result = _batch(roster_path, pins_path, out, observed={"model": "NVIDIA L40S"},
                           campaign_runner=runner)
     assert result["status"] == "COMPLETE" and result["campaigns_completed"] == 112
     assert result["attempts_run"] == 112
@@ -298,12 +335,12 @@ def test_batch_retry_only_after_infrastructure_stop_and_resume(tmp_path, monkeyp
 
     def behaviour(*, call_index, campaign_id, arm, attempt, prior_terminal):
         if call_index == 1 and attempt == 1:
-            return "INFRASTRUCTURE_STOP", "simulated proposer loss"
+            return "INFRASTRUCTURE_STOP", "SidecarLost: simulated proposer loss"
         return "COMPLETE", None
 
     runner1 = _fake_runner_factory(behaviour)
     out = tmp_path / "batch"
-    result1 = PB.run_batch(roster_path, pins_path, out, observed={}, campaign_runner=runner1)
+    result1 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner1)
     assert result1["status"] == "LIMIT_STOP"
     assert result1["campaigns_completed"] == 2  # retry completion is charged only to the retry allowance
     assert [(c["attempt"], c["campaign_id"], c["arm"]) for c in runner1.calls] == [
@@ -319,7 +356,7 @@ def test_batch_retry_only_after_infrastructure_stop_and_resume(tmp_path, monkeyp
     assert runner1.calls[2]["prior_terminal"] is None
     pins2_path, _ = _write_pins(tmp_path, limits={"charged_runs_first": 2240})
     runner2 = _fake_runner_factory()
-    result2 = PB.run_batch(roster_path, pins2_path, out, observed={}, campaign_runner=runner2)
+    result2 = _batch(roster_path, pins2_path, out, observed={}, campaign_runner=runner2)
     assert result2["status"] == "COMPLETE" and result2["campaigns_completed"] == 112
     assert result2["attempts_run"] == 110
     assert all(c["attempt"] == 1 and c["prior_terminal"] is None for c in runner2.calls)
@@ -337,7 +374,7 @@ def test_batch_refuses_incomplete_attempt_before_rerun(tmp_path, monkeypatch):
     incomplete.mkdir(parents=True)
     (incomplete / "intent.json").write_text("{}\n")
     runner = _fake_runner_factory()
-    result = PB.run_batch(roster_path, pins_path, out, observed={}, campaign_runner=runner)
+    result = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner)
     assert result["status"] == "STOPPED" and "reconciliation" in result["stop_reason"]
     assert runner.calls == []
 
@@ -349,7 +386,7 @@ def test_batch_precondition_failure_prevents_runner(tmp_path, monkeypatch):
     monkeypatch.setattr(PB, "verify_checkout",
                         lambda root, commit: (_ for _ in ()).throw(PB.BatchError("tree dirty")))
     runner = _fake_runner_factory()
-    result = PB.run_batch(roster_path, pins_path, tmp_path / "batch", observed={},
+    result = _batch(roster_path, pins_path, tmp_path / "batch", observed={},
                           campaign_runner=runner)
     assert result["status"] == "STOPPED" and "tree dirty" in result["stop_reason"]
     assert runner.calls == []
@@ -391,7 +428,7 @@ def test_batch_does_not_start_while_memory_is_low(tmp_path, monkeypatch):
         return readings[min(len(seen_probes) - 1, len(readings) - 1)]
 
     runner = _fake_runner_factory()
-    result = PB.run_batch(
+    result = _batch(
         roster_path, pins_path, tmp_path / "batch", observed={}, campaign_runner=runner,
         memory_probe=probe, sleep=sleeps.append,
     )
@@ -488,7 +525,7 @@ def test_batch_waits_when_proposer_dies_between_campaigns(tmp_path, monkeypatch)
         return "COMPLETE", None
 
     runner = _fake_runner_factory(behaviour)
-    result = PB.run_batch(roster_path, pins_path, tmp_path / "batch", observed={},
+    result = _batch(roster_path, pins_path, tmp_path / "batch", observed={},
                           campaign_runner=runner, sleep=sleeps.append)
     # First campaign runs; then one wait for the dead proposer; then second campaign runs.
     assert result["status"] == "LIMIT_STOP"
@@ -507,7 +544,7 @@ def test_retry_limits_do_not_block_first_attempts(tmp_path, monkeypatch):
                                                  "charged_runs_first": 20})
     _patch_preconditions(monkeypatch)
     runner = _fake_runner_factory()
-    result = PB.run_batch(roster_path, pins_path, tmp_path / "batch", observed={},
+    result = _batch(roster_path, pins_path, tmp_path / "batch", observed={},
                           campaign_runner=runner)
     assert len(runner.calls) == 1 and result["campaigns_completed"] == 1
     assert result["status"] == "LIMIT_STOP"
@@ -539,12 +576,12 @@ def test_lost_five_run_attempt_does_not_refuse_last_campaign(tmp_path, monkeypat
     def behaviour(*, call_index, campaign_id, arm, attempt, prior_terminal):
         if not seen["lost"] and attempt == 1:
             seen["lost"] = True
-            return {"status": "INFRASTRUCTURE_STOP", "error": "lost attempt",
+            return {"status": "INFRASTRUCTURE_STOP", "error": "SidecarLost: lost attempt",
                     "worker_runs": 5, "llm_calls": 8}
         return "COMPLETE", None
 
     runner = _fake_runner_factory(behaviour)
-    result = PB.run_batch(roster_path, pins_path, tmp_path / "batch", observed={},
+    result = _batch(roster_path, pins_path, tmp_path / "batch", observed={},
                           campaign_runner=runner)
     assert result["status"] == "COMPLETE" and result["campaigns_completed"] == 112
     assert result["attempts_run"] == 113  # one lost first attempt plus one retry
@@ -622,33 +659,39 @@ def test_reconcile_killed_attempt_and_retry(tmp_path, monkeypatch):
         "attempt": 1, "stage": R.STAGE, "arm": first["arm"], "campaign_id": first["campaign_id"],
         "task": first["task"], "start_seed": first["start_seed"], "repetition": 0,
         "started_utc": "2026-12-16T00:00:00Z", "pid": dead_pid, "process_start_time": None,
+        "job_id": "launcher-killed-1",
     }
     (adir / "intent.json").write_text(json.dumps(intent, sort_keys=True) + "\n")
     cdir = adir / "chunk" / "campaigns" / first["campaign_id"]
     cdir.mkdir(parents=True)
-    events = "\n".join([json.dumps({"event_type": "llm_call", "payload": {}}),
-                        json.dumps({"event_type": "llm_call", "payload": {}}),
-                        json.dumps({"event_type": "worker_started", "payload": {}})]) + "\n"
-    (cdir / "events.jsonl").write_text(events)
+    event_rows = [json.dumps({"event_type": "llm_call", "payload": {}}) for _ in range(2)]
+    event_rows.append(json.dumps({"event_type": "worker_started", "payload": {}}))
+    event_rows += [json.dumps({"event_type": "worker_finished", "payload": {}}) for _ in range(20)]
+    (cdir / "events.jsonl").write_text("\n".join(event_rows) + "\n")
     (cdir / "ledger.jsonl").write_text("".join(
         json.dumps({"worker_mode": "config_metric_worker", "extra": {}}) + "\n" for _ in range(20)))
+    (cdir / "a4_ledger.jsonl").write_text(json.dumps(
+        {"record": {"charges": {"llm_calls_used": 2, "worker_runs_used": 20}}}) + "\n")
     before = {p.relative_to(adir).as_posix(): _sha(p) for p in adir.rglob("*") if p.is_file()}
-    # An alive/current process cannot be reconciled.
+    # An alive/current process or a free-text reason cannot be reconciled.
     with pytest.raises(PB.BatchError, match="still alive"):
-        PB.reconcile_attempt(adir, "test", process_info=lambda pid: {"alive": True, "start_time": None})
-    record = PB.reconcile_attempt(adir, "driver killed during first campaign")
+        PB.reconcile_attempt(adir, "process_lost", process_info=lambda pid: {"alive": True, "start_time": None})
+    with pytest.raises(PB.BatchError, match="allowed code"):
+        PB.reconcile_attempt(adir, "driver killed during first campaign")
+    record = PB.reconcile_attempt(adir, "driver_killed")
     recon_path = adir.parent / "attempt-01.reconciliation.json"
     assert recon_path.is_file()
-    assert record["schema"] == PB.RECON_SCHEMA and record["reason"].startswith("driver killed")
+    assert record["schema"] == PB.RECON_SCHEMA and record["reason"] == "driver_killed"
     assert record["process"]["alive"] is False and record["file_digests"] == before
-    assert record["last_event"]["event"]["event_type"] == "worker_started"
+    assert record["last_event"]["event"]["event_type"] == "worker_finished"
+    assert record["spending_reconciled"] is True
     prior = R.check_retry_allowed(recon_path, manifest_sha256=first["manifest_sha256"],
                                   attempt=2, max_attempts=2)
     assert prior["schema"] == PB.RECON_SCHEMA and prior["retry_allowed"] is True
     after = {p.relative_to(adir).as_posix(): _sha(p) for p in adir.rglob("*") if p.is_file()}
     assert after == before  # attempt directory untouched
     runner = _fake_runner_factory()
-    result = PB.run_batch(roster_path, pins_path, out, observed={}, campaign_runner=runner)
+    result = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner)
     assert len(runner.calls) == 1 and runner.calls[0]["attempt"] == 2
     assert runner.calls[0]["prior_terminal"] == str(recon_path)
     assert runner.calls[0]["campaign_id"] == first["campaign_id"]
@@ -671,18 +714,18 @@ def test_acknowledged_campaign_stop_continues_next_pair_without_retry(tmp_path, 
 
     runner1 = _fake_runner_factory(stop_first)
     out = tmp_path / "batch"
-    result1 = PB.run_batch(roster_path, pins_path, out, observed={}, campaign_runner=runner1)
+    result1 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner1)
     assert result1["status"] == "CAMPAIGN_STOP" and len(runner1.calls) == 1
     stopped_terminal = Path(runner1.calls[0]["attempt_dir"]) / "terminal.json"
     digest = _sha(stopped_terminal)
     # Without acknowledgement the batch halts at the same stop on resume.
     runner2 = _fake_runner_factory()
-    result2 = PB.run_batch(roster_path, pins_path, out, observed={}, campaign_runner=runner2)
+    result2 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner2)
     assert result2["status"] == "CAMPAIGN_STOP" and runner2.calls == []
     # With the exact terminal digest the stopped campaign stays a failure and is not retried;
     # the next pair runs.
     runner3 = _fake_runner_factory()
-    result3 = PB.run_batch(roster_path, pins_path, out, observed={}, campaign_runner=runner3,
+    result3 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner3,
                            acknowledge_stop_digests=[digest])
     assert result3["campaigns_stopped"] == 1
     assert result3["acknowledged_stops"][0]["terminal_sha256"] == digest
@@ -732,21 +775,44 @@ def test_git_checkout_and_harness_verification(tmp_path):
 
 # --------------------------------------------------------------------------- audit runner
 
-def _synthetic_plan() -> dict:
+def _synthetic_plan(tmp_path: Path) -> dict:
     start_cfg = {"train.py": "X = 1\n"}
     final_f = {"train.py": "X = 2\n"}
     final_x = {"train.py": "X = 3\n"}
     seeds = [11_200_001 + i for i in range(10)]
+    bind_dir = tmp_path / "bindings"
+    bind_dir.mkdir(exist_ok=True)
+    binding_paths = {}
+    for name in ("x_model.json", "donor_counts.json", "folds.json", "seed_registry.json"):
+        path = bind_dir / name
+        path.write_text(f'{{"{name}": 1}}\n')
+        binding_paths[name] = path
+    bindings = {
+        "x_model": {"path": str(binding_paths["x_model.json"]), "sha256": _sha(binding_paths["x_model.json"])},
+        "donor_counts": {"path": str(binding_paths["donor_counts.json"]), "sha256": _sha(binding_paths["donor_counts.json"])},
+        "folds": {"path": str(binding_paths["folds.json"]), "sha256": _sha(binding_paths["folds.json"])},
+        "seed_registry": {"path": str(binding_paths["seed_registry.json"]), "sha256": _sha(binding_paths["seed_registry.json"])},
+    }
     rows = []
     for arm, final in (("F", final_f), ("X", final_x)):
+        cdir = tmp_path / "synthetic" / arm
+        cdir.mkdir(parents=True, exist_ok=True)
+        ledger = cdir / "a4_ledger.jsonl"
+        shadow = cdir / "shadow.jsonl"
+        ledger.write_text(f'{{"arm": "{arm}", "seq": 1}}\n')
+        shadow.write_text(f'{{"arm": "{arm}", "seq": 1}}\n')
         rows.append({
-            "campaign_dir": f"/synthetic/{arm}",
-            "attempt_dir": f"/synthetic/{arm}/attempt-01",
-            "manifest_path": f"/synthetic/{arm}/manifest.json",
+            "campaign_dir": str(cdir),
+            "attempt_dir": str(cdir / "attempt-01"),
+            "manifest_path": str(cdir / "manifest.json"),
             "manifest_sha256": "f" * 64,
             "attempt": 1, "stage": R.STAGE, "arm": arm, "node": "digits_mlp",
             "start_seed": 11_000_001, "repetition": 0,
             "campaign_id": "digits_mlp__s11000001", "audit_seeds": seeds,
+            "bindings": dict(bindings),
+            "start_files_sha256": config_sha256(start_cfg),
+            "prediction_ledger_sha256": _sha(ledger),
+            "shadow_sha256": _sha(shadow),
             "configs": [
                 {"role": "start", "config_sha256": config_sha256(start_cfg),
                  "seeds": seeds, "config": start_cfg},
@@ -774,15 +840,15 @@ def _fake_audit_runner(calls, *, fail_final_for=None):
 
 def test_audit_runner_shares_start_once_and_records_only(tmp_path):
     calls: list = []
-    plan = _synthetic_plan()
+    plan = _synthetic_plan(tmp_path)
     sigma = {"digits_mlp": 0.5}
     records = AR.run_audit_plan(plan, tmp_path / "audit", sigma_by_task=sigma,
                                 runner=_fake_audit_runner(calls))
     assert records["status"] == "COMPLETE"
     assert len(records["starts"]) == 1 and len(records["campaigns"]) == 2
     start_calls = [c for c in calls if c[3] == "X = 1\n"]
-    assert len(start_calls) == 1 and len(start_calls[0][2]) == 10
-    assert [c[3] for c in calls] == ["X = 1\n", "X = 2\n", "X = 3\n"]
+    assert len(start_calls) == 10 and all(len(c[2]) == 1 for c in start_calls)
+    assert [c[3] for c in calls] == (["X = 1\n"] * 10 + ["X = 2\n"] * 10 + ["X = 3\n"] * 10)
     for row in records["campaigns"]:
         assert row["status"] == "COMPLETE" and len(row["runs"]) == 10
         assert row["y_raw"] > 0 and row["Y"] == pytest.approx(row["y_raw"] / 0.5)
@@ -793,7 +859,7 @@ def test_audit_runner_shares_start_once_and_records_only(tmp_path):
 
 def test_audit_runner_start_config_shared_and_unchanged_final_reuses_cache(tmp_path):
     calls: list = []
-    plan = _synthetic_plan()
+    plan = _synthetic_plan(tmp_path)
     start_cfg = plan["campaigns"][0]["configs"][0]["config"]
     for row in plan["campaigns"]:
         final = row["configs"][1]
@@ -802,25 +868,31 @@ def test_audit_runner_start_config_shared_and_unchanged_final_reuses_cache(tmp_p
     records = AR.run_audit_plan(plan, tmp_path / "audit-eq", sigma_by_task={"digits_mlp": 0.5},
                                 runner=_fake_audit_runner(calls))
     assert records["status"] == "COMPLETE"
-    assert len(calls) == 1 and calls[0][3] == "X = 1\n"
+    assert len(calls) == 10 and all(c[3] == "X = 1\n" for c in calls)
     assert all(row["y_raw"] == 0.0 and row["Y"] == 0.0 for row in records["campaigns"])
 
 
 def test_audit_runner_records_missing_campaign_and_refuses_existing_output(tmp_path):
     calls: list = []
-    plan = _synthetic_plan()
+    plan = _synthetic_plan(tmp_path)
     records = AR.run_audit_plan(plan, tmp_path / "audit-bad", sigma_by_task={"digits_mlp": 0.5},
                                 runner=_fake_audit_runner(calls, fail_final_for="X = 3\n"))
     assert records["status"] == "INCOMPLETE"
     by_arm = {row["arm"]: row for row in records["campaigns"]}
     assert by_arm["F"]["status"] == "COMPLETE" and by_arm["X"]["status"] == "FAILED"
     assert records["failures"] and records["failures"][0]["arm"] == "X"
+    assert records["failures"][0]["error"] == "AuditStop"
+    assert by_arm["X"]["error"] == "AuditStop" and "synthetic audit failure" not in json.dumps(records)
+    private = (tmp_path / "audit-bad" / "private_errors.jsonl").read_text()
+    assert "synthetic audit failure" in private
     with pytest.raises(AR.AuditRunError, match="existing audit output"):
         AR.run_audit_plan(plan, tmp_path / "audit-bad", sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner([]))
-    bad = _synthetic_plan()
-    bad["campaigns"][1]["configs"][0]["config"] = {"train.py": "X = 9\n"}
-    bad["campaigns"][1]["configs"][0]["config_sha256"] = config_sha256({"train.py": "X = 9\n"})
+    bad = _synthetic_plan(tmp_path)
+    bad_start = {"train.py": "X = 9\n"}
+    bad["campaigns"][1]["configs"][0]["config"] = bad_start
+    bad["campaigns"][1]["configs"][0]["config_sha256"] = config_sha256(bad_start)
+    bad["campaigns"][1]["start_files_sha256"] = config_sha256(bad_start)
     with pytest.raises(AR.AuditRunError, match="differ in seeds or start config"):
         AR.validate_plan(bad)
 
@@ -840,7 +912,7 @@ def test_audit_runner_harness_pin_is_verified_and_recorded(tmp_path):
     head = git(repo, "rev-parse", "HEAD")
     assert AR.verify_harness(repo, head) == {"root": str(repo.resolve()), "commit": head,
                                              "clean": True, "pin": head}
-    records = AR.run_audit_plan(_synthetic_plan(), tmp_path / "audit-pin",
+    records = AR.run_audit_plan(_synthetic_plan(tmp_path), tmp_path / "audit-pin",
                                 sigma_by_task={"digits_mlp": 0.5},
                                 runner=_fake_audit_runner([]), harness_root=repo,
                                 harness_commit=head)
@@ -857,7 +929,7 @@ def test_audit_runner_constants_sigma_and_cli_digest(tmp_path):
     sigma = AR.sigma_from_constants(constants, list(RS.TASKS))
     assert set(sigma) == set(RS.TASKS)
     assert all(v > 0 and math.isfinite(v) for v in sigma.values())
-    plan = _synthetic_plan()
+    plan = _synthetic_plan(tmp_path)
     plan_path = tmp_path / "plan.json"
     plan_path.write_text(json.dumps(plan, indent=1, sort_keys=True) + "\n")
     plan_sha = _sha(plan_path)
@@ -898,8 +970,8 @@ def _audit_records_for_variance() -> dict:
 
 
 def test_variance_summary_centred_fields_and_planted_shift_invariance(tmp_path):
-    records = _audit_records_for_variance()
-    summary = VS.summarize_audits(records)
+    records, roster = _roster_audit_records()
+    summary = VS.summarize_audits(records, roster)
     assert summary["status"] == "OK"
     assert summary["support_count"] == 56 and summary["failure_count"] == 0
     assert summary["pooled_df"] == 49 and len(summary["tasks"]) == 7
@@ -913,8 +985,9 @@ def test_variance_summary_centred_fields_and_planted_shift_invariance(tmp_path):
     assert digits["sample_variance"] == pytest.approx(round(expected, 8))
     assert digits["df"] == 7
     text = VS._canonical(summary).decode().lower()
+    import re as _re
     for word in ("mean", "sign", "interval", "arm", "raw", "difference"):
-        assert word not in text, word
+        assert not _re.search(rf"\b{word}\b", text), word
     shifted = copy.deepcopy(records)
     for row in shifted["campaigns"]:
         if row["arm"] == "F":
@@ -922,49 +995,483 @@ def test_variance_summary_centred_fields_and_planted_shift_invariance(tmp_path):
     out1, out2 = tmp_path / "summary1.json", tmp_path / "summary2.json"
     p1 = tmp_path / "audits1.json"
     p2 = tmp_path / "audits2.json"
+    roster_path = tmp_path / "roster.json"
     p1.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     p2.write_text(json.dumps(shifted, indent=1, sort_keys=True) + "\n")
+    roster_path.write_text(json.dumps(roster, indent=1, sort_keys=True) + "\n")
     captured1, captured2 = io.StringIO(), io.StringIO()
     import contextlib
     with contextlib.redirect_stdout(captured1):
-        assert VS.main(["--audits", str(p1), "--out", str(out1)]) == 0
+        assert VS.main(["--audits", str(p1), "--roster", str(roster_path), "--out", str(out1)]) == 0
     with contextlib.redirect_stdout(captured2):
-        assert VS.main(["--audits", str(p2), "--out", str(out2)]) == 0
+        assert VS.main(["--audits", str(p2), "--roster", str(roster_path), "--out", str(out2)]) == 0
     assert out1.read_bytes() == out2.read_bytes()
     assert captured1.getvalue() == captured2.getvalue()
 
 
 def test_variance_summary_failure_support_and_degenerate_rows_no_n(tmp_path):
-    records = _audit_records_for_variance()
+    records, roster = _roster_audit_records()
     victim = next(r for r in records["campaigns"] if r["node"] == "digits_mlp" and r["arm"] == "X")
     victim["status"] = "FAILED"
-    summary = VS.summarize_audits(records)
-    assert summary["status"] == "OK"
+    summary = VS.summarize_audits(records, roster)
+    assert summary["status"] == "MISSING"
     assert summary["support_count"] == 55 and summary["failure_count"] == 1
+    assert summary["upper_planning_sd"] is None and "sensitivity" not in summary
     digits = next(row for row in summary["tasks"] if row["task"] == "digits_mlp")
     assert digits["support_count"] == 7 and digits["failure_count"] == 1
-    # Zero variance in one task: status DEGENERATE with all task rows and no N.
-    degenerate = _audit_records_for_variance()
+    # Zero variance in one task with all arms present: DEGENERATE, no planning values.
+    degenerate, roster2 = _roster_audit_records()
     for row in degenerate["campaigns"]:
         if row["node"] == "digits_mlp":
             row["Y"] = 5.0 if row["arm"] == "X" else 6.0
-    dsum = VS.summarize_audits(degenerate)
+    dsum = VS.summarize_audits(degenerate, roster2)
     assert dsum["status"] == "DEGENERATE" and len(dsum["tasks"]) == 7
+    assert dsum["upper_planning_sd"] is None and "sensitivity" not in dsum
     assert "starts_total" not in dsum and "starts_per_task" not in dsum and "planning_power" not in dsum
-    # Fewer than two pairs in one task: status DEGENERATE, all rows present, no N.
-    sparse = _audit_records_for_variance()
+    # Fewer than two pairs in one task: MISSING, all rows present, no planning values.
+    sparse, roster3 = _roster_audit_records()
     keep_pairs = 1
     for row in sparse["campaigns"]:
         if row["node"] == "openml_sonar" and row["start_seed"] >= 11_000_001 + 5 * 8 + keep_pairs:
             row["status"] = "FAILED"
-    ssum = VS.summarize_audits(sparse)
-    assert ssum["status"] == "DEGENERATE" and len(ssum["tasks"]) == 7
+    ssum = VS.summarize_audits(sparse, roster3)
+    assert ssum["status"] == "MISSING" and len(ssum["tasks"]) == 7
+    assert ssum["upper_planning_sd"] is None and "sensitivity" not in ssum
     assert "starts_total" not in ssum
     sonar = next(row for row in ssum["tasks"] if row["task"] == "openml_sonar")
     assert sonar["support_count"] == 1 and sonar["df"] == 0 and sonar["sample_variance"] is None
-    # The degenerate summary is still writable by the CLI (no refusal).
+    # The degenerate summary is still writable by the CLI with its required roster.
     p = tmp_path / "degenerate.json"
+    rp = tmp_path / "degenerate_roster.json"
     out = tmp_path / "degenerate_summary.json"
     p.write_text(json.dumps(degenerate, indent=1, sort_keys=True) + "\n")
-    assert VS.main(["--audits", str(p), "--out", str(out)]) == 0
+    rp.write_text(json.dumps(roster2, indent=1, sort_keys=True) + "\n")
+    assert VS.main(["--audits", str(p), "--roster", str(rp), "--out", str(out)]) == 0
     assert json.loads(out.read_text())["status"] == "DEGENERATE"
+    # The roster is required in the function and CLI (no silent fallback to N=350).
+    with pytest.raises(VS.VarianceSummaryError, match="roster is required"):
+        VS.summarize_audits(records, None)
+    with pytest.raises(SystemExit):
+        VS.main(["--audits", str(p), "--out", str(tmp_path / "no-roster.json")])
+
+
+def _roster_audit_records():
+    records = _audit_records_for_variance()
+    roster = RS.build_roster()
+    by_key = {(row["task"], row["start_seed"]): row for row in roster["starts"]}
+    seeds_by = {(row["task"], row["start_seed"]): row["audit_seeds"] for row in roster["starts"]}
+    starts = []
+    for row in roster["starts"]:
+        seeds = list(row["audit_seeds"])
+        starts.append({"node": row["task"], "start_seed": row["start_seed"],
+                       "status": "COMPLETE", "config_sha256": "a" * 64,
+                       "audit_seeds": seeds, "runs": []})
+    for rec in records["campaigns"]:
+        seeds = list(seeds_by[(rec["node"], rec["start_seed"])])
+        rec["audit_seeds"] = seeds
+        rec["start_config_sha256"] = "a" * 64
+        rec["runs"] = [{"seed": s, "delta": 0.01} for s in seeds]
+    records["starts"] = starts
+    return records, roster
+
+
+def test_variance_summary_roster_missing_start_and_sensitive_no_n():
+    records, roster = _roster_audit_records()
+    ok = VS.summarize_audits(records, roster)
+    assert ok["status"] == "OK" and ok["assigned_arm_count"] == 112 and ok["missing_arm_count"] == 0
+    vs = [row["sample_variance"] for row in ok["tasks"]]
+    ds = [row["df"] for row in ok["tasks"]]
+    expected_df = (sum(vs) ** 2) / sum((v * v) / d for v, d in zip(vs, ds))
+    assert ok["support_count"] == 56
+    assert ok["satterthwaite_df"] == pytest.approx(round(expected_df, 8))
+    assert ok["sensitivity"]["largest_task_variance"]["task"] in RS.TASKS
+    assert ok["sensitivity"]["leave_one_task_out_planning_sd"]["range"][0] is not None
+    # An absent start disappears from campaigns AND starts: missingness must be reported, no N.
+    victim = roster["starts"][0]
+    bad = copy.deepcopy(records)
+    bad["campaigns"] = [r for r in bad["campaigns"]
+                        if not (r["node"] == victim["task"] and r["start_seed"] == victim["start_seed"])]
+    bad["starts"] = [s for s in bad["starts"]
+                     if not (s["node"] == victim["task"] and s["start_seed"] == victim["start_seed"])]
+    out = VS.summarize_audits(bad, roster)
+    assert out["status"] == "MISSING" and out["missing_arm_count"] == 2
+    assert out["upper_planning_sd"] is None and "sensitivity" not in out
+    assert "starts_total" not in out and "starts_per_task" not in out and "planning_power" not in out
+    causes = out["missingness"]["by_task_arm_cause"][victim["task"]]
+    assert causes["F"] == {"start_audit_absent": 1}
+    assert causes["X"] == {"start_audit_absent": 1}
+    # Pairwise variance formula (no explicit mean) and equal task weighting.
+    ds = [1.0, -1.0, 2.0, -2.0, 0.5, -0.5, 1.5, -1.5]
+    expected = sum((ds[i] - ds[j]) ** 2 for i in range(len(ds)) for j in range(i + 1, len(ds))) / (len(ds) * (len(ds) - 1))
+    digits = next(row for row in ok["tasks"] if row["task"] == "digits_mlp")
+    assert digits["sample_variance"] == pytest.approx(round(expected, 8))
+
+
+def test_batch_first_pair_boundary_and_science_stop_decision(tmp_path, monkeypatch):
+    roster_path, roster = _write_roster(tmp_path)
+    first = roster["starts"][0]
+    pins_path, pins_doc = _write_pins(tmp_path, limits={"audit_fits": 40})
+    # First-pair pin file admits exactly the two manifest ids of the first start.
+    admitted = [f"{first['campaign_id']}:{arm}" for arm in first["arm_order"]]
+    pins_doc["admissible_campaign_ids"] = admitted
+    pins_doc["first_pair_campaign_ids"] = admitted
+    pins_path.write_text(json.dumps(pins_doc, indent=1, sort_keys=True) + "\n")
+    _patch_preconditions(monkeypatch)
+    runner = _fake_runner_factory()
+    result = _batch(roster_path, pins_path, tmp_path / "batch-first", observed={},
+                          campaign_runner=runner)
+    assert result["status"] == "COMPLETE" and result["campaigns_total"] == 2
+    assert len(runner.calls) == 2
+    assert {c["campaign_id"] for c in runner.calls} == {first["campaign_id"]}
+    # A first-pair pin without exactly two named campaign ids is refused.
+    bad = dict(pins_doc, admissible_campaign_ids=admitted[:1], first_pair_campaign_ids=admitted[:1])
+    bad_path = tmp_path / "bad-first-pair.json"
+    bad_path.write_text(json.dumps(bad, indent=1, sort_keys=True) + "\n")
+    with pytest.raises(PB.BatchError, match="two"):
+        _batch(roster_path, bad_path, tmp_path / "bad", observed={}, campaign_runner=runner)
+
+
+def test_batch_scientific_stop_requires_science_decision_and_generic_ack_refused(tmp_path, monkeypatch):
+    roster_path, roster = _write_roster(tmp_path)
+    pins_path, _ = _write_pins(tmp_path, limits={"charged_runs_first": 20})
+    _patch_preconditions(monkeypatch)
+
+    def stop_first(*, call_index, campaign_id, arm, attempt, prior_terminal):
+        if call_index == 1:
+            return {"status": "STOP", "error": "LimitHit", "stop_class": "limit_hit"}
+        return "COMPLETE", None
+
+    runner1 = _fake_runner_factory(stop_first)
+    out = tmp_path / "batch-science"
+    r1 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner1)
+    assert r1["status"] == "SCIENCE_STOP"
+    terminal = Path(runner1.calls[0]["attempt_dir"]) / "terminal.json"
+    digest = _sha(terminal)
+    # Generic acknowledgment alone cannot release a scientific STOP.
+    runner2 = _fake_runner_factory()
+    r2 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner2,
+                      acknowledge_stop_digests=[digest])
+    assert r2["status"] == "SCIENCE_STOP" and runner2.calls == []
+    # A Science decision file bound to the terminal digest releases it (campaign stays stopped).
+    dec = tmp_path / "decision.json"
+    dec.write_text(json.dumps({"schema": PB.SCIENCE_DECISION_SCHEMA, "terminal_sha256": digest,
+                               "decision": "CONTINUE"}) + "\n")
+    runner3 = _fake_runner_factory()
+    r3 = _batch(roster_path, pins_path, out, observed={}, campaign_runner=runner3,
+                      science_decisions=[dec])
+    assert r3["campaigns_stopped"] == 1 and r3["science_decisions"][0]["decision"] == "CONTINUE"
+    assert runner3.calls and runner3.calls[0]["campaign_id"] == roster["starts"][0]["campaign_id"]
+
+
+def _spending_record(worker_runs=20, manager_requests=0):
+    return {"worker_runs": worker_runs, "manager_requests": manager_requests,
+            "counts": {"worker_runs": {"a.worker_runs": worker_runs, "b.worker_runs": worker_runs},
+                       "manager_requests": {"a.llm_calls": manager_requests, "b.llm_calls": manager_requests}},
+            "reconciled": True}
+
+
+def test_retry_admission_requires_cause_job_spending_and_cpu_admission_rule(tmp_path):
+    manifest_sha = "f" * 64
+    base = {"schema": R.TERMINAL_SCHEMA, "status": "INFRASTRUCTURE_STOP", "retry_allowed": True,
+            "manifest_sha256": manifest_sha, "attempt": 1, "stop_class": "service_lost",
+            "error": "SidecarLost", "job_id": "job-1", "spending_reconciled": True,
+            "spending": _spending_record()}
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps(base) + "\n")
+    assert R.check_retry_allowed(good, manifest_sha256=manifest_sha, attempt=2, max_attempts=2)["job_id"] == "job-1"
+    for missing_key in ("job_id", "spending_reconciled", "spending"):
+        bad = dict(base)
+        bad.pop(missing_key)
+        p = tmp_path / f"bad-{missing_key}.json"
+        p.write_text(json.dumps(bad) + "\n")
+        with pytest.raises(R.RunnerError, match="job id|reconciled spending"):
+            R.check_retry_allowed(p, manifest_sha256=manifest_sha, attempt=2, max_attempts=2)
+    # Digest drift is not an infrastructure retry class; unknown text is scientific.
+    for stop_class, error in (("digest_or_pin_drift", "x"), ("operational", "y"),
+                              (R.DEFAULT_UNCLASSIFIED_STOP_CLASS, "KeyError: 'mapping'")):
+        bad = dict(base, stop_class=stop_class, error=error)
+        p = tmp_path / f"bad-class-{stop_class}.json"
+        p.write_text(json.dumps(bad) + "\n")
+        with pytest.raises(R.RunnerError, match="verified infrastructure stop class"):
+            R.check_retry_allowed(p, manifest_sha256=manifest_sha, attempt=2, max_attempts=2)
+    assert R.classify_stop_class("something nobody foresaw") == R.DEFAULT_UNCLASSIFIED_STOP_CLASS
+    assert R.classify_stop_class("KeyError: 'mapping'") == R.DEFAULT_UNCLASSIFIED_STOP_CLASS
+    assert R.classify_stop_class("F and X action inputs not equal before step 2") == R.DEFAULT_UNCLASSIFIED_STOP_CLASS
+    assert R.classify_stop_class(R.ScienceStop("input_mismatch", "F and X action inputs not equal")) == "input_mismatch"
+    cpu = {"schema": R.TERMINAL_SCHEMA, "status": "INFRASTRUCTURE_STOP", "retry_allowed": True,
+           "manifest_sha256": manifest_sha, "attempt": 1, "stop_class": "cpu_admission_retry",
+           "error": "CPUAdmissionRefusal", "job_id": "cpu-1", "spending_reconciled": True,
+           "spending": _spending_record(0, 0),
+           "scientific_exposure": 0, "scientific_access": False,
+           "exposure": {"known": True, "source": "events.jsonl", "prompts_sent": 0,
+                        "model_replies": 0, "worker_results": 0, "scientific_exposure": 0},
+           "remaining_budget": {"cpu_minutes": 15}, "operation_bound_cpu_minutes": 10,
+           "operation_key": "op-1", "retry_kind": "cpu_admission"}
+    p = tmp_path / "cpu.json"
+    p.write_text(json.dumps(cpu) + "\n")
+    assert R.check_retry_allowed(p, manifest_sha256=manifest_sha, attempt=2, max_attempts=2)["operation_key"] == "op-1"
+    for key, value, match in (
+            ("scientific_exposure", 1, "zero exposure"),
+            ("scientific_exposure", "unknown", "zero exposure"),
+            ("_drop_exposure", None, "zero exposure"),
+            ("remaining_budget", {"cpu_minutes": 9}, "below the operation bound"),
+            ("remaining_budget", {}, "remaining budget or operation bound"),
+            ("_drop_bound", None, "remaining budget or operation bound")):
+        bad = dict(cpu)
+        if key == "_drop_exposure":
+            bad.pop("exposure")
+        elif key == "_drop_bound":
+            bad.pop("operation_bound_cpu_minutes")
+        else:
+            bad[key] = value
+        p.write_text(json.dumps(bad) + "\n")
+        with pytest.raises(R.RunnerError, match=match):
+            R.check_retry_allowed(p, manifest_sha256=manifest_sha, attempt=2, max_attempts=2)
+
+
+def test_batch_audit_cpu_and_actual_ceiling_refusal_and_outcome_blind_reconcile(tmp_path):
+    pins_path, _ = _write_pins(tmp_path)
+    pins, _, _ = PB.load_pins(pins_path)
+    limits = pins["limits"]
+    usage = {"pair_hours_first": 0.0, "pair_hours_retry": 0.0,
+             "charged_runs_first": 0, "charged_runs_retry": 0,
+             "manager_requests_first": 0, "manager_requests_retry": 0,
+             "audit_fits": 0}
+    assert PB._limit_stop_reason(usage, limits, 1) is None
+    assert PB._limit_stop_reason(dict(usage, audit_fits=2230), limits, 1) is not None
+    assert PB._limit_stop_reason(dict(usage, charged_runs_first=2221), limits, 1) is not None
+    # Reconcile output is outcome-blind: reason is a code; only the event type is kept.
+    adir = tmp_path / "killed"
+    adir.mkdir()
+    dead = subprocess.Popen(["true"]); dead.wait()
+    (adir / "intent.json").write_text(json.dumps({
+        "schema": R.INTENT_SCHEMA, "status": "RUNNING", "attempt": 1, "pid": dead.pid,
+        "process_start_time": None, "campaign_id": "c", "arm": "F",
+        "job_id": "launcher-killed-2"}) + "\n")
+    ev = adir / "chunk" / "campaigns" / "c" / "events.jsonl"
+    ev.parent.mkdir(parents=True)
+    ev.write_text(json.dumps({"event_type": "worker_finished",
+                              "payload": {"metric": 0.9, "gain": 0.4,
+                                          "action_balance": 2, "incumbent_value": 0.8}}) + "\n")
+    with pytest.raises(PB.BatchError, match="allowed code"):
+        PB.reconcile_attempt(adir, "metric=0.9 gain=0.4 action=keep incumbent_value=0.8")
+    rec = PB.reconcile_attempt(adir, "process_lost")
+    text = json.dumps(rec).lower()
+    for word in ("metric", "gain", "incumbent", "action_balance"):
+        assert word not in text
+    assert rec["last_event"]["event"]["event_type"] == "worker_finished"
+    assert rec["spending_reconciled"] is False and rec["retry_allowed"] is False
+
+
+def test_audit_plan_and_runner_refuse_missing_bindings(tmp_path):
+    plan = _synthetic_plan(tmp_path)
+    plan["campaigns"][0].pop("bindings")
+    with pytest.raises(AR.AuditRunError, match="bindings"):
+        AR.validate_plan(plan)
+    plan2 = _synthetic_plan(tmp_path)
+    plan2["campaigns"][1]["start_files_sha256"] = "e" * 64
+    with pytest.raises(AR.AuditRunError, match="start-files digest"):
+        AR.validate_plan(plan2)
+    plan3 = _synthetic_plan(tmp_path)
+    Path(plan3["campaigns"][0]["campaign_dir"], "a4_ledger.jsonl").write_text("tampered\n")
+    with pytest.raises(AR.AuditRunError, match="a4_ledger"):
+        AR.run_audit_plan(plan3, tmp_path / "audit-tamper", sigma_by_task={"digits_mlp": 0.5},
+                          runner=_fake_audit_runner([]))
+
+
+# --------------------------------------------------------------------------- local/20261216-18 planted cases
+
+def _campaign_observed(d3_doc: dict) -> dict:
+    return {"model": d3_doc["campaign_model"], "proposer_model": d3_doc["proposer"]["model"],
+            "memory_check": "pass", "lease": True, "gpu_uuid": "GPU-test", "driver": "test",
+            "memory_total": 24564, "memory_free": 24000, "other_processes_start": 0,
+            "other_processes_end": 0, "request": "test", "scope": "test",
+            "environment_freeze": "test", "host_class": "test", "lease_path": "/tmp/test.lock",
+            "chunk_start_utc": "2026-12-16T00:00:00Z"}
+
+
+def _campaign_model_payload() -> dict:
+    from r1.c3 import live_ablation as LA
+    features = list(LA.X_BASE_FEATURES) + list(LA.X_MISSING_INDICATORS) + ["mode_is_second"]
+    base = list(LA.X_BASE_FEATURES)
+    y = [1.0 / 12.0] * 12
+    return {
+        "schema": LA.X_MODEL_SCHEMA, "mode": "reduced", "reason": "batch test",
+        "features": features, "base_features": base,
+        "modes": ["append_only_summary", "none"], "second_mode": "none",
+        "k_neighbors": 20, "shrinkage": 10,
+        "tasks": {"digits_mlp": {"means": [0.0] * len(base), "sds": [1.0] * len(base),
+                                 "ids": ["r1"], "X": [[0.0] * len(features)], "Y": [y], "T": y}},
+    }
+
+
+def _campaign_tokenizers():
+    from r1.c3.train.serialize import POOL
+    tok = lambda text, **kwargs: {"input_ids": text.split()}
+    return dict.fromkeys(POOL, tok)
+
+
+def _prepare_real_batch_pins(tmp_path: Path, sidecar, monkeypatch, *, limits: dict | None = None):
+    import socket
+    from r1.c3.serve import FakeLoader, Pin, Sidecar, write_fake_pin
+    monkeypatch.setattr(PB, "verify_checkout", lambda root, commit: None)
+    monkeypatch.setattr(PB, "verify_harness", lambda root, commit: None)
+    monkeypatch.setattr(PB, "verify_runtime_digests", lambda pins, **kw: {"proposer": {"pid": 1},
+                                                                         "sidecar_digest": "a" * 64})
+    monkeypatch.setattr(PB, "wait_for_memory", lambda pins, **kw: {"proposer_free_mib": 25000.0,
+                                                                  "sidecar_free_mib": 15000.0, "waits": 0})
+    roster_path, roster = _write_roster(tmp_path)
+    doc = _pins_doc(tmp_path, limits=limits)
+    x_model = tmp_path / "x_model.json"
+    x_model.write_text(json.dumps(_campaign_model_payload(), sort_keys=True, separators=(",", ":")) + "\n")
+    doc["a4_pins"]["x_model"] = {"path": str(x_model), "sha256": _sha(x_model)}
+    doc["a4_pins"]["sidecar"] = {"url": sidecar[1], "expected_digest": sidecar[0].digest}
+    doc["runtime"]["sidecar_health_url"] = sidecar[1].rstrip("/") + "/health"
+    doc["bindings"]["x_model"] = {"path": str(x_model), "sha256": _sha(x_model)}
+    pins_path = tmp_path / "pins-real.json"
+    pins_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    return roster_path, roster, pins_path, doc
+
+
+def _real_batch_runner(observed, *, manager_factory=None, calls=None):
+    from r1.headroom.scripted_manager import ScriptedRandomManager
+    from r1.tests.c3_campaign_fixtures import HARNESS, SeededConfigMetricWorker
+
+    def runner(manifest_path, attempt_dir, **kw):
+        if calls is not None:
+            calls.append({**dict(kw), "manifest_path": str(manifest_path),
+                          "attempt_dir": str(attempt_dir)})
+        mf = manager_factory or (lambda m, s, r: ScriptedRandomManager("digits_mlp", seed=s, repetition=r))
+        kw.pop("harness", None)
+        return R.run_campaign_from_manifest(
+            manifest_path, attempt_dir,
+            worker_factory=lambda node, seed: SeededConfigMetricWorker(node),
+            manager_factory=mf, tokenizers=_campaign_tokenizers(), harness=HARNESS,
+            apply_env=False, **kw)
+    return runner
+
+
+def test_card18_batch_passes_job_id_and_limits_and_real_batch_runner(tmp_path, monkeypatch):
+    from r1.c3.serve import FakeLoader, Pin, Sidecar, write_fake_pin
+    import r1.tests.test_a4_campaign_runner as CT
+    pin = Pin.load(write_fake_pin(tmp_path / "pin-batch"))
+    sc = Sidecar(pin, FakeLoader({"default": CT.RAW}))
+    url = sc.start()
+    try:
+        roster_path, roster, pins_path, doc = _prepare_real_batch_pins(
+            tmp_path, (sc, url), monkeypatch,
+            limits={"charged_runs_first": 20, "charged_runs_retry": 20,
+                    "manager_requests_first": 80, "manager_requests_retry": 80,
+                    "pair_hours_first": 0.2, "pair_hours_retry": 0.2,
+                    "bounded_pair_hours_per_campaign": 0.01,
+                    "audit_fits": 2240, "audit_cpu_hours": 4.3})
+        monkeypatch.setattr(R, "SEARCH_RUN_LIMIT_S", 3600.0)
+        calls = []
+        observed = _campaign_observed(doc["d3"])
+        out = tmp_path / "batch-real"
+        result = PB.run_batch(
+            roster_path, pins_path, out, job_id="launcher-batch-real-7",
+            observed=observed, campaign_runner=_real_batch_runner(observed, calls=calls))
+        assert result["status"] == "LIMIT_STOP" and result["campaigns_total"] == 112, result
+        assert result["launcher_job_id"] == "launcher-batch-real-7"
+        assert len(calls) == 1
+        assert calls[0]["job_id"] == "launcher-batch-real-7"
+        assert calls[0]["limits"] == doc["limits"]
+        assert calls[0]["prior_usage"]["charged_runs_first"] == 0
+        manifests = sorted((out / "manifests").glob("*.json"))
+        assert manifests
+        first_manifest = json.loads(manifests[0].read_text())
+        assert "limits" not in first_manifest["a4"] and "usage" not in first_manifest["a4"]
+        attempt = Path(calls[0]["attempt_dir"])
+        terminal = json.loads((attempt / "terminal.json").read_text())
+        assert terminal["job_id"] == "launcher-batch-real-7"
+        assert terminal["status"] == "BUDGET_STOP"
+        assert terminal["spending_reconciled"] == terminal["spending"]["reconciled"]
+        assert terminal["exposure"]["known"] is True
+        # Missing launcher id: no batch output directory is created.
+        no_job = tmp_path / "batch-no-job"
+        with pytest.raises(PB.BatchError, match="job_id"):
+            PB.run_batch(roster_path, pins_path, no_job, observed=observed,
+                         campaign_runner=_real_batch_runner(observed))
+        assert not no_job.exists()
+    finally:
+        try:
+            sc.stop()
+        except Exception:
+            pass
+
+
+def test_card18_batch_unknown_stop_is_scientific_and_requires_science(tmp_path, monkeypatch):
+    from r1.c3.serve import FakeLoader, Pin, Sidecar, write_fake_pin
+    import r1.tests.test_a4_campaign_runner as CT
+    pin = Pin.load(write_fake_pin(tmp_path / "pin-batch-stop"))
+    sc = Sidecar(pin, FakeLoader({"default": CT.RAW}))
+    url = sc.start()
+    try:
+        roster_path, roster, pins_path, doc = _prepare_real_batch_pins(tmp_path, (sc, url), monkeypatch)
+        observed = _campaign_observed(doc["d3"])
+
+        class KeyErrorManager:
+            mode = "keyerror_manager"
+            deterministic = True
+
+            def propose_next_trial(self, status, memory_context, node_spec):
+                raise KeyError("mapping")
+
+        out = tmp_path / "batch-real-stop"
+        first = PB.run_batch(
+            roster_path, pins_path, out, job_id="launcher-batch-stop-1",
+            observed=observed,
+            campaign_runner=_real_batch_runner(
+                observed, manager_factory=lambda m, s, r: KeyErrorManager()))
+        assert first["status"] == "SCIENCE_STOP", first
+        terminal = next((out / "attempts").rglob("attempt-01/terminal.json"))
+        digest = _sha(terminal)
+        terminal_doc = json.loads(terminal.read_text())
+        assert terminal_doc["stop_class"] == R.DEFAULT_UNCLASSIFIED_STOP_CLASS
+        second = PB.run_batch(
+            roster_path, pins_path, out, job_id="launcher-batch-stop-2",
+            observed=observed, acknowledge_stop_digests=[digest],
+            campaign_runner=_real_batch_runner(observed))
+        assert second["status"] == "SCIENCE_STOP"
+        dec = tmp_path / "decision-card18.json"
+        dec.write_text(json.dumps({"schema": PB.SCIENCE_DECISION_SCHEMA,
+                                   "terminal_sha256": digest, "decision": "CONTINUE"}) + "\n")
+        third = PB.run_batch(
+            roster_path, pins_path, out, job_id="launcher-batch-stop-3",
+            observed=observed, science_decisions=[dec],
+            campaign_runner=_real_batch_runner(observed))
+        assert third["campaigns_stopped"] == 1
+        assert third["science_decisions"][0]["decision"] == "CONTINUE"
+    finally:
+        try:
+            sc.stop()
+        except Exception:
+            pass
+
+
+def test_card18_audit_budget_reserves_first_fit_and_per_fit(tmp_path, monkeypatch):
+    plan = _synthetic_plan(tmp_path)
+    calls_by_task = []
+    records = AR.run_audit_plan(
+        plan, tmp_path / "audit-first-bound", sigma_by_task={"digits_mlp": 0.5},
+        runner=_fake_audit_runner(calls_by_task), audit_cpu_hours_limit=0.1)
+    assert records["status"] == "BUDGET_STOP" and calls_by_task == []
+    assert records["failures"] and records["failures"][0]["error"] == "AuditBudgetStop"
+    seq = {"n": 0}
+
+    def children_cpu():
+        value = seq["n"] * 180.0
+        seq["n"] += 1
+        return value
+
+    monkeypatch.setattr(AR, "_children_cpu_seconds", children_cpu)
+    calls = []
+    records2 = AR.run_audit_plan(
+        plan, tmp_path / "audit-per-fit", sigma_by_task={"digits_mlp": 0.5},
+        runner=_fake_audit_runner(calls), audit_cpu_hours_limit=0.5)
+    assert records2["status"] == "BUDGET_STOP"
+    assert len(calls) == 7 and all(len(c[2]) == 1 for c in calls)
+    assert all("error" not in call for call in calls)  # runner calls carry no record fields
+    assert all(row["error"] == "AuditBudgetStop" for row in records2["campaigns"]
+               if row["status"] == "MISSING")

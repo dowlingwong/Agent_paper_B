@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import os
+import resource
 import subprocess
 from collections import OrderedDict
 from pathlib import Path
@@ -26,6 +27,19 @@ from r1.harness import harness_root as default_harness_root
 
 SCHEMA = "paperb_a4_audit_run/v1"
 K = AP.K
+DEFAULT_AUDIT_CPU_HOURS = 4.3
+AUDIT_FIT_BOUND_CPU_S = 600.0
+BINDING_FIELDS = ("x_model", "donor_counts", "folds", "seed_registry")
+BINDING_COMMON = BINDING_FIELDS
+
+
+class AuditBudgetStop(RuntimeError):
+    """Synchronous audit CPU budget STOP."""
+
+
+def _children_cpu_seconds() -> float:
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return float(usage.ru_utime + usage.ru_stime)
 
 
 class AuditRunError(ValueError):
@@ -89,12 +103,14 @@ def validate_plan(plan: Mapping[str, Any]) -> dict:
         raise AuditRunError("plan has no campaigns")
     seen: set[tuple[str, str]] = set()
     groups: dict[tuple[str, int], dict[str, Any]] = {}
+    common_bindings: dict[str, str] | None = None
     for row in campaigns:
         if not isinstance(row, Mapping):
             raise AuditRunError("plan campaign row is not an object")
         for key in ("campaign_dir", "attempt_dir", "manifest_path", "manifest_sha256", "attempt",
                     "stage", "arm", "node", "start_seed", "repetition", "campaign_id",
-                    "audit_seeds"):
+                    "audit_seeds", "bindings", "prediction_ledger_sha256", "shadow_sha256",
+                    "start_files_sha256"):
             if key not in row:
                 raise AuditRunError(f"plan campaign row lacks {key!r}")
         if row["arm"] not in ("F", "X"):
@@ -108,6 +124,29 @@ def validate_plan(plan: Mapping[str, Any]) -> dict:
                 or any(type(seed) is not int or seed <= 0 for seed in seeds)
                 or len(set(seeds)) != K):
             raise AuditRunError("plan audit_seeds must be ten distinct positive integers")
+        for digest_field in ("prediction_ledger_sha256", "shadow_sha256", "start_files_sha256"):
+            value = row.get(digest_field)
+            if not isinstance(value, str) or len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
+                raise AuditRunError(f"plan {digest_field} must be a full 64-hex digest")
+        bindings = row.get("bindings")
+        if not isinstance(bindings, Mapping):
+            raise AuditRunError("plan campaign row lacks the required binding files")
+        canon = {}
+        for field in BINDING_FIELDS:
+            val = bindings.get(field)
+            if not isinstance(val, Mapping):
+                raise AuditRunError(f"plan binding {field} must be {{path, sha256}}")
+            path = val.get("path")
+            digest = val.get("sha256")
+            if not isinstance(path, str) or not path:
+                raise AuditRunError(f"plan binding {field} needs a path")
+            if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+                raise AuditRunError(f"plan binding {field} must be a full 64-hex digest")
+            canon[field] = digest
+        if common_bindings is None:
+            common_bindings = {k: canon[k] for k in BINDING_COMMON}
+        elif any(canon[k] != common_bindings[k] for k in BINDING_COMMON):
+            raise AuditRunError("plan campaign bindings differ across the batch")
         key = (str(row["campaign_id"]), str(row["arm"]))
         if key in seen:
             raise AuditRunError(f"duplicate plan campaign {key}")
@@ -115,13 +154,17 @@ def validate_plan(plan: Mapping[str, Any]) -> dict:
         start_cfg, final_cfg = _plan_configs(row)
         if start_cfg["seeds"] != seeds or final_cfg["seeds"] != seeds:
             raise AuditRunError("plan config seeds differ from the campaign audit_seeds")
+        if start_cfg["config_sha256"] != row["start_files_sha256"]:
+            raise AuditRunError("plan start-files digest differs from the start configuration")
         group_key = (str(row["node"]), int(row["start_seed"]))
-        summary = {"audit_seeds": list(seeds), "start_sha": start_cfg["config_sha256"]}
+        summary = {"audit_seeds": list(seeds), "start_sha": start_cfg["config_sha256"],
+                   "start_files_sha256": row["start_files_sha256"]}
         old = groups.get(group_key)
         if old is None:
             groups[group_key] = summary
         elif old != summary:
-            raise AuditRunError(f"{group_key}: arms of one start differ in seeds or start config")
+            raise AuditRunError(f"{group_key}: arms of one start differ in seeds or start config "
+                             f"(or start files digest)")
     return dict(plan)
 
 
@@ -224,6 +267,42 @@ def _write_sums(root: Path) -> None:
         "".join(f"{digest}  {rel}\n" for rel, digest in sorted(entries.items())), encoding="utf-8")
 
 
+def _verify_plan_files(plan_doc: Mapping[str, Any]) -> None:
+    """Hash the sealed output files and input binding files again before the first fit."""
+    for row in plan_doc["campaigns"]:
+        cdir = Path(str(row["campaign_dir"]))
+        ledger = cdir / "a4_ledger.jsonl"
+        shadow = cdir / "shadow.jsonl"
+        if not ledger.is_file() or not shadow.is_file():
+            raise AuditRunError(f"{cdir}: sealed a4_ledger.jsonl and shadow.jsonl are required")
+        if hashlib.sha256(ledger.read_bytes()).hexdigest() != row["prediction_ledger_sha256"]:
+            raise AuditRunError(f"{cdir}: a4_ledger.jsonl differs from the plan digest")
+        if hashlib.sha256(shadow.read_bytes()).hexdigest() != row["shadow_sha256"]:
+            raise AuditRunError(f"{cdir}: shadow.jsonl differs from the plan digest")
+        if config_sha256(dict(row["configs"][0]["config"])) != row["start_files_sha256"]:
+            raise AuditRunError(f"{cdir}: start files differ from the plan digest")
+        for field in BINDING_FIELDS:
+            entry = row["bindings"][field]
+            path = Path(str(entry["path"]))
+            if not path.is_file():
+                raise AuditRunError(f"input binding file {field} missing: {path}")
+            if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+                raise AuditRunError(f"input binding file {field} differs from the plan digest")
+
+
+def _private_error(out: Path, *, scope: str, error_text: str, **fields: Any) -> None:
+    target = out / "private_errors.jsonl"
+    row = {"scope": scope, "error": str(error_text),
+           **{k: v for k, v in fields.items() if v is not None}}
+    line = (json.dumps(row, sort_keys=True, allow_nan=False) + "\n").encode()
+    fd = os.open(target, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    try:
+        os.write(fd, line)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                    sigma_by_task: Mapping[str, float] | None = None,
                    constants_path: Path | str | None = None,
@@ -233,7 +312,9 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                    scratch_dir: Path | str | None = None,
                    plan_sha256: str | None = None,
                    harness_root: Path | str | None = None,
-                   harness_commit: str | None = None) -> dict:
+                   harness_commit: str | None = None,
+                   audit_cpu_hours_limit: float | None = None,
+                   audit_cpu_seconds_used: float = 0.0) -> dict:
     """Execute the pilot audit plan on CPU and write records; no variance summary is computed."""
     harness_record = None
     if harness_commit is not None:
@@ -251,6 +332,7 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
         if plan_sha256 is not None and plan_sha256 != hashlib.sha256(_canonical_bytes(plan_doc)).hexdigest():
             raise AuditRunError("plan_sha256 differs from the canonical plan")
     digest = plan_path_sha or hashlib.sha256(_canonical_bytes(plan_doc)).hexdigest()
+    _verify_plan_files(plan_doc)
     tasks = sorted({str(row["node"]) for row in plan_doc["campaigns"]})
     if sigma_by_task is None:
         if constants_path is None:
@@ -272,6 +354,31 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             scratch.mkdir(parents=True, exist_ok=False, mode=0o700)
             runner = G6.harness_runner(scratch)
     cache = G6.Cache(out / "cache.jsonl")
+    if audit_cpu_hours_limit is None:
+        audit_cpu_hours_limit = float(plan_doc.get("limits", {}).get("audit_cpu_hours", DEFAULT_AUDIT_CPU_HOURS)) \
+            if isinstance(plan_doc.get("limits"), Mapping) else DEFAULT_AUDIT_CPU_HOURS
+    audit_cpu_limit = float(audit_cpu_hours_limit)
+    audit_cpu_used = float(audit_cpu_seconds_used)
+    budget_stopped = False
+
+    def _audit_call(fn, *args, **kwargs):
+        nonlocal audit_cpu_used, budget_stopped
+        if audit_cpu_limit <= 0 or (audit_cpu_used + AUDIT_FIT_BOUND_CPU_S) / 3600.0 > audit_cpu_limit + 1e-12:
+            budget_stopped = True
+            raise AuditBudgetStop("audit CPU-hour hard ceiling reached")
+        before = _children_cpu_seconds()
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            delta = max(0.0, _children_cpu_seconds() - before)
+            audit_cpu_used += delta
+
+    def _audit_config_fits(node: str, config: Mapping[str, Any], seeds: list[int]):
+        out_runs: dict[int, Any] = {}
+        for seed in seeds:
+            one = _audit_call(G6.audit_config, node, config, (int(seed),), runner, cache)
+            out_runs[int(seed)] = one[int(seed)]
+        return out_runs
 
     rows = list(plan_doc["campaigns"])
     groups: "OrderedDict[tuple[str, int], list[Mapping[str, Any]]]" = OrderedDict()
@@ -290,13 +397,18 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
         }
 
     for (node, start_seed), group_rows in groups.items():
+        if budget_stopped:
+            for row in group_rows:
+                rec = campaign_records[(str(row["campaign_id"]), str(row["arm"]))]
+                rec.update({"status": "MISSING", "error": "AuditBudgetStop"})
+            continue
         first = group_rows[0]
         start_cfg, _ = _plan_configs(first)
         seeds = [int(s) for s in first["audit_seeds"]]
         start_config = dict(start_cfg["config"])
         start_sha = config_sha256(start_config)
         try:
-            start_runs = G6.audit_config(node, start_config, tuple(seeds), runner, cache)
+            start_runs = _audit_config_fits(node, start_config, seeds)
             start_record = {
                 "node": node, "start_seed": start_seed, "config_sha256": start_sha,
                 "audit_seeds": seeds, "status": "COMPLETE",
@@ -304,22 +416,31 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             }
             starts.append(start_record)
         except Exception as exc:  # noqa: BLE001 - record the failed start audit and continue
-            error = f"{type(exc).__name__}: {exc}"
+            full_text = f"{type(exc).__name__}: {exc}"
+            if isinstance(exc, AuditBudgetStop):
+                budget_stopped = True
+                error = "AuditBudgetStop"
+            else:
+                error = type(exc).__name__
+            _private_error(out, scope="start", error_text=full_text, node=node, start_seed=start_seed)
             failures.append({"scope": "start", "node": node, "start_seed": start_seed, "error": error})
             starts.append({"node": node, "start_seed": start_seed, "config_sha256": start_sha,
                            "audit_seeds": seeds, "status": "FAILED", "error": error, "runs": []})
             for row in group_rows:
                 rec = campaign_records[(str(row["campaign_id"]), str(row["arm"]))]
                 rec["status"] = "FAILED"
-                rec["error"] = f"start audit failed: {error}"
+                rec["error"] = error
             continue
         for row in group_rows:
             rec = campaign_records[(str(row["campaign_id"]), str(row["arm"]))]
+            if budget_stopped:
+                rec.update({"status": "MISSING", "error": "AuditBudgetStop"})
+                continue
             try:
                 _, final_cfg = _plan_configs(row)
                 final_config = dict(final_cfg["config"])
                 final_sha = config_sha256(final_config)
-                final_runs = G6.audit_config(node, final_config, tuple(seeds), runner, cache)
+                final_runs = _audit_config_fits(node, final_config, seeds)
                 deltas = [final_runs[s].metric - start_runs[s].metric for s in seeds]
                 y_raw = math.fsum(deltas) / len(seeds)
                 y = y_raw / float(sigma[node])
@@ -348,18 +469,35 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                     })).hexdigest(),
                 })
             except Exception as exc:  # noqa: BLE001 - preserve this missing audit record
-                error = f"{type(exc).__name__}: {exc}"
+                full_text = f"{type(exc).__name__}: {exc}"
+                if isinstance(exc, AuditBudgetStop):
+                    budget_stopped = True
+                    error = "AuditBudgetStop"
+                else:
+                    error = type(exc).__name__
+                _private_error(out, scope="campaign", error_text=full_text,
+                               campaign_id=rec["campaign_id"], arm=rec["arm"],
+                               node=node, start_seed=start_seed)
                 rec.update({"status": "FAILED", "error": error})
                 failures.append({"scope": "campaign", "campaign_id": rec["campaign_id"],
                                  "arm": rec["arm"], "node": node, "start_seed": start_seed,
                                  "error": error})
 
     campaigns = [campaign_records[(str(row["campaign_id"]), str(row["arm"]))] for row in rows]
-    status = "COMPLETE" if not failures and all(c["status"] == "COMPLETE" for c in campaigns) else "INCOMPLETE"
+    status = ("COMPLETE" if not failures and all(c["status"] == "COMPLETE" for c in campaigns)
+              else "BUDGET_STOP" if budget_stopped else "INCOMPLETE")
+    first_bindings = dict(plan_doc["campaigns"][0]["bindings"])
     records = {
         "schema": SCHEMA, "status": status, "plan_sha256": digest,
         "plan_canonical_sha256": hashlib.sha256(_canonical_bytes(plan_doc)).hexdigest(),
         "harness": harness_record,
+        "bindings": first_bindings,
+        "bindings_note": "input files (X model, donor counts, folds, seed registry) re-hashed before "
+                         "audit; sealed a4_ledger.jsonl and shadow.jsonl re-hashed from campaign dirs; "
+                         "equal start-file digest per start",
+        "audit_cpu": {"used_child_cpu_seconds": round(audit_cpu_used, 6),
+                      "limit_hours": audit_cpu_limit, "stop": bool(budget_stopped),
+                      "source": "resource.getrusage(RUSAGE_CHILDREN) child user+system time"},
         "k": K, "sigma": sigma, "starts": starts, "campaigns": campaigns, "failures": failures,
     }
     target = out / "audit_records.json"

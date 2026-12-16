@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -57,9 +58,8 @@ def _entry(campaign_dir: Path) -> dict[str, Any]:
     terminal = _read_json(attempt_dir / "terminal.json", "terminal.json")
     if intent.get("schema") != R.INTENT_SCHEMA or terminal.get("schema") != R.TERMINAL_SCHEMA:
         raise AuditPlanError(f"{given}: unexpected intent/terminal schema")
-    if terminal.get("status") != "COMPLETE":
-        raise AuditPlanError(f"{given}: only finished COMPLETE campaigns enter the pilot audit plan "
-                             f"(status {terminal.get('status')!r})")
+    if terminal.get("status") not in ("COMPLETE", "STOP", "INFRASTRUCTURE_STOP", "BUDGET_STOP"):
+        raise AuditPlanError(f"{given}: unexpected terminal status {terminal.get('status')!r}")
     cdir = Path(str(terminal.get("campaign_dir") or "")).resolve()
     if not cdir.is_dir():
         raise AuditPlanError(f"{given}: terminal campaign_dir missing: {cdir}")
@@ -83,9 +83,19 @@ def _entry(campaign_dir: Path) -> dict[str, Any]:
         raise AuditPlanError(f"{cdir}: manifest start/instance id differs from the attempt")
     if int(intent["attempt"]) > info.max_attempts:
         raise AuditPlanError(f"{cdir}: attempt exceeds the manifest limit")
+    attempt_number = int(intent["attempt"])
+    sibling_max = attempt_number
+    for sibling in attempt_dir.parent.iterdir():
+        if not sibling.is_dir():
+            continue
+        match = re.fullmatch(r"attempt-(\d+)", sibling.name)
+        if match:
+            sibling_max = max(sibling_max, int(match.group(1)))
+    if sibling_max > attempt_number:
+        raise AuditPlanError(f"{attempt_dir}: attempt {attempt_number} is superseded by attempt {sibling_max}")
     final_path = cdir / "snapshots" / "final.json"
     if not final_path.is_file():
-        raise AuditPlanError(f"{cdir}: no sealed snapshots/final.json")
+        raise AuditPlanError(f"{cdir}: no sealed snapshots/final.json (campaign not COMPLETE and no valid early incumbent)")
     try:
         # Released audit reader acceptance (plan only; no audit configuration is run).
         snapshot = G6.load_snapshot(final_path, arm=info.arm, node=info.task,
@@ -95,19 +105,40 @@ def _entry(campaign_dir: Path) -> dict[str, Any]:
     seeds = list(info.audit_seeds)  # verbatim from the manifest, never chosen here
     if len(seeds) != K or len(set(seeds)) != K:
         raise AuditPlanError(f"{cdir}: manifest audit_seeds are not {K} distinct values")
+    if terminal.get("audit_seeds") is not None and list(terminal["audit_seeds"]) != seeds:
+        raise AuditPlanError(f"{cdir}: terminal audit_seeds differ from the manifest")
+    verified_bindings = R.verify_binding_files(info)
     start_config = dict(snapshot["start_config"])
     final_config = dict(snapshot["incumbent_config"])
     start_sha = config_sha256(start_config)
     final_sha = config_sha256(final_config)
     if start_sha != config_sha256(start_config) or final_sha != snapshot["config_sha256"]:
         raise AuditPlanError(f"{cdir}: snapshot configuration hash differs from its contents")
+    start_files_sha = config_sha256(start_config)
+    if terminal.get("start_files_sha256") != start_files_sha:
+        raise AuditPlanError(f"{cdir}: terminal start-files digest differs from the snapshot files")
+    ledger_path = cdir / "a4_ledger.jsonl"
+    shadow_path = cdir / "shadow.jsonl"
+    if not ledger_path.is_file() or not shadow_path.is_file():
+        raise AuditPlanError(f"{cdir}: sealed a4_ledger.jsonl and shadow.jsonl are required")
+    ledger_sha = hashlib.sha256(ledger_path.read_bytes()).hexdigest()
+    shadow_sha = hashlib.sha256(shadow_path.read_bytes()).hexdigest()
+    if terminal.get("prediction_ledger_sha256") != ledger_sha:
+        raise AuditPlanError(f"{cdir}: terminal prediction ledger digest differs from sealed a4_ledger.jsonl")
+    if terminal.get("shadow_sha256") != shadow_sha:
+        raise AuditPlanError(f"{cdir}: terminal shadow digest differs from sealed shadow.jsonl")
     final_bytes = final_path.read_bytes()
     return {
         "campaign_dir": str(cdir),
         "attempt_dir": str(attempt_dir),
         "manifest_path": str(Path(mpath)),
         "manifest_sha256": msha,
-        "attempt": int(intent["attempt"]),
+        "attempt": attempt_number,
+        "terminal_status": terminal.get("status"),
+        "bindings": verified_bindings,
+        "start_files_sha256": start_files_sha,
+        "prediction_ledger_sha256": ledger_sha,
+        "shadow_sha256": shadow_sha,
         "stage": str(snapshot["stage"]),
         "arm": info.arm,
         "node": info.task,
@@ -143,7 +174,9 @@ def build_pilot_audit_plan(campaign_dirs: Iterable[Path | str]) -> dict[str, Any
         first = groups.get(group_key)
         if first is None:
             groups[group_key] = {"audit_seeds": list(row["audit_seeds"]),
-                                 "start_sha": row["configs"][0]["config_sha256"]}
+                                 "start_sha": row["configs"][0]["config_sha256"],
+                                 "start_files_sha256": row["start_files_sha256"],
+                                 "bindings": dict(row["bindings"])}
         else:
             if row["audit_seeds"] != first["audit_seeds"]:
                 raise AuditPlanError(
@@ -151,6 +184,10 @@ def build_pilot_audit_plan(campaign_dirs: Iterable[Path | str]) -> dict[str, Any
                     f"(manifest seeds are read, never reconciled)")
             if row["configs"][0]["config_sha256"] != first["start_sha"]:
                 raise AuditPlanError(f"{group_key}: arms of one start carry different start configurations")
+            if row["start_files_sha256"] != first["start_files_sha256"]:
+                raise AuditPlanError(f"{group_key}: F and X carry different start-file digests")
+            if row["bindings"] != first["bindings"]:
+                raise AuditPlanError(f"{group_key}: F and X carry different input binding files")
     return {"schema": SCHEMA, "k": K, "campaign_count": len(entries),
             "audit_seeds_source": "manifest a4.audit_seeds (verbatim)",
             "campaigns": entries}

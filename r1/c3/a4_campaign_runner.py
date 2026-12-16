@@ -28,6 +28,7 @@ import json
 import math
 import os
 import re
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,7 +38,7 @@ from urllib.parse import urlparse
 from r1.c3 import a4_live_binding as LB
 from r1.c3.d3 import adapter as A
 from r1.c3.d3.campaign_chunk import ChunkSpec, run_chunk
-from r1.c3.d3.snapshots import SnapshotRecorder
+from r1.c3.d3.snapshots import SnapshotRecorder, config_sha256
 from r1.c3.d3_sidecar import D3SidecarPrior, SidecarLost, SidecarPinMismatch
 from r1.harness import harness_root
 
@@ -46,7 +47,288 @@ INTENT_SCHEMA = "paperb_a4_campaign_intent/v2"
 TERMINAL_SCHEMA = "paperb_a4_campaign_terminal/v2"
 STAGE = "4a"
 AUDIT_K = 10
+SEARCH_RUN_LIMIT_S = 600.0
+MANAGER_REQUEST_TIMEOUT_S = 600.0
 LIVE_ARMS = tuple(LB.LIVE_ARMS)  # ("F", "X", "L")
+BINDING_FIELDS = ("x_model", "donor_counts", "folds", "seed_registry")
+BINDING_ALIASES = {
+    "x_model": ("x_model", "x_model_pin", "x_model_file"),
+    "donor_counts": ("donor_counts", "donor_count_report", "donor_support"),
+    "folds": ("folds", "folds_manifest"),
+    "seed_registry": ("seed_registry", "seed_roster"),
+}
+DEFAULT_UNCLASSIFIED_STOP_CLASS = "unclassified_scientific"
+SCIENTIFIC_STOP_CLASSES = frozenset({
+    "digest_or_pin_drift", "pin_drift", "digest_drift", "input_mismatch", "leakage",
+    "fallback_share", "limit_hit", "missing_audit_seed", "budget_stop",
+    DEFAULT_UNCLASSIFIED_STOP_CLASS,
+})
+OPERATIONAL_STOP_CLASSES = frozenset({
+    "operational", "service_lost", "transport_loss", "worker_environment",
+})
+INFRASTRUCTURE_RETRY_STOP_CLASSES = frozenset({"service_lost", "transport_loss"})
+INFRASTRUCTURE_RETRY_CAUSES = (
+    "SidecarLost", "ProposerTransportLoss", "TransportLoss", "InfrastructureStop",
+)
+
+
+class WorkerLimitHit(BaseException):
+    """A 600-second search-run limit hit; escapes the campaign's exception handling."""
+
+    def __init__(self, message: str = "search run limit hit"):
+        super().__init__(message)
+        self.message = message
+
+
+class BudgetStop(BaseException):
+    """A synchronous hard-ceiling STOP before the next manager request/worker run."""
+
+    def __init__(self, operation: str):
+        super().__init__(operation)
+        self.operation = operation
+
+
+class ScienceStop(BaseException):
+    """A scientific STOP that the harness exception handler must not swallow."""
+
+    def __init__(self, stop_class: str, message: str = ""):
+        super().__init__(message or stop_class)
+        self.stop_class = stop_class
+        self.message = message or stop_class
+
+
+def validate_bindings(a4: Mapping[str, Any], *, arm: str, pins: Mapping[str, Any]) -> dict[str, Any]:
+    raw = a4.get("bindings")
+    if not isinstance(raw, Mapping):
+        raise RunnerError("a4.bindings is required (input files: X model, donor counts, folds, seed registry)")
+    out: dict[str, dict[str, str]] = {}
+    for canonical, aliases in BINDING_ALIASES.items():
+        key = next((k for k in aliases if k in raw), None)
+        if key is None:
+            raise RunnerError(f"a4.bindings.{canonical} is required")
+        entry = raw[key]
+        if not isinstance(entry, Mapping):
+            raise RunnerError(f"a4.bindings.{canonical} must be {{path, sha256}}")
+        path = entry.get("path")
+        if not isinstance(path, str) or not path.strip():
+            raise RunnerError(f"a4.bindings.{canonical}.path must be a non-empty string")
+        digest = _hex(entry.get("sha256"), f"a4.bindings.{canonical}.sha256")
+        out[canonical] = {"path": path, "sha256": digest}
+    if arm in ("F", "X"):
+        xm = pins.get("x_model")
+        if not isinstance(xm, Mapping) or out["x_model"]["sha256"] != xm.get("sha256"):
+            raise RunnerError("a4.bindings.x_model.sha256 differs from a4.pins.x_model.sha256")
+    return out
+
+
+def verify_binding_files(info: "ValidatedManifest") -> dict[str, dict[str, str]]:
+    """Hash every pinned input file at the start of a campaign attempt."""
+    verified: dict[str, dict[str, str]] = {}
+    bindings = info.binding.get("bindings") if isinstance(info.binding, Mapping) else None
+    if not isinstance(bindings, Mapping):
+        raise RunnerError("validated manifest has no input binding files")
+    for field in BINDING_FIELDS:
+        entry = bindings.get(field)
+        if not isinstance(entry, Mapping):
+            raise RunnerError(f"input binding {field} is missing")
+        path_str = entry.get("path")
+        expected = entry.get("sha256")
+        if not isinstance(path_str, str) or not path_str:
+            raise RunnerError(f"input binding {field} has no path")
+        if not isinstance(expected, str) or not _HEX64.fullmatch(expected):
+            raise RunnerError(f"input binding {field} has no 64-hex sha256")
+        path = _resolve_pin_path(path_str, info.base_dir)
+        try:
+            raw = path.read_bytes()
+        except OSError as exc:
+            raise RunnerError(f"input binding file {field} unavailable at {path}: {exc}") from exc
+        actual = hashlib.sha256(raw).hexdigest()
+        if actual != expected:
+            raise RunnerError(f"input binding file {field} sha256 {actual} differs from pinned {expected} at {path}")
+        verified[field] = {"path": str(path.resolve()), "sha256": actual}
+    return verified
+
+
+def classify_stop_class(error: Any = None, exception: BaseException | None = None) -> str:
+    """Return the class recorded where the STOP was raised; never infer it from text.
+
+    An unknown exception/class is scientific and requires a Science decision.
+    """
+    exc = exception if exception is not None else (error if isinstance(error, BaseException) else None)
+    if isinstance(exc, ScienceStop):
+        return exc.stop_class
+    if isinstance(exc, WorkerLimitHit):
+        return "limit_hit"
+    if isinstance(exc, BudgetStop):
+        return "budget_stop"
+    if exc is not None:
+        cls = getattr(exc, "stop_class", None)
+        if isinstance(cls, str) and cls.strip():
+            return cls.strip()
+        if isinstance(exc, SidecarLost):
+            return "service_lost"
+        if isinstance(exc, SidecarPinMismatch):
+            return "digest_or_pin_drift"
+    return DEFAULT_UNCLASSIFIED_STOP_CLASS
+
+
+def _is_limit_result(result: Any) -> bool:
+    if result is None:
+        return False
+    message = str(getattr(result, "failure_message", "") or "")
+    low = message.lower()
+    if "timed out" in low or "timeout" in low:
+        return True
+    return False
+
+
+def _write_private_error(out: Path, cdir: Path | None, text: str) -> str | None:
+    target = (cdir / "error_private.txt") if cdir is not None and cdir.is_dir() else (out / "error_private.txt")
+    try:
+        raw = (text or "").encode("utf-8")
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            os.write(fd, raw)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        return str(target)
+    except OSError:
+        return None
+
+
+class BudgetGuard:
+    """Track actual in-campaign use and stop synchronously before the next operation.
+
+    Before an operation the guard reserves the largest possible duration of that operation
+    (600 s for a search run, the pinned LLM request timeout for a request), never the
+    duration of the previous operation.  The first operation is therefore bounded too.
+    """
+
+    def __init__(self, limits: Mapping[str, Any] | None, attempt: int,
+                 prior_usage: Mapping[str, Any] | None = None):
+        s = "first" if int(attempt) == 1 else "retry"
+        limits = limits or {}
+        prior = prior_usage or {}
+        self.max_runs = limits.get(f"charged_runs_{s}", limits.get("charged_runs_first"))
+        self.max_requests = limits.get(f"manager_requests_{s}", limits.get("manager_requests_first"))
+        self.max_hours = limits.get(f"pair_hours_{s}", limits.get("pair_hours_first"))
+        self.runs = int(prior.get(f"charged_runs_{s}", prior.get("charged_runs", 0)) or 0)
+        self.requests = int(prior.get(f"manager_requests_{s}", prior.get("manager_requests", 0)) or 0)
+        self.prior_hours = float(prior.get(f"pair_hours_{s}", prior.get("pair_hours", 0.0)) or 0.0)
+        self.started = time.monotonic()
+        self.last_operation_s = 0.0
+        self.enabled = bool(limits)
+        timeout = limits.get("manager_request_timeout_s", MANAGER_REQUEST_TIMEOUT_S)
+        if not _is_finite(timeout) or float(timeout) <= 0:
+            raise RunnerError("limits.manager_request_timeout_s must be positive and finite")
+        self.request_timeout_s = float(timeout)
+
+    def elapsed_hours(self) -> float:
+        return self.prior_hours + (time.monotonic() - self.started) / 3600.0
+
+    def _reserve_hours(self, operation: str) -> float:
+        if operation == "worker_run":
+            return SEARCH_RUN_LIMIT_S / 3600.0
+        if operation == "manager_request":
+            return self.request_timeout_s / 3600.0
+        return 0.0
+
+    def check(self, operation: str) -> None:
+        if not self.enabled:
+            return
+        if self.max_requests is not None and operation == "manager_request":
+            if self.requests + 1 > int(self.max_requests):
+                raise BudgetStop("manager_requests")
+        if self.max_runs is not None and operation == "worker_run":
+            if self.runs + 1 > int(self.max_runs):
+                raise BudgetStop("charged_runs")
+        if self.max_hours is not None:
+            limit = float(self.max_hours)
+            room = self._reserve_hours(operation)
+            if limit <= 0 or self.elapsed_hours() + room > limit + 1e-12:
+                raise BudgetStop("pair_hours")
+
+    def charge(self, operation: str, seconds: float) -> None:
+        if not self.enabled:
+            return
+        self.last_operation_s = max(0.0, float(seconds))
+        if operation == "manager_request":
+            self.requests += 1
+        elif operation == "worker_run":
+            self.runs += 1
+
+
+class _BudgetedManager:
+    def __init__(self, inner: Any, guard: BudgetGuard):
+        self._inner = inner
+        self._guard = guard
+
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+    def propose(self, *args, **kwargs):
+        self._guard.check("manager_request")
+        t0 = time.monotonic()
+        try:
+            return self._inner.propose(*args, **kwargs)
+        finally:
+            self._guard.charge("manager_request", time.monotonic() - t0)
+
+
+class _SearchLimitWorker:
+    """Wrap a worker: 600 s limit hit raises immediately and never becomes a training result."""
+
+    def __init__(self, inner: Any, limit_s: float = SEARCH_RUN_LIMIT_S):
+        self._inner = inner
+        self._limit_s = float(limit_s)
+        timeout = getattr(inner, "_timeout", None)
+        if isinstance(timeout, (int, float)) and timeout > self._limit_s:
+            try:
+                setattr(inner, "_timeout", self._limit_s)
+            except Exception:  # pragma: no cover - read-only worker attribute
+                pass
+
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+    def _check(self, result: Any):
+        if _is_limit_result(result):
+            raise WorkerLimitHit(f"search run limit hit after {self._limit_s}s")
+        return result
+
+    def run_trial(self, *args, **kwargs):
+        return self._check(self._inner.run_trial(*args, **kwargs))
+
+    def run_trial_at_seed(self, *args, **kwargs):
+        if not hasattr(self._inner, "run_trial_at_seed"):
+            raise AttributeError("run_trial_at_seed")
+        return self._check(self._inner.run_trial_at_seed(*args, **kwargs))
+
+
+class _BudgetedWorker:
+    def __init__(self, inner: Any, guard: BudgetGuard):
+        self._inner = inner
+        self._guard = guard
+
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+    def _call(self, method: str, *args, **kwargs):
+        self._guard.check("worker_run")
+        t0 = time.monotonic()
+        try:
+            return getattr(self._inner, method)(*args, **kwargs)
+        finally:
+            self._guard.charge("worker_run", time.monotonic() - t0)
+
+    def run_trial(self, *args, **kwargs):
+        return self._call("run_trial", *args, **kwargs)
+
+    def run_trial_at_seed(self, *args, **kwargs):
+        if not hasattr(self._inner, "run_trial_at_seed"):
+            raise AttributeError("run_trial_at_seed")
+        return self._call("run_trial_at_seed", *args, **kwargs)
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _HEX40 = re.compile(r"[0-9a-f]{40}")
 _LOOPBACK = ("127.0.0.1", "localhost", "::1")
@@ -163,6 +445,220 @@ def _sha256_file(path: Path) -> str | None:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _jsonl_objects_or_none(path: Path) -> list[dict] | None:
+    if not Path(path).is_file():
+        return None
+    try:
+        out: list[dict] = []
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            if not isinstance(obj, dict):
+                return None
+            out.append(obj)
+        return out
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None
+
+
+def _summary_int(path: Path, field: str) -> int | None:
+    if not Path(path).is_file():
+        return None
+    try:
+        doc = _strict_json(Path(path).read_bytes(), "chunk summary")
+    except (OSError, RunnerError):
+        return None
+    value = doc.get(field) if isinstance(doc, Mapping) else None
+    return value if type(value) is int and value >= 0 else None
+
+
+def _event_request_count(events: list[dict]) -> int:
+    total = 0
+    for event in events:
+        etype = event.get("event_type")
+        if etype == "llm_call":
+            total += 1
+        elif etype == "llm_call_failed":
+            payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+            attempts = payload.get("transport_attempts")
+            total += max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
+    return total
+
+
+def _a4_ledger_max_llm_calls(rows: list[dict] | None) -> int | None:
+    if rows is None:
+        return None
+    used = 0
+    for obj in rows:
+        record = obj.get("record", obj)
+        if not isinstance(record, Mapping):
+            return None
+        charges = record.get("charges")
+        if isinstance(charges, Mapping):
+            value = charges.get("llm_calls_used")
+            if type(value) is int and value >= 0:
+                used = max(used, value)
+    return used
+
+
+def _source_values(sources: Mapping[str, int | None]) -> tuple[bool, Any]:
+    known = [(name, value) for name, value in sources.items() if type(value) is int and value >= 0]
+    ok = len(known) >= 2 and len({value for _, value in known}) == 1
+    if ok:
+        return True, known[0][1]
+    if known:
+        return False, known[0][1]
+    return False, "unknown"
+
+
+def measure_spending_and_exposure(campaign_dir: Path | str | None,
+                                  chunk_summary_path: Path | str | None) -> tuple[dict, dict]:
+    """Reconcile terminal spending from records and measure what happened.
+
+    Two independent record counts are required for each spending field before
+    ``reconciled`` is true; both counts are stored under ``counts``.  Any
+    unreadable or missing record stream marks exposure unknown (or spending not
+    reconciled), never as a literal zero/true.
+    """
+    cdir = Path(campaign_dir) if campaign_dir is not None else None
+    cdir_exists = bool(cdir is not None and cdir.is_dir())
+
+    def _file(name: str) -> Path | None:
+        return (cdir / name) if cdir is not None else None
+
+    ledger_path = _file("ledger.jsonl")
+    events_path = _file("events.jsonl")
+    a4_path = _file("a4_ledger.jsonl")
+    ledger = _jsonl_objects_or_none(ledger_path) if ledger_path is not None else None
+    events = _jsonl_objects_or_none(events_path) if events_path is not None else None
+    a4_rows = _jsonl_objects_or_none(a4_path) if a4_path is not None else None
+    summary_path = Path(chunk_summary_path) if chunk_summary_path is not None else None
+    summary_wr = _summary_int(summary_path, "worker_runs") if summary_path is not None else None
+    summary_mr = _summary_int(summary_path, "llm_calls") if summary_path is not None else None
+
+    worker_sources: dict[str, int | None] = {}
+    if summary_wr is not None:
+        worker_sources["chunk_summary.worker_runs"] = summary_wr
+    if events is not None:
+        worker_sources["events.worker_finished"] = sum(
+            1 for event in events if event.get("event_type") == "worker_finished")
+    if ledger is not None:
+        worker_sources["campaign_ledger.records"] = len(ledger)
+    elif cdir_exists and events is not None:
+        worker_sources["campaign_ledger.records"] = 0
+
+    manager_sources: dict[str, int | None] = {}
+    if summary_mr is not None:
+        manager_sources["chunk_summary.llm_calls"] = summary_mr
+    if events is not None:
+        manager_sources["events.llm_call_attempts"] = _event_request_count(events)
+    a4_max = _a4_ledger_max_llm_calls(a4_rows) if a4_rows is not None else None
+    if a4_max is not None:
+        manager_sources["a4_ledger.llm_calls_used"] = a4_max
+    elif cdir_exists and events is not None:
+        manager_sources["a4_ledger.llm_calls_used"] = 0
+
+    wr_ok, wr_value = _source_values(worker_sources)
+    mr_ok, mr_value = _source_values(manager_sources)
+    spending = {
+        "worker_runs": wr_value,
+        "manager_requests": mr_value,
+        "counts": {
+            "worker_runs": dict(worker_sources),
+            "manager_requests": dict(manager_sources),
+        },
+        "reconciled_checks": {"worker_runs": bool(wr_ok), "manager_requests": bool(mr_ok)},
+        "reconciled": bool(wr_ok and mr_ok),
+    }
+    if events is not None:
+        prompts = _event_request_count(events)
+        replies = sum(1 for event in events if event.get("event_type") == "llm_call")
+        results = sum(1 for event in events if event.get("event_type") == "worker_finished")
+        exposure: dict[str, Any] = {
+            "known": True, "source": "events.jsonl",
+            "prompts_sent": int(prompts), "model_replies": int(replies),
+            "worker_results": int(results),
+            "scientific_exposure": int(prompts + replies + results),
+            "scientific_access": bool(prompts or replies or results),
+        }
+    else:
+        exposure = {
+            "known": False, "source": "events.jsonl",
+            "prompts_sent": "unknown", "model_replies": "unknown",
+            "worker_results": "unknown", "scientific_exposure": "unknown",
+            "scientific_access": "unknown",
+        }
+    return spending, exposure
+
+
+def _verified_spending(prior: Mapping[str, Any]) -> bool:
+    if prior.get("spending_reconciled") is not True:
+        return False
+    spending = prior.get("spending")
+    if not isinstance(spending, Mapping) or spending.get("reconciled") is not True:
+        return False
+    counts = spending.get("counts")
+    if not isinstance(counts, Mapping):
+        return False
+    for field in ("worker_runs", "manager_requests"):
+        entry = counts.get(field)
+        if not isinstance(entry, Mapping) or len(entry) < 2:
+            return False
+        values = list(entry.values())
+        if any(type(value) is not int or value < 0 for value in values):
+            return False
+        if len(set(values)) != 1:
+            return False
+        if spending.get(field) != values[0]:
+            return False
+    return True
+
+
+def _exposure_measured_zero(prior: Mapping[str, Any]) -> bool:
+    if prior.get("scientific_access") is not False:
+        return False
+    if type(prior.get("scientific_exposure")) is not int or prior.get("scientific_exposure") != 0:
+        return False
+    exposure = prior.get("exposure")
+    if isinstance(exposure, Mapping):
+        if exposure.get("known") is not True:
+            return False
+        for field in ("prompts_sent", "model_replies", "worker_results"):
+            if type(exposure.get(field)) is not int or exposure.get(field) != 0:
+                return False
+        if exposure.get("scientific_exposure") not in (None, 0):
+            return False
+        return True
+    if type(exposure) is int and exposure == 0:
+        return prior.get("exposure_measured") is True or prior.get("measured_exposure") is True
+    return False
+
+
+def _remaining_cpu_minutes(remaining: Mapping[str, Any]) -> float | None:
+    for key, scale in (("cpu_minutes", 1.0), ("remaining_cpu_minutes", 1.0),
+                       ("cpu_seconds", 1.0 / 60.0), ("remaining_cpu_seconds", 1.0 / 60.0)):
+        value = remaining.get(key)
+        if _is_finite(value):
+            return float(value) * scale
+    return None
+
+
+def _operation_bound_cpu_minutes(prior: Mapping[str, Any]) -> float | None:
+    candidates = [
+        prior.get("operation_bound_cpu_minutes"), prior.get("cpu_minutes_bound"),
+        prior.get("required_cpu_minutes"), prior.get("operation_bound"),
+    ]
+    for candidate in candidates:
+        if _is_finite(candidate):
+            return float(candidate)
+        if isinstance(candidate, Mapping):
+            minutes = _remaining_cpu_minutes(candidate)
+            if minutes is not None:
+                return minutes
+    return None
 
 
 def _write_exclusive_json(path: Path, payload: Mapping, *, mode: int = 0o600) -> None:
@@ -316,6 +812,7 @@ def validate_manifest(doc: Mapping, *, base_dir: Path | None = None,
             raise RunnerError("x_model.path must be a non-empty string")
         x_model_sha = _hex(xm.get("sha256"), "x_model.sha256")
 
+    bindings = validate_bindings(a4, arm=str(arm), pins=pins)
     binding = {
         "arm": arm, "task": task, "campaign_id": campaign_id, "start_seed": start_seed,
         "repetition": repetition, "arm_order": list(order), "audit_seeds": list(seeds),
@@ -326,6 +823,7 @@ def validate_manifest(doc: Mapping, *, base_dir: Path | None = None,
         "server_sha256": server_sha, "sidecar_digest": sidecar_digest,
         "x_model_sha256": x_model_sha, "d3_stage": d3_manifest.stage,
         "d3_arms": list(d3_manifest.arms), "max_attempts": max_attempts,
+        "bindings": bindings,
     }
     return ValidatedManifest(
         doc=doc, sha256="", d3=d3_manifest, d3_doc=d3_doc, base_dir=Path(base_dir) if base_dir else None,
@@ -364,6 +862,15 @@ def validate_manifest_for_load(path: Path | str, expected_sha256: str, *,
     return _load_validated(path, expected_sha256, repo_root=repo_root)
 
 
+def _evidence_named(prior: Mapping[str, Any]) -> bool:
+    explicit = prior.get("infrastructure_cause") or prior.get("evidence") or prior.get("error")
+    if isinstance(explicit, str) and explicit.strip():
+        return any(explicit.startswith(cause) for cause in INFRASTRUCTURE_RETRY_CAUSES)
+    if isinstance(explicit, Mapping) and explicit:
+        return True
+    return False
+
+
 def check_retry_allowed(prior_terminal_path: Path | str, *, manifest_sha256: str, attempt: int,
                         max_attempts: int) -> dict:
     path = Path(prior_terminal_path)
@@ -374,11 +881,10 @@ def check_retry_allowed(prior_terminal_path: Path | str, *, manifest_sha256: str
     except OSError as exc:
         raise RunnerError(f"prior terminal unavailable: {exc}") from exc
     reconciliation_schema = "paperb_a4_attempt_reconciliation/v1"
-    if prior.get("schema") == reconciliation_schema:
+    is_recon = prior.get("schema") == reconciliation_schema
+    if is_recon:
         process = prior.get("process")
-        if prior.get("counts_as") != "lost_attempt" or not isinstance(process, Mapping) \
-                or process.get("alive") is not False or prior.get("status") != "INFRASTRUCTURE_STOP" \
-                or prior.get("retry_allowed") is not True:
+        if prior.get("counts_as") != "lost_attempt" or not isinstance(process, Mapping)                 or process.get("alive") is not False or prior.get("status") != "INFRASTRUCTURE_STOP"                 or prior.get("retry_allowed") is not True:
             raise RunnerError("reconciliation record is not a lost-attempt infrastructure STOP")
     elif prior.get("schema") != TERMINAL_SCHEMA:
         raise RunnerError("prior terminal has an unexpected schema")
@@ -388,8 +894,46 @@ def check_retry_allowed(prior_terminal_path: Path | str, *, manifest_sha256: str
         raise RunnerError("prior terminal manifest digest differs")
     if prior.get("attempt") != attempt - 1:
         raise RunnerError("prior terminal is not the immediately preceding attempt")
+    stop_class = prior.get("stop_class") or classify_stop_class(prior.get("error"))
+    job_id = prior.get("job_id") or prior.get("scheduler_job_id") or prior.get("intent_job_id")
+    cpu_retry = stop_class in ("cpu_admission_retry", "cpu_admission_refusal")
+    if cpu_retry:
+        # R1-BC-CPU-ADMISSION-RETRY: measured zero exposure and remaining budget >= bound.
+        if not _exposure_measured_zero(prior):
+            raise RunnerError("CPU admission retry lacks measured zero exposure")
+        remaining = prior.get("remaining_budget") if isinstance(prior.get("remaining_budget"), Mapping) \
+            else prior.get("budget_remaining")
+        bound = _operation_bound_cpu_minutes(prior)
+        if not isinstance(remaining, Mapping) or not remaining or bound is None or bound <= 0:
+            raise RunnerError("CPU admission retry lacks a remaining budget or operation bound")
+        if bound > 15.0 + 1e-12:
+            raise RunnerError("CPU admission retry operation bound exceeds 15 CPU minutes")
+        remaining_minutes = _remaining_cpu_minutes(remaining)
+        if remaining_minutes is None or remaining_minutes + 1e-12 < bound:
+            raise RunnerError("CPU admission retry remaining budget is below the operation bound")
+        if not isinstance(prior.get("operation_key"), str) or not prior.get("operation_key").strip():
+            raise RunnerError("CPU admission retry lacks its operation key")
+        if prior.get("status") not in ("INFRASTRUCTURE_STOP", "STOP") or prior.get("retry_allowed") is not True:
+            raise RunnerError("CPU admission retry prior state is not eligible")
+        if prior.get("retry_kind") not in (None, "cpu_admission") or prior.get("infrastructure_retry_used") is True:
+            raise RunnerError("CPU admission retry cannot be combined with another retry")
+        if not isinstance(job_id, str) or not job_id.strip():
+            raise RunnerError("prior attempt lacks its launcher job id")
+        if not _verified_spending(prior):
+            raise RunnerError("prior attempt lacks reconciled spending with two independent counts")
+        return prior
+    if stop_class not in INFRASTRUCTURE_RETRY_STOP_CLASSES:
+        raise RunnerError("prior attempt lacks a verified infrastructure stop class")
+    if not _evidence_named(prior):
+        raise RunnerError("prior attempt lacks named infrastructure evidence")
     if prior.get("status") != "INFRASTRUCTURE_STOP" or prior.get("retry_allowed") is not True:
         raise RunnerError("prior attempt was not an infrastructure STOP eligible for one retry")
+    if prior.get("retry_kind") == "cpu_admission" or prior.get("cpu_admission_retry_used") is True:
+        raise RunnerError("retry kinds cannot be combined")
+    if not isinstance(job_id, str) or not job_id.strip():
+        raise RunnerError("prior attempt lacks its launcher job id")
+    if not _verified_spending(prior):
+        raise RunnerError("prior attempt lacks reconciled spending with two independent counts")
     return prior
 
 
@@ -447,7 +991,11 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
                      manager_factory: Callable[[A.Manifest, int, int], Any] | None = None,
                      worker_factory: Callable[[Path, int], Any] | None = None,
                      tokenizers: Mapping | None = None,
-                     capture: list | None = None):
+                     capture: list | None = None,
+                     attempt: int = 1,
+                     limits: Mapping[str, Any] | None = None,
+                     prior_usage: Mapping[str, Any] | None = None,
+                     runtime_state: dict | None = None):
     """Thin controller-substituted wrapper over ``adapter.make_campaign_factory``.
 
     The released factory accepts no injected controller; this reproduces its body with the
@@ -462,13 +1010,23 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
     build_manager = manager_factory or A._manager
     pins = info.pins
     base_dir = info.base_dir
+    guard = BudgetGuard(limits if limits is not None else info.doc.get("a4", {}).get("limits"),
+                        attempt, prior_usage)
 
     def build_worker(node_dir: Path, seed: int) -> Any:
         if worker_factory is not None:
-            return worker_factory(node_dir, seed)
-        from autoresearch.worker.local_worker import LocalWorker
-        return LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
-                           train_seed=int(seed), split_seed=int(seed))
+            inner = worker_factory(node_dir, seed)
+        else:
+            from autoresearch.worker.local_worker import LocalWorker
+            try:
+                inner = LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
+                                    timeout_seconds=SEARCH_RUN_LIMIT_S,
+                                    train_seed=int(seed), split_seed=int(seed))
+            except TypeError:
+                inner = LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
+                                    train_seed=int(seed), split_seed=int(seed))
+        wrapped = _SearchLimitWorker(inner)
+        return _BudgetedWorker(wrapped, guard) if guard.enabled else wrapped
 
     def get_tokenizers() -> Mapping:
         if tokenizers is not None:
@@ -552,6 +1110,7 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
                 g2_constants=g2, model_pin=model_pin, calibration_pin=calibration_pin,
             )
         d3_label = {"F": "A5", "X": "A5", "L": "LADDER"}[arm]
+        worker_obj = build_worker(node_dir, seed)
         kwargs = A.campaign_kwargs(d3_label, arm_obj, verify_runs=A.VERIFY_RUNS,
                                    verify_seed_base=A.VERIFY_SEED_BASE)
         kwargs.update({
@@ -560,12 +1119,18 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
             "manager_mode": "langgraph_manager",
             "memory_mode": A.MEMORY_MODE,
             "records_path": Path(campaign_dir) / "ledger.jsonl",
-            "worker": build_worker(node_dir, seed),
-            "proposal_backend": build_manager(manifest, seed, spec.repetition),
+            "worker": worker_obj,
+            "proposal_backend": (_BudgetedManager(build_manager(manifest, seed, spec.repetition), guard)
+                                 if guard.enabled else build_manager(manifest, seed, spec.repetition)),
             "event_store": event_store,
         })
         if capture is not None:
             capture.append(arm_obj)
+        if runtime_state is not None:
+            runtime_state.update({
+                "recorder": recorder, "worker": worker_obj, "node_spec": spec_node,
+                "campaign_dir": Path(campaign_dir),
+            })
         return A.wrap(kwargs, recorder), (lambda rec: A._ended_on(rec, d3_label))
 
     return factory
@@ -585,6 +1150,38 @@ def _process_start_time(pid: int) -> int | None:
         return None
 
 
+def _early_incumbent_config(recorder: Any) -> dict:
+    config = dict(getattr(recorder, "start_config", None) or {})
+    for row in recorder.trial_configs() if hasattr(recorder, "trial_configs") else []:
+        if str(row.get("decision", "")).lower() in ("keep", "kept"):
+            files = row.get("files")
+            if isinstance(files, Mapping) and files:
+                config = dict(files)
+    return config
+
+
+def _write_early_final(runtime_state: Mapping[str, Any] | None, cdir: Path,
+                       final_path: Path) -> str | None:
+    """Write a valid early-ended final snapshot from the last kept configuration."""
+    if final_path.is_file():
+        return None
+    recorder = runtime_state.get("recorder") if isinstance(runtime_state, Mapping) else None
+    if recorder is None:
+        return "no_recorder"
+    config = _early_incumbent_config(recorder)
+    if not config:
+        return "no_start_config"
+    try:
+        recorder.write_final_live(
+            w_final=int(recorder.count), ended_on="stop",
+            worker=runtime_state.get("worker"), node_spec=runtime_state.get("node_spec"),
+            ledger_path=Path(cdir) / "ledger.jsonl", incumbent_config=config,
+        )
+        return None
+    except Exception as exc:  # noqa: BLE001 - preserve the original stop
+        return type(exc).__name__
+
+
 def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *,
                                manifest_sha256: str, attempt: int = 1,
                                prior_terminal: Path | str | None = None,
@@ -594,14 +1191,19 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
                                tokenizers: Mapping | None = None,
                                harness: Path | str | None = None,
                                apply_env: bool = True,
-                               repo_root: Path | str | None = None) -> dict:
+                               repo_root: Path | str | None = None,
+                               job_id: str | None = None,
+                               limits: Mapping[str, Any] | None = None,
+                               prior_usage: Mapping[str, Any] | None = None) -> dict:
     """Run one §4A campaign attempt through the released D.3 chunk/recorder path.
 
-    Manifest validation, pin+cache+hardware preflight, retry admission and the absent
-    attempt directory are checked before a directory is created.  Failures during the
-    campaign preserve the attempt and write a terminal record; only an infrastructure
-    STOP can be followed by a fresh attempt directory with the same manifest digest.
+    Manifest validation, launcher job id, input binding files, pin+cache+hardware
+    preflight, retry admission and the absent attempt directory are checked before a
+    directory is created.
     """
+    if not isinstance(job_id, str) or not job_id.strip():
+        raise RunnerError("launcher job_id is required; the campaign does not start without it")
+    job_id = job_id.strip()
     mpath = Path(manifest_path).resolve()
     info = _load_validated(mpath, manifest_sha256, repo_root=repo_root)
     if not _is_int(attempt) or attempt < 1:
@@ -618,10 +1220,18 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
                             max_attempts=info.max_attempts)
     elif prior_terminal is not None:
         raise RunnerError("--prior-terminal is only valid for attempt > 1")
+    if limits is not None and not isinstance(limits, Mapping):
+        raise RunnerError("limits must be a mapping when supplied")
+    if prior_usage is not None and not isinstance(prior_usage, Mapping):
+        raise RunnerError("prior_usage must be a mapping when supplied")
+    effective_limits = limits if limits is not None else info.doc.get("a4", {}).get("limits")
+    effective_prior_usage = prior_usage if prior_usage is not None else info.doc.get("a4", {}).get("usage")
 
     root = Path(harness) if harness is not None else Path(harness_root())
     # Preflight before creating the attempt directory.
     _check_x_model_pin(info)
+    verified_bindings = verify_binding_files(info)
+    binding_verified = {**dict(info.binding), "bindings": verified_bindings}
     if apply_env:
         A.apply_proposer_environment(info.d3)
     spec_node = A.load_registered_node(info.task, repo_root=root)
@@ -637,7 +1247,7 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
         host=str(info.doc.get("a4", {}).get("host", "local")),
         campaign_model_source=dict(info.d3.raw["campaign_model_source"]),
         notes={"a4_manifest_sha256": info.sha256, "a4_manifest_path": str(mpath),
-               "a4_binding": dict(info.binding)},
+               "a4_binding": binding_verified},
     )
     from r1.c3.d3.campaign_chunk import ChunkStop, check_hardware
     try:
@@ -660,38 +1270,69 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
         "W": A.W, "llm_cap": A.LLM_CAP, "verify_runs": A.VERIFY_RUNS,
         "verify_seed_base": A.VERIFY_SEED_BASE,
         "arm_order": list(info.arm_order), "audit_seeds": list(info.audit_seeds),
-        "binding": dict(info.binding), "started_utc": _utc_now(),
+        "job_id": job_id, "binding": binding_verified, "started_utc": _utc_now(),
     }
     _write_exclusive_json(out / "intent.json", intent)
     chunk_dir = out / "chunk"
+    cdir = chunk_dir / "campaigns" / info.campaign_id
     captured: list = []
+    run_state: dict = {}
     factory = _make_a4_factory(
         info, constants, harness=root, apply_env=apply_env,
         manager_factory=manager_factory, worker_factory=worker_factory,
         tokenizers=tokenizers, capture=captured,
+        attempt=attempt, limits=effective_limits,
+        prior_usage=effective_prior_usage, runtime_state=run_state,
     )
-    status, retry_allowed, error = "COMPLETE", False, None
+    status, retry_allowed, error, stop_class = "COMPLETE", False, None, None
+    private_error = None
     summary = None
     try:
         summary = run_chunk(spec, chunk_dir, factory, manifest=chunk_manifest, observed=observed)
+    except WorkerLimitHit as exc:
+        exclusive = bool(observed.get("exclusive") is True or info.doc.get("a4", {}).get("exclusive_host") is True)
+        status = "STOP" if exclusive else "INFRASTRUCTURE_STOP"
+        retry_allowed = False
+        stop_class = "limit_hit"
+        error = "WorkerLimitHit"
+        private_error = _write_private_error(out, cdir, f"{type(exc).__name__}: {exc}")
+    except BudgetStop as exc:
+        status, retry_allowed = "BUDGET_STOP", False
+        stop_class = "budget_stop"
+        error = "BudgetStop"
+        private_error = _write_private_error(out, cdir, f"BudgetStop: {exc.operation}")
+    except ScienceStop as exc:
+        status, retry_allowed = "STOP", False
+        stop_class = exc.stop_class
+        error = type(exc).__name__
+        private_error = _write_private_error(out, cdir, f"{type(exc).__name__}: {exc.message}")
     except SidecarLost as exc:
-        status, retry_allowed, error = "INFRASTRUCTURE_STOP", True, f"SidecarLost: {exc}"
+        status, retry_allowed, stop_class = "INFRASTRUCTURE_STOP", True, "service_lost"
+        error = "SidecarLost"
+        private_error = _write_private_error(out, cdir, f"SidecarLost: {exc}")
     except SidecarPinMismatch as exc:
-        status, retry_allowed, error = "STOP", False, f"SidecarPinMismatch: {exc}"
+        status, retry_allowed, stop_class = "STOP", False, "digest_or_pin_drift"
+        error = "SidecarPinMismatch"
+        private_error = _write_private_error(out, cdir, f"SidecarPinMismatch: {exc}")
     except Exception as exc:  # noqa: BLE001 - preserve every failure as a terminal STOP
         transport = classify_proposer_transport_loss(exc)
+        private_text = f"{type(exc).__name__}: {exc}"
         if transport is not None:
-            status, retry_allowed = "INFRASTRUCTURE_STOP", True
-            error = f"ProposerTransportLoss({transport}): {type(exc).__name__}: {exc}"
+            status, retry_allowed, stop_class = "INFRASTRUCTURE_STOP", True, "service_lost"
+            error = f"ProposerTransportLoss({transport})"
         else:
-            status, retry_allowed, error = "STOP", False, f"{type(exc).__name__}: {exc}"
+            stop_class = classify_stop_class(private_text, exc)
+            status, retry_allowed, error = "STOP", False, type(exc).__name__
+        private_error = _write_private_error(out, cdir, private_text)
 
-    cdir = chunk_dir / "campaigns" / info.campaign_id
     final_path = cdir / "snapshots" / "final.json"
     if status == "COMPLETE" and (not isinstance(summary, Mapping)
                                  or int(summary.get("campaigns", 0) or 0) != 1
                                  or not final_path.is_file()):
         status, retry_allowed, error = "STOP", False, "released chunk summary/final snapshot missing"
+    early_final_error = None
+    if status != "COMPLETE":
+        early_final_error = _write_early_final(run_state, cdir, final_path)
     arm_obj = captured[-1] if captured else None
     runs_path = cdir / "runs.jsonl"
     records_written = 0
@@ -699,25 +1340,46 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
         records_written = sum(1 for line in runs_path.read_text(encoding="utf-8").splitlines()
                               if line.strip())
     ledger_path = cdir / "a4_ledger.jsonl"
+    spending, exposure = measure_spending_and_exposure(cdir, chunk_dir / "summary.json")
+    recorder = run_state.get("recorder") if isinstance(run_state, Mapping) else None
+    start_config = dict(getattr(recorder, "start_config", None) or {}) if recorder is not None else {}
+    if not start_config and final_path.is_file():
+        try:
+            start_config = dict(_strict_json(final_path.read_bytes(), "final snapshot").get("start_config") or {})
+        except (OSError, RunnerError):
+            start_config = {}
+    start_files_sha = config_sha256(start_config) if start_config else None
+    ledger_sha = _sha256_file(ledger_path)
+    shadow_sha = _sha256_file(cdir / "shadow.jsonl")
     terminal = {
         "schema": TERMINAL_SCHEMA, "status": status, "retry_allowed": bool(retry_allowed),
-        "error": error, "out_dir": str(out), "manifest_path": str(mpath),
+        "stop_class": stop_class, "error": error, "private_error_path": private_error,
+        "out_dir": str(out), "manifest_path": str(mpath),
         "manifest_sha256": info.sha256, "attempt": attempt, "stage": STAGE,
         "arm": info.arm, "campaign_id": info.campaign_id, "task": info.task,
         "start_seed": info.start_seed, "repetition": info.repetition,
+        "job_id": job_id,
+        "spending_reconciled": bool(spending["reconciled"]),
+        "spending": spending, "exposure": exposure,
+        "scientific_exposure": exposure.get("scientific_exposure"),
+        "scientific_access": exposure.get("scientific_access"),
+        "early_final_error": early_final_error,
         "memory_mode": A.MEMORY_MODE, "W": A.W, "llm_cap": A.LLM_CAP,
         "verify_runs": A.VERIFY_RUNS, "verify_seed_base": A.VERIFY_SEED_BASE,
         "arm_order": list(info.arm_order), "audit_seeds": list(info.audit_seeds),
-        "binding": dict(info.binding), "completed_utc": _utc_now(),
+        "binding": binding_verified, "bindings": verified_bindings,
+        "start_files_sha256": start_files_sha,
+        "prediction_ledger_sha256": ledger_sha,
+        "completed_utc": _utc_now(),
         "campaign_dir": str(cdir), "chunk_dir": str(chunk_dir),
         "records_written": int(records_written),
         "decide_calls": int(getattr(arm_obj, "decide_calls", 0) or 0),
         "ledger_entries": int(getattr(getattr(arm_obj, "ledger", None), "count", 0) or 0),
         "shadow_records": len(getattr(arm_obj, "shadow_records", []) or []),
-        "ledger_sha256": _sha256_file(ledger_path),
-        "forecast_ledger_sha256": _sha256_file(ledger_path),
+        "ledger_sha256": ledger_sha,
+        "forecast_ledger_sha256": ledger_sha,
         "harness_ledger_sha256": _sha256_file(cdir / "ledger.jsonl"),
-        "shadow_sha256": _sha256_file(cdir / "shadow.jsonl"),
+        "shadow_sha256": shadow_sha,
         "events_sha256": _sha256_file(cdir / "events.jsonl"),
         "runs_sha256": _sha256_file(runs_path),
         "final_snapshot_sha256": _sha256_file(final_path),
@@ -729,7 +1391,6 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
     _write_exclusive_json(out / "terminal.json", terminal)
     return terminal
 
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--manifest", required=True, type=Path)
@@ -740,13 +1401,14 @@ def main(argv=None) -> int:
     ap.add_argument("--attempt", type=int, default=1)
     ap.add_argument("--prior-terminal", type=Path)
     ap.add_argument("--harness-root", type=Path)
+    ap.add_argument("--job-id", required=True)
     args = ap.parse_args(argv)
     try:
         observed = _strict_json(args.observed.read_bytes(), "observed hardware record")
         terminal = run_campaign_from_manifest(
             args.manifest, args.out, manifest_sha256=args.manifest_sha256,
             attempt=args.attempt, prior_terminal=args.prior_terminal,
-            observed=observed, harness=args.harness_root,
+            observed=observed, harness=args.harness_root, job_id=args.job_id,
         )
     except (RunnerError, A.AdapterStop, OSError, ValueError, KeyError, TypeError) as exc:
         print(f"STOP: {exc}")
