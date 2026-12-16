@@ -1,3 +1,10 @@
+# 16 Dec 2026 — current order for Local (supersedes everything below)
+
+You run on DeepSeek Flash, high, through DSH. Order: local/20261216-01 (counts first) → 20261216-03 part C → 20261216-02 → 20261216-03 A/B. D.3c (20261215-02/-04) is P2. The 11 frozen release files stay untouched.
+Follow STATE.md "Queue 16 Dec" and "Slots". The text below is history.
+
+---
+
 **13 Dec 11:15: you now run on GPT-6.3 Astra (medium) via Codex CLI (R1-LOCAL-RUNTIME-ASTRA). Your previous Step-5 rounds stopped at 10:59 on a budget-pool 402 — inspect local/.scratch/batch-integration-local-20261213 and your branches for unfinished work before resuming. FIRST: local/20261213-13 (author ruled option A; the fix + tier-E review are now authorized).**
 
 # Local priority (coordinator) — read before choosing a card

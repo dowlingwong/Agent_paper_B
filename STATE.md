@@ -19,6 +19,35 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 - Worktrees 325/32 (full, additions frozen); local branches 20/20. `coord13` was clean at a16b12f6 and is reused as the Coordinator slot.
 - The primary checkout stays at 6e2e57a18 with its index untouched; it is never used for publication.
 
+## Queue 16 Dec (the only runnable cards; first round, all roles in parallel)
+
+| Role | Order | Notes |
+|---|---|---|
+| **Local** | `local/20261216-01` (counts first) → `local/20261216-03` part C (adapter contract, short) → `local/20261216-02` → `local/20261216-03` A/B | `local/20261215-04` and all D.3c work: P2, only when nothing above can move |
+| **Compute** | `compute/20261216-01` (dual-v100 + all hosts) → `-03` LeadingOnes packet → `-04` §4A cost table → `-02` M1 (start its downloads/desk page early) | Deliver each part when ready; D.3c production, budget pilot, Q2: parked |
+| **Writer** | `writer/20261216-02` | `writer/20261216-01` closed (delivered); D.3c pre-declaration and Paper C Q1 text parked |
+| **Science** | case `20261216-b-4a-matched-design-v1` (design) → `20261216-c-theory-exact-design-v1` (design) → LeadingOnes B stage, new id, once Local's acceptance and Compute's Linux packet exist | a design ruling is not a launch approval |
+| **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
+
+Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
+All cards dated before 16 Dec are historical unless named above.
+
+### Slots (reuse only; additions frozen at 321/32)
+
+| Owner | Path | At |
+|---|---|---|
+| Coordinator | `~/.paperb-coordinator/coord13` | coord/coordinator |
+| Compute, reports | `/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-z-20261215T204536Z` | 324081cb0 |
+| Compute, task work | `/private/tmp/pb-compute-02-suite-r8` | a9a693e06 |
+| Local, reports | `/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-report-20261213-90-storage-inventory` | 37de01f05 |
+| Local, task work | `/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213` and (matched base) `/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-base-20261213` | 80a31224e, cc2730267 |
+| Writer, reports (loan from Compute) | `/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-pbc/coord` | db25e248b |
+| Independent technical review (loan from Compute) | `/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-pbc/main` | 4b34b38c5 |
+
+Every path passed `--check-reuse` at 03:40 on 16 Dec. The assigned owner confirms release of its own earlier task there, rechecks, then switches it detached. Compute: your journal is idle and the two loaned slots carry no
+live job; object in your next report if either is still needed, and Writer/review must not use them after an objection.
+Retired today under R1-WORKTREE-RETIRE-20261216 (each rechecked, ordinary `git worktree remove`): read-plan-d24a0159, r451326a7-comp, r451326a7-coord, r451326a7-main. 325 → 321.
+
 ## Historical queue before the pause
 
 # State — 15 Dec 2026 · research `main` 0bf3171ca · manuscript main d5e18e8 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
