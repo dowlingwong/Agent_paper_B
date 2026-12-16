@@ -140,3 +140,25 @@ def test_x_availability_reduced_and_full_choice_are_availability_only():
     assert full["x_mode_decision"] == "full"
     assert full["full_X_available"] is True
     assert full["fields"]["masked_dropped_lines"]["available"] == 757
+
+
+def test_roster_manifest_missing_only_exclusions_is_recorded_not_synthesized(tmp_path):
+    roster = tmp_path / "roster"
+    roster.mkdir()
+    files = {}
+    for name in ("train.inputs.jsonl", "train.targets.jsonl", "dev.inputs.jsonl", "dev.targets.jsonl"):
+        (roster / name).write_text("{}\n")
+        files[name] = a4.sha256_file(roster / name)
+    files["exclusions.jsonl"] = "c" * 64
+    status = a4._verify_roster_files(roster, files)
+    assert status["exclusions.jsonl"] == {"status": "missing_recorded", "manifest_sha256": "c" * 64}
+    assert all(status[n]["status"] == "present_verified" for n in files if n != "exclusions.jsonl")
+    assert not (roster / "exclusions.jsonl").exists()
+    # a missing mandatory collection file still refuses
+    files["manifest.json"] = "d" * 64
+    with pytest.raises(a4.DonorSupportError):
+        a4._verify_roster_files(roster, files)
+    # altered present file refuses
+    (roster / "dev.inputs.jsonl").write_text("changed\n")
+    with pytest.raises(a4.DonorSupportError):
+        a4._verify_roster_files(roster, {k: v for k, v in files.items() if k != "manifest.json"})

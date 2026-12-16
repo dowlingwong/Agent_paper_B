@@ -149,6 +149,26 @@ def read_sweep2_labels(release_root: Path, assign: dict) -> tuple[list[dict], di
                     "rows": len(labels), "evaluation_rows": 0}
 
 
+def _verify_roster_files(roster_dir: Path, files: Mapping[str, str]) -> dict:
+    """Verify every present roster file against the manifest; only exclusions.jsonl may be absent.
+
+    The frozen host roster has manifest.json plus the four input/target files; its historical
+    exclusions.jsonl is absent on the host and is recorded as missing, never synthesized or replaced.
+    """
+    status = {}
+    for name, expected in sorted(files.items()):
+        p = Path(roster_dir) / name
+        if not p.is_file():
+            if name == "exclusions.jsonl":
+                status[name] = {"status": "missing_recorded", "manifest_sha256": expected}
+                continue
+            raise DonorSupportError(f"roster file missing: {name}")
+        if sha256_file(p) != expected:
+            raise DonorSupportError(f"roster file {name} sha256 differs from manifest")
+        status[name] = {"status": "present_verified", "sha256": expected}
+    return status
+
+
 def load_roster(roster_dir: Path) -> dict:
     roster_dir = Path(roster_dir)
     manifest_path = roster_dir / "manifest.json"
@@ -160,12 +180,7 @@ def load_roster(roster_dir: Path) -> dict:
     if manifest.get("schema") != "qwen4-kev-pilot/1" or manifest.get("release_receipt_sha256") != SWEEP2_RECEIPT:
         raise DonorSupportError("unexpected roster manifest schema or release receipt")
     files = manifest.get("files") or {}
-    for name, expected in sorted(files.items()):
-        p = roster_dir / name
-        if not p.is_file():
-            raise DonorSupportError(f"roster file missing: {name}")
-        if sha256_file(p) != expected:
-            raise DonorSupportError(f"roster file {name} sha256 differs from manifest")
+    status = _verify_roster_files(roster_dir, files)
 
     def read(name):
         p = roster_dir / name
@@ -185,6 +200,7 @@ def load_roster(roster_dir: Path) -> dict:
     if any(r["node"] not in PRIMARY_TASKS for r in train_tgt + dev_tgt):
         raise DonorSupportError("roster contains a task outside the seven primary tasks")
     return {"manifest": manifest, "manifest_sha256": ROSTER_SHA,
+            "roster_files": status,
             "train_inputs": train_in, "dev_inputs": dev_in,
             "train_targets": train_tgt, "dev_targets": dev_tgt}
 
@@ -586,7 +602,8 @@ def reconcile_populations(roster: dict, repo_root: Path) -> dict:
                    "train_starts": len({r["instance"] for r in roster["train_targets"]}),
                    "dev_rows": len(roster["dev_targets"]),
                    "dev_starts": len({r["instance"] for r in roster["dev_targets"]}),
-                   "tasks": sorted(train_counts), "per_task_dev": per_task},
+                   "tasks": sorted(train_counts), "per_task_dev": per_task,
+                   "roster_files": roster.get("roster_files", {})},
         "g2_371": {"sha256": g2["sha256"], "A1_total": g2["A1_total"], "A2_total": g2["A2_total"],
                    "dev_instances": g2["dev_instances_total"],
                    "relation": "G2 A2 rows 371 = roster dev 181 + 190 train-repeat exclusions"},
