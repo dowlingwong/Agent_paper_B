@@ -54,9 +54,81 @@ OLLAMA_PORT = 11434
 # Released D3SidecarPrior default (poll_s=30.0); exposed for the synthetic waiting-event test.
 SIDECAR_POLL_S = 30.0
 
+# The pinned harness (9bb41680) classifies these as transport/server-loss errors
+# (autoresearch/llm/transport_retry.py). OpenAI-client connection/timeout classes do not
+# inherit Python's built-in ConnectionError/TimeoutError.
+_TRANSPORT_ATTEMPT_CLASSES = frozenset({
+    "connection_refused", "connection_reset", "connection_aborted", "connect_error",
+    "server_disconnected", "read_error", "write_error", "unexpected_eof",
+    "runner_terminated", "incomplete_read", "connection_error", "server_5xx",
+})
+_TRANSPORT_NAME_HINTS = (
+    "APIConnectionError", "APITimeoutError", "ConnectError", "ConnectTimeout",
+    "ReadTimeout", "WriteTimeout", "PoolTimeout", "RemoteProtocolError", "ReadError",
+    "WriteError", "IncompleteRead", "RemoteDisconnected", "NetworkError",
+    "TransportError", "TimeoutException", "URLError",
+)
+
 
 class RunnerError(RuntimeError):
     """Fail-closed refusal before a campaign attempt is created, or a bad attempt."""
+
+
+def _exception_chain(exc: BaseException):
+    seen: set[int] = set()
+    stack = [exc]
+    while stack and len(seen) < 12:
+        current = stack.pop(0)
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        yield current
+        stack.extend([getattr(current, "__cause__", None), getattr(current, "__context__", None)])
+
+
+def _http_status_code(current: BaseException) -> int | None:
+    for candidate in (getattr(current, "status_code", None),
+                      getattr(getattr(current, "response", None), "status_code", None)):
+        if _is_int(candidate):
+            return int(candidate)
+    return None
+
+
+def classify_proposer_transport_loss(exc: BaseException) -> str | None:
+    """Return the transport-loss class of a proposer failure, or None for other failures.
+
+    A server that goes away raises the OpenAI client's own connection/timeout class
+    (e.g. openai.APIConnectionError / openai.APITimeoutError), not ConnectionError.  An
+    HTTP 5xx is the pinned harness's ``server_5xx`` transport/server-loss class.  An HTTP
+    200 reply that is a malformed proposal is not an exception here: the released manager
+    records it as a charged invalid request (parse_failed) and the campaign continues.
+    """
+    attempts = getattr(exc, "llm_call_attempts", None)
+    if isinstance(attempts, list) and attempts:
+        last = attempts[-1]
+        if isinstance(last, Mapping):
+            klass = last.get("error_class")
+            if isinstance(klass, str) and klass in _TRANSPORT_ATTEMPT_CLASSES:
+                return klass
+    for current in _exception_chain(exc):
+        if isinstance(current, (ConnectionError, TimeoutError)):
+            return type(current).__name__
+        names = [cls.__name__ for cls in type(current).__mro__]
+        for name in names:
+            if "APIConnectionError" in name:
+                return "APIConnectionError"
+            if "APITimeoutError" in name:
+                return "APITimeoutError"
+        for name in names:
+            if name in _TRANSPORT_NAME_HINTS:
+                return name
+        for name in names:
+            if "Timeout" in name and not name.endswith("Error") or name.lower() in ("timeout",):
+                return name
+        status = _http_status_code(current)
+        if status is not None and 500 <= status <= 599:
+            return "server_5xx"
+    return None
 
 
 @dataclass(frozen=True)
@@ -588,10 +660,13 @@ def run_campaign_from_manifest(manifest_path: Path | str, out_dir: Path | str, *
         status, retry_allowed, error = "INFRASTRUCTURE_STOP", True, f"SidecarLost: {exc}"
     except SidecarPinMismatch as exc:
         status, retry_allowed, error = "STOP", False, f"SidecarPinMismatch: {exc}"
-    except (ConnectionError, TimeoutError) as exc:
-        status, retry_allowed, error = "INFRASTRUCTURE_STOP", True, f"{type(exc).__name__}: {exc}"
     except Exception as exc:  # noqa: BLE001 - preserve every failure as a terminal STOP
-        status, retry_allowed, error = "STOP", False, f"{type(exc).__name__}: {exc}"
+        transport = classify_proposer_transport_loss(exc)
+        if transport is not None:
+            status, retry_allowed = "INFRASTRUCTURE_STOP", True
+            error = f"ProposerTransportLoss({transport}): {type(exc).__name__}: {exc}"
+        else:
+            status, retry_allowed, error = "STOP", False, f"{type(exc).__name__}: {exc}"
 
     cdir = chunk_dir / "campaigns" / info.campaign_id
     final_path = cdir / "snapshots" / "final.json"
