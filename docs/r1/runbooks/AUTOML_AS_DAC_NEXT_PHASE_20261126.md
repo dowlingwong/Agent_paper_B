@@ -100,8 +100,11 @@ attempts, unlock reads or grant submission authority.
 **Reconciled DACBench handoff.** The [v1.1 design](https://github.com/dowlingwong/Agent_paper_B/commit/11c9cdf358bc1b473719d299a9403b77427c143d)
 and [shared kernels](https://github.com/dowlingwong/Agent_paper_B/commit/bd750dd1ec63ec52003b0bdf188c0b6a7f18e7b7) reached main.
 These are design and engineering milestones. Reuse the two held cases after reconciliation.
-The B CPU draft lacks execution inputs. Local supplies driver and test digests, the exact commands,
-solver and launch pins. Compute supplies host, output path, seed collision check and costs.
+Start with the [B CPU preflight](../proposals/DACBENCH_B_CPU_PREFLIGHT_20261216.md).
+Local verifies the candidate and independent engineering checks. Compute binds the actual host,
+output path, solver, outstanding commitments, assignment metadata and remaining allowance.
+The Mac tests and ledger cover engineering only. Keep the CPU stage blocked until the complete
+manifest and exact launch decision are in place.
 Science checks the combined stage once. Link the retained B and C case digests to separate new
 versions in the single queue. A legacy ID cannot be submitted again. Keep the two stages separate.
 Publish the prediction digest
@@ -121,7 +124,7 @@ The [four model studies](#h-four-experiments-on-model-choice-and-teaching) reuse
 No second design queue, per-root review or repeated sign-off. The December snapshots below
 document earlier procedures and confer no authority.
 
-### Current work order (12 December)
+### Historical work order (12 December)
 
 **Historical snapshot.** Use the 16 December priorities above. The following steps describe the
 gate and C1 procedures at that time.
