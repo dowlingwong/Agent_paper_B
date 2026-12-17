@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-46`: independent attack on ae007a759 and on compute's scripts (P0)**; then `-47` (three corrections to -43) | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920) |
+| **Local** | **`-47`: three corrections to the confirmation exports (-43)** | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920), -46 (second implementation and attack) |
 | **Compute** | **`-42` addendum 5: refresh of both roots to 37c2a3100, then the scripted rehearsal for v7** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4, -42 items 1 to 4 and addendum 3 |
 | **Writer** | no card: waits for the §4A pilot | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
 | **Science** | idle; next: §4A pilot v7 | §4A pilot v1 … v6 REVISE; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 12:30 — both roots at 37c2a3100; local's attack done.** compute 834faaa5f accepted (pins 868529513153…, first pair f0a48f4bfd1a…, seven fields changed). local 39a30582f: two findings, none changes the pilot (arms not COMPLETE cannot pass the audit gate; after an exception in the monitor the guard still ends the fit, 1.74 of 2.0 CPU-s, measured). Both go into v7 and into the confirmation code later. Rehearsal a1 of compute failed from a planted deadline of seconds on a slow disk, a2 passed; the 112-campaign run is in progress. Handled tips: compute 834faaa5f, local 39a30582f, writer ee14327b9.
 
 **17 Dec 11:57 — code for v7 merged: main 37c2a3100** (ae007a759, points 2 and 5). Full suites in the same environment: change 95 failed and 29 errors, base 94 and 29. The one extra, `test_t1_tasl_crosscheck::test_default_part_on_both_hosts_seal_and_compare`, met the lock file `~/r1_locks/gpu0.lock` held by another suite at the same time; alone it passes three times on each side. Linux: 16 of 16 new tests, 134 passed and 1 skipped in the three existing files. Local had delivered a second implementation (8ce1b3549) meanwhile: not merged, because it refuses every pair with an incomplete arm and so blocks a Science CONTINUE; its plants agree with ours for completed arms, its CPU plants pass on our code. local -43 read: three corrections, card -47. compute bb8789f7a (refresh scripts and rehearsal prepared, 161 of 161 on synthetic copies) read and accepted. Handled tips: compute bb8789f7a, local 1b03c67a2, writer ee14327b9.
 

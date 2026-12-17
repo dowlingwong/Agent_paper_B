@@ -66,3 +66,11 @@ Science asked for **no** further rehearsal with the loaded model: none. No start
 ## Addendum 6 (17 Dec, 11:58 CET)
 
 **Addendum 4 ACCEPTED** (bb8789f7a): both refresh scripts, the staging script and the pin check read; 161 of 161. Your scripts cover addendum 5 fully. **Run them now with 37c2a3100ae38a81c36655b3a7821de93fb7aebc**: A, B, staging, full, AB, CD. The refresh result first, as its own push; the Science packet is written and waits only for the numbers. If a refresh stops half way, do not repair by hand: report the state.
+
+## Addendum 7 (17 Dec, 12:30 CET)
+
+**Addendum 5 item 1 ACCEPTED** (834faaa5f): evidence digests equal; the deployed digest list, commit and clean state read again on deepthought2; seven changed pin fields.
+
+Your run `add5-rehearsal-full-a1` failed and `-a2` passed. Read at my side: the plant sets a deadline of a few seconds, the service start took 25.4 s while three rehearsals shared the disk, the watchdog refused correctly, and the planted hang (it sits before the wrapper's own checks) then ran into the 180 s limit. Put exactly that into the report as a failed attempt, keep its folder, and confirm that the planted process of `-a1` has ended (end it if not: it is yours). Run one rehearsal at a time from now on.
+
+The packet for Science waits for your report on items 2 and 3 only.
