@@ -86,3 +86,13 @@ Hints from my reading, so that nothing surprises you:
 4. The state of the backstop stays in `/dev/shm`, as now.
 
 Order: base model and data cache to the local disk first, in the background (longest part). Then paths, pins, prep checks, one rehearsal on the parts that changed (copy, one-byte mismatch, audit and summary from root B, paths) with the full script once at the end, deployment, digests and wrapper check on deepthought2, receipts of at most 12,000 characters. **`-35` may run beside it now**: it takes minutes and Local waits for it.
+
+## Coordinator, 17 Dec 07:10: 23e76001c ACCEPTED, run root on deepthought2 is final. Three small things outside that root
+
+I read the job, the copy program, the relay, the wrapper and the scripts; the digests of the 18 deployed files I fetched from deepthought2 equal your list, `src` is clean at `3c7628f38`. **Do not touch `/var/tmp/pbc-20261217-30-a4` on deepthought2 any more**: the stage record names these digests.
+
+1. **`finish_B.sh` contains `rm -rf "$A"`, and A is the path of the real run root on deepthought2.** Before anything else: stop unless `hostname -s` is exactly `deepthought`, and drop the `rm -rf`: create the link only if nothing exists at that path; anything else there is a stop. Put the same host check at the head of every script that deletes or replaces something under one of the two roots.
+2. **The relay finalises as soon as `batch_result.json` has a status.** The first pair writes that file too, so after it the relay would rebuild, copy and hash the complete list every 30 s, next to a running campaign. Finalise only with an explicit `--finalize`, called once after the batch has ended; the poll interval becomes 120 s; run its commands on deepthought2 with `nice -n 19` and not on CPUs 80-87.
+3. Then finish copy root B, link, wrapper check on B, and one test of the changed relay on synthetic files (not in the two roots). Short report with the digest of relay and B files.
+
+No service, no campaign, no audit before the launch card. The stage goes to Science now; after ACCEPT the launch card follows at once, so finish this first.
