@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import subprocess
 
@@ -10,11 +11,45 @@ import pytest
 from r1.c3 import a4_confirmation_analysis as CA
 from r1.c3 import a4_confirmation_roster as CR
 from r1.c3 import a4_seed_roster as RS
+from r1.c3 import a4_variance_summary as VS
 
 
 def _sha(path):
-    import hashlib
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _write_bound_files(tmp_path, roster, audits, config, name="bound"):
+    kwargs, raws = CA._synthetic_bundle(roster, audits)
+    folder = tmp_path / name
+    folder.mkdir(parents=True, exist_ok=True)
+    for key in ("plan", "constants", "pins", "roster"):
+        (folder / f"{key}.json").write_bytes(raws[key])
+    (folder / "audit_records.json").write_bytes(raws["audits"])
+    (folder / "SHA256SUMS").write_text(
+        f"{kwargs['audit_records_sha256']}  audit_records.json\n", encoding="utf-8")
+    (folder / "config.json").write_text(
+        json.dumps(config, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return folder, kwargs
+
+
+def _cli_args(folder, kwargs, out, repo=None, private=None):
+    args = [
+        "--audits", str(folder / "audit_records.json"),
+        "--audit-sums", str(folder / "SHA256SUMS"),
+        "--roster", str(folder / "roster.json"),
+        "--config", str(folder / "config.json"),
+        "--plan", str(folder / "plan.json"),
+        "--plan-sha256", kwargs["plan_sha256"],
+        "--constants", str(folder / "constants.json"),
+        "--constants-sha256", kwargs["constants_sha256"],
+        "--pins", str(folder / "pins.json"),
+        "--out", str(out),
+    ]
+    if repo is not None:
+        args.extend(["--repo-root", str(repo)])
+    if private is not None:
+        args.extend(["--private-errors", str(private)])
+    return args
 
 
 def test_confirmation_roster_n_range_balance_blocks_digest_and_cli(tmp_path):
@@ -82,6 +117,19 @@ def _git(repo, *args):
     return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
 
 
+def _plan_row_repo(tmp_path, row_text=None):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init")
+    _git(repo, "config", "user.email", "test@example.invalid")
+    _git(repo, "config", "user.name", "test")
+    (repo / "docs" / "r1").mkdir(parents=True)
+    (repo / "docs" / "r1" / "PLAN.md").write_text(row_text or "## 10. Open decisions\n\nno row yet\n")
+    _git(repo, "add", "docs/r1/PLAN.md")
+    _git(repo, "commit", "-m", "plan state")
+    return repo
+
+
 def test_plan_row_guard_refuses_missing_and_dirty_plan_and_accepts_row(tmp_path):
     row_text = (
         "## 10. Open decisions\n\n"
@@ -92,20 +140,12 @@ def test_plan_row_guard_refuses_missing_and_dirty_plan_and_accepts_row(tmp_path)
     )
     present = CA.check_stage_plan_row_text(row_text)
     assert present["present"] is True and present["id"] == CA.PLAN_ROW_ID
-    with pytest.raises(CA.ConfirmationAnalysisError, match="exactly one"):
+    with pytest.raises(CA.ConfirmationAnalysisError, match="plan_row_exactly_one_required"):
         CA.check_stage_plan_row_text("## 10. Open decisions\n\nno rows\n")
-    with pytest.raises(CA.ConfirmationAnalysisError, match="exactly one"):
+    with pytest.raises(CA.ConfirmationAnalysisError, match="plan_row_exactly_one_required"):
         CA.check_stage_plan_row_text(row_text + "\n" + f"| {CA.PLAN_ROW_ID} | duplicate |\n")
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    _git(repo, "init")
-    _git(repo, "config", "user.email", "test@example.invalid")
-    _git(repo, "config", "user.name", "test")
-    (repo / "docs" / "r1").mkdir(parents=True)
-    (repo / "docs" / "r1" / "PLAN.md").write_text("## 10. Open decisions\n\nno row yet\n")
-    _git(repo, "add", "docs/r1/PLAN.md")
-    _git(repo, "commit", "-m", "no confirmation row")
-    with pytest.raises(CA.ConfirmationAnalysisError, match="exactly one"):
+    repo = _plan_row_repo(tmp_path)
+    with pytest.raises(CA.ConfirmationAnalysisError, match="plan_row_exactly_one_required"):
         CA.require_stage_plan_row(repo)
     (repo / "docs" / "r1" / "PLAN.md").write_text(row_text)
     _git(repo, "add", "docs/r1/PLAN.md")
@@ -114,45 +154,35 @@ def test_plan_row_guard_refuses_missing_and_dirty_plan_and_accepts_row(tmp_path)
     assert got["present"] is True and got["id"] == CA.PLAN_ROW_ID
     # An uncommitted PLAN edit is refused instead of silently trusted.
     (repo / "docs" / "r1" / "PLAN.md").write_text(row_text + "\nuncommitted\n")
-    with pytest.raises(CA.ConfirmationAnalysisError, match="differs from committed"):
+    with pytest.raises(CA.ConfirmationAnalysisError, match="plan_differs_from_committed_head"):
         CA.require_stage_plan_row(repo)
 
 
 def test_analysis_rejects_pilot_roster_and_writes_nothing_without_plan_row(tmp_path):
     roster = CR.build_confirmation_roster(112)
     audits = CA._synthetic_audits(roster, effect=0.5, variance=0.02)
+    kwargs = CA._synthetic_binding(roster, audits)
     config = {
         "schema": CA.CONFIG_SCHEMA, "bootstrap_seed": 7, "bootstrap_replicates": 20,
         "practical_margin": 0.20,
     }
     pilot = RS.build_roster()
     with pytest.raises(CR.ConfirmationRosterError):
-        CA.analyze(audits, pilot, config)
+        CA.analyze(audits, pilot, config, **kwargs)
     with pytest.raises(CA.ConfirmationAnalysisError, match="practical_margin"):
-        CA.analyze(audits, roster, dict(config, practical_margin=0.10))
+        CA.analyze(audits, roster, dict(config, practical_margin=0.10), **kwargs)
     with pytest.raises(CA.ConfirmationAnalysisError, match="metric_bounds"):
-        CA.analyze(audits, roster, dict(config, metric_bounds={CR.TASKS[0]: [0, 1]}))
+        CA.analyze(audits, roster, dict(config, metric_bounds={CR.TASKS[0]: [0, 1]}), **kwargs)
     # CLI refuses without a confirmation PLAN row and creates no output file.
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    _git(repo, "init")
-    _git(repo, "config", "user.email", "test@example.invalid")
-    _git(repo, "config", "user.name", "test")
-    (repo / "docs" / "r1").mkdir(parents=True)
-    (repo / "docs" / "r1" / "PLAN.md").write_text("## 10. Open decisions\n\nno row\n")
-    _git(repo, "add", "docs/r1/PLAN.md")
-    _git(repo, "commit", "-m", "no row")
-    roster_path = tmp_path / "roster.json"
-    audits_path = tmp_path / "audits.json"
-    config_path = tmp_path / "config.json"
+    repo = _plan_row_repo(tmp_path, "## 10. Open decisions\n\nno row\n")
+    folder, kw = _write_bound_files(tmp_path, roster,
+                                    CA._synthetic_audits(roster, effect=0.5, variance=0.02),
+                                    config, name="no-plan-row")
     out = tmp_path / "out.json"
-    roster_path.write_text(json.dumps(roster, indent=1, sort_keys=True) + "\n")
-    audits_path.write_text(json.dumps(audits, indent=1, sort_keys=True) + "\n")
-    config_path.write_text(json.dumps(config, indent=1, sort_keys=True) + "\n")
-    assert CA.main(["--audits", str(audits_path), "--roster", str(roster_path),
-                    "--config", str(config_path), "--out", str(out),
-                    "--repo-root", str(repo)]) == 2
+    private = tmp_path / "out.private.jsonl"
+    assert CA.main(_cli_args(folder, kw, out, repo=repo, private=private)) == 2
     assert not out.exists()
+    assert private.is_file() and "exactly one" in private.read_text()
 
 
 def test_analysis_known_effect_bootstrap_sensitivity_raw_and_missing_secondary():
@@ -165,7 +195,8 @@ def test_analysis_known_effect_bootstrap_sensitivity_raw_and_missing_secondary()
         "metric_bounds_source": "test",
     }
     audits = CA._synthetic_audits(roster, effect=0.5, variance=0.02)
-    out = CA.run_confirmation_analysis(audits, roster, config, plan_text=plan_text)
+    kwargs = CA._synthetic_binding(roster, audits)
+    out = CA.run_confirmation_analysis(audits, roster, config, plan_text=plan_text, **kwargs)
     assert out["status"] == "OK" and out["confirmatory_verdict"] == "POSITIVE"
     assert out["primary"]["arms"] == "F_minus_X"
     assert out["primary"]["ci95"][0] > 0
@@ -188,7 +219,8 @@ def test_analysis_known_effect_bootstrap_sensitivity_raw_and_missing_secondary()
     first = roster["starts"][0]
     missing_l["campaigns"] = [r for r in missing_l["campaigns"]
                               if not (r["campaign_id"] == first["campaign_id"] and r["arm"] == "L")]
-    out_l = CA.run_confirmation_analysis(missing_l, roster, config, plan_text=plan_text)
+    out_l = CA.run_confirmation_analysis(missing_l, roster, config,
+                                         plan_text=plan_text, **kwargs)
     assert out_l["status"] == "OK_PRIMARY_SECONDARY_MISSING"
     assert out_l["missingness"]["secondary_missing_arms"] == 1
     assert out_l["flags"]["primary_missing"] is False
@@ -203,7 +235,8 @@ def test_analysis_known_effect_bootstrap_sensitivity_raw_and_missing_secondary()
                               if not (r["campaign_id"] == first["campaign_id"] and r["arm"] == "F")]
     no_bounds = dict(config)
     no_bounds.pop("metric_bounds")
-    out_f = CA.run_confirmation_analysis(missing_f, roster, no_bounds, plan_text=plan_text)
+    out_f = CA.run_confirmation_analysis(missing_f, roster, no_bounds,
+                                         plan_text=plan_text, **kwargs)
     assert out_f["status"] == "MISSING_PRIMARY" and out_f["confirmatory_verdict"] == "WITHHELD"
     assert out_f["missingness"]["by_task_arm_cause"][first["task"]]["F"] == {"campaign_absent": 1}
     assert out_f["missingness_bounds_sensitivity"]["computed"] is False
@@ -217,13 +250,16 @@ def test_analysis_adverse_and_degenerate_and_synthetic_cli(capsys):
         "practical_margin": 0.20,
     }
     adverse = CA._synthetic_audits(roster, effect=-0.5, variance=0.02)
-    out = CA.run_confirmation_analysis(adverse, roster, config, plan_text=plan_text)
+    kwargs = CA._synthetic_binding(roster, adverse)
+    out = CA.run_confirmation_analysis(adverse, roster, config, plan_text=plan_text, **kwargs)
     assert out["status"] == "OK" and out["confirmatory_verdict"] == "ADVERSE"
     assert out["primary"]["ci95"][1] < 0
     deg = CA._synthetic_audits(
         roster, effect=0.5, variance=0.02,
         task_override={"tabular_mlp": {"constant_pair": True, "X": 0.0, "pair_effect": 0.5}})
-    out_deg = CA.run_confirmation_analysis(deg, roster, config, plan_text=plan_text)
+    deg_kwargs = CA._synthetic_binding(roster, deg)
+    out_deg = CA.run_confirmation_analysis(deg, roster, config,
+                                           plan_text=plan_text, **deg_kwargs)
     assert out_deg["status"] == "DEGENERATE_PRIMARY"
     assert out_deg["confirmatory_verdict"] == "WITHHELD"
     assert "tabular_mlp" in out_deg["flags"]["degenerate_tasks"]
@@ -233,3 +269,205 @@ def test_analysis_adverse_and_degenerate_and_synthetic_cli(capsys):
     assert payload["pass"] is True
     assert set(payload["cases"]) == {"known_effect", "no_effect", "one_arm_missing",
                                      "one_task_degenerate"}
+
+
+def _base_case(tmp_path):
+    roster = CR.build_confirmation_roster(112)
+    audits = CA._synthetic_audits(roster, effect=0.5, variance=0.02)
+    kwargs = CA._synthetic_binding(roster, audits)
+    config = {
+        "schema": CA.CONFIG_SCHEMA, "bootstrap_seed": 13, "bootstrap_replicates": 20,
+        "practical_margin": 0.20,
+        "metric_bounds": {task: [0.0, 1.0] for task in CR.TASKS},
+        "metric_bounds_source": "test",
+    }
+    return roster, audits, kwargs, config
+
+
+def test_card27_confirmation_bound_inputs_cli_and_private_codes(tmp_path, capsys):
+    roster, audits, kwargs, config = _base_case(tmp_path)
+    plan_text = CA._synthetic_plan_text()
+
+    # The function requires every bound input and refuses with fixed public codes.
+    with pytest.raises(CA.ConfirmationAnalysisError) as ei:
+        CA.run_confirmation_analysis(audits, roster, config, plan_text=plan_text)
+    assert ei.value.code == "plan_required" and str(ei.value) == "plan_required"
+    for field, bad, code in (
+            ("audit_sums", None, "audit_sums_required"),
+            ("audit_sums", {"audit_records.json": "0" * 64}, "audit_sums_mismatch"),
+            ("audit_sums", {"audit_records.json": kwargs["audit_records_sha256"],
+                            "../escape": "a" * 64}, "audit_sums_invalid"),
+            ("plan_sha256", "0" * 64, "plan_digest_mismatch"),
+            ("constants_pin_mismatch", None, "constants_pin_mismatch"),
+            ("pins", None, "pins_required"),
+            ("constants_sha256", "not-a-digest", "constants_digest_invalid")):
+        probe = dict(kwargs)
+        if field == "constants_pin_mismatch":
+            probe["pins"] = {"d3": {"constants": {"sha256": "0" * 64}}}
+        else:
+            probe[field] = bad
+        with pytest.raises(CA.ConfirmationAnalysisError) as ei:
+            CA.run_confirmation_analysis(audits, roster, config,
+                                         plan_text=plan_text, **probe)
+        assert ei.value.code == code
+    # A changed plan digest in the records is refused.
+    bad_records = copy.deepcopy(audits)
+    bad_records["plan_sha256"] = "0" * 64
+    with pytest.raises(CA.ConfirmationAnalysisError) as ei:
+        CA.run_confirmation_analysis(bad_records, roster, config,
+                                     plan_text=plan_text, **kwargs)
+    assert ei.value.code == "plan_digest_mismatch"
+
+    # CLI success path on a committed PLAN row with bound files.
+    row_text = (
+        "## 10. Open decisions\n\n"
+        "### 16 December 2026 — confirmation (author)\n\n"
+        "| ID | Decision |\n"
+        "|---|---|\n"
+        f"| {CA.PLAN_ROW_ID} | Synthetic bound check row. |\n"
+    )
+    repo = _plan_row_repo(tmp_path, row_text)
+    folder, kw = _write_bound_files(tmp_path, roster,
+                                    CA._synthetic_audits(roster, effect=0.5, variance=0.02),
+                                    config, name="cli-ok")
+    out = tmp_path / "result.json"
+    assert CA.main(_cli_args(folder, kw, out, repo=repo)) == 0
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["status"] == "OK" and printed["confirmatory_verdict"] == "POSITIVE"
+    assert out.is_file()
+
+    # CLI refusals print fixed codes and keep detail in the private file.
+    tampered_constants = folder / "constants.json"
+    tampered_constants.write_text(tampered_constants.read_text() + " ", encoding="utf-8")
+    out_bad = tmp_path / "bad-result.json"
+    private = tmp_path / "bad.private.jsonl"
+    assert CA.main(_cli_args(folder, kw, out_bad, repo=repo, private=private)) == 2
+    assert capsys.readouterr().out.strip() == "STOP: constants_digest_mismatch"
+    assert not out_bad.exists() and private.is_file()
+    assert "constants file digest differs" in private.read_text()
+
+    # Restore constants, tamper the audit records without updating SHA256SUMS.
+    folder2, kw2 = _write_bound_files(tmp_path, roster,
+                                      CA._synthetic_audits(roster, effect=0.5, variance=0.02),
+                                      config, name="cli-bad-sums")
+    audit_path = folder2 / "audit_records.json"
+    audit_path.write_bytes(audit_path.read_bytes() + b" ")
+    out_bad2 = tmp_path / "bad-sums.json"
+    private2 = tmp_path / "bad-sums.private.jsonl"
+    assert CA.main(_cli_args(folder2, kw2, out_bad2, repo=repo, private=private2)) == 2
+    assert capsys.readouterr().out.strip() == "STOP: audit_sums_mismatch"
+    assert not out_bad2.exists()
+
+    # A divergent audit delta is refused with a fixed code and private detail.
+    folder3, kw3 = _write_bound_files(tmp_path, roster,
+                                      CA._synthetic_audits(roster, effect=0.5, variance=0.02),
+                                      config, name="cli-divergent")
+    mut = copy.deepcopy(json.loads((folder3 / "audit_records.json").read_text()))
+    mut["campaigns"][0]["runs"][0]["delta"] += 1.0
+    raw = CA._raw_json(mut)
+    (folder3 / "audit_records.json").write_bytes(raw)
+    (folder3 / "SHA256SUMS").write_text(
+        f"{hashlib.sha256(raw).hexdigest()}  audit_records.json\n", encoding="utf-8")
+    out_bad3 = tmp_path / "bad-divergent.json"
+    private3 = tmp_path / "bad-divergent.private.jsonl"
+    assert CA.main(_cli_args(folder3, kw3, out_bad3, repo=repo, private=private3)) == 2
+    assert capsys.readouterr().out.strip() == "STOP: divergent_audit"
+    assert not out_bad3.exists() and private3.is_file()
+    assert "run delta differs" in private3.read_text()
+
+
+def test_card27_confirmation_planted_cases_all_arms_and_pilot_refused(tmp_path):
+    roster, audits, kwargs, config = _base_case(tmp_path)
+    plan_text = CA._synthetic_plan_text()
+    first = roster["starts"][0]
+    task = first["task"]
+    seed = int(first["start_seed"])
+
+    def find(doc, arm):
+        return next(r for r in doc["campaigns"]
+                    if r["node"] == task and r["start_seed"] == seed and r["arm"] == arm)
+
+    for arm in ("F", "X", "L"):
+        expected_status = "OK_PRIMARY_SECONDARY_MISSING" if arm == "L" else "MISSING_PRIMARY"
+
+        # 1. Substituted final digest.
+        sub = copy.deepcopy(audits)
+        find(sub, arm)["final_config_sha256"] = "e" * 64
+        out = CA.run_confirmation_analysis(sub, roster, config,
+                                           plan_text=plan_text, **kwargs)
+        assert out["status"] == expected_status
+        assert out["missingness"]["by_task_arm_cause"][task][arm] == {
+            "final_config_plan_mismatch": 1}
+
+        # 2. Sigma and Y consistently rescaled.
+        res = copy.deepcopy(audits)
+        victim = find(res, arm)
+        victim["sigma_node"] = 2.0
+        victim["Y"] = victim["Y"] / 2.0
+        out = CA.run_confirmation_analysis(res, roster, config,
+                                           plan_text=plan_text, **kwargs)
+        assert out["status"] == expected_status
+        assert out["missingness"]["by_task_arm_cause"][task][arm] == {
+            "sigma_constant_mismatch": 1}
+
+        # 3. Finite delta that does not follow from the two metrics.
+        bad = copy.deepcopy(audits)
+        find(bad, arm)["runs"][0]["delta"] += 1.0
+        with pytest.raises(CA.ConfirmationAnalysisError) as ei:
+            CA.run_confirmation_analysis(bad, roster, config,
+                                         plan_text=plan_text, **kwargs)
+        assert ei.value.code == "divergent_audit" and str(ei.value) == "divergent_audit"
+
+        # 4. Absent final metric.
+        miss = copy.deepcopy(audits)
+        find(miss, arm)["runs"][0]["final"].pop("metric")
+        out = CA.run_confirmation_analysis(miss, roster, config,
+                                           plan_text=plan_text, **kwargs)
+        assert out["status"] == expected_status
+        assert out["missingness"]["by_task_arm_cause"][task][arm] == {
+            "missing_final_metric": 1}
+
+        # 5. Different start measurement: all valid arms of the start are refused.
+        diff = copy.deepcopy(audits)
+        for run in find(diff, arm)["runs"]:
+            run["start"]["metric"] += 10.0
+            run["final"]["metric"] += 10.0
+        out = CA.run_confirmation_analysis(diff, roster, config,
+                                           plan_text=plan_text, **kwargs)
+        assert out["status"] == "MISSING_PRIMARY"
+        for other in ("F", "X", "L"):
+            assert out["missingness"]["by_task_arm_cause"][task][other] == {
+                "start_measurement_mismatch": 1}
+
+    # A pilot audit offered as confirmation is refused, and malformed identities
+    # never reach public exception text or stored missingness codes.
+    pilot = RS.build_roster()
+    pilot_audits = CA._synthetic_audits(pilot, effect=0.5, variance=0.02)
+    pilot_kwargs = CA._synthetic_binding(pilot, pilot_audits)
+    with pytest.raises(CA.ConfirmationAnalysisError) as ei:
+        CA.run_confirmation_analysis(pilot_audits, roster, config,
+                                     plan_text=plan_text, **pilot_kwargs)
+    assert ei.value.code in ("plan_outside_roster", "audit_start_not_in_roster")
+
+    sentinel = "947261853"
+    malformed = copy.deepcopy(audits)
+    find(malformed, "F")["arm"] = f"BAD_{sentinel}"
+    with pytest.raises(CA.ConfirmationAnalysisError) as ei:
+        CA.run_confirmation_analysis(malformed, roster, config,
+                                     plan_text=plan_text, **kwargs)
+    assert ei.value.code == "audit_campaign_identity_invalid"
+    assert sentinel not in str(ei.value)
+
+    noisy = copy.deepcopy(audits)
+    victim = find(noisy, "L")
+    victim["status"] = f"WEIRD_STATUS_{sentinel}"
+    victim["error"] = f"ValueError{sentinel}: {sentinel}"
+    out = CA.run_confirmation_analysis(noisy, roster, config,
+                                       plan_text=plan_text, **kwargs)
+    assert sentinel not in CA._canonical(out).decode()
+    codes = set()
+    for arms in out["missingness"]["by_task_arm_cause"].values():
+        for causes in arms.values():
+            codes.update(causes)
+    assert codes and codes <= VS.MISSINGNESS_CODES
+    assert out["missingness"]["by_task_arm_cause"][task]["L"] == {"other": 1}
