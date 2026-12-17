@@ -62,3 +62,7 @@ Next, once I name the merged commit here (full suite and an independent check ar
 3. One real-worker first pair and one audit start with the real fit function, metric scan as before.
 
 Science asked for **no** further rehearsal with the loaded model: none. No start on the real roots. Nothing beyond this list; a failed attempt is reported as such, with the output kept.
+
+## Addendum 6 (17 Dec, 11:58 CET)
+
+**Addendum 4 ACCEPTED** (bb8789f7a): both refresh scripts, the staging script and the pin check read; 161 of 161. Your scripts cover addendum 5 fully. **Run them now with 37c2a3100ae38a81c36655b3a7821de93fb7aebc**: A, B, staging, full, AB, CD. The refresh result first, as its own push; the Science packet is written and waits only for the numbers. If a refresh stops half way, do not repair by hand: report the state.
