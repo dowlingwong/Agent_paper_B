@@ -66,7 +66,7 @@
   "path": "/var/tmp/pbc-20261217-39-a4/clientdeps",
   "sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4"
  },
- "code_commit": "0792d6e6966140ab89849554e299e3f908c8e272",
+ "code_commit": "137dadabdb5e2ea91712a35143f444ee1f440932",
  "cpu_affinity": "80-87",
  "cpu_affinity_list": [
   80,
@@ -251,7 +251,7 @@
  },
  "durable_root": "/var/tmp/pbc-20261217-39-a4",
  "durable_root_storage": {
-  "checked_utc": "2026-12-17T08:20:33Z",
+  "checked_utc": "2026-12-17T09:05:38Z",
   "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-39-a4\"); print(s.f_bavail*s.f_frsize)'",
   "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-39-a4\"); print(s.f_favail)'",
   "filesystem": "local disk",
@@ -263,8 +263,8 @@
    "required_free_bytes_twice": 4101492,
    "required_free_entries_twice": 936
   },
-  "free_bytes": 605700673536,
-  "free_entries": 493694556,
+  "free_bytes": 605605429248,
+  "free_entries": 493693834,
   "full_projection": {
    "audit_fits": 2240,
    "bytes": 114841724,
@@ -345,7 +345,7 @@
  },
  "schema": "paperb_a4_pilot_pins/v1",
  "storage": {
-  "checked_utc": "2026-12-17T08:20:33Z",
+  "checked_utc": "2026-12-17T09:05:38Z",
   "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-39-a4\"); print(s.f_bavail*s.f_frsize)'",
   "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-39-a4\"); print(s.f_favail)'",
   "filesystem": "local disk",
@@ -357,8 +357,8 @@
    "required_free_bytes_twice": 4101492,
    "required_free_entries_twice": 936
   },
-  "free_bytes": 605700673536,
-  "free_entries": 493694556,
+  "free_bytes": 605605429248,
+  "free_entries": 493693834,
   "full_projection": {
    "audit_fits": 2240,
    "bytes": 114841724,

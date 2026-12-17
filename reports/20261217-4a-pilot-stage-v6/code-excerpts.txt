@@ -1,1345 +1,1375 @@
-Excerpts for the seven points. r1/c3 at research main 0792d6e6966140ab89849554e299e3f908c8e272; a4_job.py and scripts from the deployed root. Numbers are line numbers.
+Excerpts for the seven points. r1/c3 at research main 137dadabdb5e2ea91712a35143f444ee1f440932; a4_job.py and scripts from the deployed root. Numbers are line numbers. To save space one leading space stands for four.
 
 ######## POINT 1 pair completeness
 
 ##### a4_pair_check.py 132-137
 def _executed_row(row: Mapping[str, Any]) -> bool:
-    """Whether the released loop ran the worker for this trial row."""
-    mode = str(row.get("worker_mode") or "")
-    if mode == "control_plane" or mode.endswith("_precheck"):
-        return False
-    return _norm_decision(row.get("decision")) != "skipped"
+ """Whether the released loop ran the worker for this trial row."""
+ mode = str(row.get("worker_mode") or "")
+ if mode == "control_plane" or mode.endswith("_precheck"):
+  return False
+ return _norm_decision(row.get("decision")) != "skipped"
 
 ##### a4_pair_check.py 140-155
 def _charged_runs_of(row: Mapping[str, Any]) -> int:
-    n = 1 if _executed_row(row) else 0
-    extra = row.get("extra")
-    control = extra.get("control") if isinstance(extra, Mapping) else None
-    verify = control.get("verify") if isinstance(control, Mapping) else None
-    if isinstance(verify, Mapping):
-        pairs = verify.get("pairs")
-        r = verify.get("r")
-        if _is_int(r):
-            count = int(r)
-        elif isinstance(pairs, list):
-            count = len(pairs)
-        else:
-            count = 0
-        n += 2 * count
-    return n
+ n = 1 if _executed_row(row) else 0
+ extra = row.get("extra")
+ control = extra.get("control") if isinstance(extra, Mapping) else None
+ verify = control.get("verify") if isinstance(control, Mapping) else None
+ if isinstance(verify, Mapping):
+  pairs = verify.get("pairs")
+  r = verify.get("r")
+  if _is_int(r):
+   count = int(r)
+  elif isinstance(pairs, list):
+   count = len(pairs)
+  else:
+   count = 0
+  n += 2 * count
+ return n
 
 ##### a4_pair_check.py 173-182
 def _event_sends(events: list[dict]) -> int:
-    total = 0
-    for event in events:
-        etype = event.get("event_type")
-        if etype not in ("llm_call", "llm_call_failed"):
-            continue
-        payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
-        attempts = payload.get("transport_attempts")
-        total += max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
-    return total
+ total = 0
+ for event in events:
+  etype = event.get("event_type")
+  if etype not in ("llm_call", "llm_call_failed"):
+   continue
+  payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+  attempts = payload.get("transport_attempts")
+  total += max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
+ return total
 
 ##### a4_pair_check.py 185-218
 def _a4_request_source(a4_rows: list[dict], events: list[dict] | None) -> int | None:
-    """The action-ledger manager request count in sends, matching the runner."""
-    max_used = None
-    for obj in a4_rows:
-        record = obj.get("record", obj)
-        if not isinstance(record, Mapping):
-            return None
-        charges = record.get("charges")
-        if isinstance(charges, Mapping):
-            value = charges.get("llm_calls_used")
-            if _is_int(value) and value >= 0:
-                max_used = value if max_used is None else max(max_used, value)
-    if max_used is None:
-        return None
-    if events is None:
-        return max_used
-    last = max((i for i, e in enumerate(events)
-                if e.get("event_type") == "control_decision"), default=-1)
-    extra_before = 0
-    for event in events[:last + 1]:
-        if event.get("event_type") != "llm_call":
-            continue
-        payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
-        attempts = payload.get("transport_attempts")
-        if isinstance(attempts, list) and attempts:
-            extra_before += max(0, len(attempts) - 1)
-    tail = 0
-    for event in events[last + 1:]:
-        if event.get("event_type") not in ("llm_call", "llm_call_failed"):
-            continue
-        payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
-        attempts = payload.get("transport_attempts")
-        tail += max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
-    return max_used + extra_before + tail
+ """The action-ledger manager request count in sends, matching the runner."""
+ max_used = None
+ for obj in a4_rows:
+  record = obj.get("record", obj)
+  if not isinstance(record, Mapping):
+   return None
+  charges = record.get("charges")
+  if isinstance(charges, Mapping):
+   value = charges.get("llm_calls_used")
+   if _is_int(value) and value >= 0:
+    max_used = value if max_used is None else max(max_used, value)
+ if max_used is None:
+  return None
+ if events is None:
+  return max_used
+ last = max((i for i, e in enumerate(events)
+    if e.get("event_type") == "control_decision"), default=-1)
+ extra_before = 0
+ for event in events[:last + 1]:
+  if event.get("event_type") != "llm_call":
+   continue
+  payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+  attempts = payload.get("transport_attempts")
+  if isinstance(attempts, list) and attempts:
+   extra_before += max(0, len(attempts) - 1)
+ tail = 0
+ for event in events[last + 1:]:
+  if event.get("event_type") not in ("llm_call", "llm_call_failed"):
+   continue
+  payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+  attempts = payload.get("transport_attempts")
+  tail += max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
+ return max_used + extra_before + tail
 
-##### a4_pair_check.py 221-241
+##### a4_pair_check.py 221-239
 def _documented_end(terminal: Mapping[str, Any] | None, cdir: Path) -> bool:
-    if not isinstance(terminal, Mapping):
-        return False
-    status = terminal.get("status")
-    if status == "COMPLETE":
-        return False
-    named = status in ("STOP", "BUDGET_STOP", "INFRASTRUCTURE_STOP")
-    stop_meta = any(isinstance(terminal.get(k), str) and terminal.get(k, "").strip()
-                    for k in ("stop_class", "error"))
-    if named and stop_meta:
-        return True
-    final_path = cdir / "snapshots" / "final.json"
-    if final_path.is_file():
-        try:
-            snap = _read_json(final_path, "final snapshot")
-        except PairCheckError:
-            return False
-        if isinstance(snap, Mapping) and snap.get("final") is True \
-                and snap.get("ended_on") == "stop":
-            return True
-    return False
+ if not isinstance(terminal, Mapping):
+  return False
+ status = terminal.get("status")
+ named = status in ("STOP", "BUDGET_STOP", "INFRASTRUCTURE_STOP")
+ stop_meta = any(isinstance(terminal.get(k), str) and terminal.get(k, "").strip()
+     for k in ("stop_class", "error"))
+ if named and stop_meta:
+  return True
+ final_path = cdir / "snapshots" / "final.json"
+ if final_path.is_file():
+  try:
+   snap = _read_json(final_path, "final snapshot")
+  except PairCheckError:
+   return False
+  if isinstance(snap, Mapping) and snap.get("final") is True \
+    and snap.get("ended_on") == "stop":
+   return True
+ return False
 
-##### a4_pair_check.py 244-263
+##### a4_pair_check.py 242-261
 def _terminal_counts(arm: str, terminal: Mapping[str, Any] | None) -> tuple[int, int]:
-    if not isinstance(terminal, Mapping):
-        raise PairCheckError("missing_field", "terminal record missing",
-                             field="terminal_record")
-    spending = terminal.get("spending")
-    if not isinstance(spending, Mapping):
-        raise PairCheckError("missing_field", "terminal spending missing",
-                             field="terminal_spending")
-    if spending.get("reconciled") is not True:
-        raise PairCheckError("missing_field", "terminal spending not reconciled",
-                             field="terminal_reconciled")
-    runs = spending.get("worker_runs")
-    requests = spending.get("manager_requests")
-    if not _is_int(runs) or runs < 0:
-        raise PairCheckError("missing_field", "terminal worker_runs missing",
-                             field="terminal_worker_runs")
-    if not _is_int(requests) or requests < 0:
-        raise PairCheckError("missing_field", "terminal manager_requests missing",
-                             field="terminal_manager_requests")
-    return int(runs), int(requests)
+ if not isinstance(terminal, Mapping):
+  raise PairCheckError("missing_field", "terminal record missing",
+        field="terminal_record")
+ spending = terminal.get("spending")
+ if not isinstance(spending, Mapping):
+  raise PairCheckError("missing_field", "terminal spending missing",
+        field="terminal_spending")
+ if spending.get("reconciled") is not True:
+  raise PairCheckError("missing_field", "terminal spending not reconciled",
+        field="terminal_reconciled")
+ runs = spending.get("worker_runs")
+ requests = spending.get("manager_requests")
+ if not _is_int(runs) or runs < 0:
+  raise PairCheckError("missing_field", "terminal worker_runs missing",
+        field="terminal_worker_runs")
+ if not _is_int(requests) or requests < 0:
+  raise PairCheckError("missing_field", "terminal manager_requests missing",
+        field="terminal_manager_requests")
+ return int(runs), int(requests)
 
-##### a4_pair_check.py 266-298
+##### a4_pair_check.py 264-296
 def _reconcile_arm_records(arm: str, terminal: Mapping[str, Any] | None,
-                           cdir: Path, trial_rows: list[dict],
-                           a4_raw_rows: list[dict],
-                           events: list[dict] | None,
-                           ledger_count: int) -> None:
-    term_runs, term_requests = _terminal_counts(arm, terminal)
-    ledger_runs = sum(_charged_runs_of(row) for row in trial_rows)
-    if term_runs != ledger_runs:
-        raise PairCheckError("invalid_field", "terminal worker_runs differs from ledger",
-                             field="terminal_worker_runs")
-    if events is not None:
-        worker_event_types = ("worker_finished", "decision_made", "control_decision")
-        if any(event.get("event_type") in worker_event_types for event in events):
-            event_runs = _event_worker_runs(events)
-            if term_runs != event_runs or ledger_runs != event_runs:
-                raise PairCheckError("invalid_field",
-                                     "worker_runs differs between records",
-                                     field="terminal_worker_runs")
-    sources: list[tuple[str, int]] = []
-    if events is not None:
-        sources.append(("events", _event_sends(events)))
-    a4_source = _a4_request_source(a4_raw_rows, events)
-    if a4_source is not None:
-        sources.append(("a4_ledger", a4_source))
-    if sources:
-        for _name, value in sources:
-            if value != term_requests:
-                raise PairCheckError(
-                    "invalid_field", "terminal manager_requests differs from records",
-                    field="terminal_manager_requests")
-    elif term_requests != 0:
-        raise PairCheckError("missing_field", "request records missing for terminal count",
-                             field="manager_requests_records")
+         cdir: Path, trial_rows: list[dict],
+         a4_raw_rows: list[dict],
+         events: list[dict] | None,
+         ledger_count: int) -> None:
+ term_runs, term_requests = _terminal_counts(arm, terminal)
+ ledger_runs = sum(_charged_runs_of(row) for row in trial_rows)
+ if term_runs != ledger_runs:
+  raise PairCheckError("invalid_field", "terminal worker_runs differs from ledger",
+        field="terminal_worker_runs")
+ if events is not None:
+  worker_event_types = ("worker_finished", "decision_made", "control_decision")
+  if any(event.get("event_type") in worker_event_types for event in events):
+   event_runs = _event_worker_runs(events)
+   if term_runs != event_runs or ledger_runs != event_runs:
+    raise PairCheckError("invalid_field",
+          "worker_runs differs between records",
+          field="terminal_worker_runs")
+ sources: list[tuple[str, int]] = []
+ if events is not None:
+  sources.append(("events", _event_sends(events)))
+ a4_source = _a4_request_source(a4_raw_rows, events)
+ if a4_source is not None:
+  sources.append(("a4_ledger", a4_source))
+ if sources:
+  for _name, value in sources:
+   if value != term_requests:
+    raise PairCheckError(
+     "invalid_field", "terminal manager_requests differs from records",
+     field="terminal_manager_requests")
+ elif term_requests != 0:
+  raise PairCheckError("missing_field", "request records missing for terminal count",
+        field="manager_requests_records")
 
-##### a4_pair_check.py 645-681
+##### a4_pair_check.py 643-679
 def _require_complete_rows(ledger: Mapping[int, Mapping[str, Any]],
-                           a4_rows: list[dict[str, Any]],
-                           documented_end: bool = False) -> None:
-    """No interior gap: trials 1..n, their action rows and any verify evidence."""
-    for expected, trial in enumerate(sorted(ledger), start=1):
-        if trial != expected:
-            raise PairCheckError("missing_field", "gap in the campaign ledger",
-                                 row=expected, field="ledger_trial")
-    actions = {(r["trial"], r["epoch"]): r["action"] for r in a4_rows}
-    max_action = max((t for t, _ in actions), default=0)
-    max_ledger = max(ledger, default=0)
-    # The controller is asked at E0 in every trial, before the proposal.
-    for trial in range(1, max_action + 1):
-        if (trial, "E0") not in actions:
-            raise PairCheckError("missing_field", "gap in the a4 ledger",
-                                 row=trial, field="a4_row")
-    if max_action > max_ledger:
-        if not documented_end or max_action > max_ledger + 1:
-            raise PairCheckError("missing_field", "action row without a ledger trial",
-                                 row=max_ledger + 1, field="ledger_trial")
-    for trial, row in ledger.items():
-        if (trial, "E0") not in actions:
-            raise PairCheckError("missing_field", "trial without an action row",
-                                 row=trial, field="a4_row")
-        # The released loop does not ask at E1 in two recorded cases only.
-        if (trial, "E1") not in actions and row["no_e1"] is None:
-            raise PairCheckError("missing_field", "trial without an E1 row",
-                                 row=trial, field="a4_row")
-        if row["no_e1"] == "precondition" and (trial, "E2") not in actions:
-            raise PairCheckError("missing_field", "rejected edit without an E2 row",
-                                 row=trial, field="a4_row")
-        if row["decision"] in ("keep", "discard") and (trial, "E2") not in actions:
-            raise PairCheckError("missing_field", "executed trial without an E2 row",
-                                 row=trial, field="a4_row")
-        if (actions.get((trial, "E2")) == "verify") != (row["verify_metrics"] is not None):
-            raise PairCheckError("missing_field", "verify action and evidence differ",
-                                 row=trial, field="verify")
+         a4_rows: list[dict[str, Any]],
+         documented_end: bool = False) -> None:
+ """No interior gap: trials 1..n, their action rows and any verify evidence."""
+ for expected, trial in enumerate(sorted(ledger), start=1):
+  if trial != expected:
+   raise PairCheckError("missing_field", "gap in the campaign ledger",
+         row=expected, field="ledger_trial")
+ actions = {(r["trial"], r["epoch"]): r["action"] for r in a4_rows}
+ max_action = max((t for t, _ in actions), default=0)
+ max_ledger = max(ledger, default=0)
+ # The controller is asked at E0 in every trial, before the proposal.
+ for trial in range(1, max_action + 1):
+  if (trial, "E0") not in actions:
+   raise PairCheckError("missing_field", "gap in the a4 ledger",
+         row=trial, field="a4_row")
+ if max_action > max_ledger:
+  if not documented_end or max_action > max_ledger + 1:
+   raise PairCheckError("missing_field", "action row without a ledger trial",
+         row=max_ledger + 1, field="ledger_trial")
+ for trial, row in ledger.items():
+  if (trial, "E0") not in actions:
+   raise PairCheckError("missing_field", "trial without an action row",
+         row=trial, field="a4_row")
+  # The released loop does not ask at E1 in two recorded cases only.
+  if (trial, "E1") not in actions and row["no_e1"] is None:
+   raise PairCheckError("missing_field", "trial without an E1 row",
+         row=trial, field="a4_row")
+  if row["no_e1"] == "precondition" and (trial, "E2") not in actions:
+   raise PairCheckError("missing_field", "rejected edit without an E2 row",
+         row=trial, field="a4_row")
+  if row["decision"] in ("keep", "discard") and (trial, "E2") not in actions:
+   raise PairCheckError("missing_field", "executed trial without an E2 row",
+         row=trial, field="a4_row")
+  if (actions.get((trial, "E2")) == "verify") != (row["verify_metrics"] is not None):
+   raise PairCheckError("missing_field", "verify action and evidence differ",
+         row=trial, field="verify")
 
-##### a4_pair_check.py 684-829
+##### a4_pair_check.py 682-827
 def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-    """Return (status, private details) for one F/X pair."""
-    private: dict[str, Any] = {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
-                               "field": None}
-    if a["start_digest"] != b["start_digest"]:
-        return "start_digest_mismatch", {**private, "field": "start_digest"}
-    if a["seeds"]["start_seed"] != b["seeds"]["start_seed"] or \
-            a["seeds"]["repetition"] != b["seeds"]["repetition"]:
-        return "worker_seed_mismatch", {**private, "field": "worker_seed"}
-    if a["seeds"]["verify_seed_base"] != b["seeds"]["verify_seed_base"] or \
-            a["seeds"]["verify_split_policy"] != b["seeds"]["verify_split_policy"]:
-        return "split_seed_mismatch", {**private, "field": "split_seed"}
+ """Return (status, private details) for one F/X pair."""
+ private: dict[str, Any] = {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
+          "field": None}
+ if a["start_digest"] != b["start_digest"]:
+  return "start_digest_mismatch", {**private, "field": "start_digest"}
+ if a["seeds"]["start_seed"] != b["seeds"]["start_seed"] or \
+   a["seeds"]["repetition"] != b["seeds"]["repetition"]:
+  return "worker_seed_mismatch", {**private, "field": "worker_seed"}
+ if a["seeds"]["verify_seed_base"] != b["seeds"]["verify_seed_base"] or \
+   a["seeds"]["verify_split_policy"] != b["seeds"]["verify_split_policy"]:
+  return "split_seed_mismatch", {**private, "field": "split_seed"}
 
-    rows_a = a["a4_rows"]
-    rows_b = b["a4_rows"]
-    by_key_a = {(r["trial"], r["epoch"]): r for r in rows_a}
-    by_key_b = {(r["trial"], r["epoch"]): r for r in rows_b}
-    trials = sorted(set(a["ledger"]) | set(b["ledger"]))
-    # A trial that exists in only one campaign ends the common part (an early-ended
-    # campaign is compared over what both recorded).
-    common_trials = sorted(set(a["ledger"]) & set(b["ledger"]))
-    divergence = None
-    checked_trials: list[int] = []
-    max_trial = max(common_trials) if common_trials else 0
-    for trial in range(1, max_trial + 1):
-        la = a["ledger"].get(trial)
-        lb = b["ledger"].get(trial)
-        if la is None or lb is None:
-            return "missing_field", {**private, "row": trial, "field": "ledger_trial"}
-        checked_trials.append(trial)
-        for epoch in ("E0", "E1", "E2"):
-            ra = by_key_a.get((trial, epoch))
-            rb = by_key_b.get((trial, epoch))
-            if ra is None and rb is None:
-                continue
-            if ra is None or rb is None:
-                return "missing_field", {**private, "row": trial, "kind": "missing_action_row",
-                                         "field": "a4_row"}
-            if ra["history"] != rb["history"]:
-                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
-                return "history_mismatch", {**private, "row": ra["index"],
-                                            "kind": _kind, "field": "history"}
-            if ra["proposal"] != rb["proposal"]:
-                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
-                return "proposal_mismatch", {**private, "row": ra["index"],
-                                             "kind": _kind, "field": "proposal"}
-            if la["proposer_seeds"] != lb["proposer_seeds"]:
-                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
-                return "proposer_seed_mismatch", {**private, "row": ra["index"],
-                                                  "kind": _kind,
-                                                  "field": "proposer_seed"}
-            if divergence is None and ra["action"] != rb["action"]:
-                divergence = {"kind": "execute_action", "row": ra["index"],
-                              "trial": trial, "epoch": epoch}
-                break
-        if divergence is not None:
-            break
-        if la["decision"] != lb["decision"]:
-            divergence = {"kind": "keep_decision", "row": trial, "trial": trial}
-            break
+ rows_a = a["a4_rows"]
+ rows_b = b["a4_rows"]
+ by_key_a = {(r["trial"], r["epoch"]): r for r in rows_a}
+ by_key_b = {(r["trial"], r["epoch"]): r for r in rows_b}
+ trials = sorted(set(a["ledger"]) | set(b["ledger"]))
+ # A trial that exists in only one campaign ends the common part (an early-ended
+ # campaign is compared over what both recorded).
+ common_trials = sorted(set(a["ledger"]) & set(b["ledger"]))
+ divergence = None
+ checked_trials: list[int] = []
+ max_trial = max(common_trials) if common_trials else 0
+ for trial in range(1, max_trial + 1):
+  la = a["ledger"].get(trial)
+  lb = b["ledger"].get(trial)
+  if la is None or lb is None:
+   return "missing_field", {**private, "row": trial, "field": "ledger_trial"}
+  checked_trials.append(trial)
+  for epoch in ("E0", "E1", "E2"):
+   ra = by_key_a.get((trial, epoch))
+   rb = by_key_b.get((trial, epoch))
+   if ra is None and rb is None:
+    continue
+   if ra is None or rb is None:
+    return "missing_field", {**private, "row": trial, "kind": "missing_action_row",
+           "field": "a4_row"}
+   if ra["history"] != rb["history"]:
+    _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+    return "history_mismatch", {**private, "row": ra["index"],
+           "kind": _kind, "field": "history"}
+   if ra["proposal"] != rb["proposal"]:
+    _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+    return "proposal_mismatch", {**private, "row": ra["index"],
+            "kind": _kind, "field": "proposal"}
+   if la["proposer_seeds"] != lb["proposer_seeds"]:
+    _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+    return "proposer_seed_mismatch", {**private, "row": ra["index"],
+              "kind": _kind,
+              "field": "proposer_seed"}
+   if divergence is None and ra["action"] != rb["action"]:
+    divergence = {"kind": "execute_action", "row": ra["index"],
+         "trial": trial, "epoch": epoch}
+    break
+  if divergence is not None:
+   break
+  if la["decision"] != lb["decision"]:
+   divergence = {"kind": "keep_decision", "row": trial, "trial": trial}
+   break
 
-    # Without a divergence both campaigns spend the same budget.  A shorter one is
-    # then a lost tail, unless its terminal record documents an early end.
-    if divergence is None and len(a["ledger"]) != len(b["ledger"]):
-        shorter = a if len(a["ledger"]) < len(b["ledger"]) else b
-        if shorter["complete"] or not shorter.get("documented_end"):
-            return "missing_field", {**private, "row": max_trial + 1, "field": "ledger_trial"}
+ # Without a divergence both campaigns spend the same budget.  A shorter one is
+ # then a lost tail, unless its terminal record documents an early end.
+ if divergence is None and len(a["ledger"]) != len(b["ledger"]):
+  shorter = a if len(a["ledger"]) < len(b["ledger"]) else b
+  if not shorter.get("documented_end"):
+   return "missing_field", {**private, "row": max_trial + 1, "field": "ledger_trial"}
 
-    # Compare all common rows up to the divergence.  For an action divergence the
-    # divergence row itself must still have equal pre-action inputs; a keep divergence
-    # includes all action rows of that trial.
-    if divergence is None:
-        limit_trial = max_trial
-    else:
-        limit_trial = divergence["trial"]
-    for trial in range(1, limit_trial + 1):
-        la = a["ledger"][trial]
-        lb = b["ledger"][trial]
-        # The final decision follows E1 execution and E2 verification. It may
-        # differ on the divergence trial itself, including after a changed action.
-        # Still check the shared inputs and any pre-action measurement below.
-        if (divergence is None or trial < divergence["trial"]) and la["decision"] != lb["decision"]:
-            return "pair_identity_mismatch", {**private, "row": trial,
-                                              "kind": "keep_decision",
-                                              "field": "keep_decision"}
-        action_divergence_trial = bool(
-            divergence is not None and divergence["kind"] == "execute_action"
-            and divergence["trial"] == trial)
-        for epoch in ("E0", "E1", "E2"):
-            if action_divergence_trial:
-                order = {"E0": 0, "E1": 1, "E2": 2}
-                if order[epoch] > order.get(str(divergence.get("epoch")), 2):
-                    continue
-            ra = by_key_a.get((trial, epoch))
-            rb = by_key_b.get((trial, epoch))
-            if ra is None or rb is None:
-                continue
-            if ra["history"] != rb["history"]:
-                return "history_mismatch", {**private, "row": ra["index"],
-                                            "kind": divergence["kind"] if divergence else "common",
-                                            "field": "history"}
-            if ra["proposal"] != rb["proposal"]:
-                return "proposal_mismatch", {**private, "row": ra["index"],
-                                             "kind": divergence["kind"] if divergence else "common",
-                                             "field": "proposal"}
-            if la["proposer_seeds"] != lb["proposer_seeds"]:
-                return "proposer_seed_mismatch", {**private, "row": ra["index"],
-                                                  "kind": divergence["kind"] if divergence else "common",
-                                                  "field": "proposer_seed"}
-            if not action_divergence_trial and la["verify_seeds"] != lb["verify_seeds"]:
-                return "split_seed_mismatch", {**private, "row": ra["index"],
-                                               "kind": divergence["kind"] if divergence else "common",
-                                               "field": "split_seed"}
-        skip_measurement = bool(
-            action_divergence_trial and str(divergence.get("epoch")) != "E2")
-        if not skip_measurement:
-            ma = la.get("measurement") or {}
-            mb = lb.get("measurement") or {}
-            for field in MEASUREMENT_FIELDS:
-                va = ma.get(field, _MISSING)
-                vb = mb.get(field, _MISSING)
-                if va is _MISSING or vb is _MISSING or va != vb:
-                    return "measurement_mismatch", {
-                        **private, "row": trial, "kind": "measurement", "field": field}
-            # failure_category is overwritten by the keep decision on valid runs
-            # (e.g. degraded_metric on discard), so only a non-success/invalid run
-            # compares it as part of the crash/failure state.
-            if ma.get("execution_status") != "success" or ma.get("validity_status") != "valid":
-                va = ma.get("failure_category", _MISSING)
-                vb = mb.get("failure_category", _MISSING)
-                if va is _MISSING or vb is _MISSING or va != vb:
-                    return "measurement_mismatch", {
-                        **private, "row": trial, "kind": "measurement",
-                        "field": "failure_category"}
-            vma = la.get("verify_metrics")
-            vmb = lb.get("verify_metrics")
-            if vma is not None and vmb is not None:
-                for field in ("candidate_metrics", "incumbent_metrics"):
-                    va = vma.get(field, _MISSING)
-                    vb = vmb.get(field, _MISSING)
-                    if va is _MISSING or vb is _MISSING or va != vb:
-                        return "measurement_mismatch", {
-                            **private, "row": trial, "kind": "measurement", "field": field}
-    if divergence is not None:
-        private = {**private, "row": divergence["row"], "kind": divergence["kind"]}
-    return "pass", private
+ # Compare all common rows up to the divergence.  For an action divergence the
+ # divergence row itself must still have equal pre-action inputs; a keep divergence
+ # includes all action rows of that trial.
+ if divergence is None:
+  limit_trial = max_trial
+ else:
+  limit_trial = divergence["trial"]
+ for trial in range(1, limit_trial + 1):
+  la = a["ledger"][trial]
+  lb = b["ledger"][trial]
+  # The final decision follows E1 execution and E2 verification. It may
+  # differ on the divergence trial itself, including after a changed action.
+  # Still check the shared inputs and any pre-action measurement below.
+  if (divergence is None or trial < divergence["trial"]) and la["decision"] != lb["decision"]:
+   return "pair_identity_mismatch", {**private, "row": trial,
+             "kind": "keep_decision",
+             "field": "keep_decision"}
+  action_divergence_trial = bool(
+   divergence is not None and divergence["kind"] == "execute_action"
+   and divergence["trial"] == trial)
+  for epoch in ("E0", "E1", "E2"):
+   if action_divergence_trial:
+    order = {"E0": 0, "E1": 1, "E2": 2}
+    if order[epoch] > order.get(str(divergence.get("epoch")), 2):
+     continue
+   ra = by_key_a.get((trial, epoch))
+   rb = by_key_b.get((trial, epoch))
+   if ra is None or rb is None:
+    continue
+   if ra["history"] != rb["history"]:
+    return "history_mismatch", {**private, "row": ra["index"],
+           "kind": divergence["kind"] if divergence else "common",
+           "field": "history"}
+   if ra["proposal"] != rb["proposal"]:
+    return "proposal_mismatch", {**private, "row": ra["index"],
+            "kind": divergence["kind"] if divergence else "common",
+            "field": "proposal"}
+   if la["proposer_seeds"] != lb["proposer_seeds"]:
+    return "proposer_seed_mismatch", {**private, "row": ra["index"],
+              "kind": divergence["kind"] if divergence else "common",
+              "field": "proposer_seed"}
+   if not action_divergence_trial and la["verify_seeds"] != lb["verify_seeds"]:
+    return "split_seed_mismatch", {**private, "row": ra["index"],
+              "kind": divergence["kind"] if divergence else "common",
+              "field": "split_seed"}
+  skip_measurement = bool(
+   action_divergence_trial and str(divergence.get("epoch")) != "E2")
+  if not skip_measurement:
+   ma = la.get("measurement") or {}
+   mb = lb.get("measurement") or {}
+   for field in MEASUREMENT_FIELDS:
+    va = ma.get(field, _MISSING)
+    vb = mb.get(field, _MISSING)
+    if va is _MISSING or vb is _MISSING or va != vb:
+     return "measurement_mismatch", {
+      **private, "row": trial, "kind": "measurement", "field": field}
+   # failure_category is overwritten by the keep decision on valid runs
+   # (e.g. degraded_metric on discard), so only a non-success/invalid run
+   # compares it as part of the crash/failure state.
+   if ma.get("execution_status") != "success" or ma.get("validity_status") != "valid":
+    va = ma.get("failure_category", _MISSING)
+    vb = mb.get("failure_category", _MISSING)
+    if va is _MISSING or vb is _MISSING or va != vb:
+     return "measurement_mismatch", {
+      **private, "row": trial, "kind": "measurement",
+      "field": "failure_category"}
+   vma = la.get("verify_metrics")
+   vmb = lb.get("verify_metrics")
+   if vma is not None and vmb is not None:
+    for field in ("candidate_metrics", "incumbent_metrics"):
+     va = vma.get(field, _MISSING)
+     vb = vmb.get(field, _MISSING)
+     if va is _MISSING or vb is _MISSING or va != vb:
+      return "measurement_mismatch", {
+       **private, "row": trial, "kind": "measurement", "field": field}
+ if divergence is not None:
+  private = {**private, "row": divergence["row"], "kind": divergence["kind"]}
+ return "pass", private
+
+######## FOUND SINCE V5 rejected first proposal, controller stop
+
+##### d3/snapshots.py class SnapshotRecorder 333-386
+ def __call__(self, ctx: SnapshotContext) -> None:
+  self.observe_budget(ctx.compute_budget, where=f"hook {ctx.epoch}")
+  if ctx.epoch == "E0":
+   if self.start_config is None:
+    self.start_config = read_worker_config(ctx.worker, ctx.node_spec)
+   self._controller_state_at_hook = controller_state_sha256(ctx.controller)
+   return
+  if ctx.epoch == "E1":
+   incumbent = (_files_config(ctx.incumbent_snapshot.contents)
+       if ctx.incumbent_snapshot is not None else {})
+   # E1 state is authoritative for every snapshot of this trial, including the
+   # verify runs that happen after the E2 hook (coordinator condition 3).
+   self._controller_state_at_hook = controller_state_sha256(ctx.controller)
+   self._trial = _TrialState(
+    trial_id=str(ctx.trial_id),
+    incumbent_config=incumbent,
+    config_sha256=config_sha256(incumbent),
+    controller_state_sha256=controller_state_sha256(ctx.controller),
+    last_kept_trial_index=_last_kept_trial_index(list(ctx.ledger_prefix)),
+    llm_calls=int(getattr(ctx.compute_budget, "llm_calls", 0)),
+    controller_calls_at_e1=self._controller_calls,
+   )
+   return
+  if ctx.epoch == "E2":
+   # A proposal rejected before the E1 hook (parse/precondition failure) reaches
+   # E2 without an E1 snapshot state.  The harness still passes the pre-trial
+   # incumbent snapshot and ledger prefix; capture that state here so a rejected
+   # trial is recorded rather than turned into a STOP or paired with a stale trial.
+   if self._trial is None or self._trial.trial_id != str(ctx.trial_id):
+    incumbent = (_files_config(ctx.incumbent_snapshot.contents)
+        if ctx.incumbent_snapshot is not None else {})
+    self._controller_state_at_hook = controller_state_sha256(ctx.controller)
+    self._trial = _TrialState(
+     trial_id=str(ctx.trial_id),
+     incumbent_config=incumbent,
+     config_sha256=config_sha256(incumbent),
+     controller_state_sha256=controller_state_sha256(ctx.controller),
+     last_kept_trial_index=_last_kept_trial_index(list(ctx.ledger_prefix)),
+     llm_calls=int(getattr(ctx.compute_budget, "llm_calls", 0)),
+     controller_calls_at_e1=self._controller_calls,
+    )
+   # Capture the configuration the worker actually executed for this trial.  The
+   # ledger decides whether it was kept; this list is the G1 record G7's summary and
+   # G6's per-keep audits are built from (never a recomputed edit chain).
+   live = read_worker_config(ctx.worker, ctx.node_spec)
+   self.note_trial_config(
+    trial_id=str(ctx.trial_id), budget_index=int(ctx.budget_index),
+    decision=_decision_text(getattr(ctx.provisional, "decision", None)),
+    config=live, w=int(self.count),
+   )
+   return
+  # No other epoch may run before an E1 state exists.
+  if self._trial is None:
+   raise SnapshotStop(f"hook {ctx.epoch} arrived before an E1 state")
+
+##### d3/snapshots.py class SnapshotRecorder 418-430
+ def note_decision(self, epoch: str, action: str, controller: Any | None = None,
+       mask: Mapping[str, bool] | None = None) -> None:
+  self._controller_calls += 1
+  if epoch == "E0" and action == "stop" and (mask is None or bool(mask.get("stop"))):
+   self.controller_stopped = True
+  if self._trial is not None and epoch in ("E1", "E2"):
+   self._trial.pending_action = action
+  if epoch in ("E1", "E2"):
+   # The final record is post-decision (unlike the exact-w snapshots, which keep the
+   # E1 state by coordinator condition 3).  The harness gives us the live controller
+   # object here, so hash its state after the decision.
+   if controller is not None:
+    self._post_decision_state = controller_state_sha256(controller)
 
 ######## POINT 2 audit identity
 
-##### a4_job.py 1170-1358
+##### a4_job.py 1171-1359
 def _validate_plan_against_sources(plan: dict, roster_path: Path, pins_doc: dict,
-                                   forecast_digests: dict) -> dict:
-    from r1.c3 import a4_pilot_batch as PB
-    from r1.c3 import a4_campaign_runner as R
-    from r1.c3.d3.snapshots import config_sha256
+           forecast_digests: dict) -> dict:
+ from r1.c3 import a4_pilot_batch as PB
+ from r1.c3 import a4_campaign_runner as R
+ from r1.c3.d3.snapshots import config_sha256
 
-    roster_doc, roster_raw = _load_strict_file(roster_path, "roster")
-    try:
-        PB._load_roster(roster_path)
-    except Exception:
-        raise AuditSealError("roster invalid") from None
-    bindings = pins_doc.get("bindings") if isinstance(pins_doc.get("bindings"), dict) else {}
-    seed_reg = bindings.get("seed_registry") if isinstance(bindings.get("seed_registry"), dict) else {}
-    if isinstance(seed_reg.get("sha256"), str) and _hex64(seed_reg.get("sha256")):
-        if hashlib.sha256(roster_raw).hexdigest() != seed_reg["sha256"]:
-            raise AuditSealError("roster digest differs from pins")
-    admissible = pins_doc.get("admissible_campaign_ids") or pins_doc.get("campaign_ids")
-    if not isinstance(admissible, list) or not admissible or not all(isinstance(x, str) for x in admissible):
-        raise AuditSealError("pins admissible_campaign_ids are required")
-    starts_by_cid: dict[str, dict] = {}
-    roster_entries = set()
-    starts = roster_doc.get("starts")
-    if not isinstance(starts, list) or not starts:
-        raise AuditSealError("roster has no starts")
-    for start in starts:
-        if not isinstance(start, dict) or not isinstance(start.get("campaign_id"), str) \
-                or not start.get("campaign_id") or not isinstance(start.get("arm_order"), list) \
-                or not start.get("arm_order") or not isinstance(start.get("task"), str) \
-                or type(start.get("start_seed")) is not int \
-                or not isinstance(start.get("audit_seeds"), list):
-            raise AuditSealError("roster start is invalid")
-        cid_s = start["campaign_id"]
-        if cid_s in starts_by_cid:
-            raise AuditSealError("roster repeats a campaign id")
-        starts_by_cid[cid_s] = start
-        for arm_s in start["arm_order"]:
-            if not isinstance(arm_s, str) or not arm_s:
-                raise AuditSealError("roster arm is invalid")
-            roster_entries.update((cid_s, f"{cid_s}:{arm_s}", f"{cid_s}/{arm_s}"))
-    if set(admissible) - roster_entries:
-        raise AuditSealError("pins name campaigns outside the frozen roster")
+ roster_doc, roster_raw = _load_strict_file(roster_path, "roster")
+ try:
+  PB._load_roster(roster_path)
+ except Exception:
+  raise AuditSealError("roster invalid") from None
+ bindings = pins_doc.get("bindings") if isinstance(pins_doc.get("bindings"), dict) else {}
+ seed_reg = bindings.get("seed_registry") if isinstance(bindings.get("seed_registry"), dict) else {}
+ if isinstance(seed_reg.get("sha256"), str) and _hex64(seed_reg.get("sha256")):
+  if hashlib.sha256(roster_raw).hexdigest() != seed_reg["sha256"]:
+   raise AuditSealError("roster digest differs from pins")
+ admissible = pins_doc.get("admissible_campaign_ids") or pins_doc.get("campaign_ids")
+ if not isinstance(admissible, list) or not admissible or not all(isinstance(x, str) for x in admissible):
+  raise AuditSealError("pins admissible_campaign_ids are required")
+ starts_by_cid: dict[str, dict] = {}
+ roster_entries = set()
+ starts = roster_doc.get("starts")
+ if not isinstance(starts, list) or not starts:
+  raise AuditSealError("roster has no starts")
+ for start in starts:
+  if not isinstance(start, dict) or not isinstance(start.get("campaign_id"), str) \
+    or not start.get("campaign_id") or not isinstance(start.get("arm_order"), list) \
+    or not start.get("arm_order") or not isinstance(start.get("task"), str) \
+    or type(start.get("start_seed")) is not int \
+    or not isinstance(start.get("audit_seeds"), list):
+   raise AuditSealError("roster start is invalid")
+  cid_s = start["campaign_id"]
+  if cid_s in starts_by_cid:
+   raise AuditSealError("roster repeats a campaign id")
+  starts_by_cid[cid_s] = start
+  for arm_s in start["arm_order"]:
+   if not isinstance(arm_s, str) or not arm_s:
+    raise AuditSealError("roster arm is invalid")
+   roster_entries.update((cid_s, f"{cid_s}:{arm_s}", f"{cid_s}/{arm_s}"))
+ if set(admissible) - roster_entries:
+  raise AuditSealError("pins name campaigns outside the frozen roster")
 
-    contexts: dict[tuple[str, str], dict] = {}
-    for cid_s, start in starts_by_cid.items():
-        arms_s = [str(a) for a in start["arm_order"]]
-        for arm in arms_s:
-            if not _admissible_match(admissible, cid_s, arm):
-                continue
-            attempts = _attempt_dirs_for(cid_s, arm)
-            if not attempts:
-                continue
-            num, adir = attempts[-1]
-            adir_resolved = _audit_inside_root(adir)
-            intent, _raw = _load_strict_file(adir / "intent.json", "attempt intent")
-            terminal, _raw = _load_strict_file(adir / "terminal.json", "attempt terminal")
-            if intent.get("schema") != R.INTENT_SCHEMA or terminal.get("schema") != R.TERMINAL_SCHEMA:
-                raise AuditSealError("attempt record schema differs")
-            if terminal.get("status") not in ("COMPLETE", "STOP", "INFRASTRUCTURE_STOP", "BUDGET_STOP"):
-                raise AuditSealError("attempt terminal status is invalid")
-            for field in ("campaign_id", "arm", "task", "start_seed"):
-                if intent.get(field) != terminal.get(field) or terminal.get(field) != (
-                        cid_s if field == "campaign_id" else arm if field == "arm"
-                        else start["task"] if field == "task" else start["start_seed"]):
-                    raise AuditSealError("attempt identity differs from roster")
-            if type(intent.get("attempt")) is not int or intent.get("attempt") != num \
-                    or type(terminal.get("attempt")) is not int or terminal.get("attempt") != num:
-                raise AuditSealError("attempt number differs from accepted attempt directory")
-            mpath_raw, msha = terminal.get("manifest_path"), terminal.get("manifest_sha256")
-            if intent.get("manifest_path") != mpath_raw or intent.get("manifest_sha256") != msha:
-                raise AuditSealError("intent and terminal manifest bindings differ")
-            if not isinstance(mpath_raw, str) or not _hex64(msha):
-                raise AuditSealError("attempt manifest path or digest is invalid")
-            mpath = _audit_inside_root(Path(mpath_raw))
-            manifest, mraw = _load_strict_file(mpath, "campaign manifest")
-            if hashlib.sha256(mraw).hexdigest() != msha:
-                raise AuditSealError("manifest differs from the attempt digest")
-            if manifest.get("schema") != R.SCHEMA or not isinstance(manifest.get("a4"), dict):
-                raise AuditSealError("campaign manifest schema is invalid")
-            a4 = manifest["a4"]
-            mstart = a4.get("start") if isinstance(a4.get("start"), dict) else {}
-            if a4.get("arm") != arm or mstart.get("campaign_id") != cid_s \
-                    or mstart.get("task") != start["task"] \
-                    or mstart.get("start_seed") != start["start_seed"] \
-                    or mstart.get("repetition") != 0:
-                raise AuditSealError("campaign manifest identity differs from roster")
-            if a4.get("arm_order") != list(start["arm_order"]) \
-                    or a4.get("audit_seeds") != list(start["audit_seeds"]):
-                raise AuditSealError("campaign manifest roster fields differ")
-            if isinstance(pins_doc.get("code_commit"), str) and a4.get("code_commit") is not None \
-                    and a4.get("code_commit") != pins_doc["code_commit"]:
-                raise AuditSealError("campaign manifest code commit differs from pins")
-            cdir_raw = terminal.get("campaign_dir")
-            if not isinstance(cdir_raw, str) or not cdir_raw:
-                raise AuditSealError("attempt terminal lacks campaign_dir")
-            cdir = _audit_inside_root(Path(cdir_raw))
-            if cdir != adir_resolved and adir_resolved not in cdir.parents:
-                raise AuditSealError("campaign_dir is outside the accepted attempt")
-            if not cdir.is_dir() or cdir.name != cid_s:
-                raise AuditSealError("campaign_dir is missing or names another campaign")
-            snap, _sraw = _load_strict_file(cdir / "snapshots" / "final.json", "final snapshot")
-            if snap.get("schema") != "r1_d3_snapshot/v1" \
-                    or snap.get("instance_id") != cid_s or snap.get("arm") != arm \
-                    or snap.get("node") != start["task"] or int(snap.get("repetition", -1)) != 0:
-                raise AuditSealError("final snapshot identity differs from roster or attempt")
-            start_cfg = snap.get("start_config")
-            incumbent_cfg = snap.get("incumbent_config")
-            if not isinstance(start_cfg, dict) or not start_cfg \
-                    or not isinstance(incumbent_cfg, dict) or not incumbent_cfg:
-                raise AuditSealError("final snapshot configurations are invalid")
-            start_sha = config_sha256(start_cfg)
-            incumbent_sha = config_sha256(incumbent_cfg)
-            if snap.get("config_sha256") != incumbent_sha:
-                raise AuditSealError("final snapshot config digest differs from its contents")
-            if not _hex64(terminal.get("start_files_sha256")) \
-                    or terminal.get("start_files_sha256") != start_sha:
-                raise AuditSealError("attempt start configuration digest differs from the start snapshot")
-            ledger_path = cdir / "a4_ledger.jsonl"
-            if not ledger_path.is_file() or ledger_path.is_symlink():
-                raise AuditSealError("campaign prediction ledger is missing")
-            ledger_sha = _sha256(ledger_path)
-            if terminal.get("prediction_ledger_sha256") is not None \
-                    and terminal.get("prediction_ledger_sha256") != ledger_sha:
-                raise AuditSealError("attempt prediction ledger digest differs")
-            fkey = (cid_s, arm, num)
-            if forecast_digests.get(fkey) != ledger_sha:
-                raise AuditSealError("published forecast digest differs from the campaign ledger in the copy")
-            contexts[(cid_s, arm)] = {
-                "campaign_dir": cdir, "attempt": num, "attempt_dir": adir_resolved,
-                "start_config": start_cfg, "start_sha": start_sha,
-                "incumbent_config": incumbent_cfg, "incumbent_sha": incumbent_sha,
-            }
+ contexts: dict[tuple[str, str], dict] = {}
+ for cid_s, start in starts_by_cid.items():
+  arms_s = [str(a) for a in start["arm_order"]]
+  for arm in arms_s:
+   if not _admissible_match(admissible, cid_s, arm):
+    continue
+   attempts = _attempt_dirs_for(cid_s, arm)
+   if not attempts:
+    continue
+   num, adir = attempts[-1]
+   adir_resolved = _audit_inside_root(adir)
+   intent, _raw = _load_strict_file(adir / "intent.json", "attempt intent")
+   terminal, _raw = _load_strict_file(adir / "terminal.json", "attempt terminal")
+   if intent.get("schema") != R.INTENT_SCHEMA or terminal.get("schema") != R.TERMINAL_SCHEMA:
+    raise AuditSealError("attempt record schema differs")
+   if terminal.get("status") not in ("COMPLETE", "STOP", "INFRASTRUCTURE_STOP", "BUDGET_STOP"):
+    raise AuditSealError("attempt terminal status is invalid")
+   for field in ("campaign_id", "arm", "task", "start_seed"):
+    if intent.get(field) != terminal.get(field) or terminal.get(field) != (
+      cid_s if field == "campaign_id" else arm if field == "arm"
+      else start["task"] if field == "task" else start["start_seed"]):
+     raise AuditSealError("attempt identity differs from roster")
+   if type(intent.get("attempt")) is not int or intent.get("attempt") != num \
+     or type(terminal.get("attempt")) is not int or terminal.get("attempt") != num:
+    raise AuditSealError("attempt number differs from accepted attempt directory")
+   mpath_raw, msha = terminal.get("manifest_path"), terminal.get("manifest_sha256")
+   if intent.get("manifest_path") != mpath_raw or intent.get("manifest_sha256") != msha:
+    raise AuditSealError("intent and terminal manifest bindings differ")
+   if not isinstance(mpath_raw, str) or not _hex64(msha):
+    raise AuditSealError("attempt manifest path or digest is invalid")
+   mpath = _audit_inside_root(Path(mpath_raw))
+   manifest, mraw = _load_strict_file(mpath, "campaign manifest")
+   if hashlib.sha256(mraw).hexdigest() != msha:
+    raise AuditSealError("manifest differs from the attempt digest")
+   if manifest.get("schema") != R.SCHEMA or not isinstance(manifest.get("a4"), dict):
+    raise AuditSealError("campaign manifest schema is invalid")
+   a4 = manifest["a4"]
+   mstart = a4.get("start") if isinstance(a4.get("start"), dict) else {}
+   if a4.get("arm") != arm or mstart.get("campaign_id") != cid_s \
+     or mstart.get("task") != start["task"] \
+     or mstart.get("start_seed") != start["start_seed"] \
+     or mstart.get("repetition") != 0:
+    raise AuditSealError("campaign manifest identity differs from roster")
+   if a4.get("arm_order") != list(start["arm_order"]) \
+     or a4.get("audit_seeds") != list(start["audit_seeds"]):
+    raise AuditSealError("campaign manifest roster fields differ")
+   if isinstance(pins_doc.get("code_commit"), str) and a4.get("code_commit") is not None \
+     and a4.get("code_commit") != pins_doc["code_commit"]:
+    raise AuditSealError("campaign manifest code commit differs from pins")
+   cdir_raw = terminal.get("campaign_dir")
+   if not isinstance(cdir_raw, str) or not cdir_raw:
+    raise AuditSealError("attempt terminal lacks campaign_dir")
+   cdir = _audit_inside_root(Path(cdir_raw))
+   if cdir != adir_resolved and adir_resolved not in cdir.parents:
+    raise AuditSealError("campaign_dir is outside the accepted attempt")
+   if not cdir.is_dir() or cdir.name != cid_s:
+    raise AuditSealError("campaign_dir is missing or names another campaign")
+   snap, _sraw = _load_strict_file(cdir / "snapshots" / "final.json", "final snapshot")
+   if snap.get("schema") != "r1_d3_snapshot/v1" \
+     or snap.get("instance_id") != cid_s or snap.get("arm") != arm \
+     or snap.get("node") != start["task"] or int(snap.get("repetition", -1)) != 0:
+    raise AuditSealError("final snapshot identity differs from roster or attempt")
+   start_cfg = snap.get("start_config")
+   incumbent_cfg = snap.get("incumbent_config")
+   if not isinstance(start_cfg, dict) or not start_cfg \
+     or not isinstance(incumbent_cfg, dict) or not incumbent_cfg:
+    raise AuditSealError("final snapshot configurations are invalid")
+   start_sha = config_sha256(start_cfg)
+   incumbent_sha = config_sha256(incumbent_cfg)
+   if snap.get("config_sha256") != incumbent_sha:
+    raise AuditSealError("final snapshot config digest differs from its contents")
+   if not _hex64(terminal.get("start_files_sha256")) \
+     or terminal.get("start_files_sha256") != start_sha:
+    raise AuditSealError("attempt start configuration digest differs from the start snapshot")
+   ledger_path = cdir / "a4_ledger.jsonl"
+   if not ledger_path.is_file() or ledger_path.is_symlink():
+    raise AuditSealError("campaign prediction ledger is missing")
+   ledger_sha = _sha256(ledger_path)
+   if terminal.get("prediction_ledger_sha256") is not None \
+     and terminal.get("prediction_ledger_sha256") != ledger_sha:
+    raise AuditSealError("attempt prediction ledger digest differs")
+   fkey = (cid_s, arm, num)
+   if forecast_digests.get(fkey) != ledger_sha:
+    raise AuditSealError("published forecast digest differs from the campaign ledger in the copy")
+   contexts[(cid_s, arm)] = {
+    "campaign_dir": cdir, "attempt": num, "attempt_dir": adir_resolved,
+    "start_config": start_cfg, "start_sha": start_sha,
+    "incumbent_config": incumbent_cfg, "incumbent_sha": incumbent_sha,
+   }
 
-    campaigns = plan.get("campaigns")
-    if not isinstance(campaigns, list) or not campaigns:
-        raise AuditSealError("plan has no campaigns")
-    plan_keys: set[tuple[str, str]] = set()
-    for row in campaigns:
-        if not isinstance(row, dict):
-            raise AuditSealError("plan row is not an object")
-        cid = row.get("campaign_id")
-        arm = row.get("arm")
-        if not isinstance(cid, str) or not cid or not isinstance(arm, str) or not arm:
-            raise AuditSealError("plan row lacks campaign identity")
-        key = (cid, arm)
-        if key in plan_keys:
-            raise AuditSealError("duplicate plan row")
-        plan_keys.add(key)
-        if cid not in starts_by_cid or arm not in [str(a) for a in starts_by_cid[cid]["arm_order"]]:
-            raise AuditSealError("plan row campaign or arm is not in the frozen roster")
-        if not _admissible_match(admissible, cid, arm):
-            raise AuditSealError("plan row campaign or arm is not in the frozen pins")
-        ctx = contexts.get(key)
-        if ctx is None:
-            raise AuditSealError("plan row has no accepted attempt for this campaign and arm")
-        start = starts_by_cid[cid]
-        if row.get("node") != start["task"] or row.get("start_seed") != start["start_seed"] \
-                or row.get("audit_seeds") != list(start["audit_seeds"]):
-            raise AuditSealError("plan row roster fields differ")
-        if isinstance(row.get("attempt"), int) and row.get("attempt") != ctx["attempt"]:
-            raise AuditSealError("plan row attempt differs from the accepted attempt")
-        raw_dir = row.get("campaign_dir")
-        if not isinstance(raw_dir, str) or not raw_dir:
-            raise AuditSealError("plan row lacks campaign_dir")
-        if _audit_inside_root(Path(raw_dir)) != ctx["campaign_dir"]:
-            raise AuditSealError("plan row campaign_dir is not the accepted attempt directory")
-        configs = row.get("configs")
-        if not isinstance(configs, list) or len(configs) != 2:
-            raise AuditSealError("plan row lacks start/final configs")
-        by_role = {}
-        for entry in configs:
-            if not isinstance(entry, dict) or entry.get("role") not in ("start", "final") \
-                    or entry.get("role") in by_role:
-                raise AuditSealError("plan config roles are invalid")
-            if not _hex64(entry.get("config_sha256")) or not isinstance(entry.get("config"), dict):
-                raise AuditSealError("plan config entry is incomplete")
-            by_role[entry["role"]] = entry
-        if set(by_role) != {"start", "final"}:
-            raise AuditSealError("plan config roles are incomplete")
-        start_entry, final_entry = by_role["start"], by_role["final"]
-        if start_entry["config"] != ctx["start_config"] \
-                or start_entry["config_sha256"] != ctx["start_sha"] \
-                or config_sha256(start_entry["config"]) != start_entry["config_sha256"]:
-            raise AuditSealError("plan start configuration differs from the frozen start snapshot")
-        if final_entry["config"] != ctx["incumbent_config"] \
-                or final_entry["config_sha256"] != ctx["incumbent_sha"]:
-            raise AuditSealError("plan final configuration differs from the frozen final snapshot")
-    if plan_keys != set(contexts):
-        raise AuditSealError("plan rows are incomplete for the accepted attempts in the copy")
-    return contexts
+ campaigns = plan.get("campaigns")
+ if not isinstance(campaigns, list) or not campaigns:
+  raise AuditSealError("plan has no campaigns")
+ plan_keys: set[tuple[str, str]] = set()
+ for row in campaigns:
+  if not isinstance(row, dict):
+   raise AuditSealError("plan row is not an object")
+  cid = row.get("campaign_id")
+  arm = row.get("arm")
+  if not isinstance(cid, str) or not cid or not isinstance(arm, str) or not arm:
+   raise AuditSealError("plan row lacks campaign identity")
+  key = (cid, arm)
+  if key in plan_keys:
+   raise AuditSealError("duplicate plan row")
+  plan_keys.add(key)
+  if cid not in starts_by_cid or arm not in [str(a) for a in starts_by_cid[cid]["arm_order"]]:
+   raise AuditSealError("plan row campaign or arm is not in the frozen roster")
+  if not _admissible_match(admissible, cid, arm):
+   raise AuditSealError("plan row campaign or arm is not in the frozen pins")
+  ctx = contexts.get(key)
+  if ctx is None:
+   raise AuditSealError("plan row has no accepted attempt for this campaign and arm")
+  start = starts_by_cid[cid]
+  if row.get("node") != start["task"] or row.get("start_seed") != start["start_seed"] \
+    or row.get("audit_seeds") != list(start["audit_seeds"]):
+   raise AuditSealError("plan row roster fields differ")
+  if isinstance(row.get("attempt"), int) and row.get("attempt") != ctx["attempt"]:
+   raise AuditSealError("plan row attempt differs from the accepted attempt")
+  raw_dir = row.get("campaign_dir")
+  if not isinstance(raw_dir, str) or not raw_dir:
+   raise AuditSealError("plan row lacks campaign_dir")
+  if _audit_inside_root(Path(raw_dir)) != ctx["campaign_dir"]:
+   raise AuditSealError("plan row campaign_dir is not the accepted attempt directory")
+  configs = row.get("configs")
+  if not isinstance(configs, list) or len(configs) != 2:
+   raise AuditSealError("plan row lacks start/final configs")
+  by_role = {}
+  for entry in configs:
+   if not isinstance(entry, dict) or entry.get("role") not in ("start", "final") \
+     or entry.get("role") in by_role:
+    raise AuditSealError("plan config roles are invalid")
+   if not _hex64(entry.get("config_sha256")) or not isinstance(entry.get("config"), dict):
+    raise AuditSealError("plan config entry is incomplete")
+   by_role[entry["role"]] = entry
+  if set(by_role) != {"start", "final"}:
+   raise AuditSealError("plan config roles are incomplete")
+  start_entry, final_entry = by_role["start"], by_role["final"]
+  if start_entry["config"] != ctx["start_config"] \
+    or start_entry["config_sha256"] != ctx["start_sha"] \
+    or config_sha256(start_entry["config"]) != start_entry["config_sha256"]:
+   raise AuditSealError("plan start configuration differs from the frozen start snapshot")
+  if final_entry["config"] != ctx["incumbent_config"] \
+    or final_entry["config_sha256"] != ctx["incumbent_sha"]:
+   raise AuditSealError("plan final configuration differs from the frozen final snapshot")
+ if plan_keys != set(contexts):
+  raise AuditSealError("plan rows are incomplete for the accepted attempts in the copy")
+ return contexts
 
-##### a4_job.py 1361-1470
+##### a4_job.py 1362-1471
 def _rebuild_final_config(plan: dict, audit_records: dict, contexts: dict) -> None:
-    """Rebuild every plan row's final-configuration digest from sealed campaign ledgers."""
-    from r1.c3.d3.snapshots import config_sha256
-    from r1.c3.d3.summary import charged_runs_of
+ """Rebuild every plan row's final-configuration digest from sealed campaign ledgers."""
+ from r1.c3.d3.snapshots import config_sha256
+ from r1.c3.d3.summary import charged_runs_of
 
-    campaigns = plan.get("campaigns")
-    if not isinstance(campaigns, list) or not campaigns:
-        raise AuditSealError("plan has no campaigns")
-    seen: set[tuple[str, str]] = set()
-    for row in campaigns:
-        if not isinstance(row, dict):
-            raise AuditSealError("plan row is not an object")
-        cid = row.get("campaign_id")
-        arm = row.get("arm")
-        key = (str(cid), str(arm))
-        if not isinstance(cid, str) or not cid or arm not in ("F", "X", "L"):
-            raise AuditSealError("plan row lacks campaign identity")
-        if key in seen:
-            raise AuditSealError("duplicate plan row")
-        seen.add(key)
-        ctx = contexts.get((cid, arm))
-        if ctx is None:
-            raise AuditSealError("plan row lacks an accepted attempt context")
-        raw_dir = row.get("campaign_dir")
-        if not isinstance(raw_dir, str) or not raw_dir:
-            raise AuditSealError("plan row lacks campaign_dir")
-        cdir = _audit_inside_root(Path(raw_dir))
-        if cdir != ctx["campaign_dir"]:
-            raise AuditSealError("plan row campaign_dir is not the accepted attempt directory")
-        if not cdir.is_dir():
-            raise AuditSealError("campaign_dir is missing")
-        configs = row.get("configs")
-        if not isinstance(configs, list) or len(configs) != 2:
-            raise AuditSealError("plan row lacks start/final configs")
-        by_role: dict[str, dict] = {}
-        for entry in configs:
-            if not isinstance(entry, dict):
-                raise AuditSealError("plan config entry is not an object")
-            role = entry.get("role")
-            if role not in ("start", "final") or role in by_role:
-                raise AuditSealError("plan config roles are invalid")
-            if not _hex64(entry.get("config_sha256")) or not isinstance(entry.get("config"), dict):
-                raise AuditSealError("plan config entry is incomplete")
-            by_role[role] = entry
-        if set(by_role) != {"start", "final"}:
-            raise AuditSealError("plan config roles are incomplete")
-        start_entry, final_entry = by_role["start"], by_role["final"]
-        start_sha = start_entry["config_sha256"]
-        if config_sha256(start_entry["config"]) != start_sha:
-            raise AuditSealError("plan start config differs from its digest")
-        if start_entry["config"] != ctx["start_config"] or start_sha != ctx["start_sha"]:
-            raise AuditSealError("plan start configuration differs from the frozen start snapshot")
+ campaigns = plan.get("campaigns")
+ if not isinstance(campaigns, list) or not campaigns:
+  raise AuditSealError("plan has no campaigns")
+ seen: set[tuple[str, str]] = set()
+ for row in campaigns:
+  if not isinstance(row, dict):
+   raise AuditSealError("plan row is not an object")
+  cid = row.get("campaign_id")
+  arm = row.get("arm")
+  key = (str(cid), str(arm))
+  if not isinstance(cid, str) or not cid or arm not in ("F", "X", "L"):
+   raise AuditSealError("plan row lacks campaign identity")
+  if key in seen:
+   raise AuditSealError("duplicate plan row")
+  seen.add(key)
+  ctx = contexts.get((cid, arm))
+  if ctx is None:
+   raise AuditSealError("plan row lacks an accepted attempt context")
+  raw_dir = row.get("campaign_dir")
+  if not isinstance(raw_dir, str) or not raw_dir:
+   raise AuditSealError("plan row lacks campaign_dir")
+  cdir = _audit_inside_root(Path(raw_dir))
+  if cdir != ctx["campaign_dir"]:
+   raise AuditSealError("plan row campaign_dir is not the accepted attempt directory")
+  if not cdir.is_dir():
+   raise AuditSealError("campaign_dir is missing")
+  configs = row.get("configs")
+  if not isinstance(configs, list) or len(configs) != 2:
+   raise AuditSealError("plan row lacks start/final configs")
+  by_role: dict[str, dict] = {}
+  for entry in configs:
+   if not isinstance(entry, dict):
+    raise AuditSealError("plan config entry is not an object")
+   role = entry.get("role")
+   if role not in ("start", "final") or role in by_role:
+    raise AuditSealError("plan config roles are invalid")
+   if not _hex64(entry.get("config_sha256")) or not isinstance(entry.get("config"), dict):
+    raise AuditSealError("plan config entry is incomplete")
+   by_role[role] = entry
+  if set(by_role) != {"start", "final"}:
+   raise AuditSealError("plan config roles are incomplete")
+  start_entry, final_entry = by_role["start"], by_role["final"]
+  start_sha = start_entry["config_sha256"]
+  if config_sha256(start_entry["config"]) != start_sha:
+   raise AuditSealError("plan start config differs from its digest")
+  if start_entry["config"] != ctx["start_config"] or start_sha != ctx["start_sha"]:
+   raise AuditSealError("plan start configuration differs from the frozen start snapshot")
 
-        ledger_path = cdir / "ledger.jsonl"
-        if not ledger_path.is_file():
-            raise AuditSealError("sealed campaign ledger is missing")
-        rows: list[dict] = []
-        seen_trials: set[int] = set()
-        for line in ledger_path.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            try:
-                rec = json.loads(line)
-            except ValueError:
-                raise AuditSealError("sealed campaign ledger row is invalid JSON") from None
-            if not isinstance(rec, dict):
-                raise AuditSealError("sealed campaign ledger row is not an object")
-            idx = rec.get("budget_index")
-            if type(idx) is not int or idx <= 0 or idx in seen_trials:
-                raise AuditSealError("sealed campaign ledger trial index is invalid")
-            seen_trials.add(idx)
-            rows.append(rec)
-        rows.sort(key=lambda r: int(r["budget_index"]))
-        w = 0
-        last_keep_run: int | None = None
-        for rec in rows:
-            try:
-                charged = int(charged_runs_of(rec))
-            except Exception:
-                raise AuditSealError("sealed campaign ledger row cannot be counted") from None
-            if charged < 0:
-                raise AuditSealError("sealed campaign ledger charged runs are invalid")
-            w += charged
-            if str(rec.get("decision")) in ("keep", "kept"):
-                last_keep_run = w
+  ledger_path = cdir / "ledger.jsonl"
+  if not ledger_path.is_file():
+   raise AuditSealError("sealed campaign ledger is missing")
+  rows: list[dict] = []
+  seen_trials: set[int] = set()
+  for line in ledger_path.read_text(encoding="utf-8").splitlines():
+   if not line.strip():
+    continue
+   try:
+    rec = json.loads(line)
+   except ValueError:
+    raise AuditSealError("sealed campaign ledger row is invalid JSON") from None
+   if not isinstance(rec, dict):
+    raise AuditSealError("sealed campaign ledger row is not an object")
+   idx = rec.get("budget_index")
+   if type(idx) is not int or idx <= 0 or idx in seen_trials:
+    raise AuditSealError("sealed campaign ledger trial index is invalid")
+   seen_trials.add(idx)
+   rows.append(rec)
+  rows.sort(key=lambda r: int(r["budget_index"]))
+  w = 0
+  last_keep_run: int | None = None
+  for rec in rows:
+   try:
+    charged = int(charged_runs_of(rec))
+   except Exception:
+    raise AuditSealError("sealed campaign ledger row cannot be counted") from None
+   if charged < 0:
+    raise AuditSealError("sealed campaign ledger charged runs are invalid")
+   w += charged
+   if str(rec.get("decision")) in ("keep", "kept"):
+    last_keep_run = w
 
-        if last_keep_run is not None:
-            keep_path = cdir / "keeps" / f"keep-{last_keep_run}.json"
-            if not keep_path.is_file():
-                raise AuditSealError("sealed campaign keep record for the last kept trial is missing")
-            try:
-                keep = _strict_json_obj(keep_path.read_bytes(), "campaign keep record")
-            except AuditSealError:
-                raise
-            if keep.get("keep_run") != last_keep_run or not isinstance(keep.get("files"), dict):
-                raise AuditSealError("sealed campaign keep record is invalid")
-            final_files = keep["files"]
-            final_digest = config_sha256(final_files)
-            if keep.get("config_sha256") is not None and keep.get("config_sha256") != final_digest:
-                raise AuditSealError("sealed campaign keep record digest mismatch")
-        else:
-            final_files = ctx["start_config"]
-            final_digest = ctx["start_sha"]
+  if last_keep_run is not None:
+   keep_path = cdir / "keeps" / f"keep-{last_keep_run}.json"
+   if not keep_path.is_file():
+    raise AuditSealError("sealed campaign keep record for the last kept trial is missing")
+   try:
+    keep = _strict_json_obj(keep_path.read_bytes(), "campaign keep record")
+   except AuditSealError:
+    raise
+   if keep.get("keep_run") != last_keep_run or not isinstance(keep.get("files"), dict):
+    raise AuditSealError("sealed campaign keep record is invalid")
+   final_files = keep["files"]
+   final_digest = config_sha256(final_files)
+   if keep.get("config_sha256") is not None and keep.get("config_sha256") != final_digest:
+    raise AuditSealError("sealed campaign keep record digest mismatch")
+  else:
+   final_files = ctx["start_config"]
+   final_digest = ctx["start_sha"]
 
-        if final_digest != ctx["incumbent_sha"] or final_files != ctx["incumbent_config"]:
-            raise AuditSealError("rebuilt final configuration differs from the frozen final snapshot")
-        if final_entry["config_sha256"] != final_digest:
-            raise AuditSealError("plan final configuration digest differs from the frozen incumbent")
-        if final_entry["config"] != final_files:
-            raise AuditSealError("plan final configuration contents differ from the frozen incumbent")
+  if final_digest != ctx["incumbent_sha"] or final_files != ctx["incumbent_config"]:
+   raise AuditSealError("rebuilt final configuration differs from the frozen final snapshot")
+  if final_entry["config_sha256"] != final_digest:
+   raise AuditSealError("plan final configuration digest differs from the frozen incumbent")
+  if final_entry["config"] != final_files:
+   raise AuditSealError("plan final configuration contents differ from the frozen incumbent")
 
-##### a4_job.py 1473-1528
+##### a4_job.py 1474-1529
 def _validate_audit_seal_inputs(*, seal: dict, audits: Path, audit_sums: Path,
-                                plan: Path, plan_sha256: str,
-                                constants: Path, constants_sha256: str,
-                                pins: Path, roster: Path,
-                                forecast_digests: dict,
-                                forecast_digests_sha256: str) -> None:
-    expected = {
-        "audit_records_sha256": _seal_digest(seal, "audit_records_sha256"),
-        "audit_sums_sha256": _seal_digest(seal, "audit_sums_sha256"),
-        "audit_plan_sha256": _seal_digest(seal, "audit_plan_sha256"),
-        "constants_sha256": _seal_digest(seal, "constants_sha256"),
-        "forecast_digests_sha256": _seal_digest(seal, "forecast_digests_sha256"),
-    }
-    if not _hex64(forecast_digests_sha256) or expected["forecast_digests_sha256"] != forecast_digests_sha256:
-        raise AuditSealError("published forecast-digests file differs from the published audit seal")
-    if not audits.is_file() or not audit_sums.is_file() or not plan.is_file() \
-            or not constants.is_file() or not pins.is_file() or not roster.is_file():
-        raise AuditSealError("one of the supplied sealed-summary inputs is missing")
-    if _sha256(audits) != expected["audit_records_sha256"]:
-        raise AuditSealError("audit_records.json differs from the published audit seal")
-    if _sha256(audit_sums) != expected["audit_sums_sha256"]:
-        raise AuditSealError("SHA256SUMS differs from the published audit seal")
-    plan_raw = plan.read_bytes()
-    plan_actual = hashlib.sha256(plan_raw).hexdigest()
-    if plan_sha256 != plan_actual or expected["audit_plan_sha256"] != plan_actual:
-        raise AuditSealError("audit plan differs from the published audit seal")
-    constants_raw = constants.read_bytes()
-    constants_actual = hashlib.sha256(constants_raw).hexdigest()
-    if constants_sha256 != constants_actual or expected["constants_sha256"] != constants_actual:
-        raise AuditSealError("constants differ from the published audit seal")
-    pins_doc = _strict_json_obj(pins.read_bytes(), "pins")
-    pinned = ((pins_doc.get("d3") or {}).get("constants") or {}) if isinstance(pins_doc.get("d3"), dict) else {}
-    if not isinstance(pinned, dict) or pinned.get("sha256") != constants_actual:
-        raise AuditSealError("pins constants digest differs from the sealed constants")
-    plan_doc = _strict_json_obj(plan_raw, "plan")
-    canonical_plan = hashlib.sha256(_canonical_json_bytes(plan_doc)).hexdigest()
-    if seal.get("audit_plan_canonical_sha256") is not None:
-        if not _hex64(seal.get("audit_plan_canonical_sha256")) \
-                or seal["audit_plan_canonical_sha256"] != canonical_plan:
-            raise AuditSealError("plan canonical digest differs from the published audit seal")
-    audits_doc = _strict_json_obj(audits.read_bytes(), "audit records")
-    if audits_doc.get("plan_sha256") != plan_actual:
-        raise AuditSealError("audit records name a different audit plan")
-    if "plan_canonical_sha256" in audits_doc:
-        if audits_doc["plan_canonical_sha256"] != canonical_plan:
-            raise AuditSealError("audit records canonical plan digest differs")
-    try:
-        computed_entries = _ledger_digest_entries()
-    except SystemExit as exc:
-        raise AuditSealError(str(exc)) from None
-    computed_map = {(str(e["campaign_id"]), str(e["arm"]), int(e["attempt"])): str(e["ledger_sha256"])
-                    for e in computed_entries}
-    if computed_map != forecast_digests:
-        raise AuditSealError("published forecast digests differ from the ledgers in the copy")
-    contexts = _validate_plan_against_sources(plan_doc, roster, pins_doc, forecast_digests)
-    _rebuild_final_config(plan_doc, audits_doc, contexts)
+        plan: Path, plan_sha256: str,
+        constants: Path, constants_sha256: str,
+        pins: Path, roster: Path,
+        forecast_digests: dict,
+        forecast_digests_sha256: str) -> None:
+ expected = {
+  "audit_records_sha256": _seal_digest(seal, "audit_records_sha256"),
+  "audit_sums_sha256": _seal_digest(seal, "audit_sums_sha256"),
+  "audit_plan_sha256": _seal_digest(seal, "audit_plan_sha256"),
+  "constants_sha256": _seal_digest(seal, "constants_sha256"),
+  "forecast_digests_sha256": _seal_digest(seal, "forecast_digests_sha256"),
+ }
+ if not _hex64(forecast_digests_sha256) or expected["forecast_digests_sha256"] != forecast_digests_sha256:
+  raise AuditSealError("published forecast-digests file differs from the published audit seal")
+ if not audits.is_file() or not audit_sums.is_file() or not plan.is_file() \
+   or not constants.is_file() or not pins.is_file() or not roster.is_file():
+  raise AuditSealError("one of the supplied sealed-summary inputs is missing")
+ if _sha256(audits) != expected["audit_records_sha256"]:
+  raise AuditSealError("audit_records.json differs from the published audit seal")
+ if _sha256(audit_sums) != expected["audit_sums_sha256"]:
+  raise AuditSealError("SHA256SUMS differs from the published audit seal")
+ plan_raw = plan.read_bytes()
+ plan_actual = hashlib.sha256(plan_raw).hexdigest()
+ if plan_sha256 != plan_actual or expected["audit_plan_sha256"] != plan_actual:
+  raise AuditSealError("audit plan differs from the published audit seal")
+ constants_raw = constants.read_bytes()
+ constants_actual = hashlib.sha256(constants_raw).hexdigest()
+ if constants_sha256 != constants_actual or expected["constants_sha256"] != constants_actual:
+  raise AuditSealError("constants differ from the published audit seal")
+ pins_doc = _strict_json_obj(pins.read_bytes(), "pins")
+ pinned = ((pins_doc.get("d3") or {}).get("constants") or {}) if isinstance(pins_doc.get("d3"), dict) else {}
+ if not isinstance(pinned, dict) or pinned.get("sha256") != constants_actual:
+  raise AuditSealError("pins constants digest differs from the sealed constants")
+ plan_doc = _strict_json_obj(plan_raw, "plan")
+ canonical_plan = hashlib.sha256(_canonical_json_bytes(plan_doc)).hexdigest()
+ if seal.get("audit_plan_canonical_sha256") is not None:
+  if not _hex64(seal.get("audit_plan_canonical_sha256")) \
+    or seal["audit_plan_canonical_sha256"] != canonical_plan:
+   raise AuditSealError("plan canonical digest differs from the published audit seal")
+ audits_doc = _strict_json_obj(audits.read_bytes(), "audit records")
+ if audits_doc.get("plan_sha256") != plan_actual:
+  raise AuditSealError("audit records name a different audit plan")
+ if "plan_canonical_sha256" in audits_doc:
+  if audits_doc["plan_canonical_sha256"] != canonical_plan:
+   raise AuditSealError("audit records canonical plan digest differs")
+ try:
+  computed_entries = _ledger_digest_entries()
+ except SystemExit as exc:
+  raise AuditSealError(str(exc)) from None
+ computed_map = {(str(e["campaign_id"]), str(e["arm"]), int(e["attempt"])): str(e["ledger_sha256"])
+     for e in computed_entries}
+ if computed_map != forecast_digests:
+  raise AuditSealError("published forecast digests differ from the ledgers in the copy")
+ contexts = _validate_plan_against_sources(plan_doc, roster, pins_doc, forecast_digests)
+ _rebuild_final_config(plan_doc, audits_doc, contexts)
 
 ######## POINT 3 search deadline
 
-##### a4_campaign_runner.py class _SearchLimitWorker 531-742
-    def _call_with_deadline(self, method: str, *args, **kwargs):
-        before_state = self._picklable_state(self._inner)
-        fd, tmp_name = tempfile.mkstemp(prefix="a4-run-", suffix=".pickle")
-        os.close(fd)
-        handshake_r, handshake_w = os.pipe()
-        started = time.monotonic()
-        try:
-            pid = os.fork()
-        except OSError:
-            os.close(handshake_r)
-            os.close(handshake_w)
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-            raise RunnerError("worker call process could not be created")
-        if pid == 0:
-            os.close(handshake_r)
-            try:
-                os.setsid()
-            except OSError:
-                try:
-                    os.write(handshake_w, b"setsid_fail")
-                except OSError:
-                    pass
-                os._exit(1)
-            try:
-                os.write(handshake_w, b"ok")
-            except OSError:
-                os._exit(1)
-            os.close(handshake_w)
-            try:
-                result = getattr(self._inner, method)(*args, **kwargs)
-                result = self._record_seed(result, method, kwargs)
-                after = self._picklable_state(self._inner)
-                payload: tuple = ("ok", result, after)
-                try:
-                    pickle.dumps(payload)
-                except Exception:
-                    payload = ("ok_unpicklable", type(result).__name__)
-            except BaseException as exc:  # noqa: BLE001 - propagated to the parent
-                after = self._picklable_state(self._inner)
-                try:
-                    payload = ("err", exc, after)
-                    pickle.dumps(payload)
-                except Exception:
-                    attrs: dict = {}
-                    status = getattr(exc, "status_code", None)
-                    if isinstance(status, int) and not isinstance(status, bool):
-                        attrs["status_code"] = status
-                    response = getattr(exc, "response", None)
-                    rstatus = getattr(response, "status_code", None)
-                    if isinstance(rstatus, int) and not isinstance(rstatus, bool):
-                        attrs["response_status_code"] = rstatus
-                    stop_cls = getattr(exc, "stop_class", None)
-                    if isinstance(stop_cls, str) and stop_cls.strip():
-                        attrs["stop_class"] = stop_cls.strip()
-                    attempts = getattr(exc, "llm_call_attempts", None)
-                    if isinstance(attempts, list):
-                        safe_attempts = []
-                        for attempt_row in attempts:
-                            if isinstance(attempt_row, Mapping):
-                                row = {k: v for k, v in attempt_row.items()
-                                       if isinstance(k, str) and isinstance(v, (str, int, float, bool, type(None)))}
-                                safe_attempts.append(row)
-                        attrs["llm_call_attempts"] = safe_attempts
-                    try:
-                        payload = ("err_proxy", type(exc).__name__, str(exc), attrs, after)
-                        pickle.dumps(payload)
-                    except Exception:
-                        payload = ("err_unpicklable", type(exc).__name__, str(exc))
-            try:
-                with open(tmp_name, "wb") as fh:
-                    pickle.dump(payload, fh, protocol=pickle.HIGHEST_PROTOCOL)
-                    fh.flush()
-                    os.fsync(fh.fileno())
-            except BaseException:
-                pass
-            os._exit(0)
-        os.close(handshake_w)
-        deadline = started + self._limit_s
-        handshake = b""
-        try:
-            try:
-                wait_s = max(0.0, deadline - time.monotonic())
-                ready, _, _ = select.select([handshake_r], [], [], wait_s)
-                handshake = os.read(handshake_r, 32) if ready else b""
-            except BaseException:
-                ended = self._end_unconfirmed_child(pid)
-                try:
-                    os.unlink(tmp_name)
-                except OSError:
-                    pass
-                raise WorkerLimitHit("search run handshake failed"
-                                     + ("" if ended else "; child end not confirmed")) from None
-        finally:
-            try:
-                os.close(handshake_r)
-            except OSError:
-                pass
-        if handshake != b"ok":
-            # The call may not have its own group: end the child itself and confirm it.
-            ended = self._end_unconfirmed_child(pid)
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-            raise WorkerLimitHit("search run process group could not be created"
-                                 + ("" if ended else "; child end not confirmed"))
+##### a4_campaign_runner.py class _SearchLimitWorker 537-748
+ def _call_with_deadline(self, method: str, *args, **kwargs):
+  before_state = self._picklable_state(self._inner)
+  fd, tmp_name = tempfile.mkstemp(prefix="a4-run-", suffix=".pickle")
+  os.close(fd)
+  handshake_r, handshake_w = os.pipe()
+  started = time.monotonic()
+  try:
+   pid = os.fork()
+  except OSError:
+   os.close(handshake_r)
+   os.close(handshake_w)
+   try:
+    os.unlink(tmp_name)
+   except OSError:
+    pass
+   raise RunnerError("worker call process could not be created")
+  if pid == 0:
+   os.close(handshake_r)
+   try:
+    os.setsid()
+   except OSError:
+    try:
+     os.write(handshake_w, b"setsid_fail")
+    except OSError:
+     pass
+    os._exit(1)
+   try:
+    os.write(handshake_w, b"ok")
+   except OSError:
+    os._exit(1)
+   os.close(handshake_w)
+   try:
+    result = getattr(self._inner, method)(*args, **kwargs)
+    result = self._record_seed(result, method, kwargs)
+    after = self._picklable_state(self._inner)
+    payload: tuple = ("ok", result, after)
+    try:
+     pickle.dumps(payload)
+    except Exception:
+     payload = ("ok_unpicklable", type(result).__name__)
+   except BaseException as exc:  # noqa: BLE001 - propagated to the parent
+    after = self._picklable_state(self._inner)
+    try:
+     payload = ("err", exc, after)
+     pickle.dumps(payload)
+    except Exception:
+     attrs: dict = {}
+     status = getattr(exc, "status_code", None)
+     if isinstance(status, int) and not isinstance(status, bool):
+      attrs["status_code"] = status
+     response = getattr(exc, "response", None)
+     rstatus = getattr(response, "status_code", None)
+     if isinstance(rstatus, int) and not isinstance(rstatus, bool):
+      attrs["response_status_code"] = rstatus
+     stop_cls = getattr(exc, "stop_class", None)
+     if isinstance(stop_cls, str) and stop_cls.strip():
+      attrs["stop_class"] = stop_cls.strip()
+     attempts = getattr(exc, "llm_call_attempts", None)
+     if isinstance(attempts, list):
+      safe_attempts = []
+      for attempt_row in attempts:
+       if isinstance(attempt_row, Mapping):
+        row = {k: v for k, v in attempt_row.items()
+            if isinstance(k, str) and isinstance(v, (str, int, float, bool, type(None)))}
+        safe_attempts.append(row)
+      attrs["llm_call_attempts"] = safe_attempts
+     try:
+      payload = ("err_proxy", type(exc).__name__, str(exc), attrs, after)
+      pickle.dumps(payload)
+     except Exception:
+      payload = ("err_unpicklable", type(exc).__name__, str(exc))
+   try:
+    with open(tmp_name, "wb") as fh:
+     pickle.dump(payload, fh, protocol=pickle.HIGHEST_PROTOCOL)
+     fh.flush()
+     os.fsync(fh.fileno())
+   except BaseException:
+    pass
+   os._exit(0)
+  os.close(handshake_w)
+  deadline = started + self._limit_s
+  handshake = b""
+  try:
+   try:
+    wait_s = max(0.0, deadline - time.monotonic())
+    ready, _, _ = select.select([handshake_r], [], [], wait_s)
+    handshake = os.read(handshake_r, 32) if ready else b""
+   except BaseException:
+    ended = self._end_unconfirmed_child(pid)
+    try:
+     os.unlink(tmp_name)
+    except OSError:
+     pass
+    raise WorkerLimitHit("search run handshake failed"
+          + ("" if ended else "; child end not confirmed")) from None
+  finally:
+   try:
+    os.close(handshake_r)
+   except OSError:
+    pass
+  if handshake != b"ok":
+   # The call may not have its own group: end the child itself and confirm it.
+   ended = self._end_unconfirmed_child(pid)
+   try:
+    os.unlink(tmp_name)
+   except OSError:
+    pass
+   raise WorkerLimitHit("search run process group could not be created"
+         + ("" if ended else "; child end not confirmed"))
 
-        timed_out = False
-        status = None
-        while True:
-            try:
-                done_pid, status = os.waitpid(pid, os.WNOHANG)
-            except ChildProcessError:
-                done_pid, status = pid, 0
-                break
-            now = time.monotonic()
-            if done_pid == pid:
-                break
-            if now >= deadline:
-                timed_out = True
-                self._kill_group(pid)
-                self._reap_without_blocking(pid)
-                break
-            time.sleep(min(0.005, max(0.0, deadline - now)))
-        elapsed = time.monotonic() - started
-        after_deadline = timed_out or elapsed > self._limit_s or time.monotonic() >= deadline
+  timed_out = False
+  status = None
+  while True:
+   try:
+    done_pid, status = os.waitpid(pid, os.WNOHANG)
+   except ChildProcessError:
+    done_pid, status = pid, 0
+    break
+   now = time.monotonic()
+   if done_pid == pid:
+    break
+   if now >= deadline:
+    timed_out = True
+    self._kill_group(pid)
+    self._reap_without_blocking(pid)
+    break
+   time.sleep(min(0.005, max(0.0, deadline - now)))
+  elapsed = time.monotonic() - started
+  after_deadline = timed_out or elapsed > self._limit_s or time.monotonic() >= deadline
 
-        state = self._group_state(pid)
-        survivor = state == "alive" or state == "uncertain"
-        if survivor:
-            self._kill_group(pid)
-            self._reap_without_blocking(pid)
-            end_state = self._group_state(pid)
-            for _ in range(50):
-                if end_state == "empty":
-                    break
-                time.sleep(0.002)
-                end_state = self._group_state(pid)
-            if end_state != "empty":
-                # The end of the process group could not be confirmed: STOP.
-                try:
-                    os.unlink(tmp_name)
-                except OSError:
-                    pass
-                if after_deadline:
-                    raise WorkerLimitHit(f"search run process group did not terminate after {self._limit_s:g}s")
-                raise ScienceStop(DEFAULT_UNCLASSIFIED_STOP_CLASS,
-                                  "worker process group could not be terminated")
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-            if after_deadline:
-                raise WorkerLimitHit(f"search run exceeded {self._limit_s:g}s wall clock")
-            raise ScienceStop(DEFAULT_UNCLASSIFIED_STOP_CLASS,
-                              "worker call left processes alive in its group")
+  state = self._group_state(pid)
+  survivor = state == "alive" or state == "uncertain"
+  if survivor:
+   self._kill_group(pid)
+   self._reap_without_blocking(pid)
+   end_state = self._group_state(pid)
+   for _ in range(50):
+    if end_state == "empty":
+     break
+    time.sleep(0.002)
+    end_state = self._group_state(pid)
+   if end_state != "empty":
+    # The end of the process group could not be confirmed: STOP.
+    try:
+     os.unlink(tmp_name)
+    except OSError:
+     pass
+    if after_deadline:
+     raise WorkerLimitHit(f"search run process group did not terminate after {self._limit_s:g}s")
+    raise ScienceStop(DEFAULT_UNCLASSIFIED_STOP_CLASS,
+          "worker process group could not be terminated")
+   try:
+    os.unlink(tmp_name)
+   except OSError:
+    pass
+   if after_deadline:
+    raise WorkerLimitHit(f"search run exceeded {self._limit_s:g}s wall clock")
+   raise ScienceStop(DEFAULT_UNCLASSIFIED_STOP_CLASS,
+         "worker call left processes alive in its group")
 
-        try:
-            raw = Path(tmp_name).read_bytes()
-        except OSError:
-            raw = b""
-        finally:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-        if timed_out or elapsed > self._limit_s:
-            raise WorkerLimitHit(f"search run exceeded {self._limit_s:g}s wall clock")
-        if not raw:
-            raise RunnerError(f"worker call {method} ended without a result")
-        try:
-            payload = pickle.loads(raw)
-        except Exception as exc:
-            raise RunnerError(f"worker call {method} returned an unreadable result") from exc
-        if not isinstance(payload, tuple) or not payload:
-            raise RunnerError("worker call returned an invalid payload")
-        kind = payload[0]
-        if kind == "ok":
-            if len(payload) > 2 and isinstance(payload[2], Mapping):
-                self._apply_state(self._inner, before_state, payload[2])
-            return payload[1]
-        if kind == "ok_unpicklable":
-            raise RunnerError(f"worker call {method} returned an unpicklable {payload[1]}")
-        if kind == "err":
-            if len(payload) > 2 and isinstance(payload[2], Mapping):
-                self._apply_state(self._inner, before_state, payload[2])
-            exc = payload[1]
-            if isinstance(exc, BaseException):
-                raise exc
-            raise RunnerError("worker call returned an invalid exception object")
-        if kind == "err_proxy":
-            name, text, attrs = str(payload[1]), str(payload[2]), payload[3]
-            if len(payload) > 4 and isinstance(payload[4], Mapping):
-                self._apply_state(self._inner, before_state, payload[4])
-            cls = type(name, (Exception,), {})
-            exc = cls(text)
-            if isinstance(attrs, Mapping):
-                if "status_code" in attrs:
-                    setattr(exc, "status_code", attrs["status_code"])
-                if "response_status_code" in attrs:
-                    exc.response = type("Response", (), {"status_code": attrs["response_status_code"]})()
-                if "llm_call_attempts" in attrs:
-                    setattr(exc, "llm_call_attempts", attrs["llm_call_attempts"])
-                if "stop_class" in attrs:
-                    setattr(exc, "stop_class", attrs["stop_class"])
-            raise exc
-        if kind == "err_unpicklable":
-            raise RunnerError(f"worker call raised {payload[1]}: {payload[2]}")
-        raise RunnerError("worker call returned an unknown payload")
+  try:
+   raw = Path(tmp_name).read_bytes()
+  except OSError:
+   raw = b""
+  finally:
+   try:
+    os.unlink(tmp_name)
+   except OSError:
+    pass
+  if timed_out or elapsed > self._limit_s:
+   raise WorkerLimitHit(f"search run exceeded {self._limit_s:g}s wall clock")
+  if not raw:
+   raise RunnerError(f"worker call {method} ended without a result")
+  try:
+   payload = pickle.loads(raw)
+  except Exception as exc:
+   raise RunnerError(f"worker call {method} returned an unreadable result") from exc
+  if not isinstance(payload, tuple) or not payload:
+   raise RunnerError("worker call returned an invalid payload")
+  kind = payload[0]
+  if kind == "ok":
+   if len(payload) > 2 and isinstance(payload[2], Mapping):
+    self._apply_state(self._inner, before_state, payload[2])
+   return payload[1]
+  if kind == "ok_unpicklable":
+   raise RunnerError(f"worker call {method} returned an unpicklable {payload[1]}")
+  if kind == "err":
+   if len(payload) > 2 and isinstance(payload[2], Mapping):
+    self._apply_state(self._inner, before_state, payload[2])
+   exc = payload[1]
+   if isinstance(exc, BaseException):
+    raise exc
+   raise RunnerError("worker call returned an invalid exception object")
+  if kind == "err_proxy":
+   name, text, attrs = str(payload[1]), str(payload[2]), payload[3]
+   if len(payload) > 4 and isinstance(payload[4], Mapping):
+    self._apply_state(self._inner, before_state, payload[4])
+   cls = type(name, (Exception,), {})
+   exc = cls(text)
+   if isinstance(attrs, Mapping):
+    if "status_code" in attrs:
+     setattr(exc, "status_code", attrs["status_code"])
+    if "response_status_code" in attrs:
+     exc.response = type("Response", (), {"status_code": attrs["response_status_code"]})()
+    if "llm_call_attempts" in attrs:
+     setattr(exc, "llm_call_attempts", attrs["llm_call_attempts"])
+    if "stop_class" in attrs:
+     setattr(exc, "stop_class", attrs["stop_class"])
+   raise exc
+  if kind == "err_unpicklable":
+   raise RunnerError(f"worker call raised {payload[1]}: {payload[2]}")
+  raise RunnerError("worker call returned an unknown payload")
 
 ######## POINT 4 pair-hours
 
 ##### allocation_common.py 130-154
 def environ_has_token(pid: int, token: str) -> str:
-    """Return 'present', 'absent' or 'unknown' for one process environment.
+ """Return 'present', 'absent' or 'unknown' for one process environment.
 
-    A process that ended meanwhile or belongs to another user is 'absent'.  An
-    own live process whose environment cannot be read is 'unknown'.
-    """
-    pid = int(pid)
-    try:
-        raw = Path(f"/proc/{int(pid)}/environ").read_bytes()
-    except OSError as exc:
-        info = proc_stat(pid)
-        if info is None or info["state"] in ("Z", "X"):
-            return "absent"
-        try:
-            owner = os.stat(f"/proc/{pid}").st_uid
-            env_owner = os.stat(f"/proc/{pid}/environ").st_uid
-        except OSError:
-            return "absent"
-        if owner != os.getuid() or env_owner != os.getuid():
-            return "absent"
-        if isinstance(exc, (FileNotFoundError, ProcessLookupError)):
-            return "absent"
-        return "unknown"
-    needle = (TOKEN_ENV + "=" + token).encode()
-    return "present" if any(part == needle for part in raw.split(b"\0")) else "absent"
-
-##### allocation_common.py 157-201
-def token_processes(token: str, uid: int | None = None) -> dict:
-    """Scan same-owner processes for the allocation token.
-
-    Returns a tri-state scan dict: state is 'present', 'absent' or 'unknown',
-    with the token procs, unknown own live pids (unreadable environ) and an
-    error code for a failed /proc listing.  A failed listing or an unreadable
-    own live environment is never reported as an empty/clean scan.
-    """
-    if not isinstance(token, str) or not token:
-        return {"state": "absent", "procs": {}, "unknown": [], "error": None}
-    if uid is None:
-        uid = os.getuid()
-    out: dict[int, dict] = {}
-    unknown: list[dict] = []
-    try:
-        entries = list(Path("/proc").iterdir())
-    except OSError as exc:
-        return {"state": "unknown", "procs": {}, "unknown": [],
-                "error": f"proc_listing_failed:{type(exc).__name__}"}
-    for entry in entries:
-        if not entry.name.isdigit():
-            continue
-        pid = int(entry.name)
-        if pid == os.getpid():
-            continue
-        info = proc_stat(pid)
-        if info is None or info["state"] in ("Z", "X"):
-            continue
-        if not proc_owner_matches(pid, uid):
-            continue
-        token_state = environ_has_token(pid, token)
-        if token_state == "present":
-            out[pid] = info
-        elif token_state == "unknown":
-            unknown.append({"pid": pid, "start_ticks": info["start_ticks"],
-                            "state": info["state"], "ppid": info["ppid"],
-                            "pgrp": info["pgrp"], "session": info["session"],
-                            "reason": "environ_unreadable"})
-    if unknown:
-        state = "unknown"
-    elif out:
-        state = "present"
-    else:
-        state = "absent"
-    return {"state": state, "procs": out, "unknown": unknown, "error": None}
+ A process that ended meanwhile or belongs to another user is 'absent'.  An
+ own live process whose environment cannot be read is 'unknown'.
+ """
+ pid = int(pid)
+ try:
+  raw = Path(f"/proc/{int(pid)}/environ").read_bytes()
+ except OSError as exc:
+  info = proc_stat(pid)
+  if info is None or info["state"] in ("Z", "X"):
+   return "absent"
+  try:
+   owner = os.stat(f"/proc/{pid}").st_uid
+   env_owner = os.stat(f"/proc/{pid}/environ").st_uid
+  except OSError:
+   return "absent"
+  if owner != os.getuid() or env_owner != os.getuid():
+   return "absent"
+  if isinstance(exc, (FileNotFoundError, ProcessLookupError)):
+   return "absent"
+  return "unknown"
+ needle = (TOKEN_ENV + "=" + token).encode()
+ return "present" if any(part == needle for part in raw.split(b"\0")) else "absent"
 
 ##### allocation_common.py 204-206
 def scan_is_clean(scan) -> bool:
-    return isinstance(scan, dict) and scan.get("state") == "absent" \
-        and not scan.get("procs") and not scan.get("unknown")
+ return isinstance(scan, dict) and scan.get("state") == "absent" \
+  and not scan.get("procs") and not scan.get("unknown")
 
 ##### allocation_common.py 209-212
 def scan_has_activity(scan) -> bool:
-    if not isinstance(scan, dict):
-        return True
-    return bool(scan.get("procs")) or bool(scan.get("unknown")) or scan.get("state") != "absent"
+ if not isinstance(scan, dict):
+  return True
+ return bool(scan.get("procs")) or bool(scan.get("unknown")) or scan.get("state") != "absent"
 
 ##### allocation_common.py 226-305
 def token_processes_bounded(token: str, uid: int | None = None, timeout: float = 5.0,
-                            python_path: str | None = None) -> tuple[dict | None, str | None]:
-    """Run the /procenviron token scan in a child with a strict wall-clock limit.
+       python_path: str | None = None) -> tuple[dict | None, str | None]:
+ """Run the /procenviron token scan in a child with a strict wall-clock limit.
 
-    Returns (scan, None) on success, where scan is the tri-state dict from
-    token_processes, or (None, reason) if the child failed or the limit expired.
-    A scan that does not return is never treated as empty.
-    """
-    if uid is None:
-        uid = os.getuid()
-    py = str(python_path or LOCAL_INTERPRETER)
-    if not os.path.isfile(py) or not os.access(py, os.X_OK):
-        return None, f"local interpreter missing: {py}"
-    local_dir = str(Path(__file__).resolve().parent)
-    try:
-        proc = subprocess.Popen(
-            [py, "-B", "-c", _SCAN_CHILD, local_dir, str(token), str(int(uid))],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-            start_new_session=True,
-        )
-    except OSError as exc:
-        return None, f"scan spawn failed: {type(exc).__name__}"
-    try:
-        out, _err = proc.communicate(timeout=max(0.05, float(timeout)))
-    except subprocess.TimeoutExpired:
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except OSError:
-            try:
-                proc.kill()
-            except OSError:
-                pass
-        try:
-            proc.communicate(timeout=2)
-        except Exception:
-            pass
-        return None, "scan_timeout"
-    if proc.returncode != 0:
-        return None, f"scan_rc_{proc.returncode}"
-    try:
-        doc = json.loads((out or "").strip().splitlines()[-1])
-        if not isinstance(doc, dict) or doc.get("ok") is not True:
-            return None, "scan_not_ok"
-        raw_scan = doc.get("scan")
-        if not isinstance(raw_scan, dict):
-            return None, "scan_missing"
-        state = raw_scan.get("state")
-        if state not in ("present", "absent", "unknown"):
-            return None, "scan_bad_state"
-        out_procs = {}
-        for key, value in (raw_scan.get("procs") or {}).items():
-            if not isinstance(value, dict):
-                continue
-            try:
-                pid = int(key)
-                out_procs[pid] = {
-                    "pid": pid, "state": value["state"], "ppid": int(value["ppid"]),
-                    "pgrp": int(value["pgrp"]), "session": int(value["session"]),
-                    "start_ticks": int(value["start_ticks"]),
-                }
-            except (KeyError, TypeError, ValueError):
-                continue
-        unknown = []
-        for value in raw_scan.get("unknown") or []:
-            if not isinstance(value, dict):
-                continue
-            try:
-                unknown.append({
-                    "pid": int(value["pid"]), "start_ticks": int(value["start_ticks"]),
-                    "state": str(value.get("state") or ""), "ppid": int(value.get("ppid", 0)),
-                    "pgrp": int(value.get("pgrp", 0)), "session": int(value.get("session", 0)),
-                    "reason": str(value.get("reason") or "environ_unreadable"),
-                })
-            except (KeyError, TypeError, ValueError):
-                continue
-        scan = {"state": state, "procs": out_procs, "unknown": unknown,
-                "error": raw_scan.get("error")}
-        return scan, None
-    except Exception as exc:
-        return None, f"scan_parse_{type(exc).__name__}"
+ Returns (scan, None) on success, where scan is the tri-state dict from
+ token_processes, or (None, reason) if the child failed or the limit expired.
+ A scan that does not return is never treated as empty.
+ """
+ if uid is None:
+  uid = os.getuid()
+ py = str(python_path or LOCAL_INTERPRETER)
+ if not os.path.isfile(py) or not os.access(py, os.X_OK):
+  return None, f"local interpreter missing: {py}"
+ local_dir = str(Path(__file__).resolve().parent)
+ try:
+  proc = subprocess.Popen(
+   [py, "-B", "-c", _SCAN_CHILD, local_dir, str(token), str(int(uid))],
+   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+   start_new_session=True,
+  )
+ except OSError as exc:
+  return None, f"scan spawn failed: {type(exc).__name__}"
+ try:
+  out, _err = proc.communicate(timeout=max(0.05, float(timeout)))
+ except subprocess.TimeoutExpired:
+  try:
+   os.killpg(proc.pid, signal.SIGKILL)
+  except OSError:
+   try:
+    proc.kill()
+   except OSError:
+    pass
+  try:
+   proc.communicate(timeout=2)
+  except Exception:
+   pass
+  return None, "scan_timeout"
+ if proc.returncode != 0:
+  return None, f"scan_rc_{proc.returncode}"
+ try:
+  doc = json.loads((out or "").strip().splitlines()[-1])
+  if not isinstance(doc, dict) or doc.get("ok") is not True:
+   return None, "scan_not_ok"
+  raw_scan = doc.get("scan")
+  if not isinstance(raw_scan, dict):
+   return None, "scan_missing"
+  state = raw_scan.get("state")
+  if state not in ("present", "absent", "unknown"):
+   return None, "scan_bad_state"
+  out_procs = {}
+  for key, value in (raw_scan.get("procs") or {}).items():
+   if not isinstance(value, dict):
+    continue
+   try:
+    pid = int(key)
+    out_procs[pid] = {
+     "pid": pid, "state": value["state"], "ppid": int(value["ppid"]),
+     "pgrp": int(value["pgrp"]), "session": int(value["session"]),
+     "start_ticks": int(value["start_ticks"]),
+    }
+   except (KeyError, TypeError, ValueError):
+    continue
+  unknown = []
+  for value in raw_scan.get("unknown") or []:
+   if not isinstance(value, dict):
+    continue
+   try:
+    unknown.append({
+     "pid": int(value["pid"]), "start_ticks": int(value["start_ticks"]),
+     "state": str(value.get("state") or ""), "ppid": int(value.get("ppid", 0)),
+     "pgrp": int(value.get("pgrp", 0)), "session": int(value.get("session", 0)),
+     "reason": str(value.get("reason") or "environ_unreadable"),
+    })
+   except (KeyError, TypeError, ValueError):
+    continue
+  scan = {"state": state, "procs": out_procs, "unknown": unknown,
+    "error": raw_scan.get("error")}
+  return scan, None
+ except Exception as exc:
+  return None, f"scan_parse_{type(exc).__name__}"
 
 ##### allocation_common.py 370-467
 def classify_unknown_links(scan, state: dict, known_procs: dict | None = None):
-    """Link unknown own live pids to the allocation by recorded identity.
+ """Link unknown own live pids to the allocation by recorded identity.
 
-    Returns (linked, unlinked).  An unknown process is linked only when its
-    pid/start ticks, parent, process group or session matches a recorded
-    service/watchdog or a known allocation process.  Unlinked unknown processes
-    are never signalled just because their environment was unreadable.
-    """
-    unknown = list((scan or {}).get("unknown") or []) if isinstance(scan, dict) else []
-    if not unknown:
-        return [], []
-    roots: dict[int, int | None] = {}
-    group_ids: set[int] = set()
-    session_ids: set[int] = set()
-    known_procs = known_procs or {}
-    for pid, info in known_procs.items():
-        try:
-            ipid = int(pid)
-        except (TypeError, ValueError):
-            continue
-        if not isinstance(info, dict):
-            continue
-        ticks = info.get("start_ticks")
-        roots[ipid] = int(ticks) if type(ticks) is int else None
-        for key, bucket in (("pgrp", group_ids), ("session", session_ids)):
-            val = info.get(key)
-            if type(val) is int and val > 0:
-                bucket.add(val)
-        group_ids.add(ipid)
-        session_ids.add(ipid)
-    for item in state.get("services") or []:
-        if not isinstance(item, dict):
-            continue
-        pid, ticks = item.get("pid"), item.get("start_ticks")
-        if type(pid) is int and pid > 0:
-            roots.setdefault(pid, int(ticks) if type(ticks) is int else None)
-            group_ids.add(pid)
-            session_ids.add(pid)
-    wd = state.get("watchdog") if isinstance(state.get("watchdog"), dict) else {}
-    if wd:
-        pid, ticks = wd.get("pid"), wd.get("start_ticks")
-        if type(pid) is int and pid > 0:
-            roots.setdefault(pid, int(ticks) if type(ticks) is int else None)
-            group_ids.add(pid)
-            session_ids.add(pid)
-    roots_set = set(roots)
+ Returns (linked, unlinked).  An unknown process is linked only when its
+ pid/start ticks, parent, process group or session matches a recorded
+ service/watchdog or a known allocation process.  Unlinked unknown processes
+ are never signalled just because their environment was unreadable.
+ """
+ unknown = list((scan or {}).get("unknown") or []) if isinstance(scan, dict) else []
+ if not unknown:
+  return [], []
+ roots: dict[int, int | None] = {}
+ group_ids: set[int] = set()
+ session_ids: set[int] = set()
+ known_procs = known_procs or {}
+ for pid, info in known_procs.items():
+  try:
+   ipid = int(pid)
+  except (TypeError, ValueError):
+   continue
+  if not isinstance(info, dict):
+   continue
+  ticks = info.get("start_ticks")
+  roots[ipid] = int(ticks) if type(ticks) is int else None
+  for key, bucket in (("pgrp", group_ids), ("session", session_ids)):
+   val = info.get(key)
+   if type(val) is int and val > 0:
+    bucket.add(val)
+  group_ids.add(ipid)
+  session_ids.add(ipid)
+ for item in state.get("services") or []:
+  if not isinstance(item, dict):
+   continue
+  pid, ticks = item.get("pid"), item.get("start_ticks")
+  if type(pid) is int and pid > 0:
+   roots.setdefault(pid, int(ticks) if type(ticks) is int else None)
+   group_ids.add(pid)
+   session_ids.add(pid)
+ wd = state.get("watchdog") if isinstance(state.get("watchdog"), dict) else {}
+ if wd:
+  pid, ticks = wd.get("pid"), wd.get("start_ticks")
+  if type(pid) is int and pid > 0:
+   roots.setdefault(pid, int(ticks) if type(ticks) is int else None)
+   group_ids.add(pid)
+   session_ids.add(pid)
+ roots_set = set(roots)
 
-    def parent_linked(pid: int) -> bool:
-        cur = pid
-        for _ in range(16):
-            info = proc_stat(cur)
-            if info is None:
-                return False
-            ppid = int(info.get("ppid") or 0)
-            if ppid in roots_set:
-                rec_ticks = roots.get(ppid)
-                pinfo = proc_stat(ppid)
-                if rec_ticks is None or (pinfo is not None and pinfo["start_ticks"] == rec_ticks):
-                    return True
-            if ppid <= 1 or ppid == cur:
-                return False
-            cur = ppid
-        return False
+ def parent_linked(pid: int) -> bool:
+  cur = pid
+  for _ in range(16):
+   info = proc_stat(cur)
+   if info is None:
+    return False
+   ppid = int(info.get("ppid") or 0)
+   if ppid in roots_set:
+    rec_ticks = roots.get(ppid)
+    pinfo = proc_stat(ppid)
+    if rec_ticks is None or (pinfo is not None and pinfo["start_ticks"] == rec_ticks):
+     return True
+   if ppid <= 1 or ppid == cur:
+    return False
+   cur = ppid
+  return False
 
-    linked: list[dict] = []
-    unlinked: list[dict] = []
-    for item in unknown:
-        if not isinstance(item, dict):
-            continue
-        try:
-            pid = int(item.get("pid"))
-        except (TypeError, ValueError):
-            unlinked.append(item)
-            continue
-        ticks = item.get("start_ticks")
-        is_linked = False
-        if pid in roots:
-            rec = roots[pid]
-            if rec is None or ticks is None or int(ticks) == rec:
-                is_linked = True
-        if not is_linked:
-            ppid = item.get("ppid")
-            if type(ppid) is int and ppid in roots_set:
-                rec = roots.get(ppid)
-                pinfo = proc_stat(ppid)
-                if rec is None or (pinfo is not None and pinfo["start_ticks"] == rec):
-                    is_linked = True
-        if not is_linked and item.get("pgrp") in group_ids:
-            is_linked = True
-        if not is_linked and item.get("session") in session_ids:
-            is_linked = True
-        if not is_linked and parent_linked(pid):
-            is_linked = True
-        if is_linked:
-            linked.append(item)
-        else:
-            unlinked.append(item)
-    return linked, unlinked
+ linked: list[dict] = []
+ unlinked: list[dict] = []
+ for item in unknown:
+  if not isinstance(item, dict):
+   continue
+  try:
+   pid = int(item.get("pid"))
+  except (TypeError, ValueError):
+   unlinked.append(item)
+   continue
+  ticks = item.get("start_ticks")
+  is_linked = False
+  if pid in roots:
+   rec = roots[pid]
+   if rec is None or ticks is None or int(ticks) == rec:
+    is_linked = True
+  if not is_linked:
+   ppid = item.get("ppid")
+   if type(ppid) is int and ppid in roots_set:
+    rec = roots.get(ppid)
+    pinfo = proc_stat(ppid)
+    if rec is None or (pinfo is not None and pinfo["start_ticks"] == rec):
+     is_linked = True
+  if not is_linked and item.get("pgrp") in group_ids:
+   is_linked = True
+  if not is_linked and item.get("session") in session_ids:
+   is_linked = True
+  if not is_linked and parent_linked(pid):
+   is_linked = True
+  if is_linked:
+   linked.append(item)
+  else:
+   unlinked.append(item)
+ return linked, unlinked
 
 ######## POINT 5 request ceiling
 
 ##### a4_campaign_runner.py 267-285
 class _RequestMeter:
-    """Debit every LLM send before it is dispatched; cap sends per campaign."""
+ """Debit every LLM send before it is dispatched; cap sends per campaign."""
 
-    def __init__(self, guard: BudgetGuard, max_sends: int | None):
-        self.guard = guard
-        self.max_sends = None if max_sends is None else int(max_sends)
-        self.sent = 0
-        self.last_seed: int | None = None
+ def __init__(self, guard: BudgetGuard, max_sends: int | None):
+  self.guard = guard
+  self.max_sends = None if max_sends is None else int(max_sends)
+  self.sent = 0
+  self.last_seed: int | None = None
 
-    def before_send(self) -> None:
-        if self.max_sends is not None and self.sent >= self.max_sends:
-            raise BudgetStop("manager_requests")
-        self.guard.check("manager_request")
-        self.guard.charge("manager_request", 0.0, 1)
-        self.sent += 1
+ def before_send(self) -> None:
+  if self.max_sends is not None and self.sent >= self.max_sends:
+   raise BudgetStop("manager_requests")
+  self.guard.check("manager_request")
+  self.guard.charge("manager_request", 0.0, 1)
+  self.sent += 1
 
-    def after_send(self, seconds: float) -> None:
-        if self.guard.enabled:
-            self.guard.last_operation_s = max(0.0, float(seconds))
+ def after_send(self, seconds: float) -> None:
+  if self.guard.enabled:
+   self.guard.last_operation_s = max(0.0, float(seconds))
 
 ##### a4_campaign_runner.py 288-314
 class _MeteredLLM:
-    """Wrap the proposer client below the frozen harness retry loop."""
+ """Wrap the proposer client below the frozen harness retry loop."""
 
-    def __init__(self, inner: Any, meter: _RequestMeter):
-        self._inner = inner
-        self._meter = meter
-        original = getattr(inner, "invoke", None)
-        if callable(original):
-            @functools.wraps(original)
-            def invoke(*args, **kwargs):
-                if type(kwargs.get("seed")) is int:
-                    self._meter.last_seed = kwargs["seed"]
-                self._meter.before_send()
-                t0 = time.monotonic()
-                try:
-                    return original(*args, **kwargs)
-                finally:
-                    self._meter.after_send(time.monotonic() - t0)
-            self.invoke = invoke
+ def __init__(self, inner: Any, meter: _RequestMeter):
+  self._inner = inner
+  self._meter = meter
+  original = getattr(inner, "invoke", None)
+  if callable(original):
+   @functools.wraps(original)
+   def invoke(*args, **kwargs):
+    if type(kwargs.get("seed")) is int:
+     self._meter.last_seed = kwargs["seed"]
+    self._meter.before_send()
+    t0 = time.monotonic()
+    try:
+     return original(*args, **kwargs)
+    finally:
+     self._meter.after_send(time.monotonic() - t0)
+   self.invoke = invoke
 
-    def __getattr__(self, name: str):
-        if name in ("_inner", "_meter") or name.startswith("__"):
-            raise AttributeError(name)
-        inner = self.__dict__.get("_inner")
-        if inner is None:
-            raise AttributeError(name)
-        return getattr(inner, name)
+ def __getattr__(self, name: str):
+  if name in ("_inner", "_meter") or name.startswith("__"):
+   raise AttributeError(name)
+  inner = self.__dict__.get("_inner")
+  if inner is None:
+   raise AttributeError(name)
+  return getattr(inner, name)
 
-##### a4_campaign_runner.py 317-398
+##### a4_campaign_runner.py 317-404
 class _BudgetedManager:
-    """Check and charge every proposer send (the harness calls ``propose_next_trial``)."""
+ """Check and charge every proposer send (the harness calls ``propose_next_trial``)."""
 
-    def __init__(self, inner: Any, guard: BudgetGuard,
-                 max_sends: int | None = A.LLM_CAP,
-                 record_sends: Callable[[Any, dict], None] | None = None):
-        self._inner = inner
-        self._guard = guard
-        self._max_sends = max_sends
-        self._meter = _RequestMeter(guard, max_sends)
-        self._metered = False
-        resolve = getattr(inner, "_resolve_llm", None)
-        # The harness uses an injected client directly and resolves one only without it.
-        if getattr(inner, "_injected_llm", None) is not None:
-            try:
-                inner._injected_llm = _MeteredLLM(inner._injected_llm, self._meter)
-                self._metered = True
-            except Exception:
-                self._metered = False
-        elif callable(resolve):
-            def wrapped_resolve(*args, **kwargs):
-                if type(kwargs.get("seed")) is int:
-                    self._meter.last_seed = kwargs["seed"]
-                llm = resolve(*args, **kwargs)
-                return _MeteredLLM(llm, self._meter) if llm is not None else llm
-            try:
-                inner._resolve_llm = wrapped_resolve
-                self._metered = True
-            except Exception:
-                self._metered = False
-        call = inner.propose_next_trial
+ def __init__(self, inner: Any, guard: BudgetGuard,
+     max_sends: int | None = A.LLM_CAP,
+     record_sends: Callable[[Any, dict], None] | None = None):
+  self._inner = inner
+  self._guard = guard
+  self._max_sends = max_sends
+  self._meter = _RequestMeter(guard, max_sends)
+  self._metered = False
+  # Deterministic managers make no LLM send; the harness does not charge them.
+  self._deterministic = bool(getattr(inner, "deterministic", False))
+  resolve = getattr(inner, "_resolve_llm", None)
+  # The harness uses an injected client directly and resolves one only without it.
+  if self._deterministic:
+   pass
+  elif getattr(inner, "_injected_llm", None) is not None:
+   try:
+    inner._injected_llm = _MeteredLLM(inner._injected_llm, self._meter)
+    self._metered = True
+   except Exception:
+    self._metered = False
+  elif callable(resolve):
+   def wrapped_resolve(*args, **kwargs):
+    if type(kwargs.get("seed")) is int:
+     self._meter.last_seed = kwargs["seed"]
+    llm = resolve(*args, **kwargs)
+    return _MeteredLLM(llm, self._meter) if llm is not None else llm
+   try:
+    inner._resolve_llm = wrapped_resolve
+    self._metered = True
+   except Exception:
+    self._metered = False
+  call = inner.propose_next_trial
 
-        # wraps() keeps the signature: the harness reads it to see whether the manager
-        # takes ``revision_feedback``.
-        @functools.wraps(call)
-        def propose_next_trial(*args, **kwargs):
-            if self._metered:
-                before = self._meter.sent
-                try:
-                    return call(*args, **kwargs)
-                except Exception:
-                    raise  # the harness records these attempts itself
-                except BaseException as exc:
-                    # A ceiling passes the harness retry loop without its attempt log:
-                    # the sends already made for this proposal are recorded here.
-                    sends = self._meter.sent - before
-                    if sends > 0 and record_sends is not None:
-                        record_sends(args[0] if args else kwargs.get("status"), {
-                            "error_type": type(exc).__name__,
-                            "error": "ended before a reply was accepted",
-                            "transport_attempts": [
-                                {"attempt": i, "error_class": "reply_not_accepted"}
-                                for i in range(1, sends + 1)],
-                            "seed": self._meter.last_seed})
-                    raise
-            if self._meter.max_sends is not None \
-                    and self._meter.sent >= self._meter.max_sends:
-                raise BudgetStop("manager_requests")
-            guard.check("manager_request")
-            guard.charge("manager_request", 0.0, 1)
-            self._meter.sent += 1
-            t0 = time.monotonic()
-            extra_requests = 0
-            try:
-                return call(*args, **kwargs)
-            except Exception as exc:
-                attempts = getattr(exc, "llm_call_attempts", None)
-                if isinstance(attempts, list):
-                    extra_requests = max(0, max(1, len(attempts)) - 1)
-                raise
-            finally:
-                elapsed = time.monotonic() - t0
-                if extra_requests:
-                    guard.charge("manager_request", elapsed, extra_requests)
-                    self._meter.sent += extra_requests
-                else:
-                    self._meter.after_send(elapsed)
+  # wraps() keeps the signature: the harness reads it to see whether the manager
+  # takes ``revision_feedback``.
+  @functools.wraps(call)
+  def propose_next_trial(*args, **kwargs):
+   if self._deterministic:
+    return call(*args, **kwargs)
+   if self._metered:
+    before = self._meter.sent
+    try:
+     return call(*args, **kwargs)
+    except Exception:
+     raise  # the harness records these attempts itself
+    except BaseException as exc:
+     # A ceiling passes the harness retry loop without its attempt log:
+     # the sends already made for this proposal are recorded here.
+     sends = self._meter.sent - before
+     if sends > 0 and record_sends is not None:
+      record_sends(args[0] if args else kwargs.get("status"), {
+       "error_type": type(exc).__name__,
+       "error": "ended before a reply was accepted",
+       "transport_attempts": [
+        {"attempt": i, "error_class": "reply_not_accepted"}
+        for i in range(1, sends + 1)],
+       "seed": self._meter.last_seed})
+     raise
+   if self._meter.max_sends is not None \
+     and self._meter.sent >= self._meter.max_sends:
+    raise BudgetStop("manager_requests")
+   guard.check("manager_request")
+   guard.charge("manager_request", 0.0, 1)
+   self._meter.sent += 1
+   t0 = time.monotonic()
+   extra_requests = 0
+   try:
+    return call(*args, **kwargs)
+   except Exception as exc:
+    attempts = getattr(exc, "llm_call_attempts", None)
+    if isinstance(attempts, list):
+     extra_requests = max(0, max(1, len(attempts)) - 1)
+    raise
+   finally:
+    elapsed = time.monotonic() - t0
+    if extra_requests:
+     guard.charge("manager_request", elapsed, extra_requests)
+     self._meter.sent += extra_requests
+    else:
+     self._meter.after_send(elapsed)
 
-        self.propose_next_trial = propose_next_trial
+  self.propose_next_trial = propose_next_trial
 
-    def __getattr__(self, name: str):
-        return getattr(self._inner, name)
+ def __getattr__(self, name: str):
+  return getattr(self._inner, name)
 
-##### a4_campaign_runner.py 922-925
+##### a4_campaign_runner.py 928-931
 def _event_attempt_count(event: Mapping[str, Any]) -> int:
-    payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
-    attempts = payload.get("transport_attempts")
-    return max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
+ payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+ attempts = payload.get("transport_attempts")
+ return max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
 
-##### a4_campaign_runner.py 938-943
+##### a4_campaign_runner.py 944-949
 def _event_request_count(events: list[dict]) -> int:
-    total = 0
-    for event in events:
-        if event.get("event_type") in ("llm_call", "llm_call_failed"):
-            total += _event_attempt_count(event)
-    return total
+ total = 0
+ for event in events:
+  if event.get("event_type") in ("llm_call", "llm_call_failed"):
+   total += _event_attempt_count(event)
+ return total
 
 ######## POINT 6 audit CPU
 
@@ -1354,627 +1384,627 @@ AUDIT_REPEAT_CPU_S_PER_FIT = 8.0
 
 ##### a4_audit_runner.py 277-642
 def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
-                      thread_vars: Mapping[str, str] | None = None) -> dict:
-    """Run one fit in its own process group on one CPU under a fixed CPU limit.
+       thread_vars: Mapping[str, str] | None = None) -> dict:
+ """Run one fit in its own process group on one CPU under a fixed CPU limit.
 
-    One CPU affinity makes group CPU time at most its wall time; a second guard
-    process outside the fit group kills it by wall clock if the monitor is late.
-    Returns {"kind": "ok"|"error"|"limit", "value": result|exception, "cpu_seconds": float}.
-    """
-    limit_s = float(limit_s)
-    if not math.isfinite(limit_s) or limit_s <= 0:
-        raise AuditRunError("audit fit limit must be positive and finite")
-    fd, tmp_name = tempfile.mkstemp(prefix="a4-audit-", suffix=".pickle")
-    os.close(fd)
-    rfd, wfd = os.pipe()
-    target_cpu = None
-    if sys.platform.startswith("linux") and hasattr(os, "sched_getaffinity"):
-        try:
-            allowed = sorted(os.sched_getaffinity(0))
-            target_cpu = allowed[0] if allowed else None
-        except OSError:
-            target_cpu = None
-    previous_subreaper = _subreaper_get()
-    subreaper_ok = _subreaper_set(True)
-    try:
-        pid = os.fork()
-    except OSError as exc:
-        os.close(rfd)
-        os.close(wfd)
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-        if subreaper_ok:
-            _subreaper_set(bool(previous_subreaper))
-        raise AuditRunError("audit fit process could not be created") from exc
-    if pid == 0:
-        os.close(rfd)
-        try:
-            os.setsid()
-        except OSError:
-            try:
-                os.write(wfd, b"setsid_fail")
-            except OSError:
-                pass
-            os._exit(1)
-        try:
-            os.write(wfd, b"ok")
-        except OSError:
-            os._exit(1)
-        os.close(wfd)
-        backstop = max(1, int(math.ceil(float(limit_s))))
-        try:
-            resource.setrlimit(resource.RLIMIT_CPU, (backstop, backstop))
-        except (ValueError, OSError):
-            os._exit(2)
-        if sys.platform.startswith("linux") and hasattr(os, "sched_setaffinity"):
-            if target_cpu is None:
-                os._exit(2)
-            try:
-                os.sched_setaffinity(0, {int(target_cpu)})
-            except OSError:
-                os._exit(2)
-        if thread_vars is not None:
-            os.environ.update({str(k): str(v) for k, v in thread_vars.items()})
-        try:
-            payload = ("ok", fn(*args, **kwargs))
-            try:
-                pickle.dumps(payload)
-            except Exception:
-                payload = ("error", "AuditRunError", "audit fit result is not picklable", None)
-        except BaseException as exc:  # noqa: BLE001 - propagate to parent
-            payload = ("error", type(exc).__name__, str(exc),
-                       getattr(exc, "stop_class", None))
-        try:
-            with open(tmp_name, "wb") as fh:
-                pickle.dump(payload, fh, protocol=pickle.HIGHEST_PROTOCOL)
-                fh.flush()
-                os.fsync(fh.fileno())
-        except BaseException:
-            pass
-        os._exit(0)
-    os.close(wfd)
-    handshake = b""
-    try:
-        try:
-            ready, _, _ = select.select([rfd], [], [], HANDSHAKE_WAIT_S)
-            handshake = os.read(rfd, 32) if ready else b""
-        except BaseException:
-            ended = _end_unconfirmed_fit(pid)
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-            if subreaper_ok:
-                _subreaper_set(bool(previous_subreaper))
-            raise AuditRunError("audit fit handshake failed"
-                                + ("" if ended else "; child end not confirmed")) from None
-    finally:
-        try:
-            os.close(rfd)
-        except OSError:
-            pass
-    if handshake != b"ok":
-        ended = _end_unconfirmed_fit(pid)
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-        if subreaper_ok:
-            _subreaper_set(bool(previous_subreaper))
-        raise AuditRunError("audit fit process group could not be created"
-                            + ("" if ended else "; child end not confirmed"))
+ One CPU affinity makes group CPU time at most its wall time; a second guard
+ process outside the fit group kills it by wall clock if the monitor is late.
+ Returns {"kind": "ok"|"error"|"limit", "value": result|exception, "cpu_seconds": float}.
+ """
+ limit_s = float(limit_s)
+ if not math.isfinite(limit_s) or limit_s <= 0:
+  raise AuditRunError("audit fit limit must be positive and finite")
+ fd, tmp_name = tempfile.mkstemp(prefix="a4-audit-", suffix=".pickle")
+ os.close(fd)
+ rfd, wfd = os.pipe()
+ target_cpu = None
+ if sys.platform.startswith("linux") and hasattr(os, "sched_getaffinity"):
+  try:
+   allowed = sorted(os.sched_getaffinity(0))
+   target_cpu = allowed[0] if allowed else None
+  except OSError:
+   target_cpu = None
+ previous_subreaper = _subreaper_get()
+ subreaper_ok = _subreaper_set(True)
+ try:
+  pid = os.fork()
+ except OSError as exc:
+  os.close(rfd)
+  os.close(wfd)
+  try:
+   os.unlink(tmp_name)
+  except OSError:
+   pass
+  if subreaper_ok:
+   _subreaper_set(bool(previous_subreaper))
+  raise AuditRunError("audit fit process could not be created") from exc
+ if pid == 0:
+  os.close(rfd)
+  try:
+   os.setsid()
+  except OSError:
+   try:
+    os.write(wfd, b"setsid_fail")
+   except OSError:
+    pass
+   os._exit(1)
+  try:
+   os.write(wfd, b"ok")
+  except OSError:
+   os._exit(1)
+  os.close(wfd)
+  backstop = max(1, int(math.ceil(float(limit_s))))
+  try:
+   resource.setrlimit(resource.RLIMIT_CPU, (backstop, backstop))
+  except (ValueError, OSError):
+   os._exit(2)
+  if sys.platform.startswith("linux") and hasattr(os, "sched_setaffinity"):
+   if target_cpu is None:
+    os._exit(2)
+   try:
+    os.sched_setaffinity(0, {int(target_cpu)})
+   except OSError:
+    os._exit(2)
+  if thread_vars is not None:
+   os.environ.update({str(k): str(v) for k, v in thread_vars.items()})
+  try:
+   payload = ("ok", fn(*args, **kwargs))
+   try:
+    pickle.dumps(payload)
+   except Exception:
+    payload = ("error", "AuditRunError", "audit fit result is not picklable", None)
+  except BaseException as exc:  # noqa: BLE001 - propagate to parent
+   payload = ("error", type(exc).__name__, str(exc),
+        getattr(exc, "stop_class", None))
+  try:
+   with open(tmp_name, "wb") as fh:
+    pickle.dump(payload, fh, protocol=pickle.HIGHEST_PROTOCOL)
+    fh.flush()
+    os.fsync(fh.fileno())
+  except BaseException:
+   pass
+  os._exit(0)
+ os.close(wfd)
+ handshake = b""
+ try:
+  try:
+   ready, _, _ = select.select([rfd], [], [], HANDSHAKE_WAIT_S)
+   handshake = os.read(rfd, 32) if ready else b""
+  except BaseException:
+   ended = _end_unconfirmed_fit(pid)
+   try:
+    os.unlink(tmp_name)
+   except OSError:
+    pass
+   if subreaper_ok:
+    _subreaper_set(bool(previous_subreaper))
+   raise AuditRunError("audit fit handshake failed"
+        + ("" if ended else "; child end not confirmed")) from None
+ finally:
+  try:
+   os.close(rfd)
+  except OSError:
+   pass
+ if handshake != b"ok":
+  ended = _end_unconfirmed_fit(pid)
+  try:
+   os.unlink(tmp_name)
+  except OSError:
+   pass
+  if subreaper_ok:
+   _subreaper_set(bool(previous_subreaper))
+  raise AuditRunError("audit fit process group could not be created"
+       + ("" if ended else "; child end not confirmed"))
 
-    mm = mmap.mmap(-1, _GUARD_STRUCT.size)
-    started = time.monotonic()
-    last_obs_time = started
-    last_obs_cpu = 0.0
-    _guard_pack(mm, last_obs_time, last_obs_cpu, 0, 0)
-    try:
-        guard_pid = os.fork()
-    except OSError:
-        _end_unconfirmed_fit(pid)
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-        try:
-            mm.close()
-        except Exception:
-            pass
-        if subreaper_ok:
-            _subreaper_set(bool(previous_subreaper))
-        raise AuditRunError("audit fit guard process could not be created")
-    stop_at = float(limit_s) - min(float(AUDIT_CPU_GUARD_S), 0.5 * float(limit_s))
-    if guard_pid == 0:
-        try:
-            while True:
-                t, cpu, done, _fired = _guard_read(mm)
-                if done:
-                    os._exit(0)
-                remaining = max(0.0, stop_at - max(0.0, min(float(cpu), stop_at)))
-                deadline = float(t) + remaining
-                if time.monotonic() >= deadline:
-                    try:
-                        alive = _group_alive(pid)
-                    except AuditRunError:
-                        alive = True
-                    if alive:
-                        _guard_pack(mm, t, cpu, 0, 1)
-                        _kill_group(pid)
-                    os._exit(0)
-                time.sleep(min(0.01, max(0.001, deadline - time.monotonic())))
-        except BaseException:
-            try:
-                _kill_group(pid)
-            except Exception:
-                pass
-            os._exit(0)
+ mm = mmap.mmap(-1, _GUARD_STRUCT.size)
+ started = time.monotonic()
+ last_obs_time = started
+ last_obs_cpu = 0.0
+ _guard_pack(mm, last_obs_time, last_obs_cpu, 0, 0)
+ try:
+  guard_pid = os.fork()
+ except OSError:
+  _end_unconfirmed_fit(pid)
+  try:
+   os.unlink(tmp_name)
+  except OSError:
+   pass
+  try:
+   mm.close()
+  except Exception:
+   pass
+  if subreaper_ok:
+   _subreaper_set(bool(previous_subreaper))
+  raise AuditRunError("audit fit guard process could not be created")
+ stop_at = float(limit_s) - min(float(AUDIT_CPU_GUARD_S), 0.5 * float(limit_s))
+ if guard_pid == 0:
+  try:
+   while True:
+    t, cpu, done, _fired = _guard_read(mm)
+    if done:
+     os._exit(0)
+    remaining = max(0.0, stop_at - max(0.0, min(float(cpu), stop_at)))
+    deadline = float(t) + remaining
+    if time.monotonic() >= deadline:
+     try:
+      alive = _group_alive(pid)
+     except AuditRunError:
+      alive = True
+     if alive:
+      _guard_pack(mm, t, cpu, 0, 1)
+      _kill_group(pid)
+     os._exit(0)
+    time.sleep(min(0.01, max(0.001, deadline - time.monotonic())))
+  except BaseException:
+   try:
+    _kill_group(pid)
+   except Exception:
+    pass
+   os._exit(0)
 
-    status = None
-    rusage = None
-    fit_done = False
-    guard_reaped = False
-    guard_fired = False
-    descendant_cpu = 0.0
-    peak_cpu = 0.0
+ status = None
+ rusage = None
+ fit_done = False
+ guard_reaped = False
+ guard_fired = False
+ descendant_cpu = 0.0
+ peak_cpu = 0.0
+ unread = 0
+ limit_hit = False
+ accounting_failed = False
+ parent_killed = False
+
+ def _reap_once() -> None:
+  nonlocal status, rusage, fit_done, guard_reaped, descendant_cpu
+  if sys.platform.startswith("linux") and subreaper_ok:
+   while True:
+    try:
+     done, st, ru = os.wait4(-1, os.WNOHANG)
+    except ChildProcessError:
+     break
+    if done == 0:
+     break
+    if done == pid:
+     status, rusage = st, ru
+     fit_done = True
+    elif done == guard_pid:
+     guard_reaped = True
+    else:
+     descendant_cpu += float(ru.ru_utime + ru.ru_stime)
+  elif not fit_done:
+   try:
+    done, st, ru = os.wait4(pid, os.WNOHANG)
+   except ChildProcessError:
+    done, st, ru = pid, 0, None
+   if done == pid:
+    status, rusage = st, ru
+    fit_done = True
+
+ try:
+  while True:
+   _reap_once()
+   if fit_done:
+    break
+   _t, _c, _d, fired_flag = _guard_read(mm)
+   if fired_flag:
+    guard_fired = True
+    limit_hit = True
+    break
+   cpu = _group_cpu_seconds(pid)
+   if cpu is None:
+    unread += 1
+   else:
     unread = 0
-    limit_hit = False
-    accounting_failed = False
-    parent_killed = False
+    if float(cpu) > peak_cpu:
+     peak_cpu = float(cpu)
+    last_obs_time = time.monotonic()
+    last_obs_cpu = peak_cpu if peak_cpu > float(cpu) else float(cpu)
+    _t, _c, _d, fired_flag = _guard_read(mm)
+    if fired_flag:
+     guard_fired = True
+     limit_hit = True
+     break
+    _guard_pack(mm, last_obs_time, last_obs_cpu, 0, 0)
+   _t, _c, _d, fired_flag = _guard_read(mm)
+   if fired_flag:
+    guard_fired = True
+    limit_hit = True
+    break
+   if unread >= 3:
+    accounting_failed = True
+    break
+   if cpu is not None and float(cpu) >= stop_at:
+    limit_hit = True
+    parent_killed = True
+    _kill_group(pid)
+    break
+   time.sleep(0.005)
 
-    def _reap_once() -> None:
-        nonlocal status, rusage, fit_done, guard_reaped, descendant_cpu
-        if sys.platform.startswith("linux") and subreaper_ok:
-            while True:
-                try:
-                    done, st, ru = os.wait4(-1, os.WNOHANG)
-                except ChildProcessError:
-                    break
-                if done == 0:
-                    break
-                if done == pid:
-                    status, rusage = st, ru
-                    fit_done = True
-                elif done == guard_pid:
-                    guard_reaped = True
-                else:
-                    descendant_cpu += float(ru.ru_utime + ru.ru_stime)
-        elif not fit_done:
-            try:
-                done, st, ru = os.wait4(pid, os.WNOHANG)
-            except ChildProcessError:
-                done, st, ru = pid, 0, None
-            if done == pid:
-                status, rusage = st, ru
-                fit_done = True
-
+  # End the fit group and reap every descendant before measuring.
+  uncertain = False
+  confirm_until = time.monotonic() + GROUP_END_WAIT_S
+  while True:
+   _reap_once()
+   try:
+    alive = _group_alive(pid)
+   except AuditRunError:
+    alive = True
+   if fit_done and not alive:
+    break
+   if alive and (fit_done or limit_hit or parent_killed or accounting_failed
+        or guard_fired or not fit_done):
+    _kill_group(pid)
+   if time.monotonic() >= confirm_until:
+    uncertain = True
+    break
+   time.sleep(0.005)
+  _t, _c, _d, fired_flag = _guard_read(mm)
+  if fired_flag:
+   guard_fired = True
+   limit_hit = True
+  # Signal the guard to exit and reap it without a blocking wait.
+  _guard_pack(mm, last_obs_time, last_obs_cpu, 1, 1 if guard_fired else 0)
+  guard_until = time.monotonic() + 1.0
+  while not guard_reaped and time.monotonic() < guard_until:
+   _reap_once()
+   if not (sys.platform.startswith("linux") and subreaper_ok):
     try:
-        while True:
-            _reap_once()
-            if fit_done:
-                break
-            _t, _c, _d, fired_flag = _guard_read(mm)
-            if fired_flag:
-                guard_fired = True
-                limit_hit = True
-                break
-            cpu = _group_cpu_seconds(pid)
-            if cpu is None:
-                unread += 1
-            else:
-                unread = 0
-                if float(cpu) > peak_cpu:
-                    peak_cpu = float(cpu)
-                last_obs_time = time.monotonic()
-                last_obs_cpu = peak_cpu if peak_cpu > float(cpu) else float(cpu)
-                _t, _c, _d, fired_flag = _guard_read(mm)
-                if fired_flag:
-                    guard_fired = True
-                    limit_hit = True
-                    break
-                _guard_pack(mm, last_obs_time, last_obs_cpu, 0, 0)
-            _t, _c, _d, fired_flag = _guard_read(mm)
-            if fired_flag:
-                guard_fired = True
-                limit_hit = True
-                break
-            if unread >= 3:
-                accounting_failed = True
-                break
-            if cpu is not None and float(cpu) >= stop_at:
-                limit_hit = True
-                parent_killed = True
-                _kill_group(pid)
-                break
-            time.sleep(0.005)
+     done, _gst, _gru = os.wait4(guard_pid, os.WNOHANG)
+    except ChildProcessError:
+     done = guard_pid
+    if done == guard_pid:
+     guard_reaped = True
+   if not guard_reaped:
+    time.sleep(0.005)
+  if not guard_reaped:
+   try:
+    os.kill(guard_pid, signal.SIGKILL)
+   except OSError:
+    pass
+ finally:
+  try:
+   mm.close()
+  except Exception:
+   pass
+  if subreaper_ok:
+   _subreaper_set(bool(previous_subreaper))
 
-        # End the fit group and reap every descendant before measuring.
-        uncertain = False
-        confirm_until = time.monotonic() + GROUP_END_WAIT_S
-        while True:
-            _reap_once()
-            try:
-                alive = _group_alive(pid)
-            except AuditRunError:
-                alive = True
-            if fit_done and not alive:
-                break
-            if alive and (fit_done or limit_hit or parent_killed or accounting_failed
-                          or guard_fired or not fit_done):
-                _kill_group(pid)
-            if time.monotonic() >= confirm_until:
-                uncertain = True
-                break
-            time.sleep(0.005)
-        _t, _c, _d, fired_flag = _guard_read(mm)
-        if fired_flag:
-            guard_fired = True
-            limit_hit = True
-        # Signal the guard to exit and reap it without a blocking wait.
-        _guard_pack(mm, last_obs_time, last_obs_cpu, 1, 1 if guard_fired else 0)
-        guard_until = time.monotonic() + 1.0
-        while not guard_reaped and time.monotonic() < guard_until:
-            _reap_once()
-            if not (sys.platform.startswith("linux") and subreaper_ok):
-                try:
-                    done, _gst, _gru = os.wait4(guard_pid, os.WNOHANG)
-                except ChildProcessError:
-                    done = guard_pid
-                if done == guard_pid:
-                    guard_reaped = True
-            if not guard_reaped:
-                time.sleep(0.005)
-        if not guard_reaped:
-            try:
-                os.kill(guard_pid, signal.SIGKILL)
-            except OSError:
-                pass
-    finally:
-        try:
-            mm.close()
-        except Exception:
-            pass
-        if subreaper_ok:
-            _subreaper_set(bool(previous_subreaper))
+ if uncertain:
+  try:
+   os.unlink(tmp_name)
+  except OSError:
+   pass
+  raise AuditRunError("audit fit process group termination uncertain")
+ if accounting_failed:
+  try:
+   os.unlink(tmp_name)
+  except OSError:
+   pass
+  raise AuditRunError("audit fit CPU accounting unavailable")
 
-    if uncertain:
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-        raise AuditRunError("audit fit process group termination uncertain")
-    if accounting_failed:
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-        raise AuditRunError("audit fit CPU accounting unavailable")
+ now = time.monotonic()
+ elapsed_since_obs = max(0.0, now - last_obs_time)
+ fit_cpu = float(rusage.ru_utime + rusage.ru_stime) if rusage is not None else 0.0
+ measured = max(peak_cpu, fit_cpu + descendant_cpu)
+ if rusage is None:
+  cpu_seconds = max(float(limit_s), measured)
+ elif guard_fired or (elapsed_since_obs > 0.1 and not fit_done) or limit_hit:
+  possible = min(float(limit_s), last_obs_cpu + elapsed_since_obs)
+  cpu_seconds = max(measured, possible)
+ else:
+  cpu_seconds = measured
+ if limit_hit or guard_fired or cpu_seconds >= float(limit_s):
+  cpu_seconds = max(cpu_seconds, float(limit_s))
+  result = {"kind": "limit", "value": None, "cpu_seconds": cpu_seconds}
+ else:
+  try:
+   raw = Path(tmp_name).read_bytes()
+  except OSError:
+   raw = b""
+  if not raw:
+   try:
+    os.unlink(tmp_name)
+   except OSError:
+    pass
+   raise AuditRunError("audit fit ended without a result")
+  try:
+   payload = pickle.loads(raw)
+  except Exception as exc:  # noqa: BLE001
+   try:
+    os.unlink(tmp_name)
+   except OSError:
+    pass
+   raise AuditRunError("audit fit returned an unreadable result") from exc
+  if not isinstance(payload, tuple) or not payload:
+   try:
+    os.unlink(tmp_name)
+   except OSError:
+    pass
+   raise AuditRunError("audit fit returned an invalid result")
+  if payload[0] == "ok":
+   result = {"kind": "ok", "value": payload[1], "cpu_seconds": cpu_seconds}
+  elif payload[0] == "error":
+   name = str(payload[1]) if len(payload) > 1 else "AuditRunError"
+   message = str(payload[2]) if len(payload) > 2 else ""
+   if name == "AuditStop":
+    exc = G6.AuditStop(message)
+   elif name == "AuditBudgetStop":
+    exc = AuditBudgetStop(message)
+   elif name == "AuditRunError":
+    exc = AuditRunError(message)
+   else:
+    cls = type(name if name.isidentifier() else "AuditError", (Exception,), {})
+    exc = cls(message)
+   result = {"kind": "error", "value": exc, "cpu_seconds": cpu_seconds}
+  else:
+   try:
+    os.unlink(tmp_name)
+   except OSError:
+    pass
+   raise AuditRunError("audit fit returned an unknown payload")
+ try:
+  os.unlink(tmp_name)
+ except OSError:
+  pass
+ if result["kind"] == "limit":
+  raise _FitCpuLimit(cpu_seconds=result["cpu_seconds"])
+ return result
 
-    now = time.monotonic()
-    elapsed_since_obs = max(0.0, now - last_obs_time)
-    fit_cpu = float(rusage.ru_utime + rusage.ru_stime) if rusage is not None else 0.0
-    measured = max(peak_cpu, fit_cpu + descendant_cpu)
-    if rusage is None:
-        cpu_seconds = max(float(limit_s), measured)
-    elif guard_fired or (elapsed_since_obs > 0.1 and not fit_done) or limit_hit:
-        possible = min(float(limit_s), last_obs_cpu + elapsed_since_obs)
-        cpu_seconds = max(measured, possible)
-    else:
-        cpu_seconds = measured
-    if limit_hit or guard_fired or cpu_seconds >= float(limit_s):
-        cpu_seconds = max(cpu_seconds, float(limit_s))
-        result = {"kind": "limit", "value": None, "cpu_seconds": cpu_seconds}
-    else:
-        try:
-            raw = Path(tmp_name).read_bytes()
-        except OSError:
-            raw = b""
-        if not raw:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-            raise AuditRunError("audit fit ended without a result")
-        try:
-            payload = pickle.loads(raw)
-        except Exception as exc:  # noqa: BLE001
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-            raise AuditRunError("audit fit returned an unreadable result") from exc
-        if not isinstance(payload, tuple) or not payload:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-            raise AuditRunError("audit fit returned an invalid result")
-        if payload[0] == "ok":
-            result = {"kind": "ok", "value": payload[1], "cpu_seconds": cpu_seconds}
-        elif payload[0] == "error":
-            name = str(payload[1]) if len(payload) > 1 else "AuditRunError"
-            message = str(payload[2]) if len(payload) > 2 else ""
-            if name == "AuditStop":
-                exc = G6.AuditStop(message)
-            elif name == "AuditBudgetStop":
-                exc = AuditBudgetStop(message)
-            elif name == "AuditRunError":
-                exc = AuditRunError(message)
-            else:
-                cls = type(name if name.isidentifier() else "AuditError", (Exception,), {})
-                exc = cls(message)
-            result = {"kind": "error", "value": exc, "cpu_seconds": cpu_seconds}
-        else:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-            raise AuditRunError("audit fit returned an unknown payload")
-    try:
-        os.unlink(tmp_name)
-    except OSError:
-        pass
-    if result["kind"] == "limit":
-        raise _FitCpuLimit(cpu_seconds=result["cpu_seconds"])
-    return result
-
-##### a4_job.py 1531-1551
+##### a4_job.py 1532-1552
 def _repeat_cpu_seconds_bound_from_code(AR, plan_fits: int, given: float | None,
-                                        ) -> tuple[float, float, str]:
-    """Whole-repeat CPU bound from the audit runner's fixed per-fit constant, never a mean."""
-    constant = getattr(AR, "AUDIT_REPEAT_CPU_S_PER_FIT", None)
-    if not isinstance(constant, (int, float)) or isinstance(constant, bool) \
-            or not math.isfinite(float(constant)) or float(constant) <= 0:
-        raise SystemExit(
-            "STOP: audit runner lacks a valid AUDIT_REPEAT_CPU_S_PER_FIT code constant")
-    constant_bound = float(plan_fits) * float(constant)
-    if not math.isfinite(constant_bound) or constant_bound <= 0:
-        raise SystemExit("STOP: repeat CPU bound from the code constant is invalid")
-    constant_text = (
-        f"planned fits {plan_fits} * code constant AUDIT_REPEAT_CPU_S_PER_FIT "
-        f"{float(constant)} = {constant_bound}")
-    if given is None:
-        return constant_bound, constant_bound, "computed from " + constant_text
-    if float(given) > constant_bound:
-        return float(given), constant_bound, (
-            f"given {float(given)} > code constant bound ({constant_text})")
-    return constant_bound, constant_bound, (
-        f"computed from {constant_text}; >= given {float(given)}")
+          ) -> tuple[float, float, str]:
+ """Whole-repeat CPU bound from the audit runner's fixed per-fit constant, never a mean."""
+ constant = getattr(AR, "AUDIT_REPEAT_CPU_S_PER_FIT", None)
+ if not isinstance(constant, (int, float)) or isinstance(constant, bool) \
+   or not math.isfinite(float(constant)) or float(constant) <= 0:
+  raise SystemExit(
+   "STOP: audit runner lacks a valid AUDIT_REPEAT_CPU_S_PER_FIT code constant")
+ constant_bound = float(plan_fits) * float(constant)
+ if not math.isfinite(constant_bound) or constant_bound <= 0:
+  raise SystemExit("STOP: repeat CPU bound from the code constant is invalid")
+ constant_text = (
+  f"planned fits {plan_fits} * code constant AUDIT_REPEAT_CPU_S_PER_FIT "
+  f"{float(constant)} = {constant_bound}")
+ if given is None:
+  return constant_bound, constant_bound, "computed from " + constant_text
+ if float(given) > constant_bound:
+  return float(given), constant_bound, (
+   f"given {float(given)} > code constant bound ({constant_text})")
+ return constant_bound, constant_bound, (
+  f"computed from {constant_text}; >= given {float(given)}")
 
 ######## POINT 7 copies
 
 ##### durable_copy.py 64-78
 def _campaign_files(root: Path, cid: str) -> list[str]:
-    if not SAFE.fullmatch(cid):
-        raise SystemExit(f"STOP: unsafe campaign id {cid!r}")
-    out = []
-    for p in sorted((root / "batch-output" / "manifests").glob(f"*-{cid}-*.json")):
-        if p.is_symlink():
-            raise SystemExit(f"STOP: symlink in records: {p}")
-        if p.is_file():
-            out.append(str(p.relative_to(root)).replace(os.sep, "/"))
-    out += _files_under(root, f"batch-output/attempts/{cid}")
-    safe = _safe_campaign(cid)
-    p = root / "batch-output" / "pair-checks" / f"{safe}.json"
-    if p.is_file() and not p.is_symlink():
-        out.append(str(p.relative_to(root)).replace(os.sep, "/"))
-    return sorted(set(out))
+ if not SAFE.fullmatch(cid):
+  raise SystemExit(f"STOP: unsafe campaign id {cid!r}")
+ out = []
+ for p in sorted((root / "batch-output" / "manifests").glob(f"*-{cid}-*.json")):
+  if p.is_symlink():
+   raise SystemExit(f"STOP: symlink in records: {p}")
+  if p.is_file():
+   out.append(str(p.relative_to(root)).replace(os.sep, "/"))
+ out += _files_under(root, f"batch-output/attempts/{cid}")
+ safe = _safe_campaign(cid)
+ p = root / "batch-output" / "pair-checks" / f"{safe}.json"
+ if p.is_file() and not p.is_symlink():
+  out.append(str(p.relative_to(root)).replace(os.sep, "/"))
+ return sorted(set(out))
 
 ##### durable_copy.py 100-167
 def finished_pairs(root: Path) -> list[dict]:
-    out = []
-    for start in _roster_starts(root):
-        cid = str(start["campaign_id"])
-        arms = [str(a) for a in start.get("arm_order") or []]
-        rows = {}
-        finished = True
-        for arm in arms:
-            attempts = _latest_attempts(root, cid, arm)
-            if not attempts:
-                finished = False; break
-            num, adir = attempts[-1]
-            term_path = adir / "terminal.json"
-            if not term_path.is_file():
-                finished = False; break
-            try:
-                term = json.loads(term_path.read_text())
-            except (OSError, ValueError):
-                finished = False; break
-            status = term.get("status")
-            if status == "INFRASTRUCTURE_STOP" and term.get("retry_allowed") is True:
-                finished = False; break
-            rows[arm] = {"latest_attempt": num, "status": status,
-                         "attempts": [n for n, _ in attempts]}
-        if finished and rows:
-            # A pair of two COMPLETE arms is finished only once its pair check
-            # exists; the batch writes that check after both terminal records.
-            pair_check_path = root / "batch-output" / "pair-checks" / f"{_safe_campaign(cid)}.json"
-            pair_check_present = pair_check_path.is_file() and not pair_check_path.is_symlink()
-            if all(row.get("status") == "COMPLETE" for row in rows.values()) \
-                    and not pair_check_present:
-                finished = False
-        if finished and rows:
-            rel_list = f"durable-copy/pairs/{cid}.sha256"
-            receipt_rel = f"durable-copy/pairs/{cid}.json"
-            list_path = root / rel_list
-            receipt_path = root / receipt_rel
-            verified = False
-            list_sha = None
-            if list_path.is_file() and not list_path.is_symlink():
-                list_sha = sha_file(list_path)
-            if receipt_path.is_file() and not receipt_path.is_symlink() and list_sha:
-                try:
-                    rec = json.loads(receipt_path.read_text())
-                except (OSError, ValueError):
-                    rec = None
-                verified = isinstance(rec, dict) and rec.get("schema") == SCHEMA_RECEIPT \
-                    and rec.get("status") == "verified" and rec.get("campaign_id") == cid \
-                    and rec.get("digest_list_sha256") == list_sha \
-                    and isinstance(rec.get("inventory_sha256"), str) \
-                    and HEX.fullmatch(rec.get("inventory_sha256", "")) is not None \
-                    and type(rec.get("inventory_count")) is int and rec.get("inventory_count") > 0
-                if verified:
-                    # The receipt is current only while the campaign's own
-                    # inventory still equals the inventory recorded in it, so
-                    # a pair whose own records have changed is copied again.
-                    try:
-                        current = source_inventory(root, campaign_id=cid)
-                    except SystemExit:
-                        verified = False
-                    else:
-                        if current["inventory_sha256"] != rec.get("inventory_sha256") \
-                                or current["count"] != rec.get("inventory_count"):
-                            verified = False
-            out.append({"campaign_id": cid, "arms": rows,
-                        "files": _campaign_files(root, cid),
-                        "verified": verified, "digest_list_sha256": list_sha})
-    return out
+ out = []
+ for start in _roster_starts(root):
+  cid = str(start["campaign_id"])
+  arms = [str(a) for a in start.get("arm_order") or []]
+  rows = {}
+  finished = True
+  for arm in arms:
+   attempts = _latest_attempts(root, cid, arm)
+   if not attempts:
+    finished = False; break
+   num, adir = attempts[-1]
+   term_path = adir / "terminal.json"
+   if not term_path.is_file():
+    finished = False; break
+   try:
+    term = json.loads(term_path.read_text())
+   except (OSError, ValueError):
+    finished = False; break
+   status = term.get("status")
+   if status == "INFRASTRUCTURE_STOP" and term.get("retry_allowed") is True:
+    finished = False; break
+   rows[arm] = {"latest_attempt": num, "status": status,
+       "attempts": [n for n, _ in attempts]}
+  if finished and rows:
+   # A pair of two COMPLETE arms is finished only once its pair check
+   # exists; the batch writes that check after both terminal records.
+   pair_check_path = root / "batch-output" / "pair-checks" / f"{_safe_campaign(cid)}.json"
+   pair_check_present = pair_check_path.is_file() and not pair_check_path.is_symlink()
+   if all(row.get("status") == "COMPLETE" for row in rows.values()) \
+     and not pair_check_present:
+    finished = False
+  if finished and rows:
+   rel_list = f"durable-copy/pairs/{cid}.sha256"
+   receipt_rel = f"durable-copy/pairs/{cid}.json"
+   list_path = root / rel_list
+   receipt_path = root / receipt_rel
+   verified = False
+   list_sha = None
+   if list_path.is_file() and not list_path.is_symlink():
+    list_sha = sha_file(list_path)
+   if receipt_path.is_file() and not receipt_path.is_symlink() and list_sha:
+    try:
+     rec = json.loads(receipt_path.read_text())
+    except (OSError, ValueError):
+     rec = None
+    verified = isinstance(rec, dict) and rec.get("schema") == SCHEMA_RECEIPT \
+     and rec.get("status") == "verified" and rec.get("campaign_id") == cid \
+     and rec.get("digest_list_sha256") == list_sha \
+     and isinstance(rec.get("inventory_sha256"), str) \
+     and HEX.fullmatch(rec.get("inventory_sha256", "")) is not None \
+     and type(rec.get("inventory_count")) is int and rec.get("inventory_count") > 0
+    if verified:
+     # The receipt is current only while the campaign's own
+     # inventory still equals the inventory recorded in it, so
+     # a pair whose own records have changed is copied again.
+     try:
+      current = source_inventory(root, campaign_id=cid)
+     except SystemExit:
+      verified = False
+     else:
+      if current["inventory_sha256"] != rec.get("inventory_sha256") \
+        or current["count"] != rec.get("inventory_count"):
+       verified = False
+   out.append({"campaign_id": cid, "arms": rows,
+      "files": _campaign_files(root, cid),
+      "verified": verified, "digest_list_sha256": list_sha})
+ return out
 
 ##### durable_copy.py 189-239
 def source_inventory(root: Path, campaign_id: str | None = None,
-                     snapshot_mtime: float | None = None,
-                     shared_only: bool = False) -> dict:
-    """Build the exact record inventory from the source tree (never from a list).
+      snapshot_mtime: float | None = None,
+      shared_only: bool = False) -> dict:
+ """Build the exact record inventory from the source tree (never from a list).
 
-    campaign_id selects one campaign's own records only (no shared records), so
-    a pair list never contains records that can change later.  shared_only
-    selects the mutable shared records for their own renewed list.  With
-    neither, the final inventory holds every record.
+ campaign_id selects one campaign's own records only (no shared records), so
+ a pair list never contains records that can change later.  shared_only
+ selects the mutable shared records for their own renewed list.  With
+ neither, the final inventory holds every record.
 
-    Mutating runtime receipt directories (start-checks, lease-records,
-    service-records) may gain new records when a later local operation runs on
-    a verified copy (for example an audit start-check or a summary lease
-    record).  When snapshot_mtime is supplied, records under those directories
-    created after the list snapshot are not required to appear in that list;
-    all attempt, manifest, pair-check and pre-existing shared records remain
-    required exactly.
-    """
-    root = root.resolve()
-    if shared_only:
-        rels = _shared_files(root)
-    elif campaign_id is not None:
-        if not SAFE.fullmatch(campaign_id):
-            raise SystemExit(f"STOP: unsafe campaign id {campaign_id!r}")
-        rels = _campaign_files(root, campaign_id)
-    else:
-        rels = []
-        rels += _files_under(root, "batch-output/attempts")
-        rels += _files_under(root, "batch-output/manifests")
-        rels += _files_under(root, "batch-output/pair-checks")
-        rels += _shared_files(root)
-        br = root / "batch-output" / "batch_result.json"
-        if br.is_file() and not br.is_symlink():
-            rels.append("batch-output/batch_result.json")
-    if snapshot_mtime is not None:
-        mutating = ("start-checks/", "lease-records/", "service-records/")
-        filtered = []
-        for rel in rels:
-            if rel.startswith(mutating):
-                try:
-                    if (root / rel).stat().st_mtime > snapshot_mtime:
-                        continue
-                except OSError:
-                    pass
-            filtered.append(rel)
-        rels = filtered
-    entries = _entries_for(root, rels)
-    if not entries:
-        raise SystemExit("STOP: source record inventory is empty")
-    return {"schema": INVENTORY_SCHEMA, "entries": entries, "count": len(entries),
-            "inventory_sha256": _inventory_sha(entries)}
+ Mutating runtime receipt directories (start-checks, lease-records,
+ service-records) may gain new records when a later local operation runs on
+ a verified copy (for example an audit start-check or a summary lease
+ record).  When snapshot_mtime is supplied, records under those directories
+ created after the list snapshot are not required to appear in that list;
+ all attempt, manifest, pair-check and pre-existing shared records remain
+ required exactly.
+ """
+ root = root.resolve()
+ if shared_only:
+  rels = _shared_files(root)
+ elif campaign_id is not None:
+  if not SAFE.fullmatch(campaign_id):
+   raise SystemExit(f"STOP: unsafe campaign id {campaign_id!r}")
+  rels = _campaign_files(root, campaign_id)
+ else:
+  rels = []
+  rels += _files_under(root, "batch-output/attempts")
+  rels += _files_under(root, "batch-output/manifests")
+  rels += _files_under(root, "batch-output/pair-checks")
+  rels += _shared_files(root)
+  br = root / "batch-output" / "batch_result.json"
+  if br.is_file() and not br.is_symlink():
+   rels.append("batch-output/batch_result.json")
+ if snapshot_mtime is not None:
+  mutating = ("start-checks/", "lease-records/", "service-records/")
+  filtered = []
+  for rel in rels:
+   if rel.startswith(mutating):
+    try:
+     if (root / rel).stat().st_mtime > snapshot_mtime:
+      continue
+    except OSError:
+     pass
+   filtered.append(rel)
+  rels = filtered
+ entries = _entries_for(root, rels)
+ if not entries:
+  raise SystemExit("STOP: source record inventory is empty")
+ return {"schema": INVENTORY_SCHEMA, "entries": entries, "count": len(entries),
+   "inventory_sha256": _inventory_sha(entries)}
 
 ##### durable_copy.py 288-317
 def verify_list(root: Path, rel_list: str) -> dict:
-    root = root.resolve()
-    rel_list = _check_rel(rel_list)
-    scope, shared_only = _scope_for_list(rel_list)
-    path = root / rel_list
-    if path.is_symlink() or not path.is_file():
-        raise SystemExit(f"STOP: digest list missing or unsafe: {rel_list}")
-    raw = path.read_bytes()
-    entries = _parse_list(raw, rel_list)
-    for digest, rel in entries:
-        p = root / rel
-        if p.is_symlink() or not p.is_file():
-            raise SystemExit(f"STOP: listed record missing or unsafe: {rel}")
-        if sha_file(p) != digest:
-            raise SystemExit(f"STOP: record digest mismatch: {rel}")
-    inventory = source_inventory(root, campaign_id=scope,
-                                snapshot_mtime=path.stat().st_mtime,
-                                shared_only=shared_only)
-    if entries != inventory["entries"]:
-        listed = dict(entries)
-        inv = dict(inventory["entries"])
-        missing = sorted(set(inv) - set(listed))
-        extra = sorted(set(listed) - set(inv))
-        raise SystemExit(
-            f"STOP: digest list differs from source inventory "
-            f"(missing_count={len(missing)}, extra_count={len(extra)})")
-    return {"ok": True, "count": len(entries), "list": rel_list,
-            "list_sha256": hashlib.sha256(raw).hexdigest(),
-            "inventory_sha256": inventory["inventory_sha256"],
-            "inventory_count": inventory["count"]}
+ root = root.resolve()
+ rel_list = _check_rel(rel_list)
+ scope, shared_only = _scope_for_list(rel_list)
+ path = root / rel_list
+ if path.is_symlink() or not path.is_file():
+  raise SystemExit(f"STOP: digest list missing or unsafe: {rel_list}")
+ raw = path.read_bytes()
+ entries = _parse_list(raw, rel_list)
+ for digest, rel in entries:
+  p = root / rel
+  if p.is_symlink() or not p.is_file():
+   raise SystemExit(f"STOP: listed record missing or unsafe: {rel}")
+  if sha_file(p) != digest:
+   raise SystemExit(f"STOP: record digest mismatch: {rel}")
+ inventory = source_inventory(root, campaign_id=scope,
+        snapshot_mtime=path.stat().st_mtime,
+        shared_only=shared_only)
+ if entries != inventory["entries"]:
+  listed = dict(entries)
+  inv = dict(inventory["entries"])
+  missing = sorted(set(inv) - set(listed))
+  extra = sorted(set(listed) - set(inv))
+  raise SystemExit(
+   f"STOP: digest list differs from source inventory "
+   f"(missing_count={len(missing)}, extra_count={len(extra)})")
+ return {"ok": True, "count": len(entries), "list": rel_list,
+   "list_sha256": hashlib.sha256(raw).hexdigest(),
+   "inventory_sha256": inventory["inventory_sha256"],
+   "inventory_count": inventory["count"]}
 
-##### a4_job.py 136-175
+##### a4_job.py 137-176
 def _pair_copy_receipt_ok(campaign_id: str, *, verify_files: bool) -> tuple[bool, str]:
-    if not isinstance(campaign_id, str) or not campaign_id or "/" in campaign_id or ".." in campaign_id:
-        return False, "invalid campaign id"
-    receipt_path = DURABLE_COPY_DIR / "pairs" / f"{campaign_id}.json"
-    list_rel = f"durable-copy/pairs/{campaign_id}.sha256"
-    if receipt_path.is_symlink() or not receipt_path.is_file():
-        return False, "pair receipt missing"
-    try:
-        doc = json.loads(receipt_path.read_text())
-    except (OSError, ValueError):
-        return False, "pair receipt unreadable"
-    if not isinstance(doc, dict) or doc.get("schema") != DURABLE_COPY_RECEIPT_SCHEMA \
-            or doc.get("status") != "verified" or doc.get("campaign_id") != campaign_id:
-        return False, "pair receipt not verified"
-    if not _hex64(doc.get("digest_list_sha256")) or not _hex64(doc.get("inventory_sha256")) \
-            or type(doc.get("inventory_count")) is not int or doc["inventory_count"] <= 0 \
-            or type(doc.get("file_count")) is not int or doc["file_count"] <= 0:
-        return False, "pair receipt lacks inventory digest/count"
-    list_path = ROOT / list_rel
-    if list_path.is_symlink() or not list_path.is_file():
-        return False, "pair digest list missing"
-    if doc.get("digest_list_sha256") != _sha256(list_path):
-        return False, "pair digest list differs from receipt"
-    if verify_files:
-        try:
-            info = _verify_digest_list_file(ROOT, list_rel)
-        except SystemExit:
-            return False, "pair records differ from digest list or source inventory"
-        if doc.get("inventory_sha256") != info.get("inventory_sha256") \
-                or doc.get("inventory_count") != info.get("inventory_count") \
-                or doc.get("file_count") != info.get("count"):
-            return False, "pair inventory differs from receipt"
-    else:
-        try:
-            lines = [ln for ln in list_path.read_text().splitlines() if ln.strip()]
-        except OSError:
-            return False, "pair digest list unreadable"
-        if len(lines) != doc.get("inventory_count"):
-            return False, "pair digest list count differs from receipt"
-    return True, "verified"
+ if not isinstance(campaign_id, str) or not campaign_id or "/" in campaign_id or ".." in campaign_id:
+  return False, "invalid campaign id"
+ receipt_path = DURABLE_COPY_DIR / "pairs" / f"{campaign_id}.json"
+ list_rel = f"durable-copy/pairs/{campaign_id}.sha256"
+ if receipt_path.is_symlink() or not receipt_path.is_file():
+  return False, "pair receipt missing"
+ try:
+  doc = json.loads(receipt_path.read_text())
+ except (OSError, ValueError):
+  return False, "pair receipt unreadable"
+ if not isinstance(doc, dict) or doc.get("schema") != DURABLE_COPY_RECEIPT_SCHEMA \
+   or doc.get("status") != "verified" or doc.get("campaign_id") != campaign_id:
+  return False, "pair receipt not verified"
+ if not _hex64(doc.get("digest_list_sha256")) or not _hex64(doc.get("inventory_sha256")) \
+   or type(doc.get("inventory_count")) is not int or doc["inventory_count"] <= 0 \
+   or type(doc.get("file_count")) is not int or doc["file_count"] <= 0:
+  return False, "pair receipt lacks inventory digest/count"
+ list_path = ROOT / list_rel
+ if list_path.is_symlink() or not list_path.is_file():
+  return False, "pair digest list missing"
+ if doc.get("digest_list_sha256") != _sha256(list_path):
+  return False, "pair digest list differs from receipt"
+ if verify_files:
+  try:
+   info = _verify_digest_list_file(ROOT, list_rel)
+  except SystemExit:
+   return False, "pair records differ from digest list or source inventory"
+  if doc.get("inventory_sha256") != info.get("inventory_sha256") \
+    or doc.get("inventory_count") != info.get("inventory_count") \
+    or doc.get("file_count") != info.get("count"):
+   return False, "pair inventory differs from receipt"
+ else:
+  try:
+   lines = [ln for ln in list_path.read_text().splitlines() if ln.strip()]
+  except OSError:
+   return False, "pair digest list unreadable"
+  if len(lines) != doc.get("inventory_count"):
+   return False, "pair digest list count differs from receipt"
+ return True, "verified"
 
-##### a4_job.py 232-249
+##### a4_job.py 233-250
 def _require_first_pair_copy_verified() -> None:
-    from r1.c3 import a4_pilot_batch as PB
-    pins, _, _ = PB.load_pins(PINS_FIRST)
-    ids = pins.get("first_pair_campaign_ids") or pins.get("admissible_campaign_ids")
-    if not isinstance(ids, list) or not ids:
-        raise SystemExit("STOP: continuation refused: first-pair pin ids missing")
-    cids = sorted({str(entry).split(":", 1)[0] for entry in ids})
-    if len(cids) != 1:
-        raise SystemExit("STOP: continuation refused: first-pair ids name multiple starts")
-    cid = cids[0]
-    arms = sorted({str(entry).split(":", 1)[1] for entry in ids if ":" in str(entry)})
-    ok, reason = _pair_copy_receipt_ok(cid, verify_files=True)
-    if not ok:
-        raise SystemExit(f"STOP: continuation refused: first-pair durable copy is not verified ({reason})")
-    receipt = json.loads((DURABLE_COPY_DIR / "pairs" / f"{cid}.json").read_text())
-    copied_arms = sorted((receipt.get("arms") or {}).keys()) if isinstance(receipt.get("arms"), dict) else []
-    if arms and not set(arms) <= set(copied_arms):
-        raise SystemExit("STOP: continuation refused: first-pair durable copy lacks an arm")
+ from r1.c3 import a4_pilot_batch as PB
+ pins, _, _ = PB.load_pins(PINS_FIRST)
+ ids = pins.get("first_pair_campaign_ids") or pins.get("admissible_campaign_ids")
+ if not isinstance(ids, list) or not ids:
+  raise SystemExit("STOP: continuation refused: first-pair pin ids missing")
+ cids = sorted({str(entry).split(":", 1)[0] for entry in ids})
+ if len(cids) != 1:
+  raise SystemExit("STOP: continuation refused: first-pair ids name multiple starts")
+ cid = cids[0]
+ arms = sorted({str(entry).split(":", 1)[1] for entry in ids if ":" in str(entry)})
+ ok, reason = _pair_copy_receipt_ok(cid, verify_files=True)
+ if not ok:
+  raise SystemExit(f"STOP: continuation refused: first-pair durable copy is not verified ({reason})")
+ receipt = json.loads((DURABLE_COPY_DIR / "pairs" / f"{cid}.json").read_text())
+ copied_arms = sorted((receipt.get("arms") or {}).keys()) if isinstance(receipt.get("arms"), dict) else []
+ if arms and not set(arms) <= set(copied_arms):
+  raise SystemExit("STOP: continuation refused: first-pair durable copy lacks an arm")
