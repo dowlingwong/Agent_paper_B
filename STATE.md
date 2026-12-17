@@ -1,4 +1,4 @@
-# State — 16 Dec 2026 · RUNNING under the owner restart · research `main` 4d85723b4 · Coordinator 76a2b79d
+# State — 16 Dec 2026 · RUNNING under the owner restart · research `main` 48570821f · Coordinator 76a2b79d
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `local/20261217-26` (suite running on 5d7bc92e8); **then `-28`: false STOP of the pair check, with real scripted campaigns**; then `-27`: confirmation analysis bound to the sealed audit | accepted and on main: … -24, -23, -25 (6b3fde1d4); -22 selector check (no code) |
-| **Compute** | copy of the 27 Kev fits (running); **`compute/20261217-27` part 2: final pins and one scripted run after local -26**; selector, third run, after local -26 | accepted: … -27 part 1, progress, audit environment; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
+| **Local** | **`local/20261217-28`: false STOP of the pair check, with real scripted campaigns**; then `-27`: confirmation analysis bound to the sealed audit | accepted and on main: … -24, -23, -25, -26 (48570821f); -22 selector check (no code) |
+| **Compute** | **`compute/20261217-27` part 2: staging pins and rehearsal**; **`-26`: selector, third run, free now**; copy of the 27 Kev fits (running) | accepted: … -27 part 1, progress, audit environment; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
 | **Writer** | **`writer/20261217-10`: three citations and the open fields of the observed build** (`-06` is a wording guard for M1). Next: results of §4A, L1, M1 | accepted: -01 … -05, -07, -08, -09 (manuscript main 5f60a12; supplement stays local) |
 | **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 03:01 — local -26 accepted, research main 48570821f** (tree equal to the tested one, 192 = 192, 0 new, D8 ok). Selector third run free. Stage v4 waits for -28 and the rehearsal of compute -27.
 
 **17 Dec 02:58 — Author decision on continuous dispatch (received in the Coordinator session, 17 Dec; answer of 02:57 CET). APPROVED: merge exactly `1777257379031e35964b5231bbd1ab0911e4826a` to research main.** Scope: ordinary engineering advice alone is not a ground for Science to send back a later experiment; such advice is handled in parallel. Order: §4A v4 is reviewed under the present standard first; the Coordinator then checks and merges that commit. Unchanged: checks of scientific validity, budgets, data limits, STOPs and experiment versions. §4A does not wait for this merge. This closes the open question of infra -01 to -03; `435c4a838` and `347fbde32` stay unmerged.
 Steps at the merge: branch tip still equal to that SHA; `--no-ff`; D8 guard; PLAN additions only; if main has moved at the same place, keep both rows and change nothing else.
