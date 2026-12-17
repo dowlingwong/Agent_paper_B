@@ -1,0 +1,224 @@
+{
+"schema": "paperb_a4_stage_v7_receipts/v1",
+"note": "Compact extract by the Coordinator from Compute evidence; no outcome value exists.",
+"code_commit": "37c2a3100ae38a81c36655b3a7821de93fb7aebc",
+"scripted_rehearsal": {
+"host": "deepthought2",
+"utc": [
+"2026-12-17T11:15:13Z",
+"2026-12-17T11:20:52Z"
+],
+"result_sha256": "177734d87de3d56c261f34d18d0316424edd92f382b0079d2ab2b7f69bd0059f",
+"checks_passed_of": [
+161,
+161
+],
+"of_which": {
+"audit_gate_plants": 16,
+"process_state_plants": 17
+},
+"real_worker_audit": {
+"campaigns": 2,
+"cpu_hours": 27.497476,
+"fits_planned": 30,
+"fits_used": 30,
+"starts": 1,
+"status": "COMPLETE",
+"note": "the field cpu_hours holds seconds"
+}
+},
+"all_112_campaigns": {
+"result_sha256": "d6738dc4c77a02e4b9cd39069c80e8c486539314145fcb125b57097571a01559",
+"checks_passed_of": [
+41,
+41
+],
+"checks": [
+"00_start_services_returncode",
+"01_first_pair_returncode",
+"02_continuation_returncode",
+"04_audit_returncode",
+"05_summary_returncode",
+"07_stop_services_returncode",
+"all_112_terminals_complete",
+"all_56_pair_checks_pass",
+"audit_complete_112",
+"audit_copy_to_B_equal_digests",
+"audit_seal_written",
+"continuation_112_complete",
+"final_copy_to_B_verified",
+"first_pair_complete",
+"first_pair_copy_to_B",
+"first_pair_one_start",
+"first_pair_pair_hours_before_recorded",
+"first_pair_two_and_full_112",
+"forecast_digests_112_entries",
+"forecast_digests_returncode",
+"missing_arm_copy_list_rebuilt",
+"missing_arm_no_audit_output",
+"missing_arm_refused_before_first_fit",
+"missing_arm_root_restored",
+"no_test_processes_remaining",
+"observed_restored_after_audit",
+"observed_restored_after_continuation",
+"observed_restored_after_first_pair",
+"observed_restored_after_forecast_digests",
+"observed_restored_after_start",
+"production_root_untouched_after",
+"production_root_untouched_before",
+"staging_root_source",
+"stop_services_rc",
+"summary_ok_N_comes_out",
+"test_pins_written",
+"test_roster_112_campaigns",
+"test_roster_no_real_seed",
+"test_src_clean",
+"test_src_head",
+"wrapper_allowlist_exact"
+],
+"audit_fits": [
+1680,
+1680
+],
+"summary": {
+"status": "OK",
+"valid_arms": 112,
+"complete_pairs": 56,
+"note": "synthetic metrics; N has no meaning"
+},
+"one_arm_missing": {
+"removed": "tabular_mlp__s13000056:X",
+"exit_code": 1,
+"message": "STOP: audit refused: audit preflight refused: attempt_missing:1"
+}
+},
+"rejected_or_unparseable_first_proposal_and_controller_stop": {
+"result_sha256": "7b2b69ec1dc37977e8f7e09d6ad05ec0ecc2b2c4de5f567682732369e9e6313d",
+"checks_passed_of": [
+17,
+17
+],
+"checks": [
+"audit_plan_holds_stopped_campaign",
+"controller_stop_batch_complete",
+"controller_stop_in_one_arm",
+"controller_stop_pair_check_pass",
+"controller_stop_second_pair_check_pass",
+"controller_stop_second_pair_complete",
+"controller_stop_second_pair_terminals_and_one_arm",
+"controller_stop_terminals_complete",
+"parse_first_trial_recorded",
+"real_manager_client_used_for_cases",
+"reject_first_trial_recorded",
+"reject_parse_all_terminals_complete",
+"reject_parse_batch_complete",
+"reject_parse_both_campaigns_reach_end",
+"reject_unparse_responses_injected",
+"services_started",
+"wrapper_allowlist_present"
+],
+"http_posts": {
+"modes": {
+"reject_old_wrong": 2,
+"unparseable": 2,
+"valid": 80
+},
+"posts": 84
+}
+},
+"real_worker_first_pair_audit_summary_copy": {
+"result_sha256": "ac1cddf2975f0c97a6f5516de59598b2c0f0cbddd9af76d9c7eb588b3e2c4c49",
+"checks_passed_of": [
+20,
+20
+],
+"checks": [
+"candidate_a4_job_new",
+"candidate_four_files_new",
+"new_audit_copy_to_B_equal_digests",
+"new_audit_no_metric_leak",
+"new_audit_real_complete",
+"new_complete_digest_list",
+"new_first_pair_complete",
+"new_first_pair_no_metric_leak",
+"new_forecast_digests",
+"new_services_started",
+"new_summary_from_rootA",
+"new_summary_no_metric_leak",
+"old_audit_real_complete",
+"old_plant_old_detector_finds_leak",
+"plant_a4_job_former",
+"production_root_a4_job_new",
+"production_root_four_files_new",
+"production_root_untouched_after",
+"production_root_untouched_before",
+"src_head_new_code"
+],
+"plant_with_former_job_finds": {
+"metrics_eq": 30,
+"val_score": 30
+}
+},
+"failed_attempts_kept": [
+{
+"run": "scripted rehearsal a1",
+"result_sha256": "17c26ca264d7cbd05359570322e21b1d184dd4fc1afb9c05e4e94b4fef1374ff",
+"checks_passed_of": [
+107,
+108
+],
+"cause": "planted deadline of 6 s; the service start took 25.4 s while three rehearsals shared the disk; the watchdog refused as it must"
+},
+{
+"run": "112 campaigns a1",
+"result_sha256": "06eb5c375277285d5fbf3b7445f02ce3a607ef8c659e018353aadb4120571f92",
+"checks_passed_of": [
+33,
+33
+],
+"cause": "all checks of the complete case passed; then the test script copied into a missing folder"
+}
+],
+"prep_checks": {
+"deepthought2": {
+"ok": 42,
+"errors": 0,
+"sha256": "c431874217a95877cc491b432f719e16f3b40293b7d35243d65a2a9378a2ca41"
+},
+"copy_root": {
+"ok": 43,
+"errors": 0,
+"sha256": "8d0a1576c702bfd4ccc73cd6ea92836f8a84b224486ffbf2129e3a0da2c2f36d"
+}
+},
+"wrapper_checks_ok": [
+true,
+true
+],
+"deployed_sha256": {
+"a4_job.py": "c60630f6d0231b4407ccfec779f15bdd4c1640ea99a77cb68d5828084cd5498e",
+"a4_start_check.py": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+"lease_runner.py": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+"launch_wrapper.py": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713",
+"pins-full.json": "868529513153f9eb99a3dca49c3801904ed6a530f2cfb706d44cf038acce84d1",
+"pins-first-pair.json": "f0a48f4bfd1a525b5d44c6ca26e41e6ab55b1429ffc4623c6a38f25edad42b0b",
+"clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+"scripts/make_publication_list.sh": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62",
+"scripts/resume_after_stop.sh": "c3301d0296ef0866bdcdca2c0a2e87980862d0a72bb360cf5e20d34f4b90de70",
+"scripts/run_audit.sh": "b711be1304fb50739f8af46bd0148b335700bff2b3db8b19c6afbdd7ce23d752",
+"scripts/run_blinded_summary.sh": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2",
+"scripts/start_continuation.sh": "6f05862ce90fafc9bcc1c388dc484fa5e0dd703928691e4b9bc6a19e978d7f00",
+"scripts/start_first_pair.sh": "6ea01ab27bcfa834fcedcc16313066a1ff597795846bdf0464e5e29a7b47cd7c",
+"scripts/start_services.sh": "e2ce955465237cc03b1f92b4acd81166c91446ea3ab97dd516139bf7e92911b7",
+"scripts/stop_services.sh": "e11039888209eb048f4665849e57f4b42a5b8d8c64ce8b63d619cf6029619dc1",
+"scripts/allocation_backstop.py": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872",
+"scripts/allocation_common.py": "08ec6b13503c697dbfc73a06ed883e9e4f34b85fc4082309c21493fd5013cc35",
+"scripts/durable_copy.py": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1",
+"scripts/pair_hours_watchdog.py": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1",
+"roster.json": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb",
+"x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d",
+"donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+"folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+"observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2"
+}
+}
