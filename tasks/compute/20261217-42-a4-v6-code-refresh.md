@@ -16,3 +16,11 @@ Addendum 4 of -39 is accepted: digests, pins difference, clean checkout, 42 of 4
 4. **The audit host becomes deepthought2, root A** (`scripts/run_audit.sh` there), not deepthought. Reason, measured today with the real fit function: the slowest kept configurations of D.3b need up to 7.2 CPU-s on deepthought and 1.9 on deepthought2; the limit is 8 CPU-s and one hit stops the whole audit. Show in the rehearsal that the audit and the summary run from root A with its own complete digest list, and that the audit directory is then copied to B with equal digests. Run no audit on the real root.
 
 **Rules.** No start, no service, no campaign, no audit on the real roots. No campaign data. Report `reports/20261217-42-…` with evidence and SHA256SUMS; name what each rehearsal part replaces. Report a failed attempt as such. Push as soon as 1 and 2 stand, then 3 and 4.
+
+## Addendum 1 (17 Dec, 10:36 CET)
+
+**Items 1 and 2 ACCEPTED** (10b7c9bf5): digests, commit and clean state read again on deepthought2, seven changed pin fields, no scientific one.
+
+**Metric check, item 3: your scan is too strict in one place.** The worker's own records inside the job's folders are sealed evidence and are expected to hold scores: `audit/<job>/scratch/**/run.log`, `audit/<job>/out/**`, and the campaign folders under `batch-output/**`. They are exempt. The check covers what a person or a session sees or what is published: stdout and stderr of every script, `service-logs/`, `service-records/`, `lease-records/`, `start-checks/`, watchdog and backstop logs, the seal, the summary and the publication list. Do not delete or rewrite the sealed records. In production nobody opens them; that stands in the launch card too. Permissions: these folders 0700, files not readable for others; show it in the rehearsal.
+
+Submit the rehearsal as soon as it stands; the Science request waits only for it.
