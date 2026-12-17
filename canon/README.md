@@ -97,7 +97,7 @@ The repository carries the messages (R1-AUTONOMY):
 | coordinator | Claude Opus 5.5, soft limit only | a tmux session that stays up |
 | writing and brainstorming | Codex GPT-6.3 Astra, high reasoning effort | `paperb-writer` in Codex CLI signed in with ChatGPT, working in a [paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript) checkout |
 | [Science](agents/design/SOUL.md) | GPT-6.3 Astra, extra high | one Mac session `paperb-science` for design and scientific review |
-| local worker | Codex GPT-6.3 Astra, medium reasoning effort (R1-LOCAL-RUNTIME-ASTRA; Step-5 before 13 Dec) | `paperb-local` in Codex CLI signed in with ChatGPT |
+| local worker | DeepSeek Flash, high reasoning effort, through DeepSeek Harness (`dsh` headless), as configured at the owner restart of 16 Dec | `paperb-local` |
 | compute agent | DeepSeek Flash through DeepSeek Harness (`dsh` headless), R1-COMPUTE-DSH | `paperb-compute`, with SSH to the hosts in R1-AGENT-COMPUTE |
 
 On recovery read the pause and holder first. Load the role, active cards, relevant plan sections and changed dependencies. Use exact Git references and fetch longer material only when needed.

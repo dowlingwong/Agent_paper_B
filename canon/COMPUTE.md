@@ -64,6 +64,11 @@ pool. Count zero schedulable slots until Compute verifies the relevant resources
 
 ## 4. Known conditions
 
+- **deepthought2 and `/work` (17 Dec 2026):** `/work` and `/home` are NFS mounts on both ETP hosts. Since 16 Dec
+  opening a file on `/work` at times hangs on deepthought2 while `stat` answers and deepthought reads the same file at
+  once. The kernel log there repeats `nfs4_schedule_state_manager: kthread_run: -4`. Only the host's administrator can
+  clear it. Test an `open` with a time limit before a job there relies on `/work`. Long runs keep the files they
+  open on the local disk (`/var/tmp`, 585 GB free on 17 Dec, files kept 30 days) and copy finished records out.
 - **Batch GPUs:** the last committed NEMO2 snapshot on 26 Nov advertised no GPU, and the H200 request was
   idle. Under R1-P4-D3-GPU-PREFLIGHT, the P.4 probe uses the direct Ada path while Compute checks the D.3
   batch route on one ETP L40S or TOpAS A100. Verify actual job matching before assigning work to a listed slot.
