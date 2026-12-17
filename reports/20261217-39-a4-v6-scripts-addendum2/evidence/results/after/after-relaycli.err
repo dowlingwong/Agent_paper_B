@@ -1,0 +1,5 @@
+usage: relay_cli_test.py [-h] [--source-host SOURCE_HOST]
+                         --source-root SOURCE_ROOT [--dest-host DEST_HOST]
+                         --dest-root DEST_ROOT [--interval INTERVAL]
+                         [--log LOG] [--max-polls MAX_POLLS] [--finalize]
+relay_cli_test.py: error: the following arguments are required: --source-root, --dest-root

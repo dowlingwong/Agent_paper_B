@@ -1,0 +1,25 @@
+--- before-add2/remote_finish_A.sh	2026-12-17 07:52:57
++++ root-prep/remote_finish_A.sh	2026-12-17 07:53:11
+@@ -1,17 +1,17 @@
+ #!/bin/bash
+ set -euo pipefail
+-# Host guard first: this script replaces files under the deepthought2 run root.
++[ "$#" -eq 4 ] || { echo "usage: $0 RUN_ROOT BUNDLE OUT_DIR CODE_COMMIT" >&2; exit 64; }
+ if [ "$(hostname -s)" != "deepthought2" ]; then
+   echo "STOP: remote_finish_A.sh must run on deepthought2, not $(hostname -s)" >&2
+   exit 2
+ fi
+-A_ROOT=/var/tmp/pbc-20261217-30-a4
+-BUNDLE=/tmp/pbc-20261217-30-local-bundle
++A_ROOT="$1"
++BUNDLE="$2"
++OUT="$3"
++EXPECT="$4"
+ PY=/home/dwong/anaconda3/bin/python3
+ HARNESS=/ceph/dwong/pbc-20261216-16-a4/harness
+ PYDEPS=/ceph/dwong/pbc-20261216-16-a4/pydeps
+-OUT=/tmp/pbc-20261217-30-local-deploy
+-EXPECT=3c7628f38f496c9a232c00dc7ded72be15a2a25e
+ mkdir -p "$OUT/prep/evidence" "$OUT/prep/tmp"
+ cd "$A_ROOT"
+ git -C src checkout -- .

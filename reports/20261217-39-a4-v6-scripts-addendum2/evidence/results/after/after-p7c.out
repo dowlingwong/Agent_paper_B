@@ -1,0 +1,267 @@
+PASS complete_pair_without_pair_check_not_finished
+PASS prepare_pair_refused_before_pair_check
+PASS pair_finished_after_pair_check_unverified
+PASS prepare_pair_after_pair_check
+PASS write_receipt_ok
+PASS pair_verified_with_current_inventory
+PASS changed_own_record_marks_receipt_unverified
+PASS repair_copy_after_changed_record
+PASS continuation_gate_passes_after_second_poll
+{
+ "checks": {
+  "changed_own_record_marks_receipt_unverified": {
+   "detail": {
+    "err": "pt-01/terminal.json\", \"batch-output/manifests/000-task_a__s1-F.json\", \"batch-output/manifests/000-task_a__s1-X.json\", \"batch-output/pair-checks/task_a__s1.json\"], \"verified\": false}], \"root\": \"/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/test-add2-after/p7c-work/root\"}\n",
+    "rc": 0,
+    "row": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "digest_list_sha256": "f6e0e6da4c341ec0d6c0ff264f2135188baefbadf5115d2cdce88f4f73fdbb83",
+     "files": [
+      "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+      "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+      "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+      "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+      "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+      "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+      "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+      "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+      "batch-output/manifests/000-task_a__s1-F.json",
+      "batch-output/manifests/000-task_a__s1-X.json",
+      "batch-output/pair-checks/task_a__s1.json"
+     ],
+     "verified": false
+    }
+   },
+   "ok": true
+  },
+  "complete_pair_without_pair_check_not_finished": {
+   "detail": {
+    "doc": {
+     "checked_utc": "2026-12-17T06:53:44Z",
+     "finished": [],
+     "root": "/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/test-add2-after/p7c-work/root"
+    },
+    "err": "{\"checked_utc\": \"2026-12-17T06:53:44Z\", \"finished\": [], \"root\": \"/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/test-add2-after/p7c-work/root\"}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "continuation_gate_passes_after_second_poll": {
+   "detail": {
+    "detail": null
+   },
+   "ok": true
+  },
+  "pair_finished_after_pair_check_unverified": {
+   "detail": {
+    "err": "pt-01/terminal.json\", \"batch-output/manifests/000-task_a__s1-F.json\", \"batch-output/manifests/000-task_a__s1-X.json\", \"batch-output/pair-checks/task_a__s1.json\"], \"verified\": false}], \"root\": \"/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/test-add2-after/p7c-work/root\"}\n",
+    "rc": 0,
+    "row": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "digest_list_sha256": null,
+     "files": [
+      "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+      "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+      "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+      "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+      "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+      "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+      "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+      "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+      "batch-output/manifests/000-task_a__s1-F.json",
+      "batch-output/manifests/000-task_a__s1-X.json",
+      "batch-output/pair-checks/task_a__s1.json"
+     ],
+     "verified": false
+    }
+   },
+   "ok": true
+  },
+  "pair_verified_with_current_inventory": {
+   "detail": {
+    "err": "mpt-01/terminal.json\", \"batch-output/manifests/000-task_a__s1-F.json\", \"batch-output/manifests/000-task_a__s1-X.json\", \"batch-output/pair-checks/task_a__s1.json\"], \"verified\": true}], \"root\": \"/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/test-add2-after/p7c-work/root\"}\n",
+    "rc": 0,
+    "row": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "digest_list_sha256": "f6e0e6da4c341ec0d6c0ff264f2135188baefbadf5115d2cdce88f4f73fdbb83",
+     "files": [
+      "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+      "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+      "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+      "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+      "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+      "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+      "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+      "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+      "batch-output/manifests/000-task_a__s1-F.json",
+      "batch-output/manifests/000-task_a__s1-X.json",
+      "batch-output/pair-checks/task_a__s1.json"
+     ],
+     "verified": true
+    }
+   },
+   "ok": true
+  },
+  "prepare_pair_after_pair_check": {
+   "detail": {
+    "doc": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "count": 11,
+     "filelist": "durable-copy/pairs/task_a__s1.filelist",
+     "inventory_count": 11,
+     "inventory_sha256": "55ecaa38184091fcecf9d2d8ccc58df58ef7342da55176821975946757d5deb7",
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_bytes": 1443,
+     "list_sha256": "f6e0e6da4c341ec0d6c0ff264f2135188baefbadf5115d2cdce88f4f73fdbb83",
+     "ok": true,
+     "prepared_utc": "2026-12-17T06:53:44Z",
+     "shared_count": 4,
+     "shared_filelist": "durable-copy/shared.filelist",
+     "shared_inventory_count": 4,
+     "shared_inventory_sha256": "8bb7e95f071b282da4107249589a2daefb56837e876fdb0bfd4edc6e3b4ec543",
+     "shared_list": "durable-copy/shared.sha256",
+     "shared_list_sha256": "da64b13a647bfdcbd35aea5ce7ae58a815d248e6c1ef2cb692d23047591b5355"
+    },
+    "err": "lelist\": \"durable-copy/shared.filelist\", \"shared_inventory_count\": 4, \"shared_inventory_sha256\": \"8bb7e95f071b282da4107249589a2daefb56837e876fdb0bfd4edc6e3b4ec543\", \"shared_list\": \"durable-copy/shared.sha256\", \"shared_list_sha256\": \"da64b13a647bfdcbd35aea5ce7ae58a815d248e6c1ef2cb692d23047591b5355\"}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "prepare_pair_refused_before_pair_check": {
+   "detail": {
+    "doc": {
+     "error": "pair not finished",
+     "ok": false
+    },
+    "err": "{\"error\": \"pair not finished\", \"ok\": false}\n",
+    "rc": 2
+   },
+   "ok": true
+  },
+  "repair_copy_after_changed_record": {
+   "detail": {
+    "err": "{\"ok\": true, \"receipt_sha256\": \"7f3a578fa68458922330a108d94db783bfa4397a39f0ab2f1e28d5e3b29eb38a\", \"inventory_sha256\": \"26aba3f1e9ba5d69d41c101e3cb849cc6d148d5baafb26a26f7b7657d4b6c3d9\", \"inventory_count\": 11}\n",
+    "prep": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "count": 11,
+     "filelist": "durable-copy/pairs/task_a__s1.filelist",
+     "inventory_count": 11,
+     "inventory_sha256": "26aba3f1e9ba5d69d41c101e3cb849cc6d148d5baafb26a26f7b7657d4b6c3d9",
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_bytes": 1443,
+     "list_sha256": "50cb2a5fac9a9a372997140e746867c18d37e1ccf3f8b136262f6cb5a7833145",
+     "ok": true,
+     "prepared_utc": "2026-12-17T06:53:44Z",
+     "shared_count": 4,
+     "shared_filelist": "durable-copy/shared.filelist",
+     "shared_inventory_count": 4,
+     "shared_inventory_sha256": "8bb7e95f071b282da4107249589a2daefb56837e876fdb0bfd4edc6e3b4ec543",
+     "shared_list": "durable-copy/shared.sha256",
+     "shared_list_sha256": "da64b13a647bfdcbd35aea5ce7ae58a815d248e6c1ef2cb692d23047591b5355"
+    },
+    "rc": 0,
+    "wr": {
+     "inventory_count": 11,
+     "inventory_sha256": "26aba3f1e9ba5d69d41c101e3cb849cc6d148d5baafb26a26f7b7657d4b6c3d9",
+     "ok": true,
+     "receipt_sha256": "7f3a578fa68458922330a108d94db783bfa4397a39f0ab2f1e28d5e3b29eb38a"
+    }
+   },
+   "ok": true
+  },
+  "write_receipt_ok": {
+   "detail": {
+    "doc": {
+     "inventory_count": 11,
+     "inventory_sha256": "55ecaa38184091fcecf9d2d8ccc58df58ef7342da55176821975946757d5deb7",
+     "ok": true,
+     "receipt_sha256": "f427575c04a94af25446c9d4069d646aeb587687b7028c69305581ef02f1c423"
+    },
+    "err": "{\"ok\": true, \"receipt_sha256\": \"f427575c04a94af25446c9d4069d646aeb587687b7028c69305581ef02f1c423\", \"inventory_sha256\": \"55ecaa38184091fcecf9d2d8ccc58df58ef7342da55176821975946757d5deb7\", \"inventory_count\": 11}\n",
+    "rc": 0
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}

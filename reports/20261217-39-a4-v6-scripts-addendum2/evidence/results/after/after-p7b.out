@@ -1,0 +1,310 @@
+PASS prepare_pair_ok
+PASS pair_list_excludes_shared_records
+PASS pair_list_excludes_other_campaign
+PASS shared_list_exists_with_runtime_records
+PASS write_receipt_ok
+PASS pair_verify_passes_after_shared_changes_between_prepare_and_verify
+PASS a4_job_pair_gate_passes_after_shared_changes
+PASS continuation_gate_passes_after_shared_changes
+PASS shared_list_renewed_with_new_records
+PASS renewed_shared_list_verifies
+PASS pair_gate_still_passes_after_shared_renewal
+PASS own_ledger_changed_refused
+PASS own_pair_check_changed_refused
+PASS own_attempt_file_missing_refused
+PASS pair_gate_passes_after_temporary_tamper_restored
+PASS final_list_holds_everything
+PASS final_list_verifies
+{
+ "checks": {
+  "a4_job_pair_gate_passes_after_shared_changes": {
+   "detail": {
+    "ok": true,
+    "reason": "verified"
+   },
+   "ok": true
+  },
+  "continuation_gate_passes_after_shared_changes": {
+   "detail": {
+    "detail": null
+   },
+   "ok": true
+  },
+  "final_list_holds_everything": {
+   "detail": {
+    "doc": {
+     "built_utc": "2026-12-17T07:00:00Z",
+     "count": 21,
+     "filelist": "durable-copy/records.filelist",
+     "finished_pairs": 1,
+     "inventory_count": 21,
+     "inventory_sha256": "29bdbb8abd4eb982e7be369fe3bef52e892cc3a4b9c028c4dda1a9e550722e60",
+     "list": "durable-copy/records.sha256",
+     "list_bytes": 2558,
+     "list_sha256": "6106541060d23f11be122c8e1d97d875834bf8a4156d5b9740dfd14eae4ace3a",
+     "ok": true
+    },
+    "err": "ds.filelist\", \"finished_pairs\": 1, \"inventory_count\": 21, \"inventory_sha256\": \"29bdbb8abd4eb982e7be369fe3bef52e892cc3a4b9c028c4dda1a9e550722e60\", \"list\": \"durable-copy/records.sha256\", \"list_bytes\": 2558, \"list_sha256\": \"6106541060d23f11be122c8e1d97d875834bf8a4156d5b9740dfd14eae4ace3a\", \"ok\": true}\n",
+    "n": 21,
+    "rc": 0
+   },
+   "ok": true
+  },
+  "final_list_verifies": {
+   "detail": {
+    "doc": {
+     "count": 21,
+     "inventory_count": 21,
+     "inventory_sha256": "29bdbb8abd4eb982e7be369fe3bef52e892cc3a4b9c028c4dda1a9e550722e60",
+     "list": "durable-copy/records.sha256",
+     "list_sha256": "6106541060d23f11be122c8e1d97d875834bf8a4156d5b9740dfd14eae4ace3a",
+     "ok": true
+    },
+    "err": "{\"count\": 21, \"inventory_count\": 21, \"inventory_sha256\": \"29bdbb8abd4eb982e7be369fe3bef52e892cc3a4b9c028c4dda1a9e550722e60\", \"list\": \"durable-copy/records.sha256\", \"list_sha256\": \"6106541060d23f11be122c8e1d97d875834bf8a4156d5b9740dfd14eae4ace3a\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "own_attempt_file_missing_refused": {
+   "detail": {
+    "doc": {
+     "error": "STOP: listed record missing or unsafe: batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "ok": false
+    },
+    "ok": false,
+    "rc": 2,
+    "reason": "pair records differ from digest list or source inventory"
+   },
+   "ok": true
+  },
+  "own_ledger_changed_refused": {
+   "detail": {
+    "doc": {
+     "error": "STOP: record digest mismatch: batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "ok": false
+    },
+    "ok": false,
+    "rc": 2,
+    "reason": "pair records differ from digest list or source inventory"
+   },
+   "ok": true
+  },
+  "own_pair_check_changed_refused": {
+   "detail": {
+    "doc": {
+     "error": "STOP: record digest mismatch: batch-output/pair-checks/task_a__s1.json",
+     "ok": false
+    },
+    "ok": false,
+    "rc": 2,
+    "reason": "pair records differ from digest list or source inventory"
+   },
+   "ok": true
+  },
+  "pair_gate_passes_after_temporary_tamper_restored": {
+   "detail": {
+    "ok": true,
+    "reason": "verified"
+   },
+   "ok": true
+  },
+  "pair_gate_still_passes_after_shared_renewal": {
+   "detail": {
+    "ok": true,
+    "reason": "verified"
+   },
+   "ok": true
+  },
+  "pair_list_excludes_other_campaign": {
+   "detail": {
+    "pair_rels": [
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/terminal.json",
+     "batch-output/manifests/000-task_a__s1-F.json",
+     "batch-output/manifests/000-task_a__s1-X.json",
+     "batch-output/pair-checks/task_a__s1.json"
+    ]
+   },
+   "ok": true
+  },
+  "pair_list_excludes_shared_records": {
+   "detail": {
+    "pair_rels": [
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/terminal.json",
+     "batch-output/manifests/000-task_a__s1-F.json",
+     "batch-output/manifests/000-task_a__s1-X.json",
+     "batch-output/pair-checks/task_a__s1.json"
+    ]
+   },
+   "ok": true
+  },
+  "pair_verify_passes_after_shared_changes_between_prepare_and_verify": {
+   "detail": {
+    "doc": {
+     "count": 15,
+     "inventory_count": 15,
+     "inventory_sha256": "70a60b73eb0a93016ed98aad239acca2499eb92880b0f0f6b1466ff7aac60b39",
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_sha256": "f6ca08ec7a9225cd08757ce7d6680a26fbb47faafb573766574b53636859c510",
+     "ok": true
+    },
+    "err": "{\"count\": 15, \"inventory_count\": 15, \"inventory_sha256\": \"70a60b73eb0a93016ed98aad239acca2499eb92880b0f0f6b1466ff7aac60b39\", \"list\": \"durable-copy/pairs/task_a__s1.sha256\", \"list_sha256\": \"f6ca08ec7a9225cd08757ce7d6680a26fbb47faafb573766574b53636859c510\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "prepare_pair_ok": {
+   "detail": {
+    "doc": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1,
+        2
+       ],
+       "latest_attempt": 2,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "count": 15,
+     "filelist": "durable-copy/pairs/task_a__s1.filelist",
+     "inventory_count": 15,
+     "inventory_sha256": "70a60b73eb0a93016ed98aad239acca2499eb92880b0f0f6b1466ff7aac60b39",
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_bytes": 2000,
+     "list_sha256": "f6ca08ec7a9225cd08757ce7d6680a26fbb47faafb573766574b53636859c510",
+     "ok": true,
+     "prepared_utc": "2026-12-17T06:59:59Z",
+     "shared_count": 4,
+     "shared_filelist": "durable-copy/shared.filelist",
+     "shared_inventory_count": 4,
+     "shared_inventory_sha256": "8bb7e95f071b282da4107249589a2daefb56837e876fdb0bfd4edc6e3b4ec543",
+     "shared_list": "durable-copy/shared.sha256",
+     "shared_list_sha256": "da64b13a647bfdcbd35aea5ce7ae58a815d248e6c1ef2cb692d23047591b5355"
+    },
+    "err": "lelist\": \"durable-copy/shared.filelist\", \"shared_inventory_count\": 4, \"shared_inventory_sha256\": \"8bb7e95f071b282da4107249589a2daefb56837e876fdb0bfd4edc6e3b4ec543\", \"shared_list\": \"durable-copy/shared.sha256\", \"shared_list_sha256\": \"da64b13a647bfdcbd35aea5ce7ae58a815d248e6c1ef2cb692d23047591b5355\"}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "renewed_shared_list_verifies": {
+   "detail": {
+    "doc": {
+     "count": 6,
+     "inventory_count": 6,
+     "inventory_sha256": "84920050014da34b0336b59eb60b40abb478c20c0b561c8abc07b34ba2c2ba1e",
+     "list": "durable-copy/shared.sha256",
+     "list_sha256": "ac7d444728949e8e2355cc71b435e9097e9419a139a499d8642fc67eebf2d525",
+     "ok": true
+    },
+    "err": "{\"count\": 6, \"inventory_count\": 6, \"inventory_sha256\": \"84920050014da34b0336b59eb60b40abb478c20c0b561c8abc07b34ba2c2ba1e\", \"list\": \"durable-copy/shared.sha256\", \"list_sha256\": \"ac7d444728949e8e2355cc71b435e9097e9419a139a499d8642fc67eebf2d525\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "shared_list_exists_with_runtime_records": {
+   "detail": {
+    "entries": [
+     "batch-output/pair-checks/task_a__s1.json",
+     "lease-records/b.json",
+     "service-records/c.json",
+     "start-checks/a.json"
+    ],
+    "exists": true
+   },
+   "ok": true
+  },
+  "shared_list_renewed_with_new_records": {
+   "detail": {
+    "doc": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1,
+        2
+       ],
+       "latest_attempt": 2,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "count": 15,
+     "filelist": "durable-copy/pairs/task_a__s1.filelist",
+     "inventory_count": 15,
+     "inventory_sha256": "70a60b73eb0a93016ed98aad239acca2499eb92880b0f0f6b1466ff7aac60b39",
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_bytes": 2000,
+     "list_sha256": "f6ca08ec7a9225cd08757ce7d6680a26fbb47faafb573766574b53636859c510",
+     "ok": true,
+     "prepared_utc": "2026-12-17T07:00:00Z",
+     "shared_count": 6,
+     "shared_filelist": "durable-copy/shared.filelist",
+     "shared_inventory_count": 6,
+     "shared_inventory_sha256": "84920050014da34b0336b59eb60b40abb478c20c0b561c8abc07b34ba2c2ba1e",
+     "shared_list": "durable-copy/shared.sha256",
+     "shared_list_sha256": "ac7d444728949e8e2355cc71b435e9097e9419a139a499d8642fc67eebf2d525"
+    },
+    "rc": 0,
+    "shared_rels": [
+     "batch-output/pair-checks/task_a__s1.json",
+     "batch-output/pair-checks/task_b__s2.json",
+     "lease-records/b.json",
+     "service-records/c.json",
+     "service-records/stop.json",
+     "start-checks/a.json"
+    ]
+   },
+   "ok": true
+  },
+  "write_receipt_ok": {
+   "detail": {
+    "doc": {
+     "inventory_count": 15,
+     "inventory_sha256": "70a60b73eb0a93016ed98aad239acca2499eb92880b0f0f6b1466ff7aac60b39",
+     "ok": true,
+     "receipt_sha256": "fad036ff99861a96a3d78886b1eff87b21254015f9ce1427860a2d8e1221058c"
+    },
+    "err": "{\"ok\": true, \"receipt_sha256\": \"fad036ff99861a96a3d78886b1eff87b21254015f9ce1427860a2d8e1221058c\", \"inventory_sha256\": \"70a60b73eb0a93016ed98aad239acca2499eb92880b0f0f6b1466ff7aac60b39\", \"inventory_count\": 15}\n",
+    "rc": 0
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}

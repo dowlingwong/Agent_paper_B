@@ -1,0 +1,47 @@
+FAIL poll1_no_verified_receipt_without_pair_check {'rc': 0, 'src': 'YES', 'dst': 'YES', 'stdout': 'ought:/tmp/pbc-20261217-39c-relay-add2b-dst\n2026-12-17T06:54:49Z POLL finished=1 pending_copy=1\n2026-12-17T06:54:52Z PREPARED campaign=relay_c__s3 files=8 list_sha256=48f8d1fbd87bcfb3bfa246fbaa15ea4a4e3da17dbc0d7cf1ac2b326e0e3b3891\n2026-12-17T06:56:02Z VERIFIED campaign=relay_c__s3 files=8 list_sha256=48f8d1fbd87bcfb3bfa246fbaa15ea4a4e3da17dbc0d7cf1ac2b326e0e3b3891\n2026-12-17T06:57:08Z SHARED_VERIFIED files=2 list_sha256=b1c2c03a94fe2b2abfc1549f34a2bc43f222ef8750b412b8e0be277dd50ea17d attempt=1\n', 'stderr': '', 'log': '-12-17T06:54:52Z PREPARED campaign=relay_c__s3 files=8 list_sha256=48f8d1fbd87bcfb3bfa246fbaa15ea4a4e3da17dbc0d7cf1ac2b326e0e3b3891\n2026-12-17T06:56:02Z VERIFIED campaign=relay_c__s3 files=8 list_sha256=48f8d1fbd87bcfb3bfa246fbaa15ea4a4e3da17dbc0d7cf1ac2b326e0e3b3891\n2026-12-17T06:57:08Z SHARED_VERIFIED files=2 list_sha256=b1c2c03a94fe2b2abfc1549f34a2bc43f222ef8750b412b8e0be277dd50ea17d attempt=1\n'}
+FAIL poll2_copies_pair_with_pair_check {'rc': 0, 'src': 'YES', 'dst': 'YES', 'paircheck': 'NO', 'stdout': '2026-12-17T06:57:30Z RELAY_START src=deepthought2:/tmp/pbc-20261217-39c-relay-add2b-src dst=deepthought:/tmp/pbc-20261217-39c-relay-add2b-dst\n', 'log': '2026-12-17T06:57:30Z RELAY_START src=deepthought2:/tmp/pbc-20261217-39c-relay-add2b-src dst=deepthought:/tmp/pbc-20261217-39c-relay-add2b-dst\n'}
+PASS continuation_gate_passes_after_second_poll
+PASS dest_pair_list_verifies
+{
+ "checks": {
+  "continuation_gate_passes_after_second_poll": {
+   "detail": {
+    "err": "** WARNING: connection is not using a post-quantum key exchange algorithm.\r\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\r\n** The server may need to be upgraded. See https://openssh.com/pq.html\r\n",
+    "out": "{\"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "dest_pair_list_verifies": {
+   "detail": {
+    "err": "** WARNING: connection is not using a post-quantum key exchange algorithm.\r\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\r\n** The server may need to be upgraded. See https://openssh.com/pq.html\r\n",
+    "out": "{\"count\": 8, \"inventory_count\": 8, \"inventory_sha256\": \"c09a33622d17cd277928313ef36775516dbddeac30e23af1671c0ce715c88399\", \"list\": \"durable-copy/pairs/relay_c__s3.sha256\", \"list_sha256\": \"48f8d1fbd87bcfb3bfa246fbaa15ea4a4e3da17dbc0d7cf1ac2b326e0e3b3891\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "poll1_no_verified_receipt_without_pair_check": {
+   "detail": {
+    "dst": "YES",
+    "log": "-12-17T06:54:52Z PREPARED campaign=relay_c__s3 files=8 list_sha256=48f8d1fbd87bcfb3bfa246fbaa15ea4a4e3da17dbc0d7cf1ac2b326e0e3b3891\n2026-12-17T06:56:02Z VERIFIED campaign=relay_c__s3 files=8 list_sha256=48f8d1fbd87bcfb3bfa246fbaa15ea4a4e3da17dbc0d7cf1ac2b326e0e3b3891\n2026-12-17T06:57:08Z SHARED_VERIFIED files=2 list_sha256=b1c2c03a94fe2b2abfc1549f34a2bc43f222ef8750b412b8e0be277dd50ea17d attempt=1\n",
+    "rc": 0,
+    "src": "YES",
+    "stderr": "",
+    "stdout": "ought:/tmp/pbc-20261217-39c-relay-add2b-dst\n2026-12-17T06:54:49Z POLL finished=1 pending_copy=1\n2026-12-17T06:54:52Z PREPARED campaign=relay_c__s3 files=8 list_sha256=48f8d1fbd87bcfb3bfa246fbaa15ea4a4e3da17dbc0d7cf1ac2b326e0e3b3891\n2026-12-17T06:56:02Z VERIFIED campaign=relay_c__s3 files=8 list_sha256=48f8d1fbd87bcfb3bfa246fbaa15ea4a4e3da17dbc0d7cf1ac2b326e0e3b3891\n2026-12-17T06:57:08Z SHARED_VERIFIED files=2 list_sha256=b1c2c03a94fe2b2abfc1549f34a2bc43f222ef8750b412b8e0be277dd50ea17d attempt=1\n"
+   },
+   "ok": false
+  },
+  "poll2_copies_pair_with_pair_check": {
+   "detail": {
+    "dst": "YES",
+    "log": "2026-12-17T06:57:30Z RELAY_START src=deepthought2:/tmp/pbc-20261217-39c-relay-add2b-src dst=deepthought:/tmp/pbc-20261217-39c-relay-add2b-dst\n",
+    "paircheck": "NO",
+    "rc": 0,
+    "src": "YES",
+    "stdout": "2026-12-17T06:57:30Z RELAY_START src=deepthought2:/tmp/pbc-20261217-39c-relay-add2b-src dst=deepthought:/tmp/pbc-20261217-39c-relay-add2b-dst\n"
+   },
+   "ok": false
+  }
+ },
+ "ok": false
+}

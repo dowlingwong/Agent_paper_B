@@ -1,0 +1,105 @@
+PASS finish_B_host_guard_at_head
+PASS remote_finish_A_host_guard_at_head
+FAIL no_old_v5_value_20261216-19-a4_finish_B 20261216-19-a4
+PASS no_old_v5_value_20261216-19-a4_remote_A
+FAIL no_old_v5_value_20261217-30_finish_B 20261217-30
+FAIL no_old_v5_value_20261217-30_remote_A 20261217-30
+FAIL no_old_v5_value_3c7628f38f496c9a232c00dc7ded72be15a2a25e_finish_B 3c7628f38f496c9a232c00dc7ded72be15a2a25e
+FAIL no_old_v5_value_3c7628f38f496c9a232c00dc7ded72be15a2a25e_remote_A 3c7628f38f496c9a232c00dc7ded72be15a2a25e
+PASS no_rm_rf_of_run_root
+FAIL finish_B_requires_arguments {'rc': 2, 'err': 'STOP: finish_B.sh must run on deepthought, not Wongs-Mac-mini\n'}
+FAIL remote_A_requires_arguments {'rc': 2, 'err': 'STOP: remote_finish_A.sh must run on deepthought2, not Wongs-Mac-mini\n'}
+PASS wrong_host_stops_before_change
+PASS remote_A_wrong_host_stops_before_work
+PASS occupied_run_root_kept_and_refused
+FAIL absent_run_root_gets_copy_link_from_arguments {'rc': 1, 'out': '', 'err': 'cp: /dev/shm/pbc-20261217-30-staging-local/src: No such file or directory\n', 'link': False}
+{
+ "checks": {
+  "absent_run_root_gets_copy_link_from_arguments": {
+   "detail": {
+    "err": "cp: /dev/shm/pbc-20261217-30-staging-local/src: No such file or directory\n",
+    "link": false,
+    "out": "",
+    "rc": 1
+   },
+   "ok": false
+  },
+  "finish_B_host_guard_at_head": {
+   "detail": "#!/bin/bash\nset -euo pipefail\n# Host guard first: this script deletes/replaces files under the two \u00a74A roots.\nif [ \"$(hostname -s)\" != \"deepthought\" ]; then\n  echo \"STOP: finish_B.sh must run on deepthought, not $(hostname -s)\" >&2\n  exit 2",
+   "ok": true
+  },
+  "finish_B_requires_arguments": {
+   "detail": {
+    "err": "STOP: finish_B.sh must run on deepthought, not Wongs-Mac-mini\n",
+    "rc": 2
+   },
+   "ok": false
+  },
+  "no_old_v5_value_20261216-19-a4_finish_B": {
+   "detail": "20261216-19-a4",
+   "ok": false
+  },
+  "no_old_v5_value_20261216-19-a4_remote_A": {
+   "detail": "20261216-19-a4",
+   "ok": true
+  },
+  "no_old_v5_value_20261217-30_finish_B": {
+   "detail": "20261217-30",
+   "ok": false
+  },
+  "no_old_v5_value_20261217-30_remote_A": {
+   "detail": "20261217-30",
+   "ok": false
+  },
+  "no_old_v5_value_3c7628f38f496c9a232c00dc7ded72be15a2a25e_finish_B": {
+   "detail": "3c7628f38f496c9a232c00dc7ded72be15a2a25e",
+   "ok": false
+  },
+  "no_old_v5_value_3c7628f38f496c9a232c00dc7ded72be15a2a25e_remote_A": {
+   "detail": "3c7628f38f496c9a232c00dc7ded72be15a2a25e",
+   "ok": false
+  },
+  "no_rm_rf_of_run_root": {
+   "detail": "rm -rf $A present",
+   "ok": true
+  },
+  "occupied_run_root_kept_and_refused": {
+   "detail": {
+    "a": "/Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/test-add2-before/hostargs-work/occupied/runroot",
+    "err": "cp: /dev/shm/pbc-20261217-30-staging-local/src: No such file or directory\n",
+    "islink": false,
+    "rc": 1
+   },
+   "ok": true
+  },
+  "remote_A_requires_arguments": {
+   "detail": {
+    "err": "STOP: remote_finish_A.sh must run on deepthought2, not Wongs-Mac-mini\n",
+    "rc": 2
+   },
+   "ok": false
+  },
+  "remote_A_wrong_host_stops_before_work": {
+   "detail": {
+    "OUT": false,
+    "err": "STOP: remote_finish_A.sh must run on deepthought2, not deepthought\n",
+    "rc": 2
+   },
+   "ok": true
+  },
+  "remote_finish_A_host_guard_at_head": {
+   "detail": "#!/bin/bash\nset -euo pipefail\n# Host guard first: this script replaces files under the deepthought2 run root.\nif [ \"$(hostname -s)\" != \"deepthought2\" ]; then\n  echo \"STOP: remote_finish_A.sh must run on deepthought2, not $(hostname -s)\" >&2\n  exit 2",
+   "ok": true
+  },
+  "wrong_host_stops_before_change": {
+   "detail": {
+    "A": false,
+    "err": "STOP: finish_B.sh must run on deepthought, not otherhost\n",
+    "rc": 2,
+    "sentinel": true
+   },
+   "ok": true
+  }
+ },
+ "ok": false
+}

@@ -1,0 +1,47 @@
+PASS poll1_no_verified_receipt_without_pair_check
+PASS poll2_copies_pair_with_pair_check
+PASS continuation_gate_passes_after_second_poll
+PASS dest_pair_list_verifies
+{
+ "checks": {
+  "continuation_gate_passes_after_second_poll": {
+   "detail": {
+    "err": "** WARNING: connection is not using a post-quantum key exchange algorithm.\r\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\r\n** The server may need to be upgraded. See https://openssh.com/pq.html\r\n",
+    "out": "{\"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "dest_pair_list_verifies": {
+   "detail": {
+    "err": "** WARNING: connection is not using a post-quantum key exchange algorithm.\r\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\r\n** The server may need to be upgraded. See https://openssh.com/pq.html\r\n",
+    "out": "{\"count\": 9, \"inventory_count\": 9, \"inventory_sha256\": \"f8e9f52a116228bf8e7aa3e16bcfd5428f0be89038d9c01070832691ede6ad66\", \"list\": \"durable-copy/pairs/relay_c__s3.sha256\", \"list_sha256\": \"2faa10d798baebfd75218c398ec7b87fe25342a2b8fd4d4a88914c6b46fa7a7a\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "poll1_no_verified_receipt_without_pair_check": {
+   "detail": {
+    "dst": "NO",
+    "log": "2026-12-17T06:58:08Z RELAY_START src=deepthought2:/tmp/pbc-20261217-39c-relay-add2a-src dst=deepthought:/tmp/pbc-20261217-39c-relay-add2a-dst\n",
+    "rc": 0,
+    "src": "NO",
+    "stderr": "",
+    "stdout": "2026-12-17T06:58:08Z RELAY_START src=deepthought2:/tmp/pbc-20261217-39c-relay-add2a-src dst=deepthought:/tmp/pbc-20261217-39c-relay-add2a-dst\n"
+   },
+   "ok": true
+  },
+  "poll2_copies_pair_with_pair_check": {
+   "detail": {
+    "dst": "YES",
+    "log": "ought:/tmp/pbc-20261217-39c-relay-add2a-dst\n2026-12-17T06:58:24Z POLL finished=1 pending_copy=1\n2026-12-17T06:58:27Z PREPARED campaign=relay_c__s3 files=9 list_sha256=2faa10d798baebfd75218c398ec7b87fe25342a2b8fd4d4a88914c6b46fa7a7a\n2026-12-17T06:59:11Z VERIFIED campaign=relay_c__s3 files=9 list_sha256=2faa10d798baebfd75218c398ec7b87fe25342a2b8fd4d4a88914c6b46fa7a7a\n2026-12-17T06:59:35Z SHARED_VERIFIED files=3 list_sha256=37962942e2abcbba42a5173e06b0fee1a8bf5beaab81ea808b94d3683af41193 attempt=1\n",
+    "paircheck": "YES",
+    "rc": 0,
+    "src": "YES",
+    "stdout": "ought:/tmp/pbc-20261217-39c-relay-add2a-dst\n2026-12-17T06:58:24Z POLL finished=1 pending_copy=1\n2026-12-17T06:58:27Z PREPARED campaign=relay_c__s3 files=9 list_sha256=2faa10d798baebfd75218c398ec7b87fe25342a2b8fd4d4a88914c6b46fa7a7a\n2026-12-17T06:59:11Z VERIFIED campaign=relay_c__s3 files=9 list_sha256=2faa10d798baebfd75218c398ec7b87fe25342a2b8fd4d4a88914c6b46fa7a7a\n2026-12-17T06:59:35Z SHARED_VERIFIED files=3 list_sha256=37962942e2abcbba42a5173e06b0fee1a8bf5beaab81ea808b94d3683af41193 attempt=1\n"
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}

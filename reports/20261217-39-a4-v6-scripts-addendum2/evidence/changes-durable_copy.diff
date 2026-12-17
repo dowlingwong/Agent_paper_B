@@ -1,0 +1,36 @@
+--- before-add2/durable_copy.py	2026-12-17 07:52:57
++++ work/scripts/durable_copy.py	2026-12-17 07:53:03
+@@ -122,6 +122,14 @@
+             rows[arm] = {"latest_attempt": num, "status": status,
+                          "attempts": [n for n, _ in attempts]}
+         if finished and rows:
++            # A pair of two COMPLETE arms is finished only once its pair check
++            # exists; the batch writes that check after both terminal records.
++            pair_check_path = root / "batch-output" / "pair-checks" / f"{_safe_campaign(cid)}.json"
++            pair_check_present = pair_check_path.is_file() and not pair_check_path.is_symlink()
++            if all(row.get("status") == "COMPLETE" for row in rows.values()) \
++                    and not pair_check_present:
++                finished = False
++        if finished and rows:
+             rel_list = f"durable-copy/pairs/{cid}.sha256"
+             receipt_rel = f"durable-copy/pairs/{cid}.json"
+             list_path = root / rel_list
+@@ -141,6 +149,18 @@
+                     and isinstance(rec.get("inventory_sha256"), str) \
+                     and HEX.fullmatch(rec.get("inventory_sha256", "")) is not None \
+                     and type(rec.get("inventory_count")) is int and rec.get("inventory_count") > 0
++                if verified:
++                    # The receipt is current only while the campaign's own
++                    # inventory still equals the inventory recorded in it, so
++                    # a pair whose own records have changed is copied again.
++                    try:
++                        current = source_inventory(root, campaign_id=cid)
++                    except SystemExit:
++                        verified = False
++                    else:
++                        if current["inventory_sha256"] != rec.get("inventory_sha256") \
++                                or current["count"] != rec.get("inventory_count"):
++                            verified = False
+             out.append({"campaign_id": cid, "arms": rows,
+                         "files": _campaign_files(root, cid),
+                         "verified": verified, "digest_list_sha256": list_sha})
