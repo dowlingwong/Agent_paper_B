@@ -3017,3 +3017,37 @@ def test_card26_both_verified_requires_equal_verify_metrics(tmp_path):
     assert public["status"] == "measurement_mismatch"
     assert private["row"] == 2 and private["field"] == "incumbent_metrics"
 
+
+
+@pytest.mark.parametrize("arm", ["F", "X"])
+@pytest.mark.parametrize("epoch", ["E1", "E2"])
+def test_first_action_change_can_change_same_trial_decision(tmp_path, arm, epoch):
+    fx = _pair_fixture(tmp_path)
+    cdir = fx["cdirs"][arm]
+    cid = fx["start"]["campaign_id"]
+    for folder in fx["cdirs"].values():
+        _write_events(folder, cid, [{"campaign_id": cid, "trial_id": f"{cid}-trial-002",
+                                     "event_type": "llm_call", "payload": {"seed": 777}}])
+    index = 4 if epoch == "E1" else 5
+    if epoch == "E1":
+        _mutate_a4_row(cdir, index, action="skip")
+        _set_ledger_trial(cdir, 2, lambda row: row.update(
+            decision="skipped", worker_mode="control_plane", parsed_metrics={},
+            execution_status="failed", training_seed=None, extra={"control": {}}))
+    else:
+        _mutate_a4_row(cdir, index, action="verify")
+        _set_verify(cdir, 2, seeds=[20020, 20021],
+                    candidate_metrics=[0.49, 0.49], incumbent_metrics=[0.52, 0.52])
+        _mutate_ledger_row(cdir, 2, decision="discarded")
+    public, private = _check_pair(fx)
+    assert public["status"] == "pass"
+    assert (private["kind"], private["row"]) == ("execute_action", index)
+    if epoch == "E2":
+        _set_ledger_trial(cdir, 2, lambda row: row["parsed_metrics"].update(val_score=0.51))
+        assert _check_pair(fx)[0]["status"] == "measurement_mismatch"
+        _set_ledger_trial(cdir, 2, lambda row: row["parsed_metrics"].update(val_score=0.5))
+    _write_events(cdir, cid, [{"campaign_id": cid, "trial_id": f"{cid}-trial-002",
+                               "event_type": "llm_call", "payload": {"seed": 778}}])
+    assert _check_pair(fx)[0]["status"] == "proposer_seed_mismatch"
+    _mutate_a4_row(cdir, 1, prefix_sha256="e" * 64)
+    assert _check_pair(fx)[0]["status"] == "history_mismatch"

@@ -503,14 +503,10 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
         lb = b["ledger"].get(trial)
         if la is None or lb is None:
             break
-        if divergence is None and la["decision"] != lb["decision"]:
-            return "pair_identity_mismatch", {**private, "row": trial,
-                                              "kind": "keep_decision",
-                                              "field": "keep_decision"}
-        if divergence is not None and divergence["kind"] == "keep_decision" \
-                and divergence["trial"] == trial:
-            pass  # this keep decision is the allowed divergence
-        elif la["decision"] != lb["decision"]:
+        # The final decision follows E1 execution and E2 verification. It may
+        # differ on the divergence trial itself, including after a changed action.
+        # Still check the shared inputs and any pre-action measurement below.
+        if (divergence is None or trial < divergence["trial"]) and la["decision"] != lb["decision"]:
             return "pair_identity_mismatch", {**private, "row": trial,
                                               "kind": "keep_decision",
                                               "field": "keep_decision"}
