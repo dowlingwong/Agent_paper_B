@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-56`: §4A confirmation, whole path once before N is known** | accepted: … -23 … -29, -32, -33, -36 … -38, -40, -41, -46, -50, -53 (main 58ca78a38) |
-| **Compute** | **`-45` addendum 3: pilot continuation running; then forecast digests; audit card -55 follows** | accepted: … -26, -27, -30, -35, -39, -42, -48, -52, -54; first pair of -45 |
+| **Local** | no card until the pilot summary | accepted: … -23 … -29, -32, -33, -36 … -38, -40, -41, -46, -50, -53, -56 (merge after suite) |
+| **Compute** | **`-45` addendum 3: pilot continuation running; then forecast digests; audit card -55 follows**; beside it `-57`: pin builder, second card pair | accepted: … -26, -27, -30, -35, -39, -42, -48, -52, -54; first pair of -45 |
 | **Writer** | no card: waits for the §4A pilot summary | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
 | **Science** | no open request | §4A pilot v10 and amendment 1 ACCEPT; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 20:03 — pilot 31 of 112 COMPLETE, 15 pairs pass and copied, 2.57 of 27.6 pair-hours, no retry, no stop.** Local -56 accepted on reading: whole confirmation path walked at N = 112 with three arms, pilot-only lines fixed on 256ee5e95 and in a patch for the deployed files (not deployed), six pilot rules planted; needs 0.19 N pair-hours (21 h at 112, 48 h at 252, 81 h at 427). Matched suite on the merge candidate runs. Compute -57 issued (pin builder, second card pair on paper), behind -45. Handled tips: compute 4b927086b, local 9bccd606c, writer ee14327b9, infra daae4aca4.
 
 **17 Dec 18:34 — pilot continuation running since 18:00:10:** 11 of 112 campaigns COMPLETE, 1.11 of 27.6 pair-hours, copies follow. **Confirmation code merged** (main 58ca78a38, Local e1d0f8f91: pair check behind the last trial, audit advice): matched suite 94 failed, 6,549 passed, 29 errors, 123 failing ids = base, 0 new; D8 ok; pilot pin 614999267 unchanged, its root has its own checkout. Cards local -50 and -53 closed. The audit card (-55) is drafted outside the queue. Handled tips: compute 4b927086b, local df49a9efa, writer ee14327b9, infra daae4aca4.
 
