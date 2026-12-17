@@ -320,6 +320,66 @@ def test_three_arm_confirmation_pins_validate_with_released_checker(tmp_path):
         (json.dumps(full, indent=1, sort_keys=True, allow_nan=False) + "\n").encode())
 
 
+def test_planned_audit_fits_accepted_for_three_arms_with_one_retry(tmp_path):
+    pytest.importorskip("r1.c3.a4_confirmation_roster")
+    try:
+        from r1.c3 import a4_confirmation_roster as CR
+        from r1.c3 import a4_pilot_batch as PB
+    except Exception as exc:  # pragma: no cover - environment without harness pin
+        pytest.skip(f"released §4A modules unavailable: {exc}")
+    try:
+        roster = CR.build_confirmation_roster(112)
+    except Exception as exc:  # pragma: no cover
+        pytest.skip(f"confirmation roster builder unavailable: {exc}")
+    root = tmp_path / "root"
+    _write_root_inputs(root, roster)
+    roster_sha = _sha((root / "roster.json").read_bytes())
+    env = _environment(include_l=True)
+    limits = _limits(campaigns=3 * 112)
+    limits["audit_fits"] = 10 * (112 + 336)  # one audit per root: starts + campaigns
+    roots = _roots(root, roster_sha, with_copy=True)
+    full, first, summary, input_paths, _ = _build(tmp_path, roster, env, limits, roots)
+    assert full["limits"]["audit_fits"] == 4480
+    assert first["limits"]["audit_fits"] == 40
+    assert full["storage"]["full_projection"]["audit_fits"] == 4480
+    assert full["storage"]["first_pair_projection"]["audit_fits"] == 40
+    accounting = full["storage"]["per_audit_fit_source"]["accounting"]
+    assert "plan 4480=10*(112+336) and 40=10*(1+3); ceiling 6720/60" in accounting
+    assert PB.validate_pins(full, roster=roster) == full
+    assert PB.validate_pins(first, roster=roster) == first
+
+    # Walk the batch's own admission guard over all 336 campaigns, with one
+    # campaign taking its single allowed infrastructure retry.
+    usage = {"pair_hours_first": 0.0, "pair_hours_retry": 0.0,
+             "charged_runs_first": 0, "charged_runs_retry": 0,
+             "manager_requests_first": 0, "manager_requests_retry": 0,
+             "audit_fits": 0}
+    started: set[str] = set()
+    retried = False
+    for start in roster["starts"]:
+        first_of_start = start["campaign_id"] not in started
+        for index, _arm in enumerate(start["arm_order"]):
+            increment = 20 if (first_of_start and index == 0) else 10
+            assert PB._limit_stop_reason(
+                usage, full["limits"], 1, next_audit_fits=increment) is None
+            if not retried:
+                assert PB._limit_stop_reason(
+                    usage, full["limits"], 2, next_audit_fits=increment) is None
+                retried = True
+            usage["audit_fits"] += increment
+            if first_of_start and index == 0:
+                started.add(start["campaign_id"])
+    assert retried and len(started) == 112
+    assert usage["audit_fits"] == 4480
+    assert PB._limit_stop_reason(
+        usage, full["limits"], 1, next_audit_fits=10) is not None
+
+    bad = _limits(campaigns=3 * 112)
+    bad["audit_fits"] = 4480 - 10
+    with pytest.raises(B.PinBuildError, match="planned audit fits"):
+        _build(tmp_path, roster, env, bad, roots, out_dir=tmp_path / "out_bad_plan")
+
+
 def test_builder_recomputes_digests_and_refuses_tampering(tmp_path):
     roster = _roster_doc(["F", "X"], starts=2)
     root = tmp_path / "root"

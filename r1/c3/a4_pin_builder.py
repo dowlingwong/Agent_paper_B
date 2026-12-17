@@ -258,7 +258,9 @@ def _prepare_d3(template: Any, env: Mapping[str, Any], roots: Mapping[str, Any],
 
 
 def _validate_limits(raw: Any, campaigns_total: int, campaigns_first: int,
-                     ceiling_per_campaign: int) -> tuple[dict[str, Any], dict[str, Any]]:
+                     starts_total: int, ceiling_per_campaign: int,
+                     per_start_fits: int, per_final_fits: int
+                     ) -> tuple[dict[str, Any], dict[str, Any]]:
     if not isinstance(raw, Mapping):
         raise PinBuildError("limits must be a JSON object")
     limits = copy.deepcopy(dict(raw))
@@ -289,15 +291,23 @@ def _validate_limits(raw: Any, campaigns_total: int, campaigns_first: int,
     if float(limits["manager_request_timeout_s"]) <= 0:
         raise PinBuildError("limits.manager_request_timeout_s must be positive")
     ceiling_total = ceiling_per_campaign * campaigns_total
-    if int(limits["audit_fits"]) != ceiling_total:
+    plan_total = per_start_fits * starts_total + per_final_fits * campaigns_total
+    fits = int(limits["audit_fits"])
+    if fits == ceiling_total:
+        first_fits = ceiling_per_campaign * campaigns_first
+    elif fits == plan_total:
+        first_fits = per_start_fits + per_final_fits * campaigns_first
+    else:
         raise PinBuildError(
-            f"limits.audit_fits must equal the audit-fit ceiling {ceiling_total} for {campaigns_total} campaigns")
+            f"limits.audit_fits must equal the audit-fit ceiling {ceiling_total} "
+            f"or the planned audit fits {plan_total} for {campaigns_total} campaigns")
     first_limits = copy.deepcopy(limits)
-    first_limits["audit_fits"] = ceiling_per_campaign * campaigns_first
+    first_limits["audit_fits"] = first_fits
     return limits, first_limits
 
 
 def _storage_doc(roots: Mapping[str, Any], limits: Mapping[str, Any],
+                 first_limits: Mapping[str, Any],
                  campaigns_total: int, campaigns_first: int,
                  starts_total: int, base_limits: Mapping[str, Any],
                  accounting: Mapping[str, int], rates: Mapping[str, Any],
@@ -366,14 +376,15 @@ def _storage_doc(roots: Mapping[str, Any], limits: Mapping[str, Any],
         }
 
     full_fits = int(limits["audit_fits"])
-    first_fits = per_ceiling * campaigns_first
+    first_fits = int(first_limits["audit_fits"])
     plan_fits = per_start * starts_total + per_final * campaigns_total
     first_plan_fits = per_start + per_final * campaigns_first
     ceiling_total = per_ceiling * campaigns_total
+    first_ceiling = per_ceiling * campaigns_first
     accounting_text = (
         f"{per_start} fits per shared start configuration + {per_final} fits per campaign final "
         f"configuration; plan {plan_fits}={per_start}*({starts_total}+{campaigns_total}) and "
-        f"{first_plan_fits}={per_start}*(1+{campaigns_first}); ceiling {ceiling_total}/{first_fits}"
+        f"{first_plan_fits}={per_start}*(1+{campaigns_first}); ceiling {ceiling_total}/{first_ceiling}"
     )
     note = roots.get("storage_note") or (
         f"All durable writes, pins, inputs, sidecar base model, data cache, output, locks and "
@@ -472,9 +483,17 @@ def build_pins(roster_path: Path, environment_path: Path, limits_path: Path,
     limits_raw = _read_json(limits_path, "limits")
     accounting = _require_mapping(env["audit_fit_accounting"], "environment.audit_fit_accounting")
     ceiling = accounting.get("per_campaign_ceiling")
-    if type(ceiling) is not int or ceiling <= 0:
-        raise PinBuildError("environment.audit_fit_accounting.per_campaign_ceiling must be a positive integer")
-    full_limits, first_limits = _validate_limits(limits_raw, campaigns_total, campaigns_first, ceiling)
+    per_start_fits = accounting.get("per_start_fits")
+    per_final_fits = accounting.get("per_campaign_final_fits")
+    for label, value in (("per_campaign_ceiling", ceiling),
+                         ("per_start_fits", per_start_fits),
+                         ("per_campaign_final_fits", per_final_fits)):
+        if type(value) is not int or value <= 0:
+            raise PinBuildError(
+                f"environment.audit_fit_accounting.{label} must be a positive integer")
+    full_limits, first_limits = _validate_limits(
+        limits_raw, campaigns_total, campaigns_first, starts_total,
+        ceiling, per_start_fits, per_final_fits)
 
     def root_file(logical_key: str) -> tuple[Path, Path, str]:
         logical = Path(_require_str(roots[logical_key], f"roots.{logical_key}"))
@@ -556,7 +575,7 @@ def build_pins(roster_path: Path, environment_path: Path, limits_path: Path,
             raise PinBuildError(f"audit data cache digest mismatch for {node}")
         trees.setdefault(node, digest)
 
-    storage_doc = _storage_doc(roots, full_limits, campaigns_total, campaigns_first,
+    storage_doc = _storage_doc(roots, full_limits, first_limits, campaigns_total, campaigns_first,
                                starts_total, limits_raw, accounting, env["storage_rates"],
                                inspect_root_path)
 
