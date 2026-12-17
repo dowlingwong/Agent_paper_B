@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-47`: three corrections to the confirmation exports (-43)** | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920), -46 (second implementation and attack) |
+| **Local** | **`-50`: attack on the v7-ruling code, then the pair check for the confirmation** | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920), -46 (second implementation and attack) |
 | **Compute** | **`-48`: §4A v7 ruling, allocation cutoff, receipt gate, then refresh; launch card (-45) after a Science ACCEPT of v8** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4, -42 closed |
 | **Writer** | no card: waits for the §4A pilot | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
 | **Science** | no open request; v8 after -48 | §4A pilot v1 … v7 REVISE; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 13:40 — main: fd9471318** (§4A v7 points 2 and 3; full suite, 123 failing ids equal to the base, none new) **and b4e7e76d6** (confirmation exports of local -43 and -47, new files only). The pilot pins fd9471318. Compute: staging rehearsal, real-worker case, then refresh of both roots. Local: -50 (attack on this code, pair check for the confirmation). Handled tips: compute 9b749a71c, local 503b5700a, writer ee14327b9.
 
 **17 Dec 13:20 — receipt gate accepted** (compute 9b749a71c: 7 of 7, 5 of 5, 6 of 6; the former gate accepts the result of another seed, the new one refuses). Candidate merge commit fd9471318 pushed as a branch; staging rehearsal runs on it while the full suite runs; main and the real roots follow after the suite. local 503b5700a: full suite of -47 without a new failing id (183 known ids), merge after the §4A commit. Handled tips: compute 9b749a71c, local 503b5700a, writer ee14327b9.
 

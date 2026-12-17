@@ -1,0 +1,18 @@
+# local/20261217-50 · P0 · §4A: attack the corrections for the v7 ruling, then the pair check for the confirmation
+
+-47 is accepted and merged (main b4e7e76d6).
+
+## A. Attack, first, at most 45 minutes, report at once
+
+Code: `r1/c3/a4_audit_runner.py` at fd9471318 (on main): `_linux_group_cpu`, `_run_fit_in_group`, `_receipt_runner`, `load_run_receipts`, `check_run_receipts`. Tests there: `r1/tests/test_a4_v8_points.py`. Read Science's three checks (`reports/20261217-4a-pilot-stage-v7/SCIENCE_RULING.md`) and look for what my plants miss:
+
+1. **CPU:** a way for a fit to use more than its limit by an independent clock (Linux; several processes, orphans, records lost for some looks, late monitor), or a normal fit that is stopped wrongly on a busy host because processes come and go during a scan. Measure the second one with real numbers: many short processes of our own beside a normal fit, how many of at least 200 fits end in an audit error. A false stop would end the whole audit.
+2. **Identity:** a result that belongs to another task, configuration or seed and still passes runner and receipt check, short of a worker that lies about itself.
+
+Deliver a failing test for each finding, or "none found" with the list of attempts. No change of the runner, no full suite. Small synthetic fits only, no real seed, no outcome.
+
+## B. Then: pair check for the confirmation
+
+Your finding (i) of -46: two arms that did not complete, with different rows behind the last trial, pass `a4_pair_check`. Correct it on a new commit for the confirmation, so that such a pair is reported as not comparable and never passes as compared, and a Science CONTINUE on an acknowledged stop still works (the point on which your first version was not merged). The pilot stays pinned at fd9471318; this code must not be needed by it. Matched full suite at the end.
+
+No new branch without a slot under the branch budget; reuse your detached slot.

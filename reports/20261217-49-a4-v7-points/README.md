@@ -1,6 +1,6 @@
 # §4A v7 ruling, points 2 and 3 (runner side): code and plants
 
-Code: branch `coord-20261217-49-a4-v7-points`, commit e0e2be93671f74cd34ab5640a463a595244c4253. Old code: 37c2a3100. Linux host deepthought, 17 Dec. The full suite is still running; its result is added here before the merge.
+Code: branch `coord-20261217-49-a4-v7-points`, commit e0e2be93671f74cd34ab5640a463a595244c4253. Old code: 37c2a3100. Linux host deepthought, 17 Dec. Full suite on 2452f3e9e (the later commit changes one new test file): 94 failed, 6504 passed, 29 errors; the 123 failing ids equal those of the base. Merged as fd9471318.
 
 ## Point 2, audit CPU
 

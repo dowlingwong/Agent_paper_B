@@ -43,3 +43,7 @@ The commit to pin is **fd94713181fc3f564bd269bd7fd29ee731fe45cd** (branch `coord
 3. If the suite fails, I say so here and the commit changes.
 
 Evidence folder: the report names `.../evidence/`, the files lie one level higher; no need to change it.
+
+## Addendum 4, 13:40 CET. Merged
+
+Full suite: 94 failed and 29 errors, the same 123 ids as the base, none new. **fd94713181fc3f564bd269bd7fd29ee731fe45cd is on main.** Pin this commit, not the later head of main, which adds only the confirmation exports. Once the staging rehearsal and the real-worker case pass, refresh the real roots A and B (item 2 of addendum 3) and deliver: pins and first-pair pins, ordered manifest digests, digests of all deployed files, prep and wrapper checks on both roots, the results with numbers. No start on the real roots.
