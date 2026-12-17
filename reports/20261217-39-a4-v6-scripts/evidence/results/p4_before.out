@@ -1,0 +1,78 @@
+FAIL failed_proc_listing_is_unknown {'old_return': {}}
+FAIL unreadable_own_environ_is_unknown {'old_return': {}}
+STAGE case linked_unknown_ends
+STAGE started linked_unknown_ends
+STAGE limit linked_unknown_ends True
+PASS linked_unknown_status_clean_or_survivors
+FAIL linked_unknown_child_dead_within_reserve {'child_alive': True, 'services_gone': True}
+STAGE cleanup linked_unknown_ends
+STAGE cleaned linked_unknown_ends
+STAGE case unlinked_unknown_no_clean_close
+STAGE started unlinked_unknown_no_clean_close
+STAGE limit unlinked_unknown_no_clean_close True
+FAIL unlinked_unknown_not_clean_status {'status': 'limit_enforced', 'trigger': 'watchdog_lost', 'survivors': []}
+PASS unlinked_unknown_child_not_killed_only_for_unknown
+STAGE cleanup unlinked_unknown_no_clean_close
+STAGE cleaned unlinked_unknown_no_clean_close
+FAIL watchdog_unknown_not_clean {'status': 'limit_enforced', 'triggered_by': 'watchdog', 'survivors': None}
+PASS watchdog_unknown_process_not_killed_only_for_unknown
+{
+ "checks": {
+  "failed_proc_listing_is_unknown": {
+   "detail": {
+    "old_return": {}
+   },
+   "ok": false
+  },
+  "linked_unknown_child_dead_within_reserve": {
+   "detail": {
+    "child_alive": true,
+    "services_gone": true
+   },
+   "ok": false
+  },
+  "linked_unknown_status_clean_or_survivors": {
+   "detail": {
+    "status": "limit_enforced",
+    "survivors": [],
+    "trigger": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "unlinked_unknown_child_not_killed_only_for_unknown": {
+   "detail": {
+    "child_alive": true
+   },
+   "ok": true
+  },
+  "unlinked_unknown_not_clean_status": {
+   "detail": {
+    "status": "limit_enforced",
+    "survivors": [],
+    "trigger": "watchdog_lost"
+   },
+   "ok": false
+  },
+  "unreadable_own_environ_is_unknown": {
+   "detail": {
+    "old_return": {}
+   },
+   "ok": false
+  },
+  "watchdog_unknown_not_clean": {
+   "detail": {
+    "status": "limit_enforced",
+    "survivors": null,
+    "triggered_by": "watchdog"
+   },
+   "ok": false
+  },
+  "watchdog_unknown_process_not_killed_only_for_unknown": {
+   "detail": {
+    "worker_alive": true
+   },
+   "ok": true
+  }
+ },
+ "ok": false
+}

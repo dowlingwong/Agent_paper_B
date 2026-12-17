@@ -1,0 +1,1560 @@
+--- /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/old/a4_job.py	2026-12-17 06:06:04
++++ /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/work/a4_job.py	2026-12-17 07:21:35
+@@ -63,6 +63,19 @@
+     return all(part not in ("", ".", "..") for part in rel.split("/"))
+ 
+ 
++def _durable_copy_helper():
++    import importlib.util
++    candidates = [ROOT / "scripts" / "durable_copy.py",
++                  Path(__file__).resolve().parent / "scripts" / "durable_copy.py"]
++    for path in candidates:
++        if path.is_file():
++            spec = importlib.util.spec_from_file_location("_a4_durable_copy", path)
++            mod = importlib.util.module_from_spec(spec)
++            spec.loader.exec_module(mod)
++            return mod
++    raise SystemExit("STOP: durable_copy helper is missing")
++
++
+ def _verify_digest_list_file(root: Path, rel_list: str) -> dict:
+     if not _copy_rel_ok(rel_list):
+         raise SystemExit("STOP: durable copy digest list path is unsafe")
+@@ -70,6 +83,7 @@
+     if path.is_symlink() or not path.is_file():
+         raise SystemExit(f"STOP: durable copy digest list missing: {rel_list}")
+     raw = path.read_bytes()
++    entries = []
+     count = 0
+     for line in raw.decode("utf-8").splitlines():
+         if not line.strip():
+@@ -89,8 +103,25 @@
+             raise SystemExit(f"STOP: durable copy record missing or unsafe: {rel}")
+         if _sha256(target) != digest:
+             raise SystemExit(f"STOP: durable copy record digest differs: {rel}")
++        entries.append((digest, rel))
+         count += 1
+-    return {"count": count, "list_sha256": hashlib.sha256(raw).hexdigest()}
++    if count == 0:
++        raise SystemExit("STOP: durable copy digest list is empty")
++    if rel_list == "durable-copy/records.sha256":
++        campaign_id = None
++    elif rel_list.startswith("durable-copy/pairs/") and rel_list.endswith(".sha256"):
++        campaign_id = rel_list[len("durable-copy/pairs/"):-len(".sha256")]
++        if not campaign_id or "/" in campaign_id or ".." in campaign_id or "\\" in campaign_id:
++            raise SystemExit("STOP: durable copy digest list path is unsafe")
++    else:
++        raise SystemExit("STOP: durable copy digest list path is unrecognized")
++    inventory = _durable_copy_helper().source_inventory(
++        root, campaign_id=campaign_id, snapshot_mtime=path.stat().st_mtime)
++    if sorted(entries, key=lambda x: x[1]) != inventory["entries"]:
++        raise SystemExit("STOP: durable copy digest list differs from source inventory")
++    return {"count": count, "list_sha256": hashlib.sha256(raw).hexdigest(),
++            "inventory_sha256": inventory["inventory_sha256"],
++            "inventory_count": inventory["count"]}
+ 
+ 
+ def _verify_copy_records() -> dict:
+@@ -111,6 +142,10 @@
+     if not isinstance(doc, dict) or doc.get("schema") != DURABLE_COPY_RECEIPT_SCHEMA \
+             or doc.get("status") != "verified" or doc.get("campaign_id") != campaign_id:
+         return False, "pair receipt not verified"
++    if not _hex64(doc.get("digest_list_sha256")) or not _hex64(doc.get("inventory_sha256")) \
++            or type(doc.get("inventory_count")) is not int or doc["inventory_count"] <= 0 \
++            or type(doc.get("file_count")) is not int or doc["file_count"] <= 0:
++        return False, "pair receipt lacks inventory digest/count"
+     list_path = ROOT / list_rel
+     if list_path.is_symlink() or not list_path.is_file():
+         return False, "pair digest list missing"
+@@ -118,9 +153,20 @@
+         return False, "pair digest list differs from receipt"
+     if verify_files:
+         try:
+-            _verify_digest_list_file(ROOT, list_rel)
++            info = _verify_digest_list_file(ROOT, list_rel)
+         except SystemExit:
+-            return False, "pair records differ from digest list"
++            return False, "pair records differ from digest list or source inventory"
++        if doc.get("inventory_sha256") != info.get("inventory_sha256") \
++                or doc.get("inventory_count") != info.get("inventory_count") \
++                or doc.get("file_count") != info.get("count"):
++            return False, "pair inventory differs from receipt"
++    else:
++        try:
++            lines = [ln for ln in list_path.read_text().splitlines() if ln.strip()]
++        except OSError:
++            return False, "pair digest list unreadable"
++        if len(lines) != doc.get("inventory_count"):
++            return False, "pair digest list count differs from receipt"
+     return True, "verified"
+ 
+ 
+@@ -1074,7 +1120,240 @@
+     return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+ 
+ 
+-def _rebuild_final_config(plan: dict, audit_records: dict) -> None:
++def _audit_inside_root(path: Path) -> Path:
++    try:
++        resolved = Path(path).resolve()
++    except Exception:
++        raise AuditSealError("unsafe path in audit identity record") from None
++    root = ROOT.resolve()
++    if resolved != root and root not in resolved.parents:
++        raise AuditSealError("audit identity path outside root")
++    return resolved
++
++
++def _load_strict_file(path: Path, what: str) -> tuple[dict, bytes]:
++    try:
++        raw = path.read_bytes()
++    except OSError:
++        raise AuditSealError(f"{what} is missing or unreadable") from None
++    return _strict_json_obj(raw, what), raw
++
++
++def _admissible_match(entries: list[str], cid: str, arm: str) -> bool:
++    return any(e in (cid, f"{cid}:{arm}", f"{cid}/{arm}") for e in entries)
++
++
++def _attempt_dirs_for(cid: str, arm: str) -> list[tuple[int, Path]]:
++    base = BATCH_OUT / "attempts" / cid / arm
++    if not base.is_dir():
++        return []
++    out = []
++    for p in sorted(base.iterdir()):
++        if not p.is_dir():
++            continue
++        name = p.name
++        if name.startswith("attempt-") and name[8:].isdigit():
++            out.append((int(name[8:]), p))
++    out.sort(key=lambda x: x[0])
++    if out:
++        nums = [n for n, _ in out]
++        if nums != list(range(1, max(nums) + 1)):
++            raise AuditSealError(f"attempt directories are not contiguous for {cid}/{arm}")
++    return out
++
++
++def _validate_plan_against_sources(plan: dict, roster_path: Path, pins_doc: dict,
++                                   forecast_digests: dict) -> dict:
++    from r1.c3 import a4_pilot_batch as PB
++    from r1.c3 import a4_campaign_runner as R
++    from r1.c3.d3.snapshots import config_sha256
++
++    roster_doc, roster_raw = _load_strict_file(roster_path, "roster")
++    try:
++        PB._load_roster(roster_path)
++    except Exception:
++        raise AuditSealError("roster invalid") from None
++    bindings = pins_doc.get("bindings") if isinstance(pins_doc.get("bindings"), dict) else {}
++    seed_reg = bindings.get("seed_registry") if isinstance(bindings.get("seed_registry"), dict) else {}
++    if isinstance(seed_reg.get("sha256"), str) and _hex64(seed_reg.get("sha256")):
++        if hashlib.sha256(roster_raw).hexdigest() != seed_reg["sha256"]:
++            raise AuditSealError("roster digest differs from pins")
++    admissible = pins_doc.get("admissible_campaign_ids") or pins_doc.get("campaign_ids")
++    if not isinstance(admissible, list) or not admissible or not all(isinstance(x, str) for x in admissible):
++        raise AuditSealError("pins admissible_campaign_ids are required")
++    starts_by_cid: dict[str, dict] = {}
++    roster_entries = set()
++    starts = roster_doc.get("starts")
++    if not isinstance(starts, list) or not starts:
++        raise AuditSealError("roster has no starts")
++    for start in starts:
++        if not isinstance(start, dict) or not isinstance(start.get("campaign_id"), str) \
++                or not start.get("campaign_id") or not isinstance(start.get("arm_order"), list) \
++                or not start.get("arm_order") or not isinstance(start.get("task"), str) \
++                or type(start.get("start_seed")) is not int \
++                or not isinstance(start.get("audit_seeds"), list):
++            raise AuditSealError("roster start is invalid")
++        cid_s = start["campaign_id"]
++        if cid_s in starts_by_cid:
++            raise AuditSealError("roster repeats a campaign id")
++        starts_by_cid[cid_s] = start
++        for arm_s in start["arm_order"]:
++            if not isinstance(arm_s, str) or not arm_s:
++                raise AuditSealError("roster arm is invalid")
++            roster_entries.update((cid_s, f"{cid_s}:{arm_s}", f"{cid_s}/{arm_s}"))
++    if set(admissible) - roster_entries:
++        raise AuditSealError("pins name campaigns outside the frozen roster")
++
++    contexts: dict[tuple[str, str], dict] = {}
++    for cid_s, start in starts_by_cid.items():
++        arms_s = [str(a) for a in start["arm_order"]]
++        for arm in arms_s:
++            if not _admissible_match(admissible, cid_s, arm):
++                continue
++            attempts = _attempt_dirs_for(cid_s, arm)
++            if not attempts:
++                continue
++            num, adir = attempts[-1]
++            adir_resolved = _audit_inside_root(adir)
++            intent, _raw = _load_strict_file(adir / "intent.json", "attempt intent")
++            terminal, _raw = _load_strict_file(adir / "terminal.json", "attempt terminal")
++            if intent.get("schema") != R.INTENT_SCHEMA or terminal.get("schema") != R.TERMINAL_SCHEMA:
++                raise AuditSealError("attempt record schema differs")
++            if terminal.get("status") not in ("COMPLETE", "STOP", "INFRASTRUCTURE_STOP", "BUDGET_STOP"):
++                raise AuditSealError("attempt terminal status is invalid")
++            for field in ("campaign_id", "arm", "task", "start_seed"):
++                if intent.get(field) != terminal.get(field) or terminal.get(field) != (
++                        cid_s if field == "campaign_id" else arm if field == "arm"
++                        else start["task"] if field == "task" else start["start_seed"]):
++                    raise AuditSealError("attempt identity differs from roster")
++            if type(intent.get("attempt")) is not int or intent.get("attempt") != num \
++                    or type(terminal.get("attempt")) is not int or terminal.get("attempt") != num:
++                raise AuditSealError("attempt number differs from accepted attempt directory")
++            mpath_raw, msha = terminal.get("manifest_path"), terminal.get("manifest_sha256")
++            if intent.get("manifest_path") != mpath_raw or intent.get("manifest_sha256") != msha:
++                raise AuditSealError("intent and terminal manifest bindings differ")
++            if not isinstance(mpath_raw, str) or not _hex64(msha):
++                raise AuditSealError("attempt manifest path or digest is invalid")
++            mpath = _audit_inside_root(Path(mpath_raw))
++            manifest, mraw = _load_strict_file(mpath, "campaign manifest")
++            if hashlib.sha256(mraw).hexdigest() != msha:
++                raise AuditSealError("manifest differs from the attempt digest")
++            if manifest.get("schema") != R.SCHEMA or not isinstance(manifest.get("a4"), dict):
++                raise AuditSealError("campaign manifest schema is invalid")
++            a4 = manifest["a4"]
++            mstart = a4.get("start") if isinstance(a4.get("start"), dict) else {}
++            if a4.get("arm") != arm or mstart.get("campaign_id") != cid_s \
++                    or mstart.get("task") != start["task"] \
++                    or mstart.get("start_seed") != start["start_seed"] \
++                    or mstart.get("repetition") != 0:
++                raise AuditSealError("campaign manifest identity differs from roster")
++            if a4.get("arm_order") != list(start["arm_order"]) \
++                    or a4.get("audit_seeds") != list(start["audit_seeds"]):
++                raise AuditSealError("campaign manifest roster fields differ")
++            if isinstance(pins_doc.get("code_commit"), str) and a4.get("code_commit") is not None \
++                    and a4.get("code_commit") != pins_doc["code_commit"]:
++                raise AuditSealError("campaign manifest code commit differs from pins")
++            cdir_raw = terminal.get("campaign_dir")
++            if not isinstance(cdir_raw, str) or not cdir_raw:
++                raise AuditSealError("attempt terminal lacks campaign_dir")
++            cdir = _audit_inside_root(Path(cdir_raw))
++            if cdir != adir_resolved and adir_resolved not in cdir.parents:
++                raise AuditSealError("campaign_dir is outside the accepted attempt")
++            if not cdir.is_dir() or cdir.name != cid_s:
++                raise AuditSealError("campaign_dir is missing or names another campaign")
++            snap, _sraw = _load_strict_file(cdir / "snapshots" / "final.json", "final snapshot")
++            if snap.get("schema") != "r1_d3_snapshot/v1" \
++                    or snap.get("instance_id") != cid_s or snap.get("arm") != arm \
++                    or snap.get("node") != start["task"] or int(snap.get("repetition", -1)) != 0:
++                raise AuditSealError("final snapshot identity differs from roster or attempt")
++            start_cfg = snap.get("start_config")
++            incumbent_cfg = snap.get("incumbent_config")
++            if not isinstance(start_cfg, dict) or not start_cfg \
++                    or not isinstance(incumbent_cfg, dict) or not incumbent_cfg:
++                raise AuditSealError("final snapshot configurations are invalid")
++            start_sha = config_sha256(start_cfg)
++            incumbent_sha = config_sha256(incumbent_cfg)
++            if snap.get("config_sha256") != incumbent_sha:
++                raise AuditSealError("final snapshot config digest differs from its contents")
++            if not _hex64(terminal.get("start_files_sha256")) \
++                    or terminal.get("start_files_sha256") != start_sha:
++                raise AuditSealError("attempt start configuration digest differs from the start snapshot")
++            ledger_path = cdir / "a4_ledger.jsonl"
++            if not ledger_path.is_file() or ledger_path.is_symlink():
++                raise AuditSealError("campaign prediction ledger is missing")
++            ledger_sha = _sha256(ledger_path)
++            if terminal.get("prediction_ledger_sha256") is not None \
++                    and terminal.get("prediction_ledger_sha256") != ledger_sha:
++                raise AuditSealError("attempt prediction ledger digest differs")
++            fkey = (cid_s, arm, num)
++            if forecast_digests.get(fkey) != ledger_sha:
++                raise AuditSealError("published forecast digest differs from the campaign ledger in the copy")
++            contexts[(cid_s, arm)] = {
++                "campaign_dir": cdir, "attempt": num, "attempt_dir": adir_resolved,
++                "start_config": start_cfg, "start_sha": start_sha,
++                "incumbent_config": incumbent_cfg, "incumbent_sha": incumbent_sha,
++            }
++
++    campaigns = plan.get("campaigns")
++    if not isinstance(campaigns, list) or not campaigns:
++        raise AuditSealError("plan has no campaigns")
++    plan_keys: set[tuple[str, str]] = set()
++    for row in campaigns:
++        if not isinstance(row, dict):
++            raise AuditSealError("plan row is not an object")
++        cid = row.get("campaign_id")
++        arm = row.get("arm")
++        if not isinstance(cid, str) or not cid or not isinstance(arm, str) or not arm:
++            raise AuditSealError("plan row lacks campaign identity")
++        key = (cid, arm)
++        if key in plan_keys:
++            raise AuditSealError("duplicate plan row")
++        plan_keys.add(key)
++        if cid not in starts_by_cid or arm not in [str(a) for a in starts_by_cid[cid]["arm_order"]]:
++            raise AuditSealError("plan row campaign or arm is not in the frozen roster")
++        if not _admissible_match(admissible, cid, arm):
++            raise AuditSealError("plan row campaign or arm is not in the frozen pins")
++        ctx = contexts.get(key)
++        if ctx is None:
++            raise AuditSealError("plan row has no accepted attempt for this campaign and arm")
++        start = starts_by_cid[cid]
++        if row.get("node") != start["task"] or row.get("start_seed") != start["start_seed"] \
++                or row.get("audit_seeds") != list(start["audit_seeds"]):
++            raise AuditSealError("plan row roster fields differ")
++        if isinstance(row.get("attempt"), int) and row.get("attempt") != ctx["attempt"]:
++            raise AuditSealError("plan row attempt differs from the accepted attempt")
++        raw_dir = row.get("campaign_dir")
++        if not isinstance(raw_dir, str) or not raw_dir:
++            raise AuditSealError("plan row lacks campaign_dir")
++        if _audit_inside_root(Path(raw_dir)) != ctx["campaign_dir"]:
++            raise AuditSealError("plan row campaign_dir is not the accepted attempt directory")
++        configs = row.get("configs")
++        if not isinstance(configs, list) or len(configs) != 2:
++            raise AuditSealError("plan row lacks start/final configs")
++        by_role = {}
++        for entry in configs:
++            if not isinstance(entry, dict) or entry.get("role") not in ("start", "final") \
++                    or entry.get("role") in by_role:
++                raise AuditSealError("plan config roles are invalid")
++            if not _hex64(entry.get("config_sha256")) or not isinstance(entry.get("config"), dict):
++                raise AuditSealError("plan config entry is incomplete")
++            by_role[entry["role"]] = entry
++        if set(by_role) != {"start", "final"}:
++            raise AuditSealError("plan config roles are incomplete")
++        start_entry, final_entry = by_role["start"], by_role["final"]
++        if start_entry["config"] != ctx["start_config"] \
++                or start_entry["config_sha256"] != ctx["start_sha"] \
++                or config_sha256(start_entry["config"]) != start_entry["config_sha256"]:
++            raise AuditSealError("plan start configuration differs from the frozen start snapshot")
++        if final_entry["config"] != ctx["incumbent_config"] \
++                or final_entry["config_sha256"] != ctx["incumbent_sha"]:
++            raise AuditSealError("plan final configuration differs from the frozen final snapshot")
++    if plan_keys != set(contexts):
++        raise AuditSealError("plan rows are incomplete for the accepted attempts in the copy")
++    return contexts
++
++
++def _rebuild_final_config(plan: dict, audit_records: dict, contexts: dict) -> None:
+     """Rebuild every plan row's final-configuration digest from sealed campaign ledgers."""
+     from r1.c3.d3.snapshots import config_sha256
+     from r1.c3.d3.summary import charged_runs_of
+@@ -1094,10 +1373,15 @@
+         if key in seen:
+             raise AuditSealError("duplicate plan row")
+         seen.add(key)
++        ctx = contexts.get((cid, arm))
++        if ctx is None:
++            raise AuditSealError("plan row lacks an accepted attempt context")
+         raw_dir = row.get("campaign_dir")
+         if not isinstance(raw_dir, str) or not raw_dir:
+             raise AuditSealError("plan row lacks campaign_dir")
+-        cdir = _inside_root(Path(raw_dir))
++        cdir = _audit_inside_root(Path(raw_dir))
++        if cdir != ctx["campaign_dir"]:
++            raise AuditSealError("plan row campaign_dir is not the accepted attempt directory")
+         if not cdir.is_dir():
+             raise AuditSealError("campaign_dir is missing")
+         configs = row.get("configs")
+@@ -1119,6 +1403,8 @@
+         start_sha = start_entry["config_sha256"]
+         if config_sha256(start_entry["config"]) != start_sha:
+             raise AuditSealError("plan start config differs from its digest")
++        if start_entry["config"] != ctx["start_config"] or start_sha != ctx["start_sha"]:
++            raise AuditSealError("plan start configuration differs from the frozen start snapshot")
+ 
+         ledger_path = cdir / "ledger.jsonl"
+         if not ledger_path.is_file():
+@@ -1168,9 +1454,11 @@
+             if keep.get("config_sha256") is not None and keep.get("config_sha256") != final_digest:
+                 raise AuditSealError("sealed campaign keep record digest mismatch")
+         else:
+-            final_files = start_entry["config"]
+-            final_digest = start_sha
++            final_files = ctx["start_config"]
++            final_digest = ctx["start_sha"]
+ 
++        if final_digest != ctx["incumbent_sha"] or final_files != ctx["incumbent_config"]:
++            raise AuditSealError("rebuilt final configuration differs from the frozen final snapshot")
+         if final_entry["config_sha256"] != final_digest:
+             raise AuditSealError("plan final configuration digest differs from the frozen incumbent")
+         if final_entry["config"] != final_files:
+@@ -1180,7 +1468,9 @@
+ def _validate_audit_seal_inputs(*, seal: dict, audits: Path, audit_sums: Path,
+                                 plan: Path, plan_sha256: str,
+                                 constants: Path, constants_sha256: str,
+-                                pins: Path) -> None:
++                                pins: Path, roster: Path,
++                                forecast_digests: dict,
++                                forecast_digests_sha256: str) -> None:
+     expected = {
+         "audit_records_sha256": _seal_digest(seal, "audit_records_sha256"),
+         "audit_sums_sha256": _seal_digest(seal, "audit_sums_sha256"),
+@@ -1188,8 +1478,10 @@
+         "constants_sha256": _seal_digest(seal, "constants_sha256"),
+         "forecast_digests_sha256": _seal_digest(seal, "forecast_digests_sha256"),
+     }
++    if not _hex64(forecast_digests_sha256) or expected["forecast_digests_sha256"] != forecast_digests_sha256:
++        raise AuditSealError("published forecast-digests file differs from the published audit seal")
+     if not audits.is_file() or not audit_sums.is_file() or not plan.is_file() \
+-            or not constants.is_file() or not pins.is_file():
++            or not constants.is_file() or not pins.is_file() or not roster.is_file():
+         raise AuditSealError("one of the supplied sealed-summary inputs is missing")
+     if _sha256(audits) != expected["audit_records_sha256"]:
+         raise AuditSealError("audit_records.json differs from the published audit seal")
+@@ -1219,7 +1511,16 @@
+     if "plan_canonical_sha256" in audits_doc:
+         if audits_doc["plan_canonical_sha256"] != canonical_plan:
+             raise AuditSealError("audit records canonical plan digest differs")
+-    _rebuild_final_config(plan_doc, audits_doc)
++    try:
++        computed_entries = _ledger_digest_entries()
++    except SystemExit as exc:
++        raise AuditSealError(str(exc)) from None
++    computed_map = {(str(e["campaign_id"]), str(e["arm"]), int(e["attempt"])): str(e["ledger_sha256"])
++                    for e in computed_entries}
++    if computed_map != forecast_digests:
++        raise AuditSealError("published forecast digests differ from the ledgers in the copy")
++    contexts = _validate_plan_against_sources(plan_doc, roster, pins_doc, forecast_digests)
++    _rebuild_final_config(plan_doc, audits_doc, contexts)
+ 
+ 
+ def cmd_audit(job_id: str, prior_audit_dir: Path | None, campaigns: list[Path],
+@@ -1523,6 +1824,7 @@
+ 
+ def cmd_summary(job_id: str, audits: Path, plan: Path, plan_sha256: str,
+                 out_path: Path, audit_seal_commit: str,
++                *, forecast_digests_commit: str,
+                 audit_sums: Path | None = None, roster: Path | None = None,
+                 constants: Path | None = None, constants_sha256: str | None = None,
+                 pins: Path | None = None, private_errors: Path | None = None) -> int:
+@@ -1566,10 +1868,16 @@
+ 
+     try:
+         seal_doc, _seal_sha, _seal_commit, _seal_rel = _read_published_audit_seal(audit_seal_commit)
++        try:
++            published, published_sha, _pub_commit, _pub_path = \
++                _read_published_forecast_digests(forecast_digests_commit)
++        except SystemExit as exc:
++            raise AuditSealError(str(exc)) from None
+         _validate_audit_seal_inputs(
+             seal=seal_doc, audits=audits, audit_sums=audit_sums,
+             plan=plan, plan_sha256=plan_sha256, constants=constants,
+-            constants_sha256=constants_sha256, pins=pins,
++            constants_sha256=constants_sha256, pins=pins, roster=roster,
++            forecast_digests=published, forecast_digests_sha256=published_sha,
+         )
+     except (AuditSealError, OSError, ValueError) as exc:
+         _private_refusal(str(exc))
+@@ -1677,6 +1985,8 @@
+     p = sub.add_parser("summary"); p.add_argument("job_id")
+     p.add_argument("--audit-seal-commit", required=True, metavar="COMMIT:PATH",
+                    help="full commit contained in origin/coord/coordinator and relative path of its published audit-seal.json")
++    p.add_argument("--forecast-digests-commit", required=True, metavar="COMMIT:PATH",
++                   help="full commit contained in origin/coord/coordinator and relative path of its published forecast-digests.json")
+     p.add_argument("--audits", "--audit-records", dest="audits", type=Path, required=True)
+     p.add_argument("--audit-sums", "--sums", dest="audit_sums", type=Path)
+     p.add_argument("--roster", type=Path)
+@@ -1705,6 +2015,7 @@
+     if args.mode == "summary":
+         return cmd_summary(args.job_id, args.audits, args.plan, args.plan_sha256,
+                            args.out_path, args.audit_seal_commit,
++                           forecast_digests_commit=args.forecast_digests_commit,
+                            audit_sums=args.audit_sums, roster=args.roster,
+                            constants=args.constants, constants_sha256=args.constants_sha256,
+                            pins=args.pins, private_errors=args.private_errors)
+--- /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/old/relay_durable_copy.py	2026-12-17 07:04:58
++++ /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/work/relay_durable_copy.py	2026-12-17 07:18:57
+@@ -88,10 +88,13 @@
+     return True, ""
+ 
+ def verify_remote(host, root, rel_list, timeout=1800):
+-    rc, out, err = ssh_run(host, f"cd '{root}' && sha256sum -c '{rel_list}'", timeout=timeout)
+-    lines = out.decode(errors="replace").splitlines()
+-    ok = rc == 0 and bool(lines) and all(line.strip().endswith(": OK") for line in lines if line.strip())
+-    return ok, {"rc": rc, "checked": len(lines), "err_tail": err.decode(errors="replace")[-200:]}
++    """Verify the digest list against the source inventory on one host."""
++    rc, doc, err = helper(host, root, "verify-list", "--list", rel_list, timeout=timeout)
++    ok = rc == 0 and isinstance(doc, dict) and doc.get("ok") is True \
++        and type(doc.get("inventory_count")) is int and doc.get("inventory_count", 0) > 0 \
++        and isinstance(doc.get("inventory_sha256"), str) and len(doc["inventory_sha256"]) == 64
++    return ok, {"rc": rc, "detail": doc,
++                "err_tail": err.decode(errors="replace")[-200:]}
+ 
+ def process_pair(args, row, log_path):
+     cid = row["campaign_id"]
+@@ -125,9 +128,17 @@
+         return False
+     src_ok, src_detail = verify_remote(args.source_host, args.source_root, list_rel)
+     dst_ok, dst_detail = verify_remote(args.dest_host, args.dest_root, list_rel)
+-    if not src_ok or not dst_ok:
+-        log(f"VERIFY_FAIL campaign={cid} src_ok={src_ok} dst_ok={dst_ok} src={src_detail} dst={dst_detail}",
+-            log_path)
++    src_inv = (src_detail.get("detail") or {}).get("inventory_sha256") if isinstance(src_detail, dict) else None
++    dst_inv = (dst_detail.get("detail") or {}).get("inventory_sha256") if isinstance(dst_detail, dict) else None
++    src_cnt = (src_detail.get("detail") or {}).get("inventory_count") if isinstance(src_detail, dict) else None
++    dst_cnt = (dst_detail.get("detail") or {}).get("inventory_count") if isinstance(dst_detail, dict) else None
++    prep_inv = prep.get("inventory_sha256")
++    prep_cnt = prep.get("inventory_count")
++    if not src_ok or not dst_ok or src_inv != dst_inv or src_cnt != dst_cnt \
++            or src_inv != prep_inv or src_cnt != prep_cnt or not src_inv or not src_cnt:
++        log(f"VERIFY_FAIL campaign={cid} src_ok={src_ok} dst_ok={dst_ok} "
++            f"src_inv={src_inv} dst_inv={dst_inv} prep_inv={prep_inv} "
++            f"src_cnt={src_cnt} dst_cnt={dst_cnt} prep_cnt={prep_cnt}", log_path)
+         return False
+     fl_sha = sha256_remote(args.source_host, f"{args.source_root}/{filelist_rel}")
+     receipt = {
+@@ -141,7 +152,9 @@
+         "digest_list_sha256": list_sha,
+         "filelist_path": filelist_rel,
+         "filelist_sha256": fl_sha,
+-        "file_count": prep["count"],
++        "file_count": prep_cnt,
++        "inventory_sha256": src_inv,
++        "inventory_count": src_cnt,
+         "source_verify": src_detail,
+         "copy_verify": dst_detail,
+         "verified_utc": now(),
+@@ -181,8 +194,17 @@
+         return False
+     src_ok, src_detail = verify_remote(args.source_host, args.source_root, list_rel)
+     dst_ok, dst_detail = verify_remote(args.dest_host, args.dest_root, list_rel)
+-    if not src_ok or not dst_ok:
+-        log(f"FINAL_VERIFY_FAIL src_ok={src_ok} dst_ok={dst_ok} src={src_detail} dst={dst_detail}", log_path)
++    src_inv = (src_detail.get("detail") or {}).get("inventory_sha256") if isinstance(src_detail, dict) else None
++    dst_inv = (dst_detail.get("detail") or {}).get("inventory_sha256") if isinstance(dst_detail, dict) else None
++    src_cnt = (src_detail.get("detail") or {}).get("inventory_count") if isinstance(src_detail, dict) else None
++    dst_cnt = (dst_detail.get("detail") or {}).get("inventory_count") if isinstance(dst_detail, dict) else None
++    prep_inv = info.get("inventory_sha256")
++    prep_cnt = info.get("inventory_count")
++    if not src_ok or not dst_ok or src_inv != dst_inv or src_cnt != dst_cnt \
++            or src_inv != prep_inv or src_cnt != prep_cnt or not src_inv or not src_cnt:
++        log(f"FINAL_VERIFY_FAIL src_ok={src_ok} dst_ok={dst_ok} "
++            f"src_inv={src_inv} dst_inv={dst_inv} prep_inv={prep_inv} "
++            f"src_cnt={src_cnt} dst_cnt={dst_cnt} prep_cnt={prep_cnt}", log_path)
+         return False
+     final_doc = {
+         "schema": "paperb_a4_durable_copy_final/v1",
+@@ -192,6 +214,8 @@
+         "digest_list_path": list_rel,
+         "digest_list_sha256": list_sha,
+         "file_count": info["count"],
++        "inventory_sha256": src_inv,
++        "inventory_count": src_cnt,
+         "finished_pairs": info.get("finished_pairs"),
+         "source_verify": src_detail,
+         "copy_verify": dst_detail,
+--- /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/old/scripts/allocation_common.py	2026-12-17 05:33:05
++++ /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/work/scripts/allocation_common.py	2026-12-17 07:18:03
+@@ -127,26 +127,52 @@
+         return False
+ 
+ 
+-def environ_has_token(pid: int, token: str) -> bool:
++def environ_has_token(pid: int, token: str) -> str:
++    """Return 'present', 'absent' or 'unknown' for one process environment.
++
++    A process that ended meanwhile or belongs to another user is 'absent'.  An
++    own live process whose environment cannot be read is 'unknown'.
++    """
++    pid = int(pid)
+     try:
+         raw = Path(f"/proc/{int(pid)}/environ").read_bytes()
+-    except OSError:
+-        return False
++    except OSError as exc:
++        info = proc_stat(pid)
++        if info is None or info["state"] in ("Z", "X"):
++            return "absent"
++        try:
++            owner = os.stat(f"/proc/{pid}").st_uid
++            env_owner = os.stat(f"/proc/{pid}/environ").st_uid
++        except OSError:
++            return "absent"
++        if owner != os.getuid() or env_owner != os.getuid():
++            return "absent"
++        if isinstance(exc, (FileNotFoundError, ProcessLookupError)):
++            return "absent"
++        return "unknown"
+     needle = (TOKEN_ENV + "=" + token).encode()
+-    return any(part == needle for part in raw.split(b"\0"))
++    return "present" if any(part == needle for part in raw.split(b"\0")) else "absent"
+ 
+ 
+-def token_processes(token: str, uid: int | None = None) -> dict[int, dict]:
+-    """All same-owner processes whose environ carries the allocation token."""
++def token_processes(token: str, uid: int | None = None) -> dict:
++    """Scan same-owner processes for the allocation token.
++
++    Returns a tri-state scan dict: state is 'present', 'absent' or 'unknown',
++    with the token procs, unknown own live pids (unreadable environ) and an
++    error code for a failed /proc listing.  A failed listing or an unreadable
++    own live environment is never reported as an empty/clean scan.
++    """
+     if not isinstance(token, str) or not token:
+-        return {}
++        return {"state": "absent", "procs": {}, "unknown": [], "error": None}
+     if uid is None:
+         uid = os.getuid()
+     out: dict[int, dict] = {}
++    unknown: list[dict] = []
+     try:
+         entries = list(Path("/proc").iterdir())
+-    except OSError:
+-        return out
++    except OSError as exc:
++        return {"state": "unknown", "procs": {}, "unknown": [],
++                "error": f"proc_listing_failed:{type(exc).__name__}"}
+     for entry in entries:
+         if not entry.name.isdigit():
+             continue
+@@ -158,20 +184,42 @@
+             continue
+         if not proc_owner_matches(pid, uid):
+             continue
+-        if not environ_has_token(pid, token):
+-            continue
+-        out[pid] = info
+-    return out
++        token_state = environ_has_token(pid, token)
++        if token_state == "present":
++            out[pid] = info
++        elif token_state == "unknown":
++            unknown.append({"pid": pid, "start_ticks": info["start_ticks"],
++                            "state": info["state"], "ppid": info["ppid"],
++                            "pgrp": info["pgrp"], "session": info["session"],
++                            "reason": "environ_unreadable"})
++    if unknown:
++        state = "unknown"
++    elif out:
++        state = "present"
++    else:
++        state = "absent"
++    return {"state": state, "procs": out, "unknown": unknown, "error": None}
+ 
+ 
++def scan_is_clean(scan) -> bool:
++    return isinstance(scan, dict) and scan.get("state") == "absent" \
++        and not scan.get("procs") and not scan.get("unknown")
++
++
++def scan_has_activity(scan) -> bool:
++    if not isinstance(scan, dict):
++        return True
++    return bool(scan.get("procs")) or bool(scan.get("unknown")) or scan.get("state") != "absent"
++
++
+ _SCAN_CHILD = r"""
+ import json, os, sys
+ local_dir, token, uid = sys.argv[1], sys.argv[2], int(sys.argv[3])
+ if local_dir:
+     sys.path.insert(0, local_dir)
+ import allocation_common as C
+-procs = C.token_processes(token, uid=uid)
+-print(json.dumps({"ok": True, "procs": {str(k): v for k, v in procs.items()}}, sort_keys=True))
++scan = C.token_processes(token, uid=uid)
++print(json.dumps({"ok": True, "scan": scan}, sort_keys=True))
+ """
+ 
+ 
+@@ -179,8 +227,9 @@
+                             python_path: str | None = None) -> tuple[dict | None, str | None]:
+     """Run the /procenviron token scan in a child with a strict wall-clock limit.
+ 
+-    Returns (procs, None) on success, or (None, reason) if the child failed or
+-    that limit expired.  A scan that does not return is never treated as empty.
++    Returns (scan, None) on success, where scan is the tri-state dict from
++    token_processes, or (None, reason) if the child failed or the limit expired.
++    A scan that does not return is never treated as empty.
+     """
+     if uid is None:
+         uid = os.getuid()
+@@ -217,8 +266,14 @@
+         doc = json.loads((out or "").strip().splitlines()[-1])
+         if not isinstance(doc, dict) or doc.get("ok") is not True:
+             return None, "scan_not_ok"
++        raw_scan = doc.get("scan")
++        if not isinstance(raw_scan, dict):
++            return None, "scan_missing"
++        state = raw_scan.get("state")
++        if state not in ("present", "absent", "unknown"):
++            return None, "scan_bad_state"
+         out_procs = {}
+-        for key, value in (doc.get("procs") or {}).items():
++        for key, value in (raw_scan.get("procs") or {}).items():
+             if not isinstance(value, dict):
+                 continue
+             try:
+@@ -230,7 +285,22 @@
+                 }
+             except (KeyError, TypeError, ValueError):
+                 continue
+-        return out_procs, None
++        unknown = []
++        for value in raw_scan.get("unknown") or []:
++            if not isinstance(value, dict):
++                continue
++            try:
++                unknown.append({
++                    "pid": int(value["pid"]), "start_ticks": int(value["start_ticks"]),
++                    "state": str(value.get("state") or ""), "ppid": int(value.get("ppid", 0)),
++                    "pgrp": int(value.get("pgrp", 0)), "session": int(value.get("session", 0)),
++                    "reason": str(value.get("reason") or "environ_unreadable"),
++                })
++            except (KeyError, TypeError, ValueError):
++                continue
++        scan = {"state": state, "procs": out_procs, "unknown": unknown,
++                "error": raw_scan.get("error")}
++        return scan, None
+     except Exception as exc:
+         return None, f"scan_parse_{type(exc).__name__}"
+ 
+@@ -251,13 +321,15 @@
+ 
+ 
+ def classify_token_processes(token: str, state: dict, uid: int | None = None):
+-    """Return (job_procs, service_procs) for token holders.
++    """Return (job_procs, service_procs, scan) for token holders.
+ 
+     A token process is a service process when it is a recorded service root or
+     has a recorded service root as process group/session leader or ancestor.
+-    Everything else with the token is the job side.
++    Everything else with the token is the job side.  scan carries the tri-state
++    result and any unreadable own live processes (unknown).
+     """
+-    procs = token_processes(token, uid=uid)
++    scan = token_processes(token, uid=uid)
++    procs = scan.get("procs") if isinstance(scan, dict) else {}
+     roots = set()
+     record = {}
+     for item in state.get("services") or []:
+@@ -292,9 +364,109 @@
+             service[pid] = info
+         else:
+             job[pid] = info
+-    return job, service
++    return job, service, scan
+ 
+ 
++def classify_unknown_links(scan, state: dict, known_procs: dict | None = None):
++    """Link unknown own live pids to the allocation by recorded identity.
++
++    Returns (linked, unlinked).  An unknown process is linked only when its
++    pid/start ticks, parent, process group or session matches a recorded
++    service/watchdog or a known allocation process.  Unlinked unknown processes
++    are never signalled just because their environment was unreadable.
++    """
++    unknown = list((scan or {}).get("unknown") or []) if isinstance(scan, dict) else []
++    if not unknown:
++        return [], []
++    roots: dict[int, int | None] = {}
++    group_ids: set[int] = set()
++    session_ids: set[int] = set()
++    known_procs = known_procs or {}
++    for pid, info in known_procs.items():
++        try:
++            ipid = int(pid)
++        except (TypeError, ValueError):
++            continue
++        if not isinstance(info, dict):
++            continue
++        ticks = info.get("start_ticks")
++        roots[ipid] = int(ticks) if type(ticks) is int else None
++        for key, bucket in (("pgrp", group_ids), ("session", session_ids)):
++            val = info.get(key)
++            if type(val) is int and val > 0:
++                bucket.add(val)
++        group_ids.add(ipid)
++        session_ids.add(ipid)
++    for item in state.get("services") or []:
++        if not isinstance(item, dict):
++            continue
++        pid, ticks = item.get("pid"), item.get("start_ticks")
++        if type(pid) is int and pid > 0:
++            roots.setdefault(pid, int(ticks) if type(ticks) is int else None)
++            group_ids.add(pid)
++            session_ids.add(pid)
++    wd = state.get("watchdog") if isinstance(state.get("watchdog"), dict) else {}
++    if wd:
++        pid, ticks = wd.get("pid"), wd.get("start_ticks")
++        if type(pid) is int and pid > 0:
++            roots.setdefault(pid, int(ticks) if type(ticks) is int else None)
++            group_ids.add(pid)
++            session_ids.add(pid)
++    roots_set = set(roots)
++
++    def parent_linked(pid: int) -> bool:
++        cur = pid
++        for _ in range(16):
++            info = proc_stat(cur)
++            if info is None:
++                return False
++            ppid = int(info.get("ppid") or 0)
++            if ppid in roots_set:
++                rec_ticks = roots.get(ppid)
++                pinfo = proc_stat(ppid)
++                if rec_ticks is None or (pinfo is not None and pinfo["start_ticks"] == rec_ticks):
++                    return True
++            if ppid <= 1 or ppid == cur:
++                return False
++            cur = ppid
++        return False
++
++    linked: list[dict] = []
++    unlinked: list[dict] = []
++    for item in unknown:
++        if not isinstance(item, dict):
++            continue
++        try:
++            pid = int(item.get("pid"))
++        except (TypeError, ValueError):
++            unlinked.append(item)
++            continue
++        ticks = item.get("start_ticks")
++        is_linked = False
++        if pid in roots:
++            rec = roots[pid]
++            if rec is None or ticks is None or int(ticks) == rec:
++                is_linked = True
++        if not is_linked:
++            ppid = item.get("ppid")
++            if type(ppid) is int and ppid in roots_set:
++                rec = roots.get(ppid)
++                pinfo = proc_stat(ppid)
++                if rec is None or (pinfo is not None and pinfo["start_ticks"] == rec):
++                    is_linked = True
++        if not is_linked and item.get("pgrp") in group_ids:
++            is_linked = True
++        if not is_linked and item.get("session") in session_ids:
++            is_linked = True
++        if not is_linked and parent_linked(pid):
++            is_linked = True
++        if is_linked:
++            linked.append(item)
++        else:
++            unlinked.append(item)
++    return linked, unlinked
++
++
+ def kill_pid(pid: int, sig: int, ticks=None) -> bool:
+     """Signal only this uid's process if its start ticks still equal the record."""
+     pid = int(pid)
+--- /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/old/scripts/pair_hours_watchdog.py	2026-12-17 05:33:36
++++ /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/work/scripts/pair_hours_watchdog.py	2026-12-17 07:15:16
+@@ -69,12 +69,11 @@
+     return sorted(out, key=lambda x: x["pid"])
+ 
+ 
+-def _scan_job_service(state: dict) -> tuple[dict[int, dict], dict[int, dict], dict[int, dict]]:
++def _scan_job_service(state: dict) -> tuple[dict[int, dict], dict[int, dict], dict]:
+     token = str(state.get("token") or "")
+     uid = int(state.get("uid", os.getuid()))
+-    job, service = C.classify_token_processes(token, state, uid=uid)
+-    allp = C.token_processes(token, uid=uid)
+-    return job, service, allp
++    job, service, scan = C.classify_token_processes(token, state, uid=uid)
++    return job, service, scan
+ 
+ 
+ def _job_env_wrapper_pid(job: dict[int, dict]) -> int | None:
+@@ -113,11 +112,18 @@
+ 
+ def _stop_job(state: dict, report: dict, beat, local_dir: Path,
+               job_grace: float, job_kill_wait: float) -> None:
+-    job0, _service0, _all0 = _scan_job_service(state)
++    job0, _service0, scan0 = _scan_job_service(state)
+     entry: dict = {"actions": [], "descendants_at_start": []}
+-    if not job0:
++    if not job0 and not (isinstance(scan0, dict) and scan0.get("unknown")):
+         report["running_jobs"] = []
+         return
++    if isinstance(scan0, dict) and scan0.get("unknown"):
++        entry["scan_unknown_at_start"] = list(scan0.get("unknown") or [])
++    if not job0:
++        entry["note"] = "token scan unknown; no readable job process identified"
++        report["running_jobs"] = [entry]
++        report["_job_remaining_count"] = len((scan0 or {}).get("unknown") or []) or 1
++        return
+     wrapper_pid = _job_env_wrapper_pid(job0)
+     if wrapper_pid is None:
+         wrapper_pid = sorted(job0)[0]
+@@ -157,16 +163,16 @@
+         if now_mono - last_beat >= 0.5:
+             beat()
+             last_beat = now_mono
+-        job_now, _svc_now, _all_now = _scan_job_service(state)
++        job_now, _svc_now, scan_now = _scan_job_service(state)
+         # Include any token process that was not classified as a service.
+-        if not job_now:
++        if not job_now and not (isinstance(scan_now, dict) and scan_now.get('unknown')):
+             break
+         if now_mono >= term_deadline:
+             break
+         time.sleep(min(0.2, max(0.0, term_deadline - now_mono)))
+ 
+     # Rescan immediately before KILL so descendants created during TERM are included.
+-    job_after, _svc_after, _all_after = _scan_job_service(state)
++    job_after, _svc_after, scan_after = _scan_job_service(state)
+     if wrapper_pid in job_after:
+         wrapper_ticks = job_after[wrapper_pid]["start_ticks"] or wrapper_ticks
+     for pid, info in sorted(job_after.items()):
+@@ -186,23 +192,25 @@
+         if now_mono - last_beat >= 0.5:
+             beat()
+             last_beat = now_mono
+-        job_now, _svc_now, _all_now = _scan_job_service(state)
+-        if not job_now:
++        job_now, _svc_now, scan_now = _scan_job_service(state)
++        if not job_now and not (isinstance(scan_now, dict) and scan_now.get('unknown')):
+             break
+         if now_mono >= kill_deadline:
+             break
+         time.sleep(min(0.2, max(0.0, kill_deadline - now_mono)))
+ 
+-    job_final, _svc_final, _all_final = _scan_job_service(state)
++    job_final, _svc_final, scan_final = _scan_job_service(state)
+     entry["wrapper_gone"] = not C.proc_alive(wrapper_pid, wrapper_ticks)
+     entry["descendants_remaining"] = [
+         {"pid": pid, "start_ticks": info["start_ticks"]}
+         for pid, info in sorted(job_final.items()) if pid != wrapper_pid
+     ]
++    entry["scan_state"] = (scan_final or {}).get("state") if isinstance(scan_final, dict) else "unknown"
++    entry["scan_unknown"] = list((scan_final or {}).get("unknown") or []) if isinstance(scan_final, dict) else []
+     if not entry["wrapper_gone"]:
+         entry["wrapper_remaining"] = {"pid": wrapper_pid, "start_ticks": wrapper_ticks}
+     report["running_jobs"] = [entry]
+-    report["_job_remaining_count"] = len(job_final)
++    report["_job_remaining_count"] = len(job_final) + len(entry["scan_unknown"])
+ 
+ 
+ def _stop_services(state: dict, report: dict, beat,
+@@ -228,7 +236,7 @@
+             actions.append(("TERM_service:" if ok else "TERM_service_failed:") + f"{svc}:{pid}")
+         else:
+             actions.append(f"service_gone_before_TERM:{svc}:{pid}")
+-    _job, svc_procs, _all = _scan_job_service(state)
++    _job, svc_procs, scan_term = _scan_job_service(state)
+     for pid, info in sorted(svc_procs.items()):
+         if any(int(s.get("pid", -1)) == pid for s in services if isinstance(s, dict)):
+             continue
+@@ -243,17 +251,17 @@
+         if now_mono - last_beat >= 0.5:
+             beat()
+             last_beat = now_mono
+-        _job_now, svc_now, _all_now = _scan_job_service(state)
++        _job_now, svc_now, scan_now = _scan_job_service(state)
+         roots_alive = [item for item in services
+                        if C.proc_alive(item.get("pid"), item.get("start_ticks"))]
+-        if not svc_now and not roots_alive:
++        if not svc_now and not roots_alive and not (isinstance(scan_now, dict) and scan_now.get('unknown')):
+             break
+         if now_mono >= term_deadline:
+             break
+         time.sleep(min(0.2, max(0.0, term_deadline - now_mono)))
+ 
+     # KILL the service process groups directly, not through stop_services.sh.
+-    _job_after, svc_after, _all_after = _scan_job_service(state)
++    _job_after, svc_after, scan_after = _scan_job_service(state)
+     for item in services:
+         svc = str(item.get("service") or "")
+         pid, ticks = item.get("pid"), item.get("start_ticks")
+@@ -280,16 +288,16 @@
+         if now_mono - last_beat >= 0.5:
+             beat()
+             last_beat = now_mono
+-        _job_now, svc_now, _all_now = _scan_job_service(state)
++        _job_now, svc_now, scan_now = _scan_job_service(state)
+         roots_alive = [item for item in services
+                        if C.proc_alive(item.get("pid"), item.get("start_ticks"))]
+-        if not svc_now and not roots_alive:
++        if not svc_now and not roots_alive and not (isinstance(scan_now, dict) and scan_now.get('unknown')):
+             break
+         if now_mono >= kill_deadline:
+             break
+         time.sleep(min(0.2, max(0.0, kill_deadline - now_mono)))
+ 
+-    _job_final, svc_final, _all_final = _scan_job_service(state)
++    _job_final, svc_final, scan_final = _scan_job_service(state)
+     remaining = []
+     for svc, info in before.items():
+         if C.proc_alive(info.get("pid"), info.get("start_ticks")):
+@@ -299,6 +307,8 @@
+             remaining.append({"service": "service_descendant", "pid": pid,
+                               "start_ticks": info["start_ticks"]})
+     report["services_remaining"] = remaining
++    report["service_scan_state"] = (scan_final or {}).get("state") if isinstance(scan_final, dict) else "unknown"
++    report["service_scan_unknown"] = list((scan_final or {}).get("unknown") or []) if isinstance(scan_final, dict) else []
+ 
+ 
+ def main(argv=None) -> int:
+@@ -451,7 +461,7 @@
+         pass
+     report: dict = {
+         "schema": "paperb_a4_pair_hours_limit/v1",
+-        "task": "compute/20261217-30",
++        "task": "compute/20261217-39",
+         "status": "limit_enforced",
+         "triggered_by": "watchdog",
+         "trigger": "deadline",
+@@ -475,16 +485,41 @@
+     try:
+         _stop_job(state, report, beat, local_dir, job_grace, job_kill_wait)
+         _stop_services(state, report, beat, service_grace, service_kill_wait)
+-        # Final token sweep: anything left with the token is a survivor.
+-        _job_end, svc_end, all_end = _scan_job_service(state)
++        # Final token sweep: anything left with the token, or any unresolved
++        # unknown scan, is a survivor/STOP and never a clean end.
++        _job_end, svc_end, scan_end = _scan_job_service(state)
++        all_end = dict((scan_end or {}).get("procs") or {}) if isinstance(scan_end, dict) else {}
+         survivors = sorted(all_end)
+         for pid in survivors:
+             info_pid = all_end[pid]
+             C.kill_pid(pid, signal.SIGKILL, info_pid.get("start_ticks"))
+-        if survivors:
+-            time.sleep(0.2)
+-            _j2, _s2, all2 = _scan_job_service(state)
+-            survivors = sorted(all2)
++        # Unknown own live processes may be killed only after linking them to
++        # the allocation by recorded pid/ticks, parent, group or session.
++        linked_unknown, unlinked_unknown = C.classify_unknown_links(
++            scan_end, state, all_end)
++        for item in linked_unknown:
++            C.kill_pid(int(item.get("pid")), signal.SIGKILL, item.get("start_ticks"))
++        unknown_remaining = list(unlinked_unknown)
++        seen_unknown_linked = list(linked_unknown)
++        # Bounded rescan: an unknown scan state is never a clean closure.
++        if survivors or linked_unknown or unlinked_unknown or not C.scan_is_clean(scan_end):
++            for _ in range(3):
++                time.sleep(0.1)
++                _j3, _s3, scan2 = _scan_job_service(state)
++                procs2 = dict((scan2 or {}).get("procs") or {}) if isinstance(scan2, dict) else {}
++                for pid, info in procs2.items():
++                    C.kill_pid(pid, signal.SIGKILL, info.get("start_ticks"))
++                linked2, unlinked2 = C.classify_unknown_links(scan2, state, procs2)
++                for item in linked2:
++                    C.kill_pid(int(item.get("pid")), signal.SIGKILL, item.get("start_ticks"))
++                unknown_remaining = list(unlinked2)
++                if not procs2 and not linked2 and not unlinked2 and C.scan_is_clean(scan2):
++                    scan_end = scan2
++                    survivors = []
++                    break
++                scan_end = scan2
++                survivors = sorted(procs2)
++                seen_unknown_linked.extend(linked2)
+         stopped_epoch = time.time()
+         beat()
+         report["stopped_utc"] = C.utc(stopped_epoch)
+@@ -496,7 +531,13 @@
+             d for job in report.get("running_jobs", [])
+             for d in job.get("descendants_remaining", [])
+         ]
+-        if report.get("services_remaining") or survivors or report["job_descendants_remaining"]:
++        report["final_scan_state"] = (scan_end or {}).get("state") if isinstance(scan_end, dict) else "unknown"
++        report["unknown_processes_remaining"] = unknown_remaining
++        report["unknown_processes_linked_killed"] = seen_unknown_linked
++        too_many = (not C.scan_is_clean(scan_end)) or bool(unknown_remaining) \
++            or bool(report.get("services_remaining")) or bool(survivors) \
++            or bool(report["job_descendants_remaining"])
++        if too_many:
+             report["status"] = "survivors"
+             report["survivor_pids"] = survivors
+         else:
+--- /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/old/scripts/allocation_backstop.py	2026-12-17 05:33:30
++++ /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/work/scripts/allocation_backstop.py	2026-12-17 07:17:16
+@@ -73,7 +73,9 @@
+     seen: dict[int, dict] = {}
+     t0 = time.monotonic()
+     while True:
+-        procs = C.token_processes(token, uid=uid)
++        scan = C.token_processes(token, uid=uid)
++        procs = (scan or {}).get("procs") or {}
++        unknown = list((scan or {}).get("unknown") or [])
+         for pid, info in procs.items():
+             tracked = seen.setdefault(pid, {"pid": pid, "start_ticks": info["start_ticks"],
+                                             "attempts": 0, "last_state": None})
+@@ -82,12 +84,16 @@
+             tracked["attempts"] += 1
+             tracked["last_state"] = info["state"]
+             C.kill_pid(pid, signal.SIGKILL, info["start_ticks"])
+-        if not procs:
++        if C.scan_is_clean(scan):
+             return True, [], list(seen.values())
+         if time.monotonic() - t0 >= wait_seconds:
+             remaining = [{"pid": pid, "start_ticks": info["start_ticks"],
+                           "state": info["state"]}
+                          for pid, info in sorted(procs.items())]
++            remaining.extend(unknown)
++            if not remaining:
++                remaining = [{"pid": None, "state": "unknown",
++                              "scan_error": str((scan or {}).get("error") or "scan_unknown")}]
+             C.private_log(private_log_dir, "backstop.log",
+                           f"{C.utc()} survivors reason={reason} {remaining}\n")
+             return False, remaining, list(seen.values())
+@@ -296,18 +302,19 @@
+         _set_known(snap)
+ 
+     _merge_recorded(state)
+-    initial_procs, _initial_err = C.token_processes_bounded(token, uid, scan_timeout, local_py)
+-    if initial_procs is not None:
++    initial_scan, _initial_err = C.token_processes_bounded(token, uid, scan_timeout, local_py)
++    if isinstance(initial_scan, dict):
+         merged = _snapshot_known()
+-        merged.update(initial_procs)
++        merged.update(initial_scan.get("procs") or {})
+         _set_known(merged)
+ 
+     refresh_stop = threading.Event()
+ 
+     def _refresh_loop() -> None:
+         while not refresh_stop.is_set():
+-            procs, err = C.token_processes_bounded(token, uid, scan_timeout, local_py)
+-            if procs is not None:
++            scan, err = C.token_processes_bounded(token, uid, scan_timeout, local_py)
++            if isinstance(scan, dict):
++                procs = scan.get("procs") or {}
+                 with known_lock:
+                     alive = {}
+                     for pid, info in procs.items():
+@@ -395,16 +402,34 @@
+             time.sleep(0.05)
+         return seen, watchdog_killed
+ 
+-    def _scan_until_gone(reason: str, seen: dict[int, dict]) -> tuple[bool, list[dict], list[dict]]:
+-        """Bounded scan after the known kills; a scan timeout is survivors."""
++    def _scan_until_gone(reason: str, seen: dict[int, dict]) -> tuple[bool, list[dict], list[dict], list[dict]]:
++        """Bounded scan after the known kills.
++
++        A failed listing or unresolved unknown own live process is never a
++        clean end: scan again within the reserve, then record STOP/survivors.
++        Unknown processes are killed only after linking them to the allocation
++        by recorded pid/ticks, parent, group or session.
++        """
+         deadline = time.monotonic() + max(0.1, kill_wait)
++        unknown_remaining: list[dict] = []
+         while True:
+-            procs, err = C.token_processes_bounded(token, uid, scan_timeout, local_py)
+-            if procs is None:
+-                remaining = _alive_known()
+-                remaining.append({"scan_error": str(err), "pid": None,
+-                                  "state": "unknown"})
+-                return False, remaining, list(seen.values())
++            scan, err = C.token_processes_bounded(token, uid, scan_timeout, local_py)
++            now = time.monotonic()
++            if not isinstance(scan, dict):
++                unknown_remaining = _alive_known() + [{
++                    "scan_error": str(err), "pid": None, "state": "unknown",
++                    "reason": "scan_failed"}]
++                if now >= deadline:
++                    return False, unknown_remaining, list(seen.values()), unknown_remaining
++                time.sleep(0.1)
++                continue
++            procs = scan.get("procs") or {}
++            linked_known = dict(_snapshot_known())
++            for pid, info in seen.items():
++                if isinstance(info, dict):
++                    linked_known.setdefault(pid, info)
++            linked_known.update(procs)
++            # Kill present token processes first.
+             for pid, info in procs.items():
+                 if pid == os.getpid():
+                     continue
+@@ -416,6 +441,20 @@
+                 if info.get("pgrp") == pid:
+                     C.kill_group(pid, signal.SIGKILL, info.get("start_ticks"))
+                 C.kill_pid(pid, signal.SIGKILL, info.get("start_ticks"))
++            # Link unknown own live pids to the allocation before any kill.
++            linked_unknown, unlinked_unknown = C.classify_unknown_links(
++                scan, state, linked_known)
++            for item in linked_unknown:
++                pid = item.get("pid")
++                ticks = item.get("start_ticks")
++                if type(pid) is not int:
++                    continue
++                rec = seen.setdefault(pid, {"pid": pid, "start_ticks": ticks,
++                                            "pgrp": item.get("pgrp"), "session": item.get("session"),
++                                            "attempts": 0, "last_state": item.get("state"),
++                                            "unknown_linked": True})
++                rec["attempts"] += 1
++                C.kill_pid(pid, signal.SIGKILL, ticks)
+             alive = _alive_known()
+             for pid, info in procs.items():
+                 cur = C.proc_stat(pid)
+@@ -423,17 +462,37 @@
+                         cur["start_ticks"] == info.get("start_ticks"):
+                     alive.append({"pid": pid, "start_ticks": cur["start_ticks"], "state": cur["state"]})
+                     C.kill_pid(pid, signal.SIGKILL, cur["start_ticks"])
+-            # deduplicate survivors by pid
++            for item in linked_unknown:
++                pid = item.get("pid")
++                cur = C.proc_stat(pid) if type(pid) is int else None
++                if cur is not None and cur["state"] not in ("Z", "X") and \
++                        (item.get("start_ticks") is None or cur["start_ticks"] == item.get("start_ticks")):
++                    alive.append({"pid": pid, "start_ticks": cur["start_ticks"], "state": cur["state"],
++                                  "unknown_linked": True})
++                    C.kill_pid(pid, signal.SIGKILL, item.get("start_ticks"))
+             uniq = {}
+             for item in alive:
+                 key = item.get("pid")
+                 if key is not None:
+                     uniq[key] = item
+             alive = list(uniq.values())
+-            if not procs and not alive:
+-                return True, [], list(seen.values())
+-            if time.monotonic() >= deadline:
+-                return (False if alive else True), alive, list(seen.values())
++            unknown_remaining = list(unlinked_unknown)
++            if C.scan_is_clean(scan) and not alive:
++                return True, [], list(seen.values()), []
++            unresolved = bool(alive) or bool(unknown_remaining)
++            if not unresolved and scan.get("state") == "unknown":
++                unknown_remaining = [{"pid": None, "state": "unknown",
++                                      "scan_error": str(scan.get("error") or "scan_unknown"),
++                                      "reason": "scan_unknown"}]
++                unresolved = True
++            if not unresolved:
++                return True, [], list(seen.values()), []
++            if now >= deadline:
++                remaining = list(alive) + list(unknown_remaining)
++                if remaining:
++                    C.private_log(local_dir, "backstop.log",
++                                  f"{C.utc()} survivors reason={reason} {remaining}\n")
++                return False, remaining, list(seen.values()), unknown_remaining
+             time.sleep(0.1)
+ 
+     stop = {"requested": False}
+@@ -468,9 +527,9 @@
+                 done_doc = _load_json(done_path)
+             except Exception:
+                 done_doc = {"status": "unknown"}
+-            procs, scan_err = C.token_processes_bounded(token, uid, scan_timeout, local_py)
++            scan, scan_err = C.token_processes_bounded(token, uid, scan_timeout, local_py)
+             known_alive = _alive_known()
+-            if procs is not None and not procs and not known_alive:
++            if isinstance(scan, dict) and C.scan_is_clean(scan) and not known_alive:
+                 # Normal watchdog completion: close our own start record and exit.
+                 tasks, _docs = _stop_records_local(
+                     state, local_dir, host, C.utc(),
+@@ -496,8 +555,8 @@
+             elif stale:
+                 reason = "watchdog_heartbeat_stale"
+             elif now >= reserve_trigger_epoch:
+-                procs, scan_err = C.token_processes_bounded(token, uid, scan_timeout, local_py)
+-                if _alive_known() or procs is None or procs:
++                scan, scan_err = C.token_processes_bounded(token, uid, scan_timeout, local_py)
++                if _alive_known() or not isinstance(scan, dict) or C.scan_has_activity(scan):
+                     reason = "reserve_300s"
+         if reason is not None:
+             triggered_utc = C.utc(now)
+@@ -506,16 +565,16 @@
+             # Kill recorded services/groups and every known listed process first,
+             # using /proc/<pid>/stat only; scan (/proc/*/environ) only afterwards.
+             seen_map, watchdog_killed = _kill_known_first(state, reason)
+-            ok, remaining, seen = _scan_until_gone(reason, seen_map)
++            ok, remaining, seen, unknown_remaining = _scan_until_gone(reason, seen_map)
+             if type(wd_pid) is int and type(wd_ticks) is int and wd_pid != os.getpid():
+                 if C.proc_alive(wd_pid, wd_ticks):
+                     if C.kill_pid(wd_pid, signal.SIGKILL, wd_ticks):
+                         watchdog_killed = True
+             stopped_utc = C.utc()
+-            status = "survivors" if (not ok or remaining) else "limit_enforced"
++            status = "survivors" if (not ok or remaining or unknown_remaining) else "limit_enforced"
+             report: dict = {
+                 "schema": "paperb_a4_pair_hours_limit/v1",
+-                "task": "compute/20261217-30",
++                "task": "compute/20261217-39",
+                 "status": status,
+                 "triggered_by": "backstop",
+                 "trigger": reason,
+@@ -532,6 +591,7 @@
+                 "watchdog_killed_by_backstop": watchdog_killed,
+                 "token_processes_seen": seen,
+                 "survivors": remaining,
++                "unknown_processes": unknown_remaining,
+                 "local_dir": str(local_dir),
+             }
+             tasks: list[dict] = []
+--- /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/old/scripts/durable_copy.py	2026-12-17 06:08:05
++++ /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/work/scripts/durable_copy.py	2026-12-17 07:21:35
+@@ -1,11 +1,18 @@
+ #!/usr/bin/python3
+-"""Durable-copy record lists and receipts for the §4A local run root (tier 2, no launch)."""
++"""Durable-copy record lists and receipts for the §4A local run root (tier 2, no launch).
++
++The digest list must equal an inventory made from the source: every attempt of
++every arm (failed attempts included), its manifests and pair checks, and the
++shared records.  Empty or short lists are refused.  The inventory digest and
++count are carried in the receipt and checked on both sides.
++"""
+ from __future__ import annotations
+ import argparse, hashlib, json, os, re, sys, time
+ from pathlib import Path
+ 
+ SCHEMA_RECEIPT = "paperb_a4_durable_copy_receipt/v1"
+ SCHEMA_LIST = "paperb_a4_durable_copy_list/v1"
++INVENTORY_SCHEMA = "paperb_a4_durable_copy_inventory/v1"
+ SAFE = re.compile(r"[A-Za-z0-9_.-]+")
+ HEX = re.compile(r"[0-9a-f]{64}")
+ 
+@@ -46,6 +53,9 @@
+             out.append(str(p.relative_to(root)).replace(os.sep, "/"))
+     return out
+ 
++def _safe_campaign(cid: str) -> str:
++    return re.sub(r"[^A-Za-z0-9_.-]", "_", cid) or "start"
++
+ def _campaign_files(root: Path, cid: str) -> list[str]:
+     if not SAFE.fullmatch(cid):
+         raise SystemExit(f"STOP: unsafe campaign id {cid!r}")
+@@ -56,7 +66,7 @@
+         if p.is_file():
+             out.append(str(p.relative_to(root)).replace(os.sep, "/"))
+     out += _files_under(root, f"batch-output/attempts/{cid}")
+-    safe = re.sub(r"[^A-Za-z0-9_.-]", "_", cid) or "start"
++    safe = _safe_campaign(cid)
+     p = root / "batch-output" / "pair-checks" / f"{safe}.json"
+     if p.is_file() and not p.is_symlink():
+         out.append(str(p.relative_to(root)).replace(os.sep, "/"))
+@@ -122,56 +132,153 @@
+                     rec = None
+                 verified = isinstance(rec, dict) and rec.get("schema") == SCHEMA_RECEIPT \
+                     and rec.get("status") == "verified" and rec.get("campaign_id") == cid \
+-                    and rec.get("digest_list_sha256") == list_sha
++                    and rec.get("digest_list_sha256") == list_sha \
++                    and isinstance(rec.get("inventory_sha256"), str) \
++                    and HEX.fullmatch(rec.get("inventory_sha256", "")) is not None \
++                    and type(rec.get("inventory_count")) is int and rec.get("inventory_count") > 0
+             out.append({"campaign_id": cid, "arms": rows,
+                         "files": _campaign_files(root, cid),
+                         "verified": verified, "digest_list_sha256": list_sha})
+     return out
+ 
+-def _list_entries(root: Path, rels: list[str]):
++def _inventory_sha(entries: list[tuple[str, str]]) -> str:
++    body = [[h, r] for h, r in entries]
++    raw = json.dumps(body, separators=(",", ":"), sort_keys=True, allow_nan=False).encode()
++    return hashlib.sha256(raw).hexdigest()
++
++def _entries_for(root: Path, rels: list[str]):
+     entries = []
++    seen = set()
+     for rel in sorted(set(rels)):
+         _check_rel(rel)
++        if rel in seen:
++            continue
++        seen.add(rel)
+         p = root / rel
+         if p.is_symlink() or not p.is_file():
+             raise SystemExit(f"STOP: record file missing or unsafe: {rel}")
+         entries.append((sha_file(p), rel))
++    entries.sort(key=lambda x: x[1])
+     return entries
+ 
++def source_inventory(root: Path, campaign_id: str | None = None,
++                     snapshot_mtime: float | None = None) -> dict:
++    """Build the exact record inventory from the source tree (never from a list).
++
++    Mutating runtime receipt directories (start-checks, lease-records,
++    service-records) may gain new records when a later local operation runs on
++    a verified copy (for example an audit start-check or a summary lease
++    record).  When snapshot_mtime is supplied, records under those directories
++    created after the list snapshot are not required to appear in that list;
++    all attempt, manifest, pair-check and pre-existing shared records remain
++    required exactly.
++    """
++    root = root.resolve()
++    if campaign_id is not None:
++        if not SAFE.fullmatch(campaign_id):
++            raise SystemExit(f"STOP: unsafe campaign id {campaign_id!r}")
++        rels = _campaign_files(root, campaign_id) + _shared_files(root)
++    else:
++        rels = []
++        rels += _files_under(root, "batch-output/attempts")
++        rels += _files_under(root, "batch-output/manifests")
++        rels += _files_under(root, "batch-output/pair-checks")
++        rels += _shared_files(root)
++        br = root / "batch-output" / "batch_result.json"
++        if br.is_file() and not br.is_symlink():
++            rels.append("batch-output/batch_result.json")
++    if snapshot_mtime is not None:
++        mutating = ("start-checks/", "lease-records/", "service-records/")
++        filtered = []
++        for rel in rels:
++            if rel.startswith(mutating):
++                try:
++                    if (root / rel).stat().st_mtime > snapshot_mtime:
++                        continue
++                except OSError:
++                    pass
++            filtered.append(rel)
++        rels = filtered
++    entries = _entries_for(root, rels)
++    if not entries:
++        raise SystemExit("STOP: source record inventory is empty")
++    return {"schema": INVENTORY_SCHEMA, "entries": entries, "count": len(entries),
++            "inventory_sha256": _inventory_sha(entries)}
++
++def _scope_for_list(rel_list: str) -> str | None:
++    """Return campaign_id for a pair list, or None for the final records list."""
++    rel_list = _check_rel(rel_list)
++    if rel_list == "durable-copy/records.sha256":
++        return None
++    m = re.fullmatch(r"durable-copy/pairs/([A-Za-z0-9_.-]+)\.sha256", rel_list)
++    if m:
++        return m.group(1)
++    raise SystemExit(f"STOP: unrecognized digest list path: {rel_list}")
++
++def _parse_list(raw: bytes, rel_list: str):
++    entries = []
++    seen = set()
++    for line in raw.decode("utf-8").splitlines():
++        if not line.strip():
++            continue
++        m = re.fullmatch(r"([0-9a-f]{64})  (.+)", line)
++        if not m:
++            raise SystemExit("STOP: malformed digest list line")
++        digest, rel = m.group(1), _check_rel(m.group(2))
++        if rel in seen:
++            raise SystemExit(f"STOP: duplicate digest list entry: {rel}")
++        seen.add(rel)
++        entries.append((digest, rel))
++    if not entries:
++        raise SystemExit("STOP: digest list is empty")
++    entries.sort(key=lambda x: x[1])
++    return entries
++
+ def _write_list(root: Path, rel_list: str, entries) -> dict:
++    entries = sorted(entries, key=lambda x: x[1])
++    if not entries:
++        raise SystemExit("STOP: refusing to write an empty digest list")
+     raw = "".join(f"{h}  {r}\n" for h, r in entries).encode()
+     path = root / rel_list
+     atomic_write(path, raw)
+     filelist = "".join(r + "\n" for _, r in entries).encode()
+     fl_path = path.with_suffix(".filelist")
+     atomic_write(fl_path, filelist)
++    inv_sha = _inventory_sha(entries)
+     return {"list": rel_list, "filelist": Path(rel_list).with_suffix(".filelist").as_posix(),
+             "count": len(entries), "list_sha256": hashlib.sha256(raw).hexdigest(),
+-            "list_bytes": len(raw)}
++            "list_bytes": len(raw), "inventory_sha256": inv_sha,
++            "inventory_count": len(entries)}
+ 
+ def verify_list(root: Path, rel_list: str) -> dict:
+     root = root.resolve()
+     rel_list = _check_rel(rel_list)
++    scope = _scope_for_list(rel_list)
+     path = root / rel_list
+     if path.is_symlink() or not path.is_file():
+         raise SystemExit(f"STOP: digest list missing or unsafe: {rel_list}")
+     raw = path.read_bytes()
+-    count = 0
+-    for line in raw.decode("utf-8").splitlines():
+-        if not line.strip():
+-            continue
+-        m = re.fullmatch(r"([0-9a-f]{64})  (.+)", line)
+-        if not m:
+-            raise SystemExit("STOP: malformed digest list line")
+-        digest, rel = m.group(1), _check_rel(m.group(2))
++    entries = _parse_list(raw, rel_list)
++    for digest, rel in entries:
+         p = root / rel
+         if p.is_symlink() or not p.is_file():
+             raise SystemExit(f"STOP: listed record missing or unsafe: {rel}")
+         if sha_file(p) != digest:
+             raise SystemExit(f"STOP: record digest mismatch: {rel}")
+-        count += 1
+-    return {"ok": True, "count": count, "list": rel_list,
+-            "list_sha256": hashlib.sha256(raw).hexdigest()}
++    inventory = source_inventory(root, campaign_id=scope,
++                                snapshot_mtime=path.stat().st_mtime)
++    if entries != inventory["entries"]:
++        listed = dict(entries)
++        inv = dict(inventory["entries"])
++        missing = sorted(set(inv) - set(listed))
++        extra = sorted(set(listed) - set(inv))
++        raise SystemExit(
++            f"STOP: digest list differs from source inventory "
++            f"(missing_count={len(missing)}, extra_count={len(extra)})")
++    return {"ok": True, "count": len(entries), "list": rel_list,
++            "list_sha256": hashlib.sha256(raw).hexdigest(),
++            "inventory_sha256": inventory["inventory_sha256"],
++            "inventory_count": inventory["count"]}
+ 
+ def main(argv=None) -> int:
+     ap = argparse.ArgumentParser(description=__doc__)
+@@ -194,27 +301,27 @@
+         cid = args.campaign_id
+         finished = {row["campaign_id"]: row for row in finished_pairs(root)}
+         if cid not in finished:
+-            print(json.dumps({"ok": False, "error": "pair not finished"}), sort_keys=True)
++            print(json.dumps({"ok": False, "error": "pair not finished"}, sort_keys=True))
+             return 2
+-        rels = finished[cid]["files"] + _shared_files(root)
+-        entries = _list_entries(root, rels)
++        inventory = source_inventory(root, campaign_id=cid)
+         rel_list = f"durable-copy/pairs/{cid}.sha256"
+-        info = _write_list(root, rel_list, entries)
++        info = _write_list(root, rel_list, inventory["entries"])
+         info.update({"ok": True, "campaign_id": cid, "arms": finished[cid]["arms"],
++                     "inventory_sha256": inventory["inventory_sha256"],
++                     "inventory_count": inventory["count"],
+                      "prepared_utc": utc()})
+         print(json.dumps(info, sort_keys=True))
+         return 0
+     if args.mode == "build-final-list":
+-        rels = []
+-        for row in finished_pairs(root):
+-            rels += row["files"]
+-        rels += _shared_files(root)
+-        batch_result = root / "batch-output" / "batch_result.json"
+-        if batch_result.is_file() and not batch_result.is_symlink():
+-            rels.append("batch-output/batch_result.json")
+-        entries = _list_entries(root, rels)
+-        info = _write_list(root, "durable-copy/records.sha256", entries)
+-        info.update({"ok": True, "built_utc": utc(), "finished_pairs": len(finished_pairs(root))})
++        inventory = source_inventory(root)
++        info = _write_list(root, "durable-copy/records.sha256", inventory["entries"])
++        info.update({"ok": True, "built_utc": utc(),
++                     "inventory_sha256": inventory["inventory_sha256"],
++                     "inventory_count": inventory["count"]})
++        try:
++            info["finished_pairs"] = len(finished_pairs(root))
++        except Exception:
++            info["finished_pairs"] = None
+         print(json.dumps(info, sort_keys=True))
+         return 0
+     if args.mode == "verify-list":
+@@ -234,9 +341,29 @@
+         if doc.get("status") != "verified" or not isinstance(doc.get("campaign_id"), str) \
+                 or not SAFE.fullmatch(doc["campaign_id"]):
+             raise SystemExit("STOP: receipt must be a verified campaign pair")
++        cid = doc["campaign_id"]
++        if not isinstance(doc.get("digest_list_sha256"), str) \
++                or not HEX.fullmatch(doc["digest_list_sha256"]) \
++                or not isinstance(doc.get("inventory_sha256"), str) \
++                or not HEX.fullmatch(doc["inventory_sha256"]) \
++                or type(doc.get("inventory_count")) is not int or doc["inventory_count"] <= 0 \
++                or type(doc.get("file_count")) is not int or doc["file_count"] <= 0:
++            raise SystemExit("STOP: receipt lacks inventory digest/count or list digest")
++        list_rel = f"durable-copy/pairs/{cid}.sha256"
++        try:
++            info = verify_list(root, list_rel)
++        except SystemExit as exc:
++            raise SystemExit(f"STOP: receipt list/inventory check failed: {exc}") from None
++        if doc.get("digest_list_sha256") != info["list_sha256"] \
++                or doc.get("inventory_sha256") != info["inventory_sha256"] \
++                or doc.get("inventory_count") != info["inventory_count"] \
++                or doc.get("file_count") != info["count"]:
++            raise SystemExit("STOP: receipt inventory/list fields differ from source inventory")
+         raw = (json.dumps(doc, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+         atomic_write(root / "durable-copy" / "pairs" / f"{args.name}.json", raw)
+-        print(json.dumps({"ok": True, "receipt_sha256": hashlib.sha256(raw).hexdigest()}))
++        print(json.dumps({"ok": True, "receipt_sha256": hashlib.sha256(raw).hexdigest(),
++                          "inventory_sha256": info["inventory_sha256"],
++                          "inventory_count": info["inventory_count"]}))
+         return 0
+     return 64
+ 
+--- /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/old/scripts/run_blinded_summary.sh	2026-12-17 06:05:28
++++ /Users/wongdowling/Documents/agent_paper_B-workers/compute/.rbc-compute-39/work/scripts/run_blinded_summary.sh	2026-12-17 07:20:08
+@@ -1,7 +1,7 @@
+ #!/bin/bash
+ # §4A blinded variance summary (centred quantities only; mandatory roster).
+ # Usage: run_blinded_summary.sh <launcher_job_id> --audit-seal-commit COMMIT:PATH \
+-#          --audits FILE --plan FILE --plan-sha256 HEX --out FILE \
++#          --forecast-digests-commit COMMIT:PATH --audits FILE --plan FILE --plan-sha256 HEX --out FILE \
+ #          [--audit-sums FILE] [--roster FILE] [--constants FILE] \
+ #          [--constants-sha256 HEX] [--pins FILE] [--private-errors FILE]
+ set -euo pipefail

@@ -1,0 +1,65 @@
+PASS untouched_accepted
+FAIL other_forecast_publication_refused {'old_signature_has_no_forecast_arg': True}
+FAIL forecast_content_differs_refused {'old_signature_has_no_forecast_arg': True}
+FAIL arm_directory_exchanged_refused {'rc': 0, 'out_exists': True, 'stdout': ',"support_count":0,"task":"openml_sonar"},{"df":0,"failure_count":16,"largest_abs_centred_residual":null,"sample_variance":null,"support_count":0,"task":"tabular_mlp"}],"upper_90_variance_allowance":null,"upper_planning_sd":null,"valid_arm_count":2}\n'}
+FAIL start_config_replaced_no_keep_refused {'rc': 0, 'out_exists': True, 'stdout': ',"support_count":0,"task":"openml_sonar"},{"df":0,"failure_count":16,"largest_abs_centred_residual":null,"sample_variance":null,"support_count":0,"task":"tabular_mlp"}],"upper_90_variance_allowance":null,"upper_planning_sd":null,"valid_arm_count":1}\n'}
+FAIL plan_subset_refused {'rc': 0, 'out_exists': True, 'stdout': ',"support_count":0,"task":"openml_sonar"},{"df":0,"failure_count":16,"largest_abs_centred_residual":null,"sample_variance":null,"support_count":0,"task":"tabular_mlp"}],"upper_90_variance_allowance":null,"upper_planning_sd":null,"valid_arm_count":1}\n'}
+FAIL arm_not_in_pins_refused {'rc': 0, 'out_exists': True, 'stdout': ',"support_count":0,"task":"openml_sonar"},{"df":0,"failure_count":16,"largest_abs_centred_residual":null,"sample_variance":null,"support_count":0,"task":"tabular_mlp"}],"upper_90_variance_allowance":null,"upper_planning_sd":null,"valid_arm_count":2}\n'}
+{
+ "checks": {
+  "arm_directory_exchanged_refused": {
+   "detail": {
+    "out_exists": true,
+    "rc": 0,
+    "stdout": ",\"support_count\":0,\"task\":\"openml_sonar\"},{\"df\":0,\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":null,\"upper_planning_sd\":null,\"valid_arm_count\":2}\n"
+   },
+   "ok": false
+  },
+  "arm_not_in_pins_refused": {
+   "detail": {
+    "out_exists": true,
+    "rc": 0,
+    "stdout": ",\"support_count\":0,\"task\":\"openml_sonar\"},{\"df\":0,\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":null,\"upper_planning_sd\":null,\"valid_arm_count\":2}\n"
+   },
+   "ok": false
+  },
+  "forecast_content_differs_refused": {
+   "detail": {
+    "old_signature_has_no_forecast_arg": true
+   },
+   "ok": false
+  },
+  "other_forecast_publication_refused": {
+   "detail": {
+    "old_signature_has_no_forecast_arg": true
+   },
+   "ok": false
+  },
+  "plan_subset_refused": {
+   "detail": {
+    "out_exists": true,
+    "rc": 0,
+    "stdout": ",\"support_count\":0,\"task\":\"openml_sonar\"},{\"df\":0,\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":null,\"upper_planning_sd\":null,\"valid_arm_count\":1}\n"
+   },
+   "ok": false
+  },
+  "start_config_replaced_no_keep_refused": {
+   "detail": {
+    "out_exists": true,
+    "rc": 0,
+    "stdout": ",\"support_count\":0,\"task\":\"openml_sonar\"},{\"df\":0,\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":null,\"upper_planning_sd\":null,\"valid_arm_count\":1}\n"
+   },
+   "ok": false
+  },
+  "untouched_accepted": {
+   "detail": {
+    "forecast_arg_present": false,
+    "out_exists": true,
+    "rc": 0,
+    "stdout_tail": ",\"support_count\":0,\"task\":\"openml_sonar\"},{\"df\":0,\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":null,\"upper_planning_sd\":null,\"valid_arm_count\":2}\n"
+   },
+   "ok": true
+  }
+ },
+ "ok": false
+}

@@ -1,0 +1,258 @@
+PASS build_final_list_rc
+FAIL final_list_has_inventory_digest_and_count {'built_utc': '2026-12-17T06:27:33Z', 'count': 23, 'filelist': 'durable-copy/records.filelist', 'finished_pairs': 1, 'list': 'durable-copy/records.sha256', 'list_bytes': 2922, 'list_sha256': '387d8effa5b00801ac5b65b8d185fa634147e7b817aa15590bb817bc7d165433', 'ok': True}
+FAIL final_list_includes_unfinished_start_attempts {'listed': ['batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl', 'batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl', 'batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/shadow.jsonl', 'batch-output/attempts/task_a__s1/F/attempt-01/intent.json', 'batch-output/attempts/task_a__s1/F/attempt-01/terminal.json', 'batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl', 'batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl', 'batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/shadow.jsonl', 'batch-output/attempts/task_a__s1/X/attempt-01/intent.json', 'batch-output/attempts/task_a__s1/X/attempt-01/terminal.json', 'batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/a4_ledger.jsonl', 'batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/ledger.jsonl', 'batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/shadow.jsonl', 'batch-output/attempts/task_a__s1/X/attempt-02/intent.json', 'batch-output/attempts/task_a__s1/X/attempt-02/terminal.json', 'batch-output/batch_result.json', 'batch-output/manifests/000-task_a__s1-F.json', 'batch-output/manifests/000-task_a__s1-X.json', 'batch-output/pair-checks/task_a__s1.json', 'batch-output/pair-checks/task_b__s2.json', 'lease-records/b.json', 'service-records/c.json', 'start-checks/a.json']}
+PASS final_list_includes_failed_attempt_and_ledger
+PASS valid_final_list_verifies
+FAIL prepare_pair_unfinished_returns_2 {'rc': 1, 'doc': None, 'stderr': 'e>\n    raise SystemExit(main())\n                     ^^^^^^\n  File "/tmp/pbc-20261217-39-before/base/stage/scripts/durable_copy.py", line 197, in main\n    print(json.dumps({"ok": False, "error": "pair not finished"}), sort_keys=True)\nTypeError: \'sort_keys\' is an invalid keyword argument for print()\n'}
+FAIL prepare_pair_finished_inventory {'rc': 0, 'doc': {'arms': {'F': {'attempts': [1], 'latest_attempt': 1, 'status': 'COMPLETE'}, 'X': {'attempts': [1, 2], 'latest_attempt': 2, 'status': 'COMPLETE'}}, 'campaign_id': 'task_a__s1', 'count': 22, 'filelist': 'durable-copy/pairs/task_a__s1.filelist', 'list': 'durable-copy/pairs/task_a__s1.sha256', 'list_bytes': 2825, 'list_sha256': '4594a223570554d6e4d8487c3909556e67ecb3ffb3a91eb0d4a2b4248f9305b4', 'ok': True, 'prepared_utc': '2026-12-17T06:27:34Z'}, 'err': '{"arms": {"F": {"attempts": [1], "latest_attempt": 1, "status": "COMPLETE"}, "X": {"attempts": [1, 2], "latest_attempt": 2, "status": "COMPLETE"}}, "campaign_id": "task_a__s1", "count": 22, "filelist": "durable-copy/pairs/task_a__s1.filelist", "list": "durable-copy/pairs/task_a__s1.sha256", "list_bytes": 2825, "list_sha256": "4594a223570554d6e4d8487c3909556e67ecb3ffb3a91eb0d4a2b4248f9305b4", "ok": true, "prepared_utc": "2026-12-17T06:27:34Z"}\n'}
+PASS pair_list_has_failed_attempt_of_start
+FAIL short_missing_failed_attempt_durable_copy_refused {'before': 18, 'rc': 0, 'doc': {'count': 18, 'list': 'durable-copy/pairs/task_a__s1.sha256', 'list_sha256': 'a047e150afef9e416ccf9b2edb8b74245c82a82d182df73f3685fa138ddcdcd7', 'ok': True}, 'out': '{"count": 18, "list": "durable-copy/pairs/task_a__s1.sha256", "list_sha256": "a047e150afef9e416ccf9b2edb8b74245c82a82d182df73f3685fa138ddcdcd7", "ok": true}\n'}
+FAIL short_missing_ledger_durable_copy_refused {'before': 20, 'rc': 0, 'doc': {'count': 20, 'list': 'durable-copy/pairs/task_a__s1.sha256', 'list_sha256': '5111bd32f0a9369d822d6cfbe4fe5952551c6ca4f134a6dc530eae6de0cf4dce', 'ok': True}, 'out': '{"count": 20, "list": "durable-copy/pairs/task_a__s1.sha256", "list_sha256": "5111bd32f0a9369d822d6cfbe4fe5952551c6ca4f134a6dc530eae6de0cf4dce", "ok": true}\n'}
+FAIL empty_list_durable_copy_refused {'rc': 0, 'doc': {'count': 0, 'list': 'durable-copy/records.sha256', 'list_sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'ok': True}, 'out': '{"count": 0, "list": "durable-copy/records.sha256", "list_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "ok": true}\n'}
+PASS a4_job_valid_final_list_accepted
+PASS a4_job_valid_pair_receipt_accepted
+FAIL a4_job_short_missing_failed_attempt_refused {'ok': True, 'reason': 'verified'}
+FAIL a4_job_short_missing_ledger_refused {'ok': True, 'reason': 'verified'}
+FAIL a4_job_empty_list_refused accepted
+FAIL write_receipt_refuses_wrong_inventory_digest {'rc': 0, 'doc': {'ok': True, 'receipt_sha256': '127eee4b3496a50f9ebd47eba8cef61edd04f9322677d2118ef24688cbdef4f9'}, 'err': ''}
+{
+ "checks": {
+  "a4_job_empty_list_refused": {
+   "detail": "accepted",
+   "ok": false
+  },
+  "a4_job_short_missing_failed_attempt_refused": {
+   "detail": {
+    "ok": true,
+    "reason": "verified"
+   },
+   "ok": false
+  },
+  "a4_job_short_missing_ledger_refused": {
+   "detail": {
+    "ok": true,
+    "reason": "verified"
+   },
+   "ok": false
+  },
+  "a4_job_valid_final_list_accepted": {
+   "detail": {
+    "count": 23,
+    "list_sha256": "387d8effa5b00801ac5b65b8d185fa634147e7b817aa15590bb817bc7d165433"
+   },
+   "ok": true
+  },
+  "a4_job_valid_pair_receipt_accepted": {
+   "detail": {
+    "ok": true,
+    "reason": "verified"
+   },
+   "ok": true
+  },
+  "build_final_list_rc": {
+   "detail": {
+    "err": "",
+    "info": {
+     "built_utc": "2026-12-17T06:27:33Z",
+     "count": 23,
+     "filelist": "durable-copy/records.filelist",
+     "finished_pairs": 1,
+     "list": "durable-copy/records.sha256",
+     "list_bytes": 2922,
+     "list_sha256": "387d8effa5b00801ac5b65b8d185fa634147e7b817aa15590bb817bc7d165433",
+     "ok": true
+    },
+    "rc": 0
+   },
+   "ok": true
+  },
+  "empty_list_durable_copy_refused": {
+   "detail": {
+    "doc": {
+     "count": 0,
+     "list": "durable-copy/records.sha256",
+     "list_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "ok": true
+    },
+    "out": "{\"count\": 0, \"list\": \"durable-copy/records.sha256\", \"list_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": false
+  },
+  "final_list_has_inventory_digest_and_count": {
+   "detail": {
+    "built_utc": "2026-12-17T06:27:33Z",
+    "count": 23,
+    "filelist": "durable-copy/records.filelist",
+    "finished_pairs": 1,
+    "list": "durable-copy/records.sha256",
+    "list_bytes": 2922,
+    "list_sha256": "387d8effa5b00801ac5b65b8d185fa634147e7b817aa15590bb817bc7d165433",
+    "ok": true
+   },
+   "ok": false
+  },
+  "final_list_includes_failed_attempt_and_ledger": {
+   "detail": {
+    "listed": [
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/terminal.json",
+     "batch-output/batch_result.json",
+     "batch-output/manifests/000-task_a__s1-F.json",
+     "batch-output/manifests/000-task_a__s1-X.json",
+     "batch-output/pair-checks/task_a__s1.json",
+     "batch-output/pair-checks/task_b__s2.json",
+     "lease-records/b.json",
+     "service-records/c.json",
+     "start-checks/a.json"
+    ]
+   },
+   "ok": true
+  },
+  "final_list_includes_unfinished_start_attempts": {
+   "detail": {
+    "listed": [
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/terminal.json",
+     "batch-output/batch_result.json",
+     "batch-output/manifests/000-task_a__s1-F.json",
+     "batch-output/manifests/000-task_a__s1-X.json",
+     "batch-output/pair-checks/task_a__s1.json",
+     "batch-output/pair-checks/task_b__s2.json",
+     "lease-records/b.json",
+     "service-records/c.json",
+     "start-checks/a.json"
+    ]
+   },
+   "ok": false
+  },
+  "pair_list_has_failed_attempt_of_start": {
+   "detail": {
+    "n": 22,
+    "pair_rel": "durable-copy/pairs/task_a__s1.sha256"
+   },
+   "ok": true
+  },
+  "prepare_pair_finished_inventory": {
+   "detail": {
+    "doc": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1,
+        2
+       ],
+       "latest_attempt": 2,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "count": 22,
+     "filelist": "durable-copy/pairs/task_a__s1.filelist",
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_bytes": 2825,
+     "list_sha256": "4594a223570554d6e4d8487c3909556e67ecb3ffb3a91eb0d4a2b4248f9305b4",
+     "ok": true,
+     "prepared_utc": "2026-12-17T06:27:34Z"
+    },
+    "err": "{\"arms\": {\"F\": {\"attempts\": [1], \"latest_attempt\": 1, \"status\": \"COMPLETE\"}, \"X\": {\"attempts\": [1, 2], \"latest_attempt\": 2, \"status\": \"COMPLETE\"}}, \"campaign_id\": \"task_a__s1\", \"count\": 22, \"filelist\": \"durable-copy/pairs/task_a__s1.filelist\", \"list\": \"durable-copy/pairs/task_a__s1.sha256\", \"list_bytes\": 2825, \"list_sha256\": \"4594a223570554d6e4d8487c3909556e67ecb3ffb3a91eb0d4a2b4248f9305b4\", \"ok\": true, \"prepared_utc\": \"2026-12-17T06:27:34Z\"}\n",
+    "rc": 0
+   },
+   "ok": false
+  },
+  "prepare_pair_unfinished_returns_2": {
+   "detail": {
+    "doc": null,
+    "rc": 1,
+    "stderr": "e>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/tmp/pbc-20261217-39-before/base/stage/scripts/durable_copy.py\", line 197, in main\n    print(json.dumps({\"ok\": False, \"error\": \"pair not finished\"}), sort_keys=True)\nTypeError: 'sort_keys' is an invalid keyword argument for print()\n"
+   },
+   "ok": false
+  },
+  "short_missing_failed_attempt_durable_copy_refused": {
+   "detail": {
+    "before": 18,
+    "doc": {
+     "count": 18,
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_sha256": "a047e150afef9e416ccf9b2edb8b74245c82a82d182df73f3685fa138ddcdcd7",
+     "ok": true
+    },
+    "out": "{\"count\": 18, \"list\": \"durable-copy/pairs/task_a__s1.sha256\", \"list_sha256\": \"a047e150afef9e416ccf9b2edb8b74245c82a82d182df73f3685fa138ddcdcd7\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": false
+  },
+  "short_missing_ledger_durable_copy_refused": {
+   "detail": {
+    "before": 20,
+    "doc": {
+     "count": 20,
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_sha256": "5111bd32f0a9369d822d6cfbe4fe5952551c6ca4f134a6dc530eae6de0cf4dce",
+     "ok": true
+    },
+    "out": "{\"count\": 20, \"list\": \"durable-copy/pairs/task_a__s1.sha256\", \"list_sha256\": \"5111bd32f0a9369d822d6cfbe4fe5952551c6ca4f134a6dc530eae6de0cf4dce\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": false
+  },
+  "valid_final_list_verifies": {
+   "detail": {
+    "doc": {
+     "count": 23,
+     "list": "durable-copy/records.sha256",
+     "list_sha256": "387d8effa5b00801ac5b65b8d185fa634147e7b817aa15590bb817bc7d165433",
+     "ok": true
+    },
+    "err": "{\"count\": 23, \"list\": \"durable-copy/records.sha256\", \"list_sha256\": \"387d8effa5b00801ac5b65b8d185fa634147e7b817aa15590bb817bc7d165433\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "write_receipt_refuses_wrong_inventory_digest": {
+   "detail": {
+    "doc": {
+     "ok": true,
+     "receipt_sha256": "127eee4b3496a50f9ebd47eba8cef61edd04f9322677d2118ef24688cbdef4f9"
+    },
+    "err": "",
+    "rc": 0
+   },
+   "ok": false
+  }
+ },
+ "ok": false
+}

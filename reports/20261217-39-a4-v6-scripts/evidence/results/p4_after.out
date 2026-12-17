@@ -1,0 +1,113 @@
+PASS failed_proc_listing_is_unknown
+PASS unreadable_own_environ_is_unknown
+STAGE case linked_unknown_ends
+STAGE started linked_unknown_ends
+STAGE limit linked_unknown_ends True
+PASS linked_unknown_status_clean_or_survivors
+PASS linked_unknown_child_dead_within_reserve
+STAGE cleanup linked_unknown_ends
+STAGE cleaned linked_unknown_ends
+STAGE case unlinked_unknown_no_clean_close
+STAGE started unlinked_unknown_no_clean_close
+STAGE limit unlinked_unknown_no_clean_close True
+PASS unlinked_unknown_not_clean_status
+PASS unlinked_unknown_child_not_killed_only_for_unknown
+STAGE cleanup unlinked_unknown_no_clean_close
+STAGE cleaned unlinked_unknown_no_clean_close
+PASS watchdog_unknown_not_clean
+PASS watchdog_unknown_process_not_killed_only_for_unknown
+{
+ "checks": {
+  "failed_proc_listing_is_unknown": {
+   "detail": {
+    "error": "proc_listing_failed:OSError",
+    "procs": {},
+    "state": "unknown",
+    "unknown": []
+   },
+   "ok": true
+  },
+  "linked_unknown_child_dead_within_reserve": {
+   "detail": {
+    "child_alive": false,
+    "services_gone": true
+   },
+   "ok": true
+  },
+  "linked_unknown_status_clean_or_survivors": {
+   "detail": {
+    "status": "limit_enforced",
+    "survivors": [],
+    "trigger": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "unlinked_unknown_child_not_killed_only_for_unknown": {
+   "detail": {
+    "child_alive": true
+   },
+   "ok": true
+  },
+  "unlinked_unknown_not_clean_status": {
+   "detail": {
+    "status": "survivors",
+    "survivors": [
+     {
+      "pgrp": 3149572,
+      "pid": 3149572,
+      "ppid": 3149458,
+      "reason": "environ_unreadable",
+      "session": 3149572,
+      "start_ticks": 1037078226,
+      "state": "S"
+     }
+    ],
+    "trigger": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "unreadable_own_environ_is_unknown": {
+   "detail": {
+    "pid": 3149459,
+    "state": "unknown",
+    "unknown": [
+     {
+      "pgrp": 3147981,
+      "pid": 3149459,
+      "ppid": 3149458,
+      "reason": "environ_unreadable",
+      "session": 3147981,
+      "start_ticks": 1037077249,
+      "state": "R"
+     }
+    ]
+   },
+   "ok": true
+  },
+  "watchdog_unknown_not_clean": {
+   "detail": {
+    "status": "survivors",
+    "survivors": [
+     {
+      "pgrp": 3149635,
+      "pid": 3149635,
+      "ppid": 3149458,
+      "reason": "environ_unreadable",
+      "session": 3149635,
+      "start_ticks": 1037078674,
+      "state": "S"
+     }
+    ],
+    "triggered_by": "backstop"
+   },
+   "ok": true
+  },
+  "watchdog_unknown_process_not_killed_only_for_unknown": {
+   "detail": {
+    "worker_alive": true
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}
