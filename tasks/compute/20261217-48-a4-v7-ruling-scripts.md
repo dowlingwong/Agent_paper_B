@@ -67,3 +67,19 @@ Accepted: rehearsal a4 with a5, real-worker case 19 of 19, both roots, the findi
 1. **Now, in staging at this commit:** the full scripted rehearsal once, with the windows of a5 and a margin of 20 s for the planted descendant, so that one run holds all checks; then the real-worker case once. One after the other.
 2. **After I write "merged" here:** refresh A and B to this commit, only the code pin and the storage stamps change; prep and wrapper checks, digests.
 3. Remove the allocation-scope records that the prep checks left in `lease-records` of both roots (3 on A, 6 on B): move them to a folder beside the root and name it in the report. The production roots start with no record of a test. If the prep checks write new ones, do the same after them.
+
+## Addendum 7, 14:44 CET. One closing round for §4A: root cause, readiness, last refresh
+
+By author decision of today the work on §4A converges: one owner per change, only affected checks, one final suite, readiness in parallel. Canonical wording follows separately. Real safety, budgets, data limits, STOPs and Science ACCEPT + PLAN before any production start stay as they are.
+
+**Keep the running rehearsal `add6-v9full-a1`.** It counts; do not restart it for what follows. My regression on Linux for e65f9afee: 11, 14 and 150 passed, 1 skipped; the full suite is running. Do not run either again.
+
+**A. Audit CPU, root cause (owner: you; nobody else edits these scripts).** Pair-hours and audit CPU came back several times because both were bounded by polling `/proc`. Pair-hours now end by the scope. Do the same for the audit:
+1. `run_audit.sh` runs in a scope with `RuntimeMaxSec` = 4.3 h − CPU seconds already used by an earlier audit (the figure the job already takes from `--prior-audit-dir`), KILL, the same self-check. Every fit and its children are on one CPU, so their CPU time cannot exceed the wall time of the scope. The bound then holds whatever the monitor sees. Extend `allocation_scope.py` by this mode; no second tool. Not above zero: STOP before any fit.
+2. One plant: the runner of the audit stopped with SIGSTOP, its guard killed, a fit with a busy child that called `setsid`, short allowance: all gone at the cutoff, CPU by the child's own clock within the allowance. One case for the repeat: the second audit gets the allowance minus the used seconds.
+3. Affected and to be repeated: the real-worker case (it runs audit, seal, summary, copy) with the final scripts. Not affected: everything before the audit.
+
+**B. Readiness with the real models (start as soon as the rehearsal is off the disk; parallel to A).** Until now both models were stand-ins in every rehearsal. In a staging root, engineering only: start both real services through the final `start_services.sh` (released A5 service, Gemma; read-only links to the model files of root A), health, pinned digest of the service, then **one pair F and X on one start of the 13 million test roster** through `start_first_pair.sh` with the real manager, controller, worker and harness; technical check as in the launch card; stop script; one scope record per start; no process left. At most 0.5 pair-hours, reported apart, not part of the stage totals. Check free memory on both cards first and leave other users alone. Forecasts, metrics and final values stay sealed and unread, also for test seeds. No frozen seed, no protected file, nothing on the production roots. Reuse the placement evidence of -17; do not repeat it.
+   Measure: time of the service start, seconds per campaign, calls, fallback count, memory.
+
+**C.** Last refresh of A and B once I write "merged" (addendum 6, items 2 and 3), with the final scripts of A. Report A and B each as soon as done.

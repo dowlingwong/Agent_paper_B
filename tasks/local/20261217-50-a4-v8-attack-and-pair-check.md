@@ -26,3 +26,8 @@ No new branch without a slot under the branch budget; reuse your detached slot.
 **A2, now, at most 30 minutes, before part B:** attack the new tree code the same way: processes that leave the tree or the count, a fit that ends while children start new children, a process wrongly taken for part of the fit or killed although it is not, false stops on a busy host (at least 200 fits beside short processes that are not children of the runner). Report at once.
 
 Part B as written. Start its full suite only after 15:05: mine is running on this Mac and the two collide on one lock file.
+
+## Coordinator, 14:44 CET: order by author decision of today (converge §4A)
+
+1. A2 as written, read-only: you report, I alone change `a4_audit_runner.py`. For each finding give the trigger, whether the real worker, harness and proposals can reach it, the consequence, and the smallest remedy. A case that needs a worker or a kernel that lies is advice, not a blocker. Compute adds a kernel cutoff for the whole audit (its addendum 7), so a gap in the scan can no longer exceed the allowance.
+2. Part B is confirmation work and waits behind §4A. If your full suite is already running, let it end and report it; start no other suite before the pilot runs.
