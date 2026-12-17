@@ -1,0 +1,22 @@
+{
+ "allowed_pair_hours": 0.008333333333333333,
+ "args": [
+  "test-job-ssh-tmux"
+ ],
+ "cut_seconds": 1.6,
+ "host": "deepthought2",
+ "margin_seconds": 4.0,
+ "pid": 479552,
+ "root": "/var/tmp/pbc-20261217-48-ssh-work-a4/root",
+ "runtime_max_sec": "28.4",
+ "schema": "paperb_a4_allocation_scope/v1",
+ "script": "/var/tmp/pbc-20261217-48-ssh-work-a4/root/scripts/start_continuation.sh",
+ "seconds": 28.4,
+ "started_epoch": 1797509741.423722,
+ "started_utc": "2026-12-17T12:15:41Z",
+ "systemd_run": "/usr/bin/systemd-run",
+ "task": "compute/20261217-48",
+ "unit": "pbc-a4-start_continuation-20261217T121541Z-479552.scope",
+ "unit_requested": "pbc-a4-start_continuation-20261217T121541Z-479552",
+ "used_before_hours": 0.0
+}

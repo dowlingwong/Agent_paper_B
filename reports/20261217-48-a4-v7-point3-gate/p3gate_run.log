@@ -1,0 +1,8 @@
+PASS valid_fixture_receipts_one_per_identity
+PASS valid_fixture_before_accepts
+PASS valid_fixture_after_accepts
+PASS same_config_F_X_one_row
+PASS seed_substitution_before_accepts
+PASS seed_substitution_after_refused
+PASS receipt_file_digest_checked_by_after
+{"checks": 7, "failures": [], "ok": true}

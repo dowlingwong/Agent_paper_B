@@ -1,0 +1,14 @@
+--- p1/evidence/scripts/new/scripts/allocation_scope.py	2026-12-17 12:58:33
++++ p3/evidence/scripts/allocation_scope.py	2026-12-17 13:09:58
+@@ -94,6 +94,11 @@
+     except (OSError, ValueError) as exc:
+         print(f"STOP: allocation pins unreadable: {pins_path}: {type(exc).__name__}", file=sys.stderr)
+         return 2
++    if "A4_WATCHDOG_MARGIN_SECONDS" in os.environ \
++            and (not isinstance(pins, dict) or pins.get("a4_test_margin_override") is not True):
++        print("STOP: A4_WATCHDOG_MARGIN_SECONDS is set on pins without the staging test marker "
++              "a4_test_margin_override=true", file=sys.stderr)
++        return 2
+     limits = pins.get("limits") if isinstance(pins, dict) else None
+     try:
+         allowed = float(limits["pair_hours_first"]) + float(limits["pair_hours_retry"])

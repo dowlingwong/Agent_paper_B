@@ -1,0 +1,19 @@
+--- p1/evidence/scripts/new/a4_job.py	2026-12-17 12:58:19
++++ p3/evidence/scripts/a4_job.py	2026-12-17 13:07:28
+@@ -1753,6 +1753,16 @@
+         raise AuditSealError(
+             f"audit cache keys differ from plan: missing={len(planned_keys - cache_keys)} "
+             f"extra={len(cache_keys - planned_keys)}")
++    run_receipts_path = audits_path.parent / "run_receipts.jsonl"
++    if run_receipts_path.is_symlink() or not run_receipts_path.is_file():
++        raise AuditSealError("audit run receipts missing")
++    if sums.get("run_receipts.jsonl") != _sha256(run_receipts_path):
++        raise AuditSealError("audit run receipts digest differs from sums")
++    from r1.c3 import a4_audit_runner as AR
++    try:
++        AR.check_run_receipts(run_receipts_path, cache)
++    except AR.AuditRunError as exc:
++        raise AuditSealError(str(exc)) from None
+     starts = audits_doc.get("starts")
+     if not isinstance(starts, list):
+         raise AuditSealError("audit starts record missing")

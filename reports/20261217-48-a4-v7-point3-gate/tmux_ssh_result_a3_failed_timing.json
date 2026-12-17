@@ -1,0 +1,82 @@
+{
+ "checks": {
+  "scope_started_with_tmux_anchor": {
+   "detail": {
+    "hb": {
+     "epoch": 1797509678.8821774,
+     "pid": 478379
+    },
+    "rec": {
+     "allowed_pair_hours": 0.005,
+     "args": [
+      "test-job-ssh-tmux"
+     ],
+     "cut_seconds": 1.6,
+     "host": "deepthought2",
+     "margin_seconds": 4.0,
+     "pid": 478317,
+     "root": "/var/tmp/pbc-20261217-48-ssh-work-a3/root",
+     "runtime_max_sec": "16.4",
+     "schema": "paperb_a4_allocation_scope/v1",
+     "script": "/var/tmp/pbc-20261217-48-ssh-work-a3/root/scripts/start_continuation.sh",
+     "seconds": 16.4,
+     "started_epoch": 1797509672.5160491,
+     "started_utc": "2026-12-17T12:14:32Z",
+     "systemd_run": "/usr/bin/systemd-run",
+     "task": "compute/20261217-48",
+     "unit": "pbc-a4-start_continuation-20261217T121432Z-478317.scope",
+     "unit_requested": "pbc-a4-start_continuation-20261217T121432Z-478317",
+     "used_before_hours": 0.0
+    }
+   },
+   "ok": true
+  },
+  "scope_survives_ssh_close_with_tmux_only": {
+   "detail": {
+    "alive1": true,
+    "alive2": false,
+    "hb1": {
+     "epoch": 1797509685.864367,
+     "pid": 478379
+    },
+    "hb2": {
+     "epoch": 1797509689.1781268,
+     "pid": 478379
+    },
+    "hb_before": 1797509678.8821774,
+    "tmux": "pbc-20261217-48-tmux-anchor: 1 windows (created Thu Dec 17 13:14:30 2026)"
+   },
+   "ok": false
+  },
+  "tmux_anchor_alive": {
+   "detail": "pbc-20261217-48-tmux-anchor: 1 windows (created Thu Dec 17 13:14:30 2026)\n",
+   "ok": true
+  },
+  "tmux_anchor_removed": {
+   "detail": "",
+   "ok": true
+  },
+  "tmux_anchor_scope_collected": {
+   "detail": {
+    "state": "inactive",
+    "unit": "pbc-a4-start_continuation-20261217T121432Z-478317.scope"
+   },
+   "ok": true
+  },
+  "tmux_anchor_worker_killed_at_scope_end": {
+   "detail": {
+    "allocation_end": 1797509690.5160491,
+    "dead": true,
+    "death_epoch": 1797509697.447636,
+    "expected_end": 1797509688.9160492,
+    "last_hb": {
+     "epoch": 1797509689.1781268,
+     "pid": 478379
+    }
+   },
+   "ok": false
+  }
+ },
+ "finished_utc": "2026-12-17T12:15:06Z",
+ "ok": false
+}

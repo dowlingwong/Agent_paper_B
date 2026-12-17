@@ -1,0 +1,82 @@
+{
+ "checks": {
+  "scope_started_with_tmux_anchor": {
+   "detail": {
+    "hb": {
+     "epoch": 1797509748.2508118,
+     "pid": 479668
+    },
+    "rec": {
+     "allowed_pair_hours": 0.008333333333333333,
+     "args": [
+      "test-job-ssh-tmux"
+     ],
+     "cut_seconds": 1.6,
+     "host": "deepthought2",
+     "margin_seconds": 4.0,
+     "pid": 479552,
+     "root": "/var/tmp/pbc-20261217-48-ssh-work-a4/root",
+     "runtime_max_sec": "28.4",
+     "schema": "paperb_a4_allocation_scope/v1",
+     "script": "/var/tmp/pbc-20261217-48-ssh-work-a4/root/scripts/start_continuation.sh",
+     "seconds": 28.4,
+     "started_epoch": 1797509741.423722,
+     "started_utc": "2026-12-17T12:15:41Z",
+     "systemd_run": "/usr/bin/systemd-run",
+     "task": "compute/20261217-48",
+     "unit": "pbc-a4-start_continuation-20261217T121541Z-479552.scope",
+     "unit_requested": "pbc-a4-start_continuation-20261217T121541Z-479552",
+     "used_before_hours": 0.0
+    }
+   },
+   "ok": true
+  },
+  "scope_survives_ssh_close_with_tmux_only": {
+   "detail": {
+    "alive1": true,
+    "alive2": true,
+    "hb1": {
+     "epoch": 1797509755.7417448,
+     "pid": 479668
+    },
+    "hb2": {
+     "epoch": 1797509760.763349,
+     "pid": 479668
+    },
+    "hb_before": 1797509748.2508118,
+    "tmux": "pbc-20261217-48-tmux-anchor: 1 windows (created Thu Dec 17 13:15:38 2026)"
+   },
+   "ok": true
+  },
+  "tmux_anchor_alive": {
+   "detail": "pbc-20261217-48-tmux-anchor: 1 windows (created Thu Dec 17 13:15:38 2026)\n",
+   "ok": true
+  },
+  "tmux_anchor_removed": {
+   "detail": "",
+   "ok": true
+  },
+  "tmux_anchor_scope_collected": {
+   "detail": {
+    "state": "inactive",
+    "unit": "pbc-a4-start_continuation-20261217T121541Z-479552.scope"
+   },
+   "ok": true
+  },
+  "tmux_anchor_worker_killed_at_scope_end": {
+   "detail": {
+    "allocation_end": 1797509771.423722,
+    "dead": true,
+    "death_epoch": 1797509770.241877,
+    "expected_end": 1797509769.8237221,
+    "last_hb": {
+     "epoch": 1797509769.9547617,
+     "pid": 479668
+    }
+   },
+   "ok": true
+  }
+ },
+ "finished_utc": "2026-12-17T12:16:19Z",
+ "ok": true
+}

@@ -1,0 +1,13 @@
+--- p1/evidence/scripts/new/scripts/start_services.sh	2026-12-17 12:58:43
++++ p3/evidence/scripts/start_services.sh	2026-12-17 13:09:58
+@@ -80,6 +80,10 @@
+ except Exception as _exc:
+     raise SystemExit(f"STOP: local interpreter {LOCAL_PY} unavailable: {_exc}") from None
+ pins = json.loads((root / "pins-full.json").read_text())
++if "A4_WATCHDOG_MARGIN_SECONDS" in os.environ and pins.get("a4_test_margin_override") is not True:
++    raise SystemExit(
++        "STOP: A4_WATCHDOG_MARGIN_SECONDS is set on pins without the staging test marker "
++        "a4_test_margin_override=true")
+ service_dir = root / "service-records"
+ log_dir = root / "service-logs"
+ runtime = pins.get("runtime") or {}

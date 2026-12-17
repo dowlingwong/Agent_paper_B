@@ -1,0 +1,6 @@
+PASS prod_margin_env_refused
+PASS prod_margin_env_scope_refused
+PASS prod_no_margin_env_runs
+PASS test_marker_margin_env_runs
+PASS start_services_own_margin_guard
+{"checks": 5, "ok": true}

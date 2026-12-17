@@ -1,0 +1,64 @@
+{
+ "checks": {
+  "receipt_file_digest_checked_by_after": {
+   "detail": {
+    "new": "audit run receipts digest differs from sums",
+    "new_type": "AuditSealError",
+    "old": "None"
+   },
+   "ok": true
+  },
+  "same_config_F_X_one_row": {
+   "detail": {
+    "receipts": 60,
+    "shared": 20
+   },
+   "ok": true
+  },
+  "seed_substitution_after_refused": {
+   "detail": {
+    "error": "observation differs from the worker's run receipt",
+    "error_type": "AuditSealError",
+    "plant": {
+     "changed_campaigns": 2,
+     "changed_starts": 1,
+     "config_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+     "node": "digits_mlp",
+     "seed_a": 13200001,
+     "seed_b": 13200002
+    }
+   },
+   "ok": true
+  },
+  "seed_substitution_before_accepts": {
+   "detail": "None",
+   "ok": true
+  },
+  "valid_fixture_after_accepts": {
+   "detail": {
+    "cache_rows": 60,
+    "error": "None",
+    "receipts": 60
+   },
+   "ok": true
+  },
+  "valid_fixture_before_accepts": {
+   "detail": "None",
+   "ok": true
+  },
+  "valid_fixture_receipts_one_per_identity": {
+   "detail": {
+    "cache_rows": 60,
+    "max_references": 3,
+    "observations": 60,
+    "receipts": 60,
+    "shared_config_identities": 20
+   },
+   "ok": true
+  }
+ },
+ "mode": "p3_gate_plants",
+ "ok": true,
+ "stage_src": "/var/tmp/pbc-20261217-48-p3-staging/src",
+ "task": "compute/20261217-48"
+}

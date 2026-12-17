@@ -1,0 +1,46 @@
+{
+ "checks": {
+  "prod_margin_env_refused": {
+   "detail": {
+    "rc": 2,
+    "stderr": "STOP: A4_WATCHDOG_MARGIN_SECONDS is set on pins without the staging test marker a4_test_margin_override=true\n"
+   },
+   "ok": true
+  },
+  "prod_margin_env_scope_refused": {
+   "detail": {
+    "rc": 2,
+    "stderr": "STOP: A4_WATCHDOG_MARGIN_SECONDS is set on pins without the staging test marker a4_test_margin_override=true\n"
+   },
+   "ok": true
+  },
+  "prod_no_margin_env_runs": {
+   "detail": {
+    "probe": {
+     "cgroup": "0::/user.slice/user-12100.slice/user@12100.service/app.slice/pbc-a4-probe_scope-20261217T121357Z-477738.scope\n",
+     "pid": 477738,
+     "unit": "pbc-a4-probe_scope-20261217T121357Z-477738.scope"
+    },
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "start_services_own_margin_guard": {
+   "detail": {
+    "rc": 1,
+    "stderr": "STOP: A4_WATCHDOG_MARGIN_SECONDS is set on pins without the staging test marker a4_test_margin_override=true\n",
+    "stdout": ""
+   },
+   "ok": true
+  },
+  "test_marker_margin_env_runs": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}
