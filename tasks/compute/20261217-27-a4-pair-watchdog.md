@@ -64,3 +64,14 @@ The rehearsal covers local code; nothing starts on the real root before the Scie
 ## Coordinator, 17 Dec 03:00: one more fix in the pair check
 
 `a4_pair_check.py` stops wrongly when the first different action also changes the final decision of that trial (local -28). Go on with the staging work; nothing in pins or scripts depends on it. For the rehearsal use the pair check of commit `2eb20bb3b652a2b30dc26a4c81bd8c8b30f3fff2` and make sure that one pair has a different first action with a different decision in the same trial, and passes. The final digest comes with the merge of -28.
+
+## Coordinator, 17 Dec 03:35: 62d73b3cf and 6b7d51700 ACCEPTED. Final commit: go to deployment
+
+The final code commit is **`1f57819631e07cd12033944f55b080d846f3c295`** (branch `coord-20261217-28-pair-check`; main `48570821f` + Local -28 + one small fix: a request whose record is lost stops the pair; `a4_pair_check.py` sha256 `23e78848f0be8ae059831ab892cb4ede3f2b96a17dea8f2af0a360889705d66d`). The full suite is running on it; if it is clean I push exactly this commit to main. Do not wait for it:
+
+1. Clone, final pins (full and first pair), dry runs and start checks with `code_commit` = this commit. One rehearsal with the same script as a4 (the pair check digest changed), real `harness_runner` included, plus the two real Gemma ledgers.
+2. Deploy to `/work/dwong/pbc-20261216-19-a4`: scripts, pins, clone. Keep the old files under a name with their digest, delete nothing. All counters stay zero. Verify the digests on deepthought **and** deepthought2. No service, no campaign.
+3. Receipts for stage v4 in one JSON, at most 14,000 characters: roster and first pair; arm to controller; order and streams (receipt 3 from the pair check, with the corrected meaning of the fields); seals and publication; placement; eligibility; limits with the planted cases of search deadline, watchdog, audit CPU and second repeat; superseded digests and preserved failures. Each with command and digest; no outcome value.
+4. Table of all digests, old to new. Then I send v4 to Science.
+
+The copy of the Kev fits goes on in the background.
