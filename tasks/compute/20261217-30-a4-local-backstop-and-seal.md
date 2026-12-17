@@ -74,3 +74,15 @@ Planted in the rehearsal: source and copy differ in one byte: the audit refuses.
 ## Coordinator: `3c7628f38` is on research main since 17 Dec, suite without a new failing ID
 
 Nothing changes for you: same commit as ordered above.
+
+## Coordinator, 17 Dec 06:00: 460bf227f ACCEPTED for everything except the run root. Remaining: the local-root pass only
+
+Read line by line: backstop, common part, start and stop script, job. The three gaps are closed. 42 tests, 100 of 100 rehearsal checks, 39 prep checks and both Gemma ledgers are accepted at `3c7628f38`. Restoring the old root was right. **These five files do not change any more, except for paths.** `/work` answered at 04:49Z in 63 ms and hung at 04:22Z and 04:28Z: the fault comes and goes, so the order for the local root stands.
+
+Hints from my reading, so that nothing surprises you:
+1. `/work/dwong/pbc-20261216-19-a4` is hard coded in `run_audit.sh`, `resume_after_stop.sh`, `start_continuation.sh`, `start_first_pair.sh`, `make_publication_list.sh`, `run_blinded_summary.sh` and as `DURABLE_ROOT` in `launch_wrapper.py`. Derive it in the shell scripts from the script's own place, as `start_services.sh` does; in the wrapper allow exactly the two roots: run root on deepthought2, verified copy on deepthought for audit and summary.
+2. The sidecar's base model: path in `SIDECAR_CODE`. Its identity is made of file digests, not of the path, so the pinned digest a27ed3f1… must come out unchanged. If it does not, stop.
+3. The audit, the publication list and the summary run on the copy under another path than the one in the pins. Show in the rehearsal that a campaign recorded under root A is audited and summarised from a copy under root B without a rewrite of any record. If a record holds an absolute path that is checked, name it to me; do not edit records.
+4. The state of the backstop stays in `/dev/shm`, as now.
+
+Order: base model and data cache to the local disk first, in the background (longest part). Then paths, pins, prep checks, one rehearsal on the parts that changed (copy, one-byte mismatch, audit and summary from root B, paths) with the full script once at the end, deployment, digests and wrapper check on deepthought2, receipts of at most 12,000 characters. **`-35` may run beside it now**: it takes minutes and Local waits for it.

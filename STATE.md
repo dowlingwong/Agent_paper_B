@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | **`-33`: three-arm confirmation and analysis defects (P0, base 3c7628f38)**, with the exposure map once the keys-only rows arrive; then **`-36`: Paper C exact controls, program and frozen predictions (P1)** | accepted and on main: … -24, -23, -25, -26, -28 (1f5781963); -27 accepted, merge in test |
-| **Compute** | **`compute/20261217-30`: host-local pair-hour backstop, sealed summary input; then pins, rehearsal and deployment at the Coordinator's commit.** then **`-35`: keys-only training rows for the exposure map**. In the background: copy of the Kev fits | accepted: … -24, -27 (final pins at 1f5781963), -26 selector |
+| **Compute** | **`compute/20261217-30`: host-local pair-hour backstop, sealed summary input; then pins, rehearsal and deployment at the Coordinator's commit.** then **`-35`: keys-only training rows for the exposure map**. Copy of the 27 Kev fits done | accepted: … -24, -27 (final pins at 1f5781963), -26 selector |
 | **Writer** | **`writer/20261217-14`: repairs for four reader objections** | accepted: -01 … -05, -07 … -13 (manuscript main 3f8efbd; supplement stays local) |
 | **Science** | §4A pilot v4 REVISE (five points, design and numbers kept); next: v5 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 05:54 — compute 460bf227f accepted except for the run root:** backstop gaps closed (scripts read line by line by the Coordinator), 42 tests, rehearsal 100 of 100, prep 39 of 39, two Gemma ledgers, all at 3c7628f38. The order for the local run root arrived after the deployment; the old `/work` root was restored, 16 of 16 digests. Remaining for -30: the local-root pass. -35 (keys-only rows) may run beside it. All 27 Kev fold fits are on deepthought, digests verified; Ada staging only after the first pair. Handled tip: compute 460bf227f.
 
 **17 Dec 05:45 — main f9cc5265d:** two register lines only (deepthought2 `/work` fault, Local runtime). Code pins of §4A stay at 3c7628f38.
 
