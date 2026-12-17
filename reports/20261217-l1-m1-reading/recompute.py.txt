@@ -1,0 +1,113 @@
+"""Independent recomputation of the fold selector (Coordinator, 17 Dec 2026). Development folds only.
+Own formulas for actions, utility, RPS, task-equal means and paired root bootstrap."""
+import json,glob,math,hashlib,sys
+from collections import defaultdict
+import numpy as np
+R="/home/dowling/r1_tracks/pbc-20261217-26-selector-third"; FB=R+"/inputs/kev_fold_inputs_v1/attempt-04"
+J=lambda p:[json.loads(l) for l in open(p) if l.strip()]
+inc=glob.glob(R+"/inputs/kev_fold_increments_v1/attempt-01/increments.jsonl")[0]
+assert hashlib.sha256(open(inc,'rb').read()).hexdigest().startswith("ab772e7b")
+dl={r["proposal_id"]:r for r in J(inc)}; rows={}; base={}
+for f in range(3):
+    for r in J(f"{FB}/fold-{f}/heldout.jsonl"):
+        if r.get("soft") is not None: rows[r["proposal_id"]]=r
+    b=json.load(open(f"{FB}/fold-{f}/baselines.json"))
+    for lab in ("training_prior","history_only"): base.setdefault(lab,{}).update({k:v for k,v in b[lab]["predictions"].items()} if "predictions" in b.get(lab,{}) else {})
+ids=sorted(rows); assert len(ids)==2141
+MID=[-4,-2.5,-1.5,-.75,-.325,0,.325,.75,1.5,2.5,4]; pdf=lambda z:math.exp(-z*z/2)/math.sqrt(2*math.pi); sf=lambda z:math.erfc(z/math.sqrt(2))/2
+def act(p,r):
+    if r.get("noop") or r.get("duplicate"): return "skip"
+    s=r["sigma_node"]; t0=sum(p[1:]); q=[x/t0 for x in p[1:]]; mu=sum(a*b for a,b in zip(q,MID)); tau=max(.15,math.sqrt(sum(a*(b-mu)**2 for a,b in zip(q,MID)))); c=r["sigma_cmp"]/s
+    t=-mu*c*c/tau**2; S=math.hypot(tau,c); z=(t-mu)/S; V=(1-p[0])*(mu*sf(z)+tau*tau/S*pdf(z))
+    return "skip" if V<.1 else "keep" if r["delta_hat"]/s>t else "discard"
+def rps(p,y):
+    c=lambda v:np.cumsum(np.array(v[1:])/max(sum(v[1:]),1e-12))[:-1]
+    return .5*((p[0]-y[0])**2+(1-y[0])*((c(p)-c(y))**2).mean())
+z={k:dl[k]["delta_label"]/rows[k]["sigma_node"] for k in ids}
+U=lambda a,k:0 if a=="skip" else -.1 if a=="discard" else z[k]-.1
+def roots(v):
+    g=defaultdict(lambda:defaultdict(list))
+    for k in ids: g[rows[k]["task"]][rows[k]["root_id"]].append(v[k])
+    return {t:np.array([np.mean(s[r]) for r in sorted(s)]) for t,s in sorted(g.items())}
+te=lambda g:float(np.mean([a.mean() for a in g.values()]))
+def boot(g,n=4000):
+    rng=np.random.default_rng(17); d=np.mean([a[rng.integers(0,len(a),(n,len(a)))].mean(1) for a in g.values()],axis=0); return [round(float(x),5) for x in np.percentile(d,[2.5,97.5])]
+pr=defaultdict(dict)
+for d in sorted(glob.glob("/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f*")):
+    for p in J(d+"/heldout_predictions.jsonl"):
+        if p["proposal_id"] in rows: pr[(float(p["lr"]),int(p["seed"]))][p["proposal_id"]]=p["probabilities"]
+assert len(pr)==9 and all(len(v)==2141 for v in pr.values())
+ut,rp,cnt={}, {}, {}
+def policy(name,acts):
+    ut[name]=roots({k:float(np.mean([U(a[k],k) for a in acts])) for k in ids}); cnt[name]={x:round(float(np.mean([sum(a[k]==x for k in ids) for a in acts])),1) for x in ("skip","discard","keep")}
+for lr in (1e-4,3e-5,1e-5):
+    P=[pr[(lr,s)] for s in range(3)]; policy(f"Kev {lr:g}",[{k:act(p[k],rows[k]) for k in ids} for p in P]); rp[f"Kev {lr:g}"]=roots({k:float(np.mean([rps(p[k],rows[k]["soft"]) for p in P])) for k in ids})
+for lab,b in base.items():
+    if b: policy(lab,[{k:act(b[k],rows[k]) for k in ids}]); rp[lab]=roots({k:rps(b[k],rows[k]["soft"]) for k in ids})
+policy("run all, keep if measured better",[{k:"keep" if rows[k]["delta_hat"]>0 else "discard" for k in ids}])
+policy("perfect screen, keep if measured better",[{k:("keep" if rows[k]["delta_hat"]>0 else "discard") if z[k]>.1 else "skip" for k in ids}])
+policy("perfect foresight",[{k:"keep" if z[k]>.1 else "skip" for k in ids}])
+print("policy | utility [95% root bootstrap] | skip discard keep")
+for n,g in ut.items(): print(n,"|",round(te(g),6),boot(g),"|",cnt[n])
+print("rps");
+for n,g in rp.items(): print(n,"|",round(te(g),6),boot(g))
+def diff(a,b,D): return {t:D[a][t]-D[b][t] for t in D[a]}
+print("paired utility differences")
+for a,b in (("Kev 0.0001","Kev 3e-05"),("Kev 0.0001","Kev 1e-05"),("Kev 0.0001","history_only"),("Kev 0.0001","training_prior"),("Kev 0.0001","run all, keep if measured better"),("history_only","run all, keep if measured better")):
+    if a in ut and b in ut: g=diff(a,b,ut); print(a,"-",b,"|",round(te(g),6),boot(g),"| tasks >0:",sum(x.mean()>0 for x in g.values()),"/",len(g))
+print("paired RPS differences")
+for a,b in (("Kev 3e-05","Kev 0.0001"),("Kev 3e-05","Kev 1e-05"),("Kev 3e-05","history_only")):
+    if a in rp and b in rp: g=diff(a,b,rp); print(a,"-",b,"|",round(te(g),6),boot(g),"| tasks <0:",sum(x.mean()<0 for x in g.values()),"/",len(g))
+
+# --- overlap of held-out edits with the training part of the same fold (descriptive) ---
+def ekey(r,full):
+    e=r["prompt"]["proposal"].split("\n")[0]; m=[l for l in r["prompt"]["state"].split("\n") if l.startswith("Incumbent configuration")]
+    return (r["task"],e)+((m[0] if m else "",) if full else ())
+seen={}; look=dict(base["history_only"]); nlook=0
+for f in range(3):
+    tr=[r for p in ("sft","early_stop","calibration") for r in J(f"{FB}/fold-{f}/{p}.jsonl") if r.get("soft") is not None]
+    A=defaultdict(list); B=defaultdict(list)
+    for r in tr: A[ekey(r,True)].append(r["soft"]); B[ekey(r,False)].append(r["soft"])
+    for r in J(f"{FB}/fold-{f}/heldout.jsonl"):
+        k=r["proposal_id"]
+        if k not in rows: continue
+        a,b=ekey(r,True),ekey(r,False); seen[k]="same edit, same configuration" if a in A else "same edit, other configuration" if b in B else "edit not in training part"
+        src=A.get(a) or B.get(b)
+        if src: look[k]=list(np.mean(np.array(src),0)); nlook+=1
+policy("lookup (mean label of the same edit, else history-only)",[{k:act(look[k],rows[k]) for k in ids}])
+n="lookup (mean label of the same edit, else history-only)"; rp[n]=roots({k:rps(look[k],rows[k]["soft"]) for k in ids})
+print("lookup rows",nlook,"utility",round(te(ut[n]),6),boot(ut[n]),cnt[n],"rps",round(te(rp[n]),6),boot(rp[n]))
+for a,D in (("Kev 0.0001",ut),("Kev 3e-05",rp)): g=diff(a,n,D); print(a,"-","lookup","utility" if D is ut else "rps",round(te(g),6),boot(g),{t:round(float(x.mean()),4) for t,x in g.items()})
+P={lr:[pr[(lr,s)] for s in range(3)] for lr in (1e-4,3e-5)}
+for c in ("same edit, same configuration","same edit, other configuration","edit not in training part"):
+    K=[k for k in ids if seen[k]==c]
+    m=lambda fn: round(float(np.mean([fn(k) for k in K])),5)
+    print(c,"| rows",len(K),"| rps Kev",m(lambda k:np.mean([rps(p[k],rows[k]["soft"]) for p in P[3e-5]])),"history",m(lambda k:rps(base["history_only"][k],rows[k]["soft"])),"lookup",m(lambda k:rps(look[k],rows[k]["soft"])),"| utility Kev",m(lambda k:np.mean([U(act(p[k],rows[k]),k) for p in P[1e-4]])),"history",m(lambda k:U(act(base["history_only"][k],rows[k]),k)),"lookup",m(lambda k:U(act(look[k],rows[k]),k)),"run all",m(lambda k:U("keep" if rows[k]["delta_hat"]>0 else "discard",k)))
+g=lambda n,ts:round(float(np.mean([ut[n][t].mean() for t in ts])),5); O=[t for t in ut["Kev 0.0001"] if not t.endswith("_mlp")]
+print("six OpenML tasks, utility",{n:g(n,O) for n in ut})
+dd=diff("Kev 0.0001","run all, keep if measured better",ut); d6={t:dd[t] for t in O}; print("six OpenML tasks Kev 1e-4 - run all",round(te(d6),6),boot(d6)); dd=diff("Kev 0.0001","history_only",ut); d6={t:dd[t] for t in O}; print("six OpenML tasks Kev 1e-4 - history-only",round(te(d6),6),boot(d6))
+print("increment >0.1 sigma:",sum(v>.1 for v in z.values()),"|<=0.1|:",sum(abs(v)<=.1 for v in z.values()),"< -0.1:",sum(v<-.1 for v in z.values()))
+print("per-task utility",{n:{t:round(float(a.mean()),4) for t,a in ut[n].items()} for n in ("Kev 0.0001","Kev 3e-05","run all, keep if measured better")})
+
+print("=== task-equal results without rows whose edit+configuration is in the training part")
+def sub(K,label):
+    S=set(K)
+    def rt(v):
+        g=defaultdict(lambda:defaultdict(list))
+        for k in K: g[rows[k]["task"]][rows[k]["root_id"]].append(v[k])
+        return {t:np.array([np.mean(s[r]) for r in sorted(s)]) for t,s in sorted(g.items())}
+    rootn={t:len({rows[k]["root_id"] for k in K if rows[k]["task"]==t}) for t in {rows[k]["task"] for k in K}}
+    print("##",label,"rows",len(K),"roots by task",rootn)
+    uu,rr={},{}
+    for lr in (1e-4,3e-5,1e-5):
+        P=[pr[(lr,s)] for s in range(3)]
+        uu[f"Kev {lr:g}"]=rt({k:float(np.mean([U(act(p[k],rows[k]),k) for p in P])) for k in K}); rr[f"Kev {lr:g}"]=rt({k:float(np.mean([rps(p[k],rows[k]["soft"]) for p in P])) for k in K})
+    for lab in ("training_prior","history_only"):
+        uu[lab]=rt({k:U(act(base[lab][k],rows[k]),k) for k in K}); rr[lab]=rt({k:rps(base[lab][k],rows[k]["soft"]) for k in K})
+    uu["run all"]=rt({k:U("keep" if rows[k]["delta_hat"]>0 else "discard",k) for k in K}); uu["perfect screen"]=rt({k:U(("keep" if rows[k]["delta_hat"]>0 else "discard") if z[k]>.1 else "skip",k) for k in K})
+    print("utility",{n:(round(te(g),5),boot(g)) for n,g in uu.items()}); print("rps",{n:(round(te(g),5),boot(g)) for n,g in rr.items()})
+    for a,b,D in (("Kev 0.0001","Kev 3e-05",uu),("Kev 0.0001","history_only",uu),("Kev 0.0001","run all",uu),("Kev 3e-05","Kev 0.0001",rr),("Kev 3e-05","history_only",rr),("Kev 3e-05","training_prior",rr)):
+        g=diff(a,b,D); print("utility" if D is uu else "rps",a,"-",b,round(te(g),5),boot(g),"tasks >0",sum(x.mean()>0 for x in g.values()),"/",len(g))
+    for lr in ("Kev 0.0001","history_only","run all"): print(" per task utility",lr,{t:round(float(a.mean()),3) for t,a in uu[lr].items()})
+sub([k for k in ids if seen[k]!="same edit, same configuration"],"repeats excluded")
+sub([k for k in ids if seen[k]=="edit not in training part"],"edit never seen for this task")

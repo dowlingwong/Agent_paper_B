@@ -1,0 +1,62 @@
+policy | utility [95% root bootstrap] | skip discard keep
+Kev 0.0001 | 0.263397 [0.24463, 0.28184] | {'skip': 321.7, 'discard': 1017.0, 'keep': 802.3}
+Kev 3e-05 | 0.262095 [0.24127, 0.28138] | {'skip': 312.7, 'discard': 1005.0, 'keep': 823.3}
+Kev 1e-05 | 0.248403 [0.22889, 0.26639] | {'skip': 231.7, 'discard': 1110.0, 'keep': 799.3}
+training_prior | 0.234118 [0.21365, 0.25247] | {'skip': 24.0, 'discard': 1534.0, 'keep': 583.0}
+history_only | 0.235736 [0.21668, 0.25324] | {'skip': 26.0, 'discard': 1492.0, 'keep': 623.0}
+run all, keep if measured better | 0.229343 [0.20893, 0.2484] | {'skip': 0.0, 'discard': 1653.0, 'keep': 488.0}
+perfect screen, keep if measured better | 0.324727 [0.31026, 0.33803] | {'skip': 1622.0, 'discard': 252.0, 'keep': 267.0}
+perfect foresight | 0.374707 [0.35354, 0.39561] | {'skip': 1622.0, 'discard': 0.0, 'keep': 519.0}
+rps
+Kev 0.0001 | 0.00924 [0.0081, 0.01049]
+Kev 3e-05 | 0.009184 [0.008, 0.01046]
+Kev 1e-05 | 0.011748 [0.01042, 0.01312]
+training_prior | 0.024853 [0.02374, 0.02604]
+history_only | 0.021824 [0.02058, 0.02316]
+paired utility differences
+Kev 0.0001 - Kev 3e-05 | 0.001301 [-0.00284, 0.00601] | tasks >0: 4 / 8
+Kev 0.0001 - Kev 1e-05 | 0.014994 [0.00851, 0.02293] | tasks >0: 7 / 8
+Kev 0.0001 - history_only | 0.027661 [0.01413, 0.04204] | tasks >0: 6 / 8
+Kev 0.0001 - training_prior | 0.029279 [0.01499, 0.04551] | tasks >0: 6 / 8
+Kev 0.0001 - run all, keep if measured better | 0.034053 [0.01741, 0.05171] | tasks >0: 8 / 8
+history_only - run all, keep if measured better | 0.006393 [-3e-05, 0.0141] | tasks >0: 5 / 8
+paired RPS differences
+Kev 3e-05 - Kev 0.0001 | -5.5e-05 [-0.00052, 0.00046] | tasks <0: 3 / 8
+Kev 3e-05 - Kev 1e-05 | -0.002564 [-0.00309, -0.00207] | tasks <0: 8 / 8
+Kev 3e-05 - history_only | -0.01264 [-0.01347, -0.01176] | tasks <0: 6 / 8
+lookup rows 1606 utility 0.291066 [0.27123, 0.30998] {'skip': 499.0, 'discard': 1016.0, 'keep': 626.0} rps 0.005336 [0.00443, 0.00624]
+Kev 0.0001 - lookup utility -0.027669 [-0.03791, -0.0164] {'digits_mlp': -0.041, 'openml_breast_w': -0.0049, 'openml_climate': -0.0789, 'openml_credit_approval': -0.0191, 'openml_ionosphere': -0.0157, 'openml_sonar': -0.0369, 'openml_wdbc': -0.0144, 'tabular_mlp': -0.0105}
+Kev 3e-05 - lookup rps 0.003849 [0.00257, 0.0051] {'digits_mlp': 0.0008, 'openml_breast_w': 0.0013, 'openml_climate': 0.0147, 'openml_credit_approval': 0.0031, 'openml_ionosphere': 0.0021, 'openml_sonar': 0.0025, 'openml_wdbc': 0.001, 'tabular_mlp': 0.0053}
+same edit, same configuration | rows 1201 | rps Kev 0.0072 history 0.0283 lookup 0.0 | utility Kev 0.61485 history 0.57825 lookup 0.66031 run all 0.57062
+same edit, other configuration | rows 405 | rps Kev 0.01904 history 0.02728 lookup 0.01675 | utility Kev -0.04747 history -0.05463 lookup -0.00751 run all -0.06312
+edit not in training part | rows 535 | rps Kev 0.00735 history 0.01045 lookup 0.01045 | utility Kev -0.06821 history -0.09013 lookup -0.09013 run all -0.09081
+six OpenML tasks, utility {'Kev 0.0001': -0.05882, 'Kev 3e-05': -0.06163, 'Kev 1e-05': -0.06955, 'training_prior': -0.07713, 'history_only': -0.07591, 'run all, keep if measured better': -0.08077, 'perfect screen, keep if measured better': 0.02552, 'perfect foresight': 0.06227, 'lookup (mean label of the same edit, else history-only)': -0.03051}
+six OpenML tasks Kev 1e-4 - run all 0.02195 [0.00241, 0.04575]
+six OpenML tasks Kev 1e-4 - history-only 0.017084 [0.00138, 0.03524]
+increment >0.1 sigma: 519 |<=0.1|: 1064 < -0.1: 558
+per-task utility {'Kev 0.0001': {'digits_mlp': 1.5087, 'openml_breast_w': -0.0976, 'openml_climate': 0.0533, 'openml_credit_approval': -0.0547, 'openml_ionosphere': -0.0663, 'openml_sonar': -0.0872, 'openml_wdbc': -0.1004, 'tabular_mlp': 0.9514}, 'Kev 3e-05': {'digits_mlp': 1.5133, 'openml_breast_w': -0.0976, 'openml_climate': 0.0337, 'openml_credit_approval': -0.056, 'openml_ionosphere': -0.0667, 'openml_sonar': -0.0828, 'openml_wdbc': -0.1004, 'tabular_mlp': 0.9532}, 'run all, keep if measured better': {'digits_mlp': 1.4074, 'openml_breast_w': -0.1009, 'openml_climate': -0.0534, 'openml_credit_approval': -0.0553, 'openml_ionosphere': -0.0847, 'openml_sonar': -0.0887, 'openml_wdbc': -0.1015, 'tabular_mlp': 0.912}}
+=== task-equal results without rows whose edit+configuration is in the training part
+## repeats excluded rows 940 roots by task {'openml_ionosphere': 9, 'tabular_mlp': 9, 'openml_credit_approval': 9, 'openml_climate': 9, 'openml_sonar': 9, 'digits_mlp': 9, 'openml_breast_w': 9, 'openml_wdbc': 9}
+utility {'Kev 0.0001': (-0.05895, [-0.0833, -0.03818]), 'Kev 3e-05': (-0.0583, [-0.09144, -0.0323]), 'Kev 1e-05': (-0.06137, [-0.09387, -0.03532]), 'training_prior': (-0.07365, [-0.08739, -0.05808]), 'history_only': (-0.07164, [-0.08689, -0.055]), 'run all': (-0.07494, [-0.09617, -0.05465]), 'perfect screen': (0.02384, [0.01131, 0.03804])}
+rps {'Kev 0.0001': (0.01121, [0.00932, 0.01319]), 'Kev 3e-05': (0.01154, [0.00964, 0.0135]), 'Kev 1e-05': (0.01344, [0.01112, 0.01594]), 'training_prior': (0.01782, [0.01573, 0.01996]), 'history_only': (0.01627, [0.01394, 0.01867])}
+utility Kev 0.0001 - Kev 3e-05 -0.00065 [-0.00833, 0.00954] tasks >0 3 / 8
+utility Kev 0.0001 - history_only 0.01269 [-0.00737, 0.02796] tasks >0 6 / 8
+utility Kev 0.0001 - run all 0.01599 [-0.00756, 0.03784] tasks >0 7 / 8
+rps Kev 3e-05 - Kev 0.0001 0.00033 [-0.00044, 0.00111] tasks >0 5 / 8
+rps Kev 3e-05 - history_only -0.00473 [-0.00619, -0.00323] tasks >0 2 / 8
+rps Kev 3e-05 - training_prior -0.00628 [-0.00796, -0.00456] tasks >0 2 / 8
+ per task utility Kev 0.0001 {'digits_mlp': -0.009, 'openml_breast_w': -0.096, 'openml_climate': -0.027, 'openml_credit_approval': -0.094, 'openml_ionosphere': -0.086, 'openml_sonar': -0.058, 'openml_wdbc': -0.093, 'tabular_mlp': -0.007}
+ per task utility history_only {'digits_mlp': -0.056, 'openml_breast_w': -0.096, 'openml_climate': -0.018, 'openml_credit_approval': -0.094, 'openml_ionosphere': -0.099, 'openml_sonar': -0.073, 'openml_wdbc': -0.098, 'tabular_mlp': -0.038}
+ per task utility run all {'digits_mlp': -0.066, 'openml_breast_w': -0.098, 'openml_climate': -0.059, 'openml_credit_approval': -0.097, 'openml_ionosphere': -0.101, 'openml_sonar': -0.056, 'openml_wdbc': -0.099, 'tabular_mlp': -0.023}
+## edit never seen for this task rows 535 roots by task {'openml_ionosphere': 9, 'tabular_mlp': 9, 'openml_credit_approval': 9, 'openml_climate': 9, 'openml_sonar': 9, 'digits_mlp': 9, 'openml_breast_w': 9, 'openml_wdbc': 9}
+utility {'Kev 0.0001': (-0.05559, [-0.07566, -0.03471]), 'Kev 3e-05': (-0.05344, [-0.07423, -0.03266]), 'Kev 1e-05': (-0.0538, [-0.07575, -0.03038]), 'training_prior': (-0.07677, [-0.09751, -0.05381]), 'history_only': (-0.078, [-0.09813, -0.05571]), 'run all': (-0.07777, [-0.09829, -0.05508]), 'perfect screen': (0.00911, [-0.00744, 0.02819])}
+rps {'Kev 0.0001': (0.00977, [0.00699, 0.01327]), 'Kev 3e-05': (0.01023, [0.0073, 0.01358]), 'Kev 1e-05': (0.01143, [0.008, 0.01548]), 'training_prior': (0.01415, [0.0113, 0.01759]), 'history_only': (0.01257, [0.00952, 0.01627])}
+utility Kev 0.0001 - Kev 3e-05 -0.00215 [-0.00756, 0.00367] tasks >0 3 / 8
+utility Kev 0.0001 - history_only 0.0224 [0.01006, 0.03518] tasks >0 7 / 8
+utility Kev 0.0001 - run all 0.02218 [0.00972, 0.03584] tasks >0 8 / 8
+rps Kev 3e-05 - Kev 0.0001 0.00045 [-0.00056, 0.00172] tasks >0 4 / 8
+rps Kev 3e-05 - history_only -0.00235 [-0.00438, -4e-05] tasks >0 3 / 8
+rps Kev 3e-05 - training_prior -0.00393 [-0.00597, -0.00168] tasks >0 2 / 8
+ per task utility Kev 0.0001 {'digits_mlp': 0.051, 'openml_breast_w': -0.096, 'openml_climate': 0.039, 'openml_credit_approval': -0.098, 'openml_ionosphere': -0.081, 'openml_sonar': -0.094, 'openml_wdbc': -0.093, 'tabular_mlp': -0.073}
+ per task utility history_only {'digits_mlp': 0.009, 'openml_breast_w': -0.097, 'openml_climate': -0.049, 'openml_credit_approval': -0.097, 'openml_ionosphere': -0.096, 'openml_sonar': -0.097, 'openml_wdbc': -0.1, 'tabular_mlp': -0.098}
+ per task utility run all {'digits_mlp': -0.022, 'openml_breast_w': -0.097, 'openml_climate': -0.007, 'openml_credit_approval': -0.101, 'openml_ionosphere': -0.096, 'openml_sonar': -0.101, 'openml_wdbc': -0.1, 'tabular_mlp': -0.099}

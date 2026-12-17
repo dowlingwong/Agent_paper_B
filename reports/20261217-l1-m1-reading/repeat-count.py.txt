@@ -1,0 +1,20 @@
+import json
+from collections import defaultdict,Counter
+R="/home/dowling/r1_tracks/pbc-20261217-26-selector-third/inputs/"; FB=R+"kev_fold_inputs_v1/attempt-04"
+J=lambda p:[json.loads(l) for l in open(p) if l.strip()]
+dl={r["proposal_id"]:r for r in J(R+"kev_fold_increments_v1/attempt-01/increments.jsonl")}
+print({k:str(v)[:80] for k,v in next(iter(dl.values())).items()})
+rows=[r for f in range(3) for r in J(f"{FB}/fold-{f}/heldout.jsonl") if r.get("soft") is not None]
+g=defaultdict(list)
+for r in rows:
+    m=[l for l in r["prompt"]["state"].split("\n") if l.startswith("Incumbent configuration")]
+    g[(r["task"],r["prompt"]["proposal"].split("\n")[0],m[0] if m else "")].append(r)
+print("rows",len(rows),"distinct task+edit+configuration",len(g),"groups with >1 root",sum(len({r["root_id"] for r in v})>1 for v in g.values()))
+M=[v for v in g.values() if len({r["root_id"] for r in v})>1]
+print("rows in shared groups",sum(map(len,M)),"groups with one identical label value",sum(len({dl[r["proposal_id"]]["delta_label"] for r in v})==1 for v in M),"identical soft",sum(len({tuple(r["soft"]) for r in v})==1 for v in M),"of",len(M))
+print("delta_hat differs inside shared groups:",sum(len({r["delta_hat"] for r in v})>1 for v in M))
+for s in ("sweep1","sweep2"):
+    print(s,sum(r["source"]==s for r in rows))
+by=defaultdict(Counter)
+for v in g.values(): by[v[0]["task"]]["distinct"]+=1; by[v[0]["task"]]["rows"]+=len(v)
+print({t:dict(c) for t,c in by.items()}); print("largest groups",sorted(map(len,g.values()))[-8:])
