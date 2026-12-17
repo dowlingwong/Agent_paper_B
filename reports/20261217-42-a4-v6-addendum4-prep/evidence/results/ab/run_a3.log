@@ -1,0 +1,25 @@
+[2026-12-17T10:44:35Z] copy /var/tmp/pbc-20261217-42-staging -> /var/tmp/pbc-20261217-42-add4-prep-ab-a3/root
+[2026-12-17T10:44:36Z] CHECK PASS wrapper_allowlist_present
+[2026-12-17T10:44:37Z] starts reject=digits_mlp__s13000001 parse=openml_breast_w__s13000009 stop=digits_mlp__s13000002
+[2026-12-17T10:44:37Z] RUN 00_start_services: ['bash', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/scripts/start_services.sh']
+[2026-12-17T10:44:38Z] CHECK PASS services_started
+[2026-12-17T10:44:38Z] RUN test-job-42-ab-reject-parse: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/lease_runner.py', '--pins', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/pins-batch-reject-parse.json', '--observed', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/observed.json', '--lock-dir', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/r1_locks', '--record-dir', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/lease-records', '--job-id', 'test-job-42-ab-reject-parse', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/launch_wrapper.py', 'batch', '--roster', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/roster.json', '--pins', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/pins-batch-reject-parse.json', '--out', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/out-reject-parse', '--job-id', 'test-job-42-ab-reject-parse']
+[2026-12-17T10:45:01Z] CHECK PASS reject_parse_batch_complete
+[2026-12-17T10:45:01Z] CHECK PASS reject_parse_all_terminals_complete
+[2026-12-17T10:45:01Z] CHECK PASS reject_unparse_responses_injected
+[2026-12-17T10:45:01Z] CHECK PASS reject_parse_both_campaigns_reach_end
+[2026-12-17T10:45:01Z] CHECK PASS reject_first_trial_recorded
+[2026-12-17T10:45:01Z] CHECK PASS parse_first_trial_recorded
+[2026-12-17T10:45:01Z] RUN test-job-42-ab-controller-stop: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/lease_runner.py', '--pins', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/pins-batch-stop.json', '--observed', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/observed.json', '--lock-dir', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/r1_locks', '--record-dir', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/lease-records', '--job-id', 'test-job-42-ab-controller-stop', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/launch_wrapper.py', 'batch', '--roster', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/roster.json', '--pins', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/pins-batch-stop.json', '--out', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/out-controller-stop', '--job-id', 'test-job-42-ab-controller-stop']
+[2026-12-17T10:45:14Z] CHECK PASS controller_stop_batch_complete
+[2026-12-17T10:45:14Z] CHECK PASS controller_stop_terminals_complete
+[2026-12-17T10:45:14Z] CHECK PASS controller_stop_in_one_arm
+[2026-12-17T10:45:14Z] CHECK PASS controller_stop_pair_check_pass
+[2026-12-17T10:45:14Z] RUN test-job-42-ab-controller-stop-2: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/lease_runner.py', '--pins', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/pins-batch-stop2.json', '--observed', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/observed.json', '--lock-dir', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/r1_locks', '--record-dir', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/lease-records', '--job-id', 'test-job-42-ab-controller-stop-2', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/launch_wrapper.py', 'batch', '--roster', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/roster.json', '--pins', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/pins-batch-stop2.json', '--out', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/out-controller-stop-2', '--job-id', 'test-job-42-ab-controller-stop-2']
+[2026-12-17T10:45:26Z] CHECK PASS controller_stop_second_pair_complete
+[2026-12-17T10:45:26Z] CHECK PASS controller_stop_second_pair_terminals_and_one_arm
+[2026-12-17T10:45:26Z] CHECK PASS controller_stop_second_pair_check_pass
+[2026-12-17T10:45:26Z] CHECK PASS audit_plan_holds_stopped_campaign
+[2026-12-17T10:45:26Z] CHECK PASS real_manager_client_used_for_cases
+[2026-12-17T10:45:26Z] RUN 99_stop_services: ['bash', '/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/scripts/stop_services.sh']
+[2026-12-17T10:45:28Z] RESULT ok=True failures=[]

@@ -1,0 +1,22 @@
+[2026-12-17T10:42:35Z] copying real root /var/tmp/pbc-20261217-42-staging -> /var/tmp/pbc-20261217-42-add4-prep-full-a1/root
+[2026-12-17T10:42:36Z] CHECK PASS wrapper_prod_allowlist_exact
+[2026-12-17T10:42:36Z] CHECK PASS wrapper_wrong_root_refused
+[2026-12-17T10:42:36Z] CHECK PASS start_services_model_path_local
+[2026-12-17T10:42:36Z] CHECK PASS start_services_clientdeps_check_present
+[2026-12-17T10:42:39Z] CHECK PASS test_src_head_matches_real_root
+[2026-12-17T10:42:39Z] CHECK PASS test_src_clean
+[2026-12-17T10:42:39Z] CHECK PASS launch_wrapper_digest_kept
+[2026-12-17T10:42:39Z] CHECK PASS lease_runner_digest_staged
+[2026-12-17T10:42:39Z] CHECK PASS stage_files_staged
+[2026-12-17T10:42:39Z] CHECK PASS clientdeps_folder_and_digest_list
+Traceback (most recent call last):
+  File "/var/tmp/pbc-20261217-42-add4-prep-full-a1/run_test.py", line 2199, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/var/tmp/pbc-20261217-42-add4-prep-full-a1/run_test.py", line 370, in main
+    RESULT["new_digests"]["deploy/shim/sitecustomize.py"] = sha(DEPLOY / "shim" / "sitecustomize.py")
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/pbc-20261217-42-add4-prep-full-a1/run_test.py", line 70, in sha
+    with open(path, "rb") as fh:
+         ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/tmp/pbc-20261217-42-add4-prep-full-a1/deploy/shim/sitecustomize.py'

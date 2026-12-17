@@ -1,0 +1,446 @@
+{
+ "audit_plan_rows": [
+  {
+   "arm": "X",
+   "campaign_id": "digits_mlp__s13000002",
+   "final_ended_on": "stop"
+  },
+  {
+   "arm": "F",
+   "campaign_id": "digits_mlp__s13000002",
+   "final_ended_on": "worker_runs"
+  }
+ ],
+ "base": "/var/tmp/pbc-20261217-42-add4-prep-ab-a3",
+ "checks": {
+  "audit_plan_holds_stopped_campaign": {
+   "detail": {
+    "campaign_count": 2,
+    "error": null,
+    "rows": [
+     {
+      "arm": "X",
+      "campaign_id": "digits_mlp__s13000002",
+      "final_ended_on": "stop"
+     },
+     {
+      "arm": "F",
+      "campaign_id": "digits_mlp__s13000002",
+      "final_ended_on": "worker_runs"
+     }
+    ]
+   },
+   "ok": true
+  },
+  "controller_stop_batch_complete": {
+   "detail": {
+    "pair_checks": [
+     {
+      "arms": [
+       "F",
+       "X"
+      ],
+      "campaign_id": "digits_mlp__s13000002",
+      "schema": "paperb_a4_pair_check/v1",
+      "start_seed": 13000002,
+      "status": "pass",
+      "task": "digits_mlp"
+     }
+    ],
+    "rc": 0,
+    "result": {
+     "campaigns_completed": 2,
+     "campaigns_total": 2,
+     "status": "COMPLETE"
+    },
+    "stderr_tail": "60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:12 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:12 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:12 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:12 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n"
+   },
+   "ok": true
+  },
+  "controller_stop_in_one_arm": {
+   "detail": {
+    "F": {
+     "ended_on": "worker_runs",
+     "w": 20
+    },
+    "X": {
+     "ended_on": "stop",
+     "w": 1
+    }
+   },
+   "ok": true
+  },
+  "controller_stop_pair_check_pass": {
+   "detail": {
+    "arms": [
+     "F",
+     "X"
+    ],
+    "campaign_id": "digits_mlp__s13000002",
+    "path": "/var/tmp/pbc-20261217-42-add4-prep-ab-a3/out-controller-stop/pair-checks/digits_mlp__s13000002.json",
+    "status": "pass"
+   },
+   "ok": true
+  },
+  "controller_stop_second_pair_check_pass": {
+   "detail": {
+    "arms": [
+     "F",
+     "X"
+    ],
+    "campaign_id": "digits_mlp__s13000003",
+    "path": "/var/tmp/pbc-20261217-42-add4-prep-ab-a3/out-controller-stop-2/pair-checks/digits_mlp__s13000003.json",
+    "status": "pass"
+   },
+   "ok": true
+  },
+  "controller_stop_second_pair_complete": {
+   "detail": {
+    "pair_checks": [
+     {
+      "arms": [
+       "F",
+       "X"
+      ],
+      "campaign_id": "digits_mlp__s13000003",
+      "schema": "paperb_a4_pair_check/v1",
+      "start_seed": 13000003,
+      "status": "pass",
+      "task": "digits_mlp"
+     }
+    ],
+    "rc": 0,
+    "result": {
+     "campaigns_completed": 2,
+     "campaigns_total": 2,
+     "status": "COMPLETE"
+    },
+    "stderr_tail": "60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:24 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:24 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:25 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:25 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n"
+   },
+   "ok": true
+  },
+  "controller_stop_second_pair_terminals_and_one_arm": {
+   "detail": {
+    "snapshots": {
+     "F": {
+      "ended_on": "stop",
+      "w": 1
+     },
+     "X": {
+      "ended_on": "worker_runs",
+      "w": 20
+     }
+    },
+    "terminals": {
+     "F": "COMPLETE",
+     "X": "COMPLETE"
+    }
+   },
+   "ok": true
+  },
+  "controller_stop_terminals_complete": {
+   "detail": {
+    "F": "COMPLETE",
+    "X": "COMPLETE"
+   },
+   "ok": true
+  },
+  "parse_first_trial_recorded": {
+   "detail": [
+    {
+     "decision": "failed_invalid",
+     "failure_category": "proposal_precondition_failed",
+     "parse_failed": null,
+     "rows": 21
+    },
+    {
+     "decision": "failed_invalid",
+     "failure_category": "proposal_precondition_failed",
+     "parse_failed": null,
+     "rows": 21
+    }
+   ],
+   "ok": true
+  },
+  "real_manager_client_used_for_cases": {
+   "detail": {
+    "real_campaigns": 8,
+    "rows": [
+     {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "X",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "X",
+      "attempt": 1,
+      "campaign_id": "openml_breast_w__s13000009",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "openml_breast_w__s13000009",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "X",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000002",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000002",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000003",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "X",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000003",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     }
+    ]
+   },
+   "ok": true
+  },
+  "reject_first_trial_recorded": {
+   "detail": [
+    {
+     "decision": "failed_invalid",
+     "failure_category": "proposal_precondition_failed",
+     "parse_failed": null,
+     "rows": 21
+    },
+    {
+     "decision": "failed_invalid",
+     "failure_category": "proposal_precondition_failed",
+     "parse_failed": null,
+     "rows": 21
+    }
+   ],
+   "ok": true
+  },
+  "reject_parse_all_terminals_complete": {
+   "detail": {
+    "digits_mlp__s13000001:F": "COMPLETE",
+    "digits_mlp__s13000001:X": "COMPLETE",
+    "openml_breast_w__s13000009:F": "COMPLETE",
+    "openml_breast_w__s13000009:X": "COMPLETE"
+   },
+   "ok": true
+  },
+  "reject_parse_batch_complete": {
+   "detail": {
+    "pair_checks": [
+     {
+      "arms": [
+       "F",
+       "X"
+      ],
+      "campaign_id": "digits_mlp__s13000001",
+      "schema": "paperb_a4_pair_check/v1",
+      "start_seed": 13000001,
+      "status": "pass",
+      "task": "digits_mlp"
+     },
+     {
+      "arms": [
+       "F",
+       "X"
+      ],
+      "campaign_id": "openml_breast_w__s13000009",
+      "schema": "paperb_a4_pair_check/v1",
+      "start_seed": 13000009,
+      "status": "pass",
+      "task": "openml_breast_w"
+     }
+    ],
+    "rc": 0,
+    "result": {
+     "attempts_run": 4,
+     "campaigns_completed": 4,
+     "campaigns_total": 4,
+     "status": "COMPLETE"
+    },
+    "stderr_tail": "60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:00 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:00 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:00 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T11:45:00 [INFO] httpx: HTTP Request: POST http://127.0.0.1:60133/v1/chat/completions \"HTTP/1.1 200 OK\"\n"
+   },
+   "ok": true
+  },
+  "reject_parse_both_campaigns_reach_end": {
+   "detail": {
+    "parse:F": {
+     "decision": "failed_invalid",
+     "failure_category": "proposal_precondition_failed",
+     "parse_failed": null,
+     "rows": 21
+    },
+    "parse:X": {
+     "decision": "failed_invalid",
+     "failure_category": "proposal_precondition_failed",
+     "parse_failed": null,
+     "rows": 21
+    },
+    "reject:F": {
+     "decision": "failed_invalid",
+     "failure_category": "proposal_precondition_failed",
+     "parse_failed": null,
+     "rows": 21
+    },
+    "reject:X": {
+     "decision": "failed_invalid",
+     "failure_category": "proposal_precondition_failed",
+     "parse_failed": null,
+     "rows": 21
+    }
+   },
+   "ok": true
+  },
+  "reject_unparse_responses_injected": {
+   "detail": {
+    "reject_old_wrong": 2,
+    "unparseable": 2,
+    "valid": 80
+   },
+   "ok": true
+  },
+  "services_started": {
+   "detail": {
+    "rc": 0,
+    "tail": "\"/dev/shm/pbc-a4-wd-6iuskw11\",\n  \"margin_seconds\": 600.0,\n  \"pid\": 234647,\n  \"record\": \"/var/tmp/pbc-20261217-42-add4-prep-ab-a3/root/service-records/service-start-watchdog-234647-20261217T104437Z.json\",\n  \"remaining_seconds\": 98760.0,\n  \"start_ticks\": 663412616,\n  \"started_utc\": \"2026-12-17T10:44:37Z\",\n  \"state_path\": \"/dev/shm/pbc-a4-wd-6iuskw11/allocation.json\",\n  \"used_before_hours\": 0.0\n }\n}\n"
+   },
+   "ok": true
+  },
+  "wrapper_allowlist_present": {
+   "detail": 1,
+   "ok": true
+  }
+ },
+ "code_commit": "137dadabdb5e2ea91712a35143f444ee1f440932",
+ "failures": [],
+ "finished_utc": "2026-12-17T10:45:28Z",
+ "first_rows": {
+  "parse:F": {
+   "decision": "failed_invalid",
+   "failure_category": "proposal_precondition_failed",
+   "parse_failed": null,
+   "rows": 21
+  },
+  "parse:X": {
+   "decision": "failed_invalid",
+   "failure_category": "proposal_precondition_failed",
+   "parse_failed": null,
+   "rows": 21
+  },
+  "reject:F": {
+   "decision": "failed_invalid",
+   "failure_category": "proposal_precondition_failed",
+   "parse_failed": null,
+   "rows": 21
+  },
+  "reject:X": {
+   "decision": "failed_invalid",
+   "failure_category": "proposal_precondition_failed",
+   "parse_failed": null,
+   "rows": 21
+  }
+ },
+ "host": "deepthought2",
+ "http": {
+  "modes": {
+   "reject_old_wrong": 2,
+   "unparseable": 2,
+   "valid": 80
+  },
+  "posts": 84
+ },
+ "mode": "rehearsal_ab_real_manager_controller_stop",
+ "ok": true,
+ "replaced_parts": {
+  "controller": "sitecustomize test shim injects one legal E0 stop decision at trial 3 in the controller-stop batch; runner/controller/pair check/audit plan are real",
+  "manager_client": "real A._manager + real langchain_openai client",
+  "nvidia_smi": "fake L40S reporting script",
+  "proposer": "compiled fake_server_42 stand-in ELF server (not Gemma llama-server); pinned server-identity check passes",
+  "runner_pair_check_audit_plan": "real production code",
+  "sidecar": "stub_sidecar_42.py production Sidecar with fake loader (not A5 model)",
+  "worker": "scripted SeededConfigMetricWorker/OpenMLConfigMetricWorker (not LocalWorker)"
+ },
+ "started_utc": "2026-12-17T10:44:35Z",
+ "stop2_campaign_id": "digits_mlp__s13000003",
+ "stop2_snapshots": {
+  "F": {
+   "ended_on": "stop",
+   "w": 1
+  },
+  "X": {
+   "ended_on": "worker_runs",
+   "w": 20
+  }
+ },
+ "stop_services_rc": 0,
+ "stop_snapshots": {
+  "F": {
+   "ended_on": "worker_runs",
+   "w": 20
+  },
+  "X": {
+   "ended_on": "stop",
+   "w": 1
+  }
+ },
+ "task": "compute/20261217-42"
+}
