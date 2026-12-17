@@ -1,4 +1,4 @@
-# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` a18bc8ec7 · Coordinator 76a2b79d
+# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` 0792d6e69 · Coordinator 76a2b79d
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | **`-40`: independent attack on the merged §4A v6 code (P0)**; then `-41`: Paper C scorer corrections (P1); `-37` and `-38` accepted | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
-| **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7, addenda 1 and 2 accepted; addendum 3 open (controller lacks the proposer client packages; rehearsal with the real manager); then the new root after the code merge** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
+| **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7, addenda 1 to 3 accepted; addendum 4: build the v6 root at code 0792d6e69** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
 | **Writer** | **`writer/20261217-18`: T1 scales, two citations, recent related work** | accepted: -01 … -05, -07 … -17 (manuscript main 18b335845; supplement stays local) |
 | **Science** | §4A pilot v5 REVISE (seven execution points, design and numbers kept); next: v6 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 09:07 — §4A v6 code on research main 0792d6e69.** Full suite in the Coordinator environment: 6,444 passed, 94 failed, 29 errors; 41 ids are not in the known list, all 41 fail the same on main before the merge, so zero new (log sha256 ad3b924b…). 201 §4A and Paper C tests pass on the merge; D8 ok; release files untouched. **compute 7cea308ef (-39 addendum 3) accepted**: before, the first proposal ended in ImportError; after, F and X complete with the real manager, 41 posts = charged = recorded. Compute builds the v6 root now. Handled tips: compute 7cea308ef, local b6f84b435, writer 8ac60048e.
 
 **17 Dec 08:47 — Science: REVISE on 20261217-c-exact-controls-stage-v1** (design, grid, predictions and Q2 criterion kept; four execution points). Point 1 settled in RECONCILIATION.md, points 2 to 4 are local -41, after -40.
 
