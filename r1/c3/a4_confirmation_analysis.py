@@ -9,8 +9,11 @@ Holm family, missingness reconciliation by task/arm/cause, worst/best bounds
 only with prospective finite metric bounds, and the decision-language categories
 with the 0.20 practical margin.
 
-The program refuses to run without the confirmation stage's PLAN row and rejects
-pilot-schema or pilot-block inputs.  No output is written on a refusal.
+The program requires the confirmation stage's PLAN row and the sealed audit inputs
+(audit records with SHA256SUMS, audit plan and digest, pinned constants and digest and
+pins), reusing the variance summary's checks.  Public refusals and stored missingness
+codes carry fixed codes only; diagnostic detail goes to a private file.  No output is
+written on a refusal.
 """
 from __future__ import annotations
 
@@ -27,8 +30,11 @@ from typing import Any, Mapping
 
 from scipy import stats
 
+from r1.c3 import a4_audit_plan as AP
 from r1.c3 import a4_confirmation_roster as CR
-from r1.c3.a4_audit_runner import SCHEMA as AUDIT_SCHEMA, K as AUDIT_K
+from r1.c3 import a4_variance_summary as VS
+from r1.c3.a4_audit_runner import (SCHEMA as AUDIT_SCHEMA, K as AUDIT_K,
+                                   sigma_from_constants)
 from r1.c3.a4_reduced_x_fit import PRIMARY_TASKS
 
 SCHEMA = "paperb_a4_confirmation_analysis/v1"
@@ -42,10 +48,92 @@ SECONDARY_CONTRAST = ("F", "L")
 PRACTICAL_MARGIN = 0.20
 ALPHA = 0.05
 _HEX64 = re.compile(r"[0-9a-f]{64}")
+REFUSAL_CODES = frozenset({
+    "analysis_input_invalid",
+    "audit_binding_invalid",
+    "audit_campaign_identity_invalid",
+    "audit_campaign_id_mismatch",
+    "audit_campaign_invalid",
+    "audit_campaign_not_in_roster",
+    "audit_k_mismatch",
+    "audit_reconciliation_failed",
+    "audit_record_invalid",
+    "audit_records_digest_invalid",
+    "audit_records_digest_mismatch",
+    "audit_schema_mismatch",
+    "audit_sigma_invalid",
+    "audit_sigma_mismatch",
+    "audit_start_identity_invalid",
+    "audit_start_invalid",
+    "audit_start_not_in_roster",
+    "audit_sums_invalid",
+    "audit_sums_mismatch",
+    "audit_sums_required",
+    "bound_inputs_required",
+    "config_bootstrap_replicates_invalid",
+    "config_bootstrap_seed_invalid",
+    "config_metric_bounds_invalid",
+    "config_metric_bounds_source_invalid",
+    "config_practical_margin_invalid",
+    "config_schema_invalid",
+    "constants_digest_invalid",
+    "constants_digest_mismatch",
+    "constants_invalid",
+    "constants_pin_mismatch",
+    "constants_required",
+    "divergent_audit",
+    "duplicate_audit_campaign",
+    "duplicate_start_record",
+    "input_json_invalid",
+    "input_unavailable",
+    "plan_digest_invalid",
+    "plan_digest_mismatch",
+    "plan_differs_from_committed_head",
+    "plan_head_invalid",
+    "plan_invalid",
+    "plan_outside_roster",
+    "plan_read_failed",
+    "plan_required",
+    "plan_roster_mismatch",
+    "plan_row_empty_decision",
+    "plan_row_exactly_one_required",
+    "plan_text_invalid",
+    "pins_required",
+    "roster_invalid",
+})
 
 
 class ConfirmationAnalysisError(ValueError):
     """A guard, config, roster, input record or analysis state was refused."""
+
+    def __init__(self, code: str, detail: str = ""):
+        self.code = str(code)
+        self.detail = str(detail)
+        super().__init__(self.code)
+
+
+def _err(code: str, detail: str = "") -> ConfirmationAnalysisError:
+    if code not in REFUSAL_CODES:
+        detail = f"{code}: {detail}" if detail else str(code)
+        code = "analysis_input_invalid"
+    return ConfirmationAnalysisError(code, detail)
+
+
+def _write_private(path: Path | str | None, text: str, scope: str = "confirmation") -> None:
+    if path is None:
+        return
+    try:
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        row = {"scope": scope, "error": text}
+        fd = os.open(target, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        try:
+            os.write(fd, (json.dumps(row, sort_keys=True) + "\n").encode())
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except OSError:
+        pass
 
 
 def _strict_json(raw: bytes, what: str):
@@ -53,17 +141,19 @@ def _strict_json(raw: bytes, what: str):
         out = {}
         for key, value in items:
             if key in out:
-                raise ConfirmationAnalysisError(f"{what}: duplicate JSON key {key!r}")
+                raise _err("input_json_invalid", f"{what}: duplicate JSON key {key!r}")
             out[key] = value
         return out
 
     def constant(value):
-        raise ConfirmationAnalysisError(f"{what}: non-finite JSON constant {value}")
+        raise _err("input_json_invalid", f"{what}: non-finite JSON constant {value}")
 
     try:
         return json.loads(raw.decode("utf-8"), object_pairs_hook=pairs, parse_constant=constant)
+    except ConfirmationAnalysisError:
+        raise
     except (UnicodeDecodeError, ValueError) as exc:
-        raise ConfirmationAnalysisError(f"{what}: invalid strict JSON") from exc
+        raise _err("input_json_invalid", f"{what}: invalid strict JSON: {exc}") from exc
 
 
 def _canonical(obj: Any) -> bytes:
@@ -88,7 +178,7 @@ def _finite(value: Any) -> bool:
 def check_stage_plan_row_text(plan_text: str) -> dict[str, Any]:
     """Require exactly one non-empty PLAN §10 table row with the stage row id."""
     if not isinstance(plan_text, str):
-        raise ConfirmationAnalysisError("PLAN text must be a string")
+        raise _err("plan_text_invalid", "PLAN text must be a string")
     section = False
     fenced: str | None = None
     html: str | None = None
@@ -147,11 +237,11 @@ def check_stage_plan_row_text(plan_text: str) -> dict[str, Any]:
         decision = cells[1].strip()
         if first == PLAN_ROW_ID:
             if not decision:
-                raise ConfirmationAnalysisError(f"PLAN row {PLAN_ROW_ID} has an empty decision")
+                raise _err("plan_row_empty_decision", f"PLAN row {PLAN_ROW_ID} has an empty decision")
             matches.append((line_no, decision))
     if len(matches) != 1:
-        raise ConfirmationAnalysisError(
-            f"exactly one PLAN §10 row {PLAN_ROW_ID} is required, found {len(matches)}")
+        raise _err("plan_row_exactly_one_required",
+                   f"exactly one PLAN §10 row {PLAN_ROW_ID} is required, found {len(matches)}")
     line_no, decision = matches[0]
     return {
         "id": PLAN_ROW_ID,
@@ -168,14 +258,16 @@ def require_stage_plan_row(repo_root: Path | str | None = None) -> dict[str, Any
         head = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "HEAD"],
                               capture_output=True, text=True, check=True).stdout.strip()
         if not re.fullmatch(r"[0-9a-f]{40}", head):
-            raise ConfirmationAnalysisError("checkout HEAD is not a 40-hex commit")
+            raise _err("plan_head_invalid", "checkout HEAD is not a 40-hex commit")
         committed = subprocess.run(["git", "-C", str(root), "show", f"{head}:docs/r1/PLAN.md"],
                                    capture_output=True, check=True).stdout
         worktree_plan = (root / "docs/r1/PLAN.md").read_bytes()
+    except ConfirmationAnalysisError:
+        raise
     except (OSError, subprocess.SubprocessError) as exc:
-        raise ConfirmationAnalysisError(f"cannot read committed PLAN: {exc}") from exc
+        raise _err("plan_read_failed", f"cannot read committed PLAN: {exc}") from exc
     if committed != worktree_plan:
-        raise ConfirmationAnalysisError("PLAN differs from committed HEAD")
+        raise _err("plan_differs_from_committed_head", "PLAN differs from committed HEAD")
     result = check_stage_plan_row_text(committed.decode("utf-8"))
     result["head"] = head
     result["plan_sha256"] = hashlib.sha256(committed).hexdigest()
@@ -186,43 +278,51 @@ def require_stage_plan_row(repo_root: Path | str | None = None) -> dict[str, Any
 
 def validate_config(config: Mapping[str, Any]) -> dict[str, Any]:
     if not isinstance(config, Mapping) or config.get("schema") != CONFIG_SCHEMA:
-        raise ConfirmationAnalysisError(f"config schema must be {CONFIG_SCHEMA!r}")
+        raise _err("config_schema_invalid", f"config schema must be {CONFIG_SCHEMA!r}")
     allowed = {"schema", "bootstrap_seed", "bootstrap_replicates", "practical_margin",
                "metric_bounds", "metric_bounds_source"}
     extra = set(config) - allowed
     if extra:
-        raise ConfirmationAnalysisError(f"config has unknown keys: {sorted(extra)}")
+        raise _err("config_schema_invalid", f"config has unknown keys: {sorted(extra)}")
     seed = config.get("bootstrap_seed")
     if type(seed) is not int or seed < 0:
-        raise ConfirmationAnalysisError("config bootstrap_seed must be a non-negative integer")
+        raise _err("config_bootstrap_seed_invalid",
+                   "config bootstrap_seed must be a non-negative integer")
     reps = config.get("bootstrap_replicates")
     if type(reps) is not int or reps < 1:
-        raise ConfirmationAnalysisError("config bootstrap_replicates must be a positive integer")
+        raise _err("config_bootstrap_replicates_invalid",
+                   "config bootstrap_replicates must be a positive integer")
     margin = config.get("practical_margin")
     if not _finite(margin) or not math.isclose(float(margin), PRACTICAL_MARGIN, rel_tol=0.0, abs_tol=1e-12):
-        raise ConfirmationAnalysisError("config practical_margin must equal the design value 0.20")
+        raise _err("config_practical_margin_invalid",
+                   "config practical_margin must equal the design value 0.20")
     bounds = config.get("metric_bounds")
     clean_bounds = None
     if bounds is not None:
         if not isinstance(bounds, Mapping) or set(bounds) != set(TASKS):
-            raise ConfirmationAnalysisError("config metric_bounds must name exactly the seven tasks")
+            raise _err("config_metric_bounds_invalid",
+                       "config metric_bounds must name exactly the seven tasks")
         clean_bounds = {}
         for task in TASKS:
             entry = bounds[task]
             if isinstance(entry, Mapping):
                 if set(entry) != {"lo", "hi"}:
-                    raise ConfirmationAnalysisError(f"metric_bounds[{task}] must be {{lo, hi}}")
+                    raise _err("config_metric_bounds_invalid",
+                               f"metric_bounds[{task}] must be {{lo, hi}}")
                 lo, hi = entry.get("lo"), entry.get("hi")
             elif isinstance(entry, (list, tuple)) and len(entry) == 2:
                 lo, hi = entry
             else:
-                raise ConfirmationAnalysisError(f"metric_bounds[{task}] must be [lo, hi] or {{lo, hi}}")
+                raise _err("config_metric_bounds_invalid",
+                           f"metric_bounds[{task}] must be [lo, hi] or {{lo, hi}}")
             if not _finite(lo) or not _finite(hi) or float(lo) >= float(hi):
-                raise ConfirmationAnalysisError(f"metric_bounds[{task}] must have finite lo < hi")
+                raise _err("config_metric_bounds_invalid",
+                           f"metric_bounds[{task}] must have finite lo < hi")
             clean_bounds[task] = [float(lo), float(hi)]
     source = config.get("metric_bounds_source")
     if source is not None and not isinstance(source, str):
-        raise ConfirmationAnalysisError("config metric_bounds_source must be a string")
+        raise _err("config_metric_bounds_source_invalid",
+                   "config metric_bounds_source must be a string")
     return {
         "schema": CONFIG_SCHEMA,
         "bootstrap_seed": int(seed),
@@ -233,80 +333,99 @@ def validate_config(config: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _valid_start_record(start: Mapping[str, Any], meta: Mapping[str, Any]) -> str | None:
+def _start_record_cause(start: Mapping[str, Any], meta: Mapping[str, Any]) -> str | None:
+    """Use the variance summary's start-record checks (fixed public codes)."""
     if start.get("status") != "COMPLETE":
         return "start_audit_failed"
-    if list(start.get("audit_seeds") or []) != meta["audit_seeds"]:
+    if "audit_seeds" not in start or start.get("audit_seeds") is None:
+        return "missing_start_audit_seeds"
+    if not isinstance(start.get("audit_seeds"), list) or \
+            list(start["audit_seeds"]) != meta["audit_seeds"]:
         return "start_audit_seeds_mismatch"
-    sha = start.get("config_sha256")
-    if not isinstance(sha, str) or not _HEX64.fullmatch(sha):
-        return "start_config_invalid"
-    runs = start.get("runs")
-    if not isinstance(runs, list) or len(runs) != AUDIT_K:
-        return "start_audit_incomplete"
-    seeds = set()
-    for row in runs:
-        if not isinstance(row, Mapping) or type(row.get("seed")) is not int or \
-                not _finite(row.get("metric")) or row["seed"] in seeds:
-            return "start_audit_incomplete"
-        seeds.add(row["seed"])
-    if seeds != set(meta["audit_seeds"]):
-        return "start_audit_seeds_mismatch"
+    if not VS._valid_digest(start.get("config_sha256")):
+        return "start_audit_config_invalid"
     return None
 
 
-def _valid_campaign_record(rec: Mapping[str, Any], meta: Mapping[str, Any],
-                           start: Mapping[str, Any], sigma: float) -> tuple[tuple[float, float] | None, str | None]:
-    if rec.get("status") != "COMPLETE":
-        status = str(rec.get("status") or "missing").lower()
-        error_class = ""
-        err = rec.get("error")
-        if isinstance(err, str) and err:
-            token = err.split(":", 1)[0].strip()
-            if token and token[0].isalpha():
-                error_class = f"_{token}"
-        return None, f"campaign_{status}{error_class}"
-    if list(rec.get("audit_seeds") or []) != meta["audit_seeds"]:
-        return None, "audit_seeds_mismatch"
-    runs = rec.get("runs")
-    if not isinstance(runs, list) or len(runs) != AUDIT_K:
-        return None, "audit_runs_incomplete"
-    by_seed: dict[int, float] = {}
-    for run in runs:
-        if not isinstance(run, Mapping) or type(run.get("seed")) is not int or \
-                not _finite(run.get("delta")) or run["seed"] in by_seed:
-            return None, "audit_runs_incomplete"
-        by_seed[run["seed"]] = float(run["delta"])
-    if set(by_seed) != set(meta["audit_seeds"]):
-        return None, "audit_seeds_mismatch"
-    y_raw = rec.get("y_raw")
-    y = rec.get("Y")
-    if not _finite(y_raw) or not _finite(y):
-        return None, "nonfinite_Y"
-    computed_raw = math.fsum(by_seed[s] for s in meta["audit_seeds"]) / AUDIT_K
-    if not math.isclose(float(y_raw), computed_raw, rel_tol=1e-7, abs_tol=1e-9):
-        return None, "y_raw_runs_mismatch"
-    if not math.isclose(float(y), float(y_raw) / float(sigma), rel_tol=1e-7, abs_tol=1e-9):
-        return None, "Y_sigma_mismatch"
-    if rec.get("start_config_sha256") != start.get("config_sha256"):
-        return None, "start_config_mismatch"
-    return (float(y_raw), float(y)), None
+def _arm_raw(rec: Mapping[str, Any], seeds: list[int]) -> float:
+    """Raw audited mean after VS._verify_arm has validated all metrics and deltas."""
+    raw = rec.get("y_raw")
+    if VS._is_finite(raw):
+        return float(raw)
+    return math.fsum(float(run["final"]["metric"]) - float(run["start"]["metric"])
+                     for run in rec["runs"]) / len(seeds)
 
 
-def validate_inputs(audits: Mapping[str, Any], roster: Mapping[str, Any]) -> dict[str, Any]:
-    roster_report = CR.check_confirmation_roster(roster)
-    if not isinstance(audits, Mapping) or audits.get("schema") != AUDIT_SCHEMA:
-        raise ConfirmationAnalysisError(f"audits schema must be {AUDIT_SCHEMA!r}")
+def validate_inputs(audits: Mapping[str, Any], roster: Mapping[str, Any], *,
+                    plan: Mapping[str, Any] | None = None,
+                    plan_sha256: str | None = None,
+                    audit_records_sha256: str | None = None,
+                    audit_sums: Mapping[str, Any] | None = None,
+                    constants: Mapping[str, Any] | None = None,
+                    constants_sha256: str | None = None,
+                    pins: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    try:
+        roster_report = CR.check_confirmation_roster(roster)
+    except CR.ConfirmationRosterError as exc:
+        err = CR.ConfirmationRosterError("roster_invalid")
+        err.detail = str(exc)
+        raise err from exc
+    if not isinstance(audits, Mapping):
+        raise _err("audit_schema_mismatch", "audits must be a JSON object")
+    if audits.get("schema") != AUDIT_SCHEMA:
+        raise _err("audit_schema_mismatch", f"schema={audits.get('schema')!r}")
     if audits.get("k") != AUDIT_K:
-        raise ConfirmationAnalysisError(f"audits must use k={AUDIT_K}")
+        raise _err("audit_k_mismatch", f"k={audits.get('k')!r}")
+    if not isinstance(plan, Mapping):
+        raise _err("plan_required")
+    if not VS._valid_digest(plan_sha256):
+        raise _err("plan_digest_invalid", f"plan_sha256={plan_sha256!r}")
+    if not VS._valid_digest(audit_records_sha256):
+        raise _err("audit_records_digest_invalid",
+                   f"audit_records_sha256={audit_records_sha256!r}")
+    if not isinstance(audit_sums, Mapping):
+        raise _err("audit_sums_required")
+    if audit_sums.get("audit_records.json") != audit_records_sha256:
+        raise _err("audit_sums_mismatch")
+    for rel, digest in audit_sums.items():
+        if not isinstance(rel, str) or not rel or rel.startswith("/") or \
+                ".." in Path(rel).parts or not VS._valid_digest(digest):
+            raise _err("audit_sums_invalid", f"entry={rel!r}")
+    if not VS._valid_digest(constants_sha256):
+        raise _err("constants_digest_invalid", f"constants_sha256={constants_sha256!r}")
+    if not isinstance(constants, Mapping):
+        raise _err("constants_required")
+    if not isinstance(pins, Mapping) or not isinstance(pins.get("d3"), Mapping):
+        raise _err("pins_required")
+    pinned_constants = pins["d3"].get("constants") or {}
+    if not isinstance(pinned_constants, Mapping) or \
+            pinned_constants.get("sha256") != constants_sha256:
+        raise _err("constants_pin_mismatch")
+    if audits.get("plan_sha256") != plan_sha256:
+        raise _err("plan_digest_mismatch", "audit records name a different plan sha256")
+    if "plan_canonical_sha256" in audits:
+        expected_canonical = hashlib.sha256(VS._canonical_bytes(plan)).hexdigest()
+        if audits.get("plan_canonical_sha256") != expected_canonical:
+            raise _err("plan_digest_mismatch", "plan canonical sha256 differs from the audit plan")
+    try:
+        plan_rows = VS._plan_rows(plan)
+    except VS.VarianceSummaryError as exc:
+        raise _err("plan_invalid", exc.detail or str(exc.code)) from exc
+    try:
+        pinned_sigma = sigma_from_constants(constants, TASKS)
+    except Exception as exc:  # noqa: BLE001 - fixed public refusal
+        raise _err("constants_invalid", str(exc)) from exc
+    sigma = {task: float(pinned_sigma[task]) for task in TASKS}
     sigma_doc = audits.get("sigma")
-    if not isinstance(sigma_doc, Mapping) or set(sigma_doc) != set(TASKS):
-        raise ConfirmationAnalysisError("audit sigma must name exactly the seven tasks")
-    sigma: dict[str, float] = {}
-    for task in TASKS:
-        if not _finite(sigma_doc[task]) or float(sigma_doc[task]) <= 0:
-            raise ConfirmationAnalysisError(f"audit sigma[{task}] must be positive and finite")
-        sigma[task] = float(sigma_doc[task])
+    if sigma_doc is not None:
+        if not isinstance(sigma_doc, Mapping) or set(sigma_doc) != set(TASKS):
+            raise _err("audit_sigma_invalid", "audit sigma must name exactly the seven tasks")
+        for task in TASKS:
+            if not VS._is_finite(sigma_doc[task]) or float(sigma_doc[task]) <= 0:
+                raise _err("audit_sigma_invalid", f"audit sigma[{task}] must be positive and finite")
+            if float(sigma_doc[task]) != float(pinned_sigma[task]):
+                raise _err("audit_sigma_mismatch",
+                           f"audit sigma[{task}] differs from the pinned constant")
 
     expected: dict[tuple[tuple[str, int], str], dict[str, Any]] = {}
     for start in roster["starts"]:
@@ -317,52 +436,64 @@ def validate_inputs(audits: Mapping[str, Any], roster: Mapping[str, Any]) -> dic
                 "start_seed": key[1], "arm": str(arm),
                 "audit_seeds": [int(s) for s in start["audit_seeds"]],
             }
+    plan_keys = {(str(v["task"]), int(v["start_seed"]), key[0])
+                 for key, v in plan_rows.items()}
+    roster_keys = {(str(meta["task"]), int(meta["start_seed"]), str(meta["campaign_id"]))
+                   for meta in expected.values()}
+    if plan_keys - roster_keys:
+        raise _err("plan_outside_roster", "plan has campaigns outside the confirmation roster")
     starts_doc = audits.get("starts")
     if not isinstance(starts_doc, list):
-        raise ConfirmationAnalysisError("audits.starts must be a list")
+        raise _err("audit_start_invalid", "audits.starts must be a list")
     starts_by_key: dict[tuple[str, int], Mapping[str, Any]] = {}
+    roster_pairs = {(str(s["task"]), int(s["start_seed"])) for s in roster["starts"]}
     for row in starts_doc:
         if not isinstance(row, Mapping):
-            raise ConfirmationAnalysisError("audit start record is not an object")
+            raise _err("audit_start_invalid", "audit start record is not an object")
         seed_value = row.get("start_seed")
         if type(seed_value) is not int:
-            raise ConfirmationAnalysisError("audit start record has a non-integer start_seed")
-        key = (str(row.get("node")), seed_value)
+            raise _err("audit_start_invalid", "audit start record has a non-integer start_seed")
+        node = row.get("node")
+        if not isinstance(node, str) or node not in TASKS:
+            raise _err("audit_start_identity_invalid", f"node={node!r}")
+        key = (node, seed_value)
         if key in starts_by_key:
-            raise ConfirmationAnalysisError(f"duplicate start audit record {key}")
-        if not any((str(s["task"]), int(s["start_seed"])) == key for s in roster["starts"]):
-            raise ConfirmationAnalysisError(f"audit start record {key} is not in the confirmation roster")
+            raise _err("duplicate_start_record", f"key={key!r}")
+        if key not in roster_pairs:
+            raise _err("audit_start_not_in_roster", f"key={key!r}")
         starts_by_key[key] = row
     campaigns_doc = audits.get("campaigns")
     if not isinstance(campaigns_doc, list):
-        raise ConfirmationAnalysisError("audits.campaigns must be a list")
+        raise _err("audit_campaign_invalid", "audits.campaigns must be a list")
     grouped: dict[tuple[tuple[str, int], str], Mapping[str, Any]] = {}
     for rec in campaigns_doc:
         if not isinstance(rec, Mapping):
-            raise ConfirmationAnalysisError("audit campaign row is not an object")
+            raise _err("audit_campaign_invalid", "audit campaign row is not an object")
         task = rec.get("node")
         seed = rec.get("start_seed")
         arm = rec.get("arm")
         if task not in TASKS or type(seed) is not int or arm not in ARMS:
-            raise ConfirmationAnalysisError("audit campaign has an unknown task, seed or arm")
+            raise _err("audit_campaign_identity_invalid",
+                       f"task={task!r} seed={seed!r} arm={arm!r}")
         key = ((str(task), int(seed)), str(arm))
         if key not in expected:
-            raise ConfirmationAnalysisError(
-                "audit campaign is not in the confirmation roster (pilot or foreign input refused)")
+            raise _err("audit_campaign_not_in_roster", f"key={key!r}")
         if key in grouped:
-            raise ConfirmationAnalysisError(f"duplicate audit campaign {key}")
+            raise _err("duplicate_audit_campaign", f"key={key!r}")
         if rec.get("campaign_id") != expected[key]["campaign_id"]:
-            raise ConfirmationAnalysisError(f"audit campaign {key} names a different campaign_id")
+            raise _err("audit_campaign_id_mismatch", f"key={key!r}")
         grouped[key] = rec
 
     missing_by: dict[str, dict[str, dict[str, int]]] = {}
     by_cause: dict[str, int] = {}
     valid_arms: dict[tuple[str, int, str], dict[str, float]] = {}
+    candidate_starts: dict[tuple[str, int, str], dict[int, float]] = {}
 
     def add_missing(task: str, arm: str, cause: str) -> None:
+        code = VS._public_code(cause)
         missing_by.setdefault(task, {}).setdefault(arm, {})
-        missing_by[task][arm][cause] = missing_by[task][arm].get(cause, 0) + 1
-        by_cause[cause] = by_cause.get(cause, 0) + 1
+        missing_by[task][arm][code] = missing_by[task][arm].get(code, 0) + 1
+        by_cause[code] = by_cause.get(code, 0) + 1
 
     start_by_pair: dict[tuple[str, int], Mapping[str, Any]] = {}
     for start in roster["starts"]:
@@ -372,11 +503,12 @@ def validate_inputs(audits: Mapping[str, Any], roster: Mapping[str, Any]) -> dic
         start_rec = starts_by_key.get(key)
         start_cause = "start_audit_absent"
         if start_rec is not None:
-            start_cause = _valid_start_record(start_rec, meta0)
+            start_cause = _start_record_cause(start_rec, meta0)
         if start_cause is not None:
             for arm in start["arm_order"]:
                 add_missing(task, arm, str(start_cause))
             continue
+        assert start_rec is not None
         start_by_pair[key] = start_rec
         for arm in start["arm_order"]:
             meta = expected[(key, arm)]
@@ -384,13 +516,55 @@ def validate_inputs(audits: Mapping[str, Any], roster: Mapping[str, Any]) -> dic
             if rec is None:
                 add_missing(task, arm, "campaign_absent")
                 continue
-            valid, cause = _valid_campaign_record(rec, meta, start_rec, sigma[task])
+            plan_row = plan_rows.get((str(meta["campaign_id"]), arm))
+            if plan_row is None:
+                add_missing(task, arm, "plan_entry_missing")
+                continue
+            if plan_row["task"] != task or plan_row["start_seed"] != seed or \
+                    plan_row["audit_seeds"] != meta["audit_seeds"]:
+                raise _err("plan_roster_mismatch", f"key={(task, seed, arm)!r}")
+            try:
+                cause, y_value, start_metrics = VS._verify_arm(
+                    rec, meta["audit_seeds"], str(start_rec["config_sha256"]),
+                    str(plan_row["start_sha"]), str(plan_row["final_sha"]),
+                    float(pinned_sigma[task]))
+            except VS.VarianceSummaryError as exc:
+                code = "divergent_audit" if "divergent" in str(exc.code) else "audit_record_invalid"
+                raise _err(code, exc.detail or str(exc.code)) from exc
+            except Exception as exc:  # noqa: BLE001 - fixed public refusal
+                raise _err("audit_record_invalid", repr(exc)) from exc
             if cause is not None:
                 add_missing(task, arm, cause)
-            else:
-                assert valid is not None
-                valid_arms[(task, seed, arm)] = {"y_raw": valid[0], "Y": valid[1]}
+                continue
+            valid_arms[(task, seed, arm)] = {
+                "y_raw": _arm_raw(rec, meta["audit_seeds"]),
+                "Y": float(y_value),
+            }
+            candidate_starts[(task, seed, arm)] = dict(start_metrics or {})
 
+    # Start measurements must agree across all valid arms of one start.
+    for start in roster["starts"]:
+        task, seed = str(start["task"]), int(start["start_seed"])
+        arms_present = [arm for arm in start["arm_order"]
+                        if (task, seed, arm) in valid_arms]
+        if len(arms_present) < 2:
+            continue
+        first_metrics = candidate_starts[(task, seed, arms_present[0])]
+        mismatch = False
+        for arm in arms_present[1:]:
+            other = candidate_starts[(task, seed, arm)]
+            if set(first_metrics) != set(other) or \
+                    any(first_metrics[s] != other[s] for s in first_metrics):
+                mismatch = True
+                break
+        if mismatch:
+            for arm in arms_present:
+                valid_arms.pop((task, seed, arm), None)
+                add_missing(task, arm, "start_measurement_mismatch")
+
+    if len(valid_arms) + int(sum(by_cause.values())) != len(expected):
+        raise _err("audit_reconciliation_failed",
+                   "internal arm reconciliation failed")
     total_missing = int(sum(by_cause.values()))
     primary_missing = sum(count for task, arms in missing_by.items()
                           for arm, causes in arms.items() if arm in PRIMARY_CONTRAST
@@ -799,9 +973,19 @@ def _contrast_report(roster: Mapping[str, Any], valid_arms: Mapping[tuple[str, i
 
 
 def analyze(audits: Mapping[str, Any], roster: Mapping[str, Any],
-            config: Mapping[str, Any], *, plan_row: Mapping[str, Any] | None = None) -> dict[str, Any]:
+            config: Mapping[str, Any], *, plan_row: Mapping[str, Any] | None = None,
+            plan: Mapping[str, Any] | None = None,
+            plan_sha256: str | None = None,
+            audit_records_sha256: str | None = None,
+            audit_sums: Mapping[str, Any] | None = None,
+            constants: Mapping[str, Any] | None = None,
+            constants_sha256: str | None = None,
+            pins: Mapping[str, Any] | None = None) -> dict[str, Any]:
     cfg = validate_config(config)
-    validated = validate_inputs(audits, roster)
+    validated = validate_inputs(
+        audits, roster, plan=plan, plan_sha256=plan_sha256,
+        audit_records_sha256=audit_records_sha256, audit_sums=audit_sums,
+        constants=constants, constants_sha256=constants_sha256, pins=pins)
     roster_report = validated["roster_report"]
     valid_arms = validated["valid_arms"]
     missingness = validated["missingness"]
@@ -915,15 +1099,25 @@ def analyze(audits: Mapping[str, Any], roster: Mapping[str, Any],
 def run_confirmation_analysis(audits: Mapping[str, Any], roster: Mapping[str, Any],
                               config: Mapping[str, Any], *,
                               plan_text: str | None = None,
-                              repo_root: Path | str | None = None) -> dict[str, Any]:
-    """Require the stage PLAN row before touching analysis inputs or emitting output."""
+                              repo_root: Path | str | None = None,
+                              plan: Mapping[str, Any] | None = None,
+                              plan_sha256: str | None = None,
+                              audit_records_sha256: str | None = None,
+                              audit_sums: Mapping[str, Any] | None = None,
+                              constants: Mapping[str, Any] | None = None,
+                              constants_sha256: str | None = None,
+                              pins: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Require the stage PLAN row before touching bound analysis inputs or output."""
     if plan_text is not None:
         plan_row = check_stage_plan_row_text(plan_text)
         plan_row["source"] = "supplied_text"
     else:
         plan_row = require_stage_plan_row(repo_root)
         plan_row["source"] = "committed_HEAD"
-    return analyze(audits, roster, config, plan_row=plan_row)
+    return analyze(audits, roster, config, plan_row=plan_row, plan=plan,
+                   plan_sha256=plan_sha256, audit_records_sha256=audit_records_sha256,
+                   audit_sums=audit_sums, constants=constants,
+                   constants_sha256=constants_sha256, pins=pins)
 
 
 # --------------------------------------------------------------------------- synthetic checks
@@ -967,6 +1161,7 @@ def _synthetic_audits(roster: Mapping[str, Any], *, effect: float, variance: flo
                 delta = float(spec.get("L", 0.1)) + pattern * 0.5
             if spec.get("constant_pair") is True and arm == "F":
                 delta = float(spec.get("X", 0.0)) + float(spec.get("pair_effect", effect))
+            final_sha = hashlib.sha256(f"final:{task}:{seed}:{arm}".encode()).hexdigest()
             runs = [{"seed": s, "delta": delta,
                      "start": {"metric": 0.0, "run_sha256": "a" * 64, "cached": False},
                      "final": {"metric": delta, "run_sha256": "b" * 64, "cached": False}}
@@ -977,11 +1172,72 @@ def _synthetic_audits(roster: Mapping[str, Any], *, effect: float, variance: flo
                 "start_seed": seed, "status": "COMPLETE", "error": None,
                 "audit_seeds": seeds, "runs": runs, "y_raw": y_raw,
                 "Y": y_raw / sigma[task], "start_config_sha256": cfg_sha,
-                "start_config": {"run": "start"},
+                "final_config_sha256": final_sha, "sigma_node": sigma[task],
+                "k": AUDIT_K,
             })
     return {"schema": AUDIT_SCHEMA, "status": "COMPLETE", "k": AUDIT_K,
             "sigma": sigma, "starts": starts, "campaigns": campaigns,
-            "failures": []}
+            "failures": [], "plan_sha256": "", "plan_canonical_sha256": ""}
+
+
+def _synthetic_plan(roster: Mapping[str, Any], audits: Mapping[str, Any]) -> dict[str, Any]:
+    by_key = {(str(r["node"]), int(r["start_seed"]), str(r["arm"])): r
+              for r in audits.get("campaigns", [])}
+    rows = []
+    for start in roster["starts"]:
+        for arm in start["arm_order"]:
+            rec = by_key[(str(start["task"]), int(start["start_seed"]), str(arm))]
+            start_sha = rec.get("start_config_sha256", "a" * 64)
+            final_sha = rec.get("final_config_sha256", "b" * 64)
+            rows.append({
+                "campaign_id": start["campaign_id"], "arm": str(arm),
+                "node": start["task"], "start_seed": int(start["start_seed"]),
+                "audit_seeds": list(start["audit_seeds"]),
+                "start_files_sha256": start_sha,
+                "configs": [
+                    {"role": "start", "config_sha256": start_sha,
+                     "seeds": list(start["audit_seeds"]), "config": {"train.py": "X = 1\n"}},
+                    {"role": "final", "config_sha256": final_sha,
+                     "seeds": list(start["audit_seeds"]), "config": {"train.py": "X = 2\n"}},
+                ],
+            })
+    return {"schema": AP.SCHEMA, "k": AP.K, "campaign_count": len(rows),
+            "audit_seeds_source": "synthetic fixture", "campaigns": rows}
+
+
+def _raw_json(obj: Any) -> bytes:
+    return (json.dumps(obj, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+
+
+def _synthetic_bundle(roster: Mapping[str, Any], audits: Mapping[str, Any]
+                      ) -> tuple[dict[str, Any], dict[str, bytes]]:
+    plan = _synthetic_plan(roster, audits)
+    plan_raw = _raw_json(plan)
+    plan_sha = hashlib.sha256(plan_raw).hexdigest()
+    audits["plan_sha256"] = plan_sha
+    audits["plan_canonical_sha256"] = hashlib.sha256(VS._canonical_bytes(plan)).hexdigest()
+    audits_raw = _raw_json(audits)
+    audits_sha = hashlib.sha256(audits_raw).hexdigest()
+    sums = {"audit_records.json": audits_sha}
+    constants = {"nodes": {task: {"sigma_node": 1.0} for task in TASKS}}
+    constants_raw = _raw_json(constants)
+    constants_sha = hashlib.sha256(constants_raw).hexdigest()
+    pins = {"d3": {"constants": {"path": "constants.json", "sha256": constants_sha},
+                   "nodes": list(TASKS)}}
+    pins_raw = _raw_json(pins)
+    roster_raw = _raw_json(roster)
+    kwargs = {
+        "plan": plan, "plan_sha256": plan_sha,
+        "audit_records_sha256": audits_sha, "audit_sums": sums,
+        "constants": constants, "constants_sha256": constants_sha, "pins": pins,
+    }
+    raws = {"plan": plan_raw, "audits": audits_raw, "constants": constants_raw,
+            "pins": pins_raw, "roster": roster_raw}
+    return kwargs, raws
+
+
+def _synthetic_binding(roster: Mapping[str, Any], audits: Mapping[str, Any]) -> dict[str, Any]:
+    return _synthetic_bundle(roster, audits)[0]
 
 
 def synthetic_checks() -> dict[str, Any]:
@@ -996,7 +1252,9 @@ def synthetic_checks() -> dict[str, Any]:
     results: dict[str, Any] = {}
 
     known = _synthetic_audits(roster, effect=0.5, variance=0.02)
-    known_out = run_confirmation_analysis(known, roster, base_config, plan_text=plan_text)
+    known_kw = _synthetic_binding(roster, known)
+    known_out = run_confirmation_analysis(known, roster, base_config,
+                                          plan_text=plan_text, **known_kw)
     assert known_out["status"] == "OK"
     assert known_out["confirmatory_verdict"] == "POSITIVE"
     assert known_out["flags"]["primary_positive"] is True
@@ -1007,7 +1265,9 @@ def synthetic_checks() -> dict[str, Any]:
                                "ci95": known_out["primary"]["ci95"]}
 
     no_effect = _synthetic_audits(roster, effect=0.0, variance=0.1)
-    no_out = run_confirmation_analysis(no_effect, roster, base_config, plan_text=plan_text)
+    no_kw = _synthetic_binding(roster, no_effect)
+    no_out = run_confirmation_analysis(no_effect, roster, base_config,
+                                       plan_text=plan_text, **no_kw)
     assert no_out["status"] == "OK"
     assert no_out["confirmatory_verdict"] != "POSITIVE"
     assert no_out["primary"]["ci95"][0] <= 0.0 <= no_out["primary"]["ci95"][1]
@@ -1018,11 +1278,13 @@ def synthetic_checks() -> dict[str, Any]:
                             "ci95": no_out["primary"]["ci95"]}
 
     missing = _synthetic_audits(roster, effect=0.5, variance=0.02)
+    missing_kw = _synthetic_binding(roster, missing)
     first = roster["starts"][0]
     victim = first["campaign_id"]
     missing["campaigns"] = [r for r in missing["campaigns"]
                             if not (r["campaign_id"] == victim and r["arm"] == "F")]
-    miss_out = run_confirmation_analysis(missing, roster, base_config, plan_text=plan_text)
+    miss_out = run_confirmation_analysis(missing, roster, base_config,
+                                         plan_text=plan_text, **missing_kw)
     assert miss_out["status"] == "MISSING_PRIMARY"
     assert miss_out["confirmatory_verdict"] == "WITHHELD"
     assert miss_out["missingness"]["primary_missing_arms"] == 1
@@ -1037,7 +1299,9 @@ def synthetic_checks() -> dict[str, Any]:
     degenerate = _synthetic_audits(roster, effect=0.5, variance=0.02,
                                    task_override={"digits_mlp": {
                                        "constant_pair": True, "X": 0.0, "pair_effect": 0.5}})
-    deg_out = run_confirmation_analysis(degenerate, roster, base_config, plan_text=plan_text)
+    deg_kw = _synthetic_binding(roster, degenerate)
+    deg_out = run_confirmation_analysis(degenerate, roster, base_config,
+                                        plan_text=plan_text, **deg_kw)
     assert deg_out["status"] == "DEGENERATE_PRIMARY"
     assert deg_out["confirmatory_verdict"] == "WITHHELD"
     assert "digits_mlp" in deg_out["flags"]["degenerate_tasks"]
@@ -1052,12 +1316,32 @@ def synthetic_checks() -> dict[str, Any]:
 
 # --------------------------------------------------------------------------- CLI
 
+def _exception_code(exc: BaseException) -> str:
+    code = getattr(exc, "code", None)
+    if isinstance(code, str) and code in REFUSAL_CODES:
+        return code
+    if isinstance(exc, CR.ConfirmationRosterError):
+        return "roster_invalid"
+    if isinstance(exc, VS.VarianceSummaryError):
+        return "audit_binding_invalid"
+    if isinstance(exc, OSError):
+        return "input_unavailable"
+    return "analysis_input_invalid"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--audits", type=Path)
+    ap.add_argument("--audits", "--audit-records", dest="audits", type=Path)
+    ap.add_argument("--audit-sums", dest="audit_sums", type=Path)
     ap.add_argument("--roster", type=Path)
     ap.add_argument("--config", type=Path)
+    ap.add_argument("--plan", "--audit-plan", dest="plan", type=Path)
+    ap.add_argument("--plan-sha256", "--audit-plan-sha256", dest="plan_sha256")
+    ap.add_argument("--constants", type=Path)
+    ap.add_argument("--constants-sha256", "--constants-digest", dest="constants_sha256")
+    ap.add_argument("--pins", type=Path)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--private-errors", type=Path)
     ap.add_argument("--repo-root", type=Path)
     ap.add_argument("--synthetic-check", action="store_true")
     args = ap.parse_args(argv)
@@ -1065,19 +1349,50 @@ def main(argv=None) -> int:
         try:
             result = synthetic_checks()
         except (ConfirmationAnalysisError, CR.ConfirmationRosterError,
-                AssertionError, KeyError, ValueError) as exc:
-            print(f"STOP: synthetic check failed: {exc}")
+                VS.VarianceSummaryError, AssertionError, KeyError, ValueError) as exc:
+            print("STOP: synthetic_check_failed")
             return 2
         print(json.dumps(result, indent=1, sort_keys=True))
         return 0
-    if args.audits is None or args.roster is None or args.config is None:
-        ap.error("--audits, --roster and --config are required unless --synthetic-check is given")
+    required = (args.audits, args.roster, args.config, args.plan, args.plan_sha256,
+                args.constants, args.constants_sha256, args.pins)
+    if any(value is None for value in required):
+        print("STOP: bound_inputs_required")
+        return 2
+    private = args.private_errors
+    if private is None and args.out is not None:
+        private = Path(str(args.out) + ".private_errors.jsonl")
     try:
         plan_row = require_stage_plan_row(args.repo_root)
         roster = _strict_json(Path(args.roster).read_bytes(), "roster")
         config = _strict_json(Path(args.config).read_bytes(), "config")
-        audits = _strict_json(Path(args.audits).read_bytes(), "audits")
-        result = analyze(audits, roster, config, plan_row=plan_row)
+        audits_raw = Path(args.audits).read_bytes()
+        audits_sha = hashlib.sha256(audits_raw).hexdigest()
+        audits = _strict_json(audits_raw, "audits")
+        sums_path = args.audit_sums if args.audit_sums is not None \
+            else Path(args.audits).parent / "SHA256SUMS"
+        try:
+            sums = VS._parse_sums(sums_path)
+        except VS.VarianceSummaryError as exc:
+            code = "audit_sums_mismatch" if "mismatch" in str(exc.code) else "audit_sums_invalid"
+            raise _err(code, exc.detail or str(exc.code)) from exc
+        if sums.get(Path(args.audits).name) != audits_sha:
+            raise _err("audit_sums_mismatch", "audit records digest differs from SHA256SUMS")
+        plan_raw = Path(args.plan).read_bytes()
+        if hashlib.sha256(plan_raw).hexdigest() != args.plan_sha256:
+            raise _err("plan_digest_mismatch", "audit plan file digest differs from --plan-sha256")
+        plan = _strict_json(plan_raw, "plan")
+        constants_raw = Path(args.constants).read_bytes()
+        if hashlib.sha256(constants_raw).hexdigest() != args.constants_sha256:
+            raise _err("constants_digest_mismatch",
+                       "constants file digest differs from --constants-sha256")
+        constants = _strict_json(constants_raw, "constants")
+        pins = _strict_json(Path(args.pins).read_bytes(), "pins")
+        result = analyze(
+            audits, roster, config, plan_row=plan_row, plan=plan,
+            plan_sha256=args.plan_sha256, audit_records_sha256=audits_sha,
+            audit_sums=sums, constants=constants,
+            constants_sha256=args.constants_sha256, pins=pins)
         raw = _canonical(result)
         if args.out is not None:
             out = Path(args.out)
@@ -1095,8 +1410,11 @@ def main(argv=None) -> int:
             "out": None if args.out is None else str(args.out),
             "result_sha256": hashlib.sha256(raw).hexdigest(),
         }
-    except (ConfirmationAnalysisError, CR.ConfirmationRosterError, OSError, ValueError) as exc:
-        print(f"STOP: {exc}")
+    except (ConfirmationAnalysisError, CR.ConfirmationRosterError, VS.VarianceSummaryError,
+            OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        detail = getattr(exc, "detail", "") or str(exc)
+        _write_private(private, detail)
+        print(f"STOP: {_exception_code(exc)}")
         return 2
     print(json.dumps(printed, sort_keys=True))
     return 0
