@@ -25,12 +25,14 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | **`local/20261217-27`: confirmation analysis bound to the sealed audit**, base 1f5781963; then **`-29`: training-exposure map for §4A, precision of §4F P1** | accepted and on main: … -24, -23, -25, -26, -28 (1f5781963) |
 | **Compute** | **`compute/20261217-27`: final pins, rehearsal, deployment at 1f5781963, receipts for v4**; copy of the 27 Kev fits (running, 11 of 27) | accepted: … -27 parts 1 and 2 (rehearsals a3, a4 PASS), -26 selector third run DONE; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
-| **Writer** | **`writer/20261217-11`: L1 and M1 text under the ruling**. Next: §4A | accepted: -01 … -05, -07 … -10 (manuscript main f696855; supplement stays local) |
+| **Writer** | **idle until §4A evidence or the next card** | accepted: -01 … -05, -07 … -11 (manuscript main 0426662; supplement stays local) |
 | **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 04:09 — writer -11 accepted and merged (manuscript main 0426662).** L1/M1 tables agree with the Coordinator's recomputation; one sentence reordered so that the gate count refers to the gate; build rc 0, 52 pages, no undefined reference. compute -27: deployment on deepthought logged ALL_DONE at 04:01; second-host check on deepthought2 is slow, report not filed yet.
 
 **17 Dec 03:55 — research main 1f5781963: the §4A pilot code is final.** Full suite 127 failed, 5,478 passed, 56 errors: 0 new failing IDs; 9 of the 192 known ones (T1 TASL host tests) pass in this run, cause not examined, not part of §4A. D8 ok. Log sha256 aff9c052. Stage v4 waits only for the deployment report and receipts of compute -27.
 
