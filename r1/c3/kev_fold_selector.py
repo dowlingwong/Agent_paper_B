@@ -402,6 +402,7 @@ def load_selector_inputs(fold_inputs: Path | str, fit_dirs: Sequence[Path | str]
                             f"{pred_path}: sha256 {pred_sha} differs from fit report {dkey} {want}")
         predictions = _read_jsonl(pred_path)
         by_pid: dict[str, dict] = {}
+        stored_for_check: list[dict] = []
         for rec in predictions:
             pid = rec.get("proposal_id")
             if not isinstance(pid, str) or not pid or pid in by_pid:
@@ -426,12 +427,22 @@ def load_selector_inputs(fold_inputs: Path | str, fit_dirs: Sequence[Path | str]
                 if root_id in set(fold_docs[fold]["roots"][other]):
                     raise SelectorLoadError(
                         f"{pred_path}: {pid}: held-out root {root_id!r} occurs in role {other} of fold {fold}")
-            rec["probabilities"] = _dist12(rec.get("probabilities"), f"{pred_path}:{pid} probabilities")
+            raw_probabilities = rec.get("probabilities")
+            normalized = _dist12(raw_probabilities, f"{pred_path}:{pid} probabilities")
+            stored_rec = {"proposal_id": pid, "task": rec.get("task"),
+                          "probabilities": list(raw_probabilities)}
             if "probabilities_raw" in rec:
-                rec["probabilities_raw"] = _dist12(rec["probabilities_raw"], f"{pred_path}:{pid} probabilities_raw")
+                raw_raw = rec["probabilities_raw"]
+                normalized_raw = _dist12(raw_raw, f"{pred_path}:{pid} probabilities_raw")
+                stored_rec["probabilities_raw"] = list(raw_raw)
+                rec["probabilities_raw"] = normalized_raw
+            rec["probabilities"] = normalized
+            stored_for_check.append(stored_rec)
             if "temperature" in rec and not (_finite(rec["temperature"]) and float(rec["temperature"]) > 0):
                 raise SelectorLoadError(f"{pred_path}: {pid}: invalid temperature")
-        _verify_heldout_metrics(predictions, heldout_rows[fold], report)
+        # Recompute the report's held-out metrics from the numbers exactly as stored
+        # (before _dist12 renormalises for ranking), as the fit computed them.
+        _verify_heldout_metrics(stored_for_check, heldout_rows[fold], report)
         meta_rows[key] = {"dir": str(fit_dir), "report_sha256": sha256_file(report_path),
                           "predictions_sha256": pred_sha}
 
