@@ -38,7 +38,6 @@ from r1.harness import harness_root as default_harness_root
 SCHEMA = "paperb_a4_audit_run/v1"
 K = AP.K
 DEFAULT_AUDIT_CPU_HOURS = 4.3
-DEFAULT_AUDIT_FITS_LIMIT = 2240
 AUDIT_FIT_BOUND_CPU_S = 600.0
 # A fit is ended this much before its reservation, so that the time between two
 # looks at the process group stays inside the reservation.
@@ -1079,9 +1078,12 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
     plan_limits = plan_doc.get("limits") if isinstance(plan_doc.get("limits"), Mapping) else {}
     if audit_cpu_hours_limit is None:
         audit_cpu_hours_limit = float(plan_limits.get("audit_cpu_hours", DEFAULT_AUDIT_CPU_HOURS))
+    planned_fits = planned_audit_fits(plan_doc)
     if audit_fits_limit is None:
         plan_fits = plan_limits.get("audit_fits")
-        audit_fits_limit = int(plan_fits) if plan_fits is not None else DEFAULT_AUDIT_FITS_LIMIT
+        audit_fits_limit = int(plan_fits) if plan_fits is not None else planned_fits
+    if repeat_cpu_seconds_bound is None:
+        repeat_cpu_seconds_bound = float(planned_fits * AUDIT_REPEAT_CPU_S_PER_FIT)
     audit_cpu_limit = float(audit_cpu_hours_limit)
     audit_cpu_limit_seconds = audit_cpu_limit * 3600.0
     audit_cpu_used = float(audit_cpu_seconds_used)

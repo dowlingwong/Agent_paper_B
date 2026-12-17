@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import subprocess
 
 import pytest
@@ -185,6 +186,97 @@ def test_analysis_rejects_pilot_roster_and_writes_nothing_without_plan_row(tmp_p
     assert private.is_file() and "exactly one" in private.read_text()
 
 
+def test_card33_analysis_hand_checked_standard_error_bounds_and_raw_units():
+    """Every corrected number is checked against an independent hand calculation."""
+    tasks = list(CR.TASKS)
+    # Small hand roster: 7 tasks, 3 starts each; no validator or program formula used.
+    starts = []
+    valid = {}
+    y_diffs = (1.0, 2.0, 3.0)
+    raw_diffs = (0.5, 1.0, 1.5)
+    for ti, task in enumerate(tasks):
+        for j in range(3):
+            seed = 7000 + ti * 10 + j
+            starts.append({
+                "order": len(starts), "task": task, "start_seed": seed,
+                "campaign_id": f"{task}__s{seed}", "arm_order": ["F", "X", "L"],
+                "audit_seeds": [seed * 10 + k for k in range(10)],
+            })
+            key = (task, seed)
+            valid[(*key, "F")] = {"Y": y_diffs[j], "y_raw": raw_diffs[j]}
+            valid[(*key, "X")] = {"Y": 0.0, "y_raw": 0.0}
+    small = {"starts": starts, "starts_per_task": 3, "n": len(starts),
+             "tasks": tasks, "arms": ["F", "X", "L"]}
+
+    rows = CA._task_rows(small, valid, "F", "X", "Y")
+    assert len(rows) == 7
+    for row in rows:
+        assert row["n"] == 3
+        assert row["mean"] == pytest.approx(2.0)
+        assert row["sample_variance"] == pytest.approx(1.0)
+        # Hand value: sample variance 1.0, n=3, standard error sqrt(1/3).
+        assert row["standard_error"] == pytest.approx(math.sqrt(1.0 / 3.0), abs=1e-7)
+
+    report = CA._contrast_report(small, valid, "F", "X")
+    assert set(report["raw_task_units"]) == {"per_task"}
+    assert "overall" not in report["raw_task_units"]
+    assert "decision" not in report["raw_task_units"]
+    for row in report["tasks"]:
+        assert row["mean_difference"] == pytest.approx(2.0)
+        assert row["sample_variance"] == pytest.approx(1.0)
+        assert row["standard_error"] == pytest.approx(math.sqrt(1.0 / 3.0), abs=1e-7)
+    for row in report["raw_task_units"]["per_task"]:
+        assert row["mean_difference_raw"] == pytest.approx(1.0)
+        assert row["sample_variance_raw"] == pytest.approx(0.25)
+        assert row["standard_error_raw"] == pytest.approx(math.sqrt(0.25 / 3.0), abs=1e-7)
+
+    # Metric-bounds sensitivity: 7 tasks, two starts per task, one observed pair and
+    # one missing pair each.  Bounds [0, 1] (span 1) give +-1 for the missing pair.
+    b_starts = []
+    b_valid = {}
+    observed = (0.5, -0.25, 1.0, 0.0, 0.5, -0.5, 0.25)
+    sigmas = (1.0, 2.0, 1.0, 2.0, 1.0, 2.0, 1.0)
+    for ti, task in enumerate(tasks):
+        for j in range(2):
+            seed = 8000 + ti * 10 + j
+            b_starts.append({
+                "order": len(b_starts), "task": task, "start_seed": seed,
+                "campaign_id": f"{task}__s{seed}", "arm_order": ["F", "X", "L"],
+                "audit_seeds": [seed * 10 + k for k in range(10)],
+            })
+            if j == 0:
+                b_valid[(task, seed, "F")] = {"Y": observed[ti], "y_raw": observed[ti]}
+                b_valid[(task, seed, "X")] = {"Y": 0.0, "y_raw": 0.0}
+            else:
+                # Only X is observed: this primary pair is missing.
+                b_valid[(task, seed, "X")] = {"Y": 0.0, "y_raw": 0.0}
+    b_roster = {"starts": b_starts, "starts_per_task": 2, "n": len(b_starts),
+                "tasks": tasks, "arms": ["F", "X", "L"]}
+    sigma = {task: sigmas[i] for i, task in enumerate(tasks)}
+    config = {"metric_bounds": {task: [0.0, 1.0] for task in tasks},
+              "metric_bounds_source": "hand check"}
+    got = CA._metric_bounds_sensitivity(b_roster, b_valid, config, sigma)
+    hand_worst_raw = sum((v - 1.0) / 2.0 for v in observed) / 7.0
+    hand_best_raw = sum((v + 1.0) / 2.0 for v in observed) / 7.0
+    hand_worst_norm = sum(((v - 1.0) / 2.0) / sigmas[i]
+                          for i, v in enumerate(observed)) / 7.0
+    hand_best_norm = sum(((v + 1.0) / 2.0) / sigmas[i]
+                         for i, v in enumerate(observed)) / 7.0
+    assert hand_worst_raw == pytest.approx(-2.75 / 7.0)
+    assert hand_best_raw == pytest.approx(4.25 / 7.0)
+    assert got["computed"] is True
+    assert got["theta_worst_raw"] == pytest.approx(hand_worst_raw, abs=1e-7)
+    assert got["theta_best_raw"] == pytest.approx(hand_best_raw, abs=1e-7)
+    assert got["theta_worst_normalized"] == pytest.approx(hand_worst_norm, abs=1e-7)
+    assert got["theta_best_normalized"] == pytest.approx(hand_best_norm, abs=1e-7)
+    # Each task's missing-pair bound uses +-span once (factor 1), checked by hand.
+    for i, task_row in enumerate(got["by_task"]):
+        assert task_row["worst_raw_task_mean"] == pytest.approx(
+            (observed[i] - 1.0) / 2.0, abs=1e-7)
+        assert task_row["best_raw_task_mean"] == pytest.approx(
+            (observed[i] + 1.0) / 2.0, abs=1e-7)
+
+
 def test_analysis_known_effect_bootstrap_sensitivity_raw_and_missing_secondary():
     roster = CR.build_confirmation_roster(112)
     plan_text = CA._synthetic_plan_text()
@@ -202,7 +294,15 @@ def test_analysis_known_effect_bootstrap_sensitivity_raw_and_missing_secondary()
     assert out["primary"]["ci95"][0] > 0
     assert out["primary"]["df"] > 0 and out["primary"]["se"] > 0
     assert len(out["primary"]["tasks"]) == 7
-    assert out["primary"]["raw_task_units"]["overall"]["theta"] == pytest.approx(0.5, abs=0.05)
+    assert "overall" not in out["primary"]["raw_task_units"]
+    assert "decision" not in out["primary"]["raw_task_units"]
+    assert len(out["primary"]["raw_task_units"]["per_task"]) == 7
+    assert out["primary"]["raw_task_units"]["per_task"][0]["task"] == out["primary"]["tasks"][0]["task"]
+    for row in out["primary"]["tasks"]:
+        if row["standard_error"] is not None and row["sample_variance"] is not None \
+                and row["n_complete_pairs"] >= 2:
+            assert row["standard_error"] == pytest.approx(
+                math.sqrt(row["sample_variance"] / row["n_complete_pairs"]), abs=1e-6)
     assert out["bootstrap"]["computed"] is True
     assert out["bootstrap"]["primary_F_minus_X"]["replicates"] == 50
     assert out["bootstrap"]["secondary_F_minus_L"]["computed"] is True

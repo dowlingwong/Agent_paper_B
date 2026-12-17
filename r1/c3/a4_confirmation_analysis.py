@@ -621,7 +621,7 @@ def _task_rows(roster: Mapping[str, Any], valid_arms: Mapping[tuple[str, int, st
         rows.append({
             "task": task, "n": n, "pairs": pairs, "mean": mean,
             "sample_variance": variance,
-            "standard_error": None if variance is None or n < 2 else variance / n,
+            "standard_error": None if variance is None or n < 2 else math.sqrt(variance / n),
             "degenerate": n < 2 or variance is None or variance <= 0,
         })
     return rows
@@ -907,8 +907,11 @@ def _metric_bounds_sensitivity(roster: Mapping[str, Any], valid_arms: Mapping[tu
         missing_pairs += n_missing
         lo, hi = bounds[task]
         span = float(hi) - float(lo)
-        worst_raw_task = (math.fsum(observed) - n_missing * 2.0 * span) / total_starts_per_task
-        best_raw_task = (math.fsum(observed) + n_missing * 2.0 * span) / total_starts_per_task
+        # Both arms of a start share the start configuration and the audit seeds, so
+        # y_raw(F) - y_raw(X) = final(F) - final(X) lies within [-span, +span]
+        # (a4_audit_runner records each run delta as final metric minus start metric).
+        worst_raw_task = (math.fsum(observed) - n_missing * span) / total_starts_per_task
+        best_raw_task = (math.fsum(observed) + n_missing * span) / total_starts_per_task
         worst_raw.append(worst_raw_task)
         best_raw.append(best_raw_task)
         worst_norm.append(worst_raw_task / float(sigma[task]))
@@ -926,10 +929,10 @@ def _metric_bounds_sensitivity(roster: Mapping[str, Any], valid_arms: Mapping[tu
         "computed": True,
         "basis": "missing primary pairs set to the extreme difference allowed by the finite metric bounds",
         "metric_bounds_source": config.get("metric_bounds_source"),
-        "theta_worst_normalized": _q(min(worst_norm)),
-        "theta_best_normalized": _q(max(best_norm)),
-        "theta_worst_raw": _q(min(worst_raw)),
-        "theta_best_raw": _q(max(best_raw)),
+        "theta_worst_normalized": _q(math.fsum(worst_norm) / N_TASKS),
+        "theta_best_normalized": _q(math.fsum(best_norm) / N_TASKS),
+        "theta_worst_raw": _q(math.fsum(worst_raw) / N_TASKS),
+        "theta_best_raw": _q(math.fsum(best_raw) / N_TASKS),
         "by_task": per_task,
     }
 
@@ -939,7 +942,6 @@ def _contrast_report(roster: Mapping[str, Any], valid_arms: Mapping[tuple[str, i
     rows = _task_rows(roster, valid_arms, arm_a, arm_b, "Y")
     raw_rows = _task_rows(roster, valid_arms, arm_a, arm_b, "y_raw")
     inference = _inference(rows)
-    raw_inference = _inference(raw_rows)
     tasks = []
     for row, raw_row in zip(rows, raw_rows):
         tasks.append({
@@ -950,6 +952,7 @@ def _contrast_report(roster: Mapping[str, Any], valid_arms: Mapping[tuple[str, i
             "standard_error": _q(row["standard_error"]),
             "mean_difference_raw": _q(raw_row["mean"]),
             "sample_variance_raw": _q(raw_row["sample_variance"]),
+            "standard_error_raw": _q(raw_row["standard_error"]),
             "degenerate": bool(row["degenerate"]),
         })
     return {
@@ -965,8 +968,16 @@ def _contrast_report(roster: Mapping[str, Any], valid_arms: Mapping[tuple[str, i
         "decision": _decision_flags(inference),
         "tasks": tasks,
         "raw_task_units": {
-            "overall": raw_inference,
-            "decision": _decision_flags(raw_inference),
+            "per_task": [
+                {
+                    "task": raw_row["task"],
+                    "n_complete_pairs": raw_row["n"],
+                    "mean_difference_raw": _q(raw_row["mean"]),
+                    "sample_variance_raw": _q(raw_row["sample_variance"]),
+                    "standard_error_raw": _q(raw_row["standard_error"]),
+                }
+                for raw_row in raw_rows
+            ],
         },
         "n_complete_pairs_total": int(sum(r["n"] for r in rows)),
     }

@@ -5,10 +5,12 @@ campaign, model service, audit fit, protected read or launch is performed.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import inspect
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -307,6 +309,96 @@ def test_three_arms_one_start_through_batch_audit_plan_and_audit_runner(tmp_path
             sidecar.stop()
         except Exception:
             pass
+
+
+def test_card33_confirmation_first_start_pins_and_three_arm_batch_pair_check(
+        tmp_path, monkeypatch):
+    import r1.tests.test_a4_pilot_batch as PT
+
+    roster = CR.build_confirmation_roster(112)
+    roster_path = tmp_path / "confirmation-roster.json"
+    roster_path.write_text(json.dumps(roster, indent=1, sort_keys=True) + "\n")
+    first = roster["starts"][0]
+    admitted = [f"{first['campaign_id']}:{arm}" for arm in first["arm_order"]]
+    sidecar = SimpleNamespace(digest="a" * 64)
+    pins_path, pins = _write_pins(tmp_path, sidecar=(sidecar, "http://127.0.0.1:1"),
+                                  roster=roster)
+
+    # First-start pins follow the roster: three ids for three arms.
+    assert PB.validate_pins(pins, roster=roster) == pins
+    with pytest.raises(PB.BatchError, match="three"):
+        PB.validate_pins(dict(pins, first_pair_campaign_ids=admitted[:2]), roster=roster)
+    ok = dict(pins, first_pair_campaign_ids=admitted)
+    assert PB.validate_pins(ok, roster=roster) == ok
+    low = copy.deepcopy(pins)
+    low["limits"]["audit_fits"] = 40
+    assert PB.validate_pins(low, roster=roster) == low
+    low2 = copy.deepcopy(low)
+    low2["admissible_campaign_ids"] = admitted[:2]
+    with pytest.raises(PB.BatchError, match="three"):
+        PB.validate_pins(low2, roster=roster)
+
+    # Three-arm batch pair check covers F/X, F/L and X/L and reports the three arms.
+    PT._patch_preconditions(monkeypatch)
+    out = tmp_path / "batch-three-fake"
+    result = PB.run_batch(
+        roster_path, pins_path, out, job_id="fake-three-1",
+        observed=_observed(pins["d3"]),
+        campaign_runner=PT._fake_runner_factory(), clock=lambda: 0.0)
+    assert result["status"] == "COMPLETE", result
+    assert result["campaigns_total"] == 3 and result["campaigns_completed"] == 3
+    assert result["pair_checks"][0]["arms"] == ["F", "X", "L"]
+    assert result["pair_checks"][0]["status"] == "pass"
+
+    # An L-only mismatch stops the start even though F and X agree.
+    base_runner = PT._fake_runner_factory()
+
+    def bad_runner(manifest_path, attempt_dir, **kw):
+        terminal = base_runner(manifest_path, attempt_dir, **kw)
+        doc = json.loads(Path(manifest_path).read_text())
+        if doc["a4"]["arm"] == "L":
+            cdir = (Path(attempt_dir) / "chunk" / "campaigns"
+                    / doc["a4"]["start"]["campaign_id"])
+            path = cdir / "a4_ledger.jsonl"
+            rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+            rows[0]["record"]["prefix_sha256"] = "e" * 64
+            path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows))
+        return terminal
+
+    out2 = tmp_path / "batch-three-bad"
+    result2 = PB.run_batch(
+        roster_path, pins_path, out2, job_id="fake-three-2",
+        observed=_observed(pins["d3"]), campaign_runner=bad_runner, clock=lambda: 0.0)
+    assert result2["status"] == "SCIENCE_STOP"
+    assert result2["stop_reason"] == "pair_check:history_mismatch"
+    assert result2["campaigns_completed"] == 3
+    assert result2["pair_checks"][0]["arms"] == ["F", "X", "L"]
+
+    # An L retry is included in the cached attempts key: its second attempt is checked.
+    stop_runner = PT._fake_runner_factory(
+        lambda **kw: ("INFRASTRUCTURE_STOP", "SidecarLost: simulated"))
+    ok_runner = PT._fake_runner_factory()
+
+    def retry_runner(manifest_path, attempt_dir, **kw):
+        doc = json.loads(Path(manifest_path).read_text())
+        if doc["a4"]["arm"] == "L" and int(kw["attempt"]) == 1:
+            return stop_runner(manifest_path, attempt_dir, **kw)
+        terminal = ok_runner(manifest_path, attempt_dir, **kw)
+        if doc["a4"]["arm"] == "L":
+            cdir = (Path(attempt_dir) / "chunk" / "campaigns"
+                    / doc["a4"]["start"]["campaign_id"])
+            path = cdir / "a4_ledger.jsonl"
+            rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+            rows[0]["record"]["prefix_sha256"] = "e" * 64
+            path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows))
+        return terminal
+
+    out3 = tmp_path / "batch-three-retry"
+    result3 = PB.run_batch(
+        roster_path, pins_path, out3, job_id="fake-three-3",
+        observed=_observed(pins["d3"]), campaign_runner=retry_runner, clock=lambda: 0.0)
+    assert result3["status"] == "SCIENCE_STOP"
+    assert result3["stop_reason"] == "pair_check:history_mismatch"
 
 
 def test_batch_rejects_template_stage_mismatch_and_confirmation_requires_three_arms(tmp_path, monkeypatch):
