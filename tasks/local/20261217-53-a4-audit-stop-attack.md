@@ -11,3 +11,7 @@ List everything reachable at once with trigger, consequence and smallest remedy.
 ## Addendum 1, 15:39 CET. The commit: `61499926743081aa83d500a1870dc566721a8db9`, branch `coord-20261217-53-a4-audit-stop`
 
 Start now. My own tests are in `r1/tests/test_a4_v9_stop.py` (24); look for what they miss. Report as soon as the list is complete.
+
+## Coordinator, 16:00 CET: 51689d645 accepted; the candidate stays
+
+Judgement per finding: `reports/20261217-53-a4-audit-stop/README.md`. Finding 2 does not hold: your test replaced `run_config`; the real one breaks before it raises, shown with the real worker. A stub must do what the replaced code does; please check the source line by line before you build one. Findings 1, 3, 4, 5 are advice. Put them on the confirmation branch of card -50 (after merging 614999267 into it), with your tests for them, affected tests only, no full suite. Not urgent.
