@@ -25,7 +25,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | **`local/20261217-25` pair check, two gaps**, with `local/20261217-23` selector consistency check in one suite | accepted and on main: … -20, -21, -24 (a54fc5bd1); -22 selector check (no code) |
 | **Compute** | **`compute/20261217-27` part 2: scripts, real-worker check now; final pins and one scripted run after local -25**; copy of the 27 Kev fits (running, attempt 2); selector after local -23 | accepted: … -23, -24, -25, -27 part 1; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
-| **Writer** | **`writer/20261217-09` anonymous supplement, first assembly** (`-06` is a wording guard for M1) | accepted: -01 … -05, -07, -08 (manuscript main 3e124b6, ICML 2027 kit) |
+| **Writer** | nothing open (`-06` is a wording guard for M1). Next: results of §4A, L1, M1. Open for the supplement: full anonymous copies of the companion, the amendment and the diagnostics, or other citations | accepted: -01 … -05, -07, -08, -09 (manuscript main 5f60a12; supplement stays local) |
 | **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
