@@ -1,0 +1,16 @@
+2026-12-17T08:16:05Z DEPLOY_START expect=0792d6e6966140ab89849554e299e3f908c8e272
+2026-12-17T08:16:22Z PREFLIGHT_OK
+2026-12-17T08:16:55Z BUNDLE_A_UPLOADED bytes=122880
+2026-12-17T08:17:09Z INPUT_COPY rc=0 out=b'{"ok": true, "model_files": 13, "cache_files": 25}\n' err=b' is not using a post-quantum key exchange algorithm.\r\n** This session may be vulnerable to "store now, decrypt later" attacks.\r\n** The server may need to be upgraded. See https://openssh.com/pq.html\r\n'
+2026-12-17T08:17:23Z INPUT_COPY_VERIFIED
+2026-12-17T08:17:23Z STATIC_A_STREAM_START
+2026-12-17T08:20:12Z STATIC_A rc=0 out=b'STATIC_OK\n' err=b' is not using a post-quantum key exchange algorithm.\r\n** This session may be vulnerable to "store now, decrypt later" attacks.\r\n** The server may need to be upgraded. See https://openssh.com/pq.html\r\n'
+2026-12-17T08:20:34Z FINISH_A_LAUNCHED rc=0 b'pane=%0 pid=4033558\n' b'w, decrypt later" attacks.\r\n** The server may need to be upgraded. See https://openssh.com/pq.html\r\n'
+2026-12-17T08:21:45Z FINISH_A_DONE rc=0
+2026-12-17T08:21:45Z PREP_AND_WRAPPER_A_OK prep_checks=42
+2026-12-17T08:21:48Z STATIC_B_STREAM_START
+2026-12-17T08:21:51Z STATIC_B_STREAM_DONE
+2026-12-17T08:30:21Z FINISH_B rc=0 err_tail=''
+2026-12-17T08:30:21Z FINISH_B_VERIFIED
+2026-12-17T08:30:41Z DEPLOY_ALL_DONE
+2026-12-17T08:30:41Z DEPLOY_STOP 0

@@ -1,0 +1,204 @@
+[2026-12-17T08:25:48Z] copying real root /dev/shm/pbc-20261217-39-staging -> /tmp/pbc-20261217-39-rehearsal-v4-a2/root
+[2026-12-17T08:25:50Z] CHECK PASS wrapper_prod_allowlist_exact
+[2026-12-17T08:25:51Z] CHECK PASS wrapper_wrong_root_refused
+[2026-12-17T08:25:51Z] CHECK PASS start_services_model_path_local
+[2026-12-17T08:25:51Z] CHECK PASS start_services_clientdeps_check_present
+[2026-12-17T08:25:53Z] CHECK PASS test_src_head_matches_real_root
+[2026-12-17T08:25:53Z] CHECK PASS test_src_clean
+[2026-12-17T08:25:53Z] CHECK PASS launch_wrapper_digest_kept
+[2026-12-17T08:25:53Z] CHECK PASS lease_runner_digest_staged
+[2026-12-17T08:25:53Z] CHECK PASS stage_files_staged
+[2026-12-17T08:25:53Z] CHECK PASS clientdeps_folder_and_digest_list
+[2026-12-17T08:25:53Z] new digests {'a4_job.py': '4f4cb83bcd387202ba7364da77ee6108a8675b1f44aabb9251e8c368acd69efa', 'lease_runner.py': '409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26', 'a4_start_check.py': 'e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124', 'launch_wrapper.py': '4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713', 'scripts/resume_after_stop.sh': 'c3301d0296ef0866bdcdca2c0a2e87980862d0a72bb360cf5e20d34f4b90de70', 'scripts/run_audit.sh': 'b711be1304fb50739f8af46bd0148b335700bff2b3db8b19c6afbdd7ce23d752', 'scripts/start_services.sh': 'e2ce955465237cc03b1f92b4acd81166c91446ea3ab97dd516139bf7e92911b7', 'scripts/stop_services.sh': 'e11039888209eb048f4665849e57f4b42a5b8d8c64ce8b63d619cf6029619dc1', 'scripts/run_blinded_summary.sh': '70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2', 'scripts/start_first_pair.sh': '6ea01ab27bcfa834fcedcc16313066a1ff597795846bdf0464e5e29a7b47cd7c', 'scripts/start_continuation.sh': '6f05862ce90fafc9bcc1c388dc484fa5e0dd703928691e4b9bc6a19e978d7f00', 'scripts/make_publication_list.sh': '04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62', 'scripts/pair_hours_watchdog.py': '9316b152bf81a5f7587b7068a64f7531eebbba7e789a6cbf0b56b5f9d30e1d61', 'scripts/durable_copy.py': 'c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1', 'scripts/allocation_backstop.py': '2d38ca28e82d68b82f4a9bc929faa9ee2a36d9ebf7ba049005189401015489ef', 'scripts/allocation_common.py': '0184f55535530a5b96cab472d06fa41b5516bf688812906ad70c6dc8ec63474f', 'deploy/shim/sitecustomize.py': 'fb906516b282623374caae1035a25fcc8e13ee0063ba2230dcd62054d13e5598'}
+[2026-12-17T08:25:55Z] fake service endpoints proposer=http://127.0.0.1:31517/health sidecar={'url': 'http://127.0.0.1:2449', 'digest': 'dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f'}
+[2026-12-17T08:25:55Z] CHECK PASS test_roster_no_real_seed
+[2026-12-17T08:25:55Z] test roster 25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea start_block=[13000001, 13000056]
+[2026-12-17T08:25:55Z] first pair ids ['digits_mlp__s13000001:F', 'digits_mlp__s13000001:X']; fail target digits_mlp__s13000001:X attempt 1
+[2026-12-17T08:25:56Z] CHECK PASS test_pins_load
+[2026-12-17T08:25:56Z] CHECK PASS dryruns_counts_and_common_digests
+[2026-12-17T08:25:56Z] RUN 00a_no_service_record: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_first_pair.sh', 'test-job-24-no-service']
+[2026-12-17T08:26:16Z] DONE 00a_no_service_record: rc=1 elapsed=20.1s
+[2026-12-17T08:26:16Z] CHECK PASS 00a_no_service_record_returncode
+[2026-12-17T08:26:16Z] CHECK PASS planted_no_service_record_refused
+[2026-12-17T08:26:16Z] RUN 00a2_clientdeps_tamper_refused: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_services.sh']
+[2026-12-17T08:26:17Z] DONE 00a2_clientdeps_tamper_refused: rc=2 elapsed=0.2s
+[2026-12-17T08:26:17Z] CHECK PASS 00a2_clientdeps_tamper_refused_returncode
+[2026-12-17T08:26:17Z] CHECK PASS clientdeps_tamper_refused_before_services
+[2026-12-17T08:26:17Z] RUN 00b_start_services_a: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_services.sh']
+[2026-12-17T08:26:17Z] DONE 00b_start_services_a: rc=0 elapsed=0.7s
+[2026-12-17T08:26:17Z] CHECK PASS 00b_start_services_a_returncode
+[2026-12-17T08:26:17Z] CHECK PASS planted_start_services_records
+[2026-12-17T08:26:17Z] RUN 00c_one_of_two_service_records: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_first_pair.sh', 'test-job-24-one-service']
+[2026-12-17T08:26:30Z] DONE 00c_one_of_two_service_records: rc=1 elapsed=12.4s
+[2026-12-17T08:26:30Z] CHECK PASS 00c_one_of_two_service_records_returncode
+[2026-12-17T08:26:30Z] CHECK PASS planted_one_of_two_service_records_refused
+[2026-12-17T08:26:30Z] RUN 00d_dead_service_process: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_first_pair.sh', 'test-job-24-dead-service']
+[2026-12-17T08:26:42Z] DONE 00d_dead_service_process: rc=1 elapsed=12.0s
+[2026-12-17T08:26:42Z] CHECK PASS 00d_dead_service_process_returncode
+[2026-12-17T08:26:42Z] CHECK PASS planted_dead_service_process_refused
+[2026-12-17T08:26:42Z] RUN 00e_stop_services_a: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/stop_services.sh']
+[2026-12-17T08:26:42Z] DONE 00e_stop_services_a: rc=0 elapsed=0.7s
+[2026-12-17T08:26:42Z] CHECK PASS 00e_stop_services_a_returncode
+[2026-12-17T08:26:42Z] CHECK PASS planted_stop_services_records
+[2026-12-17T08:26:42Z] RUN 00f_start_services_main: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_services.sh']
+[2026-12-17T08:26:43Z] DONE 00f_start_services_main: rc=0 elapsed=0.7s
+[2026-12-17T08:26:43Z] CHECK PASS 00f_start_services_main_returncode
+[2026-12-17T08:26:44Z] CHECK PASS planted_start_services_records_main
+[2026-12-17T08:26:44Z] CHECK PASS fake_proposer_identity
+[2026-12-17T08:26:44Z] RUN 01_first_pair: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_first_pair.sh', 'test-job-23-first']
+[2026-12-17T08:27:10Z] DONE 01_first_pair: rc=0 elapsed=25.4s
+[2026-12-17T08:27:10Z] CHECK PASS 01_first_pair_returncode
+[2026-12-17T08:27:10Z] CHECK PASS observed_restored_after_first_pair
+[2026-12-17T08:27:10Z] CHECK PASS first_pair_pair_hours_before_recorded
+[2026-12-17T08:27:10Z] CHECK PASS lease_release_records_guardian_end
+[2026-12-17T08:27:10Z] CHECK PASS first_pair_attempt_layout
+[2026-12-17T08:27:10Z] CHECK PASS first_pair_batch_result
+[2026-12-17T08:27:10Z] CHECK PASS second_campaign_service_loss_retry
+[2026-12-17T08:27:10Z] RUN 02_resume_first_pair: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/resume_after_stop.sh', 'test-job-23-resume-first', 'first-pair']
+[2026-12-17T08:27:30Z] DONE 02_resume_first_pair: rc=0 elapsed=20.2s
+[2026-12-17T08:27:30Z] CHECK PASS 02_resume_first_pair_returncode
+[2026-12-17T08:27:30Z] CHECK PASS resume_first_pair_no_next_start
+[2026-12-17T08:27:30Z] CHECK PASS resume_first_pair_kept_campaign_terminals
+[2026-12-17T08:27:30Z] CHECK PASS observed_restored_after_resume_first
+[2026-12-17T08:27:30Z] CHECK PASS resume_first_pair_pair_hours_before_monotone
+[2026-12-17T08:27:30Z] CHECK PASS resume_first_start_check_receipt
+[2026-12-17T08:27:30Z] RUN 03_resume_full_early: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/resume_after_stop.sh', 'test-job-23-resume-full-early', 'full']
+[2026-12-17T08:27:43Z] DONE 03_resume_full_early: rc=1 elapsed=13.4s
+[2026-12-17T08:27:43Z] CHECK PASS 03_resume_full_early_returncode
+[2026-12-17T08:27:43Z] CHECK PASS resume_full_before_continuation_refused
+[2026-12-17T08:27:47Z] RUN 03b_continuation_without_first_pair_copy: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_continuation.sh', 'test-job-23-cont-blocked']
+[2026-12-17T08:27:59Z] DONE 03b_continuation_without_first_pair_copy: rc=1 elapsed=12.4s
+[2026-12-17T08:27:59Z] CHECK PASS 03b_continuation_without_first_pair_copy_returncode
+[2026-12-17T08:28:00Z] CHECK PASS continuation_refused_without_first_pair_copy
+[2026-12-17T08:28:00Z] CHECK PASS first_pair_copy_verified_both_sides
+[2026-12-17T08:28:00Z] RUN 04_continuation: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_continuation.sh', 'test-job-23-cont']
+[2026-12-17T08:28:16Z] DONE 04_continuation: rc=0 elapsed=15.8s
+[2026-12-17T08:28:16Z] CHECK PASS 04_continuation_returncode
+[2026-12-17T08:28:16Z] CHECK PASS continuation_four_campaigns
+[2026-12-17T08:28:16Z] CHECK PASS continuation_lost_proposer_one_retry
+[2026-12-17T08:28:16Z] CHECK PASS continuation_noop_edit_precondition
+[2026-12-17T08:28:16Z] CHECK PASS continuation_inactive_key_openml_skip
+[2026-12-17T08:28:16Z] CHECK PASS continuation_start_check_receipt
+[2026-12-17T08:28:16Z] CHECK PASS observed_restored_after_continuation
+[2026-12-17T08:28:16Z] CHECK PASS continuation_pair_hours_before_includes_earlier_jobs
+[2026-12-17T08:28:16Z] CHECK PASS batch_result_records_pair_hours_before
+[2026-12-17T08:28:16Z] CHECK PASS pins_and_wrappers_unchanged
+[2026-12-17T08:28:16Z] CHECK PASS durable_final_list_after_continuation
+[2026-12-17T08:28:16Z] RUN 04b_used_root_no_pair_hours: ['/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/launch_wrapper.py', 'batch', '--roster', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/roster.json', '--pins', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/pins-full.json', '--out', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/batch-output', '--job-id', 'test-job-23-used-no-ph']
+[2026-12-17T08:28:36Z] CHECK PASS used_root_without_pair_hours_before_refused
+[2026-12-17T08:28:36Z] RUN 04c_limit_hit: ['/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/lease_runner.py', '--pins', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/pins-full.json', '--observed', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/observed.json', '--lock-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/r1_locks', '--record-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/lease-records', '--job-id', 'test-job-23-limit-hit', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/launch_wrapper.py', 'batch', '--roster', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/roster.json', '--pins', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/pins-full.json', '--out', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/limit-batch', '--job-id', 'test-job-23-limit-hit']
+[2026-12-17T08:28:55Z] CHECK PASS limit_hit_halts_batch
+[2026-12-17T08:28:55Z] RUN 04d_limit_hit_ack: ['/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/lease_runner.py', '--pins', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/pins-full.json', '--observed', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/observed.json', '--lock-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/r1_locks', '--record-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/lease-records', '--job-id', 'test-job-23-limit-hit-ack', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/launch_wrapper.py', 'batch', '--roster', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/roster.json', '--pins', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/pins-full.json', '--out', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/limit-batch', '--job-id', 'test-job-23-limit-hit-ack', '--acknowledge-stop', 'e7de6e43d0477031d2c8bcc9019e7b9b75ba772aed84e38d1620d13886121ccc', '--pair-hours-before', '0.0']
+[2026-12-17T08:29:08Z] CHECK PASS limit_hit_ack_does_not_release
+[2026-12-17T08:29:08Z] RUN 04e_pair_check_plant: ['/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/lease_runner.py', '--pins', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/pins-full.json', '--observed', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/observed.json', '--lock-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/r1_locks', '--record-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/lease-records', '--job-id', 'test-job-27-pair-plant', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/launch_wrapper.py', 'batch', '--roster', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/roster.json', '--pins', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/pins-full.json', '--out', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/pair-plant-out', '--job-id', 'test-job-27-pair-plant']
+[2026-12-17T08:29:31Z] CHECK PASS pair_check_measurement_mismatch_planted
+[2026-12-17T08:29:31Z] CHECK PASS observed_restored_after_pair_plant
+[2026-12-17T08:29:31Z] CHECK PASS pair_first_action_decision_change_passes
+[2026-12-17T08:29:31Z] RUN forecast_digests: ['/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/lease_runner.py', '--pins', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/pins-full.json', '--observed', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/observed.json', '--lock-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/r1_locks', '--record-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/lease-records', '--job-id', 'test-job-23-fd-01', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/launch_wrapper.py', 'job', 'forecast-digests', 'test-job-23-fd-01', '--out', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/forecast-digests.json']
+[2026-12-17T08:29:52Z] CHECK PASS forecast_digests_returncode
+[2026-12-17T08:29:52Z] CHECK PASS forecast_digests_file_metadata_only
+[2026-12-17T08:29:52Z] CHECK PASS observed_restored_after_forecast_digests
+[2026-12-17T08:29:52Z] CHECK PASS publication_commit_prepared
+[2026-12-17T08:29:52Z] RUN 05b_audit_local_commit_refused: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-23-audit-local', '--forecast-digests-commit', '5af96b8a1721d20ed3fd550b1a0b8c6ee281ab9c:reports/20261216-4a-pilot-stage-v3/forecast-digests.json']
+[2026-12-17T08:30:04Z] DONE 05b_audit_local_commit_refused: rc=1 elapsed=11.9s
+[2026-12-17T08:30:04Z] CHECK PASS 05b_audit_local_commit_refused_returncode
+[2026-12-17T08:30:04Z] CHECK PASS audit_local_only_commit_refused
+[2026-12-17T08:30:04Z] RUN 06a_audit_initial_refused: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-23-audit-initial-refused', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json']
+[2026-12-17T08:30:16Z] DONE 06a_audit_initial_refused: rc=1 elapsed=12.4s
+[2026-12-17T08:30:16Z] CHECK PASS 06a_audit_initial_refused_returncode
+[2026-12-17T08:30:16Z] CHECK PASS audit_initial_below_plan_refused
+[2026-12-17T08:30:16Z] RUN 06b_audit_initial_exact_complete: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-23-audit-exact', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json']
+[2026-12-17T08:30:33Z] DONE 06b_audit_initial_exact_complete: rc=0 elapsed=16.6s
+[2026-12-17T08:30:33Z] CHECK PASS 06b_audit_initial_exact_complete_returncode
+[2026-12-17T08:30:33Z] CHECK PASS audit_initial_exact_plan_complete
+[2026-12-17T08:30:33Z] CHECK PASS observed_restored_after_audit_exact
+[2026-12-17T08:30:33Z] RUN 06c_audit_interrupted_cpu_budget: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-23-audit-interrupted', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json']
+[2026-12-17T08:30:56Z] DONE 06c_audit_interrupted_cpu_budget: rc=2 elapsed=23.2s
+[2026-12-17T08:30:56Z] CHECK PASS 06c_audit_interrupted_cpu_budget_returncode
+[2026-12-17T08:30:56Z] CHECK PASS audit_interrupted_records_and_state
+[2026-12-17T08:30:56Z] CHECK PASS observed_restored_after_audit_interrupt
+[2026-12-17T08:30:56Z] RUN 06d_audit_repeat_fits_refused: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-23-audit-repeat-refused', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json', '--prior-audit-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/audit/test-job-23-audit-interrupted', '--repeat-cpu-seconds-bound', '130']
+[2026-12-17T08:31:08Z] DONE 06d_audit_repeat_fits_refused: rc=1 elapsed=11.8s
+[2026-12-17T08:31:08Z] CHECK PASS 06d_audit_repeat_fits_refused_returncode
+[2026-12-17T08:31:08Z] CHECK PASS audit_repeat_refused_remaining_fits
+[2026-12-17T08:31:08Z] RUN 06e_audit_repeat_state_only_admitted: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-23-audit-repeat-state', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json', '--prior-audit-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/audit/test-job-23-audit-state-only', '--repeat-cpu-seconds-bound', '130']
+[2026-12-17T08:31:24Z] DONE 06e_audit_repeat_state_only_admitted: rc=0 elapsed=16.0s
+[2026-12-17T08:31:24Z] CHECK PASS 06e_audit_repeat_state_only_admitted_returncode
+[2026-12-17T08:31:24Z] CHECK PASS audit_repeat_state_only_admitted
+[2026-12-17T08:31:24Z] RUN 06f_audit_repeat_admitted: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-23-audit-repeat-admitted', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json', '--prior-audit-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/audit/test-job-23-audit-interrupted', '--repeat-cpu-seconds-bound', '130']
+[2026-12-17T08:31:40Z] DONE 06f_audit_repeat_admitted: rc=0 elapsed=16.3s
+[2026-12-17T08:31:40Z] CHECK PASS 06f_audit_repeat_admitted_returncode
+[2026-12-17T08:31:40Z] CHECK PASS audit_records_complete_after_interrupted_repeat
+[2026-12-17T08:31:40Z] CHECK PASS observed_restored_after_audit_repeat
+[2026-12-17T08:31:40Z] RUN 06f2_second_whole_audit_repeat_refused: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-23-audit-second-repeat', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json', '--prior-audit-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/audit/test-job-23-audit-repeat-admitted', '--repeat-cpu-seconds-bound', '1']
+[2026-12-17T08:31:59Z] DONE 06f2_second_whole_audit_repeat_refused: rc=1 elapsed=18.8s
+[2026-12-17T08:31:59Z] CHECK PASS 06f2_second_whole_audit_repeat_refused_returncode
+[2026-12-17T08:31:59Z] CHECK PASS audit_second_whole_audit_repeat_refused
+[2026-12-17T08:31:59Z] RUN 06g_audit_repeat_cpu_refused: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-23-audit-repeat-cpu', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json', '--prior-audit-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/audit/test-job-23-audit-interrupted', '--repeat-cpu-seconds-bound', '100000']
+[2026-12-17T08:32:10Z] DONE 06g_audit_repeat_cpu_refused: rc=1 elapsed=11.2s
+[2026-12-17T08:32:10Z] CHECK PASS 06g_audit_repeat_cpu_refused_returncode
+[2026-12-17T08:32:10Z] CHECK PASS audit_repeat_cpu_bound_refused
+[2026-12-17T08:32:10Z] RUN 06h_audit_repeat_zero_fits_code_bound: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-23-audit-repeat-zero-bound', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json', '--prior-audit-dir', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/audit/test-job-23-audit-zero-prior']
+[2026-12-17T08:32:27Z] DONE 06h_audit_repeat_zero_fits_code_bound: rc=0 elapsed=16.2s
+[2026-12-17T08:32:27Z] CHECK PASS 06h_audit_repeat_zero_fits_code_bound_returncode
+[2026-12-17T08:32:27Z] CHECK PASS audit_repeat_zero_fits_uses_code_constant
+[2026-12-17T08:32:27Z] RUN 06i_audit_missing_thread_refused: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-27-audit-no-thread', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json']
+[2026-12-17T08:32:38Z] DONE 06i_audit_missing_thread_refused: rc=1 elapsed=11.4s
+[2026-12-17T08:32:38Z] CHECK PASS 06i_audit_missing_thread_refused_returncode
+[2026-12-17T08:32:38Z] CHECK PASS audit_missing_thread_pin_refused
+[2026-12-17T08:32:38Z] RUN 06j_audit_bad_cache_refused: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-27-audit-bad-cache', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json']
+[2026-12-17T08:32:49Z] DONE 06j_audit_bad_cache_refused: rc=1 elapsed=11.4s
+[2026-12-17T08:32:49Z] CHECK PASS 06j_audit_bad_cache_refused_returncode
+[2026-12-17T08:32:49Z] CHECK PASS audit_bad_cache_digest_refused
+[2026-12-17T08:32:49Z] RUN 06k_audit_real_harness_one_start: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_audit.sh', 'test-job-27-audit-real', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json', '--campaign', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01', '--campaign', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-02']
+[2026-12-17T08:34:19Z] DONE 06k_audit_real_harness_one_start: rc=0 elapsed=89.2s
+[2026-12-17T08:34:19Z] CHECK PASS 06k_audit_real_harness_one_start_returncode
+[2026-12-17T08:34:19Z] CHECK PASS audit_real_harness_one_start_complete
+[2026-12-17T08:34:19Z] CHECK PASS audit_seal_written
+[2026-12-17T08:34:19Z] RUN 07_summary: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/run_blinded_summary.sh', 'test-job-23-summary-01', '--audit-seal-commit', '227a575734818b650b679d5b0e77c6b67a037e2e:reports/20261217-30-rehearsal/audit-seal.json', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json', '--audits', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/audit/test-job-23-audit-repeat-admitted/out/audit_records.json', '--audit-sums', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/audit/test-job-23-audit-repeat-admitted/out/SHA256SUMS', '--roster', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/roster.json', '--plan', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/audit/test-job-23-audit-repeat-admitted/audit-plan.json', '--plan-sha256', 'ba977eaafe921c1c5661f89ec67de8227f93b4bc64774fa1000e7bf09b0407e5', '--constants', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/src/docs/r1/reports/d3_g2_20261127/d3_constants.json', '--constants-sha256', '4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93', '--pins', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/pins-full.json', '--out', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/summary.json']
+[2026-12-17T08:34:39Z] DONE 07_summary: rc=0 elapsed=20.8s
+[2026-12-17T08:34:39Z] CHECK PASS 07_summary_returncode
+[2026-12-17T08:34:39Z] CHECK PASS summary_degenerate_or_no_n
+[2026-12-17T08:34:39Z] RUN 07_publication_list: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/make_publication_list.sh', 'test-job-23-pub-01', '--out', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/publication-list.json', '--summary', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/summary.json']
+[2026-12-17T08:34:52Z] DONE 07_publication_list: rc=0 elapsed=12.8s
+[2026-12-17T08:34:52Z] CHECK PASS 07_publication_list_returncode
+[2026-12-17T08:34:52Z] CHECK PASS publication_entries_digest_metadata_only
+[2026-12-17T08:34:52Z] CHECK PASS publication_no_sealed_files
+[2026-12-17T08:34:52Z] CHECK PASS publication_no_outcome_value_by_content
+[2026-12-17T08:34:52Z] CHECK PASS publication_terminal_records_digests_only
+[2026-12-17T08:34:52Z] RUN 08_stop_services_main: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/stop_services.sh']
+[2026-12-17T08:34:53Z] DONE 08_stop_services_main: rc=0 elapsed=1.0s
+[2026-12-17T08:34:53Z] CHECK PASS 08_stop_services_main_returncode
+[2026-12-17T08:34:53Z] CHECK PASS stop_services_records_written
+[2026-12-17T08:34:53Z] RUN 09a_start_services_descendant: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_services.sh']
+[2026-12-17T08:34:54Z] DONE 09a_start_services_descendant: rc=0 elapsed=0.7s
+[2026-12-17T08:34:54Z] CHECK PASS 09a_start_services_descendant_returncode
+[2026-12-17T08:34:54Z] RUN 09b_descendant_hang: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/root/scripts/start_continuation.sh', 'test-job-27-descendant']
+[2026-12-17T08:35:01Z] DONE 09b_descendant_hang: rc=-9 elapsed=6.6s
+[2026-12-17T08:35:01Z] CHECK PASS 09b_descendant_hang_returncode
+[2026-12-17T08:35:02Z] CHECK PASS planted_descendant_limit_enforced
+[2026-12-17T08:35:02Z] CHECK PASS no_writes_under_real_root
+[2026-12-17T08:35:02Z] CHECK PASS no_real_roster_seed_used
+[2026-12-17T08:35:02Z] CHECK PASS resume_refused_more_than_10_unverified_pairs
+[2026-12-17T08:35:02Z] CHECK PASS resume_allowed_at_10_unverified_pairs
+[2026-12-17T08:35:03Z] CHECK PASS copy_b_final_list_verified
+[2026-12-17T08:35:03Z] RUN 11a_audit_copyB_one_byte_mismatch: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/scripts/run_audit.sh', 'test-job-30-audit-copyB-bad', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json']
+[2026-12-17T08:35:14Z] DONE 11a_audit_copyB_one_byte_mismatch: rc=1 elapsed=11.2s
+[2026-12-17T08:35:14Z] CHECK PASS 11a_audit_copyB_one_byte_mismatch_returncode
+[2026-12-17T08:35:14Z] CHECK PASS audit_copyB_one_byte_mismatch_refused
+[2026-12-17T08:35:14Z] RUN 11b_audit_copyB: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/scripts/run_audit.sh', 'test-job-30-audit-copyB', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json']
+[2026-12-17T08:35:30Z] DONE 11b_audit_copyB: rc=0 elapsed=16.3s
+[2026-12-17T08:35:30Z] CHECK PASS 11b_audit_copyB_returncode
+[2026-12-17T08:35:30Z] CHECK PASS audit_copyB_complete_without_record_rewrite
+[2026-12-17T08:35:30Z] RUN 11c_summary_copyB: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/scripts/run_blinded_summary.sh', 'test-job-30-summary-copyB', '--audit-seal-commit', '8cb2ff93ba74eff83690143f5ed6ab4189aac471:reports/20261217-30-rehearsal-copy-b/audit-seal.json', '--forecast-digests-commit', 'f4c2d2d2ef0f9c31f5145870166887dc3b976310:reports/20261216-4a-pilot-stage-v3/forecast-digests.json', '--audits', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/audit/test-job-30-audit-copyB/out/audit_records.json', '--audit-sums', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/audit/test-job-30-audit-copyB/out/SHA256SUMS', '--roster', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/roster.json', '--plan', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/audit/test-job-30-audit-copyB/audit-plan.json', '--plan-sha256', 'd78cc0a54cbf4f26344a0c5a469e570beb27c4de226b6afd6aa6894b6371770d', '--constants', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/src/docs/r1/reports/d3_g2_20261127/d3_constants.json', '--constants-sha256', '4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93', '--pins', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/pins-full.json', '--out', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/summary.json']
+[2026-12-17T08:35:51Z] DONE 11c_summary_copyB: rc=0 elapsed=20.2s
+[2026-12-17T08:35:51Z] CHECK PASS 11c_summary_copyB_returncode
+[2026-12-17T08:35:51Z] CHECK PASS summary_copyB_works_from_another_path
+[2026-12-17T08:35:51Z] RUN 11d_publication_list_copyB: ['bash', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/scripts/make_publication_list.sh', 'test-job-30-publication-copyB', '--out', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/publication-list.json', '--summary', '/tmp/pbc-20261217-39-rehearsal-v4-a2/copyB/summary.json']
+[2026-12-17T08:36:03Z] DONE 11d_publication_list_copyB: rc=0 elapsed=12.8s
+[2026-12-17T08:36:03Z] CHECK PASS 11d_publication_list_copyB_returncode
+[2026-12-17T08:36:03Z] CHECK PASS publication_list_copyB_works_from_another_path
+[2026-12-17T08:36:03Z] CHECK PASS real_manager_client_campaigns_used
+[2026-12-17T08:36:03Z] CHECK PASS real_manager_client_http_posts_observed
+[2026-12-17T08:36:03Z] CHECK PASS real_audit_worker_used_for_one_start
+[2026-12-17T08:36:04Z] RESULT ok=True failures=[]

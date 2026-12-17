@@ -1,0 +1,58 @@
+{
+ "copied_utc": "2026-12-17T08:17:09Z",
+ "data_cache": {
+  "destination": "/var/tmp/pbc-20261217-39-a4/data_cache_20261127T134927Z",
+  "file_count": 25,
+  "files": {
+   "MANIFEST.json": "1987cc004aba9ead9705788d98cf05720855c5c0977be5c8eb3404f375382c21",
+   "openml_breast_w/data_cache/openml/openml.org/api/v1/json/data/15.gz": "cb26cf4e40a458755904b3c352f8a4c2999b351e99d4aa601bf24dfa9ea6218c",
+   "openml_breast_w/data_cache/openml/openml.org/api/v1/json/data/features/15.gz": "1e4e9bde58de5a0d5a73f3f93f0936127b3955ea82d4d292c7758905cd7e6afe",
+   "openml_breast_w/data_cache/openml/openml.org/api/v1/json/data/qualities/15.gz": "4cd39e8a587524689c2af511faf3e9c40681200684b9df989138dfbf91be8e6b",
+   "openml_breast_w/data_cache/openml/openml.org/data/v1/download/52350/breast-w.arff.gz": "36a2d26d306496b7c49702ff8b0706f0c9b25a60c34834e8dbed5570a247a7eb",
+   "openml_climate/data_cache/openml/openml.org/api/v1/json/data/1467.gz": "25cfdcc1c39553b9bf19880c94bedac38fe786531aab353f2f2f98e5b670d200",
+   "openml_climate/data_cache/openml/openml.org/api/v1/json/data/features/1467.gz": "7a41a5b67099a8d359418818fc385fb590177ab361d7dfdfb7e55a3f4d644abf",
+   "openml_climate/data_cache/openml/openml.org/api/v1/json/data/qualities/1467.gz": "31461c4e67d0cf61d222d7398f3b4e4f8574c45718a38f83cf6362ecf0d374a3",
+   "openml_climate/data_cache/openml/openml.org/data/v1/download/1586232/climate-model-simulation-crashes.arff.gz": "546d28eee560aa22dedae290e8b06956e30a9719ab1fcff34749da79df78b021",
+   "openml_credit_approval/data_cache/openml/openml.org/api/v1/json/data/29.gz": "fd779d27c58cd6363ba522a0b7626e03b0e210c5a88931f072f34142fb848696",
+   "openml_credit_approval/data_cache/openml/openml.org/api/v1/json/data/features/29.gz": "e2a8e5817d92b75c1f558cade3f6e87d471e3d3f83c80a3df0adeb3f71da171f",
+   "openml_credit_approval/data_cache/openml/openml.org/api/v1/json/data/qualities/29.gz": "cc4bd47df3af3c67780961c515b080dcf3365a72e2aa2741f883ad4c49d2d368",
+   "openml_credit_approval/data_cache/openml/openml.org/data/v1/download/29/credit-approval.arff.gz": "b21f01872e3db3d90f775be77e431ccd3bfd96555ad09bcea49fcd558bb4fc4a",
+   "openml_ionosphere/data_cache/openml/openml.org/api/v1/json/data/59.gz": "149172dcb0858cdcb8b0528df08c196971a344056cf4ac226931a78bf79c297a",
+   "openml_ionosphere/data_cache/openml/openml.org/api/v1/json/data/features/59.gz": "934d0e0c476d100a2136acbac3a6af624dc12d188fbfa2b5cb7c8d7843082d80",
+   "openml_ionosphere/data_cache/openml/openml.org/api/v1/json/data/qualities/59.gz": "02ee7c459940239e3ef1ae70872d41f342798a8283e87b9871a065d7c8c06770",
+   "openml_ionosphere/data_cache/openml/openml.org/data/v1/download/59/ionosphere.arff.gz": "40b4580d51a1815c9d1bea32cc579d523ea98af8c80a06a345e192729359644e",
+   "openml_sonar/data_cache/openml/openml.org/api/v1/json/data/40.gz": "fd679e53c671e37acc9efe8b8f0040b44914d43d3f3c7716fd384c56c3b5f7c9",
+   "openml_sonar/data_cache/openml/openml.org/api/v1/json/data/features/40.gz": "4bfe8c4ca6d99fabb7e2357d7cf2ee5da46a9bdd184013f4ca6e21a73e26a2ab",
+   "openml_sonar/data_cache/openml/openml.org/api/v1/json/data/qualities/40.gz": "226199076d1c89257acac3998069ca36903adc34714f61bbc8e6a030b611a0e2",
+   "openml_sonar/data_cache/openml/openml.org/data/v1/download/40/sonar.arff.gz": "ac2f259b7e3260420864679f42b38b284439ee0ea4a14b564a529877fa3cbdc4",
+   "openml_wdbc/data_cache/openml/openml.org/api/v1/json/data/1510.gz": "1f716d540410147d1d9a8b8f2b2744cd53123c94f55c03783b21751829e1299d",
+   "openml_wdbc/data_cache/openml/openml.org/api/v1/json/data/features/1510.gz": "a9d031597c751ddd54103193e88752a3b3191e2ec4d7e5f05273cac3ed81422a",
+   "openml_wdbc/data_cache/openml/openml.org/api/v1/json/data/qualities/1510.gz": "0ca29f965573f2fe4afb27a1124fa2332d192972704e2c5e63526d56bfa5b3ec",
+   "openml_wdbc/data_cache/openml/openml.org/data/v1/download/1592318/wdbc.arff.gz": "a125a5361a0e4920ef962332a1b5670e21d7b518a2b49b1bd2b96c102e3cdf09"
+  },
+  "source": "/var/tmp/pbc-20261217-30-a4/data_cache_20261127T134927Z",
+  "verified_utc": "2026-12-17T08:17:09Z"
+ },
+ "model": {
+  "all_equal_d3c_deployment_pins": true,
+  "destination": "/var/tmp/pbc-20261217-39-a4/models/qwen3.5-4b-base",
+  "files": {
+   ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+   "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+   "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+   "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+   "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+   "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+   "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+   "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+   "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+   "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+   "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+   "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+   "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "source": "/var/tmp/pbc-20261217-30-a4/models/qwen3.5-4b-base",
+  "verified_utc": "2026-12-17T08:17:09Z"
+ },
+ "source_run_root": "/var/tmp/pbc-20261217-30-a4"
+}

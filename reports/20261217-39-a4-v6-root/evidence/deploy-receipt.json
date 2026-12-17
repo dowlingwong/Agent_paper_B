@@ -1,0 +1,27 @@
+{
+ "alias_on_deepthought": "/var/tmp/pbc-20261217-39-a4",
+ "clientdeps_files": 2000,
+ "code_commit": "0792d6e6966140ab89849554e299e3f908c8e272",
+ "copy_host": "deepthought",
+ "copy_root": "/work/dwong/pbc-20261217-39-a4/campaign-copy",
+ "data_cache_files": 25,
+ "deployed_utc": "2026-12-17T08:30:41Z",
+ "final_digests_sha256": "46bda1a156190f948fcd6d95aafbe12217be92cdb6123faeb9929dbd2ee2873e",
+ "model_files_verified": 13,
+ "prep_checks": 42,
+ "prep_errors": [],
+ "root_entries_sha256": "084b44ba37ec52af03cba8cd462fcaaafdb03b453bca9cfc19b4418f8d2fc4a4",
+ "run_host": "deepthought2",
+ "run_root": "/var/tmp/pbc-20261217-39-a4",
+ "schema": "paperb_compute_a4_v6_root_deploy/v1",
+ "task": "compute/20261217-39",
+ "wrapper_a": {
+  "client_versions": 23,
+  "durable_root": "/var/tmp/pbc-20261217-39-a4",
+  "ok": true
+ },
+ "wrapper_b": {
+  "durable_root": "/work/dwong/pbc-20261217-39-a4/campaign-copy",
+  "ok": true
+ }
+}
