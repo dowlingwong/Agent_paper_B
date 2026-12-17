@@ -1,0 +1,82 @@
+{
+ "allowed_fields": [
+  "code_commit",
+  "durable_root_storage.checked_utc",
+  "durable_root_storage.free_bytes",
+  "durable_root_storage.free_entries",
+  "storage.checked_utc",
+  "storage.free_bytes",
+  "storage.free_entries"
+ ],
+ "diffs": [
+  {
+   "changed": {
+    "code_commit": {
+     "new": "37c2a3100ae38a81c36655b3a7821de93fb7aebc",
+     "old": "137dadabdb5e2ea91712a35143f444ee1f440932"
+    },
+    "durable_root_storage.checked_utc": {
+     "new": "2026-12-17T11:00:31Z",
+     "old": "2026-12-17T09:05:38Z"
+    },
+    "durable_root_storage.free_bytes": {
+     "new": 602766684160,
+     "old": 605605429248
+    },
+    "durable_root_storage.free_entries": {
+     "new": 492897339,
+     "old": 493693834
+    },
+    "storage.checked_utc": {
+     "new": "2026-12-17T11:00:31Z",
+     "old": "2026-12-17T09:05:38Z"
+    },
+    "storage.free_bytes": {
+     "new": 602766684160,
+     "old": 605605429248
+    },
+    "storage.free_entries": {
+     "new": 492897339,
+     "old": 493693834
+    }
+   },
+   "file": "pins-full.json",
+   "unchanged_scientific": "all other leaf fields equal"
+  },
+  {
+   "changed": {
+    "code_commit": {
+     "new": "37c2a3100ae38a81c36655b3a7821de93fb7aebc",
+     "old": "137dadabdb5e2ea91712a35143f444ee1f440932"
+    },
+    "durable_root_storage.checked_utc": {
+     "new": "2026-12-17T11:00:31Z",
+     "old": "2026-12-17T09:05:38Z"
+    },
+    "durable_root_storage.free_bytes": {
+     "new": 602766684160,
+     "old": 605605429248
+    },
+    "durable_root_storage.free_entries": {
+     "new": 492897339,
+     "old": 493693834
+    },
+    "storage.checked_utc": {
+     "new": "2026-12-17T11:00:31Z",
+     "old": "2026-12-17T09:05:38Z"
+    },
+    "storage.free_bytes": {
+     "new": 602766684160,
+     "old": 605605429248
+    },
+    "storage.free_entries": {
+     "new": 492897339,
+     "old": 493693834
+    }
+   },
+   "file": "pins-first-pair.json",
+   "unchanged_scientific": "all other leaf fields equal"
+  }
+ ],
+ "expected_commit": "37c2a3100ae38a81c36655b3a7821de93fb7aebc"
+}

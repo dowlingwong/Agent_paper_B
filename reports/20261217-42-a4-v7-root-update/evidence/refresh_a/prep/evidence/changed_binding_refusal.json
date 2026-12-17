@@ -1,0 +1,5 @@
+{
+ "error": "input binding file x_model sha256 d4a584f0bfbc607214063dc0ad3cac6eba67b0a9f52f8fb00fdff844f86c95fe differs from pinned cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d at /var/tmp/pbc-20261217-42-add5-refresh-a1/prep/tmp/x_model_changed.json",
+ "error_type": "RunnerError",
+ "refused": true
+}

@@ -1,0 +1,14 @@
+[
+ {
+  "arm": "F",
+  "campaign_id": "digits_mlp__s11000001",
+  "manifest_sha256": "126c5b8cd24bbd7775594438ea07be68b2b88b24f268216eff08ba8375f38a69",
+  "order": 0
+ },
+ {
+  "arm": "X",
+  "campaign_id": "digits_mlp__s11000001",
+  "manifest_sha256": "576e46f4b366c8ad0730dd427b6f7f5235ef44e2278243ab3b23f3f71c7e4d0a",
+  "order": 1
+ }
+]

@@ -1,0 +1,5 @@
+{
+ "error": "the declared lease is not held (observed lease must be true)",
+ "error_type": "ChunkStop",
+ "refused": true
+}

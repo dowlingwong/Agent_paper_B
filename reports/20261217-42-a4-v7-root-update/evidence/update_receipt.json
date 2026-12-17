@@ -1,0 +1,152 @@
+{
+ "code_commit": "37c2a3100ae38a81c36655b3a7821de93fb7aebc",
+ "deployed_sha256": {
+  "a4_job.py": "c60630f6d0231b4407ccfec779f15bdd4c1640ea99a77cb68d5828084cd5498e",
+  "scripts/allocation_backstop.py": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872",
+  "scripts/allocation_common.py": "08ec6b13503c697dbfc73a06ed883e9e4f34b85fc4082309c21493fd5013cc35",
+  "scripts/pair_hours_watchdog.py": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1"
+ },
+ "final_sha256_static_a_equals_b": true,
+ "final_sha256_txt_sha256": "d7fba8d28234ed6dd6ece7123d6b13aa5abbe5150e9ab909e32cdf7cda73ea9d",
+ "jobs": {
+  "A_refresh": "tmux:pbc-20261217-42-add5-refresh-a1 (deepthought2), rc=0",
+  "B_refresh": "tmux:pbc-20261217-42-add5-refresh-b2 (deepthought), rc=0",
+  "B_refresh_failed_attempt": "tmux:pbc-20261217-42-add5-refresh-b1 (deepthought), rc=2 STOP pins_not_supplied before root changes, preserved"
+ },
+ "manifest_counts": {
+  "A_first_rows": 2,
+  "A_full_rows": 112
+ },
+ "manifest_digest_files_sha256": {
+  "A_first": "8621385e5739e8a545ff14feeb40fe17d0ae817f97f9888e1da4af6232a4bd4c",
+  "A_full": "e67046aa906e0640dc18dea449fc8c095bdde4216cc351e4e9aae76c9f915cda",
+  "B_first": "f0ecfc083c782dcbfe7398d4d5521090b66fc7fb5c3c789ec794ebc2d436ed7f",
+  "B_full": "517ed17c8c156515620b4e8cb61e2f1df5ec8abf75a74e826f1b6b89d2f3ffc9"
+ },
+ "manifest_digest_note": "A and B manifest_sha256 values differ because load_pins resolves /var/tmp alias to /work on deepthought for B dryrun; pins bytes and static digests are identical.",
+ "pin_diff": {
+  "allowed_fields": [
+   "code_commit",
+   "durable_root_storage.checked_utc",
+   "durable_root_storage.free_bytes",
+   "durable_root_storage.free_entries",
+   "storage.checked_utc",
+   "storage.free_bytes",
+   "storage.free_entries"
+  ],
+  "diffs": [
+   {
+    "changed": {
+     "code_commit": {
+      "new": "37c2a3100ae38a81c36655b3a7821de93fb7aebc",
+      "old": "137dadabdb5e2ea91712a35143f444ee1f440932"
+     },
+     "durable_root_storage.checked_utc": {
+      "new": "2026-12-17T11:00:31Z",
+      "old": "2026-12-17T09:05:38Z"
+     },
+     "durable_root_storage.free_bytes": {
+      "new": 602766684160,
+      "old": 605605429248
+     },
+     "durable_root_storage.free_entries": {
+      "new": 492897339,
+      "old": 493693834
+     },
+     "storage.checked_utc": {
+      "new": "2026-12-17T11:00:31Z",
+      "old": "2026-12-17T09:05:38Z"
+     },
+     "storage.free_bytes": {
+      "new": 602766684160,
+      "old": 605605429248
+     },
+     "storage.free_entries": {
+      "new": 492897339,
+      "old": 493693834
+     }
+    },
+    "file": "pins-full.json",
+    "unchanged_scientific": "all other leaf fields equal"
+   },
+   {
+    "changed": {
+     "code_commit": {
+      "new": "37c2a3100ae38a81c36655b3a7821de93fb7aebc",
+      "old": "137dadabdb5e2ea91712a35143f444ee1f440932"
+     },
+     "durable_root_storage.checked_utc": {
+      "new": "2026-12-17T11:00:31Z",
+      "old": "2026-12-17T09:05:38Z"
+     },
+     "durable_root_storage.free_bytes": {
+      "new": 602766684160,
+      "old": 605605429248
+     },
+     "durable_root_storage.free_entries": {
+      "new": 492897339,
+      "old": 493693834
+     },
+     "storage.checked_utc": {
+      "new": "2026-12-17T11:00:31Z",
+      "old": "2026-12-17T09:05:38Z"
+     },
+     "storage.free_bytes": {
+      "new": 602766684160,
+      "old": 605605429248
+     },
+     "storage.free_entries": {
+      "new": 492897339,
+      "old": 493693834
+     }
+    },
+    "file": "pins-first-pair.json",
+    "unchanged_scientific": "all other leaf fields equal"
+   }
+  ],
+  "expected_commit": "37c2a3100ae38a81c36655b3a7821de93fb7aebc"
+ },
+ "pins": {
+  "first_pair_equals_b": true,
+  "first_pair_sha256": "f0a48f4bfd1a525b5d44c6ca26e41e6ab55b1429ffc4623c6a38f25edad42b0b",
+  "full_equals_b": true,
+  "full_sha256": "868529513153f9eb99a3dca49c3801904ed6a530f2cfb706d44cf038acce84d1",
+  "old_first_pair_sha256": "ce92e7518dd8cdb10907bc7514dbdfc875eea952642963d3e95770a4228751a6",
+  "old_full_sha256": "63833d1908d5b05cd03f6926c3aa6189c34ab782af581f790ed8ba3762129580"
+ },
+ "prep": {
+  "A": {
+   "checks": 42,
+   "errors": [],
+   "ok": true
+  },
+  "B": {
+   "checks": 43,
+   "errors": [],
+   "ok": true
+  }
+ },
+ "roots": {
+  "A": {
+   "host": "deepthought2",
+   "path": "/var/tmp/pbc-20261217-39-a4"
+  },
+  "B": {
+   "alias": "/var/tmp/pbc-20261217-39-a4",
+   "host": "deepthought",
+   "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy"
+  }
+ },
+ "task": "compute/20261217-42 addendum 5 item 1",
+ "utc": "2026-12-17T11:03:26Z",
+ "wrapper": {
+  "A": {
+   "durable_root": "/var/tmp/pbc-20261217-39-a4",
+   "ok": true
+  },
+  "B": {
+   "durable_root": "/work/dwong/pbc-20261217-39-a4/campaign-copy",
+   "ok": true
+  }
+ }
+}

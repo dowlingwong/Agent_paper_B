@@ -1,0 +1,674 @@
+[
+ {
+  "arm": "F",
+  "campaign_id": "digits_mlp__s11000001",
+  "manifest_sha256": "fe1d95e2f7ba30b75b0b2614548643d0be4de52234cb0c8b5ecbb6d525fd3a3b",
+  "order": 0
+ },
+ {
+  "arm": "X",
+  "campaign_id": "digits_mlp__s11000001",
+  "manifest_sha256": "ce397ddc0928fd0a9f072d344d5ff221271584ea7d2496301e23528308a9b5a7",
+  "order": 1
+ },
+ {
+  "arm": "F",
+  "campaign_id": "digits_mlp__s11000002",
+  "manifest_sha256": "151a01473fbb9516a0039ef4263007e978cef37ea9d7e492a333be519da38452",
+  "order": 2
+ },
+ {
+  "arm": "X",
+  "campaign_id": "digits_mlp__s11000002",
+  "manifest_sha256": "fb56a0df9b825ada8a68eaaa653b0801dea4f57b0efb46509b96abbed84cbdb6",
+  "order": 3
+ },
+ {
+  "arm": "X",
+  "campaign_id": "digits_mlp__s11000003",
+  "manifest_sha256": "766a94033874605e5278e700c7dc1da6232ccb8e3306f3c4c6210f722d3ea567",
+  "order": 4
+ },
+ {
+  "arm": "F",
+  "campaign_id": "digits_mlp__s11000003",
+  "manifest_sha256": "712a4902b3849d7e08ef68cdf91701d73ed19460c25c5961edb1817987e239c9",
+  "order": 5
+ },
+ {
+  "arm": "X",
+  "campaign_id": "digits_mlp__s11000004",
+  "manifest_sha256": "0b14bd5fff126a7e9a38f00bc1c0fd271fe3a478620e4e2c2f38d6078e12d378",
+  "order": 6
+ },
+ {
+  "arm": "F",
+  "campaign_id": "digits_mlp__s11000004",
+  "manifest_sha256": "6045587ca5e09dc368d10525266cdb481c94a8c4bd30c7d1b216bd5b1445f73b",
+  "order": 7
+ },
+ {
+  "arm": "X",
+  "campaign_id": "digits_mlp__s11000005",
+  "manifest_sha256": "9bd6ecff3f4dcf847fc66017c39d5389f986083b1d52b244789b3d0ca694985f",
+  "order": 8
+ },
+ {
+  "arm": "F",
+  "campaign_id": "digits_mlp__s11000005",
+  "manifest_sha256": "97f92851f193136116179df919de0740a289fa3ccb02f6e37e861ae3b180d955",
+  "order": 9
+ },
+ {
+  "arm": "X",
+  "campaign_id": "digits_mlp__s11000006",
+  "manifest_sha256": "307ea0336fd5f1fcd37a0bf475e88027784a431d54d8e0572be7674ccd376e16",
+  "order": 10
+ },
+ {
+  "arm": "F",
+  "campaign_id": "digits_mlp__s11000006",
+  "manifest_sha256": "0d5285d3b65eebd72fef7fe9c57647f13f03bac6b8659d325d1df5772a784eec",
+  "order": 11
+ },
+ {
+  "arm": "F",
+  "campaign_id": "digits_mlp__s11000007",
+  "manifest_sha256": "2da6ebfc05744fdd61123fb92ec38ad9af99848b43f106a08769a14615b1eaba",
+  "order": 12
+ },
+ {
+  "arm": "X",
+  "campaign_id": "digits_mlp__s11000007",
+  "manifest_sha256": "fc14adc5e606a3d7e752c39d9da5fa5af5aadcf1b8c98e17643cbf74225c6151",
+  "order": 13
+ },
+ {
+  "arm": "F",
+  "campaign_id": "digits_mlp__s11000008",
+  "manifest_sha256": "9b680753c37c1893bc74dd1b9c57d348e4670af98268ead6b46e4373665123bd",
+  "order": 14
+ },
+ {
+  "arm": "X",
+  "campaign_id": "digits_mlp__s11000008",
+  "manifest_sha256": "bb75862152937e320dbe817648bbb307dd9dc63cca80c296b6f6c9082ffab89b",
+  "order": 15
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_breast_w__s11000009",
+  "manifest_sha256": "408926d04b1a6eee7bd295c0526318f3b2cba28461bbf0bf0ea82b00fe6fa63f",
+  "order": 16
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_breast_w__s11000009",
+  "manifest_sha256": "6b02cf08978705e7c58fafb13c1e12a6395652e7fdc8935ff127900545212e8e",
+  "order": 17
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_breast_w__s11000010",
+  "manifest_sha256": "2960dd23e23b00b96955906787b78d0ff50508d5a95aa0fc29be78b78a8ed72c",
+  "order": 18
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_breast_w__s11000010",
+  "manifest_sha256": "b2d683dfa40276e3d9a5cd64a7d5a853efee2bdfeefcc7a0c0094bd91ff5aff5",
+  "order": 19
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_breast_w__s11000011",
+  "manifest_sha256": "cb9f65145a2fad55ff33a9e4e8d77e1c81b810fa7d90fcec7eafe8da90b28ec8",
+  "order": 20
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_breast_w__s11000011",
+  "manifest_sha256": "3a67a2cd4d537547d4c423efce2685e2ffce47f279da574e87d495859d36aebc",
+  "order": 21
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_breast_w__s11000012",
+  "manifest_sha256": "692d13e43d8226646d991e572e8983c7a5dd2a1933dbb8eef7e4cb0406a50805",
+  "order": 22
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_breast_w__s11000012",
+  "manifest_sha256": "a265d8d0711c35373570cf34e49993571e8fccd068fe127ea2dd000e06392bdf",
+  "order": 23
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_breast_w__s11000013",
+  "manifest_sha256": "a849fdb062486a40005f73ddbad1f8ce94620faf8c368b8ddf6e730f50b6a36e",
+  "order": 24
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_breast_w__s11000013",
+  "manifest_sha256": "7d0a67e82030204577ac400e535a103bf07f79b39bc4a33a5cced9a39c3b5235",
+  "order": 25
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_breast_w__s11000014",
+  "manifest_sha256": "0c350c3ca3a6070e19b064440107ec7ff3dbf78bdad11a2909ad30d53fc2ece9",
+  "order": 26
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_breast_w__s11000014",
+  "manifest_sha256": "fbe5a21678c6b92b251a15c8d904ca57e01b2327172390019a0f6da96a2d5173",
+  "order": 27
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_breast_w__s11000015",
+  "manifest_sha256": "ec6ddd18059c7f2d670db28fb54dd6be52945bb2d1a7025f01e8fee046e9e391",
+  "order": 28
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_breast_w__s11000015",
+  "manifest_sha256": "c2c7f6a686e5e6a9fdb85f618c534c21a6d74c18897a26bcee382d79e9d024a5",
+  "order": 29
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_breast_w__s11000016",
+  "manifest_sha256": "cde5520ff9c7948bb2d38ef40454652a6ca295f9fa75f4c3dfe333d3175b12a2",
+  "order": 30
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_breast_w__s11000016",
+  "manifest_sha256": "3ebfe51745a1205d9d308dba06f80fe334d7131ffc97a55cb0887833a074727e",
+  "order": 31
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_climate__s11000017",
+  "manifest_sha256": "1d662c0d5939491d71681e931b837028189051f72a34944e7b1cfc916e54e055",
+  "order": 32
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_climate__s11000017",
+  "manifest_sha256": "e66c707968b4fc02d7890639e4c2b315757ba1674752686ed93ddab2c493f930",
+  "order": 33
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_climate__s11000018",
+  "manifest_sha256": "74593387408679a9168e7ddc7226628c1e42c3fc3eb2492b8bcff44405232a53",
+  "order": 34
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_climate__s11000018",
+  "manifest_sha256": "592d7a423171803773df863a93dd01774165bad3664b408f03ef84bbb9286394",
+  "order": 35
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_climate__s11000019",
+  "manifest_sha256": "afb483f9c940aff36cdadb3711d7e09c8013de11ff0f927d7c6f829b71777b51",
+  "order": 36
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_climate__s11000019",
+  "manifest_sha256": "fd07cdf14cf3df379ab565dfd46b87a389add80628e6e9572663ebdd544d013a",
+  "order": 37
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_climate__s11000020",
+  "manifest_sha256": "f0e9d1d2fdba085f5b3e8216052b1d286057b52d6d7b59c0aa92b6cb41385156",
+  "order": 38
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_climate__s11000020",
+  "manifest_sha256": "86cf4954a77e1c511f7b689e58f718996e720ae1912be4b62c478c41916a9809",
+  "order": 39
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_climate__s11000021",
+  "manifest_sha256": "961af1c7e2cd48a9d90ed02ba0076670ca48e1cf40a49771ffde1d7caf1327a3",
+  "order": 40
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_climate__s11000021",
+  "manifest_sha256": "6da786e09f94e6ac9bb4e7236806279a6d9b485d9e6b3c343076e0cae8b845e1",
+  "order": 41
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_climate__s11000022",
+  "manifest_sha256": "c101abba665050a2f2f9d325041d46b1bf8c48214866a799522a9f0059258757",
+  "order": 42
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_climate__s11000022",
+  "manifest_sha256": "4e86e7474b16e08d41703e20314ad4ccc0c6239a4fa6f5ea4cfe716f62dccf33",
+  "order": 43
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_climate__s11000023",
+  "manifest_sha256": "904b00f669d21334fbaedf9846e4a2464db41b7a94c9efde22d086c7432fbbd7",
+  "order": 44
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_climate__s11000023",
+  "manifest_sha256": "ac5ec0f55279dbe97ed8237425932626f6c3450f1689d055f9f57394a2a67577",
+  "order": 45
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_climate__s11000024",
+  "manifest_sha256": "f7bdcf592a1f2bb12690e6bf1b057fdebf3f3d8f30a179c832f4d333f8ef14af",
+  "order": 46
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_climate__s11000024",
+  "manifest_sha256": "6a4c861023f374a95d54e99fc04a37180bd03f535d25647d86b43f4865019e11",
+  "order": 47
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_credit_approval__s11000025",
+  "manifest_sha256": "38cdb6c4b10c28ef46278b1833ff673990ef301b779bf69873280bc77e92d6c7",
+  "order": 48
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_credit_approval__s11000025",
+  "manifest_sha256": "bc3d50ee1a3a3766e9cda7443d95f2c6b3fdfe99388542645022ed29118138d5",
+  "order": 49
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_credit_approval__s11000026",
+  "manifest_sha256": "56409e30b1a1c239e5f36af36da948b553eb1aebd13b96dbace49ac2a7f53a71",
+  "order": 50
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_credit_approval__s11000026",
+  "manifest_sha256": "3b58a88c35787f7dde440c057eea78a67bb7e0c7ccac6a123cc20ab4ad55d518",
+  "order": 51
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_credit_approval__s11000027",
+  "manifest_sha256": "8c669a278579f60e076db89163ab34d932410bdc196199186777793cf7fa15b5",
+  "order": 52
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_credit_approval__s11000027",
+  "manifest_sha256": "746d255e2fc42f811490cbb83f41208a80ea8de2ddf97fefa766db2595b2d577",
+  "order": 53
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_credit_approval__s11000028",
+  "manifest_sha256": "2442b9d2ec18f942fdbfa661d6a25e3abaa108cfea88343c3492a10a66f0b2f4",
+  "order": 54
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_credit_approval__s11000028",
+  "manifest_sha256": "34a0042dd09e96cd0881c800dbabe4963cb92b975ca56e594de813542aad8b16",
+  "order": 55
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_credit_approval__s11000029",
+  "manifest_sha256": "886915134e433632da543a9c9178bd4f034599617b78950b78aaf88228d320c3",
+  "order": 56
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_credit_approval__s11000029",
+  "manifest_sha256": "9f47f5daa81ae6a8760feaf77d5338b18e0d2cb3caa649d03b08613857cf90f5",
+  "order": 57
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_credit_approval__s11000030",
+  "manifest_sha256": "2f5e61fd376a7fa2b3d617a2d87d68fd6241bb601c11e4aa44c0bf96a6cd19fb",
+  "order": 58
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_credit_approval__s11000030",
+  "manifest_sha256": "f1de8530ebfba28491973d0138aa5fd51dd11edc07892c1794d0bbac58c9af2c",
+  "order": 59
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_credit_approval__s11000031",
+  "manifest_sha256": "c9cbd2702206a9a2e379ec5a0b56ec1b4b57555aa141457f871d065cd806369a",
+  "order": 60
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_credit_approval__s11000031",
+  "manifest_sha256": "11d414fedc3a5583d5c90127b03183b6edfd64700fda6df2bcaf10c7ad4a07b8",
+  "order": 61
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_credit_approval__s11000032",
+  "manifest_sha256": "cf06d49d7e603c7d2b6948d06cfc66fb07ae4290a3c6bc82f9a2dc5c320ff9cb",
+  "order": 62
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_credit_approval__s11000032",
+  "manifest_sha256": "5f1a86be5db5751592c85cb1d2cda4e1c9ff48408811a5bd9960eb13f0c2868f",
+  "order": 63
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_ionosphere__s11000033",
+  "manifest_sha256": "a7a3d31c2a7defe1d60a3866fa62a4186e2e7ce009968ea1ebb97157de3cb94e",
+  "order": 64
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_ionosphere__s11000033",
+  "manifest_sha256": "4881c4475fed23f1363d0003515d435ba3d45d8203c5c58ba802730efcd4c755",
+  "order": 65
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_ionosphere__s11000034",
+  "manifest_sha256": "03886102e8c45130510c375654dad159b4dd5e95e1e32a045594f6b4f2681e2d",
+  "order": 66
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_ionosphere__s11000034",
+  "manifest_sha256": "2a94d34a502345197ab4ac6d0154ffa167f054885fe096227e2d5e7e010a8f36",
+  "order": 67
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_ionosphere__s11000035",
+  "manifest_sha256": "160c77ffc51b0ed96fbdf8ce32035a479798d8f6a2d50e9cc9ffbd7388e19cd5",
+  "order": 68
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_ionosphere__s11000035",
+  "manifest_sha256": "509241a8af3c5128be5dc106eef3b3b8faead13be32eff6642d0376c24a04414",
+  "order": 69
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_ionosphere__s11000036",
+  "manifest_sha256": "fb1bd42debabcee38d310901d5aa4727eefdabb3fabdb552542e515c6318017e",
+  "order": 70
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_ionosphere__s11000036",
+  "manifest_sha256": "6e20989788ac76f766249c223c9ede4bf24db5a226959bd9ea63a24d80f5ed82",
+  "order": 71
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_ionosphere__s11000037",
+  "manifest_sha256": "ec8dc7ce83ec7527d820453ae75b7da90879179715186d60913a3bacfe429657",
+  "order": 72
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_ionosphere__s11000037",
+  "manifest_sha256": "6f1f2d827554c94400c3061a2b04c243ae2d4ad69068e501993f5e9b66ad8686",
+  "order": 73
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_ionosphere__s11000038",
+  "manifest_sha256": "32c0135d6c5739be0be40a9725ab7e4aba7e732e34a953fa3618798434998c77",
+  "order": 74
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_ionosphere__s11000038",
+  "manifest_sha256": "839cf7f05defd0deeab972c5d0046e42b12c30608fc5549a26c021f4f6c2f2d7",
+  "order": 75
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_ionosphere__s11000039",
+  "manifest_sha256": "7ecb2f180551fbd24c766625938cc9b8a139eb32be06cf650f5ed844c115c6c4",
+  "order": 76
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_ionosphere__s11000039",
+  "manifest_sha256": "9fc19e7cc77f3e0d9abadef52a9236420b1cda27617c2144863ef7a6381a9bb7",
+  "order": 77
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_ionosphere__s11000040",
+  "manifest_sha256": "9f8354a6973be486fc43905ba74690e4281c628e72bafece3da546ebc150db59",
+  "order": 78
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_ionosphere__s11000040",
+  "manifest_sha256": "2262d3c639b6daabe6ed6392f8151b8a2bd36cc0e5f8e81e274a4955095483dd",
+  "order": 79
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_sonar__s11000041",
+  "manifest_sha256": "e7eb6b408fa75700f4f4bb5555c11d250ab5c9b4a2e097e17ac792a3cd398399",
+  "order": 80
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_sonar__s11000041",
+  "manifest_sha256": "b70ffdd0780536358a11e83de30d46363b5d5fbe8343ae1700c9f9a9f5290ee9",
+  "order": 81
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_sonar__s11000042",
+  "manifest_sha256": "4f7addfe63334e069ebc411bac7f00a7879b836fa00506cfdd78c9fa4b42bc2e",
+  "order": 82
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_sonar__s11000042",
+  "manifest_sha256": "1e60d01a25308141876ec8390b00b14e813b0e36398573fd75f2fffee9424ee4",
+  "order": 83
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_sonar__s11000043",
+  "manifest_sha256": "040b2343fc18df4ee3d8a3a1bb1e6053a0df82cf9a1905252f629262b84f0ec9",
+  "order": 84
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_sonar__s11000043",
+  "manifest_sha256": "6d8e8ab90e7a9d5c3dbd748c287aaca3248f42f65900980739bdf3983135c7a1",
+  "order": 85
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_sonar__s11000044",
+  "manifest_sha256": "316ce9c66a42c224d827ecf69d56cefc6dd56ed7f9c38239c55105d61e9428b8",
+  "order": 86
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_sonar__s11000044",
+  "manifest_sha256": "d8d3ce69c60f419d20b9064867ec835e97810c87d2d9dac469fd48c65056513c",
+  "order": 87
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_sonar__s11000045",
+  "manifest_sha256": "8a1d33dc4925995e3c8e50c399a4b08a1fe4c4ebfa3ab8784b4c1c244e873154",
+  "order": 88
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_sonar__s11000045",
+  "manifest_sha256": "50437b3691d5de51b469ce55c657646a7c6202b20bde984f0dd423797767fe32",
+  "order": 89
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_sonar__s11000046",
+  "manifest_sha256": "6519c16288d773ef8a86ceea4e7a7e8ab7febc70732ce79a915ec585f9a15b40",
+  "order": 90
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_sonar__s11000046",
+  "manifest_sha256": "19144e6e93f2f3185403716880231a8e5d7a3307ee24a3a311c1849f814a9f67",
+  "order": 91
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_sonar__s11000047",
+  "manifest_sha256": "140212bc3bb8cfbd5e164e5f7a0d72434ef1e653b3dddcaf9dc5c4f6547db20a",
+  "order": 92
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_sonar__s11000047",
+  "manifest_sha256": "0d9795dc0f4d4f0e09e6f659143ed63dfa0f0b30e95a6283cadff63de1c3a1e5",
+  "order": 93
+ },
+ {
+  "arm": "F",
+  "campaign_id": "openml_sonar__s11000048",
+  "manifest_sha256": "8b60fffc97a877f81edabd3796361dc6eb7b7c683a63a6f3a607ea423209b8ff",
+  "order": 94
+ },
+ {
+  "arm": "X",
+  "campaign_id": "openml_sonar__s11000048",
+  "manifest_sha256": "dcc5310d672774b34b8451a913455852f71fc57316cd22f0c6555bdf00624210",
+  "order": 95
+ },
+ {
+  "arm": "X",
+  "campaign_id": "tabular_mlp__s11000049",
+  "manifest_sha256": "ab5f47e1f47dfed1ae324ba3a49cf60fcbe3153202eee38873d3354757537e35",
+  "order": 96
+ },
+ {
+  "arm": "F",
+  "campaign_id": "tabular_mlp__s11000049",
+  "manifest_sha256": "cb832280a0caac3ed05ba1d7e3140bd606d1ee8b7e69fe6c65e2f78d54ba7264",
+  "order": 97
+ },
+ {
+  "arm": "F",
+  "campaign_id": "tabular_mlp__s11000050",
+  "manifest_sha256": "8bd659564fe4936a898ce74e7af1fd0866d95951055b47597f92c0f27ebbb054",
+  "order": 98
+ },
+ {
+  "arm": "X",
+  "campaign_id": "tabular_mlp__s11000050",
+  "manifest_sha256": "4cdcd7ad84f00fc537e56e563ca3a3eb4673fb4deea2934f3ed88ed3dc42d942",
+  "order": 99
+ },
+ {
+  "arm": "X",
+  "campaign_id": "tabular_mlp__s11000051",
+  "manifest_sha256": "83a034b6ebda5f411dcf8af0deaef653ade3cbd44b6463f60b5d67817250c8c8",
+  "order": 100
+ },
+ {
+  "arm": "F",
+  "campaign_id": "tabular_mlp__s11000051",
+  "manifest_sha256": "c2928c1c5b91b5c460bad7ecfac1f632c4ce0d23339713479c60fd986b344fe8",
+  "order": 101
+ },
+ {
+  "arm": "X",
+  "campaign_id": "tabular_mlp__s11000052",
+  "manifest_sha256": "d67b74ce66bd7beddfa5991b7fdf84813c9746740e318255e17f7072729f206d",
+  "order": 102
+ },
+ {
+  "arm": "F",
+  "campaign_id": "tabular_mlp__s11000052",
+  "manifest_sha256": "943778ded1b18f37ca80221525aca956eb6d7f57da3a1bd412251c49a064f019",
+  "order": 103
+ },
+ {
+  "arm": "X",
+  "campaign_id": "tabular_mlp__s11000053",
+  "manifest_sha256": "22f491df31f10923f99d7722983865ed784c42b7b21dc8571f238877b5ea37f6",
+  "order": 104
+ },
+ {
+  "arm": "F",
+  "campaign_id": "tabular_mlp__s11000053",
+  "manifest_sha256": "43e4cbdb75b6312358814303b4b2edb61ba16a87417f95ce57db2608d1c51b8e",
+  "order": 105
+ },
+ {
+  "arm": "F",
+  "campaign_id": "tabular_mlp__s11000054",
+  "manifest_sha256": "d152a2e330cef109ac3e1f7a49fa72e8b3c7aa294c16d3d34971f34731fe5fdd",
+  "order": 106
+ },
+ {
+  "arm": "X",
+  "campaign_id": "tabular_mlp__s11000054",
+  "manifest_sha256": "4924e2b2c56741329648fdd7543f11ef37e4950ac91ecd9bb3315a568d602727",
+  "order": 107
+ },
+ {
+  "arm": "F",
+  "campaign_id": "tabular_mlp__s11000055",
+  "manifest_sha256": "a2cea20485136e6fe985e5a83d43fa07c25e0411e3b1aa5d60b51a1eb0a4eae4",
+  "order": 108
+ },
+ {
+  "arm": "X",
+  "campaign_id": "tabular_mlp__s11000055",
+  "manifest_sha256": "12e5279ee6f6e3bba4bdd938d2e313fb33a06ae3df79ff2f7715ac5b1cb2d29c",
+  "order": 109
+ },
+ {
+  "arm": "F",
+  "campaign_id": "tabular_mlp__s11000056",
+  "manifest_sha256": "9df945565915d0bef1f87669fc7ecc70932414cf1712fe94bb2e1b2f47ce9ac1",
+  "order": 110
+ },
+ {
+  "arm": "X",
+  "campaign_id": "tabular_mlp__s11000056",
+  "manifest_sha256": "8b03fcc47a61ba04d78bbe6be6c2faf7f8ae5c4e8b512dd2830d0970d574be2e",
+  "order": 111
+ }
+]
