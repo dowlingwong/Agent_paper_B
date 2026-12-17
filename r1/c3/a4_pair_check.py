@@ -387,18 +387,23 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
         decision = row.get("decision")
         if not isinstance(decision, str) or not decision:
             raise PairCheckError("missing_field", "ledger decision missing")
-        if events_exist:
-            # The sealed event record is authoritative: a trial with no
-            # llm_call/llm_call_failed event (for example a scripted manager
-            # that makes no LLM request) has an empty request-seed list.
-            proposer_seeds = list(event_seeds.get(trial, []))
+        if trial in event_seeds:
+            proposer_seeds = list(event_seeds[trial])
         else:
+            manager = row["extra"].get("manager") if isinstance(row.get("extra"), Mapping) else None
+            llm_row = isinstance(manager, Mapping) and manager.get("llm_call") is not None
             proposer_seed = _manager_seed(row)
-            if proposer_seed is None:
+            if events_exist and not event_seeds and not llm_row:
+                # No request event in the whole campaign and no request in this
+                # row: a scripted manager that makes no LLM request.
+                proposer_seeds = []
+            elif proposer_seed is not None:
+                proposer_seeds = [proposer_seed]
+            else:
+                # Neither the event record nor the row holds this request.
                 raise PairCheckError("proposer_seed_missing",
                                      "proposer request seed not recorded",
                                      row=trial, field="proposer_seed")
-            proposer_seeds = [proposer_seed]
         worker_seeds = _worker_seed_rows(row)
         for value in worker_seeds:
             # Recorded worker/verify seeds must match the static recorded seeds.

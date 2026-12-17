@@ -3280,3 +3280,35 @@ def test_card28_real_scripted_campaign_pairs_first_action_changes_decision(tmp_p
             sidecar.stop()
         except Exception:
             pass
+
+
+def test_lost_request_event_stops_the_pair(tmp_path):
+    """A skipped trial without a request event stops when other trials have one."""
+    fx = _pair_fixture(tmp_path)
+    cid = fx["start"]["campaign_id"]
+
+    def event(trial):
+        return {"campaign_id": cid, "trial_id": f"{cid}-trial-{trial:03d}",
+                "event_type": "llm_call", "payload": {"seed": 776 + trial}}
+
+    trials = sorted({json.loads(line)["budget_index"] for line in
+                     (fx["cdirs"]["F"] / "ledger.jsonl").read_text().splitlines()
+                     if line.strip()})
+    for folder in fx["cdirs"].values():
+        _set_ledger_trial(folder, 2, lambda row: row.update(
+            decision="skipped", worker_mode="control_plane", parsed_metrics={},
+            execution_status="failed", training_seed=None, extra={"control": {}}))
+        _write_events(folder, cid, [event(t) for t in trials])
+    assert _check_pair(fx)[0]["status"] == "pass"
+    for folder in fx["cdirs"].values():
+        _write_events(folder, cid, [event(t) for t in trials if t != 2])
+    public, private = _check_pair(fx)
+    assert public["status"] == "proposer_seed_missing"
+    assert private["row"] == 2
+    # All request events lost: the seeds recorded in the rows are compared.
+    for arm, seed in (("F", 778), ("X", 779)):
+        _write_events(fx["cdirs"][arm], cid, [])
+        _set_ledger_trial(fx["cdirs"][arm], 2, lambda row: row.update(
+            extra={"manager": {"llm_call": {"seed": seed}}, "control": {}}))
+    public, private = _check_pair(fx)
+    assert public["status"] == "proposer_seed_mismatch"
