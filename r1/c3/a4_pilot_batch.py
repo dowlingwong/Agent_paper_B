@@ -327,7 +327,23 @@ def validate_pins(doc: Mapping[str, Any]) -> dict:
     code = doc.get("code_commit")
     if not isinstance(code, str) or len(code) != 40 or any(c not in "0123456789abcdef" for c in code):
         raise BatchError("code_commit must be a full 40-hex commit")
-    _template_sources(doc)
+    sources = _template_sources(doc)
+    base_d3 = doc.get("d3") if isinstance(doc.get("d3"), Mapping) else next(iter(sources.values()))
+    route = base_d3.get("route") if isinstance(base_d3.get("route"), Mapping) else {}
+    route_env = route.get("environment")
+    audit_nodes = [str(n) for n in base_d3.get("nodes") or [] if str(n).startswith("openml_")]
+    from r1.c3 import a4_audit_runner as AR
+    try:
+        AR.validate_audit_environment(
+            audit_worker=doc.get("audit_worker"),
+            audit_data_caches=doc.get("audit_data_caches"),
+            audit_thread_vars=(doc.get("audit_thread_vars")
+                               or doc.get("audit_thread_env")),
+            route_environment=route_env,
+            data_cache_root=base_d3.get("data_cache_root"),
+            tasks=audit_nodes, check_cache_files=False)
+    except AR.AuditRunError as exc:
+        raise BatchError(str(exc)) from exc
     a4_pins = doc.get("a4_pins")
     if not isinstance(a4_pins, Mapping):
         raise BatchError("pins a4_pins is required")

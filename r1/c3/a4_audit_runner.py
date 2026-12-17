@@ -17,6 +17,7 @@ import math
 import os
 import pickle
 import resource
+import shutil
 import signal
 import subprocess
 import sys
@@ -41,6 +42,10 @@ AUDIT_FIT_BOUND_CPU_S = 600.0
 AUDIT_FITS_STATE_SCHEMA = "paperb_a4_audit_fits_state/v1"
 BINDING_FIELDS = ("x_model", "donor_counts", "folds", "seed_registry")
 BINDING_COMMON = BINDING_FIELDS
+THREAD_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+               "NUMEXPR_NUM_THREADS")
+AUDIT_WORKER_FIELDS = ("worker_python", "worker_prefix", "worker_versions",
+                       "package_list_sha256")
 
 
 class AuditBudgetStop(RuntimeError):
@@ -175,7 +180,8 @@ def _reload_cache(cache: Any) -> None:
         pass
 
 
-def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float) -> dict:
+def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
+                      thread_vars: Mapping[str, str] | None = None) -> dict:
     """Run one fit in its own process group under a hard CPU limit.
 
     Returns {"kind": "ok"|"error"|"limit", "value": result|exception, "cpu_seconds": float}.
@@ -213,6 +219,8 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float) -> dict:
             resource.setrlimit(resource.RLIMIT_CPU, (backstop, backstop))
         except (ValueError, OSError):
             pass
+        if thread_vars is not None:
+            os.environ.update({str(k): str(v) for k, v in thread_vars.items()})
         try:
             payload = ("ok", fn(*args, **kwargs))
             try:
@@ -358,6 +366,171 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float) -> dict:
 
 class AuditRunError(ValueError):
     """A plan, constants or audit-record refusal."""
+
+
+def _hex64(value: Any) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(
+        c in "0123456789abcdef" for c in value)
+
+
+def validate_audit_environment(*, audit_worker: Any, audit_data_caches: Any,
+                               audit_thread_vars: Any,
+                               route_environment: Any,
+                               data_cache_root: Any = None,
+                               tasks: list[str] | tuple[str, ...] | None = None,
+                               check_cache_files: bool = False) -> dict[str, Any]:
+    """Validate the explicit three audit inputs; never read host values for pins."""
+    if not isinstance(audit_worker, Mapping):
+        raise AuditRunError("audit_worker pins are required")
+    if set(audit_worker) != set(AUDIT_WORKER_FIELDS):
+        raise AuditRunError("audit_worker must have exactly the four pinned items")
+    worker_python = audit_worker.get("worker_python")
+    worker_prefix = audit_worker.get("worker_prefix")
+    if not isinstance(worker_python, str) or not worker_python:
+        raise AuditRunError("audit_worker.worker_python is required")
+    if not isinstance(worker_prefix, str) or not worker_prefix:
+        raise AuditRunError("audit_worker.worker_prefix is required")
+    versions = audit_worker.get("worker_versions")
+    if not isinstance(versions, Mapping) or not versions or any(
+            not isinstance(k, str) or not k or not isinstance(v, str) or not v
+            for k, v in versions.items()):
+        raise AuditRunError("audit_worker.worker_versions must be a non-empty package map")
+    digest = audit_worker.get("package_list_sha256")
+    if not _hex64(digest):
+        raise AuditRunError("audit_worker.package_list_sha256 must be a full sha256 digest")
+    if not isinstance(route_environment, Mapping) or not isinstance(
+            route_environment.get("packages"), Mapping):
+        raise AuditRunError("d3.route.environment.packages is required for audit worker comparison")
+    if dict(versions) != dict(route_environment["packages"]):
+        raise AuditRunError("audit_worker.worker_versions differs from d3.route.environment.packages")
+    if "python" in route_environment and route_environment.get("python") != worker_python:
+        raise AuditRunError("audit_worker.worker_python differs from d3.route.environment.python")
+    if "prefix" in route_environment and route_environment.get("prefix") != worker_prefix:
+        raise AuditRunError("audit_worker.worker_prefix differs from d3.route.environment.prefix")
+    if "package_list_sha256" in route_environment and             route_environment.get("package_list_sha256") != digest:
+        raise AuditRunError("audit_worker.package_list_sha256 differs from d3.route.environment")
+
+    if not isinstance(audit_data_caches, Mapping):
+        raise AuditRunError("audit_data_caches pins are required")
+    cache_root = audit_data_caches.get("root")
+    tree = audit_data_caches.get("tree_sha256")
+    if tree is None and isinstance(audit_data_caches.get("tasks"), Mapping):
+        tree = {}
+        for node, entry in audit_data_caches["tasks"].items():
+            if isinstance(entry, str):
+                tree[node] = entry
+            elif isinstance(entry, Mapping):
+                tree[node] = (entry.get("tree_sha256") or entry.get("sha256")
+                              or entry.get("digest"))
+    if not isinstance(cache_root, str) or not cache_root:
+        raise AuditRunError("audit_data_caches.root is required")
+    if not isinstance(tree, Mapping) or not tree or any(
+            not isinstance(k, str) or not k.startswith("openml_") or not _hex64(v)
+            for k, v in tree.items()):
+        raise AuditRunError("audit_data_caches.tree_sha256 must map OpenML tasks to sha256 digests")
+    if data_cache_root is not None:
+        try:
+            if Path(cache_root) != Path(str(data_cache_root)):
+                raise AuditRunError("audit_data_caches.root differs from d3.data_cache_root")
+        except TypeError as exc:
+            raise AuditRunError("audit_data_caches.root differs from d3.data_cache_root") from exc
+    required_tasks = [str(t) for t in (tasks or []) if str(t).startswith("openml_")]
+    if any(t not in tree for t in required_tasks):
+        raise AuditRunError("audit_data_caches lacks a tree digest for a plan task")
+    if check_cache_files and required_tasks:
+        from r1.scripts.c3_env_replay import tree_digest
+
+        root = Path(cache_root)
+        if root.is_symlink() or not root.is_dir():
+            raise AuditRunError("audit data cache root unavailable")
+        for node in required_tasks:
+            source = (root / "data_cache") if root.name == node else (root / node / "data_cache")
+            if source.is_symlink() or not source.is_dir() or any(
+                    item.is_symlink() for item in source.rglob("*")):
+                raise AuditRunError("audit data cache directory missing or unsafe")
+            if tree_digest(source) != tree[node]:
+                raise AuditRunError("audit data cache tree digest differs from pins")
+
+    if not isinstance(audit_thread_vars, Mapping):
+        raise AuditRunError("audit_thread_vars pins are required")
+    if set(audit_thread_vars) != set(THREAD_VARS):
+        raise AuditRunError("audit_thread_vars must set all four thread variables")
+    normalized_threads: dict[str, str] = {}
+    for key in THREAD_VARS:
+        value = audit_thread_vars[key]
+        if isinstance(value, bool) or value not in ("1", 1):
+            raise AuditRunError("audit_thread_vars must set each thread variable to one")
+        normalized_threads[key] = "1"
+    return {"worker": {key: audit_worker[key] for key in AUDIT_WORKER_FIELDS},
+            "data_caches": {"root": cache_root, "tree_sha256": dict(tree)},
+            "thread_vars": normalized_threads}
+
+
+def verify_audit_worker(worker: Mapping[str, Any], tasks: list[str],
+                        harness: Path | str,
+                        thread_vars: Mapping[str, str]) -> None:
+    """Probe the pinned worker interpreter before any audit output directory exists."""
+    from r1.c3 import audit as sweep_audit
+    from r1.harness import import_harness
+
+    try:
+        import_harness()
+        from autoresearch.nodes.registry import load_registered_node
+        env = os.environ.copy()
+        env.update(dict(thread_vars))
+        seen: set[str] = set()
+        for node in sorted(set(tasks)):
+            spec = load_registered_node(node, repo_root=str(harness))
+            command = spec.run_command
+            if command in seen:
+                continue
+            seen.add(command)
+            sweep_audit.worker_runtime(dict(worker), command, env)
+    except AuditRunError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - fixed public refusal, private detail
+        err = AuditRunError("audit worker environment refused")
+        err.detail = f"{type(exc).__name__}: {exc}"
+        raise err from exc
+
+
+def _audit_cache_stager(node: str, data_caches: Mapping[str, Any]):
+    if not node.startswith("openml_"):
+        return None
+    from r1.scripts.c3_env_replay import tree_digest
+
+    root = Path(str(data_caches["root"]))
+    digest = data_caches["tree_sha256"].get(node)
+    source = (root / "data_cache") if root.name == node else (root / node / "data_cache")
+
+    def check(path: Path) -> None:
+        if path.is_symlink() or not path.is_dir():
+            raise AuditRunError("audit data cache missing or unsafe")
+        if any(item.is_symlink() for item in path.rglob("*")):
+            raise AuditRunError("audit data cache contains a symlink")
+        if tree_digest(path) != digest:
+            raise AuditRunError("audit data cache digest differs")
+
+    def stage(node_dir: Path) -> Callable[[], None]:
+        check(source)
+        target = Path(node_dir) / "data_cache"
+        if target.exists():
+            target.rename(Path(node_dir).parent / "harness_data_cache")
+        shutil.copytree(source, target)
+        check(target)
+        return lambda: check(target)
+
+    return stage
+
+
+def _prepare_audit_cache(node_dir: Path, data_caches: Mapping[str, Any]):
+    node = Path(node_dir).name
+    stager = _audit_cache_stager(node, data_caches)
+    if stager is None:
+        if node.startswith("openml_"):
+            raise AuditRunError("audit data cache pins missing for OpenML task")
+        return None
+    return stager(node_dir)
 
 
 def _canonical_bytes(obj: Any) -> bytes:
@@ -788,9 +961,49 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                    prior_audit_repeat_used: bool = False,
                    audit_repeat_used: bool = False,
                    prior_audit_repeat_count: int = 0,
-                   audit_repeat_count: int = 0) -> dict:
+                   audit_repeat_count: int = 0,
+                   pins: Mapping[str, Any] | Path | str | None = None,
+                   audit_worker: Mapping[str, Any] | None = None,
+                   audit_data_caches: Mapping[str, Any] | None = None,
+                   audit_thread_vars: Mapping[str, Any] | None = None,
+                   route_environment: Mapping[str, Any] | None = None,
+                   data_cache_root: str | None = None) -> dict:
     """Execute the pilot audit plan on CPU and write records; no variance summary is computed."""
     harness_record = None
+    hroot: Path | None = None
+    if pins is not None:
+        try:
+            if isinstance(pins, Mapping):
+                pin_doc = dict(pins)
+            else:
+                pin_doc = R._strict_json(Path(pins).read_bytes(), "pins")
+        except (OSError, R.RunnerError, ValueError) as exc:
+            raise AuditRunError("pins unavailable or invalid") from exc
+        if not isinstance(pin_doc, Mapping):
+            raise AuditRunError("pins must be a JSON object")
+        pin_d3 = pin_doc.get("d3")
+        pin_d3 = pin_d3 if isinstance(pin_d3, Mapping) else {}
+        pin_route = pin_d3.get("route")
+        pin_route_env = pin_route.get("environment") if isinstance(pin_route, Mapping) else None
+        pin_cache_root = pin_d3.get("data_cache_root")
+        for label, explicit, derived in (
+                ("audit_worker", audit_worker, pin_doc.get("audit_worker")),
+                ("audit_data_caches", audit_data_caches, pin_doc.get("audit_data_caches")),
+                ("audit_thread_vars", audit_thread_vars, pin_doc.get("audit_thread_vars")),
+                ("d3.route.environment", route_environment, pin_route_env)):
+            if explicit is not None and derived is not None and explicit != derived:
+                raise AuditRunError(f"{label} input differs from pins")
+        if audit_worker is None:
+            audit_worker = pin_doc.get("audit_worker")
+        if audit_data_caches is None:
+            audit_data_caches = pin_doc.get("audit_data_caches")
+        if audit_thread_vars is None:
+            audit_thread_vars = (pin_doc.get("audit_thread_vars")
+                                 or pin_doc.get("audit_thread_env"))
+        if route_environment is None:
+            route_environment = pin_route_env
+        if data_cache_root is None:
+            data_cache_root = pin_cache_root
     if harness_commit is not None:
         hroot = Path(harness_root) if harness_root is not None else default_harness_root()
         harness_record = verify_harness(hroot, harness_commit)
@@ -820,6 +1033,14 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
     sigma = {task: float(sigma_by_task[task]) for task in tasks if task in sigma_by_task}
     if set(sigma) != set(tasks) or any(not math.isfinite(v) or v <= 0 for v in sigma.values()):
         raise AuditRunError("sigma_by_task must give a positive finite sigma for every plan task")
+    audit_env = validate_audit_environment(
+        audit_worker=audit_worker, audit_data_caches=audit_data_caches,
+        audit_thread_vars=audit_thread_vars, route_environment=route_environment,
+        data_cache_root=data_cache_root, tasks=tasks, check_cache_files=True)
+    if runner is None and runner_factory is None:
+        if hroot is None:
+            raise AuditRunError("audit worker verification needs the harness")
+        verify_audit_worker(audit_env["worker"], tasks, hroot, audit_env["thread_vars"])
 
     plan_limits = plan_doc.get("limits") if isinstance(plan_doc.get("limits"), Mapping) else {}
     if audit_cpu_hours_limit is None:
@@ -866,7 +1087,10 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             runner = runner_factory(scratch)
         else:
             scratch.mkdir(parents=True, exist_ok=False, mode=0o700)
-            runner = G6.harness_runner(scratch)
+            runner = G6.harness_runner(
+                scratch,
+                prepare_cache=lambda nd: _prepare_audit_cache(nd, audit_env["data_caches"]),
+                expected_worker=dict(audit_env["worker"]))
     cache = G6.Cache(out / "cache.jsonl")
     budget_stopped = False
     fits_stopped = False
@@ -890,7 +1114,8 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                          charged_cpu_seconds=reserved_total,
                          whole_audit_repeat_used=repeat_used_flag)
         try:
-            outcome = _run_fit_in_group(fn, args, kwargs, reservation)
+            outcome = _run_fit_in_group(fn, args, kwargs, reservation,
+                                        audit_env["thread_vars"])
         except _FitCpuLimit:
             audit_cpu_used = min(audit_cpu_limit_seconds, audit_cpu_used + reservation)
             _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
@@ -1081,6 +1306,7 @@ def main(argv=None) -> int:
     ap.add_argument("--constants", required=True, type=Path)
     ap.add_argument("--constants-sha256")
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--pins", type=Path)
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--harness-root", type=Path)
     ap.add_argument("--harness-commit", required=True)
@@ -1120,6 +1346,7 @@ def main(argv=None) -> int:
         records = run_audit_plan(
             args.plan, args.out, constants_path=args.constants,
             constants_sha256=args.constants_sha256, plan_sha256=args.plan_sha256,
+            pins=args.pins,
             scratch_dir=args.scratch, harness_root=args.harness_root,
             harness_commit=args.harness_commit,
             audit_fits_limit=args.audit_fits_limit,
