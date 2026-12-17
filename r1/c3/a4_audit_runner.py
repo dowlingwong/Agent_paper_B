@@ -1212,6 +1212,25 @@ def _write_fit_state(out: Path, *, used: int, limit: int | None,
     os.replace(tmp, target)
 
 
+def _ensure_fit_state(out: Path, *, invalidate_on_failure: bool = False, **kwargs: Any) -> None:
+    """Persist state after a stop; retry once, then fail closed if requested."""
+    try:
+        _write_fit_state(out, **kwargs)
+        return
+    except OSError:
+        pass
+    try:
+        _write_fit_state(out, **kwargs)
+        return
+    except OSError:
+        if invalidate_on_failure:
+            try:
+                (out / "audit_fits_state.json").unlink()
+            except OSError:
+                pass
+        raise
+
+
 def check_audit_admission(plan_doc: Mapping[str, Any], *,
                           audit_fits_limit: int,
                           audit_fits_started: int,
@@ -1709,23 +1728,26 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             cpu_stopped = True
             raise AuditBudgetStop("audit CPU-hour hard ceiling reached")
         reservation = min(AUDIT_FIT_BOUND_CPU_S, remaining_seconds)
-        audit_fits_used += 1
+        next_used = audit_fits_used + 1
         reserved_total = min(audit_cpu_limit_seconds, audit_cpu_used + reservation)
-        _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
+        # Record the admitted fit before counting it, so a failed state write
+        # leaves the records and the durable state on the same fit count.
+        _write_fit_state(out, used=next_used, limit=fits_limit,
                          charged_cpu_seconds=reserved_total,
                          whole_audit_repeat_used=repeat_used_flag)
+        audit_fits_used = next_used
         begun = time.monotonic()
         _FIT_RESULT_DIR = str(scratch)
         try:
             outcome = _run_fit_in_group(fn, args, kwargs, reservation,
                                         audit_env["thread_vars"])
         except _FitCpuLimit as limit:
-            audit_cpu_used += max(reservation, limit.cpu_seconds)
-            _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
-                             charged_cpu_seconds=audit_cpu_used,
-                             whole_audit_repeat_used=repeat_used_flag)
             budget_stopped = True
             cpu_stopped = True
+            audit_cpu_used += max(reservation, limit.cpu_seconds)
+            _ensure_fit_state(out, used=audit_fits_used, limit=fits_limit,
+                              charged_cpu_seconds=audit_cpu_used,
+                              whole_audit_repeat_used=repeat_used_flag)
             exc = AuditBudgetStop("audit fit CPU limit reached")
             exc.cpu_limit = True
             raise exc
@@ -1735,9 +1757,15 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             charge = (remaining_seconds if isinstance(exc, AuditEndUncertain)
                       else max(reservation, time.monotonic() - begun))
             audit_cpu_used = min(audit_cpu_limit_seconds, audit_cpu_used + charge)
-            _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
-                             charged_cpu_seconds=audit_cpu_used,
-                             whole_audit_repeat_used=repeat_used_flag)
+            if isinstance(exc, AuditEndUncertain):
+                _ensure_fit_state(out, used=audit_fits_used, limit=fits_limit,
+                                  charged_cpu_seconds=audit_cpu_used,
+                                  whole_audit_repeat_used=repeat_used_flag,
+                                  invalidate_on_failure=True)
+            else:
+                _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
+                                 charged_cpu_seconds=audit_cpu_used,
+                                 whole_audit_repeat_used=repeat_used_flag)
             raise
         finally:
             _FIT_RESULT_DIR = None
