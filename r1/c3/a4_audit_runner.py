@@ -42,8 +42,9 @@ K = AP.K
 DEFAULT_AUDIT_CPU_HOURS = 4.3
 AUDIT_FIT_BOUND_CPU_S = 8.0
 # A fit is ended this much before its reservation, so that the time between two
-# looks at the process group stays inside the reservation.
-AUDIT_CPU_GUARD_S = 0.05
+# looks at the process group, the kernel's 10 ms clock steps for each live process and
+# the time to end the group stay inside the reservation.
+AUDIT_CPU_GUARD_S = 0.25
 # No fit starts with less than this left of the CPU allowance.
 AUDIT_FIT_MIN_START_CPU_S = 8.0
 # Fixed limit of 8 CPU-s per fit (1,680 x 8 = 13,440 s below the 15,480 s ceiling).
@@ -280,6 +281,9 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
 
     One CPU affinity makes group CPU time at most its wall time; a second guard
     process outside the fit group kills it by wall clock if the monitor is late.
+    The child sets its limits and waits; it works only after the guard has reported
+    that it runs and the guard's clock has started.  The rolling figure holds the live
+    group and every descendant already reaped here.
     Returns {"kind": "ok"|"error"|"limit", "value": result|exception, "cpu_seconds": float}.
     """
     limit_s = float(limit_s)
@@ -288,6 +292,7 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
     fd, tmp_name = tempfile.mkstemp(prefix="a4-audit-", suffix=".pickle")
     os.close(fd)
     rfd, wfd = os.pipe()
+    go_r, go_w = os.pipe()
     target_cpu = None
     if sys.platform.startswith("linux") and hasattr(os, "sched_getaffinity"):
         try:
@@ -300,8 +305,8 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
     try:
         pid = os.fork()
     except OSError as exc:
-        os.close(rfd)
-        os.close(wfd)
+        for end in (rfd, wfd, go_r, go_w):
+            os.close(end)
         try:
             os.unlink(tmp_name)
         except OSError:
@@ -311,6 +316,7 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         raise AuditRunError("audit fit process could not be created") from exc
     if pid == 0:
         os.close(rfd)
+        os.close(go_w)
         try:
             os.setsid()
         except OSError:
@@ -319,11 +325,6 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             except OSError:
                 pass
             os._exit(1)
-        try:
-            os.write(wfd, b"ok")
-        except OSError:
-            os._exit(1)
-        os.close(wfd)
         backstop = max(1, int(math.ceil(float(limit_s))))
         try:
             resource.setrlimit(resource.RLIMIT_CPU, (backstop, backstop))
@@ -338,6 +339,15 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                 os._exit(2)
         if thread_vars is not None:
             os.environ.update({str(k): str(v) for k, v in thread_vars.items()})
+        try:
+            os.write(wfd, b"ok")
+            os.close(wfd)
+            # Closed without a byte: the parent is gone or no guard runs.
+            if os.read(go_r, 1) != b"g":
+                os._exit(3)
+            os.close(go_r)
+        except OSError:
+            os._exit(3)
         try:
             payload = ("ok", fn(*args, **kwargs))
             try:
@@ -356,12 +366,14 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             pass
         os._exit(0)
     os.close(wfd)
+    os.close(go_r)
     handshake = b""
     try:
         try:
             ready, _, _ = select.select([rfd], [], [], HANDSHAKE_WAIT_S)
             handshake = os.read(rfd, 32) if ready else b""
         except BaseException:
+            os.close(go_w)
             ended = _end_unconfirmed_fit(pid)
             try:
                 os.unlink(tmp_name)
@@ -377,6 +389,7 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         except OSError:
             pass
     if handshake != b"ok":
+        os.close(go_w)
         ended = _end_unconfirmed_fit(pid)
         try:
             os.unlink(tmp_name)
@@ -388,14 +401,27 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                             + ("" if ended else "; child end not confirmed"))
 
     mm = mmap.mmap(-1, _GUARD_STRUCT.size)
-    started = time.monotonic()
-    last_obs_time = started
-    last_obs_cpu = 0.0
-    _guard_pack(mm, last_obs_time, last_obs_cpu, 0, 0)
-    try:
-        guard_pid = os.fork()
-    except OSError:
-        _end_unconfirmed_fit(pid)
+    # Timestamp 0 tells the guard that the fit has not been released yet.
+    _guard_pack(mm, 0.0, 0.0, 0, 0)
+    stop_at = float(limit_s) - min(float(AUDIT_CPU_GUARD_S), 0.5 * float(limit_s))
+    parent_pid = os.getpid()
+    arm_r, arm_w = os.pipe()
+    guard_pid = 0
+
+    def _abandon(message: str) -> AuditRunError:
+        """End child and guard before any work was released."""
+        os.close(go_w)
+        if guard_pid > 0:
+            try:
+                os.kill(guard_pid, signal.SIGKILL)
+            except OSError:
+                pass
+        ended = _end_unconfirmed_fit(pid)
+        if guard_pid > 0:
+            try:
+                os.waitpid(guard_pid, 0)
+            except (ChildProcessError, OSError):
+                pass
         try:
             os.unlink(tmp_name)
         except OSError:
@@ -406,14 +432,30 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             pass
         if subreaper_ok:
             _subreaper_set(bool(previous_subreaper))
-        raise AuditRunError("audit fit guard process could not be created")
-    stop_at = float(limit_s) - min(float(AUDIT_CPU_GUARD_S), 0.5 * float(limit_s))
+        return AuditRunError(message + ("" if ended else "; child end not confirmed"))
+
+    try:
+        guard_pid = os.fork()
+    except OSError:
+        os.close(arm_r)
+        os.close(arm_w)
+        raise _abandon("audit fit guard process could not be created") from None
     if guard_pid == 0:
         try:
+            os.close(arm_r)
+            os.close(go_w)
+            os.write(arm_w, b"armed")
+            os.close(arm_w)
             while True:
                 t, cpu, done, _fired = _guard_read(mm)
                 if done:
                     os._exit(0)
+                if t <= 0.0:
+                    if os.getppid() != parent_pid:
+                        _kill_group(pid)
+                        os._exit(0)
+                    time.sleep(0.001)
+                    continue
                 remaining = max(0.0, stop_at - max(0.0, min(float(cpu), stop_at)))
                 deadline = float(t) + remaining
                 if time.monotonic() >= deadline:
@@ -432,6 +474,27 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             except Exception:
                 pass
             os._exit(0)
+    os.close(arm_w)
+    armed = b""
+    try:
+        try:
+            ready, _, _ = select.select([arm_r], [], [], HANDSHAKE_WAIT_S)
+            armed = os.read(arm_r, 8) if ready else b""
+        except BaseException:
+            raise _abandon("audit fit guard handshake failed") from None
+    finally:
+        os.close(arm_r)
+    if armed != b"armed":
+        raise _abandon("audit fit guard did not start")
+    # The guard's clock starts before the fit is released.
+    last_obs_time = time.monotonic()
+    last_obs_cpu = 0.0
+    _guard_pack(mm, last_obs_time, last_obs_cpu, 0, 0)
+    try:
+        os.write(go_w, b"g")
+    except OSError:
+        raise _abandon("audit fit could not be released") from None
+    os.close(go_w)
 
     status = None
     rusage = None
@@ -481,15 +544,20 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                 guard_fired = True
                 limit_hit = True
                 break
+            # Time before the scan: CPU used during it belongs to the guard's allowance.
+            looked_at = time.monotonic()
             cpu = _group_cpu_seconds(pid)
+            if cpu is not None:
+                # Reaped descendants have left the group; zombies are still listed.
+                cpu = float(cpu) + descendant_cpu
             if cpu is None:
                 unread += 1
             else:
                 unread = 0
                 if float(cpu) > peak_cpu:
                     peak_cpu = float(cpu)
-                last_obs_time = time.monotonic()
-                last_obs_cpu = peak_cpu if peak_cpu > float(cpu) else float(cpu)
+                last_obs_time = looked_at
+                last_obs_cpu = peak_cpu
                 _t, _c, _d, fired_flag = _guard_read(mm)
                 if fired_flag:
                     guard_fired = True
@@ -504,7 +572,7 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             if unread >= 3:
                 accounting_failed = True
                 break
-            if cpu is not None and float(cpu) >= stop_at:
+            if cpu is not None and peak_cpu >= stop_at:
                 limit_hit = True
                 parent_killed = True
                 _kill_group(pid)
