@@ -18,8 +18,10 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 import re
 import subprocess
+import sys
 import time
 from fractions import Fraction as F
 from itertools import product
@@ -66,7 +68,133 @@ TRIGGER_NOTE = {
     "immediate_margin": "best two immediate values differ by at most 5% of one fitness unit "
                         "(bit strings: 1/20) or initial ToySGD loss (c/2)",
 }
-TIE_NOTE = "deployment and static-baseline ties break to the lower action/rate; planning sets keep every tie"
+TIE_NOTE = ("greedy and two-step deployment ties choose the smaller action/rate; "
+            "static-baseline ties choose the smaller radius/rate; planning first-action sets keep every tie")
+
+DEFINITIONS = {
+    "fixed_middle": "one invocation at clock time t=H-h=floor((H-2)/2) if that decision is "
+                    "active (h>=2); an inactive or expired time makes no call",
+    "uniform_clock": "mean over clock times t0=0,1,...,H-2 of the one-invocation policy at "
+                     "t=t0 (eligible h>=2); each run has its own deterministic transitions",
+    "immediate_margin": "call when the two best immediate values differ by at most 5% of one "
+                        "fitness unit (bit strings: 1/20) or of the initial ToySGD loss (c/2); "
+                        "ties fire",
+    "deployment_ties": TIE_NOTE,
+    "top_10_percent": "within each bit configuration and policy, target = total active decision "
+                      "mass / 10; order visited (gap,h,i) by gap descending, then h ascending, "
+                      "then i ascending; equal-gap groups are taken whole while remaining >= "
+                      "group mass; otherwise the cutoff gap group has selected occupancy = "
+                      "occupancy * remaining / group mass; target 0 if no active mass",
+    "pools": {
+        "OM_conflict_full": {
+            "configs": "six full-radius OneMax configurations: n in [14,22], H in [4,7,12]",
+            "weights": "equal 1/6 per configuration; conflict fraction count/(nH) averaged over the six",
+        },
+        "OM_conflict_restricted": {
+            "configs": "six restricted-radius [1,2,5,9] OneMax configurations: n in [14,22], H in [4,7,12]",
+            "weights": "equal 1/6 per configuration; conflict fraction count/(nH) averaged over the six",
+        },
+        "OM_rolling_two_step_gain": {
+            "configs": "all twelve OneMax configurations",
+            "weights": "equal 1/12 per configuration",
+        },
+        "OM_first_gap_full": {
+            "configs": "six full-radius OneMax configurations",
+            "weights": "ratio of equally weighted sums (each configuration weight 1 then divide by summed D)",
+        },
+        "ToySGD_discrete": {
+            "configs": "all 32 ToySGD cells",
+            "weights": "equal 1/32 per cell; reversal error count over all cells",
+        },
+    },
+}
+
+LEADINGONES_CONDITION = {
+    "G_subset_L_every_config": True,
+    "every_exact_greedy_choice_has_zero_regret": True,
+    "violation_blocks_qualification": True,
+    "condition": "for every LeadingOnes configuration, state i<n and horizon 1<=h<=H, "
+                 "G(i) is a subset of L_h(i) and every radius r in G(i) has zero h-step regret",
+}
+Q2_CONDITION = {
+    "OneMax": {
+        "positive_signed_gain": True,
+        "strictly_above_feature_blind_benchmark": True,
+        "flagged_and_unflagged_active_support": True,
+        "otherwise": "withheld",
+        "benchmark": "feature-blind flag probability over active decisions with the same "
+                     "expected number of calls (flagged mass / active mass) multiplied by "
+                     "expected greedy-relative gain; all-slot flag probability reported next to it",
+    },
+    "ToySGD": {
+        "positive_signed_gain": True,
+        "strictly_above_feature_blind_benchmark": True,
+        "flagged_and_unflagged_active_support": True,
+        "otherwise": "withheld",
+        "benchmark": "shared flag probability within (c,A,H,time) across momenta, unchanged",
+    },
+}
+Q1_CONDITION = {
+    "OneMax": {
+        "candidate": "first_flagged",
+        "strictly_above": ["b", "first_eligible", "fixed_middle",
+                           "uniform_clock", "immediate_margin"],
+        "b_is_exact_greedy": True,
+        "otherwise": "withheld",
+    },
+    "ToySGD": {
+        "candidate": "first_flagged",
+        "strictly_above": ["b", "first_eligible", "fixed_middle",
+                           "uniform_clock", "immediate_margin"],
+        "b_is_exact_greedy": True,
+        "otherwise": "withheld",
+    },
+}
+IDENTITY_CONDITION = {
+    "applies_to": ["greedy_b", "rolling_two_step_l", "static"],
+    "required": True,
+    "condition": "for every bit configuration and every listed policy, D equals the summed "
+                 "occupancy-weighted gaps and the final occupancy value equals the policy value",
+    "else": "blocks qualification",
+}
+
+
+def code_binding() -> dict[str, Any]:
+    """Bind the exact implementation and score schema used to build the predictions."""
+    control = Path(__file__).resolve()
+    dac = Path(db.__file__).resolve()
+    return {
+        "paperc_exact_controls": {
+            "path": "r1/c3/paperc_exact_controls.py",
+            "sha256": _sha(control.read_bytes()),
+        },
+        "dacbench": {
+            "path": "r1/c3/dacbench.py",
+            "sha256": _sha(dac.read_bytes()),
+        },
+        "python_version": platform.python_version(),
+        "score_schema": SCORE_SCHEMA,
+    }
+
+
+def verify_code_binding(pred_doc: Mapping[str, Any]) -> dict[str, Any]:
+    declared = pred_doc.get("code")
+    if not isinstance(declared, Mapping):
+        raise _err("code_binding_missing", "code")
+    expected = code_binding()
+    for name in ("paperc_exact_controls", "dacbench"):
+        item = declared.get(name)
+        if not isinstance(item, Mapping):
+            raise _err("code_binding_missing", name)
+        if item.get("path") != expected[name]["path"]:
+            raise _err("code_binding_mismatch", f"{name}.path")
+        if item.get("sha256") != expected[name]["sha256"]:
+            raise _err("code_binding_mismatch", f"{name}.sha256")
+    if declared.get("python_version") != expected["python_version"]:
+        raise _err("code_binding_mismatch", "python_version")
+    if declared.get("score_schema") != SCORE_SCHEMA:
+        raise _err("code_binding_mismatch", "score_schema")
+    return dict(declared)
 
 
 class ExactControlsError(ValueError):
@@ -682,6 +810,8 @@ def prediction_bindings() -> dict[str, Any]:
             "reason": "discrete cells do not establish continuous boundaries; exact polynomial "
                       "root isolation is a separate costed endpoint per ruling section 6",
         },
+        "definitions": DEFINITIONS,
+        "code": code_binding(),
     }
 
 
@@ -715,6 +845,10 @@ def build_predictions() -> dict[str, Any]:
                 "reversal_errors_strictly_less_than_always_no_reversal": True,
                 "cells": toy_cells,
             },
+            "LeadingOnes_consistency": dict(LEADINGONES_CONDITION),
+            "Q2_localization": dict(Q2_CONDITION),
+            "Q1_timing": dict(Q1_CONDITION),
+            "identity_D_equals_summed_gaps": dict(IDENTITY_CONDITION),
         },
     }
     return pred
@@ -948,11 +1082,47 @@ def _bit_static_for_config(cfg: dict[str, Any], baselines: Mapping[str, Any]) ->
     return int(baselines["bit_static_radius_by_task"][cfg["task"]])
 
 
+def _validate_prediction_conditions(pred_doc: Mapping[str, Any]) -> None:
+    predictions = pred_doc.get("predictions")
+    if not isinstance(predictions, Mapping):
+        raise _err("prediction_missing", "predictions")
+    required = {
+        "OM_conflict": ("full_radius_has_at_least_one_strict_conflict",
+                        "restricted_conflict_fraction_strictly_less_than_full"),
+        "OM_rolling_two_step_gain": ("equal_weight_mean_terminal_gain_over_greedy_positive",),
+        "OM_first_gap_vs_single_recovery": (
+            "pooled_full_radius_first_gap_share_exceeds_oracle_first_recovery",),
+        "ToySGD_discrete": ("reversal_errors_strictly_less_than_always_no_reversal",),
+    }
+    for name, fields in required.items():
+        item = predictions.get(name)
+        if not isinstance(item, Mapping):
+            raise _err("prediction_missing", name)
+        for field in fields:
+            if item.get(field) is not True:
+                raise _err("prediction_missing", f"{name}.{field}")
+    for name, expected in (
+            ("LeadingOnes_consistency", LEADINGONES_CONDITION),
+            ("Q2_localization", Q2_CONDITION),
+            ("Q1_timing", Q1_CONDITION),
+            ("identity_D_equals_summed_gaps", IDENTITY_CONDITION)):
+        item = predictions.get(name)
+        if not isinstance(item, Mapping):
+            raise _err("prediction_missing", name)
+        if dict(item) != expected:
+            raise _err("prediction_condition_mismatch", name)
+    if not isinstance(predictions.get("ToySGD_discrete", {}).get("cells"), Mapping):
+        raise _err("prediction_missing", "ToySGD_discrete.cells")
+
+
 def score_validation_grid(pred_doc: Mapping[str, Any]) -> dict[str, Any]:
     """Compute the complete discrete validation grid once and report every endpoint."""
+    verify_code_binding(pred_doc)
+    _validate_prediction_conditions(pred_doc)
     expected_bindings = prediction_bindings()
     for key in ("schema", "grid", "weights", "formulas", "triggers", "ties",
-                "baselines_development_only", "continuous_boundaries"):
+                "baselines_development_only", "continuous_boundaries",
+                "definitions", "code"):
         if pred_doc.get(key) != expected_bindings[key]:
             raise _err("prediction_binding_mismatch", key)
     baselines = expected_bindings["baselines_development_only"]
@@ -1029,6 +1199,13 @@ def score_validation_grid(pred_doc: Mapping[str, Any]) -> dict[str, Any]:
         "pass": bool(first_pool is not None and single_pool is not None and first_pool > single_pool),
     }
     lo_blocked = any(not c["pass"] for c in lo_checks)
+    identity_failures = []
+    for rec in bit_results:
+        for policy in IDENTITY_CONDITION["applies_to"]:
+            item = rec["policies"].get(policy)
+            if isinstance(item, Mapping) and not item.get("identity_ok"):
+                identity_failures.append({"key": rec["key"], "policy": policy})
+    identity_ok = not identity_failures
     # ---- ToySGD grid
     toy_static = baselines["toy_static_rate_by_action_set"]
     toy_results = []
@@ -1067,6 +1244,14 @@ def score_validation_grid(pred_doc: Mapping[str, Any]) -> dict[str, Any]:
     # ---- Q2 localisation and Q1 timing (OneMax and ToySGD)
     q2 = _score_q2(bit_results, toy_results)
     q1 = _score_q1(bit_results, toy_results)
+    q2["OneMax"]["declared"] = pred_doc["predictions"]["Q2_localization"]["OneMax"]
+    q2["ToySGD"]["declared"] = pred_doc["predictions"]["Q2_localization"]["ToySGD"]
+    q1["OneMax"]["declared"] = pred_doc["predictions"]["Q1_timing"]["OneMax"]
+    q1["ToySGD"]["declared"] = pred_doc["predictions"]["Q1_timing"]["ToySGD"]
+    q1["LeadingOnes"]["declared"] = {
+        "Q2_flag_rule": pred_doc["predictions"]["Q2_localization"]["OneMax"].get("benchmark"),
+        "Q1_condition": "not claimed: trigger never flags and exact greedy has zero gap",
+    }
     return {
         "schema": SCORE_SCHEMA,
         "grid_counts": counts,
@@ -1079,9 +1264,27 @@ def score_validation_grid(pred_doc: Mapping[str, Any]) -> dict[str, Any]:
                                                 "declared": pred_doc["predictions"]["OM_first_gap_vs_single_recovery"]},
             "ToySGD_discrete": {**toy_prediction,
                                 "declared": {"reversal_errors_strictly_less_than_always_no_reversal": True}},
+            "LeadingOnes_consistency": {
+                "pass": not lo_blocked, "blocked": bool(lo_blocked),
+                "declared": pred_doc["predictions"]["LeadingOnes_consistency"]},
+            "identity_D_equals_summed_gaps": {
+                "pass": bool(identity_ok), "failures": identity_failures,
+                "declared": pred_doc["predictions"]["identity_D_equals_summed_gaps"]},
         },
-        "LeadingOnes_consistency": {"configs": lo_checks, "blocked": bool(lo_blocked),
-                                    "pass": not lo_blocked},
+        "LeadingOnes_consistency": {
+            "configs": lo_checks, "blocked": bool(lo_blocked),
+            "pass": not lo_blocked,
+            "violation_blocks_qualification": True,
+            "declared": pred_doc["predictions"]["LeadingOnes_consistency"],
+        },
+        "qualification": {
+            "blocked": bool(lo_blocked or not identity_ok),
+            "LeadingOnes_violation": bool(lo_blocked),
+            "identity_violation": bool(not identity_ok),
+            "blocked_reasons": (
+                (["LeadingOnes_consistency"] if lo_blocked else [])
+                + (["identity_D_equals_summed_gaps"] if not identity_ok else [])),
+        },
         "bit_configs": bit_results,
         "toy_cells": toy_results,
         "Q2_localization": q2,
@@ -1340,18 +1543,21 @@ def _q2_bit_config_summary(rec: dict[str, Any], sol, cfg: dict[str, Any],
             nxt[n] += occ[n]
             occ = nxt
     n_times = H - 1
-    sums = {"eflag_gain": F(0), "benchmark_gain": F(0), "flagged_mass": F(0),
+    sums = {"eflag_gain": F(0), "benchmark_gain": F(0),
+            "benchmark_gain_all_slots": F(0), "flagged_mass": F(0),
             "unflagged_active_mass": F(0), "flag_agreement_mass": F(0),
             "flag_harmful_mass": F(0), "unflag_missed_positive_mass": F(0),
             "optimal_gain_mass": F(0)}
     for h in range(H, 1, -1):
         occ = occ_by_h[h]
         p_flag = F(0)
+        active_mass = F(0)
         e_g = F(0)
         for i in range(n):
             p = occ[i]
             if p == 0:
                 continue
+            active_mass += p
             flag = _bit_flag(task, i, n, h)
             la = l_action(i, h)
             ba = b_action(i, h)
@@ -1373,7 +1579,10 @@ def _q2_bit_config_summary(rec: dict[str, Any], sol, cfg: dict[str, Any],
                 if g > 0:
                     sums["unflag_missed_positive_mass"] += p
             sums["optimal_gain_mass"] += p * g
-        sums["benchmark_gain"] += p_flag * e_g
+        # Old all-slot flag probability and the stricter active-only blind rule.
+        sums["benchmark_gain_all_slots"] += p_flag * e_g
+        sums["benchmark_gain"] += ((p_flag / active_mass) * e_g
+                                   if active_mass > 0 else F(0))
     div = F(n_times)
     return {k: v / div for k, v in sums.items()}
 
@@ -1418,7 +1627,8 @@ def _score_q2(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
     om_configs = [c for c in bit_configs() if c["task"] == "OM"]
     bit_by_key = {r["key"]: r for r in bit_results}
     om_rows = {}
-    sums = {"eflag_gain": F(0), "benchmark_gain": F(0), "flagged_mass": F(0),
+    sums = {"eflag_gain": F(0), "benchmark_gain": F(0),
+            "benchmark_gain_all_slots": F(0), "flagged_mass": F(0),
             "unflagged_active_mass": F(0), "flag_agreement_mass": F(0),
             "flag_harmful_mass": F(0), "unflag_missed_positive_mass": F(0),
             "optimal_gain_mass": F(0)}
@@ -1486,6 +1696,7 @@ def _score_q2(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
                   "flag_agreement_mass", "flag_harmful_mass",
                   "unflag_missed_positive_mass", "optimal_gain_mass"):
             toy_agg[k] += row[k] / F(len(toy_configs()))
+    toy_agg["benchmark_gain_all_slots"] = toy_agg["benchmark_gain"]
     toy_agg_s = {k: _s(v) for k, v in toy_agg.items()}
     flagged_support_t = toy_agg["flagged_mass"] > 0
     unflagged_support_t = toy_agg["unflagged_active_mass"] > 0
@@ -1500,21 +1711,34 @@ def _score_q2(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
             "configs": om_rows,
             "aggregate": om_agg_s,
             "flag_rules": TRIGGER_NOTE["OM"],
-            "benchmark": "same flag probability within configuration and time for bit strings",
+            "benchmark": "feature-blind active-only flag probability with the same expected "
+                         "number of calls (flagged mass / active mass) multiplied by expected "
+                         "greedy-relative gain; all-slot flag probability reported as "
+                         "benchmark_gain_all_slots",
+            "benchmark_gain": _s(om_agg["benchmark_gain"]),
+            "benchmark_gain_all_slots": _s(om_agg["benchmark_gain_all_slots"]),
+            "positive_signed_gain": bool(om_agg["eflag_gain"] > 0),
+            "strictly_above_benchmark": bool(om_agg["eflag_gain"] > om_agg["benchmark_gain"]),
             "flagged_support": bool(flagged_support),
             "unflagged_active_support": bool(unflagged_support),
             "localization_supported": om_supported,
             "withheld": not om_supported,
+            "claim": "supported" if om_supported else "withheld",
         },
         "ToySGD": {
             "configs": {k: {kk: _s(vv) for kk, vv in v.items()} for k, v in toy_rows.items()},
             "aggregate": toy_agg_s,
             "flag_rules": TRIGGER_NOTE["ToySGD"],
-            "benchmark": "same flag probability within (c,A,H,time) across momenta for ToySGD",
+            "benchmark": "shared flag probability within (c,A,H,time) across momenta, unchanged",
+            "benchmark_gain": _s(toy_agg["benchmark_gain"]),
+            "benchmark_gain_all_slots": _s(toy_agg["benchmark_gain_all_slots"]),
+            "positive_signed_gain": bool(toy_agg["eflag_gain"] > 0),
+            "strictly_above_benchmark": bool(toy_agg["eflag_gain"] > toy_agg["benchmark_gain"]),
             "flagged_support": bool(flagged_support_t),
             "unflagged_active_support": bool(unflagged_support_t),
             "localization_supported": toy_supported,
             "withheld": not toy_supported,
+            "claim": "supported" if toy_supported else "withheld",
         },
     }
 
@@ -1610,8 +1834,13 @@ def _score_q1(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
             "task": "OneMax",
             "candidate_trigger": candidate,
             "baselines": list(baselines),
+            "strictly_above_baselines": {
+                n: bool(cand_util > _frac(om_summary[n]["mean_utility"]))
+                for n in baselines},
             "timing_advantage": om_adv,
             "meets_requirement": om_adv,
+            "withheld": not om_adv,
+            "claim": "supported" if om_adv else "withheld",
         },
         "ToySGD": {
             "configs": toy_rows,
@@ -1619,10 +1848,19 @@ def _score_q1(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
             "task": "ToySGD",
             "candidate_trigger": candidate,
             "baselines": list(baselines),
+            "strictly_above_baselines": {
+                n: bool(cand_util_t > _frac(toy_summary[n]["mean_utility"]))
+                for n in baselines},
             "timing_advantage": toy_adv,
             "meets_requirement": toy_adv,
+            "withheld": not toy_adv,
+            "claim": "supported" if toy_adv else "withheld",
         },
         "LeadingOnes": {
+            "candidate_trigger": candidate,
+            "timing_advantage": False,
+            "meets_requirement": False,
+            "withheld": True,
             "claim": "not claimed: the trigger never flags and exact greedy has zero gap",
         },
         "triggers": {

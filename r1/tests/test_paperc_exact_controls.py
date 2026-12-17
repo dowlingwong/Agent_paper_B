@@ -347,6 +347,8 @@ def test_score_pipeline_runs_on_development_cells_only(monkeypatch):
             "toy_static_rate_by_action_set": {"two": "4/5"},
         },
         "continuous_boundaries": P.expectation_boundary_note(),
+        "definitions": P.DEFINITIONS,
+        "code": P.code_binding(),
     }
     monkeypatch.setattr(P, "prediction_bindings", lambda: bindings)
     cells = {}
@@ -365,15 +367,98 @@ def test_score_pipeline_runs_on_development_cells_only(monkeypatch):
             "ToySGD_discrete": {
                 "reversal_errors_strictly_less_than_always_no_reversal": True,
                 "cells": cells},
+            "LeadingOnes_consistency": dict(P.LEADINGONES_CONDITION),
+            "Q2_localization": dict(P.Q2_CONDITION),
+            "Q1_timing": dict(P.Q1_CONDITION),
+            "identity_D_equals_summed_gaps": dict(P.IDENTITY_CONDITION),
         },
     }
     out = P.score_validation_grid(pred)
     assert out["schema"] == P.SCORE_SCHEMA
     assert out["LeadingOnes_consistency"]["pass"] is True
+    assert out["qualification"]["blocked"] is False
+    assert out["predictions_checks"]["LeadingOnes_consistency"]["pass"] is True
+    assert out["predictions_checks"]["identity_D_equals_summed_gaps"]["pass"] is True
     assert len(out["bit_configs"]) == 4 and len(out["toy_cells"]) == 2
     assert out["Q2_localization"]["OneMax"]["aggregate"]["eflag_gain"]
+    assert "benchmark_gain" in out["Q2_localization"]["OneMax"]["aggregate"]
+    assert "benchmark_gain_all_slots" in out["Q2_localization"]["OneMax"]["aggregate"]
+    assert out["Q2_localization"]["OneMax"]["claim"] in ("supported", "withheld")
     assert out["Q1_timing"]["OneMax"]["summary"]["first_flagged"]["mean_utility"]
     assert out["Q1_timing"]["ToySGD"]["summary"]["first_flagged"]["mean_utility"]
+    assert out["Q1_timing"]["OneMax"]["claim"] in ("supported", "withheld")
+    # LeadingOnes violation blocks qualification.
+    monkeypatch.setattr(P, "_lo_consistency", lambda cfg, sol: {
+        "key": cfg["key"], "G_subset_L_violations": [{"i": 0, "h": 1}],
+        "greedy_regret_nonzero": [], "pass": False})
+    blocked = P.score_validation_grid(pred)
+    assert blocked["LeadingOnes_consistency"]["blocked"] is True
+    assert blocked["qualification"]["blocked"] is True
+    assert "LeadingOnes_consistency" in blocked["qualification"]["blocked_reasons"]
     # binding drift is refused before any grid computation
     with pytest.raises(P.ExactControlsError):
         P.score_validation_grid({"schema": P.PRED_SCHEMA})
+
+
+def test_prediction_conditions_and_code_binding_refusals():
+    doc = P.build_predictions()
+    # Valid conditions pass the condition validator.
+    P._validate_prediction_conditions(doc)
+    for name in ("LeadingOnes_consistency", "Q2_localization", "Q1_timing",
+                 "identity_D_equals_summed_gaps"):
+        bad = copy.deepcopy(doc)
+        bad["predictions"].pop(name)
+        with pytest.raises(P.ExactControlsError) as ei:
+            P._validate_prediction_conditions(bad)
+        assert ei.value.code == "prediction_missing"
+        bad = copy.deepcopy(doc)
+        bad["predictions"][name] = {"wrong": True}
+        with pytest.raises(P.ExactControlsError) as ei:
+            P._validate_prediction_conditions(bad)
+        assert ei.value.code == "prediction_condition_mismatch"
+    # Code digest, schema and Python version drift are refused before any grid.
+    for field in ("paperc_exact_controls", "dacbench"):
+        bad = copy.deepcopy(doc)
+        bad["code"][field]["sha256"] = "0" * 64
+        with pytest.raises(P.ExactControlsError) as ei:
+            P.score_validation_grid(bad)
+        assert ei.value.code == "code_binding_mismatch"
+    for field, value in (("python_version", "0.0.0"),
+                         ("score_schema", "wrong_schema")):
+        bad = copy.deepcopy(doc)
+        bad["code"][field] = value
+        with pytest.raises(P.ExactControlsError) as ei:
+            P.score_validation_grid(bad)
+        assert ei.value.code == "code_binding_mismatch"
+    bad = copy.deepcopy(doc)
+    bad["definitions"]["top_10_percent"] = "changed"
+    # code/definitions mismatch is checked before grid computation too
+    with pytest.raises(P.ExactControlsError) as ei:
+        P.score_validation_grid(bad)
+    assert ei.value.code == "prediction_binding_mismatch"
+
+
+def test_q2_stricter_active_mass_benchmark_is_the_criterion():
+    cfg = {"key": "OM:n10:full:H2", "task": "OM", "n": 10, "radii_family": "full",
+           "radii": list(range(1, 11)), "H": 2}
+    sol = db.solve("OM", 10, range(1, 11), 2)
+    initial = P._initial_distribution("OM", 10)
+    rec = P._bit_config_summary(cfg, sol, initial, 1)
+    row = P._q2_bit_config_summary(rec, sol, cfg, initial)
+    # Recompute both benchmarks directly from the occupancy at h=2.
+    occ = [P._frac(x) for x in rec["policies"]["greedy_b"]["occupancy_by_h"]["2"]]
+    active = sum(occ[:10], F(0))
+    p_flag = sum((occ[i] for i in range(10) if P._bit_flag("OM", i, 10, 2)), F(0))
+    g = {}
+    b_action = P._bit_action_fn(sol, "greedy")
+    l_action = P._bit_action_fn(sol, "two_step")
+    tables = P._policy_tables("OM", 10, b_action, 2)
+    for i in range(10):
+        g[i] = sum((pr * tables[1][j]
+                    for j, pr in db.transition("OM", 10, i, l_action(i, 2)).items()), F(0)) - \
+            tables[2][i]
+    e_g = sum((occ[i] * g[i] for i in range(10)), F(0))
+    assert active < 1 and active > 0 and p_flag > 0
+    assert row["benchmark_gain"] == (p_flag / active) * e_g
+    assert row["benchmark_gain_all_slots"] == p_flag * e_g
+    assert row["benchmark_gain"] >= row["benchmark_gain_all_slots"]
