@@ -91,3 +91,14 @@ My error: I ordered a start of Gemma and the A5 service on the authority of toda
 - **Not started yet:** do not start. **Already started:** stop it now with `stop_services.sh` of that staging root, touch nothing else, keep all records, open no forecast, metric or campaign file. Report at once: start and stop time, pair-hours, what ran.
 - Readiness is shown with what exists: the real-worker case (real manager, controller, client, worker, fits, audit; stand-ins for the two models) and the placement check of -17. The start of the real models stays the named gap and is met by step 2 of the launch card, after ACCEPT and PLAN.
 - Parts A and C of addendum 7 stay as they are. A is first.
+
+## Addendum 9, 14:47 CET. Rehearsal add6-v9full-a1: 165 of 169, one joint correction, no further full run
+
+The rules are on main now (5fc5b56d5, `canon/SCIENTIFIC_AUTHORITY.md`, "Protect experiment time"). Read by me on the host; both failures are the same kind as in a2 to a5, time windows of the test on a loaded host, so they are settled together:
+
+- `planted_descendant_limit_enforced`: the watchdog did its work. Its own record in `/dev/shm/pbc-a4-wd-yfxvrpx_/pair-hours-limit.json` says `limit_enforced`, 1.5 s after the deadline, wrapper and three descendants killed, nothing left. Only the copy of the record to the root hit the test's limit of 0.4 s (production 10 s), and the test looks only at the root.
+- `fault_persist_*`: allocation margin 3 s in the test, so the new cutoff comes 1.2 s before the end, while the backstop may wait 10 s before it names a survivor. The cutoff can end the backstop first. The expectation "survivors are named" is out of date: what has to hold is that nothing is alive after the cutoff.
+
+**Exit tests, one time, only these two cases:** (1) copy limits at the production value of 10 s and a margin that leaves at least 30 s between watchdog and cutoff; the test reads the local record if the copy is missing and says which one it read. (2) `fault_persist`: pass if either survivors are named, or the cutoff ended all; in both cases the worker is dead at the cutoff by its own heartbeat. Any other result: stop and tell me, no third change of windows. The 165 other checks count as they are; the scripts they used change only in `run_audit.sh` and the new mode of `allocation_scope.py`, which the real-worker case covers.
+
+Order now: A of addendum 7 with its plant, these two cases, the real-worker case with the final scripts, report. The refresh follows the merge.
