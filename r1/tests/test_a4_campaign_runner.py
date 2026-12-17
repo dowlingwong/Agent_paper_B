@@ -11,6 +11,7 @@ import hashlib
 import inspect
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -1208,3 +1209,118 @@ def test_card18_superseded_attempt_never_enters_audit_plan(tmp_path, sidecar):
         AP.build_pilot_audit_plan([Path(term1["campaign_dir"])])
     with pytest.raises(AP.AuditPlanError, match="superseded"):
         AP.build_pilot_audit_plan([Path(term1["campaign_dir"]), Path(term2["campaign_dir"])])
+
+def _budgeted_guard():
+    return R.BudgetGuard({"charged_runs_first": 5, "manager_requests_first": 5,
+                          "pair_hours_first": 1.0}, 1)
+
+
+def test_card24_deadline_parent_delayed_past_limit_is_charged_limit_hit(monkeypatch):
+    class Fast:
+        def run_trial(self, *a, **k):
+            return "fast-ok"
+
+        def run_trial_at_seed(self, *a, **k):
+            return "fast-ok"
+
+    orig_waitpid = R.os.waitpid
+    delayed = {"done": False}
+
+    def slow_waitpid(pid, options):
+        if options == os.WNOHANG and not delayed["done"]:
+            delayed["done"] = True
+            time.sleep(0.06)
+        return orig_waitpid(pid, options)
+
+    guard = _budgeted_guard()
+    wrapped = R._BudgetedWorker(R._SearchLimitWorker(Fast(), limit_s=0.02), guard)
+    with monkeypatch.context() as mp:
+        mp.setattr(R.os, "waitpid", slow_waitpid)
+        with pytest.raises(R.WorkerLimitHit):
+            wrapped.run_trial(None, None, 0)
+    assert guard.runs == 1
+
+
+def test_card24_deadline_surviving_grandchild_is_killed_and_scientific_stop(tmp_path):
+    pid_file = tmp_path / "grandchild.pid"
+
+    class GrandchildWorker:
+        def run_trial(self, *a, **k):
+            proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+            pid_file.write_text(str(proc.pid) + "\n")
+            return "returned-with-live-group"
+
+        def run_trial_at_seed(self, *a, **k):
+            return self.run_trial(*a, **k)
+
+    guard = _budgeted_guard()
+    wrapped = R._BudgetedWorker(R._SearchLimitWorker(GrandchildWorker(), limit_s=0.5), guard)
+    with pytest.raises(R.ScienceStop) as ei:
+        wrapped.run_trial(None, None, 0)
+    assert ei.value.stop_class == R.DEFAULT_UNCLASSIFIED_STOP_CLASS
+    assert guard.runs == 1
+    pid = int(pid_file.read_text().strip())
+    assert _pid_gone(pid), f"surviving grandchild {pid} was not killed"
+
+
+def test_card24_deadline_failing_setsid_does_not_run_and_charged(monkeypatch):
+    called = {"n": 0}
+
+    class CounterWorker:
+        def run_trial(self, *a, **k):
+            called["n"] += 1
+            return "ran"
+
+        def run_trial_at_seed(self, *a, **k):
+            return self.run_trial(*a, **k)
+
+    guard = _budgeted_guard()
+    wrapped = R._BudgetedWorker(R._SearchLimitWorker(CounterWorker(), limit_s=0.5), guard)
+    with monkeypatch.context() as mp:
+        def fail_setsid():
+            raise OSError("synthetic setsid failure")
+        mp.setattr(R.os, "setsid", fail_setsid)
+        with pytest.raises(R.WorkerLimitHit):
+            wrapped.run_trial(None, None, 0)
+    assert called["n"] == 0
+    assert guard.runs == 1
+
+
+def test_card24_deadline_failing_kill_is_stop_and_charged(tmp_path, monkeypatch):
+    pid_file = tmp_path / "kill-child.pid"
+
+    class Sleeper:
+        def run_trial(self, *a, **k):
+            pid_file.write_text(str(os.getpid()) + "\n")
+            time.sleep(0.4)
+            return "late"
+
+        def run_trial_at_seed(self, *a, **k):
+            return self.run_trial(*a, **k)
+
+    guard = _budgeted_guard()
+    wrapped = R._BudgetedWorker(R._SearchLimitWorker(Sleeper(), limit_s=0.05), guard)
+    def fail_kill(*a, **k):
+        raise PermissionError("synthetic kill failure")
+    try:
+        with monkeypatch.context() as mp:
+            mp.setattr(R.os, "killpg", fail_kill)
+            mp.setattr(R.os, "kill", fail_kill)
+            with pytest.raises((R.WorkerLimitHit, R.ScienceStop)):
+                wrapped.run_trial(None, None, 0)
+    finally:
+        pid = int(pid_file.read_text().strip())
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except OSError:
+            pass
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+        try:
+            os.waitpid(pid, 0)
+        except OSError:
+            pass
+    assert guard.runs == 1
+

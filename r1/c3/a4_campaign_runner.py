@@ -309,6 +309,17 @@ class _SearchLimitWorker:
             pass
 
     @staticmethod
+    def _group_state(pid: int) -> str:
+        """Return 'empty', 'alive', or 'uncertain' for process group *pid*."""
+        try:
+            os.killpg(int(pid), 0)
+            return "alive"
+        except ProcessLookupError:
+            return "empty"
+        except (PermissionError, OSError):
+            return "uncertain"
+
+    @staticmethod
     def _picklable_state(obj: Any) -> dict:
         state: dict = {}
         try:
@@ -343,23 +354,47 @@ class _SearchLimitWorker:
             if not same:
                 current[key] = value
 
+    def _reap_without_blocking(self, pid: int, *, tries: int = 25) -> None:
+        for _ in range(tries):
+            try:
+                done, _status = os.waitpid(pid, os.WNOHANG)
+            except ChildProcessError:
+                return
+            if done == pid:
+                return
+            time.sleep(0.002)
+
     def _call_with_deadline(self, method: str, *args, **kwargs):
         before_state = self._picklable_state(self._inner)
         fd, tmp_name = tempfile.mkstemp(prefix="a4-run-", suffix=".pickle")
         os.close(fd)
+        handshake_r, handshake_w = os.pipe()
+        started = time.monotonic()
         try:
             pid = os.fork()
         except OSError:
+            os.close(handshake_r)
+            os.close(handshake_w)
             try:
                 os.unlink(tmp_name)
             except OSError:
                 pass
-            raise
+            raise RunnerError("worker call process could not be created")
         if pid == 0:
+            os.close(handshake_r)
             try:
                 os.setsid()
             except OSError:
+                try:
+                    os.write(handshake_w, b"setsid_fail")
+                except OSError:
+                    pass
+                os._exit(1)
+            try:
+                os.write(handshake_w, b"ok")
+            except OSError:
                 pass
+            os.close(handshake_w)
             try:
                 result = getattr(self._inner, method)(*args, **kwargs)
                 after = self._picklable_state(self._inner)
@@ -407,7 +442,19 @@ class _SearchLimitWorker:
             except BaseException:
                 pass
             os._exit(0)
-        started = time.monotonic()
+        os.close(handshake_w)
+        try:
+            handshake = os.read(handshake_r, 32)
+        finally:
+            os.close(handshake_r)
+        if handshake != b"ok":
+            self._reap_without_blocking(pid)
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise WorkerLimitHit("search run process group could not be created")
+
         deadline = started + self._limit_s
         timed_out = False
         status = None
@@ -423,13 +470,42 @@ class _SearchLimitWorker:
             if now >= deadline:
                 timed_out = True
                 self._kill_group(pid)
-                try:
-                    os.waitpid(pid, 0)
-                except ChildProcessError:
-                    pass
+                self._reap_without_blocking(pid)
                 break
             time.sleep(min(0.005, max(0.0, deadline - now)))
         elapsed = time.monotonic() - started
+        after_deadline = timed_out or elapsed > self._limit_s or time.monotonic() >= deadline
+
+        state = self._group_state(pid)
+        survivor = state == "alive" or state == "uncertain"
+        if survivor:
+            self._kill_group(pid)
+            self._reap_without_blocking(pid)
+            end_state = self._group_state(pid)
+            for _ in range(50):
+                if end_state == "empty":
+                    break
+                time.sleep(0.002)
+                end_state = self._group_state(pid)
+            if end_state != "empty":
+                # The end of the process group could not be confirmed: STOP.
+                try:
+                    os.unlink(tmp_name)
+                except OSError:
+                    pass
+                if after_deadline:
+                    raise WorkerLimitHit(f"search run process group did not terminate after {self._limit_s:g}s")
+                raise ScienceStop(DEFAULT_UNCLASSIFIED_STOP_CLASS,
+                                  "worker process group could not be terminated")
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            if after_deadline:
+                raise WorkerLimitHit(f"search run exceeded {self._limit_s:g}s wall clock")
+            raise ScienceStop(DEFAULT_UNCLASSIFIED_STOP_CLASS,
+                              "worker call left processes alive in its group")
+
         try:
             raw = Path(tmp_name).read_bytes()
         except OSError:
