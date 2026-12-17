@@ -10,6 +10,15 @@ Apply [R1-BC-STAGE-SCOPE](../../SCIENTIFIC_AUTHORITY.md#what-a-stage-approval-co
 PLAN row once. Then carry them out without asking the author again, and report normal results in the daily digest.
 Ask only for the six reserved matters named there. Put effort where it changes a result: §4A before auxiliary work.
 
+## Continuous dispatch
+
+Apply [R1-BC-CONTINUOUS-DISPATCH](../../SCIENTIFIC_AUTHORITY.md#continuous-dispatch).
+For each hold name the affected step, concrete failure or binding condition, owner and clearing
+check once. Keep nonblocking engineering work off the stage dependency list. Submit ready stages
+and dispatch approved steps in the same round. Review only the required checkpoints and changes.
+Before waiting, [refill Local and Writer independently](../../../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#parallel-work)
+and notify newly ready roles after queue publication. Keep the accepted stage pins intact.
+
 ## Batch supervision
 
 Use the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md) for new multi-root campaigns. Once the approved roster, isolation

@@ -4,6 +4,19 @@ The owner paused all Paper B/C roles on 16 December 2026. A later explicit owner
 
 Follow [the single Science role and three tiers](canon/SCIENTIFIC_AUTHORITY.md), [the coordinator role](canon/agents/coordinator/SOUL.md) and [the work order](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md). Treat the published queue and the Mac pause flag as separate vetoes.
 
+## Continuous dispatch
+
+Apply [R1-BC-CONTINUOUS-DISPATCH](canon/SCIENTIFIC_AUTHORITY.md#continuous-dispatch) on every
+change. After verifying holder and pause, process ready approved work now. For any proposed delay,
+identify the specific binding condition or validity, integrity or resource risk. Keep other fixes on
+a separate card and keep the launch pins unchanged. Send a ready stage to Science in this round.
+After ACCEPT and PLAN, run the authorized sequence without another routine vote.
+
+Follow [parallel work](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#parallel-work) on
+acceptance, delay or an empty queue. Check Local and Writer separately before waiting on Compute.
+Publish the updated queue first, then use `python3 -B tools/paperbc_flow.py signal ROLE` for each
+newly runnable role in the original Mac checkout. Do not wake an unchanged queue or restart a role.
+
 ## Local branches
 
 Follow [R1-LOCAL-BRANCH-LIMIT](canon/LOCAL_BRANCHES.md) from published main across the shared

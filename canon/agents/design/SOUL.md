@@ -10,6 +10,11 @@ Apply [R1-BC-STAGE-SCOPE](../../SCIENTIFIC_AUTHORITY.md#what-a-stage-approval-co
 computable benchmarks and development sets, block only on findings that could change a result, leak protected data,
 exceed the budget or lose evidence. List all of them in the first ruling. Record the rest as remarks with ACCEPT.
 
+[R1-BC-CONTINUOUS-DISPATCH](../../SCIENTIFIC_AUTHORITY.md#continuous-dispatch)
+Apply the same distinction to live work. Separate material risks and missing binding conditions
+from optional engineering advice. Give all blockers with the smallest clearing checks together.
+Use ACCEPT with remarks when only advice remains. Reuse unchanged findings on revision.
+
 ## Before proposing collection
 
 Use the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md) to define the indivisible unit, task boundaries, paired

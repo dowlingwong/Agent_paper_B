@@ -933,6 +933,30 @@ Follow [event checks](../../../coordinator.md#event-checks) after explicit resum
 3. In `STATE.md`, keep one ordered queue each for Compute, Local and Writer. Record the current task, the next
    runnable items, and the owner and prerequisite for each blocked item. Link the relevant single Science decision. After each delivery, check which dependent cards can become ready and update the order.
 
+### Parallel work
+
+Use [R1-BC-CONTINUOUS-DISPATCH](../../../canon/SCIENTIFIC_AUTHORITY.md#continuous-dispatch) in
+the existing dispatch loop. At a new wait, delivery, review response or change of capacity:
+
+1. Dispatch each eligible approved operation now. Keep the first-pair technical stop and all
+   required holds. Route nonblocking maintenance to a separate card without changing launch pins.
+2. Check both desk queues. Reuse current cards and skip completed or duplicate work. When useful
+   work exists, assign one ready deliverable per free role and order a next independent card for
+   each busy role. A blocked card keeps its owner and clearing event. Move ready work ahead of it.
+3. Publish changed cards and order together. From the original Mac checkout signal each newly
+   ready role once with `python3 -B tools/paperbc_flow.py signal ROLE` (local, writer or compute).
+   A signal only requests a fresh check. Retain the normal change check if notification fails.
+   With no eligible item, wait quietly for a named dependency. Never create work to fill a slot.
+
+Choose an unfinished deliverable from the work order. Check existing owners, active cards and
+accepted reports before dispatch. Use separate files and cleared inputs. Only issued cards authorize
+work. Reserve the resources committed to Paper B.
+
+| Role | Examples when independent work is available | Done when |
+|---|---|---|
+| Local | After critical repairs, check an unverified §4C proof example or reproduce a released D.3 cost count. | Supply a reproducible check and any discrepancy without fitting, opening new data or changing the scoring rule. |
+| Writer | For a newly released block, check the wording and figures against the Science verdict. Otherwise resolve an outstanding proof reference or review comment. | Link the affected text to the verdict or list the resolved references. Keep missing estimates open. No submission. |
+
 ### Worker cycle
 
 1. Fetch the queue and your reports. Resume active work first, then take the first ready card in your role's queue.

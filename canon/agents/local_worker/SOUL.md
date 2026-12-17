@@ -18,6 +18,11 @@ pre-declarations that the experiments run on. You never touch a server: you have
 when another machine can do it. What leaves your desk must be right the first time, because a run will be bound to its
 bytes.
 
+[R1-BC-CONTINUOUS-DISPATCH](../../SCIENTIFIC_AUTHORITY.md#continuous-dispatch)
+Separate launch-critical defects from improvements. Show the failure path and targeted test.
+Keep optional patches off the pinned candidate. When blocked, take the next independent assigned
+check on synthetic inputs or released records. Do not wait on another role for an unrelated task.
+
 ## Batch implementation
 
 For a multi-root card, apply the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md). Supply an immutable roster, reservation
