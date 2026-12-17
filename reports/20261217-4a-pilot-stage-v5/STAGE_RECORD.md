@@ -62,7 +62,7 @@ Kept as you accepted: branch F and X, reduced X, first pair, centring, equal-tas
 | Scripts: first pair, continuation, resume, publication | c4b6eaced7087f1f876bb18fc32084e4ba7dda37fae1a930a347522b5bc48e7d, b48817601fe3373ef866abf655fb2b7bb44611652f5a05be7785d25d4ed2a15d, 79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436, e469a9a0269369546c411b4801e54552d2f402e34d5770dc2f1ad9715277a979 |
 | Scripts: audit, summary, watchdog | 2ed8ea37f7f97818ba23eb41fad021a7c8c559d23ed9568b55dde3a8e489af8c, a1ecb8e44def1da06276a88b5740300477d6cd53968ee7ec34143b8628c59203, 6009ff486bfa5644658a615194a4426b73378bd0aa69242997663bab36eac439 |
 | Service start, service stop | 7458e43e89c5b96207cb42d0037eff0c7970277376d42b923f2e68e362dc9661, ee2d5550a93ff9194d2bf7e811130cb572127e329a01b6247504cd5141e16f85 |
-| Output root | `/work/dwong/pbc-20261216-19-a4` |
+| Run root, durable copy | `/var/tmp/pbc-20261217-30-a4` on deepthought2, `/work/dwong/pbc-20261216-19-a4/campaign-copy` |
 
 Inputs of this case: this record, your ruling on v3, the finding on receipt 3, excerpts of pair check, search deadline, audit, summary and watchdog for your six points, the receipts (the Compute file with sha256 8bae8753c461933de82209bbe5d040583c0648bfb5b4eaeca2c90aaa0ac1032e, white space removed here for size), the first-pair pin file (compact copy; the pinned original lies beside it) and the design ruling. Full code is on main. The Coordinator compared the deployed files with main: all 165 files of `r1/c3` equal, pins, scripts, wrappers, roster, X and inputs equal to this table, no output in the root. Model files were not hashed again.
 
@@ -90,7 +90,7 @@ Storage: 110 MiB and 26,196 entries expected. Before every start and resume the 
 
 deepthought2, card 0 proposer, card 1 sidecar, one campaign at a time, both arms of a start on the same pair. The released `check_hardware` accepts only a record made by the running job while it holds one lock per card. The record at rest says `lease: false` and is refused. The wrapper keeps the locks until the job has ended. The lease binds our own jobs. It cannot bind other users, who hold memory on both cards; so free memory is checked before each start. The audit and its worker run on deepthought, which shares the root and needs no card.
 
-**deepthought2 and the share.** On 17 Dec 04:04 to 04:10 deepthought2 could not read `/work`; it recovered. TBD: deployed digests and launch wrapper check of this version on deepthought2. A later stall ends in a limit and a halt, not in a training failure.
+**The run root is now on the local disk of deepthought2.** Since 16 Dec the shared file system `/work` at times cannot open files there (the NFS client of that host fails to start its recovery; deepthought is not affected). Everything a running campaign opens therefore lies in `/var/tmp/pbc-20261217-30-a4`. After each finished pair the records are copied to `/work` through deepthought with a digest list on both sides; the first copy is verified before the continuation, and the audit reads only the complete verified copy. TBD: deployed digests and wrapper check on deepthought2.
 
 **The 600-second rule.** You accepted shared CPU affinity in principle, with a verified fail-closed deadline. The deadline is point 4 of section 3. The measured margin (longest run 4.68 s under shared load) is no longer an argument for it, only an expectation. A hit is never a training failure and never an outcome: the start is held and the batch halts until you decide.
 

@@ -57,3 +57,16 @@ Local -32 found two real defects, both reproduced through the released loop and 
 4. The two real Gemma ledgers once more.
 5. Deploy, old files kept; receipts as one compact JSON, at most 12,000 characters.
 6. deepthought2: the digest check only for the new deployment, one attempt per 15 minutes. A read of 22 small files that does not return tells something about the share: note the state of `/work` there (one `cat` of one small file with a 20 s limit, time it), because the campaigns must run on that host.
+
+## Coordinator, 17 Dec 05:35: the campaign root moves to the local disk of deepthought2 (part of the same final pass)
+
+Finding: on deepthought2 every `open` on `/work` hangs (20 s and more at 05:22 and 05:28 CET), while `stat` and `df` answer, the server answers ping, and the same files open in 5 ms on deepthought. The kernel there logs `nfs4_schedule_state_manager: kthread_run: -4` again and again, 18 entries, the newest eight from 16 Dec: the NFS client does not get its state recovery started. It is a fault of that host's client; only its administrator can clear it. Waiting for it is no plan, and a campaign that opens ledgers on `/work` would halt in the middle.
+
+1. **Run root** `/var/tmp/pbc-20261217-30-a4` on deepthought2 (local xfs, 585 GB free, survives a reboot, kept 30 days; owner only, 0700). Not `/dev/shm`. Everything a running campaign opens lies there: code, pins, roster, X model, data cache, locks, records, output. Adapt the durable-root check of the wrapper to this exact path and to nothing wider.
+2. **Read-only inputs elsewhere:** `/ceph` and `/home` opened normally in my test and may stay. The Qwen base model of the sidecar (8.7 GB) lies on `/work`: copy it to the local disk once, file digests equal to the pins. Source in this order: an identical copy on `/ceph`, `/work` when it answers, a relay over the Mac without keeping a copy.
+3. **Durable copy.** After each finished pair, outside the job and never blocking it: copy of the new records to `/work/dwong/pbc-20261216-19-a4/campaign-copy/`, written from deepthought, digest list on both sides. The hosts have no direct login to each other, so relay over the Mac as a stream; no file stays on the Mac, no value is printed. The copy of the first pair must be verified before the continuation. Later copies may lag; if more than 10 finished pairs have no verified copy, do not start a further batch resume.
+4. **Audit** on deepthought from the verified complete copy, after the forecast digests are published. The digest list of the copy must equal the one written on deepthought2 at the end of the batch.
+5. The backstop stays as ordered; the root being local makes it simpler, not superfluous (`/ceph` and `/home` are still mounts).
+6. The old root on `/work` stays untouched as the deployment of 5efb54ba6.
+
+Planted in the rehearsal: source and copy differ in one byte: the audit refuses. Then the deployed digests are checked on deepthought2 itself, where the files are; no more polling of `/work` there.
