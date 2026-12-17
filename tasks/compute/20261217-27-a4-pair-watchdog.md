@@ -20,3 +20,13 @@ Digests, diff and the 67 checks are in order. One gap in `pair_hours_watchdog.py
 Change: after the wait, KILL every recorded descendant with equal start ticks, wait shortly, list again; `status` is `limit_enforced_with_remaining_processes` if any service **or** descendant is left. Planted: a child in its own session that ignores TERM, with the lease wrapper killed after the grace time. Put it into the one scripted run of part 2; no separate round, no extra report.
 
 Part 2 waits for local -24 on main. Until then: the copy of -26 item 1.
+
+## Part 2 can start now (main `a54fc5bd1`, local -24 merged)
+
+Final pins wait for local -25 (a small change in `a4_pair_check.py` only). Everything else can be done and tested before it:
+
+1. Adapt `a4_job.py` and the scripts to the changed arguments in the report of local -24: summary inputs, audit state with `charged_cpu_seconds` and `whole_audit_repeat_used`, repeat flag, fixed stop codes of the batch. Check that `d3.constants.sha256` in the pins is the one the summary asks for.
+2. Put the KILL of surviving descendants into the watchdog (above).
+3. **Real worker, not the scripted one.** On deepthought, test root, CPU only, no proposer and no Kev: for each of the seven tasks one search run of the start configuration through `_SearchLimitWorker` and one fit through `_run_fit_in_group`, with the production environment. Question: does a normal run leave any process in its group, and is the charged CPU plausible? Report only status, time, CPU and survivors, no metric. Engineering seeds outside the roster and outside all registries. A survivor here would have stopped the first pair.
+4. **Seed field in real proposals.** The pair check refuses a trial without a recorded proposer seed. Take one existing development ledger of a live Gemma campaign (D.3, T0) and report: number of rows, number with an integer `extra.manager.llm_call.seed`, rows without a proposal. Key names and types only. If none is at hand, say so.
+5. After local -25 is on main: clone, pins, dry runs, **one** scripted run with all planted cases, receipts (receipt 3 from the pair check), deployment to the real root, table old to new. Then report; I submit v4 at once.

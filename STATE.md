@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261217-24` §4A: five points of ruling v3**, then `local/20261217-23` selector consistency check | accepted and on main: … -19, -20, -21 (361e40628); -22 selector check (no code) |
-| **Compute** | `-26` copy of the 27 Kev fits (running); **`compute/20261217-27` part 2: final pins and one scripted run, after local -24**; selector after local -23 | accepted: … -23, -24, -25, -27 part 1; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
+| **Local** | **`local/20261217-25` pair check, two gaps**, with `local/20261217-23` selector consistency check in one suite | accepted and on main: … -20, -21, -24 (a54fc5bd1); -22 selector check (no code) |
+| **Compute** | **`compute/20261217-27` part 2: scripts, real-worker check now; final pins and one scripted run after local -25**; copy of the 27 Kev fits (running, attempt 2); selector after local -23 | accepted: … -23, -24, -25, -27 part 1; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
 | **Writer** | **`writer/20261217-09` anonymous supplement, first assembly** (`-06` is a wording guard for M1) | accepted: -01 … -05, -07, -08 (manuscript main 3e124b6, ICML 2027 kit) |
 | **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 01:30 — local -24 accepted and merged, research main a54fc5bd1** (tree equal to the tested one, 192 = 192 failing IDs, 0 new, D8 ok). Points 1, 2, 3, 4, 6 of ruling v3 are in code. Acceptance found two gaps in the pair check: a different measurement at the divergence trial would pass as a policy divergence, and duplicate rows are lost; local -25. Compute goes on with the scripts and a check with the real worker.
 
 **17 Dec 00:57 — compute -27 part 1 accepted (64069ae88).** A watchdog bounds the pair-hours: 67 of 67 checks, stalled call, slow start, idle services and a killed watchdog included. One small addition goes into part 2. §4A v4 now waits for local -24 only, then for the final pins.
 
