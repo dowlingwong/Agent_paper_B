@@ -70,3 +70,7 @@ Finding: on deepthought2 every `open` on `/work` hangs (20 s and more at 05:22 a
 6. The old root on `/work` stays untouched as the deployment of 5efb54ba6.
 
 Planted in the rehearsal: source and copy differ in one byte: the audit refuses. Then the deployed digests are checked on deepthought2 itself, where the files are; no more polling of `/work` there.
+
+## Coordinator: `3c7628f38` is on research main since 17 Dec, suite without a new failing ID
+
+Nothing changes for you: same commit as ordered above.

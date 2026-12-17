@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**17 Dec 05:44 — research main is 3c7628f38:** §4A v5 code and local -27. Full suite 127 failed, 5,503 passed, 169 skipped, 56 errors, 0 new failing IDs (log 07777515…), D8 ok, the 11 pinned release files untouched. This is the code commit for pins, rehearsal and deployment of compute -30. This is code only, no launch approval. Still open for stage v5: the final deployment and its receipts.
+
 **17 Dec 05:41 — writer -13 (0f54dfb85) accepted and merged, manuscript main 3f8efbd;** replay numbers checked against the released JSON, build rc 0. Its question map shows: question 3 has no released evidence yet (DACBench C), question 2 waits for §4A. Objections 1 to 4 become writer -14; objection 5 needs no new run, LADDER is in the confirmation design.
 
 **17 Dec 05:33 — `/work` on deepthought2 cannot open files; the §4A run root moves to that host's local disk.** `open` hangs for 20 s and more, `stat` works, the server answers, deepthought opens the same files in 5 ms; the kernel logs a failing NFS state recovery since 16 Dec. Administrator matter, reported to the author. compute -30 now deploys to `/var/tmp/pbc-20261217-30-a4`, copies each finished pair to `/work` through deepthought with digests, and audits from the verified copy. No scientific pin, seed, limit or host changes.

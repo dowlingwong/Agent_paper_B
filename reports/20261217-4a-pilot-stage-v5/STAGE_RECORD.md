@@ -38,7 +38,7 @@ Donor support fails by counts alone: fine map 10 of 24 reachable cells and 14 of
 - Run and request counts from the two records did not agree after a skip, a rejected edit, a verification or a lost proposer, so the one approved retry after a lost service would have been refused every time. They agree now; a lost proposer was played through.
 - CPU accounting on macOS had the wrong time unit. Production runs on Linux, which was not affected.
 
-Full suite at the pinned commit: TBD.
+Full suite at the pinned commit: 127 failed, 5,503 passed, 169 skipped, 56 errors; every failing test was failing before (known base list of 192, 9 of them pass now), none is new. Log sha256 07777515581bbe3c642a352ad3162b738688daa539c3a9ecf8b39412ab3f34f3.
 
 Kept as you accepted: branch F and X, reduced X, first pair, centring, equal-task weights, deletion check, sizing rule, forecast publication before the first audit fit. Failures and superseded digests are listed in the receipts.
 
@@ -53,7 +53,7 @@ Kept as you accepted: branch F and X, reduced X, first pair, centring, equal-tas
 | Proposer | Gemma 4 31B-it GGUF 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75; llama-server 1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609 |
 | Constants | G2 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93 |
 | Harness | 9bb416805175149eb87b71f28d77530572aa4bce |
-| Code on main | 3c7628f38f496c9a232c00dc7ded72be15a2a25e; TBD on main, full suite |
+| Code on main | 3c7628f38f496c9a232c00dc7ded72be15a2a25e; on main, full suite without a new failing test |
 | Pin file, all 112 campaigns | fb6a8cff32d15d5e9035da41cf3640911e39a6221bdbea5dab7e88e0069c78a6 |
 | Pin file, first pair | 05aa8773c2f5e56ef305e0aedc95e9c4951b7dbca4abc22106dfc4070c0e68f1; differs only in the admitted ids (2) and the audit fits (40) |
 | Ordered manifest digests | all: cd7e6d5e90283b5cfec8776ab2e41ef3355da8daefdd29cfe3673db98823e00e; first pair: 4e679ce0c4fa28b4f20950df6f9f0f3f3b56805458c2de012f5913b2d85134fc |

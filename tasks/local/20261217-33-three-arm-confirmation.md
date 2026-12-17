@@ -18,3 +18,5 @@ Check every number of B against a hand calculation in the test (small roster, kn
 **Acceptance:** affected tests; one matched full suite, 0 new failing ids; D8; pilot outputs byte-identical (digest before and after). One short report.
 
 **C. Follow-up of -32 and -29 (short).** (1) Your two findings are fixed in 0da7aee31 (a8ee48dd5 for a wait of 5 s); look at the diff once and say in the report if a legitimate pair is still stopped or a request still escapes the guard. The own-session descendant is not adopted: no such process is started by the pinned harness or the workers. (2) The exposure map: compute -35 sends keys-only rows; build and freeze the map when they arrive. Branch a1376c0a7 (-29) is accepted as code and gets merged with this card; put it under your branch.
+
+**Base is now on research main** (`3c7628f38`), same commit.
