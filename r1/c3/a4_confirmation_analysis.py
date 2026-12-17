@@ -38,6 +38,7 @@ from r1.c3.a4_audit_runner import (SCHEMA as AUDIT_SCHEMA, K as AUDIT_K,
 from r1.c3.a4_reduced_x_fit import PRIMARY_TASKS
 
 SCHEMA = "paperb_a4_confirmation_analysis/v1"
+RECEIPT_SCHEMA = "paperb_a4_confirmation_analysis_receipt/v1"
 CONFIG_SCHEMA = "paperb_a4_confirmation_analysis_config/v1"
 PLAN_ROW_ID = "R1-B-4A-CONFIRMATION"
 TASKS = tuple(PRIMARY_TASKS)
@@ -99,6 +100,7 @@ REFUSAL_CODES = frozenset({
     "plan_row_exactly_one_required",
     "plan_text_invalid",
     "pins_required",
+    "receipt_invalid",
     "roster_invalid",
 })
 
@@ -158,6 +160,10 @@ def _strict_json(raw: bytes, what: str):
 
 def _canonical(obj: Any) -> bytes:
     return (json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
+
+
+def _raw_json_bytes(obj: Any) -> bytes:
+    return (json.dumps(obj, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
 
 
 def _q(value: float | None) -> float | None:
@@ -1107,6 +1113,49 @@ def analyze(audits: Mapping[str, Any], roster: Mapping[str, Any],
     }
 
 
+def verify_bound_analysis(result_path: Path | str, receipt_path: Path | str, *,
+                          root: Path | str | None = None) -> dict[str, Any]:
+    """Verify the analysis result file against its bound receipt; refuse any change."""
+    result = Path(result_path)
+    receipt_p = Path(receipt_path)
+    if result.is_symlink() or receipt_p.is_symlink():
+        raise _err("receipt_invalid", "symlink in result or receipt")
+    if not result.is_file() or not receipt_p.is_file():
+        raise _err("receipt_invalid", "result or receipt missing")
+    if root is not None:
+        root_resolved = Path(root).resolve()
+        for path in (result, receipt_p):
+            resolved = path.resolve()
+            if resolved != root_resolved and root_resolved not in resolved.parents:
+                raise _err("receipt_invalid", "result or receipt outside root")
+    try:
+        receipt = _strict_json(receipt_p.read_bytes(), "receipt")
+    except ConfirmationAnalysisError as exc:
+        raise _err("receipt_invalid", exc.detail or exc.code) from exc
+    if not isinstance(receipt, Mapping) or receipt.get("schema") != RECEIPT_SCHEMA:
+        raise _err("receipt_invalid", "receipt schema")
+    raw_path = receipt.get("result_path")
+    if not isinstance(raw_path, str) or not raw_path or \
+            Path(raw_path).resolve() != result.resolve():
+        raise _err("receipt_invalid", "receipt result path differs")
+    raw = result.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != receipt.get("result_sha256"):
+        raise _err("receipt_invalid", "result digest differs from receipt")
+    if receipt.get("result_schema") != SCHEMA:
+        raise _err("receipt_invalid", "receipt result schema differs")
+    for key in ("audit_records_sha256", "plan_sha256", "constants_sha256", "roster_sha256"):
+        value = receipt.get(key)
+        if not isinstance(value, str) or not _HEX64.fullmatch(value):
+            raise _err("receipt_invalid", f"receipt {key} invalid")
+    try:
+        doc = _strict_json(raw, "result")
+    except ConfirmationAnalysisError as exc:
+        raise _err("receipt_invalid", exc.detail or exc.code) from exc
+    if not isinstance(doc, Mapping) or doc.get("schema") != SCHEMA:
+        raise _err("receipt_invalid", "result schema differs")
+    return dict(receipt)
+
+
 def run_confirmation_analysis(audits: Mapping[str, Any], roster: Mapping[str, Any],
                               config: Mapping[str, Any], *,
                               plan_text: str | None = None,
@@ -1352,6 +1401,7 @@ def main(argv=None) -> int:
     ap.add_argument("--constants-sha256", "--constants-digest", dest="constants_sha256")
     ap.add_argument("--pins", type=Path)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--receipt", type=Path)
     ap.add_argument("--private-errors", type=Path)
     ap.add_argument("--repo-root", type=Path)
     ap.add_argument("--synthetic-check", action="store_true")
@@ -1369,6 +1419,9 @@ def main(argv=None) -> int:
                 args.constants, args.constants_sha256, args.pins)
     if any(value is None for value in required):
         print("STOP: bound_inputs_required")
+        return 2
+    if args.receipt is not None and args.out is None:
+        print("STOP: receipt_invalid")
         return 2
     private = args.private_errors
     if private is None and args.out is not None:
@@ -1405,6 +1458,7 @@ def main(argv=None) -> int:
             audit_sums=sums, constants=constants,
             constants_sha256=args.constants_sha256, pins=pins)
         raw = _canonical(result)
+        result_sha = hashlib.sha256(raw).hexdigest()
         if args.out is not None:
             out = Path(args.out)
             out.parent.mkdir(parents=True, exist_ok=True)
@@ -1414,12 +1468,36 @@ def main(argv=None) -> int:
                 os.fsync(fd)
             finally:
                 os.close(fd)
+            if args.receipt is not None:
+                receipt = {
+                    "schema": RECEIPT_SCHEMA,
+                    "result_path": str(out.resolve()),
+                    "result_sha256": result_sha,
+                    "result_schema": SCHEMA,
+                    "audit_records_sha256": audits_sha,
+                    "plan_sha256": args.plan_sha256,
+                    "constants_sha256": args.constants_sha256,
+                    "roster_sha256": roster.get("roster_sha256"),
+                    "stage_plan_row": plan_row,
+                }
+                receipt_raw = _raw_json_bytes(receipt)
+                try:
+                    receipt_path = Path(args.receipt)
+                    receipt_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                    fd = os.open(receipt_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                    try:
+                        os.write(fd, receipt_raw)
+                        os.fsync(fd)
+                    finally:
+                        os.close(fd)
+                except OSError as exc:
+                    raise _err("receipt_invalid", f"receipt write failed: {exc}") from exc
         printed = {
             "status": result["status"], "confirmatory_verdict": result["confirmatory_verdict"],
             "primary_theta": result["primary"]["theta"], "primary_ci95": result["primary"]["ci95"],
             "secondary_holm_reject": result["secondary"]["test"]["holm_reject_at_0_05"],
             "out": None if args.out is None else str(args.out),
-            "result_sha256": hashlib.sha256(raw).hexdigest(),
+            "result_sha256": result_sha,
         }
     except (ConfirmationAnalysisError, CR.ConfirmationRosterError, VS.VarianceSummaryError,
             OSError, ValueError, TypeError, KeyError, AttributeError) as exc:

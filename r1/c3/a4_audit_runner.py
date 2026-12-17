@@ -53,7 +53,7 @@ AUDIT_CPU_GUARD_S = 0.25
 CPU_SUM_TOLERANCE_S = 0.05
 # No fit starts with less than this left of the CPU allowance.
 AUDIT_FIT_MIN_START_CPU_S = 8.0
-# Fixed limit of 8 CPU-s per fit (1,680 x 8 = 13,440 s below the 15,480 s ceiling).
+# Fixed limit of 8 CPU-s per fit; the whole-plan bound scales with planned_audit_fits.
 AUDIT_REPEAT_CPU_S_PER_FIT = 8.0
 HANDSHAKE_WAIT_S = 30.0
 GROUP_END_WAIT_S = 5.0
@@ -1567,9 +1567,10 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                    audit_thread_vars: Mapping[str, Any] | None = None,
                    route_environment: Mapping[str, Any] | None = None,
                    data_cache_root: str | None = None) -> dict:
-    """Execute the pilot audit plan on CPU and write records; no variance summary is computed."""
+    """Execute the audit plan on CPU and write records; no variance summary is computed."""
     harness_record = None
     hroot: Path | None = None
+    pin_limits: Mapping[str, Any] = {}
     if pins is not None:
         try:
             if isinstance(pins, Mapping):
@@ -1580,6 +1581,8 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             raise AuditRunError("pins unavailable or invalid") from exc
         if not isinstance(pin_doc, Mapping):
             raise AuditRunError("pins must be a JSON object")
+        if isinstance(pin_doc.get("limits"), Mapping):
+            pin_limits = pin_doc["limits"]
         pin_d3 = pin_doc.get("d3")
         pin_d3 = pin_d3 if isinstance(pin_d3, Mapping) else {}
         pin_route = pin_d3.get("route")
@@ -1643,11 +1646,23 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
 
     plan_limits = plan_doc.get("limits") if isinstance(plan_doc.get("limits"), Mapping) else {}
     if audit_cpu_hours_limit is None:
-        audit_cpu_hours_limit = float(plan_limits.get("audit_cpu_hours", DEFAULT_AUDIT_CPU_HOURS))
+        raw_hours = pin_limits.get("audit_cpu_hours",
+                                   plan_limits.get("audit_cpu_hours", DEFAULT_AUDIT_CPU_HOURS))
+        if isinstance(raw_hours, bool) or not isinstance(raw_hours, (int, float)) \
+                or not math.isfinite(float(raw_hours)) or float(raw_hours) <= 0:
+            raise AuditRunError("audit_cpu_hours limit must be positive and finite")
+        audit_cpu_hours_limit = float(raw_hours)
     planned_fits = planned_audit_fits(plan_doc)
     if audit_fits_limit is None:
-        plan_fits = plan_limits.get("audit_fits")
-        audit_fits_limit = int(plan_fits) if plan_fits is not None else planned_fits
+        raw_fits = pin_limits.get("audit_fits")
+        if raw_fits is None:
+            raw_fits = plan_limits.get("audit_fits")
+        if raw_fits is None:
+            audit_fits_limit = planned_fits
+        elif type(raw_fits) is int and raw_fits > 0:
+            audit_fits_limit = raw_fits
+        else:
+            raise AuditRunError("audit_fits limit must be a positive integer")
     if repeat_cpu_seconds_bound is None:
         repeat_cpu_seconds_bound = float(planned_fits * AUDIT_REPEAT_CPU_S_PER_FIT)
     audit_cpu_limit = float(audit_cpu_hours_limit)

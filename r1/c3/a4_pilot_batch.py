@@ -53,7 +53,6 @@ SIDECAR_MIN_FREE_MIB = 11_390
 RUNNING_MIN_FREE_MIB = 2_048
 MAX_CHARGED_RUNS_PER_CAMPAIGN = 20
 MAX_MANAGER_REQUESTS_PER_CAMPAIGN = 80
-DEFAULT_BOUNDED_PAIR_HOURS_PER_CAMPAIGN = 25.1 / 112
 LIMIT_KEYS = ("pair_hours_first", "pair_hours_retry",
               "charged_runs_first", "charged_runs_retry",
               "manager_requests_first", "manager_requests_retry",
