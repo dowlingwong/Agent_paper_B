@@ -25,7 +25,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | **`-37`: complete the prediction file of the Paper C exact controls (P1)** | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
 | **Compute** | **`-30`: copy root and link on deepthought, relay fix; then the launch card after Science ACCEPT** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
-| **Writer** | **`writer/20261217-15`: submission readiness, compute statement, related work** | accepted: -01 … -05, -07 … -15 (manuscript main af8f37c; supplement stays local) |
+| **Writer** | **`writer/20261217-16`: the 196 open fields: fill, remove or name the run** | accepted: -01 … -05, -07 … -15 (manuscript main af8f37c; supplement stays local) |
 | **Science** | §4A pilot v4 REVISE (five points, design and numbers kept); next: v5 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
