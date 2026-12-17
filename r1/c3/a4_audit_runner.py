@@ -38,6 +38,10 @@ from r1.c3.d3.snapshots import config_sha256
 from r1.harness import harness_root as default_harness_root
 
 SCHEMA = "paperb_a4_audit_run/v1"
+RUN_RECEIPTS = "run_receipts.jsonl"
+RECEIPT_SCHEMA = "paperb_a4_audit_run_receipt/v1"
+RECEIPT_FIELDS = frozenset({"schema", "node", "config_sha256", "seed", "metric",
+                            "worker_run_sha256"})
 K = AP.K
 DEFAULT_AUDIT_CPU_HOURS = 4.3
 AUDIT_FIT_BOUND_CPU_S = 8.0
@@ -45,6 +49,8 @@ AUDIT_FIT_BOUND_CPU_S = 8.0
 # looks at the process group, the kernel's 10 ms clock steps for each live process and
 # the time to end the group stay inside the reservation.
 AUDIT_CPU_GUARD_S = 0.25
+# Rounding between clock ticks and exact usage that may make a later sum smaller.
+CPU_SUM_TOLERANCE_S = 0.05
 # No fit starts with less than this left of the CPU allowance.
 AUDIT_FIT_MIN_START_CPU_S = 8.0
 # Fixed limit of 8 CPU-s per fit (1,680 x 8 = 13,440 s below the 15,480 s ceiling).
@@ -130,7 +136,23 @@ def _darwin_group_cpu(pgid: int) -> float | None:
         return None
 
 
+def _pid_exists(pid: int) -> bool:
+    try:
+        os.kill(int(pid), 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
 def _linux_group_cpu(pgid: int) -> float | None:
+    """CPU seconds of the group, or None if any listed process could not be accounted for.
+
+    Only a process that the kernel also reports as gone may be left out.  A live process
+    without a readable record could belong to the group, so the scan is incomplete and
+    must not be used to extend the guard's deadline.
+    """
     try:
         clk = float(os.sysconf("SC_CLK_TCK"))
     except (ValueError, OSError, AttributeError):
@@ -145,17 +167,21 @@ def _linux_group_cpu(pgid: int) -> float | None:
         if not p.name.isdigit():
             continue
         try:
-            text = (p / "stat").read_text(encoding="utf-8")
-        except OSError:
+            raw = (p / "stat").read_bytes()
+        except (FileNotFoundError, ProcessLookupError):
+            if _pid_exists(int(p.name)):
+                return None
             continue
+        except OSError:
+            return None
         try:
-            rest = text[text.rindex(")") + 2:].split()
+            rest = raw[raw.rindex(b")") + 2:].split()
             if int(rest[2]) != int(pgid):
                 continue
             total += float(int(rest[11]) + int(rest[12]) + int(rest[13]) + int(rest[14]))
             seen = True
         except (ValueError, IndexError):
-            continue
+            return None
     # The unreaped child is always listed; nothing seen means /proc is not readable.
     return total / clk if clk > 0 and seen else None
 
@@ -554,16 +580,19 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                 unread += 1
             else:
                 unread = 0
+                # A sum below an earlier one has lost a record: it must not move the deadline.
+                complete = cpu >= peak_cpu - CPU_SUM_TOLERANCE_S
                 if float(cpu) > peak_cpu:
                     peak_cpu = float(cpu)
-                last_obs_time = looked_at
-                last_obs_cpu = peak_cpu
                 _t, _c, _d, fired_flag = _guard_read(mm)
                 if fired_flag:
                     guard_fired = True
                     limit_hit = True
                     break
-                _guard_pack(mm, last_obs_time, last_obs_cpu, 0, 0)
+                if complete:
+                    last_obs_time = looked_at
+                    last_obs_cpu = peak_cpu
+                    _guard_pack(mm, last_obs_time, last_obs_cpu, 0, 0)
             _t, _c, _d, fired_flag = _guard_read(mm)
             if fired_flag:
                 guard_fired = True
@@ -620,6 +649,19 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                 os.kill(guard_pid, signal.SIGKILL)
             except OSError:
                 pass
+    except BaseException:
+        # An error of the monitor itself: no fit and no guard may outlive it.
+        try:
+            os.kill(guard_pid, signal.SIGKILL)
+        except OSError:
+            pass
+        if not fit_done:
+            _end_unconfirmed_fit(pid)
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
     finally:
         try:
             mm.close()
@@ -1240,6 +1282,88 @@ def _runs_record(runs: Mapping[int, G6.Run], seeds: list[int]) -> list[dict]:
     return out
 
 
+def _receipt_digest(receipt: Mapping[str, Any]) -> str:
+    return hashlib.sha256(_canonical_bytes(dict(receipt))).hexdigest()
+
+
+def _receipt_runner(runner: G6.Runner, path: Path) -> G6.Runner:
+    """Bind every result to its task, configuration and seed when the worker returns it.
+
+    The receipt is written before the result can reach the cache.  The digest that cache
+    and records carry is the digest of this receipt, so a result stored under another
+    identity no longer matches.
+    """
+    def bound(node: str, files: Mapping[str, str], seeds: list[int]) -> list[G6.Run]:
+        wanted = [int(s) for s in seeds]
+        config = config_sha256(dict(files))
+        runs = list(runner(node, dict(files), list(wanted)))
+        if [int(run.seed) for run in runs] != wanted:
+            raise G6.AuditStop("the worker returned other seeds than requested")
+        out = []
+        for run in runs:
+            receipt = {"schema": RECEIPT_SCHEMA, "node": str(node), "config_sha256": config,
+                       "seed": int(run.seed), "metric": float(run.metric),
+                       "worker_run_sha256": str(run.run_sha256)}
+            line = _canonical_bytes(receipt) + b"\n"
+            fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+            try:
+                if os.write(fd, line) != len(line):
+                    raise G6.AuditStop("run receipt not written")
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            out.append(G6.Run(seed=int(run.seed), metric=float(run.metric),
+                              run_sha256=_receipt_digest(receipt)))
+        return out
+    return bound
+
+
+def load_run_receipts(path: Path | str) -> dict[tuple[str, str, int], dict[str, Any]]:
+    """Read the receipts; one per identity, no worker result under two seeds.
+
+    A worker's row names its seed, so equal rows under two seeds are a copy.  Two
+    configurations may give equal rows at one seed by chance.
+    """
+    out: dict[tuple[str, str, int], dict[str, Any]] = {}
+    seed_of: dict[str, int] = {}
+    try:
+        lines = Path(path).read_bytes().splitlines()
+    except OSError:
+        raise AuditRunError("run receipts unreadable") from None
+    for line in lines:
+        try:
+            row = R._strict_json(line, "run receipt")
+        except R.RunnerError:
+            raise AuditRunError("run receipt invalid") from None
+        if not isinstance(row, Mapping) or set(row) != RECEIPT_FIELDS \
+                or row["schema"] != RECEIPT_SCHEMA or not isinstance(row["node"], str) \
+                or not isinstance(row["config_sha256"], str) or type(row["seed"]) is not int \
+                or type(row["metric"]) is not float or not math.isfinite(row["metric"]) \
+                or not isinstance(row["worker_run_sha256"], str) or not row["worker_run_sha256"]:
+            raise AuditRunError("run receipt invalid")
+        key = (row["node"], row["config_sha256"], row["seed"])
+        if key in out:
+            raise AuditRunError("two run receipts for one identity")
+        if seed_of.setdefault(row["worker_run_sha256"], row["seed"]) != row["seed"]:
+            raise AuditRunError("one worker result under two seeds")
+        out[key] = dict(row)
+    return out
+
+
+def check_run_receipts(path: Path | str,
+                       observed: Mapping[tuple[str, str, int], tuple[float, str]],
+                       *, complete: bool = True) -> None:
+    """Refuse any observation that is not the worker's own result for its identity."""
+    receipts = load_run_receipts(path)
+    if complete and set(receipts) != set(observed):
+        raise AuditRunError("run receipts differ from the observations")
+    for key, (metric, run_sha) in observed.items():
+        receipt = receipts.get(key)
+        if receipt is None or float(metric) != receipt["metric"] \
+                or str(run_sha) != _receipt_digest(receipt):
+            raise AuditRunError("observation differs from the worker's run receipt")
+
+
 def _write_sums(root: Path) -> None:
     entries = {}
     for path in sorted(root.rglob("*")):
@@ -1442,6 +1566,8 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                 scratch,
                 prepare_cache=lambda nd: _prepare_audit_cache(nd, audit_env["data_caches"]),
                 expected_worker=dict(audit_env["worker"]))
+    receipts_path = out / RUN_RECEIPTS
+    runner = _receipt_runner(runner, receipts_path)
     cache = G6.Cache(out / "cache.jsonl")
     budget_stopped = False
     fits_stopped = False
@@ -1497,6 +1623,10 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
         for seed in seeds:
             one = _audit_call(G6.audit_config, node, config, (int(seed),), runner, cache)
             out_runs[int(seed)] = one[int(seed)]
+        config_sha = config_sha256(dict(config))
+        check_run_receipts(receipts_path, {
+            (str(node), config_sha, seed): (run.metric, run.run_sha256)
+            for seed, run in out_runs.items()}, complete=False)
         return out_runs
 
     rows = list(plan_doc["campaigns"])

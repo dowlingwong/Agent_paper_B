@@ -753,7 +753,7 @@ def test_audit_interruption_repeat_bound_and_counts_agree(tmp_path):
         if int(seeds[0]) == int(fail_seed):
             raise AR.AuditRunError("simulated interruption")
         return [AR.G6.Run(seed=int(s), metric=1.0,
-                          run_sha256="0" * 64) for s in seeds]
+                          run_sha256=f"{int(s):064x}") for s in seeds]
 
     first = PT._run_audit(plan, tmp_path / "audit-interrupt",
                           sigma_by_task={"digits_mlp": 0.5},
@@ -764,7 +764,7 @@ def test_audit_interruption_repeat_bound_and_counts_agree(tmp_path):
 
     def runner2(node, files, seeds):
         return [AR.G6.Run(seed=int(s), metric=1.0,
-                          run_sha256="0" * 64) for s in seeds]
+                          run_sha256=f"{int(s):064x}") for s in seeds]
 
     repeat = PT._run_audit(plan, tmp_path / "audit-repeat",
                            sigma_by_task={"digits_mlp": 0.5},
