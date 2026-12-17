@@ -918,9 +918,14 @@ def _attempt_usage(attempt_dir: Path, terminal: Mapping[str, Any], *, usage_note
             raise BatchError("chunk summary sha256 differs")
         summary = _read_json(summary_path, "chunk summary")
         runs = int(summary.get("worker_runs", terminal.get("records_written", 0)) or 0)
-        requests = int(summary.get("llm_calls", 0) or 0)
         runs_source = "summary.worker_runs"
-        requests_source = "summary.llm_calls"
+        cdirs = _campaign_dirs(
+            attempt_dir, str(intent.get("campaign_id") or terminal.get("campaign_id") or ""))
+        if any((d / "events.jsonl").is_file() for d in cdirs):
+            requests, requests_source = _count_requests(cdirs)
+        else:
+            requests = int(summary.get("llm_calls", 0) or 0)
+            requests_source = "summary.llm_calls"
     else:
         cdirs = _campaign_dirs(attempt_dir, str(intent.get("campaign_id") or terminal.get("campaign_id") or ""))
         runs, runs_source = _count_runs(cdirs, terminal)

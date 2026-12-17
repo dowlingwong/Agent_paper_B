@@ -126,6 +126,178 @@ def _is_int(value: Any) -> bool:
     return type(value) is int
 
 
+_VERIFY_RUNS = 2
+
+
+def _executed_row(row: Mapping[str, Any]) -> bool:
+    """Whether the released loop ran the worker for this trial row."""
+    mode = str(row.get("worker_mode") or "")
+    if mode == "control_plane" or mode.endswith("_precheck"):
+        return False
+    return _norm_decision(row.get("decision")) != "skipped"
+
+
+def _charged_runs_of(row: Mapping[str, Any]) -> int:
+    n = 1 if _executed_row(row) else 0
+    extra = row.get("extra")
+    control = extra.get("control") if isinstance(extra, Mapping) else None
+    verify = control.get("verify") if isinstance(control, Mapping) else None
+    if isinstance(verify, Mapping):
+        pairs = verify.get("pairs")
+        r = verify.get("r")
+        if _is_int(r):
+            count = int(r)
+        elif isinstance(pairs, list):
+            count = len(pairs)
+        else:
+            count = 0
+        n += 2 * count
+    return n
+
+
+def _event_worker_runs(events: list[dict]) -> int:
+    total = 0
+    for event in events:
+        payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+        etype = event.get("event_type")
+        if etype == "worker_finished":
+            total += 1
+        elif etype == "decision_made":
+            total -= payload.get("failure_category") == "proposal_precondition_failed"
+        elif etype == "control_decision":
+            if payload.get("epoch") == "E2" and payload.get("action") == "verify":
+                total += 2 * _VERIFY_RUNS
+    return total
+
+
+def _event_sends(events: list[dict]) -> int:
+    total = 0
+    for event in events:
+        etype = event.get("event_type")
+        if etype not in ("llm_call", "llm_call_failed"):
+            continue
+        payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+        attempts = payload.get("transport_attempts")
+        total += max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
+    return total
+
+
+def _a4_request_source(a4_rows: list[dict], events: list[dict] | None) -> int | None:
+    """The action-ledger manager request count in sends, matching the runner."""
+    max_used = None
+    for obj in a4_rows:
+        record = obj.get("record", obj)
+        if not isinstance(record, Mapping):
+            return None
+        charges = record.get("charges")
+        if isinstance(charges, Mapping):
+            value = charges.get("llm_calls_used")
+            if _is_int(value) and value >= 0:
+                max_used = value if max_used is None else max(max_used, value)
+    if max_used is None:
+        return None
+    if events is None:
+        return max_used
+    last = max((i for i, e in enumerate(events)
+                if e.get("event_type") == "control_decision"), default=-1)
+    extra_before = 0
+    for event in events[:last + 1]:
+        if event.get("event_type") != "llm_call":
+            continue
+        payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+        attempts = payload.get("transport_attempts")
+        if isinstance(attempts, list) and attempts:
+            extra_before += max(0, len(attempts) - 1)
+    tail = 0
+    for event in events[last + 1:]:
+        if event.get("event_type") not in ("llm_call", "llm_call_failed"):
+            continue
+        payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+        attempts = payload.get("transport_attempts")
+        tail += max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
+    return max_used + extra_before + tail
+
+
+def _documented_end(terminal: Mapping[str, Any] | None, cdir: Path) -> bool:
+    if not isinstance(terminal, Mapping):
+        return False
+    status = terminal.get("status")
+    if status == "COMPLETE":
+        return False
+    named = status in ("STOP", "BUDGET_STOP", "INFRASTRUCTURE_STOP")
+    stop_meta = any(isinstance(terminal.get(k), str) and terminal.get(k, "").strip()
+                    for k in ("stop_class", "error"))
+    if named and stop_meta:
+        return True
+    final_path = cdir / "snapshots" / "final.json"
+    if final_path.is_file():
+        try:
+            snap = _read_json(final_path, "final snapshot")
+        except PairCheckError:
+            return False
+        if isinstance(snap, Mapping) and snap.get("final") is True \
+                and snap.get("ended_on") == "stop":
+            return True
+    return False
+
+
+def _terminal_counts(arm: str, terminal: Mapping[str, Any] | None) -> tuple[int, int]:
+    if not isinstance(terminal, Mapping):
+        raise PairCheckError("missing_field", "terminal record missing",
+                             field="terminal_record")
+    spending = terminal.get("spending")
+    if not isinstance(spending, Mapping):
+        raise PairCheckError("missing_field", "terminal spending missing",
+                             field="terminal_spending")
+    if spending.get("reconciled") is not True:
+        raise PairCheckError("missing_field", "terminal spending not reconciled",
+                             field="terminal_reconciled")
+    runs = spending.get("worker_runs")
+    requests = spending.get("manager_requests")
+    if not _is_int(runs) or runs < 0:
+        raise PairCheckError("missing_field", "terminal worker_runs missing",
+                             field="terminal_worker_runs")
+    if not _is_int(requests) or requests < 0:
+        raise PairCheckError("missing_field", "terminal manager_requests missing",
+                             field="terminal_manager_requests")
+    return int(runs), int(requests)
+
+
+def _reconcile_arm_records(arm: str, terminal: Mapping[str, Any] | None,
+                           cdir: Path, trial_rows: list[dict],
+                           a4_raw_rows: list[dict],
+                           events: list[dict] | None,
+                           ledger_count: int) -> None:
+    term_runs, term_requests = _terminal_counts(arm, terminal)
+    ledger_runs = sum(_charged_runs_of(row) for row in trial_rows)
+    if term_runs != ledger_runs:
+        raise PairCheckError("invalid_field", "terminal worker_runs differs from ledger",
+                             field="terminal_worker_runs")
+    if events is not None:
+        worker_event_types = ("worker_finished", "decision_made", "control_decision")
+        if any(event.get("event_type") in worker_event_types for event in events):
+            event_runs = _event_worker_runs(events)
+            if term_runs != event_runs or ledger_runs != event_runs:
+                raise PairCheckError("invalid_field",
+                                     "worker_runs differs between records",
+                                     field="terminal_worker_runs")
+    sources: list[tuple[str, int]] = []
+    if events is not None:
+        sources.append(("events", _event_sends(events)))
+    a4_source = _a4_request_source(a4_raw_rows, events)
+    if a4_source is not None:
+        sources.append(("a4_ledger", a4_source))
+    if sources:
+        for _name, value in sources:
+            if value != term_requests:
+                raise PairCheckError(
+                    "invalid_field", "terminal manager_requests differs from records",
+                    field="terminal_manager_requests")
+    elif term_requests != 0:
+        raise PairCheckError("missing_field", "request records missing for terminal count",
+                             field="manager_requests_records")
+
+
 def _campaign_dir(attempt_dir: Path, campaign_id: str, terminal: Mapping[str, Any] | None) -> Path:
     direct = Path(attempt_dir) / "chunk" / "campaigns" / campaign_id
     if direct.is_dir():
@@ -375,6 +547,7 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
     events_path = cdir / "events.jsonl"
     events_exist = events_path.is_file()
     event_seeds = _event_proposer_seeds(cdir)
+    events_doc = _jsonl(events_path, "campaign events") if events_exist else None
     ledger_by_trial: dict[int, dict[str, Any]] = {}
     for row in trial_rows:
         trial = row.get("budget_index")
@@ -403,7 +576,14 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
                                      "proposer request seed not recorded",
                                      row=trial, field="proposer_seed")
         # A search run uses the seed of the start; every recorded seed must equal it.
-        for value in _worker_seed_rows(row):
+        worker_seeds = _worker_seed_rows(row)
+        worker_failed_before_run = (
+            _norm_decision(row.get("decision")) == "invalid"
+            and row.get("failure_category") == "edit_failed")
+        if _executed_row(row) and not worker_failed_before_run and not worker_seeds:
+            raise PairCheckError("worker_seed_missing", "executed trial has no worker seed",
+                                 row=trial, field="worker_seed")
+        for value in worker_seeds:
             if not _is_int(value) or value != seeds["start_seed"]:
                 raise PairCheckError("worker_seed_mismatch", "recorded worker seed differs",
                                      row=trial, field="worker_seed")
@@ -435,10 +615,13 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
                                   "verify_metrics": verify_metrics,
                                   "no_e1": _no_e1_reason(row),
                                   "measurement": _measurement_of(row)}
-    _require_complete_rows(ledger_by_trial, a4_rows)
+    documented = _documented_end(terminal, cdir)
+    _require_complete_rows(ledger_by_trial, a4_rows, documented_end=documented)
+    _reconcile_arm_records(arm, terminal, cdir, trial_rows, raw_rows, events_doc,
+                           len(ledger_by_trial))
     return {"arm": arm, "start_digest": digest, "seeds": seeds,
             "a4_rows": a4_rows, "ledger": ledger_by_trial,
-            "complete": status == "COMPLETE"}
+            "complete": status == "COMPLETE", "documented_end": documented}
 
 
 def _no_e1_reason(row: Mapping[str, Any]) -> str | None:
@@ -460,18 +643,25 @@ def _no_e1_reason(row: Mapping[str, Any]) -> str | None:
 
 
 def _require_complete_rows(ledger: Mapping[int, Mapping[str, Any]],
-                           a4_rows: list[dict[str, Any]]) -> None:
+                           a4_rows: list[dict[str, Any]],
+                           documented_end: bool = False) -> None:
     """No interior gap: trials 1..n, their action rows and any verify evidence."""
     for expected, trial in enumerate(sorted(ledger), start=1):
         if trial != expected:
             raise PairCheckError("missing_field", "gap in the campaign ledger",
                                  row=expected, field="ledger_trial")
     actions = {(r["trial"], r["epoch"]): r["action"] for r in a4_rows}
+    max_action = max((t for t, _ in actions), default=0)
+    max_ledger = max(ledger, default=0)
     # The controller is asked at E0 in every trial, before the proposal.
-    for trial in range(1, max((t for t, _ in actions), default=0) + 1):
+    for trial in range(1, max_action + 1):
         if (trial, "E0") not in actions:
             raise PairCheckError("missing_field", "gap in the a4 ledger",
                                  row=trial, field="a4_row")
+    if max_action > max_ledger:
+        if not documented_end or max_action > max_ledger + 1:
+            raise PairCheckError("missing_field", "action row without a ledger trial",
+                                 row=max_ledger + 1, field="ledger_trial")
     for trial, row in ledger.items():
         if (trial, "E0") not in actions:
             raise PairCheckError("missing_field", "trial without an action row",
@@ -556,7 +746,7 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
     # then a lost tail, unless its terminal record documents an early end.
     if divergence is None and len(a["ledger"]) != len(b["ledger"]):
         shorter = a if len(a["ledger"]) < len(b["ledger"]) else b
-        if shorter["complete"]:
+        if shorter["complete"] or not shorter.get("documented_end"):
             return "missing_field", {**private, "row": max_trial + 1, "field": "ledger_trial"}
 
     # Compare all common rows up to the divergence.  For an action divergence the
