@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-33`: three-arm confirmation and analysis defects (P0, base 3c7628f38)**, with the exposure map once the keys-only rows arrive | accepted and on main: … -24, -23, -25, -26, -28 (1f5781963); -27 accepted, merge in test |
+| **Local** | **`-33`: three-arm confirmation and analysis defects (P0, base 3c7628f38)**, with the exposure map once the keys-only rows arrive; then **`-36`: Paper C exact controls, program and frozen predictions (P1)** | accepted and on main: … -24, -23, -25, -26, -28 (1f5781963); -27 accepted, merge in test |
 | **Compute** | **`compute/20261217-30`: host-local pair-hour backstop, sealed summary input; then pins, rehearsal and deployment at the Coordinator's commit.** then **`-35`: keys-only training rows for the exposure map**. In the background: copy of the Kev fits | accepted: … -24, -27 (final pins at 1f5781963), -26 selector |
 | **Writer** | **`writer/20261217-14`: repairs for four reader objections** | accepted: -01 … -05, -07 … -13 (manuscript main 3f8efbd; supplement stays local) |
 | **Science** | §4A pilot v4 REVISE (five points, design and numbers kept); next: v5 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
