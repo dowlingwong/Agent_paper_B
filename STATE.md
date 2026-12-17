@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261217-27`: confirmation analysis bound to the sealed audit**, base 1f5781963; then **`-32`: independent check of the v5 code (P0)**, then **`-29`: training-exposure map for §4A, precision of §4F P1** | accepted and on main: … -24, -23, -25, -26, -28 (1f5781963) |
+| **Local** | **`-32`: independent check of the v5 code (P0)**, then **`-33`: three-arm confirmation and analysis defects (P0, base: main with 5efb54ba6 and -27)**, then **`-29`: training-exposure map for §4A, precision of §4F P1** | accepted and on main: … -24, -23, -25, -26, -28 (1f5781963); -27 accepted, merge in test |
 | **Compute** | **`compute/20261217-30`: host-local pair-hour backstop, sealed summary input; then pins, rehearsal and deployment at the Coordinator's commit.** In the background: copy of the Kev fits | accepted: … -24, -27 (final pins at 1f5781963), -26 selector |
 | **Writer** | **`writer/20261217-12`: §4A method and result frame before any outcome** | accepted: -01 … -05, -07 … -11 (manuscript main 0426662; supplement stays local) |
 | **Science** | §4A pilot v4 REVISE (five points, design and numbers kept); next: v5 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 04:54 — full suite of 5efb54ba6: 0 new failing IDs** (127 failed, 5,495 passed, 56 errors; the same 9 base IDs pass; log sha256 39646613). **local -27 accepted** (5e0792fa8; its suite 0 new IDs, log 40e1a98c). Both merged locally (051de1b4f, not pushed): 119 affected tests pass, D8 ok, full suite of the merged tree running; push only if clean and local -32 finds no defect. While reading -27 the Coordinator found older defects in descriptive fields of the confirmation analysis (squared standard error per task, overall missing-data bounds, raw units averaged); primary estimate, interval and p-value not affected, no outcome exists yet: local -33, with the two-arm gaps. **compute -30 (0075946e3): B accepted; A accepted in design, three gaps** for a hanging share (interpreter on NFS, kill before scan, old token); addendum in the card. Handled tips: local fc1fe0568, compute 0075946e3.
 
 **17 Dec 04:34 — code for v5: 5efb54ba6** (branch coord-20261217-31-a4-v5-code, not on main). Points 1, 3, 5 of the ruling. The two §4A test files pass 112 of 112 on the Mac and on deepthought with the production controller interpreter; full suite running. Finding: with the clipping removed, a test showed 40 CPU-s used under a 10 s allowance on macOS (time unit not converted on Apple silicon); fixed, Linux was not affected. Next: compute -30 (backstop, sealed summary), local -32 (independent check), then stage v5.
 
