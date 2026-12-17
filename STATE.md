@@ -23,10 +23,10 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-50`: attack on the v7-ruling code, then the pair check for the confirmation** | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920), -46 (second implementation and attack) |
-| **Compute** | **`-48`: §4A v7 ruling, allocation cutoff, receipt gate, then refresh; launch card (-45) after a Science ACCEPT of v8** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4, -42 closed |
-| **Writer** | no card: waits for the §4A pilot | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
-| **Science** | no open request; v8 after -48 | §4A pilot v1 … v7 REVISE; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
+| **Local** | **`-56`: §4A confirmation, whole path once before N is known** | accepted: … -23 … -29, -32, -33, -36 … -38, -40, -41, -46, -50, -53 (main 58ca78a38) |
+| **Compute** | **`-45` addendum 3: pilot continuation running; then forecast digests; audit card -55 follows** | accepted: … -26, -27, -30, -35, -39, -42, -48, -52, -54; first pair of -45 |
+| **Writer** | no card: waits for the §4A pilot summary | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
+| **Science** | no open request | §4A pilot v10 and amendment 1 ACCEPT; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
