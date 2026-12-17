@@ -1,4 +1,4 @@
-# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` 9d2602c1c · Coordinator 76a2b79d
+# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` a18bc8ec7 · Coordinator 76a2b79d
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-37`: Paper C prediction file (P1)**; `-38` delivered, merged in a test tree with one Coordinator fix, full suite running | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
+| **Local** | **`-40`: independent attack on the merged §4A v6 code (P0)**; `-37` and `-38` accepted | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
 | **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7, addenda 1 and 2 accepted; addendum 3 open (controller lacks the proposer client packages; rehearsal with the real manager); then the new root after the code merge** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
-| **Writer** | **`writer/20261217-18`: T1 scales, two citations, recent related work** | accepted: -01 … -05, -07 … -17 (manuscript main 6c0c999f4; supplement stays local) |
+| **Writer** | **`writer/20261217-18`: T1 scales, two citations, recent related work** | accepted: -01 … -05, -07 … -17 (manuscript main 18b335845; supplement stays local) |
 | **Science** | §4A pilot v5 REVISE (seven execution points, design and numbers kept); next: v6 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 08:45 — local b6f84b435 (-37) accepted; Paper C exact controls code and prediction file on research main (119257ded), T1 scales record on main a18bc8ec7.** Paper C stage 20261217-c-exact-controls-stage-v1 submitted to Science (scoring about one CPU minute; Science was idle). **writer 8ac60048e (-18, items 2 and 3)** accepted and merged (manuscript main 18b335845); item 1 and the suite citations open. Local -40 issued: independent check of the §4A v6 code at b11ecf6a4 (branch coord-20261217-a4-v6). Handled tips: compute 66824c1aa, local b6f84b435, writer 8ac60048e.
 
 **17 Dec 08:27 — local dc4246498 (-38) read in full, merged in a test tree with one Coordinator fix (b11ecf6a4); full suite running, not on main yet.** Fix: sends made before a refused resend stood in no event; an injected client was not metered. **Production blocker found in the v5 and v6 roots: the controller interpreter has no langgraph / langchain-openai, so the first proposal would have ended in ImportError**; every rehearsal had replaced the manager. Reproduced on deepthought2, cured there in a Coordinator test folder (`/var/tmp/pbc-coord-v6test`) with the 23 packages of the released worker venv; ordered as compute -39 addendum 3, with a rehearsal through the real manager. compute 66824c1aa (-39 addendum 2) accepted. **writer 7c11486e9 (-17)** accepted and merged (manuscript main 6c0c999f4, build rc 0); -18 issued. T1 paired scales computed from released copies (eight tasks), publication with the next main push. v6 stage record drafted. Handled tips: compute 66824c1aa, local dc4246498, writer 7c11486e9.
 

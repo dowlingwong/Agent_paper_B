@@ -22,3 +22,9 @@
 4. **§4A methods text.** The design is unchanged by the v5 ruling. Keep the pending cells. Once v6 is accepted I send the final list of changed execution constants; nothing to do now.
 
 Body at eight pages, headline and Fig. 4 unchanged. Report as before, shorter: what changed, what you could not verify.
+
+## Addendum 1 (17 Dec): items 2 and 3 ACCEPTED and merged (manuscript main 18b335845)
+
+- **Item 1 is open now**: research main `a18bc8ec73cb187497af0c74b08c688cee167149`, `docs/r1/reports/t1_paired_scales_20261217/` (RECORD.md, result.json, recompute.py).
+- **Cite the sources of the T1 tasks.** You removed their unused entries, but the appendix names MLAgentBench and MLGym and takes assets from them, so both need a citation where they are first named. Verified at the arXiv API today: Qian Huang, Jian Vora, Percy Liang, Jure Leskovec, "MLAgentBench: Evaluating Language Agents on Machine Learning Experimentation", arXiv:2310.03302, 2023; Deepak Nathani, Lovish Madaan, Nicholas Roberts, Nikolay Bashlykov, Ajay Menon, Vincent Moens, Amar Budhiraja, Despoina Magka, Vladislav Vorotilov, Gaurav Chaurasia, Dieuwke Hupkes, Ricardo Silveira Cabral, Tatiana Shavrina, Jakob Foerster, Yoram Bachrach, William Yang Wang, Roberta Raileanu, "MLGym: A New Framework and Benchmark for Advancing AI Research Agents", arXiv:2502.14499, 2025. If a venue version exists, cite that after checking it. The third suite, MLE-bench or other datasets of the roster: the same check.
+- Then one pass over all T0 and T1 data sets: does each have its source and licence in the appendix? List gaps.
