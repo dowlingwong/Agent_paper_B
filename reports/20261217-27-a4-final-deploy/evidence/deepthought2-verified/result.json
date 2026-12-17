@@ -1,0 +1,834 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "finished_utc": "2026-12-17T03:21:34Z",
+   "started_utc": "2026-12-17T03:20:59Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 2,
+   "finished_utc": "2026-12-17T03:22:29Z",
+   "started_utc": "2026-12-17T03:21:54Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 3,
+   "finished_utc": "2026-12-17T03:23:22Z",
+   "started_utc": "2026-12-17T03:22:49Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": "deepthought2",
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": "2026-12-17T03:22:57Z",
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh rc=124"
+   ],
+   "state_rc": 124,
+   "state_stderr_tail": "** WARNING: connection is not using a post-quantum key exchange algorithm.\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\n** The server may need to be upgraded. See https://openssh.com/pq.html\n",
+   "state_timeout": false,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 4,
+   "finished_utc": "2026-12-17T03:24:17Z",
+   "started_utc": "2026-12-17T03:23:42Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 5,
+   "finished_utc": "2026-12-17T03:25:05Z",
+   "started_utc": "2026-12-17T03:24:37Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": "deepthought2",
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": "",
+    "src_head": "1f57819631e07cd12033944f55b080d846f3c295",
+    "src_status": [],
+    "superseded_files": null,
+    "time": "2026-12-17T03:24:39Z",
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh rc=124"
+   ],
+   "state_rc": 124,
+   "state_stderr_tail": "** WARNING: connection is not using a post-quantum key exchange algorithm.\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\n** The server may need to be upgraded. See https://openssh.com/pq.html\n",
+   "state_timeout": false,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 6,
+   "finished_utc": "2026-12-17T03:25:52Z",
+   "started_utc": "2026-12-17T03:25:25Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": "deepthought2",
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": "",
+    "src_head": "1f57819631e07cd12033944f55b080d846f3c295",
+    "src_status": [],
+    "superseded_files": null,
+    "time": "2026-12-17T03:25:27Z",
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh rc=124"
+   ],
+   "state_rc": 124,
+   "state_stderr_tail": "** WARNING: connection is not using a post-quantum key exchange algorithm.\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\n** The server may need to be upgraded. See https://openssh.com/pq.html\n",
+   "state_timeout": false,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 7,
+   "finished_utc": "2026-12-17T03:26:47Z",
+   "started_utc": "2026-12-17T03:26:12Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 8,
+   "finished_utc": "2026-12-17T03:27:35Z",
+   "started_utc": "2026-12-17T03:27:07Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": "deepthought2",
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": "",
+    "src_head": "1f57819631e07cd12033944f55b080d846f3c295",
+    "src_status": [],
+    "superseded_files": null,
+    "time": "2026-12-17T03:27:10Z",
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh rc=124"
+   ],
+   "state_rc": 124,
+   "state_stderr_tail": "** WARNING: connection is not using a post-quantum key exchange algorithm.\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\n** The server may need to be upgraded. See https://openssh.com/pq.html\n",
+   "state_timeout": false,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 9,
+   "finished_utc": "2026-12-17T03:28:30Z",
+   "started_utc": "2026-12-17T03:27:55Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 10,
+   "finished_utc": "2026-12-17T03:29:25Z",
+   "started_utc": "2026-12-17T03:28:50Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 11,
+   "finished_utc": "2026-12-17T03:30:20Z",
+   "started_utc": "2026-12-17T03:29:45Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 12,
+   "finished_utc": "2026-12-17T03:31:15Z",
+   "started_utc": "2026-12-17T03:30:40Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 13,
+   "finished_utc": "2026-12-17T03:32:11Z",
+   "started_utc": "2026-12-17T03:31:36Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 14,
+   "finished_utc": "2026-12-17T03:33:06Z",
+   "started_utc": "2026-12-17T03:32:31Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 15,
+   "finished_utc": "2026-12-17T03:33:54Z",
+   "started_utc": "2026-12-17T03:33:26Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": "deepthought2",
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": "",
+    "src_head": "1f57819631e07cd12033944f55b080d846f3c295",
+    "src_status": [],
+    "superseded_files": null,
+    "time": "2026-12-17T03:33:29Z",
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh rc=124"
+   ],
+   "state_rc": 124,
+   "state_stderr_tail": "** WARNING: connection is not using a post-quantum key exchange algorithm.\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\n** The server may need to be upgraded. See https://openssh.com/pq.html\n",
+   "state_timeout": false,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 16,
+   "finished_utc": "2026-12-17T03:34:49Z",
+   "started_utc": "2026-12-17T03:34:14Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 17,
+   "finished_utc": "2026-12-17T03:35:44Z",
+   "started_utc": "2026-12-17T03:35:09Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 18,
+   "finished_utc": "2026-12-17T03:36:36Z",
+   "started_utc": "2026-12-17T03:36:04Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": "deepthought2",
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": "2026-12-17T03:36:11Z",
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh rc=124"
+   ],
+   "state_rc": 124,
+   "state_stderr_tail": "** WARNING: connection is not using a post-quantum key exchange algorithm.\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\n** The server may need to be upgraded. See https://openssh.com/pq.html\n",
+   "state_timeout": false,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 19,
+   "finished_utc": "2026-12-17T03:37:31Z",
+   "started_utc": "2026-12-17T03:36:56Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 20,
+   "finished_utc": "2026-12-17T03:38:26Z",
+   "started_utc": "2026-12-17T03:37:51Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 21,
+   "finished_utc": "2026-12-17T03:39:21Z",
+   "started_utc": "2026-12-17T03:38:46Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 22,
+   "finished_utc": "2026-12-17T03:40:16Z",
+   "started_utc": "2026-12-17T03:39:41Z",
+   "state_ok": false,
+   "state_parsed": {
+    "absent": [],
+    "digests": {},
+    "hostname": null,
+    "parse_errors": [],
+    "root_entries": [],
+    "src_branch": null,
+    "src_head": null,
+    "src_status": [],
+    "superseded_files": null,
+    "time": null,
+    "unexpected": []
+   },
+   "state_problems": [
+    "state ssh command timed out"
+   ],
+   "state_rc": null,
+   "state_stderr_tail": "",
+   "state_timeout": true,
+   "wrapper_skipped": true
+  },
+  {
+   "attempt": 23,
+   "finished_utc": "2026-12-17T03:40:59Z",
+   "started_utc": "2026-12-17T03:40:36Z",
+   "state_ok": true,
+   "state_parsed": {
+    "absent": [
+     "batch-output",
+     "audit",
+     "start-checks",
+     "lease-records",
+     "r1_locks",
+     "summary.json",
+     "publication-list.json",
+     "forecast-digests.json"
+    ],
+    "digests": {
+     "a4_job.py": "99f136e6308f64e59b4e8d6126a2158fe28343cfde252ebf69b6d6b8eeb7dc18",
+     "a4_start_check.py": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+     "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+     "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+     "launch_wrapper.py": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b",
+     "lease_runner.py": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+     "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+     "pins-first-pair.json": "05aa8773c2f5e56ef305e0aedc95e9c4951b7dbca4abc22106dfc4070c0e68f1",
+     "pins-full.json": "fb6a8cff32d15d5e9035da41cf3640911e39a6221bdbea5dab7e88e0069c78a6",
+     "roster.json": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb",
+     "scripts/make_publication_list.sh": "e469a9a0269369546c411b4801e54552d2f402e34d5770dc2f1ad9715277a979",
+     "scripts/pair_hours_watchdog.py": "6009ff486bfa5644658a615194a4426b73378bd0aa69242997663bab36eac439",
+     "scripts/resume_after_stop.sh": "79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436",
+     "scripts/run_audit.sh": "2ed8ea37f7f97818ba23eb41fad021a7c8c559d23ed9568b55dde3a8e489af8c",
+     "scripts/run_blinded_summary.sh": "a1ecb8e44def1da06276a88b5740300477d6cd53968ee7ec34143b8628c59203",
+     "scripts/start_continuation.sh": "b48817601fe3373ef866abf655fb2b7bb44611652f5a05be7785d25d4ed2a15d",
+     "scripts/start_first_pair.sh": "c4b6eaced7087f1f876bb18fc32084e4ba7dda37fae1a930a347522b5bc48e7d",
+     "scripts/start_services.sh": "7458e43e89c5b96207cb42d0037eff0c7970277376d42b923f2e68e362dc9661",
+     "scripts/stop_services.sh": "ee2d5550a93ff9194d2bf7e811130cb572127e329a01b6247504cd5141e16f85",
+     "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+    },
+    "hostname": "deepthought2",
+    "parse_errors": [],
+    "root_entries": [
+     "a4_job.py f",
+     "a4_start_check.py f",
+     "donor_counts_by_cell_and_fold.json f",
+     "folds.json f",
+     "launch_wrapper.py f",
+     "lease_runner.py f",
+     "observed.json f",
+     "pins-first-pair.json f",
+     "pins-full.json f",
+     "roster.json f",
+     "scripts d",
+     "src d",
+     "_superseded d",
+     "x_model.json f"
+    ],
+    "src_branch": "",
+    "src_head": "1f57819631e07cd12033944f55b080d846f3c295",
+    "src_status": [],
+    "superseded_files": 13,
+    "time": "2026-12-17T03:40:39Z",
+    "unexpected": []
+   },
+   "state_problems": [],
+   "state_rc": 0,
+   "state_stderr_tail": "** WARNING: connection is not using a post-quantum key exchange algorithm.\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\n** The server may need to be upgraded. See https://openssh.com/pq.html\n",
+   "state_timeout": false,
+   "wrapper_ok": true,
+   "wrapper_rc": 0,
+   "wrapper_stderr_tail": "** WARNING: connection is not using a post-quantum key exchange algorithm.\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\n** The server may need to be upgraded. See https://openssh.com/pq.html\n",
+   "wrapper_timeout": false
+  }
+ ],
+ "expected_code_commit": "1f57819631e07cd12033944f55b080d846f3c295",
+ "expected_digests": {
+  "a4_job.py": "99f136e6308f64e59b4e8d6126a2158fe28343cfde252ebf69b6d6b8eeb7dc18",
+  "a4_start_check.py": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+  "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+  "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+  "launch_wrapper.py": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b",
+  "lease_runner.py": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+  "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+  "pins-first-pair.json": "05aa8773c2f5e56ef305e0aedc95e9c4951b7dbca4abc22106dfc4070c0e68f1",
+  "pins-full.json": "fb6a8cff32d15d5e9035da41cf3640911e39a6221bdbea5dab7e88e0069c78a6",
+  "roster.json": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb",
+  "scripts/make_publication_list.sh": "e469a9a0269369546c411b4801e54552d2f402e34d5770dc2f1ad9715277a979",
+  "scripts/pair_hours_watchdog.py": "6009ff486bfa5644658a615194a4426b73378bd0aa69242997663bab36eac439",
+  "scripts/resume_after_stop.sh": "79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436",
+  "scripts/run_audit.sh": "2ed8ea37f7f97818ba23eb41fad021a7c8c559d23ed9568b55dde3a8e489af8c",
+  "scripts/run_blinded_summary.sh": "a1ecb8e44def1da06276a88b5740300477d6cd53968ee7ec34143b8628c59203",
+  "scripts/start_continuation.sh": "b48817601fe3373ef866abf655fb2b7bb44611652f5a05be7785d25d4ed2a15d",
+  "scripts/start_first_pair.sh": "c4b6eaced7087f1f876bb18fc32084e4ba7dda37fae1a930a347522b5bc48e7d",
+  "scripts/start_services.sh": "7458e43e89c5b96207cb42d0037eff0c7970277376d42b923f2e68e362dc9661",
+  "scripts/stop_services.sh": "ee2d5550a93ff9194d2bf7e811130cb572127e329a01b6247504cd5141e16f85",
+  "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+ },
+ "expected_root_entries": [
+  "a4_job.py f",
+  "a4_start_check.py f",
+  "donor_counts_by_cell_and_fold.json f",
+  "folds.json f",
+  "launch_wrapper.py f",
+  "lease_runner.py f",
+  "observed.json f",
+  "pins-first-pair.json f",
+  "pins-full.json f",
+  "roster.json f",
+  "scripts d",
+  "src d",
+  "_superseded d",
+  "x_model.json f"
+ ],
+ "finished_utc": "2026-12-17T03:40:59Z",
+ "host": "deepthought2",
+ "max_attempts": 60,
+ "observed_digests": {
+  "a4_job.py": "99f136e6308f64e59b4e8d6126a2158fe28343cfde252ebf69b6d6b8eeb7dc18",
+  "a4_start_check.py": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+  "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+  "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+  "launch_wrapper.py": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b",
+  "lease_runner.py": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+  "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+  "pins-first-pair.json": "05aa8773c2f5e56ef305e0aedc95e9c4951b7dbca4abc22106dfc4070c0e68f1",
+  "pins-full.json": "fb6a8cff32d15d5e9035da41cf3640911e39a6221bdbea5dab7e88e0069c78a6",
+  "roster.json": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb",
+  "scripts/make_publication_list.sh": "e469a9a0269369546c411b4801e54552d2f402e34d5770dc2f1ad9715277a979",
+  "scripts/pair_hours_watchdog.py": "6009ff486bfa5644658a615194a4426b73378bd0aa69242997663bab36eac439",
+  "scripts/resume_after_stop.sh": "79ab1aeb9c6ae4807ba1091893d5d73411aa27f6f36e88af288b434604e72436",
+  "scripts/run_audit.sh": "2ed8ea37f7f97818ba23eb41fad021a7c8c559d23ed9568b55dde3a8e489af8c",
+  "scripts/run_blinded_summary.sh": "a1ecb8e44def1da06276a88b5740300477d6cd53968ee7ec34143b8628c59203",
+  "scripts/start_continuation.sh": "b48817601fe3373ef866abf655fb2b7bb44611652f5a05be7785d25d4ed2a15d",
+  "scripts/start_first_pair.sh": "c4b6eaced7087f1f876bb18fc32084e4ba7dda37fae1a930a347522b5bc48e7d",
+  "scripts/start_services.sh": "7458e43e89c5b96207cb42d0037eff0c7970277376d42b923f2e68e362dc9661",
+  "scripts/stop_services.sh": "ee2d5550a93ff9194d2bf7e811130cb572127e329a01b6247504cd5141e16f85",
+  "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+ },
+ "observed_root_entries": [
+  "a4_job.py f",
+  "a4_start_check.py f",
+  "donor_counts_by_cell_and_fold.json f",
+  "folds.json f",
+  "launch_wrapper.py f",
+  "lease_runner.py f",
+  "observed.json f",
+  "pins-first-pair.json f",
+  "pins-full.json f",
+  "roster.json f",
+  "scripts d",
+  "src d",
+  "_superseded d",
+  "x_model.json f"
+ ],
+ "observed_src_head": "1f57819631e07cd12033944f55b080d846f3c295",
+ "observed_state_absent": [
+  "batch-output",
+  "audit",
+  "start-checks",
+  "lease-records",
+  "r1_locks",
+  "summary.json",
+  "publication-list.json",
+  "forecast-digests.json"
+ ],
+ "observed_superseded_files": 13,
+ "root": "/work/dwong/pbc-20261216-19-a4",
+ "schema": "pbc_20261217_27_d2_verify/v1",
+ "sleep_seconds": 20,
+ "started_utc": "2026-12-17T03:20:59Z",
+ "status": "verified",
+ "successful_attempt": 23,
+ "verified_hostname": "deepthought2",
+ "verified_utc": "2026-12-17T03:40:39Z",
+ "wrapper_verify": {
+  "controller": {
+   "cpu_affinity": [
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87
+   ],
+   "cpu_set": "80-87",
+   "cpu_set_enforced": true,
+   "failures": [],
+   "host": "deepthought2",
+   "interpreter_sha256": "f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108",
+   "ok": true,
+   "python": "/home/dwong/anaconda3/bin/python3",
+   "python_real": "/home/dwong/anaconda3/bin/python3.12",
+   "python_version": "3.12.2",
+   "role": "controller",
+   "site_packages_extra": "/ceph/dwong/pbc-20261216-16-a4/pydeps",
+   "versions": {
+    "accelerate": "1.16.0",
+    "filelock": "3.13.1",
+    "httpx": "0.27.0",
+    "huggingface_hub": "1.33.0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "peft": "0.22.0",
+    "psutil": "7.2.2",
+    "regex": "2026.12.10",
+    "requests": "2.32.3",
+    "safetensors": "0.8.0",
+    "scikit-learn": "1.5.1",
+    "scipy": "1.13.1",
+    "tokenizers": "0.23.1",
+    "torch": "2.5.1+cu121",
+    "transformers": "5.17.0"
+   }
+  },
+  "durable_root": "/work/dwong/pbc-20261216-19-a4",
+  "ok": true,
+  "schema": "paperb_a4_launch_wrapper_check/v1",
+  "worker": {
+   "cpu_affinity": [
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87
+   ],
+   "failures": [],
+   "interpreter_sha256": "ce20f82411f2b0ccdf3e2212ca62303519521d73d25178588f1a9c8d4935c866",
+   "module_files": {
+    "numpy": "/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/numpy/__init__.py",
+    "pandas": "/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/pandas/__init__.py",
+    "scikit-learn": "/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/sklearn/__init__.py",
+    "scipy": "/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy/__init__.py"
+   },
+   "module_versions": {
+    "numpy": "2.4.4",
+    "pandas": "3.0.3",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.1"
+   },
+   "ok": true,
+   "python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
+   "python_real": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13",
+   "python_version": "3.13.15",
+   "role": "worker",
+   "versions": {
+    "numpy": "2.4.4",
+    "pandas": "3.0.3",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.1"
+   },
+   "which_python3": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3"
+  },
+  "wrapper": "/work/dwong/pbc-20261216-19-a4/launch_wrapper.py",
+  "wrapper_sha256": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b"
+ }
+}

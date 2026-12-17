@@ -1,0 +1,6 @@
+PASS untouched accepted
+PASS metric_delta_Y_changed_new_sums audit_records.json differs from the published audit seal
+PASS plan_wrong_final_with_own_digest audit plan differs from the published audit seal
+PASS substituted_plan_rebuild_refused plan final configuration digest differs from the frozen incumbent
+PASS constants_replaced constants differ from the published audit seal
+B_UNIT OK

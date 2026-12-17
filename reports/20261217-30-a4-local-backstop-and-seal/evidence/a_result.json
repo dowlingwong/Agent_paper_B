@@ -1,0 +1,256 @@
+PASS normal_started
+PASS local_dir_private
+PASS local_copies_present
+PASS local_dir_on_local_disk
+PASS token_file_private
+PASS service_env_has_token
+PASS start_records_four
+PASS normal_stop_rc
+PASS normal_stop_records_four
+PASS normal_no_limit_file
+PASS normal_all_procs_gone
+PASS 02_ignore_term_status
+PASS 02_ignore_term_token_procs_gone
+PASS 02_ignore_term_all_study_procs_gone
+PASS 02_ignore_term_within_reserve
+PASS 02_ignore_term_stop_records
+PASS 03_stop_script_hangs_status
+PASS 03_stop_script_hangs_token_procs_gone
+PASS 03_stop_script_hangs_all_study_procs_gone
+PASS 03_stop_script_hangs_within_reserve
+PASS 03_stop_script_hangs_stop_records
+PASS 04_root_unavailable_local_limit
+PASS 04_root_unavailable_processes_gone
+PASS 04_root_unavailable_copy_failed_recorded
+PASS 05_watchdog_killed_limit
+PASS 05_watchdog_killed_all_gone
+PASS 06_watchdog_frozen_limit
+PASS 06_watchdog_frozen_all_gone
+PASS 07_descendant_limit
+PASS 07_descendant_dead
+PASS 08_backstop_killed_refuses_start
+PASS 09_foreign_survives
+{
+ "checks": {
+  "02_ignore_term_all_study_procs_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "02_ignore_term_doc": {
+   "detail": {
+    "job_descendants_remaining": [],
+    "seconds_from_deadline_to_stop": 1.787,
+    "services_remaining": [],
+    "status": "limit_enforced",
+    "trigger": "deadline",
+    "triggered_by": "watchdog"
+   },
+   "ok": true
+  },
+  "02_ignore_term_status": {
+   "detail": "limit_enforced",
+   "ok": true
+  },
+  "02_ignore_term_stop_records": {
+   "detail": [
+    "backstop",
+    "proposer",
+    "sidecar",
+    "watchdog"
+   ],
+   "ok": true
+  },
+  "02_ignore_term_token_procs_gone": {
+   "detail": [],
+   "ok": true
+  },
+  "02_ignore_term_within_reserve": {
+   "detail": {
+    "margin": 3.0,
+    "secs": 1.787
+   },
+   "ok": true
+  },
+  "03_stop_script_hangs_all_study_procs_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "03_stop_script_hangs_doc": {
+   "detail": {
+    "job_descendants_remaining": [],
+    "seconds_from_deadline_to_stop": 0.821,
+    "services_remaining": [],
+    "status": "limit_enforced",
+    "trigger": "deadline",
+    "triggered_by": "watchdog"
+   },
+   "ok": true
+  },
+  "03_stop_script_hangs_status": {
+   "detail": "limit_enforced",
+   "ok": true
+  },
+  "03_stop_script_hangs_stop_records": {
+   "detail": [
+    "backstop",
+    "proposer",
+    "sidecar",
+    "watchdog"
+   ],
+   "ok": true
+  },
+  "03_stop_script_hangs_token_procs_gone": {
+   "detail": [],
+   "ok": true
+  },
+  "03_stop_script_hangs_within_reserve": {
+   "detail": {
+    "margin": 3.0,
+    "secs": 0.821
+   },
+   "ok": true
+  },
+  "04_root_unavailable_copy_failed_recorded": {
+   "detail": {
+    "copied": 0,
+    "ok": false,
+    "rc": 1,
+    "timeout": false
+   },
+   "ok": true
+  },
+  "04_root_unavailable_local_limit": {
+   "detail": {
+    "ok_wait": true,
+    "status": "limit_enforced"
+   },
+   "ok": true
+  },
+  "04_root_unavailable_processes_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "05_watchdog_killed_all_gone": {
+   "detail": {
+    "backstop_gone": true,
+    "services_gone": true,
+    "token": {},
+    "wd_gone": true
+   },
+   "ok": true
+  },
+  "05_watchdog_killed_limit": {
+   "detail": {
+    "status": "limit_enforced",
+    "trigger": "watchdog_lost",
+    "triggered_by": "backstop"
+   },
+   "ok": true
+  },
+  "06_watchdog_frozen_all_gone": {
+   "detail": {
+    "backstop_gone": true,
+    "services_gone": true,
+    "token": {},
+    "wd_gone": true
+   },
+   "ok": true
+  },
+  "06_watchdog_frozen_limit": {
+   "detail": {
+    "status": "limit_enforced",
+    "trigger": "watchdog_heartbeat_stale",
+    "triggered_by": "backstop"
+   },
+   "ok": true
+  },
+  "07_descendant_dead": {
+   "detail": null,
+   "ok": true
+  },
+  "07_descendant_limit": {
+   "detail": {
+    "actions": [
+     "TERM_wrapper",
+     "KILL_wrapper_after_grace"
+    ],
+    "desc_alive": false,
+    "status": "limit_enforced"
+   },
+   "ok": true
+  },
+  "08_backstop_killed_refuses_start": {
+   "detail": {
+    "out": "STOP: service backstop process 2925325 named by /tmp/pbc30-test/a-work/08_backstop_killed/service-records/service-start-backstop-2925325-20261217T034241Z.json is not alive\n",
+    "rc": 1
+   },
+   "ok": true
+  },
+  "09_foreign_survives": {
+   "detail": {
+    "foreign_alive": true,
+    "status": "limit_enforced",
+    "token_gone": true
+   },
+   "ok": true
+  },
+  "local_copies_present": {
+   "detail": null,
+   "ok": true
+  },
+  "local_dir_on_local_disk": {
+   "detail": null,
+   "ok": true
+  },
+  "local_dir_private": {
+   "detail": "0o700",
+   "ok": true
+  },
+  "normal_all_procs_gone": {
+   "detail": null,
+   "ok": true
+  },
+  "normal_no_limit_file": {
+   "detail": null,
+   "ok": true
+  },
+  "normal_started": {
+   "detail": null,
+   "ok": true
+  },
+  "normal_stop_rc": {
+   "detail": {
+    "err": "",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "normal_stop_records_four": {
+   "detail": {
+    "backstop": 1,
+    "proposer": 1,
+    "sidecar": 1,
+    "watchdog": 1
+   },
+   "ok": true
+  },
+  "service_env_has_token": {
+   "detail": null,
+   "ok": true
+  },
+  "start_records_four": {
+   "detail": [
+    "backstop",
+    "proposer",
+    "sidecar",
+    "watchdog"
+   ],
+   "ok": true
+  },
+  "token_file_private": {
+   "detail": null,
+   "ok": true
+  }
+ },
+ "ok": true
+}

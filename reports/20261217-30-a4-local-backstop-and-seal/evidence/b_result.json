@@ -1,0 +1,60 @@
+PASS untouched_accepted
+PASS changed_metric_delta_Y_new_sums_refused
+PASS substituted_plan_own_digest_refused
+PASS substituted_plan_rebuild_refused
+PASS constants_replaced_refused
+PASS local_only_commit_refused
+{
+ "checks": {
+  "changed_metric_delta_Y_new_sums_refused": {
+   "detail": {
+    "out": false,
+    "rc": 2,
+    "stdout": "STOP: audit_seal_refused\n"
+   },
+   "ok": true
+  },
+  "constants_replaced_refused": {
+   "detail": {
+    "out": false,
+    "rc": 2,
+    "stdout": "STOP: audit_seal_refused\n"
+   },
+   "ok": true
+  },
+  "local_only_commit_refused": {
+   "detail": {
+    "local_commit": "d1c91a761538e9299ffd70a7b433b9cc3c9254d5",
+    "out": false,
+    "rc": 2,
+    "stdout": "STOP: audit_seal_refused\n"
+   },
+   "ok": true
+  },
+  "substituted_plan_own_digest_refused": {
+   "detail": {
+    "out": false,
+    "rc": 2,
+    "stdout": "STOP: audit_seal_refused\n"
+   },
+   "ok": true
+  },
+  "substituted_plan_rebuild_refused": {
+   "detail": {
+    "out": false,
+    "rc": 2,
+    "stdout": "STOP: audit_seal_refused\n"
+   },
+   "ok": true
+  },
+  "untouched_accepted": {
+   "detail": {
+    "out_exists": true,
+    "rc": 0,
+    "stdout_tail": "_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"openml_sonar\"},{\"df\":0,\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":null,\"upper_planning_sd\":null,\"valid_arm_count\":4}\n"
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}
