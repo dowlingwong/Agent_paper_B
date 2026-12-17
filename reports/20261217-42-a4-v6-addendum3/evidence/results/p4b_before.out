@@ -1,0 +1,133 @@
+PASS nonexistent_pid_absent
+PASS failed_listing_unknown
+FAIL unreadable_metadata_unknown None
+FAIL unreadable_owner_lookup_unknown absent
+FAIL unreadable_environ_and_metadata_unknown absent
+PASS unreadable_environ_only_unknown
+FAIL unreadable_metadata_only_unknown None
+FAIL unreadable_owner_only_unknown absent
+FAIL unknown_own_process_in_scan {'state': 'absent', 'unknown': []}
+PASS other_user_process_absent
+PASS normal_scan_other_users_absent
+STAGE fault_once
+PASS fault_once_not_clean_initially
+PASS fault_once_status_clean
+FAIL fault_once_worker_dead {'alive': True}
+STAGE cleaned fault_once
+STAGE fault_persist
+FAIL fault_persist_status_survivors {'status': 'limit_enforced', 'trigger': 'watchdog_lost', 'survivors': []}
+FAIL fault_persist_unknown_recorded {'unknown': []}
+STAGE cleaned fault_persist
+PASS normal_shutdown_clean
+{
+ "checks": {
+  "failed_listing_unknown": {
+   "detail": {
+    "error": "proc_listing_failed:OSError",
+    "procs": {},
+    "state": "unknown",
+    "unknown": []
+   },
+   "ok": true
+  },
+  "fault_once_not_clean_initially": {
+   "detail": {
+    "triggered": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "fault_once_status_clean": {
+   "detail": {
+    "status": "limit_enforced",
+    "survivors": [],
+    "trigger": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "fault_once_worker_dead": {
+   "detail": {
+    "alive": true
+   },
+   "ok": false
+  },
+  "fault_persist_status_survivors": {
+   "detail": {
+    "status": "limit_enforced",
+    "survivors": [],
+    "trigger": "watchdog_lost"
+   },
+   "ok": false
+  },
+  "fault_persist_unknown_recorded": {
+   "detail": {
+    "unknown": []
+   },
+   "ok": false
+  },
+  "nonexistent_pid_absent": {
+   "detail": null,
+   "ok": true
+  },
+  "normal_scan_other_users_absent": {
+   "detail": {
+    "state": "absent",
+    "unknown_len": 0
+   },
+   "ok": true
+  },
+  "normal_shutdown_clean": {
+   "detail": {
+    "all_gone": true,
+    "rc": 0,
+    "scan": {
+     "error": null,
+     "procs": {},
+     "state": "absent",
+     "unknown": []
+    },
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "other_user_process_absent": {
+   "detail": {
+    "owner": "absent",
+    "pid": 1
+   },
+   "ok": true
+  },
+  "unknown_own_process_in_scan": {
+   "detail": {
+    "state": "absent",
+    "unknown": []
+   },
+   "ok": false
+  },
+  "unreadable_environ_and_metadata_unknown": {
+   "detail": "absent",
+   "ok": false
+  },
+  "unreadable_environ_only_unknown": {
+   "detail": "unknown",
+   "ok": true
+  },
+  "unreadable_metadata_only_unknown": {
+   "detail": null,
+   "ok": false
+  },
+  "unreadable_metadata_unknown": {
+   "detail": null,
+   "ok": false
+  },
+  "unreadable_owner_lookup_unknown": {
+   "detail": "absent",
+   "ok": false
+  },
+  "unreadable_owner_only_unknown": {
+   "detail": "absent",
+   "ok": false
+  }
+ },
+ "mode": "before",
+ "ok": false
+}

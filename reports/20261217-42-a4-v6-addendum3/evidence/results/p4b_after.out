@@ -1,0 +1,175 @@
+PASS nonexistent_pid_absent
+PASS failed_listing_unknown
+PASS unreadable_metadata_unknown
+PASS unreadable_owner_lookup_unknown
+PASS unreadable_environ_and_metadata_unknown
+PASS unreadable_environ_only_unknown
+PASS unreadable_metadata_only_unknown
+PASS unreadable_owner_only_unknown
+PASS unknown_own_process_in_scan
+PASS other_user_process_absent
+PASS normal_scan_other_users_absent
+STAGE fault_once
+PASS fault_once_not_clean_initially
+PASS fault_once_status_clean
+PASS fault_once_worker_dead
+STAGE cleaned fault_once
+STAGE fault_persist
+PASS fault_persist_status_survivors
+PASS fault_persist_unknown_recorded
+STAGE cleaned fault_persist
+PASS normal_shutdown_clean
+{
+ "checks": {
+  "failed_listing_unknown": {
+   "detail": {
+    "error": "proc_listing_failed:OSError",
+    "procs": {},
+    "state": "unknown",
+    "unknown": []
+   },
+   "ok": true
+  },
+  "fault_once_not_clean_initially": {
+   "detail": {
+    "triggered": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "fault_once_status_clean": {
+   "detail": {
+    "status": "limit_enforced",
+    "survivors": [],
+    "trigger": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "fault_once_worker_dead": {
+   "detail": {
+    "alive": false
+   },
+   "ok": true
+  },
+  "fault_persist_status_survivors": {
+   "detail": {
+    "status": "survivors",
+    "survivors": [
+     {
+      "pgrp": 0,
+      "pid": 186097,
+      "ppid": 0,
+      "reason": "stat_error_PermissionError",
+      "session": 0,
+      "start_ticks": null,
+      "state": ""
+     }
+    ],
+    "trigger": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "fault_persist_unknown_recorded": {
+   "detail": {
+    "unknown": [
+     {
+      "pgrp": 0,
+      "pid": 186097,
+      "ppid": 0,
+      "reason": "stat_error_PermissionError",
+      "session": 0,
+      "start_ticks": null,
+      "state": ""
+     }
+    ]
+   },
+   "ok": true
+  },
+  "nonexistent_pid_absent": {
+   "detail": {
+    "info": null,
+    "reason": "gone",
+    "status": "absent"
+   },
+   "ok": true
+  },
+  "normal_scan_other_users_absent": {
+   "detail": {
+    "state": "absent",
+    "unknown_len": 0
+   },
+   "ok": true
+  },
+  "normal_shutdown_clean": {
+   "detail": {
+    "all_gone": true,
+    "rc": 0,
+    "scan": {
+     "error": null,
+     "procs": {},
+     "state": "absent",
+     "unknown": []
+    },
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "other_user_process_absent": {
+   "detail": {
+    "owner": "absent",
+    "pid": 1
+   },
+   "ok": true
+  },
+  "unknown_own_process_in_scan": {
+   "detail": {
+    "state": "unknown",
+    "unknown": [
+     {
+      "pgrp": null,
+      "pid": 185989,
+      "ppid": null,
+      "reason": "stat_error_PermissionError",
+      "session": null,
+      "start_ticks": null,
+      "state": null
+     }
+    ]
+   },
+   "ok": true
+  },
+  "unreadable_environ_and_metadata_unknown": {
+   "detail": "unknown",
+   "ok": true
+  },
+  "unreadable_environ_only_unknown": {
+   "detail": "unknown",
+   "ok": true
+  },
+  "unreadable_metadata_only_unknown": {
+   "detail": {
+    "info": null,
+    "reason": "stat_error_PermissionError",
+    "status": "unknown"
+   },
+   "ok": true
+  },
+  "unreadable_metadata_unknown": {
+   "detail": {
+    "info": null,
+    "reason": "stat_error_PermissionError",
+    "status": "unknown"
+   },
+   "ok": true
+  },
+  "unreadable_owner_lookup_unknown": {
+   "detail": "unknown",
+   "ok": true
+  },
+  "unreadable_owner_only_unknown": {
+   "detail": "unknown",
+   "ok": true
+  }
+ },
+ "mode": "after",
+ "ok": true
+}

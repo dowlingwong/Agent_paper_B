@@ -1,0 +1,163 @@
+--- before/allocation_backstop.py	2026-12-17 10:59:27
++++ after/allocation_backstop.py	2026-12-17 11:02:44
+@@ -232,7 +232,8 @@
+         reserve_trigger_epoch = allocation_end_epoch - reserve_seconds
+     else:
+         reserve_trigger_epoch = allocation_end_epoch
+-    info = C.proc_stat(os.getpid())
++    own = C.proc_stat(os.getpid())
++    info = own["info"] if own["status"] == "present" else None
+     if info is None or info.get("start_ticks") is None:
+         _fail_ready(args.ready_fd, "backstop cannot read its own /proc start ticks")
+         return 2
+@@ -288,16 +289,16 @@
+             pid, ticks = item.get("pid"), item.get("start_ticks")
+             if type(pid) is not int or pid <= 0:
+                 continue
+-            cur = C.proc_stat(pid)
+-            if cur is not None and cur["state"] not in ("Z", "X") and (
+-                    ticks is None or cur["start_ticks"] == ticks):
++            cur_res = C.proc_stat(pid)
++            cur = cur_res["info"] if cur_res["status"] == "present" else None
++            if cur is not None and (ticks is None or cur["start_ticks"] == ticks):
+                 snap[pid] = cur
+         wd = state_doc.get("watchdog") if isinstance(state_doc.get("watchdog"), dict) else {}
+         wd_pid, wd_ticks = wd.get("pid"), wd.get("start_ticks")
+         if type(wd_pid) is int and wd_pid > 0:
+-            cur = C.proc_stat(wd_pid)
+-            if cur is not None and cur["state"] not in ("Z", "X") and (
+-                    wd_ticks is None or cur["start_ticks"] == wd_ticks):
++            cur_res = C.proc_stat(wd_pid)
++            cur = cur_res["info"] if cur_res["status"] == "present" else None
++            if cur is not None and (wd_ticks is None or cur["start_ticks"] == wd_ticks):
+                 snap[wd_pid] = cur
+         _set_known(snap)
+ 
+@@ -324,10 +325,12 @@
+                     # Recorded services and watchdog stay known even if a scan
+                     # returns just before or after they appear.
+                     for pid, info in list(known.items()):
+-                        cur = C.proc_stat(pid)
+-                        if cur is not None and cur["state"] not in ("Z", "X") and \
+-                                cur["start_ticks"] == info.get("start_ticks"):
+-                            alive.setdefault(pid, cur)
++                        cur_res = C.proc_stat(pid)
++                        if cur_res["status"] == "present" and \
++                                cur_res["info"]["start_ticks"] == info.get("start_ticks"):
++                            alive.setdefault(pid, cur_res["info"])
++                        elif cur_res["status"] == "unknown":
++                            alive.setdefault(pid, dict(info))
+                     known.clear()
+                     known.update(alive)
+             refresh_stop.wait(refresh_seconds)
+@@ -339,10 +342,15 @@
+         for pid, info in _snapshot_known().items():
+             if pid == os.getpid():
+                 continue
+-            cur = C.proc_stat(pid)
+-            if cur is not None and cur["state"] not in ("Z", "X") and \
+-                    cur["start_ticks"] == info.get("start_ticks"):
+-                out.append({"pid": pid, "start_ticks": cur["start_ticks"], "state": cur["state"]})
++            cur_res = C.proc_stat(pid)
++            if cur_res["status"] == "present" and \
++                    cur_res["info"]["start_ticks"] == info.get("start_ticks"):
++                out.append({"pid": pid, "start_ticks": cur_res["info"]["start_ticks"],
++                            "state": cur_res["info"]["state"]})
++            elif cur_res["status"] == "unknown":
++                out.append({"pid": pid, "start_ticks": info.get("start_ticks"),
++                            "state": "unknown", "reason": cur_res.get("reason"),
++                            "unknown_metadata": True})
+         return out
+ 
+     def _kill_known_first(state_doc: dict, reason: str) -> tuple[dict[int, dict], bool]:
+@@ -356,9 +364,9 @@
+             if type(pid) is not int or pid <= 0:
+                 continue
+             service_pids.add(pid)
+-            cur = C.proc_stat(pid)
+-            if cur is not None and cur["state"] not in ("Z", "X") and (
+-                    ticks is None or cur["start_ticks"] == ticks):
++            cur_res = C.proc_stat(pid)
++            cur = cur_res["info"] if cur_res["status"] == "present" else None
++            if cur is not None and (ticks is None or cur["start_ticks"] == ticks):
+                 targets[pid] = cur
+         wd = state_doc.get("watchdog") if isinstance(state_doc.get("watchdog"), dict) else {}
+         wd_pid, wd_ticks = wd.get("pid"), wd.get("start_ticks")
+@@ -368,9 +376,12 @@
+             if pid == os.getpid():
+                 continue
+             ticks = info.get("start_ticks")
+-            cur = C.proc_stat(pid)
+-            if cur is None or cur["state"] in ("Z", "X") or cur["start_ticks"] != ticks:
++            cur_res = C.proc_stat(pid)
++            if cur_res["status"] != "present":
+                 continue
++            cur = cur_res["info"]
++            if cur["start_ticks"] != ticks:
++                continue
+             seen[pid] = {"pid": pid, "start_ticks": ticks, "state": cur["state"],
+                          "pgrp": cur["pgrp"], "session": cur["session"], "attempts": 1,
+                          "last_state": cur["state"]}
+@@ -385,10 +396,21 @@
+                 if pid == os.getpid():
+                     continue
+                 ticks = info.get("start_ticks")
+-                cur = C.proc_stat(pid)
+-                if cur is not None and cur["state"] not in ("Z", "X") and cur["start_ticks"] == ticks:
++                cur_res = C.proc_stat(pid)
++                if cur_res["status"] == "unknown":
+                     alive = True
+                     rec = seen.setdefault(pid, {"pid": pid, "start_ticks": ticks,
++                                                "pgrp": None, "session": None,
++                                                "attempts": 0, "last_state": "unknown"})
++                    rec["attempts"] += 1
++                    rec["last_state"] = "unknown"
++                    continue
++                if cur_res["status"] != "present":
++                    continue
++                cur = cur_res["info"]
++                if cur["start_ticks"] == ticks:
++                    alive = True
++                    rec = seen.setdefault(pid, {"pid": pid, "start_ticks": ticks,
+                                                 "pgrp": cur["pgrp"], "session": cur["session"],
+                                                 "attempts": 0, "last_state": cur["state"]})
+                     rec["attempts"] += 1
+@@ -457,16 +479,32 @@
+                 C.kill_pid(pid, signal.SIGKILL, ticks)
+             alive = _alive_known()
+             for pid, info in procs.items():
+-                cur = C.proc_stat(pid)
+-                if cur is not None and cur["state"] not in ("Z", "X") and \
+-                        cur["start_ticks"] == info.get("start_ticks"):
++                cur_res = C.proc_stat(pid)
++                if cur_res["status"] == "unknown":
++                    alive.append({"pid": pid, "start_ticks": info.get("start_ticks"),
++                                  "state": "unknown", "reason": cur_res.get("reason"),
++                                  "unknown_metadata": True})
++                    continue
++                if cur_res["status"] != "present":
++                    continue
++                cur = cur_res["info"]
++                if cur["start_ticks"] == info.get("start_ticks"):
+                     alive.append({"pid": pid, "start_ticks": cur["start_ticks"], "state": cur["state"]})
+                     C.kill_pid(pid, signal.SIGKILL, cur["start_ticks"])
+             for item in linked_unknown:
+                 pid = item.get("pid")
+-                cur = C.proc_stat(pid) if type(pid) is int else None
+-                if cur is not None and cur["state"] not in ("Z", "X") and \
+-                        (item.get("start_ticks") is None or cur["start_ticks"] == item.get("start_ticks")):
++                if type(pid) is not int:
++                    continue
++                cur_res = C.proc_stat(pid)
++                if cur_res["status"] == "unknown":
++                    alive.append({"pid": pid, "start_ticks": item.get("start_ticks"),
++                                  "state": "unknown", "unknown_linked": True,
++                                  "reason": cur_res.get("reason")})
++                    continue
++                if cur_res["status"] != "present":
++                    continue
++                cur = cur_res["info"]
++                if item.get("start_ticks") is None or cur["start_ticks"] == item.get("start_ticks"):
+                     alive.append({"pid": pid, "start_ticks": cur["start_ticks"], "state": cur["state"],
+                                   "unknown_linked": True})
+                     C.kill_pid(pid, signal.SIGKILL, item.get("start_ticks"))

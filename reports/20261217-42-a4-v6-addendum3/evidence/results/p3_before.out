@@ -1,0 +1,83 @@
+PASS preflight_complete_passes
+PASS omit_pair_passed_before
+PASS failed_snapshot_passed_before
+PASS superseded_nonretryable_passed_before
+PASS pair_check_missing_passed_before
+PASS pair_check_failed_passed_before
+PASS pair_check_binding_passed_before
+PASS duplicate_observation_passed_before
+PASS substituted_F_runs_for_X_passed_before
+PASS cache_extra_key_passed_before
+PASS duplicate_campaign_record_passed_before
+{
+ "checks": {
+  "cache_extra_key_passed_before": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "duplicate_campaign_record_passed_before": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "duplicate_observation_passed_before": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "failed_snapshot_passed_before": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "omit_pair_passed_before": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "pair_check_binding_passed_before": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "pair_check_failed_passed_before": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "pair_check_missing_passed_before": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "preflight_complete_passes": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "substituted_F_runs_for_X_passed_before": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "superseded_nonretryable_passed_before": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  }
+ },
+ "mode": "before",
+ "ok": true
+}

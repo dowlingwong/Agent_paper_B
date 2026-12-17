@@ -1,0 +1,12 @@
+--- before/pair_hours_watchdog.py	2026-12-17 10:59:27
++++ after/pair_hours_watchdog.py	2026-12-17 11:02:34
+@@ -380,7 +380,8 @@
+     heartbeat_path = Path(str(state.get("heartbeat_path") or (local_dir / "watchdog-heartbeat.json")))
+     service_dir = root / "service-records"
+     service_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+-    info = C.proc_stat(os.getpid())
++    own = C.proc_stat(os.getpid())
++    info = own["info"] if own["status"] == "present" else None
+     if info is None or info.get("start_ticks") is None:
+         _fail_ready(args.ready_fd, "watchdog cannot read its own /proc start ticks")
+         return 2
