@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-40`: independent attack on the merged §4A v6 code (P0)**; `-37` and `-38` accepted | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
+| **Local** | **`-40`: independent attack on the merged §4A v6 code (P0)**; then `-41`: Paper C scorer corrections (P1); `-37` and `-38` accepted | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
 | **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7, addenda 1 and 2 accepted; addendum 3 open (controller lacks the proposer client packages; rehearsal with the real manager); then the new root after the code merge** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
 | **Writer** | **`writer/20261217-18`: T1 scales, two citations, recent related work** | accepted: -01 … -05, -07 … -17 (manuscript main 18b335845; supplement stays local) |
 | **Science** | §4A pilot v5 REVISE (seven execution points, design and numbers kept); next: v6 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 08:47 — Science: REVISE on 20261217-c-exact-controls-stage-v1** (design, grid, predictions and Q2 criterion kept; four execution points). Point 1 settled in RECONCILIATION.md, points 2 to 4 are local -41, after -40.
 
 **17 Dec 08:45 — local b6f84b435 (-37) accepted; Paper C exact controls code and prediction file on research main (119257ded), T1 scales record on main a18bc8ec7.** Paper C stage 20261217-c-exact-controls-stage-v1 submitted to Science (scoring about one CPU minute; Science was idle). **writer 8ac60048e (-18, items 2 and 3)** accepted and merged (manuscript main 18b335845); item 1 and the suite citations open. Local -40 issued: independent check of the §4A v6 code at b11ecf6a4 (branch coord-20261217-a4-v6). Handled tips: compute 66824c1aa, local b6f84b435, writer 8ac60048e.
 

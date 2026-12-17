@@ -1,0 +1,10 @@
+# local/20261217-41 — P1 · Paper C exact controls: three corrections of the scorer (tier 2, only after -40)
+
+Science: REVISE on the scoring stage (`reports/20261217-paperc-exact-controls-stage-v1/SCIENCE_RULING.md`). Grid, predictions and the active-only Q2 criterion stay. Point 1 is mine. Yours, on research main `a18bc8ec7`, each with a planted case that fails on the old code:
+
+1. **Disagreement of the two ToySGD computations** (point 2). If the kernel and the prefix recursion differ in one cell, the affected scoring stops and qualification is blocked, with the reason named. Today `prefix_recursion_all_ok` can be false next to a passing reversal. Also check complete counts: 24 configurations, 3,312 rows, 37,904 action rows, 32 cells, 2,480 sequences; a missing one stops.
+2. **The output file** (point 3). `_write_exclusive` calls `os.write` once and ignores a short write. Write until complete, fsync file and folder, read back, compare the digest of the bytes on disk and report that one. A failure leaves a failure receipt with its reason; nothing is overwritten.
+3. **Complete tie report** (point 4). The report holds the gap of every tied action, derived from the value tables and the pinned kernel, and the number of rolling planner calls from `lookahead_actions` (the field `calls` stays zero today).
+4. **Attempt receipt.** `score` creates one exclusive attempt file before the first validation cell (prediction digest, commit, PLAN row digest, CPU limit in force) and refuses if it exists. It refuses if no CPU limit of at most 1,800 s is set. A refusal before that file leaves the attempt unused.
+
+5. In the text of the prediction file call the benchmark "active-only": it is not stricter where a gain is negative. The predicted values and conditions must not change: show by a field-by-field comparison that only `code` and that wording differ. New code commit, then a prediction-only commit; old files and digests stay in history. Branch suffix `-r3`. Affected tests, no validation cell.
