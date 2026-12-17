@@ -270,10 +270,11 @@ def test_released_runner_marks_only_failed_training(monkeypatch, tmp_path):
     monkeypatch.setattr(base, "run_config", lambda *a, **k: [dict(row)])
     with pytest.raises(AR.G6.AuditFitFailed):
         AR.G6.harness_runner(tmp_path)("digits_mlp", {}, [5])
-    row.update(success=True, metric=0.5, changed_files=True)
-    with pytest.raises(AR.G6.AuditStop) as err:
-        AR.G6.harness_runner(tmp_path)("digits_mlp", {}, [5])
-    assert not isinstance(err.value, AR.G6.AuditFitFailed)
+    for success, metric in ((True, 0.5), (False, None)):  # a failure must not hide the change
+        row.update(success=success, metric=metric, changed_files=True)
+        with pytest.raises(AR.G6.AuditStop) as err:
+            AR.G6.harness_runner(tmp_path)("digits_mlp", {}, [5])
+        assert not isinstance(err.value, AR.G6.AuditFitFailed)
 
 
 KILLED = """
