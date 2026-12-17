@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | **`-47`: three corrections to the confirmation exports (-43)** | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920), -46 (second implementation and attack) |
-| **Compute** | **waits for the §4A launch card (-45) after a Science ACCEPT of v7** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4, -42 closed |
+| **Compute** | **`-48`: §4A v7 ruling, allocation cutoff, receipt gate, then refresh; launch card (-45) after a Science ACCEPT of v8** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4, -42 closed |
 | **Writer** | no card: waits for the §4A pilot | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
-| **Science** | **§4A pilot v7 submitted 12:46 CET, request bbcebb603b7c…** | §4A pilot v1 … v6 REVISE; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
+| **Science** | no open request; v8 after -48 | §4A pilot v1 … v7 REVISE; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 13:07 — Science on v7: REVISE, three checks, design kept** (`reports/20261217-4a-pilot-stage-v7/SCIENCE_RULING.md`). Point 1 (cutoff of the allocation that does not depend on our watchdog): systemd user scope with a fixed end, probed on deepthought2, with Compute (-48). Points 2 and 3, runner side: branch coord-20261217-49-a4-v7-points @ e0e2be936; on Linux three hidden children used 2.98 of 1.0 CPU-s with the old code, at most 0.77 with the new; results of another seed are refused (`reports/20261217-49-a4-v7-points/`). Full suite running on 2452f3e9e (later commit changes one new test file only); then merge, one refresh of both roots, v8. No start on the real roots. Handled tips: compute 752819a29, local ccb7937bc, writer ee14327b9.
 
 **17 Dec 12:47 — §4A v7 with Science** (case 20261217-b-4a-variance-pilot-v7, request bbcebb603b7c39e00e022231040668d78864fa0134c293c4c82bbbf42de71bf6, packet at 810c277a1, 133,671 characters). compute 752819a29 accepted: scripted rehearsal 161 of 161, all 112 campaigns 41 of 41, early ends 17 of 17, real worker 20 of 20, on 37c2a3100. local ccb7937bc (-47) read: three corrections right, merge after its full suite. Launch card prepared. Handled tips: compute 752819a29, local ccb7937bc, writer ee14327b9.
 

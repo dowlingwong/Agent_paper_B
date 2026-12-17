@@ -22,4 +22,4 @@ Found on the way, both fixed: a process name of any user that is not valid UTF-8
 
 ## Point 3, identity
 
-The parent of the cache writes one receipt per fit when the worker returns, before the cache can hold the result: task, configuration digest, seed, metric, worker digest. The digest in cache and records is the digest of that receipt. The runner checks it after every configuration; `check_run_receipts` is for the gate. A result of another seed stored at cache insertion: no complete audit, and refused by the check. The same configuration in both arms: one fit per seed, accepted.
+A wrapper around the worker, in the fit process, writes one receipt per fit when the worker returns, before the result is handed to the cache code: task, configuration digest, seed, metric, worker digest. The digest in cache and records is the digest of that receipt. The runner checks it after every configuration; `check_run_receipts` is for the gate. A result of another seed stored at cache insertion: no complete audit, and refused by the check. The same configuration in both arms: one fit per seed, accepted.
