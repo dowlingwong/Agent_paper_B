@@ -236,7 +236,7 @@ def test_b1_guard_arms_before_go_and_timeout(tmp_path, monkeypatch):
     original = AR._guard_child_main
 
     def slow_guard(mm, pid, stop_at):
-        time.sleep(0.35)
+        time.sleep(1.2)
         return original(mm, pid, stop_at)
 
     monkeypatch.setattr(AR, "_guard_child_main", slow_guard)
@@ -249,7 +249,7 @@ def test_b1_guard_arms_before_go_and_timeout(tmp_path, monkeypatch):
     outcome = AR._run_fit_in_group(fit, (), {}, limit_s=2.0,
                                    thread_vars={k: "1" for k in AR.THREAD_VARS})
     assert outcome["kind"] == "ok" and outcome["value"] == "ok"
-    assert float(marker.read_text()) - t0 >= 0.30
+    assert float(marker.read_text()) - t0 >= 1.10
 
     # Guard not armed in time: the child ends without work and the handshake STOP fires.
     marker2 = tmp_path / "must-not-run"
