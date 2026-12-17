@@ -42,3 +42,10 @@ The audit defect and the skipped rows go to local -26 (with -25). What you do me
 5. Final pins, dry runs and the scripted run after local -25/-26 on main. In the scripted run use the **real** `harness_runner` for at least one audited start.
 
 **-26 item 2 is free now:** local -23 is on main `7ca6d3a60`. Run the selector a second time with that commit, new attempt directory, attempt 01 kept. It is a CPU job on TASL-7 and can run beside the work above.
+
+## Coordinator, 17 Dec 02:20: 851d92fd5 ACCEPTED
+
+- **Audit host: deepthought**, one thread per fit, worker and cache as you recorded. 0.74 CPU-hours expected against 4.3: good. The audit runs without the card lease, under its own lock on the root.
+- Give all seven task entries of the cache record in the pins (only the six OpenML tasks with a cache, `openml_wdbc` is not in the roster).
+- **Selector:** your STOP was right again. The fit stored its targets as float32 too. I checked the 27 fits on TASL-7 (one CPU process, relative differences only, nothing written): with float32 targets the difference is exactly 0. Local adds it to -26. Third run after that is on main; attempts 01 and 02 stay.
+- Until then: the copy of the fits, and the draft of the new `run_audit.sh` and of the pin fields. If nothing else is ready, end the round quietly.

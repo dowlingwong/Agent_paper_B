@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261217-25` and `-26`, one suite: pair check, audit environment** | accepted and on main: … -21, -24, -23 (7ca6d3a60); -22 selector check (no code) |
-| **Compute** | **`compute/20261217-27` part 2: audit cost and worker record in the released environment**; **selector, second run (main 7ca6d3a60)**; copy of the 27 Kev fits; final pins and one scripted run after local -25/-26 | accepted: … -24, -25, -27 part 1 and progress 2; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
+| **Local** | **`local/20261217-26`, four items, one suite: audit environment, skipped trials, divergence at E2, selector targets** | accepted and on main: … -24, -23, -25 (6b3fde1d4); -22 selector check (no code) |
+| **Compute** | copy of the 27 Kev fits (running); **`compute/20261217-27` part 2: final pins and one scripted run after local -26**; selector, third run, after local -26 | accepted: … -27 part 1, progress, audit environment; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1). Next: results of §4A, L1, M1. Open for the supplement: full anonymous copies of the companion, the amendment and the diagnostics, or other citations | accepted: -01 … -05, -07, -08, -09 (manuscript main 5f60a12; supplement stays local) |
 | **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 02:11 — local -25 accepted, research main 6b3fde1d4** (tree equal to the tested one, 192 = 192, D8 ok; this suite covers -23 too). Audit fit in the released environment: 1.58 CPU-s, 0.74 CPU-hours for the plan of 1,680 against 4.3; host deepthought. Selector second run STOP, no ranking: the fit stored targets as float32 as well; checked on all 27 fits by relative differences only, exact agreement with float32 targets. Local -26 carries the last changes before v4.
 
 **17 Dec 01:42 — a check with the real worker found that every §4A audit fit would have been refused** (no expected worker passed; scripted tests had a fake runner). Also missing against the released D.3 audit: one thread per fit and a pinned data cache. Local -26. No campaign was started, nothing is lost. Local -23 accepted, main 7ca6d3a60: 192 = 192 on its own tip; on the merged tree 105 affected tests and D8; the full suite of the merged tree comes with local -25/-26. The selector may run again.
 
