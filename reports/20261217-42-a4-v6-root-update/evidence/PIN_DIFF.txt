@@ -1,0 +1,21 @@
+## pins-full.json  (7 changed leaf fields; all other fields identical)
+old_sha256=1d1341d560177fbef52ff6aa09051e27628d0c19d80d3c9fb1efdb722919f9fe
+new_sha256=63833d1908d5b05cd03f6926c3aa6189c34ab782af581f790ed8ba3762129580
+code_commit	'0792d6e6966140ab89849554e299e3f908c8e272'	->	'137dadabdb5e2ea91712a35143f444ee1f440932'
+durable_root_storage.checked_utc	'2026-12-17T08:20:33Z'	->	'2026-12-17T09:05:38Z'
+durable_root_storage.free_bytes	605700673536	->	605605429248
+durable_root_storage.free_entries	493694556	->	493693834
+storage.checked_utc	'2026-12-17T08:20:33Z'	->	'2026-12-17T09:05:38Z'
+storage.free_bytes	605700673536	->	605605429248
+storage.free_entries	493694556	->	493693834
+
+## pins-first-pair.json  (7 changed leaf fields; all other fields identical)
+old_sha256=7d047a237748240cab187888a03a791c042da26c5b4b92c7d885cafeafc94550
+new_sha256=ce92e7518dd8cdb10907bc7514dbdfc875eea952642963d3e95770a4228751a6
+code_commit	'0792d6e6966140ab89849554e299e3f908c8e272'	->	'137dadabdb5e2ea91712a35143f444ee1f440932'
+durable_root_storage.checked_utc	'2026-12-17T08:20:33Z'	->	'2026-12-17T09:05:38Z'
+durable_root_storage.free_bytes	605700673536	->	605605429248
+durable_root_storage.free_entries	493694556	->	493693834
+storage.checked_utc	'2026-12-17T08:20:33Z'	->	'2026-12-17T09:05:38Z'
+storage.free_bytes	605700673536	->	605605429248
+storage.free_entries	493694556	->	493693834

@@ -1,0 +1,99 @@
+{
+ "a4_job_sha256": "a205eccd7506fa9da038ec6710713cdc0708567e5a69602b1639d4c302fe6489",
+ "b_sha256_equals_final_sha256": true,
+ "changed_pin_fields": [
+  "code_commit",
+  "durable_root_storage.checked_utc",
+  "durable_root_storage.free_bytes",
+  "durable_root_storage.free_entries",
+  "storage.checked_utc",
+  "storage.free_bytes",
+  "storage.free_entries"
+ ],
+ "code_commit": "137dadabdb5e2ea91712a35143f444ee1f440932",
+ "copy_host_B": "deepthought",
+ "copy_root_B": "/work/dwong/pbc-20261217-39-a4/campaign-copy",
+ "final_sha256_sha256": "6e79dedeba9d020cf413fb079bcabdec2dd3b17b6c9b3694da3c35c2916d33cd",
+ "former_pins": {
+  "pins-first-pair.json": "7d047a237748240cab187888a03a791c042da26c5b4b92c7d885cafeafc94550",
+  "pins-full.json": "1d1341d560177fbef52ff6aa09051e27628d0c19d80d3c9fb1efdb722919f9fe"
+ },
+ "jobs": [
+  {
+   "host": "deepthought2",
+   "key": "pbc-20261217-42-update-a1",
+   "kind": "tmux",
+   "status": "DONE rc=0"
+  },
+  {
+   "host": "deepthought",
+   "key": "pbc-20261217-42-update-b1",
+   "kind": "tmux",
+   "status": "failed rc=2 on B prep path alias; preserved, corrected by update-b1b"
+  },
+  {
+   "host": "deepthought",
+   "key": "pbc-20261217-42-update-b1b",
+   "kind": "tmux",
+   "status": "DONE rc=0"
+  },
+  {
+   "host": "deepthought2",
+   "key": "pbc-20261217-42-stage-a1",
+   "kind": "tmux",
+   "status": "DONE rc=0"
+  }
+ ],
+ "manifest_digests_A": {
+  "first_pair": "143897f4e93abcf269ef6746c67dee10110cbda872ce9d48f56e045126eeb266",
+  "full": "0e52963aabb2a7c5a51d5840ebec5ff19bddeafbf4b8bb249d4cdcb188551b22"
+ },
+ "manifest_digests_B_resolved_paths": {
+  "first_pair": "ee8176e90b959c441597fb652ce398a3513229d0c06eb243e4e5481199f60f8f",
+  "full": "a86dbe024e761ce6a04deb35fbde00b565ac6bc2cdf2b402b97a41100d01e341",
+  "note": "B dryrun manifests differ from A only because load_pins resolves /var/tmp alias paths to /work on deepthought; A is the launch/audit root"
+ },
+ "new_pins": {
+  "pins-first-pair.json": "ce92e7518dd8cdb10907bc7514dbdfc875eea952642963d3e95770a4228751a6",
+  "pins-full.json": "63833d1908d5b05cd03f6926c3aa6189c34ab782af581f790ed8ba3762129580"
+ },
+ "no_output_dirs": true,
+ "prep_checks_A": {
+  "checks": 42,
+  "errors": [],
+  "file": "2d2c99c616f1144e558bd1d4a7c297dbd73b4c85ac7fed361399826bea4a54f3",
+  "ok": true
+ },
+ "prep_checks_B": {
+  "checks": 43,
+  "errors": [],
+  "file": "530860bab52b06ea8c0dd81be1fb4fbcf63a39ee12d706e36cabefe266811124",
+  "note": "prep_checks_42_b.py normalizes alias/resolved path comparisons; raw alias pin paths verified unchanged",
+  "ok": true
+ },
+ "root_entries_count": {
+  "A": 18,
+  "B": 16
+ },
+ "root_entries_sha256": {
+  "A": "084b44ba37ec52af03cba8cd462fcaaafdb03b453bca9cfc19b4418f8d2fc4a4",
+  "B": "e1f8d3d7cba4f62e688420af50c17001b8dc73790bb3ceaa5a4b4f2f84b82ef0"
+ },
+ "run_host_A": "deepthought2",
+ "run_root_A": "/var/tmp/pbc-20261217-39-a4",
+ "schema": "paperb_compute_a4_v6_root_update_42/v1",
+ "task": "compute/20261217-42",
+ "wrapper_A": {
+  "client_versions": 23,
+  "cpu_set_enforced": true,
+  "durable_root": "/var/tmp/pbc-20261217-39-a4",
+  "file": "58ccf72e999bed313bcd17c9764012f5a69db25879ac122669c183ed4ac8b84f",
+  "ok": true
+ },
+ "wrapper_B": {
+  "client_versions": 23,
+  "durable_root": "/work/dwong/pbc-20261217-39-a4/campaign-copy",
+  "file": "0ab512aa6f8742fcc392cc1adceb41f706e30d9d42f97f874bf45df01d4de77f",
+  "ok": true
+ }
+}
