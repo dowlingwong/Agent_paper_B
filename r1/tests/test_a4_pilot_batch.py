@@ -3017,3 +3017,266 @@ def test_card26_both_verified_requires_equal_verify_metrics(tmp_path):
     assert public["status"] == "measurement_mismatch"
     assert private["row"] == 2 and private["field"] == "incumbent_metrics"
 
+
+
+@pytest.mark.parametrize("arm", ["F", "X"])
+@pytest.mark.parametrize("epoch", ["E1", "E2"])
+def test_first_action_change_can_change_same_trial_decision(tmp_path, arm, epoch):
+    fx = _pair_fixture(tmp_path)
+    cdir = fx["cdirs"][arm]
+    cid = fx["start"]["campaign_id"]
+    for folder in fx["cdirs"].values():
+        _write_events(folder, cid, [{"campaign_id": cid, "trial_id": f"{cid}-trial-002",
+                                     "event_type": "llm_call", "payload": {"seed": 777}}])
+    index = 4 if epoch == "E1" else 5
+    if epoch == "E1":
+        _mutate_a4_row(cdir, index, action="skip")
+        _set_ledger_trial(cdir, 2, lambda row: row.update(
+            decision="skipped", worker_mode="control_plane", parsed_metrics={},
+            execution_status="failed", training_seed=None, extra={"control": {}}))
+    else:
+        _mutate_a4_row(cdir, index, action="verify")
+        _set_verify(cdir, 2, seeds=[20020, 20021],
+                    candidate_metrics=[0.49, 0.49], incumbent_metrics=[0.52, 0.52])
+        _mutate_ledger_row(cdir, 2, decision="discarded")
+    public, private = _check_pair(fx)
+    assert public["status"] == "pass"
+    assert (private["kind"], private["row"]) == ("execute_action", index)
+    if epoch == "E2":
+        _set_ledger_trial(cdir, 2, lambda row: row["parsed_metrics"].update(val_score=0.51))
+        assert _check_pair(fx)[0]["status"] == "measurement_mismatch"
+        _set_ledger_trial(cdir, 2, lambda row: row["parsed_metrics"].update(val_score=0.5))
+    _write_events(cdir, cid, [{"campaign_id": cid, "trial_id": f"{cid}-trial-002",
+                               "event_type": "llm_call", "payload": {"seed": 778}}])
+    assert _check_pair(fx)[0]["status"] == "proposer_seed_mismatch"
+    _mutate_a4_row(cdir, 1, prefix_sha256="e" * 64)
+    assert _check_pair(fx)[0]["status"] == "history_mismatch"
+
+
+# --------------------------------------------------------------------------- local/20261217-28 real campaigns
+
+def test_card28_real_scripted_campaign_pairs_first_action_changes_decision(tmp_path, monkeypatch):
+    """Real F/X campaigns through run_campaign_from_manifest with scripted proposer/worker.
+
+    Twelve clean pairs cover skip-at-E1, verify-at-E2 (equal and different final
+    decisions, both arms), keep-decision divergence, no divergence, a trial both
+    arms skip, a failed worker run in both arms, and early-ended campaigns.
+    """
+    from autoresearch.worker.base import WorkerResult
+    from r1.c3 import a4_live_binding as LB
+    from r1.c3.d3_sidecar import D3SidecarRuleController
+    from r1.c3.serve import FakeLoader, Pin, Sidecar, write_fake_pin
+    from r1.headroom.scripted_manager import ScriptedRandomManager
+    from r1.tests.c3_campaign_fixtures import HARNESS
+    import r1.tests.test_a4_campaign_runner as CT
+
+    fallback = [0.1] + [0.9 / 11.0] * 11
+    cont = [0.0] * 10 + [0.5, 0.5]
+    skip = [0.99] + [0.01 / 11.0] * 11
+    verify_vec = [0.023629, 0.53232, 0.0, 1e-06, 0.0, 1.8e-05, 0.0, 3e-06,
+                  0.004004, 0.000246, 1e-06, 0.439777]
+    discard_vec = [0.01087, 0.37691, 0.0753, 0.01906, 0.02669, 0.08483,
+                   0.05495, 0.02719, 0.03683, 0.00603, 0.03487, 0.24647]
+    state: dict[str, object] = {}
+
+    def vector_for(arm, view, row):
+        fn = state[arm]
+        vec = fn(view, row) if callable(fn) else fn
+        total = float(sum(vec))
+        return [float(x) / total for x in vec]
+
+    original_make_x = LB.make_x_arm
+
+    def fake_make_f(ctx, tokenizers, sidecar_prior, **kw):
+        prior = LB.SuppliedVectorPrior(
+            lambda view, row: {"vector": vector_for("F", view, row)},
+            arm="F", version="F/scripted/v1", digest="f" * 64)
+        controller = D3SidecarRuleController(
+            prior, ctx, tokenizers=tokenizers, fallback=kw.get("fallback"),
+            sigma_cmp=kw.get("sigma_cmp"), verify_runs=kw.get("verify_runs"),
+            split_policy=kw.get("split_policy"), on_progress=kw.get("on_progress"))
+        return LB.LiveA4Arm(
+            "F", controller, ledger_path=kw["ledger_path"], start_id=kw["start_id"],
+            prior=prior, shadow_x=lambda view, row: {"vector": list(fallback)},
+            model_pin=kw.get("model_pin") or {"arm": "F"},
+            calibration_pin=kw.get("calibration_pin") or {
+                "temperature_applied": False, "bin0": "as_served",
+                "sidecar_released_unchanged": True},
+            shadow_log_path=kw.get("shadow_log_path"))
+
+    def fake_make_x(ctx, tokenizers, supply=None, **kw):
+        return original_make_x(
+            ctx, tokenizers, lambda view, row: {"vector": vector_for("X", view, row)}, **kw)
+
+    monkeypatch.setattr(LB, "make_f_arm", fake_make_f)
+    monkeypatch.setattr(LB, "make_x_arm", fake_make_x)
+
+    class ScriptedSeqWorker:
+        mode = "scripted_seq"
+
+        def __init__(self, node_root, *, search=None, default=0.5, cand=0.5, inc=0.5,
+                     fail_trial=None):
+            self.node_root = Path(node_root)
+            self.search = dict(search or {})
+            self.default = float(default)
+            self.cand, self.inc = float(cand), float(inc)
+            self.fail_trial = fail_trial
+
+        def run_trial(self, proposal, node_spec, budget_index):
+            return self.run_trial_at_seed(proposal, node_spec, budget_index,
+                                          train_seed=0, split_seed=0)
+
+        def run_trial_at_seed(self, proposal, node_spec, budget_index, *, train_seed,
+                              split_seed=None):
+            index = int(budget_index)
+            if self.fail_trial is not None and index == int(self.fail_trial):
+                return WorkerResult(worker_mode=self.mode, changed_files=(), success=False,
+                                    parsed_metrics={}, raw_log_ref="fake.log", patch_ref="",
+                                    git_commit_before="b", git_commit_after="b",
+                                    failure_message="scripted failure")
+            if 900000 <= index < 950000:
+                metric = self.cand
+            elif index >= 950000:
+                metric = self.inc
+            else:
+                metric = self.search.get(index, self.default)
+            path = node_spec.editable_paths[0]
+            return WorkerResult(
+                worker_mode=self.mode, changed_files=(path,), success=True,
+                parsed_metrics={node_spec.metric_name: float(metric)},
+                raw_log_ref="fake.log", patch_ref="fake.diff",
+                git_commit_before="b", git_commit_after="a")
+
+    def sched(default, overrides):
+        def fn(view, row):
+            index = int(getattr(view, "budget_index", 0)) if view is not None else 0
+            return overrides.get(index, default)
+        return fn
+
+    pin = Pin.load(write_fake_pin(tmp_path / "pin-card28"))
+    sidecar = Sidecar(pin, FakeLoader({"default": CT.RAW}))
+    url = sidecar.start()
+    try:
+        cache_root = tmp_path / "cache"
+        (cache_root / "openml_climate" / "data_cache").mkdir(parents=True)
+        (cache_root / "openml_climate" / "data_cache" / "payload").write_text("x\n")
+        x_model_path, x_model_sha = CT._write_x_model(tmp_path)
+        task, seed = "openml_climate", 3
+
+        cases = [
+            ("skip_F", {"f": sched(cont, {2: skip}), "x": sched(cont, {}),
+                        "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5}}),
+            ("skip_X", {"f": sched(cont, {}), "x": sched(cont, {2: skip}),
+                        "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5}}),
+            ("verify_equal_F", {"f": sched(cont, {2: verify_vec}), "x": sched(cont, {}),
+                                "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5,
+                                           "cand": 0.6, "inc": 0.5}}),
+            ("verify_diff_F", {"f": sched(cont, {2: verify_vec}), "x": sched(cont, {}),
+                               "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5,
+                                          "cand": 0.4, "inc": 0.5}}),
+            ("verify_equal_X", {"f": sched(cont, {}), "x": sched(cont, {2: verify_vec}),
+                                "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5,
+                                           "cand": 0.6, "inc": 0.5}}),
+            ("verify_diff_X", {"f": sched(cont, {}), "x": sched(cont, {2: verify_vec}),
+                               "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5,
+                                          "cand": 0.4, "inc": 0.5}}),
+            ("keep_F_disc", {"f": sched(cont, {2: discard_vec}), "x": sched(cont, {}),
+                             "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5}}),
+            ("keep_X_disc", {"f": sched(cont, {}), "x": sched(cont, {2: discard_vec}),
+                             "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5}}),
+            ("none_a", {"f": sched(cont, {}), "x": sched(cont, {}),
+                        "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5}}),
+            ("none_b", {"f": sched(cont, {}), "x": sched(cont, {}),
+                        "worker": {"search": {1: 0.5, 2: 0.49}, "default": 0.5}}),
+            ("both_skip", {"f": sched(cont, {2: skip}), "x": sched(cont, {2: skip}),
+                           "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5}}),
+            ("failed_both", {"f": sched(cont, {}), "x": sched(cont, {}),
+                             "worker": {"search": {1: 0.5, 2: 0.514}, "default": 0.5,
+                                        "fail_trial": 2}}),
+        ]
+        results = {}
+        for name, spec in cases:
+            pair_dir = tmp_path / name
+            pair_dir.mkdir()
+            state["F"], state["X"] = spec["f"], spec["x"]
+            out = {}
+            for arm in ("F", "X"):
+                doc = CT._manifest_doc(
+                    arm, sidecar_url=url, sidecar_digest=pin.digest,
+                    x_model_path=x_model_path, x_model_sha=x_model_sha, task=task,
+                    seed=seed, arm_order=["F", "X"], data_cache_root=str(cache_root))
+                manifest_path = pair_dir / f"manifest-{arm}.json"
+                sha = CT._write_manifest(manifest_path, doc)
+                out[arm] = R.run_campaign_from_manifest(
+                    manifest_path, pair_dir / f"out-{arm}", manifest_sha256=sha,
+                    job_id=f"card28-{name}-{arm}", attempt=1, prior_terminal=None,
+                    observed=CT._observed(doc["d3"]),
+                    worker_factory=lambda node, s, wk=dict(spec["worker"]): ScriptedSeqWorker(
+                        node, **wk),
+                    manager_factory=lambda m, s, r: ScriptedRandomManager(
+                        task, seed=s, repetition=r, categorical_prob=1.0),
+                    tokenizers=CT._tokenizers(), harness=HARNESS, apply_env=False)
+                assert out[arm]["status"] == "COMPLETE", (name, arm, out[arm].get("error"))
+            start = {"campaign_id": f"{task}__s{seed}", "task": task, "start_seed": seed,
+                     "arm_order": ["F", "X"], "audit_seeds": CT.SEEDS}
+            manifests = {arm: json.loads((pair_dir / f"manifest-{arm}.json").read_text())
+                         for arm in ("F", "X")}
+            attempts = {arm: pair_dir / f"out-{arm}" for arm in ("F", "X")}
+            terminals = {arm: out[arm] for arm in ("F", "X")}
+            checked = PC.check_pair(start, manifests, attempts, terminals)
+            assert checked["public"]["status"] == "pass", (name, checked)
+            results[name] = (checked, attempts, terminals, pair_dir)
+
+        # Check the divergence kind and final-decision relations in the clean pairs.
+        assert results["skip_F"][0]["private"]["kind"] == "execute_action"
+        assert results["skip_X"][0]["private"]["kind"] == "execute_action"
+        for name in ("verify_equal_F", "verify_equal_X", "verify_diff_F", "verify_diff_X"):
+            assert results[name][0]["private"]["kind"] == "execute_action"
+            assert results[name][0]["private"]["row"] == 5
+        for name in ("keep_F_disc", "keep_X_disc"):
+            assert results[name][0]["private"]["kind"] == "keep_decision"
+        for name in ("none_a", "none_b", "both_skip", "failed_both"):
+            assert results[name][0]["private"]["kind"] is None
+
+        def decisions(case):
+            rows = {}
+            for arm in ("F", "X"):
+                path = (Path(results[case][2][arm]["campaign_dir"]) / "ledger.jsonl")
+                rows[arm] = [json.loads(line) for line in path.read_text().splitlines()
+                             if line.strip()]
+            return rows
+
+        for name in ("verify_equal_F", "verify_equal_X"):
+            rows = decisions(name)
+            assert rows["F"][1]["decision"] == rows["X"][1]["decision"]
+        for name in ("verify_diff_F", "verify_diff_X"):
+            rows = decisions(name)
+            assert rows["F"][1]["decision"] != rows["X"][1]["decision"]
+        # Both arms skip trial 2; both arms fail trial 2 in the failed case.
+        assert decisions("both_skip")["F"][1]["decision"] == "skipped"
+        assert decisions("both_skip")["X"][1]["decision"] == "skipped"
+        assert decisions("failed_both")["F"][1]["decision"] == "failed_invalid"
+        assert decisions("failed_both")["X"][1]["decision"] == "failed_invalid"
+        # A campaign ends early relative to the other (verify consumes extra worker runs).
+        lengths = {arm: len(decisions("verify_equal_F")[arm]) for arm in ("F", "X")}
+        assert lengths["F"] < lengths["X"]
+
+        # One changed record before the divergence stops the pair.
+        case = "verify_equal_F"
+        x_ledger = Path(results[case][2]["X"]["campaign_dir"]) / "ledger.jsonl"
+        rows = [json.loads(line) for line in x_ledger.read_text().splitlines() if line.strip()]
+        rows[0]["parsed_metrics"]["val_auc"] = 0.5001
+        x_ledger.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+        changed = PC.check_pair(
+            {"campaign_id": f"{task}__s{seed}", "task": task, "start_seed": seed,
+             "arm_order": ["F", "X"], "audit_seeds": CT.SEEDS},
+            {arm: json.loads((results[case][3] / f"manifest-{arm}.json").read_text())
+             for arm in ("F", "X")},
+            results[case][1], results[case][2])
+        assert changed["public"]["status"] == "measurement_mismatch"
+        assert changed["private"]["row"] == 1
+    finally:
+        try:
+            sidecar.stop()
+        except Exception:
+            pass

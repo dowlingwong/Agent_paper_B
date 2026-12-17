@@ -374,6 +374,8 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
         a4_rows.append({"index": index, "trial": trial, "epoch": epoch, "action": action,
                         "history": hist, "proposal": prop})
 
+    events_path = cdir / "events.jsonl"
+    events_exist = events_path.is_file()
     event_seeds = _event_proposer_seeds(cdir)
     ledger_by_trial: dict[int, dict[str, Any]] = {}
     for row in trial_rows:
@@ -385,8 +387,11 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
         decision = row.get("decision")
         if not isinstance(decision, str) or not decision:
             raise PairCheckError("missing_field", "ledger decision missing")
-        if trial in event_seeds:
-            proposer_seeds = list(event_seeds[trial])
+        if events_exist:
+            # The sealed event record is authoritative: a trial with no
+            # llm_call/llm_call_failed event (for example a scripted manager
+            # that makes no LLM request) has an empty request-seed list.
+            proposer_seeds = list(event_seeds.get(trial, []))
         else:
             proposer_seed = _manager_seed(row)
             if proposer_seed is None:
@@ -503,14 +508,10 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
         lb = b["ledger"].get(trial)
         if la is None or lb is None:
             break
-        if divergence is None and la["decision"] != lb["decision"]:
-            return "pair_identity_mismatch", {**private, "row": trial,
-                                              "kind": "keep_decision",
-                                              "field": "keep_decision"}
-        if divergence is not None and divergence["kind"] == "keep_decision" \
-                and divergence["trial"] == trial:
-            pass  # this keep decision is the allowed divergence
-        elif la["decision"] != lb["decision"]:
+        # The final decision follows E1 execution and E2 verification. It may
+        # differ on the divergence trial itself, including after a changed action.
+        # Still check the shared inputs and any pre-action measurement below.
+        if (divergence is None or trial < divergence["trial"]) and la["decision"] != lb["decision"]:
             return "pair_identity_mismatch", {**private, "row": trial,
                                               "kind": "keep_decision",
                                               "field": "keep_decision"}
