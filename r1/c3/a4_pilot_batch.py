@@ -321,7 +321,26 @@ def _common_d3_field(pins: Mapping[str, Any], *path: str) -> Any:
     return value
 
 
-def validate_pins(doc: Mapping[str, Any]) -> dict:
+def _roster_arm_count(roster: Mapping[str, Any] | None) -> int | None:
+    """Number of distinct arms of the roster's starts, or None when unavailable."""
+    if not isinstance(roster, Mapping):
+        return None
+    arms: set[str] = set()
+    starts = roster.get("starts")
+    if isinstance(starts, list):
+        for start in starts:
+            if isinstance(start, Mapping) and isinstance(start.get("arm_order"), list):
+                arms.update(str(a) for a in start["arm_order"])
+    if not arms and isinstance(roster.get("arms"), list):
+        arms.update(str(a) for a in roster["arms"])
+    return len(arms) or None
+
+
+def _arm_count_word(n: int) -> str:
+    return {2: "two", 3: "three"}.get(n, str(n))
+
+
+def validate_pins(doc: Mapping[str, Any], *, roster: Mapping[str, Any] | None = None) -> dict:
     if not isinstance(doc, Mapping) or doc.get("schema") != PINS_SCHEMA:
         raise BatchError(f"pins schema must be {PINS_SCHEMA!r}")
     code = doc.get("code_commit")
@@ -397,20 +416,34 @@ def validate_pins(doc: Mapping[str, Any]) -> dict:
             or any(not isinstance(x, str) or not x for x in admissible)
             or len(set(admissible)) != len(admissible)):
         raise BatchError("pins admissible_campaign_ids must be a non-empty list of distinct campaign ids")
+    n_arms = _roster_arm_count(roster)
     first_pair = doc.get("first_pair_campaign_ids")
     if first_pair is not None:
-        if (not isinstance(first_pair, list) or len(first_pair) != 2
-                or len(set(first_pair)) != 2 or any(x not in admissible for x in first_pair)):
-            raise BatchError("pins first_pair_campaign_ids must name exactly two admissible campaign ids")
-    elif float(limits["audit_fits"]) <= 40 and len(admissible) != 2:
-        raise BatchError("a first-pair pin file must name exactly two admissible campaign ids")
+        if not isinstance(first_pair, list) or not first_pair \
+                or len(set(first_pair)) != len(first_pair) \
+                or any(x not in admissible for x in first_pair):
+            raise BatchError("pins first_pair_campaign_ids must name distinct admissible campaign ids")
+        if n_arms is not None and len(first_pair) != n_arms:
+            raise BatchError(
+                "pins first_pair_campaign_ids must name exactly "
+                f"{_arm_count_word(n_arms)} admissible campaign ids (one per arm)")
+        if n_arms is None and len(first_pair) < 2:
+            raise BatchError("pins first_pair_campaign_ids must name at least two admissible campaign ids")
+    elif float(limits["audit_fits"]) <= 40:
+        if n_arms is not None and len(admissible) != n_arms:
+            raise BatchError(
+                "a first-pair pin file must name exactly "
+                f"{_arm_count_word(n_arms)} admissible campaign ids (one per arm)")
+        if n_arms is None and len(admissible) < 2:
+            raise BatchError("a first-pair pin file must name at least two admissible campaign ids")
     if "bindings" not in doc or not isinstance(doc.get("bindings"), Mapping):
         raise BatchError("pins bindings mapping is required")
     R.validate_bindings({"bindings": doc["bindings"]}, arm="F", pins=a4_pins)
     return dict(doc)
 
 
-def load_pins(path: Path | str) -> tuple[dict, Path, str]:
+def load_pins(path: Path | str, *, roster: Mapping[str, Any] | None = None
+              ) -> tuple[dict, Path, str]:
     pins_path = Path(path).resolve()
     try:
         raw = pins_path.read_bytes()
@@ -418,7 +451,7 @@ def load_pins(path: Path | str) -> tuple[dict, Path, str]:
         err = BatchError("pins unavailable")
         err.detail = f"{pins_path}: {exc}"
         raise err from exc
-    doc = validate_pins(_strict_json(raw, "pins"))
+    doc = validate_pins(_strict_json(raw, "pins"), roster=roster)
     pins_dir = pins_path.parent
     normalized = copy.deepcopy(doc)
     repo_hint = Path(str(normalized["repo_root"])) if normalized.get("repo_root") else None
@@ -1235,8 +1268,8 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
               job_id: str | None = None,
               clock: Callable[[], float] | None = None,
               pair_hours_before: float | None = None) -> dict:
-    pins, pins_dir, pins_sha = load_pins(pins_path)
     roster = _load_roster(roster_path)
+    pins, pins_dir, pins_sha = load_pins(pins_path, roster=roster)
     root = Path(repo_root or pins.get("repo_root") or os.getcwd()).resolve()
     hroot = Path(harness_root or pins.get("harness_root") or default_harness_root()).resolve()
     items = build_plan(roster, pins, repo_root=root)
@@ -1399,9 +1432,9 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
         if not isinstance(start, Mapping):
             return None
         arms = [str(a) for a in start.get("arm_order") or []]
-        if not ({"F", "X"} <= set(arms)):
+        needed = [a for a in ("F", "X", "L") if a in arms]
+        if len(needed) < 2:
             return None
-        needed = [a for a in ("F", "X")]
         rows = {}
         for arm in needed:
             row = latest_rows.get((str(item["campaign_id"]), arm))
@@ -1433,14 +1466,15 @@ def run_batch(roster_path: Path | str, pins_path: Path | str, out_dir: Path | st
             checked = {"public": {"schema": PC.SCHEMA, "campaign_id": key,
                                   "task": str(start.get("task")),
                                   "start_seed": int(start.get("start_seed")),
-                                  "arms": ["F", "X"], "status": exc.code},
+                                  "arms": needed, "status": exc.code},
                        "private": {"schema": PC.PRIVATE_SCHEMA, "row": None,
                                    "kind": "check_error", "field": exc.code,
                                    "detail": exc.detail}}
         public = dict(checked["public"])
         private = dict(checked["private"])
+        private_arms = list(public.get("arms") or needed)
         private.update({"campaign_id": key, "task": str(start.get("task")),
-                        "start_seed": int(start.get("start_seed")), "arms": ["F", "X"],
+                        "start_seed": int(start.get("start_seed")), "arms": private_arms,
                         "status": public.get("status")})
         _write_pair_private(out, key, private)
         public["_attempts"] = attempts

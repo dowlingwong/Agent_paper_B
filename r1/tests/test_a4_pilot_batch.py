@@ -1810,7 +1810,7 @@ def test_card24_audit_cpu_fit_limit_direct_and_child_process(tmp_path, monkeypat
         assert 0.15 <= used <= 0.21, used
         state = json.loads((out / "audit_fits_state.json").read_text())
         assert state["fits_started"] == 1
-        assert state["fits_limit"] == 2240
+        assert state["fits_limit"] == AR.planned_audit_fits(plan) == 30
         assert state["charged_cpu_seconds"] == pytest.approx(used, abs=1e-6)
         assert state["whole_audit_repeat_used"] is False
         assert records["failures"] and records["failures"][0]["error"] == "AuditBudgetStop"
@@ -2028,13 +2028,19 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
                           audit_fits_started=5, audit_cpu_hours_limit=0.1,
                           audit_cpu_seconds_used=300.0, repeat_cpu_seconds_bound=100.0)
     assert not (tmp_path / "repeat-cpu-refused").exists()
-    # Missing CPU bound fails closed.
+    # A missing explicit CPU bound at the admission function still fails closed;
+    # run_audit_plan derives the whole-plan bound (2 CPU-s * planned fits) when omitted.
     with pytest.raises(AR.AuditRunError, match="CPU-seconds bound"):
-        _run_audit(plan, tmp_path / "repeat-bound-missing",
-                          sigma_by_task={"digits_mlp": 0.5},
-                          runner=_fake_audit_runner([]), audit_fits_limit=40,
-                          audit_fits_started=5, audit_cpu_hours_limit=4.3,
-                          audit_cpu_seconds_used=100.0)
+        AR.check_audit_admission(plan, audit_fits_limit=40, audit_fits_started=5,
+                                 audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=100.0)
+    derived = _run_audit(plan, tmp_path / "repeat-bound-derived",
+                         sigma_by_task={"digits_mlp": 0.5},
+                         runner=_fake_audit_runner([]), audit_fits_limit=40,
+                         audit_fits_started=5, audit_cpu_hours_limit=4.3,
+                         audit_cpu_seconds_used=100.0)
+    assert derived["audit_fits"]["admission"]["kind"] == "interrupted_repeat"
+    assert derived["audit_fits"]["admission"]["repeat_cpu_seconds_bound"] == pytest.approx(
+        AR.planned_audit_fits(plan) * AR.AUDIT_REPEAT_CPU_S_PER_FIT)
     # Eligible zero-exposure CPU admission retry is distinguished from a repeat.
     calls3: list = []
     retry = _run_audit(plan, tmp_path / "cpu-admission-retry",
@@ -2059,6 +2065,19 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
                           audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0,
                           prior_audit_zero_exposure=True, cpu_admission_retry=True,
                           operation_bound_cpu_minutes=16.0, operation_key="audit-op-1")
+
+
+def test_card33_audit_default_limit_is_planned_fits_not_2240(tmp_path):
+    plan = _synthetic_plan(tmp_path)
+    planned = AR.planned_audit_fits(plan)
+    assert planned == 30
+    out = tmp_path / "audit-default-planned"
+    records = _run_audit(plan, out, sigma_by_task={"digits_mlp": 0.5},
+                         runner=_fake_audit_runner([]))
+    assert records["status"] == "COMPLETE"
+    assert records["audit_fits"]["planned"] == planned
+    assert records["audit_fits"]["limit"] == planned
+    assert records["audit_fits"]["limit"] != 2240
 
 
 def test_card20_batch_pair_hours_include_service_wait_setup_and_run(tmp_path, monkeypatch):
@@ -2293,15 +2312,15 @@ def test_card21_audit_initial_plan_above_remaining_fits_refused(tmp_path):
 
 # --------------------------------------------------------------------------- local/20261217-24 planted cases
 
-def _pair_fixture(tmp_path, *, n_trials=4, start_seed=13000001):
+def _pair_fixture(tmp_path, *, n_trials=4, start_seed=13000001, arms=("F", "X")):
     task = "digits_mlp"
     cid = f"{task}__s{start_seed}"
     start = {"task": task, "start_seed": start_seed, "campaign_id": cid,
-             "arm_order": ["F", "X"], "audit_seeds": [13200001 + i for i in range(10)]}
+             "arm_order": list(arms), "audit_seeds": [13200001 + i for i in range(10)]}
     start_cfg = {"train.py": "X = 1\n"}
     start_sha = config_sha256(start_cfg)
     manifests, attempts, terminals, cdirs = {}, {}, {}, {}
-    for arm in ("F", "X"):
+    for arm in arms:
         adir = tmp_path / "attempts" / cid / arm / "attempt-01"
         cdir = adir / "chunk" / "campaigns" / cid
         (cdir / "snapshots").mkdir(parents=True)
@@ -2381,6 +2400,50 @@ def _mutate_ledger_row(cdir, trial, *, decision=None, seed=None):
             if seed is not None:
                 row["extra"]["manager"]["scripted"]["seed"] = seed
     path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+
+
+def test_card33_pair_check_checks_every_three_arm_pair_until_its_divergence(tmp_path):
+    # All three arms equal: every pair passes.
+    three = _pair_fixture(tmp_path / "pass", arms=("F", "X", "L"))
+    public, private = _check_pair(three)
+    assert public["status"] == "pass"
+    assert public["arms"] == ["F", "X", "L"]
+    assert private["row"] is None
+
+    # L differs from the identical F/X at row 5: the F/X pair passes but the pair
+    # check stops the start on the L pair.
+    three = _pair_fixture(tmp_path / "l-bad", arms=("F", "X", "L"))
+    _mutate_a4_row(three["cdirs"]["L"], 5, prefix_sha256="e" * 64)
+    public, private = _check_pair(three)
+    assert public["status"] == "history_mismatch"
+    assert public["arms"] == ["F", "X", "L"]
+    assert private["row"] == 5 and private["field"] == "history"
+
+    # L diverges by an execute action at row 4; later row 5 differs after that
+    # divergence and is not compared.
+    three = _pair_fixture(tmp_path / "l-diverge", arms=("F", "X", "L"))
+    _mutate_a4_row(three["cdirs"]["L"], 4, action="skip")
+    _mutate_a4_row(three["cdirs"]["L"], 5, prefix_sha256="e" * 64)
+    public, private = _check_pair(three)
+    assert public["status"] == "pass"
+    # The F/X pair has no divergence; the F/L and X/L pairs diverge at row 4, so
+    # the later row 5 differs only after their first divergence.
+    assert private["kind"] is None
+
+    # F and X diverge at row 2 (so their pair stops there), while L matches F until
+    # row 5 where it differs: the F/L pair is still checked and stops the start.
+    three = _pair_fixture(tmp_path / "fx-div", arms=("F", "X", "L"))
+    _mutate_a4_row(three["cdirs"]["X"], 2, action="skip")
+    _mutate_a4_row(three["cdirs"]["L"], 5, prefix_sha256="e" * 64)
+    public, private = _check_pair(three)
+    assert public["status"] == "history_mismatch"
+    assert private["row"] == 5 and private["field"] == "history"
+
+    # A malformed arm set is still refused.
+    bad = _pair_fixture(tmp_path / "bad-arms", arms=("F", "L"))
+    public, private = _check_pair(bad)
+    assert public["status"] == "pair_identity_mismatch"
+    assert private["field"] == "arms"
 
 
 def test_card24_pair_check_planted_cases(tmp_path):

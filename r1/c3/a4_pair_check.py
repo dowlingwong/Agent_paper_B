@@ -642,31 +642,31 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
 def check_pair(start: Mapping[str, Any], manifests: Mapping[str, Mapping[str, Any]],
                attempt_dirs: Mapping[str, Path], terminals: Mapping[str, Mapping[str, Any] | None]
                ) -> dict[str, Any]:
-    """Check one start's arms.  Returns public status and the private detail record."""
-    arms = [str(a) for a in start.get("arm_order") or []]
-    if "F" not in arms or "X" not in arms:
-        # The three-arm confirmation adds L; the pair check is defined for F and X.
-        if set(arms) <= {"L"}:
-            return {"public": {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
-                               "task": str(start.get("task")),
-                               "start_seed": int(start.get("start_seed")),
-                               "arms": arms, "status": "pass"},
-                    "private": {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
-                                "field": None}}
-        if not ({"F", "X"} <= set(arms)):
-            return {"public": {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
-                               "task": str(start.get("task")),
-                               "start_seed": int(start.get("start_seed")),
-                               "arms": arms, "status": "pair_identity_mismatch"},
-                    "private": {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
-                                "field": "arms"}}
+    """Check one start's arms pairwise up to each pair's first divergence.
+
+    The pilot has F and X; the confirmation has F, X and L.  Every pair of a start's
+    arms is checked and one failing pair stops the start.  Public output is ``pass``
+    or a fixed code; row/kind/field details stay private.
+    """
+    raw_arms = [str(a) for a in start.get("arm_order") or []]
+    present = set(raw_arms)
+    base = {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
+            "task": str(start.get("task")), "start_seed": int(start.get("start_seed"))}
+    if not present <= {"F", "X", "L"} or not (
+            present <= {"L"} or present in ({"F", "X"}, {"F", "X", "L"})):
+        return {"public": {**base, "arms": raw_arms, "status": "pair_identity_mismatch"},
+                "private": {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
+                            "field": "arms"}}
+    arms = [arm for arm in ("F", "X", "L") if arm in present]
+    if len(arms) <= 1:
+        # No pair exists for a one-arm start (the historical L-only shape).
+        return {"public": {**base, "arms": arms, "status": "pass"},
+                "private": {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
+                            "field": None}}
     loaded: dict[str, dict[str, Any]] = {}
-    for arm in ("F", "X"):
+    for arm in arms:
         if arm not in attempt_dirs:
-            return {"public": {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
-                               "task": str(start.get("task")),
-                               "start_seed": int(start.get("start_seed")),
-                               "arms": ["F", "X"], "status": "missing_field"},
+            return {"public": {**base, "arms": arms, "status": "missing_field"},
                     "private": {"schema": PRIVATE_SCHEMA, "row": None,
                                 "kind": "missing_arm", "field": arm}}
         cdir = _campaign_dir(attempt_dirs[arm], str(start["campaign_id"]),
@@ -674,18 +674,20 @@ def check_pair(start: Mapping[str, Any], manifests: Mapping[str, Mapping[str, An
         try:
             loaded[arm] = _load_arm(arm, cdir, manifests[arm], start, terminals.get(arm))
         except PairCheckError as exc:
-            return {"public": {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
-                               "task": str(start.get("task")),
-                               "start_seed": int(start.get("start_seed")),
-                               "arms": ["F", "X"], "status": exc.code},
+            return {"public": {**base, "arms": arms, "status": exc.code},
                     "private": {"schema": PRIVATE_SCHEMA, "row": exc.row,
                                 "kind": "load_error",
                                 "field": exc.field or exc.code, "detail": exc.detail}}
-    status, private = _compare_arm_pair(loaded["F"], loaded["X"])
-    if status not in PUBLIC_FAILURE_CODES and status != "pass":
-        status = "other"
-    return {"public": {"schema": SCHEMA, "campaign_id": str(start.get("campaign_id")),
-                       "task": str(start.get("task")),
-                       "start_seed": int(start.get("start_seed")),
-                       "arms": ["F", "X"], "status": status},
-            "private": private}
+    first_private = None
+    for index, arm_a in enumerate(arms):
+        for arm_b in arms[index + 1:]:
+            status, private = _compare_arm_pair(loaded[arm_a], loaded[arm_b])
+            if status not in PUBLIC_FAILURE_CODES and status != "pass":
+                status = "other"
+            if status != "pass":
+                return {"public": {**base, "arms": arms, "status": status},
+                        "private": private}
+            if first_private is None:
+                first_private = private
+    return {"public": {**base, "arms": arms, "status": "pass"},
+            "private": first_private}
