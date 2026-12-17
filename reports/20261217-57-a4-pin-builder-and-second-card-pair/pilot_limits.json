@@ -1,0 +1,12 @@
+{
+ "audit_cpu_hours": 4.3,
+ "audit_fits": 2240,
+ "charged_runs_first": 2240,
+ "charged_runs_retry": 224,
+ "manager_request_timeout_s": 600.0,
+ "manager_requests_first": 8960,
+ "manager_requests_retry": 896,
+ "max_attempts": 2,
+ "pair_hours_first": 25.1,
+ "pair_hours_retry": 2.5
+}

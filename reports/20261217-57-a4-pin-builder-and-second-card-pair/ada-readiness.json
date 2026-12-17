@@ -1,0 +1,230 @@
+{
+ "connection": {
+  "alias": "ada_server",
+  "hostname": "ucrtasl",
+  "jump": "dowling@tasl2",
+  "uid": 1008,
+  "user": "zli538"
+ },
+ "copy_sizes_bytes": {
+  "anaconda3_dir": 20657597375,
+  "clientdeps_dir": 49456597,
+  "data_cache_dir": 282140,
+  "frozen_artefacts_dir": 1420488412,
+  "gemma4_31b_Q4_K_M_gguf": 19598489952,
+  "harness_dir": 25361080,
+  "llama_cpp_build_dir": 238917964,
+  "pydeps_dir": 138245845,
+  "qwen3_5_4b_base_dir": 9342828847,
+  "src_dir": 567006793,
+  "worker_venv_dir": 366589600
+ },
+ "copy_sizes_gb_decimal": {
+  "models_and_artefacts_plus_runtime_without_anaconda": 31.75,
+  "note": "GB=10^9 bytes; models+artefacts+cache+repo+llama.cpp+worker venv",
+  "with_anaconda_controller_env": 52.41
+ },
+ "disk": {
+  "data1_avail": "1.3T",
+  "data1_total": "7.0T",
+  "data1_use_pct": 81,
+  "data1_used": "5.4T",
+  "root_avail": "40G",
+  "root_use_pct": 98
+ },
+ "driver": "545.23.08",
+ "gpus": [
+  {
+   "foreign_processes_t0": 1,
+   "foreign_processes_t12": 2,
+   "foreign_users": [
+    "jzhan744 (openpi, 8,230 MiB, ~1h40m)",
+    "Xiaopan (dhmr_bench transient, 456 MiB at t12)"
+   ],
+   "free_mib_t0": 34696,
+   "free_mib_t12": 34235,
+   "index": 0,
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "total_mib": 49140,
+   "used_mib_t0": 13736,
+   "used_mib_t12": 14198,
+   "util_t0_pct": 50,
+   "util_t12_pct": 47,
+   "uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be"
+  },
+  {
+   "foreign_processes_t0": 2,
+   "foreign_processes_t12": 3,
+   "foreign_users": [
+    "unknown .venv python (4,488 MiB, long-lived)",
+    "Xiaopan (dhmr_bench transient 3,375 MiB at t12)"
+   ],
+   "free_mib_t0": 37169,
+   "free_mib_t12": 34150,
+   "index": 1,
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "total_mib": 49140,
+   "used_mib_t0": 11264,
+   "used_mib_t12": 14282,
+   "util_t0_pct": 0,
+   "util_t12_pct": 4,
+   "uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f"
+  },
+  {
+   "foreign_processes_t0": 1,
+   "foreign_processes_t12": 2,
+   "foreign_users": [
+    "dijie (vla-recovery/openvla-oft, 16,166 MiB, ~31m)",
+    "Xiaopan (transient 424 MiB at t12)"
+   ],
+   "free_mib_t0": 31970,
+   "free_mib_t12": 31540,
+   "index": 2,
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "total_mib": 49140,
+   "used_mib_t0": 16463,
+   "used_mib_t12": 16892,
+   "util_t0_pct": 36,
+   "util_t12_pct": 53,
+   "uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154"
+  },
+  {
+   "foreign_processes_t0": 1,
+   "foreign_processes_t12": 2,
+   "foreign_users": [
+    "dijie (vla-recovery/openvla-oft, 16,320 MiB, ~56m)",
+    "Xiaopan (transient 430 MiB at t12)"
+   ],
+   "free_mib_t0": 31722,
+   "free_mib_t12": 31281,
+   "index": 3,
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "total_mib": 49140,
+   "used_mib_t0": 16711,
+   "used_mib_t12": 17152,
+   "util_t0_pct": 34,
+   "util_t12_pct": 36,
+   "uuid": "GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94"
+  },
+  {
+   "foreign_processes_t0": 1,
+   "foreign_processes_t12": 2,
+   "foreign_users": [
+    "dijie (vla-recovery/openvla-oft, 16,320 MiB, ~1h43m)",
+    "Xiaopan (transient 424 MiB at t12)"
+   ],
+   "free_mib_t0": 31640,
+   "free_mib_t12": 31669,
+   "index": 4,
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "total_mib": 49140,
+   "used_mib_t0": 16793,
+   "used_mib_t12": 16763,
+   "util_t0_pct": 35,
+   "util_t12_pct": 0,
+   "uuid": "GPU-379470db-a02e-893a-57a0-71b119173890"
+  },
+  {
+   "foreign_processes_t0": 1,
+   "foreign_processes_t12": 2,
+   "foreign_users": [
+    "dijie (vla-recovery/openvla-oft, 16,242 MiB, ~1h00m)",
+    "Xiaopan (transient 424 MiB at t12)"
+   ],
+   "free_mib_t0": 31628,
+   "free_mib_t12": 31747,
+   "index": 5,
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "total_mib": 49140,
+   "used_mib_t0": 16805,
+   "used_mib_t12": 16685,
+   "util_t0_pct": 22,
+   "util_t12_pct": 0,
+   "uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d"
+  },
+  {
+   "foreign_processes_t0": 3,
+   "foreign_processes_t12": 4,
+   "foreign_users": [
+    "vla-reasoning (3x dexjoco python, 7,132+7,132+7,228 MiB, ~8-9m)",
+    "Xiaopan (transient 424 MiB at t12)"
+   ],
+   "free_mib_t0": 26827,
+   "free_mib_t12": 26398,
+   "index": 6,
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "total_mib": 49140,
+   "used_mib_t0": 21605,
+   "used_mib_t12": 22035,
+   "util_t0_pct": 3,
+   "util_t12_pct": 64,
+   "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+  },
+  {
+   "foreign_processes_t0": 1,
+   "foreign_processes_t12": 2,
+   "foreign_users": [
+    "jzhan744 (campose4manip/openpi, 8,230 MiB, ~2h47m)",
+    "Xiaopan (transient 424 MiB at t12)"
+   ],
+   "free_mib_t0": 34696,
+   "free_mib_t12": 34267,
+   "index": 7,
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "total_mib": 49140,
+   "used_mib_t0": 13736,
+   "used_mib_t12": 14166,
+   "util_t0_pct": 43,
+   "util_t12_pct": 32,
+   "uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+  }
+ ],
+ "host": {
+  "kernel": "Linux 5.15.0-151-generic",
+  "loadavg": [
+   "21.14",
+   "28.39",
+   "30.56"
+  ],
+  "logical_cpus": 96,
+  "mem_available_gib": 370,
+  "mem_total_gib": 503
+ },
+ "input_paths": {
+  "/ceph": false,
+  "/ceph/dwong/paperb_arms_frozen_20261208/artefacts": false,
+  "/ceph/dwong/pbc-20261216-16-a4/harness": false,
+  "/ceph/dwong/pbc-20261216-16-a4/pydeps": false,
+  "/ceph/dwong/r1_prepare_20261025/venv/bin/python3": false,
+  "/data1/dowling": true,
+  "/data1/zli538": true,
+  "/home/dwong/anaconda3/bin/python3": false,
+  "/work": false,
+  "note": "/data1/dowling exists mode 700 owner dowling; cannot be opened by zli538"
+ },
+ "llama_server": {
+  "on_host": false,
+  "pinned_build_absent": true,
+  "searched": "command -v and find under /data1/zli538; /data1/dowling unreadable"
+ },
+ "queried_utc": "2026-12-17T19:14:06Z",
+ "result": "no",
+ "result_reason": "Current deployed \u00a74A path is /ceph- and /home/dwong-bound; /ceph, /work, pinned worker/controller envs, frozen artefacts and llama-server are absent; all eight cards have foreign long-lived compute and no card is empty; root /var/tmp is on a 40G-free filesystem. Ready only after a new pinned deployment variant, ~31.8 GB assets (plus ~20.7 GB if the anaconda controller env is copied verbatim), driver-compatible llama-server check, and an accepted shared-card/interruption policy.",
+ "schema": "paperb_ada_second_pair_readiness/v1",
+ "systemd": {
+  "linger": "yes",
+  "scope_runtime_max_sec_test": {
+   "note": "RuntimeMaxSec=1 terminated /bin/sleep 5 (rc 143, SIGTERM) within timeout 12",
+   "sleep_runtime_max_sec_1_rc": 143,
+   "true_rc": 0
+  },
+  "version": "systemd 249 (249.11-0ubuntu3.16)",
+  "xdg_runtime_dir": "/run/user/1008"
+ },
+ "task": "compute/20261217-57",
+ "token_rate_known": {
+  "ada_historical": "qwen2.5-coder:7b pilot (Oct 2026): mean 90.4 completion tokens / 814.6 ms latency (~111 tok/s), 619 mean prompt tokens; not Gemma 4 31B",
+  "gemma4_31b_on_ada": "no measurement found; pilot L40S measurement: 12.20 decode tok/s, 1,249 prompt tok/s (report 20261216-08)",
+  "note": "driver here is 545.23.08 vs pilot 570.211.01"
+ }
+}

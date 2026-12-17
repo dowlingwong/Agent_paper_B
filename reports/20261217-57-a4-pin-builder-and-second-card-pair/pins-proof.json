@@ -1,0 +1,99 @@
+{
+ "builder_base": "58ca78a38502da1cd1f15392a2298220d8adf502",
+ "builder_branch": "compute-20261217-57-a4-pin-builder",
+ "builder_commit": "17cda56a4adf0375cd768820c1a5bb648f9e7699",
+ "confirmation_test": {
+  "admissible_campaign_ids": 336,
+  "arms": [
+   "F",
+   "X",
+   "L"
+  ],
+  "durable_root_and_durable_copy_root_present": true,
+  "first_pair_campaign_ids": 3,
+  "limits_audit_fits_first_pair": 60,
+  "limits_audit_fits_full": 6720,
+  "roster": "a4_confirmation_roster.build_confirmation_roster(112)",
+  "starts": 112,
+  "tested_in": "test_three_arm_confirmation_pins_validate_with_released_checker",
+  "validate_pins_released_checker": "full and first-pair PASS"
+ },
+ "digest_policy": {
+  "computed_from_files": [
+   "bindings.seed_registry (the roster; required equal to roster input)",
+   "bindings.x_model",
+   "bindings.donor_counts",
+   "bindings.folds",
+   "a4_pins.x_model",
+   "launch_wrapper",
+   "lease_runner",
+   "clientdeps list sha256 and file_count",
+   "d3 campaign_model_source/constants/noise/predeclaration/split (per template)",
+   "audit_data_caches tree_sha256 when cache files are readable; otherwise environment record value"
+  ],
+  "environment_record_measured_facts": [
+   "code_commit",
+   "model/binary/interpreter/package-list digests not readable at build time",
+   "memory/runtime settings",
+   "storage measurement snapshot in roots"
+  ]
+ },
+ "pilot_inputs": {
+  "computed_audit_cache_tree_sha256": {
+   "root": "data_cache_20261127T134927Z",
+   "task_hashes_match_published": true
+  },
+  "environment_record": {
+   "file": "pilot_env.json",
+   "sha256": "6dd9b17a120f52a20af2fd713780bbd1b244174e509877741d85d8df09a471d4"
+  },
+  "limits": {
+   "file": "pilot_limits.json",
+   "sha256": "83ccef3769683a96965830c5b5584093c67251e4a5b68d6c7aa6867229052390"
+  },
+  "pins_first_pair_published_amendment1": {
+   "sha256": "ef7447f46182d4a9b000417b44135141cfb1fc96d28e03e7d7336d18d30b781a",
+   "source": "reports/20261217-4a-pilot-amendment-1/files/pins-first-pair.json"
+  },
+  "pins_full_published_amendment1": {
+   "sha256": "5d05bd1710243054a57a856f8a1f3f43a4dbb68320815d0849a39a0230f64ceb",
+   "source": "reports/20261217-4a-pilot-amendment-1/files/pins-full.json"
+  },
+  "roots": {
+   "file": "pilot_roots.json",
+   "sha256": "184545a0ab5f5f4e264bd1526cfca40248ec3dfbdf1cf8890a0b9b2521b58c9e"
+  },
+  "roster": {
+   "sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb",
+   "source": "/var/tmp/pbc-20261217-39-a4/roster.json"
+  },
+  "staged_root_files": {
+   "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+   "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+   "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+   "launch_wrapper.py": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713",
+   "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+   "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+  }
+ },
+ "pilot_outputs": {
+  "differing_fields": [],
+  "pins_first_pair_byte_identical_to_published": true,
+  "pins_first_pair_sha256": "ef7447f46182d4a9b000417b44135141cfb1fc96d28e03e7d7336d18d30b781a",
+  "pins_full_byte_identical_to_published": true,
+  "pins_full_sha256": "5d05bd1710243054a57a856f8a1f3f43a4dbb68320815d0849a39a0230f64ceb",
+  "validate_pins_pilot_roster": "full and first-pair PASS"
+ },
+ "program": {
+  "path": "r1/c3/a4_pin_builder.py",
+  "sha256": "703eb9eba6bf64effad60b5a463e3176fbc2c3a47e97cdf8d36f91fed3c676b2"
+ },
+ "schema": "paperb_a4_pin_builder_proof/v1",
+ "task": "compute/20261217-57",
+ "tests": {
+  "log_sha256": "0846922d051cd7a003e1e85eace00f442006d6cbf70c1ba30a8b3acd83548f6a",
+  "path": "r1/tests/test_a4_pin_builder.py",
+  "result": "4 passed in 1.05s",
+  "sha256": "348501e907ac39cb9929d90a3b8c4174f948759b01f9d104a45e8f68b0d0c10e"
+ }
+}

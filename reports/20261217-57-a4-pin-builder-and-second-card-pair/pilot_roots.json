@@ -1,0 +1,28 @@
+{
+ "audit_data_cache_root": "/var/tmp/pbc-20261217-39-a4/data_cache_20261127T134927Z",
+ "batch_output_root": "/var/tmp/pbc-20261217-39-a4/batch-output",
+ "clientdeps": {
+  "list_path": "/var/tmp/pbc-20261217-39-a4/clientdeps.sha256",
+  "path": "/var/tmp/pbc-20261217-39-a4/clientdeps"
+ },
+ "donor_counts_path": "/var/tmp/pbc-20261217-39-a4/donor_counts_by_cell_and_fold.json",
+ "durable_root": "/var/tmp/pbc-20261217-39-a4",
+ "folds_path": "/var/tmp/pbc-20261217-39-a4/folds.json",
+ "harness_root": "/ceph/dwong/pbc-20261216-16-a4/harness",
+ "inspect_repo": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/rd-20261215-pbc/main",
+ "inspect_root": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-57/pilot_root",
+ "launch_wrapper_path": "/var/tmp/pbc-20261217-39-a4/launch_wrapper.py",
+ "lease_lock_dir": "/var/tmp/pbc-20261217-39-a4/r1_locks",
+ "lease_record_dir": "/var/tmp/pbc-20261217-39-a4/lease-records",
+ "lease_runner_path": "/var/tmp/pbc-20261217-39-a4/lease_runner.py",
+ "observed_path": "/var/tmp/pbc-20261217-39-a4/observed.json",
+ "repo_root": "/var/tmp/pbc-20261217-39-a4/src",
+ "roster_path": "/var/tmp/pbc-20261217-39-a4/roster.json",
+ "storage": {
+  "checked_utc": "2026-12-17T15:20:29Z",
+  "filesystem": "local disk",
+  "free_bytes": 592723562496,
+  "free_entries": 491352182
+ },
+ "x_model_path": "/var/tmp/pbc-20261217-39-a4/x_model.json"
+}
