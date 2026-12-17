@@ -761,23 +761,45 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
             divergence = {"kind": "keep_decision", "row": trial, "trial": trial}
             break
 
-    # The next trial may have begun in both arms and ended in one by a controller stop.
-    # Its E0 question is the first differing action only if its inputs are equal.
-    if divergence is None:
-        ra = by_key_a.get((max_trial + 1, "E0"))
-        rb = by_key_b.get((max_trial + 1, "E0"))
-        if ra is not None and rb is not None:
-            for field, status in (("history", "history_mismatch"),
-                                  ("proposal", "proposal_mismatch")):
-                if ra[field] != rb[field]:
-                    _kind = "execute_action" if ra["action"] != rb["action"] else "common"
-                    return status, {**private, "row": ra["index"], "kind": _kind, "field": field}
+    # The next trial may have begun in both arms.  Compare every row of that trial
+    # that either arm recorded, up to the first differing action: a partial row
+    # behind the last ledger trial (for example an E1 history after an E0 row)
+    # is part of the compared record, not an ignored tail.  A trial with rows in
+    # only one arm ends that arm's common part (early-ended campaign); a missing
+    # row at a trial both arms reached is not comparable.
+    next_trial = max_trial + 1
+    rows_a = {epoch: by_key_a[(next_trial, epoch)] for epoch in ("E0", "E1", "E2")
+              if (next_trial, epoch) in by_key_a}
+    rows_b = {epoch: by_key_b[(next_trial, epoch)] for epoch in ("E0", "E1", "E2")
+              if (next_trial, epoch) in by_key_b}
+    if divergence is None and rows_a and rows_b:
+        for epoch in ("E0", "E1", "E2"):
+            ra = rows_a.get(epoch)
+            rb = rows_b.get(epoch)
+            if ra is None and rb is None:
+                continue
+            if ra is None or rb is None:
+                present = ra if ra is not None else rb
+                return "row_alignment_mismatch", {**private, "row": present["index"],
+                                                  "kind": "missing_action_row",
+                                                  "field": "a4_row"}
+            if ra["history"] != rb["history"]:
+                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+                return "history_mismatch", {**private, "row": ra["index"],
+                                            "kind": _kind, "field": "history"}
+            if ra["proposal"] != rb["proposal"]:
+                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+                return "proposal_mismatch", {**private, "row": ra["index"],
+                                             "kind": _kind, "field": "proposal"}
             if ra["action"] != rb["action"]:
                 divergence = {"kind": "execute_action", "row": ra["index"],
-                              "trial": max_trial + 1, "epoch": "E0"}
-        elif (ra is None) != (rb is None) and a["complete"] and b["complete"]:
-            return "missing_field", {**private, "row": max_trial + 1,
-                                     "kind": "missing_action_row", "field": "a4_row"}
+                              "trial": next_trial, "epoch": epoch}
+                break
+    elif divergence is None and bool(rows_a) != bool(rows_b) and a["complete"] and b["complete"]:
+        present = rows_a or rows_b
+        return "missing_field", {**private,
+                                 "row": present["E0"]["index"] if "E0" in present else next_trial,
+                                 "kind": "missing_action_row", "field": "a4_row"}
 
     # Without a divergence both campaigns spend the same budget.  A shorter one is
     # then a lost tail, unless its terminal record documents an early end.

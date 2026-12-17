@@ -467,16 +467,20 @@ def harness_runner(tmp: Path | str, *, prepare_cache=None, expected_worker: dict
             runner_kwargs["prepare_cache"] = prepare_cache
         if expected_worker is not None:
             runner_kwargs["journal_identity"] = {"expected_worker": expected_worker}
-        rows = run_config(node, dict(files), [int(s) for s in seeds], str(tmp),
+        wanted = [int(s) for s in seeds]
+        rows = run_config(node, dict(files), wanted, str(tmp),
                           stop_on_failure=True, stop_on_invalid=True, **runner_kwargs)
         out = []
         for row in rows:
             metric = row.get("metric")
+            row_seed = row.get("seed")
+            if type(row_seed) is not int or row_seed not in wanted:
+                raise AuditStop(f"{node}: audit run returned seed {row_seed!r} not requested")
             if row.get("changed_files") is not False:
-                raise AuditStop(f"{node}: audit run changed editable files at seed {row.get('seed')}")
+                raise AuditStop(f"{node}: audit run changed editable files at seed {row_seed}")
             if not row.get("success"):
-                raise AuditFitFailed(f"{node}: audit run failed at seed {row.get('seed')}: {row.get('failure')!r}")
-            out.append(Run(seed=int(row["seed"]), metric=_check_metric(metric, f"{node} {row.get('seed')}"),
+                raise AuditFitFailed(f"{node}: audit run failed at seed {row_seed}: {row.get('failure')!r}")
+            out.append(Run(seed=row_seed, metric=_check_metric(metric, f"{node} {row_seed}"),
                            run_sha256=_sha256_json(row)))
         return out
 
