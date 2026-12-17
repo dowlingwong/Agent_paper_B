@@ -17,6 +17,7 @@ import math
 import os
 import pickle
 import resource
+import select
 import shutil
 import signal
 import subprocess
@@ -39,6 +40,15 @@ K = AP.K
 DEFAULT_AUDIT_CPU_HOURS = 4.3
 DEFAULT_AUDIT_FITS_LIMIT = 2240
 AUDIT_FIT_BOUND_CPU_S = 600.0
+# A fit is ended this much before its reservation, so that the time between two
+# looks at the process group stays inside the reservation.
+AUDIT_CPU_GUARD_S = 2.0
+# No fit starts with less than this left of the CPU allowance.
+AUDIT_FIT_MIN_START_CPU_S = 10.0
+# Measured 1.58 CPU-s per fit (21 engineering fits) times 1.25, rounded up.
+AUDIT_REPEAT_CPU_S_PER_FIT = 2.0
+HANDSHAKE_WAIT_S = 30.0
+GROUP_END_WAIT_S = 5.0
 AUDIT_FITS_STATE_SCHEMA = "paperb_a4_audit_fits_state/v1"
 BINDING_FIELDS = ("x_model", "donor_counts", "folds", "seed_registry")
 BINDING_COMMON = BINDING_FIELDS
@@ -59,9 +69,11 @@ class AuditBudgetStop(RuntimeError):
 class _FitCpuLimit(AuditBudgetStop):
     """The fit reached its reserved CPU limit and was terminated."""
 
-    def __init__(self, message: str = "audit fit CPU limit reached"):
+    def __init__(self, message: str = "audit fit CPU limit reached",
+                 cpu_seconds: float = 0.0):
         super().__init__(message)
         self.cpu_limit = True
+        self.cpu_seconds = float(cpu_seconds)
 
 
 def _children_cpu_seconds() -> float:
@@ -90,7 +102,13 @@ def _darwin_group_cpu(pgid: int) -> float | None:
         if n2 <= 0:
             return 0.0
         raw = (ctypes.c_ubyte * 4096)()
+        # The kernel reports mach time units, which are not nanoseconds on Apple silicon.
+        base = (ctypes.c_uint32 * 2)()
+        if ctypes.CDLL("/usr/lib/libSystem.dylib").mach_timebase_info(base) != 0 or not base[1]:
+            return None
+        tick_s = int(base[0]) / int(base[1]) / 1_000_000_000.0
         total = 0.0
+        seen = False
         for i in range(n2 // 4):
             pid = int(arr[i])
             if pid <= 0:
@@ -103,8 +121,9 @@ def _darwin_group_cpu(pgid: int) -> float | None:
             if lib.proc_pid_rusage(pid, 2, raw) != 0:
                 continue
             vals = ctypes.cast(raw, ctypes.POINTER(ctypes.c_uint64))
-            total += (int(vals[2]) + int(vals[3])) / 1_000_000_000.0
-        return total
+            total += (int(vals[2]) + int(vals[3])) * tick_s
+            seen = True
+        return total if seen else None
     except Exception:  # noqa: BLE001 - unavailable accounting platform
         return None
 
@@ -115,6 +134,7 @@ def _linux_group_cpu(pgid: int) -> float | None:
     except (ValueError, OSError, AttributeError):
         return None
     total = 0.0
+    seen = False
     try:
         entries = list(Path("/proc").iterdir())
     except OSError:
@@ -131,9 +151,11 @@ def _linux_group_cpu(pgid: int) -> float | None:
             if int(rest[2]) != int(pgid):
                 continue
             total += float(int(rest[11]) + int(rest[12]) + int(rest[13]) + int(rest[14]))
+            seen = True
         except (ValueError, IndexError):
             continue
-    return total / clk if clk > 0 else None
+    # The unreaped child is always listed; nothing seen means /proc is not readable.
+    return total / clk if clk > 0 and seen else None
 
 
 def _group_cpu_seconds(pgid: int) -> float | None:
@@ -214,11 +236,11 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         except OSError:
             pass
         os.close(wfd)
-        backstop = max(1, int(math.ceil(float(limit_s))))
+        backstop = max(1, int(math.floor(float(limit_s))))
         try:
             resource.setrlimit(resource.RLIMIT_CPU, (backstop, backstop))
         except (ValueError, OSError):
-            pass
+            os._exit(2)  # no fit without its own CPU limit; the parent charges it
         if thread_vars is not None:
             os.environ.update({str(k): str(v) for k, v in thread_vars.items()})
         try:
@@ -240,10 +262,12 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         os._exit(0)
     os.close(wfd)
     try:
-        handshake = os.read(rfd, 32)
+        ready, _, _ = select.select([rfd], [], [], HANDSHAKE_WAIT_S)
+        handshake = os.read(rfd, 32) if ready else b""
     finally:
         os.close(rfd)
     if handshake != b"ok":
+        _kill_group(pid)
         try:
             os.wait4(pid, 0)
         except ChildProcessError:
@@ -259,6 +283,8 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
     rusage = None
     limit_hit = False
     peak_cpu = 0.0
+    stop_at = float(limit_s) - min(AUDIT_CPU_GUARD_S, 0.5 * float(limit_s))
+    unread = 0
     while True:
         try:
             done, status, rusage = os.wait4(pid, os.WNOHANG)
@@ -267,9 +293,22 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         if done == pid:
             break
         cpu = _group_cpu_seconds(pid)
+        unread = unread + 1 if cpu is None else 0
+        if unread >= 3:
+            # The CPU time cannot be read: end the fit, the caller charges the reservation.
+            _kill_group(pid)
+            try:
+                os.wait4(pid, 0)
+            except ChildProcessError:
+                pass
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise AuditRunError("audit fit CPU accounting unavailable")
         if cpu is not None:
             peak_cpu = max(peak_cpu, float(cpu))
-        if cpu is not None and cpu >= float(limit_s):
+        if cpu is not None and cpu >= stop_at:
             limit_hit = True
             _kill_group(pid)
             try:
@@ -277,16 +316,12 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             except ChildProcessError:
                 status, rusage = 0, None
             break
-        time.sleep(min(0.01, max(0.001, 0.02 if cpu is None else (float(limit_s) - cpu) / 3.0)))
+        time.sleep(min(0.01, max(0.001, 0.02 if cpu is None else (stop_at - cpu) / 3.0)))
 
     try:
         _alive = _group_alive(pid)
     except AuditRunError:
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-        raise
+        _alive = True  # uncertain, e.g. killed members not yet reaped: confirm below
     extra_cpu = 0.0
     if _alive:
         try:
@@ -296,33 +331,30 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         if measured is not None:
             extra_cpu = max(0.0, float(measured))
         _kill_group(pid)
-        for _ in range(50):
+        confirm_until = time.monotonic() + GROUP_END_WAIT_S
+        while True:
             try:
                 if not _group_alive(pid):
                     break
             except AuditRunError:
-                break
-            time.sleep(0.002)
-        try:
-            if _group_alive(pid):
-                raise AuditRunError("audit fit process group termination uncertain")
-        except AuditRunError:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
                 pass
-            raise
+            if time.monotonic() >= confirm_until:
+                try:
+                    os.unlink(tmp_name)
+                except OSError:
+                    pass
+                raise AuditRunError("audit fit process group termination uncertain")
+            time.sleep(0.005)
 
-    cpu_seconds = 0.0
-    if rusage is not None:
-        cpu_seconds = float(rusage.ru_utime + rusage.ru_stime)
-    cpu_seconds = max(cpu_seconds + extra_cpu, peak_cpu)
+    if rusage is None:
+        # The end was seen without its resource usage: charge the reservation.
+        cpu_seconds = max(float(limit_s), peak_cpu + extra_cpu)
+    else:
+        cpu_seconds = max(float(rusage.ru_utime + rusage.ru_stime) + extra_cpu, peak_cpu)
     if limit_hit or cpu_seconds >= float(limit_s):
-        cpu_seconds = float(limit_s)
-        if not limit_hit:
-            # A completed fit raced past its cap: charge the cap and stop.
-            pass
-        result = {"kind": "limit", "value": None, "cpu_seconds": cpu_seconds}
+        # Charge at least the reservation and never less than was measured.
+        result = {"kind": "limit", "value": None,
+                  "cpu_seconds": max(cpu_seconds, float(limit_s))}
     else:
         try:
             raw = Path(tmp_name).read_bytes()
@@ -360,7 +392,7 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
     except OSError:
         pass
     if result["kind"] == "limit":
-        raise _FitCpuLimit()
+        raise _FitCpuLimit(cpu_seconds=result["cpu_seconds"])
     return result
 
 
@@ -799,6 +831,8 @@ def check_audit_admission(plan_doc: Mapping[str, Any], *,
     if not _is_finite_number(repeat_cpu_seconds_bound) or float(repeat_cpu_seconds_bound) <= 0:
         raise AuditRunError("audit repeat refused: a positive required CPU-seconds bound is missing")
     bound_seconds = float(repeat_cpu_seconds_bound)
+    if bound_seconds + 1e-9 < required_fits * AUDIT_REPEAT_CPU_S_PER_FIT:
+        raise AuditRunError("audit repeat refused: the CPU-seconds bound is below the whole plan")
     if remaining_fits < required_fits:
         raise AuditRunError(
             f"audit repeat refused: remaining fits {remaining_fits} below required {required_fits}")
@@ -1103,7 +1137,7 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             fits_stopped = True
             raise AuditBudgetStop("audit fit hard ceiling reached")
         remaining_seconds = audit_cpu_limit_seconds - audit_cpu_used
-        if audit_cpu_limit <= 0 or remaining_seconds <= 0:
+        if audit_cpu_limit <= 0 or remaining_seconds < AUDIT_FIT_MIN_START_CPU_S:
             budget_stopped = True
             cpu_stopped = True
             raise AuditBudgetStop("audit CPU-hour hard ceiling reached")
@@ -1116,8 +1150,8 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
         try:
             outcome = _run_fit_in_group(fn, args, kwargs, reservation,
                                         audit_env["thread_vars"])
-        except _FitCpuLimit:
-            audit_cpu_used = min(audit_cpu_limit_seconds, audit_cpu_used + reservation)
+        except _FitCpuLimit as limit:
+            audit_cpu_used += max(reservation, limit.cpu_seconds)
             _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
                              charged_cpu_seconds=audit_cpu_used,
                              whole_audit_repeat_used=repeat_used_flag)
@@ -1132,8 +1166,7 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                              charged_cpu_seconds=audit_cpu_used,
                              whole_audit_repeat_used=repeat_used_flag)
             raise
-        charge = min(float(outcome.get("cpu_seconds") or 0.0), reservation)
-        audit_cpu_used = min(audit_cpu_limit_seconds, audit_cpu_used + charge)
+        audit_cpu_used += float(outcome["cpu_seconds"])
         _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
                          charged_cpu_seconds=audit_cpu_used,
                          whole_audit_repeat_used=repeat_used_flag)
