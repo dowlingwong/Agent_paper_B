@@ -17,3 +17,11 @@ Authority: PLAN row R1-B-4A-VARIANCE-PILOT, Science request 20261217-b-4a-varian
 Any STOP: leave everything as it is, stop the services, report code and class. No retry except the one that the batch itself admits for a lost service or transport. Nothing is repaired on the run root.
 
 At 17:09 CET I saw 32.2 and 32.1 GB free on the cards (card 1 in use by another user), CPUs 80-87 usable, root without output. Check again yourself. Two attempts only for an eligible infrastructure failure as the batch defines it; search divergence is charged and never retried. The audit, its publications and the continuation get their own short card after the first pair.
+
+## Addendum 1 · 17:24 CET · first pair refused before any campaign (rc 78): stop the services now
+
+`start_first_pair.sh` ended at once: free memory 10,611 < 23,608 MiB and 23,386 < 11,390 (second one passes). Cause: `lease_runner.py` compares the floor meant for the time before the services start with the free memory after our own services have taken theirs. It must refuse every time. Not a fault of the host and not a campaign attempt: no `batch-output`, no run, no request.
+
+1. **Now:** `scripts/stop_services.sh`, stop the relay, check that no start record is open and none of our processes is left. Pair-hours from 17:21:40 until the stop count.
+2. Keep every record on the root as it is: `lease-records`, `service-records`, `service-logs`, `allocation-token`. Edit nothing there.
+3. **Do not try again and do not change the script.** The Coordinator writes the fix; a changed deployed file needs a Science check first. Report: times, pair-hours used, unit names, memory taken by each service per card, and the memory of other users.
