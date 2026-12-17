@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261217-27`: confirmation analysis bound to the sealed audit**, base 1f5781963 | accepted and on main: … -24, -23, -25, -26 (48570821f); -28 accepted, suite of 1f5781963 run by the Coordinator |
+| **Local** | **`local/20261217-27`: confirmation analysis bound to the sealed audit**, base 1f5781963; then **`-29`: training-exposure map for §4A, precision of §4F P1** | accepted and on main: … -24, -23, -25, -26 (48570821f); -28 accepted, suite of 1f5781963 run by the Coordinator |
 | **Compute** | **`compute/20261217-27`: final pins, rehearsal, deployment at 1f5781963, receipts for v4**; copy of the 27 Kev fits (running, 11 of 27) | accepted: … -27 parts 1 and 2 (rehearsals a3, a4 PASS), -26 selector third run DONE; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
-| **Writer** | **`writer/20261217-10`: three citations and the open fields of the observed build** (`-06` is a wording guard for M1). Next: results of §4A, L1, M1 | accepted: -01 … -05, -07, -08, -09 (manuscript main 5f60a12; supplement stays local) |
-| **Science** | next: §4A pilot v4; reading of selector and M1 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2, v3 REVISE |
+| **Writer** | **`writer/20261217-11`: L1 and M1 text under the ruling**. Next: §4A | accepted: -01 … -05, -07 … -10 (manuscript main f696855; supplement stays local) |
+| **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 03:38 — L1/M1 read by Science: ACCEPT, support limited.** The Coordinator recomputed the selector exactly and found that 56 % of its held-out rows repeat a labelled training edit in the same configuration (the registered gate had excluded such repeats). On the 940 other rows Kev forecasts better than history-only (RPS −0.0047 [−0.0062, −0.0032]); one-step utility is negative and its gain over history-only not resolved. §4F P1 is to be prepared, not launched. §4A pilot unchanged; a training-exposure map is frozen before the confirmation. Writer -10 merged (f696855). Cards writer -11, local -29.
 
 **17 Dec 03:32 — compute 62d73b3cf, 6b7d51700 accepted.** Selector third run DONE, first real ranking (27 fits, 2,141 common rows); no reading before Science. Staging rehearsals a3 and a4 PASS with the real harness_runner (30 of 30 fits) and two real Gemma ledgers. Local -28 (ad6e3ecf8): 12 of 12 real scripted pairs pass; its round hit the time limit in the suite. The Coordinator tightened one rule on top (a request with a lost record passed with an empty seed list): **1f5781963, full suite running**, pushed to main unchanged if clean. Writer -10 (manuscript 85880f9) in acceptance.
 
