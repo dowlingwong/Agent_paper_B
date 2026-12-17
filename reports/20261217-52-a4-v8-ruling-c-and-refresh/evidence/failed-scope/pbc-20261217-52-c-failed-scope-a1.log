@@ -1,0 +1,11 @@
+PASS failed_cgroup_missing_admitted
+PASS failed_cgroup_empty_admitted
+PASS failed_cgroup_nonempty_refused
+PASS failed_cgroup_noprocfile_refused
+PASS active_refused
+PASS inactive_admitted
+PASS unknown_state_refused
+PASS failed_show_error_refused
+PASS real_failed_unit_observed
+PASS real_failed_unit_admitted_with_remainder
+{"ok": true, "failed": []}

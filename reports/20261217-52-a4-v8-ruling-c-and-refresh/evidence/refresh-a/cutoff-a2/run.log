@@ -1,0 +1,39 @@
+[2026-12-17T15:07:28Z] CHECK PASS production_root_untouched_before
+[2026-12-17T15:07:28Z] copy /var/tmp/pbc-20261217-52-staging -> /var/tmp/pbc-20261217-52-c-cutoff-a2/root
+[2026-12-17T15:07:29Z] CHECK PASS candidate_code
+[2026-12-17T15:07:29Z] CHECK PASS candidate_allocation_scope_new
+[2026-12-17T15:07:29Z] CHECK PASS candidate_run_audit_final
+[2026-12-17T15:07:30Z] RUN c00_start_services: ['bash', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/start_services.sh']
+[2026-12-17T15:08:12Z] DONE c00_start_services rc=0
+[2026-12-17T15:08:12Z] CHECK PASS c_services_started
+[2026-12-17T15:08:12Z] RUN c01_first_pair: ['bash', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/start_first_pair.sh', 'test-job-52-c-first']
+[2026-12-17T15:09:05Z] DONE c01_first_pair rc=0
+[2026-12-17T15:09:05Z] CHECK PASS c_first_pair_complete
+[2026-12-17T15:09:05Z] RUN c02_build_final_list: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/durable_copy.py', 'build-final-list', '--root', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root']
+[2026-12-17T15:09:05Z] DONE c02_build_final_list rc=0
+[2026-12-17T15:09:05Z] RUN c02_verify_final_list: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/durable_copy.py', 'verify-list', '--root', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root', '--list', 'durable-copy/records.sha256']
+[2026-12-17T15:09:05Z] DONE c02_verify_final_list rc=0
+[2026-12-17T15:09:05Z] CHECK PASS c_complete_digest_list
+[2026-12-17T15:09:05Z] RUN c03_forecast_digests: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease_runner.py', '--pins', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/pins-full.json', '--observed', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/observed.json', '--lock-dir', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/r1_locks', '--record-dir', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records', '--job-id', 'test-job-52-c-fd', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/launch_wrapper.py', 'job', 'forecast-digests', 'test-job-52-c-fd', '--out', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/forecast-digests.json']
+[2026-12-17T15:09:15Z] DONE c03_forecast_digests rc=0
+[2026-12-17T15:09:15Z] CHECK PASS c_forecast_digests
+[2026-12-17T15:09:15Z] RUN cutoff audit: ['bash', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/run_audit.sh', 'test-job-52-c-cutoff-audit', '--forecast-digests-commit', '3182efe2f8b8b30d01df49f6b5b304717fa6308d:reports/20261217-52-rehearsal/forecast-digests.json', '--campaign', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01', '--campaign', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01']
+[2026-12-17T15:11:45Z] CHECK FAIL cutoff_scope_record: {'record_path': None, 'record': None}
+[2026-12-17T15:11:45Z] CHECK FAIL cutoff_scope_active: {'unit': ''}
+[2026-12-17T15:12:45Z] CHECK FAIL repeat_refused_while_scope_lives: {'rc': None, 'stderr': "toff-audit-repeat-live', '--forecast-digests-commit', '3182efe2f8b8b30d01df49f6b5b304717fa6308d:reports/20261217-52-rehearsal/forecast-digests.json', '--prior-audit-dir', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/audit/prior-live-fixture', '--campaign', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01', '--campaign', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01']' timed out after 60 seconds", 'error': 'timeout', 'audit_scope_records': []}
+[2026-12-17T15:13:25Z] CHECK FAIL cutoff_scope_ended: {'unit': '', 'state': '', 'control_group': '', 'cgroup_exists': False, 'cgroup_procs': None}
+[2026-12-17T15:13:25Z] CHECK PASS no_audit_process_left
+[2026-12-17T15:13:25Z] CHECK PASS state_file_keeps_started_fit_charge
+[2026-12-17T15:13:25Z] CHECK PASS fit_result_files_only_below_audit_folder
+[2026-12-17T15:13:25Z] CHECK PASS no_a4_audit_files_in_tmp_or_var_tmp_top
+[2026-12-17T15:13:29Z] CHECK PASS no_a4_audit_files_under_tmp
+[2026-12-17T15:13:29Z] RUN c_repeat_after_cutoff: ['bash', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/run_audit.sh', 'test-job-52-c-cutoff-audit-repeat-after', '--forecast-digests-commit', '3182efe2f8b8b30d01df49f6b5b304717fa6308d:reports/20261217-52-rehearsal/forecast-digests.json', '--prior-audit-dir', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/audit/test-job-52-c-cutoff-audit', '--campaign', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01', '--campaign', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01']
+[2026-12-17T15:13:48Z] DONE c_repeat_after_cutoff rc=1
+[2026-12-17T15:13:48Z] CHECK PASS repeat_after_cutoff_admitted_with_remainder
+[2026-12-17T15:13:48Z] RUN c_make_publication_list: ['bash', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/make_publication_list.sh', 'test-job-52-c-publist']
+[2026-12-17T15:13:53Z] DONE c_make_publication_list rc=0
+[2026-12-17T15:13:53Z] CHECK PASS publication_list_no_private_or_scratch_files
+[2026-12-17T15:13:53Z] RUN c99_stop_services: ['bash', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/stop_services.sh']
+[2026-12-17T15:13:54Z] DONE c99_stop_services rc=0
+[2026-12-17T15:13:54Z] CHECK PASS production_root_untouched_after
+[2026-12-17T15:13:54Z] RESULT ok=False failures=['cutoff_scope_record', 'cutoff_scope_active', 'repeat_refused_while_scope_lives', 'cutoff_scope_ended']

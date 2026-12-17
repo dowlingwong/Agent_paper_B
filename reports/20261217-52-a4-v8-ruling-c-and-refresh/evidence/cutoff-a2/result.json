@@ -1,0 +1,328 @@
+{
+ "base": "/var/tmp/pbc-20261217-52-c-cutoff-a2",
+ "checks": {
+  "c_complete_digest_list": {
+   "detail": {
+    "count": 148,
+    "list_sha256": "4032f5f45ceae421b124a428a0084122bf273e6d7e4b5a89853c7abb196f8b57"
+   },
+   "ok": true
+  },
+  "c_first_pair_complete": {
+   "detail": {
+    "pair_checks": [
+     {
+      "arms": [
+       "F",
+       "X"
+      ],
+      "campaign_id": "digits_mlp__s13000001",
+      "schema": "paperb_a4_pair_check/v1",
+      "start_seed": 13000001,
+      "status": "pass",
+      "task": "digits_mlp"
+     }
+    ],
+    "rc": 0,
+    "result": {
+     "attempts_run": 2,
+     "campaigns_completed": 2,
+     "campaigns_total": 2,
+     "status": "COMPLETE"
+    }
+   },
+   "ok": true
+  },
+  "c_forecast_digests": {
+   "detail": {
+    "rc": 0,
+    "tail": "x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-52-c-cutoff-a2/root/launch_wrapper.py\", \"wrapper_sha256\": \"f09146431336d99d4ee644632829e5c0391ff694b80d4bc838e8a800b62c387b\"}\n"
+   },
+   "ok": true
+  },
+  "c_services_started": {
+   "detail": {
+    "rc": 0,
+    "tail": "r\": \"/dev/shm/pbc-a4-wd-5m5d6idv\",\n  \"margin_seconds\": 600.0,\n  \"pid\": 867731,\n  \"record\": \"/var/tmp/pbc-20261217-52-c-cutoff-a2/root/service-records/service-start-watchdog-867731-20261217T150746Z.json\",\n  \"remaining_seconds\": 98760.0,\n  \"start_ticks\": 664991433,\n  \"started_utc\": \"2026-12-17T15:07:46Z\",\n  \"state_path\": \"/dev/shm/pbc-a4-wd-5m5d6idv/allocation.json\",\n  \"used_before_hours\": 0.0\n }\n}\n"
+   },
+   "ok": true
+  },
+  "candidate_allocation_scope_new": {
+   "detail": {
+    "bundle_sha256": "e92698a03ae039b050caf8dd6bcb40cf4d459d2cef78dd1c1d91177884d82859",
+    "expected": "e92698a03ae039b050caf8dd6bcb40cf4d459d2cef78dd1c1d91177884d82859",
+    "root_sha256": "e92698a03ae039b050caf8dd6bcb40cf4d459d2cef78dd1c1d91177884d82859"
+   },
+   "ok": true
+  },
+  "candidate_code": {
+   "detail": {
+    "expected_env": "61499926743081aa83d500a1870dc566721a8db9",
+    "head": "61499926743081aa83d500a1870dc566721a8db9"
+   },
+   "ok": true
+  },
+  "candidate_run_audit_final": {
+   "detail": {
+    "run_audit_sha256": "ea86679352d50b7db4af6de2d8db8a8906e5b8d9f0bb49b953d51f555924e7ba"
+   },
+   "ok": true
+  },
+  "cutoff_scope_active": {
+   "detail": {
+    "unit": ""
+   },
+   "ok": false
+  },
+  "cutoff_scope_ended": {
+   "detail": {
+    "cgroup_exists": false,
+    "cgroup_procs": null,
+    "control_group": "",
+    "state": "",
+    "unit": ""
+   },
+   "ok": false
+  },
+  "cutoff_scope_record": {
+   "detail": {
+    "record": null,
+    "record_path": null
+   },
+   "ok": false
+  },
+  "fit_result_files_only_below_audit_folder": {
+   "detail": {
+    "files": [],
+    "inside_audit_folder": true
+   },
+   "ok": true
+  },
+  "no_a4_audit_files_in_tmp_or_var_tmp_top": {
+   "detail": {
+    "after": [],
+    "before": [],
+    "new": []
+   },
+   "ok": true
+  },
+  "no_a4_audit_files_under_tmp": {
+   "detail": {
+    "hits": []
+   },
+   "ok": true
+  },
+  "no_audit_process_left": {
+   "detail": {
+    "processes": []
+   },
+   "ok": true
+  },
+  "production_root_untouched_after": {
+   "detail": {
+    "bad": [],
+    "code": "e65f9afeee06545f5d1305f472d3d49b93b70b4c",
+    "entries_equal": true,
+    "pins_equal": true
+   },
+   "ok": true
+  },
+  "production_root_untouched_before": {
+   "detail": [],
+   "ok": true
+  },
+  "publication_list_no_private_or_scratch_files": {
+   "detail": {
+    "categories": {
+     "admitted-manifest": 2,
+     "attempt-receipt": 4,
+     "batch-receipt": 1,
+     "launch-script": 13,
+     "lease-receipt": 11,
+     "service-receipt": 4,
+     "stage-pin-or-wrapper": 12,
+     "start-check-receipt": 5
+    },
+    "entry_count": 52,
+    "forbidden_hits": [],
+    "rc": 0,
+    "stderr_tail": "4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-52-c-cutoff-a2/root/launch_wrapper.py\", \"wrapper_sha256\": \"f09146431336d99d4ee644632829e5c0391ff694b80d4bc838e8a800b62c387b\"}\n"
+   },
+   "ok": true
+  },
+  "repeat_after_cutoff_admitted_with_remainder": {
+   "detail": {
+    "charged": 13.687805,
+    "expected_remainder": 14.812195,
+    "rc": 1,
+    "record": {
+     "allowed_audit_seconds": 28.500000000000004,
+     "allowed_pair_hours": 0.007916666666666667,
+     "args": [
+      "test-job-52-c-cutoff-audit-repeat-after",
+      "--forecast-digests-commit",
+      "3182efe2f8b8b30d01df49f6b5b304717fa6308d:reports/20261217-52-rehearsal/forecast-digests.json",
+      "--prior-audit-dir",
+      "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/audit/test-job-52-c-cutoff-audit",
+      "--campaign",
+      "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01",
+      "--campaign",
+      "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01"
+     ],
+     "audit_cpu_hours_limit": 0.007916666666666667,
+     "cut_seconds": 0.0,
+     "host": "deepthought2",
+     "margin_seconds": 0.0,
+     "mode": "audit",
+     "pid": 873681,
+     "prior_audit_dir": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/audit/test-job-52-c-cutoff-audit",
+     "root": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root",
+     "runtime_max_sec": "14.812195",
+     "schema": "paperb_a4_allocation_scope/v1",
+     "script": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/run_audit.sh",
+     "seconds": 14.812195,
+     "started_epoch": 1797520422.0415418,
+     "started_utc": "2026-12-17T15:13:42Z",
+     "systemd_run": "/usr/bin/systemd-run",
+     "task": "compute/20261217-48",
+     "unit": "pbc-a4-run_audit-20261217T151342Z-873681.scope",
+     "unit_requested": "pbc-a4-run_audit-20261217T151342Z-873681",
+     "used_audit_cpu_seconds": 13.687805,
+     "used_before_hours": 13.687805
+    },
+    "records": [
+     "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/allocation-scope-pbc-a4-run_audit-20261217T151257Z-871716.scope.json",
+     "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/allocation-scope-pbc-a4-run_audit-20261217T151342Z-873681.scope.json"
+    ],
+    "stderr_tail": "4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-52-c-cutoff-a2/root/launch_wrapper.py\", \"wrapper_sha256\": \"f09146431336d99d4ee644632829e5c0391ff694b80d4bc838e8a800b62c387b\"}\nSTOP: audit admission refused: audit repeat refused: remaining CPU seconds below the required bound\n"
+   },
+   "ok": true
+  },
+  "repeat_refused_while_scope_lives": {
+   "detail": {
+    "audit_scope_records": [],
+    "error": "timeout",
+    "rc": null,
+    "stderr": "toff-audit-repeat-live', '--forecast-digests-commit', '3182efe2f8b8b30d01df49f6b5b304717fa6308d:reports/20261217-52-rehearsal/forecast-digests.json', '--prior-audit-dir', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/audit/prior-live-fixture', '--campaign', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01', '--campaign', '/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01']' timed out after 60 seconds"
+   },
+   "ok": false
+  },
+  "state_file_keeps_started_fit_charge": {
+   "detail": {
+    "meta": {
+     "mode": "0o600",
+     "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/audit/test-job-52-c-cutoff-audit/out/audit_fits_state.json",
+     "sha256": "0cab053cdc872a6efcb0f6b69fa97f6ce9550988d020fc009bf2dafdccd48e2e",
+     "size": 158
+    },
+    "state": {
+     "charged_cpu_seconds": 13.687805,
+     "fits_limit": 2240,
+     "fits_started": 8,
+     "schema": "paperb_a4_audit_fits_state/v1",
+     "whole_audit_repeat_used": false
+    }
+   },
+   "ok": true
+  }
+ },
+ "code_commit": "61499926743081aa83d500a1870dc566721a8db9",
+ "cutoff_cgroup": {
+  "control_group": "",
+  "exists": false,
+  "procs": null
+ },
+ "cutoff_rc": -9,
+ "cutoff_seconds": 28.5,
+ "cutoff_systemd_state": "",
+ "cutoff_wall_seconds": 250.273,
+ "failures": [
+  "cutoff_scope_record",
+  "cutoff_scope_active",
+  "repeat_refused_while_scope_lives",
+  "cutoff_scope_ended"
+ ],
+ "finished_utc": "2026-12-17T15:13:54Z",
+ "host": "deepthought2",
+ "mode": "c_real_audit_scope_cutoff_plant",
+ "ok": false,
+ "post_cutoff_state": {
+  "charged_cpu_seconds": 13.687805,
+  "fits_limit": 2240,
+  "fits_started": 8,
+  "schema": "paperb_a4_audit_fits_state/v1",
+  "whole_audit_repeat_used": false
+ },
+ "post_cutoff_state_meta": {
+  "mode": "0o600",
+  "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/audit/test-job-52-c-cutoff-audit/out/audit_fits_state.json",
+  "sha256": "0cab053cdc872a6efcb0f6b69fa97f6ce9550988d020fc009bf2dafdccd48e2e",
+  "size": 158
+ },
+ "publication_list": {
+  "categories": {
+   "admitted-manifest": 2,
+   "attempt-receipt": 4,
+   "batch-receipt": 1,
+   "launch-script": 13,
+   "lease-receipt": 11,
+   "service-receipt": 4,
+   "stage-pin-or-wrapper": 12,
+   "start-check-receipt": 5
+  },
+  "entry_count": 52,
+  "forbidden_hits": [],
+  "meta": {
+   "mode": "0o644",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/publication-list.json",
+   "sha256": "d3bc1e167b876e8d932d71888673b392ce651e630f4ad6345859d3fc1630c536",
+   "size": 16783
+  },
+  "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/publication-list.json"
+ },
+ "repeat_after_cutoff": {
+  "charged": 13.687805,
+  "expected_remainder": 14.812195,
+  "rc": 1,
+  "record": {
+   "allowed_audit_seconds": 28.500000000000004,
+   "allowed_pair_hours": 0.007916666666666667,
+   "args": [
+    "test-job-52-c-cutoff-audit-repeat-after",
+    "--forecast-digests-commit",
+    "3182efe2f8b8b30d01df49f6b5b304717fa6308d:reports/20261217-52-rehearsal/forecast-digests.json",
+    "--prior-audit-dir",
+    "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/audit/test-job-52-c-cutoff-audit",
+    "--campaign",
+    "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01",
+    "--campaign",
+    "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01"
+   ],
+   "audit_cpu_hours_limit": 0.007916666666666667,
+   "cut_seconds": 0.0,
+   "host": "deepthought2",
+   "margin_seconds": 0.0,
+   "mode": "audit",
+   "pid": 873681,
+   "prior_audit_dir": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/audit/test-job-52-c-cutoff-audit",
+   "root": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root",
+   "runtime_max_sec": "14.812195",
+   "schema": "paperb_a4_allocation_scope/v1",
+   "script": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/run_audit.sh",
+   "seconds": 14.812195,
+   "started_epoch": 1797520422.0415418,
+   "started_utc": "2026-12-17T15:13:42Z",
+   "systemd_run": "/usr/bin/systemd-run",
+   "task": "compute/20261217-48",
+   "unit": "pbc-a4-run_audit-20261217T151342Z-873681.scope",
+   "unit_requested": "pbc-a4-run_audit-20261217T151342Z-873681",
+   "used_audit_cpu_seconds": 13.687805,
+   "used_before_hours": 13.687805
+  }
+ },
+ "result_files_after_cutoff": [],
+ "started_utc": "2026-12-17T15:07:28Z",
+ "stop_services_rc": 0,
+ "task": "compute/20261217-52",
+ "test_pins_full_sha256": "c7fef41a37b833d28f3397c72554a96625aecc1d8d1665bac2d3cd5d3b21d248"
+}

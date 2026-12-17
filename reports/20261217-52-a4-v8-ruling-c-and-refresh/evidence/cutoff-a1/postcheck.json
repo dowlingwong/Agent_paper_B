@@ -1,0 +1,65 @@
+{
+ "base": "/var/tmp/pbc-20261217-52-c-cutoff-a1",
+ "checks": {
+  "cutoff_scope_record_found": {
+   "detail": {
+    "record": "/var/tmp/pbc-20261217-52-c-cutoff-a1/root/lease-records/allocation-scope-pbc-a4-run_audit-20261217T150159Z-864297.scope.json",
+    "seconds": 28.5,
+    "started_utc": "2026-12-17T15:01:59Z",
+    "unit": "pbc-a4-run_audit-20261217T150159Z-864297.scope"
+   },
+   "ok": true
+  },
+  "cutoff_systemd_state_after_collect": {
+   "detail": {
+    "state": {
+     "cgroup_exists": null,
+     "cgroup_procs": null,
+     "control_group": "",
+     "is_active": "inactive",
+     "is_failed": "inactive"
+    },
+    "unit": "pbc-a4-run_audit-20261217T150159Z-864297.scope"
+   },
+   "ok": true
+  },
+  "no_a4_audit_files_top_tmp_or_var_tmp": {
+   "detail": {
+    "hits": []
+   },
+   "ok": true
+  },
+  "result_file_placement_and_modes": {
+   "detail": {
+    "count": 1,
+    "files": [
+     {
+      "inside_audit_folder": true,
+      "mode": "0o600",
+      "parent": "/var/tmp/pbc-20261217-52-c-cutoff-a1/root/audit/test-job-52-c-cutoff-audit/scratch",
+      "parent_mode": "0o700",
+      "path": "/var/tmp/pbc-20261217-52-c-cutoff-a1/root/audit/test-job-52-c-cutoff-audit/scratch/a4-audit-9vl0v_88.pickle",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+     }
+    ]
+   },
+   "ok": true
+  },
+  "state_file_keeps_started_fit_charge": {
+   "detail": {
+    "mode": "0o600",
+    "sha256": "18e28686f3c0dd62f14688b5f3f44be4dbf570169b645245f456cc40a49745d0",
+    "state": {
+     "charged_cpu_seconds": 8.0,
+     "fits_limit": 2240,
+     "fits_started": 1,
+     "schema": "paperb_a4_audit_fits_state/v1",
+     "whole_audit_repeat_used": false
+    }
+   },
+   "ok": true
+  }
+ },
+ "job": "test-job-52-c-cutoff-audit"
+}

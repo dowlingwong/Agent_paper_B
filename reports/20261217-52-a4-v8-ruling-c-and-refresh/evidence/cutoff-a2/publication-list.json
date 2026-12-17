@@ -1,0 +1,380 @@
+{
+ "entries": [
+  {
+   "bytes": 11034,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/pins-full.json",
+   "relative": "pins-full.json",
+   "sha256": "c7fef41a37b833d28f3397c72554a96625aecc1d8d1665bac2d3cd5d3b21d248"
+  },
+  {
+   "bytes": 11017,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/pins-first-pair.json",
+   "relative": "pins-first-pair.json",
+   "sha256": "b41262ca4697c0514bd829f4cb5cabcd82e728598a935a9043fab7c69c1f4a8a"
+  },
+  {
+   "bytes": 19242,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/roster.json",
+   "relative": "roster.json",
+   "sha256": "281261bc8a1d705c83ca0f154403bdb8738e0a2d59de1c501e44dcec9fe1a9d2"
+  },
+  {
+   "bytes": 1458,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/x_model.json",
+   "relative": "x_model.json",
+   "sha256": "b3ee3d01254fe17fd69bd795c9bef97bed17ae4304ec7ca29a0633de26d1a981"
+  },
+  {
+   "bytes": 81760,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/donor_counts_by_cell_and_fold.json",
+   "relative": "donor_counts_by_cell_and_fold.json",
+   "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+  },
+  {
+   "bytes": 12576,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/folds.json",
+   "relative": "folds.json",
+   "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+  },
+  {
+   "bytes": 13932,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/launch_wrapper.py",
+   "relative": "launch_wrapper.py",
+   "sha256": "f09146431336d99d4ee644632829e5c0391ff694b80d4bc838e8a800b62c387b"
+  },
+  {
+   "bytes": 23774,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease_runner.py",
+   "relative": "lease_runner.py",
+   "sha256": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596"
+  },
+  {
+   "bytes": 122392,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/a4_job.py",
+   "relative": "a4_job.py",
+   "sha256": "caf3b225ddfe3e5e92defa5f21cb7f548dcf5291a2970e084c233c4995d660c0"
+  },
+  {
+   "bytes": 3733,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/a4_start_check.py",
+   "relative": "a4_start_check.py",
+   "sha256": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124"
+  },
+  {
+   "bytes": 3270,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/observed.json",
+   "relative": "observed.json",
+   "sha256": "d90999f6fc229bd9ea09511dbb527634db2b7eab3ca96af38098aaa6cf607b1a"
+  },
+  {
+   "bytes": 1025,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/forecast-digests.json",
+   "relative": "forecast-digests.json",
+   "sha256": "abe580883fac658de29ed75510a2b0a9f77fad83b63af82808dab69957a85e78"
+  },
+  {
+   "bytes": 32186,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/allocation_backstop.py",
+   "relative": "scripts/allocation_backstop.py",
+   "sha256": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872"
+  },
+  {
+   "bytes": 24905,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/allocation_common.py",
+   "relative": "scripts/allocation_common.py",
+   "sha256": "f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c"
+  },
+  {
+   "bytes": 16587,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/allocation_scope.py",
+   "relative": "scripts/allocation_scope.py",
+   "sha256": "e92698a03ae039b050caf8dd6bcb40cf4d459d2cef78dd1c1d91177884d82859"
+  },
+  {
+   "bytes": 20273,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/durable_copy.py",
+   "relative": "scripts/durable_copy.py",
+   "sha256": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1"
+  },
+  {
+   "bytes": 823,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/make_publication_list.sh",
+   "relative": "scripts/make_publication_list.sh",
+   "sha256": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62"
+  },
+  {
+   "bytes": 28064,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/pair_hours_watchdog.py",
+   "relative": "scripts/pair_hours_watchdog.py",
+   "sha256": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1"
+  },
+  {
+   "bytes": 1852,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/resume_after_stop.sh",
+   "relative": "scripts/resume_after_stop.sh",
+   "sha256": "0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69"
+  },
+  {
+   "bytes": 2755,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/run_audit.sh",
+   "relative": "scripts/run_audit.sh",
+   "sha256": "ea86679352d50b7db4af6de2d8db8a8906e5b8d9f0bb49b953d51f555924e7ba"
+  },
+  {
+   "bytes": 1035,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/run_blinded_summary.sh",
+   "relative": "scripts/run_blinded_summary.sh",
+   "sha256": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2"
+  },
+  {
+   "bytes": 1653,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/start_continuation.sh",
+   "relative": "scripts/start_continuation.sh",
+   "sha256": "12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3"
+  },
+  {
+   "bytes": 1645,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/start_first_pair.sh",
+   "relative": "scripts/start_first_pair.sh",
+   "sha256": "f72511a45dc055367ee95c91a65c8726d837782a7acdb516cc758547f3f55b51"
+  },
+  {
+   "bytes": 24706,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/start_services.sh",
+   "relative": "scripts/start_services.sh",
+   "sha256": "f8f190c168fb2a30620bc8272e1b781b3f0ae7945a7947869259926b12a4bc41"
+  },
+  {
+   "bytes": 6855,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/scripts/stop_services.sh",
+   "relative": "scripts/stop_services.sh",
+   "sha256": "2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c"
+  },
+  {
+   "bytes": 7203,
+   "category": "admitted-manifest",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/manifests/000-digits_mlp__s13000001-F.json",
+   "relative": "batch-output/manifests/000-digits_mlp__s13000001-F.json",
+   "sha256": "5d93dd3664195bfe825cdeed63209c4bc1c4cac4b1bfa8251f83932b657e13f0"
+  },
+  {
+   "bytes": 7203,
+   "category": "admitted-manifest",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/manifests/001-digits_mlp__s13000001-X.json",
+   "relative": "batch-output/manifests/001-digits_mlp__s13000001-X.json",
+   "sha256": "39aa92e5fb09611787918848bdae87ba6fb6d7932ffaa9ebe299b6bfb55cb70e"
+  },
+  {
+   "bytes": 1915,
+   "category": "batch-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/batch_result.json",
+   "relative": "batch-output/batch_result.json",
+   "sha256": "18045f671d8911369af263333119efe446cd1311461eda73a3bc99fcc4426477"
+  },
+  {
+   "bytes": 2685,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/F/attempt-01/intent.json",
+   "sha256": "43601892b0b5485b894cf9b76ca7d958db57b77dcbbac2edad8edabc101d0e12"
+  },
+  {
+   "bytes": 2685,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/X/attempt-01/intent.json",
+   "sha256": "f01a1bb2cd10168924d2ab7b8b1e69410572e2c807102455505a0e11e3b35135"
+  },
+  {
+   "bytes": 5791,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/F/attempt-01/terminal.json",
+   "sha256": "3503caf5c2642e85df23e4a29e0efd86e05570f94f2286cc4179064b306dec2b"
+  },
+  {
+   "bytes": 5791,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/X/attempt-01/terminal.json",
+   "sha256": "332d11b8b1a428dcd5333d8cd538609f3868e49abd879bf4a7a7ba61d2c5bb04"
+  },
+  {
+   "bytes": 689,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/start-checks/audit-test-job-52-c-cutoff-audit-2026-12-17T151318Z.json",
+   "relative": "start-checks/audit-test-job-52-c-cutoff-audit-2026-12-17T151318Z.json",
+   "sha256": "832958e3857a249aee294656d8e13e25784fe392f6f6633484940b8d8fb4dffe"
+  },
+  {
+   "bytes": 699,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/start-checks/first-pair-test-job-52-c-first-2026-12-17T150823Z.json",
+   "relative": "start-checks/first-pair-test-job-52-c-first-2026-12-17T150823Z.json",
+   "sha256": "635432d226bdf5ff54d710af8bffc37a749f6154d3230a253d0d81944047814a"
+  },
+  {
+   "bytes": 674,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/start-checks/forecast-digests-test-job-52-c-fd-2026-12-17T150914Z.json",
+   "relative": "start-checks/forecast-digests-test-job-52-c-fd-2026-12-17T150914Z.json",
+   "sha256": "8fbb5279342f9ac19537ebc92fbc731497f589f19e1b5c624b443d1ca1432e07"
+  },
+  {
+   "bytes": 2267,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/start-checks/pair-hours-first-pair-test-job-52-c-first-2026-12-17T150823Z.json",
+   "relative": "start-checks/pair-hours-first-pair-test-job-52-c-first-2026-12-17T150823Z.json",
+   "sha256": "a5a1c35d1883be7cc7430a11930ce8c7f2a46301ac7b6cbef5becc075f651ff2"
+  },
+  {
+   "bytes": 674,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/start-checks/publication-test-job-52-c-publist-2026-12-17T151353Z.json",
+   "relative": "start-checks/publication-test-job-52-c-publist-2026-12-17T151353Z.json",
+   "sha256": "3e8a45b1dd09e06384416e2e248ad0cea65446865b09d33388f9f6109e0d79c8"
+  },
+  {
+   "bytes": 1239,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/allocation-scope-pbc-a4-run_audit-20261217T151257Z-871716.scope.json",
+   "relative": "lease-records/allocation-scope-pbc-a4-run_audit-20261217T151257Z-871716.scope.json",
+   "sha256": "52ac0cad15314eef6094e66d27708315db0e6919092b890fb3824613e89f3996"
+  },
+  {
+   "bytes": 1449,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/allocation-scope-pbc-a4-run_audit-20261217T151342Z-873681.scope.json",
+   "relative": "lease-records/allocation-scope-pbc-a4-run_audit-20261217T151342Z-873681.scope.json",
+   "sha256": "2e28f4f29bbff29a467acaaabf7a9c04fe1415e2d14194e6c8f86955bdae294d"
+  },
+  {
+   "bytes": 735,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/allocation-scope-pbc-a4-start_first_pair-20261217T150812Z-867901.scope.json",
+   "relative": "lease-records/allocation-scope-pbc-a4-start_first_pair-20261217T150812Z-867901.scope.json",
+   "sha256": "3e60112f9f4ebb6c0d0330ee162f66b5896573770d6632afdedcc1eb9eb0e7eb"
+  },
+  {
+   "bytes": 674,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/allocation-scope-pbc-a4-start_services-20261217T150745Z-867531.scope.json",
+   "relative": "lease-records/allocation-scope-pbc-a4-start_services-20261217T150745Z-867531.scope.json",
+   "sha256": "4d72dec0f021a22cb196c7210c9c909e17ead9e147bcb4e2c542085abd64a4c5"
+  },
+  {
+   "bytes": 422,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/lease-guardian-end-test-job-52-c-fd-2026-12-17T150905Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-52-c-fd-2026-12-17T150905Z.json",
+   "sha256": "3a6fbacf596c12d9d68b100a780eed5ecdf43ec8e48240afcec46262b686d8e6"
+  },
+  {
+   "bytes": 425,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/lease-guardian-end-test-job-52-c-first-2026-12-17T150812Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-52-c-first-2026-12-17T150812Z.json",
+   "sha256": "3a67bbe178ffb0c872948b636a104de1812eb45f9c351b36a352f79aa0b9eb36"
+  },
+  {
+   "bytes": 3388,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/lease-release-test-job-52-c-fd-2026-12-17T150905Z.json",
+   "relative": "lease-records/lease-release-test-job-52-c-fd-2026-12-17T150905Z.json",
+   "sha256": "ccab05ced935b84eb07d1d598b769b6c2e17a48e6096c342b6d4cb662a5d36fb"
+  },
+  {
+   "bytes": 3314,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/lease-release-test-job-52-c-first-2026-12-17T150812Z.json",
+   "relative": "lease-records/lease-release-test-job-52-c-first-2026-12-17T150812Z.json",
+   "sha256": "45a7421e658055e36b257b1efa2f5ab58df81fa27888dbb8f19b2b4d193b31f3"
+  },
+  {
+   "bytes": 3265,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/lease-running-test-job-52-c-fd-2026-12-17T150905Z.json",
+   "relative": "lease-records/lease-running-test-job-52-c-fd-2026-12-17T150905Z.json",
+   "sha256": "0f1b71bf45379bf92a91beb67898592c66f2bb4b8975348997c2e5f1352d1e15"
+  },
+  {
+   "bytes": 3268,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/lease-running-test-job-52-c-first-2026-12-17T150812Z.json",
+   "relative": "lease-records/lease-running-test-job-52-c-first-2026-12-17T150812Z.json",
+   "sha256": "7230d2238d6798b4e1a20e7e01a4ad6b3af1f0f5a82a07a47d92767a16b42e93"
+  },
+  {
+   "bytes": 3270,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/lease-running-test-job-52-c-publist-2026-12-17T151348Z.json",
+   "relative": "lease-records/lease-running-test-job-52-c-publist-2026-12-17T151348Z.json",
+   "sha256": "d90999f6fc229bd9ea09511dbb527634db2b7eab3ca96af38098aaa6cf607b1a"
+  },
+  {
+   "bytes": 554,
+   "category": "service-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/service-records/service-start-backstop-867737-20261217T150811Z.json",
+   "relative": "service-records/service-start-backstop-867737-20261217T150811Z.json",
+   "sha256": "7c8b975fca80169d734fa97ddd5d0941163feb4496250cf8a2ff936df2387a68"
+  },
+  {
+   "bytes": 196,
+   "category": "service-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/service-records/service-start-proposer-867860-20261217T150811Z.json",
+   "relative": "service-records/service-start-proposer-867860-20261217T150811Z.json",
+   "sha256": "937bb102a531b0667633bb6006d6226a7fddc0277110c3f0b51ae96711119123"
+  },
+  {
+   "bytes": 195,
+   "category": "service-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/service-records/service-start-sidecar-867843-20261217T150811Z.json",
+   "relative": "service-records/service-start-sidecar-867843-20261217T150811Z.json",
+   "sha256": "bfe0d0c94610695b155c201244b2d422cf23f1c0af4dfb9502c809da1c14f6c6"
+  },
+  {
+   "bytes": 319,
+   "category": "service-receipt",
+   "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/service-records/service-start-watchdog-867731-20261217T150746Z.json",
+   "relative": "service-records/service-start-watchdog-867731-20261217T150746Z.json",
+   "sha256": "54123e3e93739f2fedab8cc4f412c168e798e1abede006177eec42f48b02a8d3"
+  }
+ ],
+ "entry_count": 52,
+ "generated_utc": "2026-12-17T15:13:53Z",
+ "job_id": "test-job-52-c-publist",
+ "note": "lists public artifact paths and hashes only; no outcome value is opened or copied",
+ "root": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root",
+ "schema": "paperb_a4_publication_list/v1",
+ "sealed_excluded_patterns": [
+  "batch-output/attempts/*/*/attempt-*/chunk/** (campaign outcomes and snapshots)",
+  "batch-output/attempts/*/*/attempt-*/logs/** and private errors",
+  "audit/**/out/** (audit values, cache, per-campaign audits)",
+  "campaign ledger/shadow/outcome files before release"
+ ]
+}

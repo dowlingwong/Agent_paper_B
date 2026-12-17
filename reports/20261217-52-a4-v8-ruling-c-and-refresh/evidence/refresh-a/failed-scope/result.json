@@ -1,0 +1,74 @@
+{
+ "checks": {
+  "active_refused": {
+   "detail": {
+    "raised": "earlier run_audit scope is still active: pbc-a4-run_audit-unit-active_refused.scope"
+   },
+   "ok": true
+  },
+  "failed_cgroup_empty_admitted": {
+   "detail": {
+    "raised": null
+   },
+   "ok": true
+  },
+  "failed_cgroup_missing_admitted": {
+   "detail": {
+    "raised": null
+   },
+   "ok": true
+  },
+  "failed_cgroup_nonempty_refused": {
+   "detail": {
+    "raised": "earlier run_audit scope is still active: pbc-a4-run_audit-unit-failed_cgroup_nonempty_refused.scope (failed unit cgroup has processes)"
+   },
+   "ok": true
+  },
+  "failed_cgroup_noprocfile_refused": {
+   "detail": {
+    "raised": "failed run_audit scope cgroup.procs unreadable: pbc-a4-run_audit-unit-failed_cgroup_noprocfile_refused.scope: FileNotFoundError"
+   },
+   "ok": true
+  },
+  "failed_show_error_refused": {
+   "detail": {
+    "raised": "systemd show planted failure"
+   },
+   "ok": true
+  },
+  "inactive_admitted": {
+   "detail": {
+    "raised": null
+   },
+   "ok": true
+  },
+  "real_failed_unit_admitted_with_remainder": {
+   "detail": {
+    "new_records": 1,
+    "rc": 0,
+    "seconds": 5.0,
+    "stderr": "",
+    "used": 3.0
+   },
+   "ok": true
+  },
+  "real_failed_unit_observed": {
+   "detail": {
+    "cgroup_exists": false,
+    "cgroup_procs": null,
+    "control_group": "",
+    "state": "failed",
+    "systemd_run_rc": -9,
+    "unit": "pbc-a4-failedtest-859897.scope"
+   },
+   "ok": true
+  },
+  "unknown_state_refused": {
+   "detail": {
+    "raised": "systemd answer for pbc-a4-run_audit-unit-unknown_state_refused.scope is neither active, failed nor inactive: 'activating'"
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}

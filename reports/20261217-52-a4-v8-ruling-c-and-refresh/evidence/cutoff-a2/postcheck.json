@@ -1,0 +1,74 @@
+{
+ "base": "/var/tmp/pbc-20261217-52-c-cutoff-a2",
+ "checks": {
+  "cutoff_scope_record_found": {
+   "detail": {
+    "record": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/allocation-scope-pbc-a4-run_audit-20261217T151257Z-871716.scope.json",
+    "seconds": 28.5,
+    "started_utc": "2026-12-17T15:12:57Z",
+    "unit": "pbc-a4-run_audit-20261217T151257Z-871716.scope"
+   },
+   "ok": true
+  },
+  "cutoff_systemd_state_after_collect": {
+   "detail": {
+    "state": {
+     "cgroup_exists": null,
+     "cgroup_procs": null,
+     "control_group": "",
+     "is_active": "inactive",
+     "is_failed": "inactive"
+    },
+    "unit": "pbc-a4-run_audit-20261217T151257Z-871716.scope"
+   },
+   "ok": true
+  },
+  "no_a4_audit_files_top_tmp_or_var_tmp": {
+   "detail": {
+    "hits": []
+   },
+   "ok": true
+  },
+  "publication_list_no_private_or_scratch": {
+   "detail": {
+    "entry_count": 52,
+    "forbidden_hits": [],
+    "mode": "0o644",
+    "path": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/publication-list.json",
+    "sha256": "d3bc1e167b876e8d932d71888673b392ce651e630f4ad6345859d3fc1630c536"
+   },
+   "ok": true
+  },
+  "repeat_after_cutoff_remainder": {
+   "detail": {
+    "expected_remainder": 14.812195,
+    "record": "/var/tmp/pbc-20261217-52-c-cutoff-a2/root/lease-records/allocation-scope-pbc-a4-run_audit-20261217T151342Z-873681.scope.json",
+    "seconds": 14.812195,
+    "used_audit_cpu_seconds": 13.687805
+   },
+   "ok": true
+  },
+  "result_file_placement_and_modes": {
+   "detail": {
+    "count": 0,
+    "files": []
+   },
+   "ok": true
+  },
+  "state_file_keeps_started_fit_charge": {
+   "detail": {
+    "mode": "0o600",
+    "sha256": "0cab053cdc872a6efcb0f6b69fa97f6ce9550988d020fc009bf2dafdccd48e2e",
+    "state": {
+     "charged_cpu_seconds": 13.687805,
+     "fits_limit": 2240,
+     "fits_started": 8,
+     "schema": "paperb_a4_audit_fits_state/v1",
+     "whole_audit_repeat_used": false
+    }
+   },
+   "ok": true
+  }
+ },
+ "job": "test-job-52-c-cutoff-audit"
+}

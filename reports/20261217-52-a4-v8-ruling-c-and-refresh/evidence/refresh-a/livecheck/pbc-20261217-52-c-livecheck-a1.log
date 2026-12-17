@@ -1,0 +1,5 @@
+PASS live_scope_active
+PASS refused_while_scope_lives
+PASS live_scope_ended
+PASS admitted_with_remainder_after_end
+{"ok": true, "failed": []}

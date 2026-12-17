@@ -1,0 +1,35 @@
+{
+ "a4_job_sha256": "caf3b225ddfe3e5e92defa5f21cb7f548dcf5291a2970e084c233c4995d660c0",
+ "a4_start_check_sha256": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+ "admissible_first_pair": 2,
+ "admissible_full": 112,
+ "code_commit": "61499926743081aa83d500a1870dc566721a8db9",
+ "donor_counts_sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+ "first_pair_campaign_ids": [
+  "digits_mlp__s11000001:F",
+  "digits_mlp__s11000001:X"
+ ],
+ "folds_sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+ "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+ "launch_wrapper_sha256": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713",
+ "lease_runner_sha256": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596",
+ "pins_first_pair_sha256": "7c65606c638683640704c470549cc956e84a95572c92376ff4c27a3758fdb15a",
+ "pins_full_sha256": "41aca36bc1ae25013851ba228ce59607f81bf3cd1e8dddb74628fba99266bb05",
+ "scripts_sha256": {
+  "allocation_backstop.py": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872",
+  "allocation_common.py": "f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c",
+  "allocation_scope.py": "e92698a03ae039b050caf8dd6bcb40cf4d459d2cef78dd1c1d91177884d82859",
+  "durable_copy.py": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1",
+  "make_publication_list.sh": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62",
+  "pair_hours_watchdog.py": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1",
+  "resume_after_stop.sh": "0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69",
+  "run_audit.sh": "ea86679352d50b7db4af6de2d8db8a8906e5b8d9f0bb49b953d51f555924e7ba",
+  "run_blinded_summary.sh": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2",
+  "start_continuation.sh": "12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3",
+  "start_first_pair.sh": "f72511a45dc055367ee95c91a65c8726d837782a7acdb516cc758547f3f55b51",
+  "start_services.sh": "f8f190c168fb2a30620bc8272e1b781b3f0ae7945a7947869259926b12a4bc41",
+  "stop_services.sh": "2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c"
+ },
+ "seed_registry_file_sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb",
+ "x_model_sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+}
