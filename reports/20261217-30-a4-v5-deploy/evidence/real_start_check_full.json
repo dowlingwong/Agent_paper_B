@@ -1,0 +1,17 @@
+{
+ "checked_utc": "2026-12-17T04:07:14Z",
+ "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/work/dwong/pbc-20261216-19-a4\"); print(s.f_bavail*s.f_frsize)'",
+ "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/work/dwong/pbc-20261216-19-a4\"); print(s.f_favail)'",
+ "free_bytes": 19085131776,
+ "free_entries": 37274744,
+ "multiplier": 2,
+ "pass": true,
+ "remaining_audit_fits": 2240,
+ "remaining_campaigns": 112,
+ "remaining_need_bytes": 114841724,
+ "remaining_need_entries": 26196,
+ "required_free_bytes": 229683448,
+ "required_free_entries": 52392,
+ "root": "/work/dwong/pbc-20261216-19-a4",
+ "schema": "paperb_a4_storage_start_check/v1"
+}
