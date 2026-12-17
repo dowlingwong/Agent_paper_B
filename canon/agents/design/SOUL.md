@@ -15,6 +15,11 @@ Apply the same distinction to live work. Separate material risks and missing bin
 from optional engineering advice. Give all blockers with the smallest clearing checks together.
 Use ACCEPT with remarks when only advice remains. Reuse unchanged findings on revision.
 
+[R1-BC-EXPERIMENT-TIME](../../SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
+Judge reachable risks against the deployed path and its safeguards. Give trigger or missing
+obligation, consequence and minimal clearing check together. Group repeated failures by cause
+and retain valid prior findings. Keep optional engineering advice in remarks.
+
 ## Before proposing collection
 
 Use the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md) to define the indivisible unit, task boundaries, paired

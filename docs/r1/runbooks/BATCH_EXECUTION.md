@@ -19,6 +19,10 @@ verbose logging can follow separately. At a required first-pair pause, verify te
 without inspecting outcomes. If the stage permits continuation and checks pass, resume the approved
 batch immediately. Never carry pilot authority or its protected reads into confirmation.
 
+[R1-BC-EXPERIMENT-TIME](../../../canon/SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
+Use an authorized isolated case to check the actual deployment path early. Match component
+proofs by dependency hash and verify each required root. Preserve lease checks and first-pair stops.
+
 ## 1. Scope and units
 
 The signed note, pinned launcher, stage-specific stop rules and original experimental design take

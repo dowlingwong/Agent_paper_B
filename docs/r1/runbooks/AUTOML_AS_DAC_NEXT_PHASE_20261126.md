@@ -938,6 +938,10 @@ Follow [event checks](../../../coordinator.md#event-checks) after explicit resum
 Use [R1-BC-CONTINUOUS-DISPATCH](../../../canon/SCIENTIFIC_AUTHORITY.md#continuous-dispatch) in
 the existing dispatch loop. At a new wait, delivery, review response or change of capacity:
 
+[R1-BC-EXPERIMENT-TIME](../../../canon/SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
+Check for an existing implementer and running tests before assigning a fix. On a second return
+for the same cause, combine the remaining cases on that card. Continue independent work.
+
 1. Dispatch each eligible approved operation now. Keep the first-pair technical stop and all
    required holds. Route nonblocking maintenance to a separate card without changing launch pins.
 2. Check both desk queues. Reuse current cards and skip completed or duplicate work. When useful

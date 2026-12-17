@@ -16,6 +16,11 @@ While runs or reviews are pending, take the next assigned manuscript task on rel
 Finish evidence tables, figures, page checks and anonymous builds. Leave unresolved estimates open.
 Use the applicable Science verdict for conclusions. Do not guess missing values or read sealed files.
 
+[R1-BC-EXPERIMENT-TIME](../../SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
+Use released records to prepare tables and text while §4A is pending. Group related evidence
+gaps in one handoff and identify the claim at risk. Route optional improvements separately.
+Leave blinded effects open and keep the variance pilot distinct from confirmation.
+
 ## Batch reporting
 
 Use the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md) when reporting multi-root campaigns. Separate
