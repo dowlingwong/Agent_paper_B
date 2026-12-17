@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-36`: primary exposure map on the labelled rows, then Paper C exact controls, program and frozen predictions (P1)** | accepted and on main: … -23 … -29, -32, -33 (9d2602c1c) |
-| **Compute** | **`-30`: local-root pass on deepthought2 (pins, copy, rehearsal, deployment, receipts)** | accepted: … -24, -26, -27, -30 except the run root (460bf227f), -35; 27 Kev fits copied |
-| **Writer** | **`writer/20261217-15`: submission readiness, compute statement, related work** | accepted: -01 … -05, -07 … -14 (manuscript main afbe72a; supplement stays local) |
+| **Local** | **`-37`: complete the prediction file of the Paper C exact controls (P1)** | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
+| **Compute** | **`-30`: copy root and link on deepthought, relay fix; then the launch card after Science ACCEPT** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
+| **Writer** | **`writer/20261217-15`: submission readiness, compute statement, related work** | accepted: -01 … -05, -07 … -15 (manuscript main af8f37c; supplement stays local) |
 | **Science** | §4A pilot v4 REVISE (five points, design and numbers kept); next: v5 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 06:58 — §4A stage v5 SUBMITTED to Science (20261217-b-4a-variance-pilot-v5, request fec98b29…).** compute -30 (23e76001c) accepted: run root `/var/tmp/pbc-20261217-30-a4` on deepthought2 at 3c7628f38, rehearsal 118 of 118, prep 39 of 39, wrapper check passed, deployed files fetched and compared by the Coordinator. Open outside that root: copy root and link on deepthought, relay finalises only on request (compute). **local -36 (e98ab0ac1)** accepted as program; prediction file must be completed first (-37); primary exposure map on 2,141 labelled rows frozen, map sha256 0d6f3fd6…. **writer -15 (9afe14c46)** accepted and merged, build rc 0. Handled tips: compute 23e76001c, local e98ab0ac1, writer 9afe14c46.
 
 **17 Dec 06:26 — three deliveries accepted.** **local -33 (0b904aa7b):** three-arm pair check, pins and audit limit; confirmation analysis corrected (standard error, bounds as equal-task means, span counted once, no overall result in raw units); pilot output byte-identical; with -29 on research main 9d2602c1c (160 §4A tests on the merge, full suite 0 new IDs outside the 9 known TASL tests that its sandbox blocks, D8 ok). Pilot pins stay at 3c7628f38. **compute -35 (8bdbdefd3):** keys-only rows, 5,055, no test row; only 2,141 carry a label, so the primary exposure map is rebuilt on those (first step of local -36). **writer -14 (3f7ecc16a):** manuscript main afbe72a, build rc 0. Running: compute -30 local-root pass. Handled tips: compute 8bdbdefd3, local 0b904aa7b, writer 3f7ecc16a.
 
