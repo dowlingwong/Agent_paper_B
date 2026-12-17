@@ -298,13 +298,15 @@ def _fake_runner_factory(behaviour=None):
             "w": 0, "start_config": start_cfg,
             "config_sha256": start_sha, "final": True,
         }, indent=1, sort_keys=True) + "\n")
-        a4_row = {"seq": 0, "prev": "0" * 64, "hash": "0" * 64,
-                  "record": {"prefix_sha256": "1" * 64, "proposal_sha256": "2" * 64,
-                             "charges": {"worker_runs_used": 0, "llm_calls_used": 0,
-                                         "trial_index": 1},
-                             "randomization": {"action_selected": "continue", "epoch": "E0",
-                                               "request_index": 1}}}
-        (cdir / "a4_ledger.jsonl").write_text(json.dumps(a4_row, sort_keys=True) + "\n")
+        a4_rows = [{"seq": seq, "prev": "0" * 64, "hash": "0" * 64,
+                    "record": {"prefix_sha256": "1" * 64, "proposal_sha256": "2" * 64,
+                               "charges": {"worker_runs_used": 0, "llm_calls_used": 0,
+                                           "trial_index": 1},
+                               "randomization": {"action_selected": "continue", "epoch": epoch,
+                                                 "request_index": 1}}}
+                   for seq, epoch in enumerate(("E0", "E1", "E2"))]
+        (cdir / "a4_ledger.jsonl").write_text(
+            "".join(json.dumps(row, sort_keys=True) + "\n" for row in a4_rows))
         trial_row = {"budget_index": 1, "campaign_id": campaign_id,
                      "decision": "kept",
                      "parsed_metrics": {"val_score": 0.5},
@@ -776,6 +778,9 @@ def test_reconcile_killed_attempt_and_retry(tmp_path, monkeypatch):
     cdir = adir / "chunk" / "campaigns" / first["campaign_id"]
     cdir.mkdir(parents=True)
     event_rows = [json.dumps({"event_type": "llm_call", "payload": {}}) for _ in range(2)]
+    # The released loop logs every controller decision; the action ledger row follows it.
+    event_rows.append(json.dumps({"event_type": "control_decision",
+                                  "payload": {"epoch": "E1", "action": "continue"}}))
     event_rows.append(json.dumps({"event_type": "worker_started", "payload": {}}))
     event_rows += [json.dumps({"event_type": "worker_finished", "payload": {}}) for _ in range(20)]
     (cdir / "events.jsonl").write_text("\n".join(event_rows) + "\n")
@@ -1788,7 +1793,8 @@ def _burning_audit_runner(*, seconds=0.5, in_child=False):
     return runner
 
 
-def test_card24_audit_cpu_fit_limit_direct_and_child_process(tmp_path):
+def test_card24_audit_cpu_fit_limit_direct_and_child_process(tmp_path, monkeypatch):
+    monkeypatch.setattr(AR, "AUDIT_FIT_MIN_START_CPU_S", 0.0)  # seconds instead of hours
     plan = _synthetic_plan(tmp_path)
     for name, in_child in (("direct", False), ("child", True)):
         out = tmp_path / f"audit-cpu-{name}"
@@ -1810,7 +1816,9 @@ def test_card24_audit_cpu_fit_limit_direct_and_child_process(tmp_path):
         assert records["failures"] and records["failures"][0]["error"] == "AuditBudgetStop"
 
 
-def test_card24_audit_cpu_cumulative_allowance_and_second_repeat(tmp_path):
+def test_card24_audit_cpu_cumulative_allowance_and_second_repeat(tmp_path, monkeypatch):
+    monkeypatch.setattr(AR, "AUDIT_CPU_GUARD_S", 0.05)
+    monkeypatch.setattr(AR, "AUDIT_FIT_MIN_START_CPU_S", 0.0)  # seconds instead of hours
     plan = _synthetic_plan(tmp_path)
     # Remaining allowance below the fixed reservation is enforced as the fit cap.
     out = tmp_path / "audit-cumulative"
@@ -2611,7 +2619,8 @@ def test_card24_no_text_channel_summary_audit_batch(tmp_path, monkeypatch, capsy
     assert result["status"] == "SCIENCE_STOP"
     assert sentinel not in (out / "batch_result.json").read_text()
 
-def test_card24_audit_state_records_in_progress_reservation_and_persists(tmp_path):
+def test_card24_audit_state_records_in_progress_reservation_and_persists(tmp_path, monkeypatch):
+    monkeypatch.setattr(AR, "AUDIT_FIT_MIN_START_CPU_S", 0.0)  # seconds instead of hours
     plan = _synthetic_plan(tmp_path)
     out = tmp_path / "audit-state-reserve"
     observed_path = tmp_path / "observed-states.jsonl"
@@ -2707,7 +2716,7 @@ def test_card25_pair_measurement_and_duplicate_row(tmp_path):
     assert private["row"] == 2
     assert private["field"] in ("execution_status", "validity_status", "failure_category")
 
-    # A one arm carrying a different recorded worker seed is a measurement mismatch.
+    # One arm carrying a different recorded worker seed stops.
     fx = _pair_fixture(tmp_path / "worker-seed")
     path = fx["cdirs"]["X"] / "ledger.jsonl"
     rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
@@ -2716,8 +2725,8 @@ def test_card25_pair_measurement_and_duplicate_row(tmp_path):
             row["training_seed"] = 13000002
     path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
     public, private = _check_pair(fx)
-    assert public["status"] == "measurement_mismatch"
-    assert private["row"] == 3 and private["field"] == "training_seed"
+    assert public["status"] == "worker_seed_mismatch"
+    assert private["row"] == 3 and private["field"] == "worker_seed"
     assert "13000002" not in json.dumps(private)
 
     # Duplicate trial/epoch row (a second E1) is refused with a code, not silently last-wins.
@@ -2971,14 +2980,14 @@ def test_card26_e2_divergence_compares_measurement_and_e0_e1_do_not(tmp_path):
     # Trial 2 E2 is index 5 in a4_ledger (E0,E1,E2 per trial).
     fx = _pair_fixture(tmp_path / "e2-equal")
     _mutate_a4_row(fx["cdirs"]["X"], 5, action="verify")
-    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20020, 20021],
                 candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5])
     public, _ = _check_pair(fx)
     assert public["status"] == "pass"
 
     fx = _pair_fixture(tmp_path / "e2-diff")
     _mutate_a4_row(fx["cdirs"]["X"], 5, action="verify")
-    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20020, 20021],
                 candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5])
     _set_ledger_trial(fx["cdirs"]["X"], 2,
                       lambda row: row["parsed_metrics"].update({"val_score": 0.5000001}))
@@ -2999,19 +3008,19 @@ def test_card26_both_verified_requires_equal_verify_metrics(tmp_path):
     fx = _pair_fixture(tmp_path / "verify-equal")
     for arm in ("F", "X"):
         _mutate_a4_row(fx["cdirs"][arm], 5, action="verify")
-        _set_verify(fx["cdirs"][arm], 2, seeds=[20018, 20019],
+        _set_verify(fx["cdirs"][arm], 2, seeds=[20020, 20021],
                     candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5])
     public, _ = _check_pair(fx)
     assert public["status"] == "pass"
     # Different candidate verify results stop.
-    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20020, 20021],
                 candidate_metrics=[0.5000001, 0.51], incumbent_metrics=[0.49, 0.5])
     public, private = _check_pair(fx)
     assert public["status"] == "measurement_mismatch"
     assert private["row"] == 2 and private["field"] == "candidate_metrics"
     assert "0.5000001" not in json.dumps(private)
     # Different incumbent verify results stop too.
-    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20020, 20021],
                 candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5000001])
     public, private = _check_pair(fx)
     assert public["status"] == "measurement_mismatch"
@@ -3217,6 +3226,7 @@ def test_card28_real_scripted_campaign_pairs_first_action_changes_decision(tmp_p
                         task, seed=s, repetition=r, categorical_prob=1.0),
                     tokenizers=CT._tokenizers(), harness=HARNESS, apply_env=False)
                 assert out[arm]["status"] == "COMPLETE", (name, arm, out[arm].get("error"))
+                assert out[arm]["spending_reconciled"] is True, (name, arm, out[arm]["spending"])
             start = {"campaign_id": f"{task}__s{seed}", "task": task, "start_seed": seed,
                      "arm_order": ["F", "X"], "audit_seeds": CT.SEEDS}
             manifests = {arm: json.loads((pair_dir / f"manifest-{arm}.json").read_text())
@@ -3312,3 +3322,342 @@ def test_lost_request_event_stops_the_pair(tmp_path):
             extra={"manager": {"llm_call": {"seed": seed}}, "control": {}}))
     public, private = _check_pair(fx)
     assert public["status"] == "proposer_seed_mismatch"
+
+
+# --------------------------------------------------------------------------- §4A v4 ruling, points 1 and 5
+def _drop_rows(path, drop):
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows if not drop(r)))
+
+
+def test_v5_interior_gap_stops_before_a_hidden_mismatch(tmp_path):
+    fx = _pair_fixture(tmp_path / "gap")
+    cdir = fx["cdirs"]["X"]
+    _drop_rows(cdir / "ledger.jsonl", lambda r: r["budget_index"] == 2)
+    _mutate_a4_row(cdir, 6, prefix_sha256="e" * 64)  # trial 3, E0: hidden by the gap before
+    public, private = _check_pair(fx)
+    assert public["status"] == "missing_field"
+    assert (private["row"], private["field"]) == (2, "ledger_trial")
+    # The same rows missing from both a4 ledgers are not silently equal.
+    fx = _pair_fixture(tmp_path / "a4-gap")
+    for folder in fx["cdirs"].values():
+        _drop_rows(folder / "a4_ledger.jsonl",
+                   lambda r: r["record"]["randomization"]["request_index"] == 2)
+    public, private = _check_pair(fx)
+    assert public["status"] == "missing_field" and private["field"] == "a4_row"
+
+
+def test_v5_lost_tail_stops_and_documented_early_end_passes(tmp_path):
+    fx = _pair_fixture(tmp_path)
+    cdir = fx["cdirs"]["X"]
+    _drop_rows(cdir / "ledger.jsonl", lambda r: r["budget_index"] == 4)
+    _drop_rows(cdir / "a4_ledger.jsonl",
+               lambda r: r["record"]["randomization"]["request_index"] == 4)
+    public, private = _check_pair(fx)
+    assert public["status"] == "missing_field" and private["row"] == 4
+    fx["terminals"]["X"]["status"] = "STOP"
+    assert _check_pair(fx)[0]["status"] == "pass"
+
+
+@pytest.mark.parametrize("value", [20_000, 20_030, 13000002, "13000001", True])
+def test_v5_recorded_worker_seed_must_be_exact_even_if_both_arms_agree(tmp_path, value):
+    fx = _pair_fixture(tmp_path)
+    for folder in fx["cdirs"].values():
+        _set_ledger_trial(folder, 2, lambda row: row.update(training_seed=value))
+    public, private = _check_pair(fx)
+    assert public["status"] == "worker_seed_mismatch" and private["row"] == 2
+
+
+def test_v5_verify_needs_its_own_seeds_and_evidence(tmp_path):
+    good = {"candidate_metrics": [0.5, 0.51], "incumbent_metrics": [0.49, 0.5]}
+
+    def pair(name, **verify):
+        fx = _pair_fixture(tmp_path / name)
+        for folder in fx["cdirs"].values():
+            _mutate_a4_row(folder, 5, action="verify")
+            if verify:
+                _set_verify(folder, 2, **verify)
+        return fx
+
+    assert _check_pair(pair("good", seeds=[20020, 20021], **good))[0]["status"] == "pass"
+    # Seeds of another trial: inside the range, equal in both arms, still wrong.
+    assert _check_pair(pair("other", seeds=[20030, 20031], **good))[0]["status"] \
+        == "split_seed_mismatch"
+    # Verification was chosen but its evidence is missing or incomplete in both arms.
+    public, private = _check_pair(pair("none"))
+    assert public["status"] == "missing_field" and private["field"] == "verify"
+    half = {**good, "incumbent_metrics": [0.49]}
+    assert _check_pair(pair("half", seeds=[20020, 20021], **half))[0]["status"] == "missing_field"
+    # Evidence without the action is refused as well.
+    fx = _pair_fixture(tmp_path / "no-action")
+    _set_verify(fx["cdirs"]["F"], 2, seeds=[20020, 20021], **good)
+    assert _check_pair(fx)[0]["status"] == "missing_field"
+
+
+def _one_fit(tmp_path, **kw):
+    records = _run_audit(_synthetic_plan(tmp_path), tmp_path / "out",
+                         sigma_by_task={"digits_mlp": 0.5}, **kw)
+    state = json.loads((tmp_path / "out" / "audit_fits_state.json").read_text())
+    return records, state
+
+
+def test_v5_no_fit_starts_with_a_small_remaining_balance(tmp_path):
+    records, state = _one_fit(tmp_path, runner=_burning_audit_runner(seconds=0.1),
+                              audit_cpu_hours_limit=(AR.AUDIT_FIT_MIN_START_CPU_S - 1) / 3600.0)
+    assert records["status"] == "BUDGET_STOP"
+    assert state["fits_started"] == 0 and state["charged_cpu_seconds"] == 0
+
+
+def test_v5_concurrent_descendants_stay_inside_a_small_allowance(tmp_path):
+    allowance = AR.AUDIT_FIT_MIN_START_CPU_S
+
+    def runner(node, files, seeds):
+        code = "while True: pass"
+        children = [subprocess.Popen([sys.executable, "-B", "-c", code]) for _ in range(4)]
+        for child in children:
+            child.wait()
+        return []
+
+    records, state = _one_fit(tmp_path, runner=runner, audit_cpu_hours_limit=allowance / 3600.0)
+    assert records["status"] == "BUDGET_STOP" and state["fits_started"] == 1
+    # Charged in full, and what was measured lies inside the allowance.
+    assert state["charged_cpu_seconds"] == pytest.approx(allowance, abs=1e-6)
+
+
+def test_v5_measured_overrun_is_charged_and_not_clipped(tmp_path, monkeypatch):
+    allowance = 20.0
+    monkeypatch.setattr(AR, "_group_cpu_seconds", lambda pgid: allowance + 3.0)
+    plan = _synthetic_plan(tmp_path)
+    again = tmp_path / "run"
+    again.mkdir()
+    records, state = _one_fit(again, runner=_burning_audit_runner(seconds=5.0),
+                              audit_cpu_hours_limit=allowance / 3600.0)
+    assert records["status"] == "BUDGET_STOP"
+    assert state["charged_cpu_seconds"] == pytest.approx(allowance + 3.0)
+    with pytest.raises(AR.AuditRunError, match="exhausted"):
+        AR.check_audit_admission(
+            plan, audit_fits_limit=2240, audit_fits_started=1,
+            audit_cpu_hours_limit=allowance / 3600.0,
+            audit_cpu_seconds_used=state["charged_cpu_seconds"], repeat_cpu_seconds_bound=100.0)
+
+
+@pytest.mark.parametrize("fault", ["accounting", "own_limit", "handshake"])
+def test_v5_unavailable_cpu_control_ends_the_fit_and_charges_the_reservation(
+        tmp_path, monkeypatch, fault):
+    marker = tmp_path / "finished"
+
+    def runner(node, files, seeds):
+        time.sleep(1.0)
+        marker.write_text("ran to the end")
+        return []
+
+    def fail(*_a, **_k):
+        raise OSError("synthetic")
+
+    if fault == "accounting":
+        monkeypatch.setattr(AR, "_group_cpu_seconds", lambda pgid: None)
+    elif fault == "own_limit":
+        monkeypatch.setattr(AR.resource, "setrlimit", fail)
+    else:
+        monkeypatch.setattr(AR, "HANDSHAKE_WAIT_S", 0.2)
+        monkeypatch.setattr(AR.os, "setsid", lambda: time.sleep(30))
+    records, state = _one_fit(tmp_path, runner=runner, audit_cpu_hours_limit=4.3)
+    assert records["status"] != "COMPLETE" and not marker.exists()
+    started = state["fits_started"]
+    assert started >= 1
+    assert state["charged_cpu_seconds"] == pytest.approx(started * AR.AUDIT_FIT_BOUND_CPU_S)
+
+
+def test_v5_repeat_bound_must_cover_the_whole_plan(tmp_path):
+    plan = _synthetic_plan(tmp_path)
+    need = AR.planned_audit_fits(plan) * AR.AUDIT_REPEAT_CPU_S_PER_FIT
+    kw = dict(audit_fits_limit=2240, audit_fits_started=5, audit_cpu_hours_limit=4.3,
+              audit_cpu_seconds_used=100.0)
+    with pytest.raises(AR.AuditRunError, match="below the whole plan"):
+        AR.check_audit_admission(plan, repeat_cpu_seconds_bound=need - 1, **kw)
+    assert AR.check_audit_admission(plan, repeat_cpu_seconds_bound=need, **kw)["kind"] \
+        == "interrupted_repeat"
+
+
+# --------------------------------------------------------------------------- v5 review: released trials without an E1 row
+
+def _llm_like_pair(tmp_path, monkeypatch, *, script=None, lose_at=None, limits=None, seed=3):
+    """Real F/X campaigns through the released loop with a manager that reports LLM calls.
+
+    ``script`` maps a trial to what the manager returns there: ``noop`` (the edit keeps the
+    old value), ``parse_failed`` or ``inactive`` (a key without effect, also on revision).
+    ``lose_at`` makes the proposer connection fail at that trial.
+    """
+    import dataclasses
+    from r1.c3 import a4_live_binding as LB
+    from r1.c3.d3_sidecar import D3SidecarRuleController
+    from r1.c3.serve import FakeLoader, Pin, Sidecar, write_fake_pin
+    from r1.headroom.scripted_manager import ScriptedRandomManager
+    from r1.tests.c3_campaign_fixtures import HARNESS, SeededConfigMetricWorker
+    import r1.tests.test_a4_campaign_runner as CT
+
+    script = dict(script or {})
+    cont = [0.0] * 10 + [0.5, 0.5]
+    original_make_x = LB.make_x_arm
+
+    def make_f(ctx, tokenizers, sidecar_prior, **kw):
+        prior = LB.SuppliedVectorPrior(lambda view, row: {"vector": list(cont)}, arm="F",
+                                       version="F/scripted/v1", digest="f" * 64)
+        controller = D3SidecarRuleController(
+            prior, ctx, tokenizers=tokenizers, fallback=kw.get("fallback"),
+            sigma_cmp=kw.get("sigma_cmp"), verify_runs=kw.get("verify_runs"),
+            split_policy=kw.get("split_policy"), on_progress=kw.get("on_progress"))
+        return LB.LiveA4Arm(
+            "F", controller, ledger_path=kw["ledger_path"], start_id=kw["start_id"],
+            prior=prior, shadow_x=lambda view, row: {"vector": [1.0 / 12] * 12},
+            model_pin={"arm": "F"}, shadow_log_path=kw.get("shadow_log_path"))
+
+    monkeypatch.setattr(LB, "make_f_arm", make_f)
+    monkeypatch.setattr(LB, "make_x_arm", lambda ctx, tok, supply=None, **kw: original_make_x(
+        ctx, tok, lambda view, row: {"vector": list(cont)}, **kw))
+
+    class ReportingManager:
+        mode = "reporting_scripted"
+        deterministic = False
+
+        def __init__(self, task, s, r):
+            self.inner = ScriptedRandomManager(task, seed=s, repetition=r, categorical_prob=0.0)
+            self.s = int(s)
+
+        def propose_next_trial(self, status, memory_context, node_spec, *,
+                               revision_feedback=None, revision_attempt=None):
+            trial = int(status.budget_index)
+            call = {"seed": 1000 * self.s + 10 * trial + int(revision_attempt or 0)}
+            if lose_at is not None and trial == lose_at:
+                exc = ConnectionError("proposer gone")
+                exc.llm_call_attempts = [{"attempt": 0, "error_class": "connection"},
+                                         {"attempt": 1, "error_class": "connection"}]
+                exc.llm_call_seed = call["seed"]
+                raise exc
+            proposal = self.inner.propose_next_trial(status, memory_context, node_spec)
+            extra = {**proposal.extra, "llm_call": call}
+            kind = script.get(trial)
+            edit = dict(extra.get("structured_edit") or {})
+            if kind == "noop":
+                edit["new"] = edit["old"]
+                extra["structured_edit"] = edit
+            elif kind == "parse_failed":
+                extra["parse_failed"] = True
+                extra.pop("structured_edit", None)
+            elif kind == "inactive":
+                key = {"logistic_regression": "n_estimators"}.get(
+                    str(status.current_constants.get("model_type")), "C")
+                value = str(status.current_constants[key])
+                edit.update(symbol=key, old=value, new=str(int(float(value)) + 1))
+                extra["structured_edit"] = edit
+                extra["parameter_name"] = key
+            return dataclasses.replace(proposal, extra=extra)
+
+    pin = Pin.load(write_fake_pin(tmp_path / "pin-llm-like"))
+    sidecar = Sidecar(pin, FakeLoader({"default": CT.RAW}))
+    url = sidecar.start()
+    task = "openml_climate"
+    try:
+        cache_root = tmp_path / "cache"
+        (cache_root / task / "data_cache").mkdir(parents=True)
+        (cache_root / task / "data_cache" / "payload").write_text("x\n")
+        x_path, x_sha = CT._write_x_model(tmp_path)
+        manifests, attempts, terminals = {}, {}, {}
+        for arm in ("F", "X"):
+            doc = CT._manifest_doc(arm, sidecar_url=url, sidecar_digest=pin.digest,
+                                   x_model_path=x_path, x_model_sha=x_sha, task=task, seed=seed,
+                                   arm_order=["F", "X"], data_cache_root=str(cache_root),
+                                   max_attempts=2)
+            path = tmp_path / f"manifest-{arm}.json"
+            sha = CT._write_manifest(path, doc)
+            kw = {} if limits is None else {"limits": dict(limits)}
+            terminals[arm] = R.run_campaign_from_manifest(
+                path, tmp_path / f"out-{arm}", manifest_sha256=sha, job_id=f"llm-like-{arm}",
+                attempt=1, prior_terminal=None, observed=CT._observed(doc["d3"]),
+                worker_factory=lambda node, s: SeededConfigMetricWorker(node),
+                manager_factory=lambda m, s, r: ReportingManager(task, s, r),
+                tokenizers=CT._tokenizers(), harness=HARNESS, apply_env=False, **kw)
+            manifests[arm] = json.loads(path.read_text())
+            attempts[arm] = tmp_path / f"out-{arm}"
+        start = {"campaign_id": f"{task}__s{seed}", "task": task, "start_seed": seed,
+                 "arm_order": ["F", "X"], "audit_seeds": CT.SEEDS}
+        return start, manifests, attempts, terminals
+    finally:
+        sidecar.stop()
+
+
+def _jsonl_rows(path):
+    return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+
+
+@pytest.mark.parametrize("kind", ["noop", "parse_failed", "inactive"])
+def test_v5r_trial_without_e1_row_passes_and_spending_reconciles(tmp_path, monkeypatch, kind):
+    start, manifests, attempts, terminals = _llm_like_pair(
+        tmp_path, monkeypatch, script={2: kind, 5: kind})
+    for arm in ("F", "X"):
+        term = terminals[arm]
+        assert term["status"] == "COMPLETE", term.get("error")
+        cdir = Path(term["campaign_dir"])
+        epochs = {(r["record"]["randomization"]["request_index"],
+                   r["record"]["randomization"]["epoch"]) for r in _jsonl_rows(cdir / "a4_ledger.jsonl")}
+        assert (2, "E1") not in epochs, kind
+        assert term["spending_reconciled"] is True, term["spending"]
+    checked = PC.check_pair(start, manifests, attempts, terminals)
+    assert checked["public"]["status"] == "pass", checked
+    # The same trial without its recorded reason is still a gap.
+    for arm in ("F", "X"):
+        path = Path(terminals[arm]["campaign_dir"]) / "ledger.jsonl"
+        rows = _jsonl_rows(path)
+        if kind == "inactive":
+            rows[1]["extra"]["control"].pop("reason")
+        else:
+            rows[1]["failure_category"] = "train_failed"
+        path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+    checked = PC.check_pair(start, manifests, attempts, terminals)
+    assert checked["public"]["status"] == "missing_field", checked
+    assert checked["private"]["row"] == 2
+
+
+def test_v5r_lost_proposer_spending_reconciles_and_one_retry_is_admitted(tmp_path, monkeypatch):
+    _, _, attempts, terminals = _llm_like_pair(tmp_path, monkeypatch, script={2: "noop"}, lose_at=4)
+    for arm in ("F", "X"):
+        term = terminals[arm]
+        assert term["status"] == "INFRASTRUCTURE_STOP" and term["stop_class"] == "service_lost"
+        assert term["spending_reconciled"] is True, term["spending"]
+        # Three answered requests and two failed attempts; two executed edits.
+        assert term["spending"]["manager_requests"] == 5
+        assert term["spending"]["worker_runs"] == 2
+        assert R._verified_spending(term)
+        assert PB._count_requests([Path(term["campaign_dir"])])[0] == 5
+
+
+def test_v5r_requests_are_checked_and_charged_before_they_are_sent(tmp_path, monkeypatch):
+    _, _, _, terminals = _llm_like_pair(
+        tmp_path, monkeypatch, limits={"charged_runs_first": 20, "manager_requests_first": 3,
+                                       "pair_hours_first": 10.0})
+    for arm in ("F", "X"):
+        assert terminals[arm]["status"] == "BUDGET_STOP", terminals[arm]
+        assert terminals[arm]["spending"]["manager_requests"] == 3
+
+
+def test_v5r_budgeted_manager_keeps_signature_and_charges_failed_attempts():
+    import inspect
+
+    class Manager:
+        deterministic = False
+
+        def propose_next_trial(self, status, memory_context, node_spec, *, revision_feedback=None):
+            exc = ConnectionError("gone")
+            exc.llm_call_attempts = [{}, {}, {}]
+            raise exc
+
+    guard = R.BudgetGuard({"charged_runs_first": 5, "manager_requests_first": 3,
+                           "pair_hours_first": 1.0}, 1)
+    wrapped = R._BudgetedManager(Manager(), guard)
+    assert list(inspect.signature(wrapped.propose_next_trial).parameters) == [
+        "status", "memory_context", "node_spec", "revision_feedback"]
+    with pytest.raises(ConnectionError):
+        wrapped.propose_next_trial(None, None, None)
+    assert guard.requests == 3
+    with pytest.raises(R.BudgetStop):
+        wrapped.propose_next_trial(None, None, None)

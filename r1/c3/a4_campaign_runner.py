@@ -23,12 +23,14 @@ signed stage; this module creates no launch and opens no protected input.
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import math
 import os
 import pickle
 import re
+import select
 import signal
 import tempfile
 import time
@@ -42,6 +44,7 @@ from r1.c3 import a4_live_binding as LB
 from r1.c3.d3 import adapter as A
 from r1.c3.d3.campaign_chunk import ChunkSpec, run_chunk
 from r1.c3.d3.snapshots import SnapshotRecorder, config_sha256
+from r1.c3.d3.summary import charged_runs_of
 from r1.c3.d3_sidecar import D3SidecarPrior, SidecarLost, SidecarPinMismatch
 from r1.harness import harness_root
 
@@ -251,31 +254,45 @@ class BudgetGuard:
             if limit <= 0 or self.elapsed_hours() + room > limit + 1e-12:
                 raise BudgetStop("pair_hours")
 
-    def charge(self, operation: str, seconds: float) -> None:
+    def charge(self, operation: str, seconds: float, count: int = 1) -> None:
         if not self.enabled:
             return
         self.last_operation_s = max(0.0, float(seconds))
         if operation == "manager_request":
-            self.requests += 1
+            self.requests += int(count)
         elif operation == "worker_run":
-            self.runs += 1
+            self.runs += int(count)
 
 
 class _BudgetedManager:
+    """Check and charge every proposer request (the harness calls ``propose_next_trial``)."""
+
     def __init__(self, inner: Any, guard: BudgetGuard):
         self._inner = inner
         self._guard = guard
+        call = inner.propose_next_trial
+
+        # wraps() keeps the signature: the harness reads it to see whether the manager
+        # takes ``revision_feedback``.
+        @functools.wraps(call)
+        def propose_next_trial(*args, **kwargs):
+            guard.check("manager_request")
+            t0 = time.monotonic()
+            requests = 1
+            try:
+                return call(*args, **kwargs)
+            except Exception as exc:
+                attempts = getattr(exc, "llm_call_attempts", None)
+                if isinstance(attempts, list):
+                    requests = max(1, len(attempts))
+                raise
+            finally:
+                guard.charge("manager_request", time.monotonic() - t0, requests)
+
+        self.propose_next_trial = propose_next_trial
 
     def __getattr__(self, name: str):
         return getattr(self._inner, name)
-
-    def propose(self, *args, **kwargs):
-        self._guard.check("manager_request")
-        t0 = time.monotonic()
-        try:
-            return self._inner.propose(*args, **kwargs)
-        finally:
-            self._guard.charge("manager_request", time.monotonic() - t0)
 
 
 class _SearchLimitWorker:
@@ -364,6 +381,23 @@ class _SearchLimitWorker:
                 return
             time.sleep(0.002)
 
+    def _end_unconfirmed_child(self, pid: int, *, wait_s: float = 5.0) -> bool:
+        """KILL a child whose handshake failed; True once it and its group are gone."""
+        until = time.monotonic() + wait_s
+        reaped = False
+        while True:
+            self._kill_group(pid)
+            if not reaped:
+                try:
+                    reaped = os.waitpid(pid, os.WNOHANG)[0] == pid
+                except ChildProcessError:
+                    reaped = True
+            if reaped and self._group_state(pid) == "empty":
+                return True
+            if time.monotonic() >= until:
+                return False
+            time.sleep(0.005)
+
     def _call_with_deadline(self, method: str, *args, **kwargs):
         before_state = self._picklable_state(self._inner)
         fd, tmp_name = tempfile.mkstemp(prefix="a4-run-", suffix=".pickle")
@@ -443,19 +477,23 @@ class _SearchLimitWorker:
                 pass
             os._exit(0)
         os.close(handshake_w)
+        deadline = started + self._limit_s
         try:
-            handshake = os.read(handshake_r, 32)
+            wait_s = max(0.0, deadline - time.monotonic())
+            ready, _, _ = select.select([handshake_r], [], [], wait_s)
+            handshake = os.read(handshake_r, 32) if ready else b""
         finally:
             os.close(handshake_r)
         if handshake != b"ok":
-            self._reap_without_blocking(pid)
+            # The call may not have its own group: end the child itself and confirm it.
+            ended = self._end_unconfirmed_child(pid)
             try:
                 os.unlink(tmp_name)
             except OSError:
                 pass
-            raise WorkerLimitHit("search run process group could not be created")
+            raise WorkerLimitHit("search run process group could not be created"
+                                 + ("" if ended else "; child end not confirmed"))
 
-        deadline = started + self._limit_s
         timed_out = False
         status = None
         while True:
@@ -750,6 +788,32 @@ def _event_request_count(events: list[dict]) -> int:
     return total
 
 
+def _event_requests_after_last_decision(events: list[dict]) -> int:
+    last = max((i for i, e in enumerate(events) if e.get("event_type") == "control_decision"),
+               default=-1)
+    return _event_request_count(events[last + 1:])
+
+
+def _event_worker_runs(events: list[dict]) -> int:
+    """Charged runs from the event record alone.
+
+    A finished worker step is one run, except an edit rejected before the worker; a verify
+    decision adds two runs per pair.
+    """
+    total = 0
+    for event in events:
+        payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+        etype = event.get("event_type")
+        if etype == "worker_finished":
+            total += 1
+        elif etype == "decision_made":
+            total -= payload.get("failure_category") == "proposal_precondition_failed"
+        elif etype == "control_decision":
+            if payload.get("epoch") == "E2" and payload.get("action") == "verify":
+                total += 2 * A.VERIFY_RUNS
+    return total
+
+
 def _a4_ledger_max_llm_calls(rows: list[dict] | None) -> int | None:
     if rows is None:
         return None
@@ -805,23 +869,28 @@ def measure_spending_and_exposure(campaign_dir: Path | str | None,
     if summary_wr is not None:
         worker_sources["chunk_summary.worker_runs"] = summary_wr
     if events is not None:
-        worker_sources["events.worker_finished"] = sum(
-            1 for event in events if event.get("event_type") == "worker_finished")
+        worker_sources["events.worker_runs"] = _event_worker_runs(events)
     if ledger is not None:
-        worker_sources["campaign_ledger.records"] = len(ledger)
+        try:
+            worker_sources["campaign_ledger.charged_runs"] = sum(charged_runs_of(r) for r in ledger)
+        except (AttributeError, TypeError, ValueError):
+            worker_sources["campaign_ledger.charged_runs"] = None  # malformed: not reconciled
     elif cdir_exists and events is not None:
-        worker_sources["campaign_ledger.records"] = 0
+        worker_sources["campaign_ledger.charged_runs"] = 0
 
     manager_sources: dict[str, int | None] = {}
     if summary_mr is not None:
         manager_sources["chunk_summary.llm_calls"] = summary_mr
     if events is not None:
         manager_sources["events.llm_call_attempts"] = _event_request_count(events)
+    # The action ledger counts requests up to its last row; requests after the last
+    # decision (a lost proposer, a final edit without effect) exist only as events.
     a4_max = _a4_ledger_max_llm_calls(a4_rows) if a4_rows is not None else None
+    tail = _event_requests_after_last_decision(events) if events is not None else 0
     if a4_max is not None:
-        manager_sources["a4_ledger.llm_calls_used"] = a4_max
+        manager_sources["a4_ledger.llm_calls_used"] = a4_max + tail
     elif cdir_exists and events is not None:
-        manager_sources["a4_ledger.llm_calls_used"] = 0
+        manager_sources["a4_ledger.llm_calls_used"] = tail
 
     wr_ok, wr_value = _source_values(worker_sources)
     mr_ok, mr_value = _source_values(manager_sources)
