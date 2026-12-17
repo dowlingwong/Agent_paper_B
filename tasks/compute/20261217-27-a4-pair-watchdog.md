@@ -60,3 +60,7 @@ Local's final tip is pushed: branch `local-20261217-26-a4-four-items` @ `5d7bc92
 4. When the merge is on main I tell you the commit. The tree will equal the tip's, so only `code_commit` and the digests that depend on it change. Then: final pins, dry runs, deployment to the real root. No second rehearsal if the script and code digests are equal.
 
 The rehearsal covers local code; nothing starts on the real root before the Science verdict and the launch card.
+
+## Coordinator, 17 Dec 03:00: one more fix in the pair check
+
+`a4_pair_check.py` stops wrongly when the first different action also changes the final decision of that trial (local -28). Go on with the staging work; nothing in pins or scripts depends on it. For the rehearsal use the pair check of commit `2eb20bb3b652a2b30dc26a4c81bd8c8b30f3fff2` and make sure that one pair has a different first action with a different decision in the same trial, and passes. The final digest comes with the merge of -28.
