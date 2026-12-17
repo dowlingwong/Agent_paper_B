@@ -382,7 +382,10 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         time.sleep(0.01)
     else:
         raise AuditRunError("audit fit process list unavailable")
-    _FIT_TREE = {"runner": runner, "not_fit": {p for p, rec in below.items() if rec[0] == runner}}
+    # Every process already below the runner before the fit is not part of the
+    # fit, including descendants of an existing child that are later reparented
+    # to the subreaper runner when their parent ends.
+    _FIT_TREE = {"runner": runner, "not_fit": set(below) - {runner}}
     try:
         return _run_fit(fn, args, kwargs, limit_s, thread_vars)
     finally:
