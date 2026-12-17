@@ -47,3 +47,13 @@ Evidence folder: the report names `.../evidence/`, the files lie one level highe
 ## Addendum 4, 13:40 CET. Merged
 
 Full suite: 94 failed and 29 errors, the same 123 ids as the base, none new. **fd94713181fc3f564bd269bd7fd29ee731fe45cd is on main.** Pin this commit, not the later head of main, which adds only the confirmation exports. Once the staging rehearsal and the real-worker case pass, refresh the real roots A and B (item 2 of addendum 3) and deliver: pins and first-pair pins, ordered manifest digests, digests of all deployed files, prep and wrapper checks on both roots, the results with numbers. No start on the real roots.
+
+## Addendum 5, 13:56 CET. The failed rehearsals a1 to a3, read by me
+
+- a1 (151 of 152): the plant script looked for the text line of the former `proc_stat`. Test script only.
+- a2 and a3, `fault_once`: scan limit 1.0 s or kill wait 1.6 s in the test against 5 s and 10 s in production, on a host with load 16 to 24 (a start of Python takes a second or more; the scan itself takes 0.02 s over 1,903 processes). Your wider windows in a4 are right, as long as they stay at or below the production values.
+- a3, `planted_descendant_limit_enforced`: the test left 3.6 s between the watchdog's deadline and the new cutoff. The watchdog had not finished; the cutoff ended the job. That is correct behaviour with a wrong expectation. In production 360 s lie between them, against at most 130 s needed. If it returns, give this case a margin of 20 s (12 s between); change nothing in the scripts.
+
+Report all attempts with these causes. After a cutoff the start records of the services stay open until the stop script has run; keep it so, the raw records are not rewritten. The cost table charges up to the cutoff in the scope record.
+
+If a4 passes: real-worker case, then the refresh of both roots, as in addendum 4. One window change in a test needs no new full rehearsal if only that case is repeated and passes.
