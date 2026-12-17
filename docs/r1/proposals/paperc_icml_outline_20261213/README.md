@@ -1,16 +1,23 @@
 # When Is Looking Ahead Worth It?
 
-**Paper C · ICML argument outline · 13 December 2026 · writer/20261213-27**
+**Paper C · ICML argument outline · 17 December 2026 · writer/20261217-44**
 
 **When does looking ahead help?** In synthetic worlds, a rule trained on
 noisy clues improved a single decision when one mechanism shaped later
 search. With opposing mechanisms the interval included zero. With no
 mechanism the rule caused harm. On digits, the fitted rule recommended
 keeping all 15 late candidates. That stopped the real study before any
-fresh test. We have no whole-policy result (Q1) or comparison of learning
-methods (Q3).
+fresh test. The [exact controls](exact-controls.tex) compare timing policies
+on a fixed grid. We have no live search result for Q1 or comparison of
+learning methods for Q3.
 The [theory](theory.tex) awaits proof review. The [development reading](previews.tex)
 keeps the unmeasured outcomes separate.
+
+For the timing comparison on page 3, use the one-page section above
+with `booktabs` and `tabularx`. The [corrected report](../../reports/paperc_exact_controls_20261217/score/REPORT.md)
+and [released values](../../reports/paperc_exact_controls_20261217/score/result.json)
+support separate endpoints under the [Science verdict](https://github.com/dowlingwong/Agent_paper_B/blob/b5f01d374342ff4224f033e940fd72581ce18acc/reports/20261217-paperc-exact-controls-stage-v2/SCIENCE_RESULT_VERDICT.md)
+(ACCEPT, limited support). The digits study stays closed. Fresh estimates remain unmeasured.
 
 ## Page 1 · Would you keep this edit?
 

@@ -1,0 +1,109 @@
+% Paper C only. Requires booktabs and tabularx.
+% Science 20261217-c-exact-controls-result-v1, ACCEPT with limited support.
+\section{Should we wait to use our one planner call?}
+\label{sec:exact-controls}
+
+On modified ToySGD, waiting for a warning sign reduced
+final loss more than calling the planner at the first opportunity.
+On OneMax the two rules tied exactly.
+
+We evaluated every case on a fixed grid with known dynamics.
+Greedy maximizes immediate progress. A rolling planner
+looks two steps ahead at each opportunity. A timing rule may call that planner at most once.
+Greedy acts otherwise. Gains over greedy measure extra final fitness on
+OneMax and reductions in final loss on ToySGD.
+Table~\ref{tab:exact-controls} gives separate tests.
+We report no sampling intervals because we covered the
+entire grid.
+
+\begin{table}[ht]
+\caption{Exact controls, with rounded values. Each row stands
+alone. For timing, the first flagged call must beat all five
+controls strictly.}
+\label{tab:exact-controls}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Test & Result on the fixed grid \\
+\midrule
+LeadingOnes & Greedy optimal in all 12 configurations.
+No flags or gaps to test. \\
+Gap identity & Visit-weighted action gaps sum to regret.
+Zero failures. \\
+\midrule
+OneMax conflicts & Full vs. restricted flip radii, 49 vs. 4.
+Mean fractions 0.05575 vs. 0.00253. \\
+OneMax rolling & Mean gain 0.01693 across all 12
+configurations. Zero with restricted radii. \\
+OneMax first gap & Initial share 100\%. One correction
+recovers 54.116\% (full radii). \\
+ToySGD reversals & 20 predicted, 22 actual. Five misses
+and three false alarms vs. 22 errors predicting none. \\
+\midrule
+Q2 OneMax & Flagged gain 0.00226 vs. 0.00148 blind. \\
+Q2 ToySGD & Flagged gain 0.00677 vs. 0.00566 blind. \\
+Q1 OneMax & \textbf{Withheld.} Exact tie at 0.01048
+with the first eligible call. \\
+Q1 ToySGD & Beats all five controls. Gain 0.01305
+vs. 0.01200 at first eligibility. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Why one correction falls short.}
+A strict conflict occurs when no greedy action is optimal
+for the remaining horizon. We counted each score and budget
+pair once and weighted configurations equally within each
+radius set. In all six full-radius OneMax configurations,
+the initial decision accounts for all expected regret when
+we weight each decision by how often greedy visits it. An optimal first move changes which
+states greedy visits later. Greedy can lose again there,
+so correcting the first move recovers only about 54\% of
+pooled regret.
+
+On ToySGD, a reversal means that the optimal first learning
+rate differs from the greedy rate. There were no ties for the
+optimal first rate. With reversals in 22 of 32 cells, always
+predicting none is a weak baseline. The rolling planner lost
+to greedy in six cells and tied in seven.
+
+\paragraph{Where does a call help (Q2)?}
+At each decision with at least two steps left, we compared
+one planner call followed by greedy with greedy throughout.
+We weighted gains and losses by how often greedy reached
+each decision. In both tasks, the signed contribution of
+flagged decisions exceeded that of a blind rule with the
+same expected number of calls at active decisions. Both tasks had flagged and
+unflagged active decisions. Using all slots instead
+of active decisions gave the same benchmarks to five
+decimal places.
+
+On OneMax the rule flags a score $i$ on a string of length
+$n$ when $|2i-n|\leq n/5$. The result confirms a window
+known from the problem structure. Greedy and the
+planner agree on about 96\% of the flagged mass. On ToySGD
+the rule flags a decision if the momentum term after the
+proposed greedy update exceeds the remaining distance to
+the optimum in magnitude. Harmful switches account
+for 12.5\% of all weighted slots and about 27.1\% of flagged mass.
+
+\paragraph{When should we call (Q1)?}
+We called the planner at the first flagged decision, if any.
+The five controls used greedy throughout or called the
+planner at the first eligible decision, at a fixed midpoint,
+at a uniformly chosen time or when the two best immediate
+values first came close. On OneMax, waiting cut expected
+calls from 1.00 to 0.71 but could not break the tie in gain. ToySGD supports waiting only against
+these five controls.
+
+\paragraph{Scope.}
+The grid separates cases where greedy suffices from cases
+where a fixed rule locates useful calls (Q2). Testing when
+to spend one call (Q1) gives a different answer on each task.
+We did not test whether Kev can identify these decisions
+or whether learning from trajectories beats strong alternatives
+(Q3). These discrete comparisons establish no continuous
+boundary or universally best timing. They support no
+inference about live search or Paper~B.
