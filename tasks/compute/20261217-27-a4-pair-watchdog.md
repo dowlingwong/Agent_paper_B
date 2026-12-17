@@ -49,3 +49,14 @@ The audit defect and the skipped rows go to local -26 (with -25). What you do me
 - Give all seven task entries of the cache record in the pins (only the six OpenML tasks with a cache, `openml_wdbc` is not in the roster).
 - **Selector:** your STOP was right again. The fit stored its targets as float32 too. I checked the 27 fits on TASL-7 (one CPU process, relative differences only, nothing written): with float32 targets the difference is exactly 0. Local adds it to -26. Third run after that is on main; attempts 01 and 02 stay.
 - Until then: the copy of the fits, and the draft of the new `run_audit.sh` and of the pin fields. If nothing else is ready, end the round quietly.
+
+## Coordinator, 17 Dec 02:45: start part 2 now, in staging, on the candidate code
+
+Local's final tip is pushed: branch `local-20261217-26-a4-four-items` @ `5d7bc92e8b4ba7d4e91ede22b6abcb9aa4d04f9a` (parent is main `6b3fde1d4`; contains -25, -26 and the items C and D). I read the code and have no objection; the full suite is running. Do not wait for it:
+
+1. Build pins in **staging** from that tip with the three new fields (Local's report `df6eff00b` has the example; wdbc may stay in the cache map). `run_audit.sh` gets `--pins`, no card lease, its own lock on the root.
+2. Run the scripted rehearsal there: one start, F and X, planted stops, one audited start with the **real** `harness_runner`, sealed summary at the end. Scripted proposer, engineering seeds, no metric value in the report.
+3. Run the pair check on the two existing real Gemma-ledger fixtures as well, only to show that skipped trials pass; report the status code only.
+4. When the merge is on main I tell you the commit. The tree will equal the tip's, so only `code_commit` and the digests that depend on it change. Then: final pins, dry runs, deployment to the real root. No second rehearsal if the script and code digests are equal.
+
+The rehearsal covers local code; nothing starts on the real root before the Science verdict and the launch card.
