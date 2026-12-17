@@ -372,3 +372,42 @@ def test_planted_lower_error_setting_can_have_lower_utility_and_criteria_differ(
     assert out["selected"]["Kev-Pred"] == "lr=1e-05"
     assert out["selected"]["Kev-Decision"] == "lr=3e-05"
     assert out["selected"]["same_setting"] is False
+
+def test_card23_stored_precision_is_recomputed_without_renormalisation_and_planted_change_refused(tmp_path):
+    # A 12-bin vector with a float32-rounding sum offset of about 1.6e-7, like the
+    # stored fit predictions, and a soft target whose RPS is about 1e-3.
+    scale = 1.0 + 1.5857108337513637e-07
+    p = [x * scale for x in [0.01] + [0.0] * 9 + [0.01, 0.98]]
+    y = [0.02] + [0.0] * 9 + [0.175, 0.805]
+    raw = float(metrics.mean_rps(np.asarray([p], float), np.asarray([y], float)))
+    norm = float(metrics.mean_rps(np.asarray([p], float) / np.sum(p), np.asarray([y], float)))
+    rel = (norm - raw) / raw
+    assert sum(p) - 1.0 > 1e-7 and sum(p) - 1.0 < 1e-6
+    assert 1.0e-8 < rel < 1.2e-8  # same size and direction as the observed 1.1e-8 inconsistency
+    # Before the fix the loader recomputed on _dist12's renormalised vector and refused.
+
+    def rows_override(fold):
+        rows = []
+        for task in TASKS:
+            for j in (0, 1):
+                row = _row(fold, task, j)
+                row["soft"] = list(y)
+                rows.append(row)
+        return rows
+
+    def pred_fn(fold, lr, seed, row):
+        return list(p)
+
+    root, fit_dirs = _build(tmp_path, rows_override=rows_override, pred_fn=pred_fn)
+    out = K.load_selector_inputs(root, fit_dirs)
+    assert out["metadata"]["fit_count"] == 12
+
+    # One probability changed by 1e-6 in one row is still refused.
+    target = fit_dirs[0]
+    pred_path = target / "heldout_predictions.jsonl"
+    recs = [json.loads(line) for line in pred_path.read_text().splitlines()]
+    recs[0]["probabilities"][0] -= 1.0e-6
+    _write_jsonl(pred_path, recs)
+    with pytest.raises(K.SelectorLoadError, match="heldout check"):
+        K.load_selector_inputs(root, fit_dirs)
+
