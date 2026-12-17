@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**17 Dec 02:41 — local df6eff00b read:** its tip d0d69ae29 is superseded by 5d7bc92e8 (items C and D added; code read, no objection; 192-ID suite running). Merge that tip only. Compute builds pins and rehearses in staging on it meanwhile. Draft of stage v4 in `reports/20261217-4a-pilot-stage-v4/`, open fields marked TBD.
+
 **17 Dec 02:11 — local -25 accepted, research main 6b3fde1d4** (tree equal to the tested one, 192 = 192, D8 ok; this suite covers -23 too). Audit fit in the released environment: 1.58 CPU-s, 0.74 CPU-hours for the plan of 1,680 against 4.3; host deepthought. Selector second run STOP, no ranking: the fit stored targets as float32 as well; checked on all 27 fits by relative differences only, exact agreement with float32 targets. Local -26 carries the last changes before v4.
 
 **17 Dec 01:42 — a check with the real worker found that every §4A audit fit would have been refused** (no expected worker passed; scripted tests had a fake runner). Also missing against the released D.3 audit: one thread per fit and a pinned data cache. Local -26. No campaign was started, nothing is lost. Local -23 accepted, main 7ca6d3a60: 192 = 192 on its own tip; on the merged tree 105 affected tests and D8; the full suite of the merged tree comes with local -25/-26. The selector may run again.

@@ -1,0 +1,1749 @@
+Excerpts at commit 5d7bc92e8b4ba7d4e91ede22b6abcb9aa4d04f9a. Full files on main.
+
+##### a4_pair_check.py lines 258-278
+def _event_proposer_seeds(cdir: Path) -> dict[int, list[int]]:
+    path = cdir / "events.jsonl"
+    if not path.exists():
+        return {}
+    events = _jsonl(path, "campaign events")
+    found: dict[int, list[int]] = {}
+    for event in events:
+        event_type = event.get("event_type")
+        if event_type not in ("llm_call", "llm_call_failed"):
+            continue
+        trial = _event_trial_index(event)
+        if trial is None:
+            raise PairCheckError("missing_field", "proposer event trial missing")
+        payload = event.get("payload")
+        seed = payload.get("seed") if isinstance(payload, Mapping) else None
+        if not _is_int(seed):
+            raise PairCheckError("proposer_seed_missing",
+                                 "proposer request event has no recorded seed",
+                                 row=trial, field="seed")
+        found.setdefault(trial, []).append(int(seed))
+    return found
+
+##### a4_pair_check.py lines 325-429
+def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
+              start: Mapping[str, Any], terminal: Mapping[str, Any] | None) -> dict[str, Any]:
+    digest = _start_digest(cdir, terminal)
+    seeds = _seed_fields(manifest, start, cdir, terminal)
+    ledger_path = cdir / "a4_ledger.jsonl"
+    trials_path = cdir / "ledger.jsonl"
+    status = str((terminal or {}).get("status") or "")
+    if ledger_path.is_file():
+        raw_rows = _jsonl(ledger_path, "a4 ledger")
+    elif status and status != "COMPLETE":
+        raw_rows = []
+    else:
+        raise PairCheckError("ledger_unreadable", "a4_ledger.jsonl missing")
+    if trials_path.is_file():
+        trial_rows = _jsonl(trials_path, "campaign ledger")
+    elif status and status != "COMPLETE":
+        trial_rows = []
+    else:
+        raise PairCheckError("ledger_unreadable", "ledger.jsonl missing")
+
+    a4_rows: list[dict[str, Any]] = []
+    seen_epochs: set[tuple[int, str]] = set()
+    for index, wrapper in enumerate(raw_rows):
+        record = wrapper.get("record")
+        if not isinstance(record, Mapping):
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: no record")
+        hist = record.get("prefix_sha256")
+        prop = record.get("proposal_sha256")
+        if hist is None or prop is None:
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: digest missing")
+        if not _is_digest(hist) or not _is_digest(prop):
+            raise PairCheckError("invalid_field", f"a4 ledger row {index}: digest invalid")
+        randomization = record.get("randomization")
+        if not isinstance(randomization, Mapping):
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: randomization missing")
+        action = randomization.get("action_selected")
+        epoch = randomization.get("epoch")
+        trial = randomization.get("request_index")
+        if not isinstance(action, str) or not action:
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: action missing")
+        if not isinstance(epoch, str) or not epoch:
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: epoch missing")
+        if not _is_int(trial) or trial <= 0:
+            raise PairCheckError("missing_field", f"a4 ledger row {index}: request_index missing")
+        key = (trial, epoch)
+        if key in seen_epochs:
+            raise PairCheckError("duplicate_row", "duplicate trial/epoch row in a4 ledger",
+                                 row=trial, field=f"duplicate_{epoch}")
+        seen_epochs.add(key)
+        a4_rows.append({"index": index, "trial": trial, "epoch": epoch, "action": action,
+                        "history": hist, "proposal": prop})
+
+    event_seeds = _event_proposer_seeds(cdir)
+    ledger_by_trial: dict[int, dict[str, Any]] = {}
+    for row in trial_rows:
+        trial = row.get("budget_index")
+        if not _is_int(trial) or trial <= 0:
+            raise PairCheckError("missing_field", "ledger row budget_index missing")
+        if trial in ledger_by_trial:
+            raise PairCheckError("invalid_field", "duplicate ledger trial")
+        decision = row.get("decision")
+        if not isinstance(decision, str) or not decision:
+            raise PairCheckError("missing_field", "ledger decision missing")
+        if trial in event_seeds:
+            proposer_seeds = list(event_seeds[trial])
+        else:
+            proposer_seed = _manager_seed(row)
+            if proposer_seed is None:
+                raise PairCheckError("proposer_seed_missing",
+                                     "proposer request seed not recorded",
+                                     row=trial, field="proposer_seed")
+            proposer_seeds = [proposer_seed]
+        worker_seeds = _worker_seed_rows(row)
+        for value in worker_seeds:
+            # Recorded worker/verify seeds must match the static recorded seeds.
+            if isinstance(value, int) and not isinstance(value, bool):
+                if value not in (seeds["start_seed"], seeds["verify_seed_base"]):
+                    # verify seeds follow verify_seed_base + 10*budget_index + pair; any other
+                    # recorded seed is unexpected and fails closed.
+                    if not (value >= seeds["verify_seed_base"] and value < seeds["verify_seed_base"] + 10_000):
+                        raise PairCheckError("worker_seed_mismatch", "recorded worker seed differs")
+            elif isinstance(value, str) and value.isdigit():
+                if int(value) not in (seeds["start_seed"], seeds["verify_seed_base"]):
+                    raise PairCheckError("worker_seed_mismatch", "recorded worker seed differs")
+            else:
+                raise PairCheckError("worker_seed_mismatch", "recorded worker seed invalid")
+        verify_seeds = None
+        verify_metrics = None
+        extra = row.get("extra")
+        if isinstance(extra, Mapping):
+            control = extra.get("control")
+            if isinstance(control, Mapping) and isinstance(control.get("verify"), Mapping):
+                verify = control["verify"]
+                vs = verify.get("seeds")
+                if isinstance(vs, list):
+                    verify_seeds = list(vs)
+                verify_metrics = {field: verify.get(field, _MISSING)
+                                  for field in ("candidate_metrics", "incumbent_metrics")}
+        ledger_by_trial[trial] = {"decision": _norm_decision(decision),
+                                  "proposer_seeds": proposer_seeds,
+                                  "verify_seeds": verify_seeds,
+                                  "verify_metrics": verify_metrics,
+                                  "measurement": _measurement_of(row)}
+    return {"arm": arm, "start_digest": digest, "seeds": seeds,
+            "a4_rows": a4_rows, "ledger": ledger_by_trial}
+
+##### a4_pair_check.py lines 432-577
+def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Return (status, private details) for one F/X pair."""
+    private: dict[str, Any] = {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
+                               "field": None}
+    if a["start_digest"] != b["start_digest"]:
+        return "start_digest_mismatch", {**private, "field": "start_digest"}
+    if a["seeds"]["start_seed"] != b["seeds"]["start_seed"] or \
+            a["seeds"]["repetition"] != b["seeds"]["repetition"]:
+        return "worker_seed_mismatch", {**private, "field": "worker_seed"}
+    if a["seeds"]["verify_seed_base"] != b["seeds"]["verify_seed_base"] or \
+            a["seeds"]["verify_split_policy"] != b["seeds"]["verify_split_policy"]:
+        return "split_seed_mismatch", {**private, "field": "split_seed"}
+
+    rows_a = a["a4_rows"]
+    rows_b = b["a4_rows"]
+    by_key_a = {(r["trial"], r["epoch"]): r for r in rows_a}
+    by_key_b = {(r["trial"], r["epoch"]): r for r in rows_b}
+    trials = sorted(set(a["ledger"]) | set(b["ledger"]))
+    # A trial that exists in only one campaign ends the common part (an early-ended
+    # campaign is compared over what both recorded).
+    common_trials = sorted(set(a["ledger"]) & set(b["ledger"]))
+    divergence = None
+    checked_trials: list[int] = []
+    max_trial = max(common_trials) if common_trials else 0
+    for trial in range(1, max_trial + 1):
+        la = a["ledger"].get(trial)
+        lb = b["ledger"].get(trial)
+        if la is None or lb is None:
+            # One side ended early before this trial: common part ends here.
+            break
+        checked_trials.append(trial)
+        for epoch in ("E0", "E1", "E2"):
+            ra = by_key_a.get((trial, epoch))
+            rb = by_key_b.get((trial, epoch))
+            if ra is None and rb is None:
+                continue
+            if ra is None or rb is None:
+                return "missing_field", {**private, "row": trial, "kind": "missing_action_row",
+                                         "field": "a4_row"}
+            if ra["history"] != rb["history"]:
+                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+                return "history_mismatch", {**private, "row": ra["index"],
+                                            "kind": _kind, "field": "history"}
+            if ra["proposal"] != rb["proposal"]:
+                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+                return "proposal_mismatch", {**private, "row": ra["index"],
+                                             "kind": _kind, "field": "proposal"}
+            if la["proposer_seeds"] != lb["proposer_seeds"]:
+                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+                return "proposer_seed_mismatch", {**private, "row": ra["index"],
+                                                  "kind": _kind,
+                                                  "field": "proposer_seed"}
+            if divergence is None and ra["action"] != rb["action"]:
+                divergence = {"kind": "execute_action", "row": ra["index"],
+                              "trial": trial, "epoch": epoch}
+                break
+        if divergence is not None:
+            break
+        if la["decision"] != lb["decision"]:
+            divergence = {"kind": "keep_decision", "row": trial, "trial": trial}
+            break
+
+    # Compare all common rows up to the divergence.  For an action divergence the
+    # divergence row itself must still have equal pre-action inputs; a keep divergence
+    # includes all action rows of that trial.
+    if divergence is None:
+        limit_trial = max_trial
+    else:
+        limit_trial = divergence["trial"]
+    for trial in range(1, limit_trial + 1):
+        la = a["ledger"].get(trial)
+        lb = b["ledger"].get(trial)
+        if la is None or lb is None:
+            break
+        if divergence is None and la["decision"] != lb["decision"]:
+            return "pair_identity_mismatch", {**private, "row": trial,
+                                              "kind": "keep_decision",
+                                              "field": "keep_decision"}
+        if divergence is not None and divergence["kind"] == "keep_decision" \
+                and divergence["trial"] == trial:
+            pass  # this keep decision is the allowed divergence
+        elif la["decision"] != lb["decision"]:
+            return "pair_identity_mismatch", {**private, "row": trial,
+                                              "kind": "keep_decision",
+                                              "field": "keep_decision"}
+        action_divergence_trial = bool(
+            divergence is not None and divergence["kind"] == "execute_action"
+            and divergence["trial"] == trial)
+        for epoch in ("E0", "E1", "E2"):
+            if action_divergence_trial:
+                order = {"E0": 0, "E1": 1, "E2": 2}
+                if order[epoch] > order.get(str(divergence.get("epoch")), 2):
+                    continue
+            ra = by_key_a.get((trial, epoch))
+            rb = by_key_b.get((trial, epoch))
+            if ra is None or rb is None:
+                continue
+            if ra["history"] != rb["history"]:
+                return "history_mismatch", {**private, "row": ra["index"],
+                                            "kind": divergence["kind"] if divergence else "common",
+                                            "field": "history"}
+            if ra["proposal"] != rb["proposal"]:
+                return "proposal_mismatch", {**private, "row": ra["index"],
+                                             "kind": divergence["kind"] if divergence else "common",
+                                             "field": "proposal"}
+            if la["proposer_seeds"] != lb["proposer_seeds"]:
+                return "proposer_seed_mismatch", {**private, "row": ra["index"],
+                                                  "kind": divergence["kind"] if divergence else "common",
+                                                  "field": "proposer_seed"}
+            if not action_divergence_trial and la["verify_seeds"] != lb["verify_seeds"]:
+                return "split_seed_mismatch", {**private, "row": ra["index"],
+                                               "kind": divergence["kind"] if divergence else "common",
+                                               "field": "split_seed"}
+        skip_measurement = bool(
+            action_divergence_trial and str(divergence.get("epoch")) != "E2")
+        if not skip_measurement:
+            ma = la.get("measurement") or {}
+            mb = lb.get("measurement") or {}
+            for field in MEASUREMENT_FIELDS:
+                va = ma.get(field, _MISSING)
+                vb = mb.get(field, _MISSING)
+                if va is _MISSING or vb is _MISSING or va != vb:
+                    return "measurement_mismatch", {
+                        **private, "row": trial, "kind": "measurement", "field": field}
+            # failure_category is overwritten by the keep decision on valid runs
+            # (e.g. degraded_metric on discard), so only a non-success/invalid run
+            # compares it as part of the crash/failure state.
+            if ma.get("execution_status") != "success" or ma.get("validity_status") != "valid":
+                va = ma.get("failure_category", _MISSING)
+                vb = mb.get("failure_category", _MISSING)
+                if va is _MISSING or vb is _MISSING or va != vb:
+                    return "measurement_mismatch", {
+                        **private, "row": trial, "kind": "measurement",
+                        "field": "failure_category"}
+            vma = la.get("verify_metrics")
+            vmb = lb.get("verify_metrics")
+            if vma is not None and vmb is not None:
+                for field in ("candidate_metrics", "incumbent_metrics"):
+                    va = vma.get(field, _MISSING)
+                    vb = vmb.get(field, _MISSING)
+                    if va is _MISSING or vb is _MISSING or va != vb:
+                        return "measurement_mismatch", {
+                            **private, "row": trial, "kind": "measurement", "field": field}
+    if divergence is not None:
+        private = {**private, "row": divergence["row"], "kind": divergence["kind"]}
+    return "pass", private
+
+##### a4_campaign_runner.py lines 281-568
+class _SearchLimitWorker:
+    """Wrap a worker with a hard wall-clock limit measured by this wrapper.
+
+    Each ``run_trial`` / ``run_trial_at_seed`` call runs in its own child process
+    group.  The parent measures wall clock with ``time.monotonic``; a call that has
+    not returned within ``limit_s`` is ended by killing its process group and raises
+    ``WorkerLimitHit``.  A late success and a late exception also raise
+    ``WorkerLimitHit``.  No failure-message text and no private worker attribute is
+    trusted or modified.
+    """
+
+    def __init__(self, inner: Any, limit_s: float | None = None):
+        self._inner = inner
+        self._limit_s = float(SEARCH_RUN_LIMIT_S if limit_s is None else limit_s)
+        if not math.isfinite(self._limit_s) or self._limit_s <= 0:
+            raise RunnerError("search run limit must be positive and finite")
+
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+    def _kill_group(self, pid: int) -> None:
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+
+    @staticmethod
+    def _group_state(pid: int) -> str:
+        """Return 'empty', 'alive', or 'uncertain' for process group *pid*."""
+        try:
+            os.killpg(int(pid), 0)
+            return "alive"
+        except ProcessLookupError:
+            return "empty"
+        except (PermissionError, OSError):
+            return "uncertain"
+
+    @staticmethod
+    def _picklable_state(obj: Any) -> dict:
+        state: dict = {}
+        try:
+            raw = dict(vars(obj))
+        except TypeError:
+            return state
+        for key, value in raw.items():
+            if key.startswith("__"):
+                continue
+            try:
+                pickle.dumps(value)
+            except Exception:
+                continue
+            state[key] = value
+        return state
+
+    @staticmethod
+    def _apply_state(obj: Any, before: Mapping[str, Any], after: Mapping[str, Any]) -> None:
+        try:
+            current = vars(obj)
+        except TypeError:
+            return
+        for key, value in after.items():
+            if key not in before:
+                current[key] = value
+                continue
+            old = before[key]
+            try:
+                same = bool(old == value)
+            except Exception:
+                same = False
+            if not same:
+                current[key] = value
+
+    def _reap_without_blocking(self, pid: int, *, tries: int = 25) -> None:
+        for _ in range(tries):
+            try:
+                done, _status = os.waitpid(pid, os.WNOHANG)
+            except ChildProcessError:
+                return
+            if done == pid:
+                return
+            time.sleep(0.002)
+
+    def _call_with_deadline(self, method: str, *args, **kwargs):
+        before_state = self._picklable_state(self._inner)
+        fd, tmp_name = tempfile.mkstemp(prefix="a4-run-", suffix=".pickle")
+        os.close(fd)
+        handshake_r, handshake_w = os.pipe()
+        started = time.monotonic()
+        try:
+            pid = os.fork()
+        except OSError:
+            os.close(handshake_r)
+            os.close(handshake_w)
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise RunnerError("worker call process could not be created")
+        if pid == 0:
+            os.close(handshake_r)
+            try:
+                os.setsid()
+            except OSError:
+                try:
+                    os.write(handshake_w, b"setsid_fail")
+                except OSError:
+                    pass
+                os._exit(1)
+            try:
+                os.write(handshake_w, b"ok")
+            except OSError:
+                pass
+            os.close(handshake_w)
+            try:
+                result = getattr(self._inner, method)(*args, **kwargs)
+                after = self._picklable_state(self._inner)
+                payload: tuple = ("ok", result, after)
+                try:
+                    pickle.dumps(payload)
+                except Exception:
+                    payload = ("ok_unpicklable", type(result).__name__)
+            except BaseException as exc:  # noqa: BLE001 - propagated to the parent
+                after = self._picklable_state(self._inner)
+                try:
+                    payload = ("err", exc, after)
+                    pickle.dumps(payload)
+                except Exception:
+                    attrs: dict = {}
+                    status = getattr(exc, "status_code", None)
+                    if isinstance(status, int) and not isinstance(status, bool):
+                        attrs["status_code"] = status
+                    response = getattr(exc, "response", None)
+                    rstatus = getattr(response, "status_code", None)
+                    if isinstance(rstatus, int) and not isinstance(rstatus, bool):
+                        attrs["response_status_code"] = rstatus
+                    stop_cls = getattr(exc, "stop_class", None)
+                    if isinstance(stop_cls, str) and stop_cls.strip():
+                        attrs["stop_class"] = stop_cls.strip()
+                    attempts = getattr(exc, "llm_call_attempts", None)
+                    if isinstance(attempts, list):
+                        safe_attempts = []
+                        for attempt_row in attempts:
+                            if isinstance(attempt_row, Mapping):
+                                row = {k: v for k, v in attempt_row.items()
+                                       if isinstance(k, str) and isinstance(v, (str, int, float, bool, type(None)))}
+                                safe_attempts.append(row)
+                        attrs["llm_call_attempts"] = safe_attempts
+                    try:
+                        payload = ("err_proxy", type(exc).__name__, str(exc), attrs, after)
+                        pickle.dumps(payload)
+                    except Exception:
+                        payload = ("err_unpicklable", type(exc).__name__, str(exc))
+            try:
+                with open(tmp_name, "wb") as fh:
+                    pickle.dump(payload, fh, protocol=pickle.HIGHEST_PROTOCOL)
+                    fh.flush()
+                    os.fsync(fh.fileno())
+            except BaseException:
+                pass
+            os._exit(0)
+        os.close(handshake_w)
+        try:
+            handshake = os.read(handshake_r, 32)
+        finally:
+            os.close(handshake_r)
+        if handshake != b"ok":
+            self._reap_without_blocking(pid)
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise WorkerLimitHit("search run process group could not be created")
+
+        deadline = started + self._limit_s
+        timed_out = False
+        status = None
+        while True:
+            try:
+                done_pid, status = os.waitpid(pid, os.WNOHANG)
+            except ChildProcessError:
+                done_pid, status = pid, 0
+                break
+            now = time.monotonic()
+            if done_pid == pid:
+                break
+            if now >= deadline:
+                timed_out = True
+                self._kill_group(pid)
+                self._reap_without_blocking(pid)
+                break
+            time.sleep(min(0.005, max(0.0, deadline - now)))
+        elapsed = time.monotonic() - started
+        after_deadline = timed_out or elapsed > self._limit_s or time.monotonic() >= deadline
+
+        state = self._group_state(pid)
+        survivor = state == "alive" or state == "uncertain"
+        if survivor:
+            self._kill_group(pid)
+            self._reap_without_blocking(pid)
+            end_state = self._group_state(pid)
+            for _ in range(50):
+                if end_state == "empty":
+                    break
+                time.sleep(0.002)
+                end_state = self._group_state(pid)
+            if end_state != "empty":
+                # The end of the process group could not be confirmed: STOP.
+                try:
+                    os.unlink(tmp_name)
+                except OSError:
+                    pass
+                if after_deadline:
+                    raise WorkerLimitHit(f"search run process group did not terminate after {self._limit_s:g}s")
+                raise ScienceStop(DEFAULT_UNCLASSIFIED_STOP_CLASS,
+                                  "worker process group could not be terminated")
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            if after_deadline:
+                raise WorkerLimitHit(f"search run exceeded {self._limit_s:g}s wall clock")
+            raise ScienceStop(DEFAULT_UNCLASSIFIED_STOP_CLASS,
+                              "worker call left processes alive in its group")
+
+        try:
+            raw = Path(tmp_name).read_bytes()
+        except OSError:
+            raw = b""
+        finally:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+        if timed_out or elapsed > self._limit_s:
+            raise WorkerLimitHit(f"search run exceeded {self._limit_s:g}s wall clock")
+        if not raw:
+            raise RunnerError(f"worker call {method} ended without a result")
+        try:
+            payload = pickle.loads(raw)
+        except Exception as exc:
+            raise RunnerError(f"worker call {method} returned an unreadable result") from exc
+        if not isinstance(payload, tuple) or not payload:
+            raise RunnerError("worker call returned an invalid payload")
+        kind = payload[0]
+        if kind == "ok":
+            if len(payload) > 2 and isinstance(payload[2], Mapping):
+                self._apply_state(self._inner, before_state, payload[2])
+            return payload[1]
+        if kind == "ok_unpicklable":
+            raise RunnerError(f"worker call {method} returned an unpicklable {payload[1]}")
+        if kind == "err":
+            if len(payload) > 2 and isinstance(payload[2], Mapping):
+                self._apply_state(self._inner, before_state, payload[2])
+            exc = payload[1]
+            if isinstance(exc, BaseException):
+                raise exc
+            raise RunnerError("worker call returned an invalid exception object")
+        if kind == "err_proxy":
+            name, text, attrs = str(payload[1]), str(payload[2]), payload[3]
+            if len(payload) > 4 and isinstance(payload[4], Mapping):
+                self._apply_state(self._inner, before_state, payload[4])
+            cls = type(name, (Exception,), {})
+            exc = cls(text)
+            if isinstance(attrs, Mapping):
+                if "status_code" in attrs:
+                    setattr(exc, "status_code", attrs["status_code"])
+                if "response_status_code" in attrs:
+                    exc.response = type("Response", (), {"status_code": attrs["response_status_code"]})()
+                if "llm_call_attempts" in attrs:
+                    setattr(exc, "llm_call_attempts", attrs["llm_call_attempts"])
+                if "stop_class" in attrs:
+                    setattr(exc, "stop_class", attrs["stop_class"])
+            raise exc
+        if kind == "err_unpicklable":
+            raise RunnerError(f"worker call raised {payload[1]}: {payload[2]}")
+        raise RunnerError("worker call returned an unknown payload")
+
+    def run_trial(self, *args, **kwargs):
+        return self._call_with_deadline("run_trial", *args, **kwargs)
+
+    def run_trial_at_seed(self, *args, **kwargs):
+        if not hasattr(self._inner, "run_trial_at_seed"):
+            raise AttributeError("run_trial_at_seed")
+        return self._call_with_deadline("run_trial_at_seed", *args, **kwargs)
+
+##### a4_audit_runner.py lines 183-364
+def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
+                      thread_vars: Mapping[str, str] | None = None) -> dict:
+    """Run one fit in its own process group under a hard CPU limit.
+
+    Returns {"kind": "ok"|"error"|"limit", "value": result|exception, "cpu_seconds": float}.
+    """
+    fd, tmp_name = tempfile.mkstemp(prefix="a4-audit-", suffix=".pickle")
+    os.close(fd)
+    rfd, wfd = os.pipe()
+    try:
+        pid = os.fork()
+    except OSError as exc:
+        os.close(rfd)
+        os.close(wfd)
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise AuditRunError("audit fit process could not be created") from exc
+    if pid == 0:
+        os.close(rfd)
+        try:
+            os.setsid()
+        except OSError:
+            try:
+                os.write(wfd, b"setsid_fail")
+            except OSError:
+                pass
+            os._exit(1)
+        try:
+            os.write(wfd, b"ok")
+        except OSError:
+            pass
+        os.close(wfd)
+        backstop = max(1, int(math.ceil(float(limit_s))))
+        try:
+            resource.setrlimit(resource.RLIMIT_CPU, (backstop, backstop))
+        except (ValueError, OSError):
+            pass
+        if thread_vars is not None:
+            os.environ.update({str(k): str(v) for k, v in thread_vars.items()})
+        try:
+            payload = ("ok", fn(*args, **kwargs))
+            try:
+                pickle.dumps(payload)
+            except Exception:
+                payload = ("error", "AuditRunError", "audit fit result is not picklable", None)
+        except BaseException as exc:  # noqa: BLE001 - propagate to parent
+            payload = ("error", type(exc).__name__, str(exc),
+                       getattr(exc, "stop_class", None))
+        try:
+            with open(tmp_name, "wb") as fh:
+                pickle.dump(payload, fh, protocol=pickle.HIGHEST_PROTOCOL)
+                fh.flush()
+                os.fsync(fh.fileno())
+        except BaseException:
+            pass
+        os._exit(0)
+    os.close(wfd)
+    try:
+        handshake = os.read(rfd, 32)
+    finally:
+        os.close(rfd)
+    if handshake != b"ok":
+        try:
+            os.wait4(pid, 0)
+        except ChildProcessError:
+            pass
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise AuditRunError("audit fit process group could not be created")
+
+    started = time.monotonic()
+    status = None
+    rusage = None
+    limit_hit = False
+    peak_cpu = 0.0
+    while True:
+        try:
+            done, status, rusage = os.wait4(pid, os.WNOHANG)
+        except ChildProcessError:
+            done, status, rusage = pid, 0, None
+        if done == pid:
+            break
+        cpu = _group_cpu_seconds(pid)
+        if cpu is not None:
+            peak_cpu = max(peak_cpu, float(cpu))
+        if cpu is not None and cpu >= float(limit_s):
+            limit_hit = True
+            _kill_group(pid)
+            try:
+                done, status, rusage = os.wait4(pid, 0)
+            except ChildProcessError:
+                status, rusage = 0, None
+            break
+        time.sleep(min(0.01, max(0.001, 0.02 if cpu is None else (float(limit_s) - cpu) / 3.0)))
+
+    try:
+        _alive = _group_alive(pid)
+    except AuditRunError:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+    extra_cpu = 0.0
+    if _alive:
+        try:
+            measured = _group_cpu_seconds(pid)
+        except Exception:  # noqa: BLE001
+            measured = None
+        if measured is not None:
+            extra_cpu = max(0.0, float(measured))
+        _kill_group(pid)
+        for _ in range(50):
+            try:
+                if not _group_alive(pid):
+                    break
+            except AuditRunError:
+                break
+            time.sleep(0.002)
+        try:
+            if _group_alive(pid):
+                raise AuditRunError("audit fit process group termination uncertain")
+        except AuditRunError:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise
+
+    cpu_seconds = 0.0
+    if rusage is not None:
+        cpu_seconds = float(rusage.ru_utime + rusage.ru_stime)
+    cpu_seconds = max(cpu_seconds + extra_cpu, peak_cpu)
+    if limit_hit or cpu_seconds >= float(limit_s):
+        cpu_seconds = float(limit_s)
+        if not limit_hit:
+            # A completed fit raced past its cap: charge the cap and stop.
+            pass
+        result = {"kind": "limit", "value": None, "cpu_seconds": cpu_seconds}
+    else:
+        try:
+            raw = Path(tmp_name).read_bytes()
+        except OSError:
+            raw = b""
+        finally:
+            pass
+        if not raw:
+            raise AuditRunError("audit fit ended without a result")
+        try:
+            payload = pickle.loads(raw)
+        except Exception as exc:  # noqa: BLE001
+            raise AuditRunError("audit fit returned an unreadable result") from exc
+        if not isinstance(payload, tuple) or not payload:
+            raise AuditRunError("audit fit returned an invalid result")
+        if payload[0] == "ok":
+            result = {"kind": "ok", "value": payload[1], "cpu_seconds": cpu_seconds}
+        elif payload[0] == "error":
+            name = str(payload[1]) if len(payload) > 1 else "AuditRunError"
+            message = str(payload[2]) if len(payload) > 2 else ""
+            if name == "AuditStop":
+                exc = G6.AuditStop(message)
+            elif name == "AuditBudgetStop":
+                exc = AuditBudgetStop(message)
+            elif name == "AuditRunError":
+                exc = AuditRunError(message)
+            else:
+                cls = type(name if name.isidentifier() else "AuditError", (Exception,), {})
+                exc = cls(message)
+            result = {"kind": "error", "value": exc, "cpu_seconds": cpu_seconds}
+        else:
+            raise AuditRunError("audit fit returned an unknown payload")
+    try:
+        os.unlink(tmp_name)
+    except OSError:
+        pass
+    if result["kind"] == "limit":
+        raise _FitCpuLimit()
+    return result
+
+##### a4_audit_runner.py lines 497-523
+def _audit_cache_stager(node: str, data_caches: Mapping[str, Any]):
+    if not node.startswith("openml_"):
+        return None
+    from r1.scripts.c3_env_replay import tree_digest
+
+    root = Path(str(data_caches["root"]))
+    digest = data_caches["tree_sha256"].get(node)
+    source = (root / "data_cache") if root.name == node else (root / node / "data_cache")
+
+    def check(path: Path) -> None:
+        if path.is_symlink() or not path.is_dir():
+            raise AuditRunError("audit data cache missing or unsafe")
+        if any(item.is_symlink() for item in path.rglob("*")):
+            raise AuditRunError("audit data cache contains a symlink")
+        if tree_digest(path) != digest:
+            raise AuditRunError("audit data cache digest differs")
+
+    def stage(node_dir: Path) -> Callable[[], None]:
+        check(source)
+        target = Path(node_dir) / "data_cache"
+        if target.exists():
+            target.rename(Path(node_dir).parent / "harness_data_cache")
+        shutil.copytree(source, target)
+        check(target)
+        return lambda: check(target)
+
+    return stage
+
+##### a4_audit_runner.py lines 717-816
+def check_audit_admission(plan_doc: Mapping[str, Any], *,
+                          audit_fits_limit: int,
+                          audit_fits_started: int,
+                          audit_cpu_hours_limit: float,
+                          audit_cpu_seconds_used: float,
+                          repeat_cpu_seconds_bound: float | None = None,
+                          prior_audit_zero_exposure: bool = False,
+                          cpu_admission_retry: bool = False,
+                          cpu_admission_retry_used: bool = False,
+                          operation_bound_cpu_minutes: float | None = None,
+                          operation_key: str | None = None,
+                          prior_audit_repeat_used: bool = False,
+                          prior_audit_repeat_count: int = 0) -> dict:
+    """Admit a first or repeated audit run against the remaining fit and CPU allowances.
+
+    A repeat after an interruption needs enough remaining fits for the complete plan and a
+    positive CPU-seconds bound covered by the remaining CPU allowance.  A zero-exposure CPU
+    admission retry (R1-BC-CPU-ADMISSION-RETRY) is distinguished by measured zero exposure,
+    one unused allowance, an operation key and an operation bound of at most 15 CPU minutes.
+    """
+    if type(audit_fits_limit) is not int or audit_fits_limit <= 0:
+        raise AuditRunError("audit_fits_limit must be a positive integer")
+    if type(audit_fits_started) is not int or audit_fits_started < 0:
+        raise AuditRunError("audit_fits_started must be a non-negative integer")
+    if not _is_finite_number(audit_cpu_hours_limit) or float(audit_cpu_hours_limit) <= 0:
+        raise AuditRunError("audit_cpu_hours_limit must be positive and finite")
+    if not _is_finite_number(audit_cpu_seconds_used) or float(audit_cpu_seconds_used) < 0:
+        raise AuditRunError("audit_cpu_seconds_used must be non-negative and finite")
+    required_fits = planned_audit_fits(plan_doc)
+    remaining_fits = int(audit_fits_limit) - int(audit_fits_started)
+    remaining_cpu_seconds = float(audit_cpu_hours_limit) * 3600.0 - float(audit_cpu_seconds_used)
+    if remaining_cpu_seconds < 0:
+        raise AuditRunError("audit CPU allowance is already exhausted")
+    if not isinstance(prior_audit_repeat_used, bool):
+        raise AuditRunError("prior_audit_repeat_used must be a boolean")
+    if type(prior_audit_repeat_count) is not int or prior_audit_repeat_count < 0:
+        raise AuditRunError("prior_audit_repeat_count must be a non-negative integer")
+    if prior_audit_repeat_used or prior_audit_repeat_count >= 1:
+        raise AuditRunError("audit repeat refused: a second whole-audit repeat is not allowed")
+    is_repeat = bool(audit_fits_started > 0 or float(audit_cpu_seconds_used) > 0 or cpu_admission_retry)
+    if not is_repeat:
+        if remaining_fits < required_fits:
+            raise AuditRunError(
+                f"audit initial admission refused: remaining fits {remaining_fits} below required {required_fits}")
+        return {
+            "kind": "initial",
+            "required_fits": required_fits,
+            "prior_fits_started": int(audit_fits_started),
+            "remaining_fits": remaining_fits,
+            "remaining_cpu_seconds": remaining_cpu_seconds,
+            "repeat_cpu_seconds_bound": None,
+            "whole_audit_repeat_used": bool(prior_audit_repeat_used),
+        }
+    if cpu_admission_retry:
+        if not prior_audit_zero_exposure or audit_fits_started != 0 \
+                or float(audit_cpu_seconds_used) != 0.0:
+            raise AuditRunError("CPU admission retry lacks measured zero exposure")
+        if cpu_admission_retry_used is True:
+            raise AuditRunError("CPU admission retry allowance is already used")
+        if not isinstance(operation_key, str) or not operation_key.strip():
+            raise AuditRunError("CPU admission retry lacks its operation key")
+        if not _is_finite_number(operation_bound_cpu_minutes) \
+                or float(operation_bound_cpu_minutes) <= 0 \
+                or float(operation_bound_cpu_minutes) > 15.0:
+            raise AuditRunError("CPU admission retry operation bound must be in (0, 15] CPU minutes")
+        bound_seconds = float(operation_bound_cpu_minutes) * 60.0
+        if remaining_fits < required_fits:
+            raise AuditRunError(
+                f"audit CPU admission retry refused: remaining fits {remaining_fits} below required {required_fits}")
+        if remaining_cpu_seconds + 1e-9 < bound_seconds:
+            raise AuditRunError(
+                "audit CPU admission retry refused: remaining CPU seconds below the operation bound")
+        return {
+            "kind": "cpu_admission_retry",
+            "required_fits": required_fits,
+            "prior_fits_started": int(audit_fits_started),
+            "remaining_fits": remaining_fits,
+            "remaining_cpu_seconds": remaining_cpu_seconds,
+            "repeat_cpu_seconds_bound": bound_seconds,
+            "operation_key": operation_key.strip(),
+            "whole_audit_repeat_used": bool(prior_audit_repeat_used),
+        }
+    if not _is_finite_number(repeat_cpu_seconds_bound) or float(repeat_cpu_seconds_bound) <= 0:
+        raise AuditRunError("audit repeat refused: a positive required CPU-seconds bound is missing")
+    bound_seconds = float(repeat_cpu_seconds_bound)
+    if remaining_fits < required_fits:
+        raise AuditRunError(
+            f"audit repeat refused: remaining fits {remaining_fits} below required {required_fits}")
+    if remaining_cpu_seconds + 1e-9 < bound_seconds:
+        raise AuditRunError(
+            "audit repeat refused: remaining CPU seconds below the required bound")
+    return {
+        "kind": "interrupted_repeat",
+        "required_fits": required_fits,
+        "prior_fits_started": int(audit_fits_started),
+        "remaining_fits": remaining_fits,
+        "remaining_cpu_seconds": remaining_cpu_seconds,
+        "repeat_cpu_seconds_bound": bound_seconds,
+        "whole_audit_repeat_used": True,
+    }
+
+##### a4_variance_summary.py lines 139-167
+def _parse_sums(path: Path) -> dict[str, str]:
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise _err("audit sums unavailable", str(exc)) from exc
+    entries: dict[str, str] = {}
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        if "  " not in line:
+            raise _err("audit sums invalid", "separator missing")
+        digest, rel = line.split("  ", 1)
+        if not _valid_digest(digest) or not rel or rel.startswith("/") or ".." in Path(rel).parts:
+            raise _err("audit sums invalid", "bad entry")
+        if rel in entries:
+            raise _err("audit sums invalid", "duplicate entry")
+        entries[rel] = digest
+    if not entries:
+        raise _err("audit sums invalid", "empty")
+    base = Path(path).parent
+    for rel, digest in entries.items():
+        target = base / rel
+        try:
+            actual = _sha256_file(target)
+        except OSError as exc:
+            raise _err("audit sums mismatch", f"missing {rel}") from exc
+        if actual != digest:
+            raise _err("audit sums mismatch", f"digest differs for {rel}")
+    return entries
+
+##### a4_variance_summary.py lines 205-250
+def _plan_rows(plan: Mapping[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
+    if not isinstance(plan, Mapping) or plan.get("schema") != AP.SCHEMA or plan.get("k") != K:
+        raise _err("plan invalid")
+    campaigns = plan.get("campaigns")
+    if not isinstance(campaigns, list) or not campaigns:
+        raise _err("plan invalid")
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in campaigns:
+        if not isinstance(row, Mapping):
+            raise _err("plan invalid")
+        arm = row.get("arm")
+        node = row.get("node")
+        seed = row.get("start_seed")
+        cid = row.get("campaign_id")
+        seeds = row.get("audit_seeds")
+        if arm not in ("F", "X", "L") or node not in TASKS or type(seed) is not int or seed <= 0 \
+                or not isinstance(cid, str) or cid != f"{node}__s{seed}":
+            raise _err("plan invalid")
+        if (not isinstance(seeds, list) or len(seeds) != K
+                or any(type(s) is not int or s <= 0 for s in seeds)
+                or len(set(seeds)) != K):
+            raise _err("plan invalid")
+        configs = row.get("configs")
+        if not isinstance(configs, list) or len(configs) != 2:
+            raise _err("plan invalid")
+        by_role = {}
+        for entry in configs:
+            if not isinstance(entry, Mapping) or entry.get("role") not in ("start", "final"):
+                raise _err("plan invalid")
+            if entry["role"] in by_role:
+                raise _err("plan invalid")
+            if not _valid_digest(entry.get("config_sha256")):
+                raise _err("plan invalid")
+            by_role[entry["role"]] = entry
+        if set(by_role) != {"start", "final"}:
+            raise _err("plan invalid")
+        start_sha = by_role["start"]["config_sha256"]
+        final_sha = by_role["final"]["config_sha256"]
+        if "start_files_sha256" in row and row.get("start_files_sha256") != start_sha:
+            raise _err("plan invalid")
+        key = (cid, str(arm))
+        if key in rows:
+            raise _err("plan invalid")
+        rows[key] = {"start_sha": start_sha, "final_sha": final_sha, "task": str(node),
+                     "start_seed": int(seed), "audit_seeds": list(seeds)}
+    return rows
+
+##### a4_variance_summary.py lines 253-328
+def _verify_arm(rec: Mapping[str, Any], seeds: list[int], start_config_sha: str,
+                plan_start_sha: str, plan_final_sha: str, pinned_sigma: float
+                ) -> tuple[str | None, float | None, dict[int, float] | None]:
+    """Return (missing_code, Y, start_metrics) for one assigned arm; refuse divergent audits."""
+    if rec.get("status") != "COMPLETE":
+        return _failure_code(rec), None, None
+    if "audit_seeds" not in rec or rec.get("audit_seeds") is None:
+        return "missing_audit_seeds", None, None
+    if not isinstance(rec.get("audit_seeds"), list) or list(rec["audit_seeds"]) != seeds:
+        return "audit_seeds_mismatch", None, None
+    start_digest = rec.get("start_config_sha256")
+    if start_digest is None:
+        return "missing_start_config_digest", None, None
+    if not _valid_digest(start_digest):
+        return "invalid_start_config_digest", None, None
+    if start_config_sha != plan_start_sha:
+        return "start_config_plan_mismatch", None, None
+    if start_digest != plan_start_sha or start_digest != start_config_sha:
+        return "start_config_mismatch", None, None
+    final_digest = rec.get("final_config_sha256")
+    if final_digest is None:
+        return "missing_final_config_digest", None, None
+    if not _valid_digest(final_digest):
+        return "invalid_final_config_digest", None, None
+    if final_digest != plan_final_sha:
+        return "final_config_plan_mismatch", None, None
+    runs = rec.get("runs")
+    if not isinstance(runs, list) or len(runs) != len(seeds):
+        return "audit_runs_incomplete", None, None
+    by_seed: dict[int, float] = {}
+    start_metrics: dict[int, float] = {}
+    for run in runs:
+        if not isinstance(run, Mapping):
+            return "audit_runs_incomplete", None, None
+        seed = run.get("seed")
+        if type(seed) is not int or seed in by_seed:
+            return "audit_runs_incomplete", None, None
+        fin, st = run.get("final"), run.get("start")
+        if not isinstance(fin, Mapping) or "metric" not in fin:
+            return "missing_final_metric", None, None
+        if not isinstance(st, Mapping) or "metric" not in st:
+            return "missing_start_metric", None, None
+        if not _is_finite(fin.get("metric")):
+            return "invalid_final_metric", None, None
+        if not _is_finite(st.get("metric")):
+            return "invalid_start_metric", None, None
+        if "delta" not in run or run.get("delta") is None:
+            return "missing_delta", None, None
+        if not _is_finite(run.get("delta")):
+            return "invalid_delta", None, None
+        implied = float(fin["metric"]) - float(st["metric"])
+        if not math.isclose(implied, float(run["delta"]), rel_tol=1e-9, abs_tol=1e-12):
+            raise _err("divergent audit", "run delta differs from its final and start metrics")
+        by_seed[seed] = implied
+        start_metrics[seed] = float(st["metric"])
+    if set(by_seed) != set(seeds):
+        return "audit_runs_incomplete", None, None
+    sigma = rec.get("sigma_node")
+    if sigma is None:
+        return "missing_sigma", None, None
+    if not _is_finite(sigma) or float(sigma) <= 0:
+        return "invalid_sigma", None, None
+    if float(sigma) != float(pinned_sigma):
+        return "sigma_constant_mismatch", None, None
+    if not _is_finite(rec.get("Y")):
+        return "missing_Y", None, None
+    y_raw = math.fsum(by_seed[s] for s in seeds) / len(seeds)
+    expected_y = y_raw / float(pinned_sigma)
+    if rec.get("y_raw") is not None:
+        if not _is_finite(rec.get("y_raw")):
+            return "invalid_y_raw", None, None
+        if not math.isclose(float(rec["y_raw"]), y_raw, rel_tol=1e-9, abs_tol=1e-12):
+            raise _err("divergent audit", "y_raw differs from its audited differences")
+    if not math.isclose(float(rec["Y"]), expected_y, rel_tol=1e-9, abs_tol=1e-12):
+        raise _err("divergent audit", "Y differs from its audited differences and fixed sigma")
+    return None, float(rec["Y"]), start_metrics
+
+##### a4_variance_summary.py lines 342-495
+def _paired_differences(audits: Mapping[str, Any], roster: Mapping[str, Any], *,
+                        plan_rows: Mapping[tuple[str, str], Mapping[str, Any]],
+                        pinned_sigma: Mapping[str, float]) -> dict:
+    if not isinstance(audits, Mapping) or audits.get("schema") != AUDIT_RUN_SCHEMA:
+        raise _err("audit schema mismatch",
+                   f"schema={audits.get('schema')!r}" if isinstance(audits, Mapping) else "not an object")
+    campaigns = audits.get("campaigns")
+    if not isinstance(campaigns, list) or not campaigns:
+        raise _err("audits have no campaigns")
+    grouped: dict[tuple[str, int], dict[str, Mapping[str, Any]]] = {}
+    for rec in campaigns:
+        if not isinstance(rec, Mapping):
+            raise _err("audit campaign row is not an object")
+        task = rec.get("node", rec.get("task"))
+        if task not in TASKS:
+            raise _err("audit campaign has an unknown task", f"task={task!r}")
+        arm = rec.get("arm")
+        if arm not in ("F", "X"):
+            raise _err("audit campaign arm invalid", f"arm={arm!r}")
+        seed = rec.get("start_seed")
+        if type(seed) is not int or seed <= 0:
+            raise _err("audit campaign start_seed invalid", f"seed={seed!r}")
+        key = (str(task), int(seed))
+        slot = grouped.setdefault(key, {})
+        if arm in slot:
+            raise _err("duplicate audit campaign")
+        slot[arm] = rec
+    starts_by_key: dict[tuple[Any, Any], Mapping[str, Any]] = {}
+    for start in audits.get("starts") or []:
+        if not isinstance(start, Mapping):
+            raise _err("audit start row is not an object")
+        key = (start.get("node"), start.get("start_seed"))
+        if key in starts_by_key:
+            raise _err("duplicate start audit record")
+        starts_by_key[key] = start
+
+    try:
+        RS.check_roster(roster)
+    except Exception as exc:  # noqa: BLE001 - fixed public roster refusal
+        raise _err("roster invalid", str(exc)) from exc
+    expected: dict[tuple[tuple[str, int], str], dict[str, Any]] = {}
+    for start in roster["starts"]:
+        key = (str(start["task"]), int(start["start_seed"]))
+        for arm in start["arm_order"]:
+            expected[(key, str(arm))] = {
+                "campaign_id": start["campaign_id"], "task": key[0], "start_seed": key[1],
+                "arm": str(arm), "audit_seeds": [int(s) for s in start["audit_seeds"]],
+            }
+    for (task, seed), arms in grouped.items():
+        for arm, rec in arms.items():
+            key = ((task, seed), arm)
+            if key not in expected:
+                raise _err("audit campaign not assigned by the roster", f"key={key!r}")
+            cid = rec.get("campaign_id")
+            if cid is not None and cid != expected[key]["campaign_id"]:
+                raise _err("audit campaign names a different campaign id", f"campaign_id={cid!r}")
+
+    # Plan roster must match the assigned arms (no extra entries accepted silently).
+    plan_keys = {(str(v["task"]), key[1], key[0]) for key, v in plan_rows.items()}
+    roster_keys = {(str(meta["task"]), key[1], str(meta["campaign_id"]))
+                   for key, meta in expected.items()}
+    if plan_keys - roster_keys:
+        raise _err("plan has campaigns outside the roster")
+    if roster_keys - plan_keys:
+        # Missing plan rows are handled per arm as missing entries (no N).
+        pass
+
+    support: dict[str, int] = {task: 0 for task in TASKS}
+    failures: dict[str, int] = {task: 0 for task in TASKS}
+    missing_by: dict[str, dict[str, dict[str, int]]] = {}
+    missing_arm_count = 0
+    candidates: dict[tuple[str, int, str], float] = {}
+    candidate_starts: dict[tuple[str, int, str], dict[int, float]] = {}
+
+    def add_missing(task: str, arm: str, cause: str) -> None:
+        nonlocal missing_arm_count
+        missing_arm_count += 1
+        failures[task] += 1
+        code = _public_code(cause)
+        missing_by.setdefault(task, {}).setdefault(arm, {})
+        missing_by[task][arm][code] = missing_by[task][arm].get(code, 0) + 1
+
+    for key, meta in expected.items():
+        task, seed, arm = key[0][0], key[0][1], key[1]
+        start_rec = starts_by_key.get((task, seed))
+        if start_rec is None:
+            add_missing(task, arm, "start_audit_absent")
+            continue
+        if start_rec.get("status") != "COMPLETE":
+            add_missing(task, arm, "start_audit_failed")
+            continue
+        if "audit_seeds" not in start_rec or start_rec.get("audit_seeds") is None:
+            add_missing(task, arm, "missing_start_audit_seeds")
+            continue
+        if not isinstance(start_rec.get("audit_seeds"), list) or \
+                list(start_rec["audit_seeds"]) != meta["audit_seeds"]:
+            add_missing(task, arm, "start_audit_seeds_mismatch")
+            continue
+        start_config_sha = start_rec.get("config_sha256")
+        if not _valid_digest(start_config_sha):
+            add_missing(task, arm, "start_audit_config_invalid")
+            continue
+        rec = grouped.get((task, seed), {}).get(arm)
+        if rec is None:
+            add_missing(task, arm, "campaign_absent")
+            continue
+        plan_row = plan_rows.get((str(meta["campaign_id"]), arm))
+        if plan_row is None:
+            add_missing(task, arm, "plan_entry_missing")
+            continue
+        if plan_row["task"] != task or plan_row["start_seed"] != seed \
+                or plan_row["audit_seeds"] != meta["audit_seeds"]:
+            raise _err("plan roster mismatch")
+        cause, y_value, start_metrics = _verify_arm(
+            rec, meta["audit_seeds"], str(start_config_sha),
+            str(plan_row["start_sha"]), str(plan_row["final_sha"]), float(pinned_sigma[task]))
+        if cause is not None:
+            add_missing(task, arm, cause)
+            continue
+        candidates[(task, seed, arm)] = float(y_value)
+        candidate_starts[(task, seed, arm)] = dict(start_metrics or {})
+
+    # Start measurements must agree across F and X of a start.
+    for start in roster["starts"]:
+        task, seed = str(start["task"]), int(start["start_seed"])
+        kf, kx = (task, seed, "F"), (task, seed, "X")
+        if kf not in candidates or kx not in candidates:
+            continue
+        smf, smx = candidate_starts[kf], candidate_starts[kx]
+        mismatch = set(smf) != set(smx) or any(smf[s] != smx[s] for s in smf)
+        if mismatch:
+            candidates.pop(kf, None)
+            candidates.pop(kx, None)
+            add_missing(task, "F", "start_measurement_mismatch")
+            add_missing(task, "X", "start_measurement_mismatch")
+
+    valid_arm_count = len(candidates)
+    diffs: dict[str, list[float]] = {task: [] for task in TASKS}
+    seeded_pairs: dict[str, list[tuple[int, float]]] = {task: [] for task in TASKS}
+    for start in roster["starts"]:
+        task, seed = str(start["task"]), int(start["start_seed"])
+        if (task, seed, "F") in candidates and (task, seed, "X") in candidates:
+            d = candidates[(task, seed, "F")] - candidates[(task, seed, "X")]
+            diffs[task].append(d)
+            seeded_pairs[task].append((seed, d))
+            support[task] += 1
+    if valid_arm_count + missing_arm_count != len(expected):
+        raise _err("internal arm reconciliation failed")
+    return {
+        "diffs": diffs, "support": support, "failures": failures,
+        "missing_by": missing_by, "missing_arm_count": missing_arm_count,
+        "valid_arm_count": valid_arm_count, "assigned_arm_count": len(expected),
+        "seeded_pairs": seeded_pairs,
+    }
+
+##### a4_variance_summary.py lines 615-765
+def summarize_audits(audits: Mapping[str, Any], roster: Mapping[str, Any] | None, *,
+                     plan: Mapping[str, Any] | None = None,
+                     plan_sha256: str | None = None,
+                     audit_records_sha256: str | None = None,
+                     audit_sums: Mapping[str, str] | None = None,
+                     constants: Mapping[str, Any] | None = None,
+                     constants_sha256: str | None = None,
+                     pins: Mapping[str, Any] | None = None) -> dict:
+    """Return the blinded variance summary; never include uncentred/arm values."""
+    if roster is None:
+        raise _err("roster is required")
+    if not isinstance(audits, Mapping):
+        raise _err("audits must be a JSON object")
+    if not isinstance(plan, Mapping):
+        raise _err("plan required")
+    if not _valid_digest(plan_sha256):
+        raise _err("invalid plan digest")
+    if not _valid_digest(audit_records_sha256):
+        raise _err("invalid audit records digest")
+    if not isinstance(audit_sums, Mapping):
+        raise _err("audit sums required")
+    if audit_sums.get("audit_records.json") != audit_records_sha256:
+        raise _err("audit sums mismatch")
+    for rel, digest in audit_sums.items():
+        if not isinstance(rel, str) or not rel or rel.startswith("/") or ".." in Path(rel).parts \
+                or not _valid_digest(digest):
+            raise _err("audit sums invalid")
+    if not _valid_digest(constants_sha256):
+        raise _err("invalid constants digest")
+    if not isinstance(constants, Mapping):
+        raise _err("constants required")
+    if not isinstance(pins, Mapping) or not isinstance(pins.get("d3"), Mapping):
+        raise _err("pins required")
+    pinned_constants = (pins["d3"].get("constants") or {}) if isinstance(pins["d3"], Mapping) else {}
+    if not isinstance(pinned_constants, Mapping) or pinned_constants.get("sha256") != constants_sha256:
+        raise _err("constants pin mismatch")
+    if audits.get("plan_sha256") != plan_sha256:
+        raise _err("plan digest mismatch")
+    if "plan_canonical_sha256" in audits:
+        if audits.get("plan_canonical_sha256") != hashlib.sha256(_canonical_bytes(plan)).hexdigest():
+            raise _err("plan digest mismatch")
+    plan_rows = _plan_rows(plan)
+    try:
+        pinned_sigma = sigma_from_constants(constants, TASKS)
+    except Exception as exc:  # noqa: BLE001 - fixed public refusal
+        raise _err("constants invalid", str(exc)) from exc
+
+    data = _paired_differences(audits, roster, plan_rows=plan_rows, pinned_sigma=pinned_sigma)
+    diffs = data["diffs"]
+    support = data["support"]
+    failures = data["failures"]
+    missing_by = data["missing_by"]
+    missing_arm_count = data["missing_arm_count"]
+    valid_arm_count = data["valid_arm_count"]
+    assigned_arm_count = data["assigned_arm_count"]
+    seeded = data["seeded_pairs"]
+    task_rows: list[dict[str, Any]] = []
+    task_vars: list[float | None] = []
+    task_dfs: list[int] = []
+    degenerate = False
+    for task in TASKS:
+        values = diffs[task]
+        n = len(values)
+        variance, ss, residuals, df = _pairwise(values)
+        largest = max((abs(r) for r in residuals), default=None)
+        if n < 2 or not math.isfinite(variance) or variance <= 0:
+            degenerate = True
+            variance = None
+        task_vars.append(variance)
+        task_dfs.append(df)
+        row = {
+            "task": task,
+            "sample_variance": None if variance is None else _q(variance),
+            "df": int(df),
+            "largest_abs_centred_residual": None if largest is None else _q(largest),
+            "support_count": int(support[task]),
+            "failure_count": int(failures[task]),
+        }
+        task_rows.append(row)
+
+    reliable = all(v is not None and v > 0 for v in task_vars) and all(d > 0 for d in task_dfs)
+    complete_pairs = int(sum(support.values()))
+    if missing_arm_count > 0:
+        status = "MISSING"
+        reason = "one or more assigned arms are absent or unusable; no N or planning SD issued"
+    elif degenerate or not reliable:
+        status = "DEGENERATE"
+        reason = "a task has fewer than two complete pairs or zero/non-finite variance; no N or planning SD issued"
+    elif (assigned_arm_count != 112 or valid_arm_count != 112 or complete_pairs != 56
+          or any(support[task] != 8 for task in TASKS)):
+        status = "INCOMPLETE"
+        reason = "sizing requires 112 verified arms and 56 complete pairs, eight per task; no N or planning SD issued"
+    else:
+        status = "OK"
+        reason = "all seven tasks have positive reliable variance"
+    sensitivity = None
+    if status == "OK":
+        sensitivity, unreliable = _sensitivity_sections(
+            [float(v) for v in task_vars], task_dfs, seeded)
+        if unreliable is not None:
+            status = "UNRELIABLE_VARIANCE"
+            reason = f"{unreliable}; no N, planning SD or sensitivity number issued"
+    summary: dict[str, Any] = {
+        "schema": SCHEMA,
+        "k": K,
+        "status": status,
+        "status_reason": reason,
+        "tasks": task_rows,
+        "support_count": complete_pairs,
+        "complete_pair_count": complete_pairs,
+        "failure_count": int(sum(failures.values())),
+        "largest_abs_centred_residual": _q(max(
+            (row["largest_abs_centred_residual"] for row in task_rows
+             if row["largest_abs_centred_residual"] is not None), default=0.0)),
+        "planning_margin": float(PLANNING_MARGIN),
+        "planning_target_power": float(TARGET_POWER),
+        "min_starts_per_task": int(MIN_STARTS_PER_TASK),
+        "pooled_rms_sd": None,
+        "pooled_df": int(sum(task_dfs)),
+        "satterthwaite_df": None,
+        "upper_90_variance_allowance": None,
+        "upper_planning_sd": None,
+    }
+    summary["assigned_arm_count"] = int(assigned_arm_count)
+    summary["valid_arm_count"] = int(valid_arm_count)
+    summary["missing_arm_count"] = int(missing_arm_count)
+    nested_missing = {t: {a: dict(sorted(c.items())) for a, c in sorted(v.items())}
+                      for t, v in sorted(missing_by.items())}
+    summary["missingness"] = {
+        "by_task_arm_cause": nested_missing,
+        "by_task": {t: int(failures[t]) for t in TASKS if failures[t]},
+        "total_missing_arms": int(missing_arm_count),
+    }
+    summary["missing_by_task_arm_cause"] = nested_missing
+    if status == "OK":
+        rms, upper_sd, df_eff = _upper_planning_sd([float(v) for v in task_vars], task_dfs)
+        pooled_variance = math.fsum(float(v) for v in task_vars) / N_TASKS
+        lower_chi2 = float(stats.chi2.ppf(UPPER_CHI2_QUANTILE, df_eff))
+        upper_variance = pooled_variance * df_eff / lower_chi2
+        n_per_task, starts_total, power_at_n = _planning_starts(upper_sd)
+        summary.update({
+            "pooled_rms_sd": _q(rms),
+            "satterthwaite_df": _q(df_eff),
+            "upper_90_variance_allowance": _q(upper_variance),
+            "upper_planning_sd": _q(upper_sd),
+            "starts_per_task": int(n_per_task),
+            "starts_total": int(starts_total),
+            "planning_power": _q(power_at_n),
+            "sensitivity": sensitivity,
+        })
+    return summary
+
+##### pair_hours_watchdog.py
+#!/usr/bin/env python3
+"""§4A pair-hours watchdog (compute/20261217-27, tier 2, no launch).
+
+Started by scripts/start_services.sh before the two services, in its own session.
+It reads the pair-hours already used from the same union of service and lease
+intervals as a4_job._pair_hours_before, takes the hard total allowance from the
+pins (limits.pair_hours_first + limits.pair_hours_retry) and sets one absolute
+deadline with a shutdown margin.  At the deadline it ends the running job through
+the lease wrapper (TERM, then KILL after a grace time), stops both services,
+checks that recorded processes are gone, writes the stop records and
+pair-hours-limit.json.  It only signals processes named in this study's records
+with equal start ticks.  SIGTERM/SIGINT is a normal shutdown and writes no limit.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import a4_job as AJ  # noqa: E402
+
+
+def utc(epoch: float | None = None) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() if epoch is None else epoch))
+
+
+def atomic_write(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    raw = (json.dumps(obj, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+    tmp = path.with_name(path.name + ".tmp." + str(os.getpid()))
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, raw)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.replace(tmp, path)
+    dfd = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(dfd)
+    finally:
+        os.close(dfd)
+
+
+def proc_alive(pid, ticks=None) -> bool:
+    state, actual = AJ._proc_state_start(pid)
+    if state is None or state in ("Z", "X"):
+        return False
+    if ticks is not None and actual != ticks:
+        return False
+    return True
+
+
+def proc_descendants(pid: int) -> list[dict]:
+    """Processes on this host whose ancestor chain includes pid (names/ticks only)."""
+    parents: dict[int, int] = {}
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text()
+            rest = stat[stat.rindex(")") + 2:].split()
+            parents[int(entry.name)] = int(rest[1])
+        except Exception:
+            continue
+    found: dict[int, dict] = {}
+    changed = True
+    ancestors = {int(pid)}
+    while changed:
+        changed = False
+        for child, parent in list(parents.items()):
+            if parent in ancestors and child not in ancestors:
+                ancestors.add(child)
+                changed = True
+    for child in sorted(ancestors - {int(pid)}):
+        state, ticks = AJ._proc_state_start(child)
+        if state is not None and state not in ("Z", "X"):
+            found[child] = {"pid": child, "start_ticks": ticks}
+    return list(found.values())
+
+
+def open_services() -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    service_dir = ROOT / "service-records"
+    if not service_dir.is_dir():
+        return out
+    starts: dict[str, list[tuple[Path, dict]]] = {}
+    stops: dict[str, list[tuple[Path, dict]]] = {}
+    for path in sorted(service_dir.glob("*.json")):
+        try:
+            doc = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if not isinstance(doc, dict):
+            continue
+        event = str(doc.get("event") or "").strip().lower()
+        key = str(doc.get("service") or doc.get("service_id") or "").strip()
+        if not key:
+            continue
+        if event == "start":
+            starts.setdefault(key, []).append((path, doc))
+        elif event == "stop":
+            stops.setdefault(key, []).append((path, doc))
+    for key, st in starts.items():
+        sp = stops.get(key, [])
+        if len(st) > len(sp):
+            out[key] = st[-1][1]
+    return out
+
+
+def running_leases() -> list[dict]:
+    lease_dir = ROOT / "lease-records"
+    if not lease_dir.is_dir():
+        return []
+    released: set[Path] = set()
+    for path in sorted(lease_dir.glob("lease-release-*.json")):
+        try:
+            doc = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if isinstance(doc, dict) and doc.get("running_record_path"):
+            released.add(Path(str(doc["running_record_path"])).resolve())
+    out: list[dict] = []
+    for path in sorted(lease_dir.glob("lease-running-*.json")):
+        resolved = path.resolve()
+        if resolved in released:
+            continue
+        try:
+            doc = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if not isinstance(doc, dict):
+            continue
+        suffix = path.name[len("lease-running-"):]
+        end_path = lease_dir / ("lease-guardian-end-" + suffix)
+        out.append({"path": str(path), "doc": doc,
+                    "guardian_end": end_path.is_file()})
+    return out
+
+
+def stop_running_job(grace: float, report: dict) -> None:
+    jobs = []
+    for item in running_leases():
+        doc = item["doc"]
+        wrapped = doc.get("lease_wrapper_pid")
+        ticks = doc.get("lease_wrapper_start_ticks")
+        job_id = doc.get("lease_job_id")
+        entry = {"path": item["path"], "job_id": job_id, "lease_wrapper_pid": wrapped,
+                 "lease_wrapper_start_ticks": ticks, "guardian_end_present": item["guardian_end"],
+                 "actions": []}
+        if not proc_alive(wrapped, ticks):
+            if not item["guardian_end"]:
+                entry["actions"].append("wrapper_not_alive_without_end_record")
+            jobs.append(entry)
+            continue
+        descendants = proc_descendants(wrapped)
+        entry["descendants_at_start"] = descendants
+        try:
+            os.kill(int(wrapped), signal.SIGTERM)
+            entry["actions"].append("TERM_wrapper")
+        except ProcessLookupError:
+            entry["actions"].append("wrapper_gone_before_TERM")
+        deadline = time.monotonic() + grace
+        while time.monotonic() < deadline and proc_alive(wrapped, ticks):
+            time.sleep(0.05)
+        if proc_alive(wrapped, ticks):
+            try:
+                os.kill(int(wrapped), signal.SIGKILL)
+                entry["actions"].append("KILL_wrapper_after_grace")
+            except ProcessLookupError:
+                entry["actions"].append("wrapper_gone_before_KILL")
+        deadline = time.monotonic() + grace + 15.0
+        while time.monotonic() < deadline and (proc_alive(wrapped, ticks)
+                                               or any(proc_alive(d["pid"], d["start_ticks"])
+                                                      for d in descendants)):
+            time.sleep(0.05)
+        entry["wrapper_gone"] = not proc_alive(wrapped, ticks)
+        entry["descendants_remaining"] = [d for d in descendants
+                                          if proc_alive(d["pid"], d["start_ticks"])]
+        jobs.append(entry)
+    report["running_jobs"] = jobs
+
+
+def forced_stop_services(report: dict) -> None:
+    before = {}
+    for svc, doc in open_services().items():
+        if svc == "watchdog":
+            continue
+        before[svc] = {"pid": doc.get("pid"), "start_ticks": doc.get("start_ticks")}
+    report["services_before_stop"] = before
+    script = ROOT / "scripts" / "stop_services.sh"
+    env = os.environ.copy()
+    env["A4_STOP_SKIP_WATCHDOG"] = "1"
+    if script.is_file():
+        try:
+            proc = subprocess.run(["bash", str(script)], env=env, capture_output=True,
+                                  text=True, timeout=120)
+            report["stop_services_rc"] = proc.returncode
+            report["stop_services_stdout"] = proc.stdout[-4000:]
+            report["stop_services_stderr"] = proc.stderr[-4000:]
+        except Exception as exc:  # noqa: BLE001 - recorded in the limit file
+            report["stop_services_rc"] = None
+            report["stop_services_error"] = f"{type(exc).__name__}: {exc}"
+    else:
+        report["stop_services_rc"] = None
+        report["stop_services_error"] = f"missing {script}"
+    remaining = []
+    for svc, info in before.items():
+        if proc_alive(info.get("pid"), info.get("start_ticks")):
+            remaining.append({"service": svc, **info})
+    report["services_remaining"] = remaining
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", type=Path, default=ROOT)
+    ap.add_argument("--pins", type=Path, required=True)
+    ap.add_argument("--ready-fd", type=int, default=None)
+    ap.add_argument("--margin-seconds", type=float, default=None)
+    ap.add_argument("--grace-seconds", type=float, default=None)
+    args = ap.parse_args(argv)
+    root = args.root.resolve()
+    if root != ROOT:
+        raise SystemExit(f"STOP: watchdog root {root} differs from script root {ROOT}")
+    pins = json.loads(Path(args.pins).read_text())
+    limits = pins.get("limits") or {}
+    try:
+        allowed = float(limits["pair_hours_first"]) + float(limits["pair_hours_retry"])
+    except (KeyError, TypeError, ValueError):
+        raise SystemExit("STOP: pins limits lack pair_hours_first/pair_hours_retry")
+    if not math.isfinite(allowed) or allowed <= 0:
+        raise SystemExit("STOP: allowed pair-hours is not positive and finite")
+    margin = args.margin_seconds
+    if margin is None:
+        margin = float(os.environ.get("A4_WATCHDOG_MARGIN_SECONDS", "120"))
+    grace = args.grace_seconds
+    if grace is None:
+        grace = float(os.environ.get("A4_WATCHDOG_GRACE_SECONDS", "15"))
+    if not math.isfinite(margin) or margin < 0:
+        raise SystemExit("STOP: watchdog margin is invalid")
+    if not math.isfinite(grace) or grace <= 0:
+        raise SystemExit("STOP: watchdog grace is invalid")
+    service_dir = ROOT / "service-records"
+    service_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    try:
+        used_before = AJ._used_pair_hours()
+    except SystemExit as exc:
+        _fail_ready(args.ready_fd, f"pair-hours scan refused: {exc}")
+        return 2
+    remaining = (allowed - used_before) * 3600.0 - margin
+    if remaining <= 0:
+        atomic_write(ROOT / "pair-hours-limit.json", {
+            "schema": "paperb_a4_pair_hours_limit/v1",
+            "task": "compute/20261217-27",
+            "status": "refused_at_start_no_remaining_after_margin",
+            "triggered_utc": utc(),
+            "used_before_hours": used_before,
+            "allowed_pair_hours": allowed,
+            "margin_seconds": margin,
+            "remaining_seconds_at_start": remaining,
+        })
+        _fail_ready(args.ready_fd, "no remaining pair-hours after the shutdown margin")
+        return 2
+    started_epoch = time.time()
+    deadline_epoch = started_epoch + remaining
+    _state, ticks = AJ._proc_state_start(os.getpid())
+    if ticks is None:
+        _fail_ready(args.ready_fd, "watchdog cannot read its own /proc start ticks")
+        return 2
+    started_utc = utc(started_epoch)
+    deadline_utc = utc(deadline_epoch)
+    record_path = service_dir / (
+        f"service-start-watchdog-{os.getpid()}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(started_epoch))}.json")
+    try:
+        atomic_write(record_path, {
+            "schema": "paperb_a4_service_record/v1",
+            "event": "start",
+            "service": "watchdog",
+            "started_utc": started_utc,
+            "pid": os.getpid(),
+            "start_ticks": ticks,
+            "host": socket.gethostname(),
+            "deadline_utc": deadline_utc,
+            "allowed_pair_hours": allowed,
+            "used_before_hours": used_before,
+            "margin_seconds": margin,
+        })
+    except Exception as exc:  # noqa: BLE001
+        _fail_ready(args.ready_fd, f"cannot write watchdog start record: {exc}")
+        return 2
+    ready = {"ok": True, "pid": os.getpid(), "start_ticks": ticks,
+             "record": str(record_path), "started_utc": started_utc,
+             "deadline_utc": deadline_utc, "deadline_epoch": deadline_epoch,
+             "used_before_hours": used_before, "allowed_pair_hours": allowed,
+             "margin_seconds": margin, "remaining_seconds": remaining,
+             "host": socket.gethostname()}
+    if args.ready_fd is not None:
+        try:
+            os.write(args.ready_fd, (json.dumps(ready, sort_keys=True) + "\n").encode())
+            os.close(args.ready_fd)
+        except OSError:
+            pass
+    stop = {"requested": False, "signal": None}
+
+    def handler(signum, frame):
+        stop["requested"] = True
+        stop["signal"] = int(signum)
+
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(sig, handler)
+    while not stop["requested"]:
+        remaining_now = deadline_epoch - time.time()
+        if remaining_now <= 0:
+            break
+        time.sleep(min(0.2, remaining_now))
+    if stop["requested"]:
+        return 0
+    triggered_epoch = time.time()
+    report: dict = {
+        "schema": "paperb_a4_pair_hours_limit/v1",
+        "task": "compute/20261217-27",
+        "status": "limit_enforced",
+        "started_utc": started_utc,
+        "deadline_utc": deadline_utc,
+        "triggered_utc": utc(triggered_epoch),
+        "used_before_hours": used_before,
+        "allowed_pair_hours": allowed,
+        "margin_seconds": margin,
+        "remaining_seconds_at_start": remaining,
+        "grace_seconds": grace,
+        "watchdog_pid": os.getpid(),
+        "watchdog_start_ticks": ticks,
+    }
+    try:
+        stop_running_job(grace, report)
+        forced_stop_services(report)
+        stopped_epoch = time.time()
+        stop_path = service_dir / (
+            f"service-stop-watchdog-{os.getpid()}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(stopped_epoch))}.json")
+        atomic_write(stop_path, {
+            "schema": "paperb_a4_service_record/v1",
+            "event": "stop",
+            "service": "watchdog",
+            "stopped_utc": utc(stopped_epoch),
+            "pid": os.getpid(),
+            "start_ticks": ticks,
+            "host": socket.gethostname(),
+            "signalled": False,
+            "forced_kill": False,
+            "reason": "pair_hours_limit",
+        })
+        report["watchdog_stop_record"] = str(stop_path)
+        report["stopped_utc"] = utc(stopped_epoch)
+        report["final_pair_hours"] = AJ._used_pair_hours()
+        report["seconds_from_deadline_to_stop"] = round(stopped_epoch - deadline_epoch, 3)
+        report["seconds_from_start_to_stop"] = round(stopped_epoch - started_epoch, 3)
+        observed_path = pins.get("observed_path")
+        if observed_path and Path(observed_path).is_file():
+            try:
+                report["observed_lease_at_end"] = json.loads(Path(observed_path).read_text()).get("lease")
+            except (OSError, ValueError):
+                report["observed_lease_at_end"] = None
+        if report.get("services_remaining"):
+            report["status"] = "limit_enforced_with_remaining_processes"
+        atomic_write(ROOT / "pair-hours-limit.json", report)
+    except BaseException as exc:  # noqa: BLE001 - always leave the limit record
+        report["status"] = "limit_error"
+        report["error"] = f"{type(exc).__name__}: {exc}"
+        try:
+            atomic_write(ROOT / "pair-hours-limit.json", report)
+        except Exception:
+            pass
+        return 2
+    return 0
+
+
+def _fail_ready(fd, message: str) -> None:
+    if fd is None:
+        return
+    try:
+        os.write(fd, (json.dumps({"ok": False, "error": message}) + "\n").encode())
+        os.close(fd)
+    except OSError:
+        pass
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
