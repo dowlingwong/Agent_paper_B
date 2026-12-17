@@ -374,6 +374,8 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
         a4_rows.append({"index": index, "trial": trial, "epoch": epoch, "action": action,
                         "history": hist, "proposal": prop})
 
+    events_path = cdir / "events.jsonl"
+    events_exist = events_path.is_file()
     event_seeds = _event_proposer_seeds(cdir)
     ledger_by_trial: dict[int, dict[str, Any]] = {}
     for row in trial_rows:
@@ -385,8 +387,11 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
         decision = row.get("decision")
         if not isinstance(decision, str) or not decision:
             raise PairCheckError("missing_field", "ledger decision missing")
-        if trial in event_seeds:
-            proposer_seeds = list(event_seeds[trial])
+        if events_exist:
+            # The sealed event record is authoritative: a trial with no
+            # llm_call/llm_call_failed event (for example a scripted manager
+            # that makes no LLM request) has an empty request-seed list.
+            proposer_seeds = list(event_seeds.get(trial, []))
         else:
             proposer_seed = _manager_seed(row)
             if proposer_seed is None:
