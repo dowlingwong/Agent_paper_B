@@ -1212,23 +1212,14 @@ def _write_fit_state(out: Path, *, used: int, limit: int | None,
     os.replace(tmp, target)
 
 
-def _ensure_fit_state(out: Path, *, invalidate_on_failure: bool = False, **kwargs: Any) -> None:
-    """Persist state after a stop; retry once, then fail closed if requested."""
+def _ensure_fit_state(out: Path, **kwargs: Any) -> None:
+    """Persist state after a stop; retry once, then raise without touching the file."""
     try:
         _write_fit_state(out, **kwargs)
         return
     except OSError:
         pass
-    try:
-        _write_fit_state(out, **kwargs)
-        return
-    except OSError:
-        if invalidate_on_failure:
-            try:
-                (out / "audit_fits_state.json").unlink()
-            except OSError:
-                pass
-        raise
+    _write_fit_state(out, **kwargs)
 
 
 def check_audit_admission(plan_doc: Mapping[str, Any], *,
@@ -1760,8 +1751,7 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             if isinstance(exc, AuditEndUncertain):
                 _ensure_fit_state(out, used=audit_fits_used, limit=fits_limit,
                                   charged_cpu_seconds=audit_cpu_used,
-                                  whole_audit_repeat_used=repeat_used_flag,
-                                  invalidate_on_failure=True)
+                                  whole_audit_repeat_used=repeat_used_flag)
             else:
                 _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
                                  charged_cpu_seconds=audit_cpu_used,

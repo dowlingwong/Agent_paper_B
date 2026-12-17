@@ -3,7 +3,8 @@
 Findings 1, 3, 4 and 5 of the v9 stop-behaviour attack: durable uncertain-end
 charge, a foreign seed is not a worker training failure, the fit count agrees
 when the pre-fit state write fails, and a CPU-limit stop keeps its class and
-charge when the state write fails once.  Synthetic fits and test seeds only.
+charge when the state write fails once.  A state write that fails twice keeps
+the existing audit state file.  Synthetic fits and test seeds only.
 """
 from __future__ import annotations
 
@@ -76,6 +77,31 @@ def test_state_write_fault_on_an_uncertain_fit_keeps_the_all_remaining_charge(tm
             audit_fits_started=state["fits_started"], audit_cpu_hours_limit=4.3,
             audit_cpu_seconds_used=state["charged_cpu_seconds"],
             repeat_cpu_seconds_bound=240.0)
+
+
+def test_uncertain_fit_state_write_that_fails_twice_keeps_the_state_file(tmp_path, monkeypatch):
+    def fault(patch):
+        patch.setattr(AR, "GROUP_END_WAIT_S", 0.2)
+        patch.setattr(AR, "_group_alive", lambda _pid: True)
+
+    _in_fit(monkeypatch, tmp_path, fault)
+    real = AR._write_fit_state
+    seen = {"n": 0}
+
+    def write(out, **kwargs):
+        seen["n"] += 1
+        if seen["n"] >= 2 * AT + 1:  # the post-fit write after an uncertain end, and its retry
+            raise OSError("planted persistent uncertain state write")
+        real(out, **kwargs)
+
+    monkeypatch.setattr(AR, "_write_fit_state", write)
+    records = _audit(tmp_path, audit_fits_limit=60)
+    assert records["status"] == "INCOMPLETE" and records["halted"] == "AuditError"
+    state_path = tmp_path / "audit" / "audit_fits_state.json"
+    assert state_path.is_file()  # the record of the audit is never removed
+    state = json.loads(state_path.read_text())
+    assert state["fits_started"] == AT
+    assert state["charged_cpu_seconds"] >= AR.AUDIT_FIT_BOUND_CPU_S
 
 
 def test_failed_worker_row_for_a_foreign_seed_is_not_a_worker_failure(monkeypatch, tmp_path):
