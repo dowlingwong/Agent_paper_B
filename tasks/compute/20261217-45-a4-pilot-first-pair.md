@@ -25,3 +25,13 @@ At 17:09 CET I saw 32.2 and 32.1 GB free on the cards (card 1 in use by another 
 1. **Now:** `scripts/stop_services.sh`, stop the relay, check that no start record is open and none of our processes is left. Pair-hours from 17:21:40 until the stop count.
 2. Keep every record on the root as it is: `lease-records`, `service-records`, `service-logs`, `allocation-token`. Edit nothing there.
 3. **Do not try again and do not change the script.** The Coordinator writes the fix; a changed deployed file needs a Science check first. Report: times, pair-hours used, unit names, memory taken by each service per card, and the memory of other users.
+
+## Addendum 2 · 17:29 CET · amendment 1 accepted: deploy three files, then the second start · **LAUNCH AUTHORIZED**
+
+Science ACCEPT `reports/20261217-4a-pilot-amendment-1/SCIENCE_RULING.md`, PLAN row R1-B-4A-VARIANCE-PILOT-A1 on main e9789a39d. These digests replace those of the card. Supersedes "do not try again" in addendum 1; its points 1 and 2 stay and come first.
+
+1. **Stop first** (addendum 1, point 1), if not done. All four start records closed, relay stopped, no process or scope of ours. Pair-hours used, from `a4_job._used_pair_hours()`.
+2. **Deploy** from `reports/20261217-4a-pilot-amendment-1/files/` in both roots, A first: `lease_runner.py` ba59d6d2…, `pins-full.json` 5d05bd17…, `pins-first-pair.json` ef7447f4…. Keep the old three beside your report, not in the root. Nothing else changes; the records of the first start stay where they are.
+3. **Check:** 25 digests, `src` clean at 614999267, prep (a check that wants a root without records may name only the records of the first start), wrapper check including the new field `own_services_memory_mib` of the lease record, dry run: ordered manifest digests abadab0d… and aaf4e3c6… as before; boot id still 35895e6e-…; no `batch-output`; copy root and link on deepthought. A difference: no start, report.
+4. **Second and last start:** anchor session, `start_services.sh`, relay, then `start_first_pair.sh pbc-20261217-45-first-pair-2`. Look at its return code after **one minute**, then every 5 minutes; an early end must not leave the services idle.
+5. From there steps 5 and 6 of the card. **Any further refusal:** stop the services at once, no third start, report the message.
