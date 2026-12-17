@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-37`: complete the prediction file of the Paper C exact controls (P1)** | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
-| **Compute** | **`-30`: copy root and link on deepthought, relay fix; then the launch card after Science ACCEPT** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
+| **Local** | **`-38`: §4A v6 code, points 1, 3, 5, 6 (P0); then `-37`: Paper C prediction file (P1)** | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
+| **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7; then the new root after the code merge** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
 | **Writer** | **`writer/20261217-16`: the 196 open fields: fill, remove or name the run** | accepted: -01 … -05, -07 … -15 (manuscript main af8f37c; supplement stays local) |
-| **Science** | §4A pilot v4 REVISE (five points, design and numbers kept); next: v5 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
+| **Science** | §4A pilot v5 REVISE (seven execution points, design and numbers kept); next: v6 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 07:02 — §4A stage v5: Science REVISE** (reports/20261217-4a-pilot-stage-v5/SCIENCE_RULING.md). Design, sample and budget kept; seven execution points, all confirmed in the code by the Coordinator. Points 1, 3, 5, 6 → local -38; 2, 4, 7 plus two own findings in the copy list → compute -39. Nothing launched, no outcome exists. v6 goes to Science when both are merged and the new root stands. The v5 root stays unused.
 
 **17 Dec 06:58 — §4A stage v5 SUBMITTED to Science (20261217-b-4a-variance-pilot-v5, request fec98b29…).** compute -30 (23e76001c) accepted: run root `/var/tmp/pbc-20261217-30-a4` on deepthought2 at 3c7628f38, rehearsal 118 of 118, prep 39 of 39, wrapper check passed, deployed files fetched and compared by the Coordinator. Open outside that root: copy root and link on deepthought, relay finalises only on request (compute). **local -36 (e98ab0ac1)** accepted as program; prediction file must be completed first (-37); primary exposure map on 2,141 labelled rows frozen, map sha256 0d6f3fd6…. **writer -15 (9afe14c46)** accepted and merged, build rc 0. Handled tips: compute 23e76001c, local e98ab0ac1, writer 9afe14c46.
 
