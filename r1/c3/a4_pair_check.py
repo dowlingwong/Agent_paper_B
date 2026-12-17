@@ -409,16 +409,21 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
             else:
                 raise PairCheckError("worker_seed_mismatch", "recorded worker seed invalid")
         verify_seeds = None
+        verify_metrics = None
         extra = row.get("extra")
         if isinstance(extra, Mapping):
             control = extra.get("control")
             if isinstance(control, Mapping) and isinstance(control.get("verify"), Mapping):
-                vs = control["verify"].get("seeds")
+                verify = control["verify"]
+                vs = verify.get("seeds")
                 if isinstance(vs, list):
                     verify_seeds = list(vs)
+                verify_metrics = {field: verify.get(field, _MISSING)
+                                  for field in ("candidate_metrics", "incumbent_metrics")}
         ledger_by_trial[trial] = {"decision": _norm_decision(decision),
                                   "proposer_seeds": proposer_seeds,
                                   "verify_seeds": verify_seeds,
+                                  "verify_metrics": verify_metrics,
                                   "measurement": _measurement_of(row)}
     return {"arm": arm, "start_digest": digest, "seeds": seeds,
             "a4_rows": a4_rows, "ledger": ledger_by_trial}
@@ -480,11 +485,6 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                 divergence = {"kind": "execute_action", "row": ra["index"],
                               "trial": trial, "epoch": epoch}
                 break
-            if la["verify_seeds"] != lb["verify_seeds"]:
-                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
-                return "split_seed_mismatch", {**private, "row": ra["index"],
-                                               "kind": _kind,
-                                               "field": "split_seed"}
         if divergence is not None:
             break
         if la["decision"] != lb["decision"]:
@@ -542,7 +542,9 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                 return "split_seed_mismatch", {**private, "row": ra["index"],
                                                "kind": divergence["kind"] if divergence else "common",
                                                "field": "split_seed"}
-        if not action_divergence_trial:
+        skip_measurement = bool(
+            action_divergence_trial and str(divergence.get("epoch")) != "E2")
+        if not skip_measurement:
             ma = la.get("measurement") or {}
             mb = lb.get("measurement") or {}
             for field in MEASUREMENT_FIELDS:
@@ -561,6 +563,15 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                     return "measurement_mismatch", {
                         **private, "row": trial, "kind": "measurement",
                         "field": "failure_category"}
+            vma = la.get("verify_metrics")
+            vmb = lb.get("verify_metrics")
+            if vma is not None and vmb is not None:
+                for field in ("candidate_metrics", "incumbent_metrics"):
+                    va = vma.get(field, _MISSING)
+                    vb = vmb.get(field, _MISSING)
+                    if va is _MISSING or vb is _MISSING or va != vb:
+                        return "measurement_mismatch", {
+                            **private, "row": trial, "kind": "measurement", "field": field}
     if divergence is not None:
         private = {**private, "row": divergence["row"], "kind": divergence["kind"]}
     return "pass", private

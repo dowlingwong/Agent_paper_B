@@ -2949,3 +2949,71 @@ def test_card26_fit_child_uses_pinned_thread_environment(tmp_path):
     assert outcome["kind"] == "ok"
     assert outcome["value"] == {k: "1" for k in AR.THREAD_VARS}
 
+def _set_ledger_trial(cdir, trial, mutate):
+    path = cdir / "ledger.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    for row in rows:
+        if row.get("budget_index") == trial:
+            mutate(row)
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+
+
+def _set_verify(cdir, trial, *, seeds, candidate_metrics, incumbent_metrics):
+    def apply(row):
+        extra = row.setdefault("extra", {})
+        control = extra.setdefault("control", {})
+        control["verify"] = {"seeds": list(seeds), "candidate_metrics": list(candidate_metrics),
+                             "incumbent_metrics": list(incumbent_metrics)}
+    _set_ledger_trial(cdir, trial, apply)
+
+
+def test_card26_e2_divergence_compares_measurement_and_e0_e1_do_not(tmp_path):
+    # Trial 2 E2 is index 5 in a4_ledger (E0,E1,E2 per trial).
+    fx = _pair_fixture(tmp_path / "e2-equal")
+    _mutate_a4_row(fx["cdirs"]["X"], 5, action="verify")
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+                candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5])
+    public, _ = _check_pair(fx)
+    assert public["status"] == "pass"
+
+    fx = _pair_fixture(tmp_path / "e2-diff")
+    _mutate_a4_row(fx["cdirs"]["X"], 5, action="verify")
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+                candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5])
+    _set_ledger_trial(fx["cdirs"]["X"], 2,
+                      lambda row: row["parsed_metrics"].update({"val_score": 0.5000001}))
+    public, private = _check_pair(fx)
+    assert public["status"] == "measurement_mismatch"
+    assert private["row"] == 2 and private["field"] == "parsed_metrics"
+
+    # At E1 divergence a worker run may be missing, so measurement is not compared.
+    fx = _pair_fixture(tmp_path / "e1-diff")
+    _mutate_a4_row(fx["cdirs"]["X"], 4, action="skip")
+    _set_ledger_trial(fx["cdirs"]["X"], 2,
+                      lambda row: row["parsed_metrics"].update({"val_score": 0.5000001}))
+    public, _ = _check_pair(fx)
+    assert public["status"] == "pass"
+
+
+def test_card26_both_verified_requires_equal_verify_metrics(tmp_path):
+    fx = _pair_fixture(tmp_path / "verify-equal")
+    for arm in ("F", "X"):
+        _mutate_a4_row(fx["cdirs"][arm], 5, action="verify")
+        _set_verify(fx["cdirs"][arm], 2, seeds=[20018, 20019],
+                    candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5])
+    public, _ = _check_pair(fx)
+    assert public["status"] == "pass"
+    # Different candidate verify results stop.
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+                candidate_metrics=[0.5000001, 0.51], incumbent_metrics=[0.49, 0.5])
+    public, private = _check_pair(fx)
+    assert public["status"] == "measurement_mismatch"
+    assert private["row"] == 2 and private["field"] == "candidate_metrics"
+    assert "0.5000001" not in json.dumps(private)
+    # Different incumbent verify results stop too.
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+                candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5000001])
+    public, private = _check_pair(fx)
+    assert public["status"] == "measurement_mismatch"
+    assert private["row"] == 2 and private["field"] == "incumbent_metrics"
+
