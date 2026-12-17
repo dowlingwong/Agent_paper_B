@@ -21,9 +21,9 @@
 **What fails.** The OneMax timing claim. One call at the first flagged decision gains exactly as much as one call at the first possible decision; the frozen rule asks for strictly more. It needs fewer calls (0.71 against 1.00 on average), but fewer calls was not the criterion.
 
 **What is weaker than it sounds.**
-- The first-gap share is exactly 1 in all six full-radius configurations: there the whole expected loss of greedy falls at its first nonzero gap. (The one restricted configuration with a loss, n = 22 and H = 12, has 0.33; it is outside the pool.) The comparison with one oracle correction is then a statement about what one correction can win back (54 %), not about several gaps.
-- On full-radius OneMax every conflict sits at one or two states just below n/2. The flag rule is a window around n/2 taken from the known structure, so Q2 there confirms the rule and does not discover it. With restricted radii the rolling planner gains nothing.
-- On ToySGD 0.125 of 0.461 flagged mass is harmful, that is, planning two steps ahead loses there. The rolling planner loses to greedy in 6 of 32 cells and ties in 7; its mean gain comes from the others. The predicted reversals err in a quarter of the cells, against 22 real reversals.
+- The first-gap share concerns the **initial** decision: its gap, divided by the total expected regret of greedy. It is exactly 1 in all six full-radius configurations, so under greedy's own visits the initial decision accounts for all of greedy's regret there. (The one restricted configuration with a loss, n = 22 and H = 12, has 0.33; it is outside the pool.) Correcting only that action and then following greedy recovers 54.116 %, because the corrected action changes the states visited later, where greedy loses again.
+- On full-radius OneMax every conflict sits at one or two states just below n/2. The flag rule is a window around n/2 taken from the known structure, so Q2 there confirms a window known from the structure and discovers nothing. On about 96 % of the flagged mass greedy and the planner agree. With restricted radii the rolling planner gains nothing.
+- On ToySGD harmful switches, where planning two steps ahead loses, occupy 12.5 % of all weighted slots, about 27.1 % of the flagged mass. The rolling planner loses to greedy in 6 of 32 cells and ties in 7; its mean gain comes from the others. The predicted reversals err in a quarter of the cells, against 22 real reversals, so always predicting none is a weak baseline.
 
 ## 2. Bit strings, all configurations
 
@@ -127,4 +127,6 @@ Each rule may call the two-step planner once; greedy acts otherwise. Rolling has
 
 ## 6. Limits
 
-Constructed cases with known dynamics. No sampling, no interval, no population, no live search, no statement about Kev. The partial passes make no joint claim. Continuous ToySGD boundaries are not computed. Paper B does not depend on this. The wording for Paper C waits for the Science verdict on this result.
+Constructed cases with known dynamics. No sampling, no interval, no population, no live search, no statement about Kev. The partial passes make no joint claim. Continuous ToySGD boundaries are not computed. Paper B does not depend on this. Science verdict of 17 Dec 2026: ACCEPT, support **limited** ([verdict](https://github.com/dowlingwong/Agent_paper_B/blob/b5f01d374342ff4224f033e940fd72581ce18acc/reports/20261217-paperc-exact-controls-stage-v2/SCIENCE_RESULT_VERDICT.md)); it binds the wording.
+
+**Correction, 17 Dec 2026.** The first version of this report (3ca9c1ae0) explained the first-gap share as the first nonzero gap on a path. The code and the design mean the gap at the initial decision. The text of section 1 was corrected and its cautions strengthened as the verdict asks; no number changed.
