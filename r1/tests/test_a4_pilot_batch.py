@@ -3438,7 +3438,7 @@ def test_v5_lost_tail_stops_and_documented_early_end_passes(tmp_path):
     public, private = _check_pair(fx)
     assert public["status"] == "missing_field" and private["row"] == 4
     fx["terminals"]["X"].update({"stop_class": "limit_hit", "error": "WorkerLimitHit"})
-    assert _check_pair(fx)[0]["status"] == "pass"
+    assert _check_pair(fx)[0]["status"] != "pass"
 
 
 @pytest.mark.parametrize("value", [20_000, 20_030, 13000002, "13000001", True])

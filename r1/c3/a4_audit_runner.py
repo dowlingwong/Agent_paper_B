@@ -43,7 +43,7 @@ DEFAULT_AUDIT_CPU_HOURS = 4.3
 AUDIT_FIT_BOUND_CPU_S = 8.0
 # A fit is ended this much before its reservation, so that the time between two
 # looks at the process group stays inside the reservation.
-AUDIT_CPU_GUARD_S = 0.05
+AUDIT_CPU_GUARD_S = 0.15
 # No fit starts with less than this left of the CPU allowance.
 AUDIT_FIT_MIN_START_CPU_S = 8.0
 # Fixed limit of 8 CPU-s per fit (1,680 x 8 = 13,440 s below the 15,480 s ceiling).
@@ -203,7 +203,7 @@ def _reload_cache(cache: Any) -> None:
         pass
 
 
-_GUARD_STRUCT = struct.Struct("<ddII")
+_GUARD_STRUCT = struct.Struct("<ddIIII")  # timestamp, cpu, armed, go, done, fired
 _PR_GET_CHILD_SUBREAPER = 37
 _PR_SET_CHILD_SUBREAPER = 36
 
@@ -230,24 +230,66 @@ def _subreaper_set(enabled: bool) -> bool:
         return False
 
 
-def _guard_pack(mm, timestamp: float, cpu: float, done: int, fired: int) -> None:
+def _guard_pack(mm, timestamp: float, cpu: float, *, armed: int = 0, go: int = 0,
+                done: int = 0, fired: int = 0) -> None:
     mm.seek(0)
-    mm.write(_GUARD_STRUCT.pack(float(timestamp), float(cpu), int(done), int(fired)))
+    mm.write(_GUARD_STRUCT.pack(float(timestamp), float(cpu), int(armed), int(go),
+                                int(done), int(fired)))
 
 
-def _guard_read(mm) -> tuple[float, float, int, int]:
+def _guard_read(mm) -> tuple[float, float, int, int, int, int]:
     mm.seek(0)
     raw = mm.read(_GUARD_STRUCT.size)
     if len(raw) != _GUARD_STRUCT.size:
-        return 0.0, 0.0, 1, 0
+        return 0.0, 0.0, 0, 0, 1, 0
     return _GUARD_STRUCT.unpack(raw)
 
 
-def _end_unconfirmed_fit(pid: int, *, wait_s: float = GROUP_END_WAIT_S) -> bool:
+def _guard_child_main(mm, pid: int, stop_at: float) -> None:
+    """Guard process: report armed, wait for the parent's go, then enforce the bound."""
+    try:
+        armed_at = time.monotonic()
+        _guard_pack(mm, armed_at, 0.0, armed=1, go=0, done=0, fired=0)
+        while True:
+            t, cpu, _armed, go, done, _fired = _guard_read(mm)
+            if done:
+                os._exit(0)
+            if not go:
+                time.sleep(0.001)
+                continue
+            remaining = max(0.0, float(stop_at) - max(0.0, min(float(cpu), float(stop_at))))
+            deadline = float(t) + remaining
+            now = time.monotonic()
+            if now >= deadline or float(cpu) >= float(stop_at):
+                try:
+                    alive = _group_alive(pid)
+                except AuditRunError:
+                    alive = True
+                if alive:
+                    _guard_pack(mm, t, cpu, armed=1, go=1, done=0, fired=1)
+                    _kill_group(pid)
+                os._exit(0)
+            time.sleep(min(0.005, max(0.001, deadline - now)))
+    except BaseException:
+        try:
+            _kill_group(pid)
+        except Exception:
+            pass
+        os._exit(0)
+
+
+def _end_unconfirmed_fit(pid: int, *, guard_pid: int | None = None,
+                         wait_s: float = GROUP_END_WAIT_S) -> bool:
     until = time.monotonic() + wait_s
-    reaped = False
+    pid_reaped = False
+    guard_reaped = guard_pid is None
     while True:
         _kill_group(pid)
+        if guard_pid is not None:
+            try:
+                os.kill(int(guard_pid), signal.SIGKILL)
+            except (ProcessLookupError, PermissionError, OSError):
+                pass
         try:
             if sys.platform.startswith("linux"):
                 while True:
@@ -255,14 +297,21 @@ def _end_unconfirmed_fit(pid: int, *, wait_s: float = GROUP_END_WAIT_S) -> bool:
                     if done == 0:
                         break
                     if done == pid:
-                        reaped = True
+                        pid_reaped = True
+                    elif guard_pid is not None and done == guard_pid:
+                        guard_reaped = True
             else:
-                done, _status, _ru = os.wait4(pid, os.WNOHANG)
-                if done == pid:
-                    reaped = True
+                if not pid_reaped:
+                    done, _status, _ru = os.wait4(pid, os.WNOHANG)
+                    if done == pid:
+                        pid_reaped = True
+                if not guard_reaped:
+                    done, _status, _ru = os.wait4(int(guard_pid), os.WNOHANG)
+                    if done == int(guard_pid):
+                        guard_reaped = True
         except (ChildProcessError, OSError):
             pass
-        if reaped:
+        if pid_reaped and guard_reaped:
             try:
                 alive = _group_alive(pid)
             except AuditRunError:
@@ -278,16 +327,22 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                       thread_vars: Mapping[str, str] | None = None) -> dict:
     """Run one fit in its own process group on one CPU under a fixed CPU limit.
 
-    One CPU affinity makes group CPU time at most its wall time; a second guard
-    process outside the fit group kills it by wall clock if the monitor is late.
-    Returns {"kind": "ok"|"error"|"limit", "value": result|exception, "cpu_seconds": float}.
+    The child sets session, CPU limit, affinity and threads, reports ready and waits for
+    the go byte.  The guard starts, reports armed and only then does the parent send go;
+    the guard clock starts no later than go.  One CPU affinity makes group CPU time at
+    most its wall time; a guard process outside the fit group kills it by wall clock if
+    the monitor is late.  The rolling CPU figure is the live group CPU plus CPU already
+    reaped for this fit (without the guard), never decreasing; it goes to the guard and
+    into the stop test.  A failed handshake ends the child without work and raises the
+    handshake STOP.
     """
     limit_s = float(limit_s)
     if not math.isfinite(limit_s) or limit_s <= 0:
         raise AuditRunError("audit fit limit must be positive and finite")
     fd, tmp_name = tempfile.mkstemp(prefix="a4-audit-", suffix=".pickle")
     os.close(fd)
-    rfd, wfd = os.pipe()
+    ready_r, ready_w = os.pipe()
+    go_r, go_w = os.pipe()
     target_cpu = None
     if sys.platform.startswith("linux") and hasattr(os, "sched_getaffinity"):
         try:
@@ -297,33 +352,38 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             target_cpu = None
     previous_subreaper = _subreaper_get()
     subreaper_ok = _subreaper_set(True)
-    try:
-        pid = os.fork()
-    except OSError as exc:
-        os.close(rfd)
-        os.close(wfd)
+
+    def _close(fd: int) -> None:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+
+    def _unlink_temp() -> None:
         try:
             os.unlink(tmp_name)
         except OSError:
             pass
+
+    def _restore() -> None:
         if subreaper_ok:
             _subreaper_set(bool(previous_subreaper))
+
+    try:
+        pid = os.fork()
+    except OSError as exc:
+        for fd in (ready_r, ready_w, go_r, go_w):
+            _close(fd)
+        _unlink_temp()
+        _restore()
         raise AuditRunError("audit fit process could not be created") from exc
     if pid == 0:
-        os.close(rfd)
+        _close(ready_r)
+        _close(go_w)
         try:
             os.setsid()
         except OSError:
-            try:
-                os.write(wfd, b"setsid_fail")
-            except OSError:
-                pass
             os._exit(1)
-        try:
-            os.write(wfd, b"ok")
-        except OSError:
-            os._exit(1)
-        os.close(wfd)
         backstop = max(1, int(math.ceil(float(limit_s))))
         try:
             resource.setrlimit(resource.RLIMIT_CPU, (backstop, backstop))
@@ -338,6 +398,18 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                 os._exit(2)
         if thread_vars is not None:
             os.environ.update({str(k): str(v) for k, v in thread_vars.items()})
+        try:
+            os.write(ready_w, b"ready")
+        except OSError:
+            os._exit(1)
+        _close(ready_w)
+        try:
+            go = os.read(go_r, 1)
+        except OSError:
+            go = b""
+        _close(go_r)
+        if go != b"g":
+            os._exit(3)
         try:
             payload = ("ok", fn(*args, **kwargs))
             try:
@@ -355,83 +427,88 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         except BaseException:
             pass
         os._exit(0)
-    os.close(wfd)
+
+    _close(ready_w)
+    _close(go_r)
     handshake = b""
     try:
-        try:
-            ready, _, _ = select.select([rfd], [], [], HANDSHAKE_WAIT_S)
-            handshake = os.read(rfd, 32) if ready else b""
-        except BaseException:
-            ended = _end_unconfirmed_fit(pid)
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-            if subreaper_ok:
-                _subreaper_set(bool(previous_subreaper))
-            raise AuditRunError("audit fit handshake failed"
-                                + ("" if ended else "; child end not confirmed")) from None
-    finally:
-        try:
-            os.close(rfd)
-        except OSError:
-            pass
-    if handshake != b"ok":
+        ready, _, _ = select.select([ready_r], [], [], HANDSHAKE_WAIT_S)
+        handshake = os.read(ready_r, 32) if ready else b""
+    except BaseException:
+        _close(ready_r)
+        _close(go_w)
         ended = _end_unconfirmed_fit(pid)
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-        if subreaper_ok:
-            _subreaper_set(bool(previous_subreaper))
+        _unlink_temp()
+        _restore()
+        raise AuditRunError("audit fit handshake failed"
+                            + ("" if ended else "; child end not confirmed")) from None
+    _close(ready_r)
+    if handshake != b"ready":
+        _close(go_w)
+        ended = _end_unconfirmed_fit(pid)
+        _unlink_temp()
+        _restore()
         raise AuditRunError("audit fit process group could not be created"
                             + ("" if ended else "; child end not confirmed"))
 
     mm = mmap.mmap(-1, _GUARD_STRUCT.size)
+    stop_at = float(limit_s) - min(float(AUDIT_CPU_GUARD_S), 0.5 * float(limit_s))
     started = time.monotonic()
-    last_obs_time = started
-    last_obs_cpu = 0.0
-    _guard_pack(mm, last_obs_time, last_obs_cpu, 0, 0)
+    _guard_pack(mm, started, 0.0, armed=0, go=0, done=0, fired=0)
     try:
         guard_pid = os.fork()
     except OSError:
+        _close(go_w)
         _end_unconfirmed_fit(pid)
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
+        _unlink_temp()
         try:
             mm.close()
         except Exception:
             pass
-        if subreaper_ok:
-            _subreaper_set(bool(previous_subreaper))
+        _restore()
         raise AuditRunError("audit fit guard process could not be created")
-    stop_at = float(limit_s) - min(float(AUDIT_CPU_GUARD_S), 0.5 * float(limit_s))
     if guard_pid == 0:
+        _close(go_w)
+        _guard_child_main(mm, pid, stop_at)
+        os._exit(0)
+
+    # Wait for the guard to report armed before sending go; no work runs before go.
+    armed_until = time.monotonic() + HANDSHAKE_WAIT_S
+    guard_armed = False
+    while time.monotonic() < armed_until:
+        _t, _c, armed, _go, _done, _fired = _guard_read(mm)
+        if armed:
+            guard_armed = True
+            break
+        time.sleep(0.002)
+    if not guard_armed:
+        _close(go_w)
+        ended = _end_unconfirmed_fit(pid, guard_pid=guard_pid)
+        _unlink_temp()
         try:
-            while True:
-                t, cpu, done, _fired = _guard_read(mm)
-                if done:
-                    os._exit(0)
-                remaining = max(0.0, stop_at - max(0.0, min(float(cpu), stop_at)))
-                deadline = float(t) + remaining
-                if time.monotonic() >= deadline:
-                    try:
-                        alive = _group_alive(pid)
-                    except AuditRunError:
-                        alive = True
-                    if alive:
-                        _guard_pack(mm, t, cpu, 0, 1)
-                        _kill_group(pid)
-                    os._exit(0)
-                time.sleep(min(0.01, max(0.001, deadline - time.monotonic())))
-        except BaseException:
-            try:
-                _kill_group(pid)
-            except Exception:
-                pass
-            os._exit(0)
+            mm.close()
+        except Exception:
+            pass
+        _restore()
+        raise AuditRunError("audit fit guard not armed in time"
+                            + ("" if ended else "; child end not confirmed"))
+
+    go_time = time.monotonic()
+    _guard_pack(mm, go_time, 0.0, armed=1, go=1, done=0, fired=0)
+    try:
+        os.write(go_w, b"g")
+    except OSError:
+        _close(go_w)
+        ended = _end_unconfirmed_fit(pid, guard_pid=guard_pid)
+        _unlink_temp()
+        try:
+            mm.close()
+        except Exception:
+            pass
+        _restore()
+        raise AuditRunError("audit fit handshake failed"
+                            + ("" if ended else "; child end not confirmed"))
+    _close(go_w)
 
     status = None
     rusage = None
@@ -439,11 +516,16 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
     guard_reaped = False
     guard_fired = False
     descendant_cpu = 0.0
-    peak_cpu = 0.0
+    rolling_cpu = 0.0
+    last_obs_time = go_time
+    last_obs_cpu = 0.0
     unread = 0
     limit_hit = False
     accounting_failed = False
     parent_killed = False
+
+    def _fit_cpu() -> float:
+        return float(rusage.ru_utime + rusage.ru_stime) if rusage is not None else 0.0
 
     def _reap_once() -> None:
         nonlocal status, rusage, fit_done, guard_reaped, descendant_cpu
@@ -462,41 +544,53 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                     guard_reaped = True
                 else:
                     descendant_cpu += float(ru.ru_utime + ru.ru_stime)
-        elif not fit_done:
-            try:
-                done, st, ru = os.wait4(pid, os.WNOHANG)
-            except ChildProcessError:
-                done, st, ru = pid, 0, None
-            if done == pid:
-                status, rusage = st, ru
-                fit_done = True
+        else:
+            if not fit_done:
+                try:
+                    done, st, ru = os.wait4(pid, os.WNOHANG)
+                except ChildProcessError:
+                    done, st, ru = pid, 0, None
+                if done == pid:
+                    status, rusage = st, ru
+                    fit_done = True
+            if not guard_reaped:
+                try:
+                    done_g, _gst, _gru = os.wait4(guard_pid, os.WNOHANG)
+                except ChildProcessError:
+                    done_g = guard_pid
+                if done_g == guard_pid:
+                    guard_reaped = True
 
     try:
         while True:
             _reap_once()
-            if fit_done:
-                break
-            _t, _c, _d, fired_flag = _guard_read(mm)
+            _t, _c, _armed, _go, _done, fired_flag = _guard_read(mm)
             if fired_flag:
                 guard_fired = True
                 limit_hit = True
                 break
-            cpu = _group_cpu_seconds(pid)
-            if cpu is None:
+            live = _group_cpu_seconds(pid)
+            if live is None:
                 unread += 1
             else:
                 unread = 0
-                if float(cpu) > peak_cpu:
-                    peak_cpu = float(cpu)
+            candidate = (_fit_cpu() if fit_done else 0.0) + descendant_cpu \
+                + (float(live) if live is not None else 0.0)
+            if candidate > rolling_cpu:
+                rolling_cpu = candidate
+            if live is not None or fit_done:
                 last_obs_time = time.monotonic()
-                last_obs_cpu = peak_cpu if peak_cpu > float(cpu) else float(cpu)
-                _t, _c, _d, fired_flag = _guard_read(mm)
+                last_obs_cpu = rolling_cpu
+                _t, _c, _armed, _go, _done, fired_flag = _guard_read(mm)
                 if fired_flag:
                     guard_fired = True
                     limit_hit = True
                     break
-                _guard_pack(mm, last_obs_time, last_obs_cpu, 0, 0)
-            _t, _c, _d, fired_flag = _guard_read(mm)
+                _guard_pack(mm, last_obs_time, last_obs_cpu,
+                            armed=1, go=1, done=0, fired=0)
+            if fit_done:
+                break
+            _t, _c, _armed, _go, _done, fired_flag = _guard_read(mm)
             if fired_flag:
                 guard_fired = True
                 limit_hit = True
@@ -504,7 +598,7 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             if unread >= 3:
                 accounting_failed = True
                 break
-            if cpu is not None and float(cpu) >= stop_at:
+            if rolling_cpu >= stop_at:
                 limit_hit = True
                 parent_killed = True
                 _kill_group(pid)
@@ -529,22 +623,24 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                 uncertain = True
                 break
             time.sleep(0.005)
-        _t, _c, _d, fired_flag = _guard_read(mm)
+        _t, _c, _armed, _go, _done, fired_flag = _guard_read(mm)
         if fired_flag:
             guard_fired = True
             limit_hit = True
         # Signal the guard to exit and reap it without a blocking wait.
-        _guard_pack(mm, last_obs_time, last_obs_cpu, 1, 1 if guard_fired else 0)
+        _guard_pack(mm, last_obs_time, last_obs_cpu,
+                    armed=1, go=1, done=1, fired=1 if guard_fired else 0)
         guard_until = time.monotonic() + 1.0
         while not guard_reaped and time.monotonic() < guard_until:
             _reap_once()
             if not (sys.platform.startswith("linux") and subreaper_ok):
-                try:
-                    done, _gst, _gru = os.wait4(guard_pid, os.WNOHANG)
-                except ChildProcessError:
-                    done = guard_pid
-                if done == guard_pid:
-                    guard_reaped = True
+                if not guard_reaped:
+                    try:
+                        done_g, _gst, _gru = os.wait4(guard_pid, os.WNOHANG)
+                    except ChildProcessError:
+                        done_g = guard_pid
+                    if done_g == guard_pid:
+                        guard_reaped = True
             if not guard_reaped:
                 time.sleep(0.005)
         if not guard_reaped:
@@ -557,26 +653,19 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             mm.close()
         except Exception:
             pass
-        if subreaper_ok:
-            _subreaper_set(bool(previous_subreaper))
+        _restore()
 
     if uncertain:
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
+        _unlink_temp()
         raise AuditRunError("audit fit process group termination uncertain")
     if accounting_failed:
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
+        _unlink_temp()
         raise AuditRunError("audit fit CPU accounting unavailable")
 
     now = time.monotonic()
     elapsed_since_obs = max(0.0, now - last_obs_time)
-    fit_cpu = float(rusage.ru_utime + rusage.ru_stime) if rusage is not None else 0.0
-    measured = max(peak_cpu, fit_cpu + descendant_cpu)
+    fit_cpu = _fit_cpu()
+    measured = max(rolling_cpu, fit_cpu + descendant_cpu)
     if rusage is None:
         cpu_seconds = max(float(limit_s), measured)
     elif guard_fired or (elapsed_since_obs > 0.1 and not fit_done) or limit_hit:
@@ -593,24 +682,15 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         except OSError:
             raw = b""
         if not raw:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
+            _unlink_temp()
             raise AuditRunError("audit fit ended without a result")
         try:
             payload = pickle.loads(raw)
         except Exception as exc:  # noqa: BLE001
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
+            _unlink_temp()
             raise AuditRunError("audit fit returned an unreadable result") from exc
         if not isinstance(payload, tuple) or not payload:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
+            _unlink_temp()
             raise AuditRunError("audit fit returned an invalid result")
         if payload[0] == "ok":
             result = {"kind": "ok", "value": payload[1], "cpu_seconds": cpu_seconds}
@@ -628,19 +708,12 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                 exc = cls(message)
             result = {"kind": "error", "value": exc, "cpu_seconds": cpu_seconds}
         else:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
+            _unlink_temp()
             raise AuditRunError("audit fit returned an unknown payload")
-    try:
-        os.unlink(tmp_name)
-    except OSError:
-        pass
+    _unlink_temp()
     if result["kind"] == "limit":
         raise _FitCpuLimit(cpu_seconds=result["cpu_seconds"])
     return result
-
 
 class AuditRunError(ValueError):
     """A plan, constants or audit-record refusal."""

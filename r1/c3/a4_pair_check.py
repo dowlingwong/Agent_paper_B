@@ -48,6 +48,7 @@ PUBLIC_FAILURE_CODES = frozenset({
     "measurement_mismatch",
     "duplicate_row",
     "pair_identity_mismatch",
+    "incomplete_arm",
     "other",
 })
 MEASUREMENT_FIELDS = ("parsed_metrics", "execution_status", "validity_status",
@@ -218,6 +219,18 @@ def _a4_request_source(a4_rows: list[dict], events: list[dict] | None) -> int | 
     return max_used + extra_before + tail
 
 
+def _snapshot_ended_on_stop(cdir: Path) -> bool:
+    final_path = cdir / "snapshots" / "final.json"
+    if not final_path.is_file():
+        return False
+    try:
+        snap = _read_json(final_path, "final snapshot")
+    except PairCheckError:
+        return False
+    return isinstance(snap, Mapping) and snap.get("final") is True \
+        and snap.get("ended_on") == "stop"
+
+
 def _documented_end(terminal: Mapping[str, Any] | None, cdir: Path) -> bool:
     if not isinstance(terminal, Mapping):
         return False
@@ -227,16 +240,7 @@ def _documented_end(terminal: Mapping[str, Any] | None, cdir: Path) -> bool:
                     for k in ("stop_class", "error"))
     if named and stop_meta:
         return True
-    final_path = cdir / "snapshots" / "final.json"
-    if final_path.is_file():
-        try:
-            snap = _read_json(final_path, "final snapshot")
-        except PairCheckError:
-            return False
-        if isinstance(snap, Mapping) and snap.get("final") is True \
-                and snap.get("ended_on") == "stop":
-            return True
-    return False
+    return _snapshot_ended_on_stop(cdir)
 
 
 def _terminal_counts(arm: str, terminal: Mapping[str, Any] | None) -> tuple[int, int]:
@@ -614,12 +618,16 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
                                   "no_e1": _no_e1_reason(row),
                                   "measurement": _measurement_of(row)}
     documented = _documented_end(terminal, cdir)
-    _require_complete_rows(ledger_by_trial, a4_rows, documented_end=documented)
+    snapshot_stop = _snapshot_ended_on_stop(cdir)
+    _require_complete_rows(ledger_by_trial, a4_rows, documented_end=documented,
+                           complete=(status == "COMPLETE"),
+                           snapshot_ended_on_stop=snapshot_stop)
     _reconcile_arm_records(arm, terminal, cdir, trial_rows, raw_rows, events_doc,
                            len(ledger_by_trial))
     return {"arm": arm, "start_digest": digest, "seeds": seeds,
             "a4_rows": a4_rows, "ledger": ledger_by_trial,
-            "complete": status == "COMPLETE", "documented_end": documented}
+            "complete": status == "COMPLETE", "documented_end": documented,
+            "snapshot_ended_on_stop": snapshot_stop}
 
 
 def _no_e1_reason(row: Mapping[str, Any]) -> str | None:
@@ -642,8 +650,19 @@ def _no_e1_reason(row: Mapping[str, Any]) -> str | None:
 
 def _require_complete_rows(ledger: Mapping[int, Mapping[str, Any]],
                            a4_rows: list[dict[str, Any]],
-                           documented_end: bool = False) -> None:
-    """No interior gap: trials 1..n, their action rows and any verify evidence."""
+                           documented_end: bool = False, *,
+                           complete: bool = False,
+                           snapshot_ended_on_stop: bool = False) -> None:
+    """No interior gap; legal terminal row shapes by arm terminal status.
+
+    A COMPLETE arm may carry one extra controller trial only as the released E0 stop:
+    trial = last ledger trial + 1, a single E0 row with action ``stop``, and the final
+    snapshot with ``ended_on: stop``.  No E1/E2 row may exist there, any other action is
+    refused, and a stop row and the snapshot flag must imply each other.  A documented
+    STOP, BUDGET_STOP or INFRASTRUCTURE_STOP arm may carry its completed ledger trials
+    plus at most one partial next trial (E0, optionally E1, optionally E2, in order, no
+    ``stop`` action); such an arm is never complete.
+    """
     for expected, trial in enumerate(sorted(ledger), start=1):
         if trial != expected:
             raise PairCheckError("missing_field", "gap in the campaign ledger",
@@ -651,15 +670,10 @@ def _require_complete_rows(ledger: Mapping[int, Mapping[str, Any]],
     actions = {(r["trial"], r["epoch"]): r["action"] for r in a4_rows}
     max_action = max((t for t, _ in actions), default=0)
     max_ledger = max(ledger, default=0)
-    # The controller is asked at E0 in every trial, before the proposal.
-    for trial in range(1, max_action + 1):
+    for trial in range(1, max_ledger + 1):
         if (trial, "E0") not in actions:
             raise PairCheckError("missing_field", "gap in the a4 ledger",
                                  row=trial, field="a4_row")
-    if max_action > max_ledger:
-        if not documented_end or max_action > max_ledger + 1:
-            raise PairCheckError("missing_field", "action row without a ledger trial",
-                                 row=max_ledger + 1, field="ledger_trial")
     for trial, row in ledger.items():
         if (trial, "E0") not in actions:
             raise PairCheckError("missing_field", "trial without an action row",
@@ -677,7 +691,46 @@ def _require_complete_rows(ledger: Mapping[int, Mapping[str, Any]],
         if (actions.get((trial, "E2")) == "verify") != (row["verify_metrics"] is not None):
             raise PairCheckError("missing_field", "verify action and evidence differ",
                                  row=trial, field="verify")
-
+    extra = sorted((t, e, a) for (t, e), a in actions.items() if t > max_ledger)
+    if complete:
+        if extra:
+            for t, e, _a in extra:
+                if t != max_ledger + 1:
+                    raise PairCheckError("invalid_field", "action row after terminal stop",
+                                         row=t, field="a4_row")
+                if e != "E0":
+                    raise PairCheckError("invalid_field", "orphan action row at terminal stop",
+                                         row=t, field="a4_row")
+            action = actions[(max_ledger + 1, "E0")]
+            if action != "stop":
+                raise PairCheckError("invalid_field", "extra controller trial is not stop",
+                                     row=max_ledger + 1, field="stop_action")
+            if not snapshot_ended_on_stop:
+                raise PairCheckError("invalid_field", "stop row without ended_on stop snapshot",
+                                     row=max_ledger + 1, field="ended_on")
+        elif snapshot_ended_on_stop:
+            raise PairCheckError("missing_field", "ended_on stop snapshot without stop row",
+                                 row=max_ledger + 1, field="stop_row")
+    else:
+        if extra:
+            if not documented_end:
+                raise PairCheckError("missing_field", "action row without a ledger trial",
+                                     row=max_ledger + 1, field="ledger_trial")
+            for t, e, _a in extra:
+                if t != max_ledger + 1 or e not in ("E0", "E1", "E2"):
+                    raise PairCheckError("missing_field", "action row without a ledger trial",
+                                         row=max_ledger + 1, field="ledger_trial")
+            present = {e for _t, e, _a in extra}
+            if "E0" not in present or ("E2" in present and "E1" not in present):
+                raise PairCheckError("missing_field", "gap in a4 ledger",
+                                     row=max_ledger + 1, field="a4_row")
+            if actions.get((max_ledger + 1, "E0")) == "stop":
+                raise PairCheckError("invalid_field",
+                                     "controller stop row on a non-COMPLETE arm",
+                                     row=max_ledger + 1, field="stop_action")
+    if max_action > max_ledger and not extra:
+        raise PairCheckError("missing_field", "action rows unaccounted",
+                             row=max_ledger + 1, field="a4_row")
 
 def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     """Return (status, private details) for one F/X pair."""
@@ -740,6 +793,30 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
             divergence = {"kind": "keep_decision", "row": trial, "trial": trial}
             break
 
+    # With no divergence in the common ledger trials, compare the next trial's E0 row
+    # in both arms: common pre-action inputs first, then the action (a genuine E0 stop
+    # against another action is the first divergence; one arm with that row and the other
+    # without it, with no earlier divergence, is refused).
+    if divergence is None:
+        next_trial = max_trial + 1
+        ra_next = by_key_a.get((next_trial, "E0"))
+        rb_next = by_key_b.get((next_trial, "E0"))
+        if (ra_next is None) != (rb_next is None):
+            return "missing_field", {**private, "row": next_trial,
+                                     "kind": "missing_action_row", "field": "a4_row"}
+        if ra_next is not None and rb_next is not None:
+            same_action = ra_next["action"] == rb_next["action"]
+            _kind = "execute_action" if not same_action else "common"
+            if ra_next["history"] != rb_next["history"]:
+                return "history_mismatch", {**private, "row": ra_next["index"],
+                                            "kind": _kind, "field": "history"}
+            if ra_next["proposal"] != rb_next["proposal"]:
+                return "proposal_mismatch", {**private, "row": ra_next["index"],
+                                             "kind": _kind, "field": "proposal"}
+            if not same_action:
+                divergence = {"kind": "execute_action", "row": ra_next["index"],
+                              "trial": next_trial, "epoch": "E0"}
+
     # Without a divergence both campaigns spend the same budget.  A shorter one is
     # then a lost tail, unless its terminal record documents an early end.
     if divergence is None and len(a["ledger"]) != len(b["ledger"]):
@@ -753,7 +830,7 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
     if divergence is None:
         limit_trial = max_trial
     else:
-        limit_trial = divergence["trial"]
+        limit_trial = min(int(divergence["trial"]), max_trial)
     for trial in range(1, limit_trial + 1):
         la = a["ledger"][trial]
         lb = b["ledger"][trial]
@@ -822,6 +899,9 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                     if va is _MISSING or vb is _MISSING or va != vb:
                         return "measurement_mismatch", {
                             **private, "row": trial, "kind": "measurement", "field": field}
+    if not (a.get("complete") and b.get("complete")):
+        return "incomplete_arm", {**private, "row": None, "kind": "incomplete_arm",
+                                  "field": "terminal_status"}
     if divergence is not None:
         private = {**private, "row": divergence["row"], "kind": divergence["kind"]}
     return "pass", private

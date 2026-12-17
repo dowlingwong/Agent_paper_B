@@ -91,7 +91,8 @@ def test_p1_undocumented_short_arm_stops_and_documented_passes(tmp_path):
     public, _ = T._check_pair(fx)
     assert public["status"] != "pass", public
 
-    # The same short arm with a documented STOP passes.
+    # The same short arm with a documented STOP is refused under the v6 ruling
+    # point 2: one arm has the next E0 row and the other does not.
     fx = T._pair_fixture(tmp_path / "documented")
     _set_arm_spending(fx, "F", 4)
     _set_arm_spending(fx, "X", 3)
@@ -101,7 +102,7 @@ def test_p1_undocumented_short_arm_stops_and_documented_passes(tmp_path):
     fx["terminals"]["X"].update({"status": "STOP", "stop_class": "limit_hit",
                                  "error": "WorkerLimitHit"})
     public, _ = T._check_pair(fx)
-    assert public["status"] == "pass", public
+    assert public["status"] != "pass", public
 
 
 def test_p1_executed_trial_without_worker_seed_stops(tmp_path):
