@@ -321,8 +321,8 @@ def _fake_runner_factory(behaviour=None):
         raw_summary = (json.dumps(summary, indent=1, sort_keys=True) + "\n").encode()
         (chunk / "summary.json").write_bytes(raw_summary)
         counts_map = {
-            "worker_runs": {"fake.worker_runs": worker_runs, "summary.worker_runs": worker_runs},
-            "manager_requests": {"fake.llm_calls": llm_calls, "summary.llm_calls": llm_calls},
+            "worker_runs": {"fake.worker_runs": 1, "summary.worker_runs": 1},
+            "manager_requests": {"fake.llm_calls": 0, "summary.llm_calls": 0},
         }
         terminal = {
             "schema": R.TERMINAL_SCHEMA, "status": status,
@@ -331,7 +331,7 @@ def _fake_runner_factory(behaviour=None):
                      else f"SidecarLost: {error}",
             "job_id": job_id or f"job-{campaign_id}-{arm}-{attempt}",
             "spending_reconciled": True,
-            "spending": {"worker_runs": worker_runs, "manager_requests": llm_calls,
+            "spending": {"worker_runs": 1, "manager_requests": 0,
                          "counts": counts_map, "reconciled": True},
             "exposure": {"known": True, "source": "fake", "prompts_sent": 0,
                          "model_replies": 0, "worker_results": worker_runs,
@@ -1841,7 +1841,7 @@ def test_card24_audit_cpu_cumulative_allowance_and_second_repeat(tmp_path, monke
         runner=_fake_audit_runner([], calls_path=calls_path),
         audit_fits_limit=40, audit_fits_started=5,
         audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=100.0,
-        repeat_cpu_seconds_bound=200.0)
+        repeat_cpu_seconds_bound=300.0)
     assert admitted["status"] == "COMPLETE"
     assert admitted["audit_fits"]["whole_audit_repeat_used"] is True
     assert admitted["audit_fits"]["admission"]["kind"] == "interrupted_repeat"
@@ -1852,7 +1852,7 @@ def test_card24_audit_cpu_cumulative_allowance_and_second_repeat(tmp_path, monke
             plan, tmp_path / "repeat-two", sigma_by_task={"digits_mlp": 0.5},
             runner=_fake_audit_runner([]), audit_fits_limit=40, audit_fits_started=5,
             audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=100.0,
-            repeat_cpu_seconds_bound=200.0, prior_audit_repeat_used=True)
+            repeat_cpu_seconds_bound=300.0, prior_audit_repeat_used=True)
     # Refused even with zero prior fits/seconds if the repeat flag was already used.
     with pytest.raises(AR.AuditRunError, match="second whole-audit repeat"):
         AR.check_audit_admission(
@@ -2003,7 +2003,7 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
                           sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner([]), audit_fits_limit=40,
                           audit_fits_started=15, audit_cpu_hours_limit=4.3,
-                          audit_cpu_seconds_used=100.0, repeat_cpu_seconds_bound=200.0)
+                          audit_cpu_seconds_used=100.0, repeat_cpu_seconds_bound=300.0)
     assert not (tmp_path / "repeat-refused").exists()
     # Interrupted after 5 fits: remaining fits 35 >= 30 and CPU seconds cover the bound.
     calls2: list = []
@@ -2013,7 +2013,7 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
                                  runner=_fake_audit_runner(calls2, calls_path=calls_path2),
                                  audit_fits_limit=40,
                                  audit_fits_started=5, audit_cpu_hours_limit=4.3,
-                                 audit_cpu_seconds_used=100.0, repeat_cpu_seconds_bound=200.0)
+                                 audit_cpu_seconds_used=100.0, repeat_cpu_seconds_bound=300.0)
     assert admitted["status"] == "COMPLETE"
     assert admitted["audit_fits"]["prior_started"] == 5
     assert admitted["audit_fits"]["started_this_run"] == 30
@@ -2026,10 +2026,10 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
                           sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner([]), audit_fits_limit=40,
                           audit_fits_started=5, audit_cpu_hours_limit=0.1,
-                          audit_cpu_seconds_used=300.0, repeat_cpu_seconds_bound=100.0)
+                          audit_cpu_seconds_used=300.0, repeat_cpu_seconds_bound=300.0)
     assert not (tmp_path / "repeat-cpu-refused").exists()
     # A missing explicit CPU bound at the admission function still fails closed;
-    # run_audit_plan derives the whole-plan bound (2 CPU-s * planned fits) when omitted.
+    # run_audit_plan derives the whole-plan bound (8 CPU-s * planned fits) when omitted.
     with pytest.raises(AR.AuditRunError, match="CPU-seconds bound"):
         AR.check_audit_admission(plan, audit_fits_limit=40, audit_fits_started=5,
                                  audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=100.0)
@@ -2366,7 +2366,10 @@ def _pair_fixture(tmp_path, *, n_trials=4, start_seed=13000001, arms=("F", "X"))
         attempts[arm] = adir
         terminals[arm] = {"status": "COMPLETE", "campaign_dir": str(cdir),
                           "start_files_sha256": start_sha, "start_seed": start_seed,
-                          "repetition": 0, "verify_seed_base": 20000}
+                          "repetition": 0, "verify_seed_base": 20000,
+                          "spending": {"worker_runs": n_trials, "manager_requests": 0,
+                                       "reconciled": True},
+                          "spending_reconciled": True, "ledger_entries": n_trials}
         cdirs[arm] = cdir
     return {"start": start, "manifests": manifests, "attempts": attempts,
             "terminals": terminals, "cdirs": cdirs}
@@ -2376,6 +2379,12 @@ def _check_pair(fixture):
     checked = PC.check_pair(fixture["start"], fixture["manifests"],
                             fixture["attempts"], fixture["terminals"])
     return checked["public"], checked["private"]
+
+
+def _set_terminal_counts(fixture, arm, *, runs, requests=0):
+    fixture["terminals"][arm]["spending"] = {
+        "worker_runs": int(runs), "manager_requests": int(requests), "reconciled": True}
+    fixture["terminals"][arm]["spending_reconciled"] = True
 
 
 def _mutate_a4_row(cdir, index, **changes):
@@ -2846,6 +2855,7 @@ def test_card26_skipped_trial_seeds_come_from_event_record(tmp_path):
             {"campaign_id": cid, "trial_id": f"{cid}-trial-002",
              "event_type": "llm_call", "payload": {"seed": 777}},
         ])
+        _set_terminal_counts(fx, arm, runs=3, requests=1)
     public, private = _check_pair(fx)
     assert public["status"] == "pass"
     # A different recorded request seed on the skipped trial stops.
@@ -2871,6 +2881,7 @@ def test_card26_skipped_trial_seeds_come_from_event_record(tmp_path):
     ]
     for arm in ("F", "X"):
         _write_events(fx["cdirs"][arm], cid, events)
+        _set_terminal_counts(fx, arm, runs=3, requests=2)
     public, _ = _check_pair(fx)
     assert public["status"] == "pass"
     _write_events(fx["cdirs"]["X"], cid, list(reversed(events)))
@@ -3097,15 +3108,17 @@ def test_first_action_change_can_change_same_trial_decision(tmp_path, arm, epoch
     fx = _pair_fixture(tmp_path)
     cdir = fx["cdirs"][arm]
     cid = fx["start"]["campaign_id"]
-    for folder in fx["cdirs"].values():
+    for arm_name, folder in fx["cdirs"].items():
         _write_events(folder, cid, [{"campaign_id": cid, "trial_id": f"{cid}-trial-002",
                                      "event_type": "llm_call", "payload": {"seed": 777}}])
+        _set_terminal_counts(fx, arm_name, runs=4, requests=1)
     index = 4 if epoch == "E1" else 5
     if epoch == "E1":
         _mutate_a4_row(cdir, index, action="skip")
         _set_ledger_trial(cdir, 2, lambda row: row.update(
             decision="skipped", worker_mode="control_plane", parsed_metrics={},
             execution_status="failed", training_seed=None, extra={"control": {}}))
+        _set_terminal_counts(fx, arm, runs=3, requests=1)
     else:
         _mutate_a4_row(cdir, index, action="verify")
         _set_verify(cdir, 2, seeds=[20020, 20021],
@@ -3367,11 +3380,12 @@ def test_lost_request_event_stops_the_pair(tmp_path):
     trials = sorted({json.loads(line)["budget_index"] for line in
                      (fx["cdirs"]["F"] / "ledger.jsonl").read_text().splitlines()
                      if line.strip()})
-    for folder in fx["cdirs"].values():
+    for arm_name, folder in fx["cdirs"].items():
         _set_ledger_trial(folder, 2, lambda row: row.update(
             decision="skipped", worker_mode="control_plane", parsed_metrics={},
             execution_status="failed", training_seed=None, extra={"control": {}}))
         _write_events(folder, cid, [event(t) for t in trials])
+        _set_terminal_counts(fx, arm_name, runs=3, requests=len(trials))
     assert _check_pair(fx)[0]["status"] == "pass"
     for folder in fx["cdirs"].values():
         _write_events(folder, cid, [event(t) for t in trials if t != 2])
@@ -3383,6 +3397,7 @@ def test_lost_request_event_stops_the_pair(tmp_path):
         _write_events(fx["cdirs"][arm], cid, [])
         _set_ledger_trial(fx["cdirs"][arm], 2, lambda row: row.update(
             extra={"manager": {"llm_call": {"seed": seed}}, "control": {}}))
+        _set_terminal_counts(fx, arm, runs=3, requests=0)
     public, private = _check_pair(fx)
     assert public["status"] == "proposer_seed_mismatch"
 
@@ -3417,8 +3432,12 @@ def test_v5_lost_tail_stops_and_documented_early_end_passes(tmp_path):
     _drop_rows(cdir / "a4_ledger.jsonl",
                lambda r: r["record"]["randomization"]["request_index"] == 4)
     public, private = _check_pair(fx)
-    assert public["status"] == "missing_field" and private["row"] == 4
+    assert public["status"] == "invalid_field" and private["field"] == "terminal_worker_runs"
+    _set_terminal_counts(fx, "X", runs=3, requests=0)
     fx["terminals"]["X"]["status"] = "STOP"
+    public, private = _check_pair(fx)
+    assert public["status"] == "missing_field" and private["row"] == 4
+    fx["terminals"]["X"].update({"stop_class": "limit_hit", "error": "WorkerLimitHit"})
     assert _check_pair(fx)[0]["status"] == "pass"
 
 

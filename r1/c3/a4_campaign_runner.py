@@ -34,7 +34,7 @@ import select
 import signal
 import tempfile
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -264,30 +264,133 @@ class BudgetGuard:
             self.runs += int(count)
 
 
-class _BudgetedManager:
-    """Check and charge every proposer request (the harness calls ``propose_next_trial``)."""
+class _RequestMeter:
+    """Debit every LLM send before it is dispatched; cap sends per campaign."""
 
-    def __init__(self, inner: Any, guard: BudgetGuard):
+    def __init__(self, guard: BudgetGuard, max_sends: int | None):
+        self.guard = guard
+        self.max_sends = None if max_sends is None else int(max_sends)
+        self.sent = 0
+        self.last_seed: int | None = None
+
+    def before_send(self) -> None:
+        if self.max_sends is not None and self.sent >= self.max_sends:
+            raise BudgetStop("manager_requests")
+        self.guard.check("manager_request")
+        self.guard.charge("manager_request", 0.0, 1)
+        self.sent += 1
+
+    def after_send(self, seconds: float) -> None:
+        if self.guard.enabled:
+            self.guard.last_operation_s = max(0.0, float(seconds))
+
+
+class _MeteredLLM:
+    """Wrap the proposer client below the frozen harness retry loop."""
+
+    def __init__(self, inner: Any, meter: _RequestMeter):
+        self._inner = inner
+        self._meter = meter
+        original = getattr(inner, "invoke", None)
+        if callable(original):
+            @functools.wraps(original)
+            def invoke(*args, **kwargs):
+                if type(kwargs.get("seed")) is int:
+                    self._meter.last_seed = kwargs["seed"]
+                self._meter.before_send()
+                t0 = time.monotonic()
+                try:
+                    return original(*args, **kwargs)
+                finally:
+                    self._meter.after_send(time.monotonic() - t0)
+            self.invoke = invoke
+
+    def __getattr__(self, name: str):
+        if name in ("_inner", "_meter") or name.startswith("__"):
+            raise AttributeError(name)
+        inner = self.__dict__.get("_inner")
+        if inner is None:
+            raise AttributeError(name)
+        return getattr(inner, name)
+
+
+class _BudgetedManager:
+    """Check and charge every proposer send (the harness calls ``propose_next_trial``)."""
+
+    def __init__(self, inner: Any, guard: BudgetGuard,
+                 max_sends: int | None = A.LLM_CAP,
+                 record_sends: Callable[[Any, dict], None] | None = None):
         self._inner = inner
         self._guard = guard
+        self._max_sends = max_sends
+        self._meter = _RequestMeter(guard, max_sends)
+        self._metered = False
+        resolve = getattr(inner, "_resolve_llm", None)
+        # The harness uses an injected client directly and resolves one only without it.
+        if getattr(inner, "_injected_llm", None) is not None:
+            try:
+                inner._injected_llm = _MeteredLLM(inner._injected_llm, self._meter)
+                self._metered = True
+            except Exception:
+                self._metered = False
+        elif callable(resolve):
+            def wrapped_resolve(*args, **kwargs):
+                if type(kwargs.get("seed")) is int:
+                    self._meter.last_seed = kwargs["seed"]
+                llm = resolve(*args, **kwargs)
+                return _MeteredLLM(llm, self._meter) if llm is not None else llm
+            try:
+                inner._resolve_llm = wrapped_resolve
+                self._metered = True
+            except Exception:
+                self._metered = False
         call = inner.propose_next_trial
 
         # wraps() keeps the signature: the harness reads it to see whether the manager
         # takes ``revision_feedback``.
         @functools.wraps(call)
         def propose_next_trial(*args, **kwargs):
+            if self._metered:
+                before = self._meter.sent
+                try:
+                    return call(*args, **kwargs)
+                except Exception:
+                    raise  # the harness records these attempts itself
+                except BaseException as exc:
+                    # A ceiling passes the harness retry loop without its attempt log:
+                    # the sends already made for this proposal are recorded here.
+                    sends = self._meter.sent - before
+                    if sends > 0 and record_sends is not None:
+                        record_sends(args[0] if args else kwargs.get("status"), {
+                            "error_type": type(exc).__name__,
+                            "error": "ended before a reply was accepted",
+                            "transport_attempts": [
+                                {"attempt": i, "error_class": "reply_not_accepted"}
+                                for i in range(1, sends + 1)],
+                            "seed": self._meter.last_seed})
+                    raise
+            if self._meter.max_sends is not None \
+                    and self._meter.sent >= self._meter.max_sends:
+                raise BudgetStop("manager_requests")
             guard.check("manager_request")
+            guard.charge("manager_request", 0.0, 1)
+            self._meter.sent += 1
             t0 = time.monotonic()
-            requests = 1
+            extra_requests = 0
             try:
                 return call(*args, **kwargs)
             except Exception as exc:
                 attempts = getattr(exc, "llm_call_attempts", None)
                 if isinstance(attempts, list):
-                    requests = max(1, len(attempts))
+                    extra_requests = max(0, max(1, len(attempts)) - 1)
                 raise
             finally:
-                guard.charge("manager_request", time.monotonic() - t0, requests)
+                elapsed = time.monotonic() - t0
+                if extra_requests:
+                    guard.charge("manager_request", elapsed, extra_requests)
+                    self._meter.sent += extra_requests
+                else:
+                    self._meter.after_send(elapsed)
 
         self.propose_next_trial = propose_next_trial
 
@@ -306,11 +409,14 @@ class _SearchLimitWorker:
     trusted or modified.
     """
 
-    def __init__(self, inner: Any, limit_s: float | None = None):
+    def __init__(self, inner: Any, limit_s: float | None = None,
+                 train_seed: int | None = None, split_seed: int | None = None):
         self._inner = inner
         self._limit_s = float(SEARCH_RUN_LIMIT_S if limit_s is None else limit_s)
         if not math.isfinite(self._limit_s) or self._limit_s <= 0:
             raise RunnerError("search run limit must be positive and finite")
+        self._record_train_seed = train_seed
+        self._record_split_seed = split_seed
 
     def __getattr__(self, name: str):
         return getattr(self._inner, name)
@@ -398,6 +504,30 @@ class _SearchLimitWorker:
                 return False
             time.sleep(0.005)
 
+    def _record_seed(self, result: Any, method: str,
+                     kwargs: Mapping[str, Any]) -> Any:
+        if not hasattr(result, "extra"):
+            return result
+        if method == "run_trial_at_seed":
+            train_seed = kwargs.get("train_seed", self._record_train_seed)
+            split_seed = kwargs.get("split_seed", self._record_split_seed)
+        else:
+            train_seed = self._record_train_seed
+            split_seed = self._record_split_seed
+        extra = dict(getattr(result, "extra", None) or {})
+        if extra.get("training_seed") is None and train_seed is not None:
+            extra["training_seed"] = int(train_seed) if isinstance(train_seed, int) else train_seed
+        if extra.get("split_seed") is None and split_seed is not None:
+            extra["split_seed"] = int(split_seed) if isinstance(split_seed, int) else split_seed
+        try:
+            return replace(result, extra=extra)
+        except Exception:
+            try:
+                result.extra = extra
+            except Exception:
+                pass
+            return result
+
     def _call_with_deadline(self, method: str, *args, **kwargs):
         before_state = self._picklable_state(self._inner)
         fd, tmp_name = tempfile.mkstemp(prefix="a4-run-", suffix=".pickle")
@@ -427,10 +557,11 @@ class _SearchLimitWorker:
             try:
                 os.write(handshake_w, b"ok")
             except OSError:
-                pass
+                os._exit(1)
             os.close(handshake_w)
             try:
                 result = getattr(self._inner, method)(*args, **kwargs)
+                result = self._record_seed(result, method, kwargs)
                 after = self._picklable_state(self._inner)
                 payload: tuple = ("ok", result, after)
                 try:
@@ -478,12 +609,25 @@ class _SearchLimitWorker:
             os._exit(0)
         os.close(handshake_w)
         deadline = started + self._limit_s
+        handshake = b""
         try:
-            wait_s = max(0.0, deadline - time.monotonic())
-            ready, _, _ = select.select([handshake_r], [], [], wait_s)
-            handshake = os.read(handshake_r, 32) if ready else b""
+            try:
+                wait_s = max(0.0, deadline - time.monotonic())
+                ready, _, _ = select.select([handshake_r], [], [], wait_s)
+                handshake = os.read(handshake_r, 32) if ready else b""
+            except BaseException:
+                ended = self._end_unconfirmed_child(pid)
+                try:
+                    os.unlink(tmp_name)
+                except OSError:
+                    pass
+                raise WorkerLimitHit("search run handshake failed"
+                                     + ("" if ended else "; child end not confirmed")) from None
         finally:
-            os.close(handshake_r)
+            try:
+                os.close(handshake_r)
+            except OSError:
+                pass
         if handshake != b"ok":
             # The call may not have its own group: end the child itself and confirm it.
             ended = self._end_unconfirmed_child(pid)
@@ -775,16 +919,27 @@ def _summary_int(path: Path, field: str) -> int | None:
     return value if type(value) is int and value >= 0 else None
 
 
+def _event_attempt_count(event: Mapping[str, Any]) -> int:
+    payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+    attempts = payload.get("transport_attempts")
+    return max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
+
+
+def _event_retry_extra_sends(events: list[dict], *, end: int | None = None) -> int:
+    total = 0
+    subset = events if end is None else events[:end + 1]
+    for event in subset:
+        if event.get("event_type") != "llm_call":
+            continue
+        total += _event_attempt_count(event) - 1
+    return total
+
+
 def _event_request_count(events: list[dict]) -> int:
     total = 0
     for event in events:
-        etype = event.get("event_type")
-        if etype == "llm_call":
-            total += 1
-        elif etype == "llm_call_failed":
-            payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
-            attempts = payload.get("transport_attempts")
-            total += max(1, len(attempts)) if isinstance(attempts, list) and attempts else 1
+        if event.get("event_type") in ("llm_call", "llm_call_failed"):
+            total += _event_attempt_count(event)
     return total
 
 
@@ -879,8 +1034,12 @@ def measure_spending_and_exposure(campaign_dir: Path | str | None,
         worker_sources["campaign_ledger.charged_runs"] = 0
 
     manager_sources: dict[str, int | None] = {}
+    extra_all = _event_retry_extra_sends(events) if events is not None else 0
     if summary_mr is not None:
-        manager_sources["chunk_summary.llm_calls"] = summary_mr
+        # Chunk summary counts answered proposals; add the extra sends of successful
+        # transport retries so every manager source uses the send definition.
+        manager_sources["chunk_summary.llm_calls"] = summary_mr + (
+            extra_all if events is not None else 0)
     if events is not None:
         manager_sources["events.llm_call_attempts"] = _event_request_count(events)
     # The action ledger counts requests up to its last row; requests after the last
@@ -888,7 +1047,14 @@ def measure_spending_and_exposure(campaign_dir: Path | str | None,
     a4_max = _a4_ledger_max_llm_calls(a4_rows) if a4_rows is not None else None
     tail = _event_requests_after_last_decision(events) if events is not None else 0
     if a4_max is not None:
-        manager_sources["a4_ledger.llm_calls_used"] = a4_max + tail
+        if events is not None:
+            last = max((i for i, e in enumerate(events)
+                        if e.get("event_type") == "control_decision"), default=-1)
+            extra_before = _event_retry_extra_sends(events, end=last) if last >= 0 \
+                else _event_retry_extra_sends(events, end=-1)
+        else:
+            extra_before = 0
+        manager_sources["a4_ledger.llm_calls_used"] = a4_max + extra_before + tail
     elif cdir_exists and events is not None:
         manager_sources["a4_ledger.llm_calls_used"] = tail
 
@@ -1357,7 +1523,7 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
             except TypeError:
                 inner = LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
                                     train_seed=int(seed), split_seed=int(seed))
-        wrapped = _SearchLimitWorker(inner)
+        wrapped = _SearchLimitWorker(inner, train_seed=int(seed), split_seed=int(seed))
         return _BudgetedWorker(wrapped, guard) if guard.enabled else wrapped
 
     def get_tokenizers() -> Mapping:
@@ -1449,6 +1615,13 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
         worker_obj = build_worker(node_dir, seed)
         kwargs = A.campaign_kwargs(d3_label, arm_obj, verify_runs=A.VERIFY_RUNS,
                                    verify_seed_base=A.VERIFY_SEED_BASE)
+
+        def record_sends(status, payload):
+            from autoresearch.control_plane.events import emit
+            emit(event_store, campaign_id=campaign_id,
+                 trial_id=f"{campaign_id}-trial-{int(status.budget_index):03d}",
+                 event_type="llm_call_failed", payload=payload)
+
         kwargs.update({
             "node_spec": spec_node,
             "campaign_id": campaign_id,
@@ -1456,7 +1629,8 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
             "memory_mode": A.MEMORY_MODE,
             "records_path": Path(campaign_dir) / "ledger.jsonl",
             "worker": worker_obj,
-            "proposal_backend": (_BudgetedManager(build_manager(manifest, seed, spec.repetition), guard)
+            "proposal_backend": (_BudgetedManager(build_manager(manifest, seed, spec.repetition), guard,
+                                                  record_sends=record_sends)
                                  if guard.enabled else build_manager(manifest, seed, spec.repetition)),
             "event_store": event_store,
         })
