@@ -1,0 +1,1 @@
+{"common_support_rows": 2141, "fit_count": 27, "heldout_rows": 5055, "out": "/home/dowling/r1_tracks/pbc-20261217-26-selector-third/out/attempt-03.json", "selected": {"Kev-Decision": "lr=0.0001", "Kev-Pred": "lr=3e-05", "note": "agreement means both selectors chose the same setting; ties are reported in the ranking", "same_setting": false}}

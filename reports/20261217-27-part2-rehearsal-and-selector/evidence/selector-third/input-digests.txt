@@ -1,0 +1,3 @@
+244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86  /home/dowling/r1_tracks/pbc-20261217-26-selector-third/inputs/kev_fold_inputs_v1/attempt-04/fold_inputs_manifest.json
+ab772e7baf61b4becc32784cc5afe5a4742deb66bb79704955603d41bbc42770  /home/dowling/r1_tracks/pbc-20261217-26-selector-third/inputs/kev_fold_increments_v1/attempt-01/increments.jsonl
+50c2376ca0bc7b4c81aa6365840aeae46d5b9204eb9b68a90e9ff7f6c2763195  /home/dowling/r1_tracks/pbc-20261217-26-selector-third/inputs/kev_fold_increments_v1/attempt-01/increments_manifest.json
