@@ -1,4 +1,4 @@
-Excerpts at commit 5d7bc92e8b4ba7d4e91ede22b6abcb9aa4d04f9a. Full files on main.
+Excerpts at commit 1f57819631e07cd12033944f55b080d846f3c295. Full files on main.
 
 ##### a4_pair_check.py lines 258-278
 def _event_proposer_seeds(cdir: Path) -> dict[int, list[int]]:
@@ -23,7 +23,7 @@ def _event_proposer_seeds(cdir: Path) -> dict[int, list[int]]:
         found.setdefault(trial, []).append(int(seed))
     return found
 
-##### a4_pair_check.py lines 325-429
+##### a4_pair_check.py lines 325-439
 def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
               start: Mapping[str, Any], terminal: Mapping[str, Any] | None) -> dict[str, Any]:
     digest = _start_digest(cdir, terminal)
@@ -76,6 +76,8 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
         a4_rows.append({"index": index, "trial": trial, "epoch": epoch, "action": action,
                         "history": hist, "proposal": prop})
 
+    events_path = cdir / "events.jsonl"
+    events_exist = events_path.is_file()
     event_seeds = _event_proposer_seeds(cdir)
     ledger_by_trial: dict[int, dict[str, Any]] = {}
     for row in trial_rows:
@@ -90,12 +92,20 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
         if trial in event_seeds:
             proposer_seeds = list(event_seeds[trial])
         else:
+            manager = row["extra"].get("manager") if isinstance(row.get("extra"), Mapping) else None
+            llm_row = isinstance(manager, Mapping) and manager.get("llm_call") is not None
             proposer_seed = _manager_seed(row)
-            if proposer_seed is None:
+            if events_exist and not event_seeds and not llm_row:
+                # No request event in the whole campaign and no request in this
+                # row: a scripted manager that makes no LLM request.
+                proposer_seeds = []
+            elif proposer_seed is not None:
+                proposer_seeds = [proposer_seed]
+            else:
+                # Neither the event record nor the row holds this request.
                 raise PairCheckError("proposer_seed_missing",
                                      "proposer request seed not recorded",
                                      row=trial, field="proposer_seed")
-            proposer_seeds = [proposer_seed]
         worker_seeds = _worker_seed_rows(row)
         for value in worker_seeds:
             # Recorded worker/verify seeds must match the static recorded seeds.
@@ -130,7 +140,7 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
     return {"arm": arm, "start_digest": digest, "seeds": seeds,
             "a4_rows": a4_rows, "ledger": ledger_by_trial}
 
-##### a4_pair_check.py lines 432-577
+##### a4_pair_check.py lines 442-583
 def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     """Return (status, private details) for one F/X pair."""
     private: dict[str, Any] = {"schema": PRIVATE_SCHEMA, "row": None, "kind": None,
@@ -205,14 +215,10 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
         lb = b["ledger"].get(trial)
         if la is None or lb is None:
             break
-        if divergence is None and la["decision"] != lb["decision"]:
-            return "pair_identity_mismatch", {**private, "row": trial,
-                                              "kind": "keep_decision",
-                                              "field": "keep_decision"}
-        if divergence is not None and divergence["kind"] == "keep_decision" \
-                and divergence["trial"] == trial:
-            pass  # this keep decision is the allowed divergence
-        elif la["decision"] != lb["decision"]:
+        # The final decision follows E1 execution and E2 verification. It may
+        # differ on the divergence trial itself, including after a changed action.
+        # Still check the shared inputs and any pre-action measurement below.
+        if (divergence is None or trial < divergence["trial"]) and la["decision"] != lb["decision"]:
             return "pair_identity_mismatch", {**private, "row": trial,
                                               "kind": "keep_decision",
                                               "field": "keep_decision"}
@@ -752,35 +758,6 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         raise _FitCpuLimit()
     return result
 
-##### a4_audit_runner.py lines 497-523
-def _audit_cache_stager(node: str, data_caches: Mapping[str, Any]):
-    if not node.startswith("openml_"):
-        return None
-    from r1.scripts.c3_env_replay import tree_digest
-
-    root = Path(str(data_caches["root"]))
-    digest = data_caches["tree_sha256"].get(node)
-    source = (root / "data_cache") if root.name == node else (root / node / "data_cache")
-
-    def check(path: Path) -> None:
-        if path.is_symlink() or not path.is_dir():
-            raise AuditRunError("audit data cache missing or unsafe")
-        if any(item.is_symlink() for item in path.rglob("*")):
-            raise AuditRunError("audit data cache contains a symlink")
-        if tree_digest(path) != digest:
-            raise AuditRunError("audit data cache digest differs")
-
-    def stage(node_dir: Path) -> Callable[[], None]:
-        check(source)
-        target = Path(node_dir) / "data_cache"
-        if target.exists():
-            target.rename(Path(node_dir).parent / "harness_data_cache")
-        shutil.copytree(source, target)
-        check(target)
-        return lambda: check(target)
-
-    return stage
-
 ##### a4_audit_runner.py lines 717-816
 def check_audit_admission(plan_doc: Mapping[str, Any], *,
                           audit_fits_limit: int,
@@ -882,37 +859,6 @@ def check_audit_admission(plan_doc: Mapping[str, Any], *,
         "repeat_cpu_seconds_bound": bound_seconds,
         "whole_audit_repeat_used": True,
     }
-
-##### a4_variance_summary.py lines 139-167
-def _parse_sums(path: Path) -> dict[str, str]:
-    try:
-        text = Path(path).read_text(encoding="utf-8")
-    except OSError as exc:
-        raise _err("audit sums unavailable", str(exc)) from exc
-    entries: dict[str, str] = {}
-    for line in text.splitlines():
-        if not line.strip():
-            continue
-        if "  " not in line:
-            raise _err("audit sums invalid", "separator missing")
-        digest, rel = line.split("  ", 1)
-        if not _valid_digest(digest) or not rel or rel.startswith("/") or ".." in Path(rel).parts:
-            raise _err("audit sums invalid", "bad entry")
-        if rel in entries:
-            raise _err("audit sums invalid", "duplicate entry")
-        entries[rel] = digest
-    if not entries:
-        raise _err("audit sums invalid", "empty")
-    base = Path(path).parent
-    for rel, digest in entries.items():
-        target = base / rel
-        try:
-            actual = _sha256_file(target)
-        except OSError as exc:
-            raise _err("audit sums mismatch", f"missing {rel}") from exc
-        if actual != digest:
-            raise _err("audit sums mismatch", f"digest differs for {rel}")
-    return entries
 
 ##### a4_variance_summary.py lines 205-250
 def _plan_rows(plan: Mapping[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
@@ -1536,6 +1482,18 @@ def stop_running_job(grace: float, report: dict) -> None:
                                                       for d in descendants)):
             time.sleep(0.05)
         entry["wrapper_gone"] = not proc_alive(wrapped, ticks)
+        # KILL every recorded descendant with equal start ticks, then wait shortly and list again.
+        to_kill = [d for d in descendants if proc_alive(d["pid"], d["start_ticks"])]
+        for d in to_kill:
+            try:
+                os.kill(int(d["pid"]), signal.SIGKILL)
+                entry["actions"].append("KILL_descendant:" + str(d["pid"]))
+            except ProcessLookupError:
+                entry["actions"].append("descendant_gone_before_KILL:" + str(d["pid"]))
+        kill_deadline = time.monotonic() + 2.0
+        while time.monotonic() < kill_deadline and any(
+                proc_alive(d["pid"], d["start_ticks"]) for d in descendants):
+            time.sleep(0.05)
         entry["descendants_remaining"] = [d for d in descendants
                                           if proc_alive(d["pid"], d["start_ticks"])]
         jobs.append(entry)
@@ -1721,7 +1679,10 @@ def main(argv=None) -> int:
                 report["observed_lease_at_end"] = json.loads(Path(observed_path).read_text()).get("lease")
             except (OSError, ValueError):
                 report["observed_lease_at_end"] = None
-        if report.get("services_remaining"):
+        descendants_left = [d for job in report.get("running_jobs", [])
+                            for d in job.get("descendants_remaining", [])]
+        report["job_descendants_remaining"] = descendants_left
+        if report.get("services_remaining") or descendants_left:
             report["status"] = "limit_enforced_with_remaining_processes"
         atomic_write(ROOT / "pair-hours-limit.json", report)
     except BaseException as exc:  # noqa: BLE001 - always leave the limit record
