@@ -1,0 +1,230 @@
+{
+ "campaign_ids": [
+  "digits_mlp__s11000001"
+ ],
+ "checked_utc": "2026-12-17T16:52:50Z",
+ "host": "deepthought",
+ "list_finished": {
+  "checked_utc": "2026-12-17T16:52:50Z",
+  "finished": [
+   {
+    "arms": {
+     "F": {
+      "attempts": [
+       1
+      ],
+      "latest_attempt": 1,
+      "status": "COMPLETE"
+     },
+     "X": {
+      "attempts": [
+       1
+      ],
+      "latest_attempt": 1,
+      "status": "COMPLETE"
+     }
+    },
+    "campaign_id": "digits_mlp__s11000001",
+    "digest_list_sha256": "149b5cf14fb9e34486ce1581ac0c071ae0a9a17a5c8700e75c7489cd39e2ecba",
+    "files": [
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/SHA256SUMS",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/SHA256SUMS",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/a4_ledger.jsonl",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-001/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-001/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-002/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-002/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-003/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-003/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-004/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-004/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-005/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-005/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-006/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-006/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-007/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-007/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-008/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-008/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-009/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-009/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-010/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-010/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-011/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-011/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-012/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-012/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-014/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-014/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-015/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-015/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-016/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-016/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-017/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-017/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-019/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-019/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-021/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-021/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-024/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-024/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-025/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-025/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/campaign.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/events.jsonl",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-1.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-10.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-14.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-5.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-6.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/ledger.jsonl",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/node/benchmark.py",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/node/train.py",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/runs.jsonl",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/shadow.jsonl",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/final.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/w10.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/w15.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/w20.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/w20_pre.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/w5.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/campaigns/digits_mlp__s11000001/summary.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/chunk.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/chunk/summary.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/intent.json",
+     "batch-output/attempts/digits_mlp__s11000001/F/attempt-01/terminal.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/SHA256SUMS",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/SHA256SUMS",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/a4_ledger.jsonl",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-001/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-001/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-002/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-002/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-003/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-003/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-004/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-004/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-005/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-005/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-006/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-006/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-007/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-007/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-008/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-008/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-009/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-009/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-010/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-010/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-011/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-011/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-012/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-012/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-015/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-015/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-016/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-016/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-017/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-017/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-018/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-018/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-019/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-019/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-020/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-020/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-022/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-022/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-023/patch.diff",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/art/trial-023/run.log",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/campaign.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/events.jsonl",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-1.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-14.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-18.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-19.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-2.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-3.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-5.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-6.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-8.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/keeps/keep-9.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/ledger.jsonl",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/node/benchmark.py",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/node/train.py",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/runs.jsonl",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/shadow.jsonl",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/final.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/w10.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/w15.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/w20.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/w20_pre.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/snapshots/w5.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/campaigns/digits_mlp__s11000001/summary.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/chunk.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/chunk/summary.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/intent.json",
+     "batch-output/attempts/digits_mlp__s11000001/X/attempt-01/terminal.json",
+     "batch-output/manifests/000-digits_mlp__s11000001-F.json",
+     "batch-output/manifests/001-digits_mlp__s11000001-X.json",
+     "batch-output/pair-checks/digits_mlp__s11000001.json"
+    ],
+    "verified": true
+   }
+  ],
+  "root": "/work/dwong/pbc-20261217-39-a4/campaign-copy"
+ },
+ "list_finished_rc": 0,
+ "ok": true,
+ "pair_receipts": {
+  "digits_mlp__s11000001": {
+   "list_count": 140,
+   "list_exists": true,
+   "list_sha256": "149b5cf14fb9e34486ce1581ac0c071ae0a9a17a5c8700e75c7489cd39e2ecba",
+   "receipt": {
+    "arms": {
+     "F": {
+      "attempts": [
+       1
+      ],
+      "latest_attempt": 1,
+      "status": "COMPLETE"
+     },
+     "X": {
+      "attempts": [
+       1
+      ],
+      "latest_attempt": 1,
+      "status": "COMPLETE"
+     }
+    },
+    "campaign_id": "digits_mlp__s11000001",
+    "digest_list_path": "durable-copy/pairs/digits_mlp__s11000001.sha256",
+    "digest_list_sha256": "149b5cf14fb9e34486ce1581ac0c071ae0a9a17a5c8700e75c7489cd39e2ecba",
+    "file_count": 140,
+    "filelist_path": "durable-copy/pairs/digits_mlp__s11000001.filelist",
+    "filelist_sha256": "29eb74fd083e2629c74d240ee118cad5d60a640d516263795f02194535e9f820",
+    "inventory_count": 140,
+    "inventory_sha256": "f6cb4b5499955b29c5350c6d04f2756ac91af49c216ebe7311abf63167abfe00",
+    "schema": "paperb_a4_durable_copy_receipt/v1",
+    "status": "verified",
+    "verified_utc": "2026-12-17T16:48:28Z"
+   },
+   "receipt_exists": true,
+   "receipt_sha256": "29b91ead67408e9504aae6f4b8c0c0f6bd14bb81d8500a99068abbc344b71d52"
+  }
+ },
+ "root": "/work/dwong/pbc-20261217-39-a4/campaign-copy",
+ "verify_lists": {
+  "digits_mlp__s11000001": {
+   "rc": 0,
+   "verify": {
+    "count": 140,
+    "inventory_count": 140,
+    "inventory_sha256": "f6cb4b5499955b29c5350c6d04f2756ac91af49c216ebe7311abf63167abfe00",
+    "list": "durable-copy/pairs/digits_mlp__s11000001.sha256",
+    "list_sha256": "149b5cf14fb9e34486ce1581ac0c071ae0a9a17a5c8700e75c7489cd39e2ecba",
+    "ok": true
+   }
+  }
+ }
+}

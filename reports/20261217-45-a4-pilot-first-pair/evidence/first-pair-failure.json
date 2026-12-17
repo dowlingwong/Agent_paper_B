@@ -1,0 +1,43 @@
+{
+ "batch_output_exists": false,
+ "first_pair.stderr": {
+  "bytes": 80,
+  "lines": 1,
+  "safe_lines": [
+   "STOP: free memory below pinned floors: proposer 10611<23608 sidecar 23386<11390"
+  ]
+ },
+ "first_pair.stdout": {
+  "bytes": 0,
+  "lines": 0,
+  "safe_lines": []
+ },
+ "markers": {
+  "metrics=": 0,
+  "parsed_metrics": 0,
+  "val_score": 0
+ },
+ "rc": "78",
+ "scope_records": [
+  {
+   "file": "allocation-scope-pbc-a4-start_first_pair-20261217T162347Z-1168674.scope.json",
+   "runtime_max_sec": "98992.301754",
+   "script": "/var/tmp/pbc-20261217-39-a4/scripts/start_first_pair.sh",
+   "seconds": 98992.301754,
+   "started_utc": "2026-12-17T16:23:47Z",
+   "task": "compute/20261217-48",
+   "unit": "pbc-a4-start_first_pair-20261217T162347Z-1168674.scope",
+   "used_before_hours": 0.03547173486815559
+  },
+  {
+   "file": "allocation-scope-pbc-a4-start_services-20261217T162140Z-1157501.scope.json",
+   "runtime_max_sec": "99120",
+   "script": "/var/tmp/pbc-20261217-39-a4/scripts/start_services.sh",
+   "seconds": 99120.0,
+   "started_utc": "2026-12-17T16:21:40Z",
+   "task": "compute/20261217-48",
+   "unit": "pbc-a4-start_services-20261217T162140Z-1157501.scope",
+   "used_before_hours": 0.0
+  }
+ ]
+}

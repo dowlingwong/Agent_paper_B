@@ -1,0 +1,3 @@
+tmux=no server running on /tmp/tmux-12100/default
+procs=
+scopes=

@@ -1,0 +1,5 @@
+2026-12-17T16:37:41Z RELAY_START src=deepthought2:/var/tmp/pbc-20261217-39-a4 dst=deepthought:/work/dwong/pbc-20261217-39-a4/campaign-copy
+2026-12-17T16:47:59Z POLL finished=1 pending_copy=1
+2026-12-17T16:48:02Z PREPARED campaign=digits_mlp__s11000001 files=140 list_sha256=149b5cf14fb9e34486ce1581ac0c071ae0a9a17a5c8700e75c7489cd39e2ecba
+2026-12-17T16:48:34Z VERIFIED campaign=digits_mlp__s11000001 files=140 list_sha256=149b5cf14fb9e34486ce1581ac0c071ae0a9a17a5c8700e75c7489cd39e2ecba
+2026-12-17T16:48:59Z SHARED_VERIFIED files=22 list_sha256=234477982a8868c3efc441714fe96f6e7d93493803ef4ec26ba021c51c578473 attempt=1

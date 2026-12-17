@@ -1,0 +1,491 @@
+{
+ "checks": {
+  "at_rest_record_refused": {
+   "detail": {
+    "error": "the declared lease is not held (observed lease must be true)",
+    "error_type": "ChunkStop",
+    "refused": true
+   },
+   "ok": true
+  },
+  "audit_cache_record_all_openml_entries": {
+   "detail": {
+    "root": "/var/tmp/pbc-20261217-39-a4/data_cache_20261127T134927Z",
+    "tree": {
+     "openml_breast_w": "c07486003c351332ada3af669be284a94d929dba0568f7f6f87c2cd2ec0c623d",
+     "openml_climate": "20bae0312d3750efc45632fe893e7b6a2719a907e3bfad46b47af5b8ad900c96",
+     "openml_credit_approval": "f8560292acaba9713915f19307ea85c34d95c8a636463cef977bd134f6fa679a",
+     "openml_ionosphere": "d6c036c746ef15dccd56637c1fa166430612bb6c95bc133ba217b4b2b0239635",
+     "openml_sonar": "7946ab0063d6a627c59f3f9363a976377f7277fc4a02490a69a0517ca76f3cb3",
+     "openml_wdbc": "0050c06b866ce8663b4b91654274d381115341a63151639509ac2dc8cc55a2a1"
+    }
+   },
+   "ok": true
+  },
+  "audit_environment_pins_valid": {
+   "detail": {
+    "cache_root": "/var/tmp/pbc-20261217-39-a4/data_cache_20261127T134927Z",
+    "tasks": [
+     "openml_breast_w",
+     "openml_climate",
+     "openml_credit_approval",
+     "openml_ionosphere",
+     "openml_sonar",
+     "openml_wdbc"
+    ],
+    "worker": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3"
+   },
+   "ok": true
+  },
+  "batch_missing_job_id_refused": {
+   "detail": {
+    "error": "launcher job_id is required; the batch does not start without it",
+    "error_type": "BatchError",
+    "refused": true
+   },
+   "ok": true
+  },
+  "binding_files_verify": {
+   "detail": {
+    "ok": true,
+    "verified": {
+     "donor_counts": {
+      "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/donor_counts_by_cell_and_fold.json",
+      "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+     },
+     "folds": {
+      "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/folds.json",
+      "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+     },
+     "seed_registry": {
+      "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/roster.json",
+      "sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb"
+     },
+     "x_model": {
+      "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/x_model.json",
+      "sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     }
+    }
+   },
+   "ok": true
+  },
+  "changed_binding_refused": {
+   "detail": {
+    "error": "input binding file x_model sha256 d4a584f0bfbc607214063dc0ad3cac6eba67b0a9f52f8fb00fdff844f86c95fe differs from pinned cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d at /var/tmp/pbc-20261217-45-prep-B/tmp/x_model_changed.json",
+    "error_type": "RunnerError",
+    "refused": true
+   },
+   "ok": true
+  },
+  "clientdeps_list_matches_folder": {
+   "detail": {
+    "bad": [],
+    "digest_list_sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+    "extra_in_list": [],
+    "files": 2000,
+    "listed": 2000,
+    "missing_from_list": []
+   },
+   "ok": true
+  },
+  "constants_pin_matches_src": {
+   "detail": {
+    "actual": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+    "path": "docs/r1/reports/d3_g2_20261127/d3_constants.json",
+    "pin": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93"
+   },
+   "ok": true
+  },
+  "dryrun_common_manifest_digests": {
+   "detail": {
+    "common": [
+     [
+      "digits_mlp__s11000001",
+      "F"
+     ],
+     [
+      "digits_mlp__s11000001",
+      "X"
+     ]
+    ],
+    "common_count": 2,
+    "common_match": true,
+    "first_subset_of_full": true
+   },
+   "ok": true
+  },
+  "dryrun_counts": {
+   "detail": {
+    "first": 2,
+    "full": 112
+   },
+   "ok": true
+  },
+  "dryrun_first_pair_are_first_two": {
+   "detail": [
+    "digits_mlp__s11000001:F",
+    "digits_mlp__s11000001:X"
+   ],
+   "ok": true
+  },
+  "dryrun_full_unique_digests": {
+   "detail": null,
+   "ok": true
+  },
+  "dryrun_schema": {
+   "detail": null,
+   "ok": true
+  },
+  "first_pair_ids": {
+   "detail": [
+    "digits_mlp__s11000001:F",
+    "digits_mlp__s11000001:X"
+   ],
+   "ok": true
+  },
+  "observed_at_rest_lease_false": {
+   "detail": false,
+   "ok": true
+  },
+  "observed_host_class": {
+   "detail": {
+    "model": "NVIDIA L40S",
+    "proposer_model": "gemma4_31b",
+    "real_host": "deepthought2"
+   },
+   "ok": true
+  },
+  "pin_files_differ_only_admissible_and_audit_fits": {
+   "detail": [
+    "admissible_campaign_ids",
+    "limits"
+   ],
+   "ok": true
+  },
+  "pins-first-pair.json_admissible": {
+   "detail": 2,
+   "ok": true
+  },
+  "pins-first-pair.json_bindings": {
+   "detail": {
+    "donor_counts": {
+     "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/donor_counts_by_cell_and_fold.json",
+     "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+    },
+    "folds": {
+     "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/folds.json",
+     "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+    },
+    "seed_registry": {
+     "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/roster.json",
+     "sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb"
+    },
+    "x_model": {
+     "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/x_model.json",
+     "sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+    }
+   },
+   "ok": true
+  },
+  "pins-first-pair.json_clientdeps_pin": {
+   "detail": {
+    "file_count": 2000,
+    "list_path": "/var/tmp/pbc-20261217-39-a4/clientdeps.sha256",
+    "path": "/var/tmp/pbc-20261217-39-a4/clientdeps",
+    "sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4"
+   },
+   "ok": true
+  },
+  "pins-first-pair.json_code_commit": {
+   "detail": "61499926743081aa83d500a1870dc566721a8db9",
+   "ok": true
+  },
+  "pins-first-pair.json_cpu_affinity": {
+   "detail": {
+    "cpu_affinity": "80-87",
+    "route": "80-87"
+   },
+   "ok": true
+  },
+  "pins-first-pair.json_limits": {
+   "detail": {
+    "actual": {
+     "audit_cpu_hours": 4.3,
+     "audit_fits": 40,
+     "bounded_pair_hours_per_campaign": 0.22410714285714287,
+     "charged_runs_first": 2240,
+     "charged_runs_retry": 224,
+     "manager_request_timeout_s": 600.0,
+     "manager_requests_first": 8960,
+     "manager_requests_retry": 896,
+     "max_attempts": 2,
+     "pair_hours_first": 25.1,
+     "pair_hours_retry": 2.5
+    },
+    "expected": {
+     "audit_cpu_hours": 4.3,
+     "audit_fits": 40,
+     "bounded_pair_hours_per_campaign": 0.22410714285714287,
+     "charged_runs_first": 2240,
+     "charged_runs_retry": 224,
+     "manager_request_timeout_s": 600.0,
+     "manager_requests_first": 8960,
+     "manager_requests_retry": 896,
+     "max_attempts": 2,
+     "pair_hours_first": 25.1,
+     "pair_hours_retry": 2.5
+    }
+   },
+   "ok": true
+  },
+  "pins-first-pair.json_no_tmp_path": {
+   "detail": null,
+   "ok": true
+  },
+  "pins-first-pair.json_paths": {
+   "detail": {
+    "batch_output_root": "/var/tmp/pbc-20261217-39-a4/batch-output",
+    "durable_root": "/var/tmp/pbc-20261217-39-a4",
+    "harness_root": "/ceph/dwong/pbc-20261216-16-a4/harness",
+    "observed_path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/observed.json",
+    "repo_root": "/var/tmp/pbc-20261217-39-a4/src"
+   },
+   "ok": true
+  },
+  "pins-first-pair.json_raw_sha_known": {
+   "detail": "ef7447f46182d4a9b000417b44135141cfb1fc96d28e03e7d7336d18d30b781a",
+   "ok": true
+  },
+  "pins-first-pair.json_wrapper_and_lease": {
+   "detail": {
+    "launch_wrapper": {
+     "path": "/var/tmp/pbc-20261217-39-a4/launch_wrapper.py",
+     "sha256": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713"
+    },
+    "lease_runner": {
+     "path": "/var/tmp/pbc-20261217-39-a4/lease_runner.py",
+     "sha256": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198"
+    }
+   },
+   "ok": true
+  },
+  "pins-full.json_admissible": {
+   "detail": 112,
+   "ok": true
+  },
+  "pins-full.json_bindings": {
+   "detail": {
+    "donor_counts": {
+     "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/donor_counts_by_cell_and_fold.json",
+     "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+    },
+    "folds": {
+     "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/folds.json",
+     "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+    },
+    "seed_registry": {
+     "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/roster.json",
+     "sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb"
+    },
+    "x_model": {
+     "path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/x_model.json",
+     "sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+    }
+   },
+   "ok": true
+  },
+  "pins-full.json_clientdeps_pin": {
+   "detail": {
+    "file_count": 2000,
+    "list_path": "/var/tmp/pbc-20261217-39-a4/clientdeps.sha256",
+    "path": "/var/tmp/pbc-20261217-39-a4/clientdeps",
+    "sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4"
+   },
+   "ok": true
+  },
+  "pins-full.json_code_commit": {
+   "detail": "61499926743081aa83d500a1870dc566721a8db9",
+   "ok": true
+  },
+  "pins-full.json_cpu_affinity": {
+   "detail": {
+    "cpu_affinity": "80-87",
+    "route": "80-87"
+   },
+   "ok": true
+  },
+  "pins-full.json_limits": {
+   "detail": {
+    "actual": {
+     "audit_cpu_hours": 4.3,
+     "audit_fits": 2240,
+     "bounded_pair_hours_per_campaign": 0.22410714285714287,
+     "charged_runs_first": 2240,
+     "charged_runs_retry": 224,
+     "manager_request_timeout_s": 600.0,
+     "manager_requests_first": 8960,
+     "manager_requests_retry": 896,
+     "max_attempts": 2,
+     "pair_hours_first": 25.1,
+     "pair_hours_retry": 2.5
+    },
+    "expected": {
+     "audit_cpu_hours": 4.3,
+     "audit_fits": 2240,
+     "bounded_pair_hours_per_campaign": 0.22410714285714287,
+     "charged_runs_first": 2240,
+     "charged_runs_retry": 224,
+     "manager_request_timeout_s": 600.0,
+     "manager_requests_first": 8960,
+     "manager_requests_retry": 896,
+     "max_attempts": 2,
+     "pair_hours_first": 25.1,
+     "pair_hours_retry": 2.5
+    }
+   },
+   "ok": true
+  },
+  "pins-full.json_no_tmp_path": {
+   "detail": null,
+   "ok": true
+  },
+  "pins-full.json_paths": {
+   "detail": {
+    "batch_output_root": "/var/tmp/pbc-20261217-39-a4/batch-output",
+    "durable_root": "/var/tmp/pbc-20261217-39-a4",
+    "harness_root": "/ceph/dwong/pbc-20261216-16-a4/harness",
+    "observed_path": "/work/dwong/pbc-20261217-39-a4/campaign-copy/observed.json",
+    "repo_root": "/var/tmp/pbc-20261217-39-a4/src"
+   },
+   "ok": true
+  },
+  "pins-full.json_raw_sha_known": {
+   "detail": "5d05bd1710243054a57a856f8a1f3f43a4dbb68320815d0849a39a0230f64ceb",
+   "ok": true
+  },
+  "pins-full.json_wrapper_and_lease": {
+   "detail": {
+    "launch_wrapper": {
+     "path": "/var/tmp/pbc-20261217-39-a4/launch_wrapper.py",
+     "sha256": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713"
+    },
+    "lease_runner": {
+     "path": "/var/tmp/pbc-20261217-39-a4/lease_runner.py",
+     "sha256": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198"
+    }
+   },
+   "ok": true
+  },
+  "pins_raw_alias_paths_unchanged": {
+   "detail": [],
+   "ok": true
+  },
+  "root_files_present": {
+   "detail": [],
+   "ok": true
+  },
+  "scripts_missing_job_id_refused": {
+   "detail": {
+    "first_start_lease": [],
+    "first_start_lease_unchanged": true,
+    "guard_after": {
+     "allocation-token": false,
+     "audit": false,
+     "batch-output": false,
+     "r1_locks": false,
+     "service-logs": false,
+     "service-records": false,
+     "start-checks": false
+    },
+    "guard_before": {
+     "allocation-token": false,
+     "audit": false,
+     "batch-output": false,
+     "r1_locks": false,
+     "service-logs": false,
+     "service-records": false,
+     "start-checks": false
+    },
+    "guard_expected": {
+     "allocation-token": false,
+     "audit": false,
+     "batch-output": false,
+     "r1_locks": false,
+     "service-logs": false,
+     "service-records": false,
+     "start-checks": false
+    },
+    "lease_files": [
+     "allocation-scope-pbc-a4-resume_after_stop-20261217T163511Z-2267263.scope.json",
+     "allocation-scope-pbc-a4-run_audit-20261217T163511Z-2267267.scope.json",
+     "allocation-scope-pbc-a4-start_continuation-20261217T163511Z-2267275.scope.json",
+     "allocation-scope-pbc-a4-start_first_pair-20261217T163511Z-2267279.scope.json"
+    ],
+    "lease_only_scope": true,
+    "prep_lease_new": [
+     "allocation-scope-pbc-a4-resume_after_stop-20261217T163511Z-2267263.scope.json",
+     "allocation-scope-pbc-a4-run_audit-20261217T163511Z-2267267.scope.json",
+     "allocation-scope-pbc-a4-start_continuation-20261217T163511Z-2267275.scope.json",
+     "allocation-scope-pbc-a4-start_first_pair-20261217T163511Z-2267279.scope.json"
+    ],
+    "scripts": {
+     "make_publication_list.sh": {
+      "returncode": 64,
+      "safe_refusal": true,
+      "stderr": "STOP: launcher job id is required",
+      "stdout": ""
+     },
+     "resume_after_stop.sh": {
+      "returncode": 1,
+      "safe_refusal": true,
+      "scope_stop": true,
+      "stderr": "Unknown assignment: RuntimeMaxSec=99120",
+      "stdout": ""
+     },
+     "run_audit.sh": {
+      "returncode": 1,
+      "safe_refusal": true,
+      "scope_stop": true,
+      "stderr": "Unknown assignment: RuntimeMaxSec=15480",
+      "stdout": ""
+     },
+     "run_blinded_summary.sh": {
+      "returncode": 64,
+      "safe_refusal": true,
+      "stderr": "STOP: launcher job id is required",
+      "stdout": ""
+     },
+     "start_continuation.sh": {
+      "returncode": 1,
+      "safe_refusal": true,
+      "scope_stop": true,
+      "stderr": "Unknown assignment: RuntimeMaxSec=99120",
+      "stdout": ""
+     },
+     "start_first_pair.sh": {
+      "returncode": 1,
+      "safe_refusal": true,
+      "scope_stop": true,
+      "stderr": "Unknown assignment: RuntimeMaxSec=99120",
+      "stdout": ""
+     }
+    }
+   },
+   "ok": true
+  },
+  "scripts_present": {
+   "detail": [],
+   "ok": true
+  },
+  "src_clean": {
+   "detail": "",
+   "ok": true
+  },
+  "src_head": {
+   "detail": "61499926743081aa83d500a1870dc566721a8db9",
+   "ok": true
+  }
+ },
+ "errors": [],
+ "ok": true
+}

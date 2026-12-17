@@ -1,0 +1,166 @@
+{
+ "allocation_token_exists": true,
+ "audit_exists": false,
+ "batch_output_exists": false,
+ "checked_utc": "2026-12-17T16:30:06Z",
+ "forbidden_present": [
+  "allocation-token"
+ ],
+ "gpu_apps_mem_only": [
+  {
+   "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+   "mem_mib": 12484
+  },
+  {
+   "gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+   "mem_mib": 794
+  },
+  {
+   "gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+   "mem_mib": 13380
+  }
+ ],
+ "gpu_mem": "0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 32176, 13292\n1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 32080, 13389",
+ "host": "deepthought2",
+ "open_service_intervals": [],
+ "our_processes": [],
+ "pbc_scopes": [],
+ "r1_locks_exists": false,
+ "root_entries": {
+  "a4_job.py": "f",
+  "a4_start_check.py": "f",
+  "allocation-token": "f",
+  "clientdeps": "d",
+  "clientdeps.sha256": "f",
+  "data_cache_20261127T134927Z": "d",
+  "donor_counts_by_cell_and_fold.json": "f",
+  "folds.json": "f",
+  "input-copy-receipts": "d",
+  "launch_wrapper.py": "f",
+  "lease-records": "d",
+  "lease_runner.py": "f",
+  "models": "d",
+  "observed.json": "f",
+  "pins-first-pair.json": "f",
+  "pins-full.json": "f",
+  "roster.json": "f",
+  "scripts": "d",
+  "service-logs": "d",
+  "service-records": "d",
+  "src": "d",
+  "x_model.json": "f"
+ },
+ "scope_active_status": {
+  "pbc-a4-start_first_pair-20261217T162347Z-1168674.scope": "inactive",
+  "pbc-a4-start_services-20261217T162140Z-1157501.scope": "inactive"
+ },
+ "scope_records": [
+  {
+   "cut_seconds": 240.0,
+   "file": "allocation-scope-pbc-a4-start_first_pair-20261217T162347Z-1168674.scope.json",
+   "margin_seconds": 600.0,
+   "runtime_max_sec": "98992.301754",
+   "script": "/var/tmp/pbc-20261217-39-a4/scripts/start_first_pair.sh",
+   "seconds": 98992.301754,
+   "started_utc": "2026-12-17T16:23:47Z",
+   "task": "compute/20261217-48",
+   "unit": "pbc-a4-start_first_pair-20261217T162347Z-1168674.scope",
+   "used_before_hours": 0.03547173486815559
+  },
+  {
+   "cut_seconds": 240.0,
+   "file": "allocation-scope-pbc-a4-start_services-20261217T162140Z-1157501.scope.json",
+   "margin_seconds": 600.0,
+   "runtime_max_sec": "99120",
+   "script": "/var/tmp/pbc-20261217-39-a4/scripts/start_services.sh",
+   "seconds": 99120.0,
+   "started_utc": "2026-12-17T16:21:40Z",
+   "task": "compute/20261217-48",
+   "unit": "pbc-a4-start_services-20261217T162140Z-1157501.scope",
+   "used_before_hours": 0.0
+  }
+ ],
+ "service_log_files": [
+  "backstop.log",
+  "proposer.log",
+  "sidecar.log",
+  "watchdog.log"
+ ],
+ "service_start_records": [
+  {
+   "event": "start",
+   "file": "service-start-backstop-1157521-20261217T162140Z.json",
+   "host": "deepthought2",
+   "pid": 1157521,
+   "service": "backstop",
+   "started_utc": "2026-12-17T16:21:40Z",
+   "stopped_utc": null
+  },
+  {
+   "event": "start",
+   "file": "service-start-proposer-1157528-20261217T162140Z.json",
+   "host": "deepthought2",
+   "pid": 1157528,
+   "service": "proposer",
+   "started_utc": "2026-12-17T16:21:40Z",
+   "stopped_utc": null
+  },
+  {
+   "event": "start",
+   "file": "service-start-sidecar-1157527-20261217T162140Z.json",
+   "host": "deepthought2",
+   "pid": 1157527,
+   "service": "sidecar",
+   "started_utc": "2026-12-17T16:21:40Z",
+   "stopped_utc": null
+  },
+  {
+   "event": "start",
+   "file": "service-start-watchdog-1157519-20261217T162140Z.json",
+   "host": "deepthought2",
+   "pid": 1157519,
+   "service": "watchdog",
+   "started_utc": "2026-12-17T16:21:40Z",
+   "stopped_utc": null
+  }
+ ],
+ "service_stop_records": [
+  {
+   "event": "stop",
+   "file": "service-stop-backstop-1157521-20261217T162954Z.json",
+   "host": "deepthought2",
+   "pid": 1157521,
+   "service": "backstop",
+   "started_utc": null,
+   "stopped_utc": "2026-12-17T16:29:54Z"
+  },
+  {
+   "event": "stop",
+   "file": "service-stop-proposer-1157528-20261217T162954Z.json",
+   "host": "deepthought2",
+   "pid": 1157528,
+   "service": "proposer",
+   "started_utc": null,
+   "stopped_utc": "2026-12-17T16:29:54Z"
+  },
+  {
+   "event": "stop",
+   "file": "service-stop-sidecar-1157527-20261217T162954Z.json",
+   "host": "deepthought2",
+   "pid": 1157527,
+   "service": "sidecar",
+   "started_utc": null,
+   "stopped_utc": "2026-12-17T16:29:54Z"
+  },
+  {
+   "event": "stop",
+   "file": "service-stop-watchdog-1157519-20261217T162955Z.json",
+   "host": "deepthought2",
+   "pid": 1157519,
+   "service": "watchdog",
+   "started_utc": null,
+   "stopped_utc": "2026-12-17T16:29:55Z"
+  }
+ ],
+ "tmux_sessions": "pbc-a4-anchor: 1 windows (created Thu Dec 17 17:21:29 2026)"
+}

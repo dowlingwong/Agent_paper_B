@@ -1,0 +1,91 @@
+{
+ "allocation_end_epoch": 1797624214.4688692,
+ "allocation_token_exists": true,
+ "backstop": {
+  "deadline_utc": null,
+  "pid": 1231636,
+  "started_utc": "2026-12-17T16:35:49Z"
+ },
+ "batch_output_exists": false,
+ "checked_utc": "2026-12-17T16:37:33Z",
+ "deadline_epoch": 1797623614.4688692,
+ "host": "deepthought2",
+ "host_field": "deepthought2",
+ "open_intervals": [],
+ "proposer_health": {
+  "status": "ok"
+ },
+ "scope_record_count": 3,
+ "scope_records": [
+  {
+   "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+   "cut_seconds": 240.0,
+   "file": "allocation-scope-pbc-a4-start_first_pair-20261217T162347Z-1168674.scope.json",
+   "margin_seconds": 600.0,
+   "runtime_max_sec": "98992.301754",
+   "script": "/var/tmp/pbc-20261217-39-a4/scripts/start_first_pair.sh",
+   "seconds": 98992.301754,
+   "started_utc": "2026-12-17T16:23:47Z",
+   "task": "compute/20261217-48",
+   "unit": "pbc-a4-start_first_pair-20261217T162347Z-1168674.scope",
+   "used_before_hours": 0.03547173486815559
+  },
+  {
+   "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+   "cut_seconds": 240.0,
+   "file": "allocation-scope-pbc-a4-start_services-20261217T162140Z-1157501.scope.json",
+   "margin_seconds": 600.0,
+   "runtime_max_sec": "99120",
+   "script": "/var/tmp/pbc-20261217-39-a4/scripts/start_services.sh",
+   "seconds": 99120.0,
+   "started_utc": "2026-12-17T16:21:40Z",
+   "task": "compute/20261217-48",
+   "unit": "pbc-a4-start_services-20261217T162140Z-1157501.scope",
+   "used_before_hours": 0.0
+  },
+  {
+   "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+   "cut_seconds": 240.0,
+   "file": "allocation-scope-pbc-a4-start_services-20261217T163549Z-1231596.scope.json",
+   "margin_seconds": 600.0,
+   "runtime_max_sec": "98625",
+   "script": "/var/tmp/pbc-20261217-39-a4/scripts/start_services.sh",
+   "seconds": 98625.0,
+   "started_utc": "2026-12-17T16:35:49Z",
+   "task": "compute/20261217-48",
+   "unit": "pbc-a4-start_services-20261217T163549Z-1231596.scope",
+   "used_before_hours": 0.1375
+  }
+ ],
+ "services": [
+  {
+   "pid": 1231640,
+   "service": "sidecar",
+   "start_ticks": 665519792
+  },
+  {
+   "pid": 1231641,
+   "service": "proposer",
+   "start_ticks": 665519794
+  }
+ ],
+ "services_rc": 0,
+ "sidecar_digest_matches_pin": true,
+ "sidecar_health": {
+  "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "status": "ok",
+  "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+ },
+ "start_record_count_total": 8,
+ "started_utc_values": [
+  "2026-12-17T16:21:40Z",
+  "2026-12-17T16:35:49Z"
+ ],
+ "status": "started",
+ "stop_record_count_total": 4,
+ "watchdog": {
+  "deadline_utc": "2026-12-18T19:53:34Z",
+  "pid": 1231624,
+  "started_utc": "2026-12-17T16:35:49Z"
+ }
+}
