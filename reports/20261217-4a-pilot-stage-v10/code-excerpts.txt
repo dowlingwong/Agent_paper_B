@@ -1,0 +1,1301 @@
+Excerpts for the four points. r1/c3 at research main 614999267; a4_job.py and scripts from the deployed root. Numbers are line numbers. To save space one leading space stands for four.
+
+######## POINTS 1, 2 scope script: one audit, same boot
+
+##### scripts/allocation_scope.py
+#!/usr/bin/env python3
+"""§4A kernel allocation cutoff (compute/20261217-48, tier 2, no launch).
+
+Usage: allocation_scope.py [--mode pair-hours|audit] ROOT SCRIPT [ARGS...]
+
+Nothing starts when the host was restarted after an earlier start in this root.
+In audit mode the RuntimeMaxSec is limits.audit_cpu_hours*3600.  One audit per root:
+a second start, or any argument for a repeat, is refused.  No margin is subtracted:
+every fit runs on one CPU, so the child CPU seconds cannot exceed the time of the scope.
+
+Compute the seconds left from the same pair-hours limits that start_services.sh
+uses: (pair_hours_first + pair_hours_retry - a4_job._used_pair_hours()) * 3600
+minus 0.4 of the watchdog margin (240 s of the default 600 s).  Refuse with a
+STOP before starting anything when no positive time remains or systemd-run is
+missing.  Otherwise write a record of the unit name, seconds and start time
+under lease-records/ (a filename that the pair-hours scan ignores), set
+A4_SCOPE_UNIT to the actual scope unit, and exec systemd-run --user --scope with
+RuntimeMaxSec and SIGKILL so the kernel's cgroup ends the whole allocation even
+if the watchdog and backstop are lost or process metadata is unreadable.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import shutil
+import socket
+import sys
+import time
+from pathlib import Path
+
+DEFAULT_MARGIN_SECONDS = 600.0
+CUT_FRACTION = 0.4
+SCHEMA = "paperb_a4_allocation_scope/v1"
+TASK = "compute/20261217-48"
+BOOT_ID = Path("/proc/sys/kernel/random/boot_id")
+
+
+def utc(epoch: float | None = None) -> str:
+ return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() if epoch is None else epoch))
+
+
+def write_json_atomic(path: Path, obj) -> None:
+ path = Path(path)
+ path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+ raw = (json.dumps(obj, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+ tmp = path.with_name(path.name + ".tmp." + str(os.getpid()))
+ fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+ try:
+  os.write(fd, raw)
+  os.fsync(fd)
+ finally:
+  os.close(fd)
+ os.replace(tmp, path)
+ for folder in (path.parent, path.parent.parent):
+  dfd = os.open(folder, os.O_RDONLY)
+  try:
+   os.fsync(dfd)
+  finally:
+   os.close(dfd)
+
+
+def script_unit_part(script: Path) -> str:
+ stem = script.stem or script.name or "script"
+ cleaned = re.sub(r"[^A-Za-z0-9_.-]", "_", stem).strip(".")
+ if not cleaned:
+  cleaned = "script"
+ return cleaned[:48]
+
+
+def resolve_script(root: Path, raw: str) -> Path:
+ path = Path(raw)
+ if not path.is_absolute():
+  candidate = (Path.cwd() / path)
+  if candidate.exists():
+   path = candidate
+  else:
+   path = root / path
+ return path.resolve()
+
+
+def check_same_boot(root: Path) -> str:
+ """Nothing starts after a restart of the host that followed an earlier start.
+
+ A process that is killed loses no finished write; a host that goes down may.  The
+ record of every start is synced with its folder before the start, so it survives.
+ """
+ boot = BOOT_ID.read_text().strip()
+ if not boot:
+  raise ValueError("boot id unavailable")
+ records = root / "lease-records"
+ for path in sorted(records.glob("allocation-scope-*.json")) if records.is_dir() else ():
+  try:
+   earlier = json.loads(path.read_text(encoding="utf-8"))["boot_id"]
+  except (OSError, ValueError, KeyError, TypeError):
+   raise ValueError(f"earlier start record unreadable: {path.name}") from None
+  if earlier != boot:
+   raise ValueError("the host was restarted after a start in this root; "
+        "going on needs a new decision")
+ return boot
+
+
+def audit_allowance(root: Path, pins: dict, args: list[str]) -> float:
+ """The CPU hours of the one audit of this root."""
+ limits = pins.get("limits") if isinstance(pins, dict) else None
+ try:
+  audit_hours = float(limits["audit_cpu_hours"])
+ except (KeyError, TypeError, ValueError):
+  raise ValueError("pins limits lack audit_cpu_hours") from None
+ if not math.isfinite(audit_hours) or audit_hours <= 0:
+  raise ValueError("pins limits.audit_cpu_hours is not positive and finite")
+ if any(str(a).split("=", 1)[0] in ("--prior-audit-dir", "--repeat-cpu-seconds-bound")
+     for a in args):
+  raise ValueError("no repeat of an audit is admitted")
+ audits = root / "audit"
+ if os.path.lexists(audits) and any(os.path.lexists(d / "out") for d in audits.iterdir()):
+  raise ValueError("an audit has already started in this root")
+ return audit_hours
+
+
+def main(argv=None) -> int:
+ argv = list(sys.argv[1:] if argv is None else argv)
+ mode = "pair-hours"
+ if argv and argv[0] == "--mode":
+  if len(argv) < 2 or argv[1] not in ("pair-hours", "audit"):
+   print("STOP: usage: allocation_scope.py [--mode pair-hours|audit] ROOT SCRIPT [ARGS...]", file=sys.stderr)
+   return 64
+  mode = argv[1]
+  argv = argv[2:]
+ elif argv and argv[0].startswith("--mode="):
+  mode = argv[0].split("=", 1)[1]
+  if mode not in ("pair-hours", "audit"):
+   print("STOP: mode must be pair-hours or audit", file=sys.stderr)
+   return 64
+  argv = argv[1:]
+ if len(argv) < 2:
+  print("STOP: usage: allocation_scope.py [--mode pair-hours|audit] ROOT SCRIPT [ARGS...]", file=sys.stderr)
+  return 64
+ root = Path(argv[0]).resolve()
+ raw_script = argv[1]
+ args = argv[2:]
+ script = resolve_script(root, raw_script)
+ if not root.is_dir():
+  print(f"STOP: allocation root missing: {root}", file=sys.stderr)
+  return 2
+ if not script.is_file() or not os.access(str(script), os.X_OK):
+  print(f"STOP: allocation script missing or not executable: {script}", file=sys.stderr)
+  return 2
+ pins_path = root / "pins-full.json"
+ try:
+  pins = json.loads(pins_path.read_text(encoding="utf-8"))
+ except (OSError, ValueError) as exc:
+  print(f"STOP: allocation pins unreadable: {pins_path}: {type(exc).__name__}", file=sys.stderr)
+  return 2
+ try:
+  boot_id = check_same_boot(root)
+ except (OSError, ValueError) as exc:
+  print(f"STOP: start refused: {exc}", file=sys.stderr)
+  return 2
+ if mode == "audit":
+  try:
+   audit_hours = audit_allowance(root, pins, args)
+   remaining_seconds = audit_hours * 3600.0
+  except (OSError, ValueError) as exc:
+   print(f"STOP: audit allocation scope refused: {exc}", file=sys.stderr)
+   return 2
+  allowed = audit_hours
+  margin = 0.0
+  cut = 0.0
+  used_before = 0.0
+ else:
+  if "A4_WATCHDOG_MARGIN_SECONDS" in os.environ \
+    and (not isinstance(pins, dict) or pins.get("a4_test_margin_override") is not True):
+   print("STOP: A4_WATCHDOG_MARGIN_SECONDS is set on pins without the staging test marker "
+      "a4_test_margin_override=true", file=sys.stderr)
+   return 2
+  limits = pins.get("limits") if isinstance(pins, dict) else None
+  try:
+   allowed = float(limits["pair_hours_first"]) + float(limits["pair_hours_retry"])
+  except (KeyError, TypeError, ValueError):
+   print("STOP: pins limits lack pair_hours_first/pair_hours_retry", file=sys.stderr)
+   return 2
+  if not math.isfinite(allowed) or allowed <= 0:
+   print("STOP: allowed pair-hours is not positive and finite", file=sys.stderr)
+   return 2
+  try:
+   margin = float(os.environ.get("A4_WATCHDOG_MARGIN_SECONDS", str(DEFAULT_MARGIN_SECONDS)))
+  except ValueError as exc:
+   print(f"STOP: watchdog margin variable invalid: {exc}", file=sys.stderr)
+   return 2
+  if not math.isfinite(margin) or margin < 0:
+   print("STOP: watchdog margin is invalid", file=sys.stderr)
+   return 2
+  cut = CUT_FRACTION * margin
+  try:
+   sys.path.insert(0, str(root))
+   import a4_job as AJ  # noqa: WPS433 - root-local helper
+   used_before = float(AJ._used_pair_hours())
+  except SystemExit:
+   raise
+  except Exception as exc:
+   print(f"STOP: pair-hours scan refused: {type(exc).__name__}: {exc}", file=sys.stderr)
+   return 2
+  if not math.isfinite(used_before) or used_before < 0:
+   print("STOP: pair-hours used is invalid", file=sys.stderr)
+   return 2
+  remaining_seconds = (allowed - used_before) * 3600.0 - cut
+  if not math.isfinite(remaining_seconds) or remaining_seconds <= 0:
+   print(
+    "STOP: allocation scope refused: no time left above the cutoff "
+    f"(allowed={allowed} used={used_before} cut={cut} remaining={remaining_seconds})",
+    file=sys.stderr,
+   )
+   return 2
+ systemd_run = shutil.which("systemd-run")
+ if not systemd_run:
+  print("STOP: systemd-run missing", file=sys.stderr)
+  return 2
+ started_epoch = time.time()
+ started_utc = utc(started_epoch)
+ stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(started_epoch))
+ unit_base = f"pbc-a4-{script_unit_part(script)}-{stamp}-{os.getpid()}"
+ unit_name = unit_base + ".scope"
+ seconds_text = f"{remaining_seconds:.6f}".rstrip("0").rstrip(".")
+ if not seconds_text or float(seconds_text) <= 0:
+  print("STOP: allocation scope refused: rounded RuntimeMaxSec is not positive", file=sys.stderr)
+  return 2
+ record = {
+  "schema": SCHEMA,
+  "task": TASK,
+  "host": socket.gethostname(),
+  "root": str(root),
+  "script": str(script),
+  "args": [str(a) for a in args],
+  "unit": unit_name,
+  "boot_id": boot_id,
+  "unit_requested": unit_base,
+  "seconds": float(seconds_text),
+  "runtime_max_sec": seconds_text,
+  "started_utc": started_utc,
+  "started_epoch": started_epoch,
+  "allowed_pair_hours": allowed,
+  "used_before_hours": used_before,
+  "margin_seconds": margin,
+  "cut_seconds": cut,
+  "pid": os.getpid(),
+  "systemd_run": systemd_run,
+ }
+ if mode == "audit":
+  record.update({
+   "mode": "audit",
+   "audit_cpu_hours_limit": audit_hours,
+   "allowed_audit_seconds": audit_hours * 3600.0,
+  })
+ record_path = root / "lease-records" / f"allocation-scope-{unit_name}.json"
+ try:
+  write_json_atomic(record_path, record)
+ except OSError as exc:
+  print(f"STOP: allocation scope record write failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+  return 2
+ env = os.environ.copy()
+ env["A4_SCOPE_UNIT"] = unit_name
+ cmd = [
+  systemd_run,
+  "--user",
+  "--scope",
+  "--collect",
+  "--quiet",
+  f"--unit={unit_base}",
+  "-p", f"RuntimeMaxSec={seconds_text}",
+  "-p", "KillSignal=SIGKILL",
+  "-p", "TimeoutStopSec=5",
+  "--",
+  str(script),
+  *[str(a) for a in args],
+ ]
+ try:
+  os.execvpe(systemd_run, cmd, env)
+ except OSError as exc:
+  print(f"STOP: systemd-run exec failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+  return 2
+ return 2
+
+
+if __name__ == "__main__":
+ raise SystemExit(main())
+
+##### scripts/run_audit.sh
+#!/bin/bash
+# §4A audit run (fresh output under audit/<job_id>/out). Requires the published
+# forecast-digests commit and path: --forecast-digests-commit COMMIT:PATH.
+# Runs in a kernel user scope with RuntimeMaxSec = limits.audit_cpu_hours*3600 (audit
+# mode of scripts/allocation_scope.py): every fit and its children are on one CPU, so
+# their child CPU time cannot exceed the time of the scope.  One audit per root: after
+# a start, however it ended, a second one is refused and needs a new decision.
+# The audit needs no card and does not enter pair-hours: it runs launch_wrapper
+# directly under an exclusive root lock instead of lease_runner.
+# The pins are always passed explicitly (--pins); no card lease is taken.
+# Usage: run_audit.sh <launcher_job_id> --forecast-digests-commit COMMIT:PATH [--prior-audit-dir DIR --repeat-cpu-seconds-bound SECONDS] [--campaign DIR ...]
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -z "${A4_SCOPE_UNIT:-}" ]; then
+  exec /usr/bin/python3 -B "$ROOT/scripts/allocation_scope.py" --mode audit "$ROOT" "$0" "$@"
+fi
+/usr/bin/python3 -B - "$A4_SCOPE_UNIT" <<'PY' || { echo "STOP: process /proc/self/cgroup does not end in A4_SCOPE_UNIT" >&2; exit 2; }
+import sys
+from pathlib import Path
+unit = sys.argv[1].strip()
+if not unit:
+ raise SystemExit(2)
+try:
+ lines = Path("/proc/self/cgroup").read_bytes().decode("utf-8", "replace").splitlines()
+except OSError:
+ raise SystemExit(2)
+ok = False
+for line in lines:
+ parts = line.split(":", 2)
+ path = parts[2] if len(parts) == 3 else ""
+ if path == unit or path == "/" + unit or path.endswith("/" + unit):
+  ok = True
+  break
+if not ok:
+ print(f"STOP: /proc/self/cgroup does not end in A4_SCOPE_UNIT {unit!r}", file=sys.stderr)
+ raise SystemExit(2)
+PY
+if [ -s "$ROOT/allocation-token" ]; then
+  A4_ALLOCATION_TOKEN="$(cat "$ROOT/allocation-token")"
+  export A4_ALLOCATION_TOKEN
+fi
+JOB_ID="${1:-}"
+if [ -z "$JOB_ID" ]; then echo "STOP: launcher job id is required" >&2; exit 64; fi
+shift
+exec 9>"$ROOT/audit-root.lock"
+flock -n 9 || { echo "STOP: audit root lock is busy: $ROOT/audit-root.lock" >&2; exit 3; }
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1
+exec /home/dwong/anaconda3/bin/python3 -B "$ROOT/launch_wrapper.py" job audit "$JOB_ID" --pins "$ROOT/pins-full.json" "$@"
+
+##### scripts/start_first_pair.sh (the other start scripts enter the scope the same way)
+#!/bin/bash
+# §4A first pair: two campaigns of the first start (F then X), pins-first-pair.json.
+# Usage: start_first_pair.sh <launcher_job_id> [extra args passed to a4_job first-pair]
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -z "${A4_SCOPE_UNIT:-}" ]; then
+  exec /usr/bin/python3 -B "$ROOT/scripts/allocation_scope.py" "$ROOT" "$0" "$@"
+fi
+/usr/bin/python3 -B - "$A4_SCOPE_UNIT" <<'PY' || { echo "STOP: process /proc/self/cgroup does not end in A4_SCOPE_UNIT" >&2; exit 2; }
+import sys
+from pathlib import Path
+unit = sys.argv[1].strip()
+if not unit:
+ raise SystemExit(2)
+try:
+ lines = Path("/proc/self/cgroup").read_bytes().decode("utf-8", "replace").splitlines()
+except OSError:
+ raise SystemExit(2)
+ok = False
+for line in lines:
+ parts = line.split(":", 2)
+ path = parts[2] if len(parts) == 3 else ""
+ if path == unit or path == "/" + unit or path.endswith("/" + unit):
+  ok = True
+  break
+if not ok:
+ print(f"STOP: /proc/self/cgroup does not end in A4_SCOPE_UNIT {unit!r}", file=sys.stderr)
+ raise SystemExit(2)
+PY
+if [ -s "$ROOT/allocation-token" ]; then
+  A4_ALLOCATION_TOKEN="$(cat "$ROOT/allocation-token")"
+  export A4_ALLOCATION_TOKEN
+fi
+JOB_ID="${1:-}"
+if [ -z "$JOB_ID" ]; then echo "STOP: launcher job id is required" >&2; exit 64; fi
+shift
+exec /home/dwong/anaconda3/bin/python3 -B "$ROOT/lease_runner.py" \
+  --pins "$ROOT/pins-first-pair.json" --observed "$ROOT/observed.json" \
+  --lock-dir "$ROOT/r1_locks" --record-dir "$ROOT/lease-records" \
+  --job-id "$JOB_ID" -- \
+  /home/dwong/anaconda3/bin/python3 -B "$ROOT/launch_wrapper.py" job first-pair "$JOB_ID" "$@"
+
+
+######## POINTS 1, 2 one audit per root, in the job
+
+##### a4_job.py 58-58
+SUMMARY_RECEIPT = ROOT / "summary-receipt.json"
+
+##### a4_job.py 59-59
+SUMMARY_RECEIPT_SCHEMA = "paperb_a4_summary_receipt/v1"
+
+##### a4_job.py 1951-1958
+def _refuse_second_audit() -> None:
+ """One audit per root.  ``out`` is created before the first fit and never removed."""
+ if not os.path.lexists(AUDIT_ROOT):
+  return
+ for entry in sorted(AUDIT_ROOT.iterdir()):
+  if os.path.lexists(entry / "out"):
+   raise SystemExit("STOP: an audit has already started in this root; "
+        "a second one needs a new decision")
+
+##### a4_job.py 1961-2256
+def cmd_audit(job_id: str, prior_audit_dir: Path | None, campaigns: list[Path],
+     forecast_digests_commit: str, repeat_cpu_seconds_bound: float | None,
+     pins: Path | None = None) -> int:
+ job_id = _check_job_id(job_id)
+ if prior_audit_dir is not None or repeat_cpu_seconds_bound is not None:
+  raise SystemExit("STOP: no repeat of an audit is admitted")
+ _refuse_second_audit()
+ _verify_copy_records()
+ pins_path = _inside_root(pins) if pins is not None else PINS_FULL
+ published, published_sha, pub_commit, pub_path = _read_published_forecast_digests(forecast_digests_commit)
+ from r1.c3 import a4_audit_plan as AP
+ from r1.c3 import a4_audit_runner as AR
+ from r1.c3 import a4_campaign_runner as R
+ from r1.c3.d3 import audit as G6
+ limits = _pin_limits(pins_path)
+ audit_fits_limit = limits.get("audit_fits")
+ if type(audit_fits_limit) is not int or audit_fits_limit <= 0:
+  raise SystemExit("STOP: pins-full limits.audit_fits must be a positive integer")
+ try:
+  audit_cpu_hours_limit = float(limits["audit_cpu_hours"])
+ except (KeyError, TypeError, ValueError):
+  raise SystemExit("STOP: pins-full limits.audit_cpu_hours is missing or invalid") from None
+ if not math.isfinite(audit_cpu_hours_limit) or audit_cpu_hours_limit <= 0:
+  raise SystemExit("STOP: pins-full limits.audit_cpu_hours must be positive and finite")
+ try:
+  pins_doc = _strict_json_obj(pins_path.read_bytes(), "pins")
+ except (OSError, AuditSealError):
+  raise SystemExit("STOP: audit refused: pins_invalid") from None
+ try:
+  _roster_doc, starts_by_cid, contexts = _reconcile_assigned_sources(
+   ROSTER, pins_doc, published, check_pair_checks=True)
+ except AuditSealError as exc:
+  raise SystemExit("STOP: audit refused: " + str(exc)) from None
+ if campaigns:
+  requested: dict[tuple[str, str], Path] = {}
+  for p in campaigns:
+   rp = Path(p).resolve()
+   _inside_root(rp)
+   match = None
+   for k, ctx in contexts.items():
+    if rp == ctx["attempt_dir"] or rp == ctx["campaign_dir"]:
+     match = k
+     break
+   if match is None or match in requested:
+    raise SystemExit("STOP: audit refused: campaign_set_mismatch")
+   requested[match] = rp
+  if set(requested) != set(contexts):
+   raise SystemExit("STOP: audit refused: campaign_set_mismatch")
+ dirs = [contexts[k]["attempt_dir"] for k in sorted(contexts)]
+ try:
+  plan = AP.build_pilot_audit_plan(dirs)
+ except Exception:
+  raise SystemExit("STOP: audit refused: plan_build_failed") from None
+ try:
+  _validate_plan_rows(plan, starts_by_cid, pins_doc, contexts)
+ except AuditSealError as exc:
+  raise SystemExit("STOP: audit refused: " + str(exc)) from None
+ for row in plan["campaigns"]:
+  key = (str(row["campaign_id"]), str(row["arm"]), int(row["attempt"]))
+  if published.get(key) != row["prediction_ledger_sha256"]:
+   raise SystemExit("STOP: audit refused: forecast_digest_mismatch")
+ plan_fits = int(AR.planned_audit_fits(plan))
+ used_seconds = 0.0
+ audit_fits_started = 0
+ cpu_source = "initial audit: audit_cpu_seconds_used=0.0"
+ fits_source = "initial audit: audit_fits_started=0"
+ prior_record = None
+ prior_repeat_used = False
+ state_started = 0
+ state_cpu = 0.0
+ state_repeat = False
+ state_sha = None
+ given_repeat_bound = repeat_cpu_seconds_bound
+ effective_repeat_bound = repeat_cpu_seconds_bound
+ computed_repeat_bound = None
+ repeat_bound_source = "initial audit" if prior_audit_dir is None else "prior audit"
+ if prior_audit_dir is not None:
+  if repeat_cpu_seconds_bound is not None and (
+    not isinstance(repeat_cpu_seconds_bound, (int, float))
+    or isinstance(repeat_cpu_seconds_bound, bool)
+    or not math.isfinite(float(repeat_cpu_seconds_bound))
+    or float(repeat_cpu_seconds_bound) <= 0):
+   raise SystemExit("STOP: prior audit repeat requires --repeat-cpu-seconds-bound > 0 when given")
+  prior_dir = _inside_root(prior_audit_dir)
+  prior_record = prior_dir / "audit_records.json"
+  if not prior_record.is_file() and (prior_dir / "out" / "audit_records.json").is_file():
+   prior_record = prior_dir / "out" / "audit_records.json"
+  state_path = prior_dir / "audit_fits_state.json"
+  if not state_path.is_file() and (prior_dir / "out" / "audit_fits_state.json").is_file():
+   state_path = prior_dir / "out" / "audit_fits_state.json"
+  prior_doc = None
+  prior_fits = None
+  used_seconds = 0.0
+  state_doc = None
+  if state_path.is_file():
+   try:
+    state_doc = json.loads(state_path.read_text())
+   except (OSError, ValueError) as exc:
+    raise SystemExit(f"STOP: prior audit_fits_state.json unreadable: {exc}") from None
+   if not isinstance(state_doc, dict) \
+     or state_doc.get("schema") != "paperb_a4_audit_fits_state/v1" \
+     or type(state_doc.get("fits_started")) is not int \
+     or state_doc["fits_started"] < 0:
+    raise SystemExit("STOP: prior audit_fits_state.json is invalid")
+   charged = state_doc.get("charged_cpu_seconds")
+   if not isinstance(charged, (int, float)) or isinstance(charged, bool) \
+     or not math.isfinite(float(charged)) or float(charged) < 0:
+    raise SystemExit("STOP: prior audit_fits_state.json charged_cpu_seconds is invalid")
+   if not isinstance(state_doc.get("whole_audit_repeat_used"), bool):
+    raise SystemExit("STOP: prior audit_fits_state.json whole_audit_repeat_used is invalid")
+   state_started = int(state_doc["fits_started"])
+   state_cpu = float(charged)
+   state_repeat = bool(state_doc["whole_audit_repeat_used"])
+   state_sha = _sha256(state_path)
+  if prior_record.is_file():
+   try:
+    prior_doc = json.loads(prior_record.read_text())
+   except (OSError, ValueError) as exc:
+    raise SystemExit(f"STOP: prior audit_records.json unreadable: {exc}") from None
+   try:
+    used_seconds = float(prior_doc["audit_cpu"]["used_child_cpu_seconds"])
+   except (KeyError, TypeError, ValueError):
+    raise SystemExit("STOP: prior audit records lack audit_cpu.used_child_cpu_seconds")
+   if not math.isfinite(used_seconds) or not (used_seconds >= 0.0):
+    raise SystemExit("STOP: prior audit CPU seconds invalid")
+   prior_fits = prior_doc.get("audit_fits")
+   if not isinstance(prior_fits, dict) or type(prior_fits.get("used")) is not int \
+     or prior_fits["used"] < 0:
+    raise SystemExit("STOP: prior audit records lack audit_fits.used")
+   if "whole_audit_repeat_used" in prior_fits \
+     and not isinstance(prior_fits["whole_audit_repeat_used"], bool):
+    raise SystemExit("STOP: prior audit records whole_audit_repeat_used is invalid")
+   audit_fits_started = max(int(prior_fits["used"]), state_started)
+   if state_doc is not None:
+    used_seconds = max(used_seconds, state_cpu)
+   prior_repeat_used = bool(prior_fits.get("whole_audit_repeat_used") is True or state_repeat)
+   cpu_source = (
+    "prior audit_records.json audit_cpu.used_child_cpu_seconds "
+    "(resource.getrusage(RUSAGE_CHILDREN) child user+system seconds): "
+    f"{prior_record} sha256 {_sha256(prior_record)}"
+    + (f"; audit_fits_state.json charged_cpu_seconds {state_cpu} sha256 {state_sha}"
+       if state_doc is not None else "; state file absent"))
+   fits_source = (
+    "prior audit_records.json audit_fits.used "
+    f"({prior_fits['used']}) and audit_fits_state.json fits_started ({state_started}); "
+    f"larger={audit_fits_started}; records sha256 {_sha256(prior_record)}"
+    + (f"; state sha256 {state_sha}" if state_sha else "; state file absent"))
+  elif state_doc is not None:
+   used_seconds = state_cpu
+   audit_fits_started = state_started
+   prior_repeat_used = state_repeat
+   prior_record = None
+   cpu_source = (
+    "prior audit_records.json absent after hard kill; audit_fits_state.json "
+    f"charged_cpu_seconds ({state_cpu}) state sha256 {state_sha}")
+   fits_source = (
+    "prior audit_records.json absent after hard kill; audit_fits_state.json "
+    f"fits_started ({state_started}); state sha256 {state_sha}")
+  else:
+   raise SystemExit(
+    "STOP: prior audit_records.json and audit_fits_state.json missing under prior dir")
+  effective_repeat_bound, computed_repeat_bound, repeat_bound_source = \
+   _repeat_cpu_seconds_bound_from_code(AR, plan_fits, given_repeat_bound)
+ elif repeat_cpu_seconds_bound is not None:
+  raise SystemExit("STOP: --repeat-cpu-seconds-bound requires --prior-audit-dir")
+ try:
+  admission = AR.check_audit_admission(
+   plan, audit_fits_limit=audit_fits_limit,
+   audit_fits_started=audit_fits_started,
+   audit_cpu_hours_limit=audit_cpu_hours_limit,
+   audit_cpu_seconds_used=used_seconds,
+   repeat_cpu_seconds_bound=effective_repeat_bound,
+   prior_audit_repeat_used=prior_repeat_used)
+ except (AR.AuditRunError, ValueError) as exc:
+  raise SystemExit(f"STOP: audit admission refused: {exc}") from None
+ plan_dir = AUDIT_ROOT / job_id
+ if plan_dir.exists():
+  raise SystemExit(f"STOP: audit output directory already exists: {plan_dir}")
+ run_fits_budget = min(plan_fits, max(0, audit_fits_limit - audit_fits_started))
+ _start_check("audit-" + job_id, 0, run_fits_budget)
+ plan_dir.mkdir(parents=True, mode=0o700, exist_ok=False)
+ plan_path = plan_dir / "audit-plan.json"
+ raw_plan = (json.dumps(plan, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+ plan_path.write_bytes(raw_plan)
+ plan_sha = hashlib.sha256(raw_plan).hexdigest()
+ digest_binding = plan_dir / "forecast-digests-binding.json"
+ digest_binding.write_text(json.dumps({
+  "schema": "paperb_a4_forecast_digests_binding/v1",
+  "job_id": job_id,
+  "forecast_digests_commit": pub_commit,
+  "forecast_digests_path": pub_path,
+  "forecast_digests_file_sha256": published_sha,
+  "plan_sha256": plan_sha,
+  "campaigns_checked": len(plan["campaigns"]),
+  "checked_utc": _utc(),
+ }, indent=1, sort_keys=True) + "\n")
+ cpu_receipt = {
+  "schema": "paperb_a4_audit_cpu_resume_receipt/v1",
+  "job_id": job_id,
+  "prior_audit_dir": None if prior_audit_dir is None else str(prior_audit_dir),
+  "prior_audit_records_sha256": None if prior_record is None else _sha256(prior_record),
+  "audit_cpu_seconds_used": used_seconds,
+  "source": cpu_source,
+  "audit_cpu_hours_limit": audit_cpu_hours_limit,
+  "audit_fits_used_prior": audit_fits_started,
+  "audit_fits_limit": audit_fits_limit,
+  "audit_fits_planned": plan_fits,
+  "audit_fits_source": fits_source,
+  "repeat_cpu_seconds_bound": effective_repeat_bound,
+  "repeat_cpu_seconds_bound_given": given_repeat_bound,
+  "repeat_cpu_seconds_bound_computed": computed_repeat_bound,
+  "repeat_cpu_seconds_bound_source": repeat_bound_source,
+  "prior_audit_repeat_used": prior_repeat_used,
+  "mean_cpu_seconds_per_started_fit": (
+   (used_seconds / float(audit_fits_started)) if audit_fits_started > 0 else None),
+  "admission": admission,
+  "created_utc": _utc(),
+ }
+ receipt_path = plan_dir / "audit-cpu-resume-receipt.json"
+ receipt_path.write_text(json.dumps(cpu_receipt, indent=1, sort_keys=True) + "\n")
+ try:
+  records = AR.run_audit_plan(
+   plan_path, plan_dir / "out",
+   constants_path=SRC / CONSTANTS_REL, constants_sha256=CONSTANTS_SHA256,
+   plan_sha256=plan_sha, scratch_dir=plan_dir / "scratch",
+   harness_root=HARNESS, harness_commit=HARNESS_COMMIT,
+   audit_cpu_hours_limit=audit_cpu_hours_limit,
+   audit_cpu_seconds_used=used_seconds,
+   audit_fits_limit=audit_fits_limit,
+   audit_fits_started=audit_fits_started,
+   repeat_cpu_seconds_bound=effective_repeat_bound,
+   prior_audit_repeat_used=prior_repeat_used,
+   pins=pins_path,
+  )
+ except (AR.AuditRunError, R.RunnerError, G6.AuditStop, OSError, ValueError) as exc:
+  raise SystemExit(f"STOP: audit failed: {exc}") from None
+ summary = {
+  "job_id": job_id, "plan": str(plan_path), "plan_sha256": plan_sha,
+  "out": str(plan_dir / "out"),
+  "audit_records_sha256": _sha256(plan_dir / "out" / "audit_records.json"),
+  "status": records.get("status"),
+  "starts": len(records.get("starts", [])),
+  "campaigns": len(records.get("campaigns", [])),
+  "failures": len(records.get("failures", [])),
+  "audit_cpu": records.get("audit_cpu"),
+  "audit_cpu_seconds_used_prior": used_seconds,
+  "audit_fits": records.get("audit_fits"),
+  "audit_fits_started_prior": audit_fits_started,
+  "audit_fits_limit": audit_fits_limit,
+  "repeat_cpu_seconds_bound": effective_repeat_bound,
+  "repeat_cpu_seconds_bound_given": given_repeat_bound,
+  "repeat_cpu_seconds_bound_computed": computed_repeat_bound,
+  "repeat_cpu_seconds_bound_source": repeat_bound_source,
+  "prior_audit_repeat_used": prior_repeat_used,
+  "mean_cpu_seconds_per_started_fit": (
+   (used_seconds / float(audit_fits_started)) if audit_fits_started > 0 else None),
+  "admission": admission,
+  "cpu_receipt": str(receipt_path),
+  "forecast_digests_commit": pub_commit,
+  "forecast_digests_path": pub_path,
+  "forecast_digests_sha256": published_sha,
+  "forecast_digests_binding": str(digest_binding),
+ }
+ records_path = plan_dir / "out" / "audit_records.json"
+ sums_path = plan_dir / "out" / "SHA256SUMS"
+ if not records_path.is_file() or not sums_path.is_file():
+  raise SystemExit("STOP: audit ended without audit_records.json and SHA256SUMS")
+ seal_doc = {
+  "schema": AUDIT_SEAL_SCHEMA,
+  "job_id": job_id,
+  "created_utc": _utc(),
+  "audit_records_path": "out/audit_records.json",
+  "audit_records_bytes": records_path.stat().st_size,
+  "audit_records_sha256": _sha256(records_path),
+  "audit_sums_path": "out/SHA256SUMS",
+  "audit_sums_bytes": sums_path.stat().st_size,
+  "audit_sums_sha256": _sha256(sums_path),
+  "audit_plan_path": "audit-plan.json",
+  "audit_plan_bytes": plan_path.stat().st_size,
+  "audit_plan_sha256": plan_sha,
+  "audit_plan_canonical_sha256": records.get("plan_canonical_sha256"),
+  "forecast_digests_commit": pub_commit,
+  "forecast_digests_path": pub_path,
+  "forecast_digests_sha256": published_sha,
+  "constants_path": CONSTANTS_REL,
+  "constants_sha256": CONSTANTS_SHA256,
+  "note": "digests and metadata only; no audit value, metric or outcome is recorded",
+ }
+ seal_path = plan_dir / "audit-seal.json"
+ if seal_path.exists():
+  raise SystemExit(f"STOP: audit-seal.json already exists: {seal_path}")
+ seal_path.write_text(json.dumps(seal_doc, indent=1, sort_keys=True, allow_nan=False) + "\n")
+ summary["audit_seal"] = str(seal_path)
+ summary["audit_seal_sha256"] = _sha256(seal_path)
+ _print(summary)
+ return 0 if records.get("status") == "COMPLETE" else 2
+
+######## POINT 3 summary, its receipt, publication list
+
+##### a4_job.py 2259-2343
+def cmd_summary(job_id: str, audits: Path, plan: Path, plan_sha256: str,
+    out_path: Path, audit_seal_commit: str,
+    *, forecast_digests_commit: str,
+    audit_sums: Path | None = None, roster: Path | None = None,
+    constants: Path | None = None, constants_sha256: str | None = None,
+    pins: Path | None = None, private_errors: Path | None = None) -> int:
+ job_id = _check_job_id(job_id)
+ _verify_copy_records()
+ audits = _inside_root(audits)
+ plan = _inside_root(plan)
+ out_path = _inside_root(out_path)
+ if audit_sums is None:
+  audit_sums = _inside_root(audits.parent / "SHA256SUMS")
+ else:
+  audit_sums = _inside_root(audit_sums)
+ roster = _inside_root(roster) if roster is not None else ROSTER
+ constants = _inside_root(constants) if constants is not None else (SRC / CONSTANTS_REL)
+ pins = _inside_root(pins) if pins is not None else PINS_FULL
+ if constants_sha256 is None:
+  constants_sha256 = CONSTANTS_SHA256
+ if private_errors is not None:
+  private_errors = _inside_root(private_errors)
+ if not isinstance(plan_sha256, str) or not _hex64(plan_sha256):
+  print("STOP: audit_seal_refused")
+  return 2
+ if not isinstance(constants_sha256, str) or not _hex64(constants_sha256):
+  print("STOP: audit_seal_refused")
+  return 2
+
+ def _private_refusal(detail: str) -> None:
+  if private_errors is None:
+   return
+  try:
+   private_errors.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+   row = {"scope": "audit_seal", "error": detail}
+   fd = os.open(private_errors, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+   try:
+    os.write(fd, (json.dumps(row, sort_keys=True) + "\n").encode())
+    os.fsync(fd)
+   finally:
+    os.close(fd)
+  except OSError:
+   pass
+
+ try:
+  seal_doc, _seal_sha, _seal_commit, _seal_rel = _read_published_audit_seal(audit_seal_commit)
+  try:
+   published, published_sha, _pub_commit, _pub_path = \
+    _read_published_forecast_digests(forecast_digests_commit)
+  except SystemExit as exc:
+   raise AuditSealError(str(exc)) from None
+  _validate_audit_seal_inputs(
+   seal=seal_doc, audits=audits, audit_sums=audit_sums,
+   plan=plan, plan_sha256=plan_sha256, constants=constants,
+   constants_sha256=constants_sha256, pins=pins, roster=roster,
+   forecast_digests=published, forecast_digests_sha256=published_sha,
+  )
+ except (AuditSealError, OSError, ValueError) as exc:
+  _private_refusal(str(exc))
+  print("STOP: audit_seal_refused")
+  return 2
+ if os.path.lexists(SUMMARY_RECEIPT) or os.path.lexists(out_path):
+  raise SystemExit("STOP: a summary already exists")
+ _start_check("summary-" + job_id, 0, 0)
+ from r1.c3 import a4_variance_summary as VS
+ argv = ["--audits", str(audits), "--roster", str(roster),
+   "--plan", str(plan), "--plan-sha256", plan_sha256,
+   "--constants", str(constants), "--constants-sha256", constants_sha256,
+   "--pins", str(pins), "--out", str(out_path),
+   "--audit-sums", str(audit_sums)]
+ if private_errors is not None:
+  argv.extend(["--private-errors", str(private_errors)])
+ rc = int(VS.main(argv))
+ if rc == 0:
+  receipt = {"schema": SUMMARY_RECEIPT_SCHEMA, "job_id": job_id,
+       "summary_relative": out_path.relative_to(ROOT).as_posix(),
+       "summary_sha256": _sha256(out_path),
+       "audit_records_sha256": seal_doc["audit_records_sha256"]}
+  fd = os.open(SUMMARY_RECEIPT, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+  try:
+   os.write(fd, (json.dumps(receipt, indent=1, sort_keys=True) + "\n").encode())
+   os.fsync(fd)
+  finally:
+   os.close(fd)
+ return rc
+
+##### a4_job.py 2346-2364
+def _verified_summary(summary: Path) -> Path:
+ """Only the file that ``summary`` wrote from the sealed audit counts as the released summary."""
+ from r1.c3 import a4_variance_summary as VS
+ refusal = "STOP: not the verified blinded summary of this root"
+ if Path(summary).is_symlink():
+  raise SystemExit(refusal)
+ path = _inside_root(summary)
+ try:
+  receipt = _strict_json_obj(SUMMARY_RECEIPT.read_bytes(), "summary receipt")
+  if receipt.get("schema") != SUMMARY_RECEIPT_SCHEMA \
+    or path != (ROOT / str(receipt.get("summary_relative"))).resolve():
+   raise SystemExit(refusal)
+  raw = path.read_bytes()
+  if hashlib.sha256(raw).hexdigest() != receipt.get("summary_sha256") \
+    or _strict_json_obj(raw, "summary").get("schema") != VS.SCHEMA:
+   raise SystemExit(refusal)
+ except (OSError, ValueError, AuditSealError):
+  raise SystemExit(refusal) from None
+ return path
+
+##### a4_job.py 2367-2374
+def _public_entry(path: Path, category: str) -> dict:
+ return {
+  "path": str(path.resolve()),
+  "relative": str(path.resolve().relative_to(ROOT)),
+  "category": category,
+  "bytes": path.stat().st_size,
+  "sha256": _sha256(path),
+ }
+
+##### a4_job.py 2377-2432
+def cmd_publication_list(job_id: str, out_path: Path | None, summary: Path | None) -> int:
+ job_id = _check_job_id(job_id)
+ _verify_copy_records()
+ out_path = _inside_root(out_path) if out_path is not None else ROOT / "publication-list.json"
+ if out_path.exists():
+  raise SystemExit(f"STOP: refusing existing publication list {out_path}")
+ if summary is not None:
+  summary = _verified_summary(summary)
+ _start_check("publication-" + job_id, 0, 0)
+ entries: list[dict] = []
+ root_public = [
+  "pins-full.json", "pins-first-pair.json", "roster.json", "x_model.json",
+  "donor_counts_by_cell_and_fold.json", "folds.json", "launch_wrapper.py",
+  "lease_runner.py", "a4_job.py", "a4_start_check.py", "observed.json",
+  "forecast-digests.json", "pair-hours-limit.json",
+ ]
+ for name in root_public:
+  p = ROOT / name
+  if p.is_file():
+   entries.append(_public_entry(p, "stage-pin-or-wrapper"))
+ for p in sorted(list((ROOT / "scripts").glob("*.sh")) + list((ROOT / "scripts").glob("*.py"))):
+  entries.append(_public_entry(p, "launch-script"))
+ for pattern, category in (
+  ("batch-output/manifests/*.json", "admitted-manifest"),
+  ("batch-output/batch_result.json", "batch-receipt"),
+  ("batch-output/attempts/*/*/attempt-*/intent.json", "attempt-receipt"),
+  ("batch-output/attempts/*/*/attempt-*/terminal.json", "attempt-receipt"),
+  ("start-checks/*.json", "start-check-receipt"),
+  ("lease-records/*.json", "lease-receipt"),
+  ("service-records/*.json", "service-receipt"),
+ ):
+  for p in sorted(ROOT.glob(pattern)):
+   if p.is_file():
+    entries.append(_public_entry(p, category))
+ if summary is not None:
+  entries.append(_public_entry(summary, "released-blinded-summary"))
+ sealed_excluded = [
+  "batch-output/attempts/*/*/attempt-*/chunk/** (campaign outcomes and snapshots)",
+  "batch-output/attempts/*/*/attempt-*/logs/** and private errors",
+  "audit/**/out/** (audit values, cache, per-campaign audits)",
+  "campaign ledger/shadow/outcome files before release",
+ ]
+ doc = {
+  "schema": "paperb_a4_publication_list/v1",
+  "job_id": job_id,
+  "generated_utc": _utc(),
+  "root": str(ROOT),
+  "entries": entries,
+  "entry_count": len(entries),
+  "sealed_excluded_patterns": sealed_excluded,
+  "note": "lists public artifact paths and hashes only; no outcome value is opened or copied",
+ }
+ out_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+ _print({"job_id": job_id, "out": str(out_path), "entries": len(entries),
+   "out_sha256": _sha256(out_path)})
+ return 0
+
+######## UNCHANGED since v9: main loop of the audit; the output folder is made before the first fit
+
+##### a4_audit_runner.py 1190-1209
+def _write_fit_state(out: Path, *, used: int, limit: int | None,
+      charged_cpu_seconds: float = 0.0,
+      whole_audit_repeat_used: bool = False) -> None:
+ payload = {
+  "schema": AUDIT_FITS_STATE_SCHEMA,
+  "fits_started": int(used),
+  "fits_limit": None if limit is None else int(limit),
+  "charged_cpu_seconds": round(float(charged_cpu_seconds), 6),
+  "whole_audit_repeat_used": bool(whole_audit_repeat_used),
+ }
+ raw = (json.dumps(payload, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+ target = out / "audit_fits_state.json"
+ tmp = out / "audit_fits_state.json.tmp"
+ fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+ try:
+  os.write(fd, raw)
+  os.fsync(fd)
+ finally:
+  os.close(fd)
+ os.replace(tmp, target)
+
+##### a4_audit_runner.py 1527-1912
+def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
+       sigma_by_task: Mapping[str, float] | None = None,
+       constants_path: Path | str | None = None,
+       constants_sha256: str | None = None,
+       runner: G6.Runner | None = None,
+       runner_factory: Callable[[Path], G6.Runner] | None = None,
+       scratch_dir: Path | str | None = None,
+       plan_sha256: str | None = None,
+       harness_root: Path | str | None = None,
+       harness_commit: str | None = None,
+       audit_cpu_hours_limit: float | None = None,
+       audit_cpu_seconds_used: float = 0.0,
+       audit_fits_limit: int | None = None,
+       audit_fits_started: int = 0,
+       repeat_cpu_seconds_bound: float | None = None,
+       prior_audit_zero_exposure: bool = False,
+       cpu_admission_retry: bool = False,
+       cpu_admission_retry_used: bool = False,
+       operation_bound_cpu_minutes: float | None = None,
+       operation_key: str | None = None,
+       prior_audit_repeat_used: bool = False,
+       audit_repeat_used: bool = False,
+       prior_audit_repeat_count: int = 0,
+       audit_repeat_count: int = 0,
+       pins: Mapping[str, Any] | Path | str | None = None,
+       audit_worker: Mapping[str, Any] | None = None,
+       audit_data_caches: Mapping[str, Any] | None = None,
+       audit_thread_vars: Mapping[str, Any] | None = None,
+       route_environment: Mapping[str, Any] | None = None,
+       data_cache_root: str | None = None) -> dict:
+ """Execute the pilot audit plan on CPU and write records; no variance summary is computed."""
+ harness_record = None
+ hroot: Path | None = None
+ if pins is not None:
+  try:
+   if isinstance(pins, Mapping):
+    pin_doc = dict(pins)
+   else:
+    pin_doc = R._strict_json(Path(pins).read_bytes(), "pins")
+  except (OSError, R.RunnerError, ValueError) as exc:
+   raise AuditRunError("pins unavailable or invalid") from exc
+  if not isinstance(pin_doc, Mapping):
+   raise AuditRunError("pins must be a JSON object")
+  pin_d3 = pin_doc.get("d3")
+  pin_d3 = pin_d3 if isinstance(pin_d3, Mapping) else {}
+  pin_route = pin_d3.get("route")
+  pin_route_env = pin_route.get("environment") if isinstance(pin_route, Mapping) else None
+  pin_cache_root = pin_d3.get("data_cache_root")
+  for label, explicit, derived in (
+    ("audit_worker", audit_worker, pin_doc.get("audit_worker")),
+    ("audit_data_caches", audit_data_caches, pin_doc.get("audit_data_caches")),
+    ("audit_thread_vars", audit_thread_vars, pin_doc.get("audit_thread_vars")),
+    ("d3.route.environment", route_environment, pin_route_env)):
+   if explicit is not None and derived is not None and explicit != derived:
+    raise AuditRunError(f"{label} input differs from pins")
+  if audit_worker is None:
+   audit_worker = pin_doc.get("audit_worker")
+  if audit_data_caches is None:
+   audit_data_caches = pin_doc.get("audit_data_caches")
+  if audit_thread_vars is None:
+   audit_thread_vars = (pin_doc.get("audit_thread_vars")
+         or pin_doc.get("audit_thread_env"))
+  if route_environment is None:
+   route_environment = pin_route_env
+  if data_cache_root is None:
+   data_cache_root = pin_cache_root
+ if harness_commit is not None:
+  hroot = Path(harness_root) if harness_root is not None else default_harness_root()
+  harness_record = verify_harness(hroot, harness_commit)
+ elif runner is None:
+  raise AuditRunError("the released audit runner needs --harness-root and --harness-commit pins")
+ elif harness_root is not None:
+  raise AuditRunError("--harness-root requires --harness-commit for verification")
+ plan_path_sha = None
+ if isinstance(plan, (str, Path)):
+  plan_doc, plan_path_sha = load_plan(plan, plan_sha256=plan_sha256)
+ else:
+  try:
+   plan_doc = validate_plan(plan)
+  except AuditRunError:
+   raise
+  except Exception as exc:  # noqa: BLE001 - fixed public refusal
+   raise AuditRunError("plan invalid") from exc
+  if plan_sha256 is not None and plan_sha256 != hashlib.sha256(_canonical_bytes(plan_doc)).hexdigest():
+   raise AuditRunError("plan_sha256 differs from the canonical plan")
+ digest = plan_path_sha or hashlib.sha256(_canonical_bytes(plan_doc)).hexdigest()
+ _verify_plan_files(plan_doc)
+ tasks = sorted({str(row["node"]) for row in plan_doc["campaigns"]})
+ if sigma_by_task is None:
+  if constants_path is None:
+   raise AuditRunError("provide sigma_by_task or constants_path")
+  sigma_by_task, _ = load_sigma(constants_path, tasks=tasks, expected_sha256=constants_sha256)
+ sigma = {task: float(sigma_by_task[task]) for task in tasks if task in sigma_by_task}
+ if set(sigma) != set(tasks) or any(not math.isfinite(v) or v <= 0 for v in sigma.values()):
+  raise AuditRunError("sigma_by_task must give a positive finite sigma for every plan task")
+ audit_env = validate_audit_environment(
+  audit_worker=audit_worker, audit_data_caches=audit_data_caches,
+  audit_thread_vars=audit_thread_vars, route_environment=route_environment,
+  data_cache_root=data_cache_root, tasks=tasks, check_cache_files=True)
+ if runner is None and runner_factory is None:
+  if hroot is None:
+   raise AuditRunError("audit worker verification needs the harness")
+  verify_audit_worker(audit_env["worker"], tasks, hroot, audit_env["thread_vars"])
+
+ plan_limits = plan_doc.get("limits") if isinstance(plan_doc.get("limits"), Mapping) else {}
+ if audit_cpu_hours_limit is None:
+  audit_cpu_hours_limit = float(plan_limits.get("audit_cpu_hours", DEFAULT_AUDIT_CPU_HOURS))
+ planned_fits = planned_audit_fits(plan_doc)
+ if audit_fits_limit is None:
+  plan_fits = plan_limits.get("audit_fits")
+  audit_fits_limit = int(plan_fits) if plan_fits is not None else planned_fits
+ if repeat_cpu_seconds_bound is None:
+  repeat_cpu_seconds_bound = float(planned_fits * AUDIT_REPEAT_CPU_S_PER_FIT)
+ audit_cpu_limit = float(audit_cpu_hours_limit)
+ audit_cpu_limit_seconds = audit_cpu_limit * 3600.0
+ audit_cpu_used = float(audit_cpu_seconds_used)
+ if type(prior_audit_repeat_count) is not int or prior_audit_repeat_count < 0 \
+   or type(audit_repeat_count) is not int or audit_repeat_count < 0:
+  raise AuditRunError("repeat count must be a non-negative integer")
+ prior_repeat_used = bool(prior_audit_repeat_used or audit_repeat_used
+        or prior_audit_repeat_count >= 1 or audit_repeat_count >= 1)
+ admission = check_audit_admission(
+  plan_doc, audit_fits_limit=audit_fits_limit,
+  audit_fits_started=audit_fits_started,
+  audit_cpu_hours_limit=audit_cpu_limit,
+  audit_cpu_seconds_used=audit_cpu_used,
+  repeat_cpu_seconds_bound=repeat_cpu_seconds_bound,
+  prior_audit_zero_exposure=prior_audit_zero_exposure,
+  cpu_admission_retry=cpu_admission_retry,
+  cpu_admission_retry_used=cpu_admission_retry_used,
+  operation_bound_cpu_minutes=operation_bound_cpu_minutes,
+  operation_key=operation_key,
+  prior_audit_repeat_used=prior_repeat_used,
+  prior_audit_repeat_count=prior_audit_repeat_count + audit_repeat_count,
+ )
+ audit_fits_used = int(audit_fits_started)
+ fits_limit = int(audit_fits_limit)
+ repeat_used_flag = bool(admission.get("whole_audit_repeat_used") or prior_repeat_used)
+
+ out = Path(out_dir)
+ if out.exists():
+  raise AuditRunError("refusing existing audit output directory")
+ out.mkdir(parents=True, mode=0o700)
+ _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
+      charged_cpu_seconds=audit_cpu_used,
+      whole_audit_repeat_used=repeat_used_flag)
+ scratch = Path(scratch_dir) if scratch_dir is not None else out.parent / (out.name + "-scratch")
+ if runner is None:
+  if runner_factory is not None:
+   runner = runner_factory(scratch)
+  else:
+   scratch.mkdir(parents=True, exist_ok=False, mode=0o700)
+   runner = G6.harness_runner(
+    scratch,
+    prepare_cache=lambda nd: _prepare_audit_cache(nd, audit_env["data_caches"]),
+    expected_worker=dict(audit_env["worker"]))
+ scratch.mkdir(parents=True, exist_ok=True, mode=0o700)
+ if scratch.stat().st_mode & 0o077:
+  raise AuditRunError("audit scratch folder is open to others")
+ receipts_path = out / RUN_RECEIPTS
+ runner = _receipt_runner(runner, receipts_path)
+ cache = G6.Cache(out / "cache.jsonl")
+ budget_stopped = False
+ fits_stopped = False
+ cpu_stopped = False
+ halted: str | None = None
+
+ def _audit_call(fn, *args, **kwargs):
+  nonlocal audit_cpu_used, audit_fits_used, budget_stopped, fits_stopped, cpu_stopped
+  global _FIT_RESULT_DIR
+  if halted is not None:
+   raise AuditRunError("audit is stopped")
+  if audit_fits_used >= fits_limit:
+   budget_stopped = True
+   fits_stopped = True
+   raise AuditBudgetStop("audit fit hard ceiling reached")
+  remaining_seconds = audit_cpu_limit_seconds - audit_cpu_used
+  if audit_cpu_limit <= 0 or remaining_seconds < AUDIT_FIT_MIN_START_CPU_S:
+   budget_stopped = True
+   cpu_stopped = True
+   raise AuditBudgetStop("audit CPU-hour hard ceiling reached")
+  reservation = min(AUDIT_FIT_BOUND_CPU_S, remaining_seconds)
+  audit_fits_used += 1
+  reserved_total = min(audit_cpu_limit_seconds, audit_cpu_used + reservation)
+  _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
+       charged_cpu_seconds=reserved_total,
+       whole_audit_repeat_used=repeat_used_flag)
+  begun = time.monotonic()
+  _FIT_RESULT_DIR = str(scratch)
+  try:
+   outcome = _run_fit_in_group(fn, args, kwargs, reservation,
+          audit_env["thread_vars"])
+  except _FitCpuLimit as limit:
+   audit_cpu_used += max(reservation, limit.cpu_seconds)
+   _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
+        charged_cpu_seconds=audit_cpu_used,
+        whole_audit_repeat_used=repeat_used_flag)
+   budget_stopped = True
+   cpu_stopped = True
+   exc = AuditBudgetStop("audit fit CPU limit reached")
+   exc.cpu_limit = True
+   raise exc
+  except BaseException as exc:
+   # No measured use.  A fit has one CPU, so it used at most the time that passed;
+   # one that may still run can use all that is left, and then no repeat is admitted.
+   charge = (remaining_seconds if isinstance(exc, AuditEndUncertain)
+       else max(reservation, time.monotonic() - begun))
+   audit_cpu_used = min(audit_cpu_limit_seconds, audit_cpu_used + charge)
+   _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
+        charged_cpu_seconds=audit_cpu_used,
+        whole_audit_repeat_used=repeat_used_flag)
+   raise
+  finally:
+   _FIT_RESULT_DIR = None
+  audit_cpu_used += float(outcome["cpu_seconds"])
+  _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
+       charged_cpu_seconds=audit_cpu_used,
+       whole_audit_repeat_used=repeat_used_flag)
+  _reload_cache(cache)
+  if outcome.get("kind") == "error":
+   raise outcome["value"]
+  return outcome.get("value")
+
+ def _audit_config_fits(node: str, config: Mapping[str, Any], seeds: list[int]):
+  out_runs: dict[int, Any] = {}
+  config_sha = config_sha256(dict(config))
+  for seed in seeds:
+   one = _audit_call(G6.audit_config, node, config, (int(seed),), runner, cache)
+   run = out_runs[int(seed)] = one[int(seed)]
+   check_run_receipts(receipts_path, {
+    (str(node), config_sha, int(seed)): (run.metric, run.run_sha256)}, complete=False)
+  return out_runs
+
+ def _note_stop(exc: BaseException) -> None:
+  """Only a failure that the worker itself reports, fully accounted, lets the audit go on."""
+  nonlocal budget_stopped, cpu_stopped, halted
+  if isinstance(exc, AuditBudgetStop):
+   budget_stopped = True
+   if getattr(exc, "cpu_limit", False) or "CPU" in str(exc):
+    cpu_stopped = True
+  elif not (isinstance(exc, G6.AuditFitFailed)
+      and getattr(exc, "stop_class", None) == WORKER_FAILURE):
+   halted = halted or _public_error_class(exc)
+
+ rows = list(plan_doc["campaigns"])
+ groups: "OrderedDict[tuple[str, int], list[Mapping[str, Any]]]" = OrderedDict()
+ for row in rows:
+  groups.setdefault((str(row["node"]), int(row["start_seed"])), []).append(row)
+
+ failures: list[dict[str, Any]] = []
+ starts: list[dict[str, Any]] = []
+ campaign_records: dict[tuple[str, str], dict[str, Any]] = {}
+ for row in rows:
+  campaign_records[(str(row["campaign_id"]), str(row["arm"]))] = {
+   "campaign_id": str(row["campaign_id"]), "arm": str(row["arm"]),
+   "node": str(row["node"]), "start_seed": int(row["start_seed"]),
+   "audit_seeds": list(row["audit_seeds"]),
+   "status": "MISSING", "error": None,
+  }
+
+ for (node, start_seed), group_rows in groups.items():
+  if budget_stopped or halted:
+   for row in group_rows:
+    rec = campaign_records[(str(row["campaign_id"]), str(row["arm"]))]
+    rec.update({"status": "MISSING", "error": halted or "AuditBudgetStop"})
+   continue
+  first = group_rows[0]
+  start_cfg, _ = _plan_configs(first)
+  seeds = [int(s) for s in first["audit_seeds"]]
+  start_config = dict(start_cfg["config"])
+  start_sha = config_sha256(start_config)
+  try:
+   start_runs = _audit_config_fits(node, start_config, seeds)
+   start_record = {
+    "node": node, "start_seed": start_seed, "config_sha256": start_sha,
+    "audit_seeds": seeds, "status": "COMPLETE",
+    "runs": _runs_record(start_runs, seeds),
+   }
+   starts.append(start_record)
+  except Exception as exc:  # noqa: BLE001 - record the failed start audit and continue
+   full_text = f"{type(exc).__name__}: {exc}"
+   _note_stop(exc)
+   error = _public_error_class(exc)
+   _private_error(out, scope="start", error_text=full_text, node=node, start_seed=start_seed)
+   failures.append({"scope": "start", "node": node, "start_seed": start_seed, "error": error})
+   starts.append({"node": node, "start_seed": start_seed, "config_sha256": start_sha,
+         "audit_seeds": seeds, "status": "FAILED", "error": error, "runs": []})
+   for row in group_rows:
+    rec = campaign_records[(str(row["campaign_id"]), str(row["arm"]))]
+    rec["status"] = "FAILED"
+    rec["error"] = error
+   continue
+  for row in group_rows:
+   rec = campaign_records[(str(row["campaign_id"]), str(row["arm"]))]
+   if budget_stopped or halted:
+    rec.update({"status": "MISSING", "error": halted or "AuditBudgetStop"})
+    continue
+   try:
+    _, final_cfg = _plan_configs(row)
+    final_config = dict(final_cfg["config"])
+    final_sha = config_sha256(final_config)
+    final_runs = _audit_config_fits(node, final_config, seeds)
+    deltas = [final_runs[s].metric - start_runs[s].metric for s in seeds]
+    y_raw = math.fsum(deltas) / len(seeds)
+    y = y_raw / float(sigma[node])
+    if not math.isfinite(y_raw) or not math.isfinite(y):
+     raise AuditRunError("non-finite y_raw/Y")
+    runs = []
+    for s in seeds:
+     fin, st = final_runs[s], start_runs[s]
+     runs.append({
+      "seed": int(s),
+      "final": {"metric": float(fin.metric), "run_sha256": str(fin.run_sha256),
+          "cached": bool(fin.cached)},
+      "start": {"metric": float(st.metric), "run_sha256": str(st.run_sha256),
+          "cached": bool(st.cached)},
+      "delta": float(fin.metric - st.metric),
+     })
+    rec.update({
+     "status": "COMPLETE", "error": None,
+     "start_config_sha256": start_sha, "final_config_sha256": final_sha,
+     "sigma_node": float(sigma[node]), "k": K, "y_raw": float(y_raw), "Y": float(y),
+     "runs": runs,
+     "record_sha256": hashlib.sha256(_canonical_bytes({
+      "campaign_id": rec["campaign_id"], "arm": rec["arm"], "node": node,
+      "start_seed": start_seed, "audit_seeds": seeds, "y_raw": float(y_raw),
+      "Y": float(y), "runs": runs,
+     })).hexdigest(),
+    })
+   except Exception as exc:  # noqa: BLE001 - preserve this missing audit record
+    full_text = f"{type(exc).__name__}: {exc}"
+    _note_stop(exc)
+    error = _public_error_class(exc)
+    _private_error(out, scope="campaign", error_text=full_text,
+          campaign_id=rec["campaign_id"], arm=rec["arm"],
+          node=node, start_seed=start_seed)
+    rec.update({"status": "FAILED", "error": error})
+    failures.append({"scope": "campaign", "campaign_id": rec["campaign_id"],
+         "arm": rec["arm"], "node": node, "start_seed": start_seed,
+         "error": error})
+
+ campaigns = [campaign_records[(str(row["campaign_id"]), str(row["arm"]))] for row in rows]
+ status = ("COMPLETE" if not failures and all(c["status"] == "COMPLETE" for c in campaigns)
+     else "BUDGET_STOP" if budget_stopped else "INCOMPLETE")
+ first_bindings = {field: {"sha256": str(plan_doc["campaigns"][0]["bindings"][field]["sha256"])}
+       for field in BINDING_FIELDS}
+ harness_public = None
+ if harness_record is not None:
+  harness_public = {key: harness_record[key] for key in ("commit", "clean", "pin")}
+ records = {
+  "schema": SCHEMA, "status": status, "halted": halted, "plan_sha256": digest,
+  "plan_canonical_sha256": hashlib.sha256(_canonical_bytes(plan_doc)).hexdigest(),
+  "harness": harness_public,
+  "bindings": first_bindings,
+  "bindings_note": "input files re-hashed before audit; sealed a4_ledger.jsonl and "
+       "shadow.jsonl re-hashed from campaign dirs; equal start-file digest per start",
+  "audit_cpu": {"used_child_cpu_seconds": round(audit_cpu_used, 6),
+       "limit_hours": audit_cpu_limit, "stop": bool(cpu_stopped),
+       "source": "charged per-fit group CPU user+system seconds, capped at the fit "
+        "reservation; audit_fits_state.json records charged seconds"},
+  "audit_fits": {
+   "started_this_run": int(audit_fits_used - int(audit_fits_started)),
+   "prior_started": int(audit_fits_started),
+   "used": int(audit_fits_used),
+   "limit": int(fits_limit),
+   "planned": int(admission["required_fits"]),
+   "stop": bool(fits_stopped),
+   "whole_audit_repeat_used": bool(repeat_used_flag),
+   "prior_audit_repeat_used": bool(prior_repeat_used),
+   "admission": admission,
+   "source": "fits started as counted before each audit_config call; state file "
+       "audit_fits_state.json is updated before each fit with started fits and "
+       "charged CPU seconds (in-progress fit charged its reservation)",
+  },
+  "k": K, "sigma": sigma, "starts": starts, "campaigns": campaigns, "failures": failures,
+ }
+ target = out / "audit_records.json"
+ raw = (json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+ fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+ try:
+  os.write(fd, raw)
+  os.fsync(fd)
+ finally:
+  os.close(fd)
+ _write_sums(out)
+ return records
+
+######## UNCHANGED since v9: what counts as a failed training
+
+##### d3/audit.py 70-71
+class AuditFitFailed(AuditStop):
+ """The worker itself reports that the training run failed."""

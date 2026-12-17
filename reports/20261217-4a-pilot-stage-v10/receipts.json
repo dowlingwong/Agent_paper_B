@@ -1,0 +1,302 @@
+{
+ "schema": "paperb_a4_stage_v10_receipts/v1",
+ "note": "Compact extract by the Coordinator from Compute evidence; no outcome value exists.",
+ "code_commit": "61499926743081aa83d500a1870dc566721a8db9",
+ "check_1_allocation_cutoff": {
+  "plants": {
+   "result_sha256": "6979d26efa46754df605a2b6f601ceb87b005b4de352ea126a6a6fab77c4059a",
+   "checks_passed_of": [
+    39,
+    39
+   ]
+  },
+  "ssh_closed": {
+   "result_sha256": "f53ac3f8480439a6edfdf34df4793272edd01baf564b2e353cb7859063111c1f",
+   "checks_passed_of": [
+    9,
+    9
+   ]
+  },
+  "ssh_closed_one_tmux_left": {
+   "result_sha256": "eabd8f68d603f18a198cdd767050a8f7f622a795544bacfa9911d85fc98fd7bf",
+   "checks_passed_of": [
+    6,
+    6
+   ]
+  },
+  "margin_variable_refused": {
+   "result_sha256": "9fcf9f7091ec437de20e68f8c3d2091ca875922afc1ed50635f2777035a63b3b",
+   "checks_passed_of": [
+    5,
+    5
+   ]
+  }
+ },
+ "audit_cutoff": {
+  "result_sha256": "7919e1707e9e9d89ff201d3416a2c1726160b5e811b3bbd5b27f59db38aff6ae",
+  "checks_passed_of": [
+   8,
+   8
+  ]
+ },
+ "check_3_gate": {
+  "result_sha256": "32f378346f36dcec195f26d0d7a12be6d5e835b3ebcb060adbd8ee001051bbf7",
+  "checks_passed_of": [
+   7,
+   7
+  ]
+ },
+ "repeated_groups": {
+  "hanging_descendant": {
+   "result_sha256": "df9fa79fb2793ddca89e3ca898027d1817f1b94043696c2c974fd1138bb2b9be",
+   "checks_passed_of": [
+    3,
+    3
+   ]
+  },
+  "unreadable_metadata": {
+   "result_sha256": "2d16c6056d8cc095105d6c866bacc816350a32bae7f3c3227e9db5e29dbf1c1d",
+   "checks_passed_of": [
+    6,
+    6
+   ]
+  }
+ },
+ "failed_attempts_kept": {
+  "a1": {
+   "result_sha256": "b97f5e81b05946d8560c37913f2dd8f2c55cc94cdcf01dcf18a765978845783f",
+   "checks_passed_of": [
+    151,
+    152
+   ],
+   "failed": [
+    "add4_p4b_plants_pass"
+   ]
+  },
+  "a2": {
+   "result_sha256": "3015aa81c5be96ab22a2d6ad1780652060e223cec4b6e70f347ab89e95057636",
+   "checks_passed_of": [
+    166,
+    169
+   ],
+   "failed": [
+    "add4_p4b_fault_once_status_clean",
+    "add4_p4b_fault_once_worker_dead",
+    "add4_p4b_plants_pass"
+   ]
+  },
+  "a3": {
+   "result_sha256": "6c6ffd70fb26950a0c912b55ff15e431c6e25735a21d886abd731bae3fbe30ab",
+   "checks_passed_of": [
+    165,
+    169
+   ],
+   "failed": [
+    "add4_p4b_fault_once_status_clean",
+    "add4_p4b_fault_once_worker_dead",
+    "add4_p4b_plants_pass",
+    "planted_descendant_limit_enforced"
+   ]
+  },
+  "a4": {
+   "result_sha256": "7424d8406f42a70cfd2de775feff4b71ebf148f4978e05b1f3a7ad13c6157c97",
+   "checks_passed_of": [
+    164,
+    169
+   ],
+   "failed": [
+    "add4_p4b_fault_once_status_clean",
+    "add4_p4b_fault_once_worker_dead",
+    "add4_p4b_fault_persist_status_survivors",
+    "add4_p4b_fault_persist_unknown_recorded",
+    "add4_p4b_plants_pass"
+   ]
+  }
+ },
+ "from_v7_not_repeated": {
+  "all_112_campaigns": {
+   "result_sha256": "d6738dc4c77a02e4b9cd39069c80e8c486539314145fcb125b57097571a01559",
+   "checks_passed_of": [
+    41,
+    41
+   ]
+  },
+  "rejected_or_unparseable_first_proposal_and_controller_stop": {
+   "result_sha256": "7b2b69ec1dc37977e8f7e09d6ad05ec0ecc2b2c4de5f567682732369e9e6313d",
+   "checks_passed_of": [
+    17,
+    17
+   ]
+  }
+ },
+ "full_suite": {
+  "commit": "614999267",
+  "failed": 94,
+  "passed": 6539,
+  "errors": 29,
+  "failing_ids": 123,
+  "new_against_base": 0,
+  "log_sha256": "c9921a83e4dfe137325df06c2a251c23dcb4f259b48d4149b511b5a94993065a",
+  "isolation": "own empty base and temporary folder"
+ },
+ "prep_checks": {
+  "deepthought2": {
+   "ok": 42,
+   "errors": 0,
+   "sha256": "47a60fddbe73a8717188450df866824f856f51cb4889d38b13ca5595abbba11c"
+  },
+  "copy_root": {
+   "ok": 43,
+   "errors": 0,
+   "sha256": "e24276c14e685be1d2691f957fe89f0543f0aae7010960f31517a07828e05d0d"
+  }
+ },
+ "wrapper_checks_ok": [
+  true,
+  true
+ ],
+ "roots_hold_no_output_or_record": true,
+ "deployed_sha256": {
+  "a4_job.py": "25e59778c679f289a614e32c4fa4ec66dfdca9b993cf9b8d7b4638e9ad2fbd38",
+  "a4_start_check.py": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+  "lease_runner.py": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596",
+  "launch_wrapper.py": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713",
+  "pins-full.json": "41aca36bc1ae25013851ba228ce59607f81bf3cd1e8dddb74628fba99266bb05",
+  "pins-first-pair.json": "7c65606c638683640704c470549cc956e84a95572c92376ff4c27a3758fdb15a",
+  "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+  "scripts/make_publication_list.sh": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62",
+  "scripts/resume_after_stop.sh": "0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69",
+  "scripts/run_audit.sh": "4dd54683d5659b5316fd623117f3ab8785d40f5a8ea8b6ad5667ca70dc100751",
+  "scripts/run_blinded_summary.sh": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2",
+  "scripts/start_continuation.sh": "12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3",
+  "scripts/start_first_pair.sh": "f72511a45dc055367ee95c91a65c8726d837782a7acdb516cc758547f3f55b51",
+  "scripts/start_services.sh": "f8f190c168fb2a30620bc8272e1b781b3f0ae7945a7947869259926b12a4bc41",
+  "scripts/stop_services.sh": "2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c",
+  "scripts/allocation_backstop.py": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872",
+  "scripts/allocation_common.py": "f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c",
+  "scripts/allocation_scope.py": "f235e87cf770163e2510f76e0d8c1e482c95f278d7f5156d2a063d3696d1d576",
+  "scripts/durable_copy.py": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1",
+  "scripts/pair_hours_watchdog.py": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1",
+  "roster.json": "499f677f097167d2e941c700576ca9bc545fd0d41ceeffd267e2d22a39ecfbfb",
+  "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d",
+  "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+  "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+  "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2"
+ },
+ "scripted_rehearsal_at_v8_pin": {
+  "result_sha256": "ee7466785817151c611d393b332358409f81af8dd3986dd17551b42642811ab2",
+  "checks_passed_of": [
+   165,
+   169
+  ],
+  "failed": [
+   "add4_p4b_fault_persist_status_survivors",
+   "add4_p4b_fault_persist_unknown_recorded",
+   "add4_p4b_plants_pass",
+   "planted_descendant_limit_enforced"
+  ]
+ },
+ "real_worker_at_v8_pin": {
+  "result_sha256": "5516192983e471bea28d7537f7406de4b2539a7c53c5db521f62c8578407d8d4",
+  "checks_passed_of": [
+   19,
+   19
+  ]
+ },
+ "earlier_audit_scope": {
+  "failed_unit_states": {
+   "result_sha256": "0b70e3b164f8cb104f3056ea8b676435c825bc8490b8579600ba9de674faa714",
+   "checks_passed_of": [
+    10,
+    10
+   ]
+  },
+  "live_scope_refused": {
+   "result_sha256": "1efa7a5e4e144c73d1580bd7e7c334baa28dce3030034ebc816e0c71aa28b9c9",
+   "checks_passed_of": [
+    4,
+    4
+   ]
+  }
+ },
+ "cutoff_in_a_real_fit": {
+  "a1": {
+   "result_sha256": "5070028afdbde6bc690324249fa373585fa153bdcb740dbaaffbe275660a40e1",
+   "checks_passed_of": [
+    13,
+    17
+   ],
+   "failed": [
+    "cutoff_scope_ended",
+    "cutoff_scope_record",
+    "cutoff_state_started_fit",
+    "repeat_refused_while_scope_lives"
+   ]
+  },
+  "a2": {
+   "result_sha256": "f58c2e4e92abfddd557e63fbf63690b561aebb781d1e54c19ad4f8b7fa351bdf",
+   "checks_passed_of": [
+    16,
+    20
+   ],
+   "failed": [
+    "cutoff_scope_active",
+    "cutoff_scope_ended",
+    "cutoff_scope_record",
+    "repeat_refused_while_scope_lives"
+   ]
+  },
+  "check_of_both_afterwards": {
+   "sha256": "7ea939899351563a6640028872c8ec014c5903525f7deb755d178abfb72a6c40",
+   "ok": true
+  }
+ },
+ "real_worker_at_v9_scripts": {
+  "result_sha256": "ce791424c8f4cab38b3935d7f3f41145d9ad9b61178f71f0f96bfb3a645957a2",
+  "checks_passed_of": [
+   18,
+   18
+  ]
+ },
+ "real_worker_final_scripts_and_publication": {
+  "result_sha256": "573d95da910c7043a4b61b21833991ceb049f3bf744c028d3936c054116bb8a3",
+  "checks_passed_of": [
+   21,
+   21
+  ]
+ },
+ "failure_then_kill_second_audit_refused": {
+  "result_sha256": "e44c47ca370ce5b4bf8b29417154e5e382c5c5eb3be31e5cfc703be5ab67bf8f",
+  "checks_passed_of": [
+   20,
+   20
+  ]
+ },
+ "restart_of_host_all_starts_refused": {
+  "result_sha256": "57e19fa345b6ea6f7a5a9deeffb553442b7248592e5aa1a4b6a2ba4830772341",
+  "checks_passed_of": [
+   15,
+   15
+  ]
+ },
+ "unit_tests_one_audit": {
+  "linux": [
+   10,
+   10
+  ],
+  "mac": [
+   10,
+   10
+  ],
+  "log_sha256": "8c69c59562d461c3b331ecc61859414f89ce6c9b78b080aa864f423870e8c8b3"
+ },
+ "attempts_kept_card_54": {
+  "unit-a1": "test environment variable missing; 9 of 10",
+  "b-kill-a1": "planted failure sat in the start configuration, kill point not reached; corrected plant is the row above"
+ },
+ "full_suite_at_v9": {
+  "failing_ids": 125,
+  "new_against_base": 2,
+  "cause": "temporary folder left by the suite before"
+ }
+}

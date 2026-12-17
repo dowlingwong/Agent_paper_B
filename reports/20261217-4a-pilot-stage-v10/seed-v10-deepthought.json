@@ -1,0 +1,24 @@
+{
+ "base": "/var/tmp",
+ "host": "deepthought",
+ "runs": [
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-54-refresh-b1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  }
+ ]
+}
