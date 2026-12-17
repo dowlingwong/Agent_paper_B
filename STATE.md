@@ -1,4 +1,4 @@
-# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` 0792d6e69 · Coordinator 76a2b79d
+# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` bf44ae920 · Coordinator 76a2b79d
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-40`: independent attack on the merged §4A v6 code (P0)**; then `-41`: Paper C scorer corrections (P1); `-37` and `-38` accepted | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
-| **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7, addenda 1 to 3 accepted; addendum 4: build the v6 root at code 0792d6e69** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
-| **Writer** | **`writer/20261217-19`: §4A readings written before any value; anonymous supplement** | accepted: -01 … -05, -07 … -18 (manuscript main cb74bee55; supplement stays local) |
-| **Science** | §4A pilot v5 REVISE (seven execution points, design and numbers kept); next: v6 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
+| **Local** | **`-43`: §4A confirmation exports (accounting, switches, exposure) and a three-arm walk through (P0)** | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920) |
+| **Compute** | **`-42`: §4A v6 root to code 137dadabd, worker metrics silenced, audit on deepthought2 (P0)** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4 |
+| **Writer** | no card: waits for the Paper C result or the §4A pilot | accepted: -01 … -05, -07 … -19 (manuscript main bd72ca29c; supplement stays local) |
+| **Science** | running: 20261217-c-exact-controls-stage-v2; next: §4A pilot v6 after compute -42 | LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited; §4A pilot v1 … v5 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 10:02 — §4A v6 not submitted yet: two findings of the Coordinator and three of local -40 go into it first.** compute 94a594713 (-39 addendum 4) accepted: 37 pin fields changed, none scientific, 125 of 125, 42 of 42. Then: (a) the real worker writes every metric to stderr, so outcomes would have stood on Compute's terminal; corrected in `a4_job.py` (sha256 a205eccd…), no pin touched. (b) The audit was planned on deepthought. Timing only, no score read or kept: the finally kept configurations of 72 D.3b campaigns (digits, tabular) need up to 6.2 CPU-s there (7.2 over other seeds), the limit is 8 and one hit stops the whole audit; deepthought2 needs at most 1.9 for the same constants. The audit moves to deepthought2. (c) **local 12fd84cf3 (-40) accepted, merged, main 137dadabd**: a rejected or unparseable first proposal ended the batch, a controller stop became a STOP, deterministic managers were charged; 236 tests on the merge, its full suite 0 new ids, D8 ok, release files untouched. All to the root by compute -42. My timing runs printed validation scores of hand-typed configurations at seeds 901 to 903; no campaign value. **local e9e6f0ea0 (-41) accepted, merged, main bf44ae920**; prediction file rebuilt equal; Paper C stage v2 submitted (c501bd60…), one wrong time in its record: ERRATUM.md there. **writer d0eb1ffa8 (-19) accepted, manuscript main bd72ca29c**: six readings of the confirmation on record before any value, build rc 0. local -43 issued. Handled tips: compute 94a594713, local e9e6f0ea0, writer d0eb1ffa8.
 
 **17 Dec 09:36 — writer 92714a142 (-18 addendum 1) accepted and merged** (manuscript main cb74bee55, build rc 0): T1 scales, suite and data citations, licence inventory. Licence gaps disclosed in appendix A.2; nothing is redistributed. -19 issued. Compute builds the v6 root, Local checks the code. Handled tips: compute 7cea308ef, local b6f84b435, writer 92714a142.
 
