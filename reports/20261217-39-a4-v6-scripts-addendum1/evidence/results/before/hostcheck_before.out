@@ -1,0 +1,50 @@
+FAIL host_guard_at_head #!/bin/bash
+set -euo pipefail
+B=/work/dwong/pbc-20261216-19-a4/campaign-copy
+S=/dev/shm/pbc-20261217-30-staging-local
+A=/var/tmp/pbc-20261217-30-a4
+FAIL no_rm_rf_of_run_root rm -rf $A present
+FAIL wrong_host_stops_before_deletion {'rc': 0, 'stdout': '/tmp/pbc-20261217-39-add1-before/hostcheck-work/wronghost/copy\nB_PREP_DONE\n', 'stderr': '', 'sentinel': False}
+FAIL occupied_run_root_is_not_removed_or_replaced {'rc': 0, 'stdout': '/tmp/pbc-20261217-39-add1-before/hostcheck-work/occupied/copy\nB_PREP_DONE\n', 'stderr': '', 'exists': True, 'link': True}
+PASS absent_run_root_gets_copy_link
+{
+ "checks": {
+  "absent_run_root_gets_copy_link": {
+   "detail": {
+    "islink": true,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "/tmp/pbc-20261217-39-add1-before/hostcheck-work/absent/copy\nB_PREP_DONE\n"
+   },
+   "ok": true
+  },
+  "host_guard_at_head": {
+   "detail": "#!/bin/bash\nset -euo pipefail\nB=/work/dwong/pbc-20261216-19-a4/campaign-copy\nS=/dev/shm/pbc-20261217-30-staging-local\nA=/var/tmp/pbc-20261217-30-a4",
+   "ok": false
+  },
+  "no_rm_rf_of_run_root": {
+   "detail": "rm -rf $A present",
+   "ok": false
+  },
+  "occupied_run_root_is_not_removed_or_replaced": {
+   "detail": {
+    "exists": true,
+    "link": true,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "/tmp/pbc-20261217-39-add1-before/hostcheck-work/occupied/copy\nB_PREP_DONE\n"
+   },
+   "ok": false
+  },
+  "wrong_host_stops_before_deletion": {
+   "detail": {
+    "rc": 0,
+    "sentinel": false,
+    "stderr": "",
+    "stdout": "/tmp/pbc-20261217-39-add1-before/hostcheck-work/wronghost/copy\nB_PREP_DONE\n"
+   },
+   "ok": false
+  }
+ },
+ "ok": false
+}

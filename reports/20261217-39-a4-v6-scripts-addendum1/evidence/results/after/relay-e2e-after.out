@@ -1,0 +1,98 @@
+PASS watcher_copied_pair_receipt
+PASS watcher_copied_shared_records
+PASS watcher_does_not_finalize_without_flag
+PASS explicit_finalize_writes_final_on_both_hosts
+PASS final_list_verifies_on_dest
+PASS finalize_runs_once
+PASS final_list_contains_unfinished_attempt_and_shared
+{
+ "checks": {
+  "explicit_finalize_writes_final_on_both_hosts": {
+   "detail": {
+    "dst": "YES",
+    "rc": 0,
+    "src": "YES",
+    "stderr": "",
+    "stdout": "-12-17T06:42:41Z RELAY_START src=deepthought2:/tmp/pbc-20261217-39b-relay-after-src dst=deepthought:/tmp/pbc-20261217-39b-relay-after-dst\n2026-12-17T06:43:12Z SHARED_VERIFIED files=4 list_sha256=ed733ca29946c4c920177a47cda7dd0f6247caa90f6cd4202dcb1fcda3ae4215 attempt=1\n2026-12-17T06:43:43Z FINAL_VERIFIED files=14 pairs=1 list_sha256=c312a685e00f943aeffa3d84aa450db4898a62b314eaab7a7d0d6b3f91c0ea16\n"
+   },
+   "ok": true
+  },
+  "final_list_contains_unfinished_attempt_and_shared": {
+   "detail": "final list missing expected records",
+   "ok": true
+  },
+  "final_list_verifies_on_dest": {
+   "detail": {
+    "verify": "{\"count\": 14, \"inventory_count\": 14, \"inventory_sha256\": \"1a82abd1c857252a53ae7f50f9dba2a8c73b382ff130c72bc2898c3a147e7c40\", \"list\": \"durable-copy/records.sha256\", \"list_sha256\": \"c312a685e00f943aeffa3d84aa450db4898a62b314eaab7a7d0d6b3f91c0ea16\", \"ok\": true}\n"
+   },
+   "ok": true
+  },
+  "finalize_runs_once": {
+   "detail": {
+    "count": 1,
+    "log": "-12-17T06:42:41Z RELAY_START src=deepthought2:/tmp/pbc-20261217-39b-relay-after-src dst=deepthought:/tmp/pbc-20261217-39b-relay-after-dst\n2026-12-17T06:43:12Z SHARED_VERIFIED files=4 list_sha256=ed733ca29946c4c920177a47cda7dd0f6247caa90f6cd4202dcb1fcda3ae4215 attempt=1\n2026-12-17T06:43:43Z FINAL_VERIFIED files=14 pairs=1 list_sha256=c312a685e00f943aeffa3d84aa450db4898a62b314eaab7a7d0d6b3f91c0ea16\n"
+   },
+   "ok": true
+  },
+  "watcher_copied_pair_receipt": {
+   "detail": {
+    "dest": [
+     "./batch-output/attempts/relay_a__s1/F/attempt-01/chunk/campaigns/relay_a__s1/a4_ledger.jsonl",
+     "./batch-output/attempts/relay_a__s1/F/attempt-01/intent.json",
+     "./batch-output/attempts/relay_a__s1/F/attempt-01/terminal.json",
+     "./batch-output/attempts/relay_a__s1/X/attempt-01/chunk/campaigns/relay_a__s1/a4_ledger.jsonl",
+     "./batch-output/attempts/relay_a__s1/X/attempt-01/intent.json",
+     "./batch-output/attempts/relay_a__s1/X/attempt-01/terminal.json",
+     "./batch-output/manifests/000-relay_a__s1-F.json",
+     "./batch-output/manifests/000-relay_a__s1-X.json",
+     "./batch-output/pair-checks/relay_a__s1.json",
+     "./durable-copy/pairs/relay_a__s1.filelist",
+     "./durable-copy/pairs/relay_a__s1.json",
+     "./durable-copy/pairs/relay_a__s1.sha256",
+     "./durable-copy/shared.filelist",
+     "./durable-copy/shared.sha256",
+     "./lease-records/b.json",
+     "./scripts/durable_copy.py",
+     "./service-records/c.json",
+     "./start-checks/a.json"
+    ],
+    "rc": 0,
+    "stderr": "",
+    "stdout": "ought:/tmp/pbc-20261217-39b-relay-after-dst\n2026-12-17T06:41:32Z POLL finished=1 pending_copy=1\n2026-12-17T06:41:35Z PREPARED campaign=relay_a__s1 files=9 list_sha256=0433fdbd8af9eff0695293f8da232a4e4594e2c9012630a92078d548c2505df5\n2026-12-17T06:42:07Z VERIFIED campaign=relay_a__s1 files=9 list_sha256=0433fdbd8af9eff0695293f8da232a4e4594e2c9012630a92078d548c2505df5\n2026-12-17T06:42:33Z SHARED_VERIFIED files=4 list_sha256=ed733ca29946c4c920177a47cda7dd0f6247caa90f6cd4202dcb1fcda3ae4215 attempt=1\n"
+   },
+   "ok": true
+  },
+  "watcher_copied_shared_records": {
+   "detail": [
+    "./batch-output/attempts/relay_a__s1/F/attempt-01/chunk/campaigns/relay_a__s1/a4_ledger.jsonl",
+    "./batch-output/attempts/relay_a__s1/F/attempt-01/intent.json",
+    "./batch-output/attempts/relay_a__s1/F/attempt-01/terminal.json",
+    "./batch-output/attempts/relay_a__s1/X/attempt-01/chunk/campaigns/relay_a__s1/a4_ledger.jsonl",
+    "./batch-output/attempts/relay_a__s1/X/attempt-01/intent.json",
+    "./batch-output/attempts/relay_a__s1/X/attempt-01/terminal.json",
+    "./batch-output/manifests/000-relay_a__s1-F.json",
+    "./batch-output/manifests/000-relay_a__s1-X.json",
+    "./batch-output/pair-checks/relay_a__s1.json",
+    "./durable-copy/pairs/relay_a__s1.filelist",
+    "./durable-copy/pairs/relay_a__s1.json",
+    "./durable-copy/pairs/relay_a__s1.sha256",
+    "./durable-copy/shared.filelist",
+    "./durable-copy/shared.sha256",
+    "./lease-records/b.json",
+    "./scripts/durable_copy.py",
+    "./service-records/c.json",
+    "./start-checks/a.json"
+   ],
+   "ok": true
+  },
+  "watcher_does_not_finalize_without_flag": {
+   "detail": {
+    "dst_final": "NO",
+    "log": "-12-17T06:41:35Z PREPARED campaign=relay_a__s1 files=9 list_sha256=0433fdbd8af9eff0695293f8da232a4e4594e2c9012630a92078d548c2505df5\n2026-12-17T06:42:07Z VERIFIED campaign=relay_a__s1 files=9 list_sha256=0433fdbd8af9eff0695293f8da232a4e4594e2c9012630a92078d548c2505df5\n2026-12-17T06:42:33Z SHARED_VERIFIED files=4 list_sha256=ed733ca29946c4c920177a47cda7dd0f6247caa90f6cd4202dcb1fcda3ae4215 attempt=1\n",
+    "src_final": "NO"
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}

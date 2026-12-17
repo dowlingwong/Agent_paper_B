@@ -1,0 +1,284 @@
+PASS prepare_pair_ok
+FAIL pair_list_excludes_shared_records {'pair_rels': ['batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl', 'batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl', 'batch-output/attempts/task_a__s1/F/attempt-01/intent.json', 'batch-output/attempts/task_a__s1/F/attempt-01/terminal.json', 'batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl', 'batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl', 'batch-output/attempts/task_a__s1/X/attempt-01/intent.json', 'batch-output/attempts/task_a__s1/X/attempt-01/terminal.json', 'batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/a4_ledger.jsonl', 'batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/ledger.jsonl', 'batch-output/attempts/task_a__s1/X/attempt-02/intent.json', 'batch-output/attempts/task_a__s1/X/attempt-02/terminal.json', 'batch-output/manifests/000-task_a__s1-F.json', 'batch-output/manifests/000-task_a__s1-X.json', 'batch-output/pair-checks/task_a__s1.json', 'lease-records/b.json', 'service-records/c.json', 'start-checks/a.json']}
+PASS pair_list_excludes_other_campaign
+FAIL shared_list_exists_with_runtime_records {'exists': False, 'entries': []}
+PASS write_receipt_ok
+FAIL pair_verify_passes_after_shared_changes_between_prepare_and_verify {'rc': 2, 'doc': {'error': 'STOP: record digest mismatch: lease-records/b.json', 'ok': False}, 'err': '{"error": "STOP: record digest mismatch: lease-records/b.json", "ok": false}\n'}
+FAIL a4_job_pair_gate_passes_after_shared_changes {'ok': False, 'reason': 'pair records differ from digest list or source inventory'}
+FAIL continuation_gate_passes_after_shared_changes {'detail': "SystemExit('STOP: continuation refused: first-pair durable copy is not verified (pair records differ from digest list or source inventory)')"}
+FAIL shared_list_renewed_with_new_records {'rc': 0, 'shared_rels': [], 'doc': {'arms': {'F': {'attempts': [1], 'latest_attempt': 1, 'status': 'COMPLETE'}, 'X': {'attempts': [1, 2], 'latest_attempt': 2, 'status': 'COMPLETE'}}, 'campaign_id': 'task_a__s1', 'count': 20, 'filelist': 'durable-copy/pairs/task_a__s1.filelist', 'inventory_count': 20, 'inventory_sha256': 'eab443b3fe40e1cc0b7cc2449c06481c9589caa543ce4304db5d0f7f3a7af19d', 'list': 'durable-copy/pairs/task_a__s1.sha256', 'list_bytes': 2461, 'list_sha256': '383dd1533a7b6998635f58cf71a8953c4476a743db688842c74894f004a38857', 'ok': True, 'prepared_utc': '2026-12-17T06:39:08Z'}}
+FAIL renewed_shared_list_verifies {'rc': 2, 'doc': {'error': 'STOP: unrecognized digest list path: durable-copy/shared.sha256', 'ok': False}, 'err': '{"error": "STOP: unrecognized digest list path: durable-copy/shared.sha256", "ok": false}\n'}
+FAIL pair_gate_still_passes_after_shared_renewal {'ok': False, 'reason': 'pair digest list differs from receipt'}
+PASS own_ledger_changed_refused
+PASS own_pair_check_changed_refused
+PASS own_attempt_file_missing_refused
+FAIL pair_gate_passes_after_temporary_tamper_restored {'ok': False, 'reason': 'pair digest list differs from receipt'}
+PASS final_list_holds_everything
+PASS final_list_verifies
+{
+ "checks": {
+  "a4_job_pair_gate_passes_after_shared_changes": {
+   "detail": {
+    "ok": false,
+    "reason": "pair records differ from digest list or source inventory"
+   },
+   "ok": false
+  },
+  "continuation_gate_passes_after_shared_changes": {
+   "detail": {
+    "detail": "SystemExit('STOP: continuation refused: first-pair durable copy is not verified (pair records differ from digest list or source inventory)')"
+   },
+   "ok": false
+  },
+  "final_list_holds_everything": {
+   "detail": {
+    "doc": {
+     "built_utc": "2026-12-17T06:39:09Z",
+     "count": 21,
+     "filelist": "durable-copy/records.filelist",
+     "finished_pairs": 1,
+     "inventory_count": 21,
+     "inventory_sha256": "29bdbb8abd4eb982e7be369fe3bef52e892cc3a4b9c028c4dda1a9e550722e60",
+     "list": "durable-copy/records.sha256",
+     "list_bytes": 2558,
+     "list_sha256": "6106541060d23f11be122c8e1d97d875834bf8a4156d5b9740dfd14eae4ace3a",
+     "ok": true
+    },
+    "err": "ds.filelist\", \"finished_pairs\": 1, \"inventory_count\": 21, \"inventory_sha256\": \"29bdbb8abd4eb982e7be369fe3bef52e892cc3a4b9c028c4dda1a9e550722e60\", \"list\": \"durable-copy/records.sha256\", \"list_bytes\": 2558, \"list_sha256\": \"6106541060d23f11be122c8e1d97d875834bf8a4156d5b9740dfd14eae4ace3a\", \"ok\": true}\n",
+    "n": 21,
+    "rc": 0
+   },
+   "ok": true
+  },
+  "final_list_verifies": {
+   "detail": {
+    "doc": {
+     "count": 21,
+     "inventory_count": 21,
+     "inventory_sha256": "29bdbb8abd4eb982e7be369fe3bef52e892cc3a4b9c028c4dda1a9e550722e60",
+     "list": "durable-copy/records.sha256",
+     "list_sha256": "6106541060d23f11be122c8e1d97d875834bf8a4156d5b9740dfd14eae4ace3a",
+     "ok": true
+    },
+    "err": "{\"count\": 21, \"inventory_count\": 21, \"inventory_sha256\": \"29bdbb8abd4eb982e7be369fe3bef52e892cc3a4b9c028c4dda1a9e550722e60\", \"list\": \"durable-copy/records.sha256\", \"list_sha256\": \"6106541060d23f11be122c8e1d97d875834bf8a4156d5b9740dfd14eae4ace3a\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "own_attempt_file_missing_refused": {
+   "detail": {
+    "doc": {
+     "error": "STOP: listed record missing or unsafe: batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "ok": false
+    },
+    "ok": false,
+    "rc": 2,
+    "reason": "pair digest list differs from receipt"
+   },
+   "ok": true
+  },
+  "own_ledger_changed_refused": {
+   "detail": {
+    "doc": {
+     "error": "STOP: record digest mismatch: batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "ok": false
+    },
+    "ok": false,
+    "rc": 2,
+    "reason": "pair digest list differs from receipt"
+   },
+   "ok": true
+  },
+  "own_pair_check_changed_refused": {
+   "detail": {
+    "doc": {
+     "error": "STOP: record digest mismatch: batch-output/pair-checks/task_a__s1.json",
+     "ok": false
+    },
+    "ok": false,
+    "rc": 2,
+    "reason": "pair digest list differs from receipt"
+   },
+   "ok": true
+  },
+  "pair_gate_passes_after_temporary_tamper_restored": {
+   "detail": {
+    "ok": false,
+    "reason": "pair digest list differs from receipt"
+   },
+   "ok": false
+  },
+  "pair_gate_still_passes_after_shared_renewal": {
+   "detail": {
+    "ok": false,
+    "reason": "pair digest list differs from receipt"
+   },
+   "ok": false
+  },
+  "pair_list_excludes_other_campaign": {
+   "detail": {
+    "pair_rels": [
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/terminal.json",
+     "batch-output/manifests/000-task_a__s1-F.json",
+     "batch-output/manifests/000-task_a__s1-X.json",
+     "batch-output/pair-checks/task_a__s1.json",
+     "lease-records/b.json",
+     "service-records/c.json",
+     "start-checks/a.json"
+    ]
+   },
+   "ok": true
+  },
+  "pair_list_excludes_shared_records": {
+   "detail": {
+    "pair_rels": [
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/terminal.json",
+     "batch-output/manifests/000-task_a__s1-F.json",
+     "batch-output/manifests/000-task_a__s1-X.json",
+     "batch-output/pair-checks/task_a__s1.json",
+     "lease-records/b.json",
+     "service-records/c.json",
+     "start-checks/a.json"
+    ]
+   },
+   "ok": false
+  },
+  "pair_verify_passes_after_shared_changes_between_prepare_and_verify": {
+   "detail": {
+    "doc": {
+     "error": "STOP: record digest mismatch: lease-records/b.json",
+     "ok": false
+    },
+    "err": "{\"error\": \"STOP: record digest mismatch: lease-records/b.json\", \"ok\": false}\n",
+    "rc": 2
+   },
+   "ok": false
+  },
+  "prepare_pair_ok": {
+   "detail": {
+    "doc": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1,
+        2
+       ],
+       "latest_attempt": 2,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "count": 18,
+     "filelist": "durable-copy/pairs/task_a__s1.filelist",
+     "inventory_count": 18,
+     "inventory_sha256": "c22f6912c4d65a3491dacf874fc8766e668c268602d3ed25dfa289c1e96e91b3",
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_bytes": 2262,
+     "list_sha256": "9614a8716f3825ca89b282211e9f9c6e6aa963074aa554a558697f1c852612b6",
+     "ok": true,
+     "prepared_utc": "2026-12-17T06:39:08Z"
+    },
+    "err": "nt\": 18, \"inventory_sha256\": \"c22f6912c4d65a3491dacf874fc8766e668c268602d3ed25dfa289c1e96e91b3\", \"list\": \"durable-copy/pairs/task_a__s1.sha256\", \"list_bytes\": 2262, \"list_sha256\": \"9614a8716f3825ca89b282211e9f9c6e6aa963074aa554a558697f1c852612b6\", \"ok\": true, \"prepared_utc\": \"2026-12-17T06:39:08Z\"}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "renewed_shared_list_verifies": {
+   "detail": {
+    "doc": {
+     "error": "STOP: unrecognized digest list path: durable-copy/shared.sha256",
+     "ok": false
+    },
+    "err": "{\"error\": \"STOP: unrecognized digest list path: durable-copy/shared.sha256\", \"ok\": false}\n",
+    "rc": 2
+   },
+   "ok": false
+  },
+  "shared_list_exists_with_runtime_records": {
+   "detail": {
+    "entries": [],
+    "exists": false
+   },
+   "ok": false
+  },
+  "shared_list_renewed_with_new_records": {
+   "detail": {
+    "doc": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1,
+        2
+       ],
+       "latest_attempt": 2,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "count": 20,
+     "filelist": "durable-copy/pairs/task_a__s1.filelist",
+     "inventory_count": 20,
+     "inventory_sha256": "eab443b3fe40e1cc0b7cc2449c06481c9589caa543ce4304db5d0f7f3a7af19d",
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_bytes": 2461,
+     "list_sha256": "383dd1533a7b6998635f58cf71a8953c4476a743db688842c74894f004a38857",
+     "ok": true,
+     "prepared_utc": "2026-12-17T06:39:08Z"
+    },
+    "rc": 0,
+    "shared_rels": []
+   },
+   "ok": false
+  },
+  "write_receipt_ok": {
+   "detail": {
+    "doc": {
+     "inventory_count": 18,
+     "inventory_sha256": "c22f6912c4d65a3491dacf874fc8766e668c268602d3ed25dfa289c1e96e91b3",
+     "ok": true,
+     "receipt_sha256": "f31abe0d4faba4b5f7f72c67df451b3fce3ade0518828c7fb34c2b1ebf79b39d"
+    },
+    "err": "{\"ok\": true, \"receipt_sha256\": \"f31abe0d4faba4b5f7f72c67df451b3fce3ade0518828c7fb34c2b1ebf79b39d\", \"inventory_sha256\": \"c22f6912c4d65a3491dacf874fc8766e668c268602d3ed25dfa289c1e96e91b3\", \"inventory_count\": 18}\n",
+    "rc": 0
+   },
+   "ok": true
+  }
+ },
+ "ok": false
+}

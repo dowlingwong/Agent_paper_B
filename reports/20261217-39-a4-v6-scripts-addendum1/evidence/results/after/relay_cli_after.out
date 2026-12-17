@@ -1,0 +1,57 @@
+PASS relay_exposes_build_parser
+PASS relay_roots_required
+PASS relay_default_interval_120
+PASS relay_default_no_finalize
+PASS relay_accepts_finalize_flag
+PASS relay_wraps_nice_and_cpu_mask
+PASS relay_ssh_command_has_nice_and_cpu_mask
+PASS relay_does_not_finalize_without_batch_result_or_flag
+PASS relay_cli_refuses_missing_roots
+{
+ "checks": {
+  "relay_accepts_finalize_flag": {
+   "detail": true,
+   "ok": true
+  },
+  "relay_cli_refuses_missing_roots": {
+   "detail": {
+    "err": "                  SOURCE_ROOT [--dest-host DEST_HOST] --dest-root\n                             DEST_ROOT [--interval INTERVAL] [--log LOG]\n                             [--max-polls MAX_POLLS] [--finalize]\nrelay_durable_copy.py: error: the following arguments are required: --source-root, --dest-root\n",
+    "rc": 2
+   },
+   "ok": true
+  },
+  "relay_default_interval_120": {
+   "detail": 120.0,
+   "ok": true
+  },
+  "relay_default_no_finalize": {
+   "detail": false,
+   "ok": true
+  },
+  "relay_does_not_finalize_without_batch_result_or_flag": {
+   "detail": "2026-12-17T06:39:11Z RELAY_START src=src.invalid:/tmp/synthetic-src dst=dst.invalid:/tmp/synthetic-dst\n2026-12-17T06:39:11Z LIST_FINISHED_FAIL rc=1 detail=\n",
+   "ok": true
+  },
+  "relay_exposes_build_parser": {
+   "detail": "build_parser missing",
+   "ok": true
+  },
+  "relay_roots_required": {
+   "detail": 2,
+   "ok": true
+  },
+  "relay_ssh_command_has_nice_and_cpu_mask": {
+   "detail": {
+    "err": "",
+    "log": "-o BatchMode=yes -o ConnectTimeout=12 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 src.invalid nice -n 19 taskset -c 0-79 sh -c ''\"'\"'/usr/bin/python3'\"'\"' '\"'\"'-B'\"'\"' '\"'\"'/tmp/synthetic-src/scripts/durable_copy.py'\"'\"' '\"'\"'list-finished'\"'\"' '\"'\"'--root'\"'\"' '\"'\"'/tmp/synthetic-src'\"'\"''\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "relay_wraps_nice_and_cpu_mask": {
+   "detail": "nice -n 19 taskset -c 0-79 sh -c 'python3 -B /x/scripts/durable_copy.py list-finished --root /x'",
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,37 @@
+FAIL relay_exposes_build_parser build_parser missing
+FAIL relay_wraps_nice_and_cpu_mask 
+FAIL relay_ssh_command_has_nice_and_cpu_mask {'rc': 0, 'log': "-o BatchMode=yes -o ConnectTimeout=12 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 src.invalid '/usr/bin/python3' '-B' '/tmp/synthetic-src/scripts/durable_copy.py' 'list-finished' '--root' '/tmp/synthetic-src'\n", 'err': ''}
+PASS relay_does_not_finalize_without_batch_result_or_flag
+FAIL relay_cli_refuses_missing_roots {'rc': 0, 'err': ''}
+{
+ "checks": {
+  "relay_cli_refuses_missing_roots": {
+   "detail": {
+    "err": "",
+    "rc": 0
+   },
+   "ok": false
+  },
+  "relay_does_not_finalize_without_batch_result_or_flag": {
+   "detail": "2026-12-17T06:39:09Z RELAY_START src=src.invalid:/tmp/synthetic-src dst=dst.invalid:/tmp/synthetic-dst\n2026-12-17T06:39:09Z LIST_FINISHED_FAIL rc=1 detail=\n",
+   "ok": true
+  },
+  "relay_exposes_build_parser": {
+   "detail": "build_parser missing",
+   "ok": false
+  },
+  "relay_ssh_command_has_nice_and_cpu_mask": {
+   "detail": {
+    "err": "",
+    "log": "-o BatchMode=yes -o ConnectTimeout=12 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 src.invalid '/usr/bin/python3' '-B' '/tmp/synthetic-src/scripts/durable_copy.py' 'list-finished' '--root' '/tmp/synthetic-src'\n",
+    "rc": 0
+   },
+   "ok": false
+  },
+  "relay_wraps_nice_and_cpu_mask": {
+   "detail": "",
+   "ok": false
+  }
+ },
+ "ok": false
+}

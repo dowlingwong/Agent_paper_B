@@ -1,0 +1,46 @@
+PASS host_guard_at_head
+PASS no_rm_rf_of_run_root
+PASS wrong_host_stops_before_deletion
+PASS occupied_run_root_is_not_removed_or_replaced
+PASS absent_run_root_gets_copy_link
+{
+ "checks": {
+  "absent_run_root_gets_copy_link": {
+   "detail": {
+    "islink": true,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "/tmp/pbc-20261217-39-add1-after/base/hostcheck-work/absent/copy\nB_PREP_DONE\n"
+   },
+   "ok": true
+  },
+  "host_guard_at_head": {
+   "detail": "#!/bin/bash\nset -euo pipefail\n# Host guard first: this script deletes/replaces files under the two \u00a74A roots.\nif [ \"$(hostname -s)\" != \"deepthought\" ]; then\n  echo \"STOP: finish_B.sh must run on deepthought, not $(hostname -s)\" >&2",
+   "ok": true
+  },
+  "no_rm_rf_of_run_root": {
+   "detail": "rm -rf $A present",
+   "ok": true
+  },
+  "occupied_run_root_is_not_removed_or_replaced": {
+   "detail": {
+    "exists": true,
+    "link": false,
+    "rc": 2,
+    "stderr": "STOP: /tmp/pbc-20261217-39-add1-after/base/hostcheck-work/occupied/runroot already exists; refusing to replace it\n",
+    "stdout": ""
+   },
+   "ok": true
+  },
+  "wrong_host_stops_before_deletion": {
+   "detail": {
+    "rc": 2,
+    "sentinel": true,
+    "stderr": "STOP: finish_B.sh must run on deepthought, not otherhost\n",
+    "stdout": ""
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,292 @@
+PASS build_final_list_rc
+PASS final_list_has_inventory_digest_and_count
+PASS final_list_includes_unfinished_start_attempts
+PASS final_list_includes_failed_attempt_and_ledger
+PASS valid_final_list_verifies
+PASS prepare_pair_unfinished_returns_2
+PASS prepare_pair_finished_inventory
+PASS pair_list_has_failed_attempt_of_start
+PASS short_missing_failed_attempt_durable_copy_refused
+PASS short_missing_ledger_durable_copy_refused
+PASS empty_list_durable_copy_refused
+PASS a4_job_valid_final_list_accepted
+PASS a4_job_valid_pair_receipt_accepted
+PASS a4_job_short_missing_failed_attempt_refused
+PASS a4_job_short_missing_ledger_refused
+PASS a4_job_empty_list_refused
+PASS write_receipt_refuses_wrong_inventory_digest
+{
+ "checks": {
+  "a4_job_empty_list_refused": {
+   "detail": "STOP: durable copy digest list is empty",
+   "ok": true
+  },
+  "a4_job_short_missing_failed_attempt_refused": {
+   "detail": {
+    "ok": false,
+    "reason": "pair records differ from digest list or source inventory"
+   },
+   "ok": true
+  },
+  "a4_job_short_missing_ledger_refused": {
+   "detail": {
+    "ok": false,
+    "reason": "pair records differ from digest list or source inventory"
+   },
+   "ok": true
+  },
+  "a4_job_valid_final_list_accepted": {
+   "detail": {
+    "count": 35,
+    "inventory_count": 35,
+    "inventory_sha256": "ea52572e32dfa142b95c25d4a0c3cb9ae6be970cae7e756b0034eef1c3387ed0",
+    "list_sha256": "17e42b86aaa75e1688307690eda7576ff810c6af61879dddb1d825d0d2159905"
+   },
+   "ok": true
+  },
+  "a4_job_valid_pair_receipt_accepted": {
+   "detail": {
+    "ok": true,
+    "reason": "verified"
+   },
+   "ok": true
+  },
+  "build_final_list_rc": {
+   "detail": {
+    "err": "",
+    "info": {
+     "built_utc": "2026-12-17T06:39:19Z",
+     "count": 35,
+     "filelist": "durable-copy/records.filelist",
+     "finished_pairs": 1,
+     "inventory_count": 35,
+     "inventory_sha256": "ea52572e32dfa142b95c25d4a0c3cb9ae6be970cae7e756b0034eef1c3387ed0",
+     "list": "durable-copy/records.sha256",
+     "list_bytes": 4562,
+     "list_sha256": "17e42b86aaa75e1688307690eda7576ff810c6af61879dddb1d825d0d2159905",
+     "ok": true
+    },
+    "rc": 0
+   },
+   "ok": true
+  },
+  "empty_list_durable_copy_refused": {
+   "detail": {
+    "doc": {
+     "error": "STOP: digest list is empty",
+     "ok": false
+    },
+    "out": "{\"error\": \"STOP: digest list is empty\", \"ok\": false}\n",
+    "rc": 2
+   },
+   "ok": true
+  },
+  "final_list_has_inventory_digest_and_count": {
+   "detail": {
+    "built_utc": "2026-12-17T06:39:19Z",
+    "count": 35,
+    "filelist": "durable-copy/records.filelist",
+    "finished_pairs": 1,
+    "inventory_count": 35,
+    "inventory_sha256": "ea52572e32dfa142b95c25d4a0c3cb9ae6be970cae7e756b0034eef1c3387ed0",
+    "list": "durable-copy/records.sha256",
+    "list_bytes": 4562,
+    "list_sha256": "17e42b86aaa75e1688307690eda7576ff810c6af61879dddb1d825d0d2159905",
+    "ok": true
+   },
+   "ok": true
+  },
+  "final_list_includes_failed_attempt_and_ledger": {
+   "detail": {
+    "listed": [
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/terminal.json",
+     "batch-output/attempts/task_b__s2/F/attempt-01/chunk/campaigns/task_b__s2/a4_ledger.jsonl",
+     "batch-output/attempts/task_b__s2/F/attempt-01/chunk/campaigns/task_b__s2/ledger.jsonl",
+     "batch-output/attempts/task_b__s2/F/attempt-01/chunk/campaigns/task_b__s2/shadow.jsonl",
+     "batch-output/attempts/task_b__s2/F/attempt-01/intent.json",
+     "batch-output/attempts/task_b__s2/F/attempt-01/terminal.json",
+     "batch-output/attempts/task_b__s2/X/attempt-01/chunk/campaigns/task_b__s2/a4_ledger.jsonl",
+     "batch-output/attempts/task_b__s2/X/attempt-01/chunk/campaigns/task_b__s2/ledger.jsonl",
+     "batch-output/attempts/task_b__s2/X/attempt-01/chunk/campaigns/task_b__s2/shadow.jsonl",
+     "batch-output/attempts/task_b__s2/X/attempt-01/intent.json",
+     "batch-output/attempts/task_b__s2/X/attempt-01/terminal.json",
+     "batch-output/batch_result.json",
+     "batch-output/manifests/000-task_a__s1-F.json",
+     "batch-output/manifests/000-task_a__s1-X.json",
+     "batch-output/manifests/000-task_b__s2-F.json",
+     "batch-output/manifests/000-task_b__s2-X.json",
+     "batch-output/pair-checks/task_a__s1.json",
+     "batch-output/pair-checks/task_b__s2.json",
+     "lease-records/b.json",
+     "service-records/c.json",
+     "start-checks/a.json"
+    ]
+   },
+   "ok": true
+  },
+  "final_list_includes_unfinished_start_attempts": {
+   "detail": {
+    "listed": [
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/F/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/F/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-01/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-01/terminal.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/a4_ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/ledger.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/chunk/campaigns/task_a__s1/shadow.jsonl",
+     "batch-output/attempts/task_a__s1/X/attempt-02/intent.json",
+     "batch-output/attempts/task_a__s1/X/attempt-02/terminal.json",
+     "batch-output/attempts/task_b__s2/F/attempt-01/chunk/campaigns/task_b__s2/a4_ledger.jsonl",
+     "batch-output/attempts/task_b__s2/F/attempt-01/chunk/campaigns/task_b__s2/ledger.jsonl",
+     "batch-output/attempts/task_b__s2/F/attempt-01/chunk/campaigns/task_b__s2/shadow.jsonl",
+     "batch-output/attempts/task_b__s2/F/attempt-01/intent.json",
+     "batch-output/attempts/task_b__s2/F/attempt-01/terminal.json",
+     "batch-output/attempts/task_b__s2/X/attempt-01/chunk/campaigns/task_b__s2/a4_ledger.jsonl",
+     "batch-output/attempts/task_b__s2/X/attempt-01/chunk/campaigns/task_b__s2/ledger.jsonl",
+     "batch-output/attempts/task_b__s2/X/attempt-01/chunk/campaigns/task_b__s2/shadow.jsonl",
+     "batch-output/attempts/task_b__s2/X/attempt-01/intent.json",
+     "batch-output/attempts/task_b__s2/X/attempt-01/terminal.json",
+     "batch-output/batch_result.json",
+     "batch-output/manifests/000-task_a__s1-F.json",
+     "batch-output/manifests/000-task_a__s1-X.json",
+     "batch-output/manifests/000-task_b__s2-F.json",
+     "batch-output/manifests/000-task_b__s2-X.json",
+     "batch-output/pair-checks/task_a__s1.json",
+     "batch-output/pair-checks/task_b__s2.json",
+     "lease-records/b.json",
+     "service-records/c.json",
+     "start-checks/a.json"
+    ]
+   },
+   "ok": true
+  },
+  "pair_list_has_failed_attempt_of_start": {
+   "detail": {
+    "n": 18,
+    "pair_rel": "durable-copy/pairs/task_a__s1.sha256"
+   },
+   "ok": true
+  },
+  "prepare_pair_finished_inventory": {
+   "detail": {
+    "doc": {
+     "arms": {
+      "F": {
+       "attempts": [
+        1
+       ],
+       "latest_attempt": 1,
+       "status": "COMPLETE"
+      },
+      "X": {
+       "attempts": [
+        1,
+        2
+       ],
+       "latest_attempt": 2,
+       "status": "COMPLETE"
+      }
+     },
+     "campaign_id": "task_a__s1",
+     "count": 18,
+     "filelist": "durable-copy/pairs/task_a__s1.filelist",
+     "inventory_count": 18,
+     "inventory_sha256": "d6f5449f47c556e246ea5e181fbcd098e25725fd1b6d3970848148b85b37654f",
+     "list": "durable-copy/pairs/task_a__s1.sha256",
+     "list_bytes": 2456,
+     "list_sha256": "49ce23b2ccb63a4d2dbb82cddce9630f3683b7fb2272505481e202331eb6af8d",
+     "ok": true,
+     "prepared_utc": "2026-12-17T06:39:19Z",
+     "shared_count": 5,
+     "shared_filelist": "durable-copy/shared.filelist",
+     "shared_inventory_count": 5,
+     "shared_inventory_sha256": "1a3f2e8331a2026b9c4422d3ee4eeddf6fe87c8ccd74b6f7eedcb2b7388ed655",
+     "shared_list": "durable-copy/shared.sha256",
+     "shared_list_sha256": "edb65c5b0cd20e4d84e395cc8b49ae461d13db39e5359cf6145d6fc362c202a0"
+    },
+    "err": "{\"arms\": {\"F\": {\"attempts\": [1], \"latest_attempt\": 1, \"status\": \"COMPLETE\"}, \"X\": {\"attempts\": [1, 2], \"latest_attempt\": 2, \"status\": \"COMPLETE\"}}, \"campaign_id\": \"task_a__s1\", \"count\": 18, \"filelist\": \"durable-copy/pairs/task_a__s1.filelist\", \"inventory_count\": 18, \"inventory_sha256\": \"d6f5449f47c556e246ea5e181fbcd098e25725fd1b6d3970848148b85b37654f\", \"list\": \"durable-copy/pairs/task_a__s1.sha256\", \"list_bytes\": 2456, \"list_sha256\": \"49ce23b2ccb63a4d2dbb82cddce9630f3683b7fb2272505481e202331eb6af8d\", \"ok\": true, \"prepared_utc\": \"2026-12-17T06:39:19Z\", \"shared_count\": 5, \"shared_filelist\": \"durable-copy/shared.filelist\", \"shared_inventory_count\": 5, \"shared_inventory_sha256\": \"1a3f2e8331a2026b9c4422d3ee4eeddf6fe87c8ccd74b6f7eedcb2b7388ed655\", \"shared_list\": \"durable-copy/shared.sha256\", \"shared_list_sha256\": \"edb65c5b0cd20e4d84e395cc8b49ae461d13db39e5359cf6145d6fc362c202a0\"}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "prepare_pair_unfinished_returns_2": {
+   "detail": {
+    "doc": {
+     "error": "pair not finished",
+     "ok": false
+    },
+    "rc": 2,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "short_missing_failed_attempt_durable_copy_refused": {
+   "detail": {
+    "before": 30,
+    "doc": {
+     "error": "STOP: digest list differs from source inventory (missing_count=2, extra_count=9)",
+     "ok": false
+    },
+    "out": "{\"error\": \"STOP: digest list differs from source inventory (missing_count=2, extra_count=9)\", \"ok\": false}\n",
+    "rc": 2
+   },
+   "ok": true
+  },
+  "short_missing_ledger_durable_copy_refused": {
+   "detail": {
+    "before": 30,
+    "doc": {
+     "error": "STOP: digest list differs from source inventory (missing_count=1, extra_count=9)",
+     "ok": false
+    },
+    "out": "{\"error\": \"STOP: digest list differs from source inventory (missing_count=1, extra_count=9)\", \"ok\": false}\n",
+    "rc": 2
+   },
+   "ok": true
+  },
+  "valid_final_list_verifies": {
+   "detail": {
+    "doc": {
+     "count": 35,
+     "inventory_count": 35,
+     "inventory_sha256": "ea52572e32dfa142b95c25d4a0c3cb9ae6be970cae7e756b0034eef1c3387ed0",
+     "list": "durable-copy/records.sha256",
+     "list_sha256": "17e42b86aaa75e1688307690eda7576ff810c6af61879dddb1d825d0d2159905",
+     "ok": true
+    },
+    "err": "{\"count\": 35, \"inventory_count\": 35, \"inventory_sha256\": \"ea52572e32dfa142b95c25d4a0c3cb9ae6be970cae7e756b0034eef1c3387ed0\", \"list\": \"durable-copy/records.sha256\", \"list_sha256\": \"17e42b86aaa75e1688307690eda7576ff810c6af61879dddb1d825d0d2159905\", \"ok\": true}\n",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "write_receipt_refuses_wrong_inventory_digest": {
+   "detail": {
+    "doc": null,
+    "err": "STOP: receipt inventory/list fields differ from source inventory\n",
+    "rc": 1
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}
