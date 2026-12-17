@@ -1,0 +1,6 @@
+da3637e1708dbae844d1420a4a79cc4c0ef7e0ce24dd5b2e96f23591e11bcfad  ./rehearsal-a4/result.json
+7769b2fdbc2c4a4c1364f059c8124fa32a05f60c4b720eeff188ba34b1602db7  ./rehearsal-a4/run.log
+93eee983f55366bac10e2052809291517fc785a085eaa214c05f9e91e7b0849e  ./staging-a4/build_pins.json
+be2270abd750b2631a4f22a013eaebe93c9e4adc7bf339be857dd3d97eba42b0  ./staging-a4/final_sha256.txt
+0a239bd604d25ac29e6d7085fe438bb28ce82ce2ba1a48e386a9b4cfed091767  ./staging-a4/prep_checks.out
+b5e1b2208873b70e3f8037459b86e0e93abccd49c396931ab9cde4247d7beb60  ./staging-a4/run.log

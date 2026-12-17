@@ -1,0 +1,14 @@
+{
+ "admissible_count": 112,
+ "first_pair_ids": [
+  "digits_mlp__s11000001:F",
+  "digits_mlp__s11000001:X"
+ ],
+ "free_bytes": 264166993920,
+ "free_entries": 65794740,
+ "launch_wrapper_sha256": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b",
+ "lease_runner_sha256": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+ "pins_first_pair_sha256": "0ebc8be7598e00b8e94b3bf11eb4e3734f9559e6fc07e1e4963cea2c0a8dd662",
+ "pins_full_sha256": "ea6f2700d15e48a92cba5b68371934813c75a89bc59fa49dd4e5b3bd9d526bae",
+ "root": "/dev/shm/pbc-20261217-27-staging-a4"
+}
