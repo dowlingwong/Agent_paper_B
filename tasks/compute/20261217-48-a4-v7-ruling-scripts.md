@@ -26,3 +26,10 @@ Rules as before: no start on the real roots, test seeds only, no outcome value i
 ## Addendum 1, 13:07 CET. Runner code is ready to build against
 
 Branch `coord-20261217-49-a4-v7-points`, commit e0e2be93671f74cd34ab5640a463a595244c4253: `AR.check_run_receipts`, `AR.RUN_RECEIPTS`. Build and test the gate side on it in staging. The refresh of the real roots waits for the merged commit, which I name after the full suite. Report with numbers: `reports/20261217-49-a4-v7-points/README.md`.
+
+## Addendum 2, 13:08 CET. Point 1 (07d641f70) accepted
+
+Read: scripts against the deployed ones (digests equal, differences only the scope block and bytes), 39 of 39 and 9 of 9 checks, all evidence digests right. Go on with the gate side of point 3. With it, two small things, no new plants on the scope needed beyond the one rehearsal:
+
+1. `allocation_scope.py` and `start_services.sh` take the margin from `A4_WATCHDOG_MARGIN_SECONDS`. On a production root (`pins-full.json` without the test marker you use in staging) a set variable is a STOP, so that a leftover from a test cannot move the cutoff.
+2. Linger is off on deepthought2, so the user manager and every scope live only while a session of ours lives. State in the report whether a tmux session of ours was alive during the closed-ssh plant, and show with a short run that a scope survives the end of the starting ssh session when only a tmux session remains. Do not change the linger setting. The launch card will require that tmux session for the whole allocation.
