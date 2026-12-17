@@ -374,7 +374,8 @@ def test_full_three_arm_walkthrough_exports_and_analysis(tmp_path, monkeypatch):
         switches = EX.switch_summary(roster, [out], plan_text=PLAN_TEXT)
         overall = switches["overall"]
         assert overall["roster_starts"] == 112 and overall["denominator"] == 112
-        assert overall["unpaired_starts"] == 0
+        assert overall["incomplete_starts"] == 0 and overall["unpaired_starts"] == 0
+        assert overall["denominator"] + overall["incomplete_starts"] + overall["unpaired_starts"] == 112
         assert overall["agree_throughout"] == 96
         assert overall["first_difference"]["F_runs_X_skips"] == 15
         assert overall["first_difference"]["F_skips_X_runs"] == 1

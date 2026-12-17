@@ -13,6 +13,7 @@ from r1.c3 import a4_campaign_runner as R
 from r1.c3 import a4_confirmation_exports as EX
 from r1.c3 import a4_confirmation_roster as CR
 from r1.c3 import a4_exposure_map as EM
+from r1.c3 import features
 from r1.c3 import p3_split
 from r1.c3.d3.snapshots import config_sha256
 
@@ -111,10 +112,11 @@ def _write_attempt(tmp: Path, roster, start, arm, *, attempt=1, ledger_rows,
     mraw = (json.dumps(mdoc, indent=1, sort_keys=True) + "\n").encode()
     mpath.write_bytes(mraw)
     start_config = {"train.py": "MAX_ITER = 40\nALPHA = 1e-4\n"}
+    final_files = final_config or start_config
     snapshot = {"schema": "r1_d3_snapshot/v1", "stage": "4a", "arm": arm,
                 "node": task, "instance_id": cid, "w": len(ledger_rows),
-                "start_config": start_config, "final": True,
-                "config_sha256": config_sha256(final_config or start_config)}
+                "start_config": start_config, "incumbent_config": final_files,
+                "final": True, "config_sha256": config_sha256(final_files)}
     if ended_on is not None:
         snapshot["ended_on"] = ended_on
     (cdir / "snapshots" / "final.json").write_text(json.dumps(snapshot, sort_keys=True) + "\n")
@@ -395,7 +397,7 @@ def _switch_attempt(tmp_path, roster, start, arm, *, actions=None, decisions=Non
         for epoch in ("E0", "E1", "E2"):
             a4.append(_a4_row(t, epoch, actions.get((t, epoch), "continue"), arm=arm))
     return _write_attempt(tmp_path, roster, start, arm, ledger_rows=ledger, a4_rows=a4,
-                          ended_on="stop", status="COMPLETE",
+                          ended_on="no_fundable_candidate", status="COMPLETE",
                           terminal_spending={"worker_runs": n_trials,
                                              "manager_requests": 0, "reconciled": True})
 
@@ -449,16 +451,21 @@ def test_switch_summary_directions_shadow_and_pair_check(tmp_path):
     _switch_attempt(tmp_path, roster, s5, "X")
     doc = EX.switch_summary(roster, [tmp_path / "batch"], plan_text=PLAN_TEXT)
     ov = doc["overall"]
-    assert ov["roster_starts"] == 112 and ov["denominator"] == 5 and ov["unpaired_starts"] == 107
+    assert ov["roster_starts"] == 112 and ov["denominator"] == 5
+    assert ov["incomplete_starts"] == 0 and ov["unpaired_starts"] == 107
+    assert ov["denominator"] + ov["incomplete_starts"] + ov["unpaired_starts"] == ov["roster_starts"]
     assert ov["agree_throughout"] == 1
     assert ov["first_difference"]["F_runs_X_skips"] == 1
     assert ov["first_difference"]["F_skips_X_runs"] == 1
     assert ov["first_difference"]["F_keeps_X_discards"] == 1
     assert ov["first_difference"]["F_discards_X_keeps"] == 1
     assert sum(ov["first_difference"].values()) + ov["agree_throughout"] == 5
-    # s1 has later differences after the first divergence: trial2 decision and trial3 decision.
-    assert ov["later_differences"] >= 2 and ov["starts_with_later_differences"] >= 1
+    # s1's first difference is trial2 E1: the same trial's necessary decision difference
+    # is not a later trial; only trial3 has a later difference, counted once.
+    assert ov["later_differences"] == 1 and ov["starts_with_later_differences"] == 1
     assert doc["by_task"]["digits_mlp"]["denominator"] == 5
+    assert "incomplete_starts" in doc["definitions"]
+    assert "histories differ from the first difference onward" in doc["definitions"]["later_differences"]
 
     # Planted pair-check mismatch refuses the switch export with the pair-check code.
     bad = tmp_path / "badpair"
@@ -472,6 +479,65 @@ def test_switch_summary_directions_shadow_and_pair_check(tmp_path):
     with pytest.raises(EX.ConfirmationExportError) as ei:
         EX.switch_summary(roster, [bad / "batch"], plan_text=PLAN_TEXT)
     assert ei.value.code == "switch_history_mismatch"
+
+
+def test_switch_later_differences_counts_later_trials_once(tmp_path):
+    roster = _roster()
+    start = roster["starts"][0]
+    seed = int(start["start_seed"])
+    edit = {"symbol": "MAX_ITER", "old": "40", "new": "100", "path": "train.py"}
+    f_rows = [_ledger_row(t, "kept", seed=seed, structured_edit=edit) for t in range(1, 5)]
+    x_rows = [_ledger_row(1, "kept", seed=seed, structured_edit=edit)]
+    x_rows += [_ledger_row(t, "skipped", seed=seed, worker_mode="control_plane",
+                           skip_reason="rule_noop", execution="failed", validity="invalid",
+                           metrics={}) for t in range(2, 5)]
+    # F runs all trials; X skips E1 from trial2 on.  Trial3 and trial4 each have both
+    # an action difference and a decision difference, and must each count once.
+    a4_f = [_a4_row(t, e, "continue", arm="F") for t in range(1, 5)
+            for e in ("E0", "E1", "E2")]
+    a4_x = []
+    for t in range(1, 5):
+        for e in ("E0", "E1", "E2"):
+            a4_x.append(_a4_row(t, e, "skip" if (t >= 2 and e == "E1") else "continue", arm="X"))
+    _write_attempt(tmp_path, roster, start, "F", ledger_rows=f_rows, a4_rows=a4_f,
+                   ended_on="no_fundable_candidate", status="COMPLETE")
+    _write_attempt(tmp_path, roster, start, "X", ledger_rows=x_rows, a4_rows=a4_x,
+                   ended_on="no_fundable_candidate", status="COMPLETE")
+    doc = EX.switch_summary(roster, [tmp_path / "batch"], plan_text=PLAN_TEXT)
+    ov = doc["overall"]
+    assert ov["denominator"] == 1 and ov["agree_throughout"] == 0
+    assert ov["first_difference"]["F_runs_X_skips"] == 1
+    assert ov["later_differences"] == 2
+    assert ov["starts_with_later_differences"] == 1
+
+
+def test_switch_incomplete_start_outside_denominator(tmp_path):
+    roster = _roster()
+    starts = roster["starts"]
+    edit = {"symbol": "MAX_ITER", "old": "40", "new": "100", "path": "train.py"}
+    # Complete pair at start 0.
+    for arm in ("F", "X"):
+        _write_attempt(tmp_path, roster, starts[0], arm,
+                       ledger_rows=[_ledger_row(1, "kept", seed=starts[0]["start_seed"],
+                                                structured_edit=edit)],
+                       ended_on="no_fundable_candidate", status="COMPLETE")
+    # Start 1: F ended as a documented STOP (not COMPLETE); X is complete.  The pair check
+    # passes, but the start belongs to incomplete_starts, not the denominator.
+    rows = [_ledger_row(1, "kept", seed=starts[1]["start_seed"], structured_edit=edit)]
+    _write_attempt(tmp_path, roster, starts[1], "F", ledger_rows=rows, ended_on="stop",
+                   status="STOP", stop_class="limit_hit", error="WorkerLimitHit")
+    _write_attempt(tmp_path, roster, starts[1], "X", ledger_rows=rows,
+                   ended_on="no_fundable_candidate", status="COMPLETE")
+    doc = EX.switch_summary(roster, [tmp_path / "batch"], plan_text=PLAN_TEXT)
+    ov = doc["overall"]
+    assert ov["denominator"] == 1 and ov["incomplete_starts"] == 1
+    assert ov["unpaired_starts"] == 110
+    assert ov["denominator"] + ov["incomplete_starts"] + ov["unpaired_starts"] == ov["roster_starts"]
+    task = starts[0]["task"]
+    slot = doc["by_task"][task]
+    assert slot["denominator"] == 1 and slot["incomplete_starts"] == 1
+    assert slot["agree_throughout"] == 1
+    assert ov["agree_throughout"] + sum(ov["first_difference"].values()) == ov["denominator"]
 
 
 # --------------------------------------------------------------------------- exposure
@@ -490,9 +556,10 @@ def test_extract_opportunities_and_exposure_summary(tmp_path):
                     skip_reason="prior_no_gain", structured_edit=edit3,
                     execution="failed", validity="invalid", metrics={}),
     ]
+    final_cfg = features.apply_edit({"train.py": "MAX_ITER = 40\nALPHA = 1e-4\n"}, edit1)
     for arm in ("F", "X"):
         _write_attempt(tmp_path, roster, start, arm, ledger_rows=rows,
-                       ended_on="stop", status="COMPLETE",
+                       ended_on="stop", status="COMPLETE", final_config=final_cfg,
                        terminal_spending={"worker_runs": 2, "manager_requests": 0,
                                           "reconciled": True})
     opportunities = EX.extract_opportunities(roster, [tmp_path / "batch"], arms=("F", "X"),
@@ -557,3 +624,91 @@ def test_extract_opportunities_and_exposure_summary(tmp_path):
                   "--opportunities", str(opp_path), "--expected-sha256", opp_sha,
                   "--out", str(bad_out)])
     assert rc == 2 and not bad_out.exists()
+
+
+def test_exposure_replays_kept_edits_and_refuses_mismatch(tmp_path):
+    roster = _roster()
+    start = roster["starts"][0]
+    seed = int(start["start_seed"])
+    edit1 = {"symbol": "MAX_ITER", "old": "40", "new": "100", "path": "train.py"}
+    start_cfg = {"train.py": "MAX_ITER = 40\nALPHA = 1e-4\n"}
+    final_cfg = features.apply_edit(start_cfg, edit1)
+
+    def fresh(name):
+        root = tmp_path / name
+        rows = [_ledger_row(1, "kept", seed=seed, structured_edit=edit1)]
+        for arm in ("F", "X"):
+            _write_attempt(root, roster, start, arm, ledger_rows=rows,
+                           ended_on="stop", status="COMPLETE", final_config=final_cfg)
+        return root
+
+    def map_doc_for(root):
+        opps = EX.extract_opportunities(roster, [root / "batch"], arms=("F", "X"),
+                                       plan_text=PLAN_TEXT)
+        inst = p3_split.load(p3_split.V2_PATH)["t0"]["nodes"]["digits_mlp"]["train"][0]
+        raw = (json.dumps({"proposal_id": "replay:t", "instance": inst,
+                           "node": start["task"], "prompt": opps[0]["prompt"]},
+                          sort_keys=True, separators=(",", ":")) + "\n").encode()
+        ipath = root / "inputs.jsonl"
+        ipath.write_bytes(raw)
+        return EM.build_map([("replay_train", str(ipath), _sha(raw))])
+
+    root = fresh("valid")
+    map_doc = map_doc_for(root)
+    summary = EX.exposure_summary(roster, [root / "batch"], map_doc=map_doc,
+                                  arms=("F", "X"), plan_text=PLAN_TEXT)
+    assert summary["reconciliation"]["offers"] == 2
+
+    def ledger_path(where, arm="F"):
+        return (where / "batch" / "attempts" / start["campaign_id"] / arm / "attempt-01"
+                / "chunk" / "campaigns" / start["campaign_id"] / "ledger.jsonl")
+
+    # Plant 1: one kept edit dropped (decision no longer kept, so replay skips it).
+    dropped = fresh("dropped")
+    doc = map_doc_for(dropped)
+    path = ledger_path(dropped)
+    rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    assert rows[0]["decision"] == "kept"
+    rows[0]["decision"] = "discarded"
+    path.write_text(_jsonl(rows))
+    with pytest.raises(EX.ConfirmationExportError) as ei:
+        EX.exposure_summary(roster, [dropped / "batch"], map_doc=doc,
+                            arms=("F", "X"), plan_text=PLAN_TEXT)
+    assert ei.value.code == "exposure_replay_mismatch"
+
+    # Plant 2: one kept edit changed (new value differs from the final snapshot).
+    changed = fresh("changed")
+    doc = map_doc_for(changed)
+    path = ledger_path(changed)
+    rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    rows[0]["extra"]["manager"]["structured_edit"]["new"] = "101"
+    path.write_text(_jsonl(rows))
+    with pytest.raises(EX.ConfirmationExportError) as ei:
+        EX.exposure_summary(roster, [changed / "batch"], map_doc=doc,
+                            arms=("F", "X"), plan_text=PLAN_TEXT)
+    assert ei.value.code == "exposure_replay_mismatch"
+
+
+def test_load_accepted_sorts_attempts_before_gap_check(tmp_path, monkeypatch):
+    roster = _roster()
+    start = roster["starts"][0]
+    seed = int(start["start_seed"])
+    edit = {"symbol": "MAX_ITER", "old": "40", "new": "100", "path": "train.py"}
+    failed_dir, _ = _write_attempt(
+        tmp_path, roster, start, "F", attempt=1, ledger_rows=[], write_ledger=False,
+        ended_on="stop", status="INFRASTRUCTURE_STOP", stop_class="service_lost",
+        error="SidecarLost", terminal_spending={"worker_runs": 0, "manager_requests": 0,
+                                                "reconciled": True})
+    final_cfg = features.apply_edit({"train.py": "MAX_ITER = 40\nALPHA = 1e-4\n"}, edit)
+    ok_dir, _ = _write_attempt(
+        tmp_path, roster, start, "F", attempt=2,
+        ledger_rows=[_ledger_row(1, "kept", seed=seed, structured_edit=edit)],
+        ended_on="stop", status="COMPLETE", final_config=final_cfg)
+    t1 = failed_dir / "terminal.json"
+    t2 = ok_dir / "terminal.json"
+    monkeypatch.setattr(EX, "_discover_terminals", lambda paths: [t2, t1])
+    loaded = EX._load_accepted([tmp_path / "batch"], roster)
+    key = (start["campaign_id"], "F")
+    assert loaded["accepted"][key]["attempt"] == 2
+    assert len(loaded["failed_attempts"]) == 1
+    assert loaded["failed_attempts"][0]["attempt"] == 1

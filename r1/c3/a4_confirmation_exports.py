@@ -26,6 +26,7 @@ from r1.c3 import a4_exposure_map as EM
 from r1.c3 import a4_pair_check as PC
 from r1.c3 import features
 from r1.c3.d3 import adapter as A
+from r1.c3.d3.snapshots import config_sha256
 from r1.c3.train import serialize as S
 from r1.c3.train.types import BIN_OPTIONS, QUESTION
 
@@ -64,6 +65,7 @@ REFUSAL_CODES = frozenset({
     "events_unreadable",
     "exposure_classify_mismatch",
     "exposure_offer_reconciliation_failed",
+    "exposure_replay_mismatch",
     "final_snapshot_invalid",
     "input_unavailable",
     "ledger_index_invalid",
@@ -468,10 +470,10 @@ def _load_accepted(paths: Sequence[Path | str], roster: Mapping[str, Any]) -> di
     accepted: dict[tuple[str, str], dict[str, Any]] = {}
     failed: list[dict[str, Any]] = []
     for key, entries in attempts_by_key.items():
+        entries.sort(key=lambda x: x[0])
         nums = [e[0] for e in entries]
         if len(nums) != len(set(nums)):
             raise _err("duplicate_attempt_number")
-        entries.sort(key=lambda x: x[0])
         if nums != list(range(1, nums[-1] + 1)):
             raise _err("attempt_history_incomplete")
         cid, arm = key
@@ -688,12 +690,13 @@ def accounting_summary(roster: Mapping[str, Any], attempt_paths: Sequence[Path |
 
 SWITCH_DEFINITIONS = {
     "roster_starts": "roster starts for the task (N/7 at N=112)",
-    "denominator": "starts with both F and X accepted attempts and a passing F/X pair check",
+    "denominator": "starts with both F and X accepted COMPLETE attempts and a passing F/X pair check",
+    "incomplete_starts": "starts with both F and X accepted attempts but at least one arm not COMPLETE (a documented STOP/BUDGET_STOP/INFRASTRUCTURE_STOP); outside the denominator",
     "unpaired_starts": "roster starts without both F and X accepted attempts",
     "agree_throughout": "denominator starts whose F and X common prefix has no differing action or keep decision",
     "first_difference": "one count per denominator start at its first differing action/decision, by direction",
-    "later_differences": "shadow count of differing actions/decisions after the first difference among common trials/epochs",
-    "starts_with_later_differences": "starts with at least one difference after the first",
+    "later_differences": "shadow count of later trials (trials after the first differing trial, each trial once) with at least one differing action or keep decision in the common prefix; the histories differ from the first difference onward, so this count describes and does not compare",
+    "starts_with_later_differences": "denominator starts with at least one later trial that has a differing action or keep decision",
 }
 
 
@@ -728,7 +731,8 @@ def switch_summary(roster: Mapping[str, Any], attempt_paths: Sequence[Path | str
     for task in TASKS:
         by_task[task] = {
             "roster_starts": int(sum(1 for s in starts.values() if s["task"] == task)),
-            "denominator": 0, "unpaired_starts": 0, "agree_throughout": 0,
+            "denominator": 0, "incomplete_starts": 0, "unpaired_starts": 0,
+            "agree_throughout": 0,
             "first_difference": {d: 0 for d in SWITCH_DIRECTIONS},
             "later_differences": 0, "starts_with_later_differences": 0,
         }
@@ -753,36 +757,48 @@ def switch_summary(roster: Mapping[str, Any], attempt_paths: Sequence[Path | str
         if status != "pass":
             code = f"switch_{status}" if status in PC.PUBLIC_FAILURE_CODES else "switch_pair_check_failed"
             raise _err(code)
+        if not arm_f.get("complete") or not arm_x.get("complete") \
+                or rec_f.get("status") != "COMPLETE" or rec_x.get("status") != "COMPLETE":
+            slot["incomplete_starts"] += 1
+            continue
         slot["denominator"] += 1
         kind = private.get("kind")
+        first_trial: int | None = None
         if kind is None:
             slot["agree_throughout"] += 1
         elif kind == "execute_action":
             idx = int(private["row"])
             row_f = next(r for r in arm_f["a4_rows"] if int(r["index"]) == idx)
             trial, epoch = int(row_f["trial"]), str(row_f["epoch"])
+            first_trial = trial
             row_x = next(r for r in arm_x["a4_rows"]
                          if int(r["trial"]) == trial and str(r["epoch"]) == epoch)
             direction = _action_direction(epoch, str(row_f["action"]), str(row_x["action"]))
             slot["first_difference"][direction] += 1
         elif kind == "keep_decision":
             trial = int(private["row"])
+            first_trial = trial
             d_f = str(arm_f["ledger"][trial]["decision"])
             d_x = str(arm_x["ledger"][trial]["decision"])
             slot["first_difference"][_decision_direction(d_f, d_x)] += 1
         else:
             slot["first_difference"]["other_action_difference"] += 1
 
-        # Shadow count of all differences after the first one, across common trials/epochs.
-        f_actions = {(int(r["trial"]), str(r["epoch"])): str(r["action"]) for r in arm_f["a4_rows"]}
-        x_actions = {(int(r["trial"]), str(r["epoch"])): str(r["action"]) for r in arm_x["a4_rows"]}
-        common_actions = sorted(set(f_actions) & set(x_actions))
-        diffs = sum(1 for (t, e) in common_actions if f_actions[(t, e)] != x_actions[(t, e)])
-        common_trials = sorted(set(arm_f["ledger"]) & set(arm_x["ledger"]))
-        diffs += sum(1 for t in common_trials
-                     if arm_f["ledger"][t]["decision"] != arm_x["ledger"][t]["decision"])
-        first_exists = kind is not None
-        later = max(0, diffs - (1 if first_exists else 0))
+        # Shadow count: later trials (after the first differing trial, each trial once)
+        # with at least one differing action or keep decision in the common prefix.
+        later = 0
+        if first_trial is not None:
+            f_actions = {(int(r["trial"]), str(r["epoch"])): str(r["action"]) for r in arm_f["a4_rows"]}
+            x_actions = {(int(r["trial"]), str(r["epoch"])): str(r["action"]) for r in arm_x["a4_rows"]}
+            diff_trials: set[int] = set()
+            for t, e in set(f_actions) & set(x_actions):
+                if int(t) > first_trial and f_actions[(t, e)] != x_actions[(t, e)]:
+                    diff_trials.add(int(t))
+            for t in set(arm_f["ledger"]) & set(arm_x["ledger"]):
+                if int(t) > first_trial and \
+                        arm_f["ledger"][t]["decision"] != arm_x["ledger"][t]["decision"]:
+                    diff_trials.add(int(t))
+            later = len(diff_trials)
         slot["later_differences"] += later
         if later > 0:
             slot["starts_with_later_differences"] += 1
@@ -790,6 +806,7 @@ def switch_summary(roster: Mapping[str, Any], attempt_paths: Sequence[Path | str
     overall = {
         "roster_starts": int(roster_report["n"]),
         "denominator": int(sum(s["denominator"] for s in by_task.values())),
+        "incomplete_starts": int(sum(s["incomplete_starts"] for s in by_task.values())),
         "unpaired_starts": int(sum(s["unpaired_starts"] for s in by_task.values())),
         "agree_throughout": int(sum(s["agree_throughout"] for s in by_task.values())),
         "first_difference": {d: int(sum(s["first_difference"][d] for s in by_task.values()))
@@ -798,12 +815,12 @@ def switch_summary(roster: Mapping[str, Any], attempt_paths: Sequence[Path | str
         "starts_with_later_differences": int(sum(s["starts_with_later_differences"]
                                                   for s in by_task.values())),
     }
-    if overall["denominator"] + overall["unpaired_starts"] != overall["roster_starts"]:
+    if overall["denominator"] + overall["incomplete_starts"] + overall["unpaired_starts"] != overall["roster_starts"]:
         raise _err("switch_pair_check_failed")
     if overall["agree_throughout"] + sum(overall["first_difference"].values()) != overall["denominator"]:
         raise _err("switch_pair_check_failed")
     for slot in by_task.values():
-        if slot["denominator"] + slot["unpaired_starts"] != slot["roster_starts"]:
+        if slot["denominator"] + slot["incomplete_starts"] + slot["unpaired_starts"] != slot["roster_starts"]:
             raise _err("switch_pair_check_failed")
         if slot["agree_throughout"] + sum(slot["first_difference"].values()) != slot["denominator"]:
             raise _err("switch_pair_check_failed")
@@ -908,6 +925,22 @@ def _extract_rows(loaded: Mapping[str, Any], arms: Sequence[str]) -> tuple[list[
                 except Exception as exc:  # noqa: BLE001 - fixed refusal
                     raise _err("opportunity_kept_edit_invalid") from exc
             used_before += PC._charged_runs_of(row)
+        if rec.get("status") == "COMPLETE":
+            incumbent = final.get("incumbent_config")
+            recorded_sha = final.get("config_sha256")
+            if not isinstance(incumbent, Mapping) or not isinstance(recorded_sha, str) \
+                    or len(recorded_sha) != 64 \
+                    or any(c not in "0123456789abcdef" for c in recorded_sha):
+                raise _err("final_snapshot_invalid")
+            try:
+                snapshot_sha = config_sha256(dict(incumbent))
+                replay_sha = config_sha256(current_files)
+            except Exception as exc:  # noqa: BLE001 - fixed refusal
+                raise _err("final_snapshot_invalid") from exc
+            if snapshot_sha != recorded_sha:
+                raise _err("final_snapshot_invalid")
+            if replay_sha != snapshot_sha:
+                raise _err("exposure_replay_mismatch")
     return rows, parsed_rows, expected_offers
 
 
