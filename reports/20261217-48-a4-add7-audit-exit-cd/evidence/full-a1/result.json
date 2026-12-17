@@ -1,0 +1,2998 @@
+{
+ "add4_plant_suites": {
+  "p3": {
+   "checks": 16,
+   "ok": true,
+   "rc": 0,
+   "result_sha256": "4181f920ce37ad4f13d44355c42eedeb505fec1496d9897bd97b4a5fcdb2cef5",
+   "stderr_tail": ""
+  },
+  "p3gate": {
+   "checks": 7,
+   "ok": true,
+   "rc": 0,
+   "result_sha256": "cd55f7ac394b4e618e8a7e6bbb02baaf58e2358fe01a75aeeba306ab9a33c0d9",
+   "stderr_tail": ""
+  },
+  "p4b": {
+   "checks": 17,
+   "ok": false,
+   "rc": 1,
+   "result_sha256": "8f95eaeaf7e20e99270c001af3c85df0d8b4421dc1290df8b1b6faaddef435c6",
+   "stderr_tail": ""
+  }
+ },
+ "base": "/var/tmp/pbc-20261217-48-add6-v9full-a1",
+ "checks": {
+  "00a2_clientdeps_tamper_refused_returncode": {
+   "detail": {
+    "expected": 2,
+    "rc": 2,
+    "stderr_tail": "sha256sum: WARNING: 1 computed checksum did NOT match\nSTOP: clientdeps digest check failed under /var/tmp/pbc-20261217-48-add6-v9full-a1/root\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "00a_no_service_record_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "v/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: service-records has no open start record for proposer (both proposer and sidecar must be running)\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "00b_start_services_a_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "",
+    "stdout_tail": "wd-oeqon082\",\n  \"margin_seconds\": 600.0,\n  \"pid\": 691147,\n  \"record\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-watchdog-691147-20261217T133707Z.json\",\n  \"remaining_seconds\": 98749.0,\n  \"start_ticks\": 664447547,\n  \"started_utc\": \"2026-12-17T13:37:07Z\",\n  \"state_path\": \"/dev/shm/pbc-a4-wd-oeqon082/allocation.json\",\n  \"used_before_hours\": 0.0030555555555555557\n }\n}\n"
+   },
+   "ok": true
+  },
+  "00c_one_of_two_service_records_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "nv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: service-records has no open start record for sidecar (both proposer and sidecar must be running)\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "00d_dead_service_process_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "hon/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: service sidecar process 691171 named by /var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-sidecar-691171-20261217T133707Z.json is not alive\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "00e_stop_services_a_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "",
+    "stdout_tail": "rue,\n   \"stop_record\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-backstop-691160-20261217T133734Z.json\"\n  },\n  {\n   \"forced_kill\": false,\n   \"pid\": 691147,\n   \"service\": \"watchdog\",\n   \"signalled\": true,\n   \"stop_record\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-watchdog-691147-20261217T133734Z.json\"\n  }\n ],\n \"status\": \"stopped\"\n}\n"
+   },
+   "ok": true
+  },
+  "00f_start_services_main_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "",
+    "stdout_tail": "-wd-wduug1i5\",\n  \"margin_seconds\": 600.0,\n  \"pid\": 692226,\n  \"record\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-watchdog-692226-20261217T133749Z.json\",\n  \"remaining_seconds\": 98722.0,\n  \"start_ticks\": 664451754,\n  \"started_utc\": \"2026-12-17T13:37:49Z\",\n  \"state_path\": \"/dev/shm/pbc-a4-wd-wduug1i5/allocation.json\",\n  \"used_before_hours\": 0.010555555555555556\n }\n}\n"
+   },
+   "ok": true
+  },
+  "01_first_pair_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "completions \"HTTP/1.1 200 OK\"\n2026-12-17T14:38:05 [INFO] httpx: HTTP Request: POST http://127.0.0.1:62489/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T14:38:05 [INFO] httpx: HTTP Request: POST http://127.0.0.1:62489/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T14:38:05 [INFO] httpx: HTTP Request: POST http://127.0.0.1:62489/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T14:38:05 [INFO] httpx: HTTP Request: POST http://127.0.0.1:62489/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T14:38:05 [INFO] httpx: HTTP Request: POST http://127.0.0.1:62489/v1/chat/completions \"HTTP/1.1 200 OK\"\n",
+    "stdout_tail": "schema\": \"paperb_a4_pilot_batch_result/v1\",\n \"science_decisions\": [],\n \"service_waits\": 0,\n \"status\": \"COMPLETE\",\n \"stop_reason\": null,\n \"usage\": {\n  \"audit_fits\": 30,\n  \"charged_runs_first\": 20,\n  \"charged_runs_retry\": 20,\n  \"manager_requests_first\": 21,\n  \"manager_requests_retry\": 20,\n  \"pair_hours_first\": 0.014693344961593134,\n  \"pair_hours_retry\": 0.000611081739835855\n },\n \"usage_notes\": []\n}\n"
+   },
+   "ok": true
+  },
+  "02_resume_first_pair_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "chema\": \"paperb_a4_pilot_batch_result/v1\",\n \"science_decisions\": [],\n \"service_waits\": 0,\n \"status\": \"COMPLETE\",\n \"stop_reason\": null,\n \"usage\": {\n  \"audit_fits\": 30,\n  \"charged_runs_first\": 20,\n  \"charged_runs_retry\": 20,\n  \"manager_requests_first\": 21,\n  \"manager_requests_retry\": 20,\n  \"pair_hours_first\": 0.023116389670305784,\n  \"pair_hours_retry\": 0.0005555555555555556\n },\n \"usage_notes\": []\n}\n"
+   },
+   "ok": true
+  },
+  "03_resume_full_early_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "in/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: full resume refused: continuation has not been started (no passing continuation start-check receipt)\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "03b_continuation_without_first_pair_copy_returncode": {
+   "detail": {
+    "expected": null,
+    "rc": 1,
+    "stderr_tail": "_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: continuation refused: first-pair durable copy is not verified (pair receipt missing)\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "04_continuation_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "schema\": \"paperb_a4_pilot_batch_result/v1\",\n \"science_decisions\": [],\n \"service_waits\": 0,\n \"status\": \"COMPLETE\",\n \"stop_reason\": null,\n \"usage\": {\n  \"audit_fits\": 60,\n  \"charged_runs_first\": 40,\n  \"charged_runs_retry\": 40,\n  \"manager_requests_first\": 21,\n  \"manager_requests_retry\": 20,\n  \"pair_hours_first\": 0.03447537633124739,\n  \"pair_hours_retry\": 0.0010401637337377502\n },\n \"usage_notes\": []\n}\n"
+   },
+   "ok": true
+  },
+  "05b_audit_local_commit_refused_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "ython/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: forecast-digests commit e88c47f1f1536ebef4a9df6181bd118dd4877b01 is not contained in origin/coord/coordinator: commit is not contained in origin/coord/coordinator\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "06a_audit_initial_refused_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "5/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: audit admission refused: audit initial admission refused: remaining fits 5 below required 60\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "06b_audit_initial_exact_complete_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "8-add6-v9full-a1/root/audit/test-job-23-audit-exact/audit-plan.json\",\n \"plan_sha256\": \"d65d8d7093873a7c0f2ef026944deb30a4c6ef7461f51aec7507c23c34c97ecd\",\n \"prior_audit_repeat_used\": false,\n \"repeat_cpu_seconds_bound\": null,\n \"repeat_cpu_seconds_bound_computed\": null,\n \"repeat_cpu_seconds_bound_given\": null,\n \"repeat_cpu_seconds_bound_source\": \"initial audit\",\n \"starts\": 2,\n \"status\": \"COMPLETE\"\n}\n"
+   },
+   "ok": true
+  },
+  "06c_audit_interrupted_cpu_budget_returncode": {
+   "detail": {
+    "expected": 2,
+    "rc": 2,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "full-a1/root/audit/test-job-23-audit-interrupted/audit-plan.json\",\n \"plan_sha256\": \"d65d8d7093873a7c0f2ef026944deb30a4c6ef7461f51aec7507c23c34c97ecd\",\n \"prior_audit_repeat_used\": false,\n \"repeat_cpu_seconds_bound\": null,\n \"repeat_cpu_seconds_bound_computed\": null,\n \"repeat_cpu_seconds_bound_given\": null,\n \"repeat_cpu_seconds_bound_source\": \"initial audit\",\n \"starts\": 1,\n \"status\": \"BUDGET_STOP\"\n}\n"
+   },
+   "ok": true
+  },
+  "06d_audit_repeat_fits_refused_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "re_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: audit admission refused: audit repeat refused: remaining fits 58 below required 60\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "06e_audit_repeat_state_only_admitted_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "d8d7093873a7c0f2ef026944deb30a4c6ef7461f51aec7507c23c34c97ecd\",\n \"prior_audit_repeat_used\": false,\n \"repeat_cpu_seconds_bound\": 480.0,\n \"repeat_cpu_seconds_bound_computed\": 480.0,\n \"repeat_cpu_seconds_bound_given\": 130.0,\n \"repeat_cpu_seconds_bound_source\": \"computed from planned fits 60 * code constant AUDIT_REPEAT_CPU_S_PER_FIT 8.0 = 480.0; >= given 130.0\",\n \"starts\": 2,\n \"status\": \"COMPLETE\"\n}\n"
+   },
+   "ok": true
+  },
+  "06f2_second_whole_audit_repeat_refused_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "1025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: audit admission refused: audit repeat refused: a second whole-audit repeat is not allowed\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "06f_audit_repeat_admitted_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "d8d7093873a7c0f2ef026944deb30a4c6ef7461f51aec7507c23c34c97ecd\",\n \"prior_audit_repeat_used\": false,\n \"repeat_cpu_seconds_bound\": 480.0,\n \"repeat_cpu_seconds_bound_computed\": 480.0,\n \"repeat_cpu_seconds_bound_given\": 130.0,\n \"repeat_cpu_seconds_bound_source\": \"computed from planned fits 60 * code constant AUDIT_REPEAT_CPU_S_PER_FIT 8.0 = 480.0; >= given 130.0\",\n \"starts\": 2,\n \"status\": \"COMPLETE\"\n}\n"
+   },
+   "ok": true
+  },
+  "06g_audit_repeat_cpu_refused_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: audit admission refused: audit repeat refused: remaining CPU seconds below the required bound\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "06h_audit_repeat_zero_fits_code_bound_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "lan_sha256\": \"d65d8d7093873a7c0f2ef026944deb30a4c6ef7461f51aec7507c23c34c97ecd\",\n \"prior_audit_repeat_used\": false,\n \"repeat_cpu_seconds_bound\": 480.0,\n \"repeat_cpu_seconds_bound_computed\": 480.0,\n \"repeat_cpu_seconds_bound_given\": null,\n \"repeat_cpu_seconds_bound_source\": \"computed from planned fits 60 * code constant AUDIT_REPEAT_CPU_S_PER_FIT 8.0 = 480.0\",\n \"starts\": 2,\n \"status\": \"COMPLETE\"\n}\n"
+   },
+   "ok": true
+  },
+  "06i_audit_missing_thread_refused_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": "1/root/a4_job.py\", line 688, in _pin_limits\n    pins, _, _ = PB.load_pins(pins_path)\n                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/src/r1/c3/a4_pilot_batch.py\", line 454, in load_pins\n    doc = validate_pins(_strict_json(raw, \"pins\"), roster=roster)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/src/r1/c3/a4_pilot_batch.py\", line 365, in validate_pins\n    raise BatchError(str(exc)) from exc\nr1.c3.a4_pilot_batch.BatchError: audit_thread_vars must set all four thread variables\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "06j_audit_bad_cache_refused_returncode": {
+   "detail": {
+    "expected": 1,
+    "rc": 1,
+    "stderr_tail": ", line 688, in _pin_limits\n    pins, _, _ = PB.load_pins(pins_path)\n                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/src/r1/c3/a4_pilot_batch.py\", line 454, in load_pins\n    doc = validate_pins(_strict_json(raw, \"pins\"), roster=roster)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/src/r1/c3/a4_pilot_batch.py\", line 365, in validate_pins\n    raise BatchError(str(exc)) from exc\nr1.c3.a4_pilot_batch.BatchError: audit_data_caches.tree_sha256 must map OpenML tasks to sha256 digests\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "06k_audit_real_harness_one_start_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "48-add6-v9full-a1/root/audit/test-job-27-audit-real/audit-plan.json\",\n \"plan_sha256\": \"916fa69dc0f5b777d38c1ece7bdb27d5e99a12a4fdb39c07c54bff11837b852a\",\n \"prior_audit_repeat_used\": false,\n \"repeat_cpu_seconds_bound\": null,\n \"repeat_cpu_seconds_bound_computed\": null,\n \"repeat_cpu_seconds_bound_given\": null,\n \"repeat_cpu_seconds_bound_source\": \"initial audit\",\n \"starts\": 1,\n \"status\": \"COMPLETE\"\n}\n"
+   },
+   "ok": true
+  },
+  "07_publication_list_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": " \"remaining_need_entries\": 0, \"required_free_bytes\": 0, \"required_free_entries\": 0, \"root\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root\", \"schema\": \"paperb_a4_storage_start_check/v1\"}\n{\n \"entries\": 121,\n \"job_id\": \"test-job-23-pub-01\",\n \"out\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/publication-list.json\",\n \"out_sha256\": \"43f67cd15af0b1a716765e96697514fda84d3030d4fba880b0db076eac65413b\"\n}\n"
+   },
+   "ok": true
+  },
+  "07_summary_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "ple_variance\":null,\"support_count\":0,\"task\":\"openml_ionosphere\"},{\"df\":0,\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"openml_sonar\"},{\"df\":0,\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":null,\"upper_planning_sd\":null,\"valid_arm_count\":4}\n"
+   },
+   "ok": true
+  },
+  "08_stop_services_main_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "",
+    "stdout_tail": "rue,\n   \"stop_record\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-backstop-692239-20261217T134258Z.json\"\n  },\n  {\n   \"forced_kill\": false,\n   \"pid\": 692226,\n   \"service\": \"watchdog\",\n   \"signalled\": true,\n   \"stop_record\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-watchdog-692226-20261217T134258Z.json\"\n  }\n ],\n \"status\": \"stopped\"\n}\n"
+   },
+   "ok": true
+  },
+  "09a_start_services_descendant_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "",
+    "stdout_tail": "px_\",\n  \"margin_seconds\": 20.0,\n  \"pid\": 703633,\n  \"record\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-watchdog-703633-20261217T134306Z.json\",\n  \"remaining_seconds\": 6.0000035762786865,\n  \"start_ticks\": 664483483,\n  \"started_utc\": \"2026-12-17T13:43:06Z\",\n  \"state_path\": \"/dev/shm/pbc-a4-wd-yfxvrpx_/allocation.json\",\n  \"used_before_hours\": 0.09638888888888889\n }\n}\n"
+   },
+   "ok": true
+  },
+  "09b_descendant_hang_returncode": {
+   "detail": {
+    "expected": null,
+    "rc": -9,
+    "stderr_tail": "",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "11a_audit_copyB_one_byte_mismatch_returncode": {
+   "detail": {
+    "expected": null,
+    "rc": 1,
+    "stderr_tail": "\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/copyB/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: durable copy record digest differs: batch-output/attempts/digits_mlp__s13000001/F/attempt-01/chunk/SHA256SUMS\n",
+    "stdout_tail": ""
+   },
+   "ok": true
+  },
+  "11b_audit_copyB_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "\"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/copyB/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "-add6-v9full-a1/copyB/audit/test-job-30-audit-copyB/audit-plan.json\",\n \"plan_sha256\": \"28eb43ce34a3aa546f81e07efb191f8d4df265982a0f57d2399134305ce8c9e2\",\n \"prior_audit_repeat_used\": false,\n \"repeat_cpu_seconds_bound\": null,\n \"repeat_cpu_seconds_bound_computed\": null,\n \"repeat_cpu_seconds_bound_given\": null,\n \"repeat_cpu_seconds_bound_source\": \"initial audit\",\n \"starts\": 2,\n \"status\": \"COMPLETE\"\n}\n"
+   },
+   "ok": true
+  },
+  "11c_summary_copyB_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "\"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/copyB/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "ple_variance\":null,\"support_count\":0,\"task\":\"openml_ionosphere\"},{\"df\":0,\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"openml_sonar\"},{\"df\":0,\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":null,\"upper_planning_sd\":null,\"valid_arm_count\":4}\n"
+   },
+   "ok": true
+  },
+  "11d_publication_list_copyB_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "\"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/copyB/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "eed_entries\": 0, \"required_free_bytes\": 0, \"required_free_entries\": 0, \"root\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/copyB\", \"schema\": \"paperb_a4_storage_start_check/v1\"}\n{\n \"entries\": 141,\n \"job_id\": \"test-job-30-publication-copyB\",\n \"out\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/copyB/publication-list.json\",\n \"out_sha256\": \"9c327c94e3102f36f4a6500196e7de890fa130f0e62aa3015d4b2acb52cf450f\"\n}\n"
+   },
+   "ok": true
+  },
+  "add4_p3_cache_extra_key_refused": {
+   "detail": {
+    "error": "audit cache keys differ from plan: missing=0 extra=1"
+   },
+   "ok": true
+  },
+  "add4_p3_campaign_subset_refused": {
+   "detail": {
+    "error": "STOP: audit refused: campaign_set_mismatch"
+   },
+   "ok": true
+  },
+  "add4_p3_duplicate_campaign_record_refused": {
+   "detail": {
+    "error": "duplicate campaign audit record"
+   },
+   "ok": true
+  },
+  "add4_p3_duplicate_observation_no_N": {
+   "detail": {
+    "out_exists": false,
+    "rc": 2,
+    "stdout": "STOP: audit_seal_refused\n"
+   },
+   "ok": true
+  },
+  "add4_p3_duplicate_observation_refused": {
+   "detail": {
+    "error": "final observation differs from audit cache"
+   },
+   "ok": true
+  },
+  "add4_p3_failed_snapshot_refused": {
+   "detail": {
+    "error": "audit preflight refused: attempt_not_complete:1"
+   },
+   "ok": true
+  },
+  "add4_p3_omit_pair_refused": {
+   "detail": {
+    "error": "audit preflight refused: attempt_missing:2"
+   },
+   "ok": true
+  },
+  "add4_p3_pair_check_binding_refused": {
+   "detail": {
+    "error": "audit preflight refused: pair_check_failed:1"
+   },
+   "ok": true
+  },
+  "add4_p3_pair_check_failed_refused": {
+   "detail": {
+    "error": "audit preflight refused: pair_check_failed:1"
+   },
+   "ok": true
+  },
+  "add4_p3_pair_check_missing_refused": {
+   "detail": {
+    "error": "audit preflight refused: pair_check_missing:1"
+   },
+   "ok": true
+  },
+  "add4_p3_plants_pass": {
+   "detail": {
+    "checks": 16,
+    "failures": [],
+    "rc": 0,
+    "stderr_tail": ""
+   },
+   "ok": true
+  },
+  "add4_p3_preflight_complete_passes": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "add4_p3_seal_complete_passes": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "add4_p3_substituted_F_runs_for_X_no_N": {
+   "detail": {
+    "out_exists": false,
+    "rc": 2,
+    "stdout": "STOP: audit_seal_refused\n"
+   },
+   "ok": true
+  },
+  "add4_p3_substituted_F_runs_for_X_refused": {
+   "detail": {
+    "error": "final observation differs from audit cache"
+   },
+   "ok": true
+  },
+  "add4_p3_summary_complete_runs": {
+   "detail": {
+    "out_exists": true,
+    "rc": 0,
+    "stdout": "\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":null,\"upper_planning_sd\":null,\"valid_arm_count\":4}\n"
+   },
+   "ok": true
+  },
+  "add4_p3_superseded_nonretryable_refused": {
+   "detail": {
+    "error": "audit preflight refused: attempt_superseded_invalid:1"
+   },
+   "ok": true
+  },
+  "add4_p3gate_plants_pass": {
+   "detail": {
+    "checks": 7,
+    "failures": [],
+    "rc": 0,
+    "stderr_tail": ""
+   },
+   "ok": true
+  },
+  "add4_p3gate_receipt_file_digest_checked_by_after": {
+   "detail": {
+    "new": "audit run receipts digest differs from sums",
+    "new_type": "AuditSealError",
+    "old": "None"
+   },
+   "ok": true
+  },
+  "add4_p3gate_same_config_F_X_one_row": {
+   "detail": {
+    "receipts": 60,
+    "shared": 20
+   },
+   "ok": true
+  },
+  "add4_p3gate_seed_substitution_after_refused": {
+   "detail": {
+    "error": "observation differs from the worker's run receipt",
+    "error_type": "AuditSealError",
+    "plant": {
+     "changed_campaigns": 2,
+     "changed_starts": 1,
+     "config_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+     "node": "digits_mlp",
+     "seed_a": 13200001,
+     "seed_b": 13200002
+    }
+   },
+   "ok": true
+  },
+  "add4_p3gate_seed_substitution_before_accepts": {
+   "detail": "None",
+   "ok": true
+  },
+  "add4_p3gate_valid_fixture_after_accepts": {
+   "detail": {
+    "cache_rows": 60,
+    "error": "None",
+    "receipts": 60
+   },
+   "ok": true
+  },
+  "add4_p3gate_valid_fixture_before_accepts": {
+   "detail": "None",
+   "ok": true
+  },
+  "add4_p3gate_valid_fixture_receipts_one_per_identity": {
+   "detail": {
+    "cache_rows": 60,
+    "max_references": 3,
+    "observations": 60,
+    "receipts": 60,
+    "shared_config_identities": 20
+   },
+   "ok": true
+  },
+  "add4_p4b_failed_listing_unknown": {
+   "detail": {
+    "error": "proc_listing_failed:OSError",
+    "procs": {},
+    "state": "unknown",
+    "unknown": []
+   },
+   "ok": true
+  },
+  "add4_p4b_fault_once_not_clean_initially": {
+   "detail": {
+    "triggered": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "add4_p4b_fault_once_status_clean": {
+   "detail": {
+    "status": "limit_enforced",
+    "survivors": [],
+    "trigger": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "add4_p4b_fault_once_worker_dead": {
+   "detail": {
+    "alive": false
+   },
+   "ok": true
+  },
+  "add4_p4b_fault_persist_status_survivors": {
+   "detail": {
+    "status": null,
+    "survivors": null,
+    "trigger": null
+   },
+   "ok": false
+  },
+  "add4_p4b_fault_persist_unknown_recorded": {
+   "detail": {
+    "unknown": null
+   },
+   "ok": false
+  },
+  "add4_p4b_nonexistent_pid_absent": {
+   "detail": {
+    "info": null,
+    "reason": "gone",
+    "status": "absent"
+   },
+   "ok": true
+  },
+  "add4_p4b_normal_scan_other_users_absent": {
+   "detail": {
+    "state": "absent",
+    "unknown_len": 0
+   },
+   "ok": true
+  },
+  "add4_p4b_normal_shutdown_clean": {
+   "detail": {
+    "all_gone": true,
+    "rc": 0,
+    "scan": {
+     "error": null,
+     "procs": {},
+     "state": "absent",
+     "unknown": []
+    },
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "add4_p4b_other_user_process_absent": {
+   "detail": {
+    "owner": "absent",
+    "pid": 1
+   },
+   "ok": true
+  },
+  "add4_p4b_plants_pass": {
+   "detail": {
+    "checks": 17,
+    "failures": [
+     "fault_persist_status_survivors",
+     "fault_persist_unknown_recorded"
+    ],
+    "rc": 1,
+    "stderr_tail": ""
+   },
+   "ok": false
+  },
+  "add4_p4b_unknown_own_process_in_scan": {
+   "detail": {
+    "state": "unknown",
+    "unknown": [
+     {
+      "pgrp": null,
+      "pid": 707432,
+      "ppid": null,
+      "reason": "stat_error_PermissionError",
+      "session": null,
+      "start_ticks": null,
+      "state": null
+     }
+    ]
+   },
+   "ok": true
+  },
+  "add4_p4b_unreadable_environ_and_metadata_unknown": {
+   "detail": "unknown",
+   "ok": true
+  },
+  "add4_p4b_unreadable_environ_only_unknown": {
+   "detail": "unknown",
+   "ok": true
+  },
+  "add4_p4b_unreadable_metadata_only_unknown": {
+   "detail": {
+    "info": null,
+    "reason": "stat_error_PermissionError",
+    "status": "unknown"
+   },
+   "ok": true
+  },
+  "add4_p4b_unreadable_metadata_unknown": {
+   "detail": {
+    "info": null,
+    "reason": "stat_error_PermissionError",
+    "status": "unknown"
+   },
+   "ok": true
+  },
+  "add4_p4b_unreadable_owner_lookup_unknown": {
+   "detail": "unknown",
+   "ok": true
+  },
+  "add4_p4b_unreadable_owner_only_unknown": {
+   "detail": "unknown",
+   "ok": true
+  },
+  "audit_bad_cache_digest_refused": {
+   "detail": {
+    "stderr_tail": "^^^^^^^^\n  File \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/src/r1/c3/a4_pilot_batch.py\", line 454, in load_pins\n    doc = validate_pins(_strict_json(raw, \"pins\"), roster=roster)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/src/r1/c3/a4_pilot_batch.py\", line 365, in validate_pins\n    raise BatchError(str(exc)) from exc\nr1.c3.a4_pilot_batch.BatchError: audit_data_caches.tree_sha256 must map OpenML tasks to sha256 digests\n"
+   },
+   "ok": true
+  },
+  "audit_copyB_complete_without_record_rewrite": {
+   "detail": {
+    "audit_records_sha256": "5ccb2ba6681c21526680b9bcc67a9e9233289ad4cf893233c93702fad3f63099"
+   },
+   "ok": true
+  },
+  "audit_copyB_one_byte_mismatch_refused": {
+   "detail": {
+    "rc": 1,
+    "tail": "n3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/copyB/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: durable copy record digest differs: batch-output/attempts/digits_mlp__s13000001/F/attempt-01/chunk/SHA256SUMS\n"
+   },
+   "ok": true
+  },
+  "audit_initial_below_plan_refused": {
+   "detail": {
+    "stderr_tail": "5/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: audit admission refused: audit initial admission refused: remaining fits 5 below required 60\n"
+   },
+   "ok": true
+  },
+  "audit_initial_exact_plan_complete": {
+   "detail": {
+    "audit_fits": {
+     "admission": {
+      "kind": "initial",
+      "prior_fits_started": 0,
+      "remaining_cpu_seconds": 15480.0,
+      "remaining_fits": 60,
+      "repeat_cpu_seconds_bound": null,
+      "required_fits": 60,
+      "whole_audit_repeat_used": false
+     },
+     "limit": 60,
+     "planned": 60,
+     "prior_audit_repeat_used": false,
+     "prior_started": 0,
+     "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit with started fits and charged CPU seconds (in-progress fit charged its reservation)",
+     "started_this_run": 60,
+     "stop": false,
+     "used": 60,
+     "whole_audit_repeat_used": false
+    },
+    "state": {
+     "charged_cpu_seconds": 0.307811,
+     "fits_limit": 60,
+     "fits_started": 60,
+     "schema": "paperb_a4_audit_fits_state/v1",
+     "whole_audit_repeat_used": false
+    },
+    "status": "COMPLETE"
+   },
+   "ok": true
+  },
+  "audit_interrupted_records_and_state": {
+   "detail": {
+    "audit_cpu": {
+     "limit_hours": 0.0030555555555555557,
+     "source": "charged per-fit group CPU user+system seconds, capped at the fit reservation; audit_fits_state.json records charged seconds",
+     "stop": true,
+     "used_child_cpu_seconds": 4.057074
+    },
+    "audit_fits": {
+     "admission": {
+      "kind": "initial",
+      "prior_fits_started": 0,
+      "remaining_cpu_seconds": 11.0,
+      "remaining_fits": 60,
+      "repeat_cpu_seconds_bound": null,
+      "required_fits": 60,
+      "whole_audit_repeat_used": false
+     },
+     "limit": 60,
+     "planned": 60,
+     "prior_audit_repeat_used": false,
+     "prior_started": 0,
+     "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit with started fits and charged CPU seconds (in-progress fit charged its reservation)",
+     "started_this_run": 2,
+     "stop": false,
+     "used": 2,
+     "whole_audit_repeat_used": false
+    },
+    "state": {
+     "charged_cpu_seconds": 4.057074,
+     "fits_limit": 60,
+     "fits_started": 2,
+     "schema": "paperb_a4_audit_fits_state/v1",
+     "whole_audit_repeat_used": false
+    },
+    "status": "BUDGET_STOP",
+    "stderr_tail": "_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n"
+   },
+   "ok": true
+  },
+  "audit_local_only_commit_refused": {
+   "detail": {
+    "local_commit": "e88c47f1f1536ebef4a9df6181bd118dd4877b01",
+    "stderr_tail": "\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: forecast-digests commit e88c47f1f1536ebef4a9df6181bd118dd4877b01 is not contained in origin/coord/coordinator: commit is not contained in origin/coord/coordinator\n"
+   },
+   "ok": true
+  },
+  "audit_missing_thread_pin_refused": {
+   "detail": {
+    "stderr_tail": "  ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/src/r1/c3/a4_pilot_batch.py\", line 454, in load_pins\n    doc = validate_pins(_strict_json(raw, \"pins\"), roster=roster)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/src/r1/c3/a4_pilot_batch.py\", line 365, in validate_pins\n    raise BatchError(str(exc)) from exc\nr1.c3.a4_pilot_batch.BatchError: audit_thread_vars must set all four thread variables\n"
+   },
+   "ok": true
+  },
+  "audit_real_harness_one_start_complete": {
+   "detail": {
+    "audit_fits": {
+     "admission": {
+      "kind": "initial",
+      "prior_fits_started": 0,
+      "remaining_cpu_seconds": 15480.0,
+      "remaining_fits": 62,
+      "repeat_cpu_seconds_bound": null,
+      "required_fits": 30,
+      "whole_audit_repeat_used": false
+     },
+     "limit": 62,
+     "planned": 30,
+     "prior_audit_repeat_used": false,
+     "prior_started": 0,
+     "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit with started fits and charged CPU seconds (in-progress fit charged its reservation)",
+     "started_this_run": 30,
+     "stop": false,
+     "used": 30,
+     "whole_audit_repeat_used": false
+    },
+    "campaigns": 2,
+    "starts": 1,
+    "status": "COMPLETE",
+    "stderr_tail": "/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n"
+   },
+   "ok": true
+  },
+  "audit_records_complete_after_interrupted_repeat": {
+   "detail": {
+    "audit_fits": {
+     "admission": {
+      "kind": "interrupted_repeat",
+      "prior_fits_started": 2,
+      "remaining_cpu_seconds": 15475.942926,
+      "remaining_fits": 60,
+      "repeat_cpu_seconds_bound": 480.0,
+      "required_fits": 60,
+      "whole_audit_repeat_used": true
+     },
+     "limit": 62,
+     "planned": 60,
+     "prior_audit_repeat_used": false,
+     "prior_started": 2,
+     "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit with started fits and charged CPU seconds (in-progress fit charged its reservation)",
+     "started_this_run": 60,
+     "stop": false,
+     "used": 62,
+     "whole_audit_repeat_used": true
+    },
+    "receipt": {
+     "admission": {
+      "kind": "interrupted_repeat",
+      "prior_fits_started": 2,
+      "remaining_cpu_seconds": 15475.942926,
+      "remaining_fits": 60,
+      "repeat_cpu_seconds_bound": 480.0,
+      "required_fits": 60,
+      "whole_audit_repeat_used": true
+     },
+     "audit_cpu_hours_limit": 4.3,
+     "audit_cpu_seconds_used": 4.057074,
+     "audit_fits_limit": 62,
+     "audit_fits_planned": 60,
+     "audit_fits_source": "prior audit_records.json audit_fits.used (2) and audit_fits_state.json fits_started (2); larger=2; records sha256 3825aceab0caf7bd60a1c86b8cbbe3b907fcc1b6fd275021b4c275044204e03a; state sha256 abc5a900259b4b4f0c78347af1d875e6860a2fa05ac17700b83470a91e0d0dd7",
+     "audit_fits_used_prior": 2,
+     "created_utc": "2026-12-17T13:41:11Z",
+     "job_id": "test-job-23-audit-repeat-admitted",
+     "mean_cpu_seconds_per_started_fit": 2.028537,
+     "prior_audit_dir": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/audit/test-job-23-audit-interrupted",
+     "prior_audit_records_sha256": "3825aceab0caf7bd60a1c86b8cbbe3b907fcc1b6fd275021b4c275044204e03a",
+     "prior_audit_repeat_used": false,
+     "repeat_cpu_seconds_bound": 480.0,
+     "repeat_cpu_seconds_bound_computed": 480.0,
+     "repeat_cpu_seconds_bound_given": 130.0,
+     "repeat_cpu_seconds_bound_source": "computed from planned fits 60 * code constant AUDIT_REPEAT_CPU_S_PER_FIT 8.0 = 480.0; >= given 130.0",
+     "schema": "paperb_a4_audit_cpu_resume_receipt/v1",
+     "source": "prior audit_records.json audit_cpu.used_child_cpu_seconds (resource.getrusage(RUSAGE_CHILDREN) child user+system seconds): /var/tmp/pbc-20261217-48-add6-v9full-a1/root/audit/test-job-23-audit-interrupted/out/audit_records.json sha256 3825aceab0caf7bd60a1c86b8cbbe3b907fcc1b6fd275021b4c275044204e03a; audit_fits_state.json charged_cpu_seconds 4.057074 sha256 abc5a900259b4b4f0c78347af1d875e6860a2fa05ac17700b83470a91e0d0dd7"
+    },
+    "status": "COMPLETE"
+   },
+   "ok": true
+  },
+  "audit_repeat_cpu_bound_refused": {
+   "detail": {
+    "stderr_tail": "/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: audit admission refused: audit repeat refused: remaining CPU seconds below the required bound\n"
+   },
+   "ok": true
+  },
+  "audit_repeat_refused_remaining_fits": {
+   "detail": {
+    "stderr_tail": "re_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: audit admission refused: audit repeat refused: remaining fits 58 below required 60\n"
+   },
+   "ok": true
+  },
+  "audit_repeat_state_only_admitted": {
+   "detail": {
+    "audit_fits": {
+     "admission": {
+      "kind": "interrupted_repeat",
+      "prior_fits_started": 2,
+      "remaining_cpu_seconds": 15475.942926,
+      "remaining_fits": 60,
+      "repeat_cpu_seconds_bound": 480.0,
+      "required_fits": 60,
+      "whole_audit_repeat_used": true
+     },
+     "limit": 62,
+     "planned": 60,
+     "prior_audit_repeat_used": false,
+     "prior_started": 2,
+     "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit with started fits and charged CPU seconds (in-progress fit charged its reservation)",
+     "started_this_run": 60,
+     "stop": false,
+     "used": 62,
+     "whole_audit_repeat_used": true
+    },
+    "receipt": {
+     "admission": {
+      "kind": "interrupted_repeat",
+      "prior_fits_started": 2,
+      "remaining_cpu_seconds": 15475.942926,
+      "remaining_fits": 60,
+      "repeat_cpu_seconds_bound": 480.0,
+      "required_fits": 60,
+      "whole_audit_repeat_used": true
+     },
+     "audit_cpu_hours_limit": 4.3,
+     "audit_cpu_seconds_used": 4.057074,
+     "audit_fits_limit": 62,
+     "audit_fits_planned": 60,
+     "audit_fits_source": "prior audit_records.json absent after hard kill; audit_fits_state.json fits_started (2); state sha256 abc5a900259b4b4f0c78347af1d875e6860a2fa05ac17700b83470a91e0d0dd7",
+     "audit_fits_used_prior": 2,
+     "created_utc": "2026-12-17T13:40:57Z",
+     "job_id": "test-job-23-audit-repeat-state",
+     "mean_cpu_seconds_per_started_fit": 2.028537,
+     "prior_audit_dir": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/audit/test-job-23-audit-state-only",
+     "prior_audit_records_sha256": null,
+     "prior_audit_repeat_used": false,
+     "repeat_cpu_seconds_bound": 480.0,
+     "repeat_cpu_seconds_bound_computed": 480.0,
+     "repeat_cpu_seconds_bound_given": 130.0,
+     "repeat_cpu_seconds_bound_source": "computed from planned fits 60 * code constant AUDIT_REPEAT_CPU_S_PER_FIT 8.0 = 480.0; >= given 130.0",
+     "schema": "paperb_a4_audit_cpu_resume_receipt/v1",
+     "source": "prior audit_records.json absent after hard kill; audit_fits_state.json charged_cpu_seconds (4.057074) state sha256 abc5a900259b4b4f0c78347af1d875e6860a2fa05ac17700b83470a91e0d0dd7"
+    },
+    "state": {
+     "charged_cpu_seconds": 4.38208,
+     "fits_limit": 62,
+     "fits_started": 62,
+     "schema": "paperb_a4_audit_fits_state/v1",
+     "whole_audit_repeat_used": true
+    },
+    "status": "COMPLETE",
+    "stderr_tail": "_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n"
+   },
+   "ok": true
+  },
+  "audit_repeat_zero_fits_uses_code_constant": {
+   "detail": {
+    "receipt": {
+     "admission": {
+      "kind": "interrupted_repeat",
+      "prior_fits_started": 0,
+      "remaining_cpu_seconds": 15479.5,
+      "remaining_fits": 62,
+      "repeat_cpu_seconds_bound": 480.0,
+      "required_fits": 60,
+      "whole_audit_repeat_used": true
+     },
+     "audit_cpu_hours_limit": 4.3,
+     "audit_cpu_seconds_used": 0.5,
+     "audit_fits_limit": 62,
+     "audit_fits_planned": 60,
+     "audit_fits_source": "prior audit_records.json audit_fits.used (0) and audit_fits_state.json fits_started (0); larger=0; records sha256 c9261b91ebd433eca7a18538d4f2eecb45624555c90c78367f110c05e1b6b343; state file absent",
+     "audit_fits_used_prior": 0,
+     "created_utc": "2026-12-17T13:41:37Z",
+     "job_id": "test-job-23-audit-repeat-zero-bound",
+     "mean_cpu_seconds_per_started_fit": null,
+     "prior_audit_dir": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/audit/test-job-23-audit-zero-prior",
+     "prior_audit_records_sha256": "c9261b91ebd433eca7a18538d4f2eecb45624555c90c78367f110c05e1b6b343",
+     "prior_audit_repeat_used": false,
+     "repeat_cpu_seconds_bound": 480.0,
+     "repeat_cpu_seconds_bound_computed": 480.0,
+     "repeat_cpu_seconds_bound_given": null,
+     "repeat_cpu_seconds_bound_source": "computed from planned fits 60 * code constant AUDIT_REPEAT_CPU_S_PER_FIT 8.0 = 480.0",
+     "schema": "paperb_a4_audit_cpu_resume_receipt/v1",
+     "source": "prior audit_records.json audit_cpu.used_child_cpu_seconds (resource.getrusage(RUSAGE_CHILDREN) child user+system seconds): /var/tmp/pbc-20261217-48-add6-v9full-a1/root/audit/test-job-23-audit-zero-prior/out/audit_records.json sha256 c9261b91ebd433eca7a18538d4f2eecb45624555c90c78367f110c05e1b6b343; state file absent"
+    },
+    "status": "COMPLETE",
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n"
+   },
+   "ok": true
+  },
+  "audit_seal_written": {
+   "detail": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/audit/test-job-23-audit-repeat-admitted/audit-seal.json",
+   "ok": true
+  },
+  "audit_second_whole_audit_repeat_refused": {
+   "detail": {
+    "stderr_tail": "1025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: audit admission refused: audit repeat refused: a second whole-audit repeat is not allowed\n"
+   },
+   "ok": true
+  },
+  "batch_result_records_pair_hours_before": {
+   "detail": {
+    "batch_result_pair_hours_before": 0.034425071014298335,
+    "receipt_pair_hours_before": 0.034425071014298335
+   },
+   "ok": true
+  },
+  "clientdeps_folder_and_digest_list": {
+   "detail": {
+    "bad": [],
+    "files": 2000,
+    "list_sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+    "listed": 2000
+   },
+   "ok": true
+  },
+  "clientdeps_tamper_refused_before_services": {
+   "detail": {
+    "rc": 2,
+    "tail": "sha256sum: WARNING: 1 computed checksum did NOT match\nSTOP: clientdeps digest check failed under /var/tmp/pbc-20261217-48-add6-v9full-a1/root\n"
+   },
+   "ok": true
+  },
+  "continuation_four_campaigns": {
+   "detail": {
+    "batch_result": {
+     "attempts_run": 3,
+     "campaigns_completed": 4,
+     "campaigns_total": 4,
+     "status": "COMPLETE"
+    },
+    "latest_status": {
+     "digits_mlp__s13000001:F": "COMPLETE",
+     "digits_mlp__s13000001:X": "COMPLETE",
+     "openml_breast_w__s13000009:F": "COMPLETE",
+     "openml_breast_w__s13000009:X": "COMPLETE"
+    }
+   },
+   "ok": true
+  },
+  "continuation_inactive_key_openml_skip": {
+   "detail": {
+    "F": {
+     "inactive_trials": [
+      3
+     ],
+     "noop_trials": [
+      2
+     ]
+    },
+    "X": {
+     "inactive_trials": [
+      3
+     ],
+     "noop_trials": [
+      2
+     ]
+    }
+   },
+   "ok": true
+  },
+  "continuation_lost_proposer_one_retry": {
+   "detail": {
+    "attempt1": {
+     "retry_allowed": true,
+     "status": "INFRASTRUCTURE_STOP",
+     "stop_class": "service_lost"
+    },
+    "attempt2": "COMPLETE"
+   },
+   "ok": true
+  },
+  "continuation_noop_edit_precondition": {
+   "detail": {
+    "F": {
+     "inactive_trials": [
+      3
+     ],
+     "noop_trials": [
+      2
+     ]
+    },
+    "X": {
+     "inactive_trials": [
+      3
+     ],
+     "noop_trials": [
+      2
+     ]
+    }
+   },
+   "ok": true
+  },
+  "continuation_pair_hours_before_includes_earlier_jobs": {
+   "detail": {
+    "continuation": 0.034425071014298335,
+    "first": 0.012729045020209419,
+    "lease_records": [
+     {
+      "ended_utc": "2026-12-17T13:39:06Z",
+      "kind": "release",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-release-test-job-23-cont-blocked-2026-12-17T133900Z.json",
+      "started_utc": "2026-12-17T13:39:00Z"
+     },
+     {
+      "ended_utc": "2026-12-17T13:38:07Z",
+      "kind": "release",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-release-test-job-23-first-2026-12-17T133751Z.json",
+      "started_utc": "2026-12-17T13:37:51Z"
+     },
+     {
+      "ended_utc": "2026-12-17T13:38:37Z",
+      "kind": "release",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-release-test-job-23-resume-first-2026-12-17T133825Z.json",
+      "started_utc": "2026-12-17T13:38:25Z"
+     },
+     {
+      "ended_utc": "2026-12-17T13:38:47Z",
+      "kind": "release",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-release-test-job-23-resume-full-early-2026-12-17T133841Z.json",
+      "started_utc": "2026-12-17T13:38:41Z"
+     },
+     {
+      "ended_utc": "2026-12-17T13:37:33Z",
+      "kind": "release",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-release-test-job-24-dead-service-2026-12-17T133727Z.json",
+      "started_utc": "2026-12-17T13:37:27Z"
+     },
+     {
+      "ended_utc": "2026-12-17T13:37:06Z",
+      "kind": "release",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-release-test-job-24-no-service-2026-12-17T133655Z.json",
+      "started_utc": "2026-12-17T13:36:55Z"
+     },
+     {
+      "ended_utc": "2026-12-17T13:37:14Z",
+      "kind": "release",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-release-test-job-24-one-service-2026-12-17T133708Z.json",
+      "started_utc": "2026-12-17T13:37:08Z"
+     },
+     {
+      "counted_to_utc": "2026-12-17T13:39:14Z",
+      "kind": "current",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-running-test-job-23-cont-2026-12-17T133909Z.json",
+      "started_utc": "2026-12-17T13:39:09Z"
+     }
+    ]
+   },
+   "ok": true
+  },
+  "continuation_refused_without_first_pair_copy": {
+   "detail": {
+    "rc": 1,
+    "tail": "linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: continuation refused: first-pair durable copy is not verified (pair receipt missing)\n"
+   },
+   "ok": true
+  },
+  "continuation_start_check_receipt": {
+   "detail": [
+    "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/start-checks/continuation-test-job-23-cont-2026-12-17T133914Z.json"
+   ],
+   "ok": true
+  },
+  "copy_b_final_list_verified": {
+   "detail": {
+    "count": 241,
+    "list_sha256": "9a00e3379fecc581fb4a603722692f06ed5c4f86ea790c7de15f3f20a82d1d09"
+   },
+   "ok": true
+  },
+  "dryruns_counts_and_common_digests": {
+   "detail": {
+    "first": 2,
+    "full": 4
+   },
+   "ok": true
+  },
+  "durable_final_list_after_continuation": {
+   "detail": {
+    "count": 202,
+    "list_sha256": "9d08820b339645057e0333033ffdb4e4b55c8d8a7ce3bf5cf2fbe17e73f0fc62"
+   },
+   "ok": true
+  },
+  "fake_proposer_identity": {
+   "detail": {
+    "argv": [
+     "/var/tmp/pbc-20261217-48-add6-v9full-a1/fake_server",
+     "-m",
+     "/var/tmp/pbc-20261217-48-add6-v9full-a1/fake_model.gguf",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "62489",
+     "--alias",
+     "gemma4_31b",
+     "--log",
+     "/var/tmp/pbc-20261217-48-add6-v9full-a1/proposer_requests.log"
+    ],
+    "exe": "/var/tmp/pbc-20261217-48-add6-v9full-a1/fake_server",
+    "pid": 692255
+   },
+   "ok": true
+  },
+  "first_pair_attempt_layout": {
+   "detail": [
+    "digits_mlp__s13000001/F/attempt-01",
+    "digits_mlp__s13000001/X/attempt-01",
+    "digits_mlp__s13000001/X/attempt-02"
+   ],
+   "ok": true
+  },
+  "first_pair_batch_result": {
+   "detail": {
+    "attempts_run": 3,
+    "campaigns_completed": 2,
+    "campaigns_total": 2,
+    "status": "COMPLETE"
+   },
+   "ok": true
+  },
+  "first_pair_copy_verified_both_sides": {
+   "detail": {
+    "count": 64,
+    "list_sha256": "d971093c2dcbc520230b4e1f28b862930bcf06fa98f55f5cf2cd2025d455b2f8"
+   },
+   "ok": true
+  },
+  "first_pair_pair_hours_before_recorded": {
+   "detail": {
+    "computed_utc": "2026-12-17T13:37:56Z",
+    "current_lease_running_record": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-running-test-job-23-first-2026-12-17T133751Z.json",
+    "job_id": "test-job-23-first",
+    "lease_records": [
+     {
+      "ended_utc": "2026-12-17T13:37:33Z",
+      "kind": "release",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-release-test-job-24-dead-service-2026-12-17T133727Z.json",
+      "started_utc": "2026-12-17T13:37:27Z"
+     },
+     {
+      "ended_utc": "2026-12-17T13:37:06Z",
+      "kind": "release",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-release-test-job-24-no-service-2026-12-17T133655Z.json",
+      "started_utc": "2026-12-17T13:36:55Z"
+     },
+     {
+      "ended_utc": "2026-12-17T13:37:14Z",
+      "kind": "release",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-release-test-job-24-one-service-2026-12-17T133708Z.json",
+      "started_utc": "2026-12-17T13:37:08Z"
+     },
+     {
+      "counted_to_utc": "2026-12-17T13:37:56Z",
+      "kind": "current",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-running-test-job-23-first-2026-12-17T133751Z.json",
+      "started_utc": "2026-12-17T13:37:51Z"
+     }
+    ],
+    "pair_hours_before": 0.012729045020209419,
+    "running_services": {
+     "backstop": {
+      "host": "deepthought2",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-backstop-692239-20261217T133749Z.json",
+      "pid": 692239,
+      "start_ticks": 664451761,
+      "started_utc": "2026-12-17T13:37:49Z"
+     },
+     "proposer": {
+      "host": "deepthought2",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-proposer-692255-20261217T133749Z.json",
+      "pid": 692255,
+      "start_ticks": 664451770,
+      "started_utc": "2026-12-17T13:37:49Z"
+     },
+     "sidecar": {
+      "host": "deepthought2",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-sidecar-692251-20261217T133749Z.json",
+      "pid": 692251,
+      "start_ticks": 664451768,
+      "started_utc": "2026-12-17T13:37:49Z"
+     },
+     "watchdog": {
+      "host": "deepthought2",
+      "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-watchdog-692226-20261217T133749Z.json",
+      "pid": 692226,
+      "start_ticks": 664451754,
+      "started_utc": "2026-12-17T13:37:49Z"
+     }
+    },
+    "schema": "paperb_a4_pair_hours_before/v1",
+    "service_records": {
+     "scanned_files": [
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-backstop-691160-20261217T133707Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-backstop-692239-20261217T133749Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-proposer-691174-20261217T133707Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-proposer-692255-20261217T133749Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-sidecar-691171-20261217T133707Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-sidecar-692251-20261217T133749Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-watchdog-691147-20261217T133707Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-watchdog-692226-20261217T133749Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-backstop-691160-20261217T133734Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-proposer-691174-20261217T133733Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-sidecar-691171-20261217T133733Z.json",
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-watchdog-691147-20261217T133734Z.json"
+     ],
+     "service_keys": [
+      "backstop",
+      "proposer",
+      "sidecar",
+      "watchdog"
+     ]
+    },
+    "tag": "first-pair"
+   },
+   "ok": true
+  },
+  "forecast_digests_file_metadata_only": {
+   "detail": {
+    "entry_count": 6
+   },
+   "ok": true
+  },
+  "forecast_digests_returncode": {
+   "detail": {
+    "rc": 0,
+    "stderr_tail": " \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "_free_bytes\": 0, \"required_free_entries\": 0, \"root\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root\", \"schema\": \"paperb_a4_storage_start_check/v1\"}\n{\n \"entries\": 6,\n \"job_id\": \"test-job-23-fd-01\",\n \"out\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/forecast-digests.json\",\n \"out_sha256\": \"d2e21b7e066ac409b230fa74b7635072260df0a20db998552d0af6a1ae4ecd3e\",\n \"publish_path\": \"forecast-digests.json\"\n}\n"
+   },
+   "ok": true
+  },
+  "launch_wrapper_digest_kept": {
+   "detail": {
+    "root_sha": "464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7",
+    "stage_sha": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713"
+   },
+   "ok": true
+  },
+  "lease_release_records_guardian_end": {
+   "detail": {
+    "guardian_end": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/lease-records/lease-guardian-end-test-job-23-first-2026-12-17T133751Z.json"
+   },
+   "ok": true
+  },
+  "lease_runner_digest_staged": {
+   "detail": {
+    "root": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596",
+    "stage": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596"
+   },
+   "ok": true
+  },
+  "limit_hit_ack_does_not_release": {
+   "detail": {
+    "attempts": [
+     "attempts/digits_mlp__s13000001/F/attempt-01"
+    ],
+    "rc": 2,
+    "result": {
+     "acknowledged_stops": [],
+     "admissible_campaign_ids": [
+      "digits_mlp__s13000001:F",
+      "digits_mlp__s13000001:X",
+      "openml_breast_w__s13000009:X",
+      "openml_breast_w__s13000009:F"
+     ],
+     "attempts_run": 0,
+     "campaigns_completed": 0,
+     "campaigns_stopped": 0,
+     "campaigns_total": 4,
+     "last_campaign": {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "status": "STOP"
+     },
+     "launcher_job_id": "test-job-23-limit-hit-ack",
+     "limits": {
+      "audit_cpu_hours": 4.3,
+      "audit_fits": 2240,
+      "bounded_pair_hours_per_campaign": 0.22410714285714287,
+      "charged_runs_first": 2240,
+      "charged_runs_retry": 224,
+      "manager_request_timeout_s": 600.0,
+      "manager_requests_first": 8960,
+      "manager_requests_retry": 896,
+      "max_attempts": 2,
+      "pair_hours_first": 25.1,
+      "pair_hours_retry": 2.5
+     },
+     "pair_checks": [],
+     "pair_hours_before": 0.0,
+     "pair_hours_state": {
+      "bucket": "first",
+      "clock": "time.monotonic",
+      "first_bucket_start_hours": 0.0008333333333333334,
+      "pair_hours_before": 0.0,
+      "prior_first_attempt_hours": 0.0008333333333333334,
+      "prior_retry_attempt_hours": 0.0,
+      "source": "wall clock from taking the pair through setup, service waits, requests, runs, cleanup and release"
+     },
+     "pins_sha256": "47e5bf2d1c530c510d85f1055168284e94fc91563a865cb50d52e44c97e124a8",
+     "roster_sha256": "25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea",
+     "schema": "paperb_a4_pilot_batch_result/v1",
+     "science_decisions": [],
+     "service_waits": 0,
+     "status": "SCIENCE_STOP",
+     "stop_reason": "science_stop:limit_hit",
+     "usage": {
+      "audit_fits": 0,
+      "charged_runs_first": 0,
+      "charged_runs_retry": 0,
+      "manager_requests_first": 1,
+      "manager_requests_retry": 0,
+      "pair_hours_first": 0.0008392276552816232,
+      "pair_hours_retry": 0.0
+     },
+     "usage_notes": []
+    },
+    "stderr_tail": "_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n"
+   },
+   "ok": true
+  },
+  "limit_hit_halts_batch": {
+   "detail": {
+    "attempts": [
+     "attempts/digits_mlp__s13000001/F/attempt-01"
+    ],
+    "rc": 2,
+    "result": {
+     "acknowledged_stops": [],
+     "admissible_campaign_ids": [
+      "digits_mlp__s13000001:F",
+      "digits_mlp__s13000001:X",
+      "openml_breast_w__s13000009:X",
+      "openml_breast_w__s13000009:F"
+     ],
+     "attempts_run": 1,
+     "campaigns_completed": 0,
+     "campaigns_stopped": 0,
+     "campaigns_total": 4,
+     "last_campaign": {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "status": "STOP"
+     },
+     "launcher_job_id": "test-job-23-limit-hit",
+     "limits": {
+      "audit_cpu_hours": 4.3,
+      "audit_fits": 2240,
+      "bounded_pair_hours_per_campaign": 0.22410714285714287,
+      "charged_runs_first": 2240,
+      "charged_runs_retry": 224,
+      "manager_request_timeout_s": 600.0,
+      "manager_requests_first": 8960,
+      "manager_requests_retry": 896,
+      "max_attempts": 2,
+      "pair_hours_first": 25.1,
+      "pair_hours_retry": 2.5
+     },
+     "pair_checks": [],
+     "pair_hours_before": 0.0,
+     "pair_hours_state": {
+      "bucket": "first",
+      "clock": "time.monotonic",
+      "first_bucket_start_hours": 0.0,
+      "pair_hours_before": 0.0,
+      "prior_first_attempt_hours": 0.0,
+      "prior_retry_attempt_hours": 0.0,
+      "source": "wall clock from taking the pair through setup, service waits, requests, runs, cleanup and release"
+     },
+     "pins_sha256": "47e5bf2d1c530c510d85f1055168284e94fc91563a865cb50d52e44c97e124a8",
+     "roster_sha256": "25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea",
+     "schema": "paperb_a4_pilot_batch_result/v1",
+     "science_decisions": [],
+     "service_waits": 0,
+     "status": "SCIENCE_STOP",
+     "stop_reason": "science_stop:limit_hit",
+     "usage": {
+      "audit_fits": 0,
+      "charged_runs_first": 0,
+      "charged_runs_retry": 0,
+      "manager_requests_first": 1,
+      "manager_requests_retry": 0,
+      "pair_hours_first": 0.0007866591836015384,
+      "pair_hours_retry": 0.0
+     },
+     "usage_notes": []
+    },
+    "stderr_tail": "3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n2026-12-17T14:39:34 [INFO] httpx: HTTP Request: POST http://127.0.0.1:62489/v1/chat/completions \"HTTP/1.1 200 OK\"\n",
+    "terminal": {
+     "W": 20,
+     "arm": "F",
+     "arm_order": [
+      "F",
+      "X"
+     ],
+     "attempt": 1,
+     "audit_seeds": [
+      13200001,
+      13200002,
+      13200003,
+      13200004,
+      13200005,
+      13200006,
+      13200007,
+      13200008,
+      13200009,
+      13200010
+     ],
+     "binding": {
+      "arm": "F",
+      "arm_order": [
+       "F",
+       "X"
+      ],
+      "audit_seeds": [
+       13200001,
+       13200002,
+       13200003,
+       13200004,
+       13200005,
+       13200006,
+       13200007,
+       13200008,
+       13200009,
+       13200010
+      ],
+      "bindings": {
+       "donor_counts": {
+        "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/donor_counts_by_cell_and_fold.json",
+        "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+       },
+       "folds": {
+        "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/folds.json",
+        "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+       },
+       "seed_registry": {
+        "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/roster.json",
+        "sha256": "281261bc8a1d705c83ca0f154403bdb8738e0a2d59de1c501e44dcec9fe1a9d2"
+       },
+       "x_model": {
+        "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/x_model.json",
+        "sha256": "ec147324b87f8b5c54bf3efeb51e4035e50cc5fa7e5e76ccd760a59c8e6cebae"
+       }
+      },
+      "campaign_id": "digits_mlp__s13000001",
+      "code_commit": "e65f9afeee06545f5d1305f472d3d49b93b70b4c",
+      "constants_sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+      "d3_arms": [
+       "A3",
+       "A5"
+      ],
+      "d3_stage": "b",
+      "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+      "max_attempts": 2,
+      "proposer_base_url": "http://127.0.0.1:62489/v1",
+      "proposer_model_sha256": "c437f1c37f471f4f974e62abb317883e47e3d68eae71b724f6994530e46415af",
+      "repetition": 0,
+      "server_sha256": "07c7c41ab34c3deb24e9647f00df719c8f12f38365f0f0a4e8b1246a4021b4c4",
+      "sidecar_digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f",
+      "start_seed": 13000001,
+      "task": "digits_mlp",
+      "x_model_sha256": "ec147324b87f8b5c54bf3efeb51e4035e50cc5fa7e5e76ccd760a59c8e6cebae"
+     },
+     "bindings": {
+      "donor_counts": {
+       "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/donor_counts_by_cell_and_fold.json",
+       "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+      },
+      "folds": {
+       "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/folds.json",
+       "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+      },
+      "seed_registry": {
+       "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/roster.json",
+       "sha256": "281261bc8a1d705c83ca0f154403bdb8738e0a2d59de1c501e44dcec9fe1a9d2"
+      },
+      "x_model": {
+       "path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/x_model.json",
+       "sha256": "ec147324b87f8b5c54bf3efeb51e4035e50cc5fa7e5e76ccd760a59c8e6cebae"
+      }
+     },
+     "campaign_dir": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/limit-batch/attempts/digits_mlp__s13000001/F/attempt-01/chunk/campaigns/digits_mlp__s13000001",
+     "campaign_id": "digits_mlp__s13000001",
+     "campaign_sha256": null,
+     "chunk_dir": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/limit-batch/attempts/digits_mlp__s13000001/F/attempt-01/chunk",
+     "chunk_sha256": null,
+     "chunk_summary_sha256": null,
+     "chunk_sums_sha256": null,
+     "completed_utc": "2026-12-17T13:39:34Z",
+     "decide_calls": 2,
+     "early_final_error": null,
+     "error": "WorkerLimitHit",
+     "events_sha256": "4eaad9496f5623e495ea3bb92ae95745b5ccc98fb4b3e802a5f16d870af1d1d6",
+     "exposure": {
+      "known": true,
+      "model_replies": 1,
+      "prompts_sent": 1,
+      "scientific_access": true,
+      "scientific_exposure": 2,
+      "source": "events.jsonl",
+      "worker_results": 0
+     },
+     "final_snapshot_sha256": "244a7db061e0025e62424ffbd5596610f7909f3d5433fb94f914348d80f82c2a",
+     "forecast_ledger_sha256": "66fb652dc4f2f9c47d5a942fc039a7caba839c659ee0334f9a556e8f27e30ff2",
+     "harness_ledger_sha256": null,
+     "job_id": "test-job-23-limit-hit",
+     "ledger_entries": 2,
+     "ledger_sha256": "66fb652dc4f2f9c47d5a942fc039a7caba839c659ee0334f9a556e8f27e30ff2",
+     "llm_cap": 80,
+     "manifest_path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/limit-batch/manifests/000-digits_mlp__s13000001-F.json",
+     "manifest_sha256": "7269d31be067c2d520281eba9ad07700f1c0ec95afed2d2fcb5c18ecc1e4109c",
+     "memory_mode": "append_only_summary",
+     "out_dir": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/limit-batch/attempts/digits_mlp__s13000001/F/attempt-01",
+     "prediction_ledger_sha256": "66fb652dc4f2f9c47d5a942fc039a7caba839c659ee0334f9a556e8f27e30ff2",
+     "private_error_path": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/limit-batch/attempts/digits_mlp__s13000001/F/attempt-01/chunk/campaigns/digits_mlp__s13000001/error_private.txt",
+     "records_written": 0,
+     "repetition": 0,
+     "retry_allowed": false,
+     "runs_sha256": null,
+     "schema": "paperb_a4_campaign_terminal/v2",
+     "scientific_access": true,
+     "scientific_exposure": 2,
+     "shadow_records": 0,
+     "shadow_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "spending": {
+      "counts": {
+       "manager_requests": {
+        "a4_ledger.llm_calls_used": 1,
+        "events.llm_call_attempts": 1
+       },
+       "worker_runs": {
+        "campaign_ledger.charged_runs": 0,
+        "events.worker_runs": 0
+       }
+      },
+      "manager_requests": 1,
+      "reconciled": true,
+      "reconciled_checks": {
+       "manager_requests": true,
+       "worker_runs": true
+      },
+      "worker_runs": 0
+     },
+     "spending_reconciled": true,
+     "stage": "4a",
+     "start_files_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+     "start_seed": 13000001,
+     "status": "INFRASTRUCTURE_STOP",
+     "stop_class": "limit_hit",
+     "task": "digits_mlp",
+     "verify_runs": 2,
+     "verify_seed_base": 20000
+    }
+   },
+   "ok": true
+  },
+  "no_real_roster_seed_used": {
+   "detail": [
+    13000001,
+    13000056
+   ],
+   "ok": true
+  },
+  "no_writes_under_real_root": {
+   "detail": {
+    "real_root_entries": [
+     "READY_MARKER",
+     "a4_job.py",
+     "a4_start_check.py",
+     "clientdeps",
+     "clientdeps.sha256",
+     "data_cache_20261127T134927Z",
+     "donor_counts_by_cell_and_fold.json",
+     "folds.json",
+     "launch_wrapper.py",
+     "lease_runner.py",
+     "observed.json",
+     "pins-first-pair.json",
+     "pins-full.json",
+     "roster.json",
+     "scripts",
+     "src",
+     "stage_v9_sha.txt",
+     "x_model.json"
+    ]
+   },
+   "ok": true
+  },
+  "observed_restored_after_audit_exact": {
+   "detail": "f97ccb5713bf914b3662b0625701e9de88ebe997e37f5dfa5f2e86c0ac69c7f6",
+   "ok": true
+  },
+  "observed_restored_after_audit_interrupt": {
+   "detail": "f97ccb5713bf914b3662b0625701e9de88ebe997e37f5dfa5f2e86c0ac69c7f6",
+   "ok": true
+  },
+  "observed_restored_after_audit_repeat": {
+   "detail": "f97ccb5713bf914b3662b0625701e9de88ebe997e37f5dfa5f2e86c0ac69c7f6",
+   "ok": true
+  },
+  "observed_restored_after_continuation": {
+   "detail": "f97ccb5713bf914b3662b0625701e9de88ebe997e37f5dfa5f2e86c0ac69c7f6",
+   "ok": true
+  },
+  "observed_restored_after_first_pair": {
+   "detail": {
+    "at_rest": "f97ccb5713bf914b3662b0625701e9de88ebe997e37f5dfa5f2e86c0ac69c7f6",
+    "sha": "f97ccb5713bf914b3662b0625701e9de88ebe997e37f5dfa5f2e86c0ac69c7f6"
+   },
+   "ok": true
+  },
+  "observed_restored_after_forecast_digests": {
+   "detail": "f97ccb5713bf914b3662b0625701e9de88ebe997e37f5dfa5f2e86c0ac69c7f6",
+   "ok": true
+  },
+  "observed_restored_after_pair_plant": {
+   "detail": "f97ccb5713bf914b3662b0625701e9de88ebe997e37f5dfa5f2e86c0ac69c7f6",
+   "ok": true
+  },
+  "observed_restored_after_resume_first": {
+   "detail": "f97ccb5713bf914b3662b0625701e9de88ebe997e37f5dfa5f2e86c0ac69c7f6",
+   "ok": true
+  },
+  "pair_check_measurement_mismatch_planted": {
+   "detail": {
+    "attempts": [
+     "attempts/digits_mlp__s13000001/F/attempt-01",
+     "attempts/digits_mlp__s13000001/X/attempt-01"
+    ],
+    "rc": 2,
+    "result": {
+     "acknowledged_stops": [],
+     "admissible_campaign_ids": [
+      "digits_mlp__s13000001:F",
+      "digits_mlp__s13000001:X",
+      "openml_breast_w__s13000009:X",
+      "openml_breast_w__s13000009:F"
+     ],
+     "attempts_run": 2,
+     "campaigns_completed": 2,
+     "campaigns_stopped": 0,
+     "campaigns_total": 4,
+     "last_campaign": {
+      "arm": "X",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "status": "SCIENCE_STOP"
+     },
+     "launcher_job_id": "test-job-27-pair-plant",
+     "limits": {
+      "audit_cpu_hours": 4.3,
+      "audit_fits": 2240,
+      "bounded_pair_hours_per_campaign": 0.22410714285714287,
+      "charged_runs_first": 2240,
+      "charged_runs_retry": 224,
+      "manager_request_timeout_s": 600.0,
+      "manager_requests_first": 8960,
+      "manager_requests_retry": 896,
+      "max_attempts": 2,
+      "pair_hours_first": 25.1,
+      "pair_hours_retry": 2.5
+     },
+     "pair_checks": [
+      {
+       "arms": [
+        "F",
+        "X"
+       ],
+       "campaign_id": "digits_mlp__s13000001",
+       "schema": "paperb_a4_pair_check/v1",
+       "start_seed": 13000001,
+       "status": "measurement_mismatch",
+       "task": "digits_mlp"
+      }
+     ],
+     "pair_hours_before": 0.0,
+     "pair_hours_state": {
+      "bucket": "first",
+      "clock": "time.monotonic",
+      "first_bucket_start_hours": 0.0,
+      "pair_hours_before": 0.0,
+      "prior_first_attempt_hours": 0.0,
+      "prior_retry_attempt_hours": 0.0,
+      "source": "wall clock from taking the pair through setup, service waits, requests, runs, cleanup and release"
+     },
+     "pins_sha256": "47e5bf2d1c530c510d85f1055168284e94fc91563a865cb50d52e44c97e124a8",
+     "roster_sha256": "25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea",
+     "schema": "paperb_a4_pilot_batch_result/v1",
+     "science_decisions": [],
+     "service_waits": 0,
+     "status": "SCIENCE_STOP",
+     "stop_reason": "pair_check:measurement_mismatch",
+     "usage": {
+      "audit_fits": 30,
+      "charged_runs_first": 40,
+      "charged_runs_retry": 0,
+      "manager_requests_first": 40,
+      "manager_requests_retry": 0,
+      "pair_hours_first": 0.001740384452407145,
+      "pair_hours_retry": 0.0
+     },
+     "usage_notes": []
+    },
+    "stderr_tail": "p://127.0.0.1:62489/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T14:39:58 [INFO] httpx: HTTP Request: POST http://127.0.0.1:62489/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T14:39:58 [INFO] httpx: HTTP Request: POST http://127.0.0.1:62489/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T14:39:58 [INFO] httpx: HTTP Request: POST http://127.0.0.1:62489/v1/chat/completions \"HTTP/1.1 200 OK\"\n"
+   },
+   "ok": true
+  },
+  "pair_first_action_decision_change_passes": {
+   "detail": {
+    "E1": {
+     "private_kind": "execute_action",
+     "private_row": 4,
+     "status": "pass"
+    },
+    "E2": {
+     "private_kind": "execute_action",
+     "private_row": 5,
+     "status": "pass"
+    }
+   },
+   "ok": true
+  },
+  "pins_and_wrappers_unchanged": {
+   "detail": {},
+   "ok": true
+  },
+  "pins_restored_after_real_audit_from_first_pair_scope": {
+   "detail": {
+    "expected": "0a8773188b55a5406396d9a9b2b147ddee973a1d03a9328de88909501a7bbaff",
+    "sha": "0a8773188b55a5406396d9a9b2b147ddee973a1d03a9328de88909501a7bbaff"
+   },
+   "ok": true
+  },
+  "planted_dead_service_process_refused": {
+   "detail": {
+    "rc": 1,
+    "tail": " \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: service sidecar process 691171 named by /var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-sidecar-691171-20261217T133707Z.json is not alive\n"
+   },
+   "ok": true
+  },
+  "planted_descendant_limit_enforced": {
+   "detail": {
+    "actions": [],
+    "job_descendants_remaining": null,
+    "jobs": [],
+    "planted": {
+     "pid": 703732,
+     "start_ticks": 664483607,
+     "state": "R"
+    },
+    "rc": -9,
+    "services_remaining": null,
+    "status": null,
+    "stderr_tail": ""
+   },
+   "ok": false
+  },
+  "planted_no_service_record_refused": {
+   "detail": {
+    "rc": 1,
+    "tail": "gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: service-records has no open start record for proposer (both proposer and sidecar must be running)\n"
+   },
+   "ok": true
+  },
+  "planted_one_of_two_service_records_refused": {
+   "detail": {
+    "rc": 1,
+    "tail": "-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: service-records has no open start record for sidecar (both proposer and sidecar must be running)\n"
+   },
+   "ok": true
+  },
+  "planted_start_services_records": {
+   "detail": {
+    "records": {
+     "backstop": [
+      [
+       "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-backstop-691160-20261217T133707Z.json",
+       691160
+      ]
+     ],
+     "proposer": [
+      [
+       "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-proposer-691174-20261217T133707Z.json",
+       691174
+      ]
+     ],
+     "sidecar": [
+      [
+       "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-sidecar-691171-20261217T133707Z.json",
+       691171
+      ]
+     ],
+     "watchdog": [
+      [
+       "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-watchdog-691147-20261217T133707Z.json",
+       691147
+      ]
+     ]
+    }
+   },
+   "ok": true
+  },
+  "planted_start_services_records_main": {
+   "detail": {
+    "records": {
+     "backstop": [
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-backstop-692239-20261217T133749Z.json",
+      692239,
+      664451761
+     ],
+     "proposer": [
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-proposer-692255-20261217T133749Z.json",
+      692255,
+      664451770
+     ],
+     "sidecar": [
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-sidecar-692251-20261217T133749Z.json",
+      692251,
+      664451768
+     ],
+     "watchdog": [
+      "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-start-watchdog-692226-20261217T133749Z.json",
+      692226,
+      664451754
+     ]
+    }
+   },
+   "ok": true
+  },
+  "planted_stop_services_records": {
+   "detail": [
+    "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-backstop-691160-20261217T133734Z.json",
+    "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-proposer-691174-20261217T133733Z.json",
+    "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-sidecar-691171-20261217T133733Z.json",
+    "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/service-records/service-stop-watchdog-691147-20261217T133734Z.json"
+   ],
+   "ok": true
+  },
+  "publication_commit_prepared": {
+   "detail": {
+    "pub_commit": "a18f6b38b31733c66c855ca7f7942cc0fecac342",
+    "pub_path": "reports/20261216-4a-pilot-stage-v3/forecast-digests.json",
+    "test_src_clean": true
+   },
+   "ok": true
+  },
+  "publication_entries_digest_metadata_only": {
+   "detail": {
+    "entry_count": 121,
+    "entry_problems": [],
+    "observed_entry_matches_lease_record": true
+   },
+   "ok": true
+  },
+  "publication_list_copyB_works_from_another_path": {
+   "detail": {
+    "entries": 141,
+    "root": "/var/tmp/pbc-20261217-48-add6-v9full-a1/copyB"
+   },
+   "ok": true
+  },
+  "publication_no_outcome_value_by_content": {
+   "detail": {
+    "hits": [],
+    "outcome_values_checked": 74
+   },
+   "ok": true
+  },
+  "publication_no_sealed_files": {
+   "detail": [],
+   "ok": true
+  },
+  "publication_terminal_records_digests_only": {
+   "detail": {
+    "embedded_terminal_keys": []
+   },
+   "ok": true
+  },
+  "real_audit_worker_used_for_one_start": {
+   "detail": {
+    "fake_audits": 5,
+    "real_audits": [
+     {
+      "audit_runner": "real_harness_runner",
+      "kind": "audit",
+      "out_dir": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/audit/test-job-27-audit-real/out"
+     }
+    ]
+   },
+   "ok": true
+  },
+  "real_manager_client_campaigns_used": {
+   "detail": {
+    "real_campaigns": [
+     {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "X",
+      "attempt": 2,
+      "campaign_id": "digits_mlp__s13000001",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "X",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "client": "real_langchain_openai_client",
+      "kind": "campaign",
+      "manager": "real_langgraph_manager_client",
+      "reason": "clean_case_real_manager",
+      "tokenizers": "real",
+      "worker": "scripted_config_metric_worker"
+     }
+    ],
+    "scripted_campaigns": [
+     {
+      "arm": "X",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "client": "none",
+      "kind": "campaign",
+      "manager": "scripted_random_manager",
+      "reason": "scripted_proposal_needed",
+      "tokenizers": "scripted",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "X",
+      "attempt": 1,
+      "campaign_id": "openml_breast_w__s13000009",
+      "client": "none",
+      "kind": "campaign",
+      "manager": "scripted_random_manager",
+      "reason": "scripted_proposal_needed",
+      "tokenizers": "scripted",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "X",
+      "attempt": 2,
+      "campaign_id": "openml_breast_w__s13000009",
+      "client": "none",
+      "kind": "campaign",
+      "manager": "scripted_random_manager",
+      "reason": "scripted_proposal_needed",
+      "tokenizers": "scripted",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "openml_breast_w__s13000009",
+      "client": "none",
+      "kind": "campaign",
+      "manager": "scripted_random_manager",
+      "reason": "scripted_proposal_needed",
+      "tokenizers": "scripted",
+      "worker": "scripted_config_metric_worker"
+     }
+    ]
+   },
+   "ok": true
+  },
+  "real_manager_client_http_posts_observed": {
+   "detail": {
+    "posts": 82,
+    "status_counts": {
+     "200": 81,
+     "500": 1
+    }
+   },
+   "ok": true
+  },
+  "resume_allowed_at_10_unverified_pairs": {
+   "detail": {},
+   "ok": true
+  },
+  "resume_first_pair_kept_campaign_terminals": {
+   "detail": {
+    "after_count": 3,
+    "before_count": 3
+   },
+   "ok": true
+  },
+  "resume_first_pair_no_next_start": {
+   "detail": {
+    "attempt_dirs": [
+     "batch-output/attempts/digits_mlp__s13000001/F/attempt-01",
+     "batch-output/attempts/digits_mlp__s13000001/X/attempt-01",
+     "batch-output/attempts/digits_mlp__s13000001/X/attempt-02"
+    ],
+    "batch_result": {
+     "attempts_run": 0,
+     "campaigns_completed": 2,
+     "campaigns_total": 2,
+     "status": "COMPLETE"
+    }
+   },
+   "ok": true
+  },
+  "resume_first_pair_pair_hours_before_monotone": {
+   "detail": {
+    "first": 0.012729045020209419,
+    "resume_first": 0.023663155370288427
+   },
+   "ok": true
+  },
+  "resume_first_start_check_receipt": {
+   "detail": [
+    "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/start-checks/resume-test-job-23-resume-first-2026-12-17T133836Z.json"
+   ],
+   "ok": true
+  },
+  "resume_full_before_continuation_refused": {
+   "detail": {
+    "message": "/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: full resume refused: continuation has not been started (no passing continuation start-check receipt)\n",
+    "rc": 1
+   },
+   "ok": true
+  },
+  "resume_refused_more_than_10_unverified_pairs": {
+   "detail": "STOP: resume refused: 11 finished pairs have no verified durable copy (>10)",
+   "ok": true
+  },
+  "second_campaign_service_loss_retry": {
+   "detail": {
+    "c1": "COMPLETE",
+    "c2a1": "INFRASTRUCTURE_STOP",
+    "c2a1_retry": true,
+    "c2a1_stop": "service_lost",
+    "c2a2": "COMPLETE"
+   },
+   "ok": true
+  },
+  "stage_files_staged": {
+   "detail": {
+    "root_scripts": {
+     "scripts/allocation_backstop.py": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872",
+     "scripts/allocation_common.py": "f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c",
+     "scripts/allocation_scope.py": "abbe5a76b8f39e0f0d0e8b4ff782bb19eb61370082c7eeddfd5c6f820b5b8f78",
+     "scripts/durable_copy.py": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1",
+     "scripts/make_publication_list.sh": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62",
+     "scripts/pair_hours_watchdog.py": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1",
+     "scripts/resume_after_stop.sh": "0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69",
+     "scripts/run_audit.sh": "b711be1304fb50739f8af46bd0148b335700bff2b3db8b19c6afbdd7ce23d752",
+     "scripts/run_blinded_summary.sh": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2",
+     "scripts/start_continuation.sh": "12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3",
+     "scripts/start_first_pair.sh": "f72511a45dc055367ee95c91a65c8726d837782a7acdb516cc758547f3f55b51",
+     "scripts/start_services.sh": "f8f190c168fb2a30620bc8272e1b781b3f0ae7945a7947869259926b12a4bc41",
+     "scripts/stop_services.sh": "2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c"
+    },
+    "staged": {
+     "a4_job.py": "caf3b225ddfe3e5e92defa5f21cb7f548dcf5291a2970e084c233c4995d660c0",
+     "a4_start_check.py": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+     "launch_wrapper.py": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713",
+     "lease_runner.py": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596",
+     "scripts/allocation_backstop.py": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872",
+     "scripts/allocation_common.py": "f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c",
+     "scripts/allocation_scope.py": "abbe5a76b8f39e0f0d0e8b4ff782bb19eb61370082c7eeddfd5c6f820b5b8f78",
+     "scripts/durable_copy.py": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1",
+     "scripts/make_publication_list.sh": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62",
+     "scripts/pair_hours_watchdog.py": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1",
+     "scripts/resume_after_stop.sh": "0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69",
+     "scripts/run_audit.sh": "b711be1304fb50739f8af46bd0148b335700bff2b3db8b19c6afbdd7ce23d752",
+     "scripts/run_blinded_summary.sh": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2",
+     "scripts/start_continuation.sh": "12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3",
+     "scripts/start_first_pair.sh": "f72511a45dc055367ee95c91a65c8726d837782a7acdb516cc758547f3f55b51",
+     "scripts/start_services.sh": "f8f190c168fb2a30620bc8272e1b781b3f0ae7945a7947869259926b12a4bc41",
+     "scripts/stop_services.sh": "2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c"
+    }
+   },
+   "ok": true
+  },
+  "start_services_clientdeps_check_present": {
+   "detail": {
+    "has_check": true
+   },
+   "ok": true
+  },
+  "start_services_model_path_local": {
+   "detail": {},
+   "ok": true
+  },
+  "stop_services_records_written": {
+   "detail": {
+    "services": [
+     "backstop",
+     "proposer",
+     "sidecar",
+     "watchdog"
+    ],
+    "stop_files": 8
+   },
+   "ok": true
+  },
+  "summary_copyB_works_from_another_path": {
+   "detail": {
+    "status": "MISSING"
+   },
+   "ok": true
+  },
+  "summary_degenerate_or_no_n": {
+   "detail": {
+    "keys": [
+     "assigned_arm_count",
+     "complete_pair_count",
+     "failure_count",
+     "k",
+     "largest_abs_centred_residual",
+     "min_starts_per_task",
+     "missing_arm_count",
+     "missing_by_task_arm_cause",
+     "missingness",
+     "planning_margin",
+     "planning_target_power",
+     "pooled_df",
+     "pooled_rms_sd",
+     "satterthwaite_df",
+     "schema",
+     "status",
+     "status_reason",
+     "support_count",
+     "tasks",
+     "upper_90_variance_allowance",
+     "upper_planning_sd",
+     "valid_arm_count"
+    ],
+    "status": "MISSING",
+    "upper_planning_sd": null
+   },
+   "ok": true
+  },
+  "test_pins_load": {
+   "detail": {
+    "pins_first_sha256": "ba3bc9659cad3a26ece59b58951a99e7c4aa941ffce0c31b32d810638b6752ce",
+    "pins_full_sha256": "47e5bf2d1c530c510d85f1055168284e94fc91563a865cb50d52e44c97e124a8"
+   },
+   "ok": true
+  },
+  "test_roster_no_real_seed": {
+   "detail": {
+    "test_audit_block": [
+     13200001,
+     13200560
+    ],
+    "test_start_block": [
+     13000001,
+     13000056
+    ]
+   },
+   "ok": true
+  },
+  "test_src_clean": {
+   "detail": "",
+   "ok": true
+  },
+  "test_src_head_matches_real_root": {
+   "detail": {
+    "expected": "e65f9afeee06545f5d1305f472d3d49b93b70b4c",
+    "head": "e65f9afeee06545f5d1305f472d3d49b93b70b4c"
+   },
+   "ok": true
+  },
+  "used_root_without_pair_hours_before_refused": {
+   "detail": {
+    "private_tail": "{\"error\": \"BatchError: batch root already holds attempts; pair_hours_before is required\", \"scope\": \"cli\"}\n",
+    "rc": 2,
+    "stderr_tail": "/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\n",
+    "stdout_tail": "STOP: batch_error\n"
+   },
+   "ok": true
+  },
+  "wrapper_prod_allowlist_exact": {
+   "detail": {
+    "has_exact_allowlist": true
+   },
+   "ok": true
+  },
+  "wrapper_wrong_root_refused": {
+   "detail": {
+    "rc": 78,
+    "stderr": "STOP: wrapper root '/var/tmp/pbc-20261217-48-add6-v9full-a1/wrongroot' is not one of the two allowed durable roots ('/var/tmp/pbc-20261217-39-a4', '/work/dwong/pbc-20261217-39-a4/campaign-copy')\n"
+   },
+   "ok": true
+  }
+ },
+ "cleanup": {
+  "remaining_matching_processes": []
+ },
+ "clientdeps": {
+  "files": 2000,
+  "list_sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4"
+ },
+ "code_commit": "e65f9afeee06545f5d1305f472d3d49b93b70b4c",
+ "copy_b_case": {
+  "audit_rc": 0,
+  "bad_tail": "venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/copyB/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: durable copy record digest differs: batch-output/attempts/digits_mlp__s13000001/F/attempt-01/chunk/SHA256SUMS\n",
+  "publication_entries": 141,
+  "summary_status": "MISSING",
+  "target_rel": "batch-output/attempts/digits_mlp__s13000001/F/attempt-01/chunk/SHA256SUMS"
+ },
+ "descendant_case": {
+  "actions": [],
+  "planted": {
+   "pid": 703732,
+   "start_ticks": 664483607,
+   "state": "R"
+  },
+  "rc": -9,
+  "status": null
+ },
+ "failures": [
+  "planted_descendant_limit_enforced",
+  "add4_p4b_fault_persist_status_survivors",
+  "add4_p4b_fault_persist_unknown_recorded",
+  "add4_p4b_plants_pass"
+ ],
+ "finished_utc": "2026-12-17T13:46:36Z",
+ "first_pair_copy": {
+  "count": 64,
+  "list_sha256": "d971093c2dcbc520230b4e1f28b862930bcf06fa98f55f5cf2cd2025d455b2f8"
+ },
+ "first_pair_terminals": {
+  "campaign1_attempt1_sha256": "6e9378c04f7bebd228ab56e35480b1c7db26abdcdbd66aeb61030f062c1a6ee3",
+  "campaign2_attempt1_sha256": "eaa3d2209a313025a2fb33618f390e342411defcd01be1d866e0359752a3c366",
+  "campaign2_attempt2_sha256": "9de1a2bb7686a58089359685d5a03712cf8b521704c302bfc8dcdd02edd257bb"
+ },
+ "forecast_digests_publication": {
+  "commit": "a18f6b38b31733c66c855ca7f7942cc0fecac342",
+  "file_sha256": "d2e21b7e066ac409b230fa74b7635072260df0a20db998552d0af6a1ae4ecd3e",
+  "path": "reports/20261216-4a-pilot-stage-v3/forecast-digests.json"
+ },
+ "host": "deepthought2",
+ "limit_hit": {
+  "ack_batch_status": "SCIENCE_STOP",
+  "batch_status": "SCIENCE_STOP",
+  "stop_class": "limit_hit",
+  "terminal_sha256": "f5896d92a1b369573e470f942d41c8948d074e255b900d0d5d3a22304261b274",
+  "terminal_status": "INFRASTRUCTURE_STOP"
+ },
+ "mode": "scripted_tmp_run",
+ "new_digests": {
+  "a4_job.py": "caf3b225ddfe3e5e92defa5f21cb7f548dcf5291a2970e084c233c4995d660c0",
+  "a4_start_check.py": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+  "deploy/shim/sitecustomize.py": "fb906516b282623374caae1035a25fcc8e13ee0063ba2230dcd62054d13e5598",
+  "launch_wrapper.py": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713",
+  "lease_runner.py": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596",
+  "scripts/allocation_backstop.py": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872",
+  "scripts/allocation_common.py": "f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c",
+  "scripts/allocation_scope.py": "abbe5a76b8f39e0f0d0e8b4ff782bb19eb61370082c7eeddfd5c6f820b5b8f78",
+  "scripts/durable_copy.py": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1",
+  "scripts/make_publication_list.sh": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62",
+  "scripts/pair_hours_watchdog.py": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1",
+  "scripts/resume_after_stop.sh": "0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69",
+  "scripts/run_audit.sh": "b711be1304fb50739f8af46bd0148b335700bff2b3db8b19c6afbdd7ce23d752",
+  "scripts/run_blinded_summary.sh": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2",
+  "scripts/start_continuation.sh": "12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3",
+  "scripts/start_first_pair.sh": "f72511a45dc055367ee95c91a65c8726d837782a7acdb516cc758547f3f55b51",
+  "scripts/start_services.sh": "f8f190c168fb2a30620bc8272e1b781b3f0ae7945a7947869259926b12a4bc41",
+  "scripts/stop_services.sh": "2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c"
+ },
+ "ok": false,
+ "pair_action_decision": {
+  "E1": {
+   "private_kind": "execute_action",
+   "private_row": 4,
+   "status": "pass"
+  },
+  "E2": {
+   "private_kind": "execute_action",
+   "private_row": 5,
+   "status": "pass"
+  }
+ },
+ "pair_check_plant": {
+  "attempts": [
+   "attempts/digits_mlp__s13000001/F/attempt-01",
+   "attempts/digits_mlp__s13000001/X/attempt-01"
+  ],
+  "attempts_run": 2,
+  "status": "SCIENCE_STOP",
+  "stop_reason": "pair_check:measurement_mismatch"
+ },
+ "pre_deploy_real_root_digests": {
+  "a4_job.py": "caf3b225ddfe3e5e92defa5f21cb7f548dcf5291a2970e084c233c4995d660c0",
+  "a4_start_check.py": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+  "launch_wrapper.py": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713",
+  "lease_runner.py": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596",
+  "scripts/allocation_backstop.py": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872",
+  "scripts/allocation_common.py": "f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c",
+  "scripts/allocation_scope.py": "abbe5a76b8f39e0f0d0e8b4ff782bb19eb61370082c7eeddfd5c6f820b5b8f78",
+  "scripts/durable_copy.py": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1",
+  "scripts/make_publication_list.sh": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62",
+  "scripts/pair_hours_watchdog.py": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1",
+  "scripts/resume_after_stop.sh": "0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69",
+  "scripts/run_audit.sh": "b711be1304fb50739f8af46bd0148b335700bff2b3db8b19c6afbdd7ce23d752",
+  "scripts/run_blinded_summary.sh": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2",
+  "scripts/start_continuation.sh": "12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3",
+  "scripts/start_first_pair.sh": "f72511a45dc055367ee95c91a65c8726d837782a7acdb516cc758547f3f55b51",
+  "scripts/start_services.sh": "f8f190c168fb2a30620bc8272e1b781b3f0ae7945a7947869259926b12a4bc41",
+  "scripts/stop_services.sh": "2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c"
+ },
+ "publication_check": {
+  "content_hits": 0,
+  "entries": 121,
+  "entry_problems": 0,
+  "observed_entry_matches_lease_record": true,
+  "outcome_values_checked": 74,
+  "sealed_violations": 0
+ },
+ "real_harness_audit": {
+  "campaigns": 2,
+  "cpu_hours": 27.563274,
+  "fits_planned": 30,
+  "fits_used": 30,
+  "starts": 1,
+  "status": "COMPLETE"
+ },
+ "rehearsal_parts": {
+  "checks_with_any_replaced_part": [
+   "00a2_clientdeps_tamper_refused_returncode",
+   "00a_no_service_record_returncode",
+   "00b_start_services_a_returncode",
+   "00c_one_of_two_service_records_returncode",
+   "00d_dead_service_process_returncode",
+   "00e_stop_services_a_returncode",
+   "00f_start_services_main_returncode",
+   "01_first_pair_returncode",
+   "02_resume_first_pair_returncode",
+   "03_resume_full_early_returncode",
+   "03b_continuation_without_first_pair_copy_returncode",
+   "04_continuation_returncode",
+   "05b_audit_local_commit_refused_returncode",
+   "06a_audit_initial_refused_returncode",
+   "06b_audit_initial_exact_complete_returncode",
+   "06c_audit_interrupted_cpu_budget_returncode",
+   "06d_audit_repeat_fits_refused_returncode",
+   "06e_audit_repeat_state_only_admitted_returncode",
+   "06f2_second_whole_audit_repeat_refused_returncode",
+   "06f_audit_repeat_admitted_returncode",
+   "06g_audit_repeat_cpu_refused_returncode",
+   "06h_audit_repeat_zero_fits_code_bound_returncode",
+   "06i_audit_missing_thread_refused_returncode",
+   "06j_audit_bad_cache_refused_returncode",
+   "06k_audit_real_harness_one_start_returncode",
+   "07_publication_list_returncode",
+   "07_summary_returncode",
+   "08_stop_services_main_returncode",
+   "09a_start_services_descendant_returncode",
+   "09b_descendant_hang_returncode",
+   "11a_audit_copyB_one_byte_mismatch_returncode",
+   "11b_audit_copyB_returncode",
+   "11c_summary_copyB_returncode",
+   "11d_publication_list_copyB_returncode",
+   "audit_bad_cache_digest_refused",
+   "audit_copyB_complete_without_record_rewrite",
+   "audit_copyB_one_byte_mismatch_refused",
+   "audit_initial_below_plan_refused",
+   "audit_initial_exact_plan_complete",
+   "audit_interrupted_records_and_state",
+   "audit_local_only_commit_refused",
+   "audit_missing_thread_pin_refused",
+   "audit_real_harness_one_start_complete",
+   "audit_records_complete_after_interrupted_repeat",
+   "audit_repeat_cpu_bound_refused",
+   "audit_repeat_refused_remaining_fits",
+   "audit_repeat_state_only_admitted",
+   "audit_repeat_zero_fits_uses_code_constant",
+   "audit_seal_written",
+   "audit_second_whole_audit_repeat_refused",
+   "batch_result_records_pair_hours_before",
+   "clientdeps_tamper_refused_before_services",
+   "continuation_four_campaigns",
+   "continuation_inactive_key_openml_skip",
+   "continuation_lost_proposer_one_retry",
+   "continuation_noop_edit_precondition",
+   "continuation_pair_hours_before_includes_earlier_jobs",
+   "continuation_refused_without_first_pair_copy",
+   "continuation_start_check_receipt",
+   "copy_b_final_list_verified",
+   "durable_final_list_after_continuation",
+   "fake_proposer_identity",
+   "first_pair_attempt_layout",
+   "first_pair_batch_result",
+   "first_pair_copy_verified_both_sides",
+   "first_pair_pair_hours_before_recorded",
+   "forecast_digests_file_metadata_only",
+   "forecast_digests_returncode",
+   "lease_release_records_guardian_end",
+   "limit_hit_ack_does_not_release",
+   "limit_hit_halts_batch",
+   "no_writes_under_real_root",
+   "observed_restored_after_audit_exact",
+   "observed_restored_after_audit_interrupt",
+   "observed_restored_after_audit_repeat",
+   "observed_restored_after_continuation",
+   "observed_restored_after_first_pair",
+   "observed_restored_after_forecast_digests",
+   "observed_restored_after_pair_plant",
+   "observed_restored_after_resume_first",
+   "pair_check_measurement_mismatch_planted",
+   "pins_and_wrappers_unchanged",
+   "pins_restored_after_real_audit_from_first_pair_scope",
+   "planted_dead_service_process_refused",
+   "planted_descendant_limit_enforced",
+   "planted_no_service_record_refused",
+   "planted_one_of_two_service_records_refused",
+   "planted_start_services_records",
+   "planted_start_services_records_main",
+   "planted_stop_services_records",
+   "publication_entries_digest_metadata_only",
+   "publication_list_copyB_works_from_another_path",
+   "publication_no_outcome_value_by_content",
+   "publication_no_sealed_files",
+   "publication_terminal_records_digests_only",
+   "real_audit_worker_used_for_one_start",
+   "real_manager_client_campaigns_used",
+   "real_manager_client_http_posts_observed",
+   "resume_allowed_at_10_unverified_pairs",
+   "resume_first_pair_kept_campaign_terminals",
+   "resume_first_pair_no_next_start",
+   "resume_first_pair_pair_hours_before_monotone",
+   "resume_first_start_check_receipt",
+   "resume_full_before_continuation_refused",
+   "resume_refused_more_than_10_unverified_pairs",
+   "second_campaign_service_loss_retry",
+   "stop_services_records_written",
+   "summary_copyB_works_from_another_path",
+   "summary_degenerate_or_no_n",
+   "used_root_without_pair_hours_before_refused"
+  ],
+  "real_audit_worker": {
+   "checks": [
+    "audit_real_harness_one_start_complete"
+   ],
+   "note": "one start audited by the real harness_runner",
+   "runs": [
+    {
+     "audit_runner": "real_harness_runner",
+     "kind": "audit",
+     "out_dir": "/var/tmp/pbc-20261217-48-add6-v9full-a1/root/audit/test-job-27-audit-real/out"
+    }
+   ],
+   "used": true
+  },
+  "real_manager_and_client_loopback": {
+   "campaigns": [
+    {
+     "arm": "F",
+     "attempt": 1,
+     "campaign_id": "digits_mlp__s13000001",
+     "client": "real_langchain_openai_client",
+     "kind": "campaign",
+     "manager": "real_langgraph_manager_client",
+     "reason": "clean_case_real_manager",
+     "tokenizers": "real",
+     "worker": "scripted_config_metric_worker"
+    },
+    {
+     "arm": "X",
+     "attempt": 2,
+     "campaign_id": "digits_mlp__s13000001",
+     "client": "real_langchain_openai_client",
+     "kind": "campaign",
+     "manager": "real_langgraph_manager_client",
+     "reason": "clean_case_real_manager",
+     "tokenizers": "real",
+     "worker": "scripted_config_metric_worker"
+    },
+    {
+     "arm": "F",
+     "attempt": 1,
+     "campaign_id": "digits_mlp__s13000001",
+     "client": "real_langchain_openai_client",
+     "kind": "campaign",
+     "manager": "real_langgraph_manager_client",
+     "reason": "clean_case_real_manager",
+     "tokenizers": "real",
+     "worker": "scripted_config_metric_worker"
+    },
+    {
+     "arm": "F",
+     "attempt": 1,
+     "campaign_id": "digits_mlp__s13000001",
+     "client": "real_langchain_openai_client",
+     "kind": "campaign",
+     "manager": "real_langgraph_manager_client",
+     "reason": "clean_case_real_manager",
+     "tokenizers": "real",
+     "worker": "scripted_config_metric_worker"
+    },
+    {
+     "arm": "X",
+     "attempt": 1,
+     "campaign_id": "digits_mlp__s13000001",
+     "client": "real_langchain_openai_client",
+     "kind": "campaign",
+     "manager": "real_langgraph_manager_client",
+     "reason": "clean_case_real_manager",
+     "tokenizers": "real",
+     "worker": "scripted_config_metric_worker"
+    }
+   ],
+   "http_posts": 82,
+   "http_status_counts": {
+    "200": 81,
+    "500": 1
+   },
+   "note": "real A._manager + real langchain_openai client against loopback_proposer wherever no scripted proposal was needed (clean F/X and limit/pair cases)",
+   "used": true
+  },
+  "replaced_parts": {
+   "fake_audit_runner": {
+    "checks": [
+     "06a_audit_initial_refused_returncode",
+     "06b_audit_initial_exact_complete_returncode",
+     "06c_audit_interrupted_cpu_budget_returncode",
+     "06d_audit_repeat_fits_refused_returncode",
+     "06e_audit_repeat_state_only_admitted_returncode",
+     "06f2_second_whole_audit_repeat_refused_returncode",
+     "06f_audit_repeat_admitted_returncode",
+     "06g_audit_repeat_cpu_refused_returncode",
+     "06h_audit_repeat_zero_fits_code_bound_returncode",
+     "06i_audit_missing_thread_refused_returncode",
+     "06j_audit_bad_cache_refused_returncode",
+     "06k_audit_real_harness_one_start_returncode"
+    ],
+    "note": "all audit checks except the real harness one start use the deterministic fake audit runner",
+    "runs": 5
+   },
+   "loopback_proposer_stub_sidecar_fake_nvidia_smi": {
+    "checks": [
+     "00a2_clientdeps_tamper_refused_returncode",
+     "00a_no_service_record_returncode",
+     "00b_start_services_a_returncode",
+     "00c_one_of_two_service_records_returncode",
+     "00d_dead_service_process_returncode",
+     "00e_stop_services_a_returncode",
+     "00f_start_services_main_returncode",
+     "01_first_pair_returncode",
+     "02_resume_first_pair_returncode",
+     "03_resume_full_early_returncode",
+     "03b_continuation_without_first_pair_copy_returncode",
+     "04_continuation_returncode",
+     "05b_audit_local_commit_refused_returncode",
+     "06a_audit_initial_refused_returncode",
+     "06b_audit_initial_exact_complete_returncode",
+     "06c_audit_interrupted_cpu_budget_returncode",
+     "06d_audit_repeat_fits_refused_returncode",
+     "06e_audit_repeat_state_only_admitted_returncode",
+     "06f2_second_whole_audit_repeat_refused_returncode",
+     "06f_audit_repeat_admitted_returncode",
+     "06g_audit_repeat_cpu_refused_returncode",
+     "06h_audit_repeat_zero_fits_code_bound_returncode",
+     "06i_audit_missing_thread_refused_returncode",
+     "06j_audit_bad_cache_refused_returncode",
+     "06k_audit_real_harness_one_start_returncode",
+     "07_publication_list_returncode",
+     "07_summary_returncode",
+     "08_stop_services_main_returncode",
+     "09a_start_services_descendant_returncode",
+     "09b_descendant_hang_returncode",
+     "11a_audit_copyB_one_byte_mismatch_returncode",
+     "11b_audit_copyB_returncode",
+     "11c_summary_copyB_returncode",
+     "11d_publication_list_copyB_returncode",
+     "audit_bad_cache_digest_refused",
+     "audit_copyB_complete_without_record_rewrite",
+     "audit_copyB_one_byte_mismatch_refused",
+     "audit_initial_below_plan_refused",
+     "audit_initial_exact_plan_complete",
+     "audit_interrupted_records_and_state",
+     "audit_local_only_commit_refused",
+     "audit_missing_thread_pin_refused",
+     "audit_real_harness_one_start_complete",
+     "audit_records_complete_after_interrupted_repeat",
+     "audit_repeat_cpu_bound_refused",
+     "audit_repeat_refused_remaining_fits",
+     "audit_repeat_state_only_admitted",
+     "audit_repeat_zero_fits_uses_code_constant",
+     "audit_seal_written",
+     "audit_second_whole_audit_repeat_refused",
+     "batch_result_records_pair_hours_before",
+     "clientdeps_tamper_refused_before_services",
+     "continuation_four_campaigns",
+     "continuation_inactive_key_openml_skip",
+     "continuation_lost_proposer_one_retry",
+     "continuation_noop_edit_precondition",
+     "continuation_pair_hours_before_includes_earlier_jobs",
+     "continuation_refused_without_first_pair_copy",
+     "continuation_start_check_receipt",
+     "copy_b_final_list_verified",
+     "durable_final_list_after_continuation",
+     "fake_proposer_identity",
+     "first_pair_attempt_layout",
+     "first_pair_batch_result",
+     "first_pair_copy_verified_both_sides",
+     "first_pair_pair_hours_before_recorded",
+     "forecast_digests_file_metadata_only",
+     "forecast_digests_returncode",
+     "lease_release_records_guardian_end",
+     "limit_hit_ack_does_not_release",
+     "limit_hit_halts_batch",
+     "no_writes_under_real_root",
+     "observed_restored_after_audit_exact",
+     "observed_restored_after_audit_interrupt",
+     "observed_restored_after_audit_repeat",
+     "observed_restored_after_continuation",
+     "observed_restored_after_first_pair",
+     "observed_restored_after_forecast_digests",
+     "observed_restored_after_pair_plant",
+     "observed_restored_after_resume_first",
+     "pair_check_measurement_mismatch_planted",
+     "pins_and_wrappers_unchanged",
+     "pins_restored_after_real_audit_from_first_pair_scope",
+     "planted_dead_service_process_refused",
+     "planted_descendant_limit_enforced",
+     "planted_no_service_record_refused",
+     "planted_one_of_two_service_records_refused",
+     "planted_start_services_records",
+     "planted_start_services_records_main",
+     "planted_stop_services_records",
+     "publication_entries_digest_metadata_only",
+     "publication_list_copyB_works_from_another_path",
+     "publication_no_outcome_value_by_content",
+     "publication_no_sealed_files",
+     "publication_terminal_records_digests_only",
+     "real_audit_worker_used_for_one_start",
+     "real_manager_client_campaigns_used",
+     "real_manager_client_http_posts_observed",
+     "resume_allowed_at_10_unverified_pairs",
+     "resume_first_pair_kept_campaign_terminals",
+     "resume_first_pair_no_next_start",
+     "resume_first_pair_pair_hours_before_monotone",
+     "resume_first_start_check_receipt",
+     "resume_full_before_continuation_refused",
+     "resume_refused_more_than_10_unverified_pairs",
+     "second_campaign_service_loss_retry",
+     "stop_services_records_written",
+     "summary_copyB_works_from_another_path",
+     "summary_degenerate_or_no_n",
+     "used_root_without_pair_hours_before_refused"
+    ],
+    "note": "loopback_proposer stands in for llama-server/Gemma, stub_sidecar uses FakeLoader, fake nvidia-smi reports L40S memory"
+   },
+   "scripted_config_metric_worker": {
+    "note": "all campaign checks use SeededConfigMetricWorker/OpenMLConfigMetricWorker, not LocalWorker",
+    "used_in_campaign_checks": [
+     "00a2_clientdeps_tamper_refused_returncode",
+     "00a_no_service_record_returncode",
+     "00b_start_services_a_returncode",
+     "00c_one_of_two_service_records_returncode",
+     "00d_dead_service_process_returncode",
+     "00e_stop_services_a_returncode",
+     "00f_start_services_main_returncode",
+     "01_first_pair_returncode",
+     "02_resume_first_pair_returncode",
+     "03_resume_full_early_returncode",
+     "03b_continuation_without_first_pair_copy_returncode",
+     "04_continuation_returncode",
+     "05b_audit_local_commit_refused_returncode",
+     "06a_audit_initial_refused_returncode",
+     "06b_audit_initial_exact_complete_returncode",
+     "06c_audit_interrupted_cpu_budget_returncode",
+     "06d_audit_repeat_fits_refused_returncode",
+     "06e_audit_repeat_state_only_admitted_returncode",
+     "06f2_second_whole_audit_repeat_refused_returncode",
+     "06f_audit_repeat_admitted_returncode",
+     "06g_audit_repeat_cpu_refused_returncode",
+     "06h_audit_repeat_zero_fits_code_bound_returncode",
+     "06i_audit_missing_thread_refused_returncode",
+     "06j_audit_bad_cache_refused_returncode",
+     "06k_audit_real_harness_one_start_returncode",
+     "07_publication_list_returncode",
+     "07_summary_returncode",
+     "08_stop_services_main_returncode",
+     "09a_start_services_descendant_returncode",
+     "09b_descendant_hang_returncode",
+     "11a_audit_copyB_one_byte_mismatch_returncode",
+     "11b_audit_copyB_returncode",
+     "11c_summary_copyB_returncode",
+     "11d_publication_list_copyB_returncode",
+     "audit_bad_cache_digest_refused",
+     "audit_copyB_complete_without_record_rewrite",
+     "audit_copyB_one_byte_mismatch_refused",
+     "audit_initial_below_plan_refused",
+     "audit_initial_exact_plan_complete",
+     "audit_interrupted_records_and_state",
+     "audit_local_only_commit_refused",
+     "audit_missing_thread_pin_refused",
+     "audit_real_harness_one_start_complete",
+     "audit_records_complete_after_interrupted_repeat",
+     "audit_repeat_cpu_bound_refused",
+     "audit_repeat_refused_remaining_fits",
+     "audit_repeat_state_only_admitted",
+     "audit_repeat_zero_fits_uses_code_constant",
+     "audit_seal_written",
+     "audit_second_whole_audit_repeat_refused",
+     "batch_result_records_pair_hours_before",
+     "clientdeps_tamper_refused_before_services",
+     "continuation_four_campaigns",
+     "continuation_inactive_key_openml_skip",
+     "continuation_lost_proposer_one_retry",
+     "continuation_noop_edit_precondition",
+     "continuation_pair_hours_before_includes_earlier_jobs",
+     "continuation_refused_without_first_pair_copy",
+     "continuation_start_check_receipt",
+     "copy_b_final_list_verified",
+     "durable_final_list_after_continuation",
+     "fake_proposer_identity",
+     "first_pair_attempt_layout",
+     "first_pair_batch_result",
+     "first_pair_copy_verified_both_sides",
+     "first_pair_pair_hours_before_recorded",
+     "forecast_digests_file_metadata_only",
+     "forecast_digests_returncode",
+     "lease_release_records_guardian_end",
+     "limit_hit_ack_does_not_release",
+     "limit_hit_halts_batch",
+     "no_writes_under_real_root",
+     "observed_restored_after_audit_exact",
+     "observed_restored_after_audit_interrupt",
+     "observed_restored_after_audit_repeat",
+     "observed_restored_after_continuation",
+     "observed_restored_after_first_pair",
+     "observed_restored_after_forecast_digests",
+     "observed_restored_after_pair_plant",
+     "observed_restored_after_resume_first",
+     "pair_check_measurement_mismatch_planted",
+     "pins_and_wrappers_unchanged",
+     "pins_restored_after_real_audit_from_first_pair_scope",
+     "planted_dead_service_process_refused",
+     "planted_descendant_limit_enforced",
+     "planted_no_service_record_refused",
+     "planted_one_of_two_service_records_refused",
+     "planted_start_services_records",
+     "planted_start_services_records_main",
+     "planted_stop_services_records",
+     "publication_entries_digest_metadata_only",
+     "publication_list_copyB_works_from_another_path",
+     "publication_no_outcome_value_by_content",
+     "publication_no_sealed_files",
+     "publication_terminal_records_digests_only",
+     "real_audit_worker_used_for_one_start",
+     "real_manager_client_campaigns_used",
+     "real_manager_client_http_posts_observed",
+     "resume_allowed_at_10_unverified_pairs",
+     "resume_first_pair_kept_campaign_terminals",
+     "resume_first_pair_no_next_start",
+     "resume_first_pair_pair_hours_before_monotone",
+     "resume_first_start_check_receipt",
+     "resume_full_before_continuation_refused",
+     "resume_refused_more_than_10_unverified_pairs",
+     "second_campaign_service_loss_retry",
+     "stop_services_records_written",
+     "summary_copyB_works_from_another_path",
+     "summary_degenerate_or_no_n",
+     "used_root_without_pair_hours_before_refused"
+    ]
+   },
+   "scripted_manager_for_planted_proposals": {
+    "campaigns": [
+     {
+      "arm": "X",
+      "attempt": 1,
+      "campaign_id": "digits_mlp__s13000001",
+      "client": "none",
+      "kind": "campaign",
+      "manager": "scripted_random_manager",
+      "reason": "scripted_proposal_needed",
+      "tokenizers": "scripted",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "X",
+      "attempt": 1,
+      "campaign_id": "openml_breast_w__s13000009",
+      "client": "none",
+      "kind": "campaign",
+      "manager": "scripted_random_manager",
+      "reason": "scripted_proposal_needed",
+      "tokenizers": "scripted",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "X",
+      "attempt": 2,
+      "campaign_id": "openml_breast_w__s13000009",
+      "client": "none",
+      "kind": "campaign",
+      "manager": "scripted_random_manager",
+      "reason": "scripted_proposal_needed",
+      "tokenizers": "scripted",
+      "worker": "scripted_config_metric_worker"
+     },
+     {
+      "arm": "F",
+      "attempt": 1,
+      "campaign_id": "openml_breast_w__s13000009",
+      "client": "none",
+      "kind": "campaign",
+      "manager": "scripted_random_manager",
+      "reason": "scripted_proposal_needed",
+      "tokenizers": "scripted",
+      "worker": "scripted_config_metric_worker"
+     }
+    ],
+    "checks_using_scripted_proposal_cases": [
+     "01_first_pair_returncode",
+     "second_campaign_service_loss_retry",
+     "first_pair_attempt_layout",
+     "first_pair_batch_result",
+     "04_continuation_returncode",
+     "continuation_four_campaigns",
+     "continuation_lost_proposer_one_retry",
+     "continuation_noop_edit_precondition",
+     "continuation_inactive_key_openml_skip"
+    ]
+   }
+  }
+ },
+ "resume_full_early_refusal": "3/site-packages/scipy/__init__.py\"}, \"module_versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-48-add6-v9full-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7\"}\nSTOP: full resume refused: continuation has not been started (no passing continuation start-check receipt)\n",
+ "scripted_cases": {
+  "detail": {
+   "F": {
+    "inactive_trials": [
+     3
+    ],
+    "noop_trials": [
+     2
+    ]
+   },
+   "X": {
+    "inactive_trials": [
+     3
+    ],
+    "noop_trials": [
+     2
+    ]
+   }
+  },
+  "inactive_ok": true,
+  "lost_proposer": {
+   "attempt1": "INFRASTRUCTURE_STOP",
+   "attempt2": "COMPLETE"
+  },
+  "noop_ok": true
+ },
+ "shim_usage": {
+  "audit_rows": 6,
+  "campaign_rows": 9,
+  "fake_audit_runs": 5,
+  "proposer_posts": 82,
+  "proposer_statuses": {
+   "200": 81,
+   "500": 1
+  },
+  "real_audit_runs": 1,
+  "real_manager_campaigns": 5,
+  "scripted_manager_campaigns": 4
+ },
+ "started_utc": "2026-12-17T13:36:49Z",
+ "summary_status": "MISSING",
+ "task": "compute/20261217-42-root-rehearsal",
+ "test_copy_digests": {
+  "a4_job.py": "caf3b225ddfe3e5e92defa5f21cb7f548dcf5291a2970e084c233c4995d660c0",
+  "a4_start_check.py": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124",
+  "launch_wrapper.py": "464806b7f6b3cec9fd3f4f5d4502311c838036c2231ff40a2ecbc4dc721ce0c7",
+  "lease_runner.py": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596",
+  "scripts/allocation_backstop.py": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872",
+  "scripts/allocation_common.py": "f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c",
+  "scripts/allocation_scope.py": "abbe5a76b8f39e0f0d0e8b4ff782bb19eb61370082c7eeddfd5c6f820b5b8f78",
+  "scripts/durable_copy.py": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1",
+  "scripts/make_publication_list.sh": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62",
+  "scripts/pair_hours_watchdog.py": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1",
+  "scripts/resume_after_stop.sh": "0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69",
+  "scripts/run_audit.sh": "b711be1304fb50739f8af46bd0148b335700bff2b3db8b19c6afbdd7ce23d752",
+  "scripts/run_blinded_summary.sh": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2",
+  "scripts/start_continuation.sh": "12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3",
+  "scripts/start_first_pair.sh": "f72511a45dc055367ee95c91a65c8726d837782a7acdb516cc758547f3f55b51",
+  "scripts/start_services.sh": "f8f190c168fb2a30620bc8272e1b781b3f0ae7945a7947869259926b12a4bc41",
+  "scripts/stop_services.sh": "2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c"
+ },
+ "test_pins_scenarios": {
+  "full_cpu_stop_sha256": "63d75a076624c513ed5be5c10650dec3491a3abe12481f60deec0aff8e88df6e",
+  "full_initial_sha256": "47e5bf2d1c530c510d85f1055168284e94fc91563a865cb50d52e44c97e124a8",
+  "full_limit5_sha256": "a5d76c949dd858467e7bb90f4985a956e13ead54a9c8accb87fb9c4a1c5da4a7",
+  "full_limit60_sha256": "be9fc82d28efbfbe181d847586805d34d5d310470bdaf124cd56a16cff47c97e",
+  "full_repeat_admitted_sha256": "0a8773188b55a5406396d9a9b2b147ddee973a1d03a9328de88909501a7bbaff",
+  "full_repeat_cpu_refused_sha256": "0a8773188b55a5406396d9a9b2b147ddee973a1d03a9328de88909501a7bbaff",
+  "full_repeat_fits_refused_sha256": "be9fc82d28efbfbe181d847586805d34d5d310470bdaf124cd56a16cff47c97e",
+  "full_repeat_state_admitted_sha256": "0a8773188b55a5406396d9a9b2b147ddee973a1d03a9328de88909501a7bbaff",
+  "full_second_repeat_refused_sha256": "4f9fd48429312d3f9082201532213a038e0a781248f0b55cdc5632c428acbd62",
+  "note": "test pins only; limits varied to exercise Local-21 initial refusal, exact-plan completion, CPU-budget interruption, and interrupted-repeat admission; real root pins remain ceiling 2240/40 (plan 1680/30)"
+ }
+}

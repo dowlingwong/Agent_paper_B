@@ -1,0 +1,31 @@
+{
+ "checks": {
+  "limit_record_read": {
+   "detail": {
+    "local_exists": true,
+    "root_exists": true,
+    "source": "root"
+   },
+   "ok": true
+  },
+  "planted_descendant_limit_enforced": {
+   "detail": {
+    "actions": [],
+    "jobs": 0,
+    "local_dir": "/dev/shm/pbc-a4-wd-gpx1utt5",
+    "planted": {},
+    "rc": 79,
+    "source": "root",
+    "status": "limit_enforced"
+   },
+   "ok": false
+  },
+  "start_services": {
+   "detail": {
+    "watchdog_margin": 50.0
+   },
+   "ok": true
+  }
+ },
+ "ok": false
+}

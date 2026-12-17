@@ -1,0 +1,44 @@
+{
+ "checks": {
+  "limit_record_read": {
+   "detail": {
+    "local_exists": true,
+    "root_exists": true,
+    "source": "root"
+   },
+   "ok": true
+  },
+  "planted_descendant_limit_enforced": {
+   "detail": {
+    "actions": [
+     "TERM_wrapper",
+     "TERM_descendant:730975",
+     "TERM_descendant:730994",
+     "TERM_descendant:730995",
+     "KILL_descendant:730975",
+     "KILL_wrapper_after_grace",
+     "KILL_descendant:730994",
+     "KILL_descendant:730995"
+    ],
+    "jobs": 1,
+    "local_dir": "/dev/shm/pbc-a4-wd-347thxxz",
+    "planted": {
+     "pid": 730995,
+     "start_ticks": 664547449,
+     "state": "R"
+    },
+    "rc": -9,
+    "source": "root",
+    "status": "limit_enforced"
+   },
+   "ok": true
+  },
+  "start_services": {
+   "detail": {
+    "watchdog_margin": 50.0
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}

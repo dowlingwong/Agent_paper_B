@@ -1,0 +1,4 @@
+PASS start_services
+PASS limit_record_read
+FAIL planted_descendant_limit_enforced {'rc': 79, 'source': 'root', 'status': 'limit_enforced', 'actions': [], 'jobs': 0, 'planted': {}, 'local_dir': '/dev/shm/pbc-a4-wd-gpx1utt5'}
+{"ok": false, "failed": ["planted_descendant_limit_enforced"]}

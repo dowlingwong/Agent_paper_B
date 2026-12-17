@@ -1,0 +1,84 @@
+{
+ "checks": {
+  "all_services_gone_at_cutoff": {
+   "detail": {
+    "gone": {
+     "backstop": true,
+     "proposer": true,
+     "sidecar": true,
+     "watchdog": true,
+     "worker": true
+    }
+   },
+   "ok": true
+  },
+  "fault_persist_expected_end_state": {
+   "detail": {
+    "cutoff_ended_all": true,
+    "limit_root": null,
+    "root_limit_status": null,
+    "survivors_named": false,
+    "unknown_processes": false
+   },
+   "ok": true
+  },
+  "start_services": {
+   "detail": {
+    "watchdog": 731749
+   },
+   "ok": true
+  },
+  "start_services_scope_short": {
+   "detail": {
+    "record": {
+     "allowed_pair_hours": 0.0022222222222222222,
+     "args": [],
+     "cut_seconds": 1.2000000000000002,
+     "host": "deepthought2",
+     "margin_seconds": 3.0,
+     "pid": 731720,
+     "root": "/var/tmp/pbc-20261217-48-add7-exit-fault-a1/root",
+     "runtime_max_sec": "6.8",
+     "schema": "paperb_a4_allocation_scope/v1",
+     "script": "/var/tmp/pbc-20261217-48-add7-exit-fault-a1/root/scripts/start_services.sh",
+     "seconds": 6.8,
+     "started_epoch": 1797515649.5819762,
+     "started_utc": "2026-12-17T13:54:09Z",
+     "systemd_run": "/usr/bin/systemd-run",
+     "task": "compute/20261217-48",
+     "unit": "pbc-a4-start_services-20261217T135409Z-731720.scope",
+     "unit_requested": "pbc-a4-start_services-20261217T135409Z-731720",
+     "used_before_hours": 0.0
+    }
+   },
+   "ok": true
+  },
+  "worker_heartbeat_stopped_at_cutoff": {
+   "detail": {
+    "alive": false,
+    "cutoff_start_scope": 1797515656.3819761,
+    "cutoff_worker": 1797515655.8006666,
+    "final_cutoff": 1797515656.3819761,
+    "last": {
+     "cpu": 5.60527201,
+     "epoch": 1797515655.945543,
+     "pid": 731770
+    },
+    "wpid": 731770
+   },
+   "ok": true
+  },
+  "worker_started_in_scope": {
+   "detail": {
+    "hb": {
+     "cpu": 0.134535416,
+     "epoch": 1797515650.457365,
+     "pid": 731770
+    },
+    "pid": 731770
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}

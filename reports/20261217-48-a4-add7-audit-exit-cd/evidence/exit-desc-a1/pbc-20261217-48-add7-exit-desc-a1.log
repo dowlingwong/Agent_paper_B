@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/exit_descendant.py", line 33, in <module>
+    if p.is_file() and p.suffix in (".sh",".py",".json"):
+  File "/usr/lib64/python3.9/pathlib.py", line 1384, in is_file
+    return S_ISREG(self.stat().st_mode)
+  File "/usr/lib64/python3.9/pathlib.py", line 1160, in stat
+    return self._accessor.stat(self)
+PermissionError: [Errno 13] Permission denied: '/var/tmp/pbc-20261217-48-add7-exit-desc-a1/base/root/src/docs/r1/reports/tasl_chain_20261122/captures/tasl7_cpu_stability_20261126/validation/runs_validation/s000_baseline/code/data'

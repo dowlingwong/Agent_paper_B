@@ -1,0 +1,144 @@
+{
+ "checks": {
+  "all_plant_processes_gone_at_cutoff": {
+   "detail": {
+    "gone": {
+     "busy": true,
+     "fit": true,
+     "guard": true,
+     "runner": true
+    },
+    "pids": {
+     "busy": 721183,
+     "fit": 721182,
+     "guard": 721181,
+     "runner": 721180
+    }
+   },
+   "ok": true
+  },
+  "busy_child_cpu_within_allowance": {
+   "detail": {
+    "allowance": 8.0,
+    "cpu": 7.751469707
+   },
+   "ok": true
+  },
+  "busy_heartbeat_stopped_at_cutoff": {
+   "detail": {
+    "cutoff_epoch": 1797515500.8663645,
+    "last": {
+     "cpu": 7.751469707,
+     "epoch": 1797515500.9382474,
+     "pid": 721183
+    }
+   },
+   "ok": true
+  },
+  "cutoff_scope_record": {
+   "detail": {
+    "record": {
+     "allowed_audit_seconds": 8.0,
+     "allowed_pair_hours": 0.0022222222222222222,
+     "args": [
+      "test-audit-cutoff",
+      "--forecast-digests-commit",
+      "0000000000000000000000000000000000000000:reports/x.json"
+     ],
+     "audit_cpu_hours_limit": 0.0022222222222222222,
+     "cut_seconds": 0.0,
+     "host": "deepthought2",
+     "margin_seconds": 0.0,
+     "mode": "audit",
+     "pid": 721166,
+     "prior_audit_dir": null,
+     "root": "/var/tmp/pbc-20261217-48-add7-audit-plant-a1/cutoff",
+     "runtime_max_sec": "8",
+     "schema": "paperb_a4_allocation_scope/v1",
+     "script": "/var/tmp/pbc-20261217-48-add7-audit-plant-a1/cutoff/scripts/run_audit.sh",
+     "seconds": 8.0,
+     "started_epoch": 1797515492.8663645,
+     "started_utc": "2026-12-17T13:51:32Z",
+     "systemd_run": "/usr/bin/systemd-run",
+     "task": "compute/20261217-48",
+     "unit": "pbc-a4-run_audit-20261217T135132Z-721166.scope",
+     "unit_requested": "pbc-a4-run_audit-20261217T135132Z-721166",
+     "used_audit_cpu_seconds": 0.0,
+     "used_before_hours": 0.0
+    }
+   },
+   "ok": true
+  },
+  "exhausted_allowance_refused_before_fit": {
+   "detail": {
+    "rc": 2,
+    "stderr": "STOP: audit allocation scope refused: no audit CPU allowance left (limit_hours=0.0022222222222222222 used_seconds=8.0 remaining=0.0)\n",
+    "stub": false
+   },
+   "ok": true
+  },
+  "no_scope_left_over": {
+   "detail": {
+    "state": "inactive",
+    "unit": "pbc-a4-run_audit-20261217T135132Z-721166.scope"
+   },
+   "ok": true
+  },
+  "plant_armed_and_busy": {
+   "detail": {
+    "armed": true,
+    "hb_at_arm": {
+     "cpu": 0.021773528,
+     "epoch": 1797515493.1837168,
+     "pid": 721183
+    },
+    "pids": {
+     "busy": 721183,
+     "fit": 721182,
+     "guard": 721181,
+     "runner": 721180
+    }
+   },
+   "ok": true
+  },
+  "repeat_scope_seconds_minus_used": {
+   "detail": {
+    "rc": 0,
+    "record": {
+     "allowed_audit_seconds": 8.0,
+     "allowed_pair_hours": 0.0022222222222222222,
+     "args": [
+      "test-audit-repeat",
+      "--forecast-digests-commit",
+      "0000000000000000000000000000000000000000:reports/x.json",
+      "--prior-audit-dir",
+      "/var/tmp/pbc-20261217-48-add7-audit-plant-a1/repeat/audit/prior-audit"
+     ],
+     "audit_cpu_hours_limit": 0.0022222222222222222,
+     "cut_seconds": 0.0,
+     "host": "deepthought2",
+     "margin_seconds": 0.0,
+     "mode": "audit",
+     "pid": 722795,
+     "prior_audit_dir": "/var/tmp/pbc-20261217-48-add7-audit-plant-a1/repeat/audit/prior-audit",
+     "root": "/var/tmp/pbc-20261217-48-add7-audit-plant-a1/repeat",
+     "runtime_max_sec": "5",
+     "schema": "paperb_a4_allocation_scope/v1",
+     "script": "/var/tmp/pbc-20261217-48-add7-audit-plant-a1/repeat/scripts/run_audit.sh",
+     "seconds": 5.0,
+     "started_epoch": 1797515503.9266179,
+     "started_utc": "2026-12-17T13:51:43Z",
+     "systemd_run": "/usr/bin/systemd-run",
+     "task": "compute/20261217-48",
+     "unit": "pbc-a4-run_audit-20261217T135143Z-722795.scope",
+     "unit_requested": "pbc-a4-run_audit-20261217T135143Z-722795",
+     "used_audit_cpu_seconds": 3.0,
+     "used_before_hours": 3.0
+    },
+    "stderr": ""
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}

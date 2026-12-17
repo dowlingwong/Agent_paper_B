@@ -1,0 +1,7 @@
+PASS start_services
+PASS start_services_scope_short
+PASS worker_started_in_scope
+PASS worker_heartbeat_stopped_at_cutoff
+PASS all_services_gone_at_cutoff
+PASS fault_persist_expected_end_state
+{"ok": true, "failed": []}

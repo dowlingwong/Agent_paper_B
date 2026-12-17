@@ -1,0 +1,9 @@
+PASS cutoff_scope_record
+PASS plant_armed_and_busy
+PASS all_plant_processes_gone_at_cutoff
+PASS busy_heartbeat_stopped_at_cutoff
+PASS busy_child_cpu_within_allowance
+PASS no_scope_left_over
+PASS repeat_scope_seconds_minus_used
+PASS exhausted_allowance_refused_before_fit
+{"ok": true, "failed": []}
