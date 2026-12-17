@@ -327,6 +327,7 @@ class SnapshotRecorder:
     _pending: dict[str, Any] | None = None
     _post_decision_state: str | None = None
     _trial_configs: list[dict[str, Any]] = field(default_factory=list)
+    controller_stopped: bool = False
 
     # ---- harness hook -----------------------------------------------------
     def __call__(self, ctx: SnapshotContext) -> None:
@@ -352,11 +353,24 @@ class SnapshotRecorder:
                 controller_calls_at_e1=self._controller_calls,
             )
             return
-        # E2 must not overwrite the E1 state; the E2 decision and the verify runs use the
-        # E1 capture (the only deliberate update is the budget's llm_calls).
-        if self._trial is None:
-            raise SnapshotStop(f"hook {ctx.epoch} arrived before an E1 state")
         if ctx.epoch == "E2":
+            # A proposal rejected before the E1 hook (parse/precondition failure) reaches
+            # E2 without an E1 snapshot state.  The harness still passes the pre-trial
+            # incumbent snapshot and ledger prefix; capture that state here so a rejected
+            # trial is recorded rather than turned into a STOP or paired with a stale trial.
+            if self._trial is None or self._trial.trial_id != str(ctx.trial_id):
+                incumbent = (_files_config(ctx.incumbent_snapshot.contents)
+                             if ctx.incumbent_snapshot is not None else {})
+                self._controller_state_at_hook = controller_state_sha256(ctx.controller)
+                self._trial = _TrialState(
+                    trial_id=str(ctx.trial_id),
+                    incumbent_config=incumbent,
+                    config_sha256=config_sha256(incumbent),
+                    controller_state_sha256=controller_state_sha256(ctx.controller),
+                    last_kept_trial_index=_last_kept_trial_index(list(ctx.ledger_prefix)),
+                    llm_calls=int(getattr(ctx.compute_budget, "llm_calls", 0)),
+                    controller_calls_at_e1=self._controller_calls,
+                )
             # Capture the configuration the worker actually executed for this trial.  The
             # ledger decides whether it was kept; this list is the G1 record G7's summary and
             # G6's per-keep audits are built from (never a recomputed edit chain).
@@ -366,6 +380,10 @@ class SnapshotRecorder:
                 decision=_decision_text(getattr(ctx.provisional, "decision", None)),
                 config=live, w=int(self.count),
             )
+            return
+        # No other epoch may run before an E1 state exists.
+        if self._trial is None:
+            raise SnapshotStop(f"hook {ctx.epoch} arrived before an E1 state")
 
     def observe_budget(self, budget: Any, *, where: str) -> None:
         """Record the exact budget and check charged-run parity at the charge."""
@@ -397,8 +415,11 @@ class SnapshotRecorder:
     def config_by_trial(self) -> dict[int, dict[str, Any]]:
         return {int(row["budget_index"]): dict(row) for row in self._trial_configs}
 
-    def note_decision(self, epoch: str, action: str, controller: Any | None = None) -> None:
+    def note_decision(self, epoch: str, action: str, controller: Any | None = None,
+                      mask: Mapping[str, bool] | None = None) -> None:
         self._controller_calls += 1
+        if epoch == "E0" and action == "stop" and (mask is None or bool(mask.get("stop"))):
+            self.controller_stopped = True
         if self._trial is not None and epoch in ("E1", "E2"):
             self._trial.pending_action = action
         if epoch in ("E1", "E2"):
@@ -796,7 +817,8 @@ class RecordingController:
 
     def decide(self, view: Any, mask: Mapping[str, bool]) -> Any:
         decision = self._inner.decide(view, mask)
-        self.recorder.note_decision(str(view.epoch), str(decision.action), controller=self._inner)
+        self.recorder.note_decision(str(view.epoch), str(decision.action), controller=self._inner,
+                                    mask=mask)
         return decision
 
     def __getattr__(self, name: str) -> Any:
