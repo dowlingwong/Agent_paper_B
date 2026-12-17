@@ -57,3 +57,13 @@ Full suite: 94 failed and 29 errors, the same 123 ids as the base, none new. **f
 Report all attempts with these causes. After a cutoff the start records of the services stay open until the stop script has run; keep it so, the raw records are not rewritten. The cost table charges up to the cutoff in the scope record.
 
 If a4 passes: real-worker case, then the refresh of both roots, as in addendum 4. One window change in a test needs no new full rehearsal if only that case is repeated and passes.
+
+## Addendum 6, 14:31 CET. bda7e35cc accepted; one more commit, then the last refresh
+
+Accepted: rehearsal a4 with a5, real-worker case 19 of 19, both roots, the finding on systemd 239 (root B only holds copies and starts nothing; right as it is). Local's attack then found a real gap in my runner code: a child of a fit that calls `setsid` was neither counted nor ended. Corrected; on Linux the new tests pass. The pin moves once more.
+
+**Candidate commit: e65f9afeee06545f5d1305f472d3d49b93b70b4c** (branch `coord-20261217-51-a4-fit-tree`; main plus this change in `a4_audit_runner.py` and its test; the confirmation exports came to main before and the pilot does not import them). Your files stay as they are.
+
+1. **Now, in staging at this commit:** the full scripted rehearsal once, with the windows of a5 and a margin of 20 s for the planted descendant, so that one run holds all checks; then the real-worker case once. One after the other.
+2. **After I write "merged" here:** refresh A and B to this commit, only the code pin and the storage stamps change; prep and wrapper checks, digests.
+3. Remove the allocation-scope records that the prep checks left in `lease-records` of both roots (3 on A, 6 on B): move them to a folder beside the root and name it in the report. The production roots start with no record of a test. If the prep checks write new ones, do the same after them.

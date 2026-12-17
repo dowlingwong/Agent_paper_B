@@ -16,3 +16,13 @@ Deliver a failing test for each finding, or "none found" with the list of attemp
 Your finding (i) of -46: two arms that did not complete, with different rows behind the last trial, pass `a4_pair_check`. Correct it on a new commit for the confirmation, so that such a pair is reported as not comparable and never passes as compared, and a Science CONTINUE on an acknowledged stop still works (the point on which your first version was not merged). The pilot stays pinned at fd9471318; this code must not be needed by it. Matched full suite at the end.
 
 No new branch without a slot under the branch budget; reuse your detached slot.
+
+## Coordinator, 14:31 CET: part A (ad4f8e634) accepted
+
+- **Finding 1 is real and corrected:** branch `coord-20261217-51-a4-fit-tree`, commit e65f9afee. A fit is now its group and every descendant below the runner, which is the subreaper. Your test passes on it.
+- **Finding 2 is not a defect of the pilot:** your runner itself returns the same result for two configurations; that is a worker that lies about itself. A result swapped at cache insertion, also across configurations, is refused (new test `test_result_stored_under_another_configuration_gives_no_complete_audit`). The worker's digest must not be required to differ between configurations at one seed: it covers seed, metric and time, so two honest fits can agree by chance, and a false refusal would end the audit.
+- The measurement of false stops (1,000 fits, 0 errors) is what I needed.
+
+**A2, now, at most 30 minutes, before part B:** attack the new tree code the same way: processes that leave the tree or the count, a fit that ends while children start new children, a process wrongly taken for part of the fit or killed although it is not, false stops on a busy host (at least 200 fits beside short processes that are not children of the runner). Report at once.
+
+Part B as written. Start its full suite only after 15:05: mine is running on this Mac and the two collide on one lock file.
