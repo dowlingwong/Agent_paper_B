@@ -1,0 +1,21 @@
+{
+ "audit_plan_bytes": 428082,
+ "audit_plan_canonical_sha256": "0b22a6dfda6a0e912db53710e1236c039a15b71a976cae450e1b13139c7e1b7c",
+ "audit_plan_path": "audit-plan.json",
+ "audit_plan_sha256": "2a14fd6d0b7a2fa87c6cf055cc91cf727f2a77267eb4536d87cb7a13053530f7",
+ "audit_records_bytes": 649621,
+ "audit_records_path": "out/audit_records.json",
+ "audit_records_sha256": "425b403250e32144a86f49dcfdf4cdfcd37213db17ba41fdcc54b8d90b54ba21",
+ "audit_sums_bytes": 251,
+ "audit_sums_path": "out/SHA256SUMS",
+ "audit_sums_sha256": "b4833c34efc0e2f2c574f75bd05e1096a7ad6fa71e8326ae241d311f490c792e",
+ "constants_path": "docs/r1/reports/d3_g2_20261127/d3_constants.json",
+ "constants_sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+ "created_utc": "2026-12-17T11:39:48Z",
+ "forecast_digests_commit": "012dd2300b7afb4861051fcdfd499bbae741feb0",
+ "forecast_digests_path": "reports/20261217-42-all112-rehearsal/forecast-digests.json",
+ "forecast_digests_sha256": "b5d9289525d5b86be9a1b06f0333ba8fe1bbcddaba7c304665f8f0e51062ac23",
+ "job_id": "test-job-all112-audit",
+ "note": "digests and metadata only; no audit value, metric or outcome is recorded",
+ "schema": "paperb_a4_audit_seal/v1"
+}

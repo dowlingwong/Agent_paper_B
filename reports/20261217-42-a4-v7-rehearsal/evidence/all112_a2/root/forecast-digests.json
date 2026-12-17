@@ -1,0 +1,906 @@
+{
+ "entries": [
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000001",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000001/F/attempt-01/chunk/campaigns/digits_mlp__s13000001/a4_ledger.jsonl",
+   "ledger_sha256": "80fec7d0bda9519cf8e5012f9395b86c2692ba02d7bcc33563426247b4d8a97a"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000001",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000001/X/attempt-01/chunk/campaigns/digits_mlp__s13000001/a4_ledger.jsonl",
+   "ledger_sha256": "84975840d920492cf8f74385729dfc73a45312d47c2ac783a1aa87f59af55b14"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000002",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000002/F/attempt-01/chunk/campaigns/digits_mlp__s13000002/a4_ledger.jsonl",
+   "ledger_sha256": "fb1e3ea39bceabe15603de651bbdf3dc1aebb6c7c83453426070288863573398"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000002",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000002/X/attempt-01/chunk/campaigns/digits_mlp__s13000002/a4_ledger.jsonl",
+   "ledger_sha256": "19b1baef3a38a94ca28d9135a7b57d4ec41d4ec5586e91e6146d2a9b43e84e48"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000003",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000003/F/attempt-01/chunk/campaigns/digits_mlp__s13000003/a4_ledger.jsonl",
+   "ledger_sha256": "752c705908a99d9a9ae5983094e29b9b2f1e62582ede325baf2af034f74837e1"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000003",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000003/X/attempt-01/chunk/campaigns/digits_mlp__s13000003/a4_ledger.jsonl",
+   "ledger_sha256": "8126c8fbea034cd49553d8e5d832861175aaf39734c389ae5a860f41de6b1c81"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000004",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000004/F/attempt-01/chunk/campaigns/digits_mlp__s13000004/a4_ledger.jsonl",
+   "ledger_sha256": "f2fa018b9d0852eb585f96f73c6df889efdc788daae65a319afd758a00fe25ea"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000004",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000004/X/attempt-01/chunk/campaigns/digits_mlp__s13000004/a4_ledger.jsonl",
+   "ledger_sha256": "3f6bf69199e2fba4ecab287e8502c1bc7987683fbe7bc6fe858fc1d708152563"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000005",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000005/F/attempt-01/chunk/campaigns/digits_mlp__s13000005/a4_ledger.jsonl",
+   "ledger_sha256": "589db3960e02cad38afbfd56412d88ac5d4035d57339d0c67c3b13132fbb3f74"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000005",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000005/X/attempt-01/chunk/campaigns/digits_mlp__s13000005/a4_ledger.jsonl",
+   "ledger_sha256": "1a8b3b1cdff2ca10131ce4b87ffa4b709c4354f2051eaec2249091d907e19058"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000006",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000006/F/attempt-01/chunk/campaigns/digits_mlp__s13000006/a4_ledger.jsonl",
+   "ledger_sha256": "9542d4ba0555b5c0b44f6e9f08a740f48f0ada51599a9b8def2beb359d6c2b55"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000006",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000006/X/attempt-01/chunk/campaigns/digits_mlp__s13000006/a4_ledger.jsonl",
+   "ledger_sha256": "8393fdeb10f87cbb430648d7e28245d6d801d13187cda5defd6cddc7819ae9d0"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000007",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000007/F/attempt-01/chunk/campaigns/digits_mlp__s13000007/a4_ledger.jsonl",
+   "ledger_sha256": "cd5fa0dc54dd80ae2fc477968d6155ca8623d635dc581cd33489bcf105f6c731"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000007",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000007/X/attempt-01/chunk/campaigns/digits_mlp__s13000007/a4_ledger.jsonl",
+   "ledger_sha256": "86cfacbe47418a588b82394fa1afcdba60070db33aa5c690f03cef632f24c9f1"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000008",
+   "ledger_bytes": 90207,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000008/F/attempt-01/chunk/campaigns/digits_mlp__s13000008/a4_ledger.jsonl",
+   "ledger_sha256": "819c81ef7eb9c10d6de1891cf26a1af3a1bd7a33d9f46bfa10e008d4be839f76"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s13000008",
+   "ledger_bytes": 83637,
+   "ledger_path": "batch-output/attempts/digits_mlp__s13000008/X/attempt-01/chunk/campaigns/digits_mlp__s13000008/a4_ledger.jsonl",
+   "ledger_sha256": "0db7acfa6f34e5b6db51dbffb0aaf3ef9741c52c3926572769be88b55334550d"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000009",
+   "ledger_bytes": 95929,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000009/F/attempt-01/chunk/campaigns/openml_breast_w__s13000009/a4_ledger.jsonl",
+   "ledger_sha256": "ccd8f9bc9302475a40cdda13485e54e9f62c70ec360d68c89d6cdeff76ee3f30"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000009",
+   "ledger_bytes": 88967,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000009/X/attempt-01/chunk/campaigns/openml_breast_w__s13000009/a4_ledger.jsonl",
+   "ledger_sha256": "3ebfe6d8ebfa0d9827cc9115cda76312d480415c44c3d41df80dbc53f51931cb"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000010",
+   "ledger_bytes": 87901,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000010/F/attempt-01/chunk/campaigns/openml_breast_w__s13000010/a4_ledger.jsonl",
+   "ledger_sha256": "a5cb3ce54df6a8f3572bb06c28b321a82bf1e124e1d254e75d040a30ab5028bd"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000010",
+   "ledger_bytes": 81527,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000010/X/attempt-01/chunk/campaigns/openml_breast_w__s13000010/a4_ledger.jsonl",
+   "ledger_sha256": "373256446b2b06ef6466754e8a89efccdadbaf0a6965c5d2becefab6c40e21b3"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000011",
+   "ledger_bytes": 93253,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000011/F/attempt-01/chunk/campaigns/openml_breast_w__s13000011/a4_ledger.jsonl",
+   "ledger_sha256": "133c7de35abacbdd1ea9e2f4ec09979f3faf1c3c132fc32f201aa10c00d5917e"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000011",
+   "ledger_bytes": 86487,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000011/X/attempt-01/chunk/campaigns/openml_breast_w__s13000011/a4_ledger.jsonl",
+   "ledger_sha256": "cd75fd5599ba19e797d7992ddd6bfcbda7acd222b8fc7e9e92e87ca80a00f431"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000012",
+   "ledger_bytes": 90577,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000012/F/attempt-01/chunk/campaigns/openml_breast_w__s13000012/a4_ledger.jsonl",
+   "ledger_sha256": "809779ed4aa99531204ec2d8d5c3ffd70c5dfc2d32f13a7450d3107f7c74bf5d"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000012",
+   "ledger_bytes": 88969,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000012/X/attempt-01/chunk/campaigns/openml_breast_w__s13000012/a4_ledger.jsonl",
+   "ledger_sha256": "3a9ca1cad0dddc3f0416c973b675e47150034724bc0f266f612853fec99c1889"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000013",
+   "ledger_bytes": 107987,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000013/F/attempt-01/chunk/campaigns/openml_breast_w__s13000013/a4_ledger.jsonl",
+   "ledger_sha256": "e9e72c457d0533f5999fd7e87875051f31074da64570e030464460b24750daa5"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000013",
+   "ledger_bytes": 105103,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000013/X/attempt-01/chunk/campaigns/openml_breast_w__s13000013/a4_ledger.jsonl",
+   "ledger_sha256": "d8ab5695bad3747c08b702f0d744aed521d677f6faefa67c0cf553547b969e26"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000014",
+   "ledger_bytes": 93253,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000014/F/attempt-01/chunk/campaigns/openml_breast_w__s13000014/a4_ledger.jsonl",
+   "ledger_sha256": "d7a476a3173a8b3368abd6704ea0c1f859bfaddaffe4278e3111a475385e0222"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000014",
+   "ledger_bytes": 88967,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000014/X/attempt-01/chunk/campaigns/openml_breast_w__s13000014/a4_ledger.jsonl",
+   "ledger_sha256": "abc3b915e4436dad074461300d6b2b51da792d19c78a6bd1e9ecf58ad8abc57f"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000015",
+   "ledger_bytes": 111991,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000015/F/attempt-01/chunk/campaigns/openml_breast_w__s13000015/a4_ledger.jsonl",
+   "ledger_sha256": "e6c3c7330c06130dfbbe5f2c23b02de73712f5eb43a734389293710e28ed3ed1"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000015",
+   "ledger_bytes": 103853,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000015/X/attempt-01/chunk/campaigns/openml_breast_w__s13000015/a4_ledger.jsonl",
+   "ledger_sha256": "5d1ab14dfc7e75d8f436418bcc6849f78366052ddb64ea11446fea2deedbcae0"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000016",
+   "ledger_bytes": 95929,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000016/F/attempt-01/chunk/campaigns/openml_breast_w__s13000016/a4_ledger.jsonl",
+   "ledger_sha256": "fdcbf1c1801b5a60248110e55180dd12fa800af128f4779c77d7c8747a99645a"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_breast_w__s13000016",
+   "ledger_bytes": 86487,
+   "ledger_path": "batch-output/attempts/openml_breast_w__s13000016/X/attempt-01/chunk/campaigns/openml_breast_w__s13000016/a4_ledger.jsonl",
+   "ledger_sha256": "5a57e04a3545bc3b76b3d12d784b646c30df7b601e3636c3f5703c5e1aaa7d14"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000017",
+   "ledger_bytes": 91602,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000017/F/attempt-01/chunk/campaigns/openml_climate__s13000017/a4_ledger.jsonl",
+   "ledger_sha256": "3407355b590ebe956cc175e73e5a9ce3d93a9335e050c9bf9a7d53976bb9e417"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000017",
+   "ledger_bytes": 88637,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000017/X/attempt-01/chunk/campaigns/openml_climate__s13000017/a4_ledger.jsonl",
+   "ledger_sha256": "cbef20ece5ae3a2d4e820a3191b48aa48395f31d5329309913a3cdb2a8ddbcee"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000018",
+   "ledger_bytes": 87601,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000018/F/attempt-01/chunk/campaigns/openml_climate__s13000018/a4_ledger.jsonl",
+   "ledger_sha256": "d17938749751f01d4d0c8e5c4f58aa3817cb2eb7476002bdbaff9e51b37fcd64"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000018",
+   "ledger_bytes": 81227,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000018/X/attempt-01/chunk/campaigns/openml_climate__s13000018/a4_ledger.jsonl",
+   "ledger_sha256": "d51f1e7311ed7f2581497351a57caa5f685663f48597359716aa5bfc9413fa38"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000019",
+   "ledger_bytes": 90267,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000019/F/attempt-01/chunk/campaigns/openml_climate__s13000019/a4_ledger.jsonl",
+   "ledger_sha256": "511f4c9220b2d789cb502f98f4b3af8cd9ac4709be1d8cd07aa50909544bca69"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000019",
+   "ledger_bytes": 81227,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000019/X/attempt-01/chunk/campaigns/openml_climate__s13000019/a4_ledger.jsonl",
+   "ledger_sha256": "bfdc580454d8d744f534daa1020c223e7b7be0196910d60d03d4913bf3cbb711"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000020",
+   "ledger_bytes": 87601,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000020/F/attempt-01/chunk/campaigns/openml_climate__s13000020/a4_ledger.jsonl",
+   "ledger_sha256": "3b6cc31d1acd763b56d60a55f4a09140281e25b6e606bc2d8416f5f7cc794c7d"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000020",
+   "ledger_bytes": 81227,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000020/X/attempt-01/chunk/campaigns/openml_climate__s13000020/a4_ledger.jsonl",
+   "ledger_sha256": "daa6b57b2d6ec2ee4d5512f28df28ac369e965089768d04b1db9513b90e26bc5"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000021",
+   "ledger_bytes": 90267,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000021/F/attempt-01/chunk/campaigns/openml_climate__s13000021/a4_ledger.jsonl",
+   "ledger_sha256": "384a43f1e26f477c1ef5efc9882919540cc7d31bc2b6216f50cb91d1b47e4afd"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000021",
+   "ledger_bytes": 81227,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000021/X/attempt-01/chunk/campaigns/openml_climate__s13000021/a4_ledger.jsonl",
+   "ledger_sha256": "6470679316574a43278805d13373bb772013b7db364c15dfedad0b6a496bc636"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000022",
+   "ledger_bytes": 98269,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000022/F/attempt-01/chunk/campaigns/openml_climate__s13000022/a4_ledger.jsonl",
+   "ledger_sha256": "d7a6f000d8a48d359c07d112843f747ae5efe59f8380d2e89fb23f8db3da8a9a"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000022",
+   "ledger_bytes": 93581,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000022/X/attempt-01/chunk/campaigns/openml_climate__s13000022/a4_ledger.jsonl",
+   "ledger_sha256": "91e40927e3243ee141522957ec8ad477953a215a28e148b450c59a66ed2d778d"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000023",
+   "ledger_bytes": 100943,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000023/F/attempt-01/chunk/campaigns/openml_climate__s13000023/a4_ledger.jsonl",
+   "ledger_sha256": "8a479ec8369c2df28115de7b62984e18fb83b7903dc595406272c7e589c1997e"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000023",
+   "ledger_bytes": 93589,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000023/X/attempt-01/chunk/campaigns/openml_climate__s13000023/a4_ledger.jsonl",
+   "ledger_sha256": "d5a39e121ae6b6b7ded80529751585b547c011c9e8fc9251ea327341fc684f59"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000024",
+   "ledger_bytes": 88936,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000024/F/attempt-01/chunk/campaigns/openml_climate__s13000024/a4_ledger.jsonl",
+   "ledger_sha256": "9eb1a8b2e81578b37c21a2d8a1035e7b9d301ccde6f29c76e903da7deb451956"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_climate__s13000024",
+   "ledger_bytes": 88637,
+   "ledger_path": "batch-output/attempts/openml_climate__s13000024/X/attempt-01/chunk/campaigns/openml_climate__s13000024/a4_ledger.jsonl",
+   "ledger_sha256": "c24a124c5dc399067ec650f54f2a0adf04d66cae7ea2250c6b3f207aba247807"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000025",
+   "ledger_bytes": 99081,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000025/F/attempt-01/chunk/campaigns/openml_credit_approval__s13000025/a4_ledger.jsonl",
+   "ledger_sha256": "022407b75831fb146a5956e038c6ef02a26efaf7ccb4c7697ad2de3cbd2f9dd8"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000025",
+   "ledger_bytes": 91925,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000025/X/attempt-01/chunk/campaigns/openml_credit_approval__s13000025/a4_ledger.jsonl",
+   "ledger_sha256": "805fb955a9f300b5c5d78963bdfc74d9151759a62758b1e771fe5f72198d14f4"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000026",
+   "ledger_bytes": 88321,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000026/F/attempt-01/chunk/campaigns/openml_credit_approval__s13000026/a4_ledger.jsonl",
+   "ledger_sha256": "92cd7e6e2247a10212df88d33accdd712c08de64ff5ff0756234b27c04c13905"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000026",
+   "ledger_bytes": 81947,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000026/X/attempt-01/chunk/campaigns/openml_credit_approval__s13000026/a4_ledger.jsonl",
+   "ledger_sha256": "4faf53de28f4638caebd9fa20e78e6b697c10ea09b40a0a42a707d8a16bdf773"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000027",
+   "ledger_bytes": 91013,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000027/F/attempt-01/chunk/campaigns/openml_credit_approval__s13000027/a4_ledger.jsonl",
+   "ledger_sha256": "a2d612e13305d3c6cd34e276e37237301abb336f6c13a91c7101ba2c9193d27f"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000027",
+   "ledger_bytes": 84443,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000027/X/attempt-01/chunk/campaigns/openml_credit_approval__s13000027/a4_ledger.jsonl",
+   "ledger_sha256": "980a5c167d39da3971233838d8d0af89295d4b6e9c7bcf8cb3c9ce47ab0a7852"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000028",
+   "ledger_bytes": 107155,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000028/F/attempt-01/chunk/campaigns/openml_credit_approval__s13000028/a4_ledger.jsonl",
+   "ledger_sha256": "ef28ff7171cc45533e545b32b1c6ec62c9b68d1652a57a3a691386b13e5f3a9b"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000028",
+   "ledger_bytes": 99409,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000028/X/attempt-01/chunk/campaigns/openml_credit_approval__s13000028/a4_ledger.jsonl",
+   "ledger_sha256": "9993758050153131415b668d73a53c5fcddc479c6e26242efd5f66a27c88373a"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000029",
+   "ledger_bytes": 104461,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000029/F/attempt-01/chunk/campaigns/openml_credit_approval__s13000029/a4_ledger.jsonl",
+   "ledger_sha256": "7ce2c0ecc4cd67cc95204083444d39317e16d66a3a7ac491a64ccc0f10a15cb6"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000029",
+   "ledger_bytes": 96911,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000029/X/attempt-01/chunk/campaigns/openml_credit_approval__s13000029/a4_ledger.jsonl",
+   "ledger_sha256": "868f07c529f61256125f18b1d693c6c39970b0d7e5eb524474943ab6f83f050a"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000030",
+   "ledger_bytes": 95054,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000030/F/attempt-01/chunk/campaigns/openml_credit_approval__s13000030/a4_ledger.jsonl",
+   "ledger_sha256": "2ba1dd2ea31c33bad914fc781d4cf2c3e9fd8c4cbff85f6196f0260cc27ad047"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000030",
+   "ledger_bytes": 91927,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000030/X/attempt-01/chunk/campaigns/openml_credit_approval__s13000030/a4_ledger.jsonl",
+   "ledger_sha256": "520ca45a4e5684f33b621332d852ef3fed42fc909d54fdceba469e02afe22b2c"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000031",
+   "ledger_bytes": 99081,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000031/F/attempt-01/chunk/campaigns/openml_credit_approval__s13000031/a4_ledger.jsonl",
+   "ledger_sha256": "cc7a793e9c745eb70d5110a128ff55ce60962be8da8bd4baee7257f66bbc7f96"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000031",
+   "ledger_bytes": 91923,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000031/X/attempt-01/chunk/campaigns/openml_credit_approval__s13000031/a4_ledger.jsonl",
+   "ledger_sha256": "3df96c2ac0a27337fc1c81bbcf836c08c6b59290337f1c413e64e73ca016330a"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000032",
+   "ledger_bytes": 96397,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000032/F/attempt-01/chunk/campaigns/openml_credit_approval__s13000032/a4_ledger.jsonl",
+   "ledger_sha256": "1a0c7b7e89e7ca3752c5d19897289a21298af0ff5d781ca2b85d4f340c09d839"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_credit_approval__s13000032",
+   "ledger_bytes": 89435,
+   "ledger_path": "batch-output/attempts/openml_credit_approval__s13000032/X/attempt-01/chunk/campaigns/openml_credit_approval__s13000032/a4_ledger.jsonl",
+   "ledger_sha256": "b874fb43e093e2cdf949044647e4b4653c127eed48da5f109280219122b91dc4"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000033",
+   "ledger_bytes": 106498,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000033/F/attempt-01/chunk/campaigns/openml_ionosphere__s13000033/a4_ledger.jsonl",
+   "ledger_sha256": "732ea9080709ac3e92d6fce6d8de177576ce12aa29c9d3f20c3c58a645166441"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000033",
+   "ledger_bytes": 88841,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000033/X/attempt-01/chunk/campaigns/openml_ionosphere__s13000033/a4_ledger.jsonl",
+   "ledger_sha256": "5026816499232c66ba5306a5c1b7b9a679dc005da4c887fcf3efd914cf62342f"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000034",
+   "ledger_bytes": 93125,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000034/F/attempt-01/chunk/campaigns/openml_ionosphere__s13000034/a4_ledger.jsonl",
+   "ledger_sha256": "d3caf4c1352e5d36f4def8fda71a0103a62b8454fe19353ee45f14b1deb73254"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000034",
+   "ledger_bytes": 91311,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000034/X/attempt-01/chunk/campaigns/openml_ionosphere__s13000034/a4_ledger.jsonl",
+   "ledger_sha256": "841c280c04ed8fc08a2fc815c68037f7284544eba04322650e1e30115870562e"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000035",
+   "ledger_bytes": 93125,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000035/F/attempt-01/chunk/campaigns/openml_ionosphere__s13000035/a4_ledger.jsonl",
+   "ledger_sha256": "c70a78ec0b51cb9de285d4c7f36409742222ce72a21860db622047203184ecc4"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000035",
+   "ledger_bytes": 81407,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000035/X/attempt-01/chunk/campaigns/openml_ionosphere__s13000035/a4_ledger.jsonl",
+   "ledger_sha256": "3efb4b0f11b57b4fd7f47d2365266881ffca5af5514e6ef7c8040ebd26d44d02"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000036",
+   "ledger_bytes": 91793,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000036/F/attempt-01/chunk/campaigns/openml_ionosphere__s13000036/a4_ledger.jsonl",
+   "ledger_sha256": "58fdcc074a2c48121fc27dc5e333640569fcee0dbbf0f8239e80a1168618a1d0"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000036",
+   "ledger_bytes": 83885,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000036/X/attempt-01/chunk/campaigns/openml_ionosphere__s13000036/a4_ledger.jsonl",
+   "ledger_sha256": "15ad9d825abc170e93e65d998342e6208a7fdef6960aa215ad2ba73db8cdc7d1"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000037",
+   "ledger_bytes": 93127,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000037/F/attempt-01/chunk/campaigns/openml_ionosphere__s13000037/a4_ledger.jsonl",
+   "ledger_sha256": "51169cc3d422de472531ae390c889da0e1d96c72494c0869ae23cc3787adc031"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000037",
+   "ledger_bytes": 88837,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000037/X/attempt-01/chunk/campaigns/openml_ionosphere__s13000037/a4_ledger.jsonl",
+   "ledger_sha256": "57490839d2734b689324aa5856d60f13225442858c474db52d3aa33c2ce78eb5"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000038",
+   "ledger_bytes": 90453,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000038/F/attempt-01/chunk/campaigns/openml_ionosphere__s13000038/a4_ledger.jsonl",
+   "ledger_sha256": "ef970ca3560bdb7780e545a5ba24527e278e6bf3f0a301dd1afe51a5c0b20509"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000038",
+   "ledger_bytes": 81407,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000038/X/attempt-01/chunk/campaigns/openml_ionosphere__s13000038/a4_ledger.jsonl",
+   "ledger_sha256": "4d98595d0538daa07647f614cf52a8e58636cebb75a561ebfd066a0186d26cb0"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000039",
+   "ledger_bytes": 101143,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000039/F/attempt-01/chunk/campaigns/openml_ionosphere__s13000039/a4_ledger.jsonl",
+   "ledger_sha256": "dc0f93f337e9da136d1de464f57e67e19c265506a0df2fc73f12cd3bd2744fbe"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000039",
+   "ledger_bytes": 93789,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000039/X/attempt-01/chunk/campaigns/openml_ionosphere__s13000039/a4_ledger.jsonl",
+   "ledger_sha256": "e77f0e55202eddc41fcc1b3bf4aaf9ab3a7adf609f663c1d8ea38d32d6c93b13"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000040",
+   "ledger_bytes": 93127,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000040/F/attempt-01/chunk/campaigns/openml_ionosphere__s13000040/a4_ledger.jsonl",
+   "ledger_sha256": "d32d201d49d9b01cc92da3831ea162c1d0dad559242464cf1097a055f07a14ef"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_ionosphere__s13000040",
+   "ledger_bytes": 86361,
+   "ledger_path": "batch-output/attempts/openml_ionosphere__s13000040/X/attempt-01/chunk/campaigns/openml_ionosphere__s13000040/a4_ledger.jsonl",
+   "ledger_sha256": "1af1522c84e9778bb3022f06644c5d03f9938fbd0cfafb9855f71bc8364a7d0c"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000041",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000041/F/attempt-01/chunk/campaigns/openml_sonar__s13000041/a4_ledger.jsonl",
+   "ledger_sha256": "19ebcde22c87fae4e49cc3ea6b4669a0a35002ddf2d422df0bd18e18f0b58cd5"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000041",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000041/X/attempt-01/chunk/campaigns/openml_sonar__s13000041/a4_ledger.jsonl",
+   "ledger_sha256": "fc7ae035b706b390bb8fe8119c4810631aa8b5a4f63f24553dc6ff28c8c2d957"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000042",
+   "ledger_bytes": 103527,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000042/F/attempt-01/chunk/campaigns/openml_sonar__s13000042/a4_ledger.jsonl",
+   "ledger_sha256": "5076899d44cd9d0ed0c3598d9f1e3d5145885157abe478798a64d7218be70b56"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000042",
+   "ledger_bytes": 97231,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000042/X/attempt-01/chunk/campaigns/openml_sonar__s13000042/a4_ledger.jsonl",
+   "ledger_sha256": "da51336221e97787261ffa27a3e0d3f5bd9a6e52c4e10a6e9ba03029fb49c702"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000043",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000043/F/attempt-01/chunk/campaigns/openml_sonar__s13000043/a4_ledger.jsonl",
+   "ledger_sha256": "e1488f1c557225e9c216aea4de29a75712b62b0264731f4565aa0aaddf3905eb"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000043",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000043/X/attempt-01/chunk/campaigns/openml_sonar__s13000043/a4_ledger.jsonl",
+   "ledger_sha256": "eaaddfa34f547c3a738620359316ed92facde6a77cf961f4e411427a03f61f10"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000044",
+   "ledger_bytes": 91543,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000044/F/attempt-01/chunk/campaigns/openml_sonar__s13000044/a4_ledger.jsonl",
+   "ledger_sha256": "8c08ef8d1369ade0693c09b311eb0dd31a3553756b5b7107370fe9d5e72961fb"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000044",
+   "ledger_bytes": 93507,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000044/X/attempt-01/chunk/campaigns/openml_sonar__s13000044/a4_ledger.jsonl",
+   "ledger_sha256": "3aea5f0ac849b290b085dab2479b98ca169d32e4bda0d70399386ba172413460"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000045",
+   "ledger_bytes": 87541,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000045/F/attempt-01/chunk/campaigns/openml_sonar__s13000045/a4_ledger.jsonl",
+   "ledger_sha256": "b53d1a6e57e286dc7a05cea3960fcf70990cc636666f23e2be175d6f29969e1d"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000045",
+   "ledger_bytes": 81167,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000045/X/attempt-01/chunk/campaigns/openml_sonar__s13000045/a4_ledger.jsonl",
+   "ledger_sha256": "6b2f464b61e7f61d365ac8a17ab59d0bcb21b7576295d2e92ebdc19002dd980c"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000046",
+   "ledger_bytes": 90205,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000046/F/attempt-01/chunk/campaigns/openml_sonar__s13000046/a4_ledger.jsonl",
+   "ledger_sha256": "234cab11bb4d4821f1aea9c19d0b67e994dbc8f21fc0244567ce0bafeaf34289"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000046",
+   "ledger_bytes": 86103,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000046/X/attempt-01/chunk/campaigns/openml_sonar__s13000046/a4_ledger.jsonl",
+   "ledger_sha256": "43e56cee83b7ee09ffd9f093bdb940c113ad5f4a18f3f8c5bb7ede1efa47881a"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000047",
+   "ledger_bytes": 92878,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000047/F/attempt-01/chunk/campaigns/openml_sonar__s13000047/a4_ledger.jsonl",
+   "ledger_sha256": "515b64875d449ab7e709f93dcffcdd32e74b42fcd7dbf20ce93697f0d30cb57d"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000047",
+   "ledger_bytes": 94756,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000047/X/attempt-01/chunk/campaigns/openml_sonar__s13000047/a4_ledger.jsonl",
+   "ledger_sha256": "06f775b85031a46901ec58f503e278318d35bf4981f6889aa11669714399902c"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000048",
+   "ledger_bytes": 106195,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000048/F/attempt-01/chunk/campaigns/openml_sonar__s13000048/a4_ledger.jsonl",
+   "ledger_sha256": "44dc01cdf28ab0d6e5f290a20b503f9859d42020564eac37d6edf69fb24a1d5b"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "openml_sonar__s13000048",
+   "ledger_bytes": 103385,
+   "ledger_path": "batch-output/attempts/openml_sonar__s13000048/X/attempt-01/chunk/campaigns/openml_sonar__s13000048/a4_ledger.jsonl",
+   "ledger_sha256": "f8e4965dc055adbdd947cfbfcffb65599c4ec943b57c344015537a1f3d4d83e7"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000049",
+   "ledger_bytes": 87841,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000049/F/attempt-01/chunk/campaigns/tabular_mlp__s13000049/a4_ledger.jsonl",
+   "ledger_sha256": "5475ab828d8ee11be13172b70a549a96bbee0ad01898acb6b1698aec9af15c9f"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000049",
+   "ledger_bytes": 81467,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000049/X/attempt-01/chunk/campaigns/tabular_mlp__s13000049/a4_ledger.jsonl",
+   "ledger_sha256": "2e4363c9b6365d55095ea13539fabc40724597ec5b1608d4c0ec40bf1bdb3abb"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000050",
+   "ledger_bytes": 87841,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000050/F/attempt-01/chunk/campaigns/tabular_mlp__s13000050/a4_ledger.jsonl",
+   "ledger_sha256": "30f8844b3677260e239794152637380eea03697f664b27fd8eba76aea1d96420"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000050",
+   "ledger_bytes": 81467,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000050/X/attempt-01/chunk/campaigns/tabular_mlp__s13000050/a4_ledger.jsonl",
+   "ledger_sha256": "ba1f40d056330e6eff32dda3c7ca553c76c8423deb5cc66459d9ee7a61162ff4"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000051",
+   "ledger_bytes": 87841,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000051/F/attempt-01/chunk/campaigns/tabular_mlp__s13000051/a4_ledger.jsonl",
+   "ledger_sha256": "800073995c4545bbbc5854550d9d3ce6d8ceb97d6a122a5e4002df0ce538de12"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000051",
+   "ledger_bytes": 81467,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000051/X/attempt-01/chunk/campaigns/tabular_mlp__s13000051/a4_ledger.jsonl",
+   "ledger_sha256": "dd7f39a5083e16f42e759d2fdc15046bd8a388664af9aaa1fd44f9fd70f77a9c"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000052",
+   "ledger_bytes": 87841,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000052/F/attempt-01/chunk/campaigns/tabular_mlp__s13000052/a4_ledger.jsonl",
+   "ledger_sha256": "728d46cffe766233bc7db759ce2b96caf3738349e1aec9c0bbe5a00c8737c52b"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000052",
+   "ledger_bytes": 81467,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000052/X/attempt-01/chunk/campaigns/tabular_mlp__s13000052/a4_ledger.jsonl",
+   "ledger_sha256": "6e2cfff8e7b0baeace7327df1d6eb2fa442bba413267edb905adffe2a00b480a"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000053",
+   "ledger_bytes": 87841,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000053/F/attempt-01/chunk/campaigns/tabular_mlp__s13000053/a4_ledger.jsonl",
+   "ledger_sha256": "1727d3a698420f391ac985541500ff9ad81d1f944a4419281fe9b34b80dc7f25"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000053",
+   "ledger_bytes": 81467,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000053/X/attempt-01/chunk/campaigns/tabular_mlp__s13000053/a4_ledger.jsonl",
+   "ledger_sha256": "94e505c3a0544433baab049db879e48968fc56f57605bf936543adbb537604b7"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000054",
+   "ledger_bytes": 87841,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000054/F/attempt-01/chunk/campaigns/tabular_mlp__s13000054/a4_ledger.jsonl",
+   "ledger_sha256": "77f348595075b4a344204716ec54c450bf72a93aa6b12eb172b778465bb4b0f6"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000054",
+   "ledger_bytes": 81467,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000054/X/attempt-01/chunk/campaigns/tabular_mlp__s13000054/a4_ledger.jsonl",
+   "ledger_sha256": "25e02cc76a53da90739255d91de987e24924fdc585064d24e1a626ed64762e5c"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000055",
+   "ledger_bytes": 90517,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000055/F/attempt-01/chunk/campaigns/tabular_mlp__s13000055/a4_ledger.jsonl",
+   "ledger_sha256": "621ff0d3d29b5ad992c02c72ceb53cbb65dc3205eda377532becf85e71e53a9e"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000055",
+   "ledger_bytes": 83947,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000055/X/attempt-01/chunk/campaigns/tabular_mlp__s13000055/a4_ledger.jsonl",
+   "ledger_sha256": "3d8eac6cb264890ef45924f3ad47013ea2064cce62aa120864801c8aa7da7f22"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000056",
+   "ledger_bytes": 87841,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000056/F/attempt-01/chunk/campaigns/tabular_mlp__s13000056/a4_ledger.jsonl",
+   "ledger_sha256": "1e9433f139065925f729b3166230119d796ffd1f59990a3e6e957e95a436f259"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "tabular_mlp__s13000056",
+   "ledger_bytes": 81467,
+   "ledger_path": "batch-output/attempts/tabular_mlp__s13000056/X/attempt-01/chunk/campaigns/tabular_mlp__s13000056/a4_ledger.jsonl",
+   "ledger_sha256": "385b8775bcab010e12dc9a2dad088eca008dbbfd354a8040caf2e6b1c430fe1b"
+  }
+ ],
+ "entry_count": 112,
+ "generated_utc": "2026-12-17T11:37:31Z",
+ "job_id": "test-job-all112-fd",
+ "note": "digests and metadata only; no sealed ledger content is copied. Publish this exact file by a git commit before audit; audit requires that commit.",
+ "root": "/var/tmp/pbc-20261217-42-add5-all112-a2/root",
+ "schema": "paperb_a4_forecast_digests/v1"
+}

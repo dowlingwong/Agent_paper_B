@@ -1,0 +1,8 @@
+{"checked_utc": "2026-12-17T11:25:28Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-42-add5-all112-a1/root\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-42-add5-all112-a1/root\"); print(s.f_favail)'", "free_bytes": 600210382848, "free_entries": 492511353, "multiplier": 2, "pass": true, "remaining_audit_fits": 0, "remaining_campaigns": 0, "remaining_need_bytes": 0, "remaining_need_entries": 0, "required_free_bytes": 0, "required_free_entries": 0, "root": "/var/tmp/pbc-20261217-42-add5-all112-a1/root", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "entries": 112,
+ "job_id": "test-job-all112-fd",
+ "out": "/var/tmp/pbc-20261217-42-add5-all112-a1/root/forecast-digests.json",
+ "out_sha256": "7c0fb682d9a892111235d7adb9a363069507982bbf3c630064d174ff61323604",
+ "publish_path": "forecast-digests.json"
+}

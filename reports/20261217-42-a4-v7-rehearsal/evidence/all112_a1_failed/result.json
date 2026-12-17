@@ -1,0 +1,304 @@
+{
+ "audit": {
+  "audit_dir_files": 8,
+  "audit_records_sha256": "a36f8b1c4c68e79bf05ea1e6f66a2e8a3dc8fe3a39205ea763f674ea9957ce2a",
+  "fits": {
+   "admission": {
+    "kind": "initial",
+    "prior_fits_started": 0,
+    "remaining_cpu_seconds": 15480.0,
+    "remaining_fits": 2240,
+    "repeat_cpu_seconds_bound": null,
+    "required_fits": 1680,
+    "whole_audit_repeat_used": false
+   },
+   "limit": 2240,
+   "planned": 1680,
+   "prior_audit_repeat_used": false,
+   "prior_started": 0,
+   "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit with started fits and charged CPU seconds (in-progress fit charged its reservation)",
+   "started_this_run": 1680,
+   "stop": false,
+   "used": 1680,
+   "whole_audit_repeat_used": false
+  },
+  "job_id": "test-job-all112-audit",
+  "seal_sha256": "480fa02f94ebaea4e8df44ca055e1d4a6be5135475a691a1397eebda0c2fbb31"
+ },
+ "audit_copy_to_B": {
+  "equal": true,
+  "files": 8
+ },
+ "base": "/var/tmp/pbc-20261217-42-add5-all112-a1",
+ "checks": {
+  "00_start_services_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "",
+    "stdout_tail": "th\": \"/dev/shm/pbc-a4-wd-bovi54nm/watchdog-heartbeat.json\",\n  \"host\": \"deepthought2\",\n  \"local_dir\": \"/dev/shm/pbc-a4-wd-bovi54nm\",\n  \"margin_seconds\": 600.0,\n  \"pid\": 362383,\n  \"record\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root/service-records/service-start-watchdog-362383-20261217T112141Z.json\",\n  \"remaining_seconds\": 98760.0,\n  \"start_ticks\": 663634996,\n  \"started_utc\": \"2026-12-17T11:21:41Z\",\n  \"state_path\": \"/dev/shm/pbc-a4-wd-bovi54nm/allocation.json\",\n  \"used_before_hours\": 0.0\n }\n}\n"
+   },
+   "ok": true
+  },
+  "01_first_pair_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "python3.13/site-packages/sklearn/__init__.py\", \"scipy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy/__init__.py\"}, \"module_versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"142f865cc04e10930b76f959396b520d1229f7f2198a873cb3fab5511609354d\"}\n",
+    "stdout_tail": "b24e36d3333652207a9c8a21fe7ef\",\n \"roster_sha256\": \"25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea\",\n \"schema\": \"paperb_a4_pilot_batch_result/v1\",\n \"science_decisions\": [],\n \"service_waits\": 0,\n \"status\": \"COMPLETE\",\n \"stop_reason\": null,\n \"usage\": {\n  \"audit_fits\": 30,\n  \"charged_runs_first\": 40,\n  \"charged_runs_retry\": 0,\n  \"manager_requests_first\": 0,\n  \"manager_requests_retry\": 0,\n  \"pair_hours_first\": 0.004375038655578261,\n  \"pair_hours_retry\": 0.0\n },\n \"usage_notes\": []\n}\n"
+   },
+   "ok": true
+  },
+  "02_continuation_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "python3.13/site-packages/sklearn/__init__.py\", \"scipy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy/__init__.py\"}, \"module_versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"142f865cc04e10930b76f959396b520d1229f7f2198a873cb3fab5511609354d\"}\n",
+    "stdout_tail": "f17570222d26f8115a8b79e5b\",\n \"roster_sha256\": \"25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea\",\n \"schema\": \"paperb_a4_pilot_batch_result/v1\",\n \"science_decisions\": [],\n \"service_waits\": 0,\n \"status\": \"COMPLETE\",\n \"stop_reason\": null,\n \"usage\": {\n  \"audit_fits\": 1680,\n  \"charged_runs_first\": 2240,\n  \"charged_runs_retry\": 0,\n  \"manager_requests_first\": 0,\n  \"manager_requests_retry\": 0,\n  \"pair_hours_first\": 0.059667025175359566,\n  \"pair_hours_retry\": 0.0\n },\n \"usage_notes\": []\n}\n"
+   },
+   "ok": true
+  },
+  "04_audit_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "python3.13/site-packages/sklearn/__init__.py\", \"scipy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy/__init__.py\"}, \"module_versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"142f865cc04e10930b76f959396b520d1229f7f2198a873cb3fab5511609354d\"}\n",
+    "stdout_tail": "c-20261217-42-add5-all112-a1/root/audit/test-job-all112-audit/out\",\n \"plan\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root/audit/test-job-all112-audit/audit-plan.json\",\n \"plan_sha256\": \"f9e49211c4bd80cc26493311b9a6d1e4f929eba486501fe1f87b721f1b73cdc6\",\n \"prior_audit_repeat_used\": false,\n \"repeat_cpu_seconds_bound\": null,\n \"repeat_cpu_seconds_bound_computed\": null,\n \"repeat_cpu_seconds_bound_given\": null,\n \"repeat_cpu_seconds_bound_source\": \"initial audit\",\n \"starts\": 56,\n \"status\": \"COMPLETE\"\n}\n"
+   },
+   "ok": true
+  },
+  "05_summary_returncode": {
+   "detail": {
+    "expected": 0,
+    "rc": 0,
+    "stderr_tail": "python3.13/site-packages/sklearn/__init__.py\", \"scipy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy/__init__.py\"}, \"module_versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"142f865cc04e10930b76f959396b520d1229f7f2198a873cb3fab5511609354d\"}\n",
+    "stdout_tail": "gest_abs_centred_residual\":76.01640797,\"sample_variance\":1937.67127135,\"support_count\":8,\"task\":\"openml_ionosphere\"},{\"df\":7,\"failure_count\":0,\"largest_abs_centred_residual\":53.03407143,\"sample_variance\":964.270351,\"support_count\":8,\"task\":\"openml_sonar\"},{\"df\":7,\"failure_count\":0,\"largest_abs_centred_residual\":651.71846183,\"sample_variance\":94369.44781211,\"support_count\":8,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":76379.76292033,\"upper_planning_sd\":276.3688892,\"valid_arm_count\":112}\n"
+   },
+   "ok": true
+  },
+  "all_112_terminals_complete": {
+   "detail": {
+    "complete": 112,
+    "expected": 112
+   },
+   "ok": true
+  },
+  "all_56_pair_checks_pass": {
+   "detail": {
+    "files": 56,
+    "pass": 56
+   },
+   "ok": true
+  },
+  "audit_complete_112": {
+   "detail": {
+    "audit_fits": {
+     "admission": {
+      "kind": "initial",
+      "prior_fits_started": 0,
+      "remaining_cpu_seconds": 15480.0,
+      "remaining_fits": 2240,
+      "repeat_cpu_seconds_bound": null,
+      "required_fits": 1680,
+      "whole_audit_repeat_used": false
+     },
+     "limit": 2240,
+     "planned": 1680,
+     "prior_audit_repeat_used": false,
+     "prior_started": 0,
+     "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit with started fits and charged CPU seconds (in-progress fit charged its reservation)",
+     "started_this_run": 1680,
+     "stop": false,
+     "used": 1680,
+     "whole_audit_repeat_used": false
+    },
+    "campaigns": 112,
+    "rc": 0,
+    "starts": 56,
+    "status": "COMPLETE",
+    "stderr_tail": "/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"142f865cc04e10930b76f959396b520d1229f7f2198a873cb3fab5511609354d\"}\n"
+   },
+   "ok": true
+  },
+  "audit_copy_to_B_equal_digests": {
+   "detail": {
+    "files": 8,
+    "map_sha256": "83bc14f4a1a064b52e4f24173f0af48bc0dbb859c0958e2b82b716531572076a"
+   },
+   "ok": true
+  },
+  "audit_seal_written": {
+   "detail": null,
+   "ok": true
+  },
+  "continuation_112_complete": {
+   "detail": {
+    "latest_count": 112,
+    "result": {
+     "attempts_run": 110,
+     "campaigns_completed": 112,
+     "campaigns_total": 112,
+     "status": "COMPLETE"
+    }
+   },
+   "ok": true
+  },
+  "final_copy_to_B_verified": {
+   "detail": {
+    "count": 3448,
+    "list_sha256": "d069e9e05b7c026d580f78baddf56442778720e1210e6452ccbb28610b348d77"
+   },
+   "ok": true
+  },
+  "first_pair_complete": {
+   "detail": {
+    "result": {
+     "attempts_run": 2,
+     "campaigns_completed": 2,
+     "campaigns_total": 2,
+     "status": "COMPLETE"
+    }
+   },
+   "ok": true
+  },
+  "first_pair_copy_to_B": {
+   "detail": null,
+   "ok": true
+  },
+  "first_pair_one_start": {
+   "detail": [
+    "digits_mlp__s13000001"
+   ],
+   "ok": true
+  },
+  "first_pair_pair_hours_before_recorded": {
+   "detail": null,
+   "ok": true
+  },
+  "first_pair_two_and_full_112": {
+   "detail": {
+    "first": [
+     "digits_mlp__s13000001:F",
+     "digits_mlp__s13000001:X"
+    ]
+   },
+   "ok": true
+  },
+  "forecast_digests_112_entries": {
+   "detail": {
+    "entry_count": 112
+   },
+   "ok": true
+  },
+  "forecast_digests_returncode": {
+   "detail": {
+    "rc": 0,
+    "stderr_tail": "python3.13/site-packages/sklearn/__init__.py\", \"scipy\": \"/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy/__init__.py\"}, \"module_versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"ok\": true, \"python\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"142f865cc04e10930b76f959396b520d1229f7f2198a873cb3fab5511609354d\"}\n",
+    "stdout_tail": "\": 0, \"remaining_campaigns\": 0, \"remaining_need_bytes\": 0, \"remaining_need_entries\": 0, \"required_free_bytes\": 0, \"required_free_entries\": 0, \"root\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root\", \"schema\": \"paperb_a4_storage_start_check/v1\"}\n{\n \"entries\": 112,\n \"job_id\": \"test-job-all112-fd\",\n \"out\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root/forecast-digests.json\",\n \"out_sha256\": \"7c0fb682d9a892111235d7adb9a363069507982bbf3c630064d174ff61323604\",\n \"publish_path\": \"forecast-digests.json\"\n}\n"
+   },
+   "ok": true
+  },
+  "observed_restored_after_audit": {
+   "detail": null,
+   "ok": true
+  },
+  "observed_restored_after_continuation": {
+   "detail": null,
+   "ok": true
+  },
+  "observed_restored_after_first_pair": {
+   "detail": null,
+   "ok": true
+  },
+  "observed_restored_after_forecast_digests": {
+   "detail": null,
+   "ok": true
+  },
+  "observed_restored_after_start": {
+   "detail": null,
+   "ok": true
+  },
+  "production_root_untouched_before": {
+   "detail": null,
+   "ok": true
+  },
+  "staging_root_source": {
+   "detail": {
+    "expected": "37c2a3100ae38a81c36655b3a7821de93fb7aebc",
+    "real_root": "/var/tmp/pbc-20261217-v7-staging"
+   },
+   "ok": true
+  },
+  "summary_ok_N_comes_out": {
+   "detail": {
+    "assigned": 112,
+    "pairs": 56,
+    "rc": 0,
+    "starts_per_task": 2141053,
+    "starts_total": 14987371,
+    "status": "OK",
+    "stderr_tail": "/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-42-add5-all112-a1/root/launch_wrapper.py\", \"wrapper_sha256\": \"142f865cc04e10930b76f959396b520d1229f7f2198a873cb3fab5511609354d\"}\n",
+    "valid": 112
+   },
+   "ok": true
+  },
+  "test_pins_written": {
+   "detail": null,
+   "ok": true
+  },
+  "test_roster_112_campaigns": {
+   "detail": {
+    "arms": 112,
+    "starts": 56
+   },
+   "ok": true
+  },
+  "test_roster_no_real_seed": {
+   "detail": null,
+   "ok": true
+  },
+  "test_src_clean": {
+   "detail": null,
+   "ok": true
+  },
+  "test_src_head": {
+   "detail": null,
+   "ok": true
+  },
+  "wrapper_allowlist_exact": {
+   "detail": null,
+   "ok": true
+  }
+ },
+ "exception": "CalledProcessError: Command '['cp', '-a', '/var/tmp/pbc-20261217-42-add5-all112-a1/root', '/var/tmp/pbc-20261217-42-add5-all112-a1/missing-arm/root']' returned non-zero exit status 1.",
+ "failures": [
+  "exception"
+ ],
+ "final_copy": {
+  "count": 3448,
+  "list_sha256": "d069e9e05b7c026d580f78baddf56442778720e1210e6452ccbb28610b348d77"
+ },
+ "finished_utc": "2026-12-17T11:31:19Z",
+ "forecast_digests": {
+  "entry_count": 112,
+  "sha256": "7c0fb682d9a892111235d7adb9a363069507982bbf3c630064d174ff61323604"
+ },
+ "forecast_digests_publication": {
+  "commit": "2a72ddc26fcb5e82247e70ca466eed947ff8a95a",
+  "path": "reports/20261217-42-all112-rehearsal/forecast-digests.json"
+ },
+ "host": "deepthought2",
+ "mode": "scripted_all112_rehearsal",
+ "ok": false,
+ "started_utc": "2026-12-17T11:21:36Z",
+ "summary": {
+  "assigned_arm_count": 112,
+  "complete_pair_count": 56,
+  "sha256": "676f10d6080e8d301b416480d874ac41940f274e7629484a49cea5618c332767",
+  "starts_per_task": 2141053,
+  "starts_total": 14987371,
+  "status": "OK",
+  "valid_arm_count": 112
+ },
+ "task": "compute/20261217-42-addendum5-all112"
+}

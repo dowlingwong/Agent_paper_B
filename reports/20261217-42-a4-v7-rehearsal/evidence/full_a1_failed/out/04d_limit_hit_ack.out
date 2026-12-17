@@ -1,0 +1,61 @@
+{
+ "acknowledged_stops": [],
+ "admissible_campaign_ids": [
+  "digits_mlp__s13000001:F",
+  "digits_mlp__s13000001:X",
+  "openml_breast_w__s13000009:X",
+  "openml_breast_w__s13000009:F"
+ ],
+ "attempts_run": 0,
+ "campaigns_completed": 0,
+ "campaigns_stopped": 0,
+ "campaigns_total": 4,
+ "last_campaign": {
+  "arm": "F",
+  "attempt": 1,
+  "campaign_id": "digits_mlp__s13000001",
+  "status": "STOP"
+ },
+ "launcher_job_id": "test-job-23-limit-hit-ack",
+ "limits": {
+  "audit_cpu_hours": 4.3,
+  "audit_fits": 2240,
+  "bounded_pair_hours_per_campaign": 0.22410714285714287,
+  "charged_runs_first": 2240,
+  "charged_runs_retry": 224,
+  "manager_request_timeout_s": 600.0,
+  "manager_requests_first": 8960,
+  "manager_requests_retry": 896,
+  "max_attempts": 2,
+  "pair_hours_first": 25.1,
+  "pair_hours_retry": 2.5
+ },
+ "pair_checks": [],
+ "pair_hours_before": 0.0,
+ "pair_hours_state": {
+  "bucket": "first",
+  "clock": "time.monotonic",
+  "first_bucket_start_hours": 0.0008333333333333334,
+  "pair_hours_before": 0.0,
+  "prior_first_attempt_hours": 0.0008333333333333334,
+  "prior_retry_attempt_hours": 0.0,
+  "source": "wall clock from taking the pair through setup, service waits, requests, runs, cleanup and release"
+ },
+ "pins_sha256": "f886920532cea44458b470e7fb09bbb867eea174c15882731d69778bf047b491",
+ "roster_sha256": "25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea",
+ "schema": "paperb_a4_pilot_batch_result/v1",
+ "science_decisions": [],
+ "service_waits": 0,
+ "status": "SCIENCE_STOP",
+ "stop_reason": "science_stop:limit_hit",
+ "usage": {
+  "audit_fits": 0,
+  "charged_runs_first": 0,
+  "charged_runs_retry": 0,
+  "manager_requests_first": 1,
+  "manager_requests_retry": 0,
+  "pair_hours_first": 0.0008486629567212529,
+  "pair_hours_retry": 0.0
+ },
+ "usage_notes": []
+}

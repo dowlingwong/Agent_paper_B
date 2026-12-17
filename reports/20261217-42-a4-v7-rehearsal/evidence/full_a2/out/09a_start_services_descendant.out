@@ -1,0 +1,59 @@
+{
+ "allocation_end_epoch": 1797506404.3586516,
+ "backstop": {
+  "allocation_end_epoch": 1797506404.3586516,
+  "deadline_epoch": 1797506402.3586516,
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-f3o8zr7n",
+  "pid": 357967,
+  "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-backstop-357967-20261217T111956Z.json",
+  "reserve_seconds": 300.0,
+  "stale_seconds": 30.0,
+  "start_ticks": 663624476,
+  "started_utc": "2026-12-17T11:19:56Z"
+ },
+ "deadline_epoch": 1797506402.3586516,
+ "host": "deepthought2",
+ "local_dir": "/dev/shm/pbc-a4-wd-f3o8zr7n",
+ "proposer_health": {
+  "status": "ok"
+ },
+ "services": [
+  {
+   "pid": 357970,
+   "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-sidecar-357970-20261217T111956Z.json",
+   "service": "sidecar",
+   "start_ticks": 663624484
+  },
+  {
+   "pid": 357971,
+   "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-proposer-357971-20261217T111956Z.json",
+   "service": "proposer",
+   "start_ticks": 663624485
+  }
+ ],
+ "sidecar_health": {
+  "digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f",
+  "status": "ok",
+  "version": "A5/c3_sidecar/v1/fake-base@0"
+ },
+ "state_path": "/dev/shm/pbc-a4-wd-f3o8zr7n/allocation.json",
+ "status": "started",
+ "watchdog": {
+  "allocation_end_epoch": 1797506404.3586516,
+  "allowed_pair_hours": 0.07888888988888888,
+  "deadline_epoch": 1797506402.3586516,
+  "deadline_utc": "2026-12-17T11:20:02Z",
+  "heartbeat_path": "/dev/shm/pbc-a4-wd-f3o8zr7n/watchdog-heartbeat.json",
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-f3o8zr7n",
+  "margin_seconds": 2.0,
+  "pid": 357958,
+  "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-watchdog-357958-20261217T111956Z.json",
+  "remaining_seconds": 6.0000035762786865,
+  "start_ticks": 663624467,
+  "started_utc": "2026-12-17T11:19:56Z",
+  "state_path": "/dev/shm/pbc-a4-wd-f3o8zr7n/allocation.json",
+  "used_before_hours": 0.07666666666666666
+ }
+}

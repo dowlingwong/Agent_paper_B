@@ -1,0 +1,9 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-all112-a2/root/scripts/start_first_pair.sh",
+  "test-job-all112-first"
+ ],
+ "elapsed_s": 14.73,
+ "rc": 0
+}

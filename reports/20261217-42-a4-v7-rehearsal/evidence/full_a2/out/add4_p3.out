@@ -1,0 +1,124 @@
+PASS preflight_complete_passes
+PASS seal_complete_passes
+PASS summary_complete_runs
+PASS campaign_subset_refused
+PASS omit_pair_refused
+PASS failed_snapshot_refused
+PASS superseded_nonretryable_refused
+PASS pair_check_missing_refused
+PASS pair_check_failed_refused
+PASS pair_check_binding_refused
+PASS duplicate_observation_refused
+PASS duplicate_observation_no_N
+PASS substituted_F_runs_for_X_refused
+PASS substituted_F_runs_for_X_no_N
+PASS cache_extra_key_refused
+PASS duplicate_campaign_record_refused
+{
+ "checks": {
+  "cache_extra_key_refused": {
+   "detail": {
+    "error": "audit cache keys differ from plan: missing=0 extra=1"
+   },
+   "ok": true
+  },
+  "campaign_subset_refused": {
+   "detail": {
+    "error": "STOP: audit refused: campaign_set_mismatch"
+   },
+   "ok": true
+  },
+  "duplicate_campaign_record_refused": {
+   "detail": {
+    "error": "duplicate campaign audit record"
+   },
+   "ok": true
+  },
+  "duplicate_observation_no_N": {
+   "detail": {
+    "out_exists": false,
+    "rc": 2,
+    "stdout": "STOP: audit_seal_refused\n"
+   },
+   "ok": true
+  },
+  "duplicate_observation_refused": {
+   "detail": {
+    "error": "final observation differs from audit cache"
+   },
+   "ok": true
+  },
+  "failed_snapshot_refused": {
+   "detail": {
+    "error": "audit preflight refused: attempt_not_complete:1"
+   },
+   "ok": true
+  },
+  "omit_pair_refused": {
+   "detail": {
+    "error": "audit preflight refused: attempt_missing:2"
+   },
+   "ok": true
+  },
+  "pair_check_binding_refused": {
+   "detail": {
+    "error": "audit preflight refused: pair_check_failed:1"
+   },
+   "ok": true
+  },
+  "pair_check_failed_refused": {
+   "detail": {
+    "error": "audit preflight refused: pair_check_failed:1"
+   },
+   "ok": true
+  },
+  "pair_check_missing_refused": {
+   "detail": {
+    "error": "audit preflight refused: pair_check_missing:1"
+   },
+   "ok": true
+  },
+  "preflight_complete_passes": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "seal_complete_passes": {
+   "detail": {
+    "error": null
+   },
+   "ok": true
+  },
+  "substituted_F_runs_for_X_no_N": {
+   "detail": {
+    "out_exists": false,
+    "rc": 2,
+    "stdout": "STOP: audit_seal_refused\n"
+   },
+   "ok": true
+  },
+  "substituted_F_runs_for_X_refused": {
+   "detail": {
+    "error": "final observation differs from audit cache"
+   },
+   "ok": true
+  },
+  "summary_complete_runs": {
+   "detail": {
+    "out_exists": true,
+    "rc": 0,
+    "stdout": "\"failure_count\":16,\"largest_abs_centred_residual\":null,\"sample_variance\":null,\"support_count\":0,\"task\":\"tabular_mlp\"}],\"upper_90_variance_allowance\":null,\"upper_planning_sd\":null,\"valid_arm_count\":4}\n"
+   },
+   "ok": true
+  },
+  "superseded_nonretryable_refused": {
+   "detail": {
+    "error": "audit preflight refused: attempt_superseded_invalid:1"
+   },
+   "ok": true
+  }
+ },
+ "mode": "after",
+ "ok": true
+}

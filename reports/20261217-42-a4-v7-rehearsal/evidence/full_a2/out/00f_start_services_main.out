@@ -1,0 +1,59 @@
+{
+ "allocation_end_epoch": 1797605480.155158,
+ "backstop": {
+  "allocation_end_epoch": 1797605480.155158,
+  "deadline_epoch": 1797604880.155158,
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-tssderpu",
+  "pid": 349933,
+  "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-backstop-349933-20261217T111544Z.json",
+  "reserve_seconds": 300.0,
+  "stale_seconds": 30.0,
+  "start_ticks": 663599255,
+  "started_utc": "2026-12-17T11:15:44Z"
+ },
+ "deadline_epoch": 1797604880.155158,
+ "host": "deepthought2",
+ "local_dir": "/dev/shm/pbc-a4-wd-tssderpu",
+ "proposer_health": {
+  "status": "ok"
+ },
+ "services": [
+  {
+   "pid": 349936,
+   "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-sidecar-349936-20261217T111544Z.json",
+   "service": "sidecar",
+   "start_ticks": 663599263
+  },
+  {
+   "pid": 349937,
+   "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-proposer-349937-20261217T111544Z.json",
+   "service": "proposer",
+   "start_ticks": 663599265
+  }
+ ],
+ "sidecar_health": {
+  "digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f",
+  "status": "ok",
+  "version": "A5/c3_sidecar/v1/fake-base@0"
+ },
+ "state_path": "/dev/shm/pbc-a4-wd-tssderpu/allocation.json",
+ "status": "started",
+ "watchdog": {
+  "allocation_end_epoch": 1797605480.155158,
+  "allowed_pair_hours": 27.6,
+  "deadline_epoch": 1797604880.155158,
+  "deadline_utc": "2026-12-18T14:41:20Z",
+  "heartbeat_path": "/dev/shm/pbc-a4-wd-tssderpu/watchdog-heartbeat.json",
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-tssderpu",
+  "margin_seconds": 600.0,
+  "pid": 349931,
+  "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-watchdog-349931-20261217T111544Z.json",
+  "remaining_seconds": 98736.0,
+  "start_ticks": 663599246,
+  "started_utc": "2026-12-17T11:15:44Z",
+  "state_path": "/dev/shm/pbc-a4-wd-tssderpu/allocation.json",
+  "used_before_hours": 0.006666666666666667
+ }
+}

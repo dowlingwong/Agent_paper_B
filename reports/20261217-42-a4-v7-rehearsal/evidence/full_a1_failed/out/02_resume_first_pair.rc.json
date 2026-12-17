@@ -1,0 +1,10 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root/scripts/resume_after_stop.sh",
+  "test-job-23-resume-first",
+  "first-pair"
+ ],
+ "elapsed_s": 7.032,
+ "rc": 0
+}

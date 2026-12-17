@@ -1,0 +1,14 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/scripts/run_audit.sh",
+  "test-job-42-new-audit",
+  "--forecast-digests-commit",
+  "9369363cec273a618870c96caed98ea8c9bbf9c6:reports/20261217-42-rehearsal/forecast-digests.json",
+  "--campaign",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01",
+  "--campaign",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01"
+ ],
+ "rc": 0
+}

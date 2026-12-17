@@ -1,0 +1,92 @@
+{"checked_utc": "2026-12-17T11:16:32Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root\"); print(s.f_favail)'", "free_bytes": 601167888384, "free_entries": 492599837, "multiplier": 2, "pass": true, "remaining_audit_fits": 2240, "remaining_campaigns": 110, "remaining_need_bytes": 113134216, "remaining_need_entries": 25942, "required_free_bytes": 226268432, "required_free_entries": 51884, "root": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "job_id": "test-job-23-cont",
+ "pair_hours_before": 0.020196605987019008,
+ "receipt": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/start-checks/pair-hours-continuation-test-job-23-cont-2026-12-17T111632Z.json",
+ "receipt_sha256": "ca2af1fd1e099d39ad24387e55fdf722678d82660dba2867931804fe487e7c90",
+ "tag": "continuation"
+}
+{
+ "acknowledged_stops": [],
+ "admissible_campaign_ids": [
+  "digits_mlp__s13000001:F",
+  "digits_mlp__s13000001:X",
+  "openml_breast_w__s13000009:X",
+  "openml_breast_w__s13000009:F"
+ ],
+ "attempts_run": 3,
+ "campaigns_completed": 4,
+ "campaigns_stopped": 0,
+ "campaigns_total": 4,
+ "last_campaign": {
+  "arm": "F",
+  "attempt": 1,
+  "campaign_id": "openml_breast_w__s13000009",
+  "status": "COMPLETE"
+ },
+ "launcher_job_id": "test-job-23-cont",
+ "limits": {
+  "audit_cpu_hours": 4.3,
+  "audit_fits": 2240,
+  "bounded_pair_hours_per_campaign": 0.22410714285714287,
+  "charged_runs_first": 2240,
+  "charged_runs_retry": 224,
+  "manager_request_timeout_s": 600.0,
+  "manager_requests_first": 8960,
+  "manager_requests_retry": 896,
+  "max_attempts": 2,
+  "pair_hours_first": 25.1,
+  "pair_hours_retry": 2.5
+ },
+ "pair_checks": [
+  {
+   "arms": [
+    "F",
+    "X"
+   ],
+   "campaign_id": "digits_mlp__s13000001",
+   "schema": "paperb_a4_pair_check/v1",
+   "start_seed": 13000001,
+   "status": "pass",
+   "task": "digits_mlp"
+  },
+  {
+   "arms": [
+    "F",
+    "X"
+   ],
+   "campaign_id": "openml_breast_w__s13000009",
+   "schema": "paperb_a4_pair_check/v1",
+   "start_seed": 13000009,
+   "status": "pass",
+   "task": "openml_breast_w"
+  }
+ ],
+ "pair_hours_before": 0.020196605987019008,
+ "pair_hours_state": {
+  "bucket": "first",
+  "clock": "time.monotonic",
+  "first_bucket_start_hours": 0.019641050431463452,
+  "pair_hours_before": 0.020196605987019008,
+  "prior_first_attempt_hours": 0.0019444444444444444,
+  "prior_retry_attempt_hours": 0.0005555555555555556,
+  "source": "wall clock from taking the pair through setup, service waits, requests, runs, cleanup and release"
+ },
+ "pins_sha256": "173e9f0f1c9d8039c258b0e510070fdaf18a5846d726b38298dbb441dd452f9c",
+ "roster_sha256": "25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea",
+ "schema": "paperb_a4_pilot_batch_result/v1",
+ "science_decisions": [],
+ "service_waits": 0,
+ "status": "COMPLETE",
+ "stop_reason": null,
+ "usage": {
+  "audit_fits": 60,
+  "charged_runs_first": 40,
+  "charged_runs_retry": 40,
+  "manager_requests_first": 21,
+  "manager_requests_retry": 20,
+  "pair_hours_first": 0.02022444385026271,
+  "pair_hours_retry": 0.0010473805461596285
+ },
+ "usage_notes": []
+}

@@ -1,0 +1,13 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/scripts/make_publication_list.sh",
+  "test-job-23-pub-01",
+  "--out",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/publication-list.json",
+  "--summary",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/summary.json"
+ ],
+ "elapsed_s": 6.427,
+ "rc": 0
+}

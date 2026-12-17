@@ -1,0 +1,9 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root/scripts/start_first_pair.sh",
+  "test-job-24-dead-service"
+ ],
+ "elapsed_s": 7.179,
+ "rc": 1
+}

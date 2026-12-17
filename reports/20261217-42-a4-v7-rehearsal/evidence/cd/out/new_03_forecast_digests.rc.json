@@ -1,0 +1,27 @@
+{
+ "cmd": [
+  "/home/dwong/anaconda3/bin/python3",
+  "-B",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/lease_runner.py",
+  "--pins",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/pins-full.json",
+  "--observed",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/observed.json",
+  "--lock-dir",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/r1_locks",
+  "--record-dir",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/lease-records",
+  "--job-id",
+  "test-job-42-new-fd",
+  "--",
+  "/home/dwong/anaconda3/bin/python3",
+  "-B",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/launch_wrapper.py",
+  "job",
+  "forecast-digests",
+  "test-job-42-new-fd",
+  "--out",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/forecast-digests.json"
+ ],
+ "rc": 0
+}

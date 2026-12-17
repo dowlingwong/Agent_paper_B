@@ -1,0 +1,27 @@
+{
+ "cmd": [
+  "/home/dwong/anaconda3/bin/python3",
+  "-B",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/lease_runner.py",
+  "--pins",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/pins-full.json",
+  "--observed",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/observed.json",
+  "--lock-dir",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/r1_locks",
+  "--record-dir",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/lease-records",
+  "--job-id",
+  "test-job-23-fd-01",
+  "--",
+  "/home/dwong/anaconda3/bin/python3",
+  "-B",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/launch_wrapper.py",
+  "job",
+  "forecast-digests",
+  "test-job-23-fd-01",
+  "--out",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/forecast-digests.json"
+ ],
+ "rc": 0
+}

@@ -1,0 +1,8 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-all112-a2/root/scripts/stop_services.sh"
+ ],
+ "elapsed_s": 1.443,
+ "rc": 0
+}

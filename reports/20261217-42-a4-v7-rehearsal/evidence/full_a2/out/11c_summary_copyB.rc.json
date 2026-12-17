@@ -1,0 +1,31 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/scripts/run_blinded_summary.sh",
+  "test-job-30-summary-copyB",
+  "--audit-seal-commit",
+  "a45d277d16fc11571c73a5c407b9e367460216b1:reports/20261217-30-rehearsal-copy-b/audit-seal.json",
+  "--forecast-digests-commit",
+  "48758d5741c1a1e00841896af5925b515e14b2c5:reports/20261216-4a-pilot-stage-v3/forecast-digests.json",
+  "--audits",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/audit/test-job-30-audit-copyB/out/audit_records.json",
+  "--audit-sums",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/audit/test-job-30-audit-copyB/out/SHA256SUMS",
+  "--roster",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/roster.json",
+  "--plan",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/audit/test-job-30-audit-copyB/audit-plan.json",
+  "--plan-sha256",
+  "dbd7dfbd520950a34b9419ff46bd99f538764cd10f2013a7862a1a2e21b35524",
+  "--constants",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/src/docs/r1/reports/d3_g2_20261127/d3_constants.json",
+  "--constants-sha256",
+  "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+  "--pins",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/pins-full.json",
+  "--out",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/summary.json"
+ ],
+ "elapsed_s": 6.804,
+ "rc": 0
+}

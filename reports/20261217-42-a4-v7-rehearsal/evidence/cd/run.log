@@ -1,0 +1,41 @@
+[2026-12-17T11:05:09Z] CHECK PASS production_root_untouched_before
+[2026-12-17T11:05:09Z] copy /var/tmp/pbc-20261217-v7-staging -> /var/tmp/pbc-20261217-42-add5-cases-cd-a1/root
+[2026-12-17T11:05:10Z] CHECK PASS candidate_a4_job_new
+[2026-12-17T11:05:10Z] CHECK PASS candidate_four_files_new
+[2026-12-17T11:05:10Z] CHECK PASS src_head_new_code
+[2026-12-17T11:05:11Z] RUN new_00_start_services: ['bash', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/scripts/start_services.sh']
+[2026-12-17T11:05:12Z] DONE new_00_start_services rc=0
+[2026-12-17T11:05:12Z] CHECK PASS new_services_started
+[2026-12-17T11:05:12Z] RUN new_01_first_pair: ['bash', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/scripts/start_first_pair.sh', 'test-job-42-new-first']
+[2026-12-17T11:06:05Z] DONE new_01_first_pair rc=0
+[2026-12-17T11:06:05Z] CHECK PASS new_first_pair_complete
+[2026-12-17T11:06:05Z] CHECK PASS new_first_pair_no_metric_leak
+[2026-12-17T11:06:05Z] RUN new_02_build_final_list: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/scripts/durable_copy.py', 'build-final-list', '--root', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root']
+[2026-12-17T11:06:05Z] DONE new_02_build_final_list rc=0
+[2026-12-17T11:06:05Z] RUN new_02_verify_final_list: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/scripts/durable_copy.py', 'verify-list', '--root', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root', '--list', 'durable-copy/records.sha256']
+[2026-12-17T11:06:05Z] DONE new_02_verify_final_list rc=0
+[2026-12-17T11:06:05Z] CHECK PASS new_complete_digest_list
+[2026-12-17T11:06:05Z] RUN new_03_forecast_digests: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/lease_runner.py', '--pins', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/pins-full.json', '--observed', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/observed.json', '--lock-dir', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/r1_locks', '--record-dir', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/lease-records', '--job-id', 'test-job-42-new-fd', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/launch_wrapper.py', 'job', 'forecast-digests', 'test-job-42-new-fd', '--out', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/forecast-digests.json']
+[2026-12-17T11:06:11Z] DONE new_03_forecast_digests rc=0
+[2026-12-17T11:06:11Z] CHECK PASS new_forecast_digests
+[2026-12-17T11:06:11Z] RUN new_04_audit_real: ['bash', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/scripts/run_audit.sh', 'test-job-42-new-audit', '--forecast-digests-commit', '9369363cec273a618870c96caed98ea8c9bbf9c6:reports/20261217-42-rehearsal/forecast-digests.json', '--campaign', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01', '--campaign', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01']
+[2026-12-17T11:06:50Z] DONE new_04_audit_real rc=0
+[2026-12-17T11:06:50Z] CHECK PASS new_audit_real_complete
+[2026-12-17T11:06:50Z] CHECK PASS new_audit_no_metric_leak
+[2026-12-17T11:06:50Z] RUN new_05_summary_rootA: ['bash', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/scripts/run_blinded_summary.sh', 'test-job-42-new-summary', '--audit-seal-commit', '22cec9640948ba536a38ff9f4cfc9fc0af6426dd:reports/20261217-42-rehearsal/new-audit-seal.json', '--forecast-digests-commit', '9369363cec273a618870c96caed98ea8c9bbf9c6:reports/20261217-42-rehearsal/forecast-digests.json', '--audits', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/audit/test-job-42-new-audit/out/audit_records.json', '--audit-sums', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/audit/test-job-42-new-audit/out/SHA256SUMS', '--roster', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/roster.json', '--plan', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/audit/test-job-42-new-audit/audit-plan.json', '--plan-sha256', '9335a88f5b3f1ff770ab2593b62397bdb8f8a9761e0e72f81bff0e6218cc613b', '--constants', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/src/docs/r1/reports/d3_g2_20261127/d3_constants.json', '--constants-sha256', '4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93', '--pins', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/pins-full.json', '--out', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/summary.json']
+[2026-12-17T11:06:57Z] DONE new_05_summary_rootA rc=0
+[2026-12-17T11:06:57Z] CHECK PASS new_summary_from_rootA
+[2026-12-17T11:06:57Z] CHECK PASS new_summary_no_metric_leak
+[2026-12-17T11:06:57Z] CHECK PASS new_audit_copy_to_B_equal_digests
+[2026-12-17T11:06:57Z] RUN new_99_stop_services: ['bash', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/scripts/stop_services.sh']
+[2026-12-17T11:06:58Z] DONE new_99_stop_services rc=0
+[2026-12-17T11:06:58Z] copy completed new root to plant root /var/tmp/pbc-20261217-42-add5-cases-cd-a1/plant-old/root
+[2026-12-17T11:06:59Z] CHECK PASS plant_a4_job_former
+[2026-12-17T11:06:59Z] RUN old_04_audit_real: ['bash', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/plant-old/root/scripts/run_audit.sh', 'test-job-42-old-audit', '--forecast-digests-commit', '9369363cec273a618870c96caed98ea8c9bbf9c6:reports/20261217-42-rehearsal/forecast-digests.json', '--campaign', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/plant-old/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01', '--campaign', '/var/tmp/pbc-20261217-42-add5-cases-cd-a1/plant-old/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01']
+[2026-12-17T11:07:33Z] DONE old_04_audit_real rc=0
+[2026-12-17T11:07:33Z] CHECK PASS old_audit_real_complete
+[2026-12-17T11:07:33Z] CHECK PASS old_plant_old_detector_finds_leak
+[2026-12-17T11:07:33Z] CHECK PASS production_root_untouched_after
+[2026-12-17T11:07:33Z] CHECK PASS production_root_a4_job_new
+[2026-12-17T11:07:33Z] CHECK PASS production_root_four_files_new
+[2026-12-17T11:07:33Z] RESULT ok=True failures=[]

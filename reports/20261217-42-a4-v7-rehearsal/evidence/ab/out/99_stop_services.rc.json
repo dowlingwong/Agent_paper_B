@@ -1,0 +1,7 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-cases-ab-a1/root/scripts/stop_services.sh"
+ ],
+ "rc": 0
+}

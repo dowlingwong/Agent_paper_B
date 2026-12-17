@@ -1,0 +1,11 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-all112-a1/root/scripts/run_audit.sh",
+  "test-job-all112-audit",
+  "--forecast-digests-commit",
+  "2a72ddc26fcb5e82247e70ca466eed947ff8a95a:reports/20261217-42-all112-rehearsal/forecast-digests.json"
+ ],
+ "elapsed_s": 137.805,
+ "rc": 0
+}

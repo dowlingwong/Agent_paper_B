@@ -1,0 +1,58 @@
+[2026-12-17T11:21:36Z] CHECK PASS production_root_untouched_before
+[2026-12-17T11:21:36Z] CHECK PASS staging_root_source
+[2026-12-17T11:21:36Z] copy /var/tmp/pbc-20261217-v7-staging -> /var/tmp/pbc-20261217-42-add5-all112-a1/root
+[2026-12-17T11:21:37Z] CHECK PASS test_src_head
+[2026-12-17T11:21:40Z] CHECK PASS test_src_clean
+[2026-12-17T11:21:40Z] CHECK PASS wrapper_allowlist_exact
+[2026-12-17T11:21:41Z] CHECK PASS test_roster_112_campaigns
+[2026-12-17T11:21:41Z] CHECK PASS test_roster_no_real_seed
+[2026-12-17T11:21:41Z] CHECK PASS first_pair_two_and_full_112
+[2026-12-17T11:21:41Z] CHECK PASS first_pair_one_start
+[2026-12-17T11:21:41Z] CHECK PASS test_pins_written
+[2026-12-17T11:21:41Z] RUN 00_start_services: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/scripts/start_services.sh']
+[2026-12-17T11:21:42Z] DONE 00_start_services: rc=0 elapsed=1.0s
+[2026-12-17T11:21:42Z] CHECK PASS 00_start_services_returncode
+[2026-12-17T11:21:42Z] CHECK PASS observed_restored_after_start
+[2026-12-17T11:21:42Z] RUN 01_first_pair: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/scripts/start_first_pair.sh', 'test-job-all112-first']
+[2026-12-17T11:21:57Z] DONE 01_first_pair: rc=0 elapsed=15.2s
+[2026-12-17T11:21:57Z] CHECK PASS 01_first_pair_returncode
+[2026-12-17T11:21:57Z] CHECK PASS first_pair_complete
+[2026-12-17T11:21:57Z] CHECK PASS observed_restored_after_first_pair
+[2026-12-17T11:21:57Z] CHECK PASS first_pair_pair_hours_before_recorded
+[2026-12-17T11:21:59Z] CHECK PASS first_pair_copy_to_B
+[2026-12-17T11:21:59Z] RUN 02_continuation: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/scripts/start_continuation.sh', 'test-job-all112-cont']
+[2026-12-17T11:25:16Z] DONE 02_continuation: rc=0 elapsed=197.5s
+[2026-12-17T11:25:16Z] CHECK PASS 02_continuation_returncode
+[2026-12-17T11:25:16Z] CHECK PASS continuation_112_complete
+[2026-12-17T11:25:16Z] CHECK PASS all_112_terminals_complete
+[2026-12-17T11:25:16Z] CHECK PASS all_56_pair_checks_pass
+[2026-12-17T11:25:16Z] CHECK PASS observed_restored_after_continuation
+[2026-12-17T11:25:18Z] CHECK PASS final_copy_to_B_verified
+[2026-12-17T11:25:18Z] RUN 03_forecast_digests: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/lease_runner.py', '--pins', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/pins-full.json', '--observed', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/observed.json', '--lock-dir', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/r1_locks', '--record-dir', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/lease-records', '--job-id', 'test-job-all112-fd', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/launch_wrapper.py', 'job', 'forecast-digests', 'test-job-all112-fd', '--out', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/forecast-digests.json']
+[2026-12-17T11:25:29Z] DONE 03_forecast_digests: rc=0
+[2026-12-17T11:25:29Z] CHECK PASS forecast_digests_returncode
+[2026-12-17T11:25:29Z] CHECK PASS forecast_digests_112_entries
+[2026-12-17T11:25:29Z] CHECK PASS observed_restored_after_forecast_digests
+[2026-12-17T11:25:29Z] RUN 04_audit: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/scripts/run_audit.sh', 'test-job-all112-audit', '--forecast-digests-commit', '2a72ddc26fcb5e82247e70ca466eed947ff8a95a:reports/20261217-42-all112-rehearsal/forecast-digests.json']
+[2026-12-17T11:27:47Z] DONE 04_audit: rc=0 elapsed=137.8s
+[2026-12-17T11:27:47Z] CHECK PASS 04_audit_returncode
+[2026-12-17T11:27:47Z] CHECK PASS observed_restored_after_audit
+[2026-12-17T11:27:47Z] CHECK PASS audit_complete_112
+[2026-12-17T11:27:47Z] CHECK PASS audit_seal_written
+[2026-12-17T11:27:47Z] CHECK PASS audit_copy_to_B_equal_digests
+[2026-12-17T11:27:47Z] RUN 05_summary: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/scripts/run_blinded_summary.sh', 'test-job-all112-summary', '--audit-seal-commit', '333adb5a6c523f0bfc7e9b3ddf7bcd7254dd3db8:reports/20261217-42-all112-rehearsal/audit-seal.json', '--forecast-digests-commit', '2a72ddc26fcb5e82247e70ca466eed947ff8a95a:reports/20261217-42-all112-rehearsal/forecast-digests.json', '--audits', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/audit/test-job-all112-audit/out/audit_records.json', '--audit-sums', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/audit/test-job-all112-audit/out/SHA256SUMS', '--roster', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/roster.json', '--plan', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/audit/test-job-all112-audit/audit-plan.json', '--plan-sha256', 'f9e49211c4bd80cc26493311b9a6d1e4f929eba486501fe1f87b721f1b73cdc6', '--constants', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/src/docs/r1/reports/d3_g2_20261127/d3_constants.json', '--constants-sha256', '4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93', '--pins', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/pins-full.json', '--out', '/var/tmp/pbc-20261217-42-add5-all112-a1/root/summary.json']
+[2026-12-17T11:31:18Z] DONE 05_summary: rc=0 elapsed=211.1s
+[2026-12-17T11:31:18Z] CHECK PASS 05_summary_returncode
+[2026-12-17T11:31:18Z] CHECK PASS summary_ok_N_comes_out
+[2026-12-17T11:31:18Z] copy completed root to missing-arm test root /var/tmp/pbc-20261217-42-add5-all112-a1/missing-arm/root
+cp: cannot create directory '/var/tmp/pbc-20261217-42-add5-all112-a1/missing-arm/root': No such file or directory
+Traceback (most recent call last):
+  File "/tmp/pbc-20261217-42-add5-all112.py", line 557, in <module>
+    rc = main()
+         ^^^^^^
+  File "/tmp/pbc-20261217-42-add5-all112.py", line 502, in main
+    subprocess.run(["cp", "-a", str(ROOT), str(missing_root)], check=True)
+  File "/home/dwong/anaconda3/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['cp', '-a', '/var/tmp/pbc-20261217-42-add5-all112-a1/root', '/var/tmp/pbc-20261217-42-add5-all112-a1/missing-arm/root']' returned non-zero exit status 1.
+[2026-12-17T11:31:19Z] RESULT ok=False failures=['exception']

@@ -1,0 +1,11 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root/scripts/run_audit.sh",
+  "test-job-23-audit-local",
+  "--forecast-digests-commit",
+  "81eaea10f60537f37da83ecf5222733b739b74db:reports/20261216-4a-pilot-stage-v3/forecast-digests.json"
+ ],
+ "elapsed_s": 6.005,
+ "rc": 1
+}

@@ -1,0 +1,31 @@
+{
+ "cmd": [
+  "/home/dwong/anaconda3/bin/python3",
+  "-B",
+  "/var/tmp/pbc-20261217-42-add5-cases-ab-a1/root/lease_runner.py",
+  "--pins",
+  "/var/tmp/pbc-20261217-42-add5-cases-ab-a1/root/pins-batch-reject-parse.json",
+  "--observed",
+  "/var/tmp/pbc-20261217-42-add5-cases-ab-a1/root/observed.json",
+  "--lock-dir",
+  "/var/tmp/pbc-20261217-42-add5-cases-ab-a1/root/r1_locks",
+  "--record-dir",
+  "/var/tmp/pbc-20261217-42-add5-cases-ab-a1/root/lease-records",
+  "--job-id",
+  "test-job-42-ab-reject-parse",
+  "--",
+  "/home/dwong/anaconda3/bin/python3",
+  "-B",
+  "/var/tmp/pbc-20261217-42-add5-cases-ab-a1/root/launch_wrapper.py",
+  "batch",
+  "--roster",
+  "/var/tmp/pbc-20261217-42-add5-cases-ab-a1/root/roster.json",
+  "--pins",
+  "/var/tmp/pbc-20261217-42-add5-cases-ab-a1/root/pins-batch-reject-parse.json",
+  "--out",
+  "/var/tmp/pbc-20261217-42-add5-cases-ab-a1/out-reject-parse",
+  "--job-id",
+  "test-job-42-ab-reject-parse"
+ ],
+ "rc": 0
+}

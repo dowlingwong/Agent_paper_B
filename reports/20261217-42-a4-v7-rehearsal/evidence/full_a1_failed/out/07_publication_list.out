@@ -1,0 +1,7 @@
+{"checked_utc": "2026-12-17T11:09:59Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root\"); print(s.f_favail)'", "free_bytes": 601912233984, "free_entries": 492673701, "multiplier": 2, "pass": true, "remaining_audit_fits": 0, "remaining_campaigns": 0, "remaining_need_bytes": 0, "remaining_need_entries": 0, "required_free_bytes": 0, "required_free_entries": 0, "root": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "entries": 109,
+ "job_id": "test-job-23-pub-01",
+ "out": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root/publication-list.json",
+ "out_sha256": "7bc457b084e82c310b4bea022c7ad2818ac477f64f510fafacadb0e1a9dee37e"
+}

@@ -1,0 +1,8 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root/scripts/start_services.sh"
+ ],
+ "elapsed_s": 25.388,
+ "rc": 1
+}

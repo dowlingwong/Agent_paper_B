@@ -1,0 +1,31 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-all112-a1/root/scripts/run_blinded_summary.sh",
+  "test-job-all112-summary",
+  "--audit-seal-commit",
+  "333adb5a6c523f0bfc7e9b3ddf7bcd7254dd3db8:reports/20261217-42-all112-rehearsal/audit-seal.json",
+  "--forecast-digests-commit",
+  "2a72ddc26fcb5e82247e70ca466eed947ff8a95a:reports/20261217-42-all112-rehearsal/forecast-digests.json",
+  "--audits",
+  "/var/tmp/pbc-20261217-42-add5-all112-a1/root/audit/test-job-all112-audit/out/audit_records.json",
+  "--audit-sums",
+  "/var/tmp/pbc-20261217-42-add5-all112-a1/root/audit/test-job-all112-audit/out/SHA256SUMS",
+  "--roster",
+  "/var/tmp/pbc-20261217-42-add5-all112-a1/root/roster.json",
+  "--plan",
+  "/var/tmp/pbc-20261217-42-add5-all112-a1/root/audit/test-job-all112-audit/audit-plan.json",
+  "--plan-sha256",
+  "f9e49211c4bd80cc26493311b9a6d1e4f929eba486501fe1f87b721f1b73cdc6",
+  "--constants",
+  "/var/tmp/pbc-20261217-42-add5-all112-a1/root/src/docs/r1/reports/d3_g2_20261127/d3_constants.json",
+  "--constants-sha256",
+  "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+  "--pins",
+  "/var/tmp/pbc-20261217-42-add5-all112-a1/root/pins-full.json",
+  "--out",
+  "/var/tmp/pbc-20261217-42-add5-all112-a1/root/summary.json"
+ ],
+ "elapsed_s": 211.132,
+ "rc": 0
+}

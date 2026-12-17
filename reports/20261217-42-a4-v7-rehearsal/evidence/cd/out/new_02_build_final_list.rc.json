@@ -1,0 +1,11 @@
+{
+ "cmd": [
+  "/home/dwong/anaconda3/bin/python3",
+  "-B",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root/scripts/durable_copy.py",
+  "build-final-list",
+  "--root",
+  "/var/tmp/pbc-20261217-42-add5-cases-cd-a1/root"
+ ],
+ "rc": 0
+}

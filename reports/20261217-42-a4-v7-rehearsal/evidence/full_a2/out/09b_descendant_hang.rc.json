@@ -1,0 +1,9 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/scripts/start_continuation.sh",
+  "test-job-27-descendant"
+ ],
+ "elapsed_s": 6.166,
+ "rc": -9
+}

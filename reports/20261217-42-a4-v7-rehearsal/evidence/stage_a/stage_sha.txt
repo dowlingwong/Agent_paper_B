@@ -1,0 +1,8 @@
+c60630f6d0231b4407ccfec779f15bdd4c1640ea99a77cb68d5828084cd5498e  /var/tmp/pbc-20261217-v7-staging/a4_job.py
+08ec6b13503c697dbfc73a06ed883e9e4f34b85fc4082309c21493fd5013cc35  /var/tmp/pbc-20261217-v7-staging/scripts/allocation_common.py
+ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872  /var/tmp/pbc-20261217-v7-staging/scripts/allocation_backstop.py
+f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1  /var/tmp/pbc-20261217-v7-staging/scripts/pair_hours_watchdog.py
+868529513153f9eb99a3dca49c3801904ed6a530f2cfb706d44cf038acce84d1  /var/tmp/pbc-20261217-v7-staging/pins-full.json
+f0a48f4bfd1a525b5d44c6ca26e41e6ab55b1429ffc4623c6a38f25edad42b0b  /var/tmp/pbc-20261217-v7-staging/pins-first-pair.json
+4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713  /var/tmp/pbc-20261217-v7-staging/launch_wrapper.py
+409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26  /var/tmp/pbc-20261217-v7-staging/lease_runner.py

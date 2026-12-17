@@ -1,0 +1,59 @@
+[2026-12-17T11:33:39Z] CHECK PASS production_root_untouched_before
+[2026-12-17T11:33:39Z] CHECK PASS staging_root_source
+[2026-12-17T11:33:39Z] copy /var/tmp/pbc-20261217-v7-staging -> /var/tmp/pbc-20261217-42-add5-all112-a2/root
+[2026-12-17T11:33:40Z] CHECK PASS test_src_head
+[2026-12-17T11:33:43Z] CHECK PASS test_src_clean
+[2026-12-17T11:33:43Z] CHECK PASS wrapper_allowlist_exact
+[2026-12-17T11:33:44Z] CHECK PASS test_roster_112_campaigns
+[2026-12-17T11:33:44Z] CHECK PASS test_roster_no_real_seed
+[2026-12-17T11:33:44Z] CHECK PASS first_pair_two_and_full_112
+[2026-12-17T11:33:44Z] CHECK PASS first_pair_one_start
+[2026-12-17T11:33:44Z] CHECK PASS test_pins_written
+[2026-12-17T11:33:44Z] RUN 00_start_services: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/scripts/start_services.sh']
+[2026-12-17T11:33:45Z] DONE 00_start_services: rc=0 elapsed=1.0s
+[2026-12-17T11:33:45Z] CHECK PASS 00_start_services_returncode
+[2026-12-17T11:33:45Z] CHECK PASS observed_restored_after_start
+[2026-12-17T11:33:45Z] RUN 01_first_pair: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/scripts/start_first_pair.sh', 'test-job-all112-first']
+[2026-12-17T11:33:59Z] DONE 01_first_pair: rc=0 elapsed=14.7s
+[2026-12-17T11:33:59Z] CHECK PASS 01_first_pair_returncode
+[2026-12-17T11:33:59Z] CHECK PASS first_pair_complete
+[2026-12-17T11:33:59Z] CHECK PASS observed_restored_after_first_pair
+[2026-12-17T11:33:59Z] CHECK PASS first_pair_pair_hours_before_recorded
+[2026-12-17T11:34:01Z] CHECK PASS first_pair_copy_to_B
+[2026-12-17T11:34:01Z] RUN 02_continuation: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/scripts/start_continuation.sh', 'test-job-all112-cont']
+[2026-12-17T11:37:19Z] DONE 02_continuation: rc=0 elapsed=198.0s
+[2026-12-17T11:37:19Z] CHECK PASS 02_continuation_returncode
+[2026-12-17T11:37:19Z] CHECK PASS continuation_112_complete
+[2026-12-17T11:37:19Z] CHECK PASS all_112_terminals_complete
+[2026-12-17T11:37:19Z] CHECK PASS all_56_pair_checks_pass
+[2026-12-17T11:37:19Z] CHECK PASS observed_restored_after_continuation
+[2026-12-17T11:37:20Z] CHECK PASS final_copy_to_B_verified
+[2026-12-17T11:37:20Z] RUN 03_forecast_digests: ['/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/lease_runner.py', '--pins', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/pins-full.json', '--observed', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/observed.json', '--lock-dir', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/r1_locks', '--record-dir', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/lease-records', '--job-id', 'test-job-all112-fd', '--', '/home/dwong/anaconda3/bin/python3', '-B', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/launch_wrapper.py', 'job', 'forecast-digests', 'test-job-all112-fd', '--out', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/forecast-digests.json']
+[2026-12-17T11:37:31Z] DONE 03_forecast_digests: rc=0
+[2026-12-17T11:37:31Z] CHECK PASS forecast_digests_returncode
+[2026-12-17T11:37:31Z] CHECK PASS forecast_digests_112_entries
+[2026-12-17T11:37:31Z] CHECK PASS observed_restored_after_forecast_digests
+[2026-12-17T11:37:32Z] RUN 04_audit: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/scripts/run_audit.sh', 'test-job-all112-audit', '--forecast-digests-commit', '012dd2300b7afb4861051fcdfd499bbae741feb0:reports/20261217-42-all112-rehearsal/forecast-digests.json']
+[2026-12-17T11:39:48Z] DONE 04_audit: rc=0 elapsed=136.7s
+[2026-12-17T11:39:48Z] CHECK PASS 04_audit_returncode
+[2026-12-17T11:39:48Z] CHECK PASS observed_restored_after_audit
+[2026-12-17T11:39:48Z] CHECK PASS audit_complete_112
+[2026-12-17T11:39:48Z] CHECK PASS audit_seal_written
+[2026-12-17T11:39:48Z] CHECK PASS audit_copy_to_B_equal_digests
+[2026-12-17T11:39:48Z] RUN 05_summary: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/scripts/run_blinded_summary.sh', 'test-job-all112-summary', '--audit-seal-commit', '8add1c5bb1bd727f4f89946504658706dfa897a9:reports/20261217-42-all112-rehearsal/audit-seal.json', '--forecast-digests-commit', '012dd2300b7afb4861051fcdfd499bbae741feb0:reports/20261217-42-all112-rehearsal/forecast-digests.json', '--audits', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/audit/test-job-all112-audit/out/audit_records.json', '--audit-sums', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/audit/test-job-all112-audit/out/SHA256SUMS', '--roster', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/roster.json', '--plan', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/audit/test-job-all112-audit/audit-plan.json', '--plan-sha256', '2a14fd6d0b7a2fa87c6cf055cc91cf727f2a77267eb4536d87cb7a13053530f7', '--constants', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/src/docs/r1/reports/d3_g2_20261127/d3_constants.json', '--constants-sha256', '4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93', '--pins', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/pins-full.json', '--out', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/summary.json']
+[2026-12-17T11:43:17Z] DONE 05_summary: rc=0 elapsed=208.4s
+[2026-12-17T11:43:17Z] CHECK PASS 05_summary_returncode
+[2026-12-17T11:43:17Z] CHECK PASS summary_ok_N_comes_out
+[2026-12-17T11:43:17Z] CHECK PASS missing_arm_copy_list_rebuilt
+[2026-12-17T11:43:17Z] RUN 06_missing_arm_audit: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/scripts/run_audit.sh', 'test-job-all112-missing-arm', '--forecast-digests-commit', '012dd2300b7afb4861051fcdfd499bbae741feb0:reports/20261217-42-all112-rehearsal/forecast-digests.json']
+[2026-12-17T11:43:29Z] DONE 06_missing_arm_audit: rc=1 elapsed=11.6s
+[2026-12-17T11:43:29Z] CHECK PASS missing_arm_root_restored
+[2026-12-17T11:43:29Z] CHECK PASS missing_arm_refused_before_first_fit
+[2026-12-17T11:43:29Z] CHECK PASS missing_arm_no_audit_output
+[2026-12-17T11:43:29Z] RUN 07_stop_services: ['bash', '/var/tmp/pbc-20261217-42-add5-all112-a2/root/scripts/stop_services.sh']
+[2026-12-17T11:43:31Z] DONE 07_stop_services: rc=0 elapsed=1.4s
+[2026-12-17T11:43:31Z] CHECK PASS 07_stop_services_returncode
+[2026-12-17T11:43:31Z] CHECK PASS stop_services_rc
+[2026-12-17T11:43:31Z] CHECK PASS no_test_processes_remaining
+[2026-12-17T11:43:31Z] CHECK PASS production_root_untouched_after
+[2026-12-17T11:43:31Z] RESULT ok=True failures=[]

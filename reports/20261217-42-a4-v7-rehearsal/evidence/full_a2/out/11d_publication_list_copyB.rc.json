@@ -1,0 +1,13 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/scripts/make_publication_list.sh",
+  "test-job-30-publication-copyB",
+  "--out",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/publication-list.json",
+  "--summary",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/copyB/summary.json"
+ ],
+ "elapsed_s": 6.358,
+ "rc": 0
+}

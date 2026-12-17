@@ -1,0 +1,2 @@
+sha256sum: WARNING: 1 computed checksum did NOT match
+STOP: clientdeps digest check failed under /var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root

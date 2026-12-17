@@ -1,0 +1,11 @@
+{
+ "cmd": [
+  "/home/dwong/anaconda3/bin/python3",
+  "-B",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/tests/p3_test.py",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/stage",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/add4-p3",
+  "after"
+ ],
+ "rc": 0
+}

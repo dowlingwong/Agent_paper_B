@@ -1,0 +1,63 @@
+{"checked_utc": "2026-12-17T11:18:07Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root\"); print(s.f_favail)'", "free_bytes": 601167020032, "free_entries": 492599356, "multiplier": 2, "pass": true, "remaining_audit_fits": 60, "remaining_campaigns": 0, "remaining_need_bytes": 514856, "remaining_need_entries": 321, "required_free_bytes": 1029712, "required_free_entries": 642, "root": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "admission": {
+  "kind": "interrupted_repeat",
+  "prior_fits_started": 2,
+  "remaining_cpu_seconds": 15475.94518,
+  "remaining_fits": 60,
+  "repeat_cpu_seconds_bound": 480.0,
+  "required_fits": 60,
+  "whole_audit_repeat_used": true
+ },
+ "audit_cpu": {
+  "limit_hours": 4.3,
+  "source": "charged per-fit group CPU user+system seconds, capped at the fit reservation; audit_fits_state.json records charged seconds",
+  "stop": false,
+  "used_child_cpu_seconds": 4.301893
+ },
+ "audit_cpu_seconds_used_prior": 4.05482,
+ "audit_fits": {
+  "admission": {
+   "kind": "interrupted_repeat",
+   "prior_fits_started": 2,
+   "remaining_cpu_seconds": 15475.94518,
+   "remaining_fits": 60,
+   "repeat_cpu_seconds_bound": 480.0,
+   "required_fits": 60,
+   "whole_audit_repeat_used": true
+  },
+  "limit": 62,
+  "planned": 60,
+  "prior_audit_repeat_used": false,
+  "prior_started": 2,
+  "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit with started fits and charged CPU seconds (in-progress fit charged its reservation)",
+  "started_this_run": 60,
+  "stop": false,
+  "used": 62,
+  "whole_audit_repeat_used": true
+ },
+ "audit_fits_limit": 62,
+ "audit_fits_started_prior": 2,
+ "audit_records_sha256": "1aaac65b3eea9acc6c761326821c0af01038b0645b6d10e13466fb8f6f5454d0",
+ "audit_seal": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/audit/test-job-23-audit-repeat-state/audit-seal.json",
+ "audit_seal_sha256": "1fd2d21cc29a2aee8dad491100df8544940f5005ebcf50f0ba7618323d9bbbe5",
+ "campaigns": 4,
+ "cpu_receipt": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/audit/test-job-23-audit-repeat-state/audit-cpu-resume-receipt.json",
+ "failures": 0,
+ "forecast_digests_binding": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/audit/test-job-23-audit-repeat-state/forecast-digests-binding.json",
+ "forecast_digests_commit": "48758d5741c1a1e00841896af5925b515e14b2c5",
+ "forecast_digests_path": "reports/20261216-4a-pilot-stage-v3/forecast-digests.json",
+ "forecast_digests_sha256": "c01fd75fca7e12e47ae337c2965def2cc0cc72bfa6cb20f326e32bcb379ae31d",
+ "job_id": "test-job-23-audit-repeat-state",
+ "mean_cpu_seconds_per_started_fit": 2.02741,
+ "out": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/audit/test-job-23-audit-repeat-state/out",
+ "plan": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/audit/test-job-23-audit-repeat-state/audit-plan.json",
+ "plan_sha256": "ff72660c1a420361a1df4190309c7cd28e116f1f451284f67e2f6ca59d808a1f",
+ "prior_audit_repeat_used": false,
+ "repeat_cpu_seconds_bound": 480.0,
+ "repeat_cpu_seconds_bound_computed": 480.0,
+ "repeat_cpu_seconds_bound_given": 130.0,
+ "repeat_cpu_seconds_bound_source": "computed from planned fits 60 * code constant AUDIT_REPEAT_CPU_S_PER_FIT 8.0 = 480.0; >= given 130.0",
+ "starts": 2,
+ "status": "COMPLETE"
+}

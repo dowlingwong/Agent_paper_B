@@ -1,0 +1,59 @@
+{
+ "allocation_end_epoch": 1797604868.9340155,
+ "backstop": {
+  "allocation_end_epoch": 1797604868.9340155,
+  "deadline_epoch": 1797604268.9340155,
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-0ukh1av8",
+  "pid": 335621,
+  "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root/service-records/service-start-backstop-335621-20261217T110547Z.json",
+  "reserve_seconds": 300.0,
+  "stale_seconds": 30.0,
+  "start_ticks": 663539527,
+  "started_utc": "2026-12-17T11:05:47Z"
+ },
+ "deadline_epoch": 1797604268.9340155,
+ "host": "deepthought2",
+ "local_dir": "/dev/shm/pbc-a4-wd-0ukh1av8",
+ "proposer_health": {
+  "status": "ok"
+ },
+ "services": [
+  {
+   "pid": 335626,
+   "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root/service-records/service-start-sidecar-335626-20261217T110547Z.json",
+   "service": "sidecar",
+   "start_ticks": 663539534
+  },
+  {
+   "pid": 335627,
+   "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root/service-records/service-start-proposer-335627-20261217T110547Z.json",
+   "service": "proposer",
+   "start_ticks": 663539535
+  }
+ ],
+ "sidecar_health": {
+  "digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f",
+  "status": "ok",
+  "version": "A5/c3_sidecar/v1/fake-base@0"
+ },
+ "state_path": "/dev/shm/pbc-a4-wd-0ukh1av8/allocation.json",
+ "status": "started",
+ "watchdog": {
+  "allocation_end_epoch": 1797604868.9340155,
+  "allowed_pair_hours": 27.6,
+  "deadline_epoch": 1797604268.9340155,
+  "deadline_utc": "2026-12-18T14:31:08Z",
+  "heartbeat_path": "/dev/shm/pbc-a4-wd-0ukh1av8/watchdog-heartbeat.json",
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-0ukh1av8",
+  "margin_seconds": 600.0,
+  "pid": 335362,
+  "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a1/root/service-records/service-start-watchdog-335362-20261217T110542Z.json",
+  "remaining_seconds": 98726.0,
+  "start_ticks": 663539124,
+  "started_utc": "2026-12-17T11:05:42Z",
+  "state_path": "/dev/shm/pbc-a4-wd-0ukh1av8/allocation.json",
+  "used_before_hours": 0.009444444444444445
+ }
+}

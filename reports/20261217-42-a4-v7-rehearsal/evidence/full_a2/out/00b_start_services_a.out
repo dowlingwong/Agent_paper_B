@@ -1,0 +1,59 @@
+{
+ "allocation_end_epoch": 1797605479.050369,
+ "backstop": {
+  "allocation_end_epoch": 1797605479.050369,
+  "deadline_epoch": 1797604879.050369,
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-zcye91lv",
+  "pid": 349304,
+  "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-backstop-349304-20261217T111530Z.json",
+  "reserve_seconds": 300.0,
+  "stale_seconds": 30.0,
+  "start_ticks": 663597847,
+  "started_utc": "2026-12-17T11:15:30Z"
+ },
+ "deadline_epoch": 1797604879.050369,
+ "host": "deepthought2",
+ "local_dir": "/dev/shm/pbc-a4-wd-zcye91lv",
+ "proposer_health": {
+  "status": "ok"
+ },
+ "services": [
+  {
+   "pid": 349314,
+   "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-sidecar-349314-20261217T111530Z.json",
+   "service": "sidecar",
+   "start_ticks": 663597855
+  },
+  {
+   "pid": 349315,
+   "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-proposer-349315-20261217T111530Z.json",
+   "service": "proposer",
+   "start_ticks": 663597856
+  }
+ ],
+ "sidecar_health": {
+  "digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f",
+  "status": "ok",
+  "version": "A5/c3_sidecar/v1/fake-base@0"
+ },
+ "state_path": "/dev/shm/pbc-a4-wd-zcye91lv/allocation.json",
+ "status": "started",
+ "watchdog": {
+  "allocation_end_epoch": 1797605479.050369,
+  "allowed_pair_hours": 27.6,
+  "deadline_epoch": 1797604879.050369,
+  "deadline_utc": "2026-12-18T14:41:19Z",
+  "heartbeat_path": "/dev/shm/pbc-a4-wd-zcye91lv/watchdog-heartbeat.json",
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-zcye91lv",
+  "margin_seconds": 600.0,
+  "pid": 349298,
+  "record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-start-watchdog-349298-20261217T111530Z.json",
+  "remaining_seconds": 98749.0,
+  "start_ticks": 663597836,
+  "started_utc": "2026-12-17T11:15:30Z",
+  "state_path": "/dev/shm/pbc-a4-wd-zcye91lv/allocation.json",
+  "used_before_hours": 0.0030555555555555557
+ }
+}

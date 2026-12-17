@@ -1,0 +1,15 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/scripts/run_audit.sh",
+  "test-job-23-audit-repeat-refused",
+  "--forecast-digests-commit",
+  "48758d5741c1a1e00841896af5925b515e14b2c5:reports/20261216-4a-pilot-stage-v3/forecast-digests.json",
+  "--prior-audit-dir",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/audit/test-job-23-audit-interrupted",
+  "--repeat-cpu-seconds-bound",
+  "130"
+ ],
+ "elapsed_s": 5.869,
+ "rc": 1
+}

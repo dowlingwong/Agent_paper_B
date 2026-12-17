@@ -1,0 +1,9 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-42-add5-all112-a1/root/scripts/start_continuation.sh",
+  "test-job-all112-cont"
+ ],
+ "elapsed_s": 197.529,
+ "rc": 0
+}

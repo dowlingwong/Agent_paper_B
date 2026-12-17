@@ -1,0 +1,59 @@
+{
+ "allocation_end_epoch": 1797606584.5432014,
+ "backstop": {
+  "allocation_end_epoch": 1797606584.5432014,
+  "deadline_epoch": 1797605984.5432014,
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-2lovzg8f",
+  "pid": 390928,
+  "record": "/var/tmp/pbc-20261217-42-add5-all112-a2/root/service-records/service-start-backstop-390928-20261217T113344Z.json",
+  "reserve_seconds": 300.0,
+  "stale_seconds": 30.0,
+  "start_ticks": 663707299,
+  "started_utc": "2026-12-17T11:33:44Z"
+ },
+ "deadline_epoch": 1797605984.5432014,
+ "host": "deepthought2",
+ "local_dir": "/dev/shm/pbc-a4-wd-2lovzg8f",
+ "proposer_health": {
+  "status": "ok"
+ },
+ "services": [
+  {
+   "pid": 390931,
+   "record": "/var/tmp/pbc-20261217-42-add5-all112-a2/root/service-records/service-start-sidecar-390931-20261217T113344Z.json",
+   "service": "sidecar",
+   "start_ticks": 663707307
+  },
+  {
+   "pid": 390932,
+   "record": "/var/tmp/pbc-20261217-42-add5-all112-a2/root/service-records/service-start-proposer-390932-20261217T113344Z.json",
+   "service": "proposer",
+   "start_ticks": 663707308
+  }
+ ],
+ "sidecar_health": {
+  "digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f",
+  "status": "ok",
+  "version": "A5/c3_sidecar/v1/fake-base@0"
+ },
+ "state_path": "/dev/shm/pbc-a4-wd-2lovzg8f/allocation.json",
+ "status": "started",
+ "watchdog": {
+  "allocation_end_epoch": 1797606584.5432014,
+  "allowed_pair_hours": 27.6,
+  "deadline_epoch": 1797605984.5432014,
+  "deadline_utc": "2026-12-18T14:59:44Z",
+  "heartbeat_path": "/dev/shm/pbc-a4-wd-2lovzg8f/watchdog-heartbeat.json",
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-2lovzg8f",
+  "margin_seconds": 600.0,
+  "pid": 390921,
+  "record": "/var/tmp/pbc-20261217-42-add5-all112-a2/root/service-records/service-start-watchdog-390921-20261217T113344Z.json",
+  "remaining_seconds": 98760.0,
+  "start_ticks": 663707285,
+  "started_utc": "2026-12-17T11:33:44Z",
+  "state_path": "/dev/shm/pbc-a4-wd-2lovzg8f/allocation.json",
+  "used_before_hours": 0.0
+ }
+}

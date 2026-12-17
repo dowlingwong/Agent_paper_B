@@ -1,0 +1,34 @@
+{
+ "errors": [],
+ "services": [
+  {
+   "forced_kill": false,
+   "pid": 349936,
+   "service": "sidecar",
+   "signalled": true,
+   "stop_record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-stop-sidecar-349936-20261217T111955Z.json"
+  },
+  {
+   "forced_kill": false,
+   "pid": 349937,
+   "service": "proposer",
+   "signalled": true,
+   "stop_record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-stop-proposer-349937-20261217T111955Z.json"
+  },
+  {
+   "forced_kill": false,
+   "pid": 349933,
+   "service": "backstop",
+   "signalled": true,
+   "stop_record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-stop-backstop-349933-20261217T111956Z.json"
+  },
+  {
+   "forced_kill": false,
+   "pid": 349931,
+   "service": "watchdog",
+   "signalled": true,
+   "stop_record": "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/service-records/service-stop-watchdog-349931-20261217T111956Z.json"
+  }
+ ],
+ "status": "stopped"
+}

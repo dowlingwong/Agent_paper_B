@@ -1,0 +1,17 @@
+{
+ "cmd": [
+  "/home/dwong/anaconda3/bin/python3",
+  "-B",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/launch_wrapper.py",
+  "batch",
+  "--roster",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/roster.json",
+  "--pins",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/pins-full.json",
+  "--out",
+  "/var/tmp/pbc-20261217-42-add5-rehearsal-full-a2/root/batch-output",
+  "--job-id",
+  "test-job-23-used-no-ph"
+ ],
+ "rc": 2
+}
