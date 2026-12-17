@@ -1,4 +1,4 @@
-# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` 3c7628f38 · Coordinator 76a2b79d
+# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` f9cc5265d · Coordinator 76a2b79d
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 05:45 — main f9cc5265d:** two register lines only (deepthought2 `/work` fault, Local runtime). Code pins of §4A stay at 3c7628f38.
 
 **17 Dec 05:44 — research main is 3c7628f38:** §4A v5 code and local -27. Full suite 127 failed, 5,503 passed, 169 skipped, 56 errors, 0 new failing IDs (log 07777515…), D8 ok, the 11 pinned release files untouched. This is the code commit for pins, rehearsal and deployment of compute -30. This is code only, no launch approval. Still open for stage v5: the final deployment and its receipts.
 
