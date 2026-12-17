@@ -240,6 +240,44 @@ def _manager_seed(row: Mapping[str, Any]) -> int | None:
     return candidates[0]
 
 
+def _event_trial_index(event: Mapping[str, Any]) -> int | None:
+    payload = event.get("payload")
+    if isinstance(payload, Mapping):
+        for key in ("budget_index", "trial_index"):
+            value = payload.get(key)
+            if _is_int(value) and value > 0:
+                return int(value)
+    trial_id = event.get("trial_id")
+    if isinstance(trial_id, str):
+        digits = re.findall(r"trial[-_]?(\d+)", trial_id)
+        if digits:
+            return int(digits[-1])
+    return None
+
+
+def _event_proposer_seeds(cdir: Path) -> dict[int, list[int]]:
+    path = cdir / "events.jsonl"
+    if not path.exists():
+        return {}
+    events = _jsonl(path, "campaign events")
+    found: dict[int, list[int]] = {}
+    for event in events:
+        event_type = event.get("event_type")
+        if event_type not in ("llm_call", "llm_call_failed"):
+            continue
+        trial = _event_trial_index(event)
+        if trial is None:
+            raise PairCheckError("missing_field", "proposer event trial missing")
+        payload = event.get("payload")
+        seed = payload.get("seed") if isinstance(payload, Mapping) else None
+        if not _is_int(seed):
+            raise PairCheckError("proposer_seed_missing",
+                                 "proposer request event has no recorded seed",
+                                 row=trial, field="seed")
+        found.setdefault(trial, []).append(int(seed))
+    return found
+
+
 def _worker_seed_rows(row: Mapping[str, Any]) -> list[Any]:
     found: list[Any] = []
     extra = row.get("extra")
@@ -336,6 +374,7 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
         a4_rows.append({"index": index, "trial": trial, "epoch": epoch, "action": action,
                         "history": hist, "proposal": prop})
 
+    event_seeds = _event_proposer_seeds(cdir)
     ledger_by_trial: dict[int, dict[str, Any]] = {}
     for row in trial_rows:
         trial = row.get("budget_index")
@@ -346,12 +385,15 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
         decision = row.get("decision")
         if not isinstance(decision, str) or not decision:
             raise PairCheckError("missing_field", "ledger decision missing")
-        try:
+        if trial in event_seeds:
+            proposer_seeds = list(event_seeds[trial])
+        else:
             proposer_seed = _manager_seed(row)
-        except PairCheckError:
-            raise
-        if proposer_seed is None:
-            raise PairCheckError("proposer_seed_missing", "proposer request seed not recorded")
+            if proposer_seed is None:
+                raise PairCheckError("proposer_seed_missing",
+                                     "proposer request seed not recorded",
+                                     row=trial, field="proposer_seed")
+            proposer_seeds = [proposer_seed]
         worker_seeds = _worker_seed_rows(row)
         for value in worker_seeds:
             # Recorded worker/verify seeds must match the static recorded seeds.
@@ -367,16 +409,21 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
             else:
                 raise PairCheckError("worker_seed_mismatch", "recorded worker seed invalid")
         verify_seeds = None
+        verify_metrics = None
         extra = row.get("extra")
         if isinstance(extra, Mapping):
             control = extra.get("control")
             if isinstance(control, Mapping) and isinstance(control.get("verify"), Mapping):
-                vs = control["verify"].get("seeds")
+                verify = control["verify"]
+                vs = verify.get("seeds")
                 if isinstance(vs, list):
                     verify_seeds = list(vs)
+                verify_metrics = {field: verify.get(field, _MISSING)
+                                  for field in ("candidate_metrics", "incumbent_metrics")}
         ledger_by_trial[trial] = {"decision": _norm_decision(decision),
-                                  "proposer_seed": proposer_seed,
+                                  "proposer_seeds": proposer_seeds,
                                   "verify_seeds": verify_seeds,
+                                  "verify_metrics": verify_metrics,
                                   "measurement": _measurement_of(row)}
     return {"arm": arm, "start_digest": digest, "seeds": seeds,
             "a4_rows": a4_rows, "ledger": ledger_by_trial}
@@ -429,7 +476,7 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                 _kind = "execute_action" if ra["action"] != rb["action"] else "common"
                 return "proposal_mismatch", {**private, "row": ra["index"],
                                              "kind": _kind, "field": "proposal"}
-            if la["proposer_seed"] != lb["proposer_seed"]:
+            if la["proposer_seeds"] != lb["proposer_seeds"]:
                 _kind = "execute_action" if ra["action"] != rb["action"] else "common"
                 return "proposer_seed_mismatch", {**private, "row": ra["index"],
                                                   "kind": _kind,
@@ -438,11 +485,6 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                 divergence = {"kind": "execute_action", "row": ra["index"],
                               "trial": trial, "epoch": epoch}
                 break
-            if la["verify_seeds"] != lb["verify_seeds"]:
-                _kind = "execute_action" if ra["action"] != rb["action"] else "common"
-                return "split_seed_mismatch", {**private, "row": ra["index"],
-                                               "kind": _kind,
-                                               "field": "split_seed"}
         if divergence is not None:
             break
         if la["decision"] != lb["decision"]:
@@ -492,7 +534,7 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                 return "proposal_mismatch", {**private, "row": ra["index"],
                                              "kind": divergence["kind"] if divergence else "common",
                                              "field": "proposal"}
-            if la["proposer_seed"] != lb["proposer_seed"]:
+            if la["proposer_seeds"] != lb["proposer_seeds"]:
                 return "proposer_seed_mismatch", {**private, "row": ra["index"],
                                                   "kind": divergence["kind"] if divergence else "common",
                                                   "field": "proposer_seed"}
@@ -500,7 +542,9 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                 return "split_seed_mismatch", {**private, "row": ra["index"],
                                                "kind": divergence["kind"] if divergence else "common",
                                                "field": "split_seed"}
-        if not action_divergence_trial:
+        skip_measurement = bool(
+            action_divergence_trial and str(divergence.get("epoch")) != "E2")
+        if not skip_measurement:
             ma = la.get("measurement") or {}
             mb = lb.get("measurement") or {}
             for field in MEASUREMENT_FIELDS:
@@ -519,6 +563,15 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                     return "measurement_mismatch", {
                         **private, "row": trial, "kind": "measurement",
                         "field": "failure_category"}
+            vma = la.get("verify_metrics")
+            vmb = lb.get("verify_metrics")
+            if vma is not None and vmb is not None:
+                for field in ("candidate_metrics", "incumbent_metrics"):
+                    va = vma.get(field, _MISSING)
+                    vb = vmb.get(field, _MISSING)
+                    if va is _MISSING or vb is _MISSING or va != vb:
+                        return "measurement_mismatch", {
+                            **private, "row": trial, "kind": "measurement", "field": field}
     if divergence is not None:
         private = {**private, "row": divergence["row"], "kind": divergence["kind"]}
     return "pass", private

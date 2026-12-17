@@ -234,7 +234,10 @@ def _verify_heldout_metrics(predictions: list[dict], heldout_rows: list[dict], r
         raw.append(rec.get("probabilities_raw", rec["probabilities"]))
         cal.append(rec["probabilities"])
         tasks.append(rec.get("task"))
-    Y = np.asarray(ys, float)
+    # The fit built soft targets at float32 (kev_fold_fit.build_rows:
+    # torch.tensor(r["soft"], dtype=torch.float32)); take the stored target
+    # vectors at float32 here too.  Ranking keeps its own targets.
+    Y = np.asarray(ys, dtype=np.float32).astype(float)
     R = np.asarray(raw, float)
     C = np.asarray(cal, float)
     checks = {

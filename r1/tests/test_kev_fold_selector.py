@@ -45,7 +45,7 @@ def _write_jsonl(path: Path, rows) -> str:
 
 def _pred_metrics(rows, preds):
     soft = [r for r in rows if r.get("soft") is not None]
-    Y = np.asarray([r["soft"] for r in soft], float)
+    Y = np.asarray([r["soft"] for r in soft], dtype=np.float32).astype(float)
     R = np.asarray([preds[r["proposal_id"]][0] for r in soft], float)
     C = np.asarray([preds[r["proposal_id"]][1] for r in soft], float)
     per_raw, per_cal = {}, {}
@@ -407,6 +407,96 @@ def test_card23_stored_precision_is_recomputed_without_renormalisation_and_plant
     pred_path = target / "heldout_predictions.jsonl"
     recs = [json.loads(line) for line in pred_path.read_text().splitlines()]
     recs[0]["probabilities"][0] -= 1.0e-6
+    _write_jsonl(pred_path, recs)
+    with pytest.raises(K.SelectorLoadError, match="heldout check"):
+        K.load_selector_inputs(root, fit_dirs)
+
+def _fit_softmax_f32(z):
+    z = np.asarray(z, dtype=np.float32)
+    z = z - z.max(axis=-1, keepdims=True)
+    e = np.exp(z)
+    return e / e.sum(axis=-1, keepdims=True)
+
+
+def test_card26_float32_fit_targets_agree_within_tolerance_and_planted_change_refused(tmp_path):
+    import hashlib
+    rng = np.random.default_rng(20261217)
+    rows_by_fold = {}
+
+    def rows_override(fold):
+        rows = []
+        for task in TASKS:
+            for j in range(200):  # at least 200 rows per task
+                row = _row(fold, task, j)
+                soft = rng.dirichlet(np.ones(12))
+                row["soft"] = [float(x) for x in soft]
+                rows.append(row)
+        rows_by_fold[fold] = rows
+        return rows
+
+    def pred_fn(fold, lr, seed, row):
+        digest = hashlib.sha256(
+            f"{row['proposal_id']}:{fold}:{lr}:{seed}".encode()).hexdigest()
+        local = np.random.default_rng(int(digest[:12], 16))
+        logits = local.normal(size=12).astype(np.float32)
+        return [float(x) for x in _fit_softmax_f32(logits)]
+
+    def mutate(fit_dir, report, recs, psha, fold, lr, seed):
+        soft_by_pid = {r["proposal_id"]: r["soft"] for r in rows_by_fold[fold]
+                       if r.get("soft") is not None}
+        recs_soft = [r for r in recs if r.get("has_soft")]
+        Y = np.asarray([soft_by_pid[r["proposal_id"]] for r in recs_soft],
+                       dtype=np.float32).astype(float)
+        R = np.asarray([r["probabilities_raw"] for r in recs_soft], float)
+        C = np.asarray([r["probabilities"] for r in recs_soft], float)
+        tasks = [r["task"] for r in recs_soft]
+        per_raw = {t: float(metrics.mean_rps(
+            R[[i for i, x in enumerate(tasks) if x == t]],
+            Y[[i for i, x in enumerate(tasks) if x == t]])) for t in sorted(set(tasks))}
+        per_cal = {t: float(metrics.mean_rps(
+            C[[i for i, x in enumerate(tasks) if x == t]],
+            Y[[i for i, x in enumerate(tasks) if x == t]])) for t in sorted(set(tasks))}
+        report["heldout"] = {
+            "n_rows": len(recs), "n_soft_rows": len(recs_soft),
+            "n_unavailable_no_soft": len(recs) - len(recs_soft),
+            "mean_rps_raw": float(metrics.mean_rps(R, Y)),
+            "mean_rps_calibrated": float(metrics.mean_rps(C, Y)),
+            "per_task_rps_raw": per_raw, "per_task_rps_calibrated": per_cal,
+        }
+
+    root, fit_dirs = _build(tmp_path, rows_override=rows_override, pred_fn=pred_fn, mutate=mutate)
+    max_diff = 0.0
+    for fit_dir in fit_dirs:
+        report = json.loads((fit_dir / "fit_report.json").read_text())
+        recs = [json.loads(line) for line in
+                (fit_dir / "heldout_predictions.jsonl").read_text().splitlines()]
+        fold = report["fold"]
+        soft_by_pid = {r["proposal_id"]: r["soft"] for r in rows_by_fold[fold]
+                       if r.get("soft") is not None}
+        recs_soft = [r for r in recs if r.get("has_soft")]
+        Y = np.asarray([soft_by_pid[r["proposal_id"]] for r in recs_soft],
+                       dtype=np.float32).astype(float)
+        R = np.asarray([r["probabilities_raw"] for r in recs_soft], float)
+        C = np.asarray([r["probabilities"] for r in recs_soft], float)
+        got = {"mean_rps_raw": float(metrics.mean_rps(R, Y)),
+               "mean_rps_calibrated": float(metrics.mean_rps(C, Y))}
+        for key, value in got.items():
+            max_diff = max(max_diff, abs(value - report["heldout"][key]))
+        tasks = [r["task"] for r in recs_soft]
+        for task in sorted(set(tasks)):
+            idx = [i for i, t in enumerate(tasks) if t == task]
+            for key, arr in (("per_task_rps_raw", R), ("per_task_rps_calibrated", C)):
+                max_diff = max(max_diff, abs(
+                    float(metrics.mean_rps(arr[idx], Y[idx]))
+                    - report["heldout"][key][task]))
+    assert max_diff <= 1e-12
+    out = K.load_selector_inputs(root, fit_dirs)
+    assert out["metadata"]["fit_count"] == 12
+    # Planted one-probability 1e-6 change in one row is still refused.
+    target = fit_dirs[0]
+    pred_path = target / "heldout_predictions.jsonl"
+    recs = [json.loads(line) for line in pred_path.read_text().splitlines()]
+    recs[0]["probabilities"][0] += 1.0e-6
     _write_jsonl(pred_path, recs)
     with pytest.raises(K.SelectorLoadError, match="heldout check"):
         K.load_selector_inputs(root, fit_dirs)
