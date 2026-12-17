@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261217-26`, four items, one suite: audit environment, skipped trials, divergence at E2, selector targets** | accepted and on main: … -24, -23, -25 (6b3fde1d4); -22 selector check (no code) |
+| **Local** | `local/20261217-26` (suite running on 5d7bc92e8); **next `local/20261217-27`: confirmation analysis bound to the sealed audit** | accepted and on main: … -24, -23, -25 (6b3fde1d4); -22 selector check (no code) |
 | **Compute** | copy of the 27 Kev fits (running); **`compute/20261217-27` part 2: final pins and one scripted run after local -26**; selector, third run, after local -26 | accepted: … -27 part 1, progress, audit environment; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
-| **Writer** | nothing open (`-06` is a wording guard for M1). Next: results of §4A, L1, M1. Open for the supplement: full anonymous copies of the companion, the amendment and the diagnostics, or other citations | accepted: -01 … -05, -07, -08, -09 (manuscript main 5f60a12; supplement stays local) |
+| **Writer** | **`writer/20261217-10`: three citations and the open fields of the observed build** (`-06` is a wording guard for M1). Next: results of §4A, L1, M1 | accepted: -01 … -05, -07, -08, -09 (manuscript main 5f60a12; supplement stays local) |
 | **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 02:51 — infra/20261217-03 (714b1c03f) read; candidate `177725737` NOT merged, disposition: with the author.** The text equals 435c4a838 except for the PLAN row, which now names the Coordinator under R1-AUTONOMY (4) and not the author. The attribution is now correct. Not adopted by the Coordinator for two reasons: (1) it narrows what Science may block on and what counts as a blocker in `SCIENTIFIC_AUTHORITY.md`, which is a decision level and not routing; the Coordinator has a stage in front of Science and should not set that limit; (2) the same rule is an open question to the author. Cost of waiting: none, dispatch already works this way. No further revision needed. Taken up from the proposal: Writer -10 and an independent Local card (-27). Reading the confirmation analysis for that card showed the gaps of ruling v3 point 2 there as well.
 
 **17 Dec 02:41 — local df6eff00b read:** its tip d0d69ae29 is superseded by 5d7bc92e8 (items C and D added; code read, no objection; 192-ID suite running). Merge that tip only. Compute builds pins and rehearses in staging on it meanwhile. Draft of stage v4 in `reports/20261217-4a-pilot-stage-v4/`, open fields marked TBD.
 
