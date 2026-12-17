@@ -1,0 +1,22 @@
+--- /private/tmp/claude-501/s/685414089529/scratchpad/live/pins-full.json	2026-12-17 16:20:30
++++ /private/tmp/claude-501/s/685414089529/scratchpad/dep10/pins-full.json	2026-12-17 17:26:25
+@@ -420,7 +420,7 @@
+  "lease_record_dir": "/var/tmp/pbc-20261217-39-a4/lease-records",
+  "lease_runner": {
+   "path": "/var/tmp/pbc-20261217-39-a4/lease_runner.py",
+-  "sha256": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596"
++  "sha256": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198"
+  },
+  "lease_scope": "deepthought2 L40S card 0 proposer / card 1 sidecar; Paper B \u00a74A own-job flock lease",
+  "limits": {
+--- /private/tmp/claude-501/s/685414089529/scratchpad/live/pins-first-pair.json	2026-12-17 16:20:30
++++ /private/tmp/claude-501/s/685414089529/scratchpad/dep10/pins-first-pair.json	2026-12-17 17:26:25
+@@ -310,7 +310,7 @@
+  "lease_record_dir": "/var/tmp/pbc-20261217-39-a4/lease-records",
+  "lease_runner": {
+   "path": "/var/tmp/pbc-20261217-39-a4/lease_runner.py",
+-  "sha256": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596"
++  "sha256": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198"
+  },
+  "lease_scope": "deepthought2 L40S card 0 proposer / card 1 sidecar; Paper B \u00a74A own-job flock lease",
+  "limits": {

@@ -1,0 +1,65 @@
+--- /private/tmp/claude-501/s/685414089529/scratchpad/live/lease_runner.py	2026-12-17 16:20:29
++++ /private/tmp/claude-501/s/685414089529/scratchpad/dep10/lease_runner.py	2026-12-17 17:25:22
+@@ -132,6 +132,37 @@
+         app_rows.append({"gpu_uuid": uuid, "pid": int(pid), "process_name": pname,
+                          "used_memory_mib": int(used.split()[0])})
+     return {"gpus": rows, "apps": app_rows}
++
++
++def own_service_memory(service_dir, snap):
++    """MiB that the proposer and the sidecar of this root hold, by card.
++
++    Only a process that a start record of this root names, with the same start time and
++    still alive, and the processes below it count.  Everything else is another user's.
++    """
++    own = {}
++    parent = {}
++    for stat in Path("/proc").glob("[0-9]*/stat"):
++        try:
++            fields = stat.read_text().rsplit(")", 1)[1].split()
++        except (OSError, IndexError):
++            continue
++        parent[int(stat.parent.name)] = int(fields[1])
++    roots = set()
++    for service in ("proposer", "sidecar"):
++        for path in Path(service_dir).glob(f"service-start-{service}-*.json"):
++            doc = json.loads(path.read_text())
++            if doc["pid"] in parent and proc_start_ticks(doc["pid"]) == doc["start_ticks"]:
++                roots.add(doc["pid"])
++    for app in snap["apps"]:
++        pid = app["pid"]
++        seen = set()
++        while pid in parent and pid not in roots and pid not in seen:
++            seen.add(pid)
++            pid = parent[pid]
++        if pid in roots:
++            own[app["gpu_uuid"]] = own.get(app["gpu_uuid"], 0) + app["used_memory_mib"]
++    return own
+ 
+ 
+ def lease_probe(path):
+@@ -403,8 +434,13 @@
+             return 78
+     p = snap["gpus"][prop_uuid]
+     s = snap["gpus"][side_uuid]
+-    if p["free_mib"] < prop_floor or s["free_mib"] < side_floor:
+-        print(f"STOP: free memory below pinned floors: proposer {p['free_mib']}<{prop_floor} sidecar {s['free_mib']}<{side_floor}",
++    # The floors are what the services need before they start.  Once they run, what they
++    # hold themselves counts as available; the batch checks the floors for a running pair.
++    own = own_service_memory(record_dir.parent / "service-records", snap)
++    prop_have = p["free_mib"] + own.get(prop_uuid, 0)
++    side_have = s["free_mib"] + own.get(side_uuid, 0)
++    if prop_have < prop_floor or side_have < side_floor:
++        print(f"STOP: free memory below pinned floors: proposer {prop_have}<{prop_floor} sidecar {side_have}<{side_floor}",
+               file=sys.stderr)
+         return 78
+     if expected_campaign_model and p["name"] != expected_campaign_model:
+@@ -487,6 +523,8 @@
+             "lease_wrapper_start_ticks": proc_start_ticks(os.getpid()),
+             "lease_started_utc": started,
+             "lease_record_schema": SCHEMA_WRAPPER,
++            "own_services_memory_mib": {"proposer_card": own.get(prop_uuid, 0),
++                                        "sidecar_card": own.get(side_uuid, 0)},
+             "required_memory_mib": prop_floor,
+             "required_sidecar_memory_mib": side_floor,
+         })
