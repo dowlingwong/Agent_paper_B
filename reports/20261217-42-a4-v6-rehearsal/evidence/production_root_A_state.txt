@@ -1,0 +1,6 @@
+A:
+batch-output=absent audit=absent start-checks=absent lease-records=absent service-records=absent service-logs=absent r1_locks=absent 
+a205eccd7506fa9da038ec6710713cdc0708567e5a69602b1639d4c302fe6489  /var/tmp/pbc-20261217-39-a4/a4_job.py
+63833d1908d5b05cd03f6926c3aa6189c34ab782af581f790ed8ba3762129580  /var/tmp/pbc-20261217-39-a4/pins-full.json
+ce92e7518dd8cdb10907bc7514dbdfc875eea952642963d3e95770a4228751a6  /var/tmp/pbc-20261217-39-a4/pins-first-pair.json
+137dadabdb5e2ea91712a35143f444ee1f440932

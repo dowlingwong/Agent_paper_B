@@ -1,0 +1,98 @@
+{
+ "ab_cases": {
+  "audit_plan_rows": [
+   {
+    "arm": "X",
+    "campaign_id": "digits_mlp__s13000002",
+    "final_ended_on": "stop"
+   },
+   {
+    "arm": "F",
+    "campaign_id": "digits_mlp__s13000002",
+    "final_ended_on": "worker_runs"
+   }
+  ],
+  "checks_passed": 13,
+  "checks_total": 13,
+  "failures": [],
+  "http": {
+   "modes": {
+    "reject_old_wrong": 2,
+    "unparseable": 2,
+    "valid": 80
+   },
+   "posts": 84
+  },
+  "ok": true,
+  "stop_snapshots": {
+   "F": {
+    "ended_on": "worker_runs",
+    "w": 20
+   },
+   "X": {
+    "ended_on": "stop",
+    "w": 1
+   }
+  }
+ },
+ "cd_new_sequence": {
+  "audit_dir_digest_of_map_sha256": "c32c88999151282829726265bdf2064867e8ae005753840f98f7e02b4c40f287",
+  "audit_dir_files": 98,
+  "audit_records_sha256": "570b2a87f73cee7d30be08dd91afa850b9d347eba44017dee72d456a6ede96c3",
+  "new_checks_passed": 10,
+  "new_checks_total": 10,
+  "note": "CD a3 new sequence passed all new_ checks; its bundled plant section failed on a test-fixture wrapper-allowlist regex (missing trailing comma) and is superseded by plant_old result.json",
+  "overall_failures": [
+   "old_audit_real_complete",
+   "old_plant_old_detector_finds_leak"
+  ],
+  "result_ok_overall": false,
+  "summary_status": "MISSING"
+ },
+ "cross_host_audit_copy": {
+  "dest": "deepthought:/tmp/pbc-20261217-42-audit-copy-b1/audit/test-job-42-new-audit",
+  "digest_list_sha256": "58b6f8ead5011b3ed512a5479bcf6b5e04265121d5981dacaa61f2ce703d4ef2",
+  "digest_lists_equal": true,
+  "files": 98,
+  "source": "deepthought2:/var/tmp/pbc-20261217-42-cases-cd-a3/root/audit/test-job-42-new-audit",
+  "tar_sha256": "624e9c2ae898ac59f43c16023be0375fb3a4646030016bb39a08fd8ab23ad36a"
+ },
+ "full_rehearsal": {
+  "checks_passed": 125,
+  "checks_total": 125,
+  "code_commit": "137dadabdb5e2ea91712a35143f444ee1f440932",
+  "failures": [],
+  "ok": true,
+  "shim_usage": {
+   "audit_rows": 6,
+   "campaign_rows": 9,
+   "fake_audit_runs": 5,
+   "proposer_posts": 82,
+   "proposer_statuses": {
+    "200": 81,
+    "500": 1
+   },
+   "real_audit_runs": 1,
+   "real_manager_campaigns": 5,
+   "scripted_manager_campaigns": 4
+  }
+ },
+ "plant_former_a4_job": {
+  "audit_records_sha256": "73c501b799203a23c4eb713d9c6b23d6277f953d2bd715a638425e801e8cd3fa",
+  "checks_passed": 3,
+  "checks_total": 3,
+  "hit": {
+   "hits": [
+    {
+     "metrics_eq": 30,
+     "path": "old_audit2.err",
+     "val_score": 30
+    }
+   ],
+   "scanned_files": 6
+  },
+  "ok": true,
+  "old_a4_job_sha256": "4f4cb83bcd387202ba7364da77ee6108a8675b1f44aabb9251e8c368acd69efa"
+ },
+ "production_roots_touched": false
+}

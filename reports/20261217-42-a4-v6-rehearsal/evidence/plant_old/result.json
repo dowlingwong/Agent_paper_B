@@ -1,0 +1,58 @@
+{
+ "audit_records_sha256": "73c501b799203a23c4eb713d9c6b23d6277f953d2bd715a638425e801e8cd3fa",
+ "checks": {
+  "old_audit_real_complete": {
+   "detail": {
+    "fits": {
+     "admission": {
+      "kind": "initial",
+      "prior_fits_started": 0,
+      "remaining_cpu_seconds": 15480.0,
+      "remaining_fits": 2240,
+      "repeat_cpu_seconds_bound": null,
+      "required_fits": 30,
+      "whole_audit_repeat_used": false
+     },
+     "limit": 2240,
+     "planned": 30,
+     "prior_audit_repeat_used": false,
+     "prior_started": 0,
+     "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit with started fits and charged CPU seconds (in-progress fit charged its reservation)",
+     "started_this_run": 30,
+     "stop": false,
+     "used": 30,
+     "whole_audit_repeat_used": false
+    },
+    "rc": 0,
+    "status": "COMPLETE",
+    "stderr_tail": " trial-001: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.042369}\n2026-12-17T10:44:50 [INFO] autoresearch.worker.local_worker: trial-001: no Change directive found; running without edit\n2026-12-17T10:44:50 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py\n2026-12-17T10:44:50 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.7s; success=True metrics={'val_score': 0.961003, 'train_loss': 0.041739}\n"
+   },
+   "ok": true
+  },
+  "plant_a4_job_former": {
+   "detail": "4f4cb83bcd387202ba7364da77ee6108a8675b1f44aabb9251e8c368acd69efa",
+   "ok": true
+  },
+  "plant_old_detector_finds_leak": {
+   "detail": {
+    "hits": [
+     {
+      "metrics_eq": 30,
+      "path": "old_audit2.err",
+      "val_score": 30
+     }
+    ],
+    "scanned_files": 6
+   },
+   "ok": true
+  }
+ },
+ "failures": [],
+ "finished_utc": "2026-12-17T09:44:51Z",
+ "hours_elapsed": 34.21,
+ "mode": "plant_former_a4_job_real_audit",
+ "ok": true,
+ "old_a4_job_sha256": "4f4cb83bcd387202ba7364da77ee6108a8675b1f44aabb9251e8c368acd69efa",
+ "started_utc": "2026-12-17T09:44:16Z",
+ "task": "compute/20261217-42"
+}

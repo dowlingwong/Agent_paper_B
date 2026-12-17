@@ -1,0 +1,30 @@
+[2026-12-17T09:27:49Z] CHECK PASS production_root_untouched_before
+[2026-12-17T09:27:49Z] copy /var/tmp/pbc-20261217-42-staging -> /var/tmp/pbc-20261217-42-cases-cd-a1/root
+[2026-12-17T09:27:49Z] CHECK PASS candidate_a4_job_new
+[2026-12-17T09:27:49Z] CHECK PASS src_head_new_code
+[2026-12-17T09:27:50Z] RUN new_00_start_services: ['bash', '/var/tmp/pbc-20261217-42-cases-cd-a1/root/scripts/start_services.sh']
+[2026-12-17T09:27:51Z] DONE new_00_start_services rc=0
+[2026-12-17T09:27:51Z] CHECK PASS new_services_started
+[2026-12-17T09:27:51Z] RUN new_01_first_pair: ['bash', '/var/tmp/pbc-20261217-42-cases-cd-a1/root/scripts/start_first_pair.sh', 'test-job-42-new-first']
+[2026-12-17T09:28:42Z] DONE new_01_first_pair rc=0
+[2026-12-17T09:28:42Z] CHECK PASS new_first_pair_complete
+Traceback (most recent call last):
+  File "/tmp/pbc-20261217-42-cases-bundle/run_test_42_cd.py", line 405, in <module>
+    try: rc=main()
+            ^^^^^^
+  File "/tmp/pbc-20261217-42-cases-bundle/run_test_42_cd.py", line 352, in main
+    run_sequence(fx,"new")
+  File "/tmp/pbc-20261217-42-cases-bundle/run_test_42_cd.py", line 219, in run_sequence
+    hits,files=scan_metric_leaks(ROOT,OUT)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pbc-20261217-42-cases-bundle/run_test_42_cd.py", line 69, in scan_metric_leaks
+    if not p.is_file(): continue
+           ^^^^^^^^^^^
+  File "/home/dwong/anaconda3/lib/python3.12/pathlib.py", line 892, in is_file
+    return S_ISREG(self.stat().st_mode)
+                   ^^^^^^^^^^^
+  File "/home/dwong/anaconda3/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/var/tmp/pbc-20261217-42-cases-cd-a1/root/src/docs/r1/reports/tasl_chain_20261122/TITANIC_KIT_20261125_captures/synthetic_smoke/test_houseprice_data_only_fromcurrent'
+[2026-12-17T09:28:44Z] RESULT ok=False failures=['exception']

@@ -1,0 +1,4 @@
+CHECK PASS plant_a4_job_former
+CHECK PASS old_audit_real_complete
+CHECK PASS plant_old_detector_finds_leak
+RESULT ok=True failures=[]

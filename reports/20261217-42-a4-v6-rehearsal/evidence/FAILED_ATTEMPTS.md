@@ -1,0 +1,10 @@
+# Task 42 rehearsal failed attempts (test fixtures only; no production root affected)
+
+- `pbc-20261217-42-rehearsal-full-a1`: full scripted rehearsal failed at first pair with `STOP: host 'deepthought2' differs from pinned route host 'deepthought'` (the old rehearsal pinned route host deepthought). Fixture host line fixed in `run_test_42_full.py`; `a2` passed 125/125. Log/evidence on deepthought2 `/var/tmp/pbc-20261217-42-rehearsal-a1*`, preserved.
+- `pbc-20261217-42-cases-ab-a1`: AB cases stuck in the real proposer process identity check because the Python HTTP stand-in was launched as `python3 script` (exe/argv0 did not match the pinned server path). Preserved; replaced by compiled ELF `fake_server_42.c` which passes the pinned server check. Log in `cd`/`ab` evidence.
+- `pbc-20261217-42-cases-ab-a2`: AB cases completed but all HTTP responses were `valid`: the C server left a leading space in the parsed node name (`" digits_mlp"`), so reject/unparse modes never matched. Fixed whitespace trim; `ab-a3` passed 13/13.
+- `pbc-20261217-42-cases-cd-a1`: CD cases failed in the test scanner with `PermissionError` on a dangling source-repo symlink; scanner restricted to output/service/audit log paths, excluding `scratch/` worker artifacts.
+- `pbc-20261217-42-cases-cd-a2`: CD cases new checks passed except the scanner counted node trial `run.log` artifacts under `audit/*/scratch`; a2 result preserved at `cd_cases/failed_a2_result.json`.
+- `pbc-20261217-42-cases-cd-a3`: new sequence passed all new checks; the in-script plant section failed because its wrapper-allowlist regex omitted the trailing comma of a one-element tuple. Result preserved at `cd_cases/result.json`; plant check rerun cleanly in `plant-old2` (below).
+- `pbc-20261217-42-cases-cd-a4`: start_services transiently failed with `allocation backstop failed to start: no ready message`; stopped before any campaign; no output kept.
+- `pbc-20261217-42-plant-old-a1`: PASS. `plant_old_fix.py` ran one real audit start (30 fits COMPLETE) with former `a4_job.py` sha `4f4cb83b...` in a copy of the completed root; detector found `metrics_eq=30, val_score=30` in `old_audit2.err`.

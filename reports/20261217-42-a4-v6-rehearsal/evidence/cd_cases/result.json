@@ -1,0 +1,312 @@
+{
+ "audit_copyB_dir": "/var/tmp/pbc-20261217-42-cases-cd-a3/copyB/audit/test-job-42-new-audit",
+ "audit_dir": "/var/tmp/pbc-20261217-42-cases-cd-a3/root/audit/test-job-42-new-audit",
+ "audit_dir_digests": {
+  "audit-cpu-resume-receipt.json": "777189bfc7b511e2a4f99b3f6bbfb2c1795914323c9bc6ff9360d5e7fda6f804",
+  "audit-plan.json": "67ecb43421fced7edf8afab0630201ebbce415c743ce400b85e3653b5de25e06",
+  "audit-seal.json": "bdb18fb5538d4d9a1acd2c9638fef74550d8ffe1389e9e1e184ecf4683ef446b",
+  "forecast-digests-binding.json": "fca041d75917516de6fb7a785690dd305c99abe34f27d6c3c03c339079db7cb7",
+  "out/SHA256SUMS": "f2b858487fe0016b0df8061ed5898d7deaecefe9fbe5a8827eef438a265a91d6",
+  "out/audit_fits_state.json": "809ff10ebf3ef23d309e5db61118353154a873ad9b62fe3f3f9bf1c344a90e54",
+  "out/audit_records.json": "570b2a87f73cee7d30be08dd91afa850b9d347eba44017dee72d456a6ede96c3",
+  "out/cache.jsonl": "334716dad841f29835580f539603e05aed84bcbd9b49043aaea4d11a169b41b6",
+  "scratch/c3a_digits_mlp_04nyqn1s/art/trial-001/run.log": "90a2d1e7f5e79675bc4fc82bd5d9e80c5fc5fe1060c3db0ec1fb93501d036836",
+  "scratch/c3a_digits_mlp_04nyqn1s/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_04nyqn1s/digits_mlp/train.py": "4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6",
+  "scratch/c3a_digits_mlp_06stzv8s/art/trial-001/run.log": "11b6123758e43ca3b6a9ea8a86fce57ce4e4dc86909fa63f6261fd4748bba86c",
+  "scratch/c3a_digits_mlp_06stzv8s/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_06stzv8s/digits_mlp/train.py": "4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6",
+  "scratch/c3a_digits_mlp_3gzh0kgr/art/trial-001/run.log": "5164d4e1a9cc573252254531ffb3b3d729948b53e9234e0bdd20a1a06ece8044",
+  "scratch/c3a_digits_mlp_3gzh0kgr/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_3gzh0kgr/digits_mlp/train.py": "4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6",
+  "scratch/c3a_digits_mlp_4vpyf9y_/art/trial-001/run.log": "fbe6e0257a8a0ec9f1887a16a87907ceddef212700b098165f83cd2920656893",
+  "scratch/c3a_digits_mlp_4vpyf9y_/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_4vpyf9y_/digits_mlp/train.py": "b84a02402b63d04603bdfe9547a55a951131dc1a32b997fc98c22b1e0fb236df",
+  "scratch/c3a_digits_mlp_6g4tky0i/art/trial-001/run.log": "933b2f89a61581b5e29df17015432a7261e3f89d6e0f61276f2b58f22ce75a26",
+  "scratch/c3a_digits_mlp_6g4tky0i/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_6g4tky0i/digits_mlp/train.py": "b84a02402b63d04603bdfe9547a55a951131dc1a32b997fc98c22b1e0fb236df",
+  "scratch/c3a_digits_mlp_6nt0_aca/art/trial-001/run.log": "1bfba4378db3e0f0941b4e17cc6e4ed6b13998801bf5421d21c09d0566a6ec15",
+  "scratch/c3a_digits_mlp_6nt0_aca/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_6nt0_aca/digits_mlp/train.py": "4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6",
+  "scratch/c3a_digits_mlp_8mv2bksx/art/trial-001/run.log": "204319c91958cbb70d31c078fd3171f965ac41feeb70ed72d6e9b26e78145828",
+  "scratch/c3a_digits_mlp_8mv2bksx/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_8mv2bksx/digits_mlp/train.py": "f533d4bc8842f53a30e060aca4d77cec1d75a8b6eb0f547a3f952138f818a48a",
+  "scratch/c3a_digits_mlp_8z3gp23e/art/trial-001/run.log": "76e34bcd18761c0ec00a518cf2bb88f45f8265b836b726a0271b9041a97e8595",
+  "scratch/c3a_digits_mlp_8z3gp23e/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_8z3gp23e/digits_mlp/train.py": "f533d4bc8842f53a30e060aca4d77cec1d75a8b6eb0f547a3f952138f818a48a",
+  "scratch/c3a_digits_mlp_99bx28nc/art/trial-001/run.log": "97e82475cc158500255ad076826eff25fb8002adb76be981b3aea7a84856dd02",
+  "scratch/c3a_digits_mlp_99bx28nc/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_99bx28nc/digits_mlp/train.py": "4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6",
+  "scratch/c3a_digits_mlp_a1p5lxh0/art/trial-001/run.log": "09e02dc031a613db9f2d90042750ed7237992a9ced4e04ea114ad0b82c13ce88",
+  "scratch/c3a_digits_mlp_a1p5lxh0/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_a1p5lxh0/digits_mlp/train.py": "b84a02402b63d04603bdfe9547a55a951131dc1a32b997fc98c22b1e0fb236df",
+  "scratch/c3a_digits_mlp_d0u59nh2/art/trial-001/run.log": "367deca7e9e965beb33af9869ca182f5da8a1cc8ab088073de018e637c01fd27",
+  "scratch/c3a_digits_mlp_d0u59nh2/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_d0u59nh2/digits_mlp/train.py": "b84a02402b63d04603bdfe9547a55a951131dc1a32b997fc98c22b1e0fb236df",
+  "scratch/c3a_digits_mlp_ebadbjxs/art/trial-001/run.log": "5223c3691042ac7d0b7961f1fc9c5c181c6a9310707272325c507f90bcbe02fe",
+  "scratch/c3a_digits_mlp_ebadbjxs/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_ebadbjxs/digits_mlp/train.py": "4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6",
+  "scratch/c3a_digits_mlp_eimnm20_/art/trial-001/run.log": "deb1ac7e73d2656d8053b623c58f76ab47b1b58a9f277d21f68055c5cadb5492",
+  "scratch/c3a_digits_mlp_eimnm20_/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_eimnm20_/digits_mlp/train.py": "4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6",
+  "scratch/c3a_digits_mlp_h53h81q5/art/trial-001/run.log": "178e0b4c6a94f8bbe9b32f054481cffdd8a9a0ff64e3478b0ae195f2eca0f6d4",
+  "scratch/c3a_digits_mlp_h53h81q5/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_h53h81q5/digits_mlp/train.py": "f533d4bc8842f53a30e060aca4d77cec1d75a8b6eb0f547a3f952138f818a48a",
+  "scratch/c3a_digits_mlp_i9g3c1e3/art/trial-001/run.log": "2696eca73e94077bc70979a58acfaf677bf3dae45c1e6de0ace48b06c53409cb",
+  "scratch/c3a_digits_mlp_i9g3c1e3/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_i9g3c1e3/digits_mlp/train.py": "f533d4bc8842f53a30e060aca4d77cec1d75a8b6eb0f547a3f952138f818a48a",
+  "scratch/c3a_digits_mlp_m3f7zern/art/trial-001/run.log": "770ea2bb374abb5558613ef48ad4d0d5bfe7255b057dce6bf71d6d3b6b4e2200",
+  "scratch/c3a_digits_mlp_m3f7zern/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_m3f7zern/digits_mlp/train.py": "b84a02402b63d04603bdfe9547a55a951131dc1a32b997fc98c22b1e0fb236df",
+  "scratch/c3a_digits_mlp_mjpmolik/art/trial-001/run.log": "bc8f5a5ec502c2f3076888953e1f2f7fd8b8d7d2e019d3d71f89e6dbfe26493e",
+  "scratch/c3a_digits_mlp_mjpmolik/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_mjpmolik/digits_mlp/train.py": "b84a02402b63d04603bdfe9547a55a951131dc1a32b997fc98c22b1e0fb236df",
+  "scratch/c3a_digits_mlp_pa8n8687/art/trial-001/run.log": "5680af67930b71d85dbb8a308f0e830a1e36d4071015d30a4bf892f6d271addd",
+  "scratch/c3a_digits_mlp_pa8n8687/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_pa8n8687/digits_mlp/train.py": "f533d4bc8842f53a30e060aca4d77cec1d75a8b6eb0f547a3f952138f818a48a",
+  "scratch/c3a_digits_mlp_pbg91wqm/art/trial-001/run.log": "a1952a5c44da71c1b9e4ad22a2e17202486b263d5478bfbd82b05ea66da72e5d",
+  "scratch/c3a_digits_mlp_pbg91wqm/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_pbg91wqm/digits_mlp/train.py": "4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6",
+  "scratch/c3a_digits_mlp_qfk9s8kq/art/trial-001/run.log": "6c8b5f47b86a18080c378ca1eae19bb3a0806e9ab642894fdbcc73ae833e06ef",
+  "scratch/c3a_digits_mlp_qfk9s8kq/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_qfk9s8kq/digits_mlp/train.py": "b84a02402b63d04603bdfe9547a55a951131dc1a32b997fc98c22b1e0fb236df",
+  "scratch/c3a_digits_mlp_smanuyyt/art/trial-001/run.log": "4ae6918fe85363f03ca68509a190016c073c14611dc74c5ec2b6468fd5396c96",
+  "scratch/c3a_digits_mlp_smanuyyt/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_smanuyyt/digits_mlp/train.py": "f533d4bc8842f53a30e060aca4d77cec1d75a8b6eb0f547a3f952138f818a48a",
+  "scratch/c3a_digits_mlp_tct9u4f4/art/trial-001/run.log": "e068584746db049d7ffada8b2fc18d20449d0793721a24f601d52c38df510178",
+  "scratch/c3a_digits_mlp_tct9u4f4/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_tct9u4f4/digits_mlp/train.py": "f533d4bc8842f53a30e060aca4d77cec1d75a8b6eb0f547a3f952138f818a48a",
+  "scratch/c3a_digits_mlp_ty_czws5/art/trial-001/run.log": "0826f9d9405a05c00cbfc10896fa1072f0b57d0c6f1c8254b63a458aa568537e",
+  "scratch/c3a_digits_mlp_ty_czws5/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_ty_czws5/digits_mlp/train.py": "f533d4bc8842f53a30e060aca4d77cec1d75a8b6eb0f547a3f952138f818a48a",
+  "scratch/c3a_digits_mlp_vbqr6_ff/art/trial-001/run.log": "f33fe0b92d79c21c76647c0b439afc8288063abdb3a64bf8a0f5332274412de4",
+  "scratch/c3a_digits_mlp_vbqr6_ff/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_vbqr6_ff/digits_mlp/train.py": "f533d4bc8842f53a30e060aca4d77cec1d75a8b6eb0f547a3f952138f818a48a",
+  "scratch/c3a_digits_mlp_x5yegpg4/art/trial-001/run.log": "6a230713c9f6aa3a0054974a0a34d9a00caea7c2d4a7708d931b5abd6c9e94cb",
+  "scratch/c3a_digits_mlp_x5yegpg4/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_x5yegpg4/digits_mlp/train.py": "b84a02402b63d04603bdfe9547a55a951131dc1a32b997fc98c22b1e0fb236df",
+  "scratch/c3a_digits_mlp_xbxo7qp0/art/trial-001/run.log": "e90f331097d8668e3307192cd07a263c8786714280ab1110d76dea42fa08f91a",
+  "scratch/c3a_digits_mlp_xbxo7qp0/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_xbxo7qp0/digits_mlp/train.py": "4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6",
+  "scratch/c3a_digits_mlp_xeydum6g/art/trial-001/run.log": "df9684f03a146fb03af6e2311fcf9c5a5f286393811f8505d9541d4a1b18c780",
+  "scratch/c3a_digits_mlp_xeydum6g/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_xeydum6g/digits_mlp/train.py": "b84a02402b63d04603bdfe9547a55a951131dc1a32b997fc98c22b1e0fb236df",
+  "scratch/c3a_digits_mlp_yexuqzn3/art/trial-001/run.log": "6b5f93ddd8accfe2013e443c1fca9b125df1051e235d8756fb35ad1d5ae888c6",
+  "scratch/c3a_digits_mlp_yexuqzn3/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_yexuqzn3/digits_mlp/train.py": "f533d4bc8842f53a30e060aca4d77cec1d75a8b6eb0f547a3f952138f818a48a",
+  "scratch/c3a_digits_mlp_z62ip518/art/trial-001/run.log": "afffb48633e8b5df370f4a88f70c1afc48305c6cf7bbfe6ee407fa982f7c2d53",
+  "scratch/c3a_digits_mlp_z62ip518/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_z62ip518/digits_mlp/train.py": "b84a02402b63d04603bdfe9547a55a951131dc1a32b997fc98c22b1e0fb236df",
+  "scratch/c3a_digits_mlp_zlawnped/art/trial-001/run.log": "6f516b5194d4896da57435d615a7bcf45ef583367958557fc11d4670212372ca",
+  "scratch/c3a_digits_mlp_zlawnped/digits_mlp/benchmark.py": "d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548",
+  "scratch/c3a_digits_mlp_zlawnped/digits_mlp/train.py": "4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6"
+ },
+ "audit_records_sha256": "570b2a87f73cee7d30be08dd91afa850b9d347eba44017dee72d456a6ede96c3",
+ "base": "/var/tmp/pbc-20261217-42-cases-cd-a3",
+ "checks": {
+  "candidate_a4_job_new": {
+   "detail": "a205eccd7506fa9da038ec6710713cdc0708567e5a69602b1639d4c302fe6489",
+   "ok": true
+  },
+  "new_audit_copy_to_B_equal_digests": {
+   "detail": {
+    "digest_of_digest_map": "c32c88999151282829726265bdf2064867e8ae005753840f98f7e02b4c40f287",
+    "files": 98
+   },
+   "ok": true
+  },
+  "new_audit_no_metric_leak": {
+   "detail": {
+    "hits": [],
+    "scanned_files": 22
+   },
+   "ok": true
+  },
+  "new_audit_real_complete": {
+   "detail": {
+    "campaigns": 2,
+    "fits": {
+     "admission": {
+      "kind": "initial",
+      "prior_fits_started": 0,
+      "remaining_cpu_seconds": 15480.0,
+      "remaining_fits": 2240,
+      "repeat_cpu_seconds_bound": null,
+      "required_fits": 30,
+      "whole_audit_repeat_used": false
+     },
+     "limit": 2240,
+     "planned": 30,
+     "prior_audit_repeat_used": false,
+     "prior_started": 0,
+     "source": "fits started as counted before each audit_config call; state file audit_fits_state.json is updated before each fit with started fits and charged CPU seconds (in-progress fit charged its reservation)",
+     "started_this_run": 30,
+     "stop": false,
+     "used": 30,
+     "whole_audit_repeat_used": false
+    },
+    "rc": 0,
+    "starts": 1,
+    "status": "COMPLETE",
+    "stderr_tail": "025/venv/bin/python3\", \"python_real\": \"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-42-cases-cd-a3/root/launch_wrapper.py\", \"wrapper_sha256\": \"1294e7d293146d8a01ca6184ec850d4441723584f182afb11dbf61f604c5400b\"}\n"
+   },
+   "ok": true
+  },
+  "new_complete_digest_list": {
+   "detail": {
+    "count": 146,
+    "list_sha256": "7d6d929794c63c9aecb65eed946fb646eb3e81e34f00b25d8c6180c6e4ad82f9",
+    "records_sha256": "7d6d929794c63c9aecb65eed946fb646eb3e81e34f00b25d8c6180c6e4ad82f9"
+   },
+   "ok": true
+  },
+  "new_first_pair_complete": {
+   "detail": {
+    "pair_checks": [
+     {
+      "arms": [
+       "F",
+       "X"
+      ],
+      "campaign_id": "digits_mlp__s13000001",
+      "schema": "paperb_a4_pair_check/v1",
+      "start_seed": 13000001,
+      "status": "pass",
+      "task": "digits_mlp"
+     }
+    ],
+    "rc": 0,
+    "result": {
+     "attempts_run": 2,
+     "campaigns_completed": 2,
+     "campaigns_total": 2,
+     "status": "COMPLETE"
+    },
+    "stderr_tail": "completions \"HTTP/1.1 200 OK\"\n2026-12-17T10:38:03 [INFO] httpx: HTTP Request: POST http://127.0.0.1:51787/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T10:38:04 [INFO] httpx: HTTP Request: POST http://127.0.0.1:51787/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T10:38:04 [INFO] httpx: HTTP Request: POST http://127.0.0.1:51787/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T10:38:05 [INFO] httpx: HTTP Request: POST http://127.0.0.1:51787/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T10:38:06 [INFO] httpx: HTTP Request: POST http://127.0.0.1:51787/v1/chat/completions \"HTTP/1.1 200 OK\"\n"
+   },
+   "ok": true
+  },
+  "new_first_pair_no_metric_leak": {
+   "detail": {
+    "hits": [],
+    "scanned_files": 10
+   },
+   "ok": true
+  },
+  "new_forecast_digests": {
+   "detail": {
+    "rc": 0,
+    "tail": "x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-42-cases-cd-a3/root/launch_wrapper.py\", \"wrapper_sha256\": \"1294e7d293146d8a01ca6184ec850d4441723584f182afb11dbf61f604c5400b\"}\n"
+   },
+   "ok": true
+  },
+  "new_services_started": {
+   "detail": {
+    "rc": 0,
+    "tail": "r\": \"/dev/shm/pbc-a4-wd-049wro6w\",\n  \"margin_seconds\": 600.0,\n  \"pid\": 127967,\n  \"record\": \"/var/tmp/pbc-20261217-42-cases-cd-a3/root/service-records/service-start-watchdog-127967-20261217T093717Z.json\",\n  \"remaining_seconds\": 98760.0,\n  \"start_ticks\": 663008531,\n  \"started_utc\": \"2026-12-17T09:37:17Z\",\n  \"state_path\": \"/dev/shm/pbc-a4-wd-049wro6w/allocation.json\",\n  \"used_before_hours\": 0.0\n }\n}\n"
+   },
+   "ok": true
+  },
+  "new_summary_from_rootA": {
+   "detail": {
+    "keys": [
+     "assigned_arm_count",
+     "complete_pair_count",
+     "failure_count",
+     "k",
+     "largest_abs_centred_residual",
+     "min_starts_per_task",
+     "missing_arm_count",
+     "missing_by_task_arm_cause",
+     "missingness",
+     "planning_margin",
+     "planning_target_power",
+     "pooled_df",
+     "pooled_rms_sd",
+     "satterthwaite_df",
+     "schema",
+     "status",
+     "status_reason",
+     "support_count",
+     "tasks",
+     "upper_90_variance_allowance",
+     "upper_planning_sd",
+     "valid_arm_count"
+    ],
+    "rc": 0,
+    "status": "MISSING",
+    "stderr_tail": "x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-42-cases-cd-a3/root/launch_wrapper.py\", \"wrapper_sha256\": \"1294e7d293146d8a01ca6184ec850d4441723584f182afb11dbf61f604c5400b\"}\n"
+   },
+   "ok": true
+  },
+  "new_summary_no_metric_leak": {
+   "detail": {
+    "hits": [],
+    "scanned_files": 25
+   },
+   "ok": true
+  },
+  "old_audit_real_complete": {
+   "detail": {
+    "campaigns": 0,
+    "fits": {},
+    "rc": 78,
+    "starts": 0,
+    "status": null,
+    "stderr_tail": "STOP: wrapper root '/var/tmp/pbc-20261217-42-cases-cd-a3/plant-old/root' is not one of the two allowed durable roots ('/var/tmp/pbc-20261217-42-cases-cd-a3/root',)\n"
+   },
+   "ok": false
+  },
+  "old_plant_old_detector_finds_leak": {
+   "detail": {
+    "hits": [],
+    "scanned_files": 7
+   },
+   "ok": false
+  },
+  "plant_a4_job_former": {
+   "detail": "4f4cb83bcd387202ba7364da77ee6108a8675b1f44aabb9251e8c368acd69efa",
+   "ok": true
+  },
+  "production_root_a4_job_new": {
+   "detail": "a205eccd7506fa9da038ec6710713cdc0708567e5a69602b1639d4c302fe6489",
+   "ok": true
+  },
+  "production_root_untouched_after": {
+   "detail": [],
+   "ok": true
+  },
+  "production_root_untouched_before": {
+   "detail": [],
+   "ok": true
+  },
+  "src_head_new_code": {
+   "detail": "137dadabdb5e2ea91712a35143f444ee1f440932",
+   "ok": true
+  }
+ },
+ "code_commit": "137dadabdb5e2ea91712a35143f444ee1f440932",
+ "failures": [
+  "old_audit_real_complete",
+  "old_plant_old_detector_finds_leak"
+ ],
+ "finished_utc": "2026-12-17T09:39:00Z",
+ "host": "deepthought2",
+ "mode": "rehearsal_cd_real_worker_silence_audit_copy",
+ "ok": false,
+ "plant_audit_hits": [],
+ "plant_metric_hits": [],
+ "replaced_parts": {
+  "audit_and_summary": "real production scripts/audit runner/audit plan/summary; audit and summary run from test root A on deepthought2 with its complete durable digest list; audit dir copied to copyB with equal digests",
+  "launch_wrapper": "test root allowlist patched to test roots; production wrapper unchanged",
+  "manager_client": "real A._manager + real langchain_openai client",
+  "nvidia_smi": "fake L40S reporting script",
+  "proposer": "compiled fake_server_42 stand-in ELF server (not Gemma llama-server); pinned server-identity check passes",
+  "sidecar": "stub_sidecar_42.py production Sidecar with fake loader (not A5 model)",
+  "worker": "real LocalWorker (first pair) and real harness_runner (audit start); no worker shim"
+ },
+ "started_utc": "2026-12-17T09:37:15Z",
+ "stop_services_rc": 0,
+ "summary_status": "MISSING",
+ "task": "compute/20261217-42"
+}
