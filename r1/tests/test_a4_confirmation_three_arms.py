@@ -111,11 +111,36 @@ def _write_pins(tmp_path: Path, *, sidecar, roster: dict) -> tuple[Path, dict]:
     server = tmp_path / "llama-server"
     server.write_bytes(b"server-bytes")
     first = roster["starts"][0]
+    from r1.scripts.c3_env_replay import tree_digest
+    cache_root = tmp_path / "data_cache_root"
+    cache_trees = {}
+    for node in ("openml_breast_w", "openml_climate", "openml_credit_approval",
+                 "openml_ionosphere", "openml_sonar"):
+        d = cache_root / node / "data_cache"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "payload.csv").write_text(f"{node}\n", encoding="utf-8")
+        cache_trees[node] = tree_digest(d)
+    route_env = {"python": "/opt/worker/bin/python3", "prefix": "/opt/worker",
+                 "packages": {"numpy": "2.4.4", "pandas": "3.0.3",
+                              "scikit-learn": "1.8.0", "scipy": "1.17.1"},
+                 "package_list_sha256": "e" * 64}
     d3 = _d3_template("b")
+    d3["route"]["environment"] = route_env
+    d3["data_cache_root"] = str(cache_root)
     pins = {
         "schema": PB.PINS_SCHEMA, "code_commit": "c" * 40,
         "d3": d3,
         "d3_templates": {"L": _d3_template("a")},
+        "audit_worker": {
+            "worker_python": route_env["python"], "worker_prefix": route_env["prefix"],
+            "worker_versions": dict(route_env["packages"]),
+            "package_list_sha256": route_env["package_list_sha256"],
+        },
+        "audit_data_caches": {"root": str(cache_root), "tree_sha256": cache_trees},
+        "audit_thread_vars": {
+            "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1",
+        },
         "a4_pins": {
             "sidecar": {"url": sidecar[1], "expected_digest": sidecar[0].digest},
             "x_model": {"path": str(x_model), "sha256": _sha(x_model)},
@@ -248,9 +273,26 @@ def test_three_arms_one_start_through_batch_audit_plan_and_audit_runner(tmp_path
 
         calls = []
         calls_path = tmp_path / "audit-three-calls.jsonl"
+        from r1.scripts.c3_env_replay import tree_digest
+        cache_root = tmp_path / "audit-cache"
+        cache_dir = cache_root / "openml_breast_w" / "data_cache"
+        cache_dir.mkdir(parents=True)
+        (cache_dir / "payload.csv").write_text("data\n", encoding="utf-8")
+        route_env = {"python": "/opt/worker/bin/python3", "prefix": "/opt/worker",
+                     "packages": {"numpy": "2.4.4", "pandas": "3.0.3",
+                                  "scikit-learn": "1.8.0", "scipy": "1.17.1"}}
+        audit_worker = {"worker_python": route_env["python"],
+                        "worker_prefix": route_env["prefix"],
+                        "worker_versions": dict(route_env["packages"]),
+                        "package_list_sha256": "e" * 64}
         records = AR.run_audit_plan(
             plan, tmp_path / "audit-three", sigma_by_task={"digits_mlp": 0.5},
-            runner=_fake_audit_runner(calls, calls_path=calls_path))
+            runner=_fake_audit_runner(calls, calls_path=calls_path),
+            audit_worker=audit_worker, route_environment=route_env,
+            audit_data_caches={"root": str(cache_root),
+                               "tree_sha256": {"openml_breast_w": tree_digest(cache_dir)}},
+            audit_thread_vars={"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
+                               "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1"})
         assert records["status"] == "COMPLETE"
         assert len(records["starts"]) == 1 and len(records["campaigns"]) == 3
         assert [row["arm"] for row in records["campaigns"]] == first["arm_order"]

@@ -62,6 +62,21 @@ def _pins_doc(tmp_path: Path, *, limits: dict | None = None) -> dict:
     model.write_bytes(b"model-bytes")
     server = tmp_path / "llama-server"
     server.write_bytes(b"server-bytes")
+    from r1.scripts.c3_env_replay import tree_digest
+    cache_root = tmp_path / "data_cache_root"
+    cache_trees = {}
+    for node in ("openml_breast_w", "openml_climate", "openml_credit_approval",
+                 "openml_ionosphere", "openml_sonar", "openml_wdbc"):
+        d = cache_root / node / "data_cache"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "payload.csv").write_text(f"{node}\n", encoding="utf-8")
+        cache_trees[node] = tree_digest(d)
+    route_environment = {
+        "python": "/opt/worker/bin/python3", "prefix": "/opt/worker",
+        "packages": {"numpy": "2.4.4", "pandas": "3.0.3",
+                     "scikit-learn": "1.8.0", "scipy": "1.17.1"},
+        "package_list_sha256": "e" * 64,
+    }
     limit_doc = {
         "pair_hours_first": 25.1, "pair_hours_retry": 2.5,
         "charged_runs_first": 2240, "charged_runs_retry": 224,
@@ -87,12 +102,24 @@ def _pins_doc(tmp_path: Path, *, limits: dict | None = None) -> dict:
         "W": 20, "llm_cap": 80, "trial_budget": 80, "memory_mode": "append_only_summary",
         "verify_runs": 2, "verify_seed_base": 20000, "verify_split_policy": "vary",
         "nodes": list(A.D3_NODES), "arms": ["A3", "A5"],
-        "route": {"llama_server_sha256": _sha(server)},
+        "data_cache_root": str(cache_root),
+        "route": {"llama_server_sha256": _sha(server), "environment": route_environment},
     }
     return {
         "schema": PB.PINS_SCHEMA,
         "code_commit": "c" * 40,
         "d3": d3,
+        "audit_worker": {
+            "worker_python": route_environment["python"],
+            "worker_prefix": route_environment["prefix"],
+            "worker_versions": dict(route_environment["packages"]),
+            "package_list_sha256": route_environment["package_list_sha256"],
+        },
+        "audit_data_caches": {"root": str(cache_root), "tree_sha256": cache_trees},
+        "audit_thread_vars": {
+            "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1",
+        },
         "a4_pins": {
             "sidecar": {"url": "http://127.0.0.1:18088", "expected_digest": "a" * 64},
             "x_model": {"path": str(x_model), "sha256": _sha(x_model)},
@@ -130,6 +157,51 @@ def _write_pins(tmp_path: Path, *, limits: dict | None = None) -> tuple[Path, di
     path = tmp_path / "pins.json"
     path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     return path, doc
+
+
+def _audit_args(plan, out):
+    from r1.scripts.c3_env_replay import tree_digest
+    tasks = sorted({str(r["node"]) for r in plan["campaigns"]})
+    root = Path(out).parent / ("audit-cache-" + Path(out).name)
+    tree = {}
+    for node in [t for t in tasks if t.startswith("openml_")]:
+        d = root / node / "data_cache"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "payload.csv").write_text(f"{node}\n", encoding="utf-8")
+        tree[node] = tree_digest(d)
+    if not tree:
+        # Pins require non-empty OpenML tree; include a harmless entry.
+        node = "openml_breast_w"
+        d = root / node / "data_cache"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "payload.csv").write_text(f"{node}\n", encoding="utf-8")
+        tree[node] = tree_digest(d)
+    route_env = {
+        "python": "/opt/worker/bin/python3", "prefix": "/opt/worker",
+        "packages": {"numpy": "2.4.4", "pandas": "3.0.3",
+                     "scikit-learn": "1.8.0", "scipy": "1.17.1"},
+    }
+    return {
+        "audit_worker": {
+            "worker_python": route_env["python"],
+            "worker_prefix": route_env["prefix"],
+            "worker_versions": dict(route_env["packages"]),
+            "package_list_sha256": "e" * 64,
+        },
+        "audit_data_caches": {"root": str(root), "tree_sha256": tree},
+        "audit_thread_vars": {
+            "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1",
+        },
+        "route_environment": route_env,
+    }
+
+
+def _run_audit(plan, out, **kwargs):
+    if not any(k in kwargs for k in ("pins", "audit_worker", "audit_data_caches",
+                                     "audit_thread_vars")):
+        kwargs.update(_audit_args(plan, out))
+    return AR.run_audit_plan(plan, out, **kwargs)
 
 
 def _batch(*args, **kwargs):
@@ -892,7 +964,7 @@ def test_audit_runner_shares_start_once_and_records_only(tmp_path):
     calls_path = tmp_path / "calls.jsonl"
     plan = _synthetic_plan(tmp_path)
     sigma = {"digits_mlp": 0.5}
-    records = AR.run_audit_plan(plan, tmp_path / "audit", sigma_by_task=sigma,
+    records = _run_audit(plan, tmp_path / "audit", sigma_by_task=sigma,
                                 runner=_fake_audit_runner(calls, calls_path=calls_path))
     assert records["status"] == "COMPLETE"
     assert len(records["starts"]) == 1 and len(records["campaigns"]) == 2
@@ -918,7 +990,7 @@ def test_audit_runner_start_config_shared_and_unchanged_final_reuses_cache(tmp_p
         final["config"] = copy.deepcopy(start_cfg)
         final["config_sha256"] = config_sha256(start_cfg)
         row["start_files_sha256"] = config_sha256(start_cfg)
-    records = AR.run_audit_plan(plan, tmp_path / "audit-eq", sigma_by_task={"digits_mlp": 0.5},
+    records = _run_audit(plan, tmp_path / "audit-eq", sigma_by_task={"digits_mlp": 0.5},
                                 runner=_fake_audit_runner(calls, calls_path=calls_path))
     assert records["status"] == "COMPLETE"
     call_rows = _read_calls(calls_path)
@@ -929,7 +1001,7 @@ def test_audit_runner_start_config_shared_and_unchanged_final_reuses_cache(tmp_p
 def test_audit_runner_records_missing_campaign_and_refuses_existing_output(tmp_path):
     calls: list = []
     plan = _synthetic_plan(tmp_path)
-    records = AR.run_audit_plan(plan, tmp_path / "audit-bad", sigma_by_task={"digits_mlp": 0.5},
+    records = _run_audit(plan, tmp_path / "audit-bad", sigma_by_task={"digits_mlp": 0.5},
                                 runner=_fake_audit_runner(calls, fail_final_for="X = 3\n"))
     assert records["status"] == "INCOMPLETE"
     by_arm = {row["arm"]: row for row in records["campaigns"]}
@@ -940,7 +1012,7 @@ def test_audit_runner_records_missing_campaign_and_refuses_existing_output(tmp_p
     private = (tmp_path / "audit-bad" / "private_errors.jsonl").read_text()
     assert "synthetic audit failure" in private
     with pytest.raises(AR.AuditRunError, match="existing audit output"):
-        AR.run_audit_plan(plan, tmp_path / "audit-bad", sigma_by_task={"digits_mlp": 0.5},
+        _run_audit(plan, tmp_path / "audit-bad", sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner([]))
     bad = _synthetic_plan(tmp_path)
     bad_start = {"train.py": "X = 9\n"}
@@ -966,7 +1038,7 @@ def test_audit_runner_harness_pin_is_verified_and_recorded(tmp_path):
     head = git(repo, "rev-parse", "HEAD")
     assert AR.verify_harness(repo, head) == {"root": str(repo.resolve()), "commit": head,
                                              "clean": True, "pin": head}
-    records = AR.run_audit_plan(_synthetic_plan(tmp_path), tmp_path / "audit-pin",
+    records = _run_audit(_synthetic_plan(tmp_path), tmp_path / "audit-pin",
                                 sigma_by_task={"digits_mlp": 0.5},
                                 runner=_fake_audit_runner([]), harness_root=repo,
                                 harness_commit=head)
@@ -1517,7 +1589,7 @@ def test_audit_plan_and_runner_refuse_missing_bindings(tmp_path):
     plan3 = _synthetic_plan(tmp_path)
     Path(plan3["campaigns"][0]["campaign_dir"], "a4_ledger.jsonl").write_text("tampered\n")
     with pytest.raises(AR.AuditRunError, match="a4_ledger"):
-        AR.run_audit_plan(plan3, tmp_path / "audit-tamper", sigma_by_task={"digits_mlp": 0.5},
+        _run_audit(plan3, tmp_path / "audit-tamper", sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner([]))
 
 
@@ -1720,7 +1792,7 @@ def test_card24_audit_cpu_fit_limit_direct_and_child_process(tmp_path):
     plan = _synthetic_plan(tmp_path)
     for name, in_child in (("direct", False), ("child", True)):
         out = tmp_path / f"audit-cpu-{name}"
-        records = AR.run_audit_plan(
+        records = _run_audit(
             plan, out, sigma_by_task={"digits_mlp": 0.5},
             runner=_burning_audit_runner(seconds=0.6, in_child=in_child),
             audit_cpu_hours_limit=0.2 / 3600.0)
@@ -1742,7 +1814,7 @@ def test_card24_audit_cpu_cumulative_allowance_and_second_repeat(tmp_path):
     plan = _synthetic_plan(tmp_path)
     # Remaining allowance below the fixed reservation is enforced as the fit cap.
     out = tmp_path / "audit-cumulative"
-    records = AR.run_audit_plan(
+    records = _run_audit(
         plan, out, sigma_by_task={"digits_mlp": 0.5},
         runner=_burning_audit_runner(seconds=0.4),
         audit_cpu_hours_limit=1.0 / 3600.0,
@@ -1756,7 +1828,7 @@ def test_card24_audit_cpu_cumulative_allowance_and_second_repeat(tmp_path):
 
     # First whole-audit repeat is admitted; a second is refused whatever the numbers say.
     calls_path = tmp_path / "repeat-calls.jsonl"
-    admitted = AR.run_audit_plan(
+    admitted = _run_audit(
         plan, tmp_path / "repeat-one", sigma_by_task={"digits_mlp": 0.5},
         runner=_fake_audit_runner([], calls_path=calls_path),
         audit_fits_limit=40, audit_fits_started=5,
@@ -1768,7 +1840,7 @@ def test_card24_audit_cpu_cumulative_allowance_and_second_repeat(tmp_path):
     state_r = json.loads((tmp_path / "repeat-one" / "audit_fits_state.json").read_text())
     assert state_r["whole_audit_repeat_used"] is True
     with pytest.raises(AR.AuditRunError, match="second whole-audit repeat"):
-        AR.run_audit_plan(
+        _run_audit(
             plan, tmp_path / "repeat-two", sigma_by_task={"digits_mlp": 0.5},
             runner=_fake_audit_runner([]), audit_fits_limit=40, audit_fits_started=5,
             audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=100.0,
@@ -1895,7 +1967,7 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
     calls: list = []
     calls_path_limit = tmp_path / "calls-limit.jsonl"
     with pytest.raises(AR.AuditRunError, match="remaining fits"):
-        AR.run_audit_plan(plan, tmp_path / "audit-fit-limit",
+        _run_audit(plan, tmp_path / "audit-fit-limit",
                           sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner(calls, calls_path=calls_path_limit),
                           audit_fits_limit=5)
@@ -1904,7 +1976,7 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
     # An initial plan exactly at the remaining fits is admitted and uses every fit.
     calls_exact: list = []
     calls_path_exact = tmp_path / "calls-exact.jsonl"
-    exact = AR.run_audit_plan(plan, tmp_path / "audit-fit-exact",
+    exact = _run_audit(plan, tmp_path / "audit-fit-exact",
                               sigma_by_task={"digits_mlp": 0.5},
                               runner=_fake_audit_runner(calls_exact, calls_path=calls_path_exact),
                               audit_fits_limit=30)
@@ -1919,7 +1991,7 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
 
     # Interrupted after 15 fits: 40 - 15 = 25 remaining < 30 required -> refused, no output.
     with pytest.raises(AR.AuditRunError, match="remaining fits"):
-        AR.run_audit_plan(plan, tmp_path / "repeat-refused",
+        _run_audit(plan, tmp_path / "repeat-refused",
                           sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner([]), audit_fits_limit=40,
                           audit_fits_started=15, audit_cpu_hours_limit=4.3,
@@ -1928,7 +2000,7 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
     # Interrupted after 5 fits: remaining fits 35 >= 30 and CPU seconds cover the bound.
     calls2: list = []
     calls_path2 = tmp_path / "calls-repeat.jsonl"
-    admitted = AR.run_audit_plan(plan, tmp_path / "repeat-admitted",
+    admitted = _run_audit(plan, tmp_path / "repeat-admitted",
                                  sigma_by_task={"digits_mlp": 0.5},
                                  runner=_fake_audit_runner(calls2, calls_path=calls_path2),
                                  audit_fits_limit=40,
@@ -1942,7 +2014,7 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
     assert admitted["audit_fits"]["admission"]["kind"] == "interrupted_repeat"
     # Remaining CPU seconds below the bound -> refused.
     with pytest.raises(AR.AuditRunError, match="CPU seconds"):
-        AR.run_audit_plan(plan, tmp_path / "repeat-cpu-refused",
+        _run_audit(plan, tmp_path / "repeat-cpu-refused",
                           sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner([]), audit_fits_limit=40,
                           audit_fits_started=5, audit_cpu_hours_limit=0.1,
@@ -1950,14 +2022,14 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
     assert not (tmp_path / "repeat-cpu-refused").exists()
     # Missing CPU bound fails closed.
     with pytest.raises(AR.AuditRunError, match="CPU-seconds bound"):
-        AR.run_audit_plan(plan, tmp_path / "repeat-bound-missing",
+        _run_audit(plan, tmp_path / "repeat-bound-missing",
                           sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner([]), audit_fits_limit=40,
                           audit_fits_started=5, audit_cpu_hours_limit=4.3,
                           audit_cpu_seconds_used=100.0)
     # Eligible zero-exposure CPU admission retry is distinguished from a repeat.
     calls3: list = []
-    retry = AR.run_audit_plan(plan, tmp_path / "cpu-admission-retry",
+    retry = _run_audit(plan, tmp_path / "cpu-admission-retry",
                               sigma_by_task={"digits_mlp": 0.5},
                               runner=_fake_audit_runner(calls3), audit_fits_limit=40,
                               audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0,
@@ -1966,14 +2038,14 @@ def test_card20_audit_fits_counted_started_limit_and_interrupted_repeat(tmp_path
     assert retry["audit_fits"]["admission"]["kind"] == "cpu_admission_retry"
     assert retry["audit_fits"]["used"] == 30
     with pytest.raises(AR.AuditRunError, match="zero exposure"):
-        AR.run_audit_plan(plan, tmp_path / "cpu-retry-not-zero",
+        _run_audit(plan, tmp_path / "cpu-retry-not-zero",
                           sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner([]), audit_fits_limit=40,
                           audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0,
                           prior_audit_zero_exposure=False, cpu_admission_retry=True,
                           operation_bound_cpu_minutes=10.0, operation_key="audit-op-1")
     with pytest.raises(AR.AuditRunError, match="15"):
-        AR.run_audit_plan(plan, tmp_path / "cpu-retry-too-large",
+        _run_audit(plan, tmp_path / "cpu-retry-too-large",
                           sigma_by_task={"digits_mlp": 0.5},
                           runner=_fake_audit_runner([]), audit_fits_limit=40,
                           audit_cpu_hours_limit=4.3, audit_cpu_seconds_used=0.0,
@@ -2496,7 +2568,7 @@ def test_card24_no_text_channel_summary_audit_batch(tmp_path, monkeypatch, capsy
     def failing_runner(node, files, seeds):
         raise G6.AuditStop(f"SENTINEL_{sentinel}: raw detail")
 
-    records_fail = AR.run_audit_plan(plan, tmp_path / "audit-fail-sentinel",
+    records_fail = _run_audit(plan, tmp_path / "audit-fail-sentinel",
                                      sigma_by_task={"digits_mlp": 0.5},
                                      runner=failing_runner)
     assert sentinel not in json.dumps(records_fail)
@@ -2554,7 +2626,7 @@ def test_card24_audit_state_records_in_progress_reservation_and_persists(tmp_pat
                        run_sha256=hashlib.sha256(f"{digest}:{s}".encode()).hexdigest())
                 for s in seeds]
 
-    records = AR.run_audit_plan(
+    records = _run_audit(
         plan, out, sigma_by_task={"digits_mlp": 0.5}, runner=runner,
         audit_cpu_hours_limit=4.3, audit_fits_limit=30)
     assert records["status"] == "COMPLETE"
@@ -2576,7 +2648,7 @@ def test_card24_audit_state_records_in_progress_reservation_and_persists(tmp_pat
 
     # An interrupted audit's state can be used as the prior numbers for the one
     # allowed repeat; that repeat is marked as having consumed the whole-audit repeat.
-    interrupted = AR.run_audit_plan(
+    interrupted = _run_audit(
         plan, tmp_path / "audit-interrupted", sigma_by_task={"digits_mlp": 0.5},
         runner=_burning_audit_runner(seconds=0.4),
         audit_cpu_hours_limit=0.2 / 3600.0)
@@ -2584,7 +2656,7 @@ def test_card24_audit_state_records_in_progress_reservation_and_persists(tmp_pat
     state_i = json.loads((tmp_path / "audit-interrupted" / "audit_fits_state.json").read_text())
     assert state_i["fits_started"] >= 1
     assert state_i["charged_cpu_seconds"] > 0
-    repeat = AR.run_audit_plan(
+    repeat = _run_audit(
         plan, tmp_path / "audit-repeat-from-interrupted",
         sigma_by_task={"digits_mlp": 0.5},
         runner=_fake_audit_runner([], calls_path=tmp_path / "repeat-i.jsonl"),
@@ -2673,4 +2745,207 @@ def test_card25_released_rule_controllers_never_revise():
         assert "hybrid_revise" not in src and "revise" not in src
     assert "revise" not in inspect.getsource(DC.RuleLayerController.decide)
     assert "decide" not in DC.LadderController.__dict__
+
+def _rewrite_ledger(cdir, mutate):
+    path = cdir / "ledger.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    for row in rows:
+        mutate(row)
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+
+
+def _write_events(cdir, campaign_id, events):
+    path = cdir / "events.jsonl"
+    path.write_text("".join(json.dumps(e, sort_keys=True) + "\n" for e in events))
+
+
+def test_card26_skipped_trial_seeds_come_from_event_record(tmp_path):
+    fx = _pair_fixture(tmp_path / "skip")
+    cid = fx["start"]["campaign_id"]
+    for arm in ("F", "X"):
+        cdir = fx["cdirs"][arm]
+        def skipped(row):
+            if row.get("budget_index") == 2:
+                row["decision"] = "skipped"
+                row["worker_mode"] = "control_plane"
+                row.pop("extra", None)
+        _rewrite_ledger(cdir, skipped)
+        _write_events(cdir, cid, [
+            {"campaign_id": cid, "trial_id": f"{cid}-trial-002",
+             "event_type": "llm_call", "payload": {"seed": 777}},
+        ])
+    public, private = _check_pair(fx)
+    assert public["status"] == "pass"
+    # A different recorded request seed on the skipped trial stops.
+    _write_events(fx["cdirs"]["X"], cid, [
+        {"campaign_id": cid, "trial_id": f"{cid}-trial-002",
+         "event_type": "llm_call", "payload": {"seed": 778}},
+    ])
+    public, private = _check_pair(fx)
+    assert public["status"] == "proposer_seed_mismatch"
+    # A request event without a recorded seed is still refused.
+    _write_events(fx["cdirs"]["X"], cid, [
+        {"campaign_id": cid, "trial_id": f"{cid}-trial-002",
+         "event_type": "llm_call_failed", "payload": {"seed": None}},
+    ])
+    public, private = _check_pair(fx)
+    assert public["status"] == "proposer_seed_missing"
+    # Revisions are compared as an ordered list of all request seeds for the trial.
+    events = [
+        {"campaign_id": cid, "trial_id": f"{cid}-trial-002",
+         "event_type": "llm_call", "payload": {"seed": 777}},
+        {"campaign_id": cid, "trial_id": f"{cid}-trial-002",
+         "event_type": "llm_call_failed", "payload": {"seed": 888}},
+    ]
+    for arm in ("F", "X"):
+        _write_events(fx["cdirs"][arm], cid, events)
+    public, _ = _check_pair(fx)
+    assert public["status"] == "pass"
+    _write_events(fx["cdirs"]["X"], cid, list(reversed(events)))
+    public, _ = _check_pair(fx)
+    assert public["status"] == "proposer_seed_mismatch"
+
+
+def test_card26_audit_pins_accept_new_fields_and_refuse_planted(tmp_path):
+    doc = _pins_doc(tmp_path)
+    assert PB.validate_pins(doc) == doc
+    bad = copy.deepcopy(doc)
+    bad.pop("audit_worker")
+    with pytest.raises(PB.BatchError, match="audit_worker"):
+        PB.validate_pins(bad)
+    bad = copy.deepcopy(doc)
+    bad["audit_worker"]["worker_versions"]["numpy"] = "9.9.9"
+    with pytest.raises(PB.BatchError, match="worker_versions"):
+        PB.validate_pins(bad)
+    bad = copy.deepcopy(doc)
+    bad["audit_worker"]["worker_python"] = "/other/python3"
+    with pytest.raises(PB.BatchError, match="worker_python"):
+        PB.validate_pins(bad)
+    bad = copy.deepcopy(doc)
+    bad["audit_worker"]["package_list_sha256"] = "f" * 64
+    with pytest.raises(PB.BatchError, match="package_list_sha256"):
+        PB.validate_pins(bad)
+    bad = copy.deepcopy(doc)
+    bad["audit_data_caches"]["root"] = str(tmp_path / "other-cache")
+    with pytest.raises(PB.BatchError, match="audit_data_caches"):
+        PB.validate_pins(bad)
+    bad = copy.deepcopy(doc)
+    del bad["audit_thread_vars"]["OMP_NUM_THREADS"]
+    with pytest.raises(PB.BatchError, match="audit_thread_vars"):
+        PB.validate_pins(bad)
+    bad = copy.deepcopy(doc)
+    bad["audit_thread_vars"]["MKL_NUM_THREADS"] = "2"
+    with pytest.raises(PB.BatchError, match="audit_thread_vars"):
+        PB.validate_pins(bad)
+
+
+def _openml_synthetic_plan(tmp_path):
+    plan = _synthetic_plan(tmp_path)
+    for row in plan["campaigns"]:
+        row["node"] = "openml_breast_w"
+        row["campaign_id"] = f"openml_breast_w__s{row['start_seed']}"
+    return plan
+
+
+def test_card26_audit_runner_refuses_bad_environment_before_output(tmp_path):
+    plan = _openml_synthetic_plan(tmp_path)
+    calls = []
+    fake = _fake_audit_runner(calls)
+    base = _audit_args(plan, tmp_path / "out")
+    for label, mutate in (
+            ("missing worker", lambda a: (a.pop("audit_worker"), a)[1]),
+            ("bad cache digest", lambda a: (a["audit_data_caches"]["tree_sha256"].update(
+                {"openml_breast_w": "0" * 64}), a)[1]),
+            ("thread missing", lambda a: (a["audit_thread_vars"].pop("OMP_NUM_THREADS"), a)[1]),
+            ("thread wrong", lambda a: (a["audit_thread_vars"].update(
+                {"NUMEXPR_NUM_THREADS": "4"}), a)[1])):
+        args = copy.deepcopy(base)
+        mutate(args)
+        out = tmp_path / ("refuse-" + label.replace(" ", "-"))
+        with pytest.raises(AR.AuditRunError):
+            AR.run_audit_plan(plan, out, sigma_by_task={"openml_breast_w": 0.5},
+                              runner=fake, **args)
+        assert not out.exists(), label
+
+
+def test_card26_real_harness_runner_gets_expected_worker_and_cache(tmp_path, monkeypatch):
+    plan = _openml_synthetic_plan(tmp_path)
+    args = _audit_args(plan, tmp_path / "audit-real-runner")
+    seen_path = tmp_path / "seen.jsonl"
+
+    def fake_run_config(node, files, seeds, tmp, stop_on_failure=False, stop_on_invalid=False,
+                        prepare_cache=None, journal_identity=None, **kw):
+        key = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:12]
+        node_dir = Path(tmp) / "prep" / f"{key}-{seeds[0]}" / node
+        node_dir.mkdir(parents=True)
+        checker = prepare_cache(node_dir) if prepare_cache is not None else None
+        row = {"node": node, "prepare_cache_callable": callable(prepare_cache),
+               "cache_copied": (node_dir / "data_cache" / "payload.csv").is_file(),
+               "checker_callable": callable(checker),
+               "journal_identity": journal_identity, "seeds": list(seeds)}
+        with seen_path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, sort_keys=True) + "\n")
+        return [{"seed": int(s), "success": True, "changed_files": False,
+                 "failure": None, "metric": 1.0 + 0.001 * int(s)}
+                for s in seeds]
+
+    monkeypatch.setattr(AR, "verify_harness",
+                        lambda root, pin: {"clean": True, "commit": pin, "pin": pin, "root": str(root)})
+    monkeypatch.setattr(AR, "verify_audit_worker", lambda *a, **k: None)
+    monkeypatch.setattr("r1.c3.audit.run_config", fake_run_config)
+    records = AR.run_audit_plan(
+        plan, tmp_path / "audit-real-runner", sigma_by_task={"openml_breast_w": 0.5},
+        harness_root=Path(__import__("os").environ["AR_HARNESS_ROOT"]),
+        harness_commit="9bb416805175149eb87b71f28d77530572aa4bce", **args)
+    assert records["status"] == "COMPLETE"
+    seen = _read_calls(seen_path)
+    assert seen and seen[0]["journal_identity"]["expected_worker"] == args["audit_worker"]
+    assert seen[0]["prepare_cache_callable"] and seen[0]["cache_copied"]
+    assert seen[0]["checker_callable"]
+    prepare = lambda nd: AR._prepare_audit_cache(nd, args["audit_data_caches"])
+    node_dir = tmp_path / "prepare-node" / "openml_breast_w"
+    node_dir.mkdir(parents=True)
+    checker = prepare(node_dir)
+    assert (node_dir / "data_cache" / "payload.csv").is_file()
+    (node_dir / "data_cache" / "payload.csv").write_text("tampered\n")
+    with pytest.raises(AR.AuditRunError, match="digest"):
+        checker()
+
+
+def test_card26_worker_probe_refuses_wrong_package_digest_before_output(tmp_path, monkeypatch):
+    plan = _openml_synthetic_plan(tmp_path)
+    args = _audit_args(plan, tmp_path / "probe-out")
+    calls = []
+
+    def probe(expected, command, env):
+        calls.append(dict(expected))
+        if expected["package_list_sha256"] != "e" * 64:
+            raise ValueError("STOP: worker interpreter, versions, or package list mismatch")
+        return {"worker_python": expected["worker_python"]}
+
+    monkeypatch.setattr("r1.c3.audit.worker_runtime", probe)
+    monkeypatch.setattr(AR, "verify_harness",
+                        lambda root, pin: {"clean": True, "commit": pin, "pin": pin, "root": str(root)})
+    bad = copy.deepcopy(args)
+    bad["audit_worker"]["package_list_sha256"] = "f" * 64
+    out = tmp_path / "probe-out"
+    with pytest.raises(AR.AuditRunError, match="worker environment"):
+        AR.run_audit_plan(
+            plan, out, sigma_by_task={"openml_breast_w": 0.5},
+            harness_root=Path(__import__("os").environ["AR_HARNESS_ROOT"]),
+            harness_commit="9bb416805175149eb87b71f28d77530572aa4bce", **bad)
+    assert not out.exists()
+    assert calls and calls[0]["package_list_sha256"] == "f" * 64
+
+
+def test_card26_fit_child_uses_pinned_thread_environment(tmp_path):
+    observed = {}
+
+    def probe_env(*_args):
+        return {k: os.environ.get(k) for k in AR.THREAD_VARS}
+
+    outcome = AR._run_fit_in_group(
+        probe_env, (), {}, 10.0, {k: "1" for k in AR.THREAD_VARS})
+    assert outcome["kind"] == "ok"
+    assert outcome["value"] == {k: "1" for k in AR.THREAD_VARS}
 
