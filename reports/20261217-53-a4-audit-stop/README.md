@@ -13,3 +13,7 @@ Report 51689d645, tests on branch `local-20261217-53-a4-audit-stop-attack` (b80d
 No change of the candidate. Advice 1, 3, 4, 5 goes into the confirmation code.
 
 Linux regression of the candidate (v7, v8, v40, pilot batch, v6, D.3 audit tests): 188 passed, 1 skipped; the 24 new tests pass.
+
+## Full suite at 614999267
+
+125 failing ids: the 123 of the base and two others, `test_c3_evidence_authorization.py::test_running_session_rechecks_its_own_authorization_not_legacy` and `test_c3_label_sweep.py::test_launch_refuses_before_any_gpu_or_ollama_when_paper_a_waits`. Both failed because a scratch folder of the same name existed ("scratch path already exists"): the name is a digest of the test folder's path, and the suite before had used the same checkout name. Both files at the same commit and the same test folder: with the old temporary folder the two fail again, with an empty one 21 of 21 pass. So no failure comes from the change. The suite script now uses a new test folder per run.
