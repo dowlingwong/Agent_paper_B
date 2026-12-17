@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**17 Dec 23:31 — Compute -45 checkpoint cab5770a0 accepted: 73 of 112 COMPLETE, 36 pairs pass, 0 nonpass, all first attempts, fallback 0 of 784, 6.04 of 27.6 pair-hours.** Watcher restarted 22:29:56Z (`pbc-20261217-45-watch-2`); the batch's own log shows no gap above 23 s and no error during the network break. Handled tips: compute cab5770a0, local 9bccd606c, writer ee14327b9, infra daae4aca4.
+
 **17 Dec 23:27 — pilot watcher ended on a short network break (22:11Z, no route to deepthought2); relay alive, pair 36 verified 22:24Z, so about 72 of 112 done, no stop seen.** Compute -45 addendum 4: restart the watcher only. Handled tips: compute 95871be5f, local 9bccd606c, writer ee14327b9, infra daae4aca4.
 
 **17 Dec 20:39 — pilot 37 of 112, 18 pairs pass, 3.07 pair-hours (20:31), no retry, no stop. Confirmation readiness merged** (main ee0ebd670): Local 256ee5e95, matched suite 94 failed, 6,554 passed, 29 errors, 123 ids = base, 0 new; then Compute 8abfe379f (pin builder, new files only, pilot pins byte-identical, planned audit fits allowed), 10 tests on the merge. D8 ok. Pilot pin unchanged. Cards local -56 and compute -57 closed. Open for the confirmation: N from the pilot, Science stage, deployment of Local's patch. Handled tips: compute 95871be5f, local 9bccd606c, writer ee14327b9, infra daae4aca4.
