@@ -433,11 +433,30 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
                                   "proposer_seeds": proposer_seeds,
                                   "verify_seeds": verify_seeds,
                                   "verify_metrics": verify_metrics,
+                                  "no_e1": _no_e1_reason(row),
                                   "measurement": _measurement_of(row)}
     _require_complete_rows(ledger_by_trial, a4_rows)
     return {"arm": arm, "start_digest": digest, "seeds": seeds,
             "a4_rows": a4_rows, "ledger": ledger_by_trial,
             "complete": status == "COMPLETE"}
+
+
+def _no_e1_reason(row: Mapping[str, Any]) -> str | None:
+    """Why the released loop legitimately asked no controller at E1, or None.
+
+    ``precondition``: the edit was rejected before the worker (no-op, unreadable or
+    impossible edit); E2 is still asked.  ``inactive_key``: the edit named a key without
+    effect after all revisions; the trial is skipped without a question.
+    """
+    if _norm_decision(row.get("decision")) == "invalid" \
+            and row.get("failure_category") == "proposal_precondition_failed":
+        return "precondition"
+    extra = row.get("extra")
+    control = extra.get("control") if isinstance(extra, Mapping) else None
+    if _norm_decision(row.get("decision")) == "skipped" and isinstance(control, Mapping) \
+            and control.get("reason") == "inactive_key":
+        return "inactive_key"
+    return None
 
 
 def _require_complete_rows(ledger: Mapping[int, Mapping[str, Any]],
@@ -448,13 +467,21 @@ def _require_complete_rows(ledger: Mapping[int, Mapping[str, Any]],
             raise PairCheckError("missing_field", "gap in the campaign ledger",
                                  row=expected, field="ledger_trial")
     actions = {(r["trial"], r["epoch"]): r["action"] for r in a4_rows}
+    # The controller is asked at E0 in every trial, before the proposal.
     for trial in range(1, max((t for t, _ in actions), default=0) + 1):
-        if (trial, "E1") not in actions:
+        if (trial, "E0") not in actions:
             raise PairCheckError("missing_field", "gap in the a4 ledger",
                                  row=trial, field="a4_row")
     for trial, row in ledger.items():
-        if (trial, "E1") not in actions:
+        if (trial, "E0") not in actions:
             raise PairCheckError("missing_field", "trial without an action row",
+                                 row=trial, field="a4_row")
+        # The released loop does not ask at E1 in two recorded cases only.
+        if (trial, "E1") not in actions and row["no_e1"] is None:
+            raise PairCheckError("missing_field", "trial without an E1 row",
+                                 row=trial, field="a4_row")
+        if row["no_e1"] == "precondition" and (trial, "E2") not in actions:
+            raise PairCheckError("missing_field", "rejected edit without an E2 row",
                                  row=trial, field="a4_row")
         if row["decision"] in ("keep", "discard") and (trial, "E2") not in actions:
             raise PairCheckError("missing_field", "executed trial without an E2 row",

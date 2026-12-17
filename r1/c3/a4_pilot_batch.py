@@ -844,9 +844,7 @@ def _count_requests(campaign_dirs: list[Path]) -> tuple[int, str]:
         total = 0
         try:
             for path in event_files:
-                for event in _jsonl_objects(path):
-                    if event.get("event_type") in ("llm_call", "llm_call_failed"):
-                        total += 1
+                total += R._event_request_count(list(_jsonl_objects(path)))
             return total, "events.llm_call"
         except Exception:  # noqa: BLE001 - try the call ledger next
             pass
