@@ -12,6 +12,11 @@ Continue the approved queue after clean required checks without per-unit sign-of
 technical holds, ledger reconciliation, resource limits and protected reads. Report a blocker with
 its affected operation and clearing check. Suggest nonblocking improvements separately.
 
+[R1-BC-EXPERIMENT-TIME](../../SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
+Exercise real interfaces early in isolated staging with cleared inputs. Identify substitutions,
+link reusable checks by dependency hash and verify affected paths and deployment pins. Respect
+the assigned implementer and live leases. Start eligible §4A work as soon as dispatched.
+
 Follow [R1-BC-THREE-TIERS](../../SCIENTIFIC_AUTHORITY.md) even on older cards. Implement the exact
 approved protocol. Verify approval scope, pins and remaining allowances before execution. The Coordinator
 may dispatch unchanged work. Proposals for changed evidence, endpoints, core experiments or frozen rules

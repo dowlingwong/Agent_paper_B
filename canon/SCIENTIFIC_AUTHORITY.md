@@ -52,6 +52,47 @@ attempt, required check, sealed input, spent allowance or STOP still prevents th
 4. At each handoff, refill independent Local and Writer work under the [dispatch procedure](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#parallel-work).
    A pending follow-up cannot delay a ready stage. No additional approval, checklist or idle report.
 
+## Protect experiment time
+
+**R1-BC-EXPERIMENT-TIME** (17 Dec 2026) applies immediately to open and future B/C work,
+including the current Paper B §4A variance pilot. Use the existing card, reports and ruling.
+This changes how work is organized. It grants no launch, read, retry, budget or change of pins.
+
+1. **Bound the review.** On the pinned path, consider the actual inputs, workers, privileges,
+   failure modes and independent safeguards. Include credible combined failures and missing
+   guarantees. Science lists all blockers together. For each, give the binding requirement or
+   reachable trigger, the affected operation, the consequence for validity, data or resources,
+   and the smallest correction or decisive check. A credible risk need not have occurred.
+   Without such a path or requirement, put extra hardening in remarks and ACCEPT an otherwise
+   complete stage. Reopen settled points only on changed dependencies or concrete new evidence.
+2. **Exercise the real path early.** Compute and Local use the smallest authorized, isolated
+   engineering case through the deployed manager, controller, worker, audit and receipt checks
+   in the target environment. Verify interfaces, identity, accounting, termination and output
+   containment. Use cleared inputs and separate scratch space. Identify substitutions and gaps.
+   Reuse matching prior checks. A stub alone cannot prove the connection it replaces. Never
+   start a model, access sealed inputs or consume a study attempt on this rule's authority.
+3. **Test the change.** Trace the diff through downstream consumers. Reuse component checks
+   only with matching hashes of relevant code, transitive dependencies, fixtures, configuration,
+   environment and test command. Check an uncertain dependency directly. Collect fixes before
+   the final code candidate. Assign one matched base and candidate suite per release, share
+   exact receipts under the rules below and keep zero new failing IDs. Never substitute partial
+   results for a required full suite. Retain mandatory deployment and independent safety checks.
+4. **Give each fix one implementer.** The Coordinator names one implementer, normally Local
+   or Compute, and one owner per check. Others can reproduce, review or prepare independent work. On transfer
+   record the tip, running checks and acknowledgment of release before another implementation.
+   Isolate test directories, ports and test locks. Serialize work on a shared resource and keep
+   real leases and production locks effective.
+5. **Resolve repeated causes together.** At the second consecutive return for the same failure
+   class, the Coordinator brings the owner and relevant reviewer together on the existing card.
+   Trace the shared cause across affected components, combine counterexamples and give one
+   correction plan and one set of exit tests. Include earlier rounds of an open stage. Verify
+   the affected paths together. No automatic pass, new approval step or restart of settled work.
+
+For §4A, consolidate prior findings on accounting, containment and identity now. Link existing
+proofs, cover only remaining gaps and submit the ready packet immediately. After exact Science
+ACCEPT, PLAN and required technical checks, dispatch the pilot in the same round. Retain the
+first-pair technical stop, blinding, seals, all limits and STOPs. Confirmation stays separate.
+
 ## Choose by intended use before work
 
 | Tier | Scope | Minimum work and exit |

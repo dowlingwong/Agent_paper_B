@@ -23,6 +23,11 @@ Separate launch-critical defects from improvements. Show the failure path and ta
 Keep optional patches off the pinned candidate. When blocked, take the next independent assigned
 check on synthetic inputs or released records. Do not wait on another role for an unrelated task.
 
+[R1-BC-EXPERIMENT-TIME](../../SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
+Trace affected dependencies and supply a minimal reproducer and downstream tests. Work on
+assigned fixes only. Share exact receipts and running checks before handoff. Coordinate the real
+interface check with Compute and isolate test locks. Run the final suite only when assigned.
+
 ## Batch implementation
 
 For a multi-root card, apply the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md). Supply an immutable roster, reservation

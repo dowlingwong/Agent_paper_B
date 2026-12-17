@@ -37,6 +37,9 @@ Read [R1-BC-THREE-TIERS](SCIENTIFIC_AUTHORITY.md) before acting. An owner pause 
 Use [R1-BC-CONTINUOUS-DISPATCH](SCIENTIFIC_AUTHORITY.md#continuous-dispatch) for launch blockers,
 approved handoffs and independent Local and Writer work. The queue stays with the verified holder.
 
+[R1-BC-EXPERIMENT-TIME](SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
+Use the same review, testing and handoff rules across roles, including work already in progress.
+
 ## Rules every agent keeps
 
 1. **`main` is published by the coordinator only**: without asking for the classes R1-AUTONOMY (3) names, otherwise
