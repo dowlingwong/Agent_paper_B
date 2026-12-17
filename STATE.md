@@ -1,4 +1,4 @@
-# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` 3ca9c1ae0 · Coordinator 76a2b79d
+# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` 2b065ae67 · Coordinator 76a2b79d
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -25,12 +25,14 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | **`-43`: §4A confirmation exports (accounting, switches, exposure) and a three-arm walk through (P0)** | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920) |
 | **Compute** | **`-42`: §4A v6 root to code 137dadabd, worker metrics silenced, audit on deepthought2 (P0)** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4 |
-| **Writer** | no card: waits for the Paper C result or the §4A pilot | accepted: -01 … -05, -07 … -19 (manuscript main bd72ca29c; supplement stays local) |
-| **Science** | running: 20261217-c-exact-controls-result-v1 (result verdict); next: §4A pilot v6 after compute -42 | Paper C exact controls stage v2 ACCEPT; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited; §4A pilot v1 … v5 REVISE |
+| **Writer** | `-44`: Paper C text of the exact controls (P1, one page) | accepted: -01 … -05, -07 … -19 (manuscript main bd72ca29c; supplement stays local) |
+| **Science** | idle; next: §4A pilot v6 after compute -42 | Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited; §4A pilot v1 … v5 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 10:09 — Paper C exact controls: result verdict ACCEPT, support limited** (reports/20261217-paperc-exact-controls-stage-v2/SCIENCE_RESULT_VERDICT.md; PLAN row R1-PAPERC-EXACT-CONTROLS-RESULT, main 2b065ae67). The Coordinator's explanation of the first-gap share was wrong (initial decision, not first nonzero gap); report corrected, no number changed. Paper C has no further run planned. Writer -44 issued. Handled tips: compute 94a594713, local e9e6f0ea0, writer d0eb1ffa8, Science 20261217-c-exact-controls-result-v1.
 
 **17 Dec 10:04 — Paper C exact controls: Science ACCEPT (stage v2), PLAN row R1-PAPERC-EXACT-CONTROLS (b5b41edcc), the one scoring run is spent.** Exit 0, 2.28 CPU-s, 10:01 CET; result sha256 65bdd995…, digest on main (ef5ad6b19) before the reading; complete result and report on main 3ca9c1ae0. Qualification checks pass; the frozen conflict, rolling-gain, first-gap and reversal predictions hold; Q2 holds for both tasks; Q1 timing holds for ToySGD and is withheld for OneMax (equal gain to the first possible call). Result verdict requested (530b2c1a…). No wording in Paper C before it. The watcher notice of 10:01 concerned work already handled. Handled tips unchanged: compute 94a594713, local e9e6f0ea0, writer d0eb1ffa8.
 
