@@ -1,6 +1,6 @@
 # local/20261217-33 — three-arm confirmation: two-arm gaps and three defects of the analysis (tier 2)
 
-Priority P0, after -32. Base: research `main` once it holds 5efb54ba6 and 5e0792fa8 (see STATE). No run, no outcome data, synthetic input only.
+Priority P0, after -32. Base: `3c7628f38f496c9a232c00dc7ded72be15a2a25e` (branch `coord-20261217-36-a4-v5-code`, merge candidate for `main`; it holds -27 and the fixes for your -32 findings). No run, no outcome data, synthetic input only.
 
 **A. Two-arm assumptions you listed in the -27 report.** Make them follow the roster, pilot behaviour byte-identical:
 1. `a4_pair_check.check_pair` and `a4_pilot_batch.run_start_pair_check`: for F, X, L every pair of arms is checked up to its first divergence; one failure stops the start.
@@ -16,3 +16,5 @@ Priority P0, after -32. Base: research `main` once it holds 5efb54ba6 and 5e0792
 Check every number of B against a hand calculation in the test (small roster, known values), not against the program's own formula.
 
 **Acceptance:** affected tests; one matched full suite, 0 new failing ids; D8; pilot outputs byte-identical (digest before and after). One short report.
+
+**C. Follow-up of -32 and -29 (short).** (1) Your two findings are fixed in 0da7aee31 (a8ee48dd5 for a wait of 5 s); look at the diff once and say in the report if a legitimate pair is still stopped or a request still escapes the guard. The own-session descendant is not adopted: no such process is started by the pinned harness or the workers. (2) The exposure map: compute -35 sends keys-only rows; build and freeze the map when they arrive. Branch a1376c0a7 (-29) is accepted as code and gets merged with this card; put it under your branch.
