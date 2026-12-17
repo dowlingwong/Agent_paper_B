@@ -57,7 +57,7 @@ Kept as you accepted: branch F and X, reduced X, first pair, centring, equal-tas
 | Service start, service stop | 7458e43e89c5b96207cb42d0037eff0c7970277376d42b923f2e68e362dc9661, ee2d5550a93ff9194d2bf7e811130cb572127e329a01b6247504cd5141e16f85 |
 | Output root | `/work/dwong/pbc-20261216-19-a4` |
 
-Inputs of this case: this record, your ruling on v3, the finding on receipt 3, excerpts of pair check, search deadline, audit, summary and watchdog for your six points, the receipts (the Compute file with sha256 8bae8753c461933de82209bbe5d040583c0648bfb5b4eaeca2c90aaa0ac1032e, white space removed here for size), the first-pair pin file and the design ruling. Full code is on main. The Coordinator compared the deployed files with main: all 165 files of `r1/c3` equal, every digest of this table equal, no output in the root.
+Inputs of this case: this record, your ruling on v3, the finding on receipt 3, excerpts of pair check, search deadline, audit, summary and watchdog for your six points, the receipts (the Compute file with sha256 8bae8753c461933de82209bbe5d040583c0648bfb5b4eaeca2c90aaa0ac1032e, white space removed here for size), the first-pair pin file (compact copy; the pinned original lies beside it) and the design ruling. Full code is on main. The Coordinator compared the deployed files with main: all 165 files of `r1/c3` equal, every digest of this table equal, no output in the root.
 
 Campaign: 20 charged runs, 80 manager requests, two verify runs. Both arms run the released controller; only the forecast source differs.
 
