@@ -1,0 +1,14 @@
+{
+ "checks": {
+  "ssh_plant_started": {
+   "detail": {
+    "hb": null,
+    "rec": null,
+    "ssh_alive": false
+   },
+   "ok": false
+  }
+ },
+ "finished_utc": "2026-12-17T12:03:45Z",
+ "ok": false
+}

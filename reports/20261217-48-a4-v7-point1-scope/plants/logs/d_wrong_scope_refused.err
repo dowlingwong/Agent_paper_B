@@ -1,0 +1,2 @@
+STOP: /proc/self/cgroup does not end in A4_SCOPE_UNIT 'pbc-a4-wrong.scope'
+STOP: process /proc/self/cgroup does not end in A4_SCOPE_UNIT

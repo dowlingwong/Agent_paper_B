@@ -1,0 +1,9 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-48-p1-work-a1/d_normal/scripts/start_continuation.sh",
+  "test-job-bad"
+ ],
+ "elapsed_s": 0.045,
+ "rc": 2
+}

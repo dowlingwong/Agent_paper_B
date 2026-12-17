@@ -1,0 +1,8 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-48-p1-work-a1/c_no_time/scripts/start_services.sh"
+ ],
+ "elapsed_s": 0.109,
+ "rc": 2
+}

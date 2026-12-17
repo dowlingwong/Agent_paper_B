@@ -1,0 +1,59 @@
+{
+ "allocation_end_epoch": 1797509084.5534794,
+ "backstop": {
+  "allocation_end_epoch": 1797509084.5534794,
+  "deadline_epoch": 1797509080.5534794,
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-5xbdcld0",
+  "pid": 453560,
+  "record": "/var/tmp/pbc-20261217-48-p1-work-a1/d_normal/service-records/service-start-backstop-453560-20261217T120244Z.json",
+  "reserve_seconds": 300.0,
+  "stale_seconds": 1.0,
+  "start_ticks": 663881295,
+  "started_utc": "2026-12-17T12:02:44Z"
+ },
+ "deadline_epoch": 1797509080.5534794,
+ "host": "deepthought2",
+ "local_dir": "/dev/shm/pbc-a4-wd-5xbdcld0",
+ "proposer_health": {
+  "digest": "test-digest",
+  "ok": true
+ },
+ "services": [
+  {
+   "pid": 453565,
+   "record": "/var/tmp/pbc-20261217-48-p1-work-a1/d_normal/service-records/service-start-sidecar-453565-20261217T120244Z.json",
+   "service": "sidecar",
+   "start_ticks": 663881303
+  },
+  {
+   "pid": 453567,
+   "record": "/var/tmp/pbc-20261217-48-p1-work-a1/d_normal/service-records/service-start-proposer-453567-20261217T120244Z.json",
+   "service": "proposer",
+   "start_ticks": 663881304
+  }
+ ],
+ "sidecar_health": {
+  "digest": "test-digest",
+  "ok": true
+ },
+ "state_path": "/dev/shm/pbc-a4-wd-5xbdcld0/allocation.json",
+ "status": "started",
+ "watchdog": {
+  "allocation_end_epoch": 1797509084.5534794,
+  "allowed_pair_hours": 0.03333333333333333,
+  "deadline_epoch": 1797509080.5534794,
+  "deadline_utc": "2026-12-17T12:04:40Z",
+  "heartbeat_path": "/dev/shm/pbc-a4-wd-5xbdcld0/watchdog-heartbeat.json",
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-5xbdcld0",
+  "margin_seconds": 4.0,
+  "pid": 453558,
+  "record": "/var/tmp/pbc-20261217-48-p1-work-a1/d_normal/service-records/service-start-watchdog-453558-20261217T120244Z.json",
+  "remaining_seconds": 116.0,
+  "start_ticks": 663881286,
+  "started_utc": "2026-12-17T12:02:44Z",
+  "state_path": "/dev/shm/pbc-a4-wd-5xbdcld0/allocation.json",
+  "used_before_hours": 0.0
+ }
+}

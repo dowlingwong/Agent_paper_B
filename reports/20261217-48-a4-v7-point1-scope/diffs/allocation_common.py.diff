@@ -1,0 +1,24 @@
+--- old/scripts/allocation_common.py	2026-12-17 12:55:33
++++ new/scripts/allocation_common.py	2026-12-17 12:58:19
+@@ -108,7 +108,7 @@
+     if pid <= 0:
+         return {"status": "absent", "info": None, "reason": "invalid_pid"}
+     try:
+-        stat = Path(f"/proc/{pid}/stat").read_text()
++        stat = Path(f"/proc/{pid}/stat").read_bytes()
+     except OSError as exc:
+         if _gone_errno(exc):
+             return {"status": "absent", "info": None, "reason": "gone"}
+@@ -117,10 +117,10 @@
+     except Exception:
+         return {"status": "unknown", "info": None, "reason": "stat_error"}
+     try:
+-        rest = stat[stat.rindex(")") + 2:].split()
++        rest = stat[stat.rindex(b")") + 2:].split()
+         info = {
+             "pid": pid,
+-            "state": rest[0],
++            "state": rest[0].decode("ascii", "replace"),
+             "ppid": int(rest[1]),
+             "pgrp": int(rest[2]),
+             "session": int(rest[3]),

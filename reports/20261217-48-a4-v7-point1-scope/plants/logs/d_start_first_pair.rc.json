@@ -1,0 +1,9 @@
+{
+ "cmd": [
+  "bash",
+  "/var/tmp/pbc-20261217-48-p1-work-a1/d_normal/scripts/start_first_pair.sh",
+  "test-job-d"
+ ],
+ "elapsed_s": 0.214,
+ "rc": 0
+}

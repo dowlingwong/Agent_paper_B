@@ -1,0 +1,15 @@
+--- old/scripts/stop_services.sh	2026-12-17 12:55:45
++++ new/scripts/stop_services.sh	2026-12-17 12:58:19
+@@ -92,9 +92,9 @@
+ 
+ def proc_state_ticks(pid: int):
+     try:
+-        stat = Path(f"/proc/{pid}/stat").read_text()
+-        rest = stat[stat.rindex(")") + 2:].split()
+-        return rest[0], int(rest[19])
++        stat = Path(f"/proc/{pid}/stat").read_bytes()
++        rest = stat[stat.rindex(b")") + 2:].split()
++        return rest[0].decode("ascii", "replace"), int(rest[19])
+     except Exception:
+         return None, None
+ 

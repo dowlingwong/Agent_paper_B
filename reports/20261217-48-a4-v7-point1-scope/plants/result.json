@@ -1,0 +1,365 @@
+{
+ "checks": {
+  "a_continuation_scope_record": {
+   "detail": {
+    "allowed_pair_hours": 0.0033333333333333335,
+    "args": [
+     "test-job-a"
+    ],
+    "cut_seconds": 1.6,
+    "host": "deepthought2",
+    "margin_seconds": 4.0,
+    "pid": 453666,
+    "root": "/var/tmp/pbc-20261217-48-p1-work-a1/a_job_scope",
+    "runtime_max_sec": "9.701566",
+    "schema": "paperb_a4_allocation_scope/v1",
+    "script": "/var/tmp/pbc-20261217-48-p1-work-a1/a_job_scope/scripts/start_continuation.sh",
+    "seconds": 9.701566,
+    "started_epoch": 1797508966.6991403,
+    "started_utc": "2026-12-17T12:02:46Z",
+    "systemd_run": "/usr/bin/systemd-run",
+    "task": "compute/20261217-48",
+    "unit": "pbc-a4-start_continuation-20261217T120246Z-453666.scope",
+    "unit_requested": "pbc-a4-start_continuation-20261217T120246Z-453666",
+    "used_before_hours": 0.00019400954246520996
+   },
+   "ok": true
+  },
+  "a_metadata_reads_fail_for_scripts": {
+   "detail": {
+    "environ": "unknown",
+    "owner": "unknown",
+    "stat": {
+     "info": null,
+     "reason": "injected_unreadable_stat",
+     "status": "unknown"
+    }
+   },
+   "ok": true
+  },
+  "a_no_process_left_after_cutoff": {
+   "detail": [],
+   "ok": true
+  },
+  "a_scopes_collected": {
+   "detail": {
+    "pbc-a4-start_continuation-20261217T120246Z-453666.scope": "inactive",
+    "pbc-a4-start_services-20261217T120245Z-453639.scope": "inactive"
+   },
+   "ok": true
+  },
+  "a_start_services_rc": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "a_time_measured_outside_heartbeat": {
+   "detail": {
+    "death_minus_expected": 0.10378265380859375,
+    "last_hb_minus_allocation_end": -1.708773136138916
+   },
+   "ok": true
+  },
+  "a_watchdog_backstop_killed": {
+   "detail": {
+    "backstop": 453654,
+    "watchdog": 453652
+   },
+   "ok": true
+  },
+  "a_worker_ignores_signals": {
+   "detail": {
+    "alive": true,
+    "hb_after": 1797508967.2938058,
+    "hb_before": 1797508966.8833573
+   },
+   "ok": true
+  },
+  "a_worker_killed_by_scope": {
+   "detail": {
+    "allocation_end": 1797508978.1438665,
+    "dead": true,
+    "death_epoch": 1797508976.504489,
+    "expected_scope_end": 1797508976.4007063,
+    "last_hb": 1797508976.4350934,
+    "unit": "pbc-a4-start_continuation-20261217T120246Z-453666.scope"
+   },
+   "ok": true
+  },
+  "a_worker_started": {
+   "detail": {
+    "pid": 453685
+   },
+   "ok": true
+  },
+  "b_metadata_reads_fail_for_scripts": {
+   "detail": {
+    "environ": "unknown",
+    "owner": "unknown",
+    "stat": {
+     "info": null,
+     "reason": "injected_unreadable_stat",
+     "status": "unknown"
+    }
+   },
+   "ok": true
+  },
+  "b_no_process_left_after_cutoff": {
+   "detail": [],
+   "ok": true
+  },
+  "b_scopes_collected": {
+   "detail": {
+    "pbc-a4-start_services-20261217T120256Z-453857.scope": "inactive"
+   },
+   "ok": true
+  },
+  "b_services_killed_by_scope": {
+   "detail": {
+    "pids": {
+     "453883": false,
+     "453885": false
+    }
+   },
+   "ok": true
+  },
+  "b_start_services_rc": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "b_time_measured_outside_heartbeat": {
+   "detail": {
+    "death_minus_expected": 0.14919471740722656,
+    "last_hb_minus_allocation_end": -1.6828391551971436
+   },
+   "ok": true
+  },
+  "b_watchdog_backstop_killed": {
+   "detail": {
+    "backstop": 453873,
+    "watchdog": 453871
+   },
+   "ok": true
+  },
+  "b_worker_ignores_signals": {
+   "detail": {
+    "alive": true,
+    "hb_after": 1797508977.7415206,
+    "hb_before": 1797508977.339471
+   },
+   "ok": true
+  },
+  "b_worker_in_services_scope": {
+   "detail": {
+    "unit": "pbc-a4-start_services-20261217T120256Z-453857.scope"
+   },
+   "ok": true
+  },
+  "b_worker_killed_by_scope": {
+   "detail": {
+    "allocation_end": 1797508988.8782094,
+    "dead": true,
+    "death_epoch": 1797508987.246875,
+    "expected_scope_end": 1797508987.0976803,
+    "last_hb": 1797508987.1953702
+   },
+   "ok": true
+  },
+  "b_worker_started": {
+   "detail": {
+    "pid": 453889
+   },
+   "ok": true
+  },
+  "c_first_pair_scope_refused": {
+   "detail": {
+    "rc": 2,
+    "stderr": "STOP: allocation scope refused: no time left above the cutoff (allowed=0.0002777777777777778 used=0.0 cut=1.6 remaining=-0.6000000000000001)\n"
+   },
+   "ok": true
+  },
+  "c_scope_refused_no_start": {
+   "detail": {
+    "scope_records": 0,
+    "service_records": 0,
+    "token": false
+   },
+   "ok": true
+  },
+  "c_scope_refused_rc": {
+   "detail": {
+    "rc": 2,
+    "stderr": "STOP: allocation scope refused: no time left above the cutoff (allowed=0.0002777777777777778 used=0.0 cut=1.6 remaining=-0.6000000000000001)\n"
+   },
+   "ok": true
+  },
+  "c_scope_refused_stop_text": {
+   "detail": "STOP: allocation scope refused: no time left above the cutoff (allowed=0.0002777777777777778 used=0.0 cut=1.6 remaining=-0.6000000000000001)\n",
+   "ok": true
+  },
+  "d_all_processes_in_scope": {
+   "detail": {
+    "pids": {
+     "453558": true,
+     "453560": true,
+     "453565": true,
+     "453567": true
+    },
+    "unit": "pbc-a4-start_services-20261217T120244Z-453538.scope"
+   },
+   "ok": true
+  },
+  "d_first_pair_rc_output": {
+   "detail": {
+    "rc": 0,
+    "stderr_tail": "",
+    "stdout_tail": "ks\", \"--record-dir\", \"/var/tmp/pbc-20261217-48-p1-work-a1/d_normal/lease-records\", \"--job-id\", \"test-job-d\", \"--\", \"/home/dwong/anaconda3/bin/python3\", \"-B\", \"/var/tmp/pbc-20261217-48-p1-work-a1/d_normal/launch_wrapper.py\", \"job\", \"first-pair\", \"test-job-d\"], \"cgroup_ok\": true, \"scope_unit\": \"pbc-a4-start_first_pair-20261217T120245Z-453575.scope\", \"stub_lease_runner\": true, \"token_present\": true}\n"
+   },
+   "ok": true
+  },
+  "d_first_pair_scope_collected": {
+   "detail": {
+    "state": "inactive",
+    "unit": "pbc-a4-start_first_pair-20261217T120245Z-453575.scope"
+   },
+   "ok": true
+  },
+  "d_first_pair_scope_record": {
+   "detail": {
+    "allowed_pair_hours": 0.03333333333333333,
+    "args": [
+     "test-job-d"
+    ],
+    "cut_seconds": 1.6,
+    "host": "deepthought2",
+    "margin_seconds": 4.0,
+    "pid": 453575,
+    "root": "/var/tmp/pbc-20261217-48-p1-work-a1/d_normal",
+    "runtime_max_sec": "117.309937",
+    "schema": "paperb_a4_allocation_scope/v1",
+    "script": "/var/tmp/pbc-20261217-48-p1-work-a1/d_normal/scripts/start_first_pair.sh",
+    "seconds": 117.309937,
+    "started_epoch": 1797508965.0907638,
+    "started_utc": "2026-12-17T12:02:45Z",
+    "systemd_run": "/usr/bin/systemd-run",
+    "task": "compute/20261217-48",
+    "unit": "pbc-a4-start_first_pair-20261217T120245Z-453575.scope",
+    "unit_requested": "pbc-a4-start_first_pair-20261217T120245Z-453575",
+    "used_before_hours": 0.00030279537041982016
+   },
+   "ok": true
+  },
+  "d_no_process_left": {
+   "detail": {
+    "left": []
+   },
+   "ok": true
+  },
+  "d_services_scope_collected": {
+   "detail": {
+    "state": "inactive",
+    "unit": "pbc-a4-start_services-20261217T120244Z-453538.scope"
+   },
+   "ok": true
+  },
+  "d_services_scope_record": {
+   "detail": {
+    "allowed_pair_hours": 0.03333333333333333,
+    "args": [],
+    "cut_seconds": 1.6,
+    "host": "deepthought2",
+    "margin_seconds": 4.0,
+    "pid": 453538,
+    "root": "/var/tmp/pbc-20261217-48-p1-work-a1/d_normal",
+    "runtime_max_sec": "118.4",
+    "schema": "paperb_a4_allocation_scope/v1",
+    "script": "/var/tmp/pbc-20261217-48-p1-work-a1/d_normal/scripts/start_services.sh",
+    "seconds": 118.4,
+    "started_epoch": 1797508964.333508,
+    "started_utc": "2026-12-17T12:02:44Z",
+    "systemd_run": "/usr/bin/systemd-run",
+    "task": "compute/20261217-48",
+    "unit": "pbc-a4-start_services-20261217T120244Z-453538.scope",
+    "unit_requested": "pbc-a4-start_services-20261217T120244Z-453538",
+    "used_before_hours": 0.0
+   },
+   "ok": true
+  },
+  "d_start_services_output": {
+   "detail": {
+    "services": 2,
+    "status": "started",
+    "stdout_tail": "pbc-20261217-48-p1-work-a1/d_normal/service-records/service-start-watchdog-453558-20261217T120244Z.json\",\n  \"remaining_seconds\": 116.0,\n  \"start_ticks\": 663881286,\n  \"started_utc\": \"2026-12-17T12:02:44Z\",\n  \"state_path\": \"/dev/shm/pbc-a4-wd-5xbdcld0/allocation.json\",\n  \"used_before_hours\": 0.0\n }\n}\n"
+   },
+   "ok": true
+  },
+  "d_start_services_rc": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "d_stop_records_written": {
+   "detail": {
+    "count": 4,
+    "stop_services": [
+     "backstop",
+     "proposer",
+     "sidecar",
+     "watchdog"
+    ]
+   },
+   "ok": true
+  },
+  "d_stop_services_rc": {
+   "detail": {
+    "rc": 0,
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "d_wrong_scope_refused": {
+   "detail": {
+    "rc": 2,
+    "stderr": "STOP: /proc/self/cgroup does not end in A4_SCOPE_UNIT 'pbc-a4-wrong.scope'\nSTOP: process /proc/self/cgroup does not end in A4_SCOPE_UNIT\n"
+   },
+   "ok": true
+  },
+  "proc_stat_bytes_present": {
+   "detail": {
+    "info": {
+     "pgrp": 453519,
+     "pid": 453522,
+     "ppid": 453521,
+     "session": 453519,
+     "start_ticks": 663881238,
+     "state": "D"
+    },
+    "reason": null,
+    "status": "present"
+   },
+   "ok": true
+  },
+  "scope_record_not_pair_hours_start": {
+   "detail": {
+    "used_pair_hours": 0.0
+   },
+   "ok": true
+  }
+ },
+ "failures": [],
+ "finished_utc": "2026-12-17T12:03:07Z",
+ "host": "deepthought2",
+ "mode": "p1_plants_synthetic",
+ "ok": true,
+ "stage": "/var/tmp/pbc-20261217-48-staging",
+ "started_utc": "2026-12-17T12:02:44Z",
+ "task": "compute/20261217-48",
+ "work": "/var/tmp/pbc-20261217-48-p1-work-a1"
+}

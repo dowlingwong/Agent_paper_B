@@ -1,0 +1,33 @@
+--- old/scripts/start_continuation.sh	2026-12-17 12:55:42
++++ new/scripts/start_continuation.sh	2026-12-17 12:58:43
+@@ -3,6 +3,30 @@
+ # Usage: start_continuation.sh <launcher_job_id> [extra args passed to a4_job continuation]
+ set -euo pipefail
+ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
++if [ -z "${A4_SCOPE_UNIT:-}" ]; then
++  exec /usr/bin/python3 -B "$ROOT/scripts/allocation_scope.py" "$ROOT" "$0" "$@"
++fi
++/usr/bin/python3 -B - "$A4_SCOPE_UNIT" <<'PY' || { echo "STOP: process /proc/self/cgroup does not end in A4_SCOPE_UNIT" >&2; exit 2; }
++import sys
++from pathlib import Path
++unit = sys.argv[1].strip()
++if not unit:
++    raise SystemExit(2)
++try:
++    lines = Path("/proc/self/cgroup").read_bytes().decode("utf-8", "replace").splitlines()
++except OSError:
++    raise SystemExit(2)
++ok = False
++for line in lines:
++    parts = line.split(":", 2)
++    path = parts[2] if len(parts) == 3 else ""
++    if path == unit or path == "/" + unit or path.endswith("/" + unit):
++        ok = True
++        break
++if not ok:
++    print(f"STOP: /proc/self/cgroup does not end in A4_SCOPE_UNIT {unit!r}", file=sys.stderr)
++    raise SystemExit(2)
++PY
+ if [ -s "$ROOT/allocation-token" ]; then
+   A4_ALLOCATION_TOKEN="$(cat "$ROOT/allocation-token")"
+   export A4_ALLOCATION_TOKEN

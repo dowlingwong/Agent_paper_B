@@ -1,0 +1,103 @@
+{
+ "checks": {
+  "leftover_check": {
+   "detail": "[]",
+   "ok": true
+  },
+  "scope_goes_on_after_ssh_close": {
+   "detail": {
+    "alive1": true,
+    "alive2": true,
+    "hb1": {
+     "epoch": 1797509147.2791598,
+     "pid": 456982
+    },
+    "hb2": {
+     "epoch": 1797509152.209471,
+     "pid": 456982
+    },
+    "hb_before": 1797509137.5879502
+   },
+   "ok": true
+  },
+  "ssh_client_closed": {
+   "detail": {
+    "rc": -9
+   },
+   "ok": true
+  },
+  "ssh_plant_no_leftover": {
+   "detail": "[]",
+   "ok": true
+  },
+  "ssh_plant_scope_collected": {
+   "detail": {
+    "state": "inactive",
+    "unit": "pbc-a4-start_continuation-20261217T120537Z-456906.scope"
+   },
+   "ok": true
+  },
+  "ssh_plant_started": {
+   "detail": {
+    "hb": {
+     "epoch": 1797509137.5879502,
+     "pid": 456982
+    },
+    "rec": {
+     "allowed_pair_hours": 0.011111111111111112,
+     "args": [
+      "test-job-ssh"
+     ],
+     "cut_seconds": 1.6,
+     "host": "deepthought2",
+     "margin_seconds": 4.0,
+     "pid": 456906,
+     "root": "/var/tmp/pbc-20261217-48-ssh-work-a2/root",
+     "runtime_max_sec": "38.4",
+     "schema": "paperb_a4_allocation_scope/v1",
+     "script": "/var/tmp/pbc-20261217-48-ssh-work-a2/root/scripts/start_continuation.sh",
+     "seconds": 38.4,
+     "started_epoch": 1797509137.2462852,
+     "started_utc": "2026-12-17T12:05:37Z",
+     "systemd_run": "/usr/bin/systemd-run",
+     "task": "compute/20261217-48",
+     "unit": "pbc-a4-start_continuation-20261217T120537Z-456906.scope",
+     "unit_requested": "pbc-a4-start_continuation-20261217T120537Z-456906",
+     "used_before_hours": 0.0
+    },
+    "ssh_alive": true
+   },
+   "ok": true
+  },
+  "ssh_plant_time_from_heartbeat": {
+   "detail": {
+    "allocation_end": 1797509177.2462852,
+    "death_minus_expected": 1.356738567352295,
+    "last_hb_epoch": 1797509175.689308
+   },
+   "ok": true
+  },
+  "ssh_plant_worker_killed_by_scope": {
+   "detail": {
+    "allocation_end": 1797509177.2462852,
+    "dead": true,
+    "death_epoch": 1797509177.0030239,
+    "expected_end": 1797509175.6462853,
+    "last_hb": {
+     "epoch": 1797509175.689308,
+     "pid": 456982
+    },
+    "unit": "pbc-a4-start_continuation-20261217T120537Z-456906.scope"
+   },
+   "ok": true
+  },
+  "worker_alive_before_ssh_close": {
+   "detail": {
+    "pid": 456982
+   },
+   "ok": true
+  }
+ },
+ "finished_utc": "2026-12-17T12:06:23Z",
+ "ok": true
+}

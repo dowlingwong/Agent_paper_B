@@ -1,0 +1,13 @@
+90e4b9aa39a9bae0e4b4ccade67a8e213c78590fd740cc143f0d0033e5ad0fc0  /var/tmp/pbc-20261217-48-staging/a4_job.py
+e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596  /var/tmp/pbc-20261217-48-staging/lease_runner.py
+f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c  /var/tmp/pbc-20261217-48-staging/scripts/allocation_common.py
+2079f665ad4a1696253c70b1882fdd5b809ceb5a7f6b6d3b3e6c592d69dcc33c  /var/tmp/pbc-20261217-48-staging/scripts/allocation_scope.py
+ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872  /var/tmp/pbc-20261217-48-staging/scripts/allocation_backstop.py
+f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1  /var/tmp/pbc-20261217-48-staging/scripts/pair_hours_watchdog.py
+fc3e710dbe5f6697fafb438eae8a90917733622b017092aaa0e2bbcfff6b7fce  /var/tmp/pbc-20261217-48-staging/scripts/start_services.sh
+f72511a45dc055367ee95c91a65c8726d837782a7acdb516cc758547f3f55b51  /var/tmp/pbc-20261217-48-staging/scripts/start_first_pair.sh
+12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3  /var/tmp/pbc-20261217-48-staging/scripts/start_continuation.sh
+0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69  /var/tmp/pbc-20261217-48-staging/scripts/resume_after_stop.sh
+2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c  /var/tmp/pbc-20261217-48-staging/scripts/stop_services.sh
+868529513153f9eb99a3dca49c3801904ed6a530f2cfb706d44cf038acce84d1  /var/tmp/pbc-20261217-48-staging/pins-full.json
+f0a48f4bfd1a525b5d44c6ca26e41e6ab55b1429ffc4623c6a38f25edad42b0b  /var/tmp/pbc-20261217-48-staging/pins-first-pair.json
