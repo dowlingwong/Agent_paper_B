@@ -1,4 +1,4 @@
-# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` 2b065ae67 · Coordinator 76a2b79d
+# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` 9b76db62d · Coordinator 76a2b79d
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | **`-43`: §4A confirmation exports (accounting, switches, exposure) and a three-arm walk through (P0)** | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920) |
-| **Compute** | **`-42`: §4A v6 root to code 137dadabd, worker metrics silenced, audit on deepthought2 (P0)** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4 |
-| **Writer** | `-44`: Paper C text of the exact controls (P1, one page) | accepted: -01 … -05, -07 … -19 (manuscript main bd72ca29c; supplement stays local) |
+| **Compute** | **`-42` items 3 and 4: full rehearsal at 137dadabd, real-worker metric check, audit from root A (P0)**; items 1 and 2 accepted | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4 |
+| **Writer** | no card: waits for the §4A pilot | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
 | **Science** | idle; next: §4A pilot v6 after compute -42 | Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited; §4A pilot v1 … v5 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 10:38 — compute 10b7c9bf5 (-42 items 1, 2) accepted:** v6 root and copy root at 137dadabd, seven changed pin fields (commit, storage stamps), pins 63833d19… (all) and ce92e751… (first pair), prep 42 of 42 and 43 of 43, digests read again on deepthought2. Rehearsal running; scope of the metric check clarified (sealed job folders exempt). The v6 request waits only for it. **writer ee14327b9 (-44) accepted**, text on main 9b76db62d. Handled tips: compute 10b7c9bf5, local e9e6f0ea0, writer ee14327b9.
 
 **17 Dec 10:05 — Paper C exact controls: result verdict ACCEPT, support limited** (reports/20261217-paperc-exact-controls-stage-v2/SCIENCE_RESULT_VERDICT.md; PLAN row R1-PAPERC-EXACT-CONTROLS-RESULT, main 2b065ae67). The Coordinator's explanation of the first-gap share was wrong (initial decision, not first nonzero gap); report corrected, no number changed. Paper C has no further run planned. Writer -44 issued. Handled tips: compute 94a594713, local e9e6f0ea0, writer d0eb1ffa8, Science 20261217-c-exact-controls-result-v1.
 
