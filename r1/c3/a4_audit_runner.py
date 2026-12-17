@@ -48,6 +48,7 @@ AUDIT_FIT_MIN_START_CPU_S = 10.0
 # Measured 1.58 CPU-s per fit (21 engineering fits) times 1.25, rounded up.
 AUDIT_REPEAT_CPU_S_PER_FIT = 2.0
 HANDSHAKE_WAIT_S = 30.0
+GROUP_END_WAIT_S = 5.0
 AUDIT_FITS_STATE_SCHEMA = "paperb_a4_audit_fits_state/v1"
 BINDING_FIELDS = ("x_model", "donor_counts", "folds", "seed_registry")
 BINDING_COMMON = BINDING_FIELDS
@@ -320,11 +321,7 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
     try:
         _alive = _group_alive(pid)
     except AuditRunError:
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-        raise
+        _alive = True  # uncertain, e.g. killed members not yet reaped: confirm below
     extra_cpu = 0.0
     if _alive:
         try:
@@ -334,22 +331,20 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         if measured is not None:
             extra_cpu = max(0.0, float(measured))
         _kill_group(pid)
-        for _ in range(50):
+        confirm_until = time.monotonic() + GROUP_END_WAIT_S
+        while True:
             try:
                 if not _group_alive(pid):
                     break
             except AuditRunError:
-                break
-            time.sleep(0.002)
-        try:
-            if _group_alive(pid):
-                raise AuditRunError("audit fit process group termination uncertain")
-        except AuditRunError:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
                 pass
-            raise
+            if time.monotonic() >= confirm_until:
+                try:
+                    os.unlink(tmp_name)
+                except OSError:
+                    pass
+                raise AuditRunError("audit fit process group termination uncertain")
+            time.sleep(0.005)
 
     if rusage is None:
         # The end was seen without its resource usage: charge the reservation.
