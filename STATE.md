@@ -25,12 +25,14 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | **`-40`: independent attack on the merged §4A v6 code (P0)**; then `-41`: Paper C scorer corrections (P1); `-37` and `-38` accepted | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
 | **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7, addenda 1 to 3 accepted; addendum 4: build the v6 root at code 0792d6e69** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
-| **Writer** | **`writer/20261217-18`: T1 scales, two citations, recent related work** | accepted: -01 … -05, -07 … -17 (manuscript main 18b335845; supplement stays local) |
+| **Writer** | **`writer/20261217-19`: §4A readings written before any value; anonymous supplement** | accepted: -01 … -05, -07 … -18 (manuscript main cb74bee55; supplement stays local) |
 | **Science** | §4A pilot v5 REVISE (seven execution points, design and numbers kept); next: v6 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 09:36 — writer 92714a142 (-18 addendum 1) accepted and merged** (manuscript main cb74bee55, build rc 0): T1 scales, suite and data citations, licence inventory. Licence gaps disclosed in appendix A.2; nothing is redistributed. -19 issued. Compute builds the v6 root, Local checks the code. Handled tips: compute 7cea308ef, local b6f84b435, writer 92714a142.
 
 **17 Dec 09:07 — §4A v6 code on research main 0792d6e69.** Full suite in the Coordinator environment: 6,444 passed, 94 failed, 29 errors; 41 ids are not in the known list, all 41 fail the same on main before the merge, so zero new (log sha256 ad3b924b…). 201 §4A and Paper C tests pass on the merge; D8 ok; release files untouched. **compute 7cea308ef (-39 addendum 3) accepted**: before, the first proposal ended in ImportError; after, F and X complete with the real manager, 41 posts = charged = recorded. Compute builds the v6 root now. Handled tips: compute 7cea308ef, local b6f84b435, writer 8ac60048e.
 
