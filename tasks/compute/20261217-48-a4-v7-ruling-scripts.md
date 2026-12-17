@@ -1,0 +1,24 @@
+# compute/20261217-48 · P0 · §4A v7 ruling: independent allocation cutoff, receipt gate, refresh (tier 2)
+
+Science on v7: REVISE, design kept, three checks (`reports/20261217-4a-pilot-stage-v7/SCIENCE_RULING.md`). No further full-model rehearsal, and no further 112-campaign run. Point 2 and the runner side of point 3 are in `r1/c3` and are written by the Coordinator now. Yours: point 1, the gate side of point 3, then one refresh. Start with point 1 at once; it needs no new commit.
+
+## Point 1. A cutoff by the kernel's process group of systemd, not by us
+
+Probed on deepthought2 at 12:52 CET: `systemd-run --user --scope -p RuntimeMaxSec=3` works (systemd 252, cgroup2, user manager running), holds a `setsid` child in the same cgroup and ends the scope on time. With the default signal a child that ignores TERM lives on for the stop timeout, so KILL is needed. The cutoff needs no watchdog, no `/proc` and no process id.
+
+1. New `scripts/allocation_scope.py ROOT SCRIPT ARGS…`: seconds left = (allowed pair-hours − `a4_job._used_pair_hours()`) × 3600 − cut, with the same two limits as `start_services.sh`; cut = 0.4 × margin (240 s of the 600). Not above zero, or `systemd-run` missing or failing: STOP, nothing started. Otherwise `exec systemd-run --user --scope --collect --quiet --unit=pbc-a4-<script>-<utc>-<pid> -p RuntimeMaxSec=<s> -p KillSignal=SIGKILL -p TimeoutStopSec=5 …` of the same script with `A4_SCOPE_UNIT` set.
+2. `start_services.sh`, `start_first_pair.sh`, `start_continuation.sh`, `resume_after_stop.sh`: first statement, if `A4_SCOPE_UNIT` is empty, exec through it. If it is set, the script checks that `/proc/self/cgroup` ends in exactly that unit, else STOP. So services, watchdog, backstop, lease wrapper, guardian, job, worker and anything detached from them are in a scope with a fixed end. Write unit name, seconds and start time into a record under `lease-records` or `service-records` that the pair-hours scan does not mistake for a start (check this).
+3. The order inside the reserve stays: watchdog at 600 s before the end, done after at most 130 s; scope at 240 s before the end; end.
+4. **Plants on deepthought2, staging root, short limits:** (a) watchdog **and** backstop killed, a detached worker of our own (`setsid`, ignores TERM, HUP, INT) alive, all reads of its metadata failing for our scripts: it is gone before the end of the allocation; measure the time with something outside our code (its own heartbeat file). (b) the same started from the services script. (c) scope refused when no time is left. (d) normal start, first pair, stop: exit codes, output and records as before, no scope left over. (e) the ssh session that started it is closed meanwhile: the scope goes on.
+
+## Point 3, gate side, `a4_job.py`
+
+The runner will write `out/run_receipts.jsonl`, one row for every fit at the moment the worker returns: `schema, node, config_sha256, seed, metric, worker_run_sha256`; the `run_sha256` in cache and records is the digest of that row. In `_validate_audit_observations`, after the key check: digest of the file in `SHA256SUMS`, then `AR.check_run_receipts(path, cache)` with the cache dictionary you already build (`{(node, config, seed): (metric, run_sha256)}`); `AuditRunError` becomes `AuditSealError`. Plant: a result stored under another seed at the moment of the cache insertion, so that cache and records agree, all digests made new: refused; before: accepted. Same configuration in F and X: passes with one row.
+
+## Then
+
+I name the merged commit here. One refresh of both roots (your scripts of -42, new old/new hashes), prep and wrapper checks, the full scripted rehearsal once with the new plants, and the real-worker case once. Nothing else. Deliver point 1 as soon as it stands, before the commit exists.
+
+Also: where the scripts read `/proc/<pid>/stat`, read bytes, not UTF-8 text; a process name of another user cut inside a character would raise.
+
+Rules as before: no start on the real roots, test seeds only, no outcome value in any output, one rehearsal at a time.
