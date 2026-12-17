@@ -45,17 +45,25 @@ PUBLIC_FAILURE_CODES = frozenset({
     "invalid_field",
     "ledger_unreadable",
     "row_alignment_mismatch",
+    "measurement_mismatch",
+    "duplicate_row",
     "pair_identity_mismatch",
     "other",
 })
+MEASUREMENT_FIELDS = ("parsed_metrics", "execution_status", "validity_status",
+                      "training_seed")
+_MISSING = object()
 
 
 class PairCheckError(ValueError):
     """A malformed pair-check input; the message is a fixed code."""
 
-    def __init__(self, code: str, detail: str = ""):
+    def __init__(self, code: str, detail: str = "", *, row: int | None = None,
+                 field: str | None = None):
         self.code = code if code in PUBLIC_FAILURE_CODES else "other"
         self.detail = detail
+        self.row = row
+        self.field = field
         super().__init__(self.code)
 
 
@@ -234,8 +242,6 @@ def _manager_seed(row: Mapping[str, Any]) -> int | None:
 
 def _worker_seed_rows(row: Mapping[str, Any]) -> list[Any]:
     found: list[Any] = []
-    if row.get("training_seed") is not None:
-        found.append(row.get("training_seed"))
     extra = row.get("extra")
     if isinstance(extra, Mapping):
         worker = extra.get("worker")
@@ -249,6 +255,33 @@ def _worker_seed_rows(row: Mapping[str, Any]) -> list[Any]:
             if isinstance(seeds, list):
                 found.extend(seeds)
     return found
+
+
+def _measurement_of(row: Mapping[str, Any]) -> dict[str, Any]:
+    """Fields the worker returned before the keep decision (never reason text/times)."""
+    out: dict[str, Any] = {}
+    for key in ("parsed_metrics", "execution_status", "validity_status", "failure_category"):
+        if key not in row:
+            out[key] = _MISSING
+        else:
+            value = row.get(key)
+            if key == "parsed_metrics" and isinstance(value, Mapping):
+                value = dict(value)
+            out[key] = value
+    seed: Any = _MISSING
+    if "training_seed" in row:
+        seed = row.get("training_seed")
+    else:
+        extra = row.get("extra")
+        if isinstance(extra, Mapping):
+            worker = extra.get("worker")
+            if isinstance(worker, Mapping):
+                for key in ("training_seed", "train_seed"):
+                    if key in worker:
+                        seed = worker.get(key)
+                        break
+    out["training_seed"] = seed
+    return out
 
 
 def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
@@ -272,6 +305,7 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
         raise PairCheckError("ledger_unreadable", "ledger.jsonl missing")
 
     a4_rows: list[dict[str, Any]] = []
+    seen_epochs: set[tuple[int, str]] = set()
     for index, wrapper in enumerate(raw_rows):
         record = wrapper.get("record")
         if not isinstance(record, Mapping):
@@ -294,6 +328,11 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
             raise PairCheckError("missing_field", f"a4 ledger row {index}: epoch missing")
         if not _is_int(trial) or trial <= 0:
             raise PairCheckError("missing_field", f"a4 ledger row {index}: request_index missing")
+        key = (trial, epoch)
+        if key in seen_epochs:
+            raise PairCheckError("duplicate_row", "duplicate trial/epoch row in a4 ledger",
+                                 row=trial, field=f"duplicate_{epoch}")
+        seen_epochs.add(key)
         a4_rows.append({"index": index, "trial": trial, "epoch": epoch, "action": action,
                         "history": hist, "proposal": prop})
 
@@ -337,7 +376,8 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
                     verify_seeds = list(vs)
         ledger_by_trial[trial] = {"decision": _norm_decision(decision),
                                   "proposer_seed": proposer_seed,
-                                  "verify_seeds": verify_seeds}
+                                  "verify_seeds": verify_seeds,
+                                  "measurement": _measurement_of(row)}
     return {"arm": arm, "start_digest": digest, "seeds": seeds,
             "a4_rows": a4_rows, "ledger": ledger_by_trial}
 
@@ -394,15 +434,15 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                 return "proposer_seed_mismatch", {**private, "row": ra["index"],
                                                   "kind": _kind,
                                                   "field": "proposer_seed"}
+            if divergence is None and ra["action"] != rb["action"]:
+                divergence = {"kind": "execute_action", "row": ra["index"],
+                              "trial": trial, "epoch": epoch}
+                break
             if la["verify_seeds"] != lb["verify_seeds"]:
                 _kind = "execute_action" if ra["action"] != rb["action"] else "common"
                 return "split_seed_mismatch", {**private, "row": ra["index"],
                                                "kind": _kind,
                                                "field": "split_seed"}
-            if divergence is None and ra["action"] != rb["action"]:
-                divergence = {"kind": "execute_action", "row": ra["index"],
-                              "trial": trial, "epoch": epoch}
-                break
         if divergence is not None:
             break
         if la["decision"] != lb["decision"]:
@@ -432,9 +472,11 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
             return "pair_identity_mismatch", {**private, "row": trial,
                                               "kind": "keep_decision",
                                               "field": "keep_decision"}
+        action_divergence_trial = bool(
+            divergence is not None and divergence["kind"] == "execute_action"
+            and divergence["trial"] == trial)
         for epoch in ("E0", "E1", "E2"):
-            if divergence is not None and divergence["kind"] == "execute_action" \
-                    and divergence["trial"] == trial:
+            if action_divergence_trial:
                 order = {"E0": 0, "E1": 1, "E2": 2}
                 if order[epoch] > order.get(str(divergence.get("epoch")), 2):
                     continue
@@ -454,10 +496,29 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
                 return "proposer_seed_mismatch", {**private, "row": ra["index"],
                                                   "kind": divergence["kind"] if divergence else "common",
                                                   "field": "proposer_seed"}
-            if la["verify_seeds"] != lb["verify_seeds"]:
+            if not action_divergence_trial and la["verify_seeds"] != lb["verify_seeds"]:
                 return "split_seed_mismatch", {**private, "row": ra["index"],
                                                "kind": divergence["kind"] if divergence else "common",
                                                "field": "split_seed"}
+        if not action_divergence_trial:
+            ma = la.get("measurement") or {}
+            mb = lb.get("measurement") or {}
+            for field in MEASUREMENT_FIELDS:
+                va = ma.get(field, _MISSING)
+                vb = mb.get(field, _MISSING)
+                if va is _MISSING or vb is _MISSING or va != vb:
+                    return "measurement_mismatch", {
+                        **private, "row": trial, "kind": "measurement", "field": field}
+            # failure_category is overwritten by the keep decision on valid runs
+            # (e.g. degraded_metric on discard), so only a non-success/invalid run
+            # compares it as part of the crash/failure state.
+            if ma.get("execution_status") != "success" or ma.get("validity_status") != "valid":
+                va = ma.get("failure_category", _MISSING)
+                vb = mb.get("failure_category", _MISSING)
+                if va is _MISSING or vb is _MISSING or va != vb:
+                    return "measurement_mismatch", {
+                        **private, "row": trial, "kind": "measurement",
+                        "field": "failure_category"}
     if divergence is not None:
         private = {**private, "row": divergence["row"], "kind": divergence["kind"]}
     return "pass", private
@@ -502,8 +563,9 @@ def check_pair(start: Mapping[str, Any], manifests: Mapping[str, Mapping[str, An
                                "task": str(start.get("task")),
                                "start_seed": int(start.get("start_seed")),
                                "arms": ["F", "X"], "status": exc.code},
-                    "private": {"schema": PRIVATE_SCHEMA, "row": None, "kind": "load_error",
-                                "field": exc.code, "detail": exc.detail}}
+                    "private": {"schema": PRIVATE_SCHEMA, "row": exc.row,
+                                "kind": "load_error",
+                                "field": exc.field or exc.code, "detail": exc.detail}}
     status, private = _compare_arm_pair(loaded["F"], loaded["X"])
     if status not in PUBLIC_FAILURE_CODES and status != "pass":
         status = "other"
