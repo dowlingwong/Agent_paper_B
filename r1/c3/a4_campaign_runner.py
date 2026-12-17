@@ -271,6 +271,7 @@ class _RequestMeter:
         self.guard = guard
         self.max_sends = None if max_sends is None else int(max_sends)
         self.sent = 0
+        self.last_seed: int | None = None
 
     def before_send(self) -> None:
         if self.max_sends is not None and self.sent >= self.max_sends:
@@ -294,6 +295,8 @@ class _MeteredLLM:
         if callable(original):
             @functools.wraps(original)
             def invoke(*args, **kwargs):
+                if type(kwargs.get("seed")) is int:
+                    self._meter.last_seed = kwargs["seed"]
                 self._meter.before_send()
                 t0 = time.monotonic()
                 try:
@@ -315,25 +318,29 @@ class _BudgetedManager:
     """Check and charge every proposer send (the harness calls ``propose_next_trial``)."""
 
     def __init__(self, inner: Any, guard: BudgetGuard,
-                 max_sends: int | None = A.LLM_CAP):
+                 max_sends: int | None = A.LLM_CAP,
+                 record_sends: Callable[[Any, dict], None] | None = None):
         self._inner = inner
         self._guard = guard
         self._max_sends = max_sends
         self._meter = _RequestMeter(guard, max_sends)
         self._metered = False
         resolve = getattr(inner, "_resolve_llm", None)
-        if callable(resolve):
+        # The harness uses an injected client directly and resolves one only without it.
+        if getattr(inner, "_injected_llm", None) is not None:
+            try:
+                inner._injected_llm = _MeteredLLM(inner._injected_llm, self._meter)
+                self._metered = True
+            except Exception:
+                self._metered = False
+        elif callable(resolve):
             def wrapped_resolve(*args, **kwargs):
+                if type(kwargs.get("seed")) is int:
+                    self._meter.last_seed = kwargs["seed"]
                 llm = resolve(*args, **kwargs)
                 return _MeteredLLM(llm, self._meter) if llm is not None else llm
             try:
                 inner._resolve_llm = wrapped_resolve
-                self._metered = True
-            except Exception:
-                self._metered = False
-        elif getattr(inner, "_injected_llm", None) is not None:
-            try:
-                inner._injected_llm = _MeteredLLM(inner._injected_llm, self._meter)
                 self._metered = True
             except Exception:
                 self._metered = False
@@ -344,7 +351,24 @@ class _BudgetedManager:
         @functools.wraps(call)
         def propose_next_trial(*args, **kwargs):
             if self._metered:
-                return call(*args, **kwargs)
+                before = self._meter.sent
+                try:
+                    return call(*args, **kwargs)
+                except Exception:
+                    raise  # the harness records these attempts itself
+                except BaseException as exc:
+                    # A ceiling passes the harness retry loop without its attempt log:
+                    # the sends already made for this proposal are recorded here.
+                    sends = self._meter.sent - before
+                    if sends > 0 and record_sends is not None:
+                        record_sends(args[0] if args else kwargs.get("status"), {
+                            "error_type": type(exc).__name__,
+                            "error": "ended before a reply was accepted",
+                            "transport_attempts": [
+                                {"attempt": i, "error_class": "reply_not_accepted"}
+                                for i in range(1, sends + 1)],
+                            "seed": self._meter.last_seed})
+                    raise
             if self._meter.max_sends is not None \
                     and self._meter.sent >= self._meter.max_sends:
                 raise BudgetStop("manager_requests")
@@ -1591,6 +1615,13 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
         worker_obj = build_worker(node_dir, seed)
         kwargs = A.campaign_kwargs(d3_label, arm_obj, verify_runs=A.VERIFY_RUNS,
                                    verify_seed_base=A.VERIFY_SEED_BASE)
+
+        def record_sends(status, payload):
+            from autoresearch.control_plane.events import emit
+            emit(event_store, campaign_id=campaign_id,
+                 trial_id=f"{campaign_id}-trial-{int(status.budget_index):03d}",
+                 event_type="llm_call_failed", payload=payload)
+
         kwargs.update({
             "node_spec": spec_node,
             "campaign_id": campaign_id,
@@ -1598,7 +1629,8 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
             "memory_mode": A.MEMORY_MODE,
             "records_path": Path(campaign_dir) / "ledger.jsonl",
             "worker": worker_obj,
-            "proposal_backend": (_BudgetedManager(build_manager(manifest, seed, spec.repetition), guard)
+            "proposal_backend": (_BudgetedManager(build_manager(manifest, seed, spec.repetition), guard,
+                                                  record_sends=record_sends)
                                  if guard.enabled else build_manager(manifest, seed, spec.repetition)),
             "event_store": event_store,
         })

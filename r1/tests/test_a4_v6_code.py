@@ -357,6 +357,89 @@ def test_p5_campaign_request_cap_counts_sends():
     assert llm.calls == R.A.LLM_CAP
 
 
+@pytest.mark.parametrize("cap,lost", [(2, 2), (1, 1)])
+def test_p5_sends_before_a_refusal_are_recorded(tmp_path, cap, lost):
+    """BudgetStop passes the retry loop without an attempt log; the sends must not vanish."""
+    class LostLLM:
+        calls = 0
+
+        def invoke(self, messages, seed=None):
+            type(self).calls += 1
+            raise ConnectionError("response lost")
+
+    llm, recorded = LostLLM(), []
+    guard = R.BudgetGuard({"charged_runs_first": 5, "manager_requests_first": cap,
+                           "pair_hours_first": 1.0}, 1)
+    wrapped = R._BudgetedManager(_retrying_manager(llm), guard,
+                                 record_sends=lambda status, payload: recorded.append(
+                                     {"event_type": "llm_call_failed", "payload": payload}))
+    with pytest.raises(R.BudgetStop):
+        wrapped.propose_next_trial(SimpleNamespace(budget_index=1), None, None)
+    assert llm.calls == guard.requests == R._event_request_count(recorded) == lost
+    assert recorded[0]["payload"]["seed"] == 1
+    with pytest.raises(R.BudgetStop):  # refused at once: no send and no event
+        wrapped.propose_next_trial(SimpleNamespace(budget_index=2), None, None)
+    assert llm.calls == lost and len(recorded) == 1
+
+
+@pytest.mark.parametrize("injected", [True, False])
+def test_p5_real_manager_counts_every_send(monkeypatch, injected):
+    """The released LangGraph manager, with an injected and with a resolved client."""
+    pytest.importorskip("langgraph")
+    from autoresearch.llm.transport_retry import TransportRetryPolicy
+    from autoresearch.manager import langgraph_manager as LM
+
+    class LLM:
+        calls = 0
+
+        def invoke(self, messages, seed=None):
+            type(self).calls += 1
+            if type(self).calls % 2:
+                raise ConnectionError("response lost")
+            return SimpleNamespace(content="{}", usage_metadata={}, response_metadata={})
+
+    llm = LLM()
+    manager = LM.LangGraphManager(
+        **({"llm": llm} if injected else {}),
+        transport_retry=TransportRetryPolicy(max_attempts=3, backoff_seconds=(0.0, 0.0)))
+    if not injected:
+        monkeypatch.setattr(manager, "_resolve_llm", lambda seed=None: llm)
+    monkeypatch.setattr(LM, "_prepare_context", lambda state: {**state, "context_text": "x"})
+    monkeypatch.setattr(LM, "_validate_proposal", lambda state: {**state, "proposal": state["llm_meta"]})
+    guard = R.BudgetGuard({"charged_runs_first": 5, "manager_requests_first": 9,
+                           "pair_hours_first": 1.0}, 1)
+    wrapped = R._BudgetedManager(manager, guard)
+    meta = wrapped.propose_next_trial(SimpleNamespace(campaign_id="c", budget_index=1), None, None)
+    assert llm.calls == guard.requests == len(meta["transport_attempts"]) == 2
+
+
+def test_p5_campaign_records_reconcile_after_a_refused_resend(tmp_path):
+    """Full campaign path: two lost sends, the third refused; every record says two."""
+    from r1.tests import test_a4_campaign_runner as C
+
+    class LostLLM:
+        calls = 0
+
+        def invoke(self, messages, seed=None):
+            type(self).calls += 1
+            raise ConnectionError("response lost")
+
+    term = C._run(tmp_path, "refused-resend", C._manifest_doc("L", max_attempts=2),
+                  manager_factory=lambda m, s, r: _retrying_manager(LostLLM()),
+                  limits={"charged_runs_first": 20, "charged_runs_retry": 20,
+                          "manager_requests_first": 2, "manager_requests_retry": 2,
+                          "pair_hours_first": 25.1, "pair_hours_retry": 2.5},
+                  prior_usage={"charged_runs_first": 0, "manager_requests_first": 0,
+                               "pair_hours_first": 0.0})
+    assert term["status"] == "BUDGET_STOP" and LostLLM.calls == 2
+    cdir = Path(term["campaign_dir"])
+    failed = [e for e in map(json.loads, (cdir / "events.jsonl").read_text().splitlines())
+              if e["event_type"] == "llm_call_failed"]
+    assert len(failed) == 1 and failed[0]["trial_id"].endswith("-trial-001")
+    assert term["spending"]["manager_requests"] == 2
+    assert term["spending_reconciled"] is True
+
+
 def test_p5_event_count_and_reconciliation_count_sends(tmp_path):
     events = [
         {"event_type": "llm_call", "payload": {"seed": 1,
