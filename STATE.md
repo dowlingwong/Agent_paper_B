@@ -23,9 +23,9 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-38`: §4A v6 code, points 1, 3, 5, 6 (P0); then `-37`: Paper C prediction file (P1)** | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
-| **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7 and addendum 1 accepted; addendum 2 open; then the new root after the code merge** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
-| **Writer** | **`writer/20261217-17`: rank agreement, reviewer pass** | accepted: -01 … -05, -07 … -16 (manuscript main 9287507; supplement stays local) |
+| **Local** | **`-37`: Paper C prediction file (P1)**; `-38` delivered, merged in a test tree with one Coordinator fix, full suite running | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
+| **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7, addenda 1 and 2 accepted; addendum 3 open (controller lacks the proposer client packages; rehearsal with the real manager); then the new root after the code merge** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
+| **Writer** | **`writer/20261217-18`: T1 scales, two citations, recent related work** | accepted: -01 … -05, -07 … -17 (manuscript main 6c0c999f4; supplement stays local) |
 | **Science** | §4A pilot v5 REVISE (seven execution points, design and numbers kept); next: v6 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
