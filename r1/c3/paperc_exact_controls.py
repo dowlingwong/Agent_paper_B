@@ -20,6 +20,7 @@ import json
 import os
 import platform
 import re
+import resource
 import subprocess
 import sys
 import time
@@ -32,7 +33,17 @@ from r1.c3 import dacbench as db
 
 PRED_SCHEMA = "paperc_exact_controls_prediction/v1"
 SCORE_SCHEMA = "paperc_exact_controls_score/v1"
+ATTEMPT_SCHEMA = "paperc_exact_controls_attempt/v1"
+FAILURE_SCHEMA = "paperc_exact_controls_failure/v1"
 PLAN_ROW_ID = "R1-PAPERC-EXACT-CONTROLS"
+MAX_CPU_LIMIT_SECONDS = 1800
+EXPECTED_GRID_COUNTS = {
+    "bit_configs": 24,
+    "bit_nonterminal_score_budget_rows": 3312,
+    "bit_action_rows_before_reuse": 37904,
+    "toy_cells": 32,
+    "toy_complete_sequences": 2480,
+}
 
 BIT_TASKS = ("LO", "OM")
 BIT_N = (14, 22)
@@ -122,9 +133,10 @@ Q2_CONDITION = {
         "strictly_above_feature_blind_benchmark": True,
         "flagged_and_unflagged_active_support": True,
         "otherwise": "withheld",
-        "benchmark": "feature-blind flag probability over active decisions with the same "
-                     "expected number of calls (flagged mass / active mass) multiplied by "
-                     "expected greedy-relative gain; all-slot flag probability reported next to it",
+        "benchmark": "feature-blind active-only flag probability over active decisions with the "
+                     "same expected number of calls (flagged mass / active mass) multiplied by "
+                     "expected greedy-relative gain; all-slot flag probability reported next to "
+                     "it; active-only is not stricter where a gain is negative",
     },
     "ToySGD": {
         "positive_signed_gain": True,
@@ -308,6 +320,58 @@ def grid_counts() -> dict[str, int]:
         "toy_cells": toy_cells,
         "toy_complete_sequences": toy_sequences,
     }
+
+
+def _check_result_counts(bit_results: Sequence[Mapping[str, Any]],
+                         toy_results: Sequence[Mapping[str, Any]]) -> None:
+    """Refuse a scoring run that lost a configuration, row, cell or sequence."""
+    nonterminal = sum(len(r["map"]) for r in bit_results)
+    action_rows = sum(len(r["map"]) * len(r["radii"]) for r in bit_results)
+    actual = {
+        "bit_configs": len(bit_results),
+        "bit_nonterminal_score_budget_rows": int(nonterminal),
+        "bit_action_rows_before_reuse": int(action_rows),
+        "toy_cells": len(toy_results),
+        "toy_complete_sequences": int(sum(int(r["sequences"]) for r in toy_results)),
+    }
+    for key, expected in EXPECTED_GRID_COUNTS.items():
+        if actual.get(key) != int(expected):
+            raise _err("grid_incomplete", f"{key}: {actual.get(key)} != {expected}")
+    if len({r["key"] for r in bit_results}) != len(bit_results):
+        raise _err("grid_incomplete", "duplicate bit configuration")
+    if len({r["key"] for r in toy_results}) != len(toy_results):
+        raise _err("grid_incomplete", "duplicate ToySGD cell")
+    for rec in bit_results:
+        n, H = int(rec["n"]), int(rec["H"])
+        if len(rec["map"]) != n * H or len(set((int(r["i"]), int(r["h"])) for r in rec["map"])) != n * H:
+            raise _err("grid_incomplete", f"bit map incomplete: {rec['key']}")
+    for rec in toy_results:
+        if "rates" not in rec or int(rec["sequences"]) != len(rec["rates"]) ** int(rec["H"]):
+            raise _err("grid_incomplete", f"toy sequences incomplete: {rec['key']}")
+
+
+def validate_score_input(pred_doc: Mapping[str, Any]) -> dict[str, Any]:
+    """Cheap preflight guards before the attempt receipt and before any validation cell."""
+    verify_code_binding(pred_doc)
+    _validate_prediction_conditions(pred_doc)
+    expected_bindings = prediction_bindings()
+    for key in ("schema", "grid", "weights", "formulas", "triggers", "ties",
+                "baselines_development_only", "continuous_boundaries",
+                "definitions", "code"):
+        if pred_doc.get(key) != expected_bindings[key]:
+            raise _err("prediction_binding_mismatch", key)
+    declared = grid_counts()
+    if dict(declared) != EXPECTED_GRID_COUNTS:
+        raise _err("grid_incomplete", "grid_counts differ from the expected complete grid")
+    bit_cfgs = list(bit_configs())
+    toy_cfgs = list(toy_configs())
+    if len(bit_cfgs) != EXPECTED_GRID_COUNTS["bit_configs"] or \
+            len({str(c.get("key")) for c in bit_cfgs}) != len(bit_cfgs):
+        raise _err("grid_incomplete", "bit configuration list incomplete")
+    if len(toy_cfgs) != EXPECTED_GRID_COUNTS["toy_cells"] or \
+            len({str(c.get("key")) for c in toy_cfgs}) != len(toy_cfgs):
+        raise _err("grid_incomplete", "ToySGD cell list incomplete")
+    return expected_bindings
 
 
 # --------------------------------------------------------------------------- exact bit-string helpers
@@ -962,11 +1026,27 @@ def _bit_config_summary(cfg: dict[str, Any], sol, initial: Sequence[F],
             strict = not (set(G) & set(L))
             if strict:
                 conflicts_by_h[str(h)].append(i)
+            def _gap_from_tables(radius: int) -> F:
+                q_value = sum((prob * sol.value_tables[h - 1][j]
+                               for j, prob in db.transition(task, n, i, radius).items()), F(0))
+                gap_value = sol.value_tables[h][i] - q_value
+                if gap_value < 0:
+                    raise _err("negative_gap", cfg["key"])
+                return gap_value
+
+            greedy_gaps = {str(r): _s(_gap_from_tables(r)) for r in sorted(G)}
+            planning_gaps = {str(r): _s(_gap_from_tables(r)) for r in sorted(L)}
+            tied_gaps = {str(r): _s(_gap_from_tables(r)) for r in sorted(set(G) | set(L))}
             map_rows.append({
                 "i": i, "h": h, "V_h": _s(sol.value_tables[h][i]),
                 "G": list(G), "L_h": list(L), "strict_conflict": bool(strict),
                 "regret_of_smallest_greedy": _s(sol.regret(h, i, min(G))),
+                "greedy_gaps": greedy_gaps,
+                "planning_gaps": planning_gaps,
+                "tied_action_gaps": tied_gaps,
             })
+    if len(map_rows) != n * H or len({(r["i"], r["h"]) for r in map_rows}) != n * H:
+        raise _err("grid_incomplete", f"bit map rows: {cfg['key']}")
     conflict_count = sum(len(v) for v in conflicts_by_h.values())
     conflict_fraction = F(conflict_count, n * H)
     return {
@@ -1020,6 +1100,10 @@ def _toy_cell_score(cfg: dict[str, Any], pred_cell: Mapping[str, Any],
             formula["predicted_reversal"] != bool(pred_cell.get("predicted_reversal")):
         raise _err("prediction_formula_mismatch", cfg["key"])
     enum = toy_enumerate_sequences(c, rates, beta, H)
+    if int(enum.get("sequence_count", -1)) != len(rates) ** H:
+        raise _err("toy_sequences_incomplete", cfg["key"])
+    if not enum.get("prefix_recursion_ok"):
+        raise _err("toy_prefix_recursion_mismatch", cfg["key"])
     greedy_set = tuple(_frac(x) for x in formula["greedy_first_set"])
     two_set = tuple(_frac(x) for x in formula["two_step_first_set"])
     optimal_set = tuple(_frac(x) for x in enum["optimal_first_set"])
@@ -1052,7 +1136,12 @@ def _toy_cell_score(cfg: dict[str, Any], pred_cell: Mapping[str, Any],
         "false_alarm": bool(pred_reversal and not actual_reversal),
         "ties": {"greedy_set_size": len(greedy_set), "two_step_set_size": len(two_set),
                  "optimal_set_size": len(optimal_set),
-                 "optimal_first_tie": len(optimal_set) > 1},
+                 "optimal_first_tie": len(optimal_set) > 1,
+                 "tied_first_action_gaps": {
+                     "greedy": {_s(a): _s(by_first[a] - best_loss) for a in sorted(greedy_set)},
+                     "two_step": {_s(a): _s(by_first[a] - best_loss) for a in sorted(two_set)},
+                     "optimal": {_s(a): _s(by_first[a] - best_loss) for a in sorted(optimal_set)},
+                 }},
         "first_action_regret_greedy": _s(greedy_regret),
         "first_action_regret_two_step": _s(two_regret),
         "deployed_loss": {
@@ -1117,14 +1206,7 @@ def _validate_prediction_conditions(pred_doc: Mapping[str, Any]) -> None:
 
 def score_validation_grid(pred_doc: Mapping[str, Any]) -> dict[str, Any]:
     """Compute the complete discrete validation grid once and report every endpoint."""
-    verify_code_binding(pred_doc)
-    _validate_prediction_conditions(pred_doc)
-    expected_bindings = prediction_bindings()
-    for key in ("schema", "grid", "weights", "formulas", "triggers", "ties",
-                "baselines_development_only", "continuous_boundaries",
-                "definitions", "code"):
-        if pred_doc.get(key) != expected_bindings[key]:
-            raise _err("prediction_binding_mismatch", key)
+    expected_bindings = validate_score_input(pred_doc)
     baselines = expected_bindings["baselines_development_only"]
     counts = grid_counts()
     # ---- bit-string grid
@@ -1216,20 +1298,23 @@ def score_validation_grid(pred_doc: Mapping[str, Any]) -> dict[str, Any]:
             raise _err("prediction_cell_missing", cfg["key"])
         rec = _toy_cell_score(cfg, cell_pred, _frac(toy_static[cfg["action_set"]]))
         toy_results.append(rec)
+    _check_result_counts(bit_results, toy_results)
     toy_errors = sum(1 for r in toy_results if r["reversal_error"])
     toy_actual_reversals = sum(1 for r in toy_results if r["actual_reversal"])
     toy_misses = sum(1 for r in toy_results if r["miss"])
     toy_false = sum(1 for r in toy_results if r["false_alarm"])
+    toy_prefix_ok = all(r["prefix_recursion_ok"] for r in toy_results)
     toy_prediction = {
         "cells": len(toy_results),
         "predicted_reversal_errors": toy_errors,
         "always_no_reversal_errors": toy_actual_reversals,
         "strictly_fewer_errors": bool(toy_errors < toy_actual_reversals),
-        "pass": bool(toy_errors < toy_actual_reversals),
+        "pass": bool(toy_errors < toy_actual_reversals and toy_prefix_ok),
         "misses": toy_misses,
         "false_alarms": toy_false,
         "ties": sum(1 for r in toy_results if r["ties"]["optimal_first_tie"]),
-        "prefix_recursion_all_ok": all(r["prefix_recursion_ok"] for r in toy_results),
+        "prefix_recursion_all_ok": bool(toy_prefix_ok),
+        "prefix_recursion_blocks_qualification": True,
         "mean_losses": {
             "greedy_b": _s(sum((_frac(r["deployed_loss"]["greedy_b"]) for r in toy_results), F(0)) / F(len(toy_results))),
             "rolling_two_step_l": _s(sum((_frac(r["deployed_loss"]["rolling_two_step_l"]) for r in toy_results), F(0)) / F(len(toy_results))),
@@ -1278,12 +1363,14 @@ def score_validation_grid(pred_doc: Mapping[str, Any]) -> dict[str, Any]:
             "declared": pred_doc["predictions"]["LeadingOnes_consistency"],
         },
         "qualification": {
-            "blocked": bool(lo_blocked or not identity_ok),
+            "blocked": bool(lo_blocked or not identity_ok or not toy_prefix_ok),
             "LeadingOnes_violation": bool(lo_blocked),
             "identity_violation": bool(not identity_ok),
+            "ToySGD_prefix_recursion_violation": bool(not toy_prefix_ok),
             "blocked_reasons": (
                 (["LeadingOnes_consistency"] if lo_blocked else [])
-                + (["identity_D_equals_summed_gaps"] if not identity_ok else [])),
+                + (["identity_D_equals_summed_gaps"] if not identity_ok else [])
+                + (["ToySGD_prefix_recursion"] if not toy_prefix_ok else [])),
         },
         "bit_configs": bit_results,
         "toy_cells": toy_results,
@@ -1579,7 +1666,7 @@ def _q2_bit_config_summary(rec: dict[str, Any], sol, cfg: dict[str, Any],
                 if g > 0:
                     sums["unflag_missed_positive_mass"] += p
             sums["optimal_gain_mass"] += p * g
-        # Old all-slot flag probability and the stricter active-only blind rule.
+        # Old all-slot flag probability and the active-only blind rule (not stricter for negative gain).
         sums["benchmark_gain_all_slots"] += p_flag * e_g
         sums["benchmark_gain"] += ((p_flag / active_mass) * e_g
                                    if active_mass > 0 else F(0))
@@ -1714,7 +1801,8 @@ def _score_q2(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
             "benchmark": "feature-blind active-only flag probability with the same expected "
                          "number of calls (flagged mass / active mass) multiplied by expected "
                          "greedy-relative gain; all-slot flag probability reported as "
-                         "benchmark_gain_all_slots",
+                         "benchmark_gain_all_slots; active-only is not stricter where a gain "
+                         "is negative",
             "benchmark_gain": _s(om_agg["benchmark_gain"]),
             "benchmark_gain_all_slots": _s(om_agg["benchmark_gain_all_slots"]),
             "positive_signed_gain": bool(om_agg["eflag_gain"] > 0),
@@ -1759,12 +1847,17 @@ def _score_q1(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
         row = {}
         for name in trigger_names:
             res = pol[name]
+            reported = res["lookahead_actions"] if name == "rolling_l" else res["calls"]
             row[name] = {
                 "utility": _s(res["utility"]),
                 "gain_over_b": _s(res["gain_over_b"]),
                 "calls": _s(res["calls"]),
                 "lookahead_actions": _s(res["lookahead_actions"]),
+                "reported_calls": _s(reported),
+                "reported_calls_source": "lookahead_actions" if name == "rolling_l" else "calls",
                 "state_shift_l1_vs_b": _s(res["state_shift_l1_vs_b"]),
+                **({"rolling_planner_calls": _s(res["lookahead_actions"])}
+                   if name == "rolling_l" else {}),
             }
             agg[name]["utility"] += res["utility"]
             agg[name]["calls"] += res["calls"]
@@ -1776,13 +1869,17 @@ def _score_q1(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
     b_util = agg["b"]["utility"] / n_om
     for name in trigger_names:
         util = agg[name]["utility"] / n_om
+        reported = agg[name]["lookahead_actions"] if name == "rolling_l" else agg[name]["calls"]
         om_summary[name] = {
             "mean_utility": _s(util),
             "mean_gain_over_b": _s(util - b_util),
-            "mean_calls": _s(agg[name]["calls"] / n_om),
+            "mean_calls": _s(reported / n_om),
             "mean_lookahead_actions": _s(agg[name]["lookahead_actions"] / n_om),
+            "reported_calls_source": "lookahead_actions" if name == "rolling_l" else "calls",
             "mean_state_shift_l1_vs_b": _s(agg[name]["state_shift"] / n_om),
             "failures": "0",
+            **({"mean_rolling_planner_calls": _s(agg[name]["lookahead_actions"] / n_om)}
+               if name == "rolling_l" else {}),
         }
     candidate = "first_flagged"
     baselines = ("b", "first_eligible", "fixed_middle", "uniform_clock",
@@ -1800,12 +1897,17 @@ def _score_q1(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
         row = {}
         for name in trigger_names:
             res = pol[name]
+            reported = res["lookahead_actions"] if name == "rolling_l" else res["calls"]
             row[name] = {
                 "utility": _s(res["utility"]),
                 "gain_over_b": _s(res["gain_over_b"]),
                 "calls": _s(res["calls"]),
                 "lookahead_actions": _s(res["lookahead_actions"]),
+                "reported_calls": _s(reported),
+                "reported_calls_source": "lookahead_actions" if name == "rolling_l" else "calls",
                 "state_shift_abs_terminal_x_vs_b": _s(res["state_shift_abs_terminal_x_vs_b"]),
+                **({"rolling_planner_calls": _s(res["lookahead_actions"])}
+                   if name == "rolling_l" else {}),
             }
             agg_t[name]["utility"] += res["utility"]
             agg_t[name]["calls"] += res["calls"]
@@ -1817,13 +1919,17 @@ def _score_q1(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
     b_util_t = agg_t["b"]["utility"] / n_toy
     for name in trigger_names:
         util = agg_t[name]["utility"] / n_toy
+        reported = agg_t[name]["lookahead_actions"] if name == "rolling_l" else agg_t[name]["calls"]
         toy_summary[name] = {
             "mean_utility": _s(util),
             "mean_gain_over_b": _s(util - b_util_t),
-            "mean_calls": _s(agg_t[name]["calls"] / n_toy),
+            "mean_calls": _s(reported / n_toy),
             "mean_lookahead_actions": _s(agg_t[name]["lookahead_actions"] / n_toy),
+            "reported_calls_source": "lookahead_actions" if name == "rolling_l" else "calls",
             "mean_state_shift_abs_terminal_x_vs_b": _s(agg_t[name]["state_shift"] / n_toy),
             "failures": "0",
+            **({"mean_rolling_planner_calls": _s(agg_t[name]["lookahead_actions"] / n_toy)}
+               if name == "rolling_l" else {}),
         }
     cand_util_t = _frac(toy_summary[candidate]["mean_utility"])
     toy_adv = bool(all(cand_util_t > _frac(toy_summary[n]["mean_utility"]) for n in baselines))
@@ -1878,15 +1984,94 @@ def _score_q1(bit_results: list[dict[str, Any]], toy_results: list[dict[str, Any
 # --------------------------------------------------------------------------- CLI
 
 
-def _write_exclusive(path: Path | str, raw: bytes) -> None:
+def _write_exclusive(path: Path | str, raw: bytes) -> str:
+    """Create path exclusively, write every byte, fsync file and folder, read back.
+
+    Returns the SHA-256 of the bytes actually on disk.  A failure leaves the file
+    in place (never overwritten); callers preserve a failure receipt with its reason.
+    """
     out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
-        os.write(fd, raw)
+        out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    except OSError as exc:
+        raise _err("output_parent_failed", f"{out}: {exc}") from exc
+    try:
+        fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError as exc:
+        raise _err("output_exists", f"{out} already exists; refusing to overwrite") from exc
+    except OSError as exc:
+        raise _err("output_open_failed", f"{out}: {exc}") from exc
+    try:
+        view = memoryview(raw)
+        offset = 0
+        while offset < len(view):
+            wrote = os.write(fd, view[offset:])
+            if not isinstance(wrote, int) or isinstance(wrote, bool) or wrote <= 0:
+                raise _err("output_short_write", f"{out}: {offset}/{len(raw)}")
+            offset += wrote
         os.fsync(fd)
+    except ExactControlsError:
+        raise
+    except OSError as exc:
+        raise _err("output_write_failed", f"{out}: {exc}") from exc
     finally:
-        os.close(fd)
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+    try:
+        dir_fd = os.open(out.parent, os.O_RDONLY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+    except OSError as exc:
+        raise _err("output_folder_fsync_failed", f"{out.parent}: {exc}") from exc
+    try:
+        disk = out.read_bytes()
+    except OSError as exc:
+        raise _err("output_readback_failed", f"{out}: {exc}") from exc
+    if disk != bytes(raw):
+        raise _err("output_digest_mismatch", f"{out}: disk bytes differ from written bytes")
+    digest = _sha(disk)
+    return digest
+
+
+def _failure_receipt_path(out: Path | str) -> Path:
+    return Path(str(out) + ".failure.json")
+
+
+def _write_failure_receipt(out: Path | str, *, code: str, reason: str,
+                           extra: Mapping[str, Any] | None = None) -> None:
+    payload: dict[str, Any] = {
+        "schema": FAILURE_SCHEMA,
+        "out": str(out),
+        "code": str(code),
+        "reason": str(reason)[:1000],
+    }
+    if extra:
+        payload.update(dict(extra))
+    try:
+        _write_exclusive(_failure_receipt_path(out), _canonical_bytes(payload))
+    except Exception:
+        pass  # preserve an earlier failure receipt; never overwrite
+
+
+def _cpu_limit_file_in_force() -> dict[str, Any]:
+    try:
+        soft, hard = resource.getrlimit(resource.RLIMIT_CPU)
+    except (OSError, ValueError) as exc:
+        raise _err("cpu_limit_unavailable", str(exc)) from exc
+    infinity = getattr(resource, "RLIM_INFINITY", -1)
+    if not isinstance(soft, int) or isinstance(soft, bool) or soft == infinity or soft <= 0:
+        raise _err("cpu_limit_missing", "no finite positive CPU limit is set")
+    if soft > MAX_CPU_LIMIT_SECONDS:
+        raise _err("cpu_limit_too_high", f"{soft} > {MAX_CPU_LIMIT_SECONDS}")
+    return {
+        "cpu_limit_seconds": int(soft),
+        "cpu_limit_hard_seconds": None if hard == infinity else int(hard),
+        "cpu_limit_source": "RLIMIT_CPU",
+    }
 
 
 def predict_main(argv=None) -> int:
@@ -1898,8 +2083,15 @@ def predict_main(argv=None) -> int:
     try:
         doc = build_predictions()
         raw = _canonical_bytes(doc)
-        _write_exclusive(args.out, raw)
-        print(json.dumps({"schema": PRED_SCHEMA, "file_sha256": _sha(raw),
+        try:
+            written_sha = _write_exclusive(args.out, raw)
+        except (ExactControlsError, OSError) as exc:
+            _write_failure_receipt(
+                args.out, code=getattr(exc, "code", type(exc).__name__),
+                reason=getattr(exc, "detail", "") or str(exc),
+                extra={"intended_sha256": _sha(raw)})
+            raise
+        print(json.dumps({"schema": PRED_SCHEMA, "file_sha256": written_sha,
                           "out": str(args.out), "counts": grid_counts()}, sort_keys=True))
         return 0
     except (ExactControlsError, OSError, ValueError, TypeError) as exc:
@@ -1916,18 +2108,55 @@ def score_main(argv=None) -> int:
     s.add_argument("--prediction-commit", required=True)
     s.add_argument("--repo-root", required=True, type=Path)
     s.add_argument("--out", required=True, type=Path)
+    s.add_argument("--attempt", type=Path, default=None)
     args = ap.parse_args(argv)
     try:
-        require_plan_row(args.repo_root)
+        plan_row = require_plan_row(args.repo_root)
         verify_prediction_publication(args.predictions, args.prediction_sha256,
                                       args.prediction_commit, args.repo_root)
         raw = args.predictions.read_bytes()
         pred_doc = _strict_json(raw, "predictions")
-        result = score_validation_grid(pred_doc)
-        out_raw = _canonical_bytes(result)
-        _write_exclusive(args.out, out_raw)
-        print(json.dumps({"schema": SCORE_SCHEMA, "file_sha256": _sha(out_raw),
+        # All cheap guards run before the attempt receipt: a refusal before the
+        # receipt leaves the single attempt unused.
+        validate_score_input(pred_doc)
+        cpu = _cpu_limit_file_in_force()
+        attempt_path = args.attempt if args.attempt is not None else Path(str(args.out) + ".attempt.json")
+        attempt_doc = {
+            "schema": ATTEMPT_SCHEMA,
+            "prediction_sha256": _sha(raw),
+            "prediction_commit": args.prediction_commit,
+            "prediction_path": str(args.predictions),
+            "plan_row_id": plan_row["id"],
+            "plan_row_sha256": plan_row["decision_sha256"],
+            "plan_row_decision_sha256": plan_row["decision_sha256"],
+            "plan_sha256": plan_row["plan_sha256"],
+            "plan_head": plan_row["head"],
+            "score_schema": SCORE_SCHEMA,
+            "out": str(args.out),
+            **cpu,
+        }
+        try:
+            _write_exclusive(attempt_path, _canonical_bytes(attempt_doc))
+        except ExactControlsError as exc:
+            if exc.code == "output_exists":
+                raise _err("attempt_exists", str(attempt_path)) from exc
+            raise _err("attempt_write_failed", str(exc)) from exc
+        try:
+            result = score_validation_grid(pred_doc)
+            out_raw = _canonical_bytes(result)
+            written_sha = _write_exclusive(args.out, out_raw)
+        except Exception as exc:
+            _write_failure_receipt(
+                args.out, code=getattr(exc, "code", type(exc).__name__),
+                reason=getattr(exc, "detail", "") or str(exc),
+                extra={"attempt_path": str(attempt_path),
+                       "prediction_sha256": _sha(raw),
+                       "prediction_commit": args.prediction_commit,
+                       **({"intended_sha256": _sha(out_raw)} if "out_raw" in locals() else {})})
+            raise
+        print(json.dumps({"schema": SCORE_SCHEMA, "file_sha256": written_sha,
                           "out": str(args.out),
+                          "attempt": str(attempt_path),
                           "OM_conflict_pass": result["predictions_checks"]["OM_conflict"]["pass"],
                           "OM_rolling_gain_pass": result["predictions_checks"]["OM_rolling_two_step_gain"]["pass"],
                           "OM_first_gap_pass": result["predictions_checks"]["OM_first_gap_vs_single_recovery"]["pass"],
