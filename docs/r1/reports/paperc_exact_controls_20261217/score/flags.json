@@ -1,0 +1,1 @@
+{"OM_conflict_pass": true, "OM_first_gap_pass": true, "OM_rolling_gain_pass": true, "ToySGD_reversal_pass": true, "attempt": "<run>/result.json.attempt.json", "file_sha256": "65bdd995ff7f6674768c36318e46522051d192b6c3dd7df25c37363028609523", "leadingones_pass": true, "out": "<run>/result.json", "schema": "paperc_exact_controls_score/v1"}
