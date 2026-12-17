@@ -1,0 +1,158 @@
+{
+ "finished_utc": "2026-12-17T00:37:42Z",
+ "fit_base_seed": 990101,
+ "main_commit": "a54fc5bd141c1401a8113a9ac267568a8029b27a",
+ "python": "/home/dwong/anaconda3/bin/python3",
+ "search_base_seed": 990001,
+ "task": "compute/20261217-27-part2-step3",
+ "tasks": [
+  {
+   "fit": {
+    "cpu_seconds_charged": 0.543,
+    "error_class": null,
+    "status": "error",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 1.362
+   },
+   "fit_seed": 990101,
+   "search": {
+    "cpu_seconds_actual": 14.474,
+    "error_class": null,
+    "status": "ok",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 2.055
+   },
+   "search_seed": 990001,
+   "task": "digits_mlp"
+  },
+  {
+   "fit": {
+    "cpu_seconds_charged": 0.55,
+    "error_class": null,
+    "status": "error",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 1.273
+   },
+   "fit_seed": 990102,
+   "search": {
+    "cpu_seconds_actual": 10.98,
+    "error_class": null,
+    "status": "ok",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 3.505
+   },
+   "search_seed": 990002,
+   "task": "openml_breast_w"
+  },
+  {
+   "fit": {
+    "cpu_seconds_charged": 0.549,
+    "error_class": null,
+    "status": "error",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 1.235
+   },
+   "fit_seed": 990103,
+   "search": {
+    "cpu_seconds_actual": 10.83,
+    "error_class": null,
+    "status": "ok",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 3.8
+   },
+   "search_seed": 990003,
+   "task": "openml_climate"
+  },
+  {
+   "fit": {
+    "cpu_seconds_charged": 0.569,
+    "error_class": null,
+    "status": "error",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 1.254
+   },
+   "fit_seed": 990104,
+   "search": {
+    "cpu_seconds_actual": 10.89,
+    "error_class": null,
+    "status": "ok",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 3.0
+   },
+   "search_seed": 990004,
+   "task": "openml_credit_approval"
+  },
+  {
+   "fit": {
+    "cpu_seconds_charged": 0.492,
+    "error_class": null,
+    "status": "error",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 1.227
+   },
+   "fit_seed": 990105,
+   "search": {
+    "cpu_seconds_actual": 10.812,
+    "error_class": null,
+    "status": "ok",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 3.02
+   },
+   "search_seed": 990005,
+   "task": "openml_ionosphere"
+  },
+  {
+   "fit": {
+    "cpu_seconds_charged": 0.549,
+    "error_class": null,
+    "status": "error",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 1.276
+   },
+   "fit_seed": 990106,
+   "search": {
+    "cpu_seconds_actual": 10.937,
+    "error_class": null,
+    "status": "ok",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 3.889
+   },
+   "search_seed": 990006,
+   "task": "openml_sonar"
+  },
+  {
+   "fit": {
+    "cpu_seconds_charged": 0.626,
+    "error_class": null,
+    "status": "error",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 1.249
+   },
+   "fit_seed": 990107,
+   "search": {
+    "cpu_seconds_actual": 14.507,
+    "error_class": null,
+    "status": "ok",
+    "survivor_pids": [],
+    "survivors": 0,
+    "wall_seconds": 1.635
+   },
+   "search_seed": 990007,
+   "task": "tabular_mlp"
+  }
+ ],
+ "utc": "2026-12-17T00:37:11Z"
+}
