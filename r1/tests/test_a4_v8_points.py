@@ -26,43 +26,61 @@ while True:
 """
 
 
+CHILDREN = 3
+
+
 def _busy_fit(tmp_path: Path):
-    """A fit that only waits for one busy child, which writes its own CPU clock."""
-    script, clock, pid_file = tmp_path / "busy.py", tmp_path / "clock", tmp_path / "pid"
+    """A fit that only waits for busy children, each writing its own CPU clock.
+
+    The limit per process is inherited, so one child alone would be stopped by it.
+    Several children stay below it one by one and exceed the reservation together.
+    """
+    script, clocks, pid_file = tmp_path / "busy.py", tmp_path / "clocks", tmp_path / "pids"
     script.write_text(BUSY)
+    clocks.mkdir()
 
     def fit():
-        pid = os.posix_spawn(sys.executable,
-                             [sys.executable, "-I", "-S", "-B", str(script), str(clock)],
-                             dict(os.environ))
+        pids = [os.posix_spawn(sys.executable,
+                               [sys.executable, "-I", "-S", "-B", str(script),
+                                str(clocks / f"c{i}")], dict(os.environ))
+                for i in range(CHILDREN)]
         tmp = pid_file.with_suffix(".tmp")
-        tmp.write_text(str(pid))
+        tmp.write_text(" ".join(map(str, pids)))
         os.replace(tmp, pid_file)
-        os.waitpid(pid, 0)
+        for pid in pids:
+            os.waitpid(pid, 0)
         return "not stopped"
-    return fit, clock, pid_file
+    return fit, clocks, pid_file
 
 
-def _hide_child(monkeypatch, pid_file: Path, how: str, until: list):
-    """Lose the record of the busy child only; every other process stays readable."""
+def _used(clocks: Path) -> float:
+    return sum(float(p.read_bytes()[:12] or b"0") for p in clocks.iterdir())
+
+
+def _pids(pid_file: Path) -> list:
+    if not pid_file.exists():
+        return []
+    with open(pid_file) as fh:
+        return fh.read().split()
+
+
+def _hide_children(monkeypatch, pid_file: Path, how: str, until: list):
+    """Lose the records of the busy children only; every other process stays readable.
+
+    ``until`` is [looks still to lose, or -1 for all; records lost so far].
+    """
     real_bytes, real_text = Path.read_bytes, Path.read_text
 
     def lost(path, real, *args, **kwargs):
-        if path.name == "stat" and pid_file.exists() \
-                and str(path) == f"/proc/{pid_file_text()}/stat" and until[0] != 0:
+        if path.name == "stat" and until[0] != 0 and path.parent.name in _pids(pid_file):
             until[0] -= 1
             until[1] += 1
             if how == "denied":
                 raise PermissionError(13, "planted")
             if how == "absent":
                 raise FileNotFoundError(2, "planted")
-            out = real(path, *args, **kwargs)
-            return out[:20]
+            return real(path, *args, **kwargs)[:20]
         return real(path, *args, **kwargs)
-
-    def pid_file_text():
-        with open(pid_file) as fh:
-            return fh.read()
 
     monkeypatch.setattr(Path, "read_bytes", lambda self: lost(self, real_bytes))
     monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: lost(self, real_text, *a, **k))
@@ -71,42 +89,43 @@ def _hide_child(monkeypatch, pid_file: Path, how: str, until: list):
 @linux_only
 @pytest.mark.parametrize("how", ["denied", "absent", "truncated"])
 @pytest.mark.parametrize("looks", [-1, 2])
-def test_hidden_busy_child_never_exceeds_the_reservation(tmp_path, monkeypatch, how, looks):
-    fit, clock, pid_file = _busy_fit(tmp_path)
+def test_hidden_busy_children_never_exceed_the_reservation(tmp_path, monkeypatch, how, looks):
+    fit, clocks, pid_file = _busy_fit(tmp_path)
     until = [looks, 0]
-    _hide_child(monkeypatch, pid_file, how, until)
+    _hide_children(monkeypatch, pid_file, how, until)
     began = time.monotonic()
     with pytest.raises((AR.AuditRunError, AR._FitCpuLimit)) as caught:
         AR._run_fit_in_group(fit, (), {}, 1.0, THREADS)
-    used = float(clock.read_bytes()[:12] or b"0") if clock.exists() else 0.0
+    used = _used(clocks)
+    print(f"hidden children {how}, {until[1]} records lost: independent {used:.3f} of 1.0 CPU-s, "
+          f"ended after {time.monotonic() - began:.2f} s")
     assert until[1] > 0
     assert used <= 1.0, used
-    # Lost for good: ended at once.  Lost twice: seen again and held to the limit.
+    # Lost for good: ended at once.  Lost for two looks: seen again and held to the limit.
     if looks < 0:
         assert isinstance(caught.value, AR.AuditRunError)
     else:
         assert isinstance(caught.value, AR._FitCpuLimit) and used > 0.5
-    print(f"hidden child {how}, {until[1]} looks lost: independent {used:.3f} of 1.0 CPU-s, "
-          f"ended after {time.monotonic() - began:.2f} s")
 
 
 @linux_only
-def test_child_left_out_of_the_sum_does_not_move_the_deadline(tmp_path, monkeypatch):
-    """The listing itself loses the child after a while: the sum falls and the guard ends the fit."""
-    fit, clock, pid_file = _busy_fit(tmp_path)
+def test_children_left_out_of_the_sum_do_not_move_the_deadline(tmp_path, monkeypatch):
+    """The listing itself loses the children after a while: the sum falls, the guard ends the fit."""
+    fit, clocks, pid_file = _busy_fit(tmp_path)
     real = Path.iterdir
     began = time.monotonic()
 
     def listing(self):
-        hidden = pid_file.read_text() if time.monotonic() - began > 0.5 and pid_file.exists() else ""
-        return [p for p in real(self) if not (str(self) == "/proc" and p.name == hidden)]
+        hidden = _pids(pid_file) if time.monotonic() - began > 0.5 else []
+        return [p for p in real(self) if not (str(self) == "/proc" and p.name in hidden)]
 
     monkeypatch.setattr(Path, "iterdir", listing)
     with pytest.raises(AR._FitCpuLimit):
         AR._run_fit_in_group(fit, (), {}, 1.0, THREADS)
-    used = float(clock.read_bytes()[:12])
+    monkeypatch.undo()
+    used = _used(clocks)
+    print(f"children left out of the listing: independent {used:.3f} of 1.0 CPU-s")
     assert 0.3 < used <= 1.0, used
-    print(f"child left out of the listing: independent {used:.3f} of 1.0 CPU-s")
 
 
 @linux_only
