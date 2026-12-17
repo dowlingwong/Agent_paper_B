@@ -19,6 +19,11 @@ and dispatch approved steps in the same round. Review only the required checkpoi
 Before waiting, [refill Local and Writer independently](../../../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#parallel-work)
 and notify newly ready roles after queue publication. Keep the accepted stage pins intact.
 
+[R1-BC-EXPERIMENT-TIME](../../SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
+Assign one implementer per fix and one owner per test. Reuse running checks. At the second
+return for the same problem, combine the causes and exit tests before the next submission.
+Apply this now to §4A. Keep deployment checks and packet preparation in parallel.
+
 ## Batch supervision
 
 Use the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md) for new multi-root campaigns. Once the approved roster, isolation

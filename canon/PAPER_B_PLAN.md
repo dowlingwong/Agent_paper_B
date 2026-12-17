@@ -253,6 +253,10 @@ Apply [R1-BC-CONTINUOUS-DISPATCH](SCIENTIFIC_AUTHORITY.md#continuous-dispatch). 
 engineering off the launch path. Use the [parallel work list](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#parallel-work)
 for Local and Writer during §4A and §4F. Do not wait for final estimates to complete independent work.
 
+[R1-BC-EXPERIMENT-TIME](SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
+For the §4A pilot, consolidate repeated findings now and reuse verified engineering evidence.
+Keep additional hardening off the launch path. Preserve the separate confirmation decision.
+
 1. **P0.** After explicit resumption, audit grouped inputs and action support once. Reuse them for
    the §4A information ablation, §4F selector ranking and §4H M1 screen. Prepare independent roots
    and estimate power in parallel. Do not wait for a slow model port to test the existing controller.

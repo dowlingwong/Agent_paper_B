@@ -952,7 +952,7 @@ def _fake_audit_runner(calls, *, calls_path=None, fail_final_for=None):
             with Path(calls_path).open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(row, sort_keys=True) + "\n")
         if fail_final_for is not None and files["train.py"] == fail_final_for:
-            raise G6.AuditStop("synthetic audit failure")
+            raise G6.AuditFitFailed("synthetic audit failure")
         base = {"X = 1\n": 1.0, "X = 2\n": 2.5, "X = 3\n": 3.0}.get(files["train.py"], 0.0)
         return [G6.Run(seed=int(s), metric=base + 0.001 * int(s),
                        run_sha256=hashlib.sha256(f"{digest}:{s}".encode()).hexdigest())

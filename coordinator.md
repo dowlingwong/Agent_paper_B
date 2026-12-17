@@ -12,6 +12,10 @@ identify the specific binding condition or validity, integrity or resource risk.
 a separate card and keep the launch pins unchanged. Send a ready stage to Science in this round.
 After ACCEPT and PLAN, run the authorized sequence without another routine vote.
 
+[R1-BC-EXPERIMENT-TIME](canon/SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
+Apply the five rules now to §4A. Resolve repeated causes together, assign one owner per fix,
+reuse checks and send the packet as soon as the remaining binding checks pass.
+
 Follow [parallel work](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#parallel-work) on
 acceptance, delay or an empty queue. Check Local and Writer separately before waiting on Compute.
 Publish the updated queue first, then use `python3 -B tools/paperbc_flow.py signal ROLE` for each

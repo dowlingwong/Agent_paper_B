@@ -284,19 +284,14 @@ def _kill_group(pid: int) -> None:
 
 
 def _reload_cache(cache: Any) -> None:
-    if cache is None:
-        return
+    """Read what the fit wrote; a cache that cannot be read stops the audit."""
     path = getattr(cache, "path", None)
-    if path is None:
-        return
-    try:
-        fresh = G6.Cache(path)
-        cache.rows = fresh.rows
-    except Exception:  # noqa: BLE001 - cache reload is best effort; runner result still used
-        pass
+    if path is not None:
+        cache.rows = G6.Cache(path).rows
 
 
 _GUARD_STRUCT = struct.Struct("<ddII")
+_FIT_RESULT_DIR: str | None = None
 _PR_GET_CHILD_SUBREAPER = 37
 _PR_SET_CHILD_SUBREAPER = 36
 
@@ -367,6 +362,12 @@ def _end_unconfirmed_fit(pid: int, *, wait_s: float = GROUP_END_WAIT_S,
         time.sleep(0.005)
 
 
+def _start_error(message: str, ended: bool) -> "AuditRunError":
+    if ended:
+        return AuditRunError(message)
+    return AuditEndUncertain(message + "; child end not confirmed")
+
+
 def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                       thread_vars: Mapping[str, str] | None = None) -> dict:
     """Run one fit and account for its whole process tree; see ``_run_fit``."""
@@ -407,7 +408,8 @@ def _run_fit(fn, args: tuple, kwargs: dict, limit_s: float,
     limit_s = float(limit_s)
     if not math.isfinite(limit_s) or limit_s <= 0:
         raise AuditRunError("audit fit limit must be positive and finite")
-    fd, tmp_name = tempfile.mkstemp(prefix="a4-audit-", suffix=".pickle")
+    # The result holds a metric and outlives a hard kill: it stays in the sealed folder.
+    fd, tmp_name = tempfile.mkstemp(prefix="a4-audit-", suffix=".pickle", dir=_FIT_RESULT_DIR)
     os.close(fd)
     rfd, wfd = os.pipe()
     go_r, go_w = os.pipe()
@@ -506,8 +508,7 @@ def _run_fit(fn, args: tuple, kwargs: dict, limit_s: float,
                 pass
             if subreaper_ok:
                 _subreaper_set(bool(previous_subreaper))
-            raise AuditRunError("audit fit handshake failed"
-                                + ("" if ended else "; child end not confirmed")) from None
+            raise _start_error("audit fit handshake failed", ended) from None
     finally:
         try:
             os.close(rfd)
@@ -522,8 +523,7 @@ def _run_fit(fn, args: tuple, kwargs: dict, limit_s: float,
             pass
         if subreaper_ok:
             _subreaper_set(bool(previous_subreaper))
-        raise AuditRunError("audit fit process group could not be created"
-                            + ("" if ended else "; child end not confirmed"))
+        raise _start_error("audit fit process group could not be created", ended)
 
     mm = mmap.mmap(-1, _GUARD_STRUCT.size)
     # Timestamp 0 tells the guard that the fit has not been released yet.
@@ -557,7 +557,7 @@ def _run_fit(fn, args: tuple, kwargs: dict, limit_s: float,
             pass
         if subreaper_ok:
             _subreaper_set(bool(previous_subreaper))
-        return AuditRunError(message + ("" if ended else "; child end not confirmed"))
+        return _start_error(message, ended)
 
     try:
         guard_pid = os.fork()
@@ -750,17 +750,19 @@ def _run_fit(fn, args: tuple, kwargs: dict, limit_s: float,
                 os.kill(guard_pid, signal.SIGKILL)
             except OSError:
                 pass
-    except BaseException:
+    except BaseException as fault:
         # An error of the monitor itself: no fit and no guard may outlive it.
         try:
             os.kill(guard_pid, signal.SIGKILL)
         except OSError:
             pass
-        _end_unconfirmed_fit(pid, reaped=fit_done)
+        ended = _end_unconfirmed_fit(pid, reaped=fit_done)
         try:
             os.unlink(tmp_name)
         except OSError:
             pass
+        if not ended:
+            raise _start_error("audit fit monitor failed", ended) from fault
         raise
     finally:
         try:
@@ -775,7 +777,7 @@ def _run_fit(fn, args: tuple, kwargs: dict, limit_s: float,
             os.unlink(tmp_name)
         except OSError:
             pass
-        raise AuditRunError("audit fit process group termination uncertain")
+        raise AuditEndUncertain("audit fit process group termination uncertain")
     if accounting_failed:
         try:
             os.unlink(tmp_name)
@@ -827,7 +829,9 @@ def _run_fit(fn, args: tuple, kwargs: dict, limit_s: float,
         elif payload[0] == "error":
             name = str(payload[1]) if len(payload) > 1 else "AuditRunError"
             message = str(payload[2]) if len(payload) > 2 else ""
-            if name == "AuditStop":
+            if name == "AuditFitFailed":
+                exc = G6.AuditFitFailed(message)
+            elif name == "AuditStop":
                 exc = G6.AuditStop(message)
             elif name == "AuditBudgetStop":
                 exc = AuditBudgetStop(message)
@@ -836,6 +840,8 @@ def _run_fit(fn, args: tuple, kwargs: dict, limit_s: float,
             else:
                 cls = type(name if name.isidentifier() else "AuditError", (Exception,), {})
                 exc = cls(message)
+            if len(payload) > 3 and payload[3] is not None:
+                exc.stop_class = payload[3]
             result = {"kind": "error", "value": exc, "cpu_seconds": cpu_seconds}
         else:
             try:
@@ -854,6 +860,10 @@ def _run_fit(fn, args: tuple, kwargs: dict, limit_s: float,
 
 class AuditRunError(ValueError):
     """A plan, constants or audit-record refusal."""
+
+
+class AuditEndUncertain(AuditRunError):
+    """The end of a fit could not be confirmed."""
 
 
 def _hex64(value: Any) -> bool:
@@ -1382,6 +1392,9 @@ def _runs_record(runs: Mapping[int, G6.Run], seeds: list[int]) -> list[dict]:
     return out
 
 
+WORKER_FAILURE = "worker_failure"
+
+
 def _receipt_digest(receipt: Mapping[str, Any]) -> str:
     return hashlib.sha256(_canonical_bytes(dict(receipt))).hexdigest()
 
@@ -1396,7 +1409,11 @@ def _receipt_runner(runner: G6.Runner, path: Path) -> G6.Runner:
     def bound(node: str, files: Mapping[str, str], seeds: list[int]) -> list[G6.Run]:
         wanted = [int(s) for s in seeds]
         config = config_sha256(dict(files))
-        runs = list(runner(node, dict(files), list(wanted)))
+        try:
+            runs = list(runner(node, dict(files), list(wanted)))
+        except G6.AuditFitFailed as exc:
+            exc.stop_class = WORKER_FAILURE
+            raise
         if [int(run.seed) for run in runs] != wanted:
             raise G6.AuditStop("the worker returned other seeds than requested")
         out = []
@@ -1666,15 +1683,22 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                 scratch,
                 prepare_cache=lambda nd: _prepare_audit_cache(nd, audit_env["data_caches"]),
                 expected_worker=dict(audit_env["worker"]))
+    scratch.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if scratch.stat().st_mode & 0o077:
+        raise AuditRunError("audit scratch folder is open to others")
     receipts_path = out / RUN_RECEIPTS
     runner = _receipt_runner(runner, receipts_path)
     cache = G6.Cache(out / "cache.jsonl")
     budget_stopped = False
     fits_stopped = False
     cpu_stopped = False
+    halted: str | None = None
 
     def _audit_call(fn, *args, **kwargs):
         nonlocal audit_cpu_used, audit_fits_used, budget_stopped, fits_stopped, cpu_stopped
+        global _FIT_RESULT_DIR
+        if halted is not None:
+            raise AuditRunError("audit is stopped")
         if audit_fits_used >= fits_limit:
             budget_stopped = True
             fits_stopped = True
@@ -1690,6 +1714,8 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
         _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
                          charged_cpu_seconds=reserved_total,
                          whole_audit_repeat_used=repeat_used_flag)
+        begun = time.monotonic()
+        _FIT_RESULT_DIR = str(scratch)
         try:
             outcome = _run_fit_in_group(fn, args, kwargs, reservation,
                                         audit_env["thread_vars"])
@@ -1703,12 +1729,18 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             exc = AuditBudgetStop("audit fit CPU limit reached")
             exc.cpu_limit = True
             raise exc
-        except AuditRunError:
-            audit_cpu_used = min(audit_cpu_limit_seconds, audit_cpu_used + reservation)
+        except BaseException as exc:
+            # No measured use.  A fit has one CPU, so it used at most the time that passed;
+            # one that may still run can use all that is left, and then no repeat is admitted.
+            charge = (remaining_seconds if isinstance(exc, AuditEndUncertain)
+                      else max(reservation, time.monotonic() - begun))
+            audit_cpu_used = min(audit_cpu_limit_seconds, audit_cpu_used + charge)
             _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
                              charged_cpu_seconds=audit_cpu_used,
                              whole_audit_repeat_used=repeat_used_flag)
             raise
+        finally:
+            _FIT_RESULT_DIR = None
         audit_cpu_used += float(outcome["cpu_seconds"])
         _write_fit_state(out, used=audit_fits_used, limit=fits_limit,
                          charged_cpu_seconds=audit_cpu_used,
@@ -1720,14 +1752,24 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
 
     def _audit_config_fits(node: str, config: Mapping[str, Any], seeds: list[int]):
         out_runs: dict[int, Any] = {}
+        config_sha = config_sha256(dict(config))
         for seed in seeds:
             one = _audit_call(G6.audit_config, node, config, (int(seed),), runner, cache)
-            out_runs[int(seed)] = one[int(seed)]
-        config_sha = config_sha256(dict(config))
-        check_run_receipts(receipts_path, {
-            (str(node), config_sha, seed): (run.metric, run.run_sha256)
-            for seed, run in out_runs.items()}, complete=False)
+            run = out_runs[int(seed)] = one[int(seed)]
+            check_run_receipts(receipts_path, {
+                (str(node), config_sha, int(seed)): (run.metric, run.run_sha256)}, complete=False)
         return out_runs
+
+    def _note_stop(exc: BaseException) -> None:
+        """Only a failure that the worker itself reports, fully accounted, lets the audit go on."""
+        nonlocal budget_stopped, cpu_stopped, halted
+        if isinstance(exc, AuditBudgetStop):
+            budget_stopped = True
+            if getattr(exc, "cpu_limit", False) or "CPU" in str(exc):
+                cpu_stopped = True
+        elif not (isinstance(exc, G6.AuditFitFailed)
+                  and getattr(exc, "stop_class", None) == WORKER_FAILURE):
+            halted = halted or _public_error_class(exc)
 
     rows = list(plan_doc["campaigns"])
     groups: "OrderedDict[tuple[str, int], list[Mapping[str, Any]]]" = OrderedDict()
@@ -1746,10 +1788,10 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
         }
 
     for (node, start_seed), group_rows in groups.items():
-        if budget_stopped:
+        if budget_stopped or halted:
             for row in group_rows:
                 rec = campaign_records[(str(row["campaign_id"]), str(row["arm"]))]
-                rec.update({"status": "MISSING", "error": "AuditBudgetStop"})
+                rec.update({"status": "MISSING", "error": halted or "AuditBudgetStop"})
             continue
         first = group_rows[0]
         start_cfg, _ = _plan_configs(first)
@@ -1766,10 +1808,7 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             starts.append(start_record)
         except Exception as exc:  # noqa: BLE001 - record the failed start audit and continue
             full_text = f"{type(exc).__name__}: {exc}"
-            if isinstance(exc, AuditBudgetStop):
-                budget_stopped = True
-                if getattr(exc, "cpu_limit", False) or "CPU" in str(exc):
-                    cpu_stopped = True
+            _note_stop(exc)
             error = _public_error_class(exc)
             _private_error(out, scope="start", error_text=full_text, node=node, start_seed=start_seed)
             failures.append({"scope": "start", "node": node, "start_seed": start_seed, "error": error})
@@ -1782,8 +1821,8 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
             continue
         for row in group_rows:
             rec = campaign_records[(str(row["campaign_id"]), str(row["arm"]))]
-            if budget_stopped:
-                rec.update({"status": "MISSING", "error": "AuditBudgetStop"})
+            if budget_stopped or halted:
+                rec.update({"status": "MISSING", "error": halted or "AuditBudgetStop"})
                 continue
             try:
                 _, final_cfg = _plan_configs(row)
@@ -1819,10 +1858,7 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
                 })
             except Exception as exc:  # noqa: BLE001 - preserve this missing audit record
                 full_text = f"{type(exc).__name__}: {exc}"
-                if isinstance(exc, AuditBudgetStop):
-                    budget_stopped = True
-                    if getattr(exc, "cpu_limit", False) or "CPU" in str(exc):
-                        cpu_stopped = True
+                _note_stop(exc)
                 error = _public_error_class(exc)
                 _private_error(out, scope="campaign", error_text=full_text,
                                campaign_id=rec["campaign_id"], arm=rec["arm"],
@@ -1841,7 +1877,7 @@ def run_audit_plan(plan: Mapping[str, Any] | Path | str, out_dir: Path | str, *,
     if harness_record is not None:
         harness_public = {key: harness_record[key] for key in ("commit", "clean", "pin")}
     records = {
-        "schema": SCHEMA, "status": status, "plan_sha256": digest,
+        "schema": SCHEMA, "status": status, "halted": halted, "plan_sha256": digest,
         "plan_canonical_sha256": hashlib.sha256(_canonical_bytes(plan_doc)).hexdigest(),
         "harness": harness_public,
         "bindings": first_bindings,

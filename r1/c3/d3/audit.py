@@ -67,6 +67,10 @@ class AuditStop(RuntimeError):
     """A pre-declared STOP: the audit record is not the run that was authorised."""
 
 
+class AuditFitFailed(AuditStop):
+    """The worker itself reports that the training run failed."""
+
+
 @dataclass(frozen=True)
 class Run:
     seed: int
@@ -468,10 +472,10 @@ def harness_runner(tmp: Path | str, *, prepare_cache=None, expected_worker: dict
         out = []
         for row in rows:
             metric = row.get("metric")
-            if not row.get("success"):
-                raise AuditStop(f"{node}: audit run failed at seed {row.get('seed')}: {row.get('failure')!r}")
             if row.get("changed_files") is not False:
                 raise AuditStop(f"{node}: audit run changed editable files at seed {row.get('seed')}")
+            if not row.get("success"):
+                raise AuditFitFailed(f"{node}: audit run failed at seed {row.get('seed')}: {row.get('failure')!r}")
             out.append(Run(seed=int(row["seed"]), metric=_check_metric(metric, f"{node} {row.get('seed')}"),
                            run_sha256=_sha256_json(row)))
         return out

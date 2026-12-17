@@ -301,7 +301,7 @@ def test_full_three_arm_walkthrough_exports_and_analysis(tmp_path, monkeypatch):
         def fake_audit_runner(node, files, seeds):
             digest = config_sha256(files)
             if digest == target_digest:
-                raise RuntimeError("planted missing audit")
+                raise G6.AuditFitFailed("planted missing audit")
             base = 1.0 + int(digest[:4], 16) / 65536.0
             return [G6.Run(seed=int(s), metric=base + 0.001 * int(s),
                            run_sha256=hashlib.sha256(f"{digest}:{s}".encode()).hexdigest())
