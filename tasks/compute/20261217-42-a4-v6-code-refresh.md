@@ -17,7 +17,7 @@ Addendum 4 of -39 is accepted: digests, pins difference, clean checkout, 42 of 4
 
 **Rules.** No start, no service, no campaign, no audit on the real roots. No campaign data. Report `reports/20261217-42-…` with evidence and SHA256SUMS; name what each rehearsal part replaces. Report a failed attempt as such. Push as soon as 1 and 2 stand, then 3 and 4.
 
-## Addendum 1 (17 Dec, 10:36 CET)
+## Addendum 1 (17 Dec, 10:35 CET)
 
 **Items 1 and 2 ACCEPTED** (10b7c9bf5): digests, commit and clean state read again on deepthought2, seven changed pin fields, no scientific one.
 
