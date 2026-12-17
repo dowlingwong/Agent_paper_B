@@ -1,0 +1,942 @@
+{
+ "base": "/var/tmp",
+ "host": "deepthought2",
+ "runs": [
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add6-stage-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add6-staging",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200090
+   ],
+   "files_scanned": 612,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add6-v9full-a1",
+   "seed_entries": 17670,
+   "start_min_max": [
+    13000001,
+    13000009
+   ],
+   "test_roster_no_real_seed": true
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 2,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add7-audit-plant-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200010
+   ],
+   "files_scanned": 44,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add7-cd-a2",
+   "seed_entries": 1324,
+   "start_min_max": [
+    13000001,
+    13000001
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200010
+   ],
+   "files_scanned": 27,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add7-exit-desc-a1",
+   "seed_entries": 315,
+   "start_min_max": [
+    13000001,
+    13000001
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200010
+   ],
+   "files_scanned": 27,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add7-exit-desc-a2",
+   "seed_entries": 315,
+   "start_min_max": [
+    13000001,
+    13000001
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200010
+   ],
+   "files_scanned": 27,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add7-exit-desc-a3",
+   "seed_entries": 315,
+   "start_min_max": [
+    13000001,
+    13000001
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add7-exit-fault-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add7-refresh-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add7-staging",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 2,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add8-prior-scope-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-add8-staging",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-guard-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-guard-a2",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-guard-a3",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-guard-work-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-guard-work-a2",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-guard-work-a3",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-p1-work-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-p1plants-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-p3-stage-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-p3-stage-a2",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-p3-staging",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-p3gate-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200090
+   ],
+   "files_scanned": 102,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-p3gate-work-a1",
+   "seed_entries": 3018,
+   "start_min_max": [
+    13000001,
+    13000009
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-p4bretry-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-p4bretry-a2",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-rehearsal-staging",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-ssh-work-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-ssh-work-a2",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-ssh-work-a3",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-ssh-work-a4",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-stage-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-stage-a2",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-staging",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200010
+   ],
+   "files_scanned": 44,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-v8cd-a1",
+   "seed_entries": 1324,
+   "start_min_max": [
+    13000001,
+    13000001
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200090
+   ],
+   "files_scanned": 612,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-v8full-a1",
+   "seed_entries": 17670,
+   "start_min_max": [
+    13000001,
+    13000009
+   ],
+   "test_roster_no_real_seed": true
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200090
+   ],
+   "files_scanned": 612,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-v8full-a2",
+   "seed_entries": 17670,
+   "start_min_max": [
+    13000001,
+    13000009
+   ],
+   "test_roster_no_real_seed": true
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200090
+   ],
+   "files_scanned": 612,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-v8full-a3",
+   "seed_entries": 17670,
+   "start_min_max": [
+    13000001,
+    13000009
+   ],
+   "test_roster_no_real_seed": true
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200090
+   ],
+   "files_scanned": 612,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-v8full-a4",
+   "seed_entries": 17670,
+   "start_min_max": [
+    13000001,
+    13000009
+   ],
+   "test_roster_no_real_seed": true
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-v8full-a5",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-v8refresh-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-v8stage-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-48-v8stage-a2",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200010
+   ],
+   "files_scanned": 22,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-52-c-cd-a1",
+   "seed_entries": 662,
+   "start_min_max": [
+    13000001,
+    13000001
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200010
+   ],
+   "files_scanned": 13,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-52-c-cutoff-a1",
+   "seed_entries": 354,
+   "start_min_max": [
+    13000001,
+    13000001
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    13200001,
+    13200010
+   ],
+   "files_scanned": 17,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-52-c-cutoff-a2",
+   "seed_entries": 368,
+   "start_min_max": [
+    13000001,
+    13000001
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 2,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-52-c-failed-scope-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 2,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-52-c-livecheck-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-52-refresh-a1",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  },
+  {
+   "audit_min_max": [
+    null,
+    null
+   ],
+   "files_scanned": 0,
+   "host": "deepthought2",
+   "in_11_000_001_11_000_056": 0,
+   "in_11_100_001_11_100_427": 0,
+   "in_11_200_001_11_204_830": 0,
+   "run": "/var/tmp/pbc-20261217-52-staging",
+   "seed_entries": 0,
+   "start_min_max": [
+    null,
+    null
+   ],
+   "test_roster_no_real_seed": "absent"
+  }
+ ]
+}
