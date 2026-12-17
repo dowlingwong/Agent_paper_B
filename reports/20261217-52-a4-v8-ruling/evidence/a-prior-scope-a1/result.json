@@ -1,0 +1,73 @@
+{
+ "checks": {
+  "admitted_with_remainder_after_end": {
+   "detail": {
+    "new_records": 1,
+    "rc": 0,
+    "record": {
+     "allowed_audit_seconds": 8.0,
+     "allowed_pair_hours": 0.0022222222222222222,
+     "args": [
+      "test-after-end",
+      "--forecast-digests-commit",
+      "0000000000000000000000000000000000000000:reports/x.json",
+      "--prior-audit-dir",
+      "/var/tmp/pbc-20261217-48-add8-prior-scope-a1/root1/audit/prior-audit"
+     ],
+     "audit_cpu_hours_limit": 0.0022222222222222222,
+     "cut_seconds": 0.0,
+     "host": "deepthought2",
+     "margin_seconds": 0.0,
+     "mode": "audit",
+     "pid": 801850,
+     "prior_audit_dir": "/var/tmp/pbc-20261217-48-add8-prior-scope-a1/root1/audit/prior-audit",
+     "root": "/var/tmp/pbc-20261217-48-add8-prior-scope-a1/root1",
+     "runtime_max_sec": "5",
+     "schema": "paperb_a4_allocation_scope/v1",
+     "script": "/var/tmp/pbc-20261217-48-add8-prior-scope-a1/root1/scripts/run_audit.sh",
+     "seconds": 5.0,
+     "started_epoch": 1797517079.7417452,
+     "started_utc": "2026-12-17T14:17:59Z",
+     "systemd_run": "/usr/bin/systemd-run",
+     "task": "compute/20261217-48",
+     "unit": "pbc-a4-run_audit-20261217T141759Z-801850.scope",
+     "unit_requested": "pbc-a4-run_audit-20261217T141759Z-801850",
+     "used_audit_cpu_seconds": 3.0,
+     "used_before_hours": 3.0
+    },
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "live_scope_active": {
+   "detail": {
+    "state": "active",
+    "unit": "pbc-a4-run_audit-livetest-799643.scope"
+   },
+   "ok": true
+  },
+  "live_scope_ended": {
+   "detail": {
+    "state": "inactive",
+    "unit": "pbc-a4-run_audit-livetest-799643.scope"
+   },
+   "ok": true
+  },
+  "refused_while_earlier_scope_live": {
+   "detail": {
+    "rc": 2,
+    "records": 1,
+    "stderr": "STOP: audit allocation scope refused: earlier run_audit scope is still active: pbc-a4-run_audit-livetest-799643.scope\n"
+   },
+   "ok": true
+  },
+  "unreadable_scope_record_refused": {
+   "detail": {
+    "rc": 2,
+    "stderr": "STOP: audit allocation scope refused: scope record unreadable: allocation-scope-bad.json: JSONDecodeError\n"
+   },
+   "ok": true
+  }
+ },
+ "ok": true
+}
