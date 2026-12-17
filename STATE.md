@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261217-27`: confirmation analysis bound to the sealed audit**, base 1f5781963; then **`-29`: training-exposure map for §4A, precision of §4F P1** | accepted and on main: … -24, -23, -25, -26, -28 (1f5781963) |
+| **Local** | **`local/20261217-27`: confirmation analysis bound to the sealed audit**, base 1f5781963; then **`-32`: independent check of the v5 code (P0)**, then **`-29`: training-exposure map for §4A, precision of §4F P1** | accepted and on main: … -24, -23, -25, -26, -28 (1f5781963) |
 | **Compute** | **`compute/20261217-30`: host-local pair-hour backstop, sealed summary input; then pins, rehearsal and deployment at the Coordinator's commit.** In the background: copy of the Kev fits | accepted: … -24, -27 (final pins at 1f5781963), -26 selector |
 | **Writer** | **idle until §4A evidence or the next card** | accepted: -01 … -05, -07 … -11 (manuscript main 0426662; supplement stays local) |
 | **Science** | §4A pilot v4 REVISE (five points, design and numbers kept); next: v5 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
