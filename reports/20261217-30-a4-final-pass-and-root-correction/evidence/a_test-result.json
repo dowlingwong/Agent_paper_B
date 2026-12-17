@@ -1,0 +1,303 @@
+{
+ "checks": {
+  "02_ignore_term_all_study_procs_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "02_ignore_term_copy_child_local_interpreter": {
+   "detail": {
+    "copied": 4,
+    "ok": true,
+    "python": "/usr/bin/python3",
+    "python_exe": "/usr/bin/python3",
+    "python_real": "/usr/bin/python3.9",
+    "rc": 0,
+    "timeout": false
+   },
+   "ok": true
+  },
+  "02_ignore_term_doc": {
+   "detail": {
+    "job_descendants_remaining": [],
+    "seconds_from_deadline_to_stop": 1.887,
+    "services_remaining": [],
+    "status": "limit_enforced",
+    "trigger": "deadline",
+    "triggered_by": "watchdog"
+   },
+   "ok": true
+  },
+  "02_ignore_term_status": {
+   "detail": "limit_enforced",
+   "ok": true
+  },
+  "02_ignore_term_stop_records": {
+   "detail": [
+    "backstop",
+    "proposer",
+    "sidecar",
+    "watchdog"
+   ],
+   "ok": true
+  },
+  "02_ignore_term_token_procs_gone": {
+   "detail": [],
+   "ok": true
+  },
+  "02_ignore_term_within_reserve": {
+   "detail": {
+    "margin": 3.0,
+    "secs": 1.887
+   },
+   "ok": true
+  },
+  "03_stop_script_hangs_all_study_procs_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "03_stop_script_hangs_copy_child_local_interpreter": {
+   "detail": {
+    "copied": 4,
+    "ok": true,
+    "python": "/usr/bin/python3",
+    "python_exe": "/usr/bin/python3",
+    "python_real": "/usr/bin/python3.9",
+    "rc": 0,
+    "timeout": false
+   },
+   "ok": true
+  },
+  "03_stop_script_hangs_doc": {
+   "detail": {
+    "job_descendants_remaining": [],
+    "seconds_from_deadline_to_stop": 0.87,
+    "services_remaining": [],
+    "status": "limit_enforced",
+    "trigger": "deadline",
+    "triggered_by": "watchdog"
+   },
+   "ok": true
+  },
+  "03_stop_script_hangs_status": {
+   "detail": "limit_enforced",
+   "ok": true
+  },
+  "03_stop_script_hangs_stop_records": {
+   "detail": [
+    "backstop",
+    "proposer",
+    "sidecar",
+    "watchdog"
+   ],
+   "ok": true
+  },
+  "03_stop_script_hangs_token_procs_gone": {
+   "detail": [],
+   "ok": true
+  },
+  "03_stop_script_hangs_within_reserve": {
+   "detail": {
+    "margin": 3.0,
+    "secs": 0.87
+   },
+   "ok": true
+  },
+  "04_root_unavailable_copy_failed_recorded": {
+   "detail": {
+    "copied": 0,
+    "ok": false,
+    "python": "/usr/bin/python3",
+    "python_real": "/usr/bin/python3.9",
+    "rc": 1,
+    "timeout": false
+   },
+   "ok": true
+  },
+  "04_root_unavailable_local_limit": {
+   "detail": {
+    "ok_wait": true,
+    "status": "limit_enforced"
+   },
+   "ok": true
+  },
+  "04_root_unavailable_processes_gone": {
+   "detail": {},
+   "ok": true
+  },
+  "05_watchdog_killed_all_gone": {
+   "detail": {
+    "backstop_gone": true,
+    "services_gone": true,
+    "token": {},
+    "wd_gone": true
+   },
+   "ok": true
+  },
+  "05_watchdog_killed_limit": {
+   "detail": {
+    "status": "limit_enforced",
+    "trigger": "watchdog_lost",
+    "triggered_by": "backstop"
+   },
+   "ok": true
+  },
+  "06_watchdog_frozen_all_gone": {
+   "detail": {
+    "backstop_gone": true,
+    "services_gone": true,
+    "token": {},
+    "wd_gone": true
+   },
+   "ok": true
+  },
+  "06_watchdog_frozen_limit": {
+   "detail": {
+    "status": "limit_enforced",
+    "trigger": "watchdog_heartbeat_stale",
+    "triggered_by": "backstop"
+   },
+   "ok": true
+  },
+  "07_descendant_dead": {
+   "detail": null,
+   "ok": true
+  },
+  "07_descendant_limit": {
+   "detail": {
+    "actions": [
+     "TERM_wrapper",
+     "KILL_wrapper_after_grace"
+    ],
+    "desc_alive": false,
+    "status": "limit_enforced"
+   },
+   "ok": true
+  },
+  "08_backstop_killed_refuses_start": {
+   "detail": {
+    "out": "STOP: service backstop process 2969477 named by /tmp/pbc-20261217-30-final-atest/a-work/08_backstop_killed/service-records/service-start-backstop-2969477-20261217T043612Z.json is not alive\n",
+    "rc": 1
+   },
+   "ok": true
+  },
+  "09_foreign_survives": {
+   "detail": {
+    "foreign_alive": true,
+    "status": "limit_enforced",
+    "token_gone": true
+   },
+   "ok": true
+  },
+  "10_missing_token_refused": {
+   "detail": {
+    "out": "STOP: A4_ALLOCATION_TOKEN is missing\n",
+    "rc": 1
+   },
+   "ok": true
+  },
+  "10_old_token_refused": {
+   "detail": {
+    "out": "STOP: A4_ALLOCATION_TOKEN differs from the running allocation\n",
+    "rc": 1
+   },
+   "ok": true
+  },
+  "10_stale_token_removed_and_replaced": {
+   "detail": {
+    "token_len": 64
+   },
+   "ok": true
+  },
+  "11_hanging_scan_survivors_and_known_gone": {
+   "detail": {
+    "gone": true,
+    "helper_alive": true,
+    "status": "survivors",
+    "survivors": [
+     {
+      "pid": null,
+      "scan_error": "scan_timeout",
+      "state": "unknown"
+     }
+    ],
+    "trigger": "watchdog_lost"
+   },
+   "ok": true
+  },
+  "backstop_start_record_token_digest": {
+   "detail": "769ad8453f7a082e8647979132982e6bc84f5b199f1f0455b77bd3cd70addc09",
+   "ok": true
+  },
+  "local_copies_present": {
+   "detail": null,
+   "ok": true
+  },
+  "local_dir_on_local_disk": {
+   "detail": null,
+   "ok": true
+  },
+  "local_dir_private": {
+   "detail": "0o700",
+   "ok": true
+  },
+  "local_interpreter_recorded_and_used": {
+   "detail": {
+    "bp_exe": "/usr/bin/python3.9",
+    "exe_ok": true,
+    "li": {
+     "path": "/usr/bin/python3",
+     "real_path": "/usr/bin/python3.9",
+     "sha256": "f971a54458b18cac8b6766c158a91af4d2f773eac04ada010204a2162d96a55d"
+    },
+    "wd_exe": "/usr/bin/python3.9"
+   },
+   "ok": true
+  },
+  "normal_all_procs_gone": {
+   "detail": null,
+   "ok": true
+  },
+  "normal_no_limit_file": {
+   "detail": null,
+   "ok": true
+  },
+  "normal_started": {
+   "detail": null,
+   "ok": true
+  },
+  "normal_stop_rc": {
+   "detail": {
+    "err": "",
+    "rc": 0
+   },
+   "ok": true
+  },
+  "normal_stop_records_four": {
+   "detail": {
+    "backstop": 1,
+    "proposer": 1,
+    "sidecar": 1,
+    "watchdog": 1
+   },
+   "ok": true
+  },
+  "service_env_has_token": {
+   "detail": null,
+   "ok": true
+  },
+  "start_records_four": {
+   "detail": [
+    "backstop",
+    "proposer",
+    "sidecar",
+    "watchdog"
+   ],
+   "ok": true
+  },
+  "token_file_private": {
+   "detail": null,
+   "ok": true
+  }
+ },
+ "ok": true
+}

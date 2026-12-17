@@ -1,0 +1,16 @@
+/work/dwong/pbc-20261216-19-a4/scripts/allocation_common.py: OK
+/work/dwong/pbc-20261216-19-a4/scripts/resume_after_stop.sh: OK
+/work/dwong/pbc-20261216-19-a4/scripts/allocation_backstop.py: OK
+/work/dwong/pbc-20261216-19-a4/pins-full.json: OK
+/work/dwong/pbc-20261216-19-a4/lease_runner.py: OK
+/work/dwong/pbc-20261216-19-a4/a4_job.py: OK
+/work/dwong/pbc-20261216-19-a4/scripts/make_publication_list.sh: OK
+/work/dwong/pbc-20261216-19-a4/scripts/run_audit.sh: OK
+/work/dwong/pbc-20261216-19-a4/pins-first-pair.json: OK
+/work/dwong/pbc-20261216-19-a4/scripts/start_first_pair.sh: OK
+/work/dwong/pbc-20261216-19-a4/scripts/pair_hours_watchdog.py: OK
+/work/dwong/pbc-20261216-19-a4/scripts/run_blinded_summary.sh: OK
+/work/dwong/pbc-20261216-19-a4/scripts/start_services.sh: OK
+/work/dwong/pbc-20261216-19-a4/scripts/stop_services.sh: OK
+/work/dwong/pbc-20261216-19-a4/a4_start_check.py: OK
+/work/dwong/pbc-20261216-19-a4/scripts/start_continuation.sh: OK

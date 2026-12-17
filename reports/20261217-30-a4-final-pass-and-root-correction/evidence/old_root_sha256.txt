@@ -1,0 +1,16 @@
+05230c4e930f9c544cfef9b5b8c86cc10bd6db3afda6adc11bde9564579ca25d  /work/dwong/pbc-20261216-19-a4/scripts/allocation_common.py
+2262c887006401b715b0509343131606c09b64671d67cd4997fa8014e4595b30  /work/dwong/pbc-20261216-19-a4/scripts/resume_after_stop.sh
+2e7545f4ad652734686e6c8146e72091cafadb17e31c87cf59266734e8c8267f  /work/dwong/pbc-20261216-19-a4/scripts/allocation_backstop.py
+31ebfa564e2823bdce5ca0f877ad120dca7c3e0d089eda2486a9cecd9cfe4884  /work/dwong/pbc-20261216-19-a4/pins-full.json
+409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26  /work/dwong/pbc-20261216-19-a4/lease_runner.py
+41f577c604ed35d4060943e750d42ac2a18f90238e27832c90a8441eb91c0d92  /work/dwong/pbc-20261216-19-a4/a4_job.py
+4e66dbc9e2e63c3a148183582cd30a6a6ed4551f3009367d082bd176fd8df972  /work/dwong/pbc-20261216-19-a4/scripts/make_publication_list.sh
+58f4003b8a8a3c570ccd2e612433aa10d6b6f827a13de16389adbce65bb95127  /work/dwong/pbc-20261216-19-a4/scripts/run_audit.sh
+605db84c047d39edc23b5a63a0fd6f081dd3ad6ae741d0e0340176906166820d  /work/dwong/pbc-20261216-19-a4/pins-first-pair.json
+7a92009e459603da16dd4e08c810735c8d1bc987daa828c8fbc5c656a13ec3f1  /work/dwong/pbc-20261216-19-a4/scripts/start_first_pair.sh
+80c9d40e11f3468f25b1284a8687d4b95cbaa85ff9e50a079a5a75e1d05b92db  /work/dwong/pbc-20261216-19-a4/scripts/pair_hours_watchdog.py
+a9be1e6df98c19b3672a6bfcb1040f02c3796a471853dc9067d13c2f0ae28c23  /work/dwong/pbc-20261216-19-a4/scripts/run_blinded_summary.sh
+c9eb3b362ed01230a644da1a143c0f8543ed8e34242e7a7b0673e26e1e16ecfe  /work/dwong/pbc-20261216-19-a4/scripts/start_services.sh
+e11039888209eb048f4665849e57f4b42a5b8d8c64ce8b63d619cf6029619dc1  /work/dwong/pbc-20261216-19-a4/scripts/stop_services.sh
+e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124  /work/dwong/pbc-20261216-19-a4/a4_start_check.py
+f37212734c52ecfb7bd4908fb492a139906a25c9324fb30a37d1338df58d14f1  /work/dwong/pbc-20261216-19-a4/scripts/start_continuation.sh

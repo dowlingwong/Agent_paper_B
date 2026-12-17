@@ -1,0 +1,14 @@
+{
+ "admissible_count": 112,
+ "first_pair_ids": [
+  "digits_mlp__s11000001:F",
+  "digits_mlp__s11000001:X"
+ ],
+ "free_bytes": 18623758336,
+ "free_entries": 36374100,
+ "launch_wrapper_sha256": "d48c928153d417b78bcc02537d2238a6364d4d5cdc574e3cd4b3c49bb2659e1b",
+ "lease_runner_sha256": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
+ "pins_first_pair_sha256": "c047cae32a5ebeacfa83a0965e94eb56c56e1b3e528dbb53ebb7a640512b0b49",
+ "pins_full_sha256": "c02c268c599191ec07a4245a968255f6d09c1c8c5f46bddc024901d246322312",
+ "root": "/work/dwong/pbc-20261216-19-a4"
+}
