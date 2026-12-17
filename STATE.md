@@ -1,4 +1,4 @@
-# State — 16 Dec 2026 · RUNNING under the owner restart · research `main` 48570821f · Coordinator 76a2b79d
+# State — 16 Dec 2026 · RUNNING under the owner restart · research `main` 1f5781963 · Coordinator 76a2b79d
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261217-27`: confirmation analysis bound to the sealed audit**, base 1f5781963; then **`-29`: training-exposure map for §4A, precision of §4F P1** | accepted and on main: … -24, -23, -25, -26 (48570821f); -28 accepted, suite of 1f5781963 run by the Coordinator |
+| **Local** | **`local/20261217-27`: confirmation analysis bound to the sealed audit**, base 1f5781963; then **`-29`: training-exposure map for §4A, precision of §4F P1** | accepted and on main: … -24, -23, -25, -26, -28 (1f5781963) |
 | **Compute** | **`compute/20261217-27`: final pins, rehearsal, deployment at 1f5781963, receipts for v4**; copy of the 27 Kev fits (running, 11 of 27) | accepted: … -27 parts 1 and 2 (rehearsals a3, a4 PASS), -26 selector third run DONE; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
 | **Writer** | **`writer/20261217-11`: L1 and M1 text under the ruling**. Next: §4A | accepted: -01 … -05, -07 … -10 (manuscript main f696855; supplement stays local) |
 | **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 03:55 — research main 1f5781963: the §4A pilot code is final.** Full suite 127 failed, 5,478 passed, 56 errors: 0 new failing IDs; 9 of the 192 known ones (T1 TASL host tests) pass in this run, cause not examined, not part of §4A. D8 ok. Log sha256 aff9c052. Stage v4 waits only for the deployment report and receipts of compute -27.
 
 **17 Dec 03:38 — L1/M1 read by Science: ACCEPT, support limited.** The Coordinator recomputed the selector exactly and found that 56 % of its held-out rows repeat a labelled training edit in the same configuration (the registered gate had excluded such repeats). On the 940 other rows Kev forecasts better than history-only (RPS −0.0047 [−0.0062, −0.0032]); one-step utility is negative and its gain over history-only not resolved. §4F P1 is to be prepared, not launched. §4A pilot unchanged; a training-exposure map is frozen before the confirmation. Writer -10 merged (f696855). Cards writer -11, local -29.
 

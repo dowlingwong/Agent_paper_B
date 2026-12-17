@@ -75,3 +75,5 @@ The final code commit is **`1f57819631e07cd12033944f55b080d846f3c295`** (branch 
 4. Table of all digests, old to new. Then I send v4 to Science.
 
 The copy of the Kev fits goes on in the background.
+
+**Coordinator, 17 Dec 03:56: `1f57819631e07cd12033944f55b080d846f3c295` is research main** (suite: 0 new failing IDs, D8 ok). Nothing about the commit changes. Finish items 1 to 4 above.
