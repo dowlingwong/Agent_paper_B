@@ -32,13 +32,13 @@ Donor support fails by counts alone: fine map 10 of 24 reachable cells and 14 of
 
 **Found by us since v4**, by an independent check of the new code (local -32), all before any launch:
 - The first version of the pair check would have stopped clean pairs with a rejected edit. Fixed as in row 1.
-- The limit on manager requests was tied to a method the harness does not call, so it never acted inside a campaign. The released cap of 80 per campaign did. Now every request is checked before it is sent and charged, failed attempts included.
+- The limit on manager requests was tied to a method the harness does not call, so it never acted inside a campaign. The released cap of 80 per campaign did. Now every request is checked before it is sent and charged; when a request fails for good, each of its attempts is charged. The harness may repeat a request after a transport error, at most three attempts; if a later one succeeds, the request counts once. The time of every attempt counts as pair-hours, which is the binding ceiling.
 - Run and request counts from the two records did not agree after a skip, a rejected edit, a verification or a lost proposer, so the one approved retry after a lost service would have been refused every time. They agree now; a lost proposer was played through.
 - CPU accounting on macOS had the wrong time unit. Production runs on Linux, which was not affected.
 
 Full suite at the pinned commit: 127 failed, 5,503 passed, 169 skipped, 56 errors; every failing test was failing before (known base list of 192, 9 of them pass now), none is new. Log sha256 07777515581bbe3c642a352ad3162b738688daa539c3a9ecf8b39412ab3f34f3.
 
-Kept as you accepted: branch F and X, reduced X, first pair, centring, equal-task weights, deletion check, sizing rule, forecast publication before the first audit fit. Failures and superseded digests are listed in the receipts.
+Kept as you accepted: branch F and X, reduced X, first pair, centring, equal-task weights, deletion check, sizing rule, forecast publication before the first audit fit. Failed attempts of the engineering work and superseded digests are kept in the Compute reports of 16 and 17 Dec.
 
 ## 4. Pins
 
