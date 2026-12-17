@@ -31,3 +31,7 @@ Part B as written. Start its full suite only after 15:05: mine is running on thi
 
 1. A2 as written, read-only: you report, I alone change `a4_audit_runner.py`. For each finding give the trigger, whether the real worker, harness and proposals can reach it, the consequence, and the smallest remedy. A case that needs a worker or a kernel that lies is advice, not a blocker. Compute adds a kernel cutoff for the whole audit (its addendum 7), so a gap in the scan can no longer exceed the allowance.
 2. Part B is confirmation work and waits behind §4A. If your full suite is already running, let it end and report it; start no other suite before the pilot runs.
+
+## Coordinator, 14:58 CET: A2 (f1e7e9457) accepted, no change of the candidate
+
+No escape from tree or count in 55 runs, 250 normal fits on a busy host without a false stop. Your one case (a process of the runner that is not part of the fit) is advice: the pilot calls the runner from `a4_job.py`, not from its own command line, so I checked that file and the launch wrapper too. They start children only with `subprocess.run` and `check_output`, which wait for the end, and no thread; nothing else lives below the runner while a fit runs. The remedy (all descendants at the start in `not_fit`) goes into the confirmation code with your part B, not into the pilot.
