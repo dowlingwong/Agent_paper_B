@@ -52,3 +52,13 @@ Deliver the two files with before and after of each plant as soon as they stand,
 **Addendum 3 ACCEPTED** (bf46bdc13): both diffs read line by line, callers of the changed process functions checked, plants before and after. Good work on the fresh pair check inside the gate.
 
 Next, once I name the merged commit here (full suite and an independent check are running): one refresh of both roots to that commit with your four files, pins, prep and wrapper checks, then the full rehearsal and the runs (a), (b), (c) again on deepthought2, in one report. Prepare everything that does not need the commit now: the refresh script, the test scripts with your new plants included, the new gate in the complete and in the incomplete case. In (b) add a pair in which one arm is stopped by the controller. No start, no refresh of the roots before the commit is named.
+
+## Addendum 5 (17 Dec, 11:57 CET) · P0 · commit named, go
+
+**Commit: 37c2a3100ae38a81c36655b3a7821de93fb7aebc** (`origin/main`). Against 137dadabd the pilot code changes in two files: `r1/c3/a4_pair_check.py`, `r1/c3/a4_audit_runner.py`. Deploy with it `a4_job.py` c60630f6…, `allocation_common.py` 08ec6b13…, `allocation_backstop.py` ac36b7a4…, `pair_hours_watchdog.py` f04ae85c….
+
+1. Roots A and B in place: `src` to that commit (clean), the four files, `code_commit` in both pin files and what derives from it, `final_sha256.txt`. Field difference against the v6 pins; keep the v6 pin files as evidence. Prep and wrapper checks. **Push this part first.**
+2. One scripted rehearsal on deepthought2 from a staging copy of root A as it then stands: all 112 campaigns through `a4_job.py`, first pair, continuation, forecast digests, audit with the new gate, seal, summary, copy to B; once complete (N comes out) and once with one arm missing (refused before the first fit). With it: a pair with a controller stop in one arm; watchdog lost with environment and metadata unreadable; one normal service start and stop with the new scripts.
+3. One real-worker first pair and one audit start with the real fit function, metric scan as before.
+
+Science asked for **no** further rehearsal with the loaded model: none. No start on the real roots. Nothing beyond this list; a failed attempt is reported as such, with the output kept.

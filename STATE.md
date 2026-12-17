@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`-46`: independent attack on ae007a759 and on compute's scripts (P0)**; `-43` paused | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920) |
-| **Compute** | **`-42` addendum 4: prepare the refresh and the rehearsal for v7; the commit follows** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4, -42 items 1 to 4 and addendum 3 |
+| **Local** | **`-46`: independent attack on ae007a759 and on compute's scripts (P0)**; then `-47` (three corrections to -43) | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920) |
+| **Compute** | **`-42` addendum 5: refresh of both roots to 37c2a3100, then the scripted rehearsal for v7** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4, -42 items 1 to 4 and addendum 3 |
 | **Writer** | no card: waits for the §4A pilot | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
 | **Science** | idle; next: §4A pilot v7 | §4A pilot v1 … v6 REVISE; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 11:57 — code for v7 merged: main 37c2a3100** (ae007a759, points 2 and 5). Full suites in the same environment: change 95 failed and 29 errors, base 94 and 29. The one extra, `test_t1_tasl_crosscheck::test_default_part_on_both_hosts_seal_and_compare`, met the lock file `~/r1_locks/gpu0.lock` held by another suite at the same time; alone it passes three times on each side. Linux: 16 of 16 new tests, 134 passed and 1 skipped in the three existing files. Local had delivered a second implementation (8ce1b3549) meanwhile: not merged, because it refuses every pair with an incomplete arm and so blocks a Science CONTINUE; its plants agree with ours for completed arms, its CPU plants pass on our code. local -43 read: three corrections, card -47. Handled tips: compute bf46bdc13, local 1b03c67a2, writer ee14327b9.
 
 **17 Dec 11:35 — v6 ruling worked off in code.** compute bf46bdc13 (-42 addendum 3, points 3 and 4) accepted after reading both diffs. Points 2 and 5 written by the Coordinator because local was bound by a suite: branch coord-20261217-46-a4-v6-points, ae007a759; 142 tests pass on the Mac; on Linux the old fit function used 7.3 CPU-s at a limit of 1.0, the new one stayed inside. Running: full suites of the change and of its base (Mac, full_s46new.log, full_s46base.log), complete Linux tests (deepthought, /work/dwong/pbc-20261217-46b-coord). Next: local's attack, merge, refresh, rehearsal, v7. Handled tips: compute bf46bdc13, local e9e6f0ea0, writer ee14327b9.
 
