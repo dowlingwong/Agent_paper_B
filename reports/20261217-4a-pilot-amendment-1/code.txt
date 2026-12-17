@@ -1,0 +1,145 @@
+##### lease_runner.diff
+--- /private/tmp/claude-501/s/685414089529/scratchpad/live/lease_runner.py	2026-12-17 16:20:29
++++ /private/tmp/claude-501/s/685414089529/scratchpad/dep10/lease_runner.py	2026-12-17 17:25:22
+@@ -132,6 +132,37 @@
+         app_rows.append({"gpu_uuid": uuid, "pid": int(pid), "process_name": pname,
+                          "used_memory_mib": int(used.split()[0])})
+     return {"gpus": rows, "apps": app_rows}
++
++
++def own_service_memory(service_dir, snap):
++    """MiB that the proposer and the sidecar of this root hold, by card.
++
++    Only a process that a start record of this root names, with the same start time and
++    still alive, and the processes below it count.  Everything else is another user's.
++    """
++    own = {}
++    parent = {}
++    for stat in Path("/proc").glob("[0-9]*/stat"):
++        try:
++            fields = stat.read_text().rsplit(")", 1)[1].split()
++        except (OSError, IndexError):
++            continue
++        parent[int(stat.parent.name)] = int(fields[1])
++    roots = set()
++    for service in ("proposer", "sidecar"):
++        for path in Path(service_dir).glob(f"service-start-{service}-*.json"):
++            doc = json.loads(path.read_text())
++            if doc["pid"] in parent and proc_start_ticks(doc["pid"]) == doc["start_ticks"]:
++                roots.add(doc["pid"])
++    for app in snap["apps"]:
++        pid = app["pid"]
++        seen = set()
++        while pid in parent and pid not in roots and pid not in seen:
++            seen.add(pid)
++            pid = parent[pid]
++        if pid in roots:
++            own[app["gpu_uuid"]] = own.get(app["gpu_uuid"], 0) + app["used_memory_mib"]
++    return own
+ 
+ 
+ def lease_probe(path):
+@@ -403,8 +434,13 @@
+             return 78
+     p = snap["gpus"][prop_uuid]
+     s = snap["gpus"][side_uuid]
+-    if p["free_mib"] < prop_floor or s["free_mib"] < side_floor:
+-        print(f"STOP: free memory below pinned floors: proposer {p['free_mib']}<{prop_floor} sidecar {s['free_mib']}<{side_floor}",
++    # The floors are what the services need before they start.  Once they run, what they
++    # hold themselves counts as available; the batch checks the floors for a running pair.
++    own = own_service_memory(record_dir.parent / "service-records", snap)
++    prop_have = p["free_mib"] + own.get(prop_uuid, 0)
++    side_have = s["free_mib"] + own.get(side_uuid, 0)
++    if prop_have < prop_floor or side_have < side_floor:
++        print(f"STOP: free memory below pinned floors: proposer {prop_have}<{prop_floor} sidecar {side_have}<{side_floor}",
+               file=sys.stderr)
+         return 78
+     if expected_campaign_model and p["name"] != expected_campaign_model:
+@@ -487,6 +523,8 @@
+             "lease_wrapper_start_ticks": proc_start_ticks(os.getpid()),
+             "lease_started_utc": started,
+             "lease_record_schema": SCHEMA_WRAPPER,
++            "own_services_memory_mib": {"proposer_card": own.get(prop_uuid, 0),
++                                        "sidecar_card": own.get(side_uuid, 0)},
+             "required_memory_mib": prop_floor,
+             "required_sidecar_memory_mib": side_floor,
+         })
+
+##### pins.diff
+--- /private/tmp/claude-501/s/685414089529/scratchpad/live/pins-full.json	2026-12-17 16:20:30
++++ /private/tmp/claude-501/s/685414089529/scratchpad/dep10/pins-full.json	2026-12-17 17:26:25
+@@ -420,7 +420,7 @@
+  "lease_record_dir": "/var/tmp/pbc-20261217-39-a4/lease-records",
+  "lease_runner": {
+   "path": "/var/tmp/pbc-20261217-39-a4/lease_runner.py",
+-  "sha256": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596"
++  "sha256": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198"
+  },
+  "lease_scope": "deepthought2 L40S card 0 proposer / card 1 sidecar; Paper B \u00a74A own-job flock lease",
+  "limits": {
+--- /private/tmp/claude-501/s/685414089529/scratchpad/live/pins-first-pair.json	2026-12-17 16:20:30
++++ /private/tmp/claude-501/s/685414089529/scratchpad/dep10/pins-first-pair.json	2026-12-17 17:26:25
+@@ -310,7 +310,7 @@
+  "lease_record_dir": "/var/tmp/pbc-20261217-39-a4/lease-records",
+  "lease_runner": {
+   "path": "/var/tmp/pbc-20261217-39-a4/lease_runner.py",
+-  "sha256": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596"
++  "sha256": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198"
+  },
+  "lease_scope": "deepthought2 L40S card 0 proposer / card 1 sidecar; Paper B \u00a74A own-job flock lease",
+  "limits": {
+
+##### test_a4_lease_memory.py
+"""Compute -45, first start: the memory floor must count what our own running services hold, and nothing else."""
+import importlib.util, json, os, subprocess, sys
+from pathlib import Path
+import pytest
+spec = importlib.util.spec_from_file_location("lease_t", Path(os.environ["DEP"]) / "lease_runner.py")
+L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L)
+pytestmark = pytest.mark.skipif(not Path("/proc/self/stat").exists(), reason="needs /proc")
+
+@pytest.fixture
+def root(tmp_path):
+    (tmp_path / "service-records").mkdir()
+    kids = [subprocess.Popen(["sh", "-c", "sleep 60 & echo $!; wait"], stdout=subprocess.PIPE, text=True) for _ in range(2)]
+    below = [int(k.stdout.readline()) for k in kids]
+    yield tmp_path, [k.pid for k in kids], below
+    for p in below + [k.pid for k in kids]:
+        try: os.kill(p, 9)
+        except ProcessLookupError: pass
+    for k in kids: k.wait()
+
+def record(root, service, pid, ticks=None):
+    doc = {"pid": pid, "start_ticks": ticks or L.proc_start_ticks(pid)}
+    (root / "service-records" / f"service-start-{service}-{pid}-x.json").write_text(json.dumps(doc))
+
+def snap(*apps): return {"apps": [{"gpu_uuid": g, "pid": p, "used_memory_mib": m} for g, p, m in apps]}
+
+def test_own_services_and_their_children_count_others_do_not(root):
+    r, (prop, side), (prop_child, _) = root
+    record(r, "proposer", prop); record(r, "sidecar", side); record(r, "watchdog", os.getpid())
+    s = snap(("A", prop, 100), ("A", prop_child, 7), ("A", os.getpid(), 5000), ("A", 999999999, 3000), ("B", side, 40))
+    assert L.own_service_memory(r / "service-records", s) == {"A": 107, "B": 40}
+
+def test_no_record_reused_pid_or_dead_service_counts_nothing(root):
+    r, (prop, side), _ = root
+    s = snap(("A", prop, 100), ("B", side, 40))
+    assert L.own_service_memory(r / "service-records", s) == {} and L.own_service_memory(r / "none", s) == {}
+    record(r, "proposer", prop, ticks=1); record(r, "sidecar", 999999999, ticks=1)
+    assert L.own_service_memory(r / "service-records", s) == {}
+
+@pytest.mark.parametrize("others,ok", [(0, True), (9000, False)])
+def test_floor_as_at_the_real_start(root, others, ok, monkeypatch, capsys):
+    r, (prop, side), _ = root
+    record(r, "proposer", prop); record(r, "sidecar", side)
+    gpus = {u: {"index": i, "uuid": u, "name": "L40S", "total_mib": 46068, "free_mib": f, "driver": "d"} for i, (u, f) in enumerate((("A", 10611 - others), ("B", 23386)))}
+    monkeypatch.setattr(L, "nvidia_snapshot", lambda: {"gpus": gpus, **snap(("A", prop, 21560), ("B", side, 8688))})
+    (r / "pins.json").write_text(json.dumps({"memory": {"proposer_gpu_uuid": "A", "sidecar_gpu_uuid": "B", "proposer_min_free_mib": 23608, "sidecar_min_free_mib": 11390}}))
+    (r / "observed.json").write_text('{"lease": false, "proposer_model": "m", "model": "L40S"}')
+    rc = L.main(["--pins", str(r / "pins.json"), "--observed", str(r / "observed.json"), "--lock-dir", str(r / "locks"), "--record-dir", str(r / "lease-records"), "--job-id", "t", "--", "true"])
+    running = list((r / "lease-records").glob("lease-running-*"))
+    if ok:
+        assert rc == 0 and json.loads(running[0].read_text())["own_services_memory_mib"] == {"proposer_card": 21560, "sidecar_card": 8688}
+    else:
+        assert rc == 78 and not running and "below pinned floors" in capsys.readouterr().err
+
