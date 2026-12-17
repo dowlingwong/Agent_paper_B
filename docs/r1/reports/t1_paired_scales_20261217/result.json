@@ -1,0 +1,123 @@
+{
+  "decisions_row": "R1-T1-FEAT-DECISIONS",
+  "nodes": {
+    "mlab_cifar10": {
+      "assembly_sha256": "e4056710beff92b4e0628372831632c9a54d070be1c41497e990eb45924236dd",
+      "d21_qualifies": false,
+      "delta_n": 0.00531567114724556,
+      "n_edits": 4,
+      "n_material_edits": 4,
+      "runs_copy": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/runs.jsonl",
+      "runs_sha256": "1f56c0681d3a6cbd8005b3ee45da4ef2680d9354c869a0d16433b72afc971385",
+      "scale_from": "material edits",
+      "sigma_joint": 0.018578266872881336,
+      "sigma_node": 0.02126268458898224,
+      "summary": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+      "summary_sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+    },
+    "mlab_imdb": {
+      "assembly_sha256": "e4056710beff92b4e0628372831632c9a54d070be1c41497e990eb45924236dd",
+      "d21_qualifies": false,
+      "delta_n": 0.002,
+      "n_edits": 4,
+      "n_material_edits": 2,
+      "runs_copy": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/runs.jsonl",
+      "runs_sha256": "1f56c0681d3a6cbd8005b3ee45da4ef2680d9354c869a0d16433b72afc971385",
+      "scale_from": "material edits",
+      "sigma_joint": 0.0064248941133544036,
+      "sigma_node": 0.003978323446012868,
+      "summary": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+      "summary_sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+    },
+    "mlab_ogbn_arxiv": {
+      "assembly_sha256": "e4056710beff92b4e0628372831632c9a54d070be1c41497e990eb45924236dd",
+      "d21_qualifies": false,
+      "delta_n": 0.015550695541461141,
+      "n_edits": 4,
+      "n_material_edits": 4,
+      "runs_copy": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/runs.jsonl",
+      "runs_sha256": "1f56c0681d3a6cbd8005b3ee45da4ef2680d9354c869a0d16433b72afc971385",
+      "scale_from": "material edits",
+      "sigma_joint": 0.06196111851205978,
+      "sigma_node": 0.062202782165844565,
+      "summary": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+      "summary_sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+    },
+    "mlgym_breakout_minatar": {
+      "assembly_sha256": "e4056710beff92b4e0628372831632c9a54d070be1c41497e990eb45924236dd",
+      "d21_qualifies": true,
+      "delta_n": 2.2300544113856704,
+      "n_edits": 4,
+      "n_material_edits": 3,
+      "runs_copy": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/runs.jsonl",
+      "runs_sha256": "1f56c0681d3a6cbd8005b3ee45da4ef2680d9354c869a0d16433b72afc971385",
+      "scale_from": "material edits",
+      "sigma_joint": 7.7516153743556515,
+      "sigma_node": 8.438601792785187,
+      "summary": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+      "summary_sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+    },
+    "mlgym_cifar10": {
+      "assembly_sha256": "e4056710beff92b4e0628372831632c9a54d070be1c41497e990eb45924236dd",
+      "d21_qualifies": false,
+      "delta_n": 0.002340481202073692,
+      "n_edits": 4,
+      "n_material_edits": 4,
+      "runs_copy": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/runs.jsonl",
+      "runs_sha256": "1f56c0681d3a6cbd8005b3ee45da4ef2680d9354c869a0d16433b72afc971385",
+      "scale_from": "material edits",
+      "sigma_joint": 0.01037016941969144,
+      "sigma_node": 0.009361924808294769,
+      "summary": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+      "summary_sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+    },
+    "mlgym_fmnist": {
+      "assembly_sha256": "e4056710beff92b4e0628372831632c9a54d070be1c41497e990eb45924236dd",
+      "d21_qualifies": false,
+      "delta_n": 0.002,
+      "n_edits": 4,
+      "n_material_edits": 4,
+      "runs_copy": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/runs.jsonl",
+      "runs_sha256": "1f56c0681d3a6cbd8005b3ee45da4ef2680d9354c869a0d16433b72afc971385",
+      "scale_from": "material edits",
+      "sigma_joint": 0.0040357128669948296,
+      "sigma_node": 0.004375999475774913,
+      "summary": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+      "summary_sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+    },
+    "mlgym_houseprice": {
+      "assembly_sha256": "e4056710beff92b4e0628372831632c9a54d070be1c41497e990eb45924236dd",
+      "d21_qualifies": true,
+      "delta_n": 2136.353423592531,
+      "n_edits": 4,
+      "n_material_edits": 2,
+      "runs_copy": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/runs.jsonl",
+      "runs_sha256": "1f56c0681d3a6cbd8005b3ee45da4ef2680d9354c869a0d16433b72afc971385",
+      "scale_from": "material edits",
+      "sigma_joint": 12042.88012945658,
+      "sigma_node": 7353.613578700223,
+      "summary": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+      "summary_sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+    },
+    "mlgym_titanic": {
+      "assembly_sha256": "b4c90ec6a622dcd4c762ff0504751f85dde45fe5421fbb4780a61c5f565af077",
+      "d21_qualifies": false,
+      "delta_n": 0.00377943103785771,
+      "n_edits": 4,
+      "n_material_edits": 0,
+      "runs_copy": "docs/r1/reports/g5_rel_t1_g1b_20261128/x/runs.jsonl",
+      "runs_sha256": "c23dec91a97cc04f3fb51e15d6248833dfa536a56cf7fda7d75713d82d6808a7",
+      "scale_from": "all edits",
+      "sigma_joint": 0.026066300845450183,
+      "sigma_node": 0.01511772415143084,
+      "summary": "docs/r1/reports/g5_rel_t1_g1b_20261128/x/summary.json",
+      "summary_sha256": "67355b668aad1d930814b51e91ccd76620bdad349516d7d630a467d884feaa10"
+    }
+  },
+  "rule": "sigma_node: dataset.noise_table's definition (median sd_joint over material edits, over all edits with an sd if none is material; e1_report's material) on the REL-T1-G1B copy of the node's G.1b runs.jsonl, as g5_assemble.noise_by_node gives it to the table (D6-sigma B); delta_n: D18, max(0.002, 0.25 x median over edits of the joint paired sd), unscaled (PRE-DELTA A); sigma_joint: the G.1b summary's, disclosure only",
+  "status": "engineering descriptive (no test, no verdict)",
+  "train_dev_row": {
+    "decision_sha256": "554cb59a595d0d1d93d6e145ed19d974c683d9d32f9de55007cf5304671b9e18",
+    "row_id": "R1-T1-LABELS-UNSEAL"
+  }
+}
