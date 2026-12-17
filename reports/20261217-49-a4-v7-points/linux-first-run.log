@@ -1,0 +1,76 @@
+ M r1/c3/a4_audit_runner.py
+ M r1/tests/test_a4_v40_independent.py
+?? r1/tests/test_a4_v8_points.py
+ M r1/tests/test_a4_v40_independent.py
+?? r1/tests/test_a4_v8_points.py
+== new: r1/tests/test_a4_v8_points.py
+hidden child denied, 3 looks lost: independent 0.136 of 1.0 CPU-s, ended after 0.17 s
+.hidden child absent, 3 looks lost: independent 0.141 of 1.0 CPU-s, ended after 0.17 s
+.hidden child truncated, 3 looks lost: independent 0.149 of 1.0 CPU-s, ended after 0.17 s
+.hidden child denied, 2 looks lost: independent 0.724 of 1.0 CPU-s, ended after 0.75 s
+.hidden child absent, 2 looks lost: independent 0.722 of 1.0 CPU-s, ended after 0.74 s
+.hidden child truncated, 2 looks lost: independent 0.717 of 1.0 CPU-s, ended after 0.73 s
+.child left out of the listing: independent 0.736 of 1.0 CPU-s
+........
+14 passed in 42.33s
+== old, same plants
+FFFhidden child denied, 2 looks lost: independent 0.714 of 1.0 CPU-s, ended after 0.73 s
+.hidden child absent, 2 looks lost: independent 0.685 of 1.0 CPU-s, ended after 0.74 s
+.hidden child truncated, 2 looks lost: independent 0.717 of 1.0 CPU-s, ended after 0.73 s
+.child left out of the listing: independent 0.998 of 1.0 CPU-s
+.FF
+=================================== FAILURES ===================================
+E   AssertionError: assert False
+     +  where False = isinstance(_FitCpuLimit('audit fit CPU limit reached'), <class 'r1.c3.a4_audit_runner.AuditRunError'>)
+     +    where _FitCpuLimit('audit fit CPU limit reached') = <ExceptionInfo _FitCpuLimit('audit fit CPU limit reached') tblen=2>.value
+     +    and   <class 'r1.c3.a4_audit_runner.AuditRunError'> = AR.AuditRunError
+/tmp/pbc-20261217-49/old/r1/tests/test_a4_v8_points.py:86: AssertionError: assert False
+E   AssertionError: assert False
+     +  where False = isinstance(_FitCpuLimit('audit fit CPU limit reached'), <class 'r1.c3.a4_audit_runner.AuditRunError'>)
+     +    where _FitCpuLimit('audit fit CPU limit reached') = <ExceptionInfo _FitCpuLimit('audit fit CPU limit reached') tblen=2>.value
+     +    and   <class 'r1.c3.a4_audit_runner.AuditRunError'> = AR.AuditRunError
+/tmp/pbc-20261217-49/old/r1/tests/test_a4_v8_points.py:86: AssertionError: assert False
+E   AssertionError: assert False
+     +  where False = isinstance(_FitCpuLimit('audit fit CPU limit reached'), <class 'r1.c3.a4_audit_runner.AuditRunError'>)
+     +    where _FitCpuLimit('audit fit CPU limit reached') = <ExceptionInfo _FitCpuLimit('audit fit CPU limit reached') tblen=2>.value
+     +    and   <class 'r1.c3.a4_audit_runner.AuditRunError'> = AR.AuditRunError
+/tmp/pbc-20261217-49/old/r1/tests/test_a4_v8_points.py:86: AssertionError: assert False
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 12: invalid continuation byte
+<frozen codecs>:325: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 12: invalid continuation byte
+E   assert (2 == 2 and False)
+     +  where 2 = len([3432376, 3432377])
+     +  and   False = all(<generator object test_error_of_the_monitor_leaves_neither_fit_nor_guard.<locals>.<genexpr> at 0x7fd9a2cd31d0>)
+/tmp/pbc-20261217-49/old/r1/tests/test_a4_v8_points.py:161: assert (2 == 2 and False)
+=========================== short test summary info ============================
+FAILED r1/tests/test_a4_v8_points.py::test_hidden_busy_child_never_exceeds_the_reservation[-1-denied]
+FAILED r1/tests/test_a4_v8_points.py::test_hidden_busy_child_never_exceeds_the_reservation[-1-absent]
+FAILED r1/tests/test_a4_v8_points.py::test_hidden_busy_child_never_exceeds_the_reservation[-1-truncated]
+FAILED r1/tests/test_a4_v8_points.py::test_foreign_name_that_is_not_utf8_does_not_break_the_scan
+FAILED r1/tests/test_a4_v8_points.py::test_error_of_the_monitor_leaves_neither_fit_nor_guard
+5 failed, 4 passed, 5 deselected in 8.48s
+== new: r1/tests/test_a4_v7_points.py r1/tests/test_a4_v40_independent.py r1/tests/test_a4_v6_code.py r1/tests/test_a4_pilot_batch.py
+.s.............................{"audit_block": [11200001, 11200560], "audit_reserved_block": [11200001, 11204830], "audit_seeds": 560, "confirmation_block": [11100001, 11100427], "file_sha256": "499f677f097167d2e941c700576ca9bc545fd0d41ceef
+STOP: refusing output /tmp/pbc-20261217-49/b/test_roster_counts_blocks_bala0/roster.json: [Errno 17] File exists: '/tmp/pbc-20261217-49/b/test_roster_counts_blocks_bala0/roster.json'
+.........................usage: __main__.py [-h] --audits AUDITS [--audit-sums AUDIT_SUMS]
+__main__.py: error: the following arguments are required: --roster
+{"assigned_arm_count":112,"complete_pair_count":56,"failure_count":0,"k":10,"largest_abs_centred_residual":2.1875,"min_starts_per_task":16,"missing_arm_count":0,"missing_by_task_arm_cause":{},"missingness":{"by_task":{},"by_task_arm_cause":
+.................................................................
+=============================== warnings summary ===============================
+r1/tests/test_a4_v7_points.py: 198 warnings
+r1/tests/test_a4_v40_independent.py: 548 warnings
+r1/tests/test_a4_pilot_batch.py: 910 warnings
+r1/tests/test_a4_v40_independent.py::test_real_client_langgraph_f_and_x
+r1/tests/test_a4_v40_independent.py: 38 warnings
+r1/tests/test_a4_v6_code.py: 3 warnings
+r1/tests/test_a4_pilot_batch.py: 394 warnings
+r1/tests/test_a4_v40_independent.py: 38 warnings
+r1/tests/test_a4_v6_code.py: 2 warnings
+r1/tests/test_a4_pilot_batch.py: 392 warnings
+r1/tests/test_a4_v6_code.py::test_p3_campaign_handshake_exceptions_stop_cleanly[select]
+r1/tests/test_a4_v6_code.py::test_p3_campaign_handshake_exceptions_stop_cleanly[read]
+r1/tests/test_a4_v6_code.py::test_p3_campaign_handshake_exceptions_stop_cleanly[closed-pipe]
+r1/tests/test_a4_v6_code.py::test_p3_audit_handshake_exceptions_stop_cleanly[select]
+r1/tests/test_a4_v6_code.py::test_p3_audit_handshake_exceptions_stop_cleanly[read]
+r1/tests/test_a4_v6_code.py::test_p3_audit_handshake_exceptions_stop_cleanly[closed-pipe]
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+150 passed, 1 skipped, 2530 warnings in 232.18s (0:03:52)

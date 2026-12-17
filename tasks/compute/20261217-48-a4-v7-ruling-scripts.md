@@ -22,3 +22,7 @@ I name the merged commit here. One refresh of both roots (your scripts of -42, n
 Also: where the scripts read `/proc/<pid>/stat`, read bytes, not UTF-8 text; a process name of another user cut inside a character would raise.
 
 Rules as before: no start on the real roots, test seeds only, no outcome value in any output, one rehearsal at a time.
+
+## Addendum 1, 13:07 CET. Runner code is ready to build against
+
+Branch `coord-20261217-49-a4-v7-points`, commit e0e2be93671f74cd34ab5640a463a595244c4253: `AR.check_run_receipts`, `AR.RUN_RECEIPTS`. Build and test the gate side on it in staging. The refresh of the real roots waits for the merged commit, which I name after the full suite. Report with numbers: `reports/20261217-49-a4-v7-points/README.md`.
