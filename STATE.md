@@ -1,4 +1,4 @@
-# State — 16 Dec 2026 · RUNNING under the owner restart · research `main` 1f5781963 · Coordinator 76a2b79d
+# State — 16 Dec 2026 · RUNNING under the owner restart · research `main` 64cbf9c98 · Coordinator 76a2b79d
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | **`local/20261217-27`: confirmation analysis bound to the sealed audit**, base 1f5781963; then **`-29`: training-exposure map for §4A, precision of §4F P1** | accepted and on main: … -24, -23, -25, -26, -28 (1f5781963) |
-| **Compute** | **`compute/20261217-27`: final pins, rehearsal, deployment at 1f5781963, receipts for v4**; copy of the 27 Kev fits (running, 11 of 27) | accepted: … -27 parts 1 and 2 (rehearsals a3, a4 PASS), -26 selector third run DONE; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
+| **Compute** | **`compute/20261217-30`: host-local pair-hour backstop, sealed summary input; then pins, rehearsal and deployment at the Coordinator's commit.** In the background: copy of the Kev fits | accepted: … -24, -27 (final pins at 1f5781963), -26 selector |
 | **Writer** | **idle until §4A evidence or the next card** | accepted: -01 … -05, -07 … -11 (manuscript main 0426662; supplement stays local) |
-| **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
+| **Science** | §4A pilot v4 REVISE (five points, design and numbers kept); next: v5 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 04:20 — §4A v4: REVISE, five execution points.** Design, branch, sizing and budget numbers accepted. Points 1, 3, 5 (pair check, search handshake, audit CPU): Coordinator changes the code now. Points 2, 4 (sealed summary input, host-local backstop): compute -30. All five name a concrete failure path, so they are fixed, not argued. **R1-BC-CONTINUOUS-DISPATCH merged** (exact commit 1777257379, 103 lines added, none removed; research main 64cbf9c98), as the author decided on 17 Dec; v5 is reviewed under it. §4A still pins code by commit, not by the tip of main.
 
 **17 Dec 04:09 — writer -11 accepted and merged (manuscript main 0426662).** L1/M1 tables agree with the Coordinator's recomputation; one sentence reordered so that the gate count refers to the gate; build rc 0, 52 pages, no undefined reference. compute -27: deployment on deepthought logged ALL_DONE at 04:01; second-host check on deepthought2 is slow, report not filed yet.
 
