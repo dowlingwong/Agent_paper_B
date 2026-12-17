@@ -325,9 +325,13 @@ class _BudgetedManager:
         self._max_sends = max_sends
         self._meter = _RequestMeter(guard, max_sends)
         self._metered = False
+        # Deterministic managers make no LLM send; the harness does not charge them.
+        self._deterministic = bool(getattr(inner, "deterministic", False))
         resolve = getattr(inner, "_resolve_llm", None)
         # The harness uses an injected client directly and resolves one only without it.
-        if getattr(inner, "_injected_llm", None) is not None:
+        if self._deterministic:
+            pass
+        elif getattr(inner, "_injected_llm", None) is not None:
             try:
                 inner._injected_llm = _MeteredLLM(inner._injected_llm, self._meter)
                 self._metered = True
@@ -350,6 +354,8 @@ class _BudgetedManager:
         # takes ``revision_feedback``.
         @functools.wraps(call)
         def propose_next_trial(*args, **kwargs):
+            if self._deterministic:
+                return call(*args, **kwargs)
             if self._metered:
                 before = self._meter.sent
                 try:
@@ -1641,7 +1647,15 @@ def _make_a4_factory(info: ValidatedManifest, constants: A.Constants, *,
                 "recorder": recorder, "worker": worker_obj, "node_spec": spec_node,
                 "campaign_dir": Path(campaign_dir),
             })
-        return A.wrap(kwargs, recorder), (lambda rec: A._ended_on(rec, d3_label))
+
+        def ended_on(rec):
+            # A controller-requested E0 stop is a normal campaign end, not a missing
+            # outcome: D.3's outcome table has no stopped row, while snapshots allow 'stop'.
+            if getattr(rec, "controller_stopped", False):
+                return "stop"
+            return A._ended_on(rec, d3_label)
+
+        return A.wrap(kwargs, recorder), ended_on
 
     return factory
 

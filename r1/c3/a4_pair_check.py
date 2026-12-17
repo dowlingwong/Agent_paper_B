@@ -222,8 +222,6 @@ def _documented_end(terminal: Mapping[str, Any] | None, cdir: Path) -> bool:
     if not isinstance(terminal, Mapping):
         return False
     status = terminal.get("status")
-    if status == "COMPLETE":
-        return False
     named = status in ("STOP", "BUDGET_STOP", "INFRASTRUCTURE_STOP")
     stop_meta = any(isinstance(terminal.get(k), str) and terminal.get(k, "").strip()
                     for k in ("stop_class", "error"))
@@ -746,7 +744,7 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
     # then a lost tail, unless its terminal record documents an early end.
     if divergence is None and len(a["ledger"]) != len(b["ledger"]):
         shorter = a if len(a["ledger"]) < len(b["ledger"]) else b
-        if shorter["complete"] or not shorter.get("documented_end"):
+        if not shorter.get("documented_end"):
             return "missing_field", {**private, "row": max_trial + 1, "field": "ledger_trial"}
 
     # Compare all common rows up to the divergence.  For an action divergence the
