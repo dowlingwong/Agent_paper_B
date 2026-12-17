@@ -102,3 +102,11 @@ The rules are on main now (5fc5b56d5, `canon/SCIENTIFIC_AUTHORITY.md`, "Protect 
 **Exit tests, one time, only these two cases:** (1) copy limits at the production value of 10 s and a margin that leaves at least 30 s between watchdog and cutoff; the test reads the local record if the copy is missing and says which one it read. (2) `fault_persist`: pass if either survivors are named, or the cutoff ended all; in both cases the worker is dead at the cutoff by its own heartbeat. Any other result: stop and tell me, no third change of windows. The 165 other checks count as they are; the scripts they used change only in `run_audit.sh` and the new mode of `allocation_scope.py`, which the real-worker case covers.
 
 Order now: A of addendum 7 with its plant, these two cases, the real-worker case with the final scripts, report. The refresh follows the merge.
+
+## Addendum 10, 14:59 CET. d342e3563 accepted. Refresh both roots now
+
+Read: scripts, differences, 48 of 48 digests; audit cutoff 8 of 8 (child 7.75 of 8.0 CPU-s, all four processes gone 0.07 s after the cutoff; repeat 5.0 of 8.0; nothing left: refused), exit cases 3 of 3 and 6 of 6, real worker 19 of 19.
+
+**Do not wait for "merged".** The suite needs about 20 minutes more; the roots are unused and a refresh can be repeated. Refresh A and B now to e65f9afeee06545f5d1305f472d3d49b93b70b4c with your prepared scripts, A first. If the suite fails, I say so and the refresh is void; nothing starts from it before Science ACCEPT, PLAN and the launch card in any case.
+
+Deliver: both pin digests, ordered manifest digests, digest list of all deployed files with their number, prep and wrapper checks on both roots, proof that neither root holds output or a record (scope records of the prep checks moved away), the pin difference against the former pins. As soon as it stands; then keep the session free for card -45.
