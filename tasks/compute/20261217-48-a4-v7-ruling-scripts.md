@@ -83,3 +83,11 @@ By author decision of today the work on §4A converges: one owner per change, on
    Measure: time of the service start, seconds per campaign, calls, fallback count, memory.
 
 **C.** Last refresh of A and B once I write "merged" (addendum 6, items 2 and 3), with the final scripts of A. Report A and B each as soon as done.
+
+## Addendum 8, 14:45 CET. Part B of addendum 7 is WITHDRAWN: do not start the real models
+
+My error: I ordered a start of Gemma and the A5 service on the authority of today's working rules. Those rules say the opposite: no model is started on their authority. Science also asked for no further full-model rehearsal. So:
+
+- **Not started yet:** do not start. **Already started:** stop it now with `stop_services.sh` of that staging root, touch nothing else, keep all records, open no forecast, metric or campaign file. Report at once: start and stop time, pair-hours, what ran.
+- Readiness is shown with what exists: the real-worker case (real manager, controller, client, worker, fits, audit; stand-ins for the two models) and the placement check of -17. The start of the real models stays the named gap and is met by step 2 of the launch card, after ACCEPT and PLAN.
+- Parts A and C of addendum 7 stay as they are. A is first.
