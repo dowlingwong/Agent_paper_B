@@ -1,0 +1,5 @@
+caf3b225ddfe3e5e92defa5f21cb7f548dcf5291a2970e084c233c4995d660c0  ./a4_job.py
+7c65606c638683640704c470549cc956e84a95572c92376ff4c27a3758fdb15a  ./pins-first-pair.prev.json
+41aca36bc1ae25013851ba228ce59607f81bf3cd1e8dddb74628fba99266bb05  ./pins-full.prev.json
+e92698a03ae039b050caf8dd6bcb40cf4d459d2cef78dd1c1d91177884d82859  ./scripts/allocation_scope.py
+ea86679352d50b7db4af6de2d8db8a8906e5b8d9f0bb49b953d51f555924e7ba  ./scripts/run_audit.sh

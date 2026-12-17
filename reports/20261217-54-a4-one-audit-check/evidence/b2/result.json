@@ -1,0 +1,323 @@
+{
+ "audit_dir": "/var/tmp/pbc-20261217-54-b-kill-a2/root/audit/test-job-54-b-audit",
+ "audit_plan_sha256": "1f11607687a56343af164579db2a2d66393cd3ac5c2ad5fe5776f64bd88636cf",
+ "base": "/var/tmp/pbc-20261217-54-b-kill-a2",
+ "checks": {
+  "b_audit_scope_active": {
+   "detail": {
+    "unit": "pbc-a4-run_audit-20261217T154550Z-1056899.scope"
+   },
+   "ok": true
+  },
+  "b_audit_scope_record": {
+   "detail": {
+    "record": "/var/tmp/pbc-20261217-54-b-kill-a2/root/lease-records/allocation-scope-pbc-a4-run_audit-20261217T154550Z-1056899.scope.json"
+   },
+   "ok": true
+  },
+  "b_complete_digest_list_after_plant": {
+   "detail": {
+    "count": 148,
+    "list_sha256": "04d2026e62219b57fa42f15a6e1c226a47943542acb816aa10c35883050f7d09"
+   },
+   "ok": true
+  },
+  "b_first_pair_complete": {
+   "detail": {
+    "rc": 0,
+    "result": {
+     "campaigns_completed": 2,
+     "campaigns_total": 2,
+     "status": "COMPLETE"
+    },
+    "stderr_tail": "61411/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T16:45:35 [INFO] httpx: HTTP Request: POST http://127.0.0.1:61411/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T16:45:36 [INFO] httpx: HTTP Request: POST http://127.0.0.1:61411/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T16:45:36 [INFO] httpx: HTTP Request: POST http://127.0.0.1:61411/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T16:45:37 [INFO] httpx: HTTP Request: POST http://127.0.0.1:61411/v1/chat/completions \"HTTP/1.1 200 OK\"\n"
+   },
+   "ok": true
+  },
+  "b_fit_state_keeps_charge_and_consumption": {
+   "detail": {
+    "state": {
+     "charged_cpu_seconds": 16.878819,
+     "fits_limit": 2240,
+     "fits_started": 12,
+     "schema": "paperb_a4_audit_fits_state/v1",
+     "whole_audit_repeat_used": false
+    }
+   },
+   "ok": true
+  },
+  "b_forecast_digests": {
+   "detail": {
+    "rc": 0,
+    "tail": "2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-54-b-kill-a2/root/launch_wrapper.py\", \"wrapper_sha256\": \"30fffd82c24dd56b53ba786f7cd308311bff0c6f9e0074320a7d66ec499ad532\"}\n"
+   },
+   "ok": true
+  },
+  "b_no_audit_records_after_kill": {
+   "detail": {
+    "audit_dir": "/var/tmp/pbc-20261217-54-b-kill-a2/root/audit/test-job-54-b-audit",
+    "entries": [
+     "audit-cpu-resume-receipt.json",
+     "audit-plan.json",
+     "forecast-digests-binding.json",
+     "out",
+     "scratch"
+    ]
+   },
+   "ok": true
+  },
+  "b_retry_no_prior_refused_no_scope_no_fit": {
+   "detail": {
+    "audit_dirs_after": [
+     "test-job-54-b-audit"
+    ],
+    "audit_dirs_before": [
+     "test-job-54-b-audit"
+    ],
+    "new_scope_records": [],
+    "rc": 2,
+    "scope_records_after": 3,
+    "scope_records_before": 3,
+    "state_sha_unchanged": true,
+    "stderr": "STOP: audit allocation scope refused: an audit has already started in this root\n",
+    "stdout": ""
+   },
+   "ok": true
+  },
+  "b_retry_with_prior_refused_no_scope_no_fit": {
+   "detail": {
+    "audit_dirs_after": [
+     "test-job-54-b-audit"
+    ],
+    "audit_dirs_before": [
+     "test-job-54-b-audit"
+    ],
+    "new_scope_records": [],
+    "rc": 2,
+    "scope_records_after": 3,
+    "scope_records_before": 3,
+    "state_sha_unchanged": true,
+    "stderr": "STOP: audit allocation scope refused: no repeat of an audit is admitted\n",
+    "stdout": ""
+   },
+   "ok": true
+  },
+  "b_scope_killed_whole": {
+   "detail": {
+    "cgroup_exists": false,
+    "cgroup_procs": null,
+    "control_group": "",
+    "rc": -9,
+    "unit_state": "inactive"
+   },
+   "ok": true
+  },
+  "b_second_configuration_started": {
+   "detail": {
+    "audit_alive": true,
+    "failures": [
+     {
+      "arm": "F",
+      "campaign_id": "digits_mlp__s13000001",
+      "error_prefix": "AuditFitFailed: digits_mlp: audit run failed at seed 13200001: 'exit code 1'",
+      "node": "digits_mlp",
+      "scope": "campaign"
+     }
+    ],
+    "fits_started": 12,
+    "state": {
+     "charged_cpu_seconds": 16.878819,
+     "fits_limit": 2240,
+     "fits_started": 12,
+     "schema": "paperb_a4_audit_fits_state/v1",
+     "whole_audit_repeat_used": false
+    },
+    "unit": "pbc-a4-run_audit-20261217T154550Z-1056899.scope"
+   },
+   "ok": true
+  },
+  "b_services_started": {
+   "detail": {
+    "rc": 0,
+    "tail": "p/pbc-20261217-54-b-kill-a2/root/service-records/service-start-watchdog-1055027-20261217T154451Z.json\",\n  \"remaining_seconds\": 98760.0,\n  \"start_ticks\": 665213966,\n  \"started_utc\": \"2026-12-17T15:44:51Z\",\n  \"state_path\": \"/dev/shm/pbc-a4-wd-gh5azdyo/allocation.json\",\n  \"used_before_hours\": 0.0\n }\n}\n"
+   },
+   "ok": true
+  },
+  "b_services_stopped": {
+   "detail": {
+    "rc": 0
+   },
+   "ok": true
+  },
+  "b_start_failure_planted": {
+   "detail": {
+    "planted": [
+     {
+      "arm": "F",
+      "new_final_sha": "0859f6b5025c2e8899d273814df5cd92949b9575f6f377f43da3d13be3eb2276",
+      "old_final_sha": "ccd196ae8b263ef7616d2982c08a19d00a9b0be361ddb9694058ddc2a2fa097e",
+      "plant": "HIDDEN_UNITS=0",
+      "role": "final_config",
+      "snapshot": "/var/tmp/pbc-20261217-54-b-kill-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/chunk/campaigns/digits_mlp__s13000001/snapshots/final.json",
+      "start_config_unchanged": true,
+      "terminal": "/var/tmp/pbc-20261217-54-b-kill-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/terminal.json"
+     },
+     {
+      "arm": "X",
+      "new_final_sha": "def1a9e5ef20b2c4c8516a32714a1522b7d74e2fd7d473a63c34bb05096a7cf4",
+      "old_final_sha": "b72eef753252dc14a9f48f922bdf8d7f1a224d746be9e5aac30a62a497134616",
+      "plant": "MAX_ITER=80 (slower valid config)",
+      "role": "final_config",
+      "snapshot": "/var/tmp/pbc-20261217-54-b-kill-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01/chunk/campaigns/digits_mlp__s13000001/snapshots/final.json",
+      "start_config_unchanged": true,
+      "terminal": "/var/tmp/pbc-20261217-54-b-kill-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01/terminal.json"
+     }
+    ]
+   },
+   "ok": true
+  },
+  "b_summary_gives_no_N": {
+   "detail": {
+    "rc": 2,
+    "receipt_exists": false,
+    "stderr_tail": "x-x86_64-gnu/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-54-b-kill-a2/root/launch_wrapper.py\", \"wrapper_sha256\": \"30fffd82c24dd56b53ba786f7cd308311bff0c6f9e0074320a7d66ec499ad532\"}\n",
+    "summary_exists": false
+   },
+   "ok": true
+  },
+  "b_worker_failure_recorded_G6_AuditFitFailed": {
+   "detail": {
+    "private_errors_exists": true,
+    "rows": [
+     {
+      "arm": "F",
+      "campaign_id": "digits_mlp__s13000001",
+      "error_prefix": "AuditFitFailed: digits_mlp: audit run failed at seed 13200001: 'exit code 1'",
+      "node": "digits_mlp",
+      "scope": "campaign"
+     }
+    ]
+   },
+   "ok": true
+  },
+  "candidate_files_new": {
+   "detail": {
+    "a4_job": "25e59778c679f289a614e32c4fa4ec66dfdca9b993cf9b8d7b4638e9ad2fbd38",
+    "allocation_scope": "f235e87cf770163e2510f76e0d8c1e482c95f278d7f5156d2a063d3696d1d576",
+    "run_audit": "4dd54683d5659b5316fd623117f3ab8785d40f5a8ea8b6ad5667ca70dc100751"
+   },
+   "ok": true
+  },
+  "production_root_untouched_after": {
+   "detail": [],
+   "ok": true
+  },
+  "production_root_untouched_before": {
+   "detail": [],
+   "ok": true
+  },
+  "src_head_new_code": {
+   "detail": {
+    "head": "61499926743081aa83d500a1870dc566721a8db9"
+   },
+   "ok": true
+  }
+ },
+ "code_commit": "61499926743081aa83d500a1870dc566721a8db9",
+ "failures": [],
+ "finished_utc": "2026-12-17T15:46:14Z",
+ "host": "deepthought2",
+ "kill": {
+  "after": {
+   "charged_cpu_seconds": 16.878819,
+   "fits_limit": 2240,
+   "fits_started": 12,
+   "schema": "paperb_a4_audit_fits_state/v1",
+   "whole_audit_repeat_used": false
+  },
+  "audit_rc": -9,
+  "before": {
+   "charged_cpu_seconds": 16.878819,
+   "fits_limit": 2240,
+   "fits_started": 12,
+   "schema": "paperb_a4_audit_fits_state/v1",
+   "whole_audit_repeat_used": false
+  },
+  "cgroup_exists": false,
+  "cgroup_procs": null,
+  "control_group": "",
+  "kill_rc": 0,
+  "kill_stderr": "",
+  "kill_stdout": "",
+  "unit": "pbc-a4-run_audit-20261217T154550Z-1056899.scope",
+  "unit_state": "inactive"
+ },
+ "mode": "b_interrupted_audit_no_repeat",
+ "ok": true,
+ "planted_start_failure": [
+  {
+   "arm": "F",
+   "new_final_sha": "0859f6b5025c2e8899d273814df5cd92949b9575f6f377f43da3d13be3eb2276",
+   "old_final_sha": "ccd196ae8b263ef7616d2982c08a19d00a9b0be361ddb9694058ddc2a2fa097e",
+   "plant": "HIDDEN_UNITS=0",
+   "role": "final_config",
+   "snapshot": "/var/tmp/pbc-20261217-54-b-kill-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/chunk/campaigns/digits_mlp__s13000001/snapshots/final.json",
+   "start_config_unchanged": true,
+   "terminal": "/var/tmp/pbc-20261217-54-b-kill-a2/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/terminal.json"
+  },
+  {
+   "arm": "X",
+   "new_final_sha": "def1a9e5ef20b2c4c8516a32714a1522b7d74e2fd7d473a63c34bb05096a7cf4",
+   "old_final_sha": "b72eef753252dc14a9f48f922bdf8d7f1a224d746be9e5aac30a62a497134616",
+   "plant": "MAX_ITER=80 (slower valid config)",
+   "role": "final_config",
+   "snapshot": "/var/tmp/pbc-20261217-54-b-kill-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01/chunk/campaigns/digits_mlp__s13000001/snapshots/final.json",
+   "start_config_unchanged": true,
+   "terminal": "/var/tmp/pbc-20261217-54-b-kill-a2/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01/terminal.json"
+  }
+ ],
+ "private_errors_sha256": "d51b7d0bf8b9bf71b6b4d6bbc61b06c781c3b838a0cc2ba344caaf9794dae514",
+ "retry_cases": {
+  "no_prior": {
+   "audit_dirs_after": [
+    "test-job-54-b-audit"
+   ],
+   "audit_dirs_before": [
+    "test-job-54-b-audit"
+   ],
+   "new_scope_records": [],
+   "rc": 2,
+   "scope_records_after": 3,
+   "scope_records_before": 3,
+   "state_sha_unchanged": true,
+   "stderr": "STOP: audit allocation scope refused: an audit has already started in this root\n",
+   "stdout": ""
+  },
+  "with_prior": {
+   "audit_dirs_after": [
+    "test-job-54-b-audit"
+   ],
+   "audit_dirs_before": [
+    "test-job-54-b-audit"
+   ],
+   "new_scope_records": [],
+   "rc": 2,
+   "scope_records_after": 3,
+   "scope_records_before": 3,
+   "state_sha_unchanged": true,
+   "stderr": "STOP: audit allocation scope refused: no repeat of an audit is admitted\n",
+   "stdout": ""
+  }
+ },
+ "started_utc": "2026-12-17T15:44:49Z",
+ "state_after_kill": {
+  "charged_cpu_seconds": 16.878819,
+  "fits_limit": 2240,
+  "fits_started": 12,
+  "schema": "paperb_a4_audit_fits_state/v1",
+  "whole_audit_repeat_used": false
+ },
+ "state_after_kill_sha256": "4b047e778350d18951e4783c64585fdf7572d9bbf5fdf079eb5814822ebc07f3",
+ "stop_services_rc": 0,
+ "task": "compute/20261217-54"
+}

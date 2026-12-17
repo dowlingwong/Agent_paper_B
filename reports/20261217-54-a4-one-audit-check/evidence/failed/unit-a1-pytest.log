@@ -1,0 +1,39 @@
+......E...                                                               [100%]
+==================================== ERRORS ====================================
+________ ERROR at setup of test_only_the_summary_of_this_root_is_listed ________
+
+job = (<module 'job_t' from '/tmp/pytest-of-dwong/pytest-5/test_only_the_summary_of_this_0/root/a4_job.py'>, PosixPath('/tmp/pytest-of-dwong/pytest-5/test_only_the_summary_of_this_0/root'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7facbab74b30>
+
+    @pytest.fixture
+    def summary(job, monkeypatch):
+>       from r1.c3 import a4_variance_summary as VS
+
+test_a4_one_audit.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../pbc-20261217-54-staging/src/r1/c3/a4_variance_summary.py:25: in <module>
+    from r1.c3 import a4_audit_plan as AP
+../pbc-20261217-54-staging/src/r1/c3/a4_audit_plan.py:21: in <module>
+    from r1.c3 import a4_campaign_runner as R
+../pbc-20261217-54-staging/src/r1/c3/a4_campaign_runner.py:43: in <module>
+    from r1.c3 import a4_live_binding as LB
+../pbc-20261217-54-staging/src/r1/c3/a4_live_binding.py:42: in <module>
+    from r1.c3.d3_controllers import LadderController
+../pbc-20261217-54-staging/src/r1/c3/d3_controllers.py:36: in <module>
+    from r1.c3.control import SKIP_DISPLAY, c3_budgets
+../pbc-20261217-54-staging/src/r1/c3/control.py:74: in <module>
+    import_harness()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def import_harness() -> Path:
+        """Put the harness ``src`` on sys.path and return the harness root."""
+        root = harness_root()
+        src = root / "src"
+        if not src.is_dir():
+>           raise RuntimeError(f"harness src not found at {src}; set AR_HARNESS_ROOT")
+E           RuntimeError: harness src not found at /var/tmp/pbc-20261217-54-staging/autoresearch_harness/src; set AR_HARNESS_ROOT
+
+../pbc-20261217-54-staging/src/r1/harness.py:25: RuntimeError
+=========================== short test summary info ============================
+ERROR test_a4_one_audit.py::test_only_the_summary_of_this_root_is_listed - Ru...
+9 passed, 1 error in 0.88s

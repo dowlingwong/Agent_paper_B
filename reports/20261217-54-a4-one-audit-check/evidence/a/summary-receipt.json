@@ -1,0 +1,7 @@
+{
+ "audit_records_sha256": "7ea8612d74c7531a6bf0721c0bc1fdfab4f4080f7f4cd3216dc9f1765ad86da4",
+ "job_id": "test-job-54-a-summary",
+ "schema": "paperb_a4_summary_receipt/v1",
+ "summary_relative": "summary.json",
+ "summary_sha256": "0bfd03ffdd0a571a6ff3b2ae88557cf1d1ea232f371829118fd0d8d81ffe26f6"
+}

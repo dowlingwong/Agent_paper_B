@@ -1,0 +1,22 @@
+# postcheck root entries (direct path; root_entries.txt was empty because find did not follow the /var/tmp alias symlink)
+ROOT=/work/dwong/pbc-20261217-39-a4/campaign-copy
+a4_job.py f
+a4_start_check.py f
+clientdeps d
+clientdeps.sha256 f
+data_cache_20261127T134927Z d
+donor_counts_by_cell_and_fold.json f
+folds.json f
+launch_wrapper.py f
+lease_runner.py f
+observed.json f
+pins-first-pair.json f
+pins-full.json f
+roster.json f
+scripts d
+src d
+x_model.json f
+--- forbidden
+--- src
+HEAD=61499926743081aa83d500a1870dc566721a8db9
+STATUS=

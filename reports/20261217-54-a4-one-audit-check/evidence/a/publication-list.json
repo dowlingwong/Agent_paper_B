@@ -1,0 +1,408 @@
+{
+ "entries": [
+  {
+   "bytes": 11017,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/pins-full.json",
+   "relative": "pins-full.json",
+   "sha256": "6c819f571b0630a5960f496068fce48caa0d9cee66dffa70ca98b180e665db56"
+  },
+  {
+   "bytes": 11017,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/pins-first-pair.json",
+   "relative": "pins-first-pair.json",
+   "sha256": "6c819f571b0630a5960f496068fce48caa0d9cee66dffa70ca98b180e665db56"
+  },
+  {
+   "bytes": 19242,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/roster.json",
+   "relative": "roster.json",
+   "sha256": "281261bc8a1d705c83ca0f154403bdb8738e0a2d59de1c501e44dcec9fe1a9d2"
+  },
+  {
+   "bytes": 1457,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/x_model.json",
+   "relative": "x_model.json",
+   "sha256": "3dbfcbf1b12582c741bec7092f78d23fd1a814a22a1cb62407ecd4bba9085d54"
+  },
+  {
+   "bytes": 81760,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/donor_counts_by_cell_and_fold.json",
+   "relative": "donor_counts_by_cell_and_fold.json",
+   "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+  },
+  {
+   "bytes": 12576,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/folds.json",
+   "relative": "folds.json",
+   "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+  },
+  {
+   "bytes": 13932,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/launch_wrapper.py",
+   "relative": "launch_wrapper.py",
+   "sha256": "ec8e998cab5bce3f97277094f9a63e1a70acd96df590113e16c0cdc7298b8797"
+  },
+  {
+   "bytes": 23774,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease_runner.py",
+   "relative": "lease_runner.py",
+   "sha256": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596"
+  },
+  {
+   "bytes": 124646,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/a4_job.py",
+   "relative": "a4_job.py",
+   "sha256": "25e59778c679f289a614e32c4fa4ec66dfdca9b993cf9b8d7b4638e9ad2fbd38"
+  },
+  {
+   "bytes": 3733,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/a4_start_check.py",
+   "relative": "a4_start_check.py",
+   "sha256": "e1e1b2a40475bc339640c333d017870bc5d6ec54acc2db20d82ffa13144f9124"
+  },
+  {
+   "bytes": 3272,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/observed.json",
+   "relative": "observed.json",
+   "sha256": "53ab03d260273bf8be6f014e9e0dca152fe416b74783617a10954d1557bd611f"
+  },
+  {
+   "bytes": 1025,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/forecast-digests.json",
+   "relative": "forecast-digests.json",
+   "sha256": "73776b828f73a5256ca0253deee76d0db6928bb19c55a89413dfccf807394c83"
+  },
+  {
+   "bytes": 32186,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/allocation_backstop.py",
+   "relative": "scripts/allocation_backstop.py",
+   "sha256": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872"
+  },
+  {
+   "bytes": 24905,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/allocation_common.py",
+   "relative": "scripts/allocation_common.py",
+   "sha256": "f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c"
+  },
+  {
+   "bytes": 11483,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/allocation_scope.py",
+   "relative": "scripts/allocation_scope.py",
+   "sha256": "f235e87cf770163e2510f76e0d8c1e482c95f278d7f5156d2a063d3696d1d576"
+  },
+  {
+   "bytes": 20273,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/durable_copy.py",
+   "relative": "scripts/durable_copy.py",
+   "sha256": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1"
+  },
+  {
+   "bytes": 823,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/make_publication_list.sh",
+   "relative": "scripts/make_publication_list.sh",
+   "sha256": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62"
+  },
+  {
+   "bytes": 28064,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/pair_hours_watchdog.py",
+   "relative": "scripts/pair_hours_watchdog.py",
+   "sha256": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1"
+  },
+  {
+   "bytes": 1852,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/resume_after_stop.sh",
+   "relative": "scripts/resume_after_stop.sh",
+   "sha256": "0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69"
+  },
+  {
+   "bytes": 2380,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/run_audit.sh",
+   "relative": "scripts/run_audit.sh",
+   "sha256": "4dd54683d5659b5316fd623117f3ab8785d40f5a8ea8b6ad5667ca70dc100751"
+  },
+  {
+   "bytes": 1035,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/run_blinded_summary.sh",
+   "relative": "scripts/run_blinded_summary.sh",
+   "sha256": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2"
+  },
+  {
+   "bytes": 1653,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/start_continuation.sh",
+   "relative": "scripts/start_continuation.sh",
+   "sha256": "12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3"
+  },
+  {
+   "bytes": 1645,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/start_first_pair.sh",
+   "relative": "scripts/start_first_pair.sh",
+   "sha256": "f72511a45dc055367ee95c91a65c8726d837782a7acdb516cc758547f3f55b51"
+  },
+  {
+   "bytes": 24706,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/start_services.sh",
+   "relative": "scripts/start_services.sh",
+   "sha256": "f8f190c168fb2a30620bc8272e1b781b3f0ae7945a7947869259926b12a4bc41"
+  },
+  {
+   "bytes": 6855,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/scripts/stop_services.sh",
+   "relative": "scripts/stop_services.sh",
+   "sha256": "2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c"
+  },
+  {
+   "bytes": 7203,
+   "category": "admitted-manifest",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/batch-output/manifests/000-digits_mlp__s13000001-F.json",
+   "relative": "batch-output/manifests/000-digits_mlp__s13000001-F.json",
+   "sha256": "d215f01693bf2b1f1adbe6ed6f707b7e03db168d7a55a707784bee50782a0557"
+  },
+  {
+   "bytes": 7203,
+   "category": "admitted-manifest",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/batch-output/manifests/001-digits_mlp__s13000001-X.json",
+   "relative": "batch-output/manifests/001-digits_mlp__s13000001-X.json",
+   "sha256": "6362fe0fb98371040241caa11a0e11aa20d26fb32c34ae8b8772af1117035af7"
+  },
+  {
+   "bytes": 1914,
+   "category": "batch-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/batch-output/batch_result.json",
+   "relative": "batch-output/batch_result.json",
+   "sha256": "4a8701a18968694f9f4833e2dd6285d177047c5c8cdd19a282d2812bf71e5978"
+  },
+  {
+   "bytes": 2686,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/F/attempt-01/intent.json",
+   "sha256": "3c4f8dd590f786e2cef703d96cbe7ac65bcfced68a5e8b529fa203155573b80e"
+  },
+  {
+   "bytes": 2686,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/X/attempt-01/intent.json",
+   "sha256": "5f1a352dbf7003f5edc3f39a374304587bac490eb03cb6bb3f2c44554c28bbd7"
+  },
+  {
+   "bytes": 5791,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/batch-output/attempts/digits_mlp__s13000001/F/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/F/attempt-01/terminal.json",
+   "sha256": "7e10e4ef493c99de471664388005c2d3eed4357c15d965c5b49500092ef5e102"
+  },
+  {
+   "bytes": 5791,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/batch-output/attempts/digits_mlp__s13000001/X/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s13000001/X/attempt-01/terminal.json",
+   "sha256": "2183c12e8e48ac76343b42c186e9dee9ca19e14431338a8343829211fd916345"
+  },
+  {
+   "bytes": 689,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/start-checks/audit-test-job-54-a-audit-2026-12-17T154308Z.json",
+   "relative": "start-checks/audit-test-job-54-a-audit-2026-12-17T154308Z.json",
+   "sha256": "02021737ceed18ae2c27dc85f8d34d176087b275bf1d6900d28de7208ce8e2d7"
+  },
+  {
+   "bytes": 699,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/start-checks/first-pair-test-job-54-a-first-2026-12-17T154204Z.json",
+   "relative": "start-checks/first-pair-test-job-54-a-first-2026-12-17T154204Z.json",
+   "sha256": "59a6024e8e47c8e3cf4ce1c015683b000098a1b6110a63eec49b2d755624ab62"
+  },
+  {
+   "bytes": 674,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/start-checks/forecast-digests-test-job-54-a-fd-2026-12-17T154257Z.json",
+   "relative": "start-checks/forecast-digests-test-job-54-a-fd-2026-12-17T154257Z.json",
+   "sha256": "071a2b137e1d9262afcb9cf64bbb7b2dfb44eaf16d7c83699c444d33b3bab902"
+  },
+  {
+   "bytes": 2279,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/start-checks/pair-hours-first-pair-test-job-54-a-first-2026-12-17T154204Z.json",
+   "relative": "start-checks/pair-hours-first-pair-test-job-54-a-first-2026-12-17T154204Z.json",
+   "sha256": "ef5cdb9453067c790560da6b4161c89428506a0baa9b1904a6fee14915116f05"
+  },
+  {
+   "bytes": 674,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/start-checks/publication-test-job-54-a-pub-good-2026-12-17T154352Z.json",
+   "relative": "start-checks/publication-test-job-54-a-pub-good-2026-12-17T154352Z.json",
+   "sha256": "5b948adc08c5d7fd6b2394da7987139f337de0bac489abba0f8c879b7db87e89"
+  },
+  {
+   "bytes": 674,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/start-checks/summary-test-job-54-a-summary-2026-12-17T154346Z.json",
+   "relative": "start-checks/summary-test-job-54-a-summary-2026-12-17T154346Z.json",
+   "sha256": "db3a1a18beea993d94f875e0995570b9905dc697d5a078a7acfd57806bad5b91"
+  },
+  {
+   "bytes": 1189,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/allocation-scope-pbc-a4-run_audit-20261217T154258Z-1052323.scope.json",
+   "relative": "lease-records/allocation-scope-pbc-a4-run_audit-20261217T154258Z-1052323.scope.json",
+   "sha256": "81014e7bc1bd32cc1a74e04ecb8e0ec6586fc784f4fe7d2621863d603d5850df"
+  },
+  {
+   "bytes": 792,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/allocation-scope-pbc-a4-start_first_pair-20261217T154152Z-1049167.scope.json",
+   "relative": "lease-records/allocation-scope-pbc-a4-start_first_pair-20261217T154152Z-1049167.scope.json",
+   "sha256": "34a93c3458110d755ed776f0c5b12f51e990ead42fb58800a7eb0ebd3f4855f3"
+  },
+  {
+   "bytes": 729,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/allocation-scope-pbc-a4-start_services-20261217T154151Z-1049117.scope.json",
+   "relative": "lease-records/allocation-scope-pbc-a4-start_services-20261217T154151Z-1049117.scope.json",
+   "sha256": "c6a268411e47c385fed79c2c6bbd695b87ba4aca15adbf62e99fa90626d626c3"
+  },
+  {
+   "bytes": 424,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/lease-guardian-end-test-job-54-a-fd-2026-12-17T154252Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-54-a-fd-2026-12-17T154252Z.json",
+   "sha256": "f1d7e641fd5b2fb252e48eef492e52656efc16eaa357104f3f89fb6ba0f2d873"
+  },
+  {
+   "bytes": 427,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/lease-guardian-end-test-job-54-a-first-2026-12-17T154153Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-54-a-first-2026-12-17T154153Z.json",
+   "sha256": "bcae2867f51257286c37d2e9ecb369d95722229ae6e0b638e8a84c99cf7dc09e"
+  },
+  {
+   "bytes": 429,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/lease-guardian-end-test-job-54-a-summary-2026-12-17T154340Z.json",
+   "relative": "lease-records/lease-guardian-end-test-job-54-a-summary-2026-12-17T154340Z.json",
+   "sha256": "8094fb782ca0063c51e804e9eb9d711ecec090dea3b5f887b8a7ceb4cdb401f5"
+  },
+  {
+   "bytes": 3390,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/lease-release-test-job-54-a-fd-2026-12-17T154252Z.json",
+   "relative": "lease-records/lease-release-test-job-54-a-fd-2026-12-17T154252Z.json",
+   "sha256": "7b544692a91d7c26dc0359995763fb27b9eee2b6836a947db9e3b3c0de30d781"
+  },
+  {
+   "bytes": 3316,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/lease-release-test-job-54-a-first-2026-12-17T154153Z.json",
+   "relative": "lease-records/lease-release-test-job-54-a-first-2026-12-17T154153Z.json",
+   "sha256": "70a39f68a6ddc08ead38563d44891efe33ef13767704476abd06c12f72587e83"
+  },
+  {
+   "bytes": 4406,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/lease-release-test-job-54-a-summary-2026-12-17T154340Z.json",
+   "relative": "lease-records/lease-release-test-job-54-a-summary-2026-12-17T154340Z.json",
+   "sha256": "2a3888605df720605bfe74c39483c7aa0d9db93c4527d9728e51ebf36631a6e0"
+  },
+  {
+   "bytes": 3266,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/lease-running-test-job-54-a-fd-2026-12-17T154252Z.json",
+   "relative": "lease-records/lease-running-test-job-54-a-fd-2026-12-17T154252Z.json",
+   "sha256": "c4e7b7700353e63e43daae63507fca35d2dbe28bc50273614e87e7a4c8b2f24b"
+  },
+  {
+   "bytes": 3269,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/lease-running-test-job-54-a-first-2026-12-17T154153Z.json",
+   "relative": "lease-records/lease-running-test-job-54-a-first-2026-12-17T154153Z.json",
+   "sha256": "6d411f09fa15c23b2c9bc04f7d85bec479b775da3faef1b099511d73acf83b77"
+  },
+  {
+   "bytes": 3272,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/lease-running-test-job-54-a-pub-good-2026-12-17T154347Z.json",
+   "relative": "lease-records/lease-running-test-job-54-a-pub-good-2026-12-17T154347Z.json",
+   "sha256": "53ab03d260273bf8be6f014e9e0dca152fe416b74783617a10954d1557bd611f"
+  },
+  {
+   "bytes": 3271,
+   "category": "lease-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/lease-records/lease-running-test-job-54-a-summary-2026-12-17T154340Z.json",
+   "relative": "lease-records/lease-running-test-job-54-a-summary-2026-12-17T154340Z.json",
+   "sha256": "86828966cdcc072bd227323de50c1e04a5de7b2c925da46c48148600f66efe28"
+  },
+  {
+   "bytes": 555,
+   "category": "service-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/service-records/service-start-backstop-1049152-20261217T154152Z.json",
+   "relative": "service-records/service-start-backstop-1049152-20261217T154152Z.json",
+   "sha256": "f7d9a6d2b5d7fb2c9455663688eb851b5a65e0cc22f8329e5a5f70c0530efc04"
+  },
+  {
+   "bytes": 197,
+   "category": "service-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/service-records/service-start-proposer-1049156-20261217T154152Z.json",
+   "relative": "service-records/service-start-proposer-1049156-20261217T154152Z.json",
+   "sha256": "ab1ed8e77b4e024e527182d79fd233d4971860cc3abfbe94d117bdb3c6d89955"
+  },
+  {
+   "bytes": 196,
+   "category": "service-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/service-records/service-start-sidecar-1049155-20261217T154152Z.json",
+   "relative": "service-records/service-start-sidecar-1049155-20261217T154152Z.json",
+   "sha256": "dd92cfd95e5c0b285a48d5e71bfbf0fafcf23ca824d4e3b4570875f4721d4a24"
+  },
+  {
+   "bytes": 320,
+   "category": "service-receipt",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/service-records/service-start-watchdog-1049150-20261217T154152Z.json",
+   "relative": "service-records/service-start-watchdog-1049150-20261217T154152Z.json",
+   "sha256": "93aab8744182045920b1b62e80ddf94222909f48eb69c24f1e02bceabf4bf54c"
+  },
+  {
+   "bytes": 2771,
+   "category": "released-blinded-summary",
+   "path": "/var/tmp/pbc-20261217-54-a-normal-a1/root/summary.json",
+   "relative": "summary.json",
+   "sha256": "0bfd03ffdd0a571a6ff3b2ae88557cf1d1ea232f371829118fd0d8d81ffe26f6"
+  }
+ ],
+ "entry_count": 56,
+ "generated_utc": "2026-12-17T15:43:52Z",
+ "job_id": "test-job-54-a-pub-good",
+ "note": "lists public artifact paths and hashes only; no outcome value is opened or copied",
+ "root": "/var/tmp/pbc-20261217-54-a-normal-a1/root",
+ "schema": "paperb_a4_publication_list/v1",
+ "sealed_excluded_patterns": [
+  "batch-output/attempts/*/*/attempt-*/chunk/** (campaign outcomes and snapshots)",
+  "batch-output/attempts/*/*/attempt-*/logs/** and private errors",
+  "audit/**/out/** (audit values, cache, per-campaign audits)",
+  "campaign ledger/shadow/outcome files before release"
+ ]
+}
