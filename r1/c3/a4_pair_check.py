@@ -239,6 +239,14 @@ def _documented_end(terminal: Mapping[str, Any] | None, cdir: Path) -> bool:
     return False
 
 
+def _controller_stop_end(terminal: Mapping[str, Any] | None, cdir: Path) -> bool | None:
+    """Whether a COMPLETE arm was ended by the controller; None for an arm not COMPLETE."""
+    if not isinstance(terminal, Mapping) or terminal.get("status") != "COMPLETE":
+        return None
+    snap = _read_json(cdir / "snapshots" / "final.json", "final snapshot")
+    return snap.get("final") is True and snap.get("ended_on") == "stop"
+
+
 def _terminal_counts(arm: str, terminal: Mapping[str, Any] | None) -> tuple[int, int]:
     if not isinstance(terminal, Mapping):
         raise PairCheckError("missing_field", "terminal record missing",
@@ -614,7 +622,8 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
                                   "no_e1": _no_e1_reason(row),
                                   "measurement": _measurement_of(row)}
     documented = _documented_end(terminal, cdir)
-    _require_complete_rows(ledger_by_trial, a4_rows, documented_end=documented)
+    _require_complete_rows(ledger_by_trial, a4_rows, documented_end=documented,
+                           controller_stop=_controller_stop_end(terminal, cdir))
     _reconcile_arm_records(arm, terminal, cdir, trial_rows, raw_rows, events_doc,
                            len(ledger_by_trial))
     return {"arm": arm, "start_digest": digest, "seeds": seeds,
@@ -642,8 +651,14 @@ def _no_e1_reason(row: Mapping[str, Any]) -> str | None:
 
 def _require_complete_rows(ledger: Mapping[int, Mapping[str, Any]],
                            a4_rows: list[dict[str, Any]],
-                           documented_end: bool = False) -> None:
-    """No interior gap: trials 1..n, their action rows and any verify evidence."""
+                           documented_end: bool = False,
+                           controller_stop: bool | None = None) -> None:
+    """No interior gap: trials 1..n, their action rows and any verify evidence.
+
+    ``controller_stop`` is True or False for a COMPLETE arm and None otherwise.  Only a
+    stop of the controller may leave rows behind the last ledger trial of a COMPLETE
+    arm: exactly one, the E0 row of the next trial with the action ``stop``.
+    """
     for expected, trial in enumerate(sorted(ledger), start=1):
         if trial != expected:
             raise PairCheckError("missing_field", "gap in the campaign ledger",
@@ -660,6 +675,12 @@ def _require_complete_rows(ledger: Mapping[int, Mapping[str, Any]],
         if not documented_end or max_action > max_ledger + 1:
             raise PairCheckError("missing_field", "action row without a ledger trial",
                                  row=max_ledger + 1, field="ledger_trial")
+    if controller_stop is not None:
+        beyond = {key: action for key, action in actions.items() if key[0] > max_ledger}
+        wanted = {(max_ledger + 1, "E0"): "stop"} if controller_stop else {}
+        if beyond != wanted:
+            raise PairCheckError("missing_field", "rows behind the last trial do not match the end",
+                                 row=max_ledger + 1, field="controller_stop")
     for trial, row in ledger.items():
         if (trial, "E0") not in actions:
             raise PairCheckError("missing_field", "trial without an action row",
@@ -740,6 +761,24 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
             divergence = {"kind": "keep_decision", "row": trial, "trial": trial}
             break
 
+    # The next trial may have begun in both arms and ended in one by a controller stop.
+    # Its E0 question is the first differing action only if its inputs are equal.
+    if divergence is None:
+        ra = by_key_a.get((max_trial + 1, "E0"))
+        rb = by_key_b.get((max_trial + 1, "E0"))
+        if ra is not None and rb is not None:
+            for field, status in (("history", "history_mismatch"),
+                                  ("proposal", "proposal_mismatch")):
+                if ra[field] != rb[field]:
+                    _kind = "execute_action" if ra["action"] != rb["action"] else "common"
+                    return status, {**private, "row": ra["index"], "kind": _kind, "field": field}
+            if ra["action"] != rb["action"]:
+                divergence = {"kind": "execute_action", "row": ra["index"],
+                              "trial": max_trial + 1, "epoch": "E0"}
+        elif (ra is None) != (rb is None) and a["complete"] and b["complete"]:
+            return "missing_field", {**private, "row": max_trial + 1,
+                                     "kind": "missing_action_row", "field": "a4_row"}
+
     # Without a divergence both campaigns spend the same budget.  A shorter one is
     # then a lost tail, unless its terminal record documents an early end.
     if divergence is None and len(a["ledger"]) != len(b["ledger"]):
@@ -753,7 +792,7 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
     if divergence is None:
         limit_trial = max_trial
     else:
-        limit_trial = divergence["trial"]
+        limit_trial = min(divergence["trial"], max_trial)
     for trial in range(1, limit_trial + 1):
         la = a["ledger"][trial]
         lb = b["ledger"][trial]
