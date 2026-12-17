@@ -1,0 +1,133 @@
+{
+ "arms": [
+  "F",
+  "X",
+  "L"
+ ],
+ "campaigns": 336,
+ "n": 112,
+ "notes": {
+  "replaced": [
+   "models (scripted prior/controller)",
+   "proposer/worker/manager (scripted)",
+   "nvidia-smi/GPU (white-box observed fixture; no hardware memory reading)",
+   "audit worker (scripted runner)",
+   "durable copy (not run; no host copy)",
+   "host (single Mac workspace; no deepthought2 root)"
+  ]
+ },
+ "roster_sha256": "9314229651ef8f7b2200db66f2408de97a9990c7a48bd97ecb9a3566f8b50d6c",
+ "steps": [
+  {
+   "digest_bound_by": "roster_sha256 in roster and all downstream manifests/audit/analysis/exports",
+   "input": "N=112",
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/roster.json",
+   "output_sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916",
+   "program": "r1.c3.a4_confirmation_roster:build_confirmation_roster",
+   "step": "roster"
+  },
+  {
+   "digest_bound_by": "each manifest a4.pins/bindings; audit/final rows compare bindings",
+   "input": "roster + synthetic scripted environment",
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/pins-full.json",
+   "output_sha256": "ad25a9a87f74358fffd4f65e4151bbdeaa977737596ad251401a1d9df69408e6",
+   "program": "test fixture pins (no released pin builder in the code tree)",
+   "step": "pins"
+  },
+  {
+   "digest_bound_by": "each manifest_sha256 in batch_result and attempt intent/terminal",
+   "input": "roster + pins",
+   "manifest_count": 336,
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/batch/manifests (336 files)",
+   "output_sha256": "98eaf66bf6c558dc40f8b2bb44d454b9caa33c8937dd3a411d01b78a26a248a5",
+   "program": "r1.c3.a4_pilot_batch:run_batch",
+   "step": "manifests"
+  },
+  {
+   "attempts": 337,
+   "digest_bound_by": "each attempt terminal digest; pair-check document per start",
+   "input": "roster + pins + scripted campaigns",
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/batch/batch_result.json",
+   "output_sha256": "b33dfff15906ad3e0232b15376ca93c59a78d8c370af6af924e4cd322193b555",
+   "pair_checks": 112,
+   "program": "r1.c3.a4_pilot_batch:run_batch",
+   "status": "COMPLETE",
+   "step": "batch + pair check"
+  },
+  {
+   "digest_bound_by": "audit admission requires the published forecast-digests commit/path and per-attempt ledger digests",
+   "entries": 337,
+   "input": "all sealed a4_ledger.jsonl under batch-output",
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/forecast-digests.json",
+   "output_sha256": "07bb140f66ee05c3409b098b125f62a707b2f4d9da2056626ef882237a1ca739",
+   "program": "a4_job.cmd_forecast_digests / _ledger_digest_entries",
+   "published_commit": "e5d2d8d984484bb188e7c0ca5ffac0631593956c",
+   "step": "forecast digests"
+  },
+  {
+   "digest_bound_by": "plan_sha256 in audit records, seal and confirmation analysis",
+   "input": "accepted attempt directories",
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/audit/card56-walk-audit/audit-plan.json",
+   "output_sha256": "9b4829edf3a990ff6476c7e2abaabf3530fb38e8f066eb467a4f10688a756e89",
+   "program": "r1.c3.a4_audit_plan:build_pilot_audit_plan",
+   "step": "audit plan"
+  },
+  {
+   "digest_bound_by": "SHA256SUMS in sealed audit output; audit-seal binds records/sums/plan/constants/forecast digests",
+   "failures": 1,
+   "fits_planned": 4480,
+   "fits_used": 4471,
+   "halted": null,
+   "input": "audit plan + forecast digests + constants",
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/audit/card56-walk-audit/out/audit_records.json",
+   "output_sha256": "4499b4b9741a655d8fbf0558153fdc405fff143fa3d0daa451385f85ac622edb",
+   "program": "r1.c3.a4_audit_runner:run_audit_plan via a4_job.cmd_audit",
+   "status": "INCOMPLETE",
+   "step": "audit"
+  },
+  {
+   "digest_bound_by": "audit-seal.json digests of audit_records.json, SHA256SUMS, audit-plan.json, constants and forecast digests",
+   "input": "sealed audit output",
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/audit/card56-walk-audit/audit-seal.json",
+   "output_sha256": "720e5e0ca0ddbecbf8a4ddc2d98186490b66cbef646b8e2f8251f898ba0616f6",
+   "program": "a4_job.cmd_audit",
+   "step": "audit seal"
+  },
+  {
+   "digest_bound_by": "result receipt binds result path/digest, audit_records_sha256, plan_sha256, constants_sha256 and roster_sha256",
+   "input": "sealed audit records + plan + constants + pins + synthetic PLAN row",
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/confirmation-analysis.json",
+   "output_sha256": "7cc4d4786fa6f52a7aee0f2b99c8e3eb7bd9d4805c82f53a2f847c3cd740aa9c",
+   "program": "r1.c3.a4_confirmation_analysis CLI",
+   "receipt": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/confirmation-analysis-receipt.json",
+   "receipt_sha256": "db8ff7b77d4ea506780b02a42cc811d283eb060e450133b9e452d403f3b69393",
+   "status": "OK_PRIMARY_SECONDARY_MISSING",
+   "step": "confirmation analysis",
+   "verdict": "IMPRECISE"
+  },
+  {
+   "digest_bound_by": "each export prints its file sha256; roster_sha256/map_sha256 recorded in outputs; exclusive writes",
+   "input": "accepted attempts + roster + PLAN row (+ map for exposure)",
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/exports",
+   "output_sha256": {
+    "accounting": "8626ee5034a4641df5ccbc4aab5b9a7995a41271c8c65c10dbfb4d0ab8b55ad7",
+    "classified": "a26ee4858922f5fe0aa1740460b63031801691ce60b7d0a09683ed5d3c4b91be",
+    "exposure": "4f3dc48af8164540246620ea41e171b5fac80da63e1f36e62b010d3c7e3e8a18",
+    "opportunities": "23d58442ae3d71f106c6bce2ca84467c9e3b2d2a2a1f639a338722209cd6571e",
+    "switch": "c95a8b8c24bf3690e7dca700b1800ed7eb8828f7b6bf276777220b10c0eca4a6"
+   },
+   "program": "r1.c3.a4_confirmation_exports CLI",
+   "step": "exports"
+  },
+  {
+   "digest_bound_by": "only the analysis file bound by its receipt is accepted",
+   "input": "bound confirmation analysis + receipt",
+   "output": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card56-work/walk-base/test_full_three_arm_walkthroug0/publication-list.json",
+   "output_sha256": "31048279556a46a8dbb369fae92f17039f5ba61e086067233406ea34a3a5e53c",
+   "program": "a4_job.cmd_publication_list (patched)",
+   "step": "publication list",
+   "summary_category": "released-confirmation-analysis",
+   "summary_sha256": "7cc4d4786fa6f52a7aee0f2b99c8e3eb7bd9d4805c82f53a2f847c3cd740aa9c"
+  }
+ ]
+}
