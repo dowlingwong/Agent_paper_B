@@ -45,3 +45,9 @@ Report 4b927086b accepted: 43/43 evidence digests; F and X COMPLETE, pair check 
 3. **Short report** to me after about 28 pairs or at 01:00 CET, whichever is first (counts, hours, retries, fallback share), then at the end.
 4. **A STOP of the batch:** stop the services, leave everything, report code and class. A resume only after my answer. A restart of the host: nothing starts, report.
 5. **At the normal end (112 COMPLETE):** `stop_services.sh` first, then relay to the last verified copy, then close relay and anchor once nothing needs them. Then the script for the forecast digests, a check of its output by schema and count (112 ledgers), and the file in your report. **Do not start the audit:** I publish the digests first; the audit has its own card.
+
+## Addendum 4 · 23:27 CET · the local watcher ended, the batch did not
+
+`continuation-watch` ended at 22:11:14Z (`ssh_rc=0`; err: `Read from remote host deepthought2…: No route to host`, broken pipe). Its last line is 22:01:52Z: 67 complete, 33 pairs pass, 5.57 pair-hours, no stop. The relay is alive (pid 80537) and verified pair 36 (`openml_ionosphere__s11000036`) at 22:24:38Z, so the host came back and the batch goes on.
+
+Restart only the watcher, read-only, same command and log, with an entry in your journal. Do not touch the continuation, services, anchor or relay. Add one line on the gap (22:01Z to restart) to your next report, and whether the batch saw the network break (its own log, no outcome value). If the batch is not running, stop and report; nothing is restarted without Science.
