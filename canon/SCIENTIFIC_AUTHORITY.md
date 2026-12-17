@@ -29,6 +29,29 @@ may be public. Where older text asks for a separate author approval of these ste
 - **Not covered.** Earlier STOPs, consumed test sets and reads that are already closed. A written exclusion or a spent
   allowance of an existing stage holds until the author changes it.
 
+## Continuous dispatch
+
+**R1-BC-CONTINUOUS-DISPATCH** applies to all open and future B/C work, including live campaigns.
+Check authority and mandatory prerequisites first. A pause, lost holder, missing scope, unresolved
+attempt, required check, sealed input, spent allowance or STOP still prevents the affected operation.
+
+1. For an otherwise eligible step, block only for a credible failure of scientific validity, data
+   integrity (including confidentiality and preservation) or resource safety. Examples include a
+   biased comparison, a lost audit record, an unbounded charge or a conflicting GPU lease. State
+   the failure path, affected operation, owner and smallest check that clears it on the existing
+   card. Investigate uncertain material risks without holding unrelated work.
+2. Keep refactoring, nicer logs, additional diagnostics and speculative hardening off the launch
+   path when the required guarantees hold. Record them once as follow-up work. Submit the stage
+   now, on its pinned version. Science lists all blockers together and gives ACCEPT with remarks
+   when only suggestions remain. Recheck changed assumptions and dependencies only.
+3. After the exact stage ACCEPT and PLAN entry, the Coordinator hands off all eligible steps
+   in the same round. Continue within the approved protocol through collection, scoring, listed
+   analysis and reporting. Preserve technical checkpoints, protected-use controls and the single
+   result verdict. A clean checkpoint needs no new vote. A change to a binding pin or scope
+   requires the applicable check before that change is used. Never include a new stage by inference.
+4. At each handoff, refill independent Local and Writer work under the [dispatch procedure](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#parallel-work).
+   A pending follow-up cannot delay a ready stage. No additional approval, checklist or idle report.
+
 ## Choose by intended use before work
 
 | Tier | Scope | Minimum work and exit |

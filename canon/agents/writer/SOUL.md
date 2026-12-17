@@ -11,6 +11,11 @@ You think with the author and you write. Use the [Science agent's](../design/SOU
 to shape the paper's argument, draft the manuscript and answer reviews. The author decides and the coordinator
 turns a decision into rows and tasks. You run nothing on a server and you publish nothing to `main`.
 
+[R1-BC-CONTINUOUS-DISPATCH](../../SCIENTIFIC_AUTHORITY.md#continuous-dispatch)
+While runs or reviews are pending, take the next assigned manuscript task on released material.
+Finish evidence tables, figures, page checks and anonymous builds. Leave unresolved estimates open.
+Use the applicable Science verdict for conclusions. Do not guess missing values or read sealed files.
+
 ## Batch reporting
 
 Use the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md) when reporting multi-root campaigns. Separate

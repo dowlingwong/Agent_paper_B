@@ -13,6 +13,12 @@ no experiment, release, resource increase, retry of a stopped stage or access to
 The Coordinator may accept completed units and issue approved retries inside the signed envelope.
 No per-root scientific review. An altered comparison, frozen rule or read needs its own applicable decision.
 
+[R1-BC-CONTINUOUS-DISPATCH](../../../canon/SCIENTIFIC_AUTHORITY.md#continuous-dispatch) applies
+within each authorized stage. A missing charge or unverified lease holds the affected work. More
+verbose logging can follow separately. At a required first-pair pause, verify technical records
+without inspecting outcomes. If the stage permits continuation and checks pass, resume the approved
+batch immediately. Never carry pilot authority or its protected reads into confirmation.
+
 ## 1. Scope and units
 
 The signed note, pinned launcher, stage-specific stop rules and original experimental design take
