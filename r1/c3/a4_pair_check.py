@@ -52,6 +52,7 @@ PUBLIC_FAILURE_CODES = frozenset({
 })
 MEASUREMENT_FIELDS = ("parsed_metrics", "execution_status", "validity_status",
                       "training_seed")
+VERIFY_PAIRS = 2
 _MISSING = object()
 
 
@@ -287,11 +288,8 @@ def _worker_seed_rows(row: Mapping[str, Any]) -> list[Any]:
             for key in ("training_seed", "train_seed", "split_seed"):
                 if worker.get(key) is not None:
                     found.append(worker.get(key))
-        control = extra.get("control")
-        if isinstance(control, Mapping) and isinstance(control.get("verify"), Mapping):
-            seeds = control["verify"].get("seeds")
-            if isinstance(seeds, list):
-                found.extend(seeds)
+    if row.get("training_seed") is not None:
+        found.append(row.get("training_seed"))
     return found
 
 
@@ -404,20 +402,11 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
                 raise PairCheckError("proposer_seed_missing",
                                      "proposer request seed not recorded",
                                      row=trial, field="proposer_seed")
-        worker_seeds = _worker_seed_rows(row)
-        for value in worker_seeds:
-            # Recorded worker/verify seeds must match the static recorded seeds.
-            if isinstance(value, int) and not isinstance(value, bool):
-                if value not in (seeds["start_seed"], seeds["verify_seed_base"]):
-                    # verify seeds follow verify_seed_base + 10*budget_index + pair; any other
-                    # recorded seed is unexpected and fails closed.
-                    if not (value >= seeds["verify_seed_base"] and value < seeds["verify_seed_base"] + 10_000):
-                        raise PairCheckError("worker_seed_mismatch", "recorded worker seed differs")
-            elif isinstance(value, str) and value.isdigit():
-                if int(value) not in (seeds["start_seed"], seeds["verify_seed_base"]):
-                    raise PairCheckError("worker_seed_mismatch", "recorded worker seed differs")
-            else:
-                raise PairCheckError("worker_seed_mismatch", "recorded worker seed invalid")
+        # A search run uses the seed of the start; every recorded seed must equal it.
+        for value in _worker_seed_rows(row):
+            if not _is_int(value) or value != seeds["start_seed"]:
+                raise PairCheckError("worker_seed_mismatch", "recorded worker seed differs",
+                                     row=trial, field="worker_seed")
         verify_seeds = None
         verify_metrics = None
         extra = row.get("extra")
@@ -430,13 +419,49 @@ def _load_arm(arm: str, cdir: Path, manifest: Mapping[str, Any],
                     verify_seeds = list(vs)
                 verify_metrics = {field: verify.get(field, _MISSING)
                                   for field in ("candidate_metrics", "incumbent_metrics")}
+                # The harness verifies with base + 10 * trial + pair, two pairs.
+                expected = [seeds["verify_seed_base"] + 10 * trial + pair
+                            for pair in range(VERIFY_PAIRS)]
+                if verify_seeds != expected or not all(_is_int(v) for v in verify_seeds):
+                    raise PairCheckError("split_seed_mismatch", "recorded verify seeds differ",
+                                         row=trial, field="verify_seeds")
+                if any(not isinstance(v, list) or len(v) != VERIFY_PAIRS
+                       for v in verify_metrics.values()):
+                    raise PairCheckError("missing_field", "verify evidence incomplete",
+                                         row=trial, field="verify_metrics")
         ledger_by_trial[trial] = {"decision": _norm_decision(decision),
                                   "proposer_seeds": proposer_seeds,
                                   "verify_seeds": verify_seeds,
                                   "verify_metrics": verify_metrics,
                                   "measurement": _measurement_of(row)}
+    _require_complete_rows(ledger_by_trial, a4_rows)
     return {"arm": arm, "start_digest": digest, "seeds": seeds,
-            "a4_rows": a4_rows, "ledger": ledger_by_trial}
+            "a4_rows": a4_rows, "ledger": ledger_by_trial,
+            "complete": status == "COMPLETE"}
+
+
+def _require_complete_rows(ledger: Mapping[int, Mapping[str, Any]],
+                           a4_rows: list[dict[str, Any]]) -> None:
+    """No interior gap: trials 1..n, their action rows and any verify evidence."""
+    for expected, trial in enumerate(sorted(ledger), start=1):
+        if trial != expected:
+            raise PairCheckError("missing_field", "gap in the campaign ledger",
+                                 row=expected, field="ledger_trial")
+    actions = {(r["trial"], r["epoch"]): r["action"] for r in a4_rows}
+    for trial in range(1, max((t for t, _ in actions), default=0) + 1):
+        if (trial, "E1") not in actions:
+            raise PairCheckError("missing_field", "gap in the a4 ledger",
+                                 row=trial, field="a4_row")
+    for trial, row in ledger.items():
+        if (trial, "E1") not in actions:
+            raise PairCheckError("missing_field", "trial without an action row",
+                                 row=trial, field="a4_row")
+        if row["decision"] in ("keep", "discard") and (trial, "E2") not in actions:
+            raise PairCheckError("missing_field", "executed trial without an E2 row",
+                                 row=trial, field="a4_row")
+        if (actions.get((trial, "E2")) == "verify") != (row["verify_metrics"] is not None):
+            raise PairCheckError("missing_field", "verify action and evidence differ",
+                                 row=trial, field="verify")
 
 
 def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[str, Any]]:
@@ -467,8 +492,7 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
         la = a["ledger"].get(trial)
         lb = b["ledger"].get(trial)
         if la is None or lb is None:
-            # One side ended early before this trial: common part ends here.
-            break
+            return "missing_field", {**private, "row": trial, "field": "ledger_trial"}
         checked_trials.append(trial)
         for epoch in ("E0", "E1", "E2"):
             ra = by_key_a.get((trial, epoch))
@@ -501,6 +525,13 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
             divergence = {"kind": "keep_decision", "row": trial, "trial": trial}
             break
 
+    # Without a divergence both campaigns spend the same budget.  A shorter one is
+    # then a lost tail, unless its terminal record documents an early end.
+    if divergence is None and len(a["ledger"]) != len(b["ledger"]):
+        shorter = a if len(a["ledger"]) < len(b["ledger"]) else b
+        if shorter["complete"]:
+            return "missing_field", {**private, "row": max_trial + 1, "field": "ledger_trial"}
+
     # Compare all common rows up to the divergence.  For an action divergence the
     # divergence row itself must still have equal pre-action inputs; a keep divergence
     # includes all action rows of that trial.
@@ -509,10 +540,8 @@ def _compare_arm_pair(a: dict[str, Any], b: dict[str, Any]) -> tuple[str, dict[s
     else:
         limit_trial = divergence["trial"]
     for trial in range(1, limit_trial + 1):
-        la = a["ledger"].get(trial)
-        lb = b["ledger"].get(trial)
-        if la is None or lb is None:
-            break
+        la = a["ledger"][trial]
+        lb = b["ledger"][trial]
         # The final decision follows E1 execution and E2 verification. It may
         # differ on the divergence trial itself, including after a changed action.
         # Still check the shared inputs and any pre-action measurement below.

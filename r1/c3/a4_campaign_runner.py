@@ -29,6 +29,7 @@ import math
 import os
 import pickle
 import re
+import select
 import signal
 import tempfile
 import time
@@ -364,6 +365,23 @@ class _SearchLimitWorker:
                 return
             time.sleep(0.002)
 
+    def _end_unconfirmed_child(self, pid: int, *, wait_s: float = 5.0) -> bool:
+        """KILL a child whose handshake failed; True once it and its group are gone."""
+        until = time.monotonic() + wait_s
+        reaped = False
+        while True:
+            self._kill_group(pid)
+            if not reaped:
+                try:
+                    reaped = os.waitpid(pid, os.WNOHANG)[0] == pid
+                except ChildProcessError:
+                    reaped = True
+            if reaped and self._group_state(pid) == "empty":
+                return True
+            if time.monotonic() >= until:
+                return False
+            time.sleep(0.005)
+
     def _call_with_deadline(self, method: str, *args, **kwargs):
         before_state = self._picklable_state(self._inner)
         fd, tmp_name = tempfile.mkstemp(prefix="a4-run-", suffix=".pickle")
@@ -443,19 +461,23 @@ class _SearchLimitWorker:
                 pass
             os._exit(0)
         os.close(handshake_w)
+        deadline = started + self._limit_s
         try:
-            handshake = os.read(handshake_r, 32)
+            wait_s = max(0.0, deadline - time.monotonic())
+            ready, _, _ = select.select([handshake_r], [], [], wait_s)
+            handshake = os.read(handshake_r, 32) if ready else b""
         finally:
             os.close(handshake_r)
         if handshake != b"ok":
-            self._reap_without_blocking(pid)
+            # The call may not have its own group: end the child itself and confirm it.
+            ended = self._end_unconfirmed_child(pid)
             try:
                 os.unlink(tmp_name)
             except OSError:
                 pass
-            raise WorkerLimitHit("search run process group could not be created")
+            raise WorkerLimitHit("search run process group could not be created"
+                                 + ("" if ended else "; child end not confirmed"))
 
-        deadline = started + self._limit_s
         timed_out = False
         status = None
         while True:

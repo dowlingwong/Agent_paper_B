@@ -1324,3 +1324,34 @@ def test_card24_deadline_failing_kill_is_stop_and_charged(tmp_path, monkeypatch)
             pass
     assert guard.runs == 1
 
+
+@pytest.mark.parametrize("fault", ["stalled", "lost"])
+def test_v5_handshake_is_bounded_charged_and_leaves_no_child(tmp_path, monkeypatch, fault):
+    """The wait for the child's own group counts against the original deadline."""
+    pid_file = tmp_path / "child.pid"
+    ran = tmp_path / "ran"
+
+    class Worker:
+        def run_trial(self, *a, **k):
+            ran.write_text("x")
+            return "ran"
+
+        def run_trial_at_seed(self, *a, **k):
+            return self.run_trial(*a, **k)
+
+    def setsid():
+        pid_file.write_text(str(os.getpid()))
+        if fault == "stalled":
+            time.sleep(30)
+        os._exit(3)
+
+    guard = _budgeted_guard()
+    wrapped = R._BudgetedWorker(R._SearchLimitWorker(Worker(), limit_s=0.5), guard)
+    with monkeypatch.context() as mp:
+        mp.setattr(R.os, "setsid", setsid)
+        began = time.monotonic()
+        with pytest.raises(R.WorkerLimitHit):
+            wrapped.run_trial(None, None, 0)
+        took = time.monotonic() - began
+    assert took < 2.0 and guard.runs == 1 and not ran.exists()
+    assert _pid_gone(int(pid_file.read_text()))

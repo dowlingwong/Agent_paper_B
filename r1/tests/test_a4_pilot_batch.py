@@ -298,13 +298,15 @@ def _fake_runner_factory(behaviour=None):
             "w": 0, "start_config": start_cfg,
             "config_sha256": start_sha, "final": True,
         }, indent=1, sort_keys=True) + "\n")
-        a4_row = {"seq": 0, "prev": "0" * 64, "hash": "0" * 64,
-                  "record": {"prefix_sha256": "1" * 64, "proposal_sha256": "2" * 64,
-                             "charges": {"worker_runs_used": 0, "llm_calls_used": 0,
-                                         "trial_index": 1},
-                             "randomization": {"action_selected": "continue", "epoch": "E0",
-                                               "request_index": 1}}}
-        (cdir / "a4_ledger.jsonl").write_text(json.dumps(a4_row, sort_keys=True) + "\n")
+        a4_rows = [{"seq": seq, "prev": "0" * 64, "hash": "0" * 64,
+                    "record": {"prefix_sha256": "1" * 64, "proposal_sha256": "2" * 64,
+                               "charges": {"worker_runs_used": 0, "llm_calls_used": 0,
+                                           "trial_index": 1},
+                               "randomization": {"action_selected": "continue", "epoch": epoch,
+                                                 "request_index": 1}}}
+                   for seq, epoch in enumerate(("E0", "E1", "E2"))]
+        (cdir / "a4_ledger.jsonl").write_text(
+            "".join(json.dumps(row, sort_keys=True) + "\n" for row in a4_rows))
         trial_row = {"budget_index": 1, "campaign_id": campaign_id,
                      "decision": "kept",
                      "parsed_metrics": {"val_score": 0.5},
@@ -1788,7 +1790,8 @@ def _burning_audit_runner(*, seconds=0.5, in_child=False):
     return runner
 
 
-def test_card24_audit_cpu_fit_limit_direct_and_child_process(tmp_path):
+def test_card24_audit_cpu_fit_limit_direct_and_child_process(tmp_path, monkeypatch):
+    monkeypatch.setattr(AR, "AUDIT_FIT_MIN_START_CPU_S", 0.0)  # seconds instead of hours
     plan = _synthetic_plan(tmp_path)
     for name, in_child in (("direct", False), ("child", True)):
         out = tmp_path / f"audit-cpu-{name}"
@@ -1810,7 +1813,9 @@ def test_card24_audit_cpu_fit_limit_direct_and_child_process(tmp_path):
         assert records["failures"] and records["failures"][0]["error"] == "AuditBudgetStop"
 
 
-def test_card24_audit_cpu_cumulative_allowance_and_second_repeat(tmp_path):
+def test_card24_audit_cpu_cumulative_allowance_and_second_repeat(tmp_path, monkeypatch):
+    monkeypatch.setattr(AR, "AUDIT_CPU_GUARD_S", 0.05)
+    monkeypatch.setattr(AR, "AUDIT_FIT_MIN_START_CPU_S", 0.0)  # seconds instead of hours
     plan = _synthetic_plan(tmp_path)
     # Remaining allowance below the fixed reservation is enforced as the fit cap.
     out = tmp_path / "audit-cumulative"
@@ -2611,7 +2616,8 @@ def test_card24_no_text_channel_summary_audit_batch(tmp_path, monkeypatch, capsy
     assert result["status"] == "SCIENCE_STOP"
     assert sentinel not in (out / "batch_result.json").read_text()
 
-def test_card24_audit_state_records_in_progress_reservation_and_persists(tmp_path):
+def test_card24_audit_state_records_in_progress_reservation_and_persists(tmp_path, monkeypatch):
+    monkeypatch.setattr(AR, "AUDIT_FIT_MIN_START_CPU_S", 0.0)  # seconds instead of hours
     plan = _synthetic_plan(tmp_path)
     out = tmp_path / "audit-state-reserve"
     observed_path = tmp_path / "observed-states.jsonl"
@@ -2707,7 +2713,7 @@ def test_card25_pair_measurement_and_duplicate_row(tmp_path):
     assert private["row"] == 2
     assert private["field"] in ("execution_status", "validity_status", "failure_category")
 
-    # A one arm carrying a different recorded worker seed is a measurement mismatch.
+    # One arm carrying a different recorded worker seed stops.
     fx = _pair_fixture(tmp_path / "worker-seed")
     path = fx["cdirs"]["X"] / "ledger.jsonl"
     rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
@@ -2716,8 +2722,8 @@ def test_card25_pair_measurement_and_duplicate_row(tmp_path):
             row["training_seed"] = 13000002
     path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
     public, private = _check_pair(fx)
-    assert public["status"] == "measurement_mismatch"
-    assert private["row"] == 3 and private["field"] == "training_seed"
+    assert public["status"] == "worker_seed_mismatch"
+    assert private["row"] == 3 and private["field"] == "worker_seed"
     assert "13000002" not in json.dumps(private)
 
     # Duplicate trial/epoch row (a second E1) is refused with a code, not silently last-wins.
@@ -2971,14 +2977,14 @@ def test_card26_e2_divergence_compares_measurement_and_e0_e1_do_not(tmp_path):
     # Trial 2 E2 is index 5 in a4_ledger (E0,E1,E2 per trial).
     fx = _pair_fixture(tmp_path / "e2-equal")
     _mutate_a4_row(fx["cdirs"]["X"], 5, action="verify")
-    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20020, 20021],
                 candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5])
     public, _ = _check_pair(fx)
     assert public["status"] == "pass"
 
     fx = _pair_fixture(tmp_path / "e2-diff")
     _mutate_a4_row(fx["cdirs"]["X"], 5, action="verify")
-    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20020, 20021],
                 candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5])
     _set_ledger_trial(fx["cdirs"]["X"], 2,
                       lambda row: row["parsed_metrics"].update({"val_score": 0.5000001}))
@@ -2999,19 +3005,19 @@ def test_card26_both_verified_requires_equal_verify_metrics(tmp_path):
     fx = _pair_fixture(tmp_path / "verify-equal")
     for arm in ("F", "X"):
         _mutate_a4_row(fx["cdirs"][arm], 5, action="verify")
-        _set_verify(fx["cdirs"][arm], 2, seeds=[20018, 20019],
+        _set_verify(fx["cdirs"][arm], 2, seeds=[20020, 20021],
                     candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5])
     public, _ = _check_pair(fx)
     assert public["status"] == "pass"
     # Different candidate verify results stop.
-    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20020, 20021],
                 candidate_metrics=[0.5000001, 0.51], incumbent_metrics=[0.49, 0.5])
     public, private = _check_pair(fx)
     assert public["status"] == "measurement_mismatch"
     assert private["row"] == 2 and private["field"] == "candidate_metrics"
     assert "0.5000001" not in json.dumps(private)
     # Different incumbent verify results stop too.
-    _set_verify(fx["cdirs"]["X"], 2, seeds=[20018, 20019],
+    _set_verify(fx["cdirs"]["X"], 2, seeds=[20020, 20021],
                 candidate_metrics=[0.5, 0.51], incumbent_metrics=[0.49, 0.5000001])
     public, private = _check_pair(fx)
     assert public["status"] == "measurement_mismatch"
@@ -3312,3 +3318,158 @@ def test_lost_request_event_stops_the_pair(tmp_path):
             extra={"manager": {"llm_call": {"seed": seed}}, "control": {}}))
     public, private = _check_pair(fx)
     assert public["status"] == "proposer_seed_mismatch"
+
+
+# --------------------------------------------------------------------------- §4A v4 ruling, points 1 and 5
+def _drop_rows(path, drop):
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows if not drop(r)))
+
+
+def test_v5_interior_gap_stops_before_a_hidden_mismatch(tmp_path):
+    fx = _pair_fixture(tmp_path / "gap")
+    cdir = fx["cdirs"]["X"]
+    _drop_rows(cdir / "ledger.jsonl", lambda r: r["budget_index"] == 2)
+    _mutate_a4_row(cdir, 6, prefix_sha256="e" * 64)  # trial 3, E0: hidden by the gap before
+    public, private = _check_pair(fx)
+    assert public["status"] == "missing_field"
+    assert (private["row"], private["field"]) == (2, "ledger_trial")
+    # The same rows missing from both a4 ledgers are not silently equal.
+    fx = _pair_fixture(tmp_path / "a4-gap")
+    for folder in fx["cdirs"].values():
+        _drop_rows(folder / "a4_ledger.jsonl",
+                   lambda r: r["record"]["randomization"]["request_index"] == 2)
+    public, private = _check_pair(fx)
+    assert public["status"] == "missing_field" and private["field"] == "a4_row"
+
+
+def test_v5_lost_tail_stops_and_documented_early_end_passes(tmp_path):
+    fx = _pair_fixture(tmp_path)
+    cdir = fx["cdirs"]["X"]
+    _drop_rows(cdir / "ledger.jsonl", lambda r: r["budget_index"] == 4)
+    _drop_rows(cdir / "a4_ledger.jsonl",
+               lambda r: r["record"]["randomization"]["request_index"] == 4)
+    public, private = _check_pair(fx)
+    assert public["status"] == "missing_field" and private["row"] == 4
+    fx["terminals"]["X"]["status"] = "STOP"
+    assert _check_pair(fx)[0]["status"] == "pass"
+
+
+@pytest.mark.parametrize("value", [20_000, 20_030, 13000002, "13000001", True])
+def test_v5_recorded_worker_seed_must_be_exact_even_if_both_arms_agree(tmp_path, value):
+    fx = _pair_fixture(tmp_path)
+    for folder in fx["cdirs"].values():
+        _set_ledger_trial(folder, 2, lambda row: row.update(training_seed=value))
+    public, private = _check_pair(fx)
+    assert public["status"] == "worker_seed_mismatch" and private["row"] == 2
+
+
+def test_v5_verify_needs_its_own_seeds_and_evidence(tmp_path):
+    good = {"candidate_metrics": [0.5, 0.51], "incumbent_metrics": [0.49, 0.5]}
+
+    def pair(name, **verify):
+        fx = _pair_fixture(tmp_path / name)
+        for folder in fx["cdirs"].values():
+            _mutate_a4_row(folder, 5, action="verify")
+            if verify:
+                _set_verify(folder, 2, **verify)
+        return fx
+
+    assert _check_pair(pair("good", seeds=[20020, 20021], **good))[0]["status"] == "pass"
+    # Seeds of another trial: inside the range, equal in both arms, still wrong.
+    assert _check_pair(pair("other", seeds=[20030, 20031], **good))[0]["status"] \
+        == "split_seed_mismatch"
+    # Verification was chosen but its evidence is missing or incomplete in both arms.
+    public, private = _check_pair(pair("none"))
+    assert public["status"] == "missing_field" and private["field"] == "verify"
+    half = {**good, "incumbent_metrics": [0.49]}
+    assert _check_pair(pair("half", seeds=[20020, 20021], **half))[0]["status"] == "missing_field"
+    # Evidence without the action is refused as well.
+    fx = _pair_fixture(tmp_path / "no-action")
+    _set_verify(fx["cdirs"]["F"], 2, seeds=[20020, 20021], **good)
+    assert _check_pair(fx)[0]["status"] == "missing_field"
+
+
+def _one_fit(tmp_path, **kw):
+    records = _run_audit(_synthetic_plan(tmp_path), tmp_path / "out",
+                         sigma_by_task={"digits_mlp": 0.5}, **kw)
+    state = json.loads((tmp_path / "out" / "audit_fits_state.json").read_text())
+    return records, state
+
+
+def test_v5_no_fit_starts_with_a_small_remaining_balance(tmp_path):
+    records, state = _one_fit(tmp_path, runner=_burning_audit_runner(seconds=0.1),
+                              audit_cpu_hours_limit=(AR.AUDIT_FIT_MIN_START_CPU_S - 1) / 3600.0)
+    assert records["status"] == "BUDGET_STOP"
+    assert state["fits_started"] == 0 and state["charged_cpu_seconds"] == 0
+
+
+def test_v5_concurrent_descendants_stay_inside_a_small_allowance(tmp_path):
+    allowance = AR.AUDIT_FIT_MIN_START_CPU_S
+
+    def runner(node, files, seeds):
+        code = "while True: pass"
+        children = [subprocess.Popen([sys.executable, "-B", "-c", code]) for _ in range(4)]
+        for child in children:
+            child.wait()
+        return []
+
+    records, state = _one_fit(tmp_path, runner=runner, audit_cpu_hours_limit=allowance / 3600.0)
+    assert records["status"] == "BUDGET_STOP" and state["fits_started"] == 1
+    # Charged in full, and what was measured lies inside the allowance.
+    assert state["charged_cpu_seconds"] == pytest.approx(allowance, abs=1e-6)
+
+
+def test_v5_measured_overrun_is_charged_and_not_clipped(tmp_path, monkeypatch):
+    allowance = 20.0
+    monkeypatch.setattr(AR, "_group_cpu_seconds", lambda pgid: allowance + 3.0)
+    plan = _synthetic_plan(tmp_path)
+    again = tmp_path / "run"
+    again.mkdir()
+    records, state = _one_fit(again, runner=_burning_audit_runner(seconds=5.0),
+                              audit_cpu_hours_limit=allowance / 3600.0)
+    assert records["status"] == "BUDGET_STOP"
+    assert state["charged_cpu_seconds"] == pytest.approx(allowance + 3.0)
+    with pytest.raises(AR.AuditRunError, match="exhausted"):
+        AR.check_audit_admission(
+            plan, audit_fits_limit=2240, audit_fits_started=1,
+            audit_cpu_hours_limit=allowance / 3600.0,
+            audit_cpu_seconds_used=state["charged_cpu_seconds"], repeat_cpu_seconds_bound=100.0)
+
+
+@pytest.mark.parametrize("fault", ["accounting", "own_limit", "handshake"])
+def test_v5_unavailable_cpu_control_ends_the_fit_and_charges_the_reservation(
+        tmp_path, monkeypatch, fault):
+    marker = tmp_path / "finished"
+
+    def runner(node, files, seeds):
+        time.sleep(1.0)
+        marker.write_text("ran to the end")
+        return []
+
+    def fail(*_a, **_k):
+        raise OSError("synthetic")
+
+    if fault == "accounting":
+        monkeypatch.setattr(AR, "_group_cpu_seconds", lambda pgid: None)
+    elif fault == "own_limit":
+        monkeypatch.setattr(AR.resource, "setrlimit", fail)
+    else:
+        monkeypatch.setattr(AR, "HANDSHAKE_WAIT_S", 0.2)
+        monkeypatch.setattr(AR.os, "setsid", lambda: time.sleep(30))
+    records, state = _one_fit(tmp_path, runner=runner, audit_cpu_hours_limit=4.3)
+    assert records["status"] != "COMPLETE" and not marker.exists()
+    started = state["fits_started"]
+    assert started >= 1
+    assert state["charged_cpu_seconds"] == pytest.approx(started * AR.AUDIT_FIT_BOUND_CPU_S)
+
+
+def test_v5_repeat_bound_must_cover_the_whole_plan(tmp_path):
+    plan = _synthetic_plan(tmp_path)
+    need = AR.planned_audit_fits(plan) * AR.AUDIT_REPEAT_CPU_S_PER_FIT
+    kw = dict(audit_fits_limit=2240, audit_fits_started=5, audit_cpu_hours_limit=4.3,
+              audit_cpu_seconds_used=100.0)
+    with pytest.raises(AR.AuditRunError, match="below the whole plan"):
+        AR.check_audit_admission(plan, repeat_cpu_seconds_bound=need - 1, **kw)
+    assert AR.check_audit_admission(plan, repeat_cpu_seconds_bound=need, **kw)["kind"] \
+        == "interrupted_repeat"
