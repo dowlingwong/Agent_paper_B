@@ -1,0 +1,83 @@
+{
+ "allowed_fields": [
+  "code_commit",
+  "durable_root_storage.checked_utc",
+  "durable_root_storage.free_bytes",
+  "durable_root_storage.free_entries",
+  "lease_runner.sha256",
+  "storage.checked_utc",
+  "storage.free_bytes",
+  "storage.free_entries"
+ ],
+ "diffs": [
+  {
+   "changed": {
+    "code_commit": {
+     "new": "e65f9afeee06545f5d1305f472d3d49b93b70b4c",
+     "old": "fd94713181fc3f564bd269bd7fd29ee731fe45cd"
+    },
+    "durable_root_storage.checked_utc": {
+     "new": "2026-12-17T14:00:28Z",
+     "old": "2026-12-17T13:15:20Z"
+    },
+    "durable_root_storage.free_bytes": {
+     "new": 592910286848,
+     "old": 595958235136
+    },
+    "durable_root_storage.free_entries": {
+     "new": 491538905,
+     "old": 491879086
+    },
+    "storage.checked_utc": {
+     "new": "2026-12-17T14:00:28Z",
+     "old": "2026-12-17T13:15:20Z"
+    },
+    "storage.free_bytes": {
+     "new": 592910286848,
+     "old": 595958235136
+    },
+    "storage.free_entries": {
+     "new": 491538905,
+     "old": 491879086
+    }
+   },
+   "file": "pins-full.json",
+   "unchanged_scientific": "all other leaf fields equal"
+  },
+  {
+   "changed": {
+    "code_commit": {
+     "new": "e65f9afeee06545f5d1305f472d3d49b93b70b4c",
+     "old": "fd94713181fc3f564bd269bd7fd29ee731fe45cd"
+    },
+    "durable_root_storage.checked_utc": {
+     "new": "2026-12-17T14:00:28Z",
+     "old": "2026-12-17T13:15:20Z"
+    },
+    "durable_root_storage.free_bytes": {
+     "new": 592910286848,
+     "old": 595958235136
+    },
+    "durable_root_storage.free_entries": {
+     "new": 491538905,
+     "old": 491879086
+    },
+    "storage.checked_utc": {
+     "new": "2026-12-17T14:00:28Z",
+     "old": "2026-12-17T13:15:20Z"
+    },
+    "storage.free_bytes": {
+     "new": 592910286848,
+     "old": 595958235136
+    },
+    "storage.free_entries": {
+     "new": 491538905,
+     "old": 491879086
+    }
+   },
+   "file": "pins-first-pair.json",
+   "unchanged_scientific": "all other leaf fields equal"
+  }
+ ],
+ "expected_commit": "e65f9afeee06545f5d1305f472d3d49b93b70b4c"
+}

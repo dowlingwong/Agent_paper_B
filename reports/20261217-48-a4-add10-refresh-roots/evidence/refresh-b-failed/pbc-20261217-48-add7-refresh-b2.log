@@ -1,0 +1,4 @@
+HOST=deepthought START=2026-12-17T14:02:07Z
+FETCH_CANDIDATE_BRANCH
+CANDIDATE_TIP=e65f9afeee06545f5d1305f472d3d49b93b70b4c NEW=e65f9afeee06545f5d1305f472d3d49b93b70b4c
+cp: cannot stat '/tmp/pbc-20261217-48-add7-bundle-a1/stage30/a4_job.py': No such file or directory
