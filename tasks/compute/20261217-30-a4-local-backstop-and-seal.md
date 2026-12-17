@@ -41,3 +41,19 @@ Good: the watchdog waits on local files only, so a short stall of `/work` does n
 Planted: (a) a scan that hangs (replace the environ reader by one that blocks for one pid): all known processes are gone inside the reserve, status `survivors` if the scan never returns; (b) an old token: refused; (c) both programs run with the local interpreter. Repeat the watchdog tests once, then the rehearsal once with these files. If your present rehearsal is far along, let it end and use it for the rest; only the parts that touch the backstop need the new run.
 
 These are the last changes I ask for on point 4. Other ideas go into one line for later.
+
+## Coordinator, 17 Dec 05:25: 454ea6363 read, rehearsal 97 of 97 accepted as evidence for 5efb54ba6. New and final code commit: `3c7628f38f496c9a232c00dc7ded72be15a2a25e`
+
+Local -32 found two real defects, both reproduced through the released loop and fixed (branch `coord-20261217-36-a4-v5-code`, merge candidate for main, full suite running; do not wait for it):
+- An edit rejected before the worker (no-op, unreadable) and an inactive-key skip have **no E1 row**. The pair check stopped such clean pairs. Gemma produces them, so the first pair would probably have halted.
+- The request guard wrapped `propose`; the harness calls `propose_next_trial`. The per-call request limit never acted. It does now.
+- Found on the way: run and request counts disagreed as soon as a trial was skipped, rejected or verified, or a proposer was lost, so the one approved infrastructure retry would always have been refused. Fixed.
+- A killed audit fit gets up to 5 s for its confirmed end (was 0.1 s).
+
+**Do in this order, as one final pass:**
+1. The three backstop gaps above (local interpreter, kill before scan, token), if not done.
+2. Pins at `3c7628f38`, dry runs, prep checks.
+3. Rehearsal once. Add to the scripted campaigns: one no-op edit, one inactive-key proposal on an `openml_*` task, one lost proposer with one admitted retry. Keep the 97 checks.
+4. The two real Gemma ledgers once more.
+5. Deploy, old files kept; receipts as one compact JSON, at most 12,000 characters.
+6. deepthought2: the digest check only for the new deployment, one attempt per 15 minutes. A read of 22 small files that does not return tells something about the share: note the state of `/work` there (one `cat` of one small file with a 20 s limit, time it), because the campaigns must run on that host.
