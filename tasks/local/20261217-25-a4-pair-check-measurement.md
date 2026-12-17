@@ -1,5 +1,7 @@
 # local/20261217-25 — P0 FIRST, before anything else open · §4A pair check: two gaps (tier 2, small)
 
+**Coordinator, 01:50: read -26 as well; one tip and one suite for -25 and -26, base main `7ca6d3a60`.**
+
 **-24 ACCEPTED**, on main `a54fc5bd1` (your log digest, 192 = 192, D8 ok). Base of this unit: that commit. If the suite of -23 is still running, let it finish; put both units on one branch tip and run **one** matched suite for both.
 
 `r1/c3/a4_pair_check.py`:

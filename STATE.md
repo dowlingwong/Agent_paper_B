@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | **`local/20261217-25` pair check, two gaps**, with `local/20261217-23` selector consistency check in one suite | accepted and on main: … -20, -21, -24 (a54fc5bd1); -22 selector check (no code) |
-| **Compute** | **`compute/20261217-27` part 2: scripts, real-worker check now; final pins and one scripted run after local -25**; copy of the 27 Kev fits (running, attempt 2); selector after local -23 | accepted: … -23, -24, -25, -27 part 1; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
+| **Local** | **`local/20261217-25` and `-26`, one suite: pair check, audit environment** | accepted and on main: … -21, -24, -23 (7ca6d3a60); -22 selector check (no code) |
+| **Compute** | **`compute/20261217-27` part 2: audit cost and worker record in the released environment**; **selector, second run (main 7ca6d3a60)**; copy of the 27 Kev fits; final pins and one scripted run after local -25/-26 | accepted: … -24, -25, -27 part 1 and progress 2; Kev fits 27 of 27, 13.6 GPU-h; -07 STOP |
 | **Writer** | nothing open (`-06` is a wording guard for M1). Next: results of §4A, L1, M1. Open for the supplement: full anonymous copies of the companion, the amendment and the diagnostics, or other citations | accepted: -01 … -05, -07, -08, -09 (manuscript main 5f60a12; supplement stays local) |
 | **Science** | next: §4A pilot v4 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 01:42 — a check with the real worker found that every §4A audit fit would have been refused** (no expected worker passed; scripted tests had a fake runner). Also missing against the released D.3 audit: one thread per fit and a pinned data cache. Local -26. No campaign was started, nothing is lost. Local -23 accepted, main 7ca6d3a60: 192 = 192 on its own tip; on the merged tree 105 affected tests and D8; the full suite of the merged tree comes with local -25/-26. The selector may run again.
 
 **17 Dec 01:30 — local -24 accepted and merged, research main a54fc5bd1** (tree equal to the tested one, 192 = 192 failing IDs, 0 new, D8 ok). Points 1, 2, 3, 4, 6 of ruling v3 are in code. Acceptance found two gaps in the pair check: a different measurement at the divergence trial would pass as a policy divergence, and duplicate rows are lost; local -25. Compute goes on with the scripts and a check with the real worker.
 

@@ -30,3 +30,15 @@ Final pins wait for local -25 (a small change in `a4_pair_check.py` only). Every
 3. **Real worker, not the scripted one.** On deepthought, test root, CPU only, no proposer and no Kev: for each of the seven tasks one search run of the start configuration through `_SearchLimitWorker` and one fit through `_run_fit_in_group`, with the production environment. Question: does a normal run leave any process in its group, and is the charged CPU plausible? Report only status, time, CPU and survivors, no metric. Engineering seeds outside the roster and outside all registries. A survivor here would have stopped the first pair.
 4. **Seed field in real proposals.** The pair check refuses a trial without a recorded proposer seed. Take one existing development ledger of a live Gemma campaign (D.3, T0) and report: number of rows, number with an integer `extra.manager.llm_call.seed`, rows without a proposal. Key names and types only. If none is at hand, say so.
 5. After local -25 is on main: clone, pins, dry runs, **one** scripted run with all planted cases, receipts (receipt 3 from the pair check), deployment to the real root, table old to new. Then report; I submit v4 at once.
+
+## Coordinator, 17 Dec: your part 2 progress (1e1aa2733) ACCEPTED — very useful
+
+The audit defect and the skipped rows go to local -26 (with -25). What you do meanwhile:
+
+1. **Measure the audit fit in the released environment.** The released D.3 audit demands one thread in each of `OMP_NUM_THREADS`, `MKL_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `NUMEXPR_NUM_THREADS`. Repeat your fit check in a scratch script that passes `expected_worker` and the data cache, with these four set to 1: seven tasks, three seeds each, outside all registries. On the host and core set that will run the audit. Report CPU seconds per fit and task, wall time, and the product with the plan (240 fits per task, 1,680 in all) against 4.3 CPU-hours. No metric.
+2. **Choose the audit host and record the worker.** Interpreter, prefix, versions, digest of the package list; compare the versions with `d3.route.environment.packages` and with the released audit. One host for all fits. Tree digests of the data caches per OpenML task: same cache as the campaigns.
+3. **The audit needs no card.** `run_audit.sh` takes the lease of both cards, so a CPU job of hours would count as pair-hours and block the cards without a watchdog. Run it without the card lease, with a lock of its own on the root, if the launch wrapper allows that for `audit`; if not, say what stands in the way.
+4. The campaigns keep their thread environment as it is.
+5. Final pins, dry runs and the scripted run after local -25/-26 on main. In the scripted run use the **real** `harness_runner` for at least one audited start.
+
+**-26 item 2 is free now:** local -23 is on main `7ca6d3a60`. Run the selector a second time with that commit, new attempt directory, attempt 01 kept. It is a CPU job on TASL-7 and can run beside the work above.
