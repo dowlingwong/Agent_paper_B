@@ -35,3 +35,7 @@ Part B as written. Start its full suite only after 15:05: mine is running on thi
 ## Coordinator, 14:58 CET: A2 (f1e7e9457) accepted, no change of the candidate
 
 No escape from tree or count in 55 runs, 250 normal fits on a busy host without a false stop. Your one case (a process of the runner that is not part of the fit) is advice: the pilot calls the runner from `a4_job.py`, not from its own command line, so I checked that file and the launch wrapper too. They start children only with `subprocess.run` and `check_output`, which wait for the end, and no thread; nothing else lives below the runner while a fit runs. The remedy (all descendants at the start in `not_fit`) goes into the confirmation code with your part B, not into the pilot.
+
+## Coordinator, 15:08 CET: part B report a1c17b080 received
+
+Not on the pilot path. I read the code and merge it after the pilot has started; the remedy for foreign children of the audit process goes with it as a separate small change. No further suite now.

@@ -110,3 +110,7 @@ Read: scripts, differences, 48 of 48 digests; audit cutoff 8 of 8 (child 7.75 of
 **Do not wait for "merged".** The suite needs about 20 minutes more; the roots are unused and a refresh can be repeated. Refresh A and B now to e65f9afeee06545f5d1305f472d3d49b93b70b4c with your prepared scripts, A first. If the suite fails, I say so and the refresh is void; nothing starts from it before Science ACCEPT, PLAN and the launch card in any case.
 
 Deliver: both pin digests, ordered manifest digests, digest list of all deployed files with their number, prep and wrapper checks on both roots, proof that neither root holds output or a record (scope records of the prep checks moved away), the pin difference against the former pins. As soon as it stands; then keep the session free for card -45.
+
+## Addendum 11, 15:08 CET. Merged; c5e0241d9 accepted; card -48 closed
+
+e65f9afee is on main (merge 1bafc9ed4); full suite 123 failing ids, all in the base, none new. The refresh stands. Checked here: 42 of 42 digests; job, scripts, wrapper and pins fetched from root A equal your list; checkout clean at the pin; no output. **Touch neither root any more.** Next is card -45, only after Science ACCEPT and the PLAN row; keep the session free.
