@@ -25,6 +25,7 @@ def test_grid_counts_match_design_constants():
     assert c["bit_action_rows_before_reuse"] == 37904
     assert c["toy_cells"] == 32
     assert c["toy_complete_sequences"] == 2480
+    assert c == P.EXPECTED_GRID_COUNTS
     assert len(P.bit_configs()) == 24 and len(P.toy_configs()) == 32
 
 
@@ -330,11 +331,13 @@ def test_score_pipeline_runs_on_development_cells_only(monkeypatch):
     monkeypatch.setattr(P, "TOY_RATE_SETS", {"two": (F(1, 4), F(3, 4))})
     monkeypatch.setattr(P, "TOY_BETA", (F(3, 5), F(1, 4)))
     monkeypatch.setattr(P, "TOY_H", (2,))
-    monkeypatch.setattr(P, "grid_counts", lambda: {
+    dev_counts = {
         "bit_configs": 4, "bit_nonterminal_score_budget_rows": 80,
-        "bit_action_rows_before_reuse": 520, "toy_cells": 2,
+        "bit_action_rows_before_reuse": 560, "toy_cells": 2,
         "toy_complete_sequences": 8,
-    })
+    }
+    monkeypatch.setattr(P, "grid_counts", lambda: dict(dev_counts))
+    monkeypatch.setattr(P, "EXPECTED_GRID_COUNTS", dict(dev_counts))
     bindings = {
         "schema": P.PRED_SCHEMA,
         "grid": {"dev": True},
@@ -462,3 +465,321 @@ def test_q2_stricter_active_mass_benchmark_is_the_criterion():
     assert row["benchmark_gain"] == (p_flag / active) * e_g
     assert row["benchmark_gain_all_slots"] == p_flag * e_g
     assert row["benchmark_gain"] >= row["benchmark_gain_all_slots"]
+
+
+# --------------------------------------------------------------------------- local/20261217-41 corrections
+
+def _dev_input(monkeypatch):
+    """Tiny development-only grid (no validation cell) with all preflight bindings."""
+    bit_dev = []
+    for task in ("LO", "OM"):
+        for fam, radii in (("full", list(range(1, 11))), ("restricted", [1, 2, 5, 9])):
+            bit_dev.append({"key": f"{task}:n10:{fam}:H2", "task": task, "n": 10,
+                            "radii_family": fam, "radii": radii, "H": 2})
+    toy_dev = [
+        {"key": "dev:c1:Atwo:b3/5:H2", "c": "1", "action_set": "two",
+         "rates": ["1/4", "3/4"], "beta": "3/5", "H": 2},
+        {"key": "dev:c1:Atwo:b1/4:H2", "c": "1", "action_set": "two",
+         "rates": ["1/4", "3/4"], "beta": "1/4", "H": 2},
+    ]
+    monkeypatch.setattr(P, "bit_configs",
+                        lambda task=None: [c for c in bit_dev if task is None or c["task"] == task])
+    monkeypatch.setattr(P, "toy_configs", lambda: list(toy_dev))
+    monkeypatch.setattr(P, "TOY_C", (F(1),))
+    monkeypatch.setattr(P, "TOY_RATE_SETS", {"two": (F(1, 4), F(3, 4))})
+    monkeypatch.setattr(P, "TOY_BETA", (F(3, 5), F(1, 4)))
+    monkeypatch.setattr(P, "TOY_H", (2,))
+    dev_counts = {
+        "bit_configs": 4, "bit_nonterminal_score_budget_rows": 80,
+        "bit_action_rows_before_reuse": 560, "toy_cells": 2,
+        "toy_complete_sequences": 8,
+    }
+    monkeypatch.setattr(P, "grid_counts", lambda: dict(dev_counts))
+    monkeypatch.setattr(P, "EXPECTED_GRID_COUNTS", dict(dev_counts))
+    bindings = {
+        "schema": P.PRED_SCHEMA,
+        "grid": {"dev": True},
+        "weights": {"dev": True},
+        "formulas": {"dev": True},
+        "triggers": {"dev": True},
+        "ties": "dev",
+        "baselines_development_only": {
+            "bit_static_radius_by_task": {"LO": "2", "OM": "1"},
+            "toy_static_rate_by_action_set": {"two": "4/5"},
+        },
+        "continuous_boundaries": P.expectation_boundary_note(),
+        "definitions": P.DEFINITIONS,
+        "code": P.code_binding(),
+    }
+    monkeypatch.setattr(P, "prediction_bindings", lambda: bindings)
+    cells = {}
+    for cfg in toy_dev:
+        cells[cfg["key"]] = P.toy_first_step_sets(
+            P._frac(cfg["c"]), P._frac(cfg["beta"]), tuple(P._frac(x) for x in cfg["rates"]))
+    pred = {
+        **bindings,
+        "predictions": {
+            "OM_conflict": {"full_radius_has_at_least_one_strict_conflict": True,
+                            "restricted_conflict_fraction_strictly_less_than_full": True},
+            "OM_rolling_two_step_gain": {
+                "equal_weight_mean_terminal_gain_over_greedy_positive": True},
+            "OM_first_gap_vs_single_recovery": {
+                "pooled_full_radius_first_gap_share_exceeds_oracle_first_recovery": True},
+            "ToySGD_discrete": {
+                "reversal_errors_strictly_less_than_always_no_reversal": True,
+                "cells": cells},
+            "LeadingOnes_consistency": dict(P.LEADINGONES_CONDITION),
+            "Q2_localization": dict(P.Q2_CONDITION),
+            "Q1_timing": dict(P.Q1_CONDITION),
+            "identity_D_equals_summed_gaps": dict(P.IDENTITY_CONDITION),
+        },
+    }
+    return pred, bit_dev, toy_dev
+
+
+def test_missing_grid_cell_or_sequence_stops(monkeypatch):
+    # A missing declared count is refused by the cheap preflight before any cell.
+    pred, bit_dev, toy_dev = _dev_input(monkeypatch)
+    bad_counts = dict(P.EXPECTED_GRID_COUNTS)
+    bad_counts["toy_cells"] = 1
+    monkeypatch.setattr(P, "grid_counts", lambda: dict(bad_counts))
+    with pytest.raises(P.ExactControlsError) as ei:
+        P.validate_score_input(pred)
+    assert ei.value.code == "grid_incomplete"
+    # A dropped configuration or sequence stops the score run too.
+    pred, bit_dev, toy_dev = _dev_input(monkeypatch)
+    real_summary = P._bit_config_summary
+    dropped = {"done": False}
+    def drop_one_row(*args, **kwargs):
+        rec = real_summary(*args, **kwargs)
+        if not dropped["done"]:
+            dropped["done"] = True
+            rec = copy.deepcopy(rec)
+            rec["map"] = rec["map"][:-1]
+        return rec
+    monkeypatch.setattr(P, "_bit_config_summary", drop_one_row)
+    with pytest.raises(P.ExactControlsError) as ei:
+        P.score_validation_grid(pred)
+    assert ei.value.code == "grid_incomplete"
+    pred, bit_dev, toy_dev = _dev_input(monkeypatch)
+    real_enum = P.toy_enumerate_sequences
+    def fewer_sequences(*args, **kwargs):
+        out = dict(real_enum(*args, **kwargs))
+        out["sequence_count"] = 1
+        return out
+    monkeypatch.setattr(P, "toy_enumerate_sequences", fewer_sequences)
+    with pytest.raises(P.ExactControlsError) as ei:
+        P.score_validation_grid(pred)
+    assert ei.value.code == "toy_sequences_incomplete"
+
+
+def test_toy_kernel_prefix_disagreement_stops_and_blocks_qualification(monkeypatch):
+    pred, bit_dev, toy_dev = _dev_input(monkeypatch)
+    real_kernel = P.db.quadratic_trajectory
+    called = {"n": 0}
+    def disagree_once(*args, **kwargs):
+        out = real_kernel(*args, **kwargs)
+        called["n"] += 1
+        if called["n"] == 1:
+            return type("KernelOut", (), {
+                "terminal_loss": out.terminal_loss + F(1, 1000)})()
+        return out
+    monkeypatch.setattr(P.db, "quadratic_trajectory", disagree_once)
+    with pytest.raises(P.ExactControlsError) as ei:
+        P.score_validation_grid(pred)
+    assert ei.value.code == "toy_prefix_recursion_mismatch"
+    assert "dev:c1" in ei.value.detail
+    # If a cell somehow carries the disagreement, qualification is blocked with its name.
+    pred, bit_dev, toy_dev = _dev_input(monkeypatch)
+    real_cell = P._toy_cell_score
+    def mark_cell(cfg, pred_cell, static_rate):
+        rec = real_cell(cfg, pred_cell, static_rate)
+        rec = copy.deepcopy(rec)
+        rec["prefix_recursion_ok"] = False
+        return rec
+    monkeypatch.setattr(P, "_toy_cell_score", mark_cell)
+    result = P.score_validation_grid(pred)
+    assert result["predictions_checks"]["ToySGD_discrete"]["prefix_recursion_all_ok"] is False
+    assert result["predictions_checks"]["ToySGD_discrete"]["pass"] is False
+    assert result["qualification"]["blocked"] is True
+    assert result["qualification"]["ToySGD_prefix_recursion_violation"] is True
+    assert "ToySGD_prefix_recursion" in result["qualification"]["blocked_reasons"]
+
+
+def test_complete_tie_report_and_rolling_planner_calls(monkeypatch):
+    pred, bit_dev, toy_dev = _dev_input(monkeypatch)
+    out = P.score_validation_grid(pred)
+    # Every action in G and L_h (the tied maximizing sets) carries its gap, derived
+    # independently from value tables and the pinned kernel.
+    saw_tie = False
+    for rec in out["bit_configs"]:
+        cfg = next(c for c in bit_dev if c["key"] == rec["key"])
+        sol = P.db.solve(cfg["task"], cfg["n"], tuple(cfg["radii"]), cfg["H"])
+        for row in rec["map"]:
+            i, h = row["i"], row["h"]
+            union = sorted(set(row["G"]) | set(row["L_h"]))
+            if len(row["G"]) > 1 or len(row["L_h"]) > 1:
+                saw_tie = True
+            assert set(row["tied_action_gaps"]) == {str(r) for r in union}
+            assert set(row["greedy_gaps"]) == {str(r) for r in row["G"]}
+            assert set(row["planning_gaps"]) == {str(r) for r in row["L_h"]}
+            for r in union:
+                expected = sol.value_tables[h][i] - sum(
+                    (prob * sol.value_tables[h - 1][j]
+                     for j, prob in P.db.transition(cfg["task"], cfg["n"], i, r).items()), F(0))
+                assert P._frac(row["tied_action_gaps"][str(r)]) == expected
+    assert saw_tie, "development grid should exercise at least one tie"
+    # ToySGD tied first-action sets carry each tied action's gap.
+    for rec in out["toy_cells"]:
+        ties = rec["ties"]
+        assert set(ties["tied_first_action_gaps"]["greedy"]) == set(rec["greedy_first_set"])
+        assert set(ties["tied_first_action_gaps"]["two_step"]) == set(rec["two_step_first_set"])
+        assert set(ties["tied_first_action_gaps"]["optimal"]) == set(rec["optimal_first_set"])
+        for gap in ties["tied_first_action_gaps"]["optimal"].values():
+            assert P._frac(gap) == 0
+    # Rolling planner calls are reported from lookahead_actions; the trigger calls field stays zero.
+    for task in ("OneMax", "ToySGD"):
+        q1 = out["Q1_timing"][task]
+        rows = q1["configs"]
+        for row in rows.values():
+            rolling = row["rolling_l"]
+            assert rolling["calls"] == "0"
+            assert rolling["reported_calls_source"] == "lookahead_actions"
+            assert rolling["reported_calls"] == rolling["lookahead_actions"]
+            assert rolling["rolling_planner_calls"] == rolling["lookahead_actions"]
+        summary = q1["summary"]["rolling_l"]
+        assert summary["reported_calls_source"] == "lookahead_actions"
+        assert summary["mean_calls"] == summary["mean_lookahead_actions"]
+        assert summary["mean_calls"] == summary["mean_rolling_planner_calls"]
+        assert summary["mean_calls"] != "0"
+
+
+def test_attempt_receipt_cpu_limit_output_short_write_and_failures(tmp_path, monkeypatch):
+    plan = ("## 10. Open decisions\n\n"
+            "| ID | Decision |\n|---|---|\n"
+            f"| {P.PLAN_ROW_ID} | approved exact controls row |\n")
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    env = dict(os.environ, GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="t@example.invalid",
+               GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="t@example.invalid")
+    def git(*args):
+        return subprocess.run(["git", "-C", str(repo), *args], check=True,
+                              capture_output=True, text=True, env=env).stdout.strip()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True,
+                   capture_output=True, env=env)
+    (repo / "docs" / "r1").mkdir(parents=True)
+    (repo / "docs" / "r1" / "PLAN.md").write_text(plan)
+    pred_doc = P.build_predictions()
+    pred_path = repo / "prediction.json"
+    pred_path.write_bytes(P._canonical_bytes(pred_doc))
+    git("add", ".")
+    git("commit", "-q", "-m", "freeze")
+    freeze = git("rev-parse", "HEAD")
+    git("update-ref", "refs/remotes/origin/main", freeze)
+    sha = hashlib.sha256(pred_path.read_bytes()).hexdigest()
+    calls = {"n": 0}
+    def stub_score(doc):
+        calls["n"] += 1
+        return {
+            "schema": P.SCORE_SCHEMA,
+            "predictions_checks": {
+                "OM_conflict": {"pass": True},
+                "OM_rolling_two_step_gain": {"pass": True},
+                "OM_first_gap_vs_single_recovery": {"pass": True},
+                "ToySGD_discrete": {"pass": True},
+            },
+            "LeadingOnes_consistency": {"pass": True},
+        }
+    monkeypatch.setattr(P, "score_validation_grid", stub_score)
+    args = ["score", "--predictions", str(pred_path), "--prediction-sha256", sha,
+            "--prediction-commit", freeze, "--repo-root", str(repo)]
+    # No finite CPU limit, and a limit above 1,800 s, both refuse before the attempt file.
+    for soft, hard in ((P.resource.RLIM_INFINITY, P.resource.RLIM_INFINITY),
+                       (-1, -1), (1801, 1801), (0, 1800)):
+        monkeypatch.setattr(P.resource, "getrlimit", lambda res, s=soft, h=hard: (s, h))
+        out0 = tmp_path / f"no-limit-{soft}-{hard}.json"
+        assert P.main([*args, "--out", str(out0)]) == 2
+        assert not out0.exists()
+        assert not Path(str(out0) + ".attempt.json").exists()
+        assert not Path(str(out0) + ".failure.json").exists()
+    # A legal 1,800 s CPU limit admits one attempt receipt before scoring and reports disk digest.
+    monkeypatch.setattr(P.resource, "getrlimit", lambda res: (1800, 1800))
+    out = tmp_path / "score-out.json"
+    attempt = Path(str(out) + ".attempt.json")
+    rc = P.main([*args, "--out", str(out)])
+    assert rc == 0 and out.is_file() and attempt.is_file() and calls["n"] == 1
+    attempt_doc = json.loads(attempt.read_text())
+    assert attempt_doc["schema"] == P.ATTEMPT_SCHEMA
+    assert attempt_doc["prediction_sha256"] == sha
+    assert attempt_doc["prediction_commit"] == freeze
+    assert attempt_doc["plan_row_sha256"] == P.check_plan_row_text(plan)["decision_sha256"]
+    assert attempt_doc["cpu_limit_seconds"] == 1800
+    assert hashlib.sha256(out.read_bytes()).hexdigest() == P._sha(out.read_bytes())
+    # Attempt file exists: refuse, keep attempt and output bytes untouched, no validation cell.
+    attempt_bytes = attempt.read_bytes()
+    out_bytes = out.read_bytes()
+    assert P.main([*args, "--out", str(out)]) == 2
+    assert calls["n"] == 1
+    assert attempt.read_bytes() == attempt_bytes and out.read_bytes() == out_bytes
+    # Output write failure (existing file) leaves a failure receipt with its reason,
+    # and never overwrites the existing output or an earlier failure receipt.
+    out2 = tmp_path / "occupied.json"
+    out2.write_bytes(b"keep-me")
+    receipt2 = Path(str(out2) + ".failure.json")
+    assert P.main([*args, "--out", str(out2)]) == 2
+    assert out2.read_bytes() == b"keep-me"
+    failure = json.loads(receipt2.read_text())
+    assert failure["schema"] == P.FAILURE_SCHEMA
+    assert failure["code"] == "output_exists"
+    assert Path(failure["out"]).resolve() == out2.resolve()
+    assert "exist" in failure["reason"]
+    # Preserve an earlier failure receipt if a later failure targets the same output.
+    receipt_bytes = receipt2.read_bytes()
+    out3 = tmp_path / "occupied2.json"
+    out3.write_bytes(b"keep-me-2")
+    receipt3 = Path(str(out3) + ".failure.json")
+    receipt3.write_bytes(b"prior-receipt")
+    assert P.main([*args, "--out", str(out3)]) == 2
+    assert out3.read_bytes() == b"keep-me-2"
+    assert receipt3.read_bytes() == b"prior-receipt"
+    # Short writes are completed in a loop; the returned digest is the bytes on disk.
+    raw = b"short-write-check" * 7
+    target = tmp_path / "short-write.bin"
+    real_write = P.os.write
+    def one_byte(fd, data):
+        b = bytes(data)
+        return real_write(fd, b[:1])
+    with monkeypatch.context() as mp:
+        mp.setattr(P.os, "write", one_byte)
+        digest = P._write_exclusive(target, raw)
+    assert target.read_bytes() == raw
+    assert digest == hashlib.sha256(raw).hexdigest()
+
+    # A score failure after the attempt receipt preserves the attempt and writes a
+    # failure receipt naming the reason; no output file is created.
+    out4 = tmp_path / "score-fail.json"
+    attempt4 = Path(str(out4) + ".attempt.json")
+    def fail_score(doc):
+        raise P._err("toy_prefix_recursion_mismatch", "dev:c1:Atwo:b3/5:H2")
+    monkeypatch.setattr(P, "score_validation_grid", fail_score)
+    assert P.main([*args, "--out", str(out4)]) == 2
+    assert attempt4.is_file() and not out4.exists()
+    failure4 = json.loads(Path(str(out4) + ".failure.json").read_text())
+    assert failure4["code"] == "toy_prefix_recursion_mismatch"
+    assert "dev:c1" in failure4["reason"]
+    # Prediction output write failure also preserves the existing file and a receipt.
+    pred_out = tmp_path / "prediction-out.json"
+    pred_out.write_bytes(b"keep-pred")
+    assert P.predict_main(["predict", "--out", str(pred_out)]) == 2
+    assert pred_out.read_bytes() == b"keep-pred"
+    pred_failure = json.loads(Path(str(pred_out) + ".failure.json").read_text())
+    assert pred_failure["code"] == "output_exists"
+
+
+def test_prediction_active_only_wording():
+    doc = P.build_predictions()
+    text = doc["predictions"]["Q2_localization"]["OneMax"]["benchmark"]
+    assert "active-only" in text
+    assert "not stricter where a gain is negative" in text
+    assert doc["predictions"]["Q2_localization"]["ToySGD"]["benchmark"] == \
+        "shared flag probability within (c,A,H,time) across momenta, unchanged"
