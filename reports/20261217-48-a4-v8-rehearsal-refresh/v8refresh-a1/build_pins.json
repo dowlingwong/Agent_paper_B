@@ -1,0 +1,14 @@
+{
+ "admissible_count": 112,
+ "first_pair_ids": [
+  "digits_mlp__s11000001:F",
+  "digits_mlp__s11000001:X"
+ ],
+ "free_bytes": 595958235136,
+ "free_entries": 491879086,
+ "launch_wrapper_sha256": "4003b2dc1ae7d91f2f4ae42898142c441a96af2e43f351c391943e89d7478713",
+ "lease_runner_sha256": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596",
+ "pins_first_pair_sha256": "62f5bccafc84de4b3f979cc86ff913119b0ff2e304dc1b5bd0d8877f19bb56f3",
+ "pins_full_sha256": "6413e2ba60723f45d3fde395db64930859f517a3cdc904bd569bfffb55fd8475",
+ "root": "/var/tmp/pbc-20261217-39-a4"
+}

@@ -1,0 +1,56 @@
+--- ../final_bundle/prep_checks_42_b.py	2026-12-17 13:18:19
++++ dt/prep_checks_42_b.v8.py	2026-12-17 14:22:02
+@@ -300,16 +300,48 @@
+     script_refs = {}
+     job_scripts = ("make_publication_list.sh", "resume_after_stop.sh", "run_audit.sh",
+                    "run_blinded_summary.sh", "start_continuation.sh", "start_first_pair.sh")
++    scope_wrapped = {"start_continuation.sh", "start_first_pair.sh", "resume_after_stop.sh"}
++    guard_paths = ("batch-output", "audit", "start-checks", "service-records", "service-logs",
++                   "r1_locks", "allocation-token")
++    before_guard = {n: (ROOT / n).exists() for n in guard_paths}
+     for name in job_scripts:
+         script = ROOT / "scripts" / name
+         proc = subprocess.run(["bash", str(script)], capture_output=True, text=True, timeout=30)
+-        script_refs[name] = {"returncode": proc.returncode,
+-                             "stdout": proc.stdout.strip(), "stderr": proc.stderr.strip()}
++        ref = {"returncode": proc.returncode,
++               "stdout": proc.stdout.strip(), "stderr": proc.stderr.strip()}
++        # Task -48 v8: start_continuation/start_first_pair/resume_after_stop are
++        # wrapped by allocation_scope.py. On a host whose systemd-run lacks
++        # RuntimeMaxSec (deepthought, systemd 239) the wrapper must STOP before
++        # anything starts; on deepthought2 (252) it enters a scope and the inner
++        # script refuses the missing job id. Both are safe refusals; only the
++        # exact safe messages are accepted.
++        if name in scope_wrapped:
++            direct = proc.returncode == 64 and "launcher job id is required" in proc.stderr
++            scope_stop = (proc.returncode != 0 and
++                          "Unknown assignment: RuntimeMaxSec" in proc.stderr)
++            ref["safe_refusal"] = direct or scope_stop
++            ref["scope_stop"] = scope_stop
++        else:
++            ref["safe_refusal"] = (proc.returncode == 64 and
++                                   "launcher job id is required" in proc.stderr)
++        script_refs[name] = ref
++    after_guard = {n: (ROOT / n).exists() for n in guard_paths}
++    lease_files = sorted(p.name for p in (ROOT / "lease-records").glob("*"))         if (ROOT / "lease-records").is_dir() else []
++    lease_only_scope = all(n.startswith("allocation-scope-") and n.endswith(".scope.json")
++                           for n in lease_files)
+     check("scripts_missing_job_id_refused",
+           len(script_refs) == len(job_scripts)
+-          and all(v["returncode"] == 64 and "launcher job id is required" in v["stderr"]
+-                  for v in script_refs.values()), script_refs)
+-    dump("missing_job_id_refusals.json", {"batch": batch_ref, "scripts": script_refs})
++          and all(v.get("safe_refusal") for v in script_refs.values())
++          and before_guard == after_guard
++          and not any(after_guard.values())
++          and lease_only_scope,
++          {"scripts": script_refs, "guard_before": before_guard,
++           "guard_after": after_guard, "lease_files": lease_files,
++           "lease_only_scope": lease_only_scope})
++    dump("missing_job_id_refusals.json",
++         {"batch": batch_ref, "scripts": script_refs,
++          "guard_before": before_guard, "guard_after": after_guard,
++          "lease_files": lease_files})
+     # pin-file equivalence for shared keys
+     diff_keys = sorted(k for k in set(full) | set(first) if full.get(k) != first.get(k))
+     check("pin_files_differ_only_admissible_and_audit_fits",

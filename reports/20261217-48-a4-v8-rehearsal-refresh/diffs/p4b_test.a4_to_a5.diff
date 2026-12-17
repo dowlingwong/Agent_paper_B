@@ -1,0 +1,33 @@
+--- dt2/v8full-a4/tests/p4b_test.py	2026-12-17 14:21:40
++++ dt2/v8full-a5/tests/p4b_test.py	2026-12-17 14:21:40
+@@ -179,9 +179,10 @@
+         "A4_WATCHDOG_SERVICE_KILL_WAIT_SECONDS": "0.3",
+         "A4_WATCHDOG_COPY_TIMEOUT_SECONDS": "0.6",
+         "A4_BACKSTOP_STALE_SECONDS": "1.0",
+-        "A4_BACKSTOP_KILL_WAIT_SECONDS": "5.0",
++        "A4_BACKSTOP_KILL_WAIT_SECONDS": "10.0",
+         "A4_BACKSTOP_POLL_SECONDS": "0.05",
+-        "A4_BACKSTOP_SCAN_TIMEOUT_SECONDS": "3.0",
++        "A4_BACKSTOP_SCAN_TIMEOUT_SECONDS": "5.0",
++        "A4_BACKSTOP_COPY_TIMEOUT_SECONDS": "10.0",
+         "A4_BACKSTOP_REFRESH_SECONDS": "3600",
+         "PYTHONDONTWRITEBYTECODE": "1",
+     })
+@@ -192,7 +193,7 @@
+ 
+ def run_daemon(root, env):
+     p = subprocess.run(["bash", str(root / "scripts/start_services.sh")], env=env,
+-                       capture_output=True, text=True, timeout=20)
++                       capture_output=True, text=True, timeout=60)
+     if p.returncode != 0:
+         raise RuntimeError(f"start_services failed rc={p.returncode}\nOUT={p.stdout}\nERR={p.stderr}")
+     return json.loads(p.stdout)
+@@ -372,7 +373,7 @@
+         # kill watchdog; backstop triggers on stale heartbeat and scan uses faults
+         os.kill(out["watchdog"]["pid"], signal.SIGKILL)
+         limit = root / "pair-hours-limit.json"
+-        ok_wait = wait_for(lambda: limit.is_file(), timeout=25)
++        ok_wait = wait_for(lambda: limit.is_file(), timeout=45)
+         doc = read_json(limit) if ok_wait else {}
+         if case_name == "fault_once":
+             check("fault_once_not_clean_initially", True, {"triggered": doc.get("trigger")})

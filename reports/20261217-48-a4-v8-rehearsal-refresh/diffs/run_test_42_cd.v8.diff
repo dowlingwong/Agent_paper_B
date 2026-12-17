@@ -1,0 +1,41 @@
+--- ../final_bundle/run_test_42_cd.py	2026-12-17 13:18:04
++++ dt2/v8cd-a1/run_test_42_cd.py	2026-12-17 14:21:40
+@@ -413,15 +413,29 @@
+     run_sequence(plant_fx,"old",audit_only=True,plant_old=True)
+     prod_bad=[n for n in ("batch-output","audit","start-checks","lease-records","service-records","service-logs","r1_locks","forecast-digests.json","summary.json","publication-list.json") if (PROD_ROOT/n).exists()]
+     check("production_root_untouched_after",not prod_bad,prod_bad)
+-    check("production_root_a4_job_new",sha(PROD_ROOT/"a4_job.py")==sha(NEW_A4),sha(PROD_ROOT/"a4_job.py"))
+-    check("production_root_four_files_new",
+-          sha(PROD_ROOT/"a4_job.py")==sha(BUNDLE/"stage30"/"a4_job.py")
+-          and all(sha(PROD_ROOT/"scripts"/n)==sha(BUNDLE/"stage30"/"scripts"/n)
+-                  for n in ("allocation_common.py","allocation_backstop.py","pair_hours_watchdog.py")),
+-          {"a4_job":sha(PROD_ROOT/"a4_job.py"),
+-           "allocation_common":sha(PROD_ROOT/"scripts"/"allocation_common.py"),
+-           "allocation_backstop":sha(PROD_ROOT/"scripts"/"allocation_backstop.py"),
+-           "pair_hours_watchdog":sha(PROD_ROOT/"scripts"/"pair_hours_watchdog.py")})
++    # Task -48 pre-refresh: the real roots stay at v7 (37c2a3100) until the
++    # staging rehearsal and this real-worker case pass; this case must not
++    # require or cause the refresh. Check the exact old pins and absence of
++    # the new allocation_scope.py.
++    old_v7 = {
++        "a4_job.py": "c60630f6d0231b4407ccfec779f15bdd4c1640ea99a77cb68d5828084cd5498e",
++        "lease_runner.py": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26",
++        "scripts/allocation_common.py": "08ec6b13503c697dbfc73a06ed883e9e4f34b85fc4082309c21493fd5013cc35",
++        "scripts/start_services.sh": "e2ce955465237cc03b1f92b4acd81166c91446ea3ab97dd516139bf7e92911b7",
++        "scripts/start_first_pair.sh": "6ea01ab27bcfa834fcedcc16313066a1ff597795846bdf0464e5e29a7b47cd7c",
++        "scripts/start_continuation.sh": "6f05862ce90fafc9bcc1c388dc484fa5e0dd703928691e4b9bc6a19e978d7f00",
++        "scripts/resume_after_stop.sh": "c3301d0296ef0866bdcdca2c0a2e87980862d0a72bb360cf5e20d34f4b90de70",
++        "scripts/stop_services.sh": "e11039888209eb048f4665849e57f4b42a5b8d8c64ce8b63d619cf6029619dc1",
++        "scripts/allocation_backstop.py": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872",
++        "scripts/pair_hours_watchdog.py": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1",
++    }
++    old_ok = {k: sha(PROD_ROOT/k) == v for k, v in old_v7.items()}
++    old_code = subprocess.check_output(["git","-C",str(PROD_ROOT/"src"),"rev-parse","HEAD"],text=True).strip()
++    check("production_root_still_v7_pins",
++          all(old_ok.values()) and old_code == "37c2a3100ae38a81c36655b3a7821de93fb7aebc"
++          and not (PROD_ROOT/"scripts"/"allocation_scope.py").exists(),
++          {"files": old_ok, "code": old_code,
++           "allocation_scope_absent": not (PROD_ROOT/"scripts"/"allocation_scope.py").exists()})
+     RESULT["replaced_parts"]={"worker":"real LocalWorker (first pair) and real harness_runner (audit start); no worker shim",
+         "manager_client":"real A._manager + real langchain_openai client",
+         "proposer":"compiled fake_server_42 stand-in ELF server (not Gemma llama-server); pinned server-identity check passes",

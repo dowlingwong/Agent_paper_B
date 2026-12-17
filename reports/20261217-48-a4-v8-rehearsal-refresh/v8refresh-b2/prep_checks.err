@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/pbc-20261217-48-final-bundle-a7/prep_checks_42_b.py", line 404, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/tmp/pbc-20261217-48-final-bundle-a7/prep_checks_42_b.py", line 210, in main
+    full_plan = json.loads((EV / "dryrun_full.json").read_text())
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dwong/anaconda3/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dwong/anaconda3/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/tmp/pbc-20261217-48-v8refresh-b2/prep/evidence/dryrun_full.json'

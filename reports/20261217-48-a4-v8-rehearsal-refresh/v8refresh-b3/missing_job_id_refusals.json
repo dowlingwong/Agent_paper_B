@@ -1,0 +1,74 @@
+{
+ "batch": {
+  "error": "launcher job_id is required; the batch does not start without it",
+  "error_type": "BatchError",
+  "refused": true
+ },
+ "guard_after": {
+  "allocation-token": false,
+  "audit": false,
+  "batch-output": false,
+  "r1_locks": false,
+  "service-logs": false,
+  "service-records": false,
+  "start-checks": false
+ },
+ "guard_before": {
+  "allocation-token": false,
+  "audit": false,
+  "batch-output": false,
+  "r1_locks": false,
+  "service-logs": false,
+  "service-records": false,
+  "start-checks": false
+ },
+ "lease_files": [
+  "allocation-scope-pbc-a4-resume_after_stop-20261217T131630Z-3581713.scope.json",
+  "allocation-scope-pbc-a4-resume_after_stop-20261217T131929Z-4178261.scope.json",
+  "allocation-scope-pbc-a4-start_continuation-20261217T131631Z-3581725.scope.json",
+  "allocation-scope-pbc-a4-start_continuation-20261217T131929Z-4178273.scope.json",
+  "allocation-scope-pbc-a4-start_first_pair-20261217T131631Z-3581729.scope.json",
+  "allocation-scope-pbc-a4-start_first_pair-20261217T131929Z-4178277.scope.json"
+ ],
+ "scripts": {
+  "make_publication_list.sh": {
+   "returncode": 64,
+   "safe_refusal": true,
+   "stderr": "STOP: launcher job id is required",
+   "stdout": ""
+  },
+  "resume_after_stop.sh": {
+   "returncode": 1,
+   "safe_refusal": true,
+   "scope_stop": true,
+   "stderr": "Unknown assignment: RuntimeMaxSec=99120",
+   "stdout": ""
+  },
+  "run_audit.sh": {
+   "returncode": 64,
+   "safe_refusal": true,
+   "stderr": "STOP: launcher job id is required",
+   "stdout": ""
+  },
+  "run_blinded_summary.sh": {
+   "returncode": 64,
+   "safe_refusal": true,
+   "stderr": "STOP: launcher job id is required",
+   "stdout": ""
+  },
+  "start_continuation.sh": {
+   "returncode": 1,
+   "safe_refusal": true,
+   "scope_stop": true,
+   "stderr": "Unknown assignment: RuntimeMaxSec=99120",
+   "stdout": ""
+  },
+  "start_first_pair.sh": {
+   "returncode": 1,
+   "safe_refusal": true,
+   "scope_stop": true,
+   "stderr": "Unknown assignment: RuntimeMaxSec=99120",
+   "stdout": ""
+  }
+ }
+}

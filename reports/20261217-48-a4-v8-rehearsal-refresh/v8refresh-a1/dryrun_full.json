@@ -1,0 +1,2809 @@
+{
+ "campaigns": 112,
+ "dry_run": true,
+ "manifests": [
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200001,
+    11200002,
+    11200003,
+    11200004,
+    11200005,
+    11200006,
+    11200007,
+    11200008,
+    11200009,
+    11200010
+   ],
+   "campaign_id": "digits_mlp__s11000001",
+   "manifest_relpath": "manifests/000-digits_mlp__s11000001-F.json",
+   "manifest_sha256": "256d5db8de65cf7da7875ec85ce2cbe388c5aacc6b85b936dc7e8188478b8b4f",
+   "order": 0,
+   "start_seed": 11000001,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200001,
+    11200002,
+    11200003,
+    11200004,
+    11200005,
+    11200006,
+    11200007,
+    11200008,
+    11200009,
+    11200010
+   ],
+   "campaign_id": "digits_mlp__s11000001",
+   "manifest_relpath": "manifests/001-digits_mlp__s11000001-X.json",
+   "manifest_sha256": "cb1e8f7df76a15441398f888c9c854844468a17fefedbaa7c3c0c88e8a39cd26",
+   "order": 1,
+   "start_seed": 11000001,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200011,
+    11200012,
+    11200013,
+    11200014,
+    11200015,
+    11200016,
+    11200017,
+    11200018,
+    11200019,
+    11200020
+   ],
+   "campaign_id": "digits_mlp__s11000002",
+   "manifest_relpath": "manifests/002-digits_mlp__s11000002-F.json",
+   "manifest_sha256": "6fc001467ae6759bff7e0ccb046e697869db4add8bca7ffa052af4b06cc2e08c",
+   "order": 2,
+   "start_seed": 11000002,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200011,
+    11200012,
+    11200013,
+    11200014,
+    11200015,
+    11200016,
+    11200017,
+    11200018,
+    11200019,
+    11200020
+   ],
+   "campaign_id": "digits_mlp__s11000002",
+   "manifest_relpath": "manifests/003-digits_mlp__s11000002-X.json",
+   "manifest_sha256": "3faad6c5c3b9dc988bf0e52f3f74fe4f6428d82da0c47dd989aef8048326218f",
+   "order": 3,
+   "start_seed": 11000002,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200021,
+    11200022,
+    11200023,
+    11200024,
+    11200025,
+    11200026,
+    11200027,
+    11200028,
+    11200029,
+    11200030
+   ],
+   "campaign_id": "digits_mlp__s11000003",
+   "manifest_relpath": "manifests/004-digits_mlp__s11000003-X.json",
+   "manifest_sha256": "6023bbb2a9e37caf6cf51da90a2d8cbaadb691f58ac8a93824287c1083e12694",
+   "order": 4,
+   "start_seed": 11000003,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200021,
+    11200022,
+    11200023,
+    11200024,
+    11200025,
+    11200026,
+    11200027,
+    11200028,
+    11200029,
+    11200030
+   ],
+   "campaign_id": "digits_mlp__s11000003",
+   "manifest_relpath": "manifests/005-digits_mlp__s11000003-F.json",
+   "manifest_sha256": "c1b3fd82110dbabecfeaeced0948a68492d20796bd72e789b5fec9d5d9acfc45",
+   "order": 5,
+   "start_seed": 11000003,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200031,
+    11200032,
+    11200033,
+    11200034,
+    11200035,
+    11200036,
+    11200037,
+    11200038,
+    11200039,
+    11200040
+   ],
+   "campaign_id": "digits_mlp__s11000004",
+   "manifest_relpath": "manifests/006-digits_mlp__s11000004-X.json",
+   "manifest_sha256": "ac53204bce3ef1c8bf40efe073637654e692894cf588da78715d44f94ada8a9c",
+   "order": 6,
+   "start_seed": 11000004,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200031,
+    11200032,
+    11200033,
+    11200034,
+    11200035,
+    11200036,
+    11200037,
+    11200038,
+    11200039,
+    11200040
+   ],
+   "campaign_id": "digits_mlp__s11000004",
+   "manifest_relpath": "manifests/007-digits_mlp__s11000004-F.json",
+   "manifest_sha256": "12218e2705cceeb72b580ec07db0dd097a7aaaa7fcae0798c515b31e0a612390",
+   "order": 7,
+   "start_seed": 11000004,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200041,
+    11200042,
+    11200043,
+    11200044,
+    11200045,
+    11200046,
+    11200047,
+    11200048,
+    11200049,
+    11200050
+   ],
+   "campaign_id": "digits_mlp__s11000005",
+   "manifest_relpath": "manifests/008-digits_mlp__s11000005-X.json",
+   "manifest_sha256": "33cec078cee184c7c1551bb6ca63ceb4510606222a391881bb478fdaa8320837",
+   "order": 8,
+   "start_seed": 11000005,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200041,
+    11200042,
+    11200043,
+    11200044,
+    11200045,
+    11200046,
+    11200047,
+    11200048,
+    11200049,
+    11200050
+   ],
+   "campaign_id": "digits_mlp__s11000005",
+   "manifest_relpath": "manifests/009-digits_mlp__s11000005-F.json",
+   "manifest_sha256": "d7c66c9d986484d9de08ece9b4664d58314b50c9ffbe41cb6ea035a87960424e",
+   "order": 9,
+   "start_seed": 11000005,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200051,
+    11200052,
+    11200053,
+    11200054,
+    11200055,
+    11200056,
+    11200057,
+    11200058,
+    11200059,
+    11200060
+   ],
+   "campaign_id": "digits_mlp__s11000006",
+   "manifest_relpath": "manifests/010-digits_mlp__s11000006-X.json",
+   "manifest_sha256": "59737bec4c5ceb552fe8fc62f3546a78bfe2b25dec2d28e1ccb205e26b2aac31",
+   "order": 10,
+   "start_seed": 11000006,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200051,
+    11200052,
+    11200053,
+    11200054,
+    11200055,
+    11200056,
+    11200057,
+    11200058,
+    11200059,
+    11200060
+   ],
+   "campaign_id": "digits_mlp__s11000006",
+   "manifest_relpath": "manifests/011-digits_mlp__s11000006-F.json",
+   "manifest_sha256": "42f0cbce4f0fcd8201e670587402e3321bec737300afcaf5fd84503a6a7d2b59",
+   "order": 11,
+   "start_seed": 11000006,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200061,
+    11200062,
+    11200063,
+    11200064,
+    11200065,
+    11200066,
+    11200067,
+    11200068,
+    11200069,
+    11200070
+   ],
+   "campaign_id": "digits_mlp__s11000007",
+   "manifest_relpath": "manifests/012-digits_mlp__s11000007-F.json",
+   "manifest_sha256": "8a98b631b4023ca1d82d206b9908f3380443e52728a9929020f3b7df509518d7",
+   "order": 12,
+   "start_seed": 11000007,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200061,
+    11200062,
+    11200063,
+    11200064,
+    11200065,
+    11200066,
+    11200067,
+    11200068,
+    11200069,
+    11200070
+   ],
+   "campaign_id": "digits_mlp__s11000007",
+   "manifest_relpath": "manifests/013-digits_mlp__s11000007-X.json",
+   "manifest_sha256": "6fc788d98d14ab578d5922379a817bfe850faa0abebc808a5f0492438021ba55",
+   "order": 13,
+   "start_seed": 11000007,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200071,
+    11200072,
+    11200073,
+    11200074,
+    11200075,
+    11200076,
+    11200077,
+    11200078,
+    11200079,
+    11200080
+   ],
+   "campaign_id": "digits_mlp__s11000008",
+   "manifest_relpath": "manifests/014-digits_mlp__s11000008-F.json",
+   "manifest_sha256": "7f0a0d47908d3a9a1681a401e4d7dc4d05ce282dfd4540a769705dc61ec2acdb",
+   "order": 14,
+   "start_seed": 11000008,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200071,
+    11200072,
+    11200073,
+    11200074,
+    11200075,
+    11200076,
+    11200077,
+    11200078,
+    11200079,
+    11200080
+   ],
+   "campaign_id": "digits_mlp__s11000008",
+   "manifest_relpath": "manifests/015-digits_mlp__s11000008-X.json",
+   "manifest_sha256": "7ebce66af7afb3d7e5207c932513a57d7be63f6cdca297d807e9919d2dc66dd9",
+   "order": 15,
+   "start_seed": 11000008,
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200081,
+    11200082,
+    11200083,
+    11200084,
+    11200085,
+    11200086,
+    11200087,
+    11200088,
+    11200089,
+    11200090
+   ],
+   "campaign_id": "openml_breast_w__s11000009",
+   "manifest_relpath": "manifests/016-openml_breast_w__s11000009-X.json",
+   "manifest_sha256": "4422cb52e103f8a63732335e465309c8ac7e5f81ed65217d4a387551e6e38597",
+   "order": 16,
+   "start_seed": 11000009,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200081,
+    11200082,
+    11200083,
+    11200084,
+    11200085,
+    11200086,
+    11200087,
+    11200088,
+    11200089,
+    11200090
+   ],
+   "campaign_id": "openml_breast_w__s11000009",
+   "manifest_relpath": "manifests/017-openml_breast_w__s11000009-F.json",
+   "manifest_sha256": "11937cbfca0a3841688e94fc0525349cf6cea052d8a2c6217527d0b8457d53d3",
+   "order": 17,
+   "start_seed": 11000009,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200091,
+    11200092,
+    11200093,
+    11200094,
+    11200095,
+    11200096,
+    11200097,
+    11200098,
+    11200099,
+    11200100
+   ],
+   "campaign_id": "openml_breast_w__s11000010",
+   "manifest_relpath": "manifests/018-openml_breast_w__s11000010-F.json",
+   "manifest_sha256": "3ebdf9261c5ed3c47eb6b128391059e27a106e8ed4dd346781af731269acffa7",
+   "order": 18,
+   "start_seed": 11000010,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200091,
+    11200092,
+    11200093,
+    11200094,
+    11200095,
+    11200096,
+    11200097,
+    11200098,
+    11200099,
+    11200100
+   ],
+   "campaign_id": "openml_breast_w__s11000010",
+   "manifest_relpath": "manifests/019-openml_breast_w__s11000010-X.json",
+   "manifest_sha256": "62d9cb6b8a8e3397af48678b36797517ccfa41558d31a59bcf45f860581e477a",
+   "order": 19,
+   "start_seed": 11000010,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200101,
+    11200102,
+    11200103,
+    11200104,
+    11200105,
+    11200106,
+    11200107,
+    11200108,
+    11200109,
+    11200110
+   ],
+   "campaign_id": "openml_breast_w__s11000011",
+   "manifest_relpath": "manifests/020-openml_breast_w__s11000011-F.json",
+   "manifest_sha256": "715a9fb67bc981d705efca20f8fedcbcd4ccd0436b9175f2a0c37233a73f7ef5",
+   "order": 20,
+   "start_seed": 11000011,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200101,
+    11200102,
+    11200103,
+    11200104,
+    11200105,
+    11200106,
+    11200107,
+    11200108,
+    11200109,
+    11200110
+   ],
+   "campaign_id": "openml_breast_w__s11000011",
+   "manifest_relpath": "manifests/021-openml_breast_w__s11000011-X.json",
+   "manifest_sha256": "bfbe09145c42efbe26fd59a6c769bf7fc758144a323872f500e6aa81b2b767e5",
+   "order": 21,
+   "start_seed": 11000011,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200111,
+    11200112,
+    11200113,
+    11200114,
+    11200115,
+    11200116,
+    11200117,
+    11200118,
+    11200119,
+    11200120
+   ],
+   "campaign_id": "openml_breast_w__s11000012",
+   "manifest_relpath": "manifests/022-openml_breast_w__s11000012-F.json",
+   "manifest_sha256": "b6198f8e830f11fc07a00fc81102758cf3ddfcf335122e90b11c0310dd10b2f6",
+   "order": 22,
+   "start_seed": 11000012,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200111,
+    11200112,
+    11200113,
+    11200114,
+    11200115,
+    11200116,
+    11200117,
+    11200118,
+    11200119,
+    11200120
+   ],
+   "campaign_id": "openml_breast_w__s11000012",
+   "manifest_relpath": "manifests/023-openml_breast_w__s11000012-X.json",
+   "manifest_sha256": "43b121d9b0f75fc170c7e9b97dd7552ec302798eb6d080a613d1a40a0bf66ca4",
+   "order": 23,
+   "start_seed": 11000012,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200121,
+    11200122,
+    11200123,
+    11200124,
+    11200125,
+    11200126,
+    11200127,
+    11200128,
+    11200129,
+    11200130
+   ],
+   "campaign_id": "openml_breast_w__s11000013",
+   "manifest_relpath": "manifests/024-openml_breast_w__s11000013-X.json",
+   "manifest_sha256": "e4fc50e174d6680246b48aa14eb06c9e50f933f7fe98b3a690f9e7ca2aa8d094",
+   "order": 24,
+   "start_seed": 11000013,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200121,
+    11200122,
+    11200123,
+    11200124,
+    11200125,
+    11200126,
+    11200127,
+    11200128,
+    11200129,
+    11200130
+   ],
+   "campaign_id": "openml_breast_w__s11000013",
+   "manifest_relpath": "manifests/025-openml_breast_w__s11000013-F.json",
+   "manifest_sha256": "44f9eacacdbfce58c42f456e82eb8b0f06ad9809856c98bc77d513ef1165e580",
+   "order": 25,
+   "start_seed": 11000013,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200131,
+    11200132,
+    11200133,
+    11200134,
+    11200135,
+    11200136,
+    11200137,
+    11200138,
+    11200139,
+    11200140
+   ],
+   "campaign_id": "openml_breast_w__s11000014",
+   "manifest_relpath": "manifests/026-openml_breast_w__s11000014-X.json",
+   "manifest_sha256": "50899bb3c6da7857f69b36ec3d87efd5aa8272744d5c2b3f946febf1e4b3d2e5",
+   "order": 26,
+   "start_seed": 11000014,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200131,
+    11200132,
+    11200133,
+    11200134,
+    11200135,
+    11200136,
+    11200137,
+    11200138,
+    11200139,
+    11200140
+   ],
+   "campaign_id": "openml_breast_w__s11000014",
+   "manifest_relpath": "manifests/027-openml_breast_w__s11000014-F.json",
+   "manifest_sha256": "1570b27cd09e6a83ef09a8db3b1858810f079ee3440ff988af605282ede0add6",
+   "order": 27,
+   "start_seed": 11000014,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200141,
+    11200142,
+    11200143,
+    11200144,
+    11200145,
+    11200146,
+    11200147,
+    11200148,
+    11200149,
+    11200150
+   ],
+   "campaign_id": "openml_breast_w__s11000015",
+   "manifest_relpath": "manifests/028-openml_breast_w__s11000015-F.json",
+   "manifest_sha256": "1795d9532c8d957da783a9510e63e7299bfc85e812972e529132a483df78932d",
+   "order": 28,
+   "start_seed": 11000015,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200141,
+    11200142,
+    11200143,
+    11200144,
+    11200145,
+    11200146,
+    11200147,
+    11200148,
+    11200149,
+    11200150
+   ],
+   "campaign_id": "openml_breast_w__s11000015",
+   "manifest_relpath": "manifests/029-openml_breast_w__s11000015-X.json",
+   "manifest_sha256": "fb498fa189b275cb2be8e07fd1723c1aa756b289e4b3d0e26803e97b9353aa4d",
+   "order": 29,
+   "start_seed": 11000015,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200151,
+    11200152,
+    11200153,
+    11200154,
+    11200155,
+    11200156,
+    11200157,
+    11200158,
+    11200159,
+    11200160
+   ],
+   "campaign_id": "openml_breast_w__s11000016",
+   "manifest_relpath": "manifests/030-openml_breast_w__s11000016-X.json",
+   "manifest_sha256": "1a310530ae6af120fb9871e242046b474b9456e19ae62fd2d4cb85c476d28fe0",
+   "order": 30,
+   "start_seed": 11000016,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200151,
+    11200152,
+    11200153,
+    11200154,
+    11200155,
+    11200156,
+    11200157,
+    11200158,
+    11200159,
+    11200160
+   ],
+   "campaign_id": "openml_breast_w__s11000016",
+   "manifest_relpath": "manifests/031-openml_breast_w__s11000016-F.json",
+   "manifest_sha256": "30d9bcd638e39a58bbe89457c30cc46f181962fab6947677da98aeb73ff616d4",
+   "order": 31,
+   "start_seed": 11000016,
+   "task": "openml_breast_w"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200161,
+    11200162,
+    11200163,
+    11200164,
+    11200165,
+    11200166,
+    11200167,
+    11200168,
+    11200169,
+    11200170
+   ],
+   "campaign_id": "openml_climate__s11000017",
+   "manifest_relpath": "manifests/032-openml_climate__s11000017-X.json",
+   "manifest_sha256": "e3cc8887305e2d3679a7ad7a16b26a8f0bef4753b067b0c651e854adb511ecc9",
+   "order": 32,
+   "start_seed": 11000017,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200161,
+    11200162,
+    11200163,
+    11200164,
+    11200165,
+    11200166,
+    11200167,
+    11200168,
+    11200169,
+    11200170
+   ],
+   "campaign_id": "openml_climate__s11000017",
+   "manifest_relpath": "manifests/033-openml_climate__s11000017-F.json",
+   "manifest_sha256": "70d9ca3ca8555f39657a678a56c7f63a6a59342dc2abeb2c05b6bbac8e62b563",
+   "order": 33,
+   "start_seed": 11000017,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200171,
+    11200172,
+    11200173,
+    11200174,
+    11200175,
+    11200176,
+    11200177,
+    11200178,
+    11200179,
+    11200180
+   ],
+   "campaign_id": "openml_climate__s11000018",
+   "manifest_relpath": "manifests/034-openml_climate__s11000018-F.json",
+   "manifest_sha256": "73a4c671b98e5765c64ac00999dfa062b8b72a6f62a01ea84dafca0f7ed10a7e",
+   "order": 34,
+   "start_seed": 11000018,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200171,
+    11200172,
+    11200173,
+    11200174,
+    11200175,
+    11200176,
+    11200177,
+    11200178,
+    11200179,
+    11200180
+   ],
+   "campaign_id": "openml_climate__s11000018",
+   "manifest_relpath": "manifests/035-openml_climate__s11000018-X.json",
+   "manifest_sha256": "f30b01159c3abfb107d628e62b5e1a5aa4711eb1df38fa95e9eb95c78d474cd5",
+   "order": 35,
+   "start_seed": 11000018,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200181,
+    11200182,
+    11200183,
+    11200184,
+    11200185,
+    11200186,
+    11200187,
+    11200188,
+    11200189,
+    11200190
+   ],
+   "campaign_id": "openml_climate__s11000019",
+   "manifest_relpath": "manifests/036-openml_climate__s11000019-X.json",
+   "manifest_sha256": "50b5421e5d38d46777105b11f88e818c1792a98bff89838a3ee84c6b3a4dc955",
+   "order": 36,
+   "start_seed": 11000019,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200181,
+    11200182,
+    11200183,
+    11200184,
+    11200185,
+    11200186,
+    11200187,
+    11200188,
+    11200189,
+    11200190
+   ],
+   "campaign_id": "openml_climate__s11000019",
+   "manifest_relpath": "manifests/037-openml_climate__s11000019-F.json",
+   "manifest_sha256": "530da4d3a38403cf008cd9298450f64da3faa9e49a5dfb939fac46e8fbd57d38",
+   "order": 37,
+   "start_seed": 11000019,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200191,
+    11200192,
+    11200193,
+    11200194,
+    11200195,
+    11200196,
+    11200197,
+    11200198,
+    11200199,
+    11200200
+   ],
+   "campaign_id": "openml_climate__s11000020",
+   "manifest_relpath": "manifests/038-openml_climate__s11000020-F.json",
+   "manifest_sha256": "81899f0eb01afc761aba9c57bf19a93d890e4ca4ca2fc45334e388a978eda567",
+   "order": 38,
+   "start_seed": 11000020,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200191,
+    11200192,
+    11200193,
+    11200194,
+    11200195,
+    11200196,
+    11200197,
+    11200198,
+    11200199,
+    11200200
+   ],
+   "campaign_id": "openml_climate__s11000020",
+   "manifest_relpath": "manifests/039-openml_climate__s11000020-X.json",
+   "manifest_sha256": "02736afe7068fba48671dca49dbf39f5363e05e7312c8fe80a823cdb9a69b09c",
+   "order": 39,
+   "start_seed": 11000020,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200201,
+    11200202,
+    11200203,
+    11200204,
+    11200205,
+    11200206,
+    11200207,
+    11200208,
+    11200209,
+    11200210
+   ],
+   "campaign_id": "openml_climate__s11000021",
+   "manifest_relpath": "manifests/040-openml_climate__s11000021-F.json",
+   "manifest_sha256": "a7ca940ca4bbcc530e0bbc05b7fe2cb77f9ced014b734c6fd5fae9910ef67e83",
+   "order": 40,
+   "start_seed": 11000021,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200201,
+    11200202,
+    11200203,
+    11200204,
+    11200205,
+    11200206,
+    11200207,
+    11200208,
+    11200209,
+    11200210
+   ],
+   "campaign_id": "openml_climate__s11000021",
+   "manifest_relpath": "manifests/041-openml_climate__s11000021-X.json",
+   "manifest_sha256": "4ab13a1cadd91c9ac39911412fc678f8315835126ad8c75fdb25378333a2bf8f",
+   "order": 41,
+   "start_seed": 11000021,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200211,
+    11200212,
+    11200213,
+    11200214,
+    11200215,
+    11200216,
+    11200217,
+    11200218,
+    11200219,
+    11200220
+   ],
+   "campaign_id": "openml_climate__s11000022",
+   "manifest_relpath": "manifests/042-openml_climate__s11000022-F.json",
+   "manifest_sha256": "e045cb62c37733bbb60a932e46237fdbf957e72c2fcb294f001c7967ba68595f",
+   "order": 42,
+   "start_seed": 11000022,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200211,
+    11200212,
+    11200213,
+    11200214,
+    11200215,
+    11200216,
+    11200217,
+    11200218,
+    11200219,
+    11200220
+   ],
+   "campaign_id": "openml_climate__s11000022",
+   "manifest_relpath": "manifests/043-openml_climate__s11000022-X.json",
+   "manifest_sha256": "867481ad798db9bfefee8cd0fee69831e51d3b9b59c147e648d8e2433dfd98e8",
+   "order": 43,
+   "start_seed": 11000022,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200221,
+    11200222,
+    11200223,
+    11200224,
+    11200225,
+    11200226,
+    11200227,
+    11200228,
+    11200229,
+    11200230
+   ],
+   "campaign_id": "openml_climate__s11000023",
+   "manifest_relpath": "manifests/044-openml_climate__s11000023-X.json",
+   "manifest_sha256": "fa7a7f7bbdb726e4a987fb0323f04180f201dbbab3e7b52a5d67a2d1e80b75a6",
+   "order": 44,
+   "start_seed": 11000023,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200221,
+    11200222,
+    11200223,
+    11200224,
+    11200225,
+    11200226,
+    11200227,
+    11200228,
+    11200229,
+    11200230
+   ],
+   "campaign_id": "openml_climate__s11000023",
+   "manifest_relpath": "manifests/045-openml_climate__s11000023-F.json",
+   "manifest_sha256": "1cae2dd91f9073e20bbc3822ae09db40c4934f3d3258a03fb63aadf6fcffee5f",
+   "order": 45,
+   "start_seed": 11000023,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200231,
+    11200232,
+    11200233,
+    11200234,
+    11200235,
+    11200236,
+    11200237,
+    11200238,
+    11200239,
+    11200240
+   ],
+   "campaign_id": "openml_climate__s11000024",
+   "manifest_relpath": "manifests/046-openml_climate__s11000024-X.json",
+   "manifest_sha256": "f3639471f027d1dafecc1a212e1bf49ec392d535946bec23257f38418c2cfc32",
+   "order": 46,
+   "start_seed": 11000024,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200231,
+    11200232,
+    11200233,
+    11200234,
+    11200235,
+    11200236,
+    11200237,
+    11200238,
+    11200239,
+    11200240
+   ],
+   "campaign_id": "openml_climate__s11000024",
+   "manifest_relpath": "manifests/047-openml_climate__s11000024-F.json",
+   "manifest_sha256": "35838248f7c8f44b696ae6f771c40436d86dcb9480c6fc819273ba6c28665b5a",
+   "order": 47,
+   "start_seed": 11000024,
+   "task": "openml_climate"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200241,
+    11200242,
+    11200243,
+    11200244,
+    11200245,
+    11200246,
+    11200247,
+    11200248,
+    11200249,
+    11200250
+   ],
+   "campaign_id": "openml_credit_approval__s11000025",
+   "manifest_relpath": "manifests/048-openml_credit_approval__s11000025-X.json",
+   "manifest_sha256": "73661cf99d00a1f40f88cc255375279766b91e35d6dec90006d5a6287afb0fd0",
+   "order": 48,
+   "start_seed": 11000025,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200241,
+    11200242,
+    11200243,
+    11200244,
+    11200245,
+    11200246,
+    11200247,
+    11200248,
+    11200249,
+    11200250
+   ],
+   "campaign_id": "openml_credit_approval__s11000025",
+   "manifest_relpath": "manifests/049-openml_credit_approval__s11000025-F.json",
+   "manifest_sha256": "893140b2601778c3ba697bd08991e87ad653ec0b341722009938e9940d1d11af",
+   "order": 49,
+   "start_seed": 11000025,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200251,
+    11200252,
+    11200253,
+    11200254,
+    11200255,
+    11200256,
+    11200257,
+    11200258,
+    11200259,
+    11200260
+   ],
+   "campaign_id": "openml_credit_approval__s11000026",
+   "manifest_relpath": "manifests/050-openml_credit_approval__s11000026-F.json",
+   "manifest_sha256": "01519131028289d44f15eb227cd64934766d90d0cdd52e7693176febe3e2b476",
+   "order": 50,
+   "start_seed": 11000026,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200251,
+    11200252,
+    11200253,
+    11200254,
+    11200255,
+    11200256,
+    11200257,
+    11200258,
+    11200259,
+    11200260
+   ],
+   "campaign_id": "openml_credit_approval__s11000026",
+   "manifest_relpath": "manifests/051-openml_credit_approval__s11000026-X.json",
+   "manifest_sha256": "a2672c6424915f2cbde0f4a5424e3462d3501384faa2ba48c049621209afb6b1",
+   "order": 51,
+   "start_seed": 11000026,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200261,
+    11200262,
+    11200263,
+    11200264,
+    11200265,
+    11200266,
+    11200267,
+    11200268,
+    11200269,
+    11200270
+   ],
+   "campaign_id": "openml_credit_approval__s11000027",
+   "manifest_relpath": "manifests/052-openml_credit_approval__s11000027-F.json",
+   "manifest_sha256": "05dbb34f06cc872ac62ee27327b2589465ef42a4a245a1db836853fe174c50e5",
+   "order": 52,
+   "start_seed": 11000027,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200261,
+    11200262,
+    11200263,
+    11200264,
+    11200265,
+    11200266,
+    11200267,
+    11200268,
+    11200269,
+    11200270
+   ],
+   "campaign_id": "openml_credit_approval__s11000027",
+   "manifest_relpath": "manifests/053-openml_credit_approval__s11000027-X.json",
+   "manifest_sha256": "cf79d30014f1363f11ed908253ba36f683e41564120566177e0fede847c6d637",
+   "order": 53,
+   "start_seed": 11000027,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200271,
+    11200272,
+    11200273,
+    11200274,
+    11200275,
+    11200276,
+    11200277,
+    11200278,
+    11200279,
+    11200280
+   ],
+   "campaign_id": "openml_credit_approval__s11000028",
+   "manifest_relpath": "manifests/054-openml_credit_approval__s11000028-F.json",
+   "manifest_sha256": "d03154aedc3427a14b235440501c73cd643006f99915621bc12f8567582dc0eb",
+   "order": 54,
+   "start_seed": 11000028,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200271,
+    11200272,
+    11200273,
+    11200274,
+    11200275,
+    11200276,
+    11200277,
+    11200278,
+    11200279,
+    11200280
+   ],
+   "campaign_id": "openml_credit_approval__s11000028",
+   "manifest_relpath": "manifests/055-openml_credit_approval__s11000028-X.json",
+   "manifest_sha256": "26134064f45ec4f3b4e6c00e266dbae4e93c24efedd27f3e0c55ded6b71a5874",
+   "order": 55,
+   "start_seed": 11000028,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200281,
+    11200282,
+    11200283,
+    11200284,
+    11200285,
+    11200286,
+    11200287,
+    11200288,
+    11200289,
+    11200290
+   ],
+   "campaign_id": "openml_credit_approval__s11000029",
+   "manifest_relpath": "manifests/056-openml_credit_approval__s11000029-X.json",
+   "manifest_sha256": "0f49f9193e0d708d2925072bad5265e1b0e1714a938efefbf90912dfd54aa9e3",
+   "order": 56,
+   "start_seed": 11000029,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200281,
+    11200282,
+    11200283,
+    11200284,
+    11200285,
+    11200286,
+    11200287,
+    11200288,
+    11200289,
+    11200290
+   ],
+   "campaign_id": "openml_credit_approval__s11000029",
+   "manifest_relpath": "manifests/057-openml_credit_approval__s11000029-F.json",
+   "manifest_sha256": "e2db539afa0d153c6f159ad0aa7abf0d2b8d5b3583203ba42f6a246e7e8505f8",
+   "order": 57,
+   "start_seed": 11000029,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200291,
+    11200292,
+    11200293,
+    11200294,
+    11200295,
+    11200296,
+    11200297,
+    11200298,
+    11200299,
+    11200300
+   ],
+   "campaign_id": "openml_credit_approval__s11000030",
+   "manifest_relpath": "manifests/058-openml_credit_approval__s11000030-X.json",
+   "manifest_sha256": "ab3984f85b81ca3398f597d45b178a4979dbf714be4f43ccb10a9256ef36dc06",
+   "order": 58,
+   "start_seed": 11000030,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200291,
+    11200292,
+    11200293,
+    11200294,
+    11200295,
+    11200296,
+    11200297,
+    11200298,
+    11200299,
+    11200300
+   ],
+   "campaign_id": "openml_credit_approval__s11000030",
+   "manifest_relpath": "manifests/059-openml_credit_approval__s11000030-F.json",
+   "manifest_sha256": "4b0fba514d602f3030f7a4989d9fa7b33095192750a6aed84833b1ac9993ac4e",
+   "order": 59,
+   "start_seed": 11000030,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200301,
+    11200302,
+    11200303,
+    11200304,
+    11200305,
+    11200306,
+    11200307,
+    11200308,
+    11200309,
+    11200310
+   ],
+   "campaign_id": "openml_credit_approval__s11000031",
+   "manifest_relpath": "manifests/060-openml_credit_approval__s11000031-X.json",
+   "manifest_sha256": "f7fd5021d802f0e5a400d1fb5312d14f609cb6b87d9abec6886337b9dbfa3c51",
+   "order": 60,
+   "start_seed": 11000031,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200301,
+    11200302,
+    11200303,
+    11200304,
+    11200305,
+    11200306,
+    11200307,
+    11200308,
+    11200309,
+    11200310
+   ],
+   "campaign_id": "openml_credit_approval__s11000031",
+   "manifest_relpath": "manifests/061-openml_credit_approval__s11000031-F.json",
+   "manifest_sha256": "8eccc5dee155c9d4467dab1866176e77896059b1b3a7759df949b0e410a7b997",
+   "order": 61,
+   "start_seed": 11000031,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200311,
+    11200312,
+    11200313,
+    11200314,
+    11200315,
+    11200316,
+    11200317,
+    11200318,
+    11200319,
+    11200320
+   ],
+   "campaign_id": "openml_credit_approval__s11000032",
+   "manifest_relpath": "manifests/062-openml_credit_approval__s11000032-F.json",
+   "manifest_sha256": "dfc09686fa5472eb45dcdc7b902218eb69ab4814cdada782c449178d1d52fb95",
+   "order": 62,
+   "start_seed": 11000032,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200311,
+    11200312,
+    11200313,
+    11200314,
+    11200315,
+    11200316,
+    11200317,
+    11200318,
+    11200319,
+    11200320
+   ],
+   "campaign_id": "openml_credit_approval__s11000032",
+   "manifest_relpath": "manifests/063-openml_credit_approval__s11000032-X.json",
+   "manifest_sha256": "2a13ea86a19b373545281757b959429b7949d389d3c8f4e47656fb40bd99b06d",
+   "order": 63,
+   "start_seed": 11000032,
+   "task": "openml_credit_approval"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200321,
+    11200322,
+    11200323,
+    11200324,
+    11200325,
+    11200326,
+    11200327,
+    11200328,
+    11200329,
+    11200330
+   ],
+   "campaign_id": "openml_ionosphere__s11000033",
+   "manifest_relpath": "manifests/064-openml_ionosphere__s11000033-X.json",
+   "manifest_sha256": "828d2a4a5d0021b65cc5cccd5ed2e402d2372497d3b006b20239433bf3633285",
+   "order": 64,
+   "start_seed": 11000033,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200321,
+    11200322,
+    11200323,
+    11200324,
+    11200325,
+    11200326,
+    11200327,
+    11200328,
+    11200329,
+    11200330
+   ],
+   "campaign_id": "openml_ionosphere__s11000033",
+   "manifest_relpath": "manifests/065-openml_ionosphere__s11000033-F.json",
+   "manifest_sha256": "5451e795e4a975474a0f223e8dab2a734f6549770348e630d3c1b0c49be76817",
+   "order": 65,
+   "start_seed": 11000033,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200331,
+    11200332,
+    11200333,
+    11200334,
+    11200335,
+    11200336,
+    11200337,
+    11200338,
+    11200339,
+    11200340
+   ],
+   "campaign_id": "openml_ionosphere__s11000034",
+   "manifest_relpath": "manifests/066-openml_ionosphere__s11000034-F.json",
+   "manifest_sha256": "fbd025453128f65c27f99d9879420d4149068c9c31e3bd056afdffb77832a324",
+   "order": 66,
+   "start_seed": 11000034,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200331,
+    11200332,
+    11200333,
+    11200334,
+    11200335,
+    11200336,
+    11200337,
+    11200338,
+    11200339,
+    11200340
+   ],
+   "campaign_id": "openml_ionosphere__s11000034",
+   "manifest_relpath": "manifests/067-openml_ionosphere__s11000034-X.json",
+   "manifest_sha256": "60d8ea03559444f2077051814971499f3f15bed668e768e3e8e3e7bf3c9cdcff",
+   "order": 67,
+   "start_seed": 11000034,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200341,
+    11200342,
+    11200343,
+    11200344,
+    11200345,
+    11200346,
+    11200347,
+    11200348,
+    11200349,
+    11200350
+   ],
+   "campaign_id": "openml_ionosphere__s11000035",
+   "manifest_relpath": "manifests/068-openml_ionosphere__s11000035-F.json",
+   "manifest_sha256": "e6a9b08775c3ca36fb1ae06772bd954d372b50669250f956d12edf5a56127dca",
+   "order": 68,
+   "start_seed": 11000035,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200341,
+    11200342,
+    11200343,
+    11200344,
+    11200345,
+    11200346,
+    11200347,
+    11200348,
+    11200349,
+    11200350
+   ],
+   "campaign_id": "openml_ionosphere__s11000035",
+   "manifest_relpath": "manifests/069-openml_ionosphere__s11000035-X.json",
+   "manifest_sha256": "283d198f829cebbb1ac0533c30e39f14a4bb87cc9a3c1961073d3a69f3b1b767",
+   "order": 69,
+   "start_seed": 11000035,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200351,
+    11200352,
+    11200353,
+    11200354,
+    11200355,
+    11200356,
+    11200357,
+    11200358,
+    11200359,
+    11200360
+   ],
+   "campaign_id": "openml_ionosphere__s11000036",
+   "manifest_relpath": "manifests/070-openml_ionosphere__s11000036-F.json",
+   "manifest_sha256": "38ed724e85ab870af8bcebf2522ba68c7607c6d9be4e095af805ef34b5793bc5",
+   "order": 70,
+   "start_seed": 11000036,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200351,
+    11200352,
+    11200353,
+    11200354,
+    11200355,
+    11200356,
+    11200357,
+    11200358,
+    11200359,
+    11200360
+   ],
+   "campaign_id": "openml_ionosphere__s11000036",
+   "manifest_relpath": "manifests/071-openml_ionosphere__s11000036-X.json",
+   "manifest_sha256": "02368af0581c061179b4c821e8ecf8b8403ff75fa597275ecff6b761bc3c4261",
+   "order": 71,
+   "start_seed": 11000036,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200361,
+    11200362,
+    11200363,
+    11200364,
+    11200365,
+    11200366,
+    11200367,
+    11200368,
+    11200369,
+    11200370
+   ],
+   "campaign_id": "openml_ionosphere__s11000037",
+   "manifest_relpath": "manifests/072-openml_ionosphere__s11000037-X.json",
+   "manifest_sha256": "92948f443a543891a703b9d84130fd5fb0fb3fc220f63686081738e264963055",
+   "order": 72,
+   "start_seed": 11000037,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200361,
+    11200362,
+    11200363,
+    11200364,
+    11200365,
+    11200366,
+    11200367,
+    11200368,
+    11200369,
+    11200370
+   ],
+   "campaign_id": "openml_ionosphere__s11000037",
+   "manifest_relpath": "manifests/073-openml_ionosphere__s11000037-F.json",
+   "manifest_sha256": "e9621676d5f39ca0f92836852a94d89a13d543ee7d249b57d6e652d1106b4d95",
+   "order": 73,
+   "start_seed": 11000037,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200371,
+    11200372,
+    11200373,
+    11200374,
+    11200375,
+    11200376,
+    11200377,
+    11200378,
+    11200379,
+    11200380
+   ],
+   "campaign_id": "openml_ionosphere__s11000038",
+   "manifest_relpath": "manifests/074-openml_ionosphere__s11000038-X.json",
+   "manifest_sha256": "9fc0149aa9d28682171fdcc773fe7493452939074e76a3d52ea0c2d61c42ee2d",
+   "order": 74,
+   "start_seed": 11000038,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200371,
+    11200372,
+    11200373,
+    11200374,
+    11200375,
+    11200376,
+    11200377,
+    11200378,
+    11200379,
+    11200380
+   ],
+   "campaign_id": "openml_ionosphere__s11000038",
+   "manifest_relpath": "manifests/075-openml_ionosphere__s11000038-F.json",
+   "manifest_sha256": "e093dea3f69fa0953e6b99dfc8fd7ab75566bd97cf1e2d4f82d3b873b9843eb0",
+   "order": 75,
+   "start_seed": 11000038,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200381,
+    11200382,
+    11200383,
+    11200384,
+    11200385,
+    11200386,
+    11200387,
+    11200388,
+    11200389,
+    11200390
+   ],
+   "campaign_id": "openml_ionosphere__s11000039",
+   "manifest_relpath": "manifests/076-openml_ionosphere__s11000039-F.json",
+   "manifest_sha256": "5a6ca19cd949a00435e4b634c88e676de12ad53a7fbb1e7c7f4a859d5f503cd9",
+   "order": 76,
+   "start_seed": 11000039,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200381,
+    11200382,
+    11200383,
+    11200384,
+    11200385,
+    11200386,
+    11200387,
+    11200388,
+    11200389,
+    11200390
+   ],
+   "campaign_id": "openml_ionosphere__s11000039",
+   "manifest_relpath": "manifests/077-openml_ionosphere__s11000039-X.json",
+   "manifest_sha256": "82690a3619075fb81911ebdbc30554b475361bb480e2c5ab0fa490f471ee673e",
+   "order": 77,
+   "start_seed": 11000039,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200391,
+    11200392,
+    11200393,
+    11200394,
+    11200395,
+    11200396,
+    11200397,
+    11200398,
+    11200399,
+    11200400
+   ],
+   "campaign_id": "openml_ionosphere__s11000040",
+   "manifest_relpath": "manifests/078-openml_ionosphere__s11000040-X.json",
+   "manifest_sha256": "66fb4731e62c74e70a517993641db59fc7511688ea3c65622cbae2301452dd91",
+   "order": 78,
+   "start_seed": 11000040,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200391,
+    11200392,
+    11200393,
+    11200394,
+    11200395,
+    11200396,
+    11200397,
+    11200398,
+    11200399,
+    11200400
+   ],
+   "campaign_id": "openml_ionosphere__s11000040",
+   "manifest_relpath": "manifests/079-openml_ionosphere__s11000040-F.json",
+   "manifest_sha256": "02c4cc1853ed40a8e83157fc97fe6b1e52b0ea2253c1f6f2c0639779d9442e0f",
+   "order": 79,
+   "start_seed": 11000040,
+   "task": "openml_ionosphere"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200401,
+    11200402,
+    11200403,
+    11200404,
+    11200405,
+    11200406,
+    11200407,
+    11200408,
+    11200409,
+    11200410
+   ],
+   "campaign_id": "openml_sonar__s11000041",
+   "manifest_relpath": "manifests/080-openml_sonar__s11000041-F.json",
+   "manifest_sha256": "38a95bedc6d39bbd41e70ed7482b52196f79f377ae36d0e687f3706ac3536317",
+   "order": 80,
+   "start_seed": 11000041,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200401,
+    11200402,
+    11200403,
+    11200404,
+    11200405,
+    11200406,
+    11200407,
+    11200408,
+    11200409,
+    11200410
+   ],
+   "campaign_id": "openml_sonar__s11000041",
+   "manifest_relpath": "manifests/081-openml_sonar__s11000041-X.json",
+   "manifest_sha256": "f3736471c84484eb222ebd3c47f833484a940e969896e3be12f69b8392fdca50",
+   "order": 81,
+   "start_seed": 11000041,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200411,
+    11200412,
+    11200413,
+    11200414,
+    11200415,
+    11200416,
+    11200417,
+    11200418,
+    11200419,
+    11200420
+   ],
+   "campaign_id": "openml_sonar__s11000042",
+   "manifest_relpath": "manifests/082-openml_sonar__s11000042-X.json",
+   "manifest_sha256": "a7219cdc35ac447f7091cdcd6d216dd8d3efdde586658ca819647749b65c3268",
+   "order": 82,
+   "start_seed": 11000042,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200411,
+    11200412,
+    11200413,
+    11200414,
+    11200415,
+    11200416,
+    11200417,
+    11200418,
+    11200419,
+    11200420
+   ],
+   "campaign_id": "openml_sonar__s11000042",
+   "manifest_relpath": "manifests/083-openml_sonar__s11000042-F.json",
+   "manifest_sha256": "2727687b93cf9d699830a37e8a357515d6391ee78349156b0a17a126758c101c",
+   "order": 83,
+   "start_seed": 11000042,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200421,
+    11200422,
+    11200423,
+    11200424,
+    11200425,
+    11200426,
+    11200427,
+    11200428,
+    11200429,
+    11200430
+   ],
+   "campaign_id": "openml_sonar__s11000043",
+   "manifest_relpath": "manifests/084-openml_sonar__s11000043-F.json",
+   "manifest_sha256": "a4bcb6abfa9e4bb2318db4b1b5071f268bb3a1bd3f3b29b155ec1110ac89fc9a",
+   "order": 84,
+   "start_seed": 11000043,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200421,
+    11200422,
+    11200423,
+    11200424,
+    11200425,
+    11200426,
+    11200427,
+    11200428,
+    11200429,
+    11200430
+   ],
+   "campaign_id": "openml_sonar__s11000043",
+   "manifest_relpath": "manifests/085-openml_sonar__s11000043-X.json",
+   "manifest_sha256": "89167f54103353fb36fe3cdfeab12eef88dfa1d02b820277c17b17e4c76d7da2",
+   "order": 85,
+   "start_seed": 11000043,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200431,
+    11200432,
+    11200433,
+    11200434,
+    11200435,
+    11200436,
+    11200437,
+    11200438,
+    11200439,
+    11200440
+   ],
+   "campaign_id": "openml_sonar__s11000044",
+   "manifest_relpath": "manifests/086-openml_sonar__s11000044-X.json",
+   "manifest_sha256": "6093100369e0564d58aa22c8e60c0de76bb451a03a1dc837bf515c550d703f74",
+   "order": 86,
+   "start_seed": 11000044,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200431,
+    11200432,
+    11200433,
+    11200434,
+    11200435,
+    11200436,
+    11200437,
+    11200438,
+    11200439,
+    11200440
+   ],
+   "campaign_id": "openml_sonar__s11000044",
+   "manifest_relpath": "manifests/087-openml_sonar__s11000044-F.json",
+   "manifest_sha256": "3fb99f4fec3ac65dec4548daca97ef685c4b55858eb516e533698413d1f6db8a",
+   "order": 87,
+   "start_seed": 11000044,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200441,
+    11200442,
+    11200443,
+    11200444,
+    11200445,
+    11200446,
+    11200447,
+    11200448,
+    11200449,
+    11200450
+   ],
+   "campaign_id": "openml_sonar__s11000045",
+   "manifest_relpath": "manifests/088-openml_sonar__s11000045-X.json",
+   "manifest_sha256": "c41ccae54c7dcd0c21290b049a6ea916649e34cf31a004e3f8d54f05d9ae11b1",
+   "order": 88,
+   "start_seed": 11000045,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200441,
+    11200442,
+    11200443,
+    11200444,
+    11200445,
+    11200446,
+    11200447,
+    11200448,
+    11200449,
+    11200450
+   ],
+   "campaign_id": "openml_sonar__s11000045",
+   "manifest_relpath": "manifests/089-openml_sonar__s11000045-F.json",
+   "manifest_sha256": "57c04d9271e35507a739e7003170e3e6929ea4bd75a682a67a2032277537aeab",
+   "order": 89,
+   "start_seed": 11000045,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200451,
+    11200452,
+    11200453,
+    11200454,
+    11200455,
+    11200456,
+    11200457,
+    11200458,
+    11200459,
+    11200460
+   ],
+   "campaign_id": "openml_sonar__s11000046",
+   "manifest_relpath": "manifests/090-openml_sonar__s11000046-X.json",
+   "manifest_sha256": "2964156cd92b3c05820717432deccd4d5418965b46a46a40eacfaa278e027177",
+   "order": 90,
+   "start_seed": 11000046,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200451,
+    11200452,
+    11200453,
+    11200454,
+    11200455,
+    11200456,
+    11200457,
+    11200458,
+    11200459,
+    11200460
+   ],
+   "campaign_id": "openml_sonar__s11000046",
+   "manifest_relpath": "manifests/091-openml_sonar__s11000046-F.json",
+   "manifest_sha256": "dc61febcf6b33cc95fefe12a61e29eaf7c983aaaa2d492204839527044e7a14e",
+   "order": 91,
+   "start_seed": 11000046,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200461,
+    11200462,
+    11200463,
+    11200464,
+    11200465,
+    11200466,
+    11200467,
+    11200468,
+    11200469,
+    11200470
+   ],
+   "campaign_id": "openml_sonar__s11000047",
+   "manifest_relpath": "manifests/092-openml_sonar__s11000047-F.json",
+   "manifest_sha256": "20397c402d7bc156370ec5ac9473f4f1f07875b61d5697cf5463c0f906e141e0",
+   "order": 92,
+   "start_seed": 11000047,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200461,
+    11200462,
+    11200463,
+    11200464,
+    11200465,
+    11200466,
+    11200467,
+    11200468,
+    11200469,
+    11200470
+   ],
+   "campaign_id": "openml_sonar__s11000047",
+   "manifest_relpath": "manifests/093-openml_sonar__s11000047-X.json",
+   "manifest_sha256": "7ac4fa542abd44eb827aab6a3502b4db3d7b816db12e7e700b9041e40112898d",
+   "order": 93,
+   "start_seed": 11000047,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200471,
+    11200472,
+    11200473,
+    11200474,
+    11200475,
+    11200476,
+    11200477,
+    11200478,
+    11200479,
+    11200480
+   ],
+   "campaign_id": "openml_sonar__s11000048",
+   "manifest_relpath": "manifests/094-openml_sonar__s11000048-F.json",
+   "manifest_sha256": "bcfe3033703a7e5594d24b9bd6495f5f835940fa4cacb2a55c6175486427fa6b",
+   "order": 94,
+   "start_seed": 11000048,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200471,
+    11200472,
+    11200473,
+    11200474,
+    11200475,
+    11200476,
+    11200477,
+    11200478,
+    11200479,
+    11200480
+   ],
+   "campaign_id": "openml_sonar__s11000048",
+   "manifest_relpath": "manifests/095-openml_sonar__s11000048-X.json",
+   "manifest_sha256": "f691b77d4a27321791e44c074c335294685a129dc7bee7514c758d96596ff5eb",
+   "order": 95,
+   "start_seed": 11000048,
+   "task": "openml_sonar"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200481,
+    11200482,
+    11200483,
+    11200484,
+    11200485,
+    11200486,
+    11200487,
+    11200488,
+    11200489,
+    11200490
+   ],
+   "campaign_id": "tabular_mlp__s11000049",
+   "manifest_relpath": "manifests/096-tabular_mlp__s11000049-X.json",
+   "manifest_sha256": "548070542e859ba56c0fcd7d1e215c64332b0bb65c0a7f0eae138dc885aa6fd8",
+   "order": 96,
+   "start_seed": 11000049,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200481,
+    11200482,
+    11200483,
+    11200484,
+    11200485,
+    11200486,
+    11200487,
+    11200488,
+    11200489,
+    11200490
+   ],
+   "campaign_id": "tabular_mlp__s11000049",
+   "manifest_relpath": "manifests/097-tabular_mlp__s11000049-F.json",
+   "manifest_sha256": "f67bb98a5eeee97d136606e4b6b2c451ef71c67dfef07ec17628cecf73185288",
+   "order": 97,
+   "start_seed": 11000049,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200491,
+    11200492,
+    11200493,
+    11200494,
+    11200495,
+    11200496,
+    11200497,
+    11200498,
+    11200499,
+    11200500
+   ],
+   "campaign_id": "tabular_mlp__s11000050",
+   "manifest_relpath": "manifests/098-tabular_mlp__s11000050-F.json",
+   "manifest_sha256": "a737a2b1e055c0e33fb2d6641db9038fe23f6bedfea1b928dfb8869d4fe4fd53",
+   "order": 98,
+   "start_seed": 11000050,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200491,
+    11200492,
+    11200493,
+    11200494,
+    11200495,
+    11200496,
+    11200497,
+    11200498,
+    11200499,
+    11200500
+   ],
+   "campaign_id": "tabular_mlp__s11000050",
+   "manifest_relpath": "manifests/099-tabular_mlp__s11000050-X.json",
+   "manifest_sha256": "d7af47195bea346c0df5a73a19f5735571d2b599862138307df5a369be5849d7",
+   "order": 99,
+   "start_seed": 11000050,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200501,
+    11200502,
+    11200503,
+    11200504,
+    11200505,
+    11200506,
+    11200507,
+    11200508,
+    11200509,
+    11200510
+   ],
+   "campaign_id": "tabular_mlp__s11000051",
+   "manifest_relpath": "manifests/100-tabular_mlp__s11000051-X.json",
+   "manifest_sha256": "ccf24ff266a4146791ccf3c8bc81de1ffe500f1dc8ef36d55e47f355913a946d",
+   "order": 100,
+   "start_seed": 11000051,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200501,
+    11200502,
+    11200503,
+    11200504,
+    11200505,
+    11200506,
+    11200507,
+    11200508,
+    11200509,
+    11200510
+   ],
+   "campaign_id": "tabular_mlp__s11000051",
+   "manifest_relpath": "manifests/101-tabular_mlp__s11000051-F.json",
+   "manifest_sha256": "b66971954a8199866c9c4c2d3ccb677ff1bb754909a1b080fb9e6e5fac57ae67",
+   "order": 101,
+   "start_seed": 11000051,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200511,
+    11200512,
+    11200513,
+    11200514,
+    11200515,
+    11200516,
+    11200517,
+    11200518,
+    11200519,
+    11200520
+   ],
+   "campaign_id": "tabular_mlp__s11000052",
+   "manifest_relpath": "manifests/102-tabular_mlp__s11000052-X.json",
+   "manifest_sha256": "2a5668e846a6d632b1b33e94dfb899b5f8bf1792c9e71b241cd5cc426d0978ce",
+   "order": 102,
+   "start_seed": 11000052,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200511,
+    11200512,
+    11200513,
+    11200514,
+    11200515,
+    11200516,
+    11200517,
+    11200518,
+    11200519,
+    11200520
+   ],
+   "campaign_id": "tabular_mlp__s11000052",
+   "manifest_relpath": "manifests/103-tabular_mlp__s11000052-F.json",
+   "manifest_sha256": "d9889dbf7d3adee9a7577f1d884826e4942c77c4973cbda44fffc8c40b064707",
+   "order": 103,
+   "start_seed": 11000052,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200521,
+    11200522,
+    11200523,
+    11200524,
+    11200525,
+    11200526,
+    11200527,
+    11200528,
+    11200529,
+    11200530
+   ],
+   "campaign_id": "tabular_mlp__s11000053",
+   "manifest_relpath": "manifests/104-tabular_mlp__s11000053-X.json",
+   "manifest_sha256": "8515a091786c3503178a9e5a9adc91aef79826213459c1b3782360076042f7f5",
+   "order": 104,
+   "start_seed": 11000053,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "X",
+    "F"
+   ],
+   "audit_seeds": [
+    11200521,
+    11200522,
+    11200523,
+    11200524,
+    11200525,
+    11200526,
+    11200527,
+    11200528,
+    11200529,
+    11200530
+   ],
+   "campaign_id": "tabular_mlp__s11000053",
+   "manifest_relpath": "manifests/105-tabular_mlp__s11000053-F.json",
+   "manifest_sha256": "5ff9e6dae4b3aff7f6e547e4691a8bbfd68f7e88ff8284446d461761c404bff6",
+   "order": 105,
+   "start_seed": 11000053,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200531,
+    11200532,
+    11200533,
+    11200534,
+    11200535,
+    11200536,
+    11200537,
+    11200538,
+    11200539,
+    11200540
+   ],
+   "campaign_id": "tabular_mlp__s11000054",
+   "manifest_relpath": "manifests/106-tabular_mlp__s11000054-F.json",
+   "manifest_sha256": "3f2c34fa8d0c21485b745cf99065bba9e66dcf8416072ab7a2cf39a343dbe3fb",
+   "order": 106,
+   "start_seed": 11000054,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200531,
+    11200532,
+    11200533,
+    11200534,
+    11200535,
+    11200536,
+    11200537,
+    11200538,
+    11200539,
+    11200540
+   ],
+   "campaign_id": "tabular_mlp__s11000054",
+   "manifest_relpath": "manifests/107-tabular_mlp__s11000054-X.json",
+   "manifest_sha256": "80749d91b463c08873fb4bcc99037e4eb2d88f89ac39458e272022b46424934b",
+   "order": 107,
+   "start_seed": 11000054,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200541,
+    11200542,
+    11200543,
+    11200544,
+    11200545,
+    11200546,
+    11200547,
+    11200548,
+    11200549,
+    11200550
+   ],
+   "campaign_id": "tabular_mlp__s11000055",
+   "manifest_relpath": "manifests/108-tabular_mlp__s11000055-F.json",
+   "manifest_sha256": "339791b52799627230274285e175d53f5e9abac4ddbdb87b2217941f4aea6a74",
+   "order": 108,
+   "start_seed": 11000055,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200541,
+    11200542,
+    11200543,
+    11200544,
+    11200545,
+    11200546,
+    11200547,
+    11200548,
+    11200549,
+    11200550
+   ],
+   "campaign_id": "tabular_mlp__s11000055",
+   "manifest_relpath": "manifests/109-tabular_mlp__s11000055-X.json",
+   "manifest_sha256": "f12f5a3eb598fb8c56981917fb2bec1d9bdc68dafa0fe144d3119c6c13569eff",
+   "order": 109,
+   "start_seed": 11000055,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "F",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200551,
+    11200552,
+    11200553,
+    11200554,
+    11200555,
+    11200556,
+    11200557,
+    11200558,
+    11200559,
+    11200560
+   ],
+   "campaign_id": "tabular_mlp__s11000056",
+   "manifest_relpath": "manifests/110-tabular_mlp__s11000056-F.json",
+   "manifest_sha256": "0322067b3184b703fb98d56e0122d16a1b10d6be330f30d6fe3bdda7be210e98",
+   "order": 110,
+   "start_seed": 11000056,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm": "X",
+   "arm_order": [
+    "F",
+    "X"
+   ],
+   "audit_seeds": [
+    11200551,
+    11200552,
+    11200553,
+    11200554,
+    11200555,
+    11200556,
+    11200557,
+    11200558,
+    11200559,
+    11200560
+   ],
+   "campaign_id": "tabular_mlp__s11000056",
+   "manifest_relpath": "manifests/111-tabular_mlp__s11000056-X.json",
+   "manifest_sha256": "484531a5e851a78ac303587bad56f0badeab80c850cbf2f0e506e6d36838f60c",
+   "order": 111,
+   "start_seed": 11000056,
+   "task": "tabular_mlp"
+  }
+ ],
+ "pins_sha256": "6413e2ba60723f45d3fde395db64930859f517a3cdc904bd569bfffb55fd8475",
+ "roster_sha256": "7bf45ec34788bc70fd566bc29f7f6ac0d2467316438a2c2db7405de8d6585b79",
+ "schema": "paperb_a4_pilot_plan/v1"
+}

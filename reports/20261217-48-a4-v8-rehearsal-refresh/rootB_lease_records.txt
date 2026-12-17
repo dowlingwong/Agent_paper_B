@@ -1,0 +1,9 @@
+total 95
+drwx------ 2 dwong cms   8 Dec 17 14:19 .
+drwx------ 7 dwong cms  19 Dec 17 14:16 ..
+-rw------- 1 dwong cms 690 Dec 17 14:16 allocation-scope-pbc-a4-resume_after_stop-20261217T131630Z-3581713.scope.json
+-rw------- 1 dwong cms 691 Dec 17 14:19 allocation-scope-pbc-a4-resume_after_stop-20261217T131929Z-4178261.scope.json
+-rw------- 1 dwong cms 694 Dec 17 14:16 allocation-scope-pbc-a4-start_continuation-20261217T131631Z-3581725.scope.json
+-rw------- 1 dwong cms 693 Dec 17 14:19 allocation-scope-pbc-a4-start_continuation-20261217T131929Z-4178273.scope.json
+-rw------- 1 dwong cms 688 Dec 17 14:16 allocation-scope-pbc-a4-start_first_pair-20261217T131631Z-3581729.scope.json
+-rw------- 1 dwong cms 686 Dec 17 14:19 allocation-scope-pbc-a4-start_first_pair-20261217T131929Z-4178277.scope.json

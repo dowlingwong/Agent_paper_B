@@ -1,0 +1,39 @@
+{
+ "batch": {
+  "error": "launcher job_id is required; the batch does not start without it",
+  "error_type": "BatchError",
+  "refused": true
+ },
+ "scripts": {
+  "make_publication_list.sh": {
+   "returncode": 64,
+   "stderr": "STOP: launcher job id is required",
+   "stdout": ""
+  },
+  "resume_after_stop.sh": {
+   "returncode": 1,
+   "stderr": "Unknown assignment: RuntimeMaxSec=99120",
+   "stdout": ""
+  },
+  "run_audit.sh": {
+   "returncode": 64,
+   "stderr": "STOP: launcher job id is required",
+   "stdout": ""
+  },
+  "run_blinded_summary.sh": {
+   "returncode": 64,
+   "stderr": "STOP: launcher job id is required",
+   "stdout": ""
+  },
+  "start_continuation.sh": {
+   "returncode": 1,
+   "stderr": "Unknown assignment: RuntimeMaxSec=99120",
+   "stdout": ""
+  },
+  "start_first_pair.sh": {
+   "returncode": 1,
+   "stderr": "Unknown assignment: RuntimeMaxSec=99120",
+   "stdout": ""
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "allowed_fields": [
+  "code_commit",
+  "durable_root_storage.checked_utc",
+  "durable_root_storage.free_bytes",
+  "durable_root_storage.free_entries",
+  "lease_runner.sha256",
+  "storage.checked_utc",
+  "storage.free_bytes",
+  "storage.free_entries"
+ ],
+ "diffs": [
+  {
+   "changed": {
+    "code_commit": {
+     "new": "fd94713181fc3f564bd269bd7fd29ee731fe45cd",
+     "old": "37c2a3100ae38a81c36655b3a7821de93fb7aebc"
+    },
+    "durable_root_storage.checked_utc": {
+     "new": "2026-12-17T13:15:20Z",
+     "old": "2026-12-17T11:00:31Z"
+    },
+    "durable_root_storage.free_bytes": {
+     "new": 595958235136,
+     "old": 602766684160
+    },
+    "durable_root_storage.free_entries": {
+     "new": 491879086,
+     "old": 492897339
+    },
+    "lease_runner.sha256": {
+     "new": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596",
+     "old": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26"
+    },
+    "storage.checked_utc": {
+     "new": "2026-12-17T13:15:20Z",
+     "old": "2026-12-17T11:00:31Z"
+    },
+    "storage.free_bytes": {
+     "new": 595958235136,
+     "old": 602766684160
+    },
+    "storage.free_entries": {
+     "new": 491879086,
+     "old": 492897339
+    }
+   },
+   "file": "pins-full.json",
+   "unchanged_scientific": "all other leaf fields equal"
+  },
+  {
+   "changed": {
+    "code_commit": {
+     "new": "fd94713181fc3f564bd269bd7fd29ee731fe45cd",
+     "old": "37c2a3100ae38a81c36655b3a7821de93fb7aebc"
+    },
+    "durable_root_storage.checked_utc": {
+     "new": "2026-12-17T13:15:20Z",
+     "old": "2026-12-17T11:00:31Z"
+    },
+    "durable_root_storage.free_bytes": {
+     "new": 595958235136,
+     "old": 602766684160
+    },
+    "durable_root_storage.free_entries": {
+     "new": 491879086,
+     "old": 492897339
+    },
+    "lease_runner.sha256": {
+     "new": "e0d2d82fb537584fc1d78bd1dca65afcbd4e89591b94935bfb4c083eeb6a4596",
+     "old": "409cd5882d20d9758a2d709ea1bcd3f2bea867c8866b36df90e9ff92c6300b26"
+    },
+    "storage.checked_utc": {
+     "new": "2026-12-17T13:15:20Z",
+     "old": "2026-12-17T11:00:31Z"
+    },
+    "storage.free_bytes": {
+     "new": 595958235136,
+     "old": 602766684160
+    },
+    "storage.free_entries": {
+     "new": 491879086,
+     "old": 492897339
+    }
+   },
+   "file": "pins-first-pair.json",
+   "unchanged_scientific": "all other leaf fields equal"
+  }
+ ],
+ "expected_commit": "fd94713181fc3f564bd269bd7fd29ee731fe45cd"
+}
