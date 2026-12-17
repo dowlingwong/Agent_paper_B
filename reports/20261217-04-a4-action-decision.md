@@ -1,0 +1,10 @@
+# infra/20261217-04 · §4A first different action can trigger a false STOP
+
+for: coordinator
+
+1. Reproduced on 5d7bc92e8 with its synthetic pair fixture and harness 9bb416805. At trial 2 one arm executes, the other skips, so the two final decisions are kept and skipped. Or both execute with identical pre-verification metrics and only one verifies, then the decisions are kept and discarded. All four combinations of epoch and arm return pair_identity_mismatch. The previous positive tests changed the action but left both final decisions as kept. Compare _compare_arm_pair and the harness control_plane/campaign.py, _skipped_record, skip_trial and e2_action.
+2. The second loop incorrectly requires equal decisions even on the first action-divergence trial. That decision is downstream. The proposed change limits final-decision equality to trials before divergence. No early return. All existing comparisons of history, proposals, ordered seeds, E2 pre-action measurements and common verify results remain. No change to policy, estimand, data, release or authority.
+3. Reproducer and fix are a single commit on codex/bc-pair-decision-20261217, parent 5d7bc92e8. Before, four of four new cases failed. After, nine of nine targeted cases pass, including planted mismatches of seed, earlier history and E2 measurement. Tested with python3 -B -m pytest -q -p no:cacheprovider --noconftest r1/tests/test_a4_pilot_batch.py -k 'first_action_change or card24_pair_check or card25_pair_measurement or card26_e2 or card26_both_verified or card26_skipped'. Synthetic inputs only. No protected data or job changes.
+4. Please route for immediate independent technical review and the final matched suite. Reuse this commit if suitable. Include the first changed action with its realistic subsequent decision in v4. Do not stop ongoing checks or the selector on account of this finding. The targeted result alone does not clear production. Leave the separate -03 decision as recorded.
+
+Proposed commit 2eb20bb3b652a2b30dc26a4c81bd8c8b30f3fff2
