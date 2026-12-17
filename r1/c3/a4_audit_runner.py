@@ -146,44 +146,96 @@ def _pid_exists(pid: int) -> bool:
     return True
 
 
-def _linux_group_cpu(pgid: int) -> float | None:
-    """CPU seconds of the group, or None if any listed process could not be accounted for.
+# Set while a fit runs: the runner's pid and the children of the runner that are not
+# part of the fit (its guard, and whatever existed before).
+_FIT_TREE: dict[str, Any] | None = None
 
-    Only a process that the kernel also reports as gone may be left out.  A live process
-    without a readable record could belong to the group, so the scan is incomplete and
-    must not be used to extend the guard's deadline.
+
+def _linux_stat(pid: int) -> tuple[int, int, int, int] | None:
+    """(parent, group, CPU ticks with waited children, start ticks); None if it is gone."""
+    try:
+        raw = Path(f"/proc/{int(pid)}/stat").read_bytes()
+    except (FileNotFoundError, ProcessLookupError):
+        if _pid_exists(int(pid)):
+            raise AuditRunError("process record unreadable") from None
+        return None
+    except OSError:
+        raise AuditRunError("process record unreadable") from None
+    try:
+        rest = raw[raw.rindex(b")") + 2:].split()
+        return (int(rest[1]), int(rest[2]),
+                int(rest[11]) + int(rest[12]) + int(rest[13]) + int(rest[14]), int(rest[19]))
+    except (ValueError, IndexError):
+        raise AuditRunError("process record unreadable") from None
+
+
+def _linux_fit_members(pgid: int) -> tuple[bool, dict[int, tuple[int, int, int, int]]]:
+    """(scan complete, records of every process of the fit).
+
+    The fit is its process group and all descendants.  The runner is the subreaper, so
+    a process that left the group or lost its parent is still below the runner.  Only a
+    process that the kernel also reports as gone may be left out; a live process
+    without a readable record could belong to the fit, so the scan is then incomplete.
+    """
+    complete = True
+    table: dict[int, tuple[int, int, int, int]] = {}
+    try:
+        pids = [int(p.name) for p in Path("/proc").iterdir() if p.name.isdigit()]
+    except OSError:
+        return False, {}
+    for pid in pids:
+        try:
+            record = _linux_stat(pid)
+        except AuditRunError:
+            complete = False
+            continue
+        if record is not None:
+            table[pid] = record
+    for pid, record in list(table.items()):
+        if record[0] != 0 and record[0] not in table:
+            # The parent ended during the scan: the kernel has named a new one.
+            try:
+                again = _linux_stat(pid)
+            except AuditRunError:
+                complete = False
+                continue
+            if again is None:
+                del table[pid]
+            else:
+                table[pid] = again
+    tree = _FIT_TREE or {"runner": None, "not_fit": set()}
+    apart = set(tree["not_fit"]) | {tree["runner"], os.getpid()}
+    members = {pid for pid, rec in table.items()
+               if pid == int(pgid) or rec[1] == int(pgid)
+               or (tree["runner"] is not None and rec[0] == tree["runner"])}
+    if _FIT_TREE is not None:
+        members -= apart
+    below: dict[int, list[int]] = {}
+    for pid, rec in table.items():
+        below.setdefault(rec[0], []).append(pid)
+    todo = list(members)
+    while todo:
+        for pid in below.get(todo.pop(), ()):
+            if pid not in members and not (_FIT_TREE is not None and pid in apart):
+                members.add(pid)
+                todo.append(pid)
+    return complete, {pid: table[pid] for pid in members}
+
+
+def _linux_group_cpu(pgid: int) -> float | None:
+    """CPU seconds of the fit, or None after an incomplete scan.
+
+    An incomplete scan must not be used to extend the guard's deadline.
     """
     try:
         clk = float(os.sysconf("SC_CLK_TCK"))
     except (ValueError, OSError, AttributeError):
         return None
-    total = 0.0
-    seen = False
-    try:
-        entries = list(Path("/proc").iterdir())
-    except OSError:
-        return None
-    for p in entries:
-        if not p.name.isdigit():
-            continue
-        try:
-            raw = (p / "stat").read_bytes()
-        except (FileNotFoundError, ProcessLookupError):
-            if _pid_exists(int(p.name)):
-                return None
-            continue
-        except OSError:
-            return None
-        try:
-            rest = raw[raw.rindex(b")") + 2:].split()
-            if int(rest[2]) != int(pgid):
-                continue
-            total += float(int(rest[11]) + int(rest[12]) + int(rest[13]) + int(rest[14]))
-            seen = True
-        except (ValueError, IndexError):
-            return None
+    complete, members = _linux_fit_members(pgid)
     # The unreaped child is always listed; nothing seen means /proc is not readable.
-    return total / clk if clk > 0 and seen else None
+    if not complete or not members or clk <= 0:
+        return None
+    return sum(rec[2] for rec in members.values()) / clk
 
 
 def _group_cpu_seconds(pgid: int) -> float | None:
@@ -199,7 +251,12 @@ def _group_alive(pgid: int) -> bool:
         os.killpg(int(pgid), 0)
         return True
     except ProcessLookupError:
-        return False
+        if _FIT_TREE is None:
+            return False
+        complete, members = _linux_fit_members(pgid)
+        if not complete:
+            raise AuditRunError("audit fit process state uncertain") from None
+        return bool(members)
     except PermissionError as exc:
         raise AuditRunError("audit fit process group state uncertain") from exc
     except OSError as exc:
@@ -215,6 +272,15 @@ def _kill_group(pid: int) -> None:
         os.kill(int(pid), signal.SIGKILL)
     except (ProcessLookupError, PermissionError, OSError):
         pass
+    if _FIT_TREE is None:
+        return
+    for member, record in _linux_fit_members(pid)[1].items():
+        try:
+            now = _linux_stat(member)
+            if now is not None and now[3] == record[3]:
+                os.kill(member, signal.SIGKILL)
+        except (AuditRunError, OSError):
+            pass
 
 
 def _reload_cache(cache: Any) -> None:
@@ -270,9 +336,9 @@ def _guard_read(mm) -> tuple[float, float, int, int]:
     return _GUARD_STRUCT.unpack(raw)
 
 
-def _end_unconfirmed_fit(pid: int, *, wait_s: float = GROUP_END_WAIT_S) -> bool:
+def _end_unconfirmed_fit(pid: int, *, wait_s: float = GROUP_END_WAIT_S,
+                         reaped: bool = False) -> bool:
     until = time.monotonic() + wait_s
-    reaped = False
     while True:
         _kill_group(pid)
         try:
@@ -303,13 +369,36 @@ def _end_unconfirmed_fit(pid: int, *, wait_s: float = GROUP_END_WAIT_S) -> bool:
 
 def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
                       thread_vars: Mapping[str, str] | None = None) -> dict:
+    """Run one fit and account for its whole process tree; see ``_run_fit``."""
+    global _FIT_TREE
+    if not sys.platform.startswith("linux"):
+        return _run_fit(fn, args, kwargs, limit_s, thread_vars)
+    runner = os.getpid()
+    for _ in range(3):
+        _FIT_TREE = None
+        complete, below = _linux_fit_members(runner)
+        if complete:
+            break
+        time.sleep(0.01)
+    else:
+        raise AuditRunError("audit fit process list unavailable")
+    _FIT_TREE = {"runner": runner, "not_fit": {p for p, rec in below.items() if rec[0] == runner}}
+    try:
+        return _run_fit(fn, args, kwargs, limit_s, thread_vars)
+    finally:
+        _FIT_TREE = None
+
+
+def _run_fit(fn, args: tuple, kwargs: dict, limit_s: float,
+             thread_vars: Mapping[str, str] | None = None) -> dict:
     """Run one fit in its own process group on one CPU under a fixed CPU limit.
 
     One CPU affinity makes group CPU time at most its wall time; a second guard
     process outside the fit group kills it by wall clock if the monitor is late.
     The child sets its limits and waits; it works only after the guard has reported
-    that it runs and the guard's clock has started.  The rolling figure holds the live
-    group and every descendant already reaped here.
+    that it runs and the guard's clock has started.  The rolling figure holds every live
+    process of the fit, also one that left the group, and every descendant already
+    reaped here.
     Returns {"kind": "ok"|"error"|"limit", "value": result|exception, "cpu_seconds": float}.
     """
     limit_s = float(limit_s)
@@ -328,6 +417,13 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             target_cpu = None
     previous_subreaper = _subreaper_get()
     subreaper_ok = _subreaper_set(True)
+    if sys.platform.startswith("linux") and not subreaper_ok:
+        os.close(rfd)
+        os.close(wfd)
+        os.close(go_r)
+        os.close(go_w)
+        os.unlink(tmp_name)
+        raise AuditRunError("audit fit descendants cannot be followed")
     try:
         pid = os.fork()
     except OSError as exc:
@@ -466,6 +562,8 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
         os.close(arm_r)
         os.close(arm_w)
         raise _abandon("audit fit guard process could not be created") from None
+    if _FIT_TREE is not None:
+        _FIT_TREE["not_fit"].add(guard_pid or os.getpid())
     if guard_pid == 0:
         try:
             os.close(arm_r)
@@ -655,8 +753,7 @@ def _run_fit_in_group(fn, args: tuple, kwargs: dict, limit_s: float,
             os.kill(guard_pid, signal.SIGKILL)
         except OSError:
             pass
-        if not fit_done:
-            _end_unconfirmed_fit(pid)
+        _end_unconfirmed_fit(pid, reaped=fit_done)
         try:
             os.unlink(tmp_name)
         except OSError:
