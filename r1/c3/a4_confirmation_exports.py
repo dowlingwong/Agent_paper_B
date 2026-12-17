@@ -518,7 +518,7 @@ ACCOUNTING_COLUMNS = (
 )
 
 ACCOUNTING_DEFINITIONS = {
-    "starts": "roster start x arm assignments for the task (N/7 starts per arm at N=112)",
+    "starts": "roster start x arm assignments for the task (N/7 starts per task for each of the three arms)",
     "present": "accepted campaign attempts found for the task and arm",
     "complete": "accepted campaign COMPLETE and final snapshot ended_on=worker_runs at W=20",
     "early_ends": "accepted campaign COMPLETE with a documented early end (ended_on=stop/no_fundable_candidate)",
@@ -689,7 +689,7 @@ def accounting_summary(roster: Mapping[str, Any], attempt_paths: Sequence[Path |
 # --------------------------------------------------------------------------- switches
 
 SWITCH_DEFINITIONS = {
-    "roster_starts": "roster starts for the task (N/7 at N=112)",
+    "roster_starts": "roster starts for the task (N/7 at roster N)",
     "denominator": "starts with both F and X accepted COMPLETE attempts and a passing F/X pair check",
     "incomplete_starts": "starts with both F and X accepted attempts but at least one arm not COMPLETE (a documented STOP/BUDGET_STOP/INFRASTRUCTURE_STOP); outside the denominator",
     "unpaired_starts": "roster starts without both F and X accepted attempts",
