@@ -35,3 +35,13 @@ Science ACCEPT `reports/20261217-4a-pilot-amendment-1/SCIENCE_RULING.md`, PLAN r
 3. **Check:** 25 digests, `src` clean at 614999267, prep (a check that wants a root without records may name only the records of the first start), wrapper check including the new field `own_services_memory_mib` of the lease record, dry run: ordered manifest digests abadab0d… and aaf4e3c6… as before; boot id still 35895e6e-…; no `batch-output`; copy root and link on deepthought. A difference: no start, report.
 4. **Second and last start:** anchor session, `start_services.sh`, relay, then `start_first_pair.sh pbc-20261217-45-first-pair-2`. Look at its return code after **one minute**, then every 5 minutes; an early end must not leave the services idle.
 5. From there steps 5 and 6 of the card. **Any further refusal:** stop the services at once, no third start, report the message.
+
+## Addendum 3 · 17:59 CET · first pair ACCEPTED, start the continuation · **LAUNCH AUTHORIZED**
+
+Report 4b927086b accepted: 43/43 evidence digests; F and X COMPLETE, pair check pass, 40 runs and 48 requests reconciled, 0 of 20 forecasts by fallback, copy equal on both sides; I compared the three amended digests on the root. The pair stays in the pilot. Same authority (PLAN rows R1-B-4A-VARIANCE-PILOT and -A1).
+
+1. **Now**, with the running services, anchor and relay: `scripts/start_continuation.sh pbc-20261217-45-continuation` (the other 110 campaigns). Return code after one minute. Record the scope unit and cutoff.
+2. **Watch with little effort:** one detached local loop over one connection, every 10 minutes, that writes only: return code, number of COMPLETE attempts, number of verified pairs, pair-hours used, service scope, free memory per card. Wake for an end, a STOP, a lost service, relay more than two pairs behind, or no new terminal in 45 minutes. Do not read the log of every campaign. No values, as before.
+3. **Short report** to me after about 28 pairs or at 01:00 CET, whichever is first (counts, hours, retries, fallback share), then at the end.
+4. **A STOP of the batch:** stop the services, leave everything, report code and class. A resume only after my answer. A restart of the host: nothing starts, report.
+5. **At the normal end (112 COMPLETE):** `stop_services.sh` first, then relay to the last verified copy, then close relay and anchor once nothing needs them. Then the script for the forecast digests, a check of its output by schema and count (112 ledgers), and the file in your report. **Do not start the audit:** I publish the digests first; the audit has its own card.
