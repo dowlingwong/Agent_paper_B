@@ -33,3 +33,13 @@ Read: scripts against the deployed ones (digests equal, differences only the sco
 
 1. `allocation_scope.py` and `start_services.sh` take the margin from `A4_WATCHDOG_MARGIN_SECONDS`. On a production root (`pins-full.json` without the test marker you use in staging) a set variable is a STOP, so that a leftover from a test cannot move the cutoff.
 2. Linger is off on deepthought2, so the user manager and every scope live only while a session of ours lives. State in the report whether a tmux session of ours was alive during the closed-ssh plant, and show with a short run that a scope survives the end of the starting ssh session when only a tmux session remains. Do not change the linger setting. The launch card will require that tmux session for the whole allocation.
+
+## Addendum 3, 13:20 CET. Gate side and addendum 2 (9b749a71c) accepted; candidate commit
+
+The commit to pin is **fd94713181fc3f564bd269bd7fd29ee731fe45cd** (branch `coord-20261217-49-a4-v7-points`; same tree as e0e2be936, which your gate tests used). It is not on main yet: the full suite is running. So that nobody waits:
+
+1. **Now:** build the staging copy from root A with this commit, your final files and new pins, then the full scripted rehearsal once (with the cutoff, the seed substitution and the margin guard as cases) and the real-worker case once, one after the other.
+2. **Only after I write "merged" here:** the refresh of the real roots A and B with exactly the same files, prep and wrapper checks on both, digest lists. The real pins carry no test marker.
+3. If the suite fails, I say so here and the commit changes.
+
+Evidence folder: the report names `.../evidence/`, the files lie one level higher; no need to change it.
