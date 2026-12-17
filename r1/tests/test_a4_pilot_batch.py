@@ -235,6 +235,10 @@ def _fake_runner_factory(behaviour=None):
         (cdir / "a4_ledger.jsonl").write_text(json.dumps(a4_row, sort_keys=True) + "\n")
         trial_row = {"budget_index": 1, "campaign_id": campaign_id,
                      "decision": "kept",
+                     "parsed_metrics": {"val_score": 0.5},
+                     "execution_status": "success", "validity_status": "valid",
+                     "failure_category": None,
+                     "training_seed": int(a4["start"]["start_seed"]),
                      "extra": {"manager": {"scripted": {
                          "seed": int(a4["start"]["start_seed"]), "repetition": 0}}}}
         (cdir / "ledger.jsonl").write_text(json.dumps(trial_row, sort_keys=True) + "\n")
@@ -2247,6 +2251,9 @@ def _pair_fixture(tmp_path, *, n_trials=4, start_seed=13000001):
         for trial in range(1, n_trials + 1):
             trial_rows.append({
                 "budget_index": trial, "campaign_id": cid, "decision": "kept",
+                "parsed_metrics": {"val_score": 0.5},
+                "execution_status": "success", "validity_status": "valid",
+                "failure_category": None, "training_seed": start_seed,
                 "extra": {"manager": {"scripted": {"seed": start_seed, "repetition": 0}}},
             })
         (cdir / "ledger.jsonl").write_text(
@@ -2589,4 +2596,81 @@ def test_card24_audit_state_records_in_progress_reservation_and_persists(tmp_pat
     state_r = json.loads((tmp_path / "audit-repeat-from-interrupted" / "audit_fits_state.json").read_text())
     assert state_r["whole_audit_repeat_used"] is True
     assert state_r["charged_cpu_seconds"] >= state_i["charged_cpu_seconds"]
+
+def test_card25_pair_measurement_and_duplicate_row(tmp_path):
+    # Equal proposal, different metric, different keep decision: measurement mismatch STOP.
+    fx = _pair_fixture(tmp_path / "metric")
+    _mutate_ledger_row(fx["cdirs"]["X"], 2, decision="discarded")
+    path = fx["cdirs"]["X"] / "ledger.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    for row in rows:
+        if row["budget_index"] == 2:
+            row["parsed_metrics"]["val_score"] = 0.5000001
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+    public, private = _check_pair(fx)
+    assert public["status"] == "measurement_mismatch"
+    assert private["row"] == 2 and private["field"] == "parsed_metrics"
+    assert "0.5000001" not in json.dumps(private)
+
+    # Equal metric, different keep decision: still a policy divergence and passes.
+    fx = _pair_fixture(tmp_path / "keep-equal-metric")
+    _mutate_ledger_row(fx["cdirs"]["X"], 2, decision="discarded")
+    public, private = _check_pair(fx)
+    assert public["status"] == "pass"
+    assert private["kind"] == "keep_decision" and private["row"] == 2
+
+    # One arm crashed in the same trial: crash/failure state differs -> measurement mismatch STOP.
+    fx = _pair_fixture(tmp_path / "crash")
+    _mutate_ledger_row(fx["cdirs"]["X"], 2, decision="discarded")
+    path = fx["cdirs"]["X"] / "ledger.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    for row in rows:
+        if row["budget_index"] == 2:
+            row["execution_status"] = "failed"
+            row["validity_status"] = "invalid"
+            row["failure_category"] = "crash"
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+    public, private = _check_pair(fx)
+    assert public["status"] == "measurement_mismatch"
+    assert private["row"] == 2
+    assert private["field"] in ("execution_status", "validity_status", "failure_category")
+
+    # A one arm carrying a different recorded worker seed is a measurement mismatch.
+    fx = _pair_fixture(tmp_path / "worker-seed")
+    path = fx["cdirs"]["X"] / "ledger.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    for row in rows:
+        if row["budget_index"] == 3:
+            row["training_seed"] = 13000002
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+    public, private = _check_pair(fx)
+    assert public["status"] == "measurement_mismatch"
+    assert private["row"] == 3 and private["field"] == "training_seed"
+    assert "13000002" not in json.dumps(private)
+
+    # Duplicate trial/epoch row (a second E1) is refused with a code, not silently last-wins.
+    fx = _pair_fixture(tmp_path / "duplicate")
+    path = fx["cdirs"]["F"] / "a4_ledger.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    duplicate = copy.deepcopy(rows[1])
+    rows.append(duplicate)
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+    public, private = _check_pair(fx)
+    assert public["status"] == "duplicate_row"
+    assert private["row"] == 1 and private["field"] == "duplicate_E1"
+
+def test_card25_released_rule_controllers_never_revise():
+    import inspect
+    from r1.c3 import a4_live_binding as LB
+    from r1.c3 import control as C
+    from r1.c3 import d3_controllers as DC
+    from r1.c3 import d3_sidecar as DS
+    assert inspect.signature(C.RuleController.__init__).parameters["hybrid_revise"].default is False
+    assert issubclass(DS.D3SidecarRuleController, C.RuleController)
+    assert issubclass(DC.LadderController, DC.RuleLayerController)
+    for fn in (LB.make_f_arm, LB.make_x_arm):
+        src = inspect.getsource(fn)
+        assert "hybrid_revise" not in src and "revise" not in src
+    assert "revise" not in inspect.getsource(DC.RuleLayerController.decide)
+    assert "decide" not in DC.LadderController.__dict__
 
