@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | **`-47`: three corrections to the confirmation exports (-43)** | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920), -46 (second implementation and attack) |
-| **Compute** | **`-42` addendum 5: refresh of both roots to 37c2a3100, then the scripted rehearsal for v7** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4, -42 items 1 to 4 and addendum 3 |
+| **Compute** | **waits for the §4A launch card (-45) after a Science ACCEPT of v7** | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4, -42 closed |
 | **Writer** | no card: waits for the §4A pilot | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
-| **Science** | idle; next: §4A pilot v7 | §4A pilot v1 … v6 REVISE; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
+| **Science** | **§4A pilot v7 submitted 12:46 CET, request bbcebb603b7c…** | §4A pilot v1 … v6 REVISE; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 12:47 — §4A v7 with Science** (case 20261217-b-4a-variance-pilot-v7, request bbcebb603b7c39e00e022231040668d78864fa0134c293c4c82bbbf42de71bf6, packet at 810c277a1, 133,671 characters). compute 752819a29 accepted: scripted rehearsal 161 of 161, all 112 campaigns 41 of 41, early ends 17 of 17, real worker 20 of 20, on 37c2a3100. local ccb7937bc (-47) read: three corrections right, merge after its full suite. Launch card prepared. Handled tips: compute 752819a29, local ccb7937bc, writer ee14327b9.
 
 **17 Dec 12:30 — both roots at 37c2a3100; local's attack done.** compute 834faaa5f accepted (pins 868529513153…, first pair f0a48f4bfd1a…, seven fields changed). local 39a30582f: two findings, none changes the pilot (arms not COMPLETE cannot pass the audit gate; after an exception in the monitor the guard still ends the fit, 1.74 of 2.0 CPU-s, measured). Both go into v7 and into the confirmation code later. Rehearsal a1 of compute failed from a planted deadline of seconds on a slow disk, a2 passed; the 112-campaign run is in progress. Handled tips: compute 834faaa5f, local 39a30582f, writer ee14327b9.
 

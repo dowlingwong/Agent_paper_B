@@ -74,3 +74,7 @@ Science asked for **no** further rehearsal with the loaded model: none. No start
 Your run `add5-rehearsal-full-a1` failed and `-a2` passed. Read at my side: the plant sets a deadline of a few seconds, the service start took 25.4 s while three rehearsals shared the disk, the watchdog refused correctly, and the planted hang (it sits before the wrapper's own checks) then ran into the 180 s limit. Put exactly that into the report as a failed attempt, keep its folder, and confirm that the planted process of `-a1` has ended (end it if not: it is yours). Run one rehearsal at a time from now on.
 
 The packet for Science waits for your report on items 2 and 3 only.
+
+## Addendum 8 (17 Dec, 12:47 CET)
+
+**Addendum 5 items 2 and 3 ACCEPTED** (752819a29): 353 evidence digests equal, 161 of 161, 41 of 41, 17 of 17, 20 of 20 counted again; both failed attempts explained and kept. **Card closed.** §4A v7 is with Science. Next is the launch card -45 after an ACCEPT. Until then nothing on deepthought2: no rehearsal, no copy, no deletion.
