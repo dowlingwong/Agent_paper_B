@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | **`-43`: §4A confirmation exports (accounting, switches, exposure) and a three-arm walk through (P0)** | accepted: … -23 … -29, -32, -33, -36 … -38, -40 (main 137dadabd), -41 (main bf44ae920) |
-| **Compute** | **`-42` items 3 and 4: full rehearsal at 137dadabd, real-worker metric check, audit from root A (P0)**; items 1 and 2 accepted | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4 |
+| **Compute** | no card: waits for the v6 verdict, then launch card at once | accepted: … -26, -27, -30, -35, -39 with addenda 1 to 4, -42 |
 | **Writer** | no card: waits for the §4A pilot | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
-| **Science** | idle; next: §4A pilot v6 after compute -42 | Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited; §4A pilot v1 … v5 REVISE |
+| **Science** | **§4A variance pilot, stage v6** (20261217-b-4a-variance-pilot-v6) | Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited; §4A pilot v1 … v5 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 10:48 — compute 096cb7684 (-42 items 3, 4) accepted; §4A v6 submitted to Science** (record reports/20261217-4a-pilot-stage-v6/). Full rehearsal on deepthought2 125 of 125; rejected and unparseable first proposals, controller stop 13 of 13; real worker pair, audit, summary, copy 10 of 10; former job file caught by the metric check. The Coordinator found that the reported "transient" service start failure left an open watchdog record; recovery by stop_services.sh shown on a copy, rule in the record. Handled tips: compute 096cb7684, local e9e6f0ea0, writer ee14327b9.
 
 **17 Dec 10:35 — compute 10b7c9bf5 (-42 items 1, 2) accepted:** v6 root and copy root at 137dadabd, seven changed pin fields (commit, storage stamps), pins 63833d19… (all) and ce92e751… (first pair), prep 42 of 42 and 43 of 43, digests read again on deepthought2. Rehearsal running; scope of the metric check clarified (sealed job folders exempt). The v6 request waits only for it. **writer ee14327b9 (-44) accepted**, text on main 9b76db62d. Handled tips: compute 10b7c9bf5, local e9e6f0ea0, writer ee14327b9.
 

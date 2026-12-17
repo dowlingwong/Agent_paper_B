@@ -24,3 +24,11 @@ Addendum 4 of -39 is accepted: digests, pins difference, clean checkout, 42 of 4
 **Metric check, item 3: your scan is too strict in one place.** The worker's own records inside the job's folders are sealed evidence and are expected to hold scores: `audit/<job>/scratch/**/run.log`, `audit/<job>/out/**`, and the campaign folders under `batch-output/**`. They are exempt. The check covers what a person or a session sees or what is published: stdout and stderr of every script, `service-logs/`, `service-records/`, `lease-records/`, `start-checks/`, watchdog and backstop logs, the seal, the summary and the publication list. Do not delete or rewrite the sealed records. In production nobody opens them; that stands in the launch card too. Permissions: these folders 0700, files not readable for others; show it in the rehearsal.
 
 Submit the rehearsal as soon as it stands; the Science request waits only for it.
+
+## Addendum 2 (17 Dec, 10:48 CET)
+
+**Items 3 and 4 ACCEPTED** (096cb7684). Card closed; the v6 request is with Science.
+
+Two corrections to your FAILED_ATTEMPTS.md, for the record: `cd-a4` did leave output (its root and log are on deepthought2), and it went on after the failed service start, so "no output kept" and "stopped before any campaign" are not what the log shows (no campaign began because the first-pair script refused). Keep that root. The failure was not harmless: the watchdog's start record stayed open and would have counted pair-hours. Rule for production, now in the stage record: after a failed `start_services.sh` run `stop_services.sh`, keep both records, report, start again once; after a second failure in a row stop and report.
+
+Until the launch card: no bulk copy or other heavy write on `/var/tmp` of deepthought2. Remove nothing in the production roots.
