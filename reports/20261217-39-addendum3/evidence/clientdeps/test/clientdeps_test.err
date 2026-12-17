@@ -1,0 +1,4 @@
+/var/tmp/pbc-20261217-39-clientdeps/clientdeps/langgraph/cache/base/__init__.py:8: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
+  from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+/ceph/dwong/pbc-20261216-16-a4/pydeps/peft/import_utils.py:60: FutureWarning: Support for PyTorch < 2.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have PyTorch 2.5.1+cu121. Please upgrade to PyTorch >= 2.6.
+  warnings.warn(

@@ -1,0 +1,67 @@
+--- before-item3/a4_job.py	2026-12-17 07:37:59
++++ work/a4_job.py	2026-12-17 08:14:57
+@@ -1528,6 +1528,29 @@
+     _rebuild_final_config(plan_doc, audits_doc, contexts)
+ 
+ 
++def _repeat_cpu_seconds_bound_from_code(AR, plan_fits: int, given: float | None,
++                                        ) -> tuple[float, float, str]:
++    """Whole-repeat CPU bound from the audit runner's fixed per-fit constant, never a mean."""
++    constant = getattr(AR, "AUDIT_REPEAT_CPU_S_PER_FIT", None)
++    if not isinstance(constant, (int, float)) or isinstance(constant, bool) \
++            or not math.isfinite(float(constant)) or float(constant) <= 0:
++        raise SystemExit(
++            "STOP: audit runner lacks a valid AUDIT_REPEAT_CPU_S_PER_FIT code constant")
++    constant_bound = float(plan_fits) * float(constant)
++    if not math.isfinite(constant_bound) or constant_bound <= 0:
++        raise SystemExit("STOP: repeat CPU bound from the code constant is invalid")
++    constant_text = (
++        f"planned fits {plan_fits} * code constant AUDIT_REPEAT_CPU_S_PER_FIT "
++        f"{float(constant)} = {constant_bound}")
++    if given is None:
++        return constant_bound, constant_bound, "computed from " + constant_text
++    if float(given) > constant_bound:
++        return float(given), constant_bound, (
++            f"given {float(given)} > code constant bound ({constant_text})")
++    return constant_bound, constant_bound, (
++        f"computed from {constant_text}; >= given {float(given)}")
++
++
+ def cmd_audit(job_id: str, prior_audit_dir: Path | None, campaigns: list[Path],
+               forecast_digests_commit: str, repeat_cpu_seconds_bound: float | None,
+               pins: Path | None = None) -> int:
+@@ -1666,32 +1689,8 @@
+         else:
+             raise SystemExit(
+                 "STOP: prior audit_records.json and audit_fits_state.json missing under prior dir")
+-        if audit_fits_started > 0:
+-            mean_cpu_per_started_fit = used_seconds / float(audit_fits_started)
+-            computed_repeat_bound = plan_fits * mean_cpu_per_started_fit
+-            if given_repeat_bound is None:
+-                effective_repeat_bound = computed_repeat_bound
+-                repeat_bound_source = (
+-                    "computed from planned fits times mean CPU seconds per started fit "
+-                    f"of the interrupted audit ({plan_fits} * {used_seconds} / {audit_fits_started})")
+-            elif computed_repeat_bound > float(given_repeat_bound):
+-                effective_repeat_bound = computed_repeat_bound
+-                repeat_bound_source = (
+-                    "computed from planned fits times mean CPU seconds per started fit "
+-                    f"of the interrupted audit ({plan_fits} * {used_seconds} / {audit_fits_started}) "
+-                    f"larger than given {float(given_repeat_bound)}")
+-            else:
+-                effective_repeat_bound = float(given_repeat_bound)
+-                repeat_bound_source = (
+-                    f"given {float(given_repeat_bound)} >= computed "
+-                    f"({plan_fits} * {used_seconds} / {audit_fits_started} = {computed_repeat_bound})")
+-        else:
+-            if repeat_cpu_seconds_bound is None:
+-                raise SystemExit(
+-                    "STOP: prior audit repeat requires --repeat-cpu-seconds-bound > 0 "
+-                    "when zero fits were started")
+-            effective_repeat_bound = float(repeat_cpu_seconds_bound)
+-            repeat_bound_source = "given; zero fits started so no mean can be computed"
++        effective_repeat_bound, computed_repeat_bound, repeat_bound_source = \
++            _repeat_cpu_seconds_bound_from_code(AR, plan_fits, given_repeat_bound)
+     elif repeat_cpu_seconds_bound is not None:
+         raise SystemExit("STOP: --repeat-cpu-seconds-bound requires --prior-audit-dir")
+     try:

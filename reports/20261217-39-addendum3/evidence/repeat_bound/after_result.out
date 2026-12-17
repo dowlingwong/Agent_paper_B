@@ -1,0 +1,7 @@
+PASS code_constant_is_the_fixed_per_fit_bound
+PASS low_mean_repeat_admitted_with_code_constant
+PASS high_mean_repeat_admitted_with_code_constant
+PASS larger_given_bound_kept
+PASS zero_started_fits_use_code_constant
+PASS repeat_below_code_bound_cpu_refused
+REPEAT_BOUND_CHECKS 6 PASS / 0 FAIL

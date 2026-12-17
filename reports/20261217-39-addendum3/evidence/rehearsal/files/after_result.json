@@ -1,0 +1,250 @@
+{
+ "batch_pair_checks": [
+  {
+   "arms": [
+    "F",
+    "X"
+   ],
+   "campaign_id": "digits_mlp__s13000001",
+   "schema": "paperb_a4_pair_check/v1",
+   "start_seed": 13000001,
+   "status": "pass",
+   "task": "digits_mlp"
+  }
+ ],
+ "batch_rc": 0,
+ "batch_status": "COMPLETE",
+ "batch_usage": {
+  "audit_fits": 30,
+  "charged_runs_first": 40,
+  "charged_runs_retry": 0,
+  "manager_requests_first": 41,
+  "manager_requests_retry": 0,
+  "pair_hours_first": 0.029694701205525132,
+  "pair_hours_retry": 0.0
+ },
+ "checks": {
+  "after_batch_complete": {
+   "detail": {
+    "rc": 0,
+    "status": "COMPLETE",
+    "stderr_tail": "al-019: run_command finished in 2.3s; success=True metrics={'val_score': 0.966574, 'train_loss': 0.004331}\n2026-12-17T08:46:03 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9857/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-17T08:46:03 [INFO] autoresearch.worker.local_worker: trial-020: applied edit MAX_ITER: 100001 \u2192 100020\n2026-12-17T08:46:03 [INFO] autoresearch.worker.local_worker: trial-020: running: python3 train.py\n2026-12-17T08:46:06 [INFO] autoresearch.worker.local_worker: trial-020: run_command finished in 2.4s; success=True metrics={'val_score': 0.966574, 'train_loss': 0.004331}\n",
+    "stdout_tail": "aits, requests, runs, cleanup and release\"\n },\n \"pins_sha256\": \"414c715ea1b19c300db0d643c79284935745ad392884a3120b70df939af7eff8\",\n \"roster_sha256\": \"25509b1d6fddd367da4f6d898422360ebd284694594c80ea97764dda0d1404ea\",\n \"schema\": \"paperb_a4_pilot_batch_result/v1\",\n \"science_decisions\": [],\n \"service_waits\": 0,\n \"status\": \"COMPLETE\",\n \"stop_reason\": null,\n \"usage\": {\n  \"audit_fits\": 30,\n  \"charged_runs_first\": 40,\n  \"charged_runs_retry\": 0,\n  \"manager_requests_first\": 41,\n  \"manager_requests_retry\": 0,\n  \"pair_hours_first\": 0.029694701205525132,\n  \"pair_hours_retry\": 0.0\n },\n \"usage_notes\": []\n}\n"
+   },
+   "ok": true
+  },
+  "new_wrapper_checks_clientdeps": {
+   "detail": null,
+   "ok": true
+  },
+  "pair_check_present_and_pass": {
+   "detail": [
+    {
+     "arms": [
+      "F",
+      "X"
+     ],
+     "campaign_id": "digits_mlp__s13000001",
+     "field": null,
+     "kind": "keep_decision",
+     "row": 2,
+     "schema": "paperb_a4_pair_check_private/v1",
+     "start_seed": 13000001,
+     "status": "pass",
+     "task": "digits_mlp"
+    }
+   ],
+   "ok": true
+  },
+  "proposer_post_counts_match_charges": {
+   "detail": {
+    "batch_usage_manager_requests_first": 41,
+    "event_request_rows": 41,
+    "proposer_posts": 41,
+    "statuses": [
+     500,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200
+    ],
+    "terminal_spending_manager_requests": 41
+   },
+   "ok": true
+  },
+  "stand_in_services_ready": {
+   "detail": null,
+   "ok": true
+  },
+  "wrapper_verify_rc0": {
+   "detail": {
+    "rc": 0,
+    "stderr_tail": "/var/tmp/pbc-20261217-39-add3-rehearsal/after_root/clientdeps/langgraph/cache/base/__init__.py:8: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.\n  from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer\n",
+    "stdout_tail": "u/bin/python3.13\", \"python_version\": \"3.13.15\", \"role\": \"worker\", \"versions\": {\"numpy\": \"2.4.4\", \"pandas\": \"3.0.3\", \"scikit-learn\": \"1.8.0\", \"scipy\": \"1.17.1\"}, \"which_python3\": \"/ceph/dwong/r1_prepare_20261025/venv/bin/python3\"}, \"wrapper\": \"/var/tmp/pbc-20261217-39-add3-rehearsal/after_root/launch_wrapper.py\", \"wrapper_sha256\": \"238d02c439eb2a0231f2ed3789b614f41bd8bab958ef3c4aece1af085ba5bedd\"}\n"
+   },
+   "ok": true
+  }
+ },
+ "code_commit": "7646276a9efbb4a166be1142c7f30e62623c2320",
+ "counts": {
+  "batch_usage_manager_requests_first": 41,
+  "event_request_rows": 41,
+  "proposer_posts": 41,
+  "statuses": [
+   500,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "terminal_spending_manager_requests": 41
+ },
+ "errors": [],
+ "mode": "after",
+ "ok": true,
+ "pair_checks": [
+  {
+   "arms": [
+    "F",
+    "X"
+   ],
+   "campaign_id": "digits_mlp__s13000001",
+   "field": null,
+   "kind": "keep_decision",
+   "row": 2,
+   "schema": "paperb_a4_pair_check_private/v1",
+   "start_seed": 13000001,
+   "status": "pass",
+   "task": "digits_mlp"
+  }
+ ],
+ "root": "/var/tmp/pbc-20261217-39-add3-rehearsal/after_root",
+ "terminals": [
+  {
+   "error": null,
+   "path": "batch-output/attempts/digits_mlp__s13000001/F/attempt-01/terminal.json",
+   "spending": {
+    "counts": {
+     "manager_requests": {
+      "a4_ledger.llm_calls_used": 21,
+      "chunk_summary.llm_calls": 21,
+      "events.llm_call_attempts": 21
+     },
+     "worker_runs": {
+      "campaign_ledger.charged_runs": 20,
+      "chunk_summary.worker_runs": 20,
+      "events.worker_runs": 20
+     }
+    },
+    "manager_requests": 21,
+    "reconciled": true,
+    "reconciled_checks": {
+     "manager_requests": true,
+     "worker_runs": true
+    },
+    "worker_runs": 20
+   },
+   "status": "COMPLETE",
+   "stop_class": null
+  },
+  {
+   "error": null,
+   "path": "batch-output/attempts/digits_mlp__s13000001/X/attempt-01/terminal.json",
+   "spending": {
+    "counts": {
+     "manager_requests": {
+      "a4_ledger.llm_calls_used": 20,
+      "chunk_summary.llm_calls": 20,
+      "events.llm_call_attempts": 20
+     },
+     "worker_runs": {
+      "campaign_ledger.charged_runs": 20,
+      "chunk_summary.worker_runs": 20,
+      "events.worker_runs": 20
+     }
+    },
+    "manager_requests": 20,
+    "reconciled": true,
+    "reconciled_checks": {
+     "manager_requests": true,
+     "worker_runs": true
+    },
+    "worker_runs": 20
+   },
+   "status": "COMPLETE",
+   "stop_class": null
+  }
+ ]
+}

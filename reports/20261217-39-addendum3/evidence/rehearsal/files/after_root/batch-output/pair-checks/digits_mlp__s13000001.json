@@ -1,0 +1,14 @@
+{
+ "arms": [
+  "F",
+  "X"
+ ],
+ "campaign_id": "digits_mlp__s13000001",
+ "field": null,
+ "kind": "keep_decision",
+ "row": 2,
+ "schema": "paperb_a4_pair_check_private/v1",
+ "start_seed": 13000001,
+ "status": "pass",
+ "task": "digits_mlp"
+}

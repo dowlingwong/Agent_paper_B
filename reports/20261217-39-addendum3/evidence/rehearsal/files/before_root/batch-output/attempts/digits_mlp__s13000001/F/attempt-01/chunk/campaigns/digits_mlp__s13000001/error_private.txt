@@ -1,0 +1,1 @@
+ImportError: langchain-openai is required for OpenAI-compatible providers (vllm, lm_studio, llamacpp, openai, deepseek)
