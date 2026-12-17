@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | **`-38`: §4A v6 code, points 1, 3, 5, 6 (P0); then `-37`: Paper C prediction file (P1)** | accepted: … -23 … -29, -32, -33 (main 9d2602c1c), -36 as program |
-| **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7 accepted; addendum 1 open; then the new root after the code merge** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
+| **Compute** | **`-39`: §4A v6 scripts, points 2, 4, 7 and addendum 1 accepted; addendum 2 open; then the new root after the code merge** | accepted: … -26, -27, -30 (run root 23e76001c), -35; 27 Kev fits copied |
 | **Writer** | **`writer/20261217-17`: rank agreement, reviewer pass** | accepted: -01 … -05, -07 … -16 (manuscript main 9287507; supplement stays local) |
 | **Science** | §4A pilot v5 REVISE (seven execution points, design and numbers kept); next: v6 | LeadingOnes B: scoring v8 ACCEPT, result ACCEPT, **supported**; L1/M1 development reading ACCEPT, support limited; §4A pilot v1, v2, v3 REVISE |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**17 Dec 07:51 — compute f8a395030 (-39 addendum 1) accepted**: pair list without shared records, relay finalises on request only, host checks in both root scripts. One small gap (pair check written after the copy) ordered as addendum 2. The new root waits for local -38, which is in its test runs. Handled tips: compute f8a395030, local e98ab0ac1, writer 1ddb30185.
 
 **17 Dec 07:32 — compute 850a14c90 (-39, points 2, 4, 7 of the v5 ruling) accepted** after reading all diffs; three corrections ordered before the new root (a pair list holds shared records that change later and would block the continuation; relay and host check from -30 still open; repeat bound). compute 7a1aac937 (-30, v5 copy root) accepted, root stays unused. **writer 1ddb30185 (-16)** accepted and merged (manuscript main 9287507, build rc 0, 8 open marks left). **Registered offline-online rank agreement** computed from released files and published on research main 95ed3a55e: mean tau-b 0.31 over seven tasks, descriptive. Local -38 in work. Handled tips: compute 850a14c90, local e98ab0ac1, writer 1ddb30185.
 
