@@ -1,0 +1,19 @@
+{
+ "fixtures": {
+  "d3a_p7_20261128_A2_s6301": {
+   "events_sha256": "ff756b7694c3601a62d1485363a45a249908a16d0333bc5c00e7b163f02bb240",
+   "ledger_sha256": "021e0b10e008bd81c75463d28c75d0d9967debf40fdc3799b9c3d2035a0a22ed",
+   "rows": 80,
+   "skipped": 64,
+   "status": "pass"
+  },
+  "d3a_p7_exact_20261128_A2_s6301": {
+   "events_sha256": "0a9f47c0e8bf6f37da1ba843f16df9a77099a213882228e1fa8143c4d31fb9a4",
+   "ledger_sha256": "cc7398c02ee225f7394079f7fbee6346c79d476ff17ab1e1981568d7549ad1a3",
+   "rows": 48,
+   "skipped": 28,
+   "status": "pass"
+  }
+ },
+ "schema": "paperb_a4_real_gemma_pair_check/v1"
+}

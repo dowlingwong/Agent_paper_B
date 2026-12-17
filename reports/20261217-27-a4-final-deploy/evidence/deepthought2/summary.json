@@ -1,0 +1,12 @@
+{
+ "attempt1_utc": "2026-12-17T03:04:11Z",
+ "attempt2_utc": "2026-12-17T03:09:56Z",
+ "deepthought_verified": true,
+ "observed": {
+  "attempt1": "deepthought2; SRC_HEAD empty/timeout; stopped before digests",
+  "attempt2": "deepthought2; git rev-parse timeout 60s; sha256sum timed out; no digest returned"
+ },
+ "partial_output_sha256": "91b64117a9b3a84564a6d27a0deda4684d5654f40fc4104895f0f59dae83aed4",
+ "retry_condition": "retry digest and launch_wrapper verify on deepthought2 after /work storage recovers; do not duplicate while stalled",
+ "status": "blocked_deepthought2_storage_stall"
+}
