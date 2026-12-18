@@ -24,7 +24,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | `-64` (P1 scoping, records only) | accepted: … -53, -56, -58, -60 (+add. 1, 2), -62 |
-| **Compute** | `-63` confirmation run: **drafted, released only after the author's budget decision and PLAN row R1-B-4A-CONFIRMATION** | accepted: … -45, -54, -55, -57, -59, -61 (+add. 1–4) |
+| **Compute** | **`-63` confirmation run (released 18 Dec; first start, then stop for acceptance)** | accepted: … -45, -54, -55, -57, -59, -61 (+add. 1–4) |
 | **Writer** | no card | accepted: … -19, -20, -21, -22 (manuscript main 2e94972ef) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
@@ -33,6 +33,8 @@ Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = o
 All cards dated before 16 Dec are historical unless named above.
 
 **18 Dec 10:00 — local -64 (63386231a) accepted with one correction: a pair-hour is an hour of the whole card pair (pilot: 10.1 pair-hours over about 9.4 h of clock time), so the confirmation's 89 pair-hours central are about 3.7 days and its ceiling about 10 days, not 1.9 and 5.1; P1 central 36.5–65 pair-hours are 1.5–2.7 days (Local's day figures for P1 are right).** §4F: ranking done; action disagreement 1,353/6,423 but utility contrast unresolved; paired new-start comparison not started, needs its own stage, a Science-fixed meaningful effect, an author budget and the pair after the confirmation. Kev-Return P2. Handled tips: compute 7e8d70f77, local 63386231a, writer 052053ba1, infra daae4aca4.
+
+**18 Dec 16:56 — author budget decision for the §4A confirmation received and recorded: PLAN row R1-B-4A-CONFIRMATION on main 36bf9ed9e (records at f8a4762cb; D8 ok). Compute -63 released: install, blinded first start, stop for my acceptance; side item read-only HTCondor GPU survey (author's question).** Handled tips: compute 7e8d70f77, local 63386231a, writer 052053ba1, infra daae4aca4.
 
 **18 Dec 09:00 — §4A confirmation stage v3: Science ACCEPT (1efcefb8…).** Code e968cc0e5, pins 199b9e76…/28c0a90b…, hard totals 243.313125 pair-hours, 21,714 runs, 86,856 requests, 13,160 audit fits, 33.68 audit CPU-h. **Blocked only on the author's budget decision**, which goes verbatim into PLAN row R1-B-4A-CONFIRMATION before anything is installed or started. Launch card compute -63 drafted, not released. Handled tips: compute 7e8d70f77, local 3bb7b8441, writer 052053ba1, infra daae4aca4.
 
