@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**18 Dec 06:27 — Compute -61 addendum 1 (a00d1727c) accepted: wrapper two-host check 34/34. Gap: a `/work` NFS error or hang after the run-root record spends the single analysis with nothing read. Local -60 addendum 1: probe + atomic copy-first records. Suite on 034a1266d stopped (not the final candidate).** Handled tips: compute a00d1727c, local 2a6c452cc, writer ee14327b9, infra daae4aca4.
+
 **18 Dec 06:10 — local -60 (2a6c452cc) accepted on reading: release wrapper c231fe600 (seal → inputs, PLAN row, identities, spend, two-root O_EXCL consumption, one analysis, three exports, release receipt), 36 tests; deployed patch 49663e61…. Merge candidate 034a1266d, suite running. Compute -61 addendum 1: Linux two-host check.** Handled tips: compute 35ebcf40c, local 2a6c452cc, writer ee14327b9, infra daae4aca4.
 
 **18 Dec 05:40 — Compute -61 (35ebcf40c) accepted: final pins b96c3b1b… / ef4dabf8… (limits exact, bound computed 221.19375/987), ordered manifest digests A 2400c7fd…/f3407a89…, B 43ece661…/6ddcf68e…, not installed; three-arm fixture 43/43 on deepthought2; CPU-admission rule: none; nothing carries over from the pilot.** Waiting: local -60 (release wrapper), then Compute's Linux check of it, then stage v2 to Science; author's budget answer. Handled tips: compute 35ebcf40c, local 97afaa510, writer ee14327b9, infra daae4aca4.
