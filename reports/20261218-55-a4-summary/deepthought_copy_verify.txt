@@ -1,0 +1,24 @@
+UTC: 2026-12-18T03:35:34Z
+source root: deepthought2:/var/tmp/pbc-20261217-39-a4 (summary/, summary-receipt.json, publication-list.json), logs deepthought2:/var/tmp/pbc-20261217-55-summary/logs/
+copy root: deepthought:/work/dwong/pbc-20261217-39-a4/campaign-copy (summary/, summary-receipt.json, publication-list.json), logs deepthought:/work/dwong/pbc-20261217-55-summary/logs/
+[source sha256]
+3554d69bcbe768e301212164ebf451f07d4bbf513a8edc4e2e3ffe9f42d5bd96  summary/summary.json
+1f9852c48d31c41b7a27f0f2251c699edf51e1e0e4d2af1701c06be5a107a411  summary-receipt.json
+4b51516a0a82af72c0778fdf16cd09dae45f5f39de58cd56e8ec364f0d8798ba  publication-list.json
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  logs/publication.rc
+d63f9d846d5c74cde826f3c731319061ac53b21b8da496c305e5e50215a6f306  logs/publication.stderr
+36efe248eeb58178999741766baf67ea7a1cc5e2f377f52d0a24fc9fcfff50a0  logs/publication.stdout
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  logs/summary.rc
+d63f9d846d5c74cde826f3c731319061ac53b21b8da496c305e5e50215a6f306  logs/summary.stderr
+9107ff98675ed6ce0f49cda2dac3f2fdc1a42882feabd7754a7e999d75d6221b  logs/summary.stdout
+[copy sha256]
+3554d69bcbe768e301212164ebf451f07d4bbf513a8edc4e2e3ffe9f42d5bd96  summary/summary.json
+1f9852c48d31c41b7a27f0f2251c699edf51e1e0e4d2af1701c06be5a107a411  summary-receipt.json
+4b51516a0a82af72c0778fdf16cd09dae45f5f39de58cd56e8ec364f0d8798ba  publication-list.json
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  logs/publication.rc
+d63f9d846d5c74cde826f3c731319061ac53b21b8da496c305e5e50215a6f306  logs/publication.stderr
+36efe248eeb58178999741766baf67ea7a1cc5e2f377f52d0a24fc9fcfff50a0  logs/publication.stdout
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  logs/summary.rc
+d63f9d846d5c74cde826f3c731319061ac53b21b8da496c305e5e50215a6f306  logs/summary.stderr
+9107ff98675ed6ce0f49cda2dac3f2fdc1a42882feabd7754a7e999d75d6221b  logs/summary.stdout
+VERIFY: IDENTICAL (source == copy for all 9 files)

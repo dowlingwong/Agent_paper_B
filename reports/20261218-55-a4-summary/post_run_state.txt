@@ -1,0 +1,33 @@
+UTC: 2026-12-18T03:35:34Z
+[tmux]
+no server running on /tmp/tmux-12100/default
+[scopes pbc]
+none
+[owned processes]
+none
+[lock]
+-rw------- 1 dwong cms 0 Dec 18 03:56 audit-root.lock
+[src]
+61499926743081aa83d500a1870dc566721a8db9
+[src status]
+[digests]
+5d05bd1710243054a57a856f8a1f3f43a4dbb68320815d0849a39a0230f64ceb  pins-full.json
+ef7447f46182d4a9b000417b44135141cfb1fc96d28e03e7d7336d18d30b781a  pins-first-pair.json
+4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2  observed.json
+0966e66072e94d2e6de373ed540dd88088a828c816e3a6508f8ad2efe7fbbc09  durable-copy/records.sha256
+2fa702d80b369010534c69b43502ca02b586bd0e8540641b898010934353ea84  durable-copy/FINAL.json
+7cc047d1ce4a95829f5660253052ed345fabcc86b503ae48904425c58148935a  audit/pbc-20261217-55-audit-b/audit-seal.json
+8f456a59bf94f185f58a600846d3334c74620fbc8ebe4508922828225f833c69  audit/pbc-20261217-55-audit-b/audit-plan.json
+76e55b2da1982b894329798a8302176edf1abf57bc811aa3746b10d37f705114  audit/pbc-20261217-55-audit-b/out/audit_records.json
+dc65d906fa10bb1c746b509621c803ad7c7b288080f1858c3be58edd785e2416  audit/pbc-20261217-55-audit-b/out/SHA256SUMS
+3554d69bcbe768e301212164ebf451f07d4bbf513a8edc4e2e3ffe9f42d5bd96  summary/summary.json
+1f9852c48d31c41b7a27f0f2251c699edf51e1e0e4d2af1701c06be5a107a411  summary-receipt.json
+4b51516a0a82af72c0778fdf16cd09dae45f5f39de58cd56e8ec364f0d8798ba  publication-list.json
+[summary status only]
+{'schema': 'paperb_a4_blinded_variance/v2', 'status': 'OK'}
+[private dir entries]
+0
+[private errors exists]
+no
+[publication list safety]
+entries 407 forbidden [] summary_rows ['summary/summary.json']

@@ -1,0 +1,7 @@
+{
+ "audit_records_sha256": "76e55b2da1982b894329798a8302176edf1abf57bc811aa3746b10d37f705114",
+ "job_id": "pbc-20261217-55-summary",
+ "schema": "paperb_a4_summary_receipt/v1",
+ "summary_relative": "summary/summary.json",
+ "summary_sha256": "3554d69bcbe768e301212164ebf451f07d4bbf513a8edc4e2e3ffe9f42d5bd96"
+}
