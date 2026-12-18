@@ -17,3 +17,7 @@ Local -60 delivered (`coord/local` 2a6c452cc): `r1/c3/a4_confirmation_release.py
 3. Apply the patch to fresh copies on both confirmation roots? **No** — keep it in work/evidence with its digest; it is installed with the pins after the PLAN row.
 
 Report on `coord/compute`. No service, model or campaign.
+
+## Addendum 2 · 06:57 CET · recheck only the changed wrapper parts on Linux
+
+Local -60 addendum 1 (`coord/local` 733269b22, branch tip eb005d947e0a7b2d1e0e22d0ee6a30cf3448414f): bounded copy-root probe before any record, atomic temp+fsync+link records, copy root first, read only after both. On your two-host fixture layout (run root on deepthought2, copy root on `/work`), new fixture roots: (1) normal path once; (2) copy root unwritable → `release_copy_probe_failed` or `release_copy_write_failed` with **no record on either root**, then make it writable and a second call succeeds; (3) a hang of the copy probe (e.g. a FIFO or a stopped helper you plant, your choice; say how) → refusal within the bound, no record; (4) kill between the copy link and the run link → later call `release_already_consumed` from either root. Report each line and the wrapper digest. No other check; the rest of addendum 1 stands.
