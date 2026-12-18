@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**18 Dec 09:00 — §4A confirmation stage v3: Science ACCEPT (1efcefb8…).** Code e968cc0e5, pins 199b9e76…/28c0a90b…, hard totals 243.313125 pair-hours, 21,714 runs, 86,856 requests, 13,160 audit fits, 33.68 audit CPU-h. **Blocked only on the author's budget decision**, which goes verbatim into PLAN row R1-B-4A-CONFIRMATION before anything is installed or started. Launch card compute -63 drafted, not released. Handled tips: compute 7e8d70f77, local 3bb7b8441, writer 052053ba1, infra daae4aca4.
+
 **18 Dec 08:59 — Compute -61 addendum 4 B (7e8d70f77) accepted: roots at e968cc0e5, pins 199b9e76… / 28c0a90b…, manifests A cbc46ea5…/23adf92f…, B b33d0911…/c4f5725d…. Local -62 (3bb7b8441) accepted: nine proof checks hold, no number mismatch in abstract and introduction. Stage v3 to Science.** Handled tips: compute 7e8d70f77, local 3bb7b8441, writer 052053ba1, infra daae4aca4.
 
 **18 Dec 08:54 — wrapper with Science v2 fixes merged: main e968cc0e5 (suite 0 new failures, D8 ok). Compute -61 addendum 4 part B: roots and pins at e968cc0e5.** Handled tips: compute 5188740c5, local bc49846e6, writer 052053ba1, infra daae4aca4.
