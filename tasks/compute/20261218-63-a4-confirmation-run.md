@@ -16,3 +16,9 @@ Authority: Science ACCEPT case 20261218-b-4a-confirmation-v3 (request 1efcefb8�
 ## Addendum 1 · 17:24 CET · side item 6 made concrete (still read-only, still after steps 0–2)
 
 The author says the HTCondor pool has L40S and probably A100. For each GPU machine in the pool report: card model and memory, cards per machine and whether one job can claim **two cards on the same machine** (proposer + sidecar need that); whether those slots are partitionable/dynamic or static; preemption, eviction or maximum-runtime policy (a preempted campaign costs a retry within our ceilings); whether jobs see `/work` and the model weights the pilot used, the container or venv path, and network reach to deepthought for the relay; current claims by other users and recent queue wait. No `condor_submit`, no reservation, no test job. I use this to decide whether to ask Science for an amendment that runs part of the continuation on a second L40S pair (same card type, each start's F, L and X on one pair); A100 would need an equivalence check first and is not assumed.
+
+## Addendum 2 · 17:30 CET · first start accepted; continuation released
+
+Report `coord/compute` 0af2f6564 accepted on reading: step 0 equal to v3 on both roots, first start 3/3 COMPLETE first attempt, pair check pass, 60 runs / 61 requests, 0 fallbacks, copies verified, no metric in public files, 0.264 pair-hours used, services stopped cleanly. **Do step 3 now** (services, relay, continuation `pbc-20261218-63-continuation`, watcher), then step 4 at the end. Survey noted: no second L40S pair; no HTCondor change.
+
+The author is moving the Compute role to another model. The run on the hosts must not depend on your agent session: watcher and relay live in host tmux; keep the hand-off file `reports/` current (session names, pids, roots, last verified campaign, pair-hours used) so a new session can take over the watch without starting anything twice.
