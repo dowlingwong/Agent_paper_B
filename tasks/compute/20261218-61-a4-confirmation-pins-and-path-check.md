@@ -21,3 +21,13 @@ Report on `coord/compute`. No service, model or campaign.
 ## Addendum 2 · 06:57 CET · recheck only the changed wrapper parts on Linux
 
 Local -60 addendum 1 (`coord/local` 733269b22, branch tip eb005d947e0a7b2d1e0e22d0ee6a30cf3448414f): bounded copy-root probe before any record, atomic temp+fsync+link records, copy root first, read only after both. On your two-host fixture layout (run root on deepthought2, copy root on `/work`), new fixture roots: (1) normal path once; (2) copy root unwritable → `release_copy_probe_failed` or `release_copy_write_failed` with **no record on either root**, then make it writable and a second call succeeds; (3) a hang of the copy probe (e.g. a FIFO or a stopped helper you plant, your choice; say how) → refusal within the bound, no record; (4) kill between the copy link and the run link → later call `release_already_consumed` from either root. Report each line and the wrapper digest. No other check; the rest of addendum 1 stands.
+
+## Addendum 3 · 07:33 CET · move both confirmation roots to main ef936d76b and rebuild the final pins
+
+The release wrapper is merged: main **ef936d76b7be9adf4d9d3a13a8506172dee6be8f** (= 18d745b3a + `r1/c3/a4_confirmation_release.py` and its test; matched full suite 0 new failures, D8 ok). The stage needs one code commit for campaigns and release.
+
+1. On root A and copy root B: move `src` to ef936d76b; show that `git diff --name-only 18d745b3a ef936d76b` is exactly those two files and that `src` is clean.
+2. Rebuild both pin files with `a4_pin_builder` and the same limits file `846c6cc5…`, code commit ef936d76b; report the two pin digests and the four ordered manifest list digests from `--dry-run` on A and B (expect only the code-commit field to change; say which fields differ from b96c3b1b… / ef4dabf8…). Start checks on both roots.
+3. Keep the pins and the patched `a4_job.py` (5aaeaeaf…) in work/evidence; install nothing.
+
+Short report. No service, model or campaign.
