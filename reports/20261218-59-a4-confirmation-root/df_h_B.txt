@@ -1,0 +1,2 @@
+Filesystem               Size  Used Avail Use% Mounted on
+work:/work_storage/work  1.6T  385G  1.3T  24% /work

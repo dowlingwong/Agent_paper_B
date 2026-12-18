@@ -1,0 +1,27 @@
+{
+ "arms": [
+  "F",
+  "X",
+  "L"
+ ],
+ "audit_cpu_hours_measured_scaled": 2.9039907407407406,
+ "audit_cpu_hours_pilot4.3_scaled": 33.68333333333333,
+ "audit_fits_ceiling": 19740,
+ "audit_fits_first_planned": 40,
+ "audit_fits_planned": 13160,
+ "bounded_pair_hours_per_campaign": 0.22410714285714287,
+ "campaigns": 987,
+ "campaigns_formula": "3 * 329",
+ "charged_runs_central_measured_scaled": 19369.875,
+ "charged_runs_first": 19740,
+ "charged_runs_retry_10pct": 1974,
+ "manager_request_timeout_s": 600.0,
+ "manager_requests_central_measured_scaled": 28746.375,
+ "manager_requests_first": 78960,
+ "manager_requests_retry_10pct": 7896,
+ "max_attempts": 2,
+ "pair_hours_first_ceiling_scaled": 221.19375,
+ "pair_hours_first_central_measured_scaled": 89.1454875,
+ "pair_hours_retry_10pct": 22.119375,
+ "starts": 329
+}

@@ -1,0 +1,2 @@
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/almalinux-root  949G  396G  554G  42% /

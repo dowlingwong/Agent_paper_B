@@ -1,0 +1,2 @@
+Filesystem                  Inodes   IUsed      IFree IUse% Mounted on
+work:/work_storage/work 2604039485 1033871 2603005614    1% /work

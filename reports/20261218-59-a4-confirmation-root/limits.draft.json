@@ -1,0 +1,14 @@
+{
+ "audit_cpu_hours": "TBD",
+ "audit_fits": 13160,
+ "bounded_pair_hours_per_campaign": "TBD",
+ "charged_runs_first": "TBD",
+ "charged_runs_retry": "TBD",
+ "manager_request_timeout_s": 600.0,
+ "manager_requests_first": "TBD",
+ "manager_requests_retry": "TBD",
+ "max_attempts": 2,
+ "note": "draft: pair-hour, run and request limits and audit_cpu_hours TBD; audit_fits plan total 13160=10*(329+987); first-start plan 40=10*(1+3); coordinator fixes limits in stage",
+ "pair_hours_first": "TBD",
+ "pair_hours_retry": "TBD"
+}

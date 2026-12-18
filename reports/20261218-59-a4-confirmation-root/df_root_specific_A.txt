@@ -1,0 +1,8 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/almalinux-root  949G  396G  554G  42% /
+/dev/mapper/almalinux-root  949G  396G  554G  42% /
+Filesystem                    Inodes   IUsed     IFree IUse% Mounted on
+/dev/mapper/almalinux-root 497479680 6254982 491224698    2% /

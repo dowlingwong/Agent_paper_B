@@ -1,0 +1,2 @@
+Filesystem                    Inodes   IUsed     IFree IUse% Mounted on
+/dev/mapper/almalinux-root 497479680 6254980 491224700    2% /

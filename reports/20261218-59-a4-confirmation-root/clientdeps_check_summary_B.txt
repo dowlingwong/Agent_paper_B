@@ -1,0 +1,2 @@
+lines=2000 ok=2000 not_ok=0
+no_failures

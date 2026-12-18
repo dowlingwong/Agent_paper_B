@@ -1,0 +1,10 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Filesystem                     Size  Used Avail Use% Mounted on
+work:/work_storage/work        1.6T  385G  1.3T  24% /work
+work:/work_storage/work/dwong  200G  186G   15G  93% /work/dwong
+work:/work_storage/work/dwong  200G  186G   15G  93% /work/dwong
+Filesystem                      Inodes   IUsed    IFree IUse% Mounted on
+work:/work_storage/work/dwong 33678258 2297613 31380645    7% /work/dwong
+work:/work_storage/work/dwong 33678258 2297613 31380645    7% /work/dwong

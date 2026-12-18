@@ -1,0 +1,112 @@
+=== 2026-12-18T03:48:40Z PREFLIGHT host=deepthought root=/work/dwong/pbc-20261218-59-a4c/campaign-copy alias=/var/tmp/pbc-20261218-59-a4c
+=== 2026-12-18T03:48:40Z PILOT_VERIFIED
+=== 2026-12-18T03:48:40Z CREATE_ROOT_AND_LINK
+=== 2026-12-18T03:48:40Z FRESH_CLONE_MAIN
+=== 2026-12-18T03:50:24Z CLONE_OK
+=== 2026-12-18T03:50:24Z FRESH_DEPLOYED_FILES
+checking file a4_job.py
+checking file a4_start_check.py
+checking file launch_wrapper.py
+checking file scripts/start_first_pair.sh
+patching file a4_job.py
+patching file a4_start_check.py
+patching file launch_wrapper.py
+patching file scripts/start_first_pair.sh
+=== 2026-12-18T03:50:25Z DEPLOYED_PATCH_OK
+=== 2026-12-18T03:50:25Z COPY_INPUTS
+DATA_CACHE_IDENTICAL 25
+=== 2026-12-18T03:50:37Z INPUTS_OK
+=== 2026-12-18T03:50:37Z BATCH_DRY_RUN
+{
+ "first": {
+  "arms": {
+   "F": 1,
+   "L": 1,
+   "X": 1
+  },
+  "campaigns": 3,
+  "first_three": [
+   {
+    "arm": "F",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "db30441c41f91eb7b96ddc20b46f8594bd8d79ead8bffd9d430bc73a92e14170",
+    "order": 0
+   },
+   {
+    "arm": "L",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "23a4b5aa9949e6b0ef63df978a1fb4e12f56627dd956b625e2ab48fcc1bb72b5",
+    "order": 1
+   },
+   {
+    "arm": "X",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "4b46a64fab51124a715ccff9086c12d002926b3bc250dfb14c939e10e698715e",
+    "order": 2
+   }
+  ],
+  "manifest_digests_sha256": "6ddcf68e702654d58f757faa286cc2bf9f5ccbaf9d68747240b3d0103d413042",
+  "manifests": 3,
+  "pins_sha256": "7c6142ba4a234d14c67223b629fd4f4f661bca2229a1eea1bfd3fef8d5d2b476",
+  "roster_sha256": "604e0ba9e085750991c538d853f657070c1fc728f6f9cacccca43048d1327c59"
+ },
+ "full": {
+  "arms": {
+   "F": 329,
+   "L": 329,
+   "X": 329
+  },
+  "campaigns": 987,
+  "first_three": [
+   {
+    "arm": "F",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "db30441c41f91eb7b96ddc20b46f8594bd8d79ead8bffd9d430bc73a92e14170",
+    "order": 0
+   },
+   {
+    "arm": "L",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "23a4b5aa9949e6b0ef63df978a1fb4e12f56627dd956b625e2ab48fcc1bb72b5",
+    "order": 1
+   },
+   {
+    "arm": "X",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "4b46a64fab51124a715ccff9086c12d002926b3bc250dfb14c939e10e698715e",
+    "order": 2
+   }
+  ],
+  "manifest_digests_sha256": "43ece661e53cd17301750375779513cd01e82d654dfd2711dee4313292802daf",
+  "manifests": 987,
+  "pins_sha256": "8a7a3ad3663eb1604fd22986bb03e6ba7da9d435c911f91ada89684b4f836e32",
+  "roster_sha256": "604e0ba9e085750991c538d853f657070c1fc728f6f9cacccca43048d1327c59"
+ }
+}
+=== 2026-12-18T03:50:48Z DRYRUN_OK
+=== 2026-12-18T03:50:48Z START_CHECK_DRY_RUN
+{
+ "first": {
+  "free_bytes": 16067330048,
+  "free_entries": 31380645,
+  "pass": true,
+  "remaining_audit_fits": 40,
+  "remaining_campaigns": 3,
+  "required_free_bytes": 5809000,
+  "required_free_entries": 1190,
+  "root": "/work/dwong/pbc-20261218-59-a4c/campaign-copy"
+ },
+ "full": {
+  "free_bytes": 16067330048,
+  "free_entries": 31380645,
+  "pass": true,
+  "remaining_audit_fits": 13160,
+  "remaining_campaigns": 987,
+  "required_free_bytes": 1911160390,
+  "required_free_entries": 391370,
+  "root": "/work/dwong/pbc-20261218-59-a4c/campaign-copy"
+ }
+}
+=== 2026-12-18T03:50:48Z START_CHECK_OK
+=== 2026-12-18T03:50:48Z FINAL_STATE
+=== 2026-12-18T03:50:50Z B_DEPLOY_DRYRUN_DONE
