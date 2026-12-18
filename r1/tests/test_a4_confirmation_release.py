@@ -13,6 +13,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -514,27 +515,154 @@ def test_crash_after_consumption_before_receipt_refuses_afterwards(tmp_path, cap
     assert not (f["root"] / CR.ANALYSIS_RESULT_REL).exists()
 
 
-def test_copy_root_write_failure_does_not_read(tmp_path, capsys, monkeypatch):
-    f = _make_fixture(tmp_path, copy_exists=False)
+def test_copy_probe_timeout_leaves_no_record_and_retry_allowed(tmp_path, capsys, monkeypatch):
+    f = _make_fixture(tmp_path)
     calls = {"analysis": False, "exports": False}
 
     def boom_analysis(ctx, plan_row):
         calls["analysis"] = True
-        raise AssertionError("analysis must not run after copy-root write failure")
+        raise AssertionError("analysis must not run after copy probe failure")
 
     def boom_exports(ctx, plan_row):
         calls["exports"] = True
-        raise AssertionError("exports must not run after copy-root write failure")
+        raise AssertionError("exports must not run after copy probe failure")
 
-    monkeypatch.setattr(CR, "_run_analysis", boom_analysis)
-    monkeypatch.setattr(CR, "_run_exports", boom_exports)
-    assert CR.main(_args(f, job_id="copy-fail")) == 2
-    assert "STOP: release_copy_write_failed" in capsys.readouterr().out
+    def planted_hang(target):
+        time.sleep(5)
+
+    with monkeypatch.context() as m:
+        m.setattr(CR, "_run_analysis", boom_analysis)
+        m.setattr(CR, "_run_exports", boom_exports)
+        m.setattr(CR, "COPY_IO_TIMEOUT_SECONDS", 0.2)
+        m.setattr(CR, "_probe_copy_root_once", planted_hang)
+        assert CR.main(_args(f, job_id="probe-timeout")) == 2
+        assert "STOP: release_copy_probe_failed" in capsys.readouterr().out
     assert calls == {"analysis": False, "exports": False}
+    for r in (f["root"], f["copy_root"]):
+        assert not (r / CR.CONSUMPTION_FILENAME).exists()
     assert not (f["root"] / CR.ANALYSIS_RESULT_REL).exists()
     assert not (f["root"] / CR.RELEASE_RECEIPT_REL).exists()
-    # The run-root consumption record remains; the allowance is consumed, not reopened.
-    assert (f["root"] / CR.CONSUMPTION_FILENAME).is_file()
+    assert CR.main(_args(f, job_id="probe-retry")) == 0
+    for r in (f["root"], f["copy_root"]):
+        assert (r / CR.CONSUMPTION_FILENAME).is_file()
+
+
+def test_copy_probe_failure_missing_copy_root_leaves_no_record(tmp_path, capsys):
+    f = _make_fixture(tmp_path, copy_exists=False)
+    assert CR.main(_args(f, job_id="copy-missing")) == 2
+    assert "STOP: release_copy_probe_failed" in capsys.readouterr().out
+    for r in (f["root"], f["copy_root"]):
+        assert not (r / CR.CONSUMPTION_FILENAME).exists()
+    assert not (f["root"] / CR.ANALYSIS_RESULT_REL).exists()
+    assert not (f["root"] / CR.RELEASE_RECEIPT_REL).exists()
+
+
+def test_copy_write_failure_leaves_no_record_and_retry_allowed(tmp_path, capsys, monkeypatch):
+    f = _make_fixture(tmp_path)
+    real_write = CR._atomic_write_consumption_file
+    calls = {"analysis": False, "exports": False}
+
+    def planted_failure(target, raw):
+        if Path(target) == f["copy_root"]:
+            raise OSError("planted copy write failure")
+        return real_write(target, raw)
+
+    def boom_analysis(ctx, plan_row):
+        calls["analysis"] = True
+        raise AssertionError("analysis must not run after copy write failure")
+
+    def boom_exports(ctx, plan_row):
+        calls["exports"] = True
+        raise AssertionError("exports must not run after copy write failure")
+
+    with monkeypatch.context() as m:
+        m.setattr(CR, "_atomic_write_consumption_file", planted_failure)
+        m.setattr(CR, "_run_analysis", boom_analysis)
+        m.setattr(CR, "_run_exports", boom_exports)
+        assert CR.main(_args(f, job_id="copy-fail")) == 2
+        assert "STOP: release_copy_write_failed" in capsys.readouterr().out
+    assert calls == {"analysis": False, "exports": False}
+    for r in (f["root"], f["copy_root"]):
+        assert not (r / CR.CONSUMPTION_FILENAME).exists()
+    assert not (f["root"] / CR.ANALYSIS_RESULT_REL).exists()
+    assert not (f["root"] / CR.RELEASE_RECEIPT_REL).exists()
+    assert CR.main(_args(f, job_id="copy-fail-retry")) == 0
+    for r in (f["root"], f["copy_root"]):
+        assert (r / CR.CONSUMPTION_FILENAME).is_file()
+
+
+def test_copy_write_timeout_leaves_no_record_and_retry_allowed(tmp_path, capsys, monkeypatch):
+    f = _make_fixture(tmp_path)
+    calls = {"analysis": False, "exports": False}
+
+    def planted_hang(target, raw):
+        time.sleep(5)
+
+    def boom_analysis(ctx, plan_row):
+        calls["analysis"] = True
+        raise AssertionError("analysis must not run after copy write timeout")
+
+    def boom_exports(ctx, plan_row):
+        calls["exports"] = True
+        raise AssertionError("exports must not run after copy write timeout")
+
+    with monkeypatch.context() as m:
+        m.setattr(CR, "COPY_IO_TIMEOUT_SECONDS", 0.2)
+        m.setattr(CR, "_atomic_write_consumption_file", planted_hang)
+        m.setattr(CR, "_run_analysis", boom_analysis)
+        m.setattr(CR, "_run_exports", boom_exports)
+        assert CR.main(_args(f, job_id="copy-timeout")) == 2
+        assert "STOP: release_copy_write_failed" in capsys.readouterr().out
+    assert calls == {"analysis": False, "exports": False}
+    for r in (f["root"], f["copy_root"]):
+        assert not (r / CR.CONSUMPTION_FILENAME).exists()
+    assert not (f["root"] / CR.ANALYSIS_RESULT_REL).exists()
+    assert not (f["root"] / CR.RELEASE_RECEIPT_REL).exists()
+    assert CR.main(_args(f, job_id="copy-timeout-retry")) == 0
+    for r in (f["root"], f["copy_root"]):
+        assert (r / CR.CONSUMPTION_FILENAME).is_file()
+
+
+def test_kill_between_copy_and_run_records_is_consumed(tmp_path, capsys):
+    f = _make_fixture(tmp_path)
+    script = tmp_path / "kill_between_records.py"
+    script.write_text(
+        "import os, signal, sys\n"
+        "from r1.c3 import a4_confirmation_release as CR\n"
+        "def boom(target, raw):\n"
+        "    os.kill(os.getpid(), signal.SIGKILL)\n"
+        "CR._write_run_consumption_record = boom\n"
+        "raise SystemExit(CR.main(sys.argv[1:]))\n",
+        encoding="utf-8")
+    repo_root = Path(__file__).resolve().parents[2]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(repo_root) + os.pathsep + env.get("PYTHONPATH", "")
+    proc = subprocess.run(
+        [sys.executable, str(script), *_args(f, job_id="kill-between")],
+        cwd=str(repo_root), env=env, capture_output=True, text=True)
+    assert proc.returncode < 0
+    assert (f["copy_root"] / CR.CONSUMPTION_FILENAME).is_file()
+    assert not (f["root"] / CR.CONSUMPTION_FILENAME).exists()
+    doc = json.loads((f["copy_root"] / CR.CONSUMPTION_FILENAME).read_bytes())
+    assert doc["job_id"] == "kill-between"
+    assert doc["seal_digest"] == f["seal_sha"]
+    assert not (f["root"] / CR.ANALYSIS_RESULT_REL).exists()
+    assert not (f["root"] / CR.RELEASE_RECEIPT_REL).exists()
+    assert CR.main(_args(f, job_id="after-between")) == 2
+    assert "STOP: release_already_consumed" in capsys.readouterr().out
+    assert CR.main(_args(f, root=f["copy_root"], job_id="copy-after-between")) == 2
+    assert "STOP: release_already_consumed" in capsys.readouterr().out
+    assert not (f["root"] / CR.ANALYSIS_RESULT_REL).exists()
+    assert not (f["root"] / CR.RELEASE_RECEIPT_REL).exists()
+
+
+def test_stale_temp_file_alone_is_not_consumption(tmp_path, capsys):
+    f = _make_fixture(tmp_path)
+    for r in (f["root"], f["copy_root"]):
+        (r / f".{CR.CONSUMPTION_FILENAME}.stale.tmp").write_bytes(b"stale temp")
+    assert CR.main(_args(f, job_id="stale-temp")) == 0
+    for r in (f["root"], f["copy_root"]):
+        assert (r / CR.CONSUMPTION_FILENAME).is_file()
 
 
 def test_normal_path_release_receipt_binds_analysis_and_three_exports(tmp_path, capsys):

@@ -11,9 +11,10 @@ audit record is parsed it:
 2. verifies the release PLAN row on ``origin/main``, the stage identities
    (roster digest, full and first-pair pin digests, durable root and copy root),
    spend against the pin limits, and that no analysis allowance was consumed;
-3. writes a durable consumption record (job id, seal digest, time, boot id) to
-   the run root and the copy root, fsyncs both, and fails closed if the copy
-   write fails;
+3. probes the copy-root directory in a bounded child, then writes durable
+   atomic consumption records (job id, seal digest, time, boot id) to the copy
+   root first and the run root second, fsyncing both and failing closed if the
+   copy probe or copy write fails before any record exists;
 4. runs the frozen analysis CLI once with ``--receipt`` and then the three
    export producers (accounting, switch, exposure), binding all four outputs and
    every permitted input into one release receipt checked by the publication
@@ -34,8 +35,11 @@ import json
 import math
 import os
 import re
+import select
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -51,6 +55,7 @@ AUDIT_SEAL_SCHEMA = "paperb_a4_audit_seal/v1"
 AUDIT_FITS_STATE_SCHEMA = "paperb_a4_audit_fits_state/v1"
 FORECAST_DIGESTS_SCHEMA = "paperb_a4_forecast_digests/v1"
 CONSUMPTION_FILENAME = "confirmation-analysis-consumed.json"
+COPY_IO_TIMEOUT_SECONDS = 30.0
 ANALYSIS_RESULT_REL = "confirmation-analysis.json"
 ANALYSIS_RECEIPT_REL = "confirmation-analysis-receipt.json"
 RELEASE_RECEIPT_REL = "confirmation-release-receipt.json"
@@ -76,6 +81,7 @@ REFUSAL_CODES = frozenset({
     "release_analysis_failed",
     "release_args_invalid",
     "release_audit_dir_invalid",
+    "release_copy_probe_failed",
     "release_copy_write_failed",
     "release_consume_failed",
     "release_export_failed",
@@ -701,30 +707,243 @@ def _verify_release(*, root: Path, repo_root: Path, seal: Mapping[str, Any],
 
 # --------------------------------------------------------------------------- step 3: durable consumption
 
-def _write_consumption_file(target: Path, raw: bytes) -> str:
-    if not target.is_dir():
-        raise OSError("consumption root is not a directory")
-    path = target / CONSUMPTION_FILENAME
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+class _ConsumptionExists(Exception):
+    """The final consumption name already exists (link would overwrite nothing)."""
+
+
+def _write_all(fd: int, raw: bytes) -> None:
+    view = memoryview(raw)
+    while view:
+        n = os.write(fd, view)
+        if n <= 0:
+            raise OSError("short write")
+        view = view[n:]
+
+
+def _fsync_directory(target: Path) -> None:
+    dir_fd = os.open(target, os.O_RDONLY)
     try:
-        view = memoryview(raw)
-        while view:
-            n = os.write(fd, view)
-            if n <= 0:
-                raise OSError("short consumption write")
-            view = view[n:]
-        os.fsync(fd)
+        os.fsync(dir_fd)
     finally:
-        os.close(fd)
-    try:
-        dir_fd = os.open(target, os.O_RDONLY)
+        os.close(dir_fd)
+
+
+def _child_call(function, args: Sequence[Any], timeout_s: float) -> dict[str, Any]:
+    """Run one filesystem operation in a forked child, bounded by timeout_s.
+
+    The child inherits the current process state (including tests' planted
+    hangs or failures) and reports a small JSON status over a pipe.  On timeout
+    the child is killed; no operation continues in the parent.
+    """
+    read_fd, write_fd = os.pipe()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    pid = os.fork()
+    if pid == 0:
+        os.close(read_fd)
         try:
-            os.fsync(dir_fd)
+            try:
+                result = function(*args)
+                payload = {"status": "ok", "result": result}
+            except _ConsumptionExists:
+                payload = {"status": "exists"}
+            except OSError as exc:
+                payload = {"status": "error", "type": type(exc).__name__,
+                           "detail": str(exc)}
+            except BaseException as exc:  # noqa: BLE001 - child reports fail closed
+                payload = {"status": "error", "type": type(exc).__name__,
+                           "detail": str(exc)}
+            try:
+                _write_all(write_fd, json.dumps(payload).encode("utf-8"))
+            finally:
+                os.close(write_fd)
         finally:
-            os.close(dir_fd)
+            os._exit(0)
+    os.close(write_fd)
+    deadline = time.monotonic() + float(timeout_s)
+    chunks: list[bytes] = []
+    timed_out = False
+    try:
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                timed_out = True
+                break
+            ready, _, _ = select.select([read_fd], [], [], remaining)
+            if not ready:
+                timed_out = True
+                break
+            chunk = os.read(read_fd, 65536)
+            if not chunk:
+                break
+            chunks.append(chunk)
+    finally:
+        os.close(read_fd)
+    if timed_out:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+        try:
+            os.waitpid(pid, 0)
+        except OSError:
+            pass
+        return {"status": "timeout"}
+    try:
+        os.waitpid(pid, 0)
     except OSError:
         pass
+    data = b"".join(chunks)
+    if not data:
+        return {"status": "error", "detail": "empty child result"}
+    try:
+        parsed = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return {"status": "error", "detail": "malformed child result"}
+    return parsed if isinstance(parsed, dict) else {
+        "status": "error", "detail": "malformed child result"}
+
+
+def _probe_copy_root_once(target: Path) -> None:
+    """Create, write, fsync and unlink one probe file in the copy root."""
+    if not target.is_dir():
+        raise OSError("copy root is not a directory")
+    probe = target / (f".{CONSUMPTION_FILENAME}.probe.{os.getpid()}."
+                      f"{os.urandom(8).hex()}.tmp")
+    fd = os.open(probe, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        try:
+            _write_all(fd, b"confirmation-release-probe\n")
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.unlink(probe)
+    except BaseException:
+        try:
+            os.unlink(probe)
+        except OSError:
+            pass
+        raise
+
+
+def _atomic_write_consumption_file(target: Path, raw: bytes) -> str:
+    """Write the final consumption name atomically via temp file and link."""
+    if not target.is_dir():
+        raise OSError("consumption root is not a directory")
+    final = target / CONSUMPTION_FILENAME
+    tmp = target / (f".{CONSUMPTION_FILENAME}.{os.getpid()}."
+                    f"{os.urandom(8).hex()}.tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        try:
+            _write_all(fd, raw)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+    linked = False
+    try:
+        try:
+            os.link(tmp, final)
+            linked = True
+        except FileExistsError as exc:
+            raise _ConsumptionExists() from exc
+        try:
+            _fsync_directory(target)
+        except OSError:
+            raise
+    finally:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
     return _sha256_bytes(raw)
+
+
+def _verify_consumption_final(target: Path, raw: bytes) -> str:
+    final = target / CONSUMPTION_FILENAME
+    if final.is_symlink() or not final.is_file():
+        raise OSError("consumption record missing")
+    actual = final.read_bytes()
+    if actual != raw:
+        raise OSError("consumption record differs")
+    return _sha256_bytes(actual)
+
+
+def _write_and_verify_copy_record(target: Path, raw: bytes) -> str:
+    """Run entirely inside the bounded copy-root child."""
+    _atomic_write_consumption_file(target, raw)
+    return _verify_consumption_final(target, raw)
+
+
+def _cleanup_copy_record_after_timeout(target: Path, raw: bytes) -> str:
+    """Run entirely inside a bounded child: remove only this attempt's record."""
+    final = target / CONSUMPTION_FILENAME
+    if final.is_symlink():
+        return "other"
+    if not final.is_file():
+        return "absent"
+    if final.read_bytes() != raw:
+        return "other"
+    final.unlink()
+    try:
+        _fsync_directory(target)
+    except OSError:
+        pass
+    return "removed"
+
+
+def _write_run_consumption_record(target: Path, raw: bytes) -> str:
+    """Write the run-root record after the copy-root record already exists."""
+    try:
+        _atomic_write_consumption_file(target, raw)
+        return _verify_consumption_final(target, raw)
+    except _ConsumptionExists as exc:
+        raise _err("release_already_consumed",
+                   "analysis consumption record exists") from exc
+    except OSError as exc:
+        raise _err("release_consume_failed", str(exc)) from exc
+
+
+def _write_copy_record_bounded(target: Path, raw: bytes) -> str:
+    outcome = _child_call(_write_and_verify_copy_record, (target, raw),
+                          COPY_IO_TIMEOUT_SECONDS)
+    status = outcome.get("status") if isinstance(outcome, dict) else "error"
+    if status == "ok":
+        result = outcome.get("result")
+        if not _hex64(result):
+            raise _err("release_copy_write_failed", "copy record digest invalid")
+        return str(result)
+    if status == "exists":
+        raise _err("release_already_consumed", "analysis consumption record exists")
+    if status == "timeout":
+        cleanup = _child_call(_cleanup_copy_record_after_timeout, (target, raw),
+                              COPY_IO_TIMEOUT_SECONDS)
+        cleanup_status = cleanup.get("status") if isinstance(cleanup, dict) else "error"
+        if cleanup_status == "ok":
+            result = cleanup.get("result")
+            if result in ("absent", "removed"):
+                raise _err("release_copy_write_failed", "copy record write timed out")
+            raise _err("release_already_consumed",
+                       "analysis consumption record exists")
+        raise _err("release_already_consumed",
+                   "analysis consumption record cannot be checked")
+    final_exists = _child_call(
+        lambda p: os.path.lexists(p / CONSUMPTION_FILENAME), (target,),
+        COPY_IO_TIMEOUT_SECONDS)
+    exists_ok = isinstance(final_exists, dict) and final_exists.get("status") == "ok"
+    if exists_ok and final_exists.get("result") is True:
+        raise _err("release_already_consumed", "analysis consumption record exists")
+    if not exists_ok:
+        raise _err("release_already_consumed",
+                   "analysis consumption record cannot be checked")
+    detail = outcome.get("detail", "") if isinstance(outcome, dict) else ""
+    raise _err("release_copy_write_failed", detail or "copy record write failed")
 
 
 def _consume(ctx: Mapping[str, Any], job_id: str, roots: Sequence[Path]) -> dict[str, Any]:
@@ -735,9 +954,28 @@ def _consume(ctx: Mapping[str, Any], job_id: str, roots: Sequence[Path]) -> dict
     time_utc = _utc()
     boot_id = _boot_id()
     seal_sha = str(ctx["seal_sha"])
-    records = []
-    for target in roots:
-        raw = (json.dumps({
+    copy_target = Path(ctx["copy_root_res"])
+    run_target = Path(ctx["run_root_res"])
+    targets = [copy_target]
+    if run_target != copy_target:
+        targets.append(run_target)
+    for target in targets:
+        if os.path.lexists(target / CONSUMPTION_FILENAME):
+            raise _err("release_already_consumed",
+                       "analysis consumption record exists")
+
+    probe = _child_call(_probe_copy_root_once, (copy_target,),
+                        COPY_IO_TIMEOUT_SECONDS)
+    probe_status = probe.get("status") if isinstance(probe, dict) else "error"
+    if probe_status != "ok":
+        detail = probe.get("detail", "") if isinstance(probe, dict) else ""
+        raise _err("release_copy_probe_failed", detail or probe_status)
+    if os.path.lexists(copy_target / CONSUMPTION_FILENAME) or \
+            any(os.path.lexists(t / CONSUMPTION_FILENAME) for t in targets):
+        raise _err("release_already_consumed", "analysis consumption record exists")
+
+    def record_raw(target: Path) -> bytes:
+        return (json.dumps({
             "schema": CONSUMPTION_SCHEMA,
             "job_id": job_id,
             "seal_digest": seal_sha,
@@ -747,16 +985,19 @@ def _consume(ctx: Mapping[str, Any], job_id: str, roots: Sequence[Path]) -> dict
             "boot_id": boot_id,
             "root": str(target),
         }, indent=1, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
-        try:
-            digest = _write_consumption_file(target, raw)
-        except FileExistsError as exc:
-            raise _err("release_already_consumed", "analysis consumption record exists") from exc
-        except OSError as exc:
-            is_copy = target == Path(ctx["copy_root_res"])
-            raise _err("release_copy_write_failed" if is_copy else "release_consume_failed",
-                       str(exc)) from exc
-        records.append({"root": str(target), "relative": CONSUMPTION_FILENAME,
-                        "sha256": digest})
+
+    records = []
+    raw_copy = record_raw(copy_target)
+    copy_digest = _write_copy_record_bounded(copy_target, raw_copy)
+    records.append({"root": str(copy_target), "relative": CONSUMPTION_FILENAME,
+                    "sha256": copy_digest})
+
+    if run_target != copy_target:
+        raw_run = record_raw(run_target)
+        run_digest = _write_run_consumption_record(run_target, raw_run)
+        records.append({"root": str(run_target), "relative": CONSUMPTION_FILENAME,
+                        "sha256": run_digest})
+
     return {
         "schema": CONSUMPTION_SCHEMA,
         "job_id": job_id,
