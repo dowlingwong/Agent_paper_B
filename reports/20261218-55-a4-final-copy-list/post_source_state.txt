@@ -1,0 +1,12 @@
+pbc-a4-anchor-3: 1 windows (created Fri Dec 18 03:40:57 2026)
+NO_AUDIT
+total 2584
+drwxr-xr-x  3 dwong cms     127 Dec 18 03:51 .
+drwx------ 15 dwong cms    4096 Dec 18 03:42 ..
+-rw-r--r--  1 dwong cms    1639 Dec 18 03:51 FINAL.json
+drwx------  2 dwong cms   12288 Dec 18 03:24 pairs
+-rw-------  1 dwong cms 1023536 Dec 18 03:49 records.filelist
+-rw-------  1 dwong cms 1576220 Dec 18 03:49 records.sha256
+-rw-------  1 dwong cms    5966 Dec 18 03:49 shared.filelist
+-rw-------  1 dwong cms   12038 Dec 18 03:49 shared.sha256
+d87db102bf8381e0f240db8806e3af2fc1ecb4469f0e779ad873b930cdeb786a  /var/tmp/pbc-20261217-39-a4/forecast-digests.json
