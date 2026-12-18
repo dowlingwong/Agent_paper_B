@@ -1,0 +1,27 @@
+=== source out SHA256SUMS ===
+audit_fits_state.json: OK
+audit_records.json: OK
+cache.jsonl: OK
+run_receipts.jsonl: OK
+=== dest out SHA256SUMS ===
+audit_fits_state.json: OK
+audit_records.json: OK
+cache.jsonl: OK
+run_receipts.jsonl: OK
+=== counts and seal on both ===
+src_files=15149
+src_dirs=21613
+src_seal_sha=7cc047d1ce4a95829f5660253052ed345fabcc86b503ae48904425c58148935a
+src_bad_modes_files=11450
+src_bad_modes_dirs=15890
+dst_files=15149
+dst_dirs=21613
+dst_seal_sha=7cc047d1ce4a95829f5660253052ed345fabcc86b503ae48904425c58148935a
+dst_bad_modes_files=11450
+dst_bad_modes_dirs=15890
+=== per-file digest list comparison ===
+all_file_digests_identical=YES
+src_digest_list_sha=752d7fec697da2157580cf9af01412ec8d0e6b199d34133fa382d20fd6cce522
+dst_digest_list_sha=752d7fec697da2157580cf9af01412ec8d0e6b199d34133fa382d20fd6cce522
+=== path name list comparison ===
+structure_and_modes_identical=YES

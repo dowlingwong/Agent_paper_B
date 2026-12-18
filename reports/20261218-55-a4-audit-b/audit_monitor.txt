@@ -1,0 +1,13 @@
+audit_b watch log (only rc, fits_started, charged_cpu_seconds of state file)
+Started 2026-12-18T02:56:44Z, detached tmux session pbc-20261217-55-audit-b (pane %2, pid 2084280)
+Logs /var/tmp/pbc-20261217-55-run-b/logs/audit.{rc,stdout,stderr}
+
+poll 1 (~60 s after start): rc=absent fits_started=26 charged_cpu_seconds=30.946068 tmux=alive
+poll 2 2026-12-18T03:03:01Z: rc=absent fits_started=275 charged_cpu_seconds=300.217811 tmux=alive
+poll 3 2026-12-18T03:08:02Z: rc=absent fits_started=620 charged_cpu_seconds=552.573745 tmux=alive
+poll 4 2026-12-18T03:13:02Z: rc=absent fits_started=1006 charged_cpu_seconds=799.750229 tmux=alive
+poll 5 2026-12-18T03:17:59Z: rc=absent fits_started=1324 charged_cpu_seconds=1050.324962 tmux=alive
+poll 6 2026-12-18T03:23:25Z: rc=absent fits_started=1659 charged_cpu_seconds=1324.709359 tmux=alive
+poll 7 2026-12-18T03:24:21Z: rc=0 fits_started=1680 charged_cpu_seconds=1334.550179 tmux=gone pbc_scopes=0
+
+End: rc 0, status COMPLETE, fits 1680, failures 0, charged_cpu_seconds 1334.550179, starts 56, campaigns 112.

@@ -1,0 +1,119 @@
+{
+  "task": "compute/20261217-55",
+  "addendum": 2,
+  "checked_utc": "2026-12-18T02:53:00Z-02:56:30Z",
+  "base_shas": {
+    "origin/main": "5e10854c6e8b41a83aeae1ea77a1323bc02fa57a",
+    "origin/coord/coordinator": "c7483b73cfbe255e2eb2f1d4da4ee491ccd629a5",
+    "origin/coord/compute": "ba7756ed29d3448d741cff9cb5bf6c747222b4b6",
+    "worker_home_HEAD": "b787b04b9bc52df53fcedafec55c928a1e639bcf"
+  },
+  "pause_holder": {
+    "paused": false,
+    "enabled": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+    "holder": "Claude Code session 76a2b79d-65d0-4c04-a0d3-d6927049c233",
+    "holder_match": true,
+    "state": "RUNNING"
+  },
+  "scheduling_authority": {
+    "plan_rows": [
+      "R1-B-4A-VARIANCE-PILOT",
+      "R1-B-4A-VARIANCE-PILOT-A1",
+      "R1-B-4A-VARIANCE-PILOT-A2"
+    ],
+    "main_sha": "5e10854c6e8b41a83aeae1ea77a1323bc02fa57a"
+  },
+  "attempts_and_charges_reconciled": {
+    "published_final_tech_check": "reports/20261218-45-a4-pilot-complete/final-tech-check.json",
+    "campaigns_total": 112,
+    "terminal_status_counts": {"COMPLETE": 112},
+    "arms_with_attempt_gt1": 0,
+    "attempt_dirs_total": 112,
+    "attempt_01_dirs_observed": 112,
+    "campaign_dirs_observed": 56,
+    "terminal_json_observed": 112,
+    "terminal_json_outside_attempt_01": 0,
+    "charged_runs": 2198,
+    "manager_requests": 3262,
+    "audit_fits_before": 0,
+    "audit_cpu_seconds_before": 0,
+    "audit_dir_before": "absent"
+  },
+  "boot_id": {
+    "observed": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+    "expected": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+    "match": true
+  },
+  "anchor": {
+    "session": "pbc-a4-anchor-3",
+    "pane": "0.0",
+    "pane_pid": 2067985,
+    "pane_command": "sleep",
+    "host": "deepthought2",
+    "alive": true
+  },
+  "storage": {
+    "path": "/var/tmp/pbc-20261217-39-a4",
+    "host": "deepthought2",
+    "filesystem": "/",
+    "size": "949G",
+    "used": "395G",
+    "avail": "555G",
+    "avail_bytes": 595011973120
+  },
+  "cpus_80_87_busy_percent": {
+    "80": 0.0,
+    "81": 0.0,
+    "82": 0.0,
+    "83": 0.0,
+    "84": 0.0,
+    "85": 0.0,
+    "86": 0.0,
+    "87": 0.0,
+    "blocked": false
+  },
+  "deployment_digests_25": {
+    "baseline": "work-rbc-45/evidence/final_sha256_amendment1_check.txt",
+    "source_ok": 25,
+    "source_failed": 0,
+    "copy_ok": 25,
+    "copy_failed": 0
+  },
+  "forecast_digests": {
+    "root_file": "/var/tmp/pbc-20261217-39-a4/forecast-digests.json",
+    "bytes": 38750,
+    "sha256": "d87db102bf8381e0f240db8806e3af2fc1ecb4469f0e779ad873b930cdeb786a",
+    "published_commit": "65107da571bdc67b18d67a1e299999982cf36389",
+    "published_path": "reports/20261218-45-a4-pilot-complete/forecast-digests.json",
+    "byte_identical_to_published": true
+  },
+  "no_audit_folder_before": {
+    "source": "absent",
+    "copy": "absent",
+    "copy_audit_state": "absent"
+  },
+  "ours_before": {
+    "source_tmux_sessions": ["pbc-a4-anchor-3"],
+    "source_pbc_scopes": 0,
+    "source_processes": 0,
+    "copy_tmux_sessions": [],
+    "copy_pbc_scopes": 0,
+    "copy_processes": 0
+  },
+  "lock": {
+    "path": "/var/tmp/pbc-20261217-39-a4/audit-root.lock",
+    "held": false
+  },
+  "durable_copy_before": {
+    "source_and_copy_records_sha256": "0966e66072e94d2e6de373ed540dd88088a828c816e3a6508f8ad2efe7fbbc09",
+    "source_and_copy_records_filelist_sha256": "e864b0fc9af9cbac41057251d2542fa93691954ea6d5ebb7366b4424fdde9594",
+    "source_and_copy_final_json_sha256": "2fa702d80b369010534c69b43502ca02b586bd0e8540641b898010934353ea84",
+    "source_shared_sha256": "b3bfdcce968f547aff44958879a26d209b4e80d8af6b4f94645c4dfee02587e0"
+  },
+  "src": {
+    "source_head": "61499926743081aa83d500a1870dc566721a8db9",
+    "source_dirty": 0,
+    "copy_head": "61499926743081aa83d500a1870dc566721a8db9",
+    "copy_dirty": 0
+  }
+}

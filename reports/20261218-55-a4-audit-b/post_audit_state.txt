@@ -1,0 +1,31 @@
+checked_utc=2026-12-18T03:29:41Z
+--- tmux ---
+pbc-a4-anchor-3: 1 windows (created Fri Dec 18 03:40:57 2026)
+anchor=2067985 sleep
+--- scopes ---
+pbc_scopes=0
+--- processes ---
+ours=0
+--- lock ---
+audit_root_lock=FREE
+--- audit dirs ---
+source_audit_present=YES
+source_seal_present=YES
+--- refused start logs ---
+total 8
+drwx------ 2 dwong cms   62 Dec 18 03:42 .
+drwx------ 3 dwong cms   43 Dec 18 03:42 ..
+-rw------- 1 dwong cms    2 Dec 18 03:42 audit.rc
+-rw------- 1 dwong cms 3653 Dec 18 03:42 audit.stderr
+-rw------- 1 dwong cms    0 Dec 18 03:42 audit.stdout
+--- new logs ---
+600 2 /var/tmp/pbc-20261217-55-run-b/logs/audit.rc
+600 3585 /var/tmp/pbc-20261217-55-run-b/logs/audit.stderr
+600 3227 /var/tmp/pbc-20261217-55-run-b/logs/audit.stdout
+--- durable final ---
+0966e66072e94d2e6de373ed540dd88088a828c816e3a6508f8ad2efe7fbbc09  /var/tmp/pbc-20261217-39-a4/durable-copy/records.sha256
+2fa702d80b369010534c69b43502ca02b586bd0e8540641b898010934353ea84  /var/tmp/pbc-20261217-39-a4/durable-copy/FINAL.json
+--- deepthought copy audit ---
+copy_audit_present=YES
+copy_seal_sha=7cc047d1ce4a95829f5660253052ed345fabcc86b503ae48904425c58148935a
+copy_files=15149
