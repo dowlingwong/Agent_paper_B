@@ -1,0 +1,24 @@
+{
+ "analysis_code": "r1/c3/a4_confirmation_analysis.py at 18d745b3a59b97f127e8bbd3045a2fde255e9e91",
+ "branch": "F-X primary (M and T omitted, X reduced; pilot stage v10)",
+ "case": "20261218-b-4a-confirmation",
+ "design_case": "20261216-b-4a-matched-design-v1",
+ "estimand": "theta = sum_d mean_i(Y_F,di - Y_X,di) / 7 over the seven T0 tasks; Y = mean oriented final-minus-start audit difference over ten paired audit seeds divided by the fixed positive task sigma_node",
+ "practical_margin": 0.2,
+ "prediction": "theta > 0",
+ "recorded_before": "any confirmation campaign, audit or read",
+ "roster_file_sha256": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+ "schema": "paperb_a4_confirmation_prediction/v1",
+ "secondary": "F-L as a one-test Holm family at 0.05 only after a positive primary; otherwise descriptive",
+ "starts_per_task": 47,
+ "tasks": [
+  "digits_mlp",
+  "openml_breast_w",
+  "openml_climate",
+  "openml_credit_approval",
+  "openml_ionosphere",
+  "openml_sonar",
+  "tabular_mlp"
+ ],
+ "test": "two-sided, alpha 0.05, Welch-Satterthwaite t interval (95 %)"
+}
