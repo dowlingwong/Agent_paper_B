@@ -1,0 +1,12 @@
+OBSERVED_LEASE:
+False None None
+LEASE_FILES:
+-rw-r--r--  1 dwong cms 3338 Dec 18 03:23 lease-release-pbc-20261217-45-continuation-2026-12-17T170010Z.json
+-rw-r--r--  1 dwong cms 3336 Dec 17 17:47 lease-release-pbc-20261217-45-first-pair-2-2026-12-17T163746Z.json
+-rw-r--r--  1 dwong cms 3358 Dec 18 03:35 lease-release-pbc-20261217-45-forecast-digests-2026-12-18T023452Z.json
+-rw-r--r--  1 dwong cms 4003 Dec 17 18:00 lease-running-pbc-20261217-45-continuation-2026-12-17T170010Z.json
+-rw-r--r--  1 dwong cms 4003 Dec 17 17:37 lease-running-pbc-20261217-45-first-pair-2-2026-12-17T163746Z.json
+-rw-r--r--  1 dwong cms 4000 Dec 18 03:34 lease-running-pbc-20261217-45-forecast-digests-2026-12-18T023452Z.json
+PROCS:
+SESSIONS:
+no server running on /tmp/tmux-12100/default

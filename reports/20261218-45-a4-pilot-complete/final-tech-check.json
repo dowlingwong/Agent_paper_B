@@ -1,0 +1,73 @@
+{
+ "all_112_COMPLETE": true,
+ "all_spending_reconciled": true,
+ "arm_counts": {
+  "F": 56,
+  "X": 56
+ },
+ "arms_seen": 112,
+ "arms_with_attempt_gt1": 0,
+ "attempt_dirs_total": 112,
+ "campaign_ids_count": 56,
+ "checked_utc": "2026-12-18T02:35:48Z",
+ "continuation_batch_result_summary": {
+  "acknowledged_stops": [],
+  "attempts_run": 110,
+  "campaigns_completed": 112,
+  "campaigns_stopped": 0,
+  "campaigns_total": 112,
+  "limits": {
+   "audit_cpu_hours": 4.3,
+   "audit_fits": 2240,
+   "bounded_pair_hours_per_campaign": 0.22410714285714287,
+   "charged_runs_first": 2240,
+   "charged_runs_retry": 224,
+   "manager_request_timeout_s": 600.0,
+   "manager_requests_first": 8960,
+   "manager_requests_retry": 896,
+   "max_attempts": 2,
+   "pair_hours_first": 25.1,
+   "pair_hours_retry": 2.5
+  },
+  "status": "COMPLETE",
+  "stop_reason": null,
+  "usage": {
+   "audit_fits": 1680,
+   "charged_runs_first": 2198,
+   "charged_runs_retry": 0,
+   "manager_requests_first": 3262,
+   "manager_requests_retry": 0,
+   "pair_hours_first": 9.926977190810724,
+   "pair_hours_retry": 0.0
+  },
+  "usage_notes": []
+ },
+ "durable_copy_bad": [],
+ "durable_copy_pair_receipts": 56,
+ "durable_copy_verified": 56,
+ "fallback_event_missing_count": 0,
+ "fallback_verdict": {
+  "fallbacks": 0,
+  "forecasts": 1212,
+  "share": 0.0,
+  "stop": false,
+  "threshold": 0.01
+ },
+ "forecast_digests_entries_len": 112,
+ "forecast_digests_entry_count": 112,
+ "forecast_digests_file_sha256": "d87db102bf8381e0f240db8806e3af2fc1ecb4469f0e779ad873b930cdeb786a",
+ "forecast_digests_schema": "paperb_a4_forecast_digests/v1",
+ "host": "deepthought2",
+ "pair_checks_count": 56,
+ "pair_checks_nonpass": 0,
+ "pair_checks_pass": 56,
+ "pair_hours_limit_total": 27.6,
+ "pair_hours_used_after_stop": 10.115833333333333,
+ "root": "/var/tmp/pbc-20261217-39-a4",
+ "terminal_status_counts": {
+  "COMPLETE": 112
+ },
+ "terminal_sum_requests": 3262,
+ "terminal_sum_runs": 2198,
+ "within_W_and_llm_cap": true
+}

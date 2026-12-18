@@ -1,0 +1,40 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+5d05bd1710243054a57a856f8a1f3f43a4dbb68320815d0849a39a0230f64ceb  pins-full.json
+ef7447f46182d4a9b000417b44135141cfb1fc96d28e03e7d7336d18d30b781a  pins-first-pair.json
+d87db102bf8381e0f240db8806e3af2fc1ecb4469f0e779ad873b930cdeb786a  forecast-digests.json
+SRC_HEAD:
+61499926743081aa83d500a1870dc566721a8db9
+SRC_DIRTY_LINES:
+0
+ROOT_TOP:
+a4_job.py
+a4_start_check.py
+allocation-token
+batch-output
+clientdeps
+clientdeps.sha256
+data_cache_20261127T134927Z
+donor_counts_by_cell_and_fold.json
+durable-copy
+folds.json
+forecast-digests.json
+input-copy-receipts
+launch_wrapper.py
+lease-records
+lease_runner.py
+models
+observed.json
+pins-first-pair.json
+pins-full.json
+r1_locks
+roster.json
+scripts
+service-logs
+service-records
+src
+start-checks
+x_model.json
+TMUX:
+no server running on /tmp/tmux-12100/default

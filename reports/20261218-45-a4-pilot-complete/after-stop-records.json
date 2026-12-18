@@ -1,0 +1,74 @@
+{
+ "open_records": [],
+ "start_records": 8,
+ "starts": [
+  [
+   "backstop",
+   "service-start-backstop-1157521-20261217T162140Z.json"
+  ],
+  [
+   "backstop",
+   "service-start-backstop-1231636-20261217T163549Z.json"
+  ],
+  [
+   "proposer",
+   "service-start-proposer-1157528-20261217T162140Z.json"
+  ],
+  [
+   "proposer",
+   "service-start-proposer-1231641-20261217T163549Z.json"
+  ],
+  [
+   "sidecar",
+   "service-start-sidecar-1157527-20261217T162140Z.json"
+  ],
+  [
+   "sidecar",
+   "service-start-sidecar-1231640-20261217T163549Z.json"
+  ],
+  [
+   "watchdog",
+   "service-start-watchdog-1157519-20261217T162140Z.json"
+  ],
+  [
+   "watchdog",
+   "service-start-watchdog-1231624-20261217T163549Z.json"
+  ]
+ ],
+ "stop_records": 8,
+ "stops": [
+  [
+   "backstop",
+   "service-stop-backstop-1157521-20261217T162954Z.json"
+  ],
+  [
+   "backstop",
+   "service-stop-backstop-1231636-20261218T023410Z.json"
+  ],
+  [
+   "proposer",
+   "service-stop-proposer-1157528-20261217T162954Z.json"
+  ],
+  [
+   "proposer",
+   "service-stop-proposer-1231641-20261218T023410Z.json"
+  ],
+  [
+   "sidecar",
+   "service-stop-sidecar-1157527-20261217T162954Z.json"
+  ],
+  [
+   "sidecar",
+   "service-stop-sidecar-1231640-20261218T023409Z.json"
+  ],
+  [
+   "watchdog",
+   "service-stop-watchdog-1157519-20261217T162955Z.json"
+  ],
+  [
+   "watchdog",
+   "service-stop-watchdog-1231624-20261218T023411Z.json"
+  ]
+ ]
+}
+pair_hours_used 10.110277777777778
