@@ -1,0 +1,93 @@
+{
+ "L_cost_note": {
+  "conclusion": "No L campaign has run; no measured L per-campaign pair-hours exists. From code L avoids sidecar GPU/forecast calls and verify repeats, but still pays proposer calls and up to 20 worker runs; total pair-hours are not proven lower, so the F/X pilot and design rates are conservative for budgeting.",
+  "proposer_calls": "L keeps the same LangGraph manager/proposer calls (build_manager/_BudgetedManager in a4_campaign_runner._make_a4_factory; llm_cap 80); it does NOT eliminate proposer calls",
+  "sidecar_forecast": "L sets sidecar_prior=None and make_ladder_arm(prior=None); no D3SidecarPrior/A5 sidecar forecast or shadow sidecar call; F uses A5 sidecar and X instantiates sidecar_prior for its shadow F",
+  "verification": "LadderController has no verify (keeps first valid trial; later keeps iff H > c*sigma_node); F/X use D3SidecarRuleController with verify_runs=2 and shared verification access including charged verify repeats",
+  "worker_runs": "L has rule layer off (executes every valid proposal once, including valid duplicates); F/X share the A5 duplicate/no-op rule layer; L can spend worker runs on duplicates/no-ops up to W=20"
+ },
+ "confirmation_987_campaigns": {
+  "arms": [
+   "F",
+   "X",
+   "L"
+  ],
+  "audit_cpu_hours_measured_scaled": 2.90399074074074,
+  "audit_cpu_hours_pilot_ceiling_scaled": 33.68333333333333,
+  "audit_fits": 13160,
+  "audit_fits_first_pair": 40,
+  "audit_fits_formula": "10 * (329 starts + 987 campaigns) = 13,160",
+  "campaigns": 987,
+  "central_from_pilot_actual": {
+   "charged_runs": 19369.875,
+   "manager_requests": 28746.375,
+   "pair_hours": 89.1454875
+  },
+  "hard_ceiling_pilot_rule_retry_10pct": {
+   "bounded_pair_hours_per_campaign": 0.22410714285714287,
+   "charged_runs_first": 19740,
+   "charged_runs_hard_total": 21714,
+   "charged_runs_retry": 1974,
+   "manager_requests_first": 78960,
+   "manager_requests_hard_total": 86856,
+   "manager_requests_retry": 7896,
+   "pair_hours_first": 221.19375,
+   "pair_hours_hard_total": 243.313125,
+   "pair_hours_pilot_scaled": 243.225,
+   "pair_hours_retry_10pct_of_first": 22.119375,
+   "pair_hours_retry_pilot_scaled": 22.03125
+  },
+  "starts": 329,
+  "storage_note": "raw bytes/entries = campaigns * 853,754 bytes/127 entries + ceil(audit_fits * 19,221,276/2,240 bytes and 11,972/2,240 entries); a4_start_check requires twice these values free before start/resume",
+  "storage_per_root": {
+   "raw_bytes": 955580195,
+   "raw_entries": 195685,
+   "start_check_required_bytes_twice": 1911160390,
+   "start_check_required_entries_twice": 391370
+  }
+ },
+ "pilot_records": {
+  "audit_cpu_hours": 0.3707222222222222,
+  "audit_cpu_seconds": 1334.6,
+  "audit_fits_run": 1680,
+  "budget_first_attempts": {
+   "audit_cpu_hours": 4.3,
+   "audit_fits": 1680,
+   "bounds_pair_hours_per_campaign": 0.22410714285714287,
+   "charged_runs_first": 2240,
+   "charged_runs_hard": 2464,
+   "charged_runs_retry": 224,
+   "manager_requests_first": 8960,
+   "manager_requests_hard": 9856,
+   "manager_requests_retry": 896,
+   "pair_hours_first": 25.1,
+   "pair_hours_hard": 27.6,
+   "pair_hours_retry": 2.5
+  },
+  "campaigns": 112,
+  "charged_runs": 2198,
+  "manager_requests": 3262,
+  "pair_hours": 10.1158,
+  "pair_hours_note": "10.1158 of 27.6 includes the failed first service start and waiting until stop",
+  "per_campaign": {
+   "charged_runs": 19.625,
+   "manager_requests": 29.125,
+   "pair_hours": 0.09031964285714286
+  }
+ },
+ "pilot_storage_per_root_for_reference": {
+  "raw_bytes": 114841724,
+  "raw_entries": 26196,
+  "start_check_required_bytes_twice": 229683448,
+  "start_check_required_entries_twice": 52392
+ },
+ "prepared_utc": "2026-12-18T04:03:20Z",
+ "schema": "paperb_a4_confirmation_stage_numbers/v1",
+ "sources": {
+  "compute_59_report": "origin/coord/compute reports/20261218-59-a4-confirmation-root.md (commit fe3d36872)",
+  "no_campaign_outcome_read": true,
+  "pilot_completion_report": "origin/coord/compute reports/20261218-45-a4-pilot-complete.md (commit 3c4659fcf)",
+  "pilot_released_result": "reports/20261218-4a-pilot-result/RECORD.md (main 18d745b3a)",
+  "pilot_stage_record_v10": "reports/20261217-4a-pilot-stage-v10/STAGE_RECORD.md (commit 164ae61a)"
+ }
+}

@@ -1,0 +1,694 @@
+{
+ "arms": {
+  "F": {
+   "keys_only_exposure_map": {
+    "by_node_labelled_rows": {
+     "digits_mlp": 309,
+     "openml_breast_w": 248,
+     "openml_climate": 225,
+     "openml_credit_approval": 237,
+     "openml_ionosphere": 244,
+     "openml_sonar": 275,
+     "openml_wdbc": 269,
+     "tabular_mlp": 334
+    },
+    "by_node_unique_exact_keys": {
+     "digits_mlp": 149,
+     "openml_breast_w": 107,
+     "openml_climate": 127,
+     "openml_credit_approval": 136,
+     "openml_ionosphere": 133,
+     "openml_sonar": 148,
+     "openml_wdbc": 127,
+     "tabular_mlp": 163
+    },
+    "by_node_unique_task_edit_keys": {
+     "digits_mlp": 59,
+     "openml_breast_w": 73,
+     "openml_climate": 87,
+     "openml_credit_approval": 104,
+     "openml_ionosphere": 107,
+     "openml_sonar": 111,
+     "openml_wdbc": 90,
+     "tabular_mlp": 79
+    },
+    "by_split": {
+     "dev": 698,
+     "train": 1443
+    },
+    "derived_4key_input_sha256": "7b7511b85aabb7e3fb1552b48a66cb0e5d9bc6ce6474652362e312706602cc41",
+    "freeze_record_sha256": "a7a21955e9f5599ac7e36de31e4fd5385a313b9824c82af3e7dc5fe7d76eaea0",
+    "labelled_proposal_ids_sha256": "33b7892532a5939341e3d9e04c141576da8d4858a0cc7567041ae8de47469552",
+    "labelled_rows": 2141,
+    "local_freeze_paths": {
+     "freeze_record": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen-4a-exposure-map-20261217/freeze_record_labelled_and_secondary.json",
+     "map": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen-4a-exposure-map-20261217/primary_labelled_exposure_map.json"
+    },
+    "map_canonical_sha256": "0d6f3fd667f7cc985bfde11b18a78d3e6c962e1944c9c88852eab24257a7f78d",
+    "map_file_sha256": "339840a6d6af8cd07fd31833fa130a3ba5f568bcea9e9fe903075edbbf4746b6",
+    "role": "primary; A5 was fitted, stopped, calibrated and selected on labelled rows only",
+    "secondary_proposed_before_never_labelled_map": {
+     "map_canonical_sha256": "a5e5f72edcd97bbfe71ef16583dbcfad8ae49620455f2c3bcb1fe802b4f4bcfa",
+     "map_file_sha256": "5e381e09a918aaffdc8c536bef2ea5020083bf1c28b31ea656d867cc8f9e7f6a",
+     "note": "secondary map of 5,055 proposed keys; 2,914 rows never labelled; not the primary labelled training map",
+     "rows": 5055,
+     "unique_exact_keys": 1152,
+     "unique_task_edit_keys": 756
+    },
+    "source_keys_only_rows_sha256": "27bd1e8b9afbf07f3cd94a4db1fb383b7c47f4b2aa194c76092043b32b740e88",
+    "unique_exact_keys": 1090,
+    "unique_task_edit_keys": 710
+   },
+   "model": "A5 full pooled Kev-4B, seed 0, attempt-02, lr 0.0001; checkpoint tree 868413fa...; deployment composite a27ed3f1...",
+   "notes": [
+    "All seven primary T0 tasks have labelled training rows in the primary frozen map (1,872 labelled rows across the seven; 269 additional openml_wdbc sensitivity rows are not one of the seven).",
+    "G.5 train/dev rows are T1 tasks (task-disjoint from the seven T0 tasks).",
+    "The keys-only map lists keys only (task, configuration, edit); no label, outcome, sealed file or test row was opened."
+   ],
+   "role": "primary A5 forecaster (F)",
+   "training_data_manifests": [
+    {
+     "kind": "training-data build receipt",
+     "name": "P.4 phase-2 pooled build receipt (data manifest 9e6dd3c1...)",
+     "path": "docs/r1/reports/p4_phase2_exports_20261207/build/run/build-full-pooled.json",
+     "sha256": "2a83eb3031e141ebf4719df328ffe8a9cc0948a0532222049a603e87866b86ab",
+     "tells": "pooled Sweep 1 + Sweep 2 + G.5 train/dev labelled rows; counts table_rows 11,657, labelled 2,809, train 1,904, val 371; data manifest sha256 9e6dd3c1e013bee7b78187a4949ad0fa609104b5ae9114d36d5ffac4188b1e55; aggregate only, no per-task row list"
+    },
+    {
+     "kind": "input-source manifest",
+     "name": "P.4 phase-2 DATA_SPEC",
+     "path": "docs/r1/proposals/trackp_p4_phase2_20261206/DATA_SPEC.json",
+     "sha256": "a978eb5efeb3e432b2ab1885f558cc26d1a90f95d385a6308fdf42d49c8f1cfb",
+     "tells": "three source tables and receipts: Sweep 1 receipt f06e37a9..., Sweep 2 receipt de95b218..., G.5 receipt aa65bceb...; table digests for sweep1/sweep2/g5"
+    },
+    {
+     "kind": "launch manifest",
+     "name": "P.4 phase-2 launch spec",
+     "path": "docs/r1/proposals/trackp_p4_phase2_20261206/LAUNCH_SPEC.json",
+     "sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac",
+     "tells": "binds DATA_SPEC sha256 and training grid identity"
+    },
+    {
+     "kind": "model/checkpoint pin",
+     "name": "A5 arm pin (kev-4b/pooled)",
+     "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json",
+     "sha256": "5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee",
+     "tells": "selected candidate kev-4b/pooled seed 0 lr 0.0001 attempt-02; data_sha256 9e6dd3c1...; checkpoint tree 868413fa...; best manifest 395c313d...; temperature 51dc1879..."
+    },
+    {
+     "kind": "selection record",
+     "name": "P.4 selection (full)",
+     "path": "docs/r1/reports/p4_phase2_exports_20261207/selection/full/selection.json",
+     "sha256": "4fa03146c2a7f87808888615e64bc100549b0bd2c2226687ae47cb4956d342ce",
+     "tells": "selected primary_kev kev-4b/pooled; data_sha256 9e6dd3c1...; checkpoint 395c313d..."
+    },
+    {
+     "kind": "deployment manifest",
+     "name": "D3c/A5 deployment pins",
+     "path": "docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json",
+     "sha256": "8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd",
+     "tells": "A5 deployment checkpoint manifest 395c313d..., checkpoint tree 868413fa..., calibration 51dc1879..., composite digest a27ed3f1..."
+    },
+    {
+     "kind": "source release receipt",
+     "name": "Sweep 1 train/dev release receipt",
+     "path": "docs/r1/reports/release_20261122/RECEIPT_sweep1_traindev.json",
+     "sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+     "tells": "T0 Sweep 1 train 593 / dev 276 labelled rows; traindev partition 6a6327a3..."
+    },
+    {
+     "kind": "source release receipt",
+     "name": "Sweep 2 train/dev release receipt",
+     "path": "docs/r1/reports/release_20261122/RECEIPT_sweep2_traindev_v2.json",
+     "sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+     "tells": "T0 Sweep 2 train 850 / dev 422 labelled rows; traindev partition 7487b627...; proposal table 379b17ca...; configs de6d63b5..."
+    },
+    {
+     "kind": "source release summary",
+     "name": "G.5 T1 train/dev summary",
+     "path": "docs/r1/reports/t1_traindev_neg_inf_20261206/summary.json",
+     "sha256": "8062f16a433bde9b6ebfd6e01e7ed800d992661c365004137feebb19bcdfad28",
+     "tells": "T1 G.5 train 487 / dev 216 labelled rows across eight T1 nodes (task-disjoint from the seven T0 tasks); private receipt aa65bceb..."
+    }
+   ]
+  },
+  "L": {
+   "dev_instances_by_task": {
+    "digits_mlp": [
+     "digits_mlp__s104",
+     "digits_mlp__s194",
+     "digits_mlp__s214"
+    ],
+    "openml_breast_w": [
+     "openml_breast_w__s155",
+     "openml_breast_w__s205",
+     "openml_breast_w__s275"
+    ],
+    "openml_climate": [
+     "openml_climate__s144",
+     "openml_climate__s184",
+     "openml_climate__s204"
+    ],
+    "openml_credit_approval": [
+     "openml_credit_approval__s100",
+     "openml_credit_approval__s130",
+     "openml_credit_approval__s260"
+    ],
+    "openml_ionosphere": [
+     "openml_ionosphere__s153",
+     "openml_ionosphere__s203",
+     "openml_ionosphere__s273"
+    ],
+    "openml_sonar": [
+     "openml_sonar__s115",
+     "openml_sonar__s225",
+     "openml_sonar__s255"
+    ],
+    "tabular_mlp": [
+     "tabular_mlp__s112",
+     "tabular_mlp__s222",
+     "tabular_mlp__s252"
+    ]
+   },
+   "dev_rows_by_task": {
+    "digits_mlp": 114,
+    "openml_breast_w": 97,
+    "openml_climate": 106,
+    "openml_credit_approval": 83,
+    "openml_ionosphere": 107,
+    "openml_sonar": 105,
+    "tabular_mlp": 114
+   },
+   "fit_rows_by_task": {
+    "digits_mlp": 59,
+    "openml_breast_w": 44,
+    "openml_climate": 47,
+    "openml_credit_approval": 46,
+    "openml_ionosphere": 51,
+    "openml_sonar": 51,
+    "tabular_mlp": 73
+   },
+   "ladder_c_by_task": {
+    "digits_mlp": -1.3,
+    "openml_breast_w": 0.3,
+    "openml_climate": 2.85,
+    "openml_credit_approval": -0.1,
+    "openml_ionosphere": -0.05,
+    "openml_sonar": -0.75,
+    "tabular_mlp": -0.8
+   },
+   "model": "locked G2 LADDER per-task threshold c (d3_constants.json sha 4f5f686b...); no forecast inference",
+   "notes": [
+    "All seven primary T0 tasks are present in the fit population (rows total 371 = 59+44+47+46+51+51+73; three dev instances per task).",
+    "The manifest gives aggregate row counts and dev instance IDs only; it does not list proposal IDs or edit keys, so exact edit-level overlap with future confirmation proposals is unknown until the frozen keys-only map is applied to those proposals."
+   ],
+   "role": "locked fitted G2 LADDER comparator (L)",
+   "training_data_manifests": [
+    {
+     "kind": "fitted-constant manifest",
+     "name": "D.3 G2 fitted constants",
+     "path": "docs/r1/reports/d3_g2_20261127/d3_constants.json",
+     "sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+     "tells": "fit_population = sweep-2 dev label block, full dev population (both memory modes), seven D.3 nodes; per-node rows.A1 and dev_instances; source receipt de95b218..., traindev partition 7487b627..., label_block 9ab3cb26..., proposals 379b17ca..., configs de6d63b5...; split file c3_p3_split_v1 b5967dd7..."
+    },
+    {
+     "kind": "fit report",
+     "name": "D.3 G2 constants fit report",
+     "path": "docs/r1/reports/d3_g2_20261127/D3_G2_CONSTANTS_FIT_20261127.md",
+     "sha256": "6eed9ec14cad81968c5baa188aa5ed38a0149d846ca718618223258401e3db7f",
+     "tells": "fits only the seven D.3 nodes P3 dev instances from the released Sweep 2 train/dev partition; inputs and digests listed; no test label or evaluation file"
+    },
+    {
+     "kind": "source release receipt",
+     "name": "Sweep 2 train/dev release receipt",
+     "path": "docs/r1/reports/release_20261122/RECEIPT_sweep2_traindev_v2.json",
+     "sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+     "tells": "Sweep 2 train 850 / dev 422; traindev partition 7487b627..."
+    },
+    {
+     "kind": "label partition",
+     "name": "Sweep 2 train/dev partition",
+     "path": "release output label_block.traindev.jsonl (release receipt output)",
+     "sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82",
+     "tells": "source label block for the fitted G2 constants; not opened"
+    }
+   ]
+  },
+  "X": {
+   "model": "reduced context predictor fitted once on the 757 Sweep 2 training rows (42 starts, seven primary T0 tasks)",
+   "notes": [
+    "Code requires the training roster to cover exactly the seven primary T0 tasks; the published report states seven primary nodes, 757 train rows and 42 starts.",
+    "Per-task row counts and exact edit/proposal keys are not in the published record; the label-bearing roster manifest was not opened (digest dd10715a...)."
+   ],
+   "role": "history-only context forecaster (X)",
+   "training_data_manifests": [
+    {
+     "kind": "training roster manifest",
+     "name": "qwen4-kev-pilot/1 training roster manifest",
+     "path": "host-side roster manifest (label-bearing; not opened or published); referenced by r1/c3/a4_reduced_x_fit.py",
+     "sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+     "tells": "published reports state 757 train / 181 dev rows, 42 / 21 starts, seven primary nodes; exact per-row contents stay on the data host and were not opened"
+    },
+    {
+     "kind": "source release receipt",
+     "name": "Sweep 2 train/dev release receipt",
+     "path": "docs/r1/reports/release_20261122/RECEIPT_sweep2_traindev_v2.json",
+     "sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+     "tells": "Sweep 2 train 850 / dev 422 labelled rows; traindev partition 7487b627...; proposal table 379b17ca...; configs de6d63b5..."
+    },
+    {
+     "kind": "label partition",
+     "name": "Sweep 2 train/dev partition",
+     "path": "release output label_block.traindev.jsonl (release receipt output)",
+     "sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82",
+     "tells": "source label block; not opened"
+    },
+    {
+     "kind": "fit code",
+     "name": "Reduced-X fit script",
+     "path": "r1/c3/a4_reduced_x_fit.py",
+     "sha256": "55edfe1c9895f5b60c1655d31cd602324237b3bdd54ad42b31a46541b90aa2f0",
+     "tells": "requires exactly 757 rows, 42 starts, tasks == seven primary T0 tasks; refuses masked dropped-line counts; fits reduced X only"
+    },
+    {
+     "kind": "model pin",
+     "name": "Reduced-X model pin (pilot)",
+     "path": "root x_model.json (published in reports/20261218-4a-pilot-result/publication-list.json)",
+     "sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d",
+     "tells": "the fitted reduced context predictor used for X"
+    }
+   ]
+  }
+ },
+ "naming_note": "F = A5 forecaster; X = reduced history-only context forecaster; L = locked fitted G2 LADDER. The question asks about the forecaster used by F and L's fitted LADDER; X is included for completeness.",
+ "no_label_or_outcome_read": true,
+ "no_sealed_file_opened": true,
+ "per_task_arm": {
+  "digits_mlp": {
+   "F": {
+    "edits_of_task_in_training_data": "yes_keys_present",
+    "labelled_rows": 309,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "build-full-pooled.json sha256 2a83eb30... (data manifest 9e6dd3c1...)",
+     "DATA_SPEC.json sha256 a978eb5e...",
+     "kev-4b.json sha256 5b2f9da7...",
+     "primary_labelled_exposure_map.json canonical sha256 0d6f3fd6..."
+    ],
+    "unique_exact_edit_config_keys": 149,
+    "unique_task_edit_keys": 59,
+    "why_unknown": "no confirmation campaign or proposal exists yet; the frozen keys-only labelled map classifies each proposal when produced; manifests list sources/aggregates, not future edits"
+   },
+   "L": {
+    "dev_instances": [
+     "digits_mlp__s104",
+     "digits_mlp__s194",
+     "digits_mlp__s214"
+    ],
+    "dev_rows_reported": 114,
+    "edits_of_task_in_training_data": "unknown",
+    "fit_rows": 59,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "d3_constants.json sha256 4f5f686b...",
+     "D3_G2_CONSTANTS_FIT_20261127.md sha256 6eed9ec1...",
+     "Sweep 2 traindev receipt sha256 de95b218... (partition 7487b627...)"
+    ],
+    "why_unknown": "the fitted-constants manifest gives per-task row counts and three dev instance IDs only, not proposal/edit keys; exact edit-level overlap with future confirmation proposals is unknown until the frozen keys-only map is applied"
+   },
+   "X": {
+    "edits_of_task_in_training_data": "unknown",
+    "labelled_rows": "unknown",
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "qwen4-kev-pilot/1 roster manifest sha256 dd10715a...",
+     "Sweep 2 traindev receipt sha256 de95b218..."
+    ],
+    "unique_exact_edit_config_keys": "unknown",
+    "unique_task_edit_keys": "unknown",
+    "why_unknown": "the label-bearing roster manifest (sha256 dd10715a...) is on the data host and was not opened; published reports give aggregate 757 train rows / 42 starts / seven primary nodes, not per-task row or edit keys; the A5 primary map is broader than the 757-row X roster"
+   }
+  },
+  "openml_breast_w": {
+   "F": {
+    "edits_of_task_in_training_data": "yes_keys_present",
+    "labelled_rows": 248,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "build-full-pooled.json sha256 2a83eb30... (data manifest 9e6dd3c1...)",
+     "DATA_SPEC.json sha256 a978eb5e...",
+     "kev-4b.json sha256 5b2f9da7...",
+     "primary_labelled_exposure_map.json canonical sha256 0d6f3fd6..."
+    ],
+    "unique_exact_edit_config_keys": 107,
+    "unique_task_edit_keys": 73,
+    "why_unknown": "no confirmation campaign or proposal exists yet; the frozen keys-only labelled map classifies each proposal when produced; manifests list sources/aggregates, not future edits"
+   },
+   "L": {
+    "dev_instances": [
+     "openml_breast_w__s155",
+     "openml_breast_w__s205",
+     "openml_breast_w__s275"
+    ],
+    "dev_rows_reported": 97,
+    "edits_of_task_in_training_data": "unknown",
+    "fit_rows": 44,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "d3_constants.json sha256 4f5f686b...",
+     "D3_G2_CONSTANTS_FIT_20261127.md sha256 6eed9ec1...",
+     "Sweep 2 traindev receipt sha256 de95b218... (partition 7487b627...)"
+    ],
+    "why_unknown": "the fitted-constants manifest gives per-task row counts and three dev instance IDs only, not proposal/edit keys; exact edit-level overlap with future confirmation proposals is unknown until the frozen keys-only map is applied"
+   },
+   "X": {
+    "edits_of_task_in_training_data": "unknown",
+    "labelled_rows": "unknown",
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "qwen4-kev-pilot/1 roster manifest sha256 dd10715a...",
+     "Sweep 2 traindev receipt sha256 de95b218..."
+    ],
+    "unique_exact_edit_config_keys": "unknown",
+    "unique_task_edit_keys": "unknown",
+    "why_unknown": "the label-bearing roster manifest (sha256 dd10715a...) is on the data host and was not opened; published reports give aggregate 757 train rows / 42 starts / seven primary nodes, not per-task row or edit keys; the A5 primary map is broader than the 757-row X roster"
+   }
+  },
+  "openml_climate": {
+   "F": {
+    "edits_of_task_in_training_data": "yes_keys_present",
+    "labelled_rows": 225,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "build-full-pooled.json sha256 2a83eb30... (data manifest 9e6dd3c1...)",
+     "DATA_SPEC.json sha256 a978eb5e...",
+     "kev-4b.json sha256 5b2f9da7...",
+     "primary_labelled_exposure_map.json canonical sha256 0d6f3fd6..."
+    ],
+    "unique_exact_edit_config_keys": 127,
+    "unique_task_edit_keys": 87,
+    "why_unknown": "no confirmation campaign or proposal exists yet; the frozen keys-only labelled map classifies each proposal when produced; manifests list sources/aggregates, not future edits"
+   },
+   "L": {
+    "dev_instances": [
+     "openml_climate__s144",
+     "openml_climate__s184",
+     "openml_climate__s204"
+    ],
+    "dev_rows_reported": 106,
+    "edits_of_task_in_training_data": "unknown",
+    "fit_rows": 47,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "d3_constants.json sha256 4f5f686b...",
+     "D3_G2_CONSTANTS_FIT_20261127.md sha256 6eed9ec1...",
+     "Sweep 2 traindev receipt sha256 de95b218... (partition 7487b627...)"
+    ],
+    "why_unknown": "the fitted-constants manifest gives per-task row counts and three dev instance IDs only, not proposal/edit keys; exact edit-level overlap with future confirmation proposals is unknown until the frozen keys-only map is applied"
+   },
+   "X": {
+    "edits_of_task_in_training_data": "unknown",
+    "labelled_rows": "unknown",
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "qwen4-kev-pilot/1 roster manifest sha256 dd10715a...",
+     "Sweep 2 traindev receipt sha256 de95b218..."
+    ],
+    "unique_exact_edit_config_keys": "unknown",
+    "unique_task_edit_keys": "unknown",
+    "why_unknown": "the label-bearing roster manifest (sha256 dd10715a...) is on the data host and was not opened; published reports give aggregate 757 train rows / 42 starts / seven primary nodes, not per-task row or edit keys; the A5 primary map is broader than the 757-row X roster"
+   }
+  },
+  "openml_credit_approval": {
+   "F": {
+    "edits_of_task_in_training_data": "yes_keys_present",
+    "labelled_rows": 237,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "build-full-pooled.json sha256 2a83eb30... (data manifest 9e6dd3c1...)",
+     "DATA_SPEC.json sha256 a978eb5e...",
+     "kev-4b.json sha256 5b2f9da7...",
+     "primary_labelled_exposure_map.json canonical sha256 0d6f3fd6..."
+    ],
+    "unique_exact_edit_config_keys": 136,
+    "unique_task_edit_keys": 104,
+    "why_unknown": "no confirmation campaign or proposal exists yet; the frozen keys-only labelled map classifies each proposal when produced; manifests list sources/aggregates, not future edits"
+   },
+   "L": {
+    "dev_instances": [
+     "openml_credit_approval__s100",
+     "openml_credit_approval__s130",
+     "openml_credit_approval__s260"
+    ],
+    "dev_rows_reported": 83,
+    "edits_of_task_in_training_data": "unknown",
+    "fit_rows": 46,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "d3_constants.json sha256 4f5f686b...",
+     "D3_G2_CONSTANTS_FIT_20261127.md sha256 6eed9ec1...",
+     "Sweep 2 traindev receipt sha256 de95b218... (partition 7487b627...)"
+    ],
+    "why_unknown": "the fitted-constants manifest gives per-task row counts and three dev instance IDs only, not proposal/edit keys; exact edit-level overlap with future confirmation proposals is unknown until the frozen keys-only map is applied"
+   },
+   "X": {
+    "edits_of_task_in_training_data": "unknown",
+    "labelled_rows": "unknown",
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "qwen4-kev-pilot/1 roster manifest sha256 dd10715a...",
+     "Sweep 2 traindev receipt sha256 de95b218..."
+    ],
+    "unique_exact_edit_config_keys": "unknown",
+    "unique_task_edit_keys": "unknown",
+    "why_unknown": "the label-bearing roster manifest (sha256 dd10715a...) is on the data host and was not opened; published reports give aggregate 757 train rows / 42 starts / seven primary nodes, not per-task row or edit keys; the A5 primary map is broader than the 757-row X roster"
+   }
+  },
+  "openml_ionosphere": {
+   "F": {
+    "edits_of_task_in_training_data": "yes_keys_present",
+    "labelled_rows": 244,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "build-full-pooled.json sha256 2a83eb30... (data manifest 9e6dd3c1...)",
+     "DATA_SPEC.json sha256 a978eb5e...",
+     "kev-4b.json sha256 5b2f9da7...",
+     "primary_labelled_exposure_map.json canonical sha256 0d6f3fd6..."
+    ],
+    "unique_exact_edit_config_keys": 133,
+    "unique_task_edit_keys": 107,
+    "why_unknown": "no confirmation campaign or proposal exists yet; the frozen keys-only labelled map classifies each proposal when produced; manifests list sources/aggregates, not future edits"
+   },
+   "L": {
+    "dev_instances": [
+     "openml_ionosphere__s153",
+     "openml_ionosphere__s203",
+     "openml_ionosphere__s273"
+    ],
+    "dev_rows_reported": 107,
+    "edits_of_task_in_training_data": "unknown",
+    "fit_rows": 51,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "d3_constants.json sha256 4f5f686b...",
+     "D3_G2_CONSTANTS_FIT_20261127.md sha256 6eed9ec1...",
+     "Sweep 2 traindev receipt sha256 de95b218... (partition 7487b627...)"
+    ],
+    "why_unknown": "the fitted-constants manifest gives per-task row counts and three dev instance IDs only, not proposal/edit keys; exact edit-level overlap with future confirmation proposals is unknown until the frozen keys-only map is applied"
+   },
+   "X": {
+    "edits_of_task_in_training_data": "unknown",
+    "labelled_rows": "unknown",
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "qwen4-kev-pilot/1 roster manifest sha256 dd10715a...",
+     "Sweep 2 traindev receipt sha256 de95b218..."
+    ],
+    "unique_exact_edit_config_keys": "unknown",
+    "unique_task_edit_keys": "unknown",
+    "why_unknown": "the label-bearing roster manifest (sha256 dd10715a...) is on the data host and was not opened; published reports give aggregate 757 train rows / 42 starts / seven primary nodes, not per-task row or edit keys; the A5 primary map is broader than the 757-row X roster"
+   }
+  },
+  "openml_sonar": {
+   "F": {
+    "edits_of_task_in_training_data": "yes_keys_present",
+    "labelled_rows": 275,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "build-full-pooled.json sha256 2a83eb30... (data manifest 9e6dd3c1...)",
+     "DATA_SPEC.json sha256 a978eb5e...",
+     "kev-4b.json sha256 5b2f9da7...",
+     "primary_labelled_exposure_map.json canonical sha256 0d6f3fd6..."
+    ],
+    "unique_exact_edit_config_keys": 148,
+    "unique_task_edit_keys": 111,
+    "why_unknown": "no confirmation campaign or proposal exists yet; the frozen keys-only labelled map classifies each proposal when produced; manifests list sources/aggregates, not future edits"
+   },
+   "L": {
+    "dev_instances": [
+     "openml_sonar__s115",
+     "openml_sonar__s225",
+     "openml_sonar__s255"
+    ],
+    "dev_rows_reported": 105,
+    "edits_of_task_in_training_data": "unknown",
+    "fit_rows": 51,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "d3_constants.json sha256 4f5f686b...",
+     "D3_G2_CONSTANTS_FIT_20261127.md sha256 6eed9ec1...",
+     "Sweep 2 traindev receipt sha256 de95b218... (partition 7487b627...)"
+    ],
+    "why_unknown": "the fitted-constants manifest gives per-task row counts and three dev instance IDs only, not proposal/edit keys; exact edit-level overlap with future confirmation proposals is unknown until the frozen keys-only map is applied"
+   },
+   "X": {
+    "edits_of_task_in_training_data": "unknown",
+    "labelled_rows": "unknown",
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "qwen4-kev-pilot/1 roster manifest sha256 dd10715a...",
+     "Sweep 2 traindev receipt sha256 de95b218..."
+    ],
+    "unique_exact_edit_config_keys": "unknown",
+    "unique_task_edit_keys": "unknown",
+    "why_unknown": "the label-bearing roster manifest (sha256 dd10715a...) is on the data host and was not opened; published reports give aggregate 757 train rows / 42 starts / seven primary nodes, not per-task row or edit keys; the A5 primary map is broader than the 757-row X roster"
+   }
+  },
+  "tabular_mlp": {
+   "F": {
+    "edits_of_task_in_training_data": "yes_keys_present",
+    "labelled_rows": 334,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "build-full-pooled.json sha256 2a83eb30... (data manifest 9e6dd3c1...)",
+     "DATA_SPEC.json sha256 a978eb5e...",
+     "kev-4b.json sha256 5b2f9da7...",
+     "primary_labelled_exposure_map.json canonical sha256 0d6f3fd6..."
+    ],
+    "unique_exact_edit_config_keys": 163,
+    "unique_task_edit_keys": 79,
+    "why_unknown": "no confirmation campaign or proposal exists yet; the frozen keys-only labelled map classifies each proposal when produced; manifests list sources/aggregates, not future edits"
+   },
+   "L": {
+    "dev_instances": [
+     "tabular_mlp__s112",
+     "tabular_mlp__s222",
+     "tabular_mlp__s252"
+    ],
+    "dev_rows_reported": 114,
+    "edits_of_task_in_training_data": "unknown",
+    "fit_rows": 73,
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "d3_constants.json sha256 4f5f686b...",
+     "D3_G2_CONSTANTS_FIT_20261127.md sha256 6eed9ec1...",
+     "Sweep 2 traindev receipt sha256 de95b218... (partition 7487b627...)"
+    ],
+    "why_unknown": "the fitted-constants manifest gives per-task row counts and three dev instance IDs only, not proposal/edit keys; exact edit-level overlap with future confirmation proposals is unknown until the frozen keys-only map is applied"
+   },
+   "X": {
+    "edits_of_task_in_training_data": "unknown",
+    "labelled_rows": "unknown",
+    "specific_future_confirmation_edit_exposure": "unknown_before_proposals",
+    "task_in_training_data": "yes",
+    "training_manifests": [
+     "qwen4-kev-pilot/1 roster manifest sha256 dd10715a...",
+     "Sweep 2 traindev receipt sha256 de95b218..."
+    ],
+    "unique_exact_edit_config_keys": "unknown",
+    "unique_task_edit_keys": "unknown",
+    "why_unknown": "the label-bearing roster manifest (sha256 dd10715a...) is on the data host and was not opened; published reports give aggregate 757 train rows / 42 starts / seven primary nodes, not per-task row or edit keys; the A5 primary map is broader than the 757-row X roster"
+   }
+  }
+ },
+ "plain_answers": {
+  "digits_mlp": {
+   "F_edits": "yes (labelled key set present)",
+   "F_task": "yes",
+   "L_edits": "unknown (manifest gives row counts/dev instances, not edit keys)",
+   "L_task": "yes",
+   "X_edits": "unknown (757-row label-bearing roster not opened/published per task)",
+   "X_task": "yes"
+  },
+  "openml_breast_w": {
+   "F_edits": "yes (labelled key set present)",
+   "F_task": "yes",
+   "L_edits": "unknown (manifest gives row counts/dev instances, not edit keys)",
+   "L_task": "yes",
+   "X_edits": "unknown (757-row label-bearing roster not opened/published per task)",
+   "X_task": "yes"
+  },
+  "openml_climate": {
+   "F_edits": "yes (labelled key set present)",
+   "F_task": "yes",
+   "L_edits": "unknown (manifest gives row counts/dev instances, not edit keys)",
+   "L_task": "yes",
+   "X_edits": "unknown (757-row label-bearing roster not opened/published per task)",
+   "X_task": "yes"
+  },
+  "openml_credit_approval": {
+   "F_edits": "yes (labelled key set present)",
+   "F_task": "yes",
+   "L_edits": "unknown (manifest gives row counts/dev instances, not edit keys)",
+   "L_task": "yes",
+   "X_edits": "unknown (757-row label-bearing roster not opened/published per task)",
+   "X_task": "yes"
+  },
+  "openml_ionosphere": {
+   "F_edits": "yes (labelled key set present)",
+   "F_task": "yes",
+   "L_edits": "unknown (manifest gives row counts/dev instances, not edit keys)",
+   "L_task": "yes",
+   "X_edits": "unknown (757-row label-bearing roster not opened/published per task)",
+   "X_task": "yes"
+  },
+  "openml_sonar": {
+   "F_edits": "yes (labelled key set present)",
+   "F_task": "yes",
+   "L_edits": "unknown (manifest gives row counts/dev instances, not edit keys)",
+   "L_task": "yes",
+   "X_edits": "unknown (757-row label-bearing roster not opened/published per task)",
+   "X_task": "yes"
+  },
+  "tabular_mlp": {
+   "F_edits": "yes (labelled key set present)",
+   "F_task": "yes",
+   "L_edits": "unknown (manifest gives row counts/dev instances, not edit keys)",
+   "L_task": "yes",
+   "X_edits": "unknown (757-row label-bearing roster not opened/published per task)",
+   "X_task": "yes"
+  }
+ },
+ "prepared_utc": "2026-12-18T04:03:20Z",
+ "schema": "paperb_a4_confirmation_training_exposure/v1",
+ "stage_subject": "Paper B §4A confirmation planning N=329 starts (47 per task), arms F, X, L; tier 2 no launch",
+ "tasks": [
+  "digits_mlp",
+  "openml_breast_w",
+  "openml_climate",
+  "openml_credit_approval",
+  "openml_ionosphere",
+  "openml_sonar",
+  "tabular_mlp"
+ ]
+}

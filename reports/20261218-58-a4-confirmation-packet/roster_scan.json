@@ -1,0 +1,2306 @@
+{
+ "base": {
+  "a4_confirmation_roster_file_sha256": "1011845afb2e7f292f8b1750069e8906194f1a1aef6901a047e302a61b450c98",
+  "a4_seed_roster_file_sha256": "f15616941e61a002a207b5317b34a3c20a7b7d12c6267787f52d3107d4c01d46",
+  "origin_main": "18d745b3a59b97f127e8bbd3045a2fde255e9e91"
+ },
+ "extended_blocks": [
+  {
+   "description": "\u00a74A pilot starts",
+   "family": "pilot_frozen",
+   "hit_values": [
+    11000001,
+    11000002,
+    11000003,
+    11000004,
+    11000005,
+    11000006,
+    11000007,
+    11000008,
+    11000009,
+    11000010,
+    11000011,
+    11000012,
+    11000013,
+    11000014,
+    11000015,
+    11000016,
+    11000017,
+    11000018,
+    11000019,
+    11000020
+   ],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 56,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "pilot starts (56)",
+   "source": "reports/20261217-4a-pilot-stage-v10/STAGE_RECORD.md; local -56",
+   "summary": [
+    11000001,
+    11000056,
+    56
+   ]
+  },
+  {
+   "description": "\u00a74A pilot audits",
+   "family": "pilot_frozen",
+   "hit_values": [
+    11200001,
+    11200002,
+    11200003,
+    11200004,
+    11200005,
+    11200006,
+    11200007,
+    11200008,
+    11200009,
+    11200010,
+    11200011,
+    11200012,
+    11200013,
+    11200014,
+    11200015,
+    11200016,
+    11200017,
+    11200018,
+    11200019,
+    11200020
+   ],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 560,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "pilot audits (560)",
+   "source": "reports/20261217-4a-pilot-stage-v10/STAGE_RECORD.md",
+   "summary": [
+    11200001,
+    11200560,
+    560
+   ]
+  },
+  {
+   "description": "confirmation start reservation",
+   "family": "pilot_frozen",
+   "hit_values": [
+    11100001,
+    11100002,
+    11100003,
+    11100004,
+    11100005,
+    11100006,
+    11100007,
+    11100008,
+    11100009,
+    11100010,
+    11100011,
+    11100012,
+    11100013,
+    11100014,
+    11100015,
+    11100016,
+    11100017,
+    11100018,
+    11100019,
+    11100020
+   ],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 427,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 329
+   },
+   "kind": "set",
+   "name": "confirmation reserved starts (427)",
+   "source": "r1/c3/a4_confirmation_roster.py RESERVED_START_BLOCK",
+   "summary": [
+    11100001,
+    11100427,
+    427
+   ]
+  },
+  {
+   "description": "confirmation audit reservation after pilot audits",
+   "family": "pilot_frozen",
+   "hit_values": [
+    11200561,
+    11200562,
+    11200563,
+    11200564,
+    11200565,
+    11200566,
+    11200567,
+    11200568,
+    11200569,
+    11200570,
+    11200571,
+    11200572,
+    11200573,
+    11200574,
+    11200575,
+    11200576,
+    11200577,
+    11200578,
+    11200579,
+    11200580
+   ],
+   "hits": {
+    "confirmation_reserved_audits": 4270,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 3290,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "confirmation reserved audits (4,270)",
+   "source": "r1/c3/a4_confirmation_roster.py RESERVED_AUDIT_BLOCK",
+   "summary": [
+    11200561,
+    11204830,
+    4270
+   ]
+  },
+  {
+   "description": "8,021,776 SHA-256-derived 63-bit seeds, floor 98,293,473,189",
+   "family": "LeadingOnes",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "closed",
+   "name": "LeadingOnes B v1.1 stage seed ledger floor",
+   "source": "r1/c3/a4_seed_roster.py; docs/r1/reports/... LeadingOnes stage records",
+   "summary": [
+    98293473189,
+    9223372036854775807,
+    9223371938561302619
+   ]
+  },
+  {
+   "description": "model training seeds 0,1,2 (P4 grid)",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "A5 P4 phase-2 training grid seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    0,
+    2,
+    3
+   ]
+  },
+  {
+   "description": "A5 full pooled Kev-4B seed 0, attempt 02, lr 0.0001",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "A5 selected checkpoint seed",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "description": "P3 T0 instance seed set used for A5 train/dev/test rows",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "P3 T0 instance seeds (Sweep 1/2)",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    100,
+    275,
+    90
+   ]
+  },
+  {
+   "description": "P3 T1 G.5 instance seeds",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "P3 T1 instance seeds (G.5)",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    5101,
+    5112,
+    12
+   ]
+  },
+  {
+   "description": "B.2/D3/A5 label 7001-7005 and evaluation 7006-7010 seeds",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "T0/T1 label and evaluation seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    7001,
+    7010,
+    10
+   ]
+  },
+  {
+   "description": "D3/A5 verify-seed block",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "D3 verify seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    20010,
+    20801,
+    792
+   ]
+  },
+  {
+   "description": "D3 deployment instances",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "D3 declared instance seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    6201,
+    6218,
+    18
+   ]
+  },
+  {
+   "description": "D3 engineering smoke instances",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "D3 declared smoke seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    6301,
+    6302,
+    2
+   ]
+  },
+  {
+   "description": "D3 engineering smoke replicate seeds",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "D3 declared smoke replicate seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    6311,
+    6329,
+    19
+   ]
+  },
+  {
+   "description": "D3 replicate seeds",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "D3 declared replicate seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    6501,
+    6679,
+    179
+   ]
+  },
+  {
+   "description": "D3 audit seeds",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "D3 declared audit seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "description": "D3c/T1 pilot nodes instance seeds",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "D3c declared instance seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    71001,
+    71036,
+    36
+   ]
+  },
+  {
+   "description": "D3c audit seeds",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "D3c declared audit seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    72001,
+    72360,
+    360
+   ]
+  },
+  {
+   "description": "D3c verify seeds",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "D3c declared verify seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    73001,
+    78760,
+    5760
+   ]
+  },
+  {
+   "description": "D3c smoke seeds",
+   "family": "A5",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "D3c declared smoke instance/verify seeds",
+   "source": "docs/r1/proposals/trackp_p4_phase2_20261206/GRID_AND_PREFLIGHT.md; reports/20261216-4a-design-ruling.md; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+   "summary": [
+    79001,
+    79520,
+    322
+   ]
+  },
+  {
+   "description": "T0 label seeds",
+   "family": "gate",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "gate T0 label seeds",
+   "source": "r1/c3/gate.py; r1/c3/gate_input_builder.py; docs/r1/reports/.../C3_SWEEP2_ANALYSIS_PREREG_20261121.md",
+   "summary": [
+    7001,
+    7005,
+    5
+   ]
+  },
+  {
+   "description": "T0 evaluation seeds",
+   "family": "gate",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "gate T0 evaluation seeds",
+   "source": "r1/c3/gate.py; r1/c3/gate_input_builder.py; docs/r1/reports/.../C3_SWEEP2_ANALYSIS_PREREG_20261121.md",
+   "summary": [
+    7006,
+    7010,
+    5
+   ]
+  },
+  {
+   "description": "D3/T1 K=6 label seeds",
+   "family": "gate",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "gate D3/T1 label seeds",
+   "source": "r1/c3/gate.py; r1/c3/gate_input_builder.py; docs/r1/reports/.../C3_SWEEP2_ANALYSIS_PREREG_20261121.md",
+   "summary": [
+    7001,
+    7003,
+    3
+   ]
+  },
+  {
+   "description": "D3/T1 K=6 evaluation seeds",
+   "family": "gate",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "gate D3/T1 evaluation seeds",
+   "source": "r1/c3/gate.py; r1/c3/gate_input_builder.py; docs/r1/reports/.../C3_SWEEP2_ANALYSIS_PREREG_20261121.md",
+   "summary": [
+    7006,
+    7008,
+    3
+   ]
+  },
+  {
+   "description": "gate.py SEED (NumPy PCG64 bootstrap seed)",
+   "family": "gate",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "gate bootstrap seed",
+   "source": "r1/c3/gate.py; r1/c3/gate_input_builder.py; docs/r1/reports/.../C3_SWEEP2_ANALYSIS_PREREG_20261121.md",
+   "summary": [
+    20261108,
+    20261108,
+    1
+   ]
+  },
+  {
+   "description": "P3 T0 split universe",
+   "family": "gate",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "gate P3 T0 instance seeds",
+   "source": "r1/c3/gate.py; r1/c3/gate_input_builder.py; docs/r1/reports/.../C3_SWEEP2_ANALYSIS_PREREG_20261121.md",
+   "summary": [
+    100,
+    275,
+    90
+   ]
+  },
+  {
+   "description": "P3 T1 split universe",
+   "family": "gate",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "gate P3 T1 instance seeds",
+   "source": "r1/c3/gate.py; r1/c3/gate_input_builder.py; docs/r1/reports/.../C3_SWEEP2_ANALYSIS_PREREG_20261121.md",
+   "summary": [
+    5101,
+    5112,
+    12
+   ]
+  },
+  {
+   "description": "C1 label seeds 7001-7005",
+   "family": "C1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "C1 label seeds",
+   "source": "r1/c3/c1_rates.py; docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md A\u00a77",
+   "summary": [
+    7001,
+    7005,
+    5
+   ]
+  },
+  {
+   "description": "C1 evaluation seeds 7006-7010",
+   "family": "C1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "C1 evaluation seeds",
+   "source": "r1/c3/c1_rates.py; docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md A\u00a77",
+   "summary": [
+    7006,
+    7010,
+    5
+   ]
+  },
+  {
+   "description": "C1 permutation bootstrap seed (gate.SEED)",
+   "family": "C1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "C1 bootstrap seed",
+   "source": "r1/c3/c1_rates.py; docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md A\u00a77",
+   "summary": [
+    20261108,
+    20261108,
+    1
+   ]
+  },
+  {
+   "description": "C1 sweep table T0 instances",
+   "family": "C1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "C1 P3 T0 instance seeds",
+   "source": "r1/c3/c1_rates.py; docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md A\u00a77",
+   "summary": [
+    100,
+    275,
+    90
+   ]
+  },
+  {
+   "description": "C1 T1 instances",
+   "family": "C1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "C1 P3 T1 instance seeds",
+   "source": "r1/c3/c1_rates.py; docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md A\u00a77",
+   "summary": [
+    5101,
+    5112,
+    12
+   ]
+  },
+  {
+   "description": "G.5/P3 T1 instance seeds",
+   "family": "T1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "T1 G.5 instance seeds",
+   "source": "sweep2/t1_tasl/g5_tasl.py; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md \u00a74; docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md",
+   "summary": [
+    5101,
+    5112,
+    12
+   ]
+  },
+  {
+   "description": "G.5 label 7001-7005 / eval 7006-7010",
+   "family": "T1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "T1 G.5 audit label+evaluation K=10",
+   "source": "sweep2/t1_tasl/g5_tasl.py; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md \u00a74; docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md",
+   "summary": [
+    7001,
+    7010,
+    10
+   ]
+  },
+  {
+   "description": "T1/D3 K=6 label 7001-7003 / eval 7006-7008",
+   "family": "T1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "T1 G.5 audit label+evaluation K=6",
+   "source": "sweep2/t1_tasl/g5_tasl.py; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md \u00a74; docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md",
+   "summary": [
+    7001,
+    7008,
+    6
+   ]
+  },
+  {
+   "description": "G.1b census seeds",
+   "family": "T1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "T1 G.1b proposed block",
+   "source": "sweep2/t1_tasl/g5_tasl.py; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md \u00a74; docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md",
+   "summary": [
+    8001,
+    8010,
+    10
+   ]
+  },
+  {
+   "description": "G.4 pilot instances/audits",
+   "family": "T1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "T1 G.4 pilot seeds (published)",
+   "source": "sweep2/t1_tasl/g5_tasl.py; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md \u00a74; docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md",
+   "summary": [
+    4001,
+    4003,
+    3
+   ]
+  },
+  {
+   "description": "D21 noise-floor train/split/joint seeds",
+   "family": "T1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "T1 G.1b noise-floor seeds",
+   "source": "sweep2/t1_tasl/g5_tasl.py; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md \u00a74; docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md",
+   "summary": [
+    1001,
+    3030,
+    90
+   ]
+  },
+  {
+   "description": "E1b audit seeds",
+   "family": "T1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "T1 E1b audit seeds",
+   "source": "sweep2/t1_tasl/g5_tasl.py; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md \u00a74; docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md",
+   "summary": [
+    5001,
+    5006,
+    6
+   ]
+  },
+  {
+   "description": "Stage A/B instances and audits",
+   "family": "T1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "T1 exam namespace (published)",
+   "source": "sweep2/t1_tasl/g5_tasl.py; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md \u00a74; docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md",
+   "summary": [
+    9001,
+    9303,
+    303
+   ]
+  },
+  {
+   "description": "D3c/T1 pilot node seed namespaces",
+   "family": "T1",
+   "hit_values": [],
+   "hits": {
+    "confirmation_reserved_audits": 0,
+    "confirmation_reserved_starts": 0,
+    "pilot_audit_reserved": 0,
+    "pilot_starts": 0,
+    "roster_audits": 0,
+    "roster_starts": 0
+   },
+   "kind": "set",
+   "name": "T1 D3c declared instance/audit/verify/smoke seeds",
+   "source": "sweep2/t1_tasl/g5_tasl.py; docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md \u00a74; docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md",
+   "summary": [
+    71001,
+    79520,
+    6478
+   ]
+  }
+ ],
+ "extended_family_summary": {
+  "A5": {
+   "blocks": 15,
+   "hits": 0,
+   "values": 7784
+  },
+  "C1": {
+   "blocks": 5,
+   "hits": 0,
+   "values": 113
+  },
+  "LeadingOnes": {
+   "blocks": 1,
+   "hits": 0,
+   "values": 9223371938561302619
+  },
+  "T1": {
+   "blocks": 9,
+   "hits": 0,
+   "values": 6918
+  },
+  "gate": {
+   "blocks": 7,
+   "hits": 0,
+   "values": 119
+  },
+  "pilot_frozen": {
+   "blocks": 4,
+   "note": "Pilot starts/audits and confirmation reserved blocks partition/disjoint by design; self-hits in per-block records are expected. Roster seeds hit no pilot seed and are a prefix of the confirmation reservation.",
+   "roster_seed_hits": 0,
+   "values": 5313
+  }
+ },
+ "notes": [
+  "All 110 published registry entries from a4_seed_roster._registry_entries() were checked; zero hits for the 329 roster starts, 3,290 roster audit seeds, the 427 reserved confirmation starts and the 4,270 reserved confirmation audit seeds.",
+  "Extended blocks cover pilot/frozen blocks, LeadingOnes, A5, gate, C1 and T1 published seed namespaces; zero hits.",
+  "sweep2/t1_tasl/g5_tasl.py has a coarse instance-seed guard RESERVED entry (9001, 10**9, \"exam\"); it is not a published seed namespace (the published exam namespace is 9001-9303) and applies only to the 12 G.5 instance seeds 5101-5112. It is recorded here for transparency and not treated as a published block."
+ ],
+ "pilot_overlap": {
+  "confirmation_reserved_audits_in_pilot_audits": 0,
+  "confirmation_reserved_starts_in_pilot_starts": 0,
+  "note": "The 11200001-11204830 block was the single audit reserve; pilot audits use its first 560 seeds (11200001-11200560) and the confirmation audit reservation uses 11200561-11204830. The roster audit seeds 11200561-11203850 are a prefix of the confirmation reservation by design.",
+  "roster_audits_in_confirmation_reserved_audits": 3290,
+  "roster_audits_in_pilot_audits": 0,
+  "roster_audits_in_pilot_starts": 0,
+  "roster_starts_in_confirmation_reserved_starts": 329,
+  "roster_starts_in_pilot_audits": 0,
+  "roster_starts_in_pilot_starts": 0
+ },
+ "prepared_utc": "2026-12-18T04:03:25Z",
+ "registry_scan": {
+  "entries": 110,
+  "hits": 0,
+  "names": [
+   "D3 declared instance",
+   "D3 declared smoke",
+   "D3 declared smoke_replicate",
+   "D3 declared replicate",
+   "D3 declared audit",
+   "D3 reserved: sweep 1 and sweep 2 instance seeds = P3 T0 split universe (e1b_collect._instance_seed, k = 0..17)",
+   "D3 reserved: T1 G.5 instance seeds = P3 T1 split universe (r1/c3/p3_split.py T1_SEEDS)",
+   "D3 reserved: B.2 audit seeds, label 7001-7005 and evaluation 7006-7010 (r1/c3/audit.py DEFAULT_SEEDS)",
+   "D3 reserved: exam instance and audit seeds (r1/exam/namespace.py; sweep2/s2_c3b_lib.py EXAM_SEED_BLOCK 9001-9303)",
+   "D3 reserved: G.1b proposed training-seed block (RUNBOOK G.1b; sweep2/s2_c3b_lib.py G1B_SEED_BLOCK)",
+   "D3 reserved: D21 noise floors, train seeds (r1/noise/e1_noise_floor.py SEED_BASE; g1b note: 30 seeds)",
+   "D3 reserved: D21 noise floors, split seeds",
+   "D3 reserved: D21 noise floors, joint seeds",
+   "D3 reserved: G.4 pilot instance seeds (authorizations/g4_t1_tasl_20261122.md)",
+   "D3 reserved: E1b audit seeds (r1/headroom/e1b_collect.py AUDIT_SEED_BASE; R1-E1B-RERUN2)",
+   "D3 reserved: S2-C3b prompt-measurement seeds (sweep2/s2_c3b_lib.py PROMPT_MEASUREMENT_SEEDS)",
+   "D3 reserved: Track S instance blocks (r1/tracks/collect.py INSTANCE_SEED_BLOCKS on trackS-ops-20261030)",
+   "D3 reserved: Track S audit blocks (r1/tracks/collect.py AUDIT_SEED_BASES)",
+   "D3 reserved: engineering smoke seeds (r1/e2e.py 999)",
+   "D3 reserved: supplementary screening measurement (R1-SCREEN-MEASURE; r1/noise/screen_design.py on mac-screen-measure-20261123)",
+   "D3 verify seeds (20000 + 10*budget_index + pair_index)",
+   "D3c declared instance:mlab_cifar10",
+   "D3c declared instance:mlgym_fmnist",
+   "D3c declared instance:mlgym_breakout_minatar",
+   "D3c declared audit",
+   "D3c declared verify",
+   "D3c declared smoke_instance:mlgym_fmnist",
+   "D3c declared smoke_verify",
+   "Paper C registry/extension: paper_b:rng_key_11",
+   "Paper C registry/extension: paper_b:node_default_seed",
+   "Paper C registry/extension: paper_b:rng_key_77",
+   "Paper C registry/extension: paper_b:rng_key_78",
+   "Paper C registry/extension: paper_b:e1b_instances",
+   "Paper C registry/extension: paper_b:rng_key_777",
+   "Paper C registry/extension: paper_b:e2e_worker_seed_999",
+   "Paper C registry/extension: paper_b:rng_key_999",
+   "Paper C registry/extension: paper_b:rng_key_1000",
+   "Paper C registry/extension: paper_b:noise_floor_train",
+   "Paper C registry/extension: paper_b:rng_key_1234",
+   "Paper C registry/extension: paper_b:noise_floor_split",
+   "Paper C registry/extension: paper_b:noise_floor_joint",
+   "Paper C registry/extension: paper_b:e1b_leaf_audits",
+   "Paper C registry/extension: paper_b:c3_audits",
+   "Paper C registry/extension: paper_b:trackg_g1b_audits",
+   "Paper C registry/extension: paper_b:rng_key_9000",
+   "Paper C registry/extension: paper_b:exam_instances",
+   "Paper C registry/extension: paper_b:rng_key_9100",
+   "Paper C registry/extension: paper_b:exam_audits",
+   "Paper C registry/extension: paper_b:rng_key_20000",
+   "Paper C registry/extension: paper_b:tracks_instances_S0.4",
+   "Paper C registry/extension: paper_b:tracks_instances_tune",
+   "Paper C registry/extension: paper_b:tracks_instances_S0.5",
+   "Paper C registry/extension: paper_b:tracks_instances_S3",
+   "Paper C registry/extension: paper_b:tracks_instances_campaign",
+   "Paper C registry/extension: paper_b:tracks_audits_legacy",
+   "Paper C registry/extension: paper_b:tracks_selection_key",
+   "Paper C registry/extension: paper_b:tracks_instances_synthetic",
+   "Paper C registry/extension: paper_b:tracks_s11_factorial",
+   "Paper C registry/extension: paper_b:tracks_instances_fixture",
+   "Paper C registry/extension: paper_b:tracks_audits_S0.4",
+   "Paper C registry/extension: paper_b:tracks_audits_S0.5",
+   "Paper C registry/extension: paper_b:tracks_audits_tune",
+   "Paper C registry/extension: paper_b:tracks_audits_S3",
+   "Paper C registry/extension: paper_b:tracks_audits_campaign",
+   "Paper C registry/extension: paper_b:tracks_audits_synthetic",
+   "Paper C registry/extension: paper_b:tracks_audits_fixture",
+   "Paper C registry/extension: paper_b:tracks_oracle_select",
+   "Paper C registry/extension: paper_b:tracks_oracle_eval",
+   "Paper C registry/extension: paper_b:rng_key_20261012",
+   "Paper C registry/extension: paper_b:rng_key_20261019",
+   "Paper C registry/extension: paper_b:rng_key_20261026",
+   "Paper C registry/extension: paper_b:rng_key_20261029",
+   "Paper C registry/extension: paper_b:rng_key_20261107",
+   "Paper C registry/extension: paper_c:paperc_instances",
+   "Paper C registry/extension: paper_c:paperc_rng_keys",
+   "Paper C registry/extension: paper_c:paperc_train_seeds",
+   "Paper C registry/extension: paper_c:paperc_audits",
+   "Paper C registry/extension: paper_c:paperc_guarded_first_instances",
+   "Paper C registry/extension: extension:digits_continuation_key",
+   "Paper C registry/extension: extension:digits_e2_audits",
+   "Paper C registry/extension: extension:digits_e2_bootstrap",
+   "Paper C registry/extension: extension:digits_e2_roots",
+   "Paper C registry/extension: extension:digits_fork_draw_key",
+   "Paper C registry/extension: extension:digits_later_development",
+   "Paper C registry/extension: extension:digits_prospective_audits",
+   "Paper C registry/extension: extension:digits_prospective_roots",
+   "Paper C registry/extension: extension:digits_restore_key",
+   "Paper C registry/extension: extension:measure_a_audits",
+   "Paper C registry/extension: extension:measure_b_audits",
+   "Paper C registry/extension: extension:measure_b_roots",
+   "Paper C registry/extension: claim:esyn_rng_root:value",
+   "Paper C registry/extension: claim:esyn_rng_root:p3_decomposition",
+   "Paper C registry/extension: claim:esyn_rng_root:p3_evaluation",
+   "Paper C registry/extension: claim:esyn_rng_root:p3_selection",
+   "Paper C registry/extension: claim:esyn_rng_root:p4_dev",
+   "Paper C registry/extension: claim:esyn_rng_root:p4_test",
+   "Paper C registry/extension: claim:esyn_rng_root:p8_dev",
+   "Paper C registry/extension: claim:esyn_rng_root:p8_test",
+   "Paper C registry/extension: claim:esyn_rng_root:p9_dev",
+   "Paper C registry/extension: claim:esyn_rng_root:p9_test",
+   "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "Paper C registry/extension: claim:esyn_decision_uniforms:value",
+   "Paper C registry/extension: claim:esyn_fork_design:value",
+   "Paper C registry/extension: claim:analysis_resampling:value",
+   "Paper C registry/extension: claim:ope_behaviour_components:value",
+   "Paper C registry/extension: claim:ope_fqe_fit:value",
+   "Paper C registry/extension: claim:learner_behaviour_components:value",
+   "Paper C registry/extension: claim:learner_cpu_fit:value",
+   "Paper C registry/extension: claim:power_pipeline:value",
+   "LeadingOnes B v1.1 stage seed ledger floor"
+  ],
+  "rows": [
+   {
+    "kind": "set",
+    "name": "D3 declared instance",
+    "summary": [
+     6201,
+     6218,
+     18
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3 declared smoke",
+    "summary": [
+     6301,
+     6302,
+     2
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3 declared smoke_replicate",
+    "summary": [
+     6311,
+     6329,
+     18
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3 declared replicate",
+    "summary": [
+     6501,
+     6679,
+     162
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3 declared audit",
+    "summary": [
+     6701,
+     6880,
+     180
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3 reserved: sweep 1 and sweep 2 instance seeds = P3 T0 split universe (e1b_collect._instance_seed, k = 0..17)",
+    "summary": [
+     100,
+     275,
+     90
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: T1 G.5 instance seeds = P3 T1 split universe (r1/c3/p3_split.py T1_SEEDS)",
+    "summary": [
+     5101,
+     5112,
+     12
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: B.2 audit seeds, label 7001-7005 and evaluation 7006-7010 (r1/c3/audit.py DEFAULT_SEEDS)",
+    "summary": [
+     7001,
+     7010,
+     10
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: exam instance and audit seeds (r1/exam/namespace.py; sweep2/s2_c3b_lib.py EXAM_SEED_BLOCK 9001-9303)",
+    "summary": [
+     9001,
+     9303,
+     303
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: G.1b proposed training-seed block (RUNBOOK G.1b; sweep2/s2_c3b_lib.py G1B_SEED_BLOCK)",
+    "summary": [
+     8001,
+     8010,
+     10
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: D21 noise floors, train seeds (r1/noise/e1_noise_floor.py SEED_BASE; g1b note: 30 seeds)",
+    "summary": [
+     1001,
+     1030,
+     30
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: D21 noise floors, split seeds",
+    "summary": [
+     2001,
+     2030,
+     30
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: D21 noise floors, joint seeds",
+    "summary": [
+     3001,
+     3030,
+     30
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: G.4 pilot instance seeds (authorizations/g4_t1_tasl_20261122.md)",
+    "summary": [
+     4001,
+     4003,
+     3
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: E1b audit seeds (r1/headroom/e1b_collect.py AUDIT_SEED_BASE; R1-E1B-RERUN2)",
+    "summary": [
+     5001,
+     5006,
+     6
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: S2-C3b prompt-measurement seeds (sweep2/s2_c3b_lib.py PROMPT_MEASUREMENT_SEEDS)",
+    "summary": [
+     6101,
+     6108,
+     8
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: Track S instance blocks (r1/tracks/collect.py INSTANCE_SEED_BLOCKS on trackS-ops-20261030)",
+    "summary": [
+     30000,
+     39999,
+     10000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: Track S audit blocks (r1/tracks/collect.py AUDIT_SEED_BASES)",
+    "summary": [
+     100000,
+     799999,
+     700000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: engineering smoke seeds (r1/e2e.py 999)",
+    "summary": [
+     999,
+     999,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 reserved: supplementary screening measurement (R1-SCREEN-MEASURE; r1/noise/screen_design.py on mac-screen-measure-20261123)",
+    "summary": [
+     3301,
+     3420,
+     120
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "D3 verify seeds (20000 + 10*budget_index + pair_index)",
+    "summary": [
+     20010,
+     20801,
+     792
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3c declared instance:mlab_cifar10",
+    "summary": [
+     71001,
+     71012,
+     12
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3c declared instance:mlgym_fmnist",
+    "summary": [
+     71013,
+     71024,
+     12
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3c declared instance:mlgym_breakout_minatar",
+    "summary": [
+     71025,
+     71036,
+     12
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3c declared audit",
+    "summary": [
+     72001,
+     72360,
+     360
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3c declared verify",
+    "summary": [
+     73001,
+     78760,
+     5760
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3c declared smoke_instance:mlgym_fmnist",
+    "summary": [
+     79001,
+     79002,
+     2
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "set",
+    "name": "D3c declared smoke_verify",
+    "summary": [
+     79201,
+     79520,
+     320
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_11",
+    "summary": [
+     11,
+     11,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:node_default_seed",
+    "summary": [
+     42,
+     42,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_77",
+    "summary": [
+     77,
+     77,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_78",
+    "summary": [
+     78,
+     78,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:e1b_instances",
+    "summary": [
+     100,
+     996,
+     897
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_777",
+    "summary": [
+     777,
+     777,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:e2e_worker_seed_999",
+    "summary": [
+     999,
+     999,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_999",
+    "summary": [
+     999,
+     999,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_1000",
+    "summary": [
+     1000,
+     1000,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:noise_floor_train",
+    "summary": [
+     1001,
+     2000,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_1234",
+    "summary": [
+     1234,
+     1234,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:noise_floor_split",
+    "summary": [
+     2001,
+     3000,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:noise_floor_joint",
+    "summary": [
+     3001,
+     4000,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:e1b_leaf_audits",
+    "summary": [
+     5001,
+     6000,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:c3_audits",
+    "summary": [
+     7001,
+     7010,
+     10
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:trackg_g1b_audits",
+    "summary": [
+     8001,
+     8010,
+     10
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_9000",
+    "summary": [
+     9000,
+     9000,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:exam_instances",
+    "summary": [
+     9001,
+     9099,
+     99
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_9100",
+    "summary": [
+     9100,
+     9100,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:exam_audits",
+    "summary": [
+     9101,
+     9299,
+     199
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_20000",
+    "summary": [
+     20000,
+     20000,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_instances_S0.4",
+    "summary": [
+     30000,
+     30249,
+     250
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_instances_tune",
+    "summary": [
+     30250,
+     30499,
+     250
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_instances_S0.5",
+    "summary": [
+     30500,
+     30999,
+     500
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_instances_S3",
+    "summary": [
+     31000,
+     31999,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_instances_campaign",
+    "summary": [
+     32000,
+     32999,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_audits_legacy",
+    "summary": [
+     33001,
+     34999,
+     1999
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_selection_key",
+    "summary": [
+     35001,
+     35001,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_instances_synthetic",
+    "summary": [
+     36000,
+     36999,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_s11_factorial",
+    "summary": [
+     37001,
+     37030,
+     30
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_instances_fixture",
+    "summary": [
+     39000,
+     39999,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_audits_S0.4",
+    "summary": [
+     100000,
+     199999,
+     100000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_audits_S0.5",
+    "summary": [
+     200000,
+     299999,
+     100000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_audits_tune",
+    "summary": [
+     300000,
+     399999,
+     100000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_audits_S3",
+    "summary": [
+     400000,
+     499999,
+     100000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_audits_campaign",
+    "summary": [
+     500000,
+     599999,
+     100000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_audits_synthetic",
+    "summary": [
+     600000,
+     699999,
+     100000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_audits_fixture",
+    "summary": [
+     700000,
+     799999,
+     100000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_oracle_select",
+    "summary": [
+     1000000,
+     1999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:tracks_oracle_eval",
+    "summary": [
+     2000000,
+     2999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_20261012",
+    "summary": [
+     20261012,
+     20261012,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_20261019",
+    "summary": [
+     20261019,
+     20261019,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_20261026",
+    "summary": [
+     20261026,
+     20261026,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_20261029",
+    "summary": [
+     20261029,
+     20261029,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_b:rng_key_20261107",
+    "summary": [
+     20261107,
+     20261107,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_c:paperc_instances",
+    "summary": [
+     50000,
+     59999,
+     10000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_c:paperc_rng_keys",
+    "summary": [
+     60000,
+     60999,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_c:paperc_train_seeds",
+    "summary": [
+     61000,
+     61999,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_c:paperc_audits",
+    "summary": [
+     10000000,
+     10999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: paper_c:paperc_guarded_first_instances",
+    "summary": [
+     62000,
+     62011,
+     12
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:digits_continuation_key",
+    "summary": [
+     60113,
+     60113,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:digits_e2_audits",
+    "summary": [
+     10500000,
+     10559999,
+     60000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:digits_e2_bootstrap",
+    "summary": [
+     61111,
+     61111,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:digits_e2_roots",
+    "summary": [
+     54000,
+     54059,
+     60
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:digits_fork_draw_key",
+    "summary": [
+     60112,
+     60112,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:digits_later_development",
+    "summary": [
+     54100,
+     55999,
+     1900
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:digits_prospective_audits",
+    "summary": [
+     10600000,
+     10609999,
+     10000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:digits_prospective_roots",
+    "summary": [
+     58000,
+     58999,
+     1000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:digits_restore_key",
+    "summary": [
+     60111,
+     60111,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:measure_a_audits",
+    "summary": [
+     10900000,
+     10900719,
+     720
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:measure_b_audits",
+    "summary": [
+     10901000,
+     10901119,
+     120
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: extension:measure_b_roots",
+    "summary": [
+     62000,
+     62011,
+     12
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:value",
+    "summary": [
+     60001,
+     60001,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:p3_decomposition",
+    "summary": [
+     3000000,
+     3999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:p3_evaluation",
+    "summary": [
+     2000000,
+     2999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:p3_selection",
+    "summary": [
+     1000000,
+     1999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:p4_dev",
+    "summary": [
+     4000000,
+     4999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:p4_test",
+    "summary": [
+     5000000,
+     5999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:p8_dev",
+    "summary": [
+     6000000,
+     6999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:p8_test",
+    "summary": [
+     7000000,
+     7999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:p9_dev",
+    "summary": [
+     8000000,
+     8999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:p9_test",
+    "summary": [
+     9000000,
+     9999999,
+     1000000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+    "summary": [
+     0,
+     9999,
+     10000
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_decision_uniforms:value",
+    "summary": [
+     60002,
+     60002,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:esyn_fork_design:value",
+    "summary": [
+     60003,
+     60003,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:analysis_resampling:value",
+    "summary": [
+     61001,
+     61001,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:ope_behaviour_components:value",
+    "summary": [
+     60004,
+     60004,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:ope_fqe_fit:value",
+    "summary": [
+     61002,
+     61002,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:learner_behaviour_components:value",
+    "summary": [
+     60005,
+     60005,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:learner_cpu_fit:value",
+    "summary": [
+     61003,
+     61003,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "halfopen",
+    "name": "Paper C registry/extension: claim:power_pipeline:value",
+    "summary": [
+     61004,
+     61004,
+     1
+    ],
+    "target_hits": 0
+   },
+   {
+    "kind": "closed",
+    "name": "LeadingOnes B v1.1 stage seed ledger floor",
+    "summary": [
+     98293473189,
+     9223372036854775807,
+     9223371938561302619
+    ],
+    "target_hits": 0
+   }
+  ],
+  "source": "r1.c3.a4_seed_roster._registry_entries() at origin/main 18d745b3a",
+  "target_seeds_checked": 4697,
+  "verdict": "PASS"
+ },
+ "roster": {
+  "arms": [
+   "F",
+   "X",
+   "L"
+  ],
+  "audit_block": [
+   11200561,
+   11203850
+  ],
+  "audit_k": 10,
+  "audit_seeds": 3290,
+  "byte_equal_to_compute_58": true,
+  "compute_59_roster_file_sha256": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+  "file": "reports/20261218-58-a4-confirmation-packet/roster.json",
+  "file_sha256": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+  "n": 329,
+  "reserved_audit_block": [
+   11200561,
+   11204830
+  ],
+  "reserved_start_block": [
+   11100001,
+   11100427
+  ],
+  "roster_sha256": "604e0ba9e085750991c538d853f657070c1fc728f6f9cacccca43048d1327c59",
+  "start_block": [
+   11100001,
+   11100329
+  ],
+  "starts": 329,
+  "starts_per_task": 47
+ },
+ "schema": "paperb_a4_confirmation_roster_scan/v1",
+ "validate_n": [
+  {
+   "accepted": true,
+   "input": 329,
+   "value": 329
+  },
+  {
+   "accepted": true,
+   "input": 112,
+   "value": 112
+  },
+  {
+   "accepted": true,
+   "input": 427,
+   "value": 427
+  },
+  {
+   "accepted": false,
+   "error": "N must be divisible by 7 for equal starts per task, got 328",
+   "input": 328
+  },
+  {
+   "accepted": false,
+   "error": "N must be divisible by 7 for equal starts per task, got 330",
+   "input": 330
+  },
+  {
+   "accepted": false,
+   "error": "N must lie in [112, 427], got 111",
+   "input": 111
+  },
+  {
+   "accepted": false,
+   "error": "N must lie in [112, 427], got 428",
+   "input": 428
+  },
+  {
+   "accepted": false,
+   "error": "N must be an integer",
+   "input": 329.0
+  },
+  {
+   "accepted": false,
+   "error": "N must be an integer",
+   "input": true
+  }
+ ]
+}
