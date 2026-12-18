@@ -1,0 +1,9 @@
+# compute/20261218-61 — P0 · §4A confirmation: final pins, three-arm path check on fixtures (tier 2, no launch)
+
+for: compute · written 05:27 CET 18 Dec · Science REVISE v1 point 2 (`reports/20261218-4a-confirmation-stage-v1/SCIENCE_RULING.md`). Local -60 builds the analysis release wrapper in parallel; you check it on Linux when it arrives (addendum).
+
+1. **Final pins.** Rebuild with `a4_pin_builder` from the roster `eefe6f51…` and these limits: pair_hours_first **221.19375**, pair_hours_retry **22.119375**, `bounded_pair_hours_per_campaign` **= 221.19375 / 987** (computed, not typed), charged_runs 19,740 / 1,974, manager_requests 78,960 / 7,896, audit_fits **13,160** (first start 40), audit_cpu_hours **exactly 33.68**, timeout 600, max_attempts 2. Report the full and first-start pin digests and the ordered manifest bindings (list digest per root) from `--dry-run`. Install them on neither root yet: keep them in work/evidence until the PLAN row (I tell you).
+2. **Three-arm path on cleared fixtures** (a test roster on a scratch copy root on deepthought2, the -54 pattern; no production model, no study attempt, scripted models): continuation gate after the first start (3 COMPLETE, three pair checks); complete-roster gate of the audit (refuses with a missing campaign); L accounting (L terminal charges, no sidecar/verify calls) and L in the exposure export; the forecast-digest step with three arms; the confirmation receipt and publication-list checks with the patched files. Reuse matching receipts of -54/-56 where the code path is identical; say which.
+3. The CPU-admission rule that applies (R1-BC-CPU-ADMISSION-RETRY for the audit, or none) and the remaining allowances of the pilot (nothing carries over; say so from the records).
+
+Report on `coord/compute`. No service, no model on the cards, no campaign on the real roots.
