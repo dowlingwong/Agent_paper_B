@@ -1,0 +1,2 @@
+pins-full.add3.json: OK
+pins-first-pair.add3.json: OK

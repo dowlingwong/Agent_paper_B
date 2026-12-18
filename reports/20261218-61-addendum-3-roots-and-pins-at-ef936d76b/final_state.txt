@@ -1,0 +1,35 @@
+### deepthought2 root A final state 2026-12-18T06:41:54Z
+deepthought2
+tmux:
+no server running on /tmp/tmux-12100/default
+condor_q dwong:
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+src_head:
+ef936d76b7be9adf4d9d3a13a8506172dee6be8f
+src_status:
+pins_on_root:
+ls: cannot access '/var/tmp/pbc-20261218-59-a4c/pins*': No such file or directory
+deployed_sha:
+de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c  /var/tmp/pbc-20261218-59-a4c/a4_job.py
+978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01  /var/tmp/pbc-20261218-59-a4c/a4_start_check.py
+0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9  /var/tmp/pbc-20261218-59-a4c/launch_wrapper.py
+ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198  /var/tmp/pbc-20261218-59-a4c/lease_runner.py
+
+### deepthought root B final state 2026-12-18T06:41:57Z
+deepthought
+tmux:
+no server running on /tmp/tmux-12100/default
+condor_q dwong:
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+src_head:
+ef936d76b7be9adf4d9d3a13a8506172dee6be8f
+src_status:
+pins_on_root:
+ls: cannot access '/var/tmp/pbc-20261218-59-a4c/pins*': No such file or directory
+deployed_sha:
+de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c  /var/tmp/pbc-20261218-59-a4c/a4_job.py
+978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01  /var/tmp/pbc-20261218-59-a4c/a4_start_check.py
+0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9  /var/tmp/pbc-20261218-59-a4c/launch_wrapper.py
+ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198  /var/tmp/pbc-20261218-59-a4c/lease_runner.py

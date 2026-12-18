@@ -1,0 +1,4 @@
+  File "<stdin>", line 6
+    log "DIFF_NAMES_OK"
+        ^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax

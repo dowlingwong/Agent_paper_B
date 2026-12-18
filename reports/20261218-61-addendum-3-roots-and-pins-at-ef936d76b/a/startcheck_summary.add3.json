@@ -1,0 +1,20 @@
+{
+ "first": {
+  "free_bytes": 593769377792,
+  "free_entries": 491173369,
+  "pass": true,
+  "remaining_audit_fits": 40,
+  "remaining_campaigns": 3,
+  "required_free_bytes": 5809000,
+  "required_free_entries": 1190
+ },
+ "full": {
+  "free_bytes": 593769426944,
+  "free_entries": 491173372,
+  "pass": true,
+  "remaining_audit_fits": 13160,
+  "remaining_campaigns": 987,
+  "required_free_bytes": 1911160390,
+  "required_free_entries": 391370
+ }
+}

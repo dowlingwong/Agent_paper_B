@@ -1,0 +1,152 @@
+{
+ "first": {
+  "admissible": 3,
+  "audit_fits": 40,
+  "bounded_pair_hours_per_campaign": 0.22410714285714284,
+  "code_commit": "ef936d76b7be9adf4d9d3a13a8506172dee6be8f",
+  "diff_field_paths": [
+   "code_commit",
+   "durable_root_storage.checked_utc",
+   "durable_root_storage.free_bytes",
+   "durable_root_storage.free_entries",
+   "storage.checked_utc",
+   "storage.free_bytes",
+   "storage.free_entries"
+  ],
+  "diff_fields": [
+   {
+    "new": "ef936d76b7be9adf4d9d3a13a8506172dee6be8f",
+    "old": "18d745b3a59b97f127e8bbd3045a2fde255e9e91",
+    "path": "code_commit"
+   },
+   {
+    "new": "2026-12-18T06:39:29Z",
+    "old": "2026-12-18T04:32:22Z",
+    "path": "durable_root_storage.checked_utc"
+   },
+   {
+    "new": 593770143744,
+    "old": 594288861184,
+    "path": "durable_root_storage.free_bytes"
+   },
+   {
+    "new": 491173387,
+    "old": 491224687,
+    "path": "durable_root_storage.free_entries"
+   },
+   {
+    "new": "2026-12-18T06:39:29Z",
+    "old": "2026-12-18T04:32:22Z",
+    "path": "storage.checked_utc"
+   },
+   {
+    "new": 593770143744,
+    "old": 594288861184,
+    "path": "storage.free_bytes"
+   },
+   {
+    "new": 491173387,
+    "old": 491224687,
+    "path": "storage.free_entries"
+   }
+  ],
+  "first_pair": [
+   "digits_mlp__s11100001:F",
+   "digits_mlp__s11100001:L",
+   "digits_mlp__s11100001:X"
+  ],
+  "limits": {
+   "audit_cpu_hours": 33.68,
+   "audit_fits": 40,
+   "bounded_pair_hours_per_campaign": 0.22410714285714284,
+   "charged_runs_first": 19740,
+   "charged_runs_retry": 1974,
+   "manager_request_timeout_s": 600.0,
+   "manager_requests_first": 78960,
+   "manager_requests_retry": 7896,
+   "max_attempts": 2,
+   "pair_hours_first": 221.19375,
+   "pair_hours_retry": 22.119375
+  },
+  "old_code_commit": "18d745b3a59b97f127e8bbd3045a2fde255e9e91",
+  "old_pins_sha256": "ef4dabf81329b88269be8149e5e4dcd816ef476294c33d7ac9171d69721ee064",
+  "pins_sha256": "fd6704a81a38ad720b79198730c876259e77dd4634bdcc5b17655cc000132cc8",
+  "seed_registry_sha256": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+  "valid": true
+ },
+ "full": {
+  "admissible": 987,
+  "audit_fits": 13160,
+  "bounded_pair_hours_per_campaign": 0.22410714285714284,
+  "code_commit": "ef936d76b7be9adf4d9d3a13a8506172dee6be8f",
+  "diff_field_paths": [
+   "code_commit",
+   "durable_root_storage.checked_utc",
+   "durable_root_storage.free_bytes",
+   "durable_root_storage.free_entries",
+   "storage.checked_utc",
+   "storage.free_bytes",
+   "storage.free_entries"
+  ],
+  "diff_fields": [
+   {
+    "new": "ef936d76b7be9adf4d9d3a13a8506172dee6be8f",
+    "old": "18d745b3a59b97f127e8bbd3045a2fde255e9e91",
+    "path": "code_commit"
+   },
+   {
+    "new": "2026-12-18T06:39:29Z",
+    "old": "2026-12-18T04:32:22Z",
+    "path": "durable_root_storage.checked_utc"
+   },
+   {
+    "new": 593770143744,
+    "old": 594288861184,
+    "path": "durable_root_storage.free_bytes"
+   },
+   {
+    "new": 491173387,
+    "old": 491224687,
+    "path": "durable_root_storage.free_entries"
+   },
+   {
+    "new": "2026-12-18T06:39:29Z",
+    "old": "2026-12-18T04:32:22Z",
+    "path": "storage.checked_utc"
+   },
+   {
+    "new": 593770143744,
+    "old": 594288861184,
+    "path": "storage.free_bytes"
+   },
+   {
+    "new": 491173387,
+    "old": 491224687,
+    "path": "storage.free_entries"
+   }
+  ],
+  "first_pair": [
+   "digits_mlp__s11100001:F",
+   "digits_mlp__s11100001:L",
+   "digits_mlp__s11100001:X"
+  ],
+  "limits": {
+   "audit_cpu_hours": 33.68,
+   "audit_fits": 13160,
+   "bounded_pair_hours_per_campaign": 0.22410714285714284,
+   "charged_runs_first": 19740,
+   "charged_runs_retry": 1974,
+   "manager_request_timeout_s": 600.0,
+   "manager_requests_first": 78960,
+   "manager_requests_retry": 7896,
+   "max_attempts": 2,
+   "pair_hours_first": 221.19375,
+   "pair_hours_retry": 22.119375
+  },
+  "old_code_commit": "18d745b3a59b97f127e8bbd3045a2fde255e9e91",
+  "old_pins_sha256": "b96c3b1b22563428ca78eba3db06f6b492e5f3c97d3d49d54cff1167f35bfb33",
+  "pins_sha256": "d48f3b1580c97dcce451c911ff186432e197bc9a516a283fd5166849093c6214",
+  "seed_registry_sha256": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+  "valid": true
+ }
+}
