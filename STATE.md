@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**18 Dec 04:31 — the one audit COMPLETE (Compute 32d3efa4b): 1,680 of 1,680 fits, 0 failures, 0.37 of 4.3 CPU-h, copy verified. Seal published `3d09b984a0539133166a8423f5b1d6573adb5e10:reports/20261218-55-a4-audit-b/audit-seal.json`. Summary step released (-55 addendum 3).** Handled tips: compute 32d3efa4b, local 9bccd606c, writer ee14327b9, infra daae4aca4.
+
 **18 Dec 03:52 — final copy list accepted (Compute ba7756ed2: 8,374 entries, both roots verified, 56 pairs). Audit released once as `pbc-20261217-55-audit-b` (-55 addendum 2) after a full pre-start check.** Handled tips: compute ba7756ed2, local 9bccd606c, writer ee14327b9, infra daae4aca4.
 
 **18 Dec 03:48 — Science ACCEPT amendment 2 (c3759bfb…): the refused start did not use the single audit. PLAN row R1-B-4A-VARIANCE-PILOT-A2 on main 5e10854c6, D8 ok.** Next: Compute's finalize report → my check of all pre-start conditions named in the handoff → release `pbc-20261217-55-audit-b` once. Handled tips: compute c082bd392, local 9bccd606c, writer ee14327b9, infra daae4aca4.
