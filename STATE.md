@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**18 Dec 08:59 — Compute -61 addendum 4 B (7e8d70f77) accepted: roots at e968cc0e5, pins 199b9e76… / 28c0a90b…, manifests A cbc46ea5…/23adf92f…, B b33d0911…/c4f5725d…. Local -62 (3bb7b8441) accepted: nine proof checks hold, no number mismatch in abstract and introduction. Stage v3 to Science.** Handled tips: compute 7e8d70f77, local 3bb7b8441, writer 052053ba1, infra daae4aca4.
+
 **18 Dec 08:54 — wrapper with Science v2 fixes merged: main e968cc0e5 (suite 0 new failures, D8 ok). Compute -61 addendum 4 part B: roots and pins at e968cc0e5.** Handled tips: compute 5188740c5, local bc49846e6, writer 052053ba1, infra daae4aca4.
 
 **18 Dec 08:29 — Compute -61 addendum 4 (5188740c5) accepted: changed wrapper cases on Linux at full scale (987 campaigns, 988 attempts) 41 + 10 checks pass; three setup attempts were blocked by `/work` NFS stalls on deepthought2 (kept). Writer -22 (052053ba1) published: manuscript main 2e94972ef (proof checklist, number sources). Local -62 issued (run the proof checks independently).** Waiting: suite on e968cc0e5. Handled tips: compute 5188740c5, local bc49846e6, writer 052053ba1, infra daae4aca4.
