@@ -1,0 +1,17 @@
+{
+ "checked_utc": "2026-12-18T07:57:41Z",
+ "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/work/dwong/pbc-20261218-59-a4c/campaign-copy\"); print(s.f_bavail*s.f_frsize)'",
+ "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/work/dwong/pbc-20261218-59-a4c/campaign-copy\"); print(s.f_favail)'",
+ "free_bytes": 15884877824,
+ "free_entries": 31023895,
+ "multiplier": 2,
+ "pass": true,
+ "remaining_audit_fits": 40,
+ "remaining_campaigns": 3,
+ "remaining_need_bytes": 2904500,
+ "remaining_need_entries": 595,
+ "required_free_bytes": 5809000,
+ "required_free_entries": 1190,
+ "root": "/work/dwong/pbc-20261218-59-a4c/campaign-copy",
+ "schema": "paperb_a4_storage_start_check/v1"
+}

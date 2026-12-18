@@ -1,0 +1,71 @@
+{
+ "admissible_count": 987,
+ "arms": [
+  "F",
+  "L",
+  "X"
+ ],
+ "bindings": {
+  "donor_counts": {
+   "path": "/var/tmp/pbc-20261218-59-a4c/donor_counts_by_cell_and_fold.json",
+   "sha256": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4"
+  },
+  "folds": {
+   "path": "/var/tmp/pbc-20261218-59-a4c/folds.json",
+   "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+  },
+  "seed_registry": {
+   "path": "/var/tmp/pbc-20261218-59-a4c/roster.json",
+   "sha256": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49"
+  },
+  "x_model": {
+   "path": "/var/tmp/pbc-20261218-59-a4c/x_model.json",
+   "sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+  }
+ },
+ "first_pair_campaign_ids": [
+  "digits_mlp__s11100001:F",
+  "digits_mlp__s11100001:L",
+  "digits_mlp__s11100001:X"
+ ],
+ "launch_wrapper_sha256": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+ "lease_runner_sha256": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+ "limits_first_pair": {
+  "audit_cpu_hours": 33.68,
+  "audit_fits": 40,
+  "bounded_pair_hours_per_campaign": 0.22410714285714284,
+  "charged_runs_first": 19740,
+  "charged_runs_retry": 1974,
+  "manager_request_timeout_s": 600.0,
+  "manager_requests_first": 78960,
+  "manager_requests_retry": 7896,
+  "max_attempts": 2,
+  "pair_hours_first": 221.19375,
+  "pair_hours_retry": 22.119375
+ },
+ "limits_full": {
+  "audit_cpu_hours": 33.68,
+  "audit_fits": 13160,
+  "bounded_pair_hours_per_campaign": 0.22410714285714284,
+  "charged_runs_first": 19740,
+  "charged_runs_retry": 1974,
+  "manager_request_timeout_s": 600.0,
+  "manager_requests_first": 78960,
+  "manager_requests_retry": 7896,
+  "max_attempts": 2,
+  "pair_hours_first": 221.19375,
+  "pair_hours_retry": 22.119375
+ },
+ "out_first_pair": "/var/tmp/pbc-20261218-61-add4b-work-a/pins-first-pair.add4b.json",
+ "out_full": "/var/tmp/pbc-20261218-61-add4b-work-a/pins-full.add4b.json",
+ "pins_first_pair_sha256": "28c0a90ba59289f02ece14638e3d5b08575ec3ee65646a8f201126b80015e582",
+ "pins_full_sha256": "199b9e76077426ed766962d5e3007d2cc55efe4d2ce32eb12a552fec2defb4e6",
+ "roster_schema": "paperb_a4_confirmation_roster/v1",
+ "roster_sha256": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+ "schema": "paperb_a4_pin_build_summary/v1",
+ "starts": 329,
+ "written_sha256": {
+  "pins_first_pair": "28c0a90ba59289f02ece14638e3d5b08575ec3ee65646a8f201126b80015e582",
+  "pins_full": "199b9e76077426ed766962d5e3007d2cc55efe4d2ce32eb12a552fec2defb4e6"
+ }
+}

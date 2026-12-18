@@ -1,0 +1,103 @@
+=== 2026-12-18T07:56:39Z START host=deepthought2
+=== 2026-12-18T07:56:39Z FETCH_ORIGIN
+=== 2026-12-18T07:56:39Z DIFF_NAMES_OK
+=== 2026-12-18T07:56:39Z MOVE_SRC
+=== 2026-12-18T07:56:40Z SRC_AT_E968CC0E5_CLEAN
+=== 2026-12-18T07:56:40Z ENV_DELTA_CHECK
+=== 2026-12-18T07:56:40Z ENV_DELTA_OK
+=== 2026-12-18T07:56:40Z PIN_BUILD_ADD4B
+=== 2026-12-18T07:56:40Z PIN_BUILD_OK
+=== 2026-12-18T07:56:40Z VALIDATE_AND_DIFF
+=== 2026-12-18T07:56:41Z VALIDATE_AND_DIFF_OK
+=== 2026-12-18T07:56:41Z BATCH_DRY_RUN_ADD4B
+{
+ "first": {
+  "arms": {
+   "F": 1,
+   "L": 1,
+   "X": 1
+  },
+  "campaigns": 3,
+  "first_three": [
+   {
+    "arm": "F",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "abcecbf3db7a0f70772731617cbdf9e6a9a06aae8b809f59483bc767c5246f87",
+    "order": 0
+   },
+   {
+    "arm": "L",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "566334083eb8c8c540bc72c1b2476f0c2e95a9a69f71f94b046721540634de13",
+    "order": 1
+   },
+   {
+    "arm": "X",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "bb85607199ef63bc8bb5d7e79cf9d184f20cf4dc97fa3cbf266a627408ae2c7c",
+    "order": 2
+   }
+  ],
+  "manifest_digests_sha256": "23adf92fde843707528de1dc9db1de749f20360c6fe9f8790845ef5e1a280c26",
+  "manifests": 3,
+  "pins_sha256": "28c0a90ba59289f02ece14638e3d5b08575ec3ee65646a8f201126b80015e582",
+  "roster_sha256": "604e0ba9e085750991c538d853f657070c1fc728f6f9cacccca43048d1327c59"
+ },
+ "full": {
+  "arms": {
+   "F": 329,
+   "L": 329,
+   "X": 329
+  },
+  "campaigns": 987,
+  "first_three": [
+   {
+    "arm": "F",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "abcecbf3db7a0f70772731617cbdf9e6a9a06aae8b809f59483bc767c5246f87",
+    "order": 0
+   },
+   {
+    "arm": "L",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "566334083eb8c8c540bc72c1b2476f0c2e95a9a69f71f94b046721540634de13",
+    "order": 1
+   },
+   {
+    "arm": "X",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "bb85607199ef63bc8bb5d7e79cf9d184f20cf4dc97fa3cbf266a627408ae2c7c",
+    "order": 2
+   }
+  ],
+  "manifest_digests_sha256": "cbc46ea5595c1e868db889672de8b6da0c3a76a2f5d147b9d85acb7549316b31",
+  "manifests": 987,
+  "pins_sha256": "199b9e76077426ed766962d5e3007d2cc55efe4d2ce32eb12a552fec2defb4e6",
+  "roster_sha256": "604e0ba9e085750991c538d853f657070c1fc728f6f9cacccca43048d1327c59"
+ }
+}
+=== 2026-12-18T07:56:44Z DRYRUN_OK
+=== 2026-12-18T07:56:44Z START_CHECK_ADD4B
+{
+ "first": {
+  "free_bytes": 593421144064,
+  "free_entries": 491090827,
+  "pass": true,
+  "remaining_audit_fits": 40,
+  "remaining_campaigns": 3,
+  "required_free_bytes": 5809000,
+  "required_free_entries": 1190
+ },
+ "full": {
+  "free_bytes": 593421193216,
+  "free_entries": 491090830,
+  "pass": true,
+  "remaining_audit_fits": 13160,
+  "remaining_campaigns": 987,
+  "required_free_bytes": 1911160390,
+  "required_free_entries": 391370
+ }
+}
+=== 2026-12-18T07:56:44Z START_CHECK_OK
+=== 2026-12-18T07:56:44Z FINAL_STATE_CHECK
+=== 2026-12-18T07:56:44Z A_ADD4B_DONE

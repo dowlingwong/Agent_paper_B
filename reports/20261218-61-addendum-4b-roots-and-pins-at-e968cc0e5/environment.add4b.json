@@ -1,0 +1,417 @@
+{
+ "a4_pins": {
+  "sidecar": {
+   "expected_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+   "url": "http://127.0.0.1:18088"
+  }
+ },
+ "audit_data_caches": {
+  "tree_sha256": {
+   "openml_breast_w": "c07486003c351332ada3af669be284a94d929dba0568f7f6f87c2cd2ec0c623d",
+   "openml_climate": "20bae0312d3750efc45632fe893e7b6a2719a907e3bfad46b47af5b8ad900c96",
+   "openml_credit_approval": "f8560292acaba9713915f19307ea85c34d95c8a636463cef977bd134f6fa679a",
+   "openml_ionosphere": "d6c036c746ef15dccd56637c1fa166430612bb6c95bc133ba217b4b2b0239635",
+   "openml_sonar": "7946ab0063d6a627c59f3f9363a976377f7277fc4a02490a69a0517ca76f3cb3",
+   "openml_wdbc": "0050c06b866ce8663b4b91654274d381115341a63151639509ac2dc8cc55a2a1"
+  }
+ },
+ "audit_fit_accounting": {
+  "per_campaign_ceiling": 20,
+  "per_campaign_final_fits": 10,
+  "per_start_fits": 10
+ },
+ "audit_thread_vars": {
+  "MKL_NUM_THREADS": "1",
+  "NUMEXPR_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1"
+ },
+ "audit_worker": {
+  "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3",
+  "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+  "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
+  "worker_versions": {
+   "numpy": "2.4.4",
+   "pandas": "3.0.3",
+   "scikit-learn": "1.8.0",
+   "scipy": "1.17.1"
+  }
+ },
+ "code_commit": "e968cc0e555d6523a2ddc6740758e28b41d6cbe7",
+ "cpu_affinity": "80-87",
+ "cpu_affinity_list": [
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87
+ ],
+ "d3": {
+  "W": 20,
+  "a6_entered": false,
+  "approved": false,
+  "arms": [
+   "A3",
+   "A5"
+  ],
+  "campaign_model": "NVIDIA L40S",
+  "campaign_model_source": {
+   "path": "docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md"
+  },
+  "constants": {
+   "path": "docs/r1/reports/d3_g2_20261127/d3_constants.json"
+  },
+  "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+  "llm_cap": 80,
+  "memory_mode": "append_only_summary",
+  "nodes": [
+   "digits_mlp",
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "tabular_mlp"
+  ],
+  "noise": {
+   "path": "results/r1/noise/D28_REPAIR_20261027/summary.json"
+  },
+  "predeclaration": {
+   "path": "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md"
+  },
+  "proposer": {
+   "alias": "gemma4_31b",
+   "base_url": "http://127.0.0.1:18087/v1",
+   "model": "gemma4_31b",
+   "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+   "schema": "manager_proposal/v1",
+   "temperature": 0.2,
+   "thinking": false
+  },
+  "route": {
+   "account": "dwong",
+   "controller_environment": {
+    "interpreter_sha256": "f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108",
+    "note": "Controller environment: pinned anaconda interpreter with durable pydeps read in place at /ceph/dwong/pbc-20261216-16-a4/pydeps; launch wrapper applies and checks CPU set 80-87.",
+    "packages": {
+     "accelerate": "1.16.0",
+     "filelock": "3.13.1",
+     "httpx": "0.27.0",
+     "huggingface_hub": "1.33.0",
+     "numpy": "1.26.4",
+     "pandas": "2.2.2",
+     "peft": "0.22.0",
+     "psutil": "7.2.2",
+     "regex": "2026.12.10",
+     "requests": "2.32.3",
+     "safetensors": "0.8.0",
+     "scikit-learn": "1.5.1",
+     "scipy": "1.13.1",
+     "tokenizers": "0.23.1",
+     "torch": "2.5.1+cu121",
+     "transformers": "5.17.0"
+    },
+    "prefix": "/home/dwong/anaconda3",
+    "python": "/home/dwong/anaconda3/bin/python3",
+    "python_real": "/home/dwong/anaconda3/bin/python3.12",
+    "python_version": "3.12.2",
+    "role": "controller",
+    "site_packages_extra": "/ceph/dwong/pbc-20261216-16-a4/pydeps"
+   },
+   "cpu_affinity": "80-87",
+   "cpu_lease_path": null,
+   "driver": "570.211.01",
+   "environment": {
+    "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+    "interpreter_sha256": "ce20f82411f2b0ccdf3e2212ca62303519521d73d25178588f1a9c8d4935c866",
+    "note": "Worker environment: frozen venv read in place; launch wrapper puts it first on PATH, checks the interpreter and package versions, and verifies CPU affinity 80-87 in children.",
+    "packages": {
+     "numpy": "2.4.4",
+     "pandas": "3.0.3",
+     "scikit-learn": "1.8.0",
+     "scipy": "1.17.1"
+    },
+    "prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+    "python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
+    "python_real": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13",
+    "python_version": "3.13.15",
+    "role": "worker",
+    "site_packages_extra": "/ceph/dwong/pbc-20261216-16-a4/pydeps"
+   },
+   "host": "deepthought2",
+   "launcher": "direct",
+   "llama_server_build": "0.7.0-dev (build 11669, commit 620d2225c)",
+   "llama_server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+   "llama_server_upstream_sha256": "646caa007c99a5c9e644dac1c1a6a75f84ed78c5ca08da39a2fb690073d61e5b",
+   "scope": "deepthought2 direct local loopback; shared L40S cards under R1-CARD-SHARE free-memory floors",
+   "server_argv": [
+    "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+    "-m",
+    "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+    "--alias",
+    "gemma4_31b",
+    "-c",
+    "32768",
+    "-ngl",
+    "999",
+    "-np",
+    "1",
+    "--jinja",
+    "--chat-template-kwargs",
+    "{\"enable_thinking\":false}",
+    "--cache-type-k",
+    "q8_0",
+    "--cache-type-v",
+    "q8_0",
+    "--no-webui",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18087",
+    "--threads",
+    "16"
+   ],
+   "sidecar_runtime": {
+    "interpreter_sha256": "f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108",
+    "note": "Sidecar environment: same anaconda interpreter and durable pydeps read in place; service-start memory floors unchanged.",
+    "packages": {
+     "accelerate": "1.16.0",
+     "filelock": "3.13.1",
+     "huggingface_hub": "1.33.0",
+     "numpy": "1.26.4",
+     "pandas": "2.2.2",
+     "peft": "0.22.0",
+     "psutil": "7.2.2",
+     "regex": "2026.12.10",
+     "safetensors": "0.8.0",
+     "scikit-learn": "1.5.1",
+     "scipy": "1.13.1",
+     "tokenizers": "0.23.1",
+     "torch": "2.5.1+cu121",
+     "transformers": "5.17.0"
+    },
+    "prefix": "/home/dwong/anaconda3",
+    "python": "/home/dwong/anaconda3/bin/python3",
+    "python_real": "/home/dwong/anaconda3/bin/python3.12",
+    "python_version": "3.12.2",
+    "role": "sidecar",
+    "site_packages_extra": "/ceph/dwong/pbc-20261216-16-a4/pydeps",
+    "torch": "2.5.1+cu121",
+    "transformers": "5.17.0"
+   },
+   "sidecar_url": "http://127.0.0.1:18088"
+  },
+  "schema": "r1_d3_campaign_manifest/v1",
+  "split": {
+   "path": "r1/c3/splits/c3_p3_split_v1.json"
+  },
+  "stage": "b",
+  "trial_budget": 80,
+  "verify_runs": 2,
+  "verify_seed_base": 20000,
+  "verify_split_policy": "vary"
+ },
+ "d3_templates": {
+  "L": {
+   "W": 20,
+   "a6_entered": false,
+   "approved": false,
+   "arms": [
+    "A0",
+    "A0R",
+    "A1",
+    "A2",
+    "FIXR3",
+    "EGATE",
+    "LADDER"
+   ],
+   "campaign_model": "NVIDIA L40S",
+   "campaign_model_source": {
+    "path": "docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md"
+   },
+   "constants": {
+    "path": "docs/r1/reports/d3_g2_20261127/d3_constants.json"
+   },
+   "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+   "llm_cap": 80,
+   "memory_mode": "append_only_summary",
+   "nodes": [
+    "digits_mlp",
+    "openml_breast_w",
+    "openml_climate",
+    "openml_credit_approval",
+    "openml_ionosphere",
+    "openml_sonar",
+    "tabular_mlp"
+   ],
+   "noise": {
+    "path": "results/r1/noise/D28_REPAIR_20261027/summary.json"
+   },
+   "predeclaration": {
+    "path": "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md"
+   },
+   "proposer": {
+    "alias": "gemma4_31b",
+    "base_url": "http://127.0.0.1:18087/v1",
+    "model": "gemma4_31b",
+    "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "schema": "manager_proposal/v1",
+    "temperature": 0.2,
+    "thinking": false
+   },
+   "route": {
+    "account": "dwong",
+    "controller_environment": {
+     "interpreter_sha256": "f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108",
+     "note": "Controller environment: pinned anaconda interpreter with durable pydeps read in place at /ceph/dwong/pbc-20261216-16-a4/pydeps; launch wrapper applies and checks CPU set 80-87.",
+     "packages": {
+      "accelerate": "1.16.0",
+      "filelock": "3.13.1",
+      "httpx": "0.27.0",
+      "huggingface_hub": "1.33.0",
+      "numpy": "1.26.4",
+      "pandas": "2.2.2",
+      "peft": "0.22.0",
+      "psutil": "7.2.2",
+      "regex": "2026.12.10",
+      "requests": "2.32.3",
+      "safetensors": "0.8.0",
+      "scikit-learn": "1.5.1",
+      "scipy": "1.13.1",
+      "tokenizers": "0.23.1",
+      "torch": "2.5.1+cu121",
+      "transformers": "5.17.0"
+     },
+     "prefix": "/home/dwong/anaconda3",
+     "python": "/home/dwong/anaconda3/bin/python3",
+     "python_real": "/home/dwong/anaconda3/bin/python3.12",
+     "python_version": "3.12.2",
+     "role": "controller",
+     "site_packages_extra": "/ceph/dwong/pbc-20261216-16-a4/pydeps"
+    },
+    "cpu_affinity": "80-87",
+    "cpu_lease_path": null,
+    "driver": "570.211.01",
+    "environment": {
+     "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+     "interpreter_sha256": "ce20f82411f2b0ccdf3e2212ca62303519521d73d25178588f1a9c8d4935c866",
+     "note": "Worker environment: frozen venv read in place; launch wrapper puts it first on PATH, checks the interpreter and package versions, and verifies CPU affinity 80-87 in children.",
+     "packages": {
+      "numpy": "2.4.4",
+      "pandas": "3.0.3",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.1"
+     },
+     "prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+     "python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
+     "python_real": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13",
+     "python_version": "3.13.15",
+     "role": "worker",
+     "site_packages_extra": "/ceph/dwong/pbc-20261216-16-a4/pydeps"
+    },
+    "host": "deepthought2",
+    "launcher": "direct",
+    "llama_server_build": "0.7.0-dev (build 11669, commit 620d2225c)",
+    "llama_server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+    "llama_server_upstream_sha256": "646caa007c99a5c9e644dac1c1a6a75f84ed78c5ca08da39a2fb690073d61e5b",
+    "scope": "deepthought2 direct local loopback; shared L40S cards under R1-CARD-SHARE free-memory floors",
+    "server_argv": [
+     "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+     "-m",
+     "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "--alias",
+     "gemma4_31b",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-np",
+     "1",
+     "--jinja",
+     "--chat-template-kwargs",
+     "{\"enable_thinking\":false}",
+     "--cache-type-k",
+     "q8_0",
+     "--cache-type-v",
+     "q8_0",
+     "--no-webui",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18087",
+     "--threads",
+     "16"
+    ],
+    "sidecar_runtime": {
+     "interpreter_sha256": "f418e5f65fcf0fa470e6dd0e95a3c1669d4b2b4dc84eadb287eacd7b514b8108",
+     "note": "Sidecar environment: same anaconda interpreter and durable pydeps read in place; service-start memory floors unchanged.",
+     "packages": {
+      "accelerate": "1.16.0",
+      "filelock": "3.13.1",
+      "huggingface_hub": "1.33.0",
+      "numpy": "1.26.4",
+      "pandas": "2.2.2",
+      "peft": "0.22.0",
+      "psutil": "7.2.2",
+      "regex": "2026.12.10",
+      "safetensors": "0.8.0",
+      "scikit-learn": "1.5.1",
+      "scipy": "1.13.1",
+      "tokenizers": "0.23.1",
+      "torch": "2.5.1+cu121",
+      "transformers": "5.17.0"
+     },
+     "prefix": "/home/dwong/anaconda3",
+     "python": "/home/dwong/anaconda3/bin/python3",
+     "python_real": "/home/dwong/anaconda3/bin/python3.12",
+     "python_version": "3.12.2",
+     "role": "sidecar",
+     "site_packages_extra": "/ceph/dwong/pbc-20261216-16-a4/pydeps",
+     "torch": "2.5.1+cu121",
+     "transformers": "5.17.0"
+    },
+    "sidecar_url": "http://127.0.0.1:18088"
+   },
+   "schema": "r1_d3_campaign_manifest/v1",
+   "split": {
+    "path": "r1/c3/splits/c3_p3_split_v1.json"
+   },
+   "stage": "a",
+   "trial_budget": 80,
+   "verify_runs": 2,
+   "verify_seed_base": 20000,
+   "verify_split_policy": "vary"
+  }
+ },
+ "lease_scope": "deepthought2 L40S card 0 proposer / card 1 sidecar; Paper B \u00a74A own-job flock lease",
+ "memory": {
+  "poll_seconds": 10,
+  "proposer_gpu_uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa",
+  "proposer_min_free_mib": 23608,
+  "proposer_running_min_free_mib": 2048,
+  "sidecar_gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+  "sidecar_min_free_mib": 11390,
+  "sidecar_running_min_free_mib": 2048
+ },
+ "runtime": {
+  "proposer_health_url": "http://127.0.0.1:18087/health",
+  "proposer_model_path": "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "proposer_server_path": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+  "sidecar_health_url": "http://127.0.0.1:18088/health"
+ },
+ "schema": "paperb_a4_environment_record/v1",
+ "storage_rates": {
+  "per_audit_fit_source": {
+   "total_bytes": 19221276,
+   "total_entries": 11972,
+   "total_fits": 2240
+  },
+  "per_campaign": {
+   "bytes": 853754,
+   "entries": 127
+  }
+ }
+}

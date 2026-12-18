@@ -1,0 +1,20 @@
+[
+ {
+  "arm": "F",
+  "campaign_id": "digits_mlp__s11100001",
+  "manifest_sha256": "863c7337282a7732b32a6e513204c68ba17a15c69f196c0a38d6e51c329b29f9",
+  "order": 0
+ },
+ {
+  "arm": "L",
+  "campaign_id": "digits_mlp__s11100001",
+  "manifest_sha256": "b9da85d50d4679b160de13e10515949b0cc397336399aff98ec8f3d6f82fb4cd",
+  "order": 1
+ },
+ {
+  "arm": "X",
+  "campaign_id": "digits_mlp__s11100001",
+  "manifest_sha256": "4c99489e0cbb658419974f9b7d52656e91baf9a8924fb6620df248f94db65e75",
+  "order": 2
+ }
+]

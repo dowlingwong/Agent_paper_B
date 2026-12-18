@@ -1,0 +1,66 @@
+{
+ "first": {
+  "arms": {
+   "F": 1,
+   "L": 1,
+   "X": 1
+  },
+  "campaigns": 3,
+  "first_three": [
+   {
+    "arm": "F",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "863c7337282a7732b32a6e513204c68ba17a15c69f196c0a38d6e51c329b29f9",
+    "order": 0
+   },
+   {
+    "arm": "L",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "b9da85d50d4679b160de13e10515949b0cc397336399aff98ec8f3d6f82fb4cd",
+    "order": 1
+   },
+   {
+    "arm": "X",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "4c99489e0cbb658419974f9b7d52656e91baf9a8924fb6620df248f94db65e75",
+    "order": 2
+   }
+  ],
+  "manifest_digests_sha256": "c4f5725dd4c63b78da025b4908741765f766b105413ac48999940c61e365b5d3",
+  "manifests": 3,
+  "pins_sha256": "28c0a90ba59289f02ece14638e3d5b08575ec3ee65646a8f201126b80015e582",
+  "roster_sha256": "604e0ba9e085750991c538d853f657070c1fc728f6f9cacccca43048d1327c59"
+ },
+ "full": {
+  "arms": {
+   "F": 329,
+   "L": 329,
+   "X": 329
+  },
+  "campaigns": 987,
+  "first_three": [
+   {
+    "arm": "F",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "863c7337282a7732b32a6e513204c68ba17a15c69f196c0a38d6e51c329b29f9",
+    "order": 0
+   },
+   {
+    "arm": "L",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "b9da85d50d4679b160de13e10515949b0cc397336399aff98ec8f3d6f82fb4cd",
+    "order": 1
+   },
+   {
+    "arm": "X",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "4c99489e0cbb658419974f9b7d52656e91baf9a8924fb6620df248f94db65e75",
+    "order": 2
+   }
+  ],
+  "manifest_digests_sha256": "b33d0911ee70577526ba9f9aaf43ec9a1f6d759d2537ce02faf7f4ba4c5de2b6",
+  "manifests": 987,
+  "pins_sha256": "199b9e76077426ed766962d5e3007d2cc55efe4d2ce32eb12a552fec2defb4e6",
+  "roster_sha256": "604e0ba9e085750991c538d853f657070c1fc728f6f9cacccca43048d1327c59"
+ }
+}

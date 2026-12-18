@@ -1,0 +1,22 @@
+{
+ "first": {
+  "free_bytes": 15884877824,
+  "free_entries": 31023895,
+  "pass": true,
+  "remaining_audit_fits": 40,
+  "remaining_campaigns": 3,
+  "required_free_bytes": 5809000,
+  "required_free_entries": 1190,
+  "root": "/work/dwong/pbc-20261218-59-a4c/campaign-copy"
+ },
+ "full": {
+  "free_bytes": 15884877824,
+  "free_entries": 31023895,
+  "pass": true,
+  "remaining_audit_fits": 13160,
+  "remaining_campaigns": 987,
+  "required_free_bytes": 1911160390,
+  "required_free_entries": 391370,
+  "root": "/work/dwong/pbc-20261218-59-a4c/campaign-copy"
+ }
+}
