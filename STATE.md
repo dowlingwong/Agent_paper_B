@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**18 Dec 03:52 — final copy list accepted (Compute ba7756ed2: 8,374 entries, both roots verified, 56 pairs). Audit released once as `pbc-20261217-55-audit-b` (-55 addendum 2) after a full pre-start check.** Handled tips: compute ba7756ed2, local 9bccd606c, writer ee14327b9, infra daae4aca4.
+
 **18 Dec 03:48 — Science ACCEPT amendment 2 (c3759bfb…): the refused start did not use the single audit. PLAN row R1-B-4A-VARIANCE-PILOT-A2 on main 5e10854c6, D8 ok.** Next: Compute's finalize report → my check of all pre-start conditions named in the handoff → release `pbc-20261217-55-audit-b` once. Handled tips: compute c082bd392, local 9bccd606c, writer ee14327b9, infra daae4aca4.
 
 **18 Dec 03:46 — audit start refused before any fit (Compute c082bd392): `durable-copy/records.sha256` missing; my card -45 omitted the relay's `--finalize`. No `audit/` folder, no fit, no value.** Compute -55 addendum 1: build the final list only. Science amendment 2 asked whether the refused start counts as the one audit. Handled tips: compute c082bd392, local 9bccd606c, writer ee14327b9, infra daae4aca4.
