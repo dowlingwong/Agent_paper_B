@@ -11,12 +11,18 @@ audit record is parsed it:
 2. verifies the release PLAN row on ``origin/main``, the stage identities
    (roster digest, full and first-pair pin digests, durable root and copy root),
    spend against the pin limits, and that no analysis allowance was consumed;
-3. probes the copy-root directory in a bounded child, then writes durable
+3. before consuming anything, checks the published prospective prediction and
+   analysis-config digests and mechanically verifies the finalized campaign
+   attempt ledger (every admitted campaign id has its final attempt, retries
+   included, with a canonical terminal matching the seal-bound audit plan);
+4. probes the copy-root directory in a bounded child, then writes durable
    atomic consumption records (job id, seal digest, time, boot id) to the copy
    root first and the run root second, fsyncing both and failing closed if the
-   copy probe or copy write fails before any record exists;
-4. runs the frozen analysis CLI once with ``--receipt`` and then the three
-   export producers (accounting, switch, exposure), binding all four outputs and
+   copy probe or copy write fails before any record exists; a linked record is
+   never removed;
+5. runs the frozen analysis CLI once with ``--receipt`` and then the three
+   export producers (accounting, switch, exposure), binding all four outputs,
+   the published prediction and analysis-config digests, the finalized ledger and
    every permitted input into one release receipt checked by the publication
    list.
 
@@ -43,6 +49,8 @@ import time
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from r1.c3 import a4_audit_plan as AP
+from r1.c3 import a4_campaign_runner as CAMP
 from r1.c3 import a4_confirmation_analysis as CA
 from r1.c3 import a4_confirmation_exports as EX
 from r1.c3 import a4_confirmation_roster as CR
@@ -54,6 +62,12 @@ CONSUMPTION_SCHEMA = "paperb_a4_confirmation_analysis_consumption/v1"
 AUDIT_SEAL_SCHEMA = "paperb_a4_audit_seal/v1"
 AUDIT_FITS_STATE_SCHEMA = "paperb_a4_audit_fits_state/v1"
 FORECAST_DIGESTS_SCHEMA = "paperb_a4_forecast_digests/v1"
+PREDICTION_SCHEMA = "paperb_a4_confirmation_prediction/v1"
+PUBLISHED_PREDICTION_COMMIT = "1bbee0283460019945cc895eeb10e99774976af1"
+PUBLISHED_PREDICTION_PATH = "reports/20261218-4a-confirmation-stage-v2/prediction.json"
+PUBLISHED_PREDICTION_SHA256 = "43072b059d8dd20cfc4fba04992dd0a2677cbc02e20e4e3039bf2737b603750b"
+PUBLISHED_ANALYSIS_CONFIG_PATH = "reports/20261218-4a-confirmation-stage-v2/analysis-config.json"
+PUBLISHED_ANALYSIS_CONFIG_SHA256 = "87d2db995358f1121cf2fed181d46e6d915b27c242608be729f29adb507c38c2"
 CONSUMPTION_FILENAME = "confirmation-analysis-consumed.json"
 COPY_IO_TIMEOUT_SECONDS = 30.0
 ANALYSIS_RESULT_REL = "confirmation-analysis.json"
@@ -87,10 +101,12 @@ REFUSAL_CODES = frozenset({
     "release_export_failed",
     "release_identity_mismatch",
     "release_input_invalid",
+    "release_ledger_mismatch",
     "release_limit_stop_present",
     "release_output_exists",
     "release_plan_invalid",
     "release_plan_missing",
+    "release_prediction_mismatch",
     "release_receipt_invalid",
     "release_root_mismatch",
     "release_seal_invalid",
@@ -180,6 +196,10 @@ def _strict_json(raw: bytes, what: str) -> Any:
 
 def _canonical_bytes(obj: Any) -> bytes:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _indented_json_bytes(obj: Any) -> bytes:
+    return (json.dumps(obj, indent=1, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
 
 
 def _safe_rel(rel: Any, what: str) -> str:
@@ -705,6 +725,261 @@ def _verify_release(*, root: Path, repo_root: Path, seal: Mapping[str, Any],
     }
 
 
+# --------------------------------------------------------------------------- prediction and finalized ledger
+
+def _read_published_binding(repo_root: Path, rel: str, expected_sha: str,
+                            label: str) -> tuple[dict[str, Any], str]:
+    ref = _fetch_branch(repo_root, "coord/coordinator", "release_prediction_mismatch")
+    raw = _read_blob_at(repo_root, PUBLISHED_PREDICTION_COMMIT, rel, ref,
+                        "release_prediction_mismatch")
+    actual = _sha256_bytes(raw)
+    if actual != expected_sha:
+        raise _err("release_prediction_mismatch", f"published {label} digest differs")
+    try:
+        doc = _strict_json(raw, f"published {label}")
+    except ConfirmationReleaseError as exc:
+        raise _err("release_prediction_mismatch", exc.detail) from exc
+    if not isinstance(doc, Mapping):
+        raise _err("release_prediction_mismatch", f"published {label} is not an object")
+    return dict(doc), actual
+
+
+def _verify_prediction_bindings(ctx: Mapping[str, Any]) -> dict[str, Any]:
+    repo = Path(ctx["repo_root"])
+    pred_doc, pred_sha = _read_published_binding(
+        repo, PUBLISHED_PREDICTION_PATH, PUBLISHED_PREDICTION_SHA256, "prediction")
+    if pred_doc.get("schema") != PREDICTION_SCHEMA:
+        raise _err("release_prediction_mismatch", "published prediction schema differs")
+    if pred_doc.get("roster_file_sha256") != ctx["roster_file_sha"]:
+        raise _err("release_prediction_mismatch", "published prediction roster digest differs")
+    cfg_doc, cfg_sha = _read_published_binding(
+        repo, PUBLISHED_ANALYSIS_CONFIG_PATH, PUBLISHED_ANALYSIS_CONFIG_SHA256,
+        "analysis config")
+    if cfg_sha != ctx["config_sha"]:
+        raise _err("release_prediction_mismatch",
+                   "root analysis config differs from the published config")
+    try:
+        CA.validate_config(cfg_doc)
+    except (CA.ConfirmationAnalysisError, ValueError, TypeError) as exc:
+        raise _err("release_prediction_mismatch", str(exc)) from exc
+    return {
+        "commit": PUBLISHED_PREDICTION_COMMIT,
+        "path": PUBLISHED_PREDICTION_PATH,
+        "sha256": pred_sha,
+        "analysis_config_path": PUBLISHED_ANALYSIS_CONFIG_PATH,
+        "analysis_config_sha256": cfg_sha,
+    }
+
+
+def _plan_entry(row: Any, expected_audit_seeds: Mapping[str, list[int]]
+                ) -> tuple[tuple[str, str], dict[str, Any]]:
+    if not isinstance(row, Mapping):
+        raise _err("release_ledger_mismatch", "audit plan entry is not an object")
+    cid = row.get("campaign_id")
+    arm = row.get("arm")
+    node = row.get("node")
+    seed = row.get("start_seed")
+    attempt = row.get("attempt")
+    status = row.get("terminal_status")
+    if not isinstance(cid, str) or arm not in ("F", "X", "L") or \
+            not isinstance(node, str) or type(seed) is not int or \
+            type(attempt) is not int or attempt < 1:
+        raise _err("release_ledger_mismatch", "audit plan entry identity is invalid")
+    if cid != f"{node}__s{seed}":
+        raise _err("release_ledger_mismatch", "audit plan entry campaign id differs")
+    if status not in ("COMPLETE", "STOP", "INFRASTRUCTURE_STOP", "BUDGET_STOP"):
+        raise _err("release_ledger_mismatch", "audit plan terminal status is invalid")
+    for field in ("manifest_sha256", "start_files_sha256",
+                  "prediction_ledger_sha256", "shadow_sha256"):
+        if not _hex64(row.get(field)):
+            raise _err("release_ledger_mismatch", f"audit plan {field} is invalid")
+    configs = row.get("configs")
+    if not isinstance(configs, list) or len(configs) != 2:
+        raise _err("release_ledger_mismatch", "audit plan configs are incomplete")
+    by_role = {}
+    for entry in configs:
+        if not isinstance(entry, Mapping) or entry.get("role") not in ("start", "final"):
+            raise _err("release_ledger_mismatch", "audit plan config role is invalid")
+        if entry["role"] in by_role:
+            raise _err("release_ledger_mismatch", "duplicate audit plan config role")
+        by_role[entry["role"]] = entry
+    if set(by_role) != {"start", "final"}:
+        raise _err("release_ledger_mismatch", "audit plan config roles are incomplete")
+    final_entry = by_role["final"]
+    if not _hex64(final_entry.get("config_sha256")) or \
+            not _hex64(final_entry.get("final_snapshot_sha256")):
+        raise _err("release_ledger_mismatch", "audit plan final configuration digest is invalid")
+    start_sha = by_role["start"].get("config_sha256")
+    if not _hex64(start_sha) or start_sha != row.get("start_files_sha256"):
+        raise _err("release_ledger_mismatch", "audit plan start configuration digest differs")
+    seeds = row.get("audit_seeds")
+    if not isinstance(seeds, list) or len(seeds) != AP.K or \
+            [int(s) if type(s) is int else s for s in seeds] != \
+            expected_audit_seeds.get(cid):
+        raise _err("release_ledger_mismatch", "audit plan audit seeds differ from the roster")
+    key = (cid, str(arm))
+    return key, {
+        "campaign_id": cid, "arm": str(arm), "node": node, "start_seed": seed,
+        "attempt": attempt, "status": status,
+        "manifest_sha256": row["manifest_sha256"],
+        "start_files_sha256": row["start_files_sha256"],
+        "prediction_ledger_sha256": row["prediction_ledger_sha256"],
+        "shadow_sha256": row["shadow_sha256"],
+        "final_config_sha256": final_entry["config_sha256"],
+        "final_snapshot_sha256": final_entry["final_snapshot_sha256"],
+        "repetition": row.get("repetition"),
+    }
+
+
+def _verify_final_ledger(ctx: Mapping[str, Any]) -> dict[str, Any]:
+    root = Path(ctx["root"])
+    plan_path = Path(ctx["seal_inputs"]["audit_plan_path"])
+    try:
+        plan_raw = _require_regular(plan_path, "release_ledger_mismatch")
+        plan = _strict_json(plan_raw, "audit plan")
+    except ConfirmationReleaseError as exc:
+        raise _err("release_ledger_mismatch", exc.detail) from exc
+    if not isinstance(plan, Mapping) or plan.get("schema") != AP.SCHEMA or \
+            plan.get("k") != AP.K:
+        raise _err("release_ledger_mismatch", "audit plan schema differs")
+    rows = plan.get("campaigns")
+    if not isinstance(rows, list) or not rows or plan.get("campaign_count") != len(rows):
+        raise _err("release_ledger_mismatch", "audit plan campaign count differs")
+
+    roster = ctx["roster"]
+    expected_keys = {
+        (str(start["campaign_id"]), str(arm))
+        for start in roster["starts"] for arm in (start.get("arm_order") or [])
+    }
+    expected_seeds = {
+        str(start["campaign_id"]): [int(s) for s in start["audit_seeds"]]
+        for start in roster["starts"]
+    }
+    plan_entries: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in rows:
+        key, entry = _plan_entry(row, expected_seeds)
+        if key in plan_entries:
+            raise _err("release_ledger_mismatch", "duplicate audit plan campaign entry")
+        plan_entries[key] = entry
+    if set(plan_entries) != expected_keys:
+        raise _err("release_ledger_mismatch", "audit plan campaign set differs from the roster")
+
+    batch_out = root / "batch-output"
+    if batch_out.is_symlink() or not batch_out.is_dir():
+        raise _err("release_ledger_mismatch", "batch-output directory is missing")
+    attempt_dirs = sorted(
+        path for path in batch_out.rglob("attempt-*")
+        if path.is_dir() and re.fullmatch(r"attempt-\d+", path.name))
+    if not attempt_dirs:
+        raise _err("release_ledger_mismatch", "no finalized campaign attempts found")
+
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for attempt_dir in attempt_dirs:
+        if attempt_dir.is_symlink():
+            raise _err("release_ledger_mismatch", "attempt directory is unsafe")
+        number = int(attempt_dir.name.split("-", 1)[1])
+        terminal_path = attempt_dir / "terminal.json"
+        try:
+            terminal_raw = _require_regular(terminal_path, "release_ledger_mismatch")
+            terminal = _strict_json(terminal_raw, "campaign terminal")
+        except ConfirmationReleaseError as exc:
+            raise _err("release_ledger_mismatch", exc.detail) from exc
+        if not isinstance(terminal, Mapping) or \
+                terminal.get("schema") != CAMP.TERMINAL_SCHEMA:
+            raise _err("release_ledger_mismatch", "campaign terminal schema differs")
+        if terminal_raw != _indented_json_bytes(terminal):
+            raise _err("release_ledger_mismatch", "campaign terminal bytes differ")
+        cid = terminal.get("campaign_id")
+        arm = terminal.get("arm")
+        task = terminal.get("task")
+        seed = terminal.get("start_seed")
+        term_number = terminal.get("attempt")
+        if not isinstance(cid, str) or arm not in ("F", "X", "L") or \
+                task not in CA.TASKS or type(seed) is not int or \
+                type(term_number) is not int or term_number != number:
+            raise _err("release_ledger_mismatch", "campaign terminal identity is invalid")
+        if attempt_dir.parent.name != arm or attempt_dir.parent.parent.name != cid:
+            raise _err("release_ledger_mismatch", "campaign attempt path differs from its terminal")
+        groups.setdefault((cid, str(arm)), []).append({
+            "number": number, "dir": attempt_dir,
+            "terminal": dict(terminal), "raw_sha256": _sha256_bytes(terminal_raw),
+        })
+
+    extra = set(groups) - expected_keys
+    if extra:
+        raise _err("release_ledger_mismatch", "attempts exist outside the admitted roster")
+    missing = expected_keys - set(groups)
+    if missing:
+        raise _err("release_ledger_mismatch", "an admitted campaign has no final attempt")
+
+    final_entries = []
+    total_attempts = 0
+    max_attempts = int(ctx["pins_full"]["limits"].get("max_attempts", 2))
+    for key in sorted(expected_keys):
+        entries = sorted(groups[key], key=lambda item: item["number"])
+        numbers = [entry["number"] for entry in entries]
+        if len(numbers) != len(set(numbers)) or numbers != list(range(1, numbers[-1] + 1)):
+            raise _err("release_ledger_mismatch", "campaign attempt history is not contiguous")
+        if len(numbers) > max_attempts:
+            raise _err("release_ledger_mismatch", "campaign attempts exceed the pin limit")
+        plan_entry = plan_entries[key]
+        final_entry = entries[-1]
+        terminal = final_entry["terminal"]
+        if numbers[-1] != plan_entry["attempt"]:
+            raise _err("release_ledger_mismatch", "final attempt number differs from the audit plan")
+        checks = (
+            ("status", "status"),
+            ("task", "node"),
+            ("start_seed", "start_seed"),
+            ("manifest_sha256", "manifest_sha256"),
+            ("start_files_sha256", "start_files_sha256"),
+            ("prediction_ledger_sha256", "prediction_ledger_sha256"),
+            ("shadow_sha256", "shadow_sha256"),
+            ("final_snapshot_sha256", "final_snapshot_sha256"),
+        )
+        for term_key, plan_key in checks:
+            if terminal.get(term_key) != plan_entry[plan_key]:
+                raise _err("release_ledger_mismatch",
+                           f"final terminal {term_key} differs from the audit plan")
+        if plan_entry["repetition"] is not None and \
+                terminal.get("repetition") != plan_entry["repetition"]:
+            raise _err("release_ledger_mismatch", "final terminal repetition differs from the plan")
+        for entry in entries[:-1]:
+            prior = entry["terminal"]
+            if prior.get("status") != "INFRASTRUCTURE_STOP" or \
+                    prior.get("retry_allowed") is not True:
+                raise _err("release_ledger_mismatch", "superseded attempt is not a retryable stop")
+        campaign_dir = final_entry["dir"] / "chunk" / "campaigns" / key[0]
+        snapshot_path = campaign_dir / "snapshots" / "final.json"
+        try:
+            snapshot_raw = _require_regular(snapshot_path, "release_ledger_mismatch")
+        except ConfirmationReleaseError as exc:
+            raise _err("release_ledger_mismatch", exc.detail) from exc
+        if _sha256_bytes(snapshot_raw) != plan_entry["final_snapshot_sha256"]:
+            raise _err("release_ledger_mismatch",
+                       "final snapshot differs from the audit plan digest")
+        try:
+            snapshot_doc = _strict_json(snapshot_raw, "final snapshot")
+        except ConfirmationReleaseError as exc:
+            raise _err("release_ledger_mismatch", exc.detail) from exc
+        if not isinstance(snapshot_doc, Mapping) or \
+                snapshot_doc.get("config_sha256") != plan_entry["final_config_sha256"]:
+            raise _err("release_ledger_mismatch",
+                       "final snapshot configuration differs from the audit plan")
+        final_entries.append({
+            "campaign_id": key[0], "arm": key[1],
+            "attempt": numbers[-1], "terminal_sha256": final_entry["raw_sha256"],
+        })
+        total_attempts += len(entries)
+
+    return {
+        "plan_sha256": ctx["seal_inputs"]["audit_plan_sha"],
+        "campaigns": len(final_entries),
+        "attempts": total_attempts,
+        "final_attempts_sha256": _sha256_bytes(_canonical_bytes(final_entries)),
+    }
+
+
 # --------------------------------------------------------------------------- step 3: durable consumption
 
 class _ConsumptionExists(Exception):
@@ -881,21 +1156,15 @@ def _write_and_verify_copy_record(target: Path, raw: bytes) -> str:
     return _verify_consumption_final(target, raw)
 
 
-def _cleanup_copy_record_after_timeout(target: Path, raw: bytes) -> str:
-    """Run entirely inside a bounded child: remove only this attempt's record."""
-    final = target / CONSUMPTION_FILENAME
-    if final.is_symlink():
-        return "other"
-    if not final.is_file():
-        return "absent"
-    if final.read_bytes() != raw:
-        return "other"
-    final.unlink()
-    try:
-        _fsync_directory(target)
-    except OSError:
-        pass
-    return "removed"
+def _final_name_presence(target: Path) -> tuple[bool, bool]:
+    """Return (checked, exists) for the final consumption name, bounded."""
+    outcome = _child_call(
+        lambda p: os.path.lexists(p / CONSUMPTION_FILENAME), (target,),
+        COPY_IO_TIMEOUT_SECONDS)
+    if isinstance(outcome, dict) and outcome.get("status") == "ok" and \
+            isinstance(outcome.get("result"), bool):
+        return True, bool(outcome["result"])
+    return False, False
 
 
 def _write_run_consumption_record(target: Path, raw: bytes) -> str:
@@ -921,27 +1190,15 @@ def _write_copy_record_bounded(target: Path, raw: bytes) -> str:
         return str(result)
     if status == "exists":
         raise _err("release_already_consumed", "analysis consumption record exists")
-    if status == "timeout":
-        cleanup = _child_call(_cleanup_copy_record_after_timeout, (target, raw),
-                              COPY_IO_TIMEOUT_SECONDS)
-        cleanup_status = cleanup.get("status") if isinstance(cleanup, dict) else "error"
-        if cleanup_status == "ok":
-            result = cleanup.get("result")
-            if result in ("absent", "removed"):
-                raise _err("release_copy_write_failed", "copy record write timed out")
-            raise _err("release_already_consumed",
-                       "analysis consumption record exists")
+    checked, exists = _final_name_presence(target)
+    if not checked:
         raise _err("release_already_consumed",
                    "analysis consumption record cannot be checked")
-    final_exists = _child_call(
-        lambda p: os.path.lexists(p / CONSUMPTION_FILENAME), (target,),
-        COPY_IO_TIMEOUT_SECONDS)
-    exists_ok = isinstance(final_exists, dict) and final_exists.get("status") == "ok"
-    if exists_ok and final_exists.get("result") is True:
+    if exists:
         raise _err("release_already_consumed", "analysis consumption record exists")
-    if not exists_ok:
-        raise _err("release_already_consumed",
-                   "analysis consumption record cannot be checked")
+    if status == "timeout":
+        raise _err("release_copy_write_failed",
+                   "copy record write timed out before any final link")
     detail = outcome.get("detail", "") if isinstance(outcome, dict) else ""
     raise _err("release_copy_write_failed", detail or "copy record write failed")
 
@@ -1198,6 +1455,8 @@ def _write_release_receipt(ctx: Mapping[str, Any], job_id: str,
             "boot_id": consumption["boot_id"],
             "records": list(consumption["records"]),
         },
+        "prediction": dict(ctx["prediction_binding"]),
+        "ledger": dict(ctx["ledger_summary"]),
         "inputs": inputs,
         "outputs": {
             "analysis": {
@@ -1305,6 +1564,24 @@ def verify_release_for_publication(result_path: Path | str,
         if not _hex64(stage.get(key)):
             raise _err("release_receipt_invalid", f"release receipt {key} is invalid")
 
+    prediction = receipt.get("prediction")
+    if not isinstance(prediction, Mapping) or \
+            not _commit40(prediction.get("commit")) or \
+            not _hex64(prediction.get("sha256")) or \
+            not _hex64(prediction.get("analysis_config_sha256")) or \
+            not isinstance(prediction.get("path"), str) or not prediction["path"] or \
+            not isinstance(prediction.get("analysis_config_path"), str) or \
+            not prediction["analysis_config_path"]:
+        raise _err("release_receipt_invalid", "release receipt prediction binding is invalid")
+    ledger = receipt.get("ledger")
+    if not isinstance(ledger, Mapping) or \
+            not _hex64(ledger.get("plan_sha256")) or \
+            ledger.get("plan_sha256") != seal.get("audit_plan_sha256") or \
+            not _hex64(ledger.get("final_attempts_sha256")) or \
+            type(ledger.get("campaigns")) is not int or ledger["campaigns"] <= 0 or \
+            type(ledger.get("attempts")) is not int or ledger["attempts"] < ledger["campaigns"]:
+        raise _err("release_receipt_invalid", "release receipt ledger binding is invalid")
+
     consumption = receipt.get("consumption")
     if not isinstance(consumption, Mapping) or \
             consumption.get("schema") != CONSUMPTION_SCHEMA or \
@@ -1325,6 +1602,7 @@ def verify_release_for_publication(result_path: Path | str,
     if not isinstance(inputs, list) or not inputs:
         raise _err("release_receipt_invalid", "release receipt inputs are missing")
     roles = set()
+    role_digests: dict[str, str] = {}
     for entry in inputs:
         if not isinstance(entry, Mapping):
             raise _err("release_receipt_invalid", "release receipt input is invalid")
@@ -1338,11 +1616,15 @@ def verify_release_for_publication(result_path: Path | str,
             raise _err("release_receipt_invalid", exc.detail) from exc
         _rel_to_root(root_res, root_res / safe_input)
         roles.add(role)
+        role_digests[role] = entry["sha256"]
     required_roles = {"audit_records", "audit_sums", "audit_plan", "constants", "roster",
                       "pins_full", "pins_first_pair", "forecast_digests",
                       "analysis_config", "exposure_map"}
     if not required_roles.issubset(roles):
         raise _err("release_receipt_invalid", "release receipt omits a required input")
+    if role_digests.get("analysis_config") != prediction["analysis_config_sha256"]:
+        raise _err("release_receipt_invalid",
+                   "release receipt analysis config digest differs from prediction binding")
 
     outputs = receipt.get("outputs")
     if not isinstance(outputs, Mapping):
@@ -1465,6 +1747,8 @@ def run_release(*, root: Path | str, job_id: str, seal_commit: str,
         "run_root_res": run_res,
         "repo_root": repo,
     })
+    ctx["prediction_binding"] = _verify_prediction_bindings(ctx)
+    ctx["ledger_summary"] = _verify_final_ledger(ctx)
     consumption = _consume(ctx, job_id, roots)
     ctx["consumption"] = consumption
     analysis_out = _run_analysis(ctx, ctx["plan_row"])
