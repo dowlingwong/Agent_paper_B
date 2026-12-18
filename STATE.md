@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**18 Dec 08:16 — local -60 addendum 2 (bc49846e6, a51f70757) accepted on reading: linked record never removed; pre-consumption checks of prediction/config digests and of the finalized ledger against the seal-bound audit plan; 50 tests. Candidate e968cc0e5, suite running. Compute -61 addendum 4: Linux retest of the changed cases, then roots and pins at the new main.** Handled tips: compute a3a91b0a8, local bc49846e6, writer 3007d8129, infra daae4aca4.
+
 **18 Dec 07:46 — writer -21 (3007d8129) accepted and published: manuscript main 19e8ddf0b (ICML compliance pass; author items stay open). Writer -22 issued (proof-check checklist, number trace).** Handled tips: compute a3a91b0a8, local 733269b22, writer 3007d8129, infra daae4aca4.
 
 **18 Dec 07:46 — confirmation v2: Science REVISE (5ba75cf1…), two points, both in the wrapper: (1) never remove a linked consumption record; (2) pre-read check of the finalized campaign ledger (retries) against the audit's preparation, and of the published prediction digest. Local -60 addendum 2; Compute retests after.** Handled tips: compute a3a91b0a8, local 733269b22, writer 7882d5581, infra daae4aca4.

@@ -31,3 +31,11 @@ The release wrapper is merged: main **ef936d76b7be9adf4d9d3a13a8506172dee6be8f**
 3. Keep the pins and the patched `a4_job.py` (5aaeaeaf…) in work/evidence; install nothing.
 
 Short report. No service, model or campaign.
+
+## Addendum 4 · 08:16 CET · Science REVISE v2: retest only the changed wrapper cases on Linux; then roots and pins at the next main
+
+Local -60 addendum 2 (`coord/local` bc49846e6, branch tip a51f70757e11249709d2c6254bd787beb926c50c). Science asked: inject a stall after the copy link and show irreversible refusal from both roots and the alias under another job id; show that a missing or changed terminal after audit preparation refuses release before consumption.
+
+**A. Now, on your two-host fixture layout, new roots, wrapper at a51f70757:** (1) stall after the copy link (planted, e.g. a directory fsync that blocks) → refusal; later calls with another job id from the run root, the copy root and the alias → `release_already_consumed`; the copy record is still there; (2) failure before the link (link returns an error) → no record, retry succeeds; (3) after audit preparation: remove one terminal / change one terminal's bytes / add an extra attempt → `release_ledger_mismatch` **before any record** (both roots have none); (4) prediction or config digest differs → refusal before any record; (5) normal path: receipt carries prediction and config digests. Report each line and the wrapper digest.
+
+**B. After I merge (main will be the merge of ef936d76b and a51f70757; I signal you):** move both roots' `src` there, show the diff from ef936d76b is only the two wrapper files, rebuild both pin files with limits `846c6cc5…`, report pin digests and the four manifest list digests, start checks. Install nothing.
