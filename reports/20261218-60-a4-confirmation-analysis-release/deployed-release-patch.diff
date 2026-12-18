@@ -1,0 +1,52 @@
+diff --git a/a4_job.py b/a4_job.py
+index e4b7f12..ea7e8fc 100644
+--- a/a4_job.py
++++ b/a4_job.py
+@@ -55,6 +55,7 @@ FORECAST_DIGESTS_SCHEMA = "paperb_a4_forecast_digests/v1"
+ AUDIT_SEAL_SCHEMA = "paperb_a4_audit_seal/v1"
+ SUMMARY_RECEIPT = ROOT / "summary-receipt.json"
+ CONFIRMATION_RECEIPT = ROOT / "confirmation-analysis-receipt.json"
++CONFIRMATION_RELEASE_RECEIPT = ROOT / "confirmation-release-receipt.json"
+ SUMMARY_RECEIPT_SCHEMA = "paperb_a4_summary_receipt/v1"
+ DURABLE_COPY_DIR = ROOT / "durable-copy"
+ DURABLE_COPY_RECEIPT_SCHEMA = "paperb_a4_durable_copy_receipt/v1"
+@@ -2375,7 +2376,7 @@ def cmd_summary(job_id: str, audits: Path, plan: Path, plan_sha256: str,
+ 
+ 
+ def _verified_summary(summary: Path) -> tuple[Path, str]:
+-    """Only the file bound by the pilot summary receipt or the confirmation analysis receipt."""
++    """Only the pilot summary or the file bound by the confirmation release receipt."""
+     from r1.c3 import a4_variance_summary as VS
+     refusal = "STOP: not the verified blinded summary of this root"
+     if Path(summary).is_symlink():
+@@ -2393,7 +2394,9 @@ def _verified_summary(summary: Path) -> tuple[Path, str]:
+         pass
+     try:
+         from r1.c3 import a4_confirmation_analysis as CA
+-        CA.verify_bound_analysis(path, CONFIRMATION_RECEIPT, root=ROOT)
++        from r1.c3 import a4_confirmation_release as CR
++        CR.verify_release_for_publication(
++            path, CONFIRMATION_RELEASE_RECEIPT, root=ROOT)
+         return path, CA.SCHEMA
+     except Exception:
+         raise SystemExit(refusal) from None
+@@ -2425,6 +2428,7 @@ def cmd_publication_list(job_id: str, out_path: Path | None, summary: Path | Non
+         "donor_counts_by_cell_and_fold.json", "folds.json", "launch_wrapper.py",
+         "lease_runner.py", "a4_job.py", "a4_start_check.py", "observed.json",
+         "forecast-digests.json", "pair-hours-limit.json",
++        "confirmation-release-receipt.json",
+     ]
+     for name in root_public:
+         p = ROOT / name
+@@ -2449,6 +2453,11 @@ def cmd_publication_list(job_id: str, out_path: Path | None, summary: Path | Non
+                     if summary_schema == "paperb_a4_confirmation_analysis/v1"
+                     else "released-blinded-summary")
+         entries.append(_public_entry(summary, category))
++        if summary_schema == "paperb_a4_confirmation_analysis/v1":
++            from r1.c3 import a4_confirmation_release as CR
++            for export_path, export_category in CR.publication_export_entries(
++                    summary, CONFIRMATION_RELEASE_RECEIPT, root=ROOT):
++                entries.append(_public_entry(export_path, export_category))
+     sealed_excluded = [
+         "batch-output/attempts/*/*/attempt-*/chunk/** (campaign outcomes and snapshots)",
+         "batch-output/attempts/*/*/attempt-*/logs/** and private errors",
