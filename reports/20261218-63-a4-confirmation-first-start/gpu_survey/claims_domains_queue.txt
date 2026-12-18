@@ -1,0 +1,86 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== ETP GPU slot ownership/claims ===
+deepthought.etp.kit.edu slot1@deepthought.etp.kit.edu Owner Idle 2 undefined undefined undefined undefined
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu Owner Idle 1 undefined undefined undefined undefined
+=== TOpAS GPU slot ownership/claims sample ===
+      1 c03-001-159.gridka.de|slot1@c03-001-159.gridka.de|Unclaimed|Idle|8|undefined|undefined|undefined|undefined
+      1 c03-001-159.gridka.de|slot2@c03-001-159.gridka.de|Unclaimed|Idle|8|undefined|undefined|undefined|undefined
+      1 c03-001-159.gridka.de|slot3@c03-001-159.gridka.de|Unclaimed|Idle|8|undefined|undefined|undefined|undefined
+      1 c03-001-159.gridka.de|slot4@c03-001-159.gridka.de|Unclaimed|Idle|8|undefined|undefined|undefined|undefined
+      1 c03-001-159.gridka.de|slot5@c03-001-159.gridka.de|Unclaimed|Idle|8|undefined|undefined|undefined|undefined
+      1 c03-001-159.gridka.de|slot6@c03-001-159.gridka.de|Unclaimed|Idle|8|undefined|undefined|undefined|undefined
+      1 c03-001-159.gridka.de|slot7@c03-001-159.gridka.de|Unclaimed|Idle|8|undefined|undefined|undefined|undefined
+      1 c03-001-167.gridka.de|slot1_12@c03-001-167.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.21
+      1 c03-001-167.gridka.de|slot1_1@c03-001-167.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.11
+      1 c03-001-167.gridka.de|slot1_2@c03-001-167.gridka.de|Claimed|Busy|1|jkleck@etp.kit.edu|jkleck@etp.kit.edu|deepthought2.etp.kit.edu|1873811.0
+      1 c03-001-167.gridka.de|slot1_4@c03-001-167.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.15
+      1 c03-001-167.gridka.de|slot1_5@c03-001-167.gridka.de|Claimed|Busy|1|tardis@gridka.de|tardis@gridka.de|c03-001-140.gridka.de|142509.0
+      1 c03-001-167.gridka.de|slot1_6@c03-001-167.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.20
+      1 c03-001-167.gridka.de|slot1_8@c03-001-167.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.9
+      1 c03-001-167.gridka.de|slot1_9@c03-001-167.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.10
+      1 c03-001-175.gridka.de|slot1_11@c03-001-175.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.13
+      1 c03-001-175.gridka.de|slot1_13@c03-001-175.gridka.de|Claimed|Busy|1|jkleck@etp.kit.edu|jkleck@etp.kit.edu|deepthought2.etp.kit.edu|1873810.0
+      1 c03-001-175.gridka.de|slot1_1@c03-001-175.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.16
+      1 c03-001-175.gridka.de|slot1_2@c03-001-175.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.18
+      1 c03-001-175.gridka.de|slot1_3@c03-001-175.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.4
+      1 c03-001-175.gridka.de|slot1_4@c03-001-175.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.14
+      1 c03-001-175.gridka.de|slot1_5@c03-001-175.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.19
+      1 c03-001-175.gridka.de|slot1_6@c03-001-175.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.12
+      1 c03-001-179.gridka.de|slot1_1@c03-001-179.gridka.de|Claimed|Busy|2|jkleck@etp.kit.edu|jkleck@etp.kit.edu|deepthought2.etp.kit.edu|1872383.0
+      1 c03-001-179.gridka.de|slot1_2@c03-001-179.gridka.de|Claimed|Busy|1|tardis@gridka.de|tardis@gridka.de|c03-001-140.gridka.de|142505.0
+      1 c03-001-179.gridka.de|slot1_32@c03-001-179.gridka.de|Claimed|Suspended|1|tardis@gridka.de|tardis@gridka.de|c03-001-140.gridka.de|142500.0
+      1 c03-001-179.gridka.de|slot1_36@c03-001-179.gridka.de|Claimed|Busy|1|cjo@etp.kit.edu|cjo@etp.kit.edu|portal1.etp.kit.edu|5199553.0
+      1 c03-001-179.gridka.de|slot1_4@c03-001-179.gridka.de|Claimed|Busy|1|tardis@gridka.de|tardis@gridka.de|c03-001-140.gridka.de|142505.1
+      1 c03-001-179.gridka.de|slot1_5@c03-001-179.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.17
+      1 c03-001-179.gridka.de|slot1_6@c03-001-179.gridka.de|Claimed|Busy|1|tmohr@etp.kit.edu|tmohr@etp.kit.edu|deepthought.etp.kit.edu|760387.6
+=== TOpAS FS/domain attrs ===
+      7 c03-001-159.gridka.de|c03-001-159.gridka.de|gridka.de|true|undefined|X86_64|LINUX
+      8 c03-001-167.gridka.de|c03-001-167.gridka.de|gridka.de|true|undefined|X86_64|LINUX
+      8 c03-001-175.gridka.de|c03-001-175.gridka.de|gridka.de|true|undefined|X86_64|LINUX
+      7 c03-001-179.gridka.de|c03-001-179.gridka.de|gridka.de|true|undefined|X86_64|LINUX
+=== ETP FS/domain attrs ===
+deepthought.etp.kit.edu deepthought.etp.kit.edu etp.kit.edu true undefined X86_64 LINUX
+deepthought2.etp.kit.edu deepthought2.etp.kit.edu etp.kit.edu true undefined X86_64 LINUX
+=== submitters TOpAS ===
+Name                                  Machine                  RunningJobs   IdleJobs   HeldJobs
+
+belle.kkroehnert@etp.kit.edu          bms1.etp.kit.edu                   0         87          4
+cms.friemer@etp.kit.edu               bms1.etp.kit.edu                   0          2          0
+cms.top.jknolle@etp.kit.edu           bms1.etp.kit.edu                  81          0          0
+cms.rchakraborty@etp.kit.edu          bms2.etp.kit.edu                   0          2          0
+rchakraborty@etp.kit.edu              bms2.etp.kit.edu                   0          2          0
+compute4punch.compute4punch@gridka.de c03-001-140.gridka.de              0          1          0
+tardis.tardis@gridka.de               c03-001-140.gridka.de            138          6          0
+cms.friemer@etp.kit.edu               deepthought.etp.kit.edu            0          0          0
+cms.tmohr@etp.kit.edu                 deepthought.etp.kit.edu           15          0          0
+dwong@etp.kit.edu                     deepthought.etp.kit.edu            0          0          0
+belle.fherdtweck@etp.kit.edu          deepthought2.etp.kit.edu           0          0          0
+cms.friemer@etp.kit.edu               deepthought2.etp.kit.edu           0          0          0
+cms.jet.cjo@etp.kit.edu               deepthought2.etp.kit.edu           0          0          0
+cms.jet.jkleck@etp.kit.edu            deepthought2.etp.kit.edu           3          0          0
+belle.fherdtweck@etp.kit.edu          portal1.etp.kit.edu                0          1          0
+cms.creisner@etp.kit.edu@etp.kit.edu  portal1.etp.kit.edu                0          7          0
+cms.higgs.salshamaily@etp.kit.edu     portal1.etp.kit.edu                0         67          0
+cms.higgs.sgiappic@etp.kit.edu        portal1.etp.kit.edu                1          0          0
+cms.jet.cjo@etp.kit.edu               portal1.etp.kit.edu                1          0          0
+cms.jet.xzuo@etp.kit.edu              portal1.etp.kit.edu                0         21          0
+nouachem@etp.kit.edu                  portal1.etp.kit.edu                0         20          0
+
+                                     RunningJobs   IdleJobs   HeldJobs
+
+         belle.fherdtweck@etp.kit.edu          0          1          0
+         belle.kkroehnert@etp.kit.edu          0         87          4
+ cms.creisner@etp.kit.edu@etp.kit.edu          0          7          0
+              cms.friemer@etp.kit.edu          0          2          0
+=== condor_q pool reachability ===
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/18/26 17:26:57
+OWNER BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+tmohr ID: 760387  12/18 11:47     17      5      _     22 760387.4-11
+
+Total for query: 5 jobs; 0 completed, 0 removed, 0 idle, 5 running, 0 held, 0 suspended 
+Total for all users: 15 jobs; 0 completed, 0 removed, 0 idle, 15 running, 0 held, 0 suspended
+

@@ -1,0 +1,47 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== host/time ===
+deepthought2
+Fri Dec 18 04:09:07 PM UTC 2026
+35895e6e-a3e6-4cb7-bebd-b40151f32704
+=== tmux ===
+no server running on /tmp/tmux-12100/default
+=== condor ===
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 16 jobs; 0 completed, 0 removed, 0 idle, 16 running, 0 held, 0 suspended
+
+=== GPUs ===
+index, uuid, name, driver_version, memory.total [MiB], memory.free [MiB], memory.used [MiB]
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, NVIDIA L40S, 570.211.01, 46068 MiB, 32226 MiB, 13243 MiB
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, NVIDIA L40S, 570.211.01, 46068 MiB, 31312 MiB, 14157 MiB
+=== GPU procs ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid
+539427, /usr/bin/python, 13234 MiB, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa
+539428, /usr/bin/python, 14148 MiB, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279
+=== CPUs 80-87 ===
+80 1
+81 1
+82 1
+83 1
+84 1
+85 1
+86 1
+87 1
+=== mem/disk ===
+               total        used        free      shared  buff/cache   available
+Mem:            1006         106         587           1         320         900
+Filesystem                                                          Size  Used Avail Use% Mounted on
+/dev/mapper/almalinux-root                                          949G  398G  551G  42% /
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1005T  327T  76% /ceph
+=== root state ===
+-rwxr-xr-x 1 dwong cms 126939 Dec 18 17:03 a4_job.py
+-rw------- 1 dwong cms  20462 Dec 18 17:03 pins-first-pair.json
+-rw------- 1 dwong cms  53372 Dec 18 17:03 pins-full.json
+ls: cannot access 'batch-output': No such file or directory
+ls: cannot access 'service-records': No such file or directory
+ls: cannot access 'lease-records': No such file or directory
+ls: cannot access 'allocation-token': No such file or directory
+=== src ===
+e968cc0e555d6523a2ddc6740758e28b41d6cbe7
+0

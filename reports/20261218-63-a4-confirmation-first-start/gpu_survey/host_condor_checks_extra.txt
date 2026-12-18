@@ -1,0 +1,16 @@
+=== tasl2 ===
+TASL-2
+TASL-2
+condor_config:
+none
+condor procs:
+condor_status path:
+no_condor_status
+=== ada_server ===
+ucrtasl
+ucrtasl.engr.ucr.edu
+condor_config:
+none
+condor procs:
+condor_status path:
+no_condor_status

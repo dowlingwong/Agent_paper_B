@@ -1,0 +1,36 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== host ===
+deepthought
+Fri Dec 18 16:12:41 UTC 2026
+=== condor_version ===
+$CondorVersion: 25.0.12 2026-07-07 BuildID: 930047 PackageID: 25.0.12-1 $
+$CondorPlatform: x86_64_AlmaLinux8 $
+=== collector config ===
+etprain.etp.kit.edu
+etprain.etp.kit.edu
+=== condor_status totals ===
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX  1243     9    1204        30       0          0      0        0      0
+
+         Total  1243     9    1204        30       0          0      0        0      0
+=== GPU slots default pool ===
+deepthought.etp.kit.edu slot1@deepthought.etp.kit.edu Owner Idle 2 undefined undefined undefined
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu Owner Idle 1 undefined undefined undefined
+=== GPU slots total GPUs ===
+deepthought.etp.kit.edu slot1@deepthought.etp.kit.edu Owner Idle 4 2 undefined undefined
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu Owner Idle 2 1 undefined undefined
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== machine ads with GPUs (raw-ish) ===
+deepthought.etp.kit.edu slot1@deepthought.etp.kit.edu Owner Idle 2 4 undefined undefined undefined undefined
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu Owner Idle 1 2 undefined undefined undefined undefined
+=== all machines matching candidates ===
+deepthought.etp.kit.edu slot1@deepthought.etp.kit.edu Owner Idle
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu Owner Idle
+portal1.etp.kit.edu slot1@portal1.etp.kit.edu Owner Idle
+portal2.etp.kit.edu slot1@portal2.etp.kit.edu Owner Idle

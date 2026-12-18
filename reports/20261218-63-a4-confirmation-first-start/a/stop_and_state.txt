@@ -1,0 +1,58 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== stop_services ===
+stop_rc=0
+{
+ "errors": [],
+ "services": [
+  {
+   "forced_kill": false,
+   "pid": 2306381,
+   "service": "sidecar",
+   "signalled": true,
+   "stop_record": "/var/tmp/pbc-20261218-59-a4c/service-records/service-stop-sidecar-2306381-20261218T162516Z.json"
+  },
+  {
+   "forced_kill": false,
+   "pid": 2306386,
+   "service": "proposer",
+   "signalled": true,
+   "stop_record": "/var/tmp/pbc-20261218-59-a4c/service-records/service-stop-proposer-2306386-20261218T162516Z.json"
+  },
+  {
+   "forced_kill": false,
+   "pid": 2306366,
+   "service": "backstop",
+   "signalled": true,
+   "stop_record": "/var/tmp/pbc-20261218-59-a4c/service-records/service-stop-backstop-2306366-20261218T162517Z.json"
+  },
+  {
+   "forced_kill": false,
+   "pid": 2306351,
+   "service": "watchdog",
+   "signalled": true,
+   "stop_record": "/var/tmp/pbc-20261218-59-a4c/service-records/service-stop-watchdog-2306351-20261218T162517Z.json"
+  }
+ ],
+ "status": "stopped"
+}
+=== records summary ===
+service-start-backstop-2306366-20261218T160928Z.json
+service-start-proposer-2306386-20261218T160928Z.json
+service-start-sidecar-2306381-20261218T160928Z.json
+service-start-watchdog-2306351-20261218T160928Z.json
+service-stop-backstop-2306366-20261218T162517Z.json
+service-stop-proposer-2306386-20261218T162516Z.json
+service-stop-sidecar-2306381-20261218T162516Z.json
+service-stop-watchdog-2306351-20261218T162517Z.json
+starts: 4 stops: 4
+=== procs ===
+none
+=== scopes ===
+=== observed lease ===
+{'lease': False, 'lease_holder': None, 'lease_kind': 'none held at rest; own-job flock lease available at named paths during a run'}
+=== used pair hours ===
+0.26361111111111113
+=== tmux ===
+pbc-a4c-anchor: 1 windows (created Fri Dec 18 17:09:13 2026)

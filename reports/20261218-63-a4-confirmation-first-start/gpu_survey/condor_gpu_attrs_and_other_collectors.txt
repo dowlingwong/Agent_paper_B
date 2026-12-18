@@ -1,0 +1,103 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== GPU ads long (filtered) ===
+Activity = "Idle"
+DetectedCpus = 40
+DetectedGPUs = "GPU-c89fb4b0, GPU-2516f262, GPU-28a7bb92, GPU-98767fc6"
+DetectedMemory = 515352
+GPUs = 2
+GPUs_Capability = 5.2
+GPUs_DeviceName = "NVIDIA GeForce GTX TITAN X"
+GPUs_DriverVersion = 12.0
+GPUs_ECCEnabled = false
+GPUs_GlobalMemoryMb = 12207
+GPUs_GPU_2516f262 = [ Id = "GPU-2516f262"; Capability = 5.2; DeviceName = "NVIDIA GeForce GTX TITAN X"; DeviceUuid = "2516f262-6a75-eee3-26ee-b2e8d908c07d"; ECCEnabled = false; NvidiaDriver = "525.147.05"; DriverVersion = 12.0; DevicePciBusId = "0000:03:00.0"; GlobalMemoryMb = 12207; MaxSupportedVersion = 12000 ]
+GPUs_GPU_c89fb4b0 = [ Id = "GPU-c89fb4b0"; Capability = 5.2; DeviceName = "NVIDIA GeForce GTX TITAN X"; DeviceUuid = "c89fb4b0-1365-2f30-ba0b-4008046662ca"; ECCEnabled = false; NvidiaDriver = "525.147.05"; DriverVersion = 12.0; DevicePciBusId = "0000:02:00.0"; GlobalMemoryMb = 12207; MaxSupportedVersion = 12000 ]
+GPUs_MaxSupportedVersion = 12000
+GPUs_NvidiaDriver = "525.147.05"
+Machine = "deepthought.etp.kit.edu"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUs"
+Memory = 256652
+Name = "slot1@deepthought.etp.kit.edu"
+State = "Owner"
+TotalGPUs = 4
+TotalSlotCpus = 10
+TotalSlotDisk = 65125562.0
+TotalSlotGPUs = 2
+TotalSlotMemory = 256652
+TotalSlots = 1
+Activity = "Idle"
+DetectedCpus = 128
+DetectedGPUs = "GPU-201a1f72, GPU-6db8ffb7"
+DetectedMemory = 1031119
+GPUs = 1
+GPUs_Capability = 8.9
+GPUs_DeviceName = "NVIDIA L40S"
+GPUs_DevicePciBusId = "0000:61:00.0"
+GPUs_DeviceUuid = "201a1f72-1bae-43dc-5e34-2b35cdc9daaa"
+GPUs_DriverVersion = 12.8
+GPUs_ECCEnabled = true
+GPUs_GlobalMemoryMb = 45468
+GPUs_GPU_201a1f72 = [ Id = "GPU-201a1f72"; Capability = 8.9; DeviceName = "NVIDIA L40S"; DeviceUuid = "201a1f72-1bae-43dc-5e34-2b35cdc9daaa"; ECCEnabled = true; NvidiaDriver = "570.211.01"; DriverVersion = 12.8; DevicePciBusId = "0000:61:00.0"; GlobalMemoryMb = 45468; MaxSupportedVersion = 12080 ]
+GPUs_MaxSupportedVersion = 12080
+GPUs_NvidiaDriver = "570.211.01"
+Machine = "deepthought2.etp.kit.edu"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUs"
+Memory = 514535
+Name = "slot1@deepthought2.etp.kit.edu"
+State = "Owner"
+TotalGPUs = 2
+TotalSlotCpus = 32
+TotalSlotDisk = 875321082.0
+TotalSlotGPUs = 1
+TotalSlotMemory = 514535
+TotalSlots = 1
+=== other collector TOpAS ===
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   214     3     190        15       0          6      0        0      0
+
+         Total   214     3     190        15       0          6      0        0      0
+c03-001-159.gridka.de slot1@c03-001-159.gridka.de Unclaimed Idle 8 56
+c03-001-159.gridka.de slot2@c03-001-159.gridka.de Unclaimed Idle 8 56
+c03-001-159.gridka.de slot3@c03-001-159.gridka.de Unclaimed Idle 8 56
+c03-001-159.gridka.de slot4@c03-001-159.gridka.de Unclaimed Idle 8 56
+c03-001-159.gridka.de slot5@c03-001-159.gridka.de Unclaimed Idle 8 56
+c03-001-159.gridka.de slot6@c03-001-159.gridka.de Unclaimed Idle 8 56
+c03-001-159.gridka.de slot7@c03-001-159.gridka.de Unclaimed Idle 8 56
+c03-001-167.gridka.de slot1_1@c03-001-167.gridka.de Claimed Busy 1 8
+c03-001-167.gridka.de slot1_2@c03-001-167.gridka.de Claimed Busy 1 8
+c03-001-167.gridka.de slot1_4@c03-001-167.gridka.de Claimed Busy 1 8
+c03-001-167.gridka.de slot1_5@c03-001-167.gridka.de Claimed Suspended 1 8
+c03-001-167.gridka.de slot1_6@c03-001-167.gridka.de Claimed Busy 1 8
+c03-001-167.gridka.de slot1_8@c03-001-167.gridka.de Claimed Busy 1 8
+c03-001-167.gridka.de slot1_9@c03-001-167.gridka.de Claimed Busy 1 8
+c03-001-167.gridka.de slot1_12@c03-001-167.gridka.de Claimed Busy 1 8
+c03-001-175.gridka.de slot1_1@c03-001-175.gridka.de Claimed Busy 1 8
+c03-001-175.gridka.de slot1_2@c03-001-175.gridka.de Claimed Busy 1 8
+c03-001-175.gridka.de slot1_3@c03-001-175.gridka.de Claimed Busy 1 8
+c03-001-175.gridka.de slot1_4@c03-001-175.gridka.de Claimed Busy 1 8
+c03-001-175.gridka.de slot1_5@c03-001-175.gridka.de Claimed Busy 1 8
+c03-001-175.gridka.de slot1_6@c03-001-175.gridka.de Claimed Busy 1 8
+c03-001-175.gridka.de slot1_11@c03-001-175.gridka.de Claimed Busy 1 8
+c03-001-175.gridka.de slot1_13@c03-001-175.gridka.de Claimed Busy 1 8
+c03-001-179.gridka.de slot1_1@c03-001-179.gridka.de Claimed Busy 2 8
+c03-001-179.gridka.de slot1_2@c03-001-179.gridka.de Claimed Busy 1 8
+c03-001-179.gridka.de slot1_4@c03-001-179.gridka.de Claimed Busy 1 8
+c03-001-179.gridka.de slot1_5@c03-001-179.gridka.de Claimed Busy 1 8
+c03-001-179.gridka.de slot1_6@c03-001-179.gridka.de Claimed Busy 1 8
+c03-001-179.gridka.de slot1_32@c03-001-179.gridka.de Claimed Busy 1 8
+c03-001-179.gridka.de slot1_36@c03-001-179.gridka.de Claimed Busy 1 8
+=== old NEMO2 collector ===
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX  1259     9    1220        30       0          0      0        0      0
+
+         Total  1259     9    1220        30       0          0      0        0      0
+deepthought.etp.kit.edu slot1@deepthought.etp.kit.edu Owner Idle 2 4
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu Owner Idle 1 2

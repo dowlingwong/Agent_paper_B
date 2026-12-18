@@ -1,0 +1,15 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+tmux:
+no server running on /tmp/tmux-12100/default
+condor_q:
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 15 jobs; 0 completed, 0 removed, 0 idle, 15 running, 0 held, 0 suspended
+
+our procs:
+3951598 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+rootB entries:
+/work/dwong/pbc-20261218-59-a4c/campaign-copy/durable-copy/pairs/digits_mlp__s11100001.filelist
+/work/dwong/pbc-20261218-59-a4c/campaign-copy/durable-copy/pairs/digits_mlp__s11100001.json
+/work/dwong/pbc-20261218-59-a4c/campaign-copy/durable-copy/pairs/digits_mlp__s11100001.sha256

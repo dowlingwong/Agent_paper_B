@@ -1,0 +1,42 @@
+=== deepthought2 ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought2
+deepthought2.etp.kit.edu
+condor_config:
+/etc/condor/condor_config
+none
+condor procs:
+3117 /usr/sbin/condor_master -f
+4136 condor_startd
+357165 condor_schedd
+condor_status path:
+/usr/bin/condor_status
+=== deepthought ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+deepthought.etp.kit.edu
+condor_config:
+/etc/condor/condor_config
+none
+condor procs:
+2204 /usr/sbin/condor_master -f
+3313 condor_schedd
+3326 condor_startd
+condor_status path:
+/usr/bin/condor_status
+=== experiment_zhixu ===
+ssh: Could not resolve hostname experiment_zhixu: nodename nor servname provided, or not known
+=== portal_zhixu ===
+ssh: Could not resolve hostname portal_zhixu: nodename nor servname provided, or not known
+=== tasl7 ===
+TASL-7
+TASL-7
+condor_config:
+none
+condor procs:
+condor_status path:
+no_condor_status

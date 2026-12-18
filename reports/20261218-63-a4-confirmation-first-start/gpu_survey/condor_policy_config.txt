@@ -1,0 +1,21 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== key config values submit host ===
+PREEMPT = ifThenElse( (TARGET.RequestWalltime =!= UNDEFINED), (MyCurrentTime - TARGET.JobCurrentStartDate) >  TARGET.RequestWalltime * 2 * 2, (MyCurrentTime - TARGET.JobCurrentStartDate) > 1*(24 * (60 * 60)) )
+PREEMPTION_REQUIREMENTS = False
+MAX_JOB_RETIREMENT_TIME = Not defined: MAX_JOB_RETIREMENT_TIME
+JobLeaseDuration = Not defined: JOBLEASEDURATION
+CLAIM_WORKLIFE = 1200
+START_SCHEDULING_INTERVAL = Not defined: START_SCHEDULING_INTERVAL
+NEGOTIATOR_INTERVAL = 60
+NEGOTIATOR_MIN_INTERVAL = 5
+NEGOTIATOR_MAX_TIME_PER_SUBMITTER = 60
+NEGOTIATOR_MAX_TIME_PER_PIESPIN = 120
+SCHEDD_USE_SLOT_WEIGHT = true
+MAX_JOBS_RUNNING = ceiling( 515352 * 0.5/1.0 )
+PERIODIC_EXPR_INTERVAL = 60
+=== deepthought2 config values ===
+Permission denied, please try again.
+Permission denied, please try again.
+dwong@deepthought2: Permission denied (publickey,password).

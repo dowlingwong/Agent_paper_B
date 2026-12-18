@@ -1,0 +1,91 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== c03-001-159 long GPU attrs ===
+Activity = "Idle"
+Cpus = 27
+DetectedGPUs = "GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd"
+GPUs = 8
+GPUs_Capability = 7.0
+GPUs_DeviceName = "Tesla V100S-PCIE-32GB"
+GPUs_DevicePciBusId = "0000:01:00.0"
+GPUs_DeviceUuid = "17fc2977-eee9-80df-4da2-e5bdff8571f4"
+GPUs_DriverVersion = 13.0
+GPUs_ECCEnabled = true
+GPUs_GlobalMemoryMb = 32494
+GPUs_GPU_17fc2977 = [ Id = "GPU-17fc2977"; Capability = 7.0; DeviceName = "Tesla V100S-PCIE-32GB"; DeviceUuid = "17fc2977-eee9-80df-4da2-e5bdff8571f4"; ECCEnabled = true; NvidiaDriver = "580.173.02"; DriverVersion = 13.0; DevicePciBusId = "0000:01:00.0"; GlobalMemoryMb = 32494; MaxSupportedVersion = 13000 ]
+GPUs_MaxSupportedVersion = 13000
+GPUs_NvidiaDriver = "580.173.02"
+GPUsMemoryUsage = 278.0
+Machine = "c03-001-159.gridka.de"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUMemoryMB GPUs"
+Memory = 147334
+Name = "slot1@c03-001-159.gridka.de"
+SlotTypeID = 1
+State = "Unclaimed"
+TotalGPUs = 56
+TotalSlots = 7
+Activity = "Idle"
+Cpus = 27
+DetectedGPUs = "GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd"
+GPUs = 8
+GPUs_Capability = 7.0
+GPUs_DeviceName = "Tesla V100S-PCIE-32GB"
+GPUs_DevicePciBusId = "0000:25:00.0"
+GPUs_DeviceUuid = "177b1254-ad2e-e702-02f0-e38bfe8ddefe"
+GPUs_DriverVersion = 13.0
+GPUs_ECCEnabled = true
+GPUs_GlobalMemoryMb = 32494
+GPUs_GPU_177b1254 = [ Id = "GPU-177b1254"; Capability = 7.0; DeviceName = "Tesla V100S-PCIE-32GB"; DeviceUuid = "177b1254-ad2e-e702-02f0-e38bfe8ddefe"; ECCEnabled = true; NvidiaDriver = "580.173.02"; DriverVersion = 13.0; DevicePciBusId = "0000:25:00.0"; GlobalMemoryMb = 32494; MaxSupportedVersion = 13000 ]
+GPUs_MaxSupportedVersion = 13000
+GPUs_NvidiaDriver = "580.173.02"
+GPUsMemoryUsage = 278.0
+Machine = "c03-001-159.gridka.de"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUMemoryMB GPUs"
+Memory = 147334
+Name = "slot2@c03-001-159.gridka.de"
+SlotTypeID = 1
+State = "Unclaimed"
+TotalGPUs = 56
+TotalSlots = 7
+Activity = "Idle"
+Cpus = 27
+DetectedGPUs = "GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd"
+GPUs = 8
+GPUs_Capability = 7.0
+GPUs_DeviceName = "Tesla V100S-PCIE-32GB"
+GPUs_DevicePciBusId = "0000:41:00.0"
+GPUs_DeviceUuid = "5279e94a-562f-d37c-d45b-dbe3dfd4b0fe"
+GPUs_DriverVersion = 13.0
+GPUs_ECCEnabled = true
+GPUs_GlobalMemoryMb = 32494
+GPUs_GPU_5279e94a = [ Id = "GPU-5279e94a"; Capability = 7.0; DeviceName = "Tesla V100S-PCIE-32GB"; DeviceUuid = "5279e94a-562f-d37c-d45b-dbe3dfd4b0fe"; ECCEnabled = true; NvidiaDriver = "580.173.02"; DriverVersion = 13.0; DevicePciBusId = "0000:41:00.0"; GlobalMemoryMb = 32494; MaxSupportedVersion = 13000 ]
+GPUs_MaxSupportedVersion = 13000
+GPUs_NvidiaDriver = "580.173.02"
+GPUsMemoryUsage = 278.0
+Machine = "c03-001-159.gridka.de"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUMemoryMB GPUs"
+Memory = 147334
+Name = "slot3@c03-001-159.gridka.de"
+SlotTypeID = 1
+State = "Unclaimed"
+TotalGPUs = 56
+TotalSlots = 7
+Activity = "Idle"
+Cpus = 27
+DetectedGPUs = "GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-17fc2977, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-177b1254, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-5279e94a, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-918aeb0c, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-d253f763, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-a0d57069, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd, GPU-9e8955cd"
+GPUs = 8
+GPUs_Capability = 7.0
+GPUs_DeviceName = "Tesla V100S-PCIE-32GB"
+GPUs_DevicePciBusId = "0000:61:00.0"
+GPUs_DeviceUuid = "918aeb0c-c0f0-371f-efef-d4ae691d912f"
+=== count gpu ads per machine TOpAS ===
+      7 c03-001-159.gridka.de Unclaimed Idle 8 Tesla V100S-PCIE-32GB
+      7 c03-001-167.gridka.de Claimed Busy 1 NVIDIA A100-PCIE-40GB
+      1 c03-001-167.gridka.de Claimed Suspended 1 NVIDIA A100-PCIE-40GB
+      8 c03-001-175.gridka.de Claimed Busy 1 NVIDIA A100-PCIE-40GB
+      6 c03-001-179.gridka.de Claimed Busy 1 NVIDIA A100-PCIE-40GB
+      1 c03-001-179.gridka.de Claimed Busy 2 NVIDIA A100-PCIE-40GB

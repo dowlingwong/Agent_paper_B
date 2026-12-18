@@ -1,0 +1,33 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+c03-001-159.gridka.de slot1@c03-001-159.gridka.de Unclaimed Idle 8 56 Tesla V100S-PCIE-32GB 32494 undefined
+c03-001-159.gridka.de slot2@c03-001-159.gridka.de Unclaimed Idle 8 56 Tesla V100S-PCIE-32GB 32494 undefined
+c03-001-159.gridka.de slot3@c03-001-159.gridka.de Unclaimed Idle 8 56 Tesla V100S-PCIE-32GB 32494 undefined
+c03-001-159.gridka.de slot4@c03-001-159.gridka.de Unclaimed Idle 8 56 Tesla V100S-PCIE-32GB 32494 undefined
+c03-001-159.gridka.de slot5@c03-001-159.gridka.de Unclaimed Idle 8 56 Tesla V100S-PCIE-32GB 32494 undefined
+c03-001-159.gridka.de slot6@c03-001-159.gridka.de Unclaimed Idle 8 56 Tesla V100S-PCIE-32GB 32494 undefined
+c03-001-159.gridka.de slot7@c03-001-159.gridka.de Unclaimed Idle 8 56 Tesla V100S-PCIE-32GB 32494 undefined
+c03-001-167.gridka.de slot1_1@c03-001-167.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-167.gridka.de slot1_2@c03-001-167.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 jkleck@etp.kit.edu
+c03-001-167.gridka.de slot1_4@c03-001-167.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-167.gridka.de slot1_5@c03-001-167.gridka.de Claimed Suspended 1 8 NVIDIA A100-PCIE-40GB 40464 tardis@gridka.de
+c03-001-167.gridka.de slot1_6@c03-001-167.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-167.gridka.de slot1_8@c03-001-167.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-167.gridka.de slot1_9@c03-001-167.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-167.gridka.de slot1_12@c03-001-167.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-175.gridka.de slot1_1@c03-001-175.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-175.gridka.de slot1_2@c03-001-175.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-175.gridka.de slot1_3@c03-001-175.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-175.gridka.de slot1_4@c03-001-175.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-175.gridka.de slot1_5@c03-001-175.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-175.gridka.de slot1_6@c03-001-175.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-175.gridka.de slot1_11@c03-001-175.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-175.gridka.de slot1_13@c03-001-175.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 jkleck@etp.kit.edu
+c03-001-179.gridka.de slot1_1@c03-001-179.gridka.de Claimed Busy 2 8 NVIDIA A100-PCIE-40GB 40464 jkleck@etp.kit.edu
+c03-001-179.gridka.de slot1_2@c03-001-179.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-179.gridka.de slot1_4@c03-001-179.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 jkleck@etp.kit.edu
+c03-001-179.gridka.de slot1_5@c03-001-179.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-179.gridka.de slot1_6@c03-001-179.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tmohr@etp.kit.edu
+c03-001-179.gridka.de slot1_32@c03-001-179.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 tardis@gridka.de
+c03-001-179.gridka.de slot1_36@c03-001-179.gridka.de Claimed Busy 1 8 NVIDIA A100-PCIE-40GB 40464 cjo@etp.kit.edu

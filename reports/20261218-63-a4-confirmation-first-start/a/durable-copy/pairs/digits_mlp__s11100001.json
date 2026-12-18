@@ -1,0 +1,62 @@
+{
+ "arms": {
+  "F": {
+   "attempts": [
+    1
+   ],
+   "latest_attempt": 1,
+   "status": "COMPLETE"
+  },
+  "L": {
+   "attempts": [
+    1
+   ],
+   "latest_attempt": 1,
+   "status": "COMPLETE"
+  },
+  "X": {
+   "attempts": [
+    1
+   ],
+   "latest_attempt": 1,
+   "status": "COMPLETE"
+  }
+ },
+ "campaign_id": "digits_mlp__s11100001",
+ "copy_root": "/work/dwong/pbc-20261218-59-a4c/campaign-copy",
+ "copy_verify": {
+  "detail": {
+   "count": 225,
+   "inventory_count": 225,
+   "inventory_sha256": "f06019e047f3e579327872289de24085d5b9eb11d8f04c6c7769ec93fff3fc2a",
+   "list": "durable-copy/pairs/digits_mlp__s11100001.sha256",
+   "list_sha256": "0ac51fb0790bbf7da269de897552fef975e07de10338fa47023bb8e42b1be711",
+   "ok": true
+  },
+  "err_tail": " is not using a post-quantum key exchange algorithm.\r\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\r\n** The server may need to be upgraded. See https://openssh.com/pq.html\r\n",
+  "rc": 0
+ },
+ "digest_list_path": "durable-copy/pairs/digits_mlp__s11100001.sha256",
+ "digest_list_sha256": "0ac51fb0790bbf7da269de897552fef975e07de10338fa47023bb8e42b1be711",
+ "file_count": 225,
+ "filelist_path": "durable-copy/pairs/digits_mlp__s11100001.filelist",
+ "filelist_sha256": "22f6b39db94de317642e70b8d61db5a39cb7a41b12dcea84e95320551959c9d2",
+ "inventory_count": 225,
+ "inventory_sha256": "f06019e047f3e579327872289de24085d5b9eb11d8f04c6c7769ec93fff3fc2a",
+ "schema": "paperb_a4_durable_copy_receipt/v1",
+ "source_root": "/var/tmp/pbc-20261218-59-a4c",
+ "source_verify": {
+  "detail": {
+   "count": 225,
+   "inventory_count": 225,
+   "inventory_sha256": "f06019e047f3e579327872289de24085d5b9eb11d8f04c6c7769ec93fff3fc2a",
+   "list": "durable-copy/pairs/digits_mlp__s11100001.sha256",
+   "list_sha256": "0ac51fb0790bbf7da269de897552fef975e07de10338fa47023bb8e42b1be711",
+   "ok": true
+  },
+  "err_tail": " is not using a post-quantum key exchange algorithm.\r\n** This session may be vulnerable to \"store now, decrypt later\" attacks.\r\n** The server may need to be upgraded. See https://openssh.com/pq.html\r\n",
+  "rc": 0
+ },
+ "status": "verified",
+ "verified_utc": "2026-12-18T16:22:03Z"
+}

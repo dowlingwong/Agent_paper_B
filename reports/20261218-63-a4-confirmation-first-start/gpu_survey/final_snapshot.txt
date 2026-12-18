@@ -1,0 +1,95 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== snapshot UTC ===
+2026-12-18T16:27:47Z
+=== ETP GPU machines summary ===
+deepthought.etp.kit.edu slot1@deepthought.etp.kit.edu Owner Idle true undefined 1 10 256652 2 4 1 0 86400 600 NVIDIA GeForce GTX TITAN X 12207
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu Owner Idle true undefined 1 32 514535 1 2 1 0 86400 600 NVIDIA L40S 45468
+=== ETP submitters ===
+Name                                 Machine                  RunningJobs   IdleJobs   HeldJobs
+
+belle.kkroehnert@etp.kit.edu         bms1.etp.kit.edu                 113         87          4
+bmaier@etp.kit.edu                   bms1.etp.kit.edu                   0          0          0
+cms.friemer@etp.kit.edu              bms1.etp.kit.edu                   0          2          0
+cms.lfuchs@etp.kit.edu               bms1.etp.kit.edu                   0          0          1
+cms.nikhil@etp.kit.edu               bms1.etp.kit.edu                   0          0          0
+cms.top.jknolle@etp.kit.edu          bms1.etp.kit.edu                   2          0          0
+cms.top.tmohr@etp.kit.edu            bms1.etp.kit.edu                   0          0          0
+friemer@etp.kit.edu                  bms1.etp.kit.edu                   0          0          0
+rschmieder@etp.kit.edu               bms1.etp.kit.edu                   0          0          0
+belle.mmartini@etp.kit.edu           bms2.etp.kit.edu                   0          0          2
+cms.fjung@etp.kit.edu                bms2.etp.kit.edu                   0          0          0
+cms.rchakraborty@etp.kit.edu         bms2.etp.kit.edu                   0          2          0
+cms.top.jknolle@etp.kit.edu          bms2.etp.kit.edu                   0          0          0
+jdriesch@etp.kit.edu                 bms2.etp.kit.edu                   0          0          0
+mschnepf@etp.kit.edu                 bms2.etp.kit.edu                   0          0          0
+rchakraborty@etp.kit.edu             bms2.etp.kit.edu                   0          2          0
+belle.mmartini@etp.kit.edu           bms3.etp.kit.edu                   0          0         51
+belle.pecker@etp.kit.edu             bms3.etp.kit.edu                   0          0          0
+cms.higgs.mmolch@etp.kit.edu         bms3.etp.kit.edu                   0          0          1
+cms.jet.jgaessler@etp.kit.edu        bms3.etp.kit.edu                   2          0          0
+cms.friemer@etp.kit.edu              deepthought.etp.kit.edu            0          0          0
+cms.higgs.mmoser@etp.kit.edu         deepthought.etp.kit.edu            0          0          0
+cms.tmohr@etp.kit.edu                deepthought.etp.kit.edu            0          0          0
+cms.top.tmohr@etp.kit.edu            deepthought.etp.kit.edu            0          0          0
+dowling@etp.kit.edu                  deepthought.etp.kit.edu            0          0          0
+dwong@etp.kit.edu                    deepthought.etp.kit.edu            0          0          0
+belle.fherdtweck@etp.kit.edu         deepthought2.etp.kit.edu           0          0          0
+cms.friemer@etp.kit.edu              deepthought2.etp.kit.edu           0          0          0
+=== ETP schedd GPU queue summary ===
+     15 tmohr 2
+=== ETP schedd running GPU job wait sample ===
+tmohr 1797590856 1797592499 0.0 1
+tmohr 1797590856 1797593779 0.0 1
+tmohr 1797590856 1797595729 0.0 1
+tmohr 1797590856 1797596729 0.0 1
+tmohr 1797590856 1797598190 0.0 1
+tmohr 1797590856 1797599009 0.0 1
+tmohr 1797590856 1797599489 0.0 1
+tmohr 1797590856 1797601359 0.0 1
+tmohr 1797590856 1797601539 0.0 1
+tmohr 1797590856 1797601599 0.0 1
+tmohr 1797590856 1797602699 0.0 1
+tmohr 1797590856 1797602699 0.0 1
+tmohr 1797590856 1797604289 0.0 1
+tmohr 1797590856 1797606239 0.0 1
+tmohr 1797590856 1797606450 0.0 1
+=== TOpAS GPU machine compact snapshot ===
+      7 c03-001-159.gridka.de|Unclaimed|Idle|8|56|Tesla|V100S-PCIE-32GB|32494
+      8 c03-001-167.gridka.de|Claimed|Busy|1|8|NVIDIA|A100-PCIE-40GB|40464
+      8 c03-001-175.gridka.de|Claimed|Busy|1|8|NVIDIA|A100-PCIE-40GB|40464
+      5 c03-001-179.gridka.de|Claimed|Busy|1|8|NVIDIA|A100-PCIE-40GB|40464
+      1 c03-001-179.gridka.de|Claimed|Busy|2|8|NVIDIA|A100-PCIE-40GB|40464
+      1 c03-001-179.gridka.de|Claimed|Suspended|1|8|NVIDIA|A100-PCIE-40GB|40464
+=== TOpAS submitters ===
+Name                                  Machine                  RunningJobs   IdleJobs   HeldJobs
+
+belle.kkroehnert@etp.kit.edu          bms1.etp.kit.edu                   0         87          4
+cms.friemer@etp.kit.edu               bms1.etp.kit.edu                   0          2          0
+cms.top.jknolle@etp.kit.edu           bms1.etp.kit.edu                  81          0          0
+cms.rchakraborty@etp.kit.edu          bms2.etp.kit.edu                   0          2          0
+rchakraborty@etp.kit.edu              bms2.etp.kit.edu                   0          2          0
+compute4punch.compute4punch@gridka.de c03-001-140.gridka.de              0          1          0
+tardis.tardis@gridka.de               c03-001-140.gridka.de            114          6          0
+cms.friemer@etp.kit.edu               deepthought.etp.kit.edu            0          0          0
+cms.tmohr@etp.kit.edu                 deepthought.etp.kit.edu           15          0          0
+dwong@etp.kit.edu                     deepthought.etp.kit.edu            0          0          0
+belle.fherdtweck@etp.kit.edu          deepthought2.etp.kit.edu           0          0          0
+cms.friemer@etp.kit.edu               deepthought2.etp.kit.edu           0          0          0
+cms.jet.cjo@etp.kit.edu               deepthought2.etp.kit.edu           0          0          0
+cms.jet.jkleck@etp.kit.edu            deepthought2.etp.kit.edu           3          0          0
+belle.fherdtweck@etp.kit.edu          portal1.etp.kit.edu                0          1          0
+cms.creisner@etp.kit.edu@etp.kit.edu  portal1.etp.kit.edu                0          7          0
+cms.higgs.salshamaily@etp.kit.edu     portal1.etp.kit.edu                0         66          0
+cms.higgs.sgiappic@etp.kit.edu        portal1.etp.kit.edu                1          0          0
+cms.jet.cjo@etp.kit.edu               portal1.etp.kit.edu                1          0          0
+cms.jet.xzuo@etp.kit.edu              portal1.etp.kit.edu                0         21          0
+nouachem@etp.kit.edu                  portal1.etp.kit.edu                0         20          0
+
+                                     RunningJobs   IdleJobs   HeldJobs
+
+         belle.fherdtweck@etp.kit.edu          0          1          0
+         belle.kkroehnert@etp.kit.edu          0         87          4
+ cms.creisner@etp.kit.edu@etp.kit.edu          0          7          0
+              cms.friemer@etp.kit.edu          0          2          0

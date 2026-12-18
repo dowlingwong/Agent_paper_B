@@ -1,0 +1,141 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== ETP GPU ads container/capability attrs ===
+Arch = "X86_64"
+COLLECTOR_HOST_STRING = "etprain.etp.kit.edu"
+DetectedGPUs = "GPU-c89fb4b0, GPU-2516f262, GPU-28a7bb92, GPU-98767fc6"
+DockerCachedImageSizeMb = 0
+FileSystemDomain = "deepthought.etp.kit.edu"
+HasDockerURL = true
+HasDockerVolumeCEPH = true
+HasDockerVolumeCVMFS_DIR = true
+HasDockerVolumeHOME = true
+HasDockerVolumeNSCD = true
+HasDockerVolumeNSSWITCH = true
+HasDockerVolumePAM_D = true
+HasDockerVolumeSSSD = true
+HasDockerVolumeSTORAGE_DIR = true
+HasDockerVolumeWORK = true
+HasFileTransfer = true
+HasFileTransferPluginMethods = "box,data,dav,davs,file,ftp,gdrive,http,https,onedrive,osdf,pelican,stash,s3,gs"
+HasSingularity = true
+Machine = "deepthought.etp.kit.edu"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUs"
+MaxJobRetirementTime = ifThenElse(TARGET.RequestWalltime =?= undefined,1 * (24 * (60 * 60)),TARGET.RequestWalltime * 1.5 * 2)
+OpSys = "LINUX"
+OpSysAndVer = "RedHat8"
+OpSysLegacy = "LINUX"
+OpSysLongName = "Red Hat Enterprise Linux release 8.10 (Ootpa)"
+OpSysMajorVer = 8
+OpSysName = "RedHat"
+OpSysShortName = "RedHat"
+OpSysVer = 810
+PartitionableSlot = true
+SingularityUserNamespaces = true
+SingularityVersion = "apptainer version 1.5.3-3.el8"
+SlotTypeID = 1
+StartdIpAddr = "<129.13.101.137:9618?addrs=129.13.101.137-9618+[2a00-1398-5-fe01-ec4-7aff-feaa-93b3]-9618&alias=deepthought.etp.kit.edu&noUDP&sock=startd_2204_56d2>"
+TotalGPUs = 4
+UidDomain = "etp.kit.edu"
+Arch = "X86_64"
+COLLECTOR_HOST_STRING = "etprain.etp.kit.edu"
+DetectedGPUs = "GPU-201a1f72, GPU-6db8ffb7"
+DockerCachedImageSizeMb = 0
+FileSystemDomain = "deepthought2.etp.kit.edu"
+HasDockerURL = true
+HasDockerVolumeCEPH = true
+HasDockerVolumeCVMFS_DIR = true
+HasDockerVolumeHOME = true
+HasDockerVolumeNSCD = true
+HasDockerVolumeNSSWITCH = true
+HasDockerVolumePAM_D = true
+HasDockerVolumeSSSD = true
+HasDockerVolumeSTORAGE_DIR = true
+HasDockerVolumeWORK = true
+HasFileTransfer = true
+HasFileTransferPluginMethods = "box,data,dav,davs,file,ftp,gdrive,http,https,onedrive,osdf,pelican,stash,s3,gs"
+HasSingularity = true
+Machine = "deepthought2.etp.kit.edu"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUs"
+MaxJobRetirementTime = ifThenElse(TARGET.RequestWalltime =?= undefined,1 * (24 * (60 * 60)),TARGET.RequestWalltime * 1.5 * 2)
+OpSys = "LINUX"
+OpSysAndVer = "AlmaLinux9"
+OpSysLegacy = "LINUX"
+OpSysLongName = "AlmaLinux release 9.6 (Sage Margay)"
+OpSysMajorVer = 9
+OpSysName = "AlmaLinux"
+OpSysShortName = "AlmaLinux"
+OpSysVer = 906
+PartitionableSlot = true
+SingularityUserNamespaces = true
+SingularityVersion = "apptainer version 1.5.4-1.el9"
+SlotTypeID = 1
+StartdIpAddr = "<129.13.101.132:9618?addrs=129.13.101.132-9618+[2a00-1398-5-fe01--deeb-2]-9618&alias=deepthought2.etp.kit.edu&noUDP&sock=startd_3117_94ca>"
+TotalGPUs = 2
+UidDomain = "etp.kit.edu"
+=== TOpAS GPU ads container/capability attrs ===
+Arch = "X86_64"
+COLLECTOR_HOST_STRING = "c03-001-140.gridka.de"
+DockerCachedImageSizeMb = 108544
+DockerCachedImageSizeMb = 65536
+DockerCachedImageSizeMb = 73728
+DockerCachedImageSizeMb = 77824
+DockerOfflineReason = undefined
+DockerOfflineTime = undefined
+DockerVersion = "Docker version 29.6.1, build 8900f1d"
+FileSystemDomain = "c03-001-159.gridka.de"
+FileSystemDomain = "c03-001-167.gridka.de"
+FileSystemDomain = "c03-001-175.gridka.de"
+FileSystemDomain = "c03-001-179.gridka.de"
+HasDocker = true
+HasDockerURL = true
+HasDockerVolumeCVMFS = true
+HasDockerVolumePASSWD = true
+HasDockerVolumeSITECONFIG = true
+HasFileTransferPluginMethods = "box,data,dav,davs,file,ftp,gdrive,http,https,onedrive,osdf,pelican,stash,s3,gs"
+HasFileTransfer = true
+HasSingularity = true
+Machine = "c03-001-159.gridka.de"
+Machine = "c03-001-167.gridka.de"
+Machine = "c03-001-175.gridka.de"
+Machine = "c03-001-179.gridka.de"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUMemoryMB GPUs"
+MachineResources = "Cpus Memory Disk Swap GPUs"
+MaxJobRetirementTime = 10 * 60
+OpSysAndVer = "RedHat9"
+OpSysLegacy = "LINUX"
+OpSys = "LINUX"
+OpSysLongName = "Red Hat Enterprise Linux release 9.9 (Plow)"
+OpSysMajorVer = 9
+OpSysName = "RedHat"
+OpSysShortName = "RedHat"
+OpSysVer = 909
+SingularityUserNamespaces = true
+SingularityVersion = "apptainer version 1.6.0-1.el9"
+StartdIpAddr = "<157.180.228.4:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2090&PrivNet=gridka.de&addrs=[2a00-139c-9-0-31eb-6838-b17a-2c50]-9618+157.180.228.4-9618&alias=c03-001-179.gridka.de&noUDP&sock=startd_4519_3c91>"
+StartdIpAddr = "<157.180.229.214:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2084&PrivNet=gridka.de&addrs=[2a00-139c-9-0-e765-10dc-2ac5-7a56]-9618+157.180.229.214-9618&alias=c03-001-167.gridka.de&noUDP&sock=startd_4539_f476>"
+StartdIpAddr = "<157.180.229.42:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2095&PrivNet=gridka.de&addrs=[2a00-139c-9-0-b4f6-805d-6aa-a636]-9618+157.180.229.42-9618&alias=c03-001-159.gridka.de&noUDP&sock=startd_4532_274d>"
+StartdIpAddr = "<157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=startd_4589_4033>"
+UidDomain = "gridka.de"
+=== ETP schedd GPU queue snapshot ===
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+tmohr 2 undefined 1797590856 0.0
+=== TOpAS schedd queue snapshot ===
+Error: Collector has no record of schedd/submitter

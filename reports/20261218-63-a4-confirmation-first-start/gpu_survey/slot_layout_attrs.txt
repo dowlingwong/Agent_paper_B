@@ -1,0 +1,67 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== ETP slot layout attrs ===
+deepthought.etp.kit.edu slot1@deepthought.etp.kit.edu Owner Idle true undefined 1 10 256652 2 4 1 0 86400 600
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu Owner Idle true undefined 1 32 514535 1 2 1 0 86400 600
+=== TOpAS slot layout attrs (all GPU machine slots) ===
+      1 c03-001-159.gridka.de|slot1@c03-001-159.gridka.de|Unclaimed|Idle|true|undefined|1|27|147334|8|56|7|0|600|600
+      1 c03-001-159.gridka.de|slot2@c03-001-159.gridka.de|Unclaimed|Idle|true|undefined|1|27|147334|8|56|7|0|600|600
+      1 c03-001-159.gridka.de|slot3@c03-001-159.gridka.de|Unclaimed|Idle|true|undefined|1|27|147334|8|56|7|0|600|600
+      1 c03-001-159.gridka.de|slot4@c03-001-159.gridka.de|Unclaimed|Idle|true|undefined|1|27|147334|8|56|7|0|600|600
+      1 c03-001-159.gridka.de|slot5@c03-001-159.gridka.de|Unclaimed|Idle|true|undefined|1|27|147334|8|56|7|0|600|600
+      1 c03-001-159.gridka.de|slot6@c03-001-159.gridka.de|Unclaimed|Idle|true|undefined|1|27|147334|8|56|7|0|600|600
+      1 c03-001-159.gridka.de|slot7@c03-001-159.gridka.de|Unclaimed|Idle|true|undefined|1|27|147334|8|56|7|0|600|600
+      1 c03-001-167.gridka.de|slot1_10@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|16|40960|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_11@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|16|40960|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_12@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|2|32896|1|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_13@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|16|40960|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_14@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|16|40960|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_15@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|16|40960|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_16@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|3200|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_18@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|16|40960|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_1@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|2|32896|1|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_21@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_26@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|16|40960|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_28@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_29@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_2@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|4|20608|1|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_31@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|3200|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_33@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_34@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_37@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_3@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|16|40960|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_41@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_42@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_43@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_44@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_45@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_46@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_47@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_48@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_49@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_4@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|2|32896|1|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_50@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_51@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_52@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_53@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_54@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_55@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_56@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_5@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|8|22528|1|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_6@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|2|32896|1|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_8@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|2|32896|1|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1_9@c03-001-167.gridka.de|Claimed|Busy|undefined|true|1|2|32896|1|8|43|undefined|600|600
+      1 c03-001-167.gridka.de|slot1@c03-001-167.gridka.de|Unclaimed|Idle|true|undefined|1|15|397230|0|8|42|41|600|600
+      1 c03-001-175.gridka.de|slot1_11@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|2|32896|1|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_12@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|16|40960|0|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_13@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|4|20608|1|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_14@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|1|3200|0|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_18@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|1|3200|0|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_19@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|1|3200|0|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_1@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|2|32896|1|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_21@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|16|40960|0|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_22@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_23@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|1|2560|0|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_28@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|1|3200|0|8|35|undefined|600|600
+      1 c03-001-175.gridka.de|slot1_29@c03-001-175.gridka.de|Claimed|Busy|undefined|true|1|1|3200|0|8|35|undefined|600|600

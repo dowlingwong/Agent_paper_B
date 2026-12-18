@@ -1,0 +1,16 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== ETP GPU ads compact ===
+deepthought.etp.kit.edu Owner Idle 2 4 NVIDIA GeForce GTX TITAN X 12207
+deepthought2.etp.kit.edu Owner Idle 1 2 NVIDIA L40S 45468
+=== ETP L40S only ===
+=== TOpAS GPU ads compact grouped ===
+      7 c03-001-159.gridka.de|Unclaimed|Idle|8|56|Tesla|V100S-PCIE-32GB|32494
+      7 c03-001-167.gridka.de|Claimed|Busy|1|8|NVIDIA|A100-PCIE-40GB|40464
+      1 c03-001-167.gridka.de|Claimed|Suspended|1|8|NVIDIA|A100-PCIE-40GB|40464
+      8 c03-001-175.gridka.de|Claimed|Busy|1|8|NVIDIA|A100-PCIE-40GB|40464
+      4 c03-001-179.gridka.de|Claimed|Busy|1|8|NVIDIA|A100-PCIE-40GB|40464
+      1 c03-001-179.gridka.de|Claimed|Busy|2|8|NVIDIA|A100-PCIE-40GB|40464
+      1 c03-001-179.gridka.de|Unclaimed|Idle|2|8|NVIDIA|A100-PCIE-40GB|40464
+=== TOpAS L40S only ===
