@@ -1,0 +1,35 @@
+Traceback (most recent call last):
+  File "/var/tmp/pbc-20261218-61-add1-work-a/src-template/r1/c3/d3c_namespaces.py", line 103, in _load_json
+    data = json.loads(path.read_text())
+                      ^^^^^^^^^^^^^^^^
+  File "/home/dwong/anaconda3/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dwong/anaconda3/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/tmp/pbc-20261218-61-add1-work-a/src-template/paperC/seeds/registry_v1.json'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/tmp/pbc-20261218-61-add1-work-a/setup_add1.py", line 546, in <module>
+    rc = main()
+         ^^^^^^
+  File "/var/tmp/pbc-20261218-61-add1-work-a/setup_add1.py", line 152, in main
+    roster = CR.build_confirmation_roster(112)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/pbc-20261218-61-add1-work-a/src-template/r1/c3/a4_confirmation_roster.py", line 161, in build_confirmation_roster
+    collision_check(start_seeds, audit_seeds)
+  File "/var/tmp/pbc-20261218-61-add1-work-a/src-template/r1/c3/a4_confirmation_roster.py", line 103, in collision_check
+    report = RS.collision_check(
+             ^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/pbc-20261218-61-add1-work-a/src-template/r1/c3/a4_seed_roster.py", line 113, in collision_check
+    entries = _registry_entries()
+              ^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/pbc-20261218-61-add1-work-a/src-template/r1/c3/a4_seed_roster.py", line 88, in _registry_entries
+    registry = D3C._load_json(D3C.REGISTRY_PATH, D3C.REGISTRY_SCHEMA)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/pbc-20261218-61-add1-work-a/src-template/r1/c3/d3c_namespaces.py", line 105, in _load_json
+    raise D3CNamespaceError(f"cannot read seed registry {path}") from exc
+r1.c3.d3c_namespaces.D3CNamespaceError: cannot read seed registry /var/tmp/pbc-20261218-61-add1-work-a/src-template/paperC/seeds/registry_v1.json

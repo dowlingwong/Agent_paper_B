@@ -1,0 +1,7 @@
+[05:21:02] prod before snapshots recorded; A a4_job=de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c B a4_job=de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c
+[05:21:02] fetch c231fe600 sparse r1 template
+[05:21:08] published bare: main=3c6b83dc73407c66b252d8aa49594cb50b22afe1 forecast=5c4c1062b7ef9a4783887d8e52a7959736fa8571 seal=e4127af4402ea9b34df35d71f6494e64923a6173
+[05:21:09] wrapper published git reads preflight PASS
+[05:21:09] build pair normal
+[05:21:09] CHECK PASS normal_patched_a4_job_digest
+SETUP FATAL FileNotFoundError(2, 'No such file or directory')

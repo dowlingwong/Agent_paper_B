@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/var/tmp/pbc-20261218-61-add1-work-a/setup_add1.py", line 546, in <module>
+    rc = main()
+         ^^^^^^
+  File "/var/tmp/pbc-20261218-61-add1-work-a/setup_add1.py", line 482, in main
+    switches["totals"]["roster_starts"] == 112 and
+    ~~~~~~~~^^^^^^^^^^
+KeyError: 'totals'

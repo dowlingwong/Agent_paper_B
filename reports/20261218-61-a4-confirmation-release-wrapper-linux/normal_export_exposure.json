@@ -1,0 +1,537 @@
+{
+ "arms": [
+  "F",
+  "X",
+  "L"
+ ],
+ "by_task": {
+  "digits_mlp": {
+   "F": {
+    "exact": {
+     "keeps": 1,
+     "offers": 1,
+     "runs": 1,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 39,
+     "offers": 39,
+     "runs": 39,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "L": {
+    "exact": {
+     "keeps": 1,
+     "offers": 1,
+     "runs": 1,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 27,
+     "offers": 39,
+     "runs": 39,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "X": {
+    "exact": {
+     "keeps": 1,
+     "offers": 1,
+     "runs": 1,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 39,
+     "offers": 39,
+     "runs": 39,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   }
+  },
+  "openml_breast_w": {
+   "F": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "L": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "X": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   }
+  },
+  "openml_climate": {
+   "F": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "L": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "X": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   }
+  },
+  "openml_credit_approval": {
+   "F": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "L": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "X": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   }
+  },
+  "openml_ionosphere": {
+   "F": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "L": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "X": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   }
+  },
+  "openml_sonar": {
+   "F": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "L": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "X": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   }
+  },
+  "tabular_mlp": {
+   "F": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "L": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   },
+   "X": {
+    "exact": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "neither": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    },
+    "same_task_edit_other_config": {
+     "keeps": 0,
+     "offers": 0,
+     "runs": 0,
+     "skips": 0
+    }
+   }
+  }
+ },
+ "classes": [
+  "exact",
+  "same_task_edit_other_config",
+  "neither"
+ ],
+ "column_definitions": {
+  "exact": "task, active configuration and edit all match a cleared train/dev training row",
+  "keeps": "offers whose ledger decision is kept",
+  "neither": "neither an exact nor a same-task-edit match",
+  "offers": "every ledger trial of the accepted attempts, skips and invalid proposals included",
+  "runs": "offers whose worker ran once (base worker run)",
+  "same_task_edit_other_config": "same task and edit, but another active configuration",
+  "skips": "offers whose normalized ledger decision is skipped"
+ },
+ "map_sha256": "9512b8bc9f4534d89ccf77364c1f0b77c937c209fe3f97f7984f620cf380ab1f",
+ "n": 112,
+ "reconciliation": {
+  "a4_exposure_map_classify_checked": true,
+  "offers": 120,
+  "offers_match_extracted": true
+ },
+ "roster_sha256": "9314229651ef8f7b2200db66f2408de97a9990c7a48bd97ecb9a3566f8b50d6c",
+ "schema": "paperb_a4_confirmation_exposure/v1",
+ "stage_plan_row": {
+  "decision_sha256": "87ea361911c6735bd4b1d1553f8827d322402316b226ab6f4fa46bc7fd70f0a0",
+  "head": "7b2b4a60fb865be501de62aace5e88806db4a404",
+  "id": "R1-B-4A-CONFIRMATION",
+  "line": 7,
+  "plan_sha256": "702f4823a628f986cc095df7c0471e4649a7e908374e9331cccc607308a11ba7",
+  "present": true,
+  "source": "committed_HEAD"
+ },
+ "totals": {
+  "F": {
+   "exact": {
+    "keeps": 1,
+    "offers": 1,
+    "runs": 1,
+    "skips": 0
+   },
+   "neither": {
+    "keeps": 39,
+    "offers": 39,
+    "runs": 39,
+    "skips": 0
+   },
+   "same_task_edit_other_config": {
+    "keeps": 0,
+    "offers": 0,
+    "runs": 0,
+    "skips": 0
+   }
+  },
+  "L": {
+   "exact": {
+    "keeps": 1,
+    "offers": 1,
+    "runs": 1,
+    "skips": 0
+   },
+   "neither": {
+    "keeps": 27,
+    "offers": 39,
+    "runs": 39,
+    "skips": 0
+   },
+   "same_task_edit_other_config": {
+    "keeps": 0,
+    "offers": 0,
+    "runs": 0,
+    "skips": 0
+   }
+  },
+  "X": {
+   "exact": {
+    "keeps": 1,
+    "offers": 1,
+    "runs": 1,
+    "skips": 0
+   },
+   "neither": {
+    "keeps": 39,
+    "offers": 39,
+    "runs": 39,
+    "skips": 0
+   },
+   "same_task_edit_other_config": {
+    "keeps": 0,
+    "offers": 0,
+    "runs": 0,
+    "skips": 0
+   }
+  }
+ }
+}

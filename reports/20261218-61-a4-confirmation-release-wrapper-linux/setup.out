@@ -1,0 +1,22 @@
+[05:22:32] prod before snapshots recorded; A a4_job=de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c B a4_job=de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c
+[05:22:32] fetch c231fe600 sparse r1 template
+[05:22:38] published bare: main=7b2b4a60fb865be501de62aace5e88806db4a404 forecast=b90975d64ab70f80fbf8c3af61cb541f8621fa58 seal=75df96782d04a8dbfa9b2b94be5844d917c2d02d
+[05:22:38] wrapper published git reads preflight PASS
+[05:22:38] build pair normal
+[05:22:38] CHECK PASS normal_patched_a4_job_digest
+[05:22:38] CHECK PASS normal_attempt_terminals
+[05:22:39] CHECK PASS normal_export_smoke
+[05:22:54] CHECK PASS normal_copy_root_built
+[05:22:54] build pair kill
+[05:22:54] CHECK PASS kill_patched_a4_job_digest
+[05:22:54] CHECK PASS kill_attempt_terminals
+[05:22:55] CHECK PASS kill_export_smoke
+[05:23:09] CHECK PASS kill_copy_root_built
+[05:23:09] build pair unwritable
+[05:23:09] CHECK PASS unwritable_patched_a4_job_digest
+[05:23:09] CHECK PASS unwritable_attempt_terminals
+[05:23:10] CHECK PASS unwritable_export_smoke
+[05:23:25] CHECK PASS unwritable_copy_root_built
+[05:23:25] CHECK PASS production_roots_unchanged
+[05:23:25] CHECK PASS production_roots_no_patch_no_pins_no_release
+[05:23:25] SETUP DONE failures=[]

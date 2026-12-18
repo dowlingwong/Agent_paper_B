@@ -1,0 +1,3 @@
+[05:20:08] prod before snapshots recorded; A a4_job=de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c B a4_job=de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c
+[05:20:08] fetch c231fe600 sparse r1 template
+SETUP FATAL D3CNamespaceError('cannot read seed registry /var/tmp/pbc-20261218-61-add1-work-a/src-template/paperC/seeds/registry_v1.json')

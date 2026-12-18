@@ -1,0 +1,7 @@
+{"checked_utc": "2026-12-18T05:23:28Z", "command_free_bytes": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261218-61-add1/run-normal\"); print(s.f_bavail*s.f_frsize)'", "command_free_entries": "python3 -c 'import os; s=os.statvfs(\"/var/tmp/pbc-20261218-61-add1/run-normal\"); print(s.f_favail)'", "free_bytes": 593964883968, "free_entries": 491179757, "multiplier": 2, "pass": true, "remaining_audit_fits": 0, "remaining_campaigns": 0, "remaining_need_bytes": 0, "remaining_need_entries": 0, "required_free_bytes": 0, "required_free_entries": 0, "root": "/var/tmp/pbc-20261218-61-add1/run-normal", "schema": "paperb_a4_storage_start_check/v1"}
+{
+ "entries": 50,
+ "job_id": "fixture-add1-pub",
+ "out": "/var/tmp/pbc-20261218-61-add1/run-normal/publication-list.json",
+ "out_sha256": "763c07c3e3b6ad91661bcded91bd6e61182f59d76d2356435cb2e80de11ce5d4"
+}

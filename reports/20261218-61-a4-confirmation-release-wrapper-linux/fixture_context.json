@@ -1,0 +1,498 @@
+{
+ "a4_job_base_sha256": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+ "a4_job_patched_sha256": "5aaeaeaf63919de57893d3bd35061b1e6478fead992f2048f3f07bc321977f32",
+ "addendum": 1,
+ "audit_plan_canonical_sha256": "d9c8e0795a2ac9d9424ebbd64281c5bd7f2552178b723beb569f881065a7a5c1",
+ "audit_plan_sha256": "132050aabc215417b91e79e4828a10926a61c292398ca47947de9eb6a66d8c21",
+ "audit_sums_sha256": "47e6590dd849759987ce55db13d616ba060c4300cc052ca579cb56a4f27bfe04",
+ "audits_sha256": "77c957c08694f6b93f5b2a3dde58289c1ffc92c19610fcde58820962bf4d5bc1",
+ "base_main": "18d745b3a59b97f127e8bbd3045a2fde255e9e91",
+ "checks": {
+  "kill_attempt_terminals": {
+   "detail": [
+    "batch-output/attempts/digits_mlp__s11100001/F/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100001/L/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100001/X/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100002/F/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100002/L/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100002/X/attempt-01/terminal.json"
+   ],
+   "ok": true
+  },
+  "kill_copy_root_built": {
+   "detail": "/work/dwong/pbc-20261218-61-add1/copy-kill",
+   "ok": true
+  },
+  "kill_export_smoke": {
+   "detail": {
+    "accounting_totals": {
+     "cap_ends": 0,
+     "complete": 6,
+     "early_ends": 0,
+     "ended_on": {
+      "worker_runs": 6
+     },
+     "executed_runs": 120,
+     "failure_causes": {
+      "campaign_absent": 330
+     },
+     "failures": 330,
+     "invalid_proposals": 0,
+     "keeps": 108,
+     "manager_requests": 0,
+     "other_skips": 0,
+     "present": 6,
+     "rule_skips": 0,
+     "starts": 336,
+     "training_failures": 0,
+     "trials": 120,
+     "unparseable_proposals": 0,
+     "unused_budget": 0,
+     "unused_manager_requests": 480,
+     "unused_worker_runs": 0,
+     "value_skips": 0,
+     "verify_runs": 0,
+     "worker_runs": 120
+    },
+    "exposure_arms": [
+     "F",
+     "X",
+     "L"
+    ],
+    "switch_overall": {
+     "agree_throughout": 2,
+     "denominator": 2,
+     "first_difference": {
+      "F_discards_X_keeps": 0,
+      "F_keeps_X_discards": 0,
+      "F_runs_X_skips": 0,
+      "F_skips_X_runs": 0,
+      "other_action_difference": 0,
+      "other_decision_difference": 0
+     },
+     "incomplete_starts": 0,
+     "later_differences": 0,
+     "roster_starts": 112,
+     "starts_with_later_differences": 0,
+     "unpaired_starts": 110
+    }
+   },
+   "ok": true
+  },
+  "kill_patched_a4_job_digest": {
+   "detail": "5aaeaeaf63919de57893d3bd35061b1e6478fead992f2048f3f07bc321977f32",
+   "ok": true
+  },
+  "normal_attempt_terminals": {
+   "detail": [
+    "batch-output/attempts/digits_mlp__s11100001/F/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100001/L/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100001/X/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100002/F/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100002/L/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100002/X/attempt-01/terminal.json"
+   ],
+   "ok": true
+  },
+  "normal_copy_root_built": {
+   "detail": "/work/dwong/pbc-20261218-61-add1/copy-normal",
+   "ok": true
+  },
+  "normal_export_smoke": {
+   "detail": {
+    "accounting_totals": {
+     "cap_ends": 0,
+     "complete": 6,
+     "early_ends": 0,
+     "ended_on": {
+      "worker_runs": 6
+     },
+     "executed_runs": 120,
+     "failure_causes": {
+      "campaign_absent": 330
+     },
+     "failures": 330,
+     "invalid_proposals": 0,
+     "keeps": 108,
+     "manager_requests": 0,
+     "other_skips": 0,
+     "present": 6,
+     "rule_skips": 0,
+     "starts": 336,
+     "training_failures": 0,
+     "trials": 120,
+     "unparseable_proposals": 0,
+     "unused_budget": 0,
+     "unused_manager_requests": 480,
+     "unused_worker_runs": 0,
+     "value_skips": 0,
+     "verify_runs": 0,
+     "worker_runs": 120
+    },
+    "exposure_arms": [
+     "F",
+     "X",
+     "L"
+    ],
+    "switch_overall": {
+     "agree_throughout": 2,
+     "denominator": 2,
+     "first_difference": {
+      "F_discards_X_keeps": 0,
+      "F_keeps_X_discards": 0,
+      "F_runs_X_skips": 0,
+      "F_skips_X_runs": 0,
+      "other_action_difference": 0,
+      "other_decision_difference": 0
+     },
+     "incomplete_starts": 0,
+     "later_differences": 0,
+     "roster_starts": 112,
+     "starts_with_later_differences": 0,
+     "unpaired_starts": 110
+    }
+   },
+   "ok": true
+  },
+  "normal_patched_a4_job_digest": {
+   "detail": "5aaeaeaf63919de57893d3bd35061b1e6478fead992f2048f3f07bc321977f32",
+   "ok": true
+  },
+  "production_roots_no_patch_no_pins_no_release": {
+   "detail": {
+    "A_has_analysis": false,
+    "A_has_pins": [
+     false,
+     false
+    ],
+    "A_job": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+    "B_has_analysis": false,
+    "B_has_pins": [
+     false,
+     false
+    ],
+    "B_job": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c"
+   },
+   "ok": true
+  },
+  "production_roots_unchanged": {
+   "detail": {
+    "after": {
+     "A": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "input-copy-receipts",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "models",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     },
+     "B": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     }
+    },
+    "before": {
+     "A": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "input-copy-receipts",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "models",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     },
+     "B": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     }
+    }
+   },
+   "ok": true
+  },
+  "unwritable_attempt_terminals": {
+   "detail": [
+    "batch-output/attempts/digits_mlp__s11100001/F/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100001/L/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100001/X/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100002/F/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100002/L/attempt-01/terminal.json",
+    "batch-output/attempts/digits_mlp__s11100002/X/attempt-01/terminal.json"
+   ],
+   "ok": true
+  },
+  "unwritable_copy_root_built": {
+   "detail": "/work/dwong/pbc-20261218-61-add1/copy-unwritable",
+   "ok": true
+  },
+  "unwritable_export_smoke": {
+   "detail": {
+    "accounting_totals": {
+     "cap_ends": 0,
+     "complete": 6,
+     "early_ends": 0,
+     "ended_on": {
+      "worker_runs": 6
+     },
+     "executed_runs": 120,
+     "failure_causes": {
+      "campaign_absent": 330
+     },
+     "failures": 330,
+     "invalid_proposals": 0,
+     "keeps": 108,
+     "manager_requests": 0,
+     "other_skips": 0,
+     "present": 6,
+     "rule_skips": 0,
+     "starts": 336,
+     "training_failures": 0,
+     "trials": 120,
+     "unparseable_proposals": 0,
+     "unused_budget": 0,
+     "unused_manager_requests": 480,
+     "unused_worker_runs": 0,
+     "value_skips": 0,
+     "verify_runs": 0,
+     "worker_runs": 120
+    },
+    "exposure_arms": [
+     "F",
+     "X",
+     "L"
+    ],
+    "switch_overall": {
+     "agree_throughout": 2,
+     "denominator": 2,
+     "first_difference": {
+      "F_discards_X_keeps": 0,
+      "F_keeps_X_discards": 0,
+      "F_runs_X_skips": 0,
+      "F_skips_X_runs": 0,
+      "other_action_difference": 0,
+      "other_decision_difference": 0
+     },
+     "incomplete_starts": 0,
+     "later_differences": 0,
+     "roster_starts": 112,
+     "starts_with_later_differences": 0,
+     "unpaired_starts": 110
+    }
+   },
+   "ok": true
+  },
+  "unwritable_patched_a4_job_digest": {
+   "detail": "5aaeaeaf63919de57893d3bd35061b1e6478fead992f2048f3f07bc321977f32",
+   "ok": true
+  }
+ },
+ "constants_sha256": "e1b64a6791c4b0be90c877a3db5eddafe0d5ee0cafd2d6fd2b376e22eedc300b",
+ "failures": [],
+ "forecast_commit": "b90975d64ab70f80fbf8c3af61cb541f8621fa58",
+ "forecast_sha256": "f127815d4dd380afbeb663b81a0b1b0abce3d5eed5cc74561109edf8cbc85c9d",
+ "local_branch_commit": "c231fe6001bf5a6681fac33616147794687d6ec5",
+ "main_commit": "7b2b4a60fb865be501de62aace5e88806db4a404",
+ "n_campaigns": 336,
+ "n_starts": 112,
+ "pairs": {
+  "kill": {
+   "bootstrap_replicates": 200000,
+   "copy_root": "/work/dwong/pbc-20261218-61-add1/copy-kill",
+   "expected_config_sha256": "b83451fcbd6bf99b5694807530d182a404d278d4096ca42f7c05048fb217e261",
+   "expected_map_sha256": "76a849f675083b4c6e2b1abeebcb1db34f22ad25ab6029c34750980afd434a32",
+   "expected_pins_first_pair_sha256": "b82ec22b7fef74db8da64042b987555babfafa0f5f616c2864d364b943e825d8",
+   "expected_pins_full_sha256": "2b908b816b095beaf910aec4ca7bbbf9196a43edda19986eb4fa95b54fd16de6",
+   "expected_roster_sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916",
+   "export_smoke": {
+    "accounting_present": 6,
+    "exposure_arms": [
+     "F",
+     "X",
+     "L"
+    ],
+    "switch_roster_starts": 112
+   },
+   "job_id": "fixture-add1-kill",
+   "run_root": "/var/tmp/pbc-20261218-61-add1/run-kill",
+   "seal_job_id": "fixture-add1-kill",
+   "seal_rel": "reports/20261218-61-add1/fixture-add1-kill/audit-seal.json",
+   "seal_sha256": "e62c9bc826b25ce7ecbec69b0ba981f4d3ace58ea0803951fd91c2d3ceb3771d",
+   "seal_spec": "75df96782d04a8dbfa9b2b94be5844d917c2d02d:reports/20261218-61-add1/fixture-add1-kill/audit-seal.json"
+  },
+  "normal": {
+   "bootstrap_replicates": 4,
+   "copy_root": "/work/dwong/pbc-20261218-61-add1/copy-normal",
+   "expected_config_sha256": "3ee05cc1e9d1fe137f90108724403b5c18bfc62868367a405d4fee88c8c186e4",
+   "expected_map_sha256": "64006f6f771dd03e23216c5d0996139d30640379e6a159622d4bdf17452d0ca5",
+   "expected_pins_first_pair_sha256": "fd741e015d0c029ac51ffeb535cec74bc945c89d8b6dfe7571a1cb4ee6425055",
+   "expected_pins_full_sha256": "cb3729b73ce30652a079594c7444fdad89fdf097b5f5e8426c19bba21037edeb",
+   "expected_roster_sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916",
+   "export_smoke": {
+    "accounting_present": 6,
+    "exposure_arms": [
+     "F",
+     "X",
+     "L"
+    ],
+    "switch_roster_starts": 112
+   },
+   "job_id": "fixture-add1-normal",
+   "run_root": "/var/tmp/pbc-20261218-61-add1/run-normal",
+   "seal_job_id": "fixture-add1-normal",
+   "seal_rel": "reports/20261218-61-add1/fixture-add1-normal/audit-seal.json",
+   "seal_sha256": "43bc5b11f3329696afd1088776713f9ddab49ea3974a2b0ce194a2bbd16daf1d",
+   "seal_spec": "75df96782d04a8dbfa9b2b94be5844d917c2d02d:reports/20261218-61-add1/fixture-add1-normal/audit-seal.json"
+  },
+  "unwritable": {
+   "bootstrap_replicates": 4,
+   "copy_root": "/work/dwong/pbc-20261218-61-add1/copy-unwritable",
+   "expected_config_sha256": "3ee05cc1e9d1fe137f90108724403b5c18bfc62868367a405d4fee88c8c186e4",
+   "expected_map_sha256": "da28f760fdb6ef59e9d5f90e70ddf1b1a9845177a48d7c48c9579cdfec612e17",
+   "expected_pins_first_pair_sha256": "77c0d3f5c604e6a688a3af0c49dd9e53a02c98c9da93e74dc61b49975448cd6a",
+   "expected_pins_full_sha256": "4934920cf7b1acaaeb0b381019243b9d96362048699df28c46c1823d33ae5361",
+   "expected_roster_sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916",
+   "export_smoke": {
+    "accounting_present": 6,
+    "exposure_arms": [
+     "F",
+     "X",
+     "L"
+    ],
+    "switch_roster_starts": 112
+   },
+   "job_id": "fixture-add1-unwritable",
+   "run_root": "/var/tmp/pbc-20261218-61-add1/run-unwritable",
+   "seal_job_id": "fixture-add1-unwritable",
+   "seal_rel": "reports/20261218-61-add1/fixture-add1-unwritable/audit-seal.json",
+   "seal_sha256": "0fca6d8cd9b7275cd5cf1fdd9886d79d136f84607a0d57696c256ecd9af76185",
+   "seal_spec": "75df96782d04a8dbfa9b2b94be5844d917c2d02d:reports/20261218-61-add1/fixture-add1-unwritable/audit-seal.json"
+  }
+ },
+ "plan_row": {
+  "decision_sha256": "87ea361911c6735bd4b1d1553f8827d322402316b226ab6f4fa46bc7fd70f0a0",
+  "head": "7b2b4a60fb865be501de62aace5e88806db4a404",
+  "id": "R1-B-4A-CONFIRMATION",
+  "line": 7,
+  "plan_sha256": "702f4823a628f986cc095df7c0471e4649a7e908374e9331cccc607308a11ba7",
+  "present": true,
+  "source": "origin/main"
+ },
+ "plan_text": "## 10. Open decisions\n\n### 18 December 2026 \u2014 cleared fixture\n\n| ID | Decision |\n|---|---|\n| R1-B-4A-CONFIRMATION | Synthetic cleared-fixture row; no authority. |\n",
+ "published_bare": "/work/dwong/pbc-20261218-61-add1/publish.git",
+ "release_patch_sha256": "49663e61d54c2e17d87133c685706c008f87f70a334c25436ccf54468c506b92",
+ "release_wrapper_sha256": "f22645081ece6b9c1e78db8c020cab67e33f18047cb5e1170c5322c97c9ac250",
+ "roster_file_sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916",
+ "roster_sha256": "9314229651ef8f7b2200db66f2408de97a9990c7a48bd97ecb9a3566f8b50d6c",
+ "seal_commit": "75df96782d04a8dbfa9b2b94be5844d917c2d02d",
+ "task": "compute/20261218-61"
+}

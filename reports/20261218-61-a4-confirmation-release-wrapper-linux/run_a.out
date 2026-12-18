@@ -1,0 +1,22 @@
+[05:23:26] RUN normal path
+[05:23:28] CHECK PASS normal_cli_rc0
+[05:23:28] CHECK PASS normal_summary_json
+[05:23:28] CHECK PASS normal_consumption_both_roots
+[05:23:28] CHECK PASS normal_copy_record_over_work
+[05:23:28] CHECK PASS normal_release_receipt_verified
+[05:23:28] CHECK PASS normal_analysis_and_three_exports
+[05:23:28] CHECK PASS normal_receipt_consumption_digests
+[05:23:28] RUN patched a4_job.py publication list
+[05:23:28] CHECK PASS publication_list_patched_accepts_release
+[05:23:28] RUN second call normal with another job id
+[05:23:29] CHECK PASS second_call_other_job_id_refused
+[05:23:29] RUN kill after consumption before receipt
+[05:23:30] CHECK PASS kill_after_consumption_before_receipt
+[05:23:32] CHECK PASS kill_afterwards_refused
+[05:23:32] RUN copy root made unwritable
+[05:23:33] CHECK PASS copy_root_unwritable_refused_before_analysis
+[05:23:33] CHECK PASS unwritable_copy_root_permission_restored
+[05:23:34] CHECK PASS unwritable_afterwards_refused
+[05:23:34] CHECK PASS production_roots_unchanged_after_tests
+[05:23:34] collect evidence copies
+[05:23:34] RUN DONE failures=[]

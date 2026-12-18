@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/var/tmp/pbc-20261218-61-add1-work-a/setup_add1.py", line 546, in <module>
+    rc = main()
+         ^^^^^^
+  File "/var/tmp/pbc-20261218-61-add1-work-a/setup_add1.py", line 351, in main
+    shutil.copytree(OLD / "fake-sidecar-pin", run_root / "fake-sidecar-pin")
+  File "/home/dwong/anaconda3/lib/python3.12/shutil.py", line 598, in copytree
+    with os.scandir(src) as itr:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/tmp/pbc-20261218-61-fixture-a1/root/fake-sidecar-pin'

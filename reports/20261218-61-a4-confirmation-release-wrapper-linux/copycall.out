@@ -1,0 +1,6 @@
+[05:23:47] CHECK PASS deepthought_alias_resolves_to_copy_root
+[05:23:47] CHECK PASS copy_root_consumption_visible_on_deepthought
+[05:23:50] CHECK PASS copy_root_direct_refused
+[05:23:53] CHECK PASS copy_root_alias_refused
+[05:23:53] CHECK PASS copy_root_call_wrote_nothing
+[05:23:53] COPYCALL DONE failures=[]

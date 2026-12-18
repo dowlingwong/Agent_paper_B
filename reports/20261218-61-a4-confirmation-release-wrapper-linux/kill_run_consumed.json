@@ -1,0 +1,10 @@
+{
+ "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+ "job_id": "fixture-add1-kill-release-1",
+ "root": "/var/tmp/pbc-20261218-61-add1/run-kill",
+ "schema": "paperb_a4_confirmation_analysis_consumption/v1",
+ "seal_commit": "75df96782d04a8dbfa9b2b94be5844d917c2d02d",
+ "seal_digest": "e62c9bc826b25ce7ecbec69b0ba981f4d3ace58ea0803951fd91c2d3ceb3771d",
+ "seal_path": "reports/20261218-61-add1/fixture-add1-kill/audit-seal.json",
+ "time_utc": "2026-12-18T05:23:30Z"
+}

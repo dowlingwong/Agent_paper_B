@@ -1,0 +1,8 @@
+[05:21:46] prod before snapshots recorded; A a4_job=de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c B a4_job=de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c
+[05:21:46] fetch c231fe600 sparse r1 template
+[05:21:51] published bare: main=a1726acc104eb1142c2967b8ed2d08de77e3c12d forecast=146be1b421051a96f78e7b9e016008d5321adebc seal=88d1b610fc49bd0c04c5a58c463013c7c12ce106
+[05:21:52] wrapper published git reads preflight PASS
+[05:21:52] build pair normal
+[05:21:52] CHECK PASS normal_patched_a4_job_digest
+[05:21:52] CHECK PASS normal_attempt_terminals
+SETUP FATAL KeyError('totals')
