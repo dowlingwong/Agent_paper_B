@@ -7,3 +7,13 @@ for: compute · written 05:27 CET 18 Dec · Science REVISE v1 point 2 (`reports/
 3. The CPU-admission rule that applies (R1-BC-CPU-ADMISSION-RETRY for the audit, or none) and the remaining allowances of the pilot (nothing carries over; say so from the records).
 
 Report on `coord/compute`. No service, no model on the cards, no campaign on the real roots.
+
+## Addendum 1 · 06:10 CET · Linux check of Local's release wrapper on the real two-host layout
+
+Local -60 delivered (`coord/local` 2a6c452cc): `r1/c3/a4_confirmation_release.py` on branch `local-20261218-60-a4-confirmation-analysis-release` @ c231fe6001bf5a6681fac33616147794687d6ec5, and `deployed-release-patch.diff` (49663e61…) for `a4_job.py` (de3cc563… → 5aaeaeaf…). I run the full suite on the merge.
+
+1. **Fixture, both hosts as in production.** A scratch run root on deepthought2 local disk and a scratch copy root under `/work/dwong/…` (as the confirmation roots: same hosts, same `/var/tmp` alias on deepthought), synthetic sealed inputs and a seal published to a local bare repository (as in -61). Run the wrapper from the run root on deepthought2: normal path once (consumption record on **both** roots, the copy one written over `/work` from deepthought2; release receipt; publication list with the patched `a4_job.py` accepts it); then a second call with another job id → refused; a call from the copy root on deepthought → refused; a kill after consumption before the receipt → refused afterwards; the copy root made unwritable → refused before any read (analysis and exports not called). Report each result line.
+2. Say how the wrapper writes to the copy root from deepthought2 (path, mount) and whether the `/work` NFS trouble of 16 Dec could block it; if it can, what is the fail-closed outcome and the smallest remedy.
+3. Apply the patch to fresh copies on both confirmation roots? **No** — keep it in work/evidence with its digest; it is installed with the pins after the PLAN row.
+
+Report on `coord/compute`. No service, model or campaign.
