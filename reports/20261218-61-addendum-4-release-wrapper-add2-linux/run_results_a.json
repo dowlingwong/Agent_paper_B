@@ -1,0 +1,1293 @@
+{
+ "addendum": 4,
+ "checks": {
+  "after_fserror_refused_after-fserror-copy": {
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  "after_fserror_refused_after-fserror-root": {
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  "after_stall_refused_after-stall-copy": {
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  "after_stall_refused_after-stall-root": {
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  "fixture_code_is_local_addendum_2": {
+   "detail": {
+    "context_sha": "0653411397599c39813f0e8aa25887270ed2d7de2d66c43385170a3a1c032923",
+    "wrapper_sha": "0653411397599c39813f0e8aa25887270ed2d7de2d66c43385170a3a1c032923"
+   },
+   "ok": true
+  },
+  "fixture_scale": {
+   "detail": {
+    "n_attempts": 988,
+    "n_campaigns": 987,
+    "n_starts": 329,
+    "retry_campaign_id": "digits_mlp__s11100001"
+   },
+   "ok": true
+  },
+  "fserror_after_link_refused_as_consumed": {
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  "fserror_copy_record_kept_and_valid": {
+   "detail": {
+    "analysis_exists": false,
+    "analysis_receipt_exists": false,
+    "exports_exists": false,
+    "final_exists": true,
+    "final_sha": "cbcb3d08ab51655d24a5e944fd1ba734a8decaad76e508c668232704476a907c",
+    "final_symlink": false,
+    "release_receipt_exists": false,
+    "temps": []
+   },
+   "ok": true
+  },
+  "fserror_copy_record_unchanged": {
+   "detail": null,
+   "ok": true
+  },
+  "fserror_no_run_record_no_outputs": {
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": true,
+     "final_sha": "cbcb3d08ab51655d24a5e944fd1ba734a8decaad76e508c668232704476a907c",
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  "negative_attempt_changed_no_records_no_outputs": {
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  "negative_attempt_changed_refusal": {
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_ledger_mismatch\n"
+   },
+   "ok": true
+  },
+  "negative_config_digest_diff_no_records_no_outputs": {
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  "negative_config_digest_diff_refusal": {
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_prediction_mismatch\n"
+   },
+   "ok": true
+  },
+  "negative_extra_campaign_no_records_no_outputs": {
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  "negative_extra_campaign_refusal": {
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_ledger_mismatch\n"
+   },
+   "ok": true
+  },
+  "negative_missing_terminal_no_records_no_outputs": {
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  "negative_missing_terminal_refusal": {
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_ledger_mismatch\n"
+   },
+   "ok": true
+  },
+  "negative_prediction_digest_diff_no_records_no_outputs": {
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  "negative_prediction_digest_diff_refusal": {
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_prediction_mismatch\n"
+   },
+   "ok": true
+  },
+  "negative_restored_config": {
+   "detail": null,
+   "ok": true
+  },
+  "negative_restored_terminal": {
+   "detail": null,
+   "ok": true
+  },
+  "negative_terminal_bytes_changed_no_records_no_outputs": {
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  "negative_terminal_bytes_changed_refusal": {
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_ledger_mismatch\n"
+   },
+   "ok": true
+  },
+  "normal_analysis_and_three_exports_exist": {
+   "detail": {
+    "analysis_exists": true,
+    "analysis_receipt_exists": true,
+    "exports_exists": true,
+    "final_exists": true,
+    "final_sha": "0fb6bfcb31e4ade62ace2d8cc08a4359928c42d440a97a6e5c6f27d54b5c6905",
+    "final_symlink": false,
+    "release_receipt_exists": true,
+    "temps": []
+   },
+   "ok": true
+  },
+  "normal_both_records_valid": {
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": true,
+     "final_sha": "61e7ecc750c49a605794c60e44225a96a3d5ea188c0477f85d4fd5360a1aa1af",
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": true,
+     "analysis_receipt_exists": true,
+     "exports_exists": true,
+     "final_exists": true,
+     "final_sha": "0fb6bfcb31e4ade62ace2d8cc08a4359928c42d440a97a6e5c6f27d54b5c6905",
+     "final_symlink": false,
+     "release_receipt_exists": true,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  "normal_cli_rc0": {
+   "detail": "be0a179662fc402b86\", \"exports\": {\"accounting\": \"4202b5e81a56b6eaccfb5f162c29fb5657db2f8edf13ac0bfc3c139adaece0c0\", \"exposure\": \"f1944f09284de52be7d1695b27351037ed968b7d348866bf02bde38358f6800e\", \"switch\": \"2af37340207938b139fe9adf6d18a55696c692e0aba6c17bcfa67f40d7530406\"}, \"job_id\": \"fixture-add4-normal-1\", \"release_receipt\": \"/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-release-receipt.json\", \"release_receipt_sha256\": \"5af3733c3c4cb48e8bbf45d069a757e2191962cf73086b390b9c77f77f930fae\"}\n",
+   "ok": true
+  },
+  "normal_no_temp_files_left": {
+   "detail": {
+    "copy": [],
+    "run": []
+   },
+   "ok": true
+  },
+  "normal_receipt_ledger_digests": {
+   "detail": {
+    "attempts": 988,
+    "campaigns": 987,
+    "final_attempts_sha256": "7d8a35706c835380bd5a35ba544ab664f34acede53966719d2d5380aa14a5e82",
+    "plan_sha256": "370a515342d966300258cdc1f572ed9dfc69d6dfed00f57e9f32e047a51f374f"
+   },
+   "ok": true
+  },
+  "normal_receipt_prediction_and_config_digests": {
+   "detail": {
+    "analysis_config_path": "reports/20261218-4a-confirmation-stage-v2/analysis-config.json",
+    "analysis_config_sha256": "87d2db995358f1121cf2fed181d46e6d915b27c242608be729f29adb507c38c2",
+    "commit": "1bbee0283460019945cc895eeb10e99774976af1",
+    "path": "reports/20261218-4a-confirmation-stage-v2/prediction.json",
+    "sha256": "43072b059d8dd20cfc4fba04992dd0a2677cbc02e20e4e3039bf2737b603750b"
+   },
+   "ok": true
+  },
+  "normal_release_receipt_verified_and_three_exports": {
+   "detail": {
+    "publication_entries": [
+     "/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-exports/accounting.json",
+     "/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-exports/switch.json",
+     "/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-exports/exposure.json"
+    ],
+    "verification_ok": true
+   },
+   "ok": true
+  },
+  "normal_summary_json": {
+   "detail": {
+    "analysis_result": "/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-analysis.json",
+    "analysis_result_sha256": "d28e7e033a3b9b469bae24b5215bae859af0decf21ba55be0a179662fc402b86",
+    "exports": {
+     "accounting": "4202b5e81a56b6eaccfb5f162c29fb5657db2f8edf13ac0bfc3c139adaece0c0",
+     "exposure": "f1944f09284de52be7d1695b27351037ed968b7d348866bf02bde38358f6800e",
+     "switch": "2af37340207938b139fe9adf6d18a55696c692e0aba6c17bcfa67f40d7530406"
+    },
+    "job_id": "fixture-add4-normal-1",
+    "release_receipt": "/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-release-receipt.json",
+    "release_receipt_sha256": "5af3733c3c4cb48e8bbf45d069a757e2191962cf73086b390b9c77f77f930fae"
+   },
+   "ok": true
+  },
+  "prelink_error_no_record": {
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_copy_write_failed\n"
+   },
+   "ok": true
+  },
+  "prelink_marker_present": {
+   "detail": "/var/tmp/pbc-20261218-61-add4-work-a4/planted_marker_fixture-add4-prelink-1",
+   "ok": true
+  },
+  "prelink_retry_succeeds": {
+   "detail": {
+    "rc": 0,
+    "stderr": "",
+    "stdout_tail": "2af37340207938b139fe9adf6d18a55696c692e0aba6c17bcfa67f40d7530406\"}, \"job_id\": \"fixture-add4-prelink-retry\", \"release_receipt\": \"/var/tmp/pbc-20261218-61-add4/run-prelink/confirmation-release-receipt.json\", \"release_receipt_sha256\": \"6a574c3d7058592b2cf8f30eae59714502d583b482eefa9a8e33e5ab1a0b966d\"}\n"
+   },
+   "ok": true
+  },
+  "production_roots_unchanged": {
+   "detail": {
+    "after": {
+     "A": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "input-copy-receipts",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "models",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     },
+     "B": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     }
+    },
+    "before": {
+     "A": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "input-copy-receipts",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "models",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     },
+     "B": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     }
+    }
+   },
+   "ok": true
+  },
+  "stall_after_link_refused_as_consumed": {
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  "stall_bounded_wait": {
+   "detail": {
+    "seconds": 32.18700838088989
+   },
+   "ok": true
+  },
+  "stall_copy_record_kept_and_valid": {
+   "detail": {
+    "analysis_exists": false,
+    "analysis_receipt_exists": false,
+    "exports_exists": false,
+    "final_exists": true,
+    "final_sha": "7dcf1305643597412d1cd3dc2efbbfa175d1eadfec68c2b42abb4a2ee2719ac9",
+    "final_symlink": false,
+    "release_receipt_exists": false,
+    "temps": [
+     ".confirmation-analysis-consumed.json.2899280.31b520e417ef4247.tmp"
+    ]
+   },
+   "ok": true
+  },
+  "stall_copy_record_unchanged": {
+   "detail": null,
+   "ok": true
+  },
+  "stall_no_run_record_no_outputs": {
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": true,
+     "final_sha": "7dcf1305643597412d1cd3dc2efbbfa175d1eadfec68c2b42abb4a2ee2719ac9",
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": [
+      ".confirmation-analysis-consumed.json.2899280.31b520e417ef4247.tmp"
+     ]
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  }
+ },
+ "failures": [],
+ "finished_utc": "2026-12-18T07:26:12Z",
+ "host": "deepthought2",
+ "log": [
+  "[07:25:03] CHECK PASS fixture_code_is_local_addendum_2",
+  "[07:25:03] CHECK PASS fixture_scale",
+  "[07:25:03] RUN normal path",
+  "[07:25:08] CLI normal job=fixture-add4-normal-1 rc=0 dt=5.50s",
+  "[07:25:08] CHECK PASS normal_cli_rc0",
+  "[07:25:08] CHECK PASS normal_summary_json",
+  "[07:25:08] CHECK PASS normal_both_records_valid",
+  "[07:25:08] CHECK PASS normal_no_temp_files_left",
+  "[07:25:08] CHECK PASS normal_receipt_prediction_and_config_digests",
+  "[07:25:08] CHECK PASS normal_receipt_ledger_digests",
+  "[07:25:08] CHECK PASS normal_release_receipt_verified_and_three_exports",
+  "[07:25:08] CHECK PASS normal_analysis_and_three_exports_exist",
+  "[07:25:08] RUN stall after copy link",
+  "[07:25:41] CLI stall job=fixture-add4-stall-1 rc=2 dt=32.19s",
+  "[07:25:41] CHECK PASS stall_after_link_refused_as_consumed",
+  "[07:25:41] CHECK PASS stall_bounded_wait",
+  "[07:25:41] CHECK PASS stall_copy_record_kept_and_valid",
+  "[07:25:41] CHECK PASS stall_no_run_record_no_outputs",
+  "[07:25:43] CLI stall_after-stall-root job=after-stall-root rc=2 dt=2.05s",
+  "[07:25:43] CHECK PASS after_stall_refused_after-stall-root",
+  "[07:25:45] CLI stall_after-stall-copy job=after-stall-copy rc=2 dt=2.70s",
+  "[07:25:45] CHECK PASS after_stall_refused_after-stall-copy",
+  "[07:25:45] CHECK PASS stall_copy_record_unchanged",
+  "[07:25:45] RUN fsync error after copy link",
+  "[07:25:48] CLI fserror job=fixture-add4-fserror-1 rc=2 dt=2.15s",
+  "[07:25:48] CHECK PASS fserror_after_link_refused_as_consumed",
+  "[07:25:48] CHECK PASS fserror_copy_record_kept_and_valid",
+  "[07:25:48] CHECK PASS fserror_no_run_record_no_outputs",
+  "[07:25:50] CLI fserror_after-fserror-root job=after-fserror-root rc=2 dt=1.91s",
+  "[07:25:50] CHECK PASS after_fserror_refused_after-fserror-root",
+  "[07:25:52] CLI fserror_after-fserror-copy job=after-fserror-copy rc=2 dt=2.50s",
+  "[07:25:52] CHECK PASS after_fserror_refused_after-fserror-copy",
+  "[07:25:52] CHECK PASS fserror_copy_record_unchanged",
+  "[07:25:52] RUN failure before link and retry",
+  "[07:25:54] CLI prelink_error job=fixture-add4-prelink-1 rc=2 dt=2.37s",
+  "[07:25:55] CHECK PASS prelink_error_no_record",
+  "[07:25:55] CHECK PASS prelink_marker_present",
+  "[07:26:00] CLI prelink_retry job=fixture-add4-prelink-retry rc=0 dt=5.74s",
+  "[07:26:00] CHECK PASS prelink_retry_succeeds",
+  "[07:26:00] RUN negative ledger/prediction/config checks",
+  "[07:26:00] negative target batch-output/fixture-attempts/batch/attempts/digits_mlp__s11100001/L/attempt-01",
+  "[07:26:02] CLI neg_missing_terminal job=fixture-add4-neg-missing_terminal rc=2 dt=1.93s",
+  "[07:26:02] CHECK PASS negative_missing_terminal_refusal",
+  "[07:26:02] CHECK PASS negative_missing_terminal_no_records_no_outputs",
+  "[07:26:04] CLI neg_attempt_changed job=fixture-add4-neg-attempt_changed rc=2 dt=1.89s",
+  "[07:26:04] CHECK PASS negative_attempt_changed_refusal",
+  "[07:26:04] CHECK PASS negative_attempt_changed_no_records_no_outputs",
+  "[07:26:06] CLI neg_extra_campaign job=fixture-add4-neg-extra_campaign rc=2 dt=2.02s",
+  "[07:26:06] CHECK PASS negative_extra_campaign_refusal",
+  "[07:26:06] CHECK PASS negative_extra_campaign_no_records_no_outputs",
+  "[07:26:08] CLI neg_terminal_bytes_changed job=fixture-add4-neg-terminal_bytes_changed rc=2 dt=1.81s",
+  "[07:26:08] CHECK PASS negative_terminal_bytes_changed_refusal",
+  "[07:26:08] CHECK PASS negative_terminal_bytes_changed_no_records_no_outputs",
+  "[07:26:08] CHECK PASS negative_restored_terminal",
+  "[07:26:10] CLI neg_prediction_digest_diff job=fixture-add4-neg-prediction_digest_diff rc=2 dt=1.82s",
+  "[07:26:10] CHECK PASS negative_prediction_digest_diff_refusal",
+  "[07:26:10] CHECK PASS negative_prediction_digest_diff_no_records_no_outputs",
+  "[07:26:12] CLI neg_config_digest_diff job=fixture-add4-neg-config_digest_diff rc=2 dt=1.81s",
+  "[07:26:12] CHECK PASS negative_config_digest_diff_refusal",
+  "[07:26:12] CHECK PASS negative_config_digest_diff_no_records_no_outputs",
+  "[07:26:12] CHECK PASS negative_restored_config",
+  "[07:26:12] CHECK PASS production_roots_unchanged"
+ ],
+ "result_lines": [
+  {
+   "check": "fixture_code_is_local_addendum_2",
+   "detail": {
+    "context_sha": "0653411397599c39813f0e8aa25887270ed2d7de2d66c43385170a3a1c032923",
+    "wrapper_sha": "0653411397599c39813f0e8aa25887270ed2d7de2d66c43385170a3a1c032923"
+   },
+   "ok": true
+  },
+  {
+   "check": "normal_cli_rc0",
+   "detail": "be0a179662fc402b86\", \"exports\": {\"accounting\": \"4202b5e81a56b6eaccfb5f162c29fb5657db2f8edf13ac0bfc3c139adaece0c0\", \"exposure\": \"f1944f09284de52be7d1695b27351037ed968b7d348866bf02bde38358f6800e\", \"switch\": \"2af37340207938b139fe9adf6d18a55696c692e0aba6c17bcfa67f40d7530406\"}, \"job_id\": \"fixture-add4-normal-1\", \"release_receipt\": \"/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-release-receipt.json\", \"release_receipt_sha256\": \"5af3733c3c4cb48e8bbf45d069a757e2191962cf73086b390b9c77f77f930fae\"}\n",
+   "ok": true
+  },
+  {
+   "check": "normal_summary_json",
+   "detail": {
+    "analysis_result": "/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-analysis.json",
+    "analysis_result_sha256": "d28e7e033a3b9b469bae24b5215bae859af0decf21ba55be0a179662fc402b86",
+    "exports": {
+     "accounting": "4202b5e81a56b6eaccfb5f162c29fb5657db2f8edf13ac0bfc3c139adaece0c0",
+     "exposure": "f1944f09284de52be7d1695b27351037ed968b7d348866bf02bde38358f6800e",
+     "switch": "2af37340207938b139fe9adf6d18a55696c692e0aba6c17bcfa67f40d7530406"
+    },
+    "job_id": "fixture-add4-normal-1",
+    "release_receipt": "/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-release-receipt.json",
+    "release_receipt_sha256": "5af3733c3c4cb48e8bbf45d069a757e2191962cf73086b390b9c77f77f930fae"
+   },
+   "ok": true
+  },
+  {
+   "check": "normal_both_records_valid",
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": true,
+     "final_sha": "61e7ecc750c49a605794c60e44225a96a3d5ea188c0477f85d4fd5360a1aa1af",
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": true,
+     "analysis_receipt_exists": true,
+     "exports_exists": true,
+     "final_exists": true,
+     "final_sha": "0fb6bfcb31e4ade62ace2d8cc08a4359928c42d440a97a6e5c6f27d54b5c6905",
+     "final_symlink": false,
+     "release_receipt_exists": true,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  {
+   "check": "normal_receipt_prediction_and_config_digests",
+   "detail": {
+    "analysis_config_path": "reports/20261218-4a-confirmation-stage-v2/analysis-config.json",
+    "analysis_config_sha256": "87d2db995358f1121cf2fed181d46e6d915b27c242608be729f29adb507c38c2",
+    "commit": "1bbee0283460019945cc895eeb10e99774976af1",
+    "path": "reports/20261218-4a-confirmation-stage-v2/prediction.json",
+    "sha256": "43072b059d8dd20cfc4fba04992dd0a2677cbc02e20e4e3039bf2737b603750b"
+   },
+   "ok": true
+  },
+  {
+   "check": "normal_receipt_ledger_digests",
+   "detail": {
+    "attempts": 988,
+    "campaigns": 987,
+    "final_attempts_sha256": "7d8a35706c835380bd5a35ba544ab664f34acede53966719d2d5380aa14a5e82",
+    "plan_sha256": "370a515342d966300258cdc1f572ed9dfc69d6dfed00f57e9f32e047a51f374f"
+   },
+   "ok": true
+  },
+  {
+   "check": "normal_release_receipt_verified_and_three_exports",
+   "detail": {
+    "publication_entries": [
+     "/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-exports/accounting.json",
+     "/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-exports/switch.json",
+     "/var/tmp/pbc-20261218-61-add4/run-normal/confirmation-exports/exposure.json"
+    ],
+    "verification_ok": true
+   },
+   "ok": true
+  },
+  {
+   "check": "stall_after_link_refused_as_consumed",
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "stall_bounded_wait",
+   "detail": {
+    "seconds": 32.18700838088989
+   },
+   "ok": true
+  },
+  {
+   "check": "stall_copy_record_kept_and_valid",
+   "detail": {
+    "analysis_exists": false,
+    "analysis_receipt_exists": false,
+    "exports_exists": false,
+    "final_exists": true,
+    "final_sha": "7dcf1305643597412d1cd3dc2efbbfa175d1eadfec68c2b42abb4a2ee2719ac9",
+    "final_symlink": false,
+    "release_receipt_exists": false,
+    "temps": [
+     ".confirmation-analysis-consumed.json.2899280.31b520e417ef4247.tmp"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "check": "stall_no_run_record_no_outputs",
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": true,
+     "final_sha": "7dcf1305643597412d1cd3dc2efbbfa175d1eadfec68c2b42abb4a2ee2719ac9",
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": [
+      ".confirmation-analysis-consumed.json.2899280.31b520e417ef4247.tmp"
+     ]
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  {
+   "check": "after_stall_refused_after-stall-root",
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "after_stall_refused_after-stall-copy",
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "fserror_after_link_refused_as_consumed",
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "fserror_copy_record_kept_and_valid",
+   "detail": {
+    "analysis_exists": false,
+    "analysis_receipt_exists": false,
+    "exports_exists": false,
+    "final_exists": true,
+    "final_sha": "cbcb3d08ab51655d24a5e944fd1ba734a8decaad76e508c668232704476a907c",
+    "final_symlink": false,
+    "release_receipt_exists": false,
+    "temps": []
+   },
+   "ok": true
+  },
+  {
+   "check": "fserror_no_run_record_no_outputs",
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": true,
+     "final_sha": "cbcb3d08ab51655d24a5e944fd1ba734a8decaad76e508c668232704476a907c",
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  {
+   "check": "after_fserror_refused_after-fserror-root",
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "after_fserror_refused_after-fserror-copy",
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "prelink_error_no_record",
+   "detail": {
+    "rc": 2,
+    "stdout": "STOP: release_copy_write_failed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "prelink_retry_succeeds",
+   "detail": {
+    "rc": 0,
+    "stderr": "",
+    "stdout_tail": "2af37340207938b139fe9adf6d18a55696c692e0aba6c17bcfa67f40d7530406\"}, \"job_id\": \"fixture-add4-prelink-retry\", \"release_receipt\": \"/var/tmp/pbc-20261218-61-add4/run-prelink/confirmation-release-receipt.json\", \"release_receipt_sha256\": \"6a574c3d7058592b2cf8f30eae59714502d583b482eefa9a8e33e5ab1a0b966d\"}\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_missing_terminal_refusal",
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_ledger_mismatch\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_missing_terminal_no_records_no_outputs",
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_attempt_changed_refusal",
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_ledger_mismatch\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_attempt_changed_no_records_no_outputs",
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_extra_campaign_refusal",
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_ledger_mismatch\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_extra_campaign_no_records_no_outputs",
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_terminal_bytes_changed_refusal",
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_ledger_mismatch\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_terminal_bytes_changed_no_records_no_outputs",
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_prediction_digest_diff_refusal",
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_prediction_mismatch\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_prediction_digest_diff_no_records_no_outputs",
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_config_digest_diff_refusal",
+   "detail": {
+    "rc": 2,
+    "stderr": "",
+    "stdout": "STOP: release_prediction_mismatch\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "negative_config_digest_diff_no_records_no_outputs",
+   "detail": {
+    "copy": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    },
+    "run": {
+     "analysis_exists": false,
+     "analysis_receipt_exists": false,
+     "exports_exists": false,
+     "final_exists": false,
+     "final_sha": null,
+     "final_symlink": false,
+     "release_receipt_exists": false,
+     "temps": []
+    }
+   },
+   "ok": true
+  },
+  {
+   "check": "production_roots_unchanged",
+   "detail": {
+    "after": {
+     "A": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "input-copy-receipts",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "models",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     },
+     "B": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     }
+    },
+    "before": {
+     "A": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "input-copy-receipts",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "models",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     },
+     "B": {
+      "a4_job.py": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c",
+      "a4_start_check.py": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01",
+      "clientdeps.sha256": "3e7ae9623ff8870f309a9e519c025bc190f6608a18f62c8d72a15a315d4a69f4",
+      "donor_counts_by_cell_and_fold.json": "73b81bbfa75baf4318c0db055dd332542e46371622a589530cf94b47b405a4e4",
+      "entries": [
+       "a4_job.py",
+       "a4_start_check.py",
+       "clientdeps",
+       "clientdeps.sha256",
+       "data_cache_20261127T134927Z",
+       "donor_counts_by_cell_and_fold.json",
+       "folds.json",
+       "launch_wrapper.py",
+       "lease_runner.py",
+       "observed.json",
+       "roster.json",
+       "scripts",
+       "src",
+       "x_model.json"
+      ],
+      "folds.json": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "has_analysis": false,
+      "has_pins": [
+       false,
+       false
+      ],
+      "launch_wrapper.py": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9",
+      "lease_runner.py": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198",
+      "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+      "roster.json": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+      "x_model.json": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+     }
+    }
+   },
+   "ok": true
+  }
+ ],
+ "side": "deepthought2",
+ "started_utc": "2026-12-18T07:25:01Z",
+ "task": "compute/20261218-61"
+}

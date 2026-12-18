@@ -1,0 +1,19 @@
+[07:24:30] production root snapshots recorded
+[07:24:32] template src verified at local addendum 2
+[07:24:33] roster verified n=329 starts; campaigns=987
+[07:24:45] published prediction and analysis config fetched and verified
+[07:24:46] building 987 synthetic campaigns (one with a valid retry)
+[07:24:46] attempts built
+[07:24:47] audits_sha=a960b9ce1027 plan_sha=370a515342d9 forecast_sha=067ecc4f0bf7
+[07:24:48] published fixture branches main=e1f4d25563 coord=334e7b12dd forecast=d8ca32a07c
+[07:24:48] build pair normal
+[07:24:50] pair normal ready terminals=988
+[07:24:50] build pair stall
+[07:24:54] pair stall ready terminals=988
+[07:24:54] build pair fserror
+[07:24:58] pair fserror ready terminals=988
+[07:24:58] build pair prelink
+[07:24:59] pair prelink ready terminals=988
+[07:24:59] build pair negative
+[07:25:01] pair negative ready terminals=988
+[07:25:01] SETUP DONE

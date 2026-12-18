@@ -1,0 +1,19 @@
+{
+ "code_dir": "/work/dwong/pbc-20261218-61-add4/code",
+ "finished_utc": "2026-12-18T07:25:01Z",
+ "forecast_commit": "d8ca32a07c3725c7e2d090f2fa57dc2e781c11af",
+ "main_commit": "e1f4d2556376e70f5d72c5101b684756d899a2fd",
+ "ok": true,
+ "pairs": [
+  "normal",
+  "stall",
+  "fserror",
+  "prelink",
+  "negative"
+ ],
+ "production_unchanged": true,
+ "published_bare": "/work/dwong/pbc-20261218-61-add4/pub.git",
+ "seal_commit": "334e7b12dd640a3c7716c85854b55c11cc5d9718",
+ "test_sha256": "a34c2ebb7660459081cec01ee6ed8c3f5b61bd54a36348db4ab7ac4272b056a9",
+ "wrapper_sha256": "0653411397599c39813f0e8aa25887270ed2d7de2d66c43385170a3a1c032923"
+}

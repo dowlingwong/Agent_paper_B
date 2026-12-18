@@ -1,0 +1,16 @@
+[07:26:31] triggers present after 438s
+[07:26:31] CHECK PASS stall_copy_record_sha_matches_trigger
+[07:26:31] ALIAS stall copy job=after-stall-copy-dt rc=1 dt=0.08s
+[07:26:31] CHECK FAIL stall_copy_refused_already_consumed: {'rc': 1, 'stdout': '', 'stderr': "/home/dwong/anaconda3/bin/python3: Error while finding module specification for 'r1.c3.a4_confirmation_release' (ModuleNotFoundError: No module named 'r1')\n", 'seconds': 0.0770261287689209, 'root': '/work/dwong/pbc-20261218-61-add4/copy-stall', 'job_id': 'after-stall-copy-dt'}
+[07:26:31] ALIAS stall alias job=after-stall-alias-dt rc=1 dt=0.07s
+[07:26:31] CHECK FAIL stall_alias_refused_already_consumed: {'rc': 1, 'stdout': '', 'stderr': "/home/dwong/anaconda3/bin/python3: Error while finding module specification for 'r1.c3.a4_confirmation_release' (ModuleNotFoundError: No module named 'r1')\n", 'seconds': 0.07028913497924805, 'root': '/var/tmp/pbc-20261218-61-add4-alias-stall', 'job_id': 'after-stall-alias-dt'}
+[07:26:31] CHECK PASS stall_copy_record_unchanged_after_family
+[07:26:31] CHECK PASS stall_no_run_or_extra_outputs
+[07:26:31] CHECK PASS fserror_copy_record_sha_matches_trigger
+[07:26:31] ALIAS fserror copy job=after-fserror-copy-dt rc=1 dt=0.08s
+[07:26:31] CHECK FAIL fserror_copy_refused_already_consumed: {'rc': 1, 'stdout': '', 'stderr': "/home/dwong/anaconda3/bin/python3: Error while finding module specification for 'r1.c3.a4_confirmation_release' (ModuleNotFoundError: No module named 'r1')\n", 'seconds': 0.07585835456848145, 'root': '/work/dwong/pbc-20261218-61-add4/copy-fserror', 'job_id': 'after-fserror-copy-dt'}
+[07:26:31] ALIAS fserror alias job=after-fserror-alias-dt rc=1 dt=0.07s
+[07:26:31] CHECK FAIL fserror_alias_refused_already_consumed: {'rc': 1, 'stdout': '', 'stderr': "/home/dwong/anaconda3/bin/python3: Error while finding module specification for 'r1.c3.a4_confirmation_release' (ModuleNotFoundError: No module named 'r1')\n", 'seconds': 0.07388114929199219, 'root': '/var/tmp/pbc-20261218-61-add4-alias-fserror', 'job_id': 'after-fserror-alias-dt'}
+[07:26:31] CHECK PASS fserror_copy_record_unchanged_after_family
+[07:26:31] CHECK PASS fserror_no_run_or_extra_outputs
+[07:26:31] ALIAS DONE failures=['stall_copy_refused_already_consumed', 'stall_alias_refused_already_consumed', 'fserror_copy_refused_already_consumed', 'fserror_alias_refused_already_consumed']

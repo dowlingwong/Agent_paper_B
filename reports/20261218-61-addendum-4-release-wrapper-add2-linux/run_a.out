@@ -1,0 +1,63 @@
+[07:25:03] CHECK PASS fixture_code_is_local_addendum_2
+[07:25:03] CHECK PASS fixture_scale
+[07:25:03] RUN normal path
+[07:25:08] CLI normal job=fixture-add4-normal-1 rc=0 dt=5.50s
+[07:25:08] CHECK PASS normal_cli_rc0
+[07:25:08] CHECK PASS normal_summary_json
+[07:25:08] CHECK PASS normal_both_records_valid
+[07:25:08] CHECK PASS normal_no_temp_files_left
+[07:25:08] CHECK PASS normal_receipt_prediction_and_config_digests
+[07:25:08] CHECK PASS normal_receipt_ledger_digests
+[07:25:08] CHECK PASS normal_release_receipt_verified_and_three_exports
+[07:25:08] CHECK PASS normal_analysis_and_three_exports_exist
+[07:25:08] RUN stall after copy link
+[07:25:41] CLI stall job=fixture-add4-stall-1 rc=2 dt=32.19s
+[07:25:41] CHECK PASS stall_after_link_refused_as_consumed
+[07:25:41] CHECK PASS stall_bounded_wait
+[07:25:41] CHECK PASS stall_copy_record_kept_and_valid
+[07:25:41] CHECK PASS stall_no_run_record_no_outputs
+[07:25:43] CLI stall_after-stall-root job=after-stall-root rc=2 dt=2.05s
+[07:25:43] CHECK PASS after_stall_refused_after-stall-root
+[07:25:45] CLI stall_after-stall-copy job=after-stall-copy rc=2 dt=2.70s
+[07:25:45] CHECK PASS after_stall_refused_after-stall-copy
+[07:25:45] CHECK PASS stall_copy_record_unchanged
+[07:25:45] RUN fsync error after copy link
+[07:25:48] CLI fserror job=fixture-add4-fserror-1 rc=2 dt=2.15s
+[07:25:48] CHECK PASS fserror_after_link_refused_as_consumed
+[07:25:48] CHECK PASS fserror_copy_record_kept_and_valid
+[07:25:48] CHECK PASS fserror_no_run_record_no_outputs
+[07:25:50] CLI fserror_after-fserror-root job=after-fserror-root rc=2 dt=1.91s
+[07:25:50] CHECK PASS after_fserror_refused_after-fserror-root
+[07:25:52] CLI fserror_after-fserror-copy job=after-fserror-copy rc=2 dt=2.50s
+[07:25:52] CHECK PASS after_fserror_refused_after-fserror-copy
+[07:25:52] CHECK PASS fserror_copy_record_unchanged
+[07:25:52] RUN failure before link and retry
+[07:25:54] CLI prelink_error job=fixture-add4-prelink-1 rc=2 dt=2.37s
+[07:25:55] CHECK PASS prelink_error_no_record
+[07:25:55] CHECK PASS prelink_marker_present
+[07:26:00] CLI prelink_retry job=fixture-add4-prelink-retry rc=0 dt=5.74s
+[07:26:00] CHECK PASS prelink_retry_succeeds
+[07:26:00] RUN negative ledger/prediction/config checks
+[07:26:00] negative target batch-output/fixture-attempts/batch/attempts/digits_mlp__s11100001/L/attempt-01
+[07:26:02] CLI neg_missing_terminal job=fixture-add4-neg-missing_terminal rc=2 dt=1.93s
+[07:26:02] CHECK PASS negative_missing_terminal_refusal
+[07:26:02] CHECK PASS negative_missing_terminal_no_records_no_outputs
+[07:26:04] CLI neg_attempt_changed job=fixture-add4-neg-attempt_changed rc=2 dt=1.89s
+[07:26:04] CHECK PASS negative_attempt_changed_refusal
+[07:26:04] CHECK PASS negative_attempt_changed_no_records_no_outputs
+[07:26:06] CLI neg_extra_campaign job=fixture-add4-neg-extra_campaign rc=2 dt=2.02s
+[07:26:06] CHECK PASS negative_extra_campaign_refusal
+[07:26:06] CHECK PASS negative_extra_campaign_no_records_no_outputs
+[07:26:08] CLI neg_terminal_bytes_changed job=fixture-add4-neg-terminal_bytes_changed rc=2 dt=1.81s
+[07:26:08] CHECK PASS negative_terminal_bytes_changed_refusal
+[07:26:08] CHECK PASS negative_terminal_bytes_changed_no_records_no_outputs
+[07:26:08] CHECK PASS negative_restored_terminal
+[07:26:10] CLI neg_prediction_digest_diff job=fixture-add4-neg-prediction_digest_diff rc=2 dt=1.82s
+[07:26:10] CHECK PASS negative_prediction_digest_diff_refusal
+[07:26:10] CHECK PASS negative_prediction_digest_diff_no_records_no_outputs
+[07:26:12] CLI neg_config_digest_diff job=fixture-add4-neg-config_digest_diff rc=2 dt=1.81s
+[07:26:12] CHECK PASS negative_config_digest_diff_refusal
+[07:26:12] CHECK PASS negative_config_digest_diff_no_records_no_outputs
+[07:26:12] CHECK PASS negative_restored_config
+[07:26:12] CHECK PASS production_roots_unchanged
+[07:26:12] RUN DONE failures=[]

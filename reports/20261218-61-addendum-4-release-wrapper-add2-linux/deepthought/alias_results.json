@@ -1,0 +1,230 @@
+{
+ "addendum": 4,
+ "calls": {
+  "fserror_alias": {
+   "job_id": "after-fserror-alias-dt",
+   "rc": 2,
+   "root": "/var/tmp/pbc-20261218-61-add4-alias-fserror",
+   "seconds": 2.5216073989868164,
+   "stderr": "",
+   "stdout": "STOP: release_already_consumed\n"
+  },
+  "fserror_copy": {
+   "job_id": "after-fserror-copy-dt",
+   "rc": 2,
+   "root": "/work/dwong/pbc-20261218-61-add4/copy-fserror",
+   "seconds": 2.5212085247039795,
+   "stderr": "",
+   "stdout": "STOP: release_already_consumed\n"
+  },
+  "stall_alias": {
+   "job_id": "after-stall-alias-dt",
+   "rc": 2,
+   "root": "/var/tmp/pbc-20261218-61-add4-alias-stall",
+   "seconds": 2.487908124923706,
+   "stderr": "",
+   "stdout": "STOP: release_already_consumed\n"
+  },
+  "stall_copy": {
+   "job_id": "after-stall-copy-dt",
+   "rc": 2,
+   "root": "/work/dwong/pbc-20261218-61-add4/copy-stall",
+   "seconds": 3.1112172603607178,
+   "stderr": "",
+   "stdout": "STOP: release_already_consumed\n"
+  }
+ },
+ "checks": {
+  "fserror_alias_refused_already_consumed": {
+   "detail": {
+    "job_id": "after-fserror-alias-dt",
+    "rc": 2,
+    "root": "/var/tmp/pbc-20261218-61-add4-alias-fserror",
+    "seconds": 2.5216073989868164,
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  "fserror_copy_record_sha_matches_trigger": {
+   "detail": {
+    "actual": "cbcb3d08ab51655d24a5e944fd1ba734a8decaad76e508c668232704476a907c",
+    "trigger": "cbcb3d08ab51655d24a5e944fd1ba734a8decaad76e508c668232704476a907c"
+   },
+   "ok": true
+  },
+  "fserror_copy_record_unchanged_after_family": {
+   "detail": "cbcb3d08ab51655d24a5e944fd1ba734a8decaad76e508c668232704476a907c",
+   "ok": true
+  },
+  "fserror_copy_refused_already_consumed": {
+   "detail": {
+    "job_id": "after-fserror-copy-dt",
+    "rc": 2,
+    "root": "/work/dwong/pbc-20261218-61-add4/copy-fserror",
+    "seconds": 2.5212085247039795,
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  "fserror_no_run_or_extra_outputs": {
+   "detail": {
+    "run_record": false
+   },
+   "ok": true
+  },
+  "stall_alias_refused_already_consumed": {
+   "detail": {
+    "job_id": "after-stall-alias-dt",
+    "rc": 2,
+    "root": "/var/tmp/pbc-20261218-61-add4-alias-stall",
+    "seconds": 2.487908124923706,
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  "stall_copy_record_sha_matches_trigger": {
+   "detail": {
+    "actual": "7dcf1305643597412d1cd3dc2efbbfa175d1eadfec68c2b42abb4a2ee2719ac9",
+    "trigger": "7dcf1305643597412d1cd3dc2efbbfa175d1eadfec68c2b42abb4a2ee2719ac9"
+   },
+   "ok": true
+  },
+  "stall_copy_record_unchanged_after_family": {
+   "detail": "7dcf1305643597412d1cd3dc2efbbfa175d1eadfec68c2b42abb4a2ee2719ac9",
+   "ok": true
+  },
+  "stall_copy_refused_already_consumed": {
+   "detail": {
+    "job_id": "after-stall-copy-dt",
+    "rc": 2,
+    "root": "/work/dwong/pbc-20261218-61-add4/copy-stall",
+    "seconds": 3.1112172603607178,
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  "stall_no_run_or_extra_outputs": {
+   "detail": {
+    "run_record": false
+   },
+   "ok": true
+  }
+ },
+ "failures": [],
+ "finished_utc": "2026-12-18T07:27:05Z",
+ "host": "deepthought",
+ "log": [
+  "[07:26:54] triggers present after 0s",
+  "[07:26:54] CHECK PASS stall_copy_record_sha_matches_trigger",
+  "[07:26:57] ALIAS stall copy job=after-stall-copy-dt rc=2 dt=3.11s",
+  "[07:26:57] CHECK PASS stall_copy_refused_already_consumed",
+  "[07:27:00] ALIAS stall alias job=after-stall-alias-dt rc=2 dt=2.49s",
+  "[07:27:00] CHECK PASS stall_alias_refused_already_consumed",
+  "[07:27:00] CHECK PASS stall_copy_record_unchanged_after_family",
+  "[07:27:00] CHECK PASS stall_no_run_or_extra_outputs",
+  "[07:27:00] CHECK PASS fserror_copy_record_sha_matches_trigger",
+  "[07:27:02] ALIAS fserror copy job=after-fserror-copy-dt rc=2 dt=2.52s",
+  "[07:27:02] CHECK PASS fserror_copy_refused_already_consumed",
+  "[07:27:05] ALIAS fserror alias job=after-fserror-alias-dt rc=2 dt=2.52s",
+  "[07:27:05] CHECK PASS fserror_alias_refused_already_consumed",
+  "[07:27:05] CHECK PASS fserror_copy_record_unchanged_after_family",
+  "[07:27:05] CHECK PASS fserror_no_run_or_extra_outputs"
+ ],
+ "result_lines": [
+  {
+   "check": "stall_copy_record_sha_matches_trigger",
+   "detail": {
+    "actual": "7dcf1305643597412d1cd3dc2efbbfa175d1eadfec68c2b42abb4a2ee2719ac9",
+    "trigger": "7dcf1305643597412d1cd3dc2efbbfa175d1eadfec68c2b42abb4a2ee2719ac9"
+   },
+   "ok": true
+  },
+  {
+   "check": "stall_copy_refused_already_consumed",
+   "detail": {
+    "job_id": "after-stall-copy-dt",
+    "rc": 2,
+    "root": "/work/dwong/pbc-20261218-61-add4/copy-stall",
+    "seconds": 3.1112172603607178,
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "stall_alias_refused_already_consumed",
+   "detail": {
+    "job_id": "after-stall-alias-dt",
+    "rc": 2,
+    "root": "/var/tmp/pbc-20261218-61-add4-alias-stall",
+    "seconds": 2.487908124923706,
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "stall_copy_record_unchanged_after_family",
+   "detail": "7dcf1305643597412d1cd3dc2efbbfa175d1eadfec68c2b42abb4a2ee2719ac9",
+   "ok": true
+  },
+  {
+   "check": "stall_no_run_or_extra_outputs",
+   "detail": {
+    "run_record": false
+   },
+   "ok": true
+  },
+  {
+   "check": "fserror_copy_record_sha_matches_trigger",
+   "detail": {
+    "actual": "cbcb3d08ab51655d24a5e944fd1ba734a8decaad76e508c668232704476a907c",
+    "trigger": "cbcb3d08ab51655d24a5e944fd1ba734a8decaad76e508c668232704476a907c"
+   },
+   "ok": true
+  },
+  {
+   "check": "fserror_copy_refused_already_consumed",
+   "detail": {
+    "job_id": "after-fserror-copy-dt",
+    "rc": 2,
+    "root": "/work/dwong/pbc-20261218-61-add4/copy-fserror",
+    "seconds": 2.5212085247039795,
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "fserror_alias_refused_already_consumed",
+   "detail": {
+    "job_id": "after-fserror-alias-dt",
+    "rc": 2,
+    "root": "/var/tmp/pbc-20261218-61-add4-alias-fserror",
+    "seconds": 2.5216073989868164,
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed\n"
+   },
+   "ok": true
+  },
+  {
+   "check": "fserror_copy_record_unchanged_after_family",
+   "detail": "cbcb3d08ab51655d24a5e944fd1ba734a8decaad76e508c668232704476a907c",
+   "ok": true
+  },
+  {
+   "check": "fserror_no_run_or_extra_outputs",
+   "detail": {
+    "run_record": false
+   },
+   "ok": true
+  }
+ ],
+ "side": "deepthought",
+ "started_utc": "2026-12-18T07:26:54Z",
+ "task": "compute/20261218-61"
+}
