@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**18 Dec 07:06 — Compute -61 addendum 2 (22f419fa6) accepted: changed wrapper on two hosts 38/38 (probe refusal with no record and retry; 30 s hang bound; kill between links consumed). Writer -20 (7882d5581) accepted and published: manuscript main 5b54573fd (three-policy method, one audit, what was fixed in advance; stage stated as unapproved).** Waiting: suite on ef936d76b; author's budget answer; then stage v2 to Science. Handled tips: compute 22f419fa6, local 733269b22, writer 7882d5581, infra daae4aca4.
+
 **18 Dec 06:57 — writer 4ee0ae76a (-19) accepted and published: manuscript main d9b25eb4f (export field mapping, blinded pilot sizing with its sensitivity, exposure wording per Science; anonymous build pass, 8 body pages).** Handled tips: compute a00d1727c, local 733269b22, writer 4ee0ae76a, infra daae4aca4.
 
 **18 Dec 06:57 — local -60 addendum 1 (733269b22, eb005d947) accepted on reading: probe, atomic copy-first records, 41 tests. Final candidate ef936d76b, matched suite running. Compute -61 addendum 2: Linux recheck of the changed parts. Writer 4ee0ae76a (manuscript d9b25eb4f) to check and publish.** Handled tips: compute a00d1727c, local 733269b22, writer 4ee0ae76a, infra daae4aca4.
