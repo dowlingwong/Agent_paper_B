@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**18 Dec 04:53 — Compute -59 (fe3d36872) accepted: confirmation roots A/B built at main 18d745b3a with Local's patch, roster(329) eefe6f51…, draft pins (987 ids, 13,160 audit fits) validated, dry runs pass on both roots, limits TBD; pilot roots unchanged. Copy mount /work/dwong has 16 GB free against 1.9 GB needed. L template is a stage-a LADDER derivation: name it in the stage for Science.** Waiting for local -58 (roster byte check, exposure map, numbers). Handled tips: compute fe3d36872, local 9bccd606c, writer ee14327b9, infra daae4aca4.
+
 **18 Dec 04:40 — §4A pilot DONE. Released blinded summary verified by receipt; Science ACCEPT (supported): N = 47 per task, 329 starts.** Published on main 07ca73a8b/18d745b3a (row R1-B-4A-VARIANCE-PILOT-RESULT, `reports/20261218-4a-pilot-result/`). Confirmation stage preparation: local -58 (roster, exposure map, numbers), compute -59 (new root, pins, dry run). Handled tips: compute 68a61f42b, local 9bccd606c, writer ee14327b9, infra daae4aca4.
 
 **18 Dec 04:31 — the one audit COMPLETE (Compute 32d3efa4b): 1,680 of 1,680 fits, 0 failures, 0.37 of 4.3 CPU-h, copy verified. Seal published `3d09b984a0539133166a8423f5b1d6573adb5e10:reports/20261218-55-a4-audit-b/audit-seal.json`. Summary step released (-55 addendum 3).** Handled tips: compute 32d3efa4b, local 9bccd606c, writer ee14327b9, infra daae4aca4.
