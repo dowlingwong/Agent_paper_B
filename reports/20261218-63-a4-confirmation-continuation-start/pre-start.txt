@@ -1,0 +1,24 @@
+2026-12-18T16:33:18Z
+== A deepthought2 ==
+199b9e76077426ed766962d5e3007d2cc55efe4d2ce32eb12a552fec2defb4e6  pins-full.json
+28c0a90ba59289f02ece14638e3d5b08575ec3ee65646a8f201126b80015e582  pins-first-pair.json
+5aaeaeaf63919de57893d3bd35061b1e6478fead992f2048f3f07bc321977f32  a4_job.py
+0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9  launch_wrapper.py
+e968cc0e555d6523a2ddc6740758e28b41d6cbe7
+lease=False
+attempts=3
+pairchecks=1
+pair_hours_used= 0.26361111111111113
+tmux=no server running on /tmp/tmux-12100/default
+procs=2
+== B deepthought ==
+199b9e76077426ed766962d5e3007d2cc55efe4d2ce32eb12a552fec2defb4e6  pins-full.json
+28c0a90ba59289f02ece14638e3d5b08575ec3ee65646a8f201126b80015e582  pins-first-pair.json
+5aaeaeaf63919de57893d3bd35061b1e6478fead992f2048f3f07bc321977f32  a4_job.py
+0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9  launch_wrapper.py
+e968cc0e555d6523a2ddc6740758e28b41d6cbe7
+attempts=3
+pairchecks=1
+tmux=no server running on /tmp/tmux-12100/default
+processes=2
+== condor dwong ==

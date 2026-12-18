@@ -1,0 +1,80 @@
+=== tmux ===
+pbc-20261218-63c-continuation: 1 windows (created Fri Dec 18 17:34:27 2026)
+pbc-20261218-63c-watch-2: 1 windows (created Fri Dec 18 17:35:33 2026)
+pbc-a4c-anchor-2: 1 windows (created Fri Dec 18 17:33:35 2026)
+pbc-20261218-63c-continuation pane_pid=2646823
+pbc-20261218-63c-watch-2 pane_pid=2664232
+pbc-a4c-anchor-2 pane_pid=2633041
+=== services stdout ===
+{
+ "allocation_end_epoch": 1798486599.9766192,
+ "backstop": {
+  "allocation_end_epoch": 1798486599.9766192,
+  "deadline_epoch": 1798485999.9766192,
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-tzpcsttq",
+  "pid": 2634634,
+  "record": "/var/tmp/pbc-20261218-59-a4c/service-records/service-start-backstop-2634634-20261218T163341Z.json",
+  "reserve_seconds": 300.0,
+  "stale_seconds": 30.0,
+  "start_ticks": 674147010,
+  "started_utc": "2026-12-18T16:33:41Z"
+ },
+ "deadline_epoch": 1798485999.9766192,
+ "host": "deepthought2",
+ "local_dir": "/dev/shm/pbc-a4-wd-tzpcsttq",
+ "proposer_health": {
+  "status": "ok"
+ },
+ "services": [
+  {
+   "pid": 2634649,
+   "record": "/var/tmp/pbc-20261218-59-a4c/service-records/service-start-sidecar-2634649-20261218T163341Z.json",
+   "service": "sidecar",
+   "start_ticks": 674147015
+  },
+  {
+   "pid": 2634661,
+   "record": "/var/tmp/pbc-20261218-59-a4c/service-records/service-start-proposer-2634661-20261218T163341Z.json",
+   "service": "proposer",
+   "start_ticks": 674147016
+  }
+ ],
+ "sidecar_health": {
+  "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "status": "ok",
+  "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+ },
+ "state_path": "/dev/shm/pbc-a4-wd-tzpcsttq/allocation.json",
+ "status": "started",
+ "watchdog": {
+  "allocation_end_epoch": 1798486599.9766192,
+  "allowed_pair_hours": 243.31312499999999,
+  "deadline_epoch": 1798485999.9766192,
+  "deadline_utc": "2026-12-28T19:26:39Z",
+  "heartbeat_path": "/dev/shm/pbc-a4-wd-tzpcsttq/watchdog-heartbeat.json",
+  "host": "deepthought2",
+  "local_dir": "/dev/shm/pbc-a4-wd-tzpcsttq",
+  "margin_seconds": 600.0,
+  "pid": 2634620,
+  "record": "/var/tmp/pbc-20261218-59-a4c/service-records/service-start-watchdog-2634620-20261218T163341Z.json",
+  "remaining_seconds": 874378.25,
+  "start_ticks": 674147003,
+  "started_utc": "2026-12-18T16:33:41Z",
+  "state_path": "/dev/shm/pbc-a4-wd-tzpcsttq/allocation.json",
+  "used_before_hours": 0.26361111111111113
+ }
+}
+=== services rc ===
+0
+=== watch1 log ===
+{"attempt_dirs": 3, "complete_attempts": 3, "iteration": 1, "last_verified_campaign": "digits_mlp__s11100001", "pair_checks_nonpass": 0, "pair_checks_pass": 1, "pair_hours_used": 0.2825334092643526, "proposer_free_mib": 10660, "retried_arms": 0, "return_code": null, "service_scope": "pbc-a4-start_services-20261218T163341Z-2634541.scope", "service_scopes_active": 1, "services_alive": null, "sidecar_free_mib": 22618, "stopped_terminals": 0, "ts": "2026-12-18T16:34:49Z", "verified_pairs": 1, "wake": "lost_service"}
+=== watch2 log ===
+{"attempt_dirs": 4, "complete_attempts": 3, "iteration": 1, "last_verified_campaign": "digits_mlp__s11100001", "pair_checks_nonpass": 0, "pair_checks_pass": 1, "pair_hours_used": 0.29475968413882786, "proposer_free_mib": 10638, "proposer_procs": 1, "retried_arms": 0, "return_code": null, "service_scope": "pbc-a4-start_services-20261218T163341Z-2634541.scope", "service_scopes_active": 1, "services_alive": 2, "sidecar_free_mib": 22618, "sidecar_procs": 1, "stopped_terminals": 0, "ts": "2026-12-18T16:35:33Z", "verified_pairs": 1}
+=== proc ===
+2646826 /home/dwong/anaconda3/bin/python3 -B /var/tmp/pbc-20261218-59-a4c/lease_runner.py --pins /var/tmp/pbc-20261218-59-a4c/pins-full.json --observed /var/tmp/pbc-20261218-59-a4c/observed.json --lock-dir /var/tmp/pbc-20261218-59-a4c/r1_locks --record-dir /var/tmp/pbc-20261218-59-a4c/lease-records --job-id pbc-20261218-63-continuation -- /home/dwong/anaconda3/bin/python3 -B /var/tmp/pbc-20261218-59-a4c/launch_wrapper.py job continuation pbc-20261218-63-continuation
+2671315 bash -c echo "=== tmux ==="; tmux ls; for s in pbc-20261218-63c-continuation pbc-20261218-63c-watch-2 pbc-a4c-anchor-2; do echo "$s pane_pid=$(tmux list-panes -t $s -F "#{pane_pid}" 2>/dev/null)"; done; echo "=== services stdout ==="; cat /var/tmp/pbc-20261218-63-work-a/logs/continuation-services.stdout; echo "=== services rc ==="; cat /var/tmp/pbc-20261218-63-work-a/logs/continuation-services.rc; echo "=== watch1 log ==="; cat /var/tmp/pbc-20261218-63-work-a/logs/watch-cont.log; echo "=== watch2 log ==="; cat /var/tmp/pbc-20261218-63-work-a/logs/watch-cont-2.log; echo "=== proc ==="; pgrep -u dwong -af "lease_runner.py --pins /var/tmp/pbc-20261218-59-a4c/pins-full.json" | head -2; echo "=== lease-running ==="; ls -t /var/tmp/pbc-20261218-59-a4c/lease-records | head -3
+=== lease-running ===
+lease-running-pbc-20261218-63-continuation-2026-12-18T163428Z.json
+allocation-scope-pbc-a4-start_continuation-20261218T163427Z-2646826.scope.json
+allocation-scope-pbc-a4-start_services-20261218T163341Z-2634541.scope.json
