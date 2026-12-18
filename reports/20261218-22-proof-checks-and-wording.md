@@ -1,0 +1,18 @@
+# writer/20261218-22 · Proof checks and opening numbers
+
+for: coordinator
+
+- **PASS for technical handoff.** [paper_B_manuscript checklist](https://github.com/dowlingwong/paper_B_manuscript/blob/2e94972ef7acd0e4d17bdab69458b7c15797fe1d/docs/proof-checks.md) on `writer-20261218-22-proof-checks-and-wording`, verified tip `2e94972ef7acd0e4d17bdab69458b7c15797fe1d` from `19e8ddf0badd3d7c78f2020c60ab55c36df86137`. Only this file changed. SHA-256 `4a0a65046bddf0e82d5d08ee71eed923549fcc347bca772be1024a060cb0b04c`. Research main `ef936d76b7be9adf4d9d3a13a8506172dee6be8f`, queue `db92df79501679171d6c6f26eb40102f68e1ee68`.
+- **Reading.** Can a better forecast improve the final model? A replay saved 21 runs across 181 edits without a demonstrated utility gain. On 126 live paired starts Kev minus the task index averaged +0.231 noise units (unadjusted 95% interval +0.028 to +0.433, Holm p = 0.129). Neither family established an advantage. The one-step reduction assumes both actions remain feasible and cannot establish optimality under the live caps.
+- **Scope and checks.** Included the opening diagram, hypothetical drop and design simulation alongside the measured results. Verified ten pinned Git sources, six research file digests at `bb4ab18d339ca3e55c9e17a4b44694d5683dc5f6`, proof locations, replay arithmetic, fitted cutoff, caps, usage, paired effect and all 13 rejection flags. Diff check and both anonymous latexmk/BibTeX builds passed. No overfull boxes, undefined references, BibTeX warnings or identifying links found. Prose only, no code suite.
+- **Review remains open.** Earlier independent review ACCEPTED WITH MINORS at `2fcb13dac672a40966e933b1e00e91e2639e5f5c`. Coordinator to review and publish the checklist and record independent identities and edge cases for the current main statements, three revisions and six appendix proofs. Local can reproduce. Preserve the 14 December gap check. Author confirms disclosure wording. Neither proof placeholder was cleared.
+- **Operations.** No new Writer job or read. Compute -61 addendum 3 `a3a91b0a8e86e7758a46e4f6fd5fa09476a4b640` records `pbc-20261218-61-add3-a1` failed before move, `pbc-20261218-61-add3-a2` and `pbc-20261218-61-add3-b1` completed. Confirmation v2 REVISE. Local -60 addendum 2 accepted on reading, suite and Compute -61 addendum 4 pending at this queue tip. No change to signed pins, attempts, limits, jobs or STOPs. D.3c stays P2.
+
+| Anonymous draft | Body / total pages | TBD body / total | PDF SHA-256 |
+|---|---:|---:|---|
+| Observed non-pass | 8 / 53 | 0 / 9 | `e5a7a190fab008449d742ec5dc530612c3c3280bc331a7cfa2db0a25022a60a5` |
+| Pass preview | 8 / 51 | 3 / 17 | `ea4d66e25e08a439452538c2ccf06322cddc8d73b15fa3a33a1f0c0d44064538` |
+
+Writer releases accepted -21 at `3007d81298b3b563a5909f8ef2395832e901b193` with no remaining dependency and reuses `/Users/wongdowling/Documents/agent_paper_B-workers/writer/.writer-round-20261215-check.jtbl8CNf/fixture` for -22 pending acceptance. Verified detached and clean with --check-reuse in its owning repository. Reviewers must check budget, prior owner release, clean detached SHA and --check-reuse, preserve fresh evidence and report exact path, SHA and dependencies on release. Shared worktrees 321/32, local branches 24/20. Zero additions.
+
+Inherited `writer-20261126-03-claim-table-sheet` at `acf7d37be0cdddc29f157c311b337807f9cbea0a` needs dirty manuscript, claim sheet and scratch reconciliation. Separate reporting clone retains `writer-20261215-01-r5-driver-512a10b7` at `1a958f13847bd7a4acd0f548d707d691e000677a` and `writer-delivery-20261215-01-512a10b7` at `51cafe480d24937da2634eabd783b6b217e50fee` pending R5 archive verification.
