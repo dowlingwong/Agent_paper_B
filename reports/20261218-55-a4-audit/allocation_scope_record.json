@@ -1,0 +1,28 @@
+{
+ "allowed_audit_seconds": 15480.0,
+ "allowed_pair_hours": 4.3,
+ "args": [
+  "pbc-20261217-55-audit",
+  "--forecast-digests-commit",
+  "65107da571bdc67b18d67a1e299999982cf36389:reports/20261218-45-a4-pilot-complete/forecast-digests.json"
+ ],
+ "audit_cpu_hours_limit": 4.3,
+ "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+ "cut_seconds": 0.0,
+ "host": "deepthought2",
+ "margin_seconds": 0.0,
+ "mode": "audit",
+ "pid": 2069342,
+ "root": "/var/tmp/pbc-20261217-39-a4",
+ "runtime_max_sec": "15480",
+ "schema": "paperb_a4_allocation_scope/v1",
+ "script": "/var/tmp/pbc-20261217-39-a4/scripts/run_audit.sh",
+ "seconds": 15480.0,
+ "started_epoch": 1797561729.8252616,
+ "started_utc": "2026-12-18T02:42:09Z",
+ "systemd_run": "/usr/bin/systemd-run",
+ "task": "compute/20261217-48",
+ "unit": "pbc-a4-run_audit-20261218T024209Z-2069342.scope",
+ "unit_requested": "pbc-a4-run_audit-20261218T024209Z-2069342",
+ "used_before_hours": 0.0
+}

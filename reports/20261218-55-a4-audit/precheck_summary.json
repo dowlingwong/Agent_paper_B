@@ -1,0 +1,140 @@
+{
+ "anchor": {
+  "host": "deepthought2",
+  "key": "pbc-a4-anchor-3",
+  "pane": "0.0",
+  "pane_pid": 2067985,
+  "session": "pbc-a4-anchor-3",
+  "started_utc": "2026-12-18T02:40:57Z",
+  "state": "left open awaiting Coordinator direction"
+ },
+ "attachments_sha256": {
+  "allocation_scope_record.json": "caee9c29d921d87d28a50445a404da6c2e913b74017013699056809c5595d868",
+  "audit.rc": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+  "audit.stderr": "56f986b94c522096ca8d171ed73dcc3793de437fb5008028c89e115cb8507055",
+  "audit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "digests_25_after_stop.txt": "1198c1b355ec2c616197c3292bfc36cce7cbbc2c61853022090170820aa24261",
+  "stop_scene.txt": "9137421dac796a4f530a398511f58455030766429912838bfc39f47e94219db0"
+ },
+ "audit_attempt": {
+  "audit_dir_created": false,
+  "audit_fits_state_present": false,
+  "audit_plan_present": false,
+  "audit_seal_present": false,
+  "audit_start_check_created": false,
+  "charged_cpu_seconds": null,
+  "failures": null,
+  "fits_started": null,
+  "host": "deepthought2",
+  "key": "pbc-20261217-55-audit",
+  "kind": "tmux",
+  "new_root_entries": [
+   "audit-root.lock",
+   "lease-records/allocation-scope-pbc-a4-run_audit-20261218T024209Z-2069342.scope.json"
+  ],
+  "processes_remaining": 0,
+  "return_code": 1,
+  "session": "pbc-20261217-55-audit",
+  "started_utc": "2026-12-18T02:42:09Z",
+  "stdout_bytes": 0,
+  "stop_message": "STOP: durable copy digest list missing: durable-copy/records.sha256",
+  "systemd_scope_remaining": 0,
+  "tmux_after": [
+   "pbc-a4-anchor-3"
+  ],
+  "wrapper_check_ok": true
+ },
+ "audit_dir_before": "absent",
+ "batch": {
+  "attempt_dirs": 112,
+  "attempt_names": [
+   "attempt-01"
+  ],
+  "batch_pair_checks": 56,
+  "campaigns_completed": 112,
+  "campaigns_stopped": 0,
+  "campaigns_total": 112,
+  "pair_check_status": [
+   "pass"
+  ],
+  "pair_checks": 56,
+  "retry_allowed": [
+   false
+  ],
+  "status": "COMPLETE",
+  "terminal_status": [
+   "COMPLETE"
+  ],
+  "terminals": 112
+ },
+ "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+ "checked_utc": "2026-12-18T02:40:00Z",
+ "code_commit": "61499926743081aa83d500a1870dc566721a8db9",
+ "copy_root": "/work/dwong/pbc-20261217-39-a4/campaign-copy",
+ "cpus_80_87": {
+  "blocked": false,
+  "busy_percent": {
+   "80": 0.0,
+   "81": 0.0,
+   "82": 0.0,
+   "83": 0.0,
+   "84": 1.3,
+   "85": 0.0,
+   "86": 0.0,
+   "87": 0.0
+  }
+ },
+ "digests_25": {
+  "baseline": "work-rbc-45/evidence/final_sha256_amendment1_check.txt",
+  "failed": 0,
+  "ok": 25
+ },
+ "forecast_digests": {
+  "byte_identical": true,
+  "bytes": 38750,
+  "published_commit": "65107da571bdc67b18d67a1e299999982cf36389",
+  "published_path": "reports/20261218-45-a4-pilot-complete/forecast-digests.json",
+  "published_sha256": "d87db102bf8381e0f240db8806e3af2fc1ecb4469f0e779ad873b930cdeb786a",
+  "sha256": "d87db102bf8381e0f240db8806e3af2fc1ecb4469f0e779ad873b930cdeb786a"
+ },
+ "host": "deepthought2",
+ "pair_copies": {
+  "all_verified": true,
+  "copy_manifest_sha256": "0c5f05ba889d24207ee5ba783bcd130c07762f31c48fdafa6d01f783d114f779",
+  "copy_receipts": 56,
+  "final_list_note": "durable-copy/records.sha256 absent on both roots; only 56 pair lists and shared.sha256/filelist exist",
+  "final_list_records_sha256_present": false,
+  "head_link_ok": true,
+  "source_manifest_sha256": "0c5f05ba889d24207ee5ba783bcd130c07762f31c48fdafa6d01f783d114f779",
+  "source_receipts": 56
+ },
+ "pause_holder": {
+  "enabled": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+  "holder_match": true,
+  "paused": false,
+  "state": "RUNNING"
+ },
+ "pins": {
+  "observed.json": "4fee0fcf7cedf516e21928240a6fd07195e21b384162421c2e1eac6a52ce58f2",
+  "pins-first-pair.json": "ef7447f46182d4a9b000417b44135141cfb1fc96d28e03e7d7336d18d30b781a",
+  "pins-full.json": "5d05bd1710243054a57a856f8a1f3f43a4dbb68320815d0849a39a0230f64ceb"
+ },
+ "post_failure_digests_25": {
+  "failed": 0,
+  "ok": 25
+ },
+ "processes_ours": 0,
+ "root": "/var/tmp/pbc-20261217-39-a4",
+ "services": {
+  "all_signalled": true,
+  "forced_kill": 0,
+  "open": 0,
+  "orphan_stops": 0,
+  "starts": 8,
+  "stops": 8
+ },
+ "src_clean": true,
+ "systemd_pbc_scopes_before": 0,
+ "task": "compute/20261217-55",
+ "tmux_sessions_before": 0
+}
