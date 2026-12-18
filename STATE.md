@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**18 Dec 07:46 — confirmation v2: Science REVISE (5ba75cf1…), two points, both in the wrapper: (1) never remove a linked consumption record; (2) pre-read check of the finalized campaign ledger (retries) against the audit's preparation, and of the published prediction digest. Local -60 addendum 2; Compute retests after.** Handled tips: compute a3a91b0a8, local 733269b22, writer 7882d5581, infra daae4aca4.
+
 **18 Dec 07:33 — release wrapper merged: main ef936d76b (suite 94 failed / 6,573 passed / 29 errors, 123 ids = base, 0 new; D8 ok). Compute -61 addendum 3: roots to ef936d76b, pins rebuilt; then stage v2 to Science.** Handled tips: compute 22f419fa6, local 733269b22, writer 7882d5581, infra daae4aca4.
 
 **18 Dec 07:06 — Compute -61 addendum 2 (22f419fa6) accepted: changed wrapper on two hosts 38/38 (probe refusal with no record and retry; 30 s hang bound; kill between links consumed). Writer -20 (7882d5581) accepted and published: manuscript main 5b54573fd (three-policy method, one audit, what was fixed in advance; stage stated as unapproved).** Waiting: suite on ef936d76b; author's budget answer; then stage v2 to Science. Handled tips: compute 22f419fa6, local 733269b22, writer 7882d5581, infra daae4aca4.
