@@ -1,0 +1,8 @@
+{
+ "bootstrap_replicates": 10000,
+ "bootstrap_seed": 11204831,
+ "metric_bounds": null,
+ "metric_bounds_source": "none: no prospectively verified finite metric bounds; worst/best bounds are not reported",
+ "practical_margin": 0.2,
+ "schema": "paperb_a4_confirmation_analysis_config/v1"
+}
