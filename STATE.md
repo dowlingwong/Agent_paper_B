@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**18 Dec 03:48 — Science ACCEPT amendment 2 (c3759bfb…): the refused start did not use the single audit. PLAN row R1-B-4A-VARIANCE-PILOT-A2 on main 5e10854c6, D8 ok.** Next: Compute's finalize report → my check of all pre-start conditions named in the handoff → release `pbc-20261217-55-audit-b` once. Handled tips: compute c082bd392, local 9bccd606c, writer ee14327b9, infra daae4aca4.
+
 **18 Dec 03:46 — audit start refused before any fit (Compute c082bd392): `durable-copy/records.sha256` missing; my card -45 omitted the relay's `--finalize`. No `audit/` folder, no fit, no value.** Compute -55 addendum 1: build the final list only. Science amendment 2 asked whether the refused start counts as the one audit. Handled tips: compute c082bd392, local 9bccd606c, writer ee14327b9, infra daae4aca4.
 
 **18 Dec 03:38 — §4A pilot COMPLETE (Compute 3c4659fcf accepted): 112/112, 56 pairs pass, all first attempts, fallback 0 of 1,212, 10.12 of 27.6 pair-hours, 2,198 runs, 3,262 requests; services, relay, anchor closed, no process of ours.** Forecast digests published at `65107da571bdc67b18d67a1e299999982cf36389:reports/20261218-45-a4-pilot-complete/forecast-digests.json` (sha d87db102…, 112 entries). **Card compute -55 released: the one audit**, then stop for the seal. Handled tips: compute 3c4659fcf, local 9bccd606c, writer ee14327b9, infra daae4aca4.
