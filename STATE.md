@@ -19,14 +19,14 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 - Worktrees 325/32 (full, additions frozen); local branches 20/20. `coord13` was clean at a16b12f6 and is reused as the Coordinator slot.
 - The primary checkout stays at 6e2e57a18 with its index untouched; it is never used for publication.
 
-## Queue 16 Dec (the only runnable cards; first round, all roles in parallel)
+## Queue 18 Dec 09:30 (the only runnable cards)
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | no card until the pilot summary | accepted: … -23 … -29, -32, -33, -36 … -38, -40, -41, -46, -50, -53, -56 (merge after suite) |
-| **Compute** | **`-45` addendum 3: pilot continuation running; then forecast digests; audit card -55 follows**; beside it `-57`: pin builder, second card pair | accepted: … -26, -27, -30, -35, -39, -42, -48, -52, -54; first pair of -45 |
-| **Writer** | no card: waits for the §4A pilot summary | accepted: -01 … -05, -07 … -19, -44 (manuscript main bd72ca29c; supplement stays local) |
-| **Science** | no open request | §4A pilot v10 and amendment 1 ACCEPT; Paper C exact controls result ACCEPT, support limited; LeadingOnes B result ACCEPT, **supported**; L1/M1 ACCEPT, support limited |
+| **Local** | `-64` (P1 scoping, records only) | accepted: … -53, -56, -58, -60 (+add. 1, 2), -62 |
+| **Compute** | `-63` confirmation run: **drafted, released only after the author's budget decision and PLAN row R1-B-4A-CONFIRMATION** | accepted: … -45, -54, -55, -57, -59, -61 (+add. 1–4) |
+| **Writer** | no card | accepted: … -19, -20, -21, -22 (manuscript main 2e94972ef) |
+| **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.

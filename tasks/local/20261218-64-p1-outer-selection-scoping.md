@@ -1,0 +1,5 @@
+# local/20261218-64 — P1 · §4F outer-selection follow-up: what exists, what is missing, what it costs (tier 1, records only)
+
+for: local · written 09:30 CET 18 Dec · runs while §4A waits for the author's budget answer; §4A work always goes first.
+
+From released records only (PAPER_B_PLAN §4F "Does the selection objective matter?", the runbook §4F, PLAN rows, released reports): one table of the §4F follow-up steps (three-fold development ranking of Kev-Pred vs Kev-Decision vs Kev-Return; the condition "different policies with measurable action disagreement"; paired new-start comparison against fitted LADDER and history-only control). For each: done / partly / not started, the evidence commit, what is missing (code, data, stage), and the cost in GPU or CPU hours from measured rates. Also whether it can share the confirmation's deployment without touching its roots, and whether it fits before 14 Jan beside the confirmation (which holds the deepthought2 L40S pair for about four days). No sealed, gate, C1, test, A5-forecast or §4A campaign file. No code. Report on `coord/local`.
