@@ -1,0 +1,27 @@
+[06:01:04] prod before snapshots recorded; A a4_job=de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c B a4_job=de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c
+[06:01:04] fetch c231fe600 sparse r1 template
+[06:01:10] published bare: main=f0d7a882d0821c6aebd5a423a1a789bb5137d584 forecast=af72842706997efe532b466358e483774e22967a seal=5e2c83d32f7410312ce33abc6b83f607cc3b6f65
+[06:01:11] wrapper published git reads preflight PASS
+[06:01:11] build pair normal
+[06:01:11] CHECK PASS normal_patched_a4_job_digest
+[06:01:11] CHECK PASS normal_attempt_terminals
+[06:01:11] CHECK PASS normal_export_smoke
+[06:01:26] CHECK PASS normal_copy_root_built
+[06:01:26] build pair probe_unwritable
+[06:01:26] CHECK PASS probe_unwritable_patched_a4_job_digest
+[06:01:26] CHECK PASS probe_unwritable_attempt_terminals
+[06:01:27] CHECK PASS probe_unwritable_export_smoke
+[06:01:42] CHECK PASS probe_unwritable_copy_root_built
+[06:01:42] build pair probe_timeout
+[06:01:42] CHECK PASS probe_timeout_patched_a4_job_digest
+[06:01:42] CHECK PASS probe_timeout_attempt_terminals
+[06:01:42] CHECK PASS probe_timeout_export_smoke
+[06:01:57] CHECK PASS probe_timeout_copy_root_built
+[06:01:57] build pair kill_between
+[06:01:57] CHECK PASS kill_between_patched_a4_job_digest
+[06:01:57] CHECK PASS kill_between_attempt_terminals
+[06:01:57] CHECK PASS kill_between_export_smoke
+[06:02:12] CHECK PASS kill_between_copy_root_built
+[06:02:12] CHECK PASS production_roots_unchanged
+[06:02:12] CHECK PASS production_roots_no_patch_no_pins_no_release
+[06:02:12] SETUP DONE failures=[]

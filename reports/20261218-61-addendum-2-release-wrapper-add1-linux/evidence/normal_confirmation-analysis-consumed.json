@@ -1,0 +1,10 @@
+{
+ "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+ "job_id": "fixture-add2-normal-1",
+ "root": "/work/dwong/pbc-20261218-61-add2/copy-normal",
+ "schema": "paperb_a4_confirmation_analysis_consumption/v1",
+ "seal_commit": "5e2c83d32f7410312ce33abc6b83f607cc3b6f65",
+ "seal_digest": "167f02644cbdbff42e091f410b99159238e3472315388bf0d15c3b9e87589f4c",
+ "seal_path": "reports/20261218-61-add2/fixture-add2-normal/audit-seal.json",
+ "time_utc": "2026-12-18T06:02:15Z"
+}

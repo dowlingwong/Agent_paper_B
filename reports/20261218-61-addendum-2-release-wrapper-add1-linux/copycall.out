@@ -1,0 +1,6 @@
+[06:02:57] CHECK PASS kill_between_alias_resolves_to_copy_root
+[06:02:57] CHECK PASS kill_between_copy_record_visible_on_deepthought
+[06:02:59] CHECK PASS kill_between_copy_root_direct_refused
+[06:03:02] CHECK PASS kill_between_copy_root_alias_refused
+[06:03:02] CHECK PASS kill_between_copy_calls_wrote_nothing
+[06:03:02] COPYCALL DONE failures=[]

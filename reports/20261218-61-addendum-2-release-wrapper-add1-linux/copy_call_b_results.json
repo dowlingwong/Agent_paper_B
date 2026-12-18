@@ -1,0 +1,83 @@
+{
+ "addendum": 2,
+ "checks": {
+  "kill_between_alias_resolves_to_copy_root": {
+   "detail": {
+    "alias": "/var/tmp/pbc-20261218-61-add2/run-kill_between",
+    "copy_root": "/work/dwong/pbc-20261218-61-add2/copy-kill_between",
+    "resolved": "/work/dwong/pbc-20261218-61-add2/copy-kill_between"
+   },
+   "ok": true
+  },
+  "kill_between_copy_calls_wrote_nothing": {
+   "detail": {
+    "consumption_sha_equal": true,
+    "entries_equal": true
+   },
+   "ok": true
+  },
+  "kill_between_copy_record_visible_on_deepthought": {
+   "detail": {
+    "path": "/work/dwong/pbc-20261218-61-add2/copy-kill_between/confirmation-analysis-consumed.json",
+    "record": {
+     "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+     "job_id": "fixture-add2-kill-between-1",
+     "root": "/work/dwong/pbc-20261218-61-add2/copy-kill_between",
+     "schema": "paperb_a4_confirmation_analysis_consumption/v1",
+     "seal_commit": "5e2c83d32f7410312ce33abc6b83f607cc3b6f65",
+     "seal_digest": "19c14fd38c1ca8238b2b811d6e6c017e529047cce019f4f32e9801ec7c1f20b0",
+     "seal_path": "reports/20261218-61-add2/fixture-add2-kill_between/audit-seal.json",
+     "time_utc": "2026-12-18T06:02:52Z"
+    },
+    "sha256": "0016d1453e50add3ec2e6f60911494f4d41f706f228d8e09c9cbadb9970774de"
+   },
+   "ok": true
+  },
+  "kill_between_copy_root_alias_refused": {
+   "detail": {
+    "rc": 2,
+    "root_arg": "/var/tmp/pbc-20261218-61-add2/run-kill_between",
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed"
+   },
+   "ok": true
+  },
+  "kill_between_copy_root_direct_refused": {
+   "detail": {
+    "rc": 2,
+    "root_arg": "/work/dwong/pbc-20261218-61-add2/copy-kill_between",
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed"
+   },
+   "ok": true
+  }
+ },
+ "failures": [],
+ "finished_utc": "2026-12-18T06:03:02Z",
+ "host": "deepthought",
+ "result_lines": [
+  {
+   "check": "kill_between_copy_root_direct_refused",
+   "detail": {
+    "rc": 2,
+    "root_arg": "/work/dwong/pbc-20261218-61-add2/copy-kill_between",
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed"
+   },
+   "ok": true
+  },
+  {
+   "check": "kill_between_copy_root_alias_refused",
+   "detail": {
+    "rc": 2,
+    "root_arg": "/var/tmp/pbc-20261218-61-add2/run-kill_between",
+    "stderr": "",
+    "stdout": "STOP: release_already_consumed"
+   },
+   "ok": true
+  }
+ ],
+ "side": "deepthought",
+ "started_utc": "2026-12-18T06:02:57Z",
+ "task": "compute/20261218-61"
+}

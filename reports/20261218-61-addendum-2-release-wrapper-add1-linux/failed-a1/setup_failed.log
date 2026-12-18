@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/var/tmp/pbc-20261218-61-add2-work-a/setup_add2.py", line 546, in <module>
+    rc = main()
+         ^^^^^^
+  File "/var/tmp/pbc-20261218-61-add2-work-a/setup_add2.py", line 127, in main
+    if sha(patch) != PATCH_SHA:
+       ^^^^^^^^^^
+  File "/var/tmp/pbc-20261218-61-add2-work-a/setup_add2.py", line 49, in sha
+    with open(path, "rb") as fh:
+         ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/tmp/pbc-20261218-61-add2-work-a/deployed-release-patch.diff'

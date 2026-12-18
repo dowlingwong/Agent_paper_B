@@ -1,0 +1,10 @@
+{
+ "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+ "job_id": "fixture-add2-kill-between-1",
+ "root": "/work/dwong/pbc-20261218-61-add2/copy-kill_between",
+ "schema": "paperb_a4_confirmation_analysis_consumption/v1",
+ "seal_commit": "5e2c83d32f7410312ce33abc6b83f607cc3b6f65",
+ "seal_digest": "19c14fd38c1ca8238b2b811d6e6c017e529047cce019f4f32e9801ec7c1f20b0",
+ "seal_path": "reports/20261218-61-add2/fixture-add2-kill_between/audit-seal.json",
+ "time_utc": "2026-12-18T06:02:52Z"
+}

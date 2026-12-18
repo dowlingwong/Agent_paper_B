@@ -1,0 +1,10 @@
+{
+ "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+ "job_id": "fixture-add2-probe-unwritable-2",
+ "root": "/var/tmp/pbc-20261218-61-add2/run-probe_unwritable",
+ "schema": "paperb_a4_confirmation_analysis_consumption/v1",
+ "seal_commit": "5e2c83d32f7410312ce33abc6b83f607cc3b6f65",
+ "seal_digest": "81203cfbfef205692da9e6d936aab6a100658339edff2dc18a68f733bfbdbbfb",
+ "seal_path": "reports/20261218-61-add2/fixture-add2-probe_unwritable/audit-seal.json",
+ "time_utc": "2026-12-18T06:02:18Z"
+}

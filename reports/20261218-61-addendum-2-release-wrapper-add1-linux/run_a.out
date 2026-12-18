@@ -1,0 +1,21 @@
+[06:02:14] CHECK PASS fixture_code_is_local_addendum_1
+[06:02:14] RUN normal path
+[06:02:16] CHECK PASS normal_cli_rc0
+[06:02:16] CHECK PASS normal_summary_json
+[06:02:16] CHECK PASS normal_both_records_valid
+[06:02:16] CHECK PASS normal_copy_record_over_work
+[06:02:16] CHECK PASS normal_no_temp_files_left
+[06:02:16] CHECK PASS normal_release_receipt_verified
+[06:02:16] CHECK PASS normal_receipt_records_copy_then_run
+[06:02:16] CHECK PASS normal_analysis_and_three_exports
+[06:02:16] RUN copy root unwritable probe refusal and retry
+[06:02:17] CHECK PASS copy_root_unwritable_probe_failed_no_record
+[06:02:19] CHECK PASS copy_probe_failure_retry_allowed_succeeds
+[06:02:19] RUN copy probe hang (planted sleep in probe child, default 30 s bound)
+[06:02:50] CHECK PASS probe_hang_refused_within_bound_no_record
+[06:02:50] RUN kill between copy link and run link
+[06:02:52] CHECK PASS kill_between_copy_and_run_consumed_no_read
+[06:02:53] CHECK PASS kill_between_run_root_afterwards_refused
+[06:02:53] CHECK PASS production_roots_unchanged_after_tests
+[06:02:53] collect evidence copies
+[06:02:53] RUN DONE failures=[]
