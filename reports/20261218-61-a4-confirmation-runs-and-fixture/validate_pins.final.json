@@ -1,0 +1,58 @@
+{
+ "first": {
+  "admissible": 3,
+  "audit_fits": 40,
+  "bounded_pair_hours_per_campaign": 0.22410714285714284,
+  "code_commit": "18d745b3a59b97f127e8bbd3045a2fde255e9e91",
+  "expected_bounded": 0.22410714285714284,
+  "first_pair": [
+   "digits_mlp__s11100001:F",
+   "digits_mlp__s11100001:L",
+   "digits_mlp__s11100001:X"
+  ],
+  "limits": {
+   "audit_cpu_hours": 33.68,
+   "audit_fits": 40,
+   "bounded_pair_hours_per_campaign": 0.22410714285714284,
+   "charged_runs_first": 19740,
+   "charged_runs_retry": 1974,
+   "manager_request_timeout_s": 600.0,
+   "manager_requests_first": 78960,
+   "manager_requests_retry": 7896,
+   "max_attempts": 2,
+   "pair_hours_first": 221.19375,
+   "pair_hours_retry": 22.119375
+  },
+  "pins_sha256": "ef4dabf81329b88269be8149e5e4dcd816ef476294c33d7ac9171d69721ee064",
+  "seed_registry_sha256": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+  "valid": true
+ },
+ "full": {
+  "admissible": 987,
+  "audit_fits": 13160,
+  "bounded_pair_hours_per_campaign": 0.22410714285714284,
+  "code_commit": "18d745b3a59b97f127e8bbd3045a2fde255e9e91",
+  "expected_bounded": 0.22410714285714284,
+  "first_pair": [
+   "digits_mlp__s11100001:F",
+   "digits_mlp__s11100001:L",
+   "digits_mlp__s11100001:X"
+  ],
+  "limits": {
+   "audit_cpu_hours": 33.68,
+   "audit_fits": 13160,
+   "bounded_pair_hours_per_campaign": 0.22410714285714284,
+   "charged_runs_first": 19740,
+   "charged_runs_retry": 1974,
+   "manager_request_timeout_s": 600.0,
+   "manager_requests_first": 78960,
+   "manager_requests_retry": 7896,
+   "max_attempts": 2,
+   "pair_hours_first": 221.19375,
+   "pair_hours_retry": 22.119375
+  },
+  "pins_sha256": "b96c3b1b22563428ca78eba3db06f6b492e5f3c97d3d49d54cff1167f35bfb33",
+  "seed_registry_sha256": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49",
+  "valid": true
+ }
+}

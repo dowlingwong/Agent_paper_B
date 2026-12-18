@@ -1,0 +1,352 @@
+{
+ "entries": [
+  {
+   "bytes": 8527,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/pins-full.json",
+   "relative": "pins-full.json",
+   "sha256": "85bb479916eaee8c6b1f76678464522f644eed6d879ed350cc1415a0e16f8ed2"
+  },
+  {
+   "bytes": 8437,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/pins-first-pair.json",
+   "relative": "pins-first-pair.json",
+   "sha256": "1ae90d09c5425ad11ad1bed225929ccf1a7d9a52a6f314286aa6dd254fb37d88"
+  },
+  {
+   "bytes": 39015,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/roster.json",
+   "relative": "roster.json",
+   "sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916"
+  },
+  {
+   "bytes": 1463,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/x_model.json",
+   "relative": "x_model.json",
+   "sha256": "0b2ba4fd06ba7e25936bb24ee81672626ccd327400b984888c740e216b42b09f"
+  },
+  {
+   "bytes": 18,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/donor_counts_by_cell_and_fold.json",
+   "relative": "donor_counts_by_cell_and_fold.json",
+   "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+  },
+  {
+   "bytes": 18,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/folds.json",
+   "relative": "folds.json",
+   "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+  },
+  {
+   "bytes": 14851,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/launch_wrapper.py",
+   "relative": "launch_wrapper.py",
+   "sha256": "0b671b5257d6aff400dffc5cb2da33932b37f6a6ba69f969bea404745bef15a9"
+  },
+  {
+   "bytes": 25500,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/lease_runner.py",
+   "relative": "lease_runner.py",
+   "sha256": "ba59d6d2e472040e2de64be251f616af82cf01a183562cd4f0f56266b9a56198"
+  },
+  {
+   "bytes": 126390,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/a4_job.py",
+   "relative": "a4_job.py",
+   "sha256": "de3cc56338554ccb1f2cc5d395a40b991452520ce93e5abcf07daa5e2a9eec7c"
+  },
+  {
+   "bytes": 3796,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/a4_start_check.py",
+   "relative": "a4_start_check.py",
+   "sha256": "978fab44d48ff2b49f133be824448cd9209dae22b7416f3ce47703f4fdb60d01"
+  },
+  {
+   "bytes": 541,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/observed.json",
+   "relative": "observed.json",
+   "sha256": "38a165bcf19576ea7ed134ec4464d617a091937aee3689e986c15642f6a3642a"
+  },
+  {
+   "bytes": 2334,
+   "category": "stage-pin-or-wrapper",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/forecast-digests.json",
+   "relative": "forecast-digests.json",
+   "sha256": "c046387afaab37a82e6137b6cca995a3d278e24fc04d128167ae0a11ad5c6682"
+  },
+  {
+   "bytes": 32186,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/allocation_backstop.py",
+   "relative": "scripts/allocation_backstop.py",
+   "sha256": "ac36b7a4ed67fda2544a0185eae90e212c6734e447d73fad7bcbe06755236872"
+  },
+  {
+   "bytes": 24905,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/allocation_common.py",
+   "relative": "scripts/allocation_common.py",
+   "sha256": "f8ae208679e50c0b20a92b2e58cfff4eb92ac4419447b1a7a1855488d94a932c"
+  },
+  {
+   "bytes": 11483,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/allocation_scope.py",
+   "relative": "scripts/allocation_scope.py",
+   "sha256": "f235e87cf770163e2510f76e0d8c1e482c95f278d7f5156d2a063d3696d1d576"
+  },
+  {
+   "bytes": 20273,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/durable_copy.py",
+   "relative": "scripts/durable_copy.py",
+   "sha256": "c38fbc02e9335dd35f5c1e5d9356988a03d6d418a48fa102b6e524fd16dab6f1"
+  },
+  {
+   "bytes": 823,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/make_publication_list.sh",
+   "relative": "scripts/make_publication_list.sh",
+   "sha256": "04dfef6b5b83340c131adf7e2f05bd3d2b1ce841628390e72a33592930fb3f62"
+  },
+  {
+   "bytes": 28064,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/pair_hours_watchdog.py",
+   "relative": "scripts/pair_hours_watchdog.py",
+   "sha256": "f04ae85caf7398b29448134c213513c9e65e82d5a64e6e998d41fc45e83294b1"
+  },
+  {
+   "bytes": 1852,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/resume_after_stop.sh",
+   "relative": "scripts/resume_after_stop.sh",
+   "sha256": "0dfb634b6e5fb2cfc205c86375af881f24755dddf34fac0dcff2d4aa1fae2d69"
+  },
+  {
+   "bytes": 2380,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/run_audit.sh",
+   "relative": "scripts/run_audit.sh",
+   "sha256": "4dd54683d5659b5316fd623117f3ab8785d40f5a8ea8b6ad5667ca70dc100751"
+  },
+  {
+   "bytes": 1035,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/run_blinded_summary.sh",
+   "relative": "scripts/run_blinded_summary.sh",
+   "sha256": "70f3041c909d62ad7846d4c695aa642828e46b4ceea4b821eff56db2429936c2"
+  },
+  {
+   "bytes": 1653,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/start_continuation.sh",
+   "relative": "scripts/start_continuation.sh",
+   "sha256": "12f30e736b08211756f3a0e487ca8cad5f08fb3f426b69454dc944b60ecc78e3"
+  },
+  {
+   "bytes": 1649,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/start_first_pair.sh",
+   "relative": "scripts/start_first_pair.sh",
+   "sha256": "285ecb60dca414d039e0bd91a46a90d85fbcdf998930cad4ffe93f292857bef7"
+  },
+  {
+   "bytes": 24706,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/start_services.sh",
+   "relative": "scripts/start_services.sh",
+   "sha256": "f8f190c168fb2a30620bc8272e1b781b3f0ae7945a7947869259926b12a4bc41"
+  },
+  {
+   "bytes": 6855,
+   "category": "launch-script",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/scripts/stop_services.sh",
+   "relative": "scripts/stop_services.sh",
+   "sha256": "2c16cde71d29e7d61b97f33bca3eca9cefd37e28fc368bf8464cfd6902ce712c"
+  },
+  {
+   "bytes": 3804,
+   "category": "admitted-manifest",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/000-digits_mlp__s11100001-X.json",
+   "relative": "batch-output/manifests/000-digits_mlp__s11100001-X.json",
+   "sha256": "18537455327cedf9784d0ba5801be4cf40b0d8a03dd3e335d8084ed57f1feb03"
+  },
+  {
+   "bytes": 3804,
+   "category": "admitted-manifest",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/001-digits_mlp__s11100001-F.json",
+   "relative": "batch-output/manifests/001-digits_mlp__s11100001-F.json",
+   "sha256": "35efe636fc7fbc8830de21fd69f4626812bc6ab1d38e8e5fba51008a1accf769"
+  },
+  {
+   "bytes": 3860,
+   "category": "admitted-manifest",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/002-digits_mlp__s11100001-L.json",
+   "relative": "batch-output/manifests/002-digits_mlp__s11100001-L.json",
+   "sha256": "0c675532119b86052536b95ed36e42193de4aabb5698a47fac6aa5016a9ee350"
+  },
+  {
+   "bytes": 3860,
+   "category": "admitted-manifest",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/003-digits_mlp__s11100002-L.json",
+   "relative": "batch-output/manifests/003-digits_mlp__s11100002-L.json",
+   "sha256": "28865b860fb257a2443f6307fc6a74347e52c43232842cff52b8020e89868a0e"
+  },
+  {
+   "bytes": 3804,
+   "category": "admitted-manifest",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/004-digits_mlp__s11100002-X.json",
+   "relative": "batch-output/manifests/004-digits_mlp__s11100002-X.json",
+   "sha256": "1fde07745fda40c99a8973b14f86784e8366794dd80a6ef35d82668e8c6c0893"
+  },
+  {
+   "bytes": 3804,
+   "category": "admitted-manifest",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/005-digits_mlp__s11100002-F.json",
+   "relative": "batch-output/manifests/005-digits_mlp__s11100002-F.json",
+   "sha256": "8b220f016bd3142b2b84c17bd207f1f754a43d6b241cd80031be56e3e283e011"
+  },
+  {
+   "bytes": 2254,
+   "category": "batch-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/batch_result.json",
+   "relative": "batch-output/batch_result.json",
+   "sha256": "135e80f3b83ff926b0883a6b0991dcca7e5bbf6bbb58ae3cd5ab8024b42330cd"
+  },
+  {
+   "bytes": 2694,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/F/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100001/F/attempt-01/intent.json",
+   "sha256": "2f9315ff7cc2e0011d7e06109442b6590ab406dd9c830e0ef64cf340e0be9e6c"
+  },
+  {
+   "bytes": 2626,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/L/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100001/L/attempt-01/intent.json",
+   "sha256": "6b4e7a156c2a66a030dd5ebb2221a9c2a268008bc37ca05c45b6765ba569c621"
+  },
+  {
+   "bytes": 2694,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/X/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100001/X/attempt-01/intent.json",
+   "sha256": "258a097edb78af0d9426b24cb9837116540f1d409b4357cf895ae577b184ad68"
+  },
+  {
+   "bytes": 2696,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/F/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100002/F/attempt-01/intent.json",
+   "sha256": "bf9e938edfbda41f4ae146f3acfb88fea073bf0bbbec30ae65a96dc7dca2f384"
+  },
+  {
+   "bytes": 2628,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/L/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100002/L/attempt-01/intent.json",
+   "sha256": "9ab3bc2c006aeb0daf2da015b6ddba46c25a592e206df4d3aaf8591fa8675328"
+  },
+  {
+   "bytes": 2696,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/X/attempt-01/intent.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100002/X/attempt-01/intent.json",
+   "sha256": "147d0cb9079488d2d4880f6924677474b5126755c21688759368e03e3773246c"
+  },
+  {
+   "bytes": 5787,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/F/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100001/F/attempt-01/terminal.json",
+   "sha256": "47b6d2d5da389e1e2bf9a8c4e51ebde573401ba4490cdc4a673bc8b32cb91372"
+  },
+  {
+   "bytes": 5718,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/L/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100001/L/attempt-01/terminal.json",
+   "sha256": "2b647e6b19da28f16280d6a33f8035543fdfb62fc2e8798e69235c56a550c7dd"
+  },
+  {
+   "bytes": 5787,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/X/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100001/X/attempt-01/terminal.json",
+   "sha256": "ccf5f059a7455672ad0882ae8f1bd41b39fd6777a1a3aa1116e577f1f00ff3d7"
+  },
+  {
+   "bytes": 5789,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/F/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100002/F/attempt-01/terminal.json",
+   "sha256": "676de3904df43ae5d8ab4558cf48b7bc3324100d031df425df576ce38d2bdaaf"
+  },
+  {
+   "bytes": 5720,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/L/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100002/L/attempt-01/terminal.json",
+   "sha256": "0ea4da0c2da8457b0921b666a229b0b785b356a9d2d828bf70708b0d4909fd60"
+  },
+  {
+   "bytes": 5789,
+   "category": "attempt-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/X/attempt-01/terminal.json",
+   "relative": "batch-output/attempts/digits_mlp__s11100002/X/attempt-01/terminal.json",
+   "sha256": "b4ddc21472e063665b10dff733c92ccb8d0f1bcdf05dc69807f86cd6cd68e457"
+  },
+  {
+   "bytes": 700,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/start-checks/continuation-fixture-continuation-2026-12-18T043743Z.json",
+   "relative": "start-checks/continuation-fixture-continuation-2026-12-18T043743Z.json",
+   "sha256": "ec5ae557e399ca832c0811d50c667ef0c2f5ce35d997af2231cd7cf54e0876ec"
+  },
+  {
+   "bytes": 671,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/start-checks/forecast-digests-fixture-fd-2026-12-18T043748Z.json",
+   "relative": "start-checks/forecast-digests-fixture-fd-2026-12-18T043748Z.json",
+   "sha256": "c1eed86df53cd8e45c75d3b8af4190853a6ab0167c2082497e4cb06e7c18e29e"
+  },
+  {
+   "bytes": 671,
+   "category": "start-check-receipt",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/start-checks/publication-fixture-pub-ok-2026-12-18T043758Z.json",
+   "relative": "start-checks/publication-fixture-pub-ok-2026-12-18T043758Z.json",
+   "sha256": "44faf6f8937b4541abd9cb5cafd8a06a27d2ff1f260981fe84fb8b0d2ff78f6b"
+  },
+  {
+   "bytes": 12514,
+   "category": "released-confirmation-analysis",
+   "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/confirmation-analysis.json",
+   "relative": "confirmation-analysis.json",
+   "sha256": "735d0ee9ccfe189db1f58a9250d3f7c1f76cf16ae9ba96dad3bc22349a9101d7"
+  }
+ ],
+ "entry_count": 48,
+ "generated_utc": "2026-12-18T04:37:58Z",
+ "job_id": "fixture-pub-ok",
+ "note": "lists public artifact paths and hashes only; no outcome value is opened or copied",
+ "root": "/var/tmp/pbc-20261218-61-fixture-a1/root",
+ "schema": "paperb_a4_publication_list/v1",
+ "sealed_excluded_patterns": [
+  "batch-output/attempts/*/*/attempt-*/chunk/** (campaign outcomes and snapshots)",
+  "batch-output/attempts/*/*/attempt-*/logs/** and private errors",
+  "audit/**/out/** (audit values, cache, per-campaign audits)",
+  "campaign ledger/shadow/outcome files before release"
+ ]
+}

@@ -1,0 +1,548 @@
+{
+ "audit_seeds_source": "manifest a4.audit_seeds (verbatim)",
+ "campaign_count": 6,
+ "campaigns": [
+  {
+   "arm": "X",
+   "attempt": 1,
+   "attempt_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/X/attempt-01",
+   "audit_seeds": [
+    11200561,
+    11200562,
+    11200563,
+    11200564,
+    11200565,
+    11200566,
+    11200567,
+    11200568,
+    11200569,
+    11200570
+   ],
+   "bindings": {
+    "donor_counts": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/donor_counts_by_cell_and_fold.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "folds": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/folds.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "seed_registry": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/roster.json",
+     "sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916"
+    },
+    "x_model": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/x_model.json",
+     "sha256": "0b2ba4fd06ba7e25936bb24ee81672626ccd327400b984888c740e216b42b09f"
+    }
+   },
+   "campaign_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/X/attempt-01/chunk/campaigns/digits_mlp__s11100001",
+   "campaign_id": "digits_mlp__s11100001",
+   "configs": [
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 32\nALPHA = 1e-4\nLEARNING_RATE_INIT = 1e-3\nBATCH_SIZE = 64\nMAX_ITER = 40\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+     "role": "start",
+     "seeds": [
+      11200561,
+      11200562,
+      11200563,
+      11200564,
+      11200565,
+      11200566,
+      11200567,
+      11200568,
+      11200569,
+      11200570
+     ]
+    },
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 116\nALPHA = 0.0003838\nLEARNING_RATE_INIT = 0.001047\nBATCH_SIZE = 17\nMAX_ITER = 300\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "2ab7be3ff39bface0f2b5fefc85fa6af8365ada409b358cbd887a75c27c267b4",
+     "ended_on": "worker_runs",
+     "final_snapshot_sha256": "07409ee6073e74b87550cddb7d3acdc48d5cd7bebf342ee9a55035b9e1496172",
+     "role": "final",
+     "seeds": [
+      11200561,
+      11200562,
+      11200563,
+      11200564,
+      11200565,
+      11200566,
+      11200567,
+      11200568,
+      11200569,
+      11200570
+     ],
+     "w": 20
+    }
+   ],
+   "manifest_path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/000-digits_mlp__s11100001-X.json",
+   "manifest_sha256": "18537455327cedf9784d0ba5801be4cf40b0d8a03dd3e335d8084ed57f1feb03",
+   "node": "digits_mlp",
+   "prediction_ledger_sha256": "bb3c1af3ad6196407d145bc19b4dbe518b5a749275cdb138aa8c243dbfff90a2",
+   "repetition": 0,
+   "shadow_sha256": "72784abde8b0cf175ca9415473228323d2e13b566175825faad7d394ca54c918",
+   "stage": "4a",
+   "start_files_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+   "start_seed": 11100001,
+   "terminal_status": "COMPLETE"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "attempt_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/F/attempt-01",
+   "audit_seeds": [
+    11200561,
+    11200562,
+    11200563,
+    11200564,
+    11200565,
+    11200566,
+    11200567,
+    11200568,
+    11200569,
+    11200570
+   ],
+   "bindings": {
+    "donor_counts": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/donor_counts_by_cell_and_fold.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "folds": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/folds.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "seed_registry": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/roster.json",
+     "sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916"
+    },
+    "x_model": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/x_model.json",
+     "sha256": "0b2ba4fd06ba7e25936bb24ee81672626ccd327400b984888c740e216b42b09f"
+    }
+   },
+   "campaign_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/F/attempt-01/chunk/campaigns/digits_mlp__s11100001",
+   "campaign_id": "digits_mlp__s11100001",
+   "configs": [
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 32\nALPHA = 1e-4\nLEARNING_RATE_INIT = 1e-3\nBATCH_SIZE = 64\nMAX_ITER = 40\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+     "role": "start",
+     "seeds": [
+      11200561,
+      11200562,
+      11200563,
+      11200564,
+      11200565,
+      11200566,
+      11200567,
+      11200568,
+      11200569,
+      11200570
+     ]
+    },
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 116\nALPHA = 0.0003838\nLEARNING_RATE_INIT = 0.001047\nBATCH_SIZE = 17\nMAX_ITER = 300\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "2ab7be3ff39bface0f2b5fefc85fa6af8365ada409b358cbd887a75c27c267b4",
+     "ended_on": "worker_runs",
+     "final_snapshot_sha256": "e605e9dc650211ccea9cb577199e023122bbad1d006997e50b4d2b90b37f1406",
+     "role": "final",
+     "seeds": [
+      11200561,
+      11200562,
+      11200563,
+      11200564,
+      11200565,
+      11200566,
+      11200567,
+      11200568,
+      11200569,
+      11200570
+     ],
+     "w": 20
+    }
+   ],
+   "manifest_path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/001-digits_mlp__s11100001-F.json",
+   "manifest_sha256": "35efe636fc7fbc8830de21fd69f4626812bc6ab1d38e8e5fba51008a1accf769",
+   "node": "digits_mlp",
+   "prediction_ledger_sha256": "78d8e1c0c599f0edb27816735ee34264e9720f79c418d83fcea7841556c11232",
+   "repetition": 0,
+   "shadow_sha256": "b140761986b24c5e062083259e7a0128f0371726f7bf9bc2a50e9bd8c07b0490",
+   "stage": "4a",
+   "start_files_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+   "start_seed": 11100001,
+   "terminal_status": "COMPLETE"
+  },
+  {
+   "arm": "L",
+   "attempt": 1,
+   "attempt_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/L/attempt-01",
+   "audit_seeds": [
+    11200561,
+    11200562,
+    11200563,
+    11200564,
+    11200565,
+    11200566,
+    11200567,
+    11200568,
+    11200569,
+    11200570
+   ],
+   "bindings": {
+    "donor_counts": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/donor_counts_by_cell_and_fold.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "folds": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/folds.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "seed_registry": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/roster.json",
+     "sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916"
+    },
+    "x_model": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/x_model.json",
+     "sha256": "0b2ba4fd06ba7e25936bb24ee81672626ccd327400b984888c740e216b42b09f"
+    }
+   },
+   "campaign_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100001/L/attempt-01/chunk/campaigns/digits_mlp__s11100001",
+   "campaign_id": "digits_mlp__s11100001",
+   "configs": [
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 32\nALPHA = 1e-4\nLEARNING_RATE_INIT = 1e-3\nBATCH_SIZE = 64\nMAX_ITER = 40\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+     "role": "start",
+     "seeds": [
+      11200561,
+      11200562,
+      11200563,
+      11200564,
+      11200565,
+      11200566,
+      11200567,
+      11200568,
+      11200569,
+      11200570
+     ]
+    },
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 60\nALPHA = 0.0003838\nLEARNING_RATE_INIT = 0.001312\nBATCH_SIZE = 17\nMAX_ITER = 129\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "64d3b148e828886b5b8eea1c62b71252be7af192ff75e06a8eef781408bf5db5",
+     "ended_on": "worker_runs",
+     "final_snapshot_sha256": "f94b312efa9dee0a120ab659213654d65a510d5831fa67a463c5560a702b5976",
+     "role": "final",
+     "seeds": [
+      11200561,
+      11200562,
+      11200563,
+      11200564,
+      11200565,
+      11200566,
+      11200567,
+      11200568,
+      11200569,
+      11200570
+     ],
+     "w": 20
+    }
+   ],
+   "manifest_path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/002-digits_mlp__s11100001-L.json",
+   "manifest_sha256": "0c675532119b86052536b95ed36e42193de4aabb5698a47fac6aa5016a9ee350",
+   "node": "digits_mlp",
+   "prediction_ledger_sha256": "7882b82557c08cd248f86990975ef4f555dee6637e558a44c9eff0892bb485c3",
+   "repetition": 0,
+   "shadow_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stage": "4a",
+   "start_files_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+   "start_seed": 11100001,
+   "terminal_status": "COMPLETE"
+  },
+  {
+   "arm": "L",
+   "attempt": 1,
+   "attempt_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/L/attempt-01",
+   "audit_seeds": [
+    11200571,
+    11200572,
+    11200573,
+    11200574,
+    11200575,
+    11200576,
+    11200577,
+    11200578,
+    11200579,
+    11200580
+   ],
+   "bindings": {
+    "donor_counts": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/donor_counts_by_cell_and_fold.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "folds": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/folds.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "seed_registry": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/roster.json",
+     "sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916"
+    },
+    "x_model": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/x_model.json",
+     "sha256": "0b2ba4fd06ba7e25936bb24ee81672626ccd327400b984888c740e216b42b09f"
+    }
+   },
+   "campaign_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/L/attempt-01/chunk/campaigns/digits_mlp__s11100002",
+   "campaign_id": "digits_mlp__s11100002",
+   "configs": [
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 32\nALPHA = 1e-4\nLEARNING_RATE_INIT = 1e-3\nBATCH_SIZE = 64\nMAX_ITER = 40\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+     "role": "start",
+     "seeds": [
+      11200571,
+      11200572,
+      11200573,
+      11200574,
+      11200575,
+      11200576,
+      11200577,
+      11200578,
+      11200579,
+      11200580
+     ]
+    },
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 27\nALPHA = 1.527e-05\nLEARNING_RATE_INIT = 0.001738\nBATCH_SIZE = 20\nMAX_ITER = 132\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "0e40b538dcf67e0c27da3460e48f84dcd7a523edde5c0f7911d1ab485efc9733",
+     "ended_on": "worker_runs",
+     "final_snapshot_sha256": "5de6f2da973233cecb37ea03244c84c4bec12611cb99fd27a2da623d52d86bf9",
+     "role": "final",
+     "seeds": [
+      11200571,
+      11200572,
+      11200573,
+      11200574,
+      11200575,
+      11200576,
+      11200577,
+      11200578,
+      11200579,
+      11200580
+     ],
+     "w": 20
+    }
+   ],
+   "manifest_path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/003-digits_mlp__s11100002-L.json",
+   "manifest_sha256": "28865b860fb257a2443f6307fc6a74347e52c43232842cff52b8020e89868a0e",
+   "node": "digits_mlp",
+   "prediction_ledger_sha256": "cab3d7bca4656261cdbcff424fdb09e2a31e70a03010bbcd010719a07424e04c",
+   "repetition": 0,
+   "shadow_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stage": "4a",
+   "start_files_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+   "start_seed": 11100002,
+   "terminal_status": "COMPLETE"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "attempt_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/X/attempt-01",
+   "audit_seeds": [
+    11200571,
+    11200572,
+    11200573,
+    11200574,
+    11200575,
+    11200576,
+    11200577,
+    11200578,
+    11200579,
+    11200580
+   ],
+   "bindings": {
+    "donor_counts": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/donor_counts_by_cell_and_fold.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "folds": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/folds.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "seed_registry": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/roster.json",
+     "sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916"
+    },
+    "x_model": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/x_model.json",
+     "sha256": "0b2ba4fd06ba7e25936bb24ee81672626ccd327400b984888c740e216b42b09f"
+    }
+   },
+   "campaign_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/X/attempt-01/chunk/campaigns/digits_mlp__s11100002",
+   "campaign_id": "digits_mlp__s11100002",
+   "configs": [
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 32\nALPHA = 1e-4\nLEARNING_RATE_INIT = 1e-3\nBATCH_SIZE = 64\nMAX_ITER = 40\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+     "role": "start",
+     "seeds": [
+      11200571,
+      11200572,
+      11200573,
+      11200574,
+      11200575,
+      11200576,
+      11200577,
+      11200578,
+      11200579,
+      11200580
+     ]
+    },
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 27\nALPHA = 2.626e-05\nLEARNING_RATE_INIT = 0.004564\nBATCH_SIZE = 8\nMAX_ITER = 63\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "0877667fe6a0d58d5fb9b100b39b25c523ba8bf4b00e082031c0465e0c9fdd4e",
+     "ended_on": "worker_runs",
+     "final_snapshot_sha256": "963f8682f437a96f176c7546754c1816458f76f9f6e2c45cbe8ba5f548e6de12",
+     "role": "final",
+     "seeds": [
+      11200571,
+      11200572,
+      11200573,
+      11200574,
+      11200575,
+      11200576,
+      11200577,
+      11200578,
+      11200579,
+      11200580
+     ],
+     "w": 20
+    }
+   ],
+   "manifest_path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/004-digits_mlp__s11100002-X.json",
+   "manifest_sha256": "1fde07745fda40c99a8973b14f86784e8366794dd80a6ef35d82668e8c6c0893",
+   "node": "digits_mlp",
+   "prediction_ledger_sha256": "b24db16e05fde8d35b59483a1f2b7f3f87adb8c3f008f883d3c26ed6acbb0f7a",
+   "repetition": 0,
+   "shadow_sha256": "3682244acdc03f12ffd354fd9f404d1aa41bb3306a79725358712907b4492db4",
+   "stage": "4a",
+   "start_files_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+   "start_seed": 11100002,
+   "terminal_status": "COMPLETE"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "attempt_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/F/attempt-01",
+   "audit_seeds": [
+    11200571,
+    11200572,
+    11200573,
+    11200574,
+    11200575,
+    11200576,
+    11200577,
+    11200578,
+    11200579,
+    11200580
+   ],
+   "bindings": {
+    "donor_counts": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/donor_counts_by_cell_and_fold.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "folds": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/folds.json",
+     "sha256": "547b8a378ac3a98c6f0d0f8326c028604423e6e62247d9947301c0a2307c8703"
+    },
+    "seed_registry": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/roster.json",
+     "sha256": "b7a1669d9a5ebb61ef13f3b1445515d589a9e9d2b48cfdf06a717bc0f4cae916"
+    },
+    "x_model": {
+     "path": "/var/tmp/pbc-20261218-61-fixture-a1/root/x_model.json",
+     "sha256": "0b2ba4fd06ba7e25936bb24ee81672626ccd327400b984888c740e216b42b09f"
+    }
+   },
+   "campaign_dir": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/attempts/digits_mlp__s11100002/F/attempt-01/chunk/campaigns/digits_mlp__s11100002",
+   "campaign_id": "digits_mlp__s11100002",
+   "configs": [
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 32\nALPHA = 1e-4\nLEARNING_RATE_INIT = 1e-3\nBATCH_SIZE = 64\nMAX_ITER = 40\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+     "role": "start",
+     "seeds": [
+      11200571,
+      11200572,
+      11200573,
+      11200574,
+      11200575,
+      11200576,
+      11200577,
+      11200578,
+      11200579,
+      11200580
+     ]
+    },
+    {
+     "config": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 27\nALPHA = 2.626e-05\nLEARNING_RATE_INIT = 0.004564\nBATCH_SIZE = 8\nMAX_ITER = 63\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     "config_sha256": "0877667fe6a0d58d5fb9b100b39b25c523ba8bf4b00e082031c0465e0c9fdd4e",
+     "ended_on": "worker_runs",
+     "final_snapshot_sha256": "145938934d779b1353a3a5db13c9155eb1bdad1ecc87ee05680c9db60aaf64fd",
+     "role": "final",
+     "seeds": [
+      11200571,
+      11200572,
+      11200573,
+      11200574,
+      11200575,
+      11200576,
+      11200577,
+      11200578,
+      11200579,
+      11200580
+     ],
+     "w": 20
+    }
+   ],
+   "manifest_path": "/var/tmp/pbc-20261218-61-fixture-a1/root/batch-output/manifests/005-digits_mlp__s11100002-F.json",
+   "manifest_sha256": "8b220f016bd3142b2b84c17bd207f1f754a43d6b241cd80031be56e3e283e011",
+   "node": "digits_mlp",
+   "prediction_ledger_sha256": "59bd0da76c5603f6e606a081da905945e61ada519956122330a444f40df0b03b",
+   "repetition": 0,
+   "shadow_sha256": "97af57df4a53e16099158bebbb4223e0498083971a0d4383ae954fd7df302222",
+   "stage": "4a",
+   "start_files_sha256": "d8b8c17bc348aeeb48145a57a3b5a6613f182aad2421445d03bf13fb449959c3",
+   "start_seed": 11100002,
+   "terminal_status": "COMPLETE"
+  }
+ ],
+ "k": 10,
+ "schema": "paperb_a4_audit_plan/v1"
+}

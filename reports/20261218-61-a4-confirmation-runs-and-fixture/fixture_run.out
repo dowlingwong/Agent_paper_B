@@ -1,0 +1,57 @@
+[04:37:35] START host=deepthought2 base=/var/tmp/pbc-20261218-61-fixture-a1
+[04:37:36] fixture src copied: /var/tmp/pbc-20261218-59-a4c/src -> /var/tmp/pbc-20261218-61-fixture-a1/root/src
+[04:37:37] repo code loaded: r1=/var/tmp/pbc-20261218-61-fixture-a1/root/src/r1/c3/a4_campaign_runner.py harness=/ceph/dwong/pbc-20261216-16-a4/harness
+[04:37:37] CHECK PASS deployed_a4_job_hash
+[04:37:37] CHECK PASS deployed_a4_start_check_hash
+[04:37:37] CHECK PASS deployed_launch_wrapper_hash
+[04:37:37] CHECK PASS deployed_start_first_pair_hash
+[04:37:37] CHECK PASS harness_root_expected
+[04:37:38] CHECK PASS test_roster_fixture_shape
+[04:37:38] scripted sidecar started at http://127.0.0.1:22203
+[04:37:38] CHECK PASS fixture_pins_valid_final_limits
+[04:37:38] CHECK PASS deployed_job_root_binding
+[04:37:38] CHECK PASS deployed_job_admitted_ids_dynamic
+[04:37:38] RUN first-pair batch (3 arms scripted)
+[04:37:42] CHECK PASS first_pair_batch_complete_3
+[04:37:42] CHECK PASS first_pair_three_arm_pair_check_pass
+[04:37:42] CHECK PASS three_pairwise_comparisons_executed
+[04:37:42] CHECK PASS first_start_three_terminals_complete
+[04:37:42] CHECK deployed continuation gate
+[04:37:42] CHECK PASS continuation_gate_accepts_3_complete
+[04:37:43] CHECK PASS continuation_gate_first_pair_campaigns_complete
+[04:37:43] CHECK PASS continuation_gate_batch_result_binds_three
+[04:37:43] CHECK PASS continuation_remaining_need_dynamic
+[04:37:43] CHECK PASS continuation_gate_refuses_2_of_3
+[04:37:43] CHECK PASS continuation_gate_refuses_noncomplete_arm
+[04:37:43] RUN continuation (deployed cmd_continuation with scripted runner)
+[04:37:48] CHECK PASS continuation_cmd_ok
+[04:37:48] CHECK PASS continuation_batch_complete_6
+[04:37:48] CHECK PASS continuation_two_starts_pair_checks_pass
+[04:37:48] CHECK PASS continuation_start_check_accepts_13160_no_2240_cap
+[04:37:48] CHECK PASS deployed_job_remaining_need_after_continuation
+[04:37:48] CHECK L accounting and terminal charges
+[04:37:48] CHECK PASS two_L_attempts_present
+[04:37:48] CHECK PASS L_terminal_charges_reconciled_no_verify_no_sidecar
+[04:37:48] CHECK PASS L_manifests_stage_a_ladder
+[04:37:48] CHECK L accounting and exposure exports
+[04:37:48] CHECK PASS L_accounting_rows_zero_verify
+[04:37:48] CHECK PASS accounting_totals_reconcile
+[04:37:48] CHECK PASS L_opportunities_extracted
+[04:37:48] CHECK PASS L_in_exposure_export
+[04:37:48] RUN deployed forecast-digests step
+[04:37:48] CHECK PASS forecast_digests_three_arms
+[04:37:48] CHECK PASS forecast_digests_match_ledgers
+[04:37:48] CHECK PASS forecast_digests_published_read_three_arms
+[04:37:48] CHECK complete-roster audit gate
+[04:37:48] CHECK PASS audit_refuses_missing_campaign
+[04:37:48] CHECK PASS audit_refuses_campaign_subset
+[04:37:48] RUN released audit plan and scripted audit runner on fixture attempts
+[04:37:48] CHECK PASS fixture_audit_plan_three_arms
+[04:37:58] CHECK PASS fixture_audit_runner_three_arms_complete
+[04:37:58] RUN confirmation analysis receipt and patched publication list
+[04:37:58] CHECK PASS confirmation_analysis_receipt_created
+[04:37:58] CHECK PASS publication_list_accepts_bound_confirmation_result
+[04:37:58] CHECK PASS publication_list_refuses_changed_result
+[04:37:58] CHECK PASS publication_list_refuses_result_copy
+[04:37:58] CHECK PASS publication_list_refuses_missing_receipt
+[04:37:58] DONE failures=[]

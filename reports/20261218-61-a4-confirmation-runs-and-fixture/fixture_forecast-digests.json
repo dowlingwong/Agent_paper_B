@@ -1,0 +1,58 @@
+{
+ "entries": [
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s11100001",
+   "ledger_bytes": 75875,
+   "ledger_path": "batch-output/attempts/digits_mlp__s11100001/F/attempt-01/chunk/campaigns/digits_mlp__s11100001/a4_ledger.jsonl",
+   "ledger_sha256": "78d8e1c0c599f0edb27816735ee34264e9720f79c418d83fcea7841556c11232"
+  },
+  {
+   "arm": "L",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s11100001",
+   "ledger_bytes": 70559,
+   "ledger_path": "batch-output/attempts/digits_mlp__s11100001/L/attempt-01/chunk/campaigns/digits_mlp__s11100001/a4_ledger.jsonl",
+   "ledger_sha256": "7882b82557c08cd248f86990975ef4f555dee6637e558a44c9eff0892bb485c3"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s11100001",
+   "ledger_bytes": 72007,
+   "ledger_path": "batch-output/attempts/digits_mlp__s11100001/X/attempt-01/chunk/campaigns/digits_mlp__s11100001/a4_ledger.jsonl",
+   "ledger_sha256": "bb3c1af3ad6196407d145bc19b4dbe518b5a749275cdb138aa8c243dbfff90a2"
+  },
+  {
+   "arm": "F",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s11100002",
+   "ledger_bytes": 75875,
+   "ledger_path": "batch-output/attempts/digits_mlp__s11100002/F/attempt-01/chunk/campaigns/digits_mlp__s11100002/a4_ledger.jsonl",
+   "ledger_sha256": "59bd0da76c5603f6e606a081da905945e61ada519956122330a444f40df0b03b"
+  },
+  {
+   "arm": "L",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s11100002",
+   "ledger_bytes": 70559,
+   "ledger_path": "batch-output/attempts/digits_mlp__s11100002/L/attempt-01/chunk/campaigns/digits_mlp__s11100002/a4_ledger.jsonl",
+   "ledger_sha256": "cab3d7bca4656261cdbcff424fdb09e2a31e70a03010bbcd010719a07424e04c"
+  },
+  {
+   "arm": "X",
+   "attempt": 1,
+   "campaign_id": "digits_mlp__s11100002",
+   "ledger_bytes": 72007,
+   "ledger_path": "batch-output/attempts/digits_mlp__s11100002/X/attempt-01/chunk/campaigns/digits_mlp__s11100002/a4_ledger.jsonl",
+   "ledger_sha256": "b24db16e05fde8d35b59483a1f2b7f3f87adb8c3f008f883d3c26ed6acbb0f7a"
+  }
+ ],
+ "entry_count": 6,
+ "generated_utc": "2026-12-18T04:37:48Z",
+ "job_id": "fixture-fd",
+ "note": "digests and metadata only; no sealed ledger content is copied. Publish this exact file by a git commit before audit; audit requires that commit.",
+ "root": "/var/tmp/pbc-20261218-61-fixture-a1/root",
+ "schema": "paperb_a4_forecast_digests/v1"
+}

@@ -1,0 +1,95 @@
+=== 2026-12-18T04:33:36Z START host=deepthought
+=== 2026-12-18T04:33:38Z BATCH_DRY_RUN_FINAL
+{
+ "first": {
+  "arms": {
+   "F": 1,
+   "L": 1,
+   "X": 1
+  },
+  "campaigns": 3,
+  "first_three": [
+   {
+    "arm": "F",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "db30441c41f91eb7b96ddc20b46f8594bd8d79ead8bffd9d430bc73a92e14170",
+    "order": 0
+   },
+   {
+    "arm": "L",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "23a4b5aa9949e6b0ef63df978a1fb4e12f56627dd956b625e2ab48fcc1bb72b5",
+    "order": 1
+   },
+   {
+    "arm": "X",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "4b46a64fab51124a715ccff9086c12d002926b3bc250dfb14c939e10e698715e",
+    "order": 2
+   }
+  ],
+  "manifest_digests_sha256": "6ddcf68e702654d58f757faa286cc2bf9f5ccbaf9d68747240b3d0103d413042",
+  "manifests": 3,
+  "pins_sha256": "ef4dabf81329b88269be8149e5e4dcd816ef476294c33d7ac9171d69721ee064",
+  "roster_sha256": "604e0ba9e085750991c538d853f657070c1fc728f6f9cacccca43048d1327c59"
+ },
+ "full": {
+  "arms": {
+   "F": 329,
+   "L": 329,
+   "X": 329
+  },
+  "campaigns": 987,
+  "first_three": [
+   {
+    "arm": "F",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "db30441c41f91eb7b96ddc20b46f8594bd8d79ead8bffd9d430bc73a92e14170",
+    "order": 0
+   },
+   {
+    "arm": "L",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "23a4b5aa9949e6b0ef63df978a1fb4e12f56627dd956b625e2ab48fcc1bb72b5",
+    "order": 1
+   },
+   {
+    "arm": "X",
+    "campaign_id": "digits_mlp__s11100001",
+    "manifest_sha256": "4b46a64fab51124a715ccff9086c12d002926b3bc250dfb14c939e10e698715e",
+    "order": 2
+   }
+  ],
+  "manifest_digests_sha256": "43ece661e53cd17301750375779513cd01e82d654dfd2711dee4313292802daf",
+  "manifests": 987,
+  "pins_sha256": "b96c3b1b22563428ca78eba3db06f6b492e5f3c97d3d49d54cff1167f35bfb33",
+  "roster_sha256": "604e0ba9e085750991c538d853f657070c1fc728f6f9cacccca43048d1327c59"
+ }
+}
+=== 2026-12-18T04:33:48Z DRYRUN_OK
+=== 2026-12-18T04:33:48Z START_CHECK_FINAL
+{
+ "first": {
+  "free_bytes": 16067330048,
+  "free_entries": 31380645,
+  "pass": true,
+  "remaining_audit_fits": 40,
+  "remaining_campaigns": 3,
+  "required_free_bytes": 5809000,
+  "required_free_entries": 1190,
+  "root": "/work/dwong/pbc-20261218-59-a4c/campaign-copy"
+ },
+ "full": {
+  "free_bytes": 16067330048,
+  "free_entries": 31380645,
+  "pass": true,
+  "remaining_audit_fits": 13160,
+  "remaining_campaigns": 987,
+  "required_free_bytes": 1911160390,
+  "required_free_entries": 391370,
+  "root": "/work/dwong/pbc-20261218-59-a4c/campaign-copy"
+ }
+}
+=== 2026-12-18T04:33:48Z START_CHECK_OK
+=== 2026-12-18T04:33:48Z FINAL_STATE_CHECK
+=== 2026-12-18T04:33:48Z B_DRYRUN_DONE

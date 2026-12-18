@@ -1,0 +1,73 @@
+{
+ "acknowledged_stops": [],
+ "admissible_campaign_ids": [
+  "digits_mlp__s11100001:X",
+  "digits_mlp__s11100001:F",
+  "digits_mlp__s11100001:L"
+ ],
+ "attempts_run": 3,
+ "campaigns_completed": 3,
+ "campaigns_stopped": 0,
+ "campaigns_total": 3,
+ "last_campaign": {
+  "arm": "L",
+  "attempt": 1,
+  "campaign_id": "digits_mlp__s11100001",
+  "status": "COMPLETE"
+ },
+ "launcher_job_id": "fixture-first-pair",
+ "limits": {
+  "audit_cpu_hours": 33.68,
+  "audit_fits": 40,
+  "bounded_pair_hours_per_campaign": 0.22410714285714284,
+  "charged_runs_first": 19740,
+  "charged_runs_retry": 1974,
+  "manager_request_timeout_s": 600.0,
+  "manager_requests_first": 78960,
+  "manager_requests_retry": 7896,
+  "max_attempts": 2,
+  "pair_hours_first": 221.19375,
+  "pair_hours_retry": 22.119375
+ },
+ "pair_checks": [
+  {
+   "arms": [
+    "F",
+    "X",
+    "L"
+   ],
+   "campaign_id": "digits_mlp__s11100001",
+   "schema": "paperb_a4_pair_check/v1",
+   "start_seed": 11100001,
+   "status": "pass",
+   "task": "digits_mlp"
+  }
+ ],
+ "pair_hours_before": 0.0,
+ "pair_hours_state": {
+  "bucket": "first",
+  "clock": "time.monotonic",
+  "first_bucket_start_hours": 0.0,
+  "pair_hours_before": 0.0,
+  "prior_first_attempt_hours": 0.0,
+  "prior_retry_attempt_hours": 0.0,
+  "source": "wall clock from taking the pair through setup, service waits, requests, runs, cleanup and release"
+ },
+ "pins_sha256": "1ae90d09c5425ad11ad1bed225929ccf1a7d9a52a6f314286aa6dd254fb37d88",
+ "roster_sha256": "9314229651ef8f7b2200db66f2408de97a9990c7a48bd97ecb9a3566f8b50d6c",
+ "schema": "paperb_a4_pilot_batch_result/v1",
+ "science_decisions": [],
+ "service_waits": 0,
+ "status": "COMPLETE",
+ "stop_reason": null,
+ "usage": {
+  "audit_fits": 40,
+  "charged_runs_first": 60,
+  "charged_runs_retry": 0,
+  "manager_requests_first": 0,
+  "manager_requests_retry": 0,
+  "pair_hours_first": 0.0012820373749774362,
+  "pair_hours_retry": 0.0
+ },
+ "usage_notes": []
+}
