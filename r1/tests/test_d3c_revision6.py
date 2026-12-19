@@ -252,3 +252,176 @@ class Revision6LaunchIntegrationTests(unittest.TestCase):
                                   primary_release=lambda *_: {"released": True},
                                   detection_latency_s=5.0, poll_interval_s=1.0,
                                   release_bound_s=55.0)
+
+
+class Revision8ReconciliationAndAcquisitionTests(unittest.TestCase):
+    def test_external_reconciliation_and_single_use_consumption(self):
+        g = _guard(require_reconciled_ledger=True, require_external_sources=True,
+                   deadman_poll_interval_s=0.01)
+        # External lease and scheduler records are mandatory when required.
+        rec = g.reconcile_ledger([{"attempt_id": "u0__a01", "actual_gpu_h": 1.0}])
+        self.assertFalse(rec["reconciled"])
+        self.assertEqual(rec["reason"], "external_lease_and_scheduler_records_required")
+        self.assertFalse(g.can_admit()["admit"])
+        # Both external records must agree with the ledger and each other.
+        rec = g.reconcile_ledger([{"attempt_id": "u0__a01", "actual_gpu_h": 1.0}],
+                                 scheduler_actual_gpu_h=1.0, lease_actual_gpu_h=1.25)
+        self.assertFalse(rec["reconciled"])
+        self.assertEqual(rec["reason"], "ledger_disagrees_with_lease_record")
+        rec = g.reconcile_ledger([{"attempt_id": "u0__a01", "actual_gpu_h": 1.0}],
+                                 scheduler_actual_gpu_h=1.1, lease_actual_gpu_h=1.0)
+        self.assertFalse(rec["reconciled"])
+        self.assertIn(rec["reason"], ("ledger_disagrees_with_scheduler_or_lease_records",
+                                      "scheduler_and_lease_records_disagree"))
+        rec = g.reconcile_ledger([{"attempt_id": "u0__a01", "actual_gpu_h": 1.0}],
+                                 scheduler_actual_gpu_h=1.0, lease_actual_gpu_h=1.0)
+        self.assertTrue(rec["reconciled"])
+        self.assertTrue(rec["external_sources_verified"])
+        self.assertTrue(g.can_admit()["admit"])
+        # One admission consumes the reconciliation.
+        g.admit("u0", ["TASL-2", "TASL-7"], 1000.0, projected_gpu_h=B.U_MAX_GPU_H)
+        self.assertFalse(g._reconciled_this_process)
+        self.assertFalse(g.can_admit()["admit"])
+        self.assertEqual(g.can_admit()["reason"], "ledger_unreconciled_or_ambiguous")
+        g.settle("u0", actual_card_seconds=3600.0, status="complete", outcome=0.0)
+        # After spend has changed, a second admission (recovery) refuses until fresh external reconciliation.
+        self.assertFalse(g.can_admit()["admit"])
+        self.assertEqual(g.can_admit()["reason"], "ledger_unreconciled_or_ambiguous")
+        entries = [{"attempt_id": "u0__a01", "actual_gpu_h": 1.0}]
+        self.assertTrue(g.reconcile_ledger(entries, scheduler_actual_gpu_h=1.0,
+                                           lease_actual_gpu_h=1.0)["reconciled"])
+        # Recovery uses the same predicate and boundary: B = 128 - S - Q >= 9.3446785.
+        self.assertTrue(g.can_admit()["admit"])
+        g.admit("u0__a02", ["TASL-2", "TASL-7"], 2000.0, projected_gpu_h=B.U_MAX_GPU_H)
+        g.settle("u0__a02", actual_card_seconds=3600.0, status="complete", outcome=0.0)
+
+    def test_accounting_and_deadman_start_at_first_acquisition_failed_admit_and_hard_bound(self):
+        observed = {}
+
+        def fail_second():
+            observed["active_at_second"] = guard.state["active"] is not None
+            observed["deadman_alive_at_second"] = bool(
+                guard.deadman is not None and guard.deadman.armed and guard.deadman._thread.is_alive())
+            observed["Q_at_second"] = guard.state["outstanding_reserved_gpu_h"]
+            raise RuntimeError("second acquisition refused")
+
+        guard = _guard(require_reconciled_ledger=True, clock=FakeClock(),
+                       deadman_poll_interval_s=0.01)
+        guard.reconcile_ledger([{"attempt_id": "prior", "actual_gpu_h": 0.0}])
+        reason_states = []
+        def slow_release():
+            return {"released": False}
+        binding = L.D3CLeaseLaunchBinding(
+            unit_id="u", budget=guard,
+            acquire={L.D3CLeaseLaunchBinding.HOSTS[0]: (lambda: None),
+                     L.D3CLeaseLaunchBinding.HOSTS[1]: fail_second},
+            release_primary={h: slow_release for h in L.D3CLeaseLaunchBinding.HOSTS},
+            release_fallback={h: slow_release for h in L.D3CLeaseLaunchBinding.HOSTS},
+            clock=FakeClock(), release_timeout_s=0.02)
+        with self.assertRaises(RuntimeError):
+            binding.acquire_and_admit(projected_gpu_h=0.5, now=1000.0)
+        self.assertEqual(observed["active_at_second"], True)
+        self.assertEqual(observed["deadman_alive_at_second"], True)
+        self.assertAlmostEqual(observed["Q_at_second"], B.U_MAX_GPU_H)
+        abort = binding.last_abort_result
+        self.assertIsNotNone(abort)
+        self.assertFalse(abort["released"])
+        self.assertTrue(abort["release_unconfirmed"])
+        self.assertEqual(abort["settled"]["status"], "admission_failed")
+        self.assertFalse(abort["settled"]["scientific_outcome_assigned"])
+        self.assertEqual(abort["settled"]["charged_card_seconds"], B.HARD_CHARGE_BOUND_CARD_SECONDS)
+        self.assertAlmostEqual(abort["settled"]["charged_card_seconds"] / 3600.0,
+                               B.HARD_CHARGE_BOUND_GPU_H)
+        self.assertIsNone(guard.state["active"])
+        self.assertIsNone(guard.deadman)
+        # Callback-independent host-side hard limit wraps the GPU process on each host.
+        self.assertAlmostEqual(B.HARD_CHARGE_BOUND_GPU_H, B.U_MAX_GPU_H + B.H_GPU_H)
+        self.assertAlmostEqual(B.HOST_HARD_LIMIT_S,
+                               (B.U_MAX_GPU_H * 3600.0) / B.BOTH_HOSTS + 60.0)
+        timeout_argv = B.host_hard_limit_argv(["python", "gpu_job.py"])
+        self.assertEqual(timeout_argv[:2], ["timeout", "-k"])
+        self.assertIn(f"{B.HOST_HARD_LIMIT_S:.3f}s", timeout_argv)
+        self.assertEqual(timeout_argv[-2:], ["python", "gpu_job.py"])
+        systemd_argv = B.host_hard_limit_argv(["python", "gpu_job.py"], implementation="systemd-run")
+        self.assertEqual(systemd_argv[0], "systemd-run")
+        self.assertTrue(any(x.startswith("--property=RuntimeMaxSec=") for x in systemd_argv))
+
+    def test_normal_unconfirmed_release_keeps_poller_and_charges_hard_bound(self):
+        guard = _guard(require_reconciled_ledger=True, clock=FakeClock(),
+                       deadman_poll_interval_s=0.01)
+        guard.reconcile_ledger([{"attempt_id": "prior", "actual_gpu_h": 0.0}])
+        def stalled():
+            return {"released": False}
+        binding = L.D3CLeaseLaunchBinding(
+            unit_id="u", budget=guard,
+            acquire={h: (lambda: None) for h in L.D3CLeaseLaunchBinding.HOSTS},
+            release_primary={h: stalled for h in L.D3CLeaseLaunchBinding.HOSTS},
+            release_fallback={h: stalled for h in L.D3CLeaseLaunchBinding.HOSTS},
+            clock=FakeClock(), release_timeout_s=0.02)
+        binding.acquire_and_admit(projected_gpu_h=0.5, now=1000.0)
+        try:
+            result = binding.release_and_settle(status="complete", actual_card_seconds=10.0,
+                                               outcome=0.0)
+            self.assertFalse(result["released"])
+            self.assertIsNone(result["settled"])
+            self.assertTrue(result["poller_alive"])
+            self.assertIsNotNone(guard.deadman)
+            self.assertTrue(guard.deadman.armed)
+            self.assertIsNotNone(guard.state["active"])
+            self.assertEqual(result["charge_bound_card_seconds"],
+                             B.HARD_CHARGE_BOUND_CARD_SECONDS)
+            self.assertAlmostEqual(result["S_gpu_h"], B.HARD_CHARGE_BOUND_GPU_H)
+            self.assertAlmostEqual(guard.accounting_spend_gpu_h, B.HARD_CHARGE_BOUND_GPU_H)
+        finally:
+            if guard.deadman is not None:
+                guard.deadman.stop()
+
+
+class Revision8FinalOutcomeBoundaryTests(unittest.TestCase):
+    def test_terminal_audit_scalar_cannot_reach_pre_action_features(self):
+        import json
+        from r1.c3 import d3c_control as C
+        from r1.c3 import d3c_features as F
+        terminal_audit_scalar = 0.999999
+        rows = [
+            {"step": 0, "decision": "baseline", "best_after": 0.5,
+             "final_outcome": {"kind": "ok", "value": 0.5}},
+            {"step": 1, "decision": "kept", "best_after": 0.6,
+             "final_outcome": {"kind": "ok", "value": 0.55}},
+            {"step": 2, "decision": "discarded", "best_after": 0.7,
+             "final_outcome": {"kind": "ok", "value": 0.65}},
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "campaign_ledger.jsonl"
+            p.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
+            prefix = C._read_prefix(p, 3)
+            self.assertEqual([r["step"] for r in prefix], [0, 1, 2])
+            history = F.history_rows_from_prefix(prefix, campaign_id="campaign", sign=1.0)
+            self.assertTrue(history)
+            self.assertFalse(any(str(row.get("delta_hat")) == str(terminal_audit_scalar)
+                                 for row in history))
+            # A schema-valid terminal-audit scalar in the current step 3 cannot enter the prefix.
+            current = {"step": 3, "decision": "kept", "best_after": 0.7,
+                       "final_outcome": {"kind": "ok", "value": terminal_audit_scalar}}
+            p2 = Path(td) / "campaign_ledger_with_current.jsonl"
+            p2.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows + [current]),
+                          encoding="utf-8")
+            with self.assertRaises(C.D3CControlError):
+                C._read_prefix(p2, 3)
+            # build_online_t1 refuses a prefix that contains the current step.
+            with self.assertRaises(F.D3CFeatureError):
+                F.build_online_t1(
+                    rows + [current], campaign_id="campaign", node="mlab_cifar10",
+                    spec_suite="c1", metric_direction="maximize", sigma_node=1.0, step=3,
+                    proposal_diff="", provenance={}, model_digest="0" * 64)
+            # The history guard refuses terminal-audit metadata around a final_outcome scalar.
+            g = AI.AuditIsolationGuard(
+                unit_id="u", admission_unit_id="u", campaign_id="b4f:K:u", attempt_id="u__a01",
+                unit_root=td, policy=AI.PathPolicy(permitted_read_roots=[td], permitted_write_roots=[td]))
+            base = {"unit_id": "u", "campaign_id": "b4f:K:u", "attempt_id": "u__a01"}
+            for outcome in (
+                    {"kind": "ok", "value": terminal_audit_scalar, "terminal_audit": {"score": terminal_audit_scalar}},
+                    {"kind": "ok", "value": {"audit_score": terminal_audit_scalar}},
+                    {"kind": "ok", "value": terminal_audit_scalar, "audit_seed": 1}):
+                with self.assertRaises(AI.AuditIsolationError):
+                    g.validate_history([{**base, "final_outcome": outcome}])

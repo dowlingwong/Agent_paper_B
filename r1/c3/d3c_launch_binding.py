@@ -3,8 +3,9 @@
 Binds the D.3c production guard to the two-host lease lifecycle using the
 canonical ``r1.c3.bc_lease_guard`` release/dead-man implementation:
 
-* leases for both hosts are acquired first; accounting and the independent
-  dead-man timer start **at lease acquisition** through ``budget.admit``;
+* accounting and the independent dead-man timer start **at the first host
+  acquisition, before admit**, so a stalled second acquisition or failed admit
+  is already covered; ``complete_acquisition`` finalizes the admitted unit;
 * the launch binding refuses to acquire unless the budget guard requires and
   has completed ledger reconciliation;
 * on completion/STOP both leases must be released and confirmed; a stall or a
@@ -14,7 +15,11 @@ canonical ``r1.c3.bc_lease_guard`` release/dead-man implementation:
   bound (detection 5 s + at most one poll interval 1 s + release <= 54 s);
   primary and fallback share one per-host release deadline, and both hosts
   run from one detection instant;
-* failure cleanup during acquisition is bounded from one detection instant.
+* failure cleanup during acquisition is bounded from one detection instant;
+  until release of every acquired lease is confirmed, the ledger charges up to
+  the callback-independent hard bound min(U_max + H, both host-side limits);
+* the host-side hard limit (``HOST_HARD_LIMIT_S`` = U_max/2 hosts + 60 s) wraps
+  the GPU process via ``timeout -k`` or ``systemd-run RuntimeMaxSec``.
 
 No launch, lease, GPU, model or data read is performed here.
 """
@@ -26,6 +31,10 @@ from typing import Any, Callable, Mapping, Sequence
 
 from r1.c3 import d3c_budget as B
 from r1.c3 import bc_lease_guard as BG
+
+HOST_HARD_LIMIT_S = B.HOST_HARD_LIMIT_S
+HARD_CHARGE_BOUND_CARD_SECONDS = B.HARD_CHARGE_BOUND_CARD_SECONDS
+host_hard_limit_argv = B.host_hard_limit_argv
 
 # Coordinator note revision 5: the single authoritative admission predicate.
 ADMISSION_PREDICATE = (
@@ -71,6 +80,7 @@ class D3CLeaseLaunchBinding:
         self.leased_hosts: list[str] = []
         self.acquired = False
         self.release_results: dict[str, dict[str, Any]] = {}
+        self.last_abort_result: dict[str, Any] | None = None
         self.events: list[dict[str, Any]] = []
         self._lock = threading.Lock()
 
@@ -83,6 +93,108 @@ class D3CLeaseLaunchBinding:
         if not getattr(self.budget, "_reconciled_this_process", False):
             raise D3CLaunchBindingError(
                 "budget guard ledger was not reconciled in this process")
+        if getattr(self.budget, "require_external_sources", False):
+            recon = self.budget.state.get("ledger_reconciliation") or {}
+            if recon.get("external_sources_verified") is not True or \
+                    recon.get("scheduler_actual_gpu_h") is None or \
+                    recon.get("lease_actual_gpu_h") is None:
+                raise D3CLaunchBindingError(
+                    "budget guard ledger lacks external lease and scheduler reconciliation")
+
+    def _abort_acquisition(self, acquired: list[str], reason: str) -> dict[str, Any]:
+        """Persist STOP, release acquired leases within bound, and settle or charge unconfirmed.
+
+        Runs with the dead-man and accounting already active from the first
+        acquisition.  If any acquired host release is unconfirmed the poller
+        stays alive, the unit remains active/unsettled and the ledger charges the
+        callback-independent hard bound.
+        """
+        active = self.budget.state.get("active") or {}
+        already_stopped = bool(self.budget.state.get("stopped"))
+        if not already_stopped:
+            self.budget.persist_stop_before_release(
+                self.unit_id, "acquisition_failed", stop_reason="budget_stop_admission_failed",
+                extra={"acquisition_failed": True, "reason": reason,
+                       "acquired_hosts": list(acquired)}, mark_deadline=False)
+        zero_exposure = {"proposer_requests": 0, "sidecar_requests": 0,
+                         "campaign_ledger_records": 0, "data_reads": 0, "audit_reads": 0,
+                         "no_proposer_request": True, "no_sidecar_request": True,
+                         "no_campaign_ledger_record": True, "no_data_read": True,
+                         "no_audit_read": True}
+        if not acquired:
+            record = self.budget.settle(
+                self.unit_id, actual_card_seconds=0.0, status="admission_failed",
+                outcome=None,
+                evidence={"admission_failed": True, "receipt_kind":
+                          "zero_exposure_admission_failure_receipt",
+                          "abort_reason": reason, "acquired_hosts": [],
+                          "zero_exposure": zero_exposure})
+            self.acquired = False
+            if self.budget.deadman is not None:
+                self.budget.deadman.stop()
+            self.budget.deadman = None
+            result = {"released": True, "hosts": {}, "poller_alive": False,
+                      "settled": record, "zero_exposure": zero_exposure}
+            self.events.append({"event": "acquisition_aborted_no_host",
+                                "reason": reason, "settled_status": record.get("status")})
+            return result
+        primary_map = {h: (lambda h=h: self.release_primary[h]()) for h in acquired}
+        fallback_map = ({h: (lambda h=h: self.release_fallback[h]())
+                         for h in acquired} if self.release_fallback is not None else None)
+        results = BG.bounded_release_hosts(acquired, primary_map, fallback_map,
+                                           self.release_timeout_s)
+        self.release_results = dict(results)
+        all_confirmed = all(results.get(h, {}).get("released")
+                            and results.get(h, {}).get("confirmed") for h in acquired)
+        poller_alive = bool(self.budget.deadman is not None
+                            and self.budget.deadman.armed)
+        if not all_confirmed:
+            bound = self.budget.mark_release_unconfirmed(self.unit_id, results)
+            # A failed admission is terminal: settle the STOP with the hard
+            # callback-independent charge bound and stop the poller. Normal
+            # completion releases keep the poller alive until confirmed.
+            record = self.budget.settle(
+                self.unit_id, actual_card_seconds=0.0, status="admission_failed",
+                outcome=None,
+                evidence={"admission_failed": True, "receipt_kind":
+                          "zero_exposure_admission_failure_receipt",
+                          "abort_reason": reason, "acquired_hosts": list(acquired),
+                          "release_unconfirmed": True,
+                          "release_result": dict(results),
+                          "charge_bound": bound, "zero_exposure": zero_exposure})
+            self.acquired = False
+            if self.budget.deadman is not None:
+                self.budget.deadman.stop()
+            self.budget.deadman = None
+            self.events.append({"event": "acquisition_abort_release_unconfirmed",
+                                "hosts": dict(results), "poller_alive": False,
+                                "charge_bound_card_seconds":
+                                    bound["charge_bound_card_seconds"]})
+            return {"released": False, "hosts": dict(results),
+                    "poller_alive": False, "settled": record,
+                    "release_unconfirmed": True, "charge_bound": bound,
+                    "zero_exposure": zero_exposure}
+        started = active.get("started_at")
+        try:
+            elapsed = max(0.0, float(self.clock()) - float(started)) if started is not None else 0.0
+        except (TypeError, ValueError):
+            elapsed = 0.0
+        record = self.budget.settle(
+            self.unit_id, actual_card_seconds=elapsed * len(acquired),
+            status="admission_failed", outcome=None,
+            evidence={"admission_failed": True, "receipt_kind":
+                      "zero_exposure_admission_failure_receipt",
+                      "abort_reason": reason, "acquired_hosts": list(acquired),
+                      "leases_released": dict(results), "zero_exposure": zero_exposure})
+        self.acquired = False
+        if self.budget.deadman is not None:
+            self.budget.deadman.stop()
+        self.budget.deadman = None
+        result = {"released": True, "hosts": dict(results), "poller_alive": poller_alive,
+                  "settled": record, "zero_exposure": zero_exposure}
+        self.events.append({"event": "acquisition_aborted",
+                            "reason": reason, "settled_status": record.get("status")})
+        return result
 
     def acquire_and_admit(self, *, projected_gpu_h: float, now: float | None = None,
                           evidence: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -90,30 +202,34 @@ class D3CLeaseLaunchBinding:
         self._require_reconciled_budget()
         acquisition_now = self.clock() if now is None else float(now)
         acquired: list[str] = []
+        # Accounting and the independent dead-man start at the FIRST host
+        # acquisition, before admit(): a stalled second acquisition or a failed
+        # admit is already covered by the poller, reservation Q and hard bound.
+        initial = {"acquired_hosts": [], "acquired_at": acquisition_now,
+                   "acquisition_started": True, **(dict(evidence or {}))}
+        active = self.budget.begin_acquisition(
+            self.unit_id, list(self.HOSTS), acquisition_now,
+            projected_gpu_h=projected_gpu_h, evidence=initial)
         try:
             for host in self.HOSTS:
                 self.acquire[host]()
                 acquired.append(host)
                 self.leased_hosts.append(host)
-            # Accounting and the independent dead-man start at lease acquisition.
-            active = self.budget.admit(
-                self.unit_id, list(self.HOSTS), acquisition_now,
-                projected_gpu_h=projected_gpu_h,
+                self.budget.note_host_acquired(self.unit_id, host, now=self.clock())
+            active = self.budget.complete_acquisition(
+                self.unit_id, acquired_hosts=acquired,
                 evidence={"acquired_hosts": list(acquired),
-                          "acquired_at": acquisition_now, **(dict(evidence or {}))})
-        except BaseException:
-            if acquired:
-                primary_map = {h: (lambda h=h: self.release_primary[h]())
-                               for h in reversed(acquired)}
-                fallback_map = ({h: (lambda h=h: self.release_fallback[h]())
-                                 for h in reversed(acquired)}
-                                if self.release_fallback is not None else None)
-                try:
-                    BG.bounded_release_hosts(
-                        list(reversed(acquired)), primary_map, fallback_map,
-                        self.release_timeout_s)
-                except Exception:
-                    pass
+                          "acquired_at": acquisition_now, "admitted": True})
+        except BaseException as exc:
+            reason = f"{type(exc).__name__}: {exc}"
+            try:
+                abort = self._abort_acquisition(acquired, reason)
+                self.last_abort_result = abort
+            except Exception as cleanup_exc:
+                self.last_abort_result = {"released": False, "error":
+                                          f"{type(cleanup_exc).__name__}: {cleanup_exc}",
+                                          "poller_alive": bool(self.budget.deadman is not None
+                                                               and self.budget.deadman.armed)}
             self.leased_hosts = [h for h in self.leased_hosts if h not in acquired]
             raise
         self.acquired = True
@@ -123,7 +239,7 @@ class D3CLeaseLaunchBinding:
         self.events.append(event)
         return {"acquired_at": acquisition_now, "active": active,
                 "deadman_started": self.budget.deadman is not None,
-                "events": list(self.events)}
+                "hosts": acquired, "events": list(self.events)}
 
     def _release_host(self, host: str, reason: str, *,
                       timeout_s: float | None = None) -> dict[str, Any]:
@@ -164,12 +280,19 @@ class D3CLeaseLaunchBinding:
                                 and self.budget.deadman.armed)
             if not all_confirmed:
                 # Keep the poller alive and the unit unsettled until both leases
-                # are confirmed released.
+                # are confirmed released; charge up to the hard bound.
+                bound = self.budget.mark_release_unconfirmed(self.unit_id, results)
                 result = {"released": False, "hosts": dict(results),
-                          "poller_alive": poller_alive, "settled": None}
+                          "poller_alive": poller_alive, "settled": None,
+                          "charge_bound": bound,
+                          "charge_bound_card_seconds": bound["charge_bound_card_seconds"],
+                          "ledger_charged_to_hard_bound_gpu_h": bound["charge_bound_gpu_h"],
+                          "S_gpu_h": bound["S_gpu_h"]}
                 self.events.append({"event": "release_unconfirmed",
                                     "hosts": dict(results),
-                                    "poller_alive": poller_alive})
+                                    "poller_alive": poller_alive,
+                                    "charge_bound_card_seconds":
+                                        bound["charge_bound_card_seconds"]})
                 return result
             merged = {**dict(evidence or {}), "leases_released": dict(results)}
             record = self.budget.settle(
