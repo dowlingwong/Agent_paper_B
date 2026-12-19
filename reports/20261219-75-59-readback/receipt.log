@@ -1,0 +1,83 @@
+pbc-20261219-75-ada59-scope-d646dfe953b34d8e9acb2a13a79464f4
+exit=0
+84c3a8738dbf6ba5f5ff53436299feb6920978c86b9384ca9c9e3dec70bd8a7d  raw.log
+6825258.162469109 ('systemctl', '--user', 'list-units', '--all', '--no-legend', 'pbc-b4f-d646dfe953b34d8e9acb2a13a79464f4.scope')
+6825258.169694963 watchdog {1939866: ['682525816', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7']}
+6825263.17293376 watchdog dispatch and death 0.0020286710932850838 3.0023193173110485 3.0032014409080148 9
+6825263.220505702 blocked {1940079: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7'], 1940080: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7'], 1940081: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7'], 1940082: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7'], 1940083: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7'], 1940084: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7']}
+6825263.226759567 ('busctl', '--user', 'call', 'org.freedesktop.systemd1', '/org/freedesktop/systemd1', 'org.freedesktop.systemd1.Manager', 'StartTransientUnit', 'ssa(sv)a(sa(sv))', 'pbc-b4f-d646dfe953b34d8e9acb2a13a79464f4.scope', 'fail', '5', 'PIDs', 'au', '6', '1940079', '1940080', '1940081', '1940082', '1940083', '1940084', 'RuntimeMaxUSec', 't', '10000000', 'TimeoutStopUSec', 't', '3000000', 'KillMode', 's', 'control-group', 'SendSIGKILL', 'b', 'true', '0') o "/org/freedesktop/systemd1/job/23204649"
+6825263.235662959 ('systemctl', '--user', 'show', 'pbc-b4f-d646dfe953b34d8e9acb2a13a79464f4.scope', '-p', 'ActiveState,InvocationID,ControlGroup,ActiveEnterTimestampMonotonic,RuntimeMaxUSec,TimeoutStopUSec,KillMode,SendSIGKILL,Transient') TimeoutStopUSec=3s
+RuntimeMaxUSec=10s
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-b4f-d646dfe953b34d8e9acb2a13a79464f4.scope
+KillMode=control-group
+SendSIGKILL=yes
+ActiveState=active
+ActiveEnterTimestampMonotonic=6825263233203
+Transient=yes
+InvocationID=9b70a3d0f2be41fba99bd1edd2c55dff
+6825273.27798841 reaped 1940079 15
+6825273.278359407 reaped 1940080 15
+6825273.278390524 reaped 1940081 15
+6825273.2784347 reaped 1940082 15
+6825273.278459848 reaped 1940083 15
+6825273.278484965 reaped 1940084 15
+6825273.298716718 empty True 0.06551232561469078
+6825273.298762837 CPU component PASS only
+pbc-20261219-75-ada59-render-2f3757e25d8345999925ad0db407a2d5
+exit=0
+153c30d4109c24d5381efd19acc23888a5b6373788e7574575848f9719765bf0  raw.log
+print_info: EOG token             = 50 '<|tool_response>'
+print_info: EOG token             = 106 '<turn|>'
+print_info: max token length      = 93
+llama_model_load: vocab only - skipping tensors
+b5eb55a67b51a7243e67fefd4e6380097d11db349fa63fd52ac1f97eea49ffe2  build/render
+89829ad1f7c665d91fe868324154014dd6477dfd0a95f7a9c1f04bab5d703705  ids.1
+5ed72d3df7a363f9449aa9d047ec403c4b37571ed2c505df23bca5acc325430e  p0.render
+05fdcb842c8ec00bf91e473a92383ecd6499aaa7e7b4997bb9ce5c3159aa8ba4  p1.render
+b90eb24fec30546ad1f8b90e2a315e28be7d8709950c5cee6e11e5298bd06498  p2.render
+f976e2a78baf5ba8ed5606056ee3dcc146198379bf47e4df97e45dfa37228fa4  p3.render
+bd24f5f6be21187fa94141da8ec4f681fb060e324d644ab05792b2f2ac8620af  p4.render
+1ce6ec442a829d2380a2d6c09d9a4a8aa2f6bf4370799f2538c7b5ba970088f0  p5.render
+4b7fa366fda867fe48f99fa225f2df84124ddc5433d8a4d3d70d091f99b5243a  p6.render
+6393295d77bf8ee283aa7be4e1001ad04d1a78e6019c7d9674451f56816c462b  p7.render
+p0 687
+p1 964
+p2 1238
+p3 1374
+p4 1147
+p5 1303
+p6 1014
+p7 1212
+ce73ad00c1a9116e064b27cc6dfcd67c1728d722792f10673369503007a4021c  render.cpp
+7c707f8f909c8552e464996769512b744d840c2cb2f749916ccdf8d9f4f8a7e5  render.sh
+fd86c43bc8b922b996e8ecad261f0398cc9ff483a71066095bcdd74508ac330c  CMakeLists.txt
+6911c1f38e1c2bcef3013f6aa7f0586eeb9d092df2fde725e54c17bd19d20027  p0
+b29e69a601a580347e6053924f581e50cb3c774133977a129f2d8cc13ea835df  p1
+59904995a46705b6cd125fed4ef8c375773fc8f2b12e30217c4aa33388bb9b2f  p2
+e2fcc56e95680bcc4ca5050ab3bb441b78016e8defcee8c34297a06548c36da9  p3
+79f01f98d5fa7fe6d47572636c7341dacd4f3b70bded5d82026ac2bac3ae1914  p4
+04c2ec0bfa809018ad907a7c54e029851855e75937cf0e9543c8bac46f064181  p5
+34472f4688b701baa8f0497a6669b1097cc51ffe9cab1beaf2308ab5111bf967  p6
+220e25eb0e66f5886870c4f2b87c5173824683f0838ee3801fed642227d5faa9  p7
+5ed72d3df7a363f9449aa9d047ec403c4b37571ed2c505df23bca5acc325430e  p0.render
+05fdcb842c8ec00bf91e473a92383ecd6499aaa7e7b4997bb9ce5c3159aa8ba4  p1.render
+b90eb24fec30546ad1f8b90e2a315e28be7d8709950c5cee6e11e5298bd06498  p2.render
+f976e2a78baf5ba8ed5606056ee3dcc146198379bf47e4df97e45dfa37228fa4  p3.render
+bd24f5f6be21187fa94141da8ec4f681fb060e324d644ab05792b2f2ac8620af  p4.render
+1ce6ec442a829d2380a2d6c09d9a4a8aa2f6bf4370799f2538c7b5ba970088f0  p5.render
+4b7fa366fda867fe48f99fa225f2df84124ddc5433d8a4d3d70d091f99b5243a  p6.render
+6393295d77bf8ee283aa7be4e1001ad04d1a78e6019c7d9674451f56816c462b  p7.render
+89829ad1f7c665d91fe868324154014dd6477dfd0a95f7a9c1f04bab5d703705  ids.1
+89829ad1f7c665d91fe868324154014dd6477dfd0a95f7a9c1f04bab5d703705  ids.2
+b5eb55a67b51a7243e67fefd4e6380097d11db349fa63fd52ac1f97eea49ffe2  build/render
+	linux-vdso.so.1 (0x00007fff10fdb000)
+	libllama-common.so.0 => /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261219-75-ada59-render-2f3757e25d8345999925ad0db407a2d5/build/bin/libllama-common.so.0 (0x00007fa56650e000)
+	libllama.so.0 => /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261219-75-ada59-render-2f3757e25d8345999925ad0db407a2d5/build/bin/libllama.so.0 (0x00007fa5660e0000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fa565e8f000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fa565e6f000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fa565c44000)
+	libggml.so.0 => /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261219-75-ada59-render-2f3757e25d8345999925ad0db407a2d5/build/bin/libggml.so.0 (0x00007fa565c37000)
+	libggml-base.so.0 => /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261219-75-ada59-render-2f3757e25d8345999925ad0db407a2d5/build/bin/libggml-base.so.0 (0x00007fa565b6e000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fa565a87000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fa566a0f000)
+	libggml-cpu.so.0 => /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261219-75-ada59-render-2f3757e25d8345999925ad0db407a2d5/build/bin/libggml-cpu.so.0 (0x00007fa5658be000)

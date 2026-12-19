@@ -1,0 +1,50 @@
+<|turn>user
+You are a research manager proposing one bounded hyperparameter change.
+
+Node: openml_ionosphere
+Description: OpenML ionosphere (UCI), dataset ID 59: 351 rows, 34 features, binary target 'class'. Frozen sklearn pipeline; only bounded config.yaml hyperparameters are editable.
+Metric to optimize: val_auc (direction: maximize)
+Files you may instruct the worker to edit: config.yaml
+Budget index (trial number): 10
+Current best val_auc: 0.94582
+
+Editable values currently in config.yaml (use exact names):
+  model_type = logistic_regression
+  C = 1.0
+  class_weight = balanced
+  scaler = standard
+  max_iter = 2000
+
+Prior trial memory:
+openml_ionosphere__s103-trial-001: decision=kept; summary=increase-max-iter; metric=0.930341; delta=None
+openml_ionosphere__s103-trial-002: decision=kept; summary=increase-C-0.3; metric=0.936533; delta=0.006191999999999975
+openml_ionosphere__s103-trial-003: decision=kept; summary=increase-C-0.6; metric=0.942724; delta=0.006191000000000058
+openml_ionosphere__s103-trial-004: decision=kept; summary=increase-C-1.0; metric=0.945820; delta=0.0030959999999999877
+openml_ionosphere__s103-trial-005: decision=discarded; summary=increase-C-1.5; metric=0.934985; delta=-0.010835000000000039
+openml_ionosphere__s103-trial-006: decision=discarded; summary=increase-C-1.5; metric=0.934985; delta=-0.010835000000000039
+openml_ionosphere__s103-trial-007: decision=discarded; summary=increase-max-iter-3000; metric=0.945820; delta=0.0
+openml_ionosphere__s103-trial-008: decision=discarded; summary=increase-C-1.5; metric=0.934985; delta=-0.010835000000000039
+openml_ionosphere__s103-trial-009: decision=discarded; summary=increase-max-iter-3000; metric=0.945820; delta=0.0
+
+AVOIDANCE RULE (mandatory): Study the trial history above carefully.
+Identify every hyperparameter that was already tried in the same direction (e.g. increasing BATCH_SIZE, reducing LEARNING_RATE) and produced no improvement or a failure. You MUST NOT propose the same parameter change in the same direction again.
+Choose a DIFFERENT hyperparameter or a DIFFERENT direction than what has already been tried. If every direction for a parameter has been explored, switch to a completely different parameter.
+
+Propose exactly one bounded experiment. Respond with ONLY a JSON object (no markdown fences, no extra text) with these six string fields:
+  "summary"    — short slug (e.g. "reduce-lr-2e-4")
+  "rationale"  — one sentence on why this might improve the metric
+  "objective"  — complete worker instruction: "In config.yaml, change PARAM from OLD to NEW. Edit only config.yaml."
+  "param"      — exact editable value name from the list above (e.g. "LEARNING_RATE")
+  "old_value"  — current value as shown above (e.g. "5e-4")
+  "new_value"  — proposed replacement value (e.g. "2e-4")
+
+Constraints:
+  - edit only: config.yaml
+  - change exactly one listed value
+  - param must be one of the editable values listed above
+  - do not run the experiment; the harness runs it after your edit
+
+Example: {"summary": "reduce-lr-2e-4", "rationale": "smaller lr often improves convergence on noisy signals", "objective": "In config.yaml, change LEARNING_RATE from 5e-4 to 2e-4. Edit only config.yaml.", "param": "LEARNING_RATE", "old_value": "5e-4", "new_value": "2e-4"}<turn|>
+<|turn>model
+<|channel>thought
+<channel|>

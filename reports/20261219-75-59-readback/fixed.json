@@ -1,0 +1,129 @@
+{
+  "cache_prompt": false,
+  "concurrent_ab_extra_row": 0,
+  "concurrent_ab_extra_seed": 2449382711,
+  "decisions": {
+    "L": [
+      [
+        "keep",
+        true,
+        true
+      ],
+      [
+        "keep",
+        true,
+        true
+      ],
+      [
+        "discard",
+        true,
+        false
+      ],
+      [
+        "keep",
+        true,
+        true
+      ],
+      [
+        "discard",
+        true,
+        false
+      ],
+      [
+        "keep",
+        true,
+        true
+      ],
+      [
+        "keep",
+        true,
+        true
+      ],
+      [
+        "keep",
+        true,
+        true
+      ]
+    ],
+    "X": [
+      [
+        "discard",
+        true,
+        false
+      ],
+      [
+        "keep",
+        true,
+        true
+      ],
+      [
+        "skip",
+        false,
+        false
+      ],
+      [
+        "skip",
+        false,
+        false
+      ],
+      [
+        "discard",
+        true,
+        false
+      ],
+      [
+        "keep",
+        true,
+        true
+      ],
+      [
+        "discard",
+        true,
+        false
+      ],
+      [
+        "keep",
+        true,
+        true
+      ]
+    ]
+  },
+  "greedy_starts": 2,
+  "greedy_temperature": 0,
+  "historical_counts": {
+    "co_ab": 9,
+    "co_ba": 8,
+    "isolated_proposer": 8,
+    "parse": 25,
+    "prompt_legal": 25
+  },
+  "historical_lengths": [
+    687,
+    964,
+    1238,
+    1374,
+    1147,
+    1303,
+    1014,
+    1212
+  ],
+  "historical_sha256": "fa92b2c7ab0ac830319b820bf017e78987ad9c6d9196a3cd02cef7bb488c1105",
+  "max_tokens": 4096,
+  "ordered_seeds": [
+    2448382708,
+    288021663,
+    3953086542,
+    4088313717,
+    2231542582,
+    1605670616,
+    175526388,
+    1132846510
+  ],
+  "profile_sha256": "ced8fe3bac65e9df410d8425ffc450064368ae2fa27e9e39c5e01fd46a1283e6",
+  "sampled_order": [
+    "isolated",
+    "co_ab",
+    "co_ba"
+  ],
+  "sampled_temperature": 0.2
+}

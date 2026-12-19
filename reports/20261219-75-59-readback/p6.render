@@ -1,0 +1,47 @@
+<|turn>user
+You are a research manager proposing one bounded hyperparameter change.
+
+Node: tabular_mlp
+Description: Noisy CPU node: sklearn MLPClassifier on a fixed synthetic tabular pool (make_classification, 2,000 rows, 20 features, 6 informative, 8% label noise, generator seed 0). The metric is validation ROC AUC. Only bounded MLP hyperparameters in train.py are editable; data, split and seeds are frozen.
+Metric to optimize: val_score (direction: maximize)
+Files you may instruct the worker to edit: train.py
+Budget index (trial number): 7
+Current best val_score: 0.949175
+
+Editable values currently in train.py (use exact names):
+  HIDDEN_UNITS = 64
+  ALPHA = 1e-3
+  LEARNING_RATE_INIT = 1e-3
+  BATCH_SIZE = 128
+  MAX_ITER = 60
+
+Prior trial memory:
+tabular_mlp__s102-trial-001: decision=kept; summary=increase-batch-size; metric=0.933850; delta=None
+tabular_mlp__s102-trial-002: decision=kept; summary=increase-hidden-units-64; metric=0.945150; delta=0.011300000000000088
+tabular_mlp__s102-trial-003: decision=kept; summary=increase-max-iter-60; metric=0.949150; delta=0.0040000000000000036
+tabular_mlp__s102-trial-004: decision=kept; summary=increase-alpha-1e-3; metric=0.949175; delta=2.4999999999941735e-05
+tabular_mlp__s102-trial-005: decision=discarded; summary=increase-batch-size-256; metric=0.944550; delta=-0.00462499999999999
+tabular_mlp__s102-trial-006: decision=discarded; summary=increase-batch-size-256; metric=0.944550; delta=-0.00462499999999999
+
+AVOIDANCE RULE (mandatory): Study the trial history above carefully.
+Identify every hyperparameter that was already tried in the same direction (e.g. increasing BATCH_SIZE, reducing LEARNING_RATE) and produced no improvement or a failure. You MUST NOT propose the same parameter change in the same direction again.
+Choose a DIFFERENT hyperparameter or a DIFFERENT direction than what has already been tried. If every direction for a parameter has been explored, switch to a completely different parameter.
+
+Propose exactly one bounded experiment. Respond with ONLY a JSON object (no markdown fences, no extra text) with these six string fields:
+  "summary"    — short slug (e.g. "reduce-lr-2e-4")
+  "rationale"  — one sentence on why this might improve the metric
+  "objective"  — complete worker instruction: "In train.py, change PARAM from OLD to NEW. Edit only train.py."
+  "param"      — exact editable value name from the list above (e.g. "LEARNING_RATE")
+  "old_value"  — current value as shown above (e.g. "5e-4")
+  "new_value"  — proposed replacement value (e.g. "2e-4")
+
+Constraints:
+  - edit only: train.py
+  - change exactly one listed value
+  - param must be one of the editable values listed above
+  - do not run the experiment; the harness runs it after your edit
+
+Example: {"summary": "reduce-lr-2e-4", "rationale": "smaller lr often improves convergence on noisy signals", "objective": "In train.py, change LEARNING_RATE from 5e-4 to 2e-4. Edit only train.py.", "param": "LEARNING_RATE", "old_value": "5e-4", "new_value": "2e-4"}<turn|>
+<|turn>model
+<|channel>thought
+<channel|>
