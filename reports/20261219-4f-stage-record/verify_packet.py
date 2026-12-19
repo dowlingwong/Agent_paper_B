@@ -175,10 +175,30 @@ def main() -> int:
         p = r4job_dir / fname
         if p.is_file():
             check(f"r4_job_file:{fname}", sha_file(p) == exp)
-    # code binding placeholder
+    # final code binding (Coordinator note ab21497f7; Local -74 addendum 4)
+    FINAL_CODE_TIP = "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670"
+    FINAL_CODE_FILES = {
+        "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
+        "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
+        "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
+        "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
+    }
     cb = pins["code_binding"]
-    check("code_binding_placeholder", cb["status"] == "PENDING_LOCAL_74_ADDENDUM_4" and
-          cb["final_tip"] is None and cb["current_commit"] == "961b5d8ef007477e331ec440dbde076ee9200d71")
+    check("code_binding_final", cb["status"] == "FINAL_LOCAL_74_ADDENDUM_4" and
+          cb["record_revision"] == "1a" and
+          cb["final_tip"] == FINAL_CODE_TIP and cb["current_commit"] == FINAL_CODE_TIP and
+          cb["current_files"] == FINAL_CODE_FILES)
+    check("code_binding_stage_inputs", cb["stage_inputs"] == {
+        "commit": "3ea8b1fd5218919c7535ca8160012e5d63cd1491",
+        "path": "reports/20261219-74-addendum-4-stage-binding/stage-inputs.json",
+        "sha256": "0fe88fda77fa6d63f436f6d205678e2757b005853d154f98efa64bf655e02d58"})
+    check("code_binding_main_publication", cb["main_publication"]["commit"] ==
+          "a4c3262c6bf3ba7b16a1f53f3361b40d58547d8a" and
+          cb["main_publication"]["branch"] == "local-20261219-74-paperb-4f-implementation")
+    check("code_binding_coordinator_note", cb["coordinator_note"] == {
+        "commit": "ab21497f708c6c190418b1939afeee47c4adba5d",
+        "path": "reports/20261219-4f-stage/COORDINATOR_NOTE.md",
+        "sha256": "f191e797f46b3a7f3891dea841103a20471060e7f4221fea514b5417fe1c74c5"})
     check("guard_reuse_commit", cb["guard_reuse"]["source_commit"] == "85169a97a9852e04d2aa664090a1f9b15553cd92")
     check("guard_hashes", cb["guard_reuse"]["modules"]["r1/c3/d3c_budget.py"]["sha256"] ==
           "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a" and
@@ -269,7 +289,13 @@ def main() -> int:
     check("extract_path_byte_match", extracts["path"].read_bytes() == (PKT / "PATH_BINDINGS.json").read_bytes())
     pe = json.loads(extracts["pins"].read_text())
     check("extract_pins_models", len(pe["qualification_summary"]["models"]) == 14 and
-          pe["frozen"]["n"] == 364 and pe["code_binding"]["status"] == "PENDING_LOCAL_74_ADDENDUM_4")
+          pe["frozen"]["n"] == 364)
+    check("extract_pins_code_binding", pe["code_binding"]["status"] == "FINAL_LOCAL_74_ADDENDUM_4" and
+          all(pe["code_binding"][k] == cb[k] for k in (
+              "branch", "current_commit", "current_files", "final_tip", "status",
+              "record_revision", "stage_inputs", "main_publication", "coordinator_note",
+              "rebound_utc")) and
+          pe["code_binding"]["guard_reuse"] == "85169a97a9852e04d2aa664090a1f9b15553cd92")
     check("extract_pins_links", pe["path_bindings_file"] == "reports/20261219-4f-stage-record/PATH_BINDINGS.json" and
           pe["deployment_index_file"] == "reports/20261219-4f-stage-record/deployment_index.json")
 
@@ -298,9 +324,17 @@ def main() -> int:
                     "retained_bytes_max": ret_bytes, "retained_entries_max": ret_entries,
                     "total_bytes": tot_bytes, "total_entries": tot_entries,
                     "required_free_bytes": 2 * tot_bytes + margin},
+        "code_binding": {"branch": cb["branch"], "final_tip": cb["final_tip"],
+                         "current_files": cb["current_files"], "status": cb["status"],
+                         "record_revision": cb["record_revision"],
+                         "stage_inputs": cb["stage_inputs"],
+                         "main_publication": cb["main_publication"],
+                         "coordinator_note": cb["coordinator_note"],
+                         "guard_reuse_source_commit": cb["guard_reuse"]["source_commit"],
+                         "rebound_utc": cb["rebound_utc"]},
         "extracts": {label: {"path": str(p.relative_to(SLOT)), "bytes": p.stat().st_size,
                              "sha256": sha_file(p)} for label, p in extracts.items()},
-        "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins.",
+        "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Rebound to final Local -74 code 2e8b31cd5 under Coordinator note ab21497f7; guard reuse remains 85169a97a and runner wiring is a launch condition.",
     }
     (PKT / "verification.json").write_text(json.dumps(verification, sort_keys=True, indent=1, allow_nan=False) + "\n")
 

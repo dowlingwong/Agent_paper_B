@@ -1,0 +1,14 @@
+B4F_DESIGN_V2_SCIENCE_RULING.md: OK
+B4F_STAGE_RECORD_20261219.md: OK
+PATH_BINDINGS.json: OK
+RUNBOOK_4F_EXCERPT.md: OK
+budget.json: OK
+deployment_index.json: OK
+execution_plan.json: OK
+packet_hashes.json: OK
+pins.json: OK
+roster.json: OK
+roster_summary.json: OK
+storage_projection.json: OK
+verification.json: OK
+verify_packet.py: OK

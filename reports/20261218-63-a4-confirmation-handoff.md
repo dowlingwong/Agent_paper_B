@@ -40,29 +40,32 @@ continuation again.
 
 ## Latest known state (outcome-blind metadata only)
 
-- Latest watcher line `2026-12-19T05:06:19Z`, iteration 76 (read `05:06:21Z`):
-  `return_code`: null (running); `complete_attempts`: 213; `attempt_dirs`: 214;
-  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 71;
-  `pair_checks_nonpass`: 0; `verified_pairs`: 71; `last_verified_campaign`:
-  `openml_breast_w__s11100071`; `pair_hours_used`: `12.807757281131215` of `243.313125`;
+- Latest watcher line `2026-12-19T06:06:26Z`, iteration 82 (read `06:09Z`):
+  `return_code`: null (running); `complete_attempts`: 229; `attempt_dirs`: 230;
+  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 76;
+  `pair_checks_nonpass`: 0; `verified_pairs`: 76; `last_verified_campaign`:
+  `openml_breast_w__s11100076`; `pair_hours_used`: `13.809608227213223` of `243.313125`;
   `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1;
   `proposer_free_mib`: `9876`; `sidecar_free_mib`: `21922`; no wake.
-- Live sessions rechecked `05:08Z`: deepthought2 `pbc-20261218-63c-continuation`
+- Live sessions rechecked `06:09Z`: deepthought2 `pbc-20261218-63c-continuation`
   pane PID `2646823`, `pbc-20261218-63c-watch-2` pane PID `2664232`,
   `pbc-a4c-anchor-2` pane PID `2633041`; Mac relay `pbc-20261218-63c-relay`
   pane PID `77734`; continuation rc file absent.
-- Latest relay line: `2026-12-19T05:05:58Z SHARED_VERIFIED files=95
-  list_sha256=52001d21e58133675825ba82324440a212562489555ce17970e268eadf5d6300 attempt=1`
-  (campaign s11100071).
+- Latest relay line: `2026-12-19T06:03:20Z SHARED_VERIFIED files=100
+  list_sha256=241456b34651d7d7e316cb025b4c1741a4c20f05e4ebce67119f55900490f44e attempt=1`
+  (campaign s11100076).
 - Independent other work: `-75` addendum 23 r4 qualification job `760398.0` **PASSED**
   (exit 0, 613 s, charge 0.1702778 GPU-h; report
   `reports/20261219-75-addendum-23-r4-pass.md`, commit `df592addc`; §4F engineering
   remaining 1.16 GPU-h; c=0.056427638 GPU-h/campaign, N=364 starts). `-76` revision 5
   cleared Local -79 addendum 3 findings 1-2 at branch `compute-20261219-76-d3c-budget` @
   `fb31ff281` (held-card wall floor/undercount STOP; dead-man timer auto-started on admit;
-  affected tests 50/50; report `reports/20261219-76-addendum-12-revision5.md`); waits Local
-  recheck and Coordinator Science resubmission. `-77` verifier/wrapper reviewed ACCEPT WITH
-  MINORS by Local -78 addendum 10; waits Science ACCEPT/PLAN. `-68` parked. None of this
+  affected tests 50/50; report `reports/20261219-76-addendum-12-revision5.md`); Local -79
+  addendum 4 re-check **ACCEPT** (runner wiring remains a launch condition; six call sites
+  listed), D.3c stage resubmitted r4. `-77` verifier/wrapper reviewed ACCEPT WITH MINORS by
+  Local -78 addendum 10; waits Local -78 addendum 11 matched suite and Science ACCEPT/PLAN.
+  `-75` addendum 25: §4F code rebind to Local -74 final tip `2e8b31cd5` / main `a4c3262c6`
+  (packet revision 1a) delivered; launch-binding draft is next. `-68` parked. None of this
   touches these roots, services, pair-hours or charges.
 - First watcher (`pbc-20261218-63c-watch`, script sha `585a05a2…`) woke at
   `16:34:49Z` with `lost_service` because its own `services_alive()` returned null; it

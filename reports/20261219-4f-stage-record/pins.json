@@ -76,14 +76,19 @@
  },
  "code_binding": {
   "branch": "local-20261219-74-paperb-4f-implementation",
-  "current_commit": "961b5d8ef007477e331ec440dbde076ee9200d71",
+  "coordinator_note": {
+   "commit": "ab21497f708c6c190418b1939afeee47c4adba5d",
+   "path": "reports/20261219-4f-stage/COORDINATOR_NOTE.md",
+   "sha256": "f191e797f46b3a7f3891dea841103a20471060e7f4221fea514b5417fe1c74c5"
+  },
+  "current_commit": "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670",
   "current_files": {
    "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
-   "r1/c3/b4f_pins.py": "e402efc68c51e5c1e67b3466bb5a5ba4bf7ffe6a127583a7e60a71e4fb891f6c",
-   "r1/c3/b4f_roster.py": "18afd076bb8051bbfe177dedbf72ff32531997411c63ac6a5b2fa2e1fbbfdbd1",
-   "r1/tests/test_b4f.py": "1d5fcf1c4f296e95a650564dc7764b47ab7d72d8ae4689e8f213ae2e99d3251f"
+   "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
+   "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
+   "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46"
   },
-  "final_tip": null,
+  "final_tip": "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670",
   "guard_reuse": {
    "modules": {
     "r1/c3/d3c_audit_isolation.py": {
@@ -113,6 +118,13 @@
    "source_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
    "status": "D.3c revision 4 branch under Local -79 addendum 3 / Science review; must be merged/published or vendored at exact hashes in the final \u00a74F code binding before launch"
   },
+  "main_publication": {
+   "branch": "local-20261219-74-paperb-4f-implementation",
+   "commit": "a4c3262c6bf3ba7b16a1f53f3361b40d58547d8a",
+   "note": "final Local -74 code merged to research main by Coordinator (D8 ok); engineering only"
+  },
+  "rebound_utc": "2026-12-19T06:08:38Z",
+  "record_revision": "1a",
   "required_at_final_tip": [
    "bind N = 364 as a constant checked against this stage record (starts 11,300,001-11,300,364; audits 11,400,001-11,403,640; 52/task) with a test",
    "fix or file:line-prove the engineering divergence minor on the \u00a74F production path",
@@ -122,7 +134,12 @@
    "affected tests first, then one matched full suite on the final tip against its base with same interpreter/flags/skips, zero new FAILED/ERROR IDs; torch modules under hupdate",
    "final stage-inputs digest and final pins rebuilt from this stage record"
   ],
-  "status": "PENDING_LOCAL_74_ADDENDUM_4",
+  "stage_inputs": {
+   "commit": "3ea8b1fd5218919c7535ca8160012e5d63cd1491",
+   "path": "reports/20261219-74-addendum-4-stage-binding/stage-inputs.json",
+   "sha256": "0fe88fda77fa6d63f436f6d205678e2757b005853d154f98efa64bf655e02d58"
+  },
+  "status": "FINAL_LOCAL_74_ADDENDUM_4",
   "task_card": "local/20261219-74 addendum 4"
  },
  "deployment_index_file": "reports/20261219-4f-stage-record/deployment_index.json",

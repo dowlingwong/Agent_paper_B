@@ -7,13 +7,13 @@
   "budget.json": "68a7648bd0029ac752465abe8b27068a6c623477e2f68b651ac796793f7bdd47",
   "deployment_index.json": "8b9f9ce45b433bbacdfd47c68dc73dae4536459293c33eadbe1f4833e503e7d3",
   "execution_plan.json": "f9719844feca01413a2ab94329ff9e3b8152c932eb5248d1f0cb92f254fe13ee",
-  "pins.json": "7437c0e40c8985bd1607407891a8a8d09c32395850346e1616bf2b9c6e1506a1",
+  "pins.json": "019086827d6b85acf784defe4c128a256ea0a64d13f6ef37d32266f69960fa11",
   "roster.json": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
   "roster_summary.json": "11eeb147f2a12a54dc623122f7e146739a0531f8fa8f77385f3fd4b1ab0a7c54",
   "storage_projection.json": "f50bdf3ec60519e328b8aa268c53cc2335f81da6ebc006b08e388e5c93ee63eb",
-  "verification.json": "d40d4d65b1b967d467e8592d41f899882563538f1fee34bff95a3677a65e50d9",
-  "verify_packet.py": "52238c114ec8274bd05dd16a633df9dbcb45a9998797bbb9aaa8055221225917"
+  "verification.json": "fd01227ea981662774e5144db2753b657896aa0eb036f90a5ceff238fde0a09e",
+  "verify_packet.py": "b533617ca1b522bfe10d8ee76d92647e30cfa6f37908b3fabd281aeb1d65cc7b"
  },
- "generated_utc": "2026-12-19T04:50:56Z",
+ "generated_utc": "2026-12-19T06:09:12Z",
  "schema": "paperb_b4f_packet_hashes/v1"
 }
