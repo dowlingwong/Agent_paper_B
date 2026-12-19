@@ -1,0 +1,21 @@
+\paragraph{Did the SGD-DL pilot meet the criteria for fitting?}
+The SGD-DL development pilot completed all 64 planned roots,
+with 32 eligible checkpoints per prefix, complete support for
+all three actions and no observed divergences.
+The 192-row design had full column rank (9), satisfying the
+prespecified eligibility criteria for subsequent fitting.
+No model was fitted.
+As empirical development diagnostics, the loss-minimizing
+action differed between epochs 6 and 10 for 37 of 64
+checkpoints (57.8\%), and terminal minimizers varied within
+both prefixes, with a 31-to-1 split in each.
+These observations provide no prospective recommendation
+or evidence of state benefit.
+No held-out evaluation was performed.
+The pilot establishes feasibility only for these 64 roots.
+The three actions share a checkpoint, so the 192 observations
+are not independent roots. Within each prefix, one checkpoint
+accounts for 3.125 percentage points of coverage.
+Divergence remains possible in future runs.
+Full rank alone establishes neither predictive accuracy
+nor numerical stability.
