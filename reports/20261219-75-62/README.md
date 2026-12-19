@@ -1,0 +1,9 @@
+# compute/20261219-75 addendum 62 · CPU 8h · STOP
+
+Base 391566c3bb3db432e9df9909a85d82598b9da403. Delivery tip is the commit adding this report. Task branch compute-20261219-75-b4f-launch-binding at 4d9d452566652d5abdb9d64a531b27509cd55f03. Science design ACCEPT only. See 8h.md for binding conditions. Coordinator to resolve missing recipe and timing inputs and budget amendment. No refit or GPU action.
+
+- Mac affected 100 passed. With candidate on PYTHONPATH run python3 -B verify8h.py from this directory. PASS 41 amended wire hashes, 164 mutations, two quotes and synthetic controls. python3 -B freeze.py reproduces profile.json.
+- Mac final suite tmux pbc-20261219-75-ada62-mac PID 98017 pending matched comparison against 58b8a6fd7 (addendum 55). Logs under $PAPERB_COMPUTE_STATE/work-rbc-75-62/pbc-20261219-75-ada62-mac. Keep /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-w-20261215T190424Z at full task tip above reserved for suite and evidence.
+- Ada CPU tmux pbc-20261219-75-ada62-cpu-4d9d45256 PID 2075461 under b4f with same directory name. Archive c0eeb84960ba806aa6c0368f66ef57ef6608aedec2c9e8bc44f8cb883bb08980 verified before launch. Manifest 310dfd458bce17622af70acdafe97d208c1d78e4934ca3859e4571ad136b8b74, 493 files. Read status and run.log after 21:50:48 UTC. Do not duplicate.
+- D.3c PID 1638 and receiver 1194027 preserved. Receiver write_bytes 9295114240, checkpoint 25000 and 9093228020 bytes. Buffered manifest still 24969 rows. No resend.
+- Release /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-v-20261215T183057Z clean at report tip after push, no dependencies. Reviewers verify owner release, full detached SHA and worktree_budget.py --check-reuse. Inherited compute-20261209-round155 b787b04b9bc52df53fcedafec55c928a1e639bcf still needs index and tree reconciliation.
