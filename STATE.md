@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 07:08 — Local -74 add. 4 final §4F code 2e8b31cd5 (N = 364 constant; matched suite 0 new IDs) accepted → research main a4c3262c6 (D8 ok); §4F stage submitted to Science (20261219-4f-stage, ff2b2a41…). Local -79 add. 4 ACCEPT on D.3c rev 5 (runner wiring = launch condition, six call sites listed); D.3c resubmitted (20261219-d3c-144-stage-r4, c1664cf1…; stage record omitted as oversize). Compute -75 addendum 25: §4F code rebind + reviewed launch binding draft.** Handled tips: compute 2be4addbc, local de1942665, writer f9eeda895, infra 701f82778.
+
 **19 Dec 06:37 — Compute -77 add. 10 (2be4addbc; wrapper e204815, admission v3: age 0..600 s, every D.3c case verified, queue manifest bound); Coordinator re-ran 30 affected tests PASS; amendment 4 fourth record; Local -78 add. 11 matched release suite on 395783f8d + e204815 next.** Handled tips: compute 2be4addbc, local e8acd97a7, writer f9eeda895, infra 701f82778.
 
 **19 Dec 06:24 — SGD-DL pilot: Compute -77 add. 9 (9d3f224d2; admission v2, TASL-7 CPU PASS, summary-path finding → derived-view rule, no pilot code change); Science r5 REVISE on item 1 only (zero future tolerance; verify every current D.3c case); items 2–3 closed. Compute -77 addendum 10.** Handled tips: compute 9d3f224d2, local e8acd97a7, writer f9eeda895, infra 701f82778.

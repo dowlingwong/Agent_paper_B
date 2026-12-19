@@ -393,3 +393,16 @@ These two numbers become frozen **only through the stage record, before any expo
    - **Publication order:** raw outputs, then Coordinator recomputation, then one Science result verdict, then Writer.
 
 **Report**, then stop. The Coordinator submits the stage to Science once Local's -74 tip is final.
+
+## Addendum 25 · 07:08 CET 19 Dec · §4F: rebind the code and draft the reviewed launch binding (CPU only)
+
+Local's final §4F code **2e8b31cd5** has technical acceptance and is merged into research main **a4c3262c6** (D8 ok). Its stage inputs are `0fe88fda…`, from `coord/local` 3ea8b1fd5. The §4F stage has been submitted to Science (`20261219-4f-stage`), with `reports/20261219-4f-stage/COORDINATOR_NOTE.md` on coord.
+
+1. **Rebind the record.** Set `pins.json` `code_binding` to 2e8b31cd5 with its four code hashes. Re-run `verify_packet.py` and publish the result as revision 1a.
+2. **Draft the launch binding**, the condition carried over from D.3c. Wire `D3CBudgetGuard`, `DeadmanLeaseRelease` and `D3CStorageGuard` (or §4F equivalents, from the -76 revision 5 branch fb31ff281) into the actual §4F runner and job wrapper. That means admission, heartbeats and the watchdog, settlement, the dead-man start and stop, and the storage check before each attempt.
+   - Give file:line for every call site.
+   - Add one integration test per path: admission refused; stall leading to dead-man release; undercount leading to STOP; storage refusal.
+   - Post it on a branch. Local reviews it next.
+3. **No launch, lease or GPU.** If Science asks for more, a new card follows.
+
+**Order.** This comes before -77 if both are ready.
