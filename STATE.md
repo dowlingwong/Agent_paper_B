@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 19:33 — Local -80 add. 13 (52d0d95e7): §4F launch-binding code ACCEPT as a whole at 2abadb886 (record r8d, 203 checks). Submitted Science 20261219-4f-stage-r4: list every remaining PLAN condition other than measured c/N; may qualification run under accepted code once owner approves. Owner questions still open.** Handled tips: compute 61410c376, local 52d0d95e7, writer f3e873569, infra 2178fc281.
+
 **19 Dec 19:02 — Local -80 add. 12 (f2d34523a): d5b92e0c4 NOT ACCEPT (nested hook_identities mutable; no production audit_runner). Compute add. 41 (61410c376) fixed both at 2abadb886 (Local add.6–12 unchanged pass; record rev 8d, 203 checks). Local -80 add. 13 re-checks. Main 4dbd604e8 (owner): dual-v100 /data storage rule noted on -75.** Handled tips: compute 61410c376, local f2d34523a, writer f3e873569, infra 2178fc281.
 
 **19 Dec 18:42 — Compute -75 add. 40 (388645b95): BoundLaunch at d5b92e0c4; Local add.6–11 unchanged pass (136 combined); record rev 8c (197 checks). Local -80 add. 12: write full class acceptance criteria first, then final check.** Handled tips: compute 388645b95, local 39d6b4b09, writer f3e873569, infra 2178fc281.
