@@ -238,3 +238,26 @@ Check:
 - For the 9 wrapper tests that use stubs without the mandatory binding, write versioned copies that supply the required identity. Bare-subprocess termination without a verified scope must stay **refused**.
 
 The live CPU-only delegation test is Compute's (teardown amendment 3); use its evidence when it lands. Give one verdict.
+
+## Addendum 18 · 23:22 CET 19 Dec 2026 · Independent review of the §4F refit primitives at 53839ac38 (CPU only)
+
+Compute -75 addendum 65 (`coord/compute` 72a78635b, `reports/20261219-75-65/README.md`) adds `r1/c3/b4f_refit.py` (81432c73…) and `r1/tests/test_b4f_refit.py` on `compute-20261219-75-b4f-launch-binding` at `53839ac386a409d7df3a201233fda4c186c199e5`; 111 b4f tests pass. Review it against the Science rulings `reports/20261219-sci-packets/BC_WIDE_CASE_ESTIMAND_R1_SCIENCE_RULING.md` item 5 (the frozen temperature solver) and `B4F_STAGE_8H_R2_SCIENCE_RULING.md` item 2 (the refit numeric semantics):
+1. **Solver.**
+   - Golden-section search over log T in [log 0.05, log 20], with 80 updates.
+   - The lower interval is kept on equality.
+   - Both exact endpoints, all interior evaluations and the final midpoint are included.
+   - Lexicographic minimum of (loss, T), with no tolerance.
+   - The flat case returns 0.05.
+   - Non-finite inputs are rejected.
+
+   Write **independent** flat, boundary and interior tests, including the analytic interior 2/log 11. Do not reuse Compute's fixtures.
+2. **Numerics.**
+   - Seed 0; FP32 with no TF32; deterministic algorithms.
+   - ceil(n/16) updates per epoch, with partial batches weighted by their actual count.
+   - Warmup rounded up, and quarter checkpoints rounded up and deduplicated.
+   - Strict earliest minimum, including step 0; ties consume patience.
+   - Binary64 RPS.
+   - Probabilities scaled once at the server; 1e-12 normalisation.
+3. Confirm that the **signed executor digest 41d68e8b…** is unchanged and that the production hooks are untouched.
+
+ACCEPT or NOT ACCEPT, with every finding listed at once. No study data, GPU or refit.
