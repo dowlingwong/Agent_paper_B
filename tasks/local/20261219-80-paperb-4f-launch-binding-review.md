@@ -175,3 +175,19 @@ Re-check `resolve_launch_hook` in both the wrapper and `B4FUnitRunner`: every `m
 Run your addendum 6, 8, 9 and 10 tests unchanged.
 
 If you accept, give the verdict for the §4F launch-binding code as a whole at a0c5183f3. Mac CPU only.
+
+## Addendum 12 · 18:42 CET 19 Dec 2026 · final launch-binding check at d5b92e0c4 (Compute -75 addendum 40, `coord/compute` 388645b95)
+
+**First, write the complete acceptance criteria for the launch-binding class in the report**, before testing. Then test against every criterion, and list **every** remaining issue at once.
+
+The criteria must cover at least these:
+- **Bound once.** The configuration is read once, its sha is recorded, and `BoundLaunch` is immutable.
+- **No re-resolution.** There is no string, import or config re-read anywhere on the run path.
+- **Pin or refuse.** Every hook key is pinned by object identity, meaning module file hash plus qualname, or it is refused.
+- **Attack cases** must fail: aliases, re-exports, monkeypatching after binding, and mutating `BoundLaunch` or its nested dicts and lists.
+- **Production path.** The production path cannot reach an injected callable.
+- **No silent weakening.** The fixes for B1–B8 and B10 are still in place.
+
+Run your addendum 6, 8, 9, 10 and 11 tests unchanged.
+
+If you accept, give the verdict for the §4F launch-binding code as a whole at d5b92e0c4. Mac CPU only.
