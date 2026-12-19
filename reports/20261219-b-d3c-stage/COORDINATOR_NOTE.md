@@ -34,3 +34,19 @@ This note accompanies Compute's corrected record (`coord/compute` 1911ca870, `re
 **Before analysis, bound now.** Two things must happen before the analysis code runs on real rows:
 1. **Independent sensitivity-code review.** Local reviews the analysis and sensitivity code: the five within-node contrasts, C7 and the 15 sharing-sensitivity rows. The review checks boundary fixtures for zero pairs, all-failed arms, ties, a single eligible start and nonfinite inputs, and must PASS.
 2. **Independent recomputation.** The Coordinator independently recomputes the summaries from the raw rows, as the first revision states, and compares them field by field.
+
+
+## Revision 3 · 05:15 CET 19 Dec · answer to Science REVISE r2, blocker 1 (the enforceable bound and its independent check)
+
+- **The guard.** Compute's enforceable 128 GPU-h guard and audit isolation: branch `compute-20261219-76-d3c-budget` @ `c13afdfe0`, stage record revision 3 (`coord/compute` 5c97b5636).
+- **Local's first review** (`local/20261219-79`, c6d270449) was **NOT ACCEPT**. It found five blocking defects:
+  - future or skewed telemetry suppressed the hard deadline;
+  - a stop-hook exception left the STOP unpersisted;
+  - a scientific outcome could be assigned after a deadline stop;
+  - NaN or inf telemetry crashed before the STOP was saved;
+  - nested audit keys bypassed history isolation.
+- **Compute's fix.** Compute fixed all five, plus two non-blocking items: attempt-bound audit reuse and a charge clamped at the cap with the overrun visible. It merged Local's attack tests byte-identical.
+- **Tests.** 30/30 pass. The Coordinator re-ran them independently at c13afdfe0 in the pinned venv: OK.
+- **Local's re-check** (cc5b3ca4d) is **ACCEPT WITH MINORS**. The one minor is that the guard has zero tolerance for future skew, so a millisecond telemetry skew causes an immediate persistent STOP. That is fail-safe, never an overrun, but an operational risk.
+  - **Coordinator binding:** before any D.3c launch, Compute sets a bounded future-skew tolerance of ≤ 2 s. A timestamp within that tolerance is clamped to `now`; anything beyond it stays untrusted and STOPs.
+  - **Gate:** Local re-checks the change with one test. This is a launch condition, not a new design item.
