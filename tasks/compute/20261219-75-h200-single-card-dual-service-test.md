@@ -775,3 +775,27 @@ Quote file:line and sha256. If any invariant does not hold, say so plainly and p
 **3 · Full matched comparison.** Run the **full** suite at release base `a4c3262c6` in the same environment, the same shared repository state and the same interpreter as your addendum 42 candidate run at 2abadb886. Compare the FAILED/ERROR id sets. Zero new ids is required. Reuse the candidate log from addendum 42 if the environment is unchanged; otherwise run both again.
 
 **Addendum 45, note at 20:39.** The prediction artefact revision 3 is published on main at `282da3cb4465d95ccab23bea0f21b56fea30d579`, path `docs/r1/reports/b4f_20261219/PREDICTION_AND_ANALYSIS.md`, sha256 `78d5ccb3760ccbc856f146a1d757023b607a1614b17c2f56730031f44569ed6c`, identical to the coord copy. Bind both in record 8e.
+
+## Addendum 46 · 20:40 CET 19 Dec 2026 · OWNER DECISION (19 Dec 20:39, coordinator.alerts): +5.146 GPU-h; pursue the 5,675 s alternative inside 7.146
+
+**Recorded.** The owner approved an **additional 5.146 GPU-h** for §4F engineering qualification. The **total engineering cap is 7.146 GPU-h, including the 0.84 GPU-h already spent.** Production (260), refit (2) and audit (48 CPU-h) limits are unchanged.
+
+**Not authorized:** 7.147 GPU-h, 5,676 s per job, any storage exception, Linger, and any switch of hardware. §4A priority and every existing release requirement stay. Addendum 44's items on 5,676 s and 7.147 are **replaced** by this addendum.
+
+**The Coordinator's assessment of the Science alternative**, a verified termination path of 5,675 s or less within 7.146:
+- **The full-bound ledger leaves almost nothing.** Four jobs reserved at 5,675 s come to 6.305556 GPU-h. With the 0.84 spent that is 7.145556, leaving **0.000444 GPU-h (1.6 s)**. That is no room for any GPU rehearsal, and Science requires validation by actual GPU release.
+- **The way through is to bring worst-case occupancy below 5,675 s:**
+  - keep the per-job bound at 5,675 s;
+  - shorten the enforcement interval, currently 60 s (the hold check and dead-man cadence), so that productive 5,615 s + interval + measured teardown ≤ the bound with margin;
+  - reserve each job at that verified worst case.
+
+  For example, a verified worst case of ≤ 5,640 s gives reservations of 6.266667 and **0.039333 GPU-h (141.6 s) of headroom**; 5,630 s gives **0.050444 GPU-h (181.6 s)**.
+- **The GPU-release rehearsal must fit inside that headroom.** Run one short A100 job with a short bound, both callbacks stalled, a real card release, enforcement latency measured from the scheduler and the billing, and held or evicted partial retrieval verified by hash. It is charged against the same 7.146 cap. The 5,675 s figure itself is then shown by configuration plus arithmetic from the measured latency. **Science must accept** that a rehearsal at a short bound proves the 5,675 s bound. The Coordinator will ask.
+
+**Deliver in one pass (CPU only, no submission):**
+1. The enforcement design: the interval, the scheduler hold expression and the dead-man cadence, the worst-case occupancy formula, and the chosen per-job reservation. Every number must be exact and rounded upward.
+2. The serial ledger under 7.146: settled spend, liability and headroom at each admission, **including the rehearsal job** and its own reservation.
+3. The rehearsal job spec: its bound, its charge and how it measures release latency. Exact teardown measurement, not assumed.
+4. **The 1.0 GPU-h per-start guard amendment**, written but not applied: every enforcement point and ledger binding it touches, with file:line.
+5. **Every remaining owner decision before launch**, listed plainly. §4A staging admission stays held until the relay closes.
+6. If the arithmetic does not fit within 7.146, say so plainly. Do not round down, and do not assume anything.
