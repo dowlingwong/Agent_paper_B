@@ -1,0 +1,17 @@
+Environment for Local -80 addendum 7 D.3c R8-1 re-check receipts
+Python: .scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-76-d3c-budget @ 4a8e55869ed0fb7d6cfb385576bf0871dab1d80d
+  (parent 06f05ba7d1ff01442d9398a276c3210ee975059b)
+Review branch: local-20261219-80-addendum-7-d3c-recheck @ b03c66dd51952cd285f52af38b5c4f9eb6dbcd38
+  adds r1/tests/test_local_80_addendum_7_d3c_attack.py sha256 9f83489d4a004b04a5fbfced941a9c9858d48772631d6c4aa4ef2d9e40b15dc3
+  plus prior Local attack files unchanged:
+    test_local_80_addendum_4_d3c_attack.py sha256 e379b4e73b81458042960bd5064b95cfbe52b6448e03a7cf9b76df5c866c3295
+    test_local_80_addendum_5_d3c_attack.py sha256 ab97f5980b268d6ec986170d98364c0cac9f45ba6c99a882151f6e8c109afad7
+Quick core: 10 existing affected files + add.4/add.5/add.7 attack files -> 84 passed, 5 failed, 8 subtests passed
+  new add.7 file only -> 5 failed (the findings below).
+Changed production paths: test_d3c_production.py 64 passed; test_d3c_production_wrapper.py 15 passed;
+  test_d3c_smoke.py 70 passed, 1 skipped.
+Wrapper test-only PATH ps shim used because the Mac sandbox denies /bin/ps; production code unchanged.

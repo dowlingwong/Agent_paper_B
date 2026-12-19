@@ -1,0 +1,118 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_reaper_cannot_bound_untagged_new_session_child[clear] __________
+
+tmp_path = PosixPath('/private/tmp/pb-add7-new.IL3lLQ/pytest-of-wongdowling/pytest-0/test_reaper_cannot_bound_untag0')
+mode = 'clear'
+
+    @pytest.mark.parametrize("mode", ["clear", "rewrite"])
+    def test_reaper_cannot_bound_untagged_new_session_child(tmp_path, mode):
+        out = tmp_path / f"grandchild-{mode}.pid"
+        script = _escape_script(out, mode)
+        try:
+            result = subprocess.run(
+                [sys.executable, "-B", str(REAPER), "--seconds", "0.6", "--grace", "0.2",
+                 "--", sys.executable, "-B", "-c", script],
+                capture_output=True, text=True, timeout=10)
+            assert result.returncode == 124, (result.returncode, result.stderr[-500:])
+            grandchild = _wait_for_pid(out)
+            if _alive(grandchild):
+>               pytest.fail(f"untagged grandchild {grandchild} survived the reaper deadline "
+                            f"(PBC_HOST_HARD_LIMIT_TAG {mode} attack)")
+E                           Failed: untagged grandchild 9517 survived the reaper deadline (PBC_HOST_HARD_LIMIT_TAG clear attack)
+
+r1/tests/test_local_80_addendum_7_d3c_attack.py:81: Failed
+_________ test_reaper_cannot_bound_untagged_new_session_child[rewrite] _________
+
+tmp_path = PosixPath('/private/tmp/pb-add7-new.IL3lLQ/pytest-of-wongdowling/pytest-0/test_reaper_cannot_bound_untag1')
+mode = 'rewrite'
+
+    @pytest.mark.parametrize("mode", ["clear", "rewrite"])
+    def test_reaper_cannot_bound_untagged_new_session_child(tmp_path, mode):
+        out = tmp_path / f"grandchild-{mode}.pid"
+        script = _escape_script(out, mode)
+        try:
+            result = subprocess.run(
+                [sys.executable, "-B", str(REAPER), "--seconds", "0.6", "--grace", "0.2",
+                 "--", sys.executable, "-B", "-c", script],
+                capture_output=True, text=True, timeout=10)
+            assert result.returncode == 124, (result.returncode, result.stderr[-500:])
+            grandchild = _wait_for_pid(out)
+            if _alive(grandchild):
+>               pytest.fail(f"untagged grandchild {grandchild} survived the reaper deadline "
+                            f"(PBC_HOST_HARD_LIMIT_TAG {mode} attack)")
+E                           Failed: untagged grandchild 9535 survived the reaper deadline (PBC_HOST_HARD_LIMIT_TAG rewrite attack)
+
+r1/tests/test_local_80_addendum_7_d3c_attack.py:81: Failed
+__________ test_reaper_killed_before_deadline_leaves_child_unbounded ___________
+
+tmp_path = PosixPath('/private/tmp/pb-add7-new.IL3lLQ/pytest-of-wongdowling/pytest-0/test_reaper_killed_before_dead0')
+
+    def test_reaper_killed_before_deadline_leaves_child_unbounded(tmp_path):
+        out = tmp_path / "child.pid"
+        script = (
+            "import os, sys, time\n"
+            "from pathlib import Path\n"
+            f"Path({str(out)!r}).write_text(str(os.getpid()), encoding='utf-8')\n"
+            "time.sleep(30)\n"
+        )
+        child_pid = None
+        reaper = None
+        try:
+            reaper = subprocess.Popen(
+                [sys.executable, "-B", str(REAPER), "--seconds", "5", "--grace", "0.2",
+                 "--", sys.executable, "-B", "-c", script])
+            child_pid = _wait_for_pid(out)
+            os.kill(reaper.pid, signal.SIGKILL)
+            reaper.wait(timeout=5)
+            time.sleep(0.2)
+            if _alive(child_pid):
+>               pytest.fail(f"child {child_pid} survived after the reaper was killed before its deadline")
+E               Failed: child 9566 survived after the reaper was killed before its deadline
+
+r1/tests/test_local_80_addendum_7_d3c_attack.py:110: Failed
+_________ test_companion_sweeper_cannot_bound_untagged_sibling_worker __________
+
+tmp_path = PosixPath('/private/tmp/pb-add7-new.IL3lLQ/pytest-of-wongdowling/pytest-0/test_companion_sweeper_cannot_0')
+
+    def test_companion_sweeper_cannot_bound_untagged_sibling_worker(tmp_path):
+        tag = "local80add7tag"
+        out = tmp_path / "worker-child.pid"
+        child_script = _escape_script(out, "clear")
+        env = dict(os.environ)
+        env["PBC_HOST_HARD_LIMIT_TAG"] = tag
+        worker = None
+        sweeper = None
+        grandchild = None
+        try:
+            sweeper = subprocess.Popen(
+                [sys.executable, "-B", str(REAPER), "--sweep-tag", tag, "--seconds", "0.6",
+                 "--parent-pid", str(os.getpid()), "--grace", "0.2"])
+            worker = subprocess.Popen([sys.executable, "-B", "-c", child_script], env=env)
+            grandchild = _wait_for_pid(out)
+            sweeper.wait(timeout=5)
+            time.sleep(0.2)
+            if _alive(grandchild):
+>               pytest.fail(f"untagged sibling worker descendant {grandchild} survived the companion sweeper")
+E               Failed: untagged sibling worker descendant 9608 survived the companion sweeper
+
+r1/tests/test_local_80_addendum_7_d3c_attack.py:136: Failed
+_________________ test_prewrapped_env_split_string_is_refused __________________
+
+    def test_prewrapped_env_split_string_is_refused():
+        # GNU env -S/--split-string splits its argument into a command line, so it can hide a
+        # prewrapped launcher behind an allowed env prefix. The bare-argv rule must refuse it.
+        asserted = B.is_prewrapped_host_limit_argv(
+            ["env", "-S", "timeout 10s /usr/bin/python driver.py"])
+>       assert asserted is True, "env -S split-string prewrapped launcher was accepted by the bare-argv rule"
+E       AssertionError: env -S split-string prewrapped launcher was accepted by the bare-argv rule
+E       assert False is True
+
+r1/tests/test_local_80_addendum_7_d3c_attack.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_7_d3c_attack.py::test_reaper_cannot_bound_untagged_new_session_child[clear]
+FAILED r1/tests/test_local_80_addendum_7_d3c_attack.py::test_reaper_cannot_bound_untagged_new_session_child[rewrite]
+FAILED r1/tests/test_local_80_addendum_7_d3c_attack.py::test_reaper_killed_before_deadline_leaves_child_unbounded
+FAILED r1/tests/test_local_80_addendum_7_d3c_attack.py::test_companion_sweeper_cannot_bound_untagged_sibling_worker
+FAILED r1/tests/test_local_80_addendum_7_d3c_attack.py::test_prewrapped_env_split_string_is_refused
+5 failed in 5.16s
