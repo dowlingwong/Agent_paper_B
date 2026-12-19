@@ -1153,3 +1153,21 @@ The ruling is `reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R5_SCIENC
    - isolated B inputs.
 
 Deliver r6 as `.md` with `r6-extract.json` (≤ 60 KB, bound to the full JSON by digest) and `.py.txt` copies. Inputs are limited to 120 KB per file and 145 KB in total.
+
+## Addendum 62 · 22:41 CET 19 Dec 2026 · Science r6 DESIGN ACCEPT: build the superseding record and prepare the refits (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R6_SCIENCE_RULING.md`: **ACCEPT** of the r6 design and of the refit-ordering amendment draft. This is design acceptance only. Spending stays stopped until the owner amends the cap and Science gives stage ACCEPT, PLAN and technical acceptance.
+
+**In one pass:**
+1. **Superseding stage record 8h**, which amends 8g. Record:
+   - the superseded digests, the reason, active code `58b8a6fd7`, prediction revision 4 and the unchanged scientific terms;
+   - **option A**: `max_tokens=128` **only** for the two eight-prompt greedy starts and the 25 sampled proposer calls. Pin the amended request bodies and show that the cap is the only semantic change, enforced at serialisation and at admission. A length stop or an incomplete response fails the qualification permanently, and there is no switch to B. 4,096 everywhere else;
+   - **the refit amendment**: exactly two technically cleared pre-qualification Ada refits, K first (Kev-Decision, 1e-4, utility at price 0.1) and then P (Kev-Pred, 3e-5, mean RPS), on **the same exclusive GPU 5 UUID throughout**. Reservations are rounded up, total **≤ 7,200 s on the refit ledger**, and have their own containment. Consumption is recorded durably before each attempt, with no replacement;
+   - the unchanged weights bound to the controller check, the qualification campaigns and any later authorised production; the loaded-weight gate and the blind four-campaign checkpoint stay.
+2. **Before either fit, freeze** the disjoint L1 source-only lineage, the selections, seeds, implementations, fixtures, features, bins, precision and ties. After the fits: distinct weight hashes and lineage, then **eight independent CPU forecasts and decisions per arm, sealed**, with the positive and invalid-receipt controls.
+3. **The row ledger.** Reserve max(original T, ceil(projected T)) + 25 per row, then round each liability up at the verified billing quantum. The rehearsal stays at 120 s. The job ceiling stays at 6,702 s. Option A totals **36,473 s at the reference rates and 37,894 s at 1.25** (Science's figures), and the Coordinator is asking the owner for 10.527 GPU-h.
+4. **Timing coverage.** Independent upper bounds for every reachable length, concurrency, load, reset, residual and the controller, worker and negative-control schedule. Missing coverage, a ratio above 1.25 or a breached reservation → STOP to the owner.
+5. **Deploy the amended guard and runner** for this exact profile digest, run the matched regressions, and give it to the Coordinator for technical acceptance. Do not activate it before the owner's cap amendment and stage ACCEPT.
+6. **The relay exemption.** Document the zero direct or indirect DeepThought writes and the absence of any impact on §4A or D.3c.
+
+Then the Coordinator submits 8h to Science as a **stage**. No GPU before stage ACCEPT, PLAN and technical acceptance, and GPU 5 only when it is completely idle.
