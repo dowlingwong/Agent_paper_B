@@ -305,6 +305,9 @@ def test_storage_requires_copy_volume_check(tmp_path):
         "attempt_root": str(tmp_path / "attempt"),
         "launch_root": str(tmp_path),
         "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "refit_state_path": str(tmp_path / "refit.json"),
+        "audit_state_path": str(tmp_path / "audit.json"),
+        "weight_gate_state_path": str(tmp_path / "weight_gate.json"),
         "budget_state_path": str(tmp_path / "budget.json"),
         "storage_state_path": str(tmp_path / "storage.json"),
         "roster_row": {"campaign_id": "digits_mlp__s11300001",
@@ -324,12 +327,12 @@ def test_storage_requires_copy_volume_check(tmp_path):
 
 def test_audit_recovery_attempt_cannot_charge_second_50_fits_for_same_start(tmp_path):
     audit = G.B4FAuditGuard(tmp_path / "audit.json")
-    audit.admit_unit("digits_mlp__s11300001__a01", 100.0)
+    audit.admit_unit("digits_mlp__s11300001__a01", 100.0, seeds=list(range(11400001, 11400011)))
     for _ in range(G.AUDIT_FITS_PER_START):
         audit.charge_fit("digits_mlp__s11300001__a01", cpu_seconds=1.0)
     audit.settle_unit("digits_mlp__s11300001__a01")
     with pytest.raises(G.B4FBudgetStop):
-        audit.admit_unit("digits_mlp__s11300001__a02", 101.0)
+        audit.admit_unit("digits_mlp__s11300001__a02", 101.0, seeds=list(range(11400001, 11400011)))
 
 
 def _armed_runner(tmp_path, *, stop_hook=None, budget_path=None):

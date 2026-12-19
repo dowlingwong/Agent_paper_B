@@ -80,7 +80,9 @@ def _runner(tmp_path: Path, *, clock=None, release_primary=None, release_fallbac
         attempt_root=tmp_path / "attempt",
         launch_root=tmp_path,
         roster_row=roster_row or {"campaign_id": "digits_mlp__s11300001",
-                                  "arm_order": ["P", "K", "X", "L"]},
+                                  "order": 1,
+                                  "arm_order": ["P", "K", "X", "L"],
+                                  "audit_seeds": list(range(11400001, 11400011))},
         budget_state_path=budget_state_path,
         storage_state_path=storage_state_path,
         audit_state_path=audit_state_path,
@@ -225,6 +227,9 @@ def test_wrapper_storage_refusal_before_any_arm(tmp_path):
         "attempt_root": str(tmp_path / "attempt"),
         "launch_root": str(tmp_path),
         "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "refit_state_path": str(tmp_path / "refit.json"),
+        "audit_state_path": str(tmp_path / "audit.json"),
+        "weight_gate_state_path": str(tmp_path / "weight_gate.json"),
         "budget_state_path": str(tmp_path / "budget.json"),
         "storage_state_path": str(tmp_path / "storage.json"),
         "roster_row": {"campaign_id": "digits_mlp__s11300001",
@@ -271,12 +276,17 @@ def test_wrapper_heartbeat_arms_and_complete_settlement(tmp_path):
         "attempt_root": str(tmp_path / "attempt"),
         "launch_root": str(tmp_path),
         "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "refit_state_path": str(tmp_path / "refit.json"),
+        "audit_state_path": str(tmp_path / "audit.json"),
+        "weight_gate_state_path": str(tmp_path / "weight_gate.json"),
         "budget_state_path": str(tmp_path / "budget.json"),
         "storage_state_path": str(tmp_path / "storage.json"),
         "job_key": "pbc-20261219-4f-s11300001-a01",
         "job_id": "760500.0",
         "roster_row": {"campaign_id": "digits_mlp__s11300001",
-                       "arm_order": ["P", "K", "X", "L"]},
+                       "order": 1,
+                       "arm_order": ["P", "K", "X", "L"],
+                       "audit_seeds": list(range(11400001, 11400011))},
         "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
         "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
         "copy_host": "c03-001-175.gridka.de",
@@ -522,7 +532,7 @@ def test_guards_enforce_refit_and_audit_and_campaign_limits(tmp_path):
                           recipe_sha256=recipe, inputs_sha256=inputs)
 
     audit = G.B4FAuditGuard(tmp_path / "audit.json")
-    audit.admit_unit("digits_mlp__s11300001__a01", 100.0)
+    audit.admit_unit("digits_mlp__s11300001__a01", 100.0, seeds=list(range(11400001, 11400011)))
     for _ in range(50):
         audit.charge_fit("digits_mlp__s11300001__a01", cpu_seconds=1.0)
     with pytest.raises(G.B4FBudgetStop):
@@ -531,14 +541,14 @@ def test_guards_enforce_refit_and_audit_and_campaign_limits(tmp_path):
     audit.settle_unit("digits_mlp__s11300001__a01")
     # First-attempt unit is single-use (only the separate R1-BC-CPU-ADMISSION-RETRY allowance can reopen).
     with pytest.raises(G.B4FBudgetStop):
-        audit.admit_unit("digits_mlp__s11300001__a01", 101.0)
+        audit.admit_unit("digits_mlp__s11300001__a01", 101.0, seeds=list(range(11400001, 11400011)))
     audit2 = G.B4FAuditGuard(tmp_path / "audit2.json")
     audit2.state["charged_cpu_h"] = 47.9
     with pytest.raises(G.B4FBudgetStop):
-        audit2.admit_unit("digits_mlp__s11300001__a01", 100.0)
+        audit2.admit_unit("digits_mlp__s11300001__a01", 100.0, seeds=list(range(11400001, 11400011)))
     assert audit2.state["stopped"] is True
-    audit3 = G.B4FAuditGuard()
-    audit3.admit_unit("u", 100.0)
+    audit3 = G.B4FAuditGuard(tmp_path / "audit3.json")
+    audit3.admit_unit("u", 100.0, seeds=list(range(11400001, 11400011)))
     with pytest.raises(G.B4FBudgetStop):
         audit3.charge_fit("u", cpu_seconds=G.AUDIT_FIT_CEILING_S + 0.01)
     assert audit3.state["stop_reason"] == "audit_stop_fit_ceiling"
@@ -601,6 +611,9 @@ def test_wrapper_rejects_release_timeout_beyond_bound(tmp_path):
         "attempt_root": str(tmp_path / "attempt"),
         "launch_root": str(tmp_path),
         "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "refit_state_path": str(tmp_path / "refit.json"),
+        "audit_state_path": str(tmp_path / "audit.json"),
+        "weight_gate_state_path": str(tmp_path / "weight_gate.json"),
         "job_id": "760500.0",
         "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
         "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
@@ -628,6 +641,9 @@ def test_wrapper_requires_both_executors_bound(tmp_path):
         "attempt_root": str(tmp_path / "attempt"),
         "launch_root": str(tmp_path),
         "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "refit_state_path": str(tmp_path / "refit.json"),
+        "audit_state_path": str(tmp_path / "audit.json"),
+        "weight_gate_state_path": str(tmp_path / "weight_gate.json"),
         "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
         "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
         "release": {"primary": {"kind": "command", "argv": ["true"], "timeout_s": 5.0},
@@ -644,10 +660,34 @@ def test_wrapper_requires_both_executors_bound(tmp_path):
     assert callable(wrapper.arm_executor) and callable(wrapper.audit_executor)
 
 
+def test_wrapper_requires_durable_state_paths(tmp_path):
+    wrapper_mod = _load_tool("b4f_job_wrapper")
+    base = {
+        "unit_id": "digits_mlp__s11300001",
+        "attempt_id": "digits_mlp__s11300001__a01",
+        "host": "c03-001-175.gridka.de", "card": "GPU-test-0001",
+        "attempt_root": str(tmp_path / "attempt"), "launch_root": str(tmp_path),
+        "heartbeat_path": str(tmp_path / "heartbeat.json"),
+        "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
+        "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
+        "refit_state_path": str(tmp_path / "refit.json"),
+        "audit_state_path": str(tmp_path / "audit.json"),
+        "weight_gate_state_path": str(tmp_path / "gate.json"),
+        "release": {"primary": {"kind": "command", "argv": ["true"], "timeout_s": 5.0},
+                    "fallback": {"kind": "command", "argv": ["true"], "timeout_s": 5.0}},
+    }
+    for key in ("refit_state_path", "audit_state_path", "weight_gate_state_path"):
+        missing = dict(base)
+        missing.pop(key)
+        with pytest.raises(wrapper_mod.B4FLaunchBindingError, match=key):
+            wrapper_mod.B4FJobWrapper(
+                missing, arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+
+
 def test_runner_refuses_audit_when_start_guard_consumed(tmp_path):
     audit_path = tmp_path / "audit.json"
     audit = G.B4FAuditGuard(audit_path)
-    audit.admit_unit("digits_mlp__s11300001__a01", 100.0)
+    audit.admit_unit("digits_mlp__s11300001__a01", 100.0, seeds=list(range(11400001, 11400011)))
     for _ in range(G.AUDIT_FITS_PER_START):
         audit.charge_fit("digits_mlp__s11300001__a01", cpu_seconds=1.0)
     audit.settle_unit("digits_mlp__s11300001__a01")
@@ -676,6 +716,9 @@ def test_storage_copy_refusal(tmp_path):
         "attempt_root": str(tmp_path / "attempt"),
         "launch_root": str(tmp_path),
         "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "refit_state_path": str(tmp_path / "refit.json"),
+        "audit_state_path": str(tmp_path / "audit.json"),
+        "weight_gate_state_path": str(tmp_path / "weight_gate.json"),
         "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB,
                             "copy-submit-host": 20 * G.GIB},
         "host_free_entries": {"c03-001-175.gridka.de": 2_000_000,
@@ -743,6 +786,9 @@ def test_poll_interval_over_bound_rejected(tmp_path):
         "attempt_root": str(tmp_path / "attempt"),
         "launch_root": str(tmp_path),
         "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "refit_state_path": str(tmp_path / "refit.json"),
+        "audit_state_path": str(tmp_path / "audit.json"),
+        "weight_gate_state_path": str(tmp_path / "weight_gate.json"),
         "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
         "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
         "copy_host": "copy-submit-host",
@@ -844,6 +890,9 @@ def test_hard_scheduler_limit_and_unconfirmed_release_charge_bound(tmp_path):
         "host": "c03-001-175.gridka.de", "card": "GPU-test-0001",
         "attempt_root": str(tmp_path / "attempt"), "launch_root": str(tmp_path),
         "heartbeat_path": str(tmp_path / "heartbeat.json"),
+        "refit_state_path": str(tmp_path / "refit.json"),
+        "audit_state_path": str(tmp_path / "audit.json"),
+        "weight_gate_state_path": str(tmp_path / "weight_gate.json"),
         "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
         "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
         "copy_host": "c03-001-175.gridka.de",

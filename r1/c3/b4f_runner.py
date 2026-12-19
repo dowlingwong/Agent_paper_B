@@ -412,11 +412,21 @@ class B4FUnitRunner:
         audit_fn = audit_executor or self.audit_executor
         if arm_fn is None:
             raise B4FRunnerError("an arm_executor is required (no campaign launch from this draft)")
-        # Call site for addendum 32 item 3: before any order-0 campaign, run the
-        # pre-campaign loaded-weight gate (separate from the blind checkpoint).
-        if self._is_order_zero():
+        # Call site for addendum 32 item 3 / addendum 34a B1: before any
+        # order-0 campaign, run the pre-campaign loaded-weight gate (separate
+        # from the blind checkpoint).  Only an explicit integer order >= 1 may
+        # skip the gate; a missing, mistyped or unknown order refuses/STOPs
+        # before any arm campaign can run.
+        order_status = self._roster_order_status()
+        if order_status in ("zero", "missing", "invalid"):
             try:
-                self.weight_gate_result = self.pre_campaign_weight_gate()
+                if order_status == "zero":
+                    self.weight_gate_result = self.pre_campaign_weight_gate()
+                else:
+                    self.weight_gate.check_order_zero(
+                        roster_row=self.roster_row, arm_pins=None,
+                        refit_receipts=None, routing_table=None,
+                        published_digests=None, now=self._now(None))
             except G.B4FWeightGateStop as exc:
                 self.weight_gate_result = {
                     "schema": G.WEIGHT_GATE_SCHEMA, "checked": True, "passed": False,
@@ -547,8 +557,18 @@ class B4FUnitRunner:
         return record
 
     # ---- enforced refit/audit limits and loaded-weight gate call sites ----
+    def _roster_order_status(self) -> str:
+        if self.roster_row is None:
+            return "missing"
+        if not isinstance(self.roster_row, Mapping):
+            return "invalid"
+        order = self.roster_row.get("order")
+        if type(order) is not int or order < 0:
+            return "invalid"
+        return "zero" if order == 0 else "skip"
+
     def _is_order_zero(self) -> bool:
-        return bool(self.roster_row is not None and self.roster_row.get("order") == 0)
+        return self._roster_order_status() == "zero"
 
     def pre_campaign_weight_gate(self, now: float | None = None) -> dict[str, Any]:
         """Order-0 pre-campaign loaded-weight gate (not the blind checkpoint)."""

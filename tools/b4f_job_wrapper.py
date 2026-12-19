@@ -117,6 +117,7 @@ class B4FJobWrapper:
     REQUIRED_CONFIG = (
         "unit_id", "attempt_id", "host", "card", "attempt_root", "heartbeat_path",
         "host_free_bytes", "host_free_entries",
+        "refit_state_path", "audit_state_path", "weight_gate_state_path",
     )
     REQUIRED_STORAGE_CONFIG = (
         "copy_host", "copy_free_bytes", "copy_free_entries",
