@@ -1,0 +1,8 @@
+checkout=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213
+head=2e916b4eb65b140f416ee8fc8f373808ed7e918f
+status=
+paperc_repro_sha256=3cd9653103af6356746ed9640ce8187835123f88fd1a4a293c12d0a27a429132
+launcher_sha256=f1e4b0aafc970b5ccce76dfeddc6dd4849f2ee4494b3d154c909857438a8ba52
+python=3.14.5 (main, May 10 2026, 10:21:34) [Clang 21.0.0 (clang-2100.0.123.102)]
+platform=macOS-27.2.1-arm64-arm-64bit-Mach-O
+date_utc=2026-12-19T02:15:21Z

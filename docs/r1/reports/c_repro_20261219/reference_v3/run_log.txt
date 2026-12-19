@@ -1,0 +1,81 @@
+{
+  "cancellation_mean_checks": {
+    "current": {
+      "all": true,
+      "null": true,
+      "opposing": true,
+      "single": true
+    },
+    "disclosure": {
+      "all": true,
+      "null": true,
+      "opposing": true,
+      "single": true
+    },
+    "none": {
+      "all": true,
+      "null": true,
+      "opposing": true,
+      "single": true
+    },
+    "strong": {
+      "all": true,
+      "null": true,
+      "opposing": true,
+      "single": true
+    },
+    "weak": {
+      "all": true,
+      "null": true,
+      "opposing": true,
+      "single": true
+    }
+  },
+  "command": "python3 -B make_reference_v3.py",
+  "cpu_budget_note": "v3 cap 10 CPU-minutes cumulative; this accepted run is reported in CPU-s",
+  "cpu_seconds_process": 2.1384,
+  "exact_variance_checks": {
+    "current": {
+      "all": true,
+      "null": true,
+      "opposing": true,
+      "single": true
+    },
+    "disclosure": {
+      "all": true,
+      "null": true,
+      "opposing": true,
+      "single": true
+    },
+    "none": {
+      "all": true,
+      "null": true,
+      "opposing": true,
+      "single": true
+    },
+    "strong": {
+      "all": true,
+      "null": true,
+      "opposing": true,
+      "single": true
+    },
+    "weak": {
+      "all": true,
+      "null": true,
+      "opposing": true,
+      "single": true
+    }
+  },
+  "inputs_verified_count": 14,
+  "inputs_verified_sha256": "6c2a7de2c591e0db57cfc5a6df38baaa0729547446618a1fc649d3a1e6e477db",
+  "output": "reference_outputs_v3.json",
+  "output_sha256": "f63dbb305a3e1ce9006678ea4ccc5e21f9c808d5b334217f98361b41797148cd",
+  "python": "3.14.5",
+  "script_sha256": "d7fbf5c582f48da0def82e9847234da5662b747396c93a1c5faa325ace96fe4d",
+  "task": "compute/20261219-69 addendum 7",
+  "v2_changed_values": 0,
+  "v2_leaf_values_preserved": 7251,
+  "v2_level_leaves_preserved": 7107,
+  "v2_sha256": "d272ce3d4469125264d8b04e6bfd638965f478b0fbddb77b7d5cd1a77ab75868",
+  "wall_seconds": 2.6589
+}
