@@ -16,14 +16,14 @@ The development pilot of the DACBench v1.1 "C · SGD-DL checkpoint forks" (excer
 
 | Item | Binding |
 |---|---|
-| Pilot code | branch `local-20261219-78-paperc-sgddl-pilot` @ **`88a072a6098409837f497a3e5bc3680d8487f5d5`**. It supersedes the blocked `c0f150742`, which created the output directory twice. Files: `r1/c3/sgd_dl_pilot.py` `84df7cd32c5bad4e23d675723dd77381367795b2c6392cd950be0f49f622631b`; `r1/tests/test_sgd_dl_pilot.py` `3f6d9b441fab0bf35059beaf37622ea0f794a0ccbb4cc39d8f66fcf985863a00`. |
+| Pilot code | **Deployed HEAD and `--commit`: `395783f8d43a9c5d87d6ddd41cc095f15c4a5abe`** (branch `local-20261219-78-paperc-sgddl-pilot`, tested; matched suite 0 new IDs). Publication record: research main `8c6c59df7`, whose four SGD-DL file blobs are identical to 395783f8d. Files: `r1/c3/sgd_dl_pilot.py` `7cb9b75711c8c64153f5971da2125677b75d8c0f2d6b46c826af5f0ba13c26d2`; `r1/tests/test_sgd_dl_pilot.py` `c6a1484fa810a50c66183e7f930c316081c8aa40e07fd5e52750bf0ae559695f`; stage inputs `c0eab9ecb02a878025b4453c824f1f4c7a60622a5e5ba0de199a2b5f9c75d0ed`. *Superseded (history kept):* `c0f150742` (double mkdir), then `88a072a6` with pilot file `84df7cd3…`, test file `3f6d9b44…` and stage inputs `9b850d1d…`. |
 | Restoration code (reused) | `r1/c3/sgd_dl_restore.py` `9fa712b57048b175bf5e2fd2cd1d4a394b9ea70b7a20b3af297bcde603def61d` (codex/bc-sgddl-restore-20261219 @ 821ad18f5, parent of the pilot branch). Local's review: ACCEPT WITH MINORS, nothing blocking. |
 | Restoration qualification (reused) | Receipt `coord/infra` 320e28a91: 100/100 epoch units on TASL-7 RTX 4090 GPU-ab72fb4a…4b92654babb1; torch 2.6.0+cu124; Python 3.12.16; 0.017873252 GPU-h charged. The pins are unchanged; Compute re-verifies them in the receipt before launch. |
 | Tests | Affected tests: Local 8 passed (log `00c50bb4…`). Codex independently ran 26/26 on 88a072a6 plus 961b5d8e, including its own regressions. This includes a full `main(['run', …])` synthetic CPU run through the real CLI, which completes roots 0 and 1, and a check that a second invocation on the same output directory refuses before writing. **Before launch: one matched full suite on the final candidate** (R1-BC-EXPERIMENT-TIME rule 3), with zero new FAILED/ERROR ids against its base. |
 | Seeds | v1.1 seed split `fit` keys, with distinct init and epoch-order streams, kept disjoint from the engineering roots 0 and 1. Collision scan: 109 published registries, plus a membership check against the sparse LeadingOnes B v1.1 ledger (8,021,776 records, `530546d9…`, 726 probes, 0 collisions). |
 | Data | The official CIFAR-10 Python `data_batch_1`…`data_batch_5`, with pinned MD5s, shape and format. Symlinks are rejected. `test_batch` is never staged or read. |
 | Prediction freeze | The pilot's prediction or design digest is published on `coord/compute` **before** any validation map is computed (runbook). No validation metric is read before then. |
-| Command | On TASL-7 in a fresh output directory: `CUBLAS_WORKSPACE_CONFIG=:4096:8 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=<leased UUID> /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python -B -m r1.c3.sgd_dl_pilot run --roots 64 --device cuda --train-dir <train-only dir> --out <fresh> --commit 88a072a6098409837f497a3e5bc3680d8487f5d5`. The `--commit` value must equal the deployed `git rev-parse HEAD`; the launcher checks this, as the review minor requires. |
+| Command | On TASL-7 in a fresh output directory: `CUBLAS_WORKSPACE_CONFIG=:4096:8 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=<leased UUID> /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python -B -m r1.c3.sgd_dl_pilot run --roots 64 --device cuda --train-dir <train-only dir> --out <fresh> --commit 395783f8d43a9c5d87d6ddd41cc095f15c4a5abe` (amendment 3; it was 88a072a6 before). The `--commit` value must equal the deployed `git rev-parse HEAD`; the launcher checks this, as the review minor requires. |
 
 ## 3. Resources, attempts and STOPs
 
@@ -105,3 +105,47 @@ ACCEPT this stage as bound, or list every remaining blocker at once.
   - The torch low-32 value 6735205 falls only *nominally* inside the E-SYN `p8_dev` INDEX interval. The actual DEV range is 6000000..6001199, and E-SYN uses a different generator, so the two do not share streams.
   - **The roster is kept; nothing was replaced ad hoc.**
 - **Before admission, the item 5 checks are bound to Compute's sole submission:** deployed code = 8c6c59df7 / 395783f8d; the environment; the GPU lease; the seed roster `7c46a5bd…`; the file, order and split digests; the attempt ledger and the remaining balance. -77 is reused only where its dependencies match.
+
+
+## 8. Amendment 3 (05:45 CET 19 Dec), after Science REVISE r2 (`C_SGDDL_PILOT_STAGE_R2_SCIENCE_RULING.md`). The stage record is amended once, here and in the §2 rows above.
+
+**Item 1 · Bindings.**
+- **Deployed code.** The deployed HEAD and `--commit` are the tested **395783f8d**. The §2 code row and command are rebound, and the freeze and Compute checks use the corrected `395783f8d`, `7cb9b757…` and `c0eab9ec…`. Research main 8c6c59df7 records publication; its four SGD-DL files have the same git blobs.
+- **Kept unchanged.** The prediction or design digest **312625b3…** (DACBENCH v1.1, the -77 intent) and the seed plan **7c46a5bd…**. The supersession history is kept in the §2 row.
+- **Before admission,** Compute confirms the 32/32 allocation and the scoring against 395783f8d on the deployed tree, by rerunning the affected tests there.
+
+**Item 2 · Controlling rule: one invocation, no resumption, no admission between roots.**
+- **Correction of Compute's bounds report.** The single invocation does **not** check spend or D.3c release between roots. `execute_pilot` (`r1/c3/sgd_dl_pilot.py:1115-1146` at 395783f8d) loops over the roots with no gate.
+- **Superseded sentence.** The -77 bounds sentence "at each complete root, update actual spend and stop before admitting the next root" is **superseded**; no such check runs.
+- **Spend is bounded externally:**
+  - the hard wall timeout is 1,800 s and the outer watchdog is 1,830 s;
+  - worst case is 0.508333 GPU-h, plus 0.017873 GPU-h already booked, = 0.526207 GPU-h, within the 2.25 C cap;
+  - the actual held card-seconds are charged in full.
+- **D.3c cannot claim the TASL-7 card during the invocation.** A ready D.3c pair waits at most 1,830 s. D.3c is not admissible now in any case: TASL-2 is offline and its stage is under REVISE.
+- **Interrupted and unstarted roots:**
+  - a **completed** root has a `root-N/` directory with `root_record.json`;
+  - the **interrupted** root (at most one) is the `root` named in `STOP.json`, or the single `root-N/` directory that lacks `root_record.json`;
+  - **unstarted** roots are the higher IDs, which have no directory.
+- **Watchdog kill.** On a watchdog kill, no in-process `STOP.json` is written, so Compute's outer wrapper writes `STOP_WRAPPER.json` with the signal, the time and the last root directory.
+- **Pre-admission CPU check by Compute.** A synthetic CPU run of the deployed CLI, killed mid-root. It must show that the manifest and `summarize_trace_directory` classify completed, interrupted and unstarted roots correctly. If they do not, Local fixes it and the affected tests are rerun.
+- **Evidence** is kept intact. Nothing is resumed.
+
+**Item 3 · Frozen published fields and independent verification.**
+- **Class A: feasibility fields, published and recomputed independently by the Coordinator.** These are fields of Local's 52-field `_summarize_seen` output:
+  - **roots:** `planned_roots`, `returned_roots`, `missing_roots`, `eligible_roots`, `empty_roots`, `failed_roots`, `failed_branches`, and the `infrastructure_failed_*` fields;
+  - **prefixes:** `prefix_planned`, `prefix_eligible`, `prefix_empty`, `min_eligible_per_prefix`, `eligible_ge_18_per_prefix`;
+  - **design:** `design_rows`, `design_columns`, `design_rank`, `design_rank_unpenalized`, `design_full_rank`, `model_fit_eligible`;
+  - **support and divergence:** `support_per_action`, every divergence field (`prefix_/branch_divergences_by_trigger`, `divergences_by_trigger`, `divergence_count`, `branch_failure_count`);
+  - **timing and resources:** `per_root_timings`, `total_/mean_root_elapsed_s`, `timed_roots`, `gpu_hours_*`, `device`;
+  - **declarations:** `heldout_evaluation`, `official_test`.
+- **What the Coordinator additionally verifies.**
+  - **Divergences by prefix × rate × epoch and trigger**, recomputed from the raw epoch files.
+  - **Root timings reconciled with the actual lease charges.** The sum of the root elapsed times is compared with the held card-seconds, and the difference (startup, staging, idle) is reported.
+- **Class B: empirical development diagnostics, published with a fixed label and recomputed by the Coordinator.**
+  - **Fields:** `per_rate`, `best_rate_counts_epoch6/terminal`, `switch_count_terminal_vs_epoch6`, `switch_directions`, `recommendations_vary_within_prefix_empirical`, and the z fields (`z_mean`, `z_population_sd`, `standardized_z_by_root`).
+  - **Label:** "empirical development diagnostics; no fitting, no held-out evaluation; **not prospective recommendations** and no state-benefit claim".
+- **Constants** (`schema`, `split`, `z_standardization_rule`, `design_rank_rule`, `note`) are checked for equality.
+- **Empty roots.** Scientifically empty roots, where the prefix fails before the fork, are **exempt** from the checkpoint and fork completeness requirements in Compute's trace verification. Their prefix-failure record must be present and complete.
+- **Coordinator script.** It does not import `sgd_dl_pilot`. Its field list is frozen with this amendment.
+
+**Reused as Science allows:** the matched full suite (no dependency changed; no code change in this amendment) and the unchanged restoration qualification.
