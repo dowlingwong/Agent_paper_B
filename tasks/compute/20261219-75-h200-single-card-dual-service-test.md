@@ -544,3 +544,23 @@ Your STOPs were correct, and the Coordinator withdraws the search-run rule it dr
    Debug the retrieval failure of 760612 and 760613: `initialdir` and transfer path on the submit host. Prove that the retrieved partial files match by hash on a held job and on an evicted job. Use **at most 3 new CPU-only test jobs**; no GPU, model or data.
 
 **Deliver** record revision 6, with the executor pin and the quoted rules as a short extract file of its own. Local then re-checks the item-3 code (ae0e559ae) and these changes once. If the hold-based termination changes the dead-man or the release path, keep `bc_lease_guard.py` identical on both branches.
+
+## Addendum 34 · 15:20 CET 19 Dec 2026 · implement and pin the §4F campaign and audit executors (P1; after -76 addendum 17)
+
+Addendum 33 found that **no executor exists** that runs K, P, L and X search campaigns or produces `paperb_b4f_audits/v1`. Items 2 and 3 of addendum 33 are accepted: the 3,599 s hold bound, and hold, spool and hash-verified retrieval (760614–760616). Now build the executors. This implements the accepted design v2; it is **not** a new design. **Compute implements; Local reviews.**
+
+1. **`r1/c3/b4f_executor.py`: `arm_executor`.** Reuse the §4A campaign machinery (`a4_campaign_runner.py` @ `df455b99…`, the released D.3 `run_chunk` path). Do not write a new search loop.
+   - **Routing**, from `b4f_contracts.policy_routing_table`:
+     - K is the Kev sidecar with the utility-selected refit (1e−4);
+     - P is the Kev sidecar with the RPS-selected refit (3e−5);
+     - L is the fitted LADDER rule;
+     - X is history-only.
+   - **Identical** proposer settings, legality, the 20-run and 80-call caps, and resets across all four arms.
+   - Wire in the consumers, `B4FCampaignLimits`, the refit guard and the consumption records.
+2. **Search semantics are inherited, not invented.** The `final_outcome`, cap accounting, incumbent adoption, retry and terminal-endpoint rules are **§4A's existing rules** (`a4_campaign_runner.py:1813-1918`), used unchanged. Quote them verbatim with file:line in a short extract. If §4F needs any deviation, **do not make it**: report it, and the Coordinator takes it to Science.
+3. **`audit_executor`.** Ten common audit seeds per start, from the roster. Each audit is single-use behind its consumption record. Reuse §4A's audit code path. It emits `paperb_b4f_audits/v1` records exactly as `b4f_analysis.validate_audits` consumes them: `status`, ten `audit_raw_gains` and `cap_stop`.
+4. **Bind both** in the launch config (`arm_executor` and `audit_executor` as `module:callable`) and in `verify_packet`. A launch without them is refused.
+5. **End-to-end CPU fixture test.** Run one cleared fixture start through runner, executor, audit and `b4f_analysis`, using the existing fake or stub model servers and no real model or data. Include one divergent search run and one non-finite audit gain, and show their recorded consequences.
+6. **Cost representativeness.** In a short note, list what the r4 timing replay (`replay75.py`) did **not** exercise compared with the real executor path: task training, audits, staging. Say whether c = 0.0564 GPU-h per campaign still bounds the real path, or what would be needed to check it. **Do not run GPU**; the engineering cap stays closed. The Coordinator puts this to Science.
+
+**Deliver** stage record revision 7 with the executor pins and the quoted rules. Then Local reviews the executors together with the addendum 32 and 33 code, in one review.

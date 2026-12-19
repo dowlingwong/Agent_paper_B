@@ -193,3 +193,19 @@ Local (`coord/local` f65bf66b0) gives D.3c b1bbb45a5 **NOT ACCEPT**. Fix all thr
    - Settle only after release is confirmed.
 
 Keep the canonical modules byte-identical. Local re-checks only these three.
+
+## Addendum 17 · 15:20 CET 19 Dec 2026 · close D3C-R8-1, plus M1 and M2 (short; do this first, then -75 addendum 34)
+
+Local -80 addendum 5 (`coord/local` b07266873) found that `timeout` kills the driver's process group, while the harness runner starts the worker and the audit with `start_new_session=True` (`trackg/runner.py:373`), so they escape the limit.
+
+**Make the hard limit apply to the whole process tree, independent of sessions.** In order of preference:
+1. **The cgroup.** Run each GPU unit's driver under `systemd-run --user --scope -p RuntimeMaxSec=8440.211`. That kills every process in the scope, including new sessions. First check that a user systemd manager and the cgroup delegation exist on TASL-2 and TASL-7, read-only on TASL-7; TASL-2 is offline, so record that its check is pending.
+2. **Only if (1) is unavailable:** an independent host-side reaper started before the driver, with its own deadline. It kills every process carrying the unit's run tag, found by scanning environment or cgroup and not by process group. Show the scan cannot miss a new-session child.
+
+**Tests.** Local's `test_host_hard_limit_timeout_does_not_reach_new_session_worker` must pass **unchanged**.
+
+**M1.** The bare-launcher refusal also catches absolute paths and `env`-prefixed forms.
+
+**M2.** The wrapper uses the declared `implementation`.
+
+Keep `bc_lease_guard.py` identical across branches. Local re-checks R8-1 only.
