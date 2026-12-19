@@ -1,10 +1,10 @@
 # compute/20261218-63 §4A confirmation — live handoff
 
-**As of 2026-12-19T06:55:00Z (07:55:00 CET).** Task `compute/20261218-63`, card
-`tasks/compute/20261218-63-a4-confirmation-run.md` addendum 2 from
-`origin/coord/coordinator` `ea1f814168cd1941aa0039dd2500f7c2088efa93` (card text for -63 unchanged;
+**As of 2026-12-19T10:16:58Z (11:16:58 CET), read 10:24Z.** Task `compute/20261218-63`, card
+`tasks/compute/20261218-63-a4-confirmation-run.md` addendum 2 from fetched
+`origin/coord/coordinator` `b14d504590837fac69f7e7d6bac5e8540300d037` (card text for -63 unchanged;
 other cards advanced while `-63` keeps running); authority `R1-B-4A-CONFIRMATION` on
-`origin/main` `d0316a5dd1cbead975cd552d2329b797bb1bf91a`. The continuation is running; **do not start anything twice**.
+`origin/main` `b04561362fdcb0dee46c6f3716f7acf8e86645e1`. The continuation is running; **do not start anything twice**.
 Read this file and the latest watcher line before acting. A new session takes over the
 watch from the existing remote sessions; it does not need to start services, relay or
 continuation again.
@@ -40,35 +40,42 @@ continuation again.
 
 ## Latest known state (outcome-blind metadata only)
 
-- Latest watcher line `2026-12-19T06:46:31Z`, iteration 86 (read `06:55Z`):
-  `return_code`: null (running); `complete_attempts`: 240; `attempt_dirs`: 241;
-  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 80;
-  `pair_checks_nonpass`: 0; `verified_pairs`: 80; `last_verified_campaign`:
-  `openml_breast_w__s11100080`; `pair_hours_used`: `14.477540380954743` of `243.313125`;
+- Latest watcher line `2026-12-19T10:16:58Z`, iteration 107 (read `10:24Z`):
+  `return_code`: null (running); `complete_attempts`: 289; `attempt_dirs`: 290;
+  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 96;
+  `pair_checks_nonpass`: 0; `verified_pairs`: 96; `last_verified_campaign`:
+  `openml_climate__s11100096`; `pair_hours_used`: `17.98512563387553` of `243.313125`;
   `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1;
   `proposer_free_mib`: `9876`; `sidecar_free_mib`: `21922`; no wake.
-- Live sessions rechecked `06:43Z`: deepthought2 `pbc-20261218-63c-continuation`
-  pane PID `2646823`, `pbc-20261218-63c-watch-2` pane PID `2664232`,
-  `pbc-a4c-anchor-2` pane PID `2633041`; Mac relay `pbc-20261218-63c-relay`
-  pane PID `77734`; continuation rc file absent.
-- Latest relay line: `2026-12-19T06:46:46Z SHARED_VERIFIED files=104
-  list_sha256=917e787a36ee69fecb03740461da4a7293667e0b863f130553def390748ad2c9 attempt=1`
-  (campaign s11100080).
-- Independent other work: `-75` addendum 23 r4 qualification job `760398.0` **PASSED**
-  (exit 0, 613 s, charge 0.1702778 GPU-h; report
-  `reports/20261219-75-addendum-23-r4-pass.md`, commit `df592addc`; §4F engineering
-  remaining 1.16 GPU-h; c=0.056427638 GPU-h/campaign, N=364 starts). `-76` revision 5
-  cleared Local -79 addendum 3 findings 1-2 at branch `compute-20261219-76-d3c-budget` @
-  `fb31ff281` (held-card wall floor/undercount STOP; dead-man timer auto-started on admit;
-  affected tests 50/50; report `reports/20261219-76-addendum-12-revision5.md`); Local -79
-  addendum 4 re-check **ACCEPT** (runner wiring remains a launch condition; six call sites
-  listed), D.3c stage resubmitted r4. `-77` verifier/wrapper reviewed ACCEPT WITH MINORS by
-  Local -78 addendum 10; waits Local -78 addendum 11 matched suite and Science ACCEPT/PLAN.
-  `-75` addendum 27: one canonical `d3c_audit_isolation.py` `f7468b4f` on both branches
-  (§4F launch binding @ `46eb60432`, D.3c @ `d791ec17e`), §4F record revision 2a (112 checks;
-  15 §4F and 57 D.3c affected tests); `-77` 64-root pilot `pbc-20261219-77-pilot-01` completed
-  on TASL-7 rc 0/verify 0 (whole-lease charge 0.241779555 GPU-h; report addendum 13).
-  `-68` parked. None of this touches these roots, services, pair-hours or charges.
+- Live sessions rechecked `10:23Z`: deepthought2 `pbc-20261218-63c-continuation`
+  pane PID `2646823` (`lease_runner` `2646826`, `launch_wrapper` `2646966`),
+  `pbc-20261218-63c-watch-2` pane PID `2664232`, `pbc-a4c-anchor-2` pane PID `2633041`;
+  service PIDs `2634649` (sidecar), `2634661` (proposer), `2634620` (watchdog), `2634634`
+  (backstop) all alive; both scopes active; Mac relay `pbc-20261218-63c-relay` pane PID
+  `77734` alive; continuation rc file absent.
+- Latest relay line: `2026-12-19T10:15:07Z SHARED_VERIFIED files=120
+  list_sha256=63610fd44015a2926ab4314498904a20141fd1d700c92bf5db8de909b995e7b1 attempt=1`
+  (campaign s11100096).
+- Independent other work (handoff-refresh round 10:24Z; no new compute card ready):
+  `-75` addendum 28 and `-76` addendum 14 delivered at `coord/compute` `e36edfb07`
+  (`reports/20261219-75-addendum-28-launch-binding-fixes.md`,
+  `reports/20261219-76-addendum-14-release-bounds.md`). §4F launch binding branch
+  `compute-20261219-75-b4f-launch-binding` @ `e2055be4b492614126e50793632cc440647ab339`
+  (56 tests; merges Local -74 add. 5 `3083cd6b9`); D.3c branch
+  `compute-20261219-76-d3c-budget` @ `35a1975bca134521002de43019114fa131cae798`
+  (60 tests); canonical `d3c_audit_isolation.py` remains `f7468b4f`. Local -80 add. 1
+  (§4F re-check + joint root-cause cross-port) and Local -79 add. 6 (D.3c re-check)
+  are pending on `coord/coordinator` `b14d50459`; Coordinator rebinds the stage records
+  to those two tips and resumes Science review. `-75` r4 qualification job `760398.0`
+  **PASSED** (exit 0, 613 s; A100 c=0.056427638 GPU-h/campaign, N=364 starts);
+  §4F engineering ledger 0.84/2.0 GPU-h; `-75` records revision 2/2a verify 112/112 checks.
+  `-77` 64-root pilot `pbc-20261219-77-pilot-01` **PASS** (64/64 complete, one invocation;
+  whole-lease charge 0.241779555 GPU-h), Science result verdict ACCEPT and evidence
+  published; verified raw-trace copy staged (1,667 files, 0 mismatches); no open job.
+  `-76` D.3c remains P2: TASL-2 offline, STOPs/pins/attempts preserved; no launch.
+  `-69` reference v3 delivered (`cd0a61fca`); `-68` parked. No new compute card is
+  ready; this refresh changes only this handoff file. None of this touches these roots,
+  services, pair-hours or charges.
 - First watcher (`pbc-20261218-63c-watch`, script sha `585a05a2…`) woke at
   `16:34:49Z` with `lost_service` because its own `services_alive()` returned null; it
   touched nothing. Fixed watcher sha `b5ea8051…`; first watch-2 line `16:35:33Z` has no
