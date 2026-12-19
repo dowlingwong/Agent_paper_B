@@ -8,6 +8,14 @@ record supports is marked *to verify* and is filled by the agent that works on t
 which already appear in committed records. No password, key, token or content of a credential file is ever written
 here, and no agent reads one (`~/.config/r1/secrets.env`, `~/.ssh` keys, `~/.docker/config.json`, `.docker-config`).
 
+## Parallel allocation on 19 December
+
+[R1-BC-PARALLEL-DEC19](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#parallel-experiments-and-budgets) takes precedence over earlier availability snapshots.
+Keep the active §4A pair, relay and copy intact. Test §4F separately on one NEMO2 H200,
+with TOpAS A100 as fallback. Verify actual GPU assignment and remaining time inside HTCondor.
+Use TASL-7 for C SGD-DL when its GPU is free, and TASL-2 plus TASL-7 for D.3c after recovery.
+Keep the Mac on dispatch, copying and short analyses. Charge attempts to the named allocation.
+
 ## 1. Hosts
 
 | Host | Address, account | CPU, memory | GPU | Storage | Shared? | Used for |
@@ -20,13 +28,15 @@ here, and no agent reads one (`~/.config/r1/secrets.env`, `~/.ssh` keys, `~/.doc
 | **Ada** (zhixu experiment) | SSH alias `experiment_zhixu`, hostname `ucrtasl`, user `dowling` | *to verify* | 8 × RTX 6000 Ada 48 GB | `/data1/dowling` | Yes; jobs may be interrupted | census, overflow, whole-table fallback |
 | **HoreKa 2** | `hk2-x86.scc.kit.edu`, user `ka_ir7683`; needs the KIT VPN, which cannot run beside Tailscale on the Mac | Slurm | H100, H200 | *to verify* | Project allocation; downtime 23 Nov to 4 Dec per the author's notes | not in use for Paper B tables |
 | **HoreKa (legacy)** | `horeka.scc.kit.edu`, user `ir7683` | Slurm | A100 | — | login-only in December, retired 31 Dec 2026 | not in use |
-| **Dual V100** (owner report, 16 Dec 2026) | Host and access route to verify | 40 cores reported, topology to verify, 128 GB RAM | 2 × V100, 16 GB each | 512 GB assumed total, free space to verify | To verify | [Pending qualification](#dual-v100-qualification). B has priority. |
+| **Dual V100** | dual-v100 | 40 logical CPUs, 121 GiB visible RAM | 2 × V100, 16 GB each | /data, 351 GiB available on 16 Dec | Desktop reserved | [CPU work and GPU1 checks](#dual-v100-qualification). B has priority. |
 | **Mac** | the author's M1 Max MacBook Pro, 64 GB | — | no model work when another machine can do it | `~/Documents/agent_paper_B`; deliveries in `Claude outputs/` | — | desk work only: code, specs, notes, reviews |
 
 ### Dual V100 qualification
 
 R1-BC-ICML-FOCUS adds a separate owner-reported machine. Keep it distinct from the TOpAS V100S
-pool. Count zero schedulable slots until Compute verifies the relevant resources after restart.
+pool. The [16 Dec inventory](https://github.com/dowlingwong/Agent_paper_B/blob/d08ce297b5b29bf6583392f121733fc454a14c23/reports/20261216-01-resource-inventory-dual-v100/HOST_RESOURCE_TABLE_20261216.md)
+identified 36 logical CPUs in four-CPU groups and GPU1 for compatible small jobs.
+Reserve CPUs 0–3 and GPU0 for the desktop. Recheck leases, workload fit and free space at use.
 
 1. Confirm the access route privately, CPU topology, available RAM, usable project path, free disk
    after reservations, permitted data transfers and current workload. Record CPU eligibility
@@ -105,7 +115,7 @@ A dated observation or lease is evidence of availability.
 | P.4 probe | One RTX 6000 Ada by direct launch, with the approved account, checked GPU environment and reviewed host configuration. The existing HTCondor request is for one H200, 8 CPUs, 131,072 MB RAM and 150,000,000 KB disk. | Ada's environment smoke passed in the 27 Nov compute report. Record the fit and timings in the synthetic probe before preparing the phase-1 note. |
 | D.3 batch proposer preflight | One ETP L40S or one TOpAS A100. Check the actual scheduler request, pinned container and input hashes inside the job. | ETP workers share `/work` and `/ceph`. TOpAS needs explicit input staging into the sandbox. Report the match, runtime and input checks separately from the later per-arm smoke. |
 | T1 G.5 workers and audits | TASL-2 and TASL-7 each have one RTX 4090 with 24,564 MiB. Use the reviewed per-node placements, one GPU lease at a time, and the pinned CPU lease groups. Exclude TASL-2 CPUs 8–11. Approved TASL-7 audit scope covers seven nodes. | On 26 Nov TASL-2 passed the G.5 pilot-basis check. Houseprice's first CPU-set attempt completed and matched the reference, but the current procedure cannot produce the other two required attempts. TASL-7's card was occupied in the recorded snapshot. |
-| Dual V100 · B development | [Qualify CPU and each GPU separately](#dual-v100-qualification). Keep paired runs on the approved hardware class. | Owner report only. No verified slot or shared mount. |
+| Dual V100 · B development | [Qualify CPU and each GPU separately](#dual-v100-qualification). Keep paired runs on the approved hardware class. | Use the 16 Dec inventory above. Confirm input staging and job-specific fit. |
 | Paper C memory-capped census | Candidate placement is one spare TASL 4090 lease or one Ada 48 GB card, with the memory cap stated explicitly and one layout for all four comparison cells. Reserve no live capacity until the owner confirms the slot and its note is accepted. | Design and smoke preparation can proceed on the desk. Ada's available memory, CPU limits and free disk remain to verify. No Paper C slot or GPU-hour allocation is assumed. |
 | Mac and scratch | Design, manuscript builds, E-SYN setup and local code review. Launch scripts and inputs use the existing deployment path. | The Mac has no shared filesystem with ETP, TASL or Ada. Copy only the declared code, outputs and metadata through the appropriate channel. |
 

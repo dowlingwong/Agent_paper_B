@@ -16,6 +16,12 @@ learns about the current proposal. Paper C holds that immediate information fixe
 one-step control suffices and trains Kev to identify where looking ahead pays off. B supplies
 the immediate comparator and split definitions. C needs its own continuation labels and test roots.
 
+**19 December · [R1-BC-PARALLEL-DEC19](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#parallel-experiments-and-budgets).**
+Keep §4A on deepthought2. Advance §4F on independent hardware and disjoint starts now,
+including single-card H200 qualification and an A100 fallback. Resolve the D.3c engineering
+failure and restore the TASL pair for the separate descriptive comparison. Neither waits for
+§4A results. Preserve every stage's own resource limits, analysis and decision.
+
 **Scope frozen · R1-BC-ICML-FOCUS.** Keep the three shared questions fixed. Paper B has first
 claim on compute for the matched edit comparison, paired terminal audits and submission checks.
 On independent starts, report forecast skill, priced action value and terminal gain separately,
