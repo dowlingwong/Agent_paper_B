@@ -1,0 +1,48 @@
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+________ test_host_hard_limit_timeout_does_not_reach_new_session_worker ________
+
+tmp_path = PosixPath('/private/tmp/pb-add5.qrFpTt/pytest-of-wongdowling/pytest-0/test_host_hard_limit_timeout_d0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1093029e0>
+
+    def test_host_hard_limit_timeout_does_not_reach_new_session_worker(tmp_path, monkeypatch):
+        child_pid_path = tmp_path / "new-session.pid"
+        script = (
+            "import os, subprocess, sys, time\n"
+            "from pathlib import Path\n"
+            "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'],"
+            " start_new_session=True)\n"
+            f"Path({str(child_pid_path)!r}).write_text(str(child.pid), encoding='utf-8')\n"
+            "time.sleep(30)\n"
+        )
+        monkeypatch.setattr(B, "HOST_HARD_LIMIT_S", 1.0)
+        argv = B.host_hard_limit_argv([sys.executable, "-c", script])
+        try:
+            subprocess.run(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+            deadline = time.monotonic() + 2.0
+            while not child_pid_path.is_file() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            assert child_pid_path.is_file(), "test parent did not spawn the new-session child"
+            pid = int(child_pid_path.read_text(encoding="utf-8"))
+            time.sleep(0.2)
+            try:
+                os.kill(pid, 0)
+                alive = True
+            except ProcessLookupError:
+                alive = False
+>           assert not alive, (
+                "the host hard-limit timeout killed the driver but left a new-session "
+                "worker/audit child alive (the harness WorkingCopyRunner uses "
+                "start_new_session=True), so the GPU process is not bounded on the host")
+E               AssertionError: the host hard-limit timeout killed the driver but left a new-session worker/audit child alive (the harness WorkingCopyRunner uses start_new_session=True), so the GPU process is not bounded on the host
+E               assert not True
+
+r1/tests/test_local_80_addendum_5_d3c_attack.py:115: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_addendum_5_d3c_attack.py::test_runtime_requires_host_limit_and_refuses_bare_prewrapped_sidecar
+PASSED r1/tests/test_local_80_addendum_5_d3c_attack.py::test_production_worker_and_audit_spawn_paths_use_working_copy_runner
+PASSED r1/tests/test_local_80_addendum_5_d3c_attack.py::test_fresh_empty_ledger_requires_matching_external_zero_records
+PASSED r1/tests/test_local_80_addendum_5_d3c_attack.py::test_failed_admit_unconfirmed_release_reload_stays_active_and_stopped
+FAILED r1/tests/test_local_80_addendum_5_d3c_attack.py::test_host_hard_limit_timeout_does_not_reach_new_session_worker
+1 failed, 4 passed in 4.28s

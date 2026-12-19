@@ -1,0 +1,15 @@
+Environment for Local -80 addendum 5 D.3c re-check receipts
+Python: .scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Base code tip: 06f05ba7d1ff01442d9398a276c3210ee975059b
+Review branch: local-20261219-80-addendum-5-d3c-recheck @ 222259659bda614f750d8190ebb3ecadf09428ef
+  r1/tests/test_local_80_addendum_4_d3c_attack.py (unchanged from 94ad58338) sha256 e379b4e73b81458042960bd5064b95cfbe52b6448e03a7cf9b76df5c866c3295
+  r1/tests/test_local_80_addendum_5_d3c_attack.py sha256 ab97f5980b268d6ec986170d98364c0cac9f45ba6c99a882151f6e8c109afad7
+Quick core run (10 existing affected files + both Local attack files): 96 passed, 1 failed, 8 subtests passed
+  only failure: test_host_hard_limit_timeout_does_not_reach_new_session_worker (R8-1 blocker reproducer)
+Production test_d3c_production.py: 64 passed
+Wrapper test_d3c_production_wrapper.py: 14 passed; test-only PATH `ps` shim used because the sandbox denies /bin/ps and the
+  sandbox Python lacks psutil/proc. Production code unchanged; production process_identity reads /proc/<pid>/stat first on Linux.
+Smoke test_d3c_smoke.py: 70 passed, 1 skipped
