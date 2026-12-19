@@ -1,10 +1,15 @@
 {
  "audit_admission": {
+  "actual_and_clamped_ledger": "charged CPU-seconds clamped to remaining cap; uncapped actual CPU-seconds kept alongside",
+  "admission_reserve_cpu_h": 0.255934065934066,
   "admission_rule": "book actual CPU-seconds; before each audit unit require remaining CPU-h >= worst-case unit ceiling + one recovery unit; stop before exhaustion; preserve incomplete evidence; no automatic retry",
   "cap_cpu_h": 48.0,
   "ceiling_cpu_h_per_start_unit": 0.127967032967033,
   "ceiling_seconds_per_fit": 9.213626373626374,
   "central_cpu_h": 7.9904319444444445,
+  "enforced_guard": "r1/c3/b4f_guards.py B4FAuditGuard lines 817+",
+  "fit_ceiling_s": 9.213626373626374,
+  "fits_per_start_enforced": 50,
   "fits_total": 18200,
   "planning_ceiling_cpu_h": 46.58,
   "unit": "one start's 50 audit fits"
@@ -39,65 +44,117 @@
   "H_gpu_h": 0.016666666666666666,
   "R_gpu_h": 1.0,
   "U_max_gpu_h": 1.0,
-  "admission_rule": "B = 260 - S - Q (S booked actual card-seconds/3600, Q outstanding reservations); admit a start only if B >= U_max + R + H; check before every start; stop admitting and preserve incomplete evidence when refused",
+  "admission_rule": "B = 260 - S - Q (S cumulative uncapped actual card-seconds/3600 across all attempts, Q outstanding reservations); admit a start only if B >= U_max + R + H; check before every start; stop admitting and preserve incomplete evidence when refused",
   "admit_reserve_gpu_h": 2.0166666666666666,
   "all_starts_worst_case_envelope_gpu_h": 188.5553419336297,
   "central_unit_gpu_h": 0.22571055217455038,
+  "enforced_by": "r1/c3/b4f_guards.py B4FCampaignLimits (lines 932+); r1/c3/b4f_runner.py execute passes consumers/campaign limits",
+  "measured_worst_case_note": "revision 1 measured eight-row replay mean envelope (retained as historical); replaced by worst_case_unit_bound_gpu_h",
   "measured_worst_case_unit_envelope_gpu_h": 0.5180091811363453,
   "measured_worst_case_unit_envelope_seconds": 1864.833052090843,
   "note": "Even at the measured 80-call envelope for all 364 starts the total is below 260 GPU-h; the per-start admission check still governs and a STOP preserves incompleteness.",
+  "per_campaign_caps": {
+   "forecasts": 80,
+   "manager_calls": 80,
+   "runs": 20
+  },
   "task_feasibility": {
    "digits_mlp": {
     "U_max_gpu_h": 1.0,
     "central_unit_gpu_h": 0.22571055217455038,
     "feasible_inside_U_max": true,
-    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453,
+    "worst_case_bound_gpu_h": 0.5701033200452609
    },
    "openml_breast_w": {
     "U_max_gpu_h": 1.0,
     "central_unit_gpu_h": 0.22571055217455038,
     "feasible_inside_U_max": true,
-    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453,
+    "worst_case_bound_gpu_h": 0.5701033200452609
    },
    "openml_climate": {
     "U_max_gpu_h": 1.0,
     "central_unit_gpu_h": 0.22571055217455038,
     "feasible_inside_U_max": true,
-    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453,
+    "worst_case_bound_gpu_h": 0.5701033200452609
    },
    "openml_credit_approval": {
     "U_max_gpu_h": 1.0,
     "central_unit_gpu_h": 0.22571055217455038,
     "feasible_inside_U_max": true,
-    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453,
+    "worst_case_bound_gpu_h": 0.5701033200452609
    },
    "openml_ionosphere": {
     "U_max_gpu_h": 1.0,
     "central_unit_gpu_h": 0.22571055217455038,
     "feasible_inside_U_max": true,
-    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453,
+    "worst_case_bound_gpu_h": 0.5701033200452609
    },
    "openml_sonar": {
     "U_max_gpu_h": 1.0,
     "central_unit_gpu_h": 0.22571055217455038,
     "feasible_inside_U_max": true,
-    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453,
+    "worst_case_bound_gpu_h": 0.5701033200452609
    },
    "tabular_mlp": {
     "U_max_gpu_h": 1.0,
     "central_unit_gpu_h": 0.22571055217455038,
     "feasible_inside_U_max": true,
-    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453,
+    "worst_case_bound_gpu_h": 0.5701033200452609
    }
   },
   "unit": "one admission unit = one start (4 campaigns K/P/L/X on one A100 card, one HTCondor job)",
-  "worst_case_envelope_derivation": "4 campaigns x 80 manager calls x t_m + 12 sidecar forecasts x t_s + 4 x 20 runs x worker_s/20 + staging + startup_proposer + startup_sidecar, using r4 measured times"
+  "worst_case_all_364_gpu_h": 207.51760849647496,
+  "worst_case_bound_derivation": "worst-case per-start bound: 4 campaigns x (80 manager calls x 4.681476883008145 s + 20 runs total 32.27698792645242 s + 80 sidecar forecasts x 0.2997903280047467 s) + 274 s staging + 11.08651904600265 s proposer startup + 44.17197388700151 s sidecar startup; all / 3600",
+  "worst_case_envelope_derivation": "4 campaigns x 80 manager calls x t_m + 12 sidecar forecasts x t_s + 4 x 20 runs x worker_s/20 + staging + startup_proposer + startup_sidecar, using r4 measured times",
+  "worst_case_governing": true,
+  "worst_case_unit_bound_gpu_h": 0.5701033200452609,
+  "worst_case_unit_bound_s": 2052.371952162939
  },
  "caps": {
   "audit_cpu_hours": 48.0,
+  "audit_fits_per_start": 50,
+  "charged_runs_per_campaign": 20,
   "gpu_hours_campaigns": 260.0,
   "gpu_hours_engineering": 2.0,
-  "gpu_hours_refits": 2.0
+  "gpu_hours_refits": 2.0,
+  "manager_calls_per_campaign": 80,
+  "refit_attempts_each": 1,
+  "sidecar_forecasts_per_campaign_cap": 80
+ },
+ "enforced_limits": {
+  "audits": {
+   "admission_reserve_cpu_h": 0.255934065934066,
+   "cap_cpu_h": 48.0,
+   "fit_ceiling_s": 9.213626373626374,
+   "fits_per_start": 50,
+   "fits_total": 18200,
+   "guard": "r1/c3/b4f_guards.py B4FAuditGuard lines 817+",
+   "unit_ceiling_s": 460.6813186813187
+  },
+  "campaigns": {
+   "forecasts_per_campaign_cap": 80,
+   "guard": "r1/c3/b4f_guards.py B4FCampaignLimits lines 932+",
+   "manager_calls": 80,
+   "runs": 20
+  },
+  "refits": {
+   "attempts_per_id": 1,
+   "cap_gpu_h": 2.0,
+   "guard": "r1/c3/b4f_guards.py B4FRefitGuard lines 742+",
+   "ids": [
+    "K",
+    "P"
+   ],
+   "one_time_consumed": true
+  },
+  "tests": "test_guards_enforce_refit_and_audit_and_campaign_limits in r1/tests/test_b4f_launch_binding.py @ ce20f5a167abf1800d1be3ddd37a221dd77c6414"
  },
  "frozen": {
   "audit_fits": 18200,
@@ -110,14 +167,25 @@
   "n": 364
  },
  "guards": {
-  "budget_module_sha256": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a",
-  "gate": "final \u00a74F wrapper must bind these modules/adapters at exact hashes and pass affected tests before any launch",
+  "b4f_guard_commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+  "b4f_guard_module": "r1/c3/b4f_guards.py",
+  "b4f_guard_sha256": "3a609b24b9387e79091628865152835127aaaa6036f112d27aa022d7f90e5096",
+  "budget_module_sha256": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
+  "d3c_budget_rev4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+  "d3c_budget_rev5_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
+  "d3c_budget_rev5_provenance_sha256": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d",
+  "gate": "final \u00a74F wrapper binds these exact files/hashes and passes affected tests before any launch",
+  "isolation_commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
   "isolation_module_sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
-  "reuse_branch": "compute-20261219-76-d3c-budget",
-  "reuse_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92"
+  "launch_binding_branch": "compute-20261219-75-b4f-launch-binding",
+  "launch_binding_commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+  "original_note": "62-hex value in revision 1; corrected in revision 2 to the 64-hex sha256 of r1/c3/d3c_budget.py at 85169a97a9852e04d2aa664090a1f9b15553cd92",
+  "original_record_value_62hex": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
  },
  "interruption_and_release": {
   "H_gpu_h": 0.016666666666666666,
+  "accounting": "per-guard state keeps clamped charged card-seconds and uncapped actual card-seconds/GPU-h cumulatively and per unit, plus outstanding reservation Q; admission reconciles across all attempts",
+  "condor_rm_to_free_measured_s": 0.8037528991699219,
   "detection_latency_s": 5.0,
   "independent_paths": [
    "in-job budget/telemetry guard",
@@ -125,6 +193,17 @@
    "HTCondor schedd periodic_hold/remove on exact job ID and job-start wall bound (independent of job and monitor)"
   ],
   "job_wall_cap_from_job_start_s": 3600.0,
+  "measurement_evidence": {
+   "history": "reports/20261219-75-addendum-26-revision2/evidence/condor_history.txt",
+   "jdl": "reports/20261219-75-addendum-26-revision2/evidence/job.jdl",
+   "job_log": "reports/20261219-75-addendum-26-revision2/evidence/job.760399.0.log",
+   "measurement": "reports/20261219-75-addendum-26-revision2/evidence/cpu-release-measure.json"
+  },
+  "measurement_host": "c03-001-110.gridka.de",
+  "measurement_job_id": "760399.0",
+  "measurement_no_gpu": true,
+  "measurement_slot": "slot1_15@c03-001-110.gridka.de",
+  "measurement_within_H": true,
   "per_unit_interruption_cap_gpu_h": 1.0,
   "release_after_detection_bound_s": 55.0,
   "release_bound_s": 60.0,
@@ -158,5 +237,62 @@
    "spent_gpu_h": 0.0
   }
  },
- "schema": "paperb_b4f_budget/v1"
+ "revision2_utc": "2026-12-19T06:24:31Z",
+ "schema": "paperb_b4f_budget/v1",
+ "storage_copy_binding": {
+  "guard": "r1/c3/b4f_guards.py B4FStorageGuard lines 266+ and 288+ (copy_host/copy_free fields)",
+  "record": {
+   "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "consumer_calls": {
+    "audit/refit": [
+     "r1/c3/b4f_consumers.py:154 audit_write",
+     "r1/c3/b4f_consumers.py:157 audit_read_search",
+     "r1/c3/b4f_consumers.py:160 audit_reuse_allowed",
+     "r1/c3/b4f_consumers.py:169 refit_write",
+     "r1/c3/b4f_consumers.py:172 refit_read_input"
+    ],
+    "baseline_join": [
+     "r1/c3/b4f_consumers.py:29 B4FBaselineIdentity",
+     "r1/c3/b4f_consumers.py:175 scoring_join_baseline"
+    ],
+    "cache": [
+     "r1/c3/b4f_consumers.py:136 cache_write",
+     "r1/c3/b4f_consumers.py:139 cache_read"
+    ],
+    "history/ledger": [
+     "r1/c3/b4f_consumers.py:142 history_validate",
+     "r1/c3/b4f_consumers.py:148 history_write",
+     "r1/c3/b4f_consumers.py:151 history_read"
+    ],
+    "runner_consumers": [
+     "r1/c3/b4f_runner.py:217 boundary construction",
+     "r1/c3/b4f_runner.py:223 prepare_roots",
+     "r1/c3/b4f_runner.py:309 arm consumers",
+     "r1/c3/b4f_runner.py:315 audit consumers"
+    ],
+    "search": [
+     "r1/c3/b4f_consumers.py:130 search_write",
+     "r1/c3/b4f_consumers.py:133 search_read"
+    ]
+   },
+   "guard_commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "guard_module": "r1/c3/d3c_audit_isolation.py",
+   "guard_sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+   "integration_tests": [
+    "test_consumer_search_isolation_receipt",
+    "test_consumer_cache_isolation_receipt",
+    "test_consumer_history_isolation_receipt",
+    "test_consumer_audit_refit_and_baseline_isolation_receipt"
+   ],
+   "isolation_key": [
+    "admission_unit_id",
+    "campaign_id",
+    "attempt_id"
+   ],
+   "module": "r1/c3/b4f_consumers.py",
+   "sha256": "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29",
+   "status": "BOUND_IN_LAUNCH_BINDING_CE20F5A16_PENDING_LOCAL_REVIEW"
+  },
+  "rule": "base and pre-attempt checks require both the output volume and the copy volume to meet the same required free bytes/entries"
+ }
 }

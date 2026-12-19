@@ -1,0 +1,16 @@
+universe = vanilla
+executable = sleep.sh
+transfer_executable = true
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+output = out.$(ClusterId).$(ProcId)
+error = err.$(ClusterId).$(ProcId)
+log = job.$(ClusterId).$(ProcId).log
+request_cpus = 1
+request_memory = 256
+request_disk = 1000000
++RemoteJob = True
++RequestWalltime = 300
++ProbeName = "pbc-20261219-75-cpu-release-lat"
+requirements = TARGET.Machine =?= "c03-001-110.gridka.de" && TARGET.OpSys =?= "LINUX" && TARGET.Arch =?= "X86_64" && TARGET.TotalCpus >= 1
+queue 1

@@ -51,9 +51,9 @@ continuation again.
   pane PID `2646823`, `pbc-20261218-63c-watch-2` pane PID `2664232`,
   `pbc-a4c-anchor-2` pane PID `2633041`; Mac relay `pbc-20261218-63c-relay`
   pane PID `77734`; continuation rc file absent.
-- Latest relay line: `2026-12-19T06:14:40Z SHARED_VERIFIED files=101
-  list_sha256=7905f00b6bf2d457e218f773e98128cfc9977be1205fb3046f34810821082181 attempt=1`
-  (campaign s11100077).
+- Latest relay line: `2026-12-19T06:23:55Z SHARED_VERIFIED files=102
+  list_sha256=06685b9270566a387ce6c75ba6d2a54bfa35fc56ed399cdd606092815d363de5 attempt=1`
+  (campaign s11100078).
 - Independent other work: `-75` addendum 23 r4 qualification job `760398.0` **PASSED**
   (exit 0, 613 s, charge 0.1702778 GPU-h; report
   `reports/20261219-75-addendum-23-r4-pass.md`, commit `df592addc`; §4F engineering
@@ -64,9 +64,9 @@ continuation again.
   addendum 4 re-check **ACCEPT** (runner wiring remains a launch condition; six call sites
   listed), D.3c stage resubmitted r4. `-77` verifier/wrapper reviewed ACCEPT WITH MINORS by
   Local -78 addendum 10; waits Local -78 addendum 11 matched suite and Science ACCEPT/PLAN.
-  `-75` addendum 25: §4F code rebind to Local -74 final tip `2e8b31cd5` / main `a4c3262c6`
-  (packet revision 1a) delivered; launch-binding draft is next. `-68` parked. None of this
-  touches these roots, services, pair-hours or charges.
+  `-75` addendum 25/26: §4F code rebind (rev 1a) and launch binding `ce20f5a16` delivered;
+  stage record revision 2 delivered (112 checks; TOpAS CPU-only release job 760399.0 measured
+  0.8038 s). `-68` parked. None of this touches these roots, services, pair-hours or charges.
 - First watcher (`pbc-20261218-63c-watch`, script sha `585a05a2…`) woke at
   `16:34:49Z` with `lost_service` because its own `services_alive()` returned null; it
   touched nothing. Fixed watcher sha `b5ea8051…`; first watch-2 line `16:35:33Z` has no

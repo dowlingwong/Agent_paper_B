@@ -7,6 +7,20 @@
   "required_free_bytes_twice": 2798477384,
   "required_free_entries_twice": 564370
  },
+ "copy_volumes": {
+  "actual_retained_outputs": [
+   "<unit_root>/search",
+   "<unit_root>/audits",
+   "<unit_root>/refits",
+   "<unit_root>/ledger",
+   "<unit_root>/logs",
+   "<unit_root>/evidence",
+   "<unit_root>/cache"
+  ],
+  "guard": "r1/c3/b4f_guards.py B4FStorageGuard.base_admission_check (host_free_bytes/host_free_entries mappings) and pre_attempt_check (copy_host/copy_free_bytes/copy_free_entries)",
+  "integration_test": "test_storage_copy_refusal in r1/tests/test_b4f_launch_binding.py @ ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+  "rule": "base admission and every pre-attempt check require both the actual output volume and its copy volume to satisfy the same free-bytes/entries threshold; copies verified by hash before further unit use"
+ },
  "full_projection": {
   "GiB": 3.9094281904399395,
   "bytes": 4197716556,
@@ -21,6 +35,8 @@
  "pre_attempt_space_check": {
   "attempt_worst_case_bytes": 3844063,
   "attempt_worst_case_entries": 776,
+  "copy_volume_check": "same required bytes/entries on the copy volume via copy_host/copy_free_bytes/copy_free_entries",
+  "guard": "r1/c3/b4f_guards.py B4FStorageGuard.pre_attempt_check lines 288+",
   "refusal_behavior": "refuse the attempt, preserve evidence, report STOP/blocker; do not delete retained partial audits",
   "rule": "before every start attempt (and any further attempt), record free_bytes/free_entries and refuse unless free_bytes >= retained_bytes_so_far + attempt_worst_case_bytes + 5 GiB and free_entries >= retained_entries_so_far + attempt_worst_case_entries + 5 GiB entries-margin-analog (entries: retained + attempt entries; 5 GiB is bytes margin)",
   "state": "recorded in persisted guard state with allow/refuse and free/retained/required fields; reuse D3CStorageGuard state-machine pattern with \u00a74F constants",
@@ -52,5 +68,6 @@
   "retained_units_max": 364,
   "retention_rule": "retain up to 2 failed attempt trees per admission unit (initial attempt + at most one independently confirmed infrastructure recovery), including their partial audits; never delete retained evidence; any further attempt needs a fresh projection and authorization"
  },
+ "revision2_utc": "2026-12-19T06:24:31Z",
  "schema": "paperb_b4f_storage_projection/v1"
 }

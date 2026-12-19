@@ -468,7 +468,7 @@
   },
   {
    "detail": null,
-   "name": "path_consumer_placeholder",
+   "name": "path_consumer_binding",
    "ok": true
   },
   {
@@ -502,7 +502,7 @@
    "ok": true
   },
   {
-   "detail": 8506,
+   "detail": 17256,
    "name": "extract_size:pins",
    "ok": true
   },
@@ -522,7 +522,7 @@
    "ok": true
   },
   {
-   "detail": 4193,
+   "detail": 6124,
    "name": "extract_size:path",
    "ok": true
   },
@@ -553,6 +553,46 @@
   },
   {
    "detail": null,
+   "name": "code_binding_launch_binding",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "guard_digest_corrected",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "worst_case_bound",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "enforced_limits",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "lease_release_measurement",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "storage_copy_binding",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "checkpoint_revision2",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "extract_pins_revision2",
+   "ok": true
+  },
+  {
+   "detail": null,
    "name": "runbook_excerpt_sha",
    "ok": true
   },
@@ -567,7 +607,7 @@
    "ok": true
   }
  ],
- "checks_passed": 104,
+ "checks_passed": 112,
  "code_binding": {
   "branch": "local-20261219-74-paperb-4f-implementation",
   "coordinator_note": {
@@ -588,8 +628,8 @@
    "commit": "a4c3262c6bf3ba7b16a1f53f3361b40d58547d8a",
    "note": "final Local -74 code merged to research main by Coordinator (D8 ok); engineering only"
   },
-  "rebound_utc": "2026-12-19T06:08:38Z",
-  "record_revision": "1a",
+  "rebound_utc": "2026-12-19T06:24:31Z",
+  "record_revision": "2",
   "stage_inputs": {
    "commit": "3ea8b1fd5218919c7535ca8160012e5d63cd1491",
    "path": "reports/20261219-74-addendum-4-stage-binding/stage-inputs.json",
@@ -604,17 +644,17 @@
    "sha256": "8b9f9ce45b433bbacdfd47c68dc73dae4536459293c33eadbe1f4833e503e7d3"
   },
   "path": {
-   "bytes": 4193,
+   "bytes": 6124,
    "path": "reports/20261219-4f-path-bindings.json",
-   "sha256": "392b732f1dba5b7502e110ef49aca1fc52f0dacc5cf85eac5ee3d835796dfe45"
+   "sha256": "a282bd07221453389e893a9f923c3482f7a914958a5bcaa6bc3c7c8f84ac577d"
   },
   "pins": {
-   "bytes": 8506,
+   "bytes": 17256,
    "path": "reports/20261219-4f-pins-extract.json",
-   "sha256": "b3ebb6fcda7779705b86de5aa98dbf35bd0be943dc723aaa6f2c46f47a97987f"
+   "sha256": "447cc208b700f612cf2a6c461dfe5ebbc18458189d06ad8559f49e8951daa788"
   }
  },
- "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Rebound to final Local -74 code 2e8b31cd5 under Coordinator note ab21497f7; guard reuse remains 85169a97a and runner wiring is a launch condition.",
+ "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Revision 2 rebinds Local -74 code 2e8b31cd5/main a4c3262c6 and launch binding ce20f5a16, corrects the 62-hex budget guard digest to the 64-hex rev4 hash (original preserved), binds consumer isolation, enforced limits, worst-case bound, storage copies and the TOpAS condor_rm-to-free measurement; Science ACCEPT + PLAN and Local review remain required.",
  "ok": true,
  "roster": {
   "collisions": 0,
@@ -636,5 +676,5 @@
   "total_bytes": 4197716556,
   "total_entries": 847113
  },
- "verified_utc": "2026-12-19T06:09:12Z"
+ "verified_utc": "2026-12-19T06:25:29Z"
 }

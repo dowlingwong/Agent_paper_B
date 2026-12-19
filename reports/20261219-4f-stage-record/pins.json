@@ -54,9 +54,9 @@
  },
  "base": {
   "card_commit": "e42e72f82fe787eae16ccf67b943dc8acbe2cfa6",
-  "coordinator_read_commit": "c26f9ec3d",
-  "main_read_commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
-  "origin_coord_compute": "1322d350b4e9fc8ecfda9fc0c8a047b285f3af15"
+  "coordinator_read_commit": "bdc646d309f3b81e84818d7a988ea40829ea5037",
+  "main_read_commit": "a4c3262c6bf3ba7b16a1f53f3361b40d58547d8a",
+  "origin_coord_compute": "a24f031cd3f5ad374da126def02bbaf1cd419756"
  },
  "budget_file": "reports/20261219-4f-stage-record/budget.json",
  "caps": {
@@ -76,6 +76,58 @@
  },
  "code_binding": {
   "branch": "local-20261219-74-paperb-4f-implementation",
+  "consumer_binding": {
+   "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "consumer_calls": {
+    "audit/refit": [
+     "r1/c3/b4f_consumers.py:154 audit_write",
+     "r1/c3/b4f_consumers.py:157 audit_read_search",
+     "r1/c3/b4f_consumers.py:160 audit_reuse_allowed",
+     "r1/c3/b4f_consumers.py:169 refit_write",
+     "r1/c3/b4f_consumers.py:172 refit_read_input"
+    ],
+    "baseline_join": [
+     "r1/c3/b4f_consumers.py:29 B4FBaselineIdentity",
+     "r1/c3/b4f_consumers.py:175 scoring_join_baseline"
+    ],
+    "cache": [
+     "r1/c3/b4f_consumers.py:136 cache_write",
+     "r1/c3/b4f_consumers.py:139 cache_read"
+    ],
+    "history/ledger": [
+     "r1/c3/b4f_consumers.py:142 history_validate",
+     "r1/c3/b4f_consumers.py:148 history_write",
+     "r1/c3/b4f_consumers.py:151 history_read"
+    ],
+    "runner_consumers": [
+     "r1/c3/b4f_runner.py:217 boundary construction",
+     "r1/c3/b4f_runner.py:223 prepare_roots",
+     "r1/c3/b4f_runner.py:309 arm consumers",
+     "r1/c3/b4f_runner.py:315 audit consumers"
+    ],
+    "search": [
+     "r1/c3/b4f_consumers.py:130 search_write",
+     "r1/c3/b4f_consumers.py:133 search_read"
+    ]
+   },
+   "guard_commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "guard_module": "r1/c3/d3c_audit_isolation.py",
+   "guard_sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+   "integration_tests": [
+    "test_consumer_search_isolation_receipt",
+    "test_consumer_cache_isolation_receipt",
+    "test_consumer_history_isolation_receipt",
+    "test_consumer_audit_refit_and_baseline_isolation_receipt"
+   ],
+   "isolation_key": [
+    "admission_unit_id",
+    "campaign_id",
+    "attempt_id"
+   ],
+   "module": "r1/c3/b4f_consumers.py",
+   "sha256": "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29",
+   "status": "BOUND_IN_LAUNCH_BINDING_CE20F5A16_PENDING_LOCAL_REVIEW"
+  },
   "coordinator_note": {
    "commit": "ab21497f708c6c190418b1939afeee47c4adba5d",
    "path": "reports/20261219-4f-stage/COORDINATOR_NOTE.md",
@@ -88,7 +140,32 @@
    "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
    "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46"
   },
+  "data_binding": {
+   "cleared_extracts": {
+    "deployment_index": "reports/20261219-4f-deployment-index.json",
+    "path_bindings": "reports/20261219-4f-path-bindings.json",
+    "pins": "reports/20261219-4f-pins-extract.json"
+   },
+   "cleared_roots": "launch-bound <cleared_t0_data_root>, <cleared_audit_data_cache_root>, <sealed_label_trees_root>; no data read in this packet",
+   "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
+   "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
+   "stage_inputs": {
+    "commit": "3ea8b1fd5218919c7535ca8160012e5d63cd1491",
+    "path": "reports/20261219-74-addendum-4-stage-binding/stage-inputs.json",
+    "sha256": "0fe88fda77fa6d63f436f6d205678e2757b005853d154f98efa64bf655e02d58"
+   }
+  },
   "final_tip": "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670",
+  "guard_binding": {
+   "b4f_guard_sha256": "3a609b24b9387e79091628865152835127aaaa6036f112d27aa022d7f90e5096",
+   "budget_guard_corrected_sha256": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
+   "d3c_budget_rev4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+   "d3c_budget_rev5_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
+   "d3c_budget_rev5_provenance_sha256": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d",
+   "d3c_isolation_sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+   "original_note": "revision 1 wrote this 62-hex value (missing \"cc\" after b22d); preserved here and corrected to the 64-hex sha256 of r1/c3/d3c_budget.py at 85169a97a9852e04d2aa664090a1f9b15553cd92",
+   "original_record_value_62hex": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
+  },
   "guard_reuse": {
    "modules": {
     "r1/c3/d3c_audit_isolation.py": {
@@ -118,13 +195,104 @@
    "source_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
    "status": "D.3c revision 4 branch under Local -79 addendum 3 / Science review; must be merged/published or vendored at exact hashes in the final \u00a74F code binding before launch"
   },
+  "job_binding": {
+   "evidence_preservation": "when_to_transfer_output = ON_EXIT_OR_EVICT; transfer_output_files = single fresh output directory; atomic writes under attempt_root; copies verified by hash before further unit uses host",
+   "htcondor_template": "execution_plan.json htcondor_template (concrete JDL hash bound at launch after live checks)",
+   "submit_deadman_monitor": {
+    "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+    "path": "tools/b4f_submit_deadman.py",
+    "sha256": "1e5b923f324a125efdc8f0986bd906a6e933ff2fda0707e63a34b111932b97e2"
+   },
+   "wrapper": {
+    "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+    "path": "tools/b4f_job_wrapper.py",
+    "sha256": "9343ad3d73b300925539c24f0d0f8bdd546a89972b6072a9dda41bb5f5b47361"
+   }
+  },
+  "launch_binding": {
+   "branch": "compute-20261219-75-b4f-launch-binding",
+   "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "files": {
+    "r1/c3/b4f_consumers.py": "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29",
+    "r1/c3/b4f_guards.py": "3a609b24b9387e79091628865152835127aaaa6036f112d27aa022d7f90e5096",
+    "r1/c3/b4f_runner.py": "59c27f394712095e2ceec764718dc8c80594c13dc1a329dd75f731d11ad48dc7",
+    "r1/c3/d3c_audit_isolation.py": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+    "r1/tests/test_b4f_launch_binding.py": "bf6ca2bc87153ca5e74e5619168f489948f91ebf8c5c49b0c2b18b7d0317d376",
+    "tools/b4f_job_wrapper.py": "9343ad3d73b300925539c24f0d0f8bdd546a89972b6072a9dda41bb5f5b47361",
+    "tools/b4f_submit_deadman.py": "1e5b923f324a125efdc8f0986bd906a6e933ff2fda0707e63a34b111932b97e2"
+   },
+   "integration_tests": "r1/tests/test_b4f_launch_binding.py @ ce20f5a16 (14 passed)",
+   "review": "Local -74 addendum 5 reviews this launch binding next",
+   "status": "DRAFT_FOR_LOCAL_REVIEW_CE20F5A16"
+  },
+  "lease_release_measurement": {
+   "condor_rm_to_free_s": 0.8037528991699219,
+   "detection_latency_s": 5.0,
+   "evidence": {
+    "history": "reports/20261219-75-addendum-26-revision2/evidence/condor_history.txt",
+    "jdl": "reports/20261219-75-addendum-26-revision2/evidence/job.jdl",
+    "job_log": "reports/20261219-75-addendum-26-revision2/evidence/job.760399.0.log",
+    "measurement": "reports/20261219-75-addendum-26-revision2/evidence/cpu-release-measure.json"
+   },
+   "host": "c03-001-110.gridka.de",
+   "job_id": "760399.0",
+   "kind": "htcondor trivial CPU-only, no GPU (0 GPUs requested/allocated)",
+   "release_after_detection_bound_s": 55.0,
+   "reserved_H_s": 60.0,
+   "slot": "slot1_15@c03-001-110.gridka.de",
+   "within_H": true
+  },
+  "limits_binding": {
+   "audit_admission_reserve_cpu_h": 0.255934065934066,
+   "audit_cap_cpu_h": 48.0,
+   "audit_fit_ceiling_s": 9.213626373626374,
+   "audit_fits_per_start": 50,
+   "audit_fits_total": 18200,
+   "audit_unit_ceiling_s": 460.6813186813187,
+   "campaign_forecast_cap": 80,
+   "campaign_manager_cap": 80,
+   "campaign_run_cap": 20,
+   "guard": "r1/c3/b4f_guards.py B4FRefitGuard:742 B4FAuditGuard:817 B4FCampaignLimits:932",
+   "refit_attempts_per_id": 1,
+   "refit_cap_gpu_h": 2.0,
+   "refit_ids": [
+    "K",
+    "P"
+   ]
+  },
   "main_publication": {
    "branch": "local-20261219-74-paperb-4f-implementation",
    "commit": "a4c3262c6bf3ba7b16a1f53f3361b40d58547d8a",
    "note": "final Local -74 code merged to research main by Coordinator (D8 ok); engineering only"
   },
-  "rebound_utc": "2026-12-19T06:08:38Z",
-  "record_revision": "1a",
+  "rebound_utc": "2026-12-19T06:24:31Z",
+  "record_revision": "2",
+  "refit_binding": {
+   "baseline_identity": "separate start and attempt identity supplied by Local -74 addendum 5; joined only in scoring via b4f_consumers.B4FBaselineIdentity.scoring_join_baseline",
+   "guard": "r1/c3/b4f_guards.py B4FRefitGuard (lines 742+): cap 2 GPU-h total, one attempt each for K and P, one-time consumed, no repeat/recovery",
+   "refits": {
+    "K": {
+     "lr": 0.0001,
+     "name": "Kev-Decision",
+     "selector": "one_step_utility_at_price_0.1"
+    },
+    "L": {
+     "constants_sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+     "name": "fitted LADDER",
+     "rule": "every_valid_proposal_once_no_verify_no_forecast"
+    },
+    "P": {
+     "lr": 3e-05,
+     "name": "Kev-Pred",
+     "selector": "mean_rps"
+    },
+    "X": {
+     "model_sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d",
+     "name": "History-only",
+     "rule": "same_rule_layer_verification_caps_no_current_edit"
+    }
+   }
+  },
   "required_at_final_tip": [
    "bind N = 364 as a constant checked against this stage record (starts 11,300,001-11,300,364; audits 11,400,001-11,403,640; 52/task) with a test",
    "fix or file:line-prove the engineering divergence minor on the \u00a74F production path",
@@ -140,7 +308,33 @@
    "sha256": "0fe88fda77fa6d63f436f6d205678e2757b005853d154f98efa64bf655e02d58"
   },
   "status": "FINAL_LOCAL_74_ADDENDUM_4",
-  "task_card": "local/20261219-74 addendum 4"
+  "task_card": "local/20261219-74 addendum 4",
+  "worst_case_binding": {
+   "derivation": "4*(80*t_m_worst + worker_s_per_campaign + 80*t_s_worst) + staging_s + startup_proposer_s + startup_sidecar_s, all / 3600; caps enforced by B4FCampaignLimits",
+   "per_campaign_caps": {
+    "forecasts": 80,
+    "manager_calls": 80,
+    "runs": 20
+   },
+   "staging_s": 274.0,
+   "startup_proposer_s": 11.08651904600265,
+   "startup_sidecar_s": 44.17197388700151,
+   "t_m_worst_s": 4.681476883008145,
+   "t_s_worst_s": 0.2997903280047467,
+   "worker_s_per_campaign": 32.27698792645242,
+   "worst_case_all_364_gpu_h": 207.51760849647496,
+   "worst_case_per_task_gpu_h": {
+    "digits_mlp": 0.5701033200452609,
+    "openml_breast_w": 0.5701033200452609,
+    "openml_climate": 0.5701033200452609,
+    "openml_credit_approval": 0.5701033200452609,
+    "openml_ionosphere": 0.5701033200452609,
+    "openml_sonar": 0.5701033200452609,
+    "tabular_mlp": 0.5701033200452609
+   },
+   "worst_case_unit_gpu_h": 0.5701033200452609,
+   "worst_case_unit_s": 2052.371952162939
+  }
  },
  "deployment_index_file": "reports/20261219-4f-stage-record/deployment_index.json",
  "execution_plan_file": "reports/20261219-4f-stage-record/execution_plan.json",
@@ -229,12 +423,11 @@
   ]
  },
  "launch_binding_open": [
-  "Science ACCEPT of this stage record and a PLAN entry on research main",
-  "Coordinator technical acceptance/publication of Local -74 final tip and all \u00a74F execution/audit/refit/guard code; bind exact code commit and file digests",
-  "final pins rebuilt from this record with concrete <launch_root>, <staged_*> and <cleared_*> paths; cleared pin/deployment/path extracts",
-  "consumer guard integration file:line citations and one test per consumer",
-  "pre-launch technical checks: affected tests, one matched full suite on final code with zero new FAILED/ERROR ids, torch modules, storage/dry-run/identity checks",
-  "HTCondor live resources/slot re-check before each submission; one attempt per unit; journal intent/submitted; no automatic retries"
+  "Science ACCEPT of revision 2 and a PLAN entry on research main",
+  "Local -74 addendum 5 review of launch binding branch compute-20261219-75-b4f-launch-binding @ ce20f5a167abf1800d1be3ddd37a221dd77c6414 (consumers, baseline identity schema)",
+  "concrete <launch_root>, <staged_*>, <cleared_*> paths; cleared T0 input/data digests and exact campaign bundle hash; final JDL hash bound at launch",
+  "live HTCondor slot/resource re-check and dry-run match before each submission; remaining allowances printed",
+  "pre-launch technical checks on final combined code and reviewed launch binding"
  ],
  "locked_refits": {
   "accounting": "separate ledger; actual card-seconds; one attempt per refit unit; max_retries=0; failure preserved; no automatic retry",
@@ -428,6 +621,7 @@
   "status": "PASS",
   "task": "compute/20261219-75 addendum 23 r4"
  },
+ "revision2_utc": "2026-12-19T06:24:31Z",
  "roster_file": "reports/20261219-4f-stage-record/roster.json",
  "schema": "paperb_b4f_stage_pins_v1",
  "scoring_rules": {

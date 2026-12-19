@@ -185,7 +185,7 @@ def main() -> int:
     }
     cb = pins["code_binding"]
     check("code_binding_final", cb["status"] == "FINAL_LOCAL_74_ADDENDUM_4" and
-          cb["record_revision"] == "1a" and
+          cb["record_revision"] == "2" and
           cb["final_tip"] == FINAL_CODE_TIP and cb["current_commit"] == FINAL_CODE_TIP and
           cb["current_files"] == FINAL_CODE_FILES)
     check("code_binding_stage_inputs", cb["stage_inputs"] == {
@@ -224,7 +224,8 @@ def main() -> int:
     tf = budget["campaign_admission"]["task_feasibility"]
     check("task_feasibility", tuple(tf) == TASKS and all(
         v["feasible_inside_U_max"] and v["central_unit_gpu_h"] <= 1.0 and
-        v["measured_worst_case_envelope_gpu_h"] <= 1.0 for v in tf.values()))
+        v["measured_worst_case_envelope_gpu_h"] <= 1.0 and
+        v["worst_case_bound_gpu_h"] <= 1.0 for v in tf.values()))
     check("caps", budget["caps"]["gpu_hours_campaigns"] == 260.0 and
           budget["caps"]["gpu_hours_refits"] == 2.0 and
           budget["caps"]["gpu_hours_engineering"] == 2.0 and
@@ -261,7 +262,13 @@ def main() -> int:
     # 6. Path bindings, deployment, execution
     check("path_schema", pathb["schema"] == "paperb_b4f_path_bindings/v1")
     check("path_isolation_key", pathb["isolation_key"] == ["admission_unit_id", "campaign_id", "attempt_id"])
-    check("path_consumer_placeholder", pathb["consumer_guard_calls"]["status"] == "PENDING_FINAL_LOCAL_74_TIP")
+    cgc = pathb["consumer_guard_calls"]
+    check("path_consumer_binding", cgc["status"] == "BOUND_IN_LAUNCH_BINDING_CE20F5A16_PENDING_LOCAL_REVIEW" and
+          cgc["guard_module"]["sha256"] == "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336" and
+          cgc["consumer_module"]["sha256"] == "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29" and
+          cgc["consumer_module"]["commit"] == "ce20f5a167abf1800d1be3ddd37a221dd77c6414" and
+          all(k in cgc["consumer_calls"] for k in ("search", "cache", "history/ledger", "audit/refit", "baseline_join")) and
+          len(cgc["integration_tests"]) == 4)
     check("deployment_schema", deployment["schema"] == "paperb_b4f_deployment_index/v1")
     check("deployment_models", len(deployment["models"]["qwen_base"]["files"]) == 13 and
           deployment["models"]["qwen_base"]["file_count"] == 13)
@@ -294,10 +301,99 @@ def main() -> int:
           all(pe["code_binding"][k] == cb[k] for k in (
               "branch", "current_commit", "current_files", "final_tip", "status",
               "record_revision", "stage_inputs", "main_publication", "coordinator_note",
-              "rebound_utc")) and
+              "rebound_utc", "launch_binding", "guard_binding", "consumer_binding",
+              "limits_binding", "worst_case_binding", "lease_release_measurement",
+              "data_binding", "refit_binding", "job_binding")) and
           pe["code_binding"]["guard_reuse"] == "85169a97a9852e04d2aa664090a1f9b15553cd92")
     check("extract_pins_links", pe["path_bindings_file"] == "reports/20261219-4f-stage-record/PATH_BINDINGS.json" and
           pe["deployment_index_file"] == "reports/20261219-4f-stage-record/deployment_index.json")
+
+    # 7b. Revision 2 checks (Science §4F stage REVISE items 1, 3 consumers, 5; Coordinator note rev 1 items 4, 6)
+    LAUNCH_COMMIT = "ce20f5a167abf1800d1be3ddd37a221dd77c6414"
+    LAUNCH_FILES = {
+        "r1/c3/b4f_guards.py": "3a609b24b9387e79091628865152835127aaaa6036f112d27aa022d7f90e5096",
+        "r1/c3/b4f_runner.py": "59c27f394712095e2ceec764718dc8c80594c13dc1a329dd75f731d11ad48dc7",
+        "r1/c3/b4f_consumers.py": "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29",
+        "r1/c3/d3c_audit_isolation.py": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+        "tools/b4f_job_wrapper.py": "9343ad3d73b300925539c24f0d0f8bdd546a89972b6072a9dda41bb5f5b47361",
+        "tools/b4f_submit_deadman.py": "1e5b923f324a125efdc8f0986bd906a6e933ff2fda0707e63a34b111932b97e2",
+        "r1/tests/test_b4f_launch_binding.py": "bf6ca2bc87153ca5e74e5619168f489948f91ebf8c5c49b0c2b18b7d0317d376",
+    }
+    lb = cb["launch_binding"]
+    check("code_binding_launch_binding", lb["branch"] == "compute-20261219-75-b4f-launch-binding" and
+          lb["commit"] == LAUNCH_COMMIT and lb["files"] == LAUNCH_FILES and
+          lb["status"] == "DRAFT_FOR_LOCAL_REVIEW_CE20F5A16")
+    orig62 = "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
+    corrected = "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a"
+    gb = cb["guard_binding"]
+    check("guard_digest_corrected", len(orig62) == 62 and len(corrected) == 64 and
+          gb["original_record_value_62hex"] == orig62 and
+          gb["budget_guard_corrected_sha256"] == corrected and
+          len(budget["guards"]["budget_module_sha256"]) == 64 and
+          budget["guards"]["budget_module_sha256"] == corrected and
+          budget["guards"]["original_record_value_62hex"] == orig62 and
+          gb["b4f_guard_sha256"] == LAUNCH_FILES["r1/c3/b4f_guards.py"] and
+          gb["d3c_isolation_sha256"] == LAUNCH_FILES["r1/c3/d3c_audit_isolation.py"])
+    # Worst-case per-start bound recomputed from the r4 receipt's worst measured steady call.
+    t_m_worst = max(v for arr in result["timing"]["manager"]["steady_seconds_by_mode"].values() for v in arr)
+    t_s_worst = max(v for arr in result["timing"]["sidecar"]["steady_seconds_by_mode"].values() for v in arr)
+    worker_s = result["timing"]["worker_s"]
+    staging_s = 274.0
+    startup_s = result["timing"]["startup_proposer_isolated_s"] + result["timing"]["startup_sidecar_isolated_s"]
+    wc_unit_s = 4 * (80 * t_m_worst + worker_s + 80 * t_s_worst) + staging_s + startup_s
+    wc_unit_gpu_h = wc_unit_s / 3600.0
+    wc_all_gpu_h = 364 * wc_unit_gpu_h
+    wcp = cb["worst_case_binding"]
+    check("worst_case_bound", abs(wcp["t_m_worst_s"] - t_m_worst) < 1e-15 and
+          abs(wcp["t_s_worst_s"] - t_s_worst) < 1e-15 and
+          abs(wcp["worst_case_unit_s"] - wc_unit_s) < 1e-9 and
+          abs(wcp["worst_case_unit_gpu_h"] - wc_unit_gpu_h) < 1e-12 and
+          abs(budget["campaign_admission"]["worst_case_unit_bound_gpu_h"] - wc_unit_gpu_h) < 1e-12 and
+          abs(budget["campaign_admission"]["worst_case_all_364_gpu_h"] - wc_all_gpu_h) < 1e-6 and
+          wc_unit_gpu_h < 1.0 and wc_all_gpu_h < 260.0 and
+          budget["campaign_admission"]["per_campaign_caps"] == {"manager_calls": 80, "runs": 20, "forecasts": 80} and
+          all(abs(v["worst_case_bound_gpu_h"] - wc_unit_gpu_h) < 1e-12 for v in tf.values()))
+    el = budget["enforced_limits"]
+    check("enforced_limits", el["refits"]["cap_gpu_h"] == 2.0 and el["refits"]["attempts_per_id"] == 1 and
+          el["audits"]["cap_cpu_h"] == 48.0 and el["audits"]["fits_per_start"] == 50 and
+          el["audits"]["fits_total"] == 18200 and
+          abs(el["audits"]["fit_ceiling_s"] - 9.213626373626374) < 1e-12 and
+          abs(el["audits"]["unit_ceiling_s"] - 50 * 9.213626373626374) < 1e-9 and
+          el["campaigns"]["manager_calls"] == 80 and el["campaigns"]["runs"] == 20 and
+          el["campaigns"]["forecasts_per_campaign_cap"] == 80 and
+          cb["limits_binding"]["refit_cap_gpu_h"] == 2.0 and
+          cb["limits_binding"]["audit_cap_cpu_h"] == 48.0)
+    lr = cb["lease_release_measurement"]
+    ev_dir = REPORTS / "20261219-75-addendum-26-revision2/evidence"
+    check("lease_release_measurement", lr["job_id"] == "760399.0" and
+          lr["host"] == "c03-001-110.gridka.de" and lr["kind"].startswith("htcondor trivial CPU-only") and
+          abs(lr["condor_rm_to_free_s"] - 0.8037528991699219) < 1e-12 and
+          lr["condor_rm_to_free_s"] <= 55.0 and lr["detection_latency_s"] == 5.0 and
+          lr["release_after_detection_bound_s"] == 55.0 and lr["reserved_H_s"] == 60.0 and
+          lr["within_H"] is True and
+          abs(budget["interruption_and_release"]["condor_rm_to_free_measured_s"] - 0.8037528991699219) < 1e-12 and
+          all((REPORTS / rel).is_file() for rel in (
+              "20261219-75-addendum-26-revision2/evidence/cpu-release-measure.json",
+              "20261219-75-addendum-26-revision2/evidence/job.760399.0.log",
+              "20261219-75-addendum-26-revision2/evidence/job.jdl",
+              "20261219-75-addendum-26-revision2/evidence/condor_history.txt")))
+    spj = docs["storage_projection.json"]
+    check("storage_copy_binding", "copy_volumes" in spj and
+          "copy_host" in spj["pre_attempt_space_check"]["copy_volume_check"] and
+          "output volume and its copy volume" in spj["copy_volumes"]["rule"] and
+          "copy_host" in budget["storage_copy_binding"]["guard"])
+    exe = docs["execution_plan.json"]
+    check("checkpoint_revision2", exe["first_start_checkpoint"]["scope"].endswith("NO audit fit at the checkpoint") and
+          "no audit" in exe["first_start_checkpoint"]["scope"].lower() and
+          len(exe["per_start_order"]) == 5 and "sealed" in exe["per_start_order"][1].lower() and
+          len(exe["during_run_reads"]) >= 5 and len(exe["forbidden_reads_until_all_terminal"]) >= 3 and
+          "zero-exposure" in exe["recovery"]["rule"] and exe["recovery"]["max_recovery_per_start"] == 1 and
+          exe["recovery"]["max_first_attempt_jobs"] == 364 and
+          exe["evidence_preservation"]["htcondor"]["when_to_transfer_output"] == "ON_EXIT_OR_EVICT" and
+          exe["evidence_preservation"]["htcondor"]["transfer_output_files"].startswith("single fresh"))
+    check("extract_pins_revision2", pe["code_binding"]["guard_binding"]["budget_guard_corrected_sha256"] == corrected and
+          pe["code_binding"]["launch_binding"]["commit"] == LAUNCH_COMMIT and
+          pe["code_binding"]["lease_release_measurement"]["job_id"] == "760399.0")
 
     # 8. Fixed excerpts
     check("runbook_excerpt_sha", sha_file(PKT / "RUNBOOK_4F_EXCERPT.md") ==
@@ -334,7 +430,7 @@ def main() -> int:
                          "rebound_utc": cb["rebound_utc"]},
         "extracts": {label: {"path": str(p.relative_to(SLOT)), "bytes": p.stat().st_size,
                              "sha256": sha_file(p)} for label, p in extracts.items()},
-        "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Rebound to final Local -74 code 2e8b31cd5 under Coordinator note ab21497f7; guard reuse remains 85169a97a and runner wiring is a launch condition.",
+        "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Revision 2 rebinds Local -74 code 2e8b31cd5/main a4c3262c6 and launch binding ce20f5a16, corrects the 62-hex budget guard digest to the 64-hex rev4 hash (original preserved), binds consumer isolation, enforced limits, worst-case bound, storage copies and the TOpAS condor_rm-to-free measurement; Science ACCEPT + PLAN and Local review remain required.",
     }
     (PKT / "verification.json").write_text(json.dumps(verification, sort_keys=True, indent=1, allow_nan=False) + "\n")
 

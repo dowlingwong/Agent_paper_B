@@ -1,16 +1,61 @@
 {
  "authority": "compute/20261219-75 addendum 24; design v2 ruling; R1-BC-PARALLEL-DEC19; launch binding fills concrete placeholders before any job",
  "consumer_guard_calls": {
+  "consumer_calls": {
+   "audit/refit": [
+    "r1/c3/b4f_consumers.py:154 audit_write",
+    "r1/c3/b4f_consumers.py:157 audit_read_search",
+    "r1/c3/b4f_consumers.py:160 audit_reuse_allowed",
+    "r1/c3/b4f_consumers.py:169 refit_write",
+    "r1/c3/b4f_consumers.py:172 refit_read_input"
+   ],
+   "baseline_join": [
+    "r1/c3/b4f_consumers.py:29 B4FBaselineIdentity",
+    "r1/c3/b4f_consumers.py:175 scoring_join_baseline"
+   ],
+   "cache": [
+    "r1/c3/b4f_consumers.py:136 cache_write",
+    "r1/c3/b4f_consumers.py:139 cache_read"
+   ],
+   "history/ledger": [
+    "r1/c3/b4f_consumers.py:142 history_validate",
+    "r1/c3/b4f_consumers.py:148 history_write",
+    "r1/c3/b4f_consumers.py:151 history_read"
+   ],
+   "runner": [
+    "r1/c3/b4f_runner.py:217 boundary",
+    "r1/c3/b4f_runner.py:223 roots",
+    "r1/c3/b4f_runner.py:309 arms",
+    "r1/c3/b4f_runner.py:315 audit"
+   ],
+   "search": [
+    "r1/c3/b4f_consumers.py:130 search_write",
+    "r1/c3/b4f_consumers.py:133 search_read"
+   ]
+  },
+  "consumer_module": {
+   "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "path": "r1/c3/b4f_consumers.py",
+   "sha256": "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29"
+  },
+  "foreign_prior_sealed": "each consumer integration test refuses foreign, prior and sealed input paths",
   "guard_module": {
    "classes": [
     "PathPolicy",
     "AuditIsolationGuard",
     "make_fresh_unit_root"
    ],
-   "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+   "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
    "path": "r1/c3/d3c_audit_isolation.py",
    "sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336"
   },
+  "integration_tests": [
+   "test_consumer_search_isolation_receipt",
+   "test_consumer_cache_isolation_receipt",
+   "test_consumer_history_isolation_receipt",
+   "test_consumer_audit_refit_and_baseline_isolation_receipt"
+  ],
+  "refit_isolation": "refit outputs write under current attempt_root/refits only via b4f_consumers.py:169; refits never read shared baseline directly; baseline accepted only through separate start/attempt identity at scoring join (Local -74 add.5 schema) b4f_consumers.py:175",
   "required_consumers": [
    "search",
    "cache",
@@ -18,7 +63,7 @@
    "audit/refit"
   ],
   "rule": "final \u00a74F code binding must cite file:line for every actual read/write consumer and add one integration test per consumer showing current allowed and prior/foreign/sealed paths refused",
-  "status": "PENDING_FINAL_LOCAL_74_TIP"
+  "status": "BOUND_IN_LAUNCH_BINDING_CE20F5A16_PENDING_LOCAL_REVIEW"
  },
  "id_scheme": {
   "admission_unit_id": "<task>__s<start_seed> (roster start campaign_id)",
@@ -51,8 +96,8 @@
   "<sealed_label_trees_root>",
   "<shared_cache_root>",
   "per-attempt concrete roots and host paths",
-  "final Local -74 code tip and file digests",
-  "consumer file:line citations and integration tests"
+  "final exact JDL/job-file hash and live HTCondor match at launch",
+  "Local -74 addendum 5 baseline identity schema binding at the scoring join"
  ],
  "permitted_read_roots": [
   "/opt/r1/llama/bin/llama-server",
@@ -73,6 +118,7 @@
   "<launch_root>/<task>__s<start_seed>/<attempt_id>/evidence",
   "<launch_root>/<task>__s<start_seed>/<attempt_id>/refits"
  ],
+ "revision2_utc": "2026-12-19T06:24:31Z",
  "schema": "paperb_b4f_path_bindings/v1",
  "sealed_markers": [
   "sealed",

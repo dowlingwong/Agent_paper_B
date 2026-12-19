@@ -1,0 +1,56 @@
+{
+ "job": "760399.0",
+ "host": "slot1_15@c03-001-110.gridka.de",
+ "slot_id": "1",
+ "target_slot": null,
+ "started": {
+  "utc": "2026-12-19T06:23:02Z",
+  "job_status": "2",
+  "remote_host": "slot1_15@c03-001-110.gridka.de",
+  "remote_slot_id": "1",
+  "raw": "2 slot1_15@c03-001-110.gridka.de 1"
+ },
+ "pre_partitionable": [],
+ "rm_utc": "2026-12-19T06:23:02Z",
+ "rm_started_epoch": 1797661382.5665016,
+ "rm_returned_epoch": 1797661382.6013072,
+ "condor_rm_rc": 0,
+ "condor_rm_stdout": "Job 760399.0 marked for removal",
+ "condor_rm_stderr": "",
+ "released_epoch": 1797661383.3702545,
+ "released_utc": "2026-12-19T06:23:03Z",
+ "condor_rm_to_free_s": 0.8037528991699219,
+ "condor_rm_command_s": 0.0348055362701416,
+ "poll_checks": [
+  {
+   "t": 0.03,
+   "q": "3",
+   "target_present": false,
+   "part_cpus": null,
+   "dynamic_count": 0
+  },
+  {
+   "t": 0.29,
+   "q": "3",
+   "target_present": false,
+   "part_cpus": null,
+   "dynamic_count": 0
+  },
+  {
+   "t": 0.54,
+   "q": "3",
+   "target_present": false,
+   "part_cpus": null,
+   "dynamic_count": 0
+  },
+  {
+   "t": 0.8,
+   "q": "",
+   "target_present": false,
+   "part_cpus": null,
+   "dynamic_count": 0
+  }
+ ],
+ "n_poll_checks": 4,
+ "released_detected": true
+}
