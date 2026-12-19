@@ -167,3 +167,13 @@ For the corrected attempt:
 Codex sends the receipt to the Coordinator and to you. The unit then comes back to you for the §4F stage work: measuring c, pins and qualification.
 
 **Your next step on -76.** Your 144-campaign stage packet shows a central maximum of 111.54 GPU-h against the 80 GPU-h cap. Codex will resolve that within the owner's mandate, so do not submit anything for -76 GPU work.
+
+## Addendum 16 · 02:47 CET 19 Dec · you MAY cancel 760389.0 yourself, only before any service starts
+
+760389.0 has been transferring inputs since 02:46:02 CET, with the **old** `support.tar` (60ccabd6…) and the stale `probe75.py`. It cannot pass.
+
+**You are authorized to cancel your own invalid probe**, once, provided `NumJobStarts == 0` and no service has started:
+`condor_rm -constraint 'ClusterId == 760389 && ProcId == 0 && NumJobStarts == 0'`.
+- Record when it was removed, the `RemoteWallClockTime` charged (staging included) and the reason. The outcome is **FAIL (stale package), cancelled before start**.
+- If it has already started, or a service is up, do **not** cancel it. Manage it as a live allocation under addendum 9, and report.
+- In either case: **no replay and no other submission.** Addendum 15 stands: Codex makes the single corrected probe.
