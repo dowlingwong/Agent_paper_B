@@ -1,0 +1,24 @@
+{"digest": "98420d92a4a6ed6692ae7d4caa5195b09062eacc095b3d76a1cd504a12973127", "pid": 74832, "url": "http://127.0.0.1:63539", "version": "A5/c3_sidecar/v1/stub@0"}
+{
+  "all_status_200": true,
+  "body_truncation_4096": true,
+  "concurrent_pair": 2,
+  "contextoverflow_class": "ContextOverflow",
+  "exchange_records": 10,
+  "fallback_share_one_of_eight_gt_1pct": true,
+  "fixture_sha256": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+  "non200_fallback_body": "{\"error\": \"ValueError('STUB_FAILURE_MARKER_6')\"}",
+  "non200_fallback_class": "NonContextOverflowError",
+  "non200_fallback_status": 500,
+  "non200_no_retry_sixth_call": 6,
+  "placement_thread_ident_main": true,
+  "profiler_calls": 1,
+  "profiler_closed_before_start": true,
+  "replay75_sha256": "41682f96c1e4d90a6d205237889f796568c8d5901208bea3a56d87df9c79a84c",
+  "sequential_requests": 8,
+  "serving_profiler_used": false,
+  "serving_request_thread_different": true,
+  "sidecar_qual_sha256": "fb5d73675cc1dabe60bc95335e6b832392558e0d75110f237d2ec0dd20d6aa39",
+  "sidecar_state_source": "production serialize_view states (not T0 manager prompts)",
+  "status": "PASS"
+}

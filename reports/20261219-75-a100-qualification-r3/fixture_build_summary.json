@@ -1,0 +1,63 @@
+{
+  "d3_constants_sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+  "fixture_path": "/tmp/pbc-75-check-WePzKD/r3-build/replay_fixture.json",
+  "fixture_sha256": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+  "history_dropped": {
+    "digits_mlp__s104-trial-007": 0,
+    "digits_mlp__s114-trial-002": 0,
+    "openml_breast_w__s105-trial-011": 0,
+    "openml_breast_w__s105-trial-013": 0,
+    "openml_ionosphere__s103-trial-010": 0,
+    "openml_ionosphere__s103-trial-013": 0,
+    "tabular_mlp__s102-trial-007": 0,
+    "tabular_mlp__s102-trial-010": 0
+  },
+  "ledger_hashes": {
+    "digits_mlp__s104.jsonl": "1c598688f2a5cab152476080e58eb92344d6b877f07eb67dd1ebfbafc90e5d2c",
+    "digits_mlp__s114.jsonl": "03e7387884c13f3fbab0666758c73cb8af51ef7e0c432b3e99a3d96848f8c26c",
+    "openml_breast_w__s105.jsonl": "6e38b4593220cf806d91647f8f7118881d2340410e103744d50c68a914a1b6fb",
+    "openml_ionosphere__s103.jsonl": "249c64c96762355a3d0e28aa59bec23dc84683f05652dcc9f82912a65a8916ae",
+    "tabular_mlp__s102.jsonl": "42c3f16c2c129da5c6d58b166ba36bba53ef73ed9155d06280f7f7eaae4b5267"
+  },
+  "n_rows": 8,
+  "prompts_sha256": "70872a7702a36dc13b5612abd7a8580414f01c43bb8e19179942ca70a2ed510a",
+  "proposal_values": {
+    "digits_mlp__s104-trial-007": "Edit: ALPHA: 1e-4 -> 1e-5 (file train.py)\nEdited key is active for this node's model; numeric key\nActive configuration equals the incumbent: no; evaluated before in this campaign: no\nTimes this key was edited before: 2; same edit before: 0; reverses the last edit of this key: no",
+    "digits_mlp__s114-trial-002": "Edit: BATCH_SIZE: 64 -> 128 (file train.py)\nEdited key is active for this node's model; numeric key\nActive configuration equals the incumbent: no; evaluated before in this campaign: no\nTimes this key was edited before: 0; same edit before: 0; reverses the last edit of this key: no",
+    "openml_breast_w__s105-trial-011": "Edit: C: 0.3 -> 1.2 (file config.yaml)\nEdited key is active for this node's model; numeric key\nActive configuration equals the incumbent: no; evaluated before in this campaign: no\nTimes this key was edited before: 8; same edit before: 0; reverses the last edit of this key: no",
+    "openml_breast_w__s105-trial-013": "Edit: C: 0.3 -> 1.4 (file config.yaml)\nEdited key is active for this node's model; numeric key\nActive configuration equals the incumbent: no; evaluated before in this campaign: no\nTimes this key was edited before: 10; same edit before: 0; reverses the last edit of this key: no",
+    "openml_ionosphere__s103-trial-010": "Edit: max_iter: 2000 -> 3000 (file config.yaml)\nEdited key is active for this node's model; numeric key\nActive configuration equals the incumbent: no; evaluated before in this campaign: yes\nTimes this key was edited before: 3; same edit before: 2; reverses the last edit of this key: no",
+    "openml_ionosphere__s103-trial-013": "Edit: C: 1.0 -> 1.8 (file config.yaml)\nEdited key is active for this node's model; numeric key\nActive configuration equals the incumbent: no; evaluated before in this campaign: no\nTimes this key was edited before: 6; same edit before: 0; reverses the last edit of this key: no",
+    "tabular_mlp__s102-trial-007": "Edit: ALPHA: 1e-3 -> 1e-2 (file train.py)\nEdited key is active for this node's model; numeric key\nActive configuration equals the incumbent: no; evaluated before in this campaign: no\nTimes this key was edited before: 1; same edit before: 0; reverses the last edit of this key: no",
+    "tabular_mlp__s102-trial-010": "Edit: ALPHA: 1e-3 -> 1e-4 (file train.py)\nEdited key is active for this node's model; numeric key\nActive configuration equals the incumbent: no; evaluated before in this campaign: yes\nTimes this key was edited before: 2; same edit before: 0; reverses the last edit of this key: no"
+  },
+  "schema": "pbc_4f_a100_qualification_fixture_preflight/v1",
+  "seed": 20261219,
+  "selected_trial_ids": [
+    "digits_mlp__s114-trial-002",
+    "digits_mlp__s104-trial-007",
+    "openml_breast_w__s105-trial-011",
+    "openml_breast_w__s105-trial-013",
+    "openml_ionosphere__s103-trial-010",
+    "openml_ionosphere__s103-trial-013",
+    "tabular_mlp__s102-trial-007",
+    "tabular_mlp__s102-trial-010"
+  ],
+  "start_files_sha256": "6b9b51fcecf687d9693d49e133346438761416a535bbe08e9a97a156772da5fa",
+  "state_tokens": {
+    "all_le_1024": true,
+    "max": 450,
+    "min": 188,
+    "per_row": {
+      "digits_mlp__s104-trial-007": 308,
+      "digits_mlp__s114-trial-002": 188,
+      "openml_breast_w__s105-trial-011": 395,
+      "openml_breast_w__s105-trial-013": 443,
+      "openml_ionosphere__s103-trial-010": 368,
+      "openml_ionosphere__s103-trial-013": 450,
+      "tabular_mlp__s102-trial-007": 306,
+      "tabular_mlp__s102-trial-010": 380
+    }
+  },
+  "status": "PASS"
+}
