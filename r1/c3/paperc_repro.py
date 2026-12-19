@@ -740,6 +740,13 @@ def evaluate_core(profiles, cues, margins, margin_js, budgets, c_values, betas,
         G_fit_all = F(fitted_res["all"]["G"])
         def ratio(num, den):
             return fs(num / den) if den > 0 else "undefined"
+        ordering_all = {
+            "G_full": fs(G_full_all),
+            "G_obs": fs(G_obs_all),
+            "G_fit_mean": fs(G_fit_all),
+            "G_full_ge_G_obs": G_full_all >= G_obs_all,
+            "G_obs_ge_max0_G_fit": G_obs_all >= max(F(0), G_fit_all),
+        }
         identity_resid = {}
         for gname in ("all", "single", "opposing", "null"):
             vals = {}
@@ -770,6 +777,7 @@ def evaluate_core(profiles, cues, margins, margin_js, budgets, c_values, betas,
                 "fitted_count_total_mean": fitted_res["all"]["count_total_mean"],
                 "fitted_mass_total_mean": fitted_res["all"]["mass_total_mean"],
                 "group_masses_full": {g: full_res[g]["mass_total"] for g in GROUPS},
+                "mixture_ordering_all": ordering_all,
             },
         }
     return {

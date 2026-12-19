@@ -123,9 +123,12 @@ def test_toy_full_evaluation_identities_and_partitions():
             for gname in ("all", "single", "opposing", "null"):
                 for key in ("G", "B", "H", "M"):
                     assert level["rules"]["observable"][gname][key] == level["rules"]["full"][gname][key]
-        # ratios fields exist and are rational or undefined
+        # ratios fields exist and are rational or undefined; mixture ordering holds on all
         for key, val in level["ratios_all"].items():
             assert val == "undefined" or "/" in val
+        mo = level["checks"]["mixture_ordering_all"]
+        assert mo["G_full_ge_G_obs"] is True
+        assert mo["G_obs_ge_max0_G_fit"] is True
         # cancellation cells exist for null profile (C_t = 0)
         assert level["rules"]["full"]["null"]["counts"]["c_zero_cells"] > 0
 
