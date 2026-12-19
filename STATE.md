@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `-78` add. 8 (matched suite running) and add. 9 (pilot REVISE items) | accepted: … -73 Part 2, -74, -78 add. 6, -79 (review delivered: NOT ACCEPT, 5 findings) |
+| **Local** | `-74` add. 4 (bind N = 364, matched suite, final tip); `-79` add. 3 (check D.3c rev 4) | accepted: … -73 Part 2, -78 add. 8/9 (main 8c6c59df7), -79 add. 1 |
 | **Compute** | **`-63` first**; `-75` (H200 test) → `-76` (D.3c, Codex fix e5f6413b9); `-77` engineering run **operated by Codex** (addendum 4), pilot later back to Compute; Mac: `-69` add. 5; `-68` parked | accepted: … -63 first start, -67, -69 add. 4, -68 add. 4 |
 | **Writer** | idle (no open card) | accepted: … -24, -25 (Paper C fragment, research main d0316a5dd), -26 (manuscript main 4287bc499) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 05:41 — -75 r4 760398.0 PASS (613 s; §4F engineering 0.84/2.0 GPU-h): A100 configuration qualified; c = 0.0564276 GPU-h/campaign → N = 364 (frozen only via stage record). -75 addendum 24: Compute drafts §4F stage record (with D.3c guard lessons); local -74 addendum 4: bind N, matched suite, final tip. Local -78 addenda 8/9 accepted (395783f8d; matched suite 0 new IDs) → research main 8c6c59df7 (D8 ok); SGD-DL pilot stage resubmitted to Science (2977e475…). Compute -76 revision 4 delivered (d07dd849f) → local -79 addendum 3. -63 04:39Z: 205 attempts, 68 pairs, 12.307 pair-h.** Handled tips: compute 1322d350b, local b9c579724, writer f9eeda895, infra 701f82778.
 
 **19 Dec 05:17 — Science D.3c r3 REVISE (eaadc5e2…; ruling filed): per-unit cap must be enforced/task-feasible plus independent bounded lease release; verifiable pin/deployment/path extracts and campaign/attempt isolation integrated into actual consumers; storage incl. partial audits and pre-attempt space check. -76 addendum 12 (with add. 11 → revision 4); local -79 addendum 3 to check after.** Handled tips unchanged.
 

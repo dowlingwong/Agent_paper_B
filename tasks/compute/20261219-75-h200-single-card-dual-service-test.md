@@ -345,3 +345,51 @@ The stub checks so far exercised pieces, not the complete orchestration. This ma
 - charged in full, within the 1.3303 GPU-h.
 
 Report the job ID, then PASS or FAIL. A FAIL is not retried. If the rehearsal fails, fix it and rehearse again on CPU; that costs nothing. A failure of a kind the rehearsal could not have caught goes to the Coordinator with a root-cause note.
+
+## Addendum 24 · 05:41 CET 19 Dec · r4 PASS accepted; c and N; draft the §4F stage record (CPU only)
+
+**The r4 PASS is accepted** (df592addc). The A100 configuration on `c03-001-175` is now qualified. The evidence:
+- all phases real;
+- 50/50 HTTP 200, 0 fallbacks;
+- proposer matching 16/16, sidecar matching 16/16, decisions 16/16, with bit-identical ledgers in both orders;
+- all 4.24e9 parameters on `cuda:0`;
+- a co-resident peak of 30,709 MiB.
+
+**Charge:** 613 s. The §4F engineering ledger now stands at 3,024 s = **0.84 of 2.0 GPU-h**. The rest of that allowance is not to be spent without a card.
+
+**c and N** (the pre-declared formula, Science design v2):
+- **c** = 0.056427638043637596 GPU-h per campaign;
+- **N** = 7 × min(52, floor(260 / (30.8 c))) = 7 × 52 = **364 starts**, i.e. 1,456 campaigns;
+- projected 82.16 GPU-h against the 260 GPU-h campaign budget.
+
+These two numbers become frozen **only through the stage record, before any exposure**.
+
+**Now draft the §4F stage record** at `reports/20261219-4f-stage-record/` on `coord/compute`. CPU only; no lease, campaign or GPU.
+1. **Freeze** c, N = 364, the starts 11,300,001–11,300,364 and the audit seeds 11,400,001–11,403,640, with equal starts per task (52 per task) and a balanced arm order, together with the r4 evidence hashes and the full configuration pins:
+   - the image;
+   - llama.cpp 620d2225c and its binaries;
+   - bundle v3;
+   - the 14 model hashes;
+   - the host, slot and GPU model.
+2. **Execution plan:**
+   - HTCondor job granularity, i.e. how many campaigns per job;
+   - the submission and journal rule;
+   - one attempt per unit; infrastructure recovery only for independently confirmed losses;
+   - `max_retries=0`;
+   - the stall and STOP rules;
+   - placement and the co-resident order.
+3. **Apply the D.3c lessons from the start** (Science r3 on -76):
+   - an **enforced per-unit interruption cap**, with feasible admission per task;
+   - **independent bounded lease release** if the watchdog stalls, with the detection latency stated;
+   - an **uncapped actual-cost ledger** alongside the clamped charge;
+   - audit isolation **bound to campaign and attempt** and integrated at the actual consumers;
+   - storage that includes partial audits, with a **space check before each attempt**.
+
+   Reuse the `-76` rev 4 guard modules where they fit.
+4. **Audit plan:** ten audit seeds per start, the audit budget and its accounting, and how the audits are kept apart from the search.
+5. **Bindings and release:**
+   - **Code binding:** Local's -74 implementation, to be finalised under -74 addendum 4. Leave a placeholder for the tip.
+   - **Cleared extracts** (≤ 40 KB each) of the pin map, the deployment index and the path bindings.
+   - **Publication order:** raw outputs, then Coordinator recomputation, then one Science result verdict, then Writer.
+
+**Report**, then stop. The Coordinator submits the stage to Science once Local's -74 tip is final.

@@ -17,3 +17,24 @@ Design accepted (draft only; launch needs the stage ACCEPT and PLAN). **N = 7 ×
 ## Addendum 3 · 02:08 CET 19 Dec · run -78 pilot preparation concurrently
 
 In the same round as -74, also do -78: review Codex's restoration code (821ad18f5) and draft the 64-root development pilot logic and stage request inputs. If one has to wait (e.g. a test run), work on the other. Report both; -74 first in the report.
+
+## Addendum 4 · 05:41 CET 19 Dec · c is qualified; bind N = 364 and make the -74 tip final
+
+Compute's r4 qualification PASSed (`coord/compute` df592addc): c = 0.056427638043637596 GPU-h per campaign, so **N = 7 × 52 = 364**.
+
+**Make the code ready for the stage (Mac CPU):**
+1. **Bind N = 364.**
+   - starts 11,300,001–11,300,364;
+   - audit seeds 11,400,001–11,403,640;
+   - 52 starts per task;
+   - a balanced arm order.
+
+   Bind N as a **constant checked against the stage record**, not as a free parameter. Add a test that the roster, the seed blocks and the disjointness checks (registry, configuration, exposure) all hold at N = 364.
+2. **Fix the minor from your -74 report.** The engineering `epoch()` raises on divergence. If the §4F production path can reach it, make the production path assign the scientific failure value and record the trigger, as in the pilot logic. If it cannot, say so with file:line.
+3. **Checks before launch** (Science design v2): source-only refit lineage, frozen policy identities, task scales and scoring rules. List each with the test that covers it.
+4. **Tests.**
+   - Run the affected tests first.
+   - Then run **one matched full suite**, final tip against base, with the same interpreter, flags and skips as -78 addendum 8. The result must be zero new FAILED or ERROR IDs. Run the torch modules under `hupdate`.
+5. **Report** the final tip and its stage-inputs digest.
+
+**Order.** This comes **first**. Do -79 addendum 3 (checking D.3c revision 4) while the full suite runs; D.3c is blocked on TASL-2 anyway.
