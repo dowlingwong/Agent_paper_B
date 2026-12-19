@@ -187,3 +187,35 @@ Codex submitted **attempt c = 760390.0** exactly once, at 01:53:31 UTC on deepth
 - 3,600 s reserved; replay disabled; bundle v3 with all its guards; live reverse analysis 1/1.
 
 Codex monitors the job and posts the terminal receipt. Your -75 submission right stays suspended; you do not touch 760390.0. After the receipt the unit returns to you for c, the pins and the qualification.
+
+## Addendum 18 · 03:01 CET 19 Dec · attempt c PASS; your submission right is restored; next is the qualification and timing of addendum 2
+
+**Attempt c, as reported by Codex.** 760390.0 PASSED. It ended at 02:00:00 UTC with JobStatus 4, exit 0, one start and its slot released.
+- **Charge:** 369 s including staging. The §4F engineering total is 1,107 s = 0.3075 GPU-h, leaving **1.6925 GPU-h**.
+- **Memory:** on the 40 GB A100 the synthetic dual service peaked at 30,487 MiB, with 9,978 MiB free; baseline and teardown were 4 MiB.
+- **Responses:** all 8 validated, including the concurrent pair.
+- **Startup:** Gemma 10.805 s, Kev 41.062 s.
+
+Codex posts the detailed receipt on `coord/infra` and releases -75 to you. Once that release is posted, **your -75 submission right is restored**, and you again submit as the only submitter.
+
+**Limit.** This short synthetic probe is a scheduler, memory and wiring check only. **It is neither the configuration qualification nor a measurement of c.**
+
+**Next, inside the 1.6925 GPU-h engineering remainder: the addendum 2 qualification on this same A100 configuration.** The configuration is TOpAS c03-001-175, the A100-PCIE-40GB, the multiarch build 620d2225c and bundle v3. Do not mix in another configuration.
+1. **Before any measurement, pre-specify on `coord/compute`:**
+   - the representative cleared timing workloads (cleared replays only; no §4A or §4F campaign outcome);
+   - the arm weights for K, P, L and X, and the chargeable overheads (staging and startup);
+   - the forecast tolerances and the pass rules.
+2. **Run the cleared replays across all four arms and both orders,** isolated and co-resident on the one card, under memory and request limits. Check:
+   - matched proposer behaviour;
+   - forecasts within the fixed tolerances;
+   - **identical discrete decisions and ledger transitions**;
+   - isolation, containment, termination and accounting;
+   - no fallback.
+3. **Measure c** in qualified GPU-h per campaign on this configuration, and report N = 7 × min(52, ⌊260/(30.8 c)⌋). N is frozen only through the stage record, before exposure.
+
+**Rules for the run:**
+- **Submissions:** each submission is journalled first; one attempt per unit; no automatic retries; every FAIL recorded.
+- **Job guards:** apply the addendum 9 fail-closed GPU guard, the single output directory and `Popen.poll()`.
+- **Budget:** live accounting against 1.6925 GPU-h; stop admitting work when the next unit plus recovery does not fit.
+
+Report each job ID as you submit it.
