@@ -1,0 +1,56 @@
+.F......F............................................................... [ 46%]
+...............................F...............F...................F.... [ 93%]
+.F........                                                               [100%]
+=================================== FAILURES ===================================
+_ test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint _
+r1/tests/test_b4f.py:215: in test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint
+    assert out["missingness"]["by_arm"]["K"] == 1
+E   assert 14 == 1
+__________ test_analysis_primary_references_position_and_missingness ___________
+r1/tests/test_b4f.py:513: in test_analysis_primary_references_position_and_missingness
+    assert primary["status"] == "OK" and primary["estimable"] is True
+E   AssertionError: assert ('MISSING_ENDPOINT' == 'OK'
+E     
+E     - OK
+E     + MISSING_ENDPOINT)
+_ test_always_passing_probe_plus_real_failure_after_fit_is_not_environment_refusal _
+r1/tests/test_local_80_addendum_10_b4f_attack.py:281: in test_always_passing_probe_plus_real_failure_after_fit_is_not_environment_refusal
+    assert len(charged) == 1, "the real post-probe failure must follow its charged fit"
+E   AssertionError: the real post-probe failure must follow its charged fit
+E   assert 0 == 1
+E    +  where 0 = len([])
+_____________ test_pinned_identity_file_hash_matches_stage_record ______________
+r1/tests/test_local_80_addendum_12_b4f_attack.py:185: in test_pinned_identity_file_hash_matches_stage_record
+    assert BR.PINNED_EXECUTOR_MODULE_SHA256 == expected == actual
+E   AssertionError: assert 'b79a38118888...9539663958adb' == '23c459f25aa2...37e293ec7b2cd'
+E     
+E     - 23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd
+E     + b79a3811888816b7269a16b74de9fbc0302b9de5159507288c09539663958adb
+_______ test_arm_terminal_entries_marks_nonfinite_task_metric_divergent ________
+r1/tests/test_local_80_addendum_8_b4f_attack.py:144: in test_arm_terminal_entries_marks_nonfinite_task_metric_divergent
+    entries = E._arm_terminal_entries(ledger, campaign_id="b4f:K:u", attempt_id="u__a01")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_executor.py:530: in _arm_terminal_entries
+    raise B4FExecutorError("KEPT without finite executed primary metric")
+E   r1.c3.b4f_executor.B4FExecutorError: KEPT without finite executed primary metric
+_______ test_audit_executor_charges_durable_guard_per_fit_via_audit_fit ________
+r1/tests/test_local_80_addendum_8_b4f_attack.py:291: in test_audit_executor_charges_durable_guard_per_fit_via_audit_fit
+    assert len(charged) == 50, (
+E   AssertionError: the runner-supplied audit_fit callback must charge the durable B4FAuditGuard before/at each fit; got 0 calls for unknown fits
+E   assert 0 == 50
+E    +  where 0 = len([])
+=============================== warnings summary ===============================
+r1/tests/test_b4f_endpoint.py: 124 warnings
+r1/tests/test_b4f_executor.py: 160 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-w-20261215T190424Z/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=64910) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED r1/tests/test_b4f.py::test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint
+FAILED r1/tests/test_b4f.py::test_analysis_primary_references_position_and_missingness
+FAILED r1/tests/test_local_80_addendum_10_b4f_attack.py::test_always_passing_probe_plus_real_failure_after_fit_is_not_environment_refusal
+FAILED r1/tests/test_local_80_addendum_12_b4f_attack.py::test_pinned_identity_file_hash_matches_stage_record
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_arm_terminal_entries_marks_nonfinite_task_metric_divergent
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_audit_executor_charges_durable_guard_per_fit_via_audit_fit
+6 failed, 148 passed, 284 warnings in 14.33s

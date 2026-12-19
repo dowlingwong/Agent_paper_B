@@ -1,0 +1,354 @@
+{
+  "task": "compute/20261219-75 addenda 45 and 48",
+  "record_revision": "8e",
+  "status": "HOLD",
+  "effective_binding": {
+    "accepted_base_commit": "d008d6b11eab155afb892293655519734c19b988",
+    "active_commit": "05c32619037954906b051e211b664985bcca7269",
+    "branch": "compute-20261219-75-b4f-launch-binding",
+    "canonical_modules": {
+      "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+      "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
+    },
+    "code_files": {
+      "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
+      "r1/c3/b4f_analysis.py": "711f433a89e00abdc9b32db4a76c137642950780584808aa51388449a9bbad1d",
+      "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
+      "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
+      "r1/c3/b4f_executor.py": "b79a3811888816b7269a16b74de9fbc0302b9de5159507288c09539663958adb",
+      "r1/c3/b4f_guards.py": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263",
+      "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
+      "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
+      "r1/c3/b4f_runner.py": "ccca8fb94629d2b16fb1dddb8e92af3209e2bcaef8c67e9e8702546bd0f8b260",
+      "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+      "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+      "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
+      "r1/tests/test_b4f_contracts.py": "9ff84842f9dd5ad9f78896166015e2059f9b37a1382f3c73be049cc5a1622f58",
+      "r1/tests/test_b4f_executor.py": "1f52159719c71f599fc4aea87ff31eed16a190393d30da2779d3d48c70156ba7",
+      "r1/tests/test_b4f_launch_binding.py": "55c2562aff80a3be7370f2eb830e3ae114fa33532a9b58c1396450912e66ba1e",
+      "r1/tests/test_b4f_launch_binding_attack.py": "78f8717ed914b380d940deca56972d1aa387eb9f8833bbbc1754d73f947b55da",
+      "r1/tests/test_b4f_launch_binding_joint_attack.py": "6d970bc3f8dd9f21dc5579ae9513ecfb45c6e496e91def6f82fd028a6418416d",
+      "r1/tests/test_bc_lease_guard.py": "2cc617ac57069a085f2503d9c90c3bb8c98e3ec6724535ad4193599157bca1f7",
+      "tools/b4f_job_wrapper.py": "d0ae4a470d1840f3d2a5fcb5037f0728c0d526c197a240e671480c782a4f7491",
+      "tools/b4f_submit_deadman.py": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419",
+      "r1/tests/test_b4f_endpoint.py": "1a028952955af1cf2c31941db4d79829fa2eef11d63b592ce22aac20f0a82463"
+    },
+    "harness": {
+      "commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+      "note": "pinned released harness checkout used by the executor (harness_pin 9bb416805)",
+      "sha256": "c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc"
+    },
+    "local_code_base": "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670",
+    "local_contract_commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+    "stage_inputs": {
+      "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
+      "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
+      "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
+    },
+    "supersession_chain": [
+      {
+        "commit": "04414f9f0b75d3101dfb0f8ca30655340cc48c24",
+        "order": 1,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 25 part 2: §4F launch binding draft (budget/deadman/storage guards wired into runner and job wrapper; 8 integration tests)"
+      },
+      {
+        "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+        "order": 2,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 26 prep: §4F consumer isolation, enforced refit/audit/campaign limits, storage copy checks; 14 integration tests"
+      },
+      {
+        "commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+        "order": 3,
+        "status": "intermediate",
+        "subject": "local/20261219-74 add. 5: exposure/refit/identity/routing/fallback/proposer-reset and shared-baseline contracts"
+      },
+      {
+        "commit": "46eb604328dea08f111faba172193af966d1f3bd",
+        "order": 4,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 27: one canonical d3c_audit_isolation.py (f7468b4f; union with final_outcome guard), consumer docstring bound, 15 affected tests"
+      },
+      {
+        "commit": "63ee91317f232dea7c2a6d24f6dfb4bd2c055b65",
+        "order": 5,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 28: merge Local -74 add. 5 contracts (3083cd6b9) into launch binding"
+      },
+      {
+        "commit": "e2055be4b492614126e50793632cc440647ab339",
+        "order": 6,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 28: fix Local -80 findings 1-6 (bounded release/deadman, acquisition-to-release STOP+release, cumulative S/recovery, baseline+cross-arm isolation, required copy/retained storage, per-start audit limits wired); 56 tests incl 19 Local attack tests"
+      },
+      {
+        "commit": "7fed2f89b9504c677c88d470f929b232c4f20d08",
+        "order": 7,
+        "status": "intermediate",
+        "subject": "local/20261219-80 add. 1: joint root-cause §4F cross-port attack tests (5 failing repros + 3 passing checks)"
+      },
+      {
+        "commit": "67332552d2f2adb08205325afd50fef9b5962c59",
+        "order": 8,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 29: canonical bc_lease_guard for §4F release/deadman/admission/ledger/recovery; cross-arm directory containment; 75 tests"
+      },
+      {
+        "commit": "84184b7372c0624f54577882c849bef0f6874ee2",
+        "order": 9,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 30: sync canonical bc_lease_guard with D.3c tip; ledger error reason and unconfirmed-settle guard"
+      },
+      {
+        "commit": "d008d6b11eab155afb892293655519734c19b988",
+        "order": 10,
+        "status": "accepted_base",
+        "subject": "compute/20261219-75 add. 31: Local -80 add. 2 four residual blockers (structural cross-arm claim, charged ledger fallback parameter, poll-bound validation, 79 tests)"
+      },
+      {
+        "commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
+        "order": 11,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 30/30a: §4F requires uncapped actual spend, fresh single-use reconciliation on reload, Q reservations, hard scheduler limit and callback-independent unconfirmed charge bound"
+      },
+      {
+        "commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+        "order": 12,
+        "status": "superseded",
+        "subject": "compute/20261219-75 add. 31: refuse stray mark_release_unconfirmed unless unit_id matches active unit"
+      },
+      {
+        "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+        "order": 13,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 32: durable refit/audit consumption records and order-0 loaded-weight gate"
+      },
+      {
+        "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+        "order": 14,
+        "status": "intermediate",
+        "subject": "compute 75 add. 33: scheduler bound 3,599 s (charge bound 3,660 s); hold-based evidence preservation notes"
+      },
+      {
+        "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+        "order": 15,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 34: implement §4F arm/audit executors on released D3/§4A machinery; E2E CPU fixture"
+      },
+      {
+        "commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+        "order": 16,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 34a: fold Local add.6 B1-B5/M1-M2 (strict order gate, orphan scan, stage-wide audit retry, seeds required, durable roots, identity digests)"
+      },
+      {
+        "commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+        "order": 17,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 37: close Local -80 add. 8 executor blockers B1-B10, M1; E2E covers MLP and OpenML metrics"
+      },
+      {
+        "commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
+        "order": 18,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 38: require launch executor_config and bound production audit environment probe (M1, B9)"
+      },
+      {
+        "commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+        "order": 19,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 39: resolve and pin every launch-path module:name hook at binding validation"
+      },
+      {
+        "commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
+        "order": 20,
+        "status": "intermediate",
+        "subject": "compute/20261219-75 add. 40: bind launch hooks once into immutable BoundLaunch; pin or refuse"
+      },
+      {
+        "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+        "order": 21,
+        "status": "superseded",
+        "subject": "compute/20261219-75 add. 41: freeze hook identities; pin production audit runner default"
+      },
+      {
+        "commit": "05c32619037954906b051e211b664985bcca7269",
+        "order": 22,
+        "status": "active candidate",
+        "subject": "endpoint validity"
+      }
+    ],
+    "supersession_statement": "8e governs candidate code. Historical packet through 8d, A100 deployment, N and old c are evidence only. No qualified Ada pins or roster yet."
+  },
+  "prediction_r3": [
+    "0436ce449faf7a744b660c8a7ee7461521e58d92:reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
+    "282da3cb4465d95ccab23bea0f21b56fea30d579:docs/r1/reports/b4f_20261219/PREDICTION_AND_ANALYSIS.md"
+  ],
+  "prediction_sha256": "78d5ccb3760ccbc856f146a1d757023b607a1614b17c2f56730031f44569ed6c",
+  "prediction_r4_pending": true,
+  "superseded_prediction": "66df1d17f876e3caa2c60716ca5dfcf61b2d7660e066e4ab49801eefba9d5db2",
+  "permitted_operations_and_seals": {
+    "forbidden_until_all_units_terminal_and_sealed": [
+      "campaign outcomes",
+      "audit values",
+      "contrast means/signs/intervals"
+    ],
+    "order": [
+      "refit K then refit P (one-time, durable consumption before each)",
+      "pre-campaign loaded-weight gate before any order-0 campaign (separate from blind checkpoint)",
+      "order-0 four search campaigns only, then blind technical checkpoint",
+      "for every start: search -> seal -> publish forecast/ledger hashes on coord/compute -> single-use audit -> publish audit seal",
+      "after all units terminal: raw evidence -> Coordinator independent scoring -> one Science result verdict -> Writer"
+    ],
+    "permitted_reads_during_run": [
+      "status",
+      "counts",
+      "pair checks",
+      "fallback counts and denominators",
+      "charges",
+      "digests",
+      "copy verification",
+      "STOP records"
+    ],
+    "recovery_and_retries": {
+      "audit_retry": "single stage-wide R1-BC-CPU-ADMISSION-RETRY only after proven environment refusal before any fit or label read",
+      "max_retries": 0,
+      "refits": "one attempt each; never recovered/repeated",
+      "search_recovery": "zero-exposure admission failure only; at most one per start; fresh directory; charged; no recovery after exposure"
+    },
+    "required_before_any_launch": [
+      "Science ACCEPT of stage and qualification protocol",
+      "PLAN row on research main",
+      "Coordinator technical acceptance/publication",
+      "reviewed launch binding and live authority/host/lease checks",
+      "-63/§4A priority respected"
+    ],
+    "sealed_inputs": [
+      "test/evaluation partitions remain sealed until release row; no test/eval read in this stage",
+      "prior/foreign campaign and audit roots refused by isolation guard"
+    ],
+    "status": "§4F remains stage-level tier 3 evidence; this manifest is CPU-only preparation and grants no launch, GPU lease, model call, data read, retry, release or publication",
+    "stop_rules": "all stage STOPs preserved; pin/model/image/binary/bundle/fixture/argv/code mismatch, GPU/memory/foreign process failure, fallback >1% or non-ContextOverflow error, proposer non-200, missing/ambiguous job state, duplicate charge, unreconciled accounting, cap/stale telemetry, storage refusal, sealed/test access or unexpected file, policy identity stop, signed STOP/hold, any authority/pause/holder change",
+    "reporting": "Report every task, start, arm and attempt including agreements, legitimate cap stops, divergences, failures, missingness and charges. Report coverage, censoring, fallbacks and denominators, paired per-task gains scaled once by frozen sigma, equal-task K minus P, descriptive stratified paired 95% t interval with Satterthwaite df, boundary-inclusive classifications against zero and +0.20 separately, all five descriptive references and actionable disagreements on matched histories. No primary interpretation with missing or degenerate endpoints. No resizing, confirmation, equivalence, unseen-task or unseen-edit claim.",
+    "publication": "Only technical records, hashes and seals to coord/compute during execution. After complete sealing and authorized release, independent Coordinator scoring, one Science result verdict, then only cleared tables and interpretations to Writer. Coordinator alone publishes to main. No raw private traces, test labels or protected inputs.",
+    "reads": "Preparation only now. On exact future release, listed technical reads only until every unit terminal and sealed. Qualification timings and charges only. Scoring-only joins after the specified release. No scientific reads from partial results."
+  },
+  "remaining_allowances": {
+    "effective_file": "reports/20261219-4f-remaining-allowances.json",
+    "effective_sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4",
+    "ledger": {
+      "generated_utc": "2026-12-19T13:55:24Z",
+      "ledger_source": "durable reconciled ledger at stage record revision 5; no §4F launch or attempt exists, no outstanding Q, no attempt directories",
+      "notes": [
+        "search caps per campaign: 20 runs, 80 manager calls, 80 forecasts (enforced by B4FCampaignLimits); 1,456 campaigns = 364 starts x 4 arms",
+        "refits K and P are consumed one-time operations; no recovery or repeat",
+        "audit retry (R1-BC-CPU-ADMISSION-RETRY) is one stage-wide reserved second start for an audit unit only, never after a fit or label access",
+        "recovery (search) only for zero-exposure admission failure: at most one per start, charged in full, reserved by R; none after exposure",
+        "engineering 2.0 GPU-h: 0.84 spent (r4 PASS 613 s), 1.16 remaining, closed for the stage",
+        "single regenerated remaining-allowances file for revision 5; supersedes digests 2c3cfd7d (revision 4) and 4d0cfe59 (revision 4a)"
+      ],
+      "reconciled": {
+        "B_gpu_h": 260.0,
+        "Q_gpu_h": 0.0,
+        "S_gpu_h": 0.0,
+        "allow_charged_fallback": false,
+        "attempt_directories": 0,
+        "attempts_reconciled": 0,
+        "unreconciled_or_ambiguous": 0
+      },
+      "rows": {
+        "audit": {
+          "admission_retry_allowance": {
+            "cap": 1,
+            "remaining": 1,
+            "scope": "stage-wide audit CPU admission only",
+            "spent": 0
+          },
+          "cpu_h": {
+            "cap": 48.0,
+            "remaining": 48.0,
+            "spent": 0.0
+          },
+          "fits_per_start": 50,
+          "fits_total": {
+            "cap": 18200,
+            "remaining": 18200,
+            "spent": 0
+          }
+        },
+        "engineering": {
+          "closed_for_stage": true,
+          "gpu_h": {
+            "cap": 2.0,
+            "remaining": 1.16,
+            "spent": 0.84
+          }
+        },
+        "recovery": {
+          "H_gpu_h": 0.016666666666666666,
+          "admission_reserve_gpu_h": 2.0166666666666666,
+          "audit_fits_spent": 0,
+          "max_recovery_per_start": 1,
+          "recoveries_spent": 0,
+          "reserve_R_gpu_h": 1.0
+        },
+        "refits": {
+          "attempts_each": {
+            "cap": 1,
+            "remaining": 1,
+            "spent": 0
+          },
+          "gpu_h": {
+            "cap": 2.0,
+            "remaining": 2.0,
+            "spent": 0.0
+          },
+          "ids": [
+            "K",
+            "P"
+          ]
+        },
+        "search": {
+          "campaign_gpu_h": {
+            "cap": 260.0,
+            "remaining": 260.0,
+            "reserved": 0.0,
+            "spent": 0.0
+          },
+          "campaigns": {
+            "cap": 1456,
+            "remaining": 1456,
+            "spent": 0
+          },
+          "per_campaign_caps": {
+            "forecasts": 80,
+            "manager_calls": 80,
+            "runs": 20
+          },
+          "starts": {
+            "cap": 364,
+            "remaining": 364,
+            "spent": 0
+          }
+        }
+      },
+      "schema": "paperb_b4f_remaining_allowances/v1"
+    },
+    "resolves_conflict": {
+      "reason": "Both are withdrawn; the single regenerated file cd9c5f7e... from the reconciled ledger is the only effective allowances file, carried unchanged from revision 5 through revision 8d.",
+      "withdrawn_2c3cfd7d0fe0959ed413b73e95bfcf771080b79620a02986b2713e8ddab77a7f": "revision-4 remaining-allowances file (ledger_source revision 4)",
+      "withdrawn_4d0cfe59ec034fc5b6c70c3fd47a151f5e6da6759c925ed7dd183f7a64898e97": "revision-4a regenerated file (ledger_source revision 4a)"
+    }
+  },
+  "receipts": {
+    "20261219-75-addendum-48/local-attack-hashes.txt": "474619b4bbc1c11f441f455f1fd986575cf0d5846aac584fedeac55669864832",
+    "20261219-75-addendum-48/search_divergence_quote.md": "a309ef5881494ea83f0134648ee3498a764c39484bb3a1ca4d6847c36962beba",
+    "20261219-75-addendum-48/verify_packet.py": "a17675d124936e611c066d7a5c55897a644c053e817d9316b5080b74f4fc6fbc",
+    "20261219-75-addendum-48/affected.log": "73cc6ed30f3dd1e36d28f8895fd9f204c383ac9fca7e13fb1f5cb082d491ba94",
+    "20261219-4f-stage-record-r8d.json": "3a2d6453eaa01cfc62d172b219874774fee61a9f5a24b2d83c1a19ec1f4a2383",
+    "20261219-4f-effective-stage-manifest.json": "6716e298837e1ba34b7b9c34df3e360ef304b4bfd3e0c68d5f3007a1ef07b8bb",
+    "20261219-75-addendum-45.md": "1b4e0299c3906f37cf7538a4bceec00a9ca9a8387f99bb1e416852adeca12c44"
+  },
+  "conditions": "Stage r5 REVISE. Rebind prediction r4, update tests by decision, Local attack review and final matched full suite, Ada qualification and distinct loaded K/P refit receipts, fresh balances, single-use checks, lease and deployment, revised roster and precision, Science ACCEPT, PLAN and technical checks. Engineering cap 7.146 GPU-h includes 0.84 spent. No exposure."
+}
