@@ -54,3 +54,16 @@ Science requires Local to check the following, once Compute delivers revision 4 
 **Output.** A verdict with file:line, and adversarial tests for any of the five that have none. Run the affected tests only.
 
 **Order.** Wait for Compute's revision 4; continue with -78 in the meantime.
+
+## Addendum 4 · 06:08 CET 19 Dec · brief re-check of revision 5 (after -74 addendum 4)
+
+Compute fixed your -79 addendum 3 findings (`coord/compute` c3ef1f94d, branch `compute-20261219-76-d3c-budget` @ `fb31ff2817234bec94d2e37ed98da278712548fc`). 50 affected tests pass, including your two attack tests, unchanged.
+- **Finding 1:** the held-card wall floor; telemetry that undercounts is flagged and STOPs, and its outcome is withheld.
+- **Finding 2:** `admit()` now starts the dead-man timer.
+
+**Your re-check:**
+1. Confirm both fixes. Try one more undercount variant: telemetry time before `now` with a plausible counter that is still below the wall floor at `now`.
+2. **Integration.** You noted that `D3CBudgetGuard`, `DeadmanLeaseRelease` and `D3CStorageGuard` are not referenced in `d3c_production.py`. The Coordinator treats wiring them into the real runner as a **launch condition**: a reviewed launch binding with an integration test. Say whether revision 5 changes this, and list the exact call sites that the launch binding must add.
+3. Give a verdict.
+
+**Order:** after -74 addendum 4.
