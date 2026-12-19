@@ -1210,3 +1210,30 @@ The ruling is `reports/20261219-sci-packets/BC_WIDE_CASE_ESTIMAND_R1_SCIENCE_RUL
 - the Mac suite 98017 matched comparison.
 
 No GPU work.
+
+## Addendum 66 · 23:33 CET 19 Dec 2026 · OWNER 23:32 CET: option (b) at 1,024, engineering cap 46.449445 GPU-h. Implement, freeze and resubmit 8h; direct launch after the checks
+
+**Owner decision** (`coordinator.md`, "Owner decision · 19 Dec 2026 23:32 CET"). This supersedes the conflicting earlier options and caps. **Acknowledge receipt in your next report.**
+- **Option (b).** At most **1,024 generated tokens per proposal**, for all four arms. Matched settings and the 20/80/80 limits are unchanged. A length stop counts as an invalid call: no partial edit, no worker and no free retry. Claims are scoped to this proposer, per `reports/20261219-sci-packets/BC_WIDE_CASE_ESTIMAND_R1_SCIENCE_RULING.md`. The conformance-only 128 cap (option A, r6) still applies to the conformance calls. 4,096 stays for refits and the controller wherever the frozen design says so. **Show every place the 1,024 applies.**
+- **Cap.** The §4F engineering GPU total is **46.449445 GPU-h**. It includes the earlier spend (3,024 s), the calibration, rehearsals and qualification, across all cards. Production 260 GPU-h, refits 2 GPU-h and audits 48 CPU-h stay separate and unchanged.
+
+**Do now, in parallel:**
+1. **Freeze before qualification or exposure.**
+   - **Prediction revision 5:** the option-(b) proposer condition and the estimand wording from the ruling (item 3). §3 binds the active analysis SHA-256 `526d2aec…`; verify the current bytes.
+   - The protocol, the request serialiser and server guard (1,024 enforced at serialisation and at admission), the length-stop handling, controller replay, recovery, snapshots, seals, terminal schemas, audit eligibility, scoring, the length and invalid denominators, and the fixtures. Bind them all in **stage record 8h r3**.
+   - Re-price every row with the (b) envelope (Y ≤ 81,920 per arm) under max(T, ceil) + 25. The total must fit within 46.449445.
+2. **Owner item 4 (logging):** actual token use, truncation rate and invalid-proposal rate per arm, with explicit denominators; blinding kept. Also prepare the procedure that **reports and freezes, before formal outcome exposure, the largest feasible balanced sample size** under the existing sizing rules from measured timing, together with an **expected-precision assessment from permitted inputs only**. No outcome-driven resizing.
+3. **Close the remaining 8h r2 items:**
+   - the refit freeze (items 2–3; Local -80 addendum 18 is reviewing the primitives);
+   - the calibration, reduced to what the (b) workload needs (item 5). First give the first eight inputs through 128 outputs within T = 339 for the 364 s row;
+   - the extracts and exposure checks (item 6);
+   - the matched suite with 0 new failing ids;
+   - containment proved per span.
+4. Deliver 8h r3 as cleared extracts of at most 60 KB each. The Coordinator then sends it to Science as the stage.
+
+**Launch.** After Science stage ACCEPT, PLAN, the Coordinator's technical acceptance and the resource checks, **launch directly** within the approved limits. No further owner confirmation is needed. Before each acquisition:
+- verify GPU 5's UUID, leases and every user's processes;
+- isolate children and monitor contention;
+- release only verified run-owned processes; the same UID or a lease never proves ownership.
+
+Protect §4A, the services, the relay, storage and all other users. Keep every STOP.

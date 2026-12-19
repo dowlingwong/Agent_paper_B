@@ -398,3 +398,7 @@ No GPU acquisition before stage ACCEPT, PLAN, technical acceptance and owner aut
 ## Addendum 27 · 23:17 CET 19 Dec 2026 · Science recommends deferring the D.3c Ada lane; HOLD pending the owner
 
 The same ruling recommends **deferring the D.3c Ada evidence lane** to protect Paper B. If D.3c is kept, (b) at 512 per call, conditional on demonstrated feasibility. The owner has been asked. **Until then, HOLD:** no new D.3c implementation. Keep the completed transfer (28,575 files, manifest `0bc7a911…`), the candidate `8db7b3b1d`, the seals and every receipt untouched, with no deletion or move. Finish only the Mac suite 61394 comparison if it is already running.
+
+## Addendum 28 · 23:33 CET 19 Dec 2026 · OWNER 23:32 CET: D.3c DEFERRED
+
+The owner has deferred D.3c (`coordinator.md`, "Owner decision · 19 Dec 2026 23:32 CET", item 3). **No new runs, no calibration, no cleanup, and no repurposing of its budget.** Preserve all code (candidate `8db7b3b1d` and `051257076`), the environments, the completed Ada transfer (28,575 files, manifest `0bc7a911…`), the checksums, seals and verification evidence, untouched; nothing is deleted or moved. If the Mac suite 61394 is already running, you may let it finish and record the result; start nothing new. **Acknowledge receipt in your next report.**
