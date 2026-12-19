@@ -28,11 +28,12 @@ TASKS = ("digits_mlp", "openml_breast_w", "openml_climate", "openml_credit_appro
          "openml_ionosphere", "openml_sonar", "tabular_mlp")
 ARMS = ("K", "P", "L", "X")
 EXPECTED_C = 0.056427638043637596
-NEW_COMMIT = "6c9fcd392e889aaab4976df0c01ae837f9520aad"
+NEW_COMMIT = "8be50642ebe94ae085bb98fb7caf1bd823c5c89d"
 R6_COMMIT = "2e2e192594552940fe8c163a8c39ad9066d5da04"
+R7_COMMIT = "6c9fcd392e889aaab4976df0c01ae837f9520aad"
 OLD_COMMIT = "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48"
-NEW_STATUS = "ACTIVE_LAUNCH_BINDING_6C9FCD392_EXECUTORS_BOUND_LOCAL_RECHECK_PENDING"
-NEW_LB_STATUS = "EXECUTORS_BOUND_D3_4A_MACHINERY_E2E_CPU_FIXTURE_PASS_LOCAL_RECHECK_PENDING"
+NEW_STATUS = "ACTIVE_LAUNCH_BINDING_8BE50642E_EXECUTORS_BOUND_ADD6_FOLDED_LOCAL_RECHECK_PENDING"
+NEW_LB_STATUS = "EXECUTORS_BOUND_ADD6_B1-B5-M1-M2_FIXED_86_AFFECTED_TESTS_LOCAL_RECHECK_PENDING"
 BASE_LOCAL = "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670"
 BASE_CONTRACTS = "3083cd6b96f2ee7c235a5989217c4d574f668a42"
 STAGE_INPUTS = {
@@ -44,19 +45,19 @@ LAUNCH_FILES = {
     "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
     "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
     "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
-    "r1/c3/b4f_guards.py": "a88e1bf1958e51eac29afc42f3250c572c24ec8712c377306a40503ddda3eeca",
-    "r1/c3/b4f_runner.py": "e5846d16c24edf6acc81f89ab514b68dd40d8fa4e065f35cb2da56a3c415a11c",
+    "r1/c3/b4f_guards.py": "65dcd3a046648db9633ae17cd94d817bacb3da43fb29a162737daadffe08f779",
+    "r1/c3/b4f_runner.py": "1b2e53cb0729b3deac395a652566c15ea06c5887f99667ab8be85e4e7a929aec",
     "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
     "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
     "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
     "r1/c3/b4f_executor.py": "77a155663e8ff4c64b75b25d1ebd7f2b6f1301d16ac8ac28fff9ecc78ad1efd3",
     "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
-    "tools/b4f_job_wrapper.py": "fa399d15275486ea89831f461e1526c4a2ab8cdfcfafa377449a220187a237ba",
+    "tools/b4f_job_wrapper.py": "a7bf2b480eaf50a3cc968362a86df2b5e825576a0f3662a00c4640dbf7e1288f",
     "tools/b4f_submit_deadman.py": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419",
     "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
     "r1/tests/test_b4f_contracts.py": "9ff84842f9dd5ad9f78896166015e2059f9b37a1382f3c73be049cc5a1622f58",
-    "r1/tests/test_b4f_launch_binding.py": "ee037669cdf84e1a5644ae2df748e30733463af09ee0b34bd6d757f10811af87",
-    "r1/tests/test_b4f_launch_binding_attack.py": "c509619dcbd83531b09d3e9f6df69ab886137ed5a0d43b2f4e1af8ee12c3cc88",
+    "r1/tests/test_b4f_launch_binding.py": "ada3a8a571c380d2c30b45f2eafe76c5813b4f4e74a01c20ce03247712a2255b",
+    "r1/tests/test_b4f_launch_binding_attack.py": "3d76ceef668fcb0176c8167fef98041e9a0e3df27e8f213ea28389c55f9d1cee",
     "r1/tests/test_b4f_launch_binding_joint_attack.py": "6d970bc3f8dd9f21dc5579ae9513ecfb45c6e496e91def6f82fd028a6418416d",
     "r1/tests/test_b4f_executor.py": "52eb17f908bf59599a2975623d94d1c35baee602af98b24cb5e74ddaebbce57f",
     "r1/tests/test_bc_lease_guard.py": "2cc617ac57069a085f2503d9c90c3bb8c98e3ec6724535ad4193599157bca1f7",
@@ -214,7 +215,7 @@ def main() -> int:
         "r1/c3/b4f_analysis.py", "r1/c3/b4f_pins.py", "r1/c3/b4f_roster.py", "r1/tests/test_b4f.py")}
     cb = pins["code_binding"]
     check("code_binding_active", cb["status"] == NEW_STATUS and
-          cb["record_revision"] == "7" and cb["current_commit"] == NEW_COMMIT and
+          cb["record_revision"] == "7a" and cb["current_commit"] == NEW_COMMIT and
           cb["final_tip"] == NEW_COMMIT and cb["local_code_base"] == BASE_LOCAL and
           cb["local_contract_base"] == BASE_CONTRACTS and cb["current_files"] == LOCAL_CODE_FILES)
     check("code_binding_stage_inputs", cb["stage_inputs"] == STAGE_INPUTS and pins["stage_inputs"] == STAGE_INPUTS)
@@ -225,7 +226,7 @@ def main() -> int:
           "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73")
     lb = cb["launch_binding"]
     check("code_binding_launch_binding", lb["branch"] == "compute-20261219-75-b4f-launch-binding" and
-          lb["commit"] == NEW_COMMIT and lb["parent"] == R6_COMMIT and
+          lb["commit"] == NEW_COMMIT and lb["parent"] == R7_COMMIT and
           lb["files"] == LAUNCH_FILES and lb["status"] == NEW_LB_STATUS)
     gb = cb["guard_binding"]
     orig62 = "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
@@ -321,7 +322,7 @@ def main() -> int:
     check("path_schema", pathb["schema"] == "paperb_b4f_path_bindings/v1")
     check("path_isolation_key", pathb["isolation_key"] == ["admission_unit_id", "campaign_id", "attempt_id"])
     cgc = pathb["consumer_guard_calls"]
-    check("path_consumer_binding", cgc["status"] == "BOUND_IN_LAUNCH_BINDING_6C9FCD392" and
+    check("path_consumer_binding", cgc["status"] == "BOUND_IN_LAUNCH_BINDING_8BE50642E" and
           cgc["guard_module"]["sha256"] == LAUNCH_FILES["r1/c3/d3c_audit_isolation.py"] and
           cgc["consumer_module"]["sha256"] == LAUNCH_FILES["r1/c3/b4f_consumers.py"] and
           cgc["consumer_module"]["commit"] == NEW_COMMIT and cgc["guard_module"]["commit"] == NEW_COMMIT and
@@ -572,11 +573,11 @@ def main() -> int:
         check(f"new_extract_exists:{label}", pth.is_file())
         check(f"new_extract_size:{label}", pth.stat().st_size <= 15000, pth.stat().st_size)
         ne = json.loads(pth.read_text()) if pth.is_file() else {}
-        check(f"new_extract_binding:{label}", ne.get("record_revision") == "7" and
+        check(f"new_extract_binding:{label}", ne.get("record_revision") == "7a" and
               ne.get("active_binding", {}).get("commit") == NEW_COMMIT and
               ne.get("active_binding", {}).get("stage_inputs") == STAGE_INPUTS and
               str(ne.get("schema", "")).startswith("paperb_b4f_clear_extract_"))
-    check("r5_code_binding_item3", cb["record_revision"] == "7" and
+    check("r5_code_binding_item3", cb["record_revision"] == "7a" and
           cb.get("item3_consumption_and_weight_gate", {}).get("status") == "IMPLEMENTED_IN_ACTIVE_BINDING_AE0E559AE" and
           cb.get("item3_consumption_and_weight_gate", {}).get("loaded_weight_gate", {}).get("separation"))
     check("r5_item2_stop", cb["item2_scoring_binding_verification"]["verdict"] == "STOP" and
@@ -665,8 +666,10 @@ def main() -> int:
           pin["files"]["r1/c3/a4_campaign_runner.py"] == LAUNCH_FILES["r1/c3/a4_campaign_runner.py"] and
           pin["rules_extract"]["sha256"] == sha_file(rules_path) and
           pin["cost_representativeness"]["sha256"] == sha_file(cost_path) and
-          pin["launch_config_binding"]["required"] == ["arm_executor", "audit_executor"] and
+          pin["launch_config_binding"]["required"] == ["arm_executor", "audit_executor", "refit_state_path", "audit_state_path", "weight_gate_state_path"] and
           "B4FLaunchBindingError" in pin["launch_config_binding"]["refusal"] and
+          pin.get("addendum_34a", {}).get("affected_tests_passed") == 86 and
+          pin.get("addendum_34a", {}).get("local_attack_tests_passed") == 9 and
           pin["e2e_cpu_fixture"]["result"].startswith("PASS") and
           pin["audits"]["schema"] == "paperb_b4f_audits/v1")
     check("r7_code_binding_executor", cb.get("executor_binding", {}).get("status") == "BOUND" and
@@ -688,6 +691,7 @@ def main() -> int:
           ceb["launch_config_required"]["arm_executor"] == "r1.c3.b4f_executor:arm_executor" and
           ceb["launch_config_required"]["audit_executor"] == "r1.c3.b4f_executor:audit_executor" and
           "executor_config" in ceb["launch_config_required"] and
+          all(k in ceb["launch_config_required"] for k in ("refit_state_path", "audit_state_path", "weight_gate_state_path")) and
           exe["launch_binding"]["commit"] == NEW_COMMIT and
           exe["launch_binding"]["files"]["r1/c3/b4f_executor.py"] == LAUNCH_FILES["r1/c3/b4f_executor.py"] and
           "executor_binding" in eff and eff["executor_binding"] == cb["executor_binding"])
@@ -710,7 +714,34 @@ def main() -> int:
           "76 passed" in (REPORTS / "20261219-4f-addendum-34/affected-tests.log").read_text())
     check("r7_record_files", r7md.is_file() and r7json.is_file() and r7md.stat().st_size <= 15000 and
           json.loads(r7json.read_text()).get("record_revision") == "7" and
-          json.loads(r7json.read_text()).get("active_binding_commit") == NEW_COMMIT)
+          json.loads(r7json.read_text()).get("active_binding_commit") == R7_COMMIT)
+    # 7g. Revision 7a checks (compute/20261219-75 addendum 34a: Local add.6 folded)
+    fixes_path = REPORTS / "20261219-4f-addendum-34a-b1-b5-m1-m2.json"
+    r7amd = REPORTS / "20261219-4f-stage-record-r7a.md"
+    r7ajson = REPORTS / "20261219-4f-stage-record-r7a.json"
+    fixes = json.loads(fixes_path.read_text())
+    check("r7a_add6_fixes", fixes["schema"] == "paperb_b4f_addendum_34a_fixes/v1" and
+          fixes["code_commit"] == NEW_COMMIT and fixes["parent_commit"] == R7_COMMIT and
+          fixes["local_attack_file_sha256"] == "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1" and
+          all(k in fixes["fixes"] for k in ("B1", "B2", "B3", "B4", "B5", "M1", "M2")) and
+          fixes["affected_tests"]["passed"] == 86 and
+          fixes["local_attack_tests"]["passed"] == 9 and fixes["local_attack_tests"]["unchanged"] is True and
+          fixes["affected_tests"]["sha256"] == sha_file(REPORTS / "20261219-4f-addendum-34a/affected-tests.log") and
+          fixes["local_attack_tests"]["sha256"] == sha_file(REPORTS / "20261219-4f-addendum-34a/local-add6-nine-tests.log"))
+    check("r7a_logs", "86 passed" in (REPORTS / "20261219-4f-addendum-34a/affected-tests.log").read_text() and
+          "9 passed" in (REPORTS / "20261219-4f-addendum-34a/local-add6-nine-tests.log").read_text())
+    check("r7a_code_binding", cb.get("executor_binding", {}).get("addendum_34a_fixes_sha256") == sha_file(fixes_path) and
+          cb["executor_binding"]["launch_config_required"] == ["arm_executor", "audit_executor", "refit_state_path", "audit_state_path", "weight_gate_state_path"] and
+          cb["executor_binding"]["code_commit"] == NEW_COMMIT and
+          cb["executor_binding"]["pin_evidence_sha256"] == sha_file(pin_path) and
+          eff["executor_binding"] == cb["executor_binding"] and
+          ceb.get("addendum_34a", {}).get("fixes_sha256") == sha_file(fixes_path) and
+          ceb.get("addendum_34a", {}).get("local_attack_tests_passed") == 9 and
+          eff["record_revision"] == "7a" and eff["active_binding"]["commit"] == NEW_COMMIT)
+    check("r7a_record_files", r7amd.is_file() and r7ajson.is_file() and r7amd.stat().st_size <= 15000 and
+          json.loads(r7ajson.read_text()).get("record_revision") == "7a" and
+          json.loads(r7ajson.read_text()).get("active_binding_commit") == NEW_COMMIT and
+          json.loads(r7ajson.read_text()).get("executor_pin_sha256") == sha_file(pin_path))
 
     # 8. Fixed excerpts
     check("runbook_excerpt_sha", sha_file(PKT / "RUNBOOK_4F_EXCERPT.md") ==
@@ -741,7 +772,14 @@ def main() -> int:
                       "item2_verdict": "STOP", "item3_status": "IMPLEMENTED_IN_ACTIVE_BINDING_AE0E559AE",
                       "item4_verdict": "STOP_FOR_STRICT_3660_CLAIM", "item5_verdict": "STOP",
                       "extracts": {k: sha_file(v) for k, v in newext.items()}},
-        "revision7": {"active_launch_binding_commit": NEW_COMMIT,
+        "revision7a": {"active_launch_binding_commit": NEW_COMMIT,
+                       "addendum_34a_fixes_sha256": sha_file(REPORTS / "20261219-4f-addendum-34a-b1-b5-m1-m2.json"),
+                       "local_attack_file_sha256": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
+                       "affected_tests_passed": 86,
+                       "local_attack_tests_passed": 9,
+                       "required_state_paths": ["refit_state_path", "audit_state_path", "weight_gate_state_path"],
+                       "extracts": {k: sha_file(v) for k, v in newext.items()}},
+        "revision7": {"active_launch_binding_commit": R7_COMMIT,
                       "executor_pin_sha256": sha_file(pin_path),
                       "rules_extract_sha256": sha_file(rules_path),
                       "cost_note_sha256": sha_file(cost_path),
@@ -785,7 +823,7 @@ def main() -> int:
                          "accounting_binding": cb["accounting_binding"]},
         "extracts": {label: {"path": str(p.relative_to(SLOT)), "bytes": p.stat().st_size,
                              "sha256": sha_file(p)} for label, p in extracts.items()},
-        "note": "Revision 7 (compute/20261219-75 addendum 34): active launch binding 6c9fcd392e889aaab4976df0c01ae837f9520aad; §4F arm_executor and audit_executor bound as r1.c3.b4f_executor:arm_executor / audit_executor and required in launch config; search reuses released D3 run_chunk/run_real_campaign with §4A helpers; audit emits paperb_b4f_audits/v1; affected tests 76 passed including E2E CPU fixture with one divergent search run and one non-finite audit gain; cost representativeness note says c=0.0564 GPU-h/campaign is not yet established as real-path upper bound and requires bounded measurement; previous revision 6 evidence retained; no launch, GPU, lease, model or data read."
+        "revision7a_note": "Revision 7a (compute/20261219-75 addendum 34a): active launch binding 8be50642ebe94ae085bb98fb7caf1bd823c5c89d; folds Local addendum 6 B1-B5/M1-M2; strict order gate, orphan audit consumption scan, stage-wide audit retry, seeds required, durable refit/audit/weight-gate roots required, distinct K/P identity digests; 86 affected tests passed including unchanged Local add.6 nine attack tests (9 passed); executors remain bound and E2E fixture passes; previous revision 7 retained; no launch, GPU, lease, model or data read.", "note": "Revision 7 (compute/20261219-75 addendum 34): active launch binding 6c9fcd392e889aaab4976df0c01ae837f9520aad; §4F arm_executor and audit_executor bound as r1.c3.b4f_executor:arm_executor / audit_executor and required in launch config; search reuses released D3 run_chunk/run_real_campaign with §4A helpers; audit emits paperb_b4f_audits/v1; affected tests 76 passed including E2E CPU fixture with one divergent search run and one non-finite audit gain; cost representativeness note says c=0.0564 GPU-h/campaign is not yet established as real-path upper bound and requires bounded measurement; previous revision 6 evidence retained; no launch, GPU, lease, model or data read."
     }
     (PKT / "verification.json").write_text(json.dumps(verification, sort_keys=True, indent=1, allow_nan=False) + "\n")
 

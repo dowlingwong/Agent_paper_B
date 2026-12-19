@@ -1,0 +1,73 @@
+{
+ "active_binding_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+ "addendum_34a_fixes": {
+  "affected_tests": {
+   "log": "reports/20261219-4f-addendum-34a/affected-tests.log",
+   "passed": 86,
+   "sha256": "96373d5f3f52b8d385d26f2d065fba00e3c77be38decae88a0573a68564496c7"
+  },
+  "code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+  "fixes": {
+   "B1": "b4f_runner validates roster_row/order strictly: only explicit int order >=1 skips gate; missing/mistyped/absent roster_row refuses/STOPs via weight gate before any arm.",
+   "B2": "b4f_guards.B4FAuditGuard scans durable consumption root on admit; any consumption record without terminal receipt refuses even after state loss/new attempt id.",
+   "B3": "B4FAuditGuard tracks stage_retries_used (plus disk retry units); one stage-wide audit retry total, no per-start stacking.",
+   "B4": "audit admission and consumption record require exactly 10 distinct positive seeds; seeds=None refused in guard and runner path.",
+   "B5": "refit/audit admission requires durable guard state + consumption roots; weight gate requires durable state path; launch config REQUIRED_CONFIG requires refit_state_path, audit_state_path, weight_gate_state_path.",
+   "M1": "audit retry allowed only when prior terminal status is environment_refusal, fits=0 and label_read=false.",
+   "M2": "weight gate requires valid, distinct 64-hex K/P identity_sha256 digests."
+  },
+  "local_attack_file": "r1/tests/test_local_80_addendum_6_b4f_attack.py",
+  "local_attack_file_sha256": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
+  "local_attack_tests": {
+   "log": "reports/20261219-4f-addendum-34a/local-add6-nine-tests.log",
+   "passed": 9,
+   "sha256": "2d7ca0b4a04d68a3428785c93180b222d08cd2e05c92d579400a55fa4ef38817",
+   "unchanged": true
+  },
+  "local_review": "reports/20261219-80-addendum-6-b4f-recheck.md (coord/local dd79148c5; attack branch 0943c5bde)",
+  "no_launch_statement": "No launch, GPU, lease, campaign, model call, data read or protected read performed.",
+  "parent_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+  "schema": "paperb_b4f_addendum_34a_fixes/v1",
+  "task": "compute/20261219-75 addendum 34a"
+ },
+ "affected_tests_log": "reports/20261219-4f-addendum-34a/affected-tests.log",
+ "affected_tests_log_sha256": "96373d5f3f52b8d385d26f2d065fba00e3c77be38decae88a0573a68564496c7",
+ "branch": "compute-20261219-75-b4f-launch-binding",
+ "cost_representativeness": "reports/20261219-4f-cost-representativeness.md",
+ "cost_representativeness_sha256": "d1c0556bf15a55b9cd85024611c4edce2aaee5ab5f4e15185df4d30876822ef7",
+ "executor_binding": {
+  "arm_executor": "r1.c3.b4f_executor:arm_executor",
+  "audit_executor": "r1.c3.b4f_executor:audit_executor"
+ },
+ "executor_pin": "reports/20261219-4f-addendum-34-executor-pin.json",
+ "executor_pin_sha256": "6cc728bfeb8436bc12355e7fe8252264da3a354e9860eb9a520f36dc0395d70d",
+ "files": {
+  "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
+  "r1/c3/b4f_executor.py": "77a155663e8ff4c64b75b25d1ebd7f2b6f1301d16ac8ac28fff9ecc78ad1efd3",
+  "r1/c3/b4f_guards.py": "65dcd3a046648db9633ae17cd94d817bacb3da43fb29a162737daadffe08f779",
+  "r1/c3/b4f_runner.py": "1b2e53cb0729b3deac395a652566c15ea06c5887f99667ab8be85e4e7a929aec",
+  "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+  "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+  "r1/tests/test_b4f_executor.py": "52eb17f908bf59599a2975623d94d1c35baee602af98b24cb5e74ddaebbce57f",
+  "r1/tests/test_b4f_launch_binding.py": "ada3a8a571c380d2c30b45f2eafe76c5813b4f4e74a01c20ce03247712a2255b",
+  "r1/tests/test_b4f_launch_binding_attack.py": "3d76ceef668fcb0176c8167fef98041e9a0e3df27e8f213ea28389c55f9d1cee",
+  "tools/b4f_job_wrapper.py": "a7bf2b480eaf50a3cc968362a86df2b5e825576a0f3662a00c4640dbf7e1288f"
+ },
+ "generated_utc": "2026-12-19T14:52:04Z",
+ "launch_config_required": [
+  "arm_executor",
+  "audit_executor",
+  "refit_state_path",
+  "audit_state_path",
+  "weight_gate_state_path"
+ ],
+ "local_attack_tests_log": "reports/20261219-4f-addendum-34a/local-add6-nine-tests.log",
+ "local_attack_tests_log_sha256": "2d7ca0b4a04d68a3428785c93180b222d08cd2e05c92d579400a55fa4ef38817",
+ "no_launch_statement": "No launch, GPU, lease, campaign, model call, data read or protected read performed.",
+ "previous_binding_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+ "record_revision": "7a",
+ "rules_extract": "reports/20261219-4f-executor-rules-extract.md",
+ "rules_extract_sha256": "c7af0327bf9ec800bc33774ac27b2db0f6ac8476eaaf38851d5ad17caa467357",
+ "schema": "paperb_b4f_stage_record_revision7a/v1",
+ "task": "compute/20261219-75 addendum 34a"
+}

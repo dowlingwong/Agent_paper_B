@@ -6,6 +6,7 @@
   "owner_rule": "R1-BC-PARALLEL-DEC19 (docs/r1/PLAN.md @ main)"
  },
  "cleared_extracts": {
+  "addendum_34a_fixes": "reports/20261219-4f-addendum-34a-b1-b5-m1-m2.json",
   "analysis_pins": "reports/20261219-4f-extract-analysis-pins.json",
   "data_pins": "reports/20261219-4f-extract-data-pins.json",
   "executor_pin_evidence": "reports/20261219-4f-addendum-34-executor-pin.json",
@@ -46,7 +47,7 @@
    "worst_case_scheduler_occupancy_s": 3659.804
   },
   "analysis_binding": {
-   "effective_code_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+   "effective_code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
    "note": "analysis code unchanged from 2e8b31cd5 through active launch binding 2e2e19259",
    "path": "r1/c3/b4f_analysis.py",
    "prediction_analysis_artifact": "reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
@@ -57,7 +58,7 @@
   "branch": "compute-20261219-75-b4f-launch-binding",
   "canonical_isolation_reconciliation": {
    "addendum": "compute/20261219-75 addendum 27",
-   "b4f_branch_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+   "b4f_branch_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
    "d3c_branch_commit": "ffa8eb5715140aa73ac9ad429ca0b4e0a39eb379",
    "guard_module": "r1/c3/d3c_audit_isolation.py",
    "guard_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
@@ -66,6 +67,7 @@
    "tests_d3c_passed": 81
   },
   "cleared_extracts": {
+   "addendum_34a_fixes": "reports/20261219-4f-addendum-34a-b1-b5-m1-m2.json",
    "analysis_pins": "reports/20261219-4f-extract-analysis-pins.json",
    "data_pins": "reports/20261219-4f-extract-data-pins.json",
    "executor_pin_evidence": "reports/20261219-4f-addendum-34-executor-pin.json",
@@ -78,7 +80,7 @@
   },
   "consumer_binding": {
    "actual_outputs": "reports/20261219-4f-addendum-30/item3-consumer-refusals.json",
-   "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+   "commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
    "consumer_calls": {
     "audit/refit": [
      "r1/c3/b4f_consumers.py:154 audit_write",
@@ -111,7 +113,7 @@
      "r1/c3/b4f_consumers.py:133 search_read"
     ]
    },
-   "guard_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+   "guard_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
    "guard_module": "r1/c3/d3c_audit_isolation.py",
    "guard_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
    "integration_tests": [
@@ -144,7 +146,7 @@
    "worst_case_unit_gpu_h": 0.5701033200452609,
    "worst_case_unit_s": 2052.371952162939
   },
-  "current_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+  "current_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
   "current_files": {
    "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
    "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
@@ -160,7 +162,7 @@
     "pins": "reports/20261219-4f-pins-extract.json"
    },
    "cleared_roots": "launch-bound <cleared_t0_data_root>, <cleared_audit_data_cache_root>, <sealed_label_trees_root>; no data read in this packet",
-   "effective_code_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+   "effective_code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
    "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
    "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
    "stage_inputs": {
@@ -170,30 +172,37 @@
    }
   },
   "executor_binding": {
+   "addendum_34a_fixes": "reports/20261219-4f-addendum-34a-b1-b5-m1-m2.json",
+   "addendum_34a_fixes_sha256": "dba7973b182a698f88b103ba2a8596f4aaea38b38b603f16a543dc7c79aa0f3a",
    "arm_executor": "r1.c3.b4f_executor:arm_executor",
    "audit_executor": "r1.c3.b4f_executor:audit_executor",
+   "code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
    "cost_note": "reports/20261219-4f-cost-representativeness.md",
    "cost_note_sha256": "d1c0556bf15a55b9cd85024611c4edce2aaee5ab5f4e15185df4d30876822ef7",
    "launch_config_required": [
     "arm_executor",
-    "audit_executor"
+    "audit_executor",
+    "refit_state_path",
+    "audit_state_path",
+    "weight_gate_state_path"
    ],
    "module": "r1/c3/b4f_executor.py",
    "module_sha256": "77a155663e8ff4c64b75b25d1ebd7f2b6f1301d16ac8ac28fff9ecc78ad1efd3",
    "pin_evidence": "reports/20261219-4f-addendum-34-executor-pin.json",
-   "pin_evidence_sha256": "f69b9c4871c715883d04e19ba8bbb39d0ffc462ab0d4e5e2c2f756d30e18498c",
+   "pin_evidence_sha256": "6cc728bfeb8436bc12355e7fe8252264da3a354e9860eb9a520f36dc0395d70d",
    "refusal": "tools/b4f_job_wrapper.py raises B4FLaunchBindingError when either module:callable is absent; launch config must bind both plus executor_config",
    "rules_extract": "reports/20261219-4f-executor-rules-extract.md",
    "rules_extract_sha256": "c7af0327bf9ec800bc33774ac27b2db0f6ac8476eaaf38851d5ad17caa467357",
+   "state_paths": "required durable state and consumption roots: refit_state_path, audit_state_path, weight_gate_state_path",
    "status": "BOUND",
    "test": "r1/tests/test_b4f_executor.py",
    "test_sha256": "52eb17f908bf59599a2975623d94d1c35baee602af98b24cb5e74ddaebbce57f"
   },
-  "final_tip": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+  "final_tip": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
   "guard_binding": {
-   "active_guard_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
-   "b4f_guard_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
-   "b4f_guard_sha256": "a88e1bf1958e51eac29afc42f3250c572c24ec8712c377306a40503ddda3eeca",
+   "active_guard_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+   "b4f_guard_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+   "b4f_guard_sha256": "65dcd3a046648db9633ae17cd94d817bacb3da43fb29a162737daadffe08f779",
    "bc_lease_guard_sha256": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
    "budget_guard_corrected_sha256": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
    "d3c_budget_rev4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
@@ -369,7 +378,7 @@
   "job_binding": {
    "allowed_job_duration_s": 3599,
    "charge_bound_card_seconds": 3660.0,
-   "effective_code_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+   "effective_code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
    "evidence_preservation": "submit -spool; when_to_transfer_output=ON_EXIT_OR_EVICT; hold-based termination at bound; condor_transfer_data from spool while Held/Idle; verify SHA-256 of every retrieved file against expected manifest; condor_rm only after all hashes match; STOP on mismatch (addendum 33 item 3, jobs 760614/760615/760616)",
    "hold_based_termination": true,
    "htcondor_template": "execution_plan.json htcondor_template (allowed_job_duration_s 3599 and periodic_hold at 3,599 s (charge bound 3,660 s); periodic_remove restricted to post-retrieval held-job cleanup; concrete JDL hash bound at launch after live checks)",
@@ -380,48 +389,48 @@
    "scheduler_hard_limit_s": 3660.0,
    "scheduler_job_limit_s": 3599.0,
    "submit_deadman_monitor": {
-    "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+    "commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
     "path": "tools/b4f_submit_deadman.py",
     "sha256": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419"
    },
    "submit_spool": true,
    "wrapper": {
-    "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+    "commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
     "path": "tools/b4f_job_wrapper.py",
-    "sha256": "fa399d15275486ea89831f461e1526c4a2ab8cdfcfafa377449a220187a237ba"
+    "sha256": "a7bf2b480eaf50a3cc968362a86df2b5e825576a0f3662a00c4640dbf7e1288f"
    }
   },
   "launch_binding": {
    "accepted_base_from_local_80_add3": "d008d6b11eab155afb892293655519734c19b988",
    "branch": "compute-20261219-75-b4f-launch-binding",
-   "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+   "commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
    "files": {
     "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
     "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
     "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
     "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
     "r1/c3/b4f_executor.py": "77a155663e8ff4c64b75b25d1ebd7f2b6f1301d16ac8ac28fff9ecc78ad1efd3",
-    "r1/c3/b4f_guards.py": "a88e1bf1958e51eac29afc42f3250c572c24ec8712c377306a40503ddda3eeca",
+    "r1/c3/b4f_guards.py": "65dcd3a046648db9633ae17cd94d817bacb3da43fb29a162737daadffe08f779",
     "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
     "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
-    "r1/c3/b4f_runner.py": "e5846d16c24edf6acc81f89ab514b68dd40d8fa4e065f35cb2da56a3c415a11c",
+    "r1/c3/b4f_runner.py": "1b2e53cb0729b3deac395a652566c15ea06c5887f99667ab8be85e4e7a929aec",
     "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
     "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
     "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
     "r1/tests/test_b4f_contracts.py": "9ff84842f9dd5ad9f78896166015e2059f9b37a1382f3c73be049cc5a1622f58",
     "r1/tests/test_b4f_executor.py": "52eb17f908bf59599a2975623d94d1c35baee602af98b24cb5e74ddaebbce57f",
-    "r1/tests/test_b4f_launch_binding.py": "ee037669cdf84e1a5644ae2df748e30733463af09ee0b34bd6d757f10811af87",
-    "r1/tests/test_b4f_launch_binding_attack.py": "c509619dcbd83531b09d3e9f6df69ab886137ed5a0d43b2f4e1af8ee12c3cc88",
+    "r1/tests/test_b4f_launch_binding.py": "ada3a8a571c380d2c30b45f2eafe76c5813b4f4e74a01c20ce03247712a2255b",
+    "r1/tests/test_b4f_launch_binding_attack.py": "3d76ceef668fcb0176c8167fef98041e9a0e3df27e8f213ea28389c55f9d1cee",
     "r1/tests/test_b4f_launch_binding_joint_attack.py": "6d970bc3f8dd9f21dc5579ae9513ecfb45c6e496e91def6f82fd028a6418416d",
     "r1/tests/test_bc_lease_guard.py": "2cc617ac57069a085f2503d9c90c3bb8c98e3ec6724535ad4193599157bca1f7",
-    "tools/b4f_job_wrapper.py": "fa399d15275486ea89831f461e1526c4a2ab8cdfcfafa377449a220187a237ba",
+    "tools/b4f_job_wrapper.py": "a7bf2b480eaf50a3cc968362a86df2b5e825576a0f3662a00c4640dbf7e1288f",
     "tools/b4f_submit_deadman.py": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419"
    },
-   "integration_tests": "r1/tests/test_b4f_executor.py @ 6c9fcd392 (E2E CPU fixture) plus test_b4f_launch_binding.py (19 tests); 76 affected tests passed total",
-   "parent": "2e2e192594552940fe8c163a8c39ad9066d5da04",
-   "review": "Local rechecks executors together with addendum 32 and 33 code in one review; Compute claims no review verdict.",
+   "integration_tests": "r1/tests/test_b4f_executor.py @ 8be50642e (E2E CPU fixture), test_b4f_launch_binding.py, unchanged Local add.6 nine attack tests; 86 affected tests passed total",
+   "parent": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+   "review": "Local reviews executors together with addendum 32/33 code and add.6 B1-B5/M1-M2 fixes; Compute claims no review verdict.",
    "reviewed_base_from_local_80_add4": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
-   "status": "EXECUTORS_BOUND_D3_4A_MACHINERY_E2E_CPU_FIXTURE_PASS_LOCAL_RECHECK_PENDING"
+   "status": "EXECUTORS_BOUND_ADD6_B1-B5-M1-M2_FIXED_86_AFFECTED_TESTS_LOCAL_RECHECK_PENDING"
   },
   "lease_release_measurement": {
    "condor_rm_to_free_s": 0.8037528991699219,
@@ -470,8 +479,8 @@
    "path": "reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
    "sha256": "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73"
   },
-  "rebound_utc": "2026-12-19T14:47:27Z",
-  "record_revision": "7",
+  "rebound_utc": "2026-12-19T14:52:04Z",
+  "record_revision": "7a",
   "refit_binding": {
    "actual_contract_results": {
     "all_family_overlaps_zero": true,
@@ -483,7 +492,7 @@
    "actual_outputs": "reports/20261219-4f-addendum-30/item3-baseline-identity.json",
    "baseline_identity": "Local -74 addendum 5 (stage_inputs 5e424532): separate start identity b4f:baseline_shared:<campaign_id> and attempt identity ...__a00; joined only in scoring via b4f_consumers.B4FBaselineIdentity.scoring_join_baseline",
    "deployed_weight_pins_condition": "K and P deployed weight pins are a launch-time condition: the K and P refits run inside the stage; their digests are published and checked by the pre-campaign loaded-weight gate BEFORE any order-0 campaign, distinct K/P and each matching its loaded refit receipt and the routing table; the gate is separate from the blind technical checkpoint after order 0's four search campaigns",
-   "effective_code_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+   "effective_code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
    "guard": "r1/c3/b4f_guards.py B4FRefitGuard lines 907+: cap 2 GPU-h total, one attempt each for K and P, one-time consumed, no repeat/recovery",
    "refits": {
     "K": {
@@ -527,8 +536,8 @@
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
    "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
   },
-  "status": "ACTIVE_LAUNCH_BINDING_6C9FCD392_EXECUTORS_BOUND_LOCAL_RECHECK_PENDING",
-  "task_card": "compute/20261219-75 addendum 34 (revision 7)",
+  "status": "ACTIVE_LAUNCH_BINDING_8BE50642E_EXECUTORS_BOUND_ADD6_FOLDED_LOCAL_RECHECK_PENDING",
+  "task_card": "compute/20261219-75 addendum 34/34a (revision 7a)",
   "worst_case_binding": {
    "derivation": "4*(80*t_m_worst + worker_s_per_campaign + 80*t_s_worst) + staging_s + startup_proposer_s + startup_sidecar_s, all / 3600; caps enforced by B4FCampaignLimits",
    "per_campaign_caps": {
@@ -558,7 +567,7 @@
  },
  "deployment_index_file": "reports/20261219-4f-stage-record/deployment_index.json",
  "effective_binding": {
-  "active_launch_binding_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+  "active_launch_binding_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
   "local_code_base": "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670",
   "local_contract_base": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
   "rebound_utc": "2026-12-19T13:11:09Z",
@@ -653,7 +662,7 @@
    "tabular_mlp"
   ]
  },
- "generated_utc": "2026-12-19T14:47:27Z",
+ "generated_utc": "2026-12-19T14:52:04Z",
  "path_bindings_file": "reports/20261219-4f-stage-record/PATH_BINDINGS.json",
  "qualification_summary": {
   "bundle_v3_sha256": "39369bf03a4c28254bb5204f7194bdfbdddb73d2a0a9e20b317647b6ef20f159",
@@ -725,7 +734,7 @@
    }
   }
  },
- "record_revision": "7",
+ "record_revision": "7a",
  "revision2_utc": "2026-12-19T06:24:31Z",
  "revision2a_utc": "2026-12-19T06:44:00Z",
  "revision4_utc": "2026-12-19T12:24:50Z",
@@ -738,5 +747,5 @@
  },
  "stage_record": "reports/20261219-4f-stage-record/B4F_STAGE_RECORD_20261219.md",
  "task": "compute/20261219-75 addendum 24",
- "written_utc": "2026-12-19T14:47:27Z"
+ "written_utc": "2026-12-19T14:52:04Z"
 }

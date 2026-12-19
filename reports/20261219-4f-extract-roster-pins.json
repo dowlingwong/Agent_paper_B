@@ -1,8 +1,8 @@
 {
  "active_binding": {
-  "base_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "base_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+  "commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
@@ -66,8 +66,8 @@
    "tabular_mlp"
   ]
  },
- "generated_utc": "2026-12-19T14:47:27Z",
- "record_revision": "7",
+ "generated_utc": "2026-12-19T14:52:04Z",
+ "record_revision": "7a",
  "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
  "roster_path": "reports/20261219-4f-stage-record/roster.json",
  "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",

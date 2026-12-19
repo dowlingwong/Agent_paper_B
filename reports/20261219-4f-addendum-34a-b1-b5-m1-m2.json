@@ -1,0 +1,30 @@
+{
+ "affected_tests": {
+  "log": "reports/20261219-4f-addendum-34a/affected-tests.log",
+  "passed": 86,
+  "sha256": "96373d5f3f52b8d385d26f2d065fba00e3c77be38decae88a0573a68564496c7"
+ },
+ "code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+ "fixes": {
+  "B1": "b4f_runner validates roster_row/order strictly: only explicit int order >=1 skips gate; missing/mistyped/absent roster_row refuses/STOPs via weight gate before any arm.",
+  "B2": "b4f_guards.B4FAuditGuard scans durable consumption root on admit; any consumption record without terminal receipt refuses even after state loss/new attempt id.",
+  "B3": "B4FAuditGuard tracks stage_retries_used (plus disk retry units); one stage-wide audit retry total, no per-start stacking.",
+  "B4": "audit admission and consumption record require exactly 10 distinct positive seeds; seeds=None refused in guard and runner path.",
+  "B5": "refit/audit admission requires durable guard state + consumption roots; weight gate requires durable state path; launch config REQUIRED_CONFIG requires refit_state_path, audit_state_path, weight_gate_state_path.",
+  "M1": "audit retry allowed only when prior terminal status is environment_refusal, fits=0 and label_read=false.",
+  "M2": "weight gate requires valid, distinct 64-hex K/P identity_sha256 digests."
+ },
+ "local_attack_file": "r1/tests/test_local_80_addendum_6_b4f_attack.py",
+ "local_attack_file_sha256": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
+ "local_attack_tests": {
+  "log": "reports/20261219-4f-addendum-34a/local-add6-nine-tests.log",
+  "passed": 9,
+  "sha256": "2d7ca0b4a04d68a3428785c93180b222d08cd2e05c92d579400a55fa4ef38817",
+  "unchanged": true
+ },
+ "local_review": "reports/20261219-80-addendum-6-b4f-recheck.md (coord/local dd79148c5; attack branch 0943c5bde)",
+ "no_launch_statement": "No launch, GPU, lease, campaign, model call, data read or protected read performed.",
+ "parent_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+ "schema": "paperb_b4f_addendum_34a_fixes/v1",
+ "task": "compute/20261219-75 addendum 34a"
+}

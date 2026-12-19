@@ -1,8 +1,8 @@
 {
  "active_binding": {
-  "base_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "base_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+  "commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
@@ -10,7 +10,7 @@
   }
  },
  "analysis_binding": {
-  "effective_code_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+  "effective_code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
   "note": "analysis code unchanged from 2e8b31cd5 through active launch binding 2e2e19259",
   "path": "r1/c3/b4f_analysis.py",
   "prediction_analysis_artifact": "reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
@@ -18,7 +18,7 @@
   "prediction_analysis_sha256": "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73",
   "sha256": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f"
  },
- "generated_utc": "2026-12-19T14:47:27Z",
+ "generated_utc": "2026-12-19T14:52:04Z",
  "interpretation": {
   "confirmatory_claim": false,
   "descriptive_only": true,
@@ -52,6 +52,6 @@
   "summary": "code differs: (a) divergent/failed search-run caps/incumbent/retry not implemented; (b) terminal endpoint/start-config gain 0 not implemented; (c) non-finite audit gain -> MISSING_ENDPOINT matches; binding not changed",
   "verdict": "STOP"
  },
- "record_revision": "7",
+ "record_revision": "7a",
  "schema": "paperb_b4f_clear_extract_analysis/v1"
 }

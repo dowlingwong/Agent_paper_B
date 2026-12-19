@@ -1,15 +1,15 @@
 {
  "active_binding": {
-  "base_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "base_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+  "commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
    "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
   }
  },
- "generated_utc": "2026-12-19T14:47:27Z",
+ "generated_utc": "2026-12-19T14:52:04Z",
  "locked_refits": {
   "accounting": "separate ledger; actual card-seconds; one attempt per refit unit; max_retries=0; failure preserved; no automatic retry",
   "actual_contract_results": {
@@ -43,7 +43,7 @@
   "schema": "paperb_b4f_locked_refits_plan/v1",
   "status": "configurations locked in Local -74 implementation at 961b5d8ef; exact final code tip, run binding and K/P deployed weight pins are launch-time conditions"
  },
- "record_revision": "7",
+ "record_revision": "7a",
  "refit_binding": {
   "actual_contract_results": {
    "all_family_overlaps_zero": true,
@@ -55,7 +55,7 @@
   "actual_outputs": "reports/20261219-4f-addendum-30/item3-baseline-identity.json",
   "baseline_identity": "Local -74 addendum 5 (stage_inputs 5e424532): separate start identity b4f:baseline_shared:<campaign_id> and attempt identity ...__a00; joined only in scoring via b4f_consumers.B4FBaselineIdentity.scoring_join_baseline",
   "deployed_weight_pins_condition": "K and P deployed weight pins are a launch-time condition: the K and P refits run inside the stage; their digests are published and checked by the pre-campaign loaded-weight gate BEFORE any order-0 campaign, distinct K/P and each matching its loaded refit receipt and the routing table; the gate is separate from the blind technical checkpoint after order 0's four search campaigns",
-  "effective_code_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+  "effective_code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
   "guard": "r1/c3/b4f_guards.py B4FRefitGuard lines 907+: cap 2 GPU-h total, one attempt each for K and P, one-time consumed, no repeat/recovery",
   "refits": {
    "K": {

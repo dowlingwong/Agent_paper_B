@@ -1,4 +1,12 @@
 {
+ "addendum_34a": {
+  "affected_tests_log_sha256": "96373d5f3f52b8d385d26f2d065fba00e3c77be38decae88a0573a68564496c7",
+  "affected_tests_passed": 86,
+  "fixes": "reports/20261219-4f-addendum-34a-b1-b5-m1-m2.json",
+  "fixes_sha256": "dba7973b182a698f88b103ba2a8596f4aaea38b38b603f16a543dc7c79aa0f3a",
+  "local_attack_file_sha256": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
+  "local_attack_tests_passed": 9
+ },
  "audits": {
   "code_path": "r1.c3.d3.audit load_snapshot/audit_config/Cache",
   "consumption": "runner B4FAuditGuard admits before audit and settles after; B4FCampaignLimits audit_fit charged per fit",
@@ -8,7 +16,7 @@
   "seeds": "ten per start from roster verbatim"
  },
  "branch": "compute-20261219-75-b4f-launch-binding",
- "code_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+ "code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
  "cost_representativeness": {
   "conclusion": "c=0.0564 GPU-h/campaign is r4 service-timing calibration, not established upper bound for real executor path; needs bounded real-path measurement; no GPU run",
   "path": "reports/20261219-4f-cost-representativeness.md",
@@ -16,9 +24,9 @@
  },
  "e2e_cpu_fixture": {
   "affected_tests": {
-   "command": "pytest r1/tests/test_b4f.py test_b4f_contracts.py test_b4f_launch_binding.py test_b4f_launch_binding_attack.py test_b4f_launch_binding_joint_attack.py test_b4f_executor.py",
-   "log": "reports/20261219-4f-addendum-34/affected-tests.log",
-   "passed": 76
+   "command": "pytest test_b4f.py test_b4f_contracts.py test_b4f_launch_binding.py test_b4f_launch_binding_attack.py test_b4f_launch_binding_joint_attack.py test_b4f_executor.py test_local_80_addendum_6_b4f_attack.py",
+   "log": "reports/20261219-4f-addendum-34a/affected-tests.log",
+   "passed": 86
   },
   "result": "PASS (one cleared synthetic start through runner, arm_executor, audit_executor and b4f_analysis; divergent search run recorded as final_outcome divergent, incumbent not adopted, retry_attempted=false; non-finite audit gain -> X endpoint failed and analysis missingness record)",
   "test": "r1/tests/test_b4f_executor.py::test_b4f_executor_end_to_end_fixture_start"
@@ -30,24 +38,29 @@
  "files": {
   "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
   "r1/c3/b4f_executor.py": "77a155663e8ff4c64b75b25d1ebd7f2b6f1301d16ac8ac28fff9ecc78ad1efd3",
-  "r1/c3/b4f_runner.py": "e5846d16c24edf6acc81f89ab514b68dd40d8fa4e065f35cb2da56a3c415a11c",
+  "r1/c3/b4f_guards.py": "65dcd3a046648db9633ae17cd94d817bacb3da43fb29a162737daadffe08f779",
+  "r1/c3/b4f_runner.py": "1b2e53cb0729b3deac395a652566c15ea06c5887f99667ab8be85e4e7a929aec",
   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
   "r1/tests/test_b4f_executor.py": "52eb17f908bf59599a2975623d94d1c35baee602af98b24cb5e74ddaebbce57f",
-  "r1/tests/test_b4f_launch_binding.py": "ee037669cdf84e1a5644ae2df748e30733463af09ee0b34bd6d757f10811af87",
-  "r1/tests/test_b4f_launch_binding_attack.py": "c509619dcbd83531b09d3e9f6df69ab886137ed5a0d43b2f4e1af8ee12c3cc88",
-  "tools/b4f_job_wrapper.py": "fa399d15275486ea89831f461e1526c4a2ab8cdfcfafa377449a220187a237ba"
+  "r1/tests/test_b4f_launch_binding.py": "ada3a8a571c380d2c30b45f2eafe76c5813b4f4e74a01c20ce03247712a2255b",
+  "r1/tests/test_b4f_launch_binding_attack.py": "3d76ceef668fcb0176c8167fef98041e9a0e3df27e8f213ea28389c55f9d1cee",
+  "tools/b4f_job_wrapper.py": "a7bf2b480eaf50a3cc968362a86df2b5e825576a0f3662a00c4640dbf7e1288f"
  },
  "launch_config_binding": {
   "executor_config": "launch_config.executor_config (mapping) or executor_config_path (JSON); PBC_B4F_EXECUTOR_CONFIG or launch-root b4f_executor_config.json fallback",
   "refusal": "tools/b4f_job_wrapper.py raises B4FLaunchBindingError when either callable is absent; verify_packet checks the launch-binding fields and pins",
   "required": [
    "arm_executor",
-   "audit_executor"
-  ]
+   "audit_executor",
+   "refit_state_path",
+   "audit_state_path",
+   "weight_gate_state_path"
+  ],
+  "state_paths_binding": "refit_state_path, audit_state_path, weight_gate_state_path are required by tools/b4f_job_wrapper.py REQUIRED_CONFIG; verify_packet checks them"
  },
  "no_launch_statement": "No launch, GPU, lease, campaign, model call, data read or protected read performed.",
- "parent_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+ "parent_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
  "routing": {
   "K": "kev_sidecar refit_K lr=1e-4 selector=Kev-Decision",
   "L": "local_ladder_rule fitted LADDER constants",
