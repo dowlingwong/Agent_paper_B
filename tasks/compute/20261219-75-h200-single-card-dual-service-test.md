@@ -1190,3 +1190,13 @@ The ruling is `reports/20261219-sci-packets/B4F_STAGE_8H_R1_SCIENCE_RULING.md`. 
 5. The matched suite for 8h: 0 new failing ids.
 
 The Coordinator then puts **one combined figure** to the owner (calibration + the 8h rows), and resubmits 8h.
+
+## Addendum 64 · 22:58 CET 19 Dec 2026 · 8h r2 REVISE: price the three wide-case options for an owner decision (CPU only, priority)
+
+The ruling is `reports/20261219-sci-packets/B4F_STAGE_8H_R2_SCIENCE_RULING.md`. The wide case now decides the lane, and the owner must choose. **Priority: one short pricing packet** (`wide-case-options.md` + `price.py.txt`, ≤ 30 KB), with the same row conventions as r6/addendum 63: reference and ×1.25, max(T, ceil) + 25, one-second billing, and the 3,024 s debit kept.
+1. **First try the reachable-envelope proof (Science item 1).** Using the frozen transitions only, can you prove a per-arm decode and prefill envelope smaller than 80 × 4,096 = 327,680 tokens, for example from context clamping (x ≤ 32,768 − y), state ceilings or the 20-run and 80-call structure? If yes, give it with the proof. If no, say so in one line.
+2. **(c) The original estimand is kept.** Give the per-arm worst case, the job ceiling that replaces 6,702, the phase-one and total ceilings for the qualification, and the **total GPU-h**, with and without the 9,800 s calibration. Also state plainly whether the same incompatibility affects the **production** §4F campaigns and their existing budget, and by how much.
+3. **(a) A shared cumulative token allowance per arm**, identical across arms, reserving the full next response before dispatch, with exhaustion authenticated. Propose the allowance B_tok from the frozen design, not from outcomes, and give the total GPU-h. Name every consumer that must change (accounting, snapshots, seals, audits, analysis).
+4. **(b) A common per-call max_tokens limit** for the campaigns, frozen before exposure, with the length-stop consequence defined. Propose the limit from the frozen design and give the total GPU-h. Name the changed consumers.
+
+Under (a) and (b) the estimand changes: performance under a token budget or a proposer constraint, not the original unrestricted effect. This is the owner's decision. **Do not choose.** State the cost and schedule consequences of each against the ICML deadlines (abstract 14 Jan, paper 22 Jan). Continue the refit-freeze items (Science items 2–3: FP32 without TF32, binary64 references, etc.) and the cleared extracts (item 6) in the background. No GPU work.
