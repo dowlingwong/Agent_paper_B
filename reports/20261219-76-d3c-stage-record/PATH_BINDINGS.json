@@ -1,0 +1,65 @@
+{
+  "authority": "Coordinator note rev 1/2 (20261219-b-d3c-stage) + cleared smoke authorization @ d4f06c705:24-31 + canon/README.md @ d4f06c705:55-56; launch binding fills <launch_root>/<unit_id> before Gate A",
+  "isolation_rules": [
+    "each unit/attempt has a fresh exclusive unit_root; prior unit/audit roots are refused for read and write",
+    "prior roots are never in permitted_read_roots or permitted_write_roots; they may only be mounted read-only for Coordinator reconciliation outside a campaign process",
+    "read allowlist = cleared read-only inputs + current unit_root; write allowlist = current unit_root only",
+    "sealed paths/markers and shared caches refused; symlink/hardlink escapes refused",
+    "history may contain only current unit/campaign live pre-action ledger entries without audit/outcome fields",
+    "same-unit identical-tree start/final audit reuse only; no cross-campaign or cross-retry audit reuse"
+  ],
+  "launch_binding_fields_open": [
+    "<launch_root>",
+    "<unit_root>",
+    "<cleared_repo_root>",
+    "<cleared_harness_root>",
+    "<unit_id>",
+    "per-unit concrete roots on TASL-2 and TASL-7"
+  ],
+  "permitted_read_roots": [
+    "/home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf",
+    "/home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server",
+    "/home/dowling/r1_trackp/venvs/trackp-gpu",
+    "/home/dowling/r1_tracks/t1_tasl/envs/torch312",
+    "/home/dowling/r1_tracks/t1_tasl/envs/jax312",
+    "/home/dowling/r1_tracks/t1_tasl/data/mlab_cifar10",
+    "/home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist",
+    "/home/dowling/r1_trackp/models/Qwen__Qwen3.5-4B-Base@1001bb4d826a",
+    "/home/dowling/r1_trackp/artefacts",
+    "<cleared_repo_root>",
+    "<cleared_harness_root>",
+    "<unit_root>/inputs"
+  ],
+  "permitted_write_roots": [
+    "<unit_root>/search",
+    "<unit_root>/audits",
+    "<unit_root>/logs",
+    "<unit_root>/ledger",
+    "<unit_root>/evidence"
+  ],
+  "schema": "d3c_path_bindings/v1",
+  "sealed_markers": [
+    "sealed",
+    "test_batch",
+    "test_labels",
+    "test_partition",
+    "eval_set",
+    "evaluation_set",
+    "official_test",
+    "heldout_test",
+    "held_out_test"
+  ],
+  "sealed_paths": [
+    "/home/dowling/r1_tracks/t1_tasl/data/mlab_cifar10/test_batch",
+    "/home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist/test",
+    "/home/dowling/r1_tracks/t1_tasl/data/sealed",
+    "/home/dowling/r1_trackp/d3c_sealed"
+  ],
+  "shared_cache_roots": [
+    "/home/dowling/.cache",
+    "/home/dowling/r1_tracks/t1_tasl/hf",
+    "/home/dowling/r1_tracks/d3c_cache",
+    "<cleared_repo_root>/.cache"
+  ],
+  "task": "compute/20261219-76 addendum 9"
+}

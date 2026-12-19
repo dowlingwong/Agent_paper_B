@@ -204,8 +204,12 @@
   },
   "packet_files": {
     "D3C_STAGE_RECORD_20261219.md": {
-      "bytes": 43463,
-      "sha256": "3a43ecd64582eb0dd9ca4dc318a2394827c5095d720f0e13771bc9b13d658b0f"
+      "bytes": 53817,
+      "sha256": "0514e15d82de6bbd6490440e9e78af4cf33b718bbe037ba0fcd7cca82d432a2d"
+    },
+    "PATH_BINDINGS.json": {
+      "bytes": 2658,
+      "sha256": "ee51c76bfdc2c962bce34cbf5653b28375d30f9c99c93287939ec813da72f3a6"
     },
     "R8_CITED_SECTIONS_EXCERPT.md": {
       "bytes": 43952,
@@ -216,8 +220,80 @@
       "sha256": "5a36d342da6555a2204fe1be42f07e328c63a37b56b282078c02fafafb13cede"
     },
     "budget.json": {
-      "bytes": 11059,
-      "sha256": "4068df37e6e6e7b4d532b03e38043dfad8e76486c6a8b732a64ef336f26fadf3"
+      "bytes": 13237,
+      "sha256": "5bfd87ebd5bef2ac352273dd78f70980927fb0e58cda7aa43e80c7cf2437d230"
+    },
+    "deployment_bindings/C3_ARMS_FROZEN_20261208.md": {
+      "bytes": 82375,
+      "sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178"
+    },
+    "deployment_bindings/D3C_144_CAMPAIGN_PROJECTION_20261215.md": {
+      "bytes": 11390,
+      "sha256": "f5051ff18471f2a8147751f343c6967455c3d9e42dceb8d31704c838f0a73955"
+    },
+    "deployment_bindings/D3C_PREDECLARATION_DRAFT_20261215_R8.md": {
+      "bytes": 89369,
+      "sha256": "ab8aa74498b1fb30817dfb0ec776c037ef1d1f9a36cdc3c34b8b8ba8ec97225b"
+    },
+    "deployment_bindings/D3C_SMOKE_AUTHORIZATION_20261213.md": {
+      "bytes": 20926,
+      "sha256": "519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440"
+    },
+    "deployment_bindings/D3C_SMOKE_ENGINEERING_SUMMARY_20261215.md": {
+      "bytes": 16190,
+      "sha256": "5cd0148c62f4608b429c6c7895708f9de8b9858cd77aceb6be31d4ee67b61e16"
+    },
+    "deployment_bindings/DEPLOYMENT_PINS.json": {
+      "bytes": 2888,
+      "sha256": "8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd"
+    },
+    "deployment_bindings/INDEX.json": {
+      "bytes": 3637,
+      "sha256": "ec340e13da8db244572a807471343f6e4aed441e269cd3a6e070f42fc469d728"
+    },
+    "deployment_bindings/a1_a2_constants.json": {
+      "bytes": 16682,
+      "sha256": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c"
+    },
+    "deployment_bindings/d3_constants.json": {
+      "bytes": 107619,
+      "sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93"
+    },
+    "deployment_bindings/node-preflight-summary.json": {
+      "bytes": 10355,
+      "sha256": "8987d6e45806b467400cb95978b1a0a74daef99d754430a4f945ba0979bcbe07"
+    },
+    "deployment_bindings/proposer_pins.json": {
+      "bytes": 6877,
+      "sha256": "4a558b7bf7d7c1cc44da77b91f8af00f2bee1b7e951929df3212a917d91b3b90"
+    },
+    "deployment_bindings/trackp_ada_v1.json": {
+      "bytes": 8996,
+      "sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908"
+    },
+    "evidence/d3c_budget_isolation/INDEX.json": {
+      "bytes": 1069,
+      "sha256": "849123610ade671f6f79a9137180ebc3c1a24babc68bf34646c8d428adce7509"
+    },
+    "evidence/d3c_budget_isolation/d3c_audit_isolation.py": {
+      "bytes": 10055,
+      "sha256": "6d2a716c0ac237759438b8d94dea1e57e5d682e51896ec4f2d94141aed12744d"
+    },
+    "evidence/d3c_budget_isolation/d3c_budget.py": {
+      "bytes": 14333,
+      "sha256": "f51d2b74f8280997de0ecbf7456ed0f20bd188c27c48125b0df9c2276a1ee569"
+    },
+    "evidence/d3c_budget_isolation/test_d3c_audit_isolation.py": {
+      "bytes": 6151,
+      "sha256": "6d8b6a94a244038f877d10f2587b941d6610bf564a46aca5d7fc06129b7d958d"
+    },
+    "evidence/d3c_budget_isolation/test_d3c_budget.py": {
+      "bytes": 5520,
+      "sha256": "6976d7113db4ae987926d0eb7509790d95783c5f38a45030886ab46bacf5051d"
+    },
+    "evidence/d3c_budget_isolation/test_output.txt": {
+      "bytes": 204,
+      "sha256": "ad39daab979508602a43b714bc846d4969fca0c495368fb4bb76e737d0d9a216"
     },
     "evidence/linux-c/DONE": {
       "bytes": 54,
@@ -320,12 +396,16 @@
       "sha256": "a804d0426e9de2eedae4a4d122d3f732604870d25cfd2b7ace133e00a9e92f20"
     },
     "pins.json": {
-      "bytes": 35506,
-      "sha256": "5faf0b74aabaa42c998434e05dd2c39d107377d6658a81b82f7fc111e65a9f9b"
+      "bytes": 39022,
+      "sha256": "470bdc54ea47d0ab0f5b35d449216eb23168037cddba0890b65bca473d59088f"
     },
     "roster.json": {
       "bytes": 51936,
       "sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda"
+    },
+    "storage_projection.json": {
+      "bytes": 1680,
+      "sha256": "0d4ba3caad873ffa397ce7d5092ec111ff0805da5a04c1cc2a7260afc91b38f9"
     }
   },
   "prior_reports": {
@@ -349,6 +429,51 @@
     }
   },
   "r8_commit": "aec206c3a1dc42f8d15e98a2d4ad2f1ff9e1e808",
+  "revision2": {
+    "code_evidence": {
+      "all_match": true,
+      "bad": [],
+      "commit": "1610e277897d941a79d480956ffb61f7c729409e",
+      "tests": {
+        "command": "PYTHONPATH=. python3 -m unittest r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation",
+        "failed": 0,
+        "passed": 13,
+        "seconds": 0.028
+      }
+    },
+    "deployment_bindings": {
+      "all_match": true,
+      "bad": [],
+      "count": 11,
+      "r8_sha256": "ab8aa74498b1fb30817dfb0ec776c037ef1d1f9a36cdc3c34b8b8ba8ec97225b"
+    },
+    "paths": {
+      "cache_roots": 4,
+      "read_roots": 12,
+      "schema": "d3c_path_bindings/v1",
+      "sealed_markers": 9,
+      "sealed_paths": 4,
+      "write_roots": 5
+    },
+    "stage_required_terms": {
+      "100 MiB/campaign": true,
+      "Explicit numerical divergence": true,
+      "No cross-node pooling": true,
+      "No separate directional prediction": true,
+      "U_max + R + H": true,
+      "d3c_audit_isolation.py": true,
+      "d3c_budget.py": true,
+      "deployment_bindings/INDEX.json": true,
+      "nonfinite required training output": true,
+      "storage_projection.json": true
+    },
+    "storage": {
+      "campaigns": 144,
+      "host_required_each_GiB": 33.125,
+      "per_campaign_MiB": 100.0,
+      "total_GiB": 14.0625
+    }
+  },
   "roster": {
     "audit_seeds": 360,
     "campaign_ids": 144,

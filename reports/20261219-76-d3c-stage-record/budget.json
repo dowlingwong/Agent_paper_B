@@ -52,11 +52,12 @@
     },
     "retry": "Automatic retry disabled; affected unit only in fresh attempt dir, same command/assignment/seeds/pins/hardware class/caps, audits afresh; import prior completions immutable; require exactly one verified completion per 144 keys; confirmed infra losses no numerical limit but all attempts count against 128 GPU-h; second/later loss on one campaign requires exactly one coordinator-signed r1_d3c_recovery_escalation/v1; valid scientific failure/invalid proposal/failed or nonfinite audit/signed STOP ineligible; shared-card audit timeout/OOM classified under \u00a78.2 first (R8:1043-1137)",
     "stop_on_uncertainty": "hold ambiguity for review; stop on unknown job state, conflicting receipt, unreconciled cost, missing/contradictory monitor record, uncertain ownership, malformed marker, refusal/operator error, pin/seed/hardware violation, data-boundary breach or evidence change (R8:841-847,966-972,1030,1057-1058,1084-1086,1300-1308)",
-    "storage": "OPEN: no numeric storage/disk bound fixed in cleared D3c records; preflight re-stages each node from harness 51c4a169 and verifies runtime/manifest/data hashes; host free space check required at launch (TASL-7 297 GiB free at 02:02Z 19 Dec; TASL-2 unreachable)",
+    "storage": "FIXED: storage_projection.json 100 MiB/campaign (search 25 + up to 2 retained failed attempts 50 + terminal audits 25), 144 campaigns = 14,0625 GiB total; each host >= 2x + 5 GiB = 33.125 GiB free at admission and every unit boundary, else admission stops; smoke basis 163,605,218 B / 8 = 19.50 MiB/campaign rounded up to 25 MiB for all three tasks.",
     "timeouts_never_decide": "R1-NO-TIMEOUT: no wall-clock limit decides check/outcome; proposal-run budget (G.1b-based 3 x slowest census) decides only on exclusive-card attempt; shared-card timeout/OOM is infrastructure loss; no LLM/sidecar inference read deadlines; shared-card audit timeout/OOM follows \u00a78.4 before audit STOP (PLAN @ d4f06c705:1636; COMPUTE.md @ d4f06c705:96-97; R8:585-595,611-612,849-857,1071-1073,1156,1300-1304)"
   },
   "budget_stop_rule": "Hard cap 128 GPU-h for D.3c. Check elapsed cost at every complete unit and update projected costs from elapsed time only; stop admitting work when the remaining balance cannot cover the next complete unit and recovery; preserve any incompleteness and report the gap; never select a smaller sample after outcomes; no borrowing from \u00a74A, \u00a74F or C. The 167.6042 GPU-h stress case can exceed the cap.",
   "corrected_record_note": "19 Dec 2026 corrected record for compute/20261219-76 addendum 8 (Science REVISE 20261219-b-d3c-144-stage). 128 GPU-h cap unchanged; 144 campaigns unchanged; no launch authority.",
+  "cutoff_enforcement_status": "CODE SUPPLIED on branch compute-20261219-76-d3c-budget commit 1610e2778 with synthetic tests; Local review and launch integration pending; reviewed wrapper hash must be bound in launch spec before launch.",
   "existing_measurements": {
     "audit_both_leases_gpu_h": {
       "distinct_trees_20_runs": 33.864213,
@@ -127,7 +128,30 @@
   },
   "new_allocation_spent_detail": "Linux attempt c is CPU-only on TASL-7 CPUs 0-3, 0 GPU-h; no D.3c production campaign, GPU lease or GPU check started in this allocation.",
   "new_allocation_spent_gpu_h": 0.0,
+  "path_bindings": {
+    "path": "PATH_BINDINGS.json",
+    "sha256": "ee51c76bfdc2c962bce34cbf5653b28375d30f9c99c93287939ec813da72f3a6"
+  },
+  "publication_rule_rev2": "Coordinator note rev 2: publish only publicly eligible aggregates/contrasts/coverage/failures/STOPs/resources; raw private receipts kept with digests; STOP/incomplete reports coverage and resources only; Local sensitivity-code review with boundary fixtures PASS and Coordinator independent recomputation before analysis on real rows.",
   "reporting_line_note": "The historical 150 GPU-h reporting line grants no additional budget. The 128 GPU-h hard cap supersedes the provisional 80 GPU-h figure for this D.3c line; report a GPU-hour figure reached at once and STOP admitting work at the cap.",
+  "revision2_budget_guard": {
+    "H_gpu_h": 0.03333333333333333,
+    "R_gpu_h": 4.655672583333334,
+    "U_max_gpu_h": 4.655672583333334,
+    "admission_reserve_gpu_h": 9.3446785,
+    "code": {
+      "branch": "compute-20261219-76-d3c-budget",
+      "commit": "1610e277897d941a79d480956ffb61f7c729409e",
+      "local_review": "pending",
+      "module": "r1/c3/d3c_budget.py",
+      "tests": "r1/tests/test_d3c_budget.py"
+    },
+    "distinct_audits": "inside U_max: stress search 133.74 + stress both-held distinct audits 33.864213, divided by 36 starts",
+    "formula": "B = 128 - S - Q; admit iff projected <= U_max and B >= U_max + R + H; otherwise budget STOP; uncertain/missing telemetry counts as spent; interrupted unit no scientific outcome",
+    "unit_deadline_card_seconds": 16760.4213,
+    "watchdog": "hard deadline on held card-seconds; controlled stop/release hook bounded 60 s per host; never os.kill; stop hook result and interrupted evidence persisted"
+  },
+  "revision2_note": "19 Dec 2026 revision 2 (compute/20261219-76 addendum 9; Science REVISE r2). 128 GPU-h hard cap, 144 campaigns unchanged; no launch.",
   "roster_projection_for_144_campaigns": {
     "audit_gpu_h": {
       "both_leases_distinct_trees": 33.864213,
@@ -156,7 +180,13 @@
     "stress_audit_inclusive_max_gpu_h": 167.6042,
     "stress_can_exceed_cap": true
   },
-  "schema": "d3c_stage_budget_v3",
+  "schema": "d3c_stage_budget_v4",
+  "storage_projection": {
+    "host_required_each_GiB": 33.125,
+    "path": "storage_projection.json",
+    "sha256": "0d4ba3caad873ffa397ce7d5092ec111ff0805da5a04c1cc2a7260afc91b38f9",
+    "total_GiB": 14.0625
+  },
   "task": "compute/20261219-76 (stage record for Science)",
   "total_additional_allocation_gpu_h": 394.25,
   "total_additional_allocation_note": "394.25 new GPU-h across \u00a74F, D.3c and C plus 48 audit CPU-h; \u00a74F (2+2+260+48 CPU-h) and C (2.25 GPU-h) are unchanged; separate from \u00a74A."

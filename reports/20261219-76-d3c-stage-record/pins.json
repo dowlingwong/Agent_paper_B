@@ -13,6 +13,16 @@
     "smoke_receipt_sha256": "1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e",
     "smoke_summary_sha256": "c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f"
   },
+  "audit_isolation_code": {
+    "branch": "compute-20261219-76-d3c-budget",
+    "commit": "1610e277897d941a79d480956ffb61f7c729409e",
+    "files": {
+      "r1/c3/d3c_audit_isolation.py": "6d2a716c0ac237759438b8d94dea1e57e5d682e51896ec4f2d94141aed12744d",
+      "r1/tests/test_d3c_audit_isolation.py": "6d8b6a94a244038f877d10f2587b941d6610bf564a46aca5d7fc06129b7d958d"
+    },
+    "local_review": "pending",
+    "tests": "13/13 passed (with budget tests)"
+  },
   "authority": "R1-BC-PARALLEL-DEC19 (owner 19 Dec 2026) as corrected 19 Dec (PLAN row on research main d4f06c705, a3eec36b7; card addendum 7); R1-BC-THREE-TIERS; cap 128 GPU-h including engineering, search and audits, <=144 campaigns",
   "authority_main_commit": "d4f06c705067cbaa4ac9065ef2af6444ad79fc75",
   "base_main_commit": "710ca9c146d170a8530bb5146d13213ce85ac471",
@@ -76,6 +86,25 @@
     "worker_reserve_mib_min": 1110
   },
   "budget_file": "budget.json",
+  "budget_guard_code": {
+    "branch": "compute-20261219-76-d3c-budget",
+    "commit": "1610e277897d941a79d480956ffb61f7c729409e",
+    "constants": {
+      "H_gpu_h": 0.03333333333333333,
+      "R_gpu_h": 4.655672583333334,
+      "U_max_gpu_h": 4.655672583333334,
+      "admit_reserve_gpu_h": 9.3446785,
+      "unit_deadline_card_seconds": 16760.4213
+    },
+    "files": {
+      "r1/c3/d3c_budget.py": "f51d2b74f8280997de0ecbf7456ed0f20bd188c27c48125b0df9c2276a1ee569",
+      "r1/tests/test_d3c_budget.py": "6976d7113db4ae987926d0eb7509790d95783c5f38a45030886ab46bacf5051d"
+    },
+    "launch_integration": "pending reviewed launch binding",
+    "local_review": "pending",
+    "parent_main": "542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada",
+    "tests": "13/13 passed (with isolation tests), 0.028 s"
+  },
   "candidate_commit": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
   "candidate_commit_note": "Codex timestamp test fix on a9d93b127; production files byte-identical to R18; not yet on origin/main; coordinator must publish/merge and rebind launch commit before any launch.",
   "candidate_parent": "a9d93b127f4b3844de34dd7d3290cf9572e5abc8",
@@ -371,6 +400,11 @@
       "smoke_runtime_manifest_sha256": "7d41d8b7e4fa49981f5cdc45b4144f87c3de470f4abe84755c9b486c3f6abecd"
     }
   },
+  "deployment_bindings_index": {
+    "files": 11,
+    "path": "deployment_bindings/INDEX.json",
+    "sha256": "ec340e13da8db244572a807471343f6e4aed441e269cd3a6e070f42fc469d728"
+  },
   "environments": {
     "driver_environment": {
       "lightgbm": "4.7.0",
@@ -542,17 +576,27 @@
   },
   "missing_paths_at_candidate": [],
   "open_items": [
-    "Separate directional/quantitative prediction artifact and prediction digest, if Science requires one; R8 fixes descriptive question and record digest ab8aa744... only.",
-    "Cross-node pooled estimator/contrast (R8 fixes per-node reporting only).",
-    "D.3c training-divergence classification/rule for evidence outcomes (R8 fixes only nonfinite-audit ineligibility/STOP).",
-    "Exact permitted-data file path allowlist and sealed-material path list for the launch binding.",
-    "Exact public publication artifact manifest/file list beyond R8 reporting fields.",
-    "Mechanical in-driver or launch-spec enforcement mechanism for the 128 GPU-h two-card cutoff; operational admission rule fixed in runbook/R8.",
-    "Owner/checklist for independent recomputation of final D.3c analysis if required.",
-    "Exact launch-time per-node start_code_sha256, worker_cpu_list (only TASL-2 CPUs 8-11 exclusion fixed), torch312 xla_python_client_preallocate boolean, TASL-7 proposer CPU set, sidecar interpreter/argv/paths, and r1/batch dependency pins.",
-    "Numeric per-unit/final storage bound and free-space admission check (no cleared D.3c numeric storage bound)."
+    "Launch-time values: concrete <launch_root>/<unit_root>/<cleared_repo_root>/<cleared_harness_root>, per-node start_code_sha256/node_spec, exact worker_cpu_list (TASL-2 CPUs 8-11 excluded), torch312 preallocate boolean, TASL-7 proposer CPU set, sidecar interpreter/argv/paths and r1/batch dependency pins (bound in launch-spec addendum before Gate A).",
+    "Local review of d3c_budget.py overrun/lost-telemetry/recovery cases and d3c_audit_isolation.py before launch integration; reviewed wrapper hash bound in launch binding.",
+    "Local independent sensitivity-code review with boundary fixtures and Coordinator independent recomputation before analysis on real rows.",
+    "TASL-2 reachable/healthy and both hosts leases/free space verified before any GPU work."
   ],
-  "packet_revision": "19 Dec 2026 corrected record for compute/20261219-76 addendum 8 (Science REVISE 20261219-b-d3c-144-stage); 128 GPU-h audit-inclusive cap; 144 campaigns unchanged",
+  "packet_revision": "19 Dec 2026 revision 2 corrected record (compute/20261219-76 addendum 9; Science REVISE r2 20261219-b-d3c-144-stage-r2): 128 GPU-h enforceability, audit isolation, deployment bindings, path policy, storage projection",
+  "path_bindings": {
+    "path": "PATH_BINDINGS.json",
+    "sealed_markers": [
+      "sealed",
+      "test_batch",
+      "test_labels",
+      "test_partition",
+      "eval_set",
+      "evaluation_set",
+      "official_test",
+      "heldout_test",
+      "held_out_test"
+    ],
+    "sha256": "ee51c76bfdc2c962bce34cbf5653b28375d30f9c99c93287939ec813da72f3a6"
+  },
   "production_code_sha256": {
     "driver_sha256": "323bfd721909799bf07cc0d2d796e0e6359817387697840206f82c7d29ed01c9",
     "driver_tests_sha256": "6c6c26546ad9831cd710c909140aa5a00e5ac7aa8ed4a07be1180988da62d4a3",
@@ -568,8 +612,27 @@
   "published_baseline_commit": "97417f5e7436b289a743199613d123ae86e6408b",
   "published_baseline_tree": "e5182c1c807bea0e1b3142599ca591a2cc70c4bd",
   "published_main_at_correction": "d4f06c705067cbaa4ac9065ef2af6444ad79fc75",
+  "resolved_open_items_revision2": {
+    "cross_node_pooling": "decided by Science r2 decision 2: no cross-node pooling; all five within-node contrasts, C7 and 15 sharing-sensitivity rows retained",
+    "directional_prediction": "decided by Science r2 decision 1: no separate directional prediction; descriptive question bound to R8 digest ab8aa744...; no predicted ranking, effect threshold or confirmatory test",
+    "divergence": "decided by Science r2 decision 3: explicit numerical divergence or nonfinite required training output is scientific failure; failed proposals/verifications charged under W; incumbent retained, selective replay prohibited; finite poor scores preserved; baseline failure or failed/nonfinite terminal audit stops stage after infrastructure classification; only independently confirmed eligible infra losses permit R8 recovery; never impute or replace",
+    "independent_recomputation_review": "Coordinator note rev 2: Local independent sensitivity-code review with boundary fixtures PASS and Coordinator independent recomputation field by field before analysis on real rows",
+    "mechanical_cutoff": "implemented in d3c_budget.py branch commit 1610e2778 with synthetic tests; Local review pending",
+    "path_allow_sealed_lists": "bound in PATH_BINDINGS.json + d3c_audit_isolation.py",
+    "publication_manifest": "bound by Coordinator note rev 2: public eligibility; private raw receipts with published digests; STOP/incomplete reports coverage and resources only",
+    "storage_bound": "fixed in storage_projection.json (100 MiB/campaign; 14.0625 GiB total; each host >=33.125 GiB free at admission and every unit boundary)"
+  },
   "roster_sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda",
   "schema": "d3c_stage_pins_v2",
   "stage": "d3c_t1_descriptive",
+  "storage_projection": {
+    "campaigns": 144,
+    "host_required_each_GiB": 33.125,
+    "path": "storage_projection.json",
+    "per_campaign_MiB": 100,
+    "rule": "each host >=2x projected output/tree + 5 GiB free at admission and every unit boundary; else admission stops",
+    "sha256": "0d4ba3caad873ffa397ce7d5092ec111ff0805da5a04c1cc2a7260afc91b38f9",
+    "total_GiB": 14.0625
+  },
   "task": "compute/20261219-76 (stage record for Science)"
 }

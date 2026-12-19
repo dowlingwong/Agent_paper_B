@@ -1,0 +1,34 @@
+{
+  "branch": "compute-20261219-76-d3c-budget",
+  "commit": "1610e277897d941a79d480956ffb61f7c729409e",
+  "files": [
+    {
+      "bytes": 14333,
+      "file": "r1/c3/d3c_budget.py",
+      "sha256": "f51d2b74f8280997de0ecbf7456ed0f20bd188c27c48125b0df9c2276a1ee569"
+    },
+    {
+      "bytes": 10055,
+      "file": "r1/c3/d3c_audit_isolation.py",
+      "sha256": "6d2a716c0ac237759438b8d94dea1e57e5d682e51896ec4f2d94141aed12744d"
+    },
+    {
+      "bytes": 5520,
+      "file": "r1/tests/test_d3c_budget.py",
+      "sha256": "6976d7113db4ae987926d0eb7509790d95783c5f38a45030886ab46bacf5051d"
+    },
+    {
+      "bytes": 6151,
+      "file": "r1/tests/test_d3c_audit_isolation.py",
+      "sha256": "6d8b6a94a244038f877d10f2587b941d6610bf564a46aca5d7fc06129b7d958d"
+    }
+  ],
+  "parent_main": "542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada",
+  "schema": "d3c_budget_isolation_code_index/v1",
+  "tests": {
+    "command": "PYTHONPATH=. python3 -m unittest r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation",
+    "failed": 0,
+    "passed": 13,
+    "seconds": 0.028
+  }
+}

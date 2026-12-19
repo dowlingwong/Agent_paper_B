@@ -1,0 +1,6 @@
+PYTHONPATH=. python3 -m unittest r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.028s
+
+OK

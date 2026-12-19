@@ -1,0 +1,179 @@
+{
+ "decoding": {
+  "cache_prompt": false,
+  "context_tokens": 32768,
+  "include_history": true,
+  "max_tokens": 4096,
+  "memory_mode": "history",
+  "request_payload_fields": [
+   "model",
+   "messages",
+   "temperature",
+   "seed",
+   "max_tokens",
+   "response_format",
+   "cache_prompt"
+  ],
+  "seed_law": "seed = int(hashlib.sha256(f\"{instance_seed}:{step}\".encode()).hexdigest()[:8], 16); step = charged proposer step 1..budget(80), instance_seed = 71001..71036",
+  "temperature": 0.2,
+  "thinking": false,
+  "transport": "openai_compatible_chat POST <base_url>/chat/completions, timeout=600.0 in the smoke driver (production delta item)"
+ },
+ "endpoint": {
+  "adapter_bind": "100.106.74.51:8096",
+  "adapter_path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_health_adapter.py",
+  "adapter_sha256": "02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d",
+  "adapter_upstream": "127.0.0.1:8095",
+  "release_watchdog_note": "launch-08 used 747f7cc8...; production uses the fixed hash recorded by the coordinator after the matched suite and independent review",
+  "release_watchdog_path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_proposer_release_watchdog.py",
+  "routable_base_url": "http://100.106.74.50:8096/v1"
+ },
+ "model": {
+  "bytes": 19598489952,
+  "context_tokens": 32768,
+  "format": "GGUF Q4_K_M (llama-server reports ftype Q4_K - Medium, n_params 30697345596, n_embd 5376, n_vocab 262144, n_ctx_train 262144)",
+  "id": "gemma4_31b",
+  "path": "/home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+  "thinking": false
+ },
+ "purpose": "proposer identity/build/model/flags/decoding/schema pins extracted from the launch-08 attestation package; PID, observed_utc, gpu_uuid and endpoint paths are per-launch fields to be regenerated for production",
+ "schema": {
+  "code_pins": {
+   "harness/src/autoresearch/trackg/campaign_v2_diff.py": "2abe6e06905c74a81372ceab8fddfcb60df5e6e7b8e867af90dfa0a433e57b74",
+   "harness/src/autoresearch/trackg/manager_v2_diff.py": "d8ca6a41addb227f0393ee4b7aabcdccd16861c6f2560df268b1438ac3abc236",
+   "harness/src/autoresearch/trackg/proposal_v2_diff.py": "05894ba95adda3aab6ccdc97a872a6e17e04078aea3845441c78050217980fae",
+   "paper/r1/c3/d3/adapter.py": "ca3988810dc6a0b3e07cf78d13d1d4917c18563ca7a18595a452d7dde8a62c76",
+   "paper/r1/c3/d3c_smoke.py": "5fdb57445fe7dd15359174c0fe89b590a1e432aa27b6c9be334a5ace14082df5"
+  },
+  "fields": [
+   "rationale",
+   "summary",
+   "objective",
+   "diff"
+  ],
+  "name": "manager_proposal/v2-diff",
+  "parse": "strict JSON object; leading <think> block removed only; malformed reply is an invalid proposal (charged, not repaired)",
+  "prompt_version": "trackg_v2_diff_prompt/v1",
+  "response_format": {
+   "json_schema": {
+    "name": "manager_proposal_v2_diff",
+    "schema": {
+     "additionalProperties": false,
+     "properties": {
+      "diff": {
+       "type": "string"
+      },
+      "objective": {
+       "type": "string"
+      },
+      "rationale": {
+       "type": "string"
+      },
+      "summary": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "rationale",
+      "summary",
+      "objective",
+      "diff"
+     ],
+     "type": "object"
+    },
+    "strict": true
+   },
+   "type": "json_schema"
+  },
+  "types": "all four fields strings"
+ },
+ "server": {
+  "bytes": 17864,
+  "compiler": "GNU 11.4.0 for Linux x86_64",
+  "flags": [
+   "-m",
+   "/home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf",
+   "--alias",
+   "gemma4_31b",
+   "-c",
+   "32768",
+   "-ngl",
+   "999",
+   "-np",
+   "1",
+   "--jinja",
+   "--chat-template-kwargs",
+   "{\"enable_thinking\":false}",
+   "--cache-type-k",
+   "q8_0",
+   "--cache-type-v",
+   "q8_0",
+   "--no-webui",
+   "--host",
+   "0.0.0.0",
+   "--port",
+   "8095"
+  ],
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "host": "TASL-7",
+  "path": "/home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server",
+  "sha256": "b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b",
+  "version": "0.7.0-dev (build 1, commit 620d222)",
+  "version_command": "/home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server --version"
+ },
+ "source_evidence": {
+  "adapter_argv": {
+   "path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/adapter-argv.json",
+   "sha256": "011056d93338688d6a52bbced4289178a7a510b7958e0349aab1302347d6fadb"
+  },
+  "addendum": "docs/r1/authorizations/D3C_SMOKE_LAUNCH_ADDENDUM_20261215I.md",
+  "attestation": {
+   "path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/proposer-attestation.json",
+   "sha256": "4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719"
+  },
+  "harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+  "identity": {
+   "path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/proposer-identity.json",
+   "sha256": "3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d"
+  },
+  "launch_commit": "4e023faf137e3ca1904e14f2b6714bc34e4a4b20",
+  "run_record": {
+   "path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/proposer/run-record.txt",
+   "sha256": "9829abb6f33eed54a95c921d210a92957610b9e9c0febb6b8924a8ea9771c273"
+  },
+  "runtime_path": "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/launch08/runtime-08.json"
+ },
+ "task": "compute/20261213-10",
+ "verification": {
+  "checks": {
+   "adapter_sha256_matches": "02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d",
+   "evidence_files_hashes_match": {
+    "adapter-argv.json": "011056d93338688d6a52bbced4289178a7a510b7958e0349aab1302347d6fadb",
+    "proposer-attestation.json": "4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719",
+    "proposer-identity.json": "3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d",
+    "run-record.txt": "9829abb6f33eed54a95c921d210a92957610b9e9c0febb6b8924a8ea9771c273",
+    "runtime-08.json": "7d41d8b7e4fa49981f5cdc45b4144f87c3de470f4abe84755c9b486c3f6abecd"
+   },
+   "model_sha256_matches": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+   "model_size_bytes": 19598489952,
+   "proposer_attestation_observed_utc": "2026-12-15T01:58:39Z",
+   "server_sha256_matches": "b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b",
+   "server_version": "0.7.0-dev (build 1, commit 620d222); built with GNU 11.4.0 for Linux x86_64"
+  },
+  "host": "TASL-7",
+  "per_launch_fields_not_fixed_pins": [
+   "pid",
+   "observed_utc",
+   "gpu_uuid",
+   "lease_path",
+   "base_url",
+   "adapter_pid",
+   "proposer_dir",
+   "release watchdog pid/token",
+   "attempt/run roots"
+  ],
+  "source_package": "origin/coord/compute reports/20261215-10-launch08-final/evidence/proposer/ and reports/20261215-10-g81/evidence/binding/runtime-08.json",
+  "verified_utc": "2026-12-15T07:29Z"
+ }
+}

@@ -1,0 +1,113 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from r1.c3 import d3c_budget as B
+
+
+class BudgetTests(unittest.TestCase):
+    def test_constants_and_central_fit(self):
+        self.assertAlmostEqual(B.U_MAX_GPU_H, (133.74 + 33.864213) / 36)
+        self.assertAlmostEqual(B.R_GPU_H, B.U_MAX_GPU_H)
+        self.assertAlmostEqual(B.H_GPU_H, 2 * 60 / 3600)
+        self.assertAlmostEqual(B.ADMIT_RESERVE_GPU_H, 2 * B.U_MAX_GPU_H + 2 * 60 / 3600)
+        g = B.D3CBudgetGuard()
+        central = 111.5442 / 36
+        for i in range(36):
+            now = 1000.0 + i * 10000
+            g.admit(f"u{i}", ["c1", "c2"], now)
+            g.observe(now + 10, observed_card_seconds=10 * 2, last_telemetry_at=now + 10)
+            g.settle(f"u{i}", actual_card_seconds=central * 3600, status="complete", outcome=0.1)
+        self.assertFalse(g.state["stopped"])
+        self.assertLessEqual(g.spent_gpu_h, 128.0)
+        self.assertAlmostEqual(g.spent_gpu_h, 111.5442, places=3)
+
+    def test_refuse_overrun_and_stress_stop_before_exhaustion(self):
+        g = B.D3CBudgetGuard()
+        with self.assertRaises(B.BudgetStop):
+            g.admit("bad", ["c1"], 10, projected_gpu_h=B.U_MAX_GPU_H + 0.01)
+        self.assertEqual(g.state["spent_card_seconds"], 0.0)
+        g = B.D3CBudgetGuard()
+        n = 0
+        while True:
+            if not g.can_admit()["admit"]:
+                with self.assertRaises(B.BudgetStop):
+                    g.admit(f"s-extra", ["c1"], 999999999.0)
+                break
+            uid = f"s{n}"
+            now = 1000.0 + n * 20000
+            g.admit(uid, ["c1", "c2"], now)
+            g.observe(now + B.U_MAX_GPU_H * 3600 / 2, observed_card_seconds=B.U_MAX_GPU_H * 3600,
+                      last_telemetry_at=now + B.U_MAX_GPU_H * 3600 / 2)
+            g.settle(uid, actual_card_seconds=B.U_MAX_GPU_H * 3600, status="complete", outcome=1.0)
+            n += 1
+        self.assertTrue(g.state["stopped"])
+        self.assertEqual(n, 26)
+        self.assertLessEqual(g.spent_gpu_h + B.R_GPU_H + B.H_GPU_H, 128.0)
+        self.assertLess(g.balance_gpu_h, B.ADMIT_RESERVE_GPU_H)
+
+    def test_stalled_unit_without_telemetry_stops_before_exhaustion(self):
+        g = B.D3CBudgetGuard()
+        start = 1000.0
+        g.admit("stall", ["c1", "c2"], start, evidence={"path": "/tmp/evidence-stall"})
+        calls = []
+        def hook(uid, reason):
+            calls.append((uid, reason))
+            return {"released": True, "release_seconds": 60, "bounded": True}
+        # no telemetry at all: two cards x wall time counts as spent
+        half = start + (B.U_MAX_GPU_H * 3600 / 2) / 2
+        r = g.watchdog(half, stop_hook=hook)
+        self.assertEqual(r["action"], "continue")
+        r = g.watchdog(start + B.U_MAX_GPU_H * 3600 / 2 + 1, stop_hook=hook)
+        self.assertEqual(r["action"], "budget_stop")
+        self.assertEqual(calls, [("stall", "held_card_seconds_deadline")])
+        self.assertTrue(r["interrupted"])
+        self.assertFalse(r["scientific_outcome_assigned"])
+        self.assertTrue(g.state["stopped"])
+        # further watchdog calls do not call hook twice
+        g.watchdog(start + 999999, stop_hook=hook)
+        self.assertEqual(len(calls), 1)
+        # settlement charges uncertainty at least full unit and assigns no outcome
+        rec = g.settle("stall", status="interrupted", outcome=9.9, evidence={"path": "/tmp/evidence-stall"})
+        self.assertFalse(rec["scientific_outcome_assigned"])
+        self.assertIsNone(rec["outcome"])
+        self.assertTrue(rec["uncertain"])
+        self.assertAlmostEqual(rec["charged_gpu_h"], B.U_MAX_GPU_H + B.H_GPU_H, places=6)
+        self.assertLessEqual(g.spent_gpu_h + B.R_GPU_H + B.H_GPU_H, 128.0)
+        with self.assertRaises(B.BudgetStop):
+            g.admit("next", ["c1"], start + 1000000)
+
+    def test_lost_telemetry_counts_conservatively_and_recovery_gate(self):
+        g = B.D3CBudgetGuard()
+        start = 1000.0
+        g.admit("u0", ["c1", "c2"], start)
+        g.observe(start + 100, observed_card_seconds=200, last_telemetry_at=start + 100)
+        res = g.counted_card_seconds(start + 400)
+        self.assertTrue(res["uncertain"])
+        # 200 observed + 2 cards x 300 s stale gap
+        self.assertGreaterEqual(res["card_seconds"], 800)
+        g.settle("u0", actual_card_seconds=3600, status="interrupted", outcome=None, evidence={"kept": True})
+        self.assertFalse(g.state["units"][-1]["scientific_outcome_assigned"])
+        # recovery must pass the same full admission gate including R and H once
+        g.state["spent_card_seconds"] = (128.0 - B.U_MAX_GPU_H - 0.02) * 3600
+        self.assertFalse(g.can_admit()["admit"])
+        g.state["spent_card_seconds"] = (128.0 - B.ADMIT_RESERVE_GPU_H) * 3600
+        self.assertTrue(g.can_admit()["admit"])
+        g.admit("recovery", ["c1"], start + 5000)
+        self.assertEqual(g.state["outstanding_reserved_gpu_h"], B.U_MAX_GPU_H)
+
+    def test_state_round_trip(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "budget.json"
+            g = B.D3CBudgetGuard(p)
+            g.admit("u0", ["c1"], 10.0)
+            g.settle("u0", actual_card_seconds=3600.0, status="complete", outcome=0.0)
+            h = B.D3CBudgetGuard(p)
+            self.assertAlmostEqual(h.spent_gpu_h, 1.0)
+            self.assertEqual(h.state["units"][0]["unit_id"], "u0")
+
+
+if __name__ == "__main__":
+    unittest.main()
