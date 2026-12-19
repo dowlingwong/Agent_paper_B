@@ -48,6 +48,7 @@ from r1.c3 import a4_live_binding as LB
 from r1.c3 import b4f_runner as BR
 from r1.c3 import b4f_contracts as C
 from r1.c3 import b4f_guards as G
+from r1.c3 import b4f_proposals as P
 from r1.c3 import b4f_roster as R
 from r1.c3 import d3c_audit_isolation as AI
 from r1.c3.d3 import adapter as A
@@ -119,24 +120,37 @@ def _checked_worker_result(result, metric):
 
 
 class _B4FLimitedWorker:
-    """Charge every worker run (including verification) to the 20-run cap."""
+    """Charge every worker run (including verification) to the 20-run cap.
+
+    It wraps ``R4._SearchLimitWorker`` from outside (addendum 68 item 2): the charge and the
+    invocation record happen in the parent before the fork, on the campaign's shared
+    ``B4FCampaignLimits``. Inside the forked child they reached only a pickled copy.
+    """
 
     def __init__(self, inner: Any, limits: Any, metric: str):
         self._metric = metric
         self._inner = inner
         self._limits = limits
         self.mode = getattr(inner, "mode", "unknown_worker")
+        # Independent meter (addendum 68 item 2): one entry per real worker invocation.
+        self.invocations: list[dict[str, Any]] = []
         if hasattr(inner, "run_trial_at_seed"):
             def run_trial_at_seed(*args: Any, **kwargs: Any) -> Any:
                 self._limits.worker_run()
+                self.invocations.append({"kind": "verify", "budget_index": None})
                 return _checked_worker_result(self._inner.run_trial_at_seed(*args, **kwargs), self._metric)
             self.run_trial_at_seed = run_trial_at_seed
 
     def __getattr__(self, name: str) -> Any:
+        if name in ("_inner", "invocations") or name.startswith("__"):
+            raise AttributeError(name)
         return getattr(self._inner, name)
 
     def run_trial(self, *args: Any, **kwargs: Any) -> Any:
         self._limits.worker_run()
+        index = args[2] if len(args) > 2 else kwargs.get("budget_index")
+        self.invocations.append({"kind": "search",
+                                 "budget_index": int(index) if type(index) is int else None})
         return _checked_worker_result(self._inner.run_trial(*args, **kwargs), self._metric)
 
 
@@ -384,7 +398,8 @@ def _make_factory(*, cfg: Mapping[str, Any], bound: BR.BoundLaunch,
     def build_manager(manifest: Any, seed: int, repetition: int) -> Any:
         if manager_factory is not None:
             return manager_factory(manifest, seed, repetition)
-        return A._manager(manifest, seed, repetition)
+        # Owner decision 19 Dec 23:32 option (b): 1,024 per study proposal (addendum 68 item 1).
+        return P.option_b_manager(manifest, seed, repetition)
 
     def build_worker(node_dir: Path, seed: int) -> Any:
         if worker_factory is not None:
@@ -398,9 +413,10 @@ def _make_factory(*, cfg: Mapping[str, Any], bound: BR.BoundLaunch,
             except TypeError:
                 inner = LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
                                     train_seed=int(seed), split_seed=int(seed))
-        limited = _B4FLimitedWorker(inner, limits, _task_metric_name(task, harness))
-        wrapped = R4._SearchLimitWorker(limited, train_seed=int(seed), split_seed=int(seed))
-        return R4._BudgetedWorker(wrapped, guard) if guard.enabled else wrapped
+        wrapped = R4._SearchLimitWorker(inner, train_seed=int(seed), split_seed=int(seed))
+        limited = _B4FLimitedWorker(wrapped, limits, _task_metric_name(task, harness))
+        runtime_state["limited_worker"] = limited
+        return R4._BudgetedWorker(limited, guard) if guard.enabled else limited
 
     def get_tokenizers() -> Mapping[str, Any]:
         if tokenizers is not None:
@@ -464,8 +480,10 @@ def _make_factory(*, cfg: Mapping[str, Any], bound: BR.BoundLaunch,
                  event_type="llm_call_failed", payload=payload)
 
         manager = build_manager(d3_manifest, seed, spec.repetition)
+        runtime_state["proposal_manager"] = manager
         if guard.enabled:
             manager = R4._BudgetedManager(manager, guard, record_sends=record_sends)
+            runtime_state["budgeted_manager"] = manager
         manager = _B4FLimitedManager(manager, limits)
         kwargs.update({
             "node_spec": spec_node,
@@ -586,6 +604,65 @@ def _is_context_overflow_error(*values: Any) -> bool:
         "contextexceeded", "context_overflow", "context overflow",
         "exceed_context_size", "context_size", "maximum context",
     ))
+
+
+WORKER_ACCOUNTING_SCHEMA = "paperb_b4f_worker_accounting/v1"
+
+
+def _worker_accounting(events_path: Path, runtime_state: Mapping[str, Any],
+                       limits: Any) -> dict[str, Any]:
+    """Worker invocations and charged sends from the independent meters (addendum 68 item 2).
+
+    The released harness also emits ``worker_started``/``worker_finished`` for a proposal that
+    fails its precondition (parse failure, option-(b) length stop, no usable edit; E1 is not
+    asked) and for a revised proposal that fails the recheck. No worker runs there, so those
+    events are counted as synthetic and never as invocations. Invocations (search and
+    verification) come from ``_B4FLimitedWorker``; charged sends (transport attempts included)
+    from the ``_BudgetedManager`` meter; logical proposer calls from ``B4FCampaignLimits``.
+    """
+    limited = runtime_state.get("limited_worker")
+    invocations = list(getattr(limited, "invocations", None) or [])
+    search = sorted(i["budget_index"] for i in invocations
+                    if i["kind"] == "search" and i["budget_index"] is not None)
+    meter = getattr(runtime_state.get("budgeted_manager"), "_meter", None)
+    counts = dict(getattr(limits, "counts", None) or {})
+    out: dict[str, Any] = {
+        "schema": WORKER_ACCOUNTING_SCHEMA,
+        "worker_invocations": len(invocations),
+        "search_invocations": sum(i["kind"] == "search" for i in invocations),
+        "verify_invocations": sum(i["kind"] == "verify" for i in invocations),
+        "search_budget_indices": search,
+        "limits_runs": counts.get("runs"),
+        "manager_calls": counts.get("manager_calls"),
+        "charged_sends": getattr(meter, "sent", None),
+        "worker_started_events": None,
+        "synthetic_worker_events": None,
+        "synthetic_budget_indices": None,
+        "error": None,
+    }
+    try:
+        events = _read_events(events_path)
+    except Exception as exc:  # noqa: BLE001 - recorded; the fallback rule already STOPs
+        out["error"] = f"{type(exc).__name__}: {exc}"
+        events = None
+    if events is not None:
+        started = []
+        for event in events:
+            if event.get("event_type") != "worker_started":
+                continue
+            tail = str(event.get("trial_id") or "").rsplit("-trial-", 1)
+            started.append(int(tail[1]) if len(tail) == 2 and tail[1].isdigit() else None)
+        real = list(search)
+        synthetic = []
+        for index in started:
+            if index is not None and index in real:
+                real.remove(index)
+            else:
+                synthetic.append(index)
+        out.update(worker_started_events=len(started), synthetic_worker_events=len(synthetic),
+                   synthetic_budget_indices=synthetic, unmatched_search_invocations=real)
+    out["meters_agree"] = (limited is not None and out["limits_runs"] == len(invocations))
+    return out
 
 
 def _evaluate_fallback_rule(events_path: Path, campaign_id: str) -> dict[str, Any]:
@@ -823,6 +900,20 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     fallback_rule = _evaluate_fallback_rule(cdir / "events.jsonl", campaign_id)
     if fallback_rule.get("action") == "STOP" and status == "COMPLETE":
         status, retry_allowed, stop_class, error = "STOP", False, "fallback_stop", "B4FFallbackRule"
+    worker_accounting = _worker_accounting(cdir / "events.jsonl", runtime_state, limits)
+    if not worker_accounting["meters_agree"] and status == "COMPLETE":
+        status, retry_allowed, stop_class, error = "STOP", False, "worker_accounting", "B4FWorkerAccounting"
+    proposal_calls = None
+    calls = getattr(runtime_state.get("proposal_manager"), "proposal_calls", None)
+    if calls is not None:
+        calls_path = consumers.search_write(campaign_id, search_root / "proposal_calls.jsonl")
+        with calls_path.open("w", encoding="utf-8") as handle:
+            for call in calls:
+                handle.write(json.dumps(call, sort_keys=True, allow_nan=False) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        proposal_calls = dict(P.call_summary(calls), path=str(calls_path),
+                              file_sha256=_sha256_file(calls_path))
     early_final_error = None
     if status != "COMPLETE":
         early_final_error = R4._write_early_final(runtime_state, cdir, final_path)
@@ -873,6 +964,8 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
         "metric_name": metric_name,
         "routing": dict(routes[arm]),
         "limits": limits.snapshot() if limits is not None and hasattr(limits, "snapshot") else None,
+        "worker_accounting": worker_accounting,
+        "proposal_calls": proposal_calls,
         "divergent_runs": divergent,
         "history_entries": len(validated_entries),
         "history_sha256": _sha256_file(history_path),

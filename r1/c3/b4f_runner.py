@@ -58,9 +58,11 @@ PINNED_LAUNCH_HOOKS = {
     "audit_runner": PRODUCTION_AUDIT_RUNNER,
 }
 # The stage-record code hash of the module that defines each pinned hook.
-# Updated with the stage record at revision 8e.
+# Updated with the stage record at revision 8e; candidate for stage record 8h r3
+# (compute/20261219-75 addendum 68: option-(b) manager and worker accounting). The 8e value
+# 41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b is historical.
 PINNED_EXECUTOR_MODULE_SHA256 = (
-    "41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b")
+    "ae158f3f9090632b4c21bbdefe853e9d423c926b7c57ff8caebe55b16f0cb3cb")
 PINNED_LAUNCH_HOOK_IDENTITIES = {
     "arm_executor": {
         "spec": PRODUCTION_ARM_EXECUTOR,
