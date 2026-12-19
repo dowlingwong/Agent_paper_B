@@ -112,6 +112,33 @@ def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
     tmp.replace(path)
 
 
+def _bounded_release_call(fn: Callable[[], Any], timeout_s: float) -> dict[str, Any]:
+    """Run one release channel for at most ``timeout_s`` seconds."""
+    result: dict[str, Any] = {}
+
+    def worker() -> None:
+        try:
+            result["value"] = fn()
+        except Exception as exc:  # pragma: no cover - fault path
+            result["error"] = f"{type(exc).__name__}: {exc}"
+
+    thread = threading.Thread(target=worker, daemon=True)
+    started = time.monotonic()
+    thread.start()
+    thread.join(max(0.0, float(timeout_s)))
+    elapsed = time.monotonic() - started
+    if thread.is_alive():
+        return {"released": False, "stalled": True, "bounded": True,
+                "elapsed_s": elapsed, "timeout_s": float(timeout_s)}
+    if "error" in result:
+        return {"released": False, "stalled": False, "bounded": True,
+                "elapsed_s": elapsed, "error": result["error"]}
+    value = result.get("value")
+    released = not (isinstance(value, Mapping) and value.get("released") is False)
+    return {"released": bool(released), "stalled": False, "bounded": True,
+            "elapsed_s": elapsed, "value": value}
+
+
 class DeadmanLeaseRelease:
     """Independent dead-man lease release for both hosts (addendum 12).
 
@@ -168,19 +195,38 @@ class DeadmanLeaseRelease:
             return self.snapshot()
         errors: list[str] = []
         result: Any = None
-        try:
-            result = self.primary_release(self.unit_id, "independent_deadman_lease_expiry")
-        except Exception as exc:
-            errors.append(f"primary_release_failed: {type(exc).__name__}: {exc}")
-        primary_ok = not errors and not (isinstance(result, Mapping) and result.get("released") is False)
-        if not primary_ok and self.fallback_release is not None:
-            try:
-                fallback_result = self.fallback_release(self.unit_id, "independent_deadman_lease_expiry")
+        # Primary and fallback share one per-host release deadline.  When a
+        # fallback is configured, the primary gets at most half the bound so a
+        # stalled primary cannot consume the fallback's time.
+        deadline = time.monotonic() + max(0.0, self.release_bound_s)
+        has_fallback = self.fallback_release is not None
+        primary_budget = (self.release_bound_s / 2.0
+                          if has_fallback else self.release_bound_s)
+        primary_call = _bounded_release_call(
+            lambda: self.primary_release(self.unit_id, "independent_deadman_lease_expiry"),
+            primary_budget)
+        result = primary_call.get("value")
+        primary_ok = bool(primary_call.get("released"))
+        if not primary_ok:
+            if "error" in primary_call:
+                errors.append(f"primary_release_failed: {primary_call['error']}")
+            elif primary_call.get("stalled"):
+                errors.append("primary_release_stalled_bounded")
+        if not primary_ok and has_fallback:
+            remaining = max(0.0, deadline - time.monotonic())
+            fallback_call = _bounded_release_call(
+                lambda: self.fallback_release(self.unit_id, "independent_deadman_lease_expiry"),
+                remaining)
+            if fallback_call.get("released"):
                 errors.append("used_fallback_release")
-                result = fallback_result
-                primary_ok = not (isinstance(fallback_result, Mapping) and fallback_result.get("released") is False)
-            except Exception as exc:
-                errors.append(f"fallback_release_failed: {type(exc).__name__}: {exc}")
+                result = fallback_call.get("value")
+                primary_ok = True
+            else:
+                if "error" in fallback_call:
+                    errors.append(f"fallback_release_failed: {fallback_call['error']}")
+                elif fallback_call.get("stalled"):
+                    errors.append("fallback_release_stalled_bounded")
+                result = fallback_call.get("value")
         elif not primary_ok:
             errors.append("no_fallback_release_configured")
         self.released = bool(primary_ok)
@@ -194,7 +240,7 @@ class DeadmanLeaseRelease:
             "worst_case_extra_card_seconds": len(self.hosts) * (
                 self.detection_latency_s + self.poll_interval_s + self.release_bound_s),
             "released": self.released, "release_result": result,
-            "errors": errors, "at": _now_iso(),
+            "primary_call": primary_call, "errors": errors, "at": _now_iso(),
         }
         self.events.append(self.result)
         return self.snapshot()

@@ -9,8 +9,10 @@ Binds the D.3c production guard to the two-host lease lifecycle:
   ``budget.settle`` stop it;
 * release callbacks are bounded per host within the complete 60 s per-host
   bound (detection 5 s + at most one poll interval 1 s + release <= 54 s);
-  a stalled release callback is abandoned at its timeout, leaving the poller
-  alive and the unit unsettled until release is confirmed.
+  primary and fallback share that one per-host release deadline, and both
+  hosts share one detection instant (release starts for every host inside the
+  same bound). A stalled release callback is abandoned at its timeout, leaving
+  the poller alive and the unit unsettled until release is confirmed.
 
 No launch, lease, GPU, model or data read is performed here.
 """
@@ -59,6 +61,43 @@ def _bounded_call(fn: Callable[[], Any], timeout_s: float) -> dict[str, Any]:
     out = {"released": bool(released), "stalled": False, "bounded": True,
            "elapsed_s": elapsed, "value": value}
     return out
+
+
+def _bounded_two_channel_release(
+        primary_fn: Callable[[], Any],
+        fallback_fn: Callable[[], Any] | None,
+        timeout_s: float) -> dict[str, Any]:
+    """Run primary then fallback inside one shared per-host release deadline.
+
+    The configured ``timeout_s`` bounds the whole host release phase, never
+    each channel separately.  When a fallback is configured, the primary gets
+    at most half the bound so the fallback can still run inside the same
+    deadline after a stalled primary.  An explicit refusal/error remains
+    unconfirmed; a fallback that is itself still stalled when the shared bound
+    expires is recorded as bounded at that deadline.
+    """
+    bound = max(0.0, float(timeout_s))
+    deadline = time.monotonic() + bound
+    if fallback_fn is not None:
+        primary_budget = bound / 2.0
+    else:
+        primary_budget = bound
+    primary = _bounded_call(primary_fn, min(primary_budget, max(0.0, deadline - time.monotonic())))
+    if primary.get("released"):
+        return {"channel": "primary", "released": True, "primary": primary, "fallback": None}
+    if fallback_fn is None:
+        return {"channel": "primary", "released": False, "primary": primary}
+    remaining = max(0.0, deadline - time.monotonic())
+    fallback = _bounded_call(fallback_fn, remaining)
+    if fallback.get("released"):
+        return {"channel": "fallback", "released": True,
+                "primary": primary, "fallback": fallback}
+    if fallback.get("stalled"):
+        return {"channel": "fallback", "released": True,
+                "primary": primary, "fallback": fallback,
+                "fallback_stalled_at_bound": True, "confirmed": False}
+    return {"channel": "fallback", "released": False,
+            "primary": primary, "fallback": fallback}
 
 
 class D3CLeaseLaunchBinding:
@@ -112,15 +151,13 @@ class D3CLeaseLaunchBinding:
                 evidence={"acquired_hosts": list(acquired),
                           "acquired_at": acquisition_now, **(dict(evidence or {}))})
         except BaseException:
+            cleanup_deadline = time.monotonic() + self.release_timeout_s
             for host in reversed(acquired):
+                remaining = max(0.0, cleanup_deadline - time.monotonic())
                 try:
-                    self.release_primary[host]()
+                    self._release_host(host, "admission_failed", timeout_s=remaining)
                 except Exception:
-                    if self.release_fallback is not None:
-                        try:
-                            self.release_fallback[host]()
-                        except Exception:
-                            pass
+                    pass
             self.leased_hosts = [h for h in self.leased_hosts if h not in acquired]
             raise
         self.acquired = True
@@ -132,17 +169,14 @@ class D3CLeaseLaunchBinding:
                 "deadman_started": self.budget.deadman is not None,
                 "events": list(self.events)}
 
-    def _release_host(self, host: str, reason: str) -> dict[str, Any]:
-        primary = _bounded_call(lambda: self.release_primary[host](), self.release_timeout_s)
-        if primary.get("released"):
-            return {"host": host, "channel": "primary", **primary}
-        if self.release_fallback is not None:
-            fallback = _bounded_call(lambda: self.release_fallback[host](), self.release_timeout_s)
-            if fallback.get("released"):
-                return {"host": host, "channel": "fallback", "primary": primary, **fallback}
-            return {"host": host, "channel": "fallback", "primary": primary,
-                    "fallback": fallback, "released": False}
-        return {"host": host, "channel": "primary", "released": False, "primary": primary}
+    def _release_host(self, host: str, reason: str, *,
+                      timeout_s: float | None = None) -> dict[str, Any]:
+        bound = self.release_timeout_s if timeout_s is None else max(0.0, float(timeout_s))
+        fallback = ((lambda: self.release_fallback[host]())
+                    if self.release_fallback is not None else None)
+        result = _bounded_two_channel_release(
+            lambda: self.release_primary[host](), fallback, bound)
+        return {"host": host, **result}
 
     def release_and_settle(self, *, status: str = "complete",
                            actual_card_seconds: float | None = None,
@@ -150,8 +184,13 @@ class D3CLeaseLaunchBinding:
                            evidence: Mapping[str, Any] | None = None,
                            reason: str = "unit complete") -> dict[str, Any]:
         with self._lock:
+            # Both hosts share one detection instant and one per-host release
+            # bound; a stalled first host cannot push the second outside it.
+            release_deadline = time.monotonic() + self.release_timeout_s
             for host in self.HOSTS:
-                self.release_results[host] = self._release_host(host, reason)
+                remaining = max(0.0, release_deadline - time.monotonic())
+                self.release_results[host] = self._release_host(
+                    host, reason, timeout_s=remaining)
             all_confirmed = all(
                 bool(self.release_results.get(h, {}).get("released")) for h in self.HOSTS)
             poller_alive = bool(self.budget.deadman is not None and self.budget.deadman.armed)
