@@ -1,0 +1,76 @@
+{
+ "active_binding": {
+  "base_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "branch": "compute-20261219-75-b4f-launch-binding",
+  "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "stage_inputs": {
+   "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
+   "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
+   "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
+  }
+ },
+ "frozen": {
+  "arm_order": "24-permutation balanced cycle, seeded random.Random(20261219), near-balanced first-arm and permutation counts per task; 52 starts per task",
+  "audit_block": [
+   11400001,
+   11403640
+  ],
+  "audit_fits": 18200,
+  "audit_k": 10,
+  "campaigns": 1456,
+  "caps": {
+   "audit_cpu_hours": 48.0,
+   "charged_runs_per_campaign": 20,
+   "gpu_hours_campaigns": 260.0,
+   "gpu_hours_engineering": 2.0,
+   "gpu_hours_refits": 2.0,
+   "manager_calls_per_campaign": 80,
+   "max_attempts_per_unit": 1,
+   "max_retries": 0
+  },
+  "collision_check": {
+   "a4_forbidden_blocks_checked": [
+    "a4_pilot_starts",
+    "a4_pilot_audits",
+    "a4_confirmation_starts",
+    "a4_confirmation_audits"
+   ],
+   "collisions": 0,
+   "registries_checked": 110,
+   "verdict": "PASS"
+  },
+  "fit_accounting": "10 shared start-configuration audit fits + 10 final audit fits per campaign (4 campaigns) = 50 fits per start",
+  "n": 364,
+  "per_task_raw": 149,
+  "reserved_audit_block": [
+   11400001,
+   11403640
+  ],
+  "reserved_start_block": [
+   11300001,
+   11300364
+  ],
+  "roster_seed": 20261219,
+  "start_block": [
+   11300001,
+   11300364
+  ],
+  "starts_per_task": 52,
+  "tasks": [
+   "digits_mlp",
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "tabular_mlp"
+  ]
+ },
+ "generated_utc": "2026-12-19T13:55:24Z",
+ "record_revision": "5",
+ "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
+ "roster_path": "reports/20261219-4f-stage-record/roster.json",
+ "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
+ "roster_summary": {},
+ "schema": "paperb_b4f_clear_extract_roster/v1"
+}

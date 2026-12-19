@@ -1,4 +1,41 @@
 {
+ "consumption_records": {
+  "audits": {
+   "fields": [
+    "unit_id",
+    "start_id",
+    "seeds",
+    "started_at",
+    "started_utc",
+    "consumed:true",
+    "fits_charged",
+    "label_read"
+   ],
+   "record": "b4f_audit_consumption/v1",
+   "rule": "durable consumption record written before each audit; record without terminal receipt refused after restart; ambiguous/duplicate records refuse; R1-BC-CPU-ADMISSION-RETRY only if record shows zero fits and no label read",
+   "terminal": "b4f_audit_terminal/v1"
+  },
+  "code_refs": [
+   "r1/c3/b4f_guards.py:1055",
+   "r1/c3/b4f_guards.py:1322",
+   "r1/c3/b4f_runner.py:563",
+   "r1/c3/b4f_runner.py:578"
+  ],
+  "refits": {
+   "fields": [
+    "refit_id",
+    "recipe_sha256",
+    "inputs_sha256",
+    "started_at",
+    "started_utc",
+    "consumed:true"
+   ],
+   "record": "b4f_refit_consumption/v1",
+   "rule": "durable consumption record written before each one-time refit; a record without a terminal receipt is refused on restart; ambiguous/duplicate records refuse; refits have no recovery",
+   "terminal": "b4f_refit_terminal/v1"
+  },
+  "source": "Coordinator note revision 3 item 3"
+ },
  "during_run_reads": [
   "status",
   "counts",
@@ -42,11 +79,29 @@
   "cpu_rehearsal_evidence": {
    "artifact": "reports/20261219-4f-addendum-30/item5-htcondor-preservation.json",
    "htcondor_jobs": [
-    "760592.0",
-    "760593.0",
-    "760600.0"
+    "760610.0",
+    "760611.0",
+    "760612.0",
+    "760613.0"
    ],
    "observed": "all three trivial CPU-only jobs show 040 Started/Finished transferring output files with WhenToTransferOutput=ON_EXIT_OR_EVICT; history retains SpooledOutputFiles=partial_output.txt and TransferOutputStats bytes; 760592 was removed via condor_rm, 760593/760600 evicted via condor_vacate_job",
+   "revision5": {
+    "evidence_files": {
+     "item4": "reports/20261219-4f-addendum-32-item4-scheduler-evidence.json",
+     "item5": "reports/20261219-4f-addendum-32-item5-evidence.json"
+    },
+    "item4_job": "760610.0",
+    "item4_observed_removal_overshoot_s": 10,
+    "item4_slot_release_overshoot_s": 7,
+    "item5_jobs": [
+     "760611.0",
+     "760612.0",
+     "760613.0"
+    ],
+    "item5_retrieval_success_demonstrated": false,
+    "item5_verdict": "STOP",
+    "note": "CONDOR_TRANSFER_DATA/ON_EXIT_OR_EVICT retrieval of partial evidence failed in all tested configurations; see item5 STOP. Directory and explicit-file list both failed to materialize in submit dir. Scheduler bound test passed observed removal/slot release at 190s/187s for 180s limit but worst-case occupancy at 3660s is 3720.804s."
+   },
    "storage_fixture": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json"
   },
   "htcondor": {
@@ -113,19 +168,37 @@
  },
  "launch_binding": {
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "files": {
    "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
-   "r1/c3/b4f_guards.py": "77c40577c08f09d02f722f9e04ef8b61e00a896ecde48a025933276a9e95019b",
-   "r1/c3/b4f_runner.py": "cd5a76023b8f63f0b1fb2d1ca9558ab41b168f5e6442e9dea2a2f755865ef2e8",
+   "r1/c3/b4f_guards.py": "190bd3e73be50a86ef658ceefb1a97f7e048dff924dddc37d7492bbb4e23b6c0",
+   "r1/c3/b4f_runner.py": "33cca56b01e6ca1bf71c73c3be106efa37acd65fd9f5c7c798117ffe75d56e38",
    "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
-   "r1/tests/test_b4f_launch_binding.py": "8d332b66dc9dfba94a0bb69038b0fd65f9dd1603ee55cff070dbd36fb2f19d3a",
-   "tools/b4f_job_wrapper.py": "5d830a69cb45be12e48ea9e1575ffbab5b850d413d605f8d38de2db53752fc49",
+   "r1/tests/test_b4f_launch_binding.py": "d1d6858d866c5b3082e6380c5afd7c5d5f4f895781ed31737db4f7cdeb6a336c",
+   "tools/b4f_job_wrapper.py": "1e353b82aac29a1f4509c5469fdccd7eabeb030d20c4c0d8dffb20d56260f107",
    "tools/b4f_submit_deadman.py": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
   },
-  "integration_tests": "r1/tests/test_b4f_launch_binding.py @ 6151221de (18 tests; 83 affected tests passed total)",
-  "review": "Local -80 add.4: d008d6b11..b99e3343e ACCEPT WITH MINORS (M1 stray mark_release_unconfirmed); M1 fixed at 6151221de; no further Local re-check needed for M1; Coordinator submits to Science",
-  "status": "ACTIVE_LOCAL_ACCEPT_WITH_MINORS_M1_FIXED"
+  "integration_tests": "r1/tests/test_b4f_launch_binding.py @ ae0e559ae (18 tests; 83 affected tests passed total)",
+  "review": "Local -80 add.4 base accept with minor M1; M1 fixed; item-3 consumption/gate code at ae0e559ae awaits Local recheck only; Compute claims no review verdict.",
+  "status": "ITEM3_AND_GATE_DELIVERED_LOCAL_RECHECK_PENDING_M1_FIXED"
+ },
+ "loaded_weight_gate": {
+  "checks": [
+   "weight digests published",
+   "K != P",
+   "each matches its own terminal refit receipt",
+   "each matches its arm model pin",
+   "each matches the policy routing table (refit_K/refit_P, kev_sidecar)"
+  ],
+  "code_refs": [
+   "r1/c3/b4f_runner.py:415-428",
+   "r1/c3/b4f_runner.py:548",
+   "r1/c3/b4f_guards.py:1534",
+   "r1/c3/b4f_guards.py:1570"
+  ],
+  "failure": "persisted stage STOP before any exposure",
+  "position": "BEFORE any order-0 campaign and separate from the blind technical checkpoint after order 0 four search campaigns",
+  "separate_from_blind_checkpoint": true
  },
  "per_start_order": [
   "search completes",
@@ -174,6 +247,7 @@
   "recovery_rule_source": "reports/20261219-4f-stage/COORDINATOR_NOTE.md revision 2 (13:12 CET 19 Dec 2026)",
   "refits": "K and P are consumed one-time operations; never recovered or repeated",
   "remaining_allowances_file": "reports/20261219-4f-remaining-allowances.json",
+  "remaining_allowances_sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4",
   "rule": "one attempt per unit; recovery only for a zero-exposure admission failure before any proposer/sidecar request, any campaign ledger record and any data or audit read, shown by its receipt; at most one recovery admission per start in a fresh attempt directory with same pins/card/roster/arm order, charged in full within 260 GPU-h and reserved by R; no recovery after exposure; interrupted units preserved unscored and reported"
  },
  "remote_name_and_journal": {
@@ -190,6 +264,7 @@
  "revision2a_utc": "2026-12-19T06:44:00Z",
  "revision4_utc": "2026-12-19T12:24:50Z",
  "revision4a_utc": "2026-12-19T13:11:09Z",
+ "revision5_utc": "2026-12-19T13:55:24Z",
  "schema": "paperb_b4f_execution_plan/v1",
  "status": "draft plan for Science; no launch, lease, campaign, GPU or submission from this record",
  "stop_rules": [
@@ -204,6 +279,6 @@
   "proven identical deployed K/P policies before exposure (stop before exposure)",
   "any signed STOP, evidence incident or Coordinator hold"
  ],
- "task": "compute/20261219-75 addendum 24",
+ "task": "compute/20261219-75 addendum 32 (revision 5)",
  "tier": "tier 3 evidence stage; one Science ACCEPT + PLAN row required before any launch; this packet is tier 2 CPU preparation and grants no launch"
 }

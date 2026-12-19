@@ -1,0 +1,150 @@
+{
+ "active_binding": {
+  "base_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "branch": "compute-20261219-75-b4f-launch-binding",
+  "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "stage_inputs": {
+   "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
+   "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
+   "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
+  }
+ },
+ "evidence_preservation": {
+  "copies": "copies to second host verified by hash before further unit uses host",
+  "cpu_rehearsal_evidence": {
+   "artifact": "reports/20261219-4f-addendum-30/item5-htcondor-preservation.json",
+   "htcondor_jobs": [
+    "760610.0",
+    "760611.0",
+    "760612.0",
+    "760613.0"
+   ],
+   "observed": "all three trivial CPU-only jobs show 040 Started/Finished transferring output files with WhenToTransferOutput=ON_EXIT_OR_EVICT; history retains SpooledOutputFiles=partial_output.txt and TransferOutputStats bytes; 760592 was removed via condor_rm, 760593/760600 evicted via condor_vacate_job",
+   "revision5": {
+    "evidence_files": {
+     "item4": "reports/20261219-4f-addendum-32-item4-scheduler-evidence.json",
+     "item5": "reports/20261219-4f-addendum-32-item5-evidence.json"
+    },
+    "item4_job": "760610.0",
+    "item4_observed_removal_overshoot_s": 10,
+    "item4_slot_release_overshoot_s": 7,
+    "item5_jobs": [
+     "760611.0",
+     "760612.0",
+     "760613.0"
+    ],
+    "item5_retrieval_success_demonstrated": false,
+    "item5_verdict": "STOP",
+    "note": "CONDOR_TRANSFER_DATA/ON_EXIT_OR_EVICT retrieval of partial evidence failed in all tested configurations; see item5 STOP. Directory and explicit-file list both failed to materialize in submit dir. Scheduler bound test passed observed removal/slot release at 190s/187s for 180s limit but worst-case occupancy at 3660s is 3720.804s."
+   },
+   "storage_fixture": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json"
+  },
+  "htcondor": {
+   "note": "partial outputs transfer on evict/removal; removed/held jobs preserved; remote logs and receipts kept; no cleanup on signal",
+   "transfer_output_files": "single fresh attempt_root output directory only",
+   "transfer_output_remaps": "none",
+   "when_to_transfer_output": "ON_EXIT_OR_EVICT"
+  },
+  "rule": "partial and terminal evidence is written atomically under the fresh attempt_root and preserved through eviction/removal"
+ },
+ "execution_plan_file": "reports/20261219-4f-stage-record/execution_plan.json",
+ "execution_plan_sha256": "22c15210632b65a6d1456289e3eded64ebea1a90728d37384437dbc5731db8de",
+ "generated_utc": "2026-12-19T13:55:24Z",
+ "htcondor_template": {
+  "RemoteJob": true,
+  "RequestWalltime_s": 3660,
+  "allowed_job_duration_s": 3660,
+  "charge_bound_rule": "while release unconfirmed charge min(U_max + 60 s, scheduler limit) = 3660 s, callback-independent",
+  "container_image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+  "environment": "PBC_ASSIGNED=$$(AssignedGPUs:UNASSIGNED)",
+  "job_files_hashes": "exact replay/job wrapper JDL hashes bound at final code tip",
+  "max_retries": 0,
+  "periodic_hold": "(NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && (time() - JobStartDate > 3660)) || (time() - QDate > 4200)",
+  "periodic_hold_reason": "\u00a74F single attempt or per-unit interruption cap reached",
+  "periodic_remove": "(CurrentTime - JobCurrentStartDate) > 3660",
+  "request_cpus": 2,
+  "request_disk_kb": 90000000,
+  "request_gpus": 1,
+  "request_memory_mb": 65536,
+  "requirements": "NumJobStarts == 0; TARGET.Machine =?= \"c03-001-175.gridka.de\"; TARGET.GPUs_DeviceName =?= \"NVIDIA A100-PCIE-40GB\"; TARGET.GPUs >= 1; TARGET.Arch =?= \"X86_64\"; TARGET.OpSys =?= \"LINUX\"",
+  "scheduler_hard_limit_rule": "allowed_job_duration/periodic_remove set to U_max (3600 s) + 60 s reserve = 3660 s, staging included; scheduler ends job and frees card independent of callbacks",
+  "should_transfer_files": "YES",
+  "transfer_input_files": "pinned campaign bundle/code, support bundle v3, 14 model files, cleared inputs; exact list and hashes bound before launch",
+  "transfer_output_files": "single fresh output directory only",
+  "universe": "container",
+  "when_to_transfer_output": "ON_EXIT_OR_EVICT"
+ },
+ "item4_scheduler_test": {
+  "file": "reports/20261219-4f-addendum-32-item4-scheduler-evidence.json",
+  "item4_sha256": "db8a52c41a3f4780991eeacea20d59af3c5675185e99d46dc9012f291518dbdb",
+  "job_id": "760610.0",
+  "observed_overshoot_s": 10,
+  "slot_release_overshoot_s": 7,
+  "verdict": "STOP_FOR_STRICT_3660_CLAIM",
+  "worst_case_occupancy_3660_s": 3720.80375289917
+ },
+ "item5_partial_evidence": {
+  "file": "reports/20261219-4f-addendum-32-item5-evidence.json",
+  "hash_match_demonstrated": false,
+  "item5_sha256": "ba6c4a21dc2111087c0db5b9f982adf3c09360889324c7fed3968796ed52cc6f",
+  "jobs": [
+   "760610.0",
+   "760611.0",
+   "760612.0",
+   "760613.0"
+  ],
+  "retrieval_success_demonstrated": false,
+  "verdict": "STOP"
+ },
+ "job_binding": {
+  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "evidence_preservation": "when_to_transfer_output = ON_EXIT_OR_EVICT; transfer_output_files = single fresh output directory; atomic writes under attempt_root; copies verified by hash before further unit uses host; CPU-only HTCondor rehearsal jobs 760592/760593/760600 observed 040 output transfers for ON_EXIT_OR_EVICT",
+  "htcondor_template": "execution_plan.json htcondor_template (allowed_job_duration_s 3660 and periodic_remove bound at U_max + 60 s; concrete JDL hash bound at launch after live checks)",
+  "periodic_remove": "(CurrentTime - JobCurrentStartDate) > 3660",
+  "recovery_rule": "execution_plan.json recovery.rule (Coordinator note revision 2): zero-exposure admission failure only, at most one recovery per start, fresh directory, charged and reserved, prohibited after any exposure or consumption; check_recovery_eligibility enforces it",
+  "scheduler_hard_limit_s": 3660.0,
+  "submit_deadman_monitor": {
+   "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+   "path": "tools/b4f_submit_deadman.py",
+   "sha256": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
+  },
+  "wrapper": {
+   "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+   "path": "tools/b4f_job_wrapper.py",
+   "sha256": "1e353b82aac29a1f4509c5469fdccd7eabeb030d20c4c0d8dffb20d56260f107"
+  }
+ },
+ "job_granularity": {
+  "attempts_per_unit": 1,
+  "campaigns_per_job": 4,
+  "campaigns_total": 1456,
+  "jobs_per_unit": 1,
+  "max_jobs": 364,
+  "max_retries": 0,
+  "unit": "admission unit = one start (roster row: one task + start seed + four campaigns K/P/L/X)"
+ },
+ "record_revision": "5",
+ "recovery": {
+  "allow_charged_fallback": false,
+  "audit_retry": "R1-BC-CPU-ADMISSION-RETRY: one reserved second start of an audit unit for the whole stage, only after a proven environment refusal before any fit or label access; never recover a consumed unit or any fit already run",
+  "automatic_retry": false,
+  "durable_attempt_reconciliation": "journal intent/submitted/terminal under a stable key; each admission reconciles the journal against HTCondor history and refuses duplicate/unknown/ambiguous state; prints remaining GPU-h, CPU-h, recovery reserve, audit retry allowance and outstanding starts; reconciliation published with run evidence",
+  "eligible": "zero-exposure admission failure (e.g. transfer, image, GPU-identity or lease check refused before services started)",
+  "incomplete_units": "preserve all completed work and partial audits; report interrupted vs unstarted units; never shrink/replace roster; no borrowing across allocations",
+  "journal_reconciliation_against": "HTCondor history and lease/scheduler records",
+  "max_first_attempt_jobs": 364,
+  "max_recovery_per_start": 1,
+  "max_retries": 0,
+  "one_attempt_per_unit": true,
+  "pre_access_checks": "before every admission reconcile all attempt directories; S actual uncapped spend; charged-only refused; per-start campaign/call/run/audit-fit counters checked from reconciled ledger; refuse before any access",
+  "recovery_rule_bound_in_manifest": true,
+  "recovery_rule_source": "reports/20261219-4f-stage/COORDINATOR_NOTE.md revision 2 (13:12 CET 19 Dec 2026)",
+  "refits": "K and P are consumed one-time operations; never recovered or repeated",
+  "remaining_allowances_file": "reports/20261219-4f-remaining-allowances.json",
+  "remaining_allowances_sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4",
+  "rule": "one attempt per unit; recovery only for a zero-exposure admission failure before any proposer/sidecar request, any campaign ledger record and any data or audit read, shown by its receipt; at most one recovery admission per start in a fresh attempt directory with same pins/card/roster/arm order, charged in full within 260 GPU-h and reserved by R; no recovery after exposure; interrupted units preserved unscored and reported"
+ },
+ "remaining_allowances_file": "reports/20261219-4f-remaining-allowances.json",
+ "remaining_allowances_sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4",
+ "schema": "paperb_b4f_clear_extract_job/v1"
+}

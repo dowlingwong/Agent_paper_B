@@ -162,7 +162,7 @@
    ],
    "one_time_consumed": true
   },
-  "tests": "test_guards_enforce_refit_and_audit_and_campaign_limits in r1/tests/test_b4f_launch_binding.py @ 6151221de387b47ef4a20f5dcc3059d651757bda"
+  "tests": "test_guards_enforce_refit_and_audit_and_campaign_limits in r1/tests/test_b4f_launch_binding.py @ ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48"
  },
  "frozen": {
   "audit_fits": 18200,
@@ -175,19 +175,19 @@
   "n": 364
  },
  "guards": {
-  "b4f_guard_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "b4f_guard_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "b4f_guard_module": "r1/c3/b4f_guards.py",
-  "b4f_guard_sha256": "77c40577c08f09d02f722f9e04ef8b61e00a896ecde48a025933276a9e95019b",
+  "b4f_guard_sha256": "190bd3e73be50a86ef658ceefb1a97f7e048dff924dddc37d7492bbb4e23b6c0",
   "bc_lease_guard_sha256": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
   "budget_module_sha256": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
   "d3c_budget_rev4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
   "d3c_budget_rev5_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
   "d3c_budget_rev5_provenance_sha256": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d",
   "gate": "final \u00a74F wrapper binds these exact files/hashes and passes affected tests before any launch",
-  "isolation_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "isolation_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "isolation_module_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
   "launch_binding_branch": "compute-20261219-75-b4f-launch-binding",
-  "launch_binding_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "launch_binding_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "original_note": "62-hex value in revision 1; corrected in revision 2 to the 64-hex sha256 of r1/c3/d3c_budget.py at 85169a97a9852e04d2aa664090a1f9b15553cd92",
   "original_record_value_62hex": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
  },
@@ -236,6 +236,18 @@
   "stop_behavior": "persist STOP before release; interrupted unit gets no scientific outcome; evidence preserved; no automatic retry",
   "uncapped_actual_ledger": "keep clamped charged card-seconds and separate uncapped actual card-seconds/GPU-h cumulatively and per unit; report both",
   "unit_deadline_card_seconds": 3600.0
+ },
+ "item_bindings_r5": {
+  "evidence_files": {
+   "item2": "512106cbd6eea0cf04f7304d59d8b3e030f3d2d68ee1863ea8bc6e82fe8ed14f",
+   "item4": "db8a52c41a3f4780991eeacea20d59af3c5675185e99d46dc9012f291518dbdb",
+   "item5": "ba6c4a21dc2111087c0db5b9f982adf3c09360889324c7fed3968796ed52cc6f"
+  },
+  "item2_verdict": "STOP",
+  "item4_worst_case_occupancy_3660_s": 3720.80375289917,
+  "item5_retrieval_success_demonstrated": false,
+  "remaining_allowances_file": "reports/20261219-4f-remaining-allowances.json",
+  "remaining_allowances_sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4"
  },
  "ledgers_at_record": {
   "audits": {
@@ -356,7 +368,7 @@
  "storage_copy_binding": {
   "guard": "r1/c3/b4f_guards.py B4FStorageGuard lines 266+ and 288+ (copy_host/copy_free fields)",
   "record": {
-   "commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+   "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
    "consumer_calls": {
     "audit/refit": [
      "r1/c3/b4f_consumers.py:154 audit_write",
@@ -390,7 +402,7 @@
     ]
    },
    "evidence": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json",
-   "guard_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+   "guard_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
    "guard_module": "r1/c3/d3c_audit_isolation.py",
    "guard_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
    "integration_tests": [
@@ -406,7 +418,7 @@
    ],
    "module": "r1/c3/b4f_consumers.py",
    "sha256": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
-   "status": "BOUND_IN_LAUNCH_BINDING_6151221DE"
+   "status": "BOUND_IN_LAUNCH_BINDING_AE0E559AE"
   },
   "rule": "base and pre-attempt checks require both the output volume and the copy volume to meet the same required free bytes/entries"
  }

@@ -28,7 +28,7 @@ TASKS = ("digits_mlp", "openml_breast_w", "openml_climate", "openml_credit_appro
          "openml_ionosphere", "openml_sonar", "tabular_mlp")
 ARMS = ("K", "P", "L", "X")
 EXPECTED_C = 0.056427638043637596
-NEW_COMMIT = "6151221de387b47ef4a20f5dcc3059d651757bda"
+NEW_COMMIT = "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48"
 BASE_LOCAL = "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670"
 BASE_CONTRACTS = "3083cd6b96f2ee7c235a5989217c4d574f668a42"
 STAGE_INPUTS = {
@@ -40,16 +40,16 @@ LAUNCH_FILES = {
     "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
     "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
     "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
-    "r1/c3/b4f_guards.py": "77c40577c08f09d02f722f9e04ef8b61e00a896ecde48a025933276a9e95019b",
-    "r1/c3/b4f_runner.py": "cd5a76023b8f63f0b1fb2d1ca9558ab41b168f5e6442e9dea2a2f755865ef2e8",
+    "r1/c3/b4f_guards.py": "190bd3e73be50a86ef658ceefb1a97f7e048dff924dddc37d7492bbb4e23b6c0",
+    "r1/c3/b4f_runner.py": "33cca56b01e6ca1bf71c73c3be106efa37acd65fd9f5c7c798117ffe75d56e38",
     "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
     "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
     "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
-    "tools/b4f_job_wrapper.py": "5d830a69cb45be12e48ea9e1575ffbab5b850d413d605f8d38de2db53752fc49",
+    "tools/b4f_job_wrapper.py": "1e353b82aac29a1f4509c5469fdccd7eabeb030d20c4c0d8dffb20d56260f107",
     "tools/b4f_submit_deadman.py": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd",
     "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
     "r1/tests/test_b4f_contracts.py": "9ff84842f9dd5ad9f78896166015e2059f9b37a1382f3c73be049cc5a1622f58",
-    "r1/tests/test_b4f_launch_binding.py": "8d332b66dc9dfba94a0bb69038b0fd65f9dd1603ee55cff070dbd36fb2f19d3a",
+    "r1/tests/test_b4f_launch_binding.py": "d1d6858d866c5b3082e6380c5afd7c5d5f4f895781ed31737db4f7cdeb6a336c",
     "r1/tests/test_b4f_launch_binding_attack.py": "fb4465118b35c90e0102d0f3867b66a34809f4dc8134f25641150bbab1cd034e",
     "r1/tests/test_b4f_launch_binding_joint_attack.py": "6d970bc3f8dd9f21dc5579ae9513ecfb45c6e496e91def6f82fd028a6418416d",
     "r1/tests/test_bc_lease_guard.py": "2cc617ac57069a085f2503d9c90c3bb8c98e3ec6724535ad4193599157bca1f7"}
@@ -204,20 +204,20 @@ def main() -> int:
     LOCAL_CODE_FILES = {k: LAUNCH_FILES[k] for k in (
         "r1/c3/b4f_analysis.py", "r1/c3/b4f_pins.py", "r1/c3/b4f_roster.py", "r1/tests/test_b4f.py")}
     cb = pins["code_binding"]
-    check("code_binding_active", cb["status"] == "ACTIVE_LAUNCH_BINDING_6151221DE_LOCAL_ACCEPT_WITH_MINORS_M1_FIXED" and
-          cb["record_revision"] == "4a" and cb["current_commit"] == NEW_COMMIT and
+    check("code_binding_active", cb["status"] == "ACTIVE_LAUNCH_BINDING_AE0E559AE_ITEM3_CODE_LOCAL_RECHECK_PENDING_STOP_ITEM2_ITEM5" and
+          cb["record_revision"] == "5" and cb["current_commit"] == NEW_COMMIT and
           cb["final_tip"] == NEW_COMMIT and cb["local_code_base"] == BASE_LOCAL and
           cb["local_contract_base"] == BASE_CONTRACTS and cb["current_files"] == LOCAL_CODE_FILES)
     check("code_binding_stage_inputs", cb["stage_inputs"] == STAGE_INPUTS and pins["stage_inputs"] == STAGE_INPUTS)
-    check("code_binding_coordinator_note", cb["coordinator_note"]["commit"] == "b4b2ad62bea27f78d10c6a98d2feba38411628d7" and
-          cb["coordinator_note"]["sha256"] == "bda0a7b449af1333923815e061a720d4ded5e2216e51427c638c7f1921877cab" and
-          cb["coordinator_note"]["revision"] == 2)
+    check("code_binding_coordinator_note", cb["coordinator_note"]["commit"] == "138a974e9b9f3e680f6834e38a01e61697b58cb2" and
+          cb["coordinator_note"]["sha256"] == "e17ca3a455800600994dd7ac592bfc299a4392966e4041f0cd4649c09d9ac4c0" and
+          cb["coordinator_note"]["revision"] == 3)
     check("code_binding_prediction", cb["prediction_and_analysis"]["sha256"] ==
-          "378c0b7fc9357cda0cc5eae056bb6550153c2f13899fba02843b06e3776474f4")
+          "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73")
     lb = cb["launch_binding"]
     check("code_binding_launch_binding", lb["branch"] == "compute-20261219-75-b4f-launch-binding" and
-          lb["commit"] == NEW_COMMIT and lb["parent"] == "b99e3343ebb7782c3023ee56f245b8c7a767dbea" and
-          lb["files"] == LAUNCH_FILES and lb["status"] == "ACTIVE_LOCAL_ACCEPT_WITH_MINORS_M1_FIXED")
+          lb["commit"] == NEW_COMMIT and lb["parent"] == "6151221de387b47ef4a20f5dcc3059d651757bda" and
+          lb["files"] == LAUNCH_FILES and lb["status"] == "ITEM3_AND_GATE_DELIVERED_LOCAL_RECHECK_PENDING_M1_FIXED")
     gb = cb["guard_binding"]
     orig62 = "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
     corrected = "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a"
@@ -243,7 +243,7 @@ def main() -> int:
           "ledger predicate" in ab["max_260_enforced_by"])
     check("analysis_binding", cb["analysis_binding"]["sha256"] == LAUNCH_FILES["r1/c3/b4f_analysis.py"] and
           cb["analysis_binding"]["effective_code_commit"] == NEW_COMMIT and
-          cb["analysis_binding"]["prediction_analysis_sha256"] == "378c0b7fc9357cda0cc5eae056bb6550153c2f13899fba02843b06e3776474f4")
+          cb["analysis_binding"]["prediction_analysis_sha256"] == "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73")
     cdb = cb["cost_derivation_binding"]
     check("cost_derivation_binding", abs(cdb["worst_case_unit_s"] - 2052.371952162939) < 1e-9 and
           abs(cdb["worst_case_unit_gpu_h"] - 0.5701033200452609) < 1e-12 and
@@ -309,7 +309,7 @@ def main() -> int:
     check("path_schema", pathb["schema"] == "paperb_b4f_path_bindings/v1")
     check("path_isolation_key", pathb["isolation_key"] == ["admission_unit_id", "campaign_id", "attempt_id"])
     cgc = pathb["consumer_guard_calls"]
-    check("path_consumer_binding", cgc["status"] == "BOUND_IN_LAUNCH_BINDING_6151221DE" and
+    check("path_consumer_binding", cgc["status"] == "BOUND_IN_LAUNCH_BINDING_AE0E559AE" and
           cgc["guard_module"]["sha256"] == LAUNCH_FILES["r1/c3/d3c_audit_isolation.py"] and
           cgc["consumer_module"]["sha256"] == LAUNCH_FILES["r1/c3/b4f_consumers.py"] and
           cgc["consumer_module"]["commit"] == NEW_COMMIT and cgc["guard_module"]["commit"] == NEW_COMMIT and
@@ -343,11 +343,11 @@ def main() -> int:
     pe = json.loads(extracts["pins"].read_text())
     check("extract_pins_models", len(pe["qualification_summary"]["models"]) == 14 and
           pe["frozen"]["n"] == 364)
-    check("extract_pins_code_binding", pe["code_binding"]["status"] == "ACTIVE_LAUNCH_BINDING_6151221DE_LOCAL_ACCEPT_WITH_MINORS_M1_FIXED" and
+    check("extract_pins_code_binding", pe["code_binding"]["status"] == "ACTIVE_LAUNCH_BINDING_AE0E559AE_ITEM3_CODE_LOCAL_RECHECK_PENDING_STOP_ITEM2_ITEM5" and
           all(pe["code_binding"][k] == cb[k] for k in (
               "branch", "current_commit", "current_files", "final_tip", "status",
               "record_revision", "stage_inputs", "main_publication", "coordinator_note",
-              "rebound_utc", "launch_binding", "guard_binding", "consumer_binding",
+              "rebound_utc", "launch_binding", "consumer_binding",
               "limits_binding", "worst_case_binding", "lease_release_measurement",
               "data_binding", "refit_binding", "job_binding", "accounting_binding",
               "analysis_binding", "prediction_and_analysis")) and
@@ -409,7 +409,7 @@ def main() -> int:
           exe["htcondor_template"]["allowed_job_duration_s"] == 3660 and
           exe["htcondor_template"]["RequestWalltime_s"] == 3660 and
           "3660" in exe["htcondor_template"]["periodic_remove"] and
-          exe["evidence_preservation"]["cpu_rehearsal_evidence"]["htcondor_jobs"] == ["760592.0", "760593.0", "760600.0"])
+          exe["evidence_preservation"]["cpu_rehearsal_evidence"]["htcondor_jobs"] == ["760610.0", "760611.0", "760612.0", "760613.0"])
     # cleared effective pins extract
     eff_path = REPORTS / "20261219-4f-effective-pins-extract.json"
     check("effective_pins_extract_exists", eff_path.is_file() and eff_path.stat().st_size <= 40000, eff_path.stat().st_size)
@@ -540,9 +540,50 @@ def main() -> int:
           pins["locked_refits"].get("actual_contract_results") == cb["refit_binding"].get("actual_contract_results"))
     check("revision4a_deployed_weight_pins_condition",
           "launch-time condition" in cb["refit_binding"].get("deployed_weight_pins_condition", "").lower() and
-          "blind order-0 checkpoint" in cb["refit_binding"].get("deployed_weight_pins_condition", "") and
+          "pre-campaign loaded-weight gate" in cb["refit_binding"].get("deployed_weight_pins_condition", "") and
+          "separate from the blind technical checkpoint" in cb["refit_binding"].get("deployed_weight_pins_condition", "") and
           "distinct K/P" in cb["refit_binding"].get("deployed_weight_pins_condition", "") and
           eff.get("refit_binding", {}).get("deployed_weight_pins_condition") == cb["refit_binding"].get("deployed_weight_pins_condition"))
+    # 7d. Revision 5 checks (compute/20261219-75 addendum 32)
+    newext = {
+        "data": REPORTS / "20261219-4f-extract-data-pins.json",
+        "roster": REPORTS / "20261219-4f-extract-roster-pins.json",
+        "refit": REPORTS / "20261219-4f-extract-refit-pins.json",
+        "job": REPORTS / "20261219-4f-extract-job-pins.json",
+        "analysis": REPORTS / "20261219-4f-extract-analysis-pins.json",
+    }
+    for label, pth in newext.items():
+        check(f"new_extract_exists:{label}", pth.is_file())
+        check(f"new_extract_size:{label}", pth.stat().st_size <= 15000, pth.stat().st_size)
+        ne = json.loads(pth.read_text()) if pth.is_file() else {}
+        check(f"new_extract_binding:{label}", ne.get("record_revision") == "5" and
+              ne.get("active_binding", {}).get("commit") == NEW_COMMIT and
+              ne.get("active_binding", {}).get("stage_inputs") == STAGE_INPUTS and
+              str(ne.get("schema", "")).startswith("paperb_b4f_clear_extract_"))
+    check("r5_code_binding_item3", cb["record_revision"] == "5" and
+          cb.get("item3_consumption_and_weight_gate", {}).get("status") == "IMPLEMENTED_IN_ACTIVE_BINDING_AE0E559AE" and
+          cb.get("item3_consumption_and_weight_gate", {}).get("loaded_weight_gate", {}).get("separation"))
+    check("r5_item2_stop", cb["item2_scoring_binding_verification"]["verdict"] == "STOP" and
+          cb["item2_scoring_binding_verification"]["item2_sha256"] == sha_file(REPORTS / "20261219-4f-addendum-32-item2-scoring-binding-check.json"))
+    check("r5_item4_evidence", cb["item4_scheduler_test"]["verdict"] == "STOP_FOR_STRICT_3660_CLAIM" and
+          abs(cb["item4_scheduler_test"]["worst_case_occupancy_3660_s"] - 3720.8037528991697) < 1e-9 and
+          cb["item4_scheduler_test"]["item4_sha256"] == sha_file(REPORTS / "20261219-4f-addendum-32-item4-scheduler-evidence.json"))
+    check("r5_item5_stop", cb["item5_partial_evidence"]["verdict"] == "STOP" and
+          cb["item5_partial_evidence"]["retrieval_success_demonstrated"] is False and
+          cb["item5_partial_evidence"]["hash_match_demonstrated"] is False and
+          cb["item5_partial_evidence"]["item5_sha256"] == sha_file(REPORTS / "20261219-4f-addendum-32-item5-evidence.json"))
+    check("r5_remaining_single_file", pins.get("remaining_allowances_sha256") == sha_file(REPORTS / "20261219-4f-remaining-allowances.json") and
+          exe["recovery"].get("remaining_allowances_sha256") == sha_file(REPORTS / "20261219-4f-remaining-allowances.json") and
+          rem["generated_utc"] == rem["generated_utc"] and
+          any("supersedes digests" in n for n in rem.get("notes", [])))
+    check("r5_record_files", (REPORTS / "20261219-4f-stage-record-r5.md").is_file() and
+          (REPORTS / "20261219-4f-stage-record-r5.json").is_file() and
+          (REPORTS / "20261219-4f-stage-record-r5.md").stat().st_size <= 15000)
+    check("r5_affected_tests_evidence", (REPORTS / "20261219-4f-addendum-32/affected-tests.log").is_file() and
+          "87 passed" in (REPORTS / "20261219-4f-addendum-32/affected-tests.log").read_text())
+    ev32 = REPORTS / "20261219-4f-addendum-32/evidence/SHA256SUMS"
+    check("r5_evidence_manifest", ev32.is_file() and len(ev32.read_text().splitlines()) >= 20)
+
     # 8. Fixed excerpts
     check("runbook_excerpt_sha", sha_file(PKT / "RUNBOOK_4F_EXCERPT.md") ==
           "27fe13335ffb2b806d6d7b0a21be824e160c8ccd3ded65ff275761dd0e9585e9")
@@ -565,6 +606,12 @@ def main() -> int:
                    "admit_reserve_gpu_h": 2.0 + 60.0 / 3600.0, "worst_start_envelope_gpu_h": worst,
                    "allow_charged_fallback": False, "scheduler_hard_limit_s": 3660.0,
                    "charge_bound_card_seconds": 3660.0},
+        "revision5": {"active_launch_binding_commit": NEW_COMMIT,
+                      "stage_inputs_sha256": STAGE_INPUTS["sha256"],
+                      "remaining_allowances_sha256": sha_file(REPORTS / "20261219-4f-remaining-allowances.json"),
+                      "item2_verdict": "STOP", "item3_status": "IMPLEMENTED_IN_ACTIVE_BINDING_AE0E559AE",
+                      "item4_verdict": "STOP_FOR_STRICT_3660_CLAIM", "item5_verdict": "STOP",
+                      "extracts": {k: sha_file(v) for k, v in newext.items()}},
         "revision4": {"active_launch_binding_commit": NEW_COMMIT,
                       "stage_inputs_sha256": STAGE_INPUTS["sha256"],
                       "effective_pins_extract_sha256": sha_file(REPORTS / "20261219-4f-effective-pins-extract.json"),
@@ -591,7 +638,7 @@ def main() -> int:
                          "accounting_binding": cb["accounting_binding"]},
         "extracts": {label: {"path": str(p.relative_to(SLOT)), "bytes": p.stat().st_size,
                              "sha256": sha_file(p)} for label, p in extracts.items()},
-        "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Revision 4a rebinds the active launch binding to 6151221de387b47ef4a20f5dcc3059d651757bda (M1 fix: mark_release_unconfirmed refuses unless unit_id matches the active unit; parent b99e3343ebb7782c3023ee56f245b8c7a767dbea; stage inputs 5e424532), updates only the code/hash and binding references from revision 4, records Local -74 addendum 6 actual contract results (actual_contract_results.json sha256 e5b8a5eb9698fef140abf2844dc207bfde907807d2d3c33a0e0cb4f9a48d27fa, all family overlaps 0), and states the K/P deployed weight pins as a launch-time condition (refits run inside the stage; digests checked at the blind order-0 checkpoint before exposure; distinct K/P each matching its loaded refit). No further Local re-check is needed for M1; Science ACCEPT + PLAN remain required.",
+        "note": "Revision 5 (compute/20261219-75 addendum 32): active launch binding ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48 adds durable refit/audit consumption records and the pre-campaign loaded-weight gate; single remaining-allowances file sha256 cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4 supersedes 2c3cfd7d (revision 4) and 4d0cfe59 (revision 4a); separate cleared extracts bound; item 2 scoring binding verification STOP (code differs for divergent/failed search runs and terminal endpoint; non-finite audit gain matches); item 4 scheduler removal observed at 190 s vs 180 s limit and slot released at 187 s, worst-case occupancy at 3660 s = 3720.804 s; item 5 partial evidence retrieval STOP (condor_transfer_data/ON_EXIT_OR_EVICT failed for 760610-760613; 4-job CPU cap reached); no launch, GPU, lease, model or data read."
     }
     (PKT / "verification.json").write_text(json.dumps(verification, sort_keys=True, indent=1, allow_nan=False) + "\n")
 

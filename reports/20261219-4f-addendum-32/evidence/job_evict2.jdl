@@ -1,0 +1,21 @@
+universe = vanilla
+executable = payload.py
+arguments = "pbc-20261219-75-cpu-evict-fetch2"
+transfer_executable = true
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT_OR_EVICT
+transfer_output_files = out
+output = pbc-20261219-75-cpu-evict-fetch2.out.$(ClusterId).$(ProcId)
+error = pbc-20261219-75-cpu-evict-fetch2.err.$(ClusterId).$(ProcId)
+log = pbc-20261219-75-cpu-evict-fetch2.log.$(ClusterId).$(ProcId)
+request_cpus = 1
+request_gpus = 0
+request_memory = 256
+request_disk = 1000000
++RemoteJob = True
++RequestWalltime = 180
++ProbeName = "pbc-20261219-75-cpu-evict-fetch2"
+allowed_job_duration = 180
+periodic_remove = (CurrentTime - JobCurrentStartDate) > 180
+requirements = TARGET.Machine =?= "c03-001-175.gridka.de" && TARGET.OpSys =?= "LINUX" && TARGET.Arch =?= "X86_64" && TARGET.TotalCpus >= 1
+queue 1

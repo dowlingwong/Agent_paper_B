@@ -1,0 +1,273 @@
+{
+ "active_binding": {
+  "accepted_base_commit": "d008d6b11eab155afb892293655519734c19b988",
+  "branch": "compute-20261219-75-b4f-launch-binding",
+  "canonical_modules_unchanged": {
+   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
+  },
+  "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "launch_files": {
+   "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
+   "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
+   "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
+   "r1/c3/b4f_guards.py": "190bd3e73be50a86ef658ceefb1a97f7e048dff924dddc37d7492bbb4e23b6c0",
+   "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
+   "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
+   "r1/c3/b4f_runner.py": "33cca56b01e6ca1bf71c73c3be106efa37acd65fd9f5c7c798117ffe75d56e38",
+   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+   "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
+   "r1/tests/test_b4f_contracts.py": "9ff84842f9dd5ad9f78896166015e2059f9b37a1382f3c73be049cc5a1622f58",
+   "r1/tests/test_b4f_launch_binding.py": "d1d6858d866c5b3082e6380c5afd7c5d5f4f895781ed31737db4f7cdeb6a336c",
+   "r1/tests/test_b4f_launch_binding_attack.py": "fb4465118b35c90e0102d0f3867b66a34809f4dc8134f25641150bbab1cd034e",
+   "r1/tests/test_b4f_launch_binding_joint_attack.py": "6d970bc3f8dd9f21dc5579ae9513ecfb45c6e496e91def6f82fd028a6418416d",
+   "r1/tests/test_bc_lease_guard.py": "2cc617ac57069a085f2503d9c90c3bb8c98e3ec6724535ad4193599157bca1f7",
+   "tools/b4f_job_wrapper.py": "1e353b82aac29a1f4509c5469fdccd7eabeb030d20c4c0d8dffb20d56260f107",
+   "tools/b4f_submit_deadman.py": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
+  },
+  "parent_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "stage_inputs_sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d",
+  "status": "ACTIVE_LAUNCH_BINDING_AE0E559AE_ITEM3_CODE_LOCAL_RECHECK_PENDING_STOP_ITEM2_ITEM5"
+ },
+ "authority_inputs": {
+  "coordinator_note_commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
+  "coordinator_note_revision": 3,
+  "coordinator_note_sha256": "e17ca3a455800600994dd7ac592bfc299a4392966e4041f0cd4649c09d9ac4c0",
+  "prediction_analysis_commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
+  "prediction_analysis_sha256": "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73",
+  "prediction_and_analysis_revision": 1,
+  "science_r3_ruling": "reports/20261219-sci-packets/B4F_STAGE_R3_SCIENCE_RULING.md"
+ },
+ "file_bindings": {
+  "PATH_BINDINGS": {
+   "bytes": 6859,
+   "path": "20261219-4f-stage-record/PATH_BINDINGS.json",
+   "sha256": "4dfe2e5abc024a03c988a3d590c146371bcfeef827fa8debd39671563b8e7f88"
+  },
+  "analysis_pins": {
+   "bytes": 2641,
+   "path": "20261219-4f-extract-analysis-pins.json",
+   "sha256": "694054d143a7f383f9657e303fbcdb33726aee192a2f078dac76894dbb137a86"
+  },
+  "budget": {
+   "bytes": 16739,
+   "path": "20261219-4f-stage-record/budget.json",
+   "sha256": "d2cc67ee82525dee31652a1a9e60a2661f1555e96ac52edd7fd343d10485a94f"
+  },
+  "data_pins": {
+   "bytes": 2335,
+   "path": "20261219-4f-extract-data-pins.json",
+   "sha256": "92e14e22ddc7a389469608fff71a2c9175fc884bec747e4b5d6c99f33b0bed0c"
+  },
+  "deployment_index": {
+   "bytes": 6739,
+   "path": "20261219-4f-deployment-index.json",
+   "sha256": "01a80cba621a04e7aa635ea75ad8722362e2de542e895eae563a8ac4ea36a1ad"
+  },
+  "effective_pins": {
+   "bytes": 12951,
+   "path": "20261219-4f-effective-pins-extract.json",
+   "sha256": "dfa1b72cb32139eb6dea598909854a85a23e79b43cd15286ea60dd57dbc87baa"
+  },
+  "evidence_manifest": {
+   "bytes": 3181,
+   "path": "20261219-4f-addendum-32/evidence/SHA256SUMS",
+   "sha256": "b5d84533ea09b8e8c982f5c442bb8678884cdf6d3b3cf252dbd298540b399e8e"
+  },
+  "execution_plan": {
+   "bytes": 15295,
+   "path": "20261219-4f-stage-record/execution_plan.json",
+   "sha256": "22c15210632b65a6d1456289e3eded64ebea1a90728d37384437dbc5731db8de"
+  },
+  "item2": {
+   "bytes": 3854,
+   "path": "20261219-4f-addendum-32-item2-scoring-binding-check.json",
+   "sha256": "512106cbd6eea0cf04f7304d59d8b3e030f3d2d68ee1863ea8bc6e82fe8ed14f"
+  },
+  "item4": {
+   "bytes": 2958,
+   "path": "20261219-4f-addendum-32-item4-scheduler-evidence.json",
+   "sha256": "db8a52c41a3f4780991eeacea20d59af3c5675185e99d46dc9012f291518dbdb"
+  },
+  "item5": {
+   "bytes": 4191,
+   "path": "20261219-4f-addendum-32-item5-evidence.json",
+   "sha256": "ba6c4a21dc2111087c0db5b9f982adf3c09360889324c7fed3968796ed52cc6f"
+  },
+  "job_pins": {
+   "bytes": 9317,
+   "path": "20261219-4f-extract-job-pins.json",
+   "sha256": "65b84bb8511391ef7d032a93475a5644daa9b18e770ade93c5f4868aa9345f4a"
+  },
+  "path_bindings": {
+   "bytes": 6859,
+   "path": "20261219-4f-path-bindings.json",
+   "sha256": "4dfe2e5abc024a03c988a3d590c146371bcfeef827fa8debd39671563b8e7f88"
+  },
+  "pins": {
+   "bytes": 50149,
+   "path": "20261219-4f-stage-record/pins.json",
+   "sha256": "85002f93fc94b45d84d326464674162e0ef7c58fa4f46e48b7ae81df9c4fabd2"
+  },
+  "pins_extract": {
+   "bytes": 35957,
+   "path": "20261219-4f-pins-extract.json",
+   "sha256": "946bd592f1dcc375839d25b1665634ebd50595ae1efaf04a1ff7a2331df1aa47"
+  },
+  "refit_pins": {
+   "bytes": 5151,
+   "path": "20261219-4f-extract-refit-pins.json",
+   "sha256": "21f646e744209033cfeab2e769aedf09e32e658ca292bff0744c396485674466"
+  },
+  "remaining": {
+   "bytes": 2472,
+   "path": "20261219-4f-remaining-allowances.json",
+   "sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4"
+  },
+  "roster_pins": {
+   "bytes": 2166,
+   "path": "20261219-4f-extract-roster-pins.json",
+   "sha256": "4d6bbc86808bb11b6fa2dec10b918a9e19dc0c07bdf6b11c06e5910ad348cf4a"
+  },
+  "tests_log": {
+   "bytes": 179,
+   "path": "20261219-4f-addendum-32/affected-tests.log",
+   "sha256": "cd1a487ce1ff5d0487a0d83dcf5b7dc6cf9e7c118cc2c52c924159612966a2e2"
+  },
+  "verify_packet": {
+   "bytes": 48006,
+   "path": "20261219-4f-stage-record/verify_packet.py",
+   "sha256": "edc0ce6b84feeee79a59b479bfac8f4eb51f21668e8b952f2cdb9a3a1887cc6f"
+  }
+ },
+ "generated_utc": "2026-12-19T13:56:31Z",
+ "item_map": {
+  "item1_binding_and_extracts": {
+   "binding": "record revision 5 binds all listed extract files, item evidence files, verification receipt and packet digests by SHA-256; any mismatch refuses admission",
+   "current_verification": "reports/20261219-4f-stage-record/verification.json (fresh verify_packet.py receipt; 157/157 checks)",
+   "origins": "2c3cfd7d0fe0959ed413b73e95bfcf771080b79620a02986b2713e8ddab77a7f was the revision-4 remaining-allowances file (ledger_source revision 4); 4d0cfe59ec034fc5b6c70c3fd47a151f5e6da6759c925ed7dd183f7a64898e97 was the revision-4a regenerated file (ledger_source revision 4a); both are withdrawn and replaced by this single regenerated file from the reconciled ledger (S=0, Q=0, 0 attempt directories).",
+   "remaining_allowances_file": "reports/20261219-4f-remaining-allowances.json",
+   "remaining_allowances_sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4",
+   "separate_extracts": {
+    "analysis_pins": {
+     "bytes": 2641,
+     "path": "20261219-4f-extract-analysis-pins.json",
+     "sha256": "694054d143a7f383f9657e303fbcdb33726aee192a2f078dac76894dbb137a86"
+    },
+    "data_pins": {
+     "bytes": 2335,
+     "path": "20261219-4f-extract-data-pins.json",
+     "sha256": "92e14e22ddc7a389469608fff71a2c9175fc884bec747e4b5d6c99f33b0bed0c"
+    },
+    "job_pins": {
+     "bytes": 9317,
+     "path": "20261219-4f-extract-job-pins.json",
+     "sha256": "65b84bb8511391ef7d032a93475a5644daa9b18e770ade93c5f4868aa9345f4a"
+    },
+    "refit_pins": {
+     "bytes": 5151,
+     "path": "20261219-4f-extract-refit-pins.json",
+     "sha256": "21f646e744209033cfeab2e769aedf09e32e658ca292bff0744c396485674466"
+    },
+    "roster_pins": {
+     "bytes": 2166,
+     "path": "20261219-4f-extract-roster-pins.json",
+     "sha256": "4d6bbc86808bb11b6fa2dec10b918a9e19dc0c07bdf6b11c06e5910ad348cf4a"
+    }
+   }
+  },
+  "item2_scoring_binding_verification": {
+   "evidence_file": "reports/20261219-4f-addendum-32-item2-scoring-binding-check.json",
+   "result": "(c) non-finite audit gain -> invalid endpoint and MISSING_ENDPOINT matches (r1/c3/b4f_analysis.py:278-295,174-180,369-379; test r1/tests/test_b4f.py:199-212). (a) divergent/failed search run final_outcome divergent or infrastructure_failure with cap charge, no incumbent adoption and no retry is NOT implemented (only history schema r1/c3/d3c_audit_isolation.py:61-84 permits the kinds; B4FCampaignLimits counts calls/runs/forecasts only; no search-run loop/incumbent/retry code). (b) terminal endpoint = audited final incumbent or start configuration gain 0 when no valid incumbent is NOT implemented (b4f_analysis.py:5-10,225-310 consumes supplied audit_raw_gains only). Code differs; Compute stopped the line and did not change the binding.",
+   "sha256": "512106cbd6eea0cf04f7304d59d8b3e030f3d2d68ee1863ea8bc6e82fe8ed14f",
+   "verdict": "STOP"
+  },
+  "item3_durable_consumption_and_weight_gate": {
+   "code_refs": [
+    "r1/c3/b4f_guards.py:966 B4FRefitGuard",
+    "r1/c3/b4f_guards.py:1009/1055/1109/1153",
+    "r1/c3/b4f_guards.py:1175 B4FAuditGuard",
+    "r1/c3/b4f_guards.py:1241/1322/1400/1440/1466",
+    "r1/c3/b4f_guards.py:1534 B4FLoadedWeightGate",
+    "r1/c3/b4f_guards.py:1570 check_order_zero",
+    "r1/c3/b4f_runner.py:415-428 order-0 gate call site",
+    "r1/c3/b4f_runner.py:545/548/563/571/578",
+    "tools/b4f_job_wrapper.py:276-277"
+   ],
+   "consumption_records": "refit consumption record written before each one-time refit with refit_id, recipe_sha256, inputs_sha256, started_at, consumed:true; audit consumption record before each audit with unit_id, start_id, seeds, started_at, consumed:true, fits_charged, label_read; terminal receipts on settle; refusal on record without terminal receipt, restart, malformed/duplicate/ambiguous record, missing digests/fields, or retry after any fit/label read",
+   "loaded_weight_gate": "order-0 pre-campaign gate checks published weight digests, K != P, each matches its own terminal refit receipt, arm model pin and policy routing table; failure persists a stage STOP before exposure; separate from the blind technical checkpoint after order 0 four search campaigns",
+   "local_recheck": "Local re-checks only the item-3 code at ae0e559ae",
+   "status": "IMPLEMENTED_IN_ACTIVE_BINDING_AE0E559AE",
+   "tests": "4 new tests plus updated guard test (87 passed total in affected 6-file suite)"
+  },
+  "item4_scheduler_bound_test": {
+   "PERIODIC_EXPR_INTERVAL_s": 60,
+   "evidence_file": "reports/20261219-4f-addendum-32-item4-scheduler-evidence.json",
+   "finding": "scheduler-side removal and slot release observed at 190 s / 187 s for a 180 s limit; worst-case occupancy at 3660 s exceeds the 3660 s reserve by up to 60.804 s",
+   "job_id": "760610.0",
+   "observed": {
+    "abort_utc": "2026-12-19T13:45:13Z",
+    "hold_overshoot_s": 6,
+    "hold_utc": "2026-12-19T13:45:09Z",
+    "job_start_utc": "2026-12-19T13:42:03Z",
+    "removal_overshoot_s": 10,
+    "slot_freed": true,
+    "slot_release_overshoot_s": 7,
+    "slot_release_utc": "2026-12-19T13:45:10Z"
+   },
+   "removal_latency_s": 0.8037528991699219,
+   "scaled_limit_s": 180,
+   "sha256": "db8a52c41a3f4780991eeacea20d59af3c5675185e99d46dc9012f291518dbdb",
+   "verdict": "STOP_FOR_STRICT_3660_CLAIM",
+   "worst_case_occupancy_for_3660_s": {
+    "exceeds_reserve_by_s": 60.8037528991697,
+    "formula": "3660 + PERIODIC_EXPR_INTERVAL + removal_latency",
+    "reserve_H_s": 60,
+    "value_s": 3720.80375289917
+   }
+  },
+  "item5_partial_evidence": {
+   "evidence_file": "reports/20261219-4f-addendum-32-item5-evidence.json",
+   "finding": "partial evidence written with known SHA-256 by all payloads. condor_rm job 760611 was issued at execution start, stayed X and produced no output transfer; evicted/held jobs 760612 (directory out) and 760613 (condor_vacate_job, stable Idle, explicit files) had SpooledOutputFiles and TransferOutputStats but condor_transfer_data failed reading submit-dir paths (/tmp/pbc-20261219-75-add32-cpu/... no such file); no files materialized in submit dir. Job 760600 failed for the same class of reason: SchedLog DoUpload reading /tmp/pbc-20261219-75-evict-rehearsal/partial_output.txt no such file; condor_transfer_data is documented for -spool jobs; the small-sandbox inline transfer path (ShadowLog: not entering transfer queue because sandbox <= 104857600) did not materialize files for non-spooled ON_EXIT_OR_EVICT jobs. Waiting for stable Idle and using explicit files did not fix retrieval. Four-job CPU cap reached; candidate fix is -spool or a verified durable partial-evidence upload/copy before removal, to be tested under a new CPU card.",
+   "hash_match_demonstrated": false,
+   "job_760600_cause": "same retrieval-path failure; prior condor_transfer_data call was inapplicable and timing alone was not the only cause",
+   "jobs": [
+    "760610.0",
+    "760611.0",
+    "760612.0",
+    "760613.0"
+   ],
+   "retrieval_success_demonstrated": false,
+   "sha256": "ba6c4a21dc2111087c0db5b9f982adf3c09360889324c7fed3968796ed52cc6f",
+   "verdict": "STOP"
+  },
+  "review_verdict": "No review verdict claimed by Compute. Local re-checks only the item-3 code delta at ae0e559ae. Coordinator review and Science stage ACCEPT + PLAN remain required; item 2 STOP, item 5 STOP and the item-4 3660 s reservation gap block \u00a74F launch until resolved.",
+  "tests": {
+   "affected_suite": "87 passed in 5.27 s (6 files; Python 3.12.8, pytest 9.2.0, CPU only)",
+   "log": "reports/20261219-4f-addendum-32/affected-tests.log",
+   "log_sha256": "cd1a487ce1ff5d0487a0d83dcf5b7dc6cf9e7c118cc2c52c924159612966a2e2",
+   "review_verdict_claimed": false
+  }
+ },
+ "no_launch_statement": "CPU-only record preparation and CPU-only HTCondor checks (760610-760613, zero GPU); no launch, GPU lease, campaign, model call, data read, protected read, retry or release authority.",
+ "pause_holder": {
+  "coordinator_file_matches": true,
+  "enabled": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+  "paused": false,
+  "queue": "RUNNING",
+  "tmux_holder_session": "40 attached"
+ },
+ "schema": "paperb_b4f_stage_record_revision5/v1",
+ "task": "compute/20261219-75 addendum 32 (stage record revision 5; prior revisions retained)",
+ "verification_receipt": {
+  "checks_passed": 157,
+  "packet_hashes_path": "reports/20261219-4f-stage-record/packet_hashes.json",
+  "packet_hashes_sha256": "f3e52be907c45d7a2a34761c0344363f075f292475ef4d60659e337b3560aeab",
+  "path": "reports/20261219-4f-stage-record/verification.json",
+  "sha256": "aef5451a06d3de79f7f4422a154a27a02ffb485983ff7858068f8ced5cc40ae1",
+  "sha256sums_path": "reports/20261219-4f-stage-record/SHA256SUMS",
+  "sha256sums_sha256": "c48064257100c736f98484077fd617c397fe018250bb96c3e453aa610912c86e",
+  "verified_utc": "2026-12-19T13:56:34Z"
+ }
+}

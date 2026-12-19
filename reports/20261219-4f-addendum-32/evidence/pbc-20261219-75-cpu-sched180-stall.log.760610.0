@@ -1,0 +1,31 @@
+000 (760610.000.000) 2026-12-19 14:39:31 Job submitted from host: <129.13.101.137:9618?addrs=129.13.101.137-9618+[2a00-1398-5-fe01-ec4-7aff-feaa-93b3]-9618&alias=deepthought.etp.kit.edu&noUDP&sock=schedd_2258_60f0>
+...
+040 (760610.000.000) 2026-12-19 14:42:04 Started transferring input files
+	Transferring to host: <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=slot1_16_5600_74dd_2775>
+...
+040 (760610.000.000) 2026-12-19 14:42:04 Finished transferring input files
+...
+001 (760610.000.000) 2026-12-19 14:42:07 Job executing on host: <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=startd_4589_4033>
+	SlotName: slot1_16@c03-001-175.gridka.de
+	AvailableGPUs = {  }
+	CondorScratchDir = "/var/lib/condor/execute/dir_3435768"
+	Cpus = 1
+	Disk = 1005344
+	GPUs = 0
+	Memory = 384
+...
+006 (760610.000.000) 2026-12-19 14:42:15 Image size of job updated: 5
+	5  -  MemoryUsage of job (MB)
+	5548  -  ResidentSetSize of job (KB)
+...
+040 (760610.000.000) 2026-12-19 14:45:09 Started transferring output files
+...
+040 (760610.000.000) 2026-12-19 14:45:09 Finished transferring output files
+...
+012 (760610.000.000) 2026-12-19 14:45:09 Job was held.
+	The job exceeded allowed job duration of 03:00
+	Code 46 Subcode 0
+...
+009 (760610.000.000) 2026-12-19 14:45:13 Job was aborted.
+	The job attribute PeriodicRemove expression '(CurrentTime - JobCurrentStartDate) > 180' evaluated to TRUE
+...

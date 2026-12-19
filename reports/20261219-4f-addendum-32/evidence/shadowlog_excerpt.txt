@@ -1,0 +1,60 @@
+12/19/26 14:42:03 (pid:609963) (D_ALWAYS) Initializing a VANILLA shadow for job 760610.0
+12/19/26 14:42:03 (pid:609963) (D_ALWAYS) (760610.0) (609963): LIMIT_DIRECTORY_ACCESS = <unset>
+12/19/26 14:42:03 (pid:609964) (D_ALWAYS) Initializing a VANILLA shadow for job 760611.0
+12/19/26 14:42:03 (pid:609964) (D_ALWAYS) (760611.0) (609964): LIMIT_DIRECTORY_ACCESS = <unset>
+12/19/26 14:42:03 (pid:609963) (D_ALWAYS) (760610.0) (609963): Request to run on slot1_16@c03-001-175.gridka.de <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=startd_4589_4033> was ACCEPTED
+12/19/26 14:42:03 (pid:609965) (D_ALWAYS) Initializing a VANILLA shadow for job 760612.0
+12/19/26 14:42:03 (pid:609965) (D_ALWAYS) (760612.0) (609965): LIMIT_DIRECTORY_ACCESS = <unset>
+12/19/26 14:42:04 (pid:609964) (D_ALWAYS) (760611.0) (609964): Request to run on slot1_29@c03-001-175.gridka.de <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=startd_4589_4033> was ACCEPTED
+12/19/26 14:42:04 (pid:609966) (D_ALWAYS) (760610.0) (609963): Not entering transfer queue because sandbox (1467) is too small (<= 104857600).
+12/19/26 14:42:04 (pid:609966) (D_ALWAYS) (760610.0) (609963): Transfer exit info: Success = True | Error[0.0] = '' | Ack = BOTH | Line = 0 | Files = 1 | Retry = False
+12/19/26 14:42:04 (pid:609963) (D_ALWAYS) (760610.0) (609963): File transfer completed successfully.
+12/19/26 14:42:04 (pid:609965) (D_ALWAYS) (760612.0) (609965): Request to run on slot1_30@c03-001-175.gridka.de <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=startd_4589_4033> was ACCEPTED
+12/19/26 14:42:04 (pid:609967) (D_ALWAYS) (760611.0) (609964): Not entering transfer queue because sandbox (1467) is too small (<= 104857600).
+12/19/26 14:42:04 (pid:609967) (D_ALWAYS) (760611.0) (609964): Transfer exit info: Success = True | Error[0.0] = '' | Ack = BOTH | Line = 0 | Files = 1 | Retry = False
+12/19/26 14:42:04 (pid:609964) (D_ALWAYS) (760611.0) (609964): File transfer completed successfully.
+12/19/26 14:42:04 (pid:609975) (D_ALWAYS) (760612.0) (609965): Not entering transfer queue because sandbox (1467) is too small (<= 104857600).
+12/19/26 14:42:04 (pid:609975) (D_ALWAYS) (760612.0) (609965): Transfer exit info: Success = True | Error[0.0] = '' | Ack = BOTH | Line = 0 | Files = 1 | Retry = False
+12/19/26 14:42:04 (pid:609965) (D_ALWAYS) (760612.0) (609965): File transfer completed successfully.
+12/19/26 14:42:07 (pid:609964) (D_ALWAYS) (760611.0) (609964): Requesting graceful removal of job.
+12/19/26 14:45:08 (pid:609963) (D_ALWAYS) (760610.0) (609963): Job 760610.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:45:08 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:45:09 (pid:609963) (D_ALWAYS) (760610.0) (609963): Job 760610.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:45:09 (pid:609963) (D_ALWAYS) (760610.0) (609963): Job 760610.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:45:09 (pid:616788) (D_ALWAYS) (760610.0) (609963): Not entering transfer queue because sandbox (5797) is too small (<= 104857600).
+12/19/26 14:45:09 (pid:609963) (D_ALWAYS) (760610.0) (609963): File transfer completed successfully.
+12/19/26 14:45:09 (pid:609963) (D_ALWAYS) (760610.0) (609963): Job 760610.0 is being evicted from slot1_16@c03-001-175.gridka.de
+12/19/26 14:45:09 (pid:609963) (D_ALWAYS) (760610.0) (609963): logEvictEvent with unknown reason (112), not logging.
+12/19/26 14:45:09 (pid:609963) (D_ALWAYS) (760610.0) (609963): **** condor_shadow (condor_SHADOW) pid 609963 EXITING WITH STATUS 112
+12/19/26 14:45:13 (pid:609965) (D_ALWAYS) (760612.0) (609965): Job 760612.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:45:14 (pid:609965) (D_ALWAYS) (760612.0) (609965): Job 760612.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:45:14 (pid:609965) (D_ALWAYS) (760612.0) (609965): Job 760612.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:45:14 (pid:616797) (D_ALWAYS) (760612.0) (609965): Not entering transfer queue because sandbox (5793) is too small (<= 104857600).
+12/19/26 14:45:14 (pid:609965) (D_ALWAYS) (760612.0) (609965): File transfer completed successfully.
+12/19/26 14:45:14 (pid:609965) (D_ALWAYS) (760612.0) (609965): Job 760612.0 is being evicted from slot1_30@c03-001-175.gridka.de
+12/19/26 14:45:14 (pid:609965) (D_ALWAYS) (760612.0) (609965): logEvictEvent with unknown reason (112), not logging.
+12/19/26 14:45:14 (pid:609965) (D_ALWAYS) (760612.0) (609965): **** condor_shadow (condor_SHADOW) pid 609965 EXITING WITH STATUS 112
+12/19/26 14:45:15 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:46:15 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:47:15 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:47:15 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:48:15 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:49:15 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:50:15 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:51:15 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:52:03 (pid:622483) (D_ALWAYS) Initializing a VANILLA shadow for job 760613.0
+12/19/26 14:52:03 (pid:622483) (D_ALWAYS) (760613.0) (622483): LIMIT_DIRECTORY_ACCESS = <unset>
+12/19/26 14:52:03 (pid:622483) (D_ALWAYS) (760613.0) (622483): Request to run on slot1_13@c03-001-175.gridka.de <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=startd_4589_4033> was ACCEPTED
+12/19/26 14:52:04 (pid:622484) (D_ALWAYS) (760613.0) (622483): Not entering transfer queue because sandbox (1169) is too small (<= 104857600).
+12/19/26 14:52:04 (pid:622484) (D_ALWAYS) (760613.0) (622483): Transfer exit info: Success = True | Error[0.0] = '' | Ack = BOTH | Line = 0 | Files = 1 | Retry = False
+12/19/26 14:52:04 (pid:622483) (D_ALWAYS) (760613.0) (622483): File transfer completed successfully.
+12/19/26 14:52:07 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:52:07 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 going into Hold state (code 46,0): The job exceeded allowed job duration of 03:00
+12/19/26 14:52:07 (pid:609964) (D_ALWAYS) (760611.0) (609964): Job 760611.0 is being evicted from slot1_29@c03-001-175.gridka.de
+12/19/26 14:52:07 (pid:609964) (D_ALWAYS) (760611.0) (609964): **** condor_shadow (condor_SHADOW) pid 609964 EXITING WITH STATUS 102
+12/19/26 14:52:11 (pid:622483) (D_ALWAYS) (760613.0) (622483): Caught SIGTERM: si_pid=3475 si_uid=0
+12/19/26 14:52:11 (pid:622483) (D_ALWAYS) (760613.0) (622483): Got SIGTERM. Performing graceful shutdown.
+12/19/26 14:52:12 (pid:622594) (D_ALWAYS) (760613.0) (622483): Not entering transfer queue because sandbox (607) is too small (<= 104857600).
+12/19/26 14:52:12 (pid:622483) (D_ALWAYS) (760613.0) (622483): File transfer completed successfully.
+12/19/26 14:52:13 (pid:622483) (D_ALWAYS) (760613.0) (622483): Job 760613.0 is being evicted from slot1_13@c03-001-175.gridka.de
+12/19/26 14:52:13 (pid:622483) (D_ALWAYS) (760613.0) (622483): **** condor_shadow (condor_SHADOW) pid 622483 EXITING WITH STATUS 107

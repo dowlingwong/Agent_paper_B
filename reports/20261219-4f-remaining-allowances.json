@@ -1,12 +1,13 @@
 {
- "generated_utc": "2026-12-19T12:24:50Z",
- "ledger_source": "durable reconciled ledger at stage record revision 4a; no \u00a74F launch or attempt exists, no outstanding Q, no attempt directories",
+ "generated_utc": "2026-12-19T13:55:24Z",
+ "ledger_source": "durable reconciled ledger at stage record revision 5; no \u00a74F launch or attempt exists, no outstanding Q, no attempt directories",
  "notes": [
   "search caps per campaign: 20 runs, 80 manager calls, 80 forecasts (enforced by B4FCampaignLimits); 1,456 campaigns = 364 starts x 4 arms",
   "refits K and P are consumed one-time operations; no recovery or repeat",
   "audit retry (R1-BC-CPU-ADMISSION-RETRY) is one stage-wide reserved second start for an audit unit only, never after a fit or label access",
   "recovery (search) only for zero-exposure admission failure: at most one per start, charged in full, reserved by R; none after exposure",
-  "engineering 2.0 GPU-h: 0.84 spent (r4 PASS 613 s), 1.16 remaining, closed for the stage"
+  "engineering 2.0 GPU-h: 0.84 spent (r4 PASS 613 s), 1.16 remaining, closed for the stage",
+  "single regenerated remaining-allowances file for revision 5; supersedes digests 2c3cfd7d (revision 4) and 4d0cfe59 (revision 4a)"
  ],
  "reconciled": {
   "B_gpu_h": 260.0,

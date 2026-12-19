@@ -1,0 +1,274 @@
+=== ACTOR_EVICTFIX3 START 2026-12-19T13:50:15Z epoch=1797688215.986956196 ===
+WAIT 1 2026-12-19T13:50:16Z state=[1 undefined 0]
+WAIT 2 2026-12-19T13:50:16Z state=[1 undefined 0]
+WAIT 3 2026-12-19T13:50:17Z state=[1 undefined 0]
+WAIT 4 2026-12-19T13:50:17Z state=[1 undefined 0]
+WAIT 5 2026-12-19T13:50:18Z state=[1 undefined 0]
+WAIT 6 2026-12-19T13:50:18Z state=[1 undefined 0]
+WAIT 7 2026-12-19T13:50:19Z state=[1 undefined 0]
+WAIT 8 2026-12-19T13:50:19Z state=[1 undefined 0]
+WAIT 9 2026-12-19T13:50:20Z state=[1 undefined 0]
+WAIT 10 2026-12-19T13:50:20Z state=[1 undefined 0]
+WAIT 11 2026-12-19T13:50:21Z state=[1 undefined 0]
+WAIT 12 2026-12-19T13:50:21Z state=[1 undefined 0]
+WAIT 13 2026-12-19T13:50:22Z state=[1 undefined 0]
+WAIT 14 2026-12-19T13:50:22Z state=[1 undefined 0]
+WAIT 15 2026-12-19T13:50:23Z state=[1 undefined 0]
+WAIT 16 2026-12-19T13:50:23Z state=[1 undefined 0]
+WAIT 17 2026-12-19T13:50:24Z state=[1 undefined 0]
+WAIT 18 2026-12-19T13:50:25Z state=[1 undefined 0]
+WAIT 19 2026-12-19T13:50:25Z state=[1 undefined 0]
+WAIT 20 2026-12-19T13:50:26Z state=[1 undefined 0]
+WAIT 21 2026-12-19T13:50:26Z state=[1 undefined 0]
+WAIT 22 2026-12-19T13:50:27Z state=[1 undefined 0]
+WAIT 23 2026-12-19T13:50:27Z state=[1 undefined 0]
+WAIT 24 2026-12-19T13:50:28Z state=[1 undefined 0]
+WAIT 25 2026-12-19T13:50:28Z state=[1 undefined 0]
+WAIT 26 2026-12-19T13:50:29Z state=[1 undefined 0]
+WAIT 27 2026-12-19T13:50:29Z state=[1 undefined 0]
+WAIT 28 2026-12-19T13:50:30Z state=[1 undefined 0]
+WAIT 29 2026-12-19T13:50:30Z state=[1 undefined 0]
+WAIT 30 2026-12-19T13:50:31Z state=[1 undefined 0]
+WAIT 31 2026-12-19T13:50:31Z state=[1 undefined 0]
+WAIT 32 2026-12-19T13:50:32Z state=[1 undefined 0]
+WAIT 33 2026-12-19T13:50:32Z state=[1 undefined 0]
+WAIT 34 2026-12-19T13:50:33Z state=[1 undefined 0]
+WAIT 35 2026-12-19T13:50:34Z state=[1 undefined 0]
+WAIT 36 2026-12-19T13:50:34Z state=[1 undefined 0]
+WAIT 37 2026-12-19T13:50:35Z state=[1 undefined 0]
+WAIT 38 2026-12-19T13:50:35Z state=[1 undefined 0]
+WAIT 39 2026-12-19T13:50:36Z state=[1 undefined 0]
+WAIT 40 2026-12-19T13:50:36Z state=[1 undefined 0]
+WAIT 41 2026-12-19T13:50:37Z state=[1 undefined 0]
+WAIT 42 2026-12-19T13:50:37Z state=[1 undefined 0]
+WAIT 43 2026-12-19T13:50:38Z state=[1 undefined 0]
+WAIT 44 2026-12-19T13:50:38Z state=[1 undefined 0]
+WAIT 45 2026-12-19T13:50:39Z state=[1 undefined 0]
+WAIT 46 2026-12-19T13:50:39Z state=[1 undefined 0]
+WAIT 47 2026-12-19T13:50:40Z state=[1 undefined 0]
+WAIT 48 2026-12-19T13:50:40Z state=[1 undefined 0]
+WAIT 49 2026-12-19T13:50:41Z state=[1 undefined 0]
+WAIT 50 2026-12-19T13:50:41Z state=[1 undefined 0]
+WAIT 51 2026-12-19T13:50:42Z state=[1 undefined 0]
+WAIT 52 2026-12-19T13:50:42Z state=[1 undefined 0]
+WAIT 53 2026-12-19T13:50:43Z state=[1 undefined 0]
+WAIT 54 2026-12-19T13:50:44Z state=[1 undefined 0]
+WAIT 55 2026-12-19T13:50:44Z state=[1 undefined 0]
+WAIT 56 2026-12-19T13:50:45Z state=[1 undefined 0]
+WAIT 57 2026-12-19T13:50:45Z state=[1 undefined 0]
+WAIT 58 2026-12-19T13:50:46Z state=[1 undefined 0]
+WAIT 59 2026-12-19T13:50:46Z state=[1 undefined 0]
+WAIT 60 2026-12-19T13:50:47Z state=[1 undefined 0]
+WAIT 61 2026-12-19T13:50:47Z state=[1 undefined 0]
+WAIT 62 2026-12-19T13:50:48Z state=[1 undefined 0]
+WAIT 63 2026-12-19T13:50:48Z state=[1 undefined 0]
+WAIT 64 2026-12-19T13:50:49Z state=[1 undefined 0]
+WAIT 65 2026-12-19T13:50:49Z state=[1 undefined 0]
+WAIT 66 2026-12-19T13:50:50Z state=[1 undefined 0]
+WAIT 67 2026-12-19T13:50:50Z state=[1 undefined 0]
+WAIT 68 2026-12-19T13:50:51Z state=[1 undefined 0]
+WAIT 69 2026-12-19T13:50:52Z state=[1 undefined 0]
+WAIT 70 2026-12-19T13:50:52Z state=[1 undefined 0]
+WAIT 71 2026-12-19T13:50:53Z state=[1 undefined 0]
+WAIT 72 2026-12-19T13:50:53Z state=[1 undefined 0]
+WAIT 73 2026-12-19T13:50:54Z state=[1 undefined 0]
+WAIT 74 2026-12-19T13:50:54Z state=[1 undefined 0]
+WAIT 75 2026-12-19T13:50:55Z state=[1 undefined 0]
+WAIT 76 2026-12-19T13:50:55Z state=[1 undefined 0]
+WAIT 77 2026-12-19T13:50:56Z state=[1 undefined 0]
+WAIT 78 2026-12-19T13:50:56Z state=[1 undefined 0]
+WAIT 79 2026-12-19T13:50:57Z state=[1 undefined 0]
+WAIT 80 2026-12-19T13:50:57Z state=[1 undefined 0]
+WAIT 81 2026-12-19T13:50:58Z state=[1 undefined 0]
+WAIT 82 2026-12-19T13:50:58Z state=[1 undefined 0]
+WAIT 83 2026-12-19T13:50:59Z state=[1 undefined 0]
+WAIT 84 2026-12-19T13:51:00Z state=[1 undefined 0]
+WAIT 85 2026-12-19T13:51:00Z state=[1 undefined 0]
+WAIT 86 2026-12-19T13:51:01Z state=[1 undefined 0]
+WAIT 87 2026-12-19T13:51:01Z state=[1 undefined 0]
+WAIT 88 2026-12-19T13:51:02Z state=[1 undefined 0]
+WAIT 89 2026-12-19T13:51:02Z state=[1 undefined 0]
+WAIT 90 2026-12-19T13:51:03Z state=[1 undefined 0]
+WAIT 91 2026-12-19T13:51:03Z state=[1 undefined 0]
+WAIT 92 2026-12-19T13:51:04Z state=[1 undefined 0]
+WAIT 93 2026-12-19T13:51:04Z state=[1 undefined 0]
+WAIT 94 2026-12-19T13:51:05Z state=[1 undefined 0]
+WAIT 95 2026-12-19T13:51:05Z state=[1 undefined 0]
+WAIT 96 2026-12-19T13:51:06Z state=[1 undefined 0]
+WAIT 97 2026-12-19T13:51:06Z state=[1 undefined 0]
+WAIT 98 2026-12-19T13:51:07Z state=[1 undefined 0]
+WAIT 99 2026-12-19T13:51:07Z state=[1 undefined 0]
+WAIT 100 2026-12-19T13:51:08Z state=[1 undefined 0]
+WAIT 101 2026-12-19T13:51:09Z state=[1 undefined 0]
+WAIT 102 2026-12-19T13:51:09Z state=[1 undefined 0]
+WAIT 103 2026-12-19T13:51:10Z state=[1 undefined 0]
+WAIT 104 2026-12-19T13:51:10Z state=[1 undefined 0]
+WAIT 105 2026-12-19T13:51:11Z state=[1 undefined 0]
+WAIT 106 2026-12-19T13:51:11Z state=[1 undefined 0]
+WAIT 107 2026-12-19T13:51:12Z state=[1 undefined 0]
+WAIT 108 2026-12-19T13:51:12Z state=[1 undefined 0]
+WAIT 109 2026-12-19T13:51:13Z state=[1 undefined 0]
+WAIT 110 2026-12-19T13:51:13Z state=[1 undefined 0]
+WAIT 111 2026-12-19T13:51:14Z state=[1 undefined 0]
+WAIT 112 2026-12-19T13:51:14Z state=[1 undefined 0]
+WAIT 113 2026-12-19T13:51:15Z state=[1 undefined 0]
+WAIT 114 2026-12-19T13:51:15Z state=[1 undefined 0]
+WAIT 115 2026-12-19T13:51:16Z state=[1 undefined 0]
+WAIT 116 2026-12-19T13:51:16Z state=[1 undefined 0]
+WAIT 117 2026-12-19T13:51:17Z state=[1 undefined 0]
+WAIT 118 2026-12-19T13:51:18Z state=[1 undefined 0]
+WAIT 119 2026-12-19T13:51:18Z state=[1 undefined 0]
+WAIT 120 2026-12-19T13:51:19Z state=[1 undefined 0]
+WAIT 121 2026-12-19T13:51:19Z state=[1 undefined 0]
+WAIT 122 2026-12-19T13:51:20Z state=[1 undefined 0]
+WAIT 123 2026-12-19T13:51:20Z state=[1 undefined 0]
+WAIT 124 2026-12-19T13:51:21Z state=[1 undefined 0]
+WAIT 125 2026-12-19T13:51:21Z state=[1 undefined 0]
+WAIT 126 2026-12-19T13:51:22Z state=[1 undefined 0]
+WAIT 127 2026-12-19T13:51:22Z state=[1 undefined 0]
+WAIT 128 2026-12-19T13:51:23Z state=[1 undefined 0]
+WAIT 129 2026-12-19T13:51:23Z state=[1 undefined 0]
+WAIT 130 2026-12-19T13:51:24Z state=[1 undefined 0]
+WAIT 131 2026-12-19T13:51:24Z state=[1 undefined 0]
+WAIT 132 2026-12-19T13:51:25Z state=[1 undefined 0]
+WAIT 133 2026-12-19T13:51:25Z state=[1 undefined 0]
+WAIT 134 2026-12-19T13:51:26Z state=[1 undefined 0]
+WAIT 135 2026-12-19T13:51:27Z state=[1 undefined 0]
+WAIT 136 2026-12-19T13:51:27Z state=[1 undefined 0]
+WAIT 137 2026-12-19T13:51:28Z state=[1 undefined 0]
+WAIT 138 2026-12-19T13:51:28Z state=[1 undefined 0]
+WAIT 139 2026-12-19T13:51:29Z state=[1 undefined 0]
+WAIT 140 2026-12-19T13:51:29Z state=[1 undefined 0]
+WAIT 141 2026-12-19T13:51:30Z state=[1 undefined 0]
+WAIT 142 2026-12-19T13:51:30Z state=[1 undefined 0]
+WAIT 143 2026-12-19T13:51:31Z state=[1 undefined 0]
+WAIT 144 2026-12-19T13:51:31Z state=[1 undefined 0]
+WAIT 145 2026-12-19T13:51:32Z state=[1 undefined 0]
+WAIT 146 2026-12-19T13:51:32Z state=[1 undefined 0]
+WAIT 147 2026-12-19T13:51:33Z state=[1 undefined 0]
+WAIT 148 2026-12-19T13:51:33Z state=[1 undefined 0]
+WAIT 149 2026-12-19T13:51:34Z state=[1 undefined 0]
+WAIT 150 2026-12-19T13:51:35Z state=[1 undefined 0]
+WAIT 151 2026-12-19T13:51:35Z state=[1 undefined 0]
+WAIT 152 2026-12-19T13:51:36Z state=[1 undefined 0]
+WAIT 153 2026-12-19T13:51:36Z state=[1 undefined 0]
+WAIT 154 2026-12-19T13:51:37Z state=[1 undefined 0]
+WAIT 155 2026-12-19T13:51:37Z state=[1 undefined 0]
+WAIT 156 2026-12-19T13:51:38Z state=[1 undefined 0]
+WAIT 157 2026-12-19T13:51:38Z state=[1 undefined 0]
+WAIT 158 2026-12-19T13:51:39Z state=[1 undefined 0]
+WAIT 159 2026-12-19T13:51:39Z state=[1 undefined 0]
+WAIT 160 2026-12-19T13:51:40Z state=[1 undefined 0]
+WAIT 161 2026-12-19T13:51:40Z state=[1 undefined 0]
+WAIT 162 2026-12-19T13:51:41Z state=[1 undefined 0]
+WAIT 163 2026-12-19T13:51:41Z state=[1 undefined 0]
+WAIT 164 2026-12-19T13:51:42Z state=[1 undefined 0]
+WAIT 165 2026-12-19T13:51:43Z state=[1 undefined 0]
+WAIT 166 2026-12-19T13:51:43Z state=[1 undefined 0]
+WAIT 167 2026-12-19T13:51:44Z state=[1 undefined 0]
+WAIT 168 2026-12-19T13:51:44Z state=[1 undefined 0]
+WAIT 169 2026-12-19T13:51:45Z state=[1 undefined 0]
+WAIT 170 2026-12-19T13:51:45Z state=[1 undefined 0]
+WAIT 171 2026-12-19T13:51:46Z state=[1 undefined 0]
+WAIT 172 2026-12-19T13:51:46Z state=[1 undefined 0]
+WAIT 173 2026-12-19T13:51:47Z state=[1 undefined 0]
+WAIT 174 2026-12-19T13:51:47Z state=[1 undefined 0]
+WAIT 175 2026-12-19T13:51:48Z state=[1 undefined 0]
+WAIT 176 2026-12-19T13:51:48Z state=[1 undefined 0]
+WAIT 177 2026-12-19T13:51:49Z state=[1 undefined 0]
+WAIT 178 2026-12-19T13:51:49Z state=[1 undefined 0]
+WAIT 179 2026-12-19T13:51:50Z state=[1 undefined 0]
+WAIT 180 2026-12-19T13:51:50Z state=[1 undefined 0]
+WAIT 181 2026-12-19T13:51:51Z state=[1 undefined 0]
+WAIT 182 2026-12-19T13:51:52Z state=[1 undefined 0]
+WAIT 183 2026-12-19T13:51:52Z state=[1 undefined 0]
+WAIT 184 2026-12-19T13:51:53Z state=[1 undefined 0]
+WAIT 185 2026-12-19T13:51:53Z state=[1 undefined 0]
+WAIT 186 2026-12-19T13:51:54Z state=[1 undefined 0]
+WAIT 187 2026-12-19T13:51:54Z state=[1 undefined 0]
+WAIT 188 2026-12-19T13:51:55Z state=[1 undefined 0]
+WAIT 189 2026-12-19T13:51:55Z state=[1 undefined 0]
+WAIT 190 2026-12-19T13:51:56Z state=[1 undefined 0]
+WAIT 191 2026-12-19T13:51:56Z state=[1 undefined 0]
+WAIT 192 2026-12-19T13:51:57Z state=[1 undefined 0]
+WAIT 193 2026-12-19T13:51:57Z state=[1 undefined 0]
+WAIT 194 2026-12-19T13:51:58Z state=[1 undefined 0]
+WAIT 195 2026-12-19T13:51:58Z state=[1 undefined 0]
+WAIT 196 2026-12-19T13:51:59Z state=[1 undefined 0]
+WAIT 197 2026-12-19T13:52:00Z state=[1 undefined 0]
+WAIT 198 2026-12-19T13:52:00Z state=[1 undefined 0]
+WAIT 199 2026-12-19T13:52:01Z state=[1 undefined 0]
+WAIT 200 2026-12-19T13:52:01Z state=[1 undefined 0]
+WAIT 201 2026-12-19T13:52:02Z state=[1 undefined 0]
+WAIT 202 2026-12-19T13:52:02Z state=[1 undefined 0]
+WAIT 203 2026-12-19T13:52:03Z state=[1 undefined 0]
+WAIT 204 2026-12-19T13:52:03Z state=[1 undefined 0]
+WAIT 205 2026-12-19T13:52:04Z state=[2 slot1_13@c03-001-175.gridka.de 0]
+RUNNING_AT 2026-12-19T13:52:04Z
+PRE_VACATE 2026-12-19T13:52:11Z state=[2 slot1_13@c03-001-175.gridka.de 0 1797688323]
+VACATE rc=0 t0=1797688331.274167597 t1=1797688331.310698730 out=[Job 760613.0 vacated] err=[]
+POST_VACATE 1 2026-12-19T13:52:11Z q=[2] EnteredCurrentStatus = 1797688323 JobStatus = 2 RemoteHost = "slot1_13@c03-001-175.gridka.de" TransferOutput = "partial_evidence.json,partial_evidence.sha256,release_callbacks.json,trace.log" TransferOutputStats = [  ] 
+POST_VACATE 2 2026-12-19T13:52:11Z q=[2] EnteredCurrentStatus = 1797688323 JobStatus = 2 RemoteHost = "slot1_13@c03-001-175.gridka.de" TransferOutput = "partial_evidence.json,partial_evidence.sha256,release_callbacks.json,trace.log" TransferOutputStats = [  ] 
+POST_VACATE 3 2026-12-19T13:52:12Z q=[2] EnteredCurrentStatus = 1797688323 JobStatus = 2 RemoteHost = "slot1_13@c03-001-175.gridka.de" TransferOutput = "partial_evidence.json,partial_evidence.sha256,release_callbacks.json,trace.log" TransferOutputStats = [  ] 
+POST_VACATE 4 2026-12-19T13:52:13Z q=[2] EnteredCurrentStatus = 1797688333 JobStatus = 1 LastRemoteHost = "slot1_13@c03-001-175.gridka.de" SpooledOutputFiles = "partial_evidence.json,partial_evidence.sha256,release_callbacks.json,trace.log" TransferOutput = "partial_evidence.json,partial_evidence.sha256,release_callbacks.json,trace.log" TransferOutputStats = [ CedarSizeBytesTotal = 607; CedarFilesCountTotal = 6; CedarSizeBytesLastRun = 607; CedarFilesCountLastRun = 6 ] 
+POST_VACATE 5 2026-12-19T13:52:13Z q=[1] EnteredCurrentStatus = 1797688333 JobStatus = 1 LastRemoteHost = "slot1_13@c03-001-175.gridka.de" SpooledOutputFiles = "partial_evidence.json,partial_evidence.sha256,release_callbacks.json,trace.log" TransferOutput = "partial_evidence.json,partial_evidence.sha256,release_callbacks.json,trace.log" TransferOutputStats = [ CedarSizeBytesTotal = 607; CedarFilesCountTotal = 6; CedarSizeBytesLastRun = 607; CedarFilesCountLastRun = 6 ] 
+total 744
+drwxr-xr-x    2 dwong cms    4096 Dec 19 14:52 .
+drwxrwxrwt. 353 root  root 507904 Dec 19 14:51 ..
+-rw-r--r--    1 dwong cms   12596 Dec 19 14:52 actor_evictfix3.log
+-rwxr-xr-x    1 dwong cms    2297 Dec 19 14:40 actor_evict.sh
+-rw-r--r--    1 dwong cms   20401 Dec 19 14:52 actor_rm.log
+-rwxr-xr-x    1 dwong cms    1786 Dec 19 14:40 actor_rm.sh
+-rwxr-xr-x    1 dwong cms    2017 Dec 19 14:40 actor_sched180.sh
+-rw-r--r--    1 dwong cms     820 Dec 19 14:39 job_evict2.jdl
+-rw-r--r--    1 dwong cms     889 Dec 19 14:50 job_evictfix3.jdl
+-rw-r--r--    1 dwong cms     820 Dec 19 14:39 job_rm2.jdl
+-rw-r--r--    1 dwong cms     830 Dec 19 14:39 job_sched180.jdl
+-rwxr-xr-x    1 dwong cms    1169 Dec 19 14:50 payload2.py
+-rwxr-xr-x    1 dwong cms    1467 Dec 19 14:39 payload.py
+-rw-r--r--    1 dwong cms    1893 Dec 19 14:46 pbc-20261219-75-cpu-evict-fetch2.log.760612.0
+-rw-r--r--    1 dwong cms    2288 Dec 19 14:52 pbc-20261219-75-cpu-evict-fix3.log.760613.0
+-rw-r--r--    1 dwong cms    2220 Dec 19 14:52 pbc-20261219-75-cpu-rm-preserve2.log.760611.0
+-rw-r--r--    1 dwong cms    1893 Dec 19 14:45 pbc-20261219-75-cpu-sched180-stall.log.760610.0
+-rw-r--r--    1 dwong cms       0 Dec 19 14:42 rm2_cmd.err
+-rw-r--r--    1 dwong cms      32 Dec 19 14:42 rm2_cmd.out
+-rw-r--r--    1 dwong cms     378 Dec 19 14:46 td612.err
+-rw-r--r--    1 dwong cms      23 Dec 19 14:46 td612.out
+-rw-r--r--    1 dwong cms       0 Dec 19 14:52 v3.err
+-rw-r--r--    1 dwong cms      21 Dec 19 14:52 v3.out
+TRANSFER_START 1797688333.602180268 2026-12-19T13:52:13Z
+TRANSFER_END 1797688333.644117331 2026-12-19T13:52:13Z rc=1 out=[Fetching data files...] err=[
+DCSchedd::receiveJobSandbox:7003:File transfer failed for target job 760613.0: SCHEDD at 129.13.101.137 failed to send file(s) to <129.13.101.137:1411>: |Error: 6 total failures: first failure: reading from file /tmp/pbc-20261219-75-add32-cpu/partial_evidence.json: (errno 2) No such file or directory; TOOL failed to receive file(s) from <129.13.101.137:9618>
+ERROR: Failed to spool job files.]
+total 752
+drwxr-xr-x    2 dwong cms    4096 Dec 19 14:52 .
+drwxrwxrwt. 353 root  root 507904 Dec 19 14:51 ..
+-rw-r--r--    1 dwong cms   14645 Dec 19 14:52 actor_evictfix3.log
+-rwxr-xr-x    1 dwong cms    2297 Dec 19 14:40 actor_evict.sh
+-rw-r--r--    1 dwong cms   20401 Dec 19 14:52 actor_rm.log
+-rwxr-xr-x    1 dwong cms    1786 Dec 19 14:40 actor_rm.sh
+-rwxr-xr-x    1 dwong cms    2017 Dec 19 14:40 actor_sched180.sh
+-rw-r--r--    1 dwong cms     820 Dec 19 14:39 job_evict2.jdl
+-rw-r--r--    1 dwong cms     889 Dec 19 14:50 job_evictfix3.jdl
+-rw-r--r--    1 dwong cms     820 Dec 19 14:39 job_rm2.jdl
+-rw-r--r--    1 dwong cms     830 Dec 19 14:39 job_sched180.jdl
+-rwxr-xr-x    1 dwong cms    1169 Dec 19 14:50 payload2.py
+-rwxr-xr-x    1 dwong cms    1467 Dec 19 14:39 payload.py
+-rw-r--r--    1 dwong cms    1893 Dec 19 14:46 pbc-20261219-75-cpu-evict-fetch2.log.760612.0
+-rw-r--r--    1 dwong cms    2288 Dec 19 14:52 pbc-20261219-75-cpu-evict-fix3.log.760613.0
+-rw-r--r--    1 dwong cms    2220 Dec 19 14:52 pbc-20261219-75-cpu-rm-preserve2.log.760611.0
+-rw-r--r--    1 dwong cms    1893 Dec 19 14:45 pbc-20261219-75-cpu-sched180-stall.log.760610.0
+-rw-r--r--    1 dwong cms       0 Dec 19 14:42 rm2_cmd.err
+-rw-r--r--    1 dwong cms      32 Dec 19 14:42 rm2_cmd.out
+-rw-r--r--    1 dwong cms     396 Dec 19 14:52 td3.err
+-rw-r--r--    1 dwong cms      23 Dec 19 14:52 td3.out
+-rw-r--r--    1 dwong cms     378 Dec 19 14:46 td612.err
+-rw-r--r--    1 dwong cms      23 Dec 19 14:46 td612.out
+-rw-r--r--    1 dwong cms       0 Dec 19 14:52 v3.err
+-rw-r--r--    1 dwong cms      21 Dec 19 14:52 v3.out
+sha256sum: partial_evidence.json: No such file or directory
+sha256sum: partial_evidence.sha256: No such file or directory
+sha256sum: trace.log: No such file or directory
+RM 2026-12-19T13:52:30Z
+RM rc=0 out=[Job 760613.0 marked for removal] err=[]
+=== ACTOR_EVICTFIX3 DONE 2026-12-19T13:52:32Z ===

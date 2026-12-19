@@ -25,12 +25,13 @@
   ]
  },
  "active_binding": {
-  "accepted_base_commit": "d008d6b11eab155afb892293655519734c19b988",
+  "base_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
-  "local_code_base": "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670",
-  "local_contract_base": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
-  "record_revision": "4a",
+  "canonical_modules": {
+   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
+  },
+  "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
@@ -38,48 +39,24 @@
   }
  },
  "analysis_binding": {
-  "effective_code_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
-  "note": "analysis code unchanged from 2e8b31cd5 through active launch binding 6151221de",
+  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "note": "analysis code unchanged from 2e8b31cd5 through active launch binding ae0e559ae",
   "path": "r1/c3/b4f_analysis.py",
   "prediction_analysis_artifact": "reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
-  "prediction_analysis_commit": "b4b2ad62bea27f78d10c6a98d2feba38411628d7",
-  "prediction_analysis_sha256": "378c0b7fc9357cda0cc5eae056bb6550153c2f13899fba02843b06e3776474f4",
+  "prediction_analysis_commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
+  "prediction_analysis_sha256": "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73",
   "sha256": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f"
  },
- "code_binding": {
-  "guard_sha256": {
-   "b4f_guards.py": "77c40577c08f09d02f722f9e04ef8b61e00a896ecde48a025933276a9e95019b",
-   "bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
-   "d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
-  },
-  "launch_files": {
-   "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
-   "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
-   "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
-   "r1/c3/b4f_guards.py": "77c40577c08f09d02f722f9e04ef8b61e00a896ecde48a025933276a9e95019b",
-   "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
-   "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
-   "r1/c3/b4f_runner.py": "cd5a76023b8f63f0b1fb2d1ca9558ab41b168f5e6442e9dea2a2f755865ef2e8",
-   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
-   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
-   "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
-   "r1/tests/test_b4f_contracts.py": "9ff84842f9dd5ad9f78896166015e2059f9b37a1382f3c73be049cc5a1622f58",
-   "r1/tests/test_b4f_launch_binding.py": "8d332b66dc9dfba94a0bb69038b0fd65f9dd1603ee55cff070dbd36fb2f19d3a",
-   "r1/tests/test_b4f_launch_binding_attack.py": "fb4465118b35c90e0102d0f3867b66a34809f4dc8134f25641150bbab1cd034e",
-   "r1/tests/test_b4f_launch_binding_joint_attack.py": "6d970bc3f8dd9f21dc5579ae9513ecfb45c6e496e91def6f82fd028a6418416d",
-   "r1/tests/test_bc_lease_guard.py": "2cc617ac57069a085f2503d9c90c3bb8c98e3ec6724535ad4193599157bca1f7",
-   "tools/b4f_job_wrapper.py": "5d830a69cb45be12e48ea9e1575ffbab5b850d413d605f8d38de2db53752fc49",
-   "tools/b4f_submit_deadman.py": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
-  }
- },
- "coordinator_note": {
-  "commit": "b4b2ad62bea27f78d10c6a98d2feba38411628d7",
-  "path": "reports/20261219-4f-stage/COORDINATOR_NOTE.md",
-  "revision": 2,
-  "sha256": "bda0a7b449af1333923815e061a720d4ded5e2216e51427c638c7f1921877cab"
+ "cleared_extracts": {
+  "analysis_pins": "reports/20261219-4f-extract-analysis-pins.json",
+  "data_pins": "reports/20261219-4f-extract-data-pins.json",
+  "job_pins": "reports/20261219-4f-extract-job-pins.json",
+  "refit_pins": "reports/20261219-4f-extract-refit-pins.json",
+  "roster_pins": "reports/20261219-4f-extract-roster-pins.json",
+  "verification": "reports/20261219-4f-stage-record/verification.json"
  },
  "data_binding": {
-  "binding_note": "data config/roster and Local -74 add.5 stage inputs 5e424532 are bound to active code commit 6151221de; no data read",
+  "binding_note": "data config/roster and Local -74 add.5 stage inputs 5e424532 are bound to active code commit ae0e559ae; no data read",
   "cleared_extracts": {
    "deployment_index": "reports/20261219-4f-deployment-index.json",
    "effective_data_refit_job_analysis": "reports/20261219-4f-effective-pins-extract.json",
@@ -87,7 +64,7 @@
    "pins": "reports/20261219-4f-pins-extract.json"
   },
   "cleared_roots": "launch-bound <cleared_t0_data_root>, <cleared_audit_data_cache_root>, <sealed_label_trees_root>; no data read in this packet",
-  "effective_code_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
   "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
   "stage_inputs": {
@@ -96,45 +73,139 @@
    "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
   }
  },
- "generated_utc": "2026-12-19T13:11:09Z",
+ "deployment_index_file": "reports/20261219-4f-stage-record/deployment_index.json",
+ "generated_utc": "2026-12-19T13:55:24Z",
+ "item_bindings": {
+  "item2": {
+   "file": "reports/20261219-4f-addendum-32-item2-scoring-binding-check.json",
+   "item2_sha256": "512106cbd6eea0cf04f7304d59d8b3e030f3d2d68ee1863ea8bc6e82fe8ed14f",
+   "summary": "code differs: (a) divergent/failed search-run caps/incumbent/retry not implemented; (b) terminal endpoint/start-config gain 0 not implemented; (c) non-finite audit gain -> MISSING_ENDPOINT matches; binding not changed",
+   "verdict": "STOP"
+  },
+  "item3": {
+   "code_refs": [
+    "r1/c3/b4f_guards.py:966 B4FRefitGuard",
+    "r1/c3/b4f_guards.py:1009 _validate_consumption_record",
+    "r1/c3/b4f_guards.py:1055 admit",
+    "r1/c3/b4f_guards.py:1109 settle",
+    "r1/c3/b4f_guards.py:1153 terminal_receipt",
+    "r1/c3/b4f_guards.py:1175 B4FAuditGuard",
+    "r1/c3/b4f_guards.py:1241 _validate_consumption_record",
+    "r1/c3/b4f_guards.py:1322 admit_unit",
+    "r1/c3/b4f_guards.py:1400 charge_fit",
+    "r1/c3/b4f_guards.py:1440 settle_unit",
+    "r1/c3/b4f_guards.py:1466 terminal_receipt",
+    "r1/c3/b4f_guards.py:1534 B4FLoadedWeightGate",
+    "r1/c3/b4f_guards.py:1570 check_order_zero",
+    "r1/c3/b4f_runner.py:415-428 order-0 gate call site",
+    "r1/c3/b4f_runner.py:545 _is_order_zero",
+    "r1/c3/b4f_runner.py:548 pre_campaign_weight_gate",
+    "r1/c3/b4f_runner.py:563 admit_refit",
+    "r1/c3/b4f_runner.py:571 settle_refit",
+    "r1/c3/b4f_runner.py:578 admit_audit_unit",
+    "tools/b4f_job_wrapper.py:276-277 weight gate config passthrough"
+   ],
+   "consumption_records": {
+    "audit_fields": [
+     "unit_id",
+     "start_id",
+     "seeds",
+     "started_at",
+     "started_utc",
+     "consumed:true",
+     "fits_charged",
+     "label_read"
+    ],
+    "refit_fields": [
+     "refit_id",
+     "recipe_sha256",
+     "inputs_sha256",
+     "started_at",
+     "started_utc",
+     "consumed:true"
+    ],
+    "refusal_cases": [
+     "consumption record exists without terminal receipt",
+     "restart/reload",
+     "malformed or duplicate/ambiguous record",
+     "missing recipe/inputs digests",
+     "missing consumption record for state entry",
+     "retry after any fit or label read"
+    ],
+    "write_order": "durable consumption record written before the refit/audit state is admitted and before exposure; terminal receipt written on settle"
+   },
+   "loaded_weight_gate": {
+    "call_site": "r1/c3/b4f_runner.py:415-428 before any order-0 campaign; r1/c3/b4f_runner.py:548 pre_campaign_weight_gate; r1/c3/b4f_guards.py:1534 B4FLoadedWeightGate; r1/c3/b4f_guards.py:1570 check_order_zero",
+    "checks": [
+     "both weight digests published",
+     "K != P",
+     "each matches its own terminal refit receipt",
+     "each matches its arm model pin",
+     "each matches the policy routing table (model_source refit_K/refit_P, kev_sidecar)"
+    ],
+    "failure": "persisted stage STOP before any exposure (B4FWeightGateStop)",
+    "separation": "gate inspects only weight/pin/routing fields and runs before any order-0 campaign; distinct from the blind technical checkpoint after order 0 four search campaigns"
+   },
+   "local_recheck": "Local re-checks only the item-3 code delta at ae0e559ae; no review verdict claimed by Compute",
+   "schemas": {
+    "audit_consumption": "b4f_audit_consumption/v1",
+    "audit_terminal": "b4f_audit_terminal/v1",
+    "loaded_weight_gate": "b4f_loaded_weight_gate/v1",
+    "refit_consumption": "b4f_refit_consumption/v1",
+    "refit_terminal": "b4f_refit_terminal/v1"
+   },
+   "status": "IMPLEMENTED_IN_ACTIVE_BINDING_AE0E559AE",
+   "tests": [
+    "test_refit_consumption_record_durable_and_ambiguous",
+    "test_audit_consumption_record_durable_restart_and_retry",
+    "test_pre_campaign_loaded_weight_gate_checks_and_stop",
+    "test_runner_order_zero_weight_gate_blocks_before_arms_and_is_separate",
+    "test_guards_enforce_refit_and_audit_and_campaign_limits"
+   ]
+  },
+  "item4": {
+   "file": "reports/20261219-4f-addendum-32-item4-scheduler-evidence.json",
+   "item4_sha256": "db8a52c41a3f4780991eeacea20d59af3c5675185e99d46dc9012f291518dbdb",
+   "job_id": "760610.0",
+   "observed_overshoot_s": 10,
+   "slot_release_overshoot_s": 7,
+   "verdict": "STOP_FOR_STRICT_3660_CLAIM",
+   "worst_case_occupancy_3660_s": 3720.80375289917
+  },
+  "item5": {
+   "file": "reports/20261219-4f-addendum-32-item5-evidence.json",
+   "hash_match_demonstrated": false,
+   "item5_sha256": "ba6c4a21dc2111087c0db5b9f982adf3c09360889324c7fed3968796ed52cc6f",
+   "jobs": [
+    "760610.0",
+    "760611.0",
+    "760612.0",
+    "760613.0"
+   ],
+   "retrieval_success_demonstrated": false,
+   "verdict": "STOP"
+  }
+ },
  "job_binding": {
-  "effective_code_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "evidence_preservation": "when_to_transfer_output = ON_EXIT_OR_EVICT; transfer_output_files = single fresh output directory; atomic writes under attempt_root; copies verified by hash before further unit uses host; CPU-only HTCondor rehearsal jobs 760592/760593/760600 observed 040 output transfers for ON_EXIT_OR_EVICT",
   "htcondor_template": "execution_plan.json htcondor_template (allowed_job_duration_s 3660 and periodic_remove bound at U_max + 60 s; concrete JDL hash bound at launch after live checks)",
   "periodic_remove": "(CurrentTime - JobCurrentStartDate) > 3660",
   "recovery_rule": "execution_plan.json recovery.rule (Coordinator note revision 2): zero-exposure admission failure only, at most one recovery per start, fresh directory, charged and reserved, prohibited after any exposure or consumption; check_recovery_eligibility enforces it",
   "scheduler_hard_limit_s": 3660.0,
   "submit_deadman_monitor": {
-   "commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+   "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
    "path": "tools/b4f_submit_deadman.py",
    "sha256": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
   },
   "wrapper": {
-   "commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+   "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
    "path": "tools/b4f_job_wrapper.py",
-   "sha256": "5d830a69cb45be12e48ea9e1575ffbab5b850d413d605f8d38de2db53752fc49"
+   "sha256": "1e353b82aac29a1f4509c5469fdccd7eabeb030d20c4c0d8dffb20d56260f107"
   }
  },
- "limits_binding": {
-  "audit_admission_reserve_cpu_h": 0.255934065934066,
-  "audit_cap_cpu_h": 48.0,
-  "audit_fit_ceiling_s": 9.213626373626374,
-  "audit_fits_per_start": 50,
-  "audit_fits_total": 18200,
-  "audit_unit_ceiling_s": 460.6813186813187,
-  "campaign_forecast_cap": 80,
-  "campaign_manager_cap": 80,
-  "campaign_run_cap": 20,
-  "guard": "r1/c3/b4f_guards.py B4FRefitGuard:742 B4FAuditGuard:817 B4FCampaignLimits:932",
-  "refit_attempts_per_id": 1,
-  "refit_cap_gpu_h": 2.0,
-  "refit_ids": [
-   "K",
-   "P"
-  ]
- },
- "no_launch_statement": "Cleared CPU-only stage-record extract; grants no launch, GPU lease, data read, retry, model call or release.",
- "recovery_rule": "one attempt per unit; recovery only for a zero-exposure admission failure before any proposer/sidecar request, any campaign ledger record and any data or audit read, shown by its receipt; at most one recovery admission per start in a fresh attempt directory with same pins/card/roster/arm order, charged in full within 260 GPU-h and reserved by R; no recovery after exposure; interrupted units preserved unscored and reported",
+ "path_bindings_file": "reports/20261219-4f-stage-record/PATH_BINDINGS.json",
+ "record_revision": "5",
  "refit_binding": {
   "actual_contract_results": {
    "all_family_overlaps_zero": true,
@@ -145,8 +216,8 @@
   },
   "actual_outputs": "reports/20261219-4f-addendum-30/item3-baseline-identity.json",
   "baseline_identity": "Local -74 addendum 5 (stage_inputs 5e424532): separate start identity b4f:baseline_shared:<campaign_id> and attempt identity ...__a00; joined only in scoring via b4f_consumers.B4FBaselineIdentity.scoring_join_baseline",
-  "deployed_weight_pins_condition": "deployed weight pins are a launch-time condition: the K and P refits run inside the stage; their digests are published and checked at the blind order-0 checkpoint before any exposure, distinct K/P and each matching its loaded refit",
-  "effective_code_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "deployed_weight_pins_condition": "K and P deployed weight pins are a launch-time condition: the K and P refits run inside the stage; their digests are published and checked by the pre-campaign loaded-weight gate BEFORE any order-0 campaign, distinct K/P and each matching its loaded refit receipt and the routing table; the gate is separate from the blind technical checkpoint after order 0's four search campaigns",
+  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "guard": "r1/c3/b4f_guards.py B4FRefitGuard lines 907+: cap 2 GPU-h total, one attempt each for K and P, one-time consumed, no repeat/recovery",
   "refits": {
    "K": {
@@ -176,31 +247,7 @@
    "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
   }
  },
- "schema": "paperb_b4f_effective_pins_extract/v1",
- "worst_case_binding": {
-  "derivation": "4*(80*t_m_worst + worker_s_per_campaign + 80*t_s_worst) + staging_s + startup_proposer_s + startup_sidecar_s, all / 3600; caps enforced by B4FCampaignLimits",
-  "per_campaign_caps": {
-   "forecasts": 80,
-   "manager_calls": 80,
-   "runs": 20
-  },
-  "staging_s": 274.0,
-  "startup_proposer_s": 11.08651904600265,
-  "startup_sidecar_s": 44.17197388700151,
-  "t_m_worst_s": 4.681476883008145,
-  "t_s_worst_s": 0.2997903280047467,
-  "worker_s_per_campaign": 32.27698792645242,
-  "worst_case_all_364_gpu_h": 207.51760849647496,
-  "worst_case_per_task_gpu_h": {
-   "digits_mlp": 0.5701033200452609,
-   "openml_breast_w": 0.5701033200452609,
-   "openml_climate": 0.5701033200452609,
-   "openml_credit_approval": 0.5701033200452609,
-   "openml_ionosphere": 0.5701033200452609,
-   "openml_sonar": 0.5701033200452609,
-   "tabular_mlp": 0.5701033200452609
-  },
-  "worst_case_unit_gpu_h": 0.5701033200452609,
-  "worst_case_unit_s": 2052.371952162939
- }
+ "remaining_allowances_file": "reports/20261219-4f-remaining-allowances.json",
+ "remaining_allowances_sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4",
+ "schema": "paperb_b4f_effective_pins_extract/v2"
 }
