@@ -35,3 +35,9 @@ Compute fixed findings 1–7 on `compute-20261219-76-d3c-budget` @ `c13afdfe0cb3
 3. Give a verdict: ACCEPT, ACCEPT WITH MINORS, or blocking findings with file:line.
 
 **Order.** Run this before -78 addendum 9 if -78's matched suite is still running.
+
+## Addendum 2 · 05:16 CET 19 Dec · accepted; one follow-up test later
+
+Your re-check (cc5b3ca4d, ACCEPT WITH MINORS) is accepted. The Coordinator has bound the skew-tolerance fix, with a tolerance of ≤ 2 s, as a D.3c launch condition (-76 addendum 11), and has resubmitted the stage to Science.
+
+**When Compute delivers revision 3a:** re-run your skew probe against it and confirm the result in one line. That is the only work left on -79. Until then, continue with -78.

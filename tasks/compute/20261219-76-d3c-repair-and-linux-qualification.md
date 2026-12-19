@@ -97,3 +97,17 @@ Local's review (`coord/local` c6d270449, `reports/20261219-79-d3c-budget-isolati
 **Acceptance.** All 23 tests pass: your 13, plus Local's attack file merged unchanged into your branch. Add tests for 6 and 7. Affected tests only. Then republish the stage record with the new guard commit and hashes, and report. Local re-checks only the five repros afterwards, briefly; the Coordinator then resubmits to Science.
 
 **Order.** Do this after -75 addendum 21 steps 1–2 (that CPU check is more urgent), or alongside it if you can do so cleanly.
+
+## Addendum 11 · 05:16 CET 19 Dec · Local's re-check is ACCEPT WITH MINORS; one launch-condition fix (skew tolerance)
+
+Local's re-check (`coord/local` cc5b3ca4d) confirms all seven fixes at c13afdfe0. **One minor:** `d3c_budget.py:226` treats *any* `last_telemetry_at > now` as invalid. A millisecond clock skew between the telemetry host and the guard host would therefore cause an immediate, persistent STOP of the whole stage.
+
+**The fix.** Add a bounded future-skew tolerance, `FUTURE_SKEW_TOLERANCE_S = 2.0`.
+- Inside the tolerance: clamp `last_telemetry_at` to `now`.
+- Beyond it, or negative, or non-finite: untrusted, and a STOP, as now.
+
+**Tests.** Add two: a skew of 1.5 ms and of 1.9 s, which must not STOP; and a skew of 2.1 s, which must STOP. All 32 affected tests must pass.
+
+**Publication.** Publish the commit and the updated pins in the stage record, under a small revision 3a, and report.
+
+**When.** This is a **launch condition**. Science has been resubmitted already, so do not wait for its verdict. Do it after -75 r4 is reported, or alongside it.
