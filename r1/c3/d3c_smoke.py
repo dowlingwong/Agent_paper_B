@@ -1299,9 +1299,9 @@ class ProcessSidecar:
         env = {**os.environ, **self.runtime.get("sidecar_env", {})}
         if unit:
             active = scope.verified(unit)
-            if (active["cgroup"] != scope.proc_identity(os.getpid())["cgroup"]
+            if (scope.proc_identity(os.getpid())["cgroup"] not in (active["cgroup"], active["cgroup"] + "/driver")
                     or any(env.get(k) != os.environ.get(k) for k in (
-                        "PBC_D3C_SCOPE", "PBC_D3C_RUN_DIR", "CUDA_VISIBLE_DEVICES"))):
+                        "PBC_D3C_SCOPE", "PBC_D3C_RUN_DIR", "PBC_RUN_KEY", "PBC_ATTEMPT_ID", "CUDA_VISIBLE_DEVICES"))):
                 raise SmokeStop("sidecar must inherit the verified driver scope and GPU")
             limited_command = command
         else:

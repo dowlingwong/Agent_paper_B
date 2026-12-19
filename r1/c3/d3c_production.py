@@ -5,7 +5,7 @@ smoke driver.  It refuses to run unless a production launch is fully bound by a
 signed note, launch binding, production runtime and launch spec.  It removes the
 smoke-only node/seed assumptions and adds the PD-1..PD-10 production
 requirements: the 144-campaign roster, hash-linked proposer attestation renewal,
-no LLM read deadline, sibling delegated cgroup scopes with a live fork/join
+no LLM read deadline, delegated job scope with a live fork/join
 probe, Route-1 data links with a no-data Breakout path, per-arm memory admission
 and A5 OOM classification, serial C6 audits with their own co-tenancy monitor,
 a full runtime path/argv walk, author-ruled recovery of only the interrupted
@@ -50,6 +50,7 @@ from urllib.request import urlopen
 from r1.c3 import d3c_audit as A
 from r1.c3 import d3c_audit_isolation as AI
 from r1.c3 import d3c_budget as B
+from r1.c3 import d3c_scope as scope_gate
 from r1.c3 import d3c_control as CC
 from r1.c3 import d3c_namespaces as N
 from r1.c3 import d3c_outcome as O
@@ -839,10 +840,10 @@ def validate_cgroup_scopes(runtime: Mapping[str, Any], spec: R.LaunchSpec, *, li
     if driver == worker:
         raise ProductionStop("driver and worker cgroup scopes must be siblings, not the same path")
     dp, wp = Path(driver), Path(worker)
-    if dp.is_relative_to(wp) or wp.is_relative_to(dp):
-        raise ProductionStop("driver and worker cgroup scopes must be siblings, not nested")
-    if dp.parent != wp.parent or dp.parent.name != "app.slice":
-        raise ProductionStop("driver and worker cgroup scopes must be sibling delegated scopes under app.slice")
+    if (dp.name != "driver" or wp.name != "workers" or dp.parent != wp.parent
+            or not scope_gate.UNIT.fullmatch(dp.parent.name) or dp.parent.parent.name != "app.slice"
+            or ".." in dp.parts or str(dp) != driver or str(wp) != worker):
+        raise ProductionStop("require driver and workers sibling leaves inside the job scope")
     if not live:
         return {"driver_scope": driver, "worker_scope": worker, "parent": str(dp.parent),
                 "delegated": True}
@@ -898,8 +899,7 @@ def run_fork_join_probe(driver_scope: str | Path, worker_scope: str | Path, *,
         raise ProductionStop(f"cgroup fork/join probe failed: {exc}") from exc
     if not isinstance(evidence, dict) or type(evidence.get("pid")) is not int or \
             evidence["pid"] == os.getpid() or \
-            (str(worker_scope) not in str(evidence.get("cgroup")) and
-             Path(str(worker_scope)).name not in str(evidence.get("cgroup"))):
+            "0::" + str(worker_scope).removeprefix("/sys/fs/cgroup") not in str(evidence.get("cgroup")).splitlines():
         raise ProductionStop("the fork/join probe child did not join the worker scope")
     return {"pass": True, "joined": True, "child_pid": evidence["pid"], "scope": str(worker_scope),
             "evidence": str(evidence.get("cgroup", ""))[:512]}
@@ -3441,6 +3441,13 @@ def load_production_deployment(spec: R.LaunchSpec, runtime: Mapping[str, Any], *
 
 
 def build_resource_limits(spec: R.LaunchSpec, node: str, runtime: Mapping[str, Any], runner_mod: Any):
+    validate_cgroup_scopes(runtime, spec)
+    if "PBC_D3C_SCOPE" in os.environ:
+        root = Path(runtime["worker_cgroup_parent"]).parent
+        bound = scope_gate.verified(os.environ["PBC_D3C_SCOPE"])
+        if root != Path("/sys/fs/cgroup" + bound["cgroup"]) or root.resolve(strict=True) != root:
+            raise ProductionStop("unbound worker scope")
+        scope_gate.attest_tree(root, os.getpid())
     cfg = runtime["nodes"][node]
     return runner_mod.ResourceLimits(
         gpu_uuids=(spec.worker["gpu_uuid"],), cpu_list=tuple(runtime["worker_cpu_list"]),
@@ -4331,7 +4338,15 @@ def _validate_live_runtime_production(runtime: Mapping[str, Any], spec: R.Launch
                                       now: datetime | None = None) -> dict[str, Any]:
     if sys.platform == "darwin":
         raise ProductionStop("the live production driver refuses macOS; run it on the signed TASL host")
+    validate_cgroup_scopes(runtime, spec)
+    root = Path(runtime["driver_cgroup_scope"]).parent
+    try:
+        members = scope_gate.delegate(root, S._memory_limit_bytes(runtime["worker_memory_limit"]),
+                                      spec.worker["gpu_uuid"])
+    except (OSError, RuntimeError, KeyError, ValueError) as exc:
+        raise ProductionStop("cannot establish delegated run subtree") from exc
     cgroup = validate_cgroup_scopes(runtime, spec, live=True)
+    cgroup["initial_members"] = members
     if Path(runtime["driver_interpreter"]) != Path(DRIVER_INTERPRETER):
         raise ProductionStop("live driver_interpreter differs from the launch-08 trackp-gpu interpreter")
     if Path(sys.executable).resolve() != Path(runtime["driver_interpreter"]).resolve():

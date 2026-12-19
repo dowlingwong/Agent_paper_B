@@ -347,7 +347,8 @@ class Wrapper:
             return
         if proc is not self.driver:
             raise RuntimeError("unregistered driver")
-        scope.stop_scope(self.scope_unit)
+        if not scope.stop_scope(self.scope_unit):
+            raise RuntimeError("hold: missing stop identity")
         proc.wait(timeout=grace + scope.GRACE)
 
     def _check_identity(self) -> bool:
@@ -375,7 +376,8 @@ class Wrapper:
         while self.driver.poll() is None:
             if self.stop_requested is not None:
                 try:
-                    scope.stop_scope(self.scope_unit)
+                    if not scope.stop_scope(self.scope_unit):
+                        raise RuntimeError("hold: missing stop identity")
                 except OSError:
                     pass
                 break
@@ -422,6 +424,32 @@ class Wrapper:
         implementation = str(self.host_hard_limit["implementation"])
         limit_seconds = float(self.host_hard_limit["seconds_per_host"])
         env = dict(os.environ)
+        try:
+            self.scope_unit = getattr(self.args, "scope_unit", None)
+            if not self.scope_unit or not scope.UNIT.fullmatch(self.scope_unit):
+                raise RuntimeError("unbound scope")
+            identity = dict(PBC_D3C_RUN_DIR=getattr(self.args, "run_dir", None),
+                            PBC_RUN_KEY=getattr(self.args, "run_key", None),
+                            PBC_ATTEMPT_ID=getattr(self.args, "attempt_id", None),
+                            CUDA_VISIBLE_DEVICES=getattr(self.args, "gpu_uuid", None))
+            if self.token_env in identity or any(env.get(k, v) != v for k, v in identity.items()):
+                raise RuntimeError("conflicting scope identity")
+            env.update(identity)
+            path = runtime_path_from_driver_args(self.args.driver_args)
+            if path is None:
+                raise RuntimeError("missing runtime layout")
+            layout = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(layout, dict) or not isinstance(layout.get("driver_cgroup_scope"), str):
+                raise RuntimeError("invalid scope layout")
+            driver = Path(layout["driver_cgroup_scope"])
+            if (not driver.is_absolute() or driver.name != "driver"
+                    or driver.parent.name != self.scope_unit or ".." in driver.parts
+                    or layout.get("worker_cgroup_parent") != str(driver.parent / "workers")):
+                raise RuntimeError("wrong job subtree")
+            scope.bind_launch(self.scope_unit, env)
+        except (RuntimeError, ValueError, OSError):
+            self.log("ERROR", reason="invalid_scope_identity")
+            return 2
         env["D3C_WRAPPER_PID"] = str(os.getpid())
         env[self.token_env] = self.token
         driver_argv = host_hard_limit_argv(
@@ -512,6 +540,8 @@ class Wrapper:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    for field in ("run-dir", "run-key", "attempt-id", "gpu-uuid", "scope-unit"):
+        parser.add_argument("--" + field)
     parser.add_argument("--driver-python", required=True)
     parser.add_argument("--driver-script", required=True)
     parser.add_argument("--watchdog-url", required=True)

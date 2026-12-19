@@ -685,10 +685,20 @@ def test_wrapper_spawns_driver_with_host_hard_limit_prefix(tmp_path, monkeypatch
     token_file.write_text(TOKEN + "\n", encoding="utf-8")
     token_file.chmod(0o600)
     runtime_path = tmp_path / "runtime.json"
+    unit = "pbc-d3c-" + "7"*32 + ".scope"
+    group = "/sys/fs/cgroup/app.slice/" + unit
+    run = tmp_path.resolve() / "run"
+    run.mkdir(mode=0o700)
+    monkeypatch.setattr(W.scope, "ROOT", run.parent)
+    monkeypatch.setattr(W.scope, "_launch", {})
     runtime_path.write_text(json.dumps({
+        "driver_cgroup_scope": group + "/driver",
+        "worker_cgroup_parent": group + "/workers",
         "host_hard_limit": {"implementation": "systemd-run", "seconds_per_host": 8440.21065},
     }) + "\n", encoding="utf-8")
     args = types.SimpleNamespace(
+        scope_unit=unit, run_dir=str(run), run_key="trial", attempt_id="a1",
+        gpu_uuid="GPU-12345678-1234-1234-1234-123456789abc",
         token_file=str(token_file), log_path=None, token_env="D3C_WATCHDOG_TOKEN",
         driver_args=["--runtime", str(runtime_path)], freeze_marker=None,
         driver_python=sys.executable,

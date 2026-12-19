@@ -280,8 +280,8 @@ def _world(tmp_path: Path, *, attempt: str = "attempt-01"):
         "lease_paths": [str(tmp_path / "gpu0.lock"), str(tmp_path / "cpus-0-3.lock")],
         "own_pids": [1234], "worker_pids": [],
         "worker_cpu_list": [0, 1, 2, 3], "worker_memory_limit": "8G",
-        "worker_cgroup_parent": "/sys/fs/cgroup/app.slice/d3c-worker.scope",
-        "driver_cgroup_scope": "/sys/fs/cgroup/app.slice/d3c-driver.scope",
+        "worker_cgroup_parent": "/sys/fs/cgroup/app.slice/pbc-d3c-11111111111111111111111111111111.scope/workers",
+        "driver_cgroup_scope": "/sys/fs/cgroup/app.slice/pbc-d3c-11111111111111111111111111111111.scope/driver",
         "driver_interpreter": str(driver_py),
         "driver_environment": {"python_version": "3.12.15", "lightgbm": "4.7.0", "numpy": "2.4.4"},
         "environments": environments, "nodes": node_configs,
@@ -929,8 +929,8 @@ def test_production_pd4_sibling_cgroup_scopes_probe_and_worker_env(tmp_path):
     world = _world(tmp_path)
     spec = world["spec"]
     slice_dir = tmp_path / "cgroup" / "app.slice"
-    driver = slice_dir / "d3c-driver.scope"
-    worker = slice_dir / "d3c-worker.scope"
+    driver = slice_dir / "pbc-d3c-11111111111111111111111111111111.scope/driver"
+    worker = slice_dir / "pbc-d3c-11111111111111111111111111111111.scope/workers"
     for scope in (driver, worker):
         scope.mkdir(parents=True)
         (scope / "cgroup.procs").write_text("", encoding="ascii")
@@ -943,6 +943,13 @@ def test_production_pd4_sibling_cgroup_scopes_probe_and_worker_env(tmp_path):
     runtime["worker_cgroup_parent"] = str(worker)
     record = PX.validate_cgroup_scopes(runtime, spec, live=True)
     assert record["delegated"] is True and record["memory_swap_max"] == "0"
+    outside = dict(runtime, worker_cgroup_parent=str(slice_dir / "d3c-worker"))
+    for node in N.NODES:
+        runner = SimpleNamespace(ResourceLimits=lambda **kw: kw)
+        limits = PX.build_resource_limits(spec, node, runtime, runner)
+        assert Path(limits["cgroup_parent"]) == driver.parent / "workers"
+        with pytest.raises(PX.ProductionStop, match="inside the job scope"):
+            PX.build_resource_limits(spec, node, outside, runner)
     nested = dict(runtime)
     nested["driver_cgroup_scope"] = str(worker / "nested.scope")
     with pytest.raises(PX.ProductionStop, match="sibling"):

@@ -145,7 +145,7 @@ def host_hard_limit_argv(argv, *, implementation: str | None = None, unit=None):
         raise ValueError("invalid job scope")
     return ["/usr/bin/systemd-run", "--user", "--scope", "-p",
             f"RuntimeMaxSec={scope.RUNTIME}s", "-p", f"TimeoutStopSec={scope.GRACE}s",
-            "-p", "KillMode=control-group", "-p", "SendSIGKILL=yes",
+            "-p", "Delegate=yes", "-p", "KillMode=control-group", "-p", "SendSIGKILL=yes",
             "--unit=" + unit, "--", sys.executable, "-I", "-B", str(Path(scope.__file__).resolve()),
             unit, *map(str, argv)]
 
