@@ -421,3 +421,15 @@ Ruling: `reports/20261219-sci-packets/B4F_STAGE_SCIENCE_RULING.md`. The Coordina
    - **Eviction and removal.** Show that evidence is kept if a job is removed or evicted: transfer-on-exit or the equivalent.
    - **Storage.** Bind the storage checks to the actual retained outputs and their copies.
 4. **Republish** the record as revision 2, with `verify_packet.py` and the affected tests. **No launch, lease or GPU.**
+
+## Addendum 27 · 07:33 CET 19 Dec · one canonical `d3c_audit_isolation.py` (applies to -75 and -76)
+
+Two different versions of `r1/c3/d3c_audit_isolation.py` now exist on two branches:
+- §4F launch binding `ce20f5a16`: `0df87f3e…`;
+- D.3c `d791ec17e`: `f7468b4f…`.
+
+Merging both into main would conflict, or would leave one stage with a guard nobody reviewed. **Reconcile them before Local's reviews.**
+- Make **one** canonical version, the union of both changes with tests for each. Put it on **one** branch, or merge it into main first, and have the other branch depend on that commit.
+- Alternatively, move the §4F-specific behaviour into `b4f_consumers.py` and leave `d3c_audit_isolation.py` unchanged on the §4F branch.
+
+Report the final commits for both branches and the single hash of the guard. Use affected tests only.
