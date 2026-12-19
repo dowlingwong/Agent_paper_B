@@ -1,7 +1,7 @@
 # D.3c descriptive T1 pilot · corrected stage record for Science · 19 December 2026
 
 **Task:** `compute/20261219-76` addendum 8 / addendum 10 / addenda 11–12 (P0 preparation, tier 2; campaigns only after Science
-ACCEPT + PLAN). **Revision 4 (19 Dec 2026, addenda 11–12):** Science r3 REVISE (`eaadc5e2…`) and Local -79 addendum 1 `ACCEPT WITH MINORS` are answered together. Branch `compute-20261219-76-d3c-budget` commit `85169a97a9852e04d2aa664090a1f9b15553cd92` (merges production candidate `e5f6413b9` over revision-3 guard commit `c13afdfe0`) adds `FUTURE_SKEW_TOLERANCE_S = 2.0`, binds `U_max = 4.655672583333333 GPU-h` explicitly as the enforced per-unit interruption limit with a per-task feasibility table, adds independent dead-man release of both leases (5 s detection + 55 s release after detection inside the 60 s per-host bound; 120 worst-case extra card-seconds in H), keeps uncapped actual consumption beside the clamped charge, extends storage to retained partial audits with a pre-attempt free-space check, and integrates `AuditIsolationGuard` in the actual search, cache and history consumers. Core affected tests: 32/32 pass (30 previous + two skew tests); 43/43 with the revision-4 tests; 62/62 production driver tests pass. Local -79 addendum 3 checks this revision next. No other stage term changed; no launch. Prepared by Compute for the Coordinator to submit to the single Science role under
+ACCEPT + PLAN). **Revision 5 (19 Dec 2026, addenda 11–12 revision 5):** answers Local -79 addendum 3 findings 1–2 (`NOT ACCEPT`) on branch `compute-20261219-76-d3c-budget` commit `fb31ff2817234bec94d2e37ed98da278712548fc` (parent `0c551a7c0` includes Local's attack tests unchanged; supersedes revision-4 code commit `85169a97a9852e04d2aa664090a1f9b15553cd92`). Fresh or stale telemetry below `cards × (telemetry_time − started_at)` is an untrusted undercount: counted card-seconds are floored by `cards × elapsed wall time`, the watchdog STOPs before `U_max`, and settlement assigns no scientific outcome. The independent `DeadmanLeaseRelease` timer is now started in `admit()` with a clock aligned to the caller's `now` domain (optional clock/poll interval for deterministic checks). All revision-4 scientific terms, pins, budget, storage, isolation integration and cleared extracts are unchanged; affected tests **50/50 pass** (48 previous including Local's five addendum-3 attack tests + 2 new tests); 62/62 production-driver tests pass. Local rechecks revision 5 next. No other stage term changed; no launch. **Revision 4 (previous, retained):** Science r3 REVISE (`eaadc5e2…`) and Local -79 addendum 1 `ACCEPT WITH MINORS` are answered together. Branch `compute-20261219-76-d3c-budget` commit `85169a97a9852e04d2aa664090a1f9b15553cd92` (merges production candidate `e5f6413b9` over revision-3 guard commit `c13afdfe0`) adds `FUTURE_SKEW_TOLERANCE_S = 2.0`, binds `U_max = 4.655672583333333 GPU-h` explicitly as the enforced per-unit interruption limit with a per-task feasibility table, adds independent dead-man release of both leases (5 s detection + 55 s release after detection inside the 60 s per-host bound; 120 worst-case extra card-seconds in H), keeps uncapped actual consumption beside the clamped charge, extends storage to retained partial audits with a pre-attempt free-space check, and integrates `AuditIsolationGuard` in the actual search, cache and history consumers. Local -79 addendum 3 reviewed revision 4 and its findings 1–2 are resolved by revision 5 above. Prepared by Compute for the Coordinator to submit to the single Science role under
 R1-BC-THREE-TIERS. **This record grants no launch, lease, model call, read, retry or publication.**
 It returns **one** corrected record resolving together the items of Science rulings
 `reports/20261219-sci-packets/D3C_144_STAGE_SCIENCE_RULING.md` (request digest
@@ -94,7 +94,7 @@ passages are supplied in `R8_CITED_SECTIONS_EXCERPT.md`.
 5. Exact public publication artifact manifest/file list beyond the R8 reporting fields.
 6. A mechanical, in-driver or launch-spec enforcement mechanism for the 128 GPU-h two-card cutoff
    — **RESOLVED in revision 4 code** on branch `compute-20261219-76-d3c-budget` @
-   `85169a97a9852e04d2aa664090a1f9b15553cd92` (`r1/c3/d3c_budget.py`: explicit per-unit
+   `fb31ff2817234bec94d2e37ed98da278712548fc` (`r1/c3/d3c_budget.py`: explicit per-unit
    interruption limit, independent dead-man release, storage guard; `d3c_audit_isolation.py`
    and consumer guards) with synthetic/integration tests. Reviewed launch-wrapper hash binding
    and launch integration remain launch-binding requirements (not yet a launch).
@@ -134,7 +134,7 @@ concrete `<launch_root>/<unit_id>` instantiated before Gate A); item 5 (publicat
 bound by Coordinator note rev 2 (public eligibility, private raw receipts, coverage/resources only
 on STOP/incomplete); item 6 (mechanical 128 GPU-h cutoff) — **revision 4** implemented in
 `r1/c3/d3c_budget.py` on branch `compute-20261219-76-d3c-budget` @
-`85169a97a9852e04d2aa664090a1f9b15553cd92` with synthetic and integration tests (Local -79
+`fb31ff2817234bec94d2e37ed98da278712548fc` with synthetic and integration tests (Local -79
 addendum 1 `ACCEPT WITH MINORS`; the skew minor, per-unit limit, independent dead-man release,
 uncapped ledger, retained partial audits/pre-attempt check and consumer isolation integration are
 in revision 4; Local -79 addendum 3 next); item 7 (independent recomputation/sensitivity review) —
@@ -323,7 +323,7 @@ d4f06c705:24-25`). Old STOPs, smoke history and Linux attempts a/b are preserved
   check elapsed cost at every complete unit, stop when the admission guard refuses, preserve
   incompleteness and report at once (runbook:143–152; R8:815–823, 1045–1086, 1300–1308).
   `r1/c3/d3c_budget.py` @ branch `compute-20261219-76-d3c-budget` commit
-  `85169a97a9852e04d2aa664090a1f9b15553cd92` implements the wrapper outside the cleared driver:
+  `fb31ff2817234bec94d2e37ed98da278712548fc` implements the wrapper outside the cleared driver:
   `B = 128 − S − Q`, admit only if `projected ≤ U_max` and `B ≥ U_max + R + H`, with
   **`U_max = (133.74 + 33.864213)/36 = 4.655672583333333` GPU-h explicitly bound as the enforced
   per-unit interruption limit** (`UNIT_DEADLINE_CARD_SECONDS = 16760.4213`), not an average.
@@ -394,16 +394,16 @@ missing deployment/interpreter/dataset/environment bindings:
   `origin/main`**; Coordinator must publish/merge and rebind exact launch commit/pins (Codex merge
   check in §6 gives clean merge tree `1f4593be2d9ae132cbe3fd498727fc7ef3d4b153`).
 - **Revision 4 integration code:** branch `compute-20261219-76-d3c-budget` @
-  `85169a97a9852e04d2aa664090a1f9b15553cd92` merges production candidate `e5f6413b9` and modifies
+  `fb31ff2817234bec94d2e37ed98da278712548fc` merges production candidate `e5f6413b9` and modifies
   `r1/c3/d3c_production.py` (`14951193…`), `r1/c3/d3c_control.py` (`045e8e6e…`),
-  `r1/c3/d3c_audit.py` (`d12ce2af…`), guard files (`d3c_budget.py` `7e6d3b8a…`,
+  `r1/c3/d3c_audit.py` (`d12ce2af…`), guard files (`d3c_budget.py` `e7430c00…`,
   `d3c_audit_isolation.py` `0df87f3e…`) and tests (`test_d3c_budget.py` `7e3f5e14…`,
-  `test_d3c_revision4.py` `fe6ab873…`, `test_d3c_isolation_integration.py` `af7288af…`; Local
-  attack file unchanged `e443fc5d…`). Candidate pins for the 34 untouched files remain verified
+  `test_d3c_revision4.py` `75ff6949…`, `test_d3c_revision4_attack.py` `17740ce7…`,
+  `test_d3c_isolation_integration.py` `af7288af…`; Local attack file `e443fc5d…`). Candidate pins for the 34 untouched files remain verified
   (37/37); the three modified production/consumer files are pinned at the revision-4 commit in
-  `revision4_modified_candidate_files_sha256`/`revision4_code_files_sha256`. Merge trees:
-  `origin/main d0316a5dd + 85169a97a = 1983037ce86645e14d04efe3c947e0bd81267cef`;
-  `d4f06c705 + 85169a97a = 4abc2343923c978e559a398734221b6bba31f881`; Coordinator must merge
+  `revision5_modified_candidate_files_sha256`/`revision5_code_files_sha256`. Merge trees:
+  `origin/main 8c6c59df7 + fb31ff281 = 1dc017f49c20d754688ecb4bf6edd68379efd07c`;
+  `d4f06c705 + fb31ff281 = 5f35745ed3293a29c3d1c828f9d3f5d2425bf02d`; Coordinator must merge
   the branch with the candidate and rebind the exact launch commit/pins before any launch. The
   cleared extracts (`reports/20261219-76-d3c-pins-extract.json`,
   `reports/20261219-76-d3c-deployment-index.json`,
@@ -463,9 +463,9 @@ missing deployment/interpreter/dataset/environment bindings:
   and both hosts' disjoint leases verified before GPU work. No automatic transition from smoke or
   into analysis. These gates may not be bypassed and no phase work is authorized by this record.
 
-- **Revision 4 merge/integration check:** `git merge-tree --write-tree origin/main 85169a97a`
-  is clean tree `1983037ce86645e14d04efe3c947e0bd81267cef`; `git merge-tree --write-tree
-  d4f06c705 85169a97a` is clean tree `4abc2343923c978e559a398734221b6bba31f881`. The original
+- **Revision 4 merge/integration check:** `git merge-tree --write-tree origin/main fb31ff281`
+  is clean tree `1dc017f49c20d754688ecb4bf6edd68379efd07c`; `git merge-tree --write-tree
+  d4f06c705 fb31ff281` is clean tree `5f35745ed3293a29c3d1c828f9d3f5d2425bf02d`. The original
   Codex candidate merge check `d4f06c705 + e5f6413b9 = 1f4593be…` remains recorded. Consumer
   guard calls are cited in §10.2 and `PATH_BINDINGS.json`; integration tests cover actual search,
   cache/audit and history consumers.
@@ -623,9 +623,9 @@ TASL-2 must pass before admission. Failed/partial evidence is retained, never de
 - **Prior receipts retained:** roster, cap, old STOP, smoke ledger, Linux attempts a/b/c and
   corrected record preserved; this is paperwork only; no launch/read/retry.
 
-**Status:** corrected preparation record revision 4 only; no launch authority, no GPU work, no
-protected read, no retry, no release. Local -79 addendum 3 and Coordinator Science resubmission
-are next. Publication to `main` belongs to the Coordinator.
+**Status:** corrected preparation record revision 5 only; no launch authority, no GPU work, no
+protected read, no retry, no release. Local -79 addendum 3 recheck of revision 5 and Coordinator
+Science resubmission are next. Publication to `main` belongs to the Coordinator.
 
 ## 10. Revision 4 · answers to Science r3 REVISE (eaadc5e2…) and addendum 11
 
@@ -677,7 +677,7 @@ are next. Publication to `main` belongs to the Coordinator.
   as the current campaign's own pre-action ledger field while nested audit/outcome keys and
   foreign campaign/attempt rows are refused.
 - **Integration evidence — actual consumers and guard call in front (`file:line` at commit
-  `85169a97a`):**
+  `fb31ff281`):**
   - **Search:** `r1/c3/d3c_production.py:3842` `ProductionHarnessCampaign.run` calls
     `guard.check_read(node_dir)` at `:3846` and `guard.check_write(runs_root)` at `:3847` before
     `harness.run_v2_diff_campaign`; `run_production` at `:5056-5068` obtains/checks
@@ -726,8 +726,54 @@ the per-host check. Tests:
   r1/tests/test_d3c_production.py` → **94 passed, 1 skipped, 0 failed** (12 passed/1 skipped
   audit+per-call, 20 runner, 62 production). Full logs in
   `evidence/d3c_budget_isolation/test_output.txt`; evidence `INDEX.json` pins the revision-4
-  code/test copies at commit `85169a97a`.
+  code/test copies at commit `fb31ff281`.
 - **No authority created:** no D.3c launch, lease, GPU, campaign, model call or protected read.
   Science ACCEPT/PLAN, Local addendum 3, launch binding (PATH_BINDINGS/guard factory/prior
   roots), reviewed wrapper hash, TASL-2 health and full launch/technical checks remain required.
 
+
+## 11. Revision 5 · Local -79 addendum 3 findings 1–2 cleared (CPU/code only; no launch)
+
+Local -79 addendum 3 (`coord/local` `0fafe1800`) reviewed revision 4 and returned **NOT ACCEPT**
+with one blocking budget defect and one launch-path integration condition. Revision 5 answers both
+without changing any revision-4 scientific term, pin, budget, storage, isolation binding or extract:
+
+1. **Fresh undercounting telemetry cannot pass the per-unit cap.** In
+   `r1/c3/d3c_budget.py::counted_card_seconds`, held-card wall time is
+   `cards × max(0, now − started_at)`. If `observed_card_seconds` is below
+   `cards × max(0, last_telemetry_at − started_at)` (the telemetry counter undercounts held
+   card-seconds), the unit is marked `telemetry_undercount` / `telemetry_invalid` / `uncertain`,
+   counted card-seconds are at least the held-card wall time, the watchdog persists a STOP and
+   calls the controlled release hook before `U_max`, and `settle()` withholds any scientific
+   outcome. A stable `1e-9` card-second tolerance avoids false mismatch at exact equality.
+   Reproductions: Local's
+   `test_d3c_revision4_attack.py::test_fresh_undercounting_telemetry_cannot_pass_per_unit_cap`
+   and `::test_fresh_undercounting_telemetry_is_floored_by_held_card_wall_time`; additional
+   revision-5 test
+   `test_d3c_revision4.py::test_undercounting_fresh_telemetry_stops_below_deadline_and_withholds_outcome`.
+2. **Independent dead-man timer is actually started, with a consistent clock convention.** In
+   `D3CBudgetGuard.admit()`, when release callbacks are configured, `DeadmanLeaseRelease` is armed
+   and `start()`ed, so an independent daemon poller detects watchdog silence after the 5 s
+   detection latency and releases through the primary/fallback channel (inside the 60 s per-host
+   bound already counted in H). The timer clock is aligned to the caller's first `now` so epoch,
+   monotonic and synthetic test clocks cannot pre-fire or silence it; an optional clock and
+   `deadman_poll_interval_s` allow deterministic checks. `settle()`/`stop()` stops the poller.
+   Tests:
+   `test_d3c_revision4.py::test_guard_starts_independent_deadman_timer_on_admit_and_stops_on_settle`
+   and Local's
+   `test_d3c_revision4_attack.py::test_independent_deadman_timer_thread_releases_after_detection_latency`.
+
+**Revision-5 evidence.** Branch `compute-20261219-76-d3c-budget` @
+`fb31ff2817234bec94d2e37ed98da278712548fc`: `r1/c3/d3c_budget.py` sha256 `e7430c00…`,
+`r1/tests/test_d3c_revision4.py` `75ff6949…`, `r1/tests/test_d3c_revision4_attack.py`
+`17740ce7…` (Local unchanged); all other revision-4 code/test files unchanged. Affected command:
+`PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 python -B -m unittest -v r1.tests.test_d3c_budget
+r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack
+r1.tests.test_d3c_revision4 r1.tests.test_d3c_isolation_integration
+r1.tests.test_d3c_revision4_attack` → **50/50 passed** in 0.304 s (log
+`evidence/d3c_budget_isolation/test_output.txt`). Production consumers are unchanged from
+revision 4 (62/62 production tests at revision 4). Merge trees:
+`origin/main 8c6c59df7 + fb31ff281 = 1dc017f49c20d754688ecb4bf6edd68379efd07c`;
+`d4f06c705 + fb31ff281 = 5f35745ed3293a29c3d1c828f9d3f5d2425bf02d`;
+`origin/main d0316a5dd + fb31ff281 = 10bfc535c76b2402738fe65436bcd44610f507cd`.
+No D.3c launch, lease, GPU work, campaign or protected read occurred.

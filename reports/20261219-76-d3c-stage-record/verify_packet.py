@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent verification of the revision-4 D.3c stage packet (read-only)."""
+"""Independent verification of the revision-5 D.3c stage packet (read-only)."""
 import hashlib, json, subprocess, sys
 from pathlib import Path
 
@@ -7,14 +7,15 @@ PACKET = Path(__file__).resolve().parent
 REPORTS = PACKET.parent
 REPO = Path("/Users/wongdowling/Documents/agent_paper_B")
 MAIN_OLD = "d4f06c705067cbaa4ac9065ef2af6444ad79fc75"
-MAIN_NOW = "d0316a5dd1cbead975cd552d2329b797bb1bf91a"
+MAIN_NOW = "8c6c59df7ed983916496dae59f8211684d9b443f"
 CAND = "e5f6413b98ecbc309eee34c4063bc365c4c405a9"
-REV4 = "85169a97a9852e04d2aa664090a1f9b15553cd92"
+REV5 = "fb31ff2817234bec94d2e37ed98da278712548fc"
 R8C = "aec206c3a1dc42f8d15e98a2d4ad2f1ff9e1e808"
 MERGES = {
     "candidate_d4f_plus_e5f": ("1f4593be2d9ae132cbe3fd498727fc7ef3d4b153", MAIN_OLD, CAND),
-    "main_d031_plus_rev4": ("1983037ce86645e14d04efe3c947e0bd81267cef", MAIN_NOW, REV4),
-    "main_d4f_plus_rev4": ("4abc2343923c978e559a398734221b6bba31f881", MAIN_OLD, REV4),
+    "main_8c6_plus_rev5": ("1dc017f49c20d754688ecb4bf6edd68379efd07c", MAIN_NOW, REV5),
+    "main_d4f_plus_rev5": ("5f35745ed3293a29c3d1c828f9d3f5d2425bf02d", MAIN_OLD, REV5),
+    "main_d031_plus_rev5": ("10bfc535c76b2402738fe65436bcd44610f507cd", "d0316a5dd1cbead975cd552d2329b797bb1bf91a", REV5),
 }
 
 
@@ -32,10 +33,10 @@ def git_show(c, p):
     return subprocess.check_output(["git", "-C", str(REPO), "show", f"{c}:{p}"], errors="surrogateescape")
 
 
-res = {"schema": "d3c_stage_packet_verification_v4",
-       "task": "compute/20261219-76 addendum 12 (revision 4)",
+res = {"schema": "d3c_stage_packet_verification_v5",
+       "task": "compute/20261219-76 addendum 12 (revision 5)",
        "main_old_commit": MAIN_OLD, "main_now_commit": MAIN_NOW, "candidate_commit": CAND,
-       "revision4_commit": REV4, "r8_commit": R8C}
+       "revision4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92", "revision5_commit": REV5, "r8_commit": R8C}
 
 # roster (unchanged)
 rp = PACKET / "roster.json"; r = json.loads(rp.read_text())
@@ -72,19 +73,19 @@ for path, want in pins["candidate_pinned_files_sha256"].items():
         bad.append({"path": path, "want": want, "got": got})
 res["candidate_pins"] = {"checked": len(pins["candidate_pinned_files_sha256"]), "bad": bad,
                          "all_match": not bad}
-bad_r4 = []
-for path, want in pins["revision4_code_files_sha256"].items():
-    got = sha(git_show(REV4, path))
+bad_r5 = []
+for path, want in pins["revision5_code_files_sha256"].items():
+    got = sha(git_show(REV5, path))
     if got != want:
-        bad_r4.append({"path": path, "want": want, "got": got})
-res["revision4_code"] = {"commit": REV4, "checked": len(pins["revision4_code_files_sha256"]),
-                         "bad": bad_r4, "all_match": not bad_r4}
+        bad_r5.append({"path": path, "want": want, "got": got})
+res["revision5_code"] = {"commit": REV5, "checked": len(pins["revision5_code_files_sha256"]),
+                         "bad": bad_r5, "all_match": not bad_r5}
 bad_mod = []
-for path, want in pins["revision4_modified_candidate_files_sha256"].items():
-    got = sha(git_show(REV4, path))
+for path, want in pins["revision5_modified_candidate_files_sha256"].items():
+    got = sha(git_show(REV5, path))
     if got != want:
         bad_mod.append({"path": path, "want": want, "got": got})
-res["revision4_modified_candidate_files"] = {"bad": bad_mod, "all_match": not bad_mod}
+res["revision5_modified_candidate_files"] = {"bad": bad_mod, "all_match": not bad_mod}
 
 # merge trees
 mt = {}
@@ -151,7 +152,9 @@ for f in code_idx["files"]:
     fp = PACKET / "evidence" / "d3c_budget_isolation" / Path(f["file"]).name
     if not (fp.is_file() and sha(fp.read_bytes()) == f["sha256"] and fp.stat().st_size == f["bytes"]):
         bad_code.append(f["file"])
-res["code_evidence"] = {"commit": code_idx.get("commit"), "files": len(code_idx["files"]),
+res["code_evidence"] = {"commit": code_idx.get("commit"), "expected_commit": REV5,
+                        "commit_match": code_idx.get("commit") == REV5,
+                        "files": len(code_idx["files"]),
                         "all_match": not bad_code, "bad": bad_code, "tests": code_idx.get("tests")}
 
 # path bindings / storage / budget
@@ -199,7 +202,8 @@ terms = ["No separate directional prediction", "No cross-node pooling", "Explici
          "deployment_bindings/INDEX.json", "150 MiB", "retained partial audits",
          "FUTURE_SKEW_TOLERANCE_S = 2.0", "DeadmanLeaseRelease", "D3CStorageGuard",
          "ProductionHarnessCampaign.run", "D3CController._prefix", "Cache.put",
-         "pre_attempt_check", "actual_spent_card_seconds"]
+         "pre_attempt_check", "actual_spent_card_seconds", "Revision 5",
+         "held-card wall time", "dead-man timer", "50/50"]
 res["stage_required_terms"] = {t: (t in stage) for t in terms}
 
 # top-level extracts under reports/ each <= 40 KiB and byte-match packet copies
@@ -216,7 +220,7 @@ fp = REPORTS / "20261219-76-d3c-pins-extract.json"
 pe = json.loads(fp.read_text()) if fp.is_file() else {}
 extracts[fp.name] = {"exists": fp.is_file(), "bytes": fp.stat().st_size if fp.is_file() else None,
                      "under_40KiB": fp.is_file() and fp.stat().st_size <= 40960,
-                     "guard_commit_matches": pe.get("guard_integration_commit") == REV4,
+                     "guard_commit_matches": pe.get("guard_integration_commit") == REV5,
                      "source_sha_matches_packet": pe.get("source_sha256") == sha((PACKET / "pins.json").read_bytes())}
 res["top_level_extracts"] = extracts
 
@@ -226,14 +230,15 @@ for f in sorted(PACKET.rglob("*")):
     if f.is_file() and f.name not in ("SHA256SUMS", "packet_hashes.json") and "__pycache__" not in f.parts:
         res["packet_files"][str(f.relative_to(PACKET))] = {"bytes": f.stat().st_size, "sha256": sha(f.read_bytes())}
 # checks
-ok = (not bad and not bad_r4 and not bad_mod and all(v["match"] for v in mt.values()) and
-      not bad_bind and not bad_code and all(v for v in res["stage_required_terms"].values()) and
+ok = (not bad and not bad_r5 and not bad_mod and all(v["match"] for v in mt.values()) and
+      not bad_bind and not bad_code and res["code_evidence"]["commit_match"] and
+      all(v for v in res["stage_required_terms"].values()) and
       all(v["under_40KiB"] and v["exists"] for v in extracts.values()) and
       res["storage"]["math_ok"] and res["budget"]["deadman_math_ok"] and
       all(v["valid"] for vals in spans.values() for v in vals))
 res["ok"] = bool(ok)
 (PACKET / "verification.json").write_text(json.dumps(res, indent=2, sort_keys=True) + "\n")
-print(json.dumps({"ok": res["ok"], "root_bad": bad, "rev4_bad": bad_r4, "merges": {k: v["match"] for k, v in mt.items()},
+print(json.dumps({"ok": res["ok"], "root_bad": bad, "rev5_bad": bad_r5, "merges": {k: v["match"] for k, v in mt.items()},
                   "pins_checked": len(pins["candidate_pinned_files_sha256"]),
                   "stage_terms_ok": all(res["stage_required_terms"].values()),
                   "extracts_ok": all(v["under_40KiB"] and v["exists"] for v in extracts.values())}, sort_keys=True))

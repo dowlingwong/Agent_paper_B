@@ -211,21 +211,24 @@
   "code_evidence": {
     "all_match": true,
     "bad": [],
-    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
-    "files": 11,
+    "commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
+    "commit_match": true,
+    "expected_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
+    "files": 12,
     "tests": {
-      "additional_affected": "pytest r1/tests/test_d3c_audit.py r1/tests/test_d3c_per_call_integration.py r1/tests/test_d3c_runner.py r1/tests/test_d3c_production.py -> 94 passed, 1 skipped in 189.57s; 62/62 production",
-      "command": "AR_HARNESS_ROOT=/Users/wongdowling/Documents/autoresearch_harness PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 python -B -m unittest r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack r1.tests.test_d3c_revision4 r1.tests.test_d3c_isolation_integration",
+      "additional_affected": "production consumers unchanged at revision 5; revision-4 run: pytest r1/tests/test_d3c_audit.py r1/tests/test_d3c_per_call_integration.py r1/tests/test_d3c_runner.py r1/tests/test_d3c_production.py -> 94 passed, 1 skipped in 189.57s; 62/62 production",
+      "command": "AR_HARNESS_ROOT=/Users/wongdowling/Documents/autoresearch_harness PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 TMPDIR=<fresh> /Users/wongdowling/Documents/agent_paper_B-workers/compute/.venv/bin/python -B -m unittest -v r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack r1.tests.test_d3c_revision4 r1.tests.test_d3c_isolation_integration r1.tests.test_d3c_revision4_attack",
       "core_affected": {
         "failed": 0,
-        "note": "30 previous (incl. unchanged Local attack file) + 2 skew tests",
-        "passed": 32
+        "note": "Local -79 add.3 findings 1-2 fixed: held-card wall floor/undercount STOP and dead-man timer auto-start",
+        "passed": 50
       },
       "failed": 0,
       "log": "test_output.txt",
-      "log_sha256": "e66b555f31f4f1a9f600f6fbd115ced09e1101487a521e48db95a81bc5abde57",
-      "passed": 43,
-      "seconds": 0.065
+      "log_sha256": "e98a51260e74a7bcf07e7299b63e492780123abb62b2689d01ab2e4a3e8f6b9c",
+      "note": "revision 5: 48 previous tests (incl. Local -79 add.3 attack tests) + 2 new revision-5 tests; all six affected modules pass",
+      "passed": 50,
+      "seconds": 0.304
     }
   },
   "deployment_bindings": {
@@ -236,7 +239,7 @@
     "pins_sha256": "8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd",
     "r8_sha256": "ab8aa74498b1fb30817dfb0ec776c037ef1d1f9a36cdc3c34b8b8ba8ec97225b"
   },
-  "main_now_commit": "d0316a5dd1cbead975cd552d2329b797bb1bf91a",
+  "main_now_commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
   "main_old_commit": "d4f06c705067cbaa4ac9065ef2af6444ad79fc75",
   "merge_trees": {
     "candidate_d4f_plus_e5f": {
@@ -244,26 +247,31 @@
       "expected": "1f4593be2d9ae132cbe3fd498727fc7ef3d4b153",
       "match": true
     },
-    "main_d031_plus_rev4": {
-      "computed": "1983037ce86645e14d04efe3c947e0bd81267cef",
-      "expected": "1983037ce86645e14d04efe3c947e0bd81267cef",
+    "main_8c6_plus_rev5": {
+      "computed": "1dc017f49c20d754688ecb4bf6edd68379efd07c",
+      "expected": "1dc017f49c20d754688ecb4bf6edd68379efd07c",
       "match": true
     },
-    "main_d4f_plus_rev4": {
-      "computed": "4abc2343923c978e559a398734221b6bba31f881",
-      "expected": "4abc2343923c978e559a398734221b6bba31f881",
+    "main_d031_plus_rev5": {
+      "computed": "10bfc535c76b2402738fe65436bcd44610f507cd",
+      "expected": "10bfc535c76b2402738fe65436bcd44610f507cd",
+      "match": true
+    },
+    "main_d4f_plus_rev5": {
+      "computed": "5f35745ed3293a29c3d1c828f9d3f5d2425bf02d",
+      "expected": "5f35745ed3293a29c3d1c828f9d3f5d2425bf02d",
       "match": true
     }
   },
   "ok": true,
   "packet_files": {
     "D3C_STAGE_RECORD_20261219.md": {
-      "bytes": 68792,
-      "sha256": "3b6ba3ca9fd32ee2651c307a55c3149c757d6b635d56e99fc031cc3dcc7ecb11"
+      "bytes": 73244,
+      "sha256": "b5e0feae772ac1263d6803b4ace0aaf0fadec1ed104f1b70e3b767efd5ecaa86"
     },
     "PATH_BINDINGS.json": {
       "bytes": 4346,
-      "sha256": "1d3119e9c53672e2347265ddfcba35fb2cbe5f252b43503f11de9aa190636738"
+      "sha256": "9ffb67cfe8283d8bdf18ff295316b9f108bded34e8899903f052235afc4ba201"
     },
     "R8_CITED_SECTIONS_EXCERPT.md": {
       "bytes": 43952,
@@ -274,8 +282,8 @@
       "sha256": "5a36d342da6555a2204fe1be42f07e328c63a37b56b282078c02fafafb13cede"
     },
     "budget.json": {
-      "bytes": 18525,
-      "sha256": "cdc0e61f35bbcf87b009045ec882d76e03e1bac89413b6391a7a47b25eeae56e"
+      "bytes": 19594,
+      "sha256": "27a1244d725930b7044af4e5f39a8bf8211ea3c77e9cb561021103aeb2376820"
     },
     "deployment_bindings/C3_ARMS_FROZEN_20261208.md": {
       "bytes": 82375,
@@ -326,8 +334,8 @@
       "sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908"
     },
     "evidence/d3c_budget_isolation/INDEX.json": {
-      "bytes": 4396,
-      "sha256": "45a7960878988756194e2f9c72473f47d2812e76ce604f457495d75e3048b2fb"
+      "bytes": 5058,
+      "sha256": "f70a437265e15a2bc08598b62547c2f13f836761375935529614192f9b9d7424"
     },
     "evidence/d3c_budget_isolation/d3c_audit.py": {
       "bytes": 21136,
@@ -338,8 +346,8 @@
       "sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336"
     },
     "evidence/d3c_budget_isolation/d3c_budget.py": {
-      "bytes": 34309,
-      "sha256": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a"
+      "bytes": 36324,
+      "sha256": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d"
     },
     "evidence/d3c_budget_isolation/d3c_control.py": {
       "bytes": 10798,
@@ -366,12 +374,16 @@
       "sha256": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809"
     },
     "evidence/d3c_budget_isolation/test_d3c_revision4.py": {
-      "bytes": 7663,
-      "sha256": "fe6ab8737860f6c8073f7c35774334370c3b1448b6f201bf6f11ebc8eeef8a13"
+      "bytes": 10008,
+      "sha256": "75ff69493e27e5276d6421fbf809e9af1b4ab7121a965eb8683849cb5a39e8ec"
+    },
+    "evidence/d3c_budget_isolation/test_d3c_revision4_attack.py": {
+      "bytes": 4885,
+      "sha256": "17740ce797a3250feca9837fae8507ba6374e6e487fc427dea490469afe3be09"
     },
     "evidence/d3c_budget_isolation/test_output.txt": {
-      "bytes": 1257,
-      "sha256": "e66b555f31f4f1a9f600f6fbd115ced09e1101487a521e48db95a81bc5abde57"
+      "bytes": 8552,
+      "sha256": "e98a51260e74a7bcf07e7299b63e492780123abb62b2689d01ab2e4a3e8f6b9c"
     },
     "evidence/linux-c/DONE": {
       "bytes": 54,
@@ -474,8 +486,8 @@
       "sha256": "a804d0426e9de2eedae4a4d122d3f732604870d25cfd2b7ace133e00a9e92f20"
     },
     "pins.json": {
-      "bytes": 45505,
-      "sha256": "96825c288eed7d969061d036e415866e5bf115635069e10467c595ddaf958b22"
+      "bytes": 48455,
+      "sha256": "9dbfe053d22689f4568901fb1921a9ef1e073e01f0075730d20ddb534081e82a"
     },
     "roster.json": {
       "bytes": 51936,
@@ -483,15 +495,15 @@
     },
     "storage_projection.json": {
       "bytes": 2430,
-      "sha256": "31e773c44b359e039ce0852737778e81398bb06d1c4d587269b9734ee85a90d2"
+      "sha256": "469defc89dd5bbd8750a47e0efd5516c56f6666ce64dd9d167e12921412560c2"
     },
     "verification.json": {
-      "bytes": 23030,
-      "sha256": "dcd34458d420c0ae6089f291aa6a49afa1368e24bb655c8fb7ca16efb8efeeb1"
+      "bytes": 22982,
+      "sha256": "eb407aa6a855107b1c2c31a45e7c7f25491681c0725030a57d91fe77dd404bed"
     },
     "verify_packet.py": {
-      "bytes": 13576,
-      "sha256": "4f26a7322fbf26416158ddc84dd433e8345c48e4d0895712eccc8f766dd7fae5"
+      "bytes": 14003,
+      "sha256": "e5b17e047034daa719df7e62c680486eb3e594177476506f510ad153dbb73c37"
     }
   },
   "paths": {
@@ -530,7 +542,7 @@
   },
   "pins": {
     "candidate_commit": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
-    "guard_integration_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+    "guard_integration_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
     "integration_code_present": true,
     "path_bindings": {
       "isolation_key": [
@@ -542,7 +554,7 @@
       "schema": "d3c_path_bindings/v2",
       "sha256": "1d3119e9c53672e2347265ddfcba35fb2cbe5f252b43503f11de9aa190636738"
     },
-    "schema": "d3c_stage_pins_v4",
+    "schema": "d3c_stage_pins_v5",
     "storage_projection": {
       "host_required_each_GiB": 47.1875,
       "path": "storage_projection.json",
@@ -572,14 +584,15 @@
     }
   },
   "r8_commit": "aec206c3a1dc42f8d15e98a2d4ad2f1ff9e1e808",
-  "revision4_code": {
+  "revision4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+  "revision5_code": {
     "all_match": true,
     "bad": [],
-    "checked": 10,
-    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92"
+    "checked": 11,
+    "commit": "fb31ff2817234bec94d2e37ed98da278712548fc"
   },
-  "revision4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
-  "revision4_modified_candidate_files": {
+  "revision5_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
+  "revision5_modified_candidate_files": {
     "all_match": true,
     "bad": []
   },
@@ -594,7 +607,7 @@
     "unique": 144,
     "verify_seeds": 5760
   },
-  "schema": "d3c_stage_packet_verification_v4",
+  "schema": "d3c_stage_packet_verification_v5",
   "source_hashes": {
     "PLAN": {
       "commit": "d4f06c705067cbaa4ac9065ef2af6444ad79fc75",
@@ -641,6 +654,7 @@
   },
   "stage_required_terms": {
     "150 MiB": true,
+    "50/50": true,
     "Cache.put": true,
     "D3CController._prefix": true,
     "D3CStorageGuard": true,
@@ -650,11 +664,14 @@
     "No cross-node pooling": true,
     "No separate directional prediction": true,
     "ProductionHarnessCampaign.run": true,
+    "Revision 5": true,
     "U_max": true,
     "actual_spent_card_seconds": true,
     "d3c_audit_isolation.py": true,
     "d3c_budget.py": true,
+    "dead-man timer": true,
     "deployment_bindings/INDEX.json": true,
+    "held-card wall time": true,
     "pre_attempt_check": true,
     "retained partial audits": true,
     "storage_projection.json": true
@@ -662,7 +679,7 @@
   "storage": {
     "attempt_worst_case_bytes": 52428800,
     "campaigns": 144,
-    "further_attempt_rule": "Before each further attempt (recovery/escalation) refuse unless free_bytes >= retained_bytes + attempt_worst_case_bytes + host_margin_bytes; record the check (D3CStorageGuard.pre_attempt_check; code branch compute-20261219-76-d3c-budget @ 85169a97a9852e04d2aa664090a1f9b15553cd92)",
+    "further_attempt_rule": "Before each further attempt (recovery/escalation) refuse unless free_bytes >= retained_bytes + attempt_worst_case_bytes + host_margin_bytes; record the check (D3CStorageGuard.pre_attempt_check; code branch compute-20261219-76-d3c-budget @ fb31ff2817234bec94d2e37ed98da278712548fc)",
     "host_required_each_GiB": 47.1875,
     "math_ok": true,
     "per_campaign_MiB": 150.0,
@@ -670,7 +687,7 @@
     "schema": "d3c_storage_projection/v2",
     "total_GiB": 21.09375
   },
-  "task": "compute/20261219-76 addendum 12 (revision 4)",
+  "task": "compute/20261219-76 addendum 12 (revision 5)",
   "top_level_extracts": {
     "20261219-76-d3c-deployment-index.json": {
       "bytes": 3637,
@@ -691,7 +708,7 @@
       "under_40KiB": true
     },
     "20261219-76-d3c-pins-extract.json": {
-      "bytes": 16983,
+      "bytes": 20354,
       "exists": true,
       "guard_commit_matches": true,
       "source_sha_matches_packet": true,

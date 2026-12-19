@@ -15,7 +15,7 @@
   },
   "audit_isolation_code": {
     "branch": "compute-20261219-76-d3c-budget",
-    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+    "commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
     "files": {
       "r1/c3/d3c_audit_isolation.py": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
       "r1/tests/test_d3c_audit_isolation.py": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc",
@@ -26,10 +26,11 @@
       "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
       "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474",
       "r1/tests/test_d3c_isolation_integration.py": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809",
-      "r1/tests/test_d3c_revision4.py": "fe6ab8737860f6c8073f7c35774334370c3b1448b6f201bf6f11ebc8eeef8a13"
+      "r1/tests/test_d3c_revision4.py": "75ff69493e27e5276d6421fbf809e9af1b4ab7121a965eb8683849cb5a39e8ec",
+      "r1/tests/test_d3c_revision4_attack.py": "17740ce797a3250feca9837fae8507ba6374e6e487fc427dea490469afe3be09"
     },
-    "local_review": "Local -79 addendum 1 ACCEPT WITH MINORS; revision 4 binds admission_unit_id/campaign_id/attempt_id and integrates guard in actual search/cache/history consumers; Local -79 addendum 3 checks integration",
-    "tests": "42/42 isolation/budget/integration tests pass; production 62/62"
+    "local_review": "Local -79 addendum 1 ACCEPT WITH MINORS; Local -79 addendum 3 NOT ACCEPT findings 1-2 fixed in revision 5 (telemetry held-wall floor/STOP; dead-man timer started in admit with aligned clock); isolation integration unchanged; Local recheck pending",
+    "tests": "50/50 affected budget/isolation/integration tests pass on revision 5; production 62/62 (unchanged consumers)"
   },
   "authority": "R1-BC-PARALLEL-DEC19 (owner 19 Dec 2026) as corrected 19 Dec (PLAN row on research main d4f06c705, a3eec36b7; card addendum 7); R1-BC-THREE-TIERS; cap 128 GPU-h including engineering, search and audits, <=144 campaigns",
   "authority_main_commit": "d4f06c705067cbaa4ac9065ef2af6444ad79fc75",
@@ -37,7 +38,7 @@
     "cap_gpu_hours": 128.0,
     "central_both_held_max_gpu_hours": 111.5442,
     "central_headroom_gpu_hours": 16.4558,
-    "cutoff_enforcement": "CODE SUPPLIED revision 4 on branch compute-20261219-76-d3c-budget @ 85169a97a9852e04d2aa664090a1f9b15553cd92; U_max bound explicitly as enforced per-unit interruption limit; task feasibility table; independent dead-man release in H; uncapped actual ledger; tested; launch binding/technical acceptance pending",
+    "cutoff_enforcement": "CODE SUPPLIED revision 5 on branch compute-20261219-76-d3c-budget @ fb31ff2817234bec94d2e37ed98da278712548fc; U_max bound explicitly as enforced per-unit interruption limit; task feasibility table; independent dead-man release in H auto-started on admit; held-card wall floor/undercount STOP; uncapped actual ledger; tested; launch binding/technical acceptance pending",
     "cutoff_rule": "Before each four-arm start: B=128-S-Q; admit only if B>=U+R where U is projected next complete four-arm unit including both-held audits from elapsed time only and R is release allowance >=60s=0.016667 GPU-h on TASL-7; stop admitting otherwise, preserve incomplete evidence and report gap; no drop/sample change.",
     "deadman_detection_latency_s": 5.0,
     "deadman_release_after_detection_bound_s": 55.0,
@@ -51,7 +52,7 @@
     "release_allowance_seconds": 60,
     "retry": "Automatic retry disabled; affected unit only in fresh attempt dir, same command/seeds/pins/hardware/caps, audits afresh; second/later loss on one campaign requires exactly one coordinator-signed r1_d3c_recovery_escalation/v1; confirmed infra losses have no numerical cap but all attempts count against 128 GPU-h; valid scientific failure/invalid proposal/failed or nonfinite audit/signed STOP ineligible (R8:1043-1137).",
     "sidecar_reserve_mib_min": 9360,
-    "storage_bound": "FIXED revision 4: 150 MiB/campaign incl. 2 retained attempts with retained partial audits; 144 campaigns = 21.09375 GiB; each host >= 47.1875 GiB free; further attempts require free >= retained + 50 MiB + 5 GiB recorded",
+    "storage_bound": "FIXED revision 4 (unchanged in revision 5): 150 MiB/campaign incl. 2 retained attempts with retained partial audits; 144 campaigns = 21.09375 GiB; each host >= 47.1875 GiB free; further attempts require free >= retained + 50 MiB + 5 GiB recorded",
     "storage_required_each_gib": 47.1875,
     "storage_total_gib": 21.09375,
     "stress_both_held_max_gpu_hours": 167.6042,
@@ -82,7 +83,7 @@
   },
   "budget_guard_code": {
     "branch": "compute-20261219-76-d3c-budget",
-    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+    "commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
     "constants": {
       "H_gpu_h": 0.03333333333333333,
       "R_gpu_h": 4.655672583333334,
@@ -95,13 +96,28 @@
       "worst_case_extra_card_seconds": 120.0
     },
     "files": {
-      "r1/c3/d3c_budget.py": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
+      "r1/c3/d3c_budget.py": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d",
       "r1/tests/test_d3c_budget.py": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb",
-      "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
+      "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf",
+      "r1/tests/test_d3c_revision4.py": "75ff69493e27e5276d6421fbf809e9af1b4ab7121a965eb8683849cb5a39e8ec",
+      "r1/tests/test_d3c_revision4_attack.py": "17740ce797a3250feca9837fae8507ba6374e6e487fc427dea490469afe3be09"
     },
-    "launch_integration": "pending reviewed launch binding; live path constructor accepts optional guard factory; launch binding must supply PATH_BINDINGS.json and prior roots",
-    "local_review": "Local -79 NOT ACCEPT findings 1-7 fixed; Local -79 addendum 1 recheck ACCEPT WITH MINORS; revision 4 <=2 s skew tolerance and Science r3 items; Local -79 addendum 3 next",
-    "tests": "32/32 core budget+isolation tests pass; 43/43 including revision4 tests; production 62/62; audit/per-call 12 passed 1 skipped; runner 20 passed"
+    "launch_integration": "guard admit() auto-starts the independent dead-man poller with a clock aligned to the caller now domain; launch binding still must supply PATH_BINDINGS.json, prior roots and reviewed wrapper/guard hash",
+    "local_review": "Local -79 findings 1-7 fixed (c13afdfe0); addendum 1 recheck ACCEPT WITH MINORS; addendum 3 NOT ACCEPT findings 1-2 fixed in revision 5; Local recheck next",
+    "parent_main": "542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada",
+    "revision4_features": [
+      "FUTURE_SKEW_TOLERANCE_S=2.0",
+      "per-unit interruption limit U_max and task feasibility",
+      "DeadmanLeaseRelease independent both-host release; detection latency 5 s + 55 s inside 60 s per-host H",
+      "uncapped actual cost ledger beside clamped charge",
+      "D3CStorageGuard base admission and pre-attempt free-space checks including retained partial audits"
+    ],
+    "revision5_features": [
+      "held-card wall floor: observed_card_seconds below cards*(telemetry_time-started_at) is an untrusted undercount; counted is at least cards*elapsed_wall and watchdog STOPs before U_max",
+      "scientific outcome withheld on settlement after undercount/invalid telemetry STOP",
+      "D3CBudgetGuard.admit() starts the independent DeadmanLeaseRelease timer with caller-now aligned clock; optional clock/deadman_poll_interval_s for deterministic checks"
+    ],
+    "tests": "50/50 affected budget/isolation/integration tests pass on revision 5 (incl. Local add.3 attack tests and 2 new revision-5 tests); production 62/62; audit/per-call 12 passed 1 skipped; runner 20 passed"
   },
   "candidate_commit": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
   "candidate_parent": "a9d93b127f4b3844de34dd7d3290cf9572e5abc8",
@@ -150,12 +166,12 @@
     "path": "deployment_bindings/INDEX.json",
     "sha256": "ec340e13da8db244572a807471343f6e4aed441e269cd3a6e070f42fc469d728"
   },
-  "guard_integration_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
-  "guard_integration_parent": "179abae84 (merge of guard branch c13afdfe0 with production candidate e5f6413b9; parent main 542ccbe21)",
+  "guard_integration_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
+  "guard_integration_parent": "0c551a7c0 (Local -79 add. 3 adversarial tests) parent 85169a97a9852e04d2aa664090a1f9b15553cd92 (revision 4)",
   "integration_code": {
     "base_candidate": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
     "branch": "compute-20261219-76-d3c-budget",
-    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+    "commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
     "consumer_guard_calls": {
       "cache": [
         "r1/c3/d3c_audit.py:115 Cache.__init__ -> guard.check_read(cache)",
@@ -176,24 +192,26 @@
         "r1/c3/d3c_production.py:5068 -> unit_guard.check_write(target)"
       ]
     },
-    "merge_tree_main_d0316a5dd_plus_rev4": "1983037ce86645e14d04efe3c947e0bd81267cef",
-    "merge_tree_main_d4f06c705_plus_rev4": "4abc2343923c978e559a398734221b6bba31f881",
-    "note": "Launch must merge/publish this branch with production candidate e5f6413b9 and rebind exact launch commit/pins; candidate e5f pins remain recorded separately.",
+    "merge_tree_main_8c6c59df7_plus_rev5": "1dc017f49c20d754688ecb4bf6edd68379efd07c",
+    "merge_tree_main_d0316a5dd_plus_rev4": "10bfc535c76b2402738fe65436bcd44610f507cd",
+    "merge_tree_main_d4f06c705_plus_rev4": "5f35745ed3293a29c3d1c828f9d3f5d2425bf02d",
+    "merge_tree_main_d4f06c705_plus_rev5": "5f35745ed3293a29c3d1c828f9d3f5d2425bf02d",
+    "note": "Launch must merge/publish this revision-5 branch with production candidate e5f6413b9 and rebind exact launch commit/pins; candidate e5f pins remain recorded separately.",
     "tests": {
       "r1/tests/test_d3c_isolation_integration.py": "3 integration tests (search, cache/audit, history) pass",
       "r1/tests/test_d3c_production.py": "62 passed"
     }
   },
   "packet_files": {
-    "D3C_STAGE_RECORD_20261219.md": "1242f63412f1979dba48174e89954d4af5cfb132dafcc131cc5f6199a2c9a229",
-    "PATH_BINDINGS.json": "1d3119e9c53672e2347265ddfcba35fb2cbe5f252b43503f11de9aa190636738",
-    "budget.json": "cdc0e61f35bbcf87b009045ec882d76e03e1bac89413b6391a7a47b25eeae56e",
+    "D3C_STAGE_RECORD_20261219.md": "b5e0feae772ac1263d6803b4ace0aaf0fadec1ed104f1b70e3b767efd5ecaa86",
+    "PATH_BINDINGS.json": "9ffb67cfe8283d8bdf18ff295316b9f108bded34e8899903f052235afc4ba201",
+    "budget.json": "27a1244d725930b7044af4e5f39a8bf8211ea3c77e9cb561021103aeb2376820",
     "deployment_bindings/DEPLOYMENT_PINS.json": "8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd",
     "deployment_bindings/INDEX.json": "ec340e13da8db244572a807471343f6e4aed441e269cd3a6e070f42fc469d728",
-    "pins.json": "96825c288eed7d969061d036e415866e5bf115635069e10467c595ddaf958b22",
-    "storage_projection.json": "31e773c44b359e039ce0852737778e81398bb06d1c4d587269b9734ee85a90d2"
+    "pins.json": "9dbfe053d22689f4568901fb1921a9ef1e073e01f0075730d20ddb534081e82a",
+    "storage_projection.json": "469defc89dd5bbd8750a47e0efd5516c56f6666ce64dd9d167e12921412560c2"
   },
-  "packet_revision": "19 Dec 2026 revision 4 (compute/20261219-76 addenda 11-12; Science r3 REVISE eaadc5e2): skew tolerance <=2 s; per-unit enforced interruption limit and task feasibility; independent dead-man release in H; uncapped cost ledger; consumer isolation integration; storage with retained partial audits and pre-attempt check; cleared extracts supplied",
+  "packet_revision": "19 Dec 2026 revision 5 (compute/20261219-76 addenda 11-12 follow-up; Local -79 addendum 3 findings 1-2): revision-4 scientific terms unchanged; fresh/stale telemetry below held-card wall floor is counted at held wall time and STOPs as untrusted (no scientific outcome); independent dead-man timer auto-started on admit with caller-now clock alignment; 50/50 affected tests pass; cleared extracts updated",
   "path_bindings": {
     "isolation_key": [
       "admission_unit_id",
@@ -221,10 +239,28 @@
     "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
     "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474"
   },
+  "revision5_code_files_sha256": {
+    "r1/c3/d3c_audit.py": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54",
+    "r1/c3/d3c_audit_isolation.py": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+    "r1/c3/d3c_budget.py": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d",
+    "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
+    "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474",
+    "r1/tests/test_d3c_audit_isolation.py": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc",
+    "r1/tests/test_d3c_budget.py": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb",
+    "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf",
+    "r1/tests/test_d3c_isolation_integration.py": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809",
+    "r1/tests/test_d3c_revision4.py": "75ff69493e27e5276d6421fbf809e9af1b4ab7121a965eb8683849cb5a39e8ec",
+    "r1/tests/test_d3c_revision4_attack.py": "17740ce797a3250feca9837fae8507ba6374e6e487fc427dea490469afe3be09"
+  },
+  "revision5_modified_candidate_files_sha256": {
+    "r1/c3/d3c_audit.py": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54",
+    "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
+    "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474"
+  },
   "roster_sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda",
-  "schema": "d3c_stage_pins_extract_v4",
+  "schema": "d3c_stage_pins_extract_v5",
   "source": "reports/20261219-76-d3c-stage-record/pins.json",
-  "source_sha256": "96825c288eed7d969061d036e415866e5bf115635069e10467c595ddaf958b22",
+  "source_sha256": "9dbfe053d22689f4568901fb1921a9ef1e073e01f0075730d20ddb534081e82a",
   "storage_projection": {
     "host_required_each_GiB": 47.1875,
     "path": "storage_projection.json",

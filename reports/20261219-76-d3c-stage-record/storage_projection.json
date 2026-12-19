@@ -25,7 +25,7 @@
     "search_per_campaign": 26214400,
     "terminal_audits_per_campaign": 26214400
   },
-  "further_attempt_rule": "Before each further attempt (recovery/escalation) refuse unless free_bytes >= retained_bytes + attempt_worst_case_bytes + host_margin_bytes; record the check (D3CStorageGuard.pre_attempt_check; code branch compute-20261219-76-d3c-budget @ 85169a97a9852e04d2aa664090a1f9b15553cd92)",
+  "further_attempt_rule": "Before each further attempt (recovery/escalation) refuse unless free_bytes >= retained_bytes + attempt_worst_case_bytes + host_margin_bytes; record the check (D3CStorageGuard.pre_attempt_check; code branch compute-20261219-76-d3c-budget @ fb31ff2817234bec94d2e37ed98da278712548fc)",
   "host_margin_GiB": 5.0,
   "host_margin_bytes": 5368709120,
   "host_required_each_GiB": 47.1875,
@@ -38,7 +38,7 @@
   "per_campaign_MiB": 150.0,
   "per_campaign_bytes": 157286400,
   "schema": "d3c_storage_projection/v2",
-  "task": "compute/20261219-76 addendum 12 (revision 4)",
+  "task": "compute/20261219-76 addendum 12 (revision 5)",
   "total_output_tree_GiB": 21.09375,
   "total_output_tree_bytes": 22649241600
 }
