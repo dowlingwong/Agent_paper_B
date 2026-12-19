@@ -111,6 +111,23 @@ feasible precision to Science before any evidence run.
    starts with paired ten-seed audits. Preserve rejected attempts and all outcomes. Never add arms,
    analysis reads or files to §4A. Do not wait for its result or use it to pick the comparison.
 
+**19 Dec deployment checks.** Apply [design v2](https://github.com/dowlingwong/Agent_paper_B/blob/07bdc78c5b6f8db4c8e402ce256a00905c941b25/reports/20261219-sci-packets/B4F_DESIGN_V2_SCIENCE_RULING.md)
+and [Compute -75, addenda 4–6](https://github.com/dowlingwong/Agent_paper_B/blob/07bdc78c5b6f8db4c8e402ce256a00905c941b25/tasks/compute/20261219-75-h200-single-card-dual-service-test.md).
+Check both sides of the match with a concrete dry-run job and the raw slot advertisement.
+A standalone HTCondor `Start` can be undefined when the expression depends on `TARGET`.
+The [TOpAS check](https://github.com/dowlingwong/Agent_paper_B/blob/055b868c630a3e618e607b517b9b19c97e5ca8af/reports/20261219-13-a100-match.md)
+matched one A100, 3 CPUs and 65,536 MB of RAM. Recheck live resources at submission.
+Transfer pinned input files explicitly. The pilot's CUDA library contains only `sm_89` kernels.
+For A100 engineering use the [Track P v2.2 GPU image](../reports/trackp_v22_20261123/V22_BUILD_20261124.md)
+whose [build recipe](../../../r1/scripts/htcondor/docker/Dockerfile) includes `sm_80` at llama.cpp
+`620d2225c`. Keep both model digests fixed. Record executable and CUDA library hashes, image digest
+and service arguments. Qualify isolated and shared service replays before research use.
+
+Prespecify representative timing inputs, arm weights and overheads. Let `c` be measured GPU-hours
+per campaign on that one configuration. Freeze `N = 7 × min(52, floor(260 / (30.8 × c)))` before
+exposure. This reserves 10% over the projected cost of four campaigns per start. Require two or
+more starts per task or return to design review. Keep the primary comparison descriptive at every N.
+
 #### B D.3c recovery
 
 Retain the [prior Linux STOP](https://github.com/dowlingwong/Agent_paper_B/blob/10d9b4a3f0e2641b83940f73ce5fedf4100b6c08/reports/20261215-10-linux-receipts-b-stop.md).
@@ -122,6 +139,10 @@ environment for Breakout. Verify the two hosts together before the first product
 Keep the descriptive 36 starts × A0/A2/A3/A5. The 77.68 GPU-h estimate leaves little headroom.
 The historical 150 GPU-h reporting line grants no additional budget. Keep the prior smoke separate.
 Resolve the STOP on a fresh attempt and obtain the production stage decision and launch note.
+
+The [TASL-7 Linux rerun](https://github.com/dowlingwong/Agent_paper_B/blob/e723372621d7aaadd442c08e7f554f1d92735a62/reports/20261219-12-d3c-release.md)
+is attempt c. Compute collects its terminal receipt. Preserve a and b. Do not duplicate c or
+infer success from partial tests.
 
 #### C SGD-DL pilot
 
@@ -136,6 +157,11 @@ After restoration passes, use up to 64 new development roots balanced between th
 with the exact count fixed before the run. Check support, rank, divergences and failures with the
 v1.1 rules. Report only pilot feasibility and development results. No held-out evaluation, larger
 collection, new autoresearch forks or trajectory training under this allocation.
+
+The [restoration receipt](https://github.com/dowlingwong/Agent_paper_B/blob/320e28a9167d85dd3e86aa478036539a74fb7074/reports/20261219-09-sgddl-receipt.md)
+records 100/100 epoch units on the TASL-7 RTX 4090, with 0.017873252 GPU-h charged.
+Start the development ledger at 2.232126748 GPU-h remaining. Reuse this qualification for the
+verified implementation and environment. Report any pin changes before relying on it.
 
 **Dispatch.** Coordinator publishes the changed cards immediately. Compute owns submissions and
 recovery. Local owns implementation and affected tests. Send ready records to Science independently.
