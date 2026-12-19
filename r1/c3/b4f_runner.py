@@ -58,9 +58,9 @@ PINNED_LAUNCH_HOOKS = {
     "audit_runner": PRODUCTION_AUDIT_RUNNER,
 }
 # The stage-record code hash of the module that defines each pinned hook.
-# Updated with the stage record at revision 8d.
+# Updated with the stage record at revision 8e.
 PINNED_EXECUTOR_MODULE_SHA256 = (
-    "1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d")
+    "b79a3811888816b7269a16b74de9fbc0302b9de5159507288c09539663958adb")
 PINNED_LAUNCH_HOOK_IDENTITIES = {
     "arm_executor": {
         "spec": PRODUCTION_ARM_EXECUTOR,
@@ -1036,6 +1036,9 @@ class B4FUnitRunner:
                 self._stop_event.set()
         error: str | None = None
         complete_arms: list[str] = []
+        invalid_arms = []
+        if self.consumers is not None:
+            self.consumers.terminal_seals = {}
         audit_unit_open = False
         audit_settled = False
         try:
@@ -1048,10 +1051,21 @@ class B4FUnitRunner:
                 campaign_id = f"b4f:{arm}:{self.unit_id}"
                 limits = (self.consumers.campaign_limits(arm)
                           if self.consumers is not None else None)
-                arm_fn(campaign_id=campaign_id, arm=arm, index=index,
+                result = arm_fn(campaign_id=campaign_id, arm=arm, index=index,
                        attempt_id=self.attempt_id, consumers=self.consumers,
                        limits=limits, refit_guard=self.refit_guard,
                        executor_config=self.executor_config)
+                if not isinstance(result, Mapping) and getattr(arm_fn, "__module__", "") == "r1.c3.b4f_executor":
+                    raise B4FRunnerError("production arm returned no terminal")
+                if isinstance(result, Mapping):
+                    from r1.c3 import b4f_analysis as analysis
+                    term = dict(result)
+                    term.pop("terminal_path", None)
+                    if not analysis.eligible_terminal(term, self.unit_id, arm, self.attempt_id,
+                                                      term.get("final_snapshot_sha256")):
+                        invalid_arms.append(campaign_id)
+                        continue
+                    self.consumers.terminal_seals[arm] = analysis.terminal_digest(term)
                 complete_arms.append(campaign_id)
             if not self._stop_event.is_set() and not self.budget.state["stopped"] and audit_fn is not None:
                 hb = self.heartbeat_once()
@@ -1092,13 +1106,16 @@ class B4FUnitRunner:
                     pass
         stopped = bool(self._stop_event.is_set() or self.budget.state["stopped"])
         status = "stopped" if stopped else ("interrupted" if error is not None else "complete")
+        if invalid_arms and status == "complete":
+            status = "interrupted"
         sample = self._telemetry()
         started = (self.budget.state.get("active") or {}).get("started_at")
         observed = sample.get("observed_card_seconds")
         if observed is None and started is not None:
             observed = max(0.0, float(sample["now"]) - float(started))
         record = self.settle(status=status, actual_card_seconds=observed,
-                             evidence={"completed_arms": complete_arms,
+                             evidence={"completed_arms": complete_arms, "invalid_arms": invalid_arms,
+                                       "terminal_seals": getattr(self.consumers, "terminal_seals", {}),
                                        "error": error,
                                        "stop_reason": self._stop_reason,
                                        "weight_gate": self.weight_gate_result,

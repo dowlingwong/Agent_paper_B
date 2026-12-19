@@ -25,6 +25,7 @@ No experiment, fit, launch, read or reservation is performed here.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 from typing import Any, Mapping, Sequence
 
@@ -222,6 +223,40 @@ def _contrast(roster: Mapping[str, Any], values: Mapping[tuple[str, int, str], f
     return doc
 
 
+def terminal_digest(term: Mapping[str, Any]) -> str:
+    payload = json.dumps(term, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def eligible_terminal(term, unit_id, arm, attempt, snapshot_hash):
+    if not isinstance(term, dict) or not isinstance(attempt, str) or not attempt:
+        return False
+    if not isinstance(snapshot_hash, str) or len(snapshot_hash) != 64 or any(
+            c not in "0123456789abcdef" for c in snapshot_hash):
+        return False
+    cap = term.get("ended_on") in ("worker_runs", "llm_call_cap")
+    return (term.get("schema") == "paperb_b4f_arm_terminal/v1"
+            and term.get("unit_id") == unit_id and term.get("arm") == arm
+            and term.get("campaign_id") == f"b4f:{arm}:{unit_id}"
+            and term.get("attempt_id") == attempt
+            and term.get("final_snapshot_sha256") == snapshot_hash
+            and term.get("endpoint_status") != "MISSING"
+            and term.get("cap_stop") is cap
+            and term.get("ended_on") not in (None, "", "stop")
+            and (term.get("status") == "COMPLETE" or (
+                cap and term.get("status") == "STOP"
+                and term.get("stop_class") == term.get("ended_on")))
+            and not term.get("early_final_error"))
+
+
+def authenticated_endpoint(doc, unit_id, arm, attempt):
+    term = doc.get("search_terminal")
+    return (eligible_terminal(term, unit_id, arm, attempt, doc.get("final_snapshot_sha256"))
+            and doc.get("search_status") == term["status"]
+            and doc.get("cap_stop") is term["cap_stop"]
+            and doc.get("search_terminal_sha256") == terminal_digest(term))
+
+
 def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
                     task_scales: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     """Validate audit records against the roster, endpoint rules and frozen sigma."""
@@ -278,6 +313,7 @@ def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
             gains = arm_doc.get("audit_raw_gains")
             valid = (
                 status == "COMPLETE"
+                and authenticated_endpoint(arm_doc, cid, arm, rec.get("attempt_id"))
                 and isinstance(gains, list)
                 and len(gains) == R.AUDIT_K
                 and all(_finite(g) for g in gains)

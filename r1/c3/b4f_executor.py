@@ -108,17 +108,28 @@ class _B4FLimitedManager:
         return getattr(self._inner, name)
 
 
+def _checked_worker_result(result, metric):
+    from dataclasses import replace
+    values = result.parsed_metrics
+    if not result.success or (isinstance(values, Mapping) and _finite_metric(values.get(metric))):
+        return result
+    return replace(result, success=False, parsed_metrics={},
+                   failure_message="missing or non-finite executed primary metric",
+                   extra={**(result.extra or {}), "failure_category": "metric_missing"})
+
+
 class _B4FLimitedWorker:
     """Charge every worker run (including verification) to the 20-run cap."""
 
-    def __init__(self, inner: Any, limits: Any):
+    def __init__(self, inner: Any, limits: Any, metric: str):
+        self._metric = metric
         self._inner = inner
         self._limits = limits
         self.mode = getattr(inner, "mode", "unknown_worker")
         if hasattr(inner, "run_trial_at_seed"):
             def run_trial_at_seed(*args: Any, **kwargs: Any) -> Any:
                 self._limits.worker_run()
-                return self._inner.run_trial_at_seed(*args, **kwargs)
+                return _checked_worker_result(self._inner.run_trial_at_seed(*args, **kwargs), self._metric)
             self.run_trial_at_seed = run_trial_at_seed
 
     def __getattr__(self, name: str) -> Any:
@@ -126,7 +137,7 @@ class _B4FLimitedWorker:
 
     def run_trial(self, *args: Any, **kwargs: Any) -> Any:
         self._limits.worker_run()
-        return self._inner.run_trial(*args, **kwargs)
+        return _checked_worker_result(self._inner.run_trial(*args, **kwargs), self._metric)
 
 
 class _NoShadowPrior:
@@ -387,7 +398,7 @@ def _make_factory(*, cfg: Mapping[str, Any], bound: BR.BoundLaunch,
             except TypeError:
                 inner = LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
                                     train_seed=int(seed), split_seed=int(seed))
-        limited = _B4FLimitedWorker(inner, limits)
+        limited = _B4FLimitedWorker(inner, limits, _task_metric_name(task, harness))
         wrapped = R4._SearchLimitWorker(limited, train_seed=int(seed), split_seed=int(seed))
         return R4._BudgetedWorker(wrapped, guard) if guard.enabled else wrapped
 
@@ -515,6 +526,8 @@ def _arm_terminal_entries(ledger_path: Path, *, campaign_id: str, attempt_id: st
                         metric = metrics.get(candidate)
                         break
         decision = str(row.get("decision") or "")
+        if decision.lower() in ("keep", "kept") and not _finite_metric(metric):
+            raise B4FExecutorError("KEPT without finite executed primary metric")
         outcome = None
         if decision == "failed_invalid":
             outcome = {"kind": "divergent"}
@@ -532,6 +545,18 @@ def _arm_terminal_entries(ledger_path: Path, *, campaign_id: str, attempt_id: st
             entry["final_outcome"] = outcome
         entries.append(entry)
     return entries
+
+
+def _validate_final(snapshot, entries):
+    kept = [row for row in entries if row["decision"].lower() in ("keep", "kept")]
+    for row in kept:
+        outcome = row.get("final_outcome", {})
+        if outcome.get("kind") != "ok" or not _finite_metric(outcome.get("value")):
+            raise B4FExecutorError("invalid KEPT snapshot metric")
+    start = snapshot.get("start_config")
+    if not kept and (not start or snapshot.get("incumbent_config") != start
+                     or snapshot.get("last_kept_trial_index") is not None):
+        raise B4FExecutorError("zero-keep snapshot differs from shared start")
 
 
 def _write_arm_record(consumers: Any, campaign_id: str, path: Path,
@@ -817,7 +842,12 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     if private_error is not None:
         err_path = consumers.search_write(campaign_id, search_root / "private-error.txt")
         err_path.write_text(private_error + "\n", encoding="utf-8")
+    final = json.loads(final_path.read_text()) if final_path.is_file() else {}
+    if status == "COMPLETE" or final.get("ended_on") in CAP_STOP_ENDED_ON:
+        _validate_final(final, validated_entries)
     terminal = {
+        "ended_on": final.get("ended_on"),
+        "ledger_sha256": _sha256_file(ledger_path) if ledger_path.is_file() else None,
         "schema": TERMINAL_SCHEMA,
         "status": status,
         "retry_allowed": bool(retry_allowed),
@@ -1120,6 +1150,15 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
         final_path = _guard_search_read(
             consumers, arm,
             search_root / "chunk" / "campaigns" / campaign_id / "snapshots" / "final.json")
+        from r1.c3 import b4f_analysis as analysis
+        seal = getattr(consumers, "terminal_seals", {}).get(arm)
+        if (not seal or seal != analysis.terminal_digest(term)
+                or not final_path.is_file()
+                or not analysis.eligible_terminal(term, unit_id, arm, attempt_id,
+                                                  _sha256_file(final_path))):
+            arm_docs[arm] = {"status": "MISSING_ENDPOINT", "missing_reason": "invalid search terminal",
+                             "search_status": term.get("status")}
+            continue
         fallback_rule = term.get("fallback_rule") if isinstance(term, dict) else None
         if (term.get("endpoint_status") == "MISSING"
                 or (isinstance(fallback_rule, Mapping)
@@ -1147,6 +1186,15 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
             arm_docs[arm] = {"status": "FAILED", "missing_reason": str(exc),
                              "cap_stop": bool(term.get("cap_stop"))}
             continue
+        ledger = _guard_search_read(consumers, arm, final_path.parent.parent / "ledger.jsonl")
+        if not ledger.is_file() or _sha256_file(ledger) != term.get("ledger_sha256"):
+            raise B4FExecutorError("sealed search ledger changed")
+        entries = _arm_terminal_entries(ledger, campaign_id=term["campaign_id"],
+                                        attempt_id=attempt_id, metric_name=term["metric_name"])
+        _validate_final(snap, entries)
+        if (snap.get("ended_on") != term["ended_on"] or len(entries) != term["history_entries"]
+                or _sha256_file(final_path) != term["final_snapshot_sha256"]):
+            raise B4FExecutorError("search snapshot binding changed")
         snapshots[arm] = (final_path, snap, term)
         if start_config is None:
             start_config = dict(snap["start_config"])
@@ -1193,6 +1241,8 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
                 raise G6.AuditStop("audit gain count differs from 10")
             arm_docs[arm] = {
                 "status": "COMPLETE",
+                "search_terminal": term,
+                "search_terminal_sha256": consumers.terminal_seals[arm],
                 "audit_raw_gains": gains,
                 "cap_stop": cap_stop,
                 "final_snapshot": str(final_path),
@@ -1214,6 +1264,7 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
     record = {
         "schema": AUDITS_SCHEMA,
         "starts": [{
+            "attempt_id": attempt_id,
             "campaign_id": campaign_id,
             "task": task,
             "start_seed": start_seed,
