@@ -1,0 +1,21 @@
+Environment for Local -80 addendum 17 D.3c scope re-check receipts
+Python: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-76-d3c-budget @ 051257076d789a2fbc8460fff8c2434825a6d839
+  (parent ce4e724180f709aea6e359dc64bb1e4106ebd428; compute -76 add. 21)
+Review branch: local-20261219-80-addendum-17-d3c-scope-recheck @ 8f33b0116f4e64c81e91850498a9c62546f31000
+  adds prior Local addendum 15 attack file unchanged (2ab81eaf...) plus two versioned files:
+  test_local_80_addendum_17_d3c_scope_attack_v2.py (8 passed)
+  test_local_80_addendum_17_d3c_wrapper_v2.py (16 passed)
+Old addendum 15 attack file unchanged: 7 passed, 1 failed (the stale hard-coded sibling test;
+  versioned copy replaces it and passes).
+Affected core (scope, production, smoke, revision6): 160 passed, 1 skipped, 2 subtests passed.
+Affected budget: 12 passed.
+Old wrapper file unchanged: 6 passed, 9 failed (fixture conflicts; versioned copies pass 16).
+Live CPU-only Ada scope evidence: compute/20261219-76 add. 22, coord/compute 6796686a7,
+  reports/20261219-76-ada22/README.md + raw.log: expiry empty at 20.163 s, verified explicit
+  stop empty 0.007558 s after dispatch; Delegate=yes, memory/pids at both levels, nested
+  driver/worker/audit groups, four recursive members before teardown, no host change.
+No full suite: tier-2 re-check of a P2 Ada scope candidate, not a final code release candidate.

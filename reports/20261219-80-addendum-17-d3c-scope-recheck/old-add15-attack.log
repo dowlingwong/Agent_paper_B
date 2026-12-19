@@ -1,0 +1,41 @@
+.....F..                                                                 [100%]
+=================================== FAILURES ===================================
+_______ test_production_workers_still_join_sibling_cgroup_outside_scope ________
+
+    def test_production_workers_still_join_sibling_cgroup_outside_scope():
+        # The D.3c production runtime keeps a driver and a worker cgroup as sibling
+        # delegated scopes under app.slice, and workers/audits join the sibling via
+        # join_cgroup_preexec / ResourceLimits.cgroup_parent.  The new transient scope
+        # is a third sibling leaf: it does not contain the worker cgroup, so stopping
+        # the scope does not end the workers or audits.
+        parent = Path("/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice")
+        runtime = {"driver_cgroup_scope": str(parent / "d3c-driver"),
+                   "worker_cgroup_parent": str(parent / "d3c-worker")}
+>       info = PX.validate_cgroup_scopes(runtime, SimpleNamespace(), live=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_addendum_15_d3c_ada_scope_attack.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = {'driver_cgroup_scope': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/d3c-driver', 'worker_cgroup_parent': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/d3c-worker'}
+spec = namespace(), live = False
+
+    def validate_cgroup_scopes(runtime: Mapping[str, Any], spec: R.LaunchSpec, *, live: bool = False) -> dict[str, Any]:
+        driver = runtime.get("driver_cgroup_scope")
+        worker = runtime.get("worker_cgroup_parent")
+        if not isinstance(driver, str) or not driver or not driver.startswith("/") or \
+                not isinstance(worker, str) or not worker or not worker.startswith("/"):
+            raise ProductionStop("driver_cgroup_scope and worker_cgroup_parent must be absolute cgroup v2 paths")
+        if driver == worker:
+            raise ProductionStop("driver and worker cgroup scopes must be siblings, not the same path")
+        dp, wp = Path(driver), Path(worker)
+        if (dp.name != "driver" or wp.name != "workers" or dp.parent != wp.parent
+                or not scope_gate.UNIT.fullmatch(dp.parent.name) or dp.parent.parent.name != "app.slice"
+                or ".." in dp.parts or str(dp) != driver or str(wp) != worker):
+>           raise ProductionStop("require driver and workers sibling leaves inside the job scope")
+E           r1.c3.d3c_smoke.SmokeStop: require driver and workers sibling leaves inside the job scope
+
+r1/c3/d3c_production.py:846: SmokeStop
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_15_d3c_ada_scope_attack.py::test_production_workers_still_join_sibling_cgroup_outside_scope
+1 failed, 7 passed in 1.81s
