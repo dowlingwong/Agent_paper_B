@@ -1086,3 +1086,28 @@ The ruling is `reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R4_SCIENC
 7. **W = T + 25**, with T = 339, 5,342, 95 and 6,677. The ledger closes at 36,411 of 36,414 GPU-seconds, so check every rounding. No retry, replacement, resume or supplementary allowance.
 
 Deliver r5 with all companion files. When Ada is reachable again, run the CPU-only D.3c scope test (-76 addendum 22) and the CPU parts of the §4F containment tests.
+
+## Addendum 59 · resume on Ada (§4F)
+
+**Author resume notice · 22:25 CET 19 Dec 2026 (chat).** The author authorizes resuming Ada work and asks the Coordinator and Compute to continue §4F and D.3c. The author's own check at 22:25 CET:
+- the project route `.work-edits/paperbc-flow/ada-ssh`, through the visitor jump, works, and the host is `ucrtasl`;
+- the D.3c **receiver PID 1194027 exists**;
+- **GPU 4 is occupied**; 5–7 are candidates only.
+
+**Do now, in parallel:**
+1. **Reconcile, without duplicating anything.** In one combined read-only query, reconcile the existing transfer (Mac PID 1638 ↔ Ada receiver 1194027): manifest lines, bytes and the last checkpoint. Also reconcile every tmux session, unit, registry entry and output path of ours. **Never restart or re-send a transfer that is alive or resumable.** Finish it with a final readback and hashes. Only if it is provably dead, resume from its own manifest, sending only the missing files.
+2. **Continue under the current revisions and constraints:**
+   - §4F: -75 addenda 57–58, Science protocol r4, the 10.115 GPU-h cap, teardown record amendment 2;
+   - D.3c: -76 addenda 21–22, teardown amendment 3, Local -80 addendum 17.
+
+   Run first what needs no GPU:
+   - the CPU-only D.3c live scope test (amendment 3);
+   - the CPU parts of the §4F containment tests;
+   - sealing the CPU references;
+   - deploying and testing the amended guard;
+   - protocol r5.
+3. **Execute directly once the conditions are met.** Science ACCEPT, PLAN and the Coordinator's technical acceptance are required for each GPU spend; no new owner confirmation is needed inside the approved allowances.
+4. **Cards.**
+   - Avoid every card in use. GPU 4 is occupied, and §4F stays bound to one UUID among 4–5 until a pool amendment is accepted; with 4 occupied, that means **5 only, when it is completely idle**. D.3c takes a completely idle card among 6–7.
+   - Recheck every user's processes immediately before any acquisition, defer when a card is busy, and never touch another user's process.
+5. **Protect** §4A and its relay, other users, and Papers A, B and C. No re-sending, and no crossing of any STOP. Use the project route and poll at most once every 5 minutes.
