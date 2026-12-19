@@ -1015,3 +1015,44 @@ Local -80 addendum 16 (`coord/local` 0c0fdce16) gives **ACCEPT** for the endpoin
 Bind it in **record 8g**: the prediction digest and main commit, the governing pins at 58b8a6fd7, and supersession of 8e. Include the result of the full matched comparison (PID 23921) once it finishes, with 0 new failing ids required. The Ada lane stays on hold, pending the owner's budget decision and the Science conditions.
 
 **Addendum 56, note at 22:11.** The full matched comparison (`coord/compute` 60b92848a) has the same 134 failures and 56 errors on base and candidate: **0 new failing ids**. The Coordinator's technical acceptance is extended to `58b8a6fd7` with record 8g (e29c55f45). The native Ada build passes its disk-identity checks (35 build-log checks and `ldd`, 24 of 24). Loaded-object and behavioural checks remain open. The §4F Ada lane holds, pending the owner's budget decision.
+
+## Addendum 57 · 22:13 CET 19 Dec 2026 · OWNER DECISION: engineering cap 10.115 GPU-h and the qualification-only guard amendment APPROVED
+
+The owner wrote, in chat at 22:13 CET 19 Dec:
+> 批准把 Paper B §4F 的工程 GPU 总上限从 7.146 提高到 10.115 GPU 小时（追加 2.969），用于 Ada 上的等价检查、一次 120 秒演练和 4 个串行测量作业？同时批准一项只用于这次测量的守卫修改：把"每个起点 1.0 GPU 小时"的守卫换成"每个作业最多预留 6,702 秒，
+
+**Recorded as:**
+- the §4F **total engineering cap is 10.115 GPU-h**, including the 0.84 spent, for:
+  - the Ada conformance checks, 6,459 s;
+  - one 120 s rehearsal;
+  - 4 serial qualification jobs;
+- the **qualification-only replacement of the 1.0 GPU-h per-start guard**: at most **6,702 s reserved per job** (T = 6,677 productive with staging off the lease, A = 4, plus 21).
+
+The owner's message is cut off after "6,702 秒，". The remaining terms of the Coordinator's proposal **only restrict**, so they are applied as operating conditions:
+- **no retry**;
+- **checks first, then qualification**;
+- if the measured Ada slowdown exceeds **25 %** over the composite allowance, **stop and return to the owner** with the measured data.
+
+Production 260 GPU-h, refit 2 GPU-h and audit 48 CPU-h are unchanged. There is no 5,676 s, no 7.147, no storage exception and no other hardware.
+
+**What this does not replace:**
+- Science ACCEPT of the exact Ada protocol, with the conformance checks as phase 1;
+- PLAN;
+- the Coordinator's technical checks;
+- the idle-card and non-interference rules;
+- the containment proofs.
+
+**Next, in one pass (CPU only):** write **Ada protocol r4** for Science, covering:
+1. **Phase 1:** the conformance checks as Science equivalence r1 defines them. Freeze the eight inputs, the expected checks and the K/P references before any exposure, and give each GPU run its own reservation and containment under record amendment 2.
+2. **Phase 2:** the throughput gate. Its rule is frozen in advance: if the measured per-component slowdown is more than 25 % over the composite, STOP.
+3. **Phase 3:** the one 120 s rehearsal.
+4. **Phase 4:** the 4 serial jobs at W = 6,702 s.
+5. **Everything else:**
+   - the serial ledger under 10.115, rounded up;
+   - one profile digest across every guard consumer;
+   - the A = [t0, t0+4) startup accounting from addendum 55;
+   - the containment from amendment 2 and Science containment r1;
+   - the pool amendment (PCI-order round robin, all arms of a start on one card, defer when the card is busy);
+   - pins against record 8g at 58b8a6fd7, with prediction revision 4.
+
+Apply the guard amendment only in code bound to that profile, after Science ACCEPT. The Coordinator then submits r4.
