@@ -295,6 +295,32 @@ class Revision8ReconciliationAndAcquisitionTests(unittest.TestCase):
         g.admit("u0__a02", ["TASL-2", "TASL-7"], 2000.0, projected_gpu_h=B.U_MAX_GPU_H)
         g.settle("u0__a02", actual_card_seconds=3600.0, status="complete", outcome=0.0)
 
+    def test_fresh_stage_empty_ledger_reconciles_zero_only_with_external_records(self):
+        g = _guard(require_reconciled_ledger=True, require_external_sources=True,
+                   deadman_poll_interval_s=0.01)
+        self.assertFalse(g.reconcile_ledger([])["reconciled"])
+        self.assertFalse(g.reconcile_ledger([], scheduler_actual_gpu_h=0.0)["reconciled"])
+        self.assertFalse(g.can_admit()["admit"])
+        rec = g.reconcile_ledger([], scheduler_actual_gpu_h=0.0, lease_actual_gpu_h=0.0)
+        self.assertTrue(rec["reconciled"])
+        self.assertTrue(rec["external_sources_verified"])
+        self.assertTrue(g.can_admit()["admit"])
+        with tempfile.TemporaryDirectory() as td:
+            empty_root = Path(td) / "attempts"
+            empty_root.mkdir()
+            g2 = _guard(require_reconciled_ledger=True, require_external_sources=True,
+                        deadman_poll_interval_s=0.01)
+            self.assertFalse(g2.reconcile_attempt_directories([empty_root])["reconciled"])
+            rec2 = g2.reconcile_attempt_directories(
+                [empty_root], scheduler_actual_gpu_h=0.0, lease_actual_gpu_h=0.0)
+            self.assertTrue(rec2["reconciled"])
+            self.assertTrue(g2.can_admit()["admit"])
+            g3 = _guard(require_reconciled_ledger=True, require_external_sources=True,
+                        deadman_poll_interval_s=0.01)
+            self.assertFalse(g3.reconcile_ledger(
+                [], scheduler_actual_gpu_h=0.1, lease_actual_gpu_h=0.0)["reconciled"])
+            self.assertFalse(g3.can_admit()["admit"])
+
     def test_accounting_and_deadman_start_at_first_acquisition_failed_admit_and_hard_bound(self):
         observed = {}
 
@@ -327,13 +353,31 @@ class Revision8ReconciliationAndAcquisitionTests(unittest.TestCase):
         self.assertIsNotNone(abort)
         self.assertFalse(abort["released"])
         self.assertTrue(abort["release_unconfirmed"])
-        self.assertEqual(abort["settled"]["status"], "admission_failed")
-        self.assertFalse(abort["settled"]["scientific_outcome_assigned"])
-        self.assertEqual(abort["settled"]["charged_card_seconds"], B.HARD_CHARGE_BOUND_CARD_SECONDS)
-        self.assertAlmostEqual(abort["settled"]["charged_card_seconds"] / 3600.0,
-                               B.HARD_CHARGE_BOUND_GPU_H)
-        self.assertIsNone(guard.state["active"])
-        self.assertIsNone(guard.deadman)
+        self.assertIsNone(abort["settled"])
+        self.assertTrue(abort["poller_alive"])
+        self.assertIsNotNone(guard.state["active"])
+        self.assertIsNotNone(guard.deadman)
+        self.assertTrue(guard.deadman.armed)
+        self.assertAlmostEqual(guard.state["outstanding_reserved_gpu_h"], B.U_MAX_GPU_H)
+        self.assertAlmostEqual(guard.accounting_spend_gpu_h, B.HARD_CHARGE_BOUND_GPU_H)
+        # Settle only after the acquired lease release is confirmed.
+        try:
+            binding.release_primary = {
+                h: (lambda: {"released": True}) for h in L.D3CLeaseLaunchBinding.HOSTS}
+            binding.release_fallback = {
+                h: (lambda: {"released": True}) for h in L.D3CLeaseLaunchBinding.HOSTS}
+            done = binding.release_and_settle(status="admission_failed", actual_card_seconds=0.0)
+            self.assertTrue(done["released"])
+            self.assertEqual(done["settled"]["status"], "admission_failed")
+            self.assertFalse(done["settled"]["scientific_outcome_assigned"])
+            self.assertEqual(done["settled"]["charged_card_seconds"], B.HARD_CHARGE_BOUND_CARD_SECONDS)
+            self.assertAlmostEqual(done["settled"]["charged_card_seconds"] / 3600.0,
+                                   B.HARD_CHARGE_BOUND_GPU_H)
+            self.assertIsNone(guard.state["active"])
+            self.assertIsNone(guard.deadman)
+        finally:
+            if guard.deadman is not None:
+                guard.deadman.stop()
         # Callback-independent host-side hard limit wraps the GPU process on each host.
         self.assertAlmostEqual(B.HARD_CHARGE_BOUND_GPU_H, B.U_MAX_GPU_H + B.H_GPU_H)
         self.assertAlmostEqual(B.HOST_HARD_LIMIT_S,

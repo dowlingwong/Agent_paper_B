@@ -313,6 +313,7 @@ def _world(tmp_path: Path, *, attempt: str = "attempt-01"):
         "launch_fixtures": launch_fixtures,
         "call80_prompt_measurement": {"call_index": 80, "peak_sidecar_mib": 9000,
                                       "sidecar_reserve_mib": 9360, "forecast_training_overlap": 0},
+        "host_hard_limit": {"implementation": "timeout", "seconds_per_host": 8440.21065},
     }
     pins = {name: _hex(f"pin:{name}") for name in sorted(R.REQUIRED_PINS)}
     pins.update({
@@ -4788,3 +4789,59 @@ def test_production_r18_unclassified_stop_reclassification_record(tmp_path):
     assert seen == ["d3c:A0:mlab_cifar10__s71001"]
     stop2 = json.loads((launch2["out"] / "STOP.json").read_text(encoding="utf-8"))
     assert stop2["recovery"]["loss_reclassification_record_sha256"] == record_sha
+
+
+def test_production_r8_host_hard_limit_binding_required_and_refuses_bare(tmp_path):
+    world = _world(tmp_path)
+    spec = world["spec"]
+    runtime = world["runtime"]
+    PX.validate_production_runtime_files(spec, runtime)
+    missing = json.loads(json.dumps(runtime))
+    missing.pop("host_hard_limit")
+    with pytest.raises(PX.ProductionStop, match="host_hard_limit|lacks"):
+        PX.validate_production_runtime_files(spec, missing)
+    bad = json.loads(json.dumps(runtime))
+    bad["host_hard_limit"]["seconds_per_host"] = 1.0
+    with pytest.raises(PX.ProductionStop, match="host_hard_limit"):
+        PX.validate_production_runtime_files(spec, bad)
+    bare = json.loads(json.dumps(runtime))
+    bare["sidecar_command"] = ["timeout", "-k", "30s", "8440.211s", *runtime["sidecar_command"]]
+    bare["pinned_argv"]["sidecar"] = list(bare["sidecar_command"])
+    bare["argv_argument_kinds"]["sidecar"] = ["literal", "literal", "literal", "literal", "file", "file"]
+    with pytest.raises(PX.ProductionStop, match="bare launcher argv"):
+        PX.validate_production_runtime_files(spec, bare)
+
+
+def test_production_r8_process_sidecar_spawns_with_host_limit_and_refuses_bare(tmp_path, monkeypatch):
+    import socket
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    command = [str(tmp_path / "python"), str(tmp_path / "launcher.py")]
+    runtime = {
+        "sidecar_command": command,
+        "sidecar_url": f"http://127.0.0.1:{port}",
+        "host_hard_limit": {"implementation": "timeout", "seconds_per_host": 8440.21065},
+    }
+    calls = []
+    class FakeProc:
+        pid = 12345
+        def poll(self): return None
+    def fake_popen(argv, **kwargs):
+        calls.append(list(argv))
+        return FakeProc()
+    monkeypatch.setattr(S.subprocess, "Popen", fake_popen)
+    sidecar = S.ProcessSidecar(runtime, SimpleNamespace(digest="a" * 64))
+    sidecar.start()
+    assert calls == [["timeout", "-k", "30s", "8440.211s", *command]]
+    bare = dict(runtime)
+    bare.pop("host_hard_limit")
+    calls.clear()
+    with pytest.raises(S.SmokeStop, match="host_hard_limit"):
+        S.ProcessSidecar(bare, SimpleNamespace(digest="a" * 64)).start()
+    assert calls == []
+    systemd = dict(runtime)
+    systemd["host_hard_limit"] = {"implementation": "systemd-run", "seconds_per_host": 8440.21065}
+    S.ProcessSidecar(systemd, SimpleNamespace(digest="a" * 64)).start()
+    assert calls[-1][:4] == ["systemd-run", "--scope", "--property=RuntimeMaxSec=8440.211", "--"]
+

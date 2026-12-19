@@ -36,6 +36,7 @@ from typing import Any, Callable, Mapping
 from urllib.parse import urlparse
 from urllib.request import urlopen
 
+from r1.c3 import d3c_budget as B
 from r1.c3 import d3c_control as CC
 from r1.c3 import d3c_namespaces as N
 from r1.c3 import d3c_outcome as O
@@ -1286,12 +1287,21 @@ class ProcessSidecar:
         command = self.runtime["sidecar_command"]
         if not isinstance(command, list) or not command or any(not isinstance(arg, str) for arg in command):
             raise SmokeStop("the sidecar command must be a non-empty string list")
+        if command[0] in {"timeout", "systemd-run"}:
+            raise SmokeStop("sidecar_command must be the bare launcher argv; the host hard limit is applied at spawn")
+        try:
+            host_limit = B.validate_host_hard_limit_config(self.runtime.get("host_hard_limit"))
+        except ValueError as exc:
+            raise SmokeStop(
+                f"refusing to launch a bare GPU sidecar argv without a host_hard_limit binding: {exc}") from exc
+        limited_command = B.host_hard_limit_argv(
+            command, implementation=host_limit["implementation"])
         _assert_port_free(self.runtime["sidecar_url"])
         if self.log_path is not None:
             self.log_handle = self.log_path.open("xb")
         try:
             self.process = subprocess.Popen(
-                command, cwd=self.runtime.get("sidecar_cwd"),
+                limited_command, cwd=self.runtime.get("sidecar_cwd"),
                 env={**os.environ, **self.runtime.get("sidecar_env", {})},
                 stdout=self.log_handle if self.log_handle is not None else None,
                 stderr=subprocess.STDOUT if self.log_handle is not None else None,

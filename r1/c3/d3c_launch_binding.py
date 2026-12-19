@@ -81,6 +81,7 @@ class D3CLeaseLaunchBinding:
         self.acquired = False
         self.release_results: dict[str, dict[str, Any]] = {}
         self.last_abort_result: dict[str, Any] | None = None
+        self.pending_abort: dict[str, Any] | None = None
         self.events: list[dict[str, Any]] = []
         self._lock = threading.Lock()
 
@@ -110,6 +111,10 @@ class D3CLeaseLaunchBinding:
         callback-independent hard bound.
         """
         active = self.budget.state.get("active") or {}
+        pending = self.pending_abort
+        if pending is not None:
+            acquired = list(pending.get("acquired") or acquired)
+            reason = str(pending.get("reason") or reason)
         already_stopped = bool(self.budget.state.get("stopped"))
         if not already_stopped:
             self.budget.persist_stop_before_release(
@@ -150,28 +155,21 @@ class D3CLeaseLaunchBinding:
                             and self.budget.deadman.armed)
         if not all_confirmed:
             bound = self.budget.mark_release_unconfirmed(self.unit_id, results)
-            # A failed admission is terminal: settle the STOP with the hard
-            # callback-independent charge bound and stop the poller. Normal
-            # completion releases keep the poller alive until confirmed.
-            record = self.budget.settle(
-                self.unit_id, actual_card_seconds=0.0, status="admission_failed",
-                outcome=None,
-                evidence={"admission_failed": True, "receipt_kind":
-                          "zero_exposure_admission_failure_receipt",
-                          "abort_reason": reason, "acquired_hosts": list(acquired),
-                          "release_unconfirmed": True,
-                          "release_result": dict(results),
-                          "charge_bound": bound, "zero_exposure": zero_exposure})
+            # The failed admission is settled only after every acquired lease
+            # release is confirmed.  Until then keep the poller alive and the
+            # unit active/unsettled, charging the callback-independent hard bound.
+            self.pending_abort = {
+                "acquired": list(acquired), "reason": reason,
+                "zero_exposure": zero_exposure, "charge_bound": bound,
+                "hosts": dict(results)}
             self.acquired = False
-            if self.budget.deadman is not None:
-                self.budget.deadman.stop()
-            self.budget.deadman = None
             self.events.append({"event": "acquisition_abort_release_unconfirmed",
-                                "hosts": dict(results), "poller_alive": False,
+                                "hosts": dict(results), "poller_alive": poller_alive,
+                                "active_retained": True,
                                 "charge_bound_card_seconds":
                                     bound["charge_bound_card_seconds"]})
             return {"released": False, "hosts": dict(results),
-                    "poller_alive": False, "settled": record,
+                    "poller_alive": poller_alive, "settled": None,
                     "release_unconfirmed": True, "charge_bound": bound,
                     "zero_exposure": zero_exposure}
         started = active.get("started_at")
@@ -185,8 +183,13 @@ class D3CLeaseLaunchBinding:
             evidence={"admission_failed": True, "receipt_kind":
                       "zero_exposure_admission_failure_receipt",
                       "abort_reason": reason, "acquired_hosts": list(acquired),
-                      "leases_released": dict(results), "zero_exposure": zero_exposure})
+                      "leases_released": dict(results),
+                      **({"prior_release_unconfirmed": True,
+                          "prior_release_result": dict(pending.get("hosts") or {})}
+                         if pending is not None else {}),
+                      "zero_exposure": zero_exposure})
         self.acquired = False
+        self.pending_abort = None
         if self.budget.deadman is not None:
             self.budget.deadman.stop()
         self.budget.deadman = None
@@ -230,7 +233,8 @@ class D3CLeaseLaunchBinding:
                                           f"{type(cleanup_exc).__name__}: {cleanup_exc}",
                                           "poller_alive": bool(self.budget.deadman is not None
                                                                and self.budget.deadman.armed)}
-            self.leased_hosts = [h for h in self.leased_hosts if h not in acquired]
+            if not (self.last_abort_result or {}).get("release_unconfirmed"):
+                self.leased_hosts = [h for h in self.leased_hosts if h not in acquired]
             raise
         self.acquired = True
         event = {"event": "acquired_and_admitted", "hosts": acquired,
@@ -256,6 +260,10 @@ class D3CLeaseLaunchBinding:
                            evidence: Mapping[str, Any] | None = None,
                            reason: str = "unit complete") -> dict[str, Any]:
         with self._lock:
+            if self.pending_abort is not None:
+                return self._abort_acquisition(
+                    list(self.pending_abort.get("acquired") or []),
+                    str(self.pending_abort.get("reason") or "acquisition_failed"))
             if (status in {"stopped", "interrupted"}
                     or self.budget.state.get("stopped")):
                 if not self.budget.state.get("stopped"):

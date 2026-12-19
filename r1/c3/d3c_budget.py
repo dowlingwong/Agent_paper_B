@@ -123,6 +123,10 @@ def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
     tmp.replace(path)
 
 
+HOST_HARD_LIMIT_IMPLEMENTATIONS = frozenset({"timeout", "systemd-run"})
+HOST_HARD_LIMIT_CONFIG_KEYS = frozenset({"implementation", "seconds_per_host"})
+
+
 def host_hard_limit_argv(argv, *, implementation: str = "timeout"):
     """Wrap the GPU process in a host-side limit independent of our callbacks.
 
@@ -140,6 +144,22 @@ def host_hard_limit_argv(argv, *, implementation: str = "timeout"):
         return ["systemd-run", "--scope", f"--property=RuntimeMaxSec={HOST_HARD_LIMIT_S:.3f}",
                 "--", *argv]
     raise ValueError(f"unknown host hard-limit implementation {implementation!r}")
+
+
+def validate_host_hard_limit_config(config: Any) -> dict[str, Any]:
+    """Require an explicit host-side hard-limit binding before launching GPU work."""
+    if not isinstance(config, Mapping) or set(config) != HOST_HARD_LIMIT_CONFIG_KEYS:
+        raise ValueError(
+            "host_hard_limit must declare exactly implementation and seconds_per_host")
+    implementation = config.get("implementation")
+    if implementation not in HOST_HARD_LIMIT_IMPLEMENTATIONS:
+        raise ValueError(
+            f"host_hard_limit implementation must be one of {sorted(HOST_HARD_LIMIT_IMPLEMENTATIONS)}")
+    seconds = _as_finite_float(config.get("seconds_per_host"))
+    if seconds is None or abs(seconds - HOST_HARD_LIMIT_S) > 1e-6:
+        raise ValueError(
+            f"host_hard_limit seconds_per_host must equal {HOST_HARD_LIMIT_S:.5f}")
+    return {"implementation": implementation, "seconds_per_host": HOST_HARD_LIMIT_S}
 
 
 # The release/dead-man implementation lives in the canonical
@@ -374,8 +394,16 @@ class D3CBudgetGuard:
         reconciliation is fresh and single-use: one admission consumes it.
         """
         entries = list(attempt_entries or [])
+        # A fresh stage has an empty ledger.  With require_reconciled_ledger it
+        # may reconcile only when both external lease and scheduler records are
+        # supplied and verified at zero below; empty with no external records
+        # stays refused (allow_empty remains false).
+        external_records_supplied = (scheduler_actual_gpu_h is not None
+                                     and lease_actual_gpu_h is not None)
+        allow_empty = (not self.require_reconciled_ledger
+                       or (not entries and external_records_supplied))
         result = BG.reconcile_ledger_entries(
-            entries, allow_empty=(not self.require_reconciled_ledger), allow_charged_fallback=False,
+            entries, allow_empty=allow_empty, allow_charged_fallback=False,
             scheduler_actual_gpu_h=scheduler_actual_gpu_h,
             error=error, tolerance_gpu_h=tolerance_gpu_h)
         total_gpu_h = result["reconciled_actual_gpu_h"]
@@ -437,7 +465,7 @@ class D3CBudgetGuard:
                                       lease_actual_gpu_h: float | None = None) -> dict[str, Any]:
         """Scan terminal attempt directories and reconcile against lease and scheduler records."""
         scanned = BG.scan_attempt_directories(
-            roots, exclude_paths=exclude_paths, allow_empty=(not self.require_reconciled_ledger),
+            roots, exclude_paths=exclude_paths, allow_empty=True,
             allow_charged_fallback=False, require_terminal_status=True)
         if not scanned["reconciled"]:
             err = str(scanned.get("reason") or "scan_error")

@@ -49,6 +49,7 @@ from urllib.request import urlopen
 
 from r1.c3 import d3c_audit as A
 from r1.c3 import d3c_audit_isolation as AI
+from r1.c3 import d3c_budget as B
 from r1.c3 import d3c_control as CC
 from r1.c3 import d3c_namespaces as N
 from r1.c3 import d3c_outcome as O
@@ -1326,6 +1327,7 @@ REQUIRED_RUNTIME = frozenset({
     "audit_placement", "argv_file_pins", "pinned_argv", "argv_argument_kinds",
     "batch_dependencies", "launch_fixtures", "call80_prompt_measurement",
     "watchdog_attestation_path", "watchdog_attestation_sha256",
+    "host_hard_limit",
 })
 
 
@@ -1567,6 +1569,14 @@ def validate_production_runtime_files(spec: R.LaunchSpec, runtime: Mapping[str, 
             not isinstance(runtime["sidecar_command"], list) or not runtime["sidecar_command"] or \
             any(not isinstance(arg, str) or not arg for arg in runtime["sidecar_command"]):
         raise ProductionStop("the sidecar runtime is malformed")
+    if runtime["sidecar_command"][0] in {"timeout", "systemd-run"}:
+        raise ProductionStop(
+            "sidecar_command must be the bare launcher argv; the host hard limit is applied at spawn")
+    try:
+        B.validate_host_hard_limit_config(runtime.get("host_hard_limit"))
+    except ValueError as exc:
+        raise ProductionStop(
+            f"production runtime requires a valid host_hard_limit for GPU processes: {exc}") from exc
     validate_argv_binding(runtime)
     validate_watchdog_config(runtime)
     for key in ("worker_reserve_mib", "sidecar_reserve_mib", "headroom_mib"):

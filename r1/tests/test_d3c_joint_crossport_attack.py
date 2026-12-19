@@ -169,8 +169,26 @@ class JointCrossPortAdversarialTests(unittest.TestCase):
             binding.acquire_and_admit(projected_gpu_h=0.5, now=1000.0)
         elapsed = time.monotonic() - started
         self.assertLessEqual(elapsed, timeout_s + 0.04, elapsed)
-        self.assertIsNone(guard.state["active"])
-        self.assertIsNone(guard.deadman)
+        abort = binding.last_abort_result
+        self.assertIsNotNone(abort)
+        self.assertFalse(abort["released"])
+        self.assertIsNone(abort["settled"])
+        self.assertTrue(abort["poller_alive"])
+        self.assertIsNotNone(guard.state["active"])
+        self.assertIsNotNone(guard.deadman)
+        self.assertTrue(guard.deadman.armed)
+        try:
+            binding.release_primary = {
+                h: (lambda: {"released": True}) for h in self.HOSTS}
+            binding.release_fallback = {
+                h: (lambda: {"released": True}) for h in self.HOSTS}
+            done = binding.release_and_settle(status="admission_failed", actual_card_seconds=0.0)
+            self.assertTrue(done["released"])
+            self.assertIsNone(guard.state["active"])
+            self.assertIsNone(guard.deadman)
+        finally:
+            if guard.deadman is not None:
+                guard.deadman.stop()
 
     def test_launch_binding_refuses_unreconciled_ledger(self):
         try:

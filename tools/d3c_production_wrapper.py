@@ -40,6 +40,12 @@ from collections.abc import Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from r1.c3.d3c_budget import HOST_HARD_LIMIT_S, host_hard_limit_argv
+
 DEFAULT_TOKEN_ENV = "D3C_WATCHDOG_TOKEN"
 MAX_HEARTBEAT_INTERVAL_S = 5.0
 MAX_HEARTBEAT_TIMEOUT_S = 5.0
@@ -396,13 +402,15 @@ class Wrapper:
         env = dict(os.environ)
         env["D3C_WRAPPER_PID"] = str(os.getpid())
         env[self.token_env] = self.token
-        driver_argv = [self.args.driver_python, self.args.driver_script, *self.args.driver_args]
+        driver_argv = host_hard_limit_argv(
+            [self.args.driver_python, self.args.driver_script, *self.args.driver_args])
         self.log("START", wrapper_pid=os.getpid(), driver_python=self.args.driver_python,
                  driver_script=self.args.driver_script,
                  watchdog_url=self.args.watchdog_url,
                  interval_s=self.args.heartbeat_interval,
                  timeout_s=self.args.heartbeat_timeout,
-                 max_failures=self.args.max_failures)
+                 max_failures=self.args.max_failures,
+                 host_hard_limit_s=HOST_HARD_LIMIT_S)
 
         def on_signal(signum, _frame):
             self.stop_requested = signum
