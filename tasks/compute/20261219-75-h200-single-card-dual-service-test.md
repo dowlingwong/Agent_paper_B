@@ -116,3 +116,15 @@ The required arm is `out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-
 5. Journal the attempt on `coord/compute` before submitting it.
 
 After that there is no further attempt without a new card. Report both IDs, both charges and the outcome.
+
+## Addendum 13 · 02:42 CET 19 Dec · the repaired bundle to use for the corrected attempt (addendum 12)
+
+Codex has released the repaired bundle (`coord/infra` 18959959d, `reports/20261219-16-a100-repair.md`):
+- File: **deepthought `/tmp/pbc-75-check-WePzKD/bundle-v3/support.tar`**, SHA-256 **`39369bf03a4c28254bb5204f7194bdfbdddb73d2a0a9e20b317647b6ef20f159`**.
+- Codex's checks: 3,871 members verified; `g5` included; a fresh extraction and the full `bind_d3c_a5` passed. The same three separate model files are transferred alongside it.
+
+For the corrected attempt:
+- Use this bundle unchanged. Re-hash it before submission, and record `tar -tf | wc -l` and the SHA-256 in your attempt journal.
+- Submit together with the addendum 9 fixes, under the conditions of addendum 12. The first condition is that 760388.0 is terminal and its slot is released.
+- **Capture the failure logs of both jobs even on an early exit:** `stdout`, `stderr`, the HTCondor user log and the job's own receipt or STOP file. Set `transfer_output_files` / `when_to_transfer_output = ON_EXIT_OR_EVICT` so partial outputs come back.
+- **Do not touch 760388.0** beyond reading its state and logs.
