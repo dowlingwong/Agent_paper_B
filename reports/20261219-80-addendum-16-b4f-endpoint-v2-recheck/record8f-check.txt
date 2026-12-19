@@ -1,0 +1,12 @@
+record_revision 8f status HOLD
+active_commit 58b8a6fd757d9865387803da89e78023b11cbe28
+code_pins 23 mismatches 0
+executor_pin_in_runner True
+canonical r1/c3/bc_lease_guard.py True
+canonical r1/c3/d3c_audit_isolation.py True
+prediction 0436ce449faf7a744b660c8a7ee7461521e58d92 True
+prediction 282da3cb4465d95ccab23bea0f21b56fea30d579 True
+quote_sha 9cb6bda9a000f4c8d222b02dc21b1a139836034edbd1deced421793980bfd314 True
+record_sha 787d9a7ce98e48bd724454ac7c1087a7e484cf99726e645d86e4653579d597bb True
+receipts 6 mismatches 0
+allowances_match True

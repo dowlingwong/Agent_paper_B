@@ -1,0 +1,13 @@
+Environment for Local -80 addendum 16 §4F endpoint re-check receipts
+Python: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-75-b4f-launch-binding @ 58b8a6fd757d9865387803da89e78023b11cbe28
+  (parent 05c32619037954906b051e211b664985bcca7269; compute -75 add. 50/51; record 8f)
+Review branch: local-20261219-80-addendum-16-b4f-v2-recheck @ 7560bee4cee9921016390e4059341eeaad986cc2
+New versioned Local files (5): add.8/10/12/13/14 v2; old add.6/8/9/10/11/12/13/14 unchanged.
+New versioned v2 files only: 49 passed.
+Governing combined set (7 Compute b4f test files + Local add.6/9/11 unchanged + 5 v2 copies): 169 passed.
+Old unchanged affected files (add.8/10/12/13/14): 42 passed, 7 failed by design (old semantics/pins).
+No full suite: tier-2 re-check of endpoint repairs, not a final code release candidate.
