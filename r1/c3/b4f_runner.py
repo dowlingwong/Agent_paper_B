@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import re
 import threading
 import time
 from pathlib import Path
@@ -33,6 +34,72 @@ from r1.c3 import d3c_audit_isolation as AI
 
 class B4FRunnerError(RuntimeError):
     """The §4F unit runner cannot proceed under the launch binding."""
+
+
+# Exact production identities declared in the §4F stage record
+# (reports/20261219-4f-stage-record/execution_plan.json).  Launch-path
+# module:name declarations are resolved at binding validation, must be
+# callable, and must equal these identities before any arm can run.
+PRODUCTION_ARM_EXECUTOR = "r1.c3.b4f_executor:arm_executor"
+PRODUCTION_AUDIT_EXECUTOR = "r1.c3.b4f_executor:audit_executor"
+PRODUCTION_AUDIT_ENVIRONMENT_PROBE = (
+    "r1.c3.b4f_executor:production_audit_environment_probe")
+PINNED_LAUNCH_HOOKS = {
+    "arm_executor": PRODUCTION_ARM_EXECUTOR,
+    "audit_executor": PRODUCTION_AUDIT_EXECUTOR,
+    "audit_environment_probe": PRODUCTION_AUDIT_ENVIRONMENT_PROBE,
+}
+DECLARED_EXECUTOR_CONFIG_HOOKS = frozenset({
+    "arm_executor", "audit_executor", "audit_environment_probe",
+    "x_supply", "manager_factory", "worker_factory", "tokenizers",
+    "audit_runner",
+})
+_HOOK_KEY_SUFFIXES = (
+    "_executor", "_factory", "_probe", "_runner", "_supply", "_hook",
+    "_callable", "_loader", "_producer",
+)
+_MODULE_NAME_RE = re.compile(
+    r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$")
+
+
+def _is_hook_key(key: str) -> bool:
+    name = str(key).lower()
+    return name in DECLARED_EXECUTOR_CONFIG_HOOKS or name.endswith(_HOOK_KEY_SUFFIXES)
+
+
+def resolve_launch_hook(spec: Any, *, what: str,
+                        pinned_spec: str | None = None) -> Callable[..., Any] | None:
+    """Resolve one launch-path callable declaration (shared wrapper/runner helper).
+
+    Injected callables remain valid for direct unit tests.  A ``module:name``
+    string is imported at binding validation and must resolve to a callable.
+    When the stage record declares an exact production identity for the hook,
+    the declaration must equal that identity before any arm runs.
+    """
+    if spec is None:
+        return None
+    if callable(spec):
+        return spec
+    if not isinstance(spec, str) or spec.count(":") != 1:
+        raise B4FRunnerError(
+            f"{what} must be a callable or 'module:callable' launch hook")
+    module_name, attr = spec.split(":", 1)
+    if not _MODULE_NAME_RE.match(module_name) or not attr.isidentifier():
+        raise B4FRunnerError(
+            f"{what} must be 'module:callable' (unresolvable declaration: {spec!r})")
+    try:
+        module = importlib.import_module(module_name)
+    except Exception as exc:  # noqa: BLE001 - any import failure refuses the binding
+        raise B4FRunnerError(
+            f"{what} module unavailable: {type(exc).__name__}: {exc}") from exc
+    target = getattr(module, attr, None)
+    if not callable(target):
+        raise B4FRunnerError(
+            f"{what} does not resolve to a callable: {spec}")
+    if pinned_spec is not None and spec != pinned_spec:
+        raise B4FRunnerError(
+            f"{what} must bind the exact production callable {pinned_spec}; got {spec}")
+    return target
 
 
 def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
@@ -89,8 +156,12 @@ class B4FUnitRunner:
         self.release_fallback = release_fallback
         self.stop_hook = stop_hook or self._default_stop_hook
         self.telemetry_probe = telemetry_probe
-        self.arm_executor = arm_executor
-        self.audit_executor = audit_executor
+        self.arm_executor = resolve_launch_hook(
+            arm_executor, what="arm_executor",
+            pinned_spec=PRODUCTION_ARM_EXECUTOR)
+        self.audit_executor = resolve_launch_hook(
+            audit_executor, what="audit_executor",
+            pinned_spec=PRODUCTION_AUDIT_EXECUTOR)
         if path_policy is None:
             self.path_policy = AI.PathPolicy(permitted_read_roots=[self.attempt_root],
                                              permitted_write_roots=[self.attempt_root])
@@ -109,8 +180,7 @@ class B4FUnitRunner:
                                    if isinstance(weight_gate_inputs, Mapping) else None)
         self.executor_config = executor_config
         if executor_config is not None:
-            self._require_proposer_manifest(executor_config)
-            self._require_environment_probe(executor_config)
+            self._validate_launch_executor_config(executor_config)
         self.weight_gate_result: dict[str, Any] | None = None
         # Call sites: storage and budget guards are constructed before admission.
         self.storage = G.B4FStorageGuard(storage_state_path)
@@ -169,19 +239,21 @@ class B4FUnitRunner:
         if producer is not None:
             if callable(producer):
                 return
-            if (isinstance(producer, str) and producer.count(":") == 1
-                    and all(part.strip() for part in producer.split(":", 1))):
+            if isinstance(producer, str):
+                resolve_launch_hook(
+                    producer, what="audit_environment_probe",
+                    pinned_spec=PRODUCTION_AUDIT_ENVIRONMENT_PROBE)
                 return
             raise B4FRunnerError(
                 "executor_config.audit_environment_probe must be a callable or 'module:callable' "
                 "environment refusal producer")
         runner_spec = raw.get("audit_runner")
         runner_obj = runner_spec
-        if isinstance(runner_spec, str) and runner_spec.count(":") == 1:
-            module_name, attr = runner_spec.split(":", 1)
+        if isinstance(runner_spec, str):
             try:
-                runner_obj = getattr(importlib.import_module(module_name), attr, None)
-            except Exception:  # noqa: BLE001 - unresolved runner has no probe attribute
+                runner_obj = resolve_launch_hook(
+                    runner_spec, what="executor_config.audit_runner")
+            except B4FRunnerError:
                 runner_obj = None
         if runner_obj is not None and (
                 callable(getattr(runner_obj, "environment_probe", None))
@@ -191,13 +263,52 @@ class B4FUnitRunner:
             "executor_config must bind an audit environment refusal producer in "
             "audit_environment_probe (or audit_runner.environment_probe/preflight)")
 
+    @classmethod
+    def _require_declared_hooks(cls, executor_config: Any) -> None:
+        """Resolve and pin every declared hook in executor_config before any arm.
+
+        Covers the arm/audit executors, the audit environment probe and any
+        other declared hook field (``manager_factory``, ``worker_factory``,
+        ``tokenizers``, ``x_supply``, ``audit_runner`` or nested hook keys).
+        """
+        if executor_config is None:
+            raise B4FRunnerError("executor_config is required for a launch unit")
+        raw = cls._load_executor_config(executor_config)
+
+        def visit(value: Any, path: str) -> None:
+            if isinstance(value, Mapping):
+                for key, item in value.items():
+                    key_str = str(key)
+                    child = f"{path}.{key_str}" if path else key_str
+                    if _is_hook_key(key_str) and item is not None:
+                        if key_str.lower() == "tokenizers" and isinstance(item, Mapping):
+                            continue
+                        if isinstance(item, Mapping):
+                            raise B4FRunnerError(
+                                f"{child} must be a callable or 'module:callable' launch hook")
+                        resolve_launch_hook(
+                            item, what=child,
+                            pinned_spec=PINNED_LAUNCH_HOOKS.get(key_str))
+                    else:
+                        visit(item, child)
+            elif isinstance(value, (list, tuple)):
+                for index, item in enumerate(value):
+                    visit(item, f"{path}[{index}]")
+
+        visit(raw, "")
+
+    @classmethod
+    def _validate_launch_executor_config(cls, executor_config: Any) -> None:
+        cls._require_proposer_manifest(executor_config)
+        cls._require_environment_probe(executor_config)
+        cls._require_declared_hooks(executor_config)
+
     def _require_launch_executor_config(self) -> None:
         if self.executor_config is None:
             raise B4FRunnerError(
                 "executor_config is required for a launch unit "
                 "(proposer_manifest and environment refusal producer)")
-        self._require_proposer_manifest(self.executor_config)
-        self._require_environment_probe(self.executor_config)
+        self._validate_launch_executor_config(self.executor_config)
 
     def _arm_order(self) -> list[str]:
         if self.roster_row is None:
@@ -485,8 +596,12 @@ class B4FUnitRunner:
                 except Exception:
                     pass
             raise
-        arm_fn = arm_executor or self.arm_executor
-        audit_fn = audit_executor or self.audit_executor
+        arm_fn = resolve_launch_hook(
+            arm_executor, what="arm_executor",
+            pinned_spec=PRODUCTION_ARM_EXECUTOR) or self.arm_executor
+        audit_fn = resolve_launch_hook(
+            audit_executor, what="audit_executor",
+            pinned_spec=PRODUCTION_AUDIT_EXECUTOR) or self.audit_executor
         if arm_fn is None:
             raise B4FRunnerError("an arm_executor is required (no campaign launch from this draft)")
         # Call site for addendum 32 item 3 / addendum 34a B1: before any

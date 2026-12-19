@@ -97,18 +97,13 @@ def command_release(spec: Mapping[str, Any] | None, *, name: str,
     return release
 
 
-def load_callable(spec: str | None, *, what: str) -> Callable[..., Any] | None:
-    """Load 'module:callable' (or an injected callable already passed separately)."""
-    if spec is None:
-        return None
-    if not isinstance(spec, str) or spec.count(":") != 1:
-        raise B4FLaunchBindingError(f"{what} must be 'module:callable'")
-    module_name, attr = spec.split(":", 1)
-    module = importlib.import_module(module_name)
-    target = getattr(module, attr, None)
-    if not callable(target):
-        raise B4FLaunchBindingError(f"{what} does not resolve to a callable: {spec}")
-    return target
+def load_callable(spec: str | None, *, what: str,
+                  pinned_spec: str | None = None) -> Callable[..., Any] | None:
+    """Resolve one launch-path hook through the shared runner helper."""
+    try:
+        return R.resolve_launch_hook(spec, what=what, pinned_spec=pinned_spec)
+    except R.B4FRunnerError as exc:
+        raise B4FLaunchBindingError(str(exc)) from exc
 
 
 class B4FJobWrapper:
@@ -193,8 +188,7 @@ class B4FJobWrapper:
         if not isinstance(raw_exec_cfg, Mapping):
             raise B4FLaunchBindingError("executor_config must be a mapping")
         try:
-            R.B4FUnitRunner._require_proposer_manifest(raw_exec_cfg)
-            R.B4FUnitRunner._require_environment_probe(raw_exec_cfg)
+            R.B4FUnitRunner._validate_launch_executor_config(raw_exec_cfg)
         except R.B4FRunnerError as exc:
             raise B4FLaunchBindingError(str(exc)) from exc
         job_id = self.config.get("job_id")
@@ -220,10 +214,25 @@ class B4FJobWrapper:
         self.heartbeat_interval_s = float(heartbeat_interval_s)
         self.heartbeat_path = Path(self.config["heartbeat_path"])
         self.telemetry_probe = telemetry_probe
-        self.arm_executor = arm_executor or load_callable(
-            self.config.get("arm_executor"), what="arm_executor")
-        self.audit_executor = audit_executor or load_callable(
-            self.config.get("audit_executor"), what="audit_executor")
+        resolved_arm = load_callable(
+            arm_executor, what="arm_executor",
+            pinned_spec=R.PRODUCTION_ARM_EXECUTOR)
+        resolved_audit = load_callable(
+            audit_executor, what="audit_executor",
+            pinned_spec=R.PRODUCTION_AUDIT_EXECUTOR)
+        for key, current in (("arm_executor", resolved_arm),
+                             ("audit_executor", resolved_audit)):
+            spec = self.config.get(key)
+            if spec is not None:
+                target = load_callable(
+                    spec, what=key, pinned_spec=R.PINNED_LAUNCH_HOOKS[key])
+                if current is None:
+                    if key == "arm_executor":
+                        resolved_arm = target
+                    else:
+                        resolved_audit = target
+        self.arm_executor = resolved_arm
+        self.audit_executor = resolved_audit
         if self.arm_executor is None or self.audit_executor is None:
             raise B4FLaunchBindingError(
                 "launch_config must bind arm_executor and audit_executor (module:callable)")

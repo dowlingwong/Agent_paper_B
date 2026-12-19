@@ -1197,3 +1197,91 @@ def test_runner_order_zero_weight_gate_blocks_before_arms_and_is_separate(tmp_pa
     terminal3 = runner3.execute()
     assert terminal3["status"] == "complete" and len(arms3) == 4
 
+
+
+def _wrapper_min_config(tmp_path, *, executor_config=None, executor_config_path=None):
+    config = {
+        "unit_id": "digits_mlp__s11300001",
+        "attempt_id": "digits_mlp__s11300001__a01",
+        "host": "c03-001-175.gridka.de",
+        "card": "GPU-test-0001",
+        "attempt_root": str(tmp_path / "attempt"),
+        "launch_root": str(tmp_path),
+        "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "refit_state_path": str(tmp_path / "refit.json"),
+        "audit_state_path": str(tmp_path / "audit.json"),
+        "weight_gate_state_path": str(tmp_path / "weight_gate.json"),
+        "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
+        "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
+        "release": {"primary": {"kind": "command", "argv": ["true"], "timeout_s": 5.0},
+                    "fallback": {"kind": "command", "argv": ["true"], "timeout_s": 5.0}},
+    }
+    if executor_config is not None:
+        config["executor_config"] = executor_config
+    if executor_config_path is not None:
+        config["executor_config_path"] = str(executor_config_path)
+    return config
+
+
+def test_wrapper_refuses_nonproduction_or_unresolvable_hook_declarations(tmp_path):
+    """Add.39: every launch-path module:name hook declaration is resolved as a
+    callable and pinned to its exact production identity before any arm."""
+    wrapper_mod = _load_tool("b4f_job_wrapper")
+    for key in ("arm_executor", "audit_executor"):
+        for spec in ("os:getcwd", "definitely_missing_module_add39:fn", "math:pi"):
+            config = _wrapper_min_config(tmp_path, executor_config=_executor_config())
+            config[key] = spec
+            with pytest.raises(wrapper_mod.B4FLaunchBindingError,
+                               match="production|callable|unavailable|resolve"):
+                wrapper_mod.B4FJobWrapper(config)
+
+
+def test_runner_refuses_invalid_declared_hooks_and_injected_strings(tmp_path):
+    """Add.39: the runner validates every declared executor_config hook at
+    binding and refuses non-production injected executor strings."""
+    for extra, match in (
+        ({"manager_factory": "math:pi"}, "callable|resolve"),
+        ({"audit_runner": "definitely_missing_module_add39:fn"},
+         "unavailable|resolve"),
+    ):
+        cfg = dict(_executor_config(), **extra)
+        with pytest.raises(R.B4FRunnerError, match=match):
+            _runner(tmp_path / f"bad-{next(iter(extra))}", executor_config=cfg)
+    with pytest.raises(R.B4FRunnerError, match="production"):
+        _runner(tmp_path / "bad-injected-arm", arm_executor="os:getcwd")
+    direct = dict(
+        unit_id="digits_mlp__s11300001",
+        attempt_id="digits_mlp__s11300001__a01",
+        host="c03-001-175.gridka.de", card="GPU-test-0001",
+        attempt_root=tmp_path / "bad-injected-audit" / "attempt",
+        launch_root=tmp_path / "bad-injected-audit",
+        roster_row={"campaign_id": "digits_mlp__s11300001",
+                    "order": 1, "arm_order": ["P", "K", "X", "L"],
+                    "audit_seeds": list(range(11400001, 11400011))},
+        executor_config=_executor_config(),
+    )
+    with pytest.raises(R.B4FRunnerError, match="production"):
+        R.B4FUnitRunner(**direct, audit_executor="os:getcwd")
+
+
+def test_wrapper_accepts_exact_production_hooks_from_json_config_path(tmp_path):
+    """Add.39 positive path: exact production module:name declarations resolve
+    and pin at binding validation, including from an executor_config_path JSON."""
+    wrapper_mod = _load_tool("b4f_job_wrapper")
+    cfg_path = tmp_path / "executor_config.json"
+    cfg_path.write_text(json.dumps({
+        "schema": "paperb_b4f_executor_config/v1",
+        "proposer_manifest": {"proposer": {}},
+        "audit_environment_probe":
+            "r1.c3.b4f_executor:production_audit_environment_probe",
+    }), encoding="utf-8")
+    config = _wrapper_min_config(tmp_path, executor_config_path=cfg_path)
+    config["arm_executor"] = "r1.c3.b4f_executor:arm_executor"
+    config["audit_executor"] = "r1.c3.b4f_executor:audit_executor"
+    wrapper = wrapper_mod.B4FJobWrapper(
+        config, release_primary=lambda unit, reason: {"released": True},
+        release_fallback=lambda unit, reason: {"released": True})
+    assert callable(wrapper.arm_executor) and wrapper.arm_executor.__name__ == "arm_executor"
+    assert callable(wrapper.audit_executor) and wrapper.audit_executor.__name__ == "audit_executor"
+    runner = _runner(tmp_path / "runner-json", executor_config=cfg_path)
+    assert runner.executor_config == cfg_path
