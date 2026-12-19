@@ -1,0 +1,313 @@
+{
+  "checks": {
+    "H3_toy": {
+      "average_of_worldwise_maxima_G_full": "7/60",
+      "instance": "H3 cue independent of environment (two worlds, prior 1/2 each, C0=-1/2, C1=3/10, margins -1/5,0,1/5)",
+      "maximise_after_pooling_G_obs": "0/1"
+    },
+    "cells_per_level": {
+      "current": "314500/1",
+      "disclosure": "314500/1",
+      "none": "314500/1",
+      "strong": "314500/1",
+      "weak": "314500/1"
+    },
+    "cells_per_level_source": "mapped from levels[L].loss_full.all.raw_count (314500/1 at every level and rule/group)",
+    "fit_digests_verified": 128,
+    "fits_verified": 128,
+    "group_masses": {
+      "all": "1/1",
+      "null": "1/37",
+      "opposing": "24/37",
+      "single": "12/37"
+    },
+    "identities_all_zero": true,
+    "recommendations": {
+      "expected": 272000,
+      "lines_verified": 272000,
+      "lock_manifest_matches": true,
+      "lock_sha256": "24b73344d68c97b08d9dd9f7bd76b91382318943b4b59f98552f35c474468169",
+      "mismatches": 0
+    },
+    "reference_v2": {
+      "all_v1_values_preserved": true,
+      "cancellation_cells": 40,
+      "changed_v1_leaf_values": 0,
+      "derived_interval_rule": "mean +/- t_{0.975,31} * sd / sqrt(32) over the 32 per-seed values; sd divisor 31; t quantile to 15 significant digits; reported to 12 significant digits",
+      "fitted_per_seed_counts_are_integers": true,
+      "identities_all_zero_all_levels": true,
+      "new_fields": [
+        "levels[L].rules[rule].groups[group].ties (all levels/rules/groups)",
+        "levels[L].rules[rule].groups[group].cancellations (all levels/rules/groups)",
+        "levels[L].fitted_per_seed.by_group (G,B,H,M,counts,means,derived_interval_G)",
+        "levels[L].derived_intervals (fitted mean G, every group)",
+        "cancellation_worlds (top-level metadata)"
+      ],
+      "t_quantile_0.975_31": "2.03951344639641",
+      "t_quantile_15sig": "2.03951344639641",
+      "v1_computed_values_checked": 2612,
+      "v1_leaf_values_preserved": 4259
+    },
+    "results_69_add3_checks": {
+      "G_full_fixed": true,
+      "G_obs_nondecreasing": true,
+      "current_G_fit_matches_published": true,
+      "current_G_obs_matches_67": true,
+      "current_weights_match_released": true,
+      "disclosure_learner_retains_strong_cues": true,
+      "identities_all_zero": true,
+      "nested_sign_flip_algebra": true,
+      "no_learner_monotonicity_assumed": true,
+      "none_G_obs_zero": true,
+      "values_observed_learner_monotonicity": [
+        -0.00046351493573656266,
+        -0.00016274416847520198,
+        0.00012752020651397248,
+        0.00031505292390371473,
+        0.00031505292390371473
+      ]
+    },
+    "source": "current-law checks from results_67_add1.json provenance/h3_detail; level results checks from results_69_add3.json",
+    "total_probability_mass": "1/1"
+  },
+  "levels": {
+    "current": {
+      "cancellations_present": 12,
+      "derived_interval_G_all": {
+        "confidence": "0.95",
+        "df": 31,
+        "half_width": "0.00000703941015290",
+        "high": "0.000134559616667",
+        "low": "0.000120480796361",
+        "mean": "0.000127520206514",
+        "mean_rational": "6502224085285295/50989754981088755712",
+        "n": 32,
+        "rounding": "mean/sd/se/half_width/low/high reported to 12 significant digits; t quantile to 15 significant digits; exact mean rational also given",
+        "sd": "0.0000195247142438",
+        "sd_divisor": 31,
+        "se": "0.00000345151446064",
+        "t_quantile_0.975_31": "2.03951344639641"
+      },
+      "derived_interval_groups": [
+        "all",
+        "null",
+        "opposing",
+        "single"
+      ],
+      "fitted_G_by_group": {
+        "all": "6502224085285295/50989754981088755712",
+        "null": "-396601/855638016",
+        "opposing": "-56636810658331/11024811887802974208",
+        "single": "223111118743/504675837149184"
+      },
+      "fitted_per_seed_by_group": [
+        "all",
+        "null",
+        "opposing",
+        "single"
+      ],
+      "groups": 4,
+      "missing_spec_fields": [],
+      "rho": "3/4",
+      "rule_groups": 12,
+      "rules": 3,
+      "ties_present": 12
+    },
+    "disclosure": {
+      "cancellations_present": 12,
+      "derived_interval_G_all": {
+        "confidence": "0.95",
+        "df": 31,
+        "half_width": "0.00000355025022227",
+        "high": "0.000318603174126",
+        "low": "0.000311502673681",
+        "mean": "0.000315052923904",
+        "mean_rational": "245124380431/778041915604992",
+        "n": 32,
+        "rounding": "mean/sd/se/half_width/low/high reported to 12 significant digits; t quantile to 15 significant digits; exact mean rational also given",
+        "sd": "0.00000984707803328",
+        "sd_divisor": 31,
+        "se": "0.00000174073391305",
+        "t_quantile_0.975_31": "2.03951344639641"
+      },
+      "derived_interval_groups": [
+        "all",
+        "null",
+        "opposing",
+        "single"
+      ],
+      "fitted_G_by_group": {
+        "all": "245124380431/778041915604992",
+        "null": "-396601/855638016",
+        "opposing": "229785180845/1514027511447552",
+        "single": "4178348117/5914169966592"
+      },
+      "fitted_per_seed_by_group": [
+        "all",
+        "null",
+        "opposing",
+        "single"
+      ],
+      "groups": 4,
+      "missing_spec_fields": [],
+      "rho": "reveal_profile_t",
+      "rule_groups": 12,
+      "rules": 3,
+      "ties_present": 12
+    },
+    "none": {
+      "cancellations_present": 12,
+      "derived_interval_G_all": {
+        "confidence": "0.95",
+        "df": 31,
+        "half_width": "0.0000210063745203",
+        "high": "-0.000442508561216",
+        "low": "-0.000484521310257",
+        "mean": "-0.000463514935737",
+        "mean_rational": "-396601/855638016",
+        "n": 32,
+        "rounding": "mean/sd/se/half_width/low/high reported to 12 significant digits; t quantile to 15 significant digits; exact mean rational also given",
+        "sd": "0.0000582638958236",
+        "sd_divisor": 31,
+        "se": "0.0000102996989588",
+        "t_quantile_0.975_31": "2.03951344639641"
+      },
+      "derived_interval_groups": [
+        "all",
+        "null",
+        "opposing",
+        "single"
+      ],
+      "fitted_G_by_group": {
+        "all": "-396601/855638016",
+        "null": "-396601/855638016",
+        "opposing": "-396601/855638016",
+        "single": "-396601/855638016"
+      },
+      "fitted_per_seed_by_group": [
+        "all",
+        "null",
+        "opposing",
+        "single"
+      ],
+      "groups": 4,
+      "missing_spec_fields": [],
+      "rho": "0/1",
+      "rule_groups": 12,
+      "rules": 3,
+      "ties_present": 12
+    },
+    "strong": {
+      "cancellations_present": 12,
+      "derived_interval_G_all": {
+        "confidence": "0.95",
+        "df": 31,
+        "half_width": "0.00000355025022227",
+        "high": "0.000318603174126",
+        "low": "0.000311502673681",
+        "mean": "0.000315052923904",
+        "mean_rational": "245124380431/778041915604992",
+        "n": 32,
+        "rounding": "mean/sd/se/half_width/low/high reported to 12 significant digits; t quantile to 15 significant digits; exact mean rational also given",
+        "sd": "0.00000984707803328",
+        "sd_divisor": 31,
+        "se": "0.00000174073391305",
+        "t_quantile_0.975_31": "2.03951344639641"
+      },
+      "derived_interval_groups": [
+        "all",
+        "null",
+        "opposing",
+        "single"
+      ],
+      "fitted_G_by_group": {
+        "all": "245124380431/778041915604992",
+        "null": "-396601/855638016",
+        "opposing": "229785180845/1514027511447552",
+        "single": "4178348117/5914169966592"
+      },
+      "fitted_per_seed_by_group": [
+        "all",
+        "null",
+        "opposing",
+        "single"
+      ],
+      "groups": 4,
+      "missing_spec_fields": [],
+      "rho": "1/1",
+      "rule_groups": 12,
+      "rules": 3,
+      "ties_present": 12
+    },
+    "weak": {
+      "cancellations_present": 12,
+      "derived_interval_G_all": {
+        "confidence": "0.95",
+        "df": 31,
+        "half_width": "0.0000137529019537",
+        "high": "-0.000148991266521",
+        "low": "-0.000176497070429",
+        "mean": "-0.000162744168475",
+        "mean_rational": "-2124361030438804049/13053377275158721462272",
+        "n": 32,
+        "rounding": "mean/sd/se/half_width/low/high reported to 12 significant digits; t quantile to 15 significant digits; exact mean rational also given",
+        "sd": "0.0000381454517975",
+        "sd_divisor": 31,
+        "se": "0.00000674322690936",
+        "t_quantile_0.975_31": "2.03951344639641"
+      },
+      "derived_interval_groups": [
+        "all",
+        "null",
+        "opposing",
+        "single"
+      ],
+      "fitted_G_by_group": {
+        "all": "-2124361030438804049/13053377275158721462272",
+        "null": "-396601/855638016",
+        "opposing": "-667921447491051035/2822351843277561397248",
+        "single": "81879789719/8074813394386944"
+      },
+      "fitted_per_seed_by_group": [
+        "all",
+        "null",
+        "opposing",
+        "single"
+      ],
+      "groups": 4,
+      "missing_spec_fields": [],
+      "rho": "3/8",
+      "rule_groups": 12,
+      "rules": 3,
+      "ties_present": 12
+    }
+  },
+  "log": {
+    "command": "python3 -B make_reference_v2.py",
+    "cpu_seconds_process": 192.4239,
+    "levels_cpu_s": {
+      "current": 38.175,
+      "disclosure": 37.1262,
+      "none": 34.5426,
+      "strong": 38.446,
+      "weak": 40.0677
+    },
+    "output": "reference_outputs_v2.json",
+    "output_sha256": "d272ce3d4469125264d8b04e6bfd638965f478b0fbddb77b7d5cd1a77ab75868",
+    "python": "3.14.5",
+    "script_sha256": "56149d46cb7c3ff04ef60b5c5ee22de3813b96d75e4f4abd670a3b0900e81830",
+    "t_quantile": "2.03951344639641",
+    "task": "compute/20261219-69 addendum 5",
+    "v1_changed_values": 0,
+    "v1_leaf_values_preserved": 4259,
+    "v1_values_checked": 2612,
+    "v2_check": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-69-add5/v2_verification.json",
+    "wall_seconds": 195.8388
+  },
+  "reference_v2_sha256": "d272ce3d4469125264d8b04e6bfd638965f478b0fbddb77b7d5cd1a77ab75868",
+  "script_sha256": "56149d46cb7c3ff04ef60b5c5ee22de3813b96d75e4f4abd670a3b0900e81830",
+  "v1_changed": false,
+  "v1_leaf_values_preserved": 4259,
+  "v1_mismatches": 0,
+  "v1_values_recomputed_equal": 2612
+}

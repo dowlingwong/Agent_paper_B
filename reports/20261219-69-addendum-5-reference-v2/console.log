@@ -1,0 +1,33 @@
+computed level none cpu_s 34.543
+computed level weak cpu_s 40.068
+computed level current cpu_s 38.175
+computed level strong cpu_s 38.446
+computed level disclosure cpu_s 37.126
+{
+  "command": "python3 -B make_reference_v2.py",
+  "cpu_seconds_process": 192.4239,
+  "levels_cpu_s": {
+    "current": 38.175,
+    "disclosure": 37.1262,
+    "none": 34.5426,
+    "strong": 38.446,
+    "weak": 40.0677
+  },
+  "output": "reference_outputs_v2.json",
+  "output_sha256": "d272ce3d4469125264d8b04e6bfd638965f478b0fbddb77b7d5cd1a77ab75868",
+  "python": "3.14.5",
+  "script_sha256": "56149d46cb7c3ff04ef60b5c5ee22de3813b96d75e4f4abd670a3b0900e81830",
+  "t_quantile": "2.03951344639641",
+  "task": "compute/20261219-69 addendum 5",
+  "v1_changed_values": 0,
+  "v1_leaf_values_preserved": 4259,
+  "v1_values_checked": 2612,
+  "v2_check": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-69-add5/v2_verification.json",
+  "wall_seconds": 195.8388
+}
+V2 SHA256 d272ce3d4469125264d8b04e6bfd638965f478b0fbddb77b7d5cd1a77ab75868
+SCRIPT SHA256 56149d46cb7c3ff04ef60b5c5ee22de3813b96d75e4f4abd670a3b0900e81830
+RC=0
+real 195.91
+user 191.94
+sys 0.55
