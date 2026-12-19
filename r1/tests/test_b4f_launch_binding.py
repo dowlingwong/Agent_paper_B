@@ -828,3 +828,34 @@ def test_hard_scheduler_limit_and_unconfirmed_release_charge_bound(tmp_path):
     assert runner.budget.deadman is not None and runner.budget.deadman.armed is True
     assert runner.budget.accounting_spend_gpu_h == pytest.approx(3660.0 / 3600.0)
     assert runner.budget.state["unconfirmed_charge_card_seconds"] == G.CHARGE_BOUND_CARD_SECONDS
+
+
+def test_mark_release_unconfirmed_requires_matching_active_unit(tmp_path):
+    calls, primary, fallback = _release_recorder()
+    guard = G.B4FBudgetGuard(
+        tmp_path / "budget.json", deadman_primary_release=primary,
+        deadman_fallback_release=fallback, require_reconciled_ledger=True,
+        deadman_poll_interval_s=0.01)
+    guard.reconcile_ledger([{
+        "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+        "actual_gpu_h": 0.0}])
+    # No active unit: a stray call refuses and does not raise S.
+    with pytest.raises(ValueError):
+        guard.mark_release_unconfirmed("digits_mlp__s11300001__a02")
+    assert guard.accounting_spend_gpu_h == 0.0
+    assert guard.state["unconfirmed_charge_card_seconds"] == 0.0
+    # A different unit_id than the active unit also refuses without charging.
+    guard.reconcile_ledger([{
+        "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+        "actual_gpu_h": 0.0}])
+    guard.admit("digits_mlp__s11300001__a02", ["GPU-test-0001"], 1000.0,
+                projected_gpu_h=0.5)
+    try:
+        with pytest.raises(ValueError):
+            guard.mark_release_unconfirmed("digits_mlp__s11300001__a99")
+        assert guard.accounting_spend_gpu_h == 0.0
+        assert guard.state["unconfirmed_charge_card_seconds"] == 0.0
+        assert "release_unconfirmed" not in (guard.state["active"] or {})
+    finally:
+        if guard.deadman is not None:
+            guard.deadman.stop()

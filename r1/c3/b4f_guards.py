@@ -600,10 +600,12 @@ class B4FBudgetGuard:
         """
         bound = float(CHARGE_BOUND_CARD_SECONDS)
         active = self.state.get("active")
-        if active is not None and str(active.get("unit_id")) == str(unit_id):
-            active["release_unconfirmed"] = True
-            active["charge_bound_card_seconds"] = bound
-            active["scheduler_hard_limit_s"] = SCHEDULER_HARD_LIMIT_S
+        if active is None or str(active.get("unit_id")) != str(unit_id):
+            raise ValueError(
+                f"no active unit matches {unit_id!r}; refusing to charge an unconfirmed release")
+        active["release_unconfirmed"] = True
+        active["charge_bound_card_seconds"] = bound
+        active["scheduler_hard_limit_s"] = SCHEDULER_HARD_LIMIT_S
         self.state["unconfirmed_charge_card_seconds"] = max(
             float(self.state.get("unconfirmed_charge_card_seconds", 0.0)), bound)
         self._event("release_unconfirmed_charge_bound", unit_id=unit_id,
