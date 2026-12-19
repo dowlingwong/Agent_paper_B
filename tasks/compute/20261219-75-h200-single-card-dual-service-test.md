@@ -999,3 +999,11 @@ The ruling is `reports/20261219-sci-packets/B4F_ADA_EQUIVALENCE_R1_SCIENCE_RULIN
 5. **Per job:** record the UUID. Check that every user is idle, then take the exclusive lease, with isolation in place before CUDA import, and monitor contention. A lane whose card is claimed is deferred. After acquisition, there is no substitution and no retry.
 
 Put item 4's pool amendment into the addendum 53 price note, and add the GPU-seconds for items 2 and 3.
+
+## Addendum 55 · 21:25 CET 19 Dec 2026 · after the prices: startup accounting, Ada connectivity, transfer stall (CPU only)
+
+The prices in addendum 53 (8f1acb6e4) go to the owner now. Until the owner decides, nothing above 7.146 may be spent.
+
+1. **Startup accounting.** Your cold readiness times, 11.087 s and 44.172 s, cannot fit A ≤ 4 s. Reconcile this in the protocol: model loading and service readiness are **charged** time inside the productive span T, which the shared overhead S = 390.4 s in the composite already covers. A then covers only acquisition, scope activation and dispatch. State the exact t0, the A and the T, and show that T still contains the cold loads of every service, the manager and each K/P instance per reset. If that does not fit, say so.
+2. **Ada connectivity.** There were three SSH banner timeouts. The state of the native build (PID 1308590) is unknown, and the D.3c runtime transfer (Mac PID 1638) is stalled at 6,000 files / 1.0 GB. Reconcile both before any action, without starting duplicates. Poll Ada **at most once every 5 minutes**, from one loop. If Ada stays unreachable, report it and hold both lanes.
+3. **Pool amendment.** Your proposal stands: UUIDs 4–7 frozen in ascending PCI bus order, starts assigned round-robin before any outcome, all arms of a start kept on one card, a busy assignment deferred. It goes to Science with the next protocol revision.
