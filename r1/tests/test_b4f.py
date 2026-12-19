@@ -79,6 +79,143 @@ def _scoring():
     return copy.deepcopy(P.FROZEN_SCORING_CONFIG)
 
 
+def _stage_frozen():
+    return {
+        "n": R.FROZEN_N,
+        "starts_per_task": R.FROZEN_STARTS_PER_TASK,
+        "c_gpu_hours_per_campaign": R.FROZEN_QUALIFIED_C_GPU_HOURS,
+        "campaigns": R.FROZEN_CAMPAIGNS,
+        "audit_fits": R.FROZEN_AUDIT_FITS,
+        "roster_sha256": R.FROZEN_ROSTER_SHA256,
+        "roster_file_sha256": R.FROZEN_ROSTER_FILE_SHA256,
+        "reserved_start_block": list(R.FROZEN_START_BLOCK),
+        "reserved_audit_block": list(R.FROZEN_AUDIT_BLOCK),
+        "start_block": list(R.FROZEN_START_BLOCK),
+        "audit_block": list(R.FROZEN_AUDIT_BLOCK),
+        "roster_seed": R.FROZEN_ROSTER_SEED,
+    }
+
+
+def test_final_stage_binding_n364_and_prelaunch_checks(tmp_path):
+    stage = R.build_stage_roster()
+    binding = R.check_stage_record_binding(stage, {"frozen": _stage_frozen()})
+    assert binding["verdict"] == "PASS" and binding["n"] == 364
+    assert binding["starts_per_task"] == 52 and binding["campaigns"] == 1456
+    assert binding["audit_fits"] == 18200
+    assert binding["roster_sha256"] == R.FROZEN_ROSTER_SHA256
+    assert binding["roster_file_sha256"] == R.FROZEN_ROSTER_FILE_SHA256
+    assert binding["roster_file_bytes"] == R.FROZEN_ROSTER_BYTES == 87741
+    assert stage["start_block"] == [11_300_001, 11_300_364]
+    assert stage["audit_block"] == [11_400_001, 11_403_640]
+    assert len(stage["starts"]) == 364
+    assert sum(len(row["audit_seeds"]) for row in stage["starts"]) == 3640
+    assert all(len(row["audit_seeds"]) == 10 for row in stage["starts"])
+    assert R.compute_n(R.FROZEN_QUALIFIED_C_GPU_HOURS)["n"] == 364
+    assert R.compute_n(R.FROZEN_QUALIFIED_C_GPU_HOURS)["per_task"] == 52
+
+    # The CLI defaults to the frozen stage roster and writes canonical bytes.
+    rec_path = tmp_path / "stage_record.json"
+    _write_json(rec_path, {"frozen": _stage_frozen()})
+    out = tmp_path / "roster.json"
+    assert R.main(["--stage-record", str(rec_path), "--out", str(out)]) == 0
+    assert out.stat().st_size == R.FROZEN_ROSTER_BYTES
+    assert _sha(out.read_bytes()) == R.FROZEN_ROSTER_FILE_SHA256
+    assert json.loads(out.read_text())["roster_sha256"] == R.FROZEN_ROSTER_SHA256
+
+    # Tampered stage record values are refused (closed binding).
+    bad = {"frozen": _stage_frozen()}
+    bad["frozen"]["n"] = 363
+    with pytest.raises(R.RosterError):
+        R.check_stage_record_binding(stage, bad)
+    bad = {"frozen": _stage_frozen()}
+    bad["frozen"]["roster_sha256"] = "0" * 64
+    with pytest.raises(R.RosterError):
+        R.check_stage_record_binding(stage, bad)
+    bad_path = tmp_path / "bad_record.json"
+    _write_json(bad_path, bad)
+    out2 = tmp_path / "roster2.json"
+    assert R.main(["--stage-record", str(bad_path), "--out", str(out2)]) == 2
+    assert not out2.exists()
+
+    # Pre-launch checks of Science design v2 at N = 364, each covered here.
+    refits = _refits()
+    pins = _arm_pins()
+    scoring = _scoring()
+    constants_path = REPO / CONSTANTS_REL
+    configs = {
+        row["campaign_id"]: _sha(("cfg:" + row["campaign_id"]).encode())
+        for row in stage["starts"]
+    }
+    exposures = {
+        row["campaign_id"]: ["exp:" + row["campaign_id"]] for row in stage["starts"]
+    }
+    report = R.preflight_checks(
+        roster=stage, refits=refits, arm_pins=pins, scoring_config=scoring,
+        constants_path=constants_path, start_configs=configs,
+        excluded_config_hashes=[_sha(b"excluded")], exposures=exposures,
+        excluded_exposures=["confirmation-exposure"])
+    # 1. source-only refit lineage
+    assert report["locked_refits"]["lineage"]["source_only"] is True
+    assert report["locked_refits"]["lineage"]["overlap_count"] == 0
+    assert report["locked_refits"]["lineage"]["evaluation_inputs_excluded"]
+    assert R.validate_locked_refits(refits)["configs"]["K"]["learning_rate"] == 1e-4
+    assert R.validate_locked_refits(refits)["configs"]["P"]["learning_rate"] == 3e-5
+    # 2. frozen policy identities
+    assert report["policy_identities"]["identical_policies"] is False
+    assert len(report["policy_identities"]["identity_sha256"]) == 4
+    assert len(set(report["policy_identities"]["identity_sha256"].values())) == 4
+    # 3. task scales
+    assert set(report["task_scales"]["sigma_node"]) == set(R.TASKS)
+    assert set(report["task_scales"]["ladder_c"]) == set(R.TASKS)
+    assert all(v > 0 for v in report["task_scales"]["sigma_node"].values())
+    # 4. scoring rules
+    assert report["scoring_rules"]["primary_contrast"] == ["K", "P"]
+    assert report["scoring_rules"]["descriptive_only"] is True
+    assert report["scoring_rules"]["equivalence_claim"] is False
+    assert report["scoring_rules"]["practical_margin"] == 0.20
+    # 5. roster collisions and configuration/exposure disjointness at N = 364
+    assert report["roster"]["verdict"] == "PASS"
+    assert report["roster"]["n"] == 364 and report["roster"]["starts_per_task"] == 52
+    assert report["roster"]["collisions"] == []
+    assert report["configuration_exposure"]["verdict"] == "PASS"
+    assert report["configuration_exposure"]["unique_configurations"] == 364
+    assert report["configuration_exposure"]["excluded_exposures_checked"] == 1
+
+    # Duplicate configuration or excluded exposure is refused at N = 364.
+    cid0, cid1 = [row["campaign_id"] for row in stage["starts"][:2]]
+    dup = dict(configs)
+    dup[cid1] = dup[cid0]
+    with pytest.raises(R.RosterError):
+        R.check_configuration_exposure_disjointness(stage, dup)
+    with pytest.raises(R.RosterError):
+        R.check_configuration_exposure_disjointness(
+            stage, configs, excluded_config_hashes=[configs[cid0]])
+    with pytest.raises(R.RosterError):
+        R.check_configuration_exposure_disjointness(
+            stage, configs, exposures={cid0: ["confirmation-exposure"]},
+            excluded_exposures=["confirmation-exposure"])
+
+
+def test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint():
+    # The C SGD-DL engineering epoch() raise is not reachable from §4F: no
+    # §4F module imports sgd_dl_restore or defines an epoch/divergence loop.
+    for name in ("b4f_roster.py", "b4f_pins.py", "b4f_analysis.py"):
+        source = (REPO / "r1/c3" / name).read_text()
+        assert "sgd_dl_restore" not in source
+        assert "def epoch(" not in source
+        assert "sgd_dl_pilot" not in source
+    # On the §4F analysis path a non-finite audit gain is an invalid/missing
+    # endpoint (no epoch raise): the planned complete-pair interpretation is blocked.
+    roster = R.build_roster(14)
+    scales = R.load_task_scales(REPO / CONSTANTS_REL)
+    audits = _audits(roster, scales["sigma_node"], include_traces=False)
+    audits["starts"][0]["arms"]["K"]["audit_raw_gains"][0] = float("nan")
+    out = A.analyze(audits, roster, _scoring(), scales)
+    assert out["status"] == "MISSING_PRIMARY"
+    assert out["missingness"]["by_arm"]["K"] == 1
+    assert out["primary_contrast"]["estimable"] is False
+
+
 def test_compute_n_formula_and_redesign_stop():
     assert R.compute_n(0.1787)["n"] == 329
     assert R.compute_n(0.1787)["per_task"] == 47
@@ -206,10 +343,11 @@ def _pin_fixture(tmp_path, monkeypatch):
     list_path = durable / "clientdeps.sha256"
     list_path.write_text("dep-one\n")
     (durable / "clientdeps").mkdir()
-    roster = R.build_roster(c=4.0)
-    assert roster["n"] == 14
+    roster = R.build_stage_roster()
+    assert roster["n"] == R.FROZEN_N == 364
     roster_path = tmp_path / "roster.json"
-    _write_json(roster_path, roster)
+    roster_path.write_bytes(R.canonical_roster_bytes(roster))
+    assert _sha(roster_path.read_bytes()) == R.FROZEN_ROSTER_FILE_SHA256
     refits_path = tmp_path / "refits.json"
     _write_json(refits_path, _refits())
     env = {
@@ -243,8 +381,8 @@ def _pin_fixture(tmp_path, monkeypatch):
     limits = {
         "gpu_hours_engineering": 1.0, "gpu_hours_refits": 1.0,
         "gpu_hours_campaigns": 20.0, "audit_cpu_hours": 2.0,
-        "charged_runs": 20 * 4 * 14, "manager_requests": 80 * 4 * 14,
-        "audit_fits": 50 * 14, "max_attempts": 2, "manager_request_timeout_s": 600.0,
+        "charged_runs": 20 * 4 * 364, "manager_requests": 80 * 4 * 364,
+        "audit_fits": 50 * 364, "max_attempts": 2, "manager_request_timeout_s": 600.0,
     }
     limits_path = tmp_path / "limits.json"
     _write_json(limits_path, limits)
@@ -273,11 +411,14 @@ def test_pin_builder_binds_four_arms_and_first_start(tmp_path, monkeypatch):
         tmp_path, monkeypatch)
     full, first, summary = P.build_pins(roster_path, env_path, refits_path, limits_path, roots_path)
     assert full["schema"] == P.PIN_SCHEMA
-    assert len(full["admissible_campaign_ids"]) == 4 * 14
+    assert len(full["admissible_campaign_ids"]) == 4 * 364
     assert len(first["admissible_campaign_ids"]) == 4
     assert full["first_start_campaign_ids"] == first["admissible_campaign_ids"]
-    assert full["limits"]["audit_fits"] == 700
+    assert full["limits"]["audit_fits"] == 18200
     assert first["limits"]["audit_fits"] == 50
+    assert full["stage_record_binding"]["verdict"] == "PASS"
+    assert full["stage_record_binding"]["n"] == 364
+    assert full["stage_record_binding"]["roster_file_sha256"] == R.FROZEN_ROSTER_FILE_SHA256
     assert set(full["arms"]) == set(R.ARMS)
     assert full["locked_refits"]["K"]["learning_rate"] == 1e-4
     assert full["locked_refits"]["P"]["learning_rate"] == 3e-5
@@ -310,6 +451,13 @@ def test_pin_builder_binds_four_arms_and_first_start(tmp_path, monkeypatch):
     _write_json(bad_roots_path, bad_roots)
     with pytest.raises(P.PinBuildError):
         P.build_pins(roster_path, env_path, refits_path, limits_path, bad_roots_path)
+    # A non-stage roster (N != 364) is refused by the production pin builder.
+    small_roster = R.build_roster(c=4.0)
+    assert small_roster["n"] == 14
+    small_path = tmp_path / "small_roster.json"
+    small_path.write_bytes(R.canonical_roster_bytes(small_roster))
+    with pytest.raises(P.PinBuildError):
+        P.build_pins(small_path, env_path, refits_path, limits_path, roots_path)
 
 
 def _audits(roster, sigma, *, missing_k=False, include_traces=True):

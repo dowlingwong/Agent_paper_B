@@ -83,6 +83,27 @@ LADDER_RULE = "every_valid_proposal_once_no_verify_no_forecast"
 X_RULE = "same_rule_layer_verification_caps_no_current_edit"
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 
+# Frozen stage binding from Compute -75 addendum 24 (§4F stage record draft,
+# reports/20261219-4f-stage-record/pins.json @ e75921e4d, "frozen" block).
+# N is a constant here, checked against that stage record, not a free
+# parameter of the stage path.
+FROZEN_STAGE_RECORD = "reports/20261219-4f-stage-record/pins.json"
+FROZEN_N = 364
+FROZEN_STARTS_PER_TASK = 52
+FROZEN_QUALIFIED_C_GPU_HOURS = 0.056427638043637596
+FROZEN_CAMPAIGNS = 1456
+FROZEN_AUDIT_FITS = 18200
+FROZEN_START_BLOCK = (11_300_001, 11_300_364)
+FROZEN_AUDIT_BLOCK = (11_400_001, 11_403_640)
+FROZEN_ROSTER_SEED = 20261219
+FROZEN_ROSTER_SHA256 = "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c"
+FROZEN_ROSTER_FILE_SHA256 = "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6"
+FROZEN_ROSTER_BYTES = 87741
+FROZEN_FIRST_START = "digits_mlp__s11300001"
+FROZEN_FIRST_ARM_ORDER = ("P", "K", "X", "L")
+FROZEN_LAST_START = "tabular_mlp__s11300364"
+FROZEN_LAST_ARM_ORDER = ("L", "K", "X", "P")
+
 
 class RosterError(ValueError):
     """A §4F roster, refit, policy or preflight check failed."""
@@ -242,6 +263,116 @@ def validate_n(n: Any) -> int:
     if n % N_TASKS != 0:
         raise RosterError(f"N must be divisible by {N_TASKS} for equal starts per task, got {n}")
     return int(n)
+
+
+def canonical_roster_bytes(roster: Mapping[str, Any]) -> bytes:
+    """Canonical compact roster file bytes (sorted keys, final newline)."""
+    return (
+        json.dumps(roster, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
+    ).encode("utf-8")
+
+
+def canonical_roster_file_sha256(roster: Mapping[str, Any]) -> str:
+    return hashlib.sha256(canonical_roster_bytes(roster)).hexdigest()
+
+
+def check_stage_record_binding(
+        roster: Mapping[str, Any],
+        stage_record: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Check the roster against the frozen §4F stage record (N = 364).
+
+    ``stage_record`` may be the full ``pins.json`` document or its ``frozen``
+    block.  With no argument the built-in published constants are checked.
+    """
+    report = check_roster(roster)
+    if roster.get("n") != FROZEN_N:
+        raise RosterError(f"stage roster must bind N={FROZEN_N}, got {roster.get('n')!r}")
+    if roster.get("starts_per_task") != FROZEN_STARTS_PER_TASK:
+        raise RosterError(f"stage roster must have {FROZEN_STARTS_PER_TASK} starts per task")
+    if roster.get("seed") != FROZEN_ROSTER_SEED or FROZEN_ROSTER_SEED != ROSTER_SEED:
+        raise RosterError(f"stage roster seed must be {FROZEN_ROSTER_SEED}")
+    if roster.get("qualified_c_gpu_hours") is None or not math.isclose(
+            float(roster["qualified_c_gpu_hours"]), FROZEN_QUALIFIED_C_GPU_HOURS,
+            rel_tol=0.0, abs_tol=1e-18):
+        raise RosterError("stage roster must freeze the qualified r4 cost c")
+    formula = compute_n(FROZEN_QUALIFIED_C_GPU_HOURS)
+    if formula["needs_redesign"] or formula["n"] != FROZEN_N or \
+            formula["per_task"] != FROZEN_STARTS_PER_TASK:
+        raise RosterError("frozen r4 cost no longer gives the stage N=364")
+    if roster.get("reserved_start_block") != list(FROZEN_START_BLOCK):
+        raise RosterError("stage roster reserved_start_block differs from the stage record")
+    if roster.get("reserved_audit_block") != list(FROZEN_AUDIT_BLOCK):
+        raise RosterError("stage roster reserved_audit_block differs from the stage record")
+    if roster.get("start_block") != list(FROZEN_START_BLOCK):
+        raise RosterError("stage roster start_block differs from the stage record")
+    if roster.get("audit_block") != list(FROZEN_AUDIT_BLOCK):
+        raise RosterError("stage roster audit_block differs from the stage record")
+    if roster.get("roster_sha256") != FROZEN_ROSTER_SHA256:
+        raise RosterError("stage roster_sha256 differs from the stage record")
+    raw = canonical_roster_bytes(roster)
+    if len(raw) != FROZEN_ROSTER_BYTES:
+        raise RosterError(f"stage roster file is {len(raw)} bytes, expected {FROZEN_ROSTER_BYTES}")
+    file_sha = hashlib.sha256(raw).hexdigest()
+    if file_sha != FROZEN_ROSTER_FILE_SHA256:
+        raise RosterError("stage roster file sha256 differs from the stage record")
+    first, last = roster["starts"][0], roster["starts"][-1]
+    if first.get("campaign_id") != FROZEN_FIRST_START or \
+            tuple(first.get("arm_order", ())) != FROZEN_FIRST_ARM_ORDER:
+        raise RosterError("first stage start differs from the stage record")
+    if last.get("campaign_id") != FROZEN_LAST_START or \
+            tuple(last.get("arm_order", ())) != FROZEN_LAST_ARM_ORDER:
+        raise RosterError("last stage start differs from the stage record")
+    if stage_record is not None:
+        if not isinstance(stage_record, Mapping):
+            raise RosterError("stage_record must be a mapping")
+        frozen = stage_record.get("frozen", stage_record)
+        if not isinstance(frozen, Mapping):
+            raise RosterError("stage_record.frozen must be a mapping")
+        expected = {
+            "n": FROZEN_N,
+            "starts_per_task": FROZEN_STARTS_PER_TASK,
+            "c_gpu_hours_per_campaign": FROZEN_QUALIFIED_C_GPU_HOURS,
+            "campaigns": FROZEN_CAMPAIGNS,
+            "audit_fits": FROZEN_AUDIT_FITS,
+            "roster_sha256": FROZEN_ROSTER_SHA256,
+            "roster_file_sha256": FROZEN_ROSTER_FILE_SHA256,
+            "reserved_start_block": list(FROZEN_START_BLOCK),
+            "reserved_audit_block": list(FROZEN_AUDIT_BLOCK),
+            "start_block": list(FROZEN_START_BLOCK),
+            "audit_block": list(FROZEN_AUDIT_BLOCK),
+            "roster_seed": FROZEN_ROSTER_SEED,
+        }
+        for key, value in expected.items():
+            if key not in frozen:
+                raise RosterError(f"stage record lacks frozen.{key}")
+            actual = frozen[key]
+            if isinstance(value, float):
+                if not _finite(actual) or not math.isclose(
+                        float(actual), value, rel_tol=0.0, abs_tol=1e-18):
+                    raise RosterError(f"stage record frozen.{key} differs from the frozen constant")
+            elif actual != value:
+                raise RosterError(f"stage record frozen.{key} differs from the frozen constant")
+    return {
+        "verdict": "PASS",
+        "n": FROZEN_N,
+        "starts_per_task": FROZEN_STARTS_PER_TASK,
+        "campaigns": FROZEN_CAMPAIGNS,
+        "audit_fits": FROZEN_AUDIT_FITS,
+        "roster_sha256": FROZEN_ROSTER_SHA256,
+        "roster_file_sha256": FROZEN_ROSTER_FILE_SHA256,
+        "roster_file_bytes": FROZEN_ROSTER_BYTES,
+        "start_block": list(FROZEN_START_BLOCK),
+        "audit_block": list(FROZEN_AUDIT_BLOCK),
+        "registries_checked": report["registries_checked"],
+        "stage_record_checked": stage_record is not None,
+    }
+
+
+def build_stage_roster() -> dict[str, Any]:
+    """Build and validate the one frozen §4F stage roster (N = 364)."""
+    roster = build_roster(FROZEN_N, c=FROZEN_QUALIFIED_C_GPU_HOURS, seed=FROZEN_ROSTER_SEED)
+    check_stage_record_binding(roster)
+    return roster
 
 
 def build_roster(n: int | None = None, *, c: float | None = None,
@@ -782,11 +913,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--c", type=float, default=None,
                         help="qualified summed GPU-hours per campaign (sets N)")
     parser.add_argument("--seed", type=int, default=ROSTER_SEED)
+    parser.add_argument("--stage-record", type=Path, default=None,
+                        help="optional §4F stage-record pins.json to check the frozen binding against")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        roster = build_roster(args.n, c=args.c, seed=args.seed)
-        raw = (json.dumps(roster, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
+        stage_record = None
+        stage_requested = args.n is None and args.c is None
+        if args.stage_record is not None:
+            raw_record = args.stage_record.read_bytes()
+            stage_record = json.loads(raw_record)
+        if stage_requested:
+            if args.seed != FROZEN_ROSTER_SEED:
+                raise RosterError(f"stage roster seed is frozen at {FROZEN_ROSTER_SEED}")
+            roster = build_stage_roster()
+            binding = check_stage_record_binding(roster, stage_record)
+        else:
+            roster = build_roster(args.n, c=args.c, seed=args.seed)
+            binding = None
+        raw = canonical_roster_bytes(roster)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(args.out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         try:
@@ -802,8 +947,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         "out": str(args.out), "n": roster["n"],
         "roster_sha256": roster["roster_sha256"],
         "file_sha256": hashlib.sha256(raw).hexdigest(),
+        "file_bytes": len(raw),
         "starts_per_task": roster["starts_per_task"],
         "start_block": roster["start_block"], "audit_block": roster["audit_block"],
+        "stage_binding": binding,
         "verdict": report["verdict"], "registries_checked": report["registries_checked"],
     }, sort_keys=True))
     return 0

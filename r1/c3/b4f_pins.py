@@ -284,7 +284,8 @@ def _storage_doc(roots: Mapping[str, Any], full_limits: Mapping[str, Any],
 
 
 def build_pins(roster_path: Path, environment_path: Path, refits_path: Path,
-               limits_path: Path, roots_path: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+               limits_path: Path, roots_path: Path, *,
+               stage_record_path: Path | None = None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     """Return the full and first-start §4F pin documents plus a compact summary."""
     roster_file_sha = A4P._sha256_file(roster_path)
     roster = _read_json(roster_path, "roster")
@@ -292,6 +293,15 @@ def build_pins(roster_path: Path, environment_path: Path, refits_path: Path,
         roster_report = R.check_roster(roster)
     except R.RosterError as exc:
         raise PinBuildError(str(exc)) from exc
+    stage_record = _read_json(stage_record_path, "stage_record") if stage_record_path is not None else None
+    try:
+        stage_binding = R.check_stage_record_binding(roster, stage_record)
+    except R.RosterError as exc:
+        raise PinBuildError(str(exc)) from exc
+    if roster_file_sha != R.FROZEN_ROSTER_FILE_SHA256:
+        raise PinBuildError(
+            f"roster file sha256 {roster_file_sha} differs from the frozen stage roster file "
+            f"{R.FROZEN_ROSTER_FILE_SHA256}")
     n = roster_report["n"]
     if "qualified_c_gpu_hours" not in roster or "n_formula" not in roster:
         raise PinBuildError(
@@ -392,6 +402,7 @@ def build_pins(roster_path: Path, environment_path: Path, refits_path: Path,
             "refit_lineage": refit_report["lineage"],
             "task_scales": scales,
             "scoring_rules": scoring,
+            "stage_record_binding": copy.deepcopy(stage_binding),
             "runtime": copy.deepcopy(dict(env["runtime"])),
             "memory": copy.deepcopy(dict(env["memory"])),
             "cpu_affinity": env["cpu_affinity"],
@@ -425,6 +436,7 @@ def build_pins(roster_path: Path, environment_path: Path, refits_path: Path,
         "schema": "paperb_b4f_pin_build_summary/v1",
         "roster_sha256": roster["roster_sha256"],
         "roster_file_sha256": roster_file_sha,
+        "stage_binding": stage_binding,
         "refits_sha256": refits_file_sha,
         "n": n,
         "campaigns": campaigns_total,
@@ -449,13 +461,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--refits", type=Path, required=True)
     parser.add_argument("--limits", type=Path, required=True)
     parser.add_argument("--roots", type=Path, required=True)
+    parser.add_argument("--stage-record", type=Path, default=None)
     parser.add_argument("--out-full", type=Path, required=True)
     parser.add_argument("--out-first-start", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         A4P._check_outputs_new(args.out_full, args.out_first_start)
         full_doc, first_doc, summary = build_pins(
-            args.roster, args.environment, args.refits, args.limits, args.roots)
+            args.roster, args.environment, args.refits, args.limits, args.roots,
+            stage_record_path=args.stage_record)
         full_sha = A4P._write_exclusive(args.out_full, full_doc)
         first_sha = A4P._write_exclusive(args.out_first_start, first_doc)
     except (A4P.PinBuildError, OSError, ValueError) as exc:
