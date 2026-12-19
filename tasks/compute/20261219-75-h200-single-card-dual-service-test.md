@@ -799,3 +799,46 @@ Quote file:line and sha256. If any invariant does not hold, say so plainly and p
 4. **The 1.0 GPU-h per-start guard amendment**, written but not applied: every enforcement point and ledger binding it touches, with file:line.
 5. **Every remaining owner decision before launch**, listed plainly. §4A staging admission stays held until the relay closes.
 6. If the arithmetic does not fit within 7.146, say so plainly. Do not round down, and do not assume anything.
+
+## Addendum 47 · 20:44 CET 19 Dec 2026 · OWNER: §4F lane moves to Ada GPUs (start setup now, in parallel with addendum 45)
+
+**Owner decision, 19 Dec 2026 20:42 CET** (`.work-edits/paperbc-flow/coordinator.alerts` and `compute.alerts`; local only, and the jump details must **never** be published). The owner approves:
+- the Ada hardware change;
+- an independent runtime setup on Ada `/data1`;
+- direct parallel execution on **up to four completely idle GPUs among 4–7** after validation.
+
+This supersedes the hardware hold and the TASL-only placement for §4F and D.3c. **No further owner launch confirmation is needed for validated work inside the existing allowances**, but Science ACCEPT, PLAN and the technical checks still apply.
+
+**Access and storage.**
+- Use only the Mac wrapper `.work-edits/paperbc-flow/ada-ssh '<cmd>'`, or the equivalent route and `rsync` given in `compute.alerts`.
+- Write only under the new private remote root named in `compute.alerts`, which already holds the `b4f`, `d3c` and `shared` lock dirs. Do not write to `/ceph` or `/work`.
+- Reuse verified artefacts read-only, and copy them with hash verification.
+- Do not copy credentials, and do not write route details into any report.
+
+**What the Coordinator checked at 20:44 (one read-only call).**
+- The host is `ucrtasl`, with 8 × **NVIDIA RTX 6000 Ada Generation, 48 GB**.
+- GPUs 4–7 show 5 MiB used and 0 % utilisation.
+- GPUs 0–3 are busy with other users' work: never touch them.
+- `Linger=yes` for the remote user.
+- `/data1` has 540 GB free, 92 % used, on a shared disk: budget your bytes and keep a cushion.
+
+**Rules for the GPUs.**
+- Immediately before any start, recheck every physical GPU UUID, every user's processes, the memory and the leases.
+- Use only cards that are completely idle. Suggested split: **4–5 for §4F, 6–7 for D.3c**, with separate reservations and services.
+- Set `CUDA_VISIBLE_DEVICES` (by UUID) before **any** CUDA import, child processes included.
+- Verify the exclusion and monitor for contention. If a card is claimed, defer that lane, or safely release only our own work. **Never touch another user's process.**
+
+**Unchanged.** §4A (pair, relay, storage, network, monitoring) and all other jobs are protected. There is no DeepThought spool exception and no shared-service use. Every scientific condition, run limit, STOP rule and single-use restriction stays. Validate each lane independently, and dispatch each when it is ready, without waiting for the other. Report the first real setup and validation statuses, and any binding blocker, promptly.
+
+**§4F-specific requirements.**
+- **Budget.** The total engineering cap is **7.146 GPU-h, including the 0.84 spent**, and it does not grow. Keep the qualification **serial** within §4F. Production 260, refit 2 and audit 48 CPU-h are unchanged. Do not assume a four-way speedup.
+- **Requalify on Ada.** That means timing, equivalence to the reviewed deployment, pins, isolation, recovery, release and data integrity. **The c must be measured on the hardware the production will use.** The A100 timing and the A100 HTCondor termination proofs do not transfer.
+- **Rework protocol r2 for Ada.** The termination is no longer an HTCondor hold. Use a host-side hard bound with `Linger=yes`: a `systemd-run --user --scope` with `RuntimeMaxSec`, plus GPU-process cleanup on our own leased UUIDs only. Rebuild the ledger and the per-start guard within the validated existing bounds: W, R and T stay at or below 5,675 s per job, and everything stays inside 7.146.
+- **Steps, now.**
+  1. Build the environment on Ada under the `b4f` root.
+  2. Copy and hash-verify the model weights and support files, about 29.2 GB.
+  3. Check the image, binary and model hashes and the llama.cpp build for this GPU.
+  4. Run the CPU tests on the Ada host.
+  5. Produce an Ada qualification protocol, r3, which the Coordinator sends to Science.
+
+  Only after Science ACCEPT, PLAN and technical acceptance: the short rehearsal, then the four serial qualification jobs.

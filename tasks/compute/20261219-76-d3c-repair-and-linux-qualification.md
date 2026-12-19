@@ -236,3 +236,42 @@ Compute acknowledged the notice on -63 at 99dea2944. It applies here too. Latest
 - For §4F, put the peak staging location and its byte count for the cost qualification, and for production, in the plan. The 29.16 GB r4 bundle must not land on `/home/dwong` or `/work/dwong`.
 
 No deletion, move, re-link, host setting, spending or restart is authorised by this notice. Keep independent work going.
+
+## Addendum 19 · 20:44 CET 19 Dec 2026 · OWNER: D.3c lane moves to Ada GPUs (start setup now)
+
+**Owner decision, 19 Dec 2026 20:42 CET** (`.work-edits/paperbc-flow/coordinator.alerts` and `compute.alerts`; local only, and the jump details must **never** be published). The owner approves:
+- the Ada hardware change;
+- an independent runtime setup on Ada `/data1`;
+- direct parallel execution on **up to four completely idle GPUs among 4–7** after validation.
+
+This supersedes the hardware hold and the TASL-only placement for §4F and D.3c. **No further owner launch confirmation is needed for validated work inside the existing allowances**, but Science ACCEPT, PLAN and the technical checks still apply.
+
+**Access and storage.**
+- Use only the Mac wrapper `.work-edits/paperbc-flow/ada-ssh '<cmd>'`, or the equivalent route and `rsync` given in `compute.alerts`.
+- Write only under the new private remote root named in `compute.alerts`, which already holds the `b4f`, `d3c` and `shared` lock dirs. Do not write to `/ceph` or `/work`.
+- Reuse verified artefacts read-only, and copy them with hash verification.
+- Do not copy credentials, and do not write route details into any report.
+
+**What the Coordinator checked at 20:44 (one read-only call).**
+- The host is `ucrtasl`, with 8 × **NVIDIA RTX 6000 Ada Generation, 48 GB**.
+- GPUs 4–7 show 5 MiB used and 0 % utilisation.
+- GPUs 0–3 are busy with other users' work: never touch them.
+- `Linger=yes` for the remote user.
+- `/data1` has 540 GB free, 92 % used, on a shared disk: budget your bytes and keep a cushion.
+
+**Rules for the GPUs.**
+- Immediately before any start, recheck every physical GPU UUID, every user's processes, the memory and the leases.
+- Use only cards that are completely idle. Suggested split: **4–5 for §4F, 6–7 for D.3c**, with separate reservations and services.
+- Set `CUDA_VISIBLE_DEVICES` (by UUID) before **any** CUDA import, child processes included.
+- Verify the exclusion and monitor for contention. If a card is claimed, defer that lane, or safely release only our own work. **Never touch another user's process.**
+
+**Unchanged.** §4A (pair, relay, storage, network, monitoring) and all other jobs are protected. There is no DeepThought spool exception and no shared-service use. Every scientific condition, run limit, STOP rule and single-use restriction stays. Validate each lane independently, and dispatch each when it is ready, without waiting for the other. Report the first real setup and validation statuses, and any binding blocker, promptly.
+
+**D.3c-specific requirements.**
+- **Budget.** D.3c keeps its own independent cap, unchanged.
+- **The hold in addendum 18 is lifted for Ada.** `Linger=yes` on Ada makes the cgroup design possible with **no host change**. Implement the joint-root-cause fix:
+  - `systemd-run --user --scope -p RuntimeMaxSec=...` as the **only** whole-tree hard limit;
+  - at the deadline, a second layer kills only the processes on **our own leased GPU UUIDs** that `nvidia-smi --query-compute-apps` reports, and only if they are in our scope or owned by our user;
+  - Local -80 addendum 7's five R8-1 findings closed on this path: non-dumpable workers, tag escape, a dead reaper, Linger, and the stop grace.
+- **Requalify on Ada.** That means timing, equivalence, pins, isolation, recovery, release and data integrity. Build the environment under the `d3c` root, and copy and hash-verify the inputs.
+- **Then:** Local re-checks the hard limit on the Ada path. The Coordinator sends the stage to Science, then PLAN. Launch on 6–7 only after validation.
