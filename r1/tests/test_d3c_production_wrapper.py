@@ -718,13 +718,13 @@ def test_wrapper_spawns_driver_with_host_hard_limit_prefix(tmp_path, monkeypatch
     wrapper = W.Wrapper(args)
     wrapper._request_release = lambda reason: True
     assert wrapper.run() == 0
-    assert spawned[0][:6] == ["systemd-run", "--user", "--scope", "-p",
-                              "RuntimeMaxSec=8440.211", "--"]
-    assert spawned[0][6:] == [sys.executable, str(tmp_path / "driver.py"), "--runtime",
+    assert spawned[0][:5] == ["/usr/bin/systemd-run", "--user", "--scope", "-p",
+                              "RuntimeMaxSec=8380s"]
+    assert spawned[0][-4:] == [sys.executable, str(tmp_path / "driver.py"), "--runtime",
                               str(runtime_path)]
 
 
-def test_wrapper_uses_declared_reaper_implementation(tmp_path, monkeypatch):
+def test_wrapper_refuses_declared_reaper_implementation(tmp_path, monkeypatch):
     import io
     token_file = tmp_path / "token"
     token_file.write_text(TOKEN + "\n", encoding="utf-8")
@@ -762,8 +762,5 @@ def test_wrapper_uses_declared_reaper_implementation(tmp_path, monkeypatch):
     monkeypatch.setattr(W, "close_inherited_fds", lambda: [])
     wrapper = W.Wrapper(args)
     wrapper._request_release = lambda reason: True
-    assert wrapper.run() == 0
-    assert "host_hard_limit_reaper.py" in " ".join(spawned[0])
-    assert "--seconds" in spawned[0] and "8440.211" in spawned[0]
-    assert wrapper.host_reaper_pid is None
-
+    assert wrapper.run() == 2
+    assert spawned == []

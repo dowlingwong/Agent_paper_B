@@ -18,7 +18,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import shutil
 import sys
 import threading
 import time
@@ -27,6 +26,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 from r1.c3 import bc_lease_guard as BG
+from r1.c3 import d3c_scope as scope
 
 CAP_GPU_H = 128.0
 STARTS_TOTAL = 36
@@ -125,40 +125,29 @@ def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
     tmp.replace(path)
 
 
-HOST_HARD_LIMIT_IMPLEMENTATIONS = frozenset({"systemd-run", "reaper"})
+HOST_HARD_LIMIT_IMPLEMENTATIONS = frozenset({"systemd-run"})
 HOST_HARD_LIMIT_CONFIG_KEYS = frozenset({"implementation", "seconds_per_host"})
-HOST_HARD_LIMIT_REAPER = Path(__file__).with_name("host_hard_limit_reaper.py")
 HOST_HARD_LIMIT_LAUNCHERS = frozenset({"timeout", "systemd-run"})
 
 
 def default_host_hard_limit_implementation() -> str:
-    """Prefer the user systemd cgroup scope; fall back to the tag reaper."""
-    return "systemd-run" if shutil.which("systemd-run") else "reaper"
+    return "systemd-run"
 
 
-def host_hard_limit_argv(argv, *, implementation: str | None = None):
-    """Wrap the GPU process in a host-side limit independent of our callbacks.
-
-    ``systemd-run --user --scope -p RuntimeMaxSec=...`` puts the driver in a
-    transient user scope that ends every process left in it, including
-    processes started in a new session.  ``reaper`` is the fallback when no
-    user systemd manager is available (and also covers descendants that move to
-    a sibling cgroup): it tags the whole process tree and kills every process
-    carrying the tag at the deadline.  The wall limit is U_max/BOTH_HOSTS + 60 s
-    reserve per host (both hosts together U_max + H = 16880.4213 card-seconds).
-    """
-    argv = [str(x) for x in argv]
-    if not argv:
-        raise ValueError("a non-empty GPU command is required")
-    if implementation is None:
-        implementation = default_host_hard_limit_implementation()
-    if implementation == "systemd-run":
-        return ["systemd-run", "--user", "--scope", "-p",
-                f"RuntimeMaxSec={HOST_HARD_LIMIT_S:.3f}", "--", *argv]
-    if implementation == "reaper":
-        return [sys.executable, str(HOST_HARD_LIMIT_REAPER),
-                "--seconds", f"{HOST_HARD_LIMIT_S:.3f}", "--", *argv]
-    raise ValueError(f"unknown host hard-limit implementation {implementation!r}")
+def host_hard_limit_argv(argv, *, implementation: str | None = None, unit=None):
+    """Use one transient scope and keep escalation inside the charged reserve."""
+    if implementation not in (None, "systemd-run") or not argv:
+        raise ValueError("systemd-run and a non-empty GPU command are required")
+    if is_prewrapped_host_limit_argv(argv):
+        raise ValueError("host limit must not be prewrapped")
+    unit = unit or f"pbc-d3c-{os.urandom(16).hex()}.scope"
+    if not scope.UNIT.fullmatch(unit):
+        raise ValueError("invalid job scope")
+    return ["/usr/bin/systemd-run", "--user", "--scope", "-p",
+            f"RuntimeMaxSec={scope.RUNTIME}s", "-p", f"TimeoutStopSec={scope.GRACE}s",
+            "-p", "KillMode=control-group", "-p", "SendSIGKILL=yes",
+            "--unit=" + unit, "--", sys.executable, "-I", "-B", str(Path(scope.__file__).resolve()),
+            unit, *map(str, argv)]
 
 
 def _env_launcher_index(argv: Sequence[str]) -> int | None:
@@ -197,6 +186,9 @@ def is_prewrapped_host_limit_argv(argv: Sequence[str]) -> bool:
     """
     if not isinstance(argv, Sequence) or isinstance(argv, (str, bytes)) or not argv:
         return False
+    if os.path.basename(str(argv[0])) == "env" and any(
+            str(arg).startswith(("-S", "--split-string")) for arg in argv[1:]):
+        return True
     index = _env_launcher_index(argv)
     if index is None or index >= len(argv):
         return False

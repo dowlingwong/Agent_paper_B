@@ -4838,8 +4838,9 @@ def test_production_r8_process_sidecar_spawns_with_host_limit_and_refuses_bare(t
     monkeypatch.setattr(S.subprocess, "Popen", fake_popen)
     sidecar = S.ProcessSidecar(runtime, SimpleNamespace(digest="a" * 64))
     sidecar.start()
-    assert calls == [["systemd-run", "--user", "--scope", "-p",
-                      "RuntimeMaxSec=8440.211", "--", *command]]
+    assert len(calls) == 1 and calls[0][-2:] == command
+    assert calls[0][:5] == ["/usr/bin/systemd-run", "--user", "--scope", "-p",
+                            "RuntimeMaxSec=8380s"]
     bare = dict(runtime)
     bare.pop("host_hard_limit")
     calls.clear()
@@ -4848,8 +4849,9 @@ def test_production_r8_process_sidecar_spawns_with_host_limit_and_refuses_bare(t
     assert calls == []
     reaper = dict(runtime)
     reaper["host_hard_limit"] = {"implementation": "reaper", "seconds_per_host": 8440.21065}
-    S.ProcessSidecar(reaper, SimpleNamespace(digest="a" * 64)).start()
-    assert calls[-1][-2:] == command and "--seconds" in calls[-1]
+    with pytest.raises(S.SmokeStop, match="host_hard_limit"):
+        S.ProcessSidecar(reaper, SimpleNamespace(digest="a" * 64)).start()
+    assert not calls
     for wrapped in (["/usr/bin/timeout", "x"], ["env", "timeout", "x"],
                     ["/usr/bin/env", "A=1", "systemd-run", "x"]):
         prewrapped = dict(runtime)

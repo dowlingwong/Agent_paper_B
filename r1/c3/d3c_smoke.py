@@ -1294,19 +1294,32 @@ class ProcessSidecar:
         except ValueError as exc:
             raise SmokeStop(
                 f"refusing to launch a bare GPU sidecar argv without a host_hard_limit binding: {exc}") from exc
-        limited_command = B.host_hard_limit_argv(
-            command, implementation=host_limit["implementation"])
+        from r1.c3 import d3c_scope as scope
+        unit = os.environ.get("PBC_D3C_SCOPE")
+        env = {**os.environ, **self.runtime.get("sidecar_env", {})}
+        if unit:
+            active = scope.verified(unit)
+            if (active["cgroup"] != scope.proc_identity(os.getpid())["cgroup"]
+                    or any(env.get(k) != os.environ.get(k) for k in (
+                        "PBC_D3C_SCOPE", "PBC_D3C_RUN_DIR", "CUDA_VISIBLE_DEVICES"))):
+                raise SmokeStop("sidecar must inherit the verified driver scope and GPU")
+            limited_command = command
+        else:
+            limited_command = B.host_hard_limit_argv(command, implementation=host_limit["implementation"])
+            self.standalone_unit = limited_command[-len(command)-1]
         _assert_port_free(self.runtime["sidecar_url"])
         if self.log_path is not None:
             self.log_handle = self.log_path.open("xb")
         try:
             self.process = subprocess.Popen(
                 limited_command, cwd=self.runtime.get("sidecar_cwd"),
-                env={**os.environ, **self.runtime.get("sidecar_env", {})},
+                env=env,
                 stdout=self.log_handle if self.log_handle is not None else None,
                 stderr=subprocess.STDOUT if self.log_handle is not None else None,
                 preexec_fn=_set_pdeathsig if sys.platform.startswith("linux") else None,
             )
+            if unit:
+                self.owned_child = scope.OwnedChild(self.process, unit, "sidecar")
         except BaseException:
             if self.log_handle is not None:
                 self.log_handle.close()
@@ -1328,7 +1341,11 @@ class ProcessSidecar:
         if self.process is None:
             return
         if self.process.poll() is None:
-            self.process.send_signal(signal.SIGINT)
+            from r1.c3 import d3c_scope as scope
+            if hasattr(self, "standalone_unit"):
+                scope.stop_scope(self.standalone_unit)
+            else:
+                self.owned_child.send(signal.SIGINT)
         rc = self.process.wait()
         if self.log_handle is not None:
             self.log_handle.close()

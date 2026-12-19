@@ -47,8 +47,7 @@ if str(_REPO_ROOT) not in sys.path:
 from r1.c3 import d3c_budget as _B
 from r1.c3.d3c_budget import HOST_HARD_LIMIT_S, host_hard_limit_argv
 
-REAPER_SCRIPT = _REPO_ROOT / "r1/c3/host_hard_limit_reaper.py"
-HOST_TAG_ENV = "PBC_HOST_HARD_LIMIT_TAG"
+from r1.c3 import d3c_scope as scope
 DEFAULT_TOKEN_ENV = "D3C_WATCHDOG_TOKEN"
 MAX_HEARTBEAT_INTERVAL_S = 5.0
 MAX_HEARTBEAT_TIMEOUT_S = 5.0
@@ -172,7 +171,7 @@ class Wrapper:
         self.last_identity_check = 0.0
         self.token_env = args.token_env
         self.events: list[str] = []
-        self.host_reaper_pid: int | None = None
+        self.scope_unit = f"pbc-d3c-{os.urandom(16).hex()}.scope"
         self.host_hard_limit: dict[str, object] | None = None
 
     def _declared_host_hard_limit(self) -> dict[str, object]:
@@ -187,49 +186,6 @@ class Wrapper:
         if not isinstance(payload, Mapping):
             raise ValueError("runtime JSON must contain an object with host_hard_limit")
         return _B.validate_host_hard_limit_config(payload.get("host_hard_limit"))
-
-    def _start_host_sweeper(self, tag: str, seconds: float) -> int:
-        env = dict(os.environ)
-        argv = [
-            sys.executable, str(REAPER_SCRIPT),
-            "--sweep-tag", tag,
-            "--seconds", f"{seconds:.3f}",
-            "--parent-pid", str(os.getpid()),
-            "--grace", "5",
-        ]
-        pid = os.posix_spawn(sys.executable, argv, env)
-        self.host_reaper_pid = int(pid)
-        self.log("HOST_REAPER", pid=pid, tag_env=HOST_TAG_ENV)
-        return int(pid)
-
-    def _stop_host_sweeper(self) -> None:
-        pid = self.host_reaper_pid
-        if not pid:
-            return
-        try:
-            os.kill(pid, signal.SIGTERM)
-        except OSError:
-            pass
-        deadline = time.monotonic() + 4.0
-        while time.monotonic() < deadline:
-            try:
-                reaped, _status = os.waitpid(pid, os.WNOHANG)
-            except ChildProcessError:
-                self.host_reaper_pid = None
-                return
-            if reaped == pid:
-                self.host_reaper_pid = None
-                return
-            time.sleep(0.02)
-        try:
-            os.kill(pid, signal.SIGKILL)
-        except OSError:
-            pass
-        try:
-            os.waitpid(pid, 0)
-        except OSError:
-            pass
-        self.host_reaper_pid = None
 
     def log(self, event: str, **fields: object) -> None:
         now = utc_text()
@@ -389,22 +345,10 @@ class Wrapper:
     def _terminate(self, proc: subprocess.Popen | None, *, grace: float, label: str) -> None:
         if proc is None or proc.poll() is not None:
             return
-        try:
-            proc.terminate()
-        except OSError:
-            return
-        try:
-            proc.wait(timeout=grace)
-        except subprocess.TimeoutExpired:
-            self.log("ALERT", reason=f"{label}_freeze_timeout", pid=proc.pid)
-            try:
-                proc.kill()
-            except OSError:
-                pass
-            try:
-                proc.wait(timeout=3.0)
-            except subprocess.TimeoutExpired:
-                pass
+        if proc is not self.driver:
+            raise RuntimeError("unregistered driver")
+        scope.stop_scope(self.scope_unit)
+        proc.wait(timeout=grace + scope.GRACE)
 
     def _check_identity(self) -> bool:
         if self.driver is None:
@@ -431,7 +375,7 @@ class Wrapper:
         while self.driver.poll() is None:
             if self.stop_requested is not None:
                 try:
-                    self.driver.send_signal(self.stop_requested)
+                    scope.stop_scope(self.scope_unit)
                 except OSError:
                     pass
                 break
@@ -482,16 +426,8 @@ class Wrapper:
         env[self.token_env] = self.token
         driver_argv = host_hard_limit_argv(
             [self.args.driver_python, self.args.driver_script, *self.args.driver_args],
-            implementation=implementation)
-        if implementation == "systemd-run":
-            tag = os.urandom(16).hex()
-            env[HOST_TAG_ENV] = tag
-            try:
-                self._start_host_sweeper(tag, limit_seconds)
-            except OSError as exc:
-                self.log("ERROR", reason="host_sweeper", detail=type(exc).__name__)
-                return 2
-        self.log("START", wrapper_pid=os.getpid(), driver_python=self.args.driver_python,
+            implementation=implementation, unit=self.scope_unit)
+        self.log("START", scope_unit=self.scope_unit, wrapper_pid=os.getpid(), driver_python=self.args.driver_python,
                  driver_script=self.args.driver_script,
                  watchdog_url=self.args.watchdog_url,
                  interval_s=self.args.heartbeat_interval,
@@ -510,19 +446,16 @@ class Wrapper:
         self.wrapper_identity = process_identity(os.getpid())
         if self.wrapper_identity is None:
             self.log("ERROR", reason="wrapper_identity_unavailable")
-            self._stop_host_sweeper()
             return 2
         try:
             self.driver = subprocess.Popen(driver_argv, env=env)
         except OSError as exc:
             self.log("ERROR", reason="driver_spawn", detail=type(exc).__name__)
-            self._stop_host_sweeper()
             return 2
         self.driver_identity = process_identity(self.driver.pid)
         if self.driver_identity is None:
             self.log("ERROR", reason="driver_identity_unavailable", pid=self.driver.pid)
             self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
-            self._stop_host_sweeper()
             self.released_ok = self._request_release("identity_unavailable")
             return 2
         sender_argv = [
@@ -539,6 +472,8 @@ class Wrapper:
         ]
         self.sender = subprocess.Popen(
             sender_argv, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        sender_identity = (scope.OwnedChild(self.sender, self.scope_unit, "sender")
+                           if self.sender.poll() is None else None)
         self.sender_reader = threading.Thread(target=self._read_sender, daemon=True)
         self.sender_reader.start()
         self.log("STARTED", wrapper_pid=os.getpid(), driver_pid=self.driver.pid,
@@ -549,14 +484,13 @@ class Wrapper:
         finally:
             if self.sender is not None and self.sender.poll() is None:
                 try:
-                    self.sender.terminate()
+                    sender_identity.send(signal.SIGTERM)
                     self.sender.wait(timeout=2.0)
                 except (OSError, subprocess.TimeoutExpired):
                     try:
-                        self.sender.kill()
+                        sender_identity.send(signal.SIGKILL)
                     except OSError:
                         pass
-            self._stop_host_sweeper()
             driver_rc = self.driver.returncode if self.driver is not None else None
             reason = self.freeze_reason or (
                 f"signal_{self.stop_requested}" if self.stop_requested is not None
