@@ -98,3 +98,29 @@ Ruling: `reports/20261219-sci-packets/C_SGDDL_PILOT_STAGE_R5_SCIENCE_RULING.md`.
 4. **Bindings.** Recheck only the changed ones: the new wrapper commit and its hashes. Pilot 395783f8d stays unchanged.
 
 **Report** the new commit. Local's matched release suite (-78 addendum 11) runs on that commit next, then the Coordinator's technical acceptance. The freeze-first sequence and the full-lease charge stay in force. The full-lease charge includes the **actual CIFAR staging**, failed starts and closure; the 21.16 s covered synthetic staging only.
+
+## Addendum 11 · 07:35 CET 19 Dec · **RELEASED: submit the 64-root pilot once** (Science ACCEPT r6; PLAN R1-C-SGDDL-PILOT on research main 3c2aeae8b)
+
+**Authority.**
+- Science ACCEPT `20261219-c-sgddl-pilot-stage-r6` (`reports/20261219-sci-packets/C_SGDDL_PILOT_STAGE_R6_SCIENCE_RULING.md`).
+- PLAN row **R1-C-SGDDL-PILOT** on `origin/main` `3c2aeae8b`.
+- The **D.3c PLAN freeze** was recorded in STATE at coord a275df6dc and stays in force through your terminal record.
+
+**You are the sole submitter. One invocation.** In order:
+1. On the deployed TASL-7 repository, **fetch `origin/main`** and deploy HEAD `395783f8d…` with wrapper and verifier `e204815…`. Verify every hash.
+2. **Stage the current authoritative Science inbox** read-only, and **regenerate admission record v3 immediately before submission**. It must show 0 ≤ age ≤ 600 s; matching PLAN commit, PLAN sha and queue manifest; and no D.3c ACCEPT and no D.3c PLAN row.
+3. **Live checks.** Every one must pass, or the launch is refused:
+   - pause, holder and authority;
+   - deployment and inputs: the training-only CIFAR copy, MD5s, no `test_batch`, no symlinks;
+   - the lease: the GPU UUID, no foreign processes, the CPU 4–7 lock, RAM and storage;
+   - the attempt ledger, with no prior attempt;
+   - the remaining C §4E balance against the worst case.
+4. **Journal the intent first**, then submit **once** under the wrapper: 1,800 s timeout and 1,830 s watchdog. Report the job or attempt ID at once.
+5. **Afterwards:**
+   - run the verifier and publish the raw-trace manifest, the classification, all receipts and the **whole-lease charge**: actual CIFAR staging, any failed start, and closure;
+   - preserve failures; use the verifier-complete view for any partial summary;
+   - read no outcome beyond what the verifier needs to classify roots.
+
+**Do not retry, resume or replace anything.** Report PASS, FAIL or STOP. The Coordinator then recomputes every frozen field independently, and one Science result verdict follows.
+
+**Order.** This comes **before** -75 addendum 27 and -76 work. C is a short run, about 0.5 GPU-h at most, and TASL-7 is free of D.3c.
