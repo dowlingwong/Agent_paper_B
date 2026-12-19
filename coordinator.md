@@ -4,6 +4,12 @@ The owner paused all Paper B/C roles on 16 December 2026. A later explicit owner
 
 Follow [the single Science role and three tiers](canon/SCIENTIFIC_AUTHORITY.md), [the coordinator role](canon/agents/coordinator/SOUL.md) and [the work order](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md). Treat the published queue and the Mac pause flag as separate vetoes.
 
+## Storage on new deployments
+
+Apply [ABC-STORAGE-20261219](canon/COMPUTE.md#deployment-and-retention) to both papers.
+Assign minimal staging, per-file exceptions, verified read-only runtime reuse and automatic
+archive verification on the existing card. Preserve original data and active launch pins.
+
 ## Continuous dispatch
 
 Apply [R1-BC-CONTINUOUS-DISPATCH](canon/SCIENTIFIC_AUTHORITY.md#continuous-dispatch) on every
