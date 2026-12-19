@@ -1,0 +1,1042 @@
+{
+ "schema": "paperb_b4f_cost_qualification_plan/v2",
+ "task": "compute/20261219-75 addendum 36 - price Option A (4-task Latin square + verified coverage/allowances) and Option B (all 7 tasks), CPU-only planning; no GPU/launch",
+ "generated_utc": "2026-12-19T15:15:17Z",
+ "base": {
+  "origin_coord_compute": "e1631c710ccc59eaabd1b404a98db8f72951beae",
+  "origin_coord_coordinator": "2555e2d8424e765d070b06be9a0e7fc9aca7f800",
+  "origin_main": "179fbbbdc74118f7d790c5df146dc472debce4d9",
+  "task_card": "tasks/compute/20261219-75-h200-single-card-dual-service-test.md addendum 36 on origin/coord/coordinator 2555e2d8424e765d070b06be9a0e7fc9aca7f800",
+  "science_ruling": "reports/20261219-sci-packets/B4F_COST_QUALIFICATION_R2_SCIENCE_RULING.md",
+  "add35_plan_json": "reports/20261219-75-addendum-35-cost-qualification-plan.json"
+ },
+ "pause_holder": {
+  "paused": false,
+  "enabled": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+  "coordinator_file_matches": true,
+  "tmux_holder_session": "40",
+  "queue": "RUNNING"
+ },
+ "sources": {
+  "task_metadata_harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+  "features_metadata": "r1/c3/features.py NODE_INFO at origin/main 179fbbbdc74118f7d790c5df146dc472debce4d9",
+  "released_development_timing": [
+   "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json",
+   "docs/r1/reports/d3b_final_20261210/r1_d3_outcome_v2.json",
+   "docs/r1/reports/hpo_ref_final_20261211/outcome_table.json"
+  ],
+  "r4_qualification_evidence": "reports/20261219-75-addendum-23-r4-pass/receipt/result.json",
+  "stage_record": "reports/20261219-4f-stage-record/",
+  "protected_or_sealed_reads": "none; no 4A outcome or sealed partition read"
+ },
+ "options": {
+  "A": {
+   "name": "4-task Latin square with verified coverage/allowances",
+   "tasks": [
+    "digits_mlp",
+    "tabular_mlp",
+    "openml_climate",
+    "openml_credit_approval"
+   ],
+   "starts": [
+    {
+     "task": "digits_mlp",
+     "start_id": "digits_mlp__s6212",
+     "start_seed": 6212,
+     "audit_seeds": [
+      6811,
+      6812,
+      6813,
+      6814,
+      6815,
+      6816,
+      6817,
+      6818,
+      6819,
+      6820
+     ],
+     "audit_block": [
+      6811,
+      6820
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 174.37001648545265,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 28506,
+     "measured_completion_tokens_max": 2960,
+     "measured_proposer_gpu_seconds_max": 274.307260853,
+     "measured_llm_calls_max": 23,
+     "measured_controller_seconds_max": 5.097590232267976,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    },
+    {
+     "task": "tabular_mlp",
+     "start_id": "tabular_mlp__s6211",
+     "start_seed": 6211,
+     "audit_seeds": [
+      6801,
+      6802,
+      6803,
+      6804,
+      6805,
+      6806,
+      6807,
+      6808,
+      6809,
+      6810
+     ],
+     "audit_block": [
+      6801,
+      6810
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 66.6861094031483,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 56919,
+     "measured_completion_tokens_max": 4718,
+     "measured_proposer_gpu_seconds_max": 362.30298384,
+     "measured_llm_calls_max": 35,
+     "measured_controller_seconds_max": 4.95696091093123,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    },
+    {
+     "task": "openml_climate",
+     "start_id": "openml_climate__s6210",
+     "start_seed": 6210,
+     "audit_seeds": [
+      6791,
+      6792,
+      6793,
+      6794,
+      6795,
+      6796,
+      6797,
+      6798,
+      6799,
+      6800
+     ],
+     "audit_block": [
+      6791,
+      6800
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 51.62971728295088,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 59227,
+     "measured_completion_tokens_max": 5746,
+     "measured_proposer_gpu_seconds_max": 245.423153712,
+     "measured_llm_calls_max": 39,
+     "measured_controller_seconds_max": 2.0269993860274553,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    },
+    {
+     "task": "openml_credit_approval",
+     "start_id": "openml_credit_approval__s6214",
+     "start_seed": 6214,
+     "audit_seeds": [
+      6831,
+      6832,
+      6833,
+      6834,
+      6835,
+      6836,
+      6837,
+      6838,
+      6839,
+      6840
+     ],
+     "audit_block": [
+      6831,
+      6840
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 64.90678598172963,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 26705,
+     "measured_completion_tokens_max": 2938,
+     "measured_proposer_gpu_seconds_max": 205.382207003,
+     "measured_llm_calls_max": 22,
+     "measured_controller_seconds_max": 2.1911089066416025,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    }
+   ],
+   "starts_count": 4,
+   "campaigns": 16,
+   "arm_orders": {
+    "digits_mlp": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "tabular_mlp": [
+     "P",
+     "L",
+     "X",
+     "K"
+    ],
+    "openml_climate": [
+     "L",
+     "X",
+     "K",
+     "P"
+    ],
+    "openml_credit_approval": [
+     "X",
+     "K",
+     "P",
+     "L"
+    ]
+   },
+   "arm_order_check": {
+    "every_arm_each_position_at_least_once": true,
+    "per_arm_position_counts": {
+     "K": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "P": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "L": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "X": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    "exact_latin_square": true
+   },
+   "disjointness": {
+    "start_seeds": [
+     6212,
+     6211,
+     6210,
+     6214
+    ],
+    "start_seeds_unique": true,
+    "start_seed_intersection_with_reserved": [],
+    "audit_seed_count": 40,
+    "audit_seed_unique": true,
+    "audit_seed_intersection_with_reserved": [],
+    "audit_blocks_pairwise_disjoint": true,
+    "selected_start_ids_intersection_with_reserved_campaigns": [],
+    "all_empty_and_disjoint": true
+   },
+   "omitted_tasks": [
+    "openml_sonar",
+    "openml_ionosphere",
+    "openml_breast_w"
+   ],
+   "omitted_coverage_allowances": {
+    "openml_sonar": {
+     "historical_worker_seconds_max": 53.236169623211026,
+     "historical_worker_runs_max": 20,
+     "historical_prompt_tokens_max": 70517,
+     "historical_completion_tokens_max": 5738,
+     "historical_proposer_gpu_seconds_max": 422.59949794,
+     "historical_llm_calls_max": 42,
+     "cells": 12480,
+     "features": 60,
+     "rows": 208,
+     "task_specific_staging_bytes": 63758,
+     "legal_model_types": [
+      "logistic_regression",
+      "random_forest",
+      "gradient_boosting"
+     ],
+     "max_iter_max": 3000,
+     "n_estimators_max": 500,
+     "max_depth_max": 30
+    },
+    "openml_ionosphere": {
+     "historical_worker_seconds_max": 51.27174326404929,
+     "historical_worker_runs_max": 20,
+     "historical_prompt_tokens_max": 140979,
+     "historical_completion_tokens_max": 8595,
+     "historical_proposer_gpu_seconds_max": 497.877227189,
+     "historical_llm_calls_max": 67,
+     "cells": 11934,
+     "features": 34,
+     "rows": 351,
+     "task_specific_staging_bytes": 60517,
+     "legal_model_types": [
+      "logistic_regression",
+      "random_forest",
+      "gradient_boosting"
+     ],
+     "max_iter_max": 3000,
+     "n_estimators_max": 500,
+     "max_depth_max": 30
+    },
+    "openml_breast_w": {
+     "historical_worker_seconds_max": 47.32534470781684,
+     "historical_worker_runs_max": 20,
+     "historical_prompt_tokens_max": 83449,
+     "historical_completion_tokens_max": 7295,
+     "historical_proposer_gpu_seconds_max": 309.164541004,
+     "historical_llm_calls_max": 47,
+     "cells": 6291,
+     "features": 9,
+     "rows": 699,
+     "task_specific_staging_bytes": 20853,
+     "legal_model_types": [
+      "logistic_regression",
+      "random_forest",
+      "gradient_boosting"
+     ],
+     "max_iter_max": 3000,
+     "n_estimators_max": 500,
+     "max_depth_max": 30
+    }
+   }
+  },
+  "B": {
+   "name": "all 7 tasks with rotated arm orders",
+   "tasks": [
+    "digits_mlp",
+    "tabular_mlp",
+    "openml_climate",
+    "openml_credit_approval",
+    "openml_sonar",
+    "openml_ionosphere",
+    "openml_breast_w"
+   ],
+   "starts": [
+    {
+     "task": "digits_mlp",
+     "start_id": "digits_mlp__s6212",
+     "start_seed": 6212,
+     "audit_seeds": [
+      6811,
+      6812,
+      6813,
+      6814,
+      6815,
+      6816,
+      6817,
+      6818,
+      6819,
+      6820
+     ],
+     "audit_block": [
+      6811,
+      6820
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 174.37001648545265,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 28506,
+     "measured_completion_tokens_max": 2960,
+     "measured_proposer_gpu_seconds_max": 274.307260853,
+     "measured_llm_calls_max": 23,
+     "measured_controller_seconds_max": 5.097590232267976,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    },
+    {
+     "task": "tabular_mlp",
+     "start_id": "tabular_mlp__s6211",
+     "start_seed": 6211,
+     "audit_seeds": [
+      6801,
+      6802,
+      6803,
+      6804,
+      6805,
+      6806,
+      6807,
+      6808,
+      6809,
+      6810
+     ],
+     "audit_block": [
+      6801,
+      6810
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 66.6861094031483,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 56919,
+     "measured_completion_tokens_max": 4718,
+     "measured_proposer_gpu_seconds_max": 362.30298384,
+     "measured_llm_calls_max": 35,
+     "measured_controller_seconds_max": 4.95696091093123,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    },
+    {
+     "task": "openml_climate",
+     "start_id": "openml_climate__s6210",
+     "start_seed": 6210,
+     "audit_seeds": [
+      6791,
+      6792,
+      6793,
+      6794,
+      6795,
+      6796,
+      6797,
+      6798,
+      6799,
+      6800
+     ],
+     "audit_block": [
+      6791,
+      6800
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 51.62971728295088,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 59227,
+     "measured_completion_tokens_max": 5746,
+     "measured_proposer_gpu_seconds_max": 245.423153712,
+     "measured_llm_calls_max": 39,
+     "measured_controller_seconds_max": 2.0269993860274553,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    },
+    {
+     "task": "openml_credit_approval",
+     "start_id": "openml_credit_approval__s6214",
+     "start_seed": 6214,
+     "audit_seeds": [
+      6831,
+      6832,
+      6833,
+      6834,
+      6835,
+      6836,
+      6837,
+      6838,
+      6839,
+      6840
+     ],
+     "audit_block": [
+      6831,
+      6840
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 64.90678598172963,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 26705,
+     "measured_completion_tokens_max": 2938,
+     "measured_proposer_gpu_seconds_max": 205.382207003,
+     "measured_llm_calls_max": 22,
+     "measured_controller_seconds_max": 2.1911089066416025,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    },
+    {
+     "task": "openml_sonar",
+     "start_id": "openml_sonar__s6204",
+     "start_seed": 6204,
+     "audit_seeds": [
+      6731,
+      6732,
+      6733,
+      6734,
+      6735,
+      6736,
+      6737,
+      6738,
+      6739,
+      6740
+     ],
+     "audit_block": [
+      6731,
+      6740
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 53.236169623211026,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 30848,
+     "measured_completion_tokens_max": 3763,
+     "measured_proposer_gpu_seconds_max": 268.68635604,
+     "measured_llm_calls_max": 25,
+     "measured_controller_seconds_max": 2.354782394133508,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    },
+    {
+     "task": "openml_ionosphere",
+     "start_id": "openml_ionosphere__s6206",
+     "start_seed": 6206,
+     "audit_seeds": [
+      6751,
+      6752,
+      6753,
+      6754,
+      6755,
+      6756,
+      6757,
+      6758,
+      6759,
+      6760
+     ],
+     "audit_block": [
+      6751,
+      6760
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 50.254713317379355,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 26273,
+     "measured_completion_tokens_max": 3150,
+     "measured_proposer_gpu_seconds_max": 220.985986588,
+     "measured_llm_calls_max": 22,
+     "measured_controller_seconds_max": 2.05675857514143,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    },
+    {
+     "task": "openml_breast_w",
+     "start_id": "openml_breast_w__s6201",
+     "start_seed": 6201,
+     "audit_seeds": [
+      6701,
+      6702,
+      6703,
+      6704,
+      6705,
+      6706,
+      6707,
+      6708,
+      6709,
+      6710
+     ],
+     "audit_block": [
+      6701,
+      6710
+     ],
+     "released_rows_at_start": 11,
+     "measured_worker_seconds_max": 45.5464451611042,
+     "measured_worker_runs_max": 20,
+     "measured_prompt_tokens_max": 66242,
+     "measured_completion_tokens_max": 5649,
+     "measured_proposer_gpu_seconds_max": 250.696486635,
+     "measured_llm_calls_max": 40,
+     "measured_controller_seconds_max": 9.545957828871906,
+     "source_file": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json"
+    }
+   ],
+   "starts_count": 7,
+   "campaigns": 28,
+   "arm_orders": {
+    "digits_mlp": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "tabular_mlp": [
+     "P",
+     "L",
+     "X",
+     "K"
+    ],
+    "openml_climate": [
+     "L",
+     "X",
+     "K",
+     "P"
+    ],
+    "openml_credit_approval": [
+     "X",
+     "K",
+     "P",
+     "L"
+    ],
+    "openml_sonar": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "openml_ionosphere": [
+     "P",
+     "L",
+     "X",
+     "K"
+    ],
+    "openml_breast_w": [
+     "L",
+     "X",
+     "K",
+     "P"
+    ]
+   },
+   "arm_order_check": {
+    "every_arm_each_position_at_least_once": true,
+    "per_arm_position_counts": {
+     "K": [
+      2,
+      1,
+      2,
+      2
+     ],
+     "P": [
+      2,
+      2,
+      1,
+      2
+     ],
+     "L": [
+      2,
+      2,
+      2,
+      1
+     ],
+     "X": [
+      1,
+      2,
+      2,
+      2
+     ]
+    },
+    "exact_latin_square": false
+   },
+   "disjointness": {
+    "start_seeds": [
+     6212,
+     6211,
+     6210,
+     6214,
+     6204,
+     6206,
+     6201
+    ],
+    "start_seeds_unique": true,
+    "start_seed_intersection_with_reserved": [],
+    "audit_seed_count": 70,
+    "audit_seed_unique": true,
+    "audit_seed_intersection_with_reserved": [],
+    "audit_blocks_pairwise_disjoint": true,
+    "selected_start_ids_intersection_with_reserved_campaigns": [],
+    "all_empty_and_disjoint": true
+   },
+   "omitted_tasks": []
+  }
+ },
+ "component_bounds": {
+  "r4_measured": {
+   "manager_call_max_s": 4.681476883008145,
+   "manager_fixed_call_max_s": 0.3019121619890677,
+   "prompt_ms_per_token_max": 1.358400291120815,
+   "completion_ms_per_token_max": 28.934644859813083,
+   "sidecar_forecast_max_s": 0.2997903280047467,
+   "sidecar_startup_max_s": 44.17197388700151,
+   "proposer_startup_max_s": 11.08651904600265,
+   "staging_s": 274.0,
+   "cold_job_remote_wall_s": 613.0,
+   "script_runtime_s": 321.2129044532776,
+   "cold_job_residual_s": 17.7870955467224,
+   "script_residual_s": 43.3572350093018,
+   "sidecar_fixture_state_tokens_max": 450,
+   "sidecar_prompt_token_cap": 1024
+  },
+  "historical_maxima": {
+   "prompt_tokens_max": 209463,
+   "completion_tokens_max": 11870,
+   "proposer_gpu_seconds_max": 848.659444407,
+   "controller_seconds_max": 11.736766,
+   "worker_seconds_max": 174.37001648545265,
+   "worker_runs_cap": 20
+  },
+  "manager_llm_serving": {
+   "formula": "max(80*r4_max_call, token_rate_bound, 1.25*max_historical_proposer_gpu_seconds)",
+   "r4_80_call_bound_s": 374.5181506406516,
+   "token_rate_bound_s": 652.1418076241459,
+   "token_rate_bound_formula": "80*fixed_call_max + hist_prompt_max*prompt_ms_per_token_max/1000 + hist_completion_max*completion_ms_per_token_max/1000",
+   "historical_proposer_with_25pct_allowance_s": 1060.82430550875,
+   "selected_bound_s": 1060.82430550875,
+   "allowances_covered": [
+    "80 manager calls per campaign for all four arms",
+    "historical token totals 209,463 prompt + 11,870 completion across up to 80 calls",
+    "hardware/context difference of 25% over historical proposer GPU time",
+    "unexercised high-context calls and omitted-task inference maxima"
+   ]
+  },
+  "worker_training_verification": {
+   "cap_runs_per_campaign": 20,
+   "selected_bound_s": 174.37001648545265,
+   "digits_selected_measured_s": 174.37001648545265,
+   "option_A_omitted_openml_allowance_s": 97.83051802898552,
+   "option_A_omitted_allowance_formula": "credit selected max 64.906786 s * (max omitted cells 12480 / credit cells 10350) * 1.25 = 97.830518 s; below selected digits 174.370016 s",
+   "unexercised_runs_allowance_s": 0.0,
+   "zero_observation_note": "selected starts reach 20/20 runs in released records; K/P/L/X worker cost uses the same task start bound; omitted tasks covered by allowance below digits selected max"
+  },
+  "sidecar_forecast_and_refit_load": {
+   "max_forecast_s_r4": 0.2997903280047467,
+   "state_token_cap": 1024,
+   "observed_state_tokens_max": 450,
+   "scaled_forecast_bound_s": 0.8527369329912795,
+   "refit_load_allowance_s_per_KP_arm": 44.17197388700151,
+   "K_P_arm_component_s": 112.39092852630387,
+   "L_X_arm_component_s": 0.0,
+   "zero_observation_note": "L/X make zero sidecar forecasts and load no sidecar by contract; allowance 0 is explicit. K/P covered up to 80 forecasts/campaign and 1,024 serialized state tokens plus one full sidecar startup/load per arm and 25% margin."
+  },
+  "controller_ledger_copy_hash": {
+   "historical_controller_seconds_max": 11.736766,
+   "bound_s": 14.6709575,
+   "formula": "1.25 * max historical controller_seconds"
+  },
+  "shared_overhead_once_per_start": {
+   "staging_s": 274.0,
+   "startup_proposer_s": 11.08651904600265,
+   "startup_sidecar_s": 44.17197388700151,
+   "cold_job_residual_s": 17.7870955467224,
+   "r4_script_residual_s": 43.3572350093018,
+   "total_shared_overhead_s": 390.4028234890284,
+   "note": "counted once per four-arm start; includes cold/startup/staging and the measured r4 script residual for occupied waiting/setup/teardown/copy overhead; partial-job worst-case charge is carried once by the per-job reservation/ledger, not in c"
+  },
+  "arm_specific_component_maxima_s": {
+   "K": {
+    "worker_training_verification_s": 174.37001648545265,
+    "manager_llm_serving_s": 1060.82430550875,
+    "sidecar_forecast_and_refit_load_s": 112.39092852630387,
+    "controller_ledger_copy_hash_s": 14.6709575,
+    "arm_sum_s": 1362.2562080205066
+   },
+   "P": {
+    "worker_training_verification_s": 174.37001648545265,
+    "manager_llm_serving_s": 1060.82430550875,
+    "sidecar_forecast_and_refit_load_s": 112.39092852630387,
+    "controller_ledger_copy_hash_s": 14.6709575,
+    "arm_sum_s": 1362.2562080205066
+   },
+   "L": {
+    "worker_training_verification_s": 174.37001648545265,
+    "manager_llm_serving_s": 1060.82430550875,
+    "sidecar_forecast_and_refit_load_s": 0.0,
+    "controller_ledger_copy_hash_s": 14.6709575,
+    "arm_sum_s": 1249.8652794942027
+   },
+   "X": {
+    "worker_training_verification_s": 174.37001648545265,
+    "manager_llm_serving_s": 1060.82430550875,
+    "sidecar_forecast_and_refit_load_s": 0.0,
+    "controller_ledger_copy_hash_s": 14.6709575,
+    "arm_sum_s": 1249.8652794942027
+   }
+  },
+  "sum_arm_specific_component_maxima_s": 5224.242975029419,
+  "c_formula": "c = (sum over four arms of arm-specific component maxima + shared overhead) / 4 / 3600",
+  "c_gpu_h_per_campaign": 0.3899059582304477,
+  "per_start_projected_gpu_h": 1.5596238329217909,
+  "per_start_projected_s": 5614.645798518447
+ },
+ "pricing": {
+  "c_gpu_h_per_campaign_same_both_options": 0.3899059582304477,
+  "per_start_gpu_h": 1.5596238329217909,
+  "starts_and_campaigns": {
+   "A": {
+    "starts": 4,
+    "campaigns": 16
+   },
+   "B": {
+    "starts": 7,
+    "campaigns": 28
+   }
+  },
+  "illustrative_freeze_rule": "m = min(52, floor(260 / (30.8 * c))); N = 7m; stop if m < 2",
+  "illustrative_m": 21,
+  "illustrative_N": 147,
+  "illustrative_projected_campaign_gpu_h": 229.26470343950325,
+  "illustrative_projected_with_10pct_cushion_gpu_h": 252.1911737834536,
+  "illustrative_note": "illustrative only; not frozen; real qualification must measure c before any N freeze",
+  "job_charge_bound": {
+   "stated_reservation_gpu_h": 1.0166666666666666,
+   "stated_charge_bound_s": 3660.0,
+   "projected_per_job_gpu_h": 1.5596238329217909,
+   "projected_per_job_s": 5614.645798518447,
+   "projected_exceeds_stated_reservation": true,
+   "projected_exceeds_stated_by_s": 1954.645798518447,
+   "minimum_completion_charge_bound_s": 5615,
+   "minimum_completion_reservation_gpu_h": 1.5597222222222222,
+   "conclusion": "At the conservative c, one 4-campaign job projects 1.559624 GPU-h (5,614.646 s), above the stated 1.016667 GPU-h (3,660 s) charge bound. A job would be held/STOPped before completing four campaigns unless the job charge bound is raised to at least 5,615 s (1.559722 GPU-h) or job packing changes. This is a concrete blocker for the \u00a74F stage/qualification under the stated 3,660 s bound."
+  },
+  "serial_admission_ledger": {
+   "stated_reservation_1_016667": {
+    "A": {
+     "rows": [
+      {
+       "job_order": 1,
+       "settled_before_gpu_h": 0.0,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 1.0166666666666666
+      },
+      {
+       "job_order": 2,
+       "settled_before_gpu_h": 1.5596238329217909,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 2.5762904995884575
+      },
+      {
+       "job_order": 3,
+       "settled_before_gpu_h": 3.1192476658435817,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 4.135914332510248
+      },
+      {
+       "job_order": 4,
+       "settled_before_gpu_h": 4.678871498765373,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 5.69553816543204
+      }
+     ],
+     "total_settled_gpu_h": 6.238495331687163,
+     "max_admission_headroom_gpu_h": 5.69553816543204,
+     "total_cap_needed_from_now_gpu_h": 6.238495331687163,
+     "new_engineering_cap_gpu_h": 7.078495331687163,
+     "increase_over_2_0_gpu_h_rounded_up": 5.079,
+     "new_cap_rounded_up_gpu_h": 7.079,
+     "note": "last-admission headroom is below total settled because projected per-job cost exceeds the 3,660 s reservation; not completion-feasible"
+    },
+    "B": {
+     "rows": [
+      {
+       "job_order": 1,
+       "settled_before_gpu_h": 0.0,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 1.0166666666666666
+      },
+      {
+       "job_order": 2,
+       "settled_before_gpu_h": 1.5596238329217909,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 2.5762904995884575
+      },
+      {
+       "job_order": 3,
+       "settled_before_gpu_h": 3.1192476658435817,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 4.135914332510248
+      },
+      {
+       "job_order": 4,
+       "settled_before_gpu_h": 4.678871498765373,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 5.69553816543204
+      },
+      {
+       "job_order": 5,
+       "settled_before_gpu_h": 6.238495331687163,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 7.25516199835383
+      },
+      {
+       "job_order": 6,
+       "settled_before_gpu_h": 7.798119164608954,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 8.814785831275621
+      },
+      {
+       "job_order": 7,
+       "settled_before_gpu_h": 9.357742997530746,
+       "outstanding_liability_gpu_h": 1.0166666666666666,
+       "required_headroom_gpu_h": 10.374409664197412
+      }
+     ],
+     "total_settled_gpu_h": 10.917366830452536,
+     "max_admission_headroom_gpu_h": 10.374409664197412,
+     "total_cap_needed_from_now_gpu_h": 10.917366830452536,
+     "new_engineering_cap_gpu_h": 11.757366830452536,
+     "increase_over_2_0_gpu_h_rounded_up": 9.758,
+     "new_cap_rounded_up_gpu_h": 11.758,
+     "note": "last-admission headroom is below total settled because projected per-job cost exceeds the 3,660 s reservation; not completion-feasible"
+    }
+   },
+   "completion_feasible_bound_5_615s": {
+    "A": {
+     "rows": [
+      {
+       "job_order": 1,
+       "settled_before_gpu_h": 0.0,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 1.5597222222222222
+      },
+      {
+       "job_order": 2,
+       "settled_before_gpu_h": 1.5596238329217909,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 3.119346055144013
+      },
+      {
+       "job_order": 3,
+       "settled_before_gpu_h": 3.1192476658435817,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 4.678969888065804
+      },
+      {
+       "job_order": 4,
+       "settled_before_gpu_h": 4.678871498765373,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 6.238593720987595
+      }
+     ],
+     "total_settled_gpu_h": 6.238495331687163,
+     "max_admission_headroom_gpu_h": 6.238593720987595,
+     "total_cap_needed_from_now_gpu_h": 6.238593720987595,
+     "new_engineering_cap_gpu_h": 7.078593720987595,
+     "increase_over_2_0_gpu_h_rounded_up": 5.079,
+     "new_cap_rounded_up_gpu_h": 7.079
+    },
+    "B": {
+     "rows": [
+      {
+       "job_order": 1,
+       "settled_before_gpu_h": 0.0,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 1.5597222222222222
+      },
+      {
+       "job_order": 2,
+       "settled_before_gpu_h": 1.5596238329217909,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 3.119346055144013
+      },
+      {
+       "job_order": 3,
+       "settled_before_gpu_h": 3.1192476658435817,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 4.678969888065804
+      },
+      {
+       "job_order": 4,
+       "settled_before_gpu_h": 4.678871498765373,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 6.238593720987595
+      },
+      {
+       "job_order": 5,
+       "settled_before_gpu_h": 6.238495331687163,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 7.798217553909385
+      },
+      {
+       "job_order": 6,
+       "settled_before_gpu_h": 7.798119164608954,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 9.357841386831176
+      },
+      {
+       "job_order": 7,
+       "settled_before_gpu_h": 9.357742997530746,
+       "outstanding_liability_gpu_h": 1.5597222222222222,
+       "required_headroom_gpu_h": 10.917465219752968
+      }
+     ],
+     "total_settled_gpu_h": 10.917366830452536,
+     "max_admission_headroom_gpu_h": 10.917465219752968,
+     "total_cap_needed_from_now_gpu_h": 10.917465219752968,
+     "new_engineering_cap_gpu_h": 11.757465219752968,
+     "increase_over_2_0_gpu_h_rounded_up": 9.758,
+     "new_cap_rounded_up_gpu_h": 11.758
+    }
+   },
+   "engineering_balance_spent_gpu_h": 0.84,
+   "remaining_allowance_gpu_h": 1.16,
+   "engineering_cap_gpu_h": 2.0
+  },
+  "headline_caps": {
+   "A": {
+    "required_balance_from_now_gpu_h": 6.238593720987595,
+    "total_cap_needed_gpu_h": 7.078593720987595,
+    "increase_over_2_0_gpu_h_rounded_up": 5.079
+   },
+   "B": {
+    "required_balance_from_now_gpu_h": 10.917465219752968,
+    "total_cap_needed_gpu_h": 11.757465219752968,
+    "increase_over_2_0_gpu_h_rounded_up": 9.758
+   },
+   "note": "uses conservative per-job bound 5,615 s (1.559722 GPU-h) because projected cost exceeds 3,660 s; no borrowing from campaign 260 GPU-h or refit 2 GPU-h caps"
+  },
+  "sensitivity_not_frozen": [
+   {
+    "case": "r4-only envelope (no token/historical allowance; sidecar scaled+1.25; controller+1.25; shared 390.403 s)",
+    "c_gpu_h": 0.199265,
+    "m": 42,
+    "N": 294,
+    "per_start_gpu_h": 0.797061,
+    "fits_3660s_job": true
+   },
+   {
+    "case": "token-rate allowance only (no 1.25 margins/historical proposer max; shared 390.403 s)",
+    "c_gpu_h": 0.273673,
+    "m": 30,
+    "N": 210,
+    "per_start_gpu_h": 1.094692,
+    "fits_3660s_job": false
+   },
+   {
+    "case": "headline full conservative",
+    "c_gpu_h": 0.3899059582304477,
+    "m": 21,
+    "N": 147,
+    "per_start_gpu_h": 1.5596238329217909,
+    "fits_3660s_job": false
+   }
+  ]
+ },
+ "audit_cpu": {
+  "per_fit_ceiling_s": 9.213626373626374,
+  "fits_per_start": 50,
+  "unit_ceiling_s": 460.6813186813187,
+  "production_fits": 18200,
+  "production_cpu_h_at_ceiling": 46.58,
+  "options": {
+   "A": {
+    "qualification_starts": 4,
+    "qualification_fits": 200,
+    "qualification_cpu_h_at_ceiling": 0.511868131868132,
+    "production_fits": 18200,
+    "production_cpu_h_at_ceiling": 46.58,
+    "admission_recovery_reserve_cpu_h": 0.255934065934066,
+    "subtotal_before_per_unit_overhead_cpu_h": 47.347802197802196,
+    "margin_cpu_h": 0.6521978021978043,
+    "margin_s": 2347.9120879120956,
+    "margin_s_per_audit_unit": 6.380195891065477,
+    "central_rate_s_per_fit": 1.580525,
+    "central_production_cpu_h": 7.9904319444444445,
+    "central_qualification_cpu_h": 0.08780694444444445
+   },
+   "B": {
+    "qualification_starts": 7,
+    "qualification_fits": 350,
+    "qualification_cpu_h_at_ceiling": 0.8957692307692309,
+    "production_fits": 18200,
+    "production_cpu_h_at_ceiling": 46.58,
+    "admission_recovery_reserve_cpu_h": 0.255934065934066,
+    "subtotal_before_per_unit_overhead_cpu_h": 47.731703296703294,
+    "margin_cpu_h": 0.26829670329670563,
+    "margin_s": 965.8681318681403,
+    "margin_s_per_audit_unit": 2.6034181451971437,
+    "central_rate_s_per_fit": 1.580525,
+    "central_production_cpu_h": 7.9904319444444445,
+    "central_qualification_cpu_h": 0.15366215277777778
+   }
+  },
+  "margin_statement": "Too thin at the worst-case ceiling. Option A leaves 0.652198 CPU-h (2,347.9 s; 6.38 s per audit unit across 368 units) for all overhead/recovery beyond the one reserve; Option B leaves only 0.268297 CPU-h (965.9 s; 2.60 s per audit unit across 371 units). At the central 1.580525 s/fit, production is 7.990432 CPU-h and qualification is 0.087807 (A) or 0.153662 (B) CPU-h, so actual central use is far below 48 CPU-h; but the 48 CPU-h cap is not guaranteed at the ceiling for B, and A is thin. Do not freeze on an unmeasured overhead allowance.",
+  "omitted_task_note": "Equal fit counts do not bound audit-fit CPU; omitted OpenML tasks include sonar with 12,480 cells > selected climate 10,800 / credit 10,350. We rely on the enforced uniform 9.213626 s/fit ceiling as the conservative per-fit bound for every task and start (covering any over-ceiling STOP), and Qualification measures actual per-fit CPU at each selected start."
+ },
+ "no_action": "CPU-only planning; no launch, lease, GPU, campaign, refit, model call, audit fit, protected/sealed/4A read, retry or release. No new remote job, intent, branch or worktree; -63 untouched and first; all pins, STOPs, attempts, limits and prior job IDs preserved.",
+ "worktree_and_branch": {
+  "reused_slot": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-z-20261215T204536Z",
+  "slot_head": "e1631c710ccc59eaabd1b404a98db8f72951beae",
+  "check_reuse": "passed",
+  "owner_release": "previous add35 delivered and published; no live job/edit/dependency",
+  "worktrees": "321/32 inherited full (no additions)",
+  "local_branches": "24/20 inherited over-limit (zero new local branches)",
+  "inherited_worker_home_local_name": {
+   "name": "compute-20261209-round155",
+   "sha": "b787b04b9bc52df53fcedafec55c928a1e639bcf",
+   "state": "pre-existing staged/WIP preserved; dependencies live -63 and that state; Coordinator collection after acceptance"
+  }
+ }
+}
