@@ -1,0 +1,194 @@
+{
+  "reports/20261219-75-62/profile.json": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "4de5bfd23dc2a1aed6b374550f0f4bf16e706c2e97d248f6f9ddf56ca6fa7ccd",
+    9609,
+    "profile.json"
+  ],
+  "reports/20261219-4f-stage-record-r8g.json": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "24efbdd4f3dd9c85a19d95d7fc3e41393d3b14ff7b41e0e4f33db7a7f85f981d",
+    20262,
+    "8g.json"
+  ],
+  "reports/20261219-75-61/r6.json": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "89dc497d293b7d0adc7cd207617955f74cfaba95438145942a455d026521a47b",
+    481446,
+    null
+  ],
+  "reports/20261219-75-58/r5.json": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "ced8fe3bac65e9df410d8425ffc450064368ae2fa27e9e39c5e01fd46a1283e6",
+    482194,
+    null
+  ],
+  "reports/20261219-75-addendum-23-rehearsal/r4_job_files/replay_fixture.json": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+    51106,
+    null
+  ],
+  "reports/20261219-75-addendum-23-rehearsal/r4_job_files/replay75.py": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "d0aa7e6ce067cce1fba8c0cfef7200cdd1f1d7d3dcc73e23e39f7478f5961f79",
+    41112,
+    null
+  ],
+  "reports/20261219-75-59-readback/SHA256SUMS": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "067274f68c381aa34b6034f14af1cb10bba3833f8dead94179bfe6026a0a5abb",
+    915,
+    null
+  ],
+  "reports/20261219-75-61/r6-extract.json": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "1a67c4f8c8d1673513497a3b418c6842aa8e45257bd298eb3636ce994a940a91",
+    47018,
+    "r6-extract.json"
+  ],
+  "reports/20261219-75-58/r5.md": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "16e8667c9b7c3f96bd9634732055a0086132e9ac154e8d9f2ffa8dc103a660c4",
+    16495,
+    "r5.md"
+  ],
+  "reports/20261219-75-61/r6.md": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "e8dc2505367ec0d7ede39646af3c1f1558f0f8833c428d865e9b44d2ad0f2995",
+    8839,
+    "r6.md"
+  ],
+  "reports/20261219-75-59-readback/README.md": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "417210b9d7d9b3cfaac48f6dbbf79d48632ce87348b728bacd151dfde481f837",
+    2566,
+    "render.md"
+  ],
+  "reports/20261219-75-62/8h.md": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "107ec6b65c115fd176cca4c5ab64a9b6ce4973e4e2d24486b93eee03cf7e8c2e",
+    6447,
+    "8h.md"
+  ],
+  "docs/r1/reports/b4f_20261219/PREDICTION_AND_ANALYSIS.md": [
+    "034b1556130db911437293a8224c0042faf62c81",
+    "3395b95af99794c82adc62bdd5d95f415855a9af2422955da619420d0798ae35",
+    41032,
+    "prediction.md"
+  ],
+  "reports/20261219-75-addendum-42/qualification_seed_check.json": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "178542b6d5bc5a96532e4419f36ab03617b441a5ab01522cdb24283a8f0aa25f",
+    10063,
+    "exposure.json"
+  ],
+  "reports/20261219-4f-extract-refit-pins.json": [
+    "845d5e722a5059a83d79a0ec6e1a9758ccaa0c3f",
+    "ef838aa9215350d93b68fd2805efa092721651c6f89505ff6a72990331c8d0bb",
+    5152,
+    "pins.json"
+  ],
+  "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json": [
+    "c10519a120d20b419c4a42f88cc40f49e8aba28a",
+    "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d",
+    3917,
+    "inputs.json"
+  ],
+  "reports/20261219-74-addendum-6-actual-contracts/actual_contract_results.json": [
+    "e55e31b6558f202f172f2cffbe233f1f5df2d381",
+    "e5b8a5eb9698fef140abf2844dc207bfde907807d2d3c33a0e0cb4f9a48d27fa",
+    22132,
+    "contracts.json"
+  ],
+  "reports/20261217-27-part2-rehearsal-and-selector/evidence/selector-third/attempt-03.json": [
+    "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+    "3d50bb077558ee129c5e1eac019f2c809385dea92282a2881159a7dda6800921",
+    69835,
+    null
+  ],
+  "reports/20261216-12-fold-bundle/counts/fold_inputs_manifest.json": [
+    "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+    "244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86",
+    34501,
+    "grid.json"
+  ],
+  "reports/20261216-05-l1-audit/evidence/attempt-01/folds.json": [
+    "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+    "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+    12576,
+    null
+  ],
+  "reports/20261217-l1-m1-reading/RECORD.md": [
+    "060d2aba3d9d8e25991366f8e4cd90d1a163f20f",
+    "79ff7edb7f96925c0d947262458bb1247f9603ead0c3584c1f89f00628c00b13",
+    5921,
+    null
+  ],
+  "r1/c3/b4f_contracts.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
+    28589,
+    null
+  ],
+  "r1/c3/kev_fold_inputs.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "832c2bda5ded83a471b612e0817c3bcd7d7cc4413bfbe71a7e1bcbc674bfc587",
+    20677,
+    null
+  ],
+  "r1/c3/kev_fold_materialize.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "dbae0cfddbd7cabad5e39ba81d367814d1c96e71b419b3e43ee7c2d455a84a95",
+    13952,
+    null
+  ],
+  "r1/c3/kev_fold_selector.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "129758e06c2e53c41b259a995b020beef328a62ecf749e3a6e62c181e129925b",
+    32144,
+    null
+  ],
+  "r1/c3/train/model.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "d53a5260241c76ace86558c9e73a679e04f1df53900b39fff5e7df189c060459",
+    46127,
+    null
+  ],
+  "r1/c3/train/trainer.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "3e92f2fa2815455096d07a05b8abaf150cec96502bc2a6246443a8674ac751be",
+    15572,
+    null
+  ],
+  "r1/c3/train/sft.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "af75dbd28005cff8e2dc1aea97b4bec6b087078fe2bce6dc6e5e856fc349fc6e",
+    12425,
+    null
+  ],
+  "r1/c3/train/sft_data.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "148d4ab37f8d8c6aa688a59a4c02cce6f1ce37c1c7b4767a008f44965ff1816f",
+    62151,
+    null
+  ],
+  "r1/c3/train/losses.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "4fb108e329191163f7ba23d2e55d16a47e89a4bc502a11de21e68d9cf890cbce",
+    3522,
+    null
+  ],
+  "r1/c3/train/metrics.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "3c361096f4988223b90c9e36743f799f669f286d640b13fdcf3e9bd376d1dfb3",
+    7686,
+    null
+  ],
+  "r1/c3/train/serialize_t1.py": [
+    "4d9d452566652d5abdb9d64a531b27509cd55f03",
+    "4db1167b3a820337ff6c34c59200bd88bd1ce8c2acbf533c6f4439599627aee8",
+    40362,
+    null
+  ]
+}

@@ -1,0 +1,568 @@
+{
+ "code_commit": "d008d6b11eab155afb892293655519734c19b988",
+ "code_file_hashes": {
+  "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
+  "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
+  "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
+  "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c"
+ },
+ "item1_configuration_exposure": {
+  "all_overlaps_zero": true,
+  "config_hash_scheme": "sha256(canonical({task, start_seed}))",
+  "contract_report_core": {
+   "configuration_exposure": {
+    "configuration_disjoint_from_excluded": true,
+    "excluded_exposures_checked": 12261,
+    "exposure": {
+     "checked": true,
+     "records": 4004
+    },
+    "starts": 364,
+    "unique_configurations": 364,
+    "verdict": "PASS"
+   },
+   "protected_read": false,
+   "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
+   "sources_checked_by_digest_only": true
+  },
+  "excluded_source_manifest_sha256": "8be8aaa461a17d82a92e8156f2113e5357ffacce955c968ebf9ba450541ba22f",
+  "excluded_source_records": [
+   {
+    "commit": "97afaa510ccf7b829ec12104f3c83aedae225044",
+    "family": "4a_confirmation",
+    "name": "a4_confirmation_published_roster",
+    "path": "reports/20261218-58-a4-confirmation-packet/roster.json",
+    "sha256": "eefe6f51a33da35db2569b8f354c5c4f5008c6b0046670aa534d052c078a6c49"
+   },
+   {
+    "commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+    "family": "4a_confirmation",
+    "name": "a4_confirmation_roster",
+    "path": "r1/c3/a4_confirmation_roster.py",
+    "sha256": "1011845afb2e7f292f8b1750069e8906194f1a1aef6901a047e302a61b450c98"
+   },
+   {
+    "commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+    "family": "4a_pilot",
+    "name": "a4_seed_roster",
+    "path": "r1/c3/a4_seed_roster.py",
+    "sha256": "f15616941e61a002a207b5317b34a3c20a7b7d12c6267787f52d3107d4c01d46"
+   },
+   {
+    "commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+    "family": "d3",
+    "name": "d3_analysis",
+    "path": "r1/c3/d3_analysis.py",
+    "sha256": "e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb"
+   },
+   {
+    "commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+    "family": "d3",
+    "name": "d3_verify_namespaces",
+    "path": "r1/c3/d3_verify_namespaces.py",
+    "sha256": "62a13172b028b315c92719da5fed184f0bbaa23739d44971259fcc07d9f9f6d2"
+   },
+   {
+    "commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+    "family": "d3c",
+    "name": "d3c_namespaces",
+    "path": "r1/c3/d3c_namespaces.py",
+    "sha256": "72dbf25d3fbcd7e6225c6149a8209dec70b176977dd2b8a141e0fc5dae6dc165"
+   },
+   {
+    "commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+    "family": "d3c",
+    "name": "paperc_registry_extension",
+    "path": "paperC/seeds/registry_e2_extension_v1.json",
+    "sha256": "de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f"
+   },
+   {
+    "commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+    "family": "d3c",
+    "name": "paperc_registry_v1",
+    "path": "paperC/seeds/registry_v1.json",
+    "sha256": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733"
+   },
+   {
+    "commit": "97afaa510ccf7b829ec12104f3c83aedae225044",
+    "family": "prior_development",
+    "name": "a4_confirmation_exposure_map",
+    "path": "reports/20261218-58-a4-confirmation-packet/exposure_map.json",
+    "sha256": "99fcc87cc42a68977db5bb7874b5b7c2c555fcdb7e10517370242bdecbff6dcb"
+   },
+   {
+    "commit": "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+    "family": "prior_development",
+    "name": "l1_fold_inputs_manifest",
+    "path": "reports/20261216-12-fold-bundle/counts/fold_inputs_manifest.json",
+    "sha256": "244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86"
+   },
+   {
+    "commit": "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+    "family": "prior_development",
+    "name": "l1_grouped_folds",
+    "path": "reports/20261216-05-l1-audit/evidence/attempt-01/folds.json",
+    "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984"
+   },
+   {
+    "commit": "060d2aba3d9d8e25991366f8e4cd90d1a163f20f",
+    "family": "prior_development",
+    "name": "l1_m1_reading_record",
+    "path": "reports/20261217-l1-m1-reading/RECORD.md",
+    "sha256": "79ff7edb7f96925c0d947262458bb1247f9603ead0c3584c1f89f00628c00b13"
+   },
+   {
+    "commit": "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+    "family": "prior_development",
+    "name": "l1_selector_result",
+    "path": "reports/20261217-27-part2-rehearsal-and-selector/evidence/selector-third/attempt-03.json",
+    "sha256": "3d50bb077558ee129c5e1eac019f2c809385dea92282a2881159a7dda6800921"
+   }
+  ],
+  "exposure_scheme": "per start: numeric start_seed plus its ten numeric audit seeds",
+  "intersection_counts_by_family": {
+   "4a_confirmation": {
+    "compared_digest": "fc3d704efaf46760790b560f13742863671d2581ea5fa9cb3916bb63c5fec9da",
+    "config_hashes_compared": 329,
+    "configuration_hash_overlaps": 0,
+    "configuration_start_seed_overlaps": 0,
+    "exposure_audit_seed_overlaps": 0,
+    "exposure_seeds_compared": 4697
+   },
+   "4a_pilot": {
+    "compared_digest": "7641c439a00b0aaf6e0618f5639f0c7f955b679e38cb27db072602affbd00931",
+    "config_hashes_compared": 56,
+    "configuration_hash_overlaps": 0,
+    "configuration_start_seed_overlaps": 0,
+    "exposure_audit_seed_overlaps": 0,
+    "exposure_seeds_compared": 616
+   },
+   "d3": {
+    "compared_digest": "98d145c9b2a37dccfb41d8029bf056731d384b4d8ccead0ba7220eae0a567c9a",
+    "config_hashes_compared": 0,
+    "configuration_hash_overlaps": 0,
+    "configuration_start_seed_overlaps": 0,
+    "exposure_audit_seed_overlaps": 0,
+    "exposure_seeds_compared": 470
+   },
+   "d3c": {
+    "compared_digest": "21bd0b9df866c948f33dccbe562400b247b4be5c8fdb299941591217d1670900",
+    "config_hashes_compared": 0,
+    "configuration_hash_overlaps": 0,
+    "configuration_start_seed_overlaps": 0,
+    "exposure_audit_seed_overlaps": 0,
+    "exposure_seeds_compared": 6478
+   },
+   "prior_development": {
+    "compared_digest": "a051b1cc21de536c8d7940ac0b239e8d5cc472708184970b8373fa60c4ed40d0",
+    "config_hashes_compared": 72,
+    "configuration_hash_overlaps": 0,
+    "configuration_start_seed_overlaps": 0,
+    "exposure_audit_seed_overlaps": 0,
+    "exposure_seeds_compared": 59
+   }
+  },
+  "registry_inventory": {
+   "count": 110,
+   "sha256": "930c4164699c6b705ad900f810e65fc54543b2ad86afcc7f7b0eaf0d1a414a1b"
+  },
+  "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
+  "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
+  "starts": 364,
+  "unique_configuration_hashes": 364,
+  "verdict": "PASS"
+ },
+ "item2_refit": {
+  "deployed_model_weight_pins": {
+   "can_confirm_weight_digest_or_loaded_refit_match_now": false,
+   "launch_requirement": "After the two refits run, bind actual K/P model paths and SHA-256 digests, verify distinct digests and loaded-refit match with resolve_arm_policy/check_policy_identities before campaign exposure; stop on identical policies.",
+   "present": false,
+   "reason": "No K/P refit model artifacts exist at code commit d008d6b11/local base 3083cd6b9. The two refits are one-time stage launch operations (2 GPU-h cap, one attempt each); stage record requires output model pins and lineage to be published before any campaign exposure. Fabricating model digests is refused."
+  },
+  "frozen_policy_routing_channels": {
+   "K": "kev_sidecar",
+   "L": "local_ladder_rule",
+   "P": "kev_sidecar",
+   "X": "history_only_model"
+  },
+  "frozen_policy_routing_source": {
+   "K": {
+    "constants_source": null,
+    "criterion": "one_step_utility_at_price_0.1",
+    "learning_rate": 0.0001,
+    "model_source": "refit_K"
+   },
+   "L": {
+    "constants_source": "ladder_constants",
+    "criterion": "fitted_task_threshold_every_valid_proposal_once",
+    "learning_rate": null,
+    "model_source": null
+   },
+   "P": {
+    "constants_source": null,
+    "criterion": "mean_rps",
+    "learning_rate": 3e-05,
+    "model_source": "refit_P"
+   },
+   "X": {
+    "constants_source": null,
+    "criterion": "same_rule_layer_verification_caps_no_current_edit",
+    "learning_rate": null,
+    "model_source": "history_model"
+   }
+  },
+  "inputs_binding": {
+   "arms": {
+    "K": {
+     "excluded_groups": [
+      "3-test-gate",
+      "4a-confirmation-starts",
+      "4a-pilot-starts",
+      "confirmation-audits"
+     ],
+     "inputs": [
+      {
+       "commit": "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+       "name": "l1-fold-inputs-manifest",
+       "path": "reports/20261216-12-fold-bundle/counts/fold_inputs_manifest.json",
+       "sha256": "244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86",
+       "split": "l1_development"
+      },
+      {
+       "commit": "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+       "name": "l1-grouped-folds",
+       "path": "reports/20261216-05-l1-audit/evidence/attempt-01/folds.json",
+       "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+       "split": "l1_development"
+      },
+      {
+       "commit": "060d2aba3d9d8e25991366f8e4cd90d1a163f20f",
+       "name": "l1-m1-reading-record",
+       "path": "reports/20261217-l1-m1-reading/RECORD.md",
+       "sha256": "79ff7edb7f96925c0d947262458bb1247f9603ead0c3584c1f89f00628c00b13",
+       "split": "l1_development"
+      }
+     ],
+     "inputs_sha256": "dc2059ba8938f6ca07c3aa686f9edaee960a8e4e38b27031aac95ced34eb298c",
+     "recipe_sha256": "86fd9e9f3b394a2fcc4aaa0b5b417cbd0f66691ac33ac2902774e506c04d96ed"
+    },
+    "P": {
+     "excluded_groups": [
+      "3-test-gate",
+      "4a-confirmation-starts",
+      "4a-pilot-starts",
+      "confirmation-audits"
+     ],
+     "inputs": [
+      {
+       "commit": "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+       "name": "l1-fold-inputs-manifest",
+       "path": "reports/20261216-12-fold-bundle/counts/fold_inputs_manifest.json",
+       "sha256": "244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86",
+       "split": "l1_development"
+      },
+      {
+       "commit": "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+       "name": "l1-grouped-folds",
+       "path": "reports/20261216-05-l1-audit/evidence/attempt-01/folds.json",
+       "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+       "split": "l1_development"
+      },
+      {
+       "commit": "060d2aba3d9d8e25991366f8e4cd90d1a163f20f",
+       "name": "l1-m1-reading-record",
+       "path": "reports/20261217-l1-m1-reading/RECORD.md",
+       "sha256": "79ff7edb7f96925c0d947262458bb1247f9603ead0c3584c1f89f00628c00b13",
+       "split": "l1_development"
+      }
+     ],
+     "inputs_sha256": "dc2059ba8938f6ca07c3aa686f9edaee960a8e4e38b27031aac95ced34eb298c",
+     "recipe_sha256": "86fd9e9f3b394a2fcc4aaa0b5b417cbd0f66691ac33ac2902774e506c04d96ed"
+    }
+   },
+   "inputs_count": 3,
+   "inputs_sha256": "dc2059ba8938f6ca07c3aa686f9edaee960a8e4e38b27031aac95ced34eb298c",
+   "recipe_sha256": "86fd9e9f3b394a2fcc4aaa0b5b417cbd0f66691ac33ac2902774e506c04d96ed",
+   "schema": "paperb_b4f_refit_input_binding/v1",
+   "source_only": true,
+   "verdict": "PASS"
+  },
+  "k_and_p_configuration_identities_differ": true,
+  "lineage": {
+   "evaluation_inputs_excluded": [
+    "c1-test",
+    "gate-test",
+    "confirmation-audits"
+   ],
+   "excluded_groups": [
+    "4a-pilot-starts",
+    "4a-confirmation-starts",
+    "d3-instances",
+    "d3c-instances",
+    "4f-starts-audits",
+    "c1-gate-evaluation"
+   ],
+   "overlap_count": 0,
+   "source_groups": [
+    "l1-development-sft-roots",
+    "l1-development-early-stop-roots",
+    "l1-development-calibration-roots"
+   ],
+   "source_only": true,
+   "target_groups": [
+    "4f-starts-audits"
+   ]
+  },
+  "locked_configs": {
+   "K": {
+    "base_model": "Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b+jaredpalmer/kev-4b@591dcb5bd6d05eb0b5131ea6608f93f10243335c+softmax12",
+    "criterion": "one_step_utility_at_price_0.1",
+    "learning_rate": 0.0001,
+    "locked": true,
+    "name": "Kev-Decision",
+    "recipe_sha256": "86fd9e9f3b394a2fcc4aaa0b5b417cbd0f66691ac33ac2902774e506c04d96ed",
+    "selection_record": {
+     "path": "reports/20261217-l1-m1-reading/RECORD.md",
+     "sha256": "79ff7edb7f96925c0d947262458bb1247f9603ead0c3584c1f89f00628c00b13"
+    },
+    "selector": "Kev-Decision"
+   },
+   "P": {
+    "base_model": "Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b+jaredpalmer/kev-4b@591dcb5bd6d05eb0b5131ea6608f93f10243335c+softmax12",
+    "criterion": "mean_rps",
+    "learning_rate": 3e-05,
+    "locked": true,
+    "name": "Kev-Pred",
+    "recipe_sha256": "86fd9e9f3b394a2fcc4aaa0b5b417cbd0f66691ac33ac2902774e506c04d96ed",
+    "selection_record": {
+     "path": "reports/20261217-l1-m1-reading/RECORD.md",
+     "sha256": "79ff7edb7f96925c0d947262458bb1247f9603ead0c3584c1f89f00628c00b13"
+    },
+    "selector": "Kev-Pred"
+   }
+  },
+  "locked_configuration_identities": {
+   "K": {
+    "body": {
+     "arm": "K",
+     "base_model": "Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b+jaredpalmer/kev-4b@591dcb5bd6d05eb0b5131ea6608f93f10243335c+softmax12",
+     "criterion": "one_step_utility_at_price_0.1",
+     "learning_rate": 0.0001,
+     "name": "Kev-Decision",
+     "recipe_sha256": "86fd9e9f3b394a2fcc4aaa0b5b417cbd0f66691ac33ac2902774e506c04d96ed",
+     "selection_record_sha256": "79ff7edb7f96925c0d947262458bb1247f9603ead0c3584c1f89f00628c00b13",
+     "selector": "Kev-Decision"
+    },
+    "digest": "cead0347af745d7ea191a8f398ea6d7f64f9f7c4ecc6b7eb69b6067d8bd7f49d"
+   },
+   "P": {
+    "body": {
+     "arm": "P",
+     "base_model": "Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b+jaredpalmer/kev-4b@591dcb5bd6d05eb0b5131ea6608f93f10243335c+softmax12",
+     "criterion": "mean_rps",
+     "learning_rate": 3e-05,
+     "name": "Kev-Pred",
+     "recipe_sha256": "86fd9e9f3b394a2fcc4aaa0b5b417cbd0f66691ac33ac2902774e506c04d96ed",
+     "selection_record_sha256": "79ff7edb7f96925c0d947262458bb1247f9603ead0c3584c1f89f00628c00b13",
+     "selector": "Kev-Pred"
+    },
+    "digest": "ae122a22ad3fe4394afba30a4aedd44d96403b37f0a9eef7145eb82f4731c7b8"
+   }
+  },
+  "policy_routing_table_run_note": "Full policy_routing_table/check_policy_identities requires actual K and P model weight pins; not run before refit outputs exist.",
+  "recipe": {
+   "effective_batch": 16,
+   "eval_every_frac": 0.25,
+   "head_lr": 0.001,
+   "loss": "rps+ce",
+   "lr_grid": [
+    1e-05,
+    3e-05,
+    0.0001
+   ],
+   "max_epochs": 5,
+   "micro_batch": 8,
+   "patience": 2,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "temperature_scaling": true,
+   "token_lr": 0.0001,
+   "warmup_frac": 0.05
+  },
+  "recipe_sha256": "86fd9e9f3b394a2fcc4aaa0b5b417cbd0f66691ac33ac2902774e506c04d96ed",
+  "selected_lr_matches_loaded_locked_config": {
+   "K": true,
+   "P": true
+  },
+  "selection_record_sha256": "79ff7edb7f96925c0d947262458bb1247f9603ead0c3584c1f89f00628c00b13",
+  "selection_result": {
+   "commit": "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+   "path": "reports/20261217-27-part2-rehearsal-and-selector/evidence/selector-third/attempt-03.json",
+   "selected": {
+    "Kev-Decision": "lr=0.0001",
+    "Kev-Pred": "lr=3e-05",
+    "note": "agreement means both selectors chose the same setting; ties are reported in the ranking",
+    "same_setting": false
+   },
+   "sha256": "3d50bb077558ee129c5e1eac019f2c809385dea92282a2881159a7dda6800921"
+  },
+  "status": "SOURCE_ONLY_INPUTS_PASS_CONFIGS_DISTINCT_WEIGHT_PINS_PENDING_REFIT"
+ },
+ "item3_x_restrictions": {
+  "model_sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d",
+  "restrictions": {
+   "forecast_sidecar": false,
+   "matched_caps": {
+    "forecasts": 0,
+    "manager_calls": 80,
+    "runs": 20
+   },
+   "model_sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d",
+   "rule_layer": "same_rule_layer_verification_caps_no_current_edit",
+   "uses_current_edit": false,
+   "uses_edit_features": false,
+   "uses_future_proposal": false,
+   "uses_history_context": true,
+   "uses_proposal_sha256": false,
+   "verification_allowed": true
+  },
+  "restrictions_sha256": "2f7cd2647f68a0bed1abb5544b9a6f0260048e8c91dd49d2645e68d26a8f6fe7",
+  "verdict": "PASS"
+ },
+ "item4_proposer_and_resets": {
+  "all_arm_settings_digests_identical": true,
+  "cache_ids_unique_per_start": true,
+  "proposer_settings": {
+   "charged_runs_per_campaign": 20,
+   "forecasts_per_campaign": 80,
+   "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+   "libggml_cuda_sha256": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+   "llama_cpp_commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+   "llama_server_sha256": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e",
+   "manager_calls_per_campaign": 80,
+   "proposer": "gemma4_31b",
+   "thinking": false
+  },
+  "proposer_settings_digest_per_arm": {
+   "K": "ad175394ce654d11f899a002575becf968647e4476ebc6f692a407c6d53e9d2e",
+   "L": "ad175394ce654d11f899a002575becf968647e4476ebc6f692a407c6d53e9d2e",
+   "P": "ad175394ce654d11f899a002575becf968647e4476ebc6f692a407c6d53e9d2e",
+   "X": "ad175394ce654d11f899a002575becf968647e4476ebc6f692a407c6d53e9d2e"
+  },
+  "proposer_settings_sha256": "ad175394ce654d11f899a002575becf968647e4476ebc6f692a407c6d53e9d2e",
+  "reset_evidence_note": "Settings read from real frozen pins/execution plan; per-arm reset entries instantiated from each frozen roster row's arm_order with distinct state/cache IDs and validated by validate_proposer_and_state_reset on all 364 rows. Actual runtime resets remain a launch check.",
+  "roster_starts_total": 364,
+  "roster_starts_validated": 364,
+  "state_ids_unique_per_start": true,
+  "verdict": "PASS"
+ },
+ "item5_fallback": {
+  "counting_interval": "per_campaign",
+  "denominator": "sidecar_forecast_requests_attempted_for_the_campaign_including_non_200_and_fallback_calls",
+  "denominator_unit": "sidecar forecast requests attempted within one campaign, including non-200 and fallback calls",
+  "endpoint_rule": "STOP when any campaign share exceeds 1% (strictly > 0.01), or any non-ContextOverflow sidecar error, or any proposer error; endpoint_status=MISSING, scored=false, retry_allowed=false; exactly 1% continues and endpoint_stays PRESENT.",
+  "evaluations": {
+   "non_context_overflow_error": {
+    "action": "STOP",
+    "campaign_id": "digits_mlp__s11300001:P",
+    "counting_interval": "per_campaign",
+    "denominator": 100,
+    "denominator_definition": "sidecar_forecast_requests_attempted_for_the_campaign_including_non_200_and_fallback_calls",
+    "endpoint_status": "MISSING",
+    "fallback_share": 0.0,
+    "numerator_fallback_calls": 0,
+    "over_threshold": false,
+    "reasons": [
+     "non_context_overflow_sidecar_error"
+    ],
+    "retry_allowed": false,
+    "schema": "paperb_b4f_fallback_rule/v1",
+    "scored": false,
+    "threshold": 0.01
+   },
+   "one_of_100_fallback": {
+    "action": "continue",
+    "campaign_id": "digits_mlp__s11300001:K",
+    "counting_interval": "per_campaign",
+    "denominator": 100,
+    "denominator_definition": "sidecar_forecast_requests_attempted_for_the_campaign_including_non_200_and_fallback_calls",
+    "endpoint_status": "PRESENT",
+    "fallback_share": 0.01,
+    "numerator_fallback_calls": 1,
+    "over_threshold": false,
+    "reasons": [],
+    "retry_allowed": false,
+    "schema": "paperb_b4f_fallback_rule/v1",
+    "scored": true,
+    "threshold": 0.01
+   },
+   "proposer_error": {
+    "action": "STOP",
+    "campaign_id": "digits_mlp__s11300001:P",
+    "counting_interval": "per_campaign",
+    "denominator": 100,
+    "denominator_definition": "sidecar_forecast_requests_attempted_for_the_campaign_including_non_200_and_fallback_calls",
+    "endpoint_status": "MISSING",
+    "fallback_share": 0.0,
+    "numerator_fallback_calls": 0,
+    "over_threshold": false,
+    "reasons": [
+     "proposer_non_200_or_error"
+    ],
+    "retry_allowed": false,
+    "schema": "paperb_b4f_fallback_rule/v1",
+    "scored": false,
+    "threshold": 0.01
+   },
+   "two_of_100_fallback": {
+    "action": "STOP",
+    "campaign_id": "digits_mlp__s11300001:K",
+    "counting_interval": "per_campaign",
+    "denominator": 100,
+    "denominator_definition": "sidecar_forecast_requests_attempted_for_the_campaign_including_non_200_and_fallback_calls",
+    "endpoint_status": "MISSING",
+    "fallback_share": 0.02,
+    "numerator_fallback_calls": 2,
+    "over_threshold": true,
+    "reasons": [
+     "sidecar_fallback_share_over_1pct"
+    ],
+    "retry_allowed": false,
+    "schema": "paperb_b4f_fallback_rule/v1",
+    "scored": false,
+    "threshold": 0.01
+   },
+   "zero_calls": {
+    "action": "continue",
+    "campaign_id": "digits_mlp__s11300001:L",
+    "counting_interval": "per_campaign",
+    "denominator": 0,
+    "denominator_definition": "sidecar_forecast_requests_attempted_for_the_campaign_including_non_200_and_fallback_calls",
+    "endpoint_status": "PRESENT",
+    "fallback_share": 0.0,
+    "numerator_fallback_calls": 0,
+    "over_threshold": false,
+    "reasons": [],
+    "retry_allowed": false,
+    "schema": "paperb_b4f_fallback_rule/v1",
+    "scored": true,
+    "threshold": 0.01
+   }
+  },
+  "production_campaign_counts_note": "No \u00a74F campaign has run at d008d6b11/3083cd6b9; counts are zero/unobserved. The rule is frozen in code and evaluated at each campaign's completion.",
+  "production_campaign_counts_present": false,
+  "schema": "paperb_b4f_fallback_rule/v1",
+  "threshold": 0.01
+ },
+ "local_contract_base": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+ "protected_read": false,
+ "schema": "paperb_b4f_actual_contract_results/v1",
+ "stage_inputs_commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
+ "stage_inputs_sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d",
+ "stage_record_commit": "e25156cf2e681684e0ff7d996a93a93c19980192",
+ "stage_record_pins_sha256": "1ee424b1fa80a8804011de2dcfe29317cfb578a9f58496aef9adce97f32f0f4f",
+ "task": "local/20261219-74 addendum 6"
+}
