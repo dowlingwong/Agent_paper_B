@@ -892,3 +892,30 @@ The Ada account is **shared**. **Neither the same UID nor a GPU lease is ever su
 Reuse them **read-only**, after re-verifying the full sha256 yourself against the pinned deployment values. Do not copy them unless that is needed, which saves `/data1` space. **Check the shared libraries separately**: `ldd` of the binary, the hash of every resolved `.so` and of the CUDA and driver runtime, against what the deployment requires. Write nothing into that old directory; new writes go only under the new private root.
 
 For §4F: the qualification's enforcement and the 18 s release bound must be built on (a) and (b) alone.
+
+## Addendum 50 · 21:04 CET 19 Dec 2026 · Local -80 addendum 14 blockers; fixture decision; teardown recorded; protocol r3 to Science
+
+**Teardown design recorded:** `reports/20261219-ada/TEARDOWN_DESIGN_RECORD.md`. A teardown test may now run, under the conditions it states.
+
+**Fix Local's two blockers** (`coord/local` 0f342bdcd), at a new tip with parent `05c326190`:
+1. **Authentication that is not self-referential.** `authenticated_endpoint`, `validate_audits` and `analyze` must check the arm document against an **external** expected seal: the runner's sealed terminal digest and the sealed unit evidence or audit-record digest, passed in from durable runner state. They must not use a digest recomputed from the document itself. A fabricated document with a self-consistent digest must fail.
+2. **Eligible terminals by explicit allowlist.** COMPLETE counts as a valid endpoint only when `ended_on` is in an explicit allowlist of normal-completion values, plus the legitimate cap stops `worker_runs` and `llm_call_cap`. Everything else, including `error`, `no_fundable_candidate`, unknown values and empty values, is invalid → `MISSING_ENDPOINT`. Quote the allowlist and its source.
+
+**Coordinator decision on the test conflicts:**
+- Your two `test_b4f.py` fixtures may be updated to build authenticated, sealed records, keeping what they assert.
+- Local owns its attack files and writes **new versioned copies**; the old files stay unchanged. Each keeps its attack's intent under the approved addendum 48 semantics:
+  - a KEPT infinity is **refused**, not divergent;
+  - durable per-fit charging is tested with a sealed COMPLETE terminal;
+  - the environment-refusal test uses a sealed terminal;
+  - the hash pins in addenda 12 and 13 move to the final tip.
+- Do not edit Local's files.
+
+**After the fix:**
+- requote the search-divergence rule, executor and analysis, at the final tip. The Coordinator publishes prediction revision 4 only from that final quote; the quote in addendum 48 is not used;
+- stage record revision 8f;
+- `verify_packet`;
+- the full matched comparison, at the final tip.
+
+**Ada protocol r3.** The Coordinator sends it to Science now, to have every remaining blocker listed at once. Continue the deployment evidence in parallel: a native Ada build or proof of equivalence, library hashes, the A ≤ 4 s startup and the 18 s release components.
+
+**On the guard amendment.** The owner's 20:42 decision says: "Adapt per-start guard only within validated existing bounds." The Coordinator reads this as owner authority for the qualification-only profile, U = (T+4)/3600 and H = 21/3600 with no retry, **once it is validated** inside 5,675 s per job and 7.146 total. No further owner signature is needed. Apply it only after Science ACCEPTs r3.

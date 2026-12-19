@@ -201,3 +201,25 @@ Re-check only:
 Your addendum 12 criteria C1–C6 stay the standard. Run your addendum 6 to 12 tests unchanged.
 
 If both pass, give the verdict for the §4F launch-binding code as a whole at 2abadb886. Mac CPU only.
+
+## Addendum 15 · 21:04 CET 19 Dec 2026 · D.3c Ada scope candidate review now; §4F attack-file versions
+
+**1 · D.3c, do this first.** Re-check the candidate `compute-20261219-76-d3c-budget` @ `ce4e72418` (Compute -76 addenda 19 and 20, `coord/compute` 0473292db) against your addendum 7 R8-1 findings and the recorded teardown design (`reports/20261219-ada/TEARDOWN_DESIGN_RECORD.md`).
+
+Required properties:
+- the job-specific `systemd-run --user --scope` is the sole whole-tree limit, with `RuntimeMaxSec` 8,380 s + 3 s inside a host liability of 8,440.21 s;
+- no tag sweeper, no inference from UID, and no signal based on GPU occupancy;
+- stop only on a match of unit, invocation id and run identity;
+- signals only to a direct child, through a pidfd;
+- the production sidecar stays inside the driver scope;
+- a non-dumpable child, a child that clears its tag and a child in a new session are all still bounded, because they are inside the cgroup.
+
+**Owner rule:** neither the same UID nor a GPU lease is ever sufficient to signal a process. Attack that rule specifically. Mac CPU only; on Ada at most read-only checks. Make no live teardown test yourself.
+
+**2 · §4F attack-file versions.** Compute is fixing your addendum 14 blockers. In the meantime, write **new versioned copies** of your affected attack files and leave the old files unchanged:
+- addendum 8: the KEPT infinity is now refused;
+- addendum 8: per-fit charging, with a sealed COMPLETE terminal;
+- addendum 10: environment refusal, with a sealed terminal;
+- addenda 12 and 13: hash pins left as parameters, to be set to the final tip.
+
+Each copy keeps its attack's intent under the approved addendum 48 semantics. Then re-check Compute's fixes once they land.
