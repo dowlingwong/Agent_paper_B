@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/compute/.venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-z-20261215T204536Z
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+r1/tests/test_b4f_launch_binding.py::test_constants_match_stage_record PASSED [ 12%]
+r1/tests/test_b4f_launch_binding.py::test_admission_refused_before_attempt_root PASSED [ 25%]
+r1/tests/test_b4f_launch_binding.py::test_stall_leads_to_deadman_release PASSED [ 37%]
+r1/tests/test_b4f_launch_binding.py::test_deadman_primary_failure_uses_fallback PASSED [ 50%]
+r1/tests/test_b4f_launch_binding.py::test_undercount_leads_to_stop_and_withheld_outcome PASSED [ 62%]
+r1/tests/test_b4f_launch_binding.py::test_wrapper_storage_refusal_before_any_arm PASSED [ 75%]
+r1/tests/test_b4f_launch_binding.py::test_wrapper_heartbeat_arms_and_complete_settlement PASSED [ 87%]
+r1/tests/test_b4f_launch_binding.py::test_submit_deadman_releases_exact_job_on_stale_heartbeat PASSED [100%]
+
+============================== 8 passed in 0.15s ===============================

@@ -1,0 +1,51 @@
+== code files at 04414f9f0b75d3101dfb0f8ca30655340cc48c24 ==
+d61d00ce1deb676bf38e028c349631fdbb697c98e0f289c14f693442334a48a3  r1/c3/b4f_guards.py
+ac4b0f161d23d99f0402e0f2a8262b175790bc6a06c808955b289e39e8598e61  r1/c3/b4f_runner.py
+18d28152de0f91d53e0558f684ccd965dc2631ac4f568beb58dee64e7050b962  tools/b4f_job_wrapper.py
+1e5b923f324a125efdc8f0986bd906a6e933ff2fda0707e63a34b111932b97e2  tools/b4f_submit_deadman.py
+a67e361c29e38a3caa7e7f383b7ba6ac357f1f91db432354441ee7f9afbbe644  r1/tests/test_b4f_launch_binding.py
+== runner call sites ==
+83:        self.storage = G.B4FStorageGuard(storage_state_path)
+84:        self.budget = G.B4FBudgetGuard(
+153:    def admit(self, *, host_free_bytes: Mapping[str, int],
+164:        base = self.storage.base_admission_check(self.unit_id, host_free_bytes, host_free_entries)
+165:        pre = self.storage.pre_attempt_check(
+179:            active = self.budget.admit(
+203:    def heartbeat(self, *, now: float | None = None, observed_card_seconds: float | None = None,
+210:            result = self.budget.watchdog(
+219:    def heartbeat_once(self, stop_hook: Callable[[str, str], Mapping[str, Any] | None] | None = None) -> dict[str, Any]:
+254:    def execute(self, *, arm_executor: Callable[..., Any] | None = None,
+303:    def settle(self, *, status: str = "complete", actual_card_seconds: float | None = None,
+307:        record = self.budget.settle(
+== wrapper call sites ==
+64:def command_release(spec: Mapping[str, Any] | None, *, name: str,
+136:        self.release_primary = release_primary or command_release(
+139:        self.release_fallback = release_fallback or command_release(
+179:    def _heartbeat_loop(self, runner: R.B4FUnitRunner) -> None:
+182:            result = runner.heartbeat(
+192:    def start_heartbeat(self, runner: R.B4FUnitRunner) -> None:
+200:    def stop_heartbeat(self) -> None:
+208:        runner = R.B4FUnitRunner(
+222:        runner.admit(
+228:        self.start_heartbeat(runner)
+230:            terminal = runner.execute()
+232:            self.stop_heartbeat()
+== guards call sites ==
+266:    def base_admission_check(self, unit_id: str, host_free_bytes: Mapping[str, int],
+288:    def pre_attempt_check(self, attempt_id: str, *, host: str, free_bytes: int, free_entries: int,
+398:    def admit(self, unit_id: str, held_cards: list[str], now: float, *,
+435:            self.deadman.start()
+538:                    floor_at_telemetry = cards * max(0.0, last_val - started)
+539:                    if observed + 1e-9 < floor_at_telemetry:
+542:                        active["telemetry_undercount"] = True
+544:                        active["undercount_held_card_seconds_floor"] = floor_at_telemetry
+559:    def watchdog(self, now: float, *, observed_card_seconds: float | None = None,
+566:            self.deadman.heartbeat(now)
+630:    def settle(self, unit_id: str, *, actual_card_seconds: float | None = None,
+679:            self.deadman.stop()
+== submit deadman call sites ==
+70:                 detection_latency_s: float = 5.0,
+71:                 release_bound_s: float = 55.0,
+99:    def evaluate_once(self) -> dict[str, Any]:
+114:        if age < self.detection_latency_s:
+119:            release = self.release(self.job_id, self.unit_id, "stale_heartbeat_deadman")
