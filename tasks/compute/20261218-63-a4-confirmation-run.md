@@ -22,3 +22,12 @@ The author says the HTCondor pool has L40S and probably A100. For each GPU machi
 Report `coord/compute` 0af2f6564 accepted on reading: step 0 equal to v3 on both roots, first start 3/3 COMPLETE first attempt, pair check pass, 60 runs / 61 requests, 0 fallbacks, copies verified, no metric in public files, 0.264 pair-hours used, services stopped cleanly. **Do step 3 now** (services, relay, continuation `pbc-20261218-63-continuation`, watcher), then step 4 at the end. Survey noted: no second L40S pair; no HTCondor change.
 
 The author is moving the Compute role to another model. The run on the hosts must not depend on your agent session: watcher and relay live in host tmux; keep the hand-off file `reports/` current (session names, pids, roots, last verified campaign, pair-hours used) so a new session can take over the watch without starting anything twice.
+
+## Addendum 3 · 12:54 CET 19 Dec 2026 · Ceph entry headroom check (read-only; priority, low cost)
+
+Compute -77 addendum 15 read `/ceph/dwong` at **1,454,105 of 1,500,000 entries**, which is 96.9% of the limit, with about 45,900 entries of headroom. Answer read-only, without touching the -63 processes or roots:
+1. Does `/work/dwong` (Root B, the durable copy) or any -63 path count toward the `/ceph/dwong` quota? Check the filesystem with `df`/`stat -f` and the Ceph xattrs.
+2. If yes: the -63 entry growth per completed attempt, and the projected entries at the -63 budget end (243.3 pair-h), against the headroom.
+3. Which other running or queued B/C work writes there. §4F on TOpAS and D.3c on TASL-2/7 should not.
+
+Report the numbers only. **Do not delete, move or repoint anything**: under ABC-STORAGE, removal needs separate author approval. If the projection crosses about 90% of the headroom before -63 ends, say so plainly so that the Coordinator can put the decision to the author.
