@@ -72,3 +72,10 @@ ACCEPT this stage as bound, or list every remaining blocker at once.
    - The Coordinator then compares them field by field with the output of Local's summary function, and publishes every match or mismatch.
 3. **Retained evidence.** All traces, checkpoints' digests, manifests, logs, receipts and the attempt ledger are kept on TASL-7, and digests go on `coord/compute`.
 4. **Publication.** Every outcome is published, including failures and incompleteness. The single Science result verdict comes before any Writer interpretation, and Writer uses development-feasibility wording only.
+
+**Item 1, addition: -77 chronology from Codex's provenance.**
+- **Definitions pinned first.** The -77 intent was published and its push verified on `coord/infra` `34da0a6a27471c3fa714c0cdbd9d09bb909020ae` (`reports/20261219-07-sgddl-intent.md`), at commit time 01:07:28 UTC. It pins `DACBENCH_DEFINITIONS_20261215.md` SHA-256 `312625b3559fb3f7925817a26437ef09195f2a57b25c0225a597b2da4406d234`. These are the exact v1.1 bytes from 6b45c51ae (15 Dec), already present at research main 710ca9c14; lines 284–334 bind the rank, the scoring and positive savings.
+- **The job started afterwards:** at 01:07:43 UTC, per `coord/infra` c60206ff3.
+- **What -77 computed.** Inside engineering roots 0 and 1 only, it computed validation losses for the restoration comparison, and only after that pin. It recorded traces and released no metrics.
+- **What -77 did not compute.** There is no development-root or evaluation map.
+- **Conclusion.** The criteria were frozen and published before any validation computation, and no development quantity has been exposed.
