@@ -21,3 +21,8 @@ Review `codex/bc-sgddl-restore-20261219` at **821ad18f54f610b484ac81fceb20ffeffd
 ## Addendum 4 · 02:23 CET 19 Dec · correction to addendum 3: concurrent, not "after -74"
 
 Addendum 3 said "After -74". That is superseded by `-74` addendum 3: do **-78 concurrently with -74** in the same round (review of 821ad18f5 and the 64-root pilot logic); when one waits, work on the other; -74 first in the report.
+
+## Addendum 5 · 02:25 CET 19 Dec · interpreters (stop searching for torch)
+
+- **Mac fixture tests (verified by Codex, 8 passed, torch 2.11.0):** `/Users/wongdowling/anaconda3/envs/hupdate/bin/python -B -m pytest -q -p no:cacheprovider r1/tests/test_sgd_dl_restore.py`. Use a fresh TMPDIR; record the interpreter, torch version and log SHA-256.
+- **TASL-7 pinned runner** (for reference; Compute or the stage runs it, not Local): `/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python` (Python 3.12.16, torch 2.6.0+cu124), as in the -77 receipt `coord/infra` 320e28a91.
