@@ -5,7 +5,7 @@
   "sha256": "39369bf03a4c28254bb5204f7194bdfbdddb73d2a0a9e20b317647b6ef20f159",
   "source": "coord/infra 18959959d / reports/20261219-16-a100-repair.md; addendum 13"
  },
- "code_binding_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+ "code_binding_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
  "configuration_id": "b4f-a100-c03-001-175-r4",
  "deployment_checks_before_each_job": [
   "job key intent recorded before submission; exact remote name in ProbeName/log; no duplicate",
@@ -135,6 +135,7 @@
  "revision4a_utc": "2026-12-19T13:11:09Z",
  "revision8a_utc": "2026-12-19T16:20:07Z",
  "revision8b_utc": "2026-12-19T16:58:42Z",
+ "revision8c_utc": "2026-12-19T17:41:47Z",
  "schema": "paperb_b4f_deployment_index/v1",
  "sidecar_service": {
   "argv_r4_example": [

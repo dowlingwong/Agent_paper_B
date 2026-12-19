@@ -1,0 +1,102 @@
+{
+ "affected_six_tests": {
+  "log": "reports/20261219-4f-addendum-40/affected-six.log",
+  "passed": 88,
+  "sha256": "ed958dfeb770761996f45964564bdffa7d9fe61a69a6dad4116ee879c502a782"
+ },
+ "affected_tests": {
+  "log": "reports/20261219-4f-addendum-40/affected-tests.log",
+  "passed": 136,
+  "sha256": "e10905ffdff8a8ab3208a9154ce508f3a03caaf8067dd1e255305d982fa0e4ec"
+ },
+ "code_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
+ "fixes": {
+  "bound_launch": "One immutable BoundLaunch holds frozen launch_config and executor_config with both sha256s and all resolved hook callables; the wrapper reads each config once; B4FUnitRunner, arm_executor and audit_executor consume the bound object on the launch path; no run-path re-read of executor_config_path and no re-import of hook strings; a string reaching the executor is refused",
+  "direct_unit_test_compat": "B4FUnitRunner._validate_launch_executor_config (direct unit-test helper called by Local add.11) resolves and caches declared hooks once so E._resolve_callable returns the binding-time callable; strict wrapper and B4FUnitRunner launch binding refuse unpinned module:name declarations and refuse a lenient BoundLaunch carrying one",
+  "identity_not_text": "Pinned hook declarations are checked against the resolved object identity (module, qualname and module file sha256) compared with the stage-record code hash; alias/re-export and same-named callables fail, and a monkeypatch after binding has no effect because the bound callable object is used",
+  "pin_or_refuse": "Every hook key matched by _is_hook_key either has a stage-record production identity in PINNED_LAUNCH_HOOKS (arm_executor, audit_executor, audit_environment_probe) or is refused as a module:name declaration; production does not need manager_factory, worker_factory, x_supply, audit_runner or tokenizers as module:name strings, so those declarations are refused; injected callables stay only on the direct unit-test path",
+  "removed_run_path_resolution": "Removed _resolve_callable module re-import and _resolve_config from the executor run path; _resolve_callable is a bound-cache lookup only and refuses an unbound string; arm_executor/audit_executor direct unit-test mapping inputs are bound once at entry"
+ },
+ "generated_utc": "2026-12-19T17:41:47Z",
+ "hook_binding": {
+  "bound_launch": {
+   "executors_accept": "BoundLaunch only on the launch path (direct unit-test callers bind a mapping once at entry)",
+   "post_binding_monkeypatch": "no effect: captured callable objects are used",
+   "records_sha256": [
+    "launch_config_sha256",
+    "executor_config_sha256",
+    "source_file_sha256"
+   ],
+   "schema": "paperb_b4f_bound_launch/v1",
+   "wrapper_reads_once": true
+  },
+  "helper": "r1/c3/b4f_runner.py:resolve_launch_hook + BoundLaunch",
+  "identity": {
+   "module": "r1.c3.b4f_executor",
+   "module_file_sha256": "23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd",
+   "quals": [
+    "arm_executor",
+    "audit_executor",
+    "production_audit_environment_probe"
+   ]
+  },
+  "pinned_hooks": {
+   "arm_executor": "r1.c3.b4f_executor:arm_executor",
+   "audit_environment_probe": "r1.c3.b4f_executor:production_audit_environment_probe",
+   "audit_executor": "r1.c3.b4f_executor:audit_executor"
+  },
+  "refusal": "B4FLaunchBindingError / B4FRunnerError on unresolvable, non-callable, unpinned or non-production module:name hook declarations; an unbound string reaching an executor is refused",
+  "rule": "Launch hooks bind once into an immutable BoundLaunch: the wrapper reads launch_config and executor_config once, records both sha256s, resolves every hook key once and freezes config and callables; B4FUnitRunner, arm_executor and audit_executor consume the bound object only, and a string reaching the executor is refused. Every hook key matched by _is_hook_key either has a stage-record production identity in PINNED_LAUNCH_HOOKS, checked against the resolved object (module, qualname and module file sha256 compared with the stage-record code hashes), or is refused as a module:name declaration; injected callables remain only on the direct unit-test path."
+ },
+ "local_attack_files": {
+  "r1/tests/test_local_80_addendum_10_b4f_attack.py": "f5ffd323f4bfb543086e415441c333d051824a7f1b2fd5029422584b4c9ac18e",
+  "r1/tests/test_local_80_addendum_11_b4f_attack.py": "6f9878621e3db22697c3e7cd01383b8248afe618aae66978a74e7a8be55590fc",
+  "r1/tests/test_local_80_addendum_6_b4f_attack.py": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
+  "r1/tests/test_local_80_addendum_8_b4f_attack.py": "8ecfd3c9fa0293a78eb31b63554faea81bca6f9defb50169be0de48326bf62a3",
+  "r1/tests/test_local_80_addendum_9_b4f_attack.py": "f0c4271b6d0cc0c4dc6576218b4162db9ca2e8e408a9f3945f65ce70880f52ab"
+ },
+ "local_attack_tests": {
+  "addendum10": {
+   "log": "reports/20261219-4f-addendum-40/local-add10-thirteen-tests.log",
+   "passed": 13,
+   "sha256": "79688f2367778b3f3242f87d2e1fca215ae6a64ed023651dbd689726772d59d6"
+  },
+  "addendum11": {
+   "log": "reports/20261219-4f-addendum-40/local-add11-ten-tests.log",
+   "passed": 10,
+   "sha256": "b1a3b823c0132e996ea464ef2dc1e00db48e3527bc3e8cca3f60f18d18048927"
+  },
+  "addendum6": {
+   "log": "reports/20261219-4f-addendum-40/local-add6-nine-tests.log",
+   "passed": 9,
+   "sha256": "b9fb4ced208058ec070a88cd5be85698bb25995271397141f20aa1285ffcc6cd"
+  },
+  "addendum8": {
+   "log": "reports/20261219-4f-addendum-40/local-add8-nine-tests.log",
+   "passed": 9,
+   "sha256": "fbf3ce380adbd56d9b6606ae9d3638dcc5d2e8ba927e872f602b406b7fcde062"
+  },
+  "addendum9": {
+   "log": "reports/20261219-4f-addendum-40/local-add9-seven-tests.log",
+   "passed": 7,
+   "sha256": "d1b6c929f4db5e706a451410fd6ebac7d48650e5d024dab847972b5034d27030"
+  }
+ },
+ "local_attack_tests_unchanged": true,
+ "no_launch_statement": "No launch, GPU, lease, campaign, real model call, data read, protected read, retry or release performed.",
+ "parent_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+ "pinned_hooks": {
+  "arm_executor": "r1.c3.b4f_executor:arm_executor",
+  "audit_environment_probe": "r1.c3.b4f_executor:production_audit_environment_probe",
+  "audit_executor": "r1.c3.b4f_executor:audit_executor"
+ },
+ "schema": "paperb_b4f_addendum_40_executor_fixes/v1",
+ "semantic_decisions": [
+  "The wrapper reads launch_config and executor_config once, records launch_config_sha256, executor_config_sha256 (and source_file_sha256 for an executor_config_path file), and builds one immutable BoundLaunch with deep-frozen config and captured callables.",
+  "B4FUnitRunner, arm_executor and audit_executor consume the BoundLaunch on the launch path; a direct unit-test call with a mapping binds it once at entry; a string reaching the executor is refused.",
+  "Pinned hook identity is verified against the resolved object: module, qualname and module file sha256 compared with the stage-record code hash (r1/c3/b4f_executor.py sha256 23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd); declaration text must also equal the pinned spec.",
+  "Only the three stage-record production hook identities (arm_executor, audit_executor, audit_environment_probe) are accepted as module:name declarations; all other hook keys matched by _is_hook_key are refused as module:name declarations; injected callables remain valid only on the direct unit-test path.",
+  "Local addendum 11 tests and unchanged addendum 6/8/9/10 attack files all pass; Compute claims no Local review verdict."
+ ],
+ "task": "compute/20261219-75 addendum 40"
+}

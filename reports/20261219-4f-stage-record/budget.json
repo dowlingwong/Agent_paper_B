@@ -179,7 +179,7 @@
   "n": 364
  },
  "guards": {
-  "b4f_guard_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+  "b4f_guard_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
   "b4f_guard_module": "r1/c3/b4f_guards.py",
   "b4f_guard_sha256": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263",
   "bc_lease_guard_sha256": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
@@ -188,10 +188,10 @@
   "d3c_budget_rev5_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
   "d3c_budget_rev5_provenance_sha256": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d",
   "gate": "final \u00a74F wrapper binds these exact files/hashes and passes affected tests before any launch",
-  "isolation_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+  "isolation_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
   "isolation_module_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
   "launch_binding_branch": "compute-20261219-75-b4f-launch-binding",
-  "launch_binding_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+  "launch_binding_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
   "original_note": "62-hex value in revision 1; corrected in revision 2 to the 64-hex sha256 of r1/c3/d3c_budget.py at 85169a97a9852e04d2aa664090a1f9b15553cd92",
   "original_record_value_62hex": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
  },
@@ -406,11 +406,12 @@
  "revision6_utc": "2026-12-19T14:17:03Z",
  "revision8a_utc": "2026-12-19T16:20:07Z",
  "revision8b_utc": "2026-12-19T16:58:42Z",
+ "revision8c_utc": "2026-12-19T17:41:47Z",
  "schema": "paperb_b4f_budget/v1",
  "storage_copy_binding": {
   "guard": "r1/c3/b4f_guards.py B4FStorageGuard lines 266+ and 288+ (copy_host/copy_free fields)",
   "record": {
-   "commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+   "commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
    "consumer_calls": {
     "audit/refit": [
      "r1/c3/b4f_consumers.py:154 audit_write",
@@ -444,7 +445,7 @@
     ]
    },
    "evidence": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json",
-   "guard_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+   "guard_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
    "guard_module": "r1/c3/d3c_audit_isolation.py",
    "guard_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
    "integration_tests": [
