@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""§4F HTCondor job wrapper with launch-binding guard wiring (tier 2 draft).
+
+Runs one §4F admission unit inside the pinned HTCondor job.  It binds the §4F
+guard equivalents (``r1.c3.b4f_guards``) through ``r1.c3.b4f_runner``:
+
+* admission: storage base/pre-attempt checks and budget admission before the
+  unit root exists or any arm work starts;
+* heartbeats/watchdog: the wrapper's heartbeat thread calls
+  ``B4FUnitRunner.heartbeat`` (``B4FBudgetGuard.watchdog``), which refreshes
+  the independent dead-man timer, and writes an atomic heartbeat record for
+  the submit-host dead-man monitor on the exact HTCondor job ID;
+* settlement/dead-man start-stop: ``B4FUnitRunner.admit`` starts the dead-man
+  timer through ``B4FBudgetGuard.admit`` and ``settle`` stops it;
+* storage check before each attempt: ``B4FUnitRunner.admit`` calls
+  ``B4FStorageGuard.base_admission_check`` and ``pre_attempt_check``.
+
+Release callbacks are launch bindings, not hard-coded: they are supplied by
+the launch configuration (``release.primary`` / ``release.fallback`` command
+specs) or injected in integration tests.  The submit-host dead-man monitor
+(``tools/b4f_submit_deadman.py``) watches the heartbeat file and issues
+``condor_rm`` on the exact job ID.  No launch, lease, GPU, model or data read
+is performed here.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Any, Callable, Mapping
+
+# Allow running as a script from a checkout or inside the HTCondor sandbox.
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from r1.c3 import b4f_guards as G
+from r1.c3 import b4f_runner as R
+
+
+class B4FLaunchBindingError(RuntimeError):
+    """The launch binding is incomplete or inconsistent."""
+
+
+def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    tmp.replace(path)
+
+
+def _utc_now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def command_release(spec: Mapping[str, Any] | None, *, name: str,
+                    job_id: str | None = None) -> Callable[[str, str], dict[str, Any]]:
+    """Build a release callback from a launch-bound command spec.
+
+    ``{unit_id}``, ``{reason}`` and (when bound) ``{job_id}`` are substituted so
+    the primary channel can issue ``condor_rm`` on the exact HTCondor job ID.
+    """
+    if not isinstance(spec, Mapping) or spec.get("kind") != "command":
+        raise B4FLaunchBindingError(f"release.{name} must be a bound command spec")
+    raw_argv = spec.get("argv")
+    if not isinstance(raw_argv, list) or not raw_argv or not all(isinstance(x, str) and x for x in raw_argv):
+        raise B4FLaunchBindingError(f"release.{name}.argv must be a non-empty list of strings")
+    if job_id is not None and not re.fullmatch(r"[0-9]+\.[0-9]+", str(job_id)):
+        raise B4FLaunchBindingError("launch_config.job_id must be an exact ClusterId.ProcId when bound")
+    timeout_s = float(spec.get("timeout_s", 30.0))
+
+    def release(unit_id: str, reason: str) -> dict[str, Any]:
+        argv = [token.replace("{unit_id}", unit_id).replace("{reason}", reason)
+                .replace("{job_id}", str(job_id or "")) for token in raw_argv]
+        try:
+            proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout_s)
+            return {"released": proc.returncode == 0, "argv": argv,
+                    "returncode": proc.returncode, "stdout": proc.stdout[-4096:],
+                    "stderr": proc.stderr[-4096:], "channel": name}
+        except Exception as exc:
+            return {"released": False, "argv": argv, "error": f"{type(exc).__name__}: {exc}",
+                    "channel": name}
+
+    return release
+
+
+def load_callable(spec: str | None, *, what: str) -> Callable[..., Any] | None:
+    """Load 'module:callable' (or an injected callable already passed separately)."""
+    if spec is None:
+        return None
+    if not isinstance(spec, str) or spec.count(":") != 1:
+        raise B4FLaunchBindingError(f"{what} must be 'module:callable'")
+    module_name, attr = spec.split(":", 1)
+    module = importlib.import_module(module_name)
+    target = getattr(module, attr, None)
+    if not callable(target):
+        raise B4FLaunchBindingError(f"{what} does not resolve to a callable: {spec}")
+    return target
+
+
+class B4FJobWrapper:
+    """Bind launch config, release callbacks, runner, heartbeats and final receipt."""
+
+    REQUIRED_CONFIG = (
+        "unit_id", "attempt_id", "host", "card", "attempt_root", "heartbeat_path",
+        "host_free_bytes", "host_free_entries",
+    )
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        missing = [key for key in self.REQUIRED_CONFIG if key not in launch_config]
+        if missing:
+            raise B4FLaunchBindingError(f"launch_config missing: {', '.join(missing)}")
+        if not (0.0 < float(heartbeat_interval_s) < G.DETECTION_LATENCY_S):
+            raise B4FLaunchBindingError("heartbeat_interval_s must be positive and below the 5 s detection latency")
+        self.config = dict(launch_config)
+        job_id = self.config.get("job_id")
+        release_cfg = self.config.get("release") or {}
+        self.release_primary = release_primary or command_release(
+            release_cfg.get("primary") if isinstance(release_cfg, Mapping) else None,
+            name="primary", job_id=job_id)
+        self.release_fallback = release_fallback or command_release(
+            release_cfg.get("fallback") if isinstance(release_cfg, Mapping) else None,
+            name="fallback", job_id=job_id)
+        self.clock = clock or time.monotonic
+        self.heartbeat_interval_s = float(heartbeat_interval_s)
+        self.heartbeat_path = Path(self.config["heartbeat_path"])
+        self.telemetry_probe = telemetry_probe
+        self.arm_executor = arm_executor or load_callable(
+            self.config.get("arm_executor"), what="arm_executor")
+        self.audit_executor = audit_executor or load_callable(
+            self.config.get("audit_executor"), what="audit_executor")
+        self._heartbeat_stop = threading.Event()
+        self._heartbeat_thread: threading.Thread | None = None
+        self.heartbeats_written = 0
+        self.last_heartbeat: dict[str, Any] | None = None
+        self.runner: R.B4FUnitRunner | None = None
+        self.terminal: dict[str, Any] | None = None
+
+    def _write_heartbeat(self, result: Mapping[str, Any], sample: Mapping[str, Any]) -> None:
+        self.heartbeats_written += 1
+        payload = {
+            "schema": "b4f_job_heartbeat/v1",
+            "seq": self.heartbeats_written,
+            "utc": _utc_now(),
+            "unit_id": self.config["unit_id"],
+            "attempt_id": self.config["attempt_id"],
+            "job_key": self.config.get("job_key"),
+            "job_id": self.config.get("job_id"),
+            "monotonic": sample.get("now"),
+            "observed_card_seconds": sample.get("observed_card_seconds"),
+            "action": result.get("action"),
+            "card_seconds": result.get("card_seconds"),
+            "stop_reason": result.get("reason"),
+        }
+        _atomic_json(self.heartbeat_path, payload)
+        # Also emit one line to the HTCondor output log on the submit host, so the
+        # submit-host dead-man monitor can watch the log when no shared path exists.
+        print(json.dumps({"b4f_heartbeat": payload}, sort_keys=True), flush=True)
+        self.last_heartbeat = payload
+
+    def _heartbeat_loop(self, runner: R.B4FUnitRunner) -> None:
+        while not self._heartbeat_stop.is_set():
+            sample = runner._telemetry()
+            result = runner.heartbeat(
+                now=sample["now"],
+                observed_card_seconds=sample["observed_card_seconds"],
+                last_telemetry_at=sample["last_telemetry_at"],
+                stop_hook=runner.stop_hook)
+            self._write_heartbeat(result, sample)
+            if result.get("action") == "budget_stop":
+                break
+            self._heartbeat_stop.wait(self.heartbeat_interval_s)
+
+    def start_heartbeat(self, runner: R.B4FUnitRunner) -> None:
+        if self._heartbeat_thread is not None and self._heartbeat_thread.is_alive():
+            return
+        self._heartbeat_stop.clear()
+        self._heartbeat_thread = threading.Thread(
+            target=self._heartbeat_loop, args=(runner,), daemon=True)
+        self._heartbeat_thread.start()
+
+    def stop_heartbeat(self) -> None:
+        self._heartbeat_stop.set()
+        if self._heartbeat_thread is not None:
+            self._heartbeat_thread.join(timeout=5.0)
+            self._heartbeat_thread = None
+
+    def run(self) -> dict[str, Any]:
+        cfg = self.config
+        runner = R.B4FUnitRunner(
+            unit_id=cfg["unit_id"], attempt_id=cfg["attempt_id"], host=cfg["host"],
+            card=cfg["card"], attempt_root=cfg["attempt_root"],
+            launch_root=cfg.get("launch_root"), roster_row=cfg.get("roster_row"),
+            budget_state_path=cfg.get("budget_state_path"),
+            storage_state_path=cfg.get("storage_state_path"),
+            release_primary=self.release_primary,
+            release_fallback=self.release_fallback,
+            clock=self.clock,
+            deadman_poll_interval_s=self.config.get("deadman_poll_interval_s", 1.0),
+            telemetry_probe=self.telemetry_probe,
+            arm_executor=self.arm_executor, audit_executor=self.audit_executor)
+        self.runner = runner
+        # Call sites: storage admission, budget admission (dead-man start) and root creation.
+        runner.admit(
+            host_free_bytes=cfg["host_free_bytes"],
+            host_free_entries=cfg["host_free_entries"],
+            retained_bytes=int(cfg.get("retained_bytes", 0)),
+            retained_entries=int(cfg.get("retained_entries", 0)),
+            further_attempt=bool(cfg.get("further_attempt", False)))
+        self.start_heartbeat(runner)
+        try:
+            terminal = runner.execute()
+        finally:
+            self.stop_heartbeat()
+        self.terminal = terminal
+        _atomic_json(runner.attempt_root / "wrapper.json", {
+            "schema": "b4f_job_wrapper_receipt/v1",
+            "unit_id": cfg["unit_id"], "attempt_id": cfg["attempt_id"],
+            "job_key": cfg.get("job_key"), "job_id": cfg.get("job_id"),
+            "heartbeats_written": self.heartbeats_written,
+            "last_heartbeat": self.last_heartbeat,
+            "terminal": terminal,
+            "runner": runner.snapshot(),
+        })
+        return terminal
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="§4F HTCondor job wrapper (tier 2 draft)")
+    parser.add_argument("--launch-config", required=True)
+    parser.add_argument("--heartbeat-interval-s", type=float, default=2.0)
+    args = parser.parse_args(argv)
+    config = json.loads(Path(args.launch_config).read_text())
+    wrapper = B4FJobWrapper(config, heartbeat_interval_s=args.heartbeat_interval_s)
+    try:
+        terminal = wrapper.run()
+    except BaseException as exc:
+        print(json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, sort_keys=True))
+        return 1
+    ok = terminal.get("status") == "complete" and terminal.get("error") is None
+    print(json.dumps({"ok": ok, "terminal": terminal}, sort_keys=True))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
