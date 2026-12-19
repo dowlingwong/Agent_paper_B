@@ -1,0 +1,7 @@
+# Paper B P1 · phase-wise task prior vs Kev vs History-only · coverage decision
+
+Case 20261219-b-phase-prior-coverage · 01:31 CET 19 Dec. compute -68 stopped at step 0 as its card requires (`coord/compute` bf65f5a33, report `reports/20261219-68-paperc-prior-reliability-by-phase.md`), with the feasibility rows of addenda 2–3 (`coord/compute` 02b2b5d9d).
+
+Coverage found: the fixed price and rule are published on main; task-prior and History-only forecast vectors for the 2,141 L1 soft rows are committed report rows on `coord/compute` (not on main); Kev per-row predictions only partly committed; realised outcomes (`dev.targets.jsonl`, audited increments) exist as cleared development copies, not released; **released rows give the proposal index, not runs spent before each decision**, so the §4I phase (fraction of the run cap spent before the action) and the 1/4–3/4 sensitivity are not covered; the fixed-mixture vs decaying-weight comparison has its forecast vectors but no covered scoring.
+
+**Request.** (1) May the existing L1/M1 development reading be extended to a phase-wise descriptive read, and with which minimal release (heldout rows, increments, pre-action `budget_frac_left`/runs spent, with hashes)? (2) Is a constant mixture weight chosen on separate source roots, and w = 1 − u, acceptable as a descriptive development comparison at the same price and rule? (3) Or keep the STOP. Name all blockers at once. Mac CPU only; no B GPU or host; -63 untouched.
