@@ -53,3 +53,22 @@ The development pilot of the DACBench v1.1 "C · SGD-DL checkpoint forks" (excer
 ## 5. Asked of Science
 
 ACCEPT this stage as bound, or list every remaining blocker at once.
+
+## 6. Amendment 1 (19 Dec, after Science REVISE `C_SGDDL_PILOT_STAGE_SCIENCE_RULING.md`). Coordinator items 1 and 4. Items 2 and 3 are delegated to Local -78 add. 9 and Compute -77 add. 7.
+
+**Item 1: prediction, criteria and chronology.**
+- **Criteria.** The pilot's criteria are fixed in DACBench v1.1 § "C · SGD-DL checkpoint forks" (research main; excerpt attached) and in the runbook's "C SGD-DL pilot" paragraph. There is no held-out prediction: this is a development pilot.
+- **Published digests.** The design inputs are published as Codex's `stage-inputs.json`, SHA-256 `9b850d1d99a7740d991957a097d3ab7baa785ac68479fe126adb5ca452b29b93`, with seed plan `7c46a5bd4963c60eeddb086c9a294a9d949e9a87180dde4223d4fab574ea5762`. They are on `coord/infra` faf49657d, committed 02:44:41 CET 19 Dec.
+- **These digests are the pilot's design/prediction freeze.** Compute's prelaunch journal must quote them, and the run must reproduce them before the first epoch.
+- **Chronology.**
+  - **No development-root validation map exists yet.** No development root has been trained, the pilot code has never been run on CIFAR, and the only CIFAR execution was -77.
+  - **-77 scope.** It used engineering roots 0 and 1 only; these are excluded from the development sample, and the seed audit shows they are disjoint. -77 computed losses solely to compare the live branch with the reloads. No metric was released, and only digests and timings were published.
+  - **No premature exposure** of any development-root quantity occurred. If any is found, it is escalated, not absorbed.
+
+**Item 4: independent verification and publication.**
+1. **Compute.** After the run, Compute verifies every root and action trace (presence, SHA-256, completeness) and publishes the raw-trace manifest.
+2. **Coordinator recomputation.** Before Local's summary-only analysis, the Coordinator **independently recomputes** the cleared summary fields from the raw traces with its own script, which does not import `sgd_dl_pilot`.
+   - The fields: counts planned / eligible / empty / failed / infrastructure-failed; per-action support; the nine-column unpenalized design rank; divergences by v1.1 trigger; per-root timings; GPU-h.
+   - The Coordinator then compares them field by field with the output of Local's summary function, and publishes every match or mismatch.
+3. **Retained evidence.** All traces, checkpoints' digests, manifests, logs, receipts and the attempt ledger are kept on TASL-7, and digests go on `coord/compute`.
+4. **Publication.** Every outcome is published, including failures and incompleteness. The single Science result verdict comes before any Writer interpretation, and Writer uses development-feasibility wording only.
