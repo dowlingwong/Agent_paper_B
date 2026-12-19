@@ -63,7 +63,8 @@ class D3CController:
                  tokenizers: Mapping[str, Any] | None = None, ledger_path: Path | None = None,
                  feature_builder: Callable[[Mapping[str, Any], list[dict]], F.OnlineT1Proposal | None] | None = None,
                  forecast_callable: Callable[[F.OnlineT1Proposal], Forecast] | None = None,
-                 verify_runs: int = 2, g: float | None = None):
+                 verify_runs: int = 2, g: float | None = None,
+                 isolation_guard: Any | None = None):
         if arm not in {"A2", "A3", "A5"} or prior is None:
             raise D3CControlError("D.3c controlled arms are A2, A3 and A5")
         if metric_direction not in {"maximize", "minimize"} or not math.isfinite(sigma_node) or sigma_node <= 0:
@@ -77,6 +78,7 @@ class D3CController:
         self.feature_builder = feature_builder
         self.forecast_callable = forecast_callable or (lambda online: prior.forecast(online.model_row))
         self.verify_runs, self.g = verify_runs, float(G_PRIMARY * sigma_node if g is None else g)
+        self.isolation_guard = isolation_guard
         self.version = f"d3c_rule_controller/v1[{arm}:{getattr(prior, 'version', 'prior')}]"
         self.plans: dict[int, _Plan] = {}
         self.forecasts = self.fallbacks = 0
@@ -84,10 +86,17 @@ class D3CController:
     def _prefix(self, context: Any) -> list[dict]:
         record = context.to_record()
         if self.ledger_path is not None:
-            return _read_prefix(self.ledger_path, context.step)
+            if self.isolation_guard is not None:
+                self.isolation_guard.check_read(self.ledger_path)
+            rows = _read_prefix(self.ledger_path, context.step)
+            if self.isolation_guard is not None:
+                rows = self.isolation_guard.validate_history(rows)
+            return rows
         prefix = record.get("ledger_prefix")
         if not isinstance(prefix, list) or [row.get("step") for row in prefix] != list(range(context.step)):
             raise D3CControlError("D.3c controller has no exact ledger prefix")
+        if self.isolation_guard is not None:
+            prefix = self.isolation_guard.validate_history(prefix)
         return prefix
 
     def _online(self, context: Any) -> F.OnlineT1Proposal | None:

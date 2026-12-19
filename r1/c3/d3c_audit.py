@@ -106,9 +106,14 @@ def _check_key(node: str, seed: Any) -> None:
 class Cache:
     """Append-only JSONL cache keyed by ``(node, code_state_sha256, seed)``."""
 
-    def __init__(self, path: str | Path | None = None) -> None:
+    def __init__(self, path: str | Path | None = None, *, isolation_guard: Any | None = None) -> None:
         self.path = Path(path) if path is not None else None
+        self.isolation_guard = isolation_guard
         if self.path is not None:
+            if self.isolation_guard is not None:
+                if self.path.exists():
+                    self.isolation_guard.check_read(self.path)
+                self.isolation_guard.check_write(self.path)
             try:
                 refuse_sealed(self.path)
             except RuntimeError as exc:
@@ -161,6 +166,8 @@ class Cache:
             raise D3CAuditError(f"cache key {key} already carries a different run")
         self.rows[key] = run
         if self.path is not None:
+            if self.isolation_guard is not None:
+                self.isolation_guard.check_write(self.path)
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with self.path.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps({"node": node, "code_state_sha256": code_state, "seed": run.seed,
@@ -243,9 +250,18 @@ def _snapshot(campaign_dir: Path, role: str) -> dict[str, Any]:
 def audit_campaign(campaign_dir: str | Path, out_dir: str | Path, *, runner: Runner,
                    code_state_hasher: Callable[[str, Path], str],
                    expected_gpu_model: str,
-                   cache: Cache | None = None) -> dict[str, Any]:
+                   cache: Cache | None = None,
+                   isolation_guard: Any | None = None) -> dict[str, Any]:
     """Audit one sealed campaign and write its C7 Y-audit row once."""
     cdir = Path(campaign_dir)
+    out = Path(out_dir)
+    if isolation_guard is not None:
+        isolation_guard.check_read(cdir)
+        isolation_guard.check_write(out)
+        if cache is not None and cache.path is not None:
+            if cache.path.exists():
+                isolation_guard.check_read(cache.path)
+            isolation_guard.check_write(cache.path)
     try:
         refuse_sealed(cdir)
     except RuntimeError as exc:
@@ -275,7 +291,6 @@ def audit_campaign(campaign_dir: str | Path, out_dir: str | Path, *, runner: Run
         raise AuditStop(f"campaign GPU model {campaign['gpu_model']!r} differs from the audit device "
                         f"{expected_gpu_model!r}")
     seeds = [N.audit_seed(seed, k) for k in range(AUDIT_K)]
-    out = Path(out_dir)
     try:
         refuse_sealed(out)
     except RuntimeError as exc:
@@ -329,7 +344,8 @@ def campaign_dirs(root: str | Path) -> list[Path]:
 def audit_all(campaigns_root: str | Path, out_root: str | Path, *, runner: Runner,
               code_state_hasher: Callable[[str, Path], str],
               expected_gpu_model: str,
-              cache: Cache | None = None) -> list[dict[str, Any]]:
+              cache: Cache | None = None,
+              isolation_guard: Any | None = None) -> list[dict[str, Any]]:
     """Audit every campaign under *root* into an absent output root (no resume)."""
     root = Path(campaigns_root)
     T.verify_seal(root, required=("launch.json",))
@@ -348,7 +364,8 @@ def audit_all(campaigns_root: str | Path, out_root: str | Path, *, runner: Runne
             target = out / str(campaign["arm"]) / str(campaign["node"]) / \
                 O.instance_id(str(campaign["node"]), int(campaign["instance_seed"]))
             rows.append(audit_campaign(cdir, target, runner=runner, code_state_hasher=code_state_hasher,
-                                       cache=cache, expected_gpu_model=expected_gpu_model))
+                                       cache=cache, expected_gpu_model=expected_gpu_model,
+                                       isolation_guard=isolation_guard))
         T.seal(out, sums_name=SEAL)
         return rows
     except BaseException as exc:

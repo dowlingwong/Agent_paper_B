@@ -1,4 +1,4 @@
-"""D.3c hard 128 GPU-h admission guard and held-card-second watchdog (compute -76 addendum 9).
+"""D.3c hard 128 GPU-h admission guard and held-card-second watchdog (compute -76 addenda 9-12).
 
 This is a synthetic-testable wrapper boundary outside the cleared production driver. It does
 not launch, kill or drive a unit itself: callers pass a ``stop_hook`` that performs the bounded
@@ -7,14 +7,19 @@ its evidence. The guard preserves interrupted evidence and never assigns a scien
 an interrupted unit.
 
 Constants are from the cleared 19 Dec budget record (research main d4f06c705 / a3eec36b7):
-stress search 133.74 GPU-h + stress both-held distinct audits 33.864213 GPU-h over 36 starts;
-recovery reserve R = U_max (one worst-case unit); both-host release reserve H = 2 x 60 s.
+stress search 133.74 GPU-h + stress both-held distinct audits 33.864213 GPU-h over 36 starts.
+Revision 4 binds U_max explicitly as a per-admission-unit interruption limit, adds an independent
+dead-man release with detection latency included in H (2 hosts x (5 s detection + 60 s release)),
+keeps uncapped actual consumption alongside the clamped charge, and adds a storage guard covering
+retained partial audits and a pre-attempt free-space check for further attempts.
 """
 from __future__ import annotations
 
 import json
 import math
 import os
+import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -26,14 +31,51 @@ STRESS_AUDITS_BOTH_HELD_GPU_H = 33.864213
 U_MAX_GPU_H = (STRESS_SEARCH_GPU_H + STRESS_AUDITS_BOTH_HELD_GPU_H) / STARTS_TOTAL
 CENTRAL_BOTH_HELD_GPU_H = 111.5442
 R_GPU_H = U_MAX_GPU_H  # recovery reserve: exactly one worst-case affected/recovery unit
-RELEASE_BOUND_SECONDS = 60
+DETECTION_LATENCY_S = 5.0
+RELEASE_AFTER_DETECTION_BOUND_SECONDS = 55.0
+RELEASE_BOUND_SECONDS = DETECTION_LATENCY_S + RELEASE_AFTER_DETECTION_BOUND_SECONDS  # 60 s total
 BOTH_HOSTS = 2
 H_GPU_H = BOTH_HOSTS * RELEASE_BOUND_SECONDS / 3600.0
 ADMIT_RESERVE_GPU_H = U_MAX_GPU_H + R_GPU_H + H_GPU_H
 UNIT_DEADLINE_CARD_SECONDS = U_MAX_GPU_H * 3600.0
 RELEASE_RESERVE_CARD_SECONDS = H_GPU_H * 3600.0
 TELEMETRY_MAX_GAP_S = 30.0
+FUTURE_SKEW_TOLERANCE_S = 2.0
+PER_UNIT_INTERRUPTION_LIMIT_GPU_H = U_MAX_GPU_H
+# Task-specific central both-held projections from D3C_144_CAMPAIGN_PROJECTION_20261215.md:
+# 16.21 CIFAR + 20.54 FMNIST + 40.93 Breakout over 12 admission units (starts) per task.
+TASK_SEARCH_CENTRAL_GPU_H = {
+    "mlab_cifar10": 16.21, "mlgym_fmnist": 20.54, "mlgym_breakout_minatar": 40.93,
+}
+TASK_ADMISSION_UNITS = {"mlab_cifar10": 12, "mlgym_fmnist": 12, "mlgym_breakout_minatar": 12}
+TASK_CENTRAL_UNIT_GPU_H = {
+    task: TASK_SEARCH_CENTRAL_GPU_H[task] / TASK_ADMISSION_UNITS[task]
+    + STRESS_AUDITS_BOTH_HELD_GPU_H / STARTS_TOTAL
+    for task in TASK_SEARCH_CENTRAL_GPU_H
+}
+# The stress case (all campaigns at Breakout worker time and the full 80-call cap) is the
+# task-independent upper bound for any task; each task's central unit is below that bound.
+TASK_UPPER_BOUND_GPU_H = {task: U_MAX_GPU_H for task in TASK_SEARCH_CENTRAL_GPU_H}
+# Storage projection including retained partial audits: search 25 MiB + terminal audits 25 MiB
+# + up to 2 retained failed attempts x (25 MiB attempt + 25 MiB retained partial audit).
+MIB = 1024 * 1024
+GIB = 1024 * 1024 * 1024
+SEARCH_PER_CAMPAIGN_BYTES = 25 * MIB
+TERMINAL_AUDITS_PER_CAMPAIGN_BYTES = 25 * MIB
+RETAINED_FAILED_ATTEMPTS_BASE = 2
+RETAINED_ATTEMPT_SEARCH_BYTES = 25 * MIB
+RETAINED_PARTIAL_AUDIT_BYTES = 25 * MIB
+ATTEMPT_WORST_CASE_BYTES = RETAINED_ATTEMPT_SEARCH_BYTES + RETAINED_PARTIAL_AUDIT_BYTES
+PER_CAMPAIGN_BASE_BYTES = (
+    SEARCH_PER_CAMPAIGN_BYTES + TERMINAL_AUDITS_PER_CAMPAIGN_BYTES
+    + RETAINED_FAILED_ATTEMPTS_BASE * ATTEMPT_WORST_CASE_BYTES
+)
+CAMPAIGNS_TOTAL = 144
+TOTAL_OUTPUT_TREE_BYTES = CAMPAIGNS_TOTAL * PER_CAMPAIGN_BASE_BYTES
+HOST_MARGIN_BYTES = 5 * GIB
+HOST_REQUIRED_EACH_BYTES = 2 * TOTAL_OUTPUT_TREE_BYTES + HOST_MARGIN_BYTES
 SCHEMA = "d3c_budget_guard/v1"
+STORAGE_SCHEMA = "d3c_storage_guard/v1"
 FORBIDDEN_OUTCOME_KEYS = frozenset({
     "outcome", "scientific_outcome", "gain", "metric", "score", "kept", "delta_label",
     "audit_value", "audit_result", "result",
@@ -68,16 +110,206 @@ def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
     tmp.replace(path)
 
 
+class DeadmanLeaseRelease:
+    """Independent dead-man lease release for both hosts (addendum 12).
+
+    It is deliberately independent of the held-card watchdog and its release hook: a separate
+    timer/poller can expire after ``detection_latency_s`` of silence and release both host leases
+    through a primary channel and an independent fallback (for example host lease expiry). The
+    detection latency and worst-case extra card-seconds are part of H.
+    """
+
+    def __init__(self, unit_id: str, hosts: list[str], *, primary_release: Callable[[str, str], Any],
+                 fallback_release: Callable[[str, str], Any] | None = None,
+                 detection_latency_s: float = DETECTION_LATENCY_S,
+                 release_bound_s: float = RELEASE_AFTER_DETECTION_BOUND_SECONDS,
+                 poll_interval_s: float = 1.0, clock: Callable[[], float] = time.monotonic):
+        if not unit_id or not hosts:
+            raise ValueError("unit_id and hosts are required")
+        self.unit_id = str(unit_id)
+        self.hosts = list(hosts)
+        self.primary_release = primary_release
+        self.fallback_release = fallback_release
+        self.detection_latency_s = float(detection_latency_s)
+        self.release_bound_s = float(release_bound_s)
+        self.poll_interval_s = float(poll_interval_s)
+        self.clock = clock
+        self.armed = False
+        self.released = False
+        self.last_heartbeat: float | None = None
+        self.events: list[dict[str, Any]] = []
+        self.result: dict[str, Any] | None = None
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def arm(self, now: float | None = None) -> dict[str, Any]:
+        self.last_heartbeat = self.clock() if now is None else float(now)
+        self.armed = True
+        self.released = False
+        return self.snapshot()
+
+    def heartbeat(self, now: float | None = None) -> None:
+        if self.armed and not self.released:
+            self.last_heartbeat = self.clock() if now is None else float(now)
+
+    def check(self, now: float | None = None) -> dict[str, Any]:
+        current = self.clock() if now is None else float(now)
+        if not self.armed or self.released or self.last_heartbeat is None:
+            return self.snapshot()
+        silence = max(0.0, current - self.last_heartbeat)
+        if silence < self.detection_latency_s:
+            return self.snapshot()
+        errors: list[str] = []
+        result: Any = None
+        try:
+            result = self.primary_release(self.unit_id, "independent_deadman_lease_expiry")
+        except Exception as exc:
+            errors.append(f"primary_release_failed: {type(exc).__name__}: {exc}")
+        primary_ok = not errors and not (isinstance(result, Mapping) and result.get("released") is False)
+        if not primary_ok and self.fallback_release is not None:
+            try:
+                fallback_result = self.fallback_release(self.unit_id, "independent_deadman_lease_expiry")
+                errors.append("used_fallback_release")
+                result = fallback_result
+                primary_ok = not (isinstance(fallback_result, Mapping) and fallback_result.get("released") is False)
+            except Exception as exc:
+                errors.append(f"fallback_release_failed: {type(exc).__name__}: {exc}")
+        elif not primary_ok:
+            errors.append("no_fallback_release_configured")
+        self.released = bool(primary_ok)
+        self.result = {
+            "schema": "d3c_independent_deadman_release/v1",
+            "unit_id": self.unit_id, "hosts": list(self.hosts),
+            "detected_after_s": silence, "detection_latency_s": self.detection_latency_s,
+            "release_bound_s": self.release_bound_s,
+            "worst_case_extra_card_seconds": len(self.hosts) * (self.detection_latency_s + self.release_bound_s),
+            "released": self.released, "release_result": result,
+            "errors": errors, "at": _now_iso(),
+        }
+        self.events.append(self.result)
+        return self.snapshot()
+
+    def start(self) -> None:
+        """Start an independent daemon poller; safe to call once."""
+        if self._thread is not None and self._thread.is_alive():
+            return
+        def loop() -> None:
+            while not self._stop.is_set():
+                self.check(self.clock())
+                if self.released:
+                    break
+                self._stop.wait(self.poll_interval_s)
+        self._thread = threading.Thread(target=loop, daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self.armed = False
+        self._stop.set()
+
+    def snapshot(self) -> dict[str, Any]:
+        return {
+            "armed": self.armed, "released": self.released,
+            "last_heartbeat": self.last_heartbeat,
+            "detection_latency_s": self.detection_latency_s,
+            "release_bound_s": self.release_bound_s,
+            "worst_case_extra_card_seconds": len(self.hosts) * (self.detection_latency_s + self.release_bound_s),
+            "events": list(self.events), "result": self.result,
+        }
+
+
+class D3CStorageGuard:
+    """Storage projection and pre-attempt free-space check with retained partial audits."""
+
+    def __init__(self, state_path: str | Path | None = None):
+        self.state_path = Path(state_path) if state_path else None
+        self.state: dict[str, Any] = {
+            "schema": STORAGE_SCHEMA, "events": [], "stopped": False, "stop_reason": None,
+            "projection": self.projection(),
+        }
+        if self.state_path and self.state_path.exists():
+            loaded = json.loads(self.state_path.read_text())
+            if loaded.get("schema") != STORAGE_SCHEMA:
+                raise ValueError("storage state schema differs")
+            self.state = loaded
+
+    @staticmethod
+    def projection() -> dict[str, Any]:
+        return {
+            "search_per_campaign_bytes": SEARCH_PER_CAMPAIGN_BYTES,
+            "terminal_audits_per_campaign_bytes": TERMINAL_AUDITS_PER_CAMPAIGN_BYTES,
+            "retained_failed_attempts_base": RETAINED_FAILED_ATTEMPTS_BASE,
+            "retained_attempt_search_bytes": RETAINED_ATTEMPT_SEARCH_BYTES,
+            "retained_partial_audit_bytes_per_attempt": RETAINED_PARTIAL_AUDIT_BYTES,
+            "attempt_worst_case_bytes": ATTEMPT_WORST_CASE_BYTES,
+            "per_campaign_base_bytes": PER_CAMPAIGN_BASE_BYTES,
+            "per_campaign_base_MiB": PER_CAMPAIGN_BASE_BYTES / MIB,
+            "campaigns_total": CAMPAIGNS_TOTAL,
+            "total_output_tree_bytes": TOTAL_OUTPUT_TREE_BYTES,
+            "total_output_tree_GiB": TOTAL_OUTPUT_TREE_BYTES / GIB,
+            "host_margin_bytes": HOST_MARGIN_BYTES,
+            "host_required_each_bytes": HOST_REQUIRED_EACH_BYTES,
+            "host_required_each_GiB": HOST_REQUIRED_EACH_BYTES / GIB,
+            "host_rule": "each host >= 2 x total_output_tree + 5 GiB free at admission and every unit boundary",
+            "further_attempt_rule": "before each further attempt refuse unless free_bytes >= retained_bytes + attempt_worst_case_bytes + host_margin_bytes and record the check",
+        }
+
+    def _save(self) -> None:
+        if self.state_path:
+            _atomic_json(self.state_path, self.state)
+
+    def base_admission_check(self, unit_id: str, host_free_bytes: Mapping[str, int]) -> dict[str, Any]:
+        required = HOST_REQUIRED_EACH_BYTES
+        allow = bool(host_free_bytes) and all(int(v) >= required for v in host_free_bytes.values())
+        event = {"at": _now_iso(), "event": "base_admission_space_check", "unit_id": unit_id,
+                 "host_free_bytes": {str(k): int(v) for k, v in host_free_bytes.items()},
+                 "required_free_bytes": required, "allow": allow}
+        self.state["events"].append(event)
+        if not allow:
+            self.state["stopped"] = True
+            self.state["stop_reason"] = "storage_stop_base_admission_space"
+        self._save()
+        return {"allow": allow, "required_free_bytes": required, "event": event}
+
+    def pre_attempt_check(self, attempt_id: str, *, host: str, free_bytes: int,
+                          retained_bytes: int, further_attempt: bool = True) -> dict[str, Any]:
+        retained = max(0, int(retained_bytes))
+        free = int(free_bytes)
+        required = retained + ATTEMPT_WORST_CASE_BYTES + HOST_MARGIN_BYTES
+        allow = free >= required
+        event = {"at": _now_iso(), "event": "pre_attempt_space_check", "attempt_id": str(attempt_id),
+                 "host": str(host), "further_attempt": bool(further_attempt),
+                 "free_bytes": free, "retained_bytes": retained,
+                 "attempt_worst_case_bytes": ATTEMPT_WORST_CASE_BYTES,
+                 "host_margin_bytes": HOST_MARGIN_BYTES, "required_free_bytes": required,
+                 "allow": allow}
+        self.state["events"].append(event)
+        if not allow:
+            self.state["stopped"] = True
+            self.state["stop_reason"] = "storage_stop_pre_attempt_space"
+        self._save()
+        return {"allow": allow, "required_free_bytes": required, "event": event}
+
+    def snapshot(self) -> dict[str, Any]:
+        return {"projection": self.projection(), "stopped": self.state["stopped"],
+                "stop_reason": self.state["stop_reason"], "events": list(self.state["events"])}
+
+
 class D3CBudgetGuard:
     """Refuse admission unless B = CAP - S - Q >= U_max + R + H; watch held card-seconds."""
 
-    def __init__(self, state_path: str | Path | None = None, *, cap_gpu_h: float = CAP_GPU_H):
+    def __init__(self, state_path: str | Path | None = None, *, cap_gpu_h: float = CAP_GPU_H,
+                 deadman_primary_release: Callable[[str, str], Any] | None = None,
+                 deadman_fallback_release: Callable[[str, str], Any] | None = None):
         self.state_path = Path(state_path) if state_path else None
         self.cap_gpu_h = float(cap_gpu_h)
+        self.deadman_primary_release = deadman_primary_release
+        self.deadman_fallback_release = deadman_fallback_release
+        self.deadman: DeadmanLeaseRelease | None = None
         self.state: dict[str, Any] = {
             "schema": SCHEMA,
             "cap_gpu_h": self.cap_gpu_h,
             "spent_card_seconds": 0.0,
+            "actual_spent_card_seconds": 0.0,
             "uncertain_card_seconds": 0.0,
             "outstanding_reserved_gpu_h": 0.0,
             "stopped": False,
@@ -105,6 +337,11 @@ class D3CBudgetGuard:
     @property
     def spent_gpu_h(self) -> float:
         return self.state["spent_card_seconds"] / 3600.0
+
+    @property
+    def actual_spent_gpu_h(self) -> float:
+        """Uncapped actual consumption in the cost ledger, alongside the clamped charge."""
+        return float(self.state.get("actual_spent_card_seconds", 0.0)) / 3600.0
 
     @property
     def balance_gpu_h(self) -> float:
@@ -149,6 +386,11 @@ class D3CBudgetGuard:
         }
         self.state["active"] = active
         self.state["outstanding_reserved_gpu_h"] = U_MAX_GPU_H
+        if self.deadman_primary_release is not None:
+            self.deadman = DeadmanLeaseRelease(
+                unit_id, list(held_cards), primary_release=self.deadman_primary_release,
+                fallback_release=self.deadman_fallback_release)
+            self.deadman.arm(now)
         self._event("admitted", unit_id=unit_id, balance_before_gpu_h=decision["balance_gpu_h"],
                     reserved_gpu_h=U_MAX_GPU_H, held_cards=list(held_cards))
         return dict(active)
@@ -164,7 +406,16 @@ class D3CBudgetGuard:
                 active["telemetry_invalid"] = True
                 active["uncertain"] = True
             else:
-                active["last_telemetry_at"] = val
+                now_val = _as_finite_float(now)
+                if now_val is not None and val > now_val:
+                    if val - now_val > FUTURE_SKEW_TOLERANCE_S:
+                        active["telemetry_invalid"] = True
+                        active["uncertain"] = True
+                    else:
+                        active["last_telemetry_at"] = now_val
+                        active["last_telemetry_skew_clamped_s"] = val - now_val
+                else:
+                    active["last_telemetry_at"] = val
         if observed_card_seconds is not None:
             val = _as_finite_float(observed_card_seconds)
             if val is None or val < 0.0:
@@ -198,7 +449,16 @@ class D3CBudgetGuard:
                 active["telemetry_invalid"] = True
                 active["uncertain"] = True
             else:
-                active["last_telemetry_at"] = val
+                now_val = _as_finite_float(now)
+                if now_val is not None and val > now_val:
+                    if val - now_val > FUTURE_SKEW_TOLERANCE_S:
+                        active["telemetry_invalid"] = True
+                        active["uncertain"] = True
+                    else:
+                        active["last_telemetry_at"] = now_val
+                        active["last_telemetry_skew_clamped_s"] = val - now_val
+                else:
+                    active["last_telemetry_at"] = val
         cards = len(active["held_cards"])
         observed = _as_finite_float(active.get("observed_card_seconds", 0.0))
         if observed is None or observed < 0.0:
@@ -223,8 +483,14 @@ class D3CBudgetGuard:
                 uncertain = True
             else:
                 last_val = _as_finite_float(last)
+                if last_val is not None and last_val > now_val and \
+                        last_val - now_val <= FUTURE_SKEW_TOLERANCE_S:
+                    # addendum 11: a bounded future skew is benign; clamp to now.
+                    active["last_telemetry_skew_clamped_s"] = last_val - now_val
+                    last_val = now_val
+                    active["last_telemetry_at"] = now_val
                 if last_val is None or last_val < started or last_val > now_val:
-                    # Future/backward telemetry must not suppress the hard deadline.
+                    # Future beyond tolerance/backward telemetry must not suppress the hard deadline.
                     invalid = True
                     active["telemetry_invalid"] = True
                     outstanding = cards * elapsed_wall
@@ -253,6 +519,8 @@ class D3CBudgetGuard:
         active = self.state["active"]
         if active is None:
             return {"action": "none", "reason": "no_active_unit"}
+        if self.deadman is not None:
+            self.deadman.heartbeat(now)
         counted = self.counted_card_seconds(now, observed_card_seconds=observed_card_seconds,
                                             last_telemetry_at=last_telemetry_at)
         card_seconds = counted["card_seconds"]
@@ -360,10 +628,19 @@ class D3CBudgetGuard:
             record["scientific_outcome_assigned"] = False
             record["evidence"].setdefault("interrupted", True)
         self.state["spent_card_seconds"] += charged
+        self.state["actual_spent_card_seconds"] = float(
+            self.state.get("actual_spent_card_seconds", 0.0)) + requested_card_seconds
         self.state["outstanding_reserved_gpu_h"] = 0.0
         self.state["active"] = None
+        if self.deadman is not None:
+            self.deadman.stop()
+        record["actual_card_seconds"] = requested_card_seconds
+        record["actual_gpu_h"] = requested_card_seconds / 3600.0
+        record["actual_spent_gpu_h"] = self.actual_spent_gpu_h
         self.state["units"].append(record)
         self._event("settled", unit_id=unit_id, status=status, charged_gpu_h=record["charged_gpu_h"],
+                    actual_gpu_h=record["actual_gpu_h"],
+                    actual_spent_gpu_h=self.actual_spent_gpu_h,
                     uncertain=uncertain, spent_gpu_h=self.spent_gpu_h, balance_gpu_h=self.balance_gpu_h,
                     overrun_clamped=bool(overrun),
                     scientific_outcome_assigned=record["scientific_outcome_assigned"])
@@ -372,6 +649,7 @@ class D3CBudgetGuard:
     def snapshot(self) -> dict[str, Any]:
         return {
             "cap_gpu_h": self.cap_gpu_h, "spent_gpu_h": self.spent_gpu_h,
+            "actual_spent_gpu_h": self.actual_spent_gpu_h,
             "balance_gpu_h": self.balance_gpu_h,
             "outstanding_reserved_gpu_h": self.state["outstanding_reserved_gpu_h"],
             "stopped": self.state["stopped"], "stop_reason": self.state["stop_reason"],

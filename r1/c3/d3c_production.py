@@ -48,6 +48,7 @@ from urllib.parse import urlparse
 from urllib.request import urlopen
 
 from r1.c3 import d3c_audit as A
+from r1.c3 import d3c_audit_isolation as AI
 from r1.c3 import d3c_control as CC
 from r1.c3 import d3c_namespaces as N
 from r1.c3 import d3c_outcome as O
@@ -3821,13 +3822,15 @@ class ProductionHarnessCampaign:
                  manager: Any, limits: Any, controllers: Mapping[str, Any], keep_rules: Mapping[str, Any],
                  unisolated_reason: str, interpreter: str, runner_factory: Any = None,
                  max_infra_reruns: int = 0, data_manifest_sha256: str | None = None,
-                 stop_on_record: Callable[[Mapping[str, Any]], bool] | None = None):
+                 stop_on_record: Callable[[Mapping[str, Any]], bool] | None = None,
+                 isolation_guard: Any | None = None):
         self.harness, self.launch, self.node_spec, self.node_dir = harness, launch, node_spec, Path(node_dir)
         self.manager, self.limits = manager, limits
         self.controllers, self.keep_rules = controllers, keep_rules
         self.unisolated_reason, self.interpreter, self.runner_factory = unisolated_reason, interpreter, runner_factory
         self.max_infra_reruns, self.data_manifest_sha256 = int(max_infra_reruns), data_manifest_sha256
         self.stop_on_record = stop_on_record
+        self.isolation_guard = isolation_guard
 
     def campaign(self, arm: str, node: str, instance_seed: int) -> Callable[..., Any]:
         if arm not in self.launch.arms or node not in self.launch.nodes:
@@ -3837,6 +3840,11 @@ class ProductionHarnessCampaign:
             raise ProductionStop(f"node spec {node} sha256 differs from the launch pin")
 
         def run(*, runs_root: Path, record_gate: Callable[[Mapping[str, Any]], None]) -> Any:
+            if self.isolation_guard is not None:
+                # Isolation guard in front of the actual search consumer: node tree read and
+                # current campaign runs-root write only; prior campaign/audit roots are refused.
+                self.isolation_guard.check_read(self.node_dir)
+                self.isolation_guard.check_write(runs_root)
             controller = None if arm == "A0" else self.controllers.get(arm)
             keep_rule = None if arm == "A0" else self.keep_rules.get(arm)
             if self.stop_on_record is not None:
@@ -3870,7 +3878,8 @@ class ProductionHarnessCampaign:
 def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_root: Path, *,
                                       sidecar_url: str, sidecar_state: dict[str, int | None],
                                       booster_loader=None, deployment=None,
-                                      dispatch_gate: Any = None):
+                                      dispatch_gate: Any = None,
+                                      isolation_guard_factory: Any | None = None):
     from r1.c3 import d3c_sidecar
     from r1.c3.d3 import adapter
     from r1.c3.train import serialize
@@ -4043,10 +4052,18 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
         return TimedRunner
 
     builders = {}
+    isolation_guards: dict[tuple[str, str, int], Any] = {}
 
     def build_unit(arm: str, node: str, seed: int):
         cfg = runtime["nodes"][node]
         campaign_state = {"card_to_itself": True, "foreign_seen": False, "runs_seen": 0}
+        unit_guard = None
+        if isolation_guard_factory is not None:
+            unit_guard = isolation_guard_factory(
+                admission_unit_id=R.instance_id(spec, node, seed),
+                campaign_id=R.campaign_id(spec, arm, node, seed),
+                attempt_id=str(spec.attempt), arm=arm, node=node, seed=seed)
+            isolation_guards[(arm, node, seed)] = unit_guard
         campaign_flags[(arm, node, seed)] = campaign_state
         node_spec = node_specs[node]
         limits = build_resource_limits(spec, node, runtime, runner_mod)
@@ -4072,7 +4089,8 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
                 spec_suite=N.NODE_SUITES[node].lower(), metric_direction=spec.metric_directions[node],
                 sigma_node=constants.noise[node]["sigma_node"],
                 model_digest=deployment.digest if arm == "A5" else prior.digest,
-                tokenizers=tokenizers, ledger_path=ledger_path, forecast_callable=forecast)
+                tokenizers=tokenizers, ledger_path=ledger_path, forecast_callable=forecast,
+                isolation_guard=unit_guard)
             controllers, keep_rules = {arm: controller}, {arm: controller}
         adapter_campaign = ProductionHarnessCampaign(
             harness=campaign_mod, launch=spec, node_spec=node_spec, node_dir=Path(cfg["node_dir"]),
@@ -4081,7 +4099,8 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
             runner_factory=make_runner_factory(node, arm, campaign_state),
             max_infra_reruns=runtime["worker_retry_policy"]["max_infra_reruns"],
             data_manifest_sha256=cfg["dataset_manifest_sha256"],
-            stop_on_record=lambda _record: bool(state["shared_resource_loss"] or state["infrastructure_failure"]))
+            stop_on_record=lambda _record: bool(state["shared_resource_loss"] or state["infrastructure_failure"]),
+            isolation_guard=unit_guard)
         return adapter_campaign.campaign(arm, node, seed)
 
     def factory(arm, node, seed):
@@ -4103,12 +4122,18 @@ def build_production_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, 
     factory.shared_resource_loss_state = state
     factory.campaign_flags = campaign_flags
     factory.timed_a5_forecast = timed_a5_forecast
+    factory.isolation_guards = isolation_guards
     return factory
 
 
 def run_production_audit(spec: R.LaunchSpec, runtime: Mapping[str, Any], campaign_dir: Path,
                          audit_dir: Path, *, node: str, seed: int, runner: A.Runner,
-                         code_state_hasher: Callable[[str, Path], str]) -> dict[str, Any]:
+                         code_state_hasher: Callable[[str, Path], str],
+                         isolation_guard: Any | None = None) -> dict[str, Any]:
+    if isolation_guard is not None:
+        # Isolation guard in front of the actual cache/audit consumer.
+        isolation_guard.check_read(campaign_dir)
+        isolation_guard.check_write(audit_dir)
     placement = runtime["audit_placement"]
     if placement["host"] != spec.worker["host"] or placement["gpu_uuid"] != spec.worker["gpu_uuid"] or \
             placement["serial"] is not True or placement["proposer_audits"] is not False:
@@ -4118,7 +4143,8 @@ def run_production_audit(spec: R.LaunchSpec, runtime: Mapping[str, Any], campaig
         raise ProductionStop("audit_placement gpu_model differs from the campaign node GPU model")
     try:
         row = A.audit_campaign(campaign_dir, audit_dir, runner=runner, code_state_hasher=code_state_hasher,
-                               expected_gpu_model=expected_gpu, cache=None)
+                               expected_gpu_model=expected_gpu, cache=None,
+                               isolation_guard=isolation_guard)
     except (A.AuditStop, A.D3CAuditError) as exc:
         raise ProductionStop(f"C6 audit STOP: {exc}") from exc
     if row["audit_seeds"] != [N.audit_seed(seed, k) for k in range(N.AUDIT_K)]:
@@ -4737,7 +4763,8 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                    audit_runner_factory=None, proposer_probe=None, sidecar_factory=None,
                    lease_factory=S.FileLease, probe=None, fault_exerciser=None,
                    fixture_exerciser=None, deployment_override=None, now=None, opener=None,
-                   release_guard_opener=None, env: Mapping[str, str] | None = None) -> dict[str, Any]:
+                   release_guard_opener=None, env: Mapping[str, str] | None = None,
+                   isolation_guard_factory: Any | None = None) -> dict[str, Any]:
     """Run one fresh, fully bound 144-campaign production attempt, or refuse."""
     note, note_digest = load_production_note(note_path, note_sha256)
     binding = S.load_launch_binding(binding_path, binding_sha256, note_digest)
@@ -4936,7 +4963,8 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
         if campaign_factory is None:
             campaign_factory = build_production_campaign_factory(
                 spec, runtime, out, sidecar_url=runtime["sidecar_url"], sidecar_state=sidecar_state,
-                deployment=deployment, dispatch_gate=dispatch_gate)
+                deployment=deployment, dispatch_gate=dispatch_gate,
+                isolation_guard_factory=isolation_guard_factory)
         elif hasattr(campaign_factory, "__dict__"):
             try:
                 campaign_factory.dispatch_gate = dispatch_gate
@@ -5023,8 +5051,23 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     current_audit_before = len(audit_co_tenancy_records)
                     worker_before = len(getattr(campaign_factory, "worker_intervals", []))
                     current_worker_before = worker_before
+                    campaign_callable = campaign_factory(arm, node, seed)
+                    unit_guard = None
+                    if isolation_guard_factory is not None:
+                        guards = getattr(campaign_factory, "isolation_guards", None)
+                        if isinstance(guards, Mapping) and (arm, node, seed) in guards:
+                            unit_guard = guards[(arm, node, seed)]
+                        else:
+                            unit_guard = isolation_guard_factory(
+                                admission_unit_id=R.instance_id(spec, node, seed),
+                                campaign_id=canonical_id, attempt_id=str(spec.attempt),
+                                arm=arm, node=node, seed=seed)
+                    if unit_guard is not None:
+                        # Guard in front of the search consumer target and node tree.
+                        unit_guard.check_read(Path(runtime["nodes"][node]["node_dir"]))
+                        unit_guard.check_write(target)
                     R.run_campaign(spec, arm, node, seed, target,
-                                   campaign=campaign_factory(arm, node, seed),
+                                   campaign=campaign_callable,
                                    charges=runtime.get("charges", {}).get(arm, {}),
                                    worker_admission=worker, prechecked=True,
                                    code_state_hasher=getattr(campaign_factory, "code_state_hasher", None),
@@ -5078,7 +5121,8 @@ def run_production(note_path: str | Path, note_sha256: str, launch_path: str | P
                     dispatch_gate.wait_ready()
                     row = run_production_audit(
                         spec, runtime, target, audit_target, node=node, seed=seed, runner=runner,
-                        code_state_hasher=getattr(campaign_factory, "code_state_hasher", None) or _gate_a_hasher)
+                        code_state_hasher=getattr(campaign_factory, "code_state_hasher", None) or _gate_a_hasher,
+                        isolation_guard=unit_guard)
                     validate_production_audit_row(row, campaign, spec, node, seed)
                     audit_slice = list(audit_co_tenancy_records[audit_before:])
                     audit_validation = None
