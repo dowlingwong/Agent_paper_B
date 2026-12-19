@@ -107,6 +107,7 @@ class B4FUnitRunner:
         self.weight_gate_inputs = (dict(weight_gate_inputs)
                                    if isinstance(weight_gate_inputs, Mapping) else None)
         self.executor_config = executor_config
+        self._require_proposer_manifest(executor_config)
         self.weight_gate_result: dict[str, Any] | None = None
         # Call sites: storage and budget guards are constructed before admission.
         self.storage = G.B4FStorageGuard(storage_state_path)
@@ -130,6 +131,24 @@ class B4FUnitRunner:
         self._monitor_stop = threading.Event()
         self._monitor_thread: threading.Thread | None = None
         self._lock = threading.Lock()
+
+    @staticmethod
+    def _require_proposer_manifest(executor_config: Any) -> None:
+        """M1: a launch executor_config must bind proposer_manifest (no silent skip)."""
+        if executor_config is None:
+            return
+        raw = executor_config
+        if isinstance(raw, (str, Path)):
+            try:
+                raw = json.loads(Path(raw).read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise B4FRunnerError("executor_config is unreadable") from exc
+        if not isinstance(raw, Mapping):
+            raise B4FRunnerError("executor_config must be a mapping or JSON path")
+        manifest = raw.get("proposer_manifest")
+        if not isinstance(manifest, Mapping):
+            raise B4FRunnerError(
+                "executor_config.proposer_manifest is required for a launch unit")
 
     def _arm_order(self) -> list[str]:
         if self.roster_row is None:
@@ -467,17 +486,15 @@ class B4FUnitRunner:
                         attempt_root=self.attempt_root, consumers=self.consumers,
                         audit_fit=self.charge_audit_fit, limits=audit_limits,
                         executor_config=self.executor_config)
-                    if isinstance(audit_result, Mapping):
-                        fits = audit_result.get("fits")
-                        if isinstance(fits, int) and not isinstance(fits, bool) and fits > 0:
-                            for _ in range(fits):
-                                self.charge_audit_fit(cpu_seconds=0.0)
-                        else:
-                            fit_seconds = audit_result.get("fit_cpu_seconds")
-                            if isinstance(fit_seconds, (list, tuple)):
-                                for seconds in fit_seconds:
-                                    self.charge_audit_fit(cpu_seconds=float(seconds))
-                    self.settle_audit_unit(status="complete")
+                    # The audit executor charges the durable B4FAuditGuard through
+                    # the audit_fit callback before every fit; do not charge again.
+                    if (isinstance(audit_result, Mapping)
+                            and audit_result.get("status") == "environment_refusal"):
+                        self.settle_audit_unit(status="environment_refusal")
+                        self._stop_reason = "audit_environment_refusal"
+                        self._stop_event.set()
+                    else:
+                        self.settle_audit_unit(status="complete")
                     audit_settled = True
                     audit_unit_open = False
         except BaseException as exc:  # preserve evidence, settle interrupted, re-raise after
@@ -485,7 +502,13 @@ class B4FUnitRunner:
             self.error = error
             if audit_unit_open and not audit_settled:
                 try:
-                    self.settle_audit_unit(status="interrupted")
+                    unit = (self.audit_guard.state.get("units") or {}).get(self.attempt_id) or {}
+                    zero_fits = not (unit.get("fits") or [])
+                    if isinstance(exc, G.B4FEnvironmentRefusal) and zero_fits:
+                        self.settle_audit_unit(status="environment_refusal")
+                        self._stop_reason = "audit_environment_refusal"
+                    else:
+                        self.settle_audit_unit(status="interrupted")
                 except Exception:
                     pass
         stopped = bool(self._stop_event.is_set() or self.budget.state["stopped"])

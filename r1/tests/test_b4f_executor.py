@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,10 @@ from r1.c3.d3 import audit as G6
 from r1.c3.serve import FakeLoader, Pin, Sidecar, write_fake_pin
 from r1.c3.train.serialize import POOL
 from r1.headroom.scripted_manager import ScriptedRandomManager
-from r1.tests.c3_campaign_fixtures import HARNESS, SeededConfigMetricWorker
+from r1.tests.c3_campaign_fixtures import (
+    HARNESS, SeededConfigMetricWorker, apply_edit, config_metric,
+)
+from autoresearch.worker.base import WorkerResult
 
 REPO = Path(__file__).resolve().parents[2]
 RAW = [0.1, 0.0, 0.0, 0.05, 0.1, 0.15, 0.2, 0.2, 0.1, 0.05, 0.03, 0.02]
@@ -110,26 +114,73 @@ def _worker_factory(node_dir: Path, seed: int):
             super().__init__(root)
             self.diverged = False
 
+        @staticmethod
+        def _remap(result, node_spec):
+            metric_name = getattr(node_spec, "metric_name", None) or "val_score"
+            metrics = dict(result.parsed_metrics or {})
+            if metric_name not in metrics and "val_score" in metrics:
+                metrics[metric_name] = metrics.pop("val_score")
+                result = type(result)(
+                    worker_mode=result.worker_mode, changed_files=result.changed_files,
+                    success=result.success, parsed_metrics=metrics,
+                    raw_log_ref=result.raw_log_ref, patch_ref=result.patch_ref,
+                    git_commit_before=result.git_commit_before,
+                    git_commit_after=result.git_commit_after,
+                    failure_message=result.failure_message, extra=result.extra)
+            return result
+
+        @staticmethod
+        def _editable(node_spec):
+            editable = getattr(node_spec, "editable_paths", None) or ("train.py",)
+            return str(editable[0])
+
+        def _apply(self, proposal, node_spec):
+            rel = self._editable(node_spec)
+            path = Path(self.node_root) / rel
+            files = {rel: path.read_text()}
+            edit = (proposal.extra or {}).get("structured_edit")
+            if edit:
+                files = apply_edit(files, edit)
+                path.write_text(files[rel])
+            metric_name = getattr(node_spec, "metric_name", None) or "val_score"
+            return rel, files[rel], metric_name
+
         def run_trial(self, proposal, node_spec, budget_index):
             if arm == "P" and not self.diverged:
                 self.diverged = True
                 from autoresearch.memory.schemas import FailureCategory
-                from autoresearch.worker.base import WorkerResult
                 return WorkerResult(
                     worker_mode="fixture_divergent_worker", changed_files=(), success=False,
                     parsed_metrics={}, raw_log_ref="", patch_ref="",
                     git_commit_before="b", git_commit_after="b",
                     failure_message="synthetic divergent search run",
                     extra={"failure_category": FailureCategory.RUNTIME_ERROR.value})
-            result = super().run_trial(proposal, node_spec, budget_index)
+            self.runs += 1
+            rel, text, metric_name = self._apply(proposal, node_spec)
             if arm == "X":
                 # Give the history-only arm a unique sealed configuration marker so the
                 # fixture can target its final audit with a non-finite gain.
-                target = Path(self.node_root) / "train.py"
-                text = target.read_text()
                 if "B4F_FIXTURE_X_AUDIT_TARGET" not in text:
+                    target = Path(self.node_root) / rel
                     target.write_text(text + "\n# B4F_FIXTURE_X_AUDIT_TARGET\n")
-            return result
+            return WorkerResult(
+                worker_mode=self.mode, changed_files=(rel,), success=True,
+                parsed_metrics={metric_name: config_metric(text, self.scale)},
+                raw_log_ref="fake.log", patch_ref="fake.diff",
+                git_commit_before="b", git_commit_after="a")
+
+        def run_trial_at_seed(self, proposal, node_spec, budget_index, *, train_seed,
+                              split_seed=None):
+            self.runs += 1
+            rel, text, metric_name = self._apply(proposal, node_spec)
+            h = int(hashlib.sha256(
+                f"{text}|{train_seed}|{split_seed}".encode()).hexdigest()[:8], 16)
+            metric = round(config_metric(text, self.scale)
+                           + self.scale * ((h % 9) - 4) / 8.0, 6)
+            return WorkerResult(
+                worker_mode=self.mode, changed_files=(), success=True,
+                parsed_metrics={metric_name: metric}, raw_log_ref="fake.log",
+                patch_ref="", git_commit_before="b", git_commit_after="b")
 
     return FixtureWorker(node_dir)
 
@@ -170,7 +221,8 @@ def _audit_runner_factory(events: dict):
             digest = hashlib.sha256(
                 (json.dumps(files, sort_keys=True) + f"|{seed}|{node}").encode()).hexdigest()
             metric = 1.0 + (int(digest[:8], 16) % 1000) / 100000.0
-            if "B4F_FIXTURE_X_AUDIT_TARGET" in str(files.get("train.py", "")):
+            if any("B4F_FIXTURE_X_AUDIT_TARGET" in str(value)
+                   for value in files.values()):
                 metric = float("nan")
             rows.append(G6.Run(seed=int(seed), metric=metric, run_sha256=digest, cached=False))
         return rows
@@ -178,16 +230,24 @@ def _audit_runner_factory(events: dict):
     return runner
 
 
-def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars):
+@pytest.mark.parametrize("task_name", ["digits_mlp", "openml_climate"])
+def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars, task_name):
     urls, digests = sidecars
     roster = R.build_roster(n=14)
-    roster_row = roster["starts"][0]
-    assert roster_row["order"] == 0 and roster_row["task"] == "digits_mlp"
+    roster_row = next(row for row in roster["starts"] if row["task"] == task_name)
+    assert roster_row["task"] == task_name
+    if task_name == "digits_mlp":
+        assert roster_row["order"] == 0
+    else:
+        assert task_name.startswith("openml_") and roster_row["order"] > 0
     unit_id = roster_row["campaign_id"]
     attempt_id = f"{unit_id}__a01"
     pins = _arm_pins(digests["K"], digests["P"])
     routing = C.policy_routing_table(pins)
     events = {"fits": []}
+
+    def manager_factory(_manifest, seed, repetition):
+        return ScriptedRandomManager(task_name, seed=seed, repetition=repetition)
     config = {
         "schema": E.EXECUTOR_SCHEMA,
         "roster_row": roster_row,
@@ -213,7 +273,7 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars):
         "harness_root": str(HARNESS),
         "apply_env": False,
         "sidecar": {"urls": urls, "poll_s": 0.001},
-        "manager_factory": _manager_factory,
+        "manager_factory": manager_factory,
         "worker_factory": _worker_factory,
         "tokenizers": _tokenizers(),
         "x_supply": lambda _view, _row: {"vector": RAW, "version": "fixture-X/v1",
@@ -272,6 +332,8 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars):
     # Search records: one divergent run in P, still charged and never retried/adopted.
     p_term = json.loads((attempt_root / "search" / "P" / attempt_id / "terminal.json").read_text())
     assert p_term["status"] == "COMPLETE"
+    expected_metric = "val_auc" if task_name.startswith("openml_") else "val_score"
+    assert p_term["metric_name"] == expected_metric
     assert p_term["divergent_runs"] >= 1 and p_term["retry_attempted"] is False
     history = [json.loads(line) for line in
                (attempt_root / "search" / "P" / attempt_id / "history.jsonl").read_text().splitlines()
@@ -288,7 +350,12 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars):
     audits_doc = json.loads(audits_path.read_text())
     start_rec = audits_doc["starts"][0]
     assert start_rec["campaign_id"] == unit_id
+    assert start_rec["task"] == task_name
     assert start_rec["audit_seeds"] == roster_row["audit_seeds"]
+    assert isinstance(start_rec.get("traces"), Mapping)
+    assert set(start_rec["traces"]) >= {"K", "P"}
+    assert isinstance(start_rec["traces"]["K"], list)
+    assert isinstance(start_rec["traces"]["P"], list)
     for arm in ("K", "P", "L"):
         assert start_rec["arms"][arm]["status"] == "COMPLETE"
         assert len(start_rec["arms"][arm]["audit_raw_gains"]) == 10
@@ -297,22 +364,142 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars):
     assert "AuditStop" in start_rec["arms"]["X"]["missing_reason"]
     assert "audit_raw_gains" not in start_rec["arms"]["X"]
     # b4f_analysis consumes the produced schema: our X endpoint becomes MISSING_ENDPOINT.
-    full_audits = {"schema": BA.AUDITS_SCHEMA, "starts": [start_rec]}
-    for row in roster["starts"][1:]:
-        full_audits["starts"].append({
-            "campaign_id": row["campaign_id"], "task": row["task"],
-            "start_seed": row["start_seed"], "audit_seeds": row["audit_seeds"],
-            "arms": {arm: {"status": "MISSING", "missing_reason": "not_run_in_fixture"}
-                     for arm in R.ARMS},
-        })
+    full_audits = {"schema": BA.AUDITS_SCHEMA, "starts": []}
+    for row in roster["starts"]:
+        if row["campaign_id"] == unit_id:
+            full_audits["starts"].append(start_rec)
+        else:
+            full_audits["starts"].append({
+                "campaign_id": row["campaign_id"], "task": row["task"],
+                "start_seed": row["start_seed"], "audit_seeds": row["audit_seeds"],
+                "arms": {arm: {"status": "MISSING", "missing_reason": "not_run_in_fixture"}
+                         for arm in R.ARMS},
+            })
     scales = R.load_task_scales(REPO / CONSTANTS, expected_sha256=R.LADDER_CONSTANTS_SHA256)
     analysis = BA.analyze(full_audits, roster, BP.FROZEN_SCORING_CONFIG,
                           {"sigma_node": scales["sigma_node"]})
     assert analysis["status"] == "MISSING_PRIMARY"
     missing = analysis["missingness"]["records"]
     assert any(m["campaign_id"] == unit_id and m["arm"] == "X" for m in missing)
+    assert unit_id in analysis["first_actionable_disagreements"]
     # Refit guard and audit consumption records exist.
     assert Path(refit_state).is_file()
     assert (tmp_path / "audit.json").is_file()
     assert (tmp_path / "audit_digits_mlp__s11300001__a01.consumption.json").is_file() or any(
         tmp_path.glob("*audit*consumption.json"))
+
+
+def test_fallback_rule_events_have_denominator_threshold_and_missing_endpoint(tmp_path):
+    events = tmp_path / "events.jsonl"
+    rows = [
+        {"event_type": "control_decision",
+         "payload": {"detail": {"sidecar_compute_s": 0.01}}},
+        {"event_type": "control_decision",
+         "payload": {"detail": {"fallback": "prior_unavailable: ValueError"}}},
+        {"event_type": "prior_unavailable",
+         "payload": {"reason": "prior_unavailable: ValueError", "error": "ValueError('HTTP 500')"}},
+    ]
+    events.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    rule = E._evaluate_fallback_rule(events, "b4f:K:openml_climate__s11300005")
+    assert rule["action"] == "STOP" and rule["endpoint_status"] == "MISSING"
+    assert rule["scored"] is False and rule["retry_allowed"] is False
+    assert rule["sidecar_calls_attempted"] == 2
+    assert rule["fallback_calls"] == 1
+    assert rule["non_context_overflow_errors"] == 1
+    assert "sidecar_fallback_share_over_1pct" in rule["reasons"]
+    assert "non_context_overflow_sidecar_error" in rule["reasons"]
+
+    # A context-overflow-only fallback is still counted in the denominator/share
+    # but is not a non-context-overflow sidecar error.
+    ctx_events = tmp_path / "ctx_events.jsonl"
+    ctx_rows = [
+        {"event_type": "control_decision", "payload": {"detail": {"sidecar_compute_s": 0.01}}},
+        {"event_type": "control_decision",
+         "payload": {"detail": {"fallback": "prior_unavailable: ContextOverflow"}}},
+        {"event_type": "prior_unavailable",
+         "payload": {"reason": "prior_unavailable: ContextOverflow",
+                     "error": "ContextOverflow('exceed_context_size_error')"}},
+    ]
+    ctx_events.write_text("".join(json.dumps(r) + "\n" for r in ctx_rows), encoding="utf-8")
+    ctx_rule = E._evaluate_fallback_rule(ctx_events, "b4f:K:openml_climate__s11300005")
+    assert ctx_rule["non_context_overflow_errors"] == 0
+    assert ctx_rule["fallback_calls"] == 1 and ctx_rule["sidecar_calls_attempted"] == 2
+    assert ctx_rule["action"] == "STOP"
+
+
+def test_audit_executor_environment_refusal_is_zero_fit_and_retryable(tmp_path):
+    from r1.c3 import b4f_consumers as CS
+    from r1.c3 import d3c_audit_isolation as AI
+
+    row = {"campaign_id": "openml_climate__s11300005",
+           "task": "openml_climate", "start_seed": 11300005, "order": 4,
+           "arm_order": ["L", "K", "P", "X"],
+           "audit_seeds": list(range(11400001, 11400011))}
+    attempt_id = f"{row['campaign_id']}__a01"
+    attempt_root = tmp_path / "attempt"
+    attempt_root.mkdir()
+    policy = AI.PathPolicy(permitted_read_roots=[attempt_root, tmp_path],
+                           permitted_write_roots=[attempt_root, tmp_path])
+    consumers = CS.B4FConsumerBoundary(
+        admission_unit_id=row["campaign_id"], attempt_id=attempt_id,
+        unit_root=attempt_root, policy=policy)
+    consumers.prepare_roots()
+    charged = []
+    cfg = {"schema": E.EXECUTOR_SCHEMA, "roster_row": row,
+           "audit_runner": lambda *_a, **_k: (_ for _ in ()).throw(
+               AssertionError("runner must not be called on environment refusal")),
+           "audit_environment_probe": lambda: {"ok": False,
+                                               "reason": "fixture interpreter missing"}}
+    with pytest.raises(G.B4FEnvironmentRefusal):
+        E.audit_executor(
+            unit_id=row["campaign_id"], attempt_id=attempt_id,
+            attempt_root=attempt_root, consumers=consumers,
+            audit_fit=lambda **kw: charged.append(dict(kw)), limits=None,
+            executor_config=cfg)
+    assert charged == []
+    assert (attempt_root / "audits" /
+            f"environment-refusal-{attempt_id}.json").is_file()
+
+
+def test_runner_settles_environment_refusal_zero_fit_and_allows_single_retry(tmp_path):
+    row = {"campaign_id": "openml_climate__s11300005",
+           "task": "openml_climate", "start_seed": 11300005, "order": 4,
+           "arm_order": ["L", "K", "P", "X"],
+           "audit_seeds": list(range(11400001, 11400011))}
+    unit_id = row["campaign_id"]
+    attempt_id = f"{unit_id}__a01"
+    audit_state = tmp_path / "audit.json"
+
+    def refuse_audit(**kwargs):
+        raise G.B4FEnvironmentRefusal("fixture interpreter missing")
+
+    runner = BR.B4FUnitRunner(
+        unit_id=unit_id, attempt_id=attempt_id, host="c03-001-175.gridka.de",
+        card="GPU-test-0001", attempt_root=tmp_path / "attempt",
+        launch_root=tmp_path, roster_row=row,
+        budget_state_path=tmp_path / "budget.json",
+        storage_state_path=tmp_path / "storage.json",
+        audit_state_path=audit_state,
+        release_primary=lambda u, r: {"released": True},
+        release_fallback=lambda u, r: {"released": True},
+        arm_executor=lambda **kw: None, audit_executor=refuse_audit,
+        deadman_poll_interval_s=0.05)
+    runner.admit(host_free_bytes={"c03-001-175.gridka.de": 20 * G.GIB},
+                 host_free_entries={"c03-001-175.gridka.de": 2_000_000},
+                 now=time.monotonic(), acquired_at=time.monotonic())
+    with pytest.raises(BR.B4FRunnerError):
+        runner.execute()
+    assert runner.audit_guard.state["fits_used"] == 0
+    assert runner.audit_guard.state["units"][attempt_id]["status"] == "environment_refusal"
+    assert runner.audit_guard.terminal_receipt(attempt_id)["status"] == "environment_refusal"
+    assert runner.audit_guard.terminal_receipt(attempt_id)["fits"] == 0
+    reloaded = G.B4FAuditGuard(audit_state)
+    retry = reloaded.admit_unit(f"{unit_id}__a02", 1000.0, seeds=row["audit_seeds"])
+    assert retry["admit"] is True
+
+
+def test_proposer_manifest_required_for_launch_unit():
+    with pytest.raises(BR.B4FRunnerError, match="proposer_manifest"):
+        BR.B4FUnitRunner._require_proposer_manifest({"schema": E.EXECUTOR_SCHEMA})
+    BR.B4FUnitRunner._require_proposer_manifest(
+        {"schema": E.EXECUTOR_SCHEMA, "proposer_manifest": {"proposer": {}}})

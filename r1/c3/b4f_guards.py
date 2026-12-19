@@ -111,6 +111,16 @@ class B4FStorageStop(RuntimeError):
     """A safe storage STOP: the attempt is refused before any start."""
 
 
+class B4FEnvironmentRefusal(RuntimeError):
+    """A proven pre-fit/pre-label-read environment refusal (zero exposure).
+
+    The runner settles the active audit unit as ``environment_refusal`` with
+    zero fits so that the single stage-wide R1-BC-CPU-ADMISSION-RETRY allowance
+    can be exercised; any other failure is settled as interrupted and never
+    grants that retry.
+    """
+
+
 def utc(epoch: float) -> str:
     return datetime.fromtimestamp(float(epoch), tz=timezone.utc).isoformat(timespec="seconds")
 

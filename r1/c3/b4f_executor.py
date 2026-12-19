@@ -43,6 +43,7 @@ from typing import Any, Callable, Mapping, Sequence
 from r1.c3 import a4_campaign_runner as R4
 from r1.c3 import a4_live_binding as LB
 from r1.c3 import b4f_contracts as C
+from r1.c3 import b4f_guards as G
 from r1.c3 import b4f_roster as R
 from r1.c3 import d3c_audit_isolation as AI
 from r1.c3.d3 import adapter as A
@@ -57,6 +58,12 @@ EXECUTOR_SCHEMA = "paperb_b4f_executor_config/v1"
 TERMINAL_SCHEMA = "paperb_b4f_arm_terminal/v1"
 SEARCH_TERMINAL_SCHEMA = R4.TERMINAL_SCHEMA
 DEFAULT_TRIAL_CAPS = {"W": 20, "llm_cap": 80}
+# Released D.3 snapshot vocabulary for a legitimate campaign cap stop.
+CAP_STOP_ENDED_ON = frozenset({"worker_runs", "llm_call_cap"})
+# Known primary metrics, used only when a direct unit call omits metric_name;
+# arm_executor always passes the task's registered metric_name.
+_KNOWN_PRIMARY_METRICS = ("val_score", "val_auc")
+_ENVIRONMENT_REFUSAL = G.B4FEnvironmentRefusal
 
 
 class B4FExecutorError(RuntimeError):
@@ -367,9 +374,6 @@ def _make_factory(*, cfg: Mapping[str, Any], d3_manifest: Any, constants: Any,
                   limits: Any, guard: Any, routing: Mapping[str, Any],
                   capture: list, runtime_state: dict, manager_factory: Any,
                   worker_factory: Any, tokenizers: Mapping[str, Any] | None) -> Callable[..., Any]:
-    base_dir = cfg.get("base_dir")
-    apply_env = bool(cfg.get("apply_env", False))
-
     def build_manager(manifest: Any, seed: int, repetition: int) -> Any:
         if manager_factory is not None:
             return manager_factory(manifest, seed, repetition)
@@ -482,7 +486,17 @@ def _make_factory(*, cfg: Mapping[str, Any], d3_manifest: Any, constants: Any,
     return factory
 
 
-def _arm_terminal_entries(ledger_path: Path, *, campaign_id: str, attempt_id: str) -> list[dict[str, Any]]:
+def _task_metric_name(task: str, harness: Path) -> str:
+    """Return the task's registered primary metric name (never a hardcoded guess)."""
+    spec_node = A.load_registered_node(task, repo_root=harness)
+    metric_name = getattr(spec_node, "metric_name", None)
+    if not isinstance(metric_name, str) or not metric_name:
+        raise B4FExecutorError(f"task {task!r} has no registered primary metric_name")
+    return metric_name
+
+
+def _arm_terminal_entries(ledger_path: Path, *, campaign_id: str, attempt_id: str,
+                          metric_name: str | None = None) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
     if not ledger_path.is_file():
         return entries
@@ -496,7 +510,13 @@ def _arm_terminal_entries(ledger_path: Path, *, campaign_id: str, attempt_id: st
         metric = None
         metrics = row.get("parsed_metrics")
         if isinstance(metrics, Mapping):
-            metric = metrics.get("val_score")
+            if metric_name is not None:
+                metric = metrics.get(metric_name)
+            else:
+                for candidate in _KNOWN_PRIMARY_METRICS:
+                    if candidate in metrics:
+                        metric = metrics.get(candidate)
+                        break
         decision = str(row.get("decision") or "")
         outcome = None
         if decision == "failed_invalid":
@@ -524,6 +544,141 @@ def _write_arm_record(consumers: Any, campaign_id: str, path: Path,
     return checked
 
 
+def _read_events(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file():
+        return []
+    events: list[dict[str, Any]] = []
+    for index, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+        if not line.strip():
+            continue
+        obj = json.loads(line)
+        if not isinstance(obj, Mapping):
+            raise B4FExecutorError(f"campaign event line {index} is not an object")
+        events.append(dict(obj))
+    return events
+
+
+def _is_context_overflow_error(*values: Any) -> bool:
+    text = " ".join(str(v) for v in values if v is not None).casefold()
+    return any(token in text for token in (
+        "contextexceeded", "context_overflow", "context overflow",
+        "exceed_context_size", "context_size", "maximum context",
+    ))
+
+
+def _evaluate_fallback_rule(events_path: Path, campaign_id: str) -> dict[str, Any]:
+    """Evaluate the frozen per-campaign fallback rule on the real event stream."""
+    try:
+        events = _read_events(events_path)
+    except Exception as exc:  # noqa: BLE001 - unreadable event evidence is a STOP
+        return {
+            "schema": C.B4FFallbackRule.SCHEMA, "campaign_id": campaign_id,
+            "denominator": 0, "denominator_definition": C.B4FFallbackRule.DENOMINATOR,
+            "counting_interval": C.B4FFallbackRule.COUNTING_INTERVAL,
+            "numerator_fallback_calls": 0, "fallback_share": 0.0,
+            "threshold": C.B4FFallbackRule.THRESHOLD, "over_threshold": False,
+            "action": "STOP", "endpoint_status": "MISSING", "scored": False,
+            "retry_allowed": False, "reasons": ["event_log_unreadable"],
+            "error": f"{type(exc).__name__}: {exc}",
+            "sidecar_calls_attempted": 0, "fallback_calls": 0,
+            "non_context_overflow_errors": 0, "proposer_errors": 0,
+        }
+    sidecar_calls = 0
+    failed_decisions = 0
+    fallback_events = 0
+    non_context_errors = 0
+    proposer_errors = 0
+    for event in events:
+        etype = str(event.get("event_type") or "")
+        payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
+        if etype == "control_decision":
+            detail = payload.get("detail") if isinstance(payload.get("detail"), Mapping) else {}
+            failed = str(detail.get("fallback") or "").startswith("prior_unavailable")
+            if "sidecar_compute_s" in detail or failed:
+                sidecar_calls += 1
+            if failed:
+                failed_decisions += 1
+        elif etype == "prior_unavailable":
+            fallback_events += 1
+            if not _is_context_overflow_error(payload.get("reason"), payload.get("error")):
+                non_context_errors += 1
+        elif etype == "llm_call_failed":
+            proposer_errors += 1
+    inconsistent = fallback_events != failed_decisions
+    fallback_calls = fallback_events
+    if fallback_calls > sidecar_calls:
+        # Fail closed rather than passing a denominator that cannot hold the numerator.
+        inconsistent = True
+    try:
+        rule = C.B4FFallbackRule.evaluate(
+            campaign_id, sidecar_calls_attempted=sidecar_calls,
+            fallback_calls=fallback_calls,
+            non_context_overflow_errors=non_context_errors,
+            proposer_errors=proposer_errors)
+    except Exception as exc:  # noqa: BLE001 - invalid counts are a STOP
+        rule = {
+            "schema": C.B4FFallbackRule.SCHEMA, "campaign_id": campaign_id,
+            "denominator": sidecar_calls, "denominator_definition": C.B4FFallbackRule.DENOMINATOR,
+            "counting_interval": C.B4FFallbackRule.COUNTING_INTERVAL,
+            "numerator_fallback_calls": fallback_calls, "fallback_share": None,
+            "threshold": C.B4FFallbackRule.THRESHOLD, "over_threshold": False,
+            "action": "STOP", "endpoint_status": "MISSING", "scored": False,
+            "retry_allowed": False, "reasons": ["fallback_rule_input_invalid"],
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+    if inconsistent:
+        rule = dict(rule)
+        rule["action"] = "STOP"
+        rule["endpoint_status"] = "MISSING"
+        rule["scored"] = False
+        rule["retry_allowed"] = False
+        rule["reasons"] = list(rule.get("reasons") or []) + ["fallback_event_inconsistent"]
+    rule = dict(rule)
+    rule.update({
+        "sidecar_calls_attempted": sidecar_calls,
+        "fallback_calls": fallback_calls,
+        "non_context_overflow_errors": non_context_errors,
+        "proposer_errors": proposer_errors,
+    })
+    return rule
+
+
+def _trace_steps(consumers: Any, arm: str, search_root: Path,
+                 campaign_id: str) -> list[dict[str, Any]]:
+    """Build the sealed per-decision trace for first-actionable-disagreement analysis."""
+    ledger_path = search_root / "chunk" / "campaigns" / campaign_id / "a4_ledger.jsonl"
+    checked = consumers.audit_read_search(consumers.campaign_id(arm), ledger_path)
+    if not checked.is_file():
+        return []
+    steps: list[dict[str, Any]] = []
+    for line in checked.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            return []
+        if not isinstance(record, Mapping):
+            return []
+        if isinstance(record.get("record"), Mapping):
+            record = record["record"]
+        randomization = record.get("randomization")
+        randomization = randomization if isinstance(randomization, Mapping) else {}
+        charges = record.get("charges")
+        charges = charges if isinstance(charges, Mapping) else {}
+        steps.append({
+            "pre_action_history_sha256": record.get("prefix_sha256"),
+            "proposal_sha256": record.get("proposal_sha256"),
+            "remaining": {
+                "runs": charges.get("worker_runs_remaining"),
+                "calls": charges.get("llm_calls_remaining"),
+            },
+            "action": randomization.get("action_selected"),
+            "epoch": randomization.get("epoch"),
+        })
+    return steps
+
+
 def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
                  consumers: Any, limits: Any, refit_guard: Any,
                  executor_config: Any = None, **kwargs: Any) -> dict[str, Any]:
@@ -547,6 +702,11 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     start_seed = int(roster_row["start_seed"])
     if task not in d3_manifest.nodes:
         raise B4FExecutorError(f"task {task!r} is not a node of the released D3 manifest")
+    metric_name = _task_metric_name(task, harness)
+    if bool(cfg.get("apply_env", False)):
+        # Match §4A run_campaign_from_manifest: bind the manifest's proposer
+        # base URL and refuse a contradictory existing LLAMACPP_BASE_URL.
+        A.apply_proposer_environment(d3_manifest)
     observed = cfg.get("observed")
     if not isinstance(observed, Mapping):
         raise B4FExecutorError("executor_config.observed is required by the released run_chunk path")
@@ -622,9 +782,16 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
                                  or int(summary.get("campaigns", 0) or 0) != 1
                                  or not final_path.is_file()):
         status, retry_allowed, error = "STOP", False, "released chunk summary/final snapshot missing"
+    fallback_rule = _evaluate_fallback_rule(cdir / "events.jsonl", campaign_id)
+    if fallback_rule.get("action") == "STOP" and status == "COMPLETE":
+        status, retry_allowed, stop_class, error = "STOP", False, "fallback_stop", "B4FFallbackRule"
+    early_final_error = None
+    if status != "COMPLETE":
+        early_final_error = R4._write_early_final(runtime_state, cdir, final_path)
     ledger_path = cdir / "ledger.jsonl"
     history_entries = _arm_terminal_entries(
-        ledger_path, campaign_id=campaign_id, attempt_id=attempt_id)
+        ledger_path, campaign_id=campaign_id, attempt_id=attempt_id,
+        metric_name=metric_name)
     validated_entries = consumers.history_validate(campaign_id, history_entries)
     history_path = consumers.history_write(campaign_id, search_root / "history.jsonl")
     with history_path.open("w", encoding="utf-8") as handle:
@@ -659,14 +826,22 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
         "search_root": str(search_root),
         "final_snapshot": str(final_path),
         "final_snapshot_sha256": _sha256_file(final_path) if final_path.is_file() else None,
+        "early_final_error": early_final_error,
+        "metric_name": metric_name,
         "routing": dict(routes[arm]),
         "limits": limits.snapshot() if limits is not None and hasattr(limits, "snapshot") else None,
         "divergent_runs": divergent,
         "history_entries": len(validated_entries),
         "history_sha256": _sha256_file(history_path),
         "cap_stop": bool(
-            final_path.is_file() and json.loads(final_path.read_text()).get("ended_on") in
-            {"worker_runs", "llm_calls", "budget", "cap"}),
+            final_path.is_file() and json.loads(final_path.read_text()).get("ended_on")
+            in CAP_STOP_ENDED_ON),
+        "sidecar_calls_attempted": int(fallback_rule["sidecar_calls_attempted"]),
+        "fallback_calls": int(fallback_rule["fallback_calls"]),
+        "non_context_overflow_errors": int(fallback_rule["non_context_overflow_errors"]),
+        "proposer_errors": int(fallback_rule["proposer_errors"]),
+        "fallback_rule": fallback_rule,
+        "endpoint_status": str(fallback_rule["endpoint_status"]),
         "search_semantics": "released D3 run_chunk/run_real_campaign unchanged; "
                             "terminal status/retry mapping per a4_campaign_runner.py:1813-1918",
         "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -690,12 +865,50 @@ def _find_arm_search(attempt_root: Path, arm: str, attempt_id: str) -> Path | No
     return root if root.is_dir() else None
 
 
+def _environment_refusal_reason(cfg: Mapping[str, Any], runner_fn: Any,
+                                roster_row: Mapping[str, Any]) -> str | None:
+    """Run an explicitly bound pre-fit environment probe; return a refusal reason or None.
+
+    The probe is the fail-closed producer for ``environment_refusal`` before any fit
+    or label read.  It may be bound as ``executor_config.audit_environment_probe``
+    or exposed as ``runner.environment_probe`` / ``runner.preflight``.
+    """
+    raw = cfg.get("audit_environment_probe")
+    if raw is None:
+        raw = getattr(runner_fn, "environment_probe", None)
+    if raw is None:
+        raw = getattr(runner_fn, "preflight", None)
+    if raw is None:
+        return None
+    probe = _resolve_callable(raw, what="audit_environment_probe")
+    try:
+        result = probe()
+    except G.B4FEnvironmentRefusal as exc:
+        return str(exc) or "environment_refusal"
+    except Exception as exc:  # noqa: BLE001 - an explicit environment probe failure is a refusal
+        return f"{type(exc).__name__}: {exc}"
+    if result is False:
+        return "environment_probe_returned_false"
+    if isinstance(result, Mapping):
+        status = str(result.get("status") or "")
+        if (result.get("refused") is True or result.get("ok") is False
+                or result.get("passed") is False or status in ("environment_refusal", "refused")):
+            return str(result.get("reason") or result.get("detail") or "environment_probe_refused")
+    return None
+
+
+def _guard_search_read(consumers: Any, arm: str, path: Path) -> Path:
+    return consumers.audit_read_search(consumers.campaign_id(arm), path)
+
+
 def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
                    consumers: Any, audit_fit: Callable[..., Any], limits: Any,
                    executor_config: Any = None, **kwargs: Any) -> dict[str, Any]:
     """Run 50 audit fits (start + four arms) with the roster seeds and record audits."""
     if consumers is None:
         raise B4FExecutorError("audit_executor requires a B4FConsumerBoundary")
+    if not callable(audit_fit):
+        raise B4FExecutorError("audit_executor requires the runner's audit_fit callback")
     attempt_root = Path(attempt_root)
     cfg = _resolve_config({"executor_config": executor_config, "attempt_root": attempt_root})
     roster_row = _require_roster_row(cfg, unit_id)
@@ -707,6 +920,20 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
     if runner_fn is None:
         raise B4FExecutorError(
             "executor_config.audit_runner is required (callable or 'module:callable')")
+    # Pre-fit/pre-label-read environment refusal producer.  Runs before any
+    # durable fit charge, cache open or search/audit read.
+    refusal = _environment_refusal_reason(cfg, runner_fn, roster_row)
+    if refusal is not None:
+        refusal_path = consumers.audit_write(
+            consumers.campaign_id("K"),
+            attempt_root / "audits" / f"environment-refusal-{attempt_id}.json")
+        _atomic_json(refusal_path, {
+            "schema": "paperb_b4f_audit_environment_refusal/v1",
+            "unit_id": unit_id, "attempt_id": attempt_id, "task": task,
+            "reason": refusal, "fits_started": 0, "label_read": False,
+            "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        })
+        raise G.B4FEnvironmentRefusal(refusal)
     cache_path = attempt_root / "audits" / f"cache-{attempt_id}.jsonl"
     cache_path = consumers.audit_write(consumers.campaign_id("K"), cache_path)
     cache = G6.Cache(cache_path)
@@ -714,6 +941,10 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
     fit_index = [0]
 
     def run_fit(node: str, config: Mapping[str, Any], seed: int) -> Any:
+        # Durable B4FAuditGuard charge BEFORE the fit (worst-case per-fit ceiling),
+        # then the per-start campaign counter.  A later error can no longer leave
+        # executed fits uncharged.
+        audit_fit(cpu_seconds=G.AUDIT_FIT_CEILING_S)
         if limits is not None and hasattr(limits, "audit_fit"):
             limits.audit_fit(1)
         started = time.monotonic()
@@ -736,19 +967,39 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
     for arm in R.ARMS:
         arm_docs[arm] = {"status": "MISSING", "missing_reason": "search_not_run"}
     # Locate search outputs first so all four arms share one start configuration.
+    # Every search-tree read passes through the consumer read guard.
     snapshots: dict[str, tuple[Path, dict[str, Any], dict[str, Any]]] = {}
+    search_roots: dict[str, Path] = {}
     for arm in R.ARMS:
-        search_root = _find_arm_search(attempt_root, arm, attempt_id)
+        root_path = _guard_search_read(
+            consumers, arm, attempt_root / "search" / arm / attempt_id)
+        search_root = root_path if root_path.is_dir() else None
         if search_root is None:
             continue
-        term_path = search_root / "terminal.json"
+        search_roots[arm] = search_root
+        term_path = _guard_search_read(consumers, arm, search_root / "terminal.json")
         term = _read_audit_doc(term_path) if term_path.is_file() else {}
-        final_path = search_root / "chunk" / "campaigns" / campaign_id / "snapshots" / "final.json"
+        final_path = _guard_search_read(
+            consumers, arm,
+            search_root / "chunk" / "campaigns" / campaign_id / "snapshots" / "final.json")
+        fallback_rule = term.get("fallback_rule") if isinstance(term, dict) else None
+        if (term.get("endpoint_status") == "MISSING"
+                or (isinstance(fallback_rule, Mapping)
+                    and fallback_rule.get("endpoint_status") == "MISSING")):
+            arm_docs[arm] = {
+                "status": "MISSING",
+                "missing_reason": "fallback_rule_stop",
+                "cap_stop": bool(term.get("cap_stop")),
+                "fallback_rule": dict(fallback_rule) if isinstance(fallback_rule, Mapping) else None,
+                "search_status": term.get("status"),
+            }
+            continue
         if not final_path.is_file():
             arm_docs[arm] = {
                 "status": str(term.get("status") or "MISSING"),
                 "missing_reason": str(term.get("error") or "no_final_snapshot"),
                 "cap_stop": bool(term.get("cap_stop")),
+                "endpoint_status": term.get("endpoint_status"),
             }
             continue
         try:
@@ -765,6 +1016,11 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
             arm_docs[arm] = {"status": "FAILED",
                              "missing_reason": "start_configuration_differs_across_arms"}
             snapshots.pop(arm, None)
+    traces = {
+        arm: _trace_steps(consumers, arm, search_roots[arm], campaign_id)
+        if arm in search_roots else []
+        for arm in ("K", "P")
+    }
     if start_config is not None:
         try:
             for seed in seeds:
@@ -825,11 +1081,13 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
             "start_seed": start_seed,
             "audit_seeds": seeds,
             "arms": arm_docs,
+            "traces": traces,
         }],
         "executor": {
             "attempt_id": attempt_id,
             "fits_started": len(fit_seconds),
             "fit_cpu_seconds": length_summary(fit_seconds),
+            "fits_precharged_via_audit_fit": True,
             "audit_code_path": "r1.c3.d3.audit load_snapshot/audit_config/Cache",
             "schema": "paperb_b4f_audit_executor/v1",
         },
@@ -842,7 +1100,7 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
         consumers.campaign_id("K"), attempt_root / "audits" / f"audits-{attempt_id}.json")
     _atomic_json(out_path, record)
     return {
-        "fits": 0,
+        "fits": len(fit_seconds),
         "fit_cpu_seconds": fit_seconds,
         "audit_records_path": str(out_path),
         "audit_records_sha256": _sha256_file(out_path),

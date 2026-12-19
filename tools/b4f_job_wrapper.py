@@ -174,6 +174,19 @@ class B4FJobWrapper:
                 "(U_max + 60 s reserve minus PERIODIC_EXPR_INTERVAL 60 s)")
         self.allowed_job_duration_s = sched_limit
         self.config = dict(launch_config)
+        raw_exec_cfg = self.config.get("executor_config")
+        if raw_exec_cfg is None and self.config.get("executor_config_path"):
+            _exec_path = Path(self.config["executor_config_path"])
+            try:
+                raw_exec_cfg = json.loads(_exec_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise B4FLaunchBindingError("executor_config_path is unreadable") from exc
+        if raw_exec_cfg is not None:
+            if not isinstance(raw_exec_cfg, Mapping):
+                raise B4FLaunchBindingError("executor_config must be a mapping")
+            if not isinstance(raw_exec_cfg.get("proposer_manifest"), Mapping):
+                raise B4FLaunchBindingError(
+                    "executor_config.proposer_manifest is required for a launch unit")
         job_id = self.config.get("job_id")
         release_cfg = self.config.get("release") or {}
         for channel in ("primary", "fallback"):
