@@ -12,8 +12,18 @@
  },
  "code_binding": {
   "branch": "local-20261219-74-paperb-4f-implementation",
+  "canonical_isolation_reconciliation": {
+   "addendum": "compute/20261219-75 addendum 27",
+   "b4f_branch_commit": "46eb604328dea08f111faba172193af966d1f3bd",
+   "d3c_branch_commit": "d791ec17e82099bcf9d89388f2e693aab96586c8",
+   "guard_module": "r1/c3/d3c_audit_isolation.py",
+   "guard_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+   "rule": "one canonical union with tests on both branches; no divergent guard files",
+   "tests_4f_passed": 15,
+   "tests_d3c_passed": 57
+  },
   "consumer_binding": {
-   "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "commit": "46eb604328dea08f111faba172193af966d1f3bd",
    "consumer_calls": {
     "audit/refit": [
      "r1/c3/b4f_consumers.py:154 audit_write",
@@ -46,9 +56,9 @@
      "r1/c3/b4f_consumers.py:133 search_read"
     ]
    },
-   "guard_commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "guard_commit": "46eb604328dea08f111faba172193af966d1f3bd",
    "guard_module": "r1/c3/d3c_audit_isolation.py",
-   "guard_sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+   "guard_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
    "integration_tests": [
     "test_consumer_search_isolation_receipt",
     "test_consumer_cache_isolation_receipt",
@@ -61,8 +71,8 @@
     "attempt_id"
    ],
    "module": "r1/c3/b4f_consumers.py",
-   "sha256": "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29",
-   "status": "BOUND_IN_LAUNCH_BINDING_CE20F5A16_PENDING_LOCAL_REVIEW"
+   "sha256": "758aa2b4ec50470b936cff7228f9bd4e6f679b9d05c335d85f69091d550e0121",
+   "status": "BOUND_IN_LAUNCH_BINDING_46EB60432_PENDING_LOCAL_REVIEW"
   },
   "coordinator_note": {
    "commit": "ab21497f708c6c190418b1939afeee47c4adba5d",
@@ -98,7 +108,7 @@
    "d3c_budget_rev4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
    "d3c_budget_rev5_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
    "d3c_budget_rev5_provenance_sha256": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d",
-   "d3c_isolation_sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+   "d3c_isolation_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
    "original_note": "revision 1 wrote this 62-hex value (missing \"cc\" after b22d); preserved here and corrected to the 64-hex sha256 of r1/c3/d3c_budget.py at 85169a97a9852e04d2aa664090a1f9b15553cd92",
    "original_record_value_62hex": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
   },
@@ -107,31 +117,31 @@
    "evidence_preservation": "when_to_transfer_output = ON_EXIT_OR_EVICT; transfer_output_files = single fresh output directory; atomic writes under attempt_root; copies verified by hash before further unit uses host",
    "htcondor_template": "execution_plan.json htcondor_template (concrete JDL hash bound at launch after live checks)",
    "submit_deadman_monitor": {
-    "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+    "commit": "46eb604328dea08f111faba172193af966d1f3bd",
     "path": "tools/b4f_submit_deadman.py",
     "sha256": "1e5b923f324a125efdc8f0986bd906a6e933ff2fda0707e63a34b111932b97e2"
    },
    "wrapper": {
-    "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+    "commit": "46eb604328dea08f111faba172193af966d1f3bd",
     "path": "tools/b4f_job_wrapper.py",
     "sha256": "9343ad3d73b300925539c24f0d0f8bdd546a89972b6072a9dda41bb5f5b47361"
    }
   },
   "launch_binding": {
    "branch": "compute-20261219-75-b4f-launch-binding",
-   "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "commit": "46eb604328dea08f111faba172193af966d1f3bd",
    "files": {
-    "r1/c3/b4f_consumers.py": "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29",
+    "r1/c3/b4f_consumers.py": "758aa2b4ec50470b936cff7228f9bd4e6f679b9d05c335d85f69091d550e0121",
     "r1/c3/b4f_guards.py": "3a609b24b9387e79091628865152835127aaaa6036f112d27aa022d7f90e5096",
     "r1/c3/b4f_runner.py": "59c27f394712095e2ceec764718dc8c80594c13dc1a329dd75f731d11ad48dc7",
-    "r1/c3/d3c_audit_isolation.py": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
-    "r1/tests/test_b4f_launch_binding.py": "bf6ca2bc87153ca5e74e5619168f489948f91ebf8c5c49b0c2b18b7d0317d376",
+    "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+    "r1/tests/test_b4f_launch_binding.py": "866c0ad696f552b3dfc875357a46d563718c411478553a56e7133e66d78dbc8d",
     "tools/b4f_job_wrapper.py": "9343ad3d73b300925539c24f0d0f8bdd546a89972b6072a9dda41bb5f5b47361",
     "tools/b4f_submit_deadman.py": "1e5b923f324a125efdc8f0986bd906a6e933ff2fda0707e63a34b111932b97e2"
    },
-   "integration_tests": "r1/tests/test_b4f_launch_binding.py @ ce20f5a16 (14 passed)",
+   "integration_tests": "r1/tests/test_b4f_launch_binding.py @ 46eb60432 (15 passed)",
    "review": "Local -74 addendum 5 reviews this launch binding next",
-   "status": "DRAFT_FOR_LOCAL_REVIEW_CE20F5A16"
+   "status": "DRAFT_FOR_LOCAL_REVIEW_46EB60432"
   },
   "lease_release_measurement": {
    "condor_rm_to_free_s": 0.8037528991699219,
@@ -174,7 +184,7 @@
    "note": "final Local -74 code merged to research main by Coordinator (D8 ok); engineering only"
   },
   "rebound_utc": "2026-12-19T06:24:31Z",
-  "record_revision": "2",
+  "record_revision": "2a",
   "refit_binding": {
    "baseline_identity": "separate start and attempt identity supplied by Local -74 addendum 5; joined only in scoring via b4f_consumers.B4FBaselineIdentity.scoring_join_baseline",
    "guard": "r1/c3/b4f_guards.py B4FRefitGuard (lines 742+): cap 2 GPU-h total, one attempt each for K and P, one-time consumed, no repeat/recovery",
@@ -391,6 +401,7 @@
   }
  },
  "revision2_utc": "2026-12-19T06:24:31Z",
+ "revision2a_utc": "2026-12-19T06:44:00Z",
  "schema": "paperb_b4f_pins_extract/v1",
  "stage_record": "reports/20261219-4f-stage-record/B4F_STAGE_RECORD_20261219.md",
  "task": "compute/20261219-75 addendum 24",

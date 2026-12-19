@@ -185,7 +185,7 @@ def main() -> int:
     }
     cb = pins["code_binding"]
     check("code_binding_final", cb["status"] == "FINAL_LOCAL_74_ADDENDUM_4" and
-          cb["record_revision"] == "2" and
+          cb["record_revision"] == "2a" and
           cb["final_tip"] == FINAL_CODE_TIP and cb["current_commit"] == FINAL_CODE_TIP and
           cb["current_files"] == FINAL_CODE_FILES)
     check("code_binding_stage_inputs", cb["stage_inputs"] == {
@@ -203,7 +203,7 @@ def main() -> int:
     check("guard_hashes", cb["guard_reuse"]["modules"]["r1/c3/d3c_budget.py"]["sha256"] ==
           "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a" and
           cb["guard_reuse"]["modules"]["r1/c3/d3c_audit_isolation.py"]["sha256"] ==
-          "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336")
+          "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d")
 
     # 4. Budget arithmetic
     tm = result["timing"]["t_m_used_s"]
@@ -263,10 +263,10 @@ def main() -> int:
     check("path_schema", pathb["schema"] == "paperb_b4f_path_bindings/v1")
     check("path_isolation_key", pathb["isolation_key"] == ["admission_unit_id", "campaign_id", "attempt_id"])
     cgc = pathb["consumer_guard_calls"]
-    check("path_consumer_binding", cgc["status"] == "BOUND_IN_LAUNCH_BINDING_CE20F5A16_PENDING_LOCAL_REVIEW" and
-          cgc["guard_module"]["sha256"] == "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336" and
-          cgc["consumer_module"]["sha256"] == "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29" and
-          cgc["consumer_module"]["commit"] == "ce20f5a167abf1800d1be3ddd37a221dd77c6414" and
+    check("path_consumer_binding", cgc["status"] == "BOUND_IN_LAUNCH_BINDING_46EB60432_PENDING_LOCAL_REVIEW" and
+          cgc["guard_module"]["sha256"] == "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d" and
+          cgc["consumer_module"]["sha256"] == "758aa2b4ec50470b936cff7228f9bd4e6f679b9d05c335d85f69091d550e0121" and
+          cgc["consumer_module"]["commit"] == "46eb604328dea08f111faba172193af966d1f3bd" and
           all(k in cgc["consumer_calls"] for k in ("search", "cache", "history/ledger", "audit/refit", "baseline_join")) and
           len(cgc["integration_tests"]) == 4)
     check("deployment_schema", deployment["schema"] == "paperb_b4f_deployment_index/v1")
@@ -309,20 +309,20 @@ def main() -> int:
           pe["deployment_index_file"] == "reports/20261219-4f-stage-record/deployment_index.json")
 
     # 7b. Revision 2 checks (Science §4F stage REVISE items 1, 3 consumers, 5; Coordinator note rev 1 items 4, 6)
-    LAUNCH_COMMIT = "ce20f5a167abf1800d1be3ddd37a221dd77c6414"
+    LAUNCH_COMMIT = "46eb604328dea08f111faba172193af966d1f3bd"
     LAUNCH_FILES = {
         "r1/c3/b4f_guards.py": "3a609b24b9387e79091628865152835127aaaa6036f112d27aa022d7f90e5096",
         "r1/c3/b4f_runner.py": "59c27f394712095e2ceec764718dc8c80594c13dc1a329dd75f731d11ad48dc7",
-        "r1/c3/b4f_consumers.py": "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29",
-        "r1/c3/d3c_audit_isolation.py": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+        "r1/c3/b4f_consumers.py": "758aa2b4ec50470b936cff7228f9bd4e6f679b9d05c335d85f69091d550e0121",
+        "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
         "tools/b4f_job_wrapper.py": "9343ad3d73b300925539c24f0d0f8bdd546a89972b6072a9dda41bb5f5b47361",
         "tools/b4f_submit_deadman.py": "1e5b923f324a125efdc8f0986bd906a6e933ff2fda0707e63a34b111932b97e2",
-        "r1/tests/test_b4f_launch_binding.py": "bf6ca2bc87153ca5e74e5619168f489948f91ebf8c5c49b0c2b18b7d0317d376",
+        "r1/tests/test_b4f_launch_binding.py": "866c0ad696f552b3dfc875357a46d563718c411478553a56e7133e66d78dbc8d",
     }
     lb = cb["launch_binding"]
     check("code_binding_launch_binding", lb["branch"] == "compute-20261219-75-b4f-launch-binding" and
           lb["commit"] == LAUNCH_COMMIT and lb["files"] == LAUNCH_FILES and
-          lb["status"] == "DRAFT_FOR_LOCAL_REVIEW_CE20F5A16")
+          lb["status"] == "DRAFT_FOR_LOCAL_REVIEW_46EB60432")
     orig62 = "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
     corrected = "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a"
     gb = cb["guard_binding"]
@@ -430,7 +430,7 @@ def main() -> int:
                          "rebound_utc": cb["rebound_utc"]},
         "extracts": {label: {"path": str(p.relative_to(SLOT)), "bytes": p.stat().st_size,
                              "sha256": sha_file(p)} for label, p in extracts.items()},
-        "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Revision 2 rebinds Local -74 code 2e8b31cd5/main a4c3262c6 and launch binding ce20f5a16, corrects the 62-hex budget guard digest to the 64-hex rev4 hash (original preserved), binds consumer isolation, enforced limits, worst-case bound, storage copies and the TOpAS condor_rm-to-free measurement; Science ACCEPT + PLAN and Local review remain required.",
+        "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Revision 2a rebinds Local -74 code 2e8b31cd5/main a4c3262c6 and launch binding 46eb60432, reconciles the one canonical d3c_audit_isolation.py f7468b4f across the §4F and D.3c branches (with the pre-action final_outcome guard; 15 §4F and 57 D.3c affected tests), corrects the 62-hex budget guard digest to the 64-hex rev4 hash (original preserved), binds consumer isolation, enforced limits, worst-case bound, storage copies and the TOpAS condor_rm-to-free measurement; Science ACCEPT + PLAN and Local review remain required.",
     }
     (PKT / "verification.json").write_text(json.dumps(verification, sort_keys=True, indent=1, allow_nan=False) + "\n")
 

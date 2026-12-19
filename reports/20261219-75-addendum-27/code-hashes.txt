@@ -1,0 +1,9 @@
+4F branch: compute-20261219-75-b4f-launch-binding @ 46eb604328dea08f111faba172193af966d1f3bd
+D3c branch: compute-20261219-76-d3c-budget @ d791ec17e82099bcf9d89388f2e693aab96586c8
+canonical d3c_audit_isolation.py branch hashes:
+f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d  46eb604328dea08f111faba172193af966d1f3bd:r1/c3/d3c_audit_isolation.py
+f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d  d791ec17e82099bcf9d89388f2e693aab96586c8:r1/c3/d3c_audit_isolation.py
+changed files at 46eb60432:
+f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d  r1/c3/d3c_audit_isolation.py
+758aa2b4ec50470b936cff7228f9bd4e6f679b9d05c335d85f69091d550e0121  r1/c3/b4f_consumers.py
+866c0ad696f552b3dfc875357a46d563718c411478553a56e7133e66d78dbc8d  r1/tests/test_b4f_launch_binding.py

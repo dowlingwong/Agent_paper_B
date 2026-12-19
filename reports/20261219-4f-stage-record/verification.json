@@ -502,7 +502,7 @@
    "ok": true
   },
   {
-   "detail": 17256,
+   "detail": 17811,
    "name": "extract_size:pins",
    "ok": true
   },
@@ -522,7 +522,7 @@
    "ok": true
   },
   {
-   "detail": 6124,
+   "detail": 6167,
    "name": "extract_size:path",
    "ok": true
   },
@@ -629,7 +629,7 @@
    "note": "final Local -74 code merged to research main by Coordinator (D8 ok); engineering only"
   },
   "rebound_utc": "2026-12-19T06:24:31Z",
-  "record_revision": "2",
+  "record_revision": "2a",
   "stage_inputs": {
    "commit": "3ea8b1fd5218919c7535ca8160012e5d63cd1491",
    "path": "reports/20261219-74-addendum-4-stage-binding/stage-inputs.json",
@@ -644,17 +644,17 @@
    "sha256": "8b9f9ce45b433bbacdfd47c68dc73dae4536459293c33eadbe1f4833e503e7d3"
   },
   "path": {
-   "bytes": 6124,
+   "bytes": 6167,
    "path": "reports/20261219-4f-path-bindings.json",
-   "sha256": "a282bd07221453389e893a9f923c3482f7a914958a5bcaa6bc3c7c8f84ac577d"
+   "sha256": "c3caa186a2d3ac749f0dda8dcdce6b6dc5a440b2e11db20834adb517f9ec6aef"
   },
   "pins": {
-   "bytes": 17256,
+   "bytes": 17811,
    "path": "reports/20261219-4f-pins-extract.json",
-   "sha256": "447cc208b700f612cf2a6c461dfe5ebbc18458189d06ad8559f49e8951daa788"
+   "sha256": "f93d8d3d1a32cbd7678ecd64463f2ef9f5a57c6c1669a2ad891f1273104f7069"
   }
  },
- "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Revision 2 rebinds Local -74 code 2e8b31cd5/main a4c3262c6 and launch binding ce20f5a16, corrects the 62-hex budget guard digest to the 64-hex rev4 hash (original preserved), binds consumer isolation, enforced limits, worst-case bound, storage copies and the TOpAS condor_rm-to-free measurement; Science ACCEPT + PLAN and Local review remain required.",
+ "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Revision 2a rebinds Local -74 code 2e8b31cd5/main a4c3262c6 and launch binding 46eb60432, reconciles the one canonical d3c_audit_isolation.py f7468b4f across the \u00a74F and D.3c branches (with the pre-action final_outcome guard; 15 \u00a74F and 57 D.3c affected tests), corrects the 62-hex budget guard digest to the 64-hex rev4 hash (original preserved), binds consumer isolation, enforced limits, worst-case bound, storage copies and the TOpAS condor_rm-to-free measurement; Science ACCEPT + PLAN and Local review remain required.",
  "ok": true,
  "roster": {
   "collisions": 0,
@@ -676,5 +676,5 @@
   "total_bytes": 4197716556,
   "total_entries": 847113
  },
- "verified_utc": "2026-12-19T06:25:29Z"
+ "verified_utc": "2026-12-19T06:43:00Z"
 }

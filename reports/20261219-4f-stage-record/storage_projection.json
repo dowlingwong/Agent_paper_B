@@ -18,7 +18,7 @@
    "<unit_root>/cache"
   ],
   "guard": "r1/c3/b4f_guards.py B4FStorageGuard.base_admission_check (host_free_bytes/host_free_entries mappings) and pre_attempt_check (copy_host/copy_free_bytes/copy_free_entries)",
-  "integration_test": "test_storage_copy_refusal in r1/tests/test_b4f_launch_binding.py @ ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+  "integration_test": "test_storage_copy_refusal in r1/tests/test_b4f_launch_binding.py @ 46eb604327abf1800d1be3ddd37a221dd77c6414",
   "rule": "base admission and every pre-attempt check require both the actual output volume and its copy volume to satisfy the same free-bytes/entries threshold; copies verified by hash before further unit use"
  },
  "full_projection": {

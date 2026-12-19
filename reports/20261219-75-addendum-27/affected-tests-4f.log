@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/compute/.venv/bin/python
+rootdir: /private/tmp/pbc75-add27-4f.6mpsEP
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+r1/tests/test_b4f_launch_binding.py::test_constants_match_stage_record PASSED [  6%]
+r1/tests/test_b4f_launch_binding.py::test_admission_refused_before_attempt_root PASSED [ 13%]
+r1/tests/test_b4f_launch_binding.py::test_stall_leads_to_deadman_release PASSED [ 20%]
+r1/tests/test_b4f_launch_binding.py::test_deadman_primary_failure_uses_fallback PASSED [ 26%]
+r1/tests/test_b4f_launch_binding.py::test_undercount_leads_to_stop_and_withheld_outcome PASSED [ 33%]
+r1/tests/test_b4f_launch_binding.py::test_wrapper_storage_refusal_before_any_arm PASSED [ 40%]
+r1/tests/test_b4f_launch_binding.py::test_wrapper_heartbeat_arms_and_complete_settlement PASSED [ 46%]
+r1/tests/test_b4f_launch_binding.py::test_submit_deadman_releases_exact_job_on_stale_heartbeat PASSED [ 53%]
+r1/tests/test_b4f_launch_binding.py::test_consumer_search_isolation_receipt PASSED [ 60%]
+r1/tests/test_b4f_launch_binding.py::test_consumer_cache_isolation_receipt PASSED [ 66%]
+r1/tests/test_b4f_launch_binding.py::test_consumer_history_isolation_receipt PASSED [ 73%]
+r1/tests/test_b4f_launch_binding.py::test_consumer_history_final_outcome_is_canonical_search_only PASSED [ 80%]
+r1/tests/test_b4f_launch_binding.py::test_consumer_audit_refit_and_baseline_isolation_receipt PASSED [ 86%]
+r1/tests/test_b4f_launch_binding.py::test_guards_enforce_refit_and_audit_and_campaign_limits PASSED [ 93%]
+r1/tests/test_b4f_launch_binding.py::test_storage_copy_refusal PASSED    [100%]
+
+============================== 15 passed in 0.29s ==============================

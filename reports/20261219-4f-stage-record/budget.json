@@ -154,7 +154,7 @@
    ],
    "one_time_consumed": true
   },
-  "tests": "test_guards_enforce_refit_and_audit_and_campaign_limits in r1/tests/test_b4f_launch_binding.py @ ce20f5a167abf1800d1be3ddd37a221dd77c6414"
+  "tests": "test_guards_enforce_refit_and_audit_and_campaign_limits in r1/tests/test_b4f_launch_binding.py @ 46eb604328dea08f111faba172193af966d1f3bd"
  },
  "frozen": {
   "audit_fits": 18200,
@@ -167,7 +167,7 @@
   "n": 364
  },
  "guards": {
-  "b4f_guard_commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+  "b4f_guard_commit": "46eb604328dea08f111faba172193af966d1f3bd",
   "b4f_guard_module": "r1/c3/b4f_guards.py",
   "b4f_guard_sha256": "3a609b24b9387e79091628865152835127aaaa6036f112d27aa022d7f90e5096",
   "budget_module_sha256": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
@@ -175,10 +175,10 @@
   "d3c_budget_rev5_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
   "d3c_budget_rev5_provenance_sha256": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d",
   "gate": "final \u00a74F wrapper binds these exact files/hashes and passes affected tests before any launch",
-  "isolation_commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
-  "isolation_module_sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+  "isolation_commit": "46eb604328dea08f111faba172193af966d1f3bd",
+  "isolation_module_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
   "launch_binding_branch": "compute-20261219-75-b4f-launch-binding",
-  "launch_binding_commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+  "launch_binding_commit": "46eb604328dea08f111faba172193af966d1f3bd",
   "original_note": "62-hex value in revision 1; corrected in revision 2 to the 64-hex sha256 of r1/c3/d3c_budget.py at 85169a97a9852e04d2aa664090a1f9b15553cd92",
   "original_record_value_62hex": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
  },
@@ -238,11 +238,12 @@
   }
  },
  "revision2_utc": "2026-12-19T06:24:31Z",
+ "revision2a_utc": "2026-12-19T06:44:00Z",
  "schema": "paperb_b4f_budget/v1",
  "storage_copy_binding": {
   "guard": "r1/c3/b4f_guards.py B4FStorageGuard lines 266+ and 288+ (copy_host/copy_free fields)",
   "record": {
-   "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "commit": "46eb604328dea08f111faba172193af966d1f3bd",
    "consumer_calls": {
     "audit/refit": [
      "r1/c3/b4f_consumers.py:154 audit_write",
@@ -275,9 +276,9 @@
      "r1/c3/b4f_consumers.py:133 search_read"
     ]
    },
-   "guard_commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "guard_commit": "46eb604328dea08f111faba172193af966d1f3bd",
    "guard_module": "r1/c3/d3c_audit_isolation.py",
-   "guard_sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+   "guard_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
    "integration_tests": [
     "test_consumer_search_isolation_receipt",
     "test_consumer_cache_isolation_receipt",
@@ -290,8 +291,8 @@
     "attempt_id"
    ],
    "module": "r1/c3/b4f_consumers.py",
-   "sha256": "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29",
-   "status": "BOUND_IN_LAUNCH_BINDING_CE20F5A16_PENDING_LOCAL_REVIEW"
+   "sha256": "758aa2b4ec50470b936cff7228f9bd4e6f679b9d05c335d85f69091d550e0121",
+   "status": "BOUND_IN_LAUNCH_BINDING_46EB60432_PENDING_LOCAL_REVIEW"
   },
   "rule": "base and pre-attempt checks require both the output volume and the copy volume to meet the same required free bytes/entries"
  }

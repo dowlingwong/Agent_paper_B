@@ -34,9 +34,9 @@
    ]
   },
   "consumer_module": {
-   "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "commit": "46eb604328dea08f111faba172193af966d1f3bd",
    "path": "r1/c3/b4f_consumers.py",
-   "sha256": "e05f6553a6527d46b58df0e0dfc4cbfb85f4ec39c85bd7ce2d62e310c6768a29"
+   "sha256": "758aa2b4ec50470b936cff7228f9bd4e6f679b9d05c335d85f69091d550e0121"
   },
   "foreign_prior_sealed": "each consumer integration test refuses foreign, prior and sealed input paths",
   "guard_module": {
@@ -45,9 +45,9 @@
     "AuditIsolationGuard",
     "make_fresh_unit_root"
    ],
-   "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+   "commit": "46eb604328dea08f111faba172193af966d1f3bd",
    "path": "r1/c3/d3c_audit_isolation.py",
-   "sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336"
+   "sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
   },
   "integration_tests": [
    "test_consumer_search_isolation_receipt",
@@ -63,7 +63,7 @@
    "audit/refit"
   ],
   "rule": "final \u00a74F code binding must cite file:line for every actual read/write consumer and add one integration test per consumer showing current allowed and prior/foreign/sealed paths refused",
-  "status": "BOUND_IN_LAUNCH_BINDING_CE20F5A16_PENDING_LOCAL_REVIEW"
+  "status": "BOUND_IN_LAUNCH_BINDING_46EB60432_PENDING_LOCAL_REVIEW"
  },
  "id_scheme": {
   "admission_unit_id": "<task>__s<start_seed> (roster start campaign_id)",
@@ -119,6 +119,7 @@
   "<launch_root>/<task>__s<start_seed>/<attempt_id>/refits"
  ],
  "revision2_utc": "2026-12-19T06:24:31Z",
+ "revision2a_utc": "2026-12-19T06:44:00Z",
  "schema": "paperb_b4f_path_bindings/v1",
  "sealed_markers": [
   "sealed",

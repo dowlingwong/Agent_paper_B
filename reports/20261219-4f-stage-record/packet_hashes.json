@@ -1,19 +1,19 @@
 {
  "files": {
   "B4F_DESIGN_V2_SCIENCE_RULING.md": "f2d04436a02da303e6f665fa557c6fc4045dc91364a731fa9759cb2feb2ffccc",
-  "B4F_STAGE_RECORD_20261219.md": "362954ee304b9fbe9cb3e7339fae1745219175f7c6caac0779d3b2e359dcf7c3",
-  "PATH_BINDINGS.json": "a282bd07221453389e893a9f923c3482f7a914958a5bcaa6bc3c7c8f84ac577d",
+  "B4F_STAGE_RECORD_20261219.md": "0ef8fc1cb89cf2e70a2ece9cbb89a74d89d177dbc2e8757c9c58d86107525ec8",
+  "PATH_BINDINGS.json": "c3caa186a2d3ac749f0dda8dcdce6b6dc5a440b2e11db20834adb517f9ec6aef",
   "RUNBOOK_4F_EXCERPT.md": "27fe13335ffb2b806d6d7b0a21be824e160c8ccd3ded65ff275761dd0e9585e9",
-  "budget.json": "00c19efb78b267650517ac4d40c920a226290092f930851e6e3d070212e4149c",
+  "budget.json": "b06c7a249cdf2c8326269a5eaa4d82aa1ffba81139b5bc1cbfdf915c284becff",
   "deployment_index.json": "8b9f9ce45b433bbacdfd47c68dc73dae4536459293c33eadbe1f4833e503e7d3",
-  "execution_plan.json": "7eb74365607076621406add7bcf699ae8762c1de02eb564290958f5b3596a11b",
-  "pins.json": "beab85c0349efefcd860e5b6aa37f5d085a1d1a6375d6e3e7f844bdaeb915233",
+  "execution_plan.json": "d1ce86674b3a1f82ee6305d552de744029fde707ecfdf4c5180aece9b8230ea7",
+  "pins.json": "1ee424b1fa80a8804011de2dcfe29317cfb578a9f58496aef9adce97f32f0f4f",
   "roster.json": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
   "roster_summary.json": "11eeb147f2a12a54dc623122f7e146739a0531f8fa8f77385f3fd4b1ab0a7c54",
-  "storage_projection.json": "0a4e929d2bd49a55b1e3d382b1b4649db5cb58867e55f0a3dfdf31d84a044687",
-  "verification.json": "d9e2c079f7000e2c65170bd7346312bfbb5bf6abc0bee95b999f4593296c1f92",
-  "verify_packet.py": "b138d4bb0edb6127bd8d739b9436140a8ae817755ef957fb1b1f236329f4fd6d"
+  "storage_projection.json": "108604149eb937eb6d82e67f15e0b3f58b87f6c10b7e19134cc65434a9c5cbc9",
+  "verification.json": "93d211518022a9f82dc9e980eab116f4ab4e012a7a145334766e00f0d9e72d5a",
+  "verify_packet.py": "0d6b5f43cd92e21e17b9496d27e2aa6b949bbe4541eb7360e4f2de9e7d753e4f"
  },
- "generated_utc": "2026-12-19T06:25:29Z",
+ "generated_utc": "2026-12-19T06:43:00Z",
  "schema": "paperb_b4f_packet_hashes/v1"
 }

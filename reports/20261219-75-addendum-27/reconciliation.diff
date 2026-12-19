@@ -1,0 +1,105 @@
+diff --git a/r1/c3/b4f_consumers.py b/r1/c3/b4f_consumers.py
+index 5a8c31c87..09248d096 100644
+--- a/r1/c3/b4f_consumers.py
++++ b/r1/c3/b4f_consumers.py
+@@ -1,7 +1,7 @@
+ """§4F consumer isolation for arm outputs, caches, history/ledger, audits and refits.
+ 
+-Reuses the cleared ``r1.c3.d3c_audit_isolation`` module (exact rev-5 branch
+-content, sha256 ``0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336``)
++Reuses the cleared ``r1.c3.d3c_audit_isolation`` module (exact canonical
++content, sha256 ``f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d``)
+ with the §4F isolation key ``[admission_unit_id, campaign_id, attempt_id]``.
+ The actual consumers below call the guard before every read/write/history use:
+ 
+diff --git a/r1/c3/d3c_audit_isolation.py b/r1/c3/d3c_audit_isolation.py
+index aa1c699f9..321b7f398 100644
+--- a/r1/c3/d3c_audit_isolation.py
++++ b/r1/c3/d3c_audit_isolation.py
+@@ -58,8 +58,31 @@ def _check_history_keys(value: Any, entry_index: int, path: str = "entry") -> No
+     if isinstance(value, Mapping):
+         for key, child in value.items():
+             low = str(key).casefold()
+-            if any(tok in low for tok in FORBIDDEN_HISTORY_KEYS) and not (
+-                    path == "entry" and key == "final_outcome"):
++            if path == "entry" and key == "final_outcome":
++                # The only permitted outcome-like field is the live current-campaign
++                # pre-action ledger outcome written by the search path.  It may carry
++                # only the search trial kind and its finite scalar value; terminal
++                # audit information (direct extra keys or nested objects/lists) is
++                # refused here so it cannot enter history from an audit tree.
++                if not isinstance(child, Mapping):
++                    raise AuditIsolationError(
++                        f"history entry {entry_index} final_outcome must be a mapping")
++                extra = set(child) - {"kind", "value"}
++                if extra:
++                    raise AuditIsolationError(
++                        f"history entry {entry_index} final_outcome carries non-search keys {sorted(extra)}")
++                kind = child.get("kind")
++                if kind not in {"ok", "divergent", "infrastructure_failure"}:
++                    raise AuditIsolationError(
++                        f"history entry {entry_index} final_outcome kind is invalid: {kind!r}")
++                if "value" in child:
++                    v = child["value"]
++                    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or \
++                            v in (float("inf"), float("-inf")):
++                        raise AuditIsolationError(
++                            f"history entry {entry_index} final_outcome value must be a finite scalar")
++                continue
++            if any(tok in low for tok in FORBIDDEN_HISTORY_KEYS):
+                 raise AuditIsolationError(
+                     f"history entry {entry_index} carries audit/outcome key {path}.{key}")
+             _check_history_keys(child, entry_index, f"{path}.{key}")
+diff --git a/r1/tests/test_b4f_launch_binding.py b/r1/tests/test_b4f_launch_binding.py
+index 507769f5f..9370489fd 100644
+--- a/r1/tests/test_b4f_launch_binding.py
++++ b/r1/tests/test_b4f_launch_binding.py
+@@ -378,7 +378,7 @@ def test_consumer_history_isolation_receipt(tmp_path):
+     cid = boundary.campaign_id("K")
+     ok_entries = [{"trial": 1, "action": "keep", "unit_id": "digits_mlp__s11300001",
+                    "campaign_id": cid, "attempt_id": "digits_mlp__s11300001__a01",
+-                   "final_outcome": {"keep": True}}]
++                   "final_outcome": {"kind": "ok", "value": 0.5}}]
+     out = boundary.history_validate(cid, ok_entries)
+     assert len(out) == 1 and out[0]["campaign_id"] == cid
+     bad_entries = [
+@@ -401,6 +401,39 @@ def test_consumer_history_isolation_receipt(tmp_path):
+             boundary.history_read(cid, path)
+ 
+ 
++def test_consumer_history_final_outcome_is_canonical_search_only(tmp_path):
++    """Canonical shared guard: final_outcome is a pre-action search outcome only."""
++    boundary, unit_root, inputs, prior, sealed, shared_cache, foreign = _consumer_boundary(tmp_path)
++    boundary.prepare_roots()
++    cid = boundary.campaign_id("K")
++    base = {"unit_id": "digits_mlp__s11300001", "campaign_id": cid,
++            "attempt_id": "digits_mlp__s11300001__a01"}
++    ok = boundary.history_validate(cid, [
++        {**base, "final_outcome": {"kind": "ok", "value": 0.5}},
++        {**base, "final_outcome": {"kind": "divergent"}},
++        {**base, "final_outcome": {"kind": "infrastructure_failure"}},
++    ])
++    assert len(ok) == 3
++    bad_outcomes = [
++        {"kind": "ok", "value": 0.5, "audit_seed": 1},
++        {"kind": "ok", "value": 0.5, "terminal_audit": {"score": 0.5}},
++        {"kind": "ok", "value": {"audit_score": 0.5}},
++        {"kind": "ok", "value": [0.5, 0.6]},
++        {"kind": "ok", "value": 0.5, "nested": {"audit_value": 0.5}},
++        {"kind": "ok", "value": float("nan")},
++        {"kind": "ok", "value": float("inf")},
++        {"kind": "unknown"},
++        {"keep": True},
++        "ok",
++    ]
++    for outcome in bad_outcomes:
++        with pytest.raises(AI.AuditIsolationError):
++            boundary.history_validate(cid, [{**base, "final_outcome": outcome}])
++    for entry in ({**base, "audit_value": 0.5}, {**base, "outcome": 0.5}):
++        with pytest.raises(AI.AuditIsolationError):
++            boundary.history_validate(cid, [entry])
++
++
+ def test_consumer_audit_refit_and_baseline_isolation_receipt(tmp_path):
+     import hashlib
+     baseline_identity = {
