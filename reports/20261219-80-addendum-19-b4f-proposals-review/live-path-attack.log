@@ -1,0 +1,8 @@
+A_wire_cap_fields: {'max_completion_tokens': 1024}
+A_admit_on_live_wire: REFUSED (live wire carries max_completion_tokens, not max_tokens)
+B_uncapped_live_wire_cap_fields: {}
+B_naive_max_tokens_guard: PASSES uncapped request
+C_replay_with_self_rendered_wire: PASSES (1 call) although the sent body had no cap
+C_actual_sent_sha256_vs_recorded: ['b9bfd26bbfb426c6', 'a64eebf808f2bea1']
+D_length_stop_content_reaches_parser: '{"edit": 1}'
+D_finish_reason_available_at: response_metadata['finish_reason'] = 'length'
