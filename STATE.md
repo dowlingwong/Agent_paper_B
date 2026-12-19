@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 02:18 — Codex dry-run match for -75 on TOpAS c03-001-175 (infra 055b868c6: 100 % match, no submission); passed to Compute as -75 addendum 5 (fit check on 40 GB A100 before choosing it). Local round started ~02:16 (read -70…-78 cards).** Handled tips: compute dd49db75f, local ae02b148e, writer 74ee31a8f, infra 055b868c6.
+
 **19 Dec 02:16 — compute -75 barrier report (dd49db75f, no submit) corrected (addendum 4): Start/Requirements reference TARGET, so -af without a job ad cannot decide; raw ad at 02:15:58 showed c03-001-175 with 3 free A100, 12 CPUs; evaluate against a concrete dry-run job (3 CPU, 1 GPU, 64 GB, +RemoteJob), stage from ceph by sandbox transfer (/work 15 GB free < Gemma 19.6 GB), submit the bounded probe when matched.** Handled tips: compute dd49db75f, local ae02b148e, writer 74ee31a8f, infra e72337262.
 
 **19 Dec 02:15 — compute -69 add. 5 (6a5ec2981) accepted: reference v2 d272ce3d… complete for SPEC v2 §7.3, no published value changed. Codex released -76 attempt c to Compute (infra e72337262; PID 792760, focused 2 + production 62 passed, gate_a running): -76 addendum 6.** Handled tips: compute 6a5ec2981, local ae02b148e, writer 74ee31a8f, infra e72337262.
