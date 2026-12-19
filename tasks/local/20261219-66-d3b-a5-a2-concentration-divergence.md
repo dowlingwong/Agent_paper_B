@@ -9,3 +9,8 @@ Source: released D.3b records (`docs/r1/reports/d3b_finish_20261210/RECORD.md` o
 2. **First divergence of the common prefix:** for each pair, the first step at which the two campaigns' action sequences differ: its type (proposal differs; same proposal, execute vs skip; keep vs discard; stop), its timing (step index, runs and calls used), the remaining budget at that point; and the classes "no divergence" and "not comparable" (state why).
 3. Cross-tab divergence type and timing against the terminal difference, descriptively; no test, no new selection rule.
 Report on `coord/local` with sources, commits and digests.
+
+## Addendum 1 · 01:05 CET 19 Dec · author's detail on the original proposal (relayed); -63 untouched
+
+**Add to item 1 (post-hoc sensitivity, labelled as such):** recompute the A5−A2 mean and interval (i) removing the six largest positive differences, (ii) removing the six largest negative differences (symmetric tail), (iii) removing Climate's top two starts. Report each next to the full result; no conclusion changes are drawn from them.
+Keep any result already produced under the earlier wording, labelled as such; use new results only within existing permissions; do not widen any read.

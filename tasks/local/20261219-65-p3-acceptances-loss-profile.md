@@ -10,3 +10,9 @@ Rules for every card of this round (author decision relayed 19 Dec): the §4A co
 4. Where an effect cannot be computed from released records, count it as not comparable; never impute.
 
 Report on `coord/local`: table, sources with commits and digests, the script digest.
+
+## Addendum 1 · 01:05 CET 19 Dec · author's detail on the original proposal (relayed); -63 untouched
+
+**Replaces item 2.** The main analysis uses the source's own pre-existing positive threshold δ_n (the original raw threshold of each record; cite where it is defined), **five classes**: Δ ≤ −δ; −δ < Δ < 0; Δ = 0 exactly; 0 < Δ < δ; Δ ≥ δ. Small values are never treated as zero; "zero" means exactly zero. My σ cut points become a secondary view at most.
+**New item:** separately list the rejections (discards/skips) and missed gains that have an **independent label** (a realised outcome not used to make the decision), and report utility = benefit − harm − cost per class and in total, with sources.
+Keep any result already produced under the earlier wording, labelled as such; use new results only within existing permissions; do not widen any read.

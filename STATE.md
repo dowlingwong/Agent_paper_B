@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `-65` then `-66` (P0, records only) | accepted: … -60, -62, -64 |
-| **Compute** | **`-63` running (first, always)**; beside it `-67` then `-68` (Paper C, Mac CPU only) | accepted: … -61, -63 first start |
+| **Local** | `-65` → `-66` (P0) → `-70` (P1, preparation) → `-71` (P2, design) | accepted: … -60, -62, -64 |
+| **Compute** | **`-63` running (first, always)**; beside it, Mac CPU only: `-67` (C P0) → `-68` (B P1) → `-69` (C P1 design) | accepted: … -61, -63 first start |
 | **Writer** | `-24` (P0, effect-size presentation) | accepted: … -22, -23 (manuscript main fc3c3dc1a) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 01:05 — addenda from the author's detail (relayed): -65 five classes by the source's own δ_n plus independently labelled rejections and missed gains (utility = benefit − harm − cost); -66 post-hoc tail and Climate sensitivities; -67 targets oracle_v3 synthetic Q2 (posterior over 37 environments from the same visible features, vs known-environment bound and frozen linear policy, no group cheating); -68 corrected to Paper B P1 (phase-wise task prior vs Kev vs History-only at the same fixed price and rule). New: compute -69 (C P1 signal reliability, five levels, tiny CPU design), local -70 (§4F four-policy preparation, runs only after §4A and its own approval), local -71 (P2 critical-step branching, design only). -63 unchanged.** Handled tips: compute 2ad99f335, local 63386231a, writer daf07d490, infra daae4aca4.
 
 **19 Dec 01:04 — writer -23 (daf07d490) accepted and published: manuscript main fc3c3dc1a (confirmation section before the result, `\TBD` fields, four interpretation paragraphs; body 8 pages). Author decision relayed by Codex (effect sizes and follow-up analyses) dispatched: local -65 (P3 520 acceptances loss profile), local -66 (D.3b A5−A2 concentration and first divergence), writer -24 (effect-size presentation in B LaTeX), compute -67 (Paper C net-gain decomposition exact check, Mac CPU) then -68 (P1 prior reliability by phase, coverage first). -63 unchanged and first. Codex edits canonical, runbook §4I, PLAN and C outline.** Handled tips: compute 2ad99f335, local 63386231a, writer daf07d490, infra daae4aca4.
 
