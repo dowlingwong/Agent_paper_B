@@ -25,12 +25,14 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | `-78` add. 8 (matched suite) and add. 9 (pilot REVISE items); `-79` (D.3c budget guard and isolation review) | accepted: … -73 Part 2 (outputs committed before comparison), -74, -78 add. 6 |
 | **Compute** | **`-63` first**; `-75` (H200 test) → `-76` (D.3c, Codex fix e5f6413b9); `-77` engineering run **operated by Codex** (addendum 4), pilot later back to Compute; Mac: `-69` add. 5; `-68` parked | accepted: … -63 first start, -67, -69 add. 4, -68 add. 4 |
-| **Writer** | `-25` (C fragment; READY after the C reproduction result verdict, addendum 2) | accepted: … -24, -26 (manuscript main 4287bc499) |
+| **Writer** | idle (no open card) | accepted: … -24, -25 (Paper C fragment, research main d0316a5dd), -26 (manuscript main 4287bc499) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 03:59 — Writer -25 accepted (21b696ac0; numbers checked against reference v3 — gains, B/H/M, the four 2.04-multiplier intervals; Science wording verbatim; post hoc label; anonymity clean) and merged to research main d0316a5dd (D8 ok). -75: instrumentation fix 919fc7de0 (client records HTTP status/body/exception chain; profiling moved to main thread before serving; CPU stub PASS; causal link to request-6 failure not established), no review within 20 min so Compute proceeded per addendum 20; corrected attempt 760392.0 submitted 02:55:30Z (key …-qual-r2), result pending.** Handled tips: compute ef6f8d280, local 7e46376c7, writer f9eeda895, infra 701f82778.
 
 **19 Dec 03:28 — -75 qualification 760391.0 FAIL (sidecar request 6 HTTP failure after 5/8; likely Kineto profiler thread error from the placement instrumentation; 447 s; §4F engineering 0.4317 GPU-h, 1.5683 left). -75 addendum 20: diagnose, record HTTP status/body, move profiling out of the serving thread, CPU stub test, then one corrected attempt.** Handled tips: compute 36c7f7f01, local 7e46376c7, writer 74ee31a8f, infra 701f82778.
 
