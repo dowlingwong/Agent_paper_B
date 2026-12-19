@@ -1,10 +1,10 @@
 # compute/20261218-63 §4A confirmation — live handoff
 
-**As of 2026-12-19T10:16:58Z (11:16:58 CET), read 10:24Z.** Task `compute/20261218-63`, card
+**As of 2026-12-19T12:07:14Z (13:07:14 CET), read 12:12Z.** Task `compute/20261218-63`, card
 `tasks/compute/20261218-63-a4-confirmation-run.md` addendum 2 from fetched
-`origin/coord/coordinator` `b14d504590837fac69f7e7d6bac5e8540300d037` (card text for -63 unchanged;
+`origin/coord/coordinator` `eebf80e3f89e0bc3518808744d90852b6afe6db5` (card text for -63 unchanged;
 other cards advanced while `-63` keeps running); authority `R1-B-4A-CONFIRMATION` on
-`origin/main` `b04561362fdcb0dee46c6f3716f7acf8e86645e1`. The continuation is running; **do not start anything twice**.
+`origin/main` `179fbbbdc74118f7d790c5df146dc472debce4d9`. The continuation is running; **do not start anything twice**.
 Read this file and the latest watcher line before acting. A new session takes over the
 watch from the existing remote sessions; it does not need to start services, relay or
 continuation again.
@@ -40,38 +40,38 @@ continuation again.
 
 ## Latest known state (outcome-blind metadata only)
 
-- Latest watcher line `2026-12-19T10:16:58Z`, iteration 107 (read `10:24Z`):
-  `return_code`: null (running); `complete_attempts`: 289; `attempt_dirs`: 290;
-  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 96;
-  `pair_checks_nonpass`: 0; `verified_pairs`: 96; `last_verified_campaign`:
-  `openml_climate__s11100096`; `pair_hours_used`: `17.98512563387553` of `243.313125`;
+- Latest watcher line `2026-12-19T12:07:14Z`, iteration 118 (read `12:12Z`):
+  `return_code`: null (running); `complete_attempts`: 314; `attempt_dirs`: 315;
+  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 104;
+  `pair_checks_nonpass`: 0; `verified_pairs`: 104; `last_verified_campaign`:
+  `openml_climate__s11100104`; `pair_hours_used`: `19.822935487296846` of `243.313125`;
   `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1;
   `proposer_free_mib`: `9876`; `sidecar_free_mib`: `21922`; no wake.
-- Live sessions rechecked `10:23Z`: deepthought2 `pbc-20261218-63c-continuation`
-  pane PID `2646823` (`lease_runner` `2646826`, `launch_wrapper` `2646966`),
-  `pbc-20261218-63c-watch-2` pane PID `2664232`, `pbc-a4c-anchor-2` pane PID `2633041`;
-  service PIDs `2634649` (sidecar), `2634661` (proposer), `2634620` (watchdog), `2634634`
-  (backstop) all alive; both scopes active; Mac relay `pbc-20261218-63c-relay` pane PID
-  `77734` alive; continuation rc file absent.
-- Latest relay line: `2026-12-19T10:15:07Z SHARED_VERIFIED files=120
-  list_sha256=63610fd44015a2926ab4314498904a20141fd1d700c92bf5db8de909b995e7b1 attempt=1`
-  (campaign s11100096).
-- Independent other work (handoff-refresh round 10:24Z; no new compute card ready):
-  `-75` addendum 28 and `-76` addendum 14 delivered at `coord/compute` `e36edfb07`
-  (`reports/20261219-75-addendum-28-launch-binding-fixes.md`,
-  `reports/20261219-76-addendum-14-release-bounds.md`). §4F launch binding branch
-  `compute-20261219-75-b4f-launch-binding` @ `e2055be4b492614126e50793632cc440647ab339`
-  (56 tests; merges Local -74 add. 5 `3083cd6b9`); D.3c branch
-  `compute-20261219-76-d3c-budget` @ `35a1975bca134521002de43019114fa131cae798`
-  (60 tests); canonical `d3c_audit_isolation.py` remains `f7468b4f`. Local -80 add. 1
-  (§4F re-check + joint root-cause cross-port) and Local -79 add. 6 (D.3c re-check)
-  are pending on `coord/coordinator` `b14d50459`; Coordinator rebinds the stage records
-  to those two tips and resumes Science review. `-75` r4 qualification job `760398.0`
-  **PASSED** (exit 0, 613 s; A100 c=0.056427638 GPU-h/campaign, N=364 starts);
-  §4F engineering ledger 0.84/2.0 GPU-h; `-75` records revision 2/2a verify 112/112 checks.
-  `-77` 64-root pilot `pbc-20261219-77-pilot-01` **PASS** (64/64 complete, one invocation;
-  whole-lease charge 0.241779555 GPU-h), Science result verdict ACCEPT and evidence
-  published; verified raw-trace copy staged (1,667 files, 0 mismatches); no open job.
+- Live sessions rechecked `12:11–12:12Z`: deepthought2 `pbc-20261218-63c-continuation`
+  pane PID `2646823` (`lease_runner` `2646826`, guardian `2646954`, `launch_wrapper`
+  `2646966`), `pbc-20261218-63c-watch-2` pane PID `2664232` (`watch_loop.py` `2664234`),
+  `pbc-a4c-anchor-2` pane PID `2633041`; service PIDs `2634649` (sidecar), `2634661`
+  (proposer), `2634620` (watchdog), `2634634` (backstop) all alive; both scopes active
+  (services and continuation); Mac relay `pbc-20261218-63c-relay` pane PID `77734`
+  alive; continuation rc file absent; no STOP marker in either root.
+- Latest relay lines: `2026-12-19T12:11:25Z POLL finished=105 pending_copy=1`;
+  `2026-12-19T12:12:00Z VERIFIED campaign=openml_climate__s11100105 files=225
+  list_sha256=34cc164d0e0a4f4db6bc96b81e9521323ece6c0b674a47b2288f21db82144422`;
+  last `SHARED_VERIFIED` `12:01:02Z files=128
+  list_sha256=5ca53d2fee5ab75dd282733389e6ae78242b88c6a1e4c9100bde3eb5d7d25420 attempt=1`.
+- Independent other work (handoff-refresh round 12:12Z; no new compute card ready):
+  `-63` addendum 3 Ceph `/ceph/dwong` headroom check delivered read-only at `dfe2c6032`
+  (`/work/dwong` and every `-63` path are outside `/ceph/dwong`; headroom 45,834
+  entries at 11:57:55Z; `-63` projection ~229,974 entries / ~2.29 GiB on NFS; 0 other
+  B/C writers there). `-77` addendum 16 archives delivered and accepted at `35ef95a99`
+  (`-75` r1–r4 staging/log trees → `/work/dwong/r1_archive/pbc-20261219-75-qual`,
+  110 payload files / 979,883,907 B, verified with isolated recovery; 20261219 C
+  reproduction run → `.compute-supervisor/r1_archive/part2-run-2e916b4eb`, verified).
+  `-81` addendum 1 delivered at `7a8746b14` (canonical `r1/c3/bc_lease_guard.py`
+  sha256 `a1a95e24…` identical on §4F `d008d6b11` and D.3c `ffa8eb571`; 79/81 tests);
+  Local `-80` add. 3 ACCEPT both bindings at `6fc8e1ddc`; Coordinator resubmitted
+  `20261219-4f-stage-r2` and `20261219-d3c-144-stage-r5` to Science (awaiting ruling).
+  `-75` addendum 29 delivered at `e25156cf2` (stage record rev 3; D.3c record r7).
   `-76` D.3c remains P2: TASL-2 offline, STOPs/pins/attempts preserved; no launch.
   `-69` reference v3 delivered (`cd0a61fca`); `-68` parked. No new compute card is
   ready; this refresh changes only this handoff file. None of this touches these roots,
