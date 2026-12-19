@@ -31,3 +31,19 @@ Addendum 4 accepted (10d9b4a3f; both stale digests recorded; reference v1 4f41eb
 ## Addendum 6 · 02:08 CET 19 Dec · PRIORITY: stop -69 at the next safe boundary
 
 -69 addendum 5 is C P1 and must not hold up the parallel order. At the next safe boundary (finish or stop the current local process cleanly; no further rerun loop), commit what you have with a short status (done / not done), and go **at once to -75 (H200 submit) and -76 in parallel** (Codex fix e5f6413b9; on TASL-7 avoid GPU 0 and CPUs 4–7, held by Codex's -77 run `pbc-20261219-77-restore-01` since 02:07:43 CET, journal `coord/infra` 34da0a6a2 / c60206ff3). -69 addendum 5 resumes only after -75 is submitted and -76 is running. Report the -75 submit ID first.
+
+## Addendum 7 · 02:31 CET 19 Dec · reference v3 (after -75 is submitted and -76 is handled; Mac CPU only)
+
+Science REVISE on the C reproduction stage (`reports/20261219-sci-packets/C_REPRO_STAGE_SCIENCE_RULING.md`) needs a reference v3. Make it from v2 with **no change to any v2 value**:
+
+1. **Per-seed cancellation counts.** For every level, every group (`all`, `single`, `opposing`, `null`) and every seed 0–31, add to `levels/<L>/fitted_per_seed/by_group/<g>/counts`:
+   - `c_zero_cells`: the integer count of C_t = 0 cells;
+   - `c_zero_switch`: the integer count of fitted-rule switches inside those cells.
+   Their 32-seed means must equal v2's `rules/fitted/groups/<g>/cancellations/{raw_count, switch_count}`. Check this and record it.
+2. **Inputs, fail closed.** At start, the script verifies the SHA-256 of all 14 pinned inputs in `pins/` against `pins_sha256.txt`, including `PREDICTION.md` and `predictions.jsonl`, and STOPs on any mismatch. Record the verified list in the output.
+3. **Exact variance.** For every level and group, add `sd_squared_exact`: the exact rational sample variance (divisor 31) of the 32 ordered per-seed fitted G.
+4. **CPU accounting.**
+   - Report process CPU-s for the v3 run.
+   - List every development or failed run for v2 and v3 with its CPU-s. The 192.4 s v2 run is separate from -67 add. 1 (52.09 s) and -69 add. 3 (146.97 s): state each.
+   - Cap for v3: 10 CPU-minutes cumulative.
+5. Publish `reference_outputs_v3.json` with its SHA-256, the script and SHA256SUMS, as for v2. Do not read Local's outputs; Local has none yet.
