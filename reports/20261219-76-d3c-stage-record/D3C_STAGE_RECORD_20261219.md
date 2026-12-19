@@ -1,7 +1,7 @@
 # D.3c descriptive T1 pilot · corrected stage record for Science · 19 December 2026
 
-**Task:** `compute/20261219-76` addendum 8 (P0 preparation, tier 2; campaigns only after Science
-ACCEPT + PLAN). Prepared by Compute for the Coordinator to submit to the single Science role under
+**Task:** `compute/20261219-76` addendum 8 / addendum 10 (P0 preparation, tier 2; campaigns only after Science
+ACCEPT + PLAN). **Revision 3 (19 Dec 2026, addendum 10):** Local -79 returned NOT ACCEPT with 5 blocking findings in the 128 GPU-h guard and isolation code; Compute fixed findings 1-7 on branch `compute-20261219-76-d3c-budget` commit `c13afdfe0cb382608b2c980b2aed7e0e0c47f641` (telemetry trust/safe STOP, STOP before release hook, outcome withholding after STOP, non-finite/overflow safety, recursive history isolation, attempt-bound audit reuse, cap-clamped overrun record), merged Local attack tests unchanged (`r1/tests/test_d3c_budget_isolation_attack.py` sha256 `e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf`), and all 30/30 affected tests pass; Local brief recheck is pending. No other stage term changed; no launch. Prepared by Compute for the Coordinator to submit to the single Science role under
 R1-BC-THREE-TIERS. **This record grants no launch, lease, model call, read, retry or publication.**
 It returns **one** corrected record resolving together the items of Science rulings
 `reports/20261219-sci-packets/D3C_144_STAGE_SCIENCE_RULING.md` (request digest
@@ -131,8 +131,8 @@ allow/sealed lists) — bound in `PATH_BINDINGS.json` and code `d3c_audit_isolat
 concrete `<launch_root>/<unit_id>` instantiated before Gate A); item 5 (publication manifest) —
 bound by Coordinator note rev 2 (public eligibility, private raw receipts, coverage/resources only
 on STOP/incomplete); item 6 (mechanical 128 GPU-h cutoff) — implemented in
-`r1/c3/d3c_budget.py` on branch `compute-20261219-76-d3c-budget` @ `1610e2778` with synthetic tests,
-Local review pending; item 7 (independent recomputation/sensitivity review) — bound by Coordinator
+`r1/c3/d3c_budget.py` on branch `compute-20261219-76-d3c-budget` @ `c13afdfe0` with synthetic tests
+(Local -79 findings 1-7 fixed; Local attack tests merged; Local brief recheck pending); item 7 (independent recomputation/sensitivity review) — bound by Coordinator
 note rev 2 and pending before analysis; item 8 (launch-time values) — remains a launch-binding
 requirement (TASL-2 offline). Details in §9.
 
@@ -317,7 +317,7 @@ d4f06c705:24-25`). Old STOPs, smoke history and Linux attempts a/b are preserved
 - **Enforceable two-card cutoff:** the cleared operating rule is: charge both cards, check elapsed
   cost at every complete unit, stop when the admission guard refuses, preserve incompleteness,
   report at once (runbook:143–152; R8:815–823, 1045–1086, 1300–1308). **Revision 2 code supplied:**
-  `r1/c3/d3c_budget.py` @ branch `compute-20261219-76-d3c-budget` commit `1610e2778` implements the
+  `r1/c3/d3c_budget.py` @ branch `compute-20261219-76-d3c-budget` commit `c13afdfe0` implements the
   wrapper outside the cleared driver: `B = 128 − S − Q`, admit only if
   `B ≥ U_max + R + H` (with `U_max = (133.74 + 33.864213)/36 = 4.6556725833` GPU-h worst-case unit,
   `R = U_max` recovery reserve exactly once, `H = 2×60/3600 = 0.0333333333` GPU-h both-host release
@@ -461,10 +461,12 @@ missing deployment/interpreter/dataset/environment bindings:
 ### 9.1 Enforceable 128 GPU-h bound (`r1/c3/d3c_budget.py`, tests `r1/tests/test_d3c_budget.py`)
 
 - **Code delivery:** branch `compute-20261219-76-d3c-budget` commit
-  `1610e277897d941a79d480956ffb61f7c729409e` (parent research main
-  `542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada`); files `r1/c3/d3c_budget.py`,
-  `r1/tests/test_d3c_budget.py`; copies and hashes in
-  `evidence/d3c_budget_isolation/`; tests 13/13 pass (with isolation tests) in 0.028 s.
+  `c13afdfe0cb382608b2c980b2aed7e0e0c47f641` (on parent research main
+  `542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada`; initial guard `1610e2778`, fixes `4ec13689a`,
+  attack-test merge `c13afdfe0`); files `r1/c3/d3c_budget.py`,
+  `r1/tests/test_d3c_budget.py`, `r1/tests/test_d3c_audit_isolation.py`,
+  `r1/tests/test_d3c_budget_isolation_attack.py` (Local attack file unchanged); copies and hashes in
+  `evidence/d3c_budget_isolation/`; **tests 30/30 pass** in 0.041 s.
 - **Exact constants (quantified once):**
   - Cap **128.0 GPU-h**; 36 four-arm start units; each unit's worst-case cost
     `U_max = (stress search 133.74 + stress both-held distinct audits 33.864213) / 36 =
@@ -486,25 +488,36 @@ missing deployment/interpreter/dataset/environment bindings:
   Interrupted units are preserved as `status=interrupted`, `outcome=null`,
   `scientific_outcome_assigned=false`; uncertain settlement charges at least `U_max + H` and never
   records a scientific outcome. The guard refuses further admission while stopped.
+  **Revision 3 fixes (Local -79 findings 1-7):** future/backward telemetry is untrusted and cannot
+  suppress the hard deadline; non-finite, negative or overflowing telemetry gives a persisted safe
+  STOP with finite stored values; the STOP event/state is persisted before the release hook, a hook
+  exception is recorded and re-raised while the STOP stays persisted; `settle` withholds any
+  scientific outcome after a deadline, uncertainty, STOP or overrun; audit-instance reuse binds
+  source/current attempt IDs; an overrun charge is clamped at the remaining cap with separate
+  `requested_card_seconds` and `overrun_clamped` fields.
 - **Synthetic test evidence:** `test_d3c_budget.py` covers central 36-unit fit, refusal of a
   projected unit > U_max, stress stopping at 26 admitted units before exhaust (spent + R + H ≤ 128),
   stalled unit with no telemetry hitting the hard deadline and calling the stop hook once,
   lost-telemetry conservative counting, interrupted settlement with no outcome, recovery
-  admission gate including R and H exactly once, and state round-trip. Local review of overrun,
-  lost-telemetry and recovery cases is required before launch integration.
+  admission gate including R and H exactly once, and state round-trip; plus regression tests for
+  future/backward/non-finite/overflow telemetry, stop-hook exception persistence, post-STOP outcome
+  withholding, overrun clamp, recursive nested history keys and attempt binding, and Local -79
+  attack tests merged unchanged. Local brief recheck is required before launch integration.
 
-### 9.2 Audit isolation, allowed/sealed paths (branch `compute-20261219-76-d3c-budget` @ `1610e2778`)
+### 9.2 Audit isolation, allowed/sealed paths (branch `compute-20261219-76-d3c-budget` @ `c13afdfe0`)
 
 - **Code:** `r1/c3/d3c_audit_isolation.py` and `r1/tests/test_d3c_audit_isolation.py` (tests pass).
   `PathPolicy` + `AuditIsolationGuard` + `make_fresh_unit_root` enforce: fresh exclusive unit root
   per attempt/retry; prior unit/audit roots refused for read and write (including symlink and
   hardlink escapes); reads only under cleared read-only roots or current unit root; writes only
   under current unit root/write roots; sealed paths/markers and shared cache roots refused;
-  history accepts only current-unit live pre-action ledger entries with no audit/outcome fields;
-  audit reuse allowed only same-unit/same-tree start==final (R8:648–653), never cross-unit or
-  cross-attempt. Tests cover prior audit/campaign reads, symlink/hardlink escape, sealed/cache/
-  outside-allowlist refusal, history cross-unit/audit-key rejection, same-unit-only reuse and
-  fresh retry roots.
+  history accepts only current-unit live pre-action ledger entries with no audit/outcome fields at
+  any nesting depth in dicts or lists (revision 3); audit reuse allowed only same-unit/same-tree/
+  same-attempt start==final with explicit source/current attempt binding (R8:648–653), never
+  cross-unit or cross-attempt. Tests cover prior audit/campaign reads, symlink/hardlink escape,
+  sealed/cache/outside-allowlist refusal, history cross-unit/audit-key rejection including nested
+  keys, same-unit/same-tree/same-attempt reuse, fresh retry roots and the merged Local -79 attack
+  suite.
 - **Bound path policy:** `PATH_BINDINGS.json` (sha256 in `packet_hashes.json`) lists cleared
   read roots (TASL-7 proposer model/server/interpreter, TASL-2 torch312/jax312 envs and the two
   data roots, A5 base/artefacts, cleared repo/harness, current unit inputs), unit-local write roots

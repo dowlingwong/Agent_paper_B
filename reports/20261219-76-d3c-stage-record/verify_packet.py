@@ -17,7 +17,7 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 def git_show(c,p): return subprocess.check_output(["git","-C",str(REPO),"show",f"{c}:{p}"], errors="surrogateescape")
 
-res={"schema":"d3c_stage_packet_verification_v1","task":"compute/20261219-76 addendum 8",
+res={"schema":"d3c_stage_packet_verification_v1","task":"compute/20261219-76 addendum 10 (revision 3)",
      "main_commit":MAIN,"candidate_commit":CAND,"r8_commit":R8C}
 # roster
 rp=PACKET/"roster.json"; r=json.loads(rp.read_text())

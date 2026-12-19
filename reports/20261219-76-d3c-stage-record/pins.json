@@ -15,13 +15,14 @@
   },
   "audit_isolation_code": {
     "branch": "compute-20261219-76-d3c-budget",
-    "commit": "1610e277897d941a79d480956ffb61f7c729409e",
+    "commit": "c13afdfe0cb382608b2c980b2aed7e0e0c47f641",
     "files": {
-      "r1/c3/d3c_audit_isolation.py": "6d2a716c0ac237759438b8d94dea1e57e5d682e51896ec4f2d94141aed12744d",
-      "r1/tests/test_d3c_audit_isolation.py": "6d8b6a94a244038f877d10f2587b941d6610bf564a46aca5d7fc06129b7d958d"
+      "r1/c3/d3c_audit_isolation.py": "8894619fa665b642da1b2bd88e2abf115136840a7d23176330d6efb4fb47f124",
+      "r1/tests/test_d3c_audit_isolation.py": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc",
+      "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
     },
-    "local_review": "pending",
-    "tests": "13/13 passed (with budget tests)"
+    "local_review": "Local -79 NOT ACCEPT (5 blocking findings); findings 1-7 fixed on branch commit c13afdfe0; attack tests merged unchanged; brief Local recheck pending",
+    "tests": "30/30 passed (13 original + 7 added for findings 1-7 + 10 Local -79 attack tests), 0.041 s"
   },
   "authority": "R1-BC-PARALLEL-DEC19 (owner 19 Dec 2026) as corrected 19 Dec (PLAN row on research main d4f06c705, a3eec36b7; card addendum 7); R1-BC-THREE-TIERS; cap 128 GPU-h including engineering, search and audits, <=144 campaigns",
   "authority_main_commit": "d4f06c705067cbaa4ac9065ef2af6444ad79fc75",
@@ -88,7 +89,7 @@
   "budget_file": "budget.json",
   "budget_guard_code": {
     "branch": "compute-20261219-76-d3c-budget",
-    "commit": "1610e277897d941a79d480956ffb61f7c729409e",
+    "commit": "c13afdfe0cb382608b2c980b2aed7e0e0c47f641",
     "constants": {
       "H_gpu_h": 0.03333333333333333,
       "R_gpu_h": 4.655672583333334,
@@ -97,13 +98,14 @@
       "unit_deadline_card_seconds": 16760.4213
     },
     "files": {
-      "r1/c3/d3c_budget.py": "f51d2b74f8280997de0ecbf7456ed0f20bd188c27c48125b0df9c2276a1ee569",
-      "r1/tests/test_d3c_budget.py": "6976d7113db4ae987926d0eb7509790d95783c5f38a45030886ab46bacf5051d"
+      "r1/c3/d3c_budget.py": "447b445f7dfbd8417f61ce9aed9fc2e92559bed4aae5019f3351cac6f1a96bbd",
+      "r1/tests/test_d3c_budget.py": "93a60726eb1479f4f3a9f24f5805dcb64e38163af0c40aa4e68dfd3841307b94",
+      "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
     },
     "launch_integration": "pending reviewed launch binding",
-    "local_review": "pending",
+    "local_review": "Local -79 NOT ACCEPT (5 blocking findings); findings 1-7 fixed on branch commit c13afdfe0; attack tests merged unchanged; brief Local recheck pending",
     "parent_main": "542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada",
-    "tests": "13/13 passed (with isolation tests), 0.028 s"
+    "tests": "30/30 passed (13 original + 7 added for findings 1-7 + 10 Local -79 attack tests), 0.041 s"
   },
   "candidate_commit": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
   "candidate_commit_note": "Codex timestamp test fix on a9d93b127; production files byte-identical to R18; not yet on origin/main; coordinator must publish/merge and rebind launch commit before any launch.",
@@ -577,11 +579,11 @@
   "missing_paths_at_candidate": [],
   "open_items": [
     "Launch-time values: concrete <launch_root>/<unit_root>/<cleared_repo_root>/<cleared_harness_root>, per-node start_code_sha256/node_spec, exact worker_cpu_list (TASL-2 CPUs 8-11 excluded), torch312 preallocate boolean, TASL-7 proposer CPU set, sidecar interpreter/argv/paths and r1/batch dependency pins (bound in launch-spec addendum before Gate A).",
-    "Local review of d3c_budget.py overrun/lost-telemetry/recovery cases and d3c_audit_isolation.py before launch integration; reviewed wrapper hash bound in launch binding.",
+    "Local brief recheck of the five Local -79 repros and findings 6-7 after Compute fixes on branch commit c13afdfe0; reviewed wrapper hash bound in launch binding.",
     "Local independent sensitivity-code review with boundary fixtures and Coordinator independent recomputation before analysis on real rows.",
     "TASL-2 reachable/healthy and both hosts leases/free space verified before any GPU work."
   ],
-  "packet_revision": "19 Dec 2026 revision 2 corrected record (compute/20261219-76 addendum 9; Science REVISE r2 20261219-b-d3c-144-stage-r2): 128 GPU-h enforceability, audit isolation, deployment bindings, path policy, storage projection",
+  "packet_revision": "19 Dec 2026 revision 3 (compute/20261219-76 addendum 10; Local -79 NOT ACCEPT findings 1-7 fixed): enforceable 128 GPU-h guard, audit isolation, attempt binding, deployment bindings, path policy, storage projection",
   "path_bindings": {
     "path": "PATH_BINDINGS.json",
     "sealed_markers": [
@@ -617,7 +619,7 @@
     "directional_prediction": "decided by Science r2 decision 1: no separate directional prediction; descriptive question bound to R8 digest ab8aa744...; no predicted ranking, effect threshold or confirmatory test",
     "divergence": "decided by Science r2 decision 3: explicit numerical divergence or nonfinite required training output is scientific failure; failed proposals/verifications charged under W; incumbent retained, selective replay prohibited; finite poor scores preserved; baseline failure or failed/nonfinite terminal audit stops stage after infrastructure classification; only independently confirmed eligible infra losses permit R8 recovery; never impute or replace",
     "independent_recomputation_review": "Coordinator note rev 2: Local independent sensitivity-code review with boundary fixtures PASS and Coordinator independent recomputation field by field before analysis on real rows",
-    "mechanical_cutoff": "implemented in d3c_budget.py branch commit 1610e2778 with synthetic tests; Local review pending",
+    "mechanical_cutoff": "implemented in d3c_budget.py branch commit c13afdfe0 with synthetic tests; Local -79 findings 1-7 fixed; brief Local recheck pending",
     "path_allow_sealed_lists": "bound in PATH_BINDINGS.json + d3c_audit_isolation.py",
     "publication_manifest": "bound by Coordinator note rev 2: public eligibility; private raw receipts with published digests; STOP/incomplete reports coverage and resources only",
     "storage_bound": "fixed in storage_projection.json (100 MiB/campaign; 14.0625 GiB total; each host >=33.125 GiB free at admission and every unit boundary)"

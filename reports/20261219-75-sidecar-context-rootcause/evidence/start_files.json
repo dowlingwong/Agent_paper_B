@@ -1,0 +1,32 @@
+{
+  "digits_mlp__s104": {
+    "source": "harness 411c6054c8505f93a6429e2f9eed526952793882:nodes/digits_mlp/train.py",
+    "start_files": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 32\nALPHA = 1e-4\nLEARNING_RATE_INIT = 1e-3\nBATCH_SIZE = 64\nMAX_ITER = 40\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    }
+  },
+  "digits_mlp__s114": {
+    "source": "harness 411c6054c8505f93a6429e2f9eed526952793882:nodes/digits_mlp/train.py",
+    "start_files": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 32\nALPHA = 1e-4\nLEARNING_RATE_INIT = 1e-3\nBATCH_SIZE = 64\nMAX_ITER = 40\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    }
+  },
+  "openml_breast_w__s105": {
+    "source": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/oracle21-desk/results/r1/pilot/E1b_rerun2_A_PARTIAL_memory_on_20261014/roots/openml_breast_w__s105.json",
+    "start_files": {
+      "config.yaml": "model_type: logistic_regression\nC: 0.15\nmax_depth: 5\nn_estimators: 100\nlearning_rate: 0.05\nclass_weight: balanced\nscaler: standard\nimputer: most_frequent\nmax_iter: 1000\n"
+    }
+  },
+  "openml_ionosphere__s103": {
+    "source": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/oracle21-desk/results/r1/pilot/E1b_rerun2_A_PARTIAL_memory_on_20261014/roots/openml_ionosphere__s103.json",
+    "start_files": {
+      "config.yaml": "model_type: logistic_regression\nC: 0.15\nmax_depth: 5\nn_estimators: 100\nlearning_rate: 0.05\nclass_weight: balanced\nscaler: standard\nimputer: most_frequent\nmax_iter: 1000\n"
+    }
+  },
+  "tabular_mlp__s102": {
+    "source": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/oracle21-desk/results/r1/pilot/E1b_rerun2_A_PARTIAL_memory_on_20261014/roots/tabular_mlp__s102.json",
+    "start_files": {
+      "train.py": "#!/usr/bin/env python3\n\"\"\"tabular_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    val_score: 0.XXXXXX   (validation metric, higher is better)\nThe held-out test score is computed but deliberately not printed: the worker\nparses every ``key: value`` line into the ledger, and a controller or an LLM\nside query must never see a test metric (L14 review, finding 6).\n\"\"\"\nfrom benchmark import run_benchmark\n\n# \u2500\u2500 editable hyperparameters \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nHIDDEN_UNITS = 32\nALPHA = 1e-4\nLEARNING_RATE_INIT = 1e-3\nBATCH_SIZE = 64\nMAX_ITER = 40\n\n\ndef main() -> None:\n    result = run_benchmark(\n        hidden_units=HIDDEN_UNITS,\n        alpha=ALPHA,\n        learning_rate_init=LEARNING_RATE_INIT,\n        batch_size=BATCH_SIZE,\n        max_iter=MAX_ITER,\n    )\n    print(f\"val_score: {result['val_score']:.6f}\")\n    print(f\"train_loss: {result['train_loss']:.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    }
+  }
+}

@@ -1,13 +1,13 @@
 {
-  "budget_bytes": 13237,
-  "budget_sha256": "5bfd87ebd5bef2ac352273dd78f70980927fb0e58cda7aa43e80c7cf2437d230",
+  "budget_bytes": 14020,
+  "budget_sha256": "7f86af1db7c1a80228bbd27976bc78c0479655ddc3d27f2b60bf9a7aaddb3715",
   "campaigns": 144,
-  "code_evidence_index_sha256": "849123610ade671f6f79a9137180ebc3c1a24babc68bf34646c8d428adce7509",
+  "code_evidence_index_sha256": "ffa250c1fdd4571f8e3f2de178da74bef82eef716f21db1524135a4b51cd1e2b",
   "deployment_bindings_index_sha256": "ec340e13da8db244572a807471343f6e4aed441e269cd3a6e070f42fc469d728",
   "files": {
     "D3C_STAGE_RECORD_20261219.md": {
-      "bytes": 53817,
-      "sha256": "0514e15d82de6bbd6490440e9e78af4cf33b718bbe037ba0fcd7cca82d432a2d"
+      "bytes": 55846,
+      "sha256": "69df73d58be5295b803f321a7dcc7ac9d2250a16f93e7e6bea7d9e5a534db290"
     },
     "PATH_BINDINGS.json": {
       "bytes": 2658,
@@ -22,8 +22,8 @@
       "sha256": "5a36d342da6555a2204fe1be42f07e328c63a37b56b282078c02fafafb13cede"
     },
     "budget.json": {
-      "bytes": 13237,
-      "sha256": "5bfd87ebd5bef2ac352273dd78f70980927fb0e58cda7aa43e80c7cf2437d230"
+      "bytes": 14020,
+      "sha256": "7f86af1db7c1a80228bbd27976bc78c0479655ddc3d27f2b60bf9a7aaddb3715"
     },
     "deployment_bindings/C3_ARMS_FROZEN_20261208.md": {
       "bytes": 82375,
@@ -74,32 +74,40 @@
       "sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908"
     },
     "evidence/d3c_budget_isolation/INDEX.json": {
-      "bytes": 1069,
-      "sha256": "849123610ade671f6f79a9137180ebc3c1a24babc68bf34646c8d428adce7509"
+      "bytes": 1296,
+      "sha256": "ffa250c1fdd4571f8e3f2de178da74bef82eef716f21db1524135a4b51cd1e2b"
     },
     "evidence/d3c_budget_isolation/d3c_audit_isolation.py": {
-      "bytes": 10055,
-      "sha256": "6d2a716c0ac237759438b8d94dea1e57e5d682e51896ec4f2d94141aed12744d"
+      "bytes": 11230,
+      "sha256": "8894619fa665b642da1b2bd88e2abf115136840a7d23176330d6efb4fb47f124"
     },
     "evidence/d3c_budget_isolation/d3c_budget.py": {
-      "bytes": 14333,
-      "sha256": "f51d2b74f8280997de0ecbf7456ed0f20bd188c27c48125b0df9c2276a1ee569"
+      "bytes": 19714,
+      "sha256": "447b445f7dfbd8417f61ce9aed9fc2e92559bed4aae5019f3351cac6f1a96bbd"
     },
     "evidence/d3c_budget_isolation/test_d3c_audit_isolation.py": {
-      "bytes": 6151,
-      "sha256": "6d8b6a94a244038f877d10f2587b941d6610bf564a46aca5d7fc06129b7d958d"
+      "bytes": 8139,
+      "sha256": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc"
     },
     "evidence/d3c_budget_isolation/test_d3c_budget.py": {
-      "bytes": 5520,
-      "sha256": "6976d7113db4ae987926d0eb7509790d95783c5f38a45030886ab46bacf5051d"
+      "bytes": 9394,
+      "sha256": "93a60726eb1479f4f3a9f24f5805dcb64e38163af0c40aa4e68dfd3841307b94"
+    },
+    "evidence/d3c_budget_isolation/test_d3c_budget_isolation_attack.py": {
+      "bytes": 8303,
+      "sha256": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
     },
     "evidence/d3c_budget_isolation/test_output.txt": {
-      "bytes": 204,
-      "sha256": "ad39daab979508602a43b714bc846d4969fca0c495368fb4bb76e737d0d9a216"
+      "bytes": 4927,
+      "sha256": "3b31f22d8d1ed662824f79b1626ebd0fdefa18356df2ffff822e56e292c1efb3"
     },
     "evidence/linux-c/DONE": {
       "bytes": 54,
       "sha256": "6ea388287005c84c0e30f32e5153035a349c3f866e1c3284dfd47f0d7ced04df"
+    },
+    "evidence/linux-c/SHA256SUMS": {
+      "bytes": 3879,
+      "sha256": "150feec75feb08b43edb343598c440c22510cdd7e63ee1654d8aa6de434b79de"
     },
     "evidence/linux-c/evidence/tip-file-hashes.txt": {
       "bytes": 1691,
@@ -198,8 +206,8 @@
       "sha256": "a804d0426e9de2eedae4a4d122d3f732604870d25cfd2b7ace133e00a9e92f20"
     },
     "pins.json": {
-      "bytes": 39022,
-      "sha256": "470bdc54ea47d0ab0f5b35d449216eb23168037cddba0890b65bca473d59088f"
+      "bytes": 39681,
+      "sha256": "f8d68d6c6d6a40a09c44be45eb99bf97cd13bf9bb3ef406870f61e8e118681e3"
     },
     "roster.json": {
       "bytes": 51936,
@@ -210,25 +218,25 @@
       "sha256": "0d4ba3caad873ffa397ce7d5092ec111ff0805da5a04c1cc2a7260afc91b38f9"
     },
     "verification.json": {
-      "bytes": 15920,
-      "sha256": "fd0fcb6c1e2e02f8f13ddb35b471366dccc95d4bb94b7ea0dd7bc15378723539"
+      "bytes": 16169,
+      "sha256": "583c014fa337b18e840c03976b9ace5198ac1d15ba86bec184283a871d49be0e"
     },
     "verify_packet.py": {
-      "bytes": 7214,
-      "sha256": "0094a1cf98b02c98e590464a010446a885b117e806d37ade8bd7e11a7ac6ce37"
+      "bytes": 7228,
+      "sha256": "adf09e7659fcc1bdd80f5f31424bc0d251407b9bad5e627314130ba786e0a2ab"
     }
   },
   "missing_paths": [],
-  "packet_revision": "Science REVISE r2 resolved; code branch compute-20261219-76-d3c-budget commit 1610e277897d941a79d480956ffb61f7c729409e",
+  "packet_revision": "19 Dec 2026 revision 3 (compute/20261219-76 addendum 10; Local -79 NOT ACCEPT findings 1-7 fixed): code branch compute-20261219-76-d3c-budget commit c13afdfe0cb382608b2c980b2aed7e0e0c47f641; Local attack tests merged unchanged; 30/30 affected tests pass; brief Local recheck pending",
   "path_bindings_sha256": "ee51c76bfdc2c962bce34cbf5653b28375d30f9c99c93287939ec813da72f3a6",
-  "pins_bytes": 39022,
+  "pins_bytes": 39681,
   "pins_checked_at_candidate": 37,
-  "pins_sha256": "470bdc54ea47d0ab0f5b35d449216eb23168037cddba0890b65bca473d59088f",
+  "pins_sha256": "f8d68d6c6d6a40a09c44be45eb99bf97cd13bf9bb3ef406870f61e8e118681e3",
   "roster_bytes": 51936,
   "roster_sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda",
   "schema": "d3c_stage_packet_hashes_v3",
-  "stage_record_sha256": "0514e15d82de6bbd6490440e9e78af4cf33b718bbe037ba0fcd7cca82d432a2d",
+  "stage_record_sha256": "69df73d58be5295b803f321a7dcc7ac9d2250a16f93e7e6bea7d9e5a534db290",
   "storage_projection_sha256": "0d4ba3caad873ffa397ce7d5092ec111ff0805da5a04c1cc2a7260afc91b38f9",
-  "task": "compute/20261219-76 addendum 9 (revision 2)",
-  "verification_sha256": "fd0fcb6c1e2e02f8f13ddb35b471366dccc95d4bb94b7ea0dd7bc15378723539"
+  "task": "compute/20261219-76 addendum 10 (revision 3)",
+  "verification_sha256": "583c014fa337b18e840c03976b9ace5198ac1d15ba86bec184283a871d49be0e"
 }

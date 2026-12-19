@@ -1,6 +1,6 @@
 # compute/20261218-63 §4A confirmation — live handoff
 
-**As of 2026-12-19T03:06:08Z (04:06:08 CET).** Task `compute/20261218-63`, card
+**As of 2026-12-19T03:16:08Z (04:16:08 CET).** Task `compute/20261218-63`, card
 `tasks/compute/20261218-63-a4-confirmation-run.md` addendum 2 from
 `origin/coord/coordinator` `1b5a9a99e9159af95f2fead4017d9ca4fc07552c` (card text for -63 unchanged;
 other cards advanced while `-63` keeps running); authority `R1-B-4A-CONFIRMATION` on
@@ -40,24 +40,28 @@ continuation again.
 
 ## Latest known state (outcome-blind metadata only)
 
-- Latest watcher line `2026-12-19T03:06:08Z`, iteration 64 (read `2026-12-19T03:06:12Z`):
-  `return_code`: null (running); `complete_attempts`: 182; `attempt_dirs`: 183;
-  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 60;
-  `pair_checks_nonpass`: 0; `verified_pairs`: 60; `last_verified_campaign`:
-  `openml_breast_w__s11100060`; `pair_hours_used`: `10.804440178672472` of `243.313125`;
+- Latest watcher line `2026-12-19T03:16:08Z`, iteration 65 (read `2026-12-19T03:16:12Z`):
+  `return_code`: null (running); `complete_attempts`: 185; `attempt_dirs`: 186;
+  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 61;
+  `pair_checks_nonpass`: 0; `verified_pairs`: 61; `last_verified_campaign`:
+  `openml_breast_w__s11100061`; `pair_hours_used`: `10.971371502214009` of `243.313125`;
   `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1;
   `proposer_free_mib`: `9876`; `sidecar_free_mib`: `21922`; no wake.
 - Live sessions rechecked `03:07Z`: deepthought2 `pbc-20261218-63c-continuation`
   pane PID `2646823`, `pbc-20261218-63c-watch-2` pane PID `2664232`,
   `pbc-a4c-anchor-2` pane PID `2633041`; Mac relay `pbc-20261218-63c-relay`
   pane PID `77734`; continuation rc file absent.
-- Latest relay line: `2026-12-19T03:00:09Z SHARED_VERIFIED files=84
-  list_sha256=8d8918732d5637812f39f66590e8afeac6ba41dad968e22ecc4bd90e91356194 attempt=1`.
+- Latest relay line: `2026-12-19T03:20:36Z SHARED_VERIFIED files=86
+  list_sha256=006dfe1803a2cb2ccb89d8c5fc640faa7140d1f7fff5164a13959c77383afeb7 attempt=1`.
 - Independent other work in flight: `-75` corrected qualification job `760392.0`
   **FAILED** at `03:03:35Z` on sidecar `ContextOverflow('state exceeds 1024 tokens: 1104')`
-  (exit 2, one attempt; `reports/20261219-75-qualification-r2-stop.md`; STOP for joint
-  root-cause with Codex); `-76` addendum 9 revision 2 delivered at `c6acc638b`, Local `-79`
-  review returned NOT ACCEPT with five blocking findings to fix. None of this touches these
+  (exit 2, one attempt; `reports/20261219-75-qualification-r2-stop.md`; addendum 21 joint
+  root-cause CPU check reported in `reports/20261219-75-sidecar-context-rootcause.md`:
+  production `serialize_view` states are 179–467 tokens, 0/50 >1,024; fixture used T0 manager
+  prompts; revised pre-spec proposed, no submission); `-76` addendum 10 fixes on branch
+  `compute-20261219-76-d3c-budget` @ `c13afdfe0` (30/30 affected tests pass, Local attack file
+  merged unchanged), stage packet revision 3 republished
+  (`reports/20261219-76-addendum-10-budget-fix-and-packet.md`). None of this touches these
   roots, services, pair-hours or charges.
 - First watcher (`pbc-20261218-63c-watch`, script sha `585a05a2…`) woke at
   `16:34:49Z` with `lost_service` because its own `services_alive()` returned null; it

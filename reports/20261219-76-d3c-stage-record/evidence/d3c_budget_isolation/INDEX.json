@@ -1,34 +1,39 @@
 {
   "branch": "compute-20261219-76-d3c-budget",
-  "commit": "1610e277897d941a79d480956ffb61f7c729409e",
+  "commit": "c13afdfe0cb382608b2c980b2aed7e0e0c47f641",
   "files": [
     {
-      "bytes": 14333,
+      "bytes": 19714,
       "file": "r1/c3/d3c_budget.py",
-      "sha256": "f51d2b74f8280997de0ecbf7456ed0f20bd188c27c48125b0df9c2276a1ee569"
+      "sha256": "447b445f7dfbd8417f61ce9aed9fc2e92559bed4aae5019f3351cac6f1a96bbd"
     },
     {
-      "bytes": 10055,
+      "bytes": 11230,
       "file": "r1/c3/d3c_audit_isolation.py",
-      "sha256": "6d2a716c0ac237759438b8d94dea1e57e5d682e51896ec4f2d94141aed12744d"
+      "sha256": "8894619fa665b642da1b2bd88e2abf115136840a7d23176330d6efb4fb47f124"
     },
     {
-      "bytes": 5520,
+      "bytes": 9394,
       "file": "r1/tests/test_d3c_budget.py",
-      "sha256": "6976d7113db4ae987926d0eb7509790d95783c5f38a45030886ab46bacf5051d"
+      "sha256": "93a60726eb1479f4f3a9f24f5805dcb64e38163af0c40aa4e68dfd3841307b94"
     },
     {
-      "bytes": 6151,
+      "bytes": 8139,
       "file": "r1/tests/test_d3c_audit_isolation.py",
-      "sha256": "6d8b6a94a244038f877d10f2587b941d6610bf564a46aca5d7fc06129b7d958d"
+      "sha256": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc"
+    },
+    {
+      "bytes": 8303,
+      "file": "r1/tests/test_d3c_budget_isolation_attack.py",
+      "sha256": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
     }
   ],
   "parent_main": "542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada",
   "schema": "d3c_budget_isolation_code_index/v1",
   "tests": {
-    "command": "PYTHONPATH=. python3 -m unittest r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation",
+    "command": "PYTHONPATH=. python3 -B -m unittest -v r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack",
     "failed": 0,
-    "passed": 13,
-    "seconds": 0.028
+    "passed": 30,
+    "seconds": 0.041
   }
 }

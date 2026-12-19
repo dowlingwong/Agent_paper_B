@@ -1,0 +1,141 @@
+{
+  "history_dropped_counts": {
+    "0": 50
+  },
+  "inputs": {
+    "d3_constants_sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+    "ledger_hashes": {
+      "digits_mlp__s104.jsonl": "1c598688f2a5cab152476080e58eb92344d6b877f07eb67dd1ebfbafc90e5d2c",
+      "digits_mlp__s114.jsonl": "03e7387884c13f3fbab0666758c73cb8af51ef7e0c432b3e99a3d96848f8c26c",
+      "openml_breast_w__s105.jsonl": "6e38b4593220cf806d91647f8f7118881d2340410e103744d50c68a914a1b6fb",
+      "openml_ionosphere__s103.jsonl": "249c64c96762355a3d0e28aa59bec23dc84683f05652dcc9f82912a65a8916ae",
+      "tabular_mlp__s102.jsonl": "42c3f16c2c129da5c6d58b166ba36bba53ef73ed9155d06280f7f7eaae4b5267"
+    },
+    "n_rows": 50,
+    "pin_check_all_match": false,
+    "prompts_path": "sweep2/s2_c3_inputs/prompts.jsonl",
+    "prompts_sha256": "70872a7702a36dc13b5612abd7a8580414f01c43bb8e19179942ca70a2ed510a",
+    "qwen_tokenizer_file_check": {
+      "config.json": {
+        "expected": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+        "match": true,
+        "present": true,
+        "sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670"
+      },
+      "merges.txt": {
+        "expected": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+        "match": true,
+        "present": true,
+        "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d"
+      },
+      "preprocessor_config.json": {
+        "expected": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "match": false,
+        "present": false,
+        "sha256": null
+      },
+      "tokenizer.json": {
+        "expected": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+        "match": true,
+        "present": true,
+        "sha256": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927"
+      },
+      "tokenizer_config.json": {
+        "expected": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+        "match": true,
+        "present": true,
+        "sha256": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c"
+      },
+      "video_preprocessor_config.json": {
+        "expected": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+        "match": false,
+        "present": false,
+        "sha256": null
+      },
+      "vocab.json": {
+        "expected": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+        "match": true,
+        "present": true,
+        "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+      }
+    },
+    "root_records": {
+      "digits_mlp__s104": {
+        "files": [
+          "train.py"
+        ],
+        "source": "harness 411c6054c8505f93a6429e2f9eed526952793882:nodes/digits_mlp/train.py"
+      },
+      "digits_mlp__s114": {
+        "files": [
+          "train.py"
+        ],
+        "source": "harness 411c6054c8505f93a6429e2f9eed526952793882:nodes/digits_mlp/train.py"
+      },
+      "openml_breast_w__s105": {
+        "files": [
+          "config.yaml"
+        ],
+        "source": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/oracle21-desk/results/r1/pilot/E1b_rerun2_A_PARTIAL_memory_on_20261014/roots/openml_breast_w__s105.json"
+      },
+      "openml_ionosphere__s103": {
+        "files": [
+          "config.yaml"
+        ],
+        "source": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/oracle21-desk/results/r1/pilot/E1b_rerun2_A_PARTIAL_memory_on_20261014/roots/openml_ionosphere__s103.json"
+      },
+      "tabular_mlp__s102": {
+        "files": [
+          "train.py"
+        ],
+        "source": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/oracle21-desk/results/r1/pilot/E1b_rerun2_A_PARTIAL_memory_on_20261014/roots/tabular_mlp__s102.json"
+      }
+    },
+    "sigma_node": {
+      "digits_mlp": 0.006613322803772441,
+      "openml_breast_w": 0.006242116126275927,
+      "openml_ionosphere": 0.042374963971105996,
+      "tabular_mlp": 0.0035613789827285583
+    },
+    "tokenizer_pool": {
+      "laya-typed-decisions": "/home/dwong/.cache/huggingface/hub/models--convaiinnovations--laya-typed-decisions/snapshots/e929ae5cf69bc34259cd2f95c9e91145b818b1f0/tokenizer",
+      "qwen3.5-0.8b-base": "/home/dwong/.cache/huggingface/hub/models--Qwen--Qwen3.5-0.8B-Base/snapshots/dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68",
+      "qwen3.5-4b-base": "/home/dwong/.cache/huggingface/hub/models--Qwen--Qwen3.5-4B-Base/snapshots/1001bb4d826a52d1f399e183466143f4da7b741b",
+      "startlux-0.8b-instant": "/home/dwong/.cache/huggingface/hub/models--startlux-models--StartLux-Decision-v1.1-0.8B-Instant/snapshots/6496ae641cc71b149ce9dad69bd97f2a44e7bf11",
+      "startlux-2b-instant": "/home/dwong/.cache/huggingface/hub/models--startlux-models--StartLux-Decision-v1.1-2B-Instant/snapshots/f1e6cd147dda82c9ffa3e8e725d5c1f175566fb1",
+      "startlux-4b-instant": "/home/dwong/.cache/huggingface/hub/models--startlux-models--StartLux-Decision-v1.1-4B-Instant/snapshots/416088f77cfce09633906a3675c7cd2e5dabcf10"
+    }
+  },
+  "manager_prompt_as_state_tokens": {
+    "max": 1392,
+    "median": 928.5,
+    "min": 615,
+    "n_above_1024": 19,
+    "p95": 1318.25,
+    "p99": 1384.1599999999999,
+    "share_above_1024": 0.38
+  },
+  "n": 50,
+  "production_path": {
+    "builder": "r1/c3/train/serialize.py:180-221 serialize_view -> DecisionPrompt(state=state_text(head, kept), proposal=proposal)",
+    "controller": "r1/c3/d3_sidecar.py:225-231 D3SidecarRuleController._forecast",
+    "proposal_only": "proposal is sent separately as prompt.proposal; kev counts state only against max_state",
+    "sidecar_limit": "kev.model.encode strict=True: len(user_tokens(tok, state)) + 1 <= max_state=1024 (r1/c3/train/model.py:348)",
+    "state_builder": "r1/c3/train/serialize.py:94-139 node_lines + budget_line + incumbent_lines + state_text; history lines from r1/c3/train/serialize.py:127-134",
+    "truncation": "fit_history r1/c3/train/serialize.py:148-165 keeps largest suffix fitting render_text <= MAX_TOKENS - FRAMING_RESERVE = 1024 - 128 = 896 tokens under every tokenizer in POOL"
+  },
+  "schema": "pbc_4f_sidecar_state_distribution/v1",
+  "state_tokens": {
+    "max": 467,
+    "mean": 303.42,
+    "median": 293.0,
+    "min": 179,
+    "n_above_1023": 0,
+    "n_above_1024": 0,
+    "p95": 446.85,
+    "p99": 462.1,
+    "share_above_1023": 0.0,
+    "share_above_1024": 0.0
+  },
+  "task": "compute/20261219-75 addendum 21 steps 1-2 (CPU only, no GPU, no \u00a74A/\u00a74F campaign/outcome)"
+}

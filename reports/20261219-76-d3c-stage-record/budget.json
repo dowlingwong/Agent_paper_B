@@ -57,7 +57,7 @@
   },
   "budget_stop_rule": "Hard cap 128 GPU-h for D.3c. Check elapsed cost at every complete unit and update projected costs from elapsed time only; stop admitting work when the remaining balance cannot cover the next complete unit and recovery; preserve any incompleteness and report the gap; never select a smaller sample after outcomes; no borrowing from \u00a74A, \u00a74F or C. The 167.6042 GPU-h stress case can exceed the cap.",
   "corrected_record_note": "19 Dec 2026 corrected record for compute/20261219-76 addendum 8 (Science REVISE 20261219-b-d3c-144-stage). 128 GPU-h cap unchanged; 144 campaigns unchanged; no launch authority.",
-  "cutoff_enforcement_status": "CODE SUPPLIED on branch compute-20261219-76-d3c-budget commit 1610e2778 with synthetic tests; Local review and launch integration pending; reviewed wrapper hash must be bound in launch spec before launch.",
+  "cutoff_enforcement_status": "CODE SUPPLIED on branch compute-20261219-76-d3c-budget commit c13afdfe0 with synthetic tests; Local -79 NOT ACCEPT findings 1-7 fixed (Local attack tests merged unchanged) and brief Local recheck pending; launch integration and reviewed wrapper hash binding in launch spec remain pending before launch.",
   "existing_measurements": {
     "audit_both_leases_gpu_h": {
       "distinct_trees_20_runs": 33.864213,
@@ -141,17 +141,17 @@
     "admission_reserve_gpu_h": 9.3446785,
     "code": {
       "branch": "compute-20261219-76-d3c-budget",
-      "commit": "1610e277897d941a79d480956ffb61f7c729409e",
-      "local_review": "pending",
+      "commit": "c13afdfe0cb382608b2c980b2aed7e0e0c47f641",
+      "local_review": "Local -79 NOT ACCEPT (5 blocking findings); findings 1-7 fixed on branch commit c13afdfe0; attack tests merged unchanged; brief Local recheck pending",
       "module": "r1/c3/d3c_budget.py",
-      "tests": "r1/tests/test_d3c_budget.py"
+      "tests": "r1/tests/test_d3c_budget.py; r1/tests/test_d3c_audit_isolation.py; r1/tests/test_d3c_budget_isolation_attack.py (30/30 pass)"
     },
     "distinct_audits": "inside U_max: stress search 133.74 + stress both-held distinct audits 33.864213, divided by 36 starts",
-    "formula": "B = 128 - S - Q; admit iff projected <= U_max and B >= U_max + R + H; otherwise budget STOP; uncertain/missing telemetry counts as spent; interrupted unit no scientific outcome",
+    "formula": "B = 128 - S - Q; admit iff projected <= U_max and B >= U_max + R + H; otherwise budget STOP; uncertain/missing/future/backward/nonfinite telemetry counts as spent/invalid and forces safe STOP; interrupted or post-STOP unit no scientific outcome",
     "unit_deadline_card_seconds": 16760.4213,
-    "watchdog": "hard deadline on held card-seconds; controlled stop/release hook bounded 60 s per host; never os.kill; stop hook result and interrupted evidence persisted"
+    "watchdog": "hard deadline on held card-seconds; future/backward/non-finite/overflow telemetry is untrusted and triggers a persisted safe STOP; STOP event/state persisted before the controlled stop/release hook (60 s per host), hook error recorded and re-raised; stop hook result and interrupted evidence persisted; settlement after deadline/uncertain/stop withholds any scientific outcome; overrun charge clamped at remaining cap with requested/overrun fields"
   },
-  "revision2_note": "19 Dec 2026 revision 2 (compute/20261219-76 addendum 9; Science REVISE r2). 128 GPU-h hard cap, 144 campaigns unchanged; no launch.",
+  "revision2_note": "19 Dec 2026 revision 2 (compute/20261219-76 addendum 9; Science REVISE r2). 128 GPU-h hard cap, 144 campaigns unchanged; no launch. Revision 3 (addendum 10): Local -79 findings 1-7 fixed, commit c13afdfe0; no launch.",
   "roster_projection_for_144_campaigns": {
     "audit_gpu_h": {
       "both_leases_distinct_trees": 33.864213,

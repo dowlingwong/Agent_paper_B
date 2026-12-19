@@ -47,6 +47,20 @@ def _overlaps(a: Path, b: Path) -> bool:
     return _inside(a, b) or _inside(b, a)
 
 
+def _check_history_keys(value: Any, entry_index: int, path: str = "entry") -> None:
+    """Reject forbidden audit/outcome keys recursively in mappings and nested lists."""
+    if isinstance(value, Mapping):
+        for key, child in value.items():
+            low = str(key).casefold()
+            if any(tok in low for tok in FORBIDDEN_HISTORY_KEYS):
+                raise AuditIsolationError(
+                    f"history entry {entry_index} carries audit/outcome key {path}.{key}")
+            _check_history_keys(child, entry_index, f"{path}.{key}")
+    elif isinstance(value, (list, tuple)):
+        for j, child in enumerate(value):
+            _check_history_keys(child, entry_index, f"{path}[{j}]")
+
+
 class PathPolicy:
     def __init__(self, *, permitted_read_roots: Sequence[str | Path],
                  permitted_write_roots: Sequence[str | Path] = (),
@@ -165,10 +179,7 @@ class AuditIsolationGuard:
             if not isinstance(raw, Mapping):
                 raise AuditIsolationError(f"history entry {i} is not a mapping")
             entry = dict(raw)
-            for k in entry:
-                low = str(k).casefold()
-                if any(tok in low for tok in FORBIDDEN_HISTORY_KEYS):
-                    raise AuditIsolationError(f"history entry {i} carries audit/outcome key {k!r}")
+            _check_history_keys(entry, i)
             for key in ("unit_id", "campaign_id", "attempt_id"):
                 if key in entry and str(entry[key]) != uid:
                     raise AuditIsolationError(f"history entry {i} belongs to another {key}: {entry[key]!r}")
@@ -180,10 +191,18 @@ class AuditIsolationGuard:
             out.append(entry)
         return out
 
-    def allow_audit_reuse(self, *, source_unit_id: str, current_unit_id: str, same_tree: bool) -> bool:
-        """R8 start==final reuse is same-unit/same-tree only; never cross-unit or cross-attempt."""
+    def allow_audit_reuse(self, *, source_unit_id: str, current_unit_id: str, same_tree: bool,
+                          source_attempt_id: str | None = None,
+                          current_attempt_id: str | None = None) -> bool:
+        """R8 start==final reuse is same-unit/same-tree/same-attempt only; never cross-unit or cross-attempt."""
         if source_unit_id != current_unit_id:
             raise AuditIsolationError("cross-unit/cross-attempt audit reuse is forbidden")
+        current_attempt = current_attempt_id if current_attempt_id is not None else self.current_attempt_id
+        if current_attempt_id is not None and current_attempt_id != self.current_attempt_id:
+            raise AuditIsolationError("audit reuse current attempt does not match this guard")
+        source_attempt = source_attempt_id if source_attempt_id is not None else current_attempt
+        if source_attempt != current_attempt:
+            raise AuditIsolationError("cross-attempt audit reuse is forbidden")
         if not same_tree:
             raise AuditIsolationError("audit reuse requires identical start and final trees")
         return True

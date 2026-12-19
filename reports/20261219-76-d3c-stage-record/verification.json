@@ -204,8 +204,8 @@
   },
   "packet_files": {
     "D3C_STAGE_RECORD_20261219.md": {
-      "bytes": 53817,
-      "sha256": "0514e15d82de6bbd6490440e9e78af4cf33b718bbe037ba0fcd7cca82d432a2d"
+      "bytes": 55846,
+      "sha256": "69df73d58be5295b803f321a7dcc7ac9d2250a16f93e7e6bea7d9e5a534db290"
     },
     "PATH_BINDINGS.json": {
       "bytes": 2658,
@@ -220,8 +220,8 @@
       "sha256": "5a36d342da6555a2204fe1be42f07e328c63a37b56b282078c02fafafb13cede"
     },
     "budget.json": {
-      "bytes": 13237,
-      "sha256": "5bfd87ebd5bef2ac352273dd78f70980927fb0e58cda7aa43e80c7cf2437d230"
+      "bytes": 14020,
+      "sha256": "7f86af1db7c1a80228bbd27976bc78c0479655ddc3d27f2b60bf9a7aaddb3715"
     },
     "deployment_bindings/C3_ARMS_FROZEN_20261208.md": {
       "bytes": 82375,
@@ -272,28 +272,32 @@
       "sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908"
     },
     "evidence/d3c_budget_isolation/INDEX.json": {
-      "bytes": 1069,
-      "sha256": "849123610ade671f6f79a9137180ebc3c1a24babc68bf34646c8d428adce7509"
+      "bytes": 1296,
+      "sha256": "ffa250c1fdd4571f8e3f2de178da74bef82eef716f21db1524135a4b51cd1e2b"
     },
     "evidence/d3c_budget_isolation/d3c_audit_isolation.py": {
-      "bytes": 10055,
-      "sha256": "6d2a716c0ac237759438b8d94dea1e57e5d682e51896ec4f2d94141aed12744d"
+      "bytes": 11230,
+      "sha256": "8894619fa665b642da1b2bd88e2abf115136840a7d23176330d6efb4fb47f124"
     },
     "evidence/d3c_budget_isolation/d3c_budget.py": {
-      "bytes": 14333,
-      "sha256": "f51d2b74f8280997de0ecbf7456ed0f20bd188c27c48125b0df9c2276a1ee569"
+      "bytes": 19714,
+      "sha256": "447b445f7dfbd8417f61ce9aed9fc2e92559bed4aae5019f3351cac6f1a96bbd"
     },
     "evidence/d3c_budget_isolation/test_d3c_audit_isolation.py": {
-      "bytes": 6151,
-      "sha256": "6d8b6a94a244038f877d10f2587b941d6610bf564a46aca5d7fc06129b7d958d"
+      "bytes": 8139,
+      "sha256": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc"
     },
     "evidence/d3c_budget_isolation/test_d3c_budget.py": {
-      "bytes": 5520,
-      "sha256": "6976d7113db4ae987926d0eb7509790d95783c5f38a45030886ab46bacf5051d"
+      "bytes": 9394,
+      "sha256": "93a60726eb1479f4f3a9f24f5805dcb64e38163af0c40aa4e68dfd3841307b94"
+    },
+    "evidence/d3c_budget_isolation/test_d3c_budget_isolation_attack.py": {
+      "bytes": 8303,
+      "sha256": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
     },
     "evidence/d3c_budget_isolation/test_output.txt": {
-      "bytes": 204,
-      "sha256": "ad39daab979508602a43b714bc846d4969fca0c495368fb4bb76e737d0d9a216"
+      "bytes": 4927,
+      "sha256": "3b31f22d8d1ed662824f79b1626ebd0fdefa18356df2ffff822e56e292c1efb3"
     },
     "evidence/linux-c/DONE": {
       "bytes": 54,
@@ -396,8 +400,8 @@
       "sha256": "a804d0426e9de2eedae4a4d122d3f732604870d25cfd2b7ace133e00a9e92f20"
     },
     "pins.json": {
-      "bytes": 39022,
-      "sha256": "470bdc54ea47d0ab0f5b35d449216eb23168037cddba0890b65bca473d59088f"
+      "bytes": 39681,
+      "sha256": "f8d68d6c6d6a40a09c44be45eb99bf97cd13bf9bb3ef406870f61e8e118681e3"
     },
     "roster.json": {
       "bytes": 51936,
@@ -433,12 +437,12 @@
     "code_evidence": {
       "all_match": true,
       "bad": [],
-      "commit": "1610e277897d941a79d480956ffb61f7c729409e",
+      "commit": "c13afdfe0cb382608b2c980b2aed7e0e0c47f641",
       "tests": {
-        "command": "PYTHONPATH=. python3 -m unittest r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation",
+        "command": "PYTHONPATH=. python3 -B -m unittest -v r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack",
         "failed": 0,
-        "passed": 13,
-        "seconds": 0.028
+        "passed": 30,
+        "seconds": 0.041
       }
     },
     "deployment_bindings": {
@@ -530,5 +534,5 @@
       "sha256": "519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440"
     }
   },
-  "task": "compute/20261219-76 addendum 8"
+  "task": "compute/20261219-76 addendum 10 (revision 3)"
 }
