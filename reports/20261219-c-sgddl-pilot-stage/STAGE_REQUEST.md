@@ -193,3 +193,27 @@ That is **52 of 52, with no key missing, extra or duplicated**. The Coordinator'
   - Local independently re-classified all five raw outputs. It also added tests for reordered or duplicated epoch files and for a mismatched checkpoint digest.
   - **Minor 1** (the manifest digest is compared after re-serialisation, not as raw bytes) and **minor 2** (no check for stray files in an empty root) are accepted as non-blocking.
   - **Minor 3** is bound as a **launch condition**. The D.3c admission state must be regenerated **within 10 minutes before** the real submission, carry the `docs/r1/PLAN.md` commit and the Science case IDs it read, and be checked by the wrapper for age.
+
+**Amendment 4, second delivery record (06:10 CET), answering Science REVISE r4 (`C_SGDDL_PILOT_STAGE_R4_SCIENCE_RULING.md`).**
+
+*Item 3 (Coordinator): resource bounds and lease reconciliation.* The bounds are those in Compute -77 addendum 7 (`coord/compute` 544ac529f, `reports/20261219-77-pilot-bounds.md`, table "Bounds"):
+- **CPU:** one locked disjoint 4-CPU group on TASL-7, CPUs 4–7 (`flock`, `taskset`), single-threaded BLAS;
+- **host RAM:** a hard 8 GiB ceiling on the process tree, in a cgroup v2 scope with `MemorySwapMax=0`, plus a monitor that kills the process group. Admission needs `MemAvailable` ≥ 16 GiB;
+- **GPU memory:** a 2 GiB ceiling, against the measured peak of 706 MiB. Admission needs exactly the leased UUID `GPU-ab72fb4a…`, no foreign processes and ≥ 21,000 MiB free;
+- **storage:** ≈ 181.75 MB expected and 363.5 MB with headroom; admission needs ≥ 5.4 GiB free on the output volume;
+- **calls and time:** zero paid or external calls; a task timeout of 1,800 s and a watchdog at 1,830 s.
+
+**The whole lease is reconciled in the cost ledger.** The charge runs from lease acquisition to lease release and covers:
+- staging the training-only CIFAR copy and the checks before admission;
+- every start, including a failed start. A start refused by the wrapper after the lease is taken is charged too;
+- the invocation itself, the wrapper close, and the release of the locks and the GPU.
+
+The Coordinator reconciles the ledger total against the sum of root elapsed times plus the separately itemised staging, start and close intervals, and publishes the residual. The admission bound stands: worst case = booked 0.017873 GPU-h + 0.508333 GPU-h + staging and failed-start time, all within 2.25 GPU-h. Compute records the staging wall time measured on TASL-7 before admission.
+
+*Item 1 (Coordinator part): serialising the check with the PLAN freeze.*
+1. The Coordinator records the **D.3c PLAN freeze in STATE first**.
+2. Compute then regenerates the admission record, binding it to the current `docs/r1/PLAN.md` commit and the Science case IDs.
+3. The wrapper checks the record's age (≤ 10 min).
+4. Submission follows.
+
+The freeze lasts until the pilot's terminal record. If D.3c has an ACCEPT or a PLAN row, admission is refused.

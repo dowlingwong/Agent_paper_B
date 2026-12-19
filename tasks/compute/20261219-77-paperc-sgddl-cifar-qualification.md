@@ -64,3 +64,20 @@ Stage request amendment 4 (`reports/20261219-c-sgddl-pilot-stage/STAGE_REQUEST.m
 4. **Admission rule** (amendment 4 item 1): immediately before submission, check that D.3c has no stage ACCEPT and no PLAN row. If it has both, do not submit.
 
 **Order.** Do this after -75 addendum 24 (the §4F stage record). Local reviews it afterwards (-78 addendum 10).
+
+## Addendum 9 · 06:10 CET 19 Dec · Science REVISE r4 on the pilot stage, items 1–2
+
+1. **Freshness of the admission record** (`sgd_dl_pilot_wrapper.py`).
+   - **Age:** implement and test a 10-minute age check. Reject malformed timestamps, timestamps in the future (beyond 2 s of skew), and stale ones.
+   - **Binding:** bind the record to the current `docs/r1/PLAN.md` commit and the Science case IDs it read, and make the wrapper verify both.
+   - **Refusal:** an ACCEPT or a PLAN row for D.3c refuses admission.
+   - **Tests:** add them.
+2. **Pinning and a real-host check.**
+   - **Pins:** pin the final wrapper and verifier, and their exact invocation, against the deployed pilot HEAD 395783f8d. Give the commit and the hashes.
+   - **Summary paths:** show that **both** exclude interrupted roots, namely the verifier-based summary and the pilot's own `summarize_trace_directory` path. If the second one can count an interrupted root (for example in a partial run directory), state how it is fed only verified-complete roots, or report that the pilot code needs a fix. Local owns that fix.
+   - **TASL-7 check:** show that the combination works **on TASL-7**, as a CPU-only synthetic run of the deployed CLI under the wrapper in a scratch directory. Use no GPU lease and no CIFAR bytes, take the CPU lock if one is needed, and do not overlap -63 or any lease.
+   - **Staging time:** record the staging wall time on TASL-7 (Coordinator item 3).
+   - **Reuse:** the unchanged qualification and the interruption receipts that still apply.
+3. **Matched final release suite.** Once 1 and 2 are final, Local runs one matched full suite (under -78 addendum 11), then the Coordinator gives technical acceptance. That happens before any submission.
+
+**Order.** This comes after any -76 work in hand; D.3c is blocked on TASL-2 in any case.

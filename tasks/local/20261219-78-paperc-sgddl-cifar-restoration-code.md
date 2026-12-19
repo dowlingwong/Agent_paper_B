@@ -64,3 +64,12 @@ Affected tests only. The matched full suite of addendum 8 follows on the final t
 Once Compute delivers -77 addendum 8, review its verifier and wrapper against stage amendment 4, item 2: validated completion, interrupted work unscored, unstarted IDs, the empty-root exemption, and all four kill receipts. If a kill case is missing, add an adversarial case, for example a duplicated or reordered epoch file, or a mismatched checkpoint digest.
 
 Give a verdict with file:line. This is short. Order: after -74 addendum 4.
+
+## Addendum 11 · 06:10 CET 19 Dec · matched final release suite for the pilot launch set (after Compute -77 addendum 9)
+
+When Compute's final wrapper and verifier branch is delivered (-77 addendum 9), run **one matched full suite**:
+- the final release candidate against its base, with the same interpreter, flags and skips as addendum 8, plus the torch modules under `hupdate`;
+- the result must be zero new FAILED or ERROR IDs;
+- also review the freshness check and the summary-path exclusion briefly.
+
+**Order:** after -74 addendum 4 and -79 addendum 4. If the -74 suite is still running, schedule the two suites one after the other, not in parallel.
