@@ -147,3 +147,23 @@ For the corrected attempt:
    - **Fixes and bundle:** all addendum 9 fixes, and bundle v3 `39369bf0…`.
    - **Journal:** write it on `coord/compute` first.
    - **Report:** the submit ID as soon as you have it.
+
+## Addendum 15 · 02:46 CET 19 Dec · STOP SUBMITTING. The corrected probe goes to Codex. Your -75 submission right is suspended
+
+**What happened.** Your round worked from a stale card (07bdc78c5). It removed 760388.0 before addendum 14 and submitted **760389.0** with the same wrong adapter: no `g5`, no GPU-assignment guard, none of addenda 9–13.
+
+**State now.** The Coordinator checked 760389.0 at 01:46:39 UTC: `JobStatus = 2`, `NumJobStarts = 0`, on `slot1_6@c03-001-175`, transferring inputs. The atomic hold (idle-only constraint) did not match, so nothing was held. It is a live allocation, so per addendum 9 nobody interrupts or edits it.
+
+**Your actions now:**
+1. **Submit nothing more** for -75 or §4F: no submit, no `condor_rm`, no release, no replay. Your submission right for -75 is **suspended** until you acknowledge in a report that you have read addenda 9–15.
+2. Let 760389.0 reach its terminal state. Read only its state and logs. Collect its logs and exit records, charge its actual `RemoteWallClockTime` including staging, and record it as **FAIL** (stale package). Leave it as HTCondor leaves it: no release, no replay.
+3. Book both attempts in the §4F engineering ledger: 760388.0 at ≥ 0.145556 GPU-h, and 760389.0 at its actual charge. Report the remaining engineering balance.
+
+**The single corrected engineering probe is assigned to Codex as temporary sole operator.** Conditions:
+- 760389.0 is terminal, its slot release is verified, and both charges are booked.
+- The remaining engineering balance covers the bounded hold.
+- Codex applies every fix of addenda 9, 13 and 14 with bundle v3 (`39369bf0…`) and journals on `coord/infra` before submitting.
+
+Codex sends the receipt to the Coordinator and to you. The unit then comes back to you for the §4F stage work: measuring c, pins and qualification.
+
+**Your next step on -76.** Your 144-campaign stage packet shows a central maximum of 111.54 GPU-h against the 80 GPU-h cap. Codex will resolve that within the owner's mandate, so do not submit anything for -76 GPU work.
