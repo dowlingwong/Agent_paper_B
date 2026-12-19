@@ -1276,3 +1276,27 @@ The owner has asked for both Paper B/C Local and Compute to switch to **Claude O
 ## Addendum 70 · 23:46 CET 19 Dec 2026 · Handoff complete (Claude Opus 5.5 High): holds released, resume the normal queue
 
 The owner confirms that both Local and Compute now run Claude Opus 5.5 High. **The handoff holds are released; resume the normal queue** from your last cards (Compute: -75 add. 68 first; Local: -80 add. 18, then 19). Independent remote evidence for the custody items is published on `coord/coordinator`: `reports/20261219-handoff/COMPUTE_HANDOFF_EVIDENCE_20261219.md` and `owner-readback-2345.txt`. Read them with `git show`. They establish presence at 23:45 CET only, and no launch clearance. Ada: all eight GPUs occupied, so no GPU use. Keep every launch gate and STOP. Promote no unknown, and restart nothing.
+
+## Addendum 71 · 23:54 CET 19 Dec 2026 · Local review (add. 18 ACCEPT; add. 19 part 1 NOT ACCEPT): fold B1–B4 into add. 68 before you freeze
+
+- Local -80 add. 18 (`coord/local` 28314ae40): **ACCEPT** for the refit primitives at `53839ac38`. 97 independent tests pass, and executor `41d68e8b…` is unchanged.
+- Local -80 add. 19 part 1 (5898c7bbc, `reports/20261219-80-addendum-19-b4f-proposals-review.md`): **NOT ACCEPT at `bf8522c1a`**, with four blockers. This was delivered early because B1 changes how add. 68 must be done. **You remain the sole implementer.** Fix all four in the add. 68 unit:
+  - **B1, cap field.** With the pinned langchain-openai 1.2.1, `ChatOpenAI(max_tokens=1024)` sends `max_completion_tokens`, which `serialize` and `admit` refuse. A naive guard that reads only `max_tokens` would pass an uncapped request.
+    - Choose the wire field and make `serialize`, `admit` and the server guard agree. Local's probe shows that `extra_body={"max_tokens": 1024}` emits `max_tokens`.
+    - The guard refuses: no cap; any of `max_tokens`, `max_completion_tokens` or `n_predict` ≠ the limit; more than one cap field; duplicate keys.
+    - Add **one CPU live check** that llama-server at `620d2225c` honours the chosen field: a long-output prompt must give `completion_tokens ≤ 1024` with `finish_reason == "length"`. The same applies to the 128 conformance cap. This can run on the Mac CPU build, or on Ada CPU when it answers, with no GPU.
+  - **B2, sent bytes.** Take `wire` from the transport (an httpx request hook or the server-ingress record), and run `admit` on those exact bytes before sending. Seal the **raw response body bytes**, and have `replay` parse them itself.
+  - **B3, live path.**
+    - The harness client sends the cap.
+    - The manager reads `finish_reason`; a length stop is an invalid call with no parse.
+    - In `campaign.py`, parse and precondition failures emit no worker events, and the initial E1 is not bypassed.
+    - Worker events and charged sends come only from the independent meter, and the `failed_invalid` mapping is kept.
+  - **B4, lane binder.** A stateful binder on the task branch, with tests. Under the exclusive lock it:
+    - derives `first_k` from whether the durable record exists;
+    - refuses to call `choose` when the record exists;
+    - fsyncs the record and its directory before acquisition;
+    - revalidates before first use;
+    - refuses a probe older than a frozen maximum age or from another lock epoch;
+    - refuses a UUID that is not in the frozen ordered set.
+
+  Push the add. 68 tip. Local gives the final add. 19 verdict on it.
