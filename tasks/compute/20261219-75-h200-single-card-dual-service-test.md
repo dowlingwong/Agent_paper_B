@@ -13,3 +13,9 @@ Authority: owner instruction of 19 Dec relayed by Codex ("我同意你说的建�
 ## Addendum 2 · 01:59 CET 19 Dec · Science ACCEPT, design v2 (`reports/20261219-sci-packets/B4F_DESIGN_V2_SCIENCE_RULING.md`)
 
 N depends on your c: N = 7 × min(52, floor(260/(30.8 c))); 364 starts need c ≤ 0.1623 GPU-h per campaign. Pre-specify the representative cleared timing workloads, arm weights and chargeable overheads before measuring c. Qualify one H200 configuration or a pre-freeze A100 fallback, never mixed: isolated and co-resident cleared replays across all arms and orders, memory and request limits, proposer matching, forecast tolerances fixed in advance, identical discrete decisions and ledger transitions, isolation, containment, termination, accounting, no fallback. Live charge accounting with bounded termination is required for the stage (budget STOP preserves incomplete evidence, no resizing).
+
+## Addendum 3 · 02:13 CET 19 Dec · URGENT slot facts from Codex (read before submitting)
+
+- **H200 g4401 (NEMO2/ETP):** advertised Idle with `Start` evaluating **false** at 02:12:17 CET, then **disappeared from both ETP collectors** at 02:12:49–02:13:01. Do not assume it is available.
+- **A100 fallback TOpAS `c03-001-175`:** 4 CPUs and 2 GPUs; its `Start` expression requires remaining CPUs ≥ remaining GPUs, so for 1 GPU request **at most 3 CPUs** at that instant; ETP submissions need **`+RemoteJob = True`**; stage the image and weights explicitly.
+- **Immediately before launch** re-check the live raw `Start` expression, the image and that both models fit in the card's memory; record them in the report. One hardware target only (no H200/A100 mixing for §4F). Report the submit ID or the exact barrier.

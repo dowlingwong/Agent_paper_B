@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 02:13 — relayed to Compute: -75 addendum 3 (g4401 vanished from ETP collectors 02:12:49–02:13:01; TOpAS c03-001-175 A100: ≤3 CPUs for 1 GPU, +RemoteJob = True, explicit staging; recheck live Start, image and fit before launch); -76 addendum 5 (Codex attempt c running since 02:11:33 on TASL-7 CPUs 0–3; Compute takes over polling and receipt only after Codex's release). Compute still in its 01:48 round: it has not yet read addenda 4/5.** Handled tips: compute a74b41e45, local ae02b148e, writer 74ee31a8f, infra 8bd03ea7f.
+
 **19 Dec 02:11 — Codex -76 Linux attempt c prelaunch journal posted (infra 8a50c8e58); CPU only on TASL-7. Compute (round since 01:48) and Local (next pass ~02:15) have not yet started new cards.** Handled tips: compute a74b41e45, local ae02b148e, writer 74ee31a8f, infra 8a50c8e58.
 
 **19 Dec 02:09 — -77 engineering qualification PASS by Codex (infra 320e28a91): 100/100 epoch units, reloads identical, 0.0179 GPU-h charged (C left 2.232); unit returned to Compute (addendum 6). -76 Linux receipt rerun (attempt c, e5f6413b9, CPU only) handed to Codex as temporary sole operator (addendum 4); no -76 intent existed. Compute keeps -75 and all other work.** Handled tips: compute a74b41e45, local ae02b148e, writer 74ee31a8f, infra 320e28a91.

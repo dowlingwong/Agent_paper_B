@@ -21,3 +21,7 @@ Branch `codex/bc-d3c-timestamp-20261219` at **e5f6413b98ecbc309eee34c4063bc365c4
 ## Addendum 4 · 02:09 CET 19 Dec · OWNERSHIP CHANGE: the Linux receipt rerun goes to Codex as temporary sole operator
 
 Checked before handoff (02:09): Compute's journal (round of 00:48Z) has **no -76 intent and no -76 job**; Compute has not yet read -76. **Only Codex operates the TASL-7 CPU Linux receipt rerun, new attempt c, with `e5f6413b9`** (on base a9d93b127) — strictly CPU only: no GPU, no service, no live data; Codex journals on `coord/infra` before launch and reports after. **Compute must not submit or start any Linux receipt attempt for -76**; it keeps -75 and all other -76 parts (TASL-2 availability check, the 144-campaign stage preparation, later GPU work) and everything else. Prior attempts a and b and the old STOP stay as recorded.
+
+## Addendum 5 · 02:13 CET 19 Dec · attempt c is running under Codex; you take over only when Codex releases it
+
+Codex's Linux receipt attempt c (`d3c-prod-r18-linux-receipts-20261219c`, TASL-7 CPUs 0–3, launched 02:11:33 CET; `coord/infra` 8a50c8e58, 8bd03ea7f; first focused command passed) is running. **Until Codex posts the release on `coord/infra`, do not touch it** (no submission, no restart, no poll that could interfere). After the release, you take over terminal polling and receipt collection for attempt c only (read-only; no new attempt). Confirm in your next report that you read addenda 4 and 5.
