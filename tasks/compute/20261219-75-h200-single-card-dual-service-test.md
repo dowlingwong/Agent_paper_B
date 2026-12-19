@@ -310,3 +310,38 @@ Previous attempts, fixtures and STOPs are kept as they are.
 4. **Report** the job ID at submission, then PASS or FAIL with the evidence. A FAIL is recorded and **not retried**; the next step is a Coordinator decision.
 
 **Order.** This runs before any further -76 work. -76 now only waits for Local's brief re-check.
+
+## Addendum 23 · 04:45 CET 19 Dec · r3 FAIL accepted (port probe); full-sequence CPU rehearsal of the real harness, then ONE attempt
+
+**The r3 FAIL is accepted** (81261f7ad).
+- **Charge:** 422 s. The §4F engineering ledger now stands at 2,411 s = 0.6697 GPU-h, with **1.3303 GPU-h left**.
+- **What passed:** the isolated proposer 8/8, the isolated sidecar 8/8 with no fallback, placement on `cuda:0`, and a clean return to the GPU baseline.
+- **What failed:** the harness's own pre-bind port probe, which runs without `SO_REUSEADDR`. On the move to `co_ab` it hit port 18097 still in TIME_WAIT.
+
+**A pattern the Coordinator records.** Five GPU attempts have now failed on harness or fixture defects that a CPU run of the **full phase sequence** would have caught:
+- the wrong paths and arm;
+- the old tar;
+- the instrumentation, which was not causal;
+- the fixture;
+- the port.
+
+The stub checks so far exercised pieces, not the complete orchestration. This matches the R1-BC-EXPERIMENT-TIME "real-path checks early" rule, so the next GPU submission requires the rehearsal below first.
+
+**Before any submission (CPU only; deepthought or Mac):**
+1. **Fix the probe.** Either remove the pre-bind probe and let each pinned service bind with its own socket options, recording the bind failure if one occurs, or set `SO_REUSEADDR` on the probe. Record which you chose. Ports, phases and fixture are otherwise unchanged.
+2. **Full-sequence rehearsal.** Run the **unmodified submission `replay75.py`** end to end:
+   - **Phases:** every phase in the real order, from the isolated proposer, through the isolated sidecar and `co_ab`, to the other co-resident order(s), then matching, the decision and ledger comparison, and the `c` computation.
+   - **Ports:** the same fixed ports, with real stop and restart on each port.
+   - **What may be replaced:** only the two model servers, by CPU stubs that speak the same HTTP protocol and bind the same way. The pinned servers use `allow_reuse_address` or the llama.cpp equivalent; state which each one uses.
+   - **Faults to include:** one injected non-200 sidecar reply in a separate rehearsal run, to show that the fallback is counted and that the FAIL path is right.
+   - **Outputs:** the complete `result.json` with every field addendum 18–19 requires.
+3. **List exactly what was stubbed** and what ran for real. Everything else must be the job code byte for byte, with the hashes recorded. If the rehearsal reaches any code path that has never run on CPU, name it.
+4. **Publish** the rehearsal receipts and the new job-file hashes on `coord/compute`.
+
+**Then ONE attempt**, if the rehearsal passes, without waiting for a new card:
+- a new key, `pbc-20261219-75-a100-qual-r4`;
+- journalled first, with `max_retries=0`;
+- the same image, bundle, models, fixture `0048b884…` and slot rules;
+- charged in full, within the 1.3303 GPU-h.
+
+Report the job ID, then PASS or FAIL. A FAIL is not retried. If the rehearsal fails, fix it and rehearse again on CPU; that costs nothing. A failure of a kind the rehearsal could not have caught goes to the Coordinator with a root-cause note.
