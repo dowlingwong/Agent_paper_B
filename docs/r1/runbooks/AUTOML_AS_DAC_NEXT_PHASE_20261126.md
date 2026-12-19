@@ -87,7 +87,7 @@ items only. Reuse accepted deliveries. A P0 item in C means first within C's spa
 | P0 first | Compute -63 | Preserve the running §4A confirmation through its audit, single release and Science verdict. No supplementary analysis touches its inputs, services, leases, monitors, pins, time or budget. |
 | P0 parallel | Local -65 → -66 | Reconcile C1 published counts, loss severity and missed opportunities. Then check concentration, task differences and the first identifiable divergence of 126 D.3 pairs. |
 | P0 parallel | Writer -24 | Edit the formal B manuscript. Keep the two anonymous builds, eight body pages and blinded confirmation fields. Use §4I also for the C draft and for future reporting slides. |
-| P0 within C | Compute -67 | Check the full, observable and fitted values on a small exact case, then the eligible Q2 synthetic law. Yield immediately to -63. |
+| P0 within C | Compute -67, Local -72, Writer -25 | Reconcile the exploratory Q2 calculation and check the theoretical argument independently. Hold the numerical manuscript fragment for the evidence verdict. Yield immediately to -63. |
 | P1 | Compute -68 → -69 | B phase diagnostic, then C signal reliability. Check coverage first and keep C on idle Mac CPU. |
 | P1 | Local -70, Science | Reuse -64 to prepare §4F. Execution follows §4A and requires its own scientific scope, budget and available resources. |
 | P2 | Local -71 | Design the independent critical-decision fork. No collection now. Defer teacher expansion and large label sweeps. |
@@ -97,7 +97,10 @@ as results become eligible. Send complete evidence proposals separately to Scien
 on unrelated rows. Work with released aggregates or cleared development inputs within each card.
 No new queue, remote job or automatic restart. A missing input holds only its analysis.
 
-**16 December 2026 · R1-BC-MODEL-STUDIES.** Retain the following baseline work order subject to the [scope freeze and resource priority](#research-scope-and-resource-priority).
+**16 December 2026 · R1-BC-MODEL-STUDIES.** The following baseline table records the earlier design.
+The pilot, §4F ranking, M1 screen and B LeadingOnes check are complete. Reuse the published
+results with their limits. The live comparison is F versus X. The earlier donor option, sizing
+steps and preflights below are historical for that study. Apply the [scope freeze and resource priority](#research-scope-and-resource-priority).
 Preserve R1-SUBMISSION-MIN, R1-STEP-ORDER and
 the single [Science role and three tiers](../../../canon/SCIENTIFIC_AUTHORITY.md). Priority
 allocates resources. Tier controls how evidence is handled. A P0 diagnostic is still exploratory.
@@ -142,7 +145,9 @@ attempts, unlock reads or grant submission authority.
 
 ### Work order for 15 December
 
-**Reconciled DACBench handoff.** The [v1.1 design](https://github.com/dowlingwong/Agent_paper_B/commit/11c9cdf358bc1b473719d299a9403b77427c143d)
+**Completed DACBench handoff.** R1-B-LEADINGONES-VERDICT and the
+[17 December C controls](../reports/paperc_exact_controls_20261217/score/REPORT.md) supersede
+the launch instructions in this paragraph. Retain them only as the preparation record. The [v1.1 design](https://github.com/dowlingwong/Agent_paper_B/commit/11c9cdf358bc1b473719d299a9403b77427c143d)
 and [shared kernels](https://github.com/dowlingwong/Agent_paper_B/commit/bd750dd1ec63ec52003b0bdf188c0b6a7f18e7b7) reached main.
 These are design and engineering milestones. Reuse the two held cases after reconciliation.
 Start with the [B CPU preflight](../proposals/DACBENCH_B_CPU_PREFLIGHT_20261216.md).
@@ -876,6 +881,10 @@ $B=\sum_{\rm keep}[d]_+$, $H=\sum_{\rm keep}[-d]_+$, $M=\sum_{\rm discard}[d]_+$
 where $C$ charges all runs under the fixed rule in the same units. Missed gain $M$ describes
 the alternative and is never subtracted again. Separate skipped runs from measured discards.
 Do not score unlabeled skips. Report paired changes on common support with agreements included.
+Use a common task scale before pooling magnitudes, and show raw amounts within each task.
+If harm is zero the concentration share is undefined. Break equal losses at the tail cutoff
+by fractional allocation across ties. Check audit uncertainty only where independent estimates
+are already available. An observed tie at finite precision is not evidence of zero true effect.
 These sums describe local choices along a logged history. They cannot be added to terminal gain.
 [The 181-edit replay](../reports/kev_decision_value_20261207/REPORT.md) illustrates the difference
 between 22 avoided runs, one extra run and 21 net runs saved.
@@ -903,6 +912,19 @@ between 22 avoided runs, one extra run and 21 net runs saved.
    Tabulate subsequent usage, improvements and terminal differences by first event and timing.
    Without traces give coverage and stop at paired outcomes. These associations do not estimate
    the causal effect of switching the first action.
+4. For A5, A2 and LADDER verify the same task, starting configuration, seed and audit block
+   on each pair. With $Y$ the audited change from the starting score, split each arm first,
+   $Y^+=\max(Y,0)$ and $Y^-=\min(Y,0)$. For A5 minus A2, LADDER minus A2 and A5 minus LADDER
+   check $\overline{\Delta Y}=\overline{\Delta Y^+}+\overline{\Delta Y^-}$ on identical support.
+   A positive second term means smaller losses below the start. In contrast, $[Y_A-Y_B]_+$
+   describes the winning tail in step 2. Report exact score ties from unrounded endpoints
+   separately from matching final configuration hashes. Equal endpoints cannot prove equal paths.
+   Keep new summaries descriptive, with no change to the original tests.
+5. Give per-task raw differences, paired spread and uncertainty, chargeable runs, proposer calls,
+   call-cap stops and forecast service separately. Plot mean terminal gain against calls on
+   the same 126 starts. For intermediate checkpoints show the reached denominator and common
+   support. Mark unavailable quantities. With seven tasks, relate scale, proposal opportunities
+   and losses descriptively. A metric maximum alone cannot identify reachable improvement.
 
 #### P0 · What information is available at the decision?
 
@@ -933,6 +955,18 @@ Preserve the released failed joint test. Exact expectations have no Monte Carlo 
 learner uncertainty to the paired training samples only. Keep earlier exploratory estimates out
 of result claims until reproduced and reviewed.
 
+Apply the [Science ruling on the exploratory calculation](https://github.com/dowlingwong/Agent_paper_B/blob/d71b1d31ec8fd5e7d2858c108eabd168c9bad463/reports/20261219-c-decomposition-reading/SCIENCE_RULING.md).
+For a binary decision with immediate rule $b$ and alternative $a$, set $z=(a-b)q_t$. In this cost-free
+choice define $B=E[z_+]$, $H=E[(-z)_+]$ and $M=E[1\{a=b\}([q_t]_+-bq_t)]$.
+Check $G_a=B-H$ and $G_{full}-G_a=H+M$ exactly, overall and by group. Count events and
+probability mass separately. Include zero-value switches and cancellations. Verify input and
+recommendation digests, total mass one, discard at zero and the H3 example (world-wise
+maximum averaged to 7/60, pooled maximum zero). Only $G_{fit}/G_{obs}$ measures the
+fraction of observable gain recovered. Use ratios only on the mixture. A new approved
+stage can check the calculation independently alongside the reliability grid. The original
+calculation remains post hoc. Keep the failed joint test, all group intervals and null harm.
+Writer -25 waits for the evidence verdict. Writer -24 and the independent proof check do not.
+
 #### P1 · What changes with search phase or cue quality?
 
 - **B · Prior.** Use common eligible development roots and the §4F lineage audit. Fix early,
@@ -944,6 +978,18 @@ of result claims until reproduced and reviewed.
   coverage per phase, pre-action quality and remaining budget. Pair phases on overlapping roots
   as a sensitivity. Stage composition can change as searches stop. A pattern does not establish
   a time effect or held-out-stage transfer. No unavailable arm is imputed.
+  [Coverage check](https://github.com/dowlingwong/Agent_paper_B/blob/bf65f5a33903f7ffd13a874626227ebfaa4ff329/reports/20261219-68-paperc-prior-reliability-by-phase.md)
+  stopped before scoring. Submit the minimum development-only join to Science for scope
+  review. Keep L1 fold priors, outcomes and forecasts together under the same frozen
+  [selector rule](../../../r1/c3/selector_ranking.py) at price 0.1. Do not fill missing
+  L1 records from M1. A proposal index can differ from charged runs. Require the number
+  already spent before the action and the original cap or mark that phase unavailable.
+  Check coverage for cuts at 25% and 75% as a sensitivity to the original thirds.
+  For eligible probability vectors on the same bins, propose
+  $p=w p_{prior}+(1-w)p_{history}$. Compare a constant $w$ chosen on separate source
+  roots with $w=1-u$, where $u$ is the pre-action fraction spent. Use only past history.
+  Retain the pure forecasts, track prior keep counts and incumbent quality, and apply the
+  same price and actions. No scoring until scope and tuning support are established.
 - **C · Reliability.** Proposed small CPU grid for the same Q2 mixture. For each channel use
   four independent signs with $p_k=(1+\rho t_k)/2$ for $\rho=0,3/8,3/4,1$ (none, weak,
   current, strong). For full information reveal $t$ directly. Even the strong finite signal is
@@ -959,6 +1005,14 @@ of result claims until reproduced and reviewed.
   ranking and cost study. Freeze the smallest useful difference, power, costs and independent
   roots separately. Compare Kev-Decision minus Kev-Pred against zero, with history-only and
   LADDER as references on matched budgets. Do not reuse confirmation starts or its budget.
+  Follow the [L1 reading](https://github.com/dowlingwong/Agent_paper_B/blob/cab4229075c657d6e36bf667f25e11609cf2c22b/reports/20261217-l1-m1-reading/SCIENCE_RULING.md).
+  For development, distinguish the original 2,141 labelled rows from two nested post hoc
+  subsets. The 940 exclude exact matches on task, active configuration and edit. They
+  include 405 same-task edits under a different configuration. The other 535 have no
+  task–edit match. Keep the original selectors and the exact-match lookup with same-edit
+  and history fallback. For a future novelty claim, group descendants and exclude matching
+  examples across training, tuning and evaluation before scoring. A fresh root on a known
+  task permits repeated edits. Reserve unseen-task claims for §4F L3.
 
 #### P2 · Which decisions justify a paired fork?
 
@@ -984,6 +1038,16 @@ population. A metric ceiling is a mathematical limit. It does not show what a co
 Mark missing cost or unsupported fractions as unmeasured, never zero. Retain unfavorable, tied
 and unresolved results. Writer links each cell to its source, checks both B builds and the C excerpt,
 and leaves confirmation estimates blank until the bound release and verdict.
+
+For a standalone talk, lead each panel with a question and a one-sentence answer. For
+acceptances show the denominator and unknown severity. For search phase label the evidence
+gap until scoring is permitted. For D.3 show all tasks, both comparison policies and the
+adjusted result. Define task SD as the median over material edits of the SD of paired score
+differences (30 seeds per condition). It is a scale, distinct from the SE of the mean.
+Only for §4A, translate 0.20 task SD as $0.20\sigma_d$ in each task's units, multiplying
+by 100 for accuracy percentage points. The band concerns the equal-task contrast. Never
+apply it retrospectively to D.3. For synthetic decisions use the immediate rule as zero
+and distinguish theoretical opportunity, observable opportunity and realized gain.
 
 ## 5. Fixed-memory, variable-length sequence census
 
