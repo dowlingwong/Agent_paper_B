@@ -223,3 +223,5 @@ Required properties:
 - addenda 12 and 13: hash pins left as parameters, to be set to the final tip.
 
 Each copy keeps its attack's intent under the approved addendum 48 semantics. Then re-check Compute's fixes once they land.
+
+**Addendum 15, note at 21:15.** Compute's fixes for your addendum 14 blockers have landed: candidate `58b8a6fd7`, record 8f (`coord/compute` 59f03ccfe), with 94 tests passing on both Mac and Ada. After the D.3c item, re-check the self-referential authentication (it now needs an external runner seal) and the eligible-terminal allowlist. Run your new versioned attack files with the hash pins set to 58b8a6fd7. Give one verdict. The Coordinator publishes prediction revision 4 from Compute's addendum 50 quote only after your ACCEPT.
