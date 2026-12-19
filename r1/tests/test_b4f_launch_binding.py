@@ -679,13 +679,14 @@ def test_cross_arm_p_first_write_and_read_refused(tmp_path):
                      unit_root / "search" / k_cid / "x.jsonl"):
         with pytest.raises((AI.AuditIsolationError, CS.B4FConsumerError)):
             boundary.search_write(p_cid, intruder)
-    # §4F keeps the charged-only ledger fallback; D.3c refuses it.
+    # Addendum 30 item 4: §4F also refuses charged-only entries and requires
+    # uncapped actual spend, as D.3c does.
     guard = G.B4FBudgetGuard()
     rec = guard.reconcile_ledger([{
         "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
         "charged_gpu_h": 1.0}])
-    assert rec["reconciled"] is True
-    assert guard.accounting_spend_gpu_h == 1.0
+    assert rec["reconciled"] is False
+    assert G.ALLOW_CHARGED_FALLBACK is False
 
 
 def test_poll_interval_over_bound_rejected(tmp_path):
@@ -716,3 +717,114 @@ def test_poll_interval_over_bound_rejected(tmp_path):
             config, release_primary=lambda u, r: {"released": True},
             release_fallback=lambda u, r: {"released": True},
             arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+
+
+def test_accounting_missing_capped_actual_and_single_use_reconciliation(tmp_path):
+    calls, primary, fallback = _release_recorder()
+    guard = G.B4FBudgetGuard(
+        tmp_path / "budget.json", deadman_primary_release=primary,
+        deadman_fallback_release=fallback, require_reconciled_ledger=True)
+    missing = guard.reconcile_ledger([{
+        "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+        "charged_card_seconds": 3600.0}])
+    assert missing["reconciled"] is False
+    capped = guard.reconcile_ledger([{
+        "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+        "actual_card_seconds": 3600.0, "actual_capped": True}])
+    assert capped["reconciled"] is False
+    nested_capped = guard.reconcile_ledger([{
+        "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+        "actual_card_seconds": 3600.0,
+        "actual_spend": {"capped": True, "value": 3600.0}}])
+    assert nested_capped["reconciled"] is False
+    good = guard.reconcile_ledger([{
+        "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+        "actual_gpu_h": 1.0, "actual_card_seconds": 3600.0}])
+    assert good["reconciled"] is True and guard.accounting_spend_gpu_h == pytest.approx(1.0)
+    guard.state["stopped"] = False
+    active = guard.admit("digits_mlp__s11300001__a02", ["GPU-test-0001"], 1000.0)
+    assert active["unit_id"] == "digits_mlp__s11300001__a02"
+    # One reconciliation is consumed by one admission.
+    assert guard._reconciled_this_process is False
+    assert guard.can_admit()["admit"] is False
+    assert guard.can_admit()["reason"] == "ledger_unreconciled_or_ambiguous"
+    guard.settle("digits_mlp__s11300001__a02", actual_card_seconds=1.0)
+
+
+def test_restart_reload_needs_fresh_reconciliation_and_Q_counts(tmp_path):
+    state_path = tmp_path / "budget.json"
+    calls, primary, fallback = _release_recorder()
+    guard = G.B4FBudgetGuard(
+        state_path, deadman_primary_release=primary,
+        deadman_fallback_release=fallback, require_reconciled_ledger=True)
+    rec = guard.reconcile_ledger([{
+        "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+        "actual_gpu_h": 1.0}])
+    assert rec["reconciled"] is True
+    assert guard.can_admit()["admit"] is True
+    # Reload in a new process: the persisted reconciled flag is stale.
+    reloaded = G.B4FBudgetGuard(
+        state_path, deadman_primary_release=primary,
+        deadman_fallback_release=fallback, require_reconciled_ledger=True)
+    assert reloaded.state["ledger_reconciled"] is False
+    assert reloaded.can_admit()["reason"] == "ledger_unreconciled_or_ambiguous"
+    assert reloaded.reconcile_ledger([{
+        "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+        "actual_gpu_h": 1.0}])["reconciled"] is True
+    assert reloaded.can_admit()["admit"] is True
+    # Outstanding reservations Q count before admission: B = 260 - S - Q.
+    reloaded.reconcile_ledger([{
+        "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+        "actual_gpu_h": 257.0}])
+    reloaded.state["outstanding_reserved_gpu_h"] = 1.0
+    refused = reloaded.can_admit()
+    assert refused["admit"] is False
+    assert refused["reason"] == "insufficient_balance_for_U_max_R_H"
+    assert refused["Q_gpu_h"] == 1.0
+    assert refused["balance_gpu_h"] == pytest.approx(2.0)
+    reloaded.state["outstanding_reserved_gpu_h"] = 0.9
+    assert reloaded.can_admit()["admit"] is True
+
+
+def test_hard_scheduler_limit_and_unconfirmed_release_charge_bound(tmp_path):
+    assert G.SCHEDULER_HARD_LIMIT_S == G.UNIT_DEADLINE_CARD_SECONDS + G.RELEASE_RESERVE_CARD_SECONDS
+    assert G.SCHEDULER_HARD_LIMIT_S == 3660.0
+    assert G.CHARGE_BOUND_CARD_SECONDS == min(3660.0, G.SCHEDULER_HARD_LIMIT_S)
+    wrapper_mod = _load_tool("b4f_job_wrapper")
+    # The scheduler side hard limit is bound to U_max + 60 s and cannot be widened.
+    base_config = {
+        "unit_id": "digits_mlp__s11300001",
+        "attempt_id": "digits_mlp__s11300001__a01",
+        "host": "c03-001-175.gridka.de", "card": "GPU-test-0001",
+        "attempt_root": str(tmp_path / "attempt"), "launch_root": str(tmp_path),
+        "heartbeat_path": str(tmp_path / "heartbeat.json"),
+        "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
+        "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
+        "copy_host": "c03-001-175.gridka.de",
+        "copy_free_bytes": 20 * G.GIB, "copy_free_entries": 2_000_000,
+        "retained_bytes": 0, "retained_entries": 0,
+        "allowed_job_duration_s": G.SCHEDULER_HARD_LIMIT_S + 1.0,
+    }
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError):
+        wrapper_mod.B4FJobWrapper(
+            base_config, release_primary=lambda u, r: {"released": True},
+            release_fallback=lambda u, r: {"released": True},
+            arm_executor=lambda **kw: None)
+    # Until a release is confirmed the ledger charges the hard bound, not the
+    # last poll: min(U_max + 60 s, scheduler limit), independent of callbacks.
+    calls, primary, fallback = _release_recorder()
+    def stalled(unit_id, reason):
+        calls.append(("stalled", unit_id, reason))
+        return {"released": False, "stalled": True}
+    runner = _runner(tmp_path, release_primary=stalled, release_fallback=stalled)
+    runner.admit(**_admit_kwargs())
+    result = runner.settle(status="interrupted", actual_card_seconds=10.0)
+    assert result["released"] is False and result["settled"] is None
+    assert result["poller_alive"] is True
+    assert result["charge_bound_card_seconds"] == G.CHARGE_BOUND_CARD_SECONDS
+    assert result["ledger_charged_to_hard_bound_gpu_h"] == pytest.approx(3660.0 / 3600.0)
+    assert result["S_gpu_h"] >= 3660.0 / 3600.0
+    assert runner.budget.state["active"] is not None
+    assert runner.budget.deadman is not None and runner.budget.deadman.armed is True
+    assert runner.budget.accounting_spend_gpu_h == pytest.approx(3660.0 / 3600.0)
+    assert runner.budget.state["unconfirmed_charge_card_seconds"] == G.CHARGE_BOUND_CARD_SECONDS

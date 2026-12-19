@@ -109,6 +109,7 @@ class B4FUnitRunner:
             deadman_fallback_release=release_fallback,
             clock=self.clock,
             deadman_poll_interval_s=deadman_poll_interval_s,
+            require_reconciled_ledger=True,
         )
         self.admitted = False
         self.terminal: dict[str, Any] | None = None
@@ -164,9 +165,11 @@ class B4FUnitRunner:
         self.budget.persist_stop_before_release(self.unit_id, reason)
         release = self._bounded_release_unit(reason)
         if not release.get("released"):
+            bound = self.budget.mark_release_unconfirmed(self.unit_id, release)
             return {
                 "released": False, "settled": None,
                 "release_result": release,
+                "charge_bound": bound,
                 "poller_alive": bool(self.budget.deadman is not None
                                      and self.budget.deadman.armed),
                 "active": active,
@@ -487,9 +490,15 @@ class B4FUnitRunner:
                     self.budget.persist_stop_before_release(self.unit_id, status)
             release = self._bounded_release_unit(status)
             if not release.get("released"):
+                bound = self.budget.mark_release_unconfirmed(self.unit_id, release)
                 record = {"unit_id": self.unit_id, "status": status,
                           "released": False, "settled": None,
                           "release_result": release,
+                          "charge_bound": bound,
+                          "charge_bound_card_seconds": bound["charge_bound_card_seconds"],
+                          "scheduler_hard_limit_s": bound["scheduler_hard_limit_s"],
+                          "ledger_charged_to_hard_bound_gpu_h": bound["charge_bound_gpu_h"],
+                          "S_gpu_h": bound["S_gpu_h"],
                           "poller_alive": bool(self.budget.deadman is not None and
                                                self.budget.deadman.armed),
                           "scientific_outcome_assigned": False, "outcome": None}

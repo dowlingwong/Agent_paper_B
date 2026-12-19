@@ -153,6 +153,17 @@ class B4FJobWrapper:
             raise B4FLaunchBindingError(
                 "deadman_poll_interval_s must be finite and <= 1.0 s to keep the 60 s per-host bound")
         self.deadman_poll_interval_s = poll
+        # Addendum 30a: the scheduler-side hard limit does not depend on callbacks.
+        raw_sched_limit = launch_config.get("allowed_job_duration_s", G.SCHEDULER_HARD_LIMIT_S)
+        try:
+            sched_limit = float(raw_sched_limit)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise B4FLaunchBindingError("allowed_job_duration_s is invalid") from exc
+        if (not math.isfinite(sched_limit) or sched_limit <= 0.0
+                or sched_limit > G.SCHEDULER_HARD_LIMIT_S + 1e-9):
+            raise B4FLaunchBindingError(
+                "allowed_job_duration_s must be finite, positive and <= U_max + 60 s (3660 s)")
+        self.allowed_job_duration_s = sched_limit
         self.config = dict(launch_config)
         job_id = self.config.get("job_id")
         release_cfg = self.config.get("release") or {}
@@ -293,6 +304,8 @@ class B4FJobWrapper:
         _atomic_json(runner.attempt_root / "wrapper.json", {
             "schema": "b4f_job_wrapper_receipt/v1",
             "unit_id": cfg["unit_id"], "attempt_id": cfg["attempt_id"],
+            "allowed_job_duration_s": self.allowed_job_duration_s,
+            "scheduler_hard_limit_s": G.SCHEDULER_HARD_LIMIT_S,
             "job_key": cfg.get("job_key"), "job_id": cfg.get("job_id"),
             "heartbeats_written": self.heartbeats_written,
             "last_heartbeat": self.last_heartbeat,

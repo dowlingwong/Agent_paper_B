@@ -48,6 +48,16 @@ H_GPU_H = HELD_CARDS * RELEASE_BOUND_SECONDS / 3600.0
 ADMIT_RESERVE_GPU_H = U_MAX_GPU_H + R_GPU_H + H_GPU_H
 UNIT_DEADLINE_CARD_SECONDS = U_MAX_GPU_H * 3600.0
 RELEASE_RESERVE_CARD_SECONDS = H_GPU_H * 3600.0
+# Addendum 30a: a hard scheduler-side limit (allowed_job_duration/periodic_remove,
+# U_max + 60 s reserve, staging included) bounds the job even if every release
+# callback stalls; the charge while release is unconfirmed is min(U_max + 60 s,
+# the scheduler limit) with no dependence on callbacks.
+SCHEDULER_HARD_LIMIT_S = UNIT_DEADLINE_CARD_SECONDS + RELEASE_RESERVE_CARD_SECONDS
+CHARGE_BOUND_CARD_SECONDS = min(UNIT_DEADLINE_CARD_SECONDS + RELEASE_RESERVE_CARD_SECONDS,
+                                SCHEDULER_HARD_LIMIT_S)
+ALLOW_CHARGED_FALLBACK = False
+CAPPED_ACTUAL_MARKERS = ("actual_capped", "capped_actual", "actual_spend_capped",
+                         "actual_clamped", "capped_charge", "uncapped_actual_missing")
 TELEMETRY_MAX_GAP_S = 30.0
 FUTURE_SKEW_TOLERANCE_S = 2.0
 
@@ -268,6 +278,32 @@ class B4FStorageGuard:
                 "stop_reason": self.state["stop_reason"], "events": list(self.state["events"])}
 
 
+def _uncapped_actual_refusal(entries: Any) -> str | None:
+    """Refuse entries whose actual spend is missing, capped or marked clamped.
+
+    §4F addendum 30 item 4 requires uncapped actual spend for every accepted
+    ledger entry; a charged-only or capped entry cannot be counted as actual S.
+    """
+    for i, raw in enumerate(list(entries or [])):
+        if not isinstance(raw, Mapping):
+            continue
+        if raw.get("actual_gpu_h") is None and raw.get("actual_card_seconds") is None:
+            return f"ledger_entry_{i}_missing_uncapped_actual_spend"
+        if any(bool(raw.get(k)) for k in CAPPED_ACTUAL_MARKERS):
+            return f"ledger_entry_{i}_capped_actual_spend"
+        if raw.get("actual_is_uncapped") is False or raw.get("actual_uncapped") is False:
+            return f"ledger_entry_{i}_capped_actual_spend"
+        if str(raw.get("actual_spend_source") or "").casefold() in {
+                "clamped", "capped", "charge", "charged"}:
+            return f"ledger_entry_{i}_capped_actual_spend"
+        nested = raw.get("actual_spend")
+        if isinstance(nested, Mapping) and (
+                bool(nested.get("capped")) or bool(nested.get("clamped"))
+                or bool(nested.get("is_uncapped") is False)):
+            return f"ledger_entry_{i}_capped_actual_spend"
+    return None
+
+
 class B4FBudgetGuard:
     """§4F hard 260 GPU-h admission guard and held-card-second watchdog."""
 
@@ -275,7 +311,8 @@ class B4FBudgetGuard:
                  deadman_primary_release: Callable[[str, str], Any] | None = None,
                  deadman_fallback_release: Callable[[str, str], Any] | None = None,
                  clock: Callable[[], float] | None = None,
-                 deadman_poll_interval_s: float = 1.0):
+                 deadman_poll_interval_s: float = 1.0,
+                 require_reconciled_ledger: bool = False):
         self.state_path = Path(state_path) if state_path else None
         self.cap_gpu_h = float(cap_gpu_h)
         self.deadman_primary_release = deadman_primary_release
@@ -287,6 +324,8 @@ class B4FBudgetGuard:
                 or self.deadman_poll_interval_s > MAX_POLL_INTERVAL_S + 1e-9):
             raise ValueError(
                 "deadman_poll_interval_s must be finite and <= 1.0 s to keep the 60 s per-host bound")
+        self.require_reconciled_ledger = bool(require_reconciled_ledger)
+        self._reconciled_this_process = False
         self.deadman: DeadmanLeaseRelease | None = None
         self.state: dict[str, Any] = {
             "schema": BUDGET_SCHEMA,
@@ -294,9 +333,11 @@ class B4FBudgetGuard:
             "spent_card_seconds": 0.0,
             "actual_spent_card_seconds": 0.0,
             "reconciled_actual_card_seconds": 0.0,
-            "ledger_reconciled": True,
+            "ledger_reconciled": not self.require_reconciled_ledger,
+            "require_reconciled_ledger": self.require_reconciled_ledger,
             "ledger_reconciliation": None,
             "uncertain_card_seconds": 0.0,
+            "unconfirmed_charge_card_seconds": 0.0,
             "outstanding_reserved_gpu_h": 0.0,
             "stopped": False,
             "stop_reason": None,
@@ -311,6 +352,9 @@ class B4FBudgetGuard:
                 "admit_reserve_gpu_h": ADMIT_RESERVE_GPU_H,
                 "unit_deadline_card_seconds": UNIT_DEADLINE_CARD_SECONDS,
                 "release_reserve_card_seconds": RELEASE_RESERVE_CARD_SECONDS,
+                "scheduler_hard_limit_s": SCHEDULER_HARD_LIMIT_S,
+                "charge_bound_card_seconds": CHARGE_BOUND_CARD_SECONDS,
+                "allow_charged_fallback": ALLOW_CHARGED_FALLBACK,
                 "release_bound_seconds": RELEASE_BOUND_SECONDS,
                 "detection_latency_s": DETECTION_LATENCY_S,
                 "max_poll_interval_s": MAX_POLL_INTERVAL_S,
@@ -322,9 +366,16 @@ class B4FBudgetGuard:
             if loaded.get("schema") != BUDGET_SCHEMA:
                 raise ValueError("budget state schema differs")
             loaded.setdefault("reconciled_actual_card_seconds", 0.0)
-            loaded.setdefault("ledger_reconciled", True)
+            loaded.setdefault("ledger_reconciled", not self.require_reconciled_ledger)
             loaded.setdefault("ledger_reconciliation", None)
             loaded.setdefault("ledger_entries", [])
+            loaded.setdefault("unconfirmed_charge_card_seconds", 0.0)
+            loaded.setdefault("require_reconciled_ledger", self.require_reconciled_ledger)
+            loaded["require_reconciled_ledger"] = self.require_reconciled_ledger
+            if self.require_reconciled_ledger:
+                # A persisted reconciled flag from an earlier process is stale:
+                # require a fresh reconciliation before any admission.
+                loaded["ledger_reconciled"] = False
             self.state = loaded
 
     @property
@@ -339,7 +390,8 @@ class B4FBudgetGuard:
     def accounting_spend_gpu_h(self) -> float:
         """S = cumulative uncapped actual spend across all attempt directories."""
         reconciled = float(self.state.get("reconciled_actual_card_seconds", 0.0)) / 3600.0
-        return max(self.spent_gpu_h, self.actual_spent_gpu_h, reconciled)
+        unconfirmed = float(self.state.get("unconfirmed_charge_card_seconds", 0.0)) / 3600.0
+        return max(self.spent_gpu_h, self.actual_spent_gpu_h, reconciled, unconfirmed)
 
     @property
     def admission_balance_gpu_h(self) -> float:
@@ -374,12 +426,15 @@ class B4FBudgetGuard:
                          tolerance_gpu_h: float = 1e-6) -> dict[str, Any]:
         """Reconcile cumulative S from all durable attempt records."""
         entries = list(attempt_entries or [])
+        capped_error = _uncapped_actual_refusal(entries) if not error else None
         result = BG.reconcile_ledger_entries(
-            entries, allow_empty=True, scheduler_actual_gpu_h=scheduler_actual_gpu_h,
-            error=error, tolerance_gpu_h=tolerance_gpu_h)
+            entries, allow_empty=True, allow_charged_fallback=ALLOW_CHARGED_FALLBACK,
+            scheduler_actual_gpu_h=scheduler_actual_gpu_h,
+            error=error or capped_error, tolerance_gpu_h=tolerance_gpu_h)
         if not result["reconciled"]:
             reason = result["reason"]
             total_gpu_h = result["reconciled_actual_gpu_h"]
+            self._reconciled_this_process = False
             self.state["ledger_reconciled"] = False
             self.state["ledger_reconciliation"] = {
                 "at": _now_iso(), "reconciled": False, "reason": reason,
@@ -391,6 +446,7 @@ class B4FBudgetGuard:
         total_card_seconds = result["total_card_seconds"]
         total_gpu_h = result["reconciled_actual_gpu_h"]
         self.state["ledger_reconciled"] = True
+        self._reconciled_this_process = True
         self.state["reconciled_actual_card_seconds"] = total_card_seconds
         self.state["ledger_entries"] = [dict(e) for e in entries]
         self.state["ledger_reconciliation"] = {
@@ -470,7 +526,11 @@ class B4FBudgetGuard:
             reserve_gpu_h=ADMIT_RESERVE_GPU_H,
             stopped=bool(self.state["stopped"]),
             stop_reason=self.state.get("stop_reason"),
-            ledger_reconciled=bool(self.state.get("ledger_reconciled", True)),
+            ledger_reconciled=(
+                bool(self.state.get("ledger_reconciled",
+                                    not self.require_reconciled_ledger))
+                and (not self.require_reconciled_ledger
+                     or self._reconciled_this_process)),
             ledger_detail=detail,
             primary_release_present=self.deadman_primary_release is not None,
             fallback_release_present=self.deadman_fallback_release is not None,
@@ -498,6 +558,10 @@ class B4FBudgetGuard:
         }
         self.state["active"] = active
         self.state["outstanding_reserved_gpu_h"] = U_MAX_GPU_H
+        # One reconciliation is consumed by one admission (addendum 15 item 2);
+        # the next admission needs a fresh reconciliation in this process.
+        self._reconciled_this_process = False
+        self.state["ledger_reconciled"] = not self.require_reconciled_ledger
         now_float = float(now)
         clock_offset = self.clock() - now_float
 
@@ -526,6 +590,33 @@ class B4FBudgetGuard:
                     reserved_gpu_h=U_MAX_GPU_H, held_cards=list(held_cards),
                     acquired_at=now_float, deadman_started=True)
         return dict(active)
+
+    def mark_release_unconfirmed(self, unit_id: str, release_result: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """Charge the active unit up to the callback-independent hard bound.
+
+        Until a release is confirmed the ledger charges min(U_max + 60 s, the
+        scheduler limit), not only up to the last poll.  The poller and active
+        state stay alive; no scientific outcome is assigned.
+        """
+        bound = float(CHARGE_BOUND_CARD_SECONDS)
+        active = self.state.get("active")
+        if active is not None and str(active.get("unit_id")) == str(unit_id):
+            active["release_unconfirmed"] = True
+            active["charge_bound_card_seconds"] = bound
+            active["scheduler_hard_limit_s"] = SCHEDULER_HARD_LIMIT_S
+        self.state["unconfirmed_charge_card_seconds"] = max(
+            float(self.state.get("unconfirmed_charge_card_seconds", 0.0)), bound)
+        self._event("release_unconfirmed_charge_bound", unit_id=unit_id,
+                    charge_bound_card_seconds=bound,
+                    scheduler_hard_limit_s=SCHEDULER_HARD_LIMIT_S,
+                    callback_independent=True,
+                    S_gpu_h=self.accounting_spend_gpu_h,
+                    release_result=dict(release_result or {}))
+        return {"unit_id": unit_id, "charge_bound_card_seconds": bound,
+                "charge_bound_gpu_h": bound / 3600.0,
+                "scheduler_hard_limit_s": SCHEDULER_HARD_LIMIT_S,
+                "callback_independent": True,
+                "S_gpu_h": self.accounting_spend_gpu_h}
 
     def observe(self, now: float, *, observed_card_seconds: float | None = None,
                 last_telemetry_at: float | None = None) -> dict[str, Any]:
@@ -724,14 +815,14 @@ class B4FBudgetGuard:
             raise ValueError("unit is not active")
         actual = _as_finite_float(actual_card_seconds) if actual_card_seconds is not None else None
         base_uncertain = (bool(active.get("deadline_triggered")) or bool(active.get("uncertain"))
+                          or bool(active.get("release_unconfirmed"))
                           or actual is None or actual < 0.0)
         if base_uncertain:
-            charged = max(float(active["observed_card_seconds"]),
-                          UNIT_DEADLINE_CARD_SECONDS + RELEASE_RESERVE_CARD_SECONDS)
+            charged = max(float(active["observed_card_seconds"]), CHARGE_BOUND_CARD_SECONDS)
         else:
             charged = actual
         if not math.isfinite(charged) or charged < 0.0:
-            charged = UNIT_DEADLINE_CARD_SECONDS + RELEASE_RESERVE_CARD_SECONDS
+            charged = CHARGE_BOUND_CARD_SECONDS
             base_uncertain = True
         available_card_seconds = max(0.0, (self.cap_gpu_h - self.spent_gpu_h) * 3600.0)
         overrun = charged > available_card_seconds + 1e-6
@@ -763,6 +854,7 @@ class B4FBudgetGuard:
         self.state["actual_spent_card_seconds"] = float(
             self.state.get("actual_spent_card_seconds", 0.0)) + requested_card_seconds
         self.state["outstanding_reserved_gpu_h"] = 0.0
+        self.state["unconfirmed_charge_card_seconds"] = 0.0
         self.state["active"] = None
         if self.deadman is not None:
             self.deadman.stop()
