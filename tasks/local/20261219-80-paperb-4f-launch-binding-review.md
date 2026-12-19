@@ -34,3 +34,25 @@ Report them as one combined list.
 **Also answer.** State whether the remaining duplication should become one canonical module now, like `d3c_audit_isolation.py` (f7468b4f), or whether a shared attack suite run against both implementations is enough. Give one recommendation with reasons; do not survey options.
 
 **List every remaining blocker at once.** This review feeds the §4F Science resubmission. Verdict: ACCEPT / ACCEPT WITH MINORS / NOT ACCEPT, with file:line. Mac CPU only; no launch, lease, campaign, refit, audit, model or protected read; do not edit Compute's production files.
+
+## Addendum 2 · 12:06 CET 19 Dec 2026 · one joint re-check of compute -81 on both branches
+
+This also closes -79; there is no separate -79 addendum. Compute -81 (`coord/compute` c2957a962) adds one canonical module, `r1/c3/bc_lease_guard.py`, SHA-256 `b370ee61…`. The Coordinator verified it is byte-identical on both tips:
+- §4F `compute-20261219-75-b4f-launch-binding` @ **84184b737**;
+- D.3c `compute-20261219-76-d3c-budget` @ **1279acb35**.
+
+`d3c_audit_isolation.py` stays f7468b4f on both.
+
+**Review once, covering both tips:**
+1. **The 9 joint blockers**, §4F-1..4 and D3C-1..5, on the changed paths only.
+2. **Compute's 8 semantic decisions** (report §"Semantic decisions"). Rule explicitly on two of them:
+   - **Decision 2, `bound_includes_poll`.** Confirm that the §4F worst case, detection + poll + release, is ≤ 60 s per host with its 55 s release, and that the D.3c figure (5 + 1 + 54) is likewise ≤ 60 s.
+   - **Decision 5, empty attempt roots counted as S = 0 for a §4F first attempt.** Confirm this cannot hide spend.
+3. **Compute's edits to your old attack files:**
+   - callbacks-only helper edits in `test_d3c_budget_isolation_attack.py` and `test_d3c_revision4_attack.py`;
+   - one assertion flipped in `test_d3c_revision6_attack.py` (both channels stalled: `released` True → False).
+
+   Accept them, or replace them on your review branch; the guard must not be weakened.
+4. **Your two joint files.** Run them unchanged on both tips: `6d970bc3…` and `26b2fafa…`.
+
+List every remaining blocker at once. The verdict covers both stages: ACCEPT / ACCEPT WITH MINORS / NOT ACCEPT, with file:line. Mac CPU only; no launch or protected read; do not edit Compute's production files.
