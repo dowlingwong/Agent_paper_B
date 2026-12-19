@@ -1,0 +1,873 @@
+{
+  "schema": "b4f-qualification-r2",
+  "task": "compute/20261219-75 addenda 44 and 46",
+  "status": "HELD · Science r1 REVISE · proposal only",
+  "queue": "84b3458c9c99bdbbf20247b6893815a4d1647695",
+  "parent": "d058090f1728d3726c08038080d7686b64f5348b",
+  "ruling_sha256": "2b27d93d9994875eb57dab557fe6af19a286416b37f426644e39e5c0b3d42a51",
+  "scope": {
+    "audit_fits": {
+      "fits_per_start": 50,
+      "placement": "cleared CPU audit lane (deepthought or bound cleared CPU host); no GPU; separate 48 CPU-h ledger",
+      "starts": 4,
+      "total": 200
+    },
+    "campaigns_total": 16,
+    "job_packing": "one serial A100 job per four-arm start; four campaigns K/P/L/X per job in the pinned arm order; concurrency=1 A100 job; max_retries=0; one attempt per job; no resume and no automatic retry",
+    "jobs_total": 4,
+    "matched_resets": "fresh per-arm state/directories per campaign; standard proposer/state reset contract; same cleared start configuration for all four arms of a start",
+    "option": "A (Science cost-qualification r3 item 1)",
+    "starts": [
+      {
+        "arm_order": [
+          "K",
+          "P",
+          "L",
+          "X"
+        ],
+        "audit_seeds": [
+          6811,
+          6812,
+          6813,
+          6814,
+          6815,
+          6816,
+          6817,
+          6818,
+          6819,
+          6820
+        ],
+        "start_id": "digits_mlp__s6212",
+        "start_seed": 6212,
+        "task": "digits_mlp"
+      },
+      {
+        "arm_order": [
+          "P",
+          "L",
+          "X",
+          "K"
+        ],
+        "audit_seeds": [
+          6801,
+          6802,
+          6803,
+          6804,
+          6805,
+          6806,
+          6807,
+          6808,
+          6809,
+          6810
+        ],
+        "start_id": "tabular_mlp__s6211",
+        "start_seed": 6211,
+        "task": "tabular_mlp"
+      },
+      {
+        "arm_order": [
+          "L",
+          "X",
+          "K",
+          "P"
+        ],
+        "audit_seeds": [
+          6791,
+          6792,
+          6793,
+          6794,
+          6795,
+          6796,
+          6797,
+          6798,
+          6799,
+          6800
+        ],
+        "start_id": "openml_climate__s6210",
+        "start_seed": 6210,
+        "task": "openml_climate"
+      },
+      {
+        "arm_order": [
+          "X",
+          "K",
+          "P",
+          "L"
+        ],
+        "audit_seeds": [
+          6831,
+          6832,
+          6833,
+          6834,
+          6835,
+          6836,
+          6837,
+          6838,
+          6839,
+          6840
+        ],
+        "start_id": "openml_credit_approval__s6214",
+        "start_seed": 6214,
+        "task": "openml_credit_approval"
+      }
+    ],
+    "starts_count": 4,
+    "type": "timing-only real-path cost qualification for §4F; cleared non-study development inputs only; no scientific outcome, contrast or claim is read or reported; raw outputs retained, sealed and not used as evidence"
+  },
+  "deployment": {
+    "accepted_base_commit": "d008d6b11eab155afb892293655519734c19b988",
+    "active_commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "branch": "compute-20261219-75-b4f-launch-binding",
+    "canonical_modules": {
+      "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+      "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
+    },
+    "cleared_inputs": {
+      "no_study_or_protected_data": "no §4F study start/audit seeds (11,300,001-11,300,364 / 11,400,001-11,403,640), no §4A pilot/confirmation blocks, no test/evaluation labels, no §4A/§4B files",
+      "note": "exact host staging paths must be verified and recorded read-only at live admission; no protected read",
+      "selected_starts": "the four released development starts in starts[]; 11 released rows each in cited records",
+      "source_records": {
+        "d3a_g7_20261201_r1_d3_outcome_v2.json": {
+          "bytes": 1199818,
+          "sha256": "85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0"
+        },
+        "d3b_final_20261210_r1_d3_outcome_v2.json": {
+          "bytes": 345821,
+          "sha256": "81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5"
+        },
+        "hpo_ref_final_20261211_outcome_table.json": {
+          "bytes": 375698,
+          "sha256": "cdd4f29fa3920dc66a1f603e42284b1ca934eb433504031db99f72def0d6e4bc"
+        },
+        "qualification_seed_check.json": {
+          "bytes": 10063,
+          "sha256": "178542b6d5bc5a96532e4419f36ab03617b441a5ab01522cdb24283a8f0aa25f"
+        },
+        "workload_maxima_all_tasks.json": {
+          "bytes": 2069,
+          "sha256": "d5ada2940f78d8d99e7f05db1d05236b1d107659a0a094471de22425486cb080"
+        }
+      }
+    },
+    "code_hashes": {
+      "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
+      "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
+      "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
+      "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
+      "r1/c3/b4f_executor.py": "1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d",
+      "r1/c3/b4f_guards.py": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263",
+      "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
+      "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
+      "r1/c3/b4f_runner.py": "b5cbe9aecbc167e7bb64c0164a62cc2420b41e3c4f9ddda87aac93badeded5cc",
+      "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+      "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+      "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
+      "r1/tests/test_b4f_contracts.py": "9ff84842f9dd5ad9f78896166015e2059f9b37a1382f3c73be049cc5a1622f58",
+      "r1/tests/test_b4f_executor.py": "1f52159719c71f599fc4aea87ff31eed16a190393d30da2779d3d48c70156ba7",
+      "r1/tests/test_b4f_launch_binding.py": "55c2562aff80a3be7370f2eb830e3ae114fa33532a9b58c1396450912e66ba1e",
+      "r1/tests/test_b4f_launch_binding_attack.py": "78f8717ed914b380d940deca56972d1aa387eb9f8833bbbc1754d73f947b55da",
+      "r1/tests/test_b4f_launch_binding_joint_attack.py": "6d970bc3f8dd9f21dc5579ae9513ecfb45c6e496e91def6f82fd028a6418416d",
+      "r1/tests/test_bc_lease_guard.py": "2cc617ac57069a085f2503d9c90c3bb8c98e3ec6724535ad4193599157bca1f7",
+      "tools/b4f_job_wrapper.py": "d0ae4a470d1840f3d2a5fcb5037f0728c0d526c197a240e671480c782a4f7491",
+      "tools/b4f_submit_deadman.py": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419"
+    },
+    "configuration": {
+      "bundle_v3": {
+        "members": 3871,
+        "path": "/tmp/pbc-75-check-WePzKD/bundle-v3/support.tar",
+        "sha256": "39369bf03a4c28254bb5204f7194bdfbdddb73d2a0a9e20b317647b6ef20f159",
+        "source": "coord/infra 18959959d / reports/20261219-16-a100-repair.md; addendum 13"
+      },
+      "configuration_id": "b4f-a100-c03-001-175-r4",
+      "fixture_sha256": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+      "gpu_memory_total_mib": 40960,
+      "gpu_model": "NVIDIA A100-PCIE-40GB",
+      "host": "c03-001-175.gridka.de",
+      "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+      "llama_cpp": {
+        "binary_path": "/opt/r1/llama/bin/llama-server",
+        "binary_sha256": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e",
+        "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+        "libggml_cuda_sha256": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "version": "0.7.0-dev (build 11669, commit 620d2225c)"
+      },
+      "models": {
+        "gemma_gguf": {
+          "file": "google_gemma-4-31B-it-Q4_K_M.gguf",
+          "sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+          "size_bytes": 19598489952,
+          "source_path": "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf"
+        },
+        "qwen_base": {
+          "file_count": 13,
+          "files": {
+            ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+            "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+            "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+            "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+            "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+            "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+            "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+            "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+            "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+            "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+            "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+            "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+            "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+          },
+          "source_path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base"
+        },
+        "total_files": 14
+      },
+      "sidecar_service": {
+        "argv_r4_example": [
+          "/opt/r1/envs/trackp/bin/python3",
+          "-I",
+          "-B",
+          "/var/lib/condor/execute/dir_1575542/sidecar_qual.py",
+          "/var/lib/condor/execute/dir_1575542",
+          "18098",
+          "/var/lib/condor/execute/dir_1575542/receipt/placement_ab.json"
+        ],
+        "argv_template": [
+          "/opt/r1/envs/trackp/bin/python3",
+          "-I",
+          "-B",
+          "<staged_bundle_root>/sidecar_qual.py",
+          "<job_workdir>",
+          "18098",
+          "<placement_json>"
+        ],
+        "base_model": "<staged_model_root>/qwen3.5-4b-base",
+        "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+        "fixed_ports": [
+          18098
+        ],
+        "interpreter": "/opt/r1/envs/trackp/bin/python3",
+        "script": "<staged_bundle_root>/sidecar_qual.py",
+        "script_sha256": "fb5d73675cc1dabe60bc95335e6b832392558e0d75110f237d2ec0dd20d6aa39",
+        "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+      },
+      "slot": "slot1@c03-001-175.gridka.de"
+    },
+    "executors": {
+      "arm_executor": "r1.c3.b4f_executor:arm_executor",
+      "audit_environment_probe": "r1.c3.b4f_executor:production_audit_environment_probe",
+      "audit_executor": "r1.c3.b4f_executor:audit_executor",
+      "audit_runner": "r1.c3.b4f_executor:production_audit_runner",
+      "pinned_at_binding": true
+    },
+    "harness": {
+      "commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+      "note": "pinned released harness checkout used by the executor (harness_pin 9bb416805)",
+      "sha256": "c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc"
+    },
+    "live_pre_admission_checks": [
+      "pause/holder/authority; exact code and stage-inputs hashes; live HTCondor identity/queue; GPU UUID/identity/memory and no foreign process on lease; configured image/binary/model/bundle/fixture hashes inside job; cleared development input paths and hashes; fresh output dir; storage free bytes/entries on output and copy volumes; attempt ledger and remaining allowances; required pre-run bound verification receipts"
+    ],
+    "local_code_base": "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670",
+    "stage_inputs": {
+      "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
+      "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
+      "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
+    }
+  },
+  "workload": {
+    "selected_11_rows_each": true,
+    "selected_maxima_match_addendum_36": true,
+    "source_files": {
+      "d3a_g7_20261201_r1_d3_outcome_v2.json": {
+        "bytes": 1199818,
+        "sha256": "85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0"
+      },
+      "d3b_final_20261210_r1_d3_outcome_v2.json": {
+        "bytes": 345821,
+        "sha256": "81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5"
+      },
+      "hpo_ref_final_20261211_outcome_table.json": {
+        "bytes": 375698,
+        "sha256": "cdd4f29fa3920dc66a1f603e42284b1ca934eb433504031db99f72def0d6e4bc"
+      },
+      "qualification_seed_check.json": {
+        "bytes": 10063,
+        "sha256": "178542b6d5bc5a96532e4419f36ab03617b441a5ab01522cdb24283a8f0aa25f"
+      },
+      "workload_maxima_all_tasks.json": {
+        "bytes": 2069,
+        "sha256": "d5ada2940f78d8d99e7f05db1d05236b1d107659a0a094471de22425486cb080"
+      }
+    },
+    "status": "PASS",
+    "verification_record": {
+      "path": "reports/20261219-75-addendum-42/workload_verification.json",
+      "sha256": "27158d2e42f538b942740e5a93f311fdc4bde04bbcadb5dcca13ea2d80c8f463"
+    }
+  },
+  "sources": {
+    "d3a_g7_20261201_r1_d3_outcome_v2.json": {
+      "sha256": "85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0",
+      "matches": [
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    "d3b_final_20261210_r1_d3_outcome_v2.json": {
+      "sha256": "81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5",
+      "matches": [
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "scan": {
+    "a4_forbidden_blocks": {
+      "a4_confirmation_audits": [
+        11200561,
+        11204830
+      ],
+      "a4_confirmation_starts": [
+        11100001,
+        11100427
+      ],
+      "a4_pilot_audits": [
+        11200001,
+        11200560
+      ],
+      "a4_pilot_starts": [
+        11000001,
+        11000056
+      ]
+    },
+    "collision_counts": {
+      "audits:D3 declared audit": 40,
+      "audits:Paper C registry/extension: claim:esyn_rng_root:recorded": 40,
+      "starts:D3 declared instance": 4,
+      "starts:Paper C registry/extension: claim:esyn_rng_root:recorded": 4
+    },
+    "full_collision_check": "FAIL",
+    "full_collision_check_error": "seed collision with published registries or §4A blocks: ['D3 declared audit', 'D3 declared instance', 'Paper C registry/extension: claim:esyn_rng_root:recorded']",
+    "option": "A",
+    "production_reserved": {
+      "audit_block": [
+        11400001,
+        11403640
+      ],
+      "audit_overlap": [],
+      "start_block": [
+        11300001,
+        11300364
+      ],
+      "start_overlap": []
+    },
+    "published_registry_collisions": [
+      {
+        "block": "starts",
+        "registry": "D3 declared instance",
+        "seed": 6212
+      },
+      {
+        "block": "starts",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6212
+      },
+      {
+        "block": "starts",
+        "registry": "D3 declared instance",
+        "seed": 6211
+      },
+      {
+        "block": "starts",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6211
+      },
+      {
+        "block": "starts",
+        "registry": "D3 declared instance",
+        "seed": 6210
+      },
+      {
+        "block": "starts",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6210
+      },
+      {
+        "block": "starts",
+        "registry": "D3 declared instance",
+        "seed": 6214
+      },
+      {
+        "block": "starts",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6214
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6811
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6811
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6812
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6812
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6813
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6813
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6814
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6814
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6815
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6815
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6816
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6816
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6817
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6817
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6818
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6818
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6819
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6819
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6820
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6820
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6801
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6801
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6802
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6802
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6803
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6803
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6804
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6804
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6805
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6805
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6806
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6806
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6807
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6807
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6808
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6808
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6809
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6809
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6810
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6810
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6791
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6791
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6792
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6792
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6793
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6793
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6794
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6794
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6795
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6795
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6796
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6796
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6797
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6797
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6798
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6798
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6799
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6799
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6800
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6800
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6831
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6831
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6832
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6832
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6833
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6833
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6834
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6834
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6835
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6835
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6836
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6836
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6837
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6837
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6838
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6838
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6839
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6839
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6840
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6840
+      }
+    ],
+    "registry_count": 110,
+    "schema": "b4f_qualification_seed_check/v1"
+  },
+  "checker_sha256": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
+  "ledger": [
+    {
+      "start": "rehearsal",
+      "spent_before_s": 3024,
+      "outstanding_before_s": 0,
+      "reserve_s": 120,
+      "headroom_s": "22581.6"
+    },
+    {
+      "start": "digits_mlp__s6212",
+      "spent_before_s": 3144,
+      "outstanding_before_s": 0,
+      "reserve_s": 5640,
+      "headroom_s": "16941.6"
+    },
+    {
+      "start": "tabular_mlp__s6211",
+      "spent_before_s": 8784,
+      "outstanding_before_s": 0,
+      "reserve_s": 5640,
+      "headroom_s": "11301.6"
+    },
+    {
+      "start": "openml_climate__s6210",
+      "spent_before_s": 14424,
+      "outstanding_before_s": 0,
+      "reserve_s": 5640,
+      "headroom_s": "5661.6"
+    },
+    {
+      "start": "openml_credit_approval__s6214",
+      "spent_before_s": 20064,
+      "outstanding_before_s": 0,
+      "reserve_s": 5640,
+      "headroom_s": "21.6"
+    }
+  ],
+  "proposed": {
+    "cap_gpu_h": "7.146",
+    "ceiling_s": 5675,
+    "deadline_s": 5615,
+    "reservation_s": 5640,
+    "rehearsal_s": 120,
+    "extra_retry_reserve_s": 0
+  },
+  "floors": {
+    "controller_ledger_copy_hash_s": 14.6709575,
+    "manager_llm_serving_s": 1060.82430550875,
+    "shared_overhead_once_per_start_s": 390.4028234890284,
+    "sidecar_forecast_and_refit_load_KP_s": 112.39092852630387,
+    "sidecar_forecast_and_refit_load_LX_s": 0.0,
+    "worker_training_verification_s": 174.37001648545265
+  },
+  "rules": {
+    "Fixed engineering fixtures": "Use only the four ordered rows below. Keep one serial A100 job per start, fresh matched resets per arm, 16 campaigns and 200 CPU audit fits. One attempt each, no retry or resume. Limit each campaign to 20 worker runs, 80 manager calls and 80 sidecar forecasts. Keep the r1 deployment and workload identities in the companion JSON. No outcome, metric or contrast access.\n\nThe released D3a and D3b records match each task, instance and ordered audit list in 7 and 2 rows respectively. Import only the 44 integer IDs. Recomputed 110 registries at 2abadb886. The unchanged production checker still fails. Preserve add. 42 qualification_seed_check.json (178542b6d5bc5a96532e4419f36ab03617b441a5ab01522cdb24283a8f0aa25f). The JSON enumerates every match. Four instances and forty audits each hit their own D3 set and the Paper C esyn_rng_root recorded range [0,10000). No §4A pilot or confirmation or §4F production intersection. Registry declarations only were used for Paper C. The fixture manifest draws no Paper C data, generator, checkpoint, RNG state or output. Before use compare the exact collision multiset and all exclusions again, attest an isolated empty namespace and a digest allowlist of B development inputs, reject aliases, mounts or restored state linking Paper C. Any other hit, replay prohibition or missing proof stops reuse. Replacement requires fresh workload verification.",
+    "Qualification guard amendment · proposed only": "Owner decision add. 46 at a1636b34b2dc6794da228c334e74dc0dba670e2b supersedes add. 44 budget terms. Approved engineering total 7.146 GPU-h = 25,725.6 card-seconds including 3,024 s prior spend. Preserve production 260 GPU-h, refit 2 GPU-h and CPU 48 h. No code change. The 5,675 s ceiling alone leaves 1.6 s for rehearsal. Current 60 s scheduler cadence plus any positive teardown exceeds that ceiling at 5,615 productive seconds. No demonstrated fit.\n\nPropose a strictly tighter enforceable reservation. Let T=5615 for qualification and 95 for rehearsal, from first card acquisition including staging. Require allowed_job_duration=T and periodic_hold=(JobStatus == 2 && (CurrentTime - JobCurrentStartDate) >= T), plus hold on any eviction before rematch. Require actual maximum scheduler evaluation gap 5 s including load, independent absolute submit-host hold every 1 s from deadline regardless of heartbeat, and 1 s in-job poll. A job expression cannot set pool cadence. Verify scheduler policy and effective start clock before admission. Do not change host settings. Require an independent hard path if either callback stalls.\n\nReserve ceil(T+5+L+E) with fixed upper allocations L=18 s for enforcement through confirmed GPU release and E=2 s for clock error, acquisition offset and billing rounding combined. Thus reserve T+25, never reduce on an observed fast sample. L and E are acceptance criteria, not measurements. The 35 s gap to 5675 is not spendable. Require guaranteed bounds including worst phase, failure modes, timer resolution and load before relying on them. If unverified, the arithmetic fits only hypothetically and all starts remain held.\n\nRequest explicit qualification-only replacement of the 1 GPU-h start guard with U=T/3600 GPU-h, H=25/3600 and R=0 (no retry). Keep exact integer seconds in comparisons. The extra 1 h production reserve would block job four. Bind profile, class, key, stage, attempt and allowance digest across PLAN, manifests, budget, JDL and live ClassAd, wrapper, both watchdogs, launch validator, durable receipts and reconciliation. Reject stale 3599/3600/3660 or mixed profiles. Rehash and retest before use.\n\nAt 2abadb886 the amendment touches\n\n- r1/c3/b4f_guards.py:37–69,151–175,345–383. Set unit deadline T, reserve 25, hard limit and charge T+25, scheduler limit T. Replace observed 0.804 with the verified envelope. Use detection 5, release 20 including poll, callback window 19 total. Retain independent scheduler enforcement.\n- Same file lines 406–481,532–646,720–795,849–890. Bind cap, projected defaults, reserve and balance, active and outstanding fields, uncertainty fallback, stop threshold, unconfirmed charge, actual and reconciled events. Hold T+25 once, even across restart, until release and billing are confirmed. Count any excess immediately and stop. No capped actuals.\n- r1/c3/b4f_runner.py:831,865,896 passes matching projection to admission and acquisition. tools/b4f_job_wrapper.py:132–177,193–200,343–346 validates exact profile, timers and receipt. tools/b4f_submit_deadman.py:59–65,86–116,168–226,241–251 needs absolute hold independent of heartbeat and callback progress, tightened timeouts and cadence. Bind external submit policy and recovery ledger to these values. No existing receipt proves this profile.\n\nSerial worst case in card-seconds, outstanding zero before each admission. Require cap minus settled minus outstanding ≥ new reservation and previous release confirmed.\n\n| Job | Settled before | New liability | Headroom after reservation |\n|---|---:|---:|---:|\n| Rehearsal | 3024 | 120 | 22581.6 |\n| Digits | 3144 | 5640 | 16941.6 |\n| Tabular | 8784 | 5640 | 11301.6 |\n| Climate | 14424 | 5640 | 5661.6 |\n| Credit | 20064 | 5640 | 21.6 |\n\nMaximum 25,704 s = 7.14 GPU-h. No second rehearsal. Owner decisions still needed for the start and reserve amendment, any host policy change needed to guarantee cadence, and any departure from existing hardware, spending or storage rules. No exception requested for storage. Wait for relay closure and admission. No Linger or hardware switch. Science must accept short-bound transfer and the exact protocol. Coordinator must verify technical evidence, publish PLAN and release the exact operation.",
+    "Rehearsal and staging held": "No submission. Require explicit release of one 120 s reservation inside 7.146. Mac or TASL-7 could simulate clocks, callback stalls, ledger recovery and corrupted partial copies with zero DeepThought bytes. Neither proves slot release, schedd behavior or billing. No host change.\n\nAfter clearance use a disposable non-study job with the exact production-relevant slot, profile and transfer policy. Check scheduler, history, sessions, journal, attempts and reports for the stable key before recording intent and then submitted ID. Disable retries, automatic release and second execution. Spool with ON_EXIT_OR_EVICT and a single-use token. Use one A100 and no study inputs. Stall both release callbacks until termination. Record scheduler event times and independent monotonic GPU/process samples, bracket clock offsets, compute upper latency as latest confirmed release minus earliest hold evaluation plus timing uncertainty, round upward to whole seconds and compare to 18. Verify billing against the acquisition interval and E separately. Any unresolved timing blocks transfer to the long job. Timestamp acquisition, watchdog, scheduler evaluation, hold, eviction, process disappearance, GPU UUID release, return to available slot and final billed history. Include clock skew, polling and billing granularity. Require independently bounded release and billed duration ≤120 s (qualification ≤5640 s) even at worst phase. A single observed latency cannot certify a maximum.\n\nWrite known partial files and signed lengths and hashes before the stall. Capture the hold-induced eviction in that same job. Prevent requeue on eviction, retrieve while held into an empty sink, compare every byte count and SHA-256 to producer receipts before authorized removal. Verify hashes again afterwards, one start and no replay in history. Keep sealed evidence and outstanding liability on uncertainty.\n\nBoth DeepThought hosts remain closed to writes. Add. 43 measured historical input transfer 29,162,928,357 B. Spool on root plus one output and retrieval gives 29,170,616,483 B before other costs. Recalculate peak for exact deployment including concurrent writes, eviction, retained copies, logs and metadata. Require successful §4A --admit for all incremental bytes, entries and 5 GiB cushion per volume. No new /home or /work staging. Alternate route requires equivalent deployment and occupancy.",
+    "Frozen timing and size": "Partition card time from acquisition to release into disjoint worker training/verification, manager serving, K/P sidecar forecast/refit load, controller/ledger/copy/hash and once-per-start shared staging, cold startup, occupied waits, teardown and transfers. Attribute concurrent spans once by that order. L/X sidecar is zero. Assign residual occupied time to shared. Reconcile interval union to occupancy and reconcile each bill separately including rounding. Unexplained gaps or overlap invalidate calibration.\n\nFor each arm and component use max(floor, maximum over four starts). Floors in seconds in that order are 174.37001648545265, 1060.82430550875, 112.39092852630387 (zero L/X), 14.6709575. Shared S=max(390.4028234890284, maximum shared over starts). Use exact decimals. c=ceil_12(max((sum of 16 arm-component maxima + S)/14400, total billed card seconds/57600)) GPU-h per campaign. m=min(52,floor(260/(30.8 c))), N=7m. Stop for m<2. Floors alone give c≥0.389905958231, m≤21, N≤147. Any failure, truncation or STOP invalidates qualification. Preserve charges and sealed outputs. Freeze roster, cost, prediction, analysis and exposure digests before production. No resizing after exposure.",
+    "CPU accounting": "At the original maximum 364+4+2=370 units of 50 fits, 18,500 fits at 9.213626373626374 s leave 2,347.912 s total overhead or about 6.3457 s/unit. Keep the stricter STOP above 9.213626 s per fit. At frozen N require (N+6)×50×9.213626373626374 plus all overhead, failures and recovery ≤172800 CPU seconds. Reconcile actual consumption and outstanding reserves before every unit. Stop on breach.",
+    "Admission checklist": "Require live holder and no pause, exact Science ACCEPT, PLAN, technical checks, signed owner amendments, cleared paths and hashes, matching workload, isolated fixtures, fresh output, storage admission and changed-bound receipts. Check zero duplicate intents and jobs, allowed attempts, balances, lease, GPU UUID and occupancy, slot, image, binary, code and all model hashes. Verify distinct loaded K/P weights against separate refit and consumption receipts before campaigns. Require the exact stage and revision 3 prediction digest 78d5ccb3760ccbc856f146a1d757023b607a1614b17c2f56730031f44569ed6c with divergence quote checked against add. 42. Record technical status and timing only. No scientific release."
+  }
+}
