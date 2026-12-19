@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `-65` → `-66` (P0) → `-72` (C P0 proof check) → `-70` (P1, preparation) → `-71` (P2, design) | accepted: … -60, -62, -64 |
+| **Local** | `-72` (C proof check) → `-73` (C reproduction, part 1 implement only) → `-70` (B P1, preparation) → `-71` (P2, design) | accepted: … -62, -64, -65, -66 |
 | **Compute** | **`-63` running (first, always)**; beside it, Mac CPU only: `-67` addendum 1 (Science REVISE) → `-68` (B P1) → `-69` (C P1 design + pilot) | accepted: … -61, -63 first start, -67 (dev) |
 | **Writer** | `-26` (B follow-up: B and C now, A after -65/-66) → `-25` (C fragment; not ready until a prospective C evidence stage) | accepted: … -23, -24 (manuscript main 7918fca3a; research pin updated) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 01:35 — C reproduction stage under way: SPEC v1 (cb5d85fd…) written; local -73 issued (implement from SPEC without Compute's code or answers; toy tests only; run only after stage ACCEPT + PLAN); compute -69 addendum 4 (digest erratum: report text shows a wrong `design_69_add3.py` digest, file is e60b7d46dfe2…; reference outputs in SPEC schema from existing results). Then the stage packet goes to Science.** Handled tips unchanged.
 
 **19 Dec 01:33 — local -66 (c81dd882b) accepted: A5−A2 +0.2309σ reproduced, median 0, W/T/L 43/44/39, top 13 starts carry 86 % of positive sum; post hoc sensitivities (−6 largest positive: +0.013σ [−0.115, +0.140]); first divergence not comparable 0/126 (no released trace); three-arm parts reconcile. Writer -26 Part A released for the D.3 items (addendum 2). Science REVISE on the C stage (choose independent reproduction; frozen versioned stage with spec, prediction digest, Local implementation, reference outputs, comparison rule, CPU cap, PLAN).** Handled tips: compute 4be2b285d, local c81dd882b, writer 581729e35, infra 45bd76e5c.
 
