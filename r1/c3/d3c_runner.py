@@ -42,6 +42,7 @@ from r1.c3 import d3c_tree as T
 from r1.c3.analysis_guard import refuse_sealed
 
 STAGE = "D.3c"
+PRODUCTION_STAGE = "d3c_t1_descriptive"
 SMOKE_STAGE = "d3c_smoke"
 LAUNCH_SCHEMA = "r1_d3c_launch/v1"
 RUN_SCHEMA = "r1_d3c_run/v1"
@@ -203,8 +204,8 @@ class LaunchSpec:
         if keys - REQUIRED_LAUNCH - OPTIONAL_LAUNCH or REQUIRED_LAUNCH - keys:
             raise D3CRunnerError("D.3c launch has missing or unexpected fields")
         stage = payload["stage"]
-        if stage not in (STAGE, SMOKE_STAGE):
-            raise D3CRunnerError(f"D.3c launch stage must be {STAGE} or {SMOKE_STAGE}")
+        if stage not in (STAGE, PRODUCTION_STAGE, SMOKE_STAGE):
+            raise D3CRunnerError(f"D.3c launch stage must be {STAGE}, {PRODUCTION_STAGE} or {SMOKE_STAGE}")
         launch_id = payload["launch_id"]
         if not isinstance(launch_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.\-]{0,127}", launch_id):
             raise D3CRunnerError("D.3c launch_id must be a stable token")
@@ -220,7 +221,7 @@ class LaunchSpec:
         for name, value in pins.items():
             _hex64(value, f"pin {name}")
 
-        if stage == STAGE:
+        if stage in (STAGE, PRODUCTION_STAGE):
             nodes = tuple(N.NODES)
             expected_instances = {node: tuple(range(low, high + 1)) for node, (low, high) in N.INSTANCE_BLOCKS.items()}
             expected_arms = O.ARMS
@@ -686,7 +687,7 @@ def run_campaign(spec: LaunchSpec, arm: str, node: str, instance_seed: int, out_
     fails closed before the scene exists.
     """
     admission = _check_worker_binding(spec, worker_admission)
-    if code_state_hasher is None and spec.stage == STAGE:
+    if code_state_hasher is None and spec.stage in (STAGE, PRODUCTION_STAGE):
         raise D3CRunnerError("a production snapshot needs a code-state hasher; refusing a fail-open tree")
     if charges is not None and set(charges) & {"worker_seconds", "baseline_worker_seconds"}:
         raise D3CRunnerError("worker seconds are derived from the run records and cannot be overridden")
@@ -719,7 +720,7 @@ def run_campaign(spec: LaunchSpec, arm: str, node: str, instance_seed: int, out_
                "memory_mode": spec.memory_mode, "W": W, "llm_call_cap": LLM_CALL_CAP,
                "baseline_policy": spec.baseline_policy, "verify_seed_policy": record["verify_seed_policy"]}
         run["worker_admission"] = dict(admission)
-        if spec.stage == STAGE:
+        if spec.stage in (STAGE, PRODUCTION_STAGE):
             # C7 validates the production roster; the eight-campaign smoke block is
             # outside that roster and is checked structurally by this runner only.
             try:
@@ -758,7 +759,7 @@ def run_launch(spec: LaunchSpec, out_root: str | Path, *,
     """
     check_preconditions(spec)
     admission = _check_worker_binding(spec, worker_admission)
-    if code_state_hasher is None and spec.stage == STAGE:
+    if code_state_hasher is None and spec.stage in (STAGE, PRODUCTION_STAGE):
         raise D3CRunnerError("a production snapshot needs a code-state hasher; refusing a fail-open tree")
     if charges is not None and set(charges) & {"worker_seconds", "baseline_worker_seconds"}:
         raise D3CRunnerError("worker seconds are derived from the run records and cannot be overridden")
@@ -866,7 +867,7 @@ def load_launch(path: str | Path) -> LaunchSpec:
 
 __all__ = [
     "ARMS", "AUDIT_K", "BASELINE_POLICIES", "D3CRunnerError", "HarnessCampaign", "LAUNCH_SCHEMA",
-    "LLM_CALL_CAP", "LaunchSpec", "RECOMMENDED_BASELINE_POLICY",
+    "LLM_CALL_CAP", "LaunchSpec", "PRODUCTION_STAGE", "RECOMMENDED_BASELINE_POLICY",
     "RECOMMENDED_VERIFY_SEED_POLICY", "RUNNABLE_VERIFY_SEED_POLICIES", "RUN_SCHEMA", "RunnerStop",
     "SNAPSHOT_SCHEMA", "SMOKE_REQUIRED_PINS", "SnapshotRecorder", "STOP_SCHEMA", "VERIFY_SEED_POLICIES",
     "W", "WORKER_CARD_SCHEMA",

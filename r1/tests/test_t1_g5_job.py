@@ -9,6 +9,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
@@ -502,6 +503,34 @@ def test_job_k_change_mid_table_and_node_stop(world, monkeypatch):
     assert J.node_stopped(J.run_root(s) / "mlab_ogbn_arxiv")
 
 
+def _assert_engine_stop_sealed(value, field=""):
+    """Match the injected secrets as JSON values, including embedded diagnostic text."""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            _assert_engine_stop_sealed(key)
+            _assert_engine_stop_sealed(child, key)
+    elif isinstance(value, list):
+        for child in value:
+            _assert_engine_stop_sealed(child)
+    elif isinstance(value, str):
+        # The digest of a temporary path can contain the four digits by chance.
+        if (field == "sha256" or field.endswith("_sha256")) and re.fullmatch(r"[a-f0-9]{64}", value):
+            return
+        assert "7006" not in value and "0.81" not in value
+    else:
+        # A floating point deadline can contain the metric as a substring.
+        assert value not in (7006, 0.81)
+
+
+def test_engine_stop_sealing_checks_values():
+    _assert_engine_stop_sealed({"deadline_epoch": 1797391240.8114018,
+                                "spec_sha256": "a" * 60 + "7006"})
+    for leaked in (7006, 0.81, "at seed 7006", "metric 0.81", {"s7006": None},
+                   {"sha256": "metric 0.81"}, {"deadline_epoch": 0.81}):
+        with pytest.raises(AssertionError):
+            _assert_engine_stop_sealed({"nested": [leaked]})
+
+
 def test_job_stops_and_refusals(world):
     s = world["spec"]
     stop("STOP 12|/props", run, world, "mlab_imdb", "campaigns-wave1", Engine(s),
@@ -513,7 +542,7 @@ def test_job_stops_and_refusals(world):
     rec = json.loads((att / "job_record.json").read_text())
     assert rec["stop_class"] == "infrastructure"
     for clear in att.rglob("*.json"):                  # the engine's own stop text stays sealed (review n1)
-        assert "7006" not in clear.read_text() and "0.81" not in clear.read_text(), clear
+        _assert_engine_stop_sealed(json.loads(clear.read_text()))
     assert J.ENGINE_STOP_CAMPAIGN in rec["stop"]
     assert run(world, "mlab_imdb", "campaigns-wave1", Engine(s))["attempt"] == 2      # infrastructure: new attempt
     stop("server_record", J.run_job, world["sp"], "mlab_cifar10", "campaigns-wave1", {"K": 10}, smi=world["smi"],
