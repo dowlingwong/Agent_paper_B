@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `-78` add. 8 (matched suite) and add. 9 (pilot REVISE items); `-79` (D.3c budget guard and isolation review) | accepted: … -73 Part 2 (outputs committed before comparison), -74, -78 add. 6 |
+| **Local** | `-78` add. 8 (matched suite running) and add. 9 (pilot REVISE items) | accepted: … -73 Part 2, -74, -78 add. 6, -79 (review delivered: NOT ACCEPT, 5 findings) |
 | **Compute** | **`-63` first**; `-75` (H200 test) → `-76` (D.3c, Codex fix e5f6413b9); `-77` engineering run **operated by Codex** (addendum 4), pilot later back to Compute; Mac: `-69` add. 5; `-68` parked | accepted: … -63 first start, -67, -69 add. 4, -68 add. 4 |
 | **Writer** | idle (no open card) | accepted: … -24, -25 (Paper C fragment, research main d0316a5dd), -26 (manuscript main 4287bc499) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 04:08 — -75 corrected attempt 760392.0 FAIL STOP (435 s; §4F engineering 0.5525 GPU-h, 1.4475 left): deterministic sidecar ContextOverflow (state 1,104 > 1,024 tokens) in the pre-specified fixture, also the cause of 760391.0; instrumentation fix confirmed. Rule 5 joint root-cause check opened (-75 addendum 21, CPU only): production builder trace, production state token distribution vs 1 % fallback STOP, revised fixture proposal; no third attempt. Local -79 NOT ACCEPT (5 blocking findings in D.3c guard/isolation, attack tests 471f78d03); -76 addendum 10 to Compute to fix.** Handled tips: compute 2eced59d7, local c6d270449, writer f9eeda895, infra 701f82778.
 
 **19 Dec 03:59 — Writer -25 accepted (21b696ac0; numbers checked against reference v3 — gains, B/H/M, the four 2.04-multiplier intervals; Science wording verbatim; post hoc label; anonymity clean) and merged to research main d0316a5dd (D8 ok). -75: instrumentation fix 919fc7de0 (client records HTTP status/body/exception chain; profiling moved to main thread before serving; CPU stub PASS; causal link to request-6 failure not established), no review within 20 min so Compute proceeded per addendum 20; corrected attempt 760392.0 submitted 02:55:30Z (key …-qual-r2), result pending.** Handled tips: compute ef6f8d280, local 7e46376c7, writer f9eeda895, infra 701f82778.
 

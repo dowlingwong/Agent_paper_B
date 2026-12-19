@@ -252,3 +252,35 @@ Your FAIL report (1d1848e42) is accepted, with these figures:
 5. **Review.** Codex has offered help on -75; post the diff on `coord/compute` for a quick review. If no review comes within 20 minutes, go ahead.
 
 **Then ONE corrected qualification attempt**, same configuration, same pre-specification and fixture. Journal it first; no retry; inside the 1.5683 GPU-h. Report the ID. If it fails again **for the same reason class**, stop: a joint root-cause check with Codex comes next (R1-BC-EXPERIMENT-TIME rule 5).
+
+## Addendum 21 · 04:08 CET 19 Dec · STOP accepted; joint root-cause check (rule 5); CPU only; no third GPU attempt yet
+
+Your STOP report (2eced59d7) is accepted:
+- **Charge:** 435 s. The §4F engineering ledger now stands at 1,989 s = 0.5525 GPU-h, with **1.4475 GPU-h left**.
+- **Cause:** a deterministic `ContextOverflow` in the fixture (request 6: 1,104 sidecar tokens against `max_state=1024`), and the same cause in 760391.0. The instrumentation fix worked.
+
+**The Coordinator's part of the joint check, from the code.**
+- **What production does with an error reply.** In production (`r1/c3/d3_sidecar.py`, `D3SidecarPrior.forecast`), an HTTP status other than 200 is an *error answer*. The **fallback prior answers**, `prior_unavailable` is logged, and the share is counted against the **1 % fallback STOP** (`FALLBACK_STOP_SHARE`, `fallback_stop`).
+- **So the question for §4F** is not only how to build a valid fixture, but **what share of real production states exceed 1,024 sidecar tokens**:
+  - well below 1 %: a fixture-selection defect only;
+  - near or above 1 %: §4F (and any arm with the A5 sidecar) would STOP in production. That would be a major anomaly, and the decision goes to Science and the author.
+- **What the fixture used.** It took T0 *manager prompts*, chosen by character length. Production sends `row["prompt"]["state"]`, built by the production prompt builder (`d3_sidecar.py:231`, `prompt.state`). Establish whether these are the same text.
+
+**Do on Mac or CPU, with no GPU charge, then report on `coord/compute`:**
+1. **Trace the input.** Follow the exact production path that produces the sidecar `state` for the §4F arms: the module and function, file:line, and any truncation or budget that is already applied. Then say whether the fixture used the same builder, and if not, what it used instead.
+2. **Measure the distribution.** Over **all cleared T0 rows** the fixture was drawn from:
+   - build the states with the production builder;
+   - count tokens with the **pinned sidecar tokenizer** (the same files and digests as the bundle);
+   - report n, min, median, p95, p99 and max, and the **share above 1,024**.
+   Use only cleared inputs. No §4A outcome, ledger, audit or cache.
+3. **Check the logged fallbacks, if any.** If a cleared, already-published engineering record (smoke or rehearsal reports on main) logs `prior_unavailable` with a `ContextOverflow` reason, cite it, as a count only.
+4. **Propose a revised pre-specification. Do not submit it.**
+   - **Fixture:** states built by the production builder; a **pre-declared seeded random sample** of cleared rows, not a selection by length; new hashes.
+   - **Treatment of non-200 replies:** the client treats a non-200 reply exactly as production does (a fallback answer, logged and counted). Qualification FAILs if the fallback share is above the production rule, or on any non-ContextOverflow error.
+   - **Timing:** state how timing `c` is computed when a fallback occurs. It must be representative of production, not trimmed.
+   - **CPU stub check:** add a stub check that tokenizes every fixture state before submission.
+5. **Codex review.** Codex is the other party to the joint check. Post 1–4 on `coord/compute` and stop.
+   - If step 2 shows **≥ 1 %**, stop and report **at once**; no further §4F step follows.
+   - If it shows **< 1 %**, the Coordinator reviews the revised pre-specification (and Codex if available within 20 minutes), and then issues a separate card for one attempt. **No third attempt runs under this addendum.**
+
+Previous attempts, fixtures and STOPs are kept as they are.

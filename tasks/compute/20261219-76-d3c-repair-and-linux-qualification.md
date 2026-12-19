@@ -81,3 +81,19 @@ Coordinator does item 4 of the ruling (timestamp reproduction and fixtures; whet
 3. **Publication and review.** These are the Coordinator's; see `reports/20261219-b-d3c-stage/COORDINATOR_NOTE.md`, revision 2.
 
 Keep the corrected roster, the cap and the prior receipts. This is paperwork; there is no launch, and TASL-2 is offline. Do it after the -75 qualification work is submitted.
+
+## Addendum 10 · 04:08 CET 19 Dec · Local -79 review: NOT ACCEPT; fix findings 1–5 (and 6–7) before resubmission to Science
+
+Local's review (`coord/local` c6d270449, `reports/20261219-79-d3c-budget-isolation-review.md`) found **5 blocking defects** in `compute-20261219-76-d3c-budget` @ 1610e2778. Its attack tests are on `local-20261219-79-d3c-budget-isolation-review` @ `471f78d03585a1ac3266e1677077e79a378cfd47`, file `r1/tests/test_d3c_budget_isolation_attack.py`. **You own the fixes** (one implementer).
+
+1. **Future or clock-skewed telemetry** (`d3c_budget.py:176-179`): `last_telemetry_at > now` must count as uncertain or lost, never as a fresh heartbeat. The hard deadline must still fire.
+2. **STOP before release** (`:203-225`): persist the STOP event and state **before** calling `stop_hook`. If the hook raises, the STOP stays persisted and admission stays refused. Record the hook failure.
+3. **No outcome after a deadline stop** (`:247-255`): `settle` must refuse a scientific outcome when `deadline_triggered`, `uncertain` or `state["stopped"]` is set for the unit.
+4. **Non-finite telemetry** (`:57`, `:218/:225`): NaN or inf inputs, or overflow, must give a persisted safe STOP with the values recorded as strings, never an exception that leaves the state before the STOP.
+5. **Recursive history isolation** (`d3c_audit_isolation.py:168-171`): forbidden audit and outcome keys must be refused at any nesting depth (dicts and lists).
+6. **Non-blocking, fix it as well:** bind audit reuse to the source and current attempt IDs.
+7. **Non-blocking, fix it as well:** settlement records a charge clamped at the cap, plus a separate overrun field.
+
+**Acceptance.** All 23 tests pass: your 13, plus Local's attack file merged unchanged into your branch. Add tests for 6 and 7. Affected tests only. Then republish the stage record with the new guard commit and hashes, and report. Local re-checks only the five repros afterwards, briefly; the Coordinator then resubmits to Science.
+
+**Order.** Do this after -75 addendum 21 steps 1–2 (that CPU check is more urgent), or alongside it if you can do so cleanly.
