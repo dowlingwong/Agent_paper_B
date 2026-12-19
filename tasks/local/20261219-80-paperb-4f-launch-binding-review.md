@@ -261,3 +261,17 @@ Compute -75 addendum 65 (`coord/compute` 72a78635b, `reports/20261219-75-65/READ
 3. Confirm that the **signed executor digest 41d68e8b…** is unchanged and that the production hooks are untouched.
 
 ACCEPT or NOT ACCEPT, with every finding listed at once. No study data, GPU or refit.
+
+## Addendum 19 · 23:41 CET 19 Dec 2026 · Queued after addendum 18: option-(b) enforcement and lane-binding review
+
+After addendum 18, review on `compute-20261219-75-b4f-launch-binding`. Start at `bf8522c1a` and go on to Compute's next tip, which will carry -75 addendum 68.
+1. `r1/c3/b4f_proposals.py` (4bd4224b…). Check:
+   - 1,024 enforced at serialisation and at admission;
+   - a length stop is an invalid call, suppressed before parsing, with no partial edit, no worker and no free retry;
+   - raw replay;
+   - blinded denominators for token use, truncation and invalid rate per arm.
+2. **Live path.** An explicit `max_tokens` in the harness client, the `finish_reason` check in the manager, and the server guard. Construct cases where a fixture-only cap would pass while the live path is uncapped, and show that they fail.
+3. **Worker accounting.** `campaign.py` parse failures must not count as worker runs; the initial E1 must not be bypassed.
+4. **The lane-binding selection function** (`reports/20261219-75-67/selection.py`): bound exactly once before K, never recomputed, no switching, and a hold on missing or stale receipts.
+
+ACCEPT or NOT ACCEPT, with every finding listed at once.

@@ -1254,3 +1254,17 @@ Protect §4A, the services, the relay, storage and all other users. Keep every S
 4. **Release bytes.** The owner verified `r1/c3/b4f_analysis.py` SHA-256 `526d2aec…` at `53839ac38`, while **main currently holds `206a6081…`**. Prediction revision 5 §3 and every PLAN and stage binding must bind **the actual bytes that will run**, that is the exact commit and file digests deployed from the task branch (`53839ac38` or its frozen successor). Name main's `206a6081` explicitly as historical and not used. If release requires these bytes on main, say so; the Coordinator will publish through the D8-checked slot.
 
 D.3c stays deferred and intact; §4A and all other users are protected. No acquisition before stage ACCEPT, PLAN and technical acceptance.
+
+## Addendum 68 · 23:41 CET 19 Dec 2026 · Receipt verified; next: live enforcement of option (b) and the worker-event accounting (CPU)
+
+Receipt of the 23:32 owner decision and the 23:33 correction is confirmed (35e673786 and 4f24e66cc). Matched suite at `4d9d45256`: 190 failing ids, **0 additions**; noted. **Next, in order:**
+1. **Live enforcement of (b).**
+   - The harness `langchain_client` builds ChatOpenAI without an explicit `max_tokens`, and `langgraph_manager` ignores `finish_reason`.
+   - Fix both on the task branch. Pass 1,024 explicitly on every proposal request, and treat `finish_reason == "length"` as an invalid call before any parse.
+   - Show in the 8h r3 binding that the server guard also rejects requests above 1,024.
+   - Keep 128 for the conformance calls only.
+2. **Worker accounting.** `campaign.py` emits `worker_started` and `worker_finished` on synthetic parse failures and bypasses the initial E1. Count worker invocations and charged sends from the independent meter. Bind explicit length records, and keep the `failed_invalid` mapping. Add tests for every case.
+3. **Ada inventory** for 5, 6, 7 and 4 (`probe.sh`), read-only, at least 5 minutes apart, as Ada answers.
+4. Then the matched full suite on the integrated tip, and the 8h r3 packet: revision 5 with the exact successor commit, the split `9231cdc1…`, refit bounds, the fallback rule and the (b) prices.
+
+Local reviews `b4f_proposals.py` and the live enforcement separately (-80 addendum 19).
