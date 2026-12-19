@@ -1,0 +1,78 @@
+{
+ "child_pid": 982819,
+ "child_started_utc": "2026-12-19T06:39:53Z",
+ "command": [
+  "/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python",
+  "-B",
+  "-m",
+  "r1.c3.sgd_dl_pilot",
+  "run",
+  "--roots",
+  "64",
+  "--device",
+  "cuda",
+  "--train-dir",
+  "/home/dowling/r1_tracks/pbc-20261219-77-pilot-01/train",
+  "--out",
+  "/home/dowling/r1_tracks/pbc-20261219-77-pilot-01/out",
+  "--commit",
+  "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe"
+ ],
+ "commit": "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+ "d3c_admission": {
+  "ok": true,
+  "reason": "ok",
+  "state": {
+   "checked_utc": "2026-12-19T06:39:53Z",
+   "d3c_cases": [
+    {
+     "science_case": "20261219-b-d3c-144-stage",
+     "science_decision": "REVISE",
+     "science_verdict_sha256": "3a122ece5bf0bdd316a77de0198373b133aae09bc62a2817fe91835a742500bb"
+    },
+    {
+     "science_case": "20261219-b-d3c-144-stage-r2",
+     "science_decision": "REVISE",
+     "science_verdict_sha256": "dab8f04c6654490765ea22298b4d520738a40243e9685c3547941e0b022edb1d"
+    },
+    {
+     "science_case": "20261219-d3c-144-stage-r3",
+     "science_decision": "REVISE",
+     "science_verdict_sha256": "54682dafcdbaaa9a60895c3c208327c448cefcbe37cb48b681c9284c53525158"
+    },
+    {
+     "science_case": "20261219-d3c-144-stage-r4",
+     "science_decision": "REVISE",
+     "science_verdict_sha256": "754758a014e5fbb88e10e4c345100e793bf4b6176f9299fa3c49fce8ea152db2"
+    }
+   ],
+   "d3c_plan_row": false,
+   "d3c_stage_accept": false,
+   "plan_commit": "3c2aeae8bccafa124b7fd19142f0010e8a2bc41a",
+   "plan_sha256": "2038aa642434301ab47d0bfe10b792c3f5cb4a81ddd69a9890d94ba3a9803340",
+   "schema": "sgd_dl_pilot_d3c_admission/v3",
+   "science_queue_manifest_sha256": "7cd70cce075fe706e8055305f2b3f8b726f344b6a6a03e4bbdfc30d5047abb66",
+   "source": "TASL-7 deployed repo origin/main and staged live Science inbox immediately before wrapper launch"
+  }
+ },
+ "deployed_head": "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+ "device": "cuda",
+ "elapsed_s": 866.973692,
+ "ended_utc": "2026-12-19T06:54:20Z",
+ "exit_code": 0,
+ "kill_grace_s": 10.0,
+ "kill_reason": null,
+ "out": "/home/dowling/r1_tracks/pbc-20261219-77-pilot-01/out",
+ "pilot_stop_json_present": false,
+ "repo": "/home/dowling/r1_tracks/pbc-20261219-77-pilot-01/repo",
+ "returncode": 0,
+ "roots": 64,
+ "schema": "sgd_dl_pilot_wrapper/v1",
+ "science_queue_dir": "/home/dowling/r1_tracks/pbc-20261219-77-pilot-01/science-queue",
+ "started_utc": "2026-12-19T06:39:53Z",
+ "status": "COMPLETE",
+ "stop_request": null,
+ "task_timeout_s": 1800.0,
+ "watchdog_timeout_s": 1830.0,
+ "wrapper_pid": 982814
+}

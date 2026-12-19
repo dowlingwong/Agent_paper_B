@@ -1,6 +1,6 @@
 # compute/20261218-63 §4A confirmation — live handoff
 
-**As of 2026-12-19T05:06:00Z (06:06:00 CET).** Task `compute/20261218-63`, card
+**As of 2026-12-19T06:55:00Z (07:55:00 CET).** Task `compute/20261218-63`, card
 `tasks/compute/20261218-63-a4-confirmation-run.md` addendum 2 from
 `origin/coord/coordinator` `ea1f814168cd1941aa0039dd2500f7c2088efa93` (card text for -63 unchanged;
 other cards advanced while `-63` keeps running); authority `R1-B-4A-CONFIRMATION` on
@@ -40,20 +40,20 @@ continuation again.
 
 ## Latest known state (outcome-blind metadata only)
 
-- Latest watcher line `2026-12-19T06:26:28Z`, iteration 84 (read `06:31Z`):
-  `return_code`: null (running); `complete_attempts`: 234; `attempt_dirs`: 235;
-  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 78;
-  `pair_checks_nonpass`: 0; `verified_pairs`: 78; `last_verified_campaign`:
-  `openml_breast_w__s11100078`; `pair_hours_used`: `14.143568477365706` of `243.313125`;
+- Latest watcher line `2026-12-19T06:46:31Z`, iteration 86 (read `06:55Z`):
+  `return_code`: null (running); `complete_attempts`: 240; `attempt_dirs`: 241;
+  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 80;
+  `pair_checks_nonpass`: 0; `verified_pairs`: 80; `last_verified_campaign`:
+  `openml_breast_w__s11100080`; `pair_hours_used`: `14.477540380954743` of `243.313125`;
   `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1;
   `proposer_free_mib`: `9876`; `sidecar_free_mib`: `21922`; no wake.
-- Live sessions rechecked `06:09Z`: deepthought2 `pbc-20261218-63c-continuation`
+- Live sessions rechecked `06:43Z`: deepthought2 `pbc-20261218-63c-continuation`
   pane PID `2646823`, `pbc-20261218-63c-watch-2` pane PID `2664232`,
   `pbc-a4c-anchor-2` pane PID `2633041`; Mac relay `pbc-20261218-63c-relay`
   pane PID `77734`; continuation rc file absent.
-- Latest relay line: `2026-12-19T06:23:55Z SHARED_VERIFIED files=102
-  list_sha256=06685b9270566a387ce6c75ba6d2a54bfa35fc56ed399cdd606092815d363de5 attempt=1`
-  (campaign s11100078).
+- Latest relay line: `2026-12-19T06:46:46Z SHARED_VERIFIED files=104
+  list_sha256=917e787a36ee69fecb03740461da4a7293667e0b863f130553def390748ad2c9 attempt=1`
+  (campaign s11100080).
 - Independent other work: `-75` addendum 23 r4 qualification job `760398.0` **PASSED**
   (exit 0, 613 s, charge 0.1702778 GPU-h; report
   `reports/20261219-75-addendum-23-r4-pass.md`, commit `df592addc`; §4F engineering
@@ -64,9 +64,11 @@ continuation again.
   addendum 4 re-check **ACCEPT** (runner wiring remains a launch condition; six call sites
   listed), D.3c stage resubmitted r4. `-77` verifier/wrapper reviewed ACCEPT WITH MINORS by
   Local -78 addendum 10; waits Local -78 addendum 11 matched suite and Science ACCEPT/PLAN.
-  `-75` addendum 25/26: §4F code rebind (rev 1a) and launch binding `ce20f5a16` delivered;
-  stage record revision 2 delivered (112 checks; TOpAS CPU-only release job 760399.0 measured
-  0.8038 s). `-68` parked. None of this touches these roots, services, pair-hours or charges.
+  `-75` addendum 27: one canonical `d3c_audit_isolation.py` `f7468b4f` on both branches
+  (§4F launch binding @ `46eb60432`, D.3c @ `d791ec17e`), §4F record revision 2a (112 checks;
+  15 §4F and 57 D.3c affected tests); `-77` 64-root pilot `pbc-20261219-77-pilot-01` completed
+  on TASL-7 rc 0/verify 0 (whole-lease charge 0.241779555 GPU-h; report addendum 13).
+  `-68` parked. None of this touches these roots, services, pair-hours or charges.
 - First watcher (`pbc-20261218-63c-watch`, script sha `585a05a2…`) woke at
   `16:34:49Z` with `lost_service` because its own `services_alive()` returned null; it
   touched nothing. Fixed watcher sha `b5ea8051…`; first watch-2 line `16:35:33Z` has no
