@@ -1,0 +1,36 @@
+llama51.tar.gz: OK
+fd22547781b64bb2db04370970b93db1f3fada1e41e60873b015ee0747009fc0  /usr/bin/cmake
+fb60c5945ce785d0cb2ef0303dac5249f25bd0d0324317a0734aae6aa24f609b  /usr/bin/cc
+d7122fd9a7a8fe12d12c00c54d3a6fbebcb3e9285cf675709674e751d900fc63  /usr/bin/c++
+4265cc1179af9bd5e858d622b6855248f56b2de3dec3e5f7ba9220f34b78dbfc  /usr/bin/ld
+92f646030615cd98490a68a94c0aefd87b552be3158b941c02e43b0bfdb576db  /usr/bin/make
+bbcea3024f3ada9aafcbf9a8370c14dad1f4fb04b48147ad83dd7e13854ba0ed  /usr/local/cuda-12.4/bin/nvcc
+1173444a1de6fd2d0f183409c91ef7d05f66a55839dad8d8ab642b2596b79b0b  /usr/local/cuda-12.4/bin/ptxas
+0d5d2ebd097b478b1494a9613d3e5832db2e676c62d62a3c833f35ed0c5fc332  /usr/local/cuda-12.4/bin/nvlink
+cmake version 3.22.1
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2024 NVIDIA Corporation
+[ 10%] Building CUDA object ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/argsort.cu.o
+[ 10%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.o
+52af46c5edf9c5fcb4044e2b4251fa4f4f64f4930e44d933d072905854ab212c  build/CMakeCache.txt
+04148d06550f496a91490b582bdff1336adc9485e87c41bc5af9bc513507b8f0  build/compile_commands.json
+81d35456d45e17b5650fd8cc64d10f920e033e31cbbbc959eceeb0e47b6a3d4b  build/tools/ui/dist.tar.gz
+5.15.0-151-generic
+Version=249.11-0ubuntu3.16
+SystemState=degraded
+DefaultTimeoutStopUSec=1min 30s
+TimerSlackNSec=50000
+Linger=yes
+cgroup2fs
+0::/user.slice/user-1008.slice/session-574899.scope
+cgroup.controllers
+memory pids
+cgroup.subtree_control
+memory pids
+cgroup.kill not writable
+cgroup.freeze not writable
+/usr/bin/sbatch
+condor_submit absent
+/usr/bin/systemd-run

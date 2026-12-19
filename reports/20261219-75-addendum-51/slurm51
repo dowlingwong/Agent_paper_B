@@ -1,0 +1,12 @@
+[ 15%] Building CUDA object ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/convert.cu.o
+[ 15%] Building CUDA object ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/count-equal.cu.o
+147M	../../inputs/pbc-20261219-75-ada51-support
+JobAcctGatherFrequency  = 30
+KillWait                = 30 sec
+OverTimeLimit           = 0 min
+ProctrackType           = proctrack/cgroup
+TaskPlugin              = task/cgroup,task/affinity
+UnkillableStepTimeout   = 180 sec
+NODELIST PARTITION AVAIL TIMELIMIT GRES
+ucrtasl gpu* up 3-00:00:00 gpu:rtx6000ada:8
+ucrtasl debug up 30:00 gpu:rtx6000ada:8

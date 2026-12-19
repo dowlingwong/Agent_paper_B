@@ -1,0 +1,105 @@
+{
+  "released_reference": {
+    "binary_path": "/opt/r1/llama/bin/llama-server",
+    "binary_sha256": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e",
+    "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+    "libggml_cuda_sha256": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "version": "0.7.0-dev (build 11669, commit 620d2225c)"
+  },
+  "model_pins": {
+    ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+    "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+    "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+    "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+    "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+    "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+    "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+    "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+    "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+    "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+    "google_gemma-4-31B-it-Q4_K_M.gguf": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75"
+  },
+  "source_tree": "6868e0a538a05e9a253a0b86ccb71b4e06a64684",
+  "source_archive": "9dac437fe08d7b06e705979f435e6a18081bd2be9f46045c4e9c43023693460a",
+  "harness": {
+    "commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+    "note": "pinned released harness checkout used by the executor (harness_pin 9bb416805)",
+    "sha256": "c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc"
+  },
+  "code_delta": {
+    "r1/c3/b4f_analysis.py": {
+      "previous": "711f433a89e00abdc9b32db4a76c137642950780584808aa51388449a9bbad1d",
+      "candidate": "526d2aecb933423c4068091446afcbc495f82b54b43de4c92e4e6fb48ea3e4fc"
+    },
+    "r1/c3/b4f_executor.py": {
+      "previous": "b79a3811888816b7269a16b74de9fbc0302b9de5159507288c09539663958adb",
+      "candidate": "41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b"
+    },
+    "r1/c3/b4f_runner.py": {
+      "previous": "ccca8fb94629d2b16fb1dddb8e92af3209e2bcaef8c67e9e8702546bd0f8b260",
+      "candidate": "c6cfbd6ceefb91fcdad0de4dc5fd42a27ab8b2823b323ece5fe2390b287a4e56"
+    },
+    "r1/tests/test_b4f.py": {
+      "previous": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
+      "candidate": "a88a440eb9c25e35217a3a67fa982ce2f82e2f6794c18e3cb69579d76de7064f"
+    },
+    "r1/tests/test_b4f_executor.py": {
+      "previous": "1f52159719c71f599fc4aea87ff31eed16a190393d30da2779d3d48c70156ba7",
+      "candidate": "00972dedb49a90f3f0ff69c1b5c1d21eb2fd92522b4cd78314f04563dd7335e9"
+    },
+    "r1/tests/test_b4f_endpoint.py": {
+      "previous": "1a028952955af1cf2c31941db4d79829fa2eef11d63b592ce22aac20f0a82463",
+      "candidate": "a71ed82b26f4f25b40f16e39e3cbab653362499cb3598b2fd5f810b132fc3481"
+    },
+    "r1/c3/accounting.py": {
+      "previous": null,
+      "candidate": "a4c2cbcfe9d1929965060b7a8c5516d5d708738e0025ed4f5be755c13145e7d5"
+    },
+    "r1/c3/d3/adapter.py": {
+      "previous": null,
+      "candidate": "ca3988810dc6a0b3e07cf78d13d1d4917c18563ca7a18595a452d7dde8a62c76"
+    }
+  },
+  "argv_reference": {
+    "proposer_service": [
+      "/opt/r1/llama/bin/llama-server",
+      "-m",
+      "<staged_model_root>/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "--alias",
+      "gemma4_31b",
+      "-c",
+      "32768",
+      "-ngl",
+      "999",
+      "-np",
+      "1",
+      "--jinja",
+      "--chat-template-kwargs",
+      "{\"enable_thinking\":false}",
+      "--cache-type-k",
+      "q8_0",
+      "--cache-type-v",
+      "q8_0",
+      "--no-webui",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18097",
+      "--threads",
+      "2"
+    ],
+    "sidecar_service": [
+      "/opt/r1/envs/trackp/bin/python3",
+      "-I",
+      "-B",
+      "<staged_bundle_root>/sidecar_qual.py",
+      "<job_workdir>",
+      "18098",
+      "<placement_json>"
+    ]
+  },
+  "status": "preparation only"
+}
