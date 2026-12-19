@@ -222,9 +222,12 @@ def plan_roots(n_roots: int, *, split: str = PLAN_SPLIT_LABEL,
 
 def estimated_cost(n_roots: int, *, guard: float = 0.0) -> dict[str, Any]:
     n = validate_root_count(n_roots)
+    if not isinstance(guard, (int, float)) or isinstance(guard, bool) or not math.isfinite(float(guard)) or guard < 0:
+        raise ValueError("guard must be a non-negative finite number of GPU-hours")
     planned_units = n * PLANNED_EPOCH_UNITS_PER_ROOT
     per_root = ESTIMATED_GPU_H_PER_ROOT
     total = per_root * n
+    total_with_guard = total + float(guard)
     return {
         "basis": "linear epoch scaling from the measured -77 qualification receipt",
         "qualification_gpu_hours": QUALIFICATION_GPU_H,
@@ -233,11 +236,12 @@ def estimated_cost(n_roots: int, *, guard: float = 0.0) -> dict[str, Any]:
         "planned_epoch_units_per_root": PLANNED_EPOCH_UNITS_PER_ROOT,
         "estimated_gpu_hours_per_root": round(per_root, 12),
         "estimated_gpu_hours_total": round(total, 12),
-        "estimated_gpu_hours_total_with_guard": round(total + guard, 12),
+        "guard_gpu_hours": float(guard),
+        "estimated_gpu_hours_total_with_guard": round(total_with_guard, 12),
         "allocation_cap_gpu_hours": C_CAP_GPU_H,
         "remaining_after_77_gpu_hours": REMAINING_AFTER_77_GPU_H,
-        "fits_remaining_after_77": bool(total <= REMAINING_AFTER_77_GPU_H),
-        "note": "overhead and failures are excluded from the linear estimate; actual epoch time and charges are recorded per root",
+        "fits_remaining_after_77": bool(total_with_guard <= REMAINING_AFTER_77_GPU_H),
+        "note": "overhead and failures are excluded from the linear estimate; actual epoch time and charges are recorded per root; admission uses the total with the guard",
     }
 
 
@@ -692,11 +696,15 @@ def summarize_pilot(records: Sequence[Mapping[str, Any]], planned_roots: int, *,
 
 
 def execute_pilot(out_dir: Path, n_roots: int, data, device: str, config: str, *,
-                  factory=None, split: str = PLAN_SPLIT_LABEL) -> dict[str, Any]:
+                  factory=None, split: str = PLAN_SPLIT_LABEL,
+                  config_doc: Mapping[str, Any] | None = None) -> dict[str, Any]:
     n = validate_root_count(n_roots)
     S = _restore_module()
     out_dir = Path(out_dir)
+    # Exactly one exclusive directory creation, before anything is written.
     out_dir.mkdir(exist_ok=False)
+    if config_doc is not None:
+        S.store(out_dir / "config.json", encode(config_doc))
     records = []
     t0 = time.monotonic()
     try:
@@ -764,10 +772,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     import torch
     data = tuple(t.to(args.device, dtype=torch.float32).div_(255) if i % 2 == 0
                  else t.to(args.device) for i, t in enumerate(data))
-    args.out.mkdir(exist_ok=False)
-    S.store(args.out / "config.json", encode(env))
     summary = execute_pilot(args.out, args.roots, data, args.device,
-                            sha(encode(env)), split=PLAN_SPLIT_LABEL)
+                            sha(encode(env)), split=PLAN_SPLIT_LABEL, config_doc=env)
     print("COMPLETE", summary["planned_roots"], "roots", summary["eligible_roots"], "eligible")
     return 0
 

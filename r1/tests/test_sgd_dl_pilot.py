@@ -76,6 +76,19 @@ def test_plan_balanced_seeds_and_stage_request_inputs():
     assert stage["caps_and_rules"]["remaining_after_77_gpu_hours"] == P.REMAINING_AFTER_77_GPU_H
 
 
+def test_guard_alone_blocks_admission():
+    base = P.estimated_cost(64)
+    assert base["fits_remaining_after_77"] is True
+    guard = P.REMAINING_AFTER_77_GPU_H - base["estimated_gpu_hours_total"] + 0.01
+    blocked = P.estimated_cost(64, guard=guard)
+    assert blocked["estimated_gpu_hours_total_with_guard"] > P.REMAINING_AFTER_77_GPU_H
+    assert blocked["fits_remaining_after_77"] is False
+    assert P.build_stage_request_inputs(64, guard_gpu_hours=guard)[
+        "cost_estimate"]["fits_remaining_after_77"] is False
+    with pytest.raises(ValueError):
+        P.estimated_cost(64, guard=-0.1)
+
+
 def test_seed_keys_and_leadingones_membership_helper():
     key = "dac-v11/C/sgd/fit/0/7/0/initialization/0"
     expected = int.from_bytes(hashlib.sha256(key.encode()).digest()[:8], "big") & ((1 << 63) - 1)
@@ -212,3 +225,37 @@ def test_execute_pilot_and_plan_cli(tmp_path):
     assert P.main(["plan", "--roots", "4", "--out", str(out)]) == 0
     doc = json.loads(out.read_text())
     assert doc["plan"]["n_roots"] == 4 and doc["plan"]["prefix_counts"] == {"0.001": 2, "0.01": 2}
+
+
+def test_full_cli_run_synthetic_cpu_and_second_run_refused(tmp_path, monkeypatch):
+    torch = _torch()
+    S = _restore()
+    S.configure("cpu")
+    x = torch.randint(0, 256, (20, 3, 32, 32), dtype=torch.uint8,
+                      generator=torch.Generator().manual_seed(17))
+    y = torch.arange(10, dtype=torch.long).repeat(2)
+    real_loader = S.load_training
+
+    def fake_training(directory, split="train"):
+        if split != "train":
+            return real_loader(directory, split)
+        return (x[:10], y[:10], x[10:], y[10:]), {"synthetic": True}
+
+    monkeypatch.setattr(S, "load_training", fake_training)
+    out = tmp_path / "pilot-cli"
+    argv = ["run", "--device", "cpu", "--train-dir", str(tmp_path),
+            "--out", str(out), "--commit", "0" * 40, "--roots", "2"]
+    assert P.main(argv) == 0
+    assert (out / "COMPLETE.json").is_file()
+    assert (out / "summary.json").is_file()
+    assert (out / "config.json").is_file()
+    rec = json.loads((out / "root-0" / "root_record.json").read_text())
+    assert rec["status"] == "ELIGIBLE" and len(rec["actions"]) == 3
+    assert rec["actual_epoch_units"] == 20
+    before = {str(p.relative_to(out)): p.read_bytes()
+              for p in sorted(out.rglob("*")) if p.is_file()}
+    with pytest.raises(FileExistsError):
+        P.main(argv)
+    after = {str(p.relative_to(out)): p.read_bytes()
+             for p in sorted(out.rglob("*")) if p.is_file()}
+    assert before == after
