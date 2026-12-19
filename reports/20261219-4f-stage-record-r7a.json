@@ -40,7 +40,7 @@
   "audit_executor": "r1.c3.b4f_executor:audit_executor"
  },
  "executor_pin": "reports/20261219-4f-addendum-34-executor-pin.json",
- "executor_pin_sha256": "6cc728bfeb8436bc12355e7fe8252264da3a354e9860eb9a520f36dc0395d70d",
+ "executor_pin_sha256": "9b42b44fe9f4ca96f105072b65ef1f90bddda8a5ca8f5527e546fb1f217cba4c",
  "files": {
   "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
   "r1/c3/b4f_executor.py": "77a155663e8ff4c64b75b25d1ebd7f2b6f1301d16ac8ac28fff9ecc78ad1efd3",
@@ -49,7 +49,7 @@
   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
   "r1/tests/test_b4f_executor.py": "52eb17f908bf59599a2975623d94d1c35baee602af98b24cb5e74ddaebbce57f",
-  "r1/tests/test_b4f_launch_binding.py": "ada3a8a571c380d2c30b45f2eafe76c5813b4f4e74a01c20ce03247712a2255b",
+  "r1/tests/test_b4f_launch_binding.py": "396bbf562ba33a1d8233008242ce58582d63658eea6f68d4a34e8873a05e6b40",
   "r1/tests/test_b4f_launch_binding_attack.py": "3d76ceef668fcb0176c8167fef98041e9a0e3df27e8f213ea28389c55f9d1cee",
   "tools/b4f_job_wrapper.py": "a7bf2b480eaf50a3cc968362a86df2b5e825576a0f3662a00c4640dbf7e1288f"
  },

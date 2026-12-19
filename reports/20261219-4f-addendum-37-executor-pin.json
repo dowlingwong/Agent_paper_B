@@ -1,0 +1,99 @@
+{
+ "addendum_34a": {
+  "affected_tests_log_sha256": "96373d5f3f52b8d385d26f2d065fba00e3c77be38decae88a0573a68564496c7",
+  "affected_tests_passed": 86,
+  "fixes": "reports/20261219-4f-addendum-34a-b1-b5-m1-m2.json",
+  "fixes_sha256": "dba7973b182a698f88b103ba2a8596f4aaea38b38b603f16a543dc7c79aa0f3a",
+  "local_attack_file_sha256": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
+  "local_attack_tests_passed": 9
+ },
+ "addendum_37": {
+  "B1_B10_M1": "resolved; see fixes map",
+  "affected_tests_passed": 100,
+  "fixes": "reports/20261219-4f-addendum-37-executor-fixes.json",
+  "fixes_sha256": "e047d2d29435d9991f4d6f3288bb1c20d31a50e76619c82c73726b08c5ea121e",
+  "local_attack_file_sha256": "8ecfd3c9fa0293a78eb31b63554faea81bca6f9defb50169be0de48326bf62a3",
+  "local_attack_tests_passed": 9,
+  "local_review": "Local -80 addendum 8"
+ },
+ "audits": {
+  "code_path": "r1.c3.d3.audit load_snapshot/audit_config/Cache",
+  "consumption": "runner B4FAuditGuard admits before audit and settles after; audit_executor charges durable audit_fit before every fit and limits.audit_fit(1) per fit; zero-fit environment_refusal is the only retryable settlement",
+  "fallback_rule": "frozen B4FFallbackRule evaluated on event stream; STOP sets status STOP and endpoint MISSING; audit record endpoint MISSING",
+  "fits_per_start": 50,
+  "nonfinite_gain": "status=FAILED, audit_raw_gains omitted, missing_reason recorded; b4f_analysis records MISSING_ENDPOINT",
+  "schema": "paperb_b4f_audits/v1",
+  "seeds": "ten per start from roster verbatim",
+  "traces": "first_actionable_disagreement K/P traces emitted from sealed a4_ledger.jsonl records"
+ },
+ "branch": "compute-20261219-75-b4f-launch-binding",
+ "code_commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+ "cost_representativeness": {
+  "conclusion": "c=0.0564 GPU-h/campaign is r4 service-timing calibration, not established upper bound for real executor path; needs bounded real-path measurement; no GPU run",
+  "path": "reports/20261219-4f-cost-representativeness.md",
+  "sha256": "d1c0556bf15a55b9cd85024611c4edce2aaee5ab5f4e15185df4d30876822ef7"
+ },
+ "e2e_cpu_fixture": {
+  "affected_tests": {
+   "command": "pytest r1/tests/test_b4f.py r1/tests/test_b4f_contracts.py r1/tests/test_b4f_launch_binding.py r1/tests/test_b4f_launch_binding_attack.py r1/tests/test_b4f_launch_binding_joint_attack.py r1/tests/test_b4f_executor.py r1/tests/test_local_80_addendum_6_b4f_attack.py r1/tests/test_local_80_addendum_8_b4f_attack.py",
+   "log": "reports/20261219-4f-addendum-37/affected-tests.log",
+   "passed": 100
+  },
+  "result": "PASS for digits_mlp (val_score) and openml_climate (val_auc): one cleared synthetic start each through runner, arm_executor, audit_executor and b4f_analysis; divergent P run recorded final_outcome divergent, not adopted, retry_attempted=false; non-finite X audit endpoint FAILED/MISSING; K/P traces present; one non-finite audit gain -> X endpoint missingness record",
+  "test": "r1/tests/test_b4f_executor.py::test_b4f_executor_end_to_end_fixture_start[digits_mlp|openml_climate]"
+ },
+ "executors": {
+  "arm_executor": "r1.c3.b4f_executor:arm_executor",
+  "audit_executor": "r1.c3.b4f_executor:audit_executor"
+ },
+ "files": {
+  "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
+  "r1/c3/b4f_executor.py": "928583d6ff4474f825d30c2d8487076e275d28f29f8eecc66d4fb1c6e74971c9",
+  "r1/c3/b4f_guards.py": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263",
+  "r1/c3/b4f_runner.py": "63071a0304bbe87dba36ae4ea6c9994805de977bf8a05794c8431872082bdc62",
+  "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+  "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+  "r1/tests/test_b4f_executor.py": "660bcbfd26e61d5b0bdef77d4be7b2edceb35fcb3e80b8d2f5b3bab9fe35f076",
+  "r1/tests/test_b4f_launch_binding.py": "396bbf562ba33a1d8233008242ce58582d63658eea6f68d4a34e8873a05e6b40",
+  "r1/tests/test_b4f_launch_binding_attack.py": "3d76ceef668fcb0176c8167fef98041e9a0e3df27e8f213ea28389c55f9d1cee",
+  "tools/b4f_job_wrapper.py": "8266b18dcac355c86d76ccb6f16bc470577321048a4593d91dff78b319411d55"
+ },
+ "launch_config_binding": {
+  "executor_config": "launch_config.executor_config (mapping) or executor_config_path (JSON); PBC_B4F_EXECUTOR_CONFIG or launch-root b4f_executor_config.json fallback",
+  "executor_config_required": [
+   "proposer_manifest"
+  ],
+  "refusal": "tools/b4f_job_wrapper.py raises B4FLaunchBindingError when either module:callable is absent or launch executor_config lacks proposer_manifest; verify_packet checks the launch-binding fields and pins",
+  "required": [
+   "arm_executor",
+   "audit_executor",
+   "refit_state_path",
+   "audit_state_path",
+   "weight_gate_state_path"
+  ],
+  "review": "Local -80 addendum 8 blockers B1-B10 and M1 fixed in 5a68f3cf8; Local re-check next",
+  "state_paths_binding": "refit_state_path, audit_state_path, weight_gate_state_path are required by tools/b4f_job_wrapper.py REQUIRED_CONFIG; verify_packet checks them"
+ },
+ "no_launch_statement": "No launch, GPU, lease, campaign, model call, data read or protected read performed.",
+ "parent_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+ "routing": {
+  "K": "kev_sidecar refit_K lr=1e-4 selector=Kev-Decision",
+  "L": "local_ladder_rule fitted LADDER constants",
+  "P": "kev_sidecar refit_P lr=3e-5 selector=Kev-Pred",
+  "X": "history_only_model frozen X model",
+  "caps": {
+   "forecasts": 80,
+   "manager_calls": 80,
+   "runs": 20
+  },
+  "source": "b4f_contracts.policy_routing_table",
+  "state_reset": "fresh per-arm node copy, ledger, event store, manager/worker and cache identity"
+ },
+ "rules_extract": {
+  "path": "reports/20261219-4f-executor-rules-extract.md",
+  "sha256": "c7af0327bf9ec800bc33774ac27b2db0f6ac8476eaaf38851d5ad17caa467357",
+  "source": "r1/c3/a4_campaign_runner.py lines 1813-1918 verbatim"
+ },
+ "schema": "paperb_b4f_executor_pin/v1",
+ "task": "compute/20261219-75 addendum 37"
+}

@@ -6,13 +6,23 @@
    "local_attack_file_sha256": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
    "local_attack_tests_passed": 9
   },
+  "addendum_37": {
+   "affected_tests_passed": 100,
+   "fixes": "reports/20261219-4f-addendum-37-executor-fixes.json",
+   "fixes_sha256": "e047d2d29435d9991f4d6f3288bb1c20d31a50e76619c82c73726b08c5ea121e",
+   "local_attack_file_sha256": "8ecfd3c9fa0293a78eb31b63554faea81bca6f9defb50169be0de48326bf62a3",
+   "local_attack_tests_passed": 9
+  },
   "arm_executor": "r1.c3.b4f_executor:arm_executor",
   "audit_executor": "r1.c3.b4f_executor:audit_executor",
-  "code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+  "code_commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
   "cost_note": "reports/20261219-4f-cost-representativeness.md",
   "cost_note_sha256": "d1c0556bf15a55b9cd85024611c4edce2aaee5ab5f4e15185df4d30876822ef7",
+  "executor_config_required": {
+   "proposer_manifest": "required in executor_config (M1); missing manifest refused by B4FUnitRunner and tools/b4f_job_wrapper.py; direct executor unit calls keep unchanged Local attack files"
+  },
   "executor_module": "r1/c3/b4f_executor.py",
-  "executor_sha256": "77a155663e8ff4c64b75b25d1ebd7f2b6f1301d16ac8ac28fff9ecc78ad1efd3",
+  "executor_sha256": "928583d6ff4474f825d30c2d8487076e275d28f29f8eecc66d4fb1c6e74971c9",
   "launch_config_required": {
    "arm_executor": "r1.c3.b4f_executor:arm_executor",
    "audit_executor": "r1.c3.b4f_executor:audit_executor",
@@ -22,13 +32,13 @@
    "weight_gate_state_path": "durable loaded-weight gate state root (required)"
   },
   "pin_evidence": "reports/20261219-4f-addendum-34-executor-pin.json",
-  "pin_evidence_sha256": "6cc728bfeb8436bc12355e7fe8252264da3a354e9860eb9a520f36dc0395d70d",
+  "pin_evidence_sha256": "d194cb5ab84c52191270b843c458625cf23f17dd46aa2c89014b0cc166b3d503",
   "rule": "Launch requires arm_executor and audit_executor module:callable in launch_config plus executor_config; missing either is refused by tools/b4f_job_wrapper.py. Arm search runs released D3 run_chunk/run_real_campaign via \u00a74A helpers; audit writes paperb_b4f_audits/v1 for b4f_analysis.",
   "rules_extract": "reports/20261219-4f-executor-rules-extract.md",
   "rules_extract_sha256": "c7af0327bf9ec800bc33774ac27b2db0f6ac8476eaaf38851d5ad17caa467357",
   "status": "BOUND",
   "test_module": "r1/tests/test_b4f_executor.py",
-  "test_sha256": "52eb17f908bf59599a2975623d94d1c35baee602af98b24cb5e74ddaebbce57f"
+  "test_sha256": "660bcbfd26e61d5b0bdef77d4be7b2edceb35fcb3e80b8d2f5b3bab9fe35f076"
  },
  "consumption_records": {
   "audits": {
@@ -218,22 +228,23 @@
  },
  "launch_binding": {
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+  "commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
   "files": {
    "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
    "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
-   "r1/c3/b4f_executor.py": "77a155663e8ff4c64b75b25d1ebd7f2b6f1301d16ac8ac28fff9ecc78ad1efd3",
-   "r1/c3/b4f_guards.py": "65dcd3a046648db9633ae17cd94d817bacb3da43fb29a162737daadffe08f779",
-   "r1/c3/b4f_runner.py": "1b2e53cb0729b3deac395a652566c15ea06c5887f99667ab8be85e4e7a929aec",
+   "r1/c3/b4f_executor.py": "928583d6ff4474f825d30c2d8487076e275d28f29f8eecc66d4fb1c6e74971c9",
+   "r1/c3/b4f_guards.py": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263",
+   "r1/c3/b4f_runner.py": "63071a0304bbe87dba36ae4ea6c9994805de977bf8a05794c8431872082bdc62",
    "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
-   "r1/tests/test_b4f_executor.py": "52eb17f908bf59599a2975623d94d1c35baee602af98b24cb5e74ddaebbce57f",
-   "r1/tests/test_b4f_launch_binding.py": "ada3a8a571c380d2c30b45f2eafe76c5813b4f4e74a01c20ce03247712a2255b",
-   "tools/b4f_job_wrapper.py": "a7bf2b480eaf50a3cc968362a86df2b5e825576a0f3662a00c4640dbf7e1288f",
+   "r1/tests/test_b4f_executor.py": "660bcbfd26e61d5b0bdef77d4be7b2edceb35fcb3e80b8d2f5b3bab9fe35f076",
+   "r1/tests/test_b4f_launch_binding.py": "396bbf562ba33a1d8233008242ce58582d63658eea6f68d4a34e8873a05e6b40",
+   "tools/b4f_job_wrapper.py": "8266b18dcac355c86d76ccb6f16bc470577321048a4593d91dff78b319411d55",
    "tools/b4f_submit_deadman.py": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419"
   },
-  "integration_tests": "r1/tests/test_b4f_launch_binding.py @ 2e2e19259 (18 tests; 83 affected tests passed total)",
-  "review": "Local -80 add.4 base accept with minor M1; M1 fixed; item-3 consumption/gate code at ae0e559ae plus addendum 33 scheduler/hold changes at 2e2e19259 await Local recheck; Compute claims no review verdict.",
-  "status": "SCHEDULER_3599_AND_HOLD_PRESERVATION_DELIVERED_LOCAL_RECHECK_PENDING_EXECUTOR_GAP_OPEN"
+  "integration_tests": "r1/tests/test_b4f_executor.py @ 5a68f3cf8 (E2E CPU fixture digits_mlp val_score + openml_climate val_auc), test_b4f_launch_binding.py, unchanged Local add.6/add.8 attack tests; 100 affected tests passed total",
+  "parent": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+  "review": "Local -80 addendum 8 blockers B1-B10 and M1 fixed; Local re-check next",
+  "status": "EXECUTORS_BOUND_LOCAL_ADD8_B1-B10-M1_FIXED_100_AFFECTED_TESTS_LOCAL_RECHECK_PENDING"
  },
  "loaded_weight_gate": {
   "checks": [
@@ -321,6 +332,7 @@
  "revision6_utc": "2026-12-19T14:17:03Z",
  "revision7_utc": "2026-12-19T14:47:27Z",
  "revision7a_utc": "2026-12-19T14:52:04Z",
+ "revision8_utc": "2026-12-19T15:31:51Z",
  "schema": "paperb_b4f_execution_plan/v1",
  "status": "draft plan for Science; no launch, lease, campaign, GPU or submission from this record",
  "stop_rules": [
