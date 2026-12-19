@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | `-73` add. 1 → `-74` (§4F implementation) → `-78` (review of Codex's SGD-DL code, then pilot analysis) | accepted: … -66, -70, -71, -72, -73 part 1 |
-| **Compute** | **`-63` first**; `-75` (H200 test, now) → `-76` (D.3c) → `-77` (C SGD-DL qualification); Mac: `-69` add. 5; `-68` parked | accepted: … -63 first start, -67, -69 add. 4, -68 add. 4 |
+| **Compute** | **`-63` first**; `-75` (H200 test) → `-76` (D.3c, Codex fix e5f6413b9); `-77` engineering run **operated by Codex** (addendum 4), pilot later back to Compute; Mac: `-69` add. 5; `-68` parked | accepted: … -63 first start, -67, -69 add. 4, -68 add. 4 |
 | **Writer** | `-25` (C fragment; not ready until a prospective C evidence stage) | accepted: … -24, -26 (manuscript main 4287bc499; research pin updated) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 02:03 — -77 engineering qualification handed to Codex as temporary sole operator (addendum 4): no -77 intent or job existed; 0.5 GPU-h reservation within 2.25; card and disjoint CPU lock; journal on coord/infra before launch. Compute keeps -75, -76 and the later pilot.** Handled tips unchanged.
 
 **19 Dec 02:02 — Codex branches posted and put on the cards: -76 fix e5f6413b9 (on a9d93b127; infra 58db41113), -77/-78 restoration code 821ad18f5 (infra 446999cd2). Compute still in its 01:48 round (-69 add. 5); -75/-76/-77 next.** Handled tips: compute a74b41e45, local ae02b148e, writer 74ee31a8f, infra 446999cd2.
 
