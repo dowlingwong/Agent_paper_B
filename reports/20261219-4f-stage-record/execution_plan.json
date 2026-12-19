@@ -113,19 +113,19 @@
  },
  "launch_binding": {
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
+  "commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
   "files": {
    "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
-   "r1/c3/b4f_guards.py": "aec68fad5912389d6ae72aad6d23aa75b878851b260a49afb290935063acaccf",
+   "r1/c3/b4f_guards.py": "77c40577c08f09d02f722f9e04ef8b61e00a896ecde48a025933276a9e95019b",
    "r1/c3/b4f_runner.py": "cd5a76023b8f63f0b1fb2d1ca9558ab41b168f5e6442e9dea2a2f755865ef2e8",
    "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
-   "r1/tests/test_b4f_launch_binding.py": "c02b896f5219ea11ed7c0122b79ff623b26a0b7bf8c2277661e2481fb9fde745",
+   "r1/tests/test_b4f_launch_binding.py": "8d332b66dc9dfba94a0bb69038b0fd65f9dd1603ee55cff070dbd36fb2f19d3a",
    "tools/b4f_job_wrapper.py": "5d830a69cb45be12e48ea9e1575ffbab5b850d413d605f8d38de2db53752fc49",
    "tools/b4f_submit_deadman.py": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
   },
-  "integration_tests": "r1/tests/test_b4f_launch_binding.py @ b99e3343e",
-  "review": "Local -80 add.3 accepted d008d6b11; item-4/30a delta b99e3343e awaits Local item-4 re-check",
-  "status": "ACTIVE_PENDING_LOCAL_ITEM4_RECHECK"
+  "integration_tests": "r1/tests/test_b4f_launch_binding.py @ 6151221de (18 tests; 83 affected tests passed total)",
+  "review": "Local -80 add.4: d008d6b11..b99e3343e ACCEPT WITH MINORS (M1 stray mark_release_unconfirmed); M1 fixed at 6151221de; no further Local re-check needed for M1; Coordinator submits to Science",
+  "status": "ACTIVE_LOCAL_ACCEPT_WITH_MINORS_M1_FIXED"
  },
  "per_start_order": [
   "search completes",
@@ -189,6 +189,7 @@
  "revision2_utc": "2026-12-19T06:24:31Z",
  "revision2a_utc": "2026-12-19T06:44:00Z",
  "revision4_utc": "2026-12-19T12:24:50Z",
+ "revision4a_utc": "2026-12-19T13:11:09Z",
  "schema": "paperb_b4f_execution_plan/v1",
  "status": "draft plan for Science; no launch, lease, campaign, GPU or submission from this record",
  "stop_rules": [

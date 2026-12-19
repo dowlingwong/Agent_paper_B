@@ -1,6 +1,6 @@
 {
  "generated_utc": "2026-12-19T12:24:50Z",
- "ledger_source": "durable reconciled ledger at stage record revision 4; no \u00a74F launch or attempt exists, no outstanding Q, no attempt directories",
+ "ledger_source": "durable reconciled ledger at stage record revision 4a; no \u00a74F launch or attempt exists, no outstanding Q, no attempt directories",
  "notes": [
   "search caps per campaign: 20 runs, 80 manager calls, 80 forecasts (enforced by B4FCampaignLimits); 1,456 campaigns = 364 starts x 4 arms",
   "refits K and P are consumed one-time operations; no recovery or repeat",

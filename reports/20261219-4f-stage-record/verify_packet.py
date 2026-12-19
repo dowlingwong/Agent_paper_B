@@ -28,7 +28,7 @@ TASKS = ("digits_mlp", "openml_breast_w", "openml_climate", "openml_credit_appro
          "openml_ionosphere", "openml_sonar", "tabular_mlp")
 ARMS = ("K", "P", "L", "X")
 EXPECTED_C = 0.056427638043637596
-NEW_COMMIT = "b99e3343ebb7782c3023ee56f245b8c7a767dbea"
+NEW_COMMIT = "6151221de387b47ef4a20f5dcc3059d651757bda"
 BASE_LOCAL = "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670"
 BASE_CONTRACTS = "3083cd6b96f2ee7c235a5989217c4d574f668a42"
 STAGE_INPUTS = {
@@ -40,7 +40,7 @@ LAUNCH_FILES = {
     "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
     "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
     "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
-    "r1/c3/b4f_guards.py": "aec68fad5912389d6ae72aad6d23aa75b878851b260a49afb290935063acaccf",
+    "r1/c3/b4f_guards.py": "77c40577c08f09d02f722f9e04ef8b61e00a896ecde48a025933276a9e95019b",
     "r1/c3/b4f_runner.py": "cd5a76023b8f63f0b1fb2d1ca9558ab41b168f5e6442e9dea2a2f755865ef2e8",
     "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
     "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
@@ -49,7 +49,7 @@ LAUNCH_FILES = {
     "tools/b4f_submit_deadman.py": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd",
     "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
     "r1/tests/test_b4f_contracts.py": "9ff84842f9dd5ad9f78896166015e2059f9b37a1382f3c73be049cc5a1622f58",
-    "r1/tests/test_b4f_launch_binding.py": "c02b896f5219ea11ed7c0122b79ff623b26a0b7bf8c2277661e2481fb9fde745",
+    "r1/tests/test_b4f_launch_binding.py": "8d332b66dc9dfba94a0bb69038b0fd65f9dd1603ee55cff070dbd36fb2f19d3a",
     "r1/tests/test_b4f_launch_binding_attack.py": "fb4465118b35c90e0102d0f3867b66a34809f4dc8134f25641150bbab1cd034e",
     "r1/tests/test_b4f_launch_binding_joint_attack.py": "6d970bc3f8dd9f21dc5579ae9513ecfb45c6e496e91def6f82fd028a6418416d",
     "r1/tests/test_bc_lease_guard.py": "2cc617ac57069a085f2503d9c90c3bb8c98e3ec6724535ad4193599157bca1f7"}
@@ -204,8 +204,8 @@ def main() -> int:
     LOCAL_CODE_FILES = {k: LAUNCH_FILES[k] for k in (
         "r1/c3/b4f_analysis.py", "r1/c3/b4f_pins.py", "r1/c3/b4f_roster.py", "r1/tests/test_b4f.py")}
     cb = pins["code_binding"]
-    check("code_binding_active", cb["status"] == "ACTIVE_LAUNCH_BINDING_B99E3343E_ITEM4_DELTA_LOCAL_RECHECK_PENDING" and
-          cb["record_revision"] == "4" and cb["current_commit"] == NEW_COMMIT and
+    check("code_binding_active", cb["status"] == "ACTIVE_LAUNCH_BINDING_6151221DE_LOCAL_ACCEPT_WITH_MINORS_M1_FIXED" and
+          cb["record_revision"] == "4a" and cb["current_commit"] == NEW_COMMIT and
           cb["final_tip"] == NEW_COMMIT and cb["local_code_base"] == BASE_LOCAL and
           cb["local_contract_base"] == BASE_CONTRACTS and cb["current_files"] == LOCAL_CODE_FILES)
     check("code_binding_stage_inputs", cb["stage_inputs"] == STAGE_INPUTS and pins["stage_inputs"] == STAGE_INPUTS)
@@ -216,8 +216,8 @@ def main() -> int:
           "378c0b7fc9357cda0cc5eae056bb6550153c2f13899fba02843b06e3776474f4")
     lb = cb["launch_binding"]
     check("code_binding_launch_binding", lb["branch"] == "compute-20261219-75-b4f-launch-binding" and
-          lb["commit"] == NEW_COMMIT and lb["parent"] == "d008d6b11eab155afb892293655519734c19b988" and
-          lb["files"] == LAUNCH_FILES and lb["status"] == "ACTIVE_PENDING_LOCAL_ITEM4_RECHECK")
+          lb["commit"] == NEW_COMMIT and lb["parent"] == "b99e3343ebb7782c3023ee56f245b8c7a767dbea" and
+          lb["files"] == LAUNCH_FILES and lb["status"] == "ACTIVE_LOCAL_ACCEPT_WITH_MINORS_M1_FIXED")
     gb = cb["guard_binding"]
     orig62 = "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
     corrected = "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a"
@@ -309,7 +309,7 @@ def main() -> int:
     check("path_schema", pathb["schema"] == "paperb_b4f_path_bindings/v1")
     check("path_isolation_key", pathb["isolation_key"] == ["admission_unit_id", "campaign_id", "attempt_id"])
     cgc = pathb["consumer_guard_calls"]
-    check("path_consumer_binding", cgc["status"] == "BOUND_IN_LAUNCH_BINDING_B99E3343E" and
+    check("path_consumer_binding", cgc["status"] == "BOUND_IN_LAUNCH_BINDING_6151221DE" and
           cgc["guard_module"]["sha256"] == LAUNCH_FILES["r1/c3/d3c_audit_isolation.py"] and
           cgc["consumer_module"]["sha256"] == LAUNCH_FILES["r1/c3/b4f_consumers.py"] and
           cgc["consumer_module"]["commit"] == NEW_COMMIT and cgc["guard_module"]["commit"] == NEW_COMMIT and
@@ -343,7 +343,7 @@ def main() -> int:
     pe = json.loads(extracts["pins"].read_text())
     check("extract_pins_models", len(pe["qualification_summary"]["models"]) == 14 and
           pe["frozen"]["n"] == 364)
-    check("extract_pins_code_binding", pe["code_binding"]["status"] == "ACTIVE_LAUNCH_BINDING_B99E3343E_ITEM4_DELTA_LOCAL_RECHECK_PENDING" and
+    check("extract_pins_code_binding", pe["code_binding"]["status"] == "ACTIVE_LAUNCH_BINDING_6151221DE_LOCAL_ACCEPT_WITH_MINORS_M1_FIXED" and
           all(pe["code_binding"][k] == cb[k] for k in (
               "branch", "current_commit", "current_files", "final_tip", "status",
               "record_revision", "stage_inputs", "main_publication", "coordinator_note",
@@ -468,7 +468,10 @@ def main() -> int:
               for name, digest in evh["log_sha256"].items()))
     check("stage_record_revision4_exists", (REPORTS / "20261219-4f-stage-record-r4.md").is_file() and
           (REPORTS / "20261219-4f-stage-record-r4.json").is_file() and
-          (REPORTS / "20261219-4f-stage-record-r4.md").stat().st_size <= 15000)
+          (REPORTS / "20261219-4f-stage-record-r4.md").stat().st_size <= 15000 and
+          (REPORTS / "20261219-4f-stage-record-r4a.md").is_file() and
+          (REPORTS / "20261219-4f-stage-record-r4a.json").is_file() and
+          (REPORTS / "20261219-4f-stage-record-r4a.md").stat().st_size <= 15000)
 
     # Worst-case per-start bound recomputed from the r4 receipt's worst measured steady call.
     t_m_worst = max(v for arr in result["timing"]["manager"]["steady_seconds_by_mode"].values() for v in arr)
@@ -531,6 +534,15 @@ def main() -> int:
           pe["code_binding"]["launch_binding"]["commit"] == NEW_COMMIT and
           pe["code_binding"]["lease_release_measurement"]["job_id"] == "760399.0")
 
+    check("revision4a_local_74_addendum6_results",
+          cb["refit_binding"].get("actual_contract_results") == {"commit": "e55e31b6558f202f172f2cffbe233f1f5df2d381", "path": "reports/20261219-74-addendum-6-actual-contracts/actual_contract_results.json", "sha256": "e5b8a5eb9698fef140abf2844dc207bfde907807d2d3c33a0e0cb4f9a48d27fa", "all_family_overlaps_zero": True, "source": "local/20261219-74 addendum 6"} and
+          eff.get("refit_binding", {}).get("actual_contract_results") == cb["refit_binding"].get("actual_contract_results") and
+          pins["locked_refits"].get("actual_contract_results") == cb["refit_binding"].get("actual_contract_results"))
+    check("revision4a_deployed_weight_pins_condition",
+          "launch-time condition" in cb["refit_binding"].get("deployed_weight_pins_condition", "").lower() and
+          "blind order-0 checkpoint" in cb["refit_binding"].get("deployed_weight_pins_condition", "") and
+          "distinct K/P" in cb["refit_binding"].get("deployed_weight_pins_condition", "") and
+          eff.get("refit_binding", {}).get("deployed_weight_pins_condition") == cb["refit_binding"].get("deployed_weight_pins_condition"))
     # 8. Fixed excerpts
     check("runbook_excerpt_sha", sha_file(PKT / "RUNBOOK_4F_EXCERPT.md") ==
           "27fe13335ffb2b806d6d7b0a21be824e160c8ccd3ded65ff275761dd0e9585e9")
@@ -579,7 +591,7 @@ def main() -> int:
                          "accounting_binding": cb["accounting_binding"]},
         "extracts": {label: {"path": str(p.relative_to(SLOT)), "bytes": p.stat().st_size,
                              "sha256": sha_file(p)} for label, p in extracts.items()},
-        "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Revision 4 rebinds the active launch binding to b99e3343e (accepted base d008d6b11 plus addendum 30 item-4/30a delta) and stage inputs 5e424532, keeps canonical bc_lease_guard.py a1a95e24 and d3c_audit_isolation.py f7468b4f unchanged, requires uncapped actual spend (allow_charged_fallback=False) with fresh single-use reconciliation and Q reservations, adds the scheduler-side hard limit 3660 s and callback-independent unconfirmed charge bound 3660 s, binds the recovery rule from Coordinator note revision 2 in execution_plan.json, and publishes item 3 integration outputs, item 5 CPU/HTCondor evidence, the cleared effective pins extract and remaining-allowances table. Science ACCEPT + PLAN and Local item-4 re-check remain required.",
+        "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins. Revision 4a rebinds the active launch binding to 6151221de387b47ef4a20f5dcc3059d651757bda (M1 fix: mark_release_unconfirmed refuses unless unit_id matches the active unit; parent b99e3343ebb7782c3023ee56f245b8c7a767dbea; stage inputs 5e424532), updates only the code/hash and binding references from revision 4, records Local -74 addendum 6 actual contract results (actual_contract_results.json sha256 e5b8a5eb9698fef140abf2844dc207bfde907807d2d3c33a0e0cb4f9a48d27fa, all family overlaps 0), and states the K/P deployed weight pins as a launch-time condition (refits run inside the stage; digests checked at the blind order-0 checkpoint before exposure; distinct K/P each matching its loaded refit). No further Local re-check is needed for M1; Science ACCEPT + PLAN remain required.",
     }
     (PKT / "verification.json").write_text(json.dumps(verification, sort_keys=True, indent=1, allow_nan=False) + "\n")
 
