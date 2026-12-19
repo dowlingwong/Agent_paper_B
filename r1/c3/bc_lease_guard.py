@@ -297,11 +297,6 @@ class DeadmanLeaseRelease:
             self.effective_release_timeout_s = max(
                 0.0, self.release_bound_s - self.poll_interval_s)
         else:
-            if self.poll_interval_s > self.release_bound_s + 1e-9 and not self.bound_includes_poll:
-                if self.detection_latency_s + self.poll_interval_s + self.release_bound_s > \
-                        self.total_bound_s + 1e-9:
-                    raise ValueError(
-                        "dead-man detection + poll interval + release must fit the per-host bound")
             if (self.detection_latency_s + self.poll_interval_s
                     + self.release_bound_s > self.total_bound_s + 1e-9):
                 raise ValueError(
@@ -703,11 +698,11 @@ def _zero_exposure_evidence(term: Mapping[str, Any]) -> bool:
         found = False
         for source in zero_sources:
             if counter in source:
-                if source.get(counter) not in (0, 0.0, False) or isinstance(source.get(counter), bool):
-                    if source.get(counter) is not True and source.get(counter) != 0:
-                        return False
-                    if source.get(counter) is True:
-                        return False
+                value = source.get(counter)
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    return False
+                if value != 0:
+                    return False
                 found = True
                 break
             if flag in source:

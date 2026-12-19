@@ -409,7 +409,10 @@ class B4FBudgetGuard:
             roots, exclude_paths=exclude_paths, allow_empty=True,
             require_terminal_status=True)
         if not scanned["reconciled"]:
-            return self.reconcile_ledger([], error=str(scanned.get("reason") or "scan_error"))
+            err = str(scanned.get("reason") or "scan_error")
+            if err.startswith("ledger_error: "):
+                err = err[len("ledger_error: "):]
+            return self.reconcile_ledger([], error=err)
         entries = list(scanned.get("entries") or [])
         return self.reconcile_ledger(entries)
 

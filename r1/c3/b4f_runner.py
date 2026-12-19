@@ -465,6 +465,10 @@ class B4FUnitRunner:
                                        "telemetry": sample})
         record["error"] = error
         record["completed_arms"] = complete_arms
+        if record.get("settled") is None and "charged_card_seconds" not in record:
+            self.terminal = record
+            raise B4FRunnerError(
+                "lease release unconfirmed; unit remains unsettled and active")
         if "charged_card_seconds" in record and self.attempt_root.exists():
             _atomic_json(self.attempt_root / "terminal.json", record)
         self.terminal = record
