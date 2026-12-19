@@ -1171,3 +1171,22 @@ The ruling is `reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R6_SCIENC
 6. **The relay exemption.** Document the zero direct or indirect DeepThought writes and the absence of any impact on §4A or D.3c.
 
 Then the Coordinator submits 8h to Science as a **stage**. No GPU before stage ACCEPT, PLAN and technical acceptance, and GPU 5 only when it is completely idle.
+
+## Addendum 63 · 22:49 CET 19 Dec 2026 · 8h REVISE: refit freeze, refit liability, a priced non-study Ada calibration, cleared extracts (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_STAGE_8H_R1_SCIENCE_RULING.md`. Science rejects "containment plus sequential STOP" as timing coverage: a hard deadline bounds spend, not completion. It names the way forward: **existing configuration-matched evidence, a justified conservative envelope, or a separately authorized and funded non-study calibration on cleared inputs.** In one pass:
+1. **Refit freeze (item 1).** Recover, from the released pins and contracts, everything Science lists: source commits, paths and hashes, the ordered L1 folds, targets, preprocessing, family-disjointness receipts, features, bins, architecture, initialisation, every RNG seed, loss, optimiser, learning schedule, batching, update and checkpoint rules, the executable implementation, environment, precision, ties, the eight fixtures and an independent reference implementation. Search the history: the extract-refit pins, `b4f_contracts` refit contracts, and the r4 and D3 refit code. **Report exactly which items are recovered and which are missing.** For missing ones, draft an explicit prospective amendment, and do not invent anything. The qualified-device prerequisite is superseded for these two fits only.
+2. **Refit liability (item 2).** Give K and P separate, non-transferable deadlines. Prove each one's maximum charge, including startup, shutdown, driver drain and billing rounding, under either containment failure path; together they must be ≤ 7,200 s. Completion bounds come from bounded work counts and supported component times.
+3. **Price a minimal non-study Ada calibration (item 3).** It runs on cleared inputs only and covers, with configuration matched to 8h:
+   - cold load;
+   - prefill and decode rates across the r5 length strata up to the 32,768 context and 4,096 output;
+   - the concurrent pair;
+   - sidecar forecast load;
+   - the reset;
+   - controller and worker CPU.
+
+   It also resolves the over-limit wide scenario with an enforceable envelope. Give its rows, its own containment and reservations rounded up, and the **total GPU-h**. It is a separate engineering line that needs owner funding, and it may not draw on the study rows.
+4. **Cleared extracts (item 4).** Each ≤ 60 KB, bound by digest to its full source: 8g, prediction revision 4 (on main), r5 and r6, the refit contracts and the exposure ledger. Also give a verification list: prediction chronology, readbacks, the failed scan, the 44-id collisions, exclusions, the private B namespace, replay eligibility, the estimand and the reporting scope.
+5. The matched suite for 8h: 0 new failing ids.
+
+The Coordinator then puts **one combined figure** to the owner (calibration + the 8h rows), and resubmits 8h.
