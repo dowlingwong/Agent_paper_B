@@ -38,6 +38,20 @@ pool. The [16 Dec inventory](https://github.com/dowlingwong/Agent_paper_B/blob/d
 identified 36 logical CPUs in four-CPU groups and GPU1 for compatible small jobs.
 Reserve CPUs 0–3 and GPU0 for the desktop. Recheck leases, workload fit and free space at use.
 
+**Storage on dual-v100 (19 Dec).** Keep the smaller SATA SSD for the OS. Use the
+512 GB FIKWOT FX815 mounted at `/data` for container images, environments, checkouts,
+job inputs, outputs, checkpoints and caches. Check the mount, underlying disk and
+free space before each launch. Stop if the mount is missing or points to the OS
+disk. Device letters can change. Run the [read-only storage check](../tools/dual_v100_storage.py)
+from the Mac with `python3 -B tools/dual_v100_storage.py`. The owner can initialize a
+fresh rootless Podman store with `--setup`. Verify its graph root on the data disk
+before pulling. Use `/data/dowling/containers/storage` for the store and
+`/data/dowling/papers/{A,B,C}` for separate workspaces. Set
+`TMPDIR=/data/dowling/tmp` and `XDG_CACHE_HOME=/data/dowling/cache` for pulls and
+jobs. Keep existing shared weights at `/data/models`. Do not stage new work in
+`~/paperb` or `~/paper-a`. Preserve existing files until a separate migration
+has checked active users, contents and the replacement environment.
+
 1. Confirm the access route privately, CPU topology, available RAM, usable project path, free disk
    after reservations, permitted data transfers and current workload. Record CPU eligibility
    separately so cleared audits can use the host even if GPU qualification is pending.
